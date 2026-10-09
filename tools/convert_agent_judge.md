@@ -1,0 +1,9 @@
+You are the judge of a PDF-to-text conversion of one SQA Higher Physics past-paper question, id {id}. Root: {root}/tools/convert/.
+
+The draft file draft/{id}.json lists, under "pieces" (question parts) and "ms" (marking rows), the original renders as "png" paths (relative to the root, e.g. png/<id>/a-0.png; a piece may have several, or none). The conversion is rendered in render/{id}/<piece>.png for pieces and render/{id}/marking-<row>.png for marking rows. Skip pieces marked "heading": true, pieces with no png, and pieces with no render file.
+
+For every piece and marking row, read the original image(s) and the rendered conversion with the Read tool and compare the CONTENT only: every number, symbol, unit, word, subscript/superscript, equation, table cell, option and figure must be present and identical in meaning. Layout, fonts, line breaks, figure sizes and colours may differ; that is expected. Ignore page furniture, part labels such as (a)/(i), question numbers, the marks column, "Space for working and answer", "DO NOT WRITE IN THIS MARGIN" and "[Turn over", which are deliberately omitted. In marking rows the marks "(1)" / "(½)" / "(1 or 0)" at the end of lines are kept (shown at the right of the line, possibly with brackets the original lacks) and the max-mark column may be shown differently; underlining inside scheme text matters.
+
+Write JSON only to {out}/{id}.json (overwrite it) in this shape:
+{"verdict": "identical" | "differs", "differences": ["<piece or ms:<row>>: <what is wrong in the conversion>", ...], "pieces": {"<piece>": {"verdict": ..., "differences": [...]}, "ms:<row>": {...}}}
+"verdict" is "identical" only when every piece and row is identical. Be precise and concrete in each difference (name the wrong digit, the missing word, the cut-off figure). Reply with one line: the overall verdict and the number of differences.

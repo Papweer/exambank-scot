@@ -1,0 +1,92 @@
+# Converting the whole bank to text (phase 4): the full run
+
+Everything below writes under `tools/convert/` (not part of the site). `.venv/bin/python` is the project venv
+(`python -m venv .venv && .venv/bin/pip install pymupdf fonttools`, see the README); `tools/js` needs `npm install`
+(KaTeX for the checks) and the renderer uses the Playwright in `tests/`.
+A target is a bank name (`dev`, `old`, `braces`, `test` from `tools/convert_banks.json`), `all` (the banks
+together), `full` (every question of every paper, 815 of them) or one question id such as `old_higher_2009_p1_q30`.
+The review server reads the banks file on every request, so a bank can be edited while it runs.
+
+## 1. Draft (no model, minutes)
+```
+.venv/bin/python tools/convert_test.py                  # the draft against its goldens (dev + old + braces, ~2 s): still passes
+.venv/bin/python tools/convert_draft.py full            # tools/convert/draft/<id>.json, png/<id>/ (originals), fig/<id>/ (crops)
+.venv/bin/python tools/convert_status.py full | tail -1 # how many drafts, flags per item
+```
+The draft is deterministic (about a second a question); re-run it after any change to the draft modules
+(`tools/convert_draft.py`, `tools/draft_*.py`) or to the parts index (`tools/parts.py`, `tools/parts_overrides.json`).
+The goldens are refreshed with `convert_test.py --update` once the differences are checked.
+
+## 2. Model pass (one call per question)
+```
+.venv/bin/python tools/convert_model.py bundle full     # tools/convert/items/<id>.json: draft + text layer + image paths, hashed
+```
+Then one of:
+
+**API** (cheapest; needs `ANTHROPIC_API_KEY`, model from `CONVERT_MODEL`, default `claude-opus-5-5`):
+```
+.venv/bin/python tools/convert_model.py run full        # skips questions whose stored answer has the bundle's hash
+```
+
+**Agents** (Claude Code sub-agents, Opus; about 50k tokens per question):
+```
+.venv/bin/python tools/convert_model.py agent-prompt full /path/to/answers > prompts.txt
+```
+prints one prompt per question (the template is `tools/convert_agent_model.md`; it tells the agent to read
+`tools/convert_prompt.md`, the bundle and the PNGs, and to write `/path/to/answers/<id>.json`). Launch one agent per
+prompt, ten or so at a time, then store what they wrote:
+```
+.venv/bin/python tools/convert_model.py ingest-dir full /path/to/answers
+```
+Storing re-applies the draft's layout to every block the model did not mark `"keep": 1` (`sync`), so a model answer
+never has to be edited for alignment; re-run `convert_model.py sync <target>` after a draft change instead of
+re-running the model, unless the check below says the content changed.
+
+## 3. Checks
+```
+.venv/bin/python tools/convert_check.py full            # tools/convert/checks/<id>.json
+```
+Text-layer multiset per piece and row, KaTeX compilation, numbers shared with the scheme, structure. A failure
+names the piece and the characters that are extra or missing; the usual causes are a figure label the model
+repeated as text, a working line that exists only as an image (expected, see the model's `review` note), or a
+word the text layer lacks.
+
+## 4. Renders and the judge
+```
+.venv/bin/python tools/convert_review.py &              # the review server on :8790 (the renderer needs it)
+node tools/js/render_items.mjs <id> <id> ...            # tools/convert/render/<id>/<piece>.png, marking-<row>.png
+```
+(`node tools/js/render_items.mjs $(.venv/bin/python -c "import sys; sys.path.insert(0,'tools'); from convert_common import bank_ids; print(' '.join(bank_ids('full')))")`
+renders everything; about four seconds a question.) Then either
+```
+.venv/bin/python tools/convert_model.py judge full      # API, one call per piece and row
+```
+or the judge agents (`tools/convert_agent_judge.md`, about 45k tokens per question):
+```
+.venv/bin/python tools/convert_model.py agent-prompt full /path/to/verdicts --judge > judge_prompts.txt
+.venv/bin/python tools/convert_model.py judge-ingest-dir full /path/to/verdicts
+```
+
+## 5. Review
+```
+.venv/bin/python tools/convert_status.py full           # one line per question: checks, judge verdict, the model's review notes
+```
+and `http://localhost:8790/site/review.html` (bank buttons dev / old / test / full; `j`/`k` move, `a` approve,
+`r` reject, `n` note, `s` draft/model). Items whose checks pass and whose judge says identical can be skimmed; read
+the rest, and every item with a red `review:` note (the model flagging something the block model cannot show,
+such as a brace across several lines of working or a working line it had to read from the image).
+Decisions go to `tools/convert/review.json`. A rejected item goes back through step 2 with the note added to the
+prompt by hand (`agent-prompt <id>` and append the note).
+
+## Costs
+A question costs about 50k tokens as a model agent and 45k as a judge agent (Opus), so the whole bank is of the
+order of 80M tokens through agents; the API path sends only the bundle and images (a few thousand tokens per
+question plus the images) and is the one to use for the full run when a key is available.
+
+## What is where, and what to delete
+- `tools/convert/draft/`, `png/`, `fig/`: regenerated by step 1; safe to delete.
+- `tools/convert/items/`: bundles, regenerated by step 2.
+- `tools/convert/model/`: the model answers (each records the bundle hash it answered). Keep.
+- `tools/convert/checks/`, `judge/`, `render/`: regenerated by steps 3 and 4.
+- `tools/convert/review.json`: the human decisions. Keep.
+- `tests/convert/golden/`: the draft goldens for the dev, old and braces banks (`convert_test.py`).

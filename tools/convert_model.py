@@ -1,0 +1,356 @@
+"""Phase 4, step 2: the model pass (and step 3's judge).
+
+  python tools/convert_model.py bundle dev          write tools/convert/items/<id>.json (draft + text layer + image paths)
+  python tools/convert_model.py run dev             send every bundle without a cached answer to the API
+                                                    (ANTHROPIC_API_KEY; model from CONVERT_MODEL, default claude-opus-5-5)
+  python tools/convert_model.py judge dev           the judge: original PNGs against the renders in tools/convert/render/
+  python tools/convert_model.py ingest <id> <file>  store a hand-run answer (the same JSON the API would return)
+  python tools/convert_model.py judge-ingest <id> <file>   store a hand-run judge verdict
+
+One item = one question with all its pieces and marking rows (a part's marking row is the part's context, so they
+travel together). Answers are cached in tools/convert/model/<id>.json keyed by a hash of the bundle, so a re-run only
+redoes items whose draft or prompt changed. Without an API key, `run` prints the bundles that need answers; a session
+of Claude Code can then produce them with the same prompt and store them with `ingest`.
+"""
+import argparse, base64, hashlib, json, os, re, sys, time, urllib.request
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from common import TOOLS_DIR, load_json, save_json
+from convert_common import CONVERT_DIR, bank_ids, block_text, load_draft, load_model, out_path, walk
+
+PROMPT = open(os.path.join(TOOLS_DIR, "convert_prompt.md")).read()
+JUDGE_PROMPT = """You are checking a conversion of an SQA Higher Physics exam question from PDF to text. You see two images: the
+ORIGINAL (rendered from the PDF) and the CONVERSION (the text version rendered in a browser; layout, fonts, line
+breaks and figure sizes may differ, that is expected). Compare the CONTENT only: every number, symbol, unit, word,
+subscript/superscript, equation, table cell, option and figure must be present and identical in meaning.
+Answer with JSON only: {"verdict": "identical" | "differs", "differences": ["...", ...]} where each difference names
+what is wrong in the conversion (missing text, a changed digit, a wrong exponent, a figure cut off, text that should
+be inside a figure, an option missing). Ignore page furniture, part labels, question numbers, the marks column,
+"Space for working and answer" and the DO NOT WRITE IN THIS MARGIN text, which are deliberately omitted."""
+MODEL = os.environ.get("CONVERT_MODEL", "claude-opus-5-5")
+
+
+def strip_for_model(piece):
+    return {"blocks": piece["blocks"], "flags": piece["flags"], "layer": piece["layer"]}
+
+
+def bundle(qid):
+    d = load_draft(qid)
+    if d is None:
+        raise SystemExit(f"{qid}: no draft (run convert_draft.py first)")
+    b = {"id": qid, "type": d["type"], "answer": d["answer"], "order": d["order"], "parents": d["parents"],
+         "pieces": {n: {**strip_for_model(p), "png": p["png"], "heading": p.get("heading", False)} for n, p in d["pieces"].items()},
+         "ms": {n: {"answer": r["answer"], "mark": r["mark"], "guidance": r["guidance"], "colw": r.get("colw"), "flags": r["flags"], "layer": r["layer"], "png": r["png"]}
+                for n, r in d["ms"].items()}}
+    b["hash"] = hashlib.sha256((PROMPT + json.dumps(b, sort_keys=True)).encode()).hexdigest()[:16]
+    save_json(out_path("items", qid + ".json"), b)
+    return b
+
+
+def user_message(b):
+    """the API content list: text (bundle without png paths) and the images"""
+    content = []
+    text = {"id": b["id"], "type": b["type"], "mcq_answer": b["answer"], "order": b["order"], "parents": b["parents"],
+            "pieces": {n: {k: v for k, v in p.items() if k != "png"} for n, p in b["pieces"].items()},
+            "ms": {n: {k: v for k, v in r.items() if k != "png"} for n, r in b["ms"].items()}}
+    content.append({"type": "text", "text": "DRAFT AND TEXT LAYER:\n" + json.dumps(text, ensure_ascii=False, indent=0)})
+    for n, p in b["pieces"].items():
+        for i, png in enumerate(p["png"]):
+            content.append({"type": "text", "text": f"Image: piece '{n}', region {i}"})
+            content.append(image_block(os.path.join(CONVERT_DIR, png)))
+    for n, r in b["ms"].items():
+        for i, png in enumerate(r["png"]):
+            content.append({"type": "text", "text": f"Image: marking row '{n}', region {i}"})
+            content.append(image_block(os.path.join(CONVERT_DIR, png)))
+    content.append({"type": "text", "text": "Return the corrected JSON now."})
+    return content
+
+
+def image_block(path):
+    return {"type": "image", "source": {"type": "base64", "media_type": "image/png", "data": base64.b64encode(open(path, "rb").read()).decode()}}
+
+
+def call_api(system, content, max_tokens=16000):
+    key = os.environ.get("ANTHROPIC_API_KEY")
+    if not key:
+        return None
+    req = urllib.request.Request("https://api.anthropic.com/v1/messages", method="POST", headers={
+        "x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json"})
+    body = {"model": MODEL, "max_tokens": max_tokens, "temperature": 0, "system": system,
+            "messages": [{"role": "user", "content": content}]}
+    for attempt in range(4):
+        try:
+            with urllib.request.urlopen(req, json.dumps(body).encode(), timeout=600) as r:
+                data = json.load(r)
+            return "".join(c.get("text", "") for c in data["content"])
+        except urllib.error.HTTPError as ex:
+            if ex.code in (429, 529, 500) and attempt < 3:
+                time.sleep(10 * (attempt + 1)); continue
+            raise
+
+
+def parse_json(text):
+    text = text.strip()
+    if text.startswith("```"):
+        text = text.split("\n", 1)[1].rsplit("```", 1)[0]
+    return json.loads(text)
+
+
+def run(ids, force=False):
+    todo = []
+    for qid in ids:
+        b = bundle(qid)
+        cached = load_json(os.path.join(CONVERT_DIR, "model", qid + ".json"))
+        if cached and cached.get("hash") == b["hash"] and not force:
+            print(f"{qid}: cached")
+            continue
+        todo.append(b)
+    if not todo:
+        return
+    if not os.environ.get("ANTHROPIC_API_KEY"):
+        print(f"no ANTHROPIC_API_KEY: {len(todo)} bundle(s) need answers; produce them with tools/convert_prompt.md and store with `ingest`:")
+        for b in todo:
+            print(f"  tools/convert/items/{b['id']}.json")
+        return
+    for b in todo:
+        t = time.time()
+        text = call_api(PROMPT, user_message(b))
+        try:
+            answer = parse_json(text)
+        except json.JSONDecodeError:
+            save_json(out_path("model", b["id"] + ".raw.txt"), {"text": text})
+            print(f"{b['id']}: not JSON (saved raw)"); continue
+        store(b["id"], answer, b["hash"])
+        print(f"{b['id']}: done in {time.time() - t:.0f}s")
+
+
+def sync_styles(draft_p, model_p):
+    """italic and bold come from the fonts, so the draft knows them: a model paragraph with the same text takes the
+    draft's italic/bold per character (keeping its own sup/sub/underline and tex runs)"""
+    if any("tex" in r for r in model_p.get("runs", [])):
+        return
+    dchars = [(c, r.get("i"), r.get("b")) for r in draft_p["runs"] for c in r.get("s", "")]
+    mchars = [c for r in model_p["runs"] for c in r.get("s", "")]
+    norm = lambda cs: "".join(c for c in cs if not c.isspace())
+    if norm(c for c, _, _ in dchars) != norm(mchars):
+        return
+    styles = iter((i, b) for c, i, b in dchars if not c.isspace())
+    new_runs = []
+    for r in model_p["runs"]:
+        for c in r.get("s", ""):
+            nr = {k: v for k, v in r.items() if k not in ("s", "i", "b")}
+            nr["s"] = c
+            if not c.isspace():
+                i, b = next(styles)
+                if i: nr["i"] = 1
+                if b: nr["b"] = 1
+            elif new_runs:
+                for k in ("i", "b"):
+                    if new_runs[-1].get(k): nr[k] = 1
+            new_runs.append(nr)
+    merged = []
+    for r in new_runs:
+        if merged and all(merged[-1].get(k) == r.get(k) for k in ("i", "b", "u", "sup", "sub")):
+            merged[-1]["s"] += r["s"]
+        else:
+            merged.append(r)
+    model_p["runs"] = merged
+
+
+def sync_layout(qid, answer):
+    """layout is the draft's domain: a model block takes the align / indent of the draft block it starts like, and
+    loses any it made up"""
+    d = load_draft(qid)
+    if not d:
+        return answer
+    def key(b):
+        if b.get("t") == "p":
+            return "p:" + "".join(r.get("s", "") for r in b.get("runs", []))[:24].strip().lower()
+        if b.get("t") == "math":
+            return "m:" + re.sub(r"[^0-9a-z=]", "", (b.get("tex") or "").lower())[:16]
+        return None
+    def sync(draft_blocks, model_blocks):
+        table = {}
+        layout = lambda b: {kk: b[kk] for kk in ("align", "indent", "gap") if kk in b}
+        dtext = {}
+        for b in walk(draft_blocks):
+            if b.get("t") == "p" and all("s" in r for r in b.get("runs", [])):
+                dtext.setdefault(key(b), b)
+        for b in walk(draft_blocks):
+            k = key(b)
+            if k:
+                table.setdefault(k, layout(b))
+        # a paragraph the model made out of a draft maths line (or the reverse) is matched by its letters and digits
+        lkey = lambda b: "l:" + "".join(c for c in block_text([b]) if c.isalnum()).lower()[:16]
+        letters = {}
+        for b in walk(draft_blocks):
+            if b.get("t") in ("p", "math"):
+                letters.setdefault(lkey(b), layout(b))
+        norm = lambda b: "".join(c for c in block_text([b]) if c.isalnum()).lower()
+        dnorm = {norm(b): layout(b) for b in walk(draft_blocks) if b.get("t") == "p"}
+        dmath = [b for b in walk(draft_blocks) if b.get("t") == "math"]
+        mmath = [b for b in walk(model_blocks) if b.get("t") == "math"]
+        # table cells take the draft cell's alignment by position
+        dtables = [b for b in walk(draft_blocks) if b.get("t") == "table"]
+        mtables = [b for b in walk(model_blocks) if b.get("t") == "table"]
+        cell_align = {}
+        if len(dtables) == len(mtables):
+            for dt, mt in zip(dtables, mtables):
+                if len(dt.get("rows", [])) != len(mt.get("rows", [])):
+                    continue
+                for ri, (drow, mrow) in enumerate(zip(dt["rows"], mt["rows"])):
+                    if len(drow) != len(mrow):
+                        continue
+                    for ci, (dc, mc) in enumerate(zip(drow, mrow)):
+                        al = next((x.get("align") for x in dc if x.get("align")), None)
+                        for x in mc:
+                            if x.get("t") in ("p", "math"):
+                                cell_align[id(x)] = al
+        for b in walk(model_blocks):
+            k = key(b)
+            if k is None:
+                continue
+            if b.get("keep"):                       # the model corrected the layout against the image: left alone
+                if b.get("t") == "p" and k in dtext:
+                    sync_styles(dtext[k], b)
+                continue
+            b.pop("align", None); b.pop("indent", None); b.pop("gap", None)
+            if b.get("t") == "p" and k in dtext:
+                sync_styles(dtext[k], b)
+            if id(b) in cell_align:
+                if cell_align[id(b)]:
+                    b["align"] = cell_align[id(b)]
+            elif k in table:
+                b.update(table[k])
+            elif lkey(b) in letters and len(lkey(b)) > 6:
+                b.update(letters[lkey(b)])
+            elif b.get("t") == "p" and len(norm(b)) >= 8 and any(norm(b) in t for t in dnorm):
+                # a line the model split off a draft paragraph keeps that paragraph's indent and alignment
+                lay = next(l for t, l in dnorm.items() if norm(b) in t)
+                b.update({kk: v for kk, v in lay.items() if kk != "gap"})
+            elif b.get("t") == "math" and len(dmath) == len(mmath):      # the model rewrote the LaTeX: match by order
+                b.update(layout(dmath[mmath.index(b)]))
+    for name, p in answer.get("pieces", {}).items():
+        if name in d["pieces"]:
+            sync(d["pieces"][name]["blocks"], p.get("blocks"))
+    for name, r in answer.get("ms", {}).items():
+        if name in d["ms"]:
+            sync(d["ms"][name]["answer"], r.get("answer")); sync(d["ms"][name]["guidance"], r.get("guidance"))
+    return answer
+
+
+def drop_stale_figs(qid, answer):
+    """figures are the draft's: a figure the draft no longer makes (a brace that became a brace block, a scrap of rule)
+    is dropped from the stored answer"""
+    d = load_draft(qid)
+    if not d:
+        return answer
+    files = lambda blocks: {b["file"] for b in walk(blocks) if b.get("t") == "fig"}
+    def prune(blocks, have):
+        out = []
+        for b in blocks or []:
+            if b.get("t") == "fig" and b["file"] not in have:
+                print(f"{qid}: dropped figure {b['file']} (not in the draft)"); continue
+            out.append(b)
+        return out
+    for name, p in answer.get("pieces", {}).items():
+        if name in d["pieces"]:
+            p["blocks"] = prune(p.get("blocks"), files(d["pieces"][name]["blocks"]))
+    for name, r in answer.get("ms", {}).items():
+        if name in d["ms"]:
+            have = files(d["ms"][name]["answer"]) | files(d["ms"][name]["guidance"])
+            r["answer"], r["guidance"] = prune(r.get("answer"), have), prune(r.get("guidance"), have)
+    return answer
+
+
+def store(qid, answer, h=None):
+    if h is None:
+        h = load_json(os.path.join(CONVERT_DIR, "items", qid + ".json"), {}).get("hash")
+    answer = {"hash": h, "model": MODEL, **sync_layout(qid, drop_stale_figs(qid, answer))}
+    save_json(out_path("model", qid + ".json"), answer)
+
+
+def judge(ids):
+    for qid in ids:
+        d = load_draft(qid)
+        rdir = os.path.join(CONVERT_DIR, "render", qid)
+        if not os.path.isdir(rdir):
+            print(f"{qid}: no renders (node tools/js/render_items.mjs {qid})"); continue
+        results = {}
+        for name, p in d["pieces"].items():
+            png = os.path.join(rdir, f"{name}.png")
+            if p.get("heading") or not p["png"] or not os.path.exists(png):
+                continue
+            results[name] = judge_one(p["png"], png)
+        for name, r in d["ms"].items():
+            png = os.path.join(rdir, f"marking-{name}.png")
+            if not r["png"] or not os.path.exists(png):
+                continue
+            results["ms:" + name] = judge_one(r["png"], png)
+        if results is None:
+            continue
+        verdict = "identical" if all(v and v.get("verdict") == "identical" for v in results.values()) else "differs"
+        differences = [f"{k}: {x}" for k, v in results.items() for x in (v or {}).get("differences", [])]
+        save_json(out_path("judge", qid + ".json"), {"verdict": verdict, "differences": differences, "pieces": results})
+        print(f"{qid}: {verdict}" + (f" ({len(differences)})" if differences else ""))
+
+
+def judge_one(orig_pngs, render_png):
+    content = [{"type": "text", "text": "ORIGINAL:"}]
+    for png in orig_pngs:
+        content.append(image_block(os.path.join(CONVERT_DIR, png)))
+    content += [{"type": "text", "text": "CONVERSION:"}, image_block(render_png), {"type": "text", "text": "JSON verdict:"}]
+    text = call_api(JUDGE_PROMPT, content, max_tokens=2000)
+    if text is None:
+        return None
+    try:
+        return parse_json(text)
+    except json.JSONDecodeError:
+        return {"verdict": "differs", "differences": ["judge answer was not JSON: " + text[:200]]}
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("cmd", choices=["bundle", "run", "judge", "ingest", "judge-ingest", "sync", "agent-prompt", "ingest-dir", "judge-ingest-dir"])
+    ap.add_argument("target", help="dev | old | test | all | full | a question id")
+    ap.add_argument("file", nargs="?", help="ingest: the answer JSON file; agent-prompt / *-dir: the directory the agents write to")
+    ap.add_argument("--force", action="store_true")
+    ap.add_argument("--judge", action="store_true", help="agent-prompt: the judge's prompt instead of the model pass's")
+    a = ap.parse_args()
+    if a.cmd == "agent-prompt":                # the prompt for one agent per question (see docs/conversion_run.md)
+        root = os.path.dirname(TOOLS_DIR)
+        tpl = open(os.path.join(TOOLS_DIR, "convert_agent_judge.md" if a.judge else "convert_agent_model.md")).read()
+        for q in bank_ids(a.target):
+            print(f"### {q}\n" + tpl.replace("{root}", root).replace("{id}", q).replace("{out}", a.file or "/tmp/convert_agents") + "\n")
+        raise SystemExit
+    if a.cmd in ("ingest-dir", "judge-ingest-dir"):   # store every answer the agents wrote into a directory
+        for q in bank_ids(a.target):
+            path = os.path.join(a.file, q + ".json")
+            if not os.path.exists(path):
+                print(f"{q}: no file"); continue
+            v = parse_json(open(path).read())
+            if a.cmd == "ingest-dir":
+                store(q, v); print(f"{q}: stored")
+            else:
+                save_json(out_path("judge", q + ".json"), v); print(f"{q}: judge {v.get('verdict')}")
+        raise SystemExit
+    if a.cmd == "bundle":
+        for q in bank_ids(a.target):
+            b = bundle(q); print(f"{q}: {len(b['pieces'])} pieces, {len(b['ms'])} rows, hash {b['hash']}")
+    elif a.cmd == "run":
+        run(bank_ids(a.target), a.force)
+    elif a.cmd == "judge":
+        if not os.environ.get("ANTHROPIC_API_KEY"):
+            raise SystemExit("judge needs ANTHROPIC_API_KEY (or run the judge prompt by hand and save tools/convert/judge/<id>.json)")
+        judge(bank_ids(a.target))
+    elif a.cmd == "ingest":
+        store(a.target, parse_json(open(a.file).read()))
+        print(f"{a.target}: stored")
+    elif a.cmd == "sync":                      # re-apply the draft's layout to stored answers
+        for q in bank_ids(a.target):
+            m = load_model(q)
+            if m:
+                store(q, {k: v for k, v in m.items() if k not in ("hash", "model")}, m.get("hash")); print(f"{q}: synced")
+    elif a.cmd == "judge-ingest":
+        v = parse_json(open(a.file).read())
+        save_json(out_path("judge", a.target + ".json"), v)
+        print(f"{a.target}: judge {v.get('verdict')}")

@@ -1,0 +1,40 @@
+"""Step 1: extract the word boxes of every page of every PDF into tools/cache/<source>.json.
+
+Each page: {"w", "h", "words": [[x0, y0, x1, y1, text, block, line, word], ...]} in page points.
+Papers before MIN_YEAR are scans without a text layer and are skipped."""
+import os, sys
+from concurrent.futures import ProcessPoolExecutor
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import pymupdf
+from common import CACHE_DIR, PAPERS_DIR, MIN_YEAR, SOURCE_RE, save_json
+
+
+def extract(path):
+    name = os.path.relpath(path, PAPERS_DIR).replace("/", "_")[:-len(".pdf")]
+    out = os.path.join(CACHE_DIR, name + ".json")
+    if os.path.exists(out):
+        return name, "cached"
+    pages = []
+    for page in pymupdf.open(path):
+        words = [list(w[:8]) for w in page.get_text("words")]
+        pages.append({"w": page.rect.width, "h": page.rect.height, "words": words})
+    save_json(out, pages, indent=None)
+    return name, f"{len(pages)} pages"
+
+
+def main():
+    os.makedirs(CACHE_DIR, exist_ok=True)
+    files = []
+    for dirpath, _, names in os.walk(PAPERS_DIR):
+        for f in sorted(names):
+            name = os.path.relpath(os.path.join(dirpath, f), PAPERS_DIR).replace("/", "_")[:-len(".pdf")]
+            m = SOURCE_RE.match(name)
+            if m and int(m.group(2)) >= MIN_YEAR:
+                files.append(os.path.join(dirpath, f))
+    with ProcessPoolExecutor(8) as ex:
+        for name, status in ex.map(extract, files):
+            print(name, status)
+
+
+if __name__ == "__main__":
+    main()

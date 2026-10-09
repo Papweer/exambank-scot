@@ -1,0 +1,62 @@
+{
+ "modern_2017": {
+  "2_12": {
+   "inject": [
+    [
+     32,
+     386,
+     92,
+     "b",
+     null
+    ],
+    [
+     32,
+     386,
+     124,
+     null,
+     "i"
+    ]
+   ]
+  }
+ },
+ "modern_2018": {
+  "2_5": {
+   "inject": [
+    [
+     23,
+     324,
+     117,
+     null,
+     "ii"
+    ]
+   ],
+   "note": "page font maps ( ) to control codes; the words cache holds the label as bare 'ii'"
+  },
+  "2_9": {
+   "inject": [
+    [
+     33,
+     347,
+     88,
+     "a",
+     null
+    ]
+   ],
+   "note": "garbled font page: '(a)' printed with control-code brackets"
+  }
+ },
+ "modern_2020": {
+  "2_1": {
+   "inject": [
+    [
+     16,
+     359,
+     117,
+     null,
+     "i"
+    ]
+   ],
+   "note": "the '(i)' label's glyphs are unnamed in the text layer"
+  }
+ }
+}

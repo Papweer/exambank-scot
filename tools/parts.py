@@ -1,0 +1,268 @@
+"""Step 4: split each written question into its parts, and its marking scheme into the matching rows.
+
+Output tools/index/parts_<group>_<year>.json:
+{ "<part>_<q>": { "stem": [region...],
+                  "parts": [ {"label": "a", "parent": null, "regions": [...]}, {"label": "a.i", "parent": "a", ...} ],
+                  "ms": { "a": [region...], "a.i": [...] } } }
+A parent part's own regions are its intro text (before its first child); a parent with no regions is just a heading.
+Part labels are found as '(a)', '(i)' tokens at the left of the text. Manual fixes go in tools/parts_overrides.json:
+{paper: {"<part>_<q>": {"inject": [[page, y, x, letter|null, roman|null], ...]}}}.
+Each part also records "lab": {"page", "rect", "text"} - the printed label token - so the site can relabel parts
+when some are left out of a paper; "ms_lab" holds the same for the marking rows."""
+import os, re, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from common import (INDEX_DIR, TOOLS_DIR, HEADER_WORDS, list_sources, load_words, load_index, load_ms_index,
+                    is_mcq, words_in, load_json, save_json, load_pdf)
+
+LETTER = re.compile(r"^\(([a-h])\)$")
+CAP = re.compile(r"^\(([A-D])\)$")                           # (A), (B) sub-items inside a part
+ROMAN = re.compile(r"^\((i{1,3}|iv|v|vi|vii|viii)\)$")
+BOTH = re.compile(r"^\(([a-h])\)\((i{1,3}|iv|v|vi|vii|viii)\)$")
+BARE_LETTER = re.compile(r"^[a-h]$")
+BARE_ROMAN = re.compile(r"^(i{1,3}|iv|v|vi|vii|viii)$")
+OVERRIDES = load_json(os.path.join(TOOLS_DIR, "parts_overrides.json"), {})
+
+
+def classify_label(token, x, W, in_ms):
+    """-> (letter, roman) or None for a part-label token; a capital (A)-(D) sub-item comes back as (None, "A")"""
+    t = re.sub(r"\s+", "", token).replace("\x0b", "(").replace("\x0c", ")")   # pages whose font maps ( ) to control codes
+    m = BOTH.match(t)
+    if m:
+        return m.group(1), m.group(2)
+    if LETTER.match(t):
+        return LETTER.match(t).group(1), None
+    if ROMAN.match(t):
+        return None, ROMAN.match(t).group(1)
+    if CAP.match(t):
+        return None, CAP.match(t).group(1)
+    if in_ms and x < W * 0.13 and BARE_LETTER.match(t):      # 2015 schemes print bare 'a' / 'i' in the label columns
+        return t, None
+    if in_ms and x < W * 0.17 and BARE_ROMAN.match(t):
+        return None, t
+    return None
+
+
+def reading_order(labels):
+    """[(y, x, ...)] sorted top to bottom, left to right on a line: labels whose y differ by under 4 pt share a line"""
+    out, line_y = [], None
+    for lab in sorted(labels, key=lambda t: (t[0], t[1])):
+        if line_y is None or lab[0] - line_y >= 4:
+            line_y = lab[0]
+        out.append((line_y, lab[1]) + tuple(lab))
+    return [t[2:] for t in sorted(out, key=lambda t: (t[0], t[1]))]
+
+
+ROMANS = ["i", "ii", "iii", "iv", "v", "vi", "vii", "viii"]
+
+
+def drop_stray_romans(found):
+    """a bare 'v' in a scheme's label column is usually the velocity symbol: a bare roman label from 'v' up counts
+    only when the previous roman label is its predecessor"""
+    out, last = [], None
+    for item in found:
+        letter, roman, box = item[3], item[4], item[5]
+        if roman and not letter and roman in ROMANS[4:] and box and not box[4].startswith("("):
+            if last != ROMANS[ROMANS.index(roman) - 1]:
+                continue
+        if letter:
+            last = roman
+        elif roman and roman.islower():
+            last = roman
+        out.append(item)
+    return out
+
+
+def labels_in(pg, rect, in_ms=False):
+    """part labels inside rect that start a line in the label column -> [(y, x, letter, roman, box)];
+    box = [x0, y0, x1, y1, text] of the printed token"""
+    W = pg["w"]
+    words = words_in(pg["words"], rect)
+    out = []
+    for w in words:
+        lab = classify_label(w[4], w[0], W, in_ms)
+        if lab is None or w[0] > W * (0.23 if in_ms else 0.24) and not (lab[1] and lab[1].isupper() and w[0] < W * 0.3):
+            continue
+        cy = (w[1] + w[3]) / 2
+        line = [v for v in words if v[1] - 2 < cy < v[3] + 2]
+        if any(v[2] <= w[0] + 1 and classify_label(v[4], v[0], W, in_ms) is None and not re.match(r"^\d{1,2}\.?$", v[4].strip()) for v in line):
+            continue                                   # something other than labels sits to its left
+        if any("continued" in v[4] for v in line):
+            continue
+        out.append((w[1], w[0], lab[0], lab[1], [w[0], w[1], w[2], w[3], re.sub(r"\s+", "", w[4])]))
+    return out
+
+
+def label_box_near(pg, y, x, letter, roman):
+    """the printed label token at an injected (y, x) position: the words there (a garbled font may have split the
+    brackets off), named after the injected label"""
+    hits = [w for w in pg["words"] if abs(w[1] - y) < 4 and x - 8 <= w[0] <= x + 14 and len(w[4].strip()) <= 5]
+    if not hits:
+        return None
+    return [min(w[0] for w in hits), min(w[1] for w in hits), max(w[2] for w in hits), max(w[3] for w in hits), f"({letter or roman})"]
+
+
+def build_tree(found):
+    """[(seg, y, x, letter, roman, box)] in reading order -> [{label, parent, seg, y, box, intro_only?}].
+    A capital (A)-(D) sub-item hangs under the latest leaf (the part or roman sub-part it is printed in)."""
+    parts, current, leaf = [], None, None
+    for seg, y, x, letter, roman, box in found:
+        if roman and roman.isupper():
+            if leaf is None:
+                continue
+            parts.append({"label": f"{leaf}.{roman}", "parent": leaf, "seg": seg, "y": y, "box": box})
+            continue
+        if letter and roman:
+            parts.append({"label": letter, "parent": None, "seg": seg, "y": y, "box": box, "intro_only": True})
+            parts.append({"label": f"{letter}.{roman}", "parent": letter, "seg": seg, "y": y, "box": box})
+            current, leaf = letter, f"{letter}.{roman}"
+        elif letter:
+            parts.append({"label": letter, "parent": None, "seg": seg, "y": y, "box": box})
+            current, leaf = letter, letter
+        else:
+            leaf = f"{current}.{roman}" if current else roman
+            parts.append({"label": leaf, "parent": current, "seg": seg, "y": y, "box": box})
+    seen, out = set(), []
+    for p in parts:                                    # a label repeated on a continuation page keeps its first occurrence
+        if p["label"] not in seen:
+            seen.add(p["label"])
+            out.append(p)
+    return out
+
+
+_RULES = {}
+
+
+def rule_ys(src, page_no):
+    """y positions of the horizontal rules of a marking table page (lines at least 100 pt wide)"""
+    key = (src, page_no)
+    if key not in _RULES:
+        page = load_pdf(src)[page_no]
+        ys = []
+        for dr in page.get_drawings():
+            r = dr["rect"]
+            if r.width >= 100 and r.height <= 2:
+                ys.append(r.y0)
+        _RULES[key] = sorted(ys)
+    return _RULES[key]
+
+
+def snap_to_rule(src, page_no, y):
+    """a marking row starts at the table rule just above its label, not at the label's baseline"""
+    above = [r for r in rule_ys(src, page_no) if y - 16 <= r <= y + 2]
+    return max(above) + 0.5 if above else y
+
+
+def regions_between(segs, pages, start, end):
+    """regions from (seg, y) start to (seg, y) end (end=None: to the end of the last segment), skipping the page
+    furniture at the top of continuation pages"""
+    out = []
+    s0, y0 = start
+    s1, y1 = end if end else (len(segs) - 1, None)
+    for si in range(s0, s1 + 1):
+        seg = segs[si]
+        x0, sy0, x1, sy1 = seg["rect"]
+        top = y0 if si == s0 else sy0
+        if si != s0:
+            pg = pages[seg["page"]]
+            furniture = [w[3] for w in pg["words"] if sy0 - 2 <= w[1] <= sy0 + 45 and ("continued" in w[4] or w[4].strip().upper() in HEADER_WORDS)]
+            if furniture:
+                top = max(top, max(furniture) + 2)
+        bottom = y1 if (si == s1 and y1 is not None) else sy1
+        if bottom - top > 3:
+            out.append({"page": seg["page"], "rect": [x0, top, x1, bottom]})
+    return out
+
+
+def split(segs, pages, found):
+    """found labels -> (parts tree with regions, starts); None if no labels"""
+    tree = build_tree(found)
+    if not tree:
+        return None
+    starts = [(p["seg"], p["y"]) for p in tree]
+    for i, p in enumerate(tree):
+        if p.get("intro_only"):
+            p["regions"] = []
+        else:
+            p["regions"] = regions_between(segs, pages, starts[i], starts[i + 1] if i + 1 < len(tree) else None)
+    return tree, starts
+
+
+def detect(paper):
+    pages, ms_pages = load_words(paper), load_words(paper[:-len("paper")] + "ms")
+    ms_index = load_ms_index(paper)
+    key = paper[:-len("_paper")]
+    out = {}
+    for e in load_index(paper):
+        if is_mcq(paper, e["part"], e["q"]):
+            continue
+        qkey = f"{e['part']}_{e['q']}"
+        segs = e["segments"]
+        found = []
+        for si, s in enumerate(segs):
+            for y, x, letter, roman, box in reading_order(labels_in(pages[s["page"]], s["rect"])):
+                found.append((si, y - 3, x, letter, roman, box))
+            for page_no, y, x, letter, roman in OVERRIDES.get(key, {}).get(qkey, {}).get("inject", []):
+                if page_no == s["page"]:
+                    found.append((si, y - 3, x, letter, roman, label_box_near(pages[s["page"]], y, x, letter, roman)))
+        found = [(si,) + tuple(rest) for si, *rest in found]
+        found.sort(key=lambda t: (t[0], t[1], t[2]))
+        result = split(segs, pages, found)
+        if result is None:
+            out[qkey] = {"stem": segs, "parts": [], "ms": {}}
+            continue
+        tree, starts = result
+        stem = regions_between(segs, pages, (0, segs[0]["rect"][1]), starts[0])
+        # marking rows
+        ms_segs = next((x["segments"] for x in ms_index["written"] if x["q"] == e["q"]), [])
+        ms_found = []
+        msrc = paper[:-len("paper")] + "ms"
+        for si, s in enumerate(ms_segs):
+            for y, x, letter, roman, box in reading_order(labels_in(ms_pages[s["page"]], s["rect"], in_ms=True)):
+                ms_found.append((si, snap_to_rule(msrc, s["page"], y - 3), x, letter, roman, box))
+        ms_found = drop_stray_romans(ms_found)
+        ms_result = split(ms_segs, ms_pages, ms_found)
+        ms_rows = {p["label"]: p["regions"] for p in ms_result[0] if not p.get("intro_only")} if ms_result else {}
+        ms_lab = {p["label"]: {"page": ms_segs[p["seg"]]["page"], "rect": p["box"][:4], "text": p["box"][4]}
+                  for p in (ms_result[0] if ms_result else []) if p.get("box")}
+        # the scheme labels the first (A) sub-row with the part's own label: that row belongs to X.A
+        for p in tree:
+            if p["label"].endswith(".A") and p["label"] not in ms_rows and p["parent"] in ms_rows and \
+                    any(q["label"].startswith(p["parent"] + ".") and q["label"] in ms_rows for q in tree if q is not p):
+                ms_rows[p["label"]] = ms_rows.pop(p["parent"])
+                if p["parent"] in ms_lab:
+                    ms_lab[p["label"]] = ms_lab.pop(p["parent"])
+        # (A)-(D) sub-items are kept as parts only when the scheme marks each of them separately
+        caps = [p for p in tree if re.search(r"\.[A-D]$", p["label"])]
+        for parent in {p["parent"] for p in caps}:
+            group = [p for p in caps if p["parent"] == parent]
+            if not all(p["label"] in ms_rows for p in group):
+                par = next(x for x in tree if x["label"] == parent)
+                par["regions"] = par["regions"] + [r for p in group for r in p["regions"]]
+                par.pop("intro_only", None)
+                tree = [x for x in tree if x not in group]
+                for p in group:
+                    ms_rows.pop(p["label"], None); ms_lab.pop(p["label"], None)
+        out[qkey] = {"stem": stem, "ms": ms_rows, "ms_lab": ms_lab,
+                     "parts": [{"label": p["label"], "parent": p["parent"], "regions": p["regions"],
+                                "lab": {"page": segs[p["seg"]]["page"], "rect": p["box"][:4], "text": p["box"][4]} if p["box"] else None}
+                               for p in tree]}
+    return out
+
+
+def main():
+    for paper in list_sources("paper"):
+        result = detect(paper)
+        save_json(os.path.join(INDEX_DIR, f"parts_{paper[:-len('_paper')]}.json"), result)
+        n_parts = sum(len(v["parts"]) for v in result.values())
+        single = [k for k, v in result.items() if not v["parts"]]
+        missing_rows = []
+        for k, v in result.items():
+            parents = {p["parent"] for p in v["parts"]}
+            leaves = [p["label"] for p in v["parts"] if p["regions"] and p["label"] not in parents and p["label"] not in v["ms"]]
+            if leaves:
+                missing_rows.append((k, leaves))
+        print(f"{paper}: {len(result)} written, {n_parts} parts; single-ask: {single}" + (f"; parts without marking rows: {missing_rows}" if missing_rows else ""))
+
+
+if __name__ == "__main__":
+    main()

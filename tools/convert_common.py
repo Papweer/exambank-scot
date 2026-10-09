@@ -1,0 +1,249 @@
+"""Shared pieces of the text conversion (phase 4): the block model, the items to convert, text normalisation.
+
+An *item* is one question: its pieces ("q" for a multiple-choice or single-ask question; "stem" and one piece per
+part label for a written question with parts) and its marking rows (one per leaf part, or "q"). Each piece holds a
+list of *blocks*:
+  {"t": "p",     "runs": [{"s": text, "b"?, "i"?, "u"?, "sup"?, "sub"?} | {"tex": latex}]}   a paragraph
+  {"t": "math",  "tex": latex}                                  display maths; lines split by a double backslash, a mark as quad (1)
+  {"t": "fig",   "file", "w", "h", "page", "box", "align"}       a crop of the original page (never redrawn)
+  {"t": "table", "rows": [[cell, ...], ...], "colw", "rowh"}     cell = list of blocks; widths and heights in pt
+  {"t": "opts",  "items": [[letter, [blocks]], ...]}             multiple-choice options
+  {"t": "brace", "side", "lines": [blocks], "label": [blocks]}   lines grouped by a brace, its label on the outer side
+A p or math block may carry layout: "align" (center | right), "indent" (pt from the margin), "gap" (pt of extra
+space above). The draft measures them; convert_model.py re-applies the draft's to a model answer unless the block
+says "keep": 1. A marking row is {"answer": [blocks], "mark": n|null, "guidance": [blocks], "colw"?: [pt...]}.
+The draft adds "raw" (the positioned glyphs) to maths blocks and "page" / "box" to positioned blocks for the model
+and the review; export_site.py strips them for the site.
+
+Files (all under tools/convert/):
+  draft/<id>.json    the automatic draft with flags and the text layer           (convert_draft.py)
+  png/<id>/*.png     the original regions rendered for the model and the review   (convert_draft.py)
+  fig/<id>/*.svgz    figure crops                                                 (convert_draft.py)
+  items/<id>.json    bundles sent to the model; model/<id>.json its answers       (convert_model.py)
+  render/<id>/*.png  the converted item rendered, for the judge                   (tools/js/render_items.mjs)
+  checks/<id>.json   check results; judge/<id>.json the judge's verdicts          (convert_check.py, convert_model.py)
+  review.json        approvals from the review page                               (convert_review.py)
+"""
+import os, re, unicodedata
+from common import TOOLS_DIR, load_index, load_ms_index, load_parts_index, question_entry, is_mcq, load_json
+
+CONVERT_DIR = os.path.join(TOOLS_DIR, "convert")
+BANKS_PATH = os.path.join(TOOLS_DIR, "convert_banks.json")
+GOLDEN_BANKS = ("dev", "old", "braces")        # the banks convert_test.py keeps golden drafts of
+
+
+def banks():
+    """the named banks of question ids (read each time: the review server runs while they are edited)"""
+    return load_json(BANKS_PATH, {})
+
+ID_RE = re.compile(r"^(modern|revised_higher|old_higher)_(\d{4})_p(\d)_q(\d+)$")
+
+
+def parse_id(qid):
+    """'modern_2019_p2_q8' -> ('modern_2019_paper', 2, 8)"""
+    m = ID_RE.match(qid)
+    if not m:
+        raise ValueError(qid)
+    return f"{m.group(1)}_{m.group(2)}_paper", int(m.group(3)), int(m.group(4))
+
+
+def catalogue_ids():
+    """every question of every paper, in catalogue order"""
+    from common import list_sources
+    out = []
+    for paper in list_sources("paper"):
+        base = paper[:-len("_paper")]
+        for e in load_index(paper):
+            out.append(f"{base}_p{e['part']}_q{e['q']}")
+    return out
+
+
+def bank_ids(name):
+    """a bank name (tools/convert_banks.json), all (the banks together), full (the whole catalogue), or one id"""
+    b = banks()
+    if name in b:
+        return b[name]
+    if name == "all":
+        return list(dict.fromkeys(q for bank in b.values() for q in bank))
+    if name == "full":
+        return catalogue_ids()
+    return [name]          # a single question id
+
+
+def item_spec(qid):
+    """what to convert for one question: {id, paper, part, q, type, pieces: {name: regions}, labels: {name: lab},
+    ms: {name: regions}, ms_labels, answer (mcq letter)}"""
+    paper, part, q = parse_id(qid)
+    e = question_entry(paper, part, q)
+    ms_index = load_ms_index(paper)
+    spec = {"id": qid, "paper": paper, "ms_paper": paper[:-len("paper")] + "ms", "part": part, "q": q,
+            "number_box": e["box"] + [e["page"]], "pieces": {}, "labels": {}, "parents": {}, "ms": {}, "ms_labels": {}, "answer": None}
+    if is_mcq(paper, part, q):
+        spec["type"] = "mcq"
+        spec["pieces"]["q"] = e["segments"]
+        spec["answer"] = ms_index["mcq"].get(str(q))
+        return spec
+    spec["type"] = "written"
+    pidx = load_parts_index(paper).get(f"{part}_{q}")
+    ms_segments = next((x["segments"] for x in ms_index["written"] if x["q"] == q), [])
+    if pidx and pidx["parts"]:
+        spec["pieces"]["stem"] = pidx["stem"]
+        for p in pidx["parts"]:
+            spec["pieces"][p["label"]] = p["regions"]
+            spec["labels"][p["label"]] = p.get("lab")
+            spec["parents"][p["label"]] = p["parent"]
+        spec["ms"] = dict(pidx["ms"])
+        spec["ms_labels"] = pidx.get("ms_lab", {})
+    else:
+        spec["pieces"]["q"] = e["segments"]
+        if ms_segments:
+            spec["ms"]["q"] = ms_segments
+    return spec
+
+
+# ---------------------------------------------------------------- text normalisation
+# Adobe Symbol encoding, for runs in Symbol fonts whose characters came through as private-use (F020-F0FF) or Latin-1
+_SYMBOL = {
+    0x22: "∀", 0x24: "∃", 0x27: "∋", 0x2A: "∗", 0x2D: "−", 0x40: "≅", 0x41: "Α", 0x42: "Β", 0x43: "Χ", 0x44: "Δ", 0x45: "Ε",
+    0x46: "Φ", 0x47: "Γ", 0x48: "Η", 0x49: "Ι", 0x4A: "ϑ", 0x4B: "Κ", 0x4C: "Λ", 0x4D: "Μ", 0x4E: "Ν", 0x4F: "Ο", 0x50: "Π",
+    0x51: "Θ", 0x52: "Ρ", 0x53: "Σ", 0x54: "Τ", 0x55: "Υ", 0x56: "ς", 0x57: "Ω", 0x58: "Ξ", 0x59: "Ψ", 0x5A: "Ζ", 0x5C: "∴",
+    0x5E: "⊥", 0x60: "‾", 0x61: "α", 0x62: "β", 0x63: "χ", 0x64: "δ", 0x65: "ε", 0x66: "φ", 0x67: "γ", 0x68: "η", 0x69: "ι",
+    0x6A: "ϕ", 0x6B: "κ", 0x6C: "λ", 0x6D: "μ", 0x6E: "ν", 0x6F: "ο", 0x70: "π", 0x71: "θ", 0x72: "ρ", 0x73: "σ", 0x74: "τ",
+    0x75: "υ", 0x76: "ϖ", 0x77: "ω", 0x78: "ξ", 0x79: "ψ", 0x7A: "ζ", 0x7E: "∼", 0xA1: "ϒ", 0xA2: "′", 0xA3: "≤", 0xA4: "⁄",
+    0xA5: "∞", 0xA6: "ƒ", 0xAB: "↔", 0xAC: "←", 0xAD: "↑", 0xAE: "→", 0xAF: "↓", 0xB0: "°", 0xB1: "±", 0xB2: "″", 0xB3: "≥",
+    0xB4: "×", 0xB5: "∝", 0xB6: "∂", 0xB7: "•", 0xB8: "÷", 0xB9: "≠", 0xBA: "≡", 0xBB: "≈", 0xBC: "…", 0xC4: "⊗", 0xC5: "⊕",
+    0xC6: "∅", 0xC7: "∩", 0xC8: "∪", 0xC9: "⊃", 0xCA: "⊇", 0xCB: "⊄", 0xCC: "⊂", 0xCD: "⊆", 0xCE: "∈", 0xCF: "∉", 0xD0: "∠",
+    0xD1: "∇", 0xD5: "∏", 0xD6: "√", 0xD7: "⋅", 0xD8: "¬", 0xD9: "∧", 0xDA: "∨", 0xDB: "⇔", 0xDC: "⇐", 0xDD: "⇑", 0xDE: "⇒",
+    0xDF: "⇓", 0xE5: "∑", 0xF2: "∫",
+}
+for _c in range(0x20, 0x7F):          # ASCII punctuation and digits keep their meaning
+    _SYMBOL.setdefault(_c, chr(_c))
+
+
+def symbol_char(ch, in_symbol_font):
+    """a character as the PDF gave it -> the character it stands for (None when unknown). Properly encoded Symbol runs
+    arrive as Unicode; private-use codes F020-F0FF are the Symbol encoding taken at face value (whatever the font is
+    called: CID fonts carry them too); F8EB-F8F6 are the pieces of tall brackets, drawn as text, dropped here."""
+    o = ord(ch)
+    if 0xF8EB <= o <= 0xF8FE:
+        return ""
+    if 0xF020 <= o <= 0xF0FF:
+        return _SYMBOL.get(o - 0xF000)
+    if in_symbol_font and ch == "-":
+        return "−"
+    if in_symbol_font and (0x41 <= o <= 0x5A or 0x61 <= o <= 0x7A):      # a Symbol font read as ASCII: q is θ, l is λ
+        return _SYMBOL.get(o, ch)
+    return ch
+
+
+def is_symbol_font(name):
+    return "symbol" in name.lower()
+
+
+# characters the papers use interchangeably
+_CANON = str.maketrans({
+    "\u2219": "·", "\u22c5": "·", "\u2022": "·", "\u00b7": "·",           # decimal point: middle dot
+    "\u2212": "−", "\u2013": "−", "\uf02d": "−",                           # minus (en dash is used as minus in old papers)
+    "\u00a0": " ", "\u202f": " ", "\u2009": " ", "\u200a": " ", "\u2002": " ", "\u2003": " ", "\u2006": " ",
+    "\u2018": "'", "\u2019": "'", "\u201c": '"', "\u201d": '"', "\ufb01": "fi", "\ufb02": "fl",
+    "\u00d7": "×", "\u2a2f": "×", "\u2206": "Δ", "\u00b5": "μ",
+})
+
+
+def canon(text):
+    """normalise the characters the papers use interchangeably; control characters become U+FFFD (unknown glyph);
+    mathematical alphanumerics (𝑚𝑣 set from a maths font) become plain letters"""
+    text = unicodedata.normalize("NFC", text).translate(_CANON)
+    text = "".join(unicodedata.normalize("NFKC", c) if 0x1D400 <= ord(c) <= 0x1D7FF else c for c in text)
+    return re.sub(r"[\x00-\x08\x0b-\x1f\x7f]", "\ufffd", text)
+
+
+GREEK_TEX = {
+    "alpha": "α", "beta": "β", "gamma": "γ", "delta": "δ", "epsilon": "ε", "varepsilon": "ε", "zeta": "ζ", "eta": "η",
+    "theta": "θ", "vartheta": "ϑ", "iota": "ι", "kappa": "κ", "lambda": "λ", "mu": "μ", "nu": "ν", "xi": "ξ", "pi": "π",
+    "rho": "ρ", "sigma": "σ", "tau": "τ", "upsilon": "υ", "phi": "φ", "varphi": "ϕ", "chi": "χ", "psi": "ψ", "omega": "ω",
+    "Gamma": "Γ", "Delta": "Δ", "Theta": "Θ", "Lambda": "Λ", "Xi": "Ξ", "Pi": "Π", "Sigma": "Σ", "Phi": "Φ", "Psi": "Ψ",
+    "Omega": "Ω", "Upsilon": "Υ",
+}
+
+
+def tex_letters(tex):
+    """the letters and digits a LaTeX fragment prints: Greek commands become their letters, other commands vanish,
+    \\text{} / \\mathrm{} contents stay"""
+    def cmd(m):
+        name = m.group(1)
+        return GREEK_TEX.get(name, GREEK_TEX.get(name[3:], " ") if name.startswith("var") else " ")
+    s = re.sub(r"\\(begin|end)\s*\{[a-z*]+\}", " ", tex)                   # environments print nothing
+    s = re.sub(r"\\[td]?frac\s*\{?1\}?\s*\{?2\}?", "12", s)             # ½ marks written as a fraction
+    s = re.sub(r"\\(text|mathrm|textrm|textit|mathit|mathbf|boldsymbol|operatorname)\s*\{", "{", s)
+    s = re.sub(r"\\([A-Za-z]+)", cmd, s)
+    return s
+
+
+def walk(blocks):
+    """every block of a block list, the nested ones (table cells, option bodies, a brace's lines and label) included"""
+    for b in blocks or []:
+        yield b
+        t = b.get("t")
+        if t == "table":
+            for row in b.get("rows", []):
+                for cell in row:
+                    yield from walk(cell)
+        elif t == "opts":
+            for _, bl in b.get("items", []):
+                yield from walk(bl)
+        elif t == "brace":
+            yield from walk(b.get("lines"))
+            yield from walk(b.get("label"))
+
+
+def block_text(blocks):
+    """the printed text of a block list (maths as its LaTeX letters), for the checks"""
+    out = []
+    for b in blocks or []:
+        t = b.get("t")
+        if t == "p":
+            out.append(runs_text(b.get("runs", [])))
+        elif t == "math":
+            out.append(tex_letters(b.get("tex", "")))
+        elif t == "table":
+            for row in b.get("rows", []):
+                for cell in row:
+                    out.append(block_text(cell))
+        elif t == "opts":
+            for letter, blocks2 in b.get("items", []):
+                out.append(letter)
+                out.append(block_text(blocks2))
+        elif t == "brace":
+            out.append(block_text(b.get("lines")))
+            out.append(block_text(b.get("label")))
+    return " ".join(out)
+
+
+def runs_text(runs):
+    return "".join(tex_letters(r["tex"]) if "tex" in r else r.get("s", "") for r in runs)
+
+
+def counted(text):
+    """the letters and digits of a text as a multiset key list (what must match between the layer and the output)"""
+    text = canon(text).translate(SUPERSCRIPTS_BACK).translate(SUBSCRIPTS_BACK)
+    text = text.replace("½", "12").replace("¼", "14").replace("¾", "34").replace("⅓", "13").replace("⅔", "23")
+    return [c for c in text if c.isalnum() and c != "\ufffd"]
+
+
+SUPERSCRIPTS_BACK = str.maketrans("⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻⁽⁾ⁿ", "0123456789+−()n")
+SUBSCRIPTS_BACK = str.maketrans("₀₁₂₃₄₅₆₇₈₉₊₋₍₎", "0123456789+−()")
+
+
+def out_path(*parts):
+    p = os.path.join(CONVERT_DIR, *parts)
+    os.makedirs(os.path.dirname(p), exist_ok=True)
+    return p
+
+
+def load_draft(qid):
+    return load_json(os.path.join(CONVERT_DIR, "draft", qid + ".json"))
+
+
+def load_model(qid):
+    return load_json(os.path.join(CONVERT_DIR, "model", qid + ".json"))
