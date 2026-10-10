@@ -33,6 +33,17 @@ def review_state(mode="truth"):
     return load_json(MODEL_REVIEW_PATH if mode == "model" else REVIEW_PATH, {})
 
 
+def review_of(qid, mode="truth"):
+    """the verdict on a question. A verdict on a model answer holds for that answer only (its hash): after a new model
+    run the question is open again, with the old verdict kept as "previous" for the reviewer to see"""
+    rv = review_state(mode).get(qid, {})
+    if mode == "model" and rv:
+        m = load_model_answer(qid) or {}
+        if rv.get("hash") != m.get("hash"):
+            return {"status": "open", "note": "", "previous": rv}
+    return rv
+
+
 def load_model_answer(qid):
     return load_json(os.path.join(CONVERT_DIR, "model", qid + ".json"))
 
@@ -78,7 +89,7 @@ def scores(truth, draft):
 
 def item_summary(qid, mode="truth"):
     t = load_truth(qid)
-    rv = review_state(mode).get(qid, {})
+    rv = review_of(qid, mode)
     out = {"id": qid, "status": rv.get("status", "open"), "note": rv.get("note", ""), "truth": (t or {}).get("status")}
     if mode == "model":
         m = load_model_answer(qid)
@@ -125,7 +136,7 @@ class Handler(SimpleHTTPRequestHandler):
             mode = q.get("mode", ["truth"])[0]
             t, m = load_truth(qid), load_model_answer(qid) if mode == "model" else None
             return self.send_json({"item": item, "truth": t, "model": m, "differs": differs(t, m) if m else None,
-                                   "review": review_state(mode).get(qid, {})})
+                                   "review": review_of(qid, mode)})
         if u.path == "/api/crop":
             src, page = q["src"][0], int(q["page"][0])
             box = pymupdf.Rect([float(v) for v in q["box"][0].split(",")])
@@ -158,7 +169,7 @@ class Handler(SimpleHTTPRequestHandler):
             qid, status = data["id"], data.get("status", "open")
             if data.get("mode") == "model":                    # a verdict on the model's answer: the truth is untouched
                 state = review_state("model")
-                state[qid] = {"status": status, "note": data.get("note", "")}
+                state[qid] = {"status": status, "note": data.get("note", ""), "hash": (load_model_answer(qid) or {}).get("hash")}
                 save_json(MODEL_REVIEW_PATH, state)
                 return self.send_json({"ok": True})
             state = review_state()

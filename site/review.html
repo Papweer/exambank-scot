@@ -192,7 +192,9 @@ async function show(keepScroll = false) {
   $("#meta").textContent = `${d.type}${d.answer ? " · answer " + d.answer : ""} · truth ${t ? t.status : "none"}`;
   $("#status").textContent = data.review.status || "open";
   $("#note").value = data.review.note || "";
-  $("#notes").innerHTML = t?.notes ? `<div class="notes"><b>Notes from the truth's author:</b> ${esc(t.notes)}</div>` : "";
+  const prev = data.review.previous;
+  $("#notes").innerHTML = (prev ? `<div class="notes"><b>Your verdict on the previous model answer:</b> ${esc(prev.status)}${prev.note ? " · " + esc(prev.note) : ""}</div>` : "") +
+    (t?.notes ? `<div class="notes"><b>Notes from the truth's author:</b> ${esc(t.notes)}</div>` : "");
   if (!t) { $("#body").innerHTML = "<p class=muted>no truth file</p>"; return; }
   let html = "";
   // model mode: a piece or row the model got right folds to its heading; one that differs shows original, truth, model
