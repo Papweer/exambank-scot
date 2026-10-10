@@ -54,12 +54,12 @@ def merge_rows(lines):
 
 def space_after(a, b, prof):
     """a word break between consecutive glyphs a and b (x order) of one level"""
-    return b.x0 - a.x1 >= prof["word_gap"] * a.space
+    return b.x0 - a.x1 >= prof["word_gap"] * max(a.space, b.space)        # a script's space is small: the larger
 
 
 def wide_after(a, b, prof):
     """a gap wider than any word space: values set apart along a line"""
-    return b.x0 - a.x1 > prof["word_high"] * a.space
+    return b.x0 - a.x1 > prof["word_high"] * max(a.space, b.space)
 
 
 def segments(line):
@@ -285,7 +285,7 @@ def forced_break(prev, line, col, prof):
 
 
 # ---------------------------------------------------------------- blocks
-def paragraph_blocks(lines, col, prof, under=frozenset(), over=frozenset(), bars=()):
+def paragraph_blocks(lines, col, prof, under=frozenset(), over=frozenset(), bars=(), radicals=()):
     """lines of one column (reading order) -> p / math blocks"""
     body = prof["body_size"]
     cut = (prof.get("para_cut") or 1.6) * body
@@ -304,7 +304,7 @@ def paragraph_blocks(lines, col, prof, under=frozenset(), over=frozenset(), bars
             # one working: maths lines with less than a blank line of white between them
             while i + 1 < len(lines) and mathy[i + 1] and lines[i + 1].top - group[-1].bottom < body:
                 i += 1; group.append(lines[i])
-            tex = maths.lines_tex(group, prof, bars)
+            tex = maths.lines_tex(group, prof, bars, radicals)
             b = {"t": "math", "tex": tex}
             al = col.align(group[0], space)
             if al:

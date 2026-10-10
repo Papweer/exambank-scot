@@ -40,7 +40,7 @@ def overlap(a0, a1, b0, b1):
 
 
 # ---------------------------------------------------------------- rules on text
-def text_rules(piece):
+def text_rules(piece, skip=frozenset()):
     """horizontal rules that belong to the text: underlines, fraction bars, overlines -> {id(shape): kind}; each
     line records them (line.tags gets 'frac' when a bar crosses it)"""
     out = {}
@@ -50,7 +50,7 @@ def text_rules(piece):
         return any(v.page == h.page and v.y0 - t <= (h.y0 + h.y1) / 2 <= v.y1 + t and (abs(v.x0 - h.x0) <= t or abs(v.x1 - h.x1) <= t) for v in vs)
     glyphs = [g for l in piece.lines for g in l.glyphs if not g.is_space]
     for s in piece.shapes:
-        if s.kind != "h" or gridded(s):
+        if s.kind != "h" or gridded(s) or id(s) in skip:
             continue
         y = (s.y0 + s.y1) / 2
         over = [g for g in glyphs if g.page == s.page and overlap(g.x0, g.x1, s.x0, s.x1) > 0.5 * g.w]
@@ -238,6 +238,48 @@ def separated(piece, a, b):
     return getattr(piece, "option_cuts", None) is not None and any(min(a.y1, b.y1) <= y <= max(a.y0, b.y0) for y in piece.option_cuts)
 
 
+class Radical:
+    """a drawn root sign: the bar (vinculum) over the radicand and the check stroke down from its left end"""
+    def __init__(self, bar, x0, bottom, shapes):
+        self.x0, self.x1 = x0, bar.x1                   # the whole sign
+        self.bx0 = bar.x0                               # where the radicand starts
+        self.y = (bar.y0 + bar.y1) / 2
+        self.bottom, self.page, self.shapes = bottom, bar.page, shapes
+
+    def __repr__(self):
+        return f"Radical({self.x0:.0f}-{self.x1:.0f} y={self.y:.0f}-{self.bottom:.0f})"
+
+
+def find_radicals(piece):
+    """root signs: a horizontal bar with a slanted stroke running down from its left end (MathType draws them as
+    paths, some twice: outline and fill) -> [Radical]"""
+    hs = [s for s in piece.shapes if s.kind == "h"]
+    lines_ = [s for s in piece.shapes if s.kind == "line"]
+    out, used = [], set()
+    for h in sorted(hs, key=lambda h: -(h.x1 - h.x0)):
+        if id(h) in used:
+            continue
+        y = (h.y0 + h.y1) / 2
+        stroke = [l for l in lines_ if l.page == h.page and abs(l.x1 - h.x0) <= 1.5 and abs(l.y0 - y) <= 1.5 and l.y1 - y > 2]
+        if not stroke:
+            continue
+        bottom = max(l.y1 for l in stroke)
+        # a root has its radicand under the bar: glyphs within it, from just below the bar to the stroke's foot
+        under = [g for l in piece.lines if l.page == h.page for g in l.glyphs
+                 if not g.is_space and h.x0 - 1 <= g.cx <= h.x1 + 1 and g.top >= y - 1.5 and g.bottom <= bottom + 2]
+        if not under:
+            continue
+        x0 = min([l.x0 for l in lines_ if l.page == h.page and l.x1 <= h.x0 + 1.5 and l.y0 >= y - 1.5 and l.y1 <= bottom + 1.5
+                  and l.x0 >= h.x0 - (bottom - y)] + [l.x0 for l in stroke])
+        box = (x0 - 1, y - 1.5, h.x1 + 1, bottom + 1.5)
+        inside = lambda s: s.page == h.page and box[0] <= s.x0 and s.x1 <= box[2] and box[1] <= s.y0 and s.y1 <= box[3]
+        mine = [s for s in piece.shapes if inside(s) and (s.kind == "line" or (s.kind == "h" and abs((s.y0 + s.y1) / 2 - y) <= 1.5)
+                                                          or (s.x1 - s.x0 <= 2 and s.y1 - s.y0 <= 2) or (s.kind == "v" and s.y1 - s.y0 <= 2))]
+        used |= {id(s) for s in mine}
+        out.append(Radical(h, x0, bottom, mine))
+    return out
+
+
 def find_braces(piece, comps):
     """drawn braces and brackets: a component of strokes (no boxes or fills) at least four times as tall as it is
     wide and taller than a line, with lines of text level with it on one side -> [(component, side)]; side is
@@ -259,12 +301,14 @@ def find_braces(piece, comps):
 
 
 def layout(piece):
-    """-> (tables, figures, flow lines, text-rule kinds by shape id, braces)"""
-    rules_on_text = text_rules(piece)
+    """-> (tables, figures, flow lines, text-rule kinds by shape id, braces); piece.radicals gets the root signs"""
+    piece.radicals = find_radicals(piece)
+    in_radicals = {id(s) for r in piece.radicals for s in r.shapes}
+    rules_on_text = text_rules(piece, in_radicals)
     tables = find_tables(piece, rules_on_text)
     in_tables = {id(s) for t in tables for s in t.shapes}
     taken = {id(l) for t in tables for l in t.lines}
-    ink = [s for s in piece.shapes if id(s) not in rules_on_text and id(s) not in in_tables]
+    ink = [s for s in piece.shapes if id(s) not in rules_on_text and id(s) not in in_tables and id(s) not in in_radicals]
     braces = find_braces(piece, components(ink)) if ink else []
     in_braces = {id(s) for c, _ in braces for s in c}
     ink = [s for s in ink if id(s) not in in_braces]

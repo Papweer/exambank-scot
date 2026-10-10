@@ -161,20 +161,21 @@ def tall_tex(tex):
     return tex
 
 
-def lines_tex(lines, prof, bars=()):
+def lines_tex(lines, prof, bars=(), radicals=()):
     """maths lines (one block) -> LaTeX, lines joined by \\\\; fraction bars among them make \\frac"""
     lines = merge_tall_brackets(lines)
-    return r" \\ ".join(tall_tex(t) for t in _lines_tex(lines, prof, bars).split(r" \\ "))
+    return r" \\ ".join(tall_tex(t) for t in _lines_tex(lines, prof, bars, radicals).split(r" \\ "))
 
 
-def _lines_tex(lines, prof, bars=()):
+def _lines_tex(lines, prof, bars=(), radicals=()):
     mine = [b for b in bars if any(l.page == b.page and l.top - l.size <= (b.y0 + b.y1) / 2 <= l.bottom + l.size for l in lines)]
-    if mine:
-        return fraction_tex(lines, mine, prof)
+    roots = [r for r in radicals if any(l.page == r.page and l.top - l.size <= r.y <= l.bottom + l.size for l in lines)]
+    if mine or roots:
+        return fraction_tex(lines, mine, prof, roots)
     return r" \\ ".join(line_tex(l.items, prof) for l in lines)
 
 
-def fraction_tex(lines, bars, prof):
+def fraction_tex(lines, bars, prof, radicals=()):
     """the numerator of a bar is the line whose base glyphs rest on it, within one size above it and within its
     width, with their scripts; the denominator the line whose base glyphs hang from it. Narrow bars first, so an
     inner fraction is built before the one round it."""
@@ -193,10 +194,26 @@ def fraction_tex(lines, bars, prof):
             if any(rests(g) for g in base):
                 out += [(g, lvl) for g, lvl in l.items if inx(g) and id(g) not in taken and not g.is_space]
         return out
-    for bar in sorted(bars, key=lambda b: b.x1 - b.x0):
+    constructs = [("frac", b, b.x1 - b.x0) for b in bars] + [("sqrt", r, r.x1 - r.x0) for r in radicals]
+    for kind, bar, _ in sorted(constructs, key=lambda c: c[2]):        # inner ones first
+        if kind == "sqrt":
+            r = bar
+            inr = lambda g: r.bx0 - 1 <= g.cx <= r.x1 + 1 and g.top >= r.y - 0.5 and g.bottom <= r.bottom + 1.5
+            content = [(g, lvl) for l in lines if l.page == r.page for g, lvl in l.items if inr(g) and id(g) not in taken and not g.is_space]
+            inner = [p for p in pieces if not p.get("used") and r.bx0 - 1 <= p["x0"] and p["x1"] <= r.x1 + 1 and r.y < p["y"] <= r.bottom + 1 and p["page"] == r.page]
+            if not content and not inner:
+                continue
+            for g, _ in content:
+                taken.add(id(g))
+            for p in inner:
+                p["used"] = True
+            tex = r"\sqrt{" + assemble(promote(content), inner, prof) + "}"
+            pieces.append({"x0": r.x0, "x1": r.x1, "y": (r.y + r.bottom) / 2, "page": r.page, "tex": tex})
+            continue
         y = (bar.y0 + bar.y1) / 2
         num, den = part(bar, y, True), part(bar, y, False)
-        inner = [p for p in pieces if not p.get("used") and bar.x0 - 1 <= p["x0"] and p["x1"] <= bar.x1 + 1 and p["page"] == bar.page]
+        inner = [p for p in pieces if not p.get("used") and bar.x0 - 1 <= p["x0"] and p["x1"] <= bar.x1 + 1 and p["page"] == bar.page
+                 and abs(p["y"] - y) < 3 * max((l.size for l in lines), default=12)]
         inner_num = [p for p in inner if p["y"] < y]
         inner_den = [p for p in inner if p["y"] > y]
         if not (num or inner_num) or not (den or inner_den):

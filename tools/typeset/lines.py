@@ -152,7 +152,9 @@ def attach_scripts(chunks, bars, prof):
                         continue
                     if bar_between(s, b, g, bars):
                         continue
-                    rank = (side == "pre", gap) if gap < prof["word_gap"] * g.space else (True, gap)
+                    # the base the script overlaps most (a script of the line below can touch a glyph above)
+                    ov = (min(s.bottom, g.bottom) - max(s.top, g.top)) / max(s.bottom - s.top, 0.1)
+                    rank = (side == "pre", -round(ov, 2), gap) if gap < prof["word_gap"] * g.space else (True, -round(ov, 2), gap)
                     if best is None or rank < best[0]:
                         best = (rank, b, side, g)
         if best is None:

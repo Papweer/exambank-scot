@@ -80,7 +80,7 @@ def math_plain(tex):
 
 
 def norm_text(s):
-    return re.sub(r"[ \t]+", " ", canon(s))
+    return re.sub(r"[ \t]+", " ", canon(s))           # a tab stop is layout: it reads as a space
 
 
 def flatten(blocks, st, kind="p"):

@@ -87,7 +87,7 @@ def table_block(piece, t, prof, letters):
             pad = min(l.x0 for l in ls) - xs[ci]
             col = Column(xs[ci] + min(pad, xs[ci + 1] - max(l.x1 for l in ls)), xs[ci + 1] - min(pad, xs[ci + 1] - max(l.x1 for l in ls)))
             col = Column(xs[ci], xs[ci + 1])
-            blocks = T.paragraph_blocks(ls, col, prof, under, over, piece.bars)
+            blocks = T.paragraph_blocks(ls, col, prof, under, over, piece.bars, piece.radicals)
             for b in blocks:
                 b.pop("indent", None)
                 inner = Column(xs[ci], xs[ci + 1])
@@ -141,6 +141,10 @@ def piece_blocks(piece, renderer, fig_dir, name, flags, mcq=False, column=None):
     piece.over = {id(g) for s in piece.shapes if rules.get(id(s)) == "overline" for l in piece.lines for g in l.glyphs
                   if g.page == s.page and g.top - 0.5 <= (s.y0 + s.y1) / 2 < g.oy and overlap(g.x0, g.x1, s.x0, s.x1) > 0.5 * g.w}
     piece.bars = [s for s in piece.shapes if rules.get(id(s)) == "fraction"]
+    for r in getattr(piece, "radicals", []):              # lines under a root sign or beside it are maths
+        for l in piece.lines:
+            if l.page == r.page and overlap(l.top, l.bottom, r.y, r.bottom) > 0 and overlap(l.x0, l.x1, r.x0 - 30, r.x1 + 30) > 0:
+                l.tags.add("frac")
     for b in piece.bars:
         y = (b.y0 + b.y1) / 2
         for l in piece.lines:
@@ -283,7 +287,7 @@ def text_blocks(lines, col, prof, piece, mcq, flags):
         seq = T.option_split(lines, prof)
         if seq:
             first_li = seq[0][0]
-            head = T.paragraph_blocks(lines[:first_li], col, prof, piece.under, piece.over, piece.bars)
+            head = T.paragraph_blocks(lines[:first_li], col, prof, piece.under, piece.over, piece.bars, piece.radicals)
             items = []
             for k, (li, g, letter) in enumerate(seq):
                 nxt = seq[k + 1] if k + 1 < len(seq) else None
@@ -300,9 +304,9 @@ def text_blocks(lines, col, prof, piece, mcq, flags):
                 if not parts:
                     items.append([letter, []]); continue
                 ocol = Column(min(p.x0 for p in parts), col.right)
-                items.append([letter, T.paragraph_blocks(parts, ocol, prof, piece.under, piece.over, piece.bars)])
+                items.append([letter, T.paragraph_blocks(parts, ocol, prof, piece.under, piece.over, piece.bars, piece.radicals)])
             return head + [{"t": "opts", "items": items}]
-    return T.paragraph_blocks(lines, col, prof, piece.under, piece.over, piece.bars)
+    return T.paragraph_blocks(lines, col, prof, piece.under, piece.over, piece.bars, piece.radicals)
 
 
 def layer_text(piece):
