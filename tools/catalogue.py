@@ -5,19 +5,30 @@ A catalogue entry (from tools/catalogue/<paper>.json) has: paper, part, q, type,
 simple, in_spec, spec_notes, summary, parts. load() adds: id, formulas, summary_clean (from tools/formulas) and
 the question text; merge_identical() and attach_families() add also_in and family.
 """
-import glob, json, os, re
+import difflib, glob, json, os, re
 from common import (CATALOGUE_DIR, FORMULAS_DIR, PARTS_META_DIR, VARIANTS_DIR, TOOLS_DIR, MIN_YEAR,
                     year_of, series_of, source_label, question_id, question_entry, load_json)
 
 SERIES_RANK = {"current": 0, "cfe": 1, "revised": 2, "old": 3}   # which copy of a repeated question to keep
 
 
+def _body(text):
+    """the question's text without its printed number"""
+    return re.sub(r"^\s*\d+\.\s*", "", text)
+
+
 def _tokens(text):
-    return set(re.findall(r"[a-z]{3,}|\d+", text.lower()))
+    return set(re.findall(r"[a-z]{3,}|\d+", _body(text).lower()))
 
 
 def _jaccard(a, b):
     return len(a & b) / max(1, len(a | b))
+
+
+def _same_text(a, b, threshold=0.95):
+    """the two texts are the same question set twice (characters compared without spaces: old papers glue words)"""
+    sa, sb = (re.sub(r"\s+", "", _body(t).lower()) for t in (a, b))
+    return difflib.SequenceMatcher(None, sa, sb, autojunk=False).ratio() >= threshold
 
 
 def load(min_year=MIN_YEAR):
@@ -46,15 +57,20 @@ def parts_meta(paper):
 
 
 def merge_identical(entries, mcq_threshold=0.9, written_threshold=0.85):
-    """drop repeats of the same question (re-used across papers), keeping the copy from the cleanest series.
-    Returns (kept, merged_into) where merged_into maps a dropped id to the kept id; kept entries list the
-    other sources in also_in."""
+    """drop repeats of the same question (re-used across papers, or printed in both the old and the revised Higher
+    of one year), keeping the copy from the cleanest series. Two questions are the same when their words mostly
+    overlap, or their characters nearly all do (a written question must also carry the same marks: the two Highers
+    sometimes shared a stem with different parts). Returns (kept, merged_into) where merged_into maps a dropped id
+    to the kept id; kept entries list the other sources in also_in."""
     ordered = sorted(entries, key=lambda e: (SERIES_RANK[series_of(e["paper"])], -year_of(e["paper"])))
     kept, merged_into, tokens = [], {}, {}
     for e in ordered:
         t = _tokens(e["text"])
         limit = mcq_threshold if e["type"] == "mcq" else written_threshold
-        dup = next((k for k in kept if k["type"] == e["type"] and _jaccard(t, tokens[k["id"]]) >= limit), None)
+        def same(k):
+            j = _jaccard(t, tokens[k["id"]])
+            return j >= limit or (j >= 0.7 and (e["type"] == "mcq" or k["marks"] == e["marks"]) and _same_text(k["text"], e["text"]))
+        dup = next((k for k in kept if k["type"] == e["type"] and same(k)), None)
         if dup:
             dup.setdefault("also_in", []).append(source_label(e["paper"], e["part"], e["q"]))
             merged_into[e["id"]] = dup["id"]

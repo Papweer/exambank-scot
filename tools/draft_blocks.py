@@ -16,12 +16,12 @@ class Flags:
         self.items.append({"code": code, "note": note, **({"block": block} if block is not None else {})})
 
 
-def paragraphs(lines, body, flags, offset, mcq=False):
-    """lines -> p / math / opts blocks; in a multiple-choice question, options start with a lone letter A-E"""
+def paragraphs(lines, body, flags, offset, mcq=False, prev=None):
+    """lines -> p / math / opts blocks; in a multiple-choice question, options start with a lone letter A-E.
+    `prev` is the line before these (the gap above the first block is measured from it)"""
     blocks = []
     i = 0
     opts = None
-    prev = None
     while i < len(lines):
         ln = lines[i]
         first = ln["spans"][0].text.strip() if ln["spans"] else ""
@@ -200,10 +200,13 @@ def flow(lines, pending, body, flags, bars=(), mcq=False, braces=()):
     def text_blocks(v):
         """the blocks of a run of lines, the lines beside each brace grouped under it"""
         out, buf = [], []
-        inside = lambda ln, br: br["y0"] - 0.6 * body <= ln["base"] <= br["y1"] + 0.6 * body and ln["page"] == ln["page"]
+        prev = None                                   # the line before the buffer: the gap above its first block
+        inside = lambda ln, br: br["y0"] - 0.6 * body <= ln["base"] <= br["y1"] + 0.6 * body
         def flush():
+            nonlocal prev
             if buf:
-                out.extend(paragraphs_with_fracs(buf, body, flags, len(blocks) + len(out), bars, mcq)); buf.clear()
+                out.extend(paragraphs_with_fracs(buf, body, flags, len(blocks) + len(out), bars, mcq, prev))
+                prev = buf[-1]; buf.clear()
         i = 0
         while i < len(v):
             ln = v[i]
@@ -216,6 +219,7 @@ def flow(lines, pending, body, flags, bars=(), mcq=False, braces=()):
                 (labels if v[i].get("brace_label") else members).append(v[i]); i += 1
             out.append({"t": "brace", "side": br["side"], "lines": paragraphs_with_fracs(members, body, flags, 0, bars, mcq),
                         "label": paragraphs(labels, body, Flags(), 0) if labels else []})
+            prev = members[-1] if members else prev
         flush()
         return out
     for kind, v in groups:
@@ -234,12 +238,14 @@ def flow(lines, pending, body, flags, bars=(), mcq=False, braces=()):
     return merged
 
 
-def paragraphs_with_fracs(lines, body, flags, offset, bars=(), mcq=False):
+def paragraphs_with_fracs(lines, body, flags, offset, bars=(), mcq=False, prev=None):
     """fraction lines (numerator / denominator around a bar) are folded into one math block"""
     out, buf = [], []
     def flush():
+        nonlocal prev
         if buf:
-            out.extend(paragraphs(buf, body, flags, offset + len(out), mcq))
+            out.extend(paragraphs(buf, body, flags, offset + len(out), mcq, prev))
+            prev = buf[-1]
             buf.clear()
     i = 0
     while i < len(lines):
@@ -273,6 +279,7 @@ def paragraphs_with_fracs(lines, body, flags, offset, bars=(), mcq=False):
             else:
                 flush()
                 out.append(block)
+                prev = grp[-1]
             i += 1
         else:
             buf.append(lines[i]); i += 1

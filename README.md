@@ -94,7 +94,8 @@ Steps 1-5 are only needed when papers are added. The classification files were p
 ## Converting questions to text (phase 4)
 The crops are replaced by text blocks (paragraph runs, KaTeX maths, option lists, tables, braces) with figures as
 crops of the original page. `docs/paper_builder_design.md` §3 has the design; `docs/conversion_run.md` is the
-full-run procedure (drafts, model pass by API or agents, checks, renders, judge, review). The pipeline writes under
+full-run procedure (drafts, model pass by API or agents, checks, renders, judge, review) and
+`docs/conversion_issues.md` the known limitations left to the model pass. The pipeline writes under
 `tools/convert/`; `export_site.py` copies the result into `site/data/content.json`. Targets are a bank from
 `tools/convert_banks.json` (`dev`, `old`, `braces`, `test`), `all` (the banks together), `full` (the whole catalogue)
 or one question id.

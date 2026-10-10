@@ -67,6 +67,9 @@ or the judge agents (`tools/convert_agent_judge.md`, about 45k tokens per questi
 .venv/bin/python tools/convert_model.py judge-ingest-dir full /path/to/verdicts
 ```
 
+`docs/conversion_issues.md` lists what the draft is known to get wrong or approximate, for the model pass and the
+reviewer; add to it rather than bending the heuristics for one question.
+
 ## 5. Review
 ```
 .venv/bin/python tools/convert_status.py full           # one line per question: checks, judge verdict, the model's review notes

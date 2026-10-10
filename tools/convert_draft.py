@@ -63,11 +63,11 @@ class Piece:
 
     def column(self, spans, x0, x1, rule_xs, row_ys):
         """the piece of one marking-scheme column: its spans and the drawings wholly within it, without the
-        table's own rules (a row rule is drawn in pieces, one per label column)"""
+        table's own rules (a row rule is drawn in pieces, one per label column; a column rule in segments)"""
         on_rule = lambda s: any(abs(s.rect.x0 - x) < 2 or abs(s.rect.x1 - x) < 2 for x in rule_xs)
         on_row = lambda s: any(abs(s.rect.y0 - y) <= 1 for y in row_ys)
-        keep = lambda s: x0 - 3 <= s.rect.x0 and s.rect.x1 <= x1 + 3 and \
-            (s.kind not in ("h", "v") or (s.kind == "h" and s.rect.width < 0.9 * (x1 - x0) and not on_rule(s) and not on_row(s)))
+        keep = lambda s: x0 - 3 <= s.rect.x0 and s.rect.x1 <= x1 + 3 and not on_rule(s) and \
+            (s.kind != "h" or (s.rect.width < 0.9 * (x1 - x0) and not on_row(s)))
         sub = Piece(None, self.src, [], spans, [(p, s) for p, s in self.shapes if keep(s)])
         sub.W, sub.right, sub.top, sub.regions = self.W, self.right, self.top, self.regions
         sub.body = body_size(spans) if spans else self.body      # the column's own text size (maths set smaller than the labels)
@@ -163,7 +163,9 @@ def piece_blocks(piece, doc, renderer, flags, fig_dir, prefix, column=None, mcq=
     if rot and not column:
         flags.add("rotated-text", "; ".join(s.text.strip() for s in rot)[:100])
     lines = group_lines([s for s in rest if not s.rot], piece.body)
-    col_right = column[1] - 4 if column else piece.right - MARKS_COLUMN
+    # the right edge of the text column: a scheme column's rule, else where the piece's own lines reach (old papers
+    # set the text well short of the page's marks column)
+    col_right = column[1] - 4 if column else min(piece.right - MARKS_COLUMN, max((ln["x1"] for ln in lines), default=piece.right))
     for ln in lines:
         ln["col_right"] = col_right
     if strip:
@@ -194,16 +196,18 @@ def draft_piece(doc, spec, name, regions, renderer, flags, fig_dir):
 # ---------------------------------------------------------------- marking rows
 def ms_columns(piece):
     """x positions of the marking table's vertical rules -> column edges (None: no table). The rules come in
-    segments per row; a column is an x where the segments add up to most of the tallest column's height, so a
-    sketch graph's axis inside the row does not count."""
-    heights = collections.Counter()
+    segments per row; a column is an x where the segments add up to most of the tallest column's height and
+    start at the row's top rule, so neither a sketch graph's axis nor a table inside the row counts."""
+    heights, starts = collections.Counter(), collections.defaultdict(lambda: 1e9)
     for _, sh in piece.shapes:
         if sh.kind == "v" and sh.rect.height > 4:
             heights[round(sh.rect.x0)] += sh.rect.height
+            starts[round(sh.rect.x0)] = min(starts[round(sh.rect.x0)], sh.rect.y0)
     if not heights:
         return None
     top = max(heights.values())
-    xs = dedupe(sorted(float(x) for x, h in heights.items() if h >= 0.6 * top), 4)
+    row_top = min((sh.rect.y0 for _, sh in piece.shapes if sh.kind == "h"), default=piece.top)
+    xs = dedupe(sorted(float(x) for x, h in heights.items() if h >= 0.6 * top and starts[x] <= row_top + 3), 4)
     return xs if len(xs) >= 3 else None
 
 

@@ -4,7 +4,7 @@ A *segment* or *region* is {"page": p, "rect": [x0, y0, x1, y1]} in page points.
 form {"file", "w", "h"} (points) plus, for question segments, "num": the printed question number's box as fractions
 of the crop [x, y, w, h, rest] so the site can draw a new number over the whited-out original.
 """
-import base64, gzip, os, re, statistics
+import base64, gzip, io, os, re, statistics
 import pymupdf
 from common import HEADER_WORDS, load_pdf, load_words, words_in
 import fonts
@@ -164,7 +164,7 @@ class SvgRenderer:
         rects = "".join(f'<rect x="{b.x0 - r.x0:.2f}" y="{b.y0 - r.y0:.2f}" width="{b.width:.2f}" height="{b.height:.2f}" fill="#fff"/>'
                         for b in whiteouts if not (b & r).is_empty)
         svg = svg.replace("</svg>", rects + "</svg>")
-        with gzip.open(out_path, "wt", compresslevel=6) as fh:
+        with gzip.GzipFile(out_path, "wb", compresslevel=6, mtime=0) as gz, io.TextIOWrapper(gz, encoding="utf-8") as fh:   # mtime 0: a re-run writes identical bytes
             fh.write(svg)
 
     @staticmethod
