@@ -237,7 +237,9 @@ def prose_words(line, prof):
 
 
 def is_maths(line, prof):
-    """a line of working or a formula set on its own: a relation and no prose word, or a fraction bar"""
+    """a line of working or a formula set on its own: a relation and no prose word, or a fraction bar or root. (A
+    named quantity in words before the relation, "Total time = ...", is left as text: the papers' authors write such
+    lines both ways.)"""
     if "frac" in line.tags:
         return True
     text = "".join(g.c for g in line.glyphs)
