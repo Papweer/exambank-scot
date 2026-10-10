@@ -2,6 +2,7 @@
 //   p      {runs: [{s, b, i, sup, sub, u} | {tex}], align?}      paragraph (align: center | right)
 //   math   {tex, align?}                                        display maths (KaTeX); lines split on \\,
 //                                                               a trailing \quad (n) is a mark, set right
+//   list   {items: [[label, blocks]...]}                          statements I, II, III: labels right-aligned in a column
 //   opts   {items: [[letter, blocks]...], cols?, flow?}            options; cols > 1 sets them side by side ("row" flow: A B / C D)
 //   fig    {file, w, h, align?}                                 a crop of the original page, inlined by svg.js
 //   table  {rows: [[cell blocks]], colw?: [pt], rowh?: [pt]}    cells carry their own alignment on their blocks;
@@ -146,6 +147,8 @@ export function blocksHtml(blocks, ctx = {}) {
         return `<div class="seg cfig${al}" style="width:${(b.w * k).toFixed(1)}px;max-width:100%"><div class="svg" data-src="${esc(url)}" style="aspect-ratio:${b.w}/${b.h}"></div></div>`;
       }
       case "table": return tableHtml(b, ctx, k);
+      case "list":                                   // statements I, II, III: labels right-aligned, text left-aligned
+        return `<div class="clist"${styleOf(b)}>${(b.items || []).map(([label, bl]) => `<span class="lab">${esc(label)}</span><div>${blocksHtml(bl, ctx)}</div>`).join("")}</div>`;
       case "opts":
       {
         // "cols": options set side by side in columns; "flow": "row" when A and B share a row (else down each column)
@@ -286,6 +289,9 @@ export const CONTENT_CSS = `
 .cbrace-label { flex: 0 1 auto; max-width: 45%; align-self: center; }
 .cbrace-label .cp { margin: 0; }
 .copts { list-style: none; padding: 0; margin: .3em 0 .6em; }
+.clist { display: grid; grid-template-columns: max-content 1fr; column-gap: 1.2em; row-gap: .3em; margin: .3em 0 .6em; }
+.clist .lab { text-align: right; }
+.clist .cp { margin: 0; }
 .copts li { display: flex; gap: 1.4em; margin: 0 0 .4em; }
 .copts .letter { flex: 0 0 1em; }
 .copts .cp { margin: 0; }

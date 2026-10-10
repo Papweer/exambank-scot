@@ -28,7 +28,7 @@ def essence(item):
             b.pop("raw", None); b.pop("page", None); b.pop("box", None)
             if b["t"] == "table":
                 b["rows"] = [[blocks(c) for c in row] for row in b["rows"]]
-            if b["t"] == "opts":
+            if b["t"] in ("opts", "list"):
                 b["items"] = [[l, blocks(x)] for l, x in b["items"]]
             if b["t"] == "brace":
                 b["lines"], b["label"] = blocks(b["lines"]), blocks(b["label"])

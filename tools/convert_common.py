@@ -11,6 +11,8 @@ list of *blocks*:
   {"t": "opts",  "items": [[letter, [blocks]], ...], "cols"?, "flow"?}   multiple-choice options; "cols": 2 when
                                                                 they are set side by side ("flow": "row" when A and B
                                                                 share a row, else they run down each column)
+  {"t": "list",  "items": [[label, [blocks]], ...]}              numbered statements (I, II, III): the labels set
+                                                                right-aligned in a column, the statements left-aligned
   {"t": "brace", "side", "lines": [blocks], "label": [blocks]}   lines grouped by a brace, its label on the outer side
 A p or math block may carry layout: "align" (center | right), "indent" (pt from the margin), "gap" (pt of extra
 space above); a p block may carry "tab" (pt between tab stops) when its runs hold tab characters: values set apart
@@ -206,7 +208,7 @@ def walk(blocks):
             for row in b.get("rows", []):
                 for cell in row:
                     yield from walk(cell)
-        elif t == "opts":
+        elif t in ("opts", "list"):
             for _, bl in b.get("items", []):
                 yield from walk(bl)
         elif t == "brace":
@@ -229,7 +231,7 @@ def block_text(blocks):
             for row in b.get("rows", []):
                 for cell in row:
                     out.append(block_text(cell))
-        elif t == "opts":
+        elif t in ("opts", "list"):
             for letter, blocks2 in b.get("items", []):
                 out.append(letter)
                 out.append(block_text(blocks2))
@@ -369,7 +371,7 @@ def standard_marks(blocks):
             b["label"] = standard_marks(b.get("label"))
         elif t == "table":
             b["rows"] = [[None if c is None else standard_marks(c) for c in row] for row in b.get("rows", [])]
-        elif t == "opts":
+        elif t in ("opts", "list"):
             b["items"] = [[l, standard_marks(bl)] for l, bl in b.get("items", [])]
         out.append(b)
     return out

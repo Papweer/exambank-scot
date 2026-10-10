@@ -438,7 +438,7 @@ def tidy_blocks(blocks):
                 rows.append([None if c is None else tidy_blocks(c) if isinstance(c, list) else tidy_blocks([c]) if isinstance(c, dict)
                              else [{"t": "p", "runs": [{"s": str(c)}]}] for c in row])
             b["rows"] = rows
-        elif b.get("t") == "opts":
+        elif b.get("t") in ("opts", "list"):
             b["items"] = [[l, tidy_blocks(bl if isinstance(bl, list) else [bl])] for l, bl in b.get("items", []) if isinstance(l, str)]
         elif b.get("t") == "brace":
             for k in ("lines", "label"):

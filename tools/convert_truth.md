@@ -50,6 +50,9 @@ split or merged wrongly.
   "1 or 0". `convert_common.standard_marks` applies this; the draft uses the same function.
   A mark printed inside a line of working (over a fraction, before "(× 100)") stays where it is, as
   `\textbf{(½)}` in the LaTeX.
+- **Numbered statements** (I, II, III each followed by a statement, the numerals right-aligned in a column): one
+  `{"t": "list", "items": [["I", [blocks]], ["II", [blocks]], ...]}` block; the label is the numeral alone and the
+  statement's blocks hold the rest of its text.
 - **Options set side by side**: `"cols": 2` on the `opts` block (A, B, C down the first column), with
   `"flow": "row"` when A and B share a row.
 

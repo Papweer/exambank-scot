@@ -29,7 +29,7 @@ def lines_of(blocks, ind=""):
             out.append(ind + "[table]")
             for row in b.get("rows", []):
                 out.append(ind + "  | " + " | ".join("∅" if c is None else block_text(c).strip() + "".join(f"[{x.get('align')}]" for x in c if x.get("align")) for c in row))
-        elif t == "opts":
+        elif t in ("opts", "list"):
             for letter, bl in b.get("items", []):
                 out.append(ind + f"{letter}  " + " / ".join(lines_of(bl)))
         elif t == "brace":

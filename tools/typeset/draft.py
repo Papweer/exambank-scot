@@ -327,7 +327,17 @@ def merge_opts(blocks):
 
 
 def text_blocks(lines, col, prof, piece, mcq, flags):
-    """flow lines between two figures or tables -> blocks; options when the piece is a multiple-choice question"""
+    """flow lines between two figures or tables -> blocks; numbered statements as a list; options when the piece
+    is a multiple-choice question"""
+    st = T.statement_split(lines, prof)
+    if st:
+        i, j, items = st
+        lst = {"t": "list", "items": [[word, T.paragraph_blocks(ls, Column(min(l.x0 for l in ls), col.right), prof,
+                                                                piece.under, piece.over, piece.bars, piece.radicals)] for word, ls in items]}
+        for _, bl in lst["items"]:
+            for b in bl:
+                b.pop("indent", None); b.pop("align", None)
+        return text_blocks(lines[:i], col, prof, piece, mcq, flags) + [lst] + text_blocks(lines[j:], col, prof, piece, mcq, flags)
     if mcq:
         seq = T.option_split(lines, prof)
         if seq:

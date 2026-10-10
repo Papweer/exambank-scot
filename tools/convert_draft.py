@@ -43,7 +43,7 @@ def show(item):
                 out.append(ind + "[table]")
                 for row in b["rows"]:
                     out.append(ind + "  | " + " | ".join("∅" if c is None else block_text(c).strip() for c in row))
-            elif b["t"] == "opts":
+            elif b["t"] in ("opts", "list"):
                 for letter, bl in b["items"]:
                     out.append(ind + f"{letter}  " + " / ".join(fmt(bl, "")))
             elif b["t"] == "brace":

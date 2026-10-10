@@ -391,6 +391,59 @@ def paragraph_blocks(lines, col, prof, under=frozenset(), over=frozenset(), bars
     return blocks
 
 
+ROMANS = ["I", "II", "III", "IV", "V", "VI"]
+
+
+def statement_split(lines, prof):
+    """numbered statements: consecutive lines starting with I, II, III... (a numeral standing alone as the first
+    word, the numerals sharing their right or left edge) -> (first index, end index, [(numeral, [lines of its
+    statement])]) or None. A line after a statement that starts where the statements' text starts continues it."""
+    from typeset.layout import FLOW_TOL
+    def head(l):
+        gs = [g for g, lvl in sorted(l.items, key=lambda it: it[0].x0) if not lvl and not g.is_space]
+        if not gs:
+            return None
+        w = [gs[0]]
+        for a, b in zip(gs, gs[1:]):
+            if space_after(a, b, prof) or b.x0 - a.x1 > 0.5 * a.space:
+                break
+            w.append(b)
+        word = "".join(g.c for g in w)
+        rest = gs[len(w):]
+        return (word, w, rest) if word in ROMANS and rest else None
+    i = 0
+    while i < len(lines):
+        h = head(lines[i])
+        if h is None or h[0] != "I":
+            i += 1; continue
+        items, j = [], i
+        while j < len(lines):
+            hj = head(lines[j])
+            if hj is None or hj[0] != ROMANS[len(items)]:
+                break
+            text_x = hj[2][0].x0
+            item = [(hj, lines[j])]
+            k = j + 1
+            while k < len(lines) and head(lines[k]) is None and abs(lines[k].x0 - text_x) <= FLOW_TOL and \
+                    lines[k].oy - lines[k - 1].oy <= (prof.get("para_cut") or 1.6) * prof["body_size"]:
+                item.append((None, lines[k])); k += 1
+            items.append(item)
+            j = k
+        if len(items) >= 2:
+            ends = [it[0][0][1][-1].x1 for it in items]; starts = [it[0][0][1][0].x0 for it in items]
+            if max(ends) - min(ends) <= FLOW_TOL or max(starts) - min(starts) <= FLOW_TOL:
+                out = []
+                for item in items:
+                    (word, w, rest), first = item[0]
+                    keep = {id(g) for g in w}
+                    from typeset.piece import PLine
+                    body = [(g, lvl) for g, lvl in first.items if id(g) not in keep and not (g.is_space and g.x1 <= rest[0].x0)]
+                    out.append((word, [PLine(body, first.oy, first.size, first.page, first.region)] + [l for _, l in item[1:]]))
+                return i, j, out
+        i = j if j > i else i + 1
+    return None
+
+
 def option_split(lines, prof):
     """multiple-choice options set as text: the letters A, B, C... each standing alone (nothing after it, or a gap
     wider than any word space before the option's text), in order, the letters of a column sharing an x position

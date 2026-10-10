@@ -110,7 +110,7 @@ def _clean(blocks):
         c = {k: v for k, v in b.items() if k not in STRIP}
         if b.get("t") == "table":
             c["rows"] = [[_clean(cell) for cell in row] for row in b.get("rows", [])]
-        elif b.get("t") == "opts":
+        elif b.get("t") in ("opts", "list"):
             c["items"] = [[letter, _clean(bl)] for letter, bl in b.get("items", [])]
         elif b.get("t") == "brace":
             c["lines"], c["label"] = _clean(b.get("lines")), _clean(b.get("label"))

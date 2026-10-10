@@ -107,11 +107,12 @@ def flatten(blocks, st, kind="p"):
                 for cell in row:
                     if cell:
                         flatten(cell, st, "cell")
-        elif t == "opts":
+        elif t in ("opts", "list"):
+            kind_ = "opt" if t == "opts" else "list"
             for letter, bl in b.get("items", []):
-                st.start({"t": "opt"})
-                st.add(letter, "opt-letter", ())
-                flatten(bl, st, "opt")
+                st.start({"t": kind_})
+                st.add(letter, kind_ + "-label", ())
+                flatten(bl, st, kind_)
         elif t == "brace":
             flatten(b.get("lines"), st, "brace")
             flatten(b.get("label"), st, "brace-label")

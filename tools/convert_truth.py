@@ -66,7 +66,7 @@ def strip(blocks):
         b = {k: v for k, v in b.items() if k not in ("raw", "keep")}
         if b.get("t") == "table":
             b["rows"] = [[None if c is None else strip(c) for c in row] for row in b.get("rows", [])]
-        elif b.get("t") == "opts":
+        elif b.get("t") in ("opts", "list"):
             b["items"] = [[letter, strip(bl)] for letter, bl in b.get("items", [])]
         elif b.get("t") == "brace":
             b["lines"], b["label"] = strip(b.get("lines")), strip(b.get("label"))
@@ -118,7 +118,7 @@ def inspect(qid, only=None):
                         print(f"  draw {dr['type']:2} {[round(v, 1) for v in q]}")
 
 
-FORMAT_KEYS = {"p": {"runs"}, "math": {"tex"}, "fig": {"box", "page"}, "table": {"rows"}, "opts": {"items"}, "brace": {"lines", "side"}}
+FORMAT_KEYS = {"p": {"runs"}, "math": {"tex"}, "fig": {"box", "page"}, "table": {"rows"}, "opts": {"items"}, "list": {"items"}, "brace": {"lines", "side"}}
 
 
 def check(qid):
