@@ -250,10 +250,11 @@ def table_block(piece, r, group, used, flags, bi):
         else:
             rowh[ri] = None
     rowh = [h for h in rowh if h is not None]
-    # a column is aligned as most of its body cells are (the header follows the body)
+    # a column is aligned as most of its body cells are (the header follows the body); a column with no body text
+    # (to be filled in by the candidate) is aligned as its header
     for ci in range(ncols):
         votes = collections.Counter(aligns.get((ri, ci), "left") for ri in range(1, nrows) if (ri, ci) in cells and aligns.get((ri, ci), "left") is not None)
-        al = votes.most_common(1)[0][0] if votes else "left"
+        al = votes.most_common(1)[0][0] if votes else (aligns.get((0, ci)) or "left")
         if al != "left":
             for row in rows:
                 for b in row[ci + (1 if letters else 0)]:         # the option letters, when present, are column 0
