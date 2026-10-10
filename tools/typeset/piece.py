@@ -18,7 +18,7 @@ from typeset.glyphs import page_size
 
 # printed in the answer booklets wherever there is room to write: never content
 FIXED_PHRASES = re.compile(r"^(Space for working and answer|SPACE FOR WORKING AND ANSWER|\(continued\)|\[Turn over.*|\[END OF .*|"
-                           r"DO NOT WRITE IN THIS MARGIN|MARKS|Marks|Total marks.*)$")
+                           r"DO NOT WRITE IN THIS MARGIN|MARKS|Marks|Total marks.*|Question \d+ ?(\([a-z]+\) ?)*continued)$")
 
 
 class PLine:

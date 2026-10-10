@@ -44,8 +44,12 @@ def text_rules(piece):
     """horizontal rules that belong to the text: underlines, fraction bars, overlines -> {id(shape): kind}; each
     line records them (line.tags gets 'frac' when a bar crosses it)"""
     out = {}
+    vs = [s for s in piece.shapes if s.kind == "v"]
+    def gridded(h):                    # an end on a vertical rule: part of a ruled grid (a table), not the text's
+        t = 1 + h.width
+        return any(v.page == h.page and v.y0 - t <= (h.y0 + h.y1) / 2 <= v.y1 + t and (abs(v.x0 - h.x0) <= t or abs(v.x1 - h.x1) <= t) for v in vs)
     for s in piece.shapes:
-        if s.kind != "h":
+        if s.kind != "h" or gridded(s):
             continue
         y = (s.y0 + s.y1) / 2
         over = [l for l in piece.lines if l.page == s.page and overlap(l.x0, l.x1, s.x0, s.x1) > 0]
@@ -153,7 +157,9 @@ def flow_lines(piece, inks, framed):
     in_band = lambda l: any(p == l.page and overlap(l.top, l.bottom, b.y0, b.y1) > 0 for p, b in inks)
     inside = lambda l: any(p == l.page and b.contains(pymupdf.Point((l.x0 + l.x1) / 2, (l.top + l.bottom) / 2)) for p, b in inks)
     near = [l for l in lines if in_band(l) or near_ink(l, inks, piece)]
-    sure = [l for l in lines if l not in near]
+    # clear text: away from every drawing; and the piece's first line, which is its text unless a drawing holds it
+    sure = [l for l in lines if l not in near or (l is lines[0] and not inside(l))]
+    near = [l for l in near if l not in sure]
     flow = {id(l) for l in sure}
     objs = {}
     for l in lines:
@@ -238,17 +244,40 @@ def separated(piece, a, b):
     return getattr(piece, "option_cuts", None) is not None and any(min(a.y1, b.y1) <= y <= max(a.y0, b.y0) for y in piece.option_cuts)
 
 
+def find_braces(piece, comps):
+    """drawn braces and brackets: a component of strokes (no boxes or fills) at least four times as tall as it is
+    wide and taller than a line, with lines of text level with it on one side -> [(component, side)]; side is
+    where the text is ('left' of the brace, or 'right' of it)"""
+    out = []
+    for c in comps:
+        b = bbox(c)
+        if any(s.kind in ("rect", "image") or s.fill is not None and s.stroke is None and s.kind != "curve" for s in c):
+            continue
+        h, w = b.y1 - b.y0, max(b.x1 - b.x0, 0.1)
+        if h < 4 * w or h < 1.5 * piece.body:
+            continue
+        level = [l for l in piece.lines if l.page == c[0].page and overlap(l.top, l.bottom, b.y0, b.y1) > 0]
+        left = [l for l in level if l.x1 <= b.x0 + 1]
+        right = [l for l in level if l.x0 >= b.x1 - 1]
+        if left or right:
+            out.append((c, "left" if left else "right"))
+    return out
+
+
 def layout(piece):
-    """-> (tables, figures, flow lines, text-rule kinds by shape id)"""
+    """-> (tables, figures, flow lines, text-rule kinds by shape id, braces)"""
     rules_on_text = text_rules(piece)
     tables = find_tables(piece, rules_on_text)
     in_tables = {id(s) for t in tables for s in t.shapes}
     taken = {id(l) for t in tables for l in t.lines}
     ink = [s for s in piece.shapes if id(s) not in rules_on_text and id(s) not in in_tables]
+    braces = find_braces(piece, components(ink)) if ink else []
+    in_braces = {id(s) for c, _ in braces for s in c}
+    ink = [s for s in ink if id(s) not in in_braces]
     inks = [(c[0].page, bbox(c)) for c in components(ink)] if ink else []
     framed = piece.prof.get("framed", False)
     flow = flow_lines(piece, inks, framed) - taken
     figures = find_figures(piece, ink, flow, taken) if ink else []
     claimed = taken | {id(l) for f in figures for l in f.lines}
     flow |= {id(l) for l in piece.lines if id(l) not in claimed}        # a line nothing claims is text: never lost
-    return tables, figures, flow, rules_on_text
+    return tables, figures, flow, rules_on_text, braces

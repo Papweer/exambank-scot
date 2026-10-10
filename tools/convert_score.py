@@ -32,6 +32,7 @@ STYLES = ("b", "i", "u", "sup", "sub")
 
 # ---------------------------------------------------------------- flattening
 class Stream:
+    """a flattened piece: characters with (block kind, style); maths as the symbols it prints"""
     def __init__(self):
         self.chars, self.attrs, self.starts, self.blocks, self.maths, self.figs = [], [], set(), [], [], []
 
@@ -51,6 +52,33 @@ class Stream:
         return "".join(self.chars)
 
 
+MATH_SYMBOLS = {"cdot": "·", "times": "×", "rightarrow": "→", "to": "→", "approx": "≈", "le": "≤", "leq": "≤", "ge": "≥",
+                "geq": "≥", "pm": "±", "propto": "∝", "infty": "∞", "Rightarrow": "⇒", "ne": "≠", "div": "÷", "circ": "°",
+                "sim": "∼", "therefore": "∴", "prime": "'", "%": "%", "surd": "√", "sqrt": "√"}
+
+
+def math_plain(tex):
+    """what a piece of LaTeX prints, as plain symbols without spaces (spacing in maths is LaTeX's own business):
+    letters and digits, operators, Greek, ½ for \frac{1}{2}"""
+    from convert_common import GREEK_TEX
+    t = re.sub(r"\\[dt]?frac\s*\{\s*1\s*\}\s*\{\s*2\s*\}", "½", tex)
+    t = re.sub(r"\\%", "%", t)
+    def cmd(m):
+        name = m.group(1)
+        if name in MATH_SYMBOLS:
+            return MATH_SYMBOLS[name]
+        if name in GREEK_TEX:
+            return GREEK_TEX[name]
+        if name.startswith("var") and name[3:] in GREEK_TEX:
+            return GREEK_TEX[name[3:]]
+        if name in ("sin", "cos", "tan", "log", "ln", "exp"):
+            return name
+        return ""
+    t = re.sub(r"\\([A-Za-z]+)", cmd, t)
+    t = re.sub(r"[{}\s\\^_&]", "", t)
+    return canon(t).replace("-", "−")
+
+
 def norm_text(s):
     return re.sub(r"[ \t]+", " ", canon(s))
 
@@ -64,13 +92,13 @@ def flatten(blocks, st, kind="p"):
             st.start(b)
             for r in b.get("runs", []):
                 if "tex" in r:
-                    st.add(norm_text(tex_letters(r["tex"])), kind + ":tex", ())
+                    st.add(math_plain(r["tex"]), kind + ":tex", ())
                 else:
                     st.add(norm_text(r.get("s", "")), kind, tuple(k for k in STYLES if r.get(k)))
         elif t == "math":
             for i, line in enumerate(re.split(r"\\\\", b.get("tex", ""))):
                 st.start(b if i == 0 else {"t": "math-line"})
-                st.add(norm_text(tex_letters(line)).strip(), "math", ())
+                st.add(math_plain(line), "math", ())
             st.maths.append(norm_tex(b.get("tex", "")))
         elif t == "fig":
             st.figs.append((b.get("page"), b.get("box")))

@@ -134,7 +134,8 @@ def table_letters(piece, t, flow):
 
 # ---------------------------------------------------------------- a piece
 def piece_blocks(piece, renderer, fig_dir, name, flags, mcq=False, column=None):
-    tables, figures, flow, rules = layout(piece)
+    tables, figures, flow, rules, braces = layout(piece)
+    piece.braces = braces
     piece.under = {id(g) for s in piece.shapes if rules.get(id(s)) == "underline" for l in piece.lines for g in l.glyphs
                    if g.page == s.page and g.oy - 0.5 <= (s.y0 + s.y1) / 2 <= g.bottom + 0.5 and overlap(g.x0, g.x1, s.x0, s.x1) > 0.5 * g.w}
     piece.over = {id(g) for s in piece.shapes if rules.get(id(s)) == "overline" for l in piece.lines for g in l.glyphs
@@ -143,7 +144,12 @@ def piece_blocks(piece, renderer, fig_dir, name, flags, mcq=False, column=None):
     for b in piece.bars:
         y = (b.y0 + b.y1) / 2
         for l in piece.lines:
-            if l.page == b.page and overlap(l.x0, l.x1, b.x0, b.x1) > 0 and l.top - l.size <= y <= l.bottom + l.size:
+            if l.page != b.page:
+                continue
+            sp = piece.prof["word_high"] * (l.glyphs[0].space if l.glyphs else 3)
+            above_below = overlap(l.x0, l.x1, b.x0, b.x1) > 0 and l.top - l.size <= y <= l.bottom + l.size
+            beside = l.top <= y <= l.bottom and (0 <= b.x0 - l.x1 <= sp or 0 <= l.x0 - b.x1 <= sp)   # "Mean AB =" on the bar's row
+            if above_below or beside:
                 l.tags.add("frac")
     prof = piece.prof
     flow_lines = T.merge_rows([l for l in piece.lines if id(l) in flow])
@@ -157,7 +163,7 @@ def piece_blocks(piece, renderer, fig_dir, name, flags, mcq=False, column=None):
         elems.append((reg_index(piece, t.page, t.box.y0), t.box.y0, "table", (t, letters)))
     opt_figs = option_figures(piece, figures, flow_lines) if mcq else None
     if opt_figs:
-        figs_in_opts = {id(f) for _, f in opt_figs}
+        figs_in_opts = option_figures.used          # the figures the options' diagrams were cut from
         letter_lines |= {id(l) for l, _ in opt_figs}
         y0 = min(f.box.y0 for _, f in opt_figs)
         elems.append((reg_index(piece, opt_figs[0][1].page, y0), y0, "optfigs", opt_figs))
@@ -212,6 +218,10 @@ def option_figures(piece, figures, flow_lines):
     if [l.text for l in letters] != list(T.OPTION_LETTERS[:len(letters)]) or len(letters) < 3 or not figures:
         return None
     from typeset.layout import Region, components
+    first = letters[0]
+    figures = [f for f in figures if f.page == first.page and f.box.y1 >= first.top - first.size or f.page > first.page]
+    if not figures:
+        return None
     # every drawn component and label goes to the letter it is nearest to, right of or below the letter
     parts = []
     for f in figures:
@@ -241,6 +251,7 @@ def option_figures(piece, figures, flow_lines):
             return None
         r.page = r.shapes[0].page
         out.append((l, r))
+    option_figures.used = {id(f) for f in figures}
     return out
 
 
@@ -327,6 +338,31 @@ def ms_columns(piece):
     return xs, names
 
 
+def row_rules(piece, xs):
+    """the y of the table's row rules: horizontal segments at one y that together span most of the table (Word
+    draws a row rule in pieces, one per cell)"""
+    width = collections.Counter()
+    for s in piece.shapes:
+        if s.kind == "h":
+            width[round((s.y0 + s.y1) / 2)] += s.x1 - s.x0
+    return [y for y, w in width.items() if w >= 0.6 * (xs[-1] - xs[0])]
+
+
+def table_furniture(s, rule_xs, row_ys):
+    """a drawing that is the table's, not the row's content: a column rule, a piece of a row rule, a joint where
+    rules meet (Word's half-point squares), a cell's grey shading"""
+    cx, cy = (s.x0 + s.x1) / 2, (s.y0 + s.y1) / 2
+    if s.kind == "v" and any(abs(cx - x) < 2 for x in rule_xs):
+        return True
+    if s.kind in ("h", "rect") and s.y1 - s.y0 <= 2 and any(abs(cy - y) <= 1.5 for y in row_ys):
+        return True
+    if s.x1 - s.x0 <= 2 and s.y1 - s.y0 <= 2:
+        return True
+    if s.kind == "rect" and s.fill is not None and s.stroke is None and min(s.fill) > 0.5 and max(s.fill) < 0.97:
+        return True
+    return False
+
+
 def strip_row_labels(lines):
     """the question number and part labels printed in the answer column (old schemes): lines that are only labels,
     left of where the column's text starts"""
@@ -335,11 +371,13 @@ def strip_row_labels(lines):
     if not rest:
         return lines
     margin = min(l.x0 for l in rest)
-    return [l for l in lines if not (l in labels and l.x1 <= margin)]
+    return [l for l in lines if not (l in labels and (l.x1 <= margin or l.x0 <= margin))]
 
 
 def draft_ms_row(spec, name, regions, renderer, fig_dir, flags):
     piece = Piece(spec["ms_paper"], regions, None).clean(marks=False)
+    # the part labels the scheme prints at the start of the row (recorded by the parts index)
+    piece.strip_labels([(lab["page"], lab["rect"]) for lab in (spec.get("ms_labels") or {}).values() if lab])
     lab = spec.get("ms_labels", {}).get(name)
     xs, names = ms_columns(piece)
     row = {"answer": [], "mark": None, "guidance": []}
@@ -353,6 +391,7 @@ def draft_ms_row(spec, name, regions, renderer, fig_dir, flags):
         ci = max((i for i, x in enumerate(xs) if x <= cx), default=-1)
         by_col[ci].append(l)
     rule_xs = xs
+    row_ys = row_rules(piece, xs)
     for ci, nm in names.items():
         if nm == "mark":
             nums = re.findall(r"\d+(?:·5)?|½", " ".join(l.text for l in by_col.get(ci, [])))
@@ -368,11 +407,12 @@ def draft_ms_row(spec, name, regions, renderer, fig_dir, flags):
         if nm == "answer":
             sub.lines = strip_row_labels(sub.lines)
         x0, x1 = xs[ci], xs[ci + 1]
-        sub.shapes = [s for s in piece.shapes if x0 - 1 <= (s.x0 + s.x1) / 2 <= x1 + 1 and not (s.kind == "v" and any(abs((s.x0 + s.x1) / 2 - x) < 2 for x in rule_xs))
-                      and not (s.kind == "h" and s.x1 - s.x0 >= 0.9 * (x1 - x0))]
+        sub.shapes = [s for s in piece.shapes if x0 - 1 <= (s.x0 + s.x1) / 2 <= x1 + 1 and not table_furniture(s, rule_xs, row_ys)]
         if not sub.lines:
             continue
-        pad = min(l.x0 for l in sub.lines) - x0
+        # the cell's padding: where the column's lines start on the page (Word pads both sides alike)
+        starts = [l.x0 for reg in regions for l in page_lines(piece.src, reg["page"])[0] if x0 < l.x0 < x1]
+        pad = max(0.0, min(starts) - x0) if starts else min(l.x0 for l in sub.lines) - x0
         col = Column(x0 + pad, x1 - pad)
         row[nm] = piece_blocks(sub, renderer, fig_dir, f"ms-{name}" + ("-g" if nm == "guidance" else ""), flags, column=col)
     row["colw"] = [round(xs[i + 1] - xs[i], 1) for i in range(len(xs) - 1)]

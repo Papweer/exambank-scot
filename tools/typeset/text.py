@@ -268,12 +268,18 @@ def paragraph_blocks(lines, col, prof, under=frozenset(), over=frozenset(), bars
     body = prof["body_size"]
     cut = (prof.get("para_cut") or 1.6) * body
     blocks, i = [], 0
+    # a line ending with a relation ("Mean AB =") goes on into the maths line after it: one formula
+    ends_rel = lambda l: (l.text.rstrip()[-1:] in RELATIONS) if l.text.strip() else False
+    mathy = [is_maths(l, prof) for l in lines]
+    for k in range(len(lines) - 2, -1, -1):
+        if not mathy[k] and ends_rel(lines[k]) and mathy[k + 1] and lines[k + 1].oy - lines[k].oy <= cut:
+            mathy[k] = True
     while i < len(lines):
         l = lines[i]
         space = l.glyphs[0].space if l.glyphs else 0.25 * body
-        if is_maths(l, prof):
+        if mathy[i]:
             group = [l]
-            while i + 1 < len(lines) and is_maths(lines[i + 1], prof) and lines[i + 1].oy - group[-1].oy <= cut:
+            while i + 1 < len(lines) and mathy[i + 1] and lines[i + 1].oy - group[-1].oy <= cut:
                 i += 1; group.append(lines[i])
             tex = maths.lines_tex(group, prof, bars)
             b = {"t": "math", "tex": tex}
@@ -287,7 +293,7 @@ def paragraph_blocks(lines, col, prof, under=frozenset(), over=frozenset(), bars
         j = i + 1
         while j < len(lines):
             nx, pv = lines[j], lines[j - 1]
-            if nx.oy - pv.oy > cut or nx.page != pv.page or is_maths(nx, prof):
+            if nx.oy - pv.oy > cut or nx.page != pv.page or mathy[j]:
                 break
             if not forced_break(pv, nx, col, prof):
                 break
