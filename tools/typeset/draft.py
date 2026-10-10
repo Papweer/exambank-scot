@@ -323,8 +323,13 @@ def ms_columns(piece):
     vs = [s for s in piece.shapes if s.kind == "v"]
     if not vs:
         return None, None
-    tall = max(s.y1 - s.y0 for s in vs)
-    xs = cuts([(s.x0 + s.x1) / 2 for s in vs if s.y1 - s.y0 >= 0.5 * tall], 2.0)
+    # a column rule runs the full height of the row (Word draws it in segments); a table inside a cell has shorter
+    # rules of its own
+    cover = collections.defaultdict(float)
+    for s in vs:
+        cover[round((s.x0 + s.x1) / 2)] += s.y1 - s.y0
+    full = max(cover.values())
+    xs = cuts([float(x) for x, h in cover.items() if h >= 0.9 * full], 2.0)
     if len(xs) < 3:
         return None, None
     names = {}
@@ -415,7 +420,9 @@ def draft_ms_row(spec, name, regions, renderer, fig_dir, flags):
     row_ys = row_rules(piece, xs)
     for ci, nm in names.items():
         if nm == "mark":
-            nums = re.findall(r"\d+(?:·5)?|½", " ".join(l.text for l in by_col.get(ci, [])))
+            # the max mark: the numbers of the column added up (sub-rows); "(2A)" notes the application marks
+            text = re.sub(r"\(\s*\d+\s*A\s*\)", " ", " ".join(l.text for l in by_col.get(ci, [])))
+            nums = re.findall(r"\d+(?:·5)?|½", text)
             if nums:
                 tot = sum(0.5 if n == "½" else float(n.replace("·", ".")) for n in nums)
                 row["mark"] = int(tot) if tot == int(tot) else tot

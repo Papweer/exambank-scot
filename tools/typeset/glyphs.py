@@ -136,6 +136,14 @@ def read_page(src, page_no):
                 g.bold, g.italic, g.seq, g.n, g.page, g.rot = bold, italic and not sym, t["seqno"], n, page_no, rot
                 g.space = t.get("spacewidth") or 0.25 * size
                 g.unknown = cc == "�"
+                # a ligature written out as its letters: the first carries the glyph's width, the rest none, at its
+                # start ("fi" set as one glyph): the letters share the width
+                if glyphs and g.x1 - g.x0 < 0.1 and abs(g.x0 - glyphs[-1].x0) < 0.1 and glyphs[-1].oy == g.oy:
+                    run = [h for h in glyphs[-3:] if abs(h.x0 - glyphs[-1].x0) < 0.1 and h.oy == g.oy] + [g]
+                    x0, x1 = run[0].x0, max(h.x1 for h in run)
+                    step = (x1 - x0) / len(run)
+                    for k2, h in enumerate(run):
+                        h.x0, h.x1 = x0 + k2 * step, x0 + (k2 + 1) * step
                 n += 1
                 glyphs.append(g)
     return glyphs, read_shapes(page, page_no)

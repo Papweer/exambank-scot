@@ -206,12 +206,17 @@ def measure(src):
 def profile(src, refresh=False):
     path = os.path.join(PROFILE_DIR, src + ".json")
     if not refresh and os.path.exists(path):
-        with open(path) as f:
-            p = json.load(f)
-        if p.get("version") == PROFILE_VERSION:
-            return p
+        try:
+            with open(path) as f:
+                p = json.load(f)
+            if p.get("version") == PROFILE_VERSION:
+                return p
+        except ValueError:
+            pass
     p = measure(src)
     os.makedirs(PROFILE_DIR, exist_ok=True)
-    with open(path, "w") as f:
+    tmp = f"{path}.{os.getpid()}.tmp"            # parallel drafts may measure one document at once: write, then rename
+    with open(tmp, "w") as f:
         json.dump(p, f, indent=1)
+    os.replace(tmp, path)
     return p

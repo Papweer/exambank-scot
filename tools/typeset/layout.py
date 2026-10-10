@@ -149,10 +149,10 @@ def bbox(items):
 
 # ---------------------------------------------------------------- flow
 def flow_lines(piece, inks, framed):
-    """the lines of the text column -> set of ids. A line away from every drawing is text. A line inside a
-    drawing's band or near it is a label, unless it belongs with the text: in a document set in text frames (the old
-    papers) it shares a text object with a line of prose, or it starts exactly at the left edge of the text
-    lines (FLOW_TOL); either way it lies outside every drawing's box."""
+    """the lines of the text column -> set of ids. A line away from every drawing is text, and so is the piece's
+    first line unless a drawing holds it. A line inside a drawing's band or near it is a label, unless it starts
+    exactly where the text lines start (FLOW_TOL) and lies outside every drawing's box. (Text objects do not
+    decide it: some papers type a figure's labels into the question's own text frame.)"""
     lines = piece.lines
     in_band = lambda l: any(p == l.page and overlap(l.top, l.bottom, b.y0, b.y1) > 0 for p, b in inks)
     inside = lambda l: any(p == l.page and b.contains(pymupdf.Point((l.x0 + l.x1) / 2, (l.top + l.bottom) / 2)) for p, b in inks)
@@ -161,17 +161,11 @@ def flow_lines(piece, inks, framed):
     sure = [l for l in lines if l not in near or (l is lines[0] and not inside(l))]
     near = [l for l in near if l not in sure]
     flow = {id(l) for l in sure}
-    objs = {}
-    for l in lines:
-        for q in {g.seq for g in l.base}:
-            objs.setdefault(q, set()).add(id(l))
-    prose = {id(l) for l in sure if len(l.text.split()) >= 3}           # a sentence, not a letter or a value
-    text_objs = {q for q, ls in objs.items() if len(ls) >= 2 and ls & prose}
     stops = [l.x0 for l in sure]
     for l in near:
         if inside(l):
             continue
-        if (framed and all(g.seq in text_objs for g in l.base)) or any(abs(l.x0 - x) <= FLOW_TOL for x in stops):
+        if any(abs(l.x0 - x) <= FLOW_TOL for x in stops):
             flow.add(id(l))
     return flow
 

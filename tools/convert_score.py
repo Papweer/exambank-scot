@@ -15,7 +15,7 @@ do. The truth and the draft streams are aligned and scored:
   style     share of aligned characters whose style matches
   kind      share of aligned characters in the same kind of block
   breaks    F1 of block starts (a new paragraph, a new line of maths, a new cell)
-  maths     share of truth maths blocks whose normalised LaTeX the draft has exactly
+  maths     mean similarity of each truth maths block's normalised LaTeX to the closest draft maths block
   figures   F1 of figures matched by box overlap (intersection over union of at least a half)
   align     share of truth blocks whose alignment the draft gives (blocks matched by their first character)
   marks     share of marking rows whose max mark matches
@@ -201,9 +201,11 @@ def compare(truth, draft):
             ii -= 1
         if ii not in truth.starts:
             c["br_fp"] += 1
-    # maths
+    # maths: each truth formula against its closest draft formula, by the similarity of their normalised LaTeX
+    # (exact matches would turn on spelling choices that print the same)
     for m in truth.maths:
-        c["math_n"] += 1; c["math_ok"] += m in draft.maths
+        c["math_n"] += 1
+        c["math_ok"] += max((difflib.SequenceMatcher(None, m, d, autojunk=False).ratio() for d in draft.maths), default=0)
     # figures
     used = set()
     for page, box in truth.figs:
