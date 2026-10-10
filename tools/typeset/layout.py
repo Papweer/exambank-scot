@@ -407,7 +407,8 @@ def layout(piece):
     in_tables = {id(s) for t in tables for s in t.shapes}
     taken = {id(l) for t in tables for l in t.lines}
     ink = [s for s in piece.shapes if id(s) not in rules_on_text and id(s) not in in_tables and id(s) not in in_radicals]
-    braces = find_braces(piece, components(ink)) if ink else []
+    # braces group lines of a marking scheme's answer; in a question paper a tall stroke beside labels is a drawing
+    braces = find_braces(piece, components(ink)) if ink and getattr(piece, "scheme", False) else []
     in_braces = {id(s) for c, _ in braces for s in c}
     ink = [s for s in ink if id(s) not in in_braces]
     inks = [(c[0].page, bbox(c)) for c in components(ink)] if ink else []

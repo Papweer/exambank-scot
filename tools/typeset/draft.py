@@ -361,24 +361,47 @@ def ms_columns(piece):
         return None, None
     # a column rule runs the full height of the row (Word draws it in segments); a table inside a cell has shorter
     # rules of its own
-    cover = collections.defaultdict(float)             # per page: a row may run on to the next page
+    # a column rule starts at the row's top edge on its page (a table inside a cell starts lower) and runs a good
+    # part of the way down (a figure or a merged cell may interrupt it)
+    tops = {}
+    for reg in piece.regions:
+        tops[reg["page"]] = min(tops.get(reg["page"], 1e9), reg["rect"][1])
+    first_y = collections.defaultdict(lambda: 1e9)
+    cover = collections.defaultdict(float)
     for s in vs:
-        cover[(s.page, round((s.x0 + s.x1) / 2))] += s.y1 - s.y0
+        key = (s.page, round((s.x0 + s.x1) / 2))
+        cover[key] += s.y1 - s.y0
+        first_y[key] = min(first_y[key], s.y0)
     full = collections.defaultdict(float)
     for (pg, x), h in cover.items():
         full[pg] = max(full[pg], h)
-    xs = cuts(sorted({float(x) for (pg, x), h in cover.items() if h >= 0.9 * full[pg]}), 2.0)
+    xs = cuts(sorted({float(x) for (pg, x), h in cover.items()
+                      if h >= 0.9 * full[pg] or (first_y[(pg, x)] <= tops[pg] + 3 and h >= 0.3 * full[pg])}), 2.0)
     if len(xs) < 3:
         return None, None
     names = {}
     page = piece.regions[0]["page"]
+    from typeset.profile import furniture_key
+    furn = {(f["text"], f["x"], f["y"]) for f in piece.prof["furniture"]}
+    repeated = lambda l: any(t == furniture_key(l.text.replace(" ", "")) and abs(x - l.x0) <= 4 and abs(y - l.oy) <= 4 for t, x, y in furn)
     for l in page_lines(piece.src, page)[0]:
         for nm, pat in HEADER_NAMES:
-            if pat.search(l.text) and l.oy < piece.regions[0]["rect"][1] + 1:
+            # the header row: above the row, or (a row continued on a new page) repeated at the top of every page
+            if pat.search(l.text) and (l.oy < piece.regions[0]["rect"][1] + 1 or repeated(l)):
                 cx = (l.x0 + l.x1) / 2
                 ci = max((i for i, x in enumerate(xs) if x <= cx), default=None)
                 if ci is not None and ci < len(xs) - 1 and nm not in names.values():
                     names.setdefault(ci, nm)
+    if "answer" not in names.values():
+        # no header on this page (a row continued from the page before): the header words repeated on the
+        # scheme's other pages, by their x
+        for f in piece.prof["furniture"]:
+            for nm, pat in HEADER_NAMES:
+                if pat.search(f["text"]) and nm not in names.values():
+                    ci = max((i for i, x in enumerate(xs) if x <= f["x"] + 4), default=None)
+                    if ci is not None and ci < len(xs) - 1 and ci not in names:
+                        names[ci] = nm
+                    break
     if "answer" not in names.values():
         widths = [(xs[i + 1] - xs[i], i) for i in range(len(xs) - 1)]
         resp = max(widths)[1]
@@ -447,6 +470,7 @@ def draft_ms_row(spec, name, regions, renderer, fig_dir, flags):
     row = {"answer": [], "mark": None, "guidance": []}
     if xs is None:
         flags.add("ms-no-table", "no column rules: everything taken as the answer")
+        piece.scheme = True
         row["answer"] = piece_blocks(piece, renderer, fig_dir, f"ms-{name}", flags)
         return row, layer_text(piece)
     by_col = collections.defaultdict(list)
@@ -483,6 +507,7 @@ def draft_ms_row(spec, name, regions, renderer, fig_dir, flags):
         pad = max(0.0, min(starts) - x0) if starts else min(l.x0 for l in sub.lines) - x0
         col = Column(x0 + pad, x1 - pad)
         sub.fig_text = []
+        sub.scheme = True
         row[nm] = piece_blocks(sub, renderer, fig_dir, f"ms-{name}" + ("-g" if nm == "guidance" else ""), flags, column=col)
         layers.append(layer_text(sub)); figs.append(" ".join(sub.fig_text))
     row["answer"], row["guidance"] = standard_marks(row["answer"]), standard_marks(row["guidance"])   # bold, bracketed
