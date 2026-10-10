@@ -4,7 +4,8 @@
 
 Serves the repository and the review API:
   GET  /api/banks                   the banks of tools/convert_banks.json
-  GET  /api/items?bank=truth_dev    [{id, status, note, truth: its status, score: the draft's text score}]
+  GET  /api/items?bank=truth_dev    [{id, status, note, truth: its status}]; &mode=model: only the questions whose
+                                    model answer differs from the truth, with how many pieces and rows differ
   GET  /api/item/<id>               {draft, truth, score (per piece and row), review, held}
   GET  /api/crop?src=&page=&box=    a PNG of a box of a page of a source PDF (truth figures are boxes, not files)
   POST /api/review                  {id, status: approved|rejected|open, note} -> tools/convert/review.json; an
@@ -22,13 +23,37 @@ from convert_common import CONVERT_DIR, bank_ids, banks, load_draft, item_spec
 import convert_score
 
 REVIEW_PATH = os.path.join(CONVERT_DIR, "review.json")
+MODEL_REVIEW_PATH = os.path.join(CONVERT_DIR, "review-model.json")      # verdicts on the model's answers
 TRUTH_DIR = os.path.join(CONVERT_DIR, "truth")
 PORT = int(os.environ.get("REVIEW_PORT", 8790))
 CROP_ZOOM = 3
 
 
-def review_state():
-    return load_json(REVIEW_PATH, {})
+def review_state(mode="truth"):
+    return load_json(MODEL_REVIEW_PATH if mode == "model" else REVIEW_PATH, {})
+
+
+def load_model_answer(qid):
+    return load_json(os.path.join(CONVERT_DIR, "model", qid + ".json"))
+
+
+def differs(truth, answer):
+    """the pieces and rows where the model's answer differs from the truth, by the scorer's measures (text, spaces,
+    styles, block kinds, breaks, maths, figures, alignment; the mark) -> {"pieces": [...], "ms": [...]}"""
+    out = {"pieces": [], "ms": []}
+    if not truth or not answer:
+        return out
+    ts, ms_ = convert_score.streams(truth), convert_score.streams(answer)
+    for key, st in ts.items():
+        c = convert_score.compare(st, ms_.get(key) or convert_score.Stream())
+        bad = c["text_err"] or c["style_ok"] < c["aligned"] or c["kind_ok"] < c["aligned"] or c["br_fp"] or c["br_fn"] \
+            or c["sp_fp"] or c["sp_fn"] or c["math_ok"] < c["math_n"] - 1e-6 or c["fig_tp"] < c["fig_t"] or c["fig_d"] > c["fig_t"] \
+            or c["al_ok"] < c["al_n"]
+        if key[0] == "ms" and (truth["ms"].get(key[1]) or {}).get("mark") != ((answer.get("ms") or {}).get(key[1]) or {}).get("mark"):
+            bad = True
+        if bad:
+            out["pieces" if key[0] == "piece" else "ms"].append(key[1])
+    return out
 
 
 def load_truth(qid):
@@ -51,10 +76,16 @@ def scores(truth, draft):
     return out
 
 
-def item_summary(qid):
+def item_summary(qid, mode="truth"):
     t = load_truth(qid)
-    rv = review_state().get(qid, {})
-    return {"id": qid, "status": rv.get("status", "open"), "note": rv.get("note", ""), "truth": (t or {}).get("status")}
+    rv = review_state(mode).get(qid, {})
+    out = {"id": qid, "status": rv.get("status", "open"), "note": rv.get("note", ""), "truth": (t or {}).get("status")}
+    if mode == "model":
+        m = load_model_answer(qid)
+        out["model"] = bool(m)
+        d = differs(t, m)
+        out["differs"] = len(d["pieces"]) + len(d["ms"])
+    return out
 
 
 class Handler(SimpleHTTPRequestHandler):
@@ -79,7 +110,11 @@ class Handler(SimpleHTTPRequestHandler):
         if u.path == "/api/banks":
             return self.send_json(list(banks()))
         if u.path == "/api/items":
-            return self.send_json([item_summary(x) for x in bank_ids(q.get("bank", ["truth_dev"])[0])])
+            mode = q.get("mode", ["truth"])[0]
+            items = [item_summary(x, mode) for x in bank_ids(q.get("bank", ["truth_dev"])[0])]
+            if mode == "model":                                 # only the questions whose answer differs from the truth
+                items = [it for it in items if it.get("model") and it["differs"]]
+            return self.send_json(items)
         if u.path.startswith("/api/item/"):
             # everything the truth review needs comes from the question index, the truth file and the PDFs: nothing
             # from the drafts, which are rewritten while the review goes on
@@ -87,7 +122,10 @@ class Handler(SimpleHTTPRequestHandler):
             spec = item_spec(qid)
             item = {"id": qid, "type": spec["type"], "answer": spec["answer"], "paper": spec["paper"], "ms_paper": spec["ms_paper"],
                     "order": list(spec["pieces"]), "pieces": spec["pieces"], "ms": spec["ms"]}
-            return self.send_json({"item": item, "truth": load_truth(qid), "review": review_state().get(qid, {})})
+            mode = q.get("mode", ["truth"])[0]
+            t, m = load_truth(qid), load_model_answer(qid) if mode == "model" else None
+            return self.send_json({"item": item, "truth": t, "model": m, "differs": differs(t, m) if m else None,
+                                   "review": review_state(mode).get(qid, {})})
         if u.path == "/api/crop":
             src, page = q["src"][0], int(q["page"][0])
             box = pymupdf.Rect([float(v) for v in q["box"][0].split(",")])
@@ -118,6 +156,11 @@ class Handler(SimpleHTTPRequestHandler):
         data = json.loads(self.rfile.read(n) or b"{}")
         if u.path == "/api/review":
             qid, status = data["id"], data.get("status", "open")
+            if data.get("mode") == "model":                    # a verdict on the model's answer: the truth is untouched
+                state = review_state("model")
+                state[qid] = {"status": status, "note": data.get("note", "")}
+                save_json(MODEL_REVIEW_PATH, state)
+                return self.send_json({"ok": True})
             state = review_state()
             state[qid] = {"status": status, "note": data.get("note", "")}
             save_json(REVIEW_PATH, state)

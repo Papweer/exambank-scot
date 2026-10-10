@@ -525,16 +525,21 @@ def draft_ms_row(spec, name, regions, renderer, fig_dir, flags):
         sub.shapes = [s for s in piece.shapes if x0 - 1 <= (s.x0 + s.x1) / 2 <= x1 + 1 and not table_furniture(s, rule_xs, row_ys)]
         if not sub.lines and not sub.shapes:
             continue                                     # (a column may hold only a sketch)
-        # the cell's padding: where the column's lines start on the page (Word pads both sides alike)
-        starts = [l.x0 for reg in regions for l in page_lines(piece.src, reg["page"])[0] if x0 < l.x0 < x1]
-        pad = max(0.0, min(starts) - x0) if starts else (min(l.x0 for l in sub.lines) - x0 if sub.lines else 0.0)
-        col = Column(x0 + pad, x1 - pad)
+        # the cell: its text starts where the row's own lines start (labels already taken off) and ends where the
+        # column's longest lines on the page end (old schemes set marks inside the column, so no symmetric padding)
+        left = min(l.x0 for l in sub.lines) if sub.lines else x0
+        right = max([T.core_end(l.glyphs) for reg in regions for l in page_lines(piece.src, reg["page"])[0] if x0 < l.x0 and l.x1 < x1] +
+                    [T.core_x1(l) for l in sub.lines] + [left + 1])           # where text ends, marks left out
+        col = Column(left, right)
         sub.fig_text = []
         sub.scheme = True
         row[nm] = piece_blocks(sub, renderer, fig_dir, f"ms-{name}" + ("-g" if nm == "guidance" else ""), flags, column=col)
         layers.append(layer_text(sub)); figs.append(" ".join(sub.fig_text))
     row["answer"], row["guidance"] = standard_marks(row["answer"]), standard_marks(row["guidance"])   # bold, bracketed
-    row["colw"] = [round(xs[i + 1] - xs[i], 1) for i in range(len(xs) - 1)]
+    # the widths the renderer lays a scheme row out with: the label columns together, the answer, the mark, the guidance
+    by_name = {nm: ci for ci, nm in names.items()}
+    width = lambda nm: round(xs[by_name[nm] + 1] - xs[by_name[nm]], 1) if nm in by_name else 0
+    row["colw"] = [round(xs[by_name["answer"]] - xs[0], 1) if "answer" in by_name else 0, width("answer"), width("mark"), width("guidance")]
     row["fig_text"] = " ".join(f for f in figs if f)
     return row, " ".join(layers)          # the layer of the answer and guidance columns: what the blocks must hold
 

@@ -34,6 +34,11 @@
   .json.diff .add { background: #e3f7e3; color: #060; }
   .json.diff .fold { color: #888; font-style: italic; }
   .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; align-items: start; }
+  .cols.three { grid-template-columns: minmax(0, .8fr) minmax(0, 1fr) minmax(0, 1fr); gap: .8rem; }
+  .cols.three .conv { overflow-x: auto; }
+  .mconv { background: #fbfbf4; }
+  .piece.folded h2 { opacity: .6; margin: 0; }
+  .piece.folded { padding: .3rem 0; }
   .orig img { max-width: 100%; display: block; border: 1px solid var(--line); margin-bottom: .4rem; }
   .conv { font-size: 14.5px; padding: .4rem .6rem; border: 1px solid var(--line); background: #fff; }
   .conv .svg svg { display: block; width: 100%; height: auto; }
@@ -60,7 +65,7 @@
     <div class="count" id="count"></div>
     <ul id="list"></ul>
     <p class="muted" style="font-size:11.5px"><kbd>j</kbd>/<kbd>k</kbd> next/previous · <kbd>a</kbd> approve · <kbd>r</kbd> reject · <kbd>o</kbd> reopen · <kbd>n</kbd> note · <kbd>e</kbd> edit the first piece</p>
-    <p class="muted" style="font-size:11.5px">Each question shows the original beside the truth: the exact conversion the draft is scored against. Edit a piece or row where the truth is wrong (the preview follows your typing; Save writes the truth file), then approve. Reject with a note when you would rather it was fixed for you.</p>
+    <p class="muted" style="font-size:11.5px">"model ≠ truth" lists only the questions whose model answer differs from the truth (the count is the pieces and rows that differ), showing original, truth and model; your verdicts there are kept apart from the truth's. In "truth" mode each question shows the original beside the truth: the exact conversion the draft is scored against. Edit a piece or row where the truth is wrong (the preview follows your typing; Save writes the truth file), then approve. Reject with a note when you would rather it was fixed for you.</p>
   </nav>
   <main>
     <div class="head"><h1 id="title">—</h1><span id="meta" class="muted"></span></div>
@@ -78,9 +83,12 @@ import { esc } from "./js/util.js";
 document.head.insertAdjacentHTML("beforeend", `<style>${fontCss("fonts/")}${CONTENT_CSS}</style>`);
 const $ = s => document.querySelector(s);
 let bank = location.hash.match(/bank=(\w+)/)?.[1] || "truth_dev", items = [], cur = 0, data = null;
+// truth: review the truth files; model: the model's answers that differ from the truth, beside it
+let mode = location.hash.includes("mode=model") ? "model" : "truth";
 
 async function loadList() {
-  items = await (await fetch(`/api/items?bank=${bank}`)).json();
+  items = await (await fetch(`/api/items?bank=${bank}&mode=${mode}`)).json();
+  document.querySelectorAll("[data-mode]").forEach(b => b.classList.toggle("cur", b.dataset.mode === mode));
   const want = location.hash.match(/id=([\w.]+)/)?.[1];
   cur = Math.max(0, items.findIndex(it => it.id === want));
   document.querySelectorAll("[data-bank]").forEach(b => b.classList.toggle("cur", b.dataset.bank === bank));
@@ -89,9 +97,9 @@ async function loadList() {
 }
 function renderList() {
   const done = items.filter(it => it.status === "approved").length;
-  $("#count").textContent = `${done} of ${items.length} approved`;
+  $("#count").textContent = mode === "model" ? `${items.length} answers differ from the truth · ${done} approved` : `${done} of ${items.length} approved`;
   $("#list").innerHTML = items.map((it, i) =>
-    `<li class="${i === cur ? "cur" : ""}" data-i="${i}"><span class="dot ${it.status}"></span><span>${esc(it.id.replace(/_paper|_higher/g, ""))}</span><span class="muted" style="margin-left:auto">${it.truth ? "" : "no truth"}</span></li>`).join("");
+    `<li class="${i === cur ? "cur" : ""}" data-i="${i}"><span class="dot ${it.status}"></span><span>${esc(it.id.replace(/_paper|_higher/g, ""))}</span><span class="muted" style="margin-left:auto">${mode === "model" ? `${it.differs}≠` : it.truth ? "" : "no truth"}</span></li>`).join("");
   $("#list li.cur")?.scrollIntoView({ block: "nearest" });
 }
 /** an original region, cropped from the PDF */
@@ -112,15 +120,19 @@ const pick = x => x && { answer: x.answer || [], mark: x.mark ?? null, guidance:
 
 /** the converted side of a section: a piece's blocks, or a marking row */
 function renderConv(sec) {
-  const d = data.item, t = data.truth;
+  const d = data.item;
   const { kind, name } = sec.dataset;
-  const conv = sec.querySelector(".conv");
-  if (kind === "piece") conv.innerHTML = blocksHtml(t?.pieces?.[name]?.blocks ?? [], ctxFor(d.paper));
-  else {
-    const row = t?.ms?.[name] ? { ...t.ms[name] } : { answer: [], guidance: [], mark: null };
-    conv.innerHTML = msRowHtml(row, ctxFor(d.ms_paper), msLabel(d, name), sec.dataset.header === "1");
+  for (const [cls, src] of [[".conv", data.truth], [".mconv", data.model]]) {
+    const conv = sec.querySelector(cls);
+    if (!conv) continue;
+    if (kind === "piece") conv.innerHTML = blocksHtml(src?.pieces?.[name]?.blocks ?? [], ctxFor(d.paper));
+    else {
+      const row = src?.ms?.[name] ? { ...src.ms[name] } : { answer: [], guidance: [], mark: null };
+      if (!Array.isArray(row.colw) || row.colw.length !== 4) delete row.colw;     // [labels, answer, mark, guidance] only
+      conv.innerHTML = msRowHtml(row, ctxFor(d.ms_paper), msLabel(d, name), sec.dataset.header === "1");
+    }
+    hydrateSvgs(conv); fitMath(conv);
   }
-  hydrateSvgs(conv); fitMath(conv);
 }
 function value(sec) {
   const t = data.truth, { kind, name } = sec.dataset;
@@ -156,8 +168,9 @@ async function show(keepScroll = false) {
   const it = items[cur];
   if (!it) return;
   const scrollY = window.scrollY;
-  location.hash = `bank=${bank}&id=${it.id}`;
-  data = await (await fetch(`/api/item/${it.id}`)).json();
+  location.hash = `bank=${bank}&id=${it.id}${mode === "model" ? "&mode=model" : ""}`;
+  data = await (await fetch(`/api/item/${it.id}?mode=${mode}`)).json();
+  const diff = data.differs || { pieces: [], ms: [] };
   const d = data.item, t = data.truth;
   $("#title").textContent = it.id;
   $("#meta").textContent = `${d.type}${d.answer ? " · answer " + d.answer : ""} · truth ${t ? t.status : "none"}`;
@@ -166,26 +179,33 @@ async function show(keepScroll = false) {
   $("#notes").innerHTML = t?.notes ? `<div class="notes"><b>Notes from the truth's author:</b> ${esc(t.notes)}</div>` : "";
   if (!t) { $("#body").innerHTML = "<p class=muted>no truth file</p>"; return; }
   let html = "";
+  // model mode: a piece or row the model got right folds to its heading; one that differs shows original, truth, model
+  const section = (kind, name, regions, pdf, header) => {
+    const label = kind === "ms" ? `marking ${esc(name)}` : esc(name);
+    const same = mode === "model" && !(kind === "ms" ? diff.ms : diff.pieces).includes(name);
+    if (same) return `<section class="piece folded"><h2>${label} <span class="muted">same as the truth</span></h2></section>`;
+    const three = mode === "model";
+    return `<section class="piece${kind === "ms" ? " ms" : ""}" data-kind="${kind}" data-name="${esc(name)}" data-header="${header ? 1 : 0}"><h2>${label} <button class="edit">edit truth</button>${three ? ` <span class="muted">original · truth · model</span>` : ""}</h2>
+      <div class="cols${three ? " three" : ""}"><div class="orig">${orig(pdf, regions)}</div><div class="conv"></div>${three ? `<div class="mconv conv"></div>` : ""}</div></section>`;
+  };
   for (const name of d.order) {
     const regions = d.pieces[name];
     if (!(regions || []).length && !(t.pieces[name]?.blocks || []).length) continue;
-    html += `<section class="piece" data-kind="piece" data-name="${esc(name)}"><h2>${esc(name)} <button class="edit">edit</button></h2>
-      <div class="cols"><div class="orig">${orig(d.paper, regions)}</div><div class="conv"></div></div></section>`;
+    html += section("piece", name, regions, d.paper, false);
   }
   let firstRow = true;
   for (const [name, regions] of Object.entries(d.ms)) {
     if (!(regions || []).length && !(t.ms[name]?.answer || []).length) continue;
-    html += `<section class="piece ms" data-kind="ms" data-name="${esc(name)}" data-header="${firstRow ? 1 : 0}"><h2>marking ${esc(name)} <button class="edit">edit</button></h2>
-      <div class="cols"><div class="orig">${orig(d.ms_paper, regions)}</div><div class="conv"></div></div></section>`;
+    html += section("ms", name, regions, d.ms_paper, firstRow);
     firstRow = false;
   }
   $("#body").innerHTML = html;
-  document.querySelectorAll("section.piece").forEach(sec => { renderConv(sec); sec.querySelector(".edit").addEventListener("click", () => openEditor(sec)); });
+  document.querySelectorAll("section.piece[data-kind]").forEach(sec => { renderConv(sec); sec.querySelector(".edit").addEventListener("click", () => openEditor(sec)); });
   window.scrollTo(0, keepScroll ? scrollY : 0);
 }
 async function setStatus(status) {
   const it = items[cur];
-  await fetch("/api/review", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: it.id, status, note: $("#note").value }) });
+  await fetch("/api/review", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: it.id, status, note: $("#note").value, mode }) });
   it.status = status; it.note = $("#note").value;
   $("#status").textContent = status;
   renderList();
@@ -194,7 +214,9 @@ function go(delta) { cur = Math.max(0, Math.min(items.length - 1, cur + delta));
 
 $("#list").addEventListener("click", e => { const li = e.target.closest("li"); if (li) { cur = +li.dataset.i; renderList(); show(); } });
 const banks = await (await fetch("/api/banks")).json();
-document.querySelector(".bank").innerHTML = banks.map(b => `<button data-bank="${b}">${b}</button>`).join("");
+document.querySelector(".bank").innerHTML = banks.map(b => `<button data-bank="${b}">${b}</button>`).join("") +
+  `<span style="flex-basis:100%"></span><button data-mode="truth">truth</button><button data-mode="model">model ≠ truth</button>`;
+document.querySelectorAll("[data-mode]").forEach(b => b.addEventListener("click", () => { mode = b.dataset.mode; cur = 0; loadList(); }));
 document.querySelectorAll("[data-bank]").forEach(b => b.addEventListener("click", () => { bank = b.dataset.bank; cur = 0; loadList(); }));
 $("#approve").addEventListener("click", () => setStatus("approved"));
 $("#reject").addEventListener("click", () => setStatus("rejected"));
@@ -205,7 +227,7 @@ document.addEventListener("keydown", e => {
   if (e.key === "j") go(1); else if (e.key === "k") go(-1);
   else if (e.key === "a") setStatus("approved"); else if (e.key === "r") setStatus("rejected"); else if (e.key === "o") setStatus("open");
   else if (e.key === "n") { $("#note").focus(); e.preventDefault(); }
-  else if (e.key === "e") { const sec = document.querySelector("section.piece"); if (sec) { openEditor(sec); e.preventDefault(); } }
+  else if (e.key === "e") { const sec = document.querySelector("section.piece[data-kind]"); if (sec) { openEditor(sec); e.preventDefault(); } }
 });
 loadList();
 </script>

@@ -23,7 +23,7 @@ import argparse, base64, collections, functools, hashlib, json, os, re, ssl, sys
 print = functools.partial(print, flush=True)                 # progress shows in a redirected log as it happens
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import ROOT, TOOLS_DIR, load_json, save_json
-from convert_common import CONVERT_DIR, bank_ids, block_text, load_draft, out_path, walk
+from convert_common import CONVERT_DIR, bank_ids, block_text, load_draft, out_path, walk, standard_marks
 
 PROMPT = open(os.path.join(TOOLS_DIR, "convert_prompt.md")).read()
 API = "https://api.anthropic.com/v1"
@@ -187,17 +187,22 @@ def run(ids, force=False):
             print(f"  tools/convert/items/{b['id']}.json")
         return
     total = {}
-    for b in todo:
+    def one(b):
         t = time.time()
         text, usage = call_api(PROMPT, user_message(b))
-        add_usage(total, usage)
         try:
             answer = parse_json(text)
             store(b["id"], answer, b["hash"], usage)
         except (json.JSONDecodeError, KeyError, TypeError, AttributeError) as ex:          # the reply is not the schema
             save_json(out_path(MODEL_DIR, b["id"] + ".raw.txt"), {"text": text})
-            print(f"{b['id']}: bad reply ({type(ex).__name__}: {str(ex)[:60]}), saved raw, {fmt_usage(usage)}"); continue
+            print(f"{b['id']}: bad reply ({type(ex).__name__}: {str(ex)[:60]}), saved raw, {fmt_usage(usage)}")
+            return usage
         print(f"{b['id']}: done in {time.time() - t:.0f}s, {fmt_usage(usage)}")
+        return usage
+    from concurrent.futures import ThreadPoolExecutor
+    with ThreadPoolExecutor(max_workers=int(os.environ.get("CONVERT_WORKERS", 4))) as ex:   # a few calls at once
+        for usage in ex.map(one, todo):
+            add_usage(total, usage)
     print(f"total for {len(todo)}: {fmt_usage(total)}")
 
 
@@ -303,7 +308,7 @@ def sync_layout(qid, answer):
             return "m:" + re.sub(r"[^0-9a-z=]", "", (b.get("tex") or "").lower())[:16]
         return None
     def sync(draft_blocks, model_blocks):
-        layout = lambda b: {kk: b[kk] for kk in ("align", "indent", "gap") if kk in b}
+        layout = lambda b: {kk: b[kk] for kk in ("align", "indent", "gap", "tab") if kk in b}
         # the draft's layouts by text key, in order: the n-th model block with a text takes the n-th draft block's
         # layout (a row's three "(1)" lines, two "Accept:" paragraphs)
         table, dtext = collections.defaultdict(list), collections.defaultdict(list)
@@ -351,6 +356,8 @@ def sync_layout(qid, answer):
                 take(table, k)
                 continue
             b.pop("align", None); b.pop("indent", None); b.pop("gap", None)
+            if "\t" not in "".join(r.get("s", "") for r in b.get("runs", [])):
+                b.pop("tab", None)
             if twin is not None:
                 sync_styles(twin, b)
             lay = take(table, k)
@@ -473,6 +480,11 @@ def store(qid, answer, h=None, usage=None, model=None):
     if h is None:
         h = load_json(os.path.join(CONVERT_DIR, "items", qid + ".json"), {}).get("hash")
     answer = sync_layout(qid, drop_stale_figs(qid, expand_ok(qid, answer)))
+    for r in (answer.get("ms") or {}).values():           # marks bold and bracketed, as the draft and the truth
+        if isinstance(r, dict):
+            for col in ("answer", "guidance"):
+                if isinstance(r.get(col), list):
+                    r[col] = standard_marks(r[col])
     answer = {"hash": h, "model": model or MODEL, **({"usage": usage} if usage else {}), "changed": changed_by_model(qid, answer), **answer}
     save_json(out_path(MODEL_DIR, qid + ".json"), answer)
 

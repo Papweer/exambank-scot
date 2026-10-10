@@ -195,7 +195,15 @@ def tab_stops(runs, line, prof):
     last = max((i for i, r in enumerate(runs) if "\t" in r.get("s", "")), default=None)
     tail = "".join(r.get("s", "") for r in runs[last:]).split("\t")[-1]
     if MARK_RE.match(tail) and text.count("\t") == 1:
-        return [{**r, "s": r["s"].replace("\t", " ")} if "s" in r else r for r in runs], None
+        # a mark set apart at the end of the line: its own run (the marks are then written bold and bracketed)
+        out = []
+        for r in runs:
+            if "s" in r and "\t" in r["s"]:
+                head, mark = r["s"].split("\t", 1)
+                out += [{**r, "s": head.rstrip() + " "}, {k: v for k, v in r.items() if k not in ("s", "i", "u")} | {"s": mark.strip()}]
+            else:
+                out.append(r)
+        return [r for r in out if r.get("s", "x") != "" or "tex" in r], None
     # the stops: where the pieces after each wide gap start, from the first glyph of the line
     gs = [g for g, lvl in sorted(line.items, key=lambda it: it[0].x0) if not lvl and not g.is_space]
     starts = [gs[0].x0] + [b.x0 for a, b in zip(gs, gs[1:]) if wide_after(a, b, prof)]
@@ -278,14 +286,21 @@ def is_maths(line, prof):
 def core_x1(line):
     """where a line's text ends, a mark set apart at its end ("   ½", "   (1)") left out: the mark is placed by the
     renderer and says nothing about the line's alignment"""
-    gs = [g for g, lvl in sorted(line.items, key=lambda it: it[0].x0) if not g.is_space]
+    return core_end([g for g, lvl in line.items])
+
+
+def core_end(glyphs):
+    gs = sorted((g for g in glyphs if not g.is_space), key=lambda g: g.x0)
+    if not gs:
+        return 0
+    line_x1 = max(g.x1 for g in gs)
     for k in range(len(gs) - 1, 0, -1):
         if gs[k].x0 - gs[k - 1].x1 > 2 * max(gs[k].space, gs[k - 1].space):
             tail = "".join(g.c for g in gs[k:])
             if MARK_RE.match(tail):
                 return gs[k - 1].x1
             break
-    return line.x1
+    return line_x1
 
 
 class Column:
@@ -328,7 +343,7 @@ def first_word_width(line, prof):
 def forced_break(prev, line, col, prof):
     """the line wrapped: its first word would not have fitted at the end of the previous line"""
     sp = prev.glyphs[-1].space if prev.glyphs else 3
-    return prev.x1 + sp + first_word_width(line, prof) > col.right
+    return core_x1(prev) + sp + first_word_width(line, prof) > col.right
 
 
 # ---------------------------------------------------------------- blocks
@@ -368,6 +383,8 @@ def paragraph_blocks(lines, col, prof, under=frozenset(), over=frozenset(), bars
                 break
             if not forced_break(pv, nx, col, prof) or any("\t" in r.get("s", "") for r in runs):
                 break
+            if core_x1(pv) < pv.x1:
+                break                                  # a marking point ends with its mark
             if col.align(pv, space) or col.align(nx, space):
                 break
             runs = join_runs(runs, line_runs(nx, prof, under, over, justified=col.fills(nx, space)))
