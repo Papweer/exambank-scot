@@ -11,7 +11,7 @@ tools/cache/
 tools/convert/png/
 tools/convert/render/
 tools/convert/items/
-tools/convert/checks/
+tools/convert/checks*/
 
 # test output
 tests/out/

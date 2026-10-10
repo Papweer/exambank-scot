@@ -3,7 +3,7 @@
 Everything below writes under `tools/convert/` (not part of the site). `.venv/bin/python` is the project venv
 (`python -m venv .venv && .venv/bin/pip install pymupdf fonttools`, see the README); `tools/js` needs `npm install`
 (KaTeX for the checks) and the renderer uses the Playwright in `tests/`.
-A target is a bank name (`dev`, `old`, `braces`, `review`, `test` from `tools/convert_banks.json`), `all` (the banks
+A target is a bank name (`dev`, `old`, `braces`, `review`, `paper`, `test` from `tools/convert_banks.json`; `paper` is a paper's worth of modern, revised and old questions for comparing models), `all` (the banks
 together), `full` (every question of every paper, 815 of them) or one question id such as `old_higher_2009_p1_q30`.
 The review server reads the banks file on every request, so a bank can be edited while it runs.
 
@@ -32,7 +32,11 @@ git-ignored; model from `CONVERT_MODEL`, default `claude-opus-5-5`):
 .venv/bin/python tools/convert_model.py batch-collect       # store the answers of every finished batch (re-run until done)
 ```
 The model answers `"ok"` for a piece or row it leaves as drafted, so a correct draft costs a few output tokens;
-`store` fills those in from the draft. Measured on the dev bank (10 October 2026): about 17k input tokens a
+`store` fills those in from the draft. Every stored answer lists under `changed` the pieces and rows whose content
+differs from the draft; the review page marks them "changed by model" and `convert_status.py` prints the count.
+Another model's answers go to their own store: `CONVERT_MODEL=claude-sonnet-5 … run paper` writes
+`tools/convert/model-claude-sonnet-5/`, and the review page offers that model as a further source (`s` cycles
+model, draft, the others). The site export and the checks use the default store only. Measured on the dev bank (10 October 2026): about 17k input tokens a
 question (3k of them the cached prompt, the rest mostly the PNGs) and 1–2k output; the whole bank is therefore
 of the order of 14M input and 1M output tokens. Every stored answer records its `usage`.
 

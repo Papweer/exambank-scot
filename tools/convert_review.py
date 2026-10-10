@@ -5,7 +5,7 @@
 Serves the repository (the site, the drafts, the rendered originals, the figure crops) and records approvals:
   GET  /api/banks                   the bank names of tools/convert_banks.json
   GET  /api/items?bank=dev          [{id, status, note, flags, checks}]
-  GET  /api/item/<id>               {draft, model, checks, judge, review}
+  GET  /api/item/<id>               {draft, model, alts: {<other model>: answer}, checks, judge, review}
   POST /api/review                  {id, status: approved|rejected|open, note}  -> tools/convert/review.json
 """
 import json, os, sys
@@ -62,7 +62,8 @@ class Handler(SimpleHTTPRequestHandler):
             return self.send_json([item_summary(q) for q in bank_ids(bank)])
         if u.path.startswith("/api/item/"):
             qid = u.path[len("/api/item/"):]
-            return self.send_json({"draft": load_draft(qid), "model": load_model(qid),
+            alts = {d[len("model-"):]: load_json(os.path.join(CONVERT_DIR, d, qid + ".json")) for d in sorted(os.listdir(CONVERT_DIR)) if d.startswith("model-")}
+            return self.send_json({"draft": load_draft(qid), "model": load_model(qid), "alts": {k: v for k, v in alts.items() if v},
                                    "checks": load_json(os.path.join(CONVERT_DIR, "checks", qid + ".json")),
                                    "judge": load_json(os.path.join(CONVERT_DIR, "judge", qid + ".json")),
                                    "review": review_state().get(qid, {})})

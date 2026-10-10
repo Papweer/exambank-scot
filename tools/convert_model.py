@@ -17,10 +17,11 @@ prompt and store them with `ingest`.
 The key comes from ANTHROPIC_API_KEY or from .env in the project root (a `NAME=VALUE` line, or the bare key); the
 model from CONVERT_MODEL (default claude-opus-5-5). Every stored answer records the tokens it cost ("usage").
 """
-import argparse, base64, hashlib, json, os, re, sys, time, urllib.request
+import argparse, base64, functools, hashlib, json, os, re, ssl, sys, time, urllib.request
+print = functools.partial(print, flush=True)                 # progress shows in a redirected log as it happens
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import ROOT, TOOLS_DIR, load_json, save_json
-from convert_common import CONVERT_DIR, bank_ids, block_text, load_draft, load_model, out_path, walk
+from convert_common import CONVERT_DIR, bank_ids, block_text, load_draft, out_path, walk
 
 PROMPT = open(os.path.join(TOOLS_DIR, "convert_prompt.md")).read()
 API = "https://api.anthropic.com/v1"
@@ -49,7 +50,13 @@ Answer with JSON only: {"verdict": "identical" | "differs", "differences": ["...
 what is wrong in the conversion (missing text, a changed digit, a wrong exponent, a figure cut off, text that should
 be inside a figure, an option missing). Ignore page furniture, part labels, question numbers, the marks column,
 "Space for working and answer" and the DO NOT WRITE IN THIS MARGIN text, which are deliberately omitted."""
-MODEL = os.environ.get("CONVERT_MODEL", "claude-opus-5-5")
+DEFAULT_MODEL = "claude-opus-5-5"
+MODEL = os.environ.get("CONVERT_MODEL", DEFAULT_MODEL)
+MODEL_DIR = "model" if MODEL == DEFAULT_MODEL else "model-" + MODEL        # another model's answers live beside the default's
+
+
+def model_path(qid):
+    return os.path.join(CONVERT_DIR, MODEL_DIR, qid + ".json")
 
 
 def strip_for_model(piece):
@@ -108,6 +115,10 @@ def api(path, body=None, method=None, raw=False):
             if ex.code in (429, 529, 500, 502, 503) and attempt < 3:
                 time.sleep(10 * (attempt + 1)); continue
             raise SystemExit(f"API error {ex.code}: {ex.read().decode()[:300]}")
+        except (urllib.error.URLError, ssl.SSLError, ConnectionError, TimeoutError) as ex:   # the connection, not the API
+            if attempt < 3:
+                time.sleep(10 * (attempt + 1)); continue
+            raise SystemExit(f"API connection failed: {ex}")
 
 
 def params(system, content, max_tokens=16000):
@@ -151,7 +162,7 @@ def run(ids, force=False):
     todo = []
     for qid in ids:
         b = bundle(qid)
-        cached = load_json(os.path.join(CONVERT_DIR, "model", qid + ".json"))
+        cached = load_json(model_path(qid))
         if cached and cached.get("hash") == b["hash"] and not force:
             print(f"{qid}: cached")
             continue
@@ -187,7 +198,7 @@ def batch_submit(ids, force=False):
     reqs, hashes = [], {}
     for qid in ids:
         b = bundle(qid)
-        cached = load_json(os.path.join(CONVERT_DIR, "model", qid + ".json"))
+        cached = load_json(model_path(qid))
         if cached and cached.get("hash") == b["hash"] and not force:
             continue
         reqs.append({"custom_id": qid, "params": params(PROMPT, user_message(b))})
@@ -383,11 +394,24 @@ def expand_ok(qid, answer):
     return answer
 
 
+def changed_by_model(qid, answer):
+    """the pieces and marking rows whose content the model changed (compared with the draft after the layout sync),
+    so the review knows where to look: {"pieces": [...], "ms": [...]}"""
+    d = load_draft(qid)
+    if not d:
+        return {"pieces": [], "ms": []}
+    strip = lambda blocks: json.dumps(blocks, sort_keys=True)
+    pieces = [n for n, p in answer.get("pieces", {}).items() if n in d["pieces"] and strip(p.get("blocks")) != strip(d["pieces"][n]["blocks"])]
+    ms = [n for n, r in answer.get("ms", {}).items() if n in d["ms"] and any(strip(r.get(k)) != strip(d["ms"][n].get(k)) for k in ("answer", "mark", "guidance"))]
+    return {"pieces": pieces, "ms": ms}
+
+
 def store(qid, answer, h=None, usage=None):
     if h is None:
         h = load_json(os.path.join(CONVERT_DIR, "items", qid + ".json"), {}).get("hash")
-    answer = {"hash": h, "model": MODEL, **({"usage": usage} if usage else {}), **sync_layout(qid, drop_stale_figs(qid, expand_ok(qid, answer)))}
-    save_json(out_path("model", qid + ".json"), answer)
+    answer = sync_layout(qid, drop_stale_figs(qid, expand_ok(qid, answer)))
+    answer = {"hash": h, "model": MODEL, **({"usage": usage} if usage else {}), "changed": changed_by_model(qid, answer), **answer}
+    save_json(out_path(MODEL_DIR, qid + ".json"), answer)
 
 
 def judge(ids):
@@ -471,11 +495,11 @@ if __name__ == "__main__":
     elif a.cmd == "ingest":
         store(a.target, parse_json(open(a.file).read()))
         print(f"{a.target}: stored")
-    elif a.cmd == "sync":                      # re-apply the draft's layout to stored answers
+    elif a.cmd == "sync":                      # re-apply the draft's layout to stored answers (of CONVERT_MODEL's store)
         for q in bank_ids(a.target):
-            m = load_model(q)
+            m = load_json(model_path(q))
             if m:
-                store(q, {k: v for k, v in m.items() if k not in ("hash", "model", "usage")}, m.get("hash"), m.get("usage")); print(f"{q}: synced")
+                store(q, {k: v for k, v in m.items() if k not in ("hash", "model", "usage", "changed")}, m.get("hash"), m.get("usage")); print(f"{q}: synced")
     elif a.cmd == "judge-ingest":
         v = parse_json(open(a.file).read())
         save_json(out_path("judge", a.target + ".json"), v)

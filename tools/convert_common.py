@@ -168,11 +168,16 @@ GREEK_TEX = {
 }
 
 
+FUNCTION_TEX = {"sin", "cos", "tan", "log", "ln", "exp", "max", "min"}
+
+
 def tex_letters(tex):
     """the letters and digits a LaTeX fragment prints: Greek commands become their letters, other commands vanish,
     \\text{} / \\mathrm{} contents stay"""
     def cmd(m):
         name = m.group(1)
+        if name in FUNCTION_TEX:                                            # \cos prints "cos"
+            return name
         return GREEK_TEX.get(name, GREEK_TEX.get(name[3:], " ") if name.startswith("var") else " ")
     s = re.sub(r"\\(begin|end)\s*\{[a-z*]+\}", " ", tex)                   # environments print nothing
     s = re.sub(r"\\[td]?frac\s*\{?1\}?\s*\{?2\}?", "12", s)             # ½ marks written as a fraction

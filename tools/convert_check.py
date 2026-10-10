@@ -11,8 +11,8 @@ Checks, each failure sending the item to review:
 """
 import argparse, collections, json, os, re, subprocess, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from common import TOOLS_DIR, save_json
-from convert_common import bank_ids, load_draft, load_model, block_text, counted, out_path, canon, walk
+from common import TOOLS_DIR, load_json, save_json
+from convert_common import CONVERT_DIR, bank_ids, load_draft, load_model, block_text, counted, out_path, canon, walk
 
 
 def texs(blocks):
@@ -95,9 +95,11 @@ def structure_check(item, draft):
     return failed
 
 
-def check(qid):
+def check(qid, store="model"):
+    """the checks on the answer in tools/convert/<store>/ (the draft when there is none); results to checks/ for
+    the default store, checks-<model>/ for another model's"""
     draft = load_draft(qid)
-    model = load_model(qid)
+    model = load_json(os.path.join(CONVERT_DIR, store, qid + ".json")) if store != "model" else load_model(qid)
     item = model if model else {"pieces": {n: {"blocks": p["blocks"]} for n, p in draft["pieces"].items()},
                                 "ms": {n: {"answer": r["answer"], "mark": r["mark"], "guidance": r["guidance"]} for n, r in draft["ms"].items()}}
     failed, detail = [], {"source": "model" if model else "draft"}
@@ -121,14 +123,15 @@ def check(qid):
     failed += structure_check(item, draft)
     detail["latex_fragments"] = len(frags)
     result = {"ok": not failed, "failed": failed, "detail": detail}
-    save_json(out_path("checks", qid + ".json"), result)
+    save_json(out_path("checks" if store == "model" else "checks-" + store[len("model-"):], qid + ".json"), result)
     return result
 
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("bank")
+    ap.add_argument("--model", help="check another model's answers (tools/convert/model-<name>/), e.g. claude-sonnet-5")
     a = ap.parse_args()
     for q in bank_ids(a.bank):
-        r = check(q)
+        r = check(q, "model-" + a.model if a.model else "model")
         print(f"{q}: {'ok' if r['ok'] else 'FAILED'}" + ("" if r["ok"] else "\n  " + "\n  ".join(r["failed"])))

@@ -70,5 +70,33 @@
   "modern_2025_p1_q21",
   "modern_2025_p1_q24",
   "modern_2025_p2_q5"
+ ],
+ "paper": [
+  "modern_2024_p1_q1",
+  "modern_2024_p1_q2",
+  "modern_2024_p1_q3",
+  "modern_2024_p1_q4",
+  "modern_2024_p1_q5",
+  "modern_2024_p1_q6",
+  "modern_2024_p2_q1",
+  "modern_2024_p2_q2",
+  "modern_2024_p2_q3",
+  "modern_2024_p2_q4",
+  "modern_2024_p2_q5",
+  "modern_2024_p2_q6",
+  "revised_higher_2013_p1_q1",
+  "revised_higher_2013_p1_q2",
+  "revised_higher_2013_p1_q3",
+  "revised_higher_2013_p1_q4",
+  "revised_higher_2013_p1_q5",
+  "revised_higher_2013_p1_q22",
+  "revised_higher_2013_p1_q23",
+  "old_higher_2010_p1_q1",
+  "old_higher_2010_p1_q2",
+  "old_higher_2010_p1_q3",
+  "old_higher_2010_p1_q4",
+  "old_higher_2010_p1_q5",
+  "old_higher_2010_p1_q22",
+  "old_higher_2010_p1_q23"
  ]
 }
