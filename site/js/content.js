@@ -244,7 +244,7 @@ export function fitMath(root = document) {
         if (avail > 0 && need > avail) ratio = Math.min(ratio, avail / need);
         lines.push(disp);
       }
-      if (ratio < 1) for (const disp of lines) disp.style.fontSize = `${Math.max(0.7, ratio) * 100}%`;   // never below 70% (the schemes set long lines about that small): the line may overflow instead
+      if (ratio < 1) for (const disp of lines) disp.style.fontSize = `${Math.max(0.5, ratio) * 100}%`;   // the schemes print long working at about two thirds of the body size; never below half: the line may overflow instead
     }
   };
   fit(); fitGlyphs(root);

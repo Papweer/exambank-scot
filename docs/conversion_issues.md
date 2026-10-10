@@ -1,7 +1,8 @@
 # Text conversion: known limitations of the draft
 
 What the automatic draft (`tools/typeset/`, docs/draft_redesign.md) cannot get from the PDFs, found while building
-it against the truth set. The model pass and the reviewer should expect these; add new ones with a question id.
+it against the truth set. The model pass and the reviewer should expect these; add new ones with a question id, and
+tell the model about them: the section "Common problems in the draft" of `tools/convert_prompt.md` says how to fix each.
 
 | Where | What | Why |
 |---|---|---|
