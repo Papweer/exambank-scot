@@ -281,22 +281,25 @@ def find_radicals(piece):
 
 
 def find_braces(piece, comps):
-    """drawn braces and brackets: a component of strokes (no boxes or fills) at least four times as tall as it is
-    wide and taller than a line, with lines of text level with it on one side -> [(component, side)]; side is
-    where the text is ('left' of the brace, or 'right' of it)"""
+    """drawn braces and brackets: a component of strokes (no boxes or fills) taller than it is wide and than a line,
+    with two or more lines of text level with it on one side -> [(component, side)]; side is where the text is
+    ('left' of the brace, or 'right' of it)"""
     out = []
     for c in comps:
         b = bbox(c)
         if any(s.kind in ("rect", "image") or s.fill is not None and s.stroke is None and s.kind != "curve" for s in c):
             continue
         h, w = b.y1 - b.y0, max(b.x1 - b.x0, 0.1)
-        if h < 4 * w or h < 1.5 * piece.body:
+        if h < 2 * w or h < 1.5 * piece.body:
             continue
-        level = [l for l in piece.lines if l.page == c[0].page and overlap(l.top, l.bottom, b.y0, b.y1) > 0]
-        left = [l for l in level if l.x1 <= b.x0 + 1]
-        right = [l for l in level if l.x0 >= b.x1 - 1]
-        if left or right:
-            out.append((c, "left" if left else "right"))
+        # two or more lines of text level with it on one side (at least half of each line's height beside it)
+        level = [l for l in piece.lines if l.page == c[0].page and overlap(l.top, l.bottom, b.y0, b.y1) >= 0.5 * (l.bottom - l.top)]
+        mid = (b.x0 + b.x1) / 2                       # a line may run a little under the brace's curl
+        left = [l for l in level if l.x1 <= mid]
+        right = [l for l in level if l.x0 >= mid]
+        rows = lambda ls: len({round(l.oy) for l in ls})
+        if rows(left) >= 2 or rows(right) >= 2:
+            out.append((c, "left" if rows(left) >= rows(right) else "right"))
     return out
 
 

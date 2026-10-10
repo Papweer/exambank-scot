@@ -156,10 +156,23 @@ def piece_blocks(piece, renderer, fig_dir, name, flags, mcq=False, column=None):
             if above_below or beside:
                 l.tags.add("frac")
     prof = piece.prof
-    flow_lines = T.merge_rows([l for l in piece.lines if id(l) in flow])
+    # braces: the lines level with a brace on its text side are its lines; text on its other side is its label
+    brace_elems, in_brace = [], set()
+    for comp, text_side in braces:
+        bb = (min(s.x0 for s in comp), min(s.y0 for s in comp), max(s.x1 for s in comp), max(s.y1 for s in comp))
+        level = lambda l: l.page == comp[0].page and overlap(l.top, l.bottom, bb[1], bb[3]) >= 0.5 * (l.bottom - l.top)
+        members = [l for l in piece.lines if id(l) in flow and id(l) not in in_brace and level(l) and
+                   (l.x1 <= (bb[0] + bb[2]) / 2 if text_side == "left" else l.x0 >= (bb[0] + bb[2]) / 2)]
+        labels = [l for l in piece.lines if id(l) in flow and id(l) not in in_brace and level(l) and l not in members and
+                  (l.x0 >= (bb[0] + bb[2]) / 2 if text_side == "left" else l.x1 <= (bb[0] + bb[2]) / 2)]
+        if len(members) < 2:
+            continue
+        in_brace |= {id(l) for l in members + labels}
+        brace_elems.append((members, labels, "right" if text_side == "left" else "left", bb))
+    flow_lines = T.merge_rows([l for l in piece.lines if id(l) in flow and id(l) not in in_brace])
     col = column or column_of(piece, flow_lines)
     # elements in reading order: (region, y, kind, item)
-    elems = []
+    elems = [(reg_index(piece, comp_page(m), bb[1]), bb[1], "brace", (m, lab, side)) for m, lab, side, bb in brace_elems]
     letter_lines = set()
     for t in tables:
         letters, used = table_letters(piece, t, flow) if mcq else ({}, [])
@@ -194,6 +207,17 @@ def piece_blocks(piece, renderer, fig_dir, name, flags, mcq=False, column=None):
         elif kind == "table":
             t, letters = it
             blocks.append(table_block(piece, t, prof, letters))
+        elif kind == "brace":
+            members, labels, side = it
+            mcol = Column(min(l.x0 for l in members), col.right)
+            lines_b = T.paragraph_blocks(T.merge_rows(members), mcol, prof, piece.under, piece.over, piece.bars, piece.radicals)
+            for b in lines_b:
+                b.pop("indent", None)
+            label_b = T.paragraph_blocks(T.merge_rows(labels), Column(min((l.x0 for l in labels), default=0), col.right), prof,
+                                         piece.under, piece.over, piece.bars, piece.radicals) if labels else []
+            for b in label_b:
+                b.pop("indent", None); b.pop("align", None)
+            blocks.append({"t": "brace", "side": side, "lines": lines_b, "label": label_b})
         elif kind == "optfigs":
             items = []
             for l, f in it:
@@ -203,6 +227,10 @@ def piece_blocks(piece, renderer, fig_dir, name, flags, mcq=False, column=None):
             blocks.append({"t": "opts", "items": items})
     flush()
     return merge_opts(blocks)
+
+
+def comp_page(members):
+    return members[0].page
 
 
 def reg_index(piece, page, y):

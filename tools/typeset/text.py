@@ -245,6 +245,19 @@ def is_maths(line, prof):
 
 
 # ---------------------------------------------------------------- column geometry
+def core_x1(line):
+    """where a line's text ends, a mark set apart at its end ("   ½", "   (1)") left out: the mark is placed by the
+    renderer and says nothing about the line's alignment"""
+    gs = [g for g, lvl in sorted(line.items, key=lambda it: it[0].x0) if not g.is_space]
+    for k in range(len(gs) - 1, 0, -1):
+        if gs[k].x0 - gs[k - 1].x1 > 2 * max(gs[k].space, gs[k - 1].space):
+            tail = "".join(g.c for g in gs[k:])
+            if MARK_RE.match(tail):
+                return gs[k - 1].x1
+            break
+    return line.x1
+
+
 class Column:
     """the box a run of lines is set in: left / right edges"""
     def __init__(self, left, right):
@@ -253,7 +266,7 @@ class Column:
     def align(self, line, space):
         if line.x0 - self.left <= space or self.right - self.left < 4 * space:
             return None
-        lm, rm = line.x0 - self.left, self.right - line.x1
+        lm, rm = line.x0 - self.left, self.right - core_x1(line)
         if abs(lm - rm) <= 2 * space:
             return "center"
         if rm <= space and lm > 2 * space:
@@ -342,30 +355,39 @@ def paragraph_blocks(lines, col, prof, under=frozenset(), over=frozenset(), bars
 
 
 def option_split(lines, prof):
-    """multiple-choice options set as text: lines starting with the letters A, B, C... standing alone as words,
-    in order, at one or two x positions -> [(letter, [lines of its text])] or None. A line holding two options
-    (A ... B ...) is cut at the second letter."""
-    starts = []        # (line index, glyph, letter)
+    """multiple-choice options set as text: the letters A, B, C... each standing alone (nothing after it, or a gap
+    wider than any word space before the option's text), in order, the letters of a column sharing an x position
+    (two columns when options are set in pairs) -> [(line index, letter glyph, letter)] or None. The last such
+    sequence of the piece is the options (an article "A" starting a sentence is followed by a word space)."""
+    starts = []
     for li, l in enumerate(lines):
         base = [g for g, lvl in sorted(l.items, key=lambda it: it[0].x0) if not lvl and not g.is_space]
         for k, g in enumerate(base):
-            if g.c in OPTION_LETTERS and (k == 0 or space_after(base[k - 1], g, prof) or base[k - 1].is_space) and \
-                    (k + 1 == len(base) or space_after(g, base[k + 1], prof)):
-                if k == 0 or g.x0 - base[k - 1].x1 > prof["word_high"] * g.space:
-                    starts.append((li, g, g.c))
-    letters = [c for _, _, c in starts]
-    seq = None
-    for s in range(len(starts)):
-        if letters[s] == "A":
-            run = [starts[s]]
-            for t in starts[s + 1:]:
-                if t[2] == OPTION_LETTERS[len(run)]:
-                    run.append(t)
-                if len(run) == 5:
-                    break
-            if len(run) >= 3:
-                seq = run
+            if g.c not in OPTION_LETTERS:
+                continue
+            alone_before = k == 0 or wide_after(base[k - 1], g, prof)
+            alone_after = k + 1 == len(base) or wide_after(g, base[k + 1], prof)
+            if alone_before and alone_after:
+                starts.append((li, g, g.c))
+    best = None
+    for s0 in range(len(starts)):
+        if starts[s0][2] != "A":
+            continue
+        run = [starts[s0]]
+        for t in starts[s0 + 1:]:
+            if t[2] == OPTION_LETTERS[len(run)]:
+                run.append(t)
+            if len(run) == 5:
                 break
-    if seq is None:
-        return None
-    return seq
+        xs = cuts_x([g.x0 for _, g, _ in run])
+        if len(run) >= 3 and len(xs) <= 2:
+            best = run                                    # the last sequence wins
+    return best
+
+
+def cuts_x(xs, tol=1.5):
+    out = []
+    for x in sorted(xs):
+        if not out or x - out[-1] > tol:
+            out.append(x)
+    return out
