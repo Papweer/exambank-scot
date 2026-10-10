@@ -87,7 +87,7 @@ def style_of(g, under):
     return st
 
 
-def line_runs(line, prof, under=frozenset(), over=frozenset(), tab_before=frozenset()):
+def line_runs(line, prof, under=frozenset(), over=frozenset(), tab_before=frozenset(), justified=False):
     """a line -> runs [{s, b?, i?, u?, sup?, sub?} | {tex}]"""
     runs = []
     def put(s, st):
@@ -144,7 +144,7 @@ def line_runs(line, prof, under=frozenset(), over=frozenset(), tab_before=frozen
                         runs[-1]["s"] += " "
                 prev_g = None if prev_g is None else prev_g
                 continue
-            if prev_g is not None and (wide_after(prev_g, g, prof) or id(g) in tab_before) and runs and "s" in runs[-1]:
+            if prev_g is not None and ((wide_after(prev_g, g, prof) and not justified) or id(g) in tab_before) and runs and "s" in runs[-1]:
                 runs[-1]["s"] = runs[-1]["s"].rstrip(" ") + "\t"              # values set apart: a tab stop
             elif prev_g is not None and space_after(prev_g, g, prof) and runs and not (("s" in runs[-1]) and runs[-1]["s"].endswith(" ")):
                 styled = lambda r: any(r.get(k) for k in ("b", "i", "u", "sup", "sub"))
@@ -303,6 +303,10 @@ class Column:
             return "right"
         return None
 
+    def fills(self, line, space):
+        """a justified line: it runs from the column's left edge to its right edge (its wide gaps are spacing)"""
+        return abs(line.x0 - self.left) <= space and self.right - line.x1 <= space
+
     def indent(self, line, space):
         d = line.x0 - self.left
         return round(d) if d > space else 0
@@ -356,7 +360,7 @@ def paragraph_blocks(lines, col, prof, under=frozenset(), over=frozenset(), bars
             i += 1
             continue
         stop = aligned_stop(lines, i, prof)
-        runs = line_runs(l, prof, under, over, {id(stop[0])} if stop else frozenset())
+        runs = line_runs(l, prof, under, over, {id(stop[0])} if stop else frozenset(), justified=col.fills(l, space))
         j = i + 1
         while j < len(lines):
             nx, pv = lines[j], lines[j - 1]
@@ -366,7 +370,7 @@ def paragraph_blocks(lines, col, prof, under=frozenset(), over=frozenset(), bars
                 break
             if col.align(pv, space) or col.align(nx, space):
                 break
-            runs = join_runs(runs, line_runs(nx, prof, under, over))
+            runs = join_runs(runs, line_runs(nx, prof, under, over, justified=col.fills(nx, space)))
             j += 1
         runs, tab = tab_stops(runs, l, prof)
         if stop:

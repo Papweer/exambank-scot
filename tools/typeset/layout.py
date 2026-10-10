@@ -351,6 +351,10 @@ def inline_arrows(piece):
         if not head:
             continue
         end = max(s.x1 for s in head)
+        # an arrow labelled above or below ("stage 1") is part of a diagram, not of a line of text
+        if any(l.page == h.page and l not in row and overlap(l.x0, l.x1, h.x0, end) > 0 and
+               (0 <= h.y0 - l.bottom <= size or 0 <= l.top - h.y1 <= size) for l in piece.lines):
+            continue
         left = [l for l in row if l.x1 <= h.x0 and h.x0 - l.x1 <= 2 * size]
         right = [l for l in row if l.x0 >= end - 1 and l.x0 - end <= 2 * size]
         if not left or not right:
