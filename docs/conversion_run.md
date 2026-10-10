@@ -91,7 +91,9 @@ renders everything; about four seconds a question.) Then either
 ```
 .venv/bin/python tools/convert_model.py judge full      # API, one call per piece and row
 ```
-or the judge agents (`tools/convert_agent_judge.md`, about 45k tokens per question):
+`judge <target> --changed` judges only the pieces and rows the model changed (the `changed` bank in
+`tools/convert_banks.json` is the list of questions the October 2026 run changed); the calls run four at a time.
+Or the judge agents (`tools/convert_agent_judge.md`, about 45k tokens per question):
 ```
 .venv/bin/python tools/convert_model.py agent-prompt full /path/to/verdicts --judge > judge_prompts.txt
 .venv/bin/python tools/convert_model.py judge-ingest-dir full /path/to/verdicts
