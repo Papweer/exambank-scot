@@ -118,14 +118,17 @@ function tableHtml(b, ctx, k) {
   const colw = b.colw || [];
   const rowh = b.rowh || [];
   const cols = colw.length ? `<colgroup>${colw.map(w => `<col style="width:${(w * k).toFixed(1)}px">`).join("")}</colgroup>` : "";
+  // a "which row" table (its top-left corner open) has its row letters in a first column drawn without rules
+  const lettered = (b.rows || [])[0]?.[0] === null;
   const rows = (b.rows || []).map((row, i) => {
     const h = rowh[i] ? ` style="height:${(rowh[i] * k).toFixed(1)}px"` : "";
-    return `<tr${h}>${row.map(cell => {
+    return `<tr${h}>${row.map((cell, j) => {
       const tag = i === 0 ? "th" : "td";
       if (cell == null) return `<${tag} class="nocell"></${tag}>`;        // the open corner of a "which row" table
       if (!Array.isArray(cell)) cell = typeof cell === "object" ? [cell] : [{ t: "p", runs: [{ s: String(cell) }] }];
       const al = cell.find(x => x.align)?.align;
-      return `<${tag}${al ? ` class="al-${al}"` : ""}>${blocksHtml(cell, ctx)}</${tag}>`;
+      const cls = [al ? `al-${al}` : "", lettered && j === 0 ? "rowlab" : ""].filter(Boolean).join(" ");
+      return `<${tag}${cls ? ` class="${cls}"` : ""}>${blocksHtml(cell, ctx)}</${tag}>`;
     }).join("")}</tr>`;
   }).join("");
   return `<table class="ctable"${colw.length ? ` style="width:${(colw.reduce((a, c) => a + c, 0) * k).toFixed(1)}px"` : ""}>${cols}${rows}</table>`;
@@ -270,10 +273,9 @@ export const CONTENT_CSS = `
 .cfig { margin: .5em 0 .8em; }
 .cfig.center { margin-left: auto; margin-right: auto; }
 .cfig.right { margin-left: auto; }
-.ctable { border-collapse: collapse; margin: .4em 0 .8em; table-layout: fixed; }
+.ctable { border-collapse: collapse; margin: .4em 0 .8em; table-layout: auto; }   /* a column grows to its longest word */
 .ctable th, .ctable td { border: 1px solid #222; padding: .1em .35em; text-align: left; vertical-align: middle; font-weight: normal; }
-.ctable th { font-weight: 700; }
-.ctable .nocell { border: none; }
+.ctable .nocell, .ctable .rowlab { border: none; }
 .ctable .al-center { text-align: center; }
 .ctable .al-right { text-align: right; }
 .ctable .cp { margin: 0; line-height: 1.3; }
