@@ -88,9 +88,9 @@ def chunk_rows(glyphs, prof, shapes=()):
         return any(a.cx < r.x0 < b.cx and r.y0 < a.oy and r.y1 > a.oy - a.size * 0.5 for r in rules)
     order = sorted(glyphs, key=lambda g: g.n)
     pos = {id(g): i for i, g in enumerate(order)}
-    def adjacent(a, b):                           # next to each other in the content stream, spaces apart
+    def adjacent(a, b):                           # next to each other in one text object, spaces apart (justified words)
         i, j = sorted((pos[id(a)], pos[id(b)]))
-        return j - i <= 3 and all(order[k].is_space for k in range(i + 1, j))
+        return a.seq == b.seq and j - i <= 3 and all(order[k].is_space for k in range(i + 1, j))
     out = []
     for row in baseline_rows(glyphs, spaces=True):
         cur, last = [], None                      # last: the previous non-space glyph
@@ -120,7 +120,7 @@ def overlaps(a0, a1, b0, b1):
 def bar_between(s, b, glyph, bars):
     """a drawn horizontal bar under one chunk and over the other within their x-range: a fraction, not a script"""
     lo, hi = sorted((s.oy, b.oy))
-    return any(bar.x0 <= s.x1 and bar.x1 >= s.x0 and lo - s.size < (bar.y0 + bar.y1) / 2 < hi for bar in bars)
+    return any(bar.x0 <= s.x1 and bar.x1 >= s.x0 and lo < (bar.y0 + bar.y1) / 2 < hi for bar in bars)
 
 
 def attach_scripts(chunks, bars, prof):

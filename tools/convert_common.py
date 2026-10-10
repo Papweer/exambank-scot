@@ -11,7 +11,8 @@ list of *blocks*:
   {"t": "opts",  "items": [[letter, [blocks]], ...]}             multiple-choice options
   {"t": "brace", "side", "lines": [blocks], "label": [blocks]}   lines grouped by a brace, its label on the outer side
 A p or math block may carry layout: "align" (center | right), "indent" (pt from the margin), "gap" (pt of extra
-space above). The draft measures them; convert_model.py re-applies the draft's to a model answer unless the block
+space above); a p block may carry "tab" (pt between tab stops) when its runs hold tab characters: values set apart
+at even stops along a line ("14·0°\t13·5°\t14·5°"). The draft measures them; convert_model.py re-applies the draft's to a model answer unless the block
 says "keep": 1. A marking row is {"answer": [blocks], "mark": n|null, "guidance": [blocks], "colw"?: [pt...]}.
 The draft adds "raw" (the positioned glyphs) to maths blocks and "page" / "box" to positioned blocks for the model
 and the review; export_site.py strips them for the site.

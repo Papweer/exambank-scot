@@ -48,21 +48,21 @@ def text_rules(piece):
     def gridded(h):                    # an end on a vertical rule: part of a ruled grid (a table), not the text's
         t = 1 + h.width
         return any(v.page == h.page and v.y0 - t <= (h.y0 + h.y1) / 2 <= v.y1 + t and (abs(v.x0 - h.x0) <= t or abs(v.x1 - h.x1) <= t) for v in vs)
+    glyphs = [g for l in piece.lines for g in l.glyphs if not g.is_space]
     for s in piece.shapes:
         if s.kind != "h" or gridded(s):
             continue
         y = (s.y0 + s.y1) / 2
-        over = [l for l in piece.lines if l.page == s.page and overlap(l.x0, l.x1, s.x0, s.x1) > 0]
-        # glyphs that the rule runs under, within their descender: an underline
-        under = [g for l in over for g in l.glyphs if g.oy - 0.5 <= y <= g.bottom + 0.5 and overlap(g.x0, g.x1, s.x0, s.x1) > 0.5 * g.w]
-        above = [l for l in over if l.bottom <= y + 0.5 and y - l.bottom < l.size]       # text resting above the bar
-        below = [l for l in over if l.top >= y - 0.5 and l.top - y < l.size]             # text hanging below it
-        width = s.x1 - s.x0
-        if under and not below:
+        over = [g for g in glyphs if g.page == s.page and overlap(g.x0, g.x1, s.x0, s.x1) > 0.5 * g.w]
+        on = [g for g in over if g.oy - 0.5 <= y <= g.bottom + 0.5]                      # the rule in the glyph's descender
+        above = [g for g in over if g not in on and g.bottom <= y + 0.5 and y - g.bottom < g.size]    # resting above it
+        below = [g for g in over if g.top >= y - 0.5 and g.top - y < g.size]               # hanging below it
+        inside = [g for g in over if g.top - 0.5 <= y < g.oy and g not in below]             # across the glyph's height
+        if on:
             out[id(s)] = "underline"
-        elif above and below and all(width < 0.6 * (piece.W) for _ in [0]):
+        elif above and below:
             out[id(s)] = "fraction"
-        elif below and not above and any(g.top - 0.5 <= y < g.oy for l in below for g in l.glyphs if overlap(g.x0, g.x1, s.x0, s.x1) > 0):
+        elif inside and not above:
             out[id(s)] = "overline"
     return out
 

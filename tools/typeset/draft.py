@@ -33,7 +33,7 @@ def column_of(piece, lines):
     on the page (lines of the page that start at that edge)"""
     if not lines:
         return Column(0, piece.W)
-    left = min(l.x0 for l in lines)
+    left = lines[0].x0                    # where the piece's text starts (option letters hang left of it)
     right = max(l.x1 for l in lines)
     for reg in piece.regions:
         rect = pymupdf.Rect(reg["rect"])
@@ -235,15 +235,26 @@ def option_figures(piece, figures, flow_lines):
         if box[0] < l.x0 - 2 or box[1] < l.top - 2 * l.size:
             return 1e9                                      # a diagram sits right of and below its letter
         return (box[0] - l.x1) + 2 * max(0, box[1] - l.bottom)
+    # drawings go to the letter they sit right of and below; then each label goes to the nearest drawing so placed
+    def bx(kind, p):
+        return (min(s.x0 for s in p), min(s.y0 for s in p), max(s.x1 for s in p), max(s.y1 for s in p)) if kind == "s" else (p.x0, p.top, p.x1, p.bottom)
     for kind, p in parts:
-        box = (min(s.x0 for s in p), min(s.y0 for s in p), max(s.x1 for s in p), max(s.y1 for s in p)) if kind == "s" else (p.x0, p.top, p.x1, p.bottom)
-        best = min(letters, key=lambda l: dist(box, l))
-        if dist(box, best) >= 1e9:
+        if kind != "s":
+            continue
+        best = min(letters, key=lambda l: dist(bx(kind, p), l))
+        if dist(bx(kind, p), best) >= 1e9:
             return None
+        own[id(best)].shapes += p
+    def gap(a, b):
+        return max(b[0] - a[2], a[0] - b[2], 0) + max(b[1] - a[3], a[1] - b[3], 0)
+    for kind, p in parts:
         if kind == "s":
-            own[id(best)].shapes += p
-        else:
-            own[id(best)].lines.append(p)
+            continue
+        box = bx(kind, p)
+        best = min((l for l in letters if own[id(l)].shapes), key=lambda l: min(gap(box, (s.x0, s.y0, s.x1, s.y1)) for s in own[id(l)].shapes), default=None)
+        if best is None:
+            return None
+        own[id(best)].lines.append(p)
     out = []
     for l in letters:
         r = own[id(l)]

@@ -73,6 +73,7 @@ function styleOf(b, noIndent = false) {
   const k = currentK || PX_PER_PT, parts = [];
   if (b.indent && !noIndent) parts.push(`margin-left:${(b.indent * k).toFixed(1)}px`);
   if (b.gap != null) parts.push(`margin-top:${(b.gap * k).toFixed(1)}px`);
+  if (b.tab) parts.push(`white-space:pre-wrap;tab-size:${(b.tab * k).toFixed(1)}px`);   // values set at even tab stops
   return parts.length ? ` style="${parts.join(";")}"` : "";
 }
 
