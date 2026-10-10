@@ -32,8 +32,9 @@ function varTex(run, next) {
   let t = m[1];
   let used = 0, sub = null, sup = null;                    // a second subscript nests inside the first (E_{k_{before}})
   for (const r of next) {
-    if (r.sub && r.s != null && r.s.trim()) { sub = sub ? `${sub}_{${r.s.trim()}}` : r.s.trim(); used++; }
-    else if (r.sup && r.s != null && r.s.trim()) { sup = sup ? sup + r.s.trim() : r.s.trim(); used++; }
+    const t = r.s == null ? "" : r.s.trim().replace(/\s+/g, "\\ ");          // "down slope": KaTeX drops a bare space
+    if (r.sub && t) { sub = sub ? `${sub}_{${t}}` : t; used++; }
+    else if (r.sup && t) { sup = sup ? sup + t : t; used++; }
     else break;
   }
   if (sub) t += `_{${sub}}`;

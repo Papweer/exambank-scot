@@ -80,7 +80,7 @@ function addAltSources(alts) {
     const label = document.createElement("label");
     label.innerHTML = `<input type="radio" name="src" value="${esc(name)}"> ${esc(name)}`;
     document.querySelector(".src").insertBefore(label, document.querySelector(".src label:last-child"));
-    label.querySelector("input").addEventListener("change", () => { src = name; show(); });
+    label.querySelector("input").addEventListener("change", () => { src = name; show(true); });
   }
   if (srcRadio()) srcRadio().checked = true;
 }
@@ -136,9 +136,10 @@ function diffHtml(draftObj, modelObj) {
   return `<pre class="json diff">${html || "<div class=fold>identical</div>"}</pre>`;
 }
 
-async function show() {
+async function show(keepScroll = false) {
   const it = items[cur];
   if (!it) return;
+  const scrollY = window.scrollY;
   location.hash = `bank=${bank}&id=${it.id}`;
   data = await (await fetch(`/api/item/${it.id}`)).json();
   addAltSources(data.alts);
@@ -175,7 +176,7 @@ async function show() {
   $("#body").innerHTML = html;
   hydrateSvgs($("#body"));
   fitMath($("#body"));
-  window.scrollTo(0, 0);
+  window.scrollTo(0, keepScroll ? scrollY : 0);
 }
 async function setStatus(status) {
   const it = items[cur];
@@ -190,9 +191,9 @@ $("#list").addEventListener("click", e => { const li = e.target.closest("li"); i
 const banks = await (await fetch("/api/banks")).json();          // tools/convert_banks.json, plus all and full
 document.querySelector(".bank").innerHTML = [...banks, "all", "full"].map(b => `<button data-bank="${b}">${b}</button>`).join("");
 document.querySelectorAll("[data-bank]").forEach(b => b.addEventListener("click", () => { bank = b.dataset.bank; cur = 0; loadList(); }));
-document.querySelectorAll("input[name=src]").forEach(r => r.addEventListener("change", () => { src = r.value; show(); }));
-$("#showjson").addEventListener("change", show);
-$("#showdiff").addEventListener("change", show);
+document.querySelectorAll("input[name=src]").forEach(r => r.addEventListener("change", () => { src = r.value; show(true); }));
+$("#showjson").addEventListener("change", () => show(true));
+$("#showdiff").addEventListener("change", () => show(true));
 $("#approve").addEventListener("click", () => setStatus("approved"));
 $("#reject").addEventListener("click", () => setStatus("rejected"));
 $("#reopen").addEventListener("click", () => setStatus("open"));
@@ -204,7 +205,7 @@ document.addEventListener("keydown", e => {
   else if (e.key === "n") { $("#note").focus(); e.preventDefault(); }
   else if (e.key === "s") {                                           // cycle the sources: model, draft, the other models
     const all = [...document.querySelectorAll("input[name=src]")].map(r => r.value);
-    src = all[(all.indexOf(src) + 1) % all.length]; srcRadio().checked = true; show();
+    src = all[(all.indexOf(src) + 1) % all.length]; srcRadio().checked = true; show(true);
   }
 });
 loadList();

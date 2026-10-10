@@ -71,10 +71,9 @@ def tex_of_run(r):
     tex = re.sub(r"\s+", " ", "".join(out)).strip()
     for _ in range(6):
         tex = re.sub(r"\\text\{([^{}]*)\} \\text\{([^{}]*)\}", r"\\text{\1 \2}", tex)
-    if r.get("sup"):
-        return "^{" + tex + "}"
-    if r.get("sub"):
-        return "_{" + tex + "}"
+    if r.get("sup") or r.get("sub"):
+        tex = re.sub(r"(?<=[A-Za-z]{2}) (?=[A-Za-z]{2})", r"\\ ", tex)      # KaTeX drops a bare space: "down slope" keeps its
+        return ("^{" if r.get("sup") else "_{") + tex + "}"
     return tex
 
 
@@ -193,11 +192,18 @@ def fraction_tex(group, bars, body):
             if other is not None:
                 lines[other].extend(lines.pop(y))
     ys = sorted(lines)
+    piece_line = {}
     for pc in pieces:                       # attach each fraction to the main line running through its bar
         y = min(ys, key=lambda y: abs(y - pc["y"])) if ys else None
         if y is None or abs(y - pc["y"]) > 1.2 * body:
             y = round(pc["y"]); lines.setdefault(y, []); ys = sorted(lines)
-        lines[y].append(pc)
+        lines[y].append(pc); piece_line[id(pc)] = y
+    for y in sorted(lines):                 # an "=" set level with the bar but on a numerator's baseline: the fraction's line
+        if any("tex" in it for it in lines[y]):
+            continue
+        near = next((pc for pc in pieces if all(abs(c["_yb"] - pc["y"]) < 0.9 * body for c in lines[y]) and piece_line[id(pc)] != y), None)
+        if near is not None:
+            lines[piece_line[id(near)]].extend(lines.pop(y))
     out = []
     for y in sorted(lines):
         out.append(bracket_tex(assemble(lines[y])))

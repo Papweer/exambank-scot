@@ -119,15 +119,22 @@ _SYMBOL = {
 }
 for _c in range(0x20, 0x7F):          # ASCII punctuation and digits keep their meaning
     _SYMBOL.setdefault(_c, chr(_c))
+# the pieces of tall brackets (top, extension, bottom) in the Symbol encoding (E6-FE) and in the private-use range
+# the fonts also use for them (F8EB-F8FE): the draft merges a stack of pieces into one bracket
+_PIECES = "⎛⎜⎝⎡⎢⎣⎧⎨⎩⎪"
+_SYMBOL.update({0xE6 + i: c for i, c in enumerate(_PIECES)})
+_SYMBOL.update({0xF6 + i: c for i, c in enumerate("⎞⎟⎠⎤⎥⎦⎫⎬⎭")})       # F3-F5 are the integral's pieces
+_PUA_PIECES = {0xF8EB + i: c for i, c in enumerate(_PIECES)}
+_PUA_PIECES.update({0xF8F6 + i: c for i, c in enumerate("⎞⎟⎠⎤⎥⎦⎫⎬⎭")})
 
 
 def symbol_char(ch, in_symbol_font):
     """a character as the PDF gave it -> the character it stands for (None when unknown). Properly encoded Symbol runs
     arrive as Unicode; private-use codes F020-F0FF are the Symbol encoding taken at face value (whatever the font is
-    called: CID fonts carry them too); F8EB-F8F6 are the pieces of tall brackets, drawn as text, dropped here."""
+    called: CID fonts carry them too); F8EB-F8FE are the pieces of tall brackets."""
     o = ord(ch)
-    if 0xF8EB <= o <= 0xF8FE:
-        return ""
+    if o in _PUA_PIECES:
+        return _PUA_PIECES[o]
     if 0xF020 <= o <= 0xF0FF:
         return _SYMBOL.get(o - 0xF000)
     if in_symbol_font and ch == "-":

@@ -123,19 +123,21 @@ def line_runs(line, body, keep_pos=False, stack=True):
         for s in spans:
             text = s.text
             sc = script_of(s, line)
+            words = re.search(r"[A-Za-z]{2}$", prev_text.strip()) and re.match(r"[A-Za-z]{2}", text.strip())   # "down" "slope"
             if prev_x1 is not None and s.x0 - prev_x1 > 0.12 * body and not text.startswith(" ") and not prev_text.endswith(" ") \
-                    and not (sc and sc == prev_script):
+                    and not (sc and sc == prev_script and not words):              # digits of one index are set glyph by glyph
                 text = " " + text
             runs.append({"s": text, **span_attrs(s, line), "_x0": s.x0, "_x1": s.x1, "_sym": s.sym, "_sz": s.size, "_b": s.base})
             prev_x1, prev_text, prev_script = s.x1, text, sc
-    for r in runs:
+    runs = merge_runs(runs)
+    for r in runs:                                        # on the merged runs: a space between two script spans is a run of its own
         if r.get("sup"):
             r["s"] = r["s"].replace("-", "−")
-        if r.get("sup") or r.get("sub"):
-            r["s"] = r["s"].replace(" ", "")
+        if r.get("sup") or r.get("sub"):                  # glyph-by-glyph digits join; a space between two words stays ("down slope")
+            r["s"] = re.sub(r"(?<![A-Za-z]{2})\s+|\s+(?![A-Za-z]{2})", "", r["s"])
             if re.fullmatch(r"[−\d]+", r["s"]):
                 r.pop("i", None)
-    runs = merge_runs(runs)
+    runs = merge_runs(runs)                               # runs whose styles now agree join
     if stack:
         runs = stack_scripts(runs)
     return runs if keep_pos else clean_runs(runs)

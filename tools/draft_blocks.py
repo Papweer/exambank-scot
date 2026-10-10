@@ -188,17 +188,16 @@ def flow(lines, pending, body, flags, bars=(), mcq=False, braces=()):
     braces = list(braces)
     lines = split_brace_lines(lines, flags, 0, braces)
     groups, cur = [], []
-    boundaries = sorted(y for y, _ in pending)
+    boundaries = sorted(pending, key=lambda yb: yb[0])          # (y, block): side-by-side figures share a y
     for ln in lines:
-        while boundaries and ln["base"] > boundaries[0]:
+        while boundaries and ln["base"] > boundaries[0][0]:
             groups.append(("text", cur)); cur = []
-            groups.append(("blk", boundaries.pop(0)))
+            groups.append(("blk", boundaries.pop(0)[1]))
         cur.append(ln)
     groups.append(("text", cur))
-    for y in boundaries:
-        groups.append(("blk", y))
+    for _, b in boundaries:
+        groups.append(("blk", b))
     blocks = []
-    by_y = {y: b for y, b in pending}
     def text_blocks(v):
         """the blocks of a run of lines, the lines beside each brace grouped under it"""
         out, buf = [], []
@@ -229,7 +228,7 @@ def flow(lines, pending, body, flags, bars=(), mcq=False, braces=()):
             if v:
                 blocks += text_blocks(v)
         else:
-            blocks.append(by_y[v])
+            blocks.append(v)
     merged = []
     for b in blocks:                      # options split by a fraction line rejoin their list
         if b["t"] == "opts" and merged and merged[-1]["t"] == "opts" and \
