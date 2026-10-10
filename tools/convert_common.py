@@ -195,7 +195,9 @@ def tex_letters(tex):
 
 def walk(blocks):
     """every block of a block list, the nested ones (table cells, option bodies, a brace's lines and label) included"""
-    for b in blocks or []:
+    for b in (blocks if isinstance(blocks, list) else []):
+        if not isinstance(b, dict):
+            continue                                     # a model's stray string among the blocks
         yield b
         t = b.get("t")
         if t == "table":
@@ -237,9 +239,12 @@ def runs_text(runs):
     return "".join(tex_letters(r["tex"]) if "tex" in r else r.get("s", "") for r in runs)
 
 
+GREEK_LOOKALIKES = str.maketrans("ΑΒΕΖΗΙΚΜΝΟΡΤΥΧ", "ABEZHIKMNOPTYX")   # a Symbol-font N is Greek Nu in the layer, N on the page
+
+
 def counted(text):
     """the letters and digits of a text as a multiset key list (what must match between the layer and the output)"""
-    text = canon(text).translate(SUPERSCRIPTS_BACK).translate(SUBSCRIPTS_BACK)
+    text = canon(text).translate(SUPERSCRIPTS_BACK).translate(SUBSCRIPTS_BACK).translate(GREEK_LOOKALIKES)
     text = text.replace("½", "12").replace("¼", "14").replace("¾", "34").replace("⅓", "13").replace("⅔", "23")
     return [c for c in text if c.isalnum() and c != "\ufffd"]
 

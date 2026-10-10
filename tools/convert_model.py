@@ -125,9 +125,9 @@ def api(path, body=None, method=None, raw=False):
             raise SystemExit(f"API connection failed: {ex}")
 
 
-def params(system, content, max_tokens=16000):
+def params(system, content, max_tokens=24000):
     """the request body of one call; the system prompt is cached across calls"""
-    return {"model": MODEL, "max_tokens": max_tokens,
+    return {"model": MODEL, "max_tokens": max_tokens, "thinking": {"type": "disabled"},     # a transcription: the budget is for the JSON
             "system": [{"type": "text", "text": system, "cache_control": {"type": "ephemeral"}}],
             "messages": [{"role": "user", "content": content}]}
 
@@ -137,11 +137,13 @@ def usage_of(message):
     return {k: u.get(k, 0) for k in ("input_tokens", "cache_creation_input_tokens", "cache_read_input_tokens", "output_tokens")}
 
 
-def call_api(system, content, max_tokens=16000):
+def call_api(system, content, max_tokens=24000):
     """-> (text, usage), or None without a key"""
     if not os.environ.get("ANTHROPIC_API_KEY"):
         return None
     data = api("/messages", params(system, content, max_tokens))
+    if data.get("stop_reason") == "max_tokens":
+        print(f"  (reply cut at {max_tokens} tokens)")
     return "".join(c.get("text", "") for c in data["content"]), usage_of(data)
 
 
@@ -156,10 +158,15 @@ def add_usage(total, u):
 
 
 def parse_json(text):
+    """the JSON object in a reply: inside a code fence, or after a sentence of commentary, or bare"""
     text = text.strip()
-    if text.startswith("```"):
-        text = text.split("\n", 1)[1].rsplit("```", 1)[0]
-    return json.loads(text)
+    m = re.search(r"```(?:json)?\s*(\{.*\})\s*```", text, re.S)
+    if m:
+        return json.loads(m.group(1))
+    start = text.find("{")
+    if start < 0:
+        raise json.JSONDecodeError("no JSON object", text, 0)
+    return json.loads(text[start:text.rfind("}") + 1])
 
 
 def run(ids, force=False):
@@ -185,10 +192,10 @@ def run(ids, force=False):
         add_usage(total, usage)
         try:
             answer = parse_json(text)
-        except json.JSONDecodeError:
-            save_json(out_path("model", b["id"] + ".raw.txt"), {"text": text})
-            print(f"{b['id']}: not JSON (saved raw), {fmt_usage(usage)}"); continue
-        store(b["id"], answer, b["hash"], usage)
+            store(b["id"], answer, b["hash"], usage)
+        except (json.JSONDecodeError, KeyError, TypeError, AttributeError) as ex:          # the reply is not the schema
+            save_json(out_path(MODEL_DIR, b["id"] + ".raw.txt"), {"text": text})
+            print(f"{b['id']}: bad reply ({type(ex).__name__}: {str(ex)[:60]}), saved raw, {fmt_usage(usage)}"); continue
         print(f"{b['id']}: done in {time.time() - t:.0f}s, {fmt_usage(usage)}")
     print(f"total for {len(todo)}: {fmt_usage(total)}")
 
@@ -239,9 +246,9 @@ def batch_collect():
             add_usage(total, usage)
             try:
                 answer = parse_json(text)
-            except json.JSONDecodeError:
-                save_json(out_path("model", qid + ".raw.txt"), {"text": text}); print(f"  {qid}: not JSON (saved raw)"); continue
-            store(qid, answer, rec["hashes"].get(qid), usage)
+                store(qid, answer, rec["hashes"].get(qid), usage)
+            except (json.JSONDecodeError, KeyError, TypeError, AttributeError) as ex:
+                save_json(out_path(MODEL_DIR, qid + ".raw.txt"), {"text": text}); print(f"  {qid}: bad reply ({type(ex).__name__}), saved raw"); continue
             print(f"  {qid}: stored, {fmt_usage(usage)}")
         rec["status"] = "ended"
         save_json(os.path.join(BATCH_DIR, fn), rec)
@@ -393,12 +400,21 @@ def expand_ok(qid, answer):
     d = load_draft(qid)
     if not d:
         return answer
+    is_ok = lambda v: v == "ok" or (isinstance(v, dict) and v.get("blocks") == "ok") or (isinstance(v, list) and v == ["ok"])
     for name, p in list(answer.get("pieces", {}).items()):
-        if p == "ok" and name in d["pieces"]:
-            answer["pieces"][name] = {"blocks": d["pieces"][name]["blocks"]}
+        if is_ok(p) and name in d["pieces"]:
+            answer["pieces"][name] = {**(p if isinstance(p, dict) else {}), "blocks": d["pieces"][name]["blocks"]}
+        elif isinstance(p, dict) and isinstance(p.get("blocks"), list):
+            p["blocks"] = [b for b in p["blocks"] if isinstance(b, dict)]           # a stray "ok" among blocks
     for name, r in list(answer.get("ms", {}).items()):
-        if r == "ok" and name in d["ms"]:
+        if is_ok(r) and name in d["ms"]:
             answer["ms"][name] = {k: d["ms"][name][k] for k in ("answer", "mark", "guidance", "colw") if k in d["ms"][name]}
+        elif isinstance(r, dict):
+            for k in ("answer", "guidance"):
+                if r.get(k) == "ok":
+                    r[k] = d["ms"][name][k] if name in d["ms"] else []
+                elif isinstance(r.get(k), list):
+                    r[k] = [b for b in r[k] if isinstance(b, dict)]
     return answer
 
 
