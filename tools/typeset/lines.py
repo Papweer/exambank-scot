@@ -125,12 +125,17 @@ def bar_between(s, b, glyph, bars):
     return any(bar.x0 <= s.x1 and bar.x1 >= s.x0 and lo < (bar.y0 + bar.y1) / 2 < hi for bar in bars)
 
 
+NO_BASE = set("+−-=×÷<>≤≥≈→←↑↓±∝⇒,;:")
+
+
 def attach_scripts(chunks, bars, prof):
     """scripts found and linked to their bases (smallest chunks first, so a script's own script attaches to it). A
     script touching glyphs on both sides belongs to the one before it, unless a word space parts it from that one
     (then it is a prescript of the one after: ⁴₂He)."""
     order = sorted(chunks, key=lambda c: c.size)
     for s in order:
+        if not s.text.strip(" ()[]{}"):
+            continue                       # a bracket alone is never a script (MathType sizes them to their contents)
         best = None
         for b in chunks:
             if b is s or b.page != s.page or s.size >= b.size - 0.05 or abs(s.oy - b.oy) <= BASELINE_TOL or abs(s.oy - b.oy) >= b.size:
@@ -139,6 +144,8 @@ def attach_scripts(chunks, bars, prof):
                 continue
             ink = [g for g in b.glyphs if not g.is_space]
             for i, g in enumerate(ink):
+                if g.c in NO_BASE:
+                    continue                       # a sign is never the base of a script ("− DC supply" is a label)
                 if not overlaps(s.top, s.bottom, g.top, g.bottom):
                     continue
                 after = s.x0 - g.x1          # s follows g

@@ -24,7 +24,8 @@ BINARY = set("=+−×÷±≈→<>≤≥∝⇒")
 
 def tex_char(c):
     if c in SYMBOL_TEX:
-        return SYMBOL_TEX[c]
+        t = SYMBOL_TEX[c]
+        return t + " " if re.search(r"\\[A-Za-z]+$", t) else t     # "\times s", never "\timess"
     if c in GREEK:
         return "\\" + GREEK[c] + " "
     return c
@@ -80,12 +81,33 @@ def line_tex(items, prof):
             segs[-1][1].append(g)
         else:
             segs.append((lvl, [g]))
+    # a stack of prescripts (nuclear notation: mass number over atomic number, set digit by digit) is one segment
+    # pair: the pre-superscript digits and the pre-subscript digits, in x order
+    merged = []
+    for lvl, gs in segs:
+        if lvl in ("presup", "presub") and merged and merged[-1][0] in ("prestack",):
+            merged[-1][1].setdefault(lvl, []).extend(gs)
+        elif lvl in ("presup", "presub"):
+            merged.append(("prestack", {lvl: list(gs)}))
+        else:
+            merged.append((lvl, gs))
+    segs = merged
     fam = prof["body_family"]
     out = []
     for i, (lvl, gs) in enumerate(segs):
+        if lvl == "prestack":
+            sup = tokens(sorted(gs.get("presup", []), key=lambda g: g.x0), prof, prof["body_family"])
+            sub = tokens(sorted(gs.get("presub", []), key=lambda g: g.x0), prof, prof["body_family"])
+            out.append("{}^{" + sup + "}_{" + sub + "}")
+            continue
         t = tokens(gs, prof, fam)
         if i and not lvl:                     # the gap from the segment before (a script) to this one
-            a = [g for g in segs[i - 1][1] if not g.is_space]
+            prev = segs[i - 1][1]
+            prev = [g for v in prev.values() for g in v] if isinstance(prev, dict) else prev
+            if segs[i - 1][0] == "prestack":
+                out.append("")                 # a prescript sits against its element: no space
+                continue_gap = False
+            a = [g for g in prev if not g.is_space] if segs[i - 1][0] != "prestack" else []
             b = [g for g in gs if not g.is_space]
             if a and b:
                 gap = b[0].x0 - max(g.x1 for g in a)
@@ -105,6 +127,9 @@ def line_tex(items, prof):
             out.append(("^{" if kind == "sup" else "_{") + t + "}")
     tex = " ".join(x for x in out if x)
     tex = re.sub(r"\s+([\^_])", r"\1", tex)
+    for _ in range(4):                     # one script set in pieces ("E_k before"): one script
+        tex = re.sub(r"_\{([^{}]*)\}\s*_\{([^{}]*)\}", r"_{\1\\ \2}", tex)
+        tex = re.sub(r"\^\{([^{}]*)\}\s*\^\{([^{}]*)\}", r"^{\1\\ \2}", tex)
     return re.sub(r"\s+", " ", tex).strip()
 
 

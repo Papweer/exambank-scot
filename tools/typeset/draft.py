@@ -206,7 +206,7 @@ def piece_blocks(piece, renderer, fig_dir, name, flags, mcq=False, column=None):
         flush()
         if kind == "fig":
             blocks.append(fig_block(piece, it, renderer, fig_dir, name, nfig, col)); nfig += 1
-            piece.fig_text.append(" ".join(l.text for l in it.lines))
+            piece.fig_text.append(" ".join("".join(g.c for g in l.glyphs) for l in it.lines))
         elif kind == "table":
             t, letters = it
             blocks.append(table_block(piece, t, prof, letters))
@@ -225,7 +225,7 @@ def piece_blocks(piece, renderer, fig_dir, name, flags, mcq=False, column=None):
             items = []
             for l, f in it:
                 fb = fig_block(piece, f, renderer, fig_dir, name, nfig, None); nfig += 1
-                piece.fig_text.append(" ".join(x.text for x in f.lines))
+                piece.fig_text.append(" ".join("".join(g.c for g in x.glyphs) for x in f.lines))
                 fb["align"] = "left"
                 items.append([l.text, [fb]])
             blocks.append({"t": "opts", "items": items})

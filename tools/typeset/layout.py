@@ -331,6 +331,45 @@ def find_radicals(piece):
     return out
 
 
+def inline_arrows(piece):
+    """arrows drawn in a line of text ("Pu → U + He" with the arrow drawn as a shaft and a head): a short horizontal
+    rule with a small head at its right end, text on the same row on both sides within an em -> each becomes an
+    arrow glyph on that row (a line of its own, joined to the row later); its shapes leave the drawing"""
+    from typeset.glyphs import Glyph
+    from typeset.piece import PLine
+    taken = set()
+    for h in [s for s in piece.shapes if s.kind == "h"]:
+        y = (h.y0 + h.y1) / 2
+        row = [l for l in piece.lines if l.page == h.page and l.top <= y <= l.bottom]
+        if not row:
+            continue
+        size = max(l.size for l in row)
+        if h.x1 - h.x0 > 6 * size:
+            continue
+        head = [s for s in piece.shapes if s is not h and s.page == h.page and s.kind != "image" and abs(s.x0 - h.x1) <= 3 + (s.x1 - s.x0)
+                and s.x1 >= h.x1 - 3 and s.x1 - h.x1 <= size and abs((s.y0 + s.y1) / 2 - y) <= 0.5 * size and s.y1 - s.y0 <= size]
+        if not head:
+            continue
+        end = max(s.x1 for s in head)
+        left = [l for l in row if l.x1 <= h.x0 and h.x0 - l.x1 <= 2 * size]
+        right = [l for l in row if l.x0 >= end - 1 and l.x0 - end <= 2 * size]
+        if not left or not right:
+            continue
+        model = max(left + right, key=lambda l: l.size).base[0]
+        g = Glyph()
+        for k in Glyph.__slots__:
+            setattr(g, k, getattr(model, k))
+        g.c, g.x0, g.x1 = "→", h.x0, end
+        g.oy = min(left + right, key=lambda l: abs(l.oy - y)).oy
+        g.italic = g.bold = False
+        g.role, g.fam = "symbol", "symbol"
+        piece.lines.append(PLine([(g, "")], g.oy, g.size, g.page, min(left + right, key=lambda l: abs(l.oy - y)).region))
+        taken |= {id(h)} | {id(s) for s in head} | {id(s) for s in piece.shapes if s.path in {x.path for x in head} and s.page == h.page}
+    if taken:
+        piece.shapes = [s for s in piece.shapes if id(s) not in taken]
+        piece.lines.sort(key=lambda l: (l.region, l.oy, l.x0))
+
+
 def find_braces(piece, comps):
     """drawn braces and brackets: a component of strokes (no boxes or fills) taller than it is wide and than a line,
     with two or more lines of text level with it on one side -> [(component, side)]; side is where the text is
@@ -356,6 +395,7 @@ def find_braces(piece, comps):
 
 def layout(piece):
     """-> (tables, figures, flow lines, text-rule kinds by shape id, braces); piece.radicals gets the root signs"""
+    inline_arrows(piece)
     piece.radicals = find_radicals(piece)
     in_radicals = {id(s) for r in piece.radicals for s in r.shapes}
     rules_on_text = text_rules(piece, in_radicals)

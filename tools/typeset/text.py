@@ -31,8 +31,11 @@ def same_row(a, b):
     if abs(a.oy - b.oy) <= BASELINE_TOL:
         return True
     v = min(a.bottom, b.bottom) - max(a.top, b.top)
-    h = min(a.x1, b.x1) - max(a.x0, b.x0)
-    return v >= 0.5 * min(a.bottom - a.top, b.bottom - b.top) and h <= 0
+    if v < 0.5 * min(a.bottom - a.top, b.bottom - b.top):
+        return False
+    # side by side: no glyph of one over a glyph of the other (one may sit in a gap of the other: "Pu → U + He")
+    ga = [(g.x0, g.x1) for g in a.glyphs if not g.is_space]
+    return not any(min(x1, g.x1) - max(x0, g.x0) > 0.5 for g in b.glyphs if not g.is_space for x0, x1 in ga)
 
 
 def merge_rows(lines):
