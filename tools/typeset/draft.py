@@ -205,11 +205,16 @@ def piece_blocks(piece, renderer, fig_dir, name, flags, mcq=False, column=None):
             buf.append(it); continue
         flush()
         if kind == "fig":
-            blocks.append(fig_block(piece, it, renderer, fig_dir, name, nfig, col)); nfig += 1
+            fb = fig_block(piece, it, renderer, fig_dir, name, nfig, col); nfig += 1
+            bx = it.box
+            fb["_g"] = T.box_geom(it.page, reg_index(piece, it.page, bx.y0), bx.y0, bx.y1)
+            blocks.append(fb)
             piece.fig_text.append(" ".join("".join(g.c for g in l.glyphs) for l in it.lines))
         elif kind == "table":
             t, letters = it
-            blocks.append(table_block(piece, t, prof, letters))
+            tb = table_block(piece, t, prof, letters)
+            tb["_g"] = T.box_geom(t.page, reg_index(piece, t.page, t.box.y0), t.box.y0, t.box.y1)
+            blocks.append(tb)
         elif kind == "brace":
             members, labels, side = it
             mcol = Column(min(l.x0 for l in members), col.right)
@@ -220,7 +225,7 @@ def piece_blocks(piece, renderer, fig_dir, name, flags, mcq=False, column=None):
                                          piece.under, piece.over, piece.bars, piece.radicals) if labels else []
             for b in label_b:
                 b.pop("indent", None); b.pop("align", None)
-            blocks.append({"t": "brace", "side": side, "lines": lines_b, "label": label_b})
+            blocks.append({"t": "brace", "side": side, "lines": lines_b, "label": label_b, "_g": T.geom(sorted(members + labels, key=lambda l: (l.region, l.oy)))})
         elif kind == "optfigs":
             items = []
             for l, f in it:
@@ -228,9 +233,13 @@ def piece_blocks(piece, renderer, fig_dir, name, flags, mcq=False, column=None):
                 piece.fig_text.append(" ".join("".join(g.c for g in x.glyphs) for x in f.lines))
                 fb["align"] = "left"
                 items.append([l.text, [fb]])
-            blocks.append({"t": "opts", "items": items, **opts_layout([(l.x0, l.oy) for l, _ in it])})
+            top = min(min(l.top for l, _ in it), min(f.box.y0 for _, f in it))
+            bottom = max(max(l.bottom for l, _ in it), max(f.box.y1 for _, f in it))
+            first = it[0][0]
+            blocks.append({"t": "opts", "items": items, **opts_layout([(l.x0, l.oy) for l, _ in it]),
+                           "_g": T.box_geom(first.page, first.region, top, bottom)})
     flush()
-    return merge_opts(blocks)
+    return T.assign_gaps(merge_opts(blocks), piece)
 
 
 def comp_page(members):
@@ -321,6 +330,8 @@ def merge_opts(blocks):
         if b["t"] == "opts" and out and out[-1]["t"] == "opts" and b["items"] and \
                 T.OPTION_LETTERS.index(b["items"][0][0]) == len(out[-1]["items"]):
             out[-1]["items"] += b["items"]
+            if out[-1].get("_g") and b.get("_g"):
+                out[-1]["_g"] = {"top": out[-1]["_g"]["top"], "bottom": b["_g"]["bottom"]}
         else:
             out.append(b)
     return out
@@ -334,6 +345,7 @@ def text_blocks(lines, col, prof, piece, mcq, flags):
         i, j, items = st
         lst = {"t": "list", "items": [[word, T.paragraph_blocks(ls, Column(min(l.x0 for l in ls), col.right), prof,
                                                                 piece.under, piece.over, piece.bars, piece.radicals)] for word, ls in items]}
+        lst["_g"] = T.geom(lines[i:j])
         for _, bl in lst["items"]:
             for b in bl:
                 b.pop("indent", None); b.pop("align", None)
@@ -360,7 +372,8 @@ def text_blocks(lines, col, prof, piece, mcq, flags):
                     items.append([letter, []]); continue
                 ocol = Column(min(p.x0 for p in parts), col.right)
                 items.append([letter, T.paragraph_blocks(parts, ocol, prof, piece.under, piece.over, piece.bars, piece.radicals)])
-            return head + [{"t": "opts", "items": items, **opts_layout([(g.x0, g.oy) for _, g, _ in seq])}]
+            return head + [{"t": "opts", "items": items, **opts_layout([(g.x0, g.oy) for _, g, _ in seq]),
+                            "_g": T.geom(lines[first_li:])}]
     return T.paragraph_blocks(lines, col, prof, piece.under, piece.over, piece.bars, piece.radicals)
 
 

@@ -374,6 +374,23 @@ def sync_layout(qid, answer):
                 b.update({kk: v for kk, v in lay.items() if kk != "gap"})
             elif b.get("t") == "math" and len(dmath) == len(mmath):      # the model rewrote the LaTeX: match by order
                 b.update(layout(dmath[mmath.index(b)]))
+    def sync_boxes(draft_blocks, model_blocks):
+        """figures, tables, options, lists and braces take the gap of the draft's block of their kind, in order"""
+        for kind in ("fig", "table", "opts", "list", "brace"):
+            dk = [b for b in (draft_blocks or []) if isinstance(b, dict) and b.get("t") == kind]
+            mk = [b for b in (model_blocks or []) if isinstance(b, dict) and b.get("t") == kind]
+            for i, b in enumerate(mk):
+                if b.get("keep"):
+                    continue
+                b.pop("gap", None)
+                if i < len(dk) and dk[i].get("gap"):
+                    b["gap"] = dk[i]["gap"]
+    for name, p in answer.get("pieces", {}).items():
+        if name in d["pieces"]:
+            sync_boxes(d["pieces"][name]["blocks"], p.get("blocks"))
+    for name, r in answer.get("ms", {}).items():
+        if name in d["ms"] and isinstance(r, dict):
+            sync_boxes(d["ms"][name]["answer"], r.get("answer")); sync_boxes(d["ms"][name]["guidance"], r.get("guidance"))
     for name, p in answer.get("pieces", {}).items():
         if name in d["pieces"]:
             sync(d["pieces"][name]["blocks"], p.get("blocks"))

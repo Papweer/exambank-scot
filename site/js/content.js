@@ -139,7 +139,14 @@ function tableHtml(b, ctx, k) {
 export function blocksHtml(blocks, ctx = {}) {
   const k = ctx.k ?? PX_PER_PT;
   currentK = k;
-  return (blocks || []).map(b => {
+  // a figure, table, option list or brace takes its measured gap as a margin above (p, math and list blocks set
+  // theirs themselves)
+  const spaced = (b, html) => b.gap && !["p", "math", "list"].includes(b.t) ? `<div style="margin-top:${(b.gap * k).toFixed(1)}px">${html}</div>` : html;
+  return (blocks || []).map(b => spaced(b, blockHtml(b, ctx, k))).join("");
+}
+
+function blockHtml(b, ctx, k) {
+  return [b].map(b => {
     switch (b.t) {
       case "p": return paragraphHtml(b);
       case "math": return mathHtml(b);
@@ -258,28 +265,28 @@ export const fontCss = (prefix = "fonts/") => `
 
 export const CONTENT_CSS = `
 .conv, .cbody { font-family: "SQA", "Trebuchet MS", sans-serif; }
-.cp { margin: 0 0 .3em; line-height: 1.45; }
+.cp { margin: 0; line-height: 1.45; }   /* the space between blocks is their measured "gap" */
 .cp.center { text-align: center; }
 .cp.right { text-align: right; }
 .cp.withmark { display: flex; justify-content: space-between; gap: 1em; }
 .cp.withmark .ptext { flex: 1 1 auto; }
 .mk { flex: 0 0 auto; font-weight: 700; white-space: nowrap; align-self: flex-end; }
-.cmath { margin: .2em 0 .5em; }
+.cmath { margin: 0; }
 .cmath .mline { display: flex; justify-content: space-between; align-items: center; gap: 1em; margin: 0 0 .15em; }
 .cmath .mbody { flex: 1 1 auto; min-width: 0; overflow: visible; padding: 0 .2em; }
 .cmath .mbody .katex-display { margin: .2em 0; text-align: left; }
 .cmath .mbody .katex-display > .katex { text-align: left; }
 .cmath.center .mbody .katex-display, .cmath.center .mbody .katex-display > .katex { text-align: center; }
-.cfig { margin: .5em 0 .8em; }
+.cfig { margin: 0; }
 .cfig.center { margin-left: auto; margin-right: auto; }
 .cfig.right { margin-left: auto; }
-.ctable { border-collapse: collapse; margin: .4em 0 .8em; table-layout: auto; }   /* a column grows to its longest word */
+.ctable { border-collapse: collapse; margin: 0; table-layout: auto; }   /* a column grows to its longest word */
 .ctable th, .ctable td { border: 1px solid #222; padding: .1em .35em; text-align: left; vertical-align: middle; font-weight: normal; }
 .ctable .nocell, .ctable .rowlab { border: none; }
 .ctable .al-center { text-align: center; }
 .ctable .al-right { text-align: right; }
 .ctable .cp { margin: 0; line-height: 1.3; }
-.cbrace { display: flex; align-items: stretch; gap: .35em; margin: .2em 0 .5em; }
+.cbrace { display: flex; align-items: stretch; gap: .35em; margin: 0; }
 .cbrace.left { flex-direction: row-reverse; }
 .cbrace-lines { flex: 1 1 auto; min-width: 0; }
 .cbrace-lines > :last-child { margin-bottom: 0; }
@@ -290,8 +297,8 @@ export const CONTENT_CSS = `
 .katex .cparen svg path { stroke: currentColor !important; fill: none !important; }   /* KaTeX's own css strokes none */
 .cbrace-label { flex: 0 1 auto; max-width: 45%; align-self: center; }
 .cbrace-label .cp { margin: 0; }
-.copts { list-style: none; padding: 0; margin: .3em 0 .6em; }
-.clist { display: grid; grid-template-columns: max-content 1fr; column-gap: 1.2em; row-gap: .3em; margin: .3em 0 .6em; }
+.copts { list-style: none; padding: 0; margin: 0; }
+.clist { display: grid; grid-template-columns: max-content 1fr; column-gap: 1.2em; row-gap: .3em; margin: 0; }
 .clist .lab { text-align: right; }
 .clist .cp { margin: 0; }
 .copts li { display: flex; gap: 1.4em; margin: 0 0 .4em; }
@@ -310,7 +317,7 @@ export const CONTENT_CSS = `
 .katex .amsrm, .katex .mathbf { font-family: "SQA", "Trebuchet MS", sans-serif; }
 .katex .boldsymbol { font-family: "SQAMath", "Times New Roman", serif; font-weight: bold; font-style: italic; }
 .mstable .cmath .mline { margin: 0 0 .05em; }
-.mstable .cp { margin: 0 0 .35em; line-height: 1.35; }
+.mstable .cp { margin: 0; line-height: 1.35; }
 .mstable th, .mstable td { border: 1px solid #222; padding: .3em .5em; vertical-align: top; text-align: left; }
 .mstable th { font-weight: 700; text-align: center; }
 .mstable .mslab, .mstable .msmark { text-align: center; }

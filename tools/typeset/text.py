@@ -178,8 +178,8 @@ def aligned_stop(lines, i, prof):
         if b.is_space or a.is_space and False:
             continue
         prev = max((g for g in gs if g.x1 <= b.x0 + 0.1 and not g.is_space and g is not b), key=lambda g: g.x1, default=None)
-        if prev is None or not space_after(prev, b, prof):
-            continue
+        if prev is None or not wide_after(prev, b, prof):
+            continue                           # a tab is wider than any word space (an ordinary space may line up by chance)
         for x in stops:
             if abs(b.x0 - x) <= FLOW_TOL:
                 return b, x
@@ -347,6 +347,54 @@ def forced_break(prev, line, col, prof):
 
 
 # ---------------------------------------------------------------- blocks
+def geom(lines):
+    """where a block sits: (page, region, top) of its first line and (page, region, bottom) of its last (private:
+    the gaps between blocks are measured from it, then it is dropped)"""
+    a, b = lines[0], lines[-1]
+    return {"top": (a.page, a.region, min(l.top for l in lines if l.page == a.page and l.region == a.region)),
+            "bottom": (b.page, b.region, max(l.bottom for l in lines if l.page == b.page and l.region == b.region))}
+
+
+def box_geom(page, region, y0, y1):
+    return {"top": (page, region, y0), "bottom": (page, region, y1)}
+
+
+def assign_gaps(blocks, piece):
+    """each block's "gap": the white space between it and the block before, less the white a normal line pitch of the
+    document leaves (its leading less the height of a line), in points; none where they are on different pages or
+    regions, or the extra is under a point. The private geometry is dropped from these and all nested blocks."""
+    import statistics
+    prof = piece.prof
+    heights = [l.bottom - l.top for l in piece.lines if abs(l.size - prof["body_size"]) < 0.2 and not any(lvl for _, lvl in l.items)]
+    normal = (prof.get("leading") or 1.2) * prof["body_size"] - (statistics.median(heights) if heights else prof["body_size"] * 1.15)
+    prev = None
+    for b in blocks:
+        g = b.get("_g")
+        if g and prev and prev["bottom"][:2] == g["top"][:2]:
+            extra = g["top"][2] - prev["bottom"][2] - max(normal, 0)
+            if extra >= 1:
+                b["gap"] = round(extra)
+        if g:
+            prev = g
+    strip_geom(blocks)
+    return blocks
+
+
+def strip_geom(blocks):
+    for b in blocks or []:
+        if not isinstance(b, dict):
+            continue
+        b.pop("_g", None)
+        for _, bl in b.get("items", []) if b.get("t") in ("opts", "list") else []:
+            strip_geom(bl)
+        if b.get("t") == "brace":
+            strip_geom(b.get("lines")); strip_geom(b.get("label"))
+        if b.get("t") == "table":
+            for row in b.get("rows", []):
+                for c in row:
+                    strip_geom(c)
+
+
 def paragraph_blocks(lines, col, prof, under=frozenset(), over=frozenset(), bars=(), radicals=()):
     """lines of one column (reading order) -> p / math blocks"""
     body = prof["body_size"]
@@ -367,7 +415,7 @@ def paragraph_blocks(lines, col, prof, under=frozenset(), over=frozenset(), bars
             while i + 1 < len(lines) and mathy[i + 1] and lines[i + 1].top - group[-1].bottom < body:
                 i += 1; group.append(lines[i])
             tex = maths.lines_tex(group, prof, bars, radicals)
-            b = {"t": "math", "tex": tex}
+            b = {"t": "math", "tex": tex, "_g": geom(group)}
             al = col.align(group[0], space)
             if al:
                 b["align"] = al
@@ -393,7 +441,7 @@ def paragraph_blocks(lines, col, prof, under=frozenset(), over=frozenset(), bars
         if stop:
             tab = round(stop[1] - l.x0, 1)
         if runs:
-            b = {"t": "p", "runs": runs}
+            b = {"t": "p", "runs": runs, "_g": geom(lines[i:j])}
             if tab:
                 b["tab"] = tab
             al = None if tab else col.align(l, space)          # tab stops are measured from the left
