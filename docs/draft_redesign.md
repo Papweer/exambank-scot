@@ -159,7 +159,7 @@ The block format, plus a confidence and an evidence note on each uncertain block
    - a marking row's marks add up to the catalogue's mark for the question;
    - no figure crop cuts through a drawing.
 4. **Acceptance rule.** A change is kept when held-out scores do not fall and no catalogue check gets worse. The
-   goldens stay only as a quick change detector.
+   goldens were retired once the truth set and the catalogue checks were in place.
 5. **Later, a visual check.** Render the blocks with the site's renderer and compare line breaks and word positions
    with the original, to rank questions for review by how far they differ.
 
