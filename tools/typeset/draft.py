@@ -500,11 +500,11 @@ def draft_ms_row(spec, name, regions, renderer, fig_dir, flags):
             sub.lines = strip_row_labels(sub.lines, last if re.fullmatch(r"[A-D]", last) else None)
         x0, x1 = xs[ci], xs[ci + 1]
         sub.shapes = [s for s in piece.shapes if x0 - 1 <= (s.x0 + s.x1) / 2 <= x1 + 1 and not table_furniture(s, rule_xs, row_ys)]
-        if not sub.lines:
-            continue
+        if not sub.lines and not sub.shapes:
+            continue                                     # (a column may hold only a sketch)
         # the cell's padding: where the column's lines start on the page (Word pads both sides alike)
         starts = [l.x0 for reg in regions for l in page_lines(piece.src, reg["page"])[0] if x0 < l.x0 < x1]
-        pad = max(0.0, min(starts) - x0) if starts else min(l.x0 for l in sub.lines) - x0
+        pad = max(0.0, min(starts) - x0) if starts else (min(l.x0 for l in sub.lines) - x0 if sub.lines else 0.0)
         col = Column(x0 + pad, x1 - pad)
         sub.fig_text = []
         sub.scheme = True
