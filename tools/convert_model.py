@@ -19,7 +19,7 @@ prompt and store them with `ingest`.
 The key comes from ANTHROPIC_API_KEY or from .env in the project root (a `NAME=VALUE` line, or the bare key); the
 model from CONVERT_MODEL (default claude-opus-5-5). Every stored answer records the tokens it cost ("usage").
 """
-import argparse, base64, functools, hashlib, json, os, re, ssl, sys, time, urllib.request
+import argparse, base64, collections, functools, hashlib, json, os, re, ssl, sys, time, urllib.request
 print = functools.partial(print, flush=True)                 # progress shows in a redirected log as it happens
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import ROOT, TOOLS_DIR, load_json, save_json
@@ -303,22 +303,23 @@ def sync_layout(qid, answer):
             return "m:" + re.sub(r"[^0-9a-z=]", "", (b.get("tex") or "").lower())[:16]
         return None
     def sync(draft_blocks, model_blocks):
-        table = {}
         layout = lambda b: {kk: b[kk] for kk in ("align", "indent", "gap") if kk in b}
-        dtext = {}
-        for b in walk(draft_blocks):
-            if b.get("t") == "p" and all("s" in r for r in b.get("runs", [])):
-                dtext.setdefault(key(b), b)
+        # the draft's layouts by text key, in order: the n-th model block with a text takes the n-th draft block's
+        # layout (a row's three "(1)" lines, two "Accept:" paragraphs)
+        table, dtext = collections.defaultdict(list), collections.defaultdict(list)
         for b in walk(draft_blocks):
             k = key(b)
             if k:
-                table.setdefault(k, layout(b))
+                table[k].append(layout(b))
+            if b.get("t") == "p" and all("s" in r for r in b.get("runs", [])):
+                dtext[k].append(b)
         # a paragraph the model made out of a draft maths line (or the reverse) is matched by its letters and digits
         lkey = lambda b: "l:" + "".join(c for c in block_text([b]) if c.isalnum()).lower()[:16]
-        letters = {}
+        letters = collections.defaultdict(list)
         for b in walk(draft_blocks):
             if b.get("t") in ("p", "math"):
-                letters.setdefault(lkey(b), layout(b))
+                letters[lkey(b)].append(layout(b))
+        take = lambda d, k: d[k].pop(0) if d.get(k) else None
         norm = lambda b: "".join(c for c in block_text([b]) if c.isalnum()).lower()
         dnorm = {norm(b): layout(b) for b in walk(draft_blocks) if b.get("t") == "p"}
         dmath = [b for b in walk(draft_blocks) if b.get("t") == "math"]
@@ -343,20 +344,23 @@ def sync_layout(qid, answer):
             k = key(b)
             if k is None:
                 continue
+            twin = take(dtext, k) if b.get("t") == "p" else None
             if b.get("keep"):                       # the model corrected the layout against the image: left alone
-                if b.get("t") == "p" and k in dtext:
-                    sync_styles(dtext[k], b)
+                if twin is not None:
+                    sync_styles(twin, b)
+                take(table, k)
                 continue
             b.pop("align", None); b.pop("indent", None); b.pop("gap", None)
-            if b.get("t") == "p" and k in dtext:
-                sync_styles(dtext[k], b)
+            if twin is not None:
+                sync_styles(twin, b)
+            lay = take(table, k)
             if id(b) in cell_align:
                 if cell_align[id(b)]:
                     b["align"] = cell_align[id(b)]
-            elif k in table:
-                b.update(table[k])
-            elif lkey(b) in letters and len(lkey(b)) > 6:
-                b.update(letters[lkey(b)])
+            elif lay is not None:
+                b.update(lay)
+            elif letters.get(lkey(b)) and len(lkey(b)) > 6:
+                b.update(take(letters, lkey(b)))
             elif b.get("t") == "p" and len(norm(b)) >= 8 and any(norm(b) in t for t in dnorm):
                 # a line the model split off a draft paragraph keeps that paragraph's indent and alignment
                 lay = next(l for t, l in dnorm.items() if norm(b) in t)
