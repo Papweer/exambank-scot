@@ -312,7 +312,7 @@ class Column:
         if line.x0 - self.left <= space or self.right - self.left < 4 * space:
             return None
         lm, rm = line.x0 - self.left, self.right - core_x1(line)
-        if abs(lm - rm) <= 2 * space:
+        if abs(lm - rm) <= max(space, 2.0):       # centred on the frame (measured over the document) to within a space
             return "center"
         if rm <= space and lm > 2 * space:
             return "right"

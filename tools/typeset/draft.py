@@ -34,6 +34,10 @@ def column_of(piece, lines):
     if not lines:
         return Column(0, piece.W)
     left = lines[0].x0                    # where the piece's text starts (option letters hang left of it)
+    # the right edge of the text frame of the piece's page, measured over the document, when there is one
+    frame = piece.prof.get("frames", {}).get(str(piece.regions[0]["page"])) if piece.regions else None
+    if frame is not None and frame > left:
+        return Column(left, max(frame, max(l.x1 for l in lines)))
     right = max(l.x1 for l in lines)
     for reg in piece.regions:
         rect = pymupdf.Rect(reg["rect"])
@@ -77,6 +81,7 @@ def table_block(piece, t, prof, letters):
         ri = max((i for i, y in enumerate(ys) if y <= cy), default=0)
         cell_lines[(min(ri, len(ys) - 2), min(ci, len(xs) - 2))].append(l)
     under, over = piece.under, piece.over
+    cells = collections.defaultdict(list)       # column -> (blocks, the cell's own alignment, clear of the left rule)
     for ri in range(len(ys) - 1):
         row = []
         for ci in range(len(xs) - 1):
@@ -84,26 +89,37 @@ def table_block(piece, t, prof, letters):
             if not ls:
                 row.append([]); continue
             # the cell's own box: text centred in it is centred
-            pad = min(l.x0 for l in ls) - xs[ci]
-            col = Column(xs[ci] + min(pad, xs[ci + 1] - max(l.x1 for l in ls)), xs[ci + 1] - min(pad, xs[ci + 1] - max(l.x1 for l in ls)))
             col = Column(xs[ci], xs[ci + 1])
             blocks = T.paragraph_blocks(ls, col, prof, under, over, piece.bars, piece.radicals)
+            space = ls[0].glyphs[0].space
+            lm = min(l.x0 for l in ls) - xs[ci]; rm = xs[ci + 1] - max(l.x1 for l in ls)
+            if abs(lm - rm) <= 2 * space and lm > 2 * space:
+                al = "center"
+            elif rm < lm and lm > 3 * space:
+                al = "right"
+            else:
+                al = None
             for b in blocks:
                 b.pop("indent", None)
-                inner = Column(xs[ci], xs[ci + 1])
-                lm = min(l.x0 for l in ls) - xs[ci]; rm = xs[ci + 1] - max(l.x1 for l in ls)
-                if abs(lm - rm) <= 2 * ls[0].glyphs[0].space and lm > 2 * ls[0].glyphs[0].space:
-                    b["align"] = "center"
-                elif rm < lm and lm > 3 * ls[0].glyphs[0].space:
-                    b["align"] = "right"
-                else:
-                    b.pop("align", None)
+                b.pop("align", None)
+            cells[ci].append((blocks, al, lm > 2 * space))
             row.append(blocks)
         if letters:
             letter = letters.get(ri)
             row = [[{"t": "p", "runs": [{"s": letter}]}] if letter else []] + row
         if any(row):
             rows.append(row)
+    # a column is aligned as a whole: a cell that reads as left but stands clear of its left rule (a coefficient hanging
+    # out left of a centred variable) takes the alignment most of its column's cells show
+    for col_cells in cells.values():
+        votes = collections.Counter(al for _, al, _ in col_cells)
+        common, n = votes.most_common(1)[0]
+        for blocks, al, clear in col_cells:
+            if al is None and clear and common is not None and 2 * n > len(col_cells):
+                al = common
+            for b in blocks:
+                if al:
+                    b["align"] = al
     # the open corner of a "which row" table: no rules round its top-left cell
     if rows and letters and not rows[0][0] and not rows[0][1:2] == [[]]:
         rows[0][0] = None

@@ -9,7 +9,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from common import load_pdf, CACHE_DIR
 from typeset.glyphs import read_page
 
-PROFILE_VERSION = 5
+PROFILE_VERSION = 10
 PROFILE_DIR = os.path.join(CACHE_DIR, "profile")
 
 # glyphs typeset on one baseline share their origin's y to float precision; a script, a numerator or another line
@@ -87,6 +87,7 @@ def measure(src):
     furniture_seen = collections.defaultdict(set)
     digit_edges = collections.defaultdict(set)      # right edges of numbers standing alone: the marks column
     frame_votes = []
+    page_ends = collections.defaultdict(list)         # page -> (furniture key, right end) of its body-size lines
     sizes0 = collections.Counter()
     for pno in range(len(doc)):
         for g in read_page(src, pno)[0]:
@@ -144,6 +145,8 @@ def measure(src):
             for seg in segments(r, 3):
                 text = "".join(g.c for g in seg)
                 key = (furniture_key(text), round(seg[0].x0 / 4), round(seg[0].oy / 4))
+                if len(seg) > 3 and abs(seg[0].size - body_guess) < 0.15:
+                    page_ends[pno].append((key, seg[-1].x1))
                 furniture_seen[key].add(pno)
                 if re.fullmatch(r"\(?\d{1,2}\)?", text):
                     digit_edges[round(seg[-1].x1)].add(pno)
@@ -181,8 +184,32 @@ def measure(src):
     marks_edge = edge if edge is not None and len(digit_edges[edge]) >= max(3, 0.25 * pages) else None
     furniture = [{"text": k[0], "x": k[1] * 4, "y": k[2] * 4, "pages": len(v)} for k, v in furniture_seen.items()
                  if len(v) >= max(3, 0.25 * pages)]
+    # text frames: the right edge of the text on each page. A page's lines reach it (justified text exactly, ragged
+    # text to within a word or so), so a page's edge is its second-widest line end, furniture left out. The pages of a
+    # section share a frame; the written section has a marks column (pages with a number at marks_edge, and the pages
+    # between two of them) and a narrower frame. No line passes its frame, so a section's frame is the widest of its
+    # pages' edges (the second-widest: one page with a stray wide line does not move it).
+    fkeys = {k for k, v in furniture_seen.items() if len(v) >= max(3, 0.25 * pages)}
+    edges = {}
+    for pno, ends in page_ends.items():
+        ends = sorted(x for k, x in ends if k not in fkeys)
+        if len(ends) >= 8:
+            edges[pno] = ends[-2]
+    marked = sorted(digit_edges.get(marks_edge, ())) if marks_edge is not None else []
+    in_marks = lambda pno: bool(marked) and marked[0] <= pno <= marked[-1] and \
+        (pno in marked or (any(m < pno for m in marked) and any(m > pno for m in marked)))
+    frames = {}
+    for section in (True, False):
+        pnos = [p for p in edges if in_marks(p) == section]
+        if len(pnos) >= 3:
+            vals = sorted(edges[p] for p in pnos)
+            right = round(vals[-2], 1)
+            for p in range(pages):
+                if in_marks(p) == section:
+                    frames[str(p)] = right
     return {
         "version": PROFILE_VERSION, "source": src, "pages": pages,
+        "frames": frames,                     # {page: right edge of its text frame}
         "body_family": body_fam, "body_size": body_size,
         "families": dict(fam_chars.most_common()), "fonts": dict(font_chars.most_common()),
         "unknown_fonts": dict(unknown_fonts),
