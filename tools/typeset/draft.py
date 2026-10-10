@@ -374,9 +374,19 @@ def table_furniture(s, rule_xs, row_ys):
     return False
 
 
-def strip_row_labels(lines):
+def strip_row_labels(lines, letter=None):
     """the question number and part labels printed in the answer column (old schemes): lines that are only labels,
-    left of where the column's text starts"""
+    left of where the column's text starts; and in a row cut from a scheme row at its sub-item letters (A), (B),
+    that letter where it starts the row"""
+    if letter and lines:
+        first = min(lines, key=lambda l: (l.oy, l.x0))
+        base = [g for g, lvl in sorted(first.items, key=lambda it: it[0].x0) if not lvl and not g.is_space]
+        if base and base[0].c == letter and (len(base) == 1 or base[1].x0 - base[0].x1 >= base[0].space * 0.5):
+            drop = id(base[0])
+            items = [(g, lvl) for g, lvl in first.items if id(g) != drop]
+            lines = [l for l in lines if l is not first]
+            if any(not g.is_space for g, _ in items):
+                lines.append(PLine(items, first.oy, first.size, first.page, first.region))
     labels = [l for l in lines if LABEL_TEXT.match(l.text.replace(" ", ""))]
     rest = [l for l in lines if l not in labels]
     if not rest:
@@ -416,7 +426,8 @@ def draft_ms_row(spec, name, regions, renderer, fig_dir, flags):
         sub.__dict__.update(piece.__dict__)
         sub.lines = by_col.get(ci, [])
         if nm == "answer":
-            sub.lines = strip_row_labels(sub.lines)
+            last = name.split(".")[-1]
+            sub.lines = strip_row_labels(sub.lines, last if re.fullmatch(r"[A-D]", last) else None)
         x0, x1 = xs[ci], xs[ci + 1]
         sub.shapes = [s for s in piece.shapes if x0 - 1 <= (s.x0 + s.x1) / 2 <= x1 + 1 and not table_furniture(s, rule_xs, row_ys)]
         if not sub.lines:

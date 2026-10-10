@@ -138,12 +138,14 @@ def line_runs(line, prof, under=frozenset(), over=frozenset()):
                     runs[-1]["s"] += " "
                 prev_g = None if prev_g is None else prev_g
                 continue
-            if prev_g is not None and space_after(prev_g, g, prof) and runs and not (("s" in runs[-1]) and runs[-1]["s"].endswith(" ")):
-                plain = {k: v for k, v in style_of(g, under).items() if k != "u"}
-                if "s" in runs[-1] and not runs[-1].get("sup") and not runs[-1].get("sub") and "u" not in runs[-1]:
-                    runs[-1]["s"] += " "
+            if prev_g is not None and wide_after(prev_g, g, prof) and runs and "s" in runs[-1]:
+                runs[-1]["s"] = runs[-1]["s"].rstrip(" ") + "\t"              # values set apart: a tab stop
+            elif prev_g is not None and space_after(prev_g, g, prof) and runs and not (("s" in runs[-1]) and runs[-1]["s"].endswith(" ")):
+                styled = lambda r: any(r.get(k) for k in ("b", "i", "u", "sup", "sub"))
+                if "s" in runs[-1] and not styled(runs[-1]):
+                    runs[-1]["s"] += " "                       # a space between words goes to the plain run
                 else:
-                    put(" ", plain)
+                    runs.append({"s": " "})
             if id(g) in over:
                 runs.append({"tex": r"\bar{" + g.c + "}"})
             else:
@@ -151,6 +153,26 @@ def line_runs(line, prof, under=frozenset(), over=frozenset()):
             prev_g = g
         i += 1
     return tidy(runs)
+
+
+MARK_RE = re.compile(r"^\s*\(?\s*(\d|½|1½|2½)(\s+or\s+0)?\s*\)?\s*$")
+
+
+def tab_stops(runs, line, prof):
+    """runs holding tabs (values set apart along the line) -> (runs, the distance between the stops in pt). A tab
+    before a lone mark at the end of the line is a space: the renderer sets marks at the right edge."""
+    text = "".join(r.get("s", "") for r in runs)
+    if "\t" not in text:
+        return runs, None
+    last = max((i for i, r in enumerate(runs) if "\t" in r.get("s", "")), default=None)
+    tail = "".join(r.get("s", "") for r in runs[last:]).split("\t")[-1]
+    if MARK_RE.match(tail) and text.count("\t") == 1:
+        return [{**r, "s": r["s"].replace("\t", " ")} if "s" in r else r for r in runs], None
+    # the stops: where the pieces after each wide gap start, from the first glyph of the line
+    gs = [g for g, lvl in sorted(line.items, key=lambda it: it[0].x0) if not lvl and not g.is_space]
+    starts = [gs[0].x0] + [b.x0 for a, b in zip(gs, gs[1:]) if wide_after(a, b, prof)]
+    diffs = [b - a for a, b in zip(starts, starts[1:])]
+    return runs, round(sorted(diffs)[len(diffs) // 2], 1) if diffs else None
 
 
 def words_text(gs, prof):
@@ -180,7 +202,7 @@ def tidy(runs):
             out.append(dict(r))
     for r in out:
         if "s" in r:
-            r["s"] = re.sub(r" {2,}", " ", r["s"])
+            r["s"] = re.sub(r" {2,}", " ", r["s"]).replace(" \t", "\t").replace("\t ", "\t")
     if out and "s" in out[0]:
         out[0]["s"] = out[0]["s"].lstrip()
     if out and "s" in out[-1]:
@@ -279,7 +301,8 @@ def paragraph_blocks(lines, col, prof, under=frozenset(), over=frozenset(), bars
         space = l.glyphs[0].space if l.glyphs else 0.25 * body
         if mathy[i]:
             group = [l]
-            while i + 1 < len(lines) and mathy[i + 1] and lines[i + 1].oy - group[-1].oy <= cut:
+            # one working: maths lines with less than a blank line of white between them
+            while i + 1 < len(lines) and mathy[i + 1] and lines[i + 1].top - group[-1].bottom < body:
                 i += 1; group.append(lines[i])
             tex = maths.lines_tex(group, prof, bars)
             b = {"t": "math", "tex": tex}
@@ -295,15 +318,18 @@ def paragraph_blocks(lines, col, prof, under=frozenset(), over=frozenset(), bars
             nx, pv = lines[j], lines[j - 1]
             if nx.oy - pv.oy > cut or nx.page != pv.page or mathy[j]:
                 break
-            if not forced_break(pv, nx, col, prof):
+            if not forced_break(pv, nx, col, prof) or any("\t" in r.get("s", "") for r in runs):
                 break
             if col.align(pv, space) or col.align(nx, space):
                 break
             runs = join_runs(runs, line_runs(nx, prof, under, over))
             j += 1
+        runs, tab = tab_stops(runs, l, prof)
         if runs:
             b = {"t": "p", "runs": runs}
-            al = col.align(l, space)
+            if tab:
+                b["tab"] = tab
+            al = None if tab else col.align(l, space)          # tab stops are measured from the left
             if al:
                 b["align"] = al
             else:

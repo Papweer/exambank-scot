@@ -84,6 +84,16 @@ def line_tex(items, prof):
     out = []
     for i, (lvl, gs) in enumerate(segs):
         t = tokens(gs, prof, fam)
+        if i and not lvl:                     # the gap from the segment before (a script) to this one
+            a = [g for g in segs[i - 1][1] if not g.is_space]
+            b = [g for g in gs if not g.is_space]
+            if a and b:
+                gap = b[0].x0 - max(g.x1 for g in a)
+                sp = max(g.space for g in a)
+                if gap > prof["word_high"] * sp:
+                    out.append(r"\quad")
+                elif gap >= prof["word_gap"] * sp and b[0].c not in BINARY:
+                    out.append(r"\ ")
         if not lvl:
             out.append(t)
             continue
@@ -98,8 +108,66 @@ def line_tex(items, prof):
     return re.sub(r"\s+", " ", tex).strip()
 
 
+# tall brackets are drawn in pieces (top, extensions, bottom) stacked at one x; a stack becomes one bracket
+PIECES = {"⎛": "(", "⎜": "(", "⎝": "(", "⎞": ")", "⎟": ")", "⎠": ")", "⎡": "[", "⎢": "[", "⎣": "[", "⎤": "]", "⎥": "]",
+          "⎦": "]", "⎧": "{", "⎨": "{", "⎩": "{", "⎫": "}", "⎬": "}", "⎭": "}", "⎪": None}
+TALL = {"(": "⟮", ")": "⟯", "[": "⟦", "]": "⟧", "{": "⦃", "}": "⦄"}
+TALL_TEX = {"⟮": (r"\left(", "("), "⟯": (r"\right)", ")"), "⟦": (r"\left[", "["), "⟧": (r"\right]", "]"),
+            "⦃": (r"\left\{", r"\{"), "⦄": (r"\right\}", r"\}")}
+
+
+def merge_tall_brackets(lines):
+    """bracket pieces stacked at one x -> one bracket glyph on the line nearest the stack's middle"""
+    from typeset.piece import PLine
+    from typeset.glyphs import Glyph
+    pieces = [(g, l) for l in lines for g, lvl in l.items if g.c in PIECES]
+    if not pieces:
+        return lines
+    stacks = []
+    for g, l in sorted(pieces, key=lambda p: (round(p[0].x0), p[0].oy)):
+        st = next((st for st in stacks if abs(st[0][0].x0 - g.x0) <= 1.5 and g.top - st[-1][0].bottom < g.size), None)
+        (st.append((g, l)) if st else stacks.append([(g, l)]))
+    drop, add = set(), {}
+    for st in stacks:
+        kind = next((PIECES[g.c] for g, _ in st if PIECES[g.c]), None)
+        if kind is None:
+            continue
+        mid = (min(g.top for g, _ in st) + max(g.bottom for g, _ in st)) / 2
+        holding = [l for l in lines if l.top <= mid <= l.bottom and any(g.c not in PIECES for g, _ in l.items)]
+        home = max(holding, key=lambda l: len(l.items)) if holding else min(lines, key=lambda l: abs((l.top + l.bottom) / 2 - mid))
+        t = st[0][0]
+        b = Glyph()
+        for k in Glyph.__slots__:
+            setattr(b, k, getattr(t, k))
+        b.c = TALL[kind] if len(st) > 1 else kind
+        b.top, b.bottom, b.oy = min(g.top for g, _ in st), max(g.bottom for g, _ in st), home.oy
+        drop |= {id(g) for g, _ in st}
+        add.setdefault(id(home), []).append(b)
+    out = []
+    for l in lines:
+        items = [(g, lvl) for g, lvl in l.items if id(g) not in drop] + [(b, "") for b in add.get(id(l), [])]
+        if items:
+            m = PLine(items, l.oy, l.size, l.page, l.region)
+            m.tags = l.tags
+            out.append(m)
+    return out
+
+
+def tall_tex(tex):
+    """the tall-bracket placeholders of one line: \\left / \\right when the line holds both sides, else plain"""
+    for l, r in (("⟮", "⟯"), ("⟦", "⟧"), ("⦃", "⦄")):
+        ok = tex.count(l) == tex.count(r)
+        tex = tex.replace(l, TALL_TEX[l][0 if ok else 1] + " ").replace(r, " " + TALL_TEX[r][0 if ok else 1])
+    return tex
+
+
 def lines_tex(lines, prof, bars=()):
     """maths lines (one block) -> LaTeX, lines joined by \\\\; fraction bars among them make \\frac"""
+    lines = merge_tall_brackets(lines)
+    return r" \\ ".join(tall_tex(t) for t in _lines_tex(lines, prof, bars).split(r" \\ "))
+
+
+def _lines_tex(lines, prof, bars=()):
     mine = [b for b in bars if any(l.page == b.page and l.top - l.size <= (b.y0 + b.y1) / 2 <= l.bottom + l.size for l in lines)]
     if mine:
         return fraction_tex(lines, mine, prof)
@@ -107,43 +175,58 @@ def lines_tex(lines, prof, bars=()):
 
 
 def fraction_tex(lines, bars, prof):
-    items = [(g, lvl, l) for l in lines for g, lvl in l.items]
+    """the numerator of a bar is the line whose base glyphs rest on it, within one size above it and within its
+    width, with their scripts; the denominator the line whose base glyphs hang from it. Narrow bars first, so an
+    inner fraction is built before the one round it."""
     taken = set()
     pieces = []
+    def part(bar, y, above):
+        inx = lambda g: bar.x0 - 1 <= g.cx <= bar.x1 + 1
+        out = []
+        for l in lines:
+            if l.page != bar.page:
+                continue
+            base = [g for g, lvl in l.items if not lvl and not g.is_space and inx(g) and id(g) not in taken]
+            if not base:
+                continue
+            rests = (lambda g: g.bottom <= y + 0.5 and y - g.bottom < g.size) if above else (lambda g: g.top >= y - 0.5 and g.top - y < g.size)
+            if any(rests(g) for g in base):
+                out += [(g, lvl) for g, lvl in l.items if inx(g) and id(g) not in taken and not g.is_space]
+        return out
     for bar in sorted(bars, key=lambda b: b.x1 - b.x0):
         y = (bar.y0 + bar.y1) / 2
-        inx = lambda g: bar.x0 - 1 <= g.cx <= bar.x1 + 1
-        num = [(g, lvl) for g, lvl, l in items if id(g) not in taken and inx(g) and g.bottom <= y + 0.5 and y - g.bottom < g.size]
-        den = [(g, lvl) for g, lvl, l in items if id(g) not in taken and inx(g) and g.top >= y - 0.5 and g.top - y < g.size]
+        num, den = part(bar, y, True), part(bar, y, False)
         inner = [p for p in pieces if not p.get("used") and bar.x0 - 1 <= p["x0"] and p["x1"] <= bar.x1 + 1 and p["page"] == bar.page]
         inner_num = [p for p in inner if p["y"] < y]
         inner_den = [p for p in inner if p["y"] > y]
         if not (num or inner_num) or not (den or inner_den):
             continue
-        # numerator and denominator lines: the line nearest the bar on each side
-        num = nearest(num, above=True)
-        den = nearest(den, above=False)
         for g, _ in num + den:
             taken.add(id(g))
         for p in inner_num + inner_den:
             p["used"] = True
-        def part(gl, inn):
-            return assemble(promote(gl), inn, prof)
-        tex = r"\frac{" + part(num, inner_num) + "}{" + part(den, inner_den) + "}"
+        tex = r"\frac{" + assemble(promote(num), inner_num, prof) + "}{" + assemble(promote(den), inner_den, prof) + "}"
         pieces.append({"x0": bar.x0, "x1": bar.x1, "y": y, "page": bar.page, "tex": tex})
     pieces = [p for p in pieces if not p.get("used")]
-    rest = [l for l in lines]
-    out = []
-    for l in rest:
-        its = [(g, lvl) for g, lvl in l.items if id(g) not in taken]
-        mine = [p for p in pieces if p["page"] == l.page and l.top <= p["y"] <= l.bottom + 0.5 * l.size and not p.get("placed")]
-        for p in mine:
-            p["placed"] = True
-        if its or mine:
-            out.append(assemble(its, mine, prof))
+    # each fraction sits on the line whose glyphs are left beside it, its bar at the line's maths axis (above the
+    # baseline): the line with glyphs left whose box holds the bar, nearest by baseline; a fraction with no such
+    # line is a line of its own
+    rest = {id(l): [(g, lvl) for g, lvl in l.items if id(g) not in taken] for l in lines}
+    home = {}
     for p in pieces:
-        if not p.get("placed"):
-            out.append(p["tex"])
+        cands = [l for l in lines if l.page == p["page"] and rest[id(l)] and l.top <= p["y"] <= l.bottom]
+        if cands:
+            home[id(p)] = min(cands, key=lambda l: abs(l.oy - p["y"]))
+    rows = []                      # (y, items, pieces)
+    for l in lines:
+        mine = [p for p in pieces if home.get(id(p)) is l]
+        if rest[id(l)] or mine:
+            rows.append((l.oy, rest[id(l)], mine))
+    for p in pieces:
+        if id(p) not in home:
+            rows.append((p["y"], [], [p]))
+    rows.sort(key=lambda r: r[0])
+    out = [assemble(its, mine, prof) for _, its, mine in rows]
     return r" \\ ".join(x for x in out if x)
 
 
