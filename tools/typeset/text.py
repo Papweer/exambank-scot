@@ -1,0 +1,324 @@
+"""Flow lines -> blocks: styled runs, paragraphs, maths lines, options (docs/draft_redesign.md, stage D).
+
+Runs. A glyph's style is its font's (bold, italic; a symbol font is never italic), its underline (a rule under it),
+its script level (from the line model). A space goes between two glyphs where a space glyph was drawn or the gap is
+at least the profile's word gap; never between a glyph and its script.
+
+Paragraphs. Two lines of the column belong to one paragraph when the second follows at the paragraph's leading (a
+pitch under the profile's paragraph cut) and the break was forced: the first word of the second line would not have
+fitted at the end of the first (the column's right edge is where the column's longest lines end). Otherwise the
+author broke the line and a new block starts.
+
+Alignment and indent are measured against the column the line is set in: centred when its two margins are equal to
+within a space, indented when it starts right of the column's left edge."""
+import os, re, sys
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from typeset.profile import BASELINE_TOL
+from typeset.piece import PLine
+from typeset import maths
+
+OPTION_LETTERS = "ABCDE"
+RELATIONS = set("=≈→∝<>≤≥⇒")
+FUNCTIONS = {"sin", "cos", "tan", "log", "ln", "exp", "lim"}
+
+
+# ---------------------------------------------------------------- lines
+def merge_rows(lines):
+    """lines of the flow that share a baseline (a line cut by a wide gap) -> one line each, in reading order"""
+    out = []
+    for l in sorted(lines, key=lambda l: (l.region, l.oy, l.x0)):
+        if out and out[-1].region == l.region and out[-1].page == l.page and abs(out[-1].oy - l.oy) <= BASELINE_TOL:
+            prev = out.pop()
+            m = PLine(prev.items + l.items, prev.oy, max(prev.size, l.size), prev.page, prev.region)
+            m.tags = prev.tags | l.tags
+            out.append(m)
+        else:
+            out.append(l)
+    return out
+
+
+def space_after(a, b, prof):
+    """a word break between consecutive glyphs a and b (x order) of one level"""
+    return b.x0 - a.x1 >= prof["word_gap"] * a.space
+
+
+def wide_after(a, b, prof):
+    """a gap wider than any word space: values set apart along a line"""
+    return b.x0 - a.x1 > prof["word_high"] * a.space
+
+
+def segments(line):
+    """a line's items -> [(level, [glyphs])]: consecutive glyphs of one level together, in x order"""
+    out = []
+    for g, lvl in sorted(line.items, key=lambda it: (it[0].x0, it[1])):
+        if out and out[-1][0] == lvl:
+            out[-1][1].append(g)
+        else:
+            out.append((lvl, [g]))
+    return out
+
+
+def style_of(g, under):
+    st = {}
+    if g.bold:
+        st["b"] = 1
+    if g.italic:
+        st["i"] = 1
+    if id(g) in under:
+        st["u"] = 1
+    return st
+
+
+def line_runs(line, prof, under=frozenset(), over=frozenset()):
+    """a line -> runs [{s, b?, i?, u?, sup?, sub?} | {tex}]"""
+    runs = []
+    def put(s, st):
+        if runs and "s" in runs[-1] and {k: v for k, v in runs[-1].items() if k != "s"} == st:
+            runs[-1]["s"] += s
+        else:
+            runs.append({"s": s, **st})
+    segs = segments(line)
+    prev_g = None
+    i = 0
+    while i < len(segs):
+        lvl, gs = segs[i]
+        top = lvl.split(".")[0] if lvl else ""
+        if top in ("presup", "presub"):
+            # a stacked prescript (nuclear notation): the indices and the element symbol after them
+            sup = "".join(g.c for l2, g2 in segs[i:i + 2] if l2.split(".")[0] == "presup" for g in g2).strip()
+            sub = "".join(g.c for l2, g2 in segs[i:i + 2] if l2.split(".")[0] == "presub" for g in g2).strip()
+            n = sum(1 for l2, _ in segs[i:i + 2] if l2.split(".")[0] in ("presup", "presub"))
+            if prev_g is not None and gs and gs[0].x0 - prev_g.x1 >= prof["word_gap"] * prev_g.space and runs and "s" in runs[-1] and not runs[-1]["s"].endswith(" "):
+                runs[-1]["s"] += " "
+            tex = "{}^{" + maths.tex_text(sup) + "}_{" + maths.tex_text(sub) + "}"
+            i += n
+            if i < len(segs) and not segs[i][0]:
+                base = segs[i][1]
+                m = re.match(r"[A-Z][a-z]?", "".join(g.c for g in base))
+                if m:
+                    tex += r"\mathrm{" + m.group(0) + "}"
+                    rest = base[len(m.group(0)):]
+                    segs[i] = ("", rest)
+                    if not rest:
+                        i += 1
+                    prev_g = base[len(m.group(0)) - 1]
+            runs.append({"tex": tex})
+            continue
+        if lvl:
+            text = words_text(gs, prof)
+            st = style_of(gs[0], under)
+            st.pop("u", None)
+            key = "sup" if top in ("sup",) else "sub"
+            if "." in lvl:                                   # a script's own script: kept as a script of the script
+                key = "sup" if lvl.split(".")[-1] == "sup" else "sub"
+            if re.fullmatch(r"[−\d.·]+", text):
+                st.pop("i", None)
+            runs.append({"s": text, **st, key: 1})
+            prev_g = gs[-1]
+            i += 1
+            continue
+        for g in gs:
+            if g.is_space:
+                if runs and "s" in runs[-1] and not runs[-1]["s"].endswith(" "):
+                    runs[-1]["s"] += " "
+                prev_g = None if prev_g is None else prev_g
+                continue
+            if prev_g is not None and space_after(prev_g, g, prof) and runs and not (("s" in runs[-1]) and runs[-1]["s"].endswith(" ")):
+                plain = {k: v for k, v in style_of(g, under).items() if k != "u"}
+                if "s" in runs[-1] and not runs[-1].get("sup") and not runs[-1].get("sub") and "u" not in runs[-1]:
+                    runs[-1]["s"] += " "
+                else:
+                    put(" ", plain)
+            if id(g) in over:
+                runs.append({"tex": r"\bar{" + g.c + "}"})
+            else:
+                put(g.c, style_of(g, under))
+            prev_g = g
+        i += 1
+    return tidy(runs)
+
+
+def words_text(gs, prof):
+    out, prev = "", None
+    for g in gs:
+        if g.is_space:
+            if out and not out.endswith(" "):
+                out += " "
+            prev = None
+            continue
+        if prev is not None and space_after(prev, g, prof) and not out.endswith(" "):
+            out += " "
+        out += g.c
+        prev = g
+    return out.strip()
+
+
+def tidy(runs):
+    """join runs of one style; no space at the ends; a space between two runs goes to the plain one"""
+    out = []
+    for r in runs:
+        if "s" in r and not r["s"]:
+            continue
+        if out and "s" in r and "s" in out[-1] and {k: v for k, v in r.items() if k != "s"} == {k: v for k, v in out[-1].items() if k != "s"}:
+            out[-1]["s"] += r["s"]
+        else:
+            out.append(dict(r))
+    for r in out:
+        if "s" in r:
+            r["s"] = re.sub(r" {2,}", " ", r["s"])
+    if out and "s" in out[0]:
+        out[0]["s"] = out[0]["s"].lstrip()
+    if out and "s" in out[-1]:
+        out[-1]["s"] = out[-1]["s"].rstrip()
+    return [r for r in out if r.get("s", "x") != "" or "tex" in r]
+
+
+def join_runs(a, b):
+    """the runs of two lines of one paragraph"""
+    if a and b and "s" in a[-1] and not a[-1]["s"].endswith(" "):
+        if not (a[-1].get("sup") or a[-1].get("sub") or a[-1].get("u")):
+            a = a[:-1] + [{**a[-1], "s": a[-1]["s"] + " "}]
+        else:
+            a = a + [{"s": " "}]
+    return tidy(a + b)
+
+
+# ---------------------------------------------------------------- line kinds
+def prose_words(line, prof):
+    """upright words of three or more letters in the body face (never maths), function names excepted"""
+    out, cur = [], ""
+    for g, lvl in sorted(line.items, key=lambda it: it[0].x0):
+        if not lvl and g.c.isalpha() and not g.italic and g.role == "text" and g.fam == prof["body_family"]:
+            cur += g.c
+        else:
+            if len(cur) >= 3 and cur.lower() not in FUNCTIONS:
+                out.append(cur)
+            cur = ""
+    if len(cur) >= 3 and cur.lower() not in FUNCTIONS:
+        out.append(cur)
+    return out
+
+
+def is_maths(line, prof):
+    """a line of working or a formula set on its own: a relation and no prose word, or a fraction bar"""
+    if "frac" in line.tags:
+        return True
+    text = "".join(g.c for g in line.glyphs)
+    return any(c in RELATIONS for c in text) and not prose_words(line, prof)
+
+
+# ---------------------------------------------------------------- column geometry
+class Column:
+    """the box a run of lines is set in: left / right edges"""
+    def __init__(self, left, right):
+        self.left, self.right = left, right
+
+    def align(self, line, space):
+        if line.x0 - self.left <= space or self.right - self.left < 4 * space:
+            return None
+        lm, rm = line.x0 - self.left, self.right - line.x1
+        if abs(lm - rm) <= 2 * space:
+            return "center"
+        if rm <= space and lm > 2 * space:
+            return "right"
+        return None
+
+    def indent(self, line, space):
+        d = line.x0 - self.left
+        return round(d) if d > space else 0
+
+
+def first_word_width(line, prof):
+    gs = [g for g, lvl in sorted(line.items, key=lambda it: it[0].x0) if not lvl]
+    if not gs:
+        return 0
+    w0 = gs[0].x0
+    end = gs[0].x1
+    for a, b in zip(gs, gs[1:]):
+        if b.is_space or space_after(a, b, prof):
+            break
+        end = b.x1
+    return end - w0
+
+
+def forced_break(prev, line, col, prof):
+    """the line wrapped: its first word would not have fitted at the end of the previous line"""
+    sp = prev.glyphs[-1].space if prev.glyphs else 3
+    return prev.x1 + sp + first_word_width(line, prof) > col.right
+
+
+# ---------------------------------------------------------------- blocks
+def paragraph_blocks(lines, col, prof, under=frozenset(), over=frozenset(), bars=()):
+    """lines of one column (reading order) -> p / math blocks"""
+    body = prof["body_size"]
+    cut = (prof.get("para_cut") or 1.6) * body
+    blocks, i = [], 0
+    while i < len(lines):
+        l = lines[i]
+        space = l.glyphs[0].space if l.glyphs else 0.25 * body
+        if is_maths(l, prof):
+            group = [l]
+            while i + 1 < len(lines) and is_maths(lines[i + 1], prof) and lines[i + 1].oy - group[-1].oy <= cut:
+                i += 1; group.append(lines[i])
+            tex = maths.lines_tex(group, prof, bars)
+            b = {"t": "math", "tex": tex}
+            al = col.align(group[0], space)
+            if al:
+                b["align"] = al
+            blocks.append(b)
+            i += 1
+            continue
+        runs = line_runs(l, prof, under, over)
+        j = i + 1
+        while j < len(lines):
+            nx, pv = lines[j], lines[j - 1]
+            if nx.oy - pv.oy > cut or nx.page != pv.page or is_maths(nx, prof):
+                break
+            if not forced_break(pv, nx, col, prof):
+                break
+            if col.align(pv, space) or col.align(nx, space):
+                break
+            runs = join_runs(runs, line_runs(nx, prof, under, over))
+            j += 1
+        if runs:
+            b = {"t": "p", "runs": runs}
+            al = col.align(l, space)
+            if al:
+                b["align"] = al
+            else:
+                ind = col.indent(l, space)
+                if ind:
+                    b["indent"] = ind
+            blocks.append(b)
+        i = j
+    return blocks
+
+
+def option_split(lines, prof):
+    """multiple-choice options set as text: lines starting with the letters A, B, C... standing alone as words,
+    in order, at one or two x positions -> [(letter, [lines of its text])] or None. A line holding two options
+    (A ... B ...) is cut at the second letter."""
+    starts = []        # (line index, glyph, letter)
+    for li, l in enumerate(lines):
+        base = [g for g, lvl in sorted(l.items, key=lambda it: it[0].x0) if not lvl and not g.is_space]
+        for k, g in enumerate(base):
+            if g.c in OPTION_LETTERS and (k == 0 or space_after(base[k - 1], g, prof) or base[k - 1].is_space) and \
+                    (k + 1 == len(base) or space_after(g, base[k + 1], prof)):
+                if k == 0 or g.x0 - base[k - 1].x1 > prof["word_high"] * g.space:
+                    starts.append((li, g, g.c))
+    letters = [c for _, _, c in starts]
+    seq = None
+    for s in range(len(starts)):
+        if letters[s] == "A":
+            run = [starts[s]]
+            for t in starts[s + 1:]:
+                if t[2] == OPTION_LETTERS[len(run)]:
+                    run.append(t)
+                if len(run) == 5:
+                    break
+            if len(run) >= 3:
+                seq = run
+                break
+    if seq is None:
+        return None
+    return seq

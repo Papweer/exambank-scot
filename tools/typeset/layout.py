@@ -1,0 +1,255 @@
+"""The regions of a piece: tables, figures with their labels, and the text flow (docs/draft_redesign.md, stage C).
+
+  rules on text   a horizontal rule under a run of text is its underline; one with text just above and below it is
+                  a fraction bar; one just over a letter is an overline. They belong to the text, not to a figure.
+  tables          rules that cross each other into a grid whose cells hold text and nothing drawn
+  ink             everything else drawn, in connected components (shapes touching within their stroke)
+  flow            the lines of the text column. In a document whose text frames are single text objects (the old
+                  papers), the flow is the lines of the objects that hold the piece's first line. Otherwise a flow
+                  line starts exactly where the column does (typeset lines share their left edge to a fraction of a
+                  point: FLOW_TOL) or lies away from every drawing.
+  figures         ink components and the lines that are not flow, grouped: a line overlapping a component's band, or
+                  near it (within two line pitches), is its label; components sharing a band or a label are one
+                  figure; a flow line between two components keeps them apart.
+"""
+import os, re, sys
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+import pymupdf
+
+FLOW_TOL = 0.75          # pt: lines of one text column start at one x to within rounding
+
+
+class Region:
+    """a table or a figure: its box, shapes and the lines that belong to it"""
+    def __init__(self, kind, shapes, lines=()):
+        self.kind, self.shapes, self.lines = kind, list(shapes), list(lines)
+        self.cells = None          # tables: (xs, ys) cut positions
+        self.page = shapes[0].page if shapes else (lines[0].page if lines else None)
+
+    @property
+    def box(self):
+        xs = [(s.x0, s.y0, s.x1, s.y1) for s in self.shapes] + [(l.x0, l.top, l.x1, l.bottom) for l in self.lines]
+        return pymupdf.Rect(min(a[0] for a in xs), min(a[1] for a in xs), max(a[2] for a in xs), max(a[3] for a in xs))
+
+    def __repr__(self):
+        return f"Region({self.kind} {[round(v) for v in self.box]} {len(self.shapes)} shapes {len(self.lines)} lines)"
+
+
+def overlap(a0, a1, b0, b1):
+    return min(a1, b1) - max(a0, b0)
+
+
+# ---------------------------------------------------------------- rules on text
+def text_rules(piece):
+    """horizontal rules that belong to the text: underlines, fraction bars, overlines -> {id(shape): kind}; each
+    line records them (line.tags gets 'frac' when a bar crosses it)"""
+    out = {}
+    for s in piece.shapes:
+        if s.kind != "h":
+            continue
+        y = (s.y0 + s.y1) / 2
+        over = [l for l in piece.lines if l.page == s.page and overlap(l.x0, l.x1, s.x0, s.x1) > 0]
+        # glyphs that the rule runs under, within their descender: an underline
+        under = [g for l in over for g in l.glyphs if g.oy - 0.5 <= y <= g.bottom + 0.5 and overlap(g.x0, g.x1, s.x0, s.x1) > 0.5 * g.w]
+        above = [l for l in over if l.bottom <= y + 0.5 and y - l.bottom < l.size]       # text resting above the bar
+        below = [l for l in over if l.top >= y - 0.5 and l.top - y < l.size]             # text hanging below it
+        width = s.x1 - s.x0
+        if under and not below:
+            out[id(s)] = "underline"
+        elif above and below and all(width < 0.6 * (piece.W) for _ in [0]):
+            out[id(s)] = "fraction"
+        elif below and not above and any(g.top - 0.5 <= y < g.oy for l in below for g in l.glyphs if overlap(g.x0, g.x1, s.x0, s.x1) > 0):
+            out[id(s)] = "overline"
+    return out
+
+
+# ---------------------------------------------------------------- tables
+def rule_grids(rules, tol):
+    """rules that meet (an end on another rule, within tol) grouped -> [[rule...]]"""
+    n = len(rules)
+    parent = list(range(n))
+    def find(i):
+        while parent[i] != i:
+            parent[i] = parent[parent[i]]; i = parent[i]
+        return i
+    for i in range(n):
+        a = rules[i]
+        for j in range(i + 1, n):
+            b = rules[j]
+            if a.page == b.page and a.x0 - tol <= b.x1 and b.x0 - tol <= a.x1 and a.y0 - tol <= b.y1 and b.y0 - tol <= a.y1:
+                parent[find(i)] = find(j)
+    groups = {}
+    for i in range(n):
+        groups.setdefault(find(i), []).append(rules[i])
+    return list(groups.values())
+
+
+def cuts(vals, tol):
+    out = []
+    for v in sorted(vals):
+        if not out or v - out[-1] > tol:
+            out.append(v)
+    return out
+
+
+def find_tables(piece, skip):
+    """grids of rules whose cells hold text and no other drawing -> [Region('table')]"""
+    rules = [s for s in piece.shapes if s.kind in ("h", "v") and id(s) not in skip]
+    tol = max([s.width for s in rules] + [1.0])
+    tables = []
+    others = [s for s in piece.shapes if s.kind not in ("h", "v")]
+    for g in rule_grids(rules, tol):
+        hs = [s for s in g if s.kind == "h"]; vs = [s for s in g if s.kind == "v"]
+        if len(hs) < 2 or len(vs) < 2:
+            continue
+        box = pymupdf.Rect(min(s.x0 for s in g), min(s.y0 for s in g), max(s.x1 for s in g), max(s.y1 for s in g))
+        inside = [l for l in piece.lines if l.page == g[0].page and box.contains(pymupdf.Point((l.x0 + l.x1) / 2, (l.top + l.bottom) / 2))]
+        drawn = [s for s in others if s.page == g[0].page and box.contains(pymupdf.Point((s.x0 + s.x1) / 2, (s.y0 + s.y1) / 2))]
+        if not inside or drawn:
+            continue
+        xs = cuts([(s.x0 + s.x1) / 2 for s in vs], 2 * tol)
+        ys = cuts([(s.y0 + s.y1) / 2 for s in hs], 2 * tol)
+        if len(xs) < 2 or len(ys) < 2:
+            continue
+        t = Region("table", g, inside)
+        t.cells = (xs, ys)
+        tables.append(t)
+    return tables
+
+
+# ---------------------------------------------------------------- ink
+def components(shapes):
+    """shapes whose boxes touch (within half their stroke plus half a point) grouped -> [[shape...]]"""
+    n = len(shapes)
+    parent = list(range(n))
+    def find(i):
+        while parent[i] != i:
+            parent[i] = parent[parent[i]]; i = parent[i]
+        return i
+    for i in range(n):
+        a = shapes[i]
+        for j in range(i + 1, n):
+            b = shapes[j]
+            t = 0.5 + (a.width + b.width) / 2
+            if a.page == b.page and a.x0 - t <= b.x1 and b.x0 - t <= a.x1 and a.y0 - t <= b.y1 and b.y0 - t <= a.y1:
+                parent[find(i)] = find(j)
+    groups = {}
+    for i in range(n):
+        groups.setdefault(find(i), []).append(shapes[i])
+    return list(groups.values())
+
+
+def bbox(items):
+    return pymupdf.Rect(min(s.x0 for s in items), min(s.y0 for s in items), max(s.x1 for s in items), max(s.y1 for s in items))
+
+
+# ---------------------------------------------------------------- flow
+def flow_lines(piece, inks, framed):
+    """the lines of the text column -> set of ids"""
+    lines = piece.lines
+    if not lines:
+        return set()
+    first = lines[0]
+    if framed:
+        # the text objects holding the piece's first lines are the column's frame (the old papers set a page's text
+        # as one object; labels are objects of their own)
+        frame = {g.seq for l in lines[:2] for g in l.base}
+        objs_lines = {}
+        for l in lines:
+            for q in {g.seq for g in l.base}:
+                objs_lines.setdefault(q, set()).add(id(l))
+        frame |= {q for q, ls in objs_lines.items() if len(ls) >= 2 and any(id(l) in ls for l in lines[:2])}
+        return {id(l) for l in lines if all(g.seq in frame for g in l.base)}
+    stops = {round(first.x0, 1)}
+    in_band = lambda l: any(overlap(l.top, l.bottom, b.y0, b.y1) > 0 and l.page == p for p, b in inks)
+    flow = set()
+    for l in lines:
+        at_stop = any(abs(l.x0 - x) <= FLOW_TOL for x in stops)
+        if at_stop and not any(b.contains(pymupdf.Point((l.x0 + l.x1) / 2, (l.top + l.bottom) / 2)) and p == l.page for p, b in inks):
+            flow.add(id(l))
+        elif not in_band(l) and not near_ink(l, inks, piece):
+            flow.add(id(l))
+            stops.add(round(l.x0, 1))
+    return flow
+
+
+def near_ink(l, inks, piece):
+    """within two line pitches of a drawing (above, below or beside)"""
+    d = 2 * (piece.prof.get("leading") or 1.2) * piece.body
+    for p, b in inks:
+        if p != l.page:
+            continue
+        dx = max(b.x0 - l.x1, l.x0 - b.x1, 0); dy = max(b.y0 - l.bottom, l.top - b.y1, 0)
+        if dx <= d and dy <= d:
+            return True
+    return False
+
+
+# ---------------------------------------------------------------- figures
+def find_figures(piece, ink_shapes, flow, taken):
+    """ink components and their labels -> [Region('figure')]"""
+    comps = [Region("figure", c) for c in components(ink_shapes)]
+    labels = [l for l in piece.lines if id(l) not in flow and id(l) not in taken]
+    labels += [r for r in getattr(piece, "rot_lines", [])]
+    # a label joins the component it overlaps in band and is nearest to
+    def dist(l, r):
+        b = r.box
+        return max(b.x0 - l.x1, l.x0 - b.x1, 0) + max(b.y0 - l.bottom, l.top - b.y1, 0)
+    pending = list(labels)
+    for _ in range(len(labels) + 1):          # labels chain: a title beside the tick values beside the axis
+        if not pending or not comps:
+            break
+        rest = []
+        for l in pending:
+            cands = [r for r in comps if r.page == l.page]
+            if not cands:
+                continue
+            best = min(cands, key=lambda r: dist(l, r))
+            if dist(l, best) <= 2 * (piece.prof.get("leading") or 1.2) * piece.body:
+                best.lines.append(l)
+            else:
+                rest.append(l)
+        if len(rest) == len(pending):
+            break
+        pending = rest
+    # components sharing a band (side by side) or close above/below with no flow line between are one figure
+    flow_lines_ = [l for l in piece.lines if id(l) in flow]
+    merged = True
+    while merged:
+        merged = False
+        for i in range(len(comps)):
+            for j in range(i + 1, len(comps)):
+                a, b = comps[i], comps[j]
+                if a.page != b.page:
+                    continue
+                ba, bb = a.box, b.box
+                lo, hi = (ba, bb) if ba.y0 <= bb.y0 else (bb, ba)
+                between = any(l.page == a.page and l.top >= lo.y1 - 0.5 and l.bottom <= hi.y0 + 0.5 for l in flow_lines_)
+                side = overlap(ba.y0, ba.y1, bb.y0, bb.y1) > 0
+                if (side or not between) and not separated(piece, ba, bb):
+                    a.shapes += b.shapes; a.lines += b.lines
+                    comps.pop(j); merged = True
+                    break
+            if merged:
+                break
+    return comps
+
+
+def separated(piece, a, b):
+    """two drawings with a line of the text flow between them in reading order belong to different figures; with
+    nothing between them at all and far apart they are different too (two options' diagrams)"""
+    return getattr(piece, "option_cuts", None) is not None and any(min(a.y1, b.y1) <= y <= max(a.y0, b.y0) for y in piece.option_cuts)
+
+
+def layout(piece):
+    """-> (tables, figures, flow lines, text-rule kinds by shape id)"""
+    rules_on_text = text_rules(piece)
+    tables = find_tables(piece, rules_on_text)
+    in_tables = {id(s) for t in tables for s in t.shapes}
+    taken = {id(l) for t in tables for l in t.lines}
+    ink = [s for s in piece.shapes if id(s) not in rules_on_text and id(s) not in in_tables]
+    inks = [(c[0].page, bbox(c)) for c in components(ink)] if ink else []
+    framed = piece.prof.get("framed", False)
+    flow = flow_lines(piece, inks, framed) - taken
+    figures = find_figures(piece, ink, flow, taken) if ink else []
+    return tables, figures, flow, rules_on_text

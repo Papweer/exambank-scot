@@ -9,37 +9,38 @@
 <style>
   :root { --line: #d7d7d7; --muted: #666; --ok: #2a7; --bad: #c33; --warn: #d80; --bg: #fff; }
   body { margin: 0; font: 14px/1.4 system-ui, sans-serif; color: #111; background: var(--bg); }
-  .app { display: grid; grid-template-columns: 240px 1fr; min-height: 100vh; }
+  .app { display: grid; grid-template-columns: 250px 1fr; min-height: 100vh; }
   nav { border-right: 1px solid var(--line); padding: .6rem; position: sticky; top: 0; height: 100vh; overflow: auto; box-sizing: border-box; }
-  nav .bank { display: flex; gap: .3rem; margin-bottom: .5rem; }
+  nav .bank { display: flex; gap: .3rem; margin-bottom: .5rem; flex-wrap: wrap; }
   nav button { font: inherit; }
+  nav button.cur { font-weight: 700; }
   nav ul { list-style: none; margin: 0; padding: 0; }
   nav li { padding: .25rem .4rem; border-radius: 4px; cursor: pointer; display: flex; gap: .4rem; align-items: center; font-size: 12.5px; }
   nav li.cur { background: #eef; }
+  nav .count { font-size: 12px; color: var(--muted); margin: .2rem 0 .5rem; }
   .dot { width: 9px; height: 9px; border-radius: 50%; background: #bbb; flex: 0 0 9px; }
-  .dot.approved { background: var(--ok); } .dot.rejected { background: var(--bad); } .dot.failed { background: var(--warn); }
+  .dot.approved { background: var(--ok); } .dot.rejected { background: var(--bad); }
   main { padding: 1rem 1.4rem 4rem; }
   .head { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; margin-bottom: .6rem; }
   .head h1 { font-size: 18px; margin: 0; }
-  .head .src { margin-left: auto; display: flex; gap: .4rem; align-items: center; }
+  .head .src { margin-left: auto; display: flex; gap: .6rem; align-items: center; }
+  .notes { font-size: 12.5px; background: #f6f6ef; border: 1px solid #e6e3cc; padding: .4rem .6rem; margin: .4rem 0; white-space: pre-wrap; }
   .piece { border-top: 1px solid var(--line); padding: .8rem 0; }
-  .piece h2 { font-size: 13px; margin: 0 0 .5rem; color: var(--muted); display: flex; gap: .6rem; align-items: baseline; }
-  .piece h2 .flag { background: #fff3e0; color: #a60; border-radius: 3px; padding: 0 .35em; font-size: 11.5px; cursor: help; }
+  .piece h2 { font-size: 13px; margin: 0 0 .5rem; color: var(--muted); display: flex; gap: .6rem; align-items: baseline; flex-wrap: wrap; }
+  .score { font-size: 11.5px; font-variant-numeric: tabular-nums; }
+  .score b { color: #111; font-weight: 600; }
+  .score .low { color: var(--bad); }
   .json.diff .del { background: #fde8e8; color: #900; }
   .json.diff .add { background: #e3f7e3; color: #060; }
   .json.diff .fold { color: #888; font-style: italic; }
-  #list .jdiff { color: #a03; font-weight: 600; }
-  .piece.folded h2 { opacity: .55; margin: .2em 0; }
-  .piece h2 .flag.changed { background: #ffe08a; color: #5a3a00; font-weight: 600; cursor: default; }
   .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; align-items: start; }
   .orig img { max-width: 100%; display: block; border: 1px solid var(--line); margin-bottom: .4rem; }
   .conv { font-size: 14.5px; padding: .4rem .6rem; border: 1px solid var(--line); background: #fff; }
   .conv .svg svg { display: block; width: 100%; height: auto; }
+  .conv img.crop { display: block; max-width: 100%; outline: 1px dashed #9bd; }
   .seg { position: relative; }
   .ms .conv { font-size: 13.5px; }
-  .checks { font-size: 12.5px; margin: .4rem 0; }
-  .checks .f { color: var(--bad); }
-  .bar { position: fixed; bottom: 0; left: 240px; right: 0; background: #f7f7f7; border-top: 1px solid var(--line); padding: .5rem 1.4rem; display: flex; gap: .6rem; align-items: center; }
+  .bar { position: fixed; bottom: 0; left: 250px; right: 0; background: #f7f7f7; border-top: 1px solid var(--line); padding: .5rem 1.4rem; display: flex; gap: .6rem; align-items: center; }
   .bar input { flex: 1; font: inherit; padding: .3rem .5rem; }
   .bar button { font: inherit; padding: .3rem .8rem; }
   .bar .status { font-weight: 600; min-width: 6em; }
@@ -52,13 +53,15 @@
 <div class="app">
   <nav>
     <div class="bank"></div>
+    <div class="count" id="count"></div>
     <ul id="list"></ul>
-    <p class="muted" style="font-size:11.5px"><kbd>j</kbd>/<kbd>k</kbd> next/previous · <kbd>a</kbd> approve · <kbd>r</kbd> reject · <kbd>o</kbd> reopen · <kbd>n</kbd> note · <kbd>s</kbd> draft/model</p>
+    <p class="muted" style="font-size:11.5px"><kbd>j</kbd>/<kbd>k</kbd> next/previous · <kbd>a</kbd> approve · <kbd>r</kbd> reject · <kbd>o</kbd> reopen · <kbd>n</kbd> note · <kbd>s</kbd> truth/draft</p>
+    <p class="muted" style="font-size:11.5px">Approving confirms the truth file: it is then the reference the draft is scored against. Reject with a note saying what is wrong.</p>
   </nav>
   <main>
     <div class="head"><h1 id="title">—</h1><span id="meta" class="muted"></span>
-      <span class="src"><label><input type="radio" name="src" value="model" checked> model</label><label><input type="radio" name="src" value="draft"> draft</label><label><input type="checkbox" id="showjson"> json</label><label><input type="checkbox" id="showdiff"> diff</label><label><input type="checkbox" id="onlychanged"> changed only</label></span></div>
-    <div id="checks" class="checks"></div>
+      <span class="src"><label><input type="radio" name="src" value="truth" checked> truth</label><label><input type="radio" name="src" value="draft"> draft</label><label><input type="checkbox" id="showjson"> json</label><label><input type="checkbox" id="showdiff"> diff truth→draft</label></span></div>
+    <div id="notes"></div>
     <div id="body"></div>
   </main>
 </div>
@@ -71,48 +74,48 @@ import { esc } from "./js/util.js";
 
 document.head.insertAdjacentHTML("beforeend", `<style>${fontCss("fonts/")}${CONTENT_CSS}</style>`);
 const $ = s => document.querySelector(s);
-let bank = location.hash.match(/bank=(\w+)/)?.[1] || "dev", items = [], cur = 0, data = null;
-let src = location.hash.match(/src=([\w.-]+)/)?.[1] || "model";     // model | draft | another model's name (data.alts)
+let bank = location.hash.match(/bank=(\w+)/)?.[1] || "truth_dev", items = [], cur = 0, data = null;
+let src = location.hash.match(/src=(\w+)/)?.[1] || "truth";
 const srcRadio = () => document.querySelector(`input[name=src][value="${src}"]`);
 if (srcRadio()) srcRadio().checked = true;
-/** a radio per other model whose answers exist for this item (tools/convert/model-<name>/) */
-function addAltSources(alts) {
-  for (const name of Object.keys(alts || {})) {
-    if (document.querySelector(`input[name=src][value="${name}"]`)) continue;
-    const label = document.createElement("label");
-    label.innerHTML = `<input type="radio" name="src" value="${esc(name)}"> ${esc(name)}`;
-    document.querySelector(".src").insertBefore(label, document.querySelector(".src label:last-child"));
-    label.querySelector("input").addEventListener("change", () => { src = name; show(true); });
-  }
-  if (srcRadio()) srcRadio().checked = true;
-}
 
-let onlyChanged = location.hash.includes("changed=1");
-if (onlyChanged) document.querySelector("#onlychanged").checked = true;
 async function loadList() {
   items = await (await fetch(`/api/items?bank=${bank}`)).json();
-  if (onlyChanged) items = items.filter(it => it.changed > 0);               // the questions the model altered
   const want = location.hash.match(/id=([\w.]+)/)?.[1];
   cur = Math.max(0, items.findIndex(it => it.id === want));
+  document.querySelectorAll("[data-bank]").forEach(b => b.classList.toggle("cur", b.dataset.bank === bank));
   renderList();
   await show();
 }
 function renderList() {
-  $("#list").innerHTML = items.map((it, i) => {
-    const st = it.status !== "open" ? it.status : (it.checks && it.checks.ok === false ? "failed" : "open");
-    return `<li class="${i === cur ? "cur" : ""}" data-i="${i}"><span class="dot ${st}"></span><span>${esc(it.id.replace(/_paper|_higher/g, ""))}</span><span class="muted" style="margin-left:auto">${it.judge === "differs" ? `<span class="jdiff" title="the judge found a difference">judge≠</span> ` : ""}${it.changed ? `<b>${it.changed}Δ</b> ` : ""}${it.model ? "m" : it.draft ? "d" : "·"} ${it.flags}</span></li>`;
-  }).join("");
+  const done = items.filter(it => it.status === "approved").length;
+  $("#count").textContent = `${done} of ${items.length} confirmed`;
+  $("#list").innerHTML = items.map((it, i) =>
+    `<li class="${i === cur ? "cur" : ""}" data-i="${i}"><span class="dot ${it.status}"></span><span>${esc(it.id.replace(/_paper|_higher/g, ""))}</span><span class="muted" style="margin-left:auto">${it.truth ? "" : "no truth"}</span></li>`).join("");
   $("#list li.cur")?.scrollIntoView({ block: "nearest" });
 }
 const png = p => `<img src="/tools/convert/${p}" loading="lazy">`;
 const msLabel = (d, name) => {
-  if (name === "q") return `${d.id.match(/q(\d+)$/)[1]}.`;
   const num = d.id.match(/q(\d+)$/)[1];
-  return `${num}. ` + name.split(".").map(x => `(${x})`).join(" ");
+  return name === "q" ? `${num}.` : `${num}. ` + name.split(".").map(x => `(${x})`).join(" ");
 };
-const figUrl = id => file => `/tools/convert/fig/${id}/${file}`;
+/** a figure: the draft's crop file when the draft is shown, else (truth) the box cropped from the PDF */
+const figHtml = (qid, pdf) => (b, k) => {
+  const al = b.align === "center" ? " center" : b.align === "right" ? " right" : "";
+  if (src === "draft" && b.file) {
+    return `<div class="seg cfig${al}" style="width:${(b.w * k).toFixed(1)}px;max-width:100%"><div class="svg" data-src="/tools/convert/fig/${esc(qid)}/${esc(b.file)}" style="aspect-ratio:${b.w}/${b.h}"></div></div>`;
+  }
+  if (!b.box) return `<p class="muted">[figure without a box]</p>`;
+  const w = b.box[2] - b.box[0];
+  return `<div class="seg cfig${al}" style="width:${(w * k).toFixed(1)}px;max-width:100%"><img class="crop" src="/api/crop?src=${pdf}&page=${b.page}&box=${b.box.join(",")}"></div>`;
+};
+const pct = v => v == null ? "–" : (v * 100).toFixed(0);
+function scoreHtml(s) {
+  if (!s) return "";
+  const keys = ["text", "spaces", "style", "breaks", "maths", "figures", "align"];
+  return `<span class="score">draft vs truth: ${keys.filter(k => s[k] != null).map(k => `${k} <b class="${s[k] < 0.95 ? "low" : ""}">${pct(s[k])}</b>`).join(" · ")}</span>`;
+}
 
-/** the lines of a (longest common subsequence) diff: [[" " | "-" | "+", line], ...] */
 function diffLines(a, b) {
   const n = a.length, m = b.length, dp = Array.from({ length: n + 1 }, () => new Uint16Array(m + 1));
   for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) dp[i][j] = a[i] === b[j] ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1]);
@@ -125,11 +128,10 @@ function diffLines(a, b) {
   while (i < n) out.push(["-", a[i++]]); while (j < m) out.push(["+", b[j++]]);
   return out;
 }
-/** the draft's JSON against the shown source's, changed lines coloured, two lines of context, the rest folded */
-function diffHtml(draftObj, modelObj) {
-  const strip = o => JSON.parse(JSON.stringify(o, (k, v) => ["raw", "page", "box"].includes(k) ? undefined :      // keys in one order
+function diffHtml(a, b) {
+  const strip = o => JSON.parse(JSON.stringify(o ?? null, (k, v) => ["raw", "page", "box", "file", "w", "h"].includes(k) ? undefined :
     (v && typeof v === "object" && !Array.isArray(v)) ? Object.fromEntries(Object.keys(v).sort().map(x => [x, v[x]])) : v));
-  const lines = diffLines(JSON.stringify(strip(draftObj), null, 1).split("\n"), JSON.stringify(strip(modelObj), null, 1).split("\n"));
+  const lines = diffLines(JSON.stringify(strip(a), null, 1).split("\n"), JSON.stringify(strip(b), null, 1).split("\n"));
   const keep = lines.map((l, i) => l[0] !== " " || lines.slice(Math.max(0, i - 2), i + 3).some(x => x[0] !== " "));
   let html = "", folded = 0;
   lines.forEach((l, i) => {
@@ -145,42 +147,36 @@ async function show(keepScroll = false) {
   const it = items[cur];
   if (!it) return;
   const scrollY = window.scrollY;
-  location.hash = `bank=${bank}&id=${it.id}${onlyChanged ? "&changed=1" : ""}${src !== "model" ? "&src=" + src : ""}`;
+  location.hash = `bank=${bank}&id=${it.id}${src !== "truth" ? "&src=" + src : ""}`;
   data = await (await fetch(`/api/item/${it.id}`)).json();
-  addAltSources(data.alts);
-  const d = data.draft, m = src === "model" ? data.model : src === "draft" ? null : data.alts?.[src];
-  const ch0 = m?.changed || { pieces: [], ms: [] };
+  const d = data.draft, t = data.truth;
+  const shown = src === "truth" ? t : d;
   $("#title").textContent = it.id;
-  $("#meta").textContent = d ? `${d.type}${d.answer ? " · answer " + d.answer : ""} · ${m ? `${m.model || src}: changed ${ch0.pieces.length} piece(s), ${ch0.ms.length} row(s)` : "draft"}` : "no draft";
+  $("#meta").textContent = d ? `${d.type}${d.answer ? " · answer " + d.answer : ""} · truth ${t ? t.status : "none"}${data.held ? " · held out" : ""}` : "no draft";
   $("#status").textContent = data.review.status || "open";
   $("#note").value = data.review.note || "";
-  const ch = data.checks;
-  $("#checks").innerHTML = ch ? `checks: ${ch.ok ? "<b style='color:var(--ok)'>all passed</b>" : "<b class=f>failed</b>"} ${(ch.failed || []).map(f => `<span class=f>· ${esc(f)}</span>`).join(" ")}${data.judge ? ` · judge: <b>${esc(data.judge.verdict)}</b> ${esc((data.judge.differences || []).join("; "))}` : ""}` : "<span class=muted>no checks yet</span>";
+  $("#notes").innerHTML = (t?.notes ? `<div class="notes"><b>Truth notes:</b> ${esc(t.notes)}</div>` : "") + (data.score ? `<div>${scoreHtml(data.score.all)}</div>` : "");
   if (!d) { $("#body").innerHTML = ""; return; }
-  const ctx = { figUrl: figUrl(it.id), k: 14.5 / 11 };     // css px per pt at the page's 14.5px text for 11pt papers
-  const flagsHtml = flags => (flags || []).map(f => `<span class="flag" title="${esc(f.note || "")}">${esc(f.code)}</span>`).join(" ");
+  const ctxFor = pdf => ({ k: 14.5 / 11, figHtml: figHtml(it.id, pdf) });
+  const ms = d.paper.replace(/_paper$/, "_ms");
   let html = "";
-  const chFold = (m || data.model)?.changed || { pieces: [], ms: [] };     // what the model changed, whichever source is shown
-  const fold = name => onlyChanged && !chFold.pieces.includes(name);       // a piece the model left alone: heading only
   for (const name of d.order) {
     const p = d.pieces[name];
-    const blocks = m?.pieces?.[name]?.blocks ?? p.blocks;
-    if (fold(name)) { html += `<section class="piece folded"><h2>${esc(name)} <span class="muted">unchanged</span></h2></section>`; continue; }
-    html += `<section class="piece"><h2>${esc(name)} ${p.heading ? "(heading)" : ""} ${flagsHtml(p.flags)} ${ch0.pieces.includes(name) ? `<span class="flag changed">changed by model</span>` : ""} ${m?.pieces?.[name]?.review ? `<span class="flag" style="background:#fde;color:#a03">review: ${esc(m.pieces[name].review)}</span>` : ""} ${m?.pieces?.[name]?.notes ? `<span class="muted">model: ${esc(m.pieces[name].notes)}</span>` : ""}</h2>
-      <div class="cols"><div class="orig">${(p.png || []).map(png).join("")}</div><div class="conv">${blocksHtml(blocks, ctx)}</div></div>
+    const blocks = shown?.pieces?.[name]?.blocks ?? [];
+    html += `<section class="piece"><h2>${esc(name)} ${scoreHtml(data.score?.pieces?.[name])}</h2>
+      <div class="cols"><div class="orig">${(p.png || []).map(png).join("")}</div><div class="conv">${blocksHtml(blocks, ctxFor(d.paper))}</div></div>
       ${$("#showjson").checked ? `<pre class="json">${esc(JSON.stringify(blocks, null, 1))}</pre>` : ""}
-      ${$("#showdiff").checked && m ? diffHtml(p.blocks, blocks) : ""}</section>`;
+      ${$("#showdiff").checked ? diffHtml(t?.pieces?.[name]?.blocks, d.pieces[name]?.blocks) : ""}</section>`;
   }
   let firstRow = true;
   for (const [name, r] of Object.entries(d.ms)) {
-    const row = m?.ms?.[name] ? { ...m.ms[name], colw: m.ms[name].colw ?? r.colw } : r;
-    if (!r.png?.length && !row.answer?.length) continue;
-    if (onlyChanged && !chFold.ms.includes(name)) { html += `<section class="piece ms folded"><h2>marking ${esc(name)} <span class="muted">unchanged</span></h2></section>`; continue; }
+    const row = shown?.ms?.[name] ? { ...shown.ms[name], colw: shown.ms[name].colw ?? r.colw } : { answer: [], guidance: [], mark: null, colw: r.colw };
     const withHeader = firstRow; firstRow = false;
-    html += `<section class="piece ms"><h2>marking ${esc(name)} ${flagsHtml(r.flags)} ${ch0.ms.includes(name) ? `<span class="flag changed">changed by model</span>` : ""} ${m?.ms?.[name]?.review ? `<span class="flag" style="background:#fde;color:#a03">review: ${esc(m.ms[name].review)}</span>` : ""} ${m?.ms?.[name]?.notes ? `<span class="muted">model: ${esc(m.ms[name].notes)}</span>` : ""}</h2>
-      <div class="cols"><div class="orig">${(r.png || []).map(png).join("")}</div><div class="conv">${msRowHtml(row, ctx, msLabel(d, name), withHeader)}</div></div>
-      ${$("#showjson").checked ? `<pre class="json">${esc(JSON.stringify({ answer: row.answer, mark: row.mark, guidance: row.guidance }, null, 1))}</pre>` : ""}
-      ${$("#showdiff").checked && m ? diffHtml({ answer: r.answer, mark: r.mark, guidance: r.guidance }, { answer: row.answer, mark: row.mark, guidance: row.guidance }) : ""}</section>`;
+    const pick = x => x && { answer: x.answer, mark: x.mark, guidance: x.guidance };
+    html += `<section class="piece ms"><h2>marking ${esc(name)} ${scoreHtml(data.score?.ms?.[name])}</h2>
+      <div class="cols"><div class="orig">${(r.png || []).map(png).join("")}</div><div class="conv">${msRowHtml(row, ctxFor(ms), msLabel(d, name), withHeader)}</div></div>
+      ${$("#showjson").checked ? `<pre class="json">${esc(JSON.stringify(pick(row), null, 1))}</pre>` : ""}
+      ${$("#showdiff").checked ? diffHtml(pick(t?.ms?.[name]), pick(r)) : ""}</section>`;
   }
   $("#body").innerHTML = html;
   hydrateSvgs($("#body"));
@@ -197,13 +193,12 @@ async function setStatus(status) {
 function go(delta) { cur = Math.max(0, Math.min(items.length - 1, cur + delta)); renderList(); show(); }
 
 $("#list").addEventListener("click", e => { const li = e.target.closest("li"); if (li) { cur = +li.dataset.i; renderList(); show(); } });
-const banks = await (await fetch("/api/banks")).json();          // tools/convert_banks.json, plus all and full
-document.querySelector(".bank").innerHTML = [...banks, "all", "full"].map(b => `<button data-bank="${b}">${b}</button>`).join("");
+const banks = await (await fetch("/api/banks")).json();
+document.querySelector(".bank").innerHTML = banks.map(b => `<button data-bank="${b}">${b}</button>`).join("");
 document.querySelectorAll("[data-bank]").forEach(b => b.addEventListener("click", () => { bank = b.dataset.bank; cur = 0; loadList(); }));
 document.querySelectorAll("input[name=src]").forEach(r => r.addEventListener("change", () => { src = r.value; show(true); }));
 $("#showjson").addEventListener("change", () => show(true));
 $("#showdiff").addEventListener("change", () => show(true));
-$("#onlychanged").addEventListener("change", e => { onlyChanged = e.target.checked; cur = 0; loadList(); });
 $("#approve").addEventListener("click", () => setStatus("approved"));
 $("#reject").addEventListener("click", () => setStatus("rejected"));
 $("#reopen").addEventListener("click", () => setStatus("open"));
@@ -213,10 +208,7 @@ document.addEventListener("keydown", e => {
   if (e.key === "j") go(1); else if (e.key === "k") go(-1);
   else if (e.key === "a") setStatus("approved"); else if (e.key === "r") setStatus("rejected"); else if (e.key === "o") setStatus("open");
   else if (e.key === "n") { $("#note").focus(); e.preventDefault(); }
-  else if (e.key === "s") {                                           // cycle the sources: model, draft, the other models
-    const all = [...document.querySelectorAll("input[name=src]")].map(r => r.value);
-    src = all[(all.indexOf(src) + 1) % all.length]; srcRadio().checked = true; show(true);
-  }
+  else if (e.key === "s") { src = src === "truth" ? "draft" : "truth"; srcRadio().checked = true; show(true); }
 });
 loadList();
 </script>

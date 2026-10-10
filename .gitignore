@@ -21,3 +21,6 @@ tests/out/
 
 # API key for convert_model.py (ANTHROPIC_API_KEY=...)
 .env
+
+# the old draft kept as a scoring baseline (convert_score.py --store draft-old)
+tools/convert/draft-old/

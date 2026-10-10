@@ -1,42 +1,60 @@
-"""Phase 4, step 4: the review server.
+"""The review server for the conversion (docs/draft_redesign.md).
 
   python tools/convert_review.py            then open http://localhost:8790/site/review.html
 
-Serves the repository (the site, the drafts, the rendered originals, the figure crops) and records approvals:
-  GET  /api/banks                   the bank names of tools/convert_banks.json
-  GET  /api/items?bank=dev          [{id, status, note, flags, checks}]
-  GET  /api/item/<id>               {draft, model, alts: {<other model>: answer}, checks, judge, review}
-  POST /api/review                  {id, status: approved|rejected|open, note}  -> tools/convert/review.json
+Serves the repository and the review API:
+  GET  /api/banks                   the banks of tools/convert_banks.json
+  GET  /api/items?bank=truth_dev    [{id, status, note, truth: its status, score: the draft's text score}]
+  GET  /api/item/<id>               {draft, truth, score (per piece and row), review, held}
+  GET  /api/crop?src=&page=&box=    a PNG of a box of a page of a source PDF (truth figures are boxes, not files)
+  POST /api/review                  {id, status: approved|rejected|open, note} -> tools/convert/review.json; an
+                                    approval marks the truth file "confirmed" (rejection sets it back to "checked")
 """
 import json, os, sys
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse, parse_qs
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from common import ROOT, load_json, save_json
-from convert_common import CONVERT_DIR, bank_ids, banks, load_draft, load_model
+import pymupdf
+from common import ROOT, load_json, save_json, load_pdf
+from convert_common import CONVERT_DIR, bank_ids, banks, load_draft
+import convert_score
 
 REVIEW_PATH = os.path.join(CONVERT_DIR, "review.json")
+TRUTH_DIR = os.path.join(CONVERT_DIR, "truth")
 PORT = int(os.environ.get("REVIEW_PORT", 8790))
+CROP_ZOOM = 3
 
 
 def review_state():
     return load_json(REVIEW_PATH, {})
 
 
+def load_truth(qid):
+    return load_json(os.path.join(TRUTH_DIR, qid + ".json"))
+
+
+def scores(truth, draft):
+    """the draft against the truth: overall and per piece / row -> {"all": {...}, "pieces": {name: {...}}, "ms": {...}}"""
+    if not truth or not draft:
+        return None
+    ts, ds = convert_score.streams(truth), convert_score.streams(draft)
+    out, tot = {"pieces": {}, "ms": {}}, None
+    import collections
+    tot = collections.Counter()
+    for key, st in ts.items():
+        c = convert_score.compare(st, ds.get(key) or convert_score.Stream())
+        tot += c
+        out["pieces" if key[0] == "piece" else "ms"][key[1]] = convert_score.summary(c)
+    out["all"] = convert_score.summary(convert_score.score_item(truth, draft))
+    return out
+
+
 def item_summary(qid):
-    d, m = load_draft(qid), load_model(qid)
-    checks = load_json(os.path.join(CONVERT_DIR, "checks", qid + ".json"))
-    judge = load_json(os.path.join(CONVERT_DIR, "judge", qid + ".json"))
+    t, d = load_truth(qid), load_draft(qid)
     rv = review_state().get(qid, {})
-    flags = 0
-    if d:
-        flags = sum(len(p.get("flags", [])) for p in d["pieces"].values()) + sum(len(r.get("flags", [])) for r in d["ms"].values())
-    ch = (m or {}).get("changed", {})
-    return {"id": qid, "draft": bool(d), "model": bool(m), "flags": flags, "changed": len(ch.get("pieces", [])) + len(ch.get("ms", [])),
-            "model_name": (m or {}).get("model"),
-            "checks": checks and {"ok": checks.get("ok"), "failed": checks.get("failed", [])},
-            "judge": judge and judge.get("verdict"),
-            "status": rv.get("status", "open"), "note": rv.get("note", "")}
+    sc = scores(t, d)
+    return {"id": qid, "status": rv.get("status", "open"), "note": rv.get("note", ""),
+            "truth": (t or {}).get("status"), "draft": bool(d), "score": sc and sc["all"].get("text")}
 
 
 class Handler(SimpleHTTPRequestHandler):
@@ -57,18 +75,27 @@ class Handler(SimpleHTTPRequestHandler):
 
     def do_GET(self):
         u = urlparse(self.path)
+        q = parse_qs(u.query)
         if u.path == "/api/banks":
             return self.send_json(list(banks()))
         if u.path == "/api/items":
-            bank = parse_qs(u.query).get("bank", ["dev"])[0]
-            return self.send_json([item_summary(q) for q in bank_ids(bank)])
+            return self.send_json([item_summary(x) for x in bank_ids(q.get("bank", ["truth_dev"])[0])])
         if u.path.startswith("/api/item/"):
             qid = u.path[len("/api/item/"):]
-            alts = {d[len("model-"):]: load_json(os.path.join(CONVERT_DIR, d, qid + ".json")) for d in sorted(os.listdir(CONVERT_DIR)) if d.startswith("model-")}
-            return self.send_json({"draft": load_draft(qid), "model": load_model(qid), "alts": {k: v for k, v in alts.items() if v},
-                                   "checks": load_json(os.path.join(CONVERT_DIR, "checks", qid + ".json")),
-                                   "judge": load_json(os.path.join(CONVERT_DIR, "judge", qid + ".json")),
-                                   "review": review_state().get(qid, {})})
+            t, d = load_truth(qid), load_draft(qid)
+            return self.send_json({"draft": d, "truth": t, "score": scores(t, d), "review": review_state().get(qid, {}),
+                                   "held": qid in bank_ids("truth_held")})
+        if u.path == "/api/crop":
+            src, page = q["src"][0], int(q["page"][0])
+            box = pymupdf.Rect([float(v) for v in q["box"][0].split(",")])
+            pix = load_pdf(src)[page].get_pixmap(matrix=pymupdf.Matrix(CROP_ZOOM, CROP_ZOOM), clip=box)
+            data = pix.tobytes("png")
+            self.send_response(200)
+            self.send_header("Content-Type", "image/png")
+            self.send_header("Content-Length", str(len(data)))
+            self.end_headers()
+            self.wfile.write(data)
+            return
         if u.path.endswith(".svgz"):
             path = os.path.join(ROOT, u.path.lstrip("/"))
             if not os.path.exists(path):
@@ -87,9 +114,14 @@ class Handler(SimpleHTTPRequestHandler):
         n = int(self.headers.get("Content-Length", 0))
         data = json.loads(self.rfile.read(n) or b"{}")
         if u.path == "/api/review":
+            qid, status = data["id"], data.get("status", "open")
             state = review_state()
-            state[data["id"]] = {"status": data.get("status", "open"), "note": data.get("note", "")}
+            state[qid] = {"status": status, "note": data.get("note", "")}
             save_json(REVIEW_PATH, state)
+            t = load_truth(qid)
+            if t:                                              # the user's verdict on the truth file
+                t["status"] = "confirmed" if status == "approved" else "checked"
+                save_json(os.path.join(TRUTH_DIR, qid + ".json"), t)
             return self.send_json({"ok": True})
         self.send_error(404)
 

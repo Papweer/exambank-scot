@@ -126,7 +126,8 @@ function tableHtml(b, ctx, k) {
   return `<table class="ctable"${colw.length ? ` style="width:${(colw.reduce((a, c) => a + c, 0) * k).toFixed(1)}px"` : ""}>${cols}${rows}</table>`;
 }
 
-/** ctx: {figUrl(file) -> url, k: css px per pt (default print size)} */
+/** ctx: {figUrl(file) -> url, figHtml(block, k) -> html (overrides figUrl: the review page crops from the PDF),
+ *  k: css px per pt (default print size)} */
 export function blocksHtml(blocks, ctx = {}) {
   const k = ctx.k ?? PX_PER_PT;
   currentK = k;
@@ -135,6 +136,7 @@ export function blocksHtml(blocks, ctx = {}) {
       case "p": return paragraphHtml(b);
       case "math": return mathHtml(b);
       case "fig": {
+        if (ctx.figHtml) return ctx.figHtml(b, k);
         const url = ctx.figUrl ? ctx.figUrl(b.file) : b.file;
         const al = b.align === "center" ? " center" : b.align === "right" ? " right" : "";
         return `<div class="seg cfig${al}" style="width:${(b.w * k).toFixed(1)}px;max-width:100%"><div class="svg" data-src="${esc(url)}" style="aspect-ratio:${b.w}/${b.h}"></div></div>`;
