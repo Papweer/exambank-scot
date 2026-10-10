@@ -102,22 +102,21 @@ proposed rebuild of the draft stage (measured document profiles, one page model,
 or one question id.
 ```
 tools/convert_common.py   the block model, the banks, the item spec of a question, text normalisation, `walk`
-tools/convert_draft.py    1 the automatic draft: a piece or a scheme column -> blocks, flags, text layer, PNGs, crops
-  draft_spans.py            spans and drawings of a page region; tall-bracket glyph pieces merged
-  draft_lines.py            spans -> lines (scripts attached) -> styled runs; margin, indent, alignment, gap
-  draft_math.py             maths lines, rough LaTeX, fractions, brackets
-  draft_figures.py          drawing clusters -> figures with their labels, tables, fraction bars, underlines
-  draft_blocks.py           lines -> paragraphs, options, maths, brace groups, flowed round figures and tables
+tools/convert_draft.py    1 the automatic draft (docs/draft_redesign.md): blocks, flags, text layer, PNGs, crops
+  typeset/                  profile.py (each PDF measured), glyphs.py + lines.py (the page model), piece.py,
+                            layout.py (tables, figures, labels, braces, roots), text.py, maths.py, draft.py
+tools/convert_truth.py      the truth set: 80 hand-checked conversions (tools/convert/truth/), held-out half
+tools/convert_score.py      the drafts scored against the truth; convert_invariants.py checks over all 815
 tools/convert_model.py    2 bundles, the model pass (API or agents), `sync` of the draft's layout, the judge
 tools/convert_check.py    3 text-layer, KaTeX, number and structure checks
 tools/convert_review.py   4 review server (site/review.html); convert_status.py one line per question;
                             convert_diff.py what a model changed, as a draft-versus-answer diff;
                             convert_sweep.py what a draft change did across the whole catalogue
-tools/convert_test.py       golden-file tests of the draft (below)
 tools/js/                   katex_check.mjs (the checks' KaTeX), render_items.mjs (renders for the judge)
 ```
 ```
-.venv/bin/python tools/convert_draft.py dev --show     # 1 draft with flags, PNGs of the originals, figure crops
+.venv/bin/python tools/convert_draft.py truth_dev      # 1 drafts with flags, PNGs of the originals, figure crops
+.venv/bin/python tools/convert_score.py                #   the drafts against the truth set (both halves)
 .venv/bin/python tools/convert_model.py bundle dev     # 2 bundles for the model pass; `run dev` sends them to the API
                                                        #   (key in .env), `batch-submit` / `batch-collect` at the batch
                                                        #   rate; without a key, answers made by hand
@@ -132,11 +131,11 @@ node tools/js/render_items.mjs <id>                    #   renders for the judge
 
 ## Tests
 ```
-.venv/bin/python tools/convert_test.py       # the draft against its goldens: 58 questions, about two seconds
+.venv/bin/python tools/convert_score.py      # the draft against the truth set (seconds, after convert_draft.py truth_dev truth_held)
+.venv/bin/python tools/convert_invariants.py # checks over all 815 drafts that need no truth
 cd tests && npm install && npm test          # the site in a headless browser, about a minute (BROWSER=firefox for Firefox)
 ```
-`convert_test.py` drafts the `dev`, `old`, `braces`, `review` and `paper2` banks in memory (in parallel, nothing written) and compares
-them with `tests/convert/golden/<id>.json`, reporting the first differing block; run it after any change to the
-draft modules and refresh the goldens with `--update` once the differences are checked. The site test walks every
+The draft is judged by the truth set's held-out half and the catalogue checks (docs/draft_redesign.md, "How we
+know it works"), not by golden files. The site test walks every
 view (filters, practice, part selection, the builder's drags and options, booklets, PDF exports, questions as text)
 and fails on any error or failed request; use it for larger changes, not every edit.

@@ -1,7 +1,10 @@
 # Rebuilding the draft stage
 
-Status: proposal, 10 October 2026. Nothing here is implemented yet. The current draft (`tools/convert_draft.py` and
-the `draft_*.py` modules) keeps running until the new one beats it on the measures in "How we know it works".
+Status (10 October 2026): built. The new draft is the `tools/typeset/` package behind `tools/convert_draft.py`; the
+old one survives only as `tools/draft_legacy.py` and the `draft_*.py` modules, for `parts_meta_split.py`. The
+truth set (80 questions, `tools/convert/truth/`), the scorer (`convert_score.py`) and the catalogue checks
+(`convert_invariants.py`) are in place; `docs/conversion_run.md` has the commands. "Progress" at the end records
+the measures.
 
 ## Why the current draft keeps failing
 
@@ -178,3 +181,29 @@ Each phase ends with a measurable result.
 - The truth set needs about 80 questions confirmed in the review page. The 44 approvals so far can count where they
   fall in the sample.
 - Whether the site keeps serving the current conversions until phase 5 (proposed: yes).
+
+## Progress
+
+Phases 0 to 4 are done in a first form: profiles, page model, piece cleaning, layout (tables, figures, labels,
+braces, root signs, inline arrows), text (runs, paragraphs, options, tab stops, alignment) and maths (scripts,
+fractions, roots, tall brackets). Decisions that turned out to need measuring rather than fixing: the word gap
+and widest word space (clusters of each document's gaps), the paragraph cut (clusters of line pitch), the marks
+column (the edge numbers standing alone share), scheme columns (rules from a row's top edge; header words, or the
+header repeated on other pages).
+
+Held-out totals against the old draft, as last measured (truth_held, 40 questions):
+
+| measure | old draft | new draft |
+|---|---|---|
+| text | 97.4 | 98.7 |
+| letters | 97.8 | 99.3 |
+| style | 99.3 | 99.7 |
+| kind | 98.5 | 99.1 |
+| breaks | 94.3 | 95.3 |
+| maths | 79.5 | 80.8 |
+| figures | 88.5 | 88.2 |
+| align | 92.8 | 94.7 |
+| marks | 100 | 98.9 |
+
+Catalogue checks (815 drafts): no draft fails; letters lost 2, KaTeX failures 3, mark totals that disagree with
+the catalogue 7 (mostly rows whose mark sits in a merged cell or another row).

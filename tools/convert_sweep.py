@@ -14,8 +14,29 @@ import argparse, collections, difflib, json, os, random, re, subprocess, sys, te
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import ROOT
 from convert_common import CONVERT_DIR, walk, catalogue_ids
-from convert_test import essence
 from convert_diff import lines_of
+
+
+def essence(item):
+    """the draft without its volatile fields"""
+    def blocks(bl):
+        if bl is None:
+            return None                                  # a table's open corner
+        out = []
+        for b in bl:
+            b = dict(b)
+            b.pop("raw", None); b.pop("page", None); b.pop("box", None)
+            if b["t"] == "table":
+                b["rows"] = [[blocks(c) for c in row] for row in b["rows"]]
+            if b["t"] == "opts":
+                b["items"] = [[l, blocks(x)] for l, x in b["items"]]
+            if b["t"] == "brace":
+                b["lines"], b["label"] = blocks(b["lines"]), blocks(b["label"])
+            out.append(b)
+        return out
+    return {"type": item["type"], "answer": item["answer"], "order": item["order"],
+            "pieces": {n: {"blocks": blocks(p["blocks"]), "flags": sorted(f["code"] for f in p["flags"]), "layer": p["layer"]} for n, p in item["pieces"].items()},
+            "ms": {n: {"answer": blocks(r["answer"]), "mark": r["mark"], "guidance": blocks(r["guidance"]), "flags": sorted(f["code"] for f in r["flags"])} for n, r in item["ms"].items()}}
 
 
 def blocks_of(item):
