@@ -104,7 +104,9 @@ def _clean(blocks):
     if blocks is None:
         return None                                      # a table's open corner cell
     out = []
-    for b in blocks or []:
+    for b in (blocks if isinstance(blocks, list) else []):
+        if not isinstance(b, dict):
+            continue
         c = {k: v for k, v in b.items() if k not in STRIP}
         if b.get("t") == "table":
             c["rows"] = [[_clean(cell) for cell in row] for row in b.get("rows", [])]

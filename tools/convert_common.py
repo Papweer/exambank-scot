@@ -215,7 +215,9 @@ def walk(blocks):
 def block_text(blocks):
     """the printed text of a block list (maths as its LaTeX letters), for the checks"""
     out = []
-    for b in blocks or []:
+    for b in (blocks if isinstance(blocks, list) else []):
+        if not isinstance(b, dict):
+            continue
         t = b.get("t")
         if t == "p":
             out.append(runs_text(b.get("runs", [])))

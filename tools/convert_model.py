@@ -440,11 +440,11 @@ def changed_by_model(qid, answer):
     return {"pieces": pieces, "ms": ms}
 
 
-def store(qid, answer, h=None, usage=None):
+def store(qid, answer, h=None, usage=None, model=None):
     if h is None:
         h = load_json(os.path.join(CONVERT_DIR, "items", qid + ".json"), {}).get("hash")
     answer = sync_layout(qid, drop_stale_figs(qid, expand_ok(qid, answer)))
-    answer = {"hash": h, "model": MODEL, **({"usage": usage} if usage else {}), "changed": changed_by_model(qid, answer), **answer}
+    answer = {"hash": h, "model": model or MODEL, **({"usage": usage} if usage else {}), "changed": changed_by_model(qid, answer), **answer}
     save_json(out_path(MODEL_DIR, qid + ".json"), answer)
 
 
@@ -533,7 +533,7 @@ if __name__ == "__main__":
         for q in bank_ids(a.target):
             m = load_json(model_path(q))
             if m:
-                store(q, {k: v for k, v in m.items() if k not in ("hash", "model", "usage", "changed")}, m.get("hash"), m.get("usage")); print(f"{q}: synced")
+                store(q, {k: v for k, v in m.items() if k not in ("hash", "model", "usage", "changed")}, m.get("hash"), m.get("usage"), m.get("model")); print(f"{q}: synced")
     elif a.cmd == "judge-ingest":
         v = parse_json(open(a.file).read())
         save_json(out_path("judge", a.target + ".json"), v)
