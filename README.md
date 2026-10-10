@@ -116,7 +116,8 @@ tools/js/                   katex_check.mjs (the checks' KaTeX), render_items.mj
 ```
 .venv/bin/python tools/convert_draft.py dev --show     # 1 draft with flags, PNGs of the originals, figure crops
 .venv/bin/python tools/convert_model.py bundle dev     # 2 bundles for the model pass; `run dev` sends them to the API
-                                                       #   (ANTHROPIC_API_KEY); without a key, answers made by hand
+                                                       #   (key in .env), `batch-submit` / `batch-collect` at the batch
+                                                       #   rate; without a key, answers made by hand
                                                        #   are stored with `ingest <id> <file>`; `sync` re-applies the
                                                        #   draft's layout (align / indent / gap) to stored answers
 .venv/bin/python tools/convert_check.py dev            # 3 text-layer, KaTeX, number and structure checks

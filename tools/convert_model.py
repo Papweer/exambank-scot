@@ -1,23 +1,46 @@
 """Phase 4, step 2: the model pass (and step 3's judge).
 
   python tools/convert_model.py bundle dev          write tools/convert/items/<id>.json (draft + text layer + image paths)
-  python tools/convert_model.py run dev             send every bundle without a cached answer to the API
-                                                    (ANTHROPIC_API_KEY; model from CONVERT_MODEL, default claude-opus-5-5)
+  python tools/convert_model.py run dev             send every bundle without a cached answer to the API, one call each
+  python tools/convert_model.py batch-submit dev    the same through the Message Batches API (half price, asynchronous);
+  python tools/convert_model.py batch-collect       store the answers of every submitted batch that has finished
   python tools/convert_model.py judge dev           the judge: original PNGs against the renders in tools/convert/render/
   python tools/convert_model.py ingest <id> <file>  store a hand-run answer (the same JSON the API would return)
   python tools/convert_model.py judge-ingest <id> <file>   store a hand-run judge verdict
 
 One item = one question with all its pieces and marking rows (a part's marking row is the part's context, so they
 travel together). Answers are cached in tools/convert/model/<id>.json keyed by a hash of the bundle, so a re-run only
-redoes items whose draft or prompt changed. Without an API key, `run` prints the bundles that need answers; a session
-of Claude Code can then produce them with the same prompt and store them with `ingest`.
+redoes items whose draft or prompt changed. A piece or row the model answers "ok" is taken from the draft. Without an
+API key, `run` prints the bundles that need answers; a session of Claude Code can then produce them with the same
+prompt and store them with `ingest`.
+
+The key comes from ANTHROPIC_API_KEY or from .env in the project root (a `NAME=VALUE` line, or the bare key); the
+model from CONVERT_MODEL (default claude-opus-5-5). Every stored answer records the tokens it cost ("usage").
 """
 import argparse, base64, hashlib, json, os, re, sys, time, urllib.request
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from common import TOOLS_DIR, load_json, save_json
+from common import ROOT, TOOLS_DIR, load_json, save_json
 from convert_common import CONVERT_DIR, bank_ids, block_text, load_draft, load_model, out_path, walk
 
 PROMPT = open(os.path.join(TOOLS_DIR, "convert_prompt.md")).read()
+API = "https://api.anthropic.com/v1"
+
+
+def load_env():
+    """ANTHROPIC_API_KEY from .env when the environment lacks it; the key itself is never printed"""
+    path = os.path.join(ROOT, ".env")
+    if os.environ.get("ANTHROPIC_API_KEY") or not os.path.exists(path):
+        return
+    for line in open(path):
+        line = line.strip()
+        if "=" in line and not line.startswith("#"):
+            k, v = line.split("=", 1)
+            os.environ.setdefault(k.strip(), v.strip().strip("'\""))
+        elif line.startswith("sk-ant-"):
+            os.environ.setdefault("ANTHROPIC_API_KEY", line)
+
+
+load_env()
 JUDGE_PROMPT = """You are checking a conversion of an SQA Higher Physics exam question from PDF to text. You see two images: the
 ORIGINAL (rendered from the PDF) and the CONVERSION (the text version rendered in a browser; layout, fonts, line
 breaks and figure sizes may differ, that is expected). Compare the CONTENT only: every number, symbol, unit, word,
@@ -69,23 +92,52 @@ def image_block(path):
     return {"type": "image", "source": {"type": "base64", "media_type": "image/png", "data": base64.b64encode(open(path, "rb").read()).decode()}}
 
 
-def call_api(system, content, max_tokens=16000):
+def api(path, body=None, method=None, raw=False):
+    """one request to the API (the key from the environment); 429 / 5xx retried"""
     key = os.environ.get("ANTHROPIC_API_KEY")
     if not key:
-        return None
-    req = urllib.request.Request("https://api.anthropic.com/v1/messages", method="POST", headers={
+        raise SystemExit("no ANTHROPIC_API_KEY (environment or .env)")
+    url = path if path.startswith("http") else API + path
+    req = urllib.request.Request(url, method=method or ("POST" if body is not None else "GET"), headers={
         "x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json"})
-    body = {"model": MODEL, "max_tokens": max_tokens, "temperature": 0, "system": system,
-            "messages": [{"role": "user", "content": content}]}
     for attempt in range(4):
         try:
-            with urllib.request.urlopen(req, json.dumps(body).encode(), timeout=600) as r:
-                data = json.load(r)
-            return "".join(c.get("text", "") for c in data["content"])
+            with urllib.request.urlopen(req, json.dumps(body).encode() if body is not None else None, timeout=600) as r:
+                return r.read().decode() if raw else json.load(r)
         except urllib.error.HTTPError as ex:
-            if ex.code in (429, 529, 500) and attempt < 3:
+            if ex.code in (429, 529, 500, 502, 503) and attempt < 3:
                 time.sleep(10 * (attempt + 1)); continue
-            raise
+            raise SystemExit(f"API error {ex.code}: {ex.read().decode()[:300]}")
+
+
+def params(system, content, max_tokens=16000):
+    """the request body of one call; the system prompt is cached across calls"""
+    return {"model": MODEL, "max_tokens": max_tokens,
+            "system": [{"type": "text", "text": system, "cache_control": {"type": "ephemeral"}}],
+            "messages": [{"role": "user", "content": content}]}
+
+
+def usage_of(message):
+    u = message.get("usage", {})
+    return {k: u.get(k, 0) for k in ("input_tokens", "cache_creation_input_tokens", "cache_read_input_tokens", "output_tokens")}
+
+
+def call_api(system, content, max_tokens=16000):
+    """-> (text, usage), or None without a key"""
+    if not os.environ.get("ANTHROPIC_API_KEY"):
+        return None
+    data = api("/messages", params(system, content, max_tokens))
+    return "".join(c.get("text", "") for c in data["content"]), usage_of(data)
+
+
+def fmt_usage(u):
+    return f"in {u['input_tokens'] + u['cache_creation_input_tokens'] + u['cache_read_input_tokens']} (cached {u['cache_read_input_tokens']}) out {u['output_tokens']}"
+
+
+def add_usage(total, u):
+    for k, v in u.items():
+        total[k] = total.get(k, 0) + v
+    return total
 
 
 def parse_json(text):
@@ -111,16 +163,71 @@ def run(ids, force=False):
         for b in todo:
             print(f"  tools/convert/items/{b['id']}.json")
         return
+    total = {}
     for b in todo:
         t = time.time()
-        text = call_api(PROMPT, user_message(b))
+        text, usage = call_api(PROMPT, user_message(b))
+        add_usage(total, usage)
         try:
             answer = parse_json(text)
         except json.JSONDecodeError:
             save_json(out_path("model", b["id"] + ".raw.txt"), {"text": text})
-            print(f"{b['id']}: not JSON (saved raw)"); continue
-        store(b["id"], answer, b["hash"])
-        print(f"{b['id']}: done in {time.time() - t:.0f}s")
+            print(f"{b['id']}: not JSON (saved raw), {fmt_usage(usage)}"); continue
+        store(b["id"], answer, b["hash"], usage)
+        print(f"{b['id']}: done in {time.time() - t:.0f}s, {fmt_usage(usage)}")
+    print(f"total for {len(todo)}: {fmt_usage(total)}")
+
+
+BATCH_DIR = os.path.join(CONVERT_DIR, "batches")
+
+
+def batch_submit(ids, force=False):
+    """one Message Batches request for every bundle without a current answer; the batch id is kept in
+    tools/convert/batches/<batch id>.json with the hashes, for batch_collect"""
+    reqs, hashes = [], {}
+    for qid in ids:
+        b = bundle(qid)
+        cached = load_json(os.path.join(CONVERT_DIR, "model", qid + ".json"))
+        if cached and cached.get("hash") == b["hash"] and not force:
+            continue
+        reqs.append({"custom_id": qid, "params": params(PROMPT, user_message(b))})
+        hashes[qid] = b["hash"]
+    if not reqs:
+        print("nothing to send"); return
+    data = api("/messages/batches", {"requests": reqs})
+    save_json(os.path.join(BATCH_DIR, data["id"] + ".json"), {"id": data["id"], "hashes": hashes, "status": data["processing_status"]})
+    print(f"batch {data['id']}: {len(reqs)} requests submitted ({data['processing_status']})")
+
+
+def batch_collect():
+    """store the answers of every batch that has finished; a batch stays listed until it has"""
+    for fn in sorted(os.listdir(BATCH_DIR)) if os.path.isdir(BATCH_DIR) else []:
+        rec = load_json(os.path.join(BATCH_DIR, fn))
+        if rec.get("status") == "ended":
+            continue
+        data = api(f"/messages/batches/{rec['id']}")
+        counts = data.get("request_counts", {})
+        print(f"batch {rec['id']}: {data['processing_status']} {counts}")
+        if data["processing_status"] != "ended":
+            continue
+        total = {}
+        for line in api(data["results_url"], raw=True).splitlines():
+            r = json.loads(line)
+            qid, res = r["custom_id"], r["result"]
+            if res["type"] != "succeeded":
+                print(f"  {qid}: {res['type']} {json.dumps(res.get('error', ''))[:120]}"); continue
+            msg = res["message"]
+            text, usage = "".join(c.get("text", "") for c in msg["content"]), usage_of(msg)
+            add_usage(total, usage)
+            try:
+                answer = parse_json(text)
+            except json.JSONDecodeError:
+                save_json(out_path("model", qid + ".raw.txt"), {"text": text}); print(f"  {qid}: not JSON (saved raw)"); continue
+            store(qid, answer, rec["hashes"].get(qid), usage)
+            print(f"  {qid}: stored, {fmt_usage(usage)}")
+        rec["status"] = "ended"
+        save_json(os.path.join(BATCH_DIR, fn), rec)
+        print(f"  total: {fmt_usage(total)}")
 
 
 def sync_styles(draft_p, model_p):
@@ -262,10 +369,24 @@ def drop_stale_figs(qid, answer):
     return answer
 
 
-def store(qid, answer, h=None):
+def expand_ok(qid, answer):
+    """a piece or marking row the model answered "ok" is the draft's"""
+    d = load_draft(qid)
+    if not d:
+        return answer
+    for name, p in list(answer.get("pieces", {}).items()):
+        if p == "ok" and name in d["pieces"]:
+            answer["pieces"][name] = {"blocks": d["pieces"][name]["blocks"]}
+    for name, r in list(answer.get("ms", {}).items()):
+        if r == "ok" and name in d["ms"]:
+            answer["ms"][name] = {k: d["ms"][name][k] for k in ("answer", "mark", "guidance", "colw") if k in d["ms"][name]}
+    return answer
+
+
+def store(qid, answer, h=None, usage=None):
     if h is None:
         h = load_json(os.path.join(CONVERT_DIR, "items", qid + ".json"), {}).get("hash")
-    answer = {"hash": h, "model": MODEL, **sync_layout(qid, drop_stale_figs(qid, answer))}
+    answer = {"hash": h, "model": MODEL, **({"usage": usage} if usage else {}), **sync_layout(qid, drop_stale_figs(qid, expand_ok(qid, answer)))}
     save_json(out_path("model", qid + ".json"), answer)
 
 
@@ -299,19 +420,20 @@ def judge_one(orig_pngs, render_png):
     for png in orig_pngs:
         content.append(image_block(os.path.join(CONVERT_DIR, png)))
     content += [{"type": "text", "text": "CONVERSION:"}, image_block(render_png), {"type": "text", "text": "JSON verdict:"}]
-    text = call_api(JUDGE_PROMPT, content, max_tokens=2000)
-    if text is None:
+    got = call_api(JUDGE_PROMPT, content, max_tokens=2000)
+    if got is None:
         return None
+    text, usage = got
     try:
-        return parse_json(text)
+        return {**parse_json(text), "usage": usage}
     except json.JSONDecodeError:
-        return {"verdict": "differs", "differences": ["judge answer was not JSON: " + text[:200]]}
+        return {"verdict": "differs", "differences": ["judge answer was not JSON: " + text[:200]], "usage": usage}
 
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("cmd", choices=["bundle", "run", "judge", "ingest", "judge-ingest", "sync", "agent-prompt", "ingest-dir", "judge-ingest-dir"])
-    ap.add_argument("target", help="dev | old | test | all | full | a question id")
+    ap.add_argument("cmd", choices=["bundle", "run", "batch-submit", "batch-collect", "judge", "ingest", "judge-ingest", "sync", "agent-prompt", "ingest-dir", "judge-ingest-dir"])
+    ap.add_argument("target", nargs="?", help="dev | old | test | all | full | a question id")
     ap.add_argument("file", nargs="?", help="ingest: the answer JSON file; agent-prompt / *-dir: the directory the agents write to")
     ap.add_argument("--force", action="store_true")
     ap.add_argument("--judge", action="store_true", help="agent-prompt: the judge's prompt instead of the model pass's")
@@ -338,6 +460,10 @@ if __name__ == "__main__":
             b = bundle(q); print(f"{q}: {len(b['pieces'])} pieces, {len(b['ms'])} rows, hash {b['hash']}")
     elif a.cmd == "run":
         run(bank_ids(a.target), a.force)
+    elif a.cmd == "batch-submit":
+        batch_submit(bank_ids(a.target), a.force)
+    elif a.cmd == "batch-collect":
+        batch_collect()
     elif a.cmd == "judge":
         if not os.environ.get("ANTHROPIC_API_KEY"):
             raise SystemExit("judge needs ANTHROPIC_API_KEY (or run the judge prompt by hand and save tools/convert/judge/<id>.json)")
@@ -349,7 +475,7 @@ if __name__ == "__main__":
         for q in bank_ids(a.target):
             m = load_model(q)
             if m:
-                store(q, {k: v for k, v in m.items() if k not in ("hash", "model")}, m.get("hash")); print(f"{q}: synced")
+                store(q, {k: v for k, v in m.items() if k not in ("hash", "model", "usage")}, m.get("hash"), m.get("usage")); print(f"{q}: synced")
     elif a.cmd == "judge-ingest":
         v = parse_json(open(a.file).read())
         save_json(out_path("judge", a.target + ".json"), v)
