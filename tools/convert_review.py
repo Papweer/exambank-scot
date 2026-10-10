@@ -9,6 +9,8 @@ Serves the repository and the review API:
   GET  /api/crop?src=&page=&box=    a PNG of a box of a page of a source PDF (truth figures are boxes, not files)
   POST /api/review                  {id, status: approved|rejected|open, note} -> tools/convert/review.json; an
                                     approval marks the truth file "confirmed" (rejection sets it back to "checked")
+  POST /api/truth                   {id, kind: piece|ms, name, value} -> replaces that piece's blocks (value: a block
+                                    list) or that row (value: {answer, mark, guidance}) in the truth file
 """
 import json, os, sys
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -122,6 +124,22 @@ class Handler(SimpleHTTPRequestHandler):
             if t:                                              # the user's verdict on the truth file
                 t["status"] = "confirmed" if status == "approved" else "checked"
                 save_json(os.path.join(TRUTH_DIR, qid + ".json"), t)
+            return self.send_json({"ok": True})
+        if u.path == "/api/truth":
+            qid, kind, name, value = data["id"], data["kind"], data["name"], data["value"]
+            t = load_truth(qid)
+            if not t:
+                return self.send_json({"ok": False, "error": "no truth file"}, 404)
+            if kind == "piece":
+                if not isinstance(value, list):
+                    return self.send_json({"ok": False, "error": "a piece is a list of blocks"}, 400)
+                t["pieces"].setdefault(name, {})["blocks"] = value
+            else:
+                if not isinstance(value, dict) or not {"answer", "guidance"} <= set(value):
+                    return self.send_json({"ok": False, "error": "a row is {answer, mark, guidance}"}, 400)
+                t["ms"][name] = {"answer": value["answer"], "mark": value.get("mark"), "guidance": value["guidance"]}
+            t.setdefault("edits", []).append(f"{kind} {name}")
+            save_json(os.path.join(TRUTH_DIR, qid + ".json"), t)
             return self.send_json({"ok": True})
         self.send_error(404)
 

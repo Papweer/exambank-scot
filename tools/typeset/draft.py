@@ -1,0 +1,427 @@
+"""The draft of one question in the block format of convert_common.py, built from the stages of the typeset package
+(docs/draft_redesign.md): profile -> page model -> piece (cleaned) -> layout (tables, figures, flow) -> blocks.
+
+A marking row is a piece of the scheme's table: its columns are cut by the table's vertical rules and named by the
+header row printed on the page ("Expected response", "Max mark", "Additional guidance"); each column is drafted as a
+piece of its own, set in the column's box."""
+import collections, os, re, sys
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+import pymupdf
+from common import load_pdf, save_json, load_json, SITE_DIR
+from convert_common import CONVERT_DIR, item_spec, out_path, walk
+from typeset.piece import Piece, PLine
+from typeset.layout import layout, FLOW_TOL, cuts, overlap
+from typeset.lines import page_lines
+from typeset import text as T
+from typeset.text import Column
+
+PNG_DPI = 110
+FIG_PAD = 3            # pt of room round a figure's drawing and labels (strokes, arrow heads reach past the geometry)
+
+
+class Flags:
+    def __init__(self):
+        self.items = []
+
+    def add(self, code, note=""):
+        self.items.append({"code": code, "note": note})
+
+
+# ---------------------------------------------------------------- columns
+def column_of(piece, lines):
+    """the column the flow lines are set in: their common left edge, and the right edge the column's lines reach
+    on the page (lines of the page that start at that edge)"""
+    if not lines:
+        return Column(0, piece.W)
+    left = min(l.x0 for l in lines)
+    right = max(l.x1 for l in lines)
+    for reg in piece.regions:
+        rect = pymupdf.Rect(reg["rect"])
+        for l in page_lines(piece.src, reg["page"])[0]:
+            if abs(l.x0 - left) <= FLOW_TOL and rect.x0 - 1 <= l.x0 and l.x1 <= rect.x1 + 1:
+                right = max(right, l.x1)
+    return Column(left, right)
+
+
+# ---------------------------------------------------------------- figures
+def fig_block(piece, region, renderer, fig_dir, name, n, column):
+    box = region.box
+    page = load_pdf(piece.src)[region.page]
+    box = pymupdf.Rect(box.x0 - FIG_PAD, box.y0 - FIG_PAD, box.x1 + FIG_PAD, box.y1 + FIG_PAD) & page.rect
+    fn = f"{name}-{n}.svgz"
+    if renderer is not None:
+        mine = {id(g) for l in region.lines for g in l.glyphs}
+        whiteouts = [pymupdf.Rect(g.x0, g.top, g.x1, g.bottom) for l in piece.lines if l.page == region.page
+                     for g in l.glyphs if id(g) not in mine and not g.is_space]
+        renderer.write(piece.src, page, box, whiteouts, os.path.join(fig_dir, fn))
+    mid = (box.x0 + box.x1) / 2
+    al = "left"
+    if column is not None and column.right - column.left > 0:
+        cm = (column.left + column.right) / 2
+        if abs(mid - cm) <= 0.05 * (column.right - column.left):
+            al = "center"
+        elif box.x0 - column.left > column.right - box.x1:
+            al = "right"
+    return {"t": "fig", "file": fn, "w": round(box.width, 2), "h": round(box.height, 2), "page": region.page,
+            "box": [round(v, 1) for v in box], "align": al}
+
+
+# ---------------------------------------------------------------- tables
+def table_block(piece, t, prof, letters):
+    xs, ys = t.cells
+    rows = []
+    cell_lines = collections.defaultdict(list)
+    for l in t.lines:
+        cx, cy = (l.x0 + l.x1) / 2, (l.top + l.bottom) / 2
+        ci = max((i for i, x in enumerate(xs) if x <= cx), default=0)
+        ri = max((i for i, y in enumerate(ys) if y <= cy), default=0)
+        cell_lines[(min(ri, len(ys) - 2), min(ci, len(xs) - 2))].append(l)
+    under, over = piece.under, piece.over
+    for ri in range(len(ys) - 1):
+        row = []
+        for ci in range(len(xs) - 1):
+            ls = T.merge_rows(cell_lines.get((ri, ci), []))
+            if not ls:
+                row.append([]); continue
+            # the cell's own box: text centred in it is centred
+            pad = min(l.x0 for l in ls) - xs[ci]
+            col = Column(xs[ci] + min(pad, xs[ci + 1] - max(l.x1 for l in ls)), xs[ci + 1] - min(pad, xs[ci + 1] - max(l.x1 for l in ls)))
+            col = Column(xs[ci], xs[ci + 1])
+            blocks = T.paragraph_blocks(ls, col, prof, under, over, piece.bars)
+            for b in blocks:
+                b.pop("indent", None)
+                inner = Column(xs[ci], xs[ci + 1])
+                lm = min(l.x0 for l in ls) - xs[ci]; rm = xs[ci + 1] - max(l.x1 for l in ls)
+                if abs(lm - rm) <= 2 * ls[0].glyphs[0].space and lm > 2 * ls[0].glyphs[0].space:
+                    b["align"] = "center"
+                elif rm < lm and lm > 3 * ls[0].glyphs[0].space:
+                    b["align"] = "right"
+                else:
+                    b.pop("align", None)
+            row.append(blocks)
+        if letters:
+            letter = letters.get(ri)
+            row = [[{"t": "p", "runs": [{"s": letter}]}] if letter else []] + row
+        if any(row):
+            rows.append(row)
+    # the open corner of a "which row" table: no rules round its top-left cell
+    if rows and letters and not rows[0][0] and not rows[0][1:2] == [[]]:
+        rows[0][0] = None
+    colw = [round(xs[i + 1] - xs[i], 1) for i in range(len(xs) - 1)]
+    if letters:
+        colw = [round(xs[0] - min(l.x0 for l in letters_lines(letters, piece)) + 6, 1) if letters else 0] + colw
+    return {"t": "table", "rows": rows, "colw": colw, "rowh": [round(ys[i + 1] - ys[i], 1) for i in range(len(ys) - 1)],
+            "page": t.page, "box": [round(v, 1) for v in t.box]}
+
+
+def letters_lines(letters, piece):
+    return [l for l in piece.lines if l.text in letters.values()] or [piece.lines[0]]
+
+
+def table_letters(piece, t, flow):
+    """option letters set left of a table's rows ("which row" questions) -> {row index: letter}, their lines"""
+    xs, ys = t.cells
+    out, used = {}, []
+    for l in piece.lines:
+        if id(l) not in flow or l.text not in T.OPTION_LETTERS or l.x1 > xs[0] + 1 or l.page != t.page:
+            continue
+        cy = (l.top + l.bottom) / 2
+        ri = max((i for i, y in enumerate(ys) if y <= cy), default=None)
+        if ri is not None and ri < len(ys) - 1:
+            out[ri] = l.text; used.append(l)
+    return out, used
+
+
+# ---------------------------------------------------------------- a piece
+def piece_blocks(piece, renderer, fig_dir, name, flags, mcq=False, column=None):
+    tables, figures, flow, rules = layout(piece)
+    piece.under = {id(g) for s in piece.shapes if rules.get(id(s)) == "underline" for l in piece.lines for g in l.glyphs
+                   if g.page == s.page and g.oy - 0.5 <= (s.y0 + s.y1) / 2 <= g.bottom + 0.5 and overlap(g.x0, g.x1, s.x0, s.x1) > 0.5 * g.w}
+    piece.over = {id(g) for s in piece.shapes if rules.get(id(s)) == "overline" for l in piece.lines for g in l.glyphs
+                  if g.page == s.page and g.top - 0.5 <= (s.y0 + s.y1) / 2 < g.oy and overlap(g.x0, g.x1, s.x0, s.x1) > 0.5 * g.w}
+    piece.bars = [s for s in piece.shapes if rules.get(id(s)) == "fraction"]
+    for b in piece.bars:
+        y = (b.y0 + b.y1) / 2
+        for l in piece.lines:
+            if l.page == b.page and overlap(l.x0, l.x1, b.x0, b.x1) > 0 and l.top - l.size <= y <= l.bottom + l.size:
+                l.tags.add("frac")
+    prof = piece.prof
+    flow_lines = T.merge_rows([l for l in piece.lines if id(l) in flow])
+    col = column or column_of(piece, flow_lines)
+    # elements in reading order: (region, y, kind, item)
+    elems = []
+    letter_lines = set()
+    for t in tables:
+        letters, used = table_letters(piece, t, flow) if mcq else ({}, [])
+        letter_lines |= {id(l) for l in used}
+        elems.append((reg_index(piece, t.page, t.box.y0), t.box.y0, "table", (t, letters)))
+    opt_figs = option_figures(piece, figures, flow_lines) if mcq else None
+    if opt_figs:
+        figs_in_opts = {id(f) for _, f in opt_figs}
+        letter_lines |= {id(l) for l, _ in opt_figs}
+        y0 = min(f.box.y0 for _, f in opt_figs)
+        elems.append((reg_index(piece, opt_figs[0][1].page, y0), y0, "optfigs", opt_figs))
+        figures = [f for f in figures if id(f) not in figs_in_opts]
+    for f in figures:
+        elems.append((reg_index(piece, f.page, f.box.y0), f.box.y0, "fig", f))
+    for l in flow_lines:
+        if id(l) not in letter_lines and not any(id(x) in letter_lines for x in [l]):
+            elems.append((l.region, l.oy, "line", l))
+    elems.sort(key=lambda e: (e[0], e[1]))
+    blocks, buf, nfig = [], [], 0
+    def flush():
+        if buf:
+            blocks.extend(text_blocks(buf, col, prof, piece, mcq, flags))
+            buf.clear()
+    for _, _, kind, it in elems:
+        if kind == "line":
+            if it.text in T.OPTION_LETTERS and mcq and False:
+                continue
+            buf.append(it); continue
+        flush()
+        if kind == "fig":
+            blocks.append(fig_block(piece, it, renderer, fig_dir, name, nfig, col)); nfig += 1
+        elif kind == "table":
+            t, letters = it
+            blocks.append(table_block(piece, t, prof, letters))
+        elif kind == "optfigs":
+            items = []
+            for l, f in it:
+                fb = fig_block(piece, f, renderer, fig_dir, name, nfig, None); nfig += 1
+                fb["align"] = "left"
+                items.append([l.text, [fb]])
+            blocks.append({"t": "opts", "items": items})
+    flush()
+    return merge_opts(blocks)
+
+
+def reg_index(piece, page, y):
+    for i, reg in enumerate(piece.regions):
+        r = reg["rect"]
+        if reg["page"] == page and r[1] - 1 <= y <= r[3] + 1:
+            return i
+    return next((i for i, reg in enumerate(piece.regions) if reg["page"] == page), 0)
+
+
+def option_figures(piece, figures, flow_lines):
+    """multiple-choice options drawn as diagrams: letters standing alone, each nearest one figure -> [(letter line,
+    figure)] in letter order, or None. A figure holding several options' drawings is cut between the letters."""
+    letters = [l for l in flow_lines if l.text in T.OPTION_LETTERS] + \
+              [l for f in figures for l in f.lines if l.text in T.OPTION_LETTERS]
+    letters = sorted({id(l): l for l in letters}.values(), key=lambda l: l.text)
+    if [l.text for l in letters] != list(T.OPTION_LETTERS[:len(letters)]) or len(letters) < 3 or not figures:
+        return None
+    from typeset.layout import Region, components
+    # every drawn component and label goes to the letter it is nearest to, right of or below the letter
+    parts = []
+    for f in figures:
+        for comp in components(f.shapes):
+            parts.append(("s", comp))
+        for l in f.lines:
+            if l not in letters:
+                parts.append(("l", l))
+    own = {id(l): Region("figure", [], []) for l in letters}
+    def dist(box, l):
+        if box[0] < l.x0 - 2 or box[1] < l.top - 2 * l.size:
+            return 1e9                                      # a diagram sits right of and below its letter
+        return (box[0] - l.x1) + 2 * max(0, box[1] - l.bottom)
+    for kind, p in parts:
+        box = (min(s.x0 for s in p), min(s.y0 for s in p), max(s.x1 for s in p), max(s.y1 for s in p)) if kind == "s" else (p.x0, p.top, p.x1, p.bottom)
+        best = min(letters, key=lambda l: dist(box, l))
+        if dist(box, best) >= 1e9:
+            return None
+        if kind == "s":
+            own[id(best)].shapes += p
+        else:
+            own[id(best)].lines.append(p)
+    out = []
+    for l in letters:
+        r = own[id(l)]
+        if not r.shapes:
+            return None
+        r.page = r.shapes[0].page
+        out.append((l, r))
+    return out
+
+
+def merge_opts(blocks):
+    out = []
+    for b in blocks:
+        if b["t"] == "opts" and out and out[-1]["t"] == "opts" and b["items"] and \
+                T.OPTION_LETTERS.index(b["items"][0][0]) == len(out[-1]["items"]):
+            out[-1]["items"] += b["items"]
+        else:
+            out.append(b)
+    return out
+
+
+def text_blocks(lines, col, prof, piece, mcq, flags):
+    """flow lines between two figures or tables -> blocks; options when the piece is a multiple-choice question"""
+    if mcq:
+        seq = T.option_split(lines, prof)
+        if seq:
+            first_li = seq[0][0]
+            head = T.paragraph_blocks(lines[:first_li], col, prof, piece.under, piece.over, piece.bars)
+            items = []
+            for k, (li, g, letter) in enumerate(seq):
+                nxt = seq[k + 1] if k + 1 < len(seq) else None
+                # the option's text: from right after its letter to the next letter (same line or a later one)
+                parts = []
+                for lj in range(li, (nxt[0] if nxt else len(lines) - 1) + 1):
+                    l = lines[lj]
+                    keep = [(gg, lvl) for gg, lvl in l.items if (lj > li or gg.x0 > g.x1) and
+                            not (nxt and lj == nxt[0] and gg.x0 >= nxt[1].x0) and not (nxt and lj > nxt[0])]
+                    if lj == li and nxt is None and lj < len(lines) - 1:
+                        pass
+                    if keep and any(not gg.is_space for gg, _ in keep):
+                        parts.append(PLine(keep, l.oy, l.size, l.page, l.region))
+                if not parts:
+                    items.append([letter, []]); continue
+                ocol = Column(min(p.x0 for p in parts), col.right)
+                items.append([letter, T.paragraph_blocks(parts, ocol, prof, piece.under, piece.over, piece.bars)])
+            return head + [{"t": "opts", "items": items}]
+    return T.paragraph_blocks(lines, col, prof, piece.under, piece.over, piece.bars)
+
+
+def layer_text(piece):
+    return " ".join("".join(g.c for g, _ in sorted(l.items, key=lambda it: it[0].x0)) for l in piece.lines)
+
+
+# ---------------------------------------------------------------- marking rows
+HEADER_NAMES = (("answer", re.compile(r"Expected|Sample|Answer|Response", re.I)), ("mark", re.compile(r"^(Max|mark|Marks?)$", re.I)),
+                ("guidance", re.compile(r"Additional|guidance|Notes", re.I)))
+
+
+def ms_columns(piece):
+    """the table's vertical rules in the row -> column edges, and which column is which, from the header words
+    printed on the row's page (else: the widest column is the answer, narrow ones right of it the marks)"""
+    vs = [s for s in piece.shapes if s.kind == "v"]
+    if not vs:
+        return None, None
+    tall = max(s.y1 - s.y0 for s in vs)
+    xs = cuts([(s.x0 + s.x1) / 2 for s in vs if s.y1 - s.y0 >= 0.5 * tall], 2.0)
+    if len(xs) < 3:
+        return None, None
+    names = {}
+    page = piece.regions[0]["page"]
+    for l in page_lines(piece.src, page)[0]:
+        for nm, pat in HEADER_NAMES:
+            if pat.search(l.text) and l.oy < piece.regions[0]["rect"][1] + 1:
+                cx = (l.x0 + l.x1) / 2
+                ci = max((i for i, x in enumerate(xs) if x <= cx), default=None)
+                if ci is not None and ci < len(xs) - 1 and nm not in names.values():
+                    names.setdefault(ci, nm)
+    if "answer" not in names.values():
+        widths = [(xs[i + 1] - xs[i], i) for i in range(len(xs) - 1)]
+        resp = max(widths)[1]
+        names = {resp: "answer"}
+        right = [i for w, i in widths if i > resp]
+        if right:
+            names[min(right, key=lambda i: xs[i + 1] - xs[i])] = "mark"
+            for i in right:
+                if i not in names:
+                    names[i] = "guidance"
+    return xs, names
+
+
+def draft_ms_row(spec, name, regions, renderer, fig_dir, flags):
+    piece = Piece(spec["ms_paper"], regions, None).clean()
+    lab = spec.get("ms_labels", {}).get(name)
+    xs, names = ms_columns(piece)
+    row = {"answer": [], "mark": None, "guidance": []}
+    if xs is None:
+        flags.add("ms-no-table", "no column rules: everything taken as the answer")
+        row["answer"] = piece_blocks(piece, renderer, fig_dir, f"ms-{name}", flags)
+        return row, layer_text(piece)
+    by_col = collections.defaultdict(list)
+    for l in piece.lines:
+        cx = (l.x0 + l.x1) / 2
+        ci = max((i for i, x in enumerate(xs) if x <= cx), default=-1)
+        by_col[ci].append(l)
+    rule_xs = xs
+    for ci, nm in names.items():
+        if nm == "mark":
+            nums = re.findall(r"\d+(?:·5)?|½", " ".join(l.text for l in by_col.get(ci, [])))
+            if nums:
+                tot = sum(0.5 if n == "½" else float(n.replace("·", ".")) for n in nums)
+                row["mark"] = int(tot) if tot == int(tot) else tot
+            continue
+        if nm not in ("answer", "guidance"):
+            continue
+        sub = Piece.__new__(Piece)
+        sub.__dict__.update(piece.__dict__)
+        sub.lines = by_col.get(ci, [])
+        x0, x1 = xs[ci], xs[ci + 1]
+        sub.shapes = [s for s in piece.shapes if x0 - 1 <= (s.x0 + s.x1) / 2 <= x1 + 1 and not (s.kind == "v" and any(abs((s.x0 + s.x1) / 2 - x) < 2 for x in rule_xs))
+                      and not (s.kind == "h" and s.x1 - s.x0 >= 0.9 * (x1 - x0))]
+        if not sub.lines:
+            continue
+        pad = min(l.x0 for l in sub.lines) - x0
+        col = Column(x0 + pad, x1 - pad)
+        row[nm] = piece_blocks(sub, renderer, fig_dir, f"ms-{name}" + ("-g" if nm == "guidance" else ""), flags, column=col)
+    row["colw"] = [round(xs[i + 1] - xs[i], 1) for i in range(len(xs) - 1)]
+    return row, layer_text(piece)
+
+
+# ---------------------------------------------------------------- the question
+def render_png(src, regions, prefix):
+    files = []
+    doc = load_pdf(src)
+    for i, reg in enumerate(regions):
+        r = pymupdf.Rect(reg["rect"])
+        if r.is_empty or r.height < 3:
+            continue
+        pix = doc[reg["page"]].get_pixmap(dpi=PNG_DPI, clip=r)
+        fn = f"{prefix}-{i}.png"
+        pix.save(fn)
+        files.append(os.path.relpath(fn, CONVERT_DIR))
+    return files
+
+
+def draft(qid, renderer=None, write=True):
+    spec = item_spec(qid)
+    fig_dir = os.path.join(CONVERT_DIR, "fig", qid)
+    png_dir = os.path.join(CONVERT_DIR, "png", qid)
+    if write:
+        os.makedirs(fig_dir, exist_ok=True); os.makedirs(png_dir, exist_ok=True)
+    else:
+        renderer = None
+    out = {"id": qid, "type": spec["type"], "paper": spec["paper"], "answer": spec["answer"], "pieces": {}, "ms": {},
+           "order": list(spec["pieces"]), "parents": spec["parents"]}
+    for name, regions in spec["pieces"].items():
+        flags = Flags()
+        if not regions:
+            out["pieces"][name] = {"blocks": [], "flags": [], "layer": "", "png": [], "heading": True}
+            continue
+        piece = Piece(spec["paper"], regions, spec).clean()
+        blocks = piece_blocks(piece, renderer, fig_dir, name, flags, mcq=spec["type"] == "mcq")
+        out["pieces"][name] = {"blocks": blocks, "flags": flags.items, "layer": layer_text(piece),
+                               "png": render_png(spec["paper"], regions, os.path.join(png_dir, name)) if write else [], "regions": regions}
+        if not blocks:
+            out["pieces"][name]["heading"] = True
+    for name, regions in spec["ms"].items():
+        flags = Flags()
+        if not regions:
+            out["ms"][name] = {"answer": [], "mark": None, "guidance": [], "flags": [], "layer": "", "png": []}
+            continue
+        row, layer = draft_ms_row(spec, name, regions, renderer, fig_dir, flags)
+        out["ms"][name] = {**row, "flags": flags.items, "layer": layer,
+                           "png": render_png(spec["ms_paper"], regions, os.path.join(png_dir, "ms-" + name)) if write else [], "regions": regions}
+    if write:
+        used = {b.get("file") for p in out["pieces"].values() for b in walk(p["blocks"])} | \
+               {b.get("file") for r in out["ms"].values() for col in ("answer", "guidance") for b in walk(r[col])}
+        for fn in os.listdir(fig_dir):
+            if fn not in used:
+                os.remove(os.path.join(fig_dir, fn))
+        save_json(out_path("draft", qid + ".json"), out)
+    return out
+
+
+_FONT_MAPS = {}
+
+
+def renderer():
+    from crops import SvgRenderer
+    if not _FONT_MAPS:
+        _FONT_MAPS.update(load_json(os.path.join(SITE_DIR, "data", "fonts.json"), {}))
+    return SvgRenderer(_FONT_MAPS)

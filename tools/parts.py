@@ -187,6 +187,37 @@ def split(segs, pages, found):
     return tree, starts
 
 
+def sub_row_cuts(regions, pages, letters):
+    """a marking row holding sub-items (A), (B)... -> one list of regions per letter, cut at the letters printed at
+    the left of the answer column (the leftmost such letters of the row, in order), or None when they are not all
+    there"""
+    found = []
+    for ri, reg in enumerate(regions):
+        for w in words_in(pages[reg["page"]]["words"], reg["rect"]):
+            t = re.sub(r"\s+", "", w[4]).strip("()")
+            if t in letters and len(re.sub(r"\s+", "", w[4])) <= 3:
+                found.append((ri, w[1], w[0], t))
+    if not found:
+        return None
+    left = min(f[2] for f in found)
+    marks = sorted((f for f in found if f[2] - left <= 2), key=lambda f: (f[0], f[1]))
+    if [f[3] for f in marks] != letters:
+        return None
+    out = []
+    for k, (ri, y, _, _) in enumerate(marks):
+        start = (ri, regions[ri]["rect"][1] if k == 0 else y - 3)
+        end = (marks[k + 1][0], marks[k + 1][1] - 3) if k + 1 < len(marks) else (len(regions) - 1, None)
+        part = []
+        for rj in range(start[0], end[0] + 1):
+            x0, y0, x1, y1 = regions[rj]["rect"]
+            top = start[1] if rj == start[0] else y0
+            bottom = end[1] if (rj == end[0] and end[1] is not None) else y1
+            if bottom - top > 3:
+                part.append({"page": regions[rj]["page"], "rect": [x0, top, x1, bottom]})
+        out.append(part)
+    return out
+
+
 def detect(paper):
     pages, ms_pages = load_words(paper), load_words(paper[:-len("paper")] + "ms")
     ms_index = load_ms_index(paper)
@@ -231,17 +262,20 @@ def detect(paper):
                 ms_rows[p["label"]] = ms_rows.pop(p["parent"])
                 if p["parent"] in ms_lab:
                     ms_lab[p["label"]] = ms_lab.pop(p["parent"])
-        # (A)-(D) sub-items are kept as parts only when the scheme marks each of them separately
+        # (A)-(D) sub-items are always parts of their own. A scheme that marks them inside the parent's row prints
+        # their letters at the left of its answer column: the row is cut there. Without such letters the row stays
+        # whole, under the parent.
         caps = [p for p in tree if re.search(r"\.[A-D]$", p["label"])]
         for parent in {p["parent"] for p in caps}:
             group = [p for p in caps if p["parent"] == parent]
-            if not all(p["label"] in ms_rows for p in group):
-                par = next(x for x in tree if x["label"] == parent)
-                par["regions"] = par["regions"] + [r for p in group for r in p["regions"]]
-                par.pop("intro_only", None)
-                tree = [x for x in tree if x not in group]
-                for p in group:
-                    ms_rows.pop(p["label"], None); ms_lab.pop(p["label"], None)
+            if all(p["label"] in ms_rows for p in group) or parent not in ms_rows:
+                continue
+            cut = sub_row_cuts(ms_rows[parent], ms_pages, [p["label"][-1] for p in group])
+            if cut:
+                for p, regions in zip(group, cut):
+                    ms_rows[p["label"]] = regions
+                ms_rows.pop(parent)
+                ms_lab.pop(parent, None)
         out[qkey] = {"stem": stem, "ms": ms_rows, "ms_lab": ms_lab,
                      "parts": [{"label": p["label"], "parent": p["parent"], "regions": p["regions"],
                                 "lab": {"page": segs[p["seg"]]["page"], "rect": p["box"][:4], "text": p["box"][4]} if p["box"] else None}

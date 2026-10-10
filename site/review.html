@@ -45,6 +45,10 @@
   .bar button { font: inherit; padding: .3rem .8rem; }
   .bar .status { font-weight: 600; min-width: 6em; }
   kbd { font: 11px/1 monospace; border: 1px solid #bbb; border-bottom-width: 2px; border-radius: 3px; padding: 1px 4px; background: #fafafa; }
+  .editor textarea { width: 100%; box-sizing: border-box; font: 12px/1.35 ui-monospace, monospace; margin-top: .5rem; padding: .4rem; border: 1px solid #9bd; }
+  .editor .edbar { display: flex; gap: .5rem; align-items: center; margin-top: .3rem; }
+  .editor .msg { font-size: 12px; }
+  .piece h2 .edit { font: 11.5px system-ui, sans-serif; padding: 0 .5em; }
   pre.json { font-size: 11px; max-height: 40vh; overflow: auto; background: #f6f6f6; padding: .5rem; }
   .muted { color: var(--muted); }
 </style>
@@ -55,12 +59,11 @@
     <div class="bank"></div>
     <div class="count" id="count"></div>
     <ul id="list"></ul>
-    <p class="muted" style="font-size:11.5px"><kbd>j</kbd>/<kbd>k</kbd> next/previous · <kbd>a</kbd> approve · <kbd>r</kbd> reject · <kbd>o</kbd> reopen · <kbd>n</kbd> note · <kbd>s</kbd> truth/draft</p>
-    <p class="muted" style="font-size:11.5px">Approving confirms the truth file: it is then the reference the draft is scored against. Reject with a note saying what is wrong.</p>
+    <p class="muted" style="font-size:11.5px"><kbd>j</kbd>/<kbd>k</kbd> next/previous · <kbd>a</kbd> approve · <kbd>r</kbd> reject · <kbd>o</kbd> reopen · <kbd>n</kbd> note · <kbd>e</kbd> edit the first piece</p>
+    <p class="muted" style="font-size:11.5px">Each question shows the original beside the truth: the exact conversion the draft is scored against. Edit a piece or row where the truth is wrong (the preview follows your typing; Save writes the truth file), then approve. Reject with a note when you would rather it was fixed for you.</p>
   </nav>
   <main>
-    <div class="head"><h1 id="title">—</h1><span id="meta" class="muted"></span>
-      <span class="src"><label><input type="radio" name="src" value="truth" checked> truth</label><label><input type="radio" name="src" value="draft"> draft</label><label><input type="checkbox" id="showjson"> json</label><label><input type="checkbox" id="showdiff"> diff truth→draft</label></span></div>
+    <div class="head"><h1 id="title">—</h1><span id="meta" class="muted"></span></div>
     <div id="notes"></div>
     <div id="body"></div>
   </main>
@@ -75,9 +78,6 @@ import { esc } from "./js/util.js";
 document.head.insertAdjacentHTML("beforeend", `<style>${fontCss("fonts/")}${CONTENT_CSS}</style>`);
 const $ = s => document.querySelector(s);
 let bank = location.hash.match(/bank=(\w+)/)?.[1] || "truth_dev", items = [], cur = 0, data = null;
-let src = location.hash.match(/src=(\w+)/)?.[1] || "truth";
-const srcRadio = () => document.querySelector(`input[name=src][value="${src}"]`);
-if (srcRadio()) srcRadio().checked = true;
 
 async function loadList() {
   items = await (await fetch(`/api/items?bank=${bank}`)).json();
@@ -89,7 +89,7 @@ async function loadList() {
 }
 function renderList() {
   const done = items.filter(it => it.status === "approved").length;
-  $("#count").textContent = `${done} of ${items.length} confirmed`;
+  $("#count").textContent = `${done} of ${items.length} approved`;
   $("#list").innerHTML = items.map((it, i) =>
     `<li class="${i === cur ? "cur" : ""}" data-i="${i}"><span class="dot ${it.status}"></span><span>${esc(it.id.replace(/_paper|_higher/g, ""))}</span><span class="muted" style="margin-left:auto">${it.truth ? "" : "no truth"}</span></li>`).join("");
   $("#list li.cur")?.scrollIntoView({ block: "nearest" });
@@ -99,88 +99,87 @@ const msLabel = (d, name) => {
   const num = d.id.match(/q(\d+)$/)[1];
   return name === "q" ? `${num}.` : `${num}. ` + name.split(".").map(x => `(${x})`).join(" ");
 };
-/** a figure: the draft's crop file when the draft is shown, else (truth) the box cropped from the PDF */
-const figHtml = (qid, pdf) => (b, k) => {
+/** a truth figure is a box of the page: cropped from the PDF */
+const figHtml = pdf => (b, k) => {
   const al = b.align === "center" ? " center" : b.align === "right" ? " right" : "";
-  if (src === "draft" && b.file) {
-    return `<div class="seg cfig${al}" style="width:${(b.w * k).toFixed(1)}px;max-width:100%"><div class="svg" data-src="/tools/convert/fig/${esc(qid)}/${esc(b.file)}" style="aspect-ratio:${b.w}/${b.h}"></div></div>`;
-  }
   if (!b.box) return `<p class="muted">[figure without a box]</p>`;
   const w = b.box[2] - b.box[0];
   return `<div class="seg cfig${al}" style="width:${(w * k).toFixed(1)}px;max-width:100%"><img class="crop" src="/api/crop?src=${pdf}&page=${b.page}&box=${b.box.join(",")}"></div>`;
 };
-const pct = v => v == null ? "–" : (v * 100).toFixed(0);
-function scoreHtml(s) {
-  if (!s) return "";
-  const keys = ["text", "spaces", "style", "breaks", "maths", "figures", "align"];
-  return `<span class="score">draft vs truth: ${keys.filter(k => s[k] != null).map(k => `${k} <b class="${s[k] < 0.95 ? "low" : ""}">${pct(s[k])}</b>`).join(" · ")}</span>`;
-}
+const ctxFor = pdf => ({ k: 14.5 / 11, figHtml: figHtml(pdf) });
+const pick = x => x && { answer: x.answer || [], mark: x.mark ?? null, guidance: x.guidance || [] };
 
-function diffLines(a, b) {
-  const n = a.length, m = b.length, dp = Array.from({ length: n + 1 }, () => new Uint16Array(m + 1));
-  for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) dp[i][j] = a[i] === b[j] ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1]);
-  const out = []; let i = 0, j = 0;
-  while (i < n && j < m) {
-    if (a[i] === b[j]) { out.push([" ", a[i]]); i++; j++; }
-    else if (dp[i + 1][j] >= dp[i][j + 1]) { out.push(["-", a[i]]); i++; }
-    else { out.push(["+", b[j]]); j++; }
+/** the converted side of a section: a piece's blocks, or a marking row */
+function renderConv(sec) {
+  const d = data.draft, t = data.truth;
+  const { kind, name } = sec.dataset;
+  const conv = sec.querySelector(".conv");
+  if (kind === "piece") conv.innerHTML = blocksHtml(t?.pieces?.[name]?.blocks ?? [], ctxFor(d.paper));
+  else {
+    const row = t?.ms?.[name] ? { ...t.ms[name], colw: t.ms[name].colw ?? d.ms[name]?.colw } : { answer: [], guidance: [], mark: null };
+    conv.innerHTML = msRowHtml(row, ctxFor(d.paper.replace(/_paper$/, "_ms")), msLabel(d, name), sec.dataset.header === "1");
   }
-  while (i < n) out.push(["-", a[i++]]); while (j < m) out.push(["+", b[j++]]);
-  return out;
+  hydrateSvgs(conv); fitMath(conv);
 }
-function diffHtml(a, b) {
-  const strip = o => JSON.parse(JSON.stringify(o ?? null, (k, v) => ["raw", "page", "box", "file", "w", "h"].includes(k) ? undefined :
-    (v && typeof v === "object" && !Array.isArray(v)) ? Object.fromEntries(Object.keys(v).sort().map(x => [x, v[x]])) : v));
-  const lines = diffLines(JSON.stringify(strip(a), null, 1).split("\n"), JSON.stringify(strip(b), null, 1).split("\n"));
-  const keep = lines.map((l, i) => l[0] !== " " || lines.slice(Math.max(0, i - 2), i + 3).some(x => x[0] !== " "));
-  let html = "", folded = 0;
-  lines.forEach((l, i) => {
-    if (!keep[i]) { folded++; return; }
-    if (folded) { html += `<div class="fold">… ${folded} unchanged line(s)</div>`; folded = 0; }
-    html += `<div class="${l[0] === "-" ? "del" : l[0] === "+" ? "add" : ""}">${l[0]} ${esc(l[1])}</div>`;
+function value(sec) {
+  const t = data.truth, { kind, name } = sec.dataset;
+  return kind === "piece" ? (t.pieces[name]?.blocks ?? []) : pick(t.ms[name]);
+}
+function openEditor(sec) {
+  if (sec.querySelector(".editor")) return;
+  const ed = document.createElement("div");
+  ed.className = "editor";
+  ed.innerHTML = `<textarea spellcheck="false"></textarea><div class="edbar"><button class="save">Save</button><button class="cancel">Cancel</button><span class="msg muted"></span></div>`;
+  sec.append(ed);
+  const ta = ed.querySelector("textarea"), msg = ed.querySelector(".msg");
+  const original = JSON.stringify(value(sec), null, 1);
+  ta.value = original;
+  ta.style.height = Math.min(600, Math.max(140, ta.scrollHeight + 10)) + "px";
+  const { kind, name } = sec.dataset;
+  const apply = v => { if (kind === "piece") data.truth.pieces[name] = { ...(data.truth.pieces[name] || {}), blocks: v }; else data.truth.ms[name] = { ...(data.truth.ms[name] || {}), ...v }; };
+  ta.addEventListener("input", () => {                       // live preview while the JSON parses
+    try { apply(JSON.parse(ta.value)); renderConv(sec); msg.textContent = "preview (not saved)"; msg.style.color = ""; }
+    catch (e) { msg.textContent = "not valid JSON yet: " + e.message; msg.style.color = "var(--bad)"; }
   });
-  if (folded) html += `<div class="fold">… ${folded} unchanged line(s)</div>`;
-  return `<pre class="json diff">${html || "<div class=fold>identical</div>"}</pre>`;
+  ed.querySelector(".cancel").addEventListener("click", () => { apply(JSON.parse(original)); renderConv(sec); ed.remove(); });
+  ed.querySelector(".save").addEventListener("click", async () => {
+    let v;
+    try { v = JSON.parse(ta.value); } catch (e) { msg.textContent = "not valid JSON: " + e.message; return; }
+    const r = await (await fetch("/api/truth", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: items[cur].id, kind, name, value: v }) })).json();
+    if (r.ok) { apply(v); renderConv(sec); ed.remove(); } else msg.textContent = r.error;
+  });
+  ta.focus();
 }
 
 async function show(keepScroll = false) {
   const it = items[cur];
   if (!it) return;
   const scrollY = window.scrollY;
-  location.hash = `bank=${bank}&id=${it.id}${src !== "truth" ? "&src=" + src : ""}`;
+  location.hash = `bank=${bank}&id=${it.id}`;
   data = await (await fetch(`/api/item/${it.id}`)).json();
   const d = data.draft, t = data.truth;
-  const shown = src === "truth" ? t : d;
   $("#title").textContent = it.id;
-  $("#meta").textContent = d ? `${d.type}${d.answer ? " · answer " + d.answer : ""} · truth ${t ? t.status : "none"}${data.held ? " · held out" : ""}` : "no draft";
+  $("#meta").textContent = d ? `${d.type}${d.answer ? " · answer " + d.answer : ""} · truth ${t ? t.status : "none"}` : "no pieces";
   $("#status").textContent = data.review.status || "open";
   $("#note").value = data.review.note || "";
-  $("#notes").innerHTML = (t?.notes ? `<div class="notes"><b>Truth notes:</b> ${esc(t.notes)}</div>` : "") + (data.score ? `<div>${scoreHtml(data.score.all)}</div>` : "");
-  if (!d) { $("#body").innerHTML = ""; return; }
-  const ctxFor = pdf => ({ k: 14.5 / 11, figHtml: figHtml(it.id, pdf) });
-  const ms = d.paper.replace(/_paper$/, "_ms");
+  $("#notes").innerHTML = t?.notes ? `<div class="notes"><b>Notes from the truth's author:</b> ${esc(t.notes)}</div>` : "";
+  if (!d || !t) { $("#body").innerHTML = ""; return; }
   let html = "";
   for (const name of d.order) {
     const p = d.pieces[name];
-    const blocks = shown?.pieces?.[name]?.blocks ?? [];
-    html += `<section class="piece"><h2>${esc(name)} ${scoreHtml(data.score?.pieces?.[name])}</h2>
-      <div class="cols"><div class="orig">${(p.png || []).map(png).join("")}</div><div class="conv">${blocksHtml(blocks, ctxFor(d.paper))}</div></div>
-      ${$("#showjson").checked ? `<pre class="json">${esc(JSON.stringify(blocks, null, 1))}</pre>` : ""}
-      ${$("#showdiff").checked ? diffHtml(t?.pieces?.[name]?.blocks, d.pieces[name]?.blocks) : ""}</section>`;
+    if (!(p.png || []).length && !(t.pieces[name]?.blocks || []).length) continue;
+    html += `<section class="piece" data-kind="piece" data-name="${esc(name)}"><h2>${esc(name)} <button class="edit">edit</button></h2>
+      <div class="cols"><div class="orig">${(p.png || []).map(png).join("")}</div><div class="conv"></div></div></section>`;
   }
   let firstRow = true;
   for (const [name, r] of Object.entries(d.ms)) {
-    const row = shown?.ms?.[name] ? { ...shown.ms[name], colw: shown.ms[name].colw ?? r.colw } : { answer: [], guidance: [], mark: null, colw: r.colw };
-    const withHeader = firstRow; firstRow = false;
-    const pick = x => x && { answer: x.answer, mark: x.mark, guidance: x.guidance };
-    html += `<section class="piece ms"><h2>marking ${esc(name)} ${scoreHtml(data.score?.ms?.[name])}</h2>
-      <div class="cols"><div class="orig">${(r.png || []).map(png).join("")}</div><div class="conv">${msRowHtml(row, ctxFor(ms), msLabel(d, name), withHeader)}</div></div>
-      ${$("#showjson").checked ? `<pre class="json">${esc(JSON.stringify(pick(row), null, 1))}</pre>` : ""}
-      ${$("#showdiff").checked ? diffHtml(pick(t?.ms?.[name]), pick(r)) : ""}</section>`;
+    if (!(r.png || []).length && !(t.ms[name]?.answer || []).length) continue;
+    html += `<section class="piece ms" data-kind="ms" data-name="${esc(name)}" data-header="${firstRow ? 1 : 0}"><h2>marking ${esc(name)} <button class="edit">edit</button></h2>
+      <div class="cols"><div class="orig">${(r.png || []).map(png).join("")}</div><div class="conv"></div></div></section>`;
+    firstRow = false;
   }
   $("#body").innerHTML = html;
-  hydrateSvgs($("#body"));
-  fitMath($("#body"));
+  document.querySelectorAll("section.piece").forEach(sec => { renderConv(sec); sec.querySelector(".edit").addEventListener("click", () => openEditor(sec)); });
   window.scrollTo(0, keepScroll ? scrollY : 0);
 }
 async function setStatus(status) {
@@ -196,19 +195,16 @@ $("#list").addEventListener("click", e => { const li = e.target.closest("li"); i
 const banks = await (await fetch("/api/banks")).json();
 document.querySelector(".bank").innerHTML = banks.map(b => `<button data-bank="${b}">${b}</button>`).join("");
 document.querySelectorAll("[data-bank]").forEach(b => b.addEventListener("click", () => { bank = b.dataset.bank; cur = 0; loadList(); }));
-document.querySelectorAll("input[name=src]").forEach(r => r.addEventListener("change", () => { src = r.value; show(true); }));
-$("#showjson").addEventListener("change", () => show(true));
-$("#showdiff").addEventListener("change", () => show(true));
 $("#approve").addEventListener("click", () => setStatus("approved"));
 $("#reject").addEventListener("click", () => setStatus("rejected"));
 $("#reopen").addEventListener("click", () => setStatus("open"));
 $("#note").addEventListener("change", () => setStatus(items[cur].status || "open"));
 document.addEventListener("keydown", e => {
-  if (e.target.tagName === "INPUT") { if (e.key === "Escape") e.target.blur(); return; }
+  if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") { if (e.key === "Escape") e.target.blur(); return; }
   if (e.key === "j") go(1); else if (e.key === "k") go(-1);
   else if (e.key === "a") setStatus("approved"); else if (e.key === "r") setStatus("rejected"); else if (e.key === "o") setStatus("open");
   else if (e.key === "n") { $("#note").focus(); e.preventDefault(); }
-  else if (e.key === "s") { src = src === "truth" ? "draft" : "truth"; srcRadio().checked = true; show(true); }
+  else if (e.key === "e") { const sec = document.querySelector("section.piece"); if (sec) { openEditor(sec); e.preventDefault(); } }
 });
 loadList();
 </script>

@@ -9,8 +9,8 @@ carry "review": "split" until someone has looked at them."""
 import os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import PARTS_META_DIR, CATALOGUE_DIR, list_sources, load_parts_index, load_json, save_json, load_pdf, load_words, words_in
-import convert_draft
-from convert_draft import Piece, ms_columns, group_lines, line_runs, dedupe
+import draft_legacy as convert_draft
+from draft_legacy import Piece, ms_columns, group_lines, line_runs, dedupe
 
 convert_draft.FONT_MAPS.update(load_json(os.path.join(os.path.dirname(PARTS_META_DIR), "..", "site", "data", "fonts.json"), {}) or {})
 
