@@ -61,7 +61,8 @@ def paragraphs(lines, body, flags, offset, mcq=False, prev=None):
             prev = ln; i += 1
             continue
         opts = None if (opts and len(opts["items"]) >= 2) else opts
-        if re.fullmatch(r"\((\d|½|1½|2½)\)", ln["text"].strip()) and blocks and blocks[-1]["t"] in ("p", "math"):
+        only_marks = lambda b: b["t"] == "p" and re.fullmatch(r"[\s()½\d]*", "".join(r.get("s", "") for r in b["runs"])) is not None
+        if re.fullmatch(r"\((\d|½|1½|2½)\)", ln["text"].strip()) and blocks and blocks[-1]["t"] in ("p", "math") and not only_marks(blocks[-1]):
             if blocks[-1]["t"] == "p":
                 blocks[-1]["runs"].append({"s": " " + ln["text"].strip(), "b": 1})
             else:

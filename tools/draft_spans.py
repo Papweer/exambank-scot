@@ -35,7 +35,7 @@ FONT_MAPS = {}
 
 
 class Span:
-    __slots__ = ("text", "chars", "x0", "y0", "x1", "y1", "base", "size", "font", "bold", "italic", "rot", "page", "sym", "unknown", "ul", "mk", "bl")
+    __slots__ = ("text", "chars", "x0", "y0", "x1", "y1", "base", "size", "font", "bold", "italic", "rot", "page", "sym", "unknown", "ul", "ov", "mk", "bl")
 
     def __init__(self, s, line, page_no, page_map=None):
         self.x0, self.y0, self.x1, self.y1 = s["bbox"]
@@ -73,6 +73,7 @@ class Span:
         self.text = "".join(c for c, _, _ in chars)
         self.unknown = self.text.count("�")
         self.ul = []                                   # x-ranges of underlines beneath this span
+        self.ov = []                                   # x-ranges of bars drawn over the span (a letter: mean velocity)
 
     def as_mark(self):
         """an old scheme's mark at the right of the response column, set as a bold "(n)" run"""
@@ -275,7 +276,7 @@ def merge_bracket_pieces(spans, body, bars=()):
         b.text, b.chars = g["kind"], [(g["kind"], g["x0"], g["x1"])]
         b.x0, b.x1, b.base, b.size = g["x0"], g["x1"], base, body
         b.y0, b.y1 = min(s.y0 for s in g["spans"]), max(s.y1 for s in g["spans"])      # the bracket's full height
-        b.font, b.bold, b.italic, b.rot, b.page, b.sym, b.unknown, b.ul, b.mk, b.bl = t.font, False, False, False, g["page"], True, 0, [], False, False
+        b.font, b.bold, b.italic, b.rot, b.page, b.sym, b.unknown, b.ul, b.ov, b.mk, b.bl = t.font, False, False, False, g["page"], True, 0, [], [], False, False
         out.append(b)
     return out
 
@@ -287,5 +288,5 @@ def span_with_chars(template, chars):
     b.x0, b.x1 = chars[0][1], chars[-1][2]
     for k in ("y0", "y1", "base", "size", "font", "bold", "italic", "rot", "page", "sym", "unknown", "mk", "bl"):
         setattr(b, k, getattr(template, k))
-    b.ul = list(template.ul)
+    b.ul, b.ov = list(template.ul), list(template.ov)
     return b

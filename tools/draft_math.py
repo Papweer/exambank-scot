@@ -15,23 +15,22 @@ def math_like(line, in_table=False):
     words = re.findall(r"[A-Za-z]{3,}", line["text"])
     if len(words) >= 3:
         return False
+    kinds = {script_of(s, line) for s in line["spans"]} - {None}
+    stacked = kinds == {"sup", "sub"}                    # an index above another: nuclear notation, not a value with a power
     if in_table:
         text = line["text"]
-        scripts = sum(1 for s in line["spans"] if script_of(s, line))
-        bases = {round(s.base) for s in line["spans"] if script_of(s, line)}
-        return any(c in text for c in "=→≈≤≥∝") or (len(bases) >= 2 and scripts >= 2) or bool(line.get("frac"))
+        return any(c in text for c in "=→≈≤≥∝") or stacked or bool(line.get("frac"))
     text = line["text"]
     first = line["spans"][0] if line["spans"] else None
     if first is not None and not first.italic and not first.sym and re.match(r"^\s*[a-z]{2,}\b", first.text):
         return bool(line.get("frac"))
     relation = any(c in text for c in "=→≈≤≥∝")
     ops = sum(1 for s in line["spans"] if s.sym and any(c in OPERATORS for c in s.text))
-    scripts = sum(1 for s in line["spans"] if script_of(s, line))
     italics = sum(1 for s in line["spans"] if s.italic and len(s.text.strip()) <= 3)
-    bases = {round(s.base) for s in line["spans"] if script_of(s, line)}
-    stacked = len(bases) >= 2 and scripts >= 2
+    sp = sorted(line["spans"], key=lambda s: s.x0)
+    spaced = sum(1 for a, b in zip(sp, sp[1:]) if b.x0 - a.x1 > 2.5 * line["size"]) >= 2 and len(words) < 2   # values set apart along the line
     # a value such as 4·1 × 10^26 J is prose with a superscript, not maths
-    return bool(relation or stacked or (italics >= 2 and ops) or line.get("frac"))
+    return bool(relation or stacked or spaced or (italics >= 2 and ops) or line.get("frac"))
 
 
 SYMBOL_TEX = {"×": r"\times", "→": r"\rightarrow", "≈": r"\approx", "≤": r"\le", "≥": r"\ge", "±": r"\pm", "∝": r"\propto",
@@ -71,6 +70,8 @@ def tex_of_run(r):
     tex = re.sub(r"\s+", " ", "".join(out)).strip()
     for _ in range(6):
         tex = re.sub(r"\\text\{([^{}]*)\} \\text\{([^{}]*)\}", r"\\text{\1 \2}", tex)
+    if r.get("ov"):
+        tex = re.sub(r"^([A-Za-z])", r"\\bar{\1}", tex)        # the bar over the (first) letter: mean velocity
     if r.get("sup") or r.get("sub"):
         tex = re.sub(r"(?<=[A-Za-z]{2}) (?=[A-Za-z]{2})", r"\\ ", tex)      # KaTeX drops a bare space: "down slope" keeps its
         return ("^{" if r.get("sup") else "_{") + tex + "}"
@@ -215,6 +216,7 @@ def bracket_tex(tex):
     a word before a variable keeps its space ("Accept f")"""
     tex = re.sub(r"(\\text\{[^{}]*\}) (?=[A-Za-z\d(]|\\(?!quad|qquad|hspace)[A-Za-z])", r"\1\\ ", tex)   # not before a mark or a line break
     tex = re.sub(r"([A-Za-z\d})]) (\\text\{)", r"\1\\ \2", tex)                                          # "ma anywhere": the space before a word
+    tex = re.sub(r"(\\mathrm\{[^{}]*\}) (?=[A-Za-z])", r"\1\\ ", tex)                                      # "I u = 0": the gap after a roman numeral
     for l, r in BRACKET_PAIRS:
         balanced = tex.count(l) == tex.count(r)
         tex = tex.replace(l, BRACKET_TEX[l][0 if balanced else 1] + " ").replace(r, " " + BRACKET_TEX[r][0 if balanced else 1])

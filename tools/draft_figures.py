@@ -31,9 +31,12 @@ def classify_clusters(piece, flags):
             through = any(((s.base - 0.05 * s.size < h.rect.y0 < s.base + 0.3 * s.size and wordy(s)) or (prose(s) and s.y0 < h.rect.y0 < s.y1))
                           and over(s, h) and s.size >= 0.86 * piece.body for h in hs for s in piece.spans)
             # a numerator sits above the bar; a lone digit's baseline may touch it (the ½ of a formula)
-            above = any((0.15 if wordy(s) else -0.3) * s.size < h.rect.y0 - s.base < 1.4 * s.size and over(s, h) and not prose(s) for h in hs for s in piece.spans)
-            below = any(0.5 * s.size < s.base - h.rect.y1 < 2.0 * s.size and over(s, h) for h in hs for s in piece.spans)
-            if above and below and not through:
+            centred = lambda s, h: abs((s.x0 + s.x1) / 2 - (h.rect.x0 + h.rect.x1) / 2) < 0.25 * h.rect.width + 2      # a prose numerator sits centred on its bar
+            above = any((0.15 if wordy(s) else -0.3) * s.size < h.rect.y0 - s.base < 1.4 * s.size and over(s, h) and (not prose(s) or centred(s, h)) for h in hs for s in piece.spans)
+            below = any(0.5 * s.size < s.base - h.rect.y1 < 2.0 * s.size and over(s, h) and (not prose(s) or centred(s, h)) for h in hs for s in piece.spans)
+            # a short bar just over a single letter in a line of text is an overline (mean velocity)
+            overline = any(overline_of(s, h, piece.spans) for h in hs for s in piece.spans)
+            if above and below and not through and not overline:
                 out.append(("fracbar", r, group))
             else:
                 out.append(("rules", r, group))       # underlines, short separators
@@ -154,8 +157,18 @@ def figure_box(piece, r, used, left, within=None):
     return box, taken
 
 
+def overline_of(s, h, spans=()):
+    """h is a bar drawn over a letter of the short span s ("v" of "vt": mean velocity): short, just above the
+    x-height, and the span's line carries text to the left of the bar (a denominator sits alone under its bar)"""
+    beside = any(o is not s and abs(o.base - s.base) < 2 and o.x1 < h.rect.x0 - 1 and s.x0 - o.x1 < 3 * s.size and o.text.strip()
+                 for o in spans)
+    return 1 <= len(s.text.strip()) <= 3 and s.text.strip().isalpha() and h.rect.width < 1.6 * s.size and \
+        0.55 * s.size < s.base - h.rect.y0 < 1.3 * s.size and s.x0 - 2 < (h.rect.x0 + h.rect.x1) / 2 < s.x1 + 2 and beside
+
+
 def attach_underlines(piece, found):
-    """short rules just under a baseline are underlines: recorded on the spans they run beneath"""
+    """short rules just under a baseline are underlines, recorded on the spans they run beneath; a short bar over a
+    single letter is its overline"""
     for kind, r, group in found:
         if kind != "rules":
             continue
@@ -166,6 +179,8 @@ def attach_underlines(piece, found):
                 if s.x0 < h.rect.x1 + 2 and s.x1 > h.rect.x0 - 2 and s.base - 0.05 * s.size < h.rect.y0 < s.base + 0.3 * s.size \
                         and s.size >= 0.86 * piece.body:
                     s.ul.append((h.rect.x0, h.rect.x1))
+                elif overline_of(s, h, piece.spans):
+                    s.ov.append((h.rect.x0, h.rect.x1))
 
 
 def pad_box(box, page):

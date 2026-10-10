@@ -30,7 +30,7 @@ from common import TOOLS_DIR, load_index, load_ms_index, load_parts_index, quest
 
 CONVERT_DIR = os.path.join(TOOLS_DIR, "convert")
 BANKS_PATH = os.path.join(TOOLS_DIR, "convert_banks.json")
-GOLDEN_BANKS = ("dev", "old", "braces", "review")        # the banks convert_test.py keeps golden drafts of
+GOLDEN_BANKS = ("dev", "old", "braces", "review", "paper2")        # the banks convert_test.py keeps golden drafts of
 
 
 def banks():

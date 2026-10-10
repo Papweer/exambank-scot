@@ -3,7 +3,7 @@
 Everything below writes under `tools/convert/` (not part of the site). `.venv/bin/python` is the project venv
 (`python -m venv .venv && .venv/bin/pip install pymupdf fonttools`, see the README); `tools/js` needs `npm install`
 (KaTeX for the checks) and the renderer uses the Playwright in `tests/`.
-A target is a bank name (`dev`, `old`, `braces`, `review`, `paper`, `test` from `tools/convert_banks.json`; `paper` is a paper's worth of modern, revised and old questions for comparing models), `all` (the banks
+A target is a bank name (`dev`, `old`, `braces`, `review`, `paper`, `paper2`, `test` from `tools/convert_banks.json`; `paper` and `paper2` are a paper's worth each of modern, revised and old questions for comparing models and finding draft faults), `all` (the banks
 together), `full` (every question of every paper, 815 of them) or one question id such as `old_higher_2009_p1_q30`.
 The review server reads the banks file on every request, so a bank can be edited while it runs.
 
@@ -81,7 +81,9 @@ or the judge agents (`tools/convert_agent_judge.md`, about 45k tokens per questi
 ```
 
 `docs/conversion_issues.md` lists what the draft is known to get wrong or approximate, for the model pass and the
-reviewer; add to it rather than bending the heuristics for one question.
+reviewer; add to it rather than bending the heuristics for one question. After a model run,
+`convert_diff.py <bank> [--model <name>]` prints every change the model made as a draft-versus-answer diff: read
+it for faults the draft should fix itself (a changed piece on many questions is a draft fault, not a model whim).
 
 ## 5. Review
 ```

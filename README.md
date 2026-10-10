@@ -109,7 +109,8 @@ tools/convert_draft.py    1 the automatic draft: a piece or a scheme column -> b
   draft_blocks.py           lines -> paragraphs, options, maths, brace groups, flowed round figures and tables
 tools/convert_model.py    2 bundles, the model pass (API or agents), `sync` of the draft's layout, the judge
 tools/convert_check.py    3 text-layer, KaTeX, number and structure checks
-tools/convert_review.py   4 review server (site/review.html); convert_status.py one line per question
+tools/convert_review.py   4 review server (site/review.html); convert_status.py one line per question;
+                            convert_diff.py what a model changed, as a draft-versus-answer diff
 tools/convert_test.py       golden-file tests of the draft (below)
 tools/js/                   katex_check.mjs (the checks' KaTeX), render_items.mjs (renders for the judge)
 ```
@@ -129,10 +130,10 @@ node tools/js/render_items.mjs <id>                    #   renders for the judge
 
 ## Tests
 ```
-.venv/bin/python tools/convert_test.py       # the draft against its goldens: 32 questions, about two seconds
+.venv/bin/python tools/convert_test.py       # the draft against its goldens: 58 questions, about two seconds
 cd tests && npm install && npm test          # the site in a headless browser, about a minute (BROWSER=firefox for Firefox)
 ```
-`convert_test.py` drafts the `dev`, `old`, `braces` and `review` banks in memory (in parallel, nothing written) and compares
+`convert_test.py` drafts the `dev`, `old`, `braces`, `review` and `paper2` banks in memory (in parallel, nothing written) and compares
 them with `tests/convert/golden/<id>.json`, reporting the first differing block; run it after any change to the
 draft modules and refresh the goldens with `--update` once the differences are checked. The site test walks every
 view (filters, practice, part selection, the builder's drags and options, booklets, PDF exports, questions as text)

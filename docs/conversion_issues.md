@@ -22,7 +22,12 @@ denominator; tall brackets are merged per scheme column, with a stretched glyph'
 prose is one stacked run (the site right-aligns the indices); a rotated axis label is never prose; labels right of
 a figure never set the text margin; drawings level with each other are one figure; "not to scale" is a caption;
 a header keeps its own alignment over left-set cells; centring tolerates a little offset; the open corner of a
-"which row" table is a `null` cell; values set apart along a line keep `\qquad`; bullets start their own line; a lead-in such as "Calculate:"
+"which row" table is a `null` cell; values set apart along a line keep `\qquad`; bullets start their own line;
+a value with a power in a table cell or prose is plain runs (only an index over another is stacked maths); the
+space before a superscript goes; a prose numerator centred on its bar is a fraction; a bar over a letter is an
+overline (mean velocity, `\bar{v}`); a 9pt numerator under a 12pt body forms its own line instead of becoming a
+superscript; a mark on a line of its own stays separate; a trailing mark does not make a line right-set; a space
+between runs goes to the unstyled neighbour; the Symbol font's bracket pieces are kept; a lead-in such as "Calculate:"
 under a diagram was taken into the figure; the text column's right edge was the page's, so old papers' full lines
 looked short and the next sentence became a new paragraph; a table inside a scheme column was lost (its rules were
 read as the marking table's columns, and columns dropped every vertical rule); the gap above the block after a

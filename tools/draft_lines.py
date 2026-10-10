@@ -35,12 +35,14 @@ def group_lines(spans, body):
             ln["base"] = (ln["base"] * ln["n"] + s.base) / (ln["n"] + 1); ln["n"] += 1
             ln["size"] = max(ln["size"], s.size)
             ln["y0"], ln["y1"] = min(ln["y0"], s.y0), max(ln["y1"], s.y1)
-    for s in sorted(small, key=lambda s: (s.page, s.base, s.x0)):
+    for s in sorted(small, key=lambda s: (s.page, -round(s.size), s.base, s.x0)):     # larger first: a 9pt line forms before its 5pt exponent attaches
         best, best_score = None, None
         for ln in lines:
             if ln["page"] != s.page:
                 continue
             d = s.base - ln["base"]
+            if s.size >= 0.72 * ln["size"] and len(s.text.strip()) > 3 and abs(d) > 0.3 * ln["size"]:   # smaller text off the baseline, more than an index: a line of its own
+                continue
             if -0.95 * ln["size"] < d < 0.6 * ln["size"]:        # a superscript above, a subscript a little below
                 score = abs(d)
             else:
@@ -98,6 +100,8 @@ def span_attrs(s, line, x0=None, x1=None):
         attrs[sc] = 1
     if s.ul and x0 is not None and any(u0 - 1.5 <= (x0 + x1) / 2 <= u1 + 1.5 for u0, u1 in s.ul):
         attrs["u"] = 1
+    if s.ov and x0 is not None and any(o0 - 0.5 <= (x0 + x1) / 2 <= o1 + 0.5 for o0, o1 in s.ov):
+        attrs["ov"] = 1                                   # a bar over this letter (mean velocity)
     return attrs
 
 
@@ -107,7 +111,7 @@ def line_runs(line, body, keep_pos=False, stack=True):
     keep_pos keeps each run's x-range as _x0/_x1 (for the maths heuristics; stripped before output); stack=False
     leaves stacked indices as sup / sub runs (the text layer wants their digits)."""
     spans = line["spans"]
-    overlap = any(a.x1 - b.x0 > 1 and b.x1 - a.x0 > 1 for i, a in enumerate(spans) for b in spans[i + 1:]) or any(s.ul for s in spans)
+    overlap = any(a.x1 - b.x0 > 1 and b.x1 - a.x0 > 1 for i, a in enumerate(spans) for b in spans[i + 1:]) or any(s.ul or s.ov for s in spans)
     runs, prev_x1, prev_text = [], None, ""
     if overlap:
         chars = sorted(((x0, x1, c, s) for s in spans for c, x0, x1 in s.chars), key=lambda t: t[0])
@@ -115,7 +119,7 @@ def line_runs(line, body, keep_pos=False, stack=True):
             if c == " " and prev_text.endswith(" "):
                 continue
             if prev_x1 is not None and x0 - prev_x1 > 0.12 * body and c != " " and not prev_text.endswith(" "):
-                runs.append({"s": " ", **span_attrs(s, line), "_x0": prev_x1, "_x1": x0, "_sym": s.sym})
+                runs.append({"s": " ", **{k: v for k, v in span_attrs(s, line).items() if k in ("sup", "sub")}, "_x0": prev_x1, "_x1": x0, "_sym": s.sym})
             runs.append({"s": c, **span_attrs(s, line, x0, x1), "_x0": x0, "_x1": x1, "_sym": s.sym, "_sz": s.size, "_b": s.base})
             prev_x1, prev_text = max(prev_x1 or x0, x1), c
     else:
@@ -126,7 +130,7 @@ def line_runs(line, body, keep_pos=False, stack=True):
             words = re.search(r"[A-Za-z]{2}$", prev_text.strip()) and re.match(r"[A-Za-z]{2}", text.strip())   # "down" "slope"
             if prev_x1 is not None and s.x0 - prev_x1 > 0.12 * body and not text.startswith(" ") and not prev_text.endswith(" ") \
                     and not (sc and sc == prev_script and not words):              # digits of one index are set glyph by glyph
-                text = " " + text
+                runs.append({"s": " ", **({sc: 1} if sc else {}), "_x0": prev_x1, "_x1": s.x0, "_sym": False})   # a plain space, not the span's style
             runs.append({"s": text, **span_attrs(s, line), "_x0": s.x0, "_x1": s.x1, "_sym": s.sym, "_sz": s.size, "_b": s.base})
             prev_x1, prev_text, prev_script = s.x1, text, sc
     runs = merge_runs(runs)
@@ -171,38 +175,66 @@ def stack_scripts(runs):
 
 
 def merge_runs(runs):
-    out = []
-    for r in runs:
-        nested = (r.get("sub") or r.get("sup")) and "_sz" in r and "_sz" in out[-1] if out else False
-        nested = nested and abs(r["_sz"] - out[-1]["_sz"]) > 0.2 * max(r["_sz"], out[-1]["_sz"]) and abs(r.get("_b", 0) - out[-1].get("_b", 0)) > 0.1 * r["_sz"]   # a script of a script
-        if out and not nested and all(out[-1].get(k) == r.get(k) for k in ("b", "i", "sup", "sub", "u")) and "tex" not in r and "tex" not in out[-1]:
-            out[-1]["s"] += r["s"]
-            if "_x1" in r:
-                out[-1]["_x1"] = r["_x1"]
-                out[-1]["_sym"] = out[-1].get("_sym", False) and r.get("_sym", False)
-        else:
-            out.append(dict(r))
+    """adjacent runs of one style join; a whitespace-only run (a gap, or a space set in another face) becomes a
+    leading space on the run after it, and never extends a run's measured reach"""
+    def join(runs):
+        out = []
+        for r in runs:
+            nested = (r.get("sub") or r.get("sup")) and "_sz" in r and "_sz" in out[-1] if out else False
+            nested = nested and abs(r["_sz"] - out[-1]["_sz"]) > 0.2 * max(r["_sz"], out[-1]["_sz"]) and abs(r.get("_b", 0) - out[-1].get("_b", 0)) > 0.1 * r["_sz"]   # a script of a script
+            if out and not nested and all(out[-1].get(k) == r.get(k) for k in ("b", "i", "sup", "sub", "u", "ov")) and "tex" not in r and "tex" not in out[-1] \
+                    and r.get("s", "").strip() and out[-1].get("s", "").strip():
+                out[-1]["s"] += r["s"]
+                if "_x1" in r:
+                    out[-1]["_x1"] = r["_x1"]
+                    out[-1]["_sym"] = out[-1].get("_sym", False) and r.get("_sym", False)
+            else:
+                out.append(dict(r))
+        return out
+    out = join(runs)
+    styled = lambda r: any(r.get(k) for k in ("b", "i", "u", "sup", "sub", "ov"))
+    kept, pending = [], False
+    for r in out:
+        if "tex" not in r and not r.get("s", "x").strip():
+            pending = True
+            continue
+        if pending:                                      # the space goes to the plain neighbour; to the previous run when both are alike
+            prev = kept[-1] if kept and "s" in kept[-1] else None
+            if prev is not None and not prev["s"].endswith(" ") and (not styled(prev) or styled(r) or "s" not in r):
+                prev["s"] += " "
+            elif "s" in r and not r["s"].startswith(" ") and not (prev is not None and prev["s"].endswith(" ")):
+                r = {**r, "s": " " + r["s"]}
+        pending = False
+        kept.append(r)
+    if pending and kept and "s" in kept[-1] and not kept[-1]["s"].endswith(" "):
+        kept[-1]["s"] += " "
+    out = join(kept)
     for r in out:
         if "s" in r:
             r["s"] = re.sub(r"(\d[.·]) (\d)", r"\1\2", re.sub(r"(\d) ([.·]\d)", r"\1\2", re.sub(r"[ \t]+", " ", r["s"])))
-    kept = []
-    for r in out:
-        if "tex" not in r and not r.get("s", "x").strip():          # a space set in another face: stays a space
-            if kept and "s" in kept[-1] and not kept[-1]["s"].endswith(" "):
-                kept[-1]["s"] += " "
-            continue
-        kept.append(r)
-    return kept
+    return out
 
 
 def clean_runs(runs):
     """strip the private position keys and the whitespace at the ends of a run list"""
     out = [{k: v for k, v in r.items() if not k.startswith("_")} for r in runs]
+    barred = []
+    for r in out:                                      # a run under an overline: \bar{} on its (first) letter, the rest as text
+        m = re.match(r"\s*([A-Za-z])(.*)", r.get("s", "")) if r.get("ov") else None
+        if m:
+            barred.append({"tex": "\\bar{" + m.group(1) + "}"})
+            if m.group(2).strip():
+                barred.append({**{k: v for k, v in r.items() if k != "ov"}, "s": m.group(2)})
+        else:
+            barred.append({k: v for k, v in r.items() if k != "ov"})
+    out = barred
     for i, r in enumerate(out[:-1]):                  # a trailing space of an underlined run is not underlined
         if r.get("u") and r.get("s", "").endswith(" "):
             r["s"] = r["s"].rstrip()
             if "s" in out[i + 1] and not out[i + 1]["s"].startswith(" "):
                 out[i + 1]["s"] = " " + out[i + 1]["s"]
+        if r.get("s", "").endswith(" ") and (out[i + 1].get("sup") or out[i + 1].get("sub")) and not r.get("sup") and not r.get("sub"):
+            r["s"] = r["s"].rstrip()                   # a script sits against its base: "d ²" is "d²"
     if out and "s" in out[0]:
         out[0]["s"] = out[0]["s"].lstrip()
     if out and "s" in out[-1]:
@@ -320,9 +352,11 @@ def alignment(ln, lines):
     if width < 60 or ln["x0"] - left < 0.08 * width:
         return None
     shared = sum(1 for l in lines if l is not ln and abs(l["x0"] - ln["x0"]) < 2)
-    if abs((ln["x0"] - left) - (right - ln["x1"])) < 10 and ln["x1"] - ln["x0"] < 0.8 * width and not shared:
+    body = [s for s in ln["spans"] if not s.mk and not re.fullmatch(r"\s*\(?(½|1½|2½|\d)\)?\s*", s.text)]   # the mark at the right is not the line
+    x1 = max((s.x1 for s in body), default=ln["x1"])
+    if abs((ln["x0"] - left) - (right - x1)) < 10 and x1 - ln["x0"] < 0.8 * width and not shared:
         return "center"
-    if right - ln["x1"] < 6 and ln["x0"] - left > 0.3 * width:
+    if right - x1 < 6 and ln["x0"] - left > 0.3 * width:
         return "right"
     return None
 
