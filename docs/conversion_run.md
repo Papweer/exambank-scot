@@ -3,30 +3,36 @@
 Everything below writes under `tools/convert/` (not part of the site). `.venv/bin/python` is the project venv
 (`python -m venv .venv && .venv/bin/pip install pymupdf fonttools`, see the README); `tools/js` needs `npm install`
 (KaTeX for the checks) and the renderer uses the Playwright in `tests/`.
-A target is a bank name (`dev`, `old`, `braces`, `review`, `paper`, `paper2`, `test` from `tools/convert_banks.json`; `paper` and `paper2` are a paper's worth each of modern, revised and old questions for comparing models and finding draft faults), `all` (the banks
-together), `full` (every question of every paper, 815 of them) or one question id such as `old_higher_2009_p1_q30`.
-The review server reads the banks file on every request, so a bank can be edited while it runs.
+A target is a bank name from `tools/convert_banks.json` (`truth_dev`, `truth_held`: the truth set's two halves),
+`full` (every question of every paper, 815 of them) or one question id such as `old_higher_2009_p1_q30`.
+
+## 0. The truth set and the measures (docs/draft_redesign.md)
+80 questions drawn with a fixed seed (`convert_truth.py select`), each with a hand-checked conversion in
+`tools/convert/truth/<id>.json` (procedure: `tools/convert_truth.md`). The review page
+(`python tools/convert_review.py`, then http://localhost:8790/site/review.html) shows each original beside its
+truth; a piece or row can be edited in place, and approving marks the truth "confirmed". The page reads only the
+question index, the truth files and the PDFs, so drafting never disturbs a review.
+```
+.venv/bin/python tools/convert_score.py                    # the drafts against the truth: both halves, per family
+.venv/bin/python tools/convert_score.py --per-question     # a line per development question
+.venv/bin/python tools/convert_score.py --show <id>        # the differences for one development question
+.venv/bin/python tools/convert_score.py --store draft-old  # the old draft (kept as the baseline) for comparison
+.venv/bin/python tools/convert_invariants.py               # checks over all 815 drafts that need no truth
+```
+Work on the draft looks only at `truth_dev`; `truth_held` is reported as totals only (the scorer refuses to show
+its differences). A change is kept when the held-out totals do not fall and no catalogue check gets worse.
 
 ## 1. Draft (no model, minutes)
 ```
-.venv/bin/python tools/convert_test.py                  # the draft against its goldens (dev + old + braces + review, ~2 s): still passes
-.venv/bin/python tools/convert_draft.py full            # tools/convert/draft/<id>.json, png/<id>/ (originals), fig/<id>/ (crops)
-.venv/bin/python tools/convert_status.py full | tail -1 # how many drafts, flags per item
+.venv/bin/python tools/convert_draft.py truth_dev        # a bank; -j N processes (default: all cores)
+.venv/bin/python tools/convert_draft.py full             # tools/convert/draft/<id>.json, png/<id>/, fig/<id>/
+.venv/bin/python tools/convert_draft.py <id> --show      # one draft as readable text
 ```
-The draft is deterministic (about a second a question); re-run it after any change to the draft modules
-(`tools/convert_draft.py`, `tools/draft_*.py`) or to the parts index (`tools/parts.py`, `tools/parts_overrides.json`).
-The goldens are refreshed with `convert_test.py --update` once the differences are checked.
-
-The goldens cover 58 questions; a heuristic tuned on them can misfire elsewhere. After a change to the draft rules,
-re-draft the catalogue and sweep it against the committed drafts:
-```
-.venv/bin/python tools/convert_draft.py full
-.venv/bin/python tools/convert_sweep.py HEAD                   # how many drafts changed, by kind of change, with sample ids
-.venv/bin/python tools/convert_sweep.py HEAD --show -frac      # the diffs behind one kind (lost fractions here)
-```
-Read the samples of every kind that could hide a regression (lost fractions or braces, figures merged or split,
-maths turned into prose, new overlines) before committing the drafts. The first such sweep (October 2026) found
-five of nine new rules misfiring on questions outside the banks.
+The draft is the `tools/typeset/` package: a measured profile of each PDF (`profile.py`, cached in
+`tools/cache/profile/`; delete the cache after changing how it is measured), the page model (`glyphs.py`,
+`lines.py`), the question piece (`piece.py`), its layout (`layout.py`), text (`text.py`) and maths (`maths.py`),
+assembled by `draft.py`. It is deterministic; re-run it after any change to those modules or to the parts index
+(`tools/parts.py`, `tools/parts_overrides.json`).
 
 ## 2. Model pass (one call per question)
 ```

@@ -8,7 +8,7 @@ import collections, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import pymupdf
 from common import load_pdf, save_json, load_json, SITE_DIR
-from convert_common import CONVERT_DIR, item_spec, out_path, walk
+from convert_common import CONVERT_DIR, item_spec, out_path, walk, standard_marks
 from typeset.piece import Piece, PLine
 from typeset.layout import layout, FLOW_TOL, cuts, overlap
 from typeset.lines import page_lines
@@ -361,11 +361,13 @@ def ms_columns(piece):
         return None, None
     # a column rule runs the full height of the row (Word draws it in segments); a table inside a cell has shorter
     # rules of its own
-    cover = collections.defaultdict(float)
+    cover = collections.defaultdict(float)             # per page: a row may run on to the next page
     for s in vs:
-        cover[round((s.x0 + s.x1) / 2)] += s.y1 - s.y0
-    full = max(cover.values())
-    xs = cuts([float(x) for x, h in cover.items() if h >= 0.9 * full], 2.0)
+        cover[(s.page, round((s.x0 + s.x1) / 2))] += s.y1 - s.y0
+    full = collections.defaultdict(float)
+    for (pg, x), h in cover.items():
+        full[pg] = max(full[pg], h)
+    xs = cuts(sorted({float(x) for (pg, x), h in cover.items() if h >= 0.9 * full[pg]}), 2.0)
     if len(xs) < 3:
         return None, None
     names = {}
@@ -483,6 +485,7 @@ def draft_ms_row(spec, name, regions, renderer, fig_dir, flags):
         sub.fig_text = []
         row[nm] = piece_blocks(sub, renderer, fig_dir, f"ms-{name}" + ("-g" if nm == "guidance" else ""), flags, column=col)
         layers.append(layer_text(sub)); figs.append(" ".join(sub.fig_text))
+    row["answer"], row["guidance"] = standard_marks(row["answer"]), standard_marks(row["guidance"])   # bold, bracketed
     row["colw"] = [round(xs[i + 1] - xs[i], 1) for i in range(len(xs) - 1)]
     row["fig_text"] = " ".join(f for f in figs if f)
     return row, " ".join(layers)          # the layer of the answer and guidance columns: what the blocks must hold

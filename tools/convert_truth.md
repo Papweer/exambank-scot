@@ -45,5 +45,8 @@ split or merged wrongly.
   `file`, `w`, `h` may stay from the starting copy or be dropped; they are not scored.
 - **Tables.** `rows` with each cell's blocks and `align`; `colw` / `rowh` may stay as they are (not scored).
 - **Marking rows.** `answer`, `mark`, `guidance` as in convert_prompt.md.
+- **Marks** (in marking rows) are standardised whatever the scheme prints: bold and bracketed, `{"s": "(½)", "b": 1}`
+  as the last run of a paragraph (with a space before it), `\quad (1)` at the end of a line of maths, `(1 or 0)` for
+  "1 or 0". `convert_common.standard_marks` applies this; the draft uses the same function.
 
 Do not add `notes` or `review` keys inside pieces; use the top-level `"notes"`.

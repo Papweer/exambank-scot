@@ -268,3 +268,104 @@ def load_draft(qid):
 
 def load_model(qid):
     return load_json(os.path.join(CONVERT_DIR, "model", qid + ".json"))
+
+
+# ---------------------------------------------------------------- marks in marking schemes
+# A mark is written bold and in brackets, whatever the scheme prints: "½", "1", "(1)", "1 or 0" -> **(½)**, **(1)**,
+# **(1 or 0)**. Marks end a line of text or of working, label a brace, or stand alone between words of a line.
+MARK_TOKEN = r"(?:½|1½|2½|\d)(?:\s+or\s+0)?"
+_TRAIL = re.compile(r"^(.*?)(\s*)\(?\s*(" + MARK_TOKEN + r")\s*\)?\s*$", re.S)
+_INLINE = re.compile(r"(?<=[A-Za-z.,;:)])(\s+)\(?(½|1½|2½)\)?(?=\s+[A-Za-z])")
+
+
+def _mark_run(tok):
+    return {"s": f"({tok})", "b": 1}
+
+
+def standard_marks_runs(runs):
+    """the runs of one paragraph with its marks standardised"""
+    if not runs:
+        return runs
+    out = []
+    for r in runs:                                       # "Constant ½ deceleration ½": marks between words
+        if "s" in r and not any(r.get(k) for k in ("sup", "sub")):
+            parts = _INLINE.split(r["s"])
+            if len(parts) > 1:
+                base = {k: v for k, v in r.items() if k != "s"}
+                for i in range(0, len(parts), 3):
+                    if parts[i]:
+                        out.append({**base, "s": parts[i]})
+                    if i + 2 < len(parts):
+                        out.append({**base, "s": parts[i + 1]} if parts[i + 1] else None)
+                        out.append(_mark_run(parts[i + 2]))
+                out = [x for x in out if x]
+                continue
+        out.append(dict(r))
+    # a mark ending the paragraph: its own bold run; the text runs before it keep their styles
+    text = "".join(r.get("s", "") for r in out if "tex" not in r)
+    last = out[-1]
+    if "s" in last and not last.get("sup") and not last.get("sub"):
+        m = _TRAIL.match(last["s"])
+        whole = "".join(r.get("s", "") if "s" in r else "x" for r in out).strip()
+        bracketed = re.search(r"\(\s*" + MARK_TOKEN + r"\s*\)\s*$", last["s"]) is not None
+        half = "½" in m.group(3) if m else False
+        alone = m is not None and not m.group(1).strip()        # the run is the mark alone
+        # a bare digit is a mark only standing in a run of its own ("8·89, 9" ends with a value, not a mark)
+        if m and (bracketed or half or alone) and (m.group(2) or len(out) > 1 or whole == last["s"].strip()) and \
+                not (m.group(1) and m.group(1)[-1:].isalnum() and not m.group(2)):
+            pre = m.group(1)
+            out = out[:-1] + ([{**{k: v for k, v in last.items() if k != "s"}, "s": pre + " "}] if pre.strip() else []) + [_mark_run(m.group(3))]
+            if len(out) > 1 and "s" in out[-2] and not out[-2]["s"].endswith(" ") and out[-2]["s"].strip():
+                out[-2]["s"] += " "
+    merged = []
+    for r in out:                                        # neighbouring runs of one style join
+        if not ("tex" in r or r.get("s")):
+            continue
+        if merged and "s" in r and "s" in merged[-1] and {k: v for k, v in r.items() if k != "s"} == {k: v for k, v in merged[-1].items() if k != "s"}:
+            merged[-1] = {**merged[-1], "s": merged[-1]["s"] + r["s"]}
+        else:
+            merged.append(r)
+    return merged
+
+
+_MATH_TRAIL = re.compile(r"(\\(?:quad|qquad)\s*)?(?:\\(?:mathbf|boldsymbol|textbf)\{)?\s*\(?\s*(" + MARK_TOKEN.replace("\\s+", r"\s*(?:\\text\{\s*)?") +
+                         r")\s*\)?\s*\}?\s*$")
+
+
+def standard_marks_tex(tex):
+    """a maths block's lines, each ending mark written as \\quad (n)"""
+    lines = re.split(r"\\\\", re.sub(r"\\text\{\s*or\s*\}", " or ", tex))
+    out = []
+    for l in lines:
+        m = _MATH_TRAIL.search(l)
+        bracketed = m is not None and re.search(r"\(\s*" + MARK_TOKEN + r"\s*\)\s*\}?\s*$", re.sub(r"\\text\{\s*or\s*\}", " or ", l)) is not None
+        # a mark set apart by \quad, or one in brackets after a space; "t = 2" ends with a value
+        spaced = re.search(r"[\s}]$", l[:m.start()]) is not None or m.group(0)[:1].isspace() if m else False
+        if m and (m.group(1) or (bracketed and spaced)) and l[:m.start()].strip():
+            tok = re.sub(r"\s+", " ", re.sub(r"\\text\{\s*", "", m.group(2))).strip()
+            l = l[:m.start()].rstrip() + r" \quad (" + tok + ")"
+        out.append(l)
+    return r" \\ ".join(x.strip() for x in out)
+
+
+def standard_marks(blocks):
+    """a marking row's blocks (answer or guidance) with every mark bold and bracketed"""
+    out = []
+    for b in blocks or []:
+        if not isinstance(b, dict):
+            out.append(b); continue
+        b = dict(b)
+        t = b.get("t")
+        if t == "p":
+            b["runs"] = standard_marks_runs(b.get("runs", []))
+        elif t == "math":
+            b["tex"] = standard_marks_tex(b.get("tex", ""))
+        elif t == "brace":
+            b["lines"] = standard_marks(b.get("lines"))
+            b["label"] = standard_marks(b.get("label"))
+        elif t == "table":
+            b["rows"] = [[None if c is None else standard_marks(c) for c in row] for row in b.get("rows", [])]
+        elif t == "opts":
+            b["items"] = [[l, standard_marks(bl)] for l, bl in b.get("items", [])]
+        out.append(b)
+    return out
