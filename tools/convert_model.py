@@ -6,6 +6,7 @@
                                                     400 requests a batch);
   python tools/convert_model.py batch-collect       store the answers of every submitted batch that has finished
   python tools/convert_model.py judge dev           the judge: original PNGs against the renders in tools/convert/render/
+                                                    (--changed: only the pieces and rows the model changed)
   python tools/convert_model.py ingest <id> <file>  store a hand-run answer (the same JSON the API would return)
   python tools/convert_model.py judge-ingest <id> <file>   store a hand-run judge verdict
 
@@ -448,29 +449,42 @@ def store(qid, answer, h=None, usage=None, model=None):
     save_json(out_path(MODEL_DIR, qid + ".json"), answer)
 
 
-def judge(ids):
+def judge(ids, changed_only=False, workers=4):
+    """the judge over the renders in tools/convert/render/<id>/: every piece and row, or with changed_only just those
+    the model changed; the calls run in parallel"""
+    from concurrent.futures import ThreadPoolExecutor
+    jobs = []                                   # (qid, key, original pngs, render png)
     for qid in ids:
         d = load_draft(qid)
         rdir = os.path.join(CONVERT_DIR, "render", qid)
         if not os.path.isdir(rdir):
             print(f"{qid}: no renders (node tools/js/render_items.mjs {qid})"); continue
-        results = {}
+        ch = (load_json(model_path(qid)) or {}).get("changed", {"pieces": [], "ms": []}) if changed_only else None
         for name, p in d["pieces"].items():
             png = os.path.join(rdir, f"{name}.png")
-            if p.get("heading") or not p["png"] or not os.path.exists(png):
+            if p.get("heading") or not p["png"] or not os.path.exists(png) or (ch is not None and name not in ch["pieces"]):
                 continue
-            results[name] = judge_one(p["png"], png)
+            jobs.append((qid, name, p["png"], png))
         for name, r in d["ms"].items():
             png = os.path.join(rdir, f"marking-{name}.png")
-            if not r["png"] or not os.path.exists(png):
+            if not r["png"] or not os.path.exists(png) or (ch is not None and name not in ch["ms"]):
                 continue
-            results["ms:" + name] = judge_one(r["png"], png)
-        if results is None:
-            continue
+            jobs.append((qid, "ms:" + name, r["png"], png))
+    print(f"{len(jobs)} pieces and rows to judge")
+    with ThreadPoolExecutor(workers) as pool:
+        verdicts = list(pool.map(lambda j: judge_one(j[2], j[3]), jobs))
+    by_q = {}
+    for (qid, key, _, _), v in zip(jobs, verdicts):
+        by_q.setdefault(qid, {})[key] = v
+    total = {}
+    for qid, results in by_q.items():
         verdict = "identical" if all(v and v.get("verdict") == "identical" for v in results.values()) else "differs"
         differences = [f"{k}: {x}" for k, v in results.items() for x in (v or {}).get("differences", [])]
-        save_json(out_path("judge", qid + ".json"), {"verdict": verdict, "differences": differences, "pieces": results})
+        for v in results.values():
+            add_usage(total, (v or {}).get("usage", {}))
+        save_json(out_path("judge", qid + ".json"), {"verdict": verdict, "model": MODEL, "changed_only": changed_only, "differences": differences, "pieces": results})
         print(f"{qid}: {verdict}" + (f" ({len(differences)})" if differences else ""))
+    print(f"judge total: {fmt_usage(total)}" if total else "nothing judged")
 
 
 def judge_one(orig_pngs, render_png):
@@ -495,6 +509,7 @@ if __name__ == "__main__":
     ap.add_argument("file", nargs="?", help="ingest: the answer JSON file; agent-prompt / *-dir: the directory the agents write to")
     ap.add_argument("--force", action="store_true")
     ap.add_argument("--judge", action="store_true", help="agent-prompt: the judge's prompt instead of the model pass's")
+    ap.add_argument("--changed", action="store_true", help="judge: only the pieces and rows the model changed")
     a = ap.parse_args()
     if a.cmd == "agent-prompt":                # the prompt for one agent per question (see docs/conversion_run.md)
         root = os.path.dirname(TOOLS_DIR)
@@ -525,7 +540,7 @@ if __name__ == "__main__":
     elif a.cmd == "judge":
         if not os.environ.get("ANTHROPIC_API_KEY"):
             raise SystemExit("judge needs ANTHROPIC_API_KEY (or run the judge prompt by hand and save tools/convert/judge/<id>.json)")
-        judge(bank_ids(a.target))
+        judge(bank_ids(a.target), a.changed)
     elif a.cmd == "ingest":
         store(a.target, parse_json(open(a.file).read()))
         print(f"{a.target}: stored")
