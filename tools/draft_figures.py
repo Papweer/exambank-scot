@@ -104,7 +104,8 @@ def figure_box(piece, r, used, left):
             return True
         near = [lines[j] for j in (i - 1, i + 1) if 0 <= j < len(lines) and abs(lines[j]["base"] - ln["base"]) < 1.8 * piece.body]
         return any(long_prose(x) or (words(x) >= 3 and abs(x["x0"] - margin) < 3) for x in near)
-    lead_in = lambda ln: abs(ln["x0"] - margin) < 3 and ln["text"].rstrip().endswith(":") and words2(ln) >= 1   # "Calculate:"
+    prose_starts = {round(l["x0"]) for l in lines if words(l) >= 3 and not garbled(l)}      # a label may precede the first line
+    lead_in = lambda ln: any(abs(ln["x0"] - x) < 3 for x in prose_starts) and ln["text"].rstrip().endswith(":") and words2(ln) >= 1   # "Calculate:"
     prose_lines = [ln for i, ln in enumerate(lines) if not garbled(ln) and (long_prose(ln) or margin_prose(i, ln) or lead_in(ln))]
     # the short last line of a paragraph ("table.") sits at the margin right under a prose line
     right = max((ln["x1"] for ln in lines), default=0)
