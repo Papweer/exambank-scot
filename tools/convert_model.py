@@ -400,7 +400,17 @@ def changed_by_model(qid, answer):
     d = load_draft(qid)
     if not d:
         return {"pieces": [], "ms": []}
-    strip = lambda blocks: json.dumps(blocks, sort_keys=True)
+    def canon(blocks):                           # whitespace moved between runs is no change: styles per character
+        out = []
+        for b in walk(blocks):
+            if b.get("t") == "p":
+                out.append([(c, r.get("b"), r.get("i"), r.get("u"), r.get("sup"), r.get("sub")) for r in b.get("runs", []) if "s" in r for c in r["s"] if not c.isspace()]
+                           + [re.sub(r"\s+", " ", "".join(r.get("s", "") for r in b.get("runs", []))).strip()]
+                           + [r["tex"] for r in b.get("runs", []) if "tex" in r] + [b.get(k) for k in ("align", "indent", "gap")])
+            else:
+                out.append({k: v for k, v in b.items() if k not in ("rows", "items", "lines", "label", "raw", "page", "box")})
+        return out
+    strip = lambda blocks: json.dumps(canon(blocks), sort_keys=True, ensure_ascii=False) if isinstance(blocks, list) else json.dumps(blocks)
     pieces = [n for n, p in answer.get("pieces", {}).items() if n in d["pieces"] and strip(p.get("blocks")) != strip(d["pieces"][n]["blocks"])]
     ms = [n for n, r in answer.get("ms", {}).items() if n in d["ms"] and any(strip(r.get(k)) != strip(d["ms"][n].get(k)) for k in ("answer", "mark", "guidance"))]
     return {"pieces": pieces, "ms": ms}

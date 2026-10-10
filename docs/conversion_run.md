@@ -33,7 +33,8 @@ git-ignored; model from `CONVERT_MODEL`, default `claude-opus-5-5`):
 ```
 The model answers `"ok"` for a piece or row it leaves as drafted, so a correct draft costs a few output tokens;
 `store` fills those in from the draft. Every stored answer lists under `changed` the pieces and rows whose content
-differs from the draft; the review page marks them "changed by model" and `convert_status.py` prints the count.
+differs from the draft (whitespace moved between runs does not count); the review page marks them "changed by
+model", its `diff` box shows the draft's JSON against the shown source's, and `convert_status.py` prints the count.
 Another model's answers go to their own store: `CONVERT_MODEL=claude-sonnet-5 … run paper` writes
 `tools/convert/model-claude-sonnet-5/`, and the review page offers that model as a further source (`s` cycles
 model, draft, the others). The site export and the checks use the default store only. Measured on the dev bank (10 October 2026): about 17k input tokens a
