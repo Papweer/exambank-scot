@@ -28,6 +28,7 @@
   .json.diff .del { background: #fde8e8; color: #900; }
   .json.diff .add { background: #e3f7e3; color: #060; }
   .json.diff .fold { color: #888; font-style: italic; }
+  .piece.folded h2 { opacity: .55; margin: .2em 0; }
   .piece h2 .flag.changed { background: #ffe08a; color: #5a3a00; font-weight: 600; cursor: default; }
   .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; align-items: start; }
   .orig img { max-width: 100%; display: block; border: 1px solid var(--line); margin-bottom: .4rem; }
@@ -55,7 +56,7 @@
   </nav>
   <main>
     <div class="head"><h1 id="title">—</h1><span id="meta" class="muted"></span>
-      <span class="src"><label><input type="radio" name="src" value="model" checked> model</label><label><input type="radio" name="src" value="draft"> draft</label><label><input type="checkbox" id="showjson"> json</label><label><input type="checkbox" id="showdiff"> diff</label></span></div>
+      <span class="src"><label><input type="radio" name="src" value="model" checked> model</label><label><input type="radio" name="src" value="draft"> draft</label><label><input type="checkbox" id="showjson"> json</label><label><input type="checkbox" id="showdiff"> diff</label><label><input type="checkbox" id="onlychanged"> changed only</label></span></div>
     <div id="checks" class="checks"></div>
     <div id="body"></div>
   </main>
@@ -85,8 +86,11 @@ function addAltSources(alts) {
   if (srcRadio()) srcRadio().checked = true;
 }
 
+let onlyChanged = location.hash.includes("changed=1");
+if (onlyChanged) document.querySelector("#onlychanged").checked = true;
 async function loadList() {
   items = await (await fetch(`/api/items?bank=${bank}`)).json();
+  if (onlyChanged) items = items.filter(it => it.changed > 0);               // the questions the model altered
   const want = location.hash.match(/id=([\w.]+)/)?.[1];
   cur = Math.max(0, items.findIndex(it => it.id === want));
   renderList();
@@ -95,7 +99,7 @@ async function loadList() {
 function renderList() {
   $("#list").innerHTML = items.map((it, i) => {
     const st = it.status !== "open" ? it.status : (it.checks && it.checks.ok === false ? "failed" : "open");
-    return `<li class="${i === cur ? "cur" : ""}" data-i="${i}"><span class="dot ${st}"></span><span>${esc(it.id.replace(/_paper|_higher/g, ""))}</span><span class="muted" style="margin-left:auto">${it.model ? "m" : it.draft ? "d" : "·"} ${it.flags}</span></li>`;
+    return `<li class="${i === cur ? "cur" : ""}" data-i="${i}"><span class="dot ${st}"></span><span>${esc(it.id.replace(/_paper|_higher/g, ""))}</span><span class="muted" style="margin-left:auto">${it.changed ? `<b>${it.changed}Δ</b> ` : ""}${it.model ? "m" : it.draft ? "d" : "·"} ${it.flags}</span></li>`;
   }).join("");
   $("#list li.cur")?.scrollIntoView({ block: "nearest" });
 }
@@ -140,7 +144,7 @@ async function show(keepScroll = false) {
   const it = items[cur];
   if (!it) return;
   const scrollY = window.scrollY;
-  location.hash = `bank=${bank}&id=${it.id}`;
+  location.hash = `bank=${bank}&id=${it.id}${onlyChanged ? "&changed=1" : ""}${src !== "model" ? "&src=" + src : ""}`;
   data = await (await fetch(`/api/item/${it.id}`)).json();
   addAltSources(data.alts);
   const d = data.draft, m = src === "model" ? data.model : src === "draft" ? null : data.alts?.[src];
@@ -155,9 +159,11 @@ async function show(keepScroll = false) {
   const ctx = { figUrl: figUrl(it.id), k: 14.5 / 11 };     // css px per pt at the page's 14.5px text for 11pt papers
   const flagsHtml = flags => (flags || []).map(f => `<span class="flag" title="${esc(f.note || "")}">${esc(f.code)}</span>`).join(" ");
   let html = "";
+  const fold = name => onlyChanged && m && !ch0.pieces.includes(name);     // a piece the model left alone: heading only
   for (const name of d.order) {
     const p = d.pieces[name];
     const blocks = m?.pieces?.[name]?.blocks ?? p.blocks;
+    if (fold(name)) { html += `<section class="piece folded"><h2>${esc(name)} <span class="muted">unchanged</span></h2></section>`; continue; }
     html += `<section class="piece"><h2>${esc(name)} ${p.heading ? "(heading)" : ""} ${flagsHtml(p.flags)} ${ch0.pieces.includes(name) ? `<span class="flag changed">changed by model</span>` : ""} ${m?.pieces?.[name]?.review ? `<span class="flag" style="background:#fde;color:#a03">review: ${esc(m.pieces[name].review)}</span>` : ""} ${m?.pieces?.[name]?.notes ? `<span class="muted">model: ${esc(m.pieces[name].notes)}</span>` : ""}</h2>
       <div class="cols"><div class="orig">${(p.png || []).map(png).join("")}</div><div class="conv">${blocksHtml(blocks, ctx)}</div></div>
       ${$("#showjson").checked ? `<pre class="json">${esc(JSON.stringify(blocks, null, 1))}</pre>` : ""}
@@ -167,6 +173,7 @@ async function show(keepScroll = false) {
   for (const [name, r] of Object.entries(d.ms)) {
     const row = m?.ms?.[name] ? { ...m.ms[name], colw: m.ms[name].colw ?? r.colw } : r;
     if (!r.png?.length && !row.answer?.length) continue;
+    if (onlyChanged && m && !ch0.ms.includes(name)) { html += `<section class="piece ms folded"><h2>marking ${esc(name)} <span class="muted">unchanged</span></h2></section>`; continue; }
     const withHeader = firstRow; firstRow = false;
     html += `<section class="piece ms"><h2>marking ${esc(name)} ${flagsHtml(r.flags)} ${ch0.ms.includes(name) ? `<span class="flag changed">changed by model</span>` : ""} ${m?.ms?.[name]?.review ? `<span class="flag" style="background:#fde;color:#a03">review: ${esc(m.ms[name].review)}</span>` : ""} ${m?.ms?.[name]?.notes ? `<span class="muted">model: ${esc(m.ms[name].notes)}</span>` : ""}</h2>
       <div class="cols"><div class="orig">${(r.png || []).map(png).join("")}</div><div class="conv">${msRowHtml(row, ctx, msLabel(d, name), withHeader)}</div></div>
@@ -194,6 +201,7 @@ document.querySelectorAll("[data-bank]").forEach(b => b.addEventListener("click"
 document.querySelectorAll("input[name=src]").forEach(r => r.addEventListener("change", () => { src = r.value; show(true); }));
 $("#showjson").addEventListener("change", () => show(true));
 $("#showdiff").addEventListener("change", () => show(true));
+$("#onlychanged").addEventListener("change", e => { onlyChanged = e.target.checked; cur = 0; loadList(); });
 $("#approve").addEventListener("click", () => setStatus("approved"));
 $("#reject").addEventListener("click", () => setStatus("rejected"));
 $("#reopen").addEventListener("click", () => setStatus("open"));

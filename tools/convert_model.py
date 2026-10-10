@@ -2,7 +2,8 @@
 
   python tools/convert_model.py bundle dev          write tools/convert/items/<id>.json (draft + text layer + image paths)
   python tools/convert_model.py run dev             send every bundle without a cached answer to the API, one call each
-  python tools/convert_model.py batch-submit dev    the same through the Message Batches API (half price, asynchronous);
+  python tools/convert_model.py batch-submit dev    the same through the Message Batches API (half price, asynchronous,
+                                                    400 requests a batch);
   python tools/convert_model.py batch-collect       store the answers of every submitted batch that has finished
   python tools/convert_model.py judge dev           the judge: original PNGs against the renders in tools/convert/render/
   python tools/convert_model.py ingest <id> <file>  store a hand-run answer (the same JSON the API would return)
@@ -52,7 +53,10 @@ be inside a figure, an option missing). Ignore page furniture, part labels, ques
 "Space for working and answer" and the DO NOT WRITE IN THIS MARGIN text, which are deliberately omitted."""
 DEFAULT_MODEL = "claude-opus-5-5"
 MODEL = os.environ.get("CONVERT_MODEL", DEFAULT_MODEL)
-MODEL_DIR = "model" if MODEL == DEFAULT_MODEL else "model-" + MODEL        # another model's answers live beside the default's
+# the answers go to tools/convert/model/ (what the site and the checks use) for the default model, else beside it
+# in model-<name>/; CONVERT_STORE=model sends another model's answers to the main store (each answer records its model)
+MODEL_DIR = os.environ.get("CONVERT_STORE") or ("model" if MODEL == DEFAULT_MODEL else "model-" + MODEL)
+BATCH_SIZE = 400                                                           # requests per batch (the images add up)
 
 
 def model_path(qid):
@@ -205,9 +209,12 @@ def batch_submit(ids, force=False):
         hashes[qid] = b["hash"]
     if not reqs:
         print("nothing to send"); return
-    data = api("/messages/batches", {"requests": reqs})
-    save_json(os.path.join(BATCH_DIR, data["id"] + ".json"), {"id": data["id"], "hashes": hashes, "status": data["processing_status"]})
-    print(f"batch {data['id']}: {len(reqs)} requests submitted ({data['processing_status']})")
+    for i in range(0, len(reqs), BATCH_SIZE):
+        chunk = reqs[i:i + BATCH_SIZE]
+        data = api("/messages/batches", {"requests": chunk})
+        save_json(os.path.join(BATCH_DIR, data["id"] + ".json"), {"id": data["id"], "model": MODEL, "store": MODEL_DIR,
+                                                                  "hashes": {r["custom_id"]: hashes[r["custom_id"]] for r in chunk}, "status": data["processing_status"]})
+        print(f"batch {data['id']}: {len(chunk)} requests submitted ({data['processing_status']})")
 
 
 def batch_collect():

@@ -48,7 +48,13 @@ differs from the draft (whitespace moved between runs does not count); the revie
 model", its `diff` box shows the draft's JSON against the shown source's, and `convert_status.py` prints the count.
 Another model's answers go to their own store: `CONVERT_MODEL=claude-sonnet-5 … run paper` writes
 `tools/convert/model-claude-sonnet-5/`, and the review page offers that model as a further source (`s` cycles
-model, draft, the others). The site export and the checks use the default store only. Measured on the dev bank (10 October 2026): about 17k input tokens a
+model, draft, the others). The site export and the checks use the main store (`tools/convert/model/`) only; to
+run another model as *the* model, add `CONVERT_STORE=model` (each answer records which model made it). The full
+run of October 2026 was `CONVERT_MODEL=claude-sonnet-5 CONVERT_STORE=model … batch-submit full`.
+
+To review what a run changed: the review page's "changed only" box lists just the questions whose answers differ
+from the draft (the list shows the count as `3Δ`) and folds every piece and row the model left alone, so a bank's
+worth of changes reads top to bottom; `diff` shows each change as JSON. Measured on the dev bank (10 October 2026): about 17k input tokens a
 question (3k of them the cached prompt, the rest mostly the PNGs) and 1–2k output; the whole bank is therefore
 of the order of 14M input and 1M output tokens. Every stored answer records its `usage`.
 

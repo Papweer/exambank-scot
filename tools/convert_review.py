@@ -31,7 +31,9 @@ def item_summary(qid):
     flags = 0
     if d:
         flags = sum(len(p.get("flags", [])) for p in d["pieces"].values()) + sum(len(r.get("flags", [])) for r in d["ms"].values())
-    return {"id": qid, "draft": bool(d), "model": bool(m), "flags": flags,
+    ch = (m or {}).get("changed", {})
+    return {"id": qid, "draft": bool(d), "model": bool(m), "flags": flags, "changed": len(ch.get("pieces", [])) + len(ch.get("ms", [])),
+            "model_name": (m or {}).get("model"),
             "checks": checks and {"ok": checks.get("ok"), "failed": checks.get("failed", [])},
             "judge": judge and judge.get("verdict"),
             "status": rv.get("status", "open"), "note": rv.get("note", "")}
