@@ -36,8 +36,13 @@ def column_of(piece, lines):
     left = lines[0].x0                    # where the piece's text starts (option letters hang left of it)
     # the right edge of the text frame of the piece's page, measured over the document, when there is one
     frame = piece.prof.get("frames", {}).get(str(piece.regions[0]["page"])) if piece.regions else None
-    if frame is not None and frame > left:
-        return Column(left, max(frame, max(l.x1 for l in lines)))
+    if frame is not None and frame[1] > left:
+        # a display line may be centred on the text or on the piece's frame from its own label (the question number
+        # or part label hanging left of the text)
+        outer = min((r[0] for page, r in piece.label_boxes() for reg in piece.regions if page == reg["page"] and
+                     pymupdf.Rect(reg["rect"]).contains(pymupdf.Point((r[0] + r[2]) / 2, (r[1] + r[3]) / 2))), default=None)
+        outer = outer if outer is not None and outer < left else None
+        return Column(left, max(frame[1], max(l.x1 for l in lines)), outer)
     right = max(l.x1 for l in lines)
     for reg in piece.regions:
         rect = pymupdf.Rect(reg["rect"])
@@ -93,8 +98,11 @@ def table_block(piece, t, prof, letters):
             blocks = T.paragraph_blocks(ls, col, prof, under, over, piece.bars, piece.radicals)
             space = ls[0].glyphs[0].space
             lm = min(l.x0 for l in ls) - xs[ci]; rm = xs[ci + 1] - max(l.x1 for l in ls)
+            mids, starts = [(l.x0 + l.x1) / 2 for l in ls], [l.x0 for l in ls]
             if abs(lm - rm) <= 2 * space and lm > 2 * space:
                 al = "center"
+            elif len(ls) >= 2 and max(mids) - min(mids) <= space and max(starts) - min(starts) > 2 * space:
+                al = "center"           # lines of different widths on one centre (a wrapped heading)
             elif rm < lm and lm > 3 * space:
                 al = "right"
             else:
@@ -102,21 +110,37 @@ def table_block(piece, t, prof, letters):
             for b in blocks:
                 b.pop("indent", None)
                 b.pop("align", None)
-            cells[ci].append((blocks, al, lm > 2 * space))
+            cells[ci].append((blocks, al, (lm > 2 * space, abs(lm - rm) <= space), (min(l.x0 for l in ls), max(l.x1 for l in ls)),
+                              rm > 2 * space))
             row.append(blocks)
         if letters:
             letter = letters.get(ri)
             row = [[{"t": "p", "runs": [{"s": letter}]}] if letter else []] + row
         if any(row):
             rows.append(row)
-    # a column is aligned as a whole: a cell that reads as left but stands clear of its left rule (a coefficient hanging
-    # out left of a centred variable) takes the alignment most of its column's cells show
+    # a column is aligned as a whole. Cells that all start at one x but end at different ones are set left; cells
+    # that end at one x well inside the column are centred (the block format has no inset right edge); otherwise
+    # a cell that reads as left but stands clear of its left rule (a coefficient hanging out left of a centred
+    # variable) takes the alignment the column's other cells show
     for col_cells in cells.values():
-        votes = collections.Counter(al for _, al, _ in col_cells)
-        common, n = votes.most_common(1)[0]
-        for blocks, al, clear in col_cells:
-            if al is None and clear and common is not None and 2 * n > len(col_cells):
-                al = common
+        starts, ends = [c[3][0] for c in col_cells], [c[3][1] for c in col_cells]
+        shared_left = len(col_cells) >= 2 and max(starts) - min(starts) <= 1 and max(ends) - min(ends) > 2
+        # numbers set flush right on an edge inside the column (not on its rule) stand in its middle: centred
+        # (a heading above them may end elsewhere: the cells sharing the edge are most of the column)
+        edge = collections.Counter(round(e) for e in ends).most_common(1)[0][0]
+        flush = [c for c in col_cells if abs(c[3][1] - edge) <= 1]
+        inset = {id(c) for c in flush} if len(flush) >= 2 and 3 * len(flush) >= 2 * len(col_cells) and \
+            max(c[3][0] for c in flush) - min(c[3][0] for c in flush) > 2 and all(c[4] for c in flush) else set()
+        votes = collections.Counter(c[1] for c in col_cells if c[1])
+        common = votes.most_common(1)[0][0] if votes and not shared_left else None
+        for c in col_cells:
+            blocks, al, (clear, even), _, _ = c
+            if shared_left:
+                al = None
+            elif id(c) in inset:
+                al = "center"
+            elif al is None and common and (clear or (even and common == "center")):
+                al = common             # (a cell its text all but fills, evenly, follows a centred column)
             for b in blocks:
                 if al:
                     b["align"] = al
@@ -151,6 +175,8 @@ def table_letters(piece, t, flow):
 # ---------------------------------------------------------------- a piece
 def piece_blocks(piece, renderer, fig_dir, name, flags, mcq=False, column=None):
     tables, figures, flow, rules, braces = layout(piece)
+    for page, box in piece.drawn_glyphs:
+        flags.add("drawn-glyph", f"a character drawn as an outline, not text: page {page} box {box}")
     piece.braces = braces
     if not hasattr(piece, "fig_text"):
         piece.fig_text = []

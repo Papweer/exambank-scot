@@ -2,7 +2,7 @@
 
   python tools/convert_score.py                    both halves, the current drafts (tools/convert/draft/)
   python tools/convert_score.py --store draft-old  another store under tools/convert/ (e.g. a saved baseline)
-  python tools/convert_score.py --show <id>        the differences for one development question (never a held-out one)
+  python tools/convert_score.py --show <id>        the differences for one question
   python tools/convert_score.py --per-question     a line per development question
 
 Each piece and marking row is flattened into a stream of characters, each carrying its block kind (p, math, cell,
@@ -20,7 +20,8 @@ do. The truth and the draft streams are aligned and scored:
   align     share of truth blocks whose alignment the draft gives (blocks matched by their first character)
   marks     share of marking rows whose max mark matches
 
-The held-out half (bank truth_held) is reported only as these aggregates."""
+Both halves (truth_dev, truth_held) are reported separately. The held-out half is no longer kept unseen (the user
+dropped that rule on 2026-10-10); a fix must still be a general rule, never written for one question."""
 import argparse, collections, difflib, json, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import load_json
@@ -280,8 +281,6 @@ def truths(bank):
 
 
 def show(qid, store):
-    if qid in bank_ids("truth_held"):
-        sys.exit("a held-out question: its differences are not shown")
     t = load_json(os.path.join(TRUTH_DIR, qid + ".json"))
     d = load_store(store, qid)
     ts, ds = streams(t), streams(d or {})

@@ -57,6 +57,22 @@ def text_rules(piece, skip=frozenset()):
                     return True
         return False
     glyphs = [g for l in piece.lines for g in l.glyphs if not g.is_space]
+    def stops(s, near, glyphs):
+        """the text on the baseline of `near` nearest the rule is a fraction's numerator or denominator: nothing on
+        that baseline continues past either end of the rule within a third of an em (an underline's own row, or the
+        next line of text under it, runs on), and it is centred on the rule"""
+        y = (s.y0 + s.y1) / 2
+        g0 = min(near, key=lambda g: abs(g.oy - y))
+        run = [g for g in glyphs if g.page == s.page and abs(g.oy - g0.oy) <= 0.5]
+        gap = 0.3 * g0.size
+        if any(s.x1 + 0.5 < g.x0 < s.x1 + gap or s.x0 - gap < g.x1 < s.x0 - 0.5 or
+               (g.x0 < s.x0 - 0.5 and g.x1 > s.x0 + 0.5) or (g.x0 < s.x1 - 0.5 and g.x1 > s.x1 + 0.5) for g in run):
+            return False
+        # and it is centred on the bar (a heading's underline with a shorter line under it is not)
+        part = [g for g in glyphs if g.page == s.page and abs(g.oy - g0.oy) <= 0.5 * g0.size]     # with its scripts
+        over = [g for g in part if overlap(g.x0, g.x1, s.x0, s.x1) > 0]
+        mid = (min(g.x0 for g in over) + max(g.x1 for g in over)) / 2 if over else None
+        return mid is not None and abs(mid - (s.x0 + s.x1) / 2) <= max(g0.space, 1.5)
     for s in piece.shapes:
         if s.kind != "h" or gridded(s) or id(s) in skip:
             continue
@@ -66,7 +82,9 @@ def text_rules(piece, skip=frozenset()):
         above = [g for g in over if g not in on and g.bottom <= y + 0.5 and y - g.bottom < g.size]    # resting above it
         below = [g for g in over if g.top >= y - 0.5 and g.top - y < g.size]               # hanging below it
         inside = [g for g in over if g.top - 0.5 <= y < g.oy and g not in below]             # across the glyph's height
-        if on:
+        if on and below and stops(s, on, glyphs) and stops(s, below, glyphs):
+            out[id(s)] = "fraction"        # a small numerator sits on its bar; the text stops at the bar's ends
+        elif on:
             out[id(s)] = "underline"
         elif above and below:
             out[id(s)] = "fraction"
@@ -351,6 +369,14 @@ def inline_arrows(piece):
         if not head:
             continue
         end = max(s.x1 for s in head)
+        # the shaft is the long part of an arrow; a stroke shorter than what follows it is a piece of a drawn glyph
+        if h.x1 - h.x0 < end - h.x1:
+            continue
+        # a rule with text stacked right above and right below it is a fraction bar
+        stacked = lambda l: l.page == h.page and overlap(l.x0, l.x1, h.x0, h.x1) >= 0.5 * (l.x1 - l.x0)
+        if any(stacked(l) and l.oy <= y + 0.5 for l in piece.lines) and \
+                any(stacked(l) and l.oy - l.size * 0.7 >= y - 0.5 for l in piece.lines):
+            continue
         # an arrow labelled above or below ("stage 1") is part of a diagram, not of a line of text
         if any(l.page == h.page and l not in row and overlap(l.x0, l.x1, h.x0, end) > 0 and
                (0 <= h.y0 - l.bottom <= size or 0 <= l.top - h.y1 <= size) for l in piece.lines):
@@ -397,8 +423,41 @@ def find_braces(piece, comps):
     return out
 
 
+def drawn_glyphs(piece):
+    """characters drawn as filled outlines instead of set in a font (a "ρ" inside a typeset formula): a small filled
+    shape on its own, about a character in size, sitting on a row of text with text close on both sides. Its shapes
+    leave the drawing (they are not a figure); the character is unknown, so piece.drawn_glyphs records where it was"""
+    piece.drawn_glyphs = []
+    cand = [s for s in piece.shapes if s.kind not in ("image",) and s.fill is not None]
+    if not cand or len(piece.shapes) > 2000:
+        return
+    taken = set()
+    for comp in components(cand):
+        if all(s.kind in ("h", "v", "rect") for s in comp):
+            continue
+        b = bbox(comp)
+        page = comp[0].page
+        row = [l for l in piece.lines if l.page == page and overlap(l.top, l.bottom, b.y0, b.y1) >= 0.5 * b.height]
+        if not row:
+            continue
+        size = max(l.size for l in row)
+        if not (b.width <= 1.2 * size and 0.4 * size <= b.height <= 1.2 * size):
+            continue
+        # alone: no other drawing touches it
+        if any(s.page == page and id(s) not in {id(c) for c in comp} and s.rect.intersects(b + (-1, -1, 1, 1)) for s in piece.shapes):
+            continue
+        left = any(l.x1 <= b.x0 + 0.5 and b.x0 - l.x1 <= size for l in row)
+        right = any(l.x0 >= b.x1 - 0.5 and l.x0 - b.x1 <= size for l in row)
+        if left and right:
+            taken |= {id(s) for s in comp}
+            piece.drawn_glyphs.append((page, [round(v, 1) for v in b]))
+    if taken:
+        piece.shapes = [s for s in piece.shapes if id(s) not in taken]
+
+
 def layout(piece):
     """-> (tables, figures, flow lines, text-rule kinds by shape id, braces); piece.radicals gets the root signs"""
+    drawn_glyphs(piece)
     inline_arrows(piece)
     piece.radicals = find_radicals(piece)
     in_radicals = {id(s) for r in piece.radicals for s in r.shapes}

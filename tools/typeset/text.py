@@ -305,14 +305,16 @@ def core_end(glyphs):
 
 class Column:
     """the box a run of lines is set in: left / right edges"""
-    def __init__(self, left, right):
+    def __init__(self, left, right, outer=None):
         self.left, self.right = left, right
+        self.outer = outer                 # the text frame's own left edge, when the column is indented within it
 
-    def align(self, line, space):
+    def align(self, line, space, display=False):
         if line.x0 - self.left <= space or self.right - self.left < 4 * space:
             return None
         lm, rm = line.x0 - self.left, self.right - core_x1(line)
-        if abs(lm - rm) <= max(space, 2.0):       # centred on the frame (measured over the document) to within a space
+        # centred to within a space: on the column, or (a display line of maths) on the whole text frame
+        if abs(lm - rm) <= max(space, 2.0) or (display and self.outer is not None and abs(line.x0 - self.outer - rm) <= max(space, 2.0)):
             return "center"
         if rm <= space and lm > 2 * space:
             return "right"
@@ -416,7 +418,7 @@ def paragraph_blocks(lines, col, prof, under=frozenset(), over=frozenset(), bars
                 i += 1; group.append(lines[i])
             tex = maths.lines_tex(group, prof, bars, radicals)
             b = {"t": "math", "tex": tex, "_g": geom(group)}
-            al = col.align(group[0], space)
+            al = col.align(group[0], space, display=True)
             if al:
                 b["align"] = al
             blocks.append(b)

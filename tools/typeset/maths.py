@@ -215,7 +215,7 @@ def fraction_tex(lines, bars, prof, radicals=()):
             base = [g for g, lvl in l.items if not lvl and not g.is_space and inx(g) and id(g) not in taken]
             if not base:
                 continue
-            rests = (lambda g: g.bottom <= y + 0.5 and y - g.bottom < g.size) if above else (lambda g: g.top >= y - 0.5 and g.top - y < g.size)
+            rests = (lambda g: g.oy <= y + 0.5 and y - g.bottom < g.size) if above else (lambda g: g.top >= y - 0.5 and g.top - y < g.size)
             if any(rests(g) for g in base):
                 out += [(g, lvl) for g, lvl in l.items if inx(g) and id(g) not in taken and not g.is_space]
         return out
@@ -238,7 +238,7 @@ def fraction_tex(lines, bars, prof, radicals=()):
         y = (bar.y0 + bar.y1) / 2
         num, den = part(bar, y, True), part(bar, y, False)
         inner = [p for p in pieces if not p.get("used") and bar.x0 - 1 <= p["x0"] and p["x1"] <= bar.x1 + 1 and p["page"] == bar.page
-                 and abs(p["y"] - y) < 3 * max((l.size for l in lines), default=12)]
+                 and abs(p["y"] - y) < 1.5 * max((l.size for l in lines), default=12)]     # its bar a line from this one
         inner_num = [p for p in inner if p["y"] < y]
         inner_den = [p for p in inner if p["y"] > y]
         if not (num or inner_num) or not (den or inner_den):

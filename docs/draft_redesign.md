@@ -77,7 +77,9 @@ These are facts about the document, not guesses.
    later stage reads that model and never regroups raw spans.
 5. **Decide or abstain.** Each decision records the evidence it used. When signals disagree the block is flagged
    with a reason, and the model is told where to look.
-6. **Accept a change only on held-out data and catalogue-wide checks**, never on the banks it was developed on.
+6. **Accept a change only on both halves of the truth set and catalogue-wide checks**, never on the banks it was
+   developed on alone. (Until 10 October 2026 the held-out half was kept unseen; the user then opened it. A fix
+   must still be a general rule about the documents, never code written for one question.)
 
 The only hand-written knowledge left is a short table of facts about the documents: which font names play which
 role (about 15 names across the four families), and the header words of the scheme tables. Both live in one file.

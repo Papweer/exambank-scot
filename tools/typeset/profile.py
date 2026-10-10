@@ -9,7 +9,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from common import load_pdf, CACHE_DIR
 from typeset.glyphs import read_page
 
-PROFILE_VERSION = 10
+PROFILE_VERSION = 11
 PROFILE_DIR = os.path.join(CACHE_DIR, "profile")
 
 # glyphs typeset on one baseline share their origin's y to float precision; a script, a numerator or another line
@@ -146,7 +146,7 @@ def measure(src):
                 text = "".join(g.c for g in seg)
                 key = (furniture_key(text), round(seg[0].x0 / 4), round(seg[0].oy / 4))
                 if len(seg) > 3 and abs(seg[0].size - body_guess) < 0.15:
-                    page_ends[pno].append((key, seg[-1].x1))
+                    page_ends[pno].append((key, seg[-1].x1, seg[0].x0))
                 furniture_seen[key].add(pno)
                 if re.fullmatch(r"\(?\d{1,2}\)?", text):
                     digit_edges[round(seg[-1].x1)].add(pno)
@@ -190,11 +190,14 @@ def measure(src):
     # between two of them) and a narrower frame. No line passes its frame, so a section's frame is the widest of its
     # pages' edges (the second-widest: one page with a stray wide line does not move it).
     fkeys = {k for k, v in furniture_seen.items() if len(v) >= max(3, 0.25 * pages)}
-    edges = {}
+    # The frame's left edge is where the question numbers stand: the leftmost start that at least three of the
+    # section's pages share (to a point).
+    edges, starts = {}, {}
     for pno, ends in page_ends.items():
-        ends = sorted(x for k, x in ends if k not in fkeys)
-        if len(ends) >= 8:
-            edges[pno] = ends[-2]
+        body = [(x1, x0) for k, x1, x0 in ends if k not in fkeys]
+        if len(body) >= 8:
+            edges[pno] = sorted(x1 for x1, _ in body)[-2]
+            starts[pno] = {round(x0) for _, x0 in body}
     marked = sorted(digit_edges.get(marks_edge, ())) if marks_edge is not None else []
     in_marks = lambda pno: bool(marked) and marked[0] <= pno <= marked[-1] and \
         (pno in marked or (any(m < pno for m in marked) and any(m > pno for m in marked)))
@@ -204,12 +207,14 @@ def measure(src):
         if len(pnos) >= 3:
             vals = sorted(edges[p] for p in pnos)
             right = round(vals[-2], 1)
+            shared = collections.Counter(x for p in pnos for x in starts[p])
+            left = min((x for x, n in shared.items() if n >= 3), default=None)
             for p in range(pages):
                 if in_marks(p) == section:
-                    frames[str(p)] = right
+                    frames[str(p)] = [left, right]
     return {
         "version": PROFILE_VERSION, "source": src, "pages": pages,
-        "frames": frames,                     # {page: right edge of its text frame}
+        "frames": frames,                     # {page: [left, right] edges of its text frame}
         "body_family": body_fam, "body_size": body_size,
         "families": dict(fam_chars.most_common()), "fonts": dict(font_chars.most_common()),
         "unknown_fonts": dict(unknown_fonts),
