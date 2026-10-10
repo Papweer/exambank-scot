@@ -28,6 +28,7 @@
   .json.diff .del { background: #fde8e8; color: #900; }
   .json.diff .add { background: #e3f7e3; color: #060; }
   .json.diff .fold { color: #888; font-style: italic; }
+  #list .jdiff { color: #a03; font-weight: 600; }
   .piece.folded h2 { opacity: .55; margin: .2em 0; }
   .piece h2 .flag.changed { background: #ffe08a; color: #5a3a00; font-weight: 600; cursor: default; }
   .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; align-items: start; }
@@ -99,7 +100,7 @@ async function loadList() {
 function renderList() {
   $("#list").innerHTML = items.map((it, i) => {
     const st = it.status !== "open" ? it.status : (it.checks && it.checks.ok === false ? "failed" : "open");
-    return `<li class="${i === cur ? "cur" : ""}" data-i="${i}"><span class="dot ${st}"></span><span>${esc(it.id.replace(/_paper|_higher/g, ""))}</span><span class="muted" style="margin-left:auto">${it.changed ? `<b>${it.changed}Δ</b> ` : ""}${it.model ? "m" : it.draft ? "d" : "·"} ${it.flags}</span></li>`;
+    return `<li class="${i === cur ? "cur" : ""}" data-i="${i}"><span class="dot ${st}"></span><span>${esc(it.id.replace(/_paper|_higher/g, ""))}</span><span class="muted" style="margin-left:auto">${it.judge === "differs" ? `<span class="jdiff" title="the judge found a difference">judge≠</span> ` : ""}${it.changed ? `<b>${it.changed}Δ</b> ` : ""}${it.model ? "m" : it.draft ? "d" : "·"} ${it.flags}</span></li>`;
   }).join("");
   $("#list li.cur")?.scrollIntoView({ block: "nearest" });
 }
