@@ -251,19 +251,20 @@ def sync_styles(draft_p, model_p):
     norm = lambda cs: "".join(c for c in cs if not c.isspace())
     if norm(c for c, _, _ in dchars) != norm(mchars):
         return
-    styles = iter((i, b) for c, i, b in dchars if not c.isspace())
-    new_runs = []
+    styles = [(i, b) for c, i, b in dchars if not c.isspace()]
+    new_runs, n = [], 0
     for r in model_p["runs"]:
         for c in r.get("s", ""):
             nr = {k: v for k, v in r.items() if k not in ("s", "i", "b")}
             nr["s"] = c
             if not c.isspace():
-                i, b = next(styles)
+                i, b = styles[n]; n += 1
                 if i: nr["i"] = 1
                 if b: nr["b"] = 1
-            elif new_runs:
-                for k in ("i", "b"):
-                    if new_runs[-1].get(k): nr[k] = 1
+            else:                                    # a space is styled only between two characters of that style
+                before, after = styles[n - 1] if n else (None, None), styles[n] if n < len(styles) else (None, None)
+                if before[0] and after[0]: nr["i"] = 1
+                if before[1] and after[1]: nr["b"] = 1
             new_runs.append(nr)
     merged = []
     for r in new_runs:
