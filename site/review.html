@@ -159,7 +159,8 @@ async function show(keepScroll = false) {
   const ctx = { figUrl: figUrl(it.id), k: 14.5 / 11 };     // css px per pt at the page's 14.5px text for 11pt papers
   const flagsHtml = flags => (flags || []).map(f => `<span class="flag" title="${esc(f.note || "")}">${esc(f.code)}</span>`).join(" ");
   let html = "";
-  const fold = name => onlyChanged && m && !ch0.pieces.includes(name);     // a piece the model left alone: heading only
+  const chFold = (m || data.model)?.changed || { pieces: [], ms: [] };     // what the model changed, whichever source is shown
+  const fold = name => onlyChanged && !chFold.pieces.includes(name);       // a piece the model left alone: heading only
   for (const name of d.order) {
     const p = d.pieces[name];
     const blocks = m?.pieces?.[name]?.blocks ?? p.blocks;
@@ -173,7 +174,7 @@ async function show(keepScroll = false) {
   for (const [name, r] of Object.entries(d.ms)) {
     const row = m?.ms?.[name] ? { ...m.ms[name], colw: m.ms[name].colw ?? r.colw } : r;
     if (!r.png?.length && !row.answer?.length) continue;
-    if (onlyChanged && m && !ch0.ms.includes(name)) { html += `<section class="piece ms folded"><h2>marking ${esc(name)} <span class="muted">unchanged</span></h2></section>`; continue; }
+    if (onlyChanged && !chFold.ms.includes(name)) { html += `<section class="piece ms folded"><h2>marking ${esc(name)} <span class="muted">unchanged</span></h2></section>`; continue; }
     const withHeader = firstRow; firstRow = false;
     html += `<section class="piece ms"><h2>marking ${esc(name)} ${flagsHtml(r.flags)} ${ch0.ms.includes(name) ? `<span class="flag changed">changed by model</span>` : ""} ${m?.ms?.[name]?.review ? `<span class="flag" style="background:#fde;color:#a03">review: ${esc(m.ms[name].review)}</span>` : ""} ${m?.ms?.[name]?.notes ? `<span class="muted">model: ${esc(m.ms[name].notes)}</span>` : ""}</h2>
       <div class="cols"><div class="orig">${(r.png || []).map(png).join("")}</div><div class="conv">${msRowHtml(row, ctx, msLabel(d, name), withHeader)}</div></div>
