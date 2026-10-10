@@ -70,22 +70,22 @@ def group_lines(spans, body):
 
 
 def text_size(ln):
-    """the size of a line's ordinary characters: the commonest size by character count, bracket placeholders and
-    marks left out (a tall bracket must not make the text beside it look like a subscript)"""
-    counts = collections.Counter()
-    for s in ln["spans"]:
-        if s.mk or set(s.text.strip()) <= set(BRACKET_TEX):
-            continue
-        counts[round(s.size, 1)] += len(s.text.strip())
-    return max(counts, key=lambda k: (counts[k], k)) if counts else ln["size"]
+    """the size of a line's text: the largest size among its spans other than brackets and marks (a tall bracket
+    glyph must not make the text beside it look like a script; a long subscript word must not outvote the text)"""
+    sizes = [s.size for s in ln["spans"] if not s.mk and s.text.strip() and not set(s.text.strip()) <= set(BRACKET_TEX) | set("()[]{}")
+             and not re.fullmatch(r"\(?\s*(\d|½|1½|2½)(\s+or\s+0)?\s*\)?", s.text.strip())]
+    return max(sizes) if sizes else ln["size"]
 
 
 def script_of(s, line):
     """'sup' / 'sub' / None for a span relative to its line"""
-    if s.size < 0.86 * line["size"] and abs(s.base - line["base"]) > 0.12 * line["size"]:
+    ref = min(line["size"], 1.05 * line.get("tsize", line["size"]))       # a tall bracket on the line does not make its text small
+    if s.size < 0.86 * ref and abs(s.base - line["base"]) > 0.12 * ref:
         return "sup" if s.base < line["base"] else "sub"
-    if s.size <= 0.75 * line.get("tsize", line["size"]) and s.base >= line["base"] - 0.12 * s.size and 0 < len(s.text.strip()) <= 3:
-        return "sub"                                   # a short, much smaller span on (or just under) the baseline: a subscript
+    prev = max((o for o in line["spans"] if o is not s and o.x1 <= s.x0 + 1.5 and o.text.strip()), key=lambda o: o.x1, default=None)
+    if prev is not None and s.x0 - prev.x1 < 1.5 and s.size <= 0.75 * prev.size and s.base >= line["base"] - 0.12 * s.size \
+            and 0 < len(s.text.strip()) <= 3 and prev.text.strip()[-1].isalnum():
+        return "sub"                                   # a short, much smaller span set hard against its base on the baseline: f₀
     return None
 
 
@@ -182,7 +182,8 @@ def merge_runs(runs):
         for r in runs:
             nested = (r.get("sub") or r.get("sup")) and "_sz" in r and "_sz" in out[-1] if out else False
             nested = nested and abs(r["_sz"] - out[-1]["_sz"]) > 0.2 * max(r["_sz"], out[-1]["_sz"]) and abs(r.get("_b", 0) - out[-1].get("_b", 0)) > 0.1 * r["_sz"]   # a script of a script
-            if out and not nested and all(out[-1].get(k) == r.get(k) for k in ("b", "i", "sup", "sub", "u", "ov")) and "tex" not in r and "tex" not in out[-1] \
+            wide = "_x0" in r and "_x1" in out[-1] and r["_x0"] - out[-1]["_x1"] > 2.5 * r.get("_sz", 10) if out else False   # a gap worth keeping
+            if out and not nested and not wide and all(out[-1].get(k) == r.get(k) for k in ("b", "i", "sup", "sub", "u", "ov")) and "tex" not in r and "tex" not in out[-1] \
                     and r.get("s", "").strip() and out[-1].get("s", "").strip():
                 out[-1]["s"] += r["s"]
                 if "_x1" in r:
@@ -216,8 +217,14 @@ def merge_runs(runs):
 
 
 def clean_runs(runs):
-    """strip the private position keys and the whitespace at the ends of a run list"""
-    out = [{k: v for k, v in r.items() if not k.startswith("_")} for r in runs]
+    """strip the private position keys and the whitespace at the ends of a run list; runs kept apart only for
+    their positions (a wide gap) join"""
+    out = []
+    for r in ({k: v for k, v in r.items() if not k.startswith("_")} for r in runs):
+        if out and "s" in r and "s" in out[-1] and all(out[-1].get(k) == r.get(k) for k in ("b", "i", "sup", "sub", "u", "ov")):
+            out[-1] = {**out[-1], "s": re.sub(r"  +", " ", out[-1]["s"] + r["s"])}
+        else:
+            out.append(r)
     barred = []
     for r in out:                                      # a run under an overline: \bar{} on its (first) letter, the rest as text
         m = re.match(r"\s*([A-Za-z])(.*)", r.get("s", "")) if r.get("ov") else None

@@ -261,9 +261,12 @@ def merge_bracket_pieces(spans, body, bars=()):
             g["closed"] = g["closed"] or bottom
             g["kind"] = g["kind"] or kind
     out = list(rest)
+    groups = [g for g in groups if g["kind"] is not None]
+    for g in groups:                                  # a right bracket shares the baseline of the left one it pairs with
+        mate = next((o for o in groups if o is not g and o["page"] == g["page"] and (o["kind"], g["kind"]) in BRACKET_PAIRS
+                     and abs(o["base0"] - g["base0"]) < 3 and abs(o["base1"] - g["base1"]) < 3 and o["x0"] < g["x0"]), None)
+        g["mate"] = mate
     for g in groups:
-        if g["kind"] is None:
-            continue
         mid = (g["base0"] + g["base1"]) / 2          # the bracket's middle, from the pieces' baselines (glyph boxes are unreliable)
         xdist = lambda s: min(abs(s.x0 - g["x1"]), abs(s.x1 - g["x0"]))
         near = [s for s in rest if s.page == g["page"] and s.size >= 0.86 * body and abs(s.base - mid) < 0.8 * body and xdist(s) < 120]   # body text, not a script
@@ -271,9 +274,14 @@ def merge_bracket_pieces(spans, body, bars=()):
         # text right beside the bracket (not a mark; the next column is out of range)
         mates = lambda s: sum(1 for o in rest if o.page == s.page and abs(o.base - s.base) < 1 and xdist(o) < 200)
         base = min(near, key=lambda s: (round(abs(s.base - mid) / (0.15 * body)), -mates(s), xdist(s))).base if near else mid
+        if g.get("mate") is not None and "base" in g["mate"]:
+            base = g["mate"]["base"]
+        g["base"] = base
         t = g["spans"][0]
         b = Span.__new__(Span)
-        b.text, b.chars = g["kind"], [(g["kind"], g["x0"], g["x1"])]
+        tall = max(s.y1 for s in g["spans"]) - min(s.y0 for s in g["spans"]) >= 1.5 * body      # over one line: a placeholder;
+        b.text = g["kind"] if tall else BRACKET_TEX[g["kind"]][1]                               # else an ordinary bracket
+        b.chars = [(b.text, g["x0"], g["x1"])]
         b.x0, b.x1, b.base, b.size = g["x0"], g["x1"], base, body
         b.y0, b.y1 = min(s.y0 for s in g["spans"]), max(s.y1 for s in g["spans"])      # the bracket's full height
         b.font, b.bold, b.italic, b.rot, b.page, b.sym, b.unknown, b.ul, b.ov, b.mk, b.bl = t.font, False, False, False, g["page"], True, 0, [], [], False, False

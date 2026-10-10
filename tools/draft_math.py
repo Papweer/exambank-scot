@@ -28,7 +28,7 @@ def math_like(line, in_table=False):
     ops = sum(1 for s in line["spans"] if s.sym and any(c in OPERATORS for c in s.text))
     italics = sum(1 for s in line["spans"] if s.italic and len(s.text.strip()) <= 3)
     sp = sorted(line["spans"], key=lambda s: s.x0)
-    spaced = sum(1 for a, b in zip(sp, sp[1:]) if b.x0 - a.x1 > 2.5 * line["size"]) >= 2 and len(words) < 2   # values set apart along the line
+    spaced = sum(1 for a, b in zip(sp, sp[1:]) if b.x0 - a.x1 > 2.5 * line["size"]) >= 2 and not words   # values set apart along the line
     # a value such as 4·1 × 10^26 J is prose with a superscript, not maths
     return bool(relation or stacked or spaced or (italics >= 2 and ops) or line.get("frac"))
 
@@ -200,8 +200,8 @@ def fraction_tex(group, bars, body):
             y = round(pc["y"]); lines.setdefault(y, []); ys = sorted(lines)
         lines[y].append(pc); piece_line[id(pc)] = y
     for y in sorted(lines):                 # an "=" set level with the bar but on a numerator's baseline: the fraction's line
-        if any("tex" in it for it in lines[y]):
-            continue
+        if any("tex" in it for it in lines[y]) or len(lines[y]) > 3 or any(c["s"].isalpha() for c in lines[y]):
+            continue                        # (a few symbols only: a text label beside the fraction keeps its own lines)
         near = next((pc for pc in pieces if all(abs(c["_yb"] - pc["y"]) < 0.9 * body for c in lines[y]) and piece_line[id(pc)] != y), None)
         if near is not None:
             lines[piece_line[id(near)]].extend(lines.pop(y))

@@ -110,7 +110,8 @@ tools/convert_draft.py    1 the automatic draft: a piece or a scheme column -> b
 tools/convert_model.py    2 bundles, the model pass (API or agents), `sync` of the draft's layout, the judge
 tools/convert_check.py    3 text-layer, KaTeX, number and structure checks
 tools/convert_review.py   4 review server (site/review.html); convert_status.py one line per question;
-                            convert_diff.py what a model changed, as a draft-versus-answer diff
+                            convert_diff.py what a model changed, as a draft-versus-answer diff;
+                            convert_sweep.py what a draft change did across the whole catalogue
 tools/convert_test.py       golden-file tests of the draft (below)
 tools/js/                   katex_check.mjs (the checks' KaTeX), render_items.mjs (renders for the judge)
 ```

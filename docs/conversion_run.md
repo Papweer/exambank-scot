@@ -17,6 +17,17 @@ The draft is deterministic (about a second a question); re-run it after any chan
 (`tools/convert_draft.py`, `tools/draft_*.py`) or to the parts index (`tools/parts.py`, `tools/parts_overrides.json`).
 The goldens are refreshed with `convert_test.py --update` once the differences are checked.
 
+The goldens cover 58 questions; a heuristic tuned on them can misfire elsewhere. After a change to the draft rules,
+re-draft the catalogue and sweep it against the committed drafts:
+```
+.venv/bin/python tools/convert_draft.py full
+.venv/bin/python tools/convert_sweep.py HEAD                   # how many drafts changed, by kind of change, with sample ids
+.venv/bin/python tools/convert_sweep.py HEAD --show -frac      # the diffs behind one kind (lost fractions here)
+```
+Read the samples of every kind that could hide a regression (lost fractions or braces, figures merged or split,
+maths turned into prose, new overlines) before committing the drafts. The first such sweep (October 2026) found
+five of nine new rules misfiring on questions outside the banks.
+
 ## 2. Model pass (one call per question)
 ```
 .venv/bin/python tools/convert_model.py bundle full     # tools/convert/items/<id>.json: draft + text layer + image paths, hashed
