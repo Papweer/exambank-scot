@@ -10,6 +10,8 @@
 //   opts   {items: [[letter, blocks]]}                           multiple-choice options
 //   brace  {side: left|right, lines: [blocks], label: [blocks]}  a brace beside several lines, its label on the outer side
 // A marking row {answer, mark, guidance, colw?} is drawn as the SQA marking-instructions table.
+// The review page marks differences between two conversions with _diff on blocks and runs, _dlines on maths blocks
+// and _dmark on a marking row; they draw as .dblk / .drun / .dline / .dmark (styled by the review page only).
 import { esc } from "./util.js";
 
 const PX_PER_PT = 96 / 72;
@@ -49,12 +51,14 @@ export function runsHtml(runs) {
   const out = [];
   for (let i = 0; i < runs.length; i++) {
     const r = runs[i];
-    if (r.tex != null) { out.push(tex(r.tex, false)); continue; }
+    const dmark = h => `<span class="drun">${h}</span>`;     // a run the review page marked as differing
+    if (r.tex != null) { out.push(r._diff ? dmark(tex(r.tex, false)) : tex(r.tex, false)); continue; }
     if (r.i && !r.b && !r.sup && !r.sub) {
       const v = varTex(r, runs.slice(i + 1));
       if (v) {
         const lead = r.s.match(/^\s*/)[0], trail = r.s.match(/\s*$/)[0];
-        out.push(`${lead}${tex(v.tex, false)}${trail}`);
+        const h = `${lead}${tex(v.tex, false)}${trail}`;
+        out.push(runs.slice(i, i + 1 + v.used).some(x => x._diff) ? dmark(h) : h);
         i += v.used;
         continue;
       }
@@ -65,7 +69,7 @@ export function runsHtml(runs) {
     if (r.i) h = `<i>${h}</i>`;
     if (r.b) h = `<b>${h}</b>`;
     if (r.u) h = `<u>${h}</u>`;
-    out.push(h);
+    out.push(r._diff ? dmark(h) : h);
   }
   return out.join("");
 }
@@ -109,8 +113,8 @@ export function mathLines(tex) {
 
 /** display maths: one KaTeX line per \\ line, marks at the right */
 function mathHtml(b) {
-  const rows = mathLines(b.tex).map(({ body, mark }) =>
-    `<div class="mline${mark ? " withmark" : ""}"><span class="mbody">${tex(body, true)}</span>${mark ? `<span class="mk">(${mark})</span>` : ""}</div>`);
+  const rows = mathLines(b.tex).map(({ body, mark }, n) =>
+    `<div class="mline${mark ? " withmark" : ""}${b._dlines?.includes(n) ? " dline" : ""}"><span class="mbody">${tex(body, true)}</span>${mark ? `<span class="mk">(${mark})</span>` : ""}</div>`);
   return `<div class="cmath${b.align === "center" ? " center" : ""}"${styleOf(b, b.align === "center")}>${rows.join("")}</div>`;
 }
 
@@ -142,7 +146,9 @@ export function blocksHtml(blocks, ctx = {}) {
   // a figure, table, option list or brace takes its measured gap as a margin above (p, math and list blocks set
   // theirs themselves)
   const spaced = (b, html) => b.gap && !["p", "math", "list"].includes(b.t) ? `<div style="margin-top:${(b.gap * k).toFixed(1)}px">${html}</div>` : html;
-  return (blocks || []).map(b => spaced(b, blockHtml(b, ctx, k))).join("");
+  // a block the review page marked as differing from the other side (_diff: add | del | chg | lay) is framed
+  const marked = (b, html) => b._diff ? `<div class="dblk d-${b._diff}"${b._dtitle ? ` title="${esc(b._dtitle)}"` : ""}>${html}</div>` : html;
+  return (blocks || []).map(b => marked(b, spaced(b, blockHtml(b, ctx, k)))).join("");
 }
 
 function blockHtml(b, ctx, k) {
@@ -188,7 +194,7 @@ export function msRowHtml(row, ctx = {}, label = "", withHeader = true) {
   const cols = `<colgroup>${colw.map(w => `<col style="width:${(100 * w / total).toFixed(2)}%">`).join("")}</colgroup>`;
   const head = withHeader ? `<thead><tr><th>Question</th><th>Expected response</th><th>Max mark</th><th>Additional guidance</th></tr></thead>` : "";
   return `<table class="mstable${withHeader ? "" : " cont"}" style="width:${(total * k).toFixed(1)}px;max-width:100%">${cols}${head}
-    <tbody><tr><td class="mslab">${esc(label)}</td><td>${blocksHtml(row.answer, ctx)}</td><td class="msmark">${row.mark ?? ""}</td><td>${blocksHtml(row.guidance, ctx)}</td></tr></tbody></table>`;
+    <tbody><tr><td class="mslab">${esc(label)}</td><td>${blocksHtml(row.answer, ctx)}</td><td class="msmark${row._dmark ? " dmark" : ""}">${row.mark ?? ""}</td><td>${blocksHtml(row.guidance, ctx)}</td></tr></tbody></table>`;
 }
 
 /** the path of a brace of width w and height h, straight with bent ends and a tip in the middle (as the papers draw them) */

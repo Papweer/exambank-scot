@@ -39,6 +39,15 @@
   body.noorig .cols.three { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   body.noorig .cols.three .orig, body.noorig .orighead { display: none; }
   .mconv { background: #fbfbf4; }
+  /* differences between the truth and the model (model mode) */
+  .dblk.d-chg { outline: 2px solid #e0a800; outline-offset: 1px; border-radius: 2px; }
+  .dblk.d-lay { outline: 2px dashed #6f7fe0; outline-offset: 1px; border-radius: 2px; }
+  .conv:not(.mconv) .dblk.d-del { background: #fbdada; outline: 2px solid #e57373; outline-offset: 1px; }
+  .mconv .dblk.d-add { background: #d6f1d6; outline: 2px solid #5cb85c; outline-offset: 1px; }
+  .conv:not(.mconv) .drun, .conv:not(.mconv) .dline, .conv:not(.mconv) .dmark { background: #f7c4c4; border-radius: 2px; }
+  .mconv .drun, .mconv .dline, .mconv .dmark { background: #bfe9bf; border-radius: 2px; }
+  .legend { font-size: 11.5px; font-weight: normal; }
+  .legend i { display: inline-block; width: .9em; height: .9em; vertical-align: -.1em; margin: 0 .25em 0 .7em; border-radius: 2px; }
   .piece.folded h2 { opacity: .6; margin: 0; }
   .piece.folded { padding: .3rem 0; }
   .orig img { max-width: 100%; display: block; border: 1px solid var(--line); margin-bottom: .4rem; }
@@ -78,7 +87,7 @@
 <div class="bar"><span class="status" id="status">open</span><input id="note" placeholder="note (n)"><button id="approve">Approve (a)</button><button id="reject">Reject (r)</button><button id="reopen">Reopen (o)</button></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script>
 <script type="module">
-import { blocksHtml, msRowHtml, CONTENT_CSS, fontCss, fitMath } from "./js/content.js";
+import { blocksHtml, msRowHtml, CONTENT_CSS, fontCss, fitMath, mathLines } from "./js/content.js";
 import { hydrateSvgs } from "./js/svg.js";
 import { esc } from "./js/util.js";
 
@@ -134,13 +143,127 @@ const figHtml = pdf => (b, k) => {
 const ctxFor = pdf => ({ k: 14.5 / 11, figHtml: figHtml(pdf) });
 const pick = x => x && { answer: x.answer || [], mark: x.mark ?? null, guidance: x.guidance || [] };
 
+// ---------------------------------------------------------------- differences (model mode)
+// The truth and the model's answer are compared block by block, as the scorer measures them (text with its styles,
+// maths, block kinds, alignment, the mark): blocks only one side has are tinted (red: truth only, green: model only),
+// a changed block is framed and its differing characters or maths lines tinted, a block whose alignment alone differs
+// gets a dashed frame. Spacing (gap, indent, tab) is not compared: the scorer does not count it.
+const STYLE_KEYS = ["b", "i", "u", "sup", "sub"];
+const styleKey = r => STYLE_KEYS.filter(k => r[k]).join("");
+const normTex = t => (t || "").replace(/\\left|\\right/g, "").replace(/\\(?:quad|qquad|[,;:! ])|\s+/g, "");
+/** a paragraph as tokens: each character with its style (a space without); inline maths as one token */
+const tokens = runs => (runs || []).flatMap(r => r.tex != null ? [{ k: "\u0001" + normTex(r.tex), run: r }]
+  : [...(r.s ?? "")].map(c => ({ k: c.trim() ? c + "\u0002" + styleKey(r) : c, c, run: r })));   // a space's style does not show
+/** longest common subsequence of two key lists -> matched index pairs (null when too large to compare) */
+function lcs(a, b) {
+  const n = a.length, m = b.length;
+  if (n * m > 600000) return null;
+  const dp = Array.from({ length: n + 1 }, () => new Int32Array(m + 1));
+  for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) dp[i][j] = a[i] === b[j] ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1]);
+  const out = [];
+  for (let i = 0, j = 0; i < n && j < m;) {
+    if (a[i] === b[j]) { out.push([i, j]); i++; j++; } else if (dp[i + 1][j] >= dp[i][j + 1]) i++; else j++;
+  }
+  return out;
+}
+/** runs rebuilt from tokens, a differing stretch as its own run marked _diff */
+function rebuild(toks, diff) {
+  const out = [];
+  toks.forEach((t, n) => {
+    const d = diff.has(n);
+    if (t.c == null) { out.push({ ...t.run, ...(d ? { _diff: 1 } : {}) }); return; }
+    const last = out[out.length - 1], st = styleKey(t.run);
+    if (last && last.s != null && last._st === st && !!last._diff === d) last.s += t.c;
+    else out.push({ ...Object.fromEntries(STYLE_KEYS.filter(k => t.run[k]).map(k => [k, 1])), s: t.c, _st: st, ...(d ? { _diff: 1 } : {}) });
+  });
+  return out;
+}
+const unmatched = (n, pairs, side) => { const hit = new Set(pairs.map(p => p[side])); return new Set([...Array(n).keys()].filter(i => !hit.has(i))); };
+const blockKey = b => b.t === "p" ? "p:" + tokens(b.runs).map(t => t.k).join("") : b.t === "math" ? "m:" + normTex(b.tex)
+  : b.t === "fig" ? "f:" + b.page : b.t + ":" + JSON.stringify(b, (k, v) => ["gap", "indent", "tab", "keep", "notes", "colw", "rowh", "w", "h", "box", "file"].includes(k) ? undefined : v);
+/** alignment, the one piece of layout the scorer counts */
+function layout(a, b) {
+  if (!["p", "math"].includes(a.t)) return;
+  const x = a.align || "left", y = b.align || "left";
+  if (x === y) return;
+  a._diff = a._diff || "lay"; b._diff = b._diff || "lay";
+  a._dtitle = b._dtitle = `alignment: truth ${x}, model ${y}`;
+}
+/** two blocks of one kind that differ: mark what differs inside them */
+function inner(a, b) {
+  a._diff = b._diff = "chg";
+  if (a.t === "p") {
+    const ta = tokens(a.runs), tb = tokens(b.runs), pairs = lcs(ta.map(t => t.k), tb.map(t => t.k));
+    if (pairs) { a.runs = rebuild(ta, unmatched(ta.length, pairs, 0)); b.runs = rebuild(tb, unmatched(tb.length, pairs, 1)); }
+  } else if (a.t === "math") {
+    const la = mathLines(a.tex).map(l => normTex(l.body) + "|" + l.mark), lb = mathLines(b.tex).map(l => normTex(l.body) + "|" + l.mark);
+    const pairs = lcs(la, lb) || [];
+    a._dlines = [...unmatched(la.length, pairs, 0)]; b._dlines = [...unmatched(lb.length, pairs, 1)];
+  } else if (a.t === "table" && a.rows?.length === b.rows?.length && a.rows.every((r, i) => r.length === b.rows[i].length)) {
+    a._diff = b._diff = undefined;
+    a.rows = a.rows.map(r => [...r]); b.rows = b.rows.map(r => [...r]);
+    a.rows.forEach((r, i) => r.forEach((c, j) => {
+      const c2 = b.rows[i][j];
+      if (Array.isArray(c) && Array.isArray(c2)) [a.rows[i][j], b.rows[i][j]] = diffBlocks(c, c2);
+      else if ((c == null) !== (c2 == null)) { a._diff = b._diff = "chg"; }
+    }));
+  } else if ((a.t === "opts" || a.t === "list") && a.items?.length === b.items?.length) {
+    a._diff = b._diff = undefined;
+    a.items = a.items.map((it, i) => {
+      const [x, y] = diffBlocks(it[1], b.items[i][1]);
+      b.items[i] = [b.items[i][0], y];
+      return [it[0], x];
+    });
+    b.items = [...b.items];
+  } else if (a.t === "brace") {
+    [a.lines, b.lines] = diffBlocks(a.lines, b.lines);
+    [a.label, b.label] = diffBlocks(a.label, b.label);
+    a._diff = b._diff = undefined;
+  }
+  layout(a, b);
+}
+/** two block lists -> annotated copies */
+function diffBlocks(T, M) {
+  const A = (T || []).map(b => ({ ...b })), B = (M || []).map(b => ({ ...b }));
+  if (B.items) B.items = [...B.items];
+  const pairs = lcs(A.map(blockKey), B.map(blockKey)) || [];
+  for (const [i, j] of pairs) layout(A[i], B[j]);
+  let pi = 0, pj = 0;
+  for (const [i, j] of [...pairs, [A.length, B.length]]) {
+    // between two matched blocks: the blocks of one kind pair up in order (changed); the rest are one side's only
+    const as = A.slice(pi, i), bs = B.slice(pj, j);
+    as.forEach((a, x) => {
+      const b = bs[x];
+      if (b && a.t === b.t) inner(a, b);
+      else { a._diff = "del"; if (b) b._diff = "add"; }
+    });
+    bs.slice(as.length).forEach(b => { b._diff = "add"; });
+    pi = i + 1; pj = j + 1;
+  }
+  return [A, B];
+}
+
 /** the converted side of a section: a piece's blocks, or a marking row */
 function renderConv(sec) {
   const d = data.item;
   const { kind, name } = sec.dataset;
-  for (const [cls, src] of [[".conv", data.truth], [".mconv", data.model]]) {
+  // model mode: both sides annotated with their differences
+  let marked = null;
+  if (mode === "model" && data.model) {
+    if (kind === "piece") {
+      const [x, y] = diffBlocks(data.truth?.pieces?.[name]?.blocks, data.model?.pieces?.[name]?.blocks);
+      marked = [{ pieces: { [name]: { blocks: x } } }, { pieces: { [name]: { blocks: y } } }];
+    } else {
+      const t = data.truth?.ms?.[name] || {}, m = data.model?.ms?.[name] || {};
+      const [a1, a2] = diffBlocks(t.answer, m.answer), [g1, g2] = diffBlocks(t.guidance, m.guidance);
+      const dm = (t.mark ?? null) !== (m.mark ?? null);
+      marked = [{ ms: { [name]: { ...t, answer: a1, guidance: g1, _dmark: dm } } }, { ms: { [name]: { ...m, answer: a2, guidance: g2, _dmark: dm } } }];
+    }
+  }
+  for (const [cls, src0, n] of [[".conv:not(.mconv)", data.truth, 0], [".mconv", data.model, 1]]) {
     const conv = sec.querySelector(cls);
     if (!conv) continue;
+    const src = marked ? marked[n] : src0;
     if (kind === "piece") conv.innerHTML = blocksHtml(src?.pieces?.[name]?.blocks ?? [], ctxFor(d.paper));
     else {
       const row = src?.ms?.[name] ? { ...src.ms[name] } : { answer: [], guidance: [], mark: null };
@@ -203,7 +326,7 @@ async function show(keepScroll = false) {
     const same = mode === "model" && !(kind === "ms" ? diff.ms : diff.pieces).includes(name);
     if (same) return `<section class="piece folded"><h2>${label} <span class="muted">same as the truth</span></h2></section>`;
     const three = mode === "model";
-    return `<section class="piece${kind === "ms" ? " ms" : ""}" data-kind="${kind}" data-name="${esc(name)}" data-header="${header ? 1 : 0}"><h2>${label} <button class="edit">edit truth</button>${three ? ` <span class="muted"><span class="orighead">original · </span>truth · model</span>` : ""}</h2>
+    return `<section class="piece${kind === "ms" ? " ms" : ""}" data-kind="${kind}" data-name="${esc(name)}" data-header="${header ? 1 : 0}"><h2>${label} <button class="edit">edit truth</button>${three ? ` <span class="muted"><span class="orighead">original · </span>truth · model</span><span class="legend muted"><i style="background:#f7c4c4"></i>truth only<i style="background:#bfe9bf"></i>model only<i style="outline:2px solid #e0a800"></i>changed<i style="outline:2px dashed #6f7fe0"></i>alignment</span>` : ""}</h2>
       <div class="cols${three ? " three" : ""}"><div class="orig">${orig(pdf, regions)}</div><div class="conv"></div>${three ? `<div class="mconv conv"></div>` : ""}</div></section>`;
   };
   for (const name of d.order) {
