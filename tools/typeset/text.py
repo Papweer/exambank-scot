@@ -84,7 +84,7 @@ def style_of(g, under):
     return st
 
 
-def line_runs(line, prof, under=frozenset(), over=frozenset()):
+def line_runs(line, prof, under=frozenset(), over=frozenset(), tab_before=frozenset()):
     """a line -> runs [{s, b?, i?, u?, sup?, sub?} | {tex}]"""
     runs = []
     def put(s, st):
@@ -134,11 +134,14 @@ def line_runs(line, prof, under=frozenset(), over=frozenset()):
             continue
         for g in gs:
             if g.is_space:
-                if runs and "s" in runs[-1] and not runs[-1]["s"].endswith(" "):
-                    runs[-1]["s"] += " "
+                if runs and "s" in runs[-1] and not runs[-1]["s"].endswith((" ", "\t")):
+                    if any(runs[-1].get(k) for k in ("b", "i", "u", "sup", "sub")):
+                        runs.append({"s": " "})              # the space between words is plain
+                    else:
+                        runs[-1]["s"] += " "
                 prev_g = None if prev_g is None else prev_g
                 continue
-            if prev_g is not None and wide_after(prev_g, g, prof) and runs and "s" in runs[-1]:
+            if prev_g is not None and (wide_after(prev_g, g, prof) or id(g) in tab_before) and runs and "s" in runs[-1]:
                 runs[-1]["s"] = runs[-1]["s"].rstrip(" ") + "\t"              # values set apart: a tab stop
             elif prev_g is not None and space_after(prev_g, g, prof) and runs and not (("s" in runs[-1]) and runs[-1]["s"].endswith(" ")):
                 styled = lambda r: any(r.get(k) for k in ("b", "i", "u", "sup", "sub"))
@@ -156,6 +159,28 @@ def line_runs(line, prof, under=frozenset(), over=frozenset()):
 
 
 MARK_RE = re.compile(r"^\s*\(?\s*(\d|½|1½|2½)(\s+or\s+0)?\s*\)?\s*$")
+
+
+def aligned_stop(lines, i, prof):
+    """a word of line i set after a gap exactly where the line before or after it starts ("where:  F is ..." above
+    "k is ...", "e is ..."): (its first glyph, that x) -> the gap is a tab stop the lines share; else None"""
+    from typeset.layout import FLOW_TOL
+    l = lines[i]
+    stops = [lines[k].x0 for k in (i - 1, i + 1) if 0 <= k < len(lines) and lines[k].page == l.page
+             and abs(lines[k].oy - l.oy) < 3 * l.size and lines[k].x0 > l.x0 + 1]
+    if not stops:
+        return None
+    gs = [g for g, lvl in sorted(l.items, key=lambda it: it[0].x0) if not lvl]
+    for a, b in zip(gs, gs[1:]):
+        if b.is_space or a.is_space and False:
+            continue
+        prev = max((g for g in gs if g.x1 <= b.x0 + 0.1 and not g.is_space and g is not b), key=lambda g: g.x1, default=None)
+        if prev is None or not space_after(prev, b, prof):
+            continue
+        for x in stops:
+            if abs(b.x0 - x) <= FLOW_TOL:
+                return b, x
+    return None
 
 
 def tab_stops(runs, line, prof):
@@ -327,7 +352,8 @@ def paragraph_blocks(lines, col, prof, under=frozenset(), over=frozenset(), bars
             blocks.append(b)
             i += 1
             continue
-        runs = line_runs(l, prof, under, over)
+        stop = aligned_stop(lines, i, prof)
+        runs = line_runs(l, prof, under, over, {id(stop[0])} if stop else frozenset())
         j = i + 1
         while j < len(lines):
             nx, pv = lines[j], lines[j - 1]
@@ -340,6 +366,8 @@ def paragraph_blocks(lines, col, prof, under=frozenset(), over=frozenset(), bars
             runs = join_runs(runs, line_runs(nx, prof, under, over))
             j += 1
         runs, tab = tab_stops(runs, l, prof)
+        if stop:
+            tab = round(stop[1] - l.x0, 1)
         if runs:
             b = {"t": "p", "runs": runs}
             if tab:

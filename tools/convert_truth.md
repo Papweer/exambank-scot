@@ -36,6 +36,9 @@ split or merged wrongly.
 - **Values set apart along a line** (a row of readings at even spacing, no rules): one `p` block with a tab
   character between the values and `"tab"` = the distance between the values' starts in points, e.g.
   `{"t": "p", "runs": [{"s": "14·0°\t13·5°\t14·5°"}], "indent": 28, "tab": 69.4}`.
+  The same form aligns a word with the lines below it ("where:" then *F* at the indent the next lines start at):
+  `{"t": "p", "runs": [{"s": "where:\t"}, {"s": "F", "i": 1}, {"s": " is the force ..."}], "tab": 51}`, the next
+  lines with `"indent": 51`.
 - **Figures.** One `fig` block per figure, with `page` and `box` = [x0, y0, x1, y1] in PDF points covering all of
   the drawing and its labels (axis titles, values, "not to scale"). Take the box from the drawing and span
   coordinates of `inspect`; a few points either way does not matter. A figure's labels are not repeated as text.

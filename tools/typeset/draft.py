@@ -136,6 +136,8 @@ def table_letters(piece, t, flow):
 def piece_blocks(piece, renderer, fig_dir, name, flags, mcq=False, column=None):
     tables, figures, flow, rules, braces = layout(piece)
     piece.braces = braces
+    if not hasattr(piece, "fig_text"):
+        piece.fig_text = []
     piece.under = {id(g) for s in piece.shapes if rules.get(id(s)) == "underline" for l in piece.lines for g in l.glyphs
                    if g.page == s.page and g.oy - 0.5 <= (s.y0 + s.y1) / 2 <= g.bottom + 0.5 and overlap(g.x0, g.x1, s.x0, s.x1) > 0.5 * g.w}
     piece.over = {id(g) for s in piece.shapes if rules.get(id(s)) == "overline" for l in piece.lines for g in l.glyphs
@@ -204,6 +206,7 @@ def piece_blocks(piece, renderer, fig_dir, name, flags, mcq=False, column=None):
         flush()
         if kind == "fig":
             blocks.append(fig_block(piece, it, renderer, fig_dir, name, nfig, col)); nfig += 1
+            piece.fig_text.append(" ".join(l.text for l in it.lines))
         elif kind == "table":
             t, letters = it
             blocks.append(table_block(piece, t, prof, letters))
@@ -222,6 +225,7 @@ def piece_blocks(piece, renderer, fig_dir, name, flags, mcq=False, column=None):
             items = []
             for l, f in it:
                 fb = fig_block(piece, f, renderer, fig_dir, name, nfig, None); nfig += 1
+                piece.fig_text.append(" ".join(x.text for x in f.lines))
                 fb["align"] = "left"
                 items.append([l.text, [fb]])
             blocks.append({"t": "opts", "items": items})
@@ -450,6 +454,7 @@ def draft_ms_row(spec, name, regions, renderer, fig_dir, flags):
         by_col[ci].append(l)
     rule_xs = xs
     row_ys = row_rules(piece, xs)
+    layers, figs = [], []
     for ci, nm in names.items():
         if nm == "mark":
             # the max mark: the numbers of the column added up (sub-rows); "(2A)" notes the application marks
@@ -475,9 +480,12 @@ def draft_ms_row(spec, name, regions, renderer, fig_dir, flags):
         starts = [l.x0 for reg in regions for l in page_lines(piece.src, reg["page"])[0] if x0 < l.x0 < x1]
         pad = max(0.0, min(starts) - x0) if starts else min(l.x0 for l in sub.lines) - x0
         col = Column(x0 + pad, x1 - pad)
+        sub.fig_text = []
         row[nm] = piece_blocks(sub, renderer, fig_dir, f"ms-{name}" + ("-g" if nm == "guidance" else ""), flags, column=col)
+        layers.append(layer_text(sub)); figs.append(" ".join(sub.fig_text))
     row["colw"] = [round(xs[i + 1] - xs[i], 1) for i in range(len(xs) - 1)]
-    return row, layer_text(piece)
+    row["fig_text"] = " ".join(f for f in figs if f)
+    return row, " ".join(layers)          # the layer of the answer and guidance columns: what the blocks must hold
 
 
 # ---------------------------------------------------------------- the question
@@ -512,7 +520,7 @@ def draft(qid, renderer=None, write=True):
             continue
         piece = Piece(spec["paper"], regions, spec).clean()
         blocks = piece_blocks(piece, renderer, fig_dir, name, flags, mcq=spec["type"] == "mcq")
-        out["pieces"][name] = {"blocks": blocks, "flags": flags.items, "layer": layer_text(piece),
+        out["pieces"][name] = {"blocks": blocks, "flags": flags.items, "layer": layer_text(piece), "fig_text": " ".join(piece.fig_text),
                                "png": render_png(spec["paper"], regions, os.path.join(png_dir, name)) if write else [], "regions": regions}
         if not blocks:
             out["pieces"][name]["heading"] = True

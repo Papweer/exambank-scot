@@ -12,7 +12,7 @@
                   near it (within two line pitches), is its label; components sharing a band or a label are one
                   figure; a flow line between two components keeps them apart.
 """
-import os, re, sys
+import collections, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import pymupdf
 
@@ -44,10 +44,18 @@ def text_rules(piece, skip=frozenset()):
     """horizontal rules that belong to the text: underlines, fraction bars, overlines -> {id(shape): kind}; each
     line records them (line.tags gets 'frac' when a bar crosses it)"""
     out = {}
-    vs = [s for s in piece.shapes if s.kind == "v"]
+    vs = collections.defaultdict(list)                  # vertical rules by page and rounded x
+    for v in piece.shapes:
+        if v.kind == "v":
+            vs[(v.page, round(v.x0))].append(v)
     def gridded(h):                    # an end on a vertical rule: part of a ruled grid (a table), not the text's
         t = 1 + h.width
-        return any(v.page == h.page and v.y0 - t <= (h.y0 + h.y1) / 2 <= v.y1 + t and (abs(v.x0 - h.x0) <= t or abs(v.x1 - h.x1) <= t) for v in vs)
+        y = (h.y0 + h.y1) / 2
+        for x in (h.x0, h.x1):
+            for k in range(round(x - t) - 1, round(x + t) + 2):
+                if any(v.y0 - t <= y <= v.y1 + t and (abs(v.x0 - h.x0) <= t or abs(v.x1 - h.x1) <= t) for v in vs.get((h.page, k), ())):
+                    return True
+        return False
     glyphs = [g for l in piece.lines for g in l.glyphs if not g.is_space]
     for s in piece.shapes:
         if s.kind != "h" or gridded(s) or id(s) in skip:
@@ -68,24 +76,79 @@ def text_rules(piece, skip=frozenset()):
 
 
 # ---------------------------------------------------------------- tables
-def rule_grids(rules, tol):
-    """rules that meet (an end on another rule, within tol) grouped -> [[rule...]]"""
-    n = len(rules)
+RASTER_FROM = 3000         # more items than this are grouped on a raster (a detailed illustration has 100 000 paths)
+
+
+def touching(items, tol):
+    """items (with x0, y0, x1, y1, page) whose boxes, grown by tol(a, b), overlap, grouped -> [[item...]]. Items are
+    bucketed on a grid so that only neighbours are compared; very many items are grouped on a raster instead."""
+    if len(items) > RASTER_FROM:
+        return touching_raster(items, max(tol(a, a) for a in items[:200]))
+    n = len(items)
     parent = list(range(n))
     def find(i):
         while parent[i] != i:
             parent[i] = parent[parent[i]]; i = parent[i]
         return i
-    for i in range(n):
-        a = rules[i]
-        for j in range(i + 1, n):
-            b = rules[j]
-            if a.page == b.page and a.x0 - tol <= b.x1 and b.x0 - tol <= a.x1 and a.y0 - tol <= b.y1 and b.y0 - tol <= a.y1:
-                parent[find(i)] = find(j)
+    CELL = 8.0
+    grid = collections.defaultdict(list)
+    for i, it in enumerate(items):
+        for gx in range(int((it.x0 - 2) // CELL), int((it.x1 + 2) // CELL) + 1):
+            for gy in range(int((it.y0 - 2) // CELL), int((it.y1 + 2) // CELL) + 1):
+                grid[(it.page, gx, gy)].append(i)
+    for cell in grid.values():
+        for x in range(len(cell)):
+            i = cell[x]; a = items[i]
+            for y in range(x + 1, len(cell)):
+                j = cell[y]
+                ri, rj = find(i), find(j)
+                if ri == rj:                       # already joined: nothing to learn
+                    continue
+                b = items[j]
+                t = tol(a, b)
+                if a.x0 - t <= b.x1 and b.x0 - t <= a.x1 and a.y0 - t <= b.y1 and b.y0 - t <= a.y1:
+                    parent[ri] = rj
     groups = {}
     for i in range(n):
-        groups.setdefault(find(i), []).append(rules[i])
+        groups.setdefault(find(i), []).append(items[i])
     return list(groups.values())
+
+
+def touching_raster(items, t):
+    """touching() for very many items: each box, grown by t, is marked on a raster of one point per cell; the
+    connected regions of marked cells are the groups"""
+    out = []
+    for page in {it.page for it in items}:
+        its = [it for it in items if it.page == page]
+        X0 = int(min(it.x0 for it in its) - t - 2); Y0 = int(min(it.y0 for it in its) - t - 2)
+        W = int(max(it.x1 for it in its) + t + 3) - X0; H = int(max(it.y1 for it in its) + t + 3) - Y0
+        grid = bytearray(W * H)
+        for it in its:
+            for y in range(int(it.y0 - t) - Y0, int(it.y1 + t) - Y0 + 1):
+                row = y * W
+                grid[row + int(it.x0 - t) - X0: row + int(it.x1 + t) - X0 + 1] = b"\x01" * (int(it.x1 + t) - int(it.x0 - t) + 1)
+        label = [0] * (W * H)
+        n = 0
+        for start in range(W * H):
+            if grid[start] and not label[start]:
+                n += 1
+                stack = [start]; label[start] = n
+                while stack:
+                    c = stack.pop()
+                    x, y = c % W, c // W
+                    for d in ((c - 1) if x > 0 else -1, (c + 1) if x < W - 1 else -1, c - W, c + W):
+                        if 0 <= d < W * H and grid[d] and not label[d]:
+                            label[d] = n; stack.append(d)
+        groups = collections.defaultdict(list)
+        for it in its:
+            groups[label[(int(it.y0 - t) - Y0) * W + int(it.x0 - t) - X0]].append(it)
+        out += list(groups.values())
+    return out
+
+
+def rule_grids(rules, tol):
+    """rules that meet (an end on another rule, within tol) grouped -> [[rule...]]"""
+    return touching(rules, lambda a, b: tol)
 
 
 def cuts(vals, tol):
@@ -124,23 +187,7 @@ def find_tables(piece, skip):
 # ---------------------------------------------------------------- ink
 def components(shapes):
     """shapes whose boxes touch (within half their stroke plus half a point) grouped -> [[shape...]]"""
-    n = len(shapes)
-    parent = list(range(n))
-    def find(i):
-        while parent[i] != i:
-            parent[i] = parent[parent[i]]; i = parent[i]
-        return i
-    for i in range(n):
-        a = shapes[i]
-        for j in range(i + 1, n):
-            b = shapes[j]
-            t = 0.5 + (a.width + b.width) / 2
-            if a.page == b.page and a.x0 - t <= b.x1 and b.x0 - t <= a.x1 and a.y0 - t <= b.y1 and b.y0 - t <= a.y1:
-                parent[find(i)] = find(j)
-    groups = {}
-    for i in range(n):
-        groups.setdefault(find(i), []).append(shapes[i])
-    return list(groups.values())
+    return touching(shapes, lambda a, b: 0.5 + (a.width + b.width) / 2)
 
 
 def bbox(items):
@@ -255,12 +302,16 @@ def find_radicals(piece):
     paths, some twice: outline and fill) -> [Radical]"""
     hs = [s for s in piece.shapes if s.kind == "h"]
     lines_ = [s for s in piece.shapes if s.kind == "line"]
+    by_end = collections.defaultdict(list)               # slanted strokes by where they end on the right
+    for l in lines_:
+        by_end[(l.page, round(l.x1))].append(l)
     out, used = [], set()
     for h in sorted(hs, key=lambda h: -(h.x1 - h.x0)):
         if id(h) in used:
             continue
         y = (h.y0 + h.y1) / 2
-        stroke = [l for l in lines_ if l.page == h.page and abs(l.x1 - h.x0) <= 1.5 and abs(l.y0 - y) <= 1.5 and l.y1 - y > 2]
+        near = [l for k in range(round(h.x0) - 2, round(h.x0) + 3) for l in by_end.get((h.page, k), ())]
+        stroke = [l for l in near if abs(l.x1 - h.x0) <= 1.5 and abs(l.y0 - y) <= 1.5 and l.y1 - y > 2]
         if not stroke:
             continue
         bottom = max(l.y1 for l in stroke)

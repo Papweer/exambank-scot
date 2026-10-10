@@ -10,7 +10,7 @@ with its scripts, nested for a script's own scripts.
 
 Every comparison is against the profile (word gap, widest word space) or the glyphs' own font metrics; the one
 fixed tolerance is BASELINE_TOL, the float noise of a typeset baseline."""
-import os, sys
+import bisect, os, sys
 from functools import lru_cache
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from typeset.glyphs import read_page
@@ -83,9 +83,11 @@ def chunk_rows(glyphs, prof, shapes=()):
     def filled(a, b):
         return any(a.x1 - 0.5 < g.x0 and g.x1 < b.x0 + 0.5 and abs(g.oy - a.oy) > BASELINE_TOL and g.size < min(a.size, b.size) - 0.05
                    and overlaps(g.top, g.bottom, min(a.top, b.top), max(a.bottom, b.bottom)) for g in ink if g.x0 < b.x0 + 0.5)
-    rules = [s for s in shapes if s.kind == "v"]
+    rules = sorted((s for s in shapes if s.kind == "v"), key=lambda r: r.x0)
+    rule_x = [r.x0 for r in rules]
     def ruled(a, b):                              # a vertical rule between them: never one piece of text
-        return any(a.cx < r.x0 < b.cx and r.y0 < a.oy and r.y1 > a.oy - a.size * 0.5 for r in rules)
+        i, j = bisect.bisect_right(rule_x, a.cx), bisect.bisect_left(rule_x, b.cx)
+        return any(r.y0 < a.oy and r.y1 > a.oy - a.size * 0.5 for r in rules[i:j])
     order = sorted(glyphs, key=lambda g: g.n)
     pos = {id(g): i for i, g in enumerate(order)}
     def adjacent(a, b):                           # next to each other in one text object, spaces apart (justified words)
