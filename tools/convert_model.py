@@ -410,7 +410,7 @@ def expand_ok(qid, answer):
         if is_ok(p) and name in d["pieces"]:
             answer["pieces"][name] = {**(p if isinstance(p, dict) else {}), "blocks": d["pieces"][name]["blocks"]}
         elif isinstance(p, dict) and isinstance(p.get("blocks"), list):
-            p["blocks"] = [b for b in p["blocks"] if isinstance(b, dict)]           # a stray "ok" among blocks
+            p["blocks"] = tidy_blocks(p["blocks"])
     for name, r in list(answer.get("ms", {}).items()):
         if is_ok(r) and name in d["ms"]:
             answer["ms"][name] = {k: d["ms"][name][k] for k in ("answer", "mark", "guidance", "colw") if k in d["ms"][name]}
@@ -419,8 +419,32 @@ def expand_ok(qid, answer):
                 if r.get(k) == "ok":
                     r[k] = d["ms"][name][k] if name in d["ms"] else []
                 elif isinstance(r.get(k), list):
-                    r[k] = [b for b in r[k] if isinstance(b, dict)]
+                    r[k] = tidy_blocks(r[k])
     return answer
+
+
+def tidy_blocks(blocks):
+    """a model's block list with the shapes the schema does not allow mended: a stray string among the blocks
+    goes, a table cell given as one block becomes a list, a cell given as text becomes a paragraph"""
+    out = []
+    for b in blocks:
+        if not isinstance(b, dict):
+            continue
+        if b.get("t") == "table":
+            rows = []
+            for row in b.get("rows", []):
+                if not isinstance(row, list):
+                    continue
+                rows.append([None if c is None else tidy_blocks(c) if isinstance(c, list) else tidy_blocks([c]) if isinstance(c, dict)
+                             else [{"t": "p", "runs": [{"s": str(c)}]}] for c in row])
+            b["rows"] = rows
+        elif b.get("t") == "opts":
+            b["items"] = [[l, tidy_blocks(bl if isinstance(bl, list) else [bl])] for l, bl in b.get("items", []) if isinstance(l, str)]
+        elif b.get("t") == "brace":
+            for k in ("lines", "label"):
+                b[k] = tidy_blocks(b.get(k) if isinstance(b.get(k), list) else [])
+        out.append(b)
+    return out
 
 
 def changed_by_model(qid, answer):

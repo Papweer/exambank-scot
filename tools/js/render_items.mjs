@@ -26,7 +26,11 @@ for (const id of ids) {
   mkdirSync(out, { recursive: true });
   await page.goto("about:blank");                       // a hash-only change would not reload the page
   await page.goto(`${BASE}/site/review.html#bank=${id}&id=${id}${srcDraft}`, { waitUntil: "networkidle" });
-  await page.waitForSelector("#body .piece", { timeout: 20000 });
+  try {
+    await page.waitForSelector("#body .piece", { timeout: 20000 });
+  } catch (e) {
+    console.error(id, "did not render:", e.message.split("\n")[0]); continue;     // a bad answer must not end the run
+  }
   await page.waitForTimeout(800);                       // figures inline lazily
   await page.addStyleTag({ content: ".bar{display:none} nav{display:none} .app{grid-template-columns:1fr}" });
   if (pageMode) {

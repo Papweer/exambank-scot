@@ -118,6 +118,7 @@ function tableHtml(b, ctx, k) {
     return `<tr${h}>${row.map(cell => {
       const tag = i === 0 ? "th" : "td";
       if (cell == null) return `<${tag} class="nocell"></${tag}>`;        // the open corner of a "which row" table
+      if (!Array.isArray(cell)) cell = typeof cell === "object" ? [cell] : [{ t: "p", runs: [{ s: String(cell) }] }];
       const al = cell.find(x => x.align)?.align;
       return `<${tag}${al ? ` class="al-${al}"` : ""}>${blocksHtml(cell, ctx)}</${tag}>`;
     }).join("")}</tr>`;
