@@ -21,14 +21,15 @@ The draft is layered, bottom up:
   this file         a piece: furniture stripped, figures and tables found, the text flowed; a marking row split into
                     its columns and each column drafted as a piece; the files written
 """
-import argparse, collections, os, re, sys
+import argparse, collections, math, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import pymupdf
 from common import SITE_DIR, HEADER_WORDS, load_pdf, load_json, save_json, parse_source
 from convert_common import CONVERT_DIR, bank_ids, item_spec, out_path, block_text, walk
 from crops import SvgRenderer
 from draft_spans import FONT_MAPS, spans_in, shapes_in, merge_bracket_pieces
-from draft_lines import LABEL_RE, body_size, group_lines, line_runs, strip_leading_labels
+from draft_lines import LABEL_RE, OPTION_LETTERS, body_size, group_lines, line_runs, strip_leading_labels
+from draft_spans import union_rect, clusters
 from draft_figures import classify_clusters, merge_figures, figure_box, attach_underlines, pad_box, fig_align, text_whiteouts, table_block, dedupe
 from draft_blocks import Flags, flow
 
@@ -43,7 +44,7 @@ OLD_SCHEME_YEAR = 2015                # schemes before this print the marks insi
 class Piece:
     """all the material of one piece of a question: spans, shapes, page geometry"""
 
-    def __init__(self, doc, src, regions, spans=None, shapes=None):
+    def __init__(self, doc, src, regions, spans=None, shapes=None, merge=True):
         self.src = src
         self.regions = regions
         self.W = doc[regions[0]["page"]].rect.width if regions else 595
@@ -56,8 +57,8 @@ class Piece:
                 page = doc[reg["page"]]
                 spans += spans_in(page, reg["rect"], reg["page"], src)
                 shapes += [(reg["page"], s) for s in shapes_in(page, reg["rect"])]
-            bars = [sh.rect for _, sh in shapes if sh.kind == "h" and sh.rect.width < 90]
-            spans = merge_bracket_pieces(spans, body_size(spans), bars)
+        if merge:                                      # a marking row merges per column (its own text size and lines)
+            spans = merge_brackets(spans, shapes)
         self.spans, self.shapes = spans, shapes
         self.body = body_size(spans)
 
@@ -72,6 +73,13 @@ class Piece:
         sub.W, sub.right, sub.top, sub.regions = self.W, self.right, self.top, self.regions
         sub.body = body_size(spans) if spans else self.body      # the column's own text size (maths set smaller than the labels)
         return sub
+
+
+def merge_brackets(spans, shapes):
+    """tall-bracket glyph pieces -> one span per bracket (draft_spans), the fraction bars among the drawings telling
+    an ordinary bracket in a denominator from a tall one"""
+    bars = [sh.rect for _, sh in shapes if sh.kind == "h" and sh.rect.width < 90]
+    return merge_bracket_pieces(spans, body_size(spans), bars)
 
 
 def strip_furniture(piece, spec, flags):
@@ -126,6 +134,30 @@ def record_brace(r, piece, braces, flags):
     flags.add("brace", f"a brace {side} of the lines at y={r.y0:.0f}-{r.y1:.0f}")
 
 
+def option_figures(piece, r, group, left):
+    """a multiple-choice question whose options are diagrams: the option letters at the left margin level with the
+    drawing -> [(letter span, the shapes of its diagram)] or None. Each diagram is a connected cluster of drawings
+    (the figure merged them by proximity); a cluster belongs to the letter whose band, cut midway between the
+    letters, holds its middle."""
+    letters = sorted((s for s in piece.spans if s.text.strip() in OPTION_LETTERS and len(s.text.strip()) == 1 and s.x0 < left + 20
+                      and r.y0 - piece.body <= s.base <= r.y1 + piece.body), key=lambda s: s.base)
+    if len(letters) < 2 or [s.text.strip() for s in letters] != list(OPTION_LETTERS[:len(letters)]):
+        return None
+    cuts = [(a.base + b.base) / 2 for a, b in zip(letters, letters[1:])]
+    band = lambda y: sum(1 for c in cuts if y >= c)
+    mine = [[] for _ in letters]
+    for part in clusters(group):
+        box = union_rect(part)
+        mine[band((box.y0 + box.y1) / 2)] += part
+    if not all(mine):
+        return None
+    def gap(s, sh):                                          # the distance between a span's box and a drawing's
+        return math.hypot(max(sh.rect.x0 - s.x1, s.x0 - sh.rect.x1, 0), max(sh.rect.y0 - s.y1, s.y0 - sh.rect.y1, 0))
+    def nearest(s):                                          # a label belongs to the diagram whose drawings it is closest to
+        return min(range(len(mine)), key=lambda i: min(gap(s, sh) for sh in mine[i]))
+    return [(letter, shapes, (lambda i: lambda s: nearest(s) == i)(i)) for i, (letter, shapes) in enumerate(zip(letters, mine))]
+
+
 def piece_blocks(piece, doc, renderer, flags, fig_dir, prefix, column=None, mcq=False, strip=None):
     """the blocks of a piece: figures and tables found among the drawings, then the text flowed round them.
     `column` is the (x0, x1) of a scheme column: figures are clipped to it, a thin tall drawing beside lines of
@@ -135,23 +167,45 @@ def piece_blocks(piece, doc, renderer, flags, fig_dir, prefix, column=None, mcq=
     left = min((s.x0 for s in piece.spans), default=0)
     found = merge_figures(classify_clusters(piece, flags))
     attach_underlines(piece, found)
+    nfig = lambda: sum(1 for _, b in pending if b["t"] == "fig") + sum(1 for _, b in pending if b["t"] == "opts" for _ in b["items"])
+    def fig_box(r, group, within=None):
+        """the box of the figure whose drawings are `group`: grown to its labels (those `within` allows), padded"""
+        box, taken = figure_box(piece, r, used, left, within)
+        used.update(taken)
+        page_no = next(p for p, s in piece.shapes if s in group)
+        box = pad_box(box, doc[page_no])
+        if column:
+            box = pymupdf.Rect(max(box.x0, column[0] + 1.5), box.y0, min(box.x1, column[1] - 1.5), box.y1)     # never the column rules
+        return box
+    def fig_block(r, group, align=None, n=None, within=None, box=None):
+        """crop the figure whose drawings are `group` -> the fig block, file number n"""
+        box = box or fig_box(r, group, within)
+        page_no = next(p for p, s in piece.shapes if s in group)
+        fn = f"{prefix}-{nfig() if n is None else n}.svgz"
+        renderer.write(piece.src, doc[page_no], box, text_whiteouts(piece, box, used, page_no), os.path.join(fig_dir, fn))
+        if not column:
+            inside = [s.text.strip() for s in piece.spans if id(s) in used and box.contains(pymupdf.Point((s.x0 + s.x1) / 2, s.cy))]
+            if any(len(t) > 24 for t in inside):
+                flags.add("text-in-figure", "; ".join(t for t in inside if len(t) > 24)[:120])
+        return box, {"t": "fig", "file": fn, "w": round(box.width, 2), "h": round(box.height, 2), "page": page_no, "box": [round(v, 1) for v in box],
+                     "align": align or ("left" if column else fig_align(piece, box, piece.right - MARKS_COLUMN))}
     for kind, r, group in found:
         if kind == "figure" and column and is_brace(r, group, piece, *column):
             record_brace(r, piece, braces, flags)
+        elif kind == "figure" and mcq and (opts := option_figures(piece, r, group, left)):
+            items = []                                   # one crop per option, its letter outside the crop
+            boxes = [fig_box(union_rect(mine), mine, within) for _, mine, within in opts]
+            for i, b in enumerate(boxes):                # a crop stops short of the next option's box
+                if i > 0 and b.y0 < boxes[i - 1].y1:
+                    b.y0 = boxes[i - 1].y1 = (b.y0 + boxes[i - 1].y1) / 2
+            for (letter, mine, _), box in zip(opts, boxes):
+                used.add(id(letter))
+                items.append([letter.text.strip(), [fig_block(union_rect(mine), mine, "left", nfig() + len(items), box=box)[1]]])
+            pending.append((r.y0, {"t": "opts", "items": items}))
+            flags.add("option-figures", f"{len(items)} options drawn as diagrams")
         elif kind == "figure":
-            box = figure_box(piece, r, used, left)
-            page_no = next(p for p, s in piece.shapes if s in group)
-            box = pad_box(box, doc[page_no])
-            if column:
-                box = pymupdf.Rect(max(box.x0, column[0] + 1.5), box.y0, min(box.x1, column[1] - 1.5), box.y1)     # never the column rules
-            fn = f"{prefix}-{sum(1 for _, b in pending if b['t'] == 'fig')}.svgz"
-            renderer.write(piece.src, doc[page_no], box, text_whiteouts(piece, box, used, page_no), os.path.join(fig_dir, fn))
-            pending.append((box.y0, {"t": "fig", "file": fn, "w": round(box.width, 2), "h": round(box.height, 2), "page": page_no,
-                                     "box": [round(v, 1) for v in box], "align": "left" if column else fig_align(piece, box, piece.right - MARKS_COLUMN)}))
-            if not column:
-                inside = [s.text.strip() for s in piece.spans if id(s) in used and box.contains(pymupdf.Point((s.x0 + s.x1) / 2, s.cy))]
-                if any(len(t) > 24 for t in inside):
-                    flags.add("text-in-figure", "; ".join(t for t in inside if len(t) > 24)[:120])
+            box, block = fig_block(r, group)
+            pending.append((box.y0, block))
         elif kind == "table":
             before = set(used)
             pending.append((r.y0, table_block(piece, r, group, used, flags, None)))
@@ -187,7 +241,7 @@ def draft_piece(doc, spec, name, regions, renderer, flags, fig_dir):
                                                      strip=lambda lines: strip_leading_labels(lines, spec, name))
     ordered = sorted(piece.spans, key=lambda s: (s.page, round(s.base), s.x0))
     # the layer in character order (a decimal point set as its own glyph lands inside its number), labels stripped
-    layer = " ".join("".join(r.get("s", "") for r in line_runs(ln, piece.body)) for ln in lines) + " " + \
+    layer = " ".join("".join(r.get("s", "") for r in line_runs(ln, piece.body, stack=False)) for ln in lines) + " " + \
             " ".join(s.text for s in ordered if id(s) in table_ids)
     fig_text = " ".join(s.text for s in ordered if id(s) in fig_ids or s.rot)
     return blocks, layer, fig_text
@@ -268,7 +322,7 @@ def strip_ms_labels(answer, spec, name, cols, resp, old_format):
 
 def draft_ms_row(doc, spec, name, regions, renderer, flags, fig_dir):
     """-> ({answer, mark, guidance, colw?}, layer text)"""
-    piece = Piece(doc, spec["ms_paper"], regions)
+    piece = Piece(doc, spec["ms_paper"], regions, merge=False)
     if not piece.spans:
         return {"answer": [], "mark": None, "guidance": []}, ""
     for s in piece.spans:
@@ -306,6 +360,7 @@ def draft_ms_row(doc, spec, name, regions, renderer, flags, fig_dir):
     for col, spans in (("answer", answer), ("guidance", guidance)):
         x0, x1 = columns[col]
         sub = piece.column(spans, x0, x1, cols or [], row_ys)
+        sub.spans = merge_brackets(sub.spans, sub.shapes)
         blocks, lines, table_ids, _ = piece_blocks(sub, doc, renderer, flags, fig_dir, f"ms-{name}" + ("-g" if col == "guidance" else ""), column=(x0, x1))
         row[col] = blocks
         layer_spans += [s for ln in lines for s in ln["spans"]] + [s for s in spans if id(s) in table_ids]

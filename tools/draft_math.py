@@ -46,6 +46,8 @@ GREEK_NAMES = {"α": "alpha", "β": "beta", "γ": "gamma", "δ": "delta", "ε": 
 def tex_of_run(r):
     """one run as LaTeX: scripts become ^{} _{}, italics are variables, upright words are \\text{}, upright single
     letters \\mathrm{}, symbols their commands"""
+    if "tex" in r:
+        return r["tex"]
     t = r["s"].strip()
     if not t:
         return ""
@@ -105,6 +107,9 @@ def rough_tex(line, runs=None):
             parts.append(("_{" if r.get("sub") else "^{") + outer + "_{" + inner + "}}")
             i += 2
             continue
+        if line is not None and i > 0 and "_x0" in r and "_x1" in runs[i - 1] and r["_x0"] - runs[i - 1]["_x1"] > 2.5 * line["size"] \
+                and not re.fullmatch(r"\s*\(?\s*(\d|½|1½|2½)(\s+or\s+0)?\s*\)?\s*", "".join(x.get("s", "") for x in runs[i:])) and not (i == 1 and r.get("_sym")):
+            parts.append(r"\qquad")                                    # values set apart along the line keep their space (not a mark)
         parts.append(tex_of_run(r))
         i += 1
     tex = " ".join(p for p in parts if p)
@@ -142,10 +147,19 @@ def fraction_tex(group, bars, body):
     for bar in bars:
         tol = lambda c: 8 if c["s"] in BRACKET_TEX else 3           # a bracket round a numerator / denominator reaches past the bar
         # a tall bracket belongs to a numerator / denominator only when it fits inside that band
-        in_num = lambda c: (c["_y0"] > bar.y0 - 3.4 * body and c["_y1"] < bar.y0 + 0.3 * body) if c["s"] in BRACKET_TEX else (bar.y0 - 1.6 * body < c["_yb"] < bar.y0)
-        in_den = lambda c: (c["_y0"] > bar.y1 - 0.3 * body and c["_y1"] < bar.y1 + 3.4 * body) if c["s"] in BRACKET_TEX else (bar.y1 < c["_yb"] - 0.3 * body < bar.y1 + 1.6 * body)
+        # a tall bracket belongs to a numerator / denominator only when it fits inside that band and hugs the bar
+        in_num = lambda c: (c["_y0"] > bar.y0 - 3.4 * body and bar.y0 - 0.8 * body < c["_y1"] < bar.y0 + 0.3 * body) if c["s"] in BRACKET_TEX else (bar.y0 - 1.6 * body < c["_yb"] < bar.y0)
+        in_den = lambda c: (bar.y1 - 0.3 * body < c["_y0"] < bar.y1 + 0.8 * body and c["_y1"] < bar.y1 + 3.4 * body) if c["s"] in BRACKET_TEX else (bar.y1 < c["_yb"] - 0.3 * body < bar.y1 + 1.6 * body)
         num = [c for c in chars if id(c) not in taken and in_num(c) and bar.x0 - tol(c) <= mid(c) <= bar.x1 + tol(c)]
         den = [c for c in chars if id(c) not in taken and in_den(c) and bar.x0 - tol(c) <= mid(c) <= bar.x1 + tol(c)]
+        # only the line nearest the bar: the text line above a fraction is not its numerator ("Alternative method:")
+        def nearest(part, above):
+            plain = [c for c in part if c["s"] not in BRACKET_TEX]
+            if not plain:
+                return part
+            edge = max(c["_yb"] for c in plain) if above else min(c["_yb"] for c in plain)
+            return [c for c in part if c["s"] in BRACKET_TEX or abs(c["_yb"] - edge) < 0.9 * body]
+        num, den = nearest(num, True), nearest(den, False)
         # an inner fraction already built sits in the numerator or denominator of a wider bar around it
         inner_num = [pc for pc in pieces if not pc.get("used") and bar.y0 - 2.6 * body < pc["y"] < bar.y0 and bar.x0 - 3 <= pc["x0"] and pc["x1"] <= bar.x1 + 3]
         inner_den = [pc for pc in pieces if not pc.get("used") and bar.y1 < pc["y"] < bar.y1 + 2.6 * body and bar.x0 - 3 <= pc["x0"] and pc["x1"] <= bar.x1 + 3]

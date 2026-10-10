@@ -19,6 +19,8 @@ GOLDEN_DIR = os.path.join(ROOT, "tests", "convert", "golden")
 def essence(item):
     """the draft without its volatile fields"""
     def blocks(bl):
+        if bl is None:
+            return None                                  # a table's open corner
         out = []
         for b in bl:
             b = dict(b)

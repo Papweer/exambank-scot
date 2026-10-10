@@ -101,10 +101,11 @@ def span_attrs(s, line, x0=None, x1=None):
     return attrs
 
 
-def line_runs(line, body, keep_pos=False):
+def line_runs(line, body, keep_pos=False, stack=True):
     """a line's spans -> runs [{s, b, i, sup, sub}], with spaces where the spans leave a gap. Spans that overlap
     horizontally (a comma set in another face over a gap left for it) are interleaved character by character.
-    keep_pos keeps each run's x-range as _x0/_x1 (for the maths heuristics; stripped before output)."""
+    keep_pos keeps each run's x-range as _x0/_x1 (for the maths heuristics; stripped before output); stack=False
+    leaves stacked indices as sup / sub runs (the text layer wants their digits)."""
     spans = line["spans"]
     overlap = any(a.x1 - b.x0 > 1 and b.x1 - a.x0 > 1 for i, a in enumerate(spans) for b in spans[i + 1:]) or any(s.ul for s in spans)
     runs, prev_x1, prev_text = [], None, ""
@@ -135,7 +136,36 @@ def line_runs(line, body, keep_pos=False):
             if re.fullmatch(r"[−\d]+", r["s"]):
                 r.pop("i", None)
     runs = merge_runs(runs)
+    if stack:
+        runs = stack_scripts(runs)
     return runs if keep_pos else clean_runs(runs)
+
+
+def stack_scripts(runs):
+    """a superscript and a subscript set one over the other (nuclear notation in prose, ⁴₂He) -> one tex run
+    {}^{4}_{2}\\mathrm{He}, taking the element symbol from the run that follows"""
+    out, i = [], 0
+    while i < len(runs):
+        r, nx = runs[i], runs[i + 1] if i + 1 < len(runs) else None
+        stacked = nx is not None and {bool(r.get("sup")), bool(r.get("sub"))} == {True, False} and \
+            {bool(nx.get("sup")), bool(nx.get("sub"))} == {True, False} and bool(r.get("sup")) != bool(nx.get("sup")) and \
+            "_x0" in r and "_x0" in nx and nx["_x0"] < r["_x1"] + 0.5 and nx["_x1"] > r["_x0"] - 0.5 and \
+            re.fullmatch(r"[\d−-]+", r["s"].strip()) and re.fullmatch(r"[\d−-]+", nx["s"].strip()) and \
+            not (i + 2 < len(runs) and (runs[i + 2].get("sup") or runs[i + 2].get("sub"))) and \
+            not (out and (out[-1].get("sup") or out[-1].get("sub")))                # a complete stack, not digits set one by one
+        if not stacked:
+            out.append(r); i += 1; continue
+        sup, sub = (r, nx) if r.get("sup") else (nx, r)
+        tex = "{}^{" + sup["s"].strip() + "}_{" + sub["s"].strip() + "}"
+        i += 2
+        if i < len(runs) and "s" in runs[i] and not runs[i].get("sup") and not runs[i].get("sub"):
+            m = re.match(r"\s*([A-Z][a-z]?)", runs[i]["s"])
+            if m:
+                tex += r"\mathrm{" + m.group(1) + "}"
+                rest = runs[i]["s"][m.end():]
+                runs[i] = {**runs[i], "s": rest}
+        out.append({"tex": tex, "_x0": r["_x0"], "_x1": nx["_x1"]})
+    return out
 
 
 def merge_runs(runs):

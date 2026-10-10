@@ -30,7 +30,8 @@ def classify_clusters(piece, flags):
             wordy = lambda s: re.search(r"[A-Za-z]{2,}", s.text) is not None
             through = any(((s.base - 0.05 * s.size < h.rect.y0 < s.base + 0.3 * s.size and wordy(s)) or (prose(s) and s.y0 < h.rect.y0 < s.y1))
                           and over(s, h) and s.size >= 0.86 * piece.body for h in hs for s in piece.spans)
-            above = any(0.15 * s.size < h.rect.y0 - s.base < 1.4 * s.size and over(s, h) and not prose(s) for h in hs for s in piece.spans)
+            # a numerator sits above the bar; a lone digit's baseline may touch it (the ½ of a formula)
+            above = any((0.15 if wordy(s) else -0.3) * s.size < h.rect.y0 - s.base < 1.4 * s.size and over(s, h) and not prose(s) for h in hs for s in piece.spans)
             below = any(0.5 * s.size < s.base - h.rect.y1 < 2.0 * s.size and over(s, h) for h in hs for s in piece.spans)
             if above and below and not through:
                 out.append(("fracbar", r, group))
@@ -64,12 +65,15 @@ def merge_figures(found, gap=40):
             figs.append(("figure", union_rect(g + [x for _, _, g2 in same for x in g2]), g + [x for _, _, g2 in same for x in g2]))
         else:
             rest.append((k, r, g))
+    def side_by_side(a, b):                      # drawings level with each other (a planet and its star) are one figure
+        ov = min(a.y1, b.y1) - max(a.y0, b.y0)
+        return ov > 0.5 * min(a.height, b.height) and min(a.height, b.height) > 20
     merged = True
     while merged and len(figs) > 1:
         merged = False
         for i in range(len(figs)):
             for j in range(i + 1, len(figs)):
-                if grow(figs[i][1], gap / 2).intersects(grow(figs[j][1], gap / 2)):
+                if grow(figs[i][1], gap / 2).intersects(grow(figs[j][1], gap / 2)) or side_by_side(figs[i][1], figs[j][1]):
                     figs[i] = ("figure", union_rect([figs[i][1], figs[j][1]]), figs[i][2] + figs[j][2])
                     figs.pop(j); merged = True
                     break
@@ -78,18 +82,25 @@ def merge_figures(found, gap=40):
     return rest + figs
 
 
-def figure_box(piece, r, used, left):
+def figure_box(piece, r, used, left, within=None):
     """grow a figure's box to take in its labels: rotated runs, runs mostly inside the box, short runs beside it
-    (axis titles, leader-line labels); prose lines and option letters at the left margin stay out"""
+    (axis titles, leader-line labels); prose lines and option letters at the left margin stay out. `within(span)`
+    says whether a span may be this figure's label (one option's diagram among a column of them)."""
     box = pymupdf.Rect(r)
-    lines = group_lines([s for s in piece.spans if id(s) not in used], piece.body)
+    if within is not None:
+        used = used | {id(s) for s in piece.spans if not within(s)}     # a view: the caller's set is untouched
+    lines = group_lines([s for s in piece.spans if id(s) not in used and not s.rot], piece.body)     # a rotated run is a label
     words = lambda ln: len(re.findall(r"[A-Za-z]{3,}", ln["text"]))
     # prose: a long wordy line, or a wordy line starting at the text margin (the tail of a paragraph above a graph);
     # the margin is where the wordy lines mostly start
     def garbled(ln):                      # labels set glyph by glyph, overlapping: never prose
         sp = ln["spans"]
         return len(sp) >= 3 and sum(1 for i, a in enumerate(sp) for b in sp[i + 1:] if a.x1 - b.x0 > 1 and b.x1 - a.x0 > 1) >= 2
-    starts = collections.Counter(round(ln["x0"]) for ln in lines if words(ln) >= 3 and not garbled(ln))
+    # prose starts at or left of the figure (labels right of a figure may be wordy too, and set the margin only when
+    # nothing starts left of it)
+    wordy_lines = [ln for ln in lines if words(ln) >= 3 and not garbled(ln)]
+    starts = collections.Counter(round(ln["x0"]) for ln in wordy_lines if ln["x0"] <= box.x0 + 10) or \
+        collections.Counter(round(ln["x0"]) for ln in wordy_lines)
     # the leftmost start shared by two or more wordy lines: a block of labels right of a figure may be the most common
     repeated = [x for x, n in starts.items() if n >= 2]
     margin = min(repeated) if repeated else (starts.most_common(1)[0][0] if starts else left)
@@ -106,7 +117,8 @@ def figure_box(piece, r, used, left):
         return any(long_prose(x) or (words(x) >= 3 and abs(x["x0"] - margin) < 3) for x in near)
     prose_starts = {round(l["x0"]) for l in lines if words(l) >= 3 and not garbled(l)}      # a label may precede the first line
     lead_in = lambda ln: any(abs(ln["x0"] - x) < 3 for x in prose_starts) and ln["text"].rstrip().endswith(":") and words2(ln) >= 1   # "Calculate:"
-    prose_lines = [ln for i, ln in enumerate(lines) if not garbled(ln) and (long_prose(ln) or margin_prose(i, ln) or lead_in(ln))]
+    caption = lambda ln: re.fullmatch(r"\(?not to scale\)?\.?", ln["text"].strip(), re.I) is not None   # always a figure's own
+    prose_lines = [ln for i, ln in enumerate(lines) if not garbled(ln) and not caption(ln) and (long_prose(ln) or margin_prose(i, ln) or lead_in(ln))]
     # the short last line of a paragraph ("table.") sits at the margin right under a prose line
     right = max((ln["x1"] for ln in lines), default=0)
     for i, ln in enumerate(lines):
@@ -121,6 +133,7 @@ def figure_box(piece, r, used, left):
             prose_lines.append(ln)
     prose = {id(s) for ln in prose_lines for s in ln["spans"]}
     garbage = {id(s) for ln in lines if garbled(ln) for s in ln["spans"]}
+    taken = set()
     for _ in range(4):
         changed = False
         for s in piece.spans:
@@ -135,10 +148,10 @@ def figure_box(piece, r, used, left):
                 continue
             beside = short and not option_letter and not (sb & pymupdf.Rect(box.x0 - 45, box.y0 - 28, box.x1 + 45, box.y1 + 28)).is_empty
             if s.rot or frac > 0.6 or (short and frac > 0.3) or beside:
-                used.add(id(s)); box = union_rect([box, sb]); changed = True
+                used.add(id(s)); taken.add(id(s)); box = union_rect([box, sb]); changed = True
         if not changed:
             break
-    return box
+    return box, taken
 
 
 def attach_underlines(piece, found):
@@ -229,7 +242,7 @@ def table_block(piece, r, group, used, flags, bi):
                 lines = group_lines(sp, piece.body)
                 cx0, cx1 = xs[ci], xs[ci + 1]
                 tx0, tx1 = min(s.x0 for s in sp), max(s.x1 for s in sp)
-                if abs((tx0 + tx1) / 2 - (cx0 + cx1) / 2) < 4 and tx0 - cx0 > 4:
+                if abs((tx0 + tx1) / 2 - (cx0 + cx1) / 2) < max(4, 0.12 * (cx1 - cx0)) and tx0 - cx0 > 4:
                     aligns[(ri, ci)] = "center"
                 elif cx1 - tx1 < 6 and tx0 - cx0 > 8:
                     aligns[(ri, ci)] = "right"
@@ -255,10 +268,17 @@ def table_block(piece, r, group, used, flags, bi):
     for ci in range(ncols):
         votes = collections.Counter(aligns.get((ri, ci), "left") for ri in range(1, nrows) if (ri, ci) in cells and aligns.get((ri, ci), "left") is not None)
         al = votes.most_common(1)[0][0] if votes else (aligns.get((0, ci)) or "left")
-        if al != "left":
-            for row in rows:
+        for ri, row in enumerate(rows):
+            cell_al = (aligns.get((0, ci)) or al) if ri == 0 else al          # a header is often centred over left-set text
+            if cell_al != "left":
                 for b in row[ci + (1 if letters else 0)]:         # the option letters, when present, are column 0
-                    b["align"] = al
+                    b["align"] = cell_al
+    # the open corner: a "which row" table whose top-left cell has no rules on its outer sides is drawn without it
+    if rows and rows[0] and not letters and not rows[0][0]:
+        edge_v = any(s.kind == "v" and abs(s.rect.x0 - xs[0]) < 3 and s.rect.y0 < ys[1] - 2 for s in group)
+        edge_h = any(s.kind == "h" and abs(s.rect.y0 - ys[0]) < 3 and s.rect.x0 < xs[1] - 2 for s in group)
+        if not edge_v and not edge_h:
+            rows[0][0] = None
     if letters:
         colw = [max(12.0, min(s.x1 - s.x0 for s in letters.values()) + 12)] + colw
     if letters:

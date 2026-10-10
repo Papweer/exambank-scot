@@ -97,7 +97,7 @@ crops of the original page. `docs/paper_builder_design.md` §3 has the design; `
 full-run procedure (drafts, model pass by API or agents, checks, renders, judge, review) and
 `docs/conversion_issues.md` the known limitations left to the model pass. The pipeline writes under
 `tools/convert/`; `export_site.py` copies the result into `site/data/content.json`. Targets are a bank from
-`tools/convert_banks.json` (`dev`, `old`, `braces`, `test`), `all` (the banks together), `full` (the whole catalogue)
+`tools/convert_banks.json` (`dev`, `old`, `braces`, `review`, `test`), `all` (the banks together), `full` (the whole catalogue)
 or one question id.
 ```
 tools/convert_common.py   the block model, the banks, the item spec of a question, text normalisation, `walk`
@@ -128,10 +128,10 @@ node tools/js/render_items.mjs <id>                    #   renders for the judge
 
 ## Tests
 ```
-.venv/bin/python tools/convert_test.py       # the draft against its goldens: 20 questions, about two seconds
+.venv/bin/python tools/convert_test.py       # the draft against its goldens: 32 questions, about two seconds
 cd tests && npm install && npm test          # the site in a headless browser, about a minute (BROWSER=firefox for Firefox)
 ```
-`convert_test.py` drafts the `dev`, `old` and `braces` banks in memory (in parallel, nothing written) and compares
+`convert_test.py` drafts the `dev`, `old`, `braces` and `review` banks in memory (in parallel, nothing written) and compares
 them with `tests/convert/golden/<id>.json`, reporting the first differing block; run it after any change to the
 draft modules and refresh the goldens with `--update` once the differences are checked. The site test walks every
 view (filters, practice, part selection, the builder's drags and options, booklets, PDF exports, questions as text)

@@ -6,7 +6,8 @@ list of *blocks*:
   {"t": "p",     "runs": [{"s": text, "b"?, "i"?, "u"?, "sup"?, "sub"?} | {"tex": latex}]}   a paragraph
   {"t": "math",  "tex": latex}                                  display maths; lines split by a double backslash, a mark as quad (1)
   {"t": "fig",   "file", "w", "h", "page", "box", "align"}       a crop of the original page (never redrawn)
-  {"t": "table", "rows": [[cell, ...], ...], "colw", "rowh"}     cell = list of blocks; widths and heights in pt
+  {"t": "table", "rows": [[cell, ...], ...], "colw", "rowh"}     cell = list of blocks (null: the open top-left corner
+                                                                of a "which row" table, drawn without rules); pt widths
   {"t": "opts",  "items": [[letter, [blocks]], ...]}             multiple-choice options
   {"t": "brace", "side", "lines": [blocks], "label": [blocks]}   lines grouped by a brace, its label on the outer side
 A p or math block may carry layout: "align" (center | right), "indent" (pt from the margin), "gap" (pt of extra
@@ -29,7 +30,7 @@ from common import TOOLS_DIR, load_index, load_ms_index, load_parts_index, quest
 
 CONVERT_DIR = os.path.join(TOOLS_DIR, "convert")
 BANKS_PATH = os.path.join(TOOLS_DIR, "convert_banks.json")
-GOLDEN_BANKS = ("dev", "old", "braces")        # the banks convert_test.py keeps golden drafts of
+GOLDEN_BANKS = ("dev", "old", "braces", "review")        # the banks convert_test.py keeps golden drafts of
 
 
 def banks():

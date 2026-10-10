@@ -12,7 +12,17 @@ reviewer should expect them; add new ones here with the question id, so the full
 | Sketch graphs that straddle two scheme columns | Cropped per column, so the graph is cut in two. | The column split is what makes the rest of the row readable; the model marks the row `review`. |
 | Figure crops whose glyphs are wrong in the source font (a few 2015–2020 symbols with no Unicode name) | The crop shows the wrong character. | Nothing to transcribe: the figure is a crop by design; the reviewer notes it. |
 
-Fixed in the draft rather than left to the model (for the record, 10 October 2026): a lead-in such as "Calculate:"
+The `review` bank (`tools/convert_banks.json`) holds the questions whose review found draft faults; its goldens
+are the regression tests for the fixes below. Add a question there when a review finds a new fault.
+
+Fixed in the draft rather than left to the model (for the record, 10 October 2026): multiple-choice options drawn
+as a column of diagrams become one crop per option; a ½ whose bar touches the numerator's baseline is a fraction;
+the text line above a fraction is not its numerator; a bracket on the line under a fraction is not in its
+denominator; tall brackets are merged per scheme column, with a stretched glyph's middle from its box; ⁴₂He in
+prose is one stacked run (the site right-aligns the indices); a rotated axis label is never prose; labels right of
+a figure never set the text margin; drawings level with each other are one figure; "not to scale" is a caption;
+a header keeps its own alignment over left-set cells; centring tolerates a little offset; the open corner of a
+"which row" table is a `null` cell; values set apart along a line keep `\qquad`; bullets start their own line; a lead-in such as "Calculate:"
 under a diagram was taken into the figure; the text column's right edge was the page's, so old papers' full lines
 looked short and the next sentence became a new paragraph; a table inside a scheme column was lost (its rules were
 read as the marking table's columns, and columns dropped every vertical rule); the gap above the block after a

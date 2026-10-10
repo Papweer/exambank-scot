@@ -223,7 +223,13 @@ def merge_bracket_pieces(spans, body, bars=()):
     on the baseline of the text line nearest the stack's middle. A tall single glyph counts too, unless it sits
     under a fraction bar (a bracket inside a denominator is an ordinary one)"""
     under_bar = lambda s: any(b.x0 - 2 <= (s.x0 + s.x1) / 2 <= b.x1 + 2 and s.y0 < b.y0 < s.y1 for b in bars)
-    big_glyph = lambda s: s.text.strip() in BIG_BRACKETS and s.text.strip() and (s.size >= 1.3 * body or s.y1 - s.y0 >= 1.4 * body) and not under_bar(s)
+    # a bracket set as one oversized glyph: its box is much taller than its own size (a stretched glyph), or it is
+    # set larger than the body with no text of its own size beside it
+    beside = lambda s: any(o is not s and o.size >= 0.9 * s.size and abs(o.base - s.base) < 2 and min(abs(o.x0 - s.x1), abs(o.x1 - s.x0)) < 40
+                           and o.text.strip() and o.text.strip() not in BIG_BRACKETS for o in spans)
+    stretched = lambda s: s.y1 - s.y0 >= (1.8 if s.sym else 1.4) * s.size       # the Symbol font's brackets are tall as drawn
+    big_glyph = lambda s: s.text.strip() in BIG_BRACKETS and s.text.strip() and not under_bar(s) and \
+        (stretched(s) or (s.size >= 1.3 * body and s.y1 - s.y0 >= 1.4 * body and not beside(s)))
     if not any(c in BRACKET_PIECES for s in spans for c in s.text) and not any(big_glyph(s) for s in spans):
         return spans
     pieces, rest = [], []
@@ -232,7 +238,7 @@ def merge_bracket_pieces(spans, body, bars=()):
             b = span_with_chars(s, s.chars)
             b.text = BIG_BRACKETS[s.text.strip()]
             b.chars = [(b.text, s.x0, s.x1)]
-            b.base = s.base - 0.4 * s.size
+            b.base = (s.y0 + s.y1) / 2                # its middle: the glyph box is tall and its baseline is the bottom line's
             pieces.append(b); continue
         if not any(c in BRACKET_PIECES for c in s.text):
             rest.append(s); continue
@@ -259,7 +265,7 @@ def merge_bracket_pieces(spans, body, bars=()):
             continue
         mid = (g["base0"] + g["base1"]) / 2          # the bracket's middle, from the pieces' baselines (glyph boxes are unreliable)
         xdist = lambda s: min(abs(s.x0 - g["x1"]), abs(s.x1 - g["x0"]))
-        near = [s for s in rest if s.page == g["page"] and s.size >= 0.7 * body and abs(s.base - mid) < 0.8 * body and xdist(s) < 120]
+        near = [s for s in rest if s.page == g["page"] and s.size >= 0.86 * body and abs(s.base - mid) < 0.8 * body and xdist(s) < 120]   # body text, not a script
         # the nearest baseline; ties go to the line with most text on it (the equation, not a numerator), then to the
         # text right beside the bracket (not a mark; the next column is out of range)
         mates = lambda s: sum(1 for o in rest if o.page == s.page and abs(o.base - s.base) < 1 and xdist(o) < 200)

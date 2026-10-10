@@ -172,8 +172,9 @@ format, thirty covering every paper format for testing):
   present, figures only the draft's own).
 - `tools/convert_review.py` + `site/review.html`: originals beside the rendered blocks (`site/js/content.js`), flags,
   check results, judge verdict, keyboard approve / reject / note into `tools/convert/review.json`.
-- `tools/convert_test.py`: golden-file tests of the draft on the dev, old and braces banks, drafted in memory in
-  parallel (about two seconds), so they run after every change to the draft.
+- `tools/convert_test.py`: golden-file tests of the draft on the dev, old, braces and review banks (the last holds
+  the questions whose review found draft faults), drafted in memory in parallel (about two seconds), so they run
+  after every change to the draft. `docs/conversion_issues.md` records what is left to the model pass.
 
 What the two banks taught: the text layer is reliable for letters and digits but not for structure; the old
 papers' Symbol fonts arrive as ASCII; 2015–2020 papers have a few hundred glyphs with no Unicode at all (recovered

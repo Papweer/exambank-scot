@@ -3,7 +3,8 @@
 //   math   {tex, align?}                                        display maths (KaTeX); lines split on \\,
 //                                                               a trailing \quad (n) is a mark, set right
 //   fig    {file, w, h, align?}                                 a crop of the original page, inlined by svg.js
-//   table  {rows: [[cell blocks]], colw?: [pt], rowh?: [pt]}    cells carry their own alignment on their blocks
+//   table  {rows: [[cell blocks]], colw?: [pt], rowh?: [pt]}    cells carry their own alignment on their blocks;
+//                                                               a null cell is the open corner of a "which row" table
 //   opts   {items: [[letter, blocks]]}                           multiple-choice options
 //   brace  {side: left|right, lines: [blocks], label: [blocks]}  a brace beside several lines, its label on the outer side
 // A marking row {answer, mark, guidance, colw?} is drawn as the SQA marking-instructions table.
@@ -13,8 +14,13 @@ const PX_PER_PT = 96 / 72;
 let currentK = null;                                           // px per pt of the blocks being rendered
 const MARK_RE = /^\s*\((\d|½|1½|2½)(\s+or\s+0)?\)\s*$/;                 // a bracketed mark; a bare ½ in a sentence is text                 // "(1)", "½", "(½)" at the end of a line
 
+/** nuclear notation {}^{235}_{92}: KaTeX sets both indices from the left; the papers set them flush against the
+ *  symbol, so the shorter one is padded with phantom digits */
+const prescripts = t => t.replace(/\{\}\^\{(\d+)\}_\{(\d+)\}/g, (m, a, b) =>
+  a.length === b.length ? m : a.length > b.length ? `{}^{${a}}_{${"\\phantom{0}".repeat(a.length - b.length)}${b}}` : `{}^{${"\\phantom{0}".repeat(b.length - a.length)}${a}}_{${b}}`);
+
 function tex(t, display) {
-  if (window.katex) return katex.renderToString(t, { displayMode: display, throwOnError: false, strict: false });
+  if (window.katex) return katex.renderToString(prescripts(t), { displayMode: display, throwOnError: false, strict: false });
   return `<code>${esc(t)}</code>`;
 }
 
@@ -109,8 +115,9 @@ function tableHtml(b, ctx, k) {
   const rows = (b.rows || []).map((row, i) => {
     const h = rowh[i] ? ` style="height:${(rowh[i] * k).toFixed(1)}px"` : "";
     return `<tr${h}>${row.map(cell => {
-      const al = cell.find(x => x.align)?.align;
       const tag = i === 0 ? "th" : "td";
+      if (cell == null) return `<${tag} class="nocell"></${tag}>`;        // the open corner of a "which row" table
+      const al = cell.find(x => x.align)?.align;
       return `<${tag}${al ? ` class="al-${al}"` : ""}>${blocksHtml(cell, ctx)}</${tag}>`;
     }).join("")}</tr>`;
   }).join("");
@@ -249,6 +256,7 @@ export const CONTENT_CSS = `
 .ctable { border-collapse: collapse; margin: .4em 0 .8em; table-layout: fixed; }
 .ctable th, .ctable td { border: 1px solid #222; padding: .1em .35em; text-align: left; vertical-align: middle; font-weight: normal; }
 .ctable th { font-weight: 700; }
+.ctable .nocell { border: none; }
 .ctable .al-center { text-align: center; }
 .ctable .al-right { text-align: right; }
 .ctable .cp { margin: 0; line-height: 1.3; }

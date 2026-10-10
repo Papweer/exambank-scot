@@ -201,8 +201,8 @@ def sync_layout(qid, answer):
                     if len(drow) != len(mrow):
                         continue
                     for ci, (dc, mc) in enumerate(zip(drow, mrow)):
-                        al = next((x.get("align") for x in dc if x.get("align")), None)
-                        for x in mc:
+                        al = next((x.get("align") for x in dc or [] if x.get("align")), None)
+                        for x in mc or []:
                             if x.get("t") in ("p", "math"):
                                 cell_align[id(x)] = al
         for b in walk(model_blocks):

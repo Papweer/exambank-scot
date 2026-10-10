@@ -103,6 +103,8 @@ def paragraphs(lines, body, flags, offset, mcq=False, prev=None):
                 break                                       # the paper starts the next sentence on a new line
             if nx.get("brace_label") or pv.get("brace_label"):
                 break
+            if re.match(r"^[·•\u2013-]\s", nx["text"]):
+                break                                       # a bulleted item
             if "col_right" in pv:                                 # a scheme column: items are set one per line
                 last = pv["spans"][-1] if pv["spans"] else None
                 if last is not None and re.fullmatch(r"\(?(½|1½|\d)\)?", last.text.strip()) and (last.bold or "(" in last.text) and len(pv["spans"]) > 1:

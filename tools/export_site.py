@@ -101,6 +101,8 @@ STRIP = {"raw", "page", "box", "flags", "layer", "png", "fig_text"}
 
 
 def _clean(blocks):
+    if blocks is None:
+        return None                                      # a table's open corner cell
     out = []
     for b in blocks or []:
         c = {k: v for k, v in b.items() if k not in STRIP}
