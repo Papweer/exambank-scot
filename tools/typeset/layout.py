@@ -145,31 +145,28 @@ def bbox(items):
 
 # ---------------------------------------------------------------- flow
 def flow_lines(piece, inks, framed):
-    """the lines of the text column -> set of ids"""
+    """the lines of the text column -> set of ids. A line away from every drawing is text. A line inside a
+    drawing's band or near it is a label, unless it belongs with the text: in a document set in text frames (the old
+    papers) it shares a text object with a line of prose, or it starts exactly at the left edge of the text
+    lines (FLOW_TOL); either way it lies outside every drawing's box."""
     lines = piece.lines
-    if not lines:
-        return set()
-    first = lines[0]
-    if framed:
-        # the text objects holding the piece's first lines are the column's frame (the old papers set a page's text
-        # as one object; labels are objects of their own)
-        frame = {g.seq for l in lines[:2] for g in l.base}
-        objs_lines = {}
-        for l in lines:
-            for q in {g.seq for g in l.base}:
-                objs_lines.setdefault(q, set()).add(id(l))
-        frame |= {q for q, ls in objs_lines.items() if len(ls) >= 2 and any(id(l) in ls for l in lines[:2])}
-        return {id(l) for l in lines if all(g.seq in frame for g in l.base)}
-    stops = {round(first.x0, 1)}
-    in_band = lambda l: any(overlap(l.top, l.bottom, b.y0, b.y1) > 0 and l.page == p for p, b in inks)
-    flow = set()
+    in_band = lambda l: any(p == l.page and overlap(l.top, l.bottom, b.y0, b.y1) > 0 for p, b in inks)
+    inside = lambda l: any(p == l.page and b.contains(pymupdf.Point((l.x0 + l.x1) / 2, (l.top + l.bottom) / 2)) for p, b in inks)
+    near = [l for l in lines if in_band(l) or near_ink(l, inks, piece)]
+    sure = [l for l in lines if l not in near]
+    flow = {id(l) for l in sure}
+    objs = {}
     for l in lines:
-        at_stop = any(abs(l.x0 - x) <= FLOW_TOL for x in stops)
-        if at_stop and not any(b.contains(pymupdf.Point((l.x0 + l.x1) / 2, (l.top + l.bottom) / 2)) and p == l.page for p, b in inks):
+        for q in {g.seq for g in l.base}:
+            objs.setdefault(q, set()).add(id(l))
+    prose = {id(l) for l in sure if len(l.text.split()) >= 3}           # a sentence, not a letter or a value
+    text_objs = {q for q, ls in objs.items() if len(ls) >= 2 and ls & prose}
+    stops = [l.x0 for l in sure]
+    for l in near:
+        if inside(l):
+            continue
+        if (framed and all(g.seq in text_objs for g in l.base)) or any(abs(l.x0 - x) <= FLOW_TOL for x in stops):
             flow.add(id(l))
-        elif not in_band(l) and not near_ink(l, inks, piece):
-            flow.add(id(l))
-            stops.add(round(l.x0, 1))
     return flow
 
 
@@ -252,4 +249,6 @@ def layout(piece):
     framed = piece.prof.get("framed", False)
     flow = flow_lines(piece, inks, framed) - taken
     figures = find_figures(piece, ink, flow, taken) if ink else []
+    claimed = taken | {id(l) for f in figures for l in f.lines}
+    flow |= {id(l) for l in piece.lines if id(l) not in claimed}        # a line nothing claims is text: never lost
     return tables, figures, flow, rules_on_text

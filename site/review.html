@@ -94,7 +94,8 @@ function renderList() {
     `<li class="${i === cur ? "cur" : ""}" data-i="${i}"><span class="dot ${it.status}"></span><span>${esc(it.id.replace(/_paper|_higher/g, ""))}</span><span class="muted" style="margin-left:auto">${it.truth ? "" : "no truth"}</span></li>`).join("");
   $("#list li.cur")?.scrollIntoView({ block: "nearest" });
 }
-const png = p => `<img src="/tools/convert/${p}" loading="lazy">`;
+/** an original region, cropped from the PDF */
+const orig = (pdf, regions) => (regions || []).map(r => `<img src="/api/crop?src=${pdf}&page=${r.page}&box=${r.rect.map(v => v.toFixed(1)).join(",")}" loading="lazy">`).join("");
 const msLabel = (d, name) => {
   const num = d.id.match(/q(\d+)$/)[1];
   return name === "q" ? `${num}.` : `${num}. ` + name.split(".").map(x => `(${x})`).join(" ");
@@ -111,13 +112,13 @@ const pick = x => x && { answer: x.answer || [], mark: x.mark ?? null, guidance:
 
 /** the converted side of a section: a piece's blocks, or a marking row */
 function renderConv(sec) {
-  const d = data.draft, t = data.truth;
+  const d = data.item, t = data.truth;
   const { kind, name } = sec.dataset;
   const conv = sec.querySelector(".conv");
   if (kind === "piece") conv.innerHTML = blocksHtml(t?.pieces?.[name]?.blocks ?? [], ctxFor(d.paper));
   else {
-    const row = t?.ms?.[name] ? { ...t.ms[name], colw: t.ms[name].colw ?? d.ms[name]?.colw } : { answer: [], guidance: [], mark: null };
-    conv.innerHTML = msRowHtml(row, ctxFor(d.paper.replace(/_paper$/, "_ms")), msLabel(d, name), sec.dataset.header === "1");
+    const row = t?.ms?.[name] ? { ...t.ms[name] } : { answer: [], guidance: [], mark: null };
+    conv.innerHTML = msRowHtml(row, ctxFor(d.ms_paper), msLabel(d, name), sec.dataset.header === "1");
   }
   hydrateSvgs(conv); fitMath(conv);
 }
@@ -157,25 +158,25 @@ async function show(keepScroll = false) {
   const scrollY = window.scrollY;
   location.hash = `bank=${bank}&id=${it.id}`;
   data = await (await fetch(`/api/item/${it.id}`)).json();
-  const d = data.draft, t = data.truth;
+  const d = data.item, t = data.truth;
   $("#title").textContent = it.id;
-  $("#meta").textContent = d ? `${d.type}${d.answer ? " · answer " + d.answer : ""} · truth ${t ? t.status : "none"}` : "no pieces";
+  $("#meta").textContent = `${d.type}${d.answer ? " · answer " + d.answer : ""} · truth ${t ? t.status : "none"}`;
   $("#status").textContent = data.review.status || "open";
   $("#note").value = data.review.note || "";
   $("#notes").innerHTML = t?.notes ? `<div class="notes"><b>Notes from the truth's author:</b> ${esc(t.notes)}</div>` : "";
-  if (!d || !t) { $("#body").innerHTML = ""; return; }
+  if (!t) { $("#body").innerHTML = "<p class=muted>no truth file</p>"; return; }
   let html = "";
   for (const name of d.order) {
-    const p = d.pieces[name];
-    if (!(p.png || []).length && !(t.pieces[name]?.blocks || []).length) continue;
+    const regions = d.pieces[name];
+    if (!(regions || []).length && !(t.pieces[name]?.blocks || []).length) continue;
     html += `<section class="piece" data-kind="piece" data-name="${esc(name)}"><h2>${esc(name)} <button class="edit">edit</button></h2>
-      <div class="cols"><div class="orig">${(p.png || []).map(png).join("")}</div><div class="conv"></div></div></section>`;
+      <div class="cols"><div class="orig">${orig(d.paper, regions)}</div><div class="conv"></div></div></section>`;
   }
   let firstRow = true;
-  for (const [name, r] of Object.entries(d.ms)) {
-    if (!(r.png || []).length && !(t.ms[name]?.answer || []).length) continue;
+  for (const [name, regions] of Object.entries(d.ms)) {
+    if (!(regions || []).length && !(t.ms[name]?.answer || []).length) continue;
     html += `<section class="piece ms" data-kind="ms" data-name="${esc(name)}" data-header="${firstRow ? 1 : 0}"><h2>marking ${esc(name)} <button class="edit">edit</button></h2>
-      <div class="cols"><div class="orig">${(r.png || []).map(png).join("")}</div><div class="conv"></div></div></section>`;
+      <div class="cols"><div class="orig">${orig(d.ms_paper, regions)}</div><div class="conv"></div></div></section>`;
     firstRow = false;
   }
   $("#body").innerHTML = html;

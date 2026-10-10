@@ -288,8 +288,11 @@ def layer_text(piece):
 
 
 # ---------------------------------------------------------------- marking rows
-HEADER_NAMES = (("answer", re.compile(r"Expected|Sample|Answer|Response", re.I)), ("mark", re.compile(r"^(Max|mark|Marks?)$", re.I)),
-                ("guidance", re.compile(r"Additional|guidance|Notes", re.I)))
+# the header words of the schemes' tables: modern "Question | Expected response | Max mark | Additional guidance";
+# old "Sample Answer and Mark Allocation | Notes | Inner Margin (the part's mark) | Outer Margin (the question's total)"
+HEADER_NAMES = (("answer", re.compile(r"Expected|Sample|Answer|Response", re.I)), ("mark", re.compile(r"^(Max|mark|Marks?|Inner)$", re.I)),
+                ("guidance", re.compile(r"Additional|guidance|Notes", re.I)), ("total", re.compile(r"^Outer$", re.I)))
+LABEL_TEXT = re.compile(r"^(\d{1,2}\.|\([a-h]\)|\((i|ii|iii|iv|v|vi|vii|viii)\)|\([A-D]\))+$")
 
 
 def ms_columns(piece):
@@ -324,8 +327,19 @@ def ms_columns(piece):
     return xs, names
 
 
+def strip_row_labels(lines):
+    """the question number and part labels printed in the answer column (old schemes): lines that are only labels,
+    left of where the column's text starts"""
+    labels = [l for l in lines if LABEL_TEXT.match(l.text.replace(" ", ""))]
+    rest = [l for l in lines if l not in labels]
+    if not rest:
+        return lines
+    margin = min(l.x0 for l in rest)
+    return [l for l in lines if not (l in labels and l.x1 <= margin)]
+
+
 def draft_ms_row(spec, name, regions, renderer, fig_dir, flags):
-    piece = Piece(spec["ms_paper"], regions, None).clean()
+    piece = Piece(spec["ms_paper"], regions, None).clean(marks=False)
     lab = spec.get("ms_labels", {}).get(name)
     xs, names = ms_columns(piece)
     row = {"answer": [], "mark": None, "guidance": []}
@@ -351,6 +365,8 @@ def draft_ms_row(spec, name, regions, renderer, fig_dir, flags):
         sub = Piece.__new__(Piece)
         sub.__dict__.update(piece.__dict__)
         sub.lines = by_col.get(ci, [])
+        if nm == "answer":
+            sub.lines = strip_row_labels(sub.lines)
         x0, x1 = xs[ci], xs[ci + 1]
         sub.shapes = [s for s in piece.shapes if x0 - 1 <= (s.x0 + s.x1) / 2 <= x1 + 1 and not (s.kind == "v" and any(abs((s.x0 + s.x1) / 2 - x) < 2 for x in rule_xs))
                       and not (s.kind == "h" and s.x1 - s.x0 >= 0.9 * (x1 - x0))]

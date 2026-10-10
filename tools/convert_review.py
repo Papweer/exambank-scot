@@ -18,7 +18,7 @@ from urllib.parse import urlparse, parse_qs
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import pymupdf
 from common import ROOT, load_json, save_json, load_pdf
-from convert_common import CONVERT_DIR, bank_ids, banks, load_draft
+from convert_common import CONVERT_DIR, bank_ids, banks, load_draft, item_spec
 import convert_score
 
 REVIEW_PATH = os.path.join(CONVERT_DIR, "review.json")
@@ -52,11 +52,9 @@ def scores(truth, draft):
 
 
 def item_summary(qid):
-    t, d = load_truth(qid), load_draft(qid)
+    t = load_truth(qid)
     rv = review_state().get(qid, {})
-    sc = scores(t, d)
-    return {"id": qid, "status": rv.get("status", "open"), "note": rv.get("note", ""),
-            "truth": (t or {}).get("status"), "draft": bool(d), "score": sc and sc["all"].get("text")}
+    return {"id": qid, "status": rv.get("status", "open"), "note": rv.get("note", ""), "truth": (t or {}).get("status")}
 
 
 class Handler(SimpleHTTPRequestHandler):
@@ -83,10 +81,13 @@ class Handler(SimpleHTTPRequestHandler):
         if u.path == "/api/items":
             return self.send_json([item_summary(x) for x in bank_ids(q.get("bank", ["truth_dev"])[0])])
         if u.path.startswith("/api/item/"):
+            # everything the truth review needs comes from the question index, the truth file and the PDFs: nothing
+            # from the drafts, which are rewritten while the review goes on
             qid = u.path[len("/api/item/"):]
-            t, d = load_truth(qid), load_draft(qid)
-            return self.send_json({"draft": d, "truth": t, "score": scores(t, d), "review": review_state().get(qid, {}),
-                                   "held": qid in bank_ids("truth_held")})
+            spec = item_spec(qid)
+            item = {"id": qid, "type": spec["type"], "answer": spec["answer"], "paper": spec["paper"], "ms_paper": spec["ms_paper"],
+                    "order": list(spec["pieces"]), "pieces": spec["pieces"], "ms": spec["ms"]}
+            return self.send_json({"item": item, "truth": load_truth(qid), "review": review_state().get(qid, {})})
         if u.path == "/api/crop":
             src, page = q["src"][0], int(q["page"][0])
             box = pymupdf.Rect([float(v) for v in q["box"][0].split(",")])

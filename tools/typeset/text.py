@@ -23,15 +23,30 @@ FUNCTIONS = {"sin", "cos", "tan", "log", "ln", "exp", "lim"}
 
 
 # ---------------------------------------------------------------- lines
+def same_row(a, b):
+    """two lines side by side on one visual row: one baseline, or boxes overlapping by at least half the shorter one
+    with no horizontal overlap (a mark set beside an equation that Word placed on its own baseline)"""
+    if a.region != b.region or a.page != b.page:
+        return False
+    if abs(a.oy - b.oy) <= BASELINE_TOL:
+        return True
+    v = min(a.bottom, b.bottom) - max(a.top, b.top)
+    h = min(a.x1, b.x1) - max(a.x0, b.x0)
+    return v >= 0.5 * min(a.bottom - a.top, b.bottom - b.top) and h <= 0
+
+
 def merge_rows(lines):
-    """lines of the flow that share a baseline (a line cut by a wide gap) -> one line each, in reading order"""
+    """lines of the flow on one visual row -> one line each, in reading order"""
     out = []
     for l in sorted(lines, key=lambda l: (l.region, l.oy, l.x0)):
-        if out and out[-1].region == l.region and out[-1].page == l.page and abs(out[-1].oy - l.oy) <= BASELINE_TOL:
-            prev = out.pop()
-            m = PLine(prev.items + l.items, prev.oy, max(prev.size, l.size), prev.page, prev.region)
+        prev = next((o for o in reversed(out[-3:]) if same_row(o, l)), None)
+        if prev is not None:
+            out.remove(prev)
+            main = prev if len(prev.items) >= len(l.items) else l          # the row keeps its main line's baseline
+            m = PLine(prev.items + l.items, main.oy, max(prev.size, l.size), prev.page, prev.region)
             m.tags = prev.tags | l.tags
             out.append(m)
+            out.sort(key=lambda x: (x.region, x.oy, x.x0))
         else:
             out.append(l)
     return out

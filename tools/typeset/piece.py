@@ -154,8 +154,10 @@ class Piece:
                 out.append((lab["page"], lab["rect"]))
         return out
 
-    def clean(self):
+    def clean(self, marks=True):
+        """marks=False for a marking row: its marks column is content (the max mark)"""
         self.strip_furniture()
-        self.strip_marks()
+        if marks:
+            self.strip_marks()
         self.strip_labels(self.label_boxes())
         return self
