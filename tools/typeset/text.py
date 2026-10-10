@@ -305,9 +305,12 @@ def core_end(glyphs):
 
 class Column:
     """the box a run of lines is set in: left / right edges"""
-    def __init__(self, left, right, outer=None):
+    def __init__(self, left, right, outer=None, wrap=None):
         self.left, self.right = left, right
         self.outer = outer                 # the text frame's own left edge, when the column is indented within it
+        # where the column's text wraps, when that is short of `right` (the page's frame is wider than a question's
+        # own text box; a cell's widest line may be a bracket piece or a mark rather than words)
+        self.wrap = wrap if wrap is not None else right
 
     def align(self, line, space, display=False):
         if line.x0 - self.left <= space or self.right - self.left < 4 * space:
@@ -343,9 +346,35 @@ def first_word_width(line, prof):
 
 
 def forced_break(prev, line, col, prof):
-    """the line wrapped: its first word would not have fitted at the end of the previous line"""
+    """the line wrapped: its first word would not have fitted at the end of the previous line. Where a column's
+    edge lies is only known to within an em (cells are padded unevenly, ragged text stops short of its box), so
+    within an em of it the text decides: a line ending a sentence before one starting a new one (a capital, a
+    digit, a bullet) ends its paragraph; otherwise the line wrapped"""
     sp = prev.glyphs[-1].space if prev.glyphs else 3
-    return core_x1(prev) + sp + first_word_width(line, prof) > col.right
+    need = core_x1(prev) + sp + first_word_width(line, prof)
+    em = prev.size
+    if need > col.wrap + em:
+        return True
+    if need < col.wrap - em:
+        return False
+    return not (re.search(r"[.:;?!)]\s*$", prev.text) and re.match(r"\s*[A-Z0-9•·(]", line.text))
+
+
+def tabbed(runs):
+    return any("\t" in r.get("s", "") for r in runs)
+
+
+def hanging(runs, first, nx, space):
+    """a bullet or label set off by a tab, its text going on in the next line under the text (not under the
+    label): the item's only tab is the one after its label, so the lines are one paragraph"""
+    text = "".join(r.get("s", "") for r in runs)
+    head = text.split("\t")[0].strip()
+    return text.count("\t") == 1 and 0 < len(head) <= 3 and nx.x0 - first.x0 > space
+
+
+def prose(line):
+    """a line of words (two or more words of letters): the lines that show where a column's text wraps"""
+    return len(re.findall(r"[A-Za-z]{2,}", line.text)) >= 2
 
 
 # ---------------------------------------------------------------- blocks
@@ -416,11 +445,16 @@ def paragraph_blocks(lines, col, prof, under=frozenset(), over=frozenset(), bars
             # one working: maths lines with less than a blank line of white between them
             while i + 1 < len(lines) and mathy[i + 1] and lines[i + 1].top - group[-1].bottom < body:
                 i += 1; group.append(lines[i])
+            maths.OVER = set(over or ())
             tex = maths.lines_tex(group, prof, bars, radicals)
             b = {"t": "math", "tex": tex, "_g": geom(group)}
             al = col.align(group[0], space, display=True)
             if al:
                 b["align"] = al
+            else:                                       # set in from the margin ("= 0·40 m³" under the "=" above)
+                ind = col.indent(min(group, key=lambda g: g.x0), space)      # its leftmost line (not a numerator)
+                if ind:
+                    b["indent"] = ind
             blocks.append(b)
             i += 1
             continue
@@ -431,7 +465,7 @@ def paragraph_blocks(lines, col, prof, under=frozenset(), over=frozenset(), bars
             nx, pv = lines[j], lines[j - 1]
             if nx.oy - pv.oy > cut or nx.page != pv.page or mathy[j]:
                 break
-            if not forced_break(pv, nx, col, prof) or any("\t" in r.get("s", "") for r in runs):
+            if not forced_break(pv, nx, col, prof) or (tabbed(runs) and not hanging(runs, l, nx, space)):
                 break
             if core_x1(pv) < pv.x1:
                 break                                  # a marking point ends with its mark

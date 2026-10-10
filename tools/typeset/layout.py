@@ -65,8 +65,8 @@ def text_rules(piece, skip=frozenset()):
         g0 = min(near, key=lambda g: abs(g.oy - y))
         run = [g for g in glyphs if g.page == s.page and abs(g.oy - g0.oy) <= 0.5]
         gap = 0.3 * g0.size
-        if any(s.x1 + 0.5 < g.x0 < s.x1 + gap or s.x0 - gap < g.x1 < s.x0 - 0.5 or
-               (g.x0 < s.x0 - 0.5 and g.x1 > s.x0 + 0.5) or (g.x0 < s.x1 - 0.5 and g.x1 > s.x1 + 0.5) for g in run):
+        # (any glyph reaching past an end of the rule and starting or ending within a third of an em of it)
+        if any((g.x1 > s.x1 + 0.5 and g.x0 < s.x1 + gap) or (g.x0 < s.x0 - 0.5 and g.x1 > s.x0 - gap) for g in run):
             return False
         # and it is centred on the bar (a heading's underline with a shorter line under it is not)
         part = [g for g in glyphs if g.page == s.page and abs(g.oy - g0.oy) <= 0.5 * g0.size]     # with its scripts
@@ -82,6 +82,10 @@ def text_rules(piece, skip=frozenset()):
         above = [g for g in over if g not in on and g.bottom <= y + 0.5 and y - g.bottom < g.size]    # resting above it
         below = [g for g in over if g.top >= y - 0.5 and g.top - y < g.size]               # hanging below it
         inside = [g for g in over if g.top - 0.5 <= y < g.oy and g not in below]             # across the glyph's height
+        # or just over the letters it covers, no wider than they are (the bar of d̄), nothing resting on it
+        tight = [g for g in below if g.top - y <= 0.25 * g.size]
+        if not above and not on and tight and s.x1 - s.x0 <= max(g.x1 for g in tight) - min(g.x0 for g in tight) + 0.3 * tight[0].size:
+            inside = tight
         if on and below and stops(s, on, glyphs) and stops(s, below, glyphs):
             out[id(s)] = "fraction"        # a small numerator sits on its bar; the text stops at the bar's ends
         elif on:

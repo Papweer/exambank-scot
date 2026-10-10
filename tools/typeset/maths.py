@@ -36,8 +36,34 @@ def tex_text(s):
     return "".join(tex_char(c) for c in s)
 
 
+OVER = set()          # ids of glyphs under an overline (the bar of d̄); set by text.paragraph_blocks for the piece
+
+
 def tokens(glyphs, prof, base_fam):
-    """glyphs of one level (x order) -> LaTeX: letters grouped into upright words, spaces from the gaps"""
+    r"""glyphs of one level (x order) -> LaTeX: letters grouped into upright words, spaces from the gaps; a glyph
+    under an overline is \bar{} (several in a row: \overline{})"""
+    glyphs = list(glyphs)
+    barred = [g for g in glyphs if id(g) in OVER]
+    if barred:
+        # each run of overlined glyphs becomes one token, set as its own group
+        out, run = [], []
+        def close():
+            if run:
+                inner = tokens(run, prof, base_fam) if len(run) > 1 else (run[0].c if run[0].c.isalnum() and run[0].c.isascii() else tex_char(run[0].c))
+                out.append((r"\bar{" if len(run) == 1 else r"\overline{") + inner + "}")
+                run.clear()
+        rest = []
+        for g in glyphs:
+            if id(g) in OVER and not g.is_space:
+                if rest:
+                    out.append(tokens(rest, prof, base_fam)); rest = []
+                run.append(g)
+            else:
+                close(); rest.append(g)
+        close()
+        if rest:
+            out.append(tokens(rest, prof, base_fam))
+        return "".join(out)
     out, word, prev = [], [], None
     def flush():
         if not word:

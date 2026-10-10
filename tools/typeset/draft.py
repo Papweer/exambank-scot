@@ -42,13 +42,16 @@ def column_of(piece, lines):
         outer = min((r[0] for page, r in piece.label_boxes() for reg in piece.regions if page == reg["page"] and
                      pymupdf.Rect(reg["rect"]).contains(pymupdf.Point((r[0] + r[2]) / 2, (r[1] + r[3]) / 2))), default=None)
         outer = outer if outer is not None and outer < left else None
-        return Column(left, max(frame[1], max(l.x1 for l in lines)), outer)
+    # the column's own edge: the lines of the page that start where its text starts reach it (a question's text box
+    # can be narrower than its page's frame: lines wrap at this edge)
     right = max(l.x1 for l in lines)
     for reg in piece.regions:
         rect = pymupdf.Rect(reg["rect"])
         for l in page_lines(piece.src, reg["page"])[0]:
             if abs(l.x0 - left) <= FLOW_TOL and rect.x0 - 1 <= l.x0 and l.x1 <= rect.x1 + 1:
                 right = max(right, l.x1)
+    if frame is not None and frame[1] > left:
+        return Column(left, max(frame[1], max(l.x1 for l in lines)), outer, wrap=right)
     return Column(left, right)
 
 
@@ -183,7 +186,7 @@ def piece_blocks(piece, renderer, fig_dir, name, flags, mcq=False, column=None):
     piece.under = {id(g) for s in piece.shapes if rules.get(id(s)) == "underline" for l in piece.lines for g in l.glyphs
                    if g.page == s.page and g.oy - 0.5 <= (s.y0 + s.y1) / 2 <= g.bottom + 0.5 and overlap(g.x0, g.x1, s.x0, s.x1) > 0.5 * g.w}
     piece.over = {id(g) for s in piece.shapes if rules.get(id(s)) == "overline" for l in piece.lines for g in l.glyphs
-                  if g.page == s.page and g.top - 0.5 <= (s.y0 + s.y1) / 2 < g.oy and overlap(g.x0, g.x1, s.x0, s.x1) > 0.5 * g.w}
+                  if g.page == s.page and g.top - 0.25 * g.size <= (s.y0 + s.y1) / 2 < g.oy and overlap(g.x0, g.x1, s.x0, s.x1) > 0.5 * g.w}
     piece.bars = [s for s in piece.shapes if rules.get(id(s)) == "fraction"]
     for r in getattr(piece, "radicals", []):              # lines under a root sign or beside it are maths
         for l in piece.lines:
@@ -585,7 +588,10 @@ def draft_ms_row(spec, name, regions, renderer, fig_dir, flags):
         left = min(l.x0 for l in sub.lines) if sub.lines else x0
         right = max([T.core_end(l.glyphs) for reg in regions for l in page_lines(piece.src, reg["page"])[0] if x0 < l.x0 and l.x1 < x1] +
                     [T.core_x1(l) for l in sub.lines] + [left + 1])           # where text ends, marks left out
-        col = Column(left, right)
+        # lines wrap where the column's lines of words end (not a bracket piece, a lone mark or the page footer)
+        wrap = max([T.core_end(l.glyphs) for reg in regions for l in page_lines(piece.src, reg["page"])[0]
+                    if x0 < l.x0 and l.x1 < x1 and T.prose(l)] + [T.core_x1(l) for l in sub.lines if T.prose(l)] + [left + 1])
+        col = Column(left, right, wrap=min(wrap, right))
         sub.fig_text = []
         sub.scheme = True
         row[nm] = piece_blocks(sub, renderer, fig_dir, f"ms-{name}" + ("-g" if nm == "guidance" else ""), flags, column=col)
