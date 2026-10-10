@@ -8,7 +8,9 @@ list of *blocks*:
   {"t": "fig",   "file", "w", "h", "page", "box", "align"}       a crop of the original page (never redrawn)
   {"t": "table", "rows": [[cell, ...], ...], "colw", "rowh"}     cell = list of blocks (null: the open top-left corner
                                                                 of a "which row" table, drawn without rules); pt widths
-  {"t": "opts",  "items": [[letter, [blocks]], ...]}             multiple-choice options
+  {"t": "opts",  "items": [[letter, [blocks]], ...], "cols"?, "flow"?}   multiple-choice options; "cols": 2 when
+                                                                they are set side by side ("flow": "row" when A and B
+                                                                share a row, else they run down each column)
   {"t": "brace", "side", "lines": [blocks], "label": [blocks]}   lines grouped by a brace, its label on the outer side
 A p or math block may carry layout: "align" (center | right), "indent" (pt from the margin), "gap" (pt of extra
 space above); a p block may carry "tab" (pt between tab stops) when its runs hold tab characters: values set apart
@@ -274,7 +276,7 @@ def load_model(qid):
 # **(1 or 0)**. Marks end a line of text or of working, label a brace, or stand alone between words of a line.
 MARK_TOKEN = r"(?:½|1½|2½|\d)(?:\s+or\s+0)?"
 _TRAIL = re.compile(r"^(.*?)(\s*)\(?\s*(" + MARK_TOKEN + r")\s*\)?\s*$", re.S)
-_INLINE = re.compile(r"(?<=[A-Za-z.,;:)])(\s+)\(?(½|1½|2½)\)?(?=\s+[A-Za-z])")
+_INLINE = re.compile(r"(?<=[A-Za-z.,;:)])(\s+)\(?(½|1½|2½)\)?(?=\s+[A-Za-z+])")      # "constant ½ deceleration", "axis ½ + ½"
 
 
 def _mark_run(tok):
@@ -316,6 +318,9 @@ def standard_marks_runs(runs):
             out = out[:-1] + ([{**{k: v for k, v in last.items() if k != "s"}, "s": pre + " "}] if pre.strip() else []) + [_mark_run(m.group(3))]
             if len(out) > 1 and "s" in out[-2] and not out[-2]["s"].endswith(" ") and out[-2]["s"].strip():
                 out[-2]["s"] += " "
+    for i, r in enumerate(out):                          # a run that is only a mark is bold, nothing else
+        if "s" in r and re.fullmatch(r"\s*\(\s*" + MARK_TOKEN + r"\s*\)\s*", r["s"]) and not r.get("sup") and not r.get("sub"):
+            out[i] = {"s": r["s"], "b": 1}
     merged = []
     for r in out:                                        # neighbouring runs of one style join
         if not ("tex" in r or r.get("s")):

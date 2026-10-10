@@ -122,7 +122,7 @@ def norm_tex(tex):
     t = re.sub(r"\\(quad|qquad|,|;|:|!| )", " ", tex)
     t = re.sub(r"\\(left|right)", "", t)
     for _ in range(3):                                     # weight is style, not content
-        t = re.sub(r"\\(mathbf|boldsymbol|mathit)\{([^{}]*)\}", r"\2", t)
+        t = re.sub(r"\\(mathbf|boldsymbol|mathit|textbf)\{([^{}]*)\}", r"\2", t)
     t = re.sub(r"\\(mathrm|text|textrm)\{([^{}]*)\}", r"\2", t)
     t = re.sub(r"\{\}", "", t)
     return re.sub(r"\s+", "", t)

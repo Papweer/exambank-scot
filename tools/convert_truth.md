@@ -48,5 +48,9 @@ split or merged wrongly.
 - **Marks** (in marking rows) are standardised whatever the scheme prints: bold and bracketed, `{"s": "(½)", "b": 1}`
   as the last run of a paragraph (with a space before it), `\quad (1)` at the end of a line of maths, `(1 or 0)` for
   "1 or 0". `convert_common.standard_marks` applies this; the draft uses the same function.
+  A mark printed inside a line of working (over a fraction, before "(× 100)") stays where it is, as
+  `\textbf{(½)}` in the LaTeX.
+- **Options set side by side**: `"cols": 2` on the `opts` block (A, B, C down the first column), with
+  `"flow": "row"` when A and B share a row.
 
 Do not add `notes` or `review` keys inside pieces; use the top-level `"notes"`.

@@ -228,7 +228,7 @@ def piece_blocks(piece, renderer, fig_dir, name, flags, mcq=False, column=None):
                 piece.fig_text.append(" ".join("".join(g.c for g in x.glyphs) for x in f.lines))
                 fb["align"] = "left"
                 items.append([l.text, [fb]])
-            blocks.append({"t": "opts", "items": items})
+            blocks.append({"t": "opts", "items": items, **opts_layout([(l.x0, l.oy) for l, _ in it])})
     flush()
     return merge_opts(blocks)
 
@@ -302,6 +302,19 @@ def option_figures(piece, figures, flow_lines):
     return out
 
 
+def opts_layout(letters):
+    """[(x, baseline)] of the option letters in letter order -> {"cols": 2, "flow": ...} when they stand in two
+    columns, else {}"""
+    xs = sorted(x for x, _ in letters)
+    if len(letters) < 3 or xs[-1] - xs[0] <= 3:
+        return {}
+    cut = max(range(len(xs) - 1), key=lambda i: xs[i + 1] - xs[i])
+    if xs[cut + 1] - xs[cut] <= 3:
+        return {}
+    (ax, ay), (bx, by) = letters[0], letters[1]
+    return {"cols": 2, **({"flow": "row"} if abs(ay - by) < 1 else {})}
+
+
 def merge_opts(blocks):
     out = []
     for b in blocks:
@@ -337,7 +350,7 @@ def text_blocks(lines, col, prof, piece, mcq, flags):
                     items.append([letter, []]); continue
                 ocol = Column(min(p.x0 for p in parts), col.right)
                 items.append([letter, T.paragraph_blocks(parts, ocol, prof, piece.under, piece.over, piece.bars, piece.radicals)])
-            return head + [{"t": "opts", "items": items}]
+            return head + [{"t": "opts", "items": items, **opts_layout([(g.x0, g.oy) for _, g, _ in seq])}]
     return T.paragraph_blocks(lines, col, prof, piece.under, piece.over, piece.bars, piece.radicals)
 
 

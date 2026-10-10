@@ -2,6 +2,7 @@
 //   p      {runs: [{s, b, i, sup, sub, u} | {tex}], align?}      paragraph (align: center | right)
 //   math   {tex, align?}                                        display maths (KaTeX); lines split on \\,
 //                                                               a trailing \quad (n) is a mark, set right
+//   opts   {items: [[letter, blocks]...], cols?, flow?}            options; cols > 1 sets them side by side ("row" flow: A B / C D)
 //   fig    {file, w, h, align?}                                 a crop of the original page, inlined by svg.js
 //   table  {rows: [[cell blocks]], colw?: [pt], rowh?: [pt]}    cells carry their own alignment on their blocks;
 //                                                               a null cell is the open corner of a "which row" table
@@ -82,7 +83,9 @@ function paragraphHtml(b) {
   const runs = [...(b.runs || [])];
   let mark = "";
   const last = runs[runs.length - 1];
-  if (last && last.s != null && !last.sub && !last.sup && MARK_RE.test(last.s) && runs.length > 1) {
+  const before = runs.length > 1 ? (runs[runs.length - 2].s || "") : "";
+  // a mark ending the paragraph goes to the right edge, unless the sentence runs into it ("(1) or (0)")
+  if (last && last.s != null && !last.sub && !last.sup && MARK_RE.test(last.s) && runs.length > 1 && !/\bor\s*$/.test(before)) {
     mark = `<span class="mk">${runsHtml([last])}</span>`;
     runs.pop();
   }
@@ -144,7 +147,13 @@ export function blocksHtml(blocks, ctx = {}) {
       }
       case "table": return tableHtml(b, ctx, k);
       case "opts":
-        return `<ol class="copts">${(b.items || []).map(([letter, bl]) => `<li><span class="letter">${esc(letter)}</span><div>${blocksHtml(bl, ctx)}</div></li>`).join("")}</ol>`;
+      {
+        // "cols": options set side by side in columns; "flow": "row" when A and B share a row (else down each column)
+        const n = (b.items || []).length, cols = b.cols > 1 ? b.cols : 0;
+        const grid = cols ? ` style="display:grid;grid-template-columns:repeat(${cols},max-content);column-gap:2.5em;` +
+          (b.flow === "row" ? "" : `grid-auto-flow:column;grid-template-rows:repeat(${Math.ceil(n / cols)},auto);`) + `"` : "";
+        return `<ol class="copts"${grid}>${(b.items || []).map(([letter, bl]) => `<li><span class="letter">${esc(letter)}</span><div>${blocksHtml(bl, ctx)}</div></li>`).join("")}</ol>`;
+      }
       case "brace": {
         const left = b.side === "left";
         return `<div class="cbrace${left ? " left" : ""}"><div class="cbrace-lines">${blocksHtml(b.lines, ctx)}</div><span class="cbrace-col"><svg class="cbrace-glyph" aria-hidden="true"><path d="" fill="none" stroke="currentColor" stroke-width="1.1"/></svg></span><div class="cbrace-label">${blocksHtml(b.label, ctx)}</div></div>`;
