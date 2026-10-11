@@ -639,6 +639,12 @@ def draft_ms_row(spec, name, regions, renderer, fig_dir, flags):
         sub.fig_text = []
         sub.scheme = True
         row[nm] = piece_blocks(sub, renderer, fig_dir, f"ms-{name}" + ("-g" if nm == "guidance" else ""), flags, column=col)
+        # a drawing in a marking row is drawn working, a diagram, or a small mark (an arrow, a tick) the block format
+        # cannot place: the model pass decides which
+        for b in walk(row[nm]):
+            if b.get("t") == "fig":
+                small = b["w"] < 3 * sub.body and b["h"] < 3 * sub.body
+                flags.add("scheme-figure", f"{nm} {b['file']} box {b['box']}" + (" (small: an arrow or mark?)" if small else ""))
         layers.append(layer_text(sub)); figs.append(" ".join(sub.fig_text))
     row["answer"], row["guidance"] = standard_marks(row["answer"]), standard_marks(row["guidance"])   # bold, bracketed
     row["answer"], row["guidance"] = (standard_roots(standard_bullets(row[c])) for c in ("answer", "guidance"))

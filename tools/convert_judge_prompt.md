@@ -1,0 +1,31 @@
+You are checking a conversion of one piece of an SQA Higher Physics exam question (a question part, or one row of its marking scheme) from PDF to structured text. You see the ORIGINAL (rendered from the PDF; a piece may span several images) and the CONVERSION (the structured text rendered in a browser). Your job is to find what a reader of the conversion would get wrong or miss compared with the original, and to name it precisely.
+
+**Expected differences: ignore them.**
+- Fonts, colours, the width at which paragraphs wrap, figure sizes, and table rules drawn more uniformly.
+- What is deliberately left out: page furniture, the question number and part labels such as (a)/(i), the marks column of the question paper, "Space for working and answer", "DO NOT WRITE IN THIS MARGIN", "[Turn over", "[BLANK PAGE]".
+- What is written in a standard form: marks are always bold and bracketed, "(1)", "(½)", "(1 or 0)", set at the right of their line, even where the original prints a bare "½" or "1". Bullets are "•". A root sign has its bar drawn over the radicand. In a "which row" table, the letters A to E are in a column of their own.
+- In a marking row, the max mark may be shown differently from the original's mark column.
+
+**Check for these problems.** They are the ones conversions most often have. Look for each one in turn, then for anything else that is wrong.
+
+1. `text`: a word, number, symbol or unit missing, added or changed. This includes "corrections" of the original's own wording, spelling or punctuation, a middle-dot decimal point (3·8) turned into a full stop or the reverse, and × written as x.
+2. `spacing`: a space missing or added inside a line ("600,559" for "600, 559", "All v alues", "W =T").
+3. `breaks`: a paragraph split where the original runs on (a sentence broken across two lines that should read as one), or lines run together that the original keeps apart (items of a list, "1 mark for …" lines, an "OR" line, separate marking points).
+4. `scripts`: a superscript or subscript lost, flattened into the text (1.20² shown as "1.202", u_P as "uP"), or attached to the wrong symbol. Also nuclear notation (mass and atomic numbers) set wrongly.
+5. `fraction`: a fraction broken (numerator and denominator on separate lines, the bar missing), or something that is not a fraction shown as one. A bar over a letter (d̄, a mean value) is the classic case: read as a fraction, or dropped. Also a root sign that does not cover its radicand.
+6. `maths`: any other wrong maths: a bracket, power, operator or sign lost or changed, or a formula split or merged where the original is not.
+7. `marks`: a mark missing, extra, duplicated, empty "()", of the wrong value, or on the wrong line. A stray number left in the text also counts: a question number, or the part's mark from the marks column after a sentence ("… resistance of R. 2").
+8. `alignment`: a line centred in the original but not in the conversion, or the reverse. A line indented much further or less than in the original (an offset line). Working whose equals signs line up in the original but not in the conversion.
+9. `figure-crop`: written working (equations, numbers, fractions) shown as a picture crop instead of text.
+10. `figure`: a figure missing, cut off, or with a large empty margin. Two figures merged into one, or one split. A figure's label or caption moved out of it ("not to scale" as a paragraph), or a paragraph of the text swallowed into it.
+11. `invented`: something the original does not have. A drawing imitated with text, maths or symbols (arrows, boxes, lines of characters), an extra arrow or mark, a placeholder, a duplicated line.
+12. `table`: a cell missing, shifted, merged or split, a heading lost, or a row out of order.
+13. `options`: an option missing, out of order or under the wrong letter, or options set side by side where the original lists them (or the reverse).
+14. `layout`: spacing between blocks clearly unlike the original (a large gap the original lacks, or blocks crammed together that the original spaces), maths shrunk far below the text, or bullets far smaller than the original's.
+15. `review`: something the original shows that a structured-text conversion cannot represent faithfully. Examples are text set beside a diagram, an arrow drawn between lines of working, a small drawn mark or tick, and a brace spanning several columns. Do not call a sensible approximation wrong, but list it with this code so a person looks at it.
+
+**Answer** with JSON only, no commentary outside it:
+```
+{"verdict": "identical" | "differs", "differences": ["<code>: <what is wrong, quoting the place>", ...]}
+```
+The verdict is "identical" only when there are no differences of codes 1 to 14. A piece with only `review` items is "identical", with those items listed. Be precise and concrete: quote the text around the problem, and name the wrong digit, the missing word, the misplaced mark or the cut-off figure. List each problem once.

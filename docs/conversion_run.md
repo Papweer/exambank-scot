@@ -99,6 +99,9 @@ renders everything; about four seconds a question.) Then either
 ```
 `judge <target> --changed` judges only the pieces and rows the model changed (the `changed` bank in
 `tools/convert_banks.json` is the list of questions the October 2026 run changed); the calls run four at a time.
+Both use the judge's instructions in `tools/convert_judge_prompt.md`: what to ignore, and a checklist of the
+problems conversions most often have (each difference is tagged with its code: `text`, `breaks`, `fraction`, `marks`,
+`figure-crop`, `invented`, `review` ...), gathered from the reviews; add a problem there when a review finds a new kind.
 Or the judge agents (`tools/convert_agent_judge.md`, about 45k tokens per question):
 ```
 .venv/bin/python tools/convert_model.py agent-prompt full /path/to/verdicts --judge > judge_prompts.txt

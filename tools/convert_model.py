@@ -44,14 +44,8 @@ def load_env():
 
 
 load_env()
-JUDGE_PROMPT = """You are checking a conversion of an SQA Higher Physics exam question from PDF to text. You see two images: the
-ORIGINAL (rendered from the PDF) and the CONVERSION (the text version rendered in a browser; layout, fonts, line
-breaks and figure sizes may differ, that is expected). Compare the CONTENT only: every number, symbol, unit, word,
-subscript/superscript, equation, table cell, option and figure must be present and identical in meaning.
-Answer with JSON only: {"verdict": "identical" | "differs", "differences": ["...", ...]} where each difference names
-what is wrong in the conversion (missing text, a changed digit, a wrong exponent, a figure cut off, text that should
-be inside a figure, an option missing). Ignore page furniture, part labels, question numbers, the marks column,
-"Space for working and answer" and the DO NOT WRITE IN THIS MARGIN text, which are deliberately omitted."""
+# the judge's instructions and its checklist of common problems (one file for the API judge and the judge agents)
+JUDGE_PROMPT = open(os.path.join(TOOLS_DIR, "convert_judge_prompt.md")).read()
 DEFAULT_MODEL = "claude-opus-5-5"
 MODEL = os.environ.get("CONVERT_MODEL", DEFAULT_MODEL)
 # the answers go to tools/convert/model/ (what the site and the checks use) for the default model, else beside it
