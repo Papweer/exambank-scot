@@ -427,6 +427,11 @@ def expand_ok(qid, answer):
     if not d:
         return answer
     is_ok = lambda v: v == "ok" or (isinstance(v, dict) and v.get("blocks") == "ok") or (isinstance(v, list) and v == ["ok"])
+    # a piece or row the answer leaves out is taken as "ok" (the model was told to list them all, and sometimes does not)
+    for kind in ("pieces", "ms"):
+        got = answer.setdefault(kind, {})
+        for name in d[kind]:
+            got.setdefault(name, "ok")
     for name, p in list(answer.get("pieces", {}).items()):
         if is_ok(p) and name in d["pieces"]:
             answer["pieces"][name] = {**(p if isinstance(p, dict) else {}), "blocks": d["pieces"][name]["blocks"]}
