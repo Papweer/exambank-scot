@@ -66,17 +66,15 @@ class Piece:
         self.src, self.regions, self.spec = src, regions, spec
         self.prof = profile(src)
         self.body = self.prof["body_size"]
-        self.lines, self.shapes, self.rot = [], [], []
-        self.removed = []                     # (line text, why) for the debug view
+        self.lines, self.shapes = [], []
         for ri, reg in enumerate(regions):
             rect = pymupdf.Rect(reg["rect"])
-            lines, rot, shapes = page_lines(src, reg["page"])
+            lines, _, shapes = page_lines(src, reg["page"])
             for l in lines:
                 cx, cy = (l.base.x0 + l.base.x1) / 2, l.base.oy - 0.3 * l.base.size
                 if rect.contains(pymupdf.Point(cx, cy)):
                     items = [(g, lvl) for g, lvl in flatten(l.base)]
                     self.lines.append(PLine(items, l.oy, l.size, l.page, ri))
-            self.rot += [g for g in rot if rect.contains(pymupdf.Point(g.cx, (g.top + g.bottom) / 2))]
             for s in shapes:
                 if s.kind == "image":
                     r = pymupdf.Rect(s.x0, s.y0, s.x1, s.y1)
@@ -89,7 +87,7 @@ class Piece:
 
     # ------------------------------------------------------------ removal
     def drop(self, line, why):
-        self.removed.append((line.text, why))
+        """take a line out of the piece (why: furniture, mark, caption: for the reader of the code)"""
         self.lines.remove(line)
 
     def drop_glyphs(self, line, keep):
@@ -142,7 +140,7 @@ class Piece:
                     cut = after[0].x1                       # 'N' then its full stop set as its own glyph
                 self.drop_glyphs(l, lambda g, cut=cut, l=l: not (g.page == l.page and g.x1 <= cut + 0.5 and g.x0 >= r.x0 - 1.5))
 
-    def label_boxes(self, names=None):
+    def label_boxes(self):
         """the question number and every part label of the question, as (page, rect)"""
         spec = self.spec or {}
         out = []

@@ -3,7 +3,8 @@
 Every quantity the later stages compare against comes from here, so no stage carries a size, gap or pitch of its
 own: the body face and size, the gap that separates words, the line pitch and paragraph spacing, the script sizes
 and shifts, the thickness of rules, and the page furniture (text repeated at one place on many pages). Each value is
-stored with the histogram it came from, so `convert_profile.py <source>` shows why it is what it is."""
+stored with the histogram it came from (the cached profile, tools/cache/profile/<source>.json, shows why it is what it
+is)."""
 import collections, json, os, re, statistics, sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from common import load_pdf, CACHE_DIR
@@ -55,10 +56,6 @@ def hist(values, step):
     """{bin start: count} with bins of `step`"""
     h = collections.Counter(round(step * int(v / step + (0 if v >= 0 else -1)), 6) for v in values)
     return dict(sorted(h.items()))
-
-
-def modes(h, n=3):
-    return [k for k, _ in sorted(h.items(), key=lambda kv: -kv[1])[:n]]
 
 
 # typeset spacings are discrete settings (word space, leading, space after a paragraph), so measured values form

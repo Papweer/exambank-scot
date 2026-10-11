@@ -4,15 +4,15 @@
                   a fraction bar; one just over a letter is an overline. They belong to the text, not to a figure.
   tables          rules that cross each other into a grid whose cells hold text and nothing drawn
   ink             everything else drawn, in connected components (shapes touching within their stroke)
-  flow            the lines of the text column. In a document whose text frames are single text objects (the old
-                  papers), the flow is the lines of the objects that hold the piece's first line. Otherwise a flow
-                  line starts exactly where the column does (typeset lines share their left edge to a fraction of a
-                  point: FLOW_TOL) or lies away from every drawing.
+  flow            the lines of the text column: a line away from every drawing, or one that starts exactly where
+                  the column does (typeset lines share their left edge to a fraction of a point: FLOW_TOL) outside
+                  every drawing's box
   figures         ink components and the lines that are not flow, grouped: a line overlapping a component's band, or
-                  near it (within two line pitches), is its label; components sharing a band or a label are one
-                  figure; a flow line between two components keeps them apart.
+                  near it (within two line pitches), is its label; components sharing a band, or with no flow line
+                  between them, are one figure
+  and, before these, the marks drawn into the text: glyphs drawn as outlines, arrows drawn in a line, root signs
 """
-import collections, os, re, sys
+import collections, os, sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import pymupdf
 
@@ -217,7 +217,7 @@ def bbox(items):
 
 
 # ---------------------------------------------------------------- flow
-def flow_lines(piece, inks, framed):
+def flow_lines(piece, inks):
     """the lines of the text column -> set of ids. A line away from every drawing is text, and so is the piece's
     first line unless a drawing holds it. A line inside a drawing's band or near it is a label, unless it starts
     exactly where the text lines start (FLOW_TOL) and lies outside every drawing's box. (Text objects do not
@@ -256,7 +256,6 @@ def find_figures(piece, ink_shapes, flow, taken):
     """ink components and their labels -> [Region('figure')]"""
     comps = [Region("figure", c) for c in components(ink_shapes)]
     labels = [l for l in piece.lines if id(l) not in flow and id(l) not in taken]
-    labels += [r for r in getattr(piece, "rot_lines", [])]
     # a label joins the component it overlaps in band and is nearest to
     def dist(l, r):
         b = r.box
@@ -292,19 +291,13 @@ def find_figures(piece, ink_shapes, flow, taken):
                 lo, hi = (ba, bb) if ba.y0 <= bb.y0 else (bb, ba)
                 between = any(l.page == a.page and l.top >= lo.y1 - 0.5 and l.bottom <= hi.y0 + 0.5 for l in flow_lines_)
                 side = overlap(ba.y0, ba.y1, bb.y0, bb.y1) > 0
-                if (side or not between) and not separated(piece, ba, bb):
+                if side or not between:
                     a.shapes += b.shapes; a.lines += b.lines
                     comps.pop(j); merged = True
                     break
             if merged:
                 break
     return comps
-
-
-def separated(piece, a, b):
-    """two drawings with a line of the text flow between them in reading order belong to different figures; with
-    nothing between them at all and far apart they are different too (two options' diagrams)"""
-    return getattr(piece, "option_cuts", None) is not None and any(min(a.y1, b.y1) <= y <= max(a.y0, b.y0) for y in piece.option_cuts)
 
 
 class Radical:
@@ -475,8 +468,7 @@ def layout(piece):
     in_braces = {id(s) for c, _ in braces for s in c}
     ink = [s for s in ink if id(s) not in in_braces]
     inks = [(c[0].page, bbox(c)) for c in components(ink)] if ink else []
-    framed = piece.prof.get("framed", False)
-    flow = flow_lines(piece, inks, framed) - taken
+    flow = flow_lines(piece, inks) - taken
     figures = find_figures(piece, ink, flow, taken) if ink else []
     claimed = taken | {id(l) for f in figures for l in f.lines}
     flow |= {id(l) for l in piece.lines if id(l) not in claimed}        # a line nothing claims is text: never lost

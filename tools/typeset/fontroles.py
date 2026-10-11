@@ -2,7 +2,7 @@
 
 Every font name seen in the catalogue's PDFs maps to a family; a few families have a fixed role. Which family is a
 document's body face is measured (profile.py), not listed here: Times New Roman is the body of the old schemes and a
-maths face in every paper. A font missing from FAMILIES is reported by `convert_profile.py --audit`."""
+maths face in every paper. A font missing from FAMILIES has no family (the profile lists it under unknown_fonts)."""
 import re
 
 # family -> the patterns of the PDF font names (subset prefix removed) that belong to it
@@ -36,9 +36,6 @@ ROLES = {
     "dingbats": "dingbat",        # ticks, bullets
     "barcode": "furniture",       # the page's barcode and its human-readable line
 }
-
-MATHS_ITALIC_FAMILY = "times"     # italic variables in every paper; a maths face wherever it is not the body face
-
 
 def base_name(font):
     """the font's name without its subset prefix ('ABCDEF+TrebuchetMS' -> 'TrebuchetMS')"""

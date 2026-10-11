@@ -5,17 +5,23 @@ its script level (from the line model). A space goes between two glyphs where a 
 at least the profile's word gap; never between a glyph and its script.
 
 Paragraphs. Two lines of the column belong to one paragraph when the second follows at the paragraph's leading (a
-pitch under the profile's paragraph cut) and the break was forced: the first word of the second line would not have
-fitted at the end of the first (the column's right edge is where the column's longest lines end). Otherwise the
-author broke the line and a new block starts.
+pitch under the profile's paragraph cut), the break was forced (the first word of the second line would not have
+fitted at the end of the first, by the column's wrap edge) and the alignment does not change between them. This is
+geometry only: where the next word lands within an em of the edge the block records the doubt, and the draft flags
+it for the model pass, which reads the words.
 
 Alignment and indent are measured against the column the line is set in: centred when its two margins are equal to
 within a space, indented when it starts right of the column's left edge."""
-import os, re, sys
+import collections, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from typeset.profile import BASELINE_TOL
 from typeset.piece import PLine
+from typeset.layout import FLOW_TOL, cuts
 from typeset import maths
+
+# the drawn marks that belong to the text: ids of underlined and overlined glyphs, fraction bars, root signs
+Ink = collections.namedtuple("Ink", "under over bars radicals")
+NO_INK = Ink(frozenset(), frozenset(), (), ())
 
 OPTION_LETTERS = "ABCDE"
 RELATIONS = set("=≈→∝<>≤≥⇒")
@@ -65,7 +71,7 @@ def wide_after(a, b, prof):
     return b.x0 - a.x1 > prof["word_high"] * max(a.space, b.space)
 
 
-def segments(line):
+def levels(line):
     """a line's items -> [(level, [glyphs])]: consecutive glyphs of one level together, in x order"""
     out = []
     for g, lvl in sorted(line.items, key=lambda it: (it[0].x0, it[1])):
@@ -95,7 +101,7 @@ def line_runs(line, prof, under=frozenset(), over=frozenset(), tab_before=frozen
             runs[-1]["s"] += s
         else:
             runs.append({"s": s, **st})
-    segs = segments(line)
+    segs = levels(line)
     prev_g = None
     i = 0
     while i < len(segs):
@@ -142,7 +148,6 @@ def line_runs(line, prof, under=frozenset(), over=frozenset(), tab_before=frozen
                         runs.append({"s": " "})              # the space between words is plain
                     else:
                         runs[-1]["s"] += " "
-                prev_g = None if prev_g is None else prev_g
                 continue
             if prev_g is not None and ((wide_after(prev_g, g, prof) and not justified) or id(g) in tab_before) and runs and "s" in runs[-1]:
                 runs[-1]["s"] = runs[-1]["s"].rstrip(" ") + "\t"              # values set apart: a tab stop
@@ -167,15 +172,14 @@ MARK_RE = re.compile(r"^\s*\(?\s*(\d|½|1½|2½)(\s+or\s+0)?\s*\)?\s*$")
 def aligned_stop(lines, i, prof):
     """a word of line i set after a gap exactly where the line before or after it starts ("where:  F is ..." above
     "k is ...", "e is ..."): (its first glyph, that x) -> the gap is a tab stop the lines share; else None"""
-    from typeset.layout import FLOW_TOL
     l = lines[i]
     stops = [lines[k].x0 for k in (i - 1, i + 1) if 0 <= k < len(lines) and lines[k].page == l.page
              and abs(lines[k].oy - l.oy) < 3 * l.size and lines[k].x0 > l.x0 + 1]
     if not stops:
         return None
     gs = [g for g, lvl in sorted(l.items, key=lambda it: it[0].x0) if not lvl]
-    for a, b in zip(gs, gs[1:]):
-        if b.is_space or a.is_space and False:
+    for b in gs[1:]:
+        if b.is_space:
             continue
         prev = max((g for g in gs if g.x1 <= b.x0 + 0.1 and not g.is_space and g is not b), key=lambda g: g.x1, default=None)
         if prev is None or not wide_after(prev, b, prof):
@@ -329,6 +333,10 @@ class Column:
         """a justified line: it runs from the column's left edge to its right edge (its wide gaps are spacing)"""
         return abs(line.x0 - self.left) <= space and self.wrap - line.x1 <= space      # (the column's own edge)
 
+    def full(self, line, space):
+        """a line running from the column's left edge to its right edge, whatever the column's alignment"""
+        return line.x0 - self.left <= space and self.right - core_x1(line) <= space
+
     def indent(self, line, space):
         d = line.x0 - self.left
         return round(d) if d > space else 0
@@ -431,8 +439,8 @@ def strip_geom(blocks):
                     strip_geom(c)
 
 
-def paragraph_blocks(lines, col, prof, under=frozenset(), over=frozenset(), bars=(), radicals=()):
-    """lines of one column (reading order) -> p / math blocks"""
+def paragraph_blocks(lines, col, prof, ink=NO_INK):
+    """lines of one column (reading order) -> p / math blocks; ink: the text's drawn marks (Ink)"""
     body = prof["body_size"]
     cut = (prof.get("para_cut") or 1.6) * body
     blocks, i = [], 0
@@ -450,8 +458,7 @@ def paragraph_blocks(lines, col, prof, under=frozenset(), over=frozenset(), bars
             # one working: maths lines with less than a blank line of white between them
             while i + 1 < len(lines) and mathy[i + 1] and lines[i + 1].top - group[-1].bottom < body:
                 i += 1; group.append(lines[i])
-            maths.OVER = set(over or ())
-            tex = maths.lines_tex(group, prof, bars, radicals)
+            tex = maths.lines_tex(group, prof, ink)
             b = {"t": "math", "tex": tex, "_g": geom(group)}
             al = col.align(group[0], space, display=True)
             if al:
@@ -464,7 +471,7 @@ def paragraph_blocks(lines, col, prof, under=frozenset(), over=frozenset(), bars
             i += 1
             continue
         stop = aligned_stop(lines, i, prof)
-        runs = line_runs(l, prof, under, over, {id(stop[0])} if stop else frozenset(), justified=col.fills(l, space))
+        runs = line_runs(l, prof, ink.under, ink.over, {id(stop[0])} if stop else frozenset(), justified=col.fills(l, space))
         j = i + 1
         doubts = []                                     # line ends the geometry could not settle (flagged for the model)
         while j < len(lines):
@@ -479,10 +486,9 @@ def paragraph_blocks(lines, col, prof, under=frozenset(), over=frozenset(), bars
                 break                                  # a marking point ends with its mark
             # a centred line beside a left one ends the paragraph; a wrapped centred heading goes on, and a line that
             # fills the column ("Wavelength" across its cell) goes with either
-            full = lambda x: x.x0 - col.left <= space and col.right - core_x1(x) <= space
-            if col.align(pv, space) != col.align(nx, space) and not full(pv) and not full(nx):
+            if col.align(pv, space) != col.align(nx, space) and not col.full(pv, space) and not col.full(nx, space):
                 break
-            runs = join_runs(runs, line_runs(nx, prof, under, over, justified=col.fills(nx, space)))
+            runs = join_runs(runs, line_runs(nx, prof, ink.under, ink.over, justified=col.fills(nx, space)))
             j += 1
         runs, stops = tab_stops(runs, l, prof)
         if stop and stops:                              # the gap's stop is where the next line starts, exactly
@@ -514,7 +520,6 @@ def statement_split(lines, prof):
     """numbered statements: consecutive lines starting with I, II, III... (a numeral standing alone as the first
     word, the numerals sharing their right or left edge) -> (first index, end index, [(numeral, [lines of its
     statement])]) or None. A line after a statement that starts where the statements' text starts continues it."""
-    from typeset.layout import FLOW_TOL
     def head(l):
         gs = [g for g, lvl in sorted(l.items, key=lambda it: it[0].x0) if not lvl and not g.is_space]
         if not gs:
@@ -552,7 +557,6 @@ def statement_split(lines, prof):
                 for item in items:
                     (word, w, rest), first = item[0]
                     keep = {id(g) for g in w}
-                    from typeset.piece import PLine
                     body = [(g, lvl) for g, lvl in first.items if id(g) not in keep and not (g.is_space and g.x1 <= rest[0].x0)]
                     out.append((word, [PLine(body, first.oy, first.size, first.page, first.region)] + [l for _, l in item[1:]]))
                 return i, j, out
@@ -585,15 +589,7 @@ def option_split(lines, prof):
                 run.append(t)
             if len(run) == 5:
                 break
-        xs = cuts_x([g.x0 for _, g, _ in run])
+        xs = cuts([g.x0 for _, g, _ in run], 1.5)
         if len(run) >= 3 and len(xs) <= 2:
             best = run                                    # the last sequence wins
     return best
-
-
-def cuts_x(xs, tol=1.5):
-    out = []
-    for x in sorted(xs):
-        if not out or x - out[-1] > tol:
-            out.append(x)
-    return out

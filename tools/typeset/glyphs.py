@@ -10,7 +10,7 @@ import fonts as fontlib
 from typeset.fontroles import base_name, family_of, style_of, ROLES
 
 # a rule is a drawing no thicker than this (pt): every rule, underline and fraction bar in the papers is under 1.5 pt
-# and the thinnest boxes or shaded strips are over 2 pt (convert_profile.py --audit lists the thicknesses)
+# and the thinnest boxes or shaded strips are over 2 pt (the profile's rule_thickness lists them)
 RULE_MAX = 2.0
 
 
@@ -177,10 +177,8 @@ def read_shapes(page, page_no):
     for pi, dr in enumerate(page.get_drawings()):
         width = dr.get("width") or 0
         fill, stroke = dr.get("fill"), dr.get("color")
-        if fill is not None and stroke is None and min(fill) > 0.97 and dr.get("type") == "f":
-            kind_white = True                            # a white fill: background or a whiteout, not ink
-        else:
-            kind_white = False
+        # a white fill: background or a whiteout, not ink
+        kind_white = fill is not None and stroke is None and min(fill) > 0.97 and dr.get("type") == "f"
         seq = dr.get("seqno", 0)
         for it in dr["items"]:
             op = it[0]
@@ -199,8 +197,6 @@ def read_shapes(page, page_no):
             elif op == "re" or op == "qu":
                 rr = pymupdf.Rect(it[1]) if op == "re" else it[1].rect
                 r = (rr.x0, rr.y0, rr.x1, rr.y1)
-                if kind_white:
-                    continue
                 if rr.height <= RULE_MAX and rr.width > rr.height:
                     kind = "h"
                 elif rr.width <= RULE_MAX and rr.height > rr.width:

@@ -36,14 +36,11 @@ def tex_text(s):
     return "".join(tex_char(c) for c in s)
 
 
-OVER = set()          # ids of glyphs under an overline (the bar of d̄); set by text.paragraph_blocks for the piece
-
-
-def tokens(glyphs, prof, base_fam):
+def tokens(glyphs, prof, base_fam, over=frozenset()):
     r"""glyphs of one level (x order) -> LaTeX: letters grouped into upright words, spaces from the gaps; a glyph
-    under an overline is \bar{} (several in a row: \overline{})"""
+    under an overline (ids in `over`) is \bar{} (several in a row: \overline{})"""
     glyphs = list(glyphs)
-    barred = [g for g in glyphs if id(g) in OVER]
+    barred = [g for g in glyphs if id(g) in over]
     if barred:
         # each run of overlined glyphs becomes one token, set as its own group
         out, run = [], []
@@ -54,7 +51,7 @@ def tokens(glyphs, prof, base_fam):
                 run.clear()
         rest = []
         for g in glyphs:
-            if id(g) in OVER and not g.is_space:
+            if id(g) in over and not g.is_space:
                 if rest:
                     out.append(tokens(rest, prof, base_fam)); rest = []
                 run.append(g)
@@ -100,7 +97,7 @@ def tokens(glyphs, prof, base_fam):
     return re.sub(r"(\\ )+$", "", re.sub(r"^(\\ )+", "", tex))
 
 
-def line_tex(items, prof):
+def line_tex(items, prof, over=frozenset()):
     """[(glyph, level)] -> LaTeX with scripts"""
     items = sorted(items, key=lambda it: it[0].x0)
     segs = []
@@ -128,7 +125,7 @@ def line_tex(items, prof):
             sub = tokens(sorted(gs.get("presub", []), key=lambda g: g.x0), prof, prof["body_family"])
             out.append("{}^{" + sup + "}_{" + sub + "}")
             continue
-        t = tokens(gs, prof, fam)
+        t = tokens(gs, prof, fam, over)
         if i and not lvl:                     # the gap from the segment before (a script) to this one
             prev = segs[i - 1][1]
             prev = [g for v in prev.values() for g in v] if isinstance(prev, dict) else prev
@@ -214,21 +211,22 @@ def tall_tex(tex):
     return tex
 
 
-def lines_tex(lines, prof, bars=(), radicals=()):
-    """maths lines (one block) -> LaTeX, lines joined by \\\\; fraction bars among them make \\frac"""
+def lines_tex(lines, prof, ink):
+    """maths lines (one block) -> LaTeX, lines joined by \\\\; fraction bars and root signs among them (ink, the
+    text's drawn marks: text.Ink) make \\frac and \\sqrt, overlined glyphs \\bar"""
     lines = merge_tall_brackets(lines)
-    return r" \\ ".join(tall_tex(t) for t in _lines_tex(lines, prof, bars, radicals).split(r" \\ "))
+    return r" \\ ".join(tall_tex(t) for t in _lines_tex(lines, prof, ink).split(r" \\ "))
 
 
-def _lines_tex(lines, prof, bars=(), radicals=()):
-    mine = [b for b in bars if any(l.page == b.page and l.top - l.size <= (b.y0 + b.y1) / 2 <= l.bottom + l.size for l in lines)]
-    roots = [r for r in radicals if any(l.page == r.page and l.top - l.size <= r.y <= l.bottom + l.size for l in lines)]
-    if mine or roots:
-        return fraction_tex(lines, mine, prof, roots)
-    return r" \\ ".join(line_tex(l.items, prof) for l in lines)
+def _lines_tex(lines, prof, ink):
+    bars = [b for b in ink.bars if any(l.page == b.page and l.top - l.size <= (b.y0 + b.y1) / 2 <= l.bottom + l.size for l in lines)]
+    roots = [r for r in ink.radicals if any(l.page == r.page and l.top - l.size <= r.y <= l.bottom + l.size for l in lines)]
+    if bars or roots:
+        return fraction_tex(lines, bars, prof, roots, ink.over)
+    return r" \\ ".join(line_tex(l.items, prof, ink.over) for l in lines)
 
 
-def fraction_tex(lines, bars, prof, radicals=()):
+def fraction_tex(lines, bars, prof, radicals=(), over=frozenset()):
     """the numerator of a bar is the line whose base glyphs rest on it, within one size above it and within its
     width, with their scripts; the denominator the line whose base glyphs hang from it. Narrow bars first, so an
     inner fraction is built before the one round it."""
@@ -260,7 +258,7 @@ def fraction_tex(lines, bars, prof, radicals=()):
                 taken.add(id(g))
             for p in inner:
                 p["used"] = True
-            tex = r"\sqrt{" + assemble(promote(content), inner, prof) + "}"
+            tex = r"\sqrt{" + assemble(promote(content), inner, prof, over) + "}"
             pieces.append({"x0": r.x0, "x1": r.x1, "y": (r.y + r.bottom) / 2, "page": r.page, "tex": tex})
             continue
         y = (bar.y0 + bar.y1) / 2
@@ -275,7 +273,7 @@ def fraction_tex(lines, bars, prof, radicals=()):
             taken.add(id(g))
         for p in inner_num + inner_den:
             p["used"] = True
-        tex = r"\frac{" + assemble(promote(num), inner_num, prof) + "}{" + assemble(promote(den), inner_den, prof) + "}"
+        tex = r"\frac{" + assemble(promote(num), inner_num, prof, over) + "}{" + assemble(promote(den), inner_den, prof, over) + "}"
         pieces.append({"x0": bar.x0, "x1": bar.x1, "y": y, "page": bar.page, "tex": tex})
     pieces = [p for p in pieces if not p.get("used")]
     # each fraction sits on the line whose glyphs are left beside it, its bar at the line's maths axis (above the
@@ -296,18 +294,8 @@ def fraction_tex(lines, bars, prof, radicals=()):
         if id(p) not in home:
             rows.append((p["y"], [], [p]))
     rows.sort(key=lambda r: r[0])
-    out = [assemble(its, mine, prof) for _, its, mine in rows]
+    out = [assemble(its, mine, prof, over) for _, its, mine in rows]
     return r" \\ ".join(x for x in out if x)
-
-
-def nearest(part, above):
-    """only the line of glyphs nearest the bar (the text line above a fraction is not its numerator)"""
-    if not part:
-        return part
-    base = [g.oy for g, lvl in part if not lvl] or [g.oy for g, _ in part]
-    edge = max(base) if above else min(base)
-    size = max(g.size for g, _ in part)
-    return [(g, lvl) for g, lvl in part if abs(g.oy - edge) < 0.9 * size or (lvl and abs(g.oy - edge) < 1.5 * size)]
 
 
 def promote(items):
@@ -319,7 +307,7 @@ def promote(items):
     return [(g, "" if abs(g.oy - oy) < 1 else lvl) for g, lvl in items]
 
 
-def assemble(items, pieces, prof):
+def assemble(items, pieces, prof, over=frozenset()):
     """glyph items and built fractions on one line -> LaTeX in x order"""
     parts, buf = [], []
     entries = sorted([("g", it[0].x0, it) for it in items] + [("f", p["x0"], p) for p in pieces], key=lambda e: e[1])
@@ -328,8 +316,8 @@ def assemble(items, pieces, prof):
             buf.append(v)
         else:
             if buf:
-                parts.append(line_tex(buf, prof)); buf = []
+                parts.append(line_tex(buf, prof, over)); buf = []
             parts.append(v["tex"])
     if buf:
-        parts.append(line_tex(buf, prof))
+        parts.append(line_tex(buf, prof, over))
     return " ".join(p for p in parts if p)

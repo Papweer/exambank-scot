@@ -119,7 +119,7 @@ def overlaps(a0, a1, b0, b1):
     return min(a1, b1) - max(a0, b0) > 0
 
 
-def bar_between(s, b, glyph, bars):
+def bar_between(s, b, bars):
     """a drawn horizontal bar under one chunk and over the other within their x-range: a fraction, not a script"""
     lo, hi = sorted((s.oy, b.oy))
     return any(bar.x0 <= s.x1 and bar.x1 >= s.x0 and lo < (bar.y0 + bar.y1) / 2 < hi for bar in bars)
@@ -159,7 +159,7 @@ def attach_scripts(chunks, bars, prof):
                         continue             # g is not the glyph right before s
                     if side == "pre" and prv is not None and prv.x1 > s.x1:
                         continue
-                    if bar_between(s, b, g, bars):
+                    if bar_between(s, b, bars):
                         continue
                     # the base the script overlaps most (a script of the line below can touch a glyph above)
                     ov = (min(s.bottom, g.bottom) - max(s.top, g.top)) / max(s.bottom - s.top, 0.1)
@@ -210,17 +210,3 @@ def page_lines(src, page_no):
     for i, l in enumerate(lines):
         l.id = i
     return lines, [g for g in glyphs if g.rot], shapes
-
-
-def words(glyphs, prof):
-    """glyphs of one baseline (x order) cut into words at space glyphs and at gaps of at least the word gap"""
-    out, last = [[]], None
-    for g in glyphs:
-        if g.is_space:
-            if out[-1]:
-                out.append([])
-            continue
-        if last is not None and out[-1] and g.x0 - last.x1 >= prof["word_gap"] * last.space:
-            out.append([])
-        out[-1].append(g); last = g
-    return [w for w in out if w]

@@ -22,10 +22,9 @@ def one(qid, write=True):
         _R = D.renderer()
     try:
         item = D.draft(qid, _R, write)
-        n = sum(len(p["flags"]) for p in item["pieces"].values()) + sum(len(r["flags"]) for r in item["ms"].values())
-        return qid, None, item if not write else None, n
+        return qid, None, item if not write else None
     except Exception:
-        return qid, traceback.format_exc(), None, 0
+        return qid, traceback.format_exc(), None
 
 
 def show(item):
@@ -85,7 +84,7 @@ def main():
     ids = bank_ids(a.bank)
     failed = []
     with ProcessPoolExecutor(max_workers=max(1, min(a.j, len(ids)))) as ex:
-        for qid, err, _, nflags in ex.map(one, ids, chunksize=1):
+        for qid, err, _ in ex.map(one, ids, chunksize=1):
             if err:
                 failed.append(qid); print(f"{qid}: FAILED\n{err}")
     print(f"{len(ids) - len(failed)} drafted, {len(failed)} failed")
