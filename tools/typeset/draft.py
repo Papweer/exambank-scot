@@ -526,10 +526,11 @@ def table_furniture(s, rule_xs, row_ys):
     return False
 
 
-def strip_row_labels(lines, letter=None):
+def strip_row_labels(lines, letter=None, number=None):
     """the question number and part labels printed in the answer column (old schemes): lines that are only labels,
-    left of where the column's text starts; and in a row cut from a scheme row at its sub-item letters (A), (B),
-    that letter where it starts the row"""
+    left of where the column's text starts (the question number also printed bare, "26", where it is the question's
+    own number); and in a row cut from a scheme row at its sub-item letters (A), (B), that letter where it starts
+    the row"""
     if letter and lines:
         first = min(lines, key=lambda l: (l.oy, l.x0))
         base = [g for g, lvl in sorted(first.items, key=lambda it: it[0].x0) if not lvl and not g.is_space]
@@ -543,13 +544,17 @@ def strip_row_labels(lines, letter=None):
     rest = [l for l in lines if l not in labels]
     if not rest:
         return lines
-    # where the column's text starts: the lines that do not begin with a label set apart from their text
+    # where the column's text starts: the lines that do not begin with a label set apart from their text (the text
+    # after the label counts), nor are the question's number printed bare
     head = {id(l): lead_label(l) for l in rest}
-    margin = min((l.x0 for l in rest if head[id(l)] is None), default=min(l.x0 for l in rest))
+    bare = lambda l: number is not None and l.text.strip() == str(number)
+    margin = min(((head[id(l)][0] if head[id(l)] else l.x0) for l in rest if not bare(l)), default=min(l.x0 for l in rest))
     out = []
     for l in lines:
         if l in labels and (l.x1 <= margin or l.x0 <= margin):
             continue
+        if bare(l) and l.x1 < margin:
+            continue                                       # the question's number, wholly left of the text
         cut = head.get(id(l))
         if cut is not None and cut[1] <= margin:
             # the question number or a label at the start of a line, left of where the text starts ("23.  v² = …")
@@ -605,7 +610,7 @@ def draft_ms_row(spec, name, regions, renderer, fig_dir, flags):
         sub.lines = by_col.get(ci, [])
         if nm == "answer":
             last = name.split(".")[-1]
-            sub.lines = strip_row_labels(sub.lines, last if re.fullmatch(r"[A-D]", last) else None)
+            sub.lines = strip_row_labels(sub.lines, last if re.fullmatch(r"[A-D]", last) else None, spec.get("q"))
         x0, x1 = xs[ci], xs[ci + 1]
         sub.shapes = [s for s in piece.shapes if x0 - 1 <= (s.x0 + s.x1) / 2 <= x1 + 1 and not table_furniture(s, xs, row_ys)]
         if not sub.lines and not sub.shapes:
