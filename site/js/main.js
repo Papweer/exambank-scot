@@ -4,7 +4,6 @@ import { $, $$, esc } from "./util.js";
 import { parseHash } from "./filters.js";
 import { hydrateSvgs } from "./svg.js";
 import { layoutPages } from "./pages.js";
-import { fontCss, CONTENT_CSS, fitMath } from "./content.js";
 import { core } from "./core.js";
 import * as modal from "./modal.js";
 import * as filtersUi from "./filters_ui.js";
@@ -35,7 +34,6 @@ const ACTIONS = Object.assign({},
       qv.classList.toggle("with-ms", !wrap.classList.contains("hidden"));
       t.textContent = (wrap.classList.contains("hidden") ? "Show" : "Hide") + " marking scheme";
       hydrateSvgs(qv);
-      fitMath(qv);
     },
     /** a toolbar button that toggles the marking scheme of the question in the same container */
     "toggle-ms-top": t => {
@@ -58,7 +56,6 @@ function render() {
   $$("[data-indeterminate]").forEach(el => el.indeterminate = true);
   layoutPages(app);
   hydrateSvgs(app);
-  fitMath(app);
   window.scrollTo(0, keepScroll && lastPath === path ? y : 0);   // edits re-render in place; a new page starts at the top
   lastPath = path;
 }
@@ -90,7 +87,6 @@ $("#modal").addEventListener("click", e => { if (e.target === $("#modal")) modal
 builder.initDrag();
 onBasketChange(b => { $("#basket-count").textContent = b.items.length; });
 
-document.head.insertAdjacentHTML("beforeend", `<style>${fontCss("fonts/")}${CONTENT_CSS}</style>`);   // the papers' faces and the text blocks
 loadData().then(() => {
   saveBasket();
   window.addEventListener("hashchange", () => { modal.closeModal(); render(); });

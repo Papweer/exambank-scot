@@ -4,7 +4,6 @@ import { $, $$, esc, sum } from "./util.js";
 import { hashFor } from "./filters.js";
 import { questionHtml, variantsHtml, basketButton, partsButton, pickerHtml, leafParts } from "./render.js";
 import { hydrateSvgs } from "./svg.js";
-import { fitMath } from "./content.js";
 import { core } from "./core.js";
 
 export function openModal(html) {
@@ -14,7 +13,6 @@ export function openModal(html) {
   m.scrollTop = 0;
   document.body.style.overflow = "hidden";
   hydrateSvgs(m);
-  fitMath(m);
 }
 export function closeModal() {
   const m = $("#modal");

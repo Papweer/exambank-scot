@@ -6,8 +6,6 @@ import { svgText } from "./svg.js";
 import { itemParts, itemMarks, isPartial, hasPartCrops, relabelMap, shownLabel, numbering, partOverlays } from "./papermodel.js";
 import { PAGE, PX_PER_PT } from "./blocks.js";
 import { pagesHtml, layoutPages } from "./pages.js";
-import { hasText, textMsRows } from "./qtext.js";
-import { fitMath, bracePath, parenPath } from "./content.js";
 import { partLabel, esc } from "./util.js";
 
 const A4 = [PAGE.w, PAGE.h], MARGIN = PAGE.margin, GAP = 14;
@@ -163,7 +161,7 @@ class Doc {
 
 /** DejaVu Sans (or Liberation Sans) shipped with the site, embedded through fontkit, so "given" text with superscripts
  *  and Greek letters prints; without fontkit the built-in Helvetica is used and unencodable characters are simplified */
-const SQA_FACES = {   // family -> [regular, bold, italic, bold italic] files (site/fonts, as content.js declares them)
+const SQA_FACES = {   // family -> [regular, bold, italic, bold italic] files (site/fonts)
   SQA: ["f_Trebuchet2010.ttf", "f_Trebuchet2010-Bold.ttf", "f_Trebuchet2010-Italic.ttf", "f_Trebuchet2010-Bold.ttf"],
   SQAMath: ["f_TimesNewRomanPSMT.ttf", "f_TimesNewRomanPS-BoldMT.ttf", "f_TimesNewRomanPS-ItalicMT.ttf", "f_TimesNewRomanPS-BoldItalicMT.ttf"],
   SQASymbol: ["f_SymbolMT.ttf", "f_SymbolMT.ttf", "f_SymbolMT.ttf", "f_SymbolMT.ttf"],
@@ -294,18 +292,6 @@ async function copyPages(d, pages, booklet = null) {
           const cs = getComputedStyle(cell), bw = Math.max(...["Top", "Right", "Bottom", "Left"].map(side => parseFloat(cs[`border${side}Width`]) || 0));
           if (bw > 0) d.strokeAt(rectOf(cell), Math.min(1, bw / PX_PER_PT));
         }
-        for (const g of b.querySelectorAll(".cbrace-glyph")) {                  // a brace beside grouped lines
-          const r = rectOf(g), left = g.closest(".cbrace")?.classList.contains("left");
-          d.page.drawSvgPath(bracePath(r.w, r.h, left), { x: MARGIN + r.x, y: A4[1] - MARGIN - r.y, borderWidth: 0.8, borderColor: PDFLib.rgb(0, 0, 0) });
-        }
-        for (const g of b.querySelectorAll(".katex .cparen")) {                 // a tall parenthesis drawn as a path
-          const r = rectOf(g);
-          d.page.drawSvgPath(parenPath(r.w * 0.7, r.h, g.dataset.side === "right"), { x: MARGIN + r.x + r.w * 0.15, y: A4[1] - MARGIN - r.y, borderWidth: 0.8, borderColor: PDFLib.rgb(0, 0, 0) });
-        }
-        for (const ln of b.querySelectorAll(".katex .frac-line, .katex .overline-line, .katex .underline-line, .katex .hline")) {   // fraction bars
-          const r = rectOf(ln), bw = (parseFloat(getComputedStyle(ln).borderBottomWidth) || 1) / PX_PER_PT;
-          d.lineAt(r.x, r.y + r.h, r.x + r.w, r.y + r.h, Math.max(.4, bw));
-        }
         for (const run of textRuns(b, origin)) d.run(run);
       }
     }
@@ -341,46 +327,7 @@ const MS_LABEL_W = 64;   // the "Question" column of the marking table
 /** the marking scheme in the SQA marking-instructions style: a cover, the Section 1 answers and, for Section 2,
  *  a table of Question | Expected response | Max mark | Additional guidance with the original rows per part */
 export async function exportMarkingSchemePdf(paper, S) {
-  const { mcq, written } = split(paper, S);
-  if (written.every(it => hasText(S.byId[it.id]))) return exportMarkingSchemeText(paper, S, mcq, written);
   return exportMarkingSchemeCrops(paper, S);
-}
-/** the marking scheme as rendered pages: the cover text, the Section 1 key and one block per marking row (the SQA
- *  table, its header on a question's first row), paginated off screen and copied into the PDF */
-async function exportMarkingSchemeText(paper, S, mcq, written) {
-  const nums = numbering(paper), layout = paper.layout;
-  const blk = (type, html) => `<div class="blk ${type}" data-type="${type}">${html}</div>`;
-  let html = blk("mscover", `<h2 class="mstitle">Marking Instructions</h2><p class="msub">Higher Physics — ${esc(paper.title)}${paper.subtitle ? ` · ${esc(paper.subtitle)}` : ""}</p>
-    <h3>General marking principles</h3>
-    <p>Marks for each candidate response must always be assigned in line with these general marking principles and the detailed marking instructions for this assessment.</p>
-    <p>Marks are awarded for the demonstration of knowledge and understanding, and skills, in a question's expected response; alternative correct approaches should be credited.</p>
-    <p>The marking instructions here are the SQA instructions for the original questions, numbered to match this paper. Old Higher and Revised Higher schemes award half marks and use (½) / (1) beside each step; apply current SQA marking principles where they differ.</p>`);
-  if (mcq.length) html += blk("break", "") + blk("mskey", `<h3>Section 1</h3><table class="mstable key"><thead><tr><th>Question</th><th>Answer</th><th>Max mark</th></tr></thead><tbody>${mcq.map(it => `<tr><td class="mslab">${nums[it.id]}.</td><td class="msmark"><b>${esc(S.byId[it.id].answer || "?")}</b></td><td class="msmark">1</td></tr>`).join("")}</tbody></table>`);
-  if (written.length) {
-    html += blk("break", "") + blk("mshead", `<h3>Section 2</h3>`);
-    for (const it of written) {
-      const q = S.byId[it.id], chosen = new Set(itemParts(q, it)), map = layout.relabel && isPartial(q, it) ? relabelMap(q, chosen) : null;
-      const rows = textMsRows(q, chosen, { num: nums[it.id], map });
-      const src = layout.showSource ? `<div class="mssrc">${esc(q.source.label)}</div>` : "";
-      if (!rows.length) { html += blk("msrow", `${src}<div class="cbody"><p>${nums[it.id]}. Marking instructions not available.</p></div>`); continue; }
-      rows.forEach((r, i) => { html += blk("msrow", `${i === 0 ? src : ""}<div class="cbody">${r.html}</div>`); });
-    }
-  }
-  const host = document.createElement("div");
-  host.className = "pdfstage";
-  host.style.cssText = "position:absolute;left:-20000px;top:0;width:640pt";
-  host.innerHTML = pagesHtml(html);
-  document.body.appendChild(host);
-  try {
-    await document.fonts?.ready;
-    layoutPages(host);
-    fitMath(host);
-    const d = await makeDoc();
-    await copyPages(d, host.querySelector(".pages"));
-    return d.pdf.save();
-  } finally {
-    host.remove();
-  }
 }
 async function exportMarkingSchemeCrops(paper, S) {
   const d = await makeDoc();

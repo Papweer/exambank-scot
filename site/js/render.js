@@ -4,7 +4,6 @@ import { esc, sum, partLabel, uniq } from "./util.js";
 import { formulaList } from "./tex.js";
 import { svgBox } from "./svg.js";
 import { leafParts, hasPartCrops, relabelMap, partOverlays, shownLabel } from "./papermodel.js";
-import { hasText, textBody, mcqBody, textMsRows, PT } from "./qtext.js";
 export { leafParts, hasPartCrops };
 
 const TARGET_TEXT_HEIGHT = 12.5;   // every paper's text is scaled to this word height (pt) before the viewer zoom
@@ -33,7 +32,6 @@ function tagsHtml(q, { family = true, marks = true, kind = marks, parts = true, 
   if (kind) t.push(`<span class="tag">${esc(q.kind)}</span>`);
   if (parts && q.type === "written" && leafParts(q).length > 1) t.push(`<span class="tag">${leafParts(q).length} parts</span>`);
   if (marks) t.push(`<span class="tag diff" title="difficulty">${difficultyDots(q.difficulty)}</span>`);
-  if (q.content && q.content.src === "draft") t.push(`<span class="tag draft" title="text converted automatically (${q.content.flags} points flagged), not yet checked by the model pass">auto text</span>`);
   if (q.content && q.content.review) t.push(`<span class="tag offspec" title="${esc(Object.entries(q.content.review).map(([k, v]) => `${k}: ${v}`).join("\n"))}">review</span>`);
   if (q.in_spec !== "yes") t.push(`<span class="tag offspec">${q.in_spec === "no" ? "off-spec" : "partly off-spec"}</span>`);
   if (family && q.family) t.push(`<span class="tag fam" data-fam="${q.family}">⇄ ${S.famById[q.family].members.length} variants</span>`);
@@ -62,7 +60,6 @@ function partImg(base, im, k, overlays) {
  *  relabel renumbers the shown parts; given overrides the stated results per part; wrap(p, html) decorates each
  *  leaf part (used by the part picker). Paper pages are built from blocks.js instead. */
 function partsBody(q, chosen, { relabel = false, given = {}, wrap = null } = {}) {
-  if (hasText(q)) return textBody(q, chosen, { map: relabel ? relabelMap(q, chosen) : null, k: PT * zoom(), given, wrap }, 11 * zoom());
   const base = `img/p/${q.id}`, k = scaleFor(q.fs);
   const parents = new Set(q.parts.filter(p => chosen.has(p.label) && p.parent).map(p => p.parent));
   const map = relabel ? relabelMap(q, chosen) : null, overlays = partOverlays(q, chosen, map);
@@ -100,8 +97,7 @@ function partsCaption(q, chosen, relabel) {
 export function questionHtml(q, { num = null, showMs = false, label = true, toggle = true, compact = false, parts = null, relabel = false, given = {}, tools = "" } = {}) {
   const partial = parts && hasPartCrops(q) && parts.length < leafParts(q).length;
   const chosen = new Set(partial ? parts : leafParts(q).map(p => p.label));
-  const body = hasText(q) && q.type === "mcq" ? mcqBody(q, { num, k: PT * zoom() }, 11 * zoom())
-    : (hasText(q) || ((compact || partial) && hasPartCrops(q)))
+  const body = ((compact || partial) && hasPartCrops(q))
     ? partsBody(q, chosen, { relabel: relabel && partial, given })
     : q.q_img.map((s, i) => segmentHtml(q, s, "q", (i === 0 || s.num) ? num : null)).join("");
   const marks = partial ? sum(q.parts.filter(p => chosen.has(p.label)), p => p.marks || 0) : q.marks;
@@ -110,11 +106,7 @@ export function questionHtml(q, { num = null, showMs = false, label = true, togg
   const src = `${esc(q.source.label)}${partial ? ` · parts ${esc(caption)}` : also}`;
   let ms;
   if (q.type === "mcq") ms = `<div class="ms"><h4>Answer</h4><div class="answer">${esc(q.answer || "?")}</div>${usedHtml(q.formulas || [], q.summary)}</div>`;
-  else if (hasText(q)) {
-    const rows = textMsRows(q, chosen, { num, map: partial && relabel ? relabelMap(q, chosen) : null, k: PT * zoom() });
-    const ps = q.parts.filter(p => chosen.has(p.label));
-    ms = `<div class="ms"><h4>Marking instructions - ${esc(q.source.label)}${partial ? ` parts ${esc(caption)}` : ""}</h4>${usedHtml(partial ? uniq(ps.flatMap(p => p.formulas)) : (q.formulas || []), partial ? "" : q.summary)}${rows.length ? `<div class="cbody" style="font-size:${11 * zoom()}pt">${rows.map(r => r.html).join("")}</div>` : `<p class="muted">Marking instructions not available.</p>`}</div>`;
-  } else if (partial) {
+  else if (partial) {
     const ps = q.parts.filter(p => chosen.has(p.label)), km = scaleFor(q.fs_ms || q.fs);
     const rows = ps.flatMap(p => p.ms_imgs.map(im => svgBox(`img/p/${q.id}`, im, km))).join("");
     ms = `<div class="ms"><h4>Marking instructions - ${esc(q.source.label)} parts ${esc(caption)}</h4>${usedHtml(uniq(ps.flatMap(p => p.formulas)), "")}${rows || `<p class="muted">Marking instructions not available.</p>`}</div>`;

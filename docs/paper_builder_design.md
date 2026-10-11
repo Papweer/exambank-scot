@@ -53,6 +53,10 @@ question numbers in the paper's own face, variants chosen when a question is add
 
 ## 3. Phase 4 — questions as text
 
+> **Superseded (October 2026).** Converting questions to reflowing text blocks was dropped: it was too inconsistent
+> and needed too much manual review. Questions are to become editable positioned objects instead; see
+> `docs/editor_plan.md`. The conversion code and data described below are kept at the git tag `conversion-archive`.
+
 **Why.** Every question and marking row is a vector crop: real glyphs with per-glyph positions, in the paper's own
 font. That reproduces the page exactly but makes everything else hard: editing a value means patching `<tspan>`s,
 numbering and part labels are overlays measured from the original page, the answer space is measured from the

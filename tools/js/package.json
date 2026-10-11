@@ -1,9 +1,0 @@
-{
-  "name": "physics-convert-js",
-  "private": true,
-  "description": "Node side of the text conversion: the KaTeX check (katex_check.mjs) and the renders for the judge (render_items.mjs, Playwright from ../../tests)",
-  "type": "commonjs",
-  "dependencies": {
-    "katex": "^0.16.11"
-  }
-}

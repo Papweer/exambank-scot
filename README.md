@@ -51,23 +51,17 @@ cd site && python -m http.server 8000      # then open http://localhost:8000
   where the paper printed them; crops keep the paper's left margin. Options: exam answer space or none (hand-adjusted
   per part on the page), numbering per section or throughout, one booklet, cover, marks table, sheets.
 
-Questions are shown as text (`site/data/content.json`, written by `export_site.py` from the conversion in
-`tools/convert/`: the model's answer where there is one, else the automatic draft, tagged "auto text" on the
-site): paragraphs in the papers' Trebuchet face, maths through KaTeX in Times, figures as `.svgz` crops of the
-original page in `site/img/fig/`. `site/js/qtext.js` sets the stem and parts on the SQA grid (number, label
-columns, body, marks) for the question views, the part picker and the paper pages; the marking scheme is the SQA
-table. A question with no text content falls back to its page crops: SVGs with real text in the papers' own fonts,
-gzipped as `.svgz` and inflated in the browser; every paper is scaled to the same text size (A−/A+ in the header). The fonts embedded in the PDFs (about 1,350
+Questions are shown as their page crops: SVGs with real text in the papers' own fonts, gzipped as `.svgz` and
+inflated in the browser (editable questions, as positioned text, maths and drawing objects, are planned:
+`docs/editor_plan.md`); every paper is scaled to the same text size (A−/A+ in the header). The fonts embedded in the PDFs (about 1,350
 subsets) are merged into one web font per face in `site/fonts/` (`tools/fonts.py` `merge_faces`; a face whose
 glyphs differ between papers gets numbered variants), so an edited text run can use any character of its face.
 
 `site/js/` is plain ES modules: `main.js` (router + action dispatch), `state.js` (data, basket, saved papers,
 settings), `papermodel.js` (paper/item shape, relabelling, paper.json), `blocks.js` (a paper as blocks: covers,
 sheets, grid, questions, marking rows), `pages.js` (pagination into A4 pages and booklets), `filters.js` (filter state
-in the URL, matching, part selection), `render.js` (question HTML for Browse/Practice, part picker), `qtext.js` + `content.js` (questions as text:
-rows, blocks, marking tables), `svg.js` (inline crops and figures), `tex.js` (relationships as maths), `modal.js`, `filters_ui.js`, `views/*.js` (one per page), `pdf.js`
-(PDFs copied from the rendered pages with the papers' faces embedded; the marking scheme paginated off screen as
-SQA tables and copied the same way). `site/vendor/` holds fontkit for
+in the URL, matching, part selection), `render.js` (question HTML for Browse/Practice, part picker), `svg.js` (inline crops and figures), `tex.js` (relationships as maths), `modal.js`, `filters_ui.js`, `views/*.js` (one per page), `pdf.js`
+(PDFs copied from the rendered pages with the papers' faces embedded; the marking scheme laid out from its crops). `site/vendor/` holds fontkit for
 the PDF fonts. Each view exports `actions` keyed by `data-act` name; add a feature by adding an action.
 
 ## Classification
@@ -91,51 +85,16 @@ python -m venv .venv && .venv/bin/pip install pymupdf fonttools
 Steps 1-5 are only needed when papers are added. The classification files were produced by model-assisted passes over
 `tools/dumps/` and are edited by hand; `check.py` catches inconsistencies.
 
-## Converting questions to text (phase 4)
-The crops are replaced by text blocks (paragraph runs, KaTeX maths, option lists, tables, braces) with figures as
-crops of the original page. `docs/paper_builder_design.md` §3 has the design; `docs/conversion_run.md` is the
-full-run procedure (drafts, model pass by API or agents, checks, renders, judge, review) and
-`docs/conversion_issues.md` the known limitations left to the model pass. `docs/draft_redesign.md` is the
-proposed rebuild of the draft stage (measured document profiles, one page model, held-out scoring). The pipeline writes under
-`tools/convert/`; `export_site.py` copies the result into `site/data/content.json`. Targets are a bank from
-`tools/convert_banks.json` (`dev`, `old`, `braces`, `review`, `test`), `all` (the banks together), `full` (the whole catalogue)
-or one question id.
-```
-tools/convert_common.py   the block model, the banks, the item spec of a question, text normalisation, `walk`
-tools/convert_draft.py    1 the automatic draft (docs/draft_redesign.md): blocks, flags, text layer, PNGs, crops
-  typeset/                  profile.py (each PDF measured), glyphs.py + lines.py (the page model), piece.py,
-                            layout.py (tables, figures, labels, braces, roots), text.py, maths.py, draft.py
-tools/convert_truth.py      the truth set: 80 hand-checked conversions (tools/convert/truth/), held-out half
-tools/convert_score.py      the drafts scored against the truth; convert_invariants.py checks over all 815
-tools/convert_model.py    2 bundles, the model pass (API or agents), `sync` of the draft's layout, the judge
-tools/convert_check.py    3 text-layer, KaTeX, number and structure checks
-tools/convert_review.py   4 review server (site/review.html); convert_status.py one line per question;
-                            convert_diff.py what a model changed, as a draft-versus-answer diff;
-                            convert_sweep.py what a draft change did across the whole catalogue
-tools/js/                   katex_check.mjs (the checks' KaTeX), render_items.mjs (renders for the judge)
-```
-```
-.venv/bin/python tools/convert_draft.py truth_dev      # 1 drafts with flags, PNGs of the originals, figure crops
-.venv/bin/python tools/convert_score.py                #   the drafts against the truth set (both halves)
-.venv/bin/python tools/convert_model.py bundle dev     # 2 bundles for the model pass; `run dev` sends them to the API
-                                                       #   (key in .env), `batch-submit` / `batch-collect` at the batch
-                                                       #   rate; without a key, answers made by hand
-                                                       #   are stored with `ingest <id> <file>`; `sync` re-applies the
-                                                       #   draft's layout (align / indent / gap) to stored answers
-.venv/bin/python tools/convert_check.py dev            # 3 text-layer, KaTeX, number and structure checks
-.venv/bin/python tools/convert_review.py               # 4 review server: http://localhost:8790/site/review.html
-node tools/js/render_items.mjs <id>                    #   renders for the judge (`convert_model.py judge dev`)
-.venv/bin/python tools/convert_status.py all           # one line per question: flags, checks, judge, review notes
-```
-`tools/js` needs `npm install` (KaTeX for the checks); the renderer reuses the Playwright in `tests/`.
+## Editable questions (planned)
+Questions are to become editable objects (text with inline LaTeX, display maths, drawings, tables) placed where the
+original prints them; `docs/editor_plan.md` is the plan. The earlier attempt to convert questions to reflowing text
+blocks (an automatic draft, a model pass, a judge) was dropped; its code and data are kept at the git tag
+`conversion-archive`.
 
 ## Tests
 ```
-.venv/bin/python tools/convert_score.py      # the draft against the truth set (seconds, after convert_draft.py truth_dev truth_held)
-.venv/bin/python tools/convert_invariants.py # checks over all 815 drafts that need no truth
 cd tests && npm install && npm test          # the site in a headless browser, about a minute (BROWSER=firefox for Firefox)
 ```
-The draft is judged by the truth set's held-out half and the catalogue checks (docs/draft_redesign.md, "How we
-know it works"), not by golden files. The site test walks every
-view (filters, practice, part selection, the builder's drags and options, booklets, PDF exports, questions as text)
+The site test walks every
+view (filters, practice, part selection, the builder's drags and options, booklets, PDF exports)
 and fails on any error or failed request; use it for larger changes, not every edit.

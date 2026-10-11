@@ -6,7 +6,6 @@ import { S, topicName } from "./state.js";
 import { esc, uniq, partLabel } from "./util.js";
 import { leafParts, hasPartCrops, itemParts, itemMarks, isPartial, relabelMap, partOverlays, shownLabel, numbering, marksByTopic, partSpace, DEFAULT_INSTRUCTIONS } from "./papermodel.js";
 import { difficultyDots } from "./render.js";
-import { hasText, textRows, mcqBody, textMsRows } from "./qtext.js";
 
 export const PX_PER_PT = 96 / 72;
 export const PAGE = { w: 595.28, h: 841.89, margin: 36, footer: 16 };          // A4 in pt, as in pdf.js
@@ -124,24 +123,6 @@ function itemBlocks(it, idx, num, layout, { chrome }) {
   // the header is a thin bar: the number is drawn on the crop where the paper printed it
   out.push(blk("qhead", `<span class="hidden-num">${num}.</span>${src}${chrome ? headChrome(q, it, idx) : ""}`, { item: q.id, idx, kind: q.type }));
   const data = { item: q.id, kind: q.type };
-  if (hasText(q)) {                                                   // the question as text (content.json)
-    if (q.type === "mcq") { out.push(blk("stem", mcqBody(q, { num }), data)); return out; }
-    const chosen = new Set(itemParts(q, it)), map = layout.relabel && partial ? relabelMap(q, chosen) : null;
-    const leaves = leafParts(q).filter(p => chosen.has(p.label));
-    for (const r of textRows(q, chosen, { map, num, marks: true, given: it.given })) {
-      if (r.kind === "stem") { out.push(blk("stem", `<div class="cbody">${r.html}</div>`, data)); continue; }
-      if (r.kind === "given") { out.push(blk("given", `<b>${esc(r.lead)}</b> ${esc(r.text)}`, { ...data, part: r.label })); continue; }
-      const p = q.parts.find(x => x.label === r.label);
-      if (r.leaf && it.breaks[p.label]) out.push(breakBlock(q.id, p.label));
-      const lines = r.leaf ? partSpace(it, p, layout) : 0;
-      const next = leaves[leaves.indexOf(p) + 1];
-      const pchrome = chrome && r.leaf ? partChrome(q, it, p, next ? next.label : "$", lines > 0) : "";
-      out.push(blk("part", `<div class="cbody">${r.html}</div>` + pchrome, { ...data, part: p.label }));
-      if (lines > 0) out.push(blk("lines", `<div class="rule" style="height:${(Math.ceil(lines) * LINE_PT).toFixed(1)}pt"></div>` + (chrome ? `<div class="handle" data-id="${q.id}" data-part="${p.label}" title="drag to change the answer space; double-click to reset"></div>` : ""), { ...data, part: p.label, lines: Math.ceil(lines) }));
-    }
-    if (it.breaks["$"]) out.push(breakBlock(q.id, "$"));
-    return out;
-  }
   const k = kFor(q.fs);
   if (!compact) {
     for (const [i, s] of q.q_img.entries())
@@ -227,11 +208,6 @@ function msRows(q, it, layout, num) {
   if (q.type === "mcq") return [{ label: `${num}.`, html: `<div class="answer">${esc(q.answer || "?")}</div>` }];
   const km = kFor(q.fs_ms || q.fs);
   const chosen = new Set(itemParts(q, it)), map = layout.relabel && isPartial(q, it) ? relabelMap(q, chosen) : null;
-  if (hasText(q)) {
-    const rows = textMsRows(q, chosen, { num, map });
-    return rows.length ? [{ label: `${num}.`, own: true, html: `<div class="cbody">${rows.map(r => r.html).join("")}</div>` }]
-      : [{ label: `${num}.`, html: `<p class="muted">Marking instructions not available.</p>` }];
-  }
   const parts = q.parts.filter(p => chosen.has(p.label) && (p.ms_imgs || []).length);
   if (hasPartCrops(q) && parts.length) {
     const overlays = partOverlays(q, chosen, map, "ms_");

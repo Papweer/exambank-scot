@@ -15,11 +15,11 @@ export const S = {
 };
 
 export async function loadData() {
-  const [q, fam, tax, sheets, content] = await Promise.all(["data/questions.json", "data/families.json", "data/taxonomy.json", "data/sheets.json", "data/content.json"]
+  const [q, fam, tax, sheets] = await Promise.all(["data/questions.json", "data/families.json", "data/taxonomy.json", "data/sheets.json"]
     .map(u => fetch(u).then(r => r.ok ? r.json() : null).catch(() => null)));
   S.q = q; S.fam = fam; S.tax = tax;
   if (sheets) S.sheets = sheets;
-  for (const x of q) { S.byId[x.id] = x; if (content && content[x.id]) x.content = content[x.id]; }   // the question as text blocks
+  for (const x of q) S.byId[x.id] = x;
   for (const f of fam) S.famById[f.id] = f;
   S.topicOrder = Object.keys(tax.topics);
 }

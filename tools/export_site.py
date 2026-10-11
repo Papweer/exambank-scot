@@ -11,7 +11,6 @@ Outputs
   site/data/taxonomy.json    units/topics/kinds/series/formulas for the filter UI
   site/data/fonts.json       web-font maps per source (fonts.build_fonts, merged per face by fonts.merge_faces) plus "_std" stand-ins
   site/img/q|ms|p/<id>/*.svgz   question / marking-scheme / part crops
-  site/img/fig/<id>/*.svgz      figure crops of the text conversion; site/data/content.json the text blocks
   site/img/datasheet.png, relationships-N.png + site/data/sheets.json   the SQA sheets for papers
   site/fonts/                 one web font per face (f_<Face>.ttf|otf) and fonts.css
 """
@@ -96,63 +95,6 @@ def record(e, families_by_id, renderer, previous, rerender_parts=False):
     }
 
 
-CONVERT_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "convert")
-STRIP = {"raw", "page", "box", "flags", "layer", "png", "fig_text"}
-
-
-def _clean(blocks):
-    if blocks is None:
-        return None                                      # a table's open corner cell
-    out = []
-    for b in (blocks if isinstance(blocks, list) else []):
-        if not isinstance(b, dict):
-            continue
-        c = {k: v for k, v in b.items() if k not in STRIP}
-        if b.get("t") == "table":
-            c["rows"] = [[_clean(cell) for cell in row] for row in b.get("rows", [])]
-        elif b.get("t") in ("opts", "list"):
-            c["items"] = [[letter, _clean(bl)] for letter, bl in b.get("items", [])]
-        elif b.get("t") == "brace":
-            c["lines"], c["label"] = _clean(b.get("lines")), _clean(b.get("label"))
-        out.append(c)
-    return out
-
-
-def content_record(qid):
-    """the question as text blocks (tools/convert): the model's answer when there is one, else the draft; the figure
-    crops are copied to site/img/fig/<id>/. None when the question has not been drafted."""
-    model = load_json(os.path.join(CONVERT_DIR, "model", qid + ".json"))
-    draft = load_json(os.path.join(CONVERT_DIR, "draft", qid + ".json"))
-    if not draft:
-        return None
-    pieces, review = {}, {}
-    for name in draft["order"]:
-        p = draft["pieces"][name]
-        m = (model or {}).get("pieces", {}).get(name)
-        blocks = m["blocks"] if m else p["blocks"]
-        if m and m.get("review"):
-            review[name] = m["review"]
-        pieces[name] = {"blocks": _clean(blocks), **({"heading": True} if p.get("heading") else {})}
-    ms = {}
-    for name, r in draft["ms"].items():
-        m = (model or {}).get("ms", {}).get(name)
-        row = m if m else r
-        if not (row.get("answer") or row.get("guidance")):
-            continue
-        ms[name] = {"answer": _clean(row.get("answer")), "mark": row.get("mark"), "guidance": _clean(row.get("guidance")), "colw": row.get("colw") or r.get("colw")}
-        if m and m.get("review"):
-            review["ms:" + name] = m["review"]
-    nflags = sum(len(p.get("flags", [])) for sec in ("pieces", "ms") for p in draft[sec].values())
-    fig_src, fig_dst = os.path.join(CONVERT_DIR, "fig", qid), os.path.join(IMG_DIR, "fig", qid)
-    if os.path.isdir(fig_src):
-        os.makedirs(fig_dst, exist_ok=True)
-        for f in os.listdir(fig_src):
-            if not os.path.exists(os.path.join(fig_dst, f)) or os.path.getmtime(os.path.join(fig_src, f)) > os.path.getmtime(os.path.join(fig_dst, f)):
-                shutil.copy2(os.path.join(fig_src, f), os.path.join(fig_dst, f))
-    return {"src": "model" if model else "draft", "order": draft["order"], "parents": draft.get("parents", {}),
-            "pieces": pieces, "ms": ms, "flags": nflags, **({"review": review} if review else {})}
-
-
 def number_font(paper, idx, font_map):
     """the face, size (pt) and weight of the printed question number: {family, size, bold}, so the site can redraw
     the number in the paper's own style"""
@@ -193,9 +135,6 @@ def main(data_only, rerender_parts=False):
         if n % 100 == 0 and not data_only:
             print(f"  {n}/{len(kept)} {e['id']}", flush=True)
     save_json(questions_path, records, indent=None)
-    content = {r["id"]: c for r in records if (c := content_record(r["id"]))}
-    save_json(os.path.join(DATA_DIR, "content.json"), content, indent=None)
-    print(f"content: {len(content)} of {len(records)} questions as text ({sum(1 for c in content.values() if c['src'] == 'model')} from the model pass, the rest drafts)")
     save_json(os.path.join(DATA_DIR, "families.json"), families)
     save_json(os.path.join(DATA_DIR, "taxonomy.json"), taxonomy.load())
     export_sheets()
