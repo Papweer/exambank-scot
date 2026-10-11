@@ -337,6 +337,9 @@ def sync_layout(qid, answer):
             for dt, mt in zip(dtables, mtables):
                 if len(dt.get("rows", [])) != len(mt.get("rows", [])):
                     continue
+                # the open corner of a "which row" table is the draft's call (from the rules round the cell)
+                if dt["rows"] and mt["rows"] and dt["rows"][0] and mt["rows"][0] and dt["rows"][0][0] is None and not mt["rows"][0][0]:
+                    mt["rows"][0][0] = None
                 for ri, (drow, mrow) in enumerate(zip(dt["rows"], mt["rows"])):
                     if len(drow) != len(mrow):
                         continue

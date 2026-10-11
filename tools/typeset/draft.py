@@ -153,14 +153,27 @@ def table_block(piece, t, prof, letters):
             for b in c.blocks:
                 if al:
                     b["align"] = al
-    # the open corner of a "which row" table: no rules round its top-left cell
+    # the open corner of a "which row" table: no rules round its top-left cell (the row letters set left of the grid,
+    # or in the grid's first column, A to E, under an empty cell with no rule on its top or left edge)
     if rows and letters and not rows[0][0] and not rows[0][1:2] == [[]]:
+        rows[0][0] = None
+    elif rows and not letters and rows[0] and rows[0][0] == [] and len(xs) > 2 and len(ys) > 2 and open_corner(t, xs, ys) \
+            and all(len(r[0]) == 1 and "".join(x.get("s", "") for x in r[0][0].get("runs", [])).strip() in T.OPTION_LETTERS
+                    for r in rows[1:]):
         rows[0][0] = None
     colw = [round(xs[i + 1] - xs[i], 1) for i in range(len(xs) - 1)]
     if letters:
         colw = [round(xs[0] - min(l.x0 for l in letters_lines(letters, piece)) + 6, 1)] + colw
     return {"t": "table", "rows": rows, "colw": colw, "rowh": [round(ys[i + 1] - ys[i], 1) for i in range(len(ys) - 1)],
             "page": t.page, "box": [round(v, 1) for v in t.box]}
+
+
+def open_corner(t, xs, ys):
+    """no rule along the top or the left edge of the grid's top-left cell"""
+    def ruled(kind, at, lo, hi):
+        return any(r.kind == kind and abs(((r.y0 + r.y1) / 2 if kind == "h" else (r.x0 + r.x1) / 2) - at) <= 2 and
+                   overlap(*((r.x0, r.x1) if kind == "h" else (r.y0, r.y1)), lo, hi) > 0.5 * (hi - lo) for r in t.shapes)
+    return not ruled("h", ys[0], xs[0], xs[1]) and not ruled("v", xs[0], ys[0], ys[1])
 
 
 def letters_lines(letters, piece):
