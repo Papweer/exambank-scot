@@ -19,7 +19,7 @@ This replaces the earlier plan to convert questions into reflowing text blocks, 
   or to the right edge of the piece. The user can resize it. Text longer than the width wraps inside the block; text
   below is **not** moved (the user moves it if needed).
 - **Maths inside text.** A block's content is a sequence of runs: plain text runs (bold, italic, underline,
-  superscript, subscript) and maths runs (LaTeX, typeset with KaTeX). A line mixing words and maths is one block. A
+  superscript, subscript) and maths runs (LaTeX, typeset in a Times-style maths font). A line mixing words and maths is one block. A
   display equation is a block holding one maths run.
 - **What counts as maths.** Everything set in a maths font is LaTeX: italic variables, Greek letters, Symbol-font
   operators, MathType constructs (fractions, roots, stacked indices, tall brackets). A maths run takes the whole
@@ -28,10 +28,46 @@ This replaces the earlier plan to convert questions into reflowing text blocks, 
 - **Converted up front.** Every question is converted before it reaches the site. The site renders the objects the
   same way for display and for editing, so nothing shifts when a user starts editing.
 - **Close, not exact.** The browser's text layout with the papers' own fonts will be close to the PDF but not
-  identical (justified lines, explicit kerning, script offsets). That is acceptable. If drift is visible, store the
-  measured word spacing and script size and offset per block and apply them with CSS.
+  identical (justified lines, explicit kerning, script offsets). That is acceptable. A line of text is just a line of
+  text: no stored per-block spacing or script metrics (they would make editing a nightmare). Gaps between blocks are
+  only their `x`/`y` positions, so they can be changed by moving blocks.
+- **Block widths.** Every block has a width, set by default and changed by dragging; text wraps at it. Blocks on the
+  same line get default widths that stop short of the next block, so they never overlap.
 - **Marking schemes stay manual.** A marking row is a table object (columns as the scheme prints them), its cells
   holding text blocks. Users resize columns and move blocks by hand. No automatic restructuring.
+- **Groups.** A figure is a group: its drawing plus the text and numbers inside it, which are text objects (whited
+  out of the drawing). Moving the group moves its contents; a child can be selected and edited and stays in the
+  group, positioned relative to it. Table cells and multiple-choice options are groups in the same way: children
+  are positioned relative to their cell or option, and the user sizes the cell and places children in it by hand.
+  Classifying figures correctly in the initial conversion is important.
+- **Adding objects.** Users can add objects, not only change existing ones. Snapping (to other objects' edges,
+  centres and baselines) is important.
+- **No original in the way.** The editor shows only what is being edited; a button shows the original and resets to
+  it.
+- **Paper chrome is not question content.** Question numbers, part labels, the marks column and answer space are
+  never edited in the question editor; they are options when a paper is built.
+- **Look like the original.** Questions should look as close to an official question as possible, maths font
+  included (Times-style maths, as MathType set it, not KaTeX's default Computer Modern).
+- **No server.** The site stays static. The official bank is the repository and is never changed by a user. Editing
+  an official question saves a new question in the user's local bank (browser storage), which can be exported and
+  imported as a file. A server may come later, not now.
+- **Papers.** A paper stores references (ids) for official questions and the full data of the user's own questions,
+  so a shared paper is self-contained.
+- **Ids.** An official question's id comes from its paper and question number (e.g. `modern_2015_p1_q20`).
+- **Local questions.** The usual way to make one is to edit an official question; starting a blank question is also
+  possible but secondary. A local question's metadata is editable: marks per part, topic, answer letter, and its
+  parts (added or removed). Local questions appear in Browse when a filter option selects them, and from there act
+  as normal questions.
+- **Rotated text.** Text objects can be rotated (sideways axis labels in graphs).
+- **Fonts.** The site uses the fonts extracted from the papers for now.
+- **Data on demand.** A question's JSON and drawings are fetched from the site when it is displayed.
+- **No crop fallback.** The site is not public yet; every question is converted and every issue fixed before it is.
+  The crop paths are removed once the object renderer works, not kept alongside it.
+- **All eras together.** One converter for every paper, with per-document parameters (measured fonts, word gap,
+  marks column edge) and general rules for era differences, not separate systems per era.
+- **Extremely low failure rate.** Automatic checks first, then review pages (maths, figures) for a fast manual pass.
+- **Other subjects and levels later.** The workflow must carry over to other subjects and levels without a great
+  deal of work. Physics goes first because it covers most of the hard cases.
 
 ## Data format
 
@@ -77,7 +113,7 @@ belong to, so pieces can be placed anywhere on a page at print scale.
 
 - `text`: `x`, `y` (top-left), `w` (wrap width), `size` (base font size), `runs`. A run is `{"s": "…"}` with optional
   `b`, `i`, `u`, `sup`, `sub`, or `{"tex": "…"}`. The body font is the paper's own (known per document), not repeated
-  per object. Optional measured `spacing` / script metrics if browser drift needs correcting.
+  per object.
 - `fig`: a drawing as an SVG crop file (`file`), with its box. Drawings are not edited as paths, only moved and resized.
 - `table`: `colw`, `rowh`, `cells` (rows of cells, each a list of objects positioned relative to the cell).
 - `id`: stable per object, so edits can be tracked and merged.
@@ -207,11 +243,13 @@ These are facts about the PDFs, learnt the hard way. The code that handled them 
 
 ## Open questions to settle early
 
-- Where edits live: committed JSON in the repository (maintainers edit) or per-user storage (teachers edit their own
-  copies), or both (a shared base plus personal overrides).
-- Whether blocks on one line should push each other right when one grows, instead of the earlier one wrapping.
-- How the editor shows the original for comparison (side by side, or as a faint underlay).
-- Whether figures ever need editing beyond move and resize (e.g. hiding a label).
+- Maths typesetting: KaTeX restyled to Times, or MathJax 4 with a Times-style font (TeX Gyre Termes or STIX Two)
+  and SVG output, which would also simplify the PDF export.
+- Fonts for a public site (not now): the papers' faces (Trebuchet MS, Times New Roman, Imprint) are licensed fonts;
+  serving them (extracted subsets included) needs web licences or look-alike replacements before the site goes
+  public. Until then the site uses the fonts extracted from the papers.
+- Maths conversion: rules first, with each result checked by rendering it and comparing against the original's
+  glyphs; a per-equation model pass (image → LaTeX) only for what fails the check; then the review page.
 
 ## Working with this user
 
