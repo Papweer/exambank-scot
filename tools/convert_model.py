@@ -545,7 +545,8 @@ def judge(ids, changed_only=False, workers=4):
         differences = [f"{k}: {x}" for k, v in results.items() for x in (v or {}).get("differences", [])]
         for v in results.values():
             add_usage(total, (v or {}).get("usage", {}))
-        save_json(out_path("judge", qid + ".json"), {"verdict": verdict, "model": MODEL, "changed_only": changed_only, "differences": differences, "pieces": results})
+        save_json(out_path("judge", qid + ".json"), {"verdict": verdict, "model": MODEL, "changed_only": changed_only, "differences": differences, "pieces": results,
+                                                     "answer_hash": (load_json(model_path(qid)) or {}).get("hash")})   # the answer judged
         print(f"{qid}: {verdict}" + (f" ({len(differences)})" if differences else ""))
     print(f"judge total: {fmt_usage(total)}" if total else "nothing judged")
 

@@ -13,7 +13,7 @@ Serves the repository and the review API:
   POST /api/truth                   {id, kind: piece|ms, name, value} -> replaces that piece's blocks (value: a block
                                     list) or that row (value: {answer, mark, guidance}) in the truth file
 """
-import json, os, sys
+import json, os, re, sys
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse, parse_qs
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -87,6 +87,23 @@ def scores(truth, draft):
     return out
 
 
+def load_judge(qid):
+    """the judge's verdict on the model answer, with stale set when it judged an earlier answer"""
+    j = load_json(os.path.join(CONVERT_DIR, "judge", qid + ".json"))
+    if not j:
+        return None
+    m = load_model_answer(qid) or {}
+    return {**j, "stale": j.get("answer_hash") != m.get("hash")}
+
+
+def judge_count(j):
+    """the problems the judge lists (its review items, things the format cannot show, aside)"""
+    if not j or j.get("stale"):
+        return 0
+    return sum(1 for v in (j.get("pieces") or {}).values() for d in ((v or {}).get("differences") or [])
+               if not re.match(r"\s*`?review", d))
+
+
 def item_summary(qid, mode="truth"):
     t = load_truth(qid)
     rv = review_of(qid, mode)
@@ -96,6 +113,7 @@ def item_summary(qid, mode="truth"):
         out["model"] = bool(m)
         d = differs(t, m)
         out["differs"] = len(d["pieces"]) + len(d["ms"])
+        out["judge"] = judge_count(load_judge(qid))
     return out
 
 
@@ -123,8 +141,8 @@ class Handler(SimpleHTTPRequestHandler):
         if u.path == "/api/items":
             mode = q.get("mode", ["truth"])[0]
             items = [item_summary(x, mode) for x in bank_ids(q.get("bank", ["truth_dev"])[0])]
-            if mode == "model":                                 # only the questions whose answer differs from the truth
-                items = [it for it in items if it.get("model") and it["differs"]]
+            if mode == "model":                     # only the questions whose answer differs from the truth, or the judge flags
+                items = [it for it in items if it.get("model") and (it["differs"] or it["judge"])]
             return self.send_json(items)
         if u.path.startswith("/api/item/"):
             # everything the truth review needs comes from the question index, the truth file and the PDFs: nothing
@@ -137,6 +155,7 @@ class Handler(SimpleHTTPRequestHandler):
             t, m = load_truth(qid), load_model_answer(qid) if mode == "model" else None
             dr = load_draft(qid) if mode == "model" else None    # the draft, to show instead of the model's answer
             return self.send_json({"item": item, "truth": t, "model": m, "differs": differs(t, m) if m else None,
+                                   "judge": load_judge(qid) if mode == "model" else None,
                                    "draft": dr, "differs_draft": differs(t, dr) if dr else None,
                                    "review": review_of(qid, mode)})
         if u.path == "/api/crop":

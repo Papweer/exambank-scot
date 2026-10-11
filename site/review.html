@@ -24,6 +24,11 @@
   .head { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; margin-bottom: .6rem; }
   .head h1 { font-size: 18px; margin: 0; }
   .head .src { margin-left: auto; display: flex; gap: .6rem; align-items: center; }
+  .judge { font-size: 12.5px; background: #eef3fb; border: 1px solid #cfdcf0; padding: .3rem .6rem; margin: .3rem 0; }
+  .judge ul { margin: .2rem 0 0 1.1rem; padding: 0; }
+  .judge.stale { opacity: .6; }
+  .jcode { font: 11px ui-monospace, monospace; background: #dbe6f6; border-radius: 3px; padding: 0 .3em; margin-right: .4em; }
+  .jcode.rev { background: #e8e8e8; }
   .notes { font-size: 12.5px; background: #f6f6ef; border: 1px solid #e6e3cc; padding: .4rem .6rem; margin: .4rem 0; white-space: pre-wrap; }
   .piece { border-top: 1px solid var(--line); padding: .8rem 0; }
   .piece h2 { font-size: 13px; margin: 0 0 .5rem; color: var(--muted); display: flex; gap: .6rem; align-items: baseline; flex-wrap: wrap; }
@@ -144,7 +149,7 @@ function renderList() {
   const done = items.filter(it => it.status === "approved").length;
   $("#count").textContent = mode === "model" ? `${items.length} answers differ from the truth · ${done} approved` : `${done} of ${items.length} approved`;
   $("#list").innerHTML = items.map((it, i) =>
-    `<li class="${i === cur ? "cur" : ""}" data-i="${i}"><span class="dot ${it.status}"></span><span>${esc(it.id.replace(/_paper|_higher/g, ""))}</span><span class="muted" style="margin-left:auto">${mode === "model" ? `${it.differs}≠` : it.truth ? "" : "no truth"}</span></li>`).join("");
+    `<li class="${i === cur ? "cur" : ""}" data-i="${i}"><span class="dot ${it.status}"></span><span>${esc(it.id.replace(/_paper|_higher/g, ""))}</span><span class="muted" style="margin-left:auto">${mode === "model" ? `${it.differs}≠${it.judge ? ` · ${it.judge}j` : ""}` : it.truth ? "" : "no truth"}</span></li>`).join("");
   $("#list li.cur")?.scrollIntoView({ block: "nearest" });
 }
 /** an original region, cropped from the PDF */
@@ -348,13 +353,24 @@ async function show(keepScroll = false) {
   if (!t) { $("#body").innerHTML = "<p class=muted>no truth file</p>"; return; }
   let html = "";
   // model mode: a piece or row the model got right folds to its heading; one that differs shows original, truth, model
+  // the judge's findings on a piece or row (model mode), each with its code; "review" items are things the format
+  // cannot show
+  const judgeNotes = (kind, name) => {
+    const j = data.judge, ds = j?.pieces?.[kind === "ms" ? "ms:" + name : name]?.differences || [];
+    if (!ds.length) return "";
+    return `<div class="judge${j.stale ? " stale" : ""}"><b>Judge${j.stale ? " (on an earlier answer)" : ""}:</b><ul>${ds.map(d => {
+      const m = d.match(/^\s*`?([a-z-]+)`?\s*:\s*/);
+      return `<li>${m ? `<span class="jcode${m[1] === "review" ? " rev" : ""}">${esc(m[1])}</span>` : ""}${esc(m ? d.slice(m[0].length) : d)}</li>`;
+    }).join("")}</ul></div>`;
+  };
   const section = (kind, name, regions, pdf, header) => {
     const label = kind === "ms" ? `marking ${esc(name)}` : esc(name);
     if (RENDER) return `<section class="piece${kind === "ms" ? " ms" : ""}" data-kind="${kind}" data-name="${esc(name)}" data-header="${header ? 1 : 0}"><h2>${label}</h2><div class="cols single"><div class="conv"></div></div></section>`;
+    const notes = mode === "model" && !showDraft ? judgeNotes(kind, name) : "";
     const same = mode === "model" && !(kind === "ms" ? diff.ms : diff.pieces).includes(name);
-    if (same) return `<section class="piece folded"><h2>${label} <span class="muted">same as the truth</span></h2></section>`;
+    if (same && !notes) return `<section class="piece folded"><h2>${label} <span class="muted">same as the truth</span></h2></section>`;
     const three = mode === "model";
-    return `<section class="piece${kind === "ms" ? " ms" : ""}" data-kind="${kind}" data-name="${esc(name)}" data-header="${header ? 1 : 0}"><h2>${label} <button class="edit">edit truth</button>${three ? ` <span class="muted"><span class="orighead">original · </span>truth · ${otherName()}</span><span class="legend muted"><i style="background:#f7c4c4"></i>truth only<i style="background:#bfe9bf"></i>${otherName()} only<i style="outline:2px solid #e0a800"></i>changed<i style="outline:2px dashed #6f7fe0"></i>alignment</span>` : ""}</h2>
+    return `<section class="piece${kind === "ms" ? " ms" : ""}" data-kind="${kind}" data-name="${esc(name)}" data-header="${header ? 1 : 0}"><h2>${label} <button class="edit">edit truth</button>${three ? ` <span class="muted"><span class="orighead">original · </span>truth · ${otherName()}</span><span class="legend muted"><i style="background:#f7c4c4"></i>truth only<i style="background:#bfe9bf"></i>${otherName()} only<i style="outline:2px solid #e0a800"></i>changed<i style="outline:2px dashed #6f7fe0"></i>alignment</span>` : ""}</h2>${notes}
       <div class="cols${three ? " three" : ""}"><div class="orig">${orig(pdf, regions)}</div><div class="conv"></div>${three ? `<div class="mconv conv"></div>` : ""}</div></section>`;
   };
   for (const name of d.order) {
