@@ -243,7 +243,9 @@ def fraction_tex(lines, bars, prof, radicals=(), over=frozenset()):
                 continue
             rests = (lambda g: g.oy <= y + 0.5 and y - g.bottom < g.size) if above else (lambda g: g.top >= y - 0.5 and g.top - y < g.size)
             if any(rests(g) for g in base):
-                out += [(g, lvl) for g, lvl in l.items if inx(g) and id(g) not in taken and not g.is_space]
+                # its glyphs on the bar's side (a line merged from both, "D_m" over "2", gives each part its own)
+                side = (lambda g: g.oy <= y + 0.5) if above else (lambda g: g.oy > y + 0.5)
+                out += [(g, lvl) for g, lvl in l.items if inx(g) and id(g) not in taken and not g.is_space and side(g)]
         return out
     constructs = [("frac", b, b.x1 - b.x0) for b in bars] + [("sqrt", r, r.x1 - r.x0) for r in radicals]
     for kind, bar, _ in sorted(constructs, key=lambda c: c[2]):        # inner ones first

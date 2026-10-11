@@ -356,6 +356,39 @@ def standard_marks_tex(tex):
     return r" \\ ".join(x.strip() for x in out)
 
 
+# a root sign's radicand as printed after it: a number (6, 2·5), a letter, or a bracketed group
+_ROOT_TEXT = re.compile(r"√\s*(\(([^()]*)\)|\d+(?:[·.]\d+)?|[A-Za-z])")
+_ROOT_TEX = re.compile(r"\\surd\s*(?:\\left\(([^()]*)\\right\)|\(([^()]*)\)|(\d+(?:\{\\cdot\}\d+|[.]\d+)?)|([A-Za-z])(?![A-Za-z]))")
+
+
+def _root_tex(radicand):
+    return r"\sqrt{" + "".join({"·": r"{\cdot}"}.get(c, c) for c in radicand) + "}"
+
+
+def standard_roots(blocks):
+    """a root sign set as a character before its radicand (√2, \\surd 2: the old papers draw the bar over the
+    radicand apart from the sign) written \\sqrt{}, so the bar covers the radicand (in place, through nested blocks)"""
+    for b in walk(blocks):
+        if b.get("t") == "math":
+            b["tex"] = _ROOT_TEX.sub(lambda m: r"\sqrt{" + next(g for g in m.groups() if g is not None) + "}", b.get("tex", ""))
+        elif b.get("t") == "p" and any("√" in r.get("s", "") for r in b.get("runs", [])):
+            out = []
+            for r in b["runs"]:
+                s = r.get("s")
+                if s is None or "√" not in s:
+                    out.append(r); continue
+                at = 0
+                for m in _ROOT_TEXT.finditer(s):
+                    if m.start() > at:
+                        out.append({**r, "s": s[at:m.start()]})
+                    out.append({"tex": _root_tex(m.group(2) if m.group(2) is not None else m.group(1))})
+                    at = m.end()
+                if at < len(s):
+                    out.append({**r, "s": s[at:]})
+            b["runs"] = out
+    return blocks
+
+
 def row_letter_cells(b):
     """the row letters of a "which row" table (its top-left corner open: rows[0][0] is None): the first cell of each
     row below the header -> [cell block lists]"""

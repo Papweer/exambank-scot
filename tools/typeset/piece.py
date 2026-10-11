@@ -17,7 +17,7 @@ from typeset.profile import profile, furniture_key
 from typeset.glyphs import page_size
 
 # printed in the answer booklets wherever there is room to write: never content
-FIXED_PHRASES = re.compile(r"^(Space for working and answer|SPACE FOR WORKING AND ANSWER|\(continued\)|\[Turn over.*|\[END OF .*|"
+FIXED_PHRASES = re.compile(r"^(Space for working and answer|SPACE FOR WORKING AND ANSWER|\(continued\)|\[Turn over.*|\[END OF .*|\[?BLANK PAGE\]?|"
                            r"DO NOT WRITE IN THIS MARGIN|MARKS|Marks|Total marks.*|Question \d+ ?(\([a-z]+\) ?)*continued)$")
 
 
@@ -112,15 +112,16 @@ class Piece:
                 self.drop(l, "caption")
 
     def strip_marks(self):
-        """a number standing alone on the marks column's edge, or right of where the text column ends (the old
-        papers' bracketed question totals; a bare number there may be a figure's value)"""
+        """a number standing alone at the marks column's edge (to within an em: some papers set the marks ragged), or
+        right of where the text column ends (the old papers' bracketed question totals; a bare number there may be a
+        figure's value)"""
         edge = self.prof.get("marks_edge")
         number = lambda l: re.fullmatch(r"\(?\d{1,2}\)?", l.text) is not None
         wordy = [l for l in self.lines if not number(l) and len(l.text.split()) >= 2]
         right = max((l.x1 for l in wordy), default=None)
         for l in list(self.lines):
             total = re.fullmatch(r"\(\d{1,2}\)", l.text) is not None and right is not None and l.x0 > right
-            if number(l) and ((edge is not None and abs(l.x1 - edge) <= 1.5) or total):
+            if number(l) and ((edge is not None and abs(l.x1 - edge) <= l.size) or total):
                 self.drop(l, "mark")
 
     def strip_labels(self, boxes):

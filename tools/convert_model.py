@@ -23,7 +23,7 @@ import argparse, base64, collections, functools, hashlib, json, os, re, ssl, sys
 print = functools.partial(print, flush=True)                 # progress shows in a redirected log as it happens
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import ROOT, TOOLS_DIR, load_json, save_json
-from convert_common import CONVERT_DIR, bank_ids, block_text, load_draft, out_path, walk, standard_marks, standard_bullets, tab_to_stops, plain_row_letters
+from convert_common import CONVERT_DIR, bank_ids, block_text, load_draft, out_path, walk, standard_marks, standard_bullets, tab_to_stops, plain_row_letters, standard_roots
 
 PROMPT = open(os.path.join(TOOLS_DIR, "convert_prompt.md")).read()
 API = "https://api.anthropic.com/v1"
@@ -504,10 +504,10 @@ def store(qid, answer, h=None, usage=None, model=None):
         if isinstance(r, dict):
             for col in ("answer", "guidance"):
                 if isinstance(r.get(col), list):
-                    r[col] = plain_row_letters(tab_to_stops(standard_bullets(standard_marks(r[col]))))
+                    r[col] = standard_roots(plain_row_letters(tab_to_stops(standard_bullets(standard_marks(r[col])))))
     for p in (answer.get("pieces") or {}).values():
         if isinstance(p, dict) and isinstance(p.get("blocks"), list):
-            p["blocks"] = plain_row_letters(tab_to_stops(standard_bullets(p["blocks"])))
+            p["blocks"] = standard_roots(plain_row_letters(tab_to_stops(standard_bullets(p["blocks"]))))
     answer = {"hash": h, "model": model or MODEL, **({"usage": usage} if usage else {}), "changed": changed_by_model(qid, answer), **answer}
     save_json(out_path(MODEL_DIR, qid + ".json"), answer)
 

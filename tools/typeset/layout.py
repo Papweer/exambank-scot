@@ -12,11 +12,13 @@
                   between them, are one figure
   and, before these, the marks drawn into the text: glyphs drawn as outlines, arrows drawn in a line, root signs
 """
-import collections, os, sys
+import collections, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import pymupdf
 
 FLOW_TOL = 0.75          # pt: lines of one text column start at one x to within rounding
+# the papers' caption for a drawing: always the nearest figure's, set a little further off than its labels
+CAPTION = re.compile(r"^\(?not to scale\)?$", re.I)
 
 
 class Region:
@@ -225,14 +227,14 @@ def flow_lines(piece, inks):
     lines = piece.lines
     in_band = lambda l: any(p == l.page and overlap(l.top, l.bottom, b.y0, b.y1) > 0 for p, b in inks)
     inside = lambda l: any(p == l.page and b.contains(pymupdf.Point((l.x0 + l.x1) / 2, (l.top + l.bottom) / 2)) for p, b in inks)
-    near = [l for l in lines if in_band(l) or near_ink(l, inks, piece)]
+    near = [l for l in lines if in_band(l) or near_ink(l, inks, piece) or (inks and CAPTION.match(l.text))]
     # clear text: away from every drawing; and the piece's first line, which is its text unless a drawing holds it
-    sure = [l for l in lines if l not in near or (l is lines[0] and not inside(l))]
+    sure = [l for l in lines if l not in near or (l is lines[0] and not inside(l) and not CAPTION.match(l.text))]
     near = [l for l in near if l not in sure]
     flow = {id(l) for l in sure}
     stops = [l.x0 for l in sure]
     for l in near:
-        if inside(l):
+        if inside(l) or CAPTION.match(l.text):
             continue
         if any(abs(l.x0 - x) <= FLOW_TOL for x in stops):
             flow.add(id(l))
@@ -270,7 +272,8 @@ def find_figures(piece, ink_shapes, flow, taken):
             if not cands:
                 continue
             best = min(cands, key=lambda r: dist(l, r))
-            if dist(l, best) <= 2 * (piece.prof.get("leading") or 1.2) * piece.body:
+            reach = 2 * (piece.prof.get("leading") or 1.2) * piece.body * (3 if CAPTION.match(l.text) else 1)
+            if dist(l, best) <= reach:
                 best.lines.append(l)
             else:
                 rest.append(l)
@@ -398,14 +401,14 @@ def inline_arrows(piece):
 
 
 def find_braces(piece, comps):
-    """drawn braces and brackets: a component of strokes (no boxes or fills) taller than it is wide and than a line,
+    """drawn braces and brackets: a component of strokes or a filled outline (no boxes) taller than it is wide and than a line,
     with two or more lines of text level with it on one side -> [(component, side)]; side is where the text is
     ('left' of the brace, or 'right' of it)"""
     out = []
     for c in comps:
         b = bbox(c)
-        if any(s.kind in ("rect", "image") or s.fill is not None and s.stroke is None and s.kind != "curve" for s in c):
-            continue
+        if any(s.kind in ("rect", "image") for s in c):
+            continue                                   # (a brace may be drawn as a filled outline, as MathType does)
         h, w = b.y1 - b.y0, max(b.x1 - b.x0, 0.1)
         if h < 2 * w or h < 1.5 * piece.body:
             continue

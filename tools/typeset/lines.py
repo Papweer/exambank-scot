@@ -119,13 +119,17 @@ def overlaps(a0, a1, b0, b1):
     return min(a1, b1) - max(a0, b0) > 0
 
 
-def bar_between(s, b, bars):
-    """a drawn horizontal bar under one chunk and over the other within their x-range: a fraction, not a script"""
+def bar_between(s, b, g, bars):
+    """a drawn horizontal bar between a chunk and the base glyph g it touches, under the chunk's glyphs next to g: a
+    fraction (a numerator or a denominator), not a script. (One chunk may hold all the scripts of a line, MathType
+    writing them as one run: only its glyphs within an em of g count.)"""
     lo, hi = sorted((s.oy, b.oy))
-    return any(bar.x0 <= s.x1 and bar.x1 >= s.x0 and lo < (bar.y0 + bar.y1) / 2 < hi for bar in bars)
+    near = [x for x in s.glyphs if not x.is_space and max(x.x0 - g.x1, g.x0 - x.x1) < g.size] or s.glyphs
+    x0, x1 = min(x.x0 for x in near), max(x.x1 for x in near)
+    return any(bar.x0 <= x1 and bar.x1 >= x0 and lo < (bar.y0 + bar.y1) / 2 < hi for bar in bars)
 
 
-NO_BASE = set("+−-=×÷<>≤≥≈→←↑↓±∝⇒,;:")
+NO_BASE = set("+−-=×÷<>≤≥≈→←↑↓±∝⇒,;:") | set("⎛⎜⎝⎞⎟⎠⎡⎢⎣⎤⎥⎦⎧⎨⎩⎫⎬⎭⎪")   # signs, and the pieces of tall brackets
 
 
 def attach_scripts(chunks, bars, prof):
@@ -159,7 +163,7 @@ def attach_scripts(chunks, bars, prof):
                         continue             # g is not the glyph right before s
                     if side == "pre" and prv is not None and prv.x1 > s.x1:
                         continue
-                    if bar_between(s, b, bars):
+                    if bar_between(s, b, g, bars):
                         continue
                     # the base the script overlaps most (a script of the line below can touch a glyph above)
                     ov = (min(s.bottom, g.bottom) - max(s.top, g.top)) / max(s.bottom - s.top, 0.1)
