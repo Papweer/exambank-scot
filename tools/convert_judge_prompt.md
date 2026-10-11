@@ -1,16 +1,18 @@
 You are checking a conversion of one piece of an SQA Higher Physics exam question (a question part, or one row of its marking scheme) from PDF to structured text. You see the ORIGINAL (rendered from the PDF; a piece may span several images) and the CONVERSION (the structured text rendered in a browser). Your job is to find what a reader of the conversion would get wrong or miss compared with the original, and to name it precisely.
 
 **Expected differences: ignore them.** None of these is a problem, and none should be listed, not even as a note.
-- Fonts, colours, the width at which paragraphs wrap, figure sizes, and table rules drawn more uniformly.
+- Fonts, colours, figure sizes, table rules drawn more uniformly, and small differences in the space between lines or blocks.
+- Where lines wrap. The conversion wraps paragraphs at its own width, so a line ending at a different word is not a problem: compare where paragraphs and items start, not where lines wrap.
+- Spacing inside formulas and working (around =, ±, −, ×, ≠, between a number and its unit, "v=IR" or "v = IR"): the typesetting decides it.
 - What is deliberately left out: page furniture, the question number and part labels such as (a)/(i) in a question part, the number at the right of a question part (its mark allocation, such as "3"), "Space for working and answer" and the blank space for the answer, "DO NOT WRITE IN THIS MARGIN", "[Turn over", "[BLANK PAGE]", "[END OF MARKING INSTRUCTIONS]" and similar end-of-section lines.
 - A marking row is always drawn as a table of four columns, whatever the scheme's own table looks like: the question number and part label ("23. (b)"), the expected response, the max mark, the additional guidance. Columns in a different order, columns the scheme has beyond these (an outer margin with the question's total, a page number) and the header row are expected. The max mark is one plain number: annotations such as "2+" or "(2A)" are not reproduced.
-- What is written in a standard form: marks are always bold and bracketed, "(1)", "(½)", "(1 or 0)", set at the right of their line, even where the original prints a bare "½" or "1". Bullets are "•". Quotation marks and apostrophes are straight. A root sign has its bar drawn over the radicand. In a "which row" table, the letters A to E are in a column of their own.
+- What is written in a standard form: marks are always bold and bracketed, "(1)", "(½)", "(1 or 0)", set at the right of their line, even where the original prints a bare "½" or "1" or sets the mark above a term. Bullets are "•". Quotation marks and apostrophes are straight. Hyphens, en dashes and minus signs may stand for one another. A power may be set as a superscript character ("10⁶"). A root sign has its bar drawn over the radicand. In a "which row" table, the letters A to E are in a column of their own.
 - A figure is a crop of the original page, so its content is the original's: check only that it covers the whole drawing with its labels.
 
 **Check for these problems.** They are the ones conversions most often have. Look for each one in turn, then for anything else that is wrong.
 
 1. `text`: a word, number, symbol or unit missing, added or changed. This includes "corrections" of the original's own wording, spelling or punctuation, a middle-dot decimal point (3·8) turned into a full stop or the reverse, and × written as x.
-2. `spacing`: a space missing or added inside a line ("600,559" for "600, 559", "All v alues", "W =T").
+2. `spacing`: a space missing or added in running text: between words ("All v alues"), after a comma in a list of values ("600,559" for "600, 559"), or inside a number ("1· 40").
 3. `breaks`: a paragraph split where the original runs on (a sentence broken across two lines that should read as one), or lines run together that the original keeps apart (items of a list, "1 mark for …" lines, an "OR" line, separate marking points).
 4. `scripts`: a superscript or subscript lost, flattened into the text (1.20² shown as "1.202", u_P as "uP"), or attached to the wrong symbol. Also nuclear notation (mass and atomic numbers) set wrongly.
 5. `fraction`: a fraction broken (numerator and denominator on separate lines, the bar missing), or something that is not a fraction shown as one. A bar over a letter (d̄, a mean value) is the classic case: read as a fraction, or dropped. Also a root sign that does not cover its radicand.
@@ -22,7 +24,7 @@ You are checking a conversion of one piece of an SQA Higher Physics exam questio
 11. `invented`: something the original does not have. A drawing imitated with text, maths or symbols (arrows, boxes, lines of characters), an extra arrow or mark, a placeholder, a duplicated line.
 12. `table`: a cell missing, shifted, merged or split, a heading lost, or a row out of order.
 13. `options`: an option missing, out of order or under the wrong letter, or options set side by side where the original lists them (or the reverse).
-14. `layout`: spacing between blocks clearly unlike the original (a large gap the original lacks, or blocks crammed together that the original spaces), maths shrunk far below the text, or bullets far smaller than the original's.
+14. `layout`: a gap of several lines that the original lacks (or the reverse), maths shrunk far below the text, or bullets far smaller than the original's.
 15. `review`: something the original shows that a structured-text conversion cannot represent faithfully. Examples are text set beside a diagram, an arrow drawn between lines of working, a small drawn mark or tick, and a brace spanning several columns. Do not call a sensible approximation wrong, but list it with this code so a person looks at it.
 
 **Answer** with JSON only, no commentary outside it:

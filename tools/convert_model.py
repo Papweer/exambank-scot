@@ -540,7 +540,8 @@ def judge(ids, changed_only=False, workers=4):
         by_q.setdefault(qid, {})[key] = v
     total = {}
     for qid, results in by_q.items():
-        verdict = "identical" if all(v and v.get("verdict") == "identical" for v in results.values()) else "differs"
+        verdict = "error" if any(v and v.get("verdict") == "error" for v in results.values()) else \
+            "identical" if all(v and v.get("verdict") == "identical" for v in results.values()) else "differs"
         differences = [f"{k}: {x}" for k, v in results.items() for x in (v or {}).get("differences", [])]
         for v in results.values():
             add_usage(total, (v or {}).get("usage", {}))
@@ -554,7 +555,10 @@ def judge_one(orig_pngs, render_png):
     for png in orig_pngs:
         content.append(image_block(os.path.join(CONVERT_DIR, png)))
     content += [{"type": "text", "text": "CONVERSION:"}, image_block(render_png), {"type": "text", "text": "JSON verdict:"}]
-    got = call_api(JUDGE_PROMPT, content, max_tokens=2000)
+    try:
+        got = call_api(JUDGE_PROMPT, content, max_tokens=2000)
+    except (SystemExit, Exception) as ex:          # one failed call must not lose the run: recorded, judged again later
+        return {"verdict": "error", "differences": [f"judge call failed: {ex}"[:300]], "usage": {}}
     if got is None:
         return None
     text, usage = got
