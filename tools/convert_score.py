@@ -25,7 +25,7 @@ dropped that rule on 2026-10-10); a fix must still be a general rule, never writ
 import argparse, collections, difflib, json, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import load_json
-from convert_common import CONVERT_DIR, bank_ids, tex_letters, canon
+from convert_common import CONVERT_DIR, bank_ids, tex_letters, canon, row_letter_cells
 
 TRUTH_DIR = os.path.join(CONVERT_DIR, "truth")
 STYLES = ("b", "i", "u", "sup", "sub")
@@ -104,10 +104,12 @@ def flatten(blocks, st, kind="p"):
         elif t == "fig":
             st.figs.append((b.get("page"), b.get("box")))
         elif t == "table":
+            letters = {id(c) for c in row_letter_cells(b)}      # their alignment means nothing: not compared
             for row in b.get("rows", []):
                 for cell in row:
                     if cell:
-                        flatten(cell, st, "cell")
+                        flatten([{k: v for k, v in c.items() if k != "align"} if isinstance(c, dict) else c for c in cell]
+                                if id(cell) in letters else cell, st, "cell")
         elif t in ("opts", "list"):
             kind_ = "opt" if t == "opts" else "list"
             for letter, bl in b.get("items", []):

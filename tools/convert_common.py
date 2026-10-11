@@ -356,6 +356,26 @@ def standard_marks_tex(tex):
     return r" \\ ".join(x.strip() for x in out)
 
 
+def row_letter_cells(b):
+    """the row letters of a "which row" table (its top-left corner open: rows[0][0] is None): the first cell of each
+    row below the header -> [cell block lists]"""
+    rows = b.get("rows") or []
+    if b.get("t") != "table" or not rows or not rows[0] or rows[0][0] is not None:
+        return []
+    return [row[0] for row in rows[1:] if row and isinstance(row[0], list)]
+
+
+def plain_row_letters(blocks):
+    """the renderer sets a "which row" table's row letters in a column of their own, always alike: their alignment
+    means nothing, so it is dropped (in place, through nested blocks)"""
+    for b in walk(blocks):
+        for cell in row_letter_cells(b):
+            for c in cell:
+                if isinstance(c, dict):
+                    c.pop("align", None)
+    return blocks
+
+
 def tab_to_stops(blocks):
     """the older layout key "tab" (one distance between even stops) written as "stops" (where each piece after a tab
     starts), in place, through nested blocks"""

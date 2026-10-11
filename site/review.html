@@ -217,9 +217,11 @@ function inner(a, b) {
   } else if (a.t === "table" && a.rows?.length === b.rows?.length && a.rows.every((r, i) => r.length === b.rows[i].length)) {
     a._diff = b._diff = undefined;
     a.rows = a.rows.map(r => [...r]); b.rows = b.rows.map(r => [...r]);
+    const lettered = a.rows[0]?.[0] === null;          // a "which row" table: its row letters' alignment means nothing
+    const plain = cell => cell.map(x => ({ ...x, align: undefined }));
     a.rows.forEach((r, i) => r.forEach((c, j) => {
       const c2 = b.rows[i][j];
-      if (Array.isArray(c) && Array.isArray(c2)) [a.rows[i][j], b.rows[i][j]] = diffBlocks(c, c2);
+      if (Array.isArray(c) && Array.isArray(c2)) [a.rows[i][j], b.rows[i][j]] = lettered && i > 0 && j === 0 ? diffBlocks(plain(c), plain(c2)) : diffBlocks(c, c2);
       else if ((c == null) !== (c2 == null)) { a._diff = b._diff = "chg"; }
     }));
   } else if ((a.t === "opts" || a.t === "list") && a.items?.length === b.items?.length) {

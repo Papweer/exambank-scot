@@ -19,7 +19,7 @@ from urllib.parse import urlparse, parse_qs
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import pymupdf
 from common import ROOT, load_json, save_json, load_pdf
-from convert_common import CONVERT_DIR, bank_ids, banks, load_draft, item_spec
+from convert_common import CONVERT_DIR, bank_ids, banks, load_draft, item_spec, plain_row_letters
 import convert_score
 
 REVIEW_PATH = os.path.join(CONVERT_DIR, "review.json")
@@ -190,11 +190,12 @@ class Handler(SimpleHTTPRequestHandler):
             if kind == "piece":
                 if not isinstance(value, list):
                     return self.send_json({"ok": False, "error": "a piece is a list of blocks"}, 400)
-                t["pieces"].setdefault(name, {})["blocks"] = value
+                t["pieces"].setdefault(name, {})["blocks"] = plain_row_letters(value)
             else:
                 if not isinstance(value, dict) or not {"answer", "guidance"} <= set(value):
                     return self.send_json({"ok": False, "error": "a row is {answer, mark, guidance}"}, 400)
-                t["ms"][name] = {"answer": value["answer"], "mark": value.get("mark"), "guidance": value["guidance"]}
+                t["ms"][name] = {"answer": plain_row_letters(value["answer"]), "mark": value.get("mark"),
+                                 "guidance": plain_row_letters(value["guidance"])}
             t.setdefault("edits", []).append(f"{kind} {name}")
             save_json(os.path.join(TRUTH_DIR, qid + ".json"), t)
             return self.send_json({"ok": True})
