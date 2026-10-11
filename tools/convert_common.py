@@ -368,7 +368,9 @@ def standard_bullets(blocks):
             if re.match(r"[·∙⋅•●][ \t]", r0["s"]):
                 b["runs"] = [{**r0, "s": "•" + r0["s"][1:]}] + b["runs"][1:]
         elif t == "math":
-            b["tex"] = r" \\ ".join(re.sub(r"^\s*(?:\{\\cdot\}|\\cdot\b|·|•)\s*(?=\\ |\\quad|\\text)", r"\\bullet", l)
+            # in the text font, as the paragraphs' bullets (KaTeX's \bullet is a small operator dot), a quad before the item
+            b["tex"] = r" \\ ".join(re.sub(r"^\s*(?:\{\\cdot\}|\\cdot\b|\\bullet|\\text\{[•·]\}|·|•)\s*(?:\\ |\\quad\b)?\s*(?=\S)",
+                                           lambda m: "\\text{•}\\quad ", l)
                                     for l in re.split(r"\s*\\\\\s*", b.get("tex", "")))
         elif t == "brace":
             b["lines"] = standard_bullets(b.get("lines"))

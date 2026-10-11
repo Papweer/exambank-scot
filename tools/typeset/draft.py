@@ -8,7 +8,7 @@ import collections, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import pymupdf
 from common import load_pdf, save_json, load_json, SITE_DIR
-from convert_common import CONVERT_DIR, item_spec, out_path, walk, standard_marks
+from convert_common import CONVERT_DIR, item_spec, out_path, walk, standard_marks, standard_bullets
 from typeset.piece import Piece, PLine
 from typeset.layout import layout, FLOW_TOL, cuts, overlap
 from typeset.lines import page_lines
@@ -597,6 +597,7 @@ def draft_ms_row(spec, name, regions, renderer, fig_dir, flags):
         row[nm] = piece_blocks(sub, renderer, fig_dir, f"ms-{name}" + ("-g" if nm == "guidance" else ""), flags, column=col)
         layers.append(layer_text(sub)); figs.append(" ".join(sub.fig_text))
     row["answer"], row["guidance"] = standard_marks(row["answer"]), standard_marks(row["guidance"])   # bold, bracketed
+    row["answer"], row["guidance"] = standard_bullets(row["answer"]), standard_bullets(row["guidance"])
     # the widths the renderer lays a scheme row out with: the label columns together, the answer, the mark, the guidance
     by_name = {nm: ci for ci, nm in names.items()}
     width = lambda nm: round(xs[by_name[nm] + 1] - xs[by_name[nm]], 1) if nm in by_name else 0
@@ -636,7 +637,7 @@ def draft(qid, renderer=None, write=True):
             out["pieces"][name] = {"blocks": [], "flags": [], "layer": "", "png": [], "heading": True}
             continue
         piece = Piece(spec["paper"], regions, spec).clean()
-        blocks = piece_blocks(piece, renderer, fig_dir, name, flags, mcq=spec["type"] == "mcq")
+        blocks = standard_bullets(piece_blocks(piece, renderer, fig_dir, name, flags, mcq=spec["type"] == "mcq"))
         out["pieces"][name] = {"blocks": blocks, "flags": flags.items, "layer": layer_text(piece), "fig_text": " ".join(piece.fig_text),
                                "png": render_png(spec["paper"], regions, os.path.join(png_dir, name)) if write else [], "regions": regions}
         if not blocks:
