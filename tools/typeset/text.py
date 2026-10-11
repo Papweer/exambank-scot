@@ -187,8 +187,9 @@ def aligned_stop(lines, i, prof):
 
 
 def tab_stops(runs, line, prof):
-    """runs holding tabs (values set apart along the line) -> (runs, the distance between the stops in pt). A tab
-    before a lone mark at the end of the line is a space: the renderer sets marks at the right edge."""
+    """runs holding tabs (pieces set apart along the line: a row of readings, "where:" then a variable) -> (runs,
+    stops): where each piece after a tab starts, in pt from the line's first glyph, as measured. A tab before a lone
+    mark at the end of the line is a space: the renderer sets marks at the right edge."""
     text = "".join(r.get("s", "") for r in runs)
     if "\t" not in text:
         return runs, None
@@ -204,11 +205,12 @@ def tab_stops(runs, line, prof):
             else:
                 out.append(r)
         return [r for r in out if r.get("s", "x") != "" or "tex" in r], None
-    # the stops: where the pieces after each wide gap start, from the first glyph of the line
+    # the pieces: where the glyphs after each wide gap start
     gs = [g for g, lvl in sorted(line.items, key=lambda it: it[0].x0) if not lvl and not g.is_space]
-    starts = [gs[0].x0] + [b.x0 for a, b in zip(gs, gs[1:]) if wide_after(a, b, prof)]
-    diffs = [b - a for a, b in zip(starts, starts[1:])]
-    return runs, round(sorted(diffs)[len(diffs) // 2], 1) if diffs else None
+    starts = [b.x0 for a, b in zip(gs, gs[1:]) if wide_after(a, b, prof)]
+    if len(starts) != text.count("\t"):                    # the tabs and the gaps do not pair up: spaces instead
+        return [{**r, "s": re.sub(r"[ ]*\t[ ]*", " ", r["s"])} if "s" in r else r for r in runs], None
+    return runs, [round(x - gs[0].x0, 1) for x in starts]
 
 
 def words_text(gs, prof):
@@ -473,14 +475,16 @@ def paragraph_blocks(lines, col, prof, under=frozenset(), over=frozenset(), bars
                 break
             runs = join_runs(runs, line_runs(nx, prof, under, over, justified=col.fills(nx, space)))
             j += 1
-        runs, tab = tab_stops(runs, l, prof)
-        if stop:
-            tab = round(stop[1] - l.x0, 1)
+        runs, stops = tab_stops(runs, l, prof)
+        if stop and stops:                              # the gap's stop is where the next line starts, exactly
+            at = stop[0].x0 - l.x0
+            k = min(range(len(stops)), key=lambda k: abs(stops[k] - at))
+            stops[k] = round(stop[1] - l.x0, 1)
         if runs:
             b = {"t": "p", "runs": runs, "_g": geom(lines[i:j])}
-            if tab:
-                b["tab"] = tab
-            al = None if tab else col.align(l, space)          # tab stops are measured from the left
+            if stops:
+                b["stops"] = stops
+            al = None if stops else col.align(l, space)        # tab stops are measured from the left
             if al:
                 b["align"] = al
             else:

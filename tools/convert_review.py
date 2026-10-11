@@ -135,7 +135,9 @@ class Handler(SimpleHTTPRequestHandler):
                     "order": list(spec["pieces"]), "pieces": spec["pieces"], "ms": spec["ms"]}
             mode = q.get("mode", ["truth"])[0]
             t, m = load_truth(qid), load_model_answer(qid) if mode == "model" else None
+            dr = load_draft(qid) if mode == "model" else None    # the draft, to show instead of the model's answer
             return self.send_json({"item": item, "truth": t, "model": m, "differs": differs(t, m) if m else None,
+                                   "draft": dr, "differs_draft": differs(t, dr) if dr else None,
                                    "review": review_of(qid, mode)})
         if u.path == "/api/crop":
             src, page = q["src"][0], int(q["page"][0])

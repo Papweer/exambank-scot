@@ -79,7 +79,7 @@ function styleOf(b, noIndent = false) {
   const k = currentK || PX_PER_PT, parts = [];
   if (b.indent && !noIndent) parts.push(`margin-left:${(b.indent * k).toFixed(1)}px`);
   if (b.gap != null) parts.push(`margin-top:${(b.gap * k).toFixed(1)}px`);
-  if (b.tab) parts.push(`white-space:pre-wrap;tab-size:${(b.tab * k).toFixed(1)}px`);   // values set at even tab stops
+  if (b.tab && !b.stops) parts.push(`white-space:pre-wrap;tab-size:${(b.tab * k).toFixed(1)}px`);   // (older form: even stops)
   return parts.length ? ` style="${parts.join(";")}"` : "";
 }
 
@@ -96,7 +96,23 @@ function paragraphHtml(b) {
   }
   const cls = ["cp", b.align === "center" ? "center" : b.align === "right" ? "right" : "", mark ? "withmark" : ""].filter(Boolean).join(" ");
   const st = styleOf(b);
-  return `<p class="${cls}"${st}><span class="ptext">${runsHtml(runs)}</span>${mark}</p>`;
+  return `<p class="${cls}"${st}><span class="ptext">${b.stops?.length ? stopsHtml(runs, b.stops) : runsHtml(runs)}</span>${mark}</p>`;
+}
+
+/** pieces set apart by tabs, each piece after a tab starting where it was measured (stops: pt from the line's
+ *  start): every piece but the last is an inline box reaching to the next stop (wider content pushes on) */
+function stopsHtml(runs, stops) {
+  const k = currentK || PX_PER_PT, segs = [[]];
+  for (const r of runs) {
+    if (r.s == null || !r.s.includes("\t")) { segs[segs.length - 1].push(r); continue; }
+    r.s.split("\t").forEach((part, n) => { if (n) segs.push([]); if (part) segs[segs.length - 1].push({ ...r, s: part }); });
+  }
+  let at = 0;
+  return segs.map((seg, n) => {
+    if (n >= stops.length) return (n > stops.length ? " " : "") + runsHtml(seg);      // more tabs than stops: a space
+    const w = Math.max(0, stops[n] - at); at = stops[n];
+    return `<span class="tseg" style="display:inline-block;min-width:${(w * k).toFixed(1)}px">${runsHtml(seg)}</span>`;
+  }).join("");
 }
 
 /** the lines of a maths block as KaTeX sees them: split on \\, each with its trailing mark ("(1)", "½", "(1 or 0)")
