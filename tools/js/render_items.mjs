@@ -1,5 +1,7 @@
 // Render converted items (model output, or the draft) to PNG for the judge, and screenshot the review page.
-//   node tools/js/render_items.mjs <id>...          -> tools/convert/render/<id>/<piece>.png (needs the review server)
+//   node tools/js/render_items.mjs <id>...          -> tools/convert/render/<id>/<piece>.png, marking-<row>.png: the
+//                                                     model's answer (--draft: the draft) as the site renders it
+//                                                     (the review page's render view; needs the review server)
 //   node tools/js/render_items.mjs --page <id>      -> tools/convert/render/<id>/review.png (the whole review page)
 // Uses the Playwright installed for the site tests (tests/node_modules).
 import { createRequire } from "node:module";
@@ -15,7 +17,7 @@ const BASE = process.env.REVIEW_URL || "http://localhost:8790";
 
 const args = process.argv.slice(2);
 const pageMode = args.includes("--page");
-const srcDraft = args.includes("--draft") ? "&src=draft" : "";
+const source = args.includes("--draft") ? "draft" : "model";
 const ids = args.filter(a => !a.startsWith("--"));
 
 const browser = await chromium.launch({ channel: "chrome" });
@@ -25,7 +27,7 @@ for (const id of ids) {
   const out = join(root, "tools", "convert", "render", id);
   mkdirSync(out, { recursive: true });
   await page.goto("about:blank");                       // a hash-only change would not reload the page
-  await page.goto(`${BASE}/site/review.html#bank=${id}&id=${id}${srcDraft}`, { waitUntil: "networkidle" });
+  await page.goto(`${BASE}/site/review.html#bank=${id}&id=${id}&render=${source}`, { waitUntil: "networkidle" });
   try {
     await page.waitForSelector("#body .piece", { timeout: 20000 });
   } catch (e) {

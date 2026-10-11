@@ -36,6 +36,7 @@
   .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; align-items: start; }
   .cols.three { grid-template-columns: minmax(0, .8fr) minmax(0, 1fr) minmax(0, 1fr); gap: .8rem; }
   .cols.three .conv { overflow-x: auto; }
+  .cols.single { grid-template-columns: minmax(0, 760px); }
   body.noorig .cols.three { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   body.noorig .cols.three .orig, body.noorig .orighead { display: none; }
   .mconv { background: #fbfbf4; }
@@ -96,6 +97,8 @@ const $ = s => document.querySelector(s);
 let bank = location.hash.match(/bank=(\w+)/)?.[1] || "truth_dev", items = [], cur = 0, data = null;
 // truth: review the truth files; model: the model's answers that differ from the truth, beside it
 let mode = location.hash.includes("mode=model") ? "model" : "truth";
+// render view (tools/js/render_items.mjs, for the judge): every section shows one source alone (model | draft | truth)
+const RENDER = location.hash.match(/render=(model|draft|truth)/)?.[1] || null;
 // the original can be hidden in model mode (h), leaving truth and model side by side; remembered in this browser
 let hideOrig = false;
 try { hideOrig = localStorage.getItem("review-hide-orig") === "1"; } catch (e) {}
@@ -264,6 +267,7 @@ function diffBlocks(T, M) {
 function renderConv(sec) {
   const d = data.item;
   const { kind, name } = sec.dataset;
+  if (RENDER) { paint(sec.querySelector(".conv"), data[RENDER], kind, name); return; }
   // model mode: both sides annotated with their differences
   let marked = null;
   if (mode === "model" && other()) {
@@ -279,17 +283,21 @@ function renderConv(sec) {
   }
   for (const [cls, src0, n] of [[".conv:not(.mconv)", data.truth, 0], [".mconv", other(), 1]]) {
     const conv = sec.querySelector(cls);
-    if (!conv) continue;
-    const src = marked ? marked[n] : src0;
-    if (kind === "piece") conv.innerHTML = blocksHtml(src?.pieces?.[name]?.blocks ?? [], ctxFor(d.paper));
-    else {
-      const row = src?.ms?.[name] ? { ...src.ms[name] } : { answer: [], guidance: [], mark: null };
-      if (!Array.isArray(row.colw) || row.colw.length !== 4) delete row.colw;     // [labels, answer, mark, guidance] only
-      conv.innerHTML = msRowHtml(row, ctxFor(d.ms_paper), msLabel(d, name), sec.dataset.header === "1");
-    }
-    hydrateSvgs(conv); fitMath(conv);
+    if (conv) paint(conv, marked ? marked[n] : src0, kind, name);
   }
 }
+/** one converted column: a piece's blocks, or a marking row, of `src` (truth, model or draft) */
+function paint(conv, src, kind, name) {
+  const d = data.item;
+  if (kind === "piece") conv.innerHTML = blocksHtml(src?.pieces?.[name]?.blocks ?? [], ctxFor(d.paper));
+  else {
+    const row = src?.ms?.[name] ? { ...src.ms[name] } : { answer: [], guidance: [], mark: null };
+    if (!Array.isArray(row.colw) || row.colw.length !== 4) delete row.colw;     // [labels, answer, mark, guidance] only
+    conv.innerHTML = msRowHtml(row, ctxFor(d.ms_paper), msLabel(d, name), headerRow(conv));
+  }
+  hydrateSvgs(conv); fitMath(conv);
+}
+const headerRow = conv => conv.closest("section")?.dataset.header === "1";
 function value(sec) {
   const t = data.truth, { kind, name } = sec.dataset;
   return kind === "piece" ? (t.pieces[name]?.blocks ?? []) : pick(t.ms[name]);
@@ -324,8 +332,8 @@ async function show(keepScroll = false) {
   const it = items[cur];
   if (!it) return;
   const scrollY = window.scrollY;
-  location.hash = `bank=${bank}&id=${it.id}${mode === "model" ? "&mode=model" : ""}`;
-  data = await (await fetch(`/api/item/${it.id}?mode=${mode}`)).json();
+  location.hash = `bank=${bank}&id=${it.id}${mode === "model" ? "&mode=model" : ""}${RENDER ? "&render=" + RENDER : ""}`;
+  data = await (await fetch(`/api/item/${it.id}?mode=${RENDER ? "model" : mode}`)).json();
   const diff = (showDraft ? data.differs_draft : data.differs) || { pieces: [], ms: [] };
   const d = data.item, t = data.truth;
   $("#title").textContent = it.id;
@@ -340,6 +348,7 @@ async function show(keepScroll = false) {
   // model mode: a piece or row the model got right folds to its heading; one that differs shows original, truth, model
   const section = (kind, name, regions, pdf, header) => {
     const label = kind === "ms" ? `marking ${esc(name)}` : esc(name);
+    if (RENDER) return `<section class="piece${kind === "ms" ? " ms" : ""}" data-kind="${kind}" data-name="${esc(name)}" data-header="${header ? 1 : 0}"><h2>${label}</h2><div class="cols single"><div class="conv"></div></div></section>`;
     const same = mode === "model" && !(kind === "ms" ? diff.ms : diff.pieces).includes(name);
     if (same) return `<section class="piece folded"><h2>${label} <span class="muted">same as the truth</span></h2></section>`;
     const three = mode === "model";
@@ -358,7 +367,7 @@ async function show(keepScroll = false) {
     firstRow = false;
   }
   $("#body").innerHTML = html;
-  document.querySelectorAll("section.piece[data-kind]").forEach(sec => { renderConv(sec); sec.querySelector(".edit").addEventListener("click", () => openEditor(sec)); });
+  document.querySelectorAll("section.piece[data-kind]").forEach(sec => { renderConv(sec); sec.querySelector(".edit")?.addEventListener("click", () => openEditor(sec)); });
   window.scrollTo(0, keepScroll ? scrollY : 0);
 }
 async function setStatus(status) {
