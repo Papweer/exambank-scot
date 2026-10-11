@@ -209,8 +209,9 @@ export function msRowHtml(row, ctx = {}, label = "", withHeader = true) {
   const total = colw.reduce((a, c) => a + c, 0);
   const cols = `<colgroup>${colw.map(w => `<col style="width:${(100 * w / total).toFixed(2)}%">`).join("")}</colgroup>`;
   const head = withHeader ? `<thead><tr><th>Question</th><th>Expected response</th><th>Max mark</th><th>Additional guidance</th></tr></thead>` : "";
-  return `<table class="mstable${withHeader ? "" : " cont"}" style="width:${(total * k).toFixed(1)}px;max-width:100%">${cols}${head}
-    <tbody><tr><td class="mslab">${esc(label)}</td><td>${blocksHtml(row.answer, ctx)}</td><td class="msmark${row._dmark ? " dmark" : ""}">${row.mark ?? ""}</td><td>${blocksHtml(row.guidance, ctx)}</td></tr></tbody></table>`;
+  // laid out at its true width; fitMath zooms the whole row down when its column is narrower (see fitRows)
+  return `<div class="msfit"><table class="mstable${withHeader ? "" : " cont"}" style="width:${(total * k).toFixed(1)}px">${cols}${head}
+    <tbody><tr><td class="mslab">${esc(label)}</td><td>${blocksHtml(row.answer, ctx)}</td><td class="msmark${row._dmark ? " dmark" : ""}">${row.mark ?? ""}</td><td>${blocksHtml(row.guidance, ctx)}</td></tr></tbody></table></div>`;
 }
 
 /** the path of a brace of width w and height h, straight with bent ends and a tip in the middle (as the papers draw them) */
@@ -245,10 +246,23 @@ function fitGlyphs(root) {
   }
 }
 
-/** shrink maths lines that are wider than their column (KaTeX does not wrap), then size the braces and parentheses:
- *  call after the blocks are in the DOM */
+/** a marking row wider than its column is scaled as a whole (widths, indents, tab stops and text together, as if
+ *  zooming out on the page), so nothing inside it is squeezed out of proportion */
+function fitRows(root) {
+  for (const wrap of root.querySelectorAll(".msfit")) {
+    const table = wrap.querySelector("table");
+    if (!table) continue;
+    table.style.zoom = "";
+    const avail = wrap.clientWidth, need = table.offsetWidth;
+    if (avail > 0 && need > avail) table.style.zoom = (avail / need).toFixed(4);
+  }
+}
+
+/** scale marking rows to their columns, shrink maths lines that are still wider than their column (KaTeX does not
+ *  wrap), then size the braces and parentheses: call after the blocks are in the DOM */
 export function fitMath(root = document) {
   const fit = () => {
+    fitRows(root);
     const groups = new Map();                                       // one factor per cell / part body: its maths stays in step
     for (const block of root.querySelectorAll(".cmath")) {
       const key = block.closest("td, .qt-body, .conv") || block;
@@ -326,6 +340,7 @@ export const CONTENT_CSS = `
 .copts li { display: flex; gap: 1.4em; margin: 0 0 .4em; }
 .copts .letter { flex: 0 0 1em; }
 .copts .cp { margin: 0; }
+.msfit { width: 100%; overflow: hidden; }
 .mstable { border-collapse: collapse; table-layout: fixed; font-size: 0.9em; margin: .2em 0 .6em; }
 .mstable.cont { margin-top: -.6em; border-top: none; }
 .mstable.cont td { border-top: none; }
