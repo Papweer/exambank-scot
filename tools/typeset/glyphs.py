@@ -1,6 +1,6 @@
 """A page's raw material, read once: every visible glyph with its exact geometry, font and place in the content stream,
 and every drawing split into its segments. The bottom layer of the draft (docs/draft_redesign.md)."""
-import os, sys
+import collections, os, sys
 from functools import lru_cache
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import pymupdf
@@ -122,9 +122,11 @@ def read_page(src, page_no):
                 continue
             if c in "\t\n\r":
                 c = " "
-            for k, cc in enumerate(canon(c)):            # a ligature becomes its letters, sharing the advance
+            # dot-like glyphs (·, ∙, ⋅, •, ●) are told apart by where they stand: see below
+            cs = "•" if c in "\u2022\u25cf" else canon(c)
+            for k, cc in enumerate(cs):                  # a ligature becomes its letters, sharing the advance
                 g = Glyph()
-                w = (bbox[2] - bbox[0]) / max(len(canon(c)), 1)
+                w = (bbox[2] - bbox[0]) / max(len(cs), 1)
                 g.c = cc
                 g.x0, g.x1 = bbox[0] + k * w, bbox[0] + (k + 1) * w
                 g.ox, g.oy = origin
@@ -146,7 +148,28 @@ def read_page(src, page_no):
                         h.x0, h.x1 = x0 + k2 * step, x0 + (k2 + 1) * step
                 n += 1
                 glyphs.append(g)
+    bullets_and_points(glyphs)
     return glyphs, read_shapes(page, page_no)
+
+
+def bullets_and_points(glyphs):
+    """a dot-like glyph (the papers use ·, ∙, ⋅, • and ● for both) is a decimal point between two digits, and a
+    bullet where it starts a line or an item: nothing just before it on its baseline and a space after it"""
+    rows = collections.defaultdict(list)
+    for g in glyphs:
+        if not g.is_space and not g.rot:
+            rows[round(g.oy)].append(g)
+    for g in glyphs:
+        if g.c not in "·•" or g.rot:
+            continue
+        row = [h for k in (round(g.oy) - 1, round(g.oy), round(g.oy) + 1) for h in rows.get(k, ())
+               if h is not g and abs(h.oy - g.oy) < 0.3 * g.size]
+        before = [h for h in row if h.x1 <= g.x0 + 0.5 and g.x0 - h.x1 <= 2 * g.space]
+        after = [h for h in row if h.x0 >= g.x1 - 0.5 and h.x0 - g.x1 <= 2 * g.space]
+        if any(h.c.isdigit() and g.x0 - h.x1 <= g.space for h in before) and any(h.c.isdigit() and h.x0 - g.x1 <= g.space for h in after):
+            g.c = "·"
+        elif not before and not any(h.x0 - g.x1 < 0.5 * g.space for h in after):
+            g.c = "•"
 
 
 def read_shapes(page, page_no):

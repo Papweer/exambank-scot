@@ -354,6 +354,33 @@ def standard_marks_tex(tex):
     return r" \\ ".join(x.strip() for x in out)
 
 
+def standard_bullets(blocks):
+    """a dot that starts a paragraph or a line of maths, a space after it, is a bullet (•), never a decimal point:
+    blocks with their bullets written so (the draft reads them so; a model answer may carry the middle dot)"""
+    out = []
+    for b in blocks or []:
+        if not isinstance(b, dict):
+            out.append(b); continue
+        b = dict(b)
+        t = b.get("t")
+        if t == "p" and b.get("runs") and "s" in b["runs"][0]:
+            r0 = b["runs"][0]
+            if re.match(r"[·∙⋅•●][ \t]", r0["s"]):
+                b["runs"] = [{**r0, "s": "•" + r0["s"][1:]}] + b["runs"][1:]
+        elif t == "math":
+            b["tex"] = r" \\ ".join(re.sub(r"^\s*(?:\{\\cdot\}|\\cdot\b|·|•)\s*(?=\\ |\\quad|\\text)", r"\\bullet", l)
+                                    for l in re.split(r"\s*\\\\\s*", b.get("tex", "")))
+        elif t == "brace":
+            b["lines"] = standard_bullets(b.get("lines"))
+            b["label"] = standard_bullets(b.get("label"))
+        elif t == "table":
+            b["rows"] = [[None if c is None else standard_bullets(c) for c in row] for row in b.get("rows", [])]
+        elif t in ("opts", "list"):
+            b["items"] = [[l, standard_bullets(bl)] for l, bl in b.get("items", [])]
+        out.append(b)
+    return out
+
+
 def standard_marks(blocks):
     """a marking row's blocks (answer or guidance) with every mark bold and bracketed"""
     out = []

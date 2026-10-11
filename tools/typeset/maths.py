@@ -12,7 +12,7 @@ import os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 SYMBOL_TEX = {"×": r"\times", "→": r"\rightarrow", "≈": r"\approx", "≤": r"\le", "≥": r"\ge", "±": r"\pm", "∝": r"\propto",
-              "·": r"{\cdot}", "−": "-", "∞": r"\infty", "√": r"\surd", "°": r"^{\circ}", "Δ": r"\Delta", "⇒": r"\Rightarrow",
+              "·": r"{\cdot}", "•": r"\bullet", "−": "-", "∞": r"\infty", "√": r"\surd", "°": r"^{\circ}", "Δ": r"\Delta", "⇒": r"\Rightarrow",
               "∑": r"\sum", "∫": r"\int", "≠": r"\ne", "÷": r"\div", "∴": r"\therefore", "′": "'", "%": r"\%",
               "{": r"\{", "}": r"\}", "&": r"\&", "#": r"\#", "_": r"\_", "^": r"\hat{}", "~": r"\sim", "∼": r"\sim"}
 GREEK = {"α": "alpha", "β": "beta", "γ": "gamma", "δ": "delta", "ε": "varepsilon", "θ": "theta", "λ": "lambda", "μ": "mu",
