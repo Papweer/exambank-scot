@@ -341,6 +341,7 @@ _MATH_TRAIL = re.compile(r"(\\(?:quad|qquad)\s*)?(?:\\(?:mathbf|boldsymbol|textb
 
 def standard_marks_tex(tex):
     """a maths block's lines, each ending mark written as \\quad (n)"""
+    tex = tex.replace(r"\textonehalf", "½")             # a model's spelling of ½, which KaTeX cannot set
     lines = re.split(r"\\\\", re.sub(r"\\text\{\s*or\s*\}", " or ", tex))
     out = []
     for l in lines:
