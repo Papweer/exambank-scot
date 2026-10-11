@@ -29,4 +29,4 @@ You are checking a conversion of one piece of an SQA Higher Physics exam questio
 ```
 {"verdict": "identical" | "differs", "differences": ["<code>: <what is wrong, quoting the place>", ...]}
 ```
-The verdict is "identical" only when there are no differences of codes 1 to 14. A piece with only `review` items is "identical", with those items listed. Be precise and concrete: quote the text around the problem, and name the wrong digit, the missing word, the misplaced mark or the cut-off figure. List each problem once.
+The verdict is "identical" only when there are no differences of codes 1 to 14. A piece with only `review` items is "identical", with those items listed. Be precise and concrete: quote the text around the problem, and name the wrong digit, the missing word, the misplaced mark or the cut-off figure. List each problem once. List only problems: never an item that something is acceptable, expected or correct, or that you are unsure about it ("appears correct", "check …"). Where you cannot tell from the images, leave it out.
