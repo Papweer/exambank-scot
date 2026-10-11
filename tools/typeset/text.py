@@ -327,7 +327,7 @@ class Column:
 
     def fills(self, line, space):
         """a justified line: it runs from the column's left edge to its right edge (its wide gaps are spacing)"""
-        return abs(line.x0 - self.left) <= space and self.right - line.x1 <= space
+        return abs(line.x0 - self.left) <= space and self.wrap - line.x1 <= space      # (the column's own edge)
 
     def indent(self, line, space):
         d = line.x0 - self.left
@@ -347,19 +347,33 @@ def first_word_width(line, prof):
     return end - w0
 
 
+# words that never end a phrase: a line ending with one goes on in the next
+LEADING_WORDS = {"a", "an", "the", "of", "to", "and", "or", "but", "with", "in", "on", "at", "for", "by", "from", "as", "into",
+                 "than", "that", "is", "are", "be", "was", "were", "its", "their", "this", "these", "which", "between"}
+
+
 def forced_break(prev, line, col, prof):
     """the line wrapped: its first word would not have fitted at the end of the previous line. Where a column's
     edge lies is only known to within an em (cells are padded unevenly, ragged text stops short of its box), so
     within an em of it the text decides: a line ending a sentence before one starting a new one (a capital, a
-    digit, a bullet) ends its paragraph; otherwise the line wrapped"""
+    digit, a bullet) ends its paragraph; otherwise the line wrapped. Short of that, a line ending mid-sentence
+    before one in lower case still goes on."""
     sp = prev.glyphs[-1].space if prev.glyphs else 3
     need = core_x1(prev) + sp + first_word_width(line, prof)
     em = prev.size
     if need > col.wrap + em:
         return True
+    ends = re.search(r"[.:;?!)]\s*$", prev.text)
     if need < col.wrap - em:
-        return False
-    return not (re.search(r"[.:;?!)]\s*$", prev.text) and re.match(r"\s*[A-Z0-9•·(]", line.text))
+        # it would have fitted, yet a line that cannot end there goes on: it ends with a word that leads into more
+        # ("… implication of | k = gradient", "… v and | u must …"), or the next begins "and …" (the edge is not
+        # where it was measured, or the next words are set as one). A line ending a phrase before one in lower case
+        # is not enough: the schemes list items so ("… on a diagram | or state 16° …").
+        last = re.search(r"([A-Za-z]+)\s*$", prev.text)
+        alone = len(prev.text.split()) < 2                  # "OR" on a line of its own is an item, not a lead-in
+        return not ends and not alone and ((last is not None and last.group(1).lower() in LEADING_WORDS)
+                             or re.match(r"\s*and\b", line.text) is not None)
+    return not (ends and re.match(r"\s*[A-Z0-9•·(]", line.text))
 
 
 def tabbed(runs):
@@ -471,7 +485,10 @@ def paragraph_blocks(lines, col, prof, under=frozenset(), over=frozenset(), bars
                 break
             if core_x1(pv) < pv.x1:
                 break                                  # a marking point ends with its mark
-            if col.align(pv, space) or col.align(nx, space):
+            # a centred line beside a left one ends the paragraph; a wrapped centred heading goes on, and a line that
+            # fills the column ("Wavelength" across its cell) goes with either
+            full = lambda x: x.x0 - col.left <= space and col.right - core_x1(x) <= space
+            if col.align(pv, space) != col.align(nx, space) and not full(pv) and not full(nx):
                 break
             runs = join_runs(runs, line_runs(nx, prof, under, over, justified=col.fills(nx, space)))
             j += 1
