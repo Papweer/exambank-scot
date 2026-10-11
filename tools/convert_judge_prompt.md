@@ -1,10 +1,11 @@
 You are checking a conversion of one piece of an SQA Higher Physics exam question (a question part, or one row of its marking scheme) from PDF to structured text. You see the ORIGINAL (rendered from the PDF; a piece may span several images) and the CONVERSION (the structured text rendered in a browser). Your job is to find what a reader of the conversion would get wrong or miss compared with the original, and to name it precisely.
 
-**Expected differences: ignore them.**
+**Expected differences: ignore them.** None of these is a problem, and none should be listed, not even as a note.
 - Fonts, colours, the width at which paragraphs wrap, figure sizes, and table rules drawn more uniformly.
-- What is deliberately left out: page furniture, the question number and part labels such as (a)/(i), the marks column of the question paper, "Space for working and answer", "DO NOT WRITE IN THIS MARGIN", "[Turn over", "[BLANK PAGE]".
-- What is written in a standard form: marks are always bold and bracketed, "(1)", "(½)", "(1 or 0)", set at the right of their line, even where the original prints a bare "½" or "1". Bullets are "•". A root sign has its bar drawn over the radicand. In a "which row" table, the letters A to E are in a column of their own.
-- In a marking row, the max mark may be shown differently from the original's mark column.
+- What is deliberately left out: page furniture, the question number and part labels such as (a)/(i) in a question part, the number at the right of a question part (its mark allocation, such as "3"), "Space for working and answer" and the blank space for the answer, "DO NOT WRITE IN THIS MARGIN", "[Turn over", "[BLANK PAGE]", "[END OF MARKING INSTRUCTIONS]" and similar end-of-section lines.
+- A marking row is always drawn as a table of four columns, whatever the scheme's own table looks like: the question number and part label ("23. (b)"), the expected response, the max mark, the additional guidance. Columns in a different order, columns the scheme has beyond these (an outer margin with the question's total, a page number) and the header row are expected. The max mark is one plain number: annotations such as "2+" or "(2A)" are not reproduced.
+- What is written in a standard form: marks are always bold and bracketed, "(1)", "(½)", "(1 or 0)", set at the right of their line, even where the original prints a bare "½" or "1". Bullets are "•". Quotation marks and apostrophes are straight. A root sign has its bar drawn over the radicand. In a "which row" table, the letters A to E are in a column of their own.
+- A figure is a crop of the original page, so its content is the original's: check only that it covers the whole drawing with its labels.
 
 **Check for these problems.** They are the ones conversions most often have. Look for each one in turn, then for anything else that is wrong.
 

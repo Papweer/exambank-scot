@@ -37,6 +37,7 @@
   .cols.three { grid-template-columns: minmax(0, .8fr) minmax(0, 1fr) minmax(0, 1fr); gap: .8rem; }
   .cols.three .conv { overflow-x: auto; }
   .cols.single { grid-template-columns: minmax(0, 760px); }
+  body.render .conv img.crop { outline: none; }        /* the render view shows figures as the site does */
   body.noorig .cols.three { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   body.noorig .cols.three .orig, body.noorig .orighead { display: none; }
   .mconv { background: #fbfbf4; }
@@ -99,6 +100,7 @@ let bank = location.hash.match(/bank=(\w+)/)?.[1] || "truth_dev", items = [], cu
 let mode = location.hash.includes("mode=model") ? "model" : "truth";
 // render view (tools/js/render_items.mjs, for the judge): every section shows one source alone (model | draft | truth)
 const RENDER = location.hash.match(/render=(model|draft|truth)/)?.[1] || null;
+if (RENDER) document.body.classList.add("render");
 // the original can be hidden in model mode (h), leaving truth and model side by side; remembered in this browser
 let hideOrig = false;
 try { hideOrig = localStorage.getItem("review-hide-orig") === "1"; } catch (e) {}
