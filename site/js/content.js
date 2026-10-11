@@ -340,7 +340,7 @@ export const CONTENT_CSS = `
 .copts li { display: flex; gap: 1.4em; margin: 0 0 .4em; }
 .copts .letter { flex: 0 0 1em; }
 .copts .cp { margin: 0; }
-.msfit { width: 100%; overflow: hidden; }
+.msfit { width: 100%; }   /* (no overflow clipping: a collapsed border reaches half outside the table) */
 .mstable { border-collapse: collapse; table-layout: fixed; font-size: 0.9em; margin: .2em 0 .6em; }
 .mstable.cont { margin-top: -.6em; border-top: none; }
 .mstable.cont td { border-top: none; }
