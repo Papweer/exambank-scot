@@ -64,7 +64,7 @@ def tokens(glyphs, prof, base_fam):
         if rest:
             out.append(tokens(rest, prof, base_fam))
         return "".join(out)
-    out, word, prev = [], [], None
+    out, word, prev, last = [], [], None, None          # last: the last glyph that is not a space
     def flush():
         if not word:
             return
@@ -87,12 +87,14 @@ def tokens(glyphs, prof, base_fam):
                 flush(); out.append(r"\quad ")
             elif gap >= prof["word_gap"] * prev.space and prev.c not in BINARY and g.c not in BINARY:
                 flush(); out.append(r"\ ")
+        elif last is not None and out and out[-1] == r"\ " and g.x0 - last.x1 > prof["word_high"] * last.space:
+            out[-1] = r"\quad "                         # a space glyph, then more white: set apart (a mark: "2as    ½")
         if g.c.isalpha() and g.c.isascii() and not g.italic:
             word.append(g)
         else:
             flush()
             out.append(g.c if g.c.isalnum() and g.c.isascii() else tex_char(g.c))
-        prev = g
+        prev = last = g
     flush()
     tex = "".join(out)
     return re.sub(r"(\\ )+$", "", re.sub(r"^(\\ )+", "", tex))

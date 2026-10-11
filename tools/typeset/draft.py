@@ -542,8 +542,31 @@ def strip_row_labels(lines, letter=None):
     rest = [l for l in lines if l not in labels]
     if not rest:
         return lines
-    margin = min(l.x0 for l in rest)
-    return [l for l in lines if not (l in labels and (l.x1 <= margin or l.x0 <= margin))]
+    # where the column's text starts: the lines that do not begin with a label set apart from their text
+    head = {id(l): lead_label(l) for l in rest}
+    margin = min((l.x0 for l in rest if head[id(l)] is None), default=min(l.x0 for l in rest))
+    out = []
+    for l in lines:
+        if l in labels and (l.x1 <= margin or l.x0 <= margin):
+            continue
+        cut = head.get(id(l))
+        if cut is not None and cut[1] <= margin:
+            # the question number or a label at the start of a line, left of where the text starts ("23.  v² = …")
+            l = PLine([(g, lvl) for g, lvl in l.items if g.x0 >= cut[0]], l.oy, l.size, l.page, l.region)
+        out.append(l)
+    return out
+
+
+def lead_label(l):
+    """a label at the start of a line, set apart from the text after it by more than a space -> (where that text
+    starts, where the label ends), else None"""
+    base = [g for g, lvl in sorted(l.items, key=lambda it: it[0].x0) if not lvl and not g.is_space]
+    for k in range(1, len(base)):
+        a, b = base[k - 1], base[k]
+        if b.x0 - a.x1 > 2 * a.space:
+            text = "".join(g.c for g in base[:k])
+            return (b.x0 - 0.5, a.x1) if LABEL_TEXT.match(text) else None
+    return None
 
 
 def draft_ms_row(spec, name, regions, renderer, fig_dir, flags):
