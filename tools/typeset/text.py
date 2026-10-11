@@ -347,33 +347,22 @@ def first_word_width(line, prof):
     return end - w0
 
 
-# words that never end a phrase: a line ending with one goes on in the next
-LEADING_WORDS = {"a", "an", "the", "of", "to", "and", "or", "but", "with", "in", "on", "at", "for", "by", "from", "as", "into",
-                 "than", "that", "is", "are", "be", "was", "were", "its", "their", "this", "these", "which", "between"}
+def wrap_need(prev, line, prof):
+    """where the next line's first word would have ended on the previous line"""
+    sp = prev.glyphs[-1].space if prev.glyphs else 3
+    return core_x1(prev) + sp + first_word_width(line, prof)
 
 
 def forced_break(prev, line, col, prof):
-    """the line wrapped: its first word would not have fitted at the end of the previous line. Where a column's
-    edge lies is only known to within an em (cells are padded unevenly, ragged text stops short of its box), so
-    within an em of it the text decides: a line ending a sentence before one starting a new one (a capital, a
-    digit, a bullet) ends its paragraph; otherwise the line wrapped. Short of that, a line ending mid-sentence
-    before one in lower case still goes on."""
-    sp = prev.glyphs[-1].space if prev.glyphs else 3
-    need = core_x1(prev) + sp + first_word_width(line, prof)
-    em = prev.size
-    if need > col.wrap + em:
-        return True
-    ends = re.search(r"[.:;?!)]\s*$", prev.text)
-    if need < col.wrap - em:
-        # it would have fitted, yet a line that cannot end there goes on: it ends with a word that leads into more
-        # ("… implication of | k = gradient", "… v and | u must …"), or the next begins "and …" (the edge is not
-        # where it was measured, or the next words are set as one). A line ending a phrase before one in lower case
-        # is not enough: the schemes list items so ("… on a diagram | or state 16° …").
-        last = re.search(r"([A-Za-z]+)\s*$", prev.text)
-        alone = len(prev.text.split()) < 2                  # "OR" on a line of its own is an item, not a lead-in
-        return not ends and not alone and ((last is not None and last.group(1).lower() in LEADING_WORDS)
-                             or re.match(r"\s*and\b", line.text) is not None)
-    return not (ends and re.match(r"\s*[A-Z0-9•·(]", line.text))
+    """the line wrapped: its first word would not have fitted at the end of the previous line (geometry only;
+    whether the words read on is left to the model pass: see doubtful)"""
+    return wrap_need(prev, line, prof) > col.wrap
+
+
+def doubtful(prev, line, col, prof):
+    """a column's edge is only known to within an em (cells are padded unevenly, ragged text stops short of its
+    box): a line whose next word lands that close to it may have wrapped or ended its paragraph"""
+    return abs(wrap_need(prev, line, prof) - col.wrap) <= prev.size
 
 
 def tabbed(runs):
@@ -431,7 +420,7 @@ def strip_geom(blocks):
     for b in blocks or []:
         if not isinstance(b, dict):
             continue
-        b.pop("_g", None)
+        b.pop("_g", None); b.pop("_doubt", None)
         for _, bl in b.get("items", []) if b.get("t") in ("opts", "list") else []:
             strip_geom(bl)
         if b.get("t") == "brace":
@@ -477,10 +466,13 @@ def paragraph_blocks(lines, col, prof, under=frozenset(), over=frozenset(), bars
         stop = aligned_stop(lines, i, prof)
         runs = line_runs(l, prof, under, over, {id(stop[0])} if stop else frozenset(), justified=col.fills(l, space))
         j = i + 1
+        doubts = []                                     # line ends the geometry could not settle (flagged for the model)
         while j < len(lines):
             nx, pv = lines[j], lines[j - 1]
             if nx.oy - pv.oy > cut or nx.page != pv.page or mathy[j]:
                 break
+            if doubtful(pv, nx, col, prof) and not (tabbed(runs) and not hanging(runs, l, nx, space)):
+                doubts.append(f"{pv.text.strip()[-30:]!r} / {nx.text.strip()[:20]!r}")
             if not forced_break(pv, nx, col, prof) or (tabbed(runs) and not hanging(runs, l, nx, space)):
                 break
             if core_x1(pv) < pv.x1:
@@ -499,6 +491,8 @@ def paragraph_blocks(lines, col, prof, under=frozenset(), over=frozenset(), bars
             stops[k] = round(stop[1] - l.x0, 1)
         if runs:
             b = {"t": "p", "runs": runs, "_g": geom(lines[i:j])}
+            if doubts:
+                b["_doubt"] = doubts
             if stops:
                 b["stops"] = stops
             al = None if stops else col.align(l, space)        # tab stops are measured from the left

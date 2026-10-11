@@ -284,7 +284,11 @@ def piece_blocks(piece, renderer, fig_dir, name, flags, mcq=False, column=None):
             blocks.append({"t": "opts", "items": items, **opts_layout([(l.x0, l.oy) for l, _ in it]),
                            "_g": T.box_geom(first.page, first.region, top, bottom)})
     flush()
-    return T.assign_gaps(merge_opts(blocks), piece)
+    blocks = merge_opts(blocks)
+    doubts = [d for b in walk(blocks) for d in b.get("_doubt", [])]
+    if doubts:
+        flags.add("line-break", "a line ending near the column's edge: wrapped (one paragraph) or a new line? " + "; ".join(doubts))
+    return T.assign_gaps(blocks, piece)
 
 
 def comp_page(members):
