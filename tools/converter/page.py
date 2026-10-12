@@ -1,0 +1,188 @@
+"""A page's raw material, read once and cached: every visible glyph, every drawing, every picture.
+
+  pages(src) -> [Page], cached in courses/<course>/cache/convert/pages/<src>.json.gz (rebuilt when the PDF, the glyph
+  names or VERSION change)
+
+A glyph is a dict: c (the character: Symbol encodings mapped, unnamed glyphs named by names.py, U+FFFD when nothing
+could name it), f (font name), sz (size), b, i (bold, italic: from the font flags, or a name that says so), col (colour
+as "#rrggbb", None for black), dir ([cos, sin] of its direction), x, y (origin), bb (box), sq (the span's place in the
+content stream), n (the glyph's order on the page).
+A drawing: k ("h" or "v" for a straight horizontal or vertical rule or thin box, "shape" otherwise), r (box), fill,
+stroke (colours or None), w (line width), items (["l", x0, y0, x1, y1], ["re", x0, y0, x1, y1], ["c", 8 numbers],
+["qu", 8 numbers]), sq.
+A picture: r (box), xref, digest, px ([width, height] in pixels).
+Coordinates are PDF points rounded to 0.01.
+"""
+import gzip, hashlib, json, os
+import pymupdf
+from common import COURSE_DIR, pdf_path
+from converter import names
+from converter.symbols import symbol_char, is_symbol_font, is_unnamed, dingbat_char
+
+VERSION = 5
+CACHE_DIR = os.path.join(COURSE_DIR, "cache", "convert", "pages")
+RULE = 2.5        # a box thinner than this is a rule
+STRAIGHT = 0.6    # a line whose ends differ by less than this in x (or y) is vertical (or horizontal)
+FLAG_ITALIC, FLAG_BOLD = 2, 16
+NEAR_BLACK = 0x40  # InDesign's rich black (#231f20) is black
+DOUBLE = 0.6       # pt: a second copy of a glyph closer than this is a fake bold
+
+
+def r2(v):
+    return round(float(v), 2)
+
+
+def hexcol(c):
+    if c is None:
+        return None
+    if isinstance(c, (int, float)):
+        c = (c, c, c)
+    if len(c) == 1:
+        c = (c[0], c[0], c[0])
+    if len(c) == 4:                                   # CMYK
+        k = c[3]; c = tuple((1 - min(1, v + k)) for v in c[:3])
+    rgb = tuple(max(0, min(255, round(v * 255))) for v in c[:3])
+    return None if max(rgb) <= NEAR_BLACK else "#%02x%02x%02x" % rgb
+
+
+def _glyphs(page, named):
+    out, n = [], 0
+    for span in page.get_texttrace():
+        if span.get("type") == 3 or span.get("opacity", 1) == 0:
+            continue
+        font, flags = span["font"], span.get("flags", 0)
+        low = font.lower()
+        bold = bool(flags & FLAG_BOLD) or "bold" in low
+        italic = bool(flags & FLAG_ITALIC) or "italic" in low or "oblique" in low
+        col = hexcol(span.get("color"))
+        d = [r2(span["dir"][0]), r2(span["dir"][1])]
+        for u, _gid, (ox, oy), bb in span["chars"]:
+            ch = chr(u)
+            c = dingbat_char(ch, font) or symbol_char(ch, is_symbol_font(font))
+            if c is None or is_unnamed(c):
+                c = named.get((page.number, r2(ox), r2(oy)), "�")
+            out.append({"c": c, "f": font, "sz": r2(span["size"]), "b": bold, "i": italic, "col": col, "dir": d,
+                        "x": r2(ox), "y": r2(oy), "bb": [r2(v) for v in bb], "sq": span["seqno"], "n": n})
+            n += 1
+    return _undouble(_settle_case(out))
+
+
+def _settle_case(glyphs):
+    """a glyph named with two letters drawn alike ("Il") takes the small one beside a small letter, else the capital"""
+    for g in glyphs:
+        if len(g["c"]) == 2:
+            near = [h["c"] for h in glyphs if h is not g and len(h["c"]) == 1 and abs(h["y"] - g["y"]) < 0.5
+                    and min(abs(h["bb"][0] - g["bb"][2]), abs(g["bb"][0] - h["bb"][2])) < 0.5 * g["sz"]]
+            g["c"] = g["c"][1] if any(c.islower() for c in near) else g["c"][0]
+    return glyphs
+
+
+def _undouble(glyphs):
+    """a glyph printed twice a hair apart (a fake bold) is one bold glyph"""
+    seen, out = {}, []
+    for g in glyphs:
+        if g["c"].isspace():
+            out.append(g); continue
+        key = (g["c"], g["sz"], round(g["y"] / DOUBLE), round(g["x"] / DOUBLE))
+        twin = next((seen[k] for k in [key] + [(key[0], key[1], key[2] + dy, key[3] + dx) for dy in (-1, 0, 1) for dx in (-1, 0, 1)]
+                     if k in seen and abs(seen[k]["x"] - g["x"]) < DOUBLE and abs(seen[k]["y"] - g["y"]) < DOUBLE), None)
+        if twin is not None:
+            twin["b"] = True
+            continue
+        seen[key] = g
+        out.append(g)
+    return out
+
+
+def _item(it):
+    op = it[0]
+    if op == "l":
+        return ["l", r2(it[1].x), r2(it[1].y), r2(it[2].x), r2(it[2].y)]
+    if op == "re":
+        r = it[1]
+        return ["re", r2(r.x0), r2(r.y0), r2(r.x1), r2(r.y1)]
+    if op == "c":
+        return ["c"] + [r2(v) for p in it[1:5] for v in (p.x, p.y)]
+    if op == "qu":
+        q = it[1]
+        return ["qu"] + [r2(v) for p in (q.ul, q.ur, q.ll, q.lr) for v in (p.x, p.y)]
+    return [op]
+
+
+def _kind(rect, items):
+    """'h' or 'v' for a straight rule or a thin box, else 'shape'"""
+    for it in items:
+        if it[0] == "l":
+            if not (abs(it[2] - it[4]) < STRAIGHT or abs(it[1] - it[3]) < STRAIGHT):
+                return "shape"
+        elif it[0] == "re":
+            if not (it[4] - it[2] < RULE or it[3] - it[1] < RULE):
+                return "shape"
+        else:
+            return "shape"
+    return "h" if rect.width >= rect.height else "v"
+
+
+def _drawings(page):
+    out = []
+    for d in page.get_drawings():
+        fill, stroke = d.get("fill"), d.get("color")
+        if fill is not None and hexcol(fill) == "#ffffff" and stroke is None:
+            continue                                   # a white box (paints out, adds nothing)
+        items = [_item(it) for it in d["items"]]
+        r = d["rect"]
+        out.append({"k": _kind(r, items), "r": [r2(r.x0), r2(r.y0), r2(r.x1), r2(r.y1)],
+                    "fill": None if fill is None else (hexcol(fill) or "#000000"),
+                    "stroke": None if stroke is None else (hexcol(stroke) or "#000000"),
+                    "w": r2(d.get("width") or 0), "items": items, "sq": d.get("seqno", 0)})
+    return out
+
+
+def _pictures(page):
+    out = []
+    for im in page.get_image_info(xrefs=True, hashes=True):
+        b = im["bbox"]
+        dg = im.get("digest")
+        out.append({"r": [r2(v) for v in b], "xref": im.get("xref", 0),
+                    "digest": dg.hex() if isinstance(dg, (bytes, bytearray)) else (dg or ""),
+                    "px": [im.get("width", 0), im.get("height", 0)]})
+    return out
+
+
+def _stamp(path):
+    h = hashlib.sha1(f"{VERSION}:{os.path.getsize(path)}:{int(os.path.getmtime(path))}".encode())
+    h.update(names.build()["stamp"].encode())
+    return h.hexdigest()
+
+
+_mem = {}
+
+
+def pages(src):
+    """the source's pages: [{"w", "h", "glyphs", "drawings", "pictures"}]"""
+    if src in _mem:
+        return _mem[src]
+    path = pdf_path(src)
+    stamp, cache = _stamp(path), os.path.join(CACHE_DIR, src + ".json.gz")
+    if os.path.exists(cache):
+        with gzip.open(cache, "rt") as fh:
+            data = json.load(fh)
+        if data.get("stamp") == stamp:
+            _mem[src] = data["pages"]
+            return data["pages"]
+    named = names.names(src)
+    out = []
+    for page in pymupdf.open(path):
+        out.append({"w": r2(page.rect.width), "h": r2(page.rect.height), "glyphs": _glyphs(page, named),
+                    "drawings": _drawings(page), "pictures": _pictures(page)})
+    os.makedirs(CACHE_DIR, exist_ok=True)
+    with gzip.GzipFile(cache, "wb", mtime=0) as gz:
+        gz.write(json.dumps({"stamp": stamp, "pages": out}, ensure_ascii=False, separators=(",", ":")).encode())
+    _mem[src] = out
+    return out
+
+
+def in_rect(box, rect, pad=0.0):
+    """does a box's centre lie inside rect (grown by pad)?"""
+    cx, cy = (box[0] + box[2]) / 2, (box[1] + box[3]) / 2
+    return rect[0] - pad <= cx <= rect[2] + pad and rect[1] - pad <= cy <= rect[3] + pad

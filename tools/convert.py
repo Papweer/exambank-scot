@@ -1,0 +1,75 @@
+"""The converter's command line (docs/converter_plan.md).
+
+  python tools/convert.py [ids…] [--testset] [--all] [--stage S] [--force]
+
+Stages so far (milestone 1):
+  names      build the course's glyph-name table (cached; --force rebuilds it)
+  coverage   check that every glyph, drawing and picture of each question is furniture, a slot or in one piece
+             (reports in courses/<course>/review/<id>.coverage.json)
+  images     render each piece's original regions for review (courses/<course>/review/img/)
+"""
+import argparse, json, os, sys, time
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from common import COURSE_DIR
+from converter import names, spec, checks, review
+
+
+def question_ids(args):
+    if args.all:
+        return spec.distinct_ids()
+    if args.testset:
+        return [q["id"] for q in json.load(open(os.path.join(COURSE_DIR, "testset.json")))["questions"]]
+    return args.ids
+
+
+def run_coverage(ids):
+    bad = 0
+    totals = {"lost": 0, "doubled": 0, "split": 0, "unnamed": 0, "outside": 0}
+    for qid in ids:
+        r = checks.coverage(spec.spec(qid))
+        review.save_report(qid, "coverage", r)
+        sides = [r["paper"]] + ([r["ms"]] if "ms" in r else [])
+        n = {k: sum(len(s[k]) for s in sides) for k in ("lost", "doubled", "split", "unnamed")}
+        n["outside"] = len(r["outside"])
+        for k in totals:
+            totals[k] += n[k]
+        problems = [f"{k} {v}" for k, v in n.items() if v] + ([] if r["totals"]["ok"] else [f"totals {r['totals']['printed']} vs {r['totals']['marks']}"]) \
+            + ([f"no marks for {', '.join(r['missing_marks'])}"] if r["missing_marks"] else [])
+        if not r["ok"]:
+            bad += 1
+        print(f"{'ok ' if r['ok'] else 'BAD'} {qid:28} " + ("; ".join(problems) if problems else "") +
+              (f"   (split drawings: {n['split']})" if r["ok"] and n["split"] else ""))
+    print(f"\n{len(ids) - bad}/{len(ids)} questions pass coverage; " + ", ".join(f"{k} {v}" for k, v in totals.items()))
+    return bad
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("ids", nargs="*")
+    ap.add_argument("--testset", action="store_true")
+    ap.add_argument("--all", action="store_true")
+    ap.add_argument("--stage", default="coverage", choices=["names", "coverage", "images"])
+    ap.add_argument("--force", action="store_true")
+    args = ap.parse_args()
+    t = time.time()
+    if args.stage == "names":
+        table = names.build(force=args.force)
+        st = table["stats"]
+        print(f"unnamed {sum(v['unnamed'] for v in st.values())}, named {sum(v['named'] for v in st.values())}, "
+              f"unresolved {sum(v['unresolved'] for v in st.values())}")
+        return
+    ids = question_ids(args)
+    if not ids:
+        ap.error("give question ids, --testset or --all")
+    if args.stage == "coverage":
+        bad = run_coverage(ids)
+    elif args.stage == "images":
+        n = sum(len(review.images(spec.spec(q))) for q in ids)
+        print(f"{n} review images for {len(ids)} questions")
+        bad = 0
+    print(f"({time.time() - t:.1f} s)")
+    sys.exit(1 if bad else 0)
+
+
+if __name__ == "__main__":
+    main()

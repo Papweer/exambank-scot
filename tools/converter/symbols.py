@@ -1,0 +1,89 @@
+"""Characters as the papers encode them: the Adobe Symbol encoding (Symbol fonts read as ASCII, or private-use codes
+F020-F0FF), the pieces of tall brackets, and the canonical forms the checks compare (characters the papers use
+interchangeably). Carried over from the archived conversion (tools/convert_common.py at conversion-archive)."""
+import re, unicodedata
+
+# Adobe Symbol encoding, for runs in Symbol fonts whose characters came through as private-use (F020-F0FF) or Latin-1
+_SYMBOL = {
+    0x22: "∀", 0x24: "∃", 0x27: "∋", 0x2A: "∗", 0x2D: "−", 0x40: "≅", 0x41: "Α", 0x42: "Β", 0x43: "Χ", 0x44: "Δ", 0x45: "Ε",
+    0x46: "Φ", 0x47: "Γ", 0x48: "Η", 0x49: "Ι", 0x4A: "ϑ", 0x4B: "Κ", 0x4C: "Λ", 0x4D: "Μ", 0x4E: "Ν", 0x4F: "Ο", 0x50: "Π",
+    0x51: "Θ", 0x52: "Ρ", 0x53: "Σ", 0x54: "Τ", 0x55: "Υ", 0x56: "ς", 0x57: "Ω", 0x58: "Ξ", 0x59: "Ψ", 0x5A: "Ζ", 0x5C: "∴",
+    0x5E: "⊥", 0x60: "‾", 0x61: "α", 0x62: "β", 0x63: "χ", 0x64: "δ", 0x65: "ε", 0x66: "φ", 0x67: "γ", 0x68: "η", 0x69: "ι",
+    0x6A: "ϕ", 0x6B: "κ", 0x6C: "λ", 0x6D: "μ", 0x6E: "ν", 0x6F: "ο", 0x70: "π", 0x71: "θ", 0x72: "ρ", 0x73: "σ", 0x74: "τ",
+    0x75: "υ", 0x76: "ϖ", 0x77: "ω", 0x78: "ξ", 0x79: "ψ", 0x7A: "ζ", 0x7E: "∼", 0xA1: "ϒ", 0xA2: "′", 0xA3: "≤", 0xA4: "⁄",
+    0xA5: "∞", 0xA6: "ƒ", 0xAB: "↔", 0xAC: "←", 0xAD: "↑", 0xAE: "→", 0xAF: "↓", 0xB0: "°", 0xB1: "±", 0xB2: "″", 0xB3: "≥",
+    0xB4: "×", 0xB5: "∝", 0xB6: "∂", 0xB7: "•", 0xB8: "÷", 0xB9: "≠", 0xBA: "≡", 0xBB: "≈", 0xBC: "…", 0xC4: "⊗", 0xC5: "⊕",
+    0xC6: "∅", 0xC7: "∩", 0xC8: "∪", 0xC9: "⊃", 0xCA: "⊇", 0xCB: "⊄", 0xCC: "⊂", 0xCD: "⊆", 0xCE: "∈", 0xCF: "∉", 0xD0: "∠",
+    0xD1: "∇", 0xD5: "∏", 0xD6: "√", 0xD7: "⋅", 0xD8: "¬", 0xD9: "∧", 0xDA: "∨", 0xDB: "⇔", 0xDC: "⇐", 0xDD: "⇑", 0xDE: "⇒",
+    0xDF: "⇓", 0xE5: "∑", 0xF2: "∫",
+}
+for _c in range(0x20, 0x7F):          # ASCII punctuation and digits keep their meaning
+    _SYMBOL.setdefault(_c, chr(_c))
+# the pieces of tall brackets (top, extension, bottom) in the Symbol encoding (E6-FE) and in the private-use range
+# the fonts also use for them (F8EB-F8FE): the draft merges a stack of pieces into one bracket
+_PIECES = "⎛⎜⎝⎡⎢⎣⎧⎨⎩⎪"
+_SYMBOL.update({0xE6 + i: c for i, c in enumerate(_PIECES)})
+_SYMBOL.update({0xF6 + i: c for i, c in enumerate("⎞⎟⎠⎤⎥⎦⎫⎬⎭")})       # F3-F5 are the integral's pieces
+_PUA_PIECES = {0xF8EB + i: c for i, c in enumerate(_PIECES)}
+_PUA_PIECES.update({0xF8F6 + i: c for i, c in enumerate("⎞⎟⎠⎤⎥⎦⎫⎬⎭")})
+
+
+# Wingdings (private-use F0xx codes): the bullets, ticks, crosses and boxes the schemes use
+_WINGDINGS = {0x6C: "●", 0x6D: "❍", 0x6E: "■", 0x6F: "□", 0x70: "◻", 0x71: "❑", 0x72: "❒", 0x75: "◆", 0x76: "❖",
+              0x9E: "·", 0x9F: "•", 0xA0: "▪", 0xA1: "○", 0xA7: "▪", 0xA8: "◻", 0xD8: "➢", 0xE0: "➔", 0xE8: "➔",
+              0xFB: "✗", 0xFC: "✓", 0xFD: "☒", 0xFE: "☑"}
+_WINGDINGS2 = {0x4F: "✗", 0x50: "✓", 0x51: "☒", 0x52: "☑", 0x95: "·", 0x96: "•", 0x97: "•", 0x98: "•"}
+
+
+def is_symbol_font(name):
+    return "symbol" in name.lower()
+
+
+def dingbat_char(ch, font):
+    """a Wingdings character (private-use F0xx or its low code) -> what it shows, or None"""
+    low = font.lower().replace(" ", "")
+    table = _WINGDINGS2 if "wingdings2" in low else _WINGDINGS if "wingdings" in low else None
+    if table is None:
+        return None
+    o = ord(ch)
+    return table.get(o - 0xF000 if 0xF000 <= o <= 0xF0FF else o)
+
+
+def symbol_char(ch, in_symbol_font):
+    """a character as the PDF gave it -> the character it stands for (None when unknown). Properly encoded Symbol runs
+    arrive as Unicode; private-use codes F020-F0FF are the Symbol encoding taken at face value (whatever the font is
+    called: CID fonts carry them too); F8EB-F8FE are the pieces of tall brackets."""
+    o = ord(ch)
+    if o in _PUA_PIECES:
+        return _PUA_PIECES[o]
+    if 0xF020 <= o <= 0xF0FF:
+        return _SYMBOL.get(o - 0xF000)
+    if in_symbol_font and ch == "-":
+        return "−"
+    if in_symbol_font and (0x41 <= o <= 0x5A or 0x61 <= o <= 0x7A):      # a Symbol font read as ASCII: q is θ, l is λ
+        return _SYMBOL.get(o, ch)
+    return ch
+
+
+def is_unnamed(ch):
+    """a character the PDF could not name: U+FFFD, a control code, or a private-use code no table explains"""
+    o = ord(ch)
+    return ch == "�" or o < 32 or 0x7F <= o < 0xA0 or (0xE000 <= o <= 0xF8FF and o not in _PUA_PIECES)
+
+
+# characters the papers use interchangeably (for comparisons only: the content keeps what was printed)
+_CANON = str.maketrans({
+    "\u2219": "·", "\u22c5": "·", "\u2022": "·", "\u00b7": "·",           # decimal point: middle dot
+    "\u2212": "−", "\u2013": "−", "\uf02d": "−",                           # minus (en dash is used as minus in old papers)
+    "\u00a0": " ", "\u202f": " ", "\u2009": " ", "\u200a": " ", "\u2002": " ", "\u2003": " ", "\u2006": " ",
+    "\u2018": "'", "\u2019": "'", "\u201c": '"', "\u201d": '"', "\ufb01": "fi", "\ufb02": "fl",
+    "\u00d7": "×", "\u2a2f": "×", "\u2206": "Δ", "\u00b5": "μ",
+})
+
+
+def canon(text):
+    """normalise the characters the papers use interchangeably; control characters become U+FFFD (unknown glyph);
+    mathematical alphanumerics (𝑚𝑣 set from a maths font) become plain letters"""
+    text = unicodedata.normalize("NFC", text).translate(_CANON)
+    text = "".join(unicodedata.normalize("NFKC", c) if 0x1D400 <= ord(c) <= 0x1D7FF else c for c in text)
+    return re.sub(r"[\x00-\x08\x0b-\x1f\x7f]", "�", text)

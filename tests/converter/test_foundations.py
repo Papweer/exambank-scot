@@ -1,0 +1,61 @@
+"""Converter milestone 1 (docs/converter_plan.md): glyph names, rows, furniture rules, coverage of the test set.
+
+  .venv/bin/python -m pytest tests/converter          (the coverage test reads the cached pages: a first run is slow)
+"""
+import json, os
+from converter import symbols, names, lines, spec, checks
+from converter.page import _settle_case
+from converter.furniture import _segments
+from common import COURSE_DIR
+
+
+def glyph(c, x, y=100.0, sz=10.0, w=5.0):
+    return {"c": c, "f": "F", "sz": sz, "dir": [1.0, 0.0], "x": x, "y": y, "bb": [x, y - 7, x + w, y + 2], "n": 0}
+
+
+def test_dingbats_and_unnamed():
+    assert symbols.dingbat_char("", "Wingdings2") == "✓"
+    assert symbols.dingbat_char("", "Wingdings 2") == "·"           # the schemes' decimal point
+    assert symbols.is_unnamed("�") and symbols.is_unnamed("\x07") and not symbols.is_unnamed("μ")
+
+
+def test_shape_candidates():
+    assert names._candidate("p") and names._candidate("μ") and names._candidate("³") and names._candidate("−")
+    assert not names._candidate("р")            # Cyrillic er
+    assert not names._candidate("ʳ")            # modifier letter
+    assert not names._candidate("ₚ")            # subscript form
+    assert not names._candidate("‒")            # figure dash
+    assert min("µμ", key=names._plainness) == "μ" and min("PΡ", key=names._plainness) == "P"
+
+
+def test_settle_case():
+    word = [glyph("V", 0), glyph("o", 6), glyph("Il", 12), glyph("u", 18)]
+    alone = [glyph("Il", 100)]
+    _settle_case(word + alone)
+    assert word[2]["c"] == "l" and alone[0]["c"] == "I"
+
+
+def test_rows_and_words():
+    row = [glyph(c, 6 * i) for i, c in enumerate("ab cd")] + [glyph("x", 0, y=130)]
+    rs = lines.rows(row)
+    assert [lines.text(r) for r in rs] == ["ab cd", "x"]
+    assert [lines.text(w) for w in lines.words(rs[0])] == ["ab", "cd"]
+
+
+def test_segments_split_far_text():
+    row = [glyph(c, 6 * i) for i, c in enumerate("[Turn")] + [glyph("–", 200), glyph("2", 206)]
+    assert [lines.text(s) for s in _segments(row)] == ["[Turn", "–2"]
+
+
+def test_parse_id():
+    assert spec.parse_id("old_higher_2015_p1_q26") == ("old_higher_2015_paper", 1, 26)
+
+
+def test_testset_coverage():
+    ids = [q["id"] for q in json.load(open(os.path.join(COURSE_DIR, "testset.json")))["questions"]]
+    bad = {}
+    for qid in ids:
+        r = checks.coverage(spec.spec(qid))
+        if not r["ok"]:
+            bad[qid] = {k: v for k, v in r.items() if k in ("paper", "ms", "outside", "totals", "missing_marks")}
+    assert not bad, json.dumps(bad, ensure_ascii=False)[:2000]

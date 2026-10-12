@@ -1,0 +1,9 @@
+{
+ "about": "Glyphs nothing else can name (a font no one has installed), named by hand. Keys are outline keys, listed with each unresolved glyph by names.py (tools/convert.py --stage names). Gen_Imprint-MT is Monotype Imprint, used by the 2007 and 2008 papers' diagrams.",
+ "keys": {
+  "41a5b4525c199361": {"c": "5", "font": "Gen_Imprint-MT", "seen": "old_higher_2007_paper p10, sloped label 50m"},
+  "6294057c5f021118": {"c": "0", "font": "Gen_Imprint-MT", "seen": "old_higher_2007_paper p10, sloped label 50m"},
+  "fa13fbdf3fb35162": {"c": "m", "font": "Gen_Imprint-MT", "seen": "old_higher_2007_paper p10, sloped label 50m"},
+  "2eb95b7501c3999b": {"c": "A", "font": "Gen_Imprint-MT", "seen": "old_higher_2008_paper p5, ammeter symbol"}
+ }
+}

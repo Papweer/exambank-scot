@@ -95,7 +95,12 @@ consult. Rules are re-derived and tested here, not copied.
 - **Glyph names** (`names.py`): a table from glyph outline key (as `fonts.py` computes it) to character, built per
   course from every subset's traced glyphs and cached, so naming no longer goes through the crop pipeline's
   `site/data/fonts.json` (which the clean-up deletes). *Measured*: 305 unnamed digits in the 2017 paper ("�∙60"), 201
-  in 2020, 90 in 2018. A glyph that still cannot be named fails coverage.
+  in 2020, 90 in 2018. Fallbacks, in order: the glyph name in the font program (Adobe Glyph List); an installed
+  copy of the font (Symbol, Wingdings, MT Extra, Times, Arial, Trebuchet, Calibri, Cambria) by outline key, then
+  by drawn shape (Latin, Greek and symbols only; same height and place in the em; a capital and a small letter drawn
+  alike are settled by their neighbours); then `courses/<course>/glyph_names.json`, named by hand by outline key (the
+  2007-08 diagrams' Imprint MT). A glyph that still cannot be named fails coverage. White text on white paper is
+  hidden text and goes to furniture.
 - **Drawing items**: rules (straight horizontal or vertical lines and thin boxes: position, length, width), shapes
   (curves, diagonals, filled paths: box, items, fill), pictures (box, image xref and digest). From
   `page.get_drawings()` and `page.get_image_info()`; white boxes dropped.
