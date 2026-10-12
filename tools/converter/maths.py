@@ -13,7 +13,7 @@ A formula is real maths only: glyphs in a maths face (italic, or a face only for
 alone (a unit's Ω, a ½) is text. Body-face digits and operators, and Symbol-font
 characters, join a formula only between two of its glyphs: "where v = 3·0 m s⁻¹" makes only v maths.
 """
-import re, statistics
+import json, os, re, statistics
 from converter import lines
 from converter.faces import family, role, MATHS_ONLY
 
@@ -24,6 +24,10 @@ BAR_MAX = 1.5          # pt: a fraction bar or vinculum is no thicker
 NUM = 1.1              # em: a numerator's baseline sits within this above its bar; a denominator's within 1.5 em under
 DEN = 1.5
 PLACEHOLDER = "￼"
+_STYLE = json.load(open(os.path.join(os.path.dirname(__file__), "..", "mathjax_style.json")))
+SCRIPT = _STYLE["script"]   # MathJax's script share of a formula's size (fitted)
+NUMBER = _STYLE["number"]   # the papers' numbers are set at this share of the maths size (MathType: 11 pt in 12 pt)
+SCRIPT_KEEP = 0.015         # a formula whose scripts differ from SCRIPT by this much carries its own share (`ss`)
 
 
 def _centre_x(g):
@@ -510,7 +514,7 @@ def formulas(glyphs, drawings, body, widest, size, has_char=lambda c: True, wher
             members = ln[i:last + 1]
             mathsy = sum(1 for m in range(i, last + 1) if kinds[m] in ("seed", "maths") and not ln[m]["c"].isspace())
             if any(kinds[m] == "seed" for m in range(i, last + 1)) or mathsy >= 2:     # MathType: two glyphs or more
-                f = _placeholder(members, len(found))
+                f = _placeholder(members, len(found), body)
                 if where is not None:                            # said not to be a formula (by the model or by hand)
                     from converter.maths_model import not_formula
                     if not_formula(where[0], where[1], f["maths"]):
@@ -565,7 +569,12 @@ def _in_number(a, b):
     return num(a) and num(b) and a["lv"] == b["lv"] and lines.along(b)[0] - lines.along(a)[1] < 0.1 * b["sz"]
 
 
-def _placeholder(members, k):
+def _number(g, body):
+    """a digit (or decimal point) of the text face: MathType's "Number" style, set at NUMBER of the maths size"""
+    return (g["c"].isdigit() or g["c"] in ".,·") and role(g, body) == "text"
+
+
+def _placeholder(members, k, body=""):
     gs, draws = [], []
     for g in members:
         if g.get("construct"):
@@ -588,9 +597,13 @@ def _placeholder(members, k):
         shift = lines.along(first)[0] - a0                          # back along the line to the formula's start
         ox, oy = ox - c * shift, oy - s * shift
     y = statistics.median(g["y"] for g in base)
-    sz = statistics.median(g["sz"] for g in base)
+    maths = [g["sz"] for g in base if not _number(g, body)]          # its size: the maths faces' (variables,
+    sz = statistics.median(maths) if maths else statistics.median(g["sz"] for g in base) / NUMBER   # operators)
+    own = [g["sz"] / (NUMBER if _number(g, body) else 1.0) for g in gs]                # each glyph at maths size
+    small = [s for s in own if 0.4 * sz <= s < 0.8 * sz]
+    ss = round(statistics.median(small) / sz, 2) if small else None              # its scripts' share of it
     f = {"glyphs": sorted(g["n"] for g in gs), "drawings": sorted(set(draws)), "box": box, "y": y,
-         "size": sz, "w": round(a1 - a0, 2), "h": round(y - box[1], 2), "d": round(box[3] - y, 2), "k": k,
+         "size": sz, **({"ss": ss} if ss and abs(ss - SCRIPT) >= SCRIPT_KEEP else {}), "w": round(a1 - a0, 2), "h": round(y - box[1], 2), "d": round(box[3] - y, 2), "k": k,
          "text": "".join(g["c"] for g in sorted(gs, key=lambda g: lines.along(g)[0])),
          "chars": {g["n"]: g["c"] for g in gs},            # as read (a raised full stop is "·")
          "drawn": [{k: v for k, v in g.items() if k != "lv"} for g in gs if g.get("drawn") is not None]}

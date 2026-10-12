@@ -494,6 +494,20 @@ and no null delimiter space beside a fraction (TeX puts 0.12 em each side). So:
   MathType's small fractions (66% parts) keep the full stacking: the denominator's baseline 0.82 em down (TeX's
   `denom2` 0.345), fitted on the course's 52 formulas with one (a small fraction beside a full one failed the maths
   check until then).
+- **Two sizes in one formula** (*measured*, 2026 scheme Q6 (a)(ii): Times *m* and Symbol = × ( at 7.27 pt, Trebuchet
+  digits at 6.66, scripts 4.82 and 4.43): MathType sets numbers at 11 pt in 12 pt maths (`number` 0.9167 in
+  mathjax_style.json). A formula's size is its maths faces' (variables, operators; numbers' size / 0.9167 when it has
+  nothing else), the papers' digits are in the MathJax font at 0.9167, and the script share is measured the same way.
+  Typesetting everything at the median size (the digits') had made variables, operators and brackets 9% small and
+  fractions of scaled working `\frac` instead of `\dfrac` (the choice now uses the formula's own size).
+- **Tall brackets** are built from Symbol's pieces ⎛⎜⎝ (curved ends, a straight middle) as soon as they are taller than
+  the plain bracket; MathJax's own larger sizes are curved all the way. The pieces go into the stretch variants
+  (`-lf-tp`, `-ex-md`, `-rt-bt`) too, which is where MathJax takes them from.
+- `tools/fit_mathjax.py` fits the style (`--fit`, `--only`, `--all`); after the size fix the test set's error is
+  0.112 (x 0.060 em, y 0.018 em, script size 0.034), every glyph pair's median within 0.045 em.
+- *Measured* stroke weight: rendered alike (PyMuPDF, 3 px per pt), MathJax's formulas carry as much ink as the
+  originals (median 1.16x); the review page's 3 px per pt crops looked heavier only through the browser's scaling, so
+  they are 8 px per pt.
 - A product's dot is `\cdot` (spaced as MathType spaces it); a raised decimal point set tight is `{\cdot}`.
 - One style for every document: the re-set ones take the modern papers' look with the rest of their text.
 - Script sizes differ by paper (58% in 2015, 2017 and 2025, 61-67% elsewhere, more in old schemes' scaled working), so

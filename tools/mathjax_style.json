@@ -1,8 +1,9 @@
 {
-  "_": "MathType's spacing and sizes for MathJax, fitted to the printed formulas (docs/converter_plan.md, 'MathJax'): script size, TeX's operator spaces (em), font parameters (em)",
+  "_": "MathType's spacing and sizes for MathJax, fitted to the printed formulas (docs/converter_plan.md, 'MathJax'): script size, the papers' numbers' share of the maths size (MathType: 11 pt digits in 12 pt maths), TeX's operator spaces (em), font parameters (em)",
   "script": 0.6621,
-  "space": {"mediummathspace": 0.1322, "thickmathspace": 0.2478},
-  "params": {"sup2": 0.423, "sub1": 0.255, "sub2": 0.262, "num1": 0.616, "denom1": 0.776, "sup_drop": 0.581,
+  "number": 0.9167,
+  "space": {"mediummathspace": 0.1472, "thickmathspace": 0.2328},
+  "params": {"sup2": 0.423, "sub1": 0.255, "sub2": 0.262, "num1": 0.616, "denom1": 0.776, "sup_drop": 0.431,
              "scriptspace": 0.11, "nulldelimiterspace": 0,
              "denom2": 0.84}
 }

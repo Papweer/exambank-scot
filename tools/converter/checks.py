@@ -308,7 +308,7 @@ def maths(spec):
                             found.append({"side": side, "piece": key, "page": sec["page"], "tex": t, "expect": expect,
                                           "text": r["ph"]["text"], "outline": r["ph"].get("outline"),
                                           "size": r["ph"]["size"], "missing": missing})
-                            ss = texmod.script_scale(r["ph"], pages(src)[sec["page"]])
+                            ss = r["ph"].get("ss")
                             jobs.append({"id": fid, "tex": t, "size": r["ph"]["size"], **({"script": ss} if ss else {})})
     results = typeset(jobs)
     rep = {"formulas": len(found) + n_model, "model": n_model, "bad": []}

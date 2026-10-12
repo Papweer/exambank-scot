@@ -73,6 +73,8 @@ def save_report(qid, name, data):
 
 
 MATHS_IMG = os.path.join(IMG_DIR, "maths")
+MATHS_SCALE = 8      # px per pt: the originals as sharp as MathJax's vector render (at 3 the browser's scaling made
+                     # them look heavier than they are: measured, the same ink to within the renders' differences)
 MATHS_LIST = os.path.join(REVIEW_DIR, "site", "maths.json")
 
 
@@ -110,15 +112,15 @@ def maths_list(ids, progress=None):
                                 how, t = "model", model["tex"]
                             else:
                                 how, t = "rules", texmod.latex(ph, pages(src)[sec["page"]], size)[0]
-                            name = hashlib.sha1(k.encode()).hexdigest()[:16] + ".png"
+                            name = hashlib.sha1(k.encode()).hexdigest()[:16] + f"-{MATHS_SCALE}.png"
                             path = os.path.join(MATHS_IMG, name)
                             b = ph["box"]
                             if not os.path.exists(path):
                                 doc = docs.setdefault(src, pymupdf.open(pdf_path(src)))
                                 pad = 2.0
-                                doc[sec["page"]].get_pixmap(matrix=pymupdf.Matrix(SCALE, SCALE), alpha=False,
+                                doc[sec["page"]].get_pixmap(matrix=pymupdf.Matrix(MATHS_SCALE, MATHS_SCALE), alpha=False,
                                                             clip=pymupdf.Rect(b[0] - pad, b[1] - pad, b[2] + pad, b[3] + pad)).save(path)
-                            ssc = texmod.script_scale(ph, pages(src)[sec["page"]])
+                            ssc = ph.get("ss")
                             items.append({"key": k, "qid": qid, "side": side, "piece": key, "page": sec["page"],
                                           "size": round(ph["size"], 2), "tex": t, "how": how, "rotated": "rot" in sec,
                                           **({"ss": ssc} if ssc else {}),

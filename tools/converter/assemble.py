@@ -37,9 +37,8 @@ def _clean_runs(rs, src, pno, style):
             run = {"tex": t, "_ph": {"w": R(ph["w"]), "h": R(ph["h"]), "d": R(ph["d"])}}
             if abs(ph["size"] - style["size"]) > 0.05:
                 run["size"] = R(ph["size"])
-            ss = tex.script_scale(ph, page)                   # its scripts at their printed share of its size
-            if ss:
-                run["ss"] = ss
+            if ph.get("ss"):                                  # its scripts at their printed share of its size
+                run["ss"] = ph["ss"]
             out.append(run)
         else:
             out.append({k: v for k, v in r.items() if not k.startswith("_")})

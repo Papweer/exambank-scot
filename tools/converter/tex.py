@@ -12,7 +12,7 @@ their base and stacked, prescripts: ²³⁸₉₂U). Bracket pieces stacked at o
 Italic letters are variables; upright letters are \\mathrm (units, labels, function names); upright Greek (the Symbol
 font's) is \\mathrm{λ}; a gap of a word space between two operands keeps a space, a wider one \\quad.
 """
-import json, os, re, statistics, unicodedata
+import re, statistics, unicodedata
 from converter.maths import PIECES, FUNCTIONS, drawn_surd, _under, segments, radicals
 from converter.symbols import canon as _canon
 
@@ -28,8 +28,6 @@ BRACKET = {"⎛": "(", "⎜": "(", "⎝": "(", "⎞": ")", "⎟": ")", "⎠": ")
            "⎥": "]", "⎦": "]", "⎧": "{", "⎨": "{", "⎩": "{", "⎫": "}", "⎬": "}", "⎭": "}", "⎪": None}
 LEFT, RIGHT = {"(": r"\left(", "[": r"\left[", "{": r"\left\{"}, {")": r"\right)", "]": r"\right]", "}": r"\right\}"}
 BAR_MAX = 1.5
-SCRIPT = json.load(open(os.path.join(os.path.dirname(__file__), "..", "mathjax_style.json")))["script"]   # MathJax's
-SCRIPT_KEEP = 0.015    # a formula whose printed scripts differ from SCRIPT by this much carries its own share (`ss`)
 TIGHT = 0.08           # em: a dash closer than this to both its neighbours joins them ("s–t"): no binary spacing
 
 
@@ -60,6 +58,7 @@ def _bars(ds):
 
 
 def latex(f, page, size):
+    size = f.get("size") or size                             # the formula's own size (a scheme's working is scaled)
     by_n = {g["n"]: g for g in page["glyphs"]}
     chars = f.get("chars", {})
     gs = [{**by_n[n], "c": chars.get(n, by_n[n]["c"])} for n in f["glyphs"] if n in by_n]
@@ -74,20 +73,6 @@ def latex(f, page, size):
     base = f["y"]
     expect = [(c, p, x, None if y is None else y - base) for c, p, x, y in expect]
     return tex.strip(), expect
-
-
-def script_scale(f, page):
-    """the share of the formula's size its scripts were printed at (MathType: 58% to 67% by paper), rounded to 0.01,
-    or None when it has no scripts or they are at MathJax's own share"""
-    by_n = {g["n"]: g for g in page["glyphs"]}
-    sizes = [by_n[n]["sz"] for n in f["glyphs"] if n in by_n and not by_n[n]["c"].isspace()]
-    if not sizes:
-        return None
-    small = [s for s in sizes if 0.4 * f["size"] <= s < 0.8 * f["size"]]    # (a tall bracket's size says nothing)
-    if not small:
-        return None
-    ss = round(statistics.median(small) / f["size"], 2)
-    return ss if abs(ss - SCRIPT) >= SCRIPT_KEEP else None
 
 
 def _block(gs, ds, path, expect, size):

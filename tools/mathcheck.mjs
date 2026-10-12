@@ -20,8 +20,11 @@ const tune = process.env.MATHJAX_TUNE ? JSON.parse(process.env.MATHJAX_TUNE)
 if (process.env.MATHJAX_GLYPHS !== "0") {                // the papers' digits and operators (tools/mathjax_glyphs.py)
   const glyphs = JSON.parse(fs.readFileSync(new URL("./mathjax_glyphs.json", import.meta.url), "utf8"));
   const font = MathJax.startup.output.font;
-  for (const [variant, chars] of Object.entries(glyphs))
-    for (const [code, data] of Object.entries(chars)) font.variant[variant].chars[+code] = data;
+  for (const [code, data] of Object.entries(glyphs.normal || {}))
+    for (const v of ["normal", ...font.stretchVariants])  // (stretched brackets take their pieces from these)
+      if (v === "normal" || font.variant[v]?.chars[+code]) font.variant[v].chars[+code] = data;
+  for (const [code, d] of Object.entries(glyphs.delimiters || {}))   // tall brackets from the pieces
+    Object.assign(font.delimiters[+code], d);
 }
 Object.assign(MathJax.startup.output.font.params, tune.params || {});
 Object.assign(MathJax._.util.lengths.MATHSPACE, tune.space || {});
