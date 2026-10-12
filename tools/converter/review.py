@@ -30,38 +30,56 @@ def images(spec):
 
 
 def question_png(qid, side, mark=None, scale=2):
-    """the whole original of a question (side "paper") or its marking (side "ms"): its pieces' regions rendered and
-    stacked, the formula at `mark` (page, [x0, y0, x1, y1]) outlined -> (PNG bytes, the outline's top in px or None)
-    (the review pages' "question" view); None when the question has no such side"""
+    """the whole original of a question (side "paper") or its marking (side "ms"), cropped exactly as the converted
+    question is framed: each piece's frame (its source regions at the frame's origin and width, from the development
+    export) rendered, the pieces stacked in the question's order with a gap of GAP pt as the review page stacks the
+    converted ones; the formula at `mark` (page, [x0, y0, x1, y1]) outlined -> (PNG bytes, the outline's top in px or
+    None); None when the question has no such side"""
     import numpy as np
-    from converter import spec as spec_mod
-    sp = spec_mod.spec(qid)
-    src, pieces = (sp["paper"], sp["pieces"]) if side == "paper" else (sp["ms"], sp["ms_pieces"])
-    doc = pymupdf.open(pdf_path(src))
-    parts, mark_y, y = [], None, 0
-    for p in pieces or []:
-        for r in p["regions"]:
-            page = doc[r["page"]]
-            rect = pymupdf.Rect(r["rect"])
-            if mark is not None and mark[0] == r["page"] and pymupdf.Rect(mark[1]).intersects(rect):
+    path = os.path.join(REVIEW_DIR, "site", "q", f"{qid}.json")
+    if not os.path.exists(path):
+        return None
+    q = json.load(open(path))
+    pieces = q["pieces"] if side == "paper" else q["ms"]
+    if not pieces:
+        return None
+    order = ["stem"] + [p["label"] for p in q.get("parts", [])]
+    rank = lambda k: (order.index(k) if k in order else len(order), k)
+    docs, parts, mark_y, y = {}, [], None, 0
+    for key in sorted(pieces, key=rank):
+        piece = pieces[key]
+        W, H = int(np.ceil(piece["w"])) * scale, int(np.ceil(piece["h"])) * scale
+        canvas = np.full((H, W, 3), 255, np.uint8)
+        srcs = piece["source"]
+        for k, s in enumerate(srcs):
+            top, bottom = s["dy"], (srcs[k + 1]["dy"] if k + 1 < len(srcs) else piece["h"])
+            doc = docs.setdefault(s["doc"], pymupdf.open(pdf_path(s["doc"])))
+            page = doc[s["page"]]
+            clip = pymupdf.Rect(s["at"][0], s["at"][1], s["at"][0] + piece["w"], s["at"][1] + bottom - top)
+            if mark is not None and mark[0] == s["page"] and pymupdf.Rect(mark[1]).intersects(clip):
                 shape = page.new_shape()
                 shape.draw_rect(pymupdf.Rect(mark[1]) + (-2.5, -2.5, 2.5, 2.5))
                 shape.finish(color=(0.85, 0.1, 0.1), width=1.2)
                 shape.commit()
-                mark_y = y + (mark[1][1] - rect.y0) * scale
-            pix = page.get_pixmap(matrix=pymupdf.Matrix(scale, scale), clip=rect, alpha=False)
-            parts.append(np.frombuffer(pix.samples, np.uint8).reshape(pix.height, pix.width, pix.n)[..., :3])
-            y += pix.height + 6 * scale
-    if not parts:
-        return None
-    gap = 6 * scale
+                mark_y = y + (top + mark[1][1] - clip.y0) * scale
+            pix = page.get_pixmap(matrix=pymupdf.Matrix(scale, scale), clip=clip, alpha=False)
+            a = np.frombuffer(pix.samples, np.uint8).reshape(pix.height, pix.width, pix.n)[..., :3]
+            y0 = int(round(top * scale))
+            h, w = min(a.shape[0], H - y0), min(a.shape[1], W)
+            if h > 0:
+                canvas[y0:y0 + h, :w] = a[:h, :w]
+        parts.append(canvas)
+        y += H + GAP * scale
     w = max(a.shape[1] for a in parts)
-    out = np.full((sum(a.shape[0] for a in parts) + gap * (len(parts) - 1), w, 3), 255, np.uint8)
+    out = np.full((sum(a.shape[0] for a in parts) + GAP * scale * (len(parts) - 1), w, 3), 255, np.uint8)
     y = 0
     for a in parts:
         out[y:y + a.shape[0], :a.shape[1]] = a
-        y += a.shape[0] + gap
+        y += a.shape[0] + GAP * scale
     return pymupdf.Pixmap(pymupdf.csRGB, w, out.shape[0], out.tobytes(), 0).tobytes("png"), mark_y
+
+
+GAP = 6              # pt between pieces (the review page's converted stack)
 
 
 QUESTION_LIST = os.path.join(REVIEW_DIR, "site", "questions.json")
