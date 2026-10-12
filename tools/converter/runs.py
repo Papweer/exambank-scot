@@ -14,6 +14,9 @@ from converter.maths import PLACEHOLDER
 MISSING_SPACE = 0.5      # share of a word space: a wider gap without a space glyph is a space
 SPACE_KIND = 0.02        # em: a space whose gap is this close to a special space's width is that space
 UNDER = (0.3, 0.35)      # an underline lies between 0.3 pt and 0.35 em under the baseline
+LOOKALIKES = {"\u0245": "Λ", "\u01a9": "Σ", "\u2794": "→"}   # Latin letters typed for Greek ones (the Λb and Σ
+                                                             # baryons), a Wingdings arrow: when
+                                               # sqa-font lacks them
 
 
 def _underlined(g, rules):
@@ -60,11 +63,22 @@ def _space_char(chunk, k, ctx):
     return best if abs(ctx["spaces"][best] - gap) <= SPACE_KIND else " "
 
 
+def _underlines(chunk, rules):
+    """the rules that can underline this chunk: no longer than its text (a wire under a figure label is not one)"""
+    printed = [g for g in chunk if not g["c"].isspace()]
+    if not printed:
+        return []
+    x0, x1 = min(g["bb"][0] for g in printed), max(g["bb"][2] for g in printed)
+    em = max(g["sz"] for g in printed)
+    return [r for r in rules if r[0] >= x0 - 0.5 * em and r[2] <= x1 + 0.5 * em]
+
+
 def runs(chunk, ctx):
     """ctx: {"size": body size, "space": word space (em), "sup", "sub": script size shares, "rules": [h-rule boxes],
     "spaces": {space character: em} the special spaces sqa-font has, "justified": the line's spaces are stretched}"""
     base = [g for g in chunk if g["lv"] == 0 and not g["c"].isspace()]
     base_size = max((g["sz"] for g in base), default=ctx["size"])
+    ctx = {**ctx, "rules": _underlines(chunk, ctx["rules"])}
     out, prev, spaced = [], None, False          # prev: (the last printed glyph, its attributes)
     def inherit():
         return {k: v for k, v in prev[1].items() if k not in ("maths", "u", "sup", "sub")} if prev and not prev[1].get("maths") else {}
@@ -85,7 +99,10 @@ def runs(chunk, ctx):
         if a.get("maths"):
             out.append({"tex": None, "ph": g["maths"], "_g": [g]})
         else:
-            _add(out, g["c"], a, g)
+            c = g["c"]
+            if c in LOOKALIKES and not ctx.get("has_char", lambda c: True)(c):
+                c = LOOKALIKES[c]
+            _add(out, c, a, g)
         prev, spaced = (g, a), False
     while out and "s" in out[-1] and not out[-1]["s"].strip():
         out.pop()

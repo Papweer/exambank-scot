@@ -69,6 +69,7 @@ tools/converter/                 the converter (a package; convert.py is only it
   export.py      content → the site's question file (maths cache, drawing files); export_site.py reuses it
   review.py      review data: what is cleared and why, approvals, golden files
 tools/mathcheck.mjs              MathJax 4 under Node: LaTeX → SVG, box and glyph list (JSON in, JSON out)
+tools/shoot.mjs                  the comparison's screenshots: pieces.html in Playwright's Chromium, one PNG per piece
 tools/serve.py                   development server (localhost): the site, the dev pages, approvals and fixes
 tools/devsite/pieces.html        renders content questions piece by piece (the comparison's page)
 tools/devsite/review/            the review pages (maintainer mode); served beside site/, never part of it
@@ -345,10 +346,15 @@ Each question gets a report (`courses/<course>/review/<id>.checks.json`):
 What clears items without the user:
 - **Renders**: `tools/devsite/pieces.html?course=…&ids=…` (through `tools/serve.py`) draws each piece with the
   rendering core, slots filled with the original numbers, labels and marks; Playwright's Chromium (with
-  `--font-render-hinting=none`, `sqa-font` being unhinted) screenshots each piece at 3 px per pt. The original: the
-  piece's regions rendered by PyMuPDF at the same scale, stacked as in the frame, the removed furniture and blank
-  answer space painted white.
-- **Words** (pieces whose text is Trebuchet 2010): compared word by word at the positions the layout model predicts,
+  `--font-render-hinting=none`, `sqa-font` being unhinted) screenshots each piece at 3 px per pt, every piece's box
+  a whole number of pixels so it starts on the pixel grid. The original: the piece's regions rendered by PyMuPDF at
+  the same scale, stacked as in the frame, the removed furniture and blank answer space painted white (until
+  figures are drawn, milestone 6, its line art and pictures are left out so text is compared alone).
+- **Baselines in the browser**: browsers round a font's ascent and descent to whole pixels and snap the baseline
+  (a 12 px run's baseline lands 10 px below its top, not 11.27), so `piece.js` measures each face and size's
+  baseline once and places every run so its baseline is exactly where the layout model puts it.
+- **Words** (pieces whose text is Trebuchet 2010; a word runs across runs, "−0.871", "m s⁻¹", and ends at a space,
+  a formula or a tab): compared word by word at the positions the layout model predicts,
   not as whole lines. Each word may drift in x by the known width differences before it on its line (maths runs, plus
   0.5 pt), since the text after a formula moves by the difference between MathJax's width and the printed one
   (*measured* over 886 inline variables: median +0.22 pt, 26% above 0.33 pt, f +1.75, θ +1.03; nuclear notation

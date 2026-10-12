@@ -106,8 +106,12 @@ blocks (an automatic draft, a model pass, a judge) was dropped; its code and dat
 ```
 npm install && npx playwright install chromium   # once: the Node tools (pinned) and the browser
 .venv/bin/python -m pytest tools/tests           # converter units, a few seconds (--slow adds the whole test set)
+npm run test:layout                              # the JavaScript layout model against the Python one, under a second
 npm test                                         # the current site in a headless browser, about a minute
 ```
+The converter (`docs/converter_plan.md`): `.venv/bin/python tools/convert.py --testset --stage S` with S one of
+`coverage`, `layout`, `compare`, `images`; `tools/serve.py` serves the development pages
+(`http://127.0.0.1:8770/tools/devsite/pieces.html?ids=…` after a `compare` or export run).
 The site test walks every
 view (filters, practice, part selection, the builder's drags and options, booklets, PDF exports)
 and fails on any error or failed request; use it for larger changes, not every edit.

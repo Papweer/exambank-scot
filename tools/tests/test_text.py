@@ -5,7 +5,8 @@ import pytest
 from converter import lines, runs, maths, layout, sections, spec, checks
 from common import COURSE_DIR
 
-STYLE = {"size": 11.0, "lf": 1.2, "ps": 5.65, "sup": 0.6664, "sub": 0.6664, "space": 0.28}
+STYLE = {"size": 11.0, "lf": 1.2, "ps": 5.65, "sup": {"size": 0.6664, "up": 0.4}, "sub": {"size": 0.6664, "down": 0.25},
+         "space": 0.28}
 
 
 def g(c, x, y=100.0, sz=11.0, f="Trebuchet2010", i=False, b=False, w=None):
@@ -128,3 +129,10 @@ def test_testset_layout():
         if not r["ok"]:
             bad[qid] = r["bad"][:3]
     assert not bad, json.dumps(bad, ensure_ascii=False)[:2000]
+
+
+def test_layout_fixtures():
+    from make_layout_fixtures import placed
+    path = os.path.join(os.path.dirname(__file__), "layout_fixtures.json")
+    bad = [c["id"] for c in json.load(open(path)) if placed(c["section"], c["style"]) != c["expect"]]
+    assert not bad, bad[:10]

@@ -10,6 +10,7 @@ courses/*/cache/
 courses/*/review/*.json
 courses/*/review/img/
 courses/*/review/site/
+courses/*/review/cmp/
 
 # test output
 tests/out/

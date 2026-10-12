@@ -1,0 +1,48 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Pieces</title>
+<!-- The development page the comparison screenshots (docs/converter_plan.md, "The comparison"): each piece of the
+     given questions drawn by the rendering core from the development export, slots filled with the original text.
+     /tools/devsite/pieces.html?course=higher-physics&ids=modern_2026_p1_q1,modern_2019_p1_q15 -->
+<style>
+  @font-face { font-family: "sqa-font"; src: url("/site/fonts/sqa-font-Regular.ttf"); font-weight: normal; font-style: normal; }
+  @font-face { font-family: "sqa-font"; src: url("/site/fonts/sqa-font-Bold.ttf"); font-weight: bold; font-style: normal; }
+  @font-face { font-family: "sqa-font"; src: url("/site/fonts/sqa-font-Italic.ttf"); font-weight: normal; font-style: italic; }
+  @font-face { font-family: "sqa-font"; src: url("/site/fonts/sqa-font-BoldItalic.ttf"); font-weight: bold; font-style: italic; }
+  body { margin: 0; padding: 20px; background: #ddd; color: #000; font-family: system-ui, sans-serif; }
+  .block { margin: 0 0 24px; }
+  .block h2 { font-size: 12px; font-weight: normal; margin: 0 0 4px; }
+  .piece { background: #fff; overflow: visible; }
+  .ph { background: rgba(80, 120, 255, 0.15); }
+  body.compare .ph { background: none; }
+  body.compare .block h2 { display: none; }
+</style>
+<body>
+<script type="module">
+import { loadMetrics } from "/site/js/core/fontmetrics.js";
+import { renderPiece } from "/site/js/core/piece.js";
+const q = new URLSearchParams(location.search);
+const course = q.get("course") || "higher-physics";
+const ids = (q.get("ids") || "").split(",").filter(Boolean);
+if (q.get("compare")) document.body.classList.add("compare");
+await loadMetrics("/site/fonts/sqa-font-metrics.json");
+for (const face of ["normal", "bold"]) for (const style of ["normal", "italic"]) await document.fonts.load(`${style} ${face} 11px "sqa-font"`);
+for (const id of ids) {
+  const data = await (await fetch(`/courses/${course}/review/site/q/${id}.json`)).json();
+  for (const [side, key, style] of [["paper", "pieces", data.style], ["ms", "ms", data.ms_style]]) {
+    for (const [name, piece] of Object.entries(data[key] || {})) {
+      const block = document.createElement("div");
+      block.className = "block";
+      block.innerHTML = `<h2>${id} ${side} ${name}</h2>`;
+      const el = renderPiece(piece, style, { fill: true });
+      el.id = `p--${id}--${side}--${name}`;
+      el.style.width = `${Math.ceil(piece.w)}px`;      // whole pixels, so every piece starts on the pixel grid
+      el.style.height = `${Math.ceil(piece.h)}px`;
+      block.appendChild(el);
+      document.body.appendChild(block);
+    }
+  }
+}
+await document.fonts.ready;
+document.body.dataset.ready = "1";
+</script>

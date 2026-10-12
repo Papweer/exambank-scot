@@ -13,7 +13,7 @@ stretched spaces is justified.
 Milestone 2 keeps sections in page coordinates (x, y of the section's box on its page; `page`); assembly moves them
 into the piece's frame. Each section keeps `_lines` (its chunks' glyphs and measured positions) for the checks.
 """
-import statistics
+import math, statistics
 from converter import lines, layout
 from converter.page import pages
 from converter.furniture import furniture, slots
@@ -52,7 +52,8 @@ def piece_items(spec, side, piece):
 def style_of(src):
     prof, tp = profile(src), text_profile(src)
     return {"size": prof["body"]["size"] or 11.0, "lf": tp["lf"], "ps": tp["ps"],
-            "sup": tp["sup"]["size"] or 0.67, "sub": tp["sub"]["size"] or 0.67, "space": tp["space"]}
+            "sup": {"size": tp["sup"]["size"] or 0.67, "up": tp["sup"]["up"] or 0.4},
+            "sub": {"size": tp["sub"]["size"] or 0.67, "down": tp["sub"]["down"] or 0.25}, "space": tp["space"]}
 
 
 def own_of(src):
@@ -70,7 +71,7 @@ def _line_records(src, page, rect, gs, ds):
     hrules = [d["r"] for _, d in ds if d["k"] == "h"]
     m = layout.metrics()["Regular"]
     ctx = {"size": size, "space": tp["space"], "sup": tp["sup"]["size"] or 0.67, "sub": tp["sub"]["size"] or 0.67,
-           "rules": hrules, "spaces": {c: m["adv"][c] / m["upem"] for c, nominal in SPECIAL_SPACES.items()
+           "rules": hrules, "has_char": layout.has_char, "spaces": {c: m["adv"][c] / m["upem"] for c, nominal in SPECIAL_SPACES.items()
                                        if c in m["adv"] and abs(m["adv"][c] / m["upem"] - nominal) < 0.01}}
     recs = []
     for k, ln in enumerate(lines.lines(glyphs)):
@@ -207,10 +208,12 @@ def _finish(sec, style, right, recs):
         sec["w"] = round(right - sec["x"], 2)                     # the column's edge (its lines come near it)
     else:
         sec["w"] = round(max(ends) - sec["x"], 2)
-    if first["dir"] != (1.0, 0.0):
-        import math
-        sec["rot"] = round(math.degrees(math.atan2(first["dir"][1], first["dir"][0])), 2)
-        sec["x"], sec["y"] = round(first["x0"], 2), round(first["base"], 2)     # along the line: kept as measured
+    if first["dir"] != (1.0, 0.0):                                # turned about its box's top-left corner
+        c, s_ = first["dir"]
+        g = next(h for h in first["glyphs"] if not h["c"].isspace())
+        f = layout.first(first["runs"], style)
+        sec["rot"] = round(math.degrees(math.atan2(s_, c)), 2)
+        sec["x"], sec["y"] = round(g["x"] + f * s_, 2), round(g["y"] - f * c, 2)
     i = 0
     for para in sec["paras"]:                                     # justified: every line but the last at the edge
         n = sum(1 for r in para["runs"] if r.get("lb") or r.get("br")) + 1
@@ -239,9 +242,11 @@ def sections(spec):
         out[side] = {}
         for p in pieces:
             secs = []
-            for page, rect, gs, ds in piece_items(spec, side, p):
+            for k, (page, rect, gs, ds) in enumerate(piece_items(spec, side, p)):
                 recs, _ = _line_records(src, page, rect, gs, ds)
                 right = tp["right"].get(page % 2) if side == "paper" else None
-                secs += _build(recs, ds, style, right)
+                for sec in _build(recs, ds, style, right):
+                    sec["region"] = k
+                    secs.append(sec)
             out[side][p["key"]] = secs
     return out

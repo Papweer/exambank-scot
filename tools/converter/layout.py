@@ -11,6 +11,7 @@ Its Python twin of site/js/core/layout.js (milestone 3) shares fixtures with it,
   step(line, style) -> pt: from the line above to this one: lf x the largest size on it (line_size)
   first(line, style) -> pt: from a section's top to its first baseline: half-leading + ascent at its largest size
   place(section, style, own=None) -> [(x, baseline, width)] for each line, in the section's frame
+  place_runs(section, style, own=None) -> each line with its runs' places (what layout.js place() returns)
 """
 import json, os
 from common import SITE_DIR
@@ -42,10 +43,20 @@ def size(run, style):
     if run.get("ph"):
         return run["ph"]["size"]
     if run.get("sup"):
-        return style["size"] * style["sup"]
+        return style["size"] * style["sup"]["size"]
     if run.get("sub"):
-        return style["size"] * style["sub"]
+        return style["size"] * style["sub"]["size"]
     return style["size"]
+
+
+def script_shift(run, style):
+    """a script's baseline shift (pt, down positive): InDesign raises a superscript by `up` x the size it was set at
+    before scaling (4.4 pt at 11 pt, 4.8 for a 12 pt Symbol −) and lowers a subscript by `down` x that size"""
+    if run.get("sup"):
+        return -style["sup"]["up"] * size(run, style) / style["sup"]["size"]
+    if run.get("sub"):
+        return style["sub"]["down"] * size(run, style) / style["sub"]["size"]
+    return 0.0
 
 
 def text_width(s, style_name, sz):
@@ -98,9 +109,9 @@ def line_size(runs, style):
     leads a line holding a 12 pt superscript − at 14.4)"""
     def nominal(r):
         if r.get("sup"):
-            return size(r, style) / style["sup"]
+            return size(r, style) / style["sup"]["size"]
         if r.get("sub"):
-            return size(r, style) / style["sub"]
+            return size(r, style) / style["sub"]["size"]
         return size(r, style)
     return max((nominal(r) for r in runs if "s" in r or r.get("ph")), default=style["size"])
 
@@ -135,24 +146,43 @@ def line_width(ln, hang, style, own=None):
     return width(ln, style, own)
 
 
-def place(section, style, own=None):
-    """[(x, baseline, width)] for each line of a text section, relative to its x, y"""
-    out, y = [], None
+def _spaces(run):
+    return run.get("s", "").count(" ")
+
+
+def place_runs(section, style, own=None):
+    """[{"x", "baseline", "width", "runs": [{"run", "x", "width", "spacing"}]}] for each line of a text section,
+    relative to its x, y (layout.js place() gives the same)"""
     style = {**style, **{k: section[k] for k in ("size", "lf", "ps") if k in section}}
-    for k, para in enumerate(section["paras"]):
+    out, y = [], None
+    for para in section["paras"]:
         hang = para.get("hang", 0.0)
-        for n, ln in enumerate(lines_of(para)):
-            if y is None:
-                y = first(ln, style)
-            else:
-                y += step(ln, style) + (style["ps"] if n == 0 else 0.0)
+        lns = lines_of(para)
+        for n, ln in enumerate(lns):
+            y = first(ln, style) if y is None else y + step(ln, style) + (style["ps"] if n == 0 else 0.0)
             w = line_width(ln, hang, style, own)
-            x = hang if n > 0 else 0.0
+            x, spacing = (hang if n > 0 else 0.0), 0.0
             if para.get("align") == "c":
                 x = (section["w"] - w) / 2
             elif para.get("align") == "r":
                 x = section["w"] - w
-            elif para.get("align") == "j" and n < len(lines_of(para)) - 1:
-                w = section["w"]
-            out.append((x, y, w))
+            elif para.get("align") == "j" and n < len(lns) - 1:
+                count = sum(_spaces(r) for r in ln)
+                if count:
+                    spacing = (section["w"] - x - w) / count
+                w = section["w"] - x
+            placed, cx = [], x
+            for r in ln:
+                if r.get("tab"):
+                    cx = max(cx, hang)
+                    continue
+                rw = run_width(r, style, own) + spacing * _spaces(r)
+                placed.append({"run": r, "x": cx, "width": rw, "spacing": spacing})
+                cx += rw
+            out.append({"x": x, "baseline": y, "width": w, "runs": placed})
     return out
+
+
+def place(section, style, own=None):
+    """[(x, baseline, width)] for each line of a text section, relative to its x, y"""
+    return [(p["x"], p["baseline"], p["width"]) for p in place_runs(section, style, own)]

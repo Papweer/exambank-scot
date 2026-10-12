@@ -1,6 +1,7 @@
 """The converter's command line (docs/converter_plan.md).
 
-  python tools/convert.py [ids…] [--testset] [--all] [--stage S] [--force]
+  python tools/convert.py [ids…] [--testset] [--all] [--failed] [--stage S] [--force]
+  --failed: only the questions whose last saved report for that stage failed (rerun what failed, not everything)
 
 Stages so far (milestone 1):
   names      build the course's glyph-name table (cached; --force rebuilds it)
@@ -8,14 +9,29 @@ Stages so far (milestone 1):
              (reports in courses/<course>/review/<id>.coverage.json)
   images     render each piece's original regions for review (courses/<course>/review/img/)
   layout     (milestone 2) check every text line placed by the layout model against the original
+  compare    (milestone 3) draw the pieces in Chromium and compare them word by word with the original
 """
 import argparse, json, os, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import COURSE_DIR
-from converter import names, spec, checks, review
+from converter import names, spec, checks, review, compare
+
+
+def failed_ids(stage):
+    """the questions whose last saved report for the stage did not pass"""
+    import glob
+    out = []
+    for path in sorted(glob.glob(os.path.join(review.REVIEW_DIR, f"*.{stage}.json"))):
+        r = json.load(open(path))
+        ok = r.get("ok") if "ok" in r else all(o["cleared"] for ps in r.get("pieces", {}).values() for o in ps)
+        if not ok:
+            out.append(os.path.basename(path).split(".")[0])
+    return out
 
 
 def question_ids(args):
+    if args.failed:
+        return failed_ids(args.stage)
     if args.all:
         return spec.distinct_ids()
     if args.testset:
@@ -58,12 +74,31 @@ def run_layout(ids):
     return bad
 
 
+def run_compare(ids):
+    reports = compare.run(ids)
+    tot = {"objects": 0, "cleared": 0, "words": 0, "words_cleared": 0}
+    for qid, rep in reports.items():
+        review.save_report(qid, "compare", rep)
+        objs = [o for ps in rep["pieces"].values() for o in ps]
+        ws = [w for o in objs for w in o["words"]]
+        n_ok, w_ok = sum(o["cleared"] for o in objs), sum(w["score"] >= compare.CLEAR for w in ws)
+        tot["objects"] += len(objs); tot["cleared"] += n_ok; tot["words"] += len(ws); tot["words_cleared"] += w_ok
+        print(f"{qid:28} objects {n_ok}/{len(objs)} cleared, words {w_ok}/{len(ws)}")
+        for o in objs:
+            if not o["cleared"]:
+                bad = [f"{w['text']}({w['score']})" for w in o["words"] if w["score"] < compare.CLEAR][:6]
+                print(f"      {o['id']:5} {o.get('why', '')} {' '.join(bad)}")
+    print(f"\nobjects cleared {tot['cleared']}/{tot['objects']}, words {tot['words_cleared']}/{tot['words']}")
+    return tot["objects"] - tot["cleared"]
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("ids", nargs="*")
     ap.add_argument("--testset", action="store_true")
     ap.add_argument("--all", action="store_true")
-    ap.add_argument("--stage", default="coverage", choices=["names", "coverage", "images", "layout"])
+    ap.add_argument("--failed", action="store_true")
+    ap.add_argument("--stage", default="coverage", choices=["names", "coverage", "images", "layout", "compare"])
     ap.add_argument("--force", action="store_true")
     args = ap.parse_args()
     t = time.time()
@@ -75,11 +110,13 @@ def main():
         return
     ids = question_ids(args)
     if not ids:
-        ap.error("give question ids, --testset or --all")
+        ap.error("give question ids, --testset, --all or --failed (nothing failed last time)")
     if args.stage == "coverage":
         bad = run_coverage(ids)
     elif args.stage == "layout":
         bad = run_layout(ids)
+    elif args.stage == "compare":
+        bad = run_compare(ids)
     elif args.stage == "images":
         n = sum(len(review.images(spec.spec(q))) for q in ids)
         print(f"{n} review images for {len(ids)} questions")
