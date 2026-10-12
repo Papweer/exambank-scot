@@ -12,6 +12,7 @@ Stages so far (milestone 1):
   compare    (milestone 3) draw the pieces in Chromium and compare them word by word with the original
   maths      (milestone 4) every formula's LaTeX typeset by MathJax and checked against the original's glyphs
   maths-model  formulas failing the maths check, sent to the model (costs tokens: only with the user's go-ahead)
+  maths-review  the formula review list for tools/devsite/review/maths.html (originals beside their renders)
 """
 import argparse, json, os, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -114,7 +115,7 @@ def main():
     ap.add_argument("--testset", action="store_true")
     ap.add_argument("--all", action="store_true")
     ap.add_argument("--failed", action="store_true")
-    ap.add_argument("--stage", default="coverage", choices=["names", "coverage", "images", "layout", "compare", "maths", "maths-model"])
+    ap.add_argument("--stage", default="coverage", choices=["names", "coverage", "images", "layout", "compare", "maths", "maths-model", "maths-review"])
     ap.add_argument("--force", action="store_true")
     args = ap.parse_args()
     t = time.time()
@@ -135,6 +136,11 @@ def main():
         bad = run_compare(ids)
     elif args.stage == "maths":
         bad = run_maths(ids)
+    elif args.stage == "maths-review":
+        items = review.maths_list(ids)
+        print(f"{len(items)} formulas listed; open http://127.0.0.1:8770/tools/devsite/review/maths.html "
+              f"(with .venv/bin/python tools/serve.py running)")
+        bad = 0
     elif args.stage == "maths-model":
         from converter import maths_model
         bad = maths_model.run(ids)

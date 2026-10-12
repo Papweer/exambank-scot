@@ -2,21 +2,61 @@
 
   .venv/bin/python tools/serve.py [--port 8770]     then http://127.0.0.1:8770/tools/devsite/pieces.html?ids=…
 
-Serves, read-only, site/, tools/devsite/ and courses/ from the repository (nothing else). Approvals and the
-maintainer editor's saves (docs/converter_plan.md, "Review pages and the development server") come with milestone 8.
+Serves, read-only, site/, tools/devsite/ and courses/ from the repository (nothing else), and takes the review pages'
+verdicts: POST /api/review/<course> {"kind": "maths", "key", "status": "ok" | "wrong" | "", "note"} records them in
+courses/<course>/review.json (in git: the maintainer's approvals). The maintainer editor's saves come later.
 Never part of the public site.
 """
-import argparse, functools, os
+import argparse, functools, json, os, re, threading, time
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ALLOWED = ("/site/", "/tools/devsite/", "/courses/")
 
 
+LOCK = threading.Lock()
+
+
 class Handler(SimpleHTTPRequestHandler):
-    def do_GET(self):
-        if not self.path.split("?")[0].startswith(ALLOWED):
+    def do_POST(self):
+        m = re.fullmatch(r"/api/review/([a-z0-9-]+)", self.path)
+        if not m or not os.path.isdir(os.path.join(ROOT, "courses", m.group(1))):
             self.send_error(404)
+            return
+        try:
+            body = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))))
+            kind, key, status = str(body["kind"]), str(body["key"]), str(body.get("status", ""))
+            if kind not in ("maths",) or status not in ("ok", "wrong", ""):
+                raise ValueError("bad verdict")
+        except (ValueError, KeyError, TypeError) as ex:
+            self.send_error(400, str(ex))
+            return
+        path = os.path.join(ROOT, "courses", m.group(1), "review.json")
+        with LOCK:
+            data = json.load(open(path)) if os.path.exists(path) else {}
+            entries = data.setdefault(kind, {})
+            if status:
+                entries[key] = {"status": status, "note": str(body.get("note", ""))[:500],
+                                "when": time.strftime("%Y-%m-%d %H:%M")}
+            else:
+                entries.pop(key, None)
+            with open(path, "w") as fh:
+                json.dump(data, fh, ensure_ascii=False, indent=1, sort_keys=True)
+        self.send_response(204)
+        self.end_headers()
+
+    def do_GET(self):
+        path = self.path.split("?")[0]
+        if not path.startswith(ALLOWED):
+            self.send_error(404)
+            return
+        if re.fullmatch(r"/courses/[a-z0-9-]+/review\.json", path) and not os.path.exists(ROOT + path):
+            body = b"{}"                                      # no verdicts yet
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
             return
         super().do_GET()
 
