@@ -128,6 +128,11 @@ This replaces the earlier plan to convert questions into reflowing text blocks, 
   SVG output for the PDF export. Converted by rules first; every result is checked by rendering it against the
   original's glyphs; only what fails goes to a per-equation model pass (image → LaTeX), then the review page.
 - **Extremely low failure rate.** Automatic checks first, then review pages (maths, figures) for a fast manual pass.
+- **Quality without long reviews.** When the site goes public the bank must have no issues, or as close to none as
+  feasible, but the user's review time must stay small (more so with more subjects): automatic checks clear whatever
+  is certainly right, review items are quick to judge, and fixes are general converter rules wherever possible.
+- **The website is redesigned.** Its style is chosen from concepts before the editor work starts, and the pages the
+  user dislikes (the builder above all) are redone, each from concepts.
 - **Other subjects and levels later.** The workflow must carry over to other subjects and levels without a great
   deal of work. Physics goes first because it covers most of the hard cases.
 
@@ -169,7 +174,8 @@ is never content, only places where the builder puts it.
   "parts": [
     {"label": "a", "marks": null},
     {"label": "a.i", "parent": "a", "marks": 3, "space": 180.0, "meta": {"topic": "ODU.forces", "kind": "calculation"}},
-    {"label": "a.ii", "parent": "a", "marks": 3, "space": 150.0, "depends_on": ["a.i"], "given": "a = 2.5 m s⁻²"}
+    {"label": "a.ii", "parent": "a", "marks": 3, "space": 150.0, "depends_on": ["a.i"],
+     "given": [{"s": "a = 2.5 m s"}, {"s": "−2", "sup": 1}]}
   ],
   "style": {"size": 11, "lf": 1.2, "ps": 5.7, "num": {"b": 1}},
   "resources": ["datasheet"],
@@ -183,7 +189,8 @@ is never content, only places where the builder puts it.
   for Physics); `parts[].meta` the same per part. Official metadata is copied in from the classification files at
   build time; a local question's is edited in the site.
 - `parts`: labels as paths (`a`, `a.i`, `b.ii.A`), in printed order; `marks` null on a part that only groups
-  others; `space` the blank answer space the part had on its paper (pt); `depends_on` / `given` as now.
+  others; `space` the blank answer space the part had on its paper (pt); `depends_on` as now; `given` is rich text
+  (runs, as in a paragraph), so units with powers and maths show as in the paper.
 - `style`: the measured typography of the question's document (all text is `sqa-font`): base size, leading (`lf`: a line's pitch is `lf` × the largest size on it, 1.2 being InDesign's auto leading;
   measured per document) and paragraph spacing (`ps`), the size and offset of scripts, and the look of the builder's question number, part
   labels and option keys (`num`, `label`, `key`: bold or not). A copy keeps it, so a local question renders exactly
@@ -239,7 +246,9 @@ the piece's original frame; how re-extraction recognises the objects a maintaine
     left of the others; a `tab` run jumps to the others' edge: bullets, numbered items).
   - A run: `{"s": "…"}` with optional `b`, `i`, `u`, `sup`, `sub`, `size`; `{"tex": "…"}` with optional `size`
     (maths, LaTeX; chemistry can use mhchem's `\ce{}`); `{"lb": 1}` (a soft break: the line wrapped here, no
-    character); `{"br": 1}` (a forced line break); `{"tab": 1}`.
+    character); `{"br": 1}` (a forced line break); `{"tab": 1}`; `{"ref": "<object id>"}` or
+    `{"ref": "graph-paper"}` (a page reference the builder fills in: the page that object lands on, or a page of
+    graph paper it adds to the paper).
   - Lines end only at `lb`, `br` or the paragraph's end; the browser never wraps. Each line's pitch follows `lf`, and
     a line holding something taller (a fraction) gets the height it needs. Justified lines are fitted to `w` by
     adjusting their word spacing, either way.
@@ -265,7 +274,7 @@ the piece's original frame; how re-extraction recognises the objects a maintaine
 
 ### Local bank and papers
 
-- **Local bank** (IndexedDB): `questions` (local questions), `assets` (sha1 → file), `papers`. Exported and
+- **Local bank** (IndexedDB): `questions` (local questions), `assets` (sha1 → file), `papers`, `drafts`. Exported and
   imported as `{"format": 1, "kind": "bank", "course", "questions": […], "assets": {"<sha1>": "data:…"}}`; on import
   a question whose id exists with different content is kept as a new copy.
 - **Paper** (`paper.json` version 3): as now (`title`, `subtitle`, `layout`, `items` of `{id, parts, given, space,
@@ -388,28 +397,23 @@ These are facts about the PDFs, learnt the hard way. The code that handled them 
 - The archived truth set (`tools/convert/truth/` at the tag) is not used: its quality was inconsistent. The new test
   set is `courses/higher-physics/testset.json` (see "Test set and pilot").
 
-## Plan
+## Order of work
 
-1. **Extraction** (`tools/`, offline): for each question, each piece's region → glyphs → remove furniture, fixed
-   phrases, marks column and labels → baseline rows → blocks (split at wide gaps and vertical rules) → text sections
-   (lines grouped into paragraphs, soft and hard breaks) → runs (style, scripts) → maths runs (whole formulas, 2D constructs from the drawn rules) as LaTeX → `table` objects for scheme rows
-   and ruled tables → option groups → figure groups (an `img` drawing with its text removed, plus the text objects
-   on it) → slots. Marks, answers and types from the existing indexes. Output `courses/<course>/content/<id>.json`
-   (see "Data format").
-2. **Checks** (offline, automatic first): every line's predicted position and width (from the font files) against
-   the original, beyond a tolerance flagged; every `tex` run compiles, and its render matches the original's glyphs
-   (characters exactly, relative positions within a tolerance), a model pass (image → LaTeX, per equation, only on
-   failures and only with the user's go-ahead) retrying what fails; every letter and digit of a piece's text
-   layer appears in its objects (minus furniture and labels); a render of each piece overlaid on the original image to
-   spot misplaced or missing objects; a maths review page listing every maths run's render beside its original crop,
-   for a quick manual pass (failures first); a figure review page showing each piece's groups over the original.
-3. **Site renderer**: draw a piece's objects (absolutely positioned HTML; text sections line by line in `sqa-font`,
-   MathJax; `.svgz` drawings; tables) in browse, practice, the paper builder and the PDF export, replacing the page
-   crops.
-4. **Editor**: selection, move and resize handles; double click to edit a text section (rich text with our own line
-   breaking, maths runs as atomic chips; double click a chip to edit its LaTeX with a live preview); table column and row resizing; `edited`
-   flags; saving.
-5. **Clean-up**: remove the crop-based paths from the site once the object renderer covers every view.
+1. **The converter, on the test set** (`tools/`, offline): extraction (each piece's region → glyphs → furniture,
+   fixed phrases, marks column and labels removed → baseline rows → blocks, split at wide gaps and vertical rules →
+   text sections, lines grouped into paragraphs with soft and hard breaks → runs, style and scripts → maths runs as
+   LaTeX → `table` objects for scheme rows and ruled tables → option groups → figure groups → slots; marks, answers
+   and types from the existing indexes; output `courses/<course>/content/<id>.json`), the checks and the automatic
+   comparison, the review pages, and the rendering core they need (font metrics, layout engine, piece renderer; see
+   "Renderer and PDF").
+2. **The user reviews the test set** (only what the comparison did not clear); fixes; golden files frozen.
+3. **The known issues fixed** (`docs/known_issues.md`), then **the full conversion** and its review.
+4. **Design**: a style for the whole website first, chosen from concepts; then concepts for the pages being redone
+   (the user wants much of the site redone, the builder above all: Browse, Practice, the builder, the paper view, My
+   questions); then the editor's rounds (see "Editor").
+5. **Build the new site** in the chosen style on the rendering core: the data migration, the pages, the PDF export,
+   then the editor.
+6. **Clean-up**: the old site code, crops and crop fonts deleted.
 
 ## Test set and pilot
 
@@ -583,11 +587,13 @@ site/data/<course>/search.json       {id: plain text} for free-text search, fetc
 site/data/<course>/families.json     variant families (as now)
 site/data/<course>/taxonomy.json     the course's vocabulary for the filters (as now)
 site/data/<course>/q/<id>.json       the full question (see "Data format"), fetched when shown
-site/data/<course>/q/<id>/           its drawings: .svgz for the screen, .pdf snippets for the PDF
+site/data/<course>/q/<id>/           its drawings (.svgz for the screen, .pdf snippets for the PDF)
 site/data/<course>/res/<id>.json     resources (data sheet, relationships sheet)
 site/fonts/                          sqa-font and its metrics, for every course
 ```
 
+- **Review images** (development only, not on the public site): each piece's original page region, rendered as the
+  crops are today, for the maintainer's review pages (`courses/<course>/review/`, served by `tools/serve.py`).
 - **Index entry**: today's question record without its crops and geometry (`q_img`, `ms_img`, `stem_img`, `fs`,
   `fs_ms`, `num_font`, parts' `imgs`, `ms_imgs` and label boxes) and without `text` (moved to `search.json`):
   `{id, source, also_in, type, marks, unit, topics, kind, difficulty, simple, in_spec, spec_notes, summary,
@@ -605,7 +611,8 @@ site/fonts/                          sqa-font and its metrics, for every course
   converted questions are seen on development pages (the test set first); the site switches to the new layout and
   renderer in one go, and the crop records, `site/img/` and the crop fonts go then.
 - **Browser storage**: one IndexedDB database, `question-bank`, with the stores `questions` (local questions by id),
-  `assets` (sha1 → file and its type) and `papers` (saved papers by id; the paper being built is the record `basket`).
+  `assets` (sha1 → file and its type) and `papers` (saved papers by id; the paper being built is the record `basket`) and `drafts` (the editor's unsaved
+  changes, by question id).
   Settings (zoom, the builder's numbers) stay in localStorage, the variant seed in sessionStorage. The first time the
   user saves something (a question, a paper), the site asks for persistent storage (`navigator.storage.persist()`), so
   the browser does not clear the bank when space runs low; the bank's export file is the backup.
@@ -621,19 +628,129 @@ site/fonts/                          sqa-font and its metrics, for every course
   (IndexedDB, `paper.json` version 3) and URLs switch over together with the renderer → the old `site/data` files,
   crops and crop fonts are deleted. The site test follows each step.
 
+## Editor
+
+**UX first.** The editor's UX matters most, so it is designed before it is built: a study of how existing tools handle
+the same jobs (positioned text and pictures, groups, snapping, text and maths input, tables, touch), then rounds of
+concepts showing how the editor could look and behave, from which the user picks; the plan below is the starting point
+those rounds refine.
+
+**Where editing starts, and what a save does**
+- An "Edit" button on every question (the question view and modal in Browse, Practice's full question, each question
+  in the builder) opens `#/<course>/edit/<id>`, a page of its own.
+- An official question is edited as a copy: the first save stores it in the bank as a new local question (`local-…`,
+  with `derived_from`). Opened from the builder, that paper's item then points at the copy, keeping its parts,
+  givens, answer space and page breaks (a copy keeps its part labels).
+- A local question is edited in place; a save overwrites it (`modified` updated) and the saved papers using it
+  follow.
+- A new question from scratch: "New question" on the My questions page, choosing multiple choice or written; it starts
+  with an empty stem piece (and one part, for written).
+- Saving is explicit (Save, Ctrl+S); unsaved changes are kept in a `drafts` store in the bank as the user works, so a
+  reload loses nothing, and the page always says "Unsaved changes" or when it was last saved. Cancel discards the
+  draft, after asking. The first save asks for persistent storage.
+- A copy saved from Browse while the original is in the paper being built: the editor asks whether to swap it in.
+- Each local question keeps its last 10 saved versions, so an earlier one can be restored.
+- Deleting a local question that saved papers use is allowed after a warning naming them; their items are removed.
+- Nothing is required to save, but a question saved without something important (marks, an answer, a part's marking
+  row) shows a warning on its card and in its view.
+- When the official question has changed since it was copied (`derived_from.hash`), the editor and the question's card
+  say so, with a link to the official version; nothing is merged. ("Replace my copy with the official version" comes
+  later, when official questions start being fixed after the site is public.)
+
+**My questions** (`#/<course>/mine`): the bank's questions as a flat list with search and the usual filters (summary,
+the official question each came from, last change), with open, edit, duplicate and delete, and export or import of the
+whole bank or a selection of questions. Browse shows them with its "My questions" filter.
+
+**The page**
+- Centre: the question's pieces at print scale (zoomable), in order, each under a bar naming it (stem, (a), (a)(i)…);
+  a tab switches between the question and its marking scheme.
+- Toolbar: add text, maths, an image (upload or paste), a shape (line, arrow, rectangle, ellipse) or a table;
+  group and ungroup; undo and redo; zoom; "Show original"; Save and Cancel.
+- Right panel: the selection's properties (position and size in pt, rotation; for text its size, line spacing,
+  paragraph spacing and alignment; for shapes stroke, dash and fill; for tables rows, columns and drawn lines; for an
+  option its letter). With nothing selected, the question's details: type, answer (multiple choice), the parts (add,
+  remove, reorder; marks, topic, kind, relationships, what each depends on and its given), topics, difficulty,
+  summary.
+
+**Selecting, moving, snapping**
+- Click selects the topmost object; Shift-click adds to the selection; dragging on empty space selects by rectangle.
+- A group (figure, option) or a table is selected whole; double click goes inside it, so its children are selected
+  and edited in place; Esc comes back out.
+- Drag moves; the arrow keys move by 0.5 pt (with Shift 5 pt); Delete removes; Ctrl+C, X and V copy, cut and paste,
+  also between pieces and between questions (how an object moves to another piece).
+- Handles: a text section's change its width (its lines are re-broken); pictures and shapes resize (pictures keep their
+  proportions unless Shift is held); a group scales everything in it, text included, keeping its proportions; a
+  rotation handle snaps to 90° steps.
+- While moving or resizing, objects snap to the edges and centres of the others and to text baselines in the same
+  piece or group, and to the piece's column edges; guides show what snapped; Alt turns snapping off.
+- Slots (number, label, marks, option letter) show as chips: moved like objects, never edited.
+- Every action (a move, a resize, a run of typing, a property change) is one undo step; the stack holds snapshots of
+  the question (questions are small). Ctrl+Z and Ctrl+Shift+Z.
+
+**Text**
+- Double click (or Enter) on a text section edits it. The text is never handed to the browser as `contenteditable`: a
+  hidden textarea receives the keystrokes, input-method composition and clipboard events; the editor changes the
+  model, re-breaks the lines (from the edited line until the breaks meet the stored ones) and redraws, drawing the
+  caret and the selection itself from the layout engine's glyph positions, which also turn clicks into positions.
+  This is how code editors work, and it is possible because the layout is ours. It must feel exactly as responsive
+  as typing anywhere else: each keystroke is laid out and drawn within one frame (only the edited section is laid
+  out again), on tablets as well as desktops.
+- Keys: typing; Backspace and Delete (across runs; a maths run counts as one character; at a paragraph's start they
+  join paragraphs); Enter (new paragraph); Shift+Enter (forced line break); the arrows, Home and End, Ctrl with the
+  arrows by word, Shift to select; Ctrl+A (the section); Ctrl+B, I and U; superscript and subscript (toolbar,
+  Ctrl+. and Ctrl+,); Ctrl+M inserts a maths run.
+- Mouse: click places the caret, drag selects, double click selects a word, triple click a paragraph.
+- Copy and paste: plain text to and from other programs; within the site, runs keep their styles and maths.
+- Typing aids: "." typed between digits becomes the paper's decimal point ("·" in the older papers); ^ and _ start a
+  superscript or subscript. Spell-checking comes later (the browser's cannot see text the editor draws).
+
+**Maths**
+- A maths run is one chip in its line. Double click (or Enter when it is selected) opens a small LaTeX editor under
+  it: the LaTeX, a live preview in the maths font, a palette of the usual symbols and structures (Greek letters, ×, ±,
+  √, fractions, powers, subscripts, arrows) so LaTeX need not be remembered, and the error instead of a preview while
+  the LaTeX is invalid. A display equation (a text section holding one maths run) is edited the same way.
+- MathJax loads with the editor only; a changed formula's SVG goes into the question's maths cache when it is saved.
+
+**Tables and options**
+- A table: drag its column and row lines to resize; add or remove rows and columns, merge and split cells, choose the
+  drawn lines (all, outer, none, or click one line to toggle it); double click a cell to edit what is in it.
+- Multiple choice: the options are groups with their letter slots; the answer is chosen in the panel (or "Mark as
+  answer" on an option). A new multiple-choice question starts from a template with five options, A-E. A question's
+  type never changes.
+- Parts: labels are always automatic ((a), (b), (i)…, following the parts' order); adding a part adds an empty marking
+  row in the course's scheme layout.
+
+**Original and reset**: "Show original" shows the official question as converted (drawn from its objects, never the
+PDF crop), either in a pop-up or by swapping it in for the edited version while the button is held or toggled (the UX
+concepts decide which); no half-transparent overlay. "Reset" puts the selected objects, a piece or the whole question
+back as the official version has it (for copies of official questions). The original PDF crops appear only on the
+maintainer's review pages.
+
+**Maintainer mode** (development only): the same editor, opened on an official question, saves it through
+`tools/serve.py` into `courses/<course>/content/<id>.json` (changed objects marked `edited`) instead of copying it.
+
+**Touch from the start**: every interaction works with fingers as well as a mouse and keyboard, designed in from the
+first concept: hit targets and handles sized for fingers, long press for the menu (cut, copy, paste, delete, group),
+pinch to zoom and two fingers to pan, one finger dragging the object it lands on (and scrolling elsewhere), the
+on-screen keyboard through the same hidden textarea, native-style handles to extend a text selection, and the maths
+palette as an on-screen keyboard.
+
+**Not in the first version**: dragging objects from one piece to another (cut and paste instead), editing the paths of
+a drawing, spell-checking. Cover and instruction pages stay builder options, not edited with the editor. Pictures
+added are PNG, JPEG or SVG; photos over 2000 px are scaled down.
+
+## Open decisions
+
+3. How the editor's concept rounds are split (asked again 2026-10-12, with an explanation). The rest of the list was
+   answered on 2026-10-12 and moved into the plan.
+
+Later, once there is data: the model for formulas the rules cannot convert (count and cost first), the comparison
+thresholds (after the pilot), hosting the public site (at launch).
+
 ## Still to plan
 
-Before the editor:
-- **Interaction design**: snapping rules, keyboard and undo, adding text, maths, images, shapes and tables, table
-  editing (rows, columns, merges, which lines are drawn), options and the answer, the parts and metadata form,
-  marking-scheme editing, the maths editor.
-- **Text editing**: typing, selection, input methods and copy/paste on top of our own line breaking (off-the-shelf
-  editors assume the browser wraps).
-- **Copy-on-edit flows**: where editing starts (Browse, the builder), how a paper's item switches to the local copy,
-  managing the local bank, the "official question changed since you copied it" notice.
-
-Smaller, along the way: page references inside question text ("the graph on page 12"), typing aids (the paper's
-decimal point, units with powers), the data and relationships sheets as resources.
+Smaller, along the way: the converter turning page references into `ref` runs, and the builder adding graph-paper
+pages; the data and relationships sheets converted to resources (optional, low priority: their images are fine).
 
 ## Working with this user
 
