@@ -58,8 +58,15 @@ This replaces the earlier plan to convert questions into reflowing text blocks, 
   breaks and object positions match.
 - **Widths.** Every text section has a width, by default running to the column's edge or to whatever sits beside
   it (blocks on one line never overlap), changed by dragging; edited text wraps at it.
-- **Marking schemes stay manual.** A marking row is a table object (columns as the scheme prints them), its cells
-  holding text sections. Users resize columns and move blocks by hand. No automatic restructuring.
+- **Marking schemes are rows; the table is drawn.** (The user, 2026-10-12.) A marking piece is a row of three
+  cells: `response` and `guidance` (each a frame of positioned objects, edited like any piece) and `marks` (the max
+  mark). The renderer draws each question's scheme as one table, as the modern papers print it: the grey header
+  row (Question | Expected response | Max mark | Additional guidance, "Question" over three narrow columns), then one
+  row per marking piece in part order, every border drawn by the renderer; the question column shows the number on
+  the question's first row, a part label on its part's first row and a sub-part label on each of its rows, with a
+  sub-sub-part label under it ("(i)" over "(A)"). Labels, rules and column widths are never in the data: they come
+  from the part keys and the fixed modern widths (28 + 28 + 28 | 193 | 40 | 193 pt). Every scheme, old ones too, is
+  shown this way. (The header repeated on each new page matters only for the PDF export, later.)
 - **Groups.** A figure is a group: its drawing plus the text and numbers inside it, which are text objects (left
   out of the drawing). Moving the group moves its contents; a child can be selected and edited and stays in the
   group, positioned relative to it. Table cells and multiple-choice options are groups in the same way: children
@@ -210,7 +217,8 @@ is never content, only places where the builder puts it.
   includes each one a paper needs once.
 - `pieces`: `stem` (the text before the first part, or the whole of a multiple-choice question) and one per part
   that prints text of its own, in `parts` order. `ms`: one marking piece per leaf part (`q` for a whole-question
-  row); multiple-choice questions have none, their `answer` is the scheme.
+  row), each `{"row": {"response": Frame, "marks": "2", "guidance": Frame}}` (a Frame is `{"w", "h", "objects"}`);
+  multiple-choice questions have none, their `answer` is the scheme.
 
 **Local questions** add `"origin": "local"`, `created`, `modified` (ISO times) and, when copied from an official
 question, `"derived_from": {"id": "modern_2015_p2_q4", "hash": "…"}` (the hash of the official file at copy time, so

@@ -18,7 +18,7 @@ from converter.page import pages
 from converter.furniture import slots
 from converter.profile import profile, text as text_profile
 from converter.sections import sections, style_of, fit, piece_items
-from converter import tables, options, figures, drawings, reset
+from converter import tables, options, figures, drawings, reset, scheme
 from converter import runs as runs_mod
 from converter.spec import spec as make_spec
 from common import COURSE
@@ -300,9 +300,20 @@ def question(qid, resetting=True):
     for key in ("pieces", "ms"):
         for piece in out[key].values():
             number(piece["objects"])
+    scheme.rows(out)                                      # marking pieces -> rows (the renderer draws the table)
     if resetting:                                         # (the documents not in Trebuchet 2010)
         out["_reset"] = {side: reset.reset(out, side) for side in ("paper", "ms")}
     return out
+
+
+def objects(piece):
+    """every object of a piece with its offset from its frame: a marking row's response and guidance cells, each its
+    own frame, or a piece's objects"""
+    if "row" in piece:
+        for cell in ("response", "guidance"):
+            yield from walk(piece["row"][cell]["objects"])
+    else:
+        yield from walk(piece["objects"])
 
 
 def walk(objects, ox=0.0, oy=0.0, table=None):

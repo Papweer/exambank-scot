@@ -15,7 +15,7 @@ DEV_DIR = os.path.join(COURSE_DIR, "review", "site")
 def _jobs(q, jobs):
     for key, style_key in (("pieces", "style"), ("ms", "ms_style")):
         for piece in q.get(key, {}).values():
-            for o, _, _ in assemble.walk(piece["objects"]):
+            for o, _, _ in assemble.objects(piece):
                 for para in o.get("paras", []):
                     for r in para["runs"]:
                         if "tex" in r:
@@ -46,7 +46,7 @@ def figures_out(q):
     os.makedirs(os.path.join(DEV_DIR, "q", q["id"]), exist_ok=True)
     for key in ("pieces", "ms"):
         for piece in q.get(key, {}).values():
-            for o, _, _ in assemble.walk(piece["objects"]):
+            for o, _, _ in assemble.objects(piece):
                 if o["t"] == "group" and o.get("role") == "figure":
                     img = o["children"][0]
                     data, check = drawings.drawing(o["_src"]["doc"], o["_src"]["page"], o["_box"], img["src"].rsplit(".", 1)[1])

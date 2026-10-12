@@ -73,13 +73,15 @@ def furniture(src):
     is_paper = parse_source(src)[2] == "paper"
     words_cache = load_words(src)
     out = {p: {"glyphs": {}, "drawings": {}} for p in range(len(pgs))}
-    seen_rows, seen_draw = Counter(), Counter()
+    seen_rows, seen_draw, seen_top = Counter(), Counter(), Counter()
     page_rows = []
     for pno, pg in enumerate(pgs):
         rs = [r for r in lines.rows(pg["glyphs"]) if lines.text(r).strip()]
         page_rows.append(rs)
         for k in {_row_key(r) for r in rs}:
             seen_rows[k] += 1
+        for t in {_compact(lines.text(r)) for r in rs if lines.box(r)[1] < BANDS[0] * pg["h"]}:
+            seen_top[t] += 1                              # a running heading may sit a line higher or lower
         for k in {(round(d["r"][0]), round(d["r"][1]), round(d["r"][2]), round(d["r"][3])) for d in pg["drawings"]}:
             seen_draw[k] += 1
     for pno, pg in enumerate(pgs):
@@ -101,6 +103,8 @@ def furniture(src):
                 reason = "fixed phrase"                   # the second line of a bracketed phrase
             elif seen_rows[_row_key(row)] >= REPEATS and _in_bands(b, pg):
                 reason = "repeated"
+            elif b[1] < BANDS[0] * pg["h"] and seen_top[_compact(lines.text(row))] >= REPEATS and len(c) >= 6:
+                reason = "repeated"                       # a running heading ("2008 Physics − Higher")
             elif not is_paper and t[:1].isupper() and all(lines.text(w).lower().strip(".:") in HEADER_WORDS for w in ws) \
                     and any(lines.text(w).lower().strip(".:") not in CONNECTIVES for w in ws):
                 reason = "header"                         # a marking table's column titles, repeated per table (a lone

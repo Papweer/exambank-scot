@@ -364,7 +364,9 @@ def structure(spec, q=None, with_files=True):
     slots_of = {"paper": [], "ms": []}
     for side, key in (("paper", "pieces"), ("ms", "ms")):
         for name, piece in q.get(key, {}).items():
-            for o, ox, oy in assemble.walk(piece["objects"]):
+            if piece.get("row", {}).get("marks"):          # a marking row's max mark
+                slots_of[side].append((name, {"t": "slot", "k": "marks", "part": name}))
+            for o, ox, oy in assemble.objects(piece):
                 if o["t"] == "slot":
                     slots_of[side].append((name, o))
                 if o["t"] == "table":
@@ -384,7 +386,7 @@ def structure(spec, q=None, with_files=True):
                     bad.append(f"drawings in {side} {name}: {len(d['missing'])} assigned to nothing (p{d['page']})")
                 if d["twice"]:
                     bad.append(f"drawings in {side} {name}: {len(d['twice'])} assigned twice")
-            for o, _, _ in assemble.walk(piece["objects"]):
+            for o, _, _ in assemble.objects(piece):
                 if o["t"] == "group" and o.get("role") == "figure" and with_files:
                     _, check = drawings_mod.drawing(o["_src"]["doc"], o["_src"]["page"], o["_box"],
                                                     o["children"][0]["src"].rsplit(".", 1)[1])
@@ -421,8 +423,8 @@ def reset(spec):
                                                 for r in p["runs"]))
     for key in ("pieces", "ms"):
         for name, piece in q0[key].items():
-            before = {o["id"]: o for o, _, _ in assemble.walk(piece["objects"])}
-            after = {o["id"]: o for o, _, _ in assemble.walk(q1[key][name]["objects"])}
+            before = {o["id"]: o for o, _, _ in assemble.objects(piece)}
+            after = {o["id"]: o for o, _, _ in assemble.objects(q1[key][name])}
             if set(before) != set(after):
                 bad.append(f"{key} {name}: objects differ")
             for oid, o in before.items():

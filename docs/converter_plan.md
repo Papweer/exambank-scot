@@ -341,6 +341,18 @@ piece flagged.
   rendering core (the papers print text over a figure's white shapes: the 2008 scheme's graph labels).
 - Test set: 30/30 keep the invariants; 19 paragraphs re-broken, 15 labels set smaller.
 
+### 10b. Marking rows (`scheme.py`)
+
+Every marking piece becomes a row (editor_plan.md, "Marking schemes are rows; the table is drawn"): its table's
+columns get roles by what they hold (labels: slots, or texts that are only a label, bare "a"/"ii" too; the first
+column with a marks slot: the max mark, a second one the old schemes' outer margin, dropped; the first text column:
+the response, with an old scheme's per-line marks; the next: the guidance); objects outside the table go to the
+column their centre is in; a figure drawn only from straight rules is the table's own rules and is dropped. Cell
+contents keep their printed positions, moved to the cell's padding. Re-setting fits them to the modern widths (193
+pt): per-line marks kept to the cell's right edge, text stopped by anything right of its start, a figure wider than
+the cell scaled to fit with the texts standing on it (they ride with it), printed gaps kept. The renderer
+(site/js/core/scheme.js) draws the table.
+
 ### 11. Assembly (`assemble.py`)
 
 The question file: `format`, `course`, `id`, `origin: official`, `source`, `type`, `answer`, `marks`, `meta` and
