@@ -69,7 +69,7 @@ This replaces the earlier plan to convert questions into reflowing text blocks, 
   never edited in the question editor; they are options when a paper is built.
 - **Look like the original.** Questions should look as close to an official question as possible, maths font
   included (Times-style maths, as MathType set it, not KaTeX's default Computer Modern).
-- **No server.** The site stays static. The official bank is the repository and is never changed by a user. Editing
+- **No server (on the final website).** The site stays static; development tools may run a local server. The official bank is the repository and is never changed by a user. Editing
   an official question saves a new question in the user's local bank (browser storage), which can be exported and
   imported as a file. A server may come later, not now.
 - **Papers.** A paper stores references (ids) for official questions and the full data of the user's own questions,
@@ -89,7 +89,7 @@ This replaces the earlier plan to convert questions into reflowing text blocks, 
   Office's on this machine), else the papers' own Trebuchet MS subsets. Each style ends up with about 700 characters,
   46-134 of them Trebuchet 2010. Only question papers from 2016 on use Trebuchet 2010 (InDesign); every marking scheme
   and the 2015 paper use Trebuchet MS (Word). 14 Higher 2025 question papers of other subjects
-  (`past_papers/font_sources/`, from scotpapers.com: English, History, Modern Studies, French, Spanish, Geography,
+  (`shared/font_sources/`, from scotpapers.com: English, History, Modern Studies, French, Spanish, Geography,
   Biology, Chemistry, Administration, Accounting, Computing, Business) are extra sources: all use the same Trebuchet
   2010 (identical widths, matching kerning), and with them the 2010 glyphs cover 134 characters in regular (physics
   alone: 102), bold 94 (70), italic 81 (63), bold italic 45 (6). Maths and symbols (anything the papers set in a maths
@@ -141,9 +141,9 @@ is never content, only places where the builder puts it.
   section is `p1`, `p2` for papers, or a letter key such as `sA` where a course numbers by section). Unique within its
   course; `higher-physics/modern_2015_p1_q20` globally. Local questions: `local-` and 8 random base-36 characters.
 - **Object id**: short, unique within its question (`o12`); new objects take the next free number.
-- **Repository** (source of truth): `content/<course>/<id>.json` holds the extracted content, with any objects the
+- **Repository** (source of truth): `courses/<course>/content/<id>.json` holds the extracted content, with any objects the
   maintainer fixed by hand marked `edited` (re-extraction replaces only unedited objects). Classification stays where
-  it is (`tools/catalogue/`, `formulas/`, `parts_meta/`, `variants/`).
+  it is (the course's `catalogue/`, `formulas/`, `parts_meta/`, `variants/`).
 - **Site** (built by `export_site.py`): `site/data/<course>/index.json` (metadata, summaries and search text of
   every question, what Browse filters), `site/data/<course>/q/<id>.json` (the full question, fetched when shown),
   `site/data/<course>/q/<id>/` (its drawing files), `site/data/<course>/res/<id>.json` (shared resources, below).
@@ -176,7 +176,7 @@ is never content, only places where the builder puts it.
 ```
 
 - `type`: `mcq` (with `answer`: the key of the right option) or `written`. Other types can be added per course.
-- `meta`: the course's classification (its fields and values come from the course's taxonomy, `tools/taxonomy.md`
+- `meta`: the course's classification (its fields and values come from the course's taxonomy, `courses/<course>/taxonomy.md`
   for Physics); `parts[].meta` the same per part. Official metadata is copied in from the classification files at
   build time; a local question's is edited in the site.
 - `parts`: labels as paths (`a`, `a.i`, `b.ii.A`), in printed order; `marks` null on a part that only groups
@@ -225,8 +225,9 @@ the site can say when the official question has changed since). A copy keeps `so
 
 ### Objects
 
-Every object has `id`, `t`, `x`, `y` (top-left of its box) and optionally `rot` (degrees clockwise about `x`, `y`)
-and `edited` (maintainer fixes in `content/`).
+Every object has `id`, `t`, `x`, `y` (top-left of its box) and optionally `rot` (degrees clockwise about `x`, `y`),
+`edited` (maintainer fixes in the course's `content/`) and `src` (extracted objects: the box `[x0, y0, x1, y1]` it came from, in
+the piece's original frame; how re-extraction recognises the objects a maintainer fixed).
 
 - **`text`**: a text section, in `sqa-font`. `w` (wrap width: the column's width), `paras`, optional `size`, `lf`,
   `ps` (defaults from `style`), `pre` (code: spaces kept, never re-broken; a code font can be added for Computing).
@@ -293,8 +294,9 @@ and `edited` (maintainer fixes in `content/`).
   (stem, parts, sub-parts, marking rows) come from the parts index and the ms index; `export_site.py` `record()`
   shows how the site's crops are cut from them, and the archived `convert_common.item_spec` assembled exactly the
   per-piece regions and label boxes the extraction needs.
-- **`tools/parts_meta/`**: per-part marks, topics, dependencies. The generator for split (A)-(D) sub-parts
-  (`parts_meta_split.py`) was removed with the conversion; its output is complete for every current paper. A new
+- **`courses/higher-physics/parts_meta/`**: per-part marks, topics, dependencies. The generator for split (A)-(D) sub-parts
+  (`parts_meta_split.py`) was removed with the conversion; its output is complete for every current paper but old Higher 2015 Q26 (b)(ii), whose (A)/(B) split has no
+  annotations (`check.py` reports it; the committed site data predates the split for it and modern 2015 P2 Q1). A new
   paper's split sub-parts will need annotating again once the new extraction exists.
 - **`tools/crops.py`** (`SvgRenderer`): renders a page region to SVG with real text in the merged web fonts, with
   whiteouts. Use it for figure drawings (`img` objects), leaving out the text that becomes text objects rather than
@@ -381,16 +383,16 @@ These are facts about the PDFs, learnt the hard way. The code that handled them 
 - Models were unreliable at reconstructing structure across a whole question, and a model judge needed a long list of
   expected differences to avoid false alarms. They are useful for small, image-grounded tasks with a human check:
   e.g. one equation's image → LaTeX, shown with a preview for confirmation.
-- The archived truth set (`tools/convert/truth/*.json` at the tag: 80 hand-checked questions, including the LaTeX of
-  their maths) is ready-made test data for a maths converter.
+- The archived truth set (`tools/convert/truth/` at the tag) is not used: its quality was inconsistent. The new test
+  set is `courses/higher-physics/testset.json` (see "Test set and pilot").
 
 ## Plan
 
 1. **Extraction** (`tools/`, offline): for each question, each piece's region → glyphs → remove furniture, fixed
    phrases, marks column and labels → baseline rows → blocks (split at wide gaps and vertical rules) → text sections
-   (lines grouped into paragraphs, soft and hard breaks) → runs (style, scripts) → maths runs (whole formulas, 2D constructs from the drawn rules) as LaTeX → figure groups (`img` drawing
-   via `crops.py`, its text left out, plus the text objects on it) → `table` objects for scheme rows and ruled tables
-   → option groups and slots. Marks, answers and types from the existing indexes. Output `content/<course>/<id>.json`
+   (lines grouped into paragraphs, soft and hard breaks) → runs (style, scripts) → maths runs (whole formulas, 2D constructs from the drawn rules) as LaTeX → `table` objects for scheme rows
+   and ruled tables → option groups → figure groups (an `img` drawing with its text removed, plus the text objects
+   on it) → slots. Marks, answers and types from the existing indexes. Output `courses/<course>/content/<id>.json`
    (see "Data format").
 2. **Checks** (offline, automatic first): every line's predicted position and width (from the font files) against
    the original, beyond a tolerance flagged; every `tex` run compiles, and its render matches the original's glyphs
@@ -399,7 +401,7 @@ These are facts about the PDFs, learnt the hard way. The code that handled them 
    layer appears in its objects (minus furniture and labels); a render of each piece overlaid on the original image to
    spot misplaced or missing objects; a maths review page listing every maths run's render beside its original crop,
    for a quick manual pass (failures first); a figure review page showing each piece's groups over the original.
-3. **Site renderer**: draw a piece's objects (absolutely positioned HTML; text sections line by line in the papers' fonts,
+3. **Site renderer**: draw a piece's objects (absolutely positioned HTML; text sections line by line in `sqa-font`,
    MathJax; `.svgz` drawings; tables) in browse, practice, the paper builder and the PDF export, replacing the page
    crops.
 4. **Editor**: selection, move and resize handles; double click to edit a text section (rich text with our own line
@@ -407,24 +409,122 @@ These are facts about the PDFs, learnt the hard way. The code that handled them 
    flags; saving.
 5. **Clean-up**: remove the crop-based paths from the site once the object renderer covers every view.
 
-## Still to plan
+## Test set and pilot
 
-Before extraction code:
-- **Pilot**: a set of questions covering the hard cases (the archived 80-question truth set is a start) taken end to
-  end (extract → check → render → edit → PDF) before converting all 724.
-- **Figures**: how drawings, graphs, circuit diagrams, photos and answer-area grids are found, which text belongs to
-  them (labels, axis titles, "not to scale"), and what stays body text.
-- **Maintainer workflow**: the review pages (maths, figures, overlays), where approvals are recorded, how official
-  content is fixed with no server (e.g. a save script run locally by the maintainer only), and how fixes survive
-  re-extraction (match objects by their source box).
-- **Maths details**: how a LaTeX render is compared with the original glyphs (MathJax in Node in the pipeline, or in
-  the browser), and the model fallback (model, prompt, a count of failures and a token estimate before any run).
-- **Courses**: one config per course (papers, sections, taxonomy, resources, pipeline parameters) and where each
-  course's papers, content and site data live, before the paths harden.
+- **The test set** (`courses/higher-physics/testset.json`): 30 questions, 16 modern (two from the 2015 paper, set in Trebuchet MS),
+  6 revised and 8 old, chosen so every hard case appears in every era: text-only options, graphs and circuits as the
+  options, "which row" tables, display equations with "where:" lists, nuclear notation, labelled figures, pictures
+  with labels over them, photographs, ruled tables, tables and graphs to complete in the answer area, rotated text,
+  (A)-(D) sub-parts, questions over several pages, the old papers' "√" and raised decimal points, justified text,
+  and the schemes' MathType working and old layout.
+- **Expected output is reviewed, not typed.** The converter's output for each test question is checked against one
+  checklist (an automatic comparison clears what is certainly identical, the user reviews the rest; see "Review and
+  fixes"), fixed where wrong (a general rule in the converter, or a maintainer edit where no rule can), and frozen
+  as a golden file (`courses/<course>/testset/<id>.json`) once every item passes:
+  1. Layout: every line and object on its original (the layout check within 0.5 pt; re-set papers on the overlay).
+  2. Text: every character of the original's text layer appears exactly once (automatic), in the right style.
+  3. Maths: every formula's render says the same as the original (maths review).
+  4. Figures: each group holds exactly its drawing and its labels (figure review).
+  5. Structure: options and their keys, tables (cells, spans, drawn lines), slots for numbers, labels and marks.
+  6. Schemes: each marking row's columns and cells.
+  7. Edit test: changing one digit moves nothing else.
+  A later converter change is run against the golden files; every difference is reviewed as a fix or a regression
+  before a golden file changes.
+- **The pilot**: the test set taken through the whole chain (extract → checks → review → render in the site → edit
+  test → PDF) before the converter runs on all 724 questions.
+
+## Figures
+
+Survey of the bank: drawings in 60% of questions (44% of multiple choice, 85% of written), pictures in about 10%
+(photographs, picture strips, illustrations with vector labels over them), rotated text in 4%, ruled tables in 3%.
+Labels sit up to about 30 pt outside their drawing's outline (2026 Paper 2 Q6(b): "A" and "B" below the plates,
+"2.40 kV" and the field symbol above), so a drawing's outline alone does not find its labels. Per piece:
+
+1. Collect the region's drawings (`page.get_drawings()`) and pictures (`page.get_image_info()`); drop white boxes and
+   furniture.
+2. Sort the drawings into rules (straight horizontal or vertical lines, thin boxes) and shapes (curves, diagonals,
+   filled shapes).
+3. Maths first: a short rule with maths glyphs just above and below it (a fraction bar), root signs and tall brackets
+   belong to their formula.
+4. Tables: long horizontal and vertical rules forming a grid with text in most cells and no curves inside become
+   `table` objects (cells, spans, exactly the lines drawn). A grid under a curve, or with text only outside it, is a
+   graph's grid and stays in the figure.
+5. Options (multiple choice): the option letters (in the paper's option style at matching positions, or a table's
+   first column) split the options area into option groups; figures inside an option nest in its group.
+6. Figures: the remaining rules, shapes and pictures cluster by proximity (gaps under about 8 pt; overlapping or
+   nested clusters merge).
+7. The figure band: a cluster's height, extended up and down to the nearest body text (a line of a text section:
+   starting at the column's text edge, or part of a paragraph of several lines). All text in the band that is not
+   body text belongs to the figure: labels, values, tick numbers, axis titles (rotated), legends, "not to scale".
+   Body text inside the band (text beside a figure) stays body text, and the figure stops short of it.
+8. The figure's drawing (its `img`): the region rendered to SVG with every glyph that became a text object removed
+   (PyMuPDF redaction removing text only, keeping line art and pictures), and the line art of maths and tables inside
+   it removed the same way, so nothing is painted over and nothing is drawn twice.
+9. Its labels: text objects in `sqa-font` at the size that keeps their original width; maths in a label is a maths
+   run.
+
+The figure review page shows each piece with every group outlined and its children marked, beside the original.
+Flagged first: text in a band that starts at the column edge, labels that would overlap line art after re-setting,
+clusters that touch, bands without text, graphs with many labels.
+
+## Maths
+
+- **Converter**: rules (glyphs in maths fonts and the drawn rules → structure → LaTeX), following "What the conversion
+  attempt taught".
+- **Check** (decided): `tools/mathcheck.mjs` (Node, as the tests already use) typesets each formula with MathJax 4 (SVG output,
+  the site's maths font) and returns its glyphs with their positions; the converter compares them with the
+  original's: the same characters in the same order (maths italic letters matched to their plain letters) and the
+  same structure within a tolerance (scripts above or below their base, numerator above its bar, radicand under its
+  root).
+- **Model fallback**: a formula that fails goes, as one image, to a model (image → LaTeX), whose answer must pass the
+  same check. Never without the user's go-ahead, given the count of failures and a token estimate.
+- **Review**: everything else, and whatever still fails, on the maths review page (failures first).
+- **Scale**: maths in about half the questions' text and about 15,600 maths glyphs of working in the modern schemes;
+  the number of formulas comes from the first converter run.
+
+## Review and fixes
+
+- **Automatic comparison first; the user reviews the rest.** Every converted piece is compared with its original,
+  and what is certainly identical is cleared without being shown:
+  - Pixels: the piece rendered from its objects (headless Chromium, the site's own renderer) against the original
+    region rendered by PyMuPDF at the same scale, maths regions masked. A piece whose difference stays under a small
+    threshold is cleared for layout, text and figures' look. Applies where the font is unchanged (Trebuchet 2010).
+  - Text: the characters of the original's text layer against the objects' text, in order, exactly (styles too).
+  - Maths: a formula whose MathJax render matches the original glyph for glyph (the maths check) is cleared.
+  - Re-set papers (Imprint, Trebuchet MS): pixels cannot match, so the structure is compared instead (the same
+    characters, line breaks and line starts); only re-broken lines and flagged objects go to review.
+  - Figures: a group is cleared when its band was unambiguous (none of the figure flags below).
+  Everything not cleared goes to the review pages; cleared items stay browsable there.
+- **Review pages** in the site, shown only in maintainer mode: layout (each piece over its original), maths, figures,
+  and the test set's checklist, each listing what the comparison did not clear.
+- **Approvals** in `courses/<course>/review.json`: object or run id → hash of its content, so any change re-opens it.
+- **Fixing official content**: the same editor, in maintainer mode, edits official content directly and saves
+  `courses/<course>/content/<id>.json`, marking changed objects `edited`. The final website stays static; in
+  development, `tools/serve.py` serves the site and accepts saves of content files from localhost (replacing
+  `python -m http.server` for that work).
+- **Re-extraction**: a re-run replaces unedited objects, keeps edited ones, and drops new objects whose `src` overlaps
+  an edited one's; an edited object whose source now yields nothing is flagged.
+- Converter fixes stay general rules about the documents; a single wrong object is a maintainer edit, not code.
+
+## Courses
+
+- **Moved (decided)**: everything one course owns lives in `courses/<course>/`: its `papers/`, `taxonomy.md`, the
+  classification folders (`catalogue/`, `formulas/`, `parts_meta/`, `variants/`, `variants_input/`), the
+  `*_overrides.json` fixes, the generated `index/`, `dumps/` and `cache/` (not in git), `question_catalogue.csv`,
+  `testset.json`, `built_papers/` (the first ODU papers), and later `content/` and `review.json`. What serves every
+  course lives in `shared/`: `font_sources/` (sqa-font's extra sources) and `booklet_reference/` (the 2025 N5 papers
+  the booklet layout copies). `tools/` holds only code; `common.py` takes the course from `COURSE` (default
+  `higher-physics`). Site data gets the course in its paths (`site/data/<course>/`) with the site data migration.
+- **One config per course**, `courses/<course>/course.json` (to write when the tools are generalised): name, level,
+  subject; its series (id, label, years, body font, scheme layout); its paper and scheme files and where they come
+  from; sections and numbering; resources (data sheet, relationships sheet); pipeline parameters (`MIN_YEAR`, the
+  marks column…).
+
+## Still to plan
 
 Before the renderer:
 - **Rendering and PDF**: the HTML structure of a piece, MathJax vendoring and when maths is typeset (build time or
-  in the browser), vector PDF output, Browse performance with questions fetched on demand.
+  in the browser), vector PDF output with kerning, Browse performance with questions fetched on demand.
 - **Site data migration**: `questions.json` → per-course index and question files; `paper.json` 2 → 3; saved papers
   from localStorage to IndexedDB.
 
@@ -438,10 +538,7 @@ Before the editor:
   managing the local bank, the "official question changed since you copied it" notice.
 
 Smaller, along the way: page references inside question text ("the graph on page 12"), typing aids (the paper's
-decimal point, units with powers), a fallback font for characters the extracted fonts lack, the data and
-relationships sheets as resources, tests (extraction rules, golden files for the pilot, an automatic overlay
-comparison through the existing Playwright setup, and an edit test: change one digit in each question, save, and
-check that nothing else in the render moved).
+decimal point, units with powers), the data and relationships sheets as resources.
 
 ## Working with this user
 
