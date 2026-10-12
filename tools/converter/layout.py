@@ -19,6 +19,12 @@ from converter import lines
 
 METRICS = os.path.join(SITE_DIR, "fonts", "sqa-font-metrics.json")
 _metrics = None
+MATHS = {}      # maths_key -> {"w", "h", "d", "svg"}: the typeset formulas the site draws (export fills it; maths.js)
+
+
+def maths_key(run, style):
+    """a formula's key in the maths cache: its size and LaTeX (maths.js builds the same)"""
+    return f"{size(run, style):.2f}|{run['tex']}"
 
 
 def metrics():
@@ -42,6 +48,8 @@ def size(run, style):
         return run["size"]
     if run.get("ph"):
         return run["ph"]["size"]
+    if "tex" in run:
+        return style["size"]
     if run.get("sup"):
         return style["size"] * style["sup"]["size"]
     if run.get("sub"):
@@ -74,6 +82,9 @@ def _sqa_glyph(g, own):
 def run_width(run, style, own=None):
     if run.get("ph"):
         return run["ph"]["w"]
+    if "tex" in run:                                      # typeset (what the site draws), else as printed
+        m = MATHS.get(maths_key(run, style)) if own is None else None
+        return m["w"] if m else run["_ph"]["w"]
     sz = size(run, style)
     if own is None:
         return text_width(run["s"], face(run), sz)
@@ -113,7 +124,7 @@ def line_size(runs, style):
         if r.get("sub"):
             return size(r, style) / style["sub"]["size"]
         return size(r, style)
-    return max((nominal(r) for r in runs if "s" in r or r.get("ph")), default=style["size"])
+    return max((nominal(r) for r in runs if "s" in r or r.get("ph") or "tex" in r), default=style["size"])
 
 
 def step(runs, style):

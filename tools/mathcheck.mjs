@@ -1,0 +1,95 @@
+// MathJax 4 (Termes font, SVG) under Node: LaTeX in, typeset formulas out (docs/converter_plan.md, "MathJax").
+//   echo '[{"id": "f1", "tex": "r=\\frac{2GM}{c^{2}}", "size": 11}]' | node tools/mathcheck.mjs
+// For each: {id, ok, error, svg, w, h, d (pt: width, height above the baseline, depth below it), glyphs: [{c, x, y,
+// s, path}], rules: [{x, y, w, h, path}]} with x, y in pt from the formula's origin (y down), s the glyph's scale
+// (1 at the formula's size), path its place in the structure ("" on the baseline; "sup", "sub", "num", "den", "rad",
+// "idx", "over", "under" joined by "/"). Inline maths is never split across lines (output.linebreaks.inline = false).
+import MathJax from "mathjax";
+import fs from "node:fs";
+
+await MathJax.init({
+  loader: { load: ["input/tex", "output/svg"], paths: { "mathjax-termes": "@mathjax/mathjax-termes-font" } },
+  output: { font: "mathjax-termes", fontCache: "none", linebreaks: { inline: false } },
+});
+const A = MathJax.startup.adaptor;
+const ROLE = { mfrac: ["num", "den"], msup: ["", "sup"], msub: ["", "sub"], msubsup: ["", "sub", "sup"],
+               msqrt: ["rad"], mroot: ["rad", "idx"], mover: ["", "over"], munder: ["", "under"],
+               munderover: ["", "under", "over"] };
+
+function parseTransform(t) {
+  let m = [1, 0, 0, 1, 0, 0];
+  for (const [, op, args] of (t || "").matchAll(/(translate|scale|matrix)\(([^)]*)\)/g)) {
+    const v = args.split(/[ ,]+/).filter(Boolean).map(Number);
+    let n;
+    if (op === "translate") n = [1, 0, 0, 1, v[0], v[1] || 0];
+    else if (op === "scale") n = [v[0], 0, 0, v.length > 1 ? v[1] : v[0], 0, 0];
+    else n = v;
+    m = [m[0] * n[0] + m[2] * n[1], m[1] * n[0] + m[3] * n[1], m[0] * n[2] + m[2] * n[3], m[1] * n[2] + m[3] * n[3],
+         m[0] * n[4] + m[2] * n[5] + m[4], m[1] * n[4] + m[3] * n[5] + m[5]];
+  }
+  return m;
+}
+const mul = (m, n) => [m[0] * n[0] + m[2] * n[1], m[1] * n[0] + m[3] * n[1], m[0] * n[2] + m[2] * n[3],
+                       m[1] * n[2] + m[3] * n[3], m[0] * n[4] + m[2] * n[5] + m[4], m[1] * n[4] + m[3] * n[5] + m[5]];
+
+function walk(node, m, path, out, k) {
+  if (A.kind(node) === "#text") return;
+  const t = A.getAttribute(node, "transform");
+  if (t) m = mul(m, parseTransform(t));
+  const tag = A.kind(node);
+  const mml = A.getAttribute(node, "data-mml-node");
+  if (tag === "path" && A.getAttribute(node, "data-c")) {
+    const c = String.fromCodePoint(parseInt(A.getAttribute(node, "data-c"), 16));
+    out.glyphs.push({ c, x: m[4] / 1000 * k, y: -m[5] / 1000 * k, s: Math.abs(m[3]), path: path.join("/") });
+  } else if (tag === "rect") {
+    const x = +A.getAttribute(node, "x") || 0, y = +A.getAttribute(node, "y") || 0;
+    const w = +A.getAttribute(node, "width") || 0, h = +A.getAttribute(node, "height") || 0;
+    out.rules.push({ x: (m[0] * x + m[4]) / 1000 * k, y: -(m[3] * (y + h) + m[5]) / 1000 * k,
+                     w: Math.abs(m[0] * w) / 1000 * k, h: Math.abs(m[3] * h) / 1000 * k, path: path.join("/") });
+  }
+  const kids = A.childNodes(node).filter(n => A.kind(n) !== "#text");
+  if (mml === "msqrt") {                                   // the surd and everything under it: the radicand
+    kids.forEach(child => walk(child, m, path.concat("rad"), out, k));
+    return;
+  }
+  const elems = kids.filter(n => A.getAttribute(n, "data-mml-node"));
+  let roles = ROLE[mml];
+  if (mml === "msubsup" && elems.length === 3) {          // the higher script is the superscript, whatever the order
+    const up = n => parseTransform(A.getAttribute(n, "transform"))[5];
+    roles = up(elems[1]) > up(elems[2]) ? ["", "sup", "sub"] : ["", "sub", "sup"];
+  }
+  kids.forEach(child => {
+    let p = path;
+    if (roles && A.getAttribute(child, "data-mml-node")) {
+      const role = roles[elems.indexOf(child)];
+      if (role) p = path.concat(role);
+    }
+    walk(child, m, p, out, k);
+  });
+}
+
+const jobs = JSON.parse(fs.readFileSync(0, "utf8"));
+const results = [];
+for (const job of jobs) {
+  const r = { id: job.id, ok: false };
+  try {
+    const node = await MathJax.tex2svgPromise(job.tex, { display: !!job.display });
+    const svg = A.firstChild(node);
+    const err = A.getAttribute(svg, "data-mjx-error") || (A.outerHTML(node).includes("merror") ? "error" : null);
+    const vb = A.getAttribute(svg, "viewBox").split(/\s+/).map(Number);
+    const k = job.size;
+    r.w = vb[2] / 1000 * k; r.h = -vb[1] / 1000 * k; r.d = (vb[3] + vb[1]) / 1000 * k;
+    r.glyphs = []; r.rules = [];
+    const out = { glyphs: r.glyphs, rules: r.rules };
+    walk(svg, [1, 0, 0, 1, 0, 0], [], out, k);
+    for (const g of r.glyphs) g.y = -g.y;          // y down, like the page
+    for (const x of r.rules) x.y = -x.y;
+    r.svg = A.outerHTML(svg);
+    r.ok = !err;
+    if (err) r.error = String(err);
+  } catch (e) {
+    r.error = e.message;
+  }
+  results.push(r);
+}
+process.stdout.write(JSON.stringify(results));

@@ -4,7 +4,7 @@ test_layout_fixtures (the Python model must not change unnoticed). Rerun only wh
   .venv/bin/python tools/tests/make_layout_fixtures.py"""
 import json, os, sys
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
-from converter import assemble, layout
+from converter import assemble, export, layout
 
 HERE = os.path.dirname(__file__)
 IDS = ["modern_2026_p1_q1", "modern_2025_p2_q10", "modern_2016_p2_q3", "modern_2026_p2_q3", "modern_2024_p2_q6",
@@ -15,6 +15,7 @@ def cases():
     out = []
     for qid in IDS:
         q = assemble.question(qid)
+        export.maths_cache(q)                              # formulas measured as typeset
         for key, style_key in (("pieces", "style"), ("ms", "ms_style")):
             for piece in q.get(key, {}).values():
                 for o in piece["objects"]:
@@ -32,6 +33,7 @@ if __name__ == "__main__":
     cs = cases()
     for c in cs:
         c["expect"] = placed(c["section"], c["style"])
+    maths = {k: {"w": v["w"], "h": v["h"], "d": v["d"]} for k, v in sorted(layout.MATHS.items())}
     with open(os.path.join(HERE, "layout_fixtures.json"), "w") as fh:
-        json.dump(cs, fh, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+        json.dump({"maths": maths, "cases": cs}, fh, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
     print(len(cs), "cases")

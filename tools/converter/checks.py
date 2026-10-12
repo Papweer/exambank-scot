@@ -1,4 +1,4 @@
-"""The automatic checks (docs/converter_plan.md, "Checks"). Milestone 1: coverage. Milestone 2: layout.
+"""The automatic checks (docs/converter_plan.md, "Checks"). Milestone 1: coverage. Milestone 2: layout. Milestone 4: maths.
 
   coverage(spec) -> report: every glyph, drawing and picture inside the question's area (its segments on the question
   paper, its marking rows' segments in the scheme) is accounted for exactly once: furniture, a slot, or content in
@@ -6,10 +6,10 @@
   drawing spread over two pieces), unnamed glyphs, totals that differ from the question's marks, and content on the
   question's pages that lies in no question at all (an index error).
 """
-import statistics
+import json, os, statistics, subprocess
 from collections import Counter
 import catalogue
-from common import load_index
+from common import load_index, ROOT
 from converter import lines
 from converter.page import pages
 from converter.furniture import furniture, slots, totals
@@ -228,5 +228,107 @@ def layout(spec, secs=None):
                         rep["bad"].append({"side": side, "piece": key, "page": rec["page"], "dx": round(dx, 2),
                                            "dy": round(dy, 2), "dw": round(dw, 2),
                                            "text": "".join(r.get("s", "⟨maths⟩") for r in rec["runs"])[:70]})
+    rep["ok"] = not rep["bad"]
+    return rep
+
+
+MATHCHECK = os.path.join(ROOT, "tools", "mathcheck.mjs")
+PIECE_CHARS = {"⎛": "(", "⎜": "(", "⎝": "(", "⎞": ")", "⎟": ")", "⎠": ")", "⎡": "[", "⎢": "[", "⎣": "[", "⎤": "]",
+               "⎥": "]", "⎦": "]", "⎧": "{", "⎨": "{", "⎩": "{", "⎫": "}", "⎬": "}", "⎭": "}", "⎪": "{", "∘": "°",
+               "⁡": "", "⁢": ""}
+
+
+def typeset(jobs):
+    """[{id, tex, size}] -> {id: MathJax's result} (tools/mathcheck.mjs, one batch)"""
+    if not jobs:
+        return {}
+    res = subprocess.run(["node", MATHCHECK], input=json.dumps(jobs), capture_output=True, text=True, cwd=ROOT)
+    if res.returncode:
+        raise RuntimeError(res.stderr[-2000:])
+    return {r["id"]: r for r in json.loads(res.stdout)}
+
+
+def _by_place(items):
+    """[(char, place, x, y)] -> {place: [(char, y)] in x order}; bracket pieces as one bracket, spaces left out, a
+    prime counted on the baseline wherever it was set (MathJax raises it)"""
+    from converter.tex import canon
+    norm = []
+    for c, place, x, y in items:
+        c = PIECE_CHARS.get(c, c)
+        c = canon(c) if c else c
+        if not c or c.isspace():
+            continue
+        if c in "'′":
+            c, place, y = "'", "", None
+        norm.append((c, place, x, y))
+    out = {}
+    for c, place, x, y in sorted(norm, key=lambda t: (t[1], t[2])):
+        seq = out.setdefault(place, [])
+        if seq and c in "()[]{}" and seq[-1][0] == c and abs(seq[-1][2] - x) < 2.0:
+            continue                                          # one tall bracket drawn in pieces
+        seq.append((c, y, x))
+    return {p: [(c, y) for c, y, _ in v] for p, v in out.items()}
+
+
+PLACE_TOL = 0.35       # em: a glyph's height over the baseline as MathJax sets it, against the original
+
+
+def maths(spec):
+    """every formula's LaTeX compiles and MathJax sets the original's characters in the same places of the structure:
+    {"formulas": n, "bad": [{side, piece, page, tex, why}], "ok"}"""
+    from converter.sections import sections, style_of
+    from converter import tex as texmod
+    secs = sections(spec)
+    found, jobs = [], []
+    for side, pieces in secs.items():
+        src = spec["paper"] if side == "paper" else spec["ms"]
+        size = style_of(src)["size"]
+        for key, ss in pieces.items():
+            for sec in ss:
+                for para in sec["paras"]:
+                    for r in para["runs"]:
+                        if r.get("ph"):
+                            t, expect = texmod.latex(r["ph"], pages(src)[sec["page"]], size)
+                            fid = f"f{len(found)}"
+                            shown = sorted(texmod.canon(c) for c, *_ in expect if c not in "()[]{}")
+                            printed = sorted(texmod.canon(PIECE_CHARS.get(c, c)) for c in r["ph"]["chars"].values()
+                                             if not c.isspace() and PIECE_CHARS.get(c, c) not in "()[]{}")
+                            missing = list((Counter(printed) - Counter(shown)).elements())
+                            found.append({"side": side, "piece": key, "page": sec["page"], "tex": t, "expect": expect,
+                                          "text": r["ph"]["text"], "outline": r["ph"].get("outline"),
+                                          "size": r["ph"]["size"], "missing": missing})
+                            jobs.append({"id": fid, "tex": t, "size": r["ph"]["size"]})
+    results = typeset(jobs)
+    rep = {"formulas": len(found), "bad": []}
+    for k, f in enumerate(found):
+        r = results[f"f{k}"]
+        why = None
+        if f["outline"]:
+            why = "outline character"
+        elif not r["ok"]:
+            why = "does not compile: " + str(r.get("error"))[:80]
+        elif f["missing"]:
+            why = "glyphs left out of the LaTeX: " + "".join(f["missing"])[:40]
+        else:
+            want = _by_place(f["expect"])
+            got = _by_place([(g["c"], g["path"], g["x"], g["y"]) for g in r["glyphs"]])
+            text = lambda d: {p: "".join(c for c, _ in v) for p, v in d.items()}
+            tw, tg = text(want), text(got)
+            if tw != tg:
+                diff = {p: (tw.get(p, ""), tg.get(p, "")) for p in sorted(set(tw) | set(tg)) if tw.get(p) != tg.get(p)}
+                why = "differs: " + "; ".join(f"{p or 'base'} {a!r} vs {b!r}" for p, (a, b) in diff.items())[:160]
+            else:                                             # each glyph at the original's height within its part
+                off = []                                      # (a part's own baseline may sit higher or lower: MathType
+                for p in want:                                # stacks fractions taller than TeX)
+                    pairs = [(c, y0 - y1) for (c, y0), (_, y1) in zip(want[p], got[p]) if y0 is not None and y1 is not None]
+                    if pairs:
+                        shift = statistics.median(d for _, d in pairs)
+                        off += [(c, abs(d - shift)) for c, d in pairs]
+                worst = max(off, key=lambda t: t[1], default=(None, 0.0))
+                if worst[1] > PLACE_TOL * f["size"]:
+                    why = f"placed differently: {worst[0]!r} {worst[1]:.1f} pt off"
+        if why:
+            rep["bad"].append({"side": f["side"], "piece": f["piece"], "page": f["page"], "tex": f["tex"],
+                               "text": f["text"], "why": why})
     rep["ok"] = not rep["bad"]
     return rep

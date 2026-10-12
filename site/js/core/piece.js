@@ -2,9 +2,10 @@
 // browser never wraps or shapes across runs and the converter can predict every line. 1 CSS px = 1 pt; scale the
 // container (or the device pixel ratio) to zoom.
 //   renderPiece(piece, style, opts) -> HTMLElement   (opts.fill: draw slots with their `_fill` text; development)
-// Milestone 3 draws text, formula placeholders and slots; maths, figures and tables come with milestones 4-6.
+// Draws text, formulas (from the maths cache, maths.js) and slots; figures and tables come with milestones 5-6.
 import { getMetrics, face } from "./fontmetrics.js";
 import { place, size, first, scriptShift } from "./layout.js";
+import { mathsBox } from "./maths.js";
 
 const FAMILY = "sqa-font";
 
@@ -65,6 +66,28 @@ function placeholder(ph, x, baseline) {
   return el;
 }
 
+function formula(run, x, baseline, sz) {
+  const m = mathsBox(run.tex, sz);
+  const el = document.createElement("span");
+  el.className = "maths";
+  if (!m || !m.svg) {                                    // not typeset: its printed box, marked
+    Object.assign(el.style, { position: "absolute", left: `${x}px`, top: `${baseline - run._ph.h}px`,
+                              width: `${run._ph.w}px`, height: `${run._ph.h + run._ph.d}px` });
+    el.classList.add("missing");
+    return el;
+  }
+  el.innerHTML = m.svg;
+  const svg = el.firstElementChild;
+  svg.setAttribute("width", `${m.w}px`);
+  svg.setAttribute("height", `${m.h + m.d}px`);
+  svg.style.verticalAlign = "";
+  svg.style.display = "block";
+  svg.style.overflow = "visible";                      // glyphs reach a little past the box MathJax reports
+  Object.assign(el.style, { position: "absolute", left: `${x}px`, top: `${baseline - m.h}px`, width: `${m.w}px`,
+                            height: `${m.h + m.d}px` });
+  return el;
+}
+
 export function renderText(obj, style) {
   const box = document.createElement("div");
   box.className = "text";
@@ -74,6 +97,7 @@ export function renderText(obj, style) {
   for (const line of place(obj, style)) {
     for (const p of line.runs) {
       if (p.run.ph) box.appendChild(placeholder(p.run.ph, p.x, line.baseline));
+      else if ("tex" in p.run) box.appendChild(formula(p.run, p.x, line.baseline, size(p.run, st)));
       else box.appendChild(runSpan(p.run, p.x, line.baseline, size(p.run, st), st, p.spacing));
     }
   }

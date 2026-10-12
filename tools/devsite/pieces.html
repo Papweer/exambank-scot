@@ -13,7 +13,7 @@
   .block { margin: 0 0 24px; }
   .block h2 { font-size: 12px; font-weight: normal; margin: 0 0 4px; }
   .piece { background: #fff; overflow: visible; }
-  .ph { background: rgba(80, 120, 255, 0.15); }
+  .ph, .maths.missing { background: rgba(255, 80, 80, 0.25); }
   body.compare .ph { background: none; }
   body.compare .block h2 { display: none; }
 </style>
@@ -21,6 +21,7 @@
 <script type="module">
 import { loadMetrics } from "/site/js/core/fontmetrics.js";
 import { renderPiece } from "/site/js/core/piece.js";
+import { addMaths } from "/site/js/core/maths.js";
 const q = new URLSearchParams(location.search);
 const course = q.get("course") || "higher-physics";
 const ids = (q.get("ids") || "").split(",").filter(Boolean);
@@ -29,6 +30,7 @@ await loadMetrics("/site/fonts/sqa-font-metrics.json");
 for (const face of ["normal", "bold"]) for (const style of ["normal", "italic"]) await document.fonts.load(`${style} ${face} 11px "sqa-font"`);
 for (const id of ids) {
   const data = await (await fetch(`/courses/${course}/review/site/q/${id}.json`)).json();
+  addMaths(data.maths);
   for (const [side, key, style] of [["paper", "pieces", data.style], ["ms", "ms", data.ms_style]]) {
     for (const [name, piece] of Object.entries(data[key] || {})) {
       const block = document.createElement("div");

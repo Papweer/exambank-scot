@@ -44,6 +44,11 @@ def constructs(glyphs, drawings, size):
         above = [g for g in inside if 0 < y - g["y"] <= NUM * max(g["sz"], size) and g["bb"][3] <= y + 1.0]
         below = [g for g in inside if 0 < g["y"] - y <= DEN * max(g["sz"], size) and g["bb"][1] >= y - 1.0]
         before = [g for g in horiz if g["c"] == "√" and abs(g["bb"][2] - x0) <= 0.3 * g["sz"] and g["bb"][1] - 2 <= y <= g["bb"][3]]
+        drawn = drawn_surd(drawings, d)
+        if below and drawn:                                       # a radical sign drawn as line art (what is above it
+                                                                  # belongs to a structure round it)
+            out.append({"glyphs": below, "drawings": [i] + drawn, "axis": None})
+            continue
         ea, eb = (_extent(above, horiz) if above else None), (_extent(below, horiz) if below else None)
         if ea and eb and x0 - 1.0 <= min(ea[0], eb[0]) and max(ea[1], eb[1]) <= x1 + 1.0 \
                 and (x1 - x0) - max(ea[1] - ea[0], eb[1] - eb[0]) <= 1.5 * size:      # a fraction
@@ -69,12 +74,42 @@ def constructs(glyphs, drawings, size):
     return _merge(out, drawings)
 
 
+def drawn_surd(drawings, bar):
+    """the indices of the line art forming a √ at the bar's left end (Word and MathType draw some roots): shapes
+    whose right edge meets the bar's left end and that reach down from it"""
+    x0, y = bar["r"][0], (bar["r"][1] + bar["r"][3]) / 2
+    main = [(i, d) for i, d in drawings if d is not bar and d["k"] == "shape" and abs(d["r"][2] - x0) <= 2.0
+            and d["r"][1] - 2.0 <= y <= d["r"][1] + 2.0 and d["r"][3] - y > 3.0]
+    if not main:
+        return []
+    got = {i for i, _ in main}
+    grown = True
+    while grown:                       # with the strokes and outlines touching it that start left of the vinculum
+        grown = False
+        ub = [min(drawings_r(drawings, got, 0)) - 1, min(drawings_r(drawings, got, 1)) - 1,
+              max(drawings_r(drawings, got, 2)) + 1, max(drawings_r(drawings, got, 3)) + 1]
+        for i, d in drawings:
+            r = d["r"]
+            if i in got or d is bar or d["k"] not in ("shape", "h") or r[0] >= x0 - 0.5:
+                continue
+            if r[0] <= ub[2] and r[2] >= ub[0] and r[1] <= ub[3] and r[3] >= ub[1] and r[1] >= y - 2.0:
+                got.add(i); grown = True
+    return sorted(got)
+
+
+def drawings_r(drawings, idx, k):
+    return [d["r"][k] for i, d in drawings if i in idx]
+
+
+OUTLINE_INSIDE = 0.8   # share of a shape's box inside a formula's box for it to be a character drawn as an outline
+
+
 def _extent(part, horiz):
     """(left, right) of a numerator or denominator with the text running on from it along its rows: a fraction's parts
     end within its bar, and the bar is not much longer than the wider of them (a table rule has longer text above and
     below it)"""
     rows = {round(g["y"], 1) for g in part}
-    row_glyphs = sorted((g for g in horiz if round(g["y"], 1) in rows), key=lambda g: g["bb"][0])
+    row_glyphs = sorted((g for g in horiz if round(g["y"], 1) in rows and g["c"] not in PIECES), key=lambda g: g["bb"][0])
     lo, hi = min(g["bb"][0] for g in part), max(g["bb"][2] for g in part)
     grown = True
     while grown:
@@ -185,6 +220,29 @@ def _stacked(line):
     return out
 
 
+def _set_apart_words(line, body, seeds):
+    """(start, end) of the upright words of two letters or more set in a maths face with a space (or the line's end)
+    on both sides: MathType's text style ("to produce nucleus"), which is text; an element symbol touching its
+    scripts ("⁴₂He") is not set apart"""
+    out, k = [], 0
+    while k < len(line):
+        g = line[k]
+        if g["lv"] == 0 and g["c"].isalpha() and not g["i"] and role(g, body) == "maths" and id(g) not in seeds:
+            j = k
+            while j < len(line) and line[j]["lv"] == 0 and line[j]["c"].isalpha() and not line[j]["i"] \
+                    and role(line[j], body) == "maths" and id(line[j]) not in seeds:
+                j += 1
+            before = line[k - 1] if k > 0 else None
+            after = line[j] if j < len(line) else None
+            apart = lambda h: h is None or h["c"].isspace() or (h["c"] in ".,;:" and h is after)
+            if j - k >= 2 and apart(before) and apart(after):
+                out.append((k, j))
+            k = j
+        else:
+            k += 1
+    return out
+
+
 def _kind(g, body, seeds, has_char):
     """"seed" (makes a formula), "maths" (joins at either end), "between" (joins only between), or None"""
     if g.get("construct"):
@@ -222,9 +280,13 @@ def formulas(glyphs, drawings, body, widest, size, has_char=lambda c: True):
                        "x": x0, "y": round(base, 2), "bb": [x0, y0, x1, y1], "sq": min((g["sq"] for g in c["glyphs"]), default=0),
                        "n": -1 - k, "construct": c})
     out, found = [], []
+    shapes = [(i, d) for i, d in drawings if d["k"] == "shape"]
     for ln in lines.lines(rest + pseudo):
         seeds = _italic_seeds(ln, body) | _stacked(ln)
         kinds = [_kind(g, body, seeds, has_char) for g in ln]
+        for a, b in _set_apart_words(ln, body, seeds):     # MathType's text style: words are text
+            for m in range(a, b):
+                kinds[m] = None
         i = 0
         while i < len(ln):
             if kinds[i] not in ("seed", "maths"):
@@ -257,6 +319,14 @@ def formulas(glyphs, drawings, body, widest, size, has_char=lambda c: True):
             mathsy = sum(1 for m in range(i, last + 1) if kinds[m] in ("seed", "maths") and not ln[m]["c"].isspace())
             if any(kinds[m] == "seed" for m in range(i, last + 1)) or mathsy >= 2:     # MathType: two glyphs or more
                 f = _placeholder(members, len(found))
+                fb = f["maths"]["box"]
+                for k_, d in shapes:                             # a character drawn as an outline: not in the LaTeX
+                    b = d["r"]
+                    if k_ in f["maths"]["drawings"] or (b[2] - b[0]) * (b[3] - b[1]) <= 0:
+                        continue
+                    ix = max(0.0, min(b[2], fb[2]) - max(b[0], fb[0])) * max(0.0, min(b[3], fb[3]) - max(b[1], fb[1]))
+                    if ix >= OUTLINE_INSIDE * (b[2] - b[0]) * (b[3] - b[1]):
+                        f["maths"]["outline"] = True
                 found.append(f["maths"]); out.append(f)
             else:
                 out.extend(members)
@@ -298,7 +368,8 @@ def _placeholder(members, k):
     sz = statistics.median(g["sz"] for g in base)
     f = {"glyphs": sorted(g["n"] for g in gs), "drawings": sorted(set(draws)), "box": box, "y": y,
          "size": sz, "w": round(a1 - a0, 2), "h": round(y - box[1], 2), "d": round(box[3] - y, 2), "k": k,
-         "text": "".join(g["c"] for g in sorted(gs, key=lambda g: lines.along(g)[0]))}
+         "text": "".join(g["c"] for g in sorted(gs, key=lambda g: lines.along(g)[0])),
+         "chars": {g["n"]: g["c"] for g in gs}}            # as read (a raised full stop is "·")
     return {"c": PLACEHOLDER, "f": "maths", "sz": sz, "b": False, "i": False, "col": None, "dir": on_line[0]["dir"],
             "x": ox, "y": oy, "bb": box, "adv": a1 - a0, "sq": min(g["sq"] for g in on_line), "n": -1000 - k, "lv": 0,
             "maths": f}

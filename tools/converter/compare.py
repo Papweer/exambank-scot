@@ -5,8 +5,10 @@
   everything outside the piece's regions painted white; then compared word by word at the places the layout model
   gives (layout.place_runs). A word is cleared when its ink matches the original's within TOL px of position (each
   side's ink lies within TOL of the other's, after the best shift of at most SHIFT px); a text object is cleared when
-  all its words are. Formula placeholders are left out (milestone 4 compares formulas by their ink); a rotated
-  word is compared over its upright box. Reports: courses/<course>/review/<id>.compare.json; images in review/cmp/ (not in git).
+  all its words are and its formulas match by their ink (the same number of separate marks). Words are cut from the
+  original where it printed them and from the render where the model put them, so text after a formula may move by
+  the difference between MathJax's width and the printed one (up to DRIFT); a rotated word is compared over its
+  upright box. Reports: courses/<course>/review/<id>.compare.json; images in review/cmp/ (not in git).
 
 Milestone 3 compares the 2016+ question papers: the documents drawn in their own font. Re-set documents are checked by
 the re-setting invariants (milestone 7).
@@ -24,6 +26,10 @@ SCALE = 3
 SHIFT = 2               # px: the best alignment of a word is searched this far each way
 TOL = 1                 # px: ink matches ink this close
 CLEAR = 0.93            # share of each side's ink that must match
+DRIFT = 2.25            # pt: text after a formula may sit this far from where it was printed (accepted: 1.75 + 0.5)
+MARK_INK = 200          # grey level below which a pixel counts for a formula's marks (thin strokes stay whole)
+MARKS_TOL = 1           # marks a formula's ink may differ by (antialiasing, a hyphen against MathJax's minus); the
+                        # maths check compares its characters exactly and outline characters are found apart
 INK = 140               # grey level below which a pixel is ink
 CMP_DIR = os.path.join(COURSE_DIR, "review", "cmp")
 TEXT_ONLY = True        # milestone 3: text is compared alone (the originals drawn without their line art and pictures)
@@ -137,6 +143,70 @@ def _turned(obj, box):
     return [min(p[0] for p in pts), min(p[1] for p in pts), max(p[0] for p in pts), max(p[1] for p in pts)]
 
 
+def printed(obj, style):
+    """the text object with its formulas at their printed widths (where the original has its words)"""
+    return {**obj, "paras": [{**p, "runs": [{"ph": {**r["_ph"], "size": r.get("size") or style["size"]}} if "tex" in r else r
+                                            for r in p["runs"]]} for p in obj["paras"]]}
+
+
+def formulas_of(obj, style):
+    """[(tex, box)] of a text object's formulas where the layout model puts them (typeset, or as printed for an object
+    from printed())"""
+    out = []
+    for line in layout.place_runs(obj, style):
+        for p in line["runs"]:
+            r = p["run"]
+            if "tex" in r or r.get("ph"):
+                m = layout.MATHS.get(layout.maths_key(r, style)) if "tex" in r else None
+                box = m if m else (r.get("_ph") or r["ph"])
+                base = obj["y"] + line["baseline"]
+                x = obj["x"] + p["x"]
+                out.append((r.get("tex"), _turned(obj, [x, base - box["h"], x + box["w"], base + box["d"]])))
+    return out
+
+
+def components(mask, inner=None):
+    """the number of separate marks in an ink mask (8-connected), counting only marks whose centre lies inside `inner`
+    (a box in the mask's pixels) if given, and no thin horizontal rules (a fraction bar is line art, which the
+    original is drawn without until milestone 6)"""
+    seen = np.zeros_like(mask, dtype=bool)
+    h, w = mask.shape
+    n = 0
+    for y0, x0 in zip(*np.nonzero(mask)):
+        if seen[y0, x0]:
+            continue
+        stack, pts = [(y0, x0)], []
+        seen[y0, x0] = True
+        while stack:
+            y, x = stack.pop()
+            pts.append((y, x))
+            for dy in (-1, 0, 1):
+                for dx in (-1, 0, 1):
+                    yy, xx = y + dy, x + dx
+                    if 0 <= yy < h and 0 <= xx < w and mask[yy, xx] and not seen[yy, xx]:
+                        seen[yy, xx] = True
+                        stack.append((yy, xx))
+        cy = sum(p[0] for p in pts) / len(pts); cx = sum(p[1] for p in pts) / len(pts)
+        ys = [p[0] for p in pts]; xs = [p[1] for p in pts]
+        tall, wide = max(ys) - min(ys) + 1, max(xs) - min(xs) + 1
+        if tall <= 4 and wide >= 6 * tall:
+            continue                                          # a rule (fraction bar, vinculum, minus, equals)
+        if inner is None or (inner[0] <= cx <= inner[2] and inner[1] <= cy <= inner[3]):
+            n += 1
+    return n
+
+
+def _marks(ink, box, pad=6):
+    """the separate marks of a formula's box (its edges' neighbours left out)"""
+    H, W = ink.shape
+    c0, r0 = max(int(box[0] * SCALE) - pad, 0), max(int(box[1] * SCALE) - pad, 0)
+    c1, r1 = min(int(np.ceil(box[2] * SCALE)) + pad, W), min(int(np.ceil(box[3] * SCALE)) + pad, H)
+    if c1 <= c0 or r1 <= r0:
+        return 0
+    inner = [box[0] * SCALE - c0, box[1] * SCALE - r0, box[2] * SCALE - c0, box[3] * SCALE - r0]
+    return components(ink[r0:r1, c0:c1], inner)
+
+
 def words_of(obj, style):
     """[(text, box in the piece's frame)] of a text object's words at the layout model's places; a word runs across
     runs ("−0.871", "m s⁻¹") and ends at a space, a formula or a tab"""
@@ -174,23 +244,45 @@ def words_of(obj, style):
     return out
 
 
+def _crop(mask, box, pad=3):
+    H, W = mask.shape
+    c0, c1 = max(int(box[0] * SCALE) - pad, 0), min(int(np.ceil(box[2] * SCALE)) + pad, W)
+    r0, r1 = max(int(box[1] * SCALE) - pad, 0), min(int(np.ceil(box[3] * SCALE)) + pad, H)
+    return mask[r0:r1, c0:c1] if c1 > c0 and r1 > r0 else np.zeros((1, 1), bool)
+
+
+def _same_shape(a, b):
+    h, w = max(a.shape[0], b.shape[0]), max(a.shape[1], b.shape[1])
+    pa, pb = np.zeros((h, w), bool), np.zeros((h, w), bool)
+    pa[:a.shape[0], :a.shape[1]] = a; pb[:b.shape[0], :b.shape[1]] = b
+    return pa, pb
+
+
 def compare_piece(img_r, img_o, piece, style):
+    """each text object's words (the original's at their printed places, the render's at the model's: text after a
+    formula moves by the difference between MathJax's width and the printed one) and formulas (compared by their
+    ink: the same number of separate marks, which catches a missing or extra character)"""
     objs = []
-    H, W = img_o.shape
     ink_r, ink_o = img_r < INK, img_o < INK
     for o in piece["objects"]:
         if o["t"] != "text":
             continue
-        ws = []
-        for text, (x0, y0, x1, y1) in words_of(o, style):
-            c0, c1 = max(int(x0 * SCALE) - 3, 0), min(int(np.ceil(x1 * SCALE)) + 3, W)
-            r0, r1 = max(int(y0 * SCALE) - 3, 0), min(int(np.ceil(y1 * SCALE)) + 3, H)
-            if c1 <= c0 or r1 <= r0:
-                ws.append({"text": text, "score": 0.0}); continue
-            a = ink_o[r0:r1, c0:c1]
-            b = ink_r[r0:r1, c0:c1] if r1 <= img_r.shape[0] and c1 <= img_r.shape[1] else np.zeros_like(a)
-            ws.append({"text": text, "score": round(_match(a, b), 3), "box": [round(v, 2) for v in (x0, y0, x1, y1)]})
-        objs.append({"id": o["id"], "cleared": all(w["score"] >= CLEAR for w in ws), "words": ws})
+        ws, drift = [], 0.0
+        for (text, bo), (_, br) in zip(words_of(printed(o, style), style), words_of(o, style)):
+            a, b = _same_shape(_crop(ink_o, bo), _crop(ink_r, br))
+            drift = max(drift, abs(br[0] - bo[0]))
+            ws.append({"text": text, "score": round(_match(a, b), 3), "box": [round(v, 2) for v in br],
+                       "shift": round(br[0] - bo[0], 2)})
+        fs = []
+        for (_, bo), (tex, br) in zip(formulas_of(printed(o, style), style), formulas_of(o, style)):
+            if o.get("rot"):                                  # its upright box holds its neighbours: the maths check only
+                fs.append({"tex": tex, "marks": None, "ok": True, "box": [round(v, 2) for v in br]})
+                continue
+            no, nr = _marks(img_o < MARK_INK, bo), _marks(img_r < MARK_INK, br)
+            fs.append({"tex": tex, "marks": [no, nr], "ok": abs(no - nr) <= MARKS_TOL, "box": [round(v, 2) for v in br],
+                       "box_o": [round(v, 2) for v in bo]})
+        ok = all(w["score"] >= CLEAR for w in ws) and all(f["ok"] for f in fs) and drift <= DRIFT
+        objs.append({"id": o["id"], "cleared": ok, "words": ws, "formulas": fs, "drift": round(drift, 2)})
     return objs
 
 

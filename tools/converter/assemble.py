@@ -1,7 +1,7 @@
 """Objects -> the question file (docs/converter_plan.md, stage 11; editor_plan.md "Data format").
 
-  question(qid) -> the question as format 1 (milestone 3: text sections, formula placeholders and slots; tables,
-                   options and figures come with milestones 5 and 6)
+  question(qid) -> the question as format 1 (text sections with formulas as LaTeX, and slots; tables, options and
+                   figures come with milestones 5 and 6). A formula run keeps `_ph`, its printed box, for the checks.
 
 Frames: a piece's x = 0 is the document's question-number edge (marking pieces: the marking table's left rule), its
 y = 0 the top of its first object's box; `w` runs to the column's right edge (the table's right rule). A second
@@ -11,7 +11,7 @@ Object ids run o1, o2… in reading order over the pieces in order. Each extract
 piece's frame. Coordinates are rounded to 0.01 pt.
 """
 import catalogue
-from converter import layout
+from converter import layout, tex
 from converter.page import pages
 from converter.furniture import slots
 from converter.profile import profile, text as text_profile
@@ -22,20 +22,26 @@ from common import COURSE
 R = lambda v: round(float(v), 2)
 
 
-def _clean_runs(rs):
+def _clean_runs(rs, page, style):
     out = []
     for r in rs:
-        if r.get("ph"):
+        if r.get("ph"):                                   # a formula: its LaTeX, and its printed box for the checks
             ph = r["ph"]
-            out.append({"tex": None, "ph": {"w": R(ph["w"]), "h": R(ph["h"]), "d": R(ph["d"]), "size": R(ph["size"])}})
+            t, _ = tex.latex(ph, page, style["size"])
+            run = {"tex": t, "_ph": {"w": R(ph["w"]), "h": R(ph["h"]), "d": R(ph["d"])}}
+            if abs(ph["size"] - style["size"]) > 0.05:
+                run["size"] = R(ph["size"])
+            out.append(run)
         else:
             out.append({k: v for k, v in r.items() if not k.startswith("_")})
     return out
 
 
-def _section_object(sec, style):
+def _section_object(sec, style, src):
+    page = pages(src)[sec["page"]]
     obj = {"t": "text", "x": sec["x"], "y": sec["y"], "w": sec["w"],
-           "paras": [{**{k: v for k, v in p.items() if k != "runs"}, "runs": _clean_runs(p["runs"])} for p in sec["paras"]]}
+           "paras": [{**{k: v for k, v in p.items() if k != "runs"}, "runs": _clean_runs(p["runs"], page, style)}
+                     for p in sec["paras"]]}
     for k in ("rot", "ps", "lf", "size"):
         if k in sec:
             obj[k] = sec[k]
@@ -81,7 +87,7 @@ def _frame(side, src, region, objs):
 def _piece(side, src, piece, secs, sls, style):
     by_region = {}
     for s in secs:
-        by_region.setdefault(s["region"], []).append(_section_object(s, style))
+        by_region.setdefault(s["region"], []).append(_section_object(s, style, src))
     for sl in sls:
         by_region.setdefault(sl["region"], []).append(_slot_object(sl, src, style))
     source, objects, w, bottom = [], [], None, 0.0

@@ -54,7 +54,8 @@ tools/converter/                 the converter (a package; convert.py is only it
   furniture.py   page furniture, fixed phrases, answer space, totals; numbers, labels and marks → slots
   lines.py       glyphs → baseline rows (scripts attached, rotated text by its own direction) → chunks → words
   faces.py       what each font is for (text, maths, Symbol, dingbats), by family
-  maths.py       formulas: which glyphs and rules form one, its structure, its LaTeX
+  maths.py       formulas: which glyphs and rules form one (fractions, roots drawn or set as √, tall brackets)
+  tex.py         a formula's LaTeX, and where each of its glyphs must land in MathJax's structure
   runs.py        chunks → runs (style, scripts, sizes, colour, symbols, decimal points, ligatures)
   tables.py      ruled grids → table objects (marking rows included)
   options.py     multiple-choice options → option groups; "which row" tables
@@ -202,6 +203,9 @@ stage carries a fixed size or gap:
   brackets as `\left( … \right)`; Greek and symbols by their Unicode names; italic letters as variables, upright
   multi-letter runs as `\mathrm{}`; a drawn inline arrow (a shaft with a head) as `\rightarrow`. An overline that looks
   like a fraction bar is told apart by what sits under it (one letter: an overline) and flagged when unsure.
+- **Roots drawn as line art** (Word, some MathType): the strokes and outline at a vinculum's left end are its √.
+- **MathType's text style**: upright words of two letters or more in a maths face, set apart by spaces ("to produce
+  nucleus"), are text; an element symbol touching its scripts ("⁴₂He") stays maths.
 - **Outline characters**: a filled or curved path inside or touching a formula's box is a character drawn as an
   outline, missing from the text layer and so from the LaTeX (*measured*: the ρ of L = ½ρv²AC_L in 2015 P1 Q20 is a
   38-segment path at [292.7, 360.0, 298.9, 368.3]); the formula fails with reason "outline character" and goes to the
@@ -330,9 +334,11 @@ Each question gets a report (`courses/<course>/review/<id>.checks.json`):
   (MathType sets numbers in the text font at its own, tighter widths). *Measured* (milestone 2): the 30 test questions
   pass on every line (2,139); the whole course on 35,568 of 35,630.
 - **Maths**: every `tex` run compiles, and its glyphs match the original formula's (`mathcheck.mjs` returns the
-  typeset glyphs with positions): the same characters in the same order (maths italic letters and the Symbol
-  encodings normalised) and the same structure (each glyph's level: script, numerator, denominator, radicand) within
-  a tolerance; outline characters fail (stage 4).
+  typeset glyphs with positions and their place in the structure): the same characters in the same order in each
+  place (base, script, numerator, denominator, radicand; maths italic letters, the Symbol encodings, primes and
+  bracket pieces normalised), every glyph of the formula present in the LaTeX, and each glyph at the original's
+  height within its part (0.35 em, measured from the part's own baseline: MathType stacks fractions taller than
+  TeX); outline characters fail (stage 4). *Measured* (milestone 4): 305 of 306 formulas of the test set pass.
 - **Font coverage**: every character in a text run exists in `sqa-font`.
 - **Overlaps**: no object overlaps another, or a drawing's ink, unless it did in the original.
 - **Structure**: options (five, keys A-E, the answer among them), tables (each cell's content inside its cell),
@@ -360,9 +366,11 @@ What clears items without the user:
   (*measured* over 886 inline variables: median +0.22 pt, 26% above 0.33 pt, f +1.75, θ +1.03; nuclear notation
   ⁴₂He 0.5 pt narrower); baselines and breaks must be exact. Pixels within a word are compared with a 1.5 px tolerance
   for position. Maths boxes are masked on both sides. A text object is cleared when all its words are.
-- **Ink in formulas**: each masked maths box is compared by its ink instead: the number of separate marks (connected
-  components) in the original and in the MathJax render must match, which catches a missing or extra character in
-  any font.
+- **Ink in formulas**: each maths box is compared by its ink instead: the number of separate marks (connected
+  components, thin horizontal rules left out, only marks centred in the box) in the original and in the MathJax
+  render, within one (antialiasing splits thin italic strokes, MathJax's digits touch, a printed hyphen against
+  MathJax's minus); a backstop, since the maths check compares characters exactly and outline characters are found
+  as shapes inside the formula. Rotated formulas rely on the maths check alone.
 - **Pictures**: compared by image digest, not pixels.
 - **Figures**: a group is cleared when its drawing files passed their check and no figure flag fired.
 - **Re-set pieces**: the extraction was verified by the layout check; the re-setting is cleared when its invariants

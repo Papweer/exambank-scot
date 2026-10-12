@@ -7,9 +7,28 @@ export_site.py will reuse this for the site (maths cache, drawing files) once th
 """
 import json, os
 from common import COURSE_DIR
-from converter import assemble
+from converter import assemble, checks, layout
 
 DEV_DIR = os.path.join(COURSE_DIR, "review", "site")
+
+
+def maths_cache(q):
+    """{key: {"w", "h", "d", "svg"}} of the question's formulas, typeset by MathJax (tools/mathcheck.mjs); also put in
+    layout.MATHS, so the converter measures them as the site does"""
+    jobs = {}
+    for key, style_key in (("pieces", "style"), ("ms", "ms_style")):
+        for piece in q.get(key, {}).values():
+            for o in piece["objects"]:
+                for para in o.get("paras", []):
+                    for r in para["runs"]:
+                        if "tex" in r:
+                            k = layout.maths_key(r, q[style_key])
+                            jobs.setdefault(k, {"id": k, "tex": r["tex"], "size": layout.size(r, q[style_key])})
+    res = checks.typeset([j for k, j in sorted(jobs.items()) if k not in layout.MATHS])
+    for k, r in res.items():
+        layout.MATHS[k] = {"w": round(r["w"], 3), "h": round(r["h"], 3), "d": round(r["d"], 3), "svg": r.get("svg", ""),
+                           "ok": r["ok"]}
+    return {k: layout.MATHS[k] for k in sorted(jobs)}
 
 
 def dev(ids):
@@ -17,6 +36,7 @@ def dev(ids):
     paths = []
     for qid in ids:
         q = assemble.question(qid)
+        q["maths"] = maths_cache(q)
         path = os.path.join(DEV_DIR, "q", f"{qid}.json")
         with open(path, "w") as fh:
             json.dump(q, fh, ensure_ascii=False, sort_keys=True, separators=(",", ":"))

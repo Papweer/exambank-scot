@@ -133,6 +133,7 @@ def test_testset_layout():
 
 def test_layout_fixtures():
     from make_layout_fixtures import placed
-    path = os.path.join(os.path.dirname(__file__), "layout_fixtures.json")
-    bad = [c["id"] for c in json.load(open(path)) if placed(c["section"], c["style"]) != c["expect"]]
+    fixtures = json.load(open(os.path.join(os.path.dirname(__file__), "layout_fixtures.json")))
+    layout.MATHS.update(fixtures["maths"])
+    bad = [c["id"] for c in fixtures["cases"] if placed(c["section"], c["style"]) != c["expect"]]
     assert not bad, bad[:10]

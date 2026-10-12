@@ -6,10 +6,12 @@
 //   step / first                lf x that size; a section's top to its first baseline (half-leading + ascent)
 //   place(section, style)       [{x, baseline, width, runs: [{run, x, width, spacing}]}] for each line
 import { getMetrics, face } from "./fontmetrics.js";
+import { mathsBox } from "./maths.js";
 
 export function size(run, style) {
   if (run.size) return run.size;
   if (run.ph) return run.ph.size;
+  if ("tex" in run) return style.size;
   if (run.sup) return style.size * style.sup.size;
   if (run.sub) return style.size * style.sub.size;
   return style.size;
@@ -33,6 +35,10 @@ export function textWidth(s, faceName, sz) {
 
 export function runWidth(run, style) {
   if (run.ph) return run.ph.w;
+  if ("tex" in run) {                                    // typeset, else as printed (before the cache exists)
+    const m = mathsBox(run.tex, size(run, style));
+    return m ? m.w : run._ph.w;
+  }
   return textWidth(run.s, face(run), size(run, style));
 }
 
@@ -43,7 +49,7 @@ export function width(runs, style) {
 export function lineSize(runs, style) {
   let best = null;
   for (const r of runs) {
-    if (!("s" in r) && !r.ph) continue;
+    if (!("s" in r) && !r.ph && !("tex" in r)) continue;
     const v = r.sup ? size(r, style) / style.sup.size : r.sub ? size(r, style) / style.sub.size : size(r, style);
     best = best === null ? v : Math.max(best, v);
   }

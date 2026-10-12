@@ -3,9 +3,12 @@
 import fs from "node:fs";
 import { setMetrics } from "../site/js/core/fontmetrics.js";
 import { place } from "../site/js/core/layout.js";
+import { addMaths } from "../site/js/core/maths.js";
 
 setMetrics(JSON.parse(fs.readFileSync(new URL("../site/fonts/sqa-font-metrics.json", import.meta.url))));
-const cases = JSON.parse(fs.readFileSync(new URL("../tools/tests/layout_fixtures.json", import.meta.url)));
+const fixtures = JSON.parse(fs.readFileSync(new URL("../tools/tests/layout_fixtures.json", import.meta.url)));
+addMaths(fixtures.maths);
+const cases = fixtures.cases;
 const close = (a, b) => Math.abs(a - b) < 1e-3;
 let bad = 0;
 for (const c of cases) {
