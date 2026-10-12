@@ -1,0 +1,12 @@
+{
+ "about": "Formulas read by hand where the rules and the model could not (tools/converter/maths_model.py). Keys: source:page:box as maths_model.key_of gives them. {\"tex\": …} gives the LaTeX; {\"not_formula\": …} keeps the glyphs as text (a table, a diagram's labels).",
+ "formulas": {
+  "modern_2017_paper:23:164,373,212,407": {"not_formula": "a table's heading and a cell (Symbol, Σ⁺): milestone 5"},
+  "old_higher_2008_paper:7:347,276,540,343": {"not_formula": "a table of words (conductors, insulators, semiconductors): milestone 5"},
+  "old_higher_2009_paper:11:325,186,450,202": {"not_formula": "a table of values (Pressure/kPa, Volume/cm³): milestone 5"},
+  "old_higher_2015_paper:13:305,203,469,221": {"not_formula": "a table of values (Temperature/°C, Pressure/kPa): milestone 5"},
+  "modern_2020_paper:10:306,144,331,177": {"not_formula": "a meter's scale labels in a diagram (80, 60…)"},
+  "modern_2019_ms:11:144,208,255,222": {"tex": "{}^{2}\\!/_{3}e+{}^{2}\\!/_{3}e-{}^{1}\\!/_{3}e+{}^{2}\\!/_{3}e-{}^{2}\\!/_{3}e", "note": "quark charges, slanted fractions drawn as outlines"},
+  "modern_2024_ms:8:134,85,183,149": {"tex": "\\left(\\begin{aligned}T&=\\dfrac{1}{f}\\\\3.5&=\\dfrac{1}{f}\\end{aligned}\\right)", "note": "one tall bracket round two lines of working"}
+ }
+}

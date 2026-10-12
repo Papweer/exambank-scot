@@ -1,0 +1,233 @@
+"""The maths fallback (docs/converter_plan.md, "Maths fallback"): formulas the rules read wrongly, transcribed by a
+model from their image. Run only with the user's go-ahead (each run costs tokens); answers are stored and reused.
+
+  .venv/bin/python tools/convert.py --stage maths-model [ids…|--all|--failed]   (only formulas failing the maths
+                                                                                 check and without a stored answer)
+  answers: courses/<course>/maths_model.json  {key: {"tex", "model", "ok", "why", "usage"}}   (in git: paid for)
+  by hand: courses/<course>/maths_hand.json   {key: {"tex": …} or {"not_formula": "what it is"}, "note": …}: what a
+           maintainer read where the model could not; it wins over the model's answer
+  override(src, page, ph) -> the stored LaTeX for a formula, if its answer passed (or was given by hand)
+  not_formula(src, page, ph) -> what it is, when the model or a maintainer said the glyphs are no formula
+
+Each formula is sent as a picture of its place on the page with its text layer and the rules' reading (and why that
+failed); the answer is kept only if MathJax compiles it, it holds the text layer's characters (more only where the
+formula has characters drawn as outlines) and its ink has as many separate marks as the original's (within one).
+A second try gets the reason the first failed. Model: CONVERT_MODEL, default claude-opus-5-5.
+"""
+import base64, json, os, re, ssl, time, urllib.error, urllib.request
+from collections import Counter
+import numpy as np
+import pymupdf
+from common import COURSE_DIR, ROOT, pdf_path
+
+MODEL = os.environ.get("CONVERT_MODEL", "claude-opus-5-5")
+STORE = os.path.join(COURSE_DIR, "maths_model.json")
+SCALE = 4
+TRIES = 2
+SYSTEM = """You transcribe one formula from an SQA Higher Physics exam paper or marking scheme into LaTeX for MathJax 4.
+Write exactly what is printed, in the order printed, nothing added or left out:
+- italic letters as plain letters (x, v, E); upright letters in units, labels and element symbols as \\mathrm{} (\\mathrm{m\\,s^{-1}}, \\mathrm{He}); words as \\text{}
+- Greek letters: italic ones as \\lambda etc., upright ones as \\mathrm{λ} (the character itself inside \\mathrm)
+- a fraction printed stacked as \\dfrac{}{} when its parts are as large as the surrounding text, \\frac{}{} when smaller; a slanted fraction as {}^{a}/_{b} only if printed so
+- the decimal point as printed: a raised dot as {\\cdot}, a full stop as .
+- tall brackets round a fraction as \\left( \\right); nuclear notation as {}^{A}_{Z}\\mathrm{X}
+- spaces: \\  between a number and its unit, \\quad where the paper leaves a wide gap
+Reply with the LaTeX only: no $ signs, no explanation.
+If the picture is not a formula (a table's headings and values, labels of a diagram, ordinary text), reply
+NOT A FORMULA: followed by a few words saying what it is."""
+
+
+def _load():
+    return json.load(open(STORE)) if os.path.exists(STORE) else {}
+
+
+def _save(store):
+    with open(STORE, "w") as fh:
+        json.dump(store, fh, ensure_ascii=False, indent=1, sort_keys=True)
+
+
+def key_of(src, page, ph):
+    b = ph["box"]
+    return f"{src}:{page}:{round(b[0])},{round(b[1])},{round(b[2])},{round(b[3])}"
+
+
+HAND = os.path.join(COURSE_DIR, "maths_hand.json")
+_hand = None
+
+
+def _by_hand():
+    global _hand
+    if _hand is None:
+        _hand = json.load(open(HAND))["formulas"] if os.path.exists(HAND) else {}
+    return _hand
+
+
+def override(src, page, ph):
+    k = key_of(src, page, ph)
+    h = _by_hand().get(k)
+    if h is not None:
+        return h.get("tex")
+    a = _store().get(k)
+    return a["tex"] if a and a.get("ok") and not a.get("not_formula") else None
+
+
+def not_formula(src, page, ph):
+    k = key_of(src, page, ph)
+    h = _by_hand().get(k)
+    if h is not None:
+        return h.get("not_formula")
+    a = _store().get(k)
+    return a.get("not_formula") if a else None
+
+
+_cache = None
+
+
+def _store():
+    global _cache
+    if _cache is None:
+        _cache = _load()
+    return _cache
+
+
+def _api_key():
+    with open(os.path.join(ROOT, ".env")) as fh:
+        for line in fh:
+            if line.startswith("ANTHROPIC_API_KEY="):
+                return line.split("=", 1)[1].strip().strip('"').strip("'")
+    raise RuntimeError("no ANTHROPIC_API_KEY in .env")
+
+
+def _call(content):
+    body = {"model": MODEL, "max_tokens": 1024, "system": SYSTEM, "messages": [{"role": "user", "content": content}]}
+    req = urllib.request.Request("https://api.anthropic.com/v1/messages", data=json.dumps(body).encode(), method="POST",
+                                 headers={"x-api-key": _api_key(), "anthropic-version": "2023-06-01",
+                                          "content-type": "application/json"})
+    for attempt in range(4):
+        try:
+            with urllib.request.urlopen(req, timeout=300) as r:
+                data = json.loads(r.read())
+            text = "".join(c.get("text", "") for c in data["content"] if c["type"] == "text").strip()
+            return text.strip("$ \n"), data.get("usage", {})
+        except urllib.error.HTTPError as ex:
+            if ex.code in (429, 500, 502, 503, 529) and attempt < 3:
+                time.sleep(5 * (attempt + 1)); continue
+            raise RuntimeError(f"API error {ex.code}: {ex.read()[:300]!r}")
+        except (urllib.error.URLError, ssl.SSLError, ConnectionError, TimeoutError):
+            if attempt < 3:
+                time.sleep(5 * (attempt + 1)); continue
+            raise
+
+
+def _image(src, page, box, pad=4.0):
+    doc = pymupdf.open(pdf_path(src))
+    clip = pymupdf.Rect(box[0] - pad, box[1] - pad, box[2] + pad, box[3] + pad)
+    pix = doc[page].get_pixmap(matrix=pymupdf.Matrix(SCALE, SCALE), clip=clip, alpha=False)
+    return pix
+
+
+def _marks_of_pix(pix):
+    from converter.compare import components, MARK_INK, _gray
+    return components(_gray(pix) < MARK_INK)
+
+
+def _svg_marks(svg, size):
+    """the separate marks of a typeset formula, drawn at the comparison's scale"""
+    doc = pymupdf.open(stream=svg.encode(), filetype="svg")
+    page = doc[0]
+    w_pt = float(page.rect.width)
+    pix = page.get_pixmap(matrix=pymupdf.Matrix(SCALE, SCALE), alpha=False)
+    return _marks_of_pix(pix)
+
+
+def verify(tex, f, original_marks):
+    """(ok, why) for an answer: it compiles, holds the text layer's characters, and has the original's marks (± 1)"""
+    from converter.checks import typeset, PIECE_CHARS
+    from converter.tex import canon
+    r = typeset([{"id": "a", "tex": tex, "size": f["size"]}])["a"]
+    if not r["ok"]:
+        return False, "does not compile: " + str(r.get("error"))[:100]
+    norm = lambda c: canon(PIECE_CHARS.get(c, c))
+    skip = set("()[]{}√⎯")
+    got = Counter(norm(g["c"]) for g in r["glyphs"] if not g["c"].isspace() and norm(g["c"]) and norm(g["c"]) not in skip)
+    want = Counter(norm(c) for c in f["chars"] if not c.isspace() and norm(c) and norm(c) not in skip)
+    if f.get("outline"):
+        if want - got:
+            return False, "leaves out " + "".join((want - got).elements())
+    elif got != want:
+        return False, "characters differ: missing " + "".join((want - got).elements()) + ", extra " + "".join((got - want).elements())
+    svg = r["svg"].replace("currentColor", "#000")
+    marks = _svg_marks(svg, f["size"])
+    if abs(marks - original_marks) > 1:
+        return False, f"{marks} separate marks against the original's {original_marks}"
+    return True, None
+
+
+def failing(ids):
+    """the formulas of these questions that fail the maths check and have no stored answer"""
+    from converter import spec as spec_mod, checks
+    from converter.sections import sections, style_of
+    from converter import tex as texmod
+    from converter.page import pages
+    out = []
+    for qid in ids:
+        sp = spec_mod.spec(qid)
+        rep = checks.maths(sp)
+        bad = {(b["side"], b["piece"], b["tex"]): b["why"] for b in rep["bad"]}
+        if not bad:
+            continue
+        for side, pcs in sections(sp).items():
+            src = sp["paper"] if side == "paper" else sp["ms"]
+            size = style_of(src)["size"]
+            for key, ss in pcs.items():
+                for sec in ss:
+                    for para in sec["paras"]:
+                        for r in para["runs"]:
+                            ph = r.get("ph")
+                            if not ph:
+                                continue
+                            t, _ = texmod.latex(ph, pages(src)[sec["page"]], size)
+                            why = bad.get((side, key, t))
+                            k = key_of(src, sec["page"], ph)
+                            if why is None or k in _store() or k in _by_hand():
+                                continue
+                            out.append({"qid": qid, "src": src, "page": sec["page"], "box": ph["box"], "tex": t,
+                                        "why": why, "size": ph["size"], "outline": ph.get("outline"),
+                                        "chars": [ph["chars"][n] for n in sorted(ph["chars"], key=lambda n: n)],
+                                        "text": ph["text"], "key": key_of(src, sec["page"], ph)})
+    return out
+
+
+def run(ids):
+    store = _store()
+    todo = failing(ids)
+    spent = Counter()
+    for f in todo:
+        pix = _image(f["src"], f["page"], f["box"])
+        original_marks = _marks_of_pix(_image(f["src"], f["page"], f["box"], pad=0.5))
+        img = {"type": "image", "source": {"type": "base64", "media_type": "image/png",
+                                           "data": base64.b64encode(pix.tobytes("png")).decode()}}
+        note = (f"The PDF's text layer has these characters, left to right: {f['text']}\n"
+                f"Our rules read it as: {f['tex']}\nThat failed the check: {f['why']}")
+        answer, why = None, None
+        for attempt in range(TRIES):
+            content = [img, {"type": "text", "text": note + (f"\nYour last answer, {answer}, failed: {why}" if answer else "")}]
+            answer, usage = _call(content)
+            for k, v in usage.items():
+                if isinstance(v, int):
+                    spent[k] += v
+            if answer.upper().startswith("NOT A FORMULA"):
+                store[f["key"]] = {"tex": "", "not_formula": answer.split(":", 1)[-1].strip(), "model": MODEL,
+                                   "ok": False, "qid": f["qid"], "rules": f["tex"],
+                                   "usage": {k: v for k, v in usage.items() if isinstance(v, int)}}
+                break
+            ok, why = verify(answer, f, original_marks)
+            if ok:
+                break
+        if not store.get(f["key"], {}).get("not_formula"):
+            store[f["key"]] = {"tex": answer, "model": MODEL, "ok": ok, "why": why, "qid": f["qid"], "rules": f["tex"],
+                               "usage": {k: v for k, v in usage.items() if isinstance(v, int)}}
+        _save(store)
+        print(f"{'ok ' if ok else 'BAD'} {f['qid']:28} {answer[:70]}" + ("" if ok else f"   ({why})"))
+    print(f"\n{sum(1 for f in todo if store[f['key']]['ok'])}/{len(todo)} formulas answered; tokens: {dict(spent)}")
+    return sum(1 for f in todo if not store[f["key"]]["ok"])

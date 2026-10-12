@@ -440,7 +440,12 @@ After milestone 4, the formulas failing the maths check (questions and scheme wo
 gets the count and a token estimate (one image per formula, a short prompt, the LaTeX back) and decides. If approved,
 `tools/converter/maths_model.py` sends each failing formula's image to the chosen model, runs the maths check and the
 ink comparison on the answer, and keeps it only if both pass; what still fails goes to review. Never run without that
-go-ahead, reruns included.
+go-ahead, reruns included. The model may also answer that the picture is not a formula (a table, a diagram's labels);
+those glyphs then stay text. Answers are stored in `courses/<course>/maths_model.json` (in git: paid for) and reused.
+What neither the rules nor the model read is read by hand in `courses/<course>/maths_hand.json` (LaTeX, or "not a
+formula"), which wins over the model. *Done* (2026-10-12): 17 formulas sent to Opus 5.5 (about 29k tokens), 13
+answers kept; 2 read by hand; 5 clusters marked as not formulas (four tables, a meter's scale labels). Every one of
+the course's 4,518 formulas now passes.
 
 ## Tests
 

@@ -119,8 +119,9 @@ def _tall(gs):
     pieces = [g for g in gs if "tok" not in g and g["c"] in BRACKET]
     rest = [g for g in gs if "tok" in g or g["c"] not in BRACKET]
     stacks = []
-    for g in sorted(pieces, key=lambda g: (g["bb"][0], g["bb"][1])):
-        st = next((s for s in stacks if abs(s[0]["bb"][0] - g["bb"][0]) < 1.5 and g["bb"][1] - s[-1]["bb"][3] < g["sz"]), None)
+    for g in sorted(pieces, key=lambda g: (g["bb"][1], g["bb"][0])):   # top down: each piece continues the one above it
+        st = next((s for s in stacks if abs(s[0]["bb"][0] - g["bb"][0]) < 1.5
+                   and -1.5 * g["sz"] < g["bb"][1] - s[-1]["bb"][3] < g["sz"]), None)
         (st.append(g) if st is not None else stacks.append([g]))
     for st in stacks:
         kind = next((BRACKET[g["c"]] for g in st if BRACKET[g["c"]]), None)

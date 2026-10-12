@@ -22,12 +22,14 @@ from common import COURSE
 R = lambda v: round(float(v), 2)
 
 
-def _clean_runs(rs, page, style):
+def _clean_runs(rs, src, pno, style):
+    from converter.maths_model import override
+    page = pages(src)[pno]
     out = []
     for r in rs:
-        if r.get("ph"):                                   # a formula: its LaTeX, and its printed box for the checks
-            ph = r["ph"]
-            t, _ = tex.latex(ph, page, style["size"])
+        if r.get("ph"):                                   # a formula: its LaTeX (the model's where the rules failed),
+            ph = r["ph"]                                  # and its printed box for the checks
+            t = override(src, pno, ph) or tex.latex(ph, page, style["size"])[0]
             run = {"tex": t, "_ph": {"w": R(ph["w"]), "h": R(ph["h"]), "d": R(ph["d"])}}
             if abs(ph["size"] - style["size"]) > 0.05:
                 run["size"] = R(ph["size"])
@@ -38,9 +40,8 @@ def _clean_runs(rs, page, style):
 
 
 def _section_object(sec, style, src):
-    page = pages(src)[sec["page"]]
     obj = {"t": "text", "x": sec["x"], "y": sec["y"], "w": sec["w"],
-           "paras": [{**{k: v for k, v in p.items() if k != "runs"}, "runs": _clean_runs(p["runs"], page, style)}
+           "paras": [{**{k: v for k, v in p.items() if k != "runs"}, "runs": _clean_runs(p["runs"], src, sec["page"], style)}
                      for p in sec["paras"]]}
     for k in ("rot", "ps", "lf", "size"):
         if k in sec:

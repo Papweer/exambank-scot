@@ -282,6 +282,10 @@ def maths(spec):
     from converter import tex as texmod
     secs = sections(spec)
     found, jobs = [], []
+    from converter.maths_model import override as _ov
+    n_model = sum(1 for side, pieces in secs.items() for ss in pieces.values() for sec in ss for para in sec["paras"]
+                  for r in para["runs"] if r.get("ph")
+                  and _ov(spec["paper"] if side == "paper" else spec["ms"], sec["page"], r["ph"]))
     for side, pieces in secs.items():
         src = spec["paper"] if side == "paper" else spec["ms"]
         size = style_of(src)["size"]
@@ -291,6 +295,9 @@ def maths(spec):
                     for r in para["runs"]:
                         if r.get("ph"):
                             t, expect = texmod.latex(r["ph"], pages(src)[sec["page"]], size)
+                            from converter.maths_model import override
+                            if override(src, sec["page"], r["ph"]):
+                                continue                          # the model's answer, checked when it was stored
                             fid = f"f{len(found)}"
                             shown = sorted(texmod.canon(PIECE_CHARS.get(c, c)) for c, *_ in expect
                                            if PIECE_CHARS.get(c, c) not in "()[]{}")
@@ -302,7 +309,7 @@ def maths(spec):
                                           "size": r["ph"]["size"], "missing": missing})
                             jobs.append({"id": fid, "tex": t, "size": r["ph"]["size"]})
     results = typeset(jobs)
-    rep = {"formulas": len(found), "bad": []}
+    rep = {"formulas": len(found) + n_model, "model": n_model, "bad": []}
     for k, f in enumerate(found):
         r = results[f"f{k}"]
         why = None

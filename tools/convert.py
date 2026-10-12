@@ -10,6 +10,8 @@ Stages so far (milestone 1):
   images     render each piece's original regions for review (courses/<course>/review/img/)
   layout     (milestone 2) check every text line placed by the layout model against the original
   compare    (milestone 3) draw the pieces in Chromium and compare them word by word with the original
+  maths      (milestone 4) every formula's LaTeX typeset by MathJax and checked against the original's glyphs
+  maths-model  formulas failing the maths check, sent to the model (costs tokens: only with the user's go-ahead)
 """
 import argparse, json, os, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -19,6 +21,7 @@ from converter import names, spec, checks, review, compare
 
 def failed_ids(stage):
     """the questions whose last saved report for the stage did not pass"""
+    stage = {"maths-model": "maths"}.get(stage, stage)
     import glob
     out = []
     for path in sorted(glob.glob(os.path.join(review.REVIEW_DIR, f"*.{stage}.json"))):
@@ -92,13 +95,26 @@ def run_compare(ids):
     return tot["objects"] - tot["cleared"]
 
 
+def run_maths(ids):
+    bad, n, n_bad = 0, 0, 0
+    for qid in ids:
+        r = checks.maths(spec.spec(qid))
+        review.save_report(qid, "maths", r)
+        n += r["formulas"]; n_bad += len(r["bad"]); bad += not r["ok"]
+        print(f"{'ok ' if r['ok'] else 'BAD'} {qid:28} {r['formulas']} formulas" + (f", {len(r['bad'])} failing" if r["bad"] else ""))
+        for b in r["bad"][:8]:
+            print(f"      {b['side']:5} {b['piece']:6} {b['tex'][:60]:60} {b['why']}")
+    print(f"\n{len(ids) - bad}/{len(ids)} questions pass the maths check; {n - n_bad}/{n} formulas")
+    return bad
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("ids", nargs="*")
     ap.add_argument("--testset", action="store_true")
     ap.add_argument("--all", action="store_true")
     ap.add_argument("--failed", action="store_true")
-    ap.add_argument("--stage", default="coverage", choices=["names", "coverage", "images", "layout", "compare"])
+    ap.add_argument("--stage", default="coverage", choices=["names", "coverage", "images", "layout", "compare", "maths", "maths-model"])
     ap.add_argument("--force", action="store_true")
     args = ap.parse_args()
     t = time.time()
@@ -117,6 +133,11 @@ def main():
         bad = run_layout(ids)
     elif args.stage == "compare":
         bad = run_compare(ids)
+    elif args.stage == "maths":
+        bad = run_maths(ids)
+    elif args.stage == "maths-model":
+        from converter import maths_model
+        bad = maths_model.run(ids)
     elif args.stage == "images":
         n = sum(len(review.images(spec.spec(q))) for q in ids)
         print(f"{n} review images for {len(ids)} questions")

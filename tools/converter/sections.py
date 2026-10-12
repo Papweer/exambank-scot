@@ -66,7 +66,7 @@ def _line_records(src, page, rect, gs, ds):
     prof, tp = profile(src), text_profile(src)
     body = family(prof["body"]["font"] or "")
     size = prof["body"]["size"] or 11.0
-    glyphs, found = formulas(gs, ds, body, tp["widest"], size, has_char=layout.has_char)
+    glyphs, found = formulas(gs, ds, body, tp["widest"], size, has_char=layout.has_char, where=(src, page))
     vrules = [d["r"] for _, d in ds if d["k"] == "v"]
     hrules = [d["r"] for _, d in ds if d["k"] == "h"]
     m = layout.metrics()["Regular"]

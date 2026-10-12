@@ -123,11 +123,13 @@ def _extent(part, horiz):
 def _stacks(pieces):
     """bracket pieces grouped into vertical stacks: ([left stacks], [right stacks]), each sorted by x"""
     out = {"l": [], "r": []}
-    for g in sorted(pieces, key=lambda g: (g["bb"][0], g["bb"][1])):
+    for g in sorted(pieces, key=lambda g: (g["bb"][1], g["bb"][0])):   # top down: each piece continues the one above it
         side = "l" if g["c"] in "⎛⎜⎝⎡⎢⎣⎧⎨⎩⎪" else "r"
         st = next((s for s in out[side] if abs(s[0]["bb"][0] - g["bb"][0]) < 1.5
-                   and g["bb"][1] - max(h["bb"][3] for h in s) < 0.5 * g["sz"]), None)
+                   and -1.5 * g["sz"] < g["bb"][1] - max(h["bb"][3] for h in s) < 0.5 * g["sz"]), None)
         (st.append(g) if st is not None else out[side].append([g]))
+    for side in out:
+        out[side].sort(key=lambda st: st[0]["bb"][0])
     return out["l"], out["r"]
 
 
@@ -249,6 +251,8 @@ def _kind(g, body, seeds, has_char):
         return "seed"
     if g["c"].isspace():
         return "between"
+    if id(g) in seeds:                                    # a variable, a stacked script or its base (⁴₂α)
+        return "seed"
     r = role(g, body)
     if r == "maths":
         return "seed" if g["i"] or family(g["f"]) in MATHS_ONLY else "maths"
@@ -261,7 +265,7 @@ def _kind(g, body, seeds, has_char):
     return None
 
 
-def formulas(glyphs, drawings, body, widest, size, has_char=lambda c: True):
+def formulas(glyphs, drawings, body, widest, size, has_char=lambda c: True, where=None):
     """glyphs (with lv) of one piece, its drawings [(index, drawing)] -> (glyphs with each formula replaced by a
     placeholder glyph, the formulas)"""
     cons = constructs(glyphs, drawings, size)
@@ -319,6 +323,13 @@ def formulas(glyphs, drawings, body, widest, size, has_char=lambda c: True):
             mathsy = sum(1 for m in range(i, last + 1) if kinds[m] in ("seed", "maths") and not ln[m]["c"].isspace())
             if any(kinds[m] == "seed" for m in range(i, last + 1)) or mathsy >= 2:     # MathType: two glyphs or more
                 f = _placeholder(members, len(found))
+                if where is not None:                            # said not to be a formula (by the model or by hand)
+                    from converter.maths_model import not_formula
+                    if not_formula(where[0], where[1], f["maths"]):
+                        for g in members:                        # back to its glyphs, constructs taken apart
+                            out.extend(g["construct"]["glyphs"] if g.get("construct") else [g])
+                        i = last + 1
+                        continue
                 fb = f["maths"]["box"]
                 for k_, d in shapes:                             # a character drawn as an outline: not in the LaTeX
                     b = d["r"]
