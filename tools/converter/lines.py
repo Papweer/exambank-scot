@@ -130,6 +130,7 @@ def lines(glyphs):
     """[[glyph, …]] in reading order: rows with their scripts attached, each glyph a copy carrying `lv`"""
     segs = [[{**g, "lv": 0} for g in seg] for r in rows(glyphs) for seg in _apart(r)]
     segs = _raised_points(segs)
+    segs = _loose_brackets(segs)
     info = [(baseline(sg), _size(sg), along(sg[0])[0], max(along(g)[1] for g in sg), tuple(sg[0]["dir"])) for sg in segs]
     base_ok = [any(g["c"].isalnum() for g in sg) for sg in segs]
     home = {}
@@ -189,6 +190,31 @@ def _raised_points(segs):
             right = [g for g in other if g["c"].isdigit() and abs(along(g)[0] - a1) <= 0.2 * d["sz"]]
             if left and right:                            # on the row's baseline from now on (lines() can run again)
                 other.append({**d, "c": "·", "raised": True, "y": round(baseline(other), 2) if d["dir"] == [1.0, 0.0] else d["y"]})
+                other.sort(key=lambda g: _axes(g)[0])
+                moved.add(k)
+                break
+    return [sg for k, sg in enumerate(segs) if k not in moved]
+
+
+BRACKET_DRIFT = 0.2    # em: a bracket set larger by MathType sits this far off the baseline of what it encloses
+
+
+def _loose_brackets(segs):
+    """a bracket alone on a baseline of its own (MathType sets it larger, a little lower) belongs to the row it stands
+    against"""
+    moved = set()
+    for k, sg in enumerate(segs):
+        if len(sg) != 1 or sg[0]["c"] not in "()[]{}":
+            continue
+        b = sg[0]
+        a0, a1 = along(b)
+        for j, other in enumerate(segs):
+            if j == k or j in moved or tuple(other[0]["dir"]) != tuple(b["dir"]) or len(other) < 2:
+                continue
+            if abs(baseline(other) - _axes(b)[1]) > BRACKET_DRIFT * b["sz"]:
+                continue
+            if any(abs(along(g)[0] - a1) <= 0.6 * b["sz"] or abs(along(g)[1] - a0) <= 0.6 * b["sz"] for g in other):
+                other.append({**b, "y": round(baseline(other), 2) if b["dir"] == [1.0, 0.0] else b["y"]})
                 other.sort(key=lambda g: _axes(g)[0])
                 moved.add(k)
                 break

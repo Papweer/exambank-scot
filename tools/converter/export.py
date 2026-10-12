@@ -18,7 +18,7 @@ def maths_cache(q):
     jobs = {}
     for key, style_key in (("pieces", "style"), ("ms", "ms_style")):
         for piece in q.get(key, {}).values():
-            for o in piece["objects"]:
+            for o, _, _ in assemble.walk(piece["objects"]):
                 for para in o.get("paras", []):
                     for r in para["runs"]:
                         if "tex" in r:

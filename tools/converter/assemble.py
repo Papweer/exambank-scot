@@ -10,12 +10,14 @@ source keeps `at`, the page point its frame origin sits on, so the original can 
 Object ids run o1, o2… in reading order over the pieces in order. Each extracted object keeps `from`, its box in the
 piece's frame. Coordinates are rounded to 0.01 pt.
 """
+import re
 import catalogue
 from converter import layout, tex
 from converter.page import pages
 from converter.furniture import slots
 from converter.profile import profile, text as text_profile
-from converter.sections import sections, style_of
+from converter.sections import sections, style_of, fit, piece_items
+from converter import tables, options
 from converter.spec import spec as make_spec
 from common import COURSE
 
@@ -48,6 +50,7 @@ def _section_object(sec, style, src):
             obj[k] = sec[k]
     places = layout.place(sec, style)
     last = places[-1][1] if places else 0.0
+    obj["_x1"] = max(ln["x1"] for ln in sec["_lines"]) if sec.get("_lines") else obj["x"] + obj["w"]
     m = layout.metrics()["Regular"]
     obj["_h"] = last + (-m["descent"] / m["upem"]) * style["size"]
     return obj
@@ -85,15 +88,97 @@ def _frame(side, src, region, objs):
     return fx, fy, max(right, widest) - fx                 # never narrower than what it holds (Paper 1's wider column)
 
 
-def _piece(side, src, piece, secs, sls, style):
-    by_region = {}
+MARKS_COL = 50.0        # pt: a table column no wider than this, holding only whole numbers, is the marks column
+NUMBER = re.compile(r"^\d{1,2}\s*[•+]?$")     # old schemes print a dot or a plus after some ("2•", "3+")
+
+
+def _tables(side, src, piece, k, secs, objs, style, qnum=None):
+    """the tables of a piece's region: their cells take the objects whose middle they hold (placed relative to the
+    cell), each section in a cell wraps at the cell's inner edge, and a marks column's numbers become marks slots"""
+    region = piece["regions"][k]
+    items = piece_items_cache(side, piece, k)
+    page, rect, gs, ds = items
+    exclude = {i for s in secs for p in s["paras"] for r in p["runs"] if r.get("ph") for i in r["ph"]["drawings"]}
+    margin = profile(src)["marks"].get(region["page"] % 2) if side == "ms" else None
+    words = [g["bb"] for g in gs if not g["c"].isspace()]
+    out = []
+    for grid in tables.grids(ds, rect, exclude, words):
+        xs, ys = grid["xs"], grid["ys"]
+        cells = []
+        for cell in grid["cells"]:
+            r, c, rs, cs = cell["r"], cell["c"], cell.get("rs", 1), cell.get("cs", 1)
+            cells.append({**cell, "box": [xs[c], ys[r], xs[c + cs], ys[r + rs]], "children": []})
+        for o in list(objs):
+            cx, cy = o["x"] + o.get("w", 0.0) / 2 if o["t"] != "slot" else o["x"] + 2, o["y"] + o["_h"] / 2
+            cell = next((cl for cl in cells if cl["box"][0] - 0.5 <= cx <= cl["box"][2] + 0.5 and cl["box"][1] - 0.5 <= cy <= cl["box"][3] + 0.5), None)
+            if cell is None:
+                continue
+            objs.remove(o)
+            if o["t"] == "text" and "_sec" in o and not o.get("rot"):     # wrap at the cell's inner edge
+                pad = max(o["x"] - cell["box"][0], 1.0)
+                fit(o["_sec"], cell["box"][2] - pad, style)
+                o.update(_section_object(o["_sec"], style, src))
+            if side == "ms" and o["t"] == "text" and cell["c"] == 0 and _text_of(o).rstrip(".") == str(qnum):
+                o = {"t": "slot", "k": "num", "x": o["x"], "y": o["y"], "_h": o["_h"], "_fill": o["paras"][0]["runs"][0]}
+            elif side == "ms" and o["t"] == "text" and NUMBER.match(_text_of(o)) and (
+                    cell["box"][2] - cell["box"][0] <= MARKS_COL or (margin is not None and abs(o.get("_x1", 0) - margin) <= style["size"])):
+                o = {"t": "slot", "k": "marks", "part": piece["key"], "x": o["x"], "y": o["y"], "_h": o["_h"],
+                     "_fill": {"s": _text_of(o)}}
+            cell["children"].append(o)
+        for cell in cells:
+            x0, y0 = cell["box"][0], cell["box"][1]
+            for o in cell["children"]:
+                o["x"], o["y"] = R(o["x"] - x0), R(o["y"] - y0)
+                o["from"] = [o["x"], o["y"], R(o["x"] + o.get("w", 0.0)), R(o["y"] + o["_h"])]
+                o.pop("_sec", None)
+            del cell["box"]
+        out.append({"t": "table", "x": xs[0], "y": ys[0], "w": R(xs[-1] - xs[0]), "_h": ys[-1] - ys[0],
+                    "cols": [R(b - a) for a, b in zip(xs, xs[1:])], "rows": [R(b - a) for a, b in zip(ys, ys[1:])],
+                    "cells": [c for c in cells], "rules": grid["rules"], "stroke": grid["stroke"]})
+    return out
+
+
+def _margin_marks(src, region, objs, part, style):
+    """a marking row without a marks column in a table (old and revised schemes, set out without rules): the numbers
+    standing at the scheme's inner margin are its marks"""
+    edge = profile(src)["marks"].get(region["page"] % 2)
+    if edge is None:
+        return
+    for k, o in enumerate(objs):
+        if o["t"] == "text" and NUMBER.match(_text_of(o)) and abs(o.get("_x1", 0) - edge) <= style["size"]:
+            objs[k] = {"t": "slot", "k": "marks", "part": part, "x": o["x"], "y": o["y"], "_h": o["_h"],
+                       "_fill": {"s": _text_of(o)}}
+
+
+def _text_of(o):
+    return "".join(r.get("s", "") for p in o.get("paras", []) for r in p["runs"]).strip()
+
+
+_items = {}
+
+
+def piece_items_cache(side, piece, k):
+    return _items[(side, piece["key"])][k]
+
+
+def _piece(side, src, piece, secs, sls, style, qnum=None):
+    by_region, raw = {}, {}
     for s in secs:
-        by_region.setdefault(s["region"], []).append(_section_object(s, style, src))
+        o = _section_object(s, style, src)
+        o["_sec"] = s
+        by_region.setdefault(s["region"], []).append(o)
+        raw.setdefault(s["region"], []).append(s)
     for sl in sls:
         by_region.setdefault(sl["region"], []).append(_slot_object(sl, src, style))
     source, objects, w, bottom = [], [], None, 0.0
     for k, region in enumerate(piece["regions"]):
         objs = by_region.get(k, [])
+        objs += _tables(side, src, piece, k, raw.get(k, []), objs, style, qnum)
+        if side == "ms" and not any(o.get("k") == "marks" for o, _, _ in walk(objs)):
+            _margin_marks(src, region, objs, piece["key"], style)
+        for o in objs:
+            o.pop("_sec", None)
+            o.pop("_x1", None)
         fx, fy, fw = _frame(side, src, region, objs)
         dy = 0.0 if k == 0 else R(bottom + style["ps"] + style["lf"] * style["size"] - style["size"])
         w = fw if w is None else w
@@ -121,6 +206,7 @@ def question(qid):
            "pieces": {}, "ms": {}}
     if sp["type"] == "mcq":
         out["answer"] = sp["answer"]
+    out["_options"] = None
     for side, pieces, key in (("paper", sp["pieces"], "pieces"), ("ms", sp["ms_pieces"], "ms")):
         src = sp["paper"] if side == "paper" else sp["ms"]
         if not pieces:
@@ -140,12 +226,35 @@ def question(qid):
             if owner is not None:
                 piece_of.setdefault(owner[0], []).append({**sl, "region": owner[1]})
         for p in pieces:
-            out[key][p["key"]] = _piece(side, src, p, secs[side].get(p["key"], []), piece_of.get(p["key"], []), style)
+            _items[(side, p["key"])] = piece_items(sp, side, p)
+            out[key][p["key"]] = _piece(side, src, p, secs[side].get(p["key"], []), piece_of.get(p["key"], []), style, sp["q"])
+        if sp["type"] == "mcq" and side == "paper" and "stem" in out[key]:
+            stem = out[key]["stem"]
+            stem["objects"], out["_options"] = options.options(stem["objects"], sp["answer"])
     n = 0
+    def number(objs):
+        nonlocal n
+        for o in objs:
+            n += 1
+            o["id"] = f"o{n}"
+            o.pop("_h", None)
+            for cell in o.get("cells", []):
+                number(cell["children"])
+            number(o.get("children", []))
     for key in ("pieces", "ms"):
         for piece in out[key].values():
-            for o in piece["objects"]:
-                n += 1
-                o["id"] = f"o{n}"
-                o.pop("_h", None)
+            number(piece["objects"])
     return out
+
+
+def walk(objects, ox=0.0, oy=0.0, table=None):
+    """every object with its offset from the piece's frame (an object in a table's cell is placed in the cell)"""
+    for o in objects:
+        yield o, ox, oy
+        if o["t"] == "table":
+            cx = [sum(o["cols"][:c]) for c in range(len(o["cols"]) + 1)]
+            cy = [sum(o["rows"][:r]) for r in range(len(o["rows"]) + 1)]
+            for cell in o["cells"]:
+                yield from walk(cell["children"], ox + o["x"] + cx[cell["c"]], oy + o["y"] + cy[cell["r"]], o)
+        elif o["t"] == "group":
+            yield from walk(o["children"], ox + o["x"], oy + o["y"])

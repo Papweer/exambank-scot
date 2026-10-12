@@ -62,21 +62,41 @@ def _by_hand():
     return _hand
 
 
-def override(src, page, ph):
+MATCH = 0.5      # a stored answer goes with the formula on its page whose box overlaps its own by this much (the
+                 # rules' formula boxes move a little as they improve)
+
+
+def _find(table, src, page, ph):
     k = key_of(src, page, ph)
-    h = _by_hand().get(k)
+    if k in table:
+        return table[k]
+    b = ph["box"]
+    best, score = None, 0.0
+    for key, v in table.items():
+        s, p, box = key.rsplit(":", 2)
+        if s != src or int(p) != page:
+            continue
+        o = [float(x) for x in box.split(",")]
+        ix = max(0.0, min(o[2], b[2]) - max(o[0], b[0])) * max(0.0, min(o[3], b[3]) - max(o[1], b[1]))
+        union = (o[2] - o[0]) * (o[3] - o[1]) + (b[2] - b[0]) * (b[3] - b[1]) - ix
+        if union > 0 and ix / union > score:
+            best, score = v, ix / union
+    return best if score >= MATCH else None
+
+
+def override(src, page, ph):
+    h = _find(_by_hand(), src, page, ph)
     if h is not None:
         return h.get("tex")
-    a = _store().get(k)
+    a = _find(_store(), src, page, ph)
     return a["tex"] if a and a.get("ok") and not a.get("not_formula") else None
 
 
 def not_formula(src, page, ph):
-    k = key_of(src, page, ph)
-    h = _by_hand().get(k)
+    h = _find(_by_hand(), src, page, ph)
     if h is not None:
         return h.get("not_formula")
-    a = _store().get(k)
+    a = _find(_store(), src, page, ph)
     return a.get("not_formula") if a else None
 
 
@@ -189,7 +209,7 @@ def failing(ids):
                             t, _ = texmod.latex(ph, pages(src)[sec["page"]], size)
                             why = bad.get((side, key, t))
                             k = key_of(src, sec["page"], ph)
-                            if why is None or k in _store() or k in _by_hand():
+                            if why is None or _find(_store(), src, sec["page"], ph) or _find(_by_hand(), src, sec["page"], ph):
                                 continue
                             out.append({"qid": qid, "src": src, "page": sec["page"], "box": ph["box"], "tex": t,
                                         "why": why, "size": ph["size"], "outline": ph.get("outline"),

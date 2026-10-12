@@ -3,7 +3,7 @@
   pages(src) -> [Page], cached in courses/<course>/cache/convert/pages/<src>.json.gz (rebuilt when the PDF, the glyph
   names or VERSION change)
 
-Glyphs the text layer does not show (clipped away) are left out.
+Glyphs the text layer does not show (clipped away) are left out, and so are drawings their clips hide.
 A glyph is a dict: c (the character: Symbol encodings mapped, unnamed glyphs named by names.py, U+FFFD when nothing
 could name it), f (font name), sz (size), b, i (bold, italic: from the font flags, or a name that says so), col (colour
 as "#rrggbb", None for black), dir ([cos, sin] of its direction), x, y (origin), bb (box), sq (the span's place in the
@@ -20,7 +20,7 @@ from common import COURSE_DIR, pdf_path
 from converter import names
 from converter.symbols import symbol_char, is_symbol_font, is_unnamed, dingbat_char
 
-VERSION = 6
+VERSION = 7
 CACHE_DIR = os.path.join(COURSE_DIR, "cache", "convert", "pages")
 RULE = 2.5        # a box thinner than this is a rule
 STRAIGHT = 0.6    # a line whose ends differ by less than this in x (or y) is vertical (or horizontal)
@@ -136,9 +136,42 @@ def _kind(rect, items):
     return "h" if rect.width >= rect.height else "v"
 
 
+def _shown(d, clips):
+    """some of a drawing lies inside every clip it is drawn under (a clip that hides it all hides it)"""
+    r = pymupdf.Rect(d["rect"]) + (-0.5, -0.5, 0.5, 0.5)        # a straight line's box has no height or width
+    for c in clips:
+        r = r & c
+        if r.is_empty:
+            return False
+    pts = [p for it in d["items"] for p in it[1:] if isinstance(p, pymupdf.Point)]
+    pts += [q for it in d["items"] if it[0] == "re" for q in (it[1].tl, it[1].br)]
+    if not pts or r.contains(pymupdf.Rect(d["rect"])):
+        return True
+    grown = r + (-0.5, -0.5, 0.5, 0.5)
+    if any(grown.contains(p) for p in pts):
+        return True
+    for it in d["items"]:                                     # a line crossing the clip with both ends outside it
+        if it[0] == "l":
+            a, b = it[1], it[2]
+            for t in (0.25, 0.5, 0.75):
+                if grown.contains(pymupdf.Point(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t)):
+                    return True
+    return False
+
+
 def _drawings(page):
     out = []
-    for d in page.get_drawings():
+    stack = []
+    shown = []
+    for d in page.get_drawings(extended=True):
+        lv = d.get("level", 0)                                # a clip or group at level L governs what is drawn
+        if d.get("type") in ("clip", "group"):                # below it, until the next one at level L or above
+            stack = (stack + [None] * lv)[:lv] + [pymupdf.Rect(d["scissor"]) if d.get("type") == "clip" else None]
+            continue
+        stack = stack[:lv]
+        if _shown(d, [c for c in stack if c is not None]):
+            shown.append(d)
+    for d in shown:
         fill, stroke = d.get("fill"), d.get("color")
         if fill is not None and hexcol(fill) == "#ffffff" and stroke is None:
             continue                                   # a white box (paints out, adds nothing)

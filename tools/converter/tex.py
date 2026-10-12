@@ -13,7 +13,7 @@ Italic letters are variables; upright letters are \\mathrm (units, labels, funct
 font's) is \\mathrm{λ}; a gap of a word space between two operands keeps a space, a wider one \\quad.
 """
 import re, statistics, unicodedata
-from converter.maths import PIECES, drawn_surd
+from converter.maths import PIECES, drawn_surd, _under, segments, radicals
 from converter.symbols import canon as _canon
 
 SYMBOL_TEX = {"×": r"\times", "→": r"\rightarrow", "←": r"\leftarrow", "≈": r"\approx", "≤": r"\le", "≥": r"\ge",
@@ -60,8 +60,12 @@ def latex(f, page, size):
     by_n = {g["n"]: g for g in page["glyphs"]}
     chars = f.get("chars", {})
     gs = [{**by_n[n], "c": chars.get(n, by_n[n]["c"])} for n in f["glyphs"] if n in by_n]
+    gs += f.get("drawn", [])                                 # brackets drawn as shapes
     gs = [g for g in gs if not g["c"].isspace()]
-    ds = [page["drawings"][i] for i in f["drawings"]]
+    ds = [s for i in f["drawings"] for s in segments(page["drawings"][i])]
+    for idx, bar, sign in radicals([(i, page["drawings"][i]) for i in f["drawings"]]):   # a root drawn with its vinculum
+        ds = [d for d in ds if d is not None and not any(d is page["drawings"][j] for j in idx)]
+        ds.append({"k": "h", "r": bar, "items": [], "sign": sign})
     expect = []
     tex = _block(gs, ds, "", expect, size)
     base = f["y"]
@@ -76,6 +80,8 @@ def _block(gs, ds, path, expect, size):
         inside = [g for g in gs if x0 - 0.5 <= _cx(g) <= x1 + 0.5]
         surd = [g for g in gs if g["c"] == "√" and abs(g["bb"][2] - x0) <= 0.4 * g["sz"] and g["bb"][1] - 2 <= y <= g["bb"][3]]
         drawn = [ds[i] for i in drawn_surd(list(enumerate(ds)), bar)]
+        if bar.get("sign") and not surd:                      # its sign drawn with it
+            surd = [{"c": "√", "bb": bar["sign"], "y": None, "sz": size, "i": False}]
         if drawn and not surd:                                # a √ drawn as line art: a pseudo-glyph for it
             surd = [{"c": "√", "bb": [min(d["r"][0] for d in drawn), y, x0, max(d["r"][3] for d in drawn)], "y": None,
                      "sz": size, "i": False}]
@@ -94,6 +100,19 @@ def _block(gs, ds, path, expect, size):
         else:
             num = [g for g in inside if _cy(g) < y]
             den = [g for g in inside if _cy(g) > y]
+            if not num and den:                                # an overline: \bar over one glyph, \overline over more
+                under = [g for g in den if 0.3 * g["sz"] <= g["y"] - y <= 1.0 * max(g["sz"], size) and _under(g, x0, x1)]
+                if not under or (x1 - x0) > max(g["bb"][2] for g in under) - min(g["bb"][0] for g in under) + 0.3 * size:
+                    continue                                   # no overline: longer than what is under it
+                inner = _line(list(under), path, expect, size)
+                tok = {"tok": (r"\bar{" if len(under) == 1 else r"\overline{") + inner + "}", "x0": x0, "x1": x1}
+                used, used_d = {id(g) for g in under}, set()
+                parts = under
+                boxes = [g["bb"] for g in parts] + [bar["r"]]
+                tok.update({"c": "", "sz": size, "y": y + 0.3 * size,
+                            "bb": [min(b[0] for b in boxes), min(b[1] for b in boxes), max(b[2] for b in boxes), max(b[3] for b in boxes)]})
+                rest = [g for g in gs if id(g) not in used]
+                return _block(rest + [tok], [d for d in rest_d], path, expect, size) if rest else tok["tok"]
             if not num or not den:
                 continue
             num_d = [d for d in rest_d if within(d, -1e9, y)]
@@ -157,8 +176,8 @@ def _line(items, path, expect, size):
     for g in glyphs:                                         # each glyph's level on this line
         d = base_y - g["y"]
         small = g["sz"] < 0.8 * top                            # a script, however little it is raised or lowered
-        g["_lv"] = 0 if not small and (abs(d) < 0.15 * g["sz"] or g["sz"] >= 0.85 * top) else \
-            (0 if abs(d) < 0.02 * top else 1 if d > 0 else -1)
+        g["_lv"] = 0 if not small and abs(d) < 0.15 * g["sz"] else \
+            (0 if abs(d) < 0.02 * top else 1 if d > 0 else -1)          # (MathType raises a full-size − sometimes)
     seq = sorted(glyphs + toks, key=lambda t: t["bb"][0] if "bb" in t else t["x0"])
     atoms = []                                               # [{"base": item or None, "sup": [], "sub": [], "pre": bool}]
     pending = {1: [], -1: []}
@@ -203,12 +222,13 @@ def _line(items, path, expect, size):
         if b is None:
             flush(); out.append(pre)
             continue
-        if "tok" in b:
-            flush(); out.append(pre + b["tok"])
+        post = _scripts(a["post"][1], a["post"][-1], path, expect) if "tok" in b or "tall" in b else ""
+        if "tok" in b:                                       # a fraction, root or bar, with any scripts after it
+            flush(); out.append(pre + "{" + b["tok"] + "}" + post if post else pre + b["tok"])
         elif "tall" in b:
             flush()
             k = b["tall"]
-            out.append(pre + ((LEFT if k in LEFT else RIGHT)[k] if has_left and has_right else (r"\{" if k == "{" else r"\}" if k == "}" else k)))
+            out.append(pre + ((LEFT if k in LEFT else RIGHT)[k] if has_left and has_right else (r"\{" if k == "{" else r"\}" if k == "}" else k)) + post)
             expect.append((k, path, b["x0"], None))
         else:
             expect.append((canon(c), path, b["bb"][0], b["y"]))
@@ -224,7 +244,7 @@ def _line(items, path, expect, size):
             prev_end = max([b["bb"][2]] + [g["bb"][2] for g in a["post"][1] + a["post"][-1]])
             continue
         prev_c = None
-        prev_end = b["bb"][2] if "bb" in b else b["x1"]
+        prev_end = max([b["bb"][2] if "bb" in b else b["x1"]] + [g["bb"][2] for g in a["post"][1] + a["post"][-1]])
     flush()
     return _join(out)
 

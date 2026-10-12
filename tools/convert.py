@@ -13,6 +13,7 @@ Stages so far (milestone 1):
   maths      (milestone 4) every formula's LaTeX typeset by MathJax and checked against the original's glyphs
   maths-model  formulas failing the maths check, sent to the model (costs tokens: only with the user's go-ahead)
   maths-review  the formula review list for tools/devsite/review/maths.html (originals beside their renders)
+  structure  (milestone 5) options, tables, slots and parts as assembled
 """
 import argparse, json, os, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -115,7 +116,7 @@ def main():
     ap.add_argument("--testset", action="store_true")
     ap.add_argument("--all", action="store_true")
     ap.add_argument("--failed", action="store_true")
-    ap.add_argument("--stage", default="coverage", choices=["names", "coverage", "images", "layout", "compare", "maths", "maths-model", "maths-review"])
+    ap.add_argument("--stage", default="coverage", choices=["names", "coverage", "images", "layout", "compare", "maths", "maths-model", "maths-review", "structure"])
     ap.add_argument("--force", action="store_true")
     args = ap.parse_args()
     t = time.time()
@@ -136,6 +137,14 @@ def main():
         bad = run_compare(ids)
     elif args.stage == "maths":
         bad = run_maths(ids)
+    elif args.stage == "structure":
+        bad = 0
+        for qid in ids:
+            r = checks.structure(spec.spec(qid))
+            review.save_report(qid, "structure", r)
+            bad += not r["ok"]
+            print(f"{'ok ' if r['ok'] else 'BAD'} {qid:28} " + "; ".join(r["bad"])[:200])
+        print(f"\n{len(ids) - bad}/{len(ids)} questions pass the structure check")
     elif args.stage == "maths-review":
         items = review.maths_list(ids)
         print(f"{len(items)} formulas listed; open http://127.0.0.1:8770/tools/devsite/review/maths.html "

@@ -235,7 +235,7 @@ def layout(spec, secs=None):
 MATHCHECK = os.path.join(ROOT, "tools", "mathcheck.mjs")
 PIECE_CHARS = {"⎛": "(", "⎜": "(", "⎝": "(", "⎞": ")", "⎟": ")", "⎠": ")", "⎡": "[", "⎢": "[", "⎣": "[", "⎤": "]",
                "⎥": "]", "⎦": "]", "⎧": "{", "⎨": "{", "⎩": "{", "⎫": "}", "⎬": "}", "⎭": "}", "⎪": "{", "∘": "°",
-               "⎯": "",                                       # an arrow's extender: part of the arrow
+               "⎯": "", "¯": "", "‾": "", "ˉ": "",            # an arrow's extender; an overline's bar (a rule)
                "⁡": "", "⁢": ""}
 
 
@@ -342,3 +342,52 @@ def maths(spec):
                                "text": f["text"], "why": why})
     rep["ok"] = not rep["bad"]
     return rep
+
+
+def structure(spec, q=None):
+    """the question's structure as assembled (docs/converter_plan.md, "Checks": Structure): options (five, keys A-E,
+    the answer among them), tables (each cell's content inside its cell), slots (a number, a label for every printed
+    part label, marks for every leaf part on the paper and in the scheme), parts (a piece for every part that prints
+    text, a marking row for every leaf part or an ancestor of it) -> {"bad": [why], "ok"}"""
+    from converter import assemble
+    q = q or assemble.question(spec["id"])
+    bad = []
+    if q["type"] == "mcq":
+        rep = q.get("_options") or {}
+        if rep.get("kind") is None:
+            bad.append("options: letters " + "".join(rep.get("keys", [])) + " (five, A-E, wanted)")
+        elif q.get("answer") not in "ABCDE" or not q.get("answer"):
+            bad.append(f"options: the answer {q.get('answer')!r} is not a key")
+    slots_of = {"paper": [], "ms": []}
+    for side, key in (("paper", "pieces"), ("ms", "ms")):
+        for name, piece in q.get(key, {}).items():
+            for o, ox, oy in assemble.walk(piece["objects"]):
+                if o["t"] == "slot":
+                    slots_of[side].append((name, o))
+                if o["t"] == "table":
+                    cx = [sum(o["cols"][:c]) for c in range(len(o["cols"]) + 1)]
+                    cy = [sum(o["rows"][:r]) for r in range(len(o["rows"]) + 1)]
+                    for cell in o["cells"]:
+                        w = cx[cell["c"] + cell.get("cs", 1)] - cx[cell["c"]]
+                        h = cy[cell["r"] + cell.get("rs", 1)] - cy[cell["r"]]
+                        for ch in cell["children"]:
+                            if ch["x"] < -2 or ch["y"] < -3 or ch["x"] + ch.get("w", 0) > w + 2:
+                                bad.append(f"table in {side} {name}: {ch['id']} leaves its cell")
+    if not any(o["k"] == "num" for _, o in slots_of["paper"]):
+        bad.append("slots: no question number")
+    leaves = {p["label"] for p in spec["parts"]} - {p["parent"] for p in spec["parts"] if p["parent"]}
+    if q["type"] == "written":
+        for side in ("paper", "ms"):
+            marked = {o.get("part") or name for name, o in slots_of[side] if o["k"] == "marks"}
+            if not spec["parts"]:
+                if not any(o["k"] == "marks" for _, o in slots_of[side]) and (side == "paper" or spec["ms_pieces"]):
+                    bad.append(f"slots: no marks in the {'scheme' if side == 'ms' else 'paper'}")
+                continue
+            missing = sorted(l for l in leaves if l not in marked and not any(l.startswith(m + ".") for m in marked))
+            if missing and (side == "paper" or spec["ms_pieces"]):
+                bad.append(f"slots: no marks for {', '.join(missing)} in the {'scheme' if side == 'ms' else 'paper'}")
+        rows = {p["key"] for p in spec["ms_pieces"]}
+        no_row = sorted(l for l in leaves if not any(l == r or l.startswith(r + ".") for r in rows) and "q" not in rows)
+        if no_row and spec["ms_pieces"]:
+            bad.append("parts: no marking row for " + ", ".join(no_row))
+    return {"bad": bad, "ok": not bad}

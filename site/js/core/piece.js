@@ -2,7 +2,7 @@
 // browser never wraps or shapes across runs and the converter can predict every line. 1 CSS px = 1 pt; scale the
 // container (or the device pixel ratio) to zoom.
 //   renderPiece(piece, style, opts) -> HTMLElement   (opts.fill: draw slots with their `_fill` text; development)
-// Draws text, formulas (from the maths cache, maths.js) and slots; figures and tables come with milestones 5-6.
+// Draws text, formulas (from the maths cache, maths.js), tables and slots; figures come with milestone 6.
 import { getMetrics, face } from "./fontmetrics.js";
 import { place, size, first, scriptShift } from "./layout.js";
 import { mathsBox } from "./maths.js";
@@ -115,13 +115,58 @@ function renderSlot(obj, style) {
   return el;
 }
 
+function rule(x, y, w, h) {
+  const el = document.createElement("div");
+  el.className = "rule";
+  Object.assign(el.style, { position: "absolute", left: `${x}px`, top: `${y}px`, width: `${w}px`, height: `${h}px`,
+                            background: "#000" });
+  return el;
+}
+
+// a table: its rules (exactly the segments drawn) and its cells, each cell's children placed in the cell
+function renderTable(obj, style, opts) {
+  const el = document.createElement("div");
+  el.className = "table";
+  const cx = [0], cy = [0];
+  for (const w of obj.cols) cx.push(cx[cx.length - 1] + w);
+  for (const h of obj.rows) cy.push(cy[cy.length - 1] + h);
+  Object.assign(el.style, { position: "absolute", left: `${obj.x}px`, top: `${obj.y}px`, width: `${cx[cx.length - 1]}px`,
+                            height: `${cy[cy.length - 1]}px` });
+  const s = obj.stroke || 0.5;
+  const rules = obj.rules || { h: cy.map((_, e) => [e, 0, obj.cols.length]), v: cx.map((_, e) => [e, 0, obj.rows.length]) };
+  for (const [e, c0, c1] of rules.h) el.appendChild(rule(cx[c0] - s / 2, cy[e] - s / 2, cx[c1] - cx[c0] + s, s));
+  for (const [e, r0, r1] of rules.v) el.appendChild(rule(cx[e] - s / 2, cy[r0] - s / 2, s, cy[r1] - cy[r0] + s));
+  for (const cell of obj.cells) {
+    const box = document.createElement("div");
+    box.className = "cell";
+    Object.assign(box.style, { position: "absolute", left: `${cx[cell.c]}px`, top: `${cy[cell.r]}px` });
+    for (const child of cell.children || []) box.appendChild(renderObject(child, style, opts));
+    el.appendChild(box);
+  }
+  return el;
+}
+
+// a group (an option, later a figure): its children placed in it
+function renderGroup(obj, style, opts) {
+  const el = document.createElement("div");
+  el.className = `group ${obj.role || ""}`;
+  Object.assign(el.style, { position: "absolute", left: `${obj.x}px`, top: `${obj.y}px`, width: `${obj.w}px`, height: `${obj.h}px` });
+  for (const child of obj.children || []) el.appendChild(renderObject(child, style, opts));
+  return el;
+}
+
+function renderObject(obj, style, opts) {
+  if (obj.t === "text") return renderText(obj, style);
+  if (obj.t === "group") return renderGroup(obj, style, opts);
+  if (obj.t === "table") return renderTable(obj, style, opts);
+  if (obj.t === "slot" && opts.fill) return renderSlot(obj, style);
+  return document.createComment(obj.t);
+}
+
 export function renderPiece(piece, style, opts = {}) {
   const el = document.createElement("div");
   el.className = "piece";
   Object.assign(el.style, { position: "relative", width: `${piece.w}px`, height: `${piece.h}px` });
-  for (const obj of piece.objects) {
-    if (obj.t === "text") el.appendChild(renderText(obj, style));
-    else if (obj.t === "slot" && opts.fill) el.appendChild(renderSlot(obj, style));
-  }
+  for (const obj of piece.objects) el.appendChild(renderObject(obj, style, opts));
   return el;
 }

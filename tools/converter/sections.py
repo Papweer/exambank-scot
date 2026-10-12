@@ -66,7 +66,10 @@ def _line_records(src, page, rect, gs, ds):
     prof, tp = profile(src), text_profile(src)
     body = family(prof["body"]["font"] or "")
     size = prof["body"]["size"] or 11.0
-    glyphs, found = formulas(gs, ds, body, tp["widest"], size, has_char=layout.has_char, where=(src, page))
+    from converter import tables as tables_mod                # a table's rules are its own, never a fraction's
+    taken = {i for g in tables_mod.grids(ds, rect, words=[g["bb"] for g in gs if not g["c"].isspace()]) for i in g["drawings"]}
+    glyphs, found = formulas(gs, [(i, d) for i, d in ds if i not in taken], body, tp["widest"], size,
+                             has_char=layout.has_char, where=(src, page))
     vrules = [d["r"] for _, d in ds if d["k"] == "v"]
     hrules = [d["r"] for _, d in ds if d["k"] == "h"]
     m = layout.metrics()["Regular"]
@@ -90,10 +93,10 @@ def _line_records(src, page, rect, gs, ds):
                          "x0": lines.along(printed[0])[0], "x1": max(lines.along(g)[1] for g in printed),
                          "dir": tuple(printed[0]["dir"]), "page": page,
                          "top": min(g["bb"][1] for g in printed), "bottom": max(g["bb"][3] for g in printed)})
-    return _hanging(recs), found
+    return _hanging(recs, vrules), found
 
 
-def _hanging(recs):
+def _hanging(recs, vrules=()):
     """a line of two chunks, a label and its text ("•", "I", "1." then a tab), is one record: the label, a tab, the text;
     the lines below it start at the text's edge (the paragraph's hang)"""
     by_line = {}
@@ -103,7 +106,12 @@ def _hanging(recs):
     for key, rs in by_line.items():
         rs.sort(key=lambda r: r["x0"])
         label = "".join(x.get("s", "") for x in rs[0]["runs"]).strip() if len(rs) == 2 else ""
-        if len(rs) == 2 and lines.LABEL.match(label) and rs[0]["dir"] == rs[1]["dir"] == (1.0, 0.0):
+        gap = rs[1]["x0"] - rs[0]["x1"] if len(rs) == 2 else 0
+        size = max((g["sz"] for g in rs[0]["glyphs"]), default=11.0) if rs else 11.0
+        ruled = len(rs) == 2 and any(rs[0]["x1"] - 0.5 <= (v[0] + v[2]) / 2 <= rs[1]["x0"] + 0.5
+                                     and v[1] <= rs[0]["base"] and v[3] >= rs[0]["base"] - size for v in vrules)
+        if len(rs) == 2 and lines.LABEL.match(label) and rs[0]["dir"] == rs[1]["dir"] == (1.0, 0.0) \
+                and gap <= (lines.TAB[1] + 0.3) * size and not ruled:   # a tab's jump, not a table's next column
             a, b = rs
             out.append({**a, "runs": a["runs"] + [{"tab": 1}] + b["runs"], "glyphs": a["glyphs"] + b["glyphs"],
                         "x1": b["x1"], "alone": True, "hang": b["x0"] - a["x0"],
@@ -195,6 +203,25 @@ def _soft(last, rec, right, style):
         return False
     space = layout.text_width(" ", "Regular", style["size"])
     return last["x1"] + space + _first_word(rec) > right + 0.01
+
+
+def fit(sec, right, style):
+    """a section set in a column whose right edge is now known (a table's cell): its width runs to it and each break
+    is judged again (soft where the next word would not have fitted)"""
+    sec["w"] = round(max(right - sec["x"], max(ln["x1"] for ln in sec["_lines"]) - sec["x"]), 2)
+    k = 0
+    for para in sec["paras"]:
+        n = sum(1 for r in para["runs"] if r.get("lb") or r.get("br"))
+        if para.get("align") != "j":
+            j, runs = 0, []
+            for r in para["runs"]:
+                if r.get("lb") or r.get("br"):
+                    a, b = sec["_lines"][k + j], sec["_lines"][k + j + 1]
+                    r = {"lb": 1} if _soft(a, b, right, style) else {"br": 1}
+                    j += 1
+                runs.append(r)
+            para["runs"] = runs
+        k += n + 1
 
 
 def _finish(sec, style, right, recs):

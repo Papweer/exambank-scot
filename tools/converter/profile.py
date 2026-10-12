@@ -40,6 +40,20 @@ def _cluster_edge(xs):
     return round(statistics.median(best), 2)
 
 
+def _clusters(xs, tol=2.0):
+    """[(median, count)] of the 2 pt clusters of right edges, left to right"""
+    out = []
+    for x in sorted(xs):
+        if out and x - out[-1][-1] <= tol:
+            out[-1].append(x)
+        else:
+            out.append([x])
+    return [(round(statistics.median(c), 2), len(c)) for c in out]
+
+
+MS_NUMBER = re.compile(r"^\(?\d{1,2}\)?\s*[•+]?$")   # a scheme's margin number: "2", "(6)", "2•", "3+"
+
+
 _cache = {}
 
 
@@ -48,13 +62,13 @@ def profile(src):
         return _cache[src]
     pgs = pages(src)
     faces = Counter()
-    marks, totals = defaultdict(list), defaultdict(list)
+    marks, totals, edges = defaultdict(list), defaultdict(list), defaultdict(list)
     is_paper = parse_source(src)[2] == "paper"
     for pno, pg in enumerate(pgs):
         for g in pg["glyphs"]:
             if g["c"].isalpha():
                 faces[(g["f"], g["sz"])] += 1
-        for row in (lines.rows(pg["glyphs"]) if is_paper else []):     # schemes have no marks column
+        for row in lines.rows(pg["glyphs"]):
             ws = lines.words(row)
             if not ws:
                 continue
@@ -65,7 +79,10 @@ def profile(src):
             prev = lines.box(ws[-2])[2] if len(ws) > 1 else None
             if prev is not None and b[0] - prev < ALONE * last[0]["sz"]:
                 continue
-            if DIGITS.match(t):
+            if not is_paper:                                    # a scheme's margin columns: marks, then totals
+                if MS_NUMBER.match(t):
+                    edges[pno % 2].append(b[2])
+            elif DIGITS.match(t):
                 marks[pno % 2].append(b[2])
             elif TOTAL.match(t):
                 totals[pno % 2].append(b[2])
@@ -76,6 +93,13 @@ def profile(src):
         for e in load_index(src):
             xs[e["page"] % 2].append(e["box"][0])
         number_x = {p: round(statistics.median(v), 2) for p, v in xs.items()}
+    if not is_paper:                                            # schemes set out without rules (old, revised): the
+        for p, v in edges.items():                              # inner margin's marks, the outer margin's totals
+            cols = [c for c in _clusters(v) if c[1] >= 5]
+            if cols:
+                marks[p] = [cols[0][0]] * 3
+                if len(cols) > 1:
+                    totals[p] = [cols[-1][0]] * 2
     out = {"body": {"font": font, "size": size}, "number_x": number_x,
            "marks": {p: _cluster_edge(v) for p, v in marks.items() if len(v) >= 3},
            "totals": {p: _cluster_edge(v) for p, v in totals.items() if len(v) >= 2}}

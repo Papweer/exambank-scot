@@ -118,7 +118,8 @@ consult. Rules are re-derived and tested here, not copied.
 - **Spaces**: InDesign's fixed spaces narrower than a word space (sixth, thin, hair: "m s⁻¹" is set with a sixth
   space) are recognised from the gap they leave and kept as those characters; `sqa-font` has them at InDesign's
   widths. Wider fixed spaces cannot be told from stretched word spaces and are word spaces.
-- **Hidden text**: glyphs the text layer drops (clipped away: a formula left under a sentence in revised 2013) and
+- **Hidden text**: glyphs the text layer drops (clipped away: a formula left under a sentence in revised 2013),
+  drawings their clips hide entirely (a root sign of that formula; clipped artwork, 20,000 drawings course-wide) and
   white text on white paper are not content.
 - **Object**: the format's objects, in the piece's frame. Each extracted object carries `from`, its box in that frame
   before any re-setting (for re-extraction, review and approvals). Coordinates are rounded to 0.01 pt.
@@ -203,7 +204,18 @@ stage carries a fixed size or gap:
   brackets as `\left( … \right)`; Greek and symbols by their Unicode names; italic letters as variables, upright
   multi-letter runs as `\mathrm{}`; a drawn inline arrow (a shaft with a head) as `\rightarrow`. An overline that looks
   like a fraction bar is told apart by what sits under it (one letter: an overline) and flagged when unsure.
-- **Roots drawn as line art** (Word, some MathType): the strokes and outline at a vinculum's left end are its √.
+- **Roots drawn as line art** (Word, some MathType): the strokes and outline at a vinculum's left end are its √; a
+  shape whose highest stroke is a horizontal one with slanted strokes to its left is a √ with its vinculum.
+- **Other characters drawn as line art**: a narrow, tall curved shape beside a formula's letters or digits is a
+  bracket (by which way it bows); a stroke along a rising diagonal is a slash (Word's ½, V²/R); a short rule just
+  above a letter, no longer than it and with nothing set on it, is an overline (v̄, the mean: `\bar`).
+- **MathType's extent**: MathType writes no space glyphs, so the digits, operators, signs and brackets set against a
+  formula with no space glyph between are the formula's ("u = 11 cos 34", "(2 × −9.8 × s)"); a sentence's full stop
+  is not. Text typed with spaces ("8.5500 × 10⁻¹³ J") stays text. Beside an operator a formula may leave up to 0.35 em
+  more than the widest word space (MathType's room round "=" in display). A bracket MathType sets larger, a little
+  off the baseline, belongs to the line it encloses; a raised full-size − is a superscript.
+- **Tables first**: a table's rules are claimed before formulas are looked for, so a ruled grid of options or values
+  never becomes a fraction.
 - **MathType's text style**: upright words of two letters or more in a maths face, set apart by spaces ("to produce
   nucleus"), are text; an element symbol touching its scripts ("⁴₂He") stays maths.
 - **Outline characters**: a filled or curved path inside or touching a formula's box is a character drawn as an
@@ -223,14 +235,22 @@ modern 2024 P2 Q6); a grid under a curve, or with text only outside it, is a gra
 and `rows` from the rule positions, cells with spans where an inner rule is missing, `rules` listing exactly the
 segments drawn, each cell's contents placed in its frame. A marking row is a table whose columns come from its vertical
 rules (modern: Question, Expected response, Max mark, Additional guidance; old and revised: the answer, notes, inner
-and outer margins). Working lines ending in "(1)" set apart keep the "(1)" as its own block.
+and outer margins). Working lines ending in "(1)" set apart keep the "(1)" as its own block. *Built* (milestone 5):
+rules that meet or continue each other form a grid (column rules over one height belong together: a marking row's
+borders fall in its neighbours' regions; a neighbouring row's stubs are dropped); a grid needs two filled cells and
+rules that end at its frame (a diagram's lines run on past it); a section in a cell wraps at the cell's inner edge and
+its breaks are judged again; the scheme's question number in the first column is the `num` slot; a narrow column of
+whole numbers ("2", "2•", "3+"), or numbers at the scheme's inner margin (the profile measures the margin columns of
+schemes set out without rules), are `marks` slots.
 
 ### 6. Options (`options.py`)
 
 In a multiple-choice piece the option letters A-E (in the option style, at matching x or in a row, or in a table's
 first column under an open top-left corner) split the options area: each option becomes a `group` (`role: option`,
 its `key`, a `key` slot where the letter was, its content: text, maths, a figure); a "which row" table gets
-`rowkeys`. A question that does not yield five options is flagged.
+`rowkeys`. A question that does not yield five options is flagged. *Built*: the letters are the single capitals A-E set
+in one column or two (an ammeter's A in a diagram is not one); an object belongs to the nearest row of letters above
+it, then the nearest letter to its left.
 
 ### 7. Figures (`figures.py`; archived `draft_figures.py`)
 
@@ -443,7 +463,8 @@ ink comparison on the answer, and keeps it only if both pass; what still fails g
 go-ahead, reruns included. The model may also answer that the picture is not a formula (a table, a diagram's labels);
 those glyphs then stay text. Answers are stored in `courses/<course>/maths_model.json` (in git: paid for) and reused.
 What neither the rules nor the model read is read by hand in `courses/<course>/maths_hand.json` (LaTeX, or "not a
-formula"), which wins over the model. *Done* (2026-10-12): 17 formulas sent to Opus 5.5 (about 29k tokens), 13
+formula"), which wins over the model. Stored answers are keyed by the formula's page and box, and go with the formula
+whose box overlaps theirs by half or more (the rules' boxes move a little as they improve). *Done* (2026-10-12): 17 formulas sent to Opus 5.5 (about 29k tokens), 13
 answers kept; 2 read by hand; 5 clusters marked as not formulas (four tables, a meter's scale labels). Every one of
 the course's 4,518 formulas now passes.
 

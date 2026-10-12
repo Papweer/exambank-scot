@@ -262,11 +262,13 @@ def compare_piece(img_r, img_o, piece, style):
     """each text object's words (the original's at their printed places, the render's at the model's: text after a
     formula moves by the difference between MathJax's width and the printed one) and formulas (compared by their
     ink: the same number of separate marks, which catches a missing or extra character)"""
+    from converter.assemble import walk
     objs = []
     ink_r, ink_o = img_r < INK, img_o < INK
-    for o in piece["objects"]:
+    for o, ox, oy in walk(piece["objects"]):
         if o["t"] != "text":
             continue
+        o = {**o, "x": o["x"] + ox, "y": o["y"] + oy}                # in the piece's frame (a table's cell is not)
         ws, drift = [], 0.0
         for (text, bo), (_, br) in zip(words_of(printed(o, style), style), words_of(o, style)):
             a, b = _same_shape(_crop(ink_o, bo), _crop(ink_r, br))
