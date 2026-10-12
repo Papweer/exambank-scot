@@ -11,6 +11,7 @@ courses/*/review/*.json
 courses/*/review/img/
 courses/*/review/site/
 courses/*/review/cmp/
+courses/*/review/progress.txt
 
 # test output
 tests/out/

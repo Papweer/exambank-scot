@@ -36,7 +36,7 @@ export function textWidth(s, faceName, sz) {
 export function runWidth(run, style) {
   if (run.ph) return run.ph.w;
   if ("tex" in run) {                                    // typeset, else as printed (before the cache exists)
-    const m = mathsBox(run.tex, size(run, style));
+    const m = mathsBox(run, size(run, style));
     return m ? m.w : run._ph.w;
   }
   return textWidth(run.s, face(run), size(run, style));

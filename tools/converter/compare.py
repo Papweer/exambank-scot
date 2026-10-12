@@ -31,8 +31,10 @@ MARK_INK = 200          # grey level below which a pixel counts for a formula's 
 MARKS_TOL = 1           # marks a formula's ink may differ by (antialiasing, a hyphen against MathJax's minus); the
                         # maths check compares its characters exactly and outline characters are found apart
 INK = 140               # grey level below which a pixel is ink
+FIG_INK = 220           # ... in a figure (hairlines, a graph's grid, come out lighter or darker in each renderer)
 CMP_DIR = os.path.join(COURSE_DIR, "review", "cmp")
-TEXT_ONLY = True        # milestone 3: text is compared alone (the originals drawn without their line art and pictures)
+LINE_PAD = 2            # px: the original's line art, grown by this, is left out of the words' ink (a label beside a
+                        # line: the best shift of the label must not be spoilt by the line); figures are compared whole
 
 
 def _free_port():
@@ -60,8 +62,9 @@ def _gray(pix):
     return a[..., :3].mean(axis=2) if pix.n >= 3 else a[..., 0].astype(float)
 
 
-def original(q, side, key):
-    """the piece's original as a grey image of its frame (w x h at SCALE), furniture and the outside painted white"""
+def original(q, side, key, lines_only=False):
+    """the piece's original as a grey image of its frame (w x h at SCALE), furniture and the outside painted white
+    (lines_only: its text removed, the drawings and pictures alone)"""
     piece = (q["pieces"] if side == "paper" else q["ms"])[key]
     W, H = int(np.ceil(piece["w"] * SCALE)), int(np.ceil(piece["h"] * SCALE))
     img = np.full((H, W), 255.0)
@@ -71,10 +74,10 @@ def original(q, side, key):
         doc = pymupdf.open()
         doc.insert_pdf(src_doc, from_page=s["page"], to_page=s["page"])
         page = doc[0]
-        if TEXT_ONLY:                                      # drawings and pictures out: figures come with milestone 6
+        if lines_only:
             page.add_redact_annot(page.rect, fill=False)
-            page.apply_redactions(images=pymupdf.PDF_REDACT_IMAGE_REMOVE, text=pymupdf.PDF_REDACT_TEXT_NONE,
-                                  graphics=pymupdf.PDF_REDACT_LINE_ART_REMOVE_IF_TOUCHED)
+            page.apply_redactions(images=pymupdf.PDF_REDACT_IMAGE_NONE, text=pymupdf.PDF_REDACT_TEXT_REMOVE,
+                                  graphics=pymupdf.PDF_REDACT_LINE_ART_NONE)
         fx, fy = s["at"]
         top = s["dy"]
         bottom = srcs[k + 1]["dy"] if k + 1 < len(srcs) else piece["h"]
@@ -85,7 +88,7 @@ def original(q, side, key):
         for g in pg["glyphs"]:
             if g["n"] in fu["glyphs"]:
                 shape.draw_rect(pymupdf.Rect(g["bb"]))
-        # furniture drawings are line art, gone with the rest (TEXT_ONLY); painting their boxes would wipe text inside
+        # furniture drawings are not painted out: painting their boxes would wipe text inside
         r = pymupdf.Rect(s["rect"])
         for out in (pymupdf.Rect(clip.x0, clip.y0, clip.x1, r.y0), pymupdf.Rect(clip.x0, r.y1, clip.x1, clip.y1),
                     pymupdf.Rect(clip.x0, clip.y0, r.x0, clip.y1), pymupdf.Rect(r.x1, clip.y0, clip.x1, clip.y1)):
@@ -258,20 +261,35 @@ def _same_shape(a, b):
     return pa, pb
 
 
-def compare_piece(img_r, img_o, piece, style):
+def compare_piece(img_r, img_o, piece, style, lines_o=None):
     """each text object's words (the original's at their printed places, the render's at the model's: text after a
     formula moves by the difference between MathJax's width and the printed one) and formulas (compared by their
     ink: the same number of separate marks, which catches a missing or extra character)"""
     from converter.assemble import walk
     objs = []
     ink_r, ink_o = img_r < INK, img_o < INK
+    lines = _dilate(lines_o < INK, LINE_PAD) if lines_o is not None else np.zeros_like(ink_o)
+    def without(ink):                                         # the render's frame may differ by a pixel or two
+        m = np.zeros_like(ink); h, w = min(ink.shape[0], lines.shape[0]), min(ink.shape[1], lines.shape[1])
+        m[:h, :w] = lines[:h, :w]
+        return ink & ~m
+    wink_r, wink_o = without(ink_r), without(ink_o)
     for o, ox, oy in walk(piece["objects"]):
+        if o["t"] == "group" and o.get("role") == "figure":     # its drawing file passed its check, no label far off,
+            img = o["children"][0]                                # and its drawing's ink matches the original's
+            box = [ox + o["x"] + img["x"], oy + o["y"] + img["y"]]
+            box += [box[0] + img["w"], box[1] + img["h"]]
+            score = round(_match(*_same_shape(_crop(img_o < FIG_INK, box), _crop(img_r < FIG_INK, box))), 3)
+            ok = bool(o.get("_check", {}).get("ok")) and not o.get("_far") and score >= CLEAR
+            objs.append({"id": o["id"], "figure": True, "cleared": ok, "words": [], "formulas": [], "score": score,
+                         "why": "" if ok else f"drawing file {o.get('_check')}, labels far {o.get('_far')}, ink {score}"})
+            continue
         if o["t"] != "text":
             continue
         o = {**o, "x": o["x"] + ox, "y": o["y"] + oy}                # in the piece's frame (a table's cell is not)
         ws, drift = [], 0.0
         for (text, bo), (_, br) in zip(words_of(printed(o, style), style), words_of(o, style)):
-            a, b = _same_shape(_crop(ink_o, bo), _crop(ink_r, br))
+            a, b = _same_shape(_crop(wink_o, bo), _crop(wink_r, br))
             drift = max(drift, abs(br[0] - bo[0]))
             ws.append({"text": text, "score": round(_match(a, b), 3), "box": [round(v, 2) for v in br],
                        "shift": round(br[0] - bo[0], 2)})
@@ -293,7 +311,7 @@ def _load_png(path):
     return _gray(pix)
 
 
-def run(ids):
+def run(ids, progress=None):
     ids = [q for q in ids if profile(q.rsplit("_", 2)[0] + "_paper")["body"]["font"] == "Trebuchet2010"]
     export.dev(ids)
     files = _shoot(ids)
@@ -315,6 +333,9 @@ def run(ids):
                 os.makedirs(os.path.join(CMP_DIR, "orig"), exist_ok=True)
                 pymupdf.Pixmap(pymupdf.csGRAY, img_o.shape[1], img_o.shape[0], img_o.astype(np.uint8).tobytes(),
                                0).save(os.path.join(CMP_DIR, "orig", f"{qid}--{side}--{name}.png"))
-                rep["pieces"][f"{side}/{name}"] = compare_piece(img_r, img_o, piece, style)
+                lines_o = original(q, side, name, lines_only=True)
+                rep["pieces"][f"{side}/{name}"] = compare_piece(img_r, img_o, piece, style, lines_o)
         reports[qid] = rep
+        if progress:
+            progress(qid)
     return reports

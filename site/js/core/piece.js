@@ -2,7 +2,7 @@
 // browser never wraps or shapes across runs and the converter can predict every line. 1 CSS px = 1 pt; scale the
 // container (or the device pixel ratio) to zoom.
 //   renderPiece(piece, style, opts) -> HTMLElement   (opts.fill: draw slots with their `_fill` text; development)
-// Draws text, formulas (from the maths cache, maths.js), tables and slots; figures come with milestone 6.
+// Draws text, formulas (from the maths cache, maths.js), tables, groups (figures, options), drawings and slots.
 import { getMetrics, face } from "./fontmetrics.js";
 import { place, size, first, scriptShift } from "./layout.js";
 import { mathsBox } from "./maths.js";
@@ -67,7 +67,7 @@ function placeholder(ph, x, baseline) {
 }
 
 function formula(run, x, baseline, sz) {
-  const m = mathsBox(run.tex, sz);
+  const m = mathsBox(run, sz);
   const el = document.createElement("span");
   el.className = "maths";
   if (!m || !m.svg) {                                    // not typeset: its printed box, marked
@@ -155,8 +155,19 @@ function renderGroup(obj, style, opts) {
   return el;
 }
 
+// a drawing from the paper (SVG) or a picture, from the course's data (opts.base)
+function renderImg(obj, opts) {
+  const el = document.createElement("img");
+  el.className = "img";
+  el.src = (opts.base || "") + obj.src;
+  el.alt = "";
+  Object.assign(el.style, { position: "absolute", left: `${obj.x}px`, top: `${obj.y}px`, width: `${obj.w}px`, height: `${obj.h}px` });
+  return el;
+}
+
 function renderObject(obj, style, opts) {
   if (obj.t === "text") return renderText(obj, style);
+  if (obj.t === "img") return renderImg(obj, opts);
   if (obj.t === "group") return renderGroup(obj, style, opts);
   if (obj.t === "table") return renderTable(obj, style, opts);
   if (obj.t === "slot" && opts.fill) return renderSlot(obj, style);

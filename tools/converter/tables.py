@@ -16,6 +16,8 @@ TOUCH = 1.6          # pt: rules this close meet
 THIN = 2.5           # pt: a rule is no thicker
 GRAPH = 14           # a grid with more column or row edges than this and few words is a graph's
 BEYOND = 3.0         # pt: a table's rules end at its frame; a diagram's lines run on past it
+MIN_RULE = 2.0        # pt: a table's rule is no shorter
+CELL = 6.0            # pt: the grid rules are bucketed in to find the ones that meet
 STUB = 0.25          # a vertical rule shorter than this share of its grid's longest is a neighbouring row's stub
 
 
@@ -35,6 +37,8 @@ def _rules(drawings, rect, exclude):
         if i in exclude or d["k"] not in ("h", "v"):
             continue
         r = d["r"]
+        if max(r[2] - r[0], r[3] - r[1]) < MIN_RULE:
+            continue                                      # a dot, not a rule (2023 P2 Q9 piles 69,000 of them)
         if d["k"] == "h" and r[3] - r[1] <= THIN:
             hs.append((i, r[0], r[2], (r[1] + r[3]) / 2, max(r[3] - r[1], d["w"] or 0)))
         elif d["k"] == "v" and r[2] - r[0] <= THIN:
@@ -50,19 +54,38 @@ def _components(hs, vs):
         while parent[a] != a:
             parent[a] = parent[parent[a]]; a = parent[a]
         return a
-    for a in range(len(items)):
-        for b in range(a + 1, len(items)):
-            ka, _, a0, a1, ap, _ = items[a]
-            kb, _, b0, b1, bp, _ = items[b]
-            if ka != kb:                                  # an h (span a0..a1 at ap) and a v (span b0..b1 at bp)
-                h, v = (items[a], items[b]) if ka == "h" else (items[b], items[a])
-                meet = h[2] - TOUCH <= v[4] <= h[3] + TOUCH and v[2] - TOUCH <= h[4] <= v[3] + TOUCH
-            else:                                         # continuing each other, or (vertical) standing side by side
-                meet = abs(ap - bp) <= TOUCH and a0 <= b1 + TOUCH and b0 <= a1 + TOUCH  # over one height: a row whose
-                if not meet and ka == "v":                                             # borders fall outside the region
-                    meet = abs(a0 - b0) <= TOUCH and abs(a1 - b1) <= TOUCH and a1 - a0 > 10.0
-            if meet:
-                parent[find(a)] = find(b)
+    def check(a, b):
+        ka, _, a0, a1, ap, _ = items[a]
+        kb, _, b0, b1, bp, _ = items[b]
+        if ka != kb:                                      # an h (span a0..a1 at ap) and a v (span b0..b1 at bp)
+            h, v = (items[a], items[b]) if ka == "h" else (items[b], items[a])
+            meet = h[2] - TOUCH <= v[4] <= h[3] + TOUCH and v[2] - TOUCH <= h[4] <= v[3] + TOUCH
+        else:                                             # continuing each other
+            meet = abs(ap - bp) <= TOUCH and a0 <= b1 + TOUCH and b0 <= a1 + TOUCH
+        if meet:
+            parent[find(a)] = find(b)
+    cells = {}                                            # only rules near each other are compared (a page of graph
+    for k, (kind, _, s0, s1, p, _) in enumerate(items):   # paper is 75,000 rules: every pair would be billions)
+        x0, x1, y0, y1 = (s0, s1, p, p) if kind == "h" else (p, p, s0, s1)
+        for cx in range(int((x0 - TOUCH) // CELL), int((x1 + TOUCH) // CELL) + 1):
+            for cy in range(int((y0 - TOUCH) // CELL), int((y1 + TOUCH) // CELL) + 1):
+                cells.setdefault((cx, cy), []).append(k)
+    for ks in cells.values():
+        for m, a in enumerate(ks):
+            for b in ks[m + 1:]:
+                check(a, b)
+    # vertical rules of one height stand side by side however far apart (a row whose borders fall outside the
+    # region): each joins the first rule seen of its height (by top and bottom, to TOUCH; joining is transitive)
+    first = {}
+    for k, (kind, _, s0, s1, p, _) in enumerate(items):
+        if kind != "v" or s1 - s0 <= 10.0:
+            continue
+        c0, c1 = int(s0 // TOUCH), int(s1 // TOUCH)
+        for key in ((c0 + d0, c1 + d1) for d0 in (-1, 0, 1) for d1 in (-1, 0, 1)):
+            j = first.get(key)
+            if j is not None and abs(items[j][2] - s0) <= TOUCH and abs(items[j][3] - s1) <= TOUCH:
+                parent[find(k)] = find(j)
+        first.setdefault((c0, c1), k)
     groups = {}
     for k in range(len(items)):
         groups.setdefault(find(k), []).append(items[k])

@@ -254,7 +254,8 @@ came from, in the piece's original frame; how re-extraction recognises the objec
   - A paragraph: `runs`, optional `align` (`l` default, `c`, `r`, `j`) and `hang` (the first line starts this far
     left of the others; a `tab` run jumps to the others' edge: bullets, numbered items).
   - A run: `{"s": "…"}` with optional `b`, `i`, `u`, `sup`, `sub`, `size`, `color` (black when absent); `{"tex": "…"}`
-    with optional `size` (maths, LaTeX; chemistry can use mhchem's `\ce{}`); `{"lb": 1}` (a soft break: the line
+    with optional `size` and `ss` (its scripts' share of its size, where the paper printed them at other than
+    MathJax's own; maths, LaTeX; chemistry can use mhchem's `\ce{}`); `{"lb": 1}` (a soft break: the line
     wrapped here, no character); `{"br": 1}` (a forced line break); `{"tab": 1}`; `{"ref": "<object id>"}` or `{"ref":
     "graph-paper"}` (a page reference the builder fills in: the page that object lands on, or a page of graph paper it
     adds to the paper).

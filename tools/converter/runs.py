@@ -14,6 +14,7 @@ from converter.maths import PLACEHOLDER
 MISSING_SPACE = 0.5      # share of a word space: a wider gap without a space glyph is a space
 SPACE_KIND = 0.02        # em: a space whose gap is this close to a special space's width is that space
 UNDER = (0.3, 0.35)      # an underline lies between 0.3 pt and 0.35 em under the baseline
+UNDER_MIN = 2.0          # pt: and is no shorter (a dot is no underline)
 LOOKALIKES = {"\u0245": "Λ", "\u01a9": "Σ", "\u2794": "→"}   # Latin letters typed for Greek ones (the Λb and Σ
                                                              # baryons), a Wingdings arrow: when
                                                # sqa-font lacks them

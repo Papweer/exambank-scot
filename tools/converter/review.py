@@ -29,6 +29,41 @@ def images(spec):
     return paths
 
 
+def question_png(qid, side, mark=None, scale=2):
+    """the whole original of a question (side "paper") or its marking (side "ms"): its pieces' regions rendered and
+    stacked, the formula at `mark` (page, [x0, y0, x1, y1]) outlined -> (PNG bytes, the outline's top in px or None)
+    (the review pages' "question" view); None when the question has no such side"""
+    import numpy as np
+    from converter import spec as spec_mod
+    sp = spec_mod.spec(qid)
+    src, pieces = (sp["paper"], sp["pieces"]) if side == "paper" else (sp["ms"], sp["ms_pieces"])
+    doc = pymupdf.open(pdf_path(src))
+    parts, mark_y, y = [], None, 0
+    for p in pieces or []:
+        for r in p["regions"]:
+            page = doc[r["page"]]
+            rect = pymupdf.Rect(r["rect"])
+            if mark is not None and mark[0] == r["page"] and pymupdf.Rect(mark[1]).intersects(rect):
+                shape = page.new_shape()
+                shape.draw_rect(pymupdf.Rect(mark[1]) + (-2.5, -2.5, 2.5, 2.5))
+                shape.finish(color=(0.85, 0.1, 0.1), width=1.2)
+                shape.commit()
+                mark_y = y + (mark[1][1] - rect.y0) * scale
+            pix = page.get_pixmap(matrix=pymupdf.Matrix(scale, scale), clip=rect, alpha=False)
+            parts.append(np.frombuffer(pix.samples, np.uint8).reshape(pix.height, pix.width, pix.n)[..., :3])
+            y += pix.height + 6 * scale
+    if not parts:
+        return None
+    gap = 6 * scale
+    w = max(a.shape[1] for a in parts)
+    out = np.full((sum(a.shape[0] for a in parts) + gap * (len(parts) - 1), w, 3), 255, np.uint8)
+    y = 0
+    for a in parts:
+        out[y:y + a.shape[0], :a.shape[1]] = a
+        y += a.shape[0] + gap
+    return pymupdf.Pixmap(pymupdf.csRGB, w, out.shape[0], out.tobytes(), 0).tobytes("png"), mark_y
+
+
 def save_report(qid, name, data):
     os.makedirs(REVIEW_DIR, exist_ok=True)
     path = os.path.join(REVIEW_DIR, f"{qid}.{name}.json")
@@ -41,7 +76,7 @@ MATHS_IMG = os.path.join(IMG_DIR, "maths")
 MATHS_LIST = os.path.join(REVIEW_DIR, "site", "maths.json")
 
 
-def maths_list(ids):
+def maths_list(ids, progress=None):
     """the review list of every formula of these questions: its original (a crop of the page, MATHS_IMG), its LaTeX
     and how it was read (rules, model, hand), typeset as the site will draw it -> review/site/maths.json, which
     tools/devsite/review/maths.html shows side by side"""
@@ -53,6 +88,8 @@ def maths_list(ids):
     os.makedirs(MATHS_IMG, exist_ok=True)
     items, docs = [], {}
     for qid in ids:
+        if progress:
+            progress(qid)
         sp = spec_mod.spec(qid)
         for side, pcs in sections(sp).items():
             src = sp["paper"] if side == "paper" else sp["ms"]
@@ -81,14 +118,19 @@ def maths_list(ids):
                                 pad = 2.0
                                 doc[sec["page"]].get_pixmap(matrix=pymupdf.Matrix(SCALE, SCALE), alpha=False,
                                                             clip=pymupdf.Rect(b[0] - pad, b[1] - pad, b[2] + pad, b[3] + pad)).save(path)
+                            ssc = texmod.script_scale(ph, pages(src)[sec["page"]])
                             items.append({"key": k, "qid": qid, "side": side, "piece": key, "page": sec["page"],
                                           "size": round(ph["size"], 2), "tex": t, "how": how, "rotated": "rot" in sec,
+                                          **({"ss": ssc} if ssc else {}),
                                           "img": f"img/maths/{name}", "box": [round(b[2] - b[0] + 4, 2), round(b[3] - b[1] + 4, 2)]})
-    res = checks.typeset([{"id": str(n), "tex": it["tex"], "size": it["size"]} for n, it in enumerate(items) if it["tex"]])
+    res = checks.typeset([{"id": str(n), "tex": it["tex"], "size": it["size"], **({"script": it["ss"]} if it.get("ss") else {})}
+                          for n, it in enumerate(items) if it["tex"]])
     for n, it in enumerate(items):
         r = res.get(str(n))
         if r and r["ok"]:
             it.update(w=round(r["w"], 2), h=round(r["h"], 2), d=round(r["d"], 2), svg=r["svg"])
+    if progress:
+        progress("typeset")                                   # (the last step: every formula in one MathJax batch)
     os.makedirs(os.path.dirname(MATHS_LIST), exist_ok=True)
     with open(MATHS_LIST, "w") as fh:
         json.dump(items, fh, ensure_ascii=False, separators=(",", ":"))

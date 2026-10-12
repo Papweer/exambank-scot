@@ -16,7 +16,6 @@
   .ph, .maths.missing { background: rgba(255, 80, 80, 0.25); }
   body.compare .ph { background: none; }
   body.compare .block h2 { display: none; }
-  body.compare .rule { display: none; }   /* the originals are compared without their line art until milestone 6 */
 </style>
 <body>
 <script type="module">
@@ -37,7 +36,7 @@ for (const id of ids) {
       const block = document.createElement("div");
       block.className = "block";
       block.innerHTML = `<h2>${id} ${side} ${name}</h2>`;
-      const el = renderPiece(piece, style, { fill: true });
+      const el = renderPiece(piece, style, { fill: true, base: `/courses/${course}/review/site/` });
       el.id = `p--${id}--${side}--${name}`;
       el.style.width = `${Math.ceil(piece.w)}px`;      // whole pixels, so every piece starts on the pixel grid
       el.style.height = `${Math.ceil(piece.h)}px`;

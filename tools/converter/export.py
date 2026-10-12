@@ -7,7 +7,7 @@ export_site.py will reuse this for the site (maths cache, drawing files) once th
 """
 import json, os
 from common import COURSE_DIR
-from converter import assemble, checks, layout
+from converter import assemble, checks, layout, drawings
 
 DEV_DIR = os.path.join(COURSE_DIR, "review", "site")
 
@@ -23,12 +23,27 @@ def maths_cache(q):
                     for r in para["runs"]:
                         if "tex" in r:
                             k = layout.maths_key(r, q[style_key])
-                            jobs.setdefault(k, {"id": k, "tex": r["tex"], "size": layout.size(r, q[style_key])})
+                            jobs.setdefault(k, {"id": k, "tex": r["tex"], "size": layout.size(r, q[style_key]),
+                                                **({"script": r["ss"]} if r.get("ss") else {})})
     res = checks.typeset([j for k, j in sorted(jobs.items()) if k not in layout.MATHS])
     for k, r in res.items():
         layout.MATHS[k] = {"w": round(r["w"], 3), "h": round(r["h"], 3), "d": round(r["d"], 3), "svg": r.get("svg", ""),
                            "ok": r["ok"]}
     return {k: layout.MATHS[k] for k in sorted(jobs)}
+
+
+def figures_out(q):
+    """each figure's drawing file, next to the question file (drawings.py), and its check in the figure's `_check`"""
+    os.makedirs(os.path.join(DEV_DIR, "q", q["id"]), exist_ok=True)
+    for key in ("pieces", "ms"):
+        for piece in q.get(key, {}).values():
+            for o, _, _ in assemble.walk(piece["objects"]):
+                if o["t"] == "group" and o.get("role") == "figure":
+                    img = o["children"][0]
+                    data, check = drawings.drawing(o["_src"]["doc"], o["_src"]["page"], o["_box"], img["src"].rsplit(".", 1)[1])
+                    with open(os.path.join(DEV_DIR, img["src"]), "wb") as fh:
+                        fh.write(data.encode() if isinstance(data, str) else data)
+                    o["_check"] = check
 
 
 def dev(ids):
@@ -37,6 +52,7 @@ def dev(ids):
     for qid in ids:
         q = assemble.question(qid)
         q["maths"] = maths_cache(q)
+        figures_out(q)
         path = os.path.join(DEV_DIR, "q", f"{qid}.json")
         with open(path, "w") as fh:
             json.dump(q, fh, ensure_ascii=False, sort_keys=True, separators=(",", ":"))

@@ -2,6 +2,8 @@
 
   python tools/convert.py [ids…] [--testset] [--all] [--failed] [--stage S] [--force]
   --failed: only the questions whose last saved report for that stage failed (rerun what failed, not everything)
+  Progress (questions done, elapsed, about how long is left) goes to stderr and to courses/<course>/review/progress.txt:
+      watch -n 5 cat courses/higher-physics/review/progress.txt
 
 Stages so far (milestone 1):
   names      build the course's glyph-name table (cached; --force rebuilds it)
@@ -19,6 +21,27 @@ import argparse, json, os, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import COURSE_DIR
 from converter import names, spec, checks, review, compare
+
+
+class Progress:
+    """one line per question done: the stage, n/total, elapsed and about how long is left (from the pace so far), to
+    stderr and to review/progress.txt (the last line only, for watching a long run)"""
+    PATH = os.path.join(COURSE_DIR, "review", "progress.txt")
+
+    def __init__(self, stage, total):
+        self.stage, self.total, self.done, self.t0 = stage, total, 0, time.time()
+
+    def __call__(self, qid=""):
+        self.done += 1
+        el = time.time() - self.t0
+        left = el / self.done * (self.total - self.done)
+        clock = lambda s: f"{int(s // 60)}:{int(s % 60):02d}"
+        line = (f"{self.stage} {self.done}/{self.total} ({100 * self.done // self.total}%) · {clock(el)} elapsed · "
+                + (f"about {clock(left)} left" if self.done < self.total else "done") + f" · {qid}")
+        print(line, file=sys.stderr, flush=True)
+        os.makedirs(os.path.dirname(self.PATH), exist_ok=True)
+        with open(self.PATH, "w") as fh:
+            fh.write(time.strftime("%H:%M:%S ") + line + "\n")
 
 
 def failed_ids(stage):
@@ -47,9 +70,11 @@ def question_ids(args):
 def run_coverage(ids):
     bad = 0
     totals = {"lost": 0, "doubled": 0, "split": 0, "unnamed": 0, "outside": 0}
+    tick = Progress("coverage", len(ids))
     for qid in ids:
         r = checks.coverage(spec.spec(qid))
         review.save_report(qid, "coverage", r)
+        tick(qid)
         sides = [r["paper"]] + ([r["ms"]] if "ms" in r else [])
         n = {k: sum(len(s[k]) for s in sides) for k in ("lost", "doubled", "split", "unnamed")}
         n["outside"] = len(r["outside"])
@@ -67,9 +92,11 @@ def run_coverage(ids):
 
 def run_layout(ids):
     bad, n_lines, n_bad = 0, 0, 0
+    tick = Progress("layout", len(ids))
     for qid in ids:
         r = checks.layout(spec.spec(qid))
         review.save_report(qid, "layout", r)
+        tick(qid)
         n_lines += r["lines"]; n_bad += len(r["bad"])
         bad += not r["ok"]
         print(f"{'ok ' if r['ok'] else 'BAD'} {qid:28} {r['lines']} lines" + (f", {len(r['bad'])} off" if r["bad"] else ""))
@@ -80,7 +107,7 @@ def run_layout(ids):
 
 
 def run_compare(ids):
-    reports = compare.run(ids)
+    reports = compare.run(ids, Progress("compare", len(ids)))
     tot = {"objects": 0, "cleared": 0, "words": 0, "words_cleared": 0}
     for qid, rep in reports.items():
         review.save_report(qid, "compare", rep)
@@ -88,7 +115,9 @@ def run_compare(ids):
         ws = [w for o in objs for w in o["words"]]
         n_ok, w_ok = sum(o["cleared"] for o in objs), sum(w["score"] >= compare.CLEAR for w in ws)
         tot["objects"] += len(objs); tot["cleared"] += n_ok; tot["words"] += len(ws); tot["words_cleared"] += w_ok
-        print(f"{qid:28} objects {n_ok}/{len(objs)} cleared, words {w_ok}/{len(ws)}")
+        figs = [o for o in objs if o.get("figure")]
+        print(f"{qid:28} objects {n_ok}/{len(objs)} cleared, words {w_ok}/{len(ws)}" +
+              (f", figures {sum(o['cleared'] for o in figs)}/{len(figs)}" if figs else ""))
         for o in objs:
             if not o["cleared"]:
                 bad = [f"{w['text']}({w['score']})" for w in o["words"] if w["score"] < compare.CLEAR][:6]
@@ -99,9 +128,11 @@ def run_compare(ids):
 
 def run_maths(ids):
     bad, n, n_bad = 0, 0, 0
+    tick = Progress("maths", len(ids))
     for qid in ids:
         r = checks.maths(spec.spec(qid))
         review.save_report(qid, "maths", r)
+        tick(qid)
         n += r["formulas"]; n_bad += len(r["bad"]); bad += not r["ok"]
         print(f"{'ok ' if r['ok'] else 'BAD'} {qid:28} {r['formulas']} formulas" + (f", {len(r['bad'])} failing" if r["bad"] else ""))
         for b in r["bad"][:8]:
@@ -139,14 +170,16 @@ def main():
         bad = run_maths(ids)
     elif args.stage == "structure":
         bad = 0
+        tick = Progress("structure", len(ids))
         for qid in ids:
             r = checks.structure(spec.spec(qid))
             review.save_report(qid, "structure", r)
+            tick(qid)
             bad += not r["ok"]
             print(f"{'ok ' if r['ok'] else 'BAD'} {qid:28} " + "; ".join(r["bad"])[:200])
         print(f"\n{len(ids) - bad}/{len(ids)} questions pass the structure check")
     elif args.stage == "maths-review":
-        items = review.maths_list(ids)
+        items = review.maths_list(ids, Progress("maths-review", len(ids) + 1))
         print(f"{len(items)} formulas listed; open http://127.0.0.1:8770/tools/devsite/review/maths.html "
               f"(with .venv/bin/python tools/serve.py running)")
         bad = 0

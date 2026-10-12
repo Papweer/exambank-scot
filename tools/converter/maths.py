@@ -165,7 +165,7 @@ def drawn_brackets(glyphs, drawings):
 def radicals(drawings):
     """roots drawn as one shape with their vinculum (Word): [(indices, bar box, sign box)] -- a shape whose highest
     stroke is a horizontal one at least 3 pt long, with slanted strokes left of it; its duplicates (the same box
-    stroked and filled) go with it"""
+    stroked and filled, or its vinculum drawn again as a rule) go with it"""
     out, used = [], set()
     for i, d in drawings:
         if i in used or d["k"] != "shape":
@@ -179,9 +179,11 @@ def radicals(drawings):
         bx0, bx1 = min(top[1], top[3]), max(top[1], top[3])
         if not (bx0 - 1.0 <= max(max(it[1], it[3]) for it in slant) <= bx0 + 1.0):
             continue                                         # the slants end where the vinculum starts
-        same = [j for j, e in drawings if e["k"] == "shape" and all(abs(a - b) < 1.0 for a, b in zip(e["r"], d["r"]))]
-        used.update(same)
         y = (top[2] + top[4]) / 2
+        same = [j for j, e in drawings if (e["k"] == "shape" and all(abs(a - b) < 1.0 for a, b in zip(e["r"], d["r"])))
+                or (e["k"] == "h" and abs((e["r"][1] + e["r"][3]) / 2 - y) < 1.0          # the vinculum stroked again
+                    and bx0 - 1.0 <= e["r"][0] and e["r"][2] <= bx1 + 1.0)]
+        used.update(same)
         out.append((sorted(same), [bx0, y, bx1, y], [d["r"][0], y, bx0, d["r"][3]]))
     return out
 
@@ -238,6 +240,9 @@ def drawings_r(drawings, idx, k):
 
 OPERATOR_ROOM = 0.35  # em more a formula may leave beside an operator than the widest word space
 BINARY_OPS = set("=+−×÷±≈→<>≤≥∝")
+FUNCTIONS = {"sin", "cos", "tan", "sec", "cot", "csc", "sinh", "cosh", "tanh", "arcsin", "arccos", "arctan", "log", "ln",
+             "lg", "exp", "lim", "max", "min", "det"}          # upright words that are maths (\\sin): set against a formula
+TOUCH = 0.15           # em: glyphs this close are set against each other
 OUTLINE_INSIDE = 0.8   # share of a shape's box inside a formula's box for it to be a character drawn as an outline
 
 
@@ -348,9 +353,17 @@ def _stacked(line):
                 out.update((id(a), id(b)))
     if out:
         printed = [g for g in line if not g["c"].isspace()]
-        for k, g in enumerate(printed):                    # the base beside the stack (spaces between do not count)
-            if g["lv"] == 0 and ((k + 1 < len(printed) and id(printed[k + 1]) in out) or (k > 0 and id(printed[k - 1]) in out)):
+        stack = set(out)
+        for k, g in enumerate(printed):                    # the base beside the stack, touching it: before it (⁴₂He
+            if g["lv"] == 0 and ((k + 1 < len(printed) and id(printed[k + 1]) in stack     # after "particle ") or after it
+                                  and lines.along(printed[k + 1])[0] - lines.along(g)[1] < 0.2 * g["sz"])
+                                 or (k > 0 and id(printed[k - 1]) in stack
+                                     and lines.along(g)[0] - lines.along(printed[k - 1])[1] < 0.2 * g["sz"])):
                 out.add(id(g))
+                nxt = printed[k + 1] if k + 1 < len(printed) else None      # an element's second letter: ²⁰⁸₈₂Pb
+                if g["c"].isupper() and nxt is not None and nxt["lv"] == 0 and nxt["c"].islower() and nxt["c"].isalpha() \
+                        and lines.along(nxt)[0] - lines.along(g)[1] < 0.2 * g["sz"]:
+                    out.add(id(nxt))
         for g in line:                                     # every script of a stack, not only the overlapping ones
             if g["lv"] != 0 and not g["c"].isspace() and any(id(h) in out and h["lv"] == g["lv"] for h in line
                                                               if abs(lines.along(h)[0] - lines.along(g)[1]) < 0.3 * g["sz"]
@@ -374,7 +387,8 @@ def _set_apart_words(line, body, seeds):
             before = line[k - 1] if k > 0 else None
             after = line[j] if j < len(line) else None
             apart = lambda h: h is None or h["c"].isspace() or (h["c"] in ".,;:" and h is after)
-            if j - k >= 2 and apart(before) and apart(after):
+            word = "".join(h["c"] for h in line[k:j])
+            if j - k >= 2 and apart(before) and apart(after) and word not in FUNCTIONS:
                 out.append((k, j))
             k = j
         else:
@@ -386,7 +400,7 @@ def _kind(g, body, seeds, has_char):
     """"seed" (makes a formula), "maths" (joins at either end), "between" (joins only between), or None"""
     if g.get("construct"):
         return "seed"
-    if g["c"].isspace():
+    if g["c"].isspace() or g["c"] in ".,;:":              # (an italic full stop after an italic variable is the sentence's)
         return "between"
     if id(g) in seeds:                                    # a variable, a stacked script or its base (⁴₂α)
         return "seed"
@@ -440,8 +454,11 @@ def formulas(glyphs, drawings, body, widest, size, has_char=lambda c: True, wher
                 g = ln[k]
                 prev = max((h for h in ln[i:k] if not h["c"].isspace()), key=lambda h: lines.along(h)[1])
                 room = widest + (OPERATOR_ROOM if g["c"] in BINARY_OPS or prev["c"] in BINARY_OPS else 0.0)
-                if lines.along(g)[0] - lines.along(prev)[1] > room * g["sz"]:
-                    break                                        # (MathType leaves more room round = in display)
+                gap = [h for h in ln[i:k + 1] if h["c"].isspace() and lines.along(h)[0] >= lines.along(prev)[1] - 0.01]
+                own = lines.along(gap[0])[1] - lines.along(gap[0])[0] if len(gap) == 1 and role(gap[0], body) == "maths" else 0.0
+                if lines.along(g)[0] - lines.along(prev)[1] > room * max(g["sz"], prev["sz"]) + own:
+                    break                                        # (MathType leaves more room round = in display; one
+                                                                 # space glyph of its own is inside: "+ ¹₀n")
                 if g["c"].isspace():
                     spaced = True
                 elif kinds[k] in ("seed", "maths") or (g["lv"] != 0 and k == last + 1):
@@ -456,10 +473,13 @@ def formulas(glyphs, drawings, body, widest, size, has_char=lambda c: True, wher
                 last -= 1                                        # a sentence's full stop is not the formula's
             while i > 0 and out and out[-1] is ln[i - 1] and (_in_number(ln[i - 1], ln[i]) or _base_of(ln[i - 1], ln[i])
                                                                or (kinds[i - 1] == "between" and not ln[i - 1]["c"].isspace()
-                                                                   and ln[i - 1]["c"] not in ".,;:")):
+                                                                   and ln[i - 1]["c"] not in ".,;:" and _touch(ln[i - 1], ln[i]))):
                 i -= 1; out.pop()                                # never start inside a number ("0" + ".159"), nor after
                                                                  # the base of a script, nor after a sign or bracket set
                                                                  # against it (MathType's "−9.8", "(2×")
+            n = _function_before(ln, i, out)
+            if n:                                                # a function name set against it: "sinθ"
+                del out[-n:]; i -= n
             depth = sum((g["c"] == "(") - (g["c"] == ")") for g in ln[i:last + 1])
             k = last + 1
             while depth > 0 and k < len(ln) and kinds[k] is not None:    # close the brackets the formula opened
@@ -467,6 +487,24 @@ def formulas(glyphs, drawings, body, widest, size, has_char=lambda c: True, wher
                 if depth == 0:
                     last = k
                 k += 1
+            if depth > 0:                                        # a bracket it cannot close is the text's: "563×10⁻⁹(m)"
+                opened = []
+                for m in range(i, last + 1):
+                    if ln[m]["c"] == "(":
+                        opened.append(m)
+                    elif ln[m]["c"] == ")" and opened:
+                        opened.pop()
+                cut = opened[0] - 1 if opened else last
+                while cut > i and ln[cut]["c"].isspace():
+                    cut -= 1
+                if cut >= i:
+                    last = cut
+            if last > i + 1 and ln[i]["c"] == "(" and ln[last]["c"] == ")" and role(ln[i], body) == role(ln[last], body) == "text" \
+                    and all(sum((g["c"] == "(") - (g["c"] == ")") for g in ln[i:m + 1]) > 0 for m in range(i, last)):
+                out.append(ln[i]); i += 1; last -= 1             # the text's brackets round a whole formula: "(s–t)"
+                end_bracket = ln[last + 1]
+            else:
+                end_bracket = None
             while last + 1 < len(ln) and _in_number(ln[last], ln[last + 1]):
                 last += 1                                        # nor end inside one
             members = ln[i:last + 1]
@@ -478,6 +516,8 @@ def formulas(glyphs, drawings, body, widest, size, has_char=lambda c: True, wher
                     if not_formula(where[0], where[1], f["maths"]):
                         for g in members:                        # back to its glyphs, constructs taken apart
                             out.extend(g["construct"]["glyphs"] if g.get("construct") else [g])
+                        if end_bracket is not None:
+                            out.append(end_bracket); last += 1
                         i = last + 1
                         continue
                 fb = f["maths"]["box"]
@@ -491,8 +531,27 @@ def formulas(glyphs, drawings, body, widest, size, has_char=lambda c: True, wher
                 found.append(f["maths"]); out.append(f)
             else:
                 out.extend(members)
+            if end_bracket is not None:
+                out.append(end_bracket); last += 1
             i = last + 1
     return out, found
+
+
+def _touch(a, b):
+    """b is set against a (no room between them)"""
+    return lines.along(b)[0] - lines.along(a)[1] <= TOUCH * max(a["sz"], b["sz"])
+
+
+def _function_before(ln, i, out):
+    """the number of glyphs before ln[i] that are a function name set against it (a word of its own), or 0"""
+    for n in range(6, 1, -1):
+        if i - n < 0 or len(out) < n or any(out[-n + m] is not ln[i - n + m] for m in range(n)):
+            continue
+        word = ln[i - n:i]
+        if "".join(g["c"] for g in word) in FUNCTIONS and all(g["lv"] == 0 for g in word) \
+                and (i - n == 0 or not ln[i - n - 1]["c"].isalpha()) and _touch(word[-1], ln[i]):
+            return n
+    return 0
 
 
 def _base_of(a, b):

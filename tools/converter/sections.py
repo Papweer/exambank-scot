@@ -20,7 +20,7 @@ from converter.furniture import furniture, slots
 from converter.profile import profile, text as text_profile
 from converter.faces import family
 from converter.maths import formulas
-from converter.runs import runs as make_runs
+from converter.runs import runs as make_runs, UNDER_MIN
 
 STEP_TOL = 0.4          # pt: a line sits at the predicted baseline within this (the layout check allows 0.5)
 SPECIAL_SPACES = {"\u2006": 1 / 6, "\u2009": 1 / 8, "\u200a": 1 / 24}
@@ -71,7 +71,7 @@ def _line_records(src, page, rect, gs, ds):
     glyphs, found = formulas(gs, [(i, d) for i, d in ds if i not in taken], body, tp["widest"], size,
                              has_char=layout.has_char, where=(src, page))
     vrules = [d["r"] for _, d in ds if d["k"] == "v"]
-    hrules = [d["r"] for _, d in ds if d["k"] == "h"]
+    hrules = [d["r"] for _, d in ds if d["k"] == "h" and d["r"][2] - d["r"][0] >= UNDER_MIN]   # (underlines)
     m = layout.metrics()["Regular"]
     ctx = {"size": size, "space": tp["space"], "sup": tp["sup"]["size"] or 0.67, "sub": tp["sub"]["size"] or 0.67,
            "rules": hrules, "has_char": layout.has_char, "spaces": {c: m["adv"][c] / m["upem"] for c, nominal in SPECIAL_SPACES.items()

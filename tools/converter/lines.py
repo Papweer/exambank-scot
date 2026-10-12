@@ -202,22 +202,22 @@ BRACKET_DRIFT = 0.2    # em: a bracket set larger by MathType sits this far off 
 def _loose_brackets(segs):
     """a bracket alone on a baseline of its own (MathType sets it larger, a little lower) belongs to the row it stands
     against"""
-    moved = set()
+    moved = set()                                         # (both brackets of a pair can stand on that baseline)
     for k, sg in enumerate(segs):
-        if len(sg) != 1 or sg[0]["c"] not in "()[]{}":
+        if not sg or any(g["c"] not in "()[]{}" for g in sg) or len(sg) > 2:
             continue
-        b = sg[0]
-        a0, a1 = along(b)
+        def against(b, other):
+            a0, a1 = along(b)
+            return abs(baseline(other) - _axes(b)[1]) <= BRACKET_DRIFT * b["sz"] and \
+                any(abs(along(g)[0] - a1) <= 0.6 * b["sz"] or abs(along(g)[1] - a0) <= 0.6 * b["sz"] for g in other)
         for j, other in enumerate(segs):
-            if j == k or j in moved or tuple(other[0]["dir"]) != tuple(b["dir"]) or len(other) < 2:
+            if j == k or j in moved or tuple(other[0]["dir"]) != tuple(sg[0]["dir"]) or len(other) < 2 \
+                    or not all(against(b, other) for b in sg):
                 continue
-            if abs(baseline(other) - _axes(b)[1]) > BRACKET_DRIFT * b["sz"]:
-                continue
-            if any(abs(along(g)[0] - a1) <= 0.6 * b["sz"] or abs(along(g)[1] - a0) <= 0.6 * b["sz"] for g in other):
-                other.append({**b, "y": round(baseline(other), 2) if b["dir"] == [1.0, 0.0] else b["y"]})
-                other.sort(key=lambda g: _axes(g)[0])
-                moved.add(k)
-                break
+            other.extend({**b, "y": round(baseline(other), 2) if b["dir"] == [1.0, 0.0] else b["y"]} for b in sg)
+            other.sort(key=lambda g: _axes(g)[0])
+            moved.add(k)
+            break
     return [sg for k, sg in enumerate(segs) if k not in moved]
 
 

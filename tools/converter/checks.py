@@ -240,7 +240,8 @@ PIECE_CHARS = {"⎛": "(", "⎜": "(", "⎝": "(", "⎞": ")", "⎟": ")", "⎠"
 
 
 def typeset(jobs):
-    """[{id, tex, size}] -> {id: MathJax's result} (tools/mathcheck.mjs, one batch)"""
+    """[{id, tex, size, script?}] -> {id: MathJax's result} (tools/mathcheck.mjs, one batch; script: the formula's own
+    script share)"""
     if not jobs:
         return {}
     res = subprocess.run(["node", MATHCHECK], input=json.dumps(jobs), capture_output=True, text=True, cwd=ROOT)
@@ -307,7 +308,8 @@ def maths(spec):
                             found.append({"side": side, "piece": key, "page": sec["page"], "tex": t, "expect": expect,
                                           "text": r["ph"]["text"], "outline": r["ph"].get("outline"),
                                           "size": r["ph"]["size"], "missing": missing})
-                            jobs.append({"id": fid, "tex": t, "size": r["ph"]["size"]})
+                            ss = texmod.script_scale(r["ph"], pages(src)[sec["page"]])
+                            jobs.append({"id": fid, "tex": t, "size": r["ph"]["size"], **({"script": ss} if ss else {})})
     results = typeset(jobs)
     rep = {"formulas": len(found) + n_model, "model": n_model, "bad": []}
     for k, f in enumerate(found):
@@ -344,7 +346,7 @@ def maths(spec):
     return rep
 
 
-def structure(spec, q=None):
+def structure(spec, q=None, with_files=True):
     """the question's structure as assembled (docs/converter_plan.md, "Checks": Structure): options (five, keys A-E,
     the answer among them), tables (each cell's content inside its cell), slots (a number, a label for every printed
     part label, marks for every leaf part on the paper and in the scheme), parts (a piece for every part that prints
@@ -373,6 +375,20 @@ def structure(spec, q=None):
                         for ch in cell["children"]:
                             if ch["x"] < -2 or ch["y"] < -3 or ch["x"] + ch.get("w", 0) > w + 2:
                                 bad.append(f"table in {side} {name}: {ch['id']} leaves its cell")
+    from converter import drawings as drawings_mod
+    for side, key in (("paper", "pieces"), ("ms", "ms")):     # drawings: each assigned once; figure files sound
+        for name, piece in q.get(key, {}).items():
+            for d in piece.get("_drawn", []):
+                if d["missing"]:
+                    bad.append(f"drawings in {side} {name}: {len(d['missing'])} assigned to nothing (p{d['page']})")
+                if d["twice"]:
+                    bad.append(f"drawings in {side} {name}: {len(d['twice'])} assigned twice")
+            for o, _, _ in assemble.walk(piece["objects"]):
+                if o["t"] == "group" and o.get("role") == "figure" and with_files:
+                    _, check = drawings_mod.drawing(o["_src"]["doc"], o["_src"]["page"], o["_box"],
+                                                    o["children"][0]["src"].rsplit(".", 1)[1])
+                    if not check["ok"]:
+                        bad.append(f"figure in {side} {name}: drawing file {check}")
     if not any(o["k"] == "num" for _, o in slots_of["paper"]):
         bad.append("slots: no question number")
     leaves = {p["label"] for p in spec["parts"]} - {p["parent"] for p in spec["parts"] if p["parent"]}

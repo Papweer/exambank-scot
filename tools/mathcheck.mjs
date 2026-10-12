@@ -1,4 +1,5 @@
-// MathJax 4 (Termes font, SVG) under Node: LaTeX in, typeset formulas out (docs/converter_plan.md, "MathJax").
+// MathJax 4 (Termes font, SVG) under Node: LaTeX in, typeset formulas out (docs/converter_plan.md, "MathJax"), with
+// the papers' digits and operators (tools/mathjax_glyphs.json) and MathType's spacing (tools/mathjax_style.json).
 //   echo '[{"id": "f1", "tex": "r=\\frac{2GM}{c^{2}}", "size": 11}]' | node tools/mathcheck.mjs
 // For each: {id, ok, error, svg, w, h, d (pt: width, height above the baseline, depth below it), glyphs: [{c, x, y,
 // s, path}], rules: [{x, y, w, h, path}]} with x, y in pt from the formula's origin (y down), s the glyph's scale
@@ -12,6 +13,24 @@ await MathJax.init({
   output: { font: "mathjax-termes", fontCache: "none", linebreaks: { inline: false } },
 });
 const A = MathJax.startup.adaptor;
+// MathType's spacing and sizes (tools/mathjax_style.json, or MATHJAX_TUNE in its place when fitting): {"params": {font
+// parameters: sub1, sup1, num1, denom1…}, "space": {thinmathspace…: em}, "script": the script size multiplier}
+const tune = process.env.MATHJAX_TUNE ? JSON.parse(process.env.MATHJAX_TUNE)
+  : JSON.parse(fs.readFileSync(new URL("./mathjax_style.json", import.meta.url), "utf8"));
+if (process.env.MATHJAX_GLYPHS !== "0") {                // the papers' digits and operators (tools/mathjax_glyphs.py)
+  const glyphs = JSON.parse(fs.readFileSync(new URL("./mathjax_glyphs.json", import.meta.url), "utf8"));
+  const font = MathJax.startup.output.font;
+  for (const [variant, chars] of Object.entries(glyphs))
+    for (const [code, data] of Object.entries(chars)) font.variant[variant].chars[+code] = data;
+}
+Object.assign(MathJax.startup.output.font.params, tune.params || {});
+Object.assign(MathJax._.util.lengths.MATHSPACE, tune.space || {});
+const N = MathJax._.core.MmlTree.MmlNodes;
+function scripts(share) {                                // the script size multiplier, per formula when it has its own
+  N.math.MmlMath.defaults.scriptsizemultiplier = share;
+  N.mstyle.MmlMstyle.defaults.scriptsizemultiplier = share;
+}
+const SCRIPT = tune.script || 1 / Math.sqrt(2);
 const ROLE = { mfrac: ["num", "den"], msup: ["", "sup"], msub: ["", "sub"], msubsup: ["", "sub", "sup"],
                msqrt: ["rad"], mroot: ["rad", "idx"], mover: ["", "over"], munder: ["", "under"],
                munderover: ["", "under", "over"] };
@@ -73,6 +92,7 @@ const results = [];
 for (const job of jobs) {
   const r = { id: job.id, ok: false };
   try {
+    scripts(job.script || SCRIPT);
     const node = await MathJax.tex2svgPromise(job.tex, { display: !!job.display });
     const svg = A.firstChild(node);
     const err = A.getAttribute(svg, "data-mjx-error") || (A.outerHTML(node).includes("merror") ? "error" : null);

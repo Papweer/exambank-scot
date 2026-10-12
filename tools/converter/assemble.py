@@ -10,6 +10,7 @@ source keeps `at`, the page point its frame origin sits on, so the original can 
 Object ids run o1, o2… in reading order over the pieces in order. Each extracted object keeps `from`, its box in the
 piece's frame. Coordinates are rounded to 0.01 pt.
 """
+from collections import Counter
 import re
 import catalogue
 from converter import layout, tex
@@ -17,7 +18,8 @@ from converter.page import pages
 from converter.furniture import slots
 from converter.profile import profile, text as text_profile
 from converter.sections import sections, style_of, fit, piece_items
-from converter import tables, options
+from converter import tables, options, figures, drawings
+from converter import runs as runs_mod
 from converter.spec import spec as make_spec
 from common import COURSE
 
@@ -35,6 +37,9 @@ def _clean_runs(rs, src, pno, style):
             run = {"tex": t, "_ph": {"w": R(ph["w"]), "h": R(ph["h"]), "d": R(ph["d"])}}
             if abs(ph["size"] - style["size"]) > 0.05:
                 run["size"] = R(ph["size"])
+            ss = tex.script_scale(ph, page)                   # its scripts at their printed share of its size
+            if ss:
+                run["ss"] = ss
             out.append(run)
         else:
             out.append({k: v for k, v in r.items() if not k.startswith("_")})
@@ -51,6 +56,12 @@ def _section_object(sec, style, src):
     places = layout.place(sec, style)
     last = places[-1][1] if places else 0.0
     obj["_x1"] = max(ln["x1"] for ln in sec["_lines"]) if sec.get("_lines") else obj["x"] + obj["w"]
+    obj["_lines"] = len(sec.get("_lines", [])) or 1
+    obj["_wide"] = max((ln["x1"] - ln["x0"] for ln in sec.get("_lines", [])), default=0.0) >= WIDE
+    if "rot" in sec:                                      # a turned label's box on the page
+        gs = [g for ln in sec["_lines"] for g in ln["glyphs"] if not g["c"].isspace()]
+        obj["_page_box"] = [min(g["bb"][0] for g in gs), min(g["bb"][1] for g in gs),
+                            max(g["bb"][2] for g in gs), max(g["bb"][3] for g in gs)]
     m = layout.metrics()["Regular"]
     obj["_h"] = last + (-m["descent"] / m["upem"]) * style["size"]
     return obj
@@ -132,7 +143,7 @@ def _tables(side, src, piece, k, secs, objs, style, qnum=None):
                 o["from"] = [o["x"], o["y"], R(o["x"] + o.get("w", 0.0)), R(o["y"] + o["_h"])]
                 o.pop("_sec", None)
             del cell["box"]
-        out.append({"t": "table", "x": xs[0], "y": ys[0], "w": R(xs[-1] - xs[0]), "_h": ys[-1] - ys[0],
+        out.append({"t": "table", "x": xs[0], "y": ys[0], "w": R(xs[-1] - xs[0]), "_h": ys[-1] - ys[0], "_draw": grid["drawings"],
                     "cols": [R(b - a) for a, b in zip(xs, xs[1:])], "rows": [R(b - a) for a, b in zip(ys, ys[1:])],
                     "cells": [c for c in cells], "rules": grid["rules"], "stroke": grid["stroke"]})
     return out
@@ -150,6 +161,23 @@ def _margin_marks(src, region, objs, part, style):
                        "_fill": {"s": _text_of(o)}}
 
 
+WIDE = 120.0            # pt: a one-line section this wide, at a body text edge, is body text (not a label)
+_fig_count, _qid = [0], [""]
+
+
+def _underline_rules(gs, ds):
+    """the rules that underline text: under its glyphs, no longer than the text they run under"""
+    out = set()
+    for i, d in ds:
+        r = d["r"]
+        if d["k"] != "h" or r[2] - r[0] < runs_mod.UNDER_MIN:
+            continue
+        under = [g for g in gs if not g["c"].isspace() and runs_mod._underlined(g, [r])]
+        if under and (r[2] - r[0]) <= max(g["bb"][2] for g in under) - min(g["bb"][0] for g in under) + 0.5 * under[0]["sz"]:
+            out.add(i)
+    return out
+
+
 def _text_of(o):
     return "".join(r.get("s", "") for p in o.get("paras", []) for r in p["runs"]).strip()
 
@@ -161,7 +189,7 @@ def piece_items_cache(side, piece, k):
     return _items[(side, piece["key"])][k]
 
 
-def _piece(side, src, piece, secs, sls, style, qnum=None):
+def _piece(side, src, piece, secs, sls, style, qnum=None, mcq=False):
     by_region, raw = {}, {}
     for s in secs:
         o = _section_object(s, style, src)
@@ -171,14 +199,41 @@ def _piece(side, src, piece, secs, sls, style, qnum=None):
     for sl in sls:
         by_region.setdefault(sl["region"], []).append(_slot_object(sl, src, style))
     source, objects, w, bottom = [], [], None, 0.0
+    drawn = []                                            # each region's drawings: unassigned, assigned twice
     for k, region in enumerate(piece["regions"]):
         objs = by_region.get(k, [])
         objs += _tables(side, src, piece, k, raw.get(k, []), objs, style, qnum)
         if side == "ms" and not any(o.get("k") == "marks" for o, _, _ in walk(objs)):
             _margin_marks(src, region, objs, piece["key"], style)
-        for o in objs:
-            o.pop("_sec", None)
-            o.pop("_x1", None)
+        page, rect, gs, ds = piece_items_cache(side, piece, k)
+        claimed = {i for o in objs if o["t"] == "table" for i in o.get("_draw", [])}
+        claimed |= {i for s in raw.get(k, []) for p in s["paras"] for r in p["runs"] if r.get("ph") for i in r["ph"]["drawings"]}
+        claimed |= _underline_rules(gs, ds)
+        pics = [(i, p) for i, p in enumerate(pages(src)[page]["pictures"])
+                if rect[0] - 1 <= (p["r"][0] + p["r"][2]) / 2 <= rect[2] + 1 and rect[1] - 1 <= (p["r"][1] + p["r"][3]) / 2 <= rect[3] + 1]
+        keep = set()
+        if mcq and side == "paper":                          # a multiple-choice question's option letters are no labels
+            letters = options._choose([o for o in objs if options._letter(o)])
+            keep = {id(o) for o in (letters or {}).values()}
+        objs, figs = figures.figures(objs, ds, pics, claimed, start=_fig_count[0], keep=keep)
+        tables_d = {i for o in objs if o["t"] == "table" for i in o.get("_draw", [])}
+        formula_d = {i for s in raw.get(k, []) for p in s["paras"] for r in p["runs"] if r.get("ph") for i in r["ph"]["drawings"]}
+        under_d = _underline_rules(gs, ds) - tables_d - formula_d
+        figure_d = [i for f in figs for i in f["_draw"]]
+        owners = [tables_d, formula_d, under_d, set(figure_d)]
+        every = {i for i, _ in ds}
+        drawn.append({"page": page, "missing": sorted(every - set().union(*owners)),
+                      "twice": sorted({i for i in every if sum(i in o for o in owners) > 1}
+                                      | {i for i, n in Counter(figure_d).items() if n > 1})})
+        for f in figs:
+            _fig_count[0] += 1
+            f["_src"] = {"doc": src, "page": page}
+            kind = "png" if len(f["_draw"]) > drawings.RASTER_AT else "svg"      # (a vast drawing is a picture)
+            f["children"][0]["src"] = f"q/{_qid[0]}/{f['children'][0]['src']}.{kind}"
+        for o, _, _ in walk(objs):
+            for key in ("_sec", "_x1", "_lines", "_wide", "_page_box", "_draw"):
+                if not (o["t"] == "group" and key == "_draw"):
+                    o.pop(key, None)
         fx, fy, fw = _frame(side, src, region, objs)
         dy = 0.0 if k == 0 else R(bottom + style["ps"] + style["lf"] * style["size"] - style["size"])
         w = fw if w is None else w
@@ -191,11 +246,12 @@ def _piece(side, src, piece, secs, sls, style, qnum=None):
                 o["w"] = R(o["w"])
             bottom = max(bottom, o["y"] + o["_h"])
             objects.append(o)
-    return {"w": R(w or 0.0), "h": R(bottom), "source": source, "objects": objects}
+    return {"w": R(w or 0.0), "h": R(bottom), "source": source, "objects": objects, "_drawn": drawn}
 
 
 def question(qid):
     sp = make_spec(qid)
+    _fig_count[0], _qid[0] = 0, qid
     secs = sections(sp)
     sls = slots(sp)
     entry = next((e for e in catalogue.load() if e["id"] == qid), {})
@@ -227,7 +283,8 @@ def question(qid):
                 piece_of.setdefault(owner[0], []).append({**sl, "region": owner[1]})
         for p in pieces:
             _items[(side, p["key"])] = piece_items(sp, side, p)
-            out[key][p["key"]] = _piece(side, src, p, secs[side].get(p["key"], []), piece_of.get(p["key"], []), style, sp["q"])
+            out[key][p["key"]] = _piece(side, src, p, secs[side].get(p["key"], []), piece_of.get(p["key"], []), style, sp["q"],
+                                        sp["type"] == "mcq")
         if sp["type"] == "mcq" and side == "paper" and "stem" in out[key]:
             stem = out[key]["stem"]
             stem["objects"], out["_options"] = options.options(stem["objects"], sp["answer"])

@@ -212,12 +212,20 @@ stage carries a fixed size or gap:
 - **MathType's extent**: MathType writes no space glyphs, so the digits, operators, signs and brackets set against a
   formula with no space glyph between are the formula's ("u = 11 cos 34", "(2 × −9.8 × s)"); a sentence's full stop
   is not. Text typed with spaces ("8.5500 × 10⁻¹³ J") stays text. Beside an operator a formula may leave up to 0.35 em
-  more than the widest word space (MathType's room round "=" in display). A bracket MathType sets larger, a little
-  off the baseline, belongs to the line it encloses; a raised full-size − is a superscript.
+  more than the widest word space (MathType's room round "=" in display); MathType's own space glyphs (in its faces)
+  are inside the formula ("²₁H + ²₁H → ³₂He + ¹₀n" is one). A formula reaches back only over what is set against it
+  (a sign, a bracket, a number touching it): "1.2      t (s)" on a graph's axis is a number and a variable apart. A
+  bracket it cannot close is the text's ("563×10⁻⁹(m)"); body-font brackets round a whole formula stay text ("(s–t)").
+  A bracket MathType sets larger, a little off the baseline (one or a pair), belongs to the line it encloses; a
+  raised full-size − is a superscript. Punctuation never starts a formula (the italic full stop after "h").
+- **Function names**: sin, cos, tan, log, ln, exp and the rest (`maths.FUNCTIONS`) are maths when set against a
+  formula ("sinθ") and never MathType text style; LaTeX `\sin`, which MathJax spaces itself. A dash set against
+  both its neighbours joins two names ("s–t"): `\text{–}`, no binary spacing.
 - **Tables first**: a table's rules are claimed before formulas are looked for, so a ruled grid of options or values
   never becomes a fraction.
 - **MathType's text style**: upright words of two letters or more in a maths face, set apart by spaces ("to produce
-  nucleus"), are text; an element symbol touching its scripts ("⁴₂He") stays maths.
+  nucleus"), are text; an element symbol touching its scripts ("⁴₂He") stays maths. The base of a stack of scripts
+  touches it: "particle ⁴₂He" does not make the e of "particle" a prescript's base.
 - **Outline characters**: a filled or curved path inside or touching a formula's box is a character drawn as an
   outline, missing from the text layer and so from the LaTeX (*measured*: the ρ of L = ½ρv²AC_L in 2015 P1 Q20 is a
   38-segment path at [292.7, 360.0, 298.9, 368.3]); the formula fails with reason "outline character" and goes to the
@@ -263,6 +271,11 @@ not body text belongs to the figure (labels, values, tick numbers, rotated axis 
 white labels on pictures); body text beside a figure stays body text. The figure becomes a `group` (`role: figure`)
 of an `img` and its text objects (rotated text gets `rot`). Flags: text in a band starting at the column edge,
 clusters that touch, bands without text, graphs with many labels.
+
+*Built*: body text is a section of two lines or more, or a wide one (120 pt) starting at such a section's edge or at
+the region's left text edge (a stem of one-line paragraphs); option letters are never labels; each label goes to the
+nearest figure whose band holds it; the `img` is the drawing file's box (the drawings' box and its 1 pt margin), so
+the SVG is drawn at its own scale.
 
 ### 8. Text sections (`sections.py`)
 
@@ -338,6 +351,14 @@ export, site export) rather than kept in git, since they follow from the PDF and
   otherwise its bytes change on every run) for the site's PDF export;
 - checked: the drawings and pictures inside the box are the same before and after, and no text remains (so the files
   never depend on the crop fonts). White text over a picture becomes text objects like any label.
+- *Built*: the text-free page is made once per page and reused by its figures. A figure of more than 5,000 drawings
+  is a picture instead (`.png`, the text-free page rendered within the box at 4 px per pt): *measured*, 2023 P2 Q9's
+  vending machine is 74,000 stroked dots on a page of 106,419 drawings, and its SVG was 30 MB and took 89 s.
+
+**Speed on heavy pages.** Everything that compares drawings with drawings or glyphs with rules must stay near linear:
+the table finder buckets rules on a 6 pt grid (only rules sharing a cell are compared; vertical rules of one height
+are joined through a lookup by top and bottom) and ignores rules shorter than 2 pt, and so does underline detection
+(the vending machine's dots had made one question take over 8 minutes, now under a minute).
 
 ## Checks (`checks.py`)
 
@@ -376,8 +397,9 @@ What clears items without the user:
   rendering core, slots filled with the original numbers, labels and marks; Playwright's Chromium (with
   `--font-render-hinting=none`, `sqa-font` being unhinted) screenshots each piece at 3 px per pt, every piece's box
   a whole number of pixels so it starts on the pixel grid. The original: the piece's regions rendered by PyMuPDF at
-  the same scale, stacked as in the frame, the removed furniture and blank answer space painted white (until
-  figures are drawn, milestone 6, its line art and pictures are left out so text is compared alone).
+  the same scale, stacked as in the frame, the removed furniture and blank answer space painted white. The
+  original's line art (its text removed, grown by 2 px) is left out of the words' ink, so a label beside a line is
+  compared alone and its best shift is not spoilt by the line.
 - **Baselines in the browser**: browsers round a font's ascent and descent to whole pixels and snap the baseline
   (a 12 px run's baseline lands 10 px below its top, not 11.27), so `piece.js` measures each face and size's
   baseline once and places every run so its baseline is exactly where the layout model puts it.
@@ -394,7 +416,9 @@ What clears items without the user:
   MathJax's minus); a backstop, since the maths check compares characters exactly and outline characters are found
   as shapes inside the formula. Rotated formulas rely on the maths check alone.
 - **Pictures**: compared by image digest, not pixels.
-- **Figures**: a group is cleared when its drawing files passed their check and no figure flag fired.
+- **Figures**: a group is cleared when its drawing files passed their check, no label is far from its drawings, and
+  its drawing's ink matches the original's over the img box (ink at grey < 220: hairlines and a graph's grid come
+  out lighter or darker in each renderer).
 - **Re-set pieces**: the extraction was verified by the layout check; the re-setting is cleared when its invariants
   hold: every object's characters in the same order, line breaks kept except the re-broken lines, no new overlap,
   each object's gap to what is above it kept, slots moved with their lines, nothing moved into a figure. Only
@@ -453,6 +477,29 @@ stdout). *Measured*: by default MathJax 4 splits inline maths into several `<svg
 `output.linebreaks.inline` is set to false; sizes are read from the viewBox (thousandths of an em) times the run's
 size, not from the ex-based width attribute. Each result: whether it compiled, the error, the SVG, width, height and
 depth in pt, and the glyphs (character and position) for the maths check.
+
+**Looking like MathType** (the user, 2026-10-12: the renders differed most in spacing and sizing). *Measured* on the
+papers' formulas: the 2016+ papers set variables and upright letters in Times New Roman (Termes is its clone: kept),
+numbers in Trebuchet MS (428 digits against 118 in Times in the 2017+ formulas) and = + − × ⋅ ± ( ) [ ] in Symbol;
+scripts at 58-67% (TeX: 71%), subscripts lower, tighter spaces round relations and operators (TeX's 5/18 and 4/18 em),
+and no null delimiter space beside a fraction (TeX puts 0.12 em each side). So:
+- `tools/mathjax_glyphs.py` writes `tools/mathjax_glyphs.json`: the digits from `sqa-font`, the operators and
+  brackets from the installed Symbol, in MathJax's own font format; `mathcheck.mjs` puts them over Termes's in the
+  normal variant.
+- `tools/mathjax_style.json`: the script size multiplier, the operator spaces and the font parameters (sub1, sub2,
+  sup2, num1, denom1, denom2, sup_drop, scriptspace, nulldelimiterspace), fitted to the printed glyph positions (each
+  glyph's origin and size against MathJax's, by place in the structure) by coordinate search on the test set's
+  formulas; `MATHJAX_TUNE` replaces it while fitting. Per glyph pair the remaining error is mostly under 0.03 em; over
+  the whole course the mean error per glyph fell from 0.193 to 0.129 (x 0.086 to 0.060 em, y 0.028 to 0.019 em).
+  MathType's small fractions (66% parts) keep the full stacking: the denominator's baseline 0.82 em down (TeX's
+  `denom2` 0.345), fitted on the course's 52 formulas with one (a small fraction beside a full one failed the maths
+  check until then).
+- A product's dot is `\cdot` (spaced as MathType spaces it); a raised decimal point set tight is `{\cdot}`.
+- One style for every document: the re-set ones take the modern papers' look with the rest of their text.
+- Script sizes differ by paper (58% in 2015, 2017 and 2025, 61-67% elsewhere, more in old schemes' scaled working), so
+  a formula whose printed scripts are at least 0.015 off the fitted share carries its own (`ss`, `tex.script_scale`):
+  MathJax sets it for that formula, and the maths cache key holds it (`<size>/<ss>|<LaTeX>`). Text already keeps its
+  printed sizes (a run's `size`, the document's script share), so nothing changes there.
 
 ## Maths fallback (only with the user's go-ahead)
 

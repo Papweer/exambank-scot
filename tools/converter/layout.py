@@ -23,8 +23,9 @@ MATHS = {}      # maths_key -> {"w", "h", "d", "svg"}: the typeset formulas the 
 
 
 def maths_key(run, style):
-    """a formula's key in the maths cache: its size and LaTeX (maths.js builds the same)"""
-    return f"{size(run, style):.2f}|{run['tex']}"
+    """a formula's key in the maths cache: its size, its script share when it has its own, and its LaTeX (maths.js
+    builds the same)"""
+    return f"{size(run, style):.2f}" + (f"/{run['ss']:.2f}" if run.get("ss") else "") + f"|{run['tex']}"
 
 
 def metrics():

@@ -16,3 +16,10 @@ Problems found and left for later, so they are not forgotten. Remove an entry wh
   The one checked so far (modern 2015 P2 Q1) had lost the dependencies its unsplit parts carried and had the wrong
   kind and relationships for one part (fixed 2026-10-12). Each needs checking against its paper and scheme: marks,
   topic, kind, relationships, `depends_on` and `given`.
+
+## Converter
+
+- **Labels the papers print in the Symbol font come out in Trebuchet.** `sqa-font` has one glyph per character, and
+  for + and _ the Trebuchet one wins (the papers print them in Trebuchet more often in text). A figure label set in
+  Symbol ("+" and "−" by a cell's terminals, 2026 P2 Q6 and Q12) is therefore heavier than printed (word scores
+  0.66-0.91). A fix would give such runs Symbol's glyphs through a stylistic set, measured by the layout model too.

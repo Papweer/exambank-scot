@@ -12,8 +12,8 @@ their base and stacked, prescripts: ²³⁸₉₂U). Bracket pieces stacked at o
 Italic letters are variables; upright letters are \\mathrm (units, labels, function names); upright Greek (the Symbol
 font's) is \\mathrm{λ}; a gap of a word space between two operands keeps a space, a wider one \\quad.
 """
-import re, statistics, unicodedata
-from converter.maths import PIECES, drawn_surd, _under, segments, radicals
+import json, os, re, statistics, unicodedata
+from converter.maths import PIECES, FUNCTIONS, drawn_surd, _under, segments, radicals
 from converter.symbols import canon as _canon
 
 SYMBOL_TEX = {"×": r"\times", "→": r"\rightarrow", "←": r"\leftarrow", "≈": r"\approx", "≤": r"\le", "≥": r"\ge",
@@ -28,6 +28,9 @@ BRACKET = {"⎛": "(", "⎜": "(", "⎝": "(", "⎞": ")", "⎟": ")", "⎠": ")
            "⎥": "]", "⎦": "]", "⎧": "{", "⎨": "{", "⎩": "{", "⎫": "}", "⎬": "}", "⎭": "}", "⎪": None}
 LEFT, RIGHT = {"(": r"\left(", "[": r"\left[", "{": r"\left\{"}, {")": r"\right)", "]": r"\right]", "}": r"\right\}"}
 BAR_MAX = 1.5
+SCRIPT = json.load(open(os.path.join(os.path.dirname(__file__), "..", "mathjax_style.json")))["script"]   # MathJax's
+SCRIPT_KEEP = 0.015    # a formula whose printed scripts differ from SCRIPT by this much carries its own share (`ss`)
+TIGHT = 0.08           # em: a dash closer than this to both its neighbours joins them ("s–t"): no binary spacing
 
 
 def canon(c):
@@ -71,6 +74,20 @@ def latex(f, page, size):
     base = f["y"]
     expect = [(c, p, x, None if y is None else y - base) for c, p, x, y in expect]
     return tex.strip(), expect
+
+
+def script_scale(f, page):
+    """the share of the formula's size its scripts were printed at (MathType: 58% to 67% by paper), rounded to 0.01,
+    or None when it has no scripts or they are at MathJax's own share"""
+    by_n = {g["n"]: g for g in page["glyphs"]}
+    sizes = [by_n[n]["sz"] for n in f["glyphs"] if n in by_n and not by_n[n]["c"].isspace()]
+    if not sizes:
+        return None
+    small = [s for s in sizes if 0.4 * f["size"] <= s < 0.8 * f["size"]]    # (a tall bracket's size says nothing)
+    if not small:
+        return None
+    ss = round(statistics.median(small) / f["size"], 2)
+    return ss if abs(ss - SCRIPT) >= SCRIPT_KEEP else None
 
 
 def _block(gs, ds, path, expect, size):
@@ -188,8 +205,8 @@ def _line(items, path, expect, size):
             pending = {1: [], -1: []}
             continue
         prev = atoms[-1] if atoms else None
-        if prev is not None and prev["base"] is not None:
-            end = prev["base"]["bb"][2] if "bb" in prev["base"] else prev["base"]["x1"]
+        if prev is not None and prev["base"] is not None and prev["base"].get("c") not in BINARY:   # (an operator takes
+            end = prev["base"]["bb"][2] if "bb" in prev["base"] else prev["base"]["x1"]               # no scripts here)
             if it["bb"][0] - end <= 0.6 * it["sz"] or prev["post"][lv] or prev["post"][-lv]:
                 prev["post"][lv].append(it)
                 continue
@@ -203,18 +220,25 @@ def _line(items, path, expect, size):
     def flush():                                           # a word of three letters or more is text ("Accept")
         if upright_run:
             word = "".join(upright_run)
-            out.append((r"\text{" if len(word) >= 3 else r"\mathrm{") + word + "}")
+            out.append("\\" + word if word in FUNCTIONS else (r"\text{" if len(word) >= 3 else r"\mathrm{") + word + "}")
             upright_run.clear()
-    for a in atoms:
+    ends = [None if a["base"] is None else (a["base"]["bb"][0] if "bb" in a["base"] else a["base"]["x0"],
+                                            a["base"]["bb"][2] if "bb" in a["base"] else a["base"]["x1"]) for a in atoms]
+    def tight(n, em):                                      # set against what stands on both sides of it ("s–t")
+        return 0 < n < len(atoms) - 1 and ends[n - 1] and ends[n + 1] and \
+            ends[n][0] - ends[n - 1][1] < TIGHT * em and ends[n + 1][0] - ends[n][1] < TIGHT * em
+    for n, a in enumerate(atoms):
         b = a["base"]
         start = None if b is None else (b["bb"][0] if "bb" in b else b["x0"])
         c = b.get("c") if b is not None and "bb" in b else None
         if prev_end is not None and start is not None:      # spaces from the gaps
             gap = start - prev_end
             em = b["sz"] if "sz" in b else size
+            if a["pre"]:                                     # its prescripts stand before it: "+ ²₁H"
+                gap = min([start] + [g["bb"][0] for g in a["sup"] + a["sub"]]) - prev_end
             if gap > 1.0 * em:
                 flush(); out.append(r"\quad ")
-            elif gap > 0.22 * em and c not in BINARY and prev_c not in BINARY:
+            elif gap > 0.22 * em and c not in BINARY and prev_c not in BINARY and c is not None and prev_c is not None:
                 flush(); out.append(r"\ ")
         pre = ""
         if a["pre"] and (a["sup"] or a["sub"]):
@@ -234,10 +258,16 @@ def _line(items, path, expect, size):
             expect.append((canon(c), path, b["bb"][0], b["y"]))
             upright = c.isascii() and c.isalpha() and not _italic(b)
             post = _scripts(a["post"][1], a["post"][-1], path, expect)
-            if upright and not pre and not post:
+            if upright and not post:                         # (after its prescripts: ⁴₂He is {}^{4}_{2}\mathrm{He})
+                if pre:
+                    flush(); out.append(pre)
                 upright_run.append(c)
             elif upright:
                 flush(); out.append(pre + r"\mathrm{" + c + "}" + post)
+            elif c in "·∙⋅" and not pre and not post:                 # a product's dot, spaced as MathType spaces it;
+                flush(); out.append(r"{\cdot}" if tight(n, b["sz"]) else r"\cdot")    # a decimal point set tight
+            elif c in "-–−" and not pre and not post and tight(n, b["sz"]):
+                flush(); out.append(r"\text{" + c + "}" if c != "−" else "{-}")    # a dash joining two names, no binary minus
             else:
                 flush(); out.append(pre + _ch(b) + post)
             prev_c = c
@@ -246,6 +276,8 @@ def _line(items, path, expect, size):
         prev_c = None
         prev_end = max([b["bb"][2] if "bb" in b else b["x1"]] + [g["bb"][2] for g in a["post"][1] + a["post"][-1]])
     flush()
+    out = [t for k, t in enumerate(out) if not (t == r"\ " and any(                     # MathJax spaces a function name
+        0 <= m < len(out) and out[m][1:] in FUNCTIONS for m in (k - 1, k + 1)))]      # itself
     return _join(out)
 
 
