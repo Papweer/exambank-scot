@@ -295,8 +295,7 @@ the piece's original frame; how re-extraction recognises the objects a maintaine
   shows how the site's crops are cut from them, and the archived `convert_common.item_spec` assembled exactly the
   per-piece regions and label boxes the extraction needs.
 - **`courses/higher-physics/parts_meta/`**: per-part marks, topics, dependencies. The generator for split (A)-(D) sub-parts
-  (`parts_meta_split.py`) was removed with the conversion; its output is complete for every current paper but old Higher 2015 Q26 (b)(ii), whose (A)/(B) split has no
-  annotations (`check.py` reports it; the committed site data predates the split for it and modern 2015 P2 Q1). A new
+  (`parts_meta_split.py`) was removed with the conversion; its output is complete for every current paper. A new
   paper's split sub-parts will need annotating again once the new extraction exists.
 - **`tools/crops.py`** (`SvgRenderer`): renders a page region to SVG with real text in the merged web fonts, with
   whiteouts. Use it for figure drawings (`img` objects), leaving out the text that becomes text objects rather than
