@@ -1,6 +1,7 @@
 """Converter milestone 2 (docs/converter_plan.md): lines and scripts, chunks, runs, formulas held as placeholders,
 the layout model, sections, and the layout check on the test set."""
 import json, os
+import pytest
 from converter import lines, runs, maths, layout, sections, spec, checks
 from common import COURSE_DIR
 
@@ -118,6 +119,7 @@ def test_lines_join_at_the_step_and_split_at_anything_else():
     assert secs[0]["paras"][0]["runs"][1] == {"br": 1}
 
 
+@pytest.mark.slow
 def test_testset_layout():
     ids = [q["id"] for q in json.load(open(os.path.join(COURSE_DIR, "testset.json")))["questions"]]
     bad = {}

@@ -104,7 +104,9 @@ blocks (an automatic draft, a model pass, a judge) was dropped; its code and dat
 
 ## Tests
 ```
-cd tests && npm install && npm test          # the site in a headless browser, about a minute (BROWSER=firefox for Firefox)
+npm install && npx playwright install chromium   # once: the Node tools (pinned) and the browser
+.venv/bin/python -m pytest tools/tests           # converter units, a few seconds (--slow adds the whole test set)
+npm test                                         # the current site in a headless browser, about a minute
 ```
 The site test walks every
 view (filters, practice, part selection, the builder's drags and options, booklets, PDF exports)

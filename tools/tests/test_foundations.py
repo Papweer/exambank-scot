@@ -3,6 +3,7 @@
   .venv/bin/python -m pytest tools/tests          (the coverage test reads the cached pages: a first run is slow)
 """
 import json, os
+import pytest
 from converter import symbols, names, lines, spec, checks
 from converter.page import _settle_case
 from converter.furniture import _segments
@@ -51,6 +52,7 @@ def test_parse_id():
     assert spec.parse_id("old_higher_2015_p1_q26") == ("old_higher_2015_paper", 1, 26)
 
 
+@pytest.mark.slow
 def test_testset_coverage():
     ids = [q["id"] for q in json.load(open(os.path.join(COURSE_DIR, "testset.json")))["questions"]]
     bad = {}
