@@ -107,6 +107,10 @@ This replaces the earlier plan to convert questions into reflowing text blocks, 
   their schemes (Times New Roman) are re-set in `sqa-font` at the modern 11 pt in their original positions; the
   converter re-breaks only the lines the new font no longer fits (it can compute this exactly) and sets figure labels
   at a size that keeps their original width.
+- **Re-set papers lose their justification and move onto the modern grid.** Their justified paragraphs become ragged
+  right, keeping their breaks (the lines come out shorter, which is fine), and their numbers, labels and text move to
+  the modern papers' indents so a built paper lines up. The move is delicate: the converter reports the problems it
+  causes, and the user may reverse it.
 - **Re-set papers take the modern spacing.** Text re-set in `sqa-font` takes the modern line and paragraph spacing,
   and everything below a section that got shorter moves up by what it lost: each object keeps its original gap to
   whatever is above it and overlaps it horizontally, so nothing moves into a figure beside the text; part labels,
@@ -249,7 +253,7 @@ came from, in the piece's original frame; how re-extraction recognises the objec
   Its height comes from its lines.
   - A paragraph: `runs`, optional `align` (`l` default, `c`, `r`, `j`) and `hang` (the first line starts this far
     left of the others; a `tab` run jumps to the others' edge: bullets, numbered items).
-  - A run: `{"s": "…"}` with optional `b`, `i`, `u`, `sup`, `sub`, `size`; `{"tex": "…"}` with optional `size`
+  - A run: `{"s": "…"}` with optional `b`, `i`, `u`, `sup`, `sub`, `size`, `color` (black when absent); `{"tex": "…"}` with optional `size`
     (maths, LaTeX; chemistry can use mhchem's `\ce{}`); `{"lb": 1}` (a soft break: the line wrapped here, no
     character); `{"br": 1}` (a forced line break); `{"tab": 1}`; `{"ref": "<object id>"}` or
     `{"ref": "graph-paper"}` (a page reference the builder fills in: the page that object lands on, or a page of

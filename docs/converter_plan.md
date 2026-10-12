@@ -187,8 +187,8 @@ stage carries a fixed size or gap:
   38-segment path at [292.7, 360.0, 298.9, 368.3]); the formula fails with reason "outline character" and goes to the
   model fallback or review. Such a path is never made a figure.
 - **Runs** (`runs.py`): style from the flags, underline from a rule under the text, scripts from the row model, size
-  when it differs from the body size, colour when it is not black (white labels over pictures; the format gains a run
-  colour if the user agrees, see "Decisions"), the decimal point as printed (a raised full stop between digits
+  when it differs from the body size, colour when it is not black (white labels over pictures: the run's optional
+  `color`), the decimal point as printed (a raised full stop between digits
   becomes "·"), bullets told from decimal points by position.
 
 ### 5. Tables (`tables.py`; archived `typeset/layout.py`, `draft_figures.py`)
@@ -253,14 +253,17 @@ their own profile (see "Checks"); re-setting is then a deterministic transform:
    original width (no larger than the scaled size), anchored at the side their text was aligned to (left, centre or
    right of the original box);
 2. each paragraph's lines measured with the layout model; a line that no longer fits is re-broken (soft breaks only)
-   from that line until the breaks meet the stored ones again. Justified paragraphs: see "Decisions" (*measured*:
-   re-set lines come out about 9% shorter, median width ratio 0.90-0.92, none overflow);
+   from that line until the breaks meet the stored ones again. Justified paragraphs become ragged right (`align: l`)
+   with their stored breaks (*measured*: re-set lines come out about 9% shorter, median width ratio 0.90-0.92, none
+   overflow);
 3. the modern spacing: the modern papers' `lf` and `ps` for the Imprint papers; the 2015 paper and the modern schemes
    already have their modern spacing and keep it;
 4. compaction: each object keeps its original gap to whatever is above it and overlaps it horizontally, so everything
    below a shortened section moves up and nothing moves into a figure beside it; slots move with their line; table
    rows shrink with their text;
 5. Imprint variables made maths (stage 4 marks them), raised decimal points made "·".
+6. the Imprint papers moved onto the modern grid: question numbers, part labels and text columns at the modern
+   papers' indents (measured by the profile), every object shifted with the column it belongs to.
 The transform is checked by invariants (see "The comparison"); where they fail, the printed spacing is kept and the
 piece flagged.
 
@@ -436,7 +439,8 @@ audit"); the user is asked only at the end (stage 2 of the order of work) or whe
 6. **Figures and drawing files**: clustering, bands, labels, white text, the drawing files and their check. Done when
    coverage assigns every drawing item exactly once and the drawing files pass their check on all 30.
 7. **Re-setting**: `reset.py` for the Imprint papers, the 2015 paper and the schemes. Done when the invariants hold on
-   every re-set piece, or each failure names its cause.
+   every re-set piece, or each failure names its cause; the report lists every problem the move onto the modern grid
+   causes.
 8. **Review and audit**: the review pages, approvals, golden files; the audit of cleared items. Done when the audit
    finds no false clears; then the test set goes to the user (order of work, stage 2).
 
@@ -450,19 +454,13 @@ audit"); the user is asked only at the end (stage 2 of the order of work) or whe
 - Word schemes' irregular tables (rows over pages, merged cells): flagged rather than guessed.
 - Re-setting moving things wrongly: invariants, the printed spacing kept and the piece flagged when they fail.
 
-## Decisions for the user
+## Decided with the user (2026-10-12)
 
-1. **Justified Imprint text after re-setting.** Re-set in `sqa-font`, the old and revised papers' justified lines come
-   out about 9% short; fitting them to the column would roughly double the spaces (e.g. 36 pt spread over 12 spaces on
-   a 363 pt line). Suggested: they become ragged right (`align: l`) and keep their stored breaks, like the modern
-   papers. Alternatives: wide spaces, or re-filling the paragraphs (which changes many breaks).
-2. **White text.** White labels over dark pictures (a few figures) need a text colour. Suggested: runs gain an optional
-   `color`. Alternative: such labels stay in the drawing (not editable).
-3. **Text after inline maths.** MathJax sets most variables a little wider than the papers (median 0.22 pt, at most
-   about 1.75 pt), so the rest of such a line sits slightly right of where it was printed. Suggested: accept it (the
-   comparison allows for it). Alternative: store each inline formula's printed width so the text after it keeps its
-   place; a hidden metric of the kind the plan avoids.
-4. **Horizontal grid of the re-set papers.** The old and revised papers print their numbers, labels and text at other
-   indents than the modern ones (old 2008: number at 56.7 pt, part label 106.6, text 136.1; modern 2026: 66.5, 87.9,
-   110.6). Suggested: move them onto the modern grid when re-set, so every question in a built paper lines up.
-   Alternative: keep their own indents.
+1. **Justified Imprint text after re-setting** becomes ragged right (`align: l`) and keeps its stored breaks; its
+   lines come out shorter than printed (about 9%), which is fine.
+2. **Text colour**: runs gain an optional `color`, black when absent; white labels over pictures carry it.
+3. **Text after inline maths** may sit slightly right of where it was printed (median 0.22 pt, at most about 1.75 pt);
+   accepted, and the comparison allows for it.
+4. **The re-set papers move onto the modern grid** (number, label and text indents of the modern papers). A delicate
+   change: milestone 7 reports every problem it causes (overlaps, labels or figures pushed out of place, pieces
+   flagged) so the user can reverse it.
