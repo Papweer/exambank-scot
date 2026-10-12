@@ -519,11 +519,59 @@ clusters that touch, bands without text, graphs with many labels.
   from; sections and numbering; resources (data sheet, relationships sheet); pipeline parameters (`MIN_YEAR`, the
   marks column…).
 
+## Renderer and PDF
+
+One renderer draws every piece, the same way in Browse, Practice, the builder, the paper view, the editor and the PDF,
+from the objects alone. The converter's layout check uses the same layout model, so what it predicts is what the
+site draws.
+
+1. **Font metrics as data.** `sqa_font.py` also writes `site/fonts/sqa-font-metrics.json`: per style the units per
+   em, ascent, descent, each character's advance and the kerning pairs (27 KB, 9 KB gzipped).
+2. **A layout engine of our own** (`site/js/layout.js`, pure functions, no measuring in the DOM): text section →
+   lines → runs with their x positions and baselines, from the metrics. A line's width is its advances plus kerning
+   (scripts at their size); its pitch is `lf` × the largest size on it, more where a maths run is taller; a justified
+   line gets the word spacing that fits it to `w`. The renderer, the editor's line breaker and the PDF writer all use
+   it; it is tested in Node without a browser, and its results are checked against the converter's Python model on
+   the test set.
+3. **Maths typeset at build time.** `export_site.py` (through MathJax 4 under Node, as `tools/mathcheck.mjs`) writes
+   each question's formulas as SVG with their width, height and depth into the site question file (`maths`: one
+   entry per LaTeX and size, glyph shapes shared in one `defs` per question). The site shows them without loading
+   MathJax; the editor loads MathJax only to typeset LaTeX the user changes and stores the result the same way in the
+   local question. The content in the repository stays LaTeX only.
+4. **Piece HTML** (`site/js/piece.js`): a piece is a box of its width and height in `pt`, at print scale, every
+   object absolutely placed (`left`/`top` in pt, `rotate` about its top-left):
+   - text sections as one absolutely placed line per line (`white-space: pre`, `font-kerning: normal`, no ligatures,
+     word spacing set on justified lines); runs as spans (bold, italic, underline, scripts at the style's size and
+     offset); maths runs as inline SVG;
+   - `img` as lazily inlined SVG (as `svg.js` does now) or `<img>`; shapes as SVG;
+   - groups as boxes whose children use the group's frame; tables as cells placed from `cols`/`rows`, with one SVG
+     drawing exactly the rules listed;
+   - slots filled by the caller (number, label, marks, option letter) in `sqa-font`.
+   Screen size is one CSS zoom on the container (the A−/A+ setting). Every question is `sqa-font` at 11 pt, so the
+   per-paper text-height scaling (`fs`) goes.
+5. **Browse and Practice**: question files are fetched as cards and questions come into view (cached, neighbours
+   prefetched); a card's thumbnail is its first piece at small zoom, so local and edited questions show as they are
+   and no thumbnails are stored. A whole question is its stem and parts stacked without answer space (as the compact
+   view now); the marking scheme is its marking pieces.
+6. **Builder and paper view**: `blocks.js` makes one block per piece (stem, each part) instead of crops; numbers,
+   relabelled labels and marks come from slots, not from overlays painted over crops, and the page places the marks
+   column at its own `x`. `pages.js` paginates as now; a piece taller than the space left is split at a safe line (a
+   gap between objects, or between two lines of a text section). The marking-scheme column uses the marking pieces.
+7. **PDF** (pdf-lib stays): pages are drawn from the same models rather than scraped from the DOM. Text goes in with
+   the glyph positions the layout engine computed (TJ arrays carrying the kerning, the `sqa-font` files embedded).
+   Maths goes in as its SVG paths (a small converter for MathJax's SVG: paths, `use`, transforms, rectangles).
+   Drawings go in as vector PDF snippets cut from the original PDFs at build time (the same region and text removal
+   as their SVG, through `embedPdf`/`drawPage`), so figures print exactly as the papers printed them. Table rules
+   are lines. The builder's own pages (covers, instructions, answer grid) are copied from the DOM as now, in
+   `sqa-font`. The marking-scheme PDF lays the marking pieces out in the SQA table. The result is a vector PDF
+   (today's crops are rasterised).
+8. **Order of work**: the metrics file → the layout engine with its Node tests → the piece renderer on the test set
+   (a development page listing them) → Browse and Practice → the builder and pages → the PDF → the marking schemes →
+   the crop paths removed once every view draws pieces.
+
 ## Still to plan
 
-Before the renderer:
-- **Rendering and PDF**: the HTML structure of a piece, MathJax vendoring and when maths is typeset (build time or
-  in the browser), vector PDF output with kerning, Browse performance with questions fetched on demand.
+Before the renderer is wired into the site:
 - **Site data migration**: `questions.json` → per-course index and question files; `paper.json` 2 → 3; saved papers
   from localStorage to IndexedDB.
 

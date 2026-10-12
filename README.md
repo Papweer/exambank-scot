@@ -33,7 +33,7 @@ tools/              the pipeline (Python; needs the venv below); writes into the
   sqa_font.py         sqa-font, the one text font of the converted questions (run by export_site.py, or alone)
 site/               the website (static; no build step)
 tests/              headless-browser test of the site
-docs/               design notes and the plan for what is still to build
+docs/               design notes, the plan for what is still to build, known issues
 ```
 
 ## Website
