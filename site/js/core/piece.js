@@ -161,7 +161,8 @@ function renderImg(obj, opts) {
   el.className = "img";
   el.src = (opts.base || "") + obj.src;
   el.alt = "";
-  Object.assign(el.style, { position: "absolute", left: `${obj.x}px`, top: `${obj.y}px`, width: `${obj.w}px`, height: `${obj.h}px` });
+  Object.assign(el.style, { position: "absolute", left: `${obj.x}px`, top: `${obj.y}px`, width: `${obj.w}px`, height: `${obj.h}px`,
+                            zIndex: "0" });
   return el;
 }
 
@@ -179,5 +180,8 @@ export function renderPiece(piece, style, opts = {}) {
   el.className = "piece";
   Object.assign(el.style, { position: "relative", width: `${piece.w}px`, height: `${piece.h}px` });
   for (const obj of piece.objects) el.appendChild(renderObject(obj, style, opts));
+  // drawings under everything else (the papers print text over a figure's white shapes): text, slots and rules a layer
+  // up; groups, tables and cells get no z-index, so they make no layer of their own and their contents share this one
+  for (const child of el.querySelectorAll(".text, .slot, .rule")) child.style.zIndex = "1";
   return el;
 }

@@ -12,10 +12,7 @@ from converter import assemble, checks, layout, drawings
 DEV_DIR = os.path.join(COURSE_DIR, "review", "site")
 
 
-def maths_cache(q):
-    """{key: {"w", "h", "d", "svg"}} of the question's formulas, typeset by MathJax (tools/mathcheck.mjs); also put in
-    layout.MATHS, so the converter measures them as the site does"""
-    jobs = {}
+def _jobs(q, jobs):
     for key, style_key in (("pieces", "style"), ("ms", "ms_style")):
         for piece in q.get(key, {}).values():
             for o, _, _ in assemble.walk(piece["objects"]):
@@ -25,11 +22,23 @@ def maths_cache(q):
                             k = layout.maths_key(r, q[style_key])
                             jobs.setdefault(k, {"id": k, "tex": r["tex"], "size": layout.size(r, q[style_key]),
                                                 **({"script": r["ss"]} if r.get("ss") else {})})
+    return jobs
+
+
+def maths_cache(q, typeset=True):
+    """{key: {"w", "h", "d", "svg"}} of the question's formulas, typeset by MathJax (tools/mathcheck.mjs); also put in
+    layout.MATHS, so the converter measures them as the site does"""
+    jobs = _jobs(q, {})
+    if typeset:
+        _typeset(jobs)
+    return {k: layout.MATHS[k] for k in sorted(jobs) if k in layout.MATHS}
+
+
+def _typeset(jobs):
     res = checks.typeset([j for k, j in sorted(jobs.items()) if k not in layout.MATHS])
     for k, r in res.items():
         layout.MATHS[k] = {"w": round(r["w"], 3), "h": round(r["h"], 3), "d": round(r["d"], 3), "svg": r.get("svg", ""),
                            "ok": r["ok"]}
-    return {k: layout.MATHS[k] for k in sorted(jobs)}
 
 
 def figures_out(q):
@@ -46,15 +55,25 @@ def figures_out(q):
                     o["_check"] = check
 
 
-def dev(ids):
+def dev(ids, progress=None):
+    """every question assembled, then all their formulas typeset in one MathJax batch, then written"""
     os.makedirs(os.path.join(DEV_DIR, "q"), exist_ok=True)
-    paths = []
+    qs, jobs = [], {}
     for qid in ids:
         q = assemble.question(qid)
-        q["maths"] = maths_cache(q)
         figures_out(q)
-        path = os.path.join(DEV_DIR, "q", f"{qid}.json")
+        _jobs(q, jobs)
+        qs.append(q)
+        if progress:
+            progress(qid)
+    _typeset(jobs)
+    paths = []
+    for q in qs:
+        q["maths"] = maths_cache(q, typeset=False)
+        path = os.path.join(DEV_DIR, "q", f"{q['id']}.json")
         with open(path, "w") as fh:
             json.dump(q, fh, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
         paths.append(path)
+    if progress:
+        progress("typeset")
     return paths

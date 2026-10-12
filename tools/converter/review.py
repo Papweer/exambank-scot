@@ -64,6 +64,27 @@ def question_png(qid, side, mark=None, scale=2):
     return pymupdf.Pixmap(pymupdf.csRGB, w, out.shape[0], out.tobytes(), 0).tobytes("png"), mark_y
 
 
+QUESTION_LIST = os.path.join(REVIEW_DIR, "site", "questions.json")
+
+
+def question_list(ids):
+    """the questions the review page shows, with what it filters by (its exported files: export.dev) -> how many"""
+    import glob
+    have = {os.path.basename(p)[:-5] for p in glob.glob(os.path.join(REVIEW_DIR, "site", "q", "*.json"))}
+    old = {q["id"]: q for q in json.load(open(QUESTION_LIST))} if os.path.exists(QUESTION_LIST) else {}
+    for qid in ids:
+        if qid in have:
+            q = json.load(open(os.path.join(REVIEW_DIR, "site", "q", f"{qid}.json")))
+            old[qid] = {"id": qid, "type": q.get("type"), "marks": q.get("marks"), "paper": q["source"]["paper"],
+                        "ms": q["source"]["ms"], "reset": {s: bool(r["rebroken"] or r["shrunk"] or r["overlaps"])
+                                                           for s, r in q.get("_reset", {}).items()}}
+    items = sorted(old.values(), key=lambda q: q["id"])
+    os.makedirs(os.path.dirname(QUESTION_LIST), exist_ok=True)
+    with open(QUESTION_LIST, "w") as fh:
+        json.dump(items, fh, separators=(",", ":"))
+    return len(items)
+
+
 def save_report(qid, name, data):
     os.makedirs(REVIEW_DIR, exist_ok=True)
     path = os.path.join(REVIEW_DIR, f"{qid}.{name}.json")

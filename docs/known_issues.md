@@ -23,3 +23,9 @@ Problems found and left for later, so they are not forgotten. Remove an entry wh
   for + and _ the Trebuchet one wins (the papers print them in Trebuchet more often in text). A figure label set in
   Symbol ("+" and "−" by a cell's terminals, 2026 P2 Q6 and Q12) is therefore heavier than printed (word scores
   0.66-0.91). A fix would give such runs Symbol's glyphs through a stylistic set, measured by the layout model too.
+- **A paragraph split at a scheme's mark.** In old Higher 2008 Q22 (b)(iii) the scheme's "moving back down slope forces
+  are in opposite / directions or friction has changed direction" is read as two text objects (the "1" beside the
+  second line starts a new section), so re-setting cannot re-flow it and leaves "opposite" alone on a line. Sections
+  should continue across a mark that stands beside a line.
+- **An old scheme's repeated page heading is kept as text.** "2008 Physics – Higher" at the top of a scheme's later
+  pages appears in the converted piece (the column headings beside it are removed).

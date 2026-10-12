@@ -6,7 +6,7 @@
   drawing spread over two pieces), unnamed glyphs, totals that differ from the question's marks, and content on the
   question's pages that lies in no question at all (an index error).
 """
-import json, os, statistics, subprocess
+import json, os, re, statistics, subprocess
 from collections import Counter
 import catalogue
 from common import load_index, ROOT
@@ -407,3 +407,29 @@ def structure(spec, q=None, with_files=True):
         if no_row and spec["ms_pieces"]:
             bad.append("parts: no marking row for " + ", ".join(no_row))
     return {"bad": bad, "ok": not bad}
+
+
+def reset(spec):
+    """the re-setting's invariants (docs/converter_plan.md, "The comparison", re-set pieces): every object keeps its
+    characters in order, no objects overlap that did not, the pieces stay in their order -> {"ok", "bad", "rebroken",
+    "shrunk"}"""
+    from converter import assemble
+    q0, q1 = assemble.question(spec["id"], resetting=False), assemble.question(spec["id"])
+    bad = []
+    chars = lambda o: re.sub(r"\s", "", "".join(r.get("s", "") or r.get("tex", "") or "" for p in o.get("paras", [])
+                                                for r in p["runs"]))
+    for key in ("pieces", "ms"):
+        for name, piece in q0[key].items():
+            before = {o["id"]: o for o, _, _ in assemble.walk(piece["objects"])}
+            after = {o["id"]: o for o, _, _ in assemble.walk(q1[key][name]["objects"])}
+            if set(before) != set(after):
+                bad.append(f"{key} {name}: objects differ")
+            for oid, o in before.items():
+                if oid in after and chars(o) != chars(after[oid]):
+                    bad.append(f"{key} {name} {oid}: characters changed")
+    rep = q1.get("_reset", {})
+    for side, r in rep.items():
+        for a, b in r["overlaps"]:
+            bad.append(f"{side}: {a} and {b} overlap after re-setting")
+    return {"ok": not bad, "bad": bad, "rebroken": sum(len(r["rebroken"]) for r in rep.values()),
+            "shrunk": sum(len(r["shrunk"]) for r in rep.values())}

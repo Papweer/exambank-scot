@@ -16,6 +16,9 @@ Stages so far (milestone 1):
   maths-model  formulas failing the maths check, sent to the model (costs tokens: only with the user's go-ahead)
   maths-review  the formula review list for tools/devsite/review/maths.html (originals beside their renders)
   structure  (milestone 5) options, tables, slots and parts as assembled
+  reset      (milestone 7) the re-set documents' invariants (characters kept in order, no new overlaps)
+  questions  the development export of the questions and the list tools/devsite/review/questions.html shows (each whole
+             question beside its original)
 """
 import argparse, json, os, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -147,7 +150,7 @@ def main():
     ap.add_argument("--testset", action="store_true")
     ap.add_argument("--all", action="store_true")
     ap.add_argument("--failed", action="store_true")
-    ap.add_argument("--stage", default="coverage", choices=["names", "coverage", "images", "layout", "compare", "maths", "maths-model", "maths-review", "structure"])
+    ap.add_argument("--stage", default="coverage", choices=["names", "coverage", "images", "layout", "compare", "maths", "maths-model", "maths-review", "structure", "reset", "questions"])
     ap.add_argument("--force", action="store_true")
     args = ap.parse_args()
     t = time.time()
@@ -178,6 +181,25 @@ def main():
             bad += not r["ok"]
             print(f"{'ok ' if r['ok'] else 'BAD'} {qid:28} " + "; ".join(r["bad"])[:200])
         print(f"\n{len(ids) - bad}/{len(ids)} questions pass the structure check")
+    elif args.stage == "reset":
+        bad, n_rb, n_sh = 0, 0, 0
+        tick = Progress("reset", len(ids))
+        for qid in ids:
+            r = checks.reset(spec.spec(qid))
+            review.save_report(qid, "reset", r)
+            tick(qid)
+            bad += not r["ok"]; n_rb += r["rebroken"]; n_sh += r["shrunk"]
+            print(f"{'ok ' if r['ok'] else 'BAD'} {qid:28} " + (f"{r['rebroken']} re-broken, {r['shrunk']} labels smaller " if r["rebroken"] or r["shrunk"] else "")
+                  + "; ".join(r["bad"])[:200])
+        print(f"\n{len(ids) - bad}/{len(ids)} questions keep the re-setting's invariants; {n_rb} paragraphs re-broken, "
+              f"{n_sh} labels set smaller")
+    elif args.stage == "questions":
+        from converter import export
+        export.dev(ids, Progress("questions", len(ids) + 1))
+        n = review.question_list(ids)
+        print(f"{n} questions listed; open http://127.0.0.1:8770/tools/devsite/review/questions.html "
+              f"(with .venv/bin/python tools/serve.py running)")
+        bad = 0
     elif args.stage == "maths-review":
         items = review.maths_list(ids, Progress("maths-review", len(ids) + 1))
         print(f"{len(items)} formulas listed; open http://127.0.0.1:8770/tools/devsite/review/maths.html "

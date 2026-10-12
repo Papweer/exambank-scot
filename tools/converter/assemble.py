@@ -18,7 +18,7 @@ from converter.page import pages
 from converter.furniture import slots
 from converter.profile import profile, text as text_profile
 from converter.sections import sections, style_of, fit, piece_items
-from converter import tables, options, figures, drawings
+from converter import tables, options, figures, drawings, reset
 from converter import runs as runs_mod
 from converter.spec import spec as make_spec
 from common import COURSE
@@ -248,7 +248,7 @@ def _piece(side, src, piece, secs, sls, style, qnum=None, mcq=False):
     return {"w": R(w or 0.0), "h": R(bottom), "source": source, "objects": objects, "_drawn": drawn}
 
 
-def question(qid):
+def question(qid, resetting=True):
     sp = make_spec(qid)
     _fig_count[0], _qid[0] = 0, qid
     secs = sections(sp)
@@ -300,6 +300,8 @@ def question(qid):
     for key in ("pieces", "ms"):
         for piece in out[key].values():
             number(piece["objects"])
+    if resetting:                                         # (the documents not in Trebuchet 2010)
+        out["_reset"] = {side: reset.reset(out, side) for side in ("paper", "ms")}
     return out
 
 

@@ -1,0 +1,241 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Question review</title>
+<!-- Each whole question beside its original, to check by eye (docs/converter_plan.md, "Review pages").
+     Build the list:  .venv/bin/python tools/convert.py --all --stage questions     (or --testset, or ids)
+     Serve:           .venv/bin/python tools/serve.py      then open /tools/devsite/review/questions.html
+     The original is the server's render of the question's regions (/api/original); the converted question is drawn
+     by the site's rendering core (site/js/core/piece.js), every piece stacked in order. Verdicts go to
+     courses/<course>/review.json ("question"). Keys (shown on the page, ? hides them): j / k next / previous question,
+     s paper / scheme, o OK and next, w wrong (type a note, Enter saves and goes on, Esc leaves it), u clear,
+     / search, n "not yet" only, + / − zoom. -->
+<style>
+  @font-face { font-family: "sqa-font"; src: url("/site/fonts/sqa-font-Regular.ttf"); font-weight: normal; font-style: normal; }
+  @font-face { font-family: "sqa-font"; src: url("/site/fonts/sqa-font-Bold.ttf"); font-weight: bold; font-style: normal; }
+  @font-face { font-family: "sqa-font"; src: url("/site/fonts/sqa-font-Italic.ttf"); font-weight: normal; font-style: italic; }
+  @font-face { font-family: "sqa-font"; src: url("/site/fonts/sqa-font-BoldItalic.ttf"); font-weight: bold; font-style: italic; }
+  :root { --ink: #1d1d1f; --muted: #6e6e73; --line: #d2d2d7; --bg: #f5f5f7; --card: #fff; --ok: #1f7a3f; --bad: #b3261e;
+          --focus: #0b63ce; color-scheme: light; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.4 system-ui, sans-serif; }
+  header { position: sticky; top: 0; z-index: 3; background: var(--card); border-bottom: 1px solid var(--line);
+           padding: 10px 16px; display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; }
+  header h1 { font-size: 16px; margin: 0 8px 0 0; }
+  header label { color: var(--muted); font-size: 13px; }
+  select, input[type=search] { font: inherit; padding: 4px 6px; border: 1px solid var(--line); border-radius: 6px; background: #fff; }
+  .counts { margin-left: auto; color: var(--muted); font-size: 13px; }
+  .counts b { color: var(--ink); }
+  .keys { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 4px 14px; color: var(--muted); font-size: 12px; }
+  .keys kbd { font: 11px ui-monospace, monospace; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px;
+              padding: 0 4px; background: #fafafa; color: var(--ink); }
+  .layout { display: grid; grid-template-columns: 220px 1fr; min-height: calc(100vh - 100px); }
+  aside { border-right: 1px solid var(--line); background: var(--card); overflow-y: auto; max-height: calc(100vh - 100px);
+          position: sticky; top: 100px; }
+  aside button { display: flex; justify-content: space-between; gap: 6px; width: 100%; border: 0; background: none;
+                 font: 13px/1.3 system-ui, sans-serif; text-align: left; padding: 5px 12px; cursor: pointer; color: var(--ink); }
+  aside button:hover { background: #f0f0f3; }
+  aside button.sel { background: #e8f0fe; }
+  aside button .st { width: 10px; height: 10px; border-radius: 50%; flex: none; margin-top: 3px; border: 1px solid var(--line); }
+  aside button .st.ok { background: var(--ok); border-color: var(--ok); }
+  aside button .st.wrong { background: var(--bad); border-color: var(--bad); }
+  main { padding: 16px; display: grid; gap: 12px; align-content: start; }
+  .bar { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
+  .bar .q { font-weight: 600; font-size: 15px; }
+  .bar .meta { color: var(--muted); font-size: 13px; }
+  .bar button { font: inherit; padding: 3px 10px; border-radius: 6px; border: 1px solid var(--line); background: #fff; cursor: pointer; }
+  .bar button[aria-pressed=true] { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .bar button.okb[aria-pressed=true] { background: var(--ok); border-color: var(--ok); }
+  .bar button.badb[aria-pressed=true] { background: var(--bad); border-color: var(--bad); }
+  .bar input { flex: 1; min-width: 200px; font: inherit; font-size: 13px; padding: 3px 6px; border: 1px solid var(--line); border-radius: 6px; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: start; }
+  .pane { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 10px; overflow-x: auto; }
+  .pane > span { display: block; font-size: 11px; color: var(--muted); margin-bottom: 6px; }
+  .orig img { display: block; }
+  .conv .stack { transform-origin: 0 0; }
+  .conv .piece { background: #fff; overflow: visible; margin-bottom: 6px; }
+  .ph, .maths.missing { background: rgba(255, 80, 80, 0.25); }
+  .note { color: var(--muted); }
+  .saved { color: var(--muted); font-size: 12px; }
+</style>
+<header>
+  <h1>Question review</h1>
+  <label>Paper <select id="era"><option value="">all</option><option>modern</option><option>revised</option><option>old</option></select></label>
+  <label>Re-set <select id="reset"><option value="">all</option><option value="yes">changed by re-setting</option></select></label>
+  <label>Verdict <select id="state"><option value="">all</option><option value="none">not yet</option><option value="ok">ok</option><option value="wrong">wrong</option></select></label>
+  <label>Zoom <select id="zoom"><option>1</option><option selected>1.5</option><option>2</option></select></label>
+  <input id="find" type="search" placeholder="question id…">
+  <span class="counts" id="counts"></span>
+  <div class="keys" id="keys">
+    <span><kbd>j</kbd>/<kbd>k</kbd> next / previous</span>
+    <span><kbd>s</kbd> paper / scheme</span>
+    <span><kbd>o</kbd> OK, next</span>
+    <span><kbd>w</kbd> wrong, then note + <kbd>Enter</kbd></span>
+    <span><kbd>Esc</kbd> leave the note</span>
+    <span><kbd>u</kbd> clear</span>
+    <span><kbd>/</kbd> search</span>
+    <span><kbd>n</kbd> not yet only</span>
+    <span><kbd>+</kbd>/<kbd>−</kbd> zoom</span>
+    <span><kbd>?</kbd> hide these</span>
+  </div>
+</header>
+<div class="layout">
+  <aside id="list"></aside>
+  <main id="main"><p class="note">Loading…</p></main>
+</div>
+<script type="module">
+import { loadMetrics } from "/site/js/core/fontmetrics.js";
+import { renderPiece } from "/site/js/core/piece.js";
+import { addMaths } from "/site/js/core/maths.js";
+const course = new URLSearchParams(location.search).get("course") || "higher-physics";
+const base = `/courses/${course}/review/site/`;
+const $ = id => document.getElementById(id);
+let items = [], verdicts = {}, shown = [], cur = 0, side = "paper", data = null;
+const SCALE = 2;                                         // px per pt of the server's originals
+
+const natural = id => id.replace(/\d+/g, d => d.padStart(4, "0"));
+
+async function load() {
+  await loadMetrics("/site/fonts/sqa-font-metrics.json");
+  for (const face of ["normal", "bold"]) for (const style of ["normal", "italic"]) await document.fonts.load(`${style} ${face} 11px "sqa-font"`);
+  items = (await (await fetch(base + "questions.json")).json()).sort((a, b) => natural(a.id) < natural(b.id) ? -1 : 1);
+  const r = await fetch(`/courses/${course}/review.json`);
+  verdicts = r.ok ? ((await r.json()).question || {}) : {};
+  const want = location.hash.slice(1);
+  filter(want);
+}
+
+const key = (it, s) => `${it.id}:${s}`;
+
+function filter(want) {
+  const era = $("era").value, reset = $("reset").value, state = $("state").value, q = $("find").value.trim().toLowerCase();
+  shown = items.filter(it => (!era || it.id.startsWith(era + "_")) && (!reset || it.reset?.paper || it.reset?.ms)
+    && (!state || ["paper", "ms"].some(s => state === "none" ? !verdicts[key(it, s)] : verdicts[key(it, s)]?.status === state))
+    && (!q || it.id.includes(q)));
+  cur = Math.max(0, shown.findIndex(it => it.id === want));
+  list(); show();
+}
+
+function list() {
+  const el = $("list");
+  el.innerHTML = "";
+  shown.forEach((it, k) => {
+    const b = document.createElement("button");
+    const st = s => verdicts[key(it, s)]?.status || "";
+    b.innerHTML = `<span>${it.id.replace(/_/g, " ")}</span><span style="display:flex;gap:3px"><span class="st ${st("paper")}" title="paper"></span><span class="st ${st("ms")}" title="scheme"></span></span>`;
+    if (k === cur) b.className = "sel";
+    b.onclick = () => { cur = k; list(); show(); };
+    el.appendChild(b);
+  });
+  el.querySelector(".sel")?.scrollIntoView({ block: "nearest" });
+  const done = items.reduce((n, it) => n + ["paper", "ms"].filter(s => verdicts[key(it, s)]).length, 0);
+  const wrong = items.reduce((n, it) => n + ["paper", "ms"].filter(s => verdicts[key(it, s)]?.status === "wrong").length, 0);
+  $("counts").innerHTML = `<b>${shown.length}</b> shown · ${done}/${items.length * 2} sides checked · <b>${wrong}</b> wrong`;
+}
+
+async function show() {
+  const it = shown[cur];
+  const main = $("main");
+  if (!it) { main.innerHTML = `<p class="note">No questions match.</p>`; return; }
+  history.replaceState(null, "", "#" + it.id);
+  const z = Number($("zoom").value);
+  const v = verdicts[key(it, side)];
+  main.innerHTML = `<div class="bar"><span class="q">${it.id}</span>
+      <span class="meta">${it.type === "mcq" ? "multiple choice" : "written"}${it.marks ? ` · ${it.marks} marks` : ""}${it.reset?.[side] ? " · changed by re-setting" : ""}</span>
+      <button id="bp" aria-pressed="${side === "paper"}">Paper</button><button id="bm" aria-pressed="${side === "ms"}">Scheme</button>
+      <button class="okb" aria-pressed="${v?.status === "ok"}">OK</button><button class="badb" aria-pressed="${v?.status === "wrong"}">Wrong</button>
+      <input id="note" placeholder="note (what is wrong)" value="${escape(v?.note || "")}"><span class="saved" id="saved"></span></div>
+    <div class="pair"><div class="pane orig"><span>original</span><div id="o"><p class="note">loading…</p></div></div>
+      <div class="pane conv"><span>converted</span><div id="c"><p class="note">loading…</p></div></div></div>`;
+  $("bp").onclick = () => { side = "paper"; show(); };
+  $("bm").onclick = () => { side = "ms"; show(); };
+  main.querySelector(".okb").onclick = () => verdict(v?.status === "ok" ? "" : "ok");
+  main.querySelector(".badb").onclick = () => verdict(v?.status === "wrong" ? "" : "wrong");
+  const note = $("note");
+  note.onkeydown = e => {
+    if (e.key === "Enter") { verdict("wrong").then(() => move(1)); note.blur(); }
+    else if (e.key === "Escape") note.blur();
+    e.stopPropagation();
+  };
+  const want = it.id, wantSide = side;
+  const [res, json] = await Promise.all([fetch(`/api/original/${course}/${it.id}/${side}`),
+                                         data?.id === it.id ? data : fetch(`${base}q/${it.id}.json`).then(r => r.json())]);
+  if (shown[cur]?.id !== want || side !== wantSide) return;
+  data = json;
+  const o = $("o");
+  if (res.ok) {
+    const img = new Image();
+    img.src = URL.createObjectURL(await res.blob());
+    await img.decode();
+    img.style.width = `${img.naturalWidth / SCALE * z}px`;
+    o.innerHTML = ""; o.appendChild(img);
+  } else o.innerHTML = `<p class="note">${side === "ms" ? "No marking pieces (multiple choice: the answer only)." : "Not found."}</p>`;
+  const c = $("c");
+  c.innerHTML = "";
+  addMaths(data.maths);
+  const [pieces, style] = side === "paper" ? [data.pieces, data.style] : [data.ms, data.ms_style];
+  const stack = document.createElement("div");
+  stack.className = "stack";
+  let w = 0, h = 0;
+  const order = ["stem", ...(data.parts || []).map(p => p.label)];        // the question's order (the export sorts keys)
+  const rank = k => { const i = order.indexOf(k); return i < 0 ? order.length : i; };
+  for (const [, piece] of Object.entries(pieces || {}).sort((a, b) => rank(a[0]) - rank(b[0]) || (a[0] < b[0] ? -1 : 1))) {
+    const el = renderPiece(piece, style, { fill: true, base });
+    el.style.width = `${Math.ceil(piece.w)}px`;
+    el.style.height = `${Math.ceil(piece.h)}px`;
+    stack.appendChild(el);
+    w = Math.max(w, piece.w); h += piece.h + 6;
+  }
+  if (!stack.children.length) { c.innerHTML = `<p class="note">Nothing on this side.</p>`; return; }
+  stack.style.transform = `scale(${z})`;
+  const box = document.createElement("div");
+  Object.assign(box.style, { width: `${w * z}px`, height: `${h * z}px` });
+  box.appendChild(stack);
+  c.appendChild(box);
+}
+
+function escape(s) { return String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]); }
+
+async function verdict(status) {
+  const it = shown[cur];
+  const note = $("note")?.value || "";
+  const res = await fetch(`/api/review/${course}`, { method: "POST", headers: { "content-type": "application/json" },
+    body: JSON.stringify({ kind: "question", key: key(it, side), status, note }) });
+  if (!res.ok) { $("saved").textContent = "not saved: is tools/serve.py running?"; return; }
+  if (status) verdicts[key(it, side)] = { status, note }; else delete verdicts[key(it, side)];
+  list();
+  const v = verdicts[key(it, side)];
+  document.querySelector(".okb")?.setAttribute("aria-pressed", v?.status === "ok");
+  document.querySelector(".badb")?.setAttribute("aria-pressed", v?.status === "wrong");
+  $("saved").textContent = "saved";
+}
+
+function move(d) {
+  const k = Math.max(0, Math.min(shown.length - 1, cur + d));
+  if (k !== cur) { cur = k; list(); show(); window.scrollTo(0, 0); }
+}
+
+function setZoom(d) {
+  const z = $("zoom"), k = Math.max(0, Math.min(z.options.length - 1, z.selectedIndex + d));
+  if (k !== z.selectedIndex) { z.selectedIndex = k; show(); }
+}
+
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape" && (e.target.tagName === "INPUT" || e.target.tagName === "SELECT")) { e.target.blur(); return; }
+  if (e.target.tagName === "INPUT" || e.target.tagName === "SELECT" || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key === "j" || e.key === "ArrowDown") { move(1); e.preventDefault(); }
+  else if (e.key === "k" || e.key === "ArrowUp") { move(-1); e.preventDefault(); }
+  else if (e.key === "s") { side = side === "paper" ? "ms" : "paper"; show(); }
+  else if (e.key === "o") verdict("ok").then(() => move(1));
+  else if (e.key === "w") verdict("wrong").then(() => $("note")?.focus());
+  else if (e.key === "u") verdict("");
+  else if (e.key === "/") { $("find").focus(); e.preventDefault(); }
+  else if (e.key === "n") { $("state").value = $("state").value === "none" ? "" : "none"; filter(shown[cur]?.id); }
+  else if (e.key === "+" || e.key === "=") setZoom(1);
+  else if (e.key === "-") setZoom(-1);
+  else if (e.key === "?") $("keys").hidden = !$("keys").hidden;
+});
+for (const id of ["era", "reset", "state"]) $(id).onchange = () => filter(shown[cur]?.id);
+$("zoom").onchange = show;
+$("find").oninput = () => filter(shown[cur]?.id);
+load();
+</script>
