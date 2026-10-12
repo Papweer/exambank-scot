@@ -1,6 +1,6 @@
 """Converter milestone 1 (docs/converter_plan.md): glyph names, rows, furniture rules, coverage of the test set.
 
-  .venv/bin/python -m pytest tests/converter          (the coverage test reads the cached pages: a first run is slow)
+  .venv/bin/python -m pytest tools/tests          (the coverage test reads the cached pages: a first run is slow)
 """
 import json, os
 from converter import symbols, names, lines, spec, checks
