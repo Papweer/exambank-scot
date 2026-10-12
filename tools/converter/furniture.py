@@ -25,6 +25,7 @@ FIXED = [re.compile(p) for p in (r"^spaceforworkingandanswer", r"\(continued\)",
 MARGIN_WORDS = {"do", "not", "write", "in", "this", "margin"}          # "DO NOT WRITE IN THIS MARGIN", upper case only
 HEADER_WORDS = {"question", "expected", "response", "max", "mark", "marks", "additional", "guidance", "sample", "answer",
                 "and", "allocation", "notes", "inner", "outer", "margin", "commentary"}   # marking tables' column titles
+CONNECTIVES = {"and"}                 # header words that make no header alone
 LABELISH = re.compile(r"^(\d{1,2}\.?|\((?:[a-z]|[ivx]+|[A-D])\)|[a-z]|[ivx]+)$")
 TOTAL = re.compile(r"^\((\d{1,2})\)$")
 REPEATS = 3
@@ -100,8 +101,10 @@ def furniture(src):
                 reason = "fixed phrase"                   # the second line of a bracketed phrase
             elif seen_rows[_row_key(row)] >= REPEATS and _in_bands(b, pg):
                 reason = "repeated"
-            elif not is_paper and t[:1].isupper() and all(lines.text(w).lower().strip(".:") in HEADER_WORDS for w in ws):
-                reason = "header"                         # a marking table's column titles, repeated per table
+            elif not is_paper and t[:1].isupper() and all(lines.text(w).lower().strip(".:") in HEADER_WORDS for w in ws) \
+                    and any(lines.text(w).lower().strip(".:") not in CONNECTIVES for w in ws):
+                reason = "header"                         # a marking table's column titles, repeated per table (a lone
+                                                          # "AND" between two answers is no title)
             if reason:
                 for g in row:
                     mark[g["n"]] = reason

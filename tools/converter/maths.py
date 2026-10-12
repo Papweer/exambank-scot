@@ -475,9 +475,13 @@ def formulas(glyphs, drawings, body, widest, size, has_char=lambda c: True, wher
                 k += 1
             while last > i and ln[last]["c"] in ".,;:" and (last + 1 == len(ln) or ln[last + 1]["c"].isspace()):
                 last -= 1                                        # a sentence's full stop is not the formula's
+            def reaches(a, b):                            # MathType's spacing, as the growth to the right allows
+                room = widest + (OPERATOR_ROOM if a["c"] in BINARY_OPS or b["c"] in BINARY_OPS else 0.0)
+                return lines.along(b)[0] - lines.along(a)[1] <= room * max(a["sz"], b["sz"])
             while i > 0 and out and out[-1] is ln[i - 1] and (_in_number(ln[i - 1], ln[i]) or _base_of(ln[i - 1], ln[i])
                                                                or (kinds[i - 1] == "between" and not ln[i - 1]["c"].isspace()
-                                                                   and ln[i - 1]["c"] not in ".,;:" and _touch(ln[i - 1], ln[i]))):
+                                                                   and ln[i - 1]["c"] not in ".,;:" and (_touch(ln[i - 1], ln[i])
+                                                                   or (_mathtype(ln[i]) and reaches(ln[i - 1], ln[i]))))):
                 i -= 1; out.pop()                                # never start inside a number ("0" + ".159"), nor after
                                                                  # the base of a script, nor after a sign or bracket set
                                                                  # against it (MathType's "−9.8", "(2×")
@@ -539,6 +543,12 @@ def formulas(glyphs, drawings, body, widest, size, has_char=lambda c: True, wher
                 out.append(end_bracket); last += 1
             i = last + 1
     return out, found
+
+
+def _mathtype(g):
+    """a glyph in a MathType face (no space glyphs between its formula's glyphs: what stands next to it with no space
+    glyph between, within MathType's spacing, is the formula's: "3.33×10⁻⁶ × sin 24.0")"""
+    return family(g["f"]) in MATHS_ONLY or family(g["f"]) == "symbol" or g["f"].startswith("CIDFont")
 
 
 def _touch(a, b):

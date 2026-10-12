@@ -13,8 +13,10 @@ paper, the schemes) moved onto the modern look, deterministically.
     4. compaction: each object keeps its printed gap to the nearest object above it that overlaps it horizontally,
        so everything under shortened text moves up; a slot moves with the line of the text it stands beside; a table's
        rows grow or shrink with their cells' text.
-  The report: {"rebroken": [paragraph ids], "shrunk": [label ids], "overlaps": [(id, id)]} -- `overlaps` lists objects
-  that overlap after re-setting and did not before (the invariant checks.reset holds).
+    5. the Imprint papers onto the modern grid: each level's text column (after the number, a part label, a sub-part
+       label…) at the modern papers' place (GRID), labels with their level, other objects with the column they start in.
+  The report: {"rebroken": [paragraph ids], "shrunk": [label ids], "overlaps": [(id, id)], "grid": {level: shift}} --
+  `overlaps` lists objects that overlap after re-setting and did not before (the invariant checks.reset holds).
 """
 import re
 from converter import layout
@@ -390,6 +392,52 @@ def _overlaps(objs, heights, report):
                 report["overlaps"].append((a.get("id"), b.get("id")))
 
 
+GRID = {"num": 25.0, "part": 50.0, "sub": 79.0, "subsub": 101.0}   # pt in the frame: where the modern papers' text
+                                                                    # starts after a question number, a part label…
+LEVELS = (("part", re.compile(r"^\([a-h]\)$")), ("sub", re.compile(r"^\([ivx]+\)$")), ("subsub", re.compile(r"^\([A-D]\)$")))
+
+
+def _level(slot):
+    if slot["k"] == "num":
+        return "num"
+    t = slot.get("_fill", {}).get("s", "")
+    return next((lv for lv, rx in LEVELS if rx.match(t)), None)
+
+
+def _grid(q, key):
+    """the Imprint papers onto the modern grid: each level's text column shifted to the modern papers' (GRID); a
+    label moves with its level's text, everything else with the column it starts in -> {level: shift}"""
+    import statistics
+    own = {}
+    for piece in q[key].values():
+        objs = piece["objects"]
+        for sl in (o for o in objs if o["t"] == "slot"):
+            lv = _level(sl)
+            beside = [o for o in objs if o["t"] in ("text", "slot") and abs(o["y"] - sl["y"]) < 3 and o["x"] > sl["x"]]
+            nxt = min(beside, key=lambda o: o["x"], default=None)      # its text: the next thing on its line (not
+            if lv and nxt is not None and nxt["t"] == "text":          # "(a)" followed by "(i)")
+                own.setdefault(lv, []).append(nxt["x"])
+    cols = sorted((statistics.median(v), lv) for lv, v in own.items())
+    if not cols:
+        return {}
+    shift = {lv: round(GRID[lv] - x, 2) for x, lv in cols}
+    def of(x):                                            # the column an object starts in: the last text edge at or
+        s = shift[cols[0][1]]                            # before it (to a point)
+        for cx, lv in cols:
+            if x >= cx - 1.0:
+                s = shift[lv]
+        return s
+    for piece in q[key].values():
+        for o in piece["objects"]:
+            d = shift.get(_level(o)) if o["t"] == "slot" and _level(o) else (None if o["t"] == "slot" else of(o["x"]))
+            if d is None and o["t"] == "slot":
+                continue                                  # (marks stay at the frame's right edge)
+            o["x"] = round(o["x"] + d, 2)
+            if "from" in o:
+                o["from"] = [round(o["from"][0] + d, 2), o["from"][1], round(o["from"][2] + d, 2), o["from"][3]]
+    return shift
+
+
 def reset(q, side):
     key, skey = ("pieces", "style") if side == "paper" else ("ms", "ms_style")
     src = q["source"]["paper" if side == "paper" else "ms"]
@@ -399,6 +447,8 @@ def reset(q, side):
     old = q[skey]
     new, k = target(src, old)
     _OLD.clear()
+    if side == "paper" and family(profile(src)["body"]["font"] or "").startswith("imprint"):
+        report["grid"] = _grid(q, key)                    # (before re-setting: the room to the right is measured after)
     for piece in q[key].values():
         _piece(piece, old, new, k, report)
     q[skey] = {kk: new[kk] for kk in ("size", "lf", "ps", "sup", "sub")}

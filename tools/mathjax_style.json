@@ -4,6 +4,5 @@
   "number": 0.9167,
   "space": {"mediummathspace": 0.1472, "thickmathspace": 0.2328},
   "params": {"sup2": 0.423, "sub1": 0.255, "sub2": 0.262, "num1": 0.616, "denom1": 0.776, "sup_drop": 0.431,
-             "scriptspace": 0.11, "nulldelimiterspace": 0,
-             "denom2": 0.84}
+             "scriptspace": 0.11, "nulldelimiterspace": 0}
 }

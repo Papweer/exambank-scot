@@ -324,6 +324,23 @@ their own profile (see "Checks"); re-setting is then a deterministic transform:
 The transform is checked by invariants (see "The comparison"); where they fail, the printed spacing is kept and the
 piece flagged.
 
+*Built* (`reset.py`, run at the end of assembly; `checks.reset`, stage `reset`):
+- Room: a line may grow to the nearest object right of it on its lines, measured in the piece's frame across table
+  cells and figures (a brace drawn beside a scheme's text stops it), else to its cell's or the frame's edge; never
+  less than its printed width.
+- Re-breaking keeps every printed break that still fits; once a line is broken early, words flow on until a break
+  falls exactly where a printed one was. A one-line text of three words or fewer is a label: set smaller to its room,
+  never wrapped.
+- Compaction: an object level (within 2 pt) with a line of a text to its left goes with that line (a scheme's marks
+  and notes columns), a slot with the line of the text it stands beside, the last line staying the last; everything
+  else keeps its printed gap to the nearest object above it that overlaps it horizontally.
+- The modern grid (Imprint papers only): text after a number at 25 pt, after a part label 50, a sub-part label 79,
+  a sub-sub-part label 101 (*measured* on the modern papers' frames); each question's own columns are measured the
+  same way and shifted (2-5 pt in practice), labels with their level.
+- Formulas' printed boxes are scaled with the text until MathJax measures them. Drawing files sit under text in the
+  rendering core (the papers print text over a figure's white shapes: the 2008 scheme's graph labels).
+- Test set: 30/30 keep the invariants; 19 paragraphs re-broken, 15 labels set smaller.
+
 ### 11. Assembly (`assemble.py`)
 
 The question file: `format`, `course`, `id`, `origin: official`, `source`, `type`, `answer`, `marks`, `meta` and

@@ -119,7 +119,8 @@ def _block(gs, ds, path, expect, size):
                 continue
             num_d = [d for d in rest_d if within(d, -1e9, y)]
             den_d = [d for d in rest_d if within(d, y, 1e9)]
-            big = statistics.median(g["sz"] for g in num + den) >= 0.85 * size
+            big = min(max(g["sz"] for g in num), max(g["sz"] for g in den)) >= 0.85 * size   # (each part's largest:
+                                                                                        # subscripts say nothing)
             tn = _block(num, num_d, (path + "/num").strip("/"), expect, size)
             td = _block(den, den_d, (path + "/den").strip("/"), expect, size)
             tok = {"tok": (r"\dfrac{" if big else r"\frac{") + tn + "}{" + td + "}", "x0": x0, "x1": x1}
