@@ -153,7 +153,7 @@ def sheet_png(page, path):
 
 
 def export_sheets():
-    """the SQA data sheet (page 2 of the latest paper) and relationships sheet (past_papers/relationships_sheet.pdf,
+    """the SQA data sheet (page 2 of the latest paper) and relationships sheet (the course's papers/relationships_sheet.pdf,
     downloaded separately from sqa.org.uk) as page images, listed in site/data/sheets.json for the paper view/PDF"""
     sheet_png(load_pdf("modern_2026_paper")[1], os.path.join(IMG_DIR, "datasheet.png"))
     sheets = {"datasheet": ["img/datasheet.png"], "relationships": []}
@@ -166,7 +166,7 @@ def export_sheets():
             sheet_png(page, os.path.join(IMG_DIR, f"relationships-{i + 1}.png"))
             sheets["relationships"].append(f"img/relationships-{i + 1}.png")
     else:
-        print("no past_papers/relationships_sheet.pdf: papers cannot include the relationships sheet")
+        print("no papers/relationships_sheet.pdf in the course folder: papers cannot include the relationships sheet")
     save_json(os.path.join(DATA_DIR, "sheets.json"), sheets)
 
 

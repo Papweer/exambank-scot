@@ -1,4 +1,4 @@
-// Relationship codes (tools/taxonomy.md) rendered as maths with KaTeX, or as short labels for skill codes.
+// Relationship codes (courses/higher-physics/taxonomy.md) rendered as maths with KaTeX, or as short labels for skill codes.
 import { esc } from "./util.js";
 
 export const TEX = {

@@ -1,17 +1,17 @@
 """Step 4: split each written question into its parts, and its marking scheme into the matching rows.
 
-Output tools/index/parts_<group>_<year>.json:
+Output <course>/index/parts_<group>_<year>.json:
 { "<part>_<q>": { "stem": [region...],
                   "parts": [ {"label": "a", "parent": null, "regions": [...]}, {"label": "a.i", "parent": "a", ...} ],
                   "ms": { "a": [region...], "a.i": [...] } } }
 A parent part's own regions are its intro text (before its first child); a parent with no regions is just a heading.
-Part labels are found as '(a)', '(i)' tokens at the left of the text. Manual fixes go in tools/parts_overrides.json:
+Part labels are found as '(a)', '(i)' tokens at the left of the text. Manual fixes go in the course's parts_overrides.json:
 {paper: {"<part>_<q>": {"inject": [[page, y, x, letter|null, roman|null], ...]}}}.
 Each part also records "lab": {"page", "rect", "text"} - the printed label token - so the site can relabel parts
 when some are left out of a paper; "ms_lab" holds the same for the marking rows."""
 import os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from common import (INDEX_DIR, TOOLS_DIR, HEADER_WORDS, list_sources, load_words, load_index, load_ms_index,
+from common import (INDEX_DIR, COURSE_DIR, HEADER_WORDS, list_sources, load_words, load_index, load_ms_index,
                     is_mcq, words_in, load_json, save_json, load_pdf)
 
 LETTER = re.compile(r"^\(([a-h])\)$")
@@ -20,7 +20,7 @@ ROMAN = re.compile(r"^\((i{1,3}|iv|v|vi|vii|viii)\)$")
 BOTH = re.compile(r"^\(([a-h])\)\((i{1,3}|iv|v|vi|vii|viii)\)$")
 BARE_LETTER = re.compile(r"^[a-h]$")
 BARE_ROMAN = re.compile(r"^(i{1,3}|iv|v|vi|vii|viii)$")
-OVERRIDES = load_json(os.path.join(TOOLS_DIR, "parts_overrides.json"), {})
+OVERRIDES = load_json(os.path.join(COURSE_DIR, "parts_overrides.json"), {})
 
 
 def classify_label(token, x, W, in_ms):

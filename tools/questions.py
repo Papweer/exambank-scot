@@ -1,18 +1,18 @@
 """Step 2: find every question in each paper and the page regions it occupies.
 
-Output tools/index/<paper>.json: [{part, q, page, box, segments: [{page, rect}], text}]
+Output <course>/index/<paper>.json: [{part, q, page, box, segments: [{page, rect}], text}]
   box      the printed question number's word box (whited out and replaced when questions are renumbered)
   segments the crop regions in reading order; two-column pages (older multiple choice) give column-wide regions
 
 Question numbers are found as 'N.' tokens at the left of a column, in increasing order. Manual fixes for papers
-where the number is unreadable go in tools/question_overrides.json: {paper: [[q, page, x, y], ...]}."""
+where the number is unreadable go in the course's question_overrides.json: {paper: [[q, page, x, y], ...]}."""
 import os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from common import (CACHE_DIR, INDEX_DIR, TOOLS_DIR, list_sources, load_pdf, load_words, is_modern, footer_y,
+from common import (CACHE_DIR, INDEX_DIR, COURSE_DIR, list_sources, load_pdf, load_words, is_modern, footer_y,
                     page_text, words_in, reading_order, load_json, save_json)
 
 NUM = re.compile(r"^(\d{1,2})[.,]$")
-OVERRIDES = load_json(os.path.join(TOOLS_DIR, "question_overrides.json"), {})
+OVERRIDES = load_json(os.path.join(COURSE_DIR, "question_overrides.json"), {})
 
 
 # ---------------------------------------------------------------- page layout

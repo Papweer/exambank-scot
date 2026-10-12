@@ -6,25 +6,34 @@ practising and building papers.
 
 ## Layout
 ```
-past_papers/        the PDFs (from https://jabchem.org.uk/physics/higher/); reference/ holds the 2025 N5 papers the
-                    generated papers are modelled on; relationships_sheet.pdf is the SQA Higher relationships sheet;
-                    font_sources/ other subjects' 2025 papers (scotpapers.com), used only for sqa-font's characters
-tools/              the pipeline (Python; needs the venv below)
+courses/            one folder per course; the tools work on one at a time (COURSE, default higher-physics)
+  higher-physics/
+    papers/             the PDFs (from https://jabchem.org.uk/physics/higher/): modern/, revised_higher/,
+                        old_higher/; relationships_sheet.pdf is the SQA Higher relationships sheet
+    taxonomy.md         the classification vocabulary          catalogue/    per-question classification
+    *_overrides.json    manual fixes                           formulas/     relationships + spoiler-free summaries
+    index/              question / scheme / parts indexes      parts_meta/   per-part marks, topic, dependencies
+    dumps/              text dumps for classification         variants/     variant families per unit
+    cache/              word boxes per page (not in git)       variants_input/  what the families were judged from
+    question_catalogue.csv   the classification as one table
+    testset.json        the converter's test set (docs/editor_plan.md, "Test set and pilot")
+    built_papers/       the first PDF papers made from the bank (Our Dynamic Universe), kept for reference
+shared/             material for every course: booklet_reference/ (the 2025 N5 papers the generated papers are
+                    modelled on), font_sources/ (other subjects' 2025 papers from scotpapers.com, only for sqa-font)
+tools/              the pipeline (Python; needs the venv below); writes into the course folder
   common.py           paths, naming conventions, cached loaders
-  words.py            1 word boxes per page           -> cache/          catalogue/    per-question classification
-  questions.py        2 question crop regions         -> index/          formulas/     relationships + spoiler-free summaries
-  marking.py          3 marking-scheme rows/answers   -> index/          parts_meta/   per-part marks, topic, dependencies
-  parts.py            4 parts of written questions    -> index/parts_*   variants/     variant families per unit
-  dump.py             5 text dumps for classification -> dumps/          variants_input/  what the families were judged from
-  taxonomy.md         the classification vocabulary                       *_overrides.json  manual fixes
-  export_site.py      6 crops, fonts and JSON for the website            check.py      consistency checks
+  words.py            1 word boxes per page           -> cache/
+  questions.py        2 question crop regions         -> index/
+  marking.py          3 marking-scheme rows/answers   -> index/
+  parts.py            4 parts of written questions    -> index/parts_*
+  dump.py             5 text dumps for classification -> dumps/
+  export_site.py      6 crops, fonts and JSON for the website
+  check.py            consistency checks of the classification
   catalogue.py, crops.py, fonts.py, taxonomy.py   libraries used by the steps above
   sqa_font.py         sqa-font, the one text font of the converted questions (run by export_site.py, or alone)
 site/               the website (static; no build step)
 tests/              headless-browser test of the site
 docs/               design notes and the plan for what is still to build
-papers/             the first PDF papers made from the bank (Our Dynamic Universe), kept for reference
-question_catalogue.csv   the classification as one table
 ```
 
 ## Website
@@ -46,7 +55,7 @@ cd site && python -m http.server 8000      # then open http://localhost:8000
   importable on the Saved papers page) and Export (PDFs per booklet, SQA-style marking instructions, print). The PDF
   and the print copy the rendered pages position for position (`pdf.js`), so all three agree.
 - **Layout**: the pages follow the SQA question-and-answer booklet (the single-sitting format Higher adopts from
-  2027; the 2025 N5 papers in `past_papers/reference/` are the model). By default Paper 1 (generic cover, data and
+  2027; the 2025 N5 papers in `shared/booklet_reference/` are the model). By default Paper 1 (generic cover, data and
   relationships sheets, Section 1 questions) and Paper 2 (candidate-box cover, Section 1 instructions and bubble
   answer grid, Section 2 with the parts' original answer space, extra answer pages) are separate booklets, each
   numbered from page 01 with "[Turn over" and a MARKS header. Question numbers are redrawn in each paper's own face
@@ -67,11 +76,11 @@ in the URL, matching, part selection), `render.js` (question HTML for Browse/Pra
 the PDF fonts. Each view exports `actions` keyed by `data-act` name; add a feature by adding an action.
 
 ## Classification
-See `tools/taxonomy.md`. Each question has a `unit`, `topics`, a `kind` (recall, one-step formula, basic graph,
+See `courses/higher-physics/taxonomy.md`. Each question has a `unit`, `topics`, a `kind` (recall, one-step formula, basic graph,
 multi-step calculation, explanation, experimental, open), `difficulty` 1-3, `in_spec` (yes/partial/no against the
 current course), the `formulas` (relationships) it needs and a spoiler-free `summary_clean`. Written questions are split
-into parts, each with its own marks, topic, kind, relationships and dependencies on earlier parts (`tools/parts_meta/`).
-Variant families (`tools/variants/`) group questions that give the same inputs and ask the same output, or test the
+into parts, each with its own marks, topic, kind, relationships and dependencies on earlier parts (`courses/higher-physics/parts_meta/`).
+Variant families (`courses/higher-physics/variants/`) group questions that give the same inputs and ask the same output, or test the
 same knowledge point.
 
 ## Running the pipeline
@@ -85,7 +94,7 @@ python -m venv .venv && .venv/bin/pip install pymupdf fonttools
 .venv/bin/python tools/export_site.py --data-only --rerender-parts  # after changing how parts are cropped
 ```
 Steps 1-5 are only needed when papers are added. The classification files were produced by model-assisted passes over
-`tools/dumps/` and are edited by hand; `check.py` catches inconsistencies.
+the course's `dumps/` and are edited by hand; `check.py` catches inconsistencies.
 
 ## Editable questions (planned)
 Questions are to become editable objects (text with inline LaTeX, display maths, drawings, tables) placed where the

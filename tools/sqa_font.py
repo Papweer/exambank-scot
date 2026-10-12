@@ -13,8 +13,8 @@ question papers from 2016 on), merged from the subsets embedded in the papers, o
 
   .venv/bin/python tools/sqa_font.py     -> site/fonts/sqa-font-{Regular,Bold,Italic,BoldItalic}.ttf
 
-Sources: the modern physics papers and schemes, and past_papers/font_sources/ (other subjects' question papers in
-the same font, used only for their characters and kerning). export_site.py rebuilds it with the other fonts.
+Sources: every course's papers and schemes set in Trebuchet, and shared/font_sources/ (other subjects' question papers
+in the same font, used only for their characters and kerning). export_site.py rebuilds it with the other fonts.
 """
 import glob, logging, os, statistics, sys, tempfile
 from collections import Counter, defaultdict
@@ -25,18 +25,19 @@ from fontTools.ttLib import TTFont
 from fontTools.ttLib.tables._g_l_y_f import Glyph
 from fontTools.feaLib.builder import addOpenTypeFeaturesFromString
 import fonts
-from common import PAPERS_DIR, SITE_DIR
+from common import ROOT, SHARED_DIR, SITE_DIR
 
 FAMILY = "sqa-font"
 STYLES = {"Regular": (400, False, False), "Bold": (700, True, False), "Italic": (400, False, True), "BoldItalic": (700, True, True)}
 SUBFAMILY = {"Regular": "Regular", "Bold": "Bold", "Italic": "Italic", "BoldItalic": "Bold Italic"}
-SOURCE_DIRS = [os.path.join(PAPERS_DIR, "modern"), os.path.join(PAPERS_DIR, "font_sources")]
+SOURCE_GLOBS = [os.path.join(ROOT, "courses", "*", "papers", "**", "*.pdf"), os.path.join(SHARED_DIR, "font_sources", "*.pdf")]
 SYSTEM_DIRS = ["/usr/share/fonts/wps-fonts", "/usr/share/fonts/TTF", "/usr/share/fonts/truetype/msttcorefonts",
                "/usr/share/fonts/msttcore", os.path.expanduser("~/.local/share/fonts"), os.path.expanduser("~/.fonts")]
 SYSTEM_FILES = {"Regular": "trebuc.ttf", "Bold": "trebucbd.ttf", "Italic": "trebucit.ttf", "BoldItalic": "trebucbi.ttf"}
 KERN_MIN = 5        # thousandths of an em: smaller offsets are rounding, not kerning
 KERN_AGREE = 0.8    # share of a pair's occurrences within KERN_MIN of its median
 KERN_SEEN = 2       # occurrences needed before a pair's value is trusted
+STAMP = 3_850_000_000   # fixed created/modified time (font epoch seconds, 2026), so a re-run writes identical bytes
 logging.getLogger("fontTools").setLevel(logging.ERROR)    # the PDFs' subsets carry odd timestamps and post tables
 
 
@@ -49,6 +50,10 @@ def trebuchet(name):
         return None
     bold, italic = "bold" in face, "italic" in face or "oblique" in face
     return ("2010" if "2010" in face else "MS"), ("BoldItalic" if bold and italic else "Bold" if bold else "Italic" if italic else "Regular")
+
+
+def uses_trebuchet(pdf):
+    return any(trebuchet(f[3]) for page in pymupdf.open(pdf) for f in page.get_fonts())
 
 
 def harvest(pdf):
@@ -146,7 +151,7 @@ def build_style(style, subs10, subs_ms, gaps, spaces, path):
         recs["space"] = {"adv": round(statistics.median(spaces) * upem), "lsb": 0, "glyph": Glyph(), "comps": []}
     if 0xA0 not in cmap and 0x20 in cmap:   # no-break space draws as a space
         cmap[0xA0] = cmap[0x20]; made.append(0xA0)
-    keys = with_components(set(cmap.values()), recs)
+    keys = sorted(with_components(set(cmap.values()), recs))          # sorted: the same glyph order on every run
     for k in keys:
         fonts.strip_instructions(recs[k]["glyph"])                     # glyphs from different subsets: no hinting
     var = {"ext": "ttf", "upem": upem, "fm": None, "font": base["font"], "notdef": base["notdef"],
@@ -164,6 +169,8 @@ def build_style(style, subs10, subs_ms, gaps, spaces, path):
     if lines:
         addOpenTypeFeaturesFromString(font, "languagesystem DFLT dflt;\nlanguagesystem latn dflt;\n"
                                             "feature kern {\n" + "\n".join(lines) + "\n} kern;\n")
+    font["head"].created = font["head"].modified = STAMP
+    font.recalcTimestamp = False
     font.save(path)
     return {"chars": len(cmap), "from_2010": len(from10), "from_ms": len(set(cmap_ms) - from10), "made": len(made),
             "kern_pairs": len(lines), "subsets_2010": len(subs10)}
@@ -192,7 +199,7 @@ def name_font(font, style, src):
 
 def build(out_dir):
     """build the four styles into out_dir; returns {style: stats}"""
-    pdfs = sorted(p for d in SOURCE_DIRS for p in glob.glob(os.path.join(d, "*.pdf")))
+    pdfs = sorted(p for g in SOURCE_GLOBS for p in glob.glob(g, recursive=True) if uses_trebuchet(p))
     subs, gaps, spaces = defaultdict(list), defaultdict(lambda: defaultdict(list)), defaultdict(list)
     for pdf in pdfs:
         s, g, sp = harvest(pdf)

@@ -1,7 +1,7 @@
-"""The classification vocabulary, parsed from tools/taxonomy.md so the markdown stays the single source of truth."""
+"""The classification vocabulary, parsed from the course's taxonomy.md so the markdown stays the single source of truth."""
 import os, re
 from functools import lru_cache
-from common import TOOLS_DIR
+from common import COURSE_DIR
 
 UNITS = {"ODU": "Our Dynamic Universe", "PW": "Particles and Waves", "ELEC": "Electricity",
          "SKILLS": "Skills", "OFF": "Off-spec (old course)"}
@@ -17,7 +17,7 @@ _FORMULA_GROUP = re.compile(r"^([A-Za-z ]+?): (`.*)")
 def load():
     """{units, topics: {code: name}, kinds, series, formulas: {group: [codes]}}"""
     topics, formulas, group, in_formulas = {}, {}, None, False
-    for line in open(os.path.join(TOOLS_DIR, "taxonomy.md")):
+    for line in open(os.path.join(COURSE_DIR, "taxonomy.md")):
         m = _TOPIC_LINE.match(line)
         if m:
             topics[m.group(1)] = m.group(2).strip()

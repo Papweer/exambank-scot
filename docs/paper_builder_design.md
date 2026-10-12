@@ -35,7 +35,7 @@ each part's original answer space (`space`), and trims crops to ink while ignori
 records the number's face and size (`num_font`), the sheets (`sheets.json`) and merges the embedded font subsets
 into one web font per face (`fonts.py merge_faces`).
 
-**Model of the layout**: the SQA question-and-answer booklet (`past_papers/reference/`, the 2025 N5 papers), which
+**Model of the layout**: the SQA question-and-answer booklet (`shared/booklet_reference/`, the 2025 N5 papers), which
 the merged single-sitting Higher is expected to follow from 2027. Decisions taken along the way: compact layout only
 (the original pages are never reproduced whole), blank answer space, crops left-aligned at the paper's margin,
 question numbers in the paper's own face, variants chosen when a question is added (no seed), sharing by file only.
@@ -74,7 +74,7 @@ tool; the site stops shipping whole-question SVGs.
 crops; 905 question crops have vector paths, 615 have more than 20 (diagrams, tables), 130 embed a raster photo.
 Modern papers (2015 onwards) have clean per-line text runs with font, size and per-glyph positions, bold and italic
 as separate faces, Greek and operators in Symbol fonts mapped to Unicode. The old Higher PDFs glue words together in
-the SVG export ("ofthe", options run into one string) but PyMuPDF's word extraction, which `tools/cache/` already
+the SVG export ("ofthe", options run into one string) but PyMuPDF's word extraction, which the course's `cache/` already
 holds, splits them correctly, so the words cache is the source for text, not the SVGs. Display maths is the hard part:
 a nuclear equation comes out of the text layer as the runs "2231", "1120", "HHHen", "+ → +"; fractions are a bar
 path with stacked runs; vectors are arrows drawn over letters. Tables are a grid of ruled paths with text cells.

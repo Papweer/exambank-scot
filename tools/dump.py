@@ -1,4 +1,4 @@
-"""Step 5: write tools/dumps/<paper>.txt - every question's text with its answer or marking-scheme text.
+"""Step 5: write <course>/dumps/<paper>.txt - every question's text with its answer or marking-scheme text.
 These are the inputs for classification (the catalogue, formulas and part annotations were produced from them)."""
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))

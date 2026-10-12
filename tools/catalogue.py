@@ -1,12 +1,12 @@
 """The question catalogue: classification merged with relationships and part annotations, identical questions merged,
 variant families attached.
 
-A catalogue entry (from tools/catalogue/<paper>.json) has: paper, part, q, type, marks, unit, topics, kind, difficulty,
+A catalogue entry (from the course's catalogue/<paper>.json) has: paper, part, q, type, marks, unit, topics, kind, difficulty,
 simple, in_spec, spec_notes, summary, parts. load() adds: id, formulas, summary_clean (from tools/formulas) and
 the question text; merge_identical() and attach_families() add also_in and family.
 """
 import difflib, glob, json, os, re
-from common import (CATALOGUE_DIR, FORMULAS_DIR, PARTS_META_DIR, VARIANTS_DIR, TOOLS_DIR, MIN_YEAR,
+from common import (CATALOGUE_DIR, FORMULAS_DIR, PARTS_META_DIR, VARIANTS_DIR, COURSE_DIR, MIN_YEAR,
                     year_of, series_of, source_label, question_id, question_entry, load_json)
 
 SERIES_RANK = {"current": 0, "cfe": 1, "revised": 2, "old": 3}   # which copy of a repeated question to keep
@@ -82,7 +82,7 @@ def merge_identical(entries, mcq_threshold=0.9, written_threshold=0.85):
 
 
 def attach_families(kept, merged_into):
-    """variant families from tools/variants/<unit>.json plus tools/family_overrides.json; sets e['family'] and
+    """variant families from variants/<unit>.json plus family_overrides.json (in the course folder); sets e['family'] and
     returns [{id, members, label}]"""
     by_id = {e["id"]: e for e in kept}
     fam_of, families = {}, []
@@ -100,7 +100,7 @@ def attach_families(kept, merged_into):
             for m in members:
                 fam_of[m] = len(families) - 1
 
-    overrides = load_json(os.path.join(TOOLS_DIR, "family_overrides.json"), {})
+    overrides = load_json(os.path.join(COURSE_DIR, "family_overrides.json"), {})
     for ids in overrides.get("split", []):
         for i in ids:
             f = fam_of.pop(i, None)

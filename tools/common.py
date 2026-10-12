@@ -1,5 +1,9 @@
 """Shared paths, naming conventions and cached loaders for the pipeline tools.
 
+Everything one course owns lives in courses/<course>/ (its papers, classification, indexes and caches); the tools
+work on one course at a time, COURSE (environment variable, default higher-physics). Material shared by every
+course (sqa-font's extra sources, the booklet layout reference) lives in shared/.
+
 Naming: a *source* is one PDF, named "<group>_<year>_<kind>" where group is modern | revised_higher | old_higher and
 kind is paper | ms (e.g. "modern_2024_paper", "old_higher_2010_ms"). Catalogue entries refer to the question paper
 ("paper" field) and identify a question by (part, q): modern papers have part 1 (multiple choice) and part 2 (written);
@@ -9,15 +13,17 @@ import json, os, re
 from functools import lru_cache
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-PAPERS_DIR = os.path.join(ROOT, "past_papers")
-TOOLS_DIR = os.path.join(ROOT, "tools")
-CACHE_DIR = os.path.join(TOOLS_DIR, "cache")           # word boxes per page
-INDEX_DIR = os.path.join(TOOLS_DIR, "index")           # question / marking-scheme / parts indexes
-DUMPS_DIR = os.path.join(TOOLS_DIR, "dumps")           # text dumps for classification
-CATALOGUE_DIR = os.path.join(TOOLS_DIR, "catalogue")   # per-question classification
-FORMULAS_DIR = os.path.join(TOOLS_DIR, "formulas")     # relationships + spoiler-free summaries
-PARTS_META_DIR = os.path.join(TOOLS_DIR, "parts_meta") # per-part annotations
-VARIANTS_DIR = os.path.join(TOOLS_DIR, "variants")     # variant families per unit
+COURSE = os.environ.get("COURSE", "higher-physics")
+COURSE_DIR = os.path.join(ROOT, "courses", COURSE)       # taxonomy.md and the *_overrides.json fixes live here too
+PAPERS_DIR = os.path.join(COURSE_DIR, "papers")
+CACHE_DIR = os.path.join(COURSE_DIR, "cache")             # word boxes per page (not in git)
+INDEX_DIR = os.path.join(COURSE_DIR, "index")             # question / marking-scheme / parts indexes
+DUMPS_DIR = os.path.join(COURSE_DIR, "dumps")             # text dumps for classification
+CATALOGUE_DIR = os.path.join(COURSE_DIR, "catalogue")     # per-question classification
+FORMULAS_DIR = os.path.join(COURSE_DIR, "formulas")       # relationships + spoiler-free summaries
+PARTS_META_DIR = os.path.join(COURSE_DIR, "parts_meta")   # per-part annotations
+VARIANTS_DIR = os.path.join(COURSE_DIR, "variants")       # variant families per unit
+SHARED_DIR = os.path.join(ROOT, "shared")
 SITE_DIR = os.path.join(ROOT, "site")
 
 MIN_YEAR = 2007          # earlier papers are scans without a text layer and are not used

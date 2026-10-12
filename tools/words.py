@@ -1,4 +1,4 @@
-"""Step 1: extract the word boxes of every page of every PDF into tools/cache/<source>.json.
+"""Step 1: extract the word boxes of every page of every PDF of the course into <course>/cache/<source>.json.
 
 Each page: {"w", "h", "words": [[x0, y0, x1, y1, text, block, line, word], ...]} in page points.
 Papers before MIN_YEAR are scans without a text layer and are skipped."""

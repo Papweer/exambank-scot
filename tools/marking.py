@@ -1,6 +1,6 @@
 """Step 3: index each marking scheme: the multiple-choice answer key and the rows for each written question.
 
-Output tools/index/<group>_<year>_ms.json: {"mcq": {"1": "B", ...}, "written": [{q, segments: [{page, rect}]}]}
+Output <course>/index/<group>_<year>_ms.json: {"mcq": {"1": "B", ...}, "written": [{q, segments: [{page, rect}]}]}
 Written question numbers match the paper index (modern: Paper 2 Q1..N; older: Q21..N)."""
 import os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
