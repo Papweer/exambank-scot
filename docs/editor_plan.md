@@ -8,38 +8,59 @@ This replaces the earlier plan to convert questions into reflowing text blocks, 
 
 ## Decisions (made with the user)
 
+- **Near-identical, and editing changes nothing else (the most important rule).** A converted question's layout
+  must match the original; small differences in how maths or text is typeset are fine as long as the content is the
+  same. The site draws every question from its objects, the same way in display and in the editor, and an edit
+  changes only what was edited: change a 1 to a 2 and save, and nothing tells you that question was edited.
+- **Positions are x/y.** Anything with a specific position is an object with its own `x`/`y` (easy for the user to
+  change, and enough to recreate the original). Inside an object only simple, visible rules apply (line spacing,
+  paragraph spacing, alignment); anything the rules do not place where the original has it becomes its own object.
+  No hidden metrics, nothing the editor drops or recomputes behind the user's back.
 - **Positioned objects, not reflowing text.** Each object keeps the position it has on the original page. Nothing
   reflows across objects: an edit changes only the object edited.
 - **Editing.** Single click selects an object; drag moves it; handles resize it. Double click edits a text or maths
   object in place. Most edits are expected to be small (changing a number or a word), so layout changes are left to
   the user.
-- **Text blocks.** A text block is one piece of text on one printed line. A line splits into separate blocks only
-  where the original leaves a gap wider than a word space: a mark set at the right edge, values set apart along a
-  line, "where:" followed by an aligned variable. By default a block's width runs to the next block on the same line,
-  or to the right edge of the piece. The user can resize it. Text longer than the width wraps inside the block; text
-  below is **not** moved (the user moves it if needed).
-- **Maths inside text.** A block's content is a sequence of runs: plain text runs (bold, italic, underline,
-  superscript, subscript) and maths runs (LaTeX, typeset in a Times-style maths font). A line mixing words and maths is one block. A
-  display equation is a block holding one maths run.
+- **Text sections.** A text object is a section of one or more paragraphs. Within a paragraph each printed line end is
+  stored, as a soft break (the line wrapped there) or a hard break (a forced new line): lines are data, the browser
+  never wraps text, so unedited text matches the original line for line and grouping mistakes in conversion stay
+  invisible until someone edits. The editor re-breaks lines from the edited line at the section's width and stops
+  where the breaks meet the stored ones again; Enter starts a paragraph, Shift+Enter forces a line break; paragraphs
+  below in the section move down, objects outside it do **not** (the user moves them if needed). Conversion joins
+  lines that share a left edge, sit one line pitch apart and have nothing beside them; the section's paragraph spacing
+  starts a new paragraph; any other gap, a figure, a table or a line split by a wide gap ends the section (what
+  follows is its own object with its own `x`/`y`); a break it is unsure of is stored as hard. Only an edited line is
+  re-broken (with whatever it pushes or pulls): a line that renders a little wider than the section in the browser
+  stays as it is until someone edits it. A line still splits into separate blocks where the original leaves a gap
+  wider than a word space (a value set apart, "where:" followed by an aligned variable, "(1)" beside scheme working).
+  Why: the question papers are InDesign (modern ragged, 13.2 pt lines and 18.9 pt between paragraphs; old justified,
+  14.4 / 20.0), the schemes Word (little paragraph spacing); the column's right edge moves between left- and
+  right-hand pages; most but not all breaks are "the next word did not fit", so letting the browser wrap would not
+  always reproduce the original.
+- **Maths inside text.** A paragraph's content is a sequence of runs: plain text runs (bold, italic, underline,
+  superscript, subscript) and maths runs (LaTeX, typeset in a Times-style maths font). A line mixing words and maths
+  is one paragraph line. A display equation is usually its own text object holding one maths run, since it sits apart
+  from the paragraphs around it.
 - **What counts as maths.** Everything set in a maths font is LaTeX: italic variables, Greek letters, Symbol-font
   operators, MathType constructs (fractions, roots, stacked indices, tall brackets). A maths run takes the whole
   formula (the body-font digits and operators inside it too), so one formula is one run, not alternating text and
   maths. Units with powers set in the body font ("m s⁻¹") stay text runs with `sup`.
 - **Converted up front.** Every question is converted before it reaches the site. The site renders the objects the
   same way for display and for editing, so nothing shifts when a user starts editing.
-- **Close, not exact.** The browser's text layout with the papers' own fonts will be close to the PDF but not
-  identical (justified lines, explicit kerning, script offsets). That is acceptable. A line of text is just a line of
-  text: no stored per-block spacing or script metrics (they would make editing a nightmare). Gaps between blocks are
-  only their `x`/`y` positions, so they can be changed by moving blocks.
-- **Block widths.** Every block has a width, set by default and changed by dragging; text wraps at it. Blocks on the
-  same line get default widths that stop short of the next block, so they never overlap.
+- **Close, not exact, within a line.** The browser's text is close to the PDF but not identical (kerning only for
+  pairs seen in the papers; script offsets from per-document style values); that is acceptable. Line positions, line
+  breaks and object positions match.
+- **Widths.** Every text section has a width, by default running to the column's edge or to whatever sits beside
+  it (blocks on one line never overlap), changed by dragging; edited text wraps at it.
 - **Marking schemes stay manual.** A marking row is a table object (columns as the scheme prints them), its cells
-  holding text blocks. Users resize columns and move blocks by hand. No automatic restructuring.
-- **Groups.** A figure is a group: its drawing plus the text and numbers inside it, which are text objects (whited
+  holding text sections. Users resize columns and move blocks by hand. No automatic restructuring.
+- **Groups.** A figure is a group: its drawing plus the text and numbers inside it, which are text objects (left
   out of the drawing). Moving the group moves its contents; a child can be selected and edited and stays in the
   group, positioned relative to it. Table cells and multiple-choice options are groups in the same way: children
   are positioned relative to their cell or option, and the user sizes the cell and places children in it by hand.
   Classifying figures correctly in the initial conversion is important.
+- **Resizing a group** scales everything in it, text sizes included (otherwise its layout breaks).
+- **Saved papers** in the browser follow later edits of their local questions; an exported paper holds a snapshot.
 - **Adding objects.** Users can add objects, not only change existing ones. Snapping (to other objects' edges,
   centres and baselines) is important.
 - **No original in the way.** The editor shows only what is being edited; a button shows the original and resets to
@@ -59,72 +80,210 @@ This replaces the earlier plan to convert questions into reflowing text blocks, 
   parts (added or removed). Local questions appear in Browse when a filter option selects them, and from there act
   as normal questions.
 - **Rotated text.** Text objects can be rotated (sideways axis labels in graphs).
-- **Fonts.** The site uses the fonts extracted from the papers for now.
+- **One font: `sqa-font`.** All text in every paper and marking scheme is set in one font, SQA's current one (the
+  Trebuchet 2010 design of the newer papers), named `sqa-font` everywhere: the font files (`sqa-font-Regular`,
+  `-Bold`, `-Italic`, `-BoldItalic`), the names inside them, CSS, the data and the PDF export. Built by
+  `tools/sqa_font.py` (also run by the full export) from every subset of that design in the papers: a character takes
+  the glyph most subsets give it; characters no 2010 subset has come from Trebuchet MS, the installed copy when there
+  is one (version 5.15, the same font the marking schemes use: identical widths, 699 characters per style; WPS
+  Office's on this machine), else the papers' own Trebuchet MS subsets. Each style ends up with about 700 characters,
+  46-134 of them Trebuchet 2010. Only question papers from 2016 on use Trebuchet 2010 (InDesign); every marking scheme
+  and the 2015 paper use Trebuchet MS (Word). 14 Higher 2025 question papers of other subjects
+  (`past_papers/font_sources/`, from scotpapers.com: English, History, Modern Studies, French, Spanish, Geography,
+  Biology, Chemistry, Administration, Accounting, Computing, Business) are extra sources: all use the same Trebuchet
+  2010 (identical widths, matching kerning), and with them the 2010 glyphs cover 134 characters in regular (physics
+  alone: 102), bold 94 (70), italic 81 (63), bold italic 45 (6). Maths and symbols (anything the papers set in a maths
+  or symbol font, which the converter makes LaTeX) keep their own font: MathJax's Times-style one. What changes: the
+  modern papers keep their look, apart from their Trebuchet MS text (8% of the papers, most of the schemes), which
+  shifts slightly (the two versions' widths differ, "t" is 8% narrower in 2010, "M" 13% wider); the revised and old
+  papers (Imprint, 317 questions) and their schemes (Times New Roman) are re-set in `sqa-font` at the modern 11 pt in
+  their original positions; the converter re-breaks only the lines the new font no longer fits (it can compute this
+  exactly) and sets figure labels at a size that keeps their original width.
+- **Re-set papers take the modern spacing.** Text re-set in `sqa-font` takes the modern line and paragraph spacing,
+  and everything below a section that got shorter moves up by what it lost: each object keeps its original gap to
+  whatever is above it and overlaps it horizontally, so nothing moves into a figure beside the text; part labels,
+  numbers and marks move with the line they belong to; table rows shrink with their text. Where that cannot be done
+  cleanly the printed spacing stays (acceptable).
+- **Variables are maths everywhere.** The Imprint papers set variables in Imprint italic; the converter makes them
+  maths (a single italic letter, with any scripts) so variables look the same in every question. Longer italic words
+  are emphasis and stay italic text.
+- **Kerning.** `sqa-font` carries the kerning measured from the 2010 papers (pairs seen at least twice whose
+  occurrences agree, as a GPOS `kern` feature: 134 pairs in regular, 71 bold, 44 italic, 6 bold italic; "To" −100/1000
+  em, "re" −20); the site turns it on (`font-kerning: normal`) and the converter uses the same pairs. The PDF export
+  must honour it: pdf-lib ignores a font's kerning, so it places letters itself or another library is used. Checked
+  against the papers: predicting each run of text's width from `sqa-font` matches the 2020-2026 papers to within 0.03
+  pt in 99% of runs (without kerning a run is 0.44 pt off on median, 1.5 pt at the 90th percentile); in 2016-2019 a
+  tenth of the runs are justified text whose spaces InDesign stretched, which the renderer reproduces by fitting
+  justified lines. The older Trebuchet MS papers and the revised papers barely kern; the old papers' kerning is mixed
+  with justification spacing; the Word schemes do not kern.
 - **Data on demand.** A question's JSON and drawings are fetched from the site when it is displayed.
 - **No crop fallback.** The site is not public yet; every question is converted and every issue fixed before it is.
   The crop paths are removed once the object renderer works, not kept alongside it.
 - **All eras together.** One converter for every paper, with per-document parameters (measured fonts, word gap,
   marks column edge) and general rules for era differences, not separate systems per era.
+- **Maths.** Typeset with MathJax 4 in a Times-style font (TeX Gyre Termes; to be confirmed on a few equations),
+  SVG output for the PDF export. Converted by rules first; every result is checked by rendering it against the
+  original's glyphs; only what fails goes to a per-equation model pass (image → LaTeX), then the review page.
 - **Extremely low failure rate.** Automatic checks first, then review pages (maths, figures) for a fast manual pass.
 - **Other subjects and levels later.** The workflow must carry over to other subjects and levels without a great
   deal of work. Physics goes first because it covers most of the hard cases.
 
-## Data format
+## Data format (format 1)
 
-One JSON file per question. Positions and sizes are in **PDF points**, relative to the top-left of the piece they
-belong to, so pieces can be placed anywhere on a page at print scale.
+One shape for every SQA course, and for official questions, local questions and shared papers alike. A question
+holds its content and its metadata; the paper's chrome (question number, part labels, marks column, answer space)
+is never content, only places where the builder puts it.
+
+### Files and ids
+
+- **Course**: `<level>-<subject>`, e.g. `higher-physics`, `n5-chemistry`. Every question and paper names its course.
+- **Question id**: from its paper, section and number, as now: `modern_2015_p1_q20` (`<paper>_<section>_q<n>`; the
+  section is `p1`, `p2` for papers, or a letter key such as `sA` where a course numbers by section). Unique within its
+  course; `higher-physics/modern_2015_p1_q20` globally. Local questions: `local-` and 8 random base-36 characters.
+- **Object id**: short, unique within its question (`o12`); new objects take the next free number.
+- **Repository** (source of truth): `content/<course>/<id>.json` holds the extracted content, with any objects the
+  maintainer fixed by hand marked `edited` (re-extraction replaces only unedited objects). Classification stays where
+  it is (`tools/catalogue/`, `formulas/`, `parts_meta/`, `variants/`).
+- **Site** (built by `export_site.py`): `site/data/<course>/index.json` (metadata, summaries and search text of
+  every question, what Browse filters), `site/data/<course>/q/<id>.json` (the full question, fetched when shown),
+  `site/data/<course>/q/<id>/` (its drawing files), `site/data/<course>/res/<id>.json` (shared resources, below).
+  Search text is derived from the runs at build time, never stored in a question.
+
+### Question
 
 ```json
 {
   "format": 1,
-  "id": "modern_2015_p1_q20",
-  "type": "mcq",
-  "answer": "C",
-  "source": {"paper": "modern_2015_paper", "ms": "modern_2015_ms"},
-  "pieces": {
-    "q": {
-      "w": 482.0, "h": 365.1,
-      "source": [{"page": 10, "rect": [24.0, 320.6, 532.1, 685.7]}],
-      "objects": [
-        {"id": "q1", "t": "text", "x": 49.6, "y": 9.2, "w": 432.4, "size": 11,
-         "runs": [{"s": "The upward lift force "}, {"tex": "L"},
-                  {"s": " on the wings of an aircraft is calculated using the relationship"}]},
-        {"id": "q2", "t": "text", "x": 241.0, "y": 31.8, "w": 120.0, "size": 12.5,
-         "runs": [{"tex": "L=\\frac{1}{2}\\rho v^{2}AC_{L}"}]},
-        {"id": "q3", "t": "fig", "x": 112.0, "y": 140.3, "w": 290.0, "h": 96.0, "file": "q-0.svgz"},
-        {"id": "q4", "t": "text", "x": 49.7, "y": 233.1, "w": 400.0, "size": 11,
-         "runs": [{"s": "2·5 m s"}, {"s": "−1", "sup": 1}]}
-      ]
-    }
-  },
-  "ms": {
-    "a": {
-      "mark": 3,
-      "w": 528.0, "h": 120.0,
-      "source": [{"page": 5, "rect": [0, 140.2, 595.3, 275.1]}],
-      "objects": [
-        {"id": "m1", "t": "table", "x": 0, "y": 0, "colw": [85, 192, 40, 193], "rowh": [120],
-         "cells": [[[], [{"id": "m2", "t": "text", "x": 4, "y": 4, "w": 184, "size": 11, "runs": [{"s": "…"}]}], [], []]]}
-      ]
-    }
-  }
+  "course": "higher-physics",
+  "id": "modern_2015_p2_q4",
+  "origin": "official",
+  "source": {"paper": "modern_2015_paper", "ms": "modern_2015_ms", "section": "p2", "q": 4,
+             "label": "Higher 2015 Paper 2 Q4"},
+  "type": "written",
+  "marks": 6,
+  "meta": {"unit": "ODU", "topics": ["ODU.forces"], "kind": "calculation", "difficulty": 2, "in_spec": "yes",
+           "summary": "…", "formulas": ["F=ma"]},
+  "parts": [
+    {"label": "a", "marks": null},
+    {"label": "a.i", "parent": "a", "marks": 3, "space": 180.0, "meta": {"topic": "ODU.forces", "kind": "calculation"}},
+    {"label": "a.ii", "parent": "a", "marks": 3, "space": 150.0, "depends_on": ["a.i"], "given": "a = 2.5 m s⁻²"}
+  ],
+  "style": {"size": 11, "lf": 1.2, "ps": 5.7, "num": {"b": 1}},
+  "resources": ["datasheet"],
+  "pieces": {"stem": {"…": "Piece"}, "a.i": {"…": "Piece"}, "a.ii": {"…": "Piece"}},
+  "ms": {"a.i": {"…": "Piece"}, "a.ii": {"…": "Piece"}}
 }
 ```
 
-- `text`: `x`, `y` (top-left), `w` (wrap width), `size` (base font size), `runs`. A run is `{"s": "…"}` with optional
-  `b`, `i`, `u`, `sup`, `sub`, or `{"tex": "…"}`. The body font is the paper's own (known per document), not repeated
-  per object.
-- `fig`: a drawing as an SVG crop file (`file`), with its box. Drawings are not edited as paths, only moved and resized.
-- `table`: `colw`, `rowh`, `cells` (rows of cells, each a list of objects positioned relative to the cell).
-- `id`: stable per object, so edits can be tracked and merged.
-- `edited`: set on an object a user has changed. Re-running the extraction (after a fix) replaces only unedited
-  objects.
-- Beside the layout: `type`, `answer` (multiple choice), `mark` per marking row, `source` per piece (paper, page and
-  rectangle it came from: used to show the original beside the editor and to re-extract), `format` (a version for
-  migrations). Plain text for search is derived from the runs when the site data is built, never stored.
+- `type`: `mcq` (with `answer`: the key of the right option) or `written`. Other types can be added per course.
+- `meta`: the course's classification (its fields and values come from the course's taxonomy, `tools/taxonomy.md`
+  for Physics); `parts[].meta` the same per part. Official metadata is copied in from the classification files at
+  build time; a local question's is edited in the site.
+- `parts`: labels as paths (`a`, `a.i`, `b.ii.A`), in printed order; `marks` null on a part that only groups
+  others; `space` the blank answer space the part had on its paper (pt); `depends_on` / `given` as now.
+- `style`: the measured typography of the question's document (all text is `sqa-font`): base size, leading (`lf`: a line's pitch is `lf` × the largest size on it, 1.2 being InDesign's auto leading;
+  measured per document) and paragraph spacing (`ps`), the size and offset of scripts, and the look of the builder's question number, part
+  labels and option keys (`num`, `label`, `key`: bold or not). A copy keeps it, so a local question renders exactly
+  like the official one. Maths is
+  typeset in the site's maths font (MathJax 4 with a Times-style font), not per question.
+- `resources`: shared material the question needs (data sheet, relationships sheet; later a passage, a source
+  booklet, a map extract). A resource is `{"format": 1, "course", "id", "title", "pages": [Piece, …]}`; the builder
+  includes each one a paper needs once.
+- `pieces`: `stem` (the text before the first part, or the whole of a multiple-choice question) and one per part
+  that prints text of its own, in `parts` order. `ms`: one marking piece per leaf part (`q` for a whole-question
+  row); multiple-choice questions have none, their `answer` is the scheme.
 
-The run format, including `tex` runs, is the one the dropped conversion used, so its renderer (archived
-`site/js/content.js`, `runsHtml`) is a reference for drawing a text block's contents with KaTeX and the papers' fonts.
+**Local questions** add `"origin": "local"`, `created`, `modified` (ISO times) and, when copied from an official
+question, `"derived_from": {"id": "modern_2015_p2_q4", "hash": "…"}` (the hash of the official file at copy time, so
+the site can say when the official question has changed since). A copy keeps `source` and the pieces' `source`, so
+"show original" and "reset" work.
+
+### Piece
+
+```json
+{"w": 482.0, "h": 120.0,
+ "source": [{"doc": "modern_2015_paper", "page": 10, "rect": [24.0, 320.6, 532.1, 400.2], "dy": 0}],
+ "objects": [
+   {"id": "o1", "t": "slot", "k": "label", "part": "b", "x": 0, "y": 0},
+   {"id": "o2", "t": "text", "x": 22.7, "y": 0, "w": 388.3,
+    "paras": [
+      {"runs": [{"s": "A positively charged particle is accelerated by an electric field between metal "}, {"lb": 1},
+                {"s": "plates A and B, in a vacuum."}]},
+      {"runs": [{"s": "Part of the apparatus used is shown."}]}]},
+   {"id": "o3", "t": "group", "role": "figure", "x": 40.0, "y": 50.0, "w": 300.0, "h": 160.0, "children": []}
+ ]}
+```
+
+- Coordinates in **PDF points**, origin top-left, y down. Every object is placed in its parent's frame: the piece, a
+  group or a table cell.
+- `h` is the piece's minimum height; it is drawn as tall as its lowest object if that is lower. `w` is the width of
+  the column it was set in.
+- `source`: the page regions the piece came from (a piece split by a page break has two, `dy` being where the second
+  starts in the piece). Absent on a question started from scratch.
+- Content printed inside the original's answer area (a grid to draw on, a table to complete, a diagram to label) is
+  part of the piece; the fixed "Space for working and answer" and the blank space are not.
+
+### Objects
+
+Every object has `id`, `t`, `x`, `y` (top-left of its box) and optionally `rot` (degrees clockwise about `x`, `y`)
+and `edited` (maintainer fixes in `content/`).
+
+- **`text`**: a text section, in `sqa-font`. `w` (wrap width: the column's width), `paras`, optional `size`, `lf`,
+  `ps` (defaults from `style`), `pre` (code: spaces kept, never re-broken; a code font can be added for Computing).
+  Its height comes from its lines.
+  - A paragraph: `runs`, optional `align` (`l` default, `c`, `r`, `j`) and `hang` (the first line starts this far
+    left of the others; a `tab` run jumps to the others' edge: bullets, numbered items).
+  - A run: `{"s": "…"}` with optional `b`, `i`, `u`, `sup`, `sub`, `size`; `{"tex": "…"}` with optional `size`
+    (maths, LaTeX; chemistry can use mhchem's `\ce{}`); `{"lb": 1}` (a soft break: the line wrapped here, no
+    character); `{"br": 1}` (a forced line break); `{"tab": 1}`.
+  - Lines end only at `lb`, `br` or the paragraph's end; the browser never wraps. Each line's pitch follows `lf`, and
+    a line holding something taller (a fraction) gets the height it needs. Justified lines are fitted to `w` by
+    adjusting their word spacing, either way.
+- **`img`**: `src`, `w`, `h`. A drawing from the paper (SVG, with the text that became text objects left out, not
+  painted over) or a picture (PNG, JPEG). `src` is a path in the course's data (`q/<id>/fig-0.svgz`, so a copy
+  points at the same file) or `asset:<sha1>` for a file a user added (local bank asset store; embedded in exported
+  files). Moved and resized only.
+- **`shape`**: `k` (`line`, `arrow`, `rect`, `ellipse`), `w`, `h` (a line runs from `x`, `y` to `x + w`, `y + h`),
+  optional `stroke` (width, default 0.75), `fill`, `dash`. For things users draw; extraction keeps drawings as `img`.
+- **`group`**: `w`, `h`, `children`, optional `role` (`figure`, `option`) and `key` (an option's letter, `A`–`E`).
+  Moving a group moves its children; a child is selected, edited and moved inside it. A figure is a group of its
+  `img` and the text objects on it; a multiple-choice option is a group of its key slot and its content (text, maths,
+  a graph), placed wherever the paper placed it (a list, two columns, a row of graphs).
+- **`table`**: `cols` (widths), `rows` (heights; fixed, sized by the user), `cells` (`{"r", "c", "rs", "cs",
+  "children"}`; spans optional, empty cells left out; children placed relative to the cell), `rules` (the drawn
+  lines: `{"h": [[edge, c0, c1], …], "v": [[edge, r0, r1], …]}`, edge counted from the top or left, spans in cells;
+  absent means a full grid), optional `stroke`, and `rowkeys` (`["", "A", "B", …]`: the option each row is, for
+  "which row" multiple-choice tables). Marking rows are tables.
+- **`slot`**: a place for chrome the builder fills in: `k` is `num` (question number), `label` (`part`: whose label),
+  `marks` (`part`; only `y` counts, the marks column's `x` is the page's) or `key` (the letter of the enclosing
+  option group or table row). Shown in the editor as a chip that can be moved but not edited. Marking rows use
+  `num`, `label` and `marks` slots in their cells.
+
+### Local bank and papers
+
+- **Local bank** (IndexedDB): `questions` (local questions), `assets` (sha1 → file), `papers`. Exported and
+  imported as `{"format": 1, "kind": "bank", "course", "questions": […], "assets": {"<sha1>": "data:…"}}`; on import
+  a question whose id exists with different content is kept as a new copy.
+- **Paper** (`paper.json` version 3): as now (`title`, `subtitle`, `layout`, `items` of `{id, parts, given, space,
+  breaks, note}`) plus `course`, `questions` (the full data of every local question it uses, by id) and `assets`
+  (the files those questions add). Official questions are references only. Saved papers in the browser point at
+  the local bank; exporting a paper snapshots its local questions into it.
+
+### Rendering notes
+
+- Pieces are laid out at print scale; papers with a different body size are scaled to a common one as now (`size`
+  replaces `fs`).
+- The builder breaks pages between pieces; a piece taller than a page is split at a horizontal gap between objects,
+  or between two lines of a text section, never through anything else.
+- Text is drawn line by line from the stored breaks (absolutely placed lines, `white-space: nowrap`).
+- Conversion picks each object's `x`/`y` so the renderer puts it where the original has it: a section's first
+  baseline sits at `y` + half-leading + ascent (the face's own metrics), the same model the renderer uses. A line's
+  rendered width is the sum of its glyph advances plus `sqa-font`'s kerning pairs, so the converter can compute every
+  line's position and width exactly and compare them with the original without a browser.
+- Today's PDF export rasterises the crops to PNG (`pdf.js` `fetchPng`); the object renderer should give a vector PDF
+  (text in the embedded faces, drawings as paths).
+- The run format is the one the dropped conversion used, so its renderer (archived `site/js/content.js`,
+  `runsHtml`) is a reference for drawing a paragraph's runs.
 
 ## What the repository has to build on
 
@@ -138,9 +297,12 @@ The run format, including `tex` runs, is the one the dropped conversion used, so
   (`parts_meta_split.py`) was removed with the conversion; its output is complete for every current paper. A new
   paper's split sub-parts will need annotating again once the new extraction exists.
 - **`tools/crops.py`** (`SvgRenderer`): renders a page region to SVG with real text in the merged web fonts, with
-  whiteouts. Use it for `fig` objects (and for a reference image of each piece in the editor).
+  whiteouts. Use it for figure drawings (`img` objects), leaving out the text that becomes text objects rather than
+  painting over it as `write()` does now, and for a reference image of each piece in the editor.
 - **`tools/fonts.py`**: merges the ~1,350 embedded font subsets into one web font per face (`site/fonts/`,
-  `site/data/fonts.json`), so edited text can use any character of its face.
+  `site/data/fonts.json`), so edited text can use any character of its face. **`tools/sqa_font.py`** reuses its
+  extraction to build `sqa-font` (see Decisions). The two Trebuchet versions differ: `f_TrebuchetMS` vs
+  `f_Trebuchet2010`.
 - **The site** (`site/`): browse, practice, the paper builder (`blocks.js`, `pages.js`) and the PDF export
   (`pdf.js`) all work from page crops. Its text mode was removed with the conversion and the site is expected to
   be broken until the object renderer exists. `tex.js` (relationships as KaTeX) and `svg.js` (inline `.svgz`) stay.
@@ -225,31 +387,61 @@ These are facts about the PDFs, learnt the hard way. The code that handled them 
 ## Plan
 
 1. **Extraction** (`tools/`, offline): for each question, each piece's region → glyphs → remove furniture, fixed
-   phrases, marks column and labels → baseline rows → blocks (split at wide gaps and vertical rules) → runs (style,
-   scripts) → maths runs (whole formulas, 2D constructs from the drawn rules) as LaTeX → `fig` objects for drawings
-   (SVG crops via `crops.py`) → `table` objects for scheme rows and ruled tables. Marks, answers and types from the
-   existing indexes. Output one JSON per question (location to decide, e.g. `site/data/questions/<id>.json`).
-2. **Checks** (offline, automatic first): every `tex` run compiles in KaTeX; every letter and digit of a piece's text
+   phrases, marks column and labels → baseline rows → blocks (split at wide gaps and vertical rules) → text sections
+   (lines grouped into paragraphs, soft and hard breaks) → runs (style, scripts) → maths runs (whole formulas, 2D constructs from the drawn rules) as LaTeX → figure groups (`img` drawing
+   via `crops.py`, its text left out, plus the text objects on it) → `table` objects for scheme rows and ruled tables
+   → option groups and slots. Marks, answers and types from the existing indexes. Output `content/<course>/<id>.json`
+   (see "Data format").
+2. **Checks** (offline, automatic first): every line's predicted position and width (from the font files) against
+   the original, beyond a tolerance flagged; every `tex` run compiles, and its render matches the original's glyphs
+   (characters exactly, relative positions within a tolerance), a model pass (image → LaTeX, per equation, only on
+   failures and only with the user's go-ahead) retrying what fails; every letter and digit of a piece's text
    layer appears in its objects (minus furniture and labels); a render of each piece overlaid on the original image to
    spot misplaced or missing objects; a maths review page listing every maths run's render beside its original crop,
-   for a quick manual pass.
-3. **Site renderer**: draw a piece's objects (absolutely positioned HTML; text blocks with the papers' fonts and
-   KaTeX; `.svgz` drawings; tables) in browse, practice, the paper builder and the PDF export, replacing the page
+   for a quick manual pass (failures first); a figure review page showing each piece's groups over the original.
+3. **Site renderer**: draw a piece's objects (absolutely positioned HTML; text sections line by line in the papers' fonts,
+   MathJax; `.svgz` drawings; tables) in browse, practice, the paper builder and the PDF export, replacing the page
    crops.
-4. **Editor**: selection, move and resize handles; double click to edit a text block (rich text with maths runs as
-   atomic chips; double click a chip to edit its LaTeX with a live preview); table column and row resizing; `edited`
+4. **Editor**: selection, move and resize handles; double click to edit a text section (rich text with our own line
+   breaking, maths runs as atomic chips; double click a chip to edit its LaTeX with a live preview); table column and row resizing; `edited`
    flags; saving.
 5. **Clean-up**: remove the crop-based paths from the site once the object renderer covers every view.
 
-## Open questions to settle early
+## Still to plan
 
-- Maths typesetting: KaTeX restyled to Times, or MathJax 4 with a Times-style font (TeX Gyre Termes or STIX Two)
-  and SVG output, which would also simplify the PDF export.
-- Fonts for a public site (not now): the papers' faces (Trebuchet MS, Times New Roman, Imprint) are licensed fonts;
-  serving them (extracted subsets included) needs web licences or look-alike replacements before the site goes
-  public. Until then the site uses the fonts extracted from the papers.
-- Maths conversion: rules first, with each result checked by rendering it and comparing against the original's
-  glyphs; a per-equation model pass (image → LaTeX) only for what fails the check; then the review page.
+Before extraction code:
+- **Pilot**: a set of questions covering the hard cases (the archived 80-question truth set is a start) taken end to
+  end (extract → check → render → edit → PDF) before converting all 724.
+- **Figures**: how drawings, graphs, circuit diagrams, photos and answer-area grids are found, which text belongs to
+  them (labels, axis titles, "not to scale"), and what stays body text.
+- **Maintainer workflow**: the review pages (maths, figures, overlays), where approvals are recorded, how official
+  content is fixed with no server (e.g. a save script run locally by the maintainer only), and how fixes survive
+  re-extraction (match objects by their source box).
+- **Maths details**: how a LaTeX render is compared with the original glyphs (MathJax in Node in the pipeline, or in
+  the browser), and the model fallback (model, prompt, a count of failures and a token estimate before any run).
+- **Courses**: one config per course (papers, sections, taxonomy, resources, pipeline parameters) and where each
+  course's papers, content and site data live, before the paths harden.
+
+Before the renderer:
+- **Rendering and PDF**: the HTML structure of a piece, MathJax vendoring and when maths is typeset (build time or
+  in the browser), vector PDF output, Browse performance with questions fetched on demand.
+- **Site data migration**: `questions.json` → per-course index and question files; `paper.json` 2 → 3; saved papers
+  from localStorage to IndexedDB.
+
+Before the editor:
+- **Interaction design**: snapping rules, keyboard and undo, adding text, maths, images, shapes and tables, table
+  editing (rows, columns, merges, which lines are drawn), options and the answer, the parts and metadata form,
+  marking-scheme editing, the maths editor.
+- **Text editing**: typing, selection, input methods and copy/paste on top of our own line breaking (off-the-shelf
+  editors assume the browser wraps).
+- **Copy-on-edit flows**: where editing starts (Browse, the builder), how a paper's item switches to the local copy,
+  managing the local bank, the "official question changed since you copied it" notice.
+
+Smaller, along the way: page references inside question text ("the graph on page 12"), typing aids (the paper's
+decimal point, units with powers), a fallback font for characters the extracted fonts lack, the data and
+relationships sheets as resources, tests (extraction rules, golden files for the pilot, an automatic overlay
+comparison through the existing Playwright setup, and an edit test: change one digit in each question, save, and
+check that nothing else in the render moved).
 
 ## Working with this user
 
