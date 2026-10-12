@@ -631,9 +631,14 @@ site/fonts/                          sqa-font and its metrics, for every course
 ## Editor
 
 **UX first.** The editor's UX matters most, so it is designed before it is built: a study of how existing tools handle
-the same jobs (positioned text and pictures, groups, snapping, text and maths input, tables, touch), then rounds of
-concepts showing how the editor could look and behave, from which the user picks; the plan below is the starting point
-those rounds refine.
+the same jobs (Google Slides, PowerPoint and its equation editor, Canva, Figma, Acrobat's Edit PDF, MathLive and
+Desmos for maths input, GoodNotes or Notability for touch), then rounds of concepts, 2-3 per round as clickable HTML
+prototypes published as private links (so they can be tried on a tablet), from which the user picks. Each round covers
+one topic and builds on the picks before it: (1) page layout (where the question, toolbar, properties panel and
+marking-scheme tab go), (2) selecting, moving, snapping, handles and the touch gestures, (3) text and maths editing,
+(4) tables and multiple-choice options, (5) the details panel and My questions. The redesigned pages get topic rounds
+the same way. Devices: editing on desktops, laptops and tablets (current Chrome, Edge, Firefox, Safari); phones view
+and practise only. The plan below is the starting point those rounds refine.
 
 **Where editing starts, and what a save does**
 - An "Edit" button on every question (the question view and modal in Browse, Practice's full question, each question
@@ -741,11 +746,9 @@ added are PNG, JPEG or SVG; photos over 2000 px are scaled down.
 
 ## Open decisions
 
-3. How the editor's concept rounds are split (asked again 2026-10-12, with an explanation). The rest of the list was
-   answered on 2026-10-12 and moved into the plan.
-
-Later, once there is data: the model for formulas the rules cannot convert (count and cost first), the comparison
-thresholds (after the pilot), hosting the public site (at launch).
+None now (all answered on 2026-10-12 and moved into the plan). Later, once there is data: the model for formulas the
+rules cannot convert (count and cost first), the comparison thresholds (after the pilot), hosting the public site (at
+launch).
 
 ## Still to plan
 
