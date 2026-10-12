@@ -3,6 +3,7 @@
   pages(src) -> [Page], cached in courses/<course>/cache/convert/pages/<src>.json.gz (rebuilt when the PDF, the glyph
   names or VERSION change)
 
+Glyphs the text layer does not show (clipped away) are left out.
 A glyph is a dict: c (the character: Symbol encodings mapped, unnamed glyphs named by names.py, U+FFFD when nothing
 could name it), f (font name), sz (size), b, i (bold, italic: from the font flags, or a name that says so), col (colour
 as "#rrggbb", None for black), dir ([cos, sin] of its direction), x, y (origin), bb (box), sq (the span's place in the
@@ -19,7 +20,7 @@ from common import COURSE_DIR, pdf_path
 from converter import names
 from converter.symbols import symbol_char, is_symbol_font, is_unnamed, dingbat_char
 
-VERSION = 5
+VERSION = 6
 CACHE_DIR = os.path.join(COURSE_DIR, "cache", "convert", "pages")
 RULE = 2.5        # a box thinner than this is a rule
 STRAIGHT = 0.6    # a line whose ends differ by less than this in x (or y) is vertical (or horizontal)
@@ -45,8 +46,18 @@ def hexcol(c):
     return None if max(rgb) <= NEAR_BLACK else "#%02x%02x%02x" % rgb
 
 
+def _visible(page):
+    """the origins (0.1 pt grid) of the characters MuPDF's text layer keeps: it drops text that a clip hides, which the
+    trace still reports (a formula left clipped under a sentence in revised 2013, text above the page)"""
+    d = page.get_text("rawdict", flags=pymupdf.TEXTFLAGS_RAWDICT | pymupdf.TEXT_PRESERVE_WHITESPACE)
+    return {(round(c["origin"][0] * 10), round(c["origin"][1] * 10))
+            for b in d["blocks"] for ln in b.get("lines", []) for s in ln["spans"] for c in s["chars"]}
+
+
 def _glyphs(page, named):
     out, n = [], 0
+    seen = _visible(page)
+    shown = lambda x, y: any((round(x * 10) + i, round(y * 10) + j) in seen for i in (-1, 0, 1) for j in (-1, 0, 1))
     for span in page.get_texttrace():
         if span.get("type") == 3 or span.get("opacity", 1) == 0:
             continue
@@ -57,6 +68,8 @@ def _glyphs(page, named):
         col = hexcol(span.get("color"))
         d = [r2(span["dir"][0]), r2(span["dir"][1])]
         for u, _gid, (ox, oy), bb in span["chars"]:
+            if u != 32 and not shown(ox, oy):
+                continue
             ch = chr(u)
             c = dingbat_char(ch, font) or symbol_char(ch, is_symbol_font(font))
             if c is None or is_unnamed(c):

@@ -1,0 +1,304 @@
+"""Formulas: which glyphs and drawings form one (docs/converter_plan.md, stage 4; editor_plan.md "What counts as maths").
+
+Milestone 2 finds them and holds each as a placeholder glyph (character U+FFFC, key `maths`) with its printed box, so
+lines, runs and sections treat a formula as one wide character; milestone 4 adds its LaTeX.
+
+  constructs(glyphs, drawings, size) -> [construct]: fraction bars with what sits on and under them, radicals with
+      what sits under their vinculum, tall brackets built from pieces with what they enclose
+  formulas(glyphs, drawings, body, widest, size) -> (glyphs with each formula replaced by its placeholder, [formula])
+
+A formula is real maths only: glyphs in a maths face (italic, or a face only formulas use), constructs, and variables
+(an italic run of the body face that is one letter inside upright text, or a formula of letters and digits joined by
+= + − × / ( )). A maths face's upright glyphs make a formula two or more together (MathType's "3.00 × 10⁸"); one
+alone (a unit's Ω, a ½) is text. Body-face digits and operators, and Symbol-font
+characters, join a formula only between two of its glyphs: "where v = 3·0 m s⁻¹" makes only v maths.
+"""
+import re, statistics
+from converter import lines
+from converter.faces import family, role, MATHS_ONLY
+
+PIECES = set("⎛⎜⎝⎞⎟⎠⎡⎢⎣⎤⎥⎦⎧⎨⎩⎫⎬⎭⎪")
+OPERATORS = set("=+−-×÷/()[]·∙⋅.,:<>≤≥≈±∝→←⇒")
+FORMULA = re.compile(r"^[\wα-ωΑ-Ω]+([=+−\-×/()]+[\wα-ωΑ-Ω()]*)+$")
+BAR_MAX = 1.5          # pt: a fraction bar or vinculum is no thicker
+NUM = 1.1              # em: a numerator's baseline sits within this above its bar; a denominator's within 1.5 em under
+DEN = 1.5
+PLACEHOLDER = "￼"
+
+
+def _centre_x(g):
+    return (g["bb"][0] + g["bb"][2]) / 2
+
+
+def _bars(drawings):
+    return [(i, d) for i, d in drawings if d["k"] == "h" and d["r"][3] - d["r"][1] <= BAR_MAX and 2.0 <= d["r"][2] - d["r"][0] <= 250]
+
+
+def constructs(glyphs, drawings, size):
+    """[{"glyphs": [glyph], "drawings": [index], "box": [x0, y0, x1, y1], "axis": y}] (glyphs and drawings unrowed)"""
+    horiz = [g for g in glyphs if g["dir"] == [1.0, 0.0] and not g["c"].isspace()]
+    out = []
+    for i, d in sorted(_bars(drawings), key=lambda t: t[1]["r"][2] - t[1]["r"][0]):
+        x0, y, x1 = d["r"][0], (d["r"][1] + d["r"][3]) / 2, d["r"][2]
+        inside = [g for g in horiz if x0 - 0.5 <= _centre_x(g) <= x1 + 0.5]
+        above = [g for g in inside if 0 < y - g["y"] <= NUM * max(g["sz"], size) and g["bb"][3] <= y + 1.0]
+        below = [g for g in inside if 0 < g["y"] - y <= DEN * max(g["sz"], size) and g["bb"][1] >= y - 1.0]
+        before = [g for g in horiz if g["c"] == "√" and abs(g["bb"][2] - x0) <= 0.3 * g["sz"] and g["bb"][1] - 2 <= y <= g["bb"][3]]
+        ea, eb = (_extent(above, horiz) if above else None), (_extent(below, horiz) if below else None)
+        if ea and eb and x0 - 1.0 <= min(ea[0], eb[0]) and max(ea[1], eb[1]) <= x1 + 1.0 \
+                and (x1 - x0) - max(ea[1] - ea[0], eb[1] - eb[0]) <= 1.5 * size:      # a fraction
+            out.append({"glyphs": above + below, "drawings": [i], "axis": y})
+        elif below and before:                                    # a radical: √ glyph and vinculum
+            out.append({"glyphs": before + below, "drawings": [i], "axis": None})
+    lefts, rights = _stacks([g for g in horiz if g["c"] in PIECES])   # tall brackets: pieces stacked at one x
+    used = set()
+    for left in lefts:
+        top, bot = min(g["bb"][1] for g in left), max(g["bb"][3] for g in left)
+        right = next((r for r in rights if id(r) not in used and r[0]["bb"][0] > left[0]["bb"][0]
+                      and _overlap_v(r, top, bot) >= 0.5), None)
+        if right is not None:
+            used.add(id(right))
+        xr = right[0]["bb"][2] if right else left[0]["bb"][2]
+        mid = [g for g in horiz if left[0]["bb"][2] - 0.5 <= _centre_x(g) <= xr and top - 1 <= (g["bb"][1] + g["bb"][3]) / 2 <= bot + 1
+               and g["c"] not in PIECES]
+        out.append({"glyphs": left + (right or []) + mid, "drawings": [], "axis": (top + bot) / 2})
+    for right in rights:
+        if id(right) not in used:
+            top, bot = min(g["bb"][1] for g in right), max(g["bb"][3] for g in right)
+            out.append({"glyphs": list(right), "drawings": [], "axis": (top + bot) / 2})
+    return _merge(out, drawings)
+
+
+def _extent(part, horiz):
+    """(left, right) of a numerator or denominator with the text running on from it along its rows: a fraction's parts
+    end within its bar, and the bar is not much longer than the wider of them (a table rule has longer text above and
+    below it)"""
+    rows = {round(g["y"], 1) for g in part}
+    row_glyphs = sorted((g for g in horiz if round(g["y"], 1) in rows), key=lambda g: g["bb"][0])
+    lo, hi = min(g["bb"][0] for g in part), max(g["bb"][2] for g in part)
+    grown = True
+    while grown:
+        grown = False
+        for g in row_glyphs:
+            if (g["bb"][0] < lo <= g["bb"][2] + 0.4 * g["sz"]) or (g["bb"][2] > hi >= g["bb"][0] - 0.4 * g["sz"]):
+                lo, hi, grown = min(lo, g["bb"][0]), max(hi, g["bb"][2]), True
+    return lo, hi
+
+
+def _stacks(pieces):
+    """bracket pieces grouped into vertical stacks: ([left stacks], [right stacks]), each sorted by x"""
+    out = {"l": [], "r": []}
+    for g in sorted(pieces, key=lambda g: (g["bb"][0], g["bb"][1])):
+        side = "l" if g["c"] in "⎛⎜⎝⎡⎢⎣⎧⎨⎩⎪" else "r"
+        st = next((s for s in out[side] if abs(s[0]["bb"][0] - g["bb"][0]) < 1.5
+                   and g["bb"][1] - max(h["bb"][3] for h in s) < 0.5 * g["sz"]), None)
+        (st.append(g) if st is not None else out[side].append([g]))
+    return out["l"], out["r"]
+
+
+def _overlap_v(stack, top, bot):
+    t, b = min(g["bb"][1] for g in stack), max(g["bb"][3] for g in stack)
+    return max(0.0, min(b, bot) - max(t, top)) / max(min(b - t, bot - top), 1e-6)
+
+
+def _box(c, drawings):
+    by_i = dict(drawings)
+    bs = [g["bb"] for g in c["glyphs"]] + [by_i[i]["r"] for i in c["drawings"]]
+    return [min(b[0] for b in bs), min(b[1] for b in bs), max(b[2] for b in bs), max(b[3] for b in bs)]
+
+
+def _merge(cs, drawings):
+    """constructs whose boxes overlap are one (a fraction inside a bracket, a fraction in a numerator)"""
+    for c in cs:
+        c["box"] = _box(c, drawings)
+    merged = True
+    while merged:
+        merged = False
+        for a in range(len(cs)):
+            for b in range(a + 1, len(cs)):
+                A, B = cs[a]["box"], cs[b]["box"]
+                if A[0] < B[2] and B[0] < A[2] and A[1] < B[3] and B[1] < A[3]:
+                    keep = cs[a] if (A[2] - A[0]) >= (B[2] - B[0]) else cs[b]
+                    other = cs[b] if keep is cs[a] else cs[a]
+                    ids = {id(g) for g in keep["glyphs"]}
+                    keep["glyphs"] += [g for g in other["glyphs"] if id(g) not in ids]
+                    keep["drawings"] = sorted(set(keep["drawings"]) | set(other["drawings"]))
+                    keep["box"] = _box(keep, drawings)
+                    cs.remove(other)
+                    merged = True
+                    break
+            if merged:
+                break
+    return cs
+
+
+def _italic_seeds(line, body):
+    """the glyphs of the line's italic runs (body face) that are maths: one letter inside upright text, or a formula"""
+    seeds = set()
+    at = {id(g): k for k, g in enumerate(line)}
+    runs, cur = [], []
+    for g in line:
+        txt = role(g, body) == "text"
+        if txt and g["i"] and not g["c"].isspace():
+            cur.append(g)
+        elif g["c"].isspace() and cur:
+            continue
+        else:
+            if cur:
+                runs.append(cur)
+            cur = []
+    if cur:
+        runs.append(cur)
+    for run in runs:
+        base = [g for g in run if g["lv"] == 0]
+        t = "".join(g["c"] for g in base)
+        if len(base) == 1 and base[0]["c"].isalpha():
+            i0, i1 = at[id(run[0])], at[id(run[-1])]
+            near = [g for g in line[:i0][::-1] if not g["c"].isspace()][:1] + [g for g in line[i1 + 1:] if not g["c"].isspace()][:1]
+            if any(not h["i"] for h in near) and not any(h["i"] and role(h, body) == "text" for h in near):
+                seeds.update(id(g) for g in run)
+        elif FORMULA.match(t) and any(c in "=+−-×/" for c in t) and not re.search(r"[A-Za-z]{3,}", t):
+            seeds.update(id(g) for g in run)
+    return seeds
+
+
+def _stacked(line):
+    """scripts set one above the other (a superscript over a subscript: nuclear notation ²³⁸₉₂U, also after a base)
+    and the base beside them: maths, since text runs cannot stack"""
+    out = set()
+    sup = [g for g in line if g["lv"] > 0 and not g["c"].isspace()]
+    sub = [g for g in line if g["lv"] < 0 and not g["c"].isspace()]
+    for a in sup:
+        for b in sub:
+            if lines.along(a)[0] < lines.along(b)[1] - 0.5 and lines.along(b)[0] < lines.along(a)[1] - 0.5:
+                out.update((id(a), id(b)))
+    if out:
+        printed = [g for g in line if not g["c"].isspace()]
+        for k, g in enumerate(printed):                    # the base beside the stack (spaces between do not count)
+            if g["lv"] == 0 and ((k + 1 < len(printed) and id(printed[k + 1]) in out) or (k > 0 and id(printed[k - 1]) in out)):
+                out.add(id(g))
+        for g in line:                                     # every script of a stack, not only the overlapping ones
+            if g["lv"] != 0 and not g["c"].isspace() and any(id(h) in out and h["lv"] == g["lv"] for h in line
+                                                              if abs(lines.along(h)[0] - lines.along(g)[1]) < 0.3 * g["sz"]
+                                                              or abs(lines.along(g)[0] - lines.along(h)[1]) < 0.3 * g["sz"]):
+                out.add(id(g))
+    return out
+
+
+def _kind(g, body, seeds, has_char):
+    """"seed" (makes a formula), "maths" (joins at either end), "between" (joins only between), or None"""
+    if g.get("construct"):
+        return "seed"
+    if g["c"].isspace():
+        return "between"
+    r = role(g, body)
+    if r == "maths":
+        return "seed" if g["i"] or family(g["f"]) in MATHS_ONLY else "maths"
+    if r == "symbol":
+        return "seed" if g["c"] in PIECES or not has_char(g["c"]) else "between"
+    if id(g) in seeds:
+        return "seed"
+    if g["c"].isspace() or g["c"].isdigit() or g["c"] in OPERATORS:
+        return "between"
+    return None
+
+
+def formulas(glyphs, drawings, body, widest, size, has_char=lambda c: True):
+    """glyphs (with lv) of one piece, its drawings [(index, drawing)] -> (glyphs with each formula replaced by a
+    placeholder glyph, the formulas)"""
+    cons = constructs(glyphs, drawings, size)
+    taken = {id(g) for c in cons for g in c["glyphs"]}
+    rest = [g for g in glyphs if id(g) not in taken]
+    pseudo = []
+    rows = lines.rows([g for g in rest if g["dir"] == [1.0, 0.0] and not g["c"].isspace()])
+    for k, c in enumerate(cons):
+        x0, y0, x1, y1 = c["box"]
+        sz = statistics.median(g["sz"] for g in c["glyphs"]) if c["glyphs"] else size
+        axis = c["axis"] if c["axis"] is not None else (y0 + y1) / 2
+        near = lambda r: min(min(abs(g["bb"][0] - x1), abs(g["bb"][2] - x0)) for g in r) <= (widest + 0.5) * sz
+        home = [r for r in rows if axis - 0.1 * sz <= lines.baseline(r) <= axis + 0.7 * sz and near(r)]
+        base = lines.baseline(min(home, key=lambda r: abs(lines.baseline(r) - axis - 0.3 * sz))) if home else axis + 0.3 * sz
+        pseudo.append({"c": PLACEHOLDER, "f": "construct", "sz": sz, "b": False, "i": False, "col": None, "dir": [1.0, 0.0],
+                       "x": x0, "y": round(base, 2), "bb": [x0, y0, x1, y1], "sq": min((g["sq"] for g in c["glyphs"]), default=0),
+                       "n": -1 - k, "construct": c})
+    out, found = [], []
+    for ln in lines.lines(rest + pseudo):
+        seeds = _italic_seeds(ln, body) | _stacked(ln)
+        kinds = [_kind(g, body, seeds, has_char) for g in ln]
+        i = 0
+        while i < len(ln):
+            if kinds[i] not in ("seed", "maths"):
+                out.append(ln[i]); i += 1
+                continue
+            j, last = i, i                                       # grow over formula glyphs and what lies between them
+            k = i + 1
+            while k < len(ln):
+                g = ln[k]
+                if lines.along(g)[0] - max(lines.along(h)[1] for h in ln[i:k] if not h["c"].isspace()) > widest * g["sz"]:
+                    break
+                if kinds[k] in ("seed", "maths") or (g["lv"] != 0 and k == last + 1):
+                    last = k
+                elif kinds[k] != "between":
+                    break
+                k += 1
+            while i > 0 and out and out[-1] is ln[i - 1] and (_in_number(ln[i - 1], ln[i]) or _base_of(ln[i - 1], ln[i])):
+                i -= 1; out.pop()                                # never start inside a number ("0" + ".159"), nor
+                                                                 # after the base of a script (Symbol λ, maths subscript)
+            depth = sum((g["c"] == "(") - (g["c"] == ")") for g in ln[i:last + 1])
+            k = last + 1
+            while depth > 0 and k < len(ln) and kinds[k] is not None:    # close the brackets the formula opened
+                depth += (ln[k]["c"] == "(") - (ln[k]["c"] == ")")
+                if depth == 0:
+                    last = k
+                k += 1
+            while last + 1 < len(ln) and _in_number(ln[last], ln[last + 1]):
+                last += 1                                        # nor end inside one
+            members = ln[i:last + 1]
+            mathsy = sum(1 for m in range(i, last + 1) if kinds[m] in ("seed", "maths") and not ln[m]["c"].isspace())
+            if any(kinds[m] == "seed" for m in range(i, last + 1)) or mathsy >= 2:     # MathType: two glyphs or more
+                f = _placeholder(members, len(found))
+                found.append(f["maths"]); out.append(f)
+            else:
+                out.extend(members)
+            i = last + 1
+    return out, found
+
+
+def _base_of(a, b):
+    """a is the base of script b: on the baseline, touching it"""
+    return a["lv"] == 0 and b["lv"] != 0 and not a["c"].isspace() and lines.along(b)[0] - lines.along(a)[1] < 0.15 * b["sz"]
+
+
+def _in_number(a, b):
+    """b follows a inside one number: both digits or decimal points, touching"""
+    num = lambda g: g["c"].isdigit() or g["c"] in ".·∙"
+    return num(a) and num(b) and a["lv"] == b["lv"] and lines.along(b)[0] - lines.along(a)[1] < 0.1 * b["sz"]
+
+
+def _placeholder(members, k):
+    gs, draws = [], []
+    for g in members:
+        if g.get("construct"):
+            gs += g["construct"]["glyphs"]; draws += g["construct"]["drawings"]
+        elif not g["c"].isspace():
+            gs.append(g)
+    on_line = [g for g in members if not g["c"].isspace()]
+    a0 = min(lines.along(g)[0] for g in on_line)                  # its extent along the line
+    a1 = max(lines.along(g)[1] for g in on_line)
+    boxes = [g["bb"] for g in on_line] + [g["bb"] for g in gs]
+    box = [min(b[0] for b in boxes), min(b[1] for b in boxes), max(b[2] for b in boxes), max(b[3] for b in boxes)]
+    base = [g for g in on_line if g["lv"] == 0] or on_line
+    first = min(base, key=lambda g: lines.along(g)[0])
+    ox, oy = first["x"], first["y"]                                # its origin: where its first glyph starts
+    if first is not on_line[0] and first.get("construct") is None:
+        c, s = first["dir"]
+        shift = lines.along(first)[0] - a0                          # back along the line to the formula's start
+        ox, oy = ox - c * shift, oy - s * shift
+    y = statistics.median(g["y"] for g in base)
+    sz = statistics.median(g["sz"] for g in base)
+    f = {"glyphs": sorted(g["n"] for g in gs), "drawings": sorted(set(draws)), "box": box, "y": y,
+         "size": sz, "w": round(a1 - a0, 2), "h": round(y - box[1], 2), "d": round(box[3] - y, 2), "k": k,
+         "text": "".join(g["c"] for g in sorted(gs, key=lambda g: lines.along(g)[0]))}
+    return {"c": PLACEHOLDER, "f": "maths", "sz": sz, "b": False, "i": False, "col": None, "dir": on_line[0]["dir"],
+            "x": ox, "y": oy, "bb": box, "adv": a1 - a0, "sq": min(g["sq"] for g in on_line), "n": -1000 - k, "lv": 0,
+            "maths": f}

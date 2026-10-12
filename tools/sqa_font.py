@@ -9,6 +9,8 @@ question papers from 2016 on), merged from the subsets embedded in the papers, o
   installed Symbol (the papers' SymbolMT: the same outlines, and its advances are the printed widths), unless the 2010
   papers print that character in Trebuchet 2010 more often than in Symbol (°, ·, quotes). Construct pieces (bracket and
   integral parts) stay out: they belong to maths.
+- InDesign's fixed spaces (en, em, third, quarter, sixth, thin, hair: the papers set "m s⁻¹" with a sixth space) are
+  empty glyphs of InDesign's widths.
 - Kerning is measured from the letter positions in the 2010 papers: the gap between a letter's advance and the next
   letter's origin, kept for pairs whose occurrences agree (InDesign applies the font's own pair values exactly).
 - Every name says sqa-font: the files, the family inside them (four styles of one family) and the PostScript names.
@@ -44,6 +46,7 @@ SOURCE_GLOBS = [os.path.join(ROOT, "courses", "*", "papers", "**", "*.pdf"), os.
 SYSTEM_DIRS = ["/usr/share/fonts/wps-fonts", "/usr/share/fonts/TTF", "/usr/share/fonts/truetype/msttcorefonts",
                "/usr/share/fonts/msttcore", os.path.expanduser("~/.local/share/fonts"), os.path.expanduser("~/.fonts")]
 SYMBOL_FILE = "symbol.ttf"
+FIXED_SPACES = {0x2002: 1 / 2, 0x2003: 1.0, 0x2004: 1 / 3, 0x2005: 1 / 4, 0x2006: 1 / 6, 0x2009: 1 / 8, 0x200A: 1 / 24}
 PIECES = set(range(0x2320, 0x2322)) | set(range(0x239B, 0x23B0))     # bracket, brace and integral pieces, arrow extender
 SYSTEM_FILES = {"Regular": "trebuc.ttf", "Bold": "trebucbd.ttf", "Italic": "trebucit.ttf", "BoldItalic": "trebucbi.ttf"}
 KERN_MIN = 5        # thousandths of an em: smaller offsets are rounding, not kerning
@@ -200,6 +203,10 @@ def build_style(style, subs10, subs_ms, gaps, spaces, path, symbol=None, printed
         recs["space"] = {"adv": round(statistics.median(spaces) * upem), "lsb": 0, "glyph": Glyph(), "comps": []}
     if 0xA0 not in cmap and 0x20 in cmap:   # no-break space draws as a space
         cmap[0xA0] = cmap[0x20]; made.append(0xA0)
+    for u, share in FIXED_SPACES.items():   # InDesign's fixed spaces at their own widths (Trebuchet MS draws them as spaces)
+        name = f"fixed{u:04X}"
+        cmap[u] = name; made.append(u)
+        recs[name] = {"adv": round(share * upem), "lsb": 0, "glyph": Glyph(), "comps": []}
     keys = sorted(with_components(set(cmap.values()), recs))          # sorted: the same glyph order on every run
     for k in keys:
         fonts.strip_instructions(recs[k]["glyph"])                     # glyphs from different subsets: no hinting

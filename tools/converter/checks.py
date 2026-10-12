@@ -1,4 +1,4 @@
-"""The automatic checks (docs/converter_plan.md, "Checks"). Milestone 1: coverage.
+"""The automatic checks (docs/converter_plan.md, "Checks"). Milestone 1: coverage. Milestone 2: layout.
 
   coverage(spec) -> report: every glyph, drawing and picture inside the question's area (its segments on the question
   paper, its marking rows' segments in the scheme) is accounted for exactly once: furniture, a slot, or content in
@@ -6,12 +6,14 @@
   drawing spread over two pieces), unnamed glyphs, totals that differ from the question's marks, and content on the
   question's pages that lies in no question at all (an index error).
 """
+import statistics
 from collections import Counter
 import catalogue
 from common import load_index
 from converter import lines
 from converter.page import pages
 from converter.furniture import furniture, slots, totals
+from converter import layout as model
 
 SPLIT = 2.0        # pt of a drawing's box that must lie in each of two pieces for it to count as split
 EDGE = 1.5         # pt: an item this close outside a region's edge (a table's top rule) still belongs to it
@@ -125,3 +127,106 @@ def coverage(spec):
                         or (report.get("ms") and (report["ms"]["lost"] or report["ms"]["doubled"] or report["ms"]["unnamed"]))
                         or report["outside"] or not report["totals"]["ok"] or report["missing_marks"])
     return report
+
+
+POS_TOL = 0.5          # pt: a line's start and baseline as the model places them
+WIDTH_TOL = 0.5        # pt: a line's width as the model measures it (kerning only for pairs seen in the papers)
+WORD_TOL = 0.5         # pt: a word's width, in documents not set in Trebuchet 2010 (checked word by word: they are
+                       # re-set, and their spacing varies within a line: old justification, Word's equation spacing)
+WORD_BREAK = 0.03      # em: a gap this wide between two glyphs (no space glyph) separates words for that check
+DRIFT = 0.002          # share of a line's width more for that check (Word rounds its glyph positions)
+OVERLAP = 0.03         # em: letters overlapping more than this were set at another program's widths (MathType)
+
+
+def _tracking(rec, own):
+    """the line's tracking (em per letter pair): the median gap between letters of a word beyond their kerning"""
+    gaps, prev = [], None
+    for r in rec["runs"]:
+        for c, g in zip(r.get("s", ""), r.get("_g", [])):
+            if g is None or c.isspace() or g["dir"] != [1.0, 0.0]:
+                prev = None
+                continue
+            if prev is not None and prev["f"] == g["f"] and prev["lv"] == g["lv"] == 0 and abs(prev["sz"] - g["sz"]) < 0.01:
+                gap = (lines.along(g)[0] - lines.along(prev)[1]) / g["sz"]
+                if abs(gap) < WORD_BREAK:
+                    gaps.append(gap - own.get("kern", {}).get(g["f"], {}).get(prev["c"] + g["c"], 0.0))
+            prev = g
+    return statistics.median(gaps) if len(gaps) >= 5 else 0.0
+
+
+def _word_widths(rec, style, own):
+    """[(model width, printed width, condensed)] of each word of a line (runs' glyphs split at spaces, formulas and
+    gaps), the model with the line's own tracking (re-setting drops it); condensed: its letters overlap (MathType sets
+    numbers in the text font at its own, tighter widths)"""
+    track = _tracking(rec, own)
+    out, word, runs_of = [], [], []
+    def close():
+        printed = [(g, r) for g, r in word if g is not None]
+        if printed:
+            gs = [g for g, _ in printed]
+            pseudo = []
+            for g, r in printed:                              # the word as runs of its own (one glyph each, kerned in run)
+                if pseudo and pseudo[-1][1] is r:
+                    pseudo[-1][0]["s"] += g["_c"]; pseudo[-1][0]["_g"].append(g)
+                else:
+                    pseudo.append(({**r, "s": g["_c"], "_g": [g]}, r))
+            m = sum(model.run_width(p, style, own) for p, _ in pseudo) + track * sum(g["sz"] for g in gs[1:])
+            overlap = any(lines.along(b)[0] - lines.along(a)[1] < -OVERLAP * b["sz"] for a, b in zip(gs, gs[1:]))
+            out.append((m, lines.along(gs[-1])[1] - lines.along(gs[0])[0], overlap))
+        word.clear()
+    prev = None
+    for r in rec["runs"]:
+        if r.get("ph") or r.get("tab") or "s" not in r:
+            close(); prev = None
+            continue
+        for c, g in zip(r["s"], r["_g"]):
+            if g is None or c.isspace():
+                close(); prev = None
+                continue
+            if prev is not None and lines.along(g)[0] - lines.along(prev)[1] > WORD_BREAK * g["sz"]:
+                close()
+            word.append(({**g, "_c": c}, r))
+            prev = g
+    close()
+    return out
+
+
+def layout(spec, secs=None):
+    """every line of every text section placed by the layout model (the document's own fonts) against the original:
+    {"lines": n, "bad": [{side, piece, page, text, dx, dy, dw}], "unkerned": lines InDesign set without kerning,
+    "condensed": lines with words set at MathType's widths, "ok"}"""
+    from converter.sections import sections, style_of, own_of
+    secs = secs or sections(spec)
+    rep = {"lines": 0, "bad": []}
+    for side, pieces in secs.items():
+        src = spec["paper"] if side == "paper" else spec["ms"]
+        style, own = style_of(src), own_of(src)
+        for key, ss in pieces.items():
+            for sec in ss:
+                for (x, y, w), rec in zip(model.place(sec, style, own), sec["_lines"]):
+                    rep["lines"] += 1
+                    actual_w = rec["x1"] - rec["x0"]
+                    if "rot" in sec:
+                        dx = dy = 0.0
+                    else:
+                        dx, dy = sec["x"] + x - rec["x0"], sec["y"] + y - rec["base"]
+                    if own["sqa"]:
+                        dw = w - actual_w
+                        if abs(dw) > WIDTH_TOL:                  # InDesign can turn kerning off (some figure labels)
+                            plain = model.line_width(rec["runs"], rec.get("hang") or 0.0, style, {**own, "unkerned": True}) - actual_w
+                            if abs(plain) <= WIDTH_TOL:
+                                rep["unkerned"] = rep.get("unkerned", 0) + 1
+                                dw = plain
+                    else:                                    # re-set later: its words, not its word spacing
+                        words = _word_widths(rec, style, own)
+                        tight = [w for w in words if w[2] and abs(w[0] - w[1]) > WORD_TOL]
+                        if tight:
+                            rep["condensed"] = rep.get("condensed", 0) + 1
+                        dw = max((m - a for m, a, c in words if not c), key=abs, default=0.0)
+                    tol = WIDTH_TOL if own["sqa"] else WORD_TOL + DRIFT * actual_w
+                    if abs(dx) > POS_TOL or abs(dy) > POS_TOL or abs(dw) > tol:
+                        rep["bad"].append({"side": side, "piece": key, "page": rec["page"], "dx": round(dx, 2),
+                                           "dy": round(dy, 2), "dw": round(dw, 2),
+                                           "text": "".join(r.get("s", "⟨maths⟩") for r in rec["runs"])[:70]})
+    rep["ok"] = not rep["bad"]
+    return rep

@@ -53,6 +53,7 @@ tools/converter/                 the converter (a package; convert.py is only it
   profile.py     a document's measured typography
   furniture.py   page furniture, fixed phrases, answer space, totals; numbers, labels and marks → slots
   lines.py       glyphs → baseline rows (scripts attached, rotated text by its own direction) → chunks → words
+  faces.py       what each font is for (text, maths, Symbol, dingbats), by family
   maths.py       formulas: which glyphs and rules form one, its structure, its LaTeX
   runs.py        chunks → runs (style, scripts, sizes, colour, symbols, decimal points, ligatures)
   tables.py      ruled grids → table objects (marking rows included)
@@ -108,7 +109,15 @@ consult. Rules are re-derived and tested here, not copied.
   Rotated glyphs (*measured*: 16°, 23°, 30°, 31°, 39°, 90°, 180°) are grouped along their own direction first.
 - **Chunk**: a run of a row's glyphs with no gap wider than the document's widest word space and no vertical rule
   between them. *Measured*: every document has real space glyphs; InDesign writes a tab as a space followed by a
-  jump (8.3 pt after "6."), so a jump after a space also cuts a chunk.
+  jump (8.3 pt after "6."), so a jump after a space also cuts a chunk; after a label ("•", "I", "1.") any jump beyond a
+  word space does, and the label, a `tab` run and the text become one hanging paragraph (`hang`). A line whose spaces
+  are all alike is justified and keeps them up to 1 em. The widest word space is measured on prose lines only (table
+  rows of spaced values are not prose).
+- **Spaces**: InDesign's fixed spaces narrower than a word space (sixth, thin, hair: "m s⁻¹" is set with a sixth
+  space) are recognised from the gap they leave and kept as those characters; `sqa-font` has them at InDesign's
+  widths. Wider fixed spaces cannot be told from stretched word spaces and are word spaces.
+- **Hidden text**: glyphs the text layer drops (clipped away: a formula left under a sentence in revised 2013) and
+  white text on white paper are not content.
 - **Object**: the format's objects, in the piece's frame. Each extracted object carries `from`, its box in that frame
   before any re-setting (for re-extraction, review and approvals). Coordinates are rounded to 0.01 pt.
 
@@ -139,8 +148,10 @@ stage carries a fixed size or gap:
 - body face and size, and which faces are in the maths role (Times, Symbol, MT Extra, Cambria Math, MathType's
   `F<n>`, "TimesNewRoman,Italic"),
 - the line step: *measured*, InDesign leads each line by 1.2 × the largest size on it (13.2 pt for 11 pt lines,
-  14.4 for lines holding a 12 pt variable or ×; paragraph starts 18.9 and 20.1); Word schemes step 12.7-12.9; hence
-  `lf` and `ps`,
+  14.4 for lines holding a 12 pt variable or ×, a superscript counted at its size before scaling: a 12 pt Symbol −
+  set as a superscript leads at 14.4; paragraph starts 18.9 and 20.1); Word schemes step 12.7-12.9 (by the fonts on
+  the line, which `lf` approximates; a line the model does not place within 0.4 pt starts a new section); hence `lf`
+  and `ps` (a section of list items one line apart has `ps` 0),
 - word gap and widest word space, script size and offset, the symbol-to-body size ratio (*measured*: Symbol × at 12
   pt in 11 pt text; the superscript − at 7.99 pt),
 - per page: the column's left text edges, its right edge (lines that end where the next word would not fit), the
@@ -174,6 +185,9 @@ stage carries a fixed size or gap:
   took from the Symbol font included: "8.5500 × 10⁻¹³ J" stays text, its power a `sup` run, its × and − text
   characters at their printed size, drawn by `sqa-font` with the papers' own Symbol glyphs. A Symbol glyph joins a
   formula only between maths glyphs or inside a construct; a symbol `sqa-font` does not have becomes maths.
+- **MathType's upright glyphs**: two or more glyphs of a maths face together are a formula ("3.00 × 10⁸" set by
+  MathType in Times); one alone (a unit's Ω, a ½) is text. Scripts stacked one over the other (nuclear notation)
+  are maths with their base. A formula never starts or ends inside a number, nor leaves a bracket it opened.
 - **When italic is maths** (one rule for every document, style from the flags): an italic run is maths when it is a
   single letter (with its scripts) inside upright text, or a formula (letters and digits joined by = + − × / ( ));
   otherwise it is prose in italic. *Measured*: the old schemes set prose in italic ("0 marks", "deduct ½ mark",
@@ -307,9 +321,13 @@ Each question gets a report (`courses/<course>/review/<id>.checks.json`):
   once: glyphs in an object, a slot or the removed furniture; drawing items in a figure, a table's rules, a maths
   construct, an underline or the furniture. Anything missing, doubled or unnamed is listed.
 - **Layout** (every document, before re-setting, under its own profile): the layout model's line starts, baselines
-  and widths against the original glyphs; beyond 0.5 pt (start, baseline) or the kerning tolerance (width) flagged;
-  a line's width is compared without its maths runs (their widths differ by design). This verifies extraction in
-  every era, re-set or not.
+  and widths against the original glyphs; beyond 0.5 pt flagged. Formulas count at their printed width until
+  milestone 4. Documents set in Trebuchet 2010 are measured with `sqa-font` (what the site draws) and compared line by
+  line; the others (re-set later) are compared word by word, with their own glyph advances, kerning and each line's
+  tracking, since their word spacing varies within a line (old justification, Word's equation spacing). Accepted and
+  counted, not flagged: lines InDesign set without kerning (some figure labels), and words whose letters overlap
+  (MathType sets numbers in the text font at its own, tighter widths). *Measured* (milestone 2): the 30 test questions
+  pass on every line (2,139); the whole course on 35,568 of 35,630.
 - **Maths**: every `tex` run compiles, and its glyphs match the original formula's (`mathcheck.mjs` returns the
   typeset glyphs with positions): the same characters in the same order (maths italic letters and the Symbol
   encodings normalised) and the same structure (each glyph's level: script, numerator, denominator, radicand) within
@@ -425,8 +443,9 @@ go-ahead, reruns included.
 Each ends with its tests passing, a commit and a short report (what passes, what fails, the numbers of "Targets and
 audit"); the user is asked only at the end (stage 2 of the order of work) or when a decision is theirs.
 
-1. **Foundations**: the command line, `spec.py` (frames included), the page cache, glyph names, the profile,
-   furniture and slots, review images. Done when every glyph, drawing item and picture of the 30 questions and their
+1. **Foundations**: the command line, `spec.py`, the page cache, glyph names, the profile, furniture and slots,
+   review images. (Frames moved to milestone 3, where pieces are first assembled and drawn: their y needs the layout
+   model.) Done when every glyph, drawing item and picture of the 30 questions and their
    marking rows is assigned to a piece or to removed furniture, no glyph is unnamed, and every total equals its
    parts' marks.
 2. **Text**: rows, chunks, runs (sizes and colour), sections for every era, maths held as placeholders carrying their

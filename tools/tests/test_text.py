@@ -1,0 +1,128 @@
+"""Converter milestone 2 (docs/converter_plan.md): lines and scripts, chunks, runs, formulas held as placeholders,
+the layout model, sections, and the layout check on the test set."""
+import json, os
+from converter import lines, runs, maths, layout, sections, spec, checks
+from common import COURSE_DIR
+
+STYLE = {"size": 11.0, "lf": 1.2, "ps": 5.65, "sup": 0.6664, "sub": 0.6664, "space": 0.28}
+
+
+def g(c, x, y=100.0, sz=11.0, f="Trebuchet2010", i=False, b=False, w=None):
+    w = layout.text_width(c, "Regular", sz) if w is None else w
+    return {"c": c, "f": f, "sz": sz, "b": b, "i": i, "col": None, "dir": [1.0, 0.0], "x": x, "y": y,
+            "bb": [x, y - 0.75 * sz, x + w, y + 0.25 * sz], "sq": 0, "n": int(x * 100)}
+
+
+def word(text, x, **kw):
+    out = []
+    for c in text:
+        out.append(g(c, x, **kw))
+        x = out[-1]["bb"][2]
+    return out
+
+
+def test_superscript_attaches_to_its_base():
+    base = word("m s", 100)
+    sup = word("−1", base[-1]["bb"][2], y=95.6, sz=7.33)
+    (ln,) = lines.lines(base + sup)
+    assert [h["lv"] for h in ln if not h["c"].isspace()] == [0, 0, 1, 1]
+
+
+def test_prescripts_stack_into_a_formula():
+    sup, sub = g("2", 100, y=95.6, sz=7.33), g("1", 100, y=102.7, sz=7.33)
+    h = g("H", 105, y=100)
+    out, found = maths.formulas([sup, sub, h], [], "trebuchet", 0.38, 11.0)
+    assert len(found) == 1 and found[0]["text"].replace(" ", "") in ("21H", "12H")
+
+
+def test_raised_full_stop_between_digits_is_a_decimal_point():
+    five, zero = g("5", 100, y=100, sz=12, f="ImprintMT"), g("0", 109.75, y=100, sz=12, f="ImprintMT")
+    dot = g(".", 106.25, y=97.0, sz=12, f="ImprintMT", w=3.5)
+    (ln,) = lines.lines([five, dot, zero])
+    assert lines.text(ln) == "5·0"
+
+
+def test_chunks_cut_at_a_wide_gap_but_not_a_stretched_justified_line():
+    left, right = word("value", 100), word("(1)", 200)
+    assert len(lines.chunks(left + right, 0.4)) == 2
+    stretched = []
+    x = 100
+    for w in ("one", "two", "three", "four"):
+        ws = word(w, x)
+        stretched += ws + [g(" ", ws[-1]["bb"][2])]
+        x = ws[-1]["bb"][2] + 0.6 * 11                     # every space stretched alike to 0.6 em
+    (ln,) = lines.lines(stretched[:-1])
+    assert len(lines.chunks(ln, 0.4)) == 1
+
+
+def test_a_label_and_a_tab_cut_a_chunk():
+    bullet = [g("•", 100)]
+    text = word("text", bullet[0]["bb"][2] + 1.0 * 11)
+    (ln,) = lines.lines(bullet + text)
+    assert len(lines.chunks(ln, 1.2, space=0.28)) == 2
+
+
+def test_a_sixth_space_is_kept():
+    m = word("m", 100)
+    s = word("s", m[-1]["bb"][2] + 11 / 6)
+    space = g(" ", m[-1]["bb"][2])
+    ctx = {"size": 11.0, "space": 0.28, "sup": 0.6664, "sub": 0.6664, "rules": [], "spaces": {" ": 1 / 6}}
+    (ln,) = lines.lines(m + [space] + s)
+    rs = runs.runs(ln, ctx)
+    assert rs[0]["s"] == "m s"
+
+
+def test_an_italic_letter_in_upright_text_is_maths_and_an_italic_phrase_is_not():
+    text = word("where ", 100) + [g("v", 140, f="TimesNewRomanPS-ItalicMT", i=True)] + word(" is", 146)
+    out, found = maths.formulas(text, [], "trebuchet", 0.38, 11.0)
+    assert [f["text"] for f in found] == ["v"]
+    phrase = word("deduct", 100, i=True, f="Trebuchet2010-Italic")
+    assert maths.formulas(phrase, [], "trebuchet", 0.38, 11.0)[1] == []
+
+
+def test_one_times_glyph_is_text_two_are_maths():
+    ohm = word("5 ", 100) + [g("Ω", 112, f="TimesNewRomanPSMT")]
+    assert maths.formulas(ohm, [], "trebuchet", 0.38, 11.0)[1] == []
+    two = [g("3", 100, f="TimesNewRomanPSMT"), g("0", 105.5, f="TimesNewRomanPSMT")]
+    assert len(maths.formulas(two, [], "trebuchet", 0.38, 11.0)[1]) == 1
+
+
+def test_a_formula_never_cuts_a_number():
+    z = [g("z", 100, f="TimesNewRomanPS-ItalicMT", i=True), g("=", 106, f="TimesNewRomanPSMT"),
+         g("0", 114, f="TimesNewRomanPSMT"), g(".", 119.5, f="TimesNewRomanPSMT")] + word("159", 122.25)
+    assert [f["text"] for f in maths.formulas(z, [], "trebuchet", 0.38, 11.0)[1]] == ["z=0.159"]
+
+
+def test_a_line_holding_a_12pt_superscript_steps_at_14_4():
+    line = [{"s": "m s"}, {"s": "−", "sup": 1, "size": 7.99}, {"s": "1", "sup": 1}]
+    assert abs(layout.step(line, STYLE) - 14.4) < 0.02
+    assert abs(layout.step([{"s": "text"}], STYLE) - 13.2) < 0.01
+
+
+def test_place_a_hanging_justified_paragraph():
+    sec = {"w": 300.0, "paras": [{"hang": 20.0, "align": "j",
+                                  "runs": [{"s": "•"}, {"tab": 1}, {"s": "one two"}, {"lb": 1}, {"s": "three"}]}]}
+    (x0, y0, w0), (x1, y1, w1) = layout.place(sec, STYLE)
+    assert x0 == 0.0 and x1 == 20.0 and w0 == 300.0 and abs(y1 - y0 - 13.2) < 0.01
+    assert abs(w1 - layout.text_width("three", "Regular", 11.0)) < 0.01
+
+
+def test_lines_join_at_the_step_and_split_at_anything_else():
+    recs = []
+    for k, (y, t) in enumerate(((100.0, "first line"), (113.2, "second line"), (132.05, "new paragraph"), (170.0, "apart"))):
+        ws = [{**h, "lv": 0} for h in word(t, 100, y=y)]
+        recs.append({"glyphs": ws, "runs": [{"s": t, "_g": ws}], "base": y, "line": k, "alone": True, "x0": 100.0,
+                     "x1": ws[-1]["bb"][2], "dir": (1.0, 0.0), "page": 0, "top": y - 8, "bottom": y + 3})
+    secs = sections._build(recs, [], STYLE, None)
+    assert [len(s["paras"]) for s in secs] == [2, 1]
+    assert secs[0]["paras"][0]["runs"][1] == {"br": 1}
+
+
+def test_testset_layout():
+    ids = [q["id"] for q in json.load(open(os.path.join(COURSE_DIR, "testset.json")))["questions"]]
+    bad = {}
+    for qid in ids:
+        r = checks.layout(spec.spec(qid))
+        if not r["ok"]:
+            bad[qid] = r["bad"][:3]
+    assert not bad, json.dumps(bad, ensure_ascii=False)[:2000]

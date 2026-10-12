@@ -7,6 +7,7 @@ Stages so far (milestone 1):
   coverage   check that every glyph, drawing and picture of each question is furniture, a slot or in one piece
              (reports in courses/<course>/review/<id>.coverage.json)
   images     render each piece's original regions for review (courses/<course>/review/img/)
+  layout     (milestone 2) check every text line placed by the layout model against the original
 """
 import argparse, json, os, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -43,12 +44,26 @@ def run_coverage(ids):
     return bad
 
 
+def run_layout(ids):
+    bad, n_lines, n_bad = 0, 0, 0
+    for qid in ids:
+        r = checks.layout(spec.spec(qid))
+        review.save_report(qid, "layout", r)
+        n_lines += r["lines"]; n_bad += len(r["bad"])
+        bad += not r["ok"]
+        print(f"{'ok ' if r['ok'] else 'BAD'} {qid:28} {r['lines']} lines" + (f", {len(r['bad'])} off" if r["bad"] else ""))
+        for b in r["bad"][:6]:
+            print(f"      {b['side']:5} {b['piece']:6} p{b['page']} dx {b['dx']:6} dy {b['dy']:6} dw {b['dw']:6}  {b['text']}")
+    print(f"\n{len(ids) - bad}/{len(ids)} questions pass the layout check; {n_lines - n_bad}/{n_lines} lines")
+    return bad
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("ids", nargs="*")
     ap.add_argument("--testset", action="store_true")
     ap.add_argument("--all", action="store_true")
-    ap.add_argument("--stage", default="coverage", choices=["names", "coverage", "images"])
+    ap.add_argument("--stage", default="coverage", choices=["names", "coverage", "images", "layout"])
     ap.add_argument("--force", action="store_true")
     args = ap.parse_args()
     t = time.time()
@@ -63,6 +78,8 @@ def main():
         ap.error("give question ids, --testset or --all")
     if args.stage == "coverage":
         bad = run_coverage(ids)
+    elif args.stage == "layout":
+        bad = run_layout(ids)
     elif args.stage == "images":
         n = sum(len(review.images(spec.spec(q))) for q in ids)
         print(f"{n} review images for {len(ids)} questions")

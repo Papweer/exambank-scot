@@ -1,8 +1,15 @@
-"""Glyphs -> rows -> words (archived typeset/lines.py for the rules milestone 2 adds: scripts, chunks).
+"""Glyphs -> rows -> lines (scripts attached) -> chunks -> words (archived typeset/lines.py).
 
 A row is the glyphs on one baseline along their own direction (rotated text is grouped along its direction, so a
 sideways axis title is a row of its own); a word is a run of a row's glyphs between spaces or wide gaps.
+A line is a row with its scripts: a smaller row sitting just above or below it, beside its glyphs, is its
+superscripts or subscripts (each glyph's `lv`: 1 above, -1 below, 0 on the baseline). Nuclear prescripts (⁴₂He) are
+scripts like any other; a row of signs and brackets alone is never a base.
+A chunk is a run of a line's glyphs with no gap wider than the document's widest word space and no vertical rule
+between them (a tab is a space followed by a jump, so it cuts a chunk too; after a label such as "•", "I" or "1." any
+jump beyond a word space does).
 """
+import re, statistics
 from collections import defaultdict
 
 BASELINE = 0.5        # pt: glyphs whose baselines differ by less than this share a row
@@ -65,3 +72,186 @@ def box(items):
     """the union box of glyphs (their bb) or drawings / pictures (their r)"""
     bs = [i["bb"] if "bb" in i else i["r"] for i in items]
     return [min(b[0] for b in bs), min(b[1] for b in bs), max(b[2] for b in bs), max(b[3] for b in bs)]
+
+
+SCRIPT_SIZE = 0.88     # a script is set smaller than this share of its base's size
+SUP = (0.12, 0.8)      # a superscript's baseline sits this far above its base's, in base sizes
+SUB = (0.04, 0.55)     # a subscript's this far below
+NEAR = 0.6             # em: a script starts (or, before its base, ends) within this of a base glyph
+APART = 3.0            # em: a row splits into segments at gaps wider than this before scripts are attached
+
+
+def along(g):
+    """(start, end) of a glyph along its line"""
+    a = _axes(g)[0]
+    return a, a + _advance(g)
+
+
+def _advance(g):
+    """a glyph's advance along its line. A rotated glyph's box is the upright box around it: a box w x h turned by the
+    angle is w|cos| + h|sin| wide and w|sin| + h|cos| tall, which gives w back (unless it is turned near 45°)"""
+    if "adv" in g:
+        return g["adv"]
+    c, s = abs(g["dir"][0]), abs(g["dir"][1])
+    b = g["bb"]
+    bw, bh = b[2] - b[0], b[3] - b[1]
+    if s < 0.01:
+        return bw
+    if c < 0.01:
+        return bh
+    if abs(c * c - s * s) > 0.2:
+        return max((bw * c - bh * s) / (c * c - s * s), 0.0)
+    return c * bw + s * bh
+
+
+def baseline(row):
+    return statistics.median(_axes(g)[1] for g in row)
+
+
+def _size(row):
+    return statistics.median(g["sz"] for g in row if not g["c"].isspace()) if any(not g["c"].isspace() for g in row) \
+        else row[0]["sz"]
+
+
+def _apart(row):
+    """a row split at gaps wider than APART em"""
+    out, cur, end = [], [], None
+    for g in row:
+        a, e = along(g)
+        if cur and a - end > APART * g["sz"]:
+            out.append(cur); cur = []
+        cur.append(g); end = e if not cur[:-1] else max(end, e)
+    if cur:
+        out.append(cur)
+    return out
+
+
+def lines(glyphs):
+    """[[glyph, …]] in reading order: rows with their scripts attached, each glyph a copy carrying `lv`"""
+    segs = [[{**g, "lv": 0} for g in seg] for r in rows(glyphs) for seg in _apart(r)]
+    segs = _raised_points(segs)
+    info = [(baseline(sg), _size(sg), along(sg[0])[0], max(along(g)[1] for g in sg), tuple(sg[0]["dir"])) for sg in segs]
+    base_ok = [any(g["c"].isalnum() for g in sg) for sg in segs]
+    home = {}
+    for i, (b, sz, a0, a1, d) in enumerate(info):
+        best = None
+        for j, (bb, bsz, b0, b1, bd) in enumerate(info):
+            if j == i or bd != d or not base_ok[j] or sz > SCRIPT_SIZE * bsz:
+                continue
+            up = bb - b
+            lv = 1 if SUP[0] * bsz <= up <= SUP[1] * bsz else -1 if SUB[0] * bsz <= -up <= SUB[1] * bsz else 0
+            if not lv or a0 > b1 + NEAR * bsz or a1 < b0 - NEAR * bsz:
+                continue
+            if not any(abs(a0 - along(h)[1]) <= NEAR * bsz or abs(a1 - along(h)[0]) <= NEAR * bsz
+                       or (a0 < along(h)[1] and a1 > along(h)[0]) for h in segs[j] if not h["c"].isspace()):
+                continue                                  # a script touches a base glyph (after it, before it, over it)
+            if best is None or abs(up) < abs(best[2]):
+                best = (j, lv, up)
+        if best is not None:
+            home[i] = best
+    def root(i):
+        seen = set()
+        while i in home and i not in seen:
+            seen.add(i); i = home[i][0]
+        return i
+    out = {}
+    for i, sg in enumerate(segs):
+        r = root(i)
+        if r != i:
+            for g in sg:
+                g["lv"] = home[i][1] if home[i][0] == r else home[i][1] + home[home[i][0]][1]
+        out.setdefault(r, []).extend(sg)
+    result = [sorted(v, key=lambda g: _axes(g)[0]) for v in out.values()]
+    result.sort(key=lambda ln: (min(g["bb"][1] for g in ln if g["lv"] == 0) if any(g["lv"] == 0 for g in ln)
+                                else min(g["bb"][1] for g in ln), min(g["bb"][0] for g in ln)))
+    return result
+
+
+RAISED = (0.15, 0.4)   # em: a decimal point printed as a full stop raised this far above its digits' baseline
+
+
+def _raised_points(segs):
+    """a full stop set alone on a raised baseline between two digits of a row is that row's decimal point "·" (the
+    Imprint papers raise a full stop instead of using a middle dot)"""
+    out, moved = [], set()
+    for k, sg in enumerate(segs):
+        if len(sg) != 1 or sg[0]["c"] != ".":
+            continue
+        d = sg[0]
+        a0, a1 = along(d)
+        for j, other in enumerate(segs):
+            if j == k or tuple(other[0]["dir"]) != tuple(d["dir"]) or len(other) < 2:
+                continue
+            up = baseline(other) - _axes(d)[1]
+            if not RAISED[0] * d["sz"] <= up <= RAISED[1] * d["sz"]:
+                continue
+            left = [g for g in other if g["c"].isdigit() and abs(along(g)[1] - a0) <= 0.2 * d["sz"]]
+            right = [g for g in other if g["c"].isdigit() and abs(along(g)[0] - a1) <= 0.2 * d["sz"]]
+            if left and right:                            # on the row's baseline from now on (lines() can run again)
+                other.append({**d, "c": "·", "raised": True, "y": round(baseline(other), 2) if d["dir"] == [1.0, 0.0] else d["y"]})
+                other.sort(key=lambda g: _axes(g)[0])
+                moved.add(k)
+                break
+    return [sg for k, sg in enumerate(segs) if k not in moved]
+
+
+def line_baseline(line):
+    base = [g for g in line if g["lv"] == 0]
+    return baseline(base or line)
+
+
+UNIFORM = 0.06         # em: word spaces this close to each other are one stretched (justified) space
+UNIFORM_MAX = 1.0      # em: no justified line stretches its spaces wider than this
+
+
+def _space_gaps(line):
+    """the gaps (em) across the line's spaces, from one printed glyph to the next"""
+    out, prev, spaced = [], None, False
+    for g in line:
+        if g["c"].isspace():
+            spaced = prev is not None
+            continue
+        if spaced and prev["lv"] == g["lv"] == 0:
+            out.append((along(g)[0] - along(prev)[1]) / g["sz"])
+        prev, spaced = g, False
+    return out
+
+
+LABEL = re.compile(r"^([•–\-*·▪]|[IVX]{1,4}|\(?[a-z]\)|\(?[ivx]{1,4}\)|\d{1,2}[.)])$")
+TAB = (0.15, 4.0)      # em more than a word space after a label: a tab's jump (bullets, numbered items), up to 4 em
+
+
+def chunks(line, widest, vrules=(), space=None):
+    """a line cut where its glyphs leave a gap wider than `widest` em (the document's widest word space, measured from
+    the end of one printed glyph to the start of the next, so a space followed by a tab's jump cuts too) or a vertical
+    rule [x0, y0, x1, y1] stands between them. A line whose spaces are all alike (three or more) is justified text
+    stretched further than usual, and keeps them up to UNIFORM_MAX em."""
+    gaps = _space_gaps(line)
+    if len(gaps) >= 3 and max(gaps) - min(gaps) <= UNIFORM and max(gaps) <= UNIFORM_MAX:
+        widest = max(widest, max(gaps) + UNIFORM / 2)
+    out, cur, end = [], [], None
+    for g in line:
+        if g["c"].isspace():
+            if cur:
+                cur.append(g)
+            continue
+        a, e = along(g)
+        if cur and end is not None:
+            cut = a - end > widest * g["sz"]
+            if not cut and space is not None and (space + TAB[0]) * g["sz"] < a - end <= (space + TAB[1]) * g["sz"] \
+                    and LABEL.match(text([h for h in cur if not h["c"].isspace()])):
+                cut = True                                # a label and a tab: the text after it is its own chunk
+            if not cut and vrules and g["dir"] == [1.0, 0.0]:
+                cut = any(end - 0.3 <= (v[0] + v[2]) / 2 <= a + 0.3 and v[1] <= g["y"] and v[3] >= g["y"] - g["sz"] * 0.5
+                          for v in vrules)
+            if cut:
+                while cur and cur[-1]["c"].isspace():
+                    cur.pop()
+                out.append(cur); cur = []
+        cur.append(g)
+        end = e if end is None or not cur[:-1] else max(end, e)
+    while cur and cur[-1]["c"].isspace():
+        cur.pop()
+    if cur:
+        out.append(cur)
+    return out
