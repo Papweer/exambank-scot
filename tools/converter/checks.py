@@ -272,8 +272,9 @@ def _by_place(items):
     return {p: [(c, y) for c, y, _ in v] for p, v in out.items()}
 
 
-PLACE_TOL = 0.4        # em: a glyph's height over the baseline as MathJax sets it, against the original (MathType sets
-                       # a tall bracket's exponent a little lower than TeX)
+PLACE_TOL = 0.45       # em: a glyph's height over the baseline as MathJax sets it, against the original (MathType sets
+                       # an exponent after a closing bracket at the bracket's top, up to 0.4 em above TeX's; a script
+                       # read on the wrong side of its base is 0.6 em or more off)
 
 
 def maths(spec):

@@ -82,6 +82,7 @@ def constructs(glyphs, drawings, size):
         ea, eb = (_extent(above, horiz) if above else None), (_extent(below, horiz) if below else None)
         if ea and eb and x0 - 1.0 <= min(ea[0], eb[0]) and max(ea[1], eb[1]) <= x1 + 1.0 \
                 and (x1 - x0) - max(ea[1] - ea[0], eb[1] - eb[0]) <= 1.5 * size:      # a fraction
+            above, below = _with_scripts(above, horiz, y, -1), _with_scripts(below, horiz, y, 1)
             out.append({"glyphs": above + below, "drawings": [i], "axis": y})
         elif below and before:                                    # a radical: √ glyph and vinculum
             out.append({"glyphs": before + below, "drawings": [i], "axis": None})
@@ -109,6 +110,26 @@ def constructs(glyphs, drawings, size):
             top, bot = min(g["bb"][1] for g in right), max(g["bb"][3] for g in right)
             out.append({"glyphs": list(right), "drawings": [], "axis": (top + bot) / 2})
     return _merge(out, drawings)
+
+
+def _with_scripts(part, horiz, bar, side):
+    """a fraction's part with the scripts of its last glyphs, though they run past the bar ("× 10³" ending a numerator):
+    small glyphs set just after the part, on its side of the bar (side -1: above, 1: below)"""
+    part = list(part)
+    grown = True
+    while grown:
+        grown = False
+        hi = max(g["bb"][2] for g in part)
+        big = max(g["sz"] for g in part)
+        top, bottom = min(g["bb"][1] for g in part), max(g["bb"][3] for g in part)
+        for g in horiz:
+            if any(g is h for h in part) or g["sz"] >= 0.8 * big or not (hi - 0.2 * big <= g["bb"][0] <= hi + 0.3 * big):
+                continue
+            cy = (g["bb"][1] + g["bb"][3]) / 2
+            if top - 0.5 * big <= cy <= bottom + 0.3 * big and ((cy < bar) if side < 0 else (cy > bar)):
+                part.append(g)
+                grown = True
+    return part
 
 
 def _under(g, x0, x1):

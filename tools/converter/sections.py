@@ -13,6 +13,7 @@ stretched spaces is justified.
 Milestone 2 keeps sections in page coordinates (x, y of the section's box on its page; `page`); assembly moves them
 into the piece's frame. Each section keeps `_lines` (its chunks' glyphs and measured positions) for the checks.
 """
+import re
 import math, statistics
 from converter import lines, layout
 from converter.page import pages
@@ -33,6 +34,10 @@ NEAR_EDGE = 4.0         # em: a section whose longest line ends this close to th
 def _centre_in(b, rect, pad=0.0):
     cx, cy = (b[0] + b[2]) / 2, (b[1] + b[3]) / 2
     return rect[0] - pad <= cx <= rect[2] + pad and rect[1] - pad <= cy <= rect[3] + pad
+
+
+MARKLIKE = re.compile(r"^\(?[0-9½¼¾]{1,3}\)?[•+]?$")   # a mark beside a line ("1", "½", "(2)"): the line still stands
+                                                          # alone in its column (a scheme's paragraph continues past it)
 
 
 def piece_items(spec, side, piece):
@@ -77,6 +82,7 @@ def _line_records(src, page, rect, gs, ds):
            "rules": hrules, "has_char": layout.has_char, "spaces": {c: m["adv"][c] / m["upem"] for c, nominal in SPECIAL_SPACES.items()
                                        if c in m["adv"] and abs(m["adv"][c] / m["upem"] - nominal) < 0.01}}
     recs = []
+    marklike = lambda c: MARKLIKE.match("".join(g["c"] for g in c if not g["c"].isspace())) is not None
     for k, ln in enumerate(lines.lines(glyphs)):
         if not any(not g["c"].isspace() for g in ln):
             continue
@@ -89,7 +95,14 @@ def _line_records(src, page, rect, gs, ds):
                                                     and min(gaps) > tp["space"] + 0.02})
             if not rs:
                 continue
-            recs.append({"glyphs": c, "runs": rs, "base": base, "line": k, "alone": len(cs) == 1,
+            x1 = max(lines.along(g)[1] for g in printed)
+            def apart(d):                                 # in another cell: a column rule between them on this line
+                dx = lines.along([g for g in d if not g["c"].isspace()][0])[0]
+                return any(x1 - 0.5 <= (r[0] + r[2]) / 2 <= dx + 0.5 and r[1] <= base <= r[3] for r in vrules)
+            others = [d for d in cs if d is not c and not apart(d)]
+            beside = c is cs[0] and len(cs) > 1 and all(marklike(d) and lines.along([g for g in d if not g["c"].isspace()][0])[0]
+                                                        > x1 for d in others)
+            recs.append({"glyphs": c, "runs": rs, "base": base, "line": k, "alone": len(cs) == 1 or bool(beside),
                          "x0": lines.along(printed[0])[0], "x1": max(lines.along(g)[1] for g in printed),
                          "dir": tuple(printed[0]["dir"]), "page": page,
                          "top": min(g["bb"][1] for g in printed), "bottom": max(g["bb"][3] for g in printed)})
