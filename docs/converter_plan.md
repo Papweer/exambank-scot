@@ -337,8 +337,10 @@ Each question gets a report (`courses/<course>/review/<id>.checks.json`):
   typeset glyphs with positions and their place in the structure): the same characters in the same order in each
   place (base, script, numerator, denominator, radicand; maths italic letters, the Symbol encodings, primes and
   bracket pieces normalised), every glyph of the formula present in the LaTeX, and each glyph at the original's
-  height within its part (0.35 em, measured from the part's own baseline: MathType stacks fractions taller than
-  TeX); outline characters fail (stage 4). *Measured* (milestone 4): 305 of 306 formulas of the test set pass.
+  height within its part (0.4 em, measured from the part's own baseline: MathType stacks fractions taller than
+  TeX); outline characters fail (stage 4). *Measured* (milestone 4): 4,495 of the course's 4,517 formulas pass; of
+  the 22 that fail, 4 are table headers read as fractions (milestone 5 claims table rules first), 6 hold characters
+  drawn as outlines, the rest are nested MathType fractions and brackets read wrongly.
 - **Font coverage**: every character in a text run exists in `sqa-font`.
 - **Overlaps**: no object overlaps another, or a drawing's ink, unless it did in the original.
 - **Structure**: options (five, keys A-E, the answer among them), tables (each cell's content inside its cell),

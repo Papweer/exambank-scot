@@ -132,6 +132,8 @@ def _tall(gs):
 def _ch(g):
     """one glyph's LaTeX"""
     c = g["c"]
+    if c == "⎯":                                             # an arrow's extender (Symbol draws long arrows in pieces)
+        return ""
     if c.isascii() and c.isalpha():
         return c
     if "\U0001d400" <= c <= "\U0001d7ff":

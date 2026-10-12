@@ -235,6 +235,7 @@ def layout(spec, secs=None):
 MATHCHECK = os.path.join(ROOT, "tools", "mathcheck.mjs")
 PIECE_CHARS = {"⎛": "(", "⎜": "(", "⎝": "(", "⎞": ")", "⎟": ")", "⎠": ")", "⎡": "[", "⎢": "[", "⎣": "[", "⎤": "]",
                "⎥": "]", "⎦": "]", "⎧": "{", "⎨": "{", "⎩": "{", "⎫": "}", "⎬": "}", "⎭": "}", "⎪": "{", "∘": "°",
+               "⎯": "",                                       # an arrow's extender: part of the arrow
                "⁡": "", "⁢": ""}
 
 
@@ -258,8 +259,8 @@ def _by_place(items):
         c = canon(c) if c else c
         if not c or c.isspace():
             continue
-        if c in "'′":
-            c, place, y = "'", "", None
+        if c in "'′°":                                        # MathJax raises these whatever the original did
+            c, place, y = ("'" if c != "°" else "°"), "", None
         norm.append((c, place, x, y))
     out = {}
     for c, place, x, y in sorted(norm, key=lambda t: (t[1], t[2])):
@@ -270,7 +271,8 @@ def _by_place(items):
     return {p: [(c, y) for c, y, _ in v] for p, v in out.items()}
 
 
-PLACE_TOL = 0.35       # em: a glyph's height over the baseline as MathJax sets it, against the original
+PLACE_TOL = 0.4        # em: a glyph's height over the baseline as MathJax sets it, against the original (MathType sets
+                       # a tall bracket's exponent a little lower than TeX)
 
 
 def maths(spec):
@@ -290,7 +292,8 @@ def maths(spec):
                         if r.get("ph"):
                             t, expect = texmod.latex(r["ph"], pages(src)[sec["page"]], size)
                             fid = f"f{len(found)}"
-                            shown = sorted(texmod.canon(c) for c, *_ in expect if c not in "()[]{}")
+                            shown = sorted(texmod.canon(PIECE_CHARS.get(c, c)) for c, *_ in expect
+                                           if PIECE_CHARS.get(c, c) not in "()[]{}")
                             printed = sorted(texmod.canon(PIECE_CHARS.get(c, c)) for c in r["ph"]["chars"].values()
                                              if not c.isspace() and PIECE_CHARS.get(c, c) not in "()[]{}")
                             missing = list((Counter(printed) - Counter(shown)).elements())
