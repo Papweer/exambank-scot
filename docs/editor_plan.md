@@ -45,6 +45,9 @@ This replaces the earlier plan to convert questions into reflowing text blocks, 
   operators, MathType constructs (fractions, roots, stacked indices, tall brackets). A maths run takes the whole
   formula (the body-font digits and operators inside it too), so one formula is one run, not alternating text and
   maths. Units with powers set in the body font ("m s⁻¹") stay text runs with `sup`.
+- **No backwards compatibility.** The site is not public: nothing existing (saved papers, old `paper.json` files,
+  browser storage, the crop data) is migrated or kept readable, and there is no period where old and new data
+  coexist on the site.
 - **Converted up front.** Every question is converted before it reaches the site. The site renders the objects the
   same way for display and for editing, so nothing shifts when a user starts editing.
 - **Close, not exact, within a line.** The browser's text is close to the PDF but not identical (kerning only for
@@ -569,11 +572,56 @@ site draws.
    (a development page listing them) → Browse and Practice → the builder and pages → the PDF → the marking schemes →
    the crop paths removed once every view draws pieces.
 
-## Still to plan
+## Site data migration
 
-Before the renderer is wired into the site:
-- **Site data migration**: `questions.json` → per-course index and question files; `paper.json` 2 → 3; saved papers
-  from localStorage to IndexedDB.
+**Layout** (written by `export_site.py`, per course):
+
+```
+site/data/courses.json               [{id, name, level, subject}] (one course for now)
+site/data/<course>/index.json        one entry per question: what Browse, Practice and the builder need
+site/data/<course>/search.json       {id: plain text} for free-text search, fetched on the first search
+site/data/<course>/families.json     variant families (as now)
+site/data/<course>/taxonomy.json     the course's vocabulary for the filters (as now)
+site/data/<course>/q/<id>.json       the full question (see "Data format"), fetched when shown
+site/data/<course>/q/<id>/           its drawings: .svgz for the screen, .pdf snippets for the PDF
+site/data/<course>/res/<id>.json     resources (data sheet, relationships sheet)
+site/fonts/                          sqa-font and its metrics, for every course
+```
+
+- **Index entry**: today's question record without its crops and geometry (`q_img`, `ms_img`, `stem_img`, `fs`,
+  `fs_ms`, `num_font`, parts' `imgs`, `ms_imgs` and label boxes) and without `text` (moved to `search.json`):
+  `{id, source, also_in, type, marks, unit, topics, kind, difficulty, simple, in_spec, spec_notes, summary,
+  summary_clean, formulas, answer, family, parts: [{label, parent, marks, space, topic, kind, formulas, depends_on,
+  given}]}`. Measured on today's data: 668 KB (89 KB gzipped), against 1.7 MB for `questions.json`; with the search
+  text it would be 1.1 MB. A local question gets the same entry, computed in the browser from its own data
+  (`indexEntry(question)`), so Browse, filters and the builder treat it like an official one.
+- **Loading**: at start, `courses.json`, then the course's index, families and taxonomy (as `loadData` does now) and
+  the local bank. `S.byId` holds index entries; a full question comes from `await question(id)` (fetched and
+  cached; local questions from the bank). A view makes sure what it draws is loaded: Browse cards load as they come
+  into view, the builder and the paper view load every item before paginating (a short "loading" state, then the
+  render), Practice and the question modal load the one they show. Free-text search fetches `search.json` the first
+  time it is used.
+- **No transition**: the new layout carries converted questions only. Until the converter has run on every question,
+  converted questions are seen on development pages (the test set first); the site switches to the new layout and
+  renderer in one go, and the crop records, `site/img/` and the crop fonts go then.
+- **Browser storage**: one IndexedDB database, `question-bank`, with the stores `questions` (local questions by id),
+  `assets` (sha1 → file and its type) and `papers` (saved papers by id; the paper being built is the record `basket`).
+  Settings (zoom, the builder's numbers) stay in localStorage, the variant seed in sessionStorage. The first time the
+  user saves something (a question, a paper), the site asks for persistent storage (`navigator.storage.persist()`), so
+  the browser does not clear the bank when space runs low; the bank's export file is the backup.
+- **paper.json version 3**: `{version: 3, course, title, subtitle, layout, items, questions: {local id: question},
+  assets: {sha1: data URI}}`, the only version read. A saved paper points at its local questions by id, so it follows
+  later edits; exporting a paper snapshots its local questions and their files into it; importing one puts them into
+  the bank (a question whose id is taken by different content becomes a new copy, and the paper's items are pointed at
+  it).
+- **URLs** carry the course from now on: `#/higher-physics/browse?…`, `#/higher-physics/q/<id>`,
+  `#/higher-physics/build`; `#/` opens the last course used (the only one, for now). A course switcher appears with
+  the second course.
+- **Order of work**: `export_site.py` writes the new layout for the converted questions → the site's loading, storage
+  (IndexedDB, `paper.json` version 3) and URLs switch over together with the renderer → the old `site/data` files,
+  crops and crop fonts are deleted. The site test follows each step.
+
+## Still to plan
 
 Before the editor:
 - **Interaction design**: snapping rules, keyboard and undo, adding text, maths, images, shapes and tables, table
