@@ -41,10 +41,13 @@ This replaces the earlier plan to convert questions into reflowing text blocks, 
   superscript, subscript) and maths runs (LaTeX, typeset in a Times-style maths font). A line mixing words and maths
   is one paragraph line. A display equation is usually its own text object holding one maths run, since it sits apart
   from the paragraphs around it.
-- **What counts as maths.** Everything set in a maths font is LaTeX: italic variables, Greek letters, Symbol-font
-  operators, MathType constructs (fractions, roots, stacked indices, tall brackets). A maths run takes the whole
-  formula (the body-font digits and operators inside it too), so one formula is one run, not alternating text and
-  maths. Units with powers set in the body font ("m s⁻¹") stay text runs with `sup`.
+- **What counts as maths.** Real formulas are LaTeX: MathType equations, anything with fractions, roots, stacked
+  indices or tall brackets, and variables set in a maths font (Times italic; in the Imprint papers a single italic
+  letter). A maths run takes the whole formula (the body-font digits and operators inside it too), so one formula is
+  one run. Text the papers set as text stays text, symbols included: "8.5500 × 10⁻¹³ J" is one piece of text (its
+  power a `sup` run, as in "m s⁻¹"), its × and − drawn by `sqa-font` with the papers' own Symbol-font glyphs at their
+  printed size (12 pt in 11 pt text), so it looks and is spaced as printed and its numbers are edited as plain text.
+  In "where v = 3·0 m s⁻¹" the italic v is maths and the rest is text.
 - **No backwards compatibility.** The site is not public: nothing existing (saved papers, old `paper.json` files,
   browser storage, the crop data) is migrated or kept readable, and there is no period where old and new data
   coexist on the site.
@@ -72,9 +75,9 @@ This replaces the earlier plan to convert questions into reflowing text blocks, 
   never edited in the question editor; they are options when a paper is built.
 - **Look like the original.** Questions should look as close to an official question as possible, maths font
   included (Times-style maths, as MathType set it, not KaTeX's default Computer Modern).
-- **No server (on the final website).** The site stays static; development tools may run a local server. The official bank is the repository and is never changed by a user. Editing
-  an official question saves a new question in the user's local bank (browser storage), which can be exported and
-  imported as a file. A server may come later, not now.
+- **No server (on the final website).** The site stays static; development tools may run a local server. The official
+  bank is the repository and is never changed by a user. Editing an official question saves a new question in the
+  user's local bank (browser storage), which can be exported and imported as a file. A server may come later, not now.
 - **Papers.** A paper stores references (ids) for official questions and the full data of the user's own questions,
   so a shared paper is self-contained.
 - **Ids.** An official question's id comes from its paper and question number (e.g. `modern_2015_p1_q20`).
@@ -91,17 +94,19 @@ This replaces the earlier plan to convert questions into reflowing text blocks, 
   is one (version 5.15, the same font the marking schemes use: identical widths, 699 characters per style; WPS
   Office's on this machine), else the papers' own Trebuchet MS subsets. Each style ends up with about 700 characters,
   46-134 of them Trebuchet 2010. Only question papers from 2016 on use Trebuchet 2010 (InDesign); every marking scheme
-  and the 2015 paper use Trebuchet MS (Word). 14 Higher 2025 question papers of other subjects
-  (`shared/font_sources/`, from scotpapers.com: English, History, Modern Studies, French, Spanish, Geography,
-  Biology, Chemistry, Administration, Accounting, Computing, Business) are extra sources: all use the same Trebuchet
-  2010 (identical widths, matching kerning), and with them the 2010 glyphs cover 134 characters in regular (physics
-  alone: 102), bold 94 (70), italic 81 (63), bold italic 45 (6). Maths and symbols (anything the papers set in a maths
-  or symbol font, which the converter makes LaTeX) keep their own font: MathJax's Times-style one. What changes: the
-  modern papers keep their look, apart from their Trebuchet MS text (8% of the papers, most of the schemes), which
-  shifts slightly (the two versions' widths differ, "t" is 8% narrower in 2010, "M" 13% wider); the revised and old
-  papers (Imprint, 317 questions) and their schemes (Times New Roman) are re-set in `sqa-font` at the modern 11 pt in
-  their original positions; the converter re-breaks only the lines the new font no longer fits (it can compute this
-  exactly) and sets figure labels at a size that keeps their original width.
+  (Word) and the 2015 paper (InDesign CS5) use Trebuchet MS. 14 Higher 2025 question papers of other subjects
+  (`shared/font_sources/`, from scotpapers.com: English, History, Modern Studies, French, Spanish, Geography, Biology,
+  Chemistry, Administration, Accounting, Computing, Business) are extra sources: all use the same Trebuchet 2010
+  (identical widths, matching kerning), and with them the 2010 glyphs cover 134 characters in regular (physics alone:
+  102), bold 94 (70), italic 81 (63), bold italic 45 (6). The symbols the papers take from the Symbol font in text
+  (non-ASCII ones: ×, −, ±, Ω, Greek letters, arrows and the like) are drawn with that font's own glyphs, built into
+  `sqa-font` from the papers' Symbol subsets, so text shows them exactly as printed (at their printed size, which runs
+  keep). Maths keeps its own font: MathJax's Times-style one. What changes: the modern papers keep their look, apart
+  from their Trebuchet MS text (8% of the papers, most of the schemes), which shifts slightly (the two versions'
+  widths differ, "t" is 8% narrower in 2010, "M" 13% wider); the revised and old papers (Imprint, 317 questions) and
+  their schemes (Times New Roman) are re-set in `sqa-font` at the modern 11 pt in their original positions; the
+  converter re-breaks only the lines the new font no longer fits (it can compute this exactly) and sets figure labels
+  at a size that keeps their original width.
 - **Re-set papers take the modern spacing.** Text re-set in `sqa-font` takes the modern line and paragraph spacing,
   and everything below a section that got shorter moves up by what it lost: each object keeps its original gap to
   whatever is above it and overlaps it horizontally, so nothing moves into a figure beside the text; part labels,
@@ -149,9 +154,9 @@ is never content, only places where the builder puts it.
   section is `p1`, `p2` for papers, or a letter key such as `sA` where a course numbers by section). Unique within its
   course; `higher-physics/modern_2015_p1_q20` globally. Local questions: `local-` and 8 random base-36 characters.
 - **Object id**: short, unique within its question (`o12`); new objects take the next free number.
-- **Repository** (source of truth): `courses/<course>/content/<id>.json` holds the extracted content, with any objects the
-  maintainer fixed by hand marked `edited` (re-extraction replaces only unedited objects). Classification stays where
-  it is (the course's `catalogue/`, `formulas/`, `parts_meta/`, `variants/`).
+- **Repository** (source of truth): `courses/<course>/content/<id>.json` holds the extracted content, with any objects
+  the maintainer fixed by hand marked `edited` (re-extraction replaces only unedited objects). Classification stays
+  where it is (the course's `catalogue/`, `formulas/`, `parts_meta/`, `variants/`).
 - **Site** (built by `export_site.py`): `site/data/<course>/index.json` (metadata, summaries and search text of
   every question, what Browse filters), `site/data/<course>/q/<id>.json` (the full question, fetched when shown),
   `site/data/<course>/q/<id>/` (its drawing files), `site/data/<course>/res/<id>.json` (shared resources, below).
@@ -185,17 +190,17 @@ is never content, only places where the builder puts it.
 ```
 
 - `type`: `mcq` (with `answer`: the key of the right option) or `written`. Other types can be added per course.
-- `meta`: the course's classification (its fields and values come from the course's taxonomy, `courses/<course>/taxonomy.md`
-  for Physics); `parts[].meta` the same per part. Official metadata is copied in from the classification files at
-  build time; a local question's is edited in the site.
+- `meta`: the course's classification (its fields and values come from the course's taxonomy,
+  `courses/<course>/taxonomy.md` for Physics); `parts[].meta` the same per part. Official metadata is copied in from
+  the classification files at build time; a local question's is edited in the site.
 - `parts`: labels as paths (`a`, `a.i`, `b.ii.A`), in printed order; `marks` null on a part that only groups
   others; `space` the blank answer space the part had on its paper (pt); `depends_on` as now; `given` is rich text
   (runs, as in a paragraph), so units with powers and maths show as in the paper.
-- `style`: the measured typography of the question's document (all text is `sqa-font`): base size, leading (`lf`: a line's pitch is `lf` × the largest size on it, 1.2 being InDesign's auto leading;
-  measured per document) and paragraph spacing (`ps`), the size and offset of scripts, and the look of the builder's question number, part
-  labels and option keys (`num`, `label`, `key`: bold or not). A copy keeps it, so a local question renders exactly
-  like the official one. Maths is
-  typeset in the site's maths font (MathJax 4 with a Times-style font), not per question.
+- `style`: the measured typography of the question's document (all text is `sqa-font`): base size, leading (`lf`: a
+  line's pitch is `lf` × the largest size on it, 1.2 being InDesign's auto leading; measured per document) and
+  paragraph spacing (`ps`), the size and offset of scripts, and the look of the builder's question number, part labels
+  and option keys (`num`, `label`, `key`: bold or not). A copy keeps it, so a local question renders exactly like the
+  official one. Maths is typeset in the site's maths font (MathJax 4 with a Times-style font), not per question.
 - `resources`: shared material the question needs (data sheet, relationships sheet; later a passage, a source
   booklet, a map extract). A resource is `{"format": 1, "course", "id", "title", "pages": [Piece, …]}`; the builder
   includes each one a paper needs once.
@@ -236,8 +241,8 @@ the site can say when the official question has changed since). A copy keeps `so
 ### Objects
 
 Every object has `id`, `t`, `x`, `y` (top-left of its box) and optionally `rot` (degrees clockwise about `x`, `y`),
-`edited` (maintainer fixes in the course's `content/`) and `src` (extracted objects: the box `[x0, y0, x1, y1]` it came from, in
-the piece's original frame; how re-extraction recognises the objects a maintainer fixed).
+`edited` (maintainer fixes in the course's `content/`) and `from` (extracted objects: the box `[x0, y0, x1, y1]` it
+came from, in the piece's original frame; how re-extraction recognises the objects a maintainer fixed).
 
 - **`text`**: a text section, in `sqa-font`. `w` (wrap width: the column's width), `paras`, optional `size`, `lf`,
   `ps` (defaults from `style`), `pre` (code: spaces kept, never re-broken; a code font can be added for Computing).
@@ -253,9 +258,10 @@ the piece's original frame; how re-extraction recognises the objects a maintaine
     a line holding something taller (a fraction) gets the height it needs. Justified lines are fitted to `w` by
     adjusting their word spacing, either way.
 - **`img`**: `src`, `w`, `h`. A drawing from the paper (SVG, with the text that became text objects left out, not
-  painted over) or a picture (PNG, JPEG). `src` is a path in the course's data (`q/<id>/fig-0.svgz`, so a copy
-  points at the same file) or `asset:<sha1>` for a file a user added (local bank asset store; embedded in exported
-  files). Moved and resized only.
+  painted over) or a picture (PNG, JPEG). `src` is a path in the course's data (`q/<id>/fig-0.svgz`, so a copy points
+  at the same file; official drawing files are regenerated from the PDFs by the export, see `docs/converter_plan.md`)
+  or `asset:<sha1>` for a file a user added (local bank asset store; embedded in exported files). Moved and resized
+  only.
 - **`shape`**: `k` (`line`, `arrow`, `rect`, `ellipse`), `w`, `h` (a line runs from `x`, `y` to `x + w`, `y + h`),
   optional `stroke` (width, default 0.75), `fill`, `dash`. For things users draw; extraction keeps drawings as `img`.
 - **`group`**: `w`, `h`, `children`, optional `role` (`figure`, `option`) and `key` (an option's letter, `A`–`E`).
@@ -306,9 +312,9 @@ the piece's original frame; how re-extraction recognises the objects a maintaine
   (stem, parts, sub-parts, marking rows) come from the parts index and the ms index; `export_site.py` `record()`
   shows how the site's crops are cut from them, and the archived `convert_common.item_spec` assembled exactly the
   per-piece regions and label boxes the extraction needs.
-- **`courses/higher-physics/parts_meta/`**: per-part marks, topics, dependencies. The generator for split (A)-(D) sub-parts
-  (`parts_meta_split.py`) was removed with the conversion; its output is complete for every current paper. A new
-  paper's split sub-parts will need annotating again once the new extraction exists.
+- **`courses/higher-physics/parts_meta/`**: per-part marks, topics, dependencies. The generator for split (A)-(D)
+  sub-parts (`parts_meta_split.py`) was removed with the conversion; its output is complete for every current paper. A
+  new paper's split sub-parts will need annotating again once the new extraction exists.
 - **`tools/crops.py`** (`SvgRenderer`): renders a page region to SVG with real text in the merged web fonts, with
   whiteouts. Use it for figure drawings (`img` objects), leaving out the text that becomes text objects rather than
   painting over it as `write()` does now, and for a reference image of each piece in the editor.
@@ -417,12 +423,12 @@ These are facts about the PDFs, learnt the hard way. The code that handled them 
 
 ## Test set and pilot
 
-- **The test set** (`courses/higher-physics/testset.json`): 30 questions, 16 modern (two from the 2015 paper, set in Trebuchet MS),
-  6 revised and 8 old, chosen so every hard case appears in every era: text-only options, graphs and circuits as the
-  options, "which row" tables, display equations with "where:" lists, nuclear notation, labelled figures, pictures
-  with labels over them, photographs, ruled tables, tables and graphs to complete in the answer area, rotated text,
-  (A)-(D) sub-parts, questions over several pages, the old papers' "√" and raised decimal points, justified text,
-  and the schemes' MathType working and old layout.
+- **The test set** (`courses/higher-physics/testset.json`): 30 questions, 16 modern (two from the 2015 paper, set in
+  Trebuchet MS), 6 revised and 8 old, chosen so every hard case appears in every era: text-only options, graphs and
+  circuits as the options, "which row" tables, display equations with "where:" lists, nuclear notation, labelled
+  figures, pictures with labels over them, photographs, ruled tables, tables and graphs to complete in the answer
+  area, rotated text, (A)-(D) sub-parts, questions over several pages, the old papers' "√" and raised decimal points,
+  justified text, and the schemes' MathType working and old layout.
 - **Expected output is reviewed, not typed.** The converter's output for each test question is checked against one
   checklist (an automatic comparison clears what is certainly identical, the user reviews the rest; see "Review and
   fixes"), fixed where wrong (a general rule in the converter, or a maintainer edit where no rule can), and frozen
@@ -477,9 +483,9 @@ clusters that touch, bands without text, graphs with many labels.
 
 - **Converter**: rules (glyphs in maths fonts and the drawn rules → structure → LaTeX), following "What the conversion
   attempt taught".
-- **Check** (decided): `tools/mathcheck.mjs` (Node, as the tests already use) typesets each formula with MathJax 4 (SVG output,
-  the site's maths font) and returns its glyphs with their positions; the converter compares them with the
-  original's: the same characters in the same order (maths italic letters matched to their plain letters) and the
+- **Check** (decided): `tools/mathcheck.mjs` (Node, as the tests already use) typesets each formula with MathJax 4
+  (SVG output, the site's maths font) and returns its glyphs with their positions; the converter compares them with
+  the original's: the same characters in the same order (maths italic letters matched to their plain letters) and the
   same structure within a tolerance (scripts above or below their base, numerator above its bar, radicand under its
   root).
 - **Model fallback**: a formula that fails goes, as one image, to a model (image → LaTeX), whose answer must pass the
@@ -508,8 +514,8 @@ clusters that touch, bands without text, graphs with many labels.
   `courses/<course>/content/<id>.json`, marking changed objects `edited`. The final website stays static; in
   development, `tools/serve.py` serves the site and accepts saves of content files from localhost (replacing
   `python -m http.server` for that work).
-- **Re-extraction**: a re-run replaces unedited objects, keeps edited ones, and drops new objects whose `src` overlaps
-  an edited one's; an edited object whose source now yields nothing is flagged.
+- **Re-extraction**: a re-run replaces unedited objects, keeps edited ones, and drops new objects whose `from`
+  overlaps an edited one's; an edited object whose source now yields nothing is flagged.
 - Converter fixes stay general rules about the documents; a single wrong object is a maintainer edit, not code.
 
 ## Courses
@@ -534,7 +540,7 @@ site draws.
 
 1. **Font metrics as data.** `sqa_font.py` also writes `site/fonts/sqa-font-metrics.json`: per style the units per
    em, ascent, descent, each character's advance and the kerning pairs (27 KB, 9 KB gzipped).
-2. **A layout engine of our own** (`site/js/layout.js`, pure functions, no measuring in the DOM): text section →
+2. **A layout engine of our own** (`site/js/core/layout.js`, pure functions, no measuring in the DOM): text section →
    lines → runs with their x positions and baselines, from the metrics. A line's width is its advances plus kerning
    (scripts at their size); its pitch is `lf` × the largest size on it, more where a maths run is taller; a justified
    line gets the word spacing that fits it to `w`. The renderer, the editor's line breaker and the PDF writer all use
@@ -545,7 +551,7 @@ site draws.
    entry per LaTeX and size, glyph shapes shared in one `defs` per question). The site shows them without loading
    MathJax; the editor loads MathJax only to typeset LaTeX the user changes and stores the result the same way in the
    local question. The content in the repository stays LaTeX only.
-4. **Piece HTML** (`site/js/piece.js`): a piece is a box of its width and height in `pt`, at print scale, every
+4. **Piece HTML** (`site/js/core/piece.js`): a piece is a box of its width and height in `pt`, at print scale, every
    object absolutely placed (`left`/`top` in pt, `rotate` about its top-left):
    - text sections as one absolutely placed line per line (`white-space: pre`, `font-kerning: normal`, no ligatures,
      word spacing set on justified lines); runs as spans (bold, italic, underline, scripts at the style's size and
@@ -611,11 +617,11 @@ site/fonts/                          sqa-font and its metrics, for every course
   converted questions are seen on development pages (the test set first); the site switches to the new layout and
   renderer in one go, and the crop records, `site/img/` and the crop fonts go then.
 - **Browser storage**: one IndexedDB database, `question-bank`, with the stores `questions` (local questions by id),
-  `assets` (sha1 → file and its type) and `papers` (saved papers by id; the paper being built is the record `basket`) and `drafts` (the editor's unsaved
-  changes, by question id).
-  Settings (zoom, the builder's numbers) stay in localStorage, the variant seed in sessionStorage. The first time the
-  user saves something (a question, a paper), the site asks for persistent storage (`navigator.storage.persist()`), so
-  the browser does not clear the bank when space runs low; the bank's export file is the backup.
+  `assets` (sha1 → file and its type) and `papers` (saved papers by id; the paper being built is the record `basket`)
+  and `drafts` (the editor's unsaved changes, by question id). Settings (zoom, the builder's numbers) stay in
+  localStorage, the variant seed in sessionStorage. The first time the user saves something (a question, a paper), the
+  site asks for persistent storage (`navigator.storage.persist()`), so the browser does not clear the bank when space
+  runs low; the bank's export file is the backup.
 - **paper.json version 3**: `{version: 3, course, title, subtitle, layout, items, questions: {local id: question},
   assets: {sha1: data URI}}`, the only version read. A saved paper points at its local questions by id, so it follows
   later edits; exporting a paper snapshots its local questions and their files into it; importing one puts them into
@@ -683,8 +689,8 @@ whole bank or a selection of questions. Browse shows them with its "My questions
   and edited in place; Esc comes back out.
 - Drag moves; the arrow keys move by 0.5 pt (with Shift 5 pt); Delete removes; Ctrl+C, X and V copy, cut and paste,
   also between pieces and between questions (how an object moves to another piece).
-- Handles: a text section's change its width (its lines are re-broken); pictures and shapes resize (pictures keep their
-  proportions unless Shift is held); a group scales everything in it, text included, keeping its proportions; a
+- Handles: a text section's change its width (its lines are re-broken); pictures and shapes resize (pictures keep
+  their proportions unless Shift is held); a group scales everything in it, text included, keeping its proportions; a
   rotation handle snaps to 90° steps.
 - While moving or resizing, objects snap to the edges and centres of the others and to text baselines in the same
   piece or group, and to the piece's column edges; guides show what snapped; Alt turns snapping off.
