@@ -8,7 +8,7 @@
      by the site's rendering core (site/js/core/piece.js), every piece stacked in order. Verdicts go to
      courses/<course>/review.json ("question"). Keys (shown on the page, ? hides them): j / k next / previous question,
      s paper / scheme, o OK and next, w wrong (type a note, Enter saves and goes on, Esc leaves it), u clear,
-     / search, n "not yet" only, + / − zoom. -->
+     / search, n "not yet" only, + / − zoom ("fit", the default, fits both sides to their panes at one scale). -->
 <style>
   @font-face { font-family: "sqa-font"; src: url("/site/fonts/sqa-font-Regular.ttf"); font-weight: normal; font-style: normal; }
   @font-face { font-family: "sqa-font"; src: url("/site/fonts/sqa-font-Bold.ttf"); font-weight: bold; font-style: normal; }
@@ -47,8 +47,8 @@
   .bar button.okb[aria-pressed=true] { background: var(--ok); border-color: var(--ok); }
   .bar button.badb[aria-pressed=true] { background: var(--bad); border-color: var(--bad); }
   .bar input { flex: 1; min-width: 200px; font: inherit; font-size: 13px; padding: 3px 6px; border: 1px solid var(--line); border-radius: 6px; }
-  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: start; }
-  .pane { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 10px; overflow-x: auto; }
+  .pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; align-items: start; }
+  .pane { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 10px; overflow-x: auto; min-width: 0; }
   .pane > span { display: block; font-size: 11px; color: var(--muted); margin-bottom: 6px; }
   .orig img { display: block; }
   .conv .stack { transform-origin: 0 0; }
@@ -62,7 +62,7 @@
   <label>Paper <select id="era"><option value="">all</option><option>modern</option><option>revised</option><option>old</option></select></label>
   <label>Re-set <select id="reset"><option value="">all</option><option value="yes">changed by re-setting</option></select></label>
   <label>Verdict <select id="state"><option value="">all</option><option value="none">not yet</option><option value="ok">ok</option><option value="wrong">wrong</option></select></label>
-  <label>Zoom <select id="zoom"><option>1</option><option selected>1.25</option><option>1.5</option><option>2</option></select></label>
+  <label>Zoom <select id="zoom"><option value="fit" selected>fit</option><option>1</option><option>1.25</option><option>1.5</option><option>2</option></select></label>
   <input id="find" type="search" placeholder="question id…">
   <span class="counts" id="counts"></span>
   <div class="keys" id="keys">
@@ -135,9 +135,9 @@ function list() {
 async function show() {
   const it = shown[cur];
   const main = $("main");
+  for (const k of Object.keys(view)) delete view[k];
   if (!it) { main.innerHTML = `<p class="note">No questions match.</p>`; return; }
   history.replaceState(null, "", "#" + it.id);
-  const z = Number($("zoom").value);
   const v = verdicts[key(it, side)];
   main.innerHTML = `<div class="bar"><span class="q">${it.id}</span>
       <span class="meta">${it.type === "mcq" ? "multiple choice" : "written"}${it.marks ? ` · ${it.marks} marks` : ""}${it.reset?.[side] ? " · changed by re-setting" : ""}</span>
@@ -166,8 +166,8 @@ async function show() {
     const img = new Image();
     img.src = URL.createObjectURL(await res.blob());
     await img.decode();
-    img.style.width = `${img.naturalWidth / SCALE * z}px`;
     o.innerHTML = ""; o.appendChild(img);
+    view.img = img; view.ow = img.naturalWidth / SCALE;
   } else o.innerHTML = `<p class="note">${side === "ms" ? "No marking pieces (multiple choice: the answer only)." : "Not found."}</p>`;
   const c = $("c");
   c.innerHTML = "";
@@ -186,12 +186,28 @@ async function show() {
     w = Math.max(w, piece.w); h += piece.h + 6;
   }
   if (!stack.children.length) { c.innerHTML = `<p class="note">Nothing on this side.</p>`; return; }
-  stack.style.transform = `scale(${z})`;
   const box = document.createElement("div");
-  Object.assign(box.style, { width: `${w * z}px`, height: `${h * z}px` });
   box.appendChild(stack);
   c.appendChild(box);
+  Object.assign(view, { stack, box, w, h });
+  scale();
 }
+
+// both sides at one scale: "fit" makes each fit its pane's width (the smaller of the two scales), so nothing scrolls
+const view = {};
+function scale() {
+  const zoom = $("zoom").value;
+  const room = el => el ? el.clientWidth - 20 : Infinity;
+  const fit = Math.min(view.img ? room($("o")?.parentElement) / view.ow : Infinity,
+                       view.stack ? room($("c")?.parentElement) / view.w : Infinity);
+  const z = zoom === "fit" ? (isFinite(fit) ? fit : 1) : Number(zoom);
+  if (view.img && view.img.isConnected) view.img.style.width = `${view.ow * z}px`;
+  if (view.stack && view.stack.isConnected) {
+    view.stack.style.transform = `scale(${z})`;
+    Object.assign(view.box.style, { width: `${view.w * z}px`, height: `${view.h * z}px` });
+  }
+}
+addEventListener("resize", scale);
 
 function escape(s) { return String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]); }
 
@@ -216,7 +232,7 @@ function move(d) {
 
 function setZoom(d) {
   const z = $("zoom"), k = Math.max(0, Math.min(z.options.length - 1, z.selectedIndex + d));
-  if (k !== z.selectedIndex) { z.selectedIndex = k; show(); }
+  if (k !== z.selectedIndex) { z.selectedIndex = k; scale(); }
 }
 
 document.addEventListener("keydown", e => {
@@ -235,7 +251,7 @@ document.addEventListener("keydown", e => {
   else if (e.key === "?") $("keys").hidden = !$("keys").hidden;
 });
 for (const id of ["era", "reset", "state"]) $(id).onchange = () => filter(shown[cur]?.id);
-$("zoom").onchange = show;
+$("zoom").onchange = scale;
 $("find").oninput = () => filter(shown[cur]?.id);
 load();
 </script>
