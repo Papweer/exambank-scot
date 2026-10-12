@@ -343,15 +343,16 @@ piece flagged.
 
 ### 10b. Marking rows (`scheme.py`)
 
-Every marking piece becomes a row (editor_plan.md, "Marking schemes are rows; the table is drawn"): its table's
-columns get roles by what they hold (labels: slots, or texts that are only a label, bare "a"/"ii" too; the first
-column with a marks slot: the max mark, a second one the old schemes' outer margin, dropped; the first text column:
-the response, with an old scheme's per-line marks; the next: the guidance); objects outside the table go to the
-column their centre is in; a figure drawn only from straight rules is the table's own rules and is dropped. Cell
-contents keep their printed positions, moved to the cell's padding. Re-setting fits them to the modern widths (193
-pt): per-line marks kept to the cell's right edge, text stopped by anything right of its start, a figure wider than
-the cell scaled to fit with the texts standing on it (they ride with it), printed gaps kept. The renderer
-(site/js/core/scheme.js) draws the table.
+Every marking piece becomes a row (editor_plan.md, "Marking schemes are rows; the table is drawn"), its layout as
+printed: the body is everything right of the table's label columns at its printed place (crossing columns where the
+paper does: 2015 P2 Q2 (b)(iii)'s graph across all three); label slots are taken out wherever printed, label texts in
+the label columns. The table's columns get roles from what its cells hold (labels; the first column with a marks
+slot: Max mark, a second: the old outer margin's total; the first text column: Expected response; the next:
+Additional guidance), which name the header's columns. A figure drawn only from straight rules is the table's own
+rules, dropped. Re-setting keeps the body's printed width; a line keeps to its column's rule.
+
+*The first attempt* split rows into response and guidance cells at the modern widths and re-fitted them; it broke
+everything that spans columns and was undone (the user: preserving the original layout is very important).
 
 ### 11. Assembly (`assemble.py`)
 

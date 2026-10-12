@@ -1,34 +1,33 @@
 """Marking pieces -> scheme rows (docs/editor_plan.md, "Marking schemes are rows; the table is drawn").
 
-  row(piece, layout_cols) -> {"response": Frame, "marks": "2" | None, "guidance": Frame} (a Frame: {"w", "h",
-      "objects"}): a marking piece as printed, its table's columns given roles by what they hold:
-        label columns   leading columns of labels and numbers only (the renderer draws them from the part keys)
-        marks           the first column holding a marks slot: the row's max mark; a marks column right of it is the
-                        old schemes' outer margin (the question's total) and is dropped
-        response        the first column of text (an old scheme's per-line marks inside it stay there, kept to the
-                        cell's right edge by re-setting)
-        guidance        the next column of text ("Notes" in the old schemes); any further text column joins it
-      Objects outside the table (a brace drawn beside the working, a figure) go to the column their centre is in; the
-      corner bits of the rules (shapes under 4 pt) are dropped. A piece without a table takes its columns from the
-      question's other marking pieces (the same document's layout), else is all response.
-  The cell contents keep their printed positions, moved so the leftmost starts at the cell's padding; re-setting
-  fits them to the modern widths (WIDTHS).
+  row(piece, layout) -> {"body": Frame, "cols": [{"role", "w"}], "marks": "2" | None}: a marking piece as printed.
+      The body (a Frame: {"w", "h", "objects", "rules"}) is everything right of the table's label columns, at its
+      printed place (x from the first content column's left rule, y from the row's top), crossing columns where the
+      paper does (a graph drawn across Expected response, Max mark and Additional guidance); `rules` are the inner
+      column rules' x in it, which a line of text keeps to when re-set. `cols` are the content columns' printed
+      widths and roles, for the header and the rules:
+        labels     leading columns of labels and numbers only (not in the body: the renderer draws the question
+                   column from the part keys)
+        marks      the first column holding a marks slot ("Max mark"); a marks column right of it (the old schemes'
+                   outer margin: the question's total) is "total"
+        response   the first column of text ("Expected response"; an old scheme's answer column, labels and all)
+        guidance   the next column of text ("Additional guidance"; an old scheme's notes)
+      Label slots are taken out wherever they were printed (an old scheme's answer column holds them), label texts
+      in the label columns ("a", "ii" printed bare); nothing else moves (a "1" in the working is a mark). Objects outside the table (a brace beside the working, the rest of a row continued on the next page)
+      keep their places; a figure drawn only from straight rules is the table's own rules, dropped. A piece without
+      a table takes its columns from the question's other marking pieces (the same document's layout).
 """
 import re
 from converter.page import pages
 
 LABEL = re.compile(r"^(\d{1,2}\.?|\((?:[a-h]|[ivx]+|[A-D])\)|[a-h]|[A-D]|[ivx]+)$")   # a label printed as text
                                                                           # (the revised schemes print "a", "ii" bare)
-LABELS, RESPONSE, MARKS, GUIDANCE = 84.0, 193.0, 40.0, 193.0   # pt: the modern papers' columns (3 x 28 for labels)
-WIDTHS = {"response": RESPONSE, "guidance": GUIDANCE}
-PAD = 4.0              # pt: a cell's text starts this far in (the modern papers': 3.9)
 TINY = 4.0             # pt: a shape smaller than this both ways is a rule's corner, not content
 LABEL_COL = 60.0       # pt: a label column is no wider
 
 
-def _centre(o):
-    b = o.get("from") or [o["x"], o["y"], o["x"] + o.get("w", 0.0), o["y"] + o.get("h", 0.0)]
-    return (b[0] + b[2]) / 2, (b[1] + b[3]) / 2
+def _box(o):
+    return o.get("from") or [o["x"], o["y"], o["x"] + o.get("w", 0.0), o["y"] + o.get("h", 0.0)]
 
 
 def _text(o):
@@ -36,7 +35,7 @@ def _text(o):
 
 
 def _label(o):
-    """a label: a label or number slot, or a text that is only a label ("(i)", "A")"""
+    """a label: a label or number slot, or a text that is only a label ("(i)", "A", "ii")"""
     return (o["t"] == "slot" and o["k"] in ("num", "label")) or (o["t"] == "text" and LABEL.match(_text(o)) is not None)
 
 
@@ -52,46 +51,24 @@ def _kind(objs):
 
 
 def _roles(cols, contents):
-    """column index -> role, from what each column holds (contents: [[object]])"""
+    """column index -> role, from what each of the table's columns holds (contents: [[object]])"""
     roles, text_seen, marks_seen = {}, 0, False
     for c, (w, objs) in enumerate(zip(cols, contents)):
         k = _kind(objs)
-        if k == "labels" and w <= LABEL_COL and not text_seen:
+        if k in ("labels", "empty") and w <= LABEL_COL and not text_seen and not marks_seen:
             roles[c] = "labels"
         elif k == "marks":
-            roles[c] = "drop" if marks_seen else "marks"
+            roles[c] = "total" if marks_seen else "marks"
             marks_seen = True
-        elif k == "text" or (k == "empty" and not marks_seen and text_seen == 0 and w > LABEL_COL):
-            roles[c] = "response" if text_seen == 0 else "guidance"
+        elif text_seen == 0 and not marks_seen:
+            roles[c] = "response"
             text_seen += 1
-        elif k == "empty":
-            roles[c] = "labels" if w <= LABEL_COL and not text_seen else ("drop" if marks_seen else "guidance")
+        elif k == "empty" and marks_seen and c == len(cols) - 1 and w <= LABEL_COL:
+            roles[c] = "total"
+        else:
+            roles[c] = "guidance"
+            text_seen += 1
     return roles
-
-
-def _frame(objs, role):
-    """a cell's objects moved so the leftmost starts at PAD and the topmost at 0"""
-    objs = [o for o in objs if not (o["t"] == "slot" and o["k"] in ("num", "label"))]
-    if objs:                                              # a label written at the cell's top left ("A" before the working)
-        top, left = min(_box(o)[1] for o in objs), min(_box(o)[0] for o in objs)
-        objs = [o for o in objs if not (_label(o) and _box(o)[1] <= top + 3.0 and _box(o)[0] <= left + 3.0
-                                        and any(p is not o for p in objs))]
-    if not objs:
-        return {"w": WIDTHS[role], "h": 0.0, "objects": []}
-    x0 = min(_box(o)[0] for o in objs)
-    y0 = min(_box(o)[1] for o in objs)
-    for o in objs:
-        dx, dy = PAD - x0, -y0
-        o["x"], o["y"] = round(o["x"] + dx, 2), round(o["y"] + dy, 2)
-        if "from" in o:
-            f = o["from"]
-            o["from"] = [round(f[0] + dx, 2), round(f[1] + dy, 2), round(f[2] + dx, 2), round(f[3] + dy, 2)]
-    h = max(_box(o)[3] for o in objs)
-    return {"w": WIDTHS[role], "h": round(h, 2), "objects": objs}
-
-
-def _box(o):
-    return o.get("from") or [o["x"], o["y"], o["x"] + o.get("w", 0.0), o["y"] + o.get("h", 0.0)]
 
 
 def _tiny(o):
@@ -118,12 +95,30 @@ def _at(o, ox, oy):
     return o
 
 
+def _edges(x, cols):
+    out = [x]
+    for w in cols:
+        out.append(out[-1] + w)
+    return out
+
+
+def _cells(table, edges):
+    """each column's cell children, in the piece's frame"""
+    contents = [[] for _ in table["cols"]]
+    cy = [table["y"]]
+    for h in table["rows"]:
+        cy.append(cy[-1] + h)
+    for cell in table["cells"]:
+        contents[cell["c"]] += [_at(o, edges[cell["c"]], cy[cell["r"]]) for o in cell["children"]]
+    return contents
+
+
 def layout_of(pieces):
-    """a question's marking table layout: its column widths, from its first table"""
+    """a question's marking table layout: its first table's x, column widths and the roles its cells give them"""
     for p in pieces:
-        for o in p["objects"]:
+        for o in p.get("objects", []):
             if o["t"] == "table":
-                return o["x"], o["cols"]
+                return o["x"], o["cols"], _roles(o["cols"], _cells(o, _edges(o["x"], o["cols"])))
     return None
 
 
@@ -131,41 +126,29 @@ def row(piece, layout=None):
     objs = piece["objects"]
     table = next((o for o in objs if o["t"] == "table"), None)
     if table is not None:
-        tx, cols = table["x"], table["cols"]
+        cols = table["cols"]
+        edges = _edges(table["x"], cols)
+        contents = _cells(table, edges)
+        roles, top = _roles(cols, contents), table["y"]
     elif layout is not None:
-        tx, cols = layout
-    else:
-        return {"response": _frame([o for o in objs if not _tiny(o)], "response"), "marks": _marks(objs), "guidance":
-                {"w": GUIDANCE, "h": 0.0, "objects": []}}
-    edges = [tx]
-    for w in cols:
-        edges.append(edges[-1] + w)
-    contents = [[] for _ in cols]
-    if table is not None:                                 # each cell's children, in the piece's frame
-        cy = [table["y"]]
-        for h in table["rows"]:
-            cy.append(cy[-1] + h)
-        for cell in table["cells"]:
-            ox, oy = edges[cell["c"]], cy[cell["r"]]
-            contents[cell["c"]] += [_at(o, ox, oy) for o in cell["children"]]
-    for o in objs:                                        # everything else: the column its centre is in
-        if o is table or _tiny(o):
-            continue
-        cx, _ = _centre(o)
-        c = next((k for k in range(len(cols)) if edges[k] - 1.0 <= cx < edges[k + 1] + 1.0), None)
-        if c is not None:
-            contents[c].append(o)
-    roles = _roles(cols, contents)
-    cells = {"response": [], "guidance": []}
-    marks = None
-    for c, objs_c in enumerate(contents):
-        r = roles.get(c)
-        if r in cells:
-            cells[r] += objs_c
-        elif r == "marks":
-            marks = _marks(objs_c)
-    return {"response": _frame(cells["response"], "response"), "marks": marks,
-            "guidance": _frame(cells["guidance"], "guidance")}
+        tx, cols, roles = layout
+        edges, contents, top = _edges(tx, cols), [[] for _ in cols], 0.0
+    else:                                                 # no layout at all: one response column, as printed
+        cols, roles, edges, contents, top = [piece["w"]], {0: "response"}, [0.0, piece["w"]], [[]], 0.0
+    everything = [o for c in contents for o in c] + [o for o in objs if o is not table and not _tiny(o)]
+    first = next((c for c in range(len(cols)) if roles.get(c) != "labels"), 0)
+    x0 = edges[first]
+    marks = next((_marks(contents[c]) for c, r in sorted(roles.items()) if r == "marks"), None)
+    in_labels = {id(o) for c, r in roles.items() if r == "labels" for o in contents[c]}
+    body = [_at(o, -x0, -top) for o in everything        # (a label slot anywhere; a label text only in a label
+            if not ((o["t"] == "slot" and o["k"] in ("num", "label")) or (id(o) in in_labels and _label(o)))]
+    for o in body:                                        # (content printed left of the first column or on the
+        o["x"], o["y"] = max(o["x"], 0.0), max(o["y"], 0.0)   # row's top rule: at its edge)
+    h = max([sum(table["rows"]) if table is not None else 0.0] + [_box(o)[3] for o in body])
+    return {"body": {"w": round(edges[-1] - x0, 2), "h": round(h, 2), "objects": body,
+                     "rules": [round(edges[c] - x0, 2) for c in range(first + 1, len(cols))]},
+            "cols": [{"role": roles.get(c, "guidance"), "w": round(cols[c], 2)} for c in range(first, len(cols))],
+            "marks": marks}
 
 
 def _marks(objs):
@@ -181,8 +164,6 @@ def rows(q):
     """every marking piece of the question made a row (the table's layout shared by pieces drawn without one)"""
     pieces = q.get("ms") or {}
     lay = layout_of(pieces.values())
-    for key, piece in pieces.items():
-        r = row(piece, lay)
-        piece["row"] = r
-        piece["_frame"] = {"w": piece["w"], "h": piece["h"]}      # the printed frame (the review's original crop)
+    for piece in pieces.values():
+        piece["row"] = row(piece, lay)
         del piece["objects"]

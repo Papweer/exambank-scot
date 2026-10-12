@@ -145,13 +145,13 @@ def _label(o):
         len(" ".join(r.get("s", "x") for r in o["paras"][0]["runs"]).split()) <= LABEL_WORDS
 
 
-def _text(o, style, k, room, report=None, strict=False):
+def _text(o, style, k, room, report=None):
     """a text object re-set in place -> rebroken"""
     _scale_runs(o, k)
     if _label(o):
         o["paras"] = [{kk: v for kk, v in p.items() if not (kk == "align" and v == "j")} for p in o["paras"]]
         w1 = max((p["x"] + p["width"] for p in layout.place_runs(o, style)), default=0.0)
-        fit = room if strict else max(room, o.get("w", 0.0))
+        fit = max(room, o.get("w", 0.0))
         if w1 > fit + 0.5 and w1 > 0 and fit > 0:
             _shrink(o, style, fit, w1)
             if report is not None:
@@ -163,13 +163,13 @@ def _text(o, style, k, room, report=None, strict=False):
     paras = []
     for para in o["paras"]:
         para = {kk: v for kk, v in para.items() if not (kk == "align" and v == "j")}       # ragged right
-        para, rb = _rebreak(para, style, room if strict else max(room, o.get("w", 0.0)))   # (a marking cell: its own width)
+        para, rb = _rebreak(para, style, max(room, o.get("w", 0.0)))
         rebroken |= rb
         paras.append(para)
     o["paras"] = paras
     widths = [p["x"] + p["width"] for p in layout.place_runs(o, style)]
     if rebroken:
-        o["w"] = round(room if strict else max(o.get("w", 0.0), room), 2)
+        o["w"] = round(max(o.get("w", 0.0), room), 2)
     elif widths and max(widths) > o.get("w", 0.0) and not any(p.get("align") in ("c", "r") for p in o["paras"]):
         o["w"] = round(max(widths), 2)
     return rebroken
@@ -220,15 +220,15 @@ def _obstacles(piece):
     return out, at
 
 
-def _room(o, obstacles, at, right, strict=False):
+def _room(o, obstacles, at, right, rules=()):
     """the room a text object has, in the piece's frame: to the nearest object right of it on its lines (in a table
-    cell or not), or to `right` (its cell's or the frame's edge)"""
+    cell or not), to the next column rule (a marking row's), or to `right` (its cell's or the frame's edge)"""
     ox, oy = at.get(id(o), (0.0, 0.0))
     b0 = _box(o)
     b = [b0[0] + ox, b0[1] + oy, b0[2] + ox, b0[3] + oy]
-    edge = b[0] + 12.0 if strict else b[2] - STOP_TOL     # (in a marking cell anything right of the text's start
-    stops = [p[0] for q, p in obstacles if q is not o and p[0] >= edge and p[0] > b[0] + 1.0   # stops it: the cell is
-             and p[1] < b[3] - 1.0 and b[1] < p[3] - 1.0]                                      # narrower than printed)
+    stops = [p[0] for q, p in obstacles if q is not o and p[0] >= b[2] - STOP_TOL and p[0] > b[0] + 1.0
+             and p[1] < b[3] - 1.0 and b[1] < p[3] - 1.0]
+    stops += [x - 2.0 for x in rules if x > b[0] + 1.0 and x >= b[2] - STOP_TOL]   # (a line stays in its column)
     return min(stops + [right + ox]) - b[0] - 2.0
 
 
@@ -264,19 +264,18 @@ def _compact(objs, heights, style, anchors):
         tops = _lines_top(t, style)
         return new_y[id(t)] + (tops[min(line, len(tops) - 1)] if tops else 0.0) + o.get("_dy", 0.0)
     for o in order:
-        if (o["t"] == "slot" and id(o) in anchors) or o.get("_ride"):
-            continue
+        if o["t"] == "slot" and id(o) in anchors and id(anchors[id(o)][0]) not in new_y:
+            continue                                      # (its line is placed later: the slot goes at the end)
         b = _box(o)
+        above = [p for p in done if _box(p)[3] <= b[1] + 0.5 and _overlap_x(_box(p), b)]
+        gapped = max(new_y[id(p)] + heights[id(p)] + (b[1] - _box(p)[3]) for p in above) if above else o["y"]
         if id(o) in anchors and id(anchors[id(o)][0]) in new_y:
-            new_y[id(o)] = along(o)
+            new_y[id(o)] = max(along(o), gapped) if above else along(o)   # (with its line, never into what is above)
         else:
-            above = [p for p in done if _box(p)[3] <= b[1] + 0.5 and _overlap_x(_box(p), b)]
-            new_y[id(o)] = max(new_y[id(p)] + heights[id(p)] + (b[1] - _box(p)[3]) for p in above) if above else o["y"]
+            new_y[id(o)] = gapped
         done.append(o)
     for o in objs:
-        if o.get("_ride"):                                # a text on a scaled figure: with the figure
-            new_y[id(o)] = new_y[id(o["_ride"][0])] + o["_ride"][1]
-        elif o["t"] == "slot" and id(o) in anchors:
+        if o["t"] == "slot" and id(o) in anchors and id(o) not in new_y:
             new_y[id(o)] = along(o)
     for o in objs:
         o["y"] = round(new_y[id(o)], 2)
@@ -315,6 +314,7 @@ def _slot_lines(objs, old_style):
 
 
 _OLD = {}
+_OLDW = {}           # a text's printed line extent (id -> pt), before re-setting
 
 
 def _lines_top_old(t, old_style):
@@ -327,15 +327,13 @@ def _piece(piece, old_style, style, k, report):
     for o in objs:                                        # the printed lines, before anything changes
         if o["t"] == "text":
             _OLD[id(o)] = _lines_top(o, old_style)
+            _OLDW[id(o)] = _extent(o, old_style)
     slots_of = _slot_lines(objs, old_style)
     heights = {}
     for o in objs:
         b = _box(o)
-        if o.get("_done"):                                # (set already: a marking cell's per-line marks)
-            heights[id(o)] = _height(o, style)
-            continue
         if o["t"] == "text":
-            if _text(o, style, k, _room(o, obstacles, at, piece["w"], piece.get("_cell")), report, strict=piece.get("_cell")):
+            if _text(o, style, k, _room(o, obstacles, at, piece["w"], piece.get("rules", ())), report):
                 report["rebroken"].append(o.get("id"))
             heights[id(o)] = _height(o, style)
         elif o["t"] == "table":
@@ -347,7 +345,7 @@ def _piece(piece, old_style, style, k, report):
                 for c in o["children"]:
                     if c["t"] == "text":
                         _text(c, style, k, max(c.get("w", 0.0), o.get("w", 0.0) - c["x"]))
-            heights[id(o)] = o.get("_hnew", b[3] - b[1])
+            heights[id(o)] = b[3] - b[1]
         else:
             heights[id(o)] = (b[3] - b[1]) * (k if o["t"] == "slot" else 1.0)
     bottom0 = max((_box(o)[3] for o in objs), default=0.0)
@@ -357,7 +355,7 @@ def _piece(piece, old_style, style, k, report):
         o.pop("_dy", None)
     bottom = max((o["y"] + heights[id(o)] for o in objs), default=0.0)
     piece["h"] = round(bottom + (piece["h"] - bottom0), 2)
-    _overlaps(objs, heights, report)
+    _overlaps(objs, heights, report, style)
 
 
 def _table(t, old_style, style, k, report, obstacles, at):
@@ -391,8 +389,20 @@ def _table(t, old_style, style, k, report, obstacles, at):
     return sum(t["rows"])
 
 
-def _overlaps(objs, heights, report):
-    boxes = [(o, _box(o), [o["x"], o["y"], o["x"] + o.get("w", 0.0), o["y"] + heights[id(o)]]) for o in objs]
+def _extent(o, style):
+    """how far a text's lines reach (its box may run to its cell's edge, its text not)"""
+    if o["t"] != "text":
+        return o.get("w", 0.0)
+    return max((p["x"] + p["width"] for p in layout.place_runs(o, style)), default=0.0)
+
+
+def _overlaps(objs, heights, report, style=None):
+    """objects overlapping after re-setting that did not before, each measured by what it prints"""
+    def printed(o):
+        b = _box(o)
+        return [b[0], b[1], b[0] + min(b[2] - b[0], _OLDW.get(id(o), b[2] - b[0])), b[3]] if o["t"] == "text" else b
+    boxes = [(o, printed(o), [o["x"], o["y"], o["x"] + (_extent(o, style) if style else o.get("w", 0.0)),
+                             o["y"] + heights[id(o)]]) for o in objs]
     hit = lambda a, b: a[0] < b[2] - 0.5 and b[0] < a[2] - 0.5 and a[1] < b[3] - 0.5 and b[1] < a[3] - 0.5
     for i in range(len(boxes)):
         for j in range(i + 1, len(boxes)):
@@ -447,74 +457,6 @@ def _grid(q, key):
     return shift
 
 
-CELL_PAD = 4.0       # pt: text in a marking cell stops this far inside its right rule
-FIG_MARGIN = 8.0     # pt: a text this close to a scaled figure stands on it (an axis's numbers) and scales with it
-
-
-def _scale_group(g, f, report, style):
-    """a figure (or any group) scaled by f about its top left: its drawing, its labels' places and sizes"""
-    for c in g["children"]:
-        c["x"], c["y"] = round(c["x"] * f, 2), round(c["y"] * f, 2)
-        for key in ("w", "h", "_h"):
-            if key in c:
-                c[key] = round(c[key] * f, 2)
-        for para in c.get("paras", []):
-            for r in para["runs"]:
-                if "s" in r or "tex" in r:
-                    r["size"] = round(layout.size(r, style) * f, 2)       # (at the printed size: scaled with
-                                                                          # the text after)
-    b = _box(g)
-    for key in ("w", "h", "_h"):
-        if key in g:
-            g[key] = round(g[key] * f, 2)
-    g["_hnew"] = round((b[3] - b[1]) * f, 2)             # its printed box stays (gaps are measured from it)
-    report.setdefault("scaled", []).append((g.get("id"), round(f, 3)))
-
-
-def _cell(frame, old, new, k, report):
-    """a marking cell re-set at its modern width: its per-line marks ("½", "1", "(1)") kept to its right edge, then
-    the rest re-set to the room left of them"""
-    from converter.sections import MARKLIKE
-    w = frame["w"] - CELL_PAD
-    marks = [o for o in frame["objects"] if o["t"] == "text" and MARKLIKE.match(re.sub(r"\s", "", "".join(
-        r.get("s", "") for p in o["paras"] for r in p["runs"])) or "") and _box(o)[0] > 0.5 * frame["w"]]
-    for o in marks:
-        _scale_runs(o, k)
-        mw = max((p["x"] + p["width"] for p in layout.place_runs(o, new)), default=0.0)
-        dx = (w - mw) - o["x"]
-        o["x"], o["w"] = round(o["x"] + dx, 2), round(mw, 2)
-        if "from" in o:
-            f = o["from"]
-            o["from"] = [round(w - mw, 2), f[1], round(w, 2), f[3]]
-        o["_done"] = True
-    for o in frame["objects"]:                            # a figure wider than the cell: scaled to fit it, with the
-        if o["t"] == "group" and o["x"] + o.get("w", 0.0) > w + 0.5 and o.get("w"):    # texts standing on it
-            f = max(0.3, (w - max(o["x"], 0.0)) / o["w"])
-            gb = [o["x"] - FIG_MARGIN, o["y"] - FIG_MARGIN, o["x"] + o["w"] + FIG_MARGIN, o["y"] + o.get("h", 0.0) + FIG_MARGIN]
-            on = [t for t in frame["objects"] if t["t"] == "text" and t is not o and not t.get("_done")
-                  and gb[0] <= (_box(t)[0] + _box(t)[2]) / 2 <= gb[2] and gb[1] <= (_box(t)[1] + _box(t)[3]) / 2 <= gb[3]]
-            gx, gy = max(o["x"], 0.0), o["y"]
-            _scale_group(o, f, report, old)
-            o["x"] = gx
-            for t in on:                                  # each at its place on the drawing, set f smaller (and k)
-                t["_ride"] = (o, round((t["y"] - gy) * f, 2))
-                t["x"], t["y"] = round(gx + (t["x"] - gx) * f, 2), round(gy + (t["y"] - gy) * f, 2)
-                for para in t["paras"]:
-                    for r in para["runs"]:
-                        if "s" in r or "tex" in r:
-                            r["size"] = round(layout.size(r, old) * f * k, 2)
-                t["w"] = round(max((p["x"] + p["width"] for p in layout.place_runs(t, new)), default=0.0), 2)
-                t["_done"] = True
-    frame["w"], w0 = w, frame["w"]
-    frame["_cell"] = True
-    _piece(frame, old, new, k, report)
-    frame["w"] = w0
-    frame.pop("_cell", None)
-    for o in frame["objects"]:
-        for key in ("_done", "_ride", "_hnew"):
-            o.pop(key, None)
-
-
 def reset(q, side):
     key, skey = ("pieces", "style") if side == "paper" else ("ms", "ms_style")
     src = q["source"]["paper" if side == "paper" else "ms"]
@@ -527,10 +469,10 @@ def reset(q, side):
     if side == "paper" and family(profile(src)["body"]["font"] or "").startswith("imprint"):
         report["grid"] = _grid(q, key)                    # (before re-setting: the room to the right is measured after)
     for piece in q[key].values():
-        if "row" in piece:                                # a marking row: its cells, each a frame of its own width
-            for cell in ("response", "guidance"):
-                if piece["row"][cell]["objects"]:
-                    _cell(piece["row"][cell], old, new, k, report)
+        if "row" in piece:                                # a marking row: its body as printed, at its printed width
+            body = piece["row"]["body"]
+            if body["objects"]:
+                _piece(body, old, new, k, report)
         else:
             _piece(piece, old, new, k, report)
     q[skey] = {kk: new[kk] for kk in ("size", "lf", "ps", "sup", "sub")}

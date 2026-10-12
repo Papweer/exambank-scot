@@ -307,11 +307,9 @@ def question(qid, resetting=True):
 
 
 def objects(piece):
-    """every object of a piece with its offset from its frame: a marking row's response and guidance cells, each its
-    own frame, or a piece's objects"""
+    """every object of a piece with its offset from its frame: a marking row's body, or a piece's objects"""
     if "row" in piece:
-        for cell in ("response", "guidance"):
-            yield from walk(piece["row"][cell]["objects"])
+        yield from walk(piece["row"]["body"]["objects"])
     else:
         yield from walk(piece["objects"])
 
