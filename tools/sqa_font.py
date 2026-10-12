@@ -5,6 +5,10 @@ question papers from 2016 on), merged from the subsets embedded in the papers, o
   Characters no 2010 subset has come from the older Trebuchet MS, with their own widths: the installed Trebuchet MS
   when there is one (the same version the marking schemes and the 2015 paper use: identical widths, 699 characters
   per style), else the Trebuchet MS subsets of those papers.
+- The symbols the papers take from the Symbol font in text (×, −, ±, Ω, Greek letters, arrows, ⋅, ∝…) come from the
+  installed Symbol (the papers' SymbolMT: the same outlines, and its advances are the printed widths), unless the 2010
+  papers print that character in Trebuchet 2010 more often than in Symbol (°, ·, quotes). Construct pieces (bracket and
+  integral parts) stay out: they belong to maths.
 - Kerning is measured from the letter positions in the 2010 papers: the gap between a letter's advance and the next
   letter's origin, kept for pairs whose occurrences agree (InDesign applies the font's own pair values exactly).
 - Every name says sqa-font: the files, the family inside them (four styles of one family) and the PostScript names.
@@ -12,20 +16,26 @@ question papers from 2016 on), merged from the subsets embedded in the papers, o
   every browser.
 
   .venv/bin/python tools/sqa_font.py     -> site/fonts/sqa-font-{Regular,Bold,Italic,BoldItalic}.ttf
+                                            and site/fonts/sqa-font-metrics.json
+
+The metrics file is what the layout model (tools/converter/layout.py, site/js/core/layout.js) measures text with: per
+style the units per em, ascent and descent, every character's advance and the kerning pairs, in font units.
 
 Sources: every course's papers and schemes set in Trebuchet, and shared/font_sources/ (other subjects' question papers
 in the same font, used only for their characters and kerning). export_site.py rebuilds it with the other fonts.
 """
-import glob, logging, os, statistics, sys, tempfile
+import glob, json, logging, os, statistics, sys, tempfile
 from collections import Counter, defaultdict
 from io import BytesIO
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import pymupdf
 from fontTools.ttLib import TTFont
+from fontTools.ttLib.tables._c_m_a_p import CmapSubtable
 from fontTools.ttLib.tables._g_l_y_f import Glyph
 from fontTools.feaLib.builder import addOpenTypeFeaturesFromString
 import fonts
 from common import ROOT, SHARED_DIR, SITE_DIR
+from converter.symbols import symbol_char, is_unnamed
 
 FAMILY = "sqa-font"
 STYLES = {"Regular": (400, False, False), "Bold": (700, True, False), "Italic": (400, False, True), "BoldItalic": (700, True, True)}
@@ -33,6 +43,8 @@ SUBFAMILY = {"Regular": "Regular", "Bold": "Bold", "Italic": "Italic", "BoldItal
 SOURCE_GLOBS = [os.path.join(ROOT, "courses", "*", "papers", "**", "*.pdf"), os.path.join(SHARED_DIR, "font_sources", "*.pdf")]
 SYSTEM_DIRS = ["/usr/share/fonts/wps-fonts", "/usr/share/fonts/TTF", "/usr/share/fonts/truetype/msttcorefonts",
                "/usr/share/fonts/msttcore", os.path.expanduser("~/.local/share/fonts"), os.path.expanduser("~/.fonts")]
+SYMBOL_FILE = "symbol.ttf"
+PIECES = set(range(0x2320, 0x2322)) | set(range(0x239B, 0x23B0))     # bracket, brace and integral pieces, arrow extender
 SYSTEM_FILES = {"Regular": "trebuc.ttf", "Bold": "trebucbd.ttf", "Italic": "trebucit.ttf", "BoldItalic": "trebucbi.ttf"}
 KERN_MIN = 5        # thousandths of an em: smaller offsets are rounding, not kerning
 KERN_AGREE = 0.8    # share of a pair's occurrences within KERN_MIN of its median
@@ -58,7 +70,8 @@ def uses_trebuchet(pdf):
 
 def harvest(pdf):
     """the Trebuchet subsets of one PDF as [(version, style, glyph records)], the gaps between consecutive letters of
-    its 2010 text as {style: {(code, code): [thousandths of an em]}} and its 2010 spaces' widths {style: [em]}"""
+    its 2010 text as {style: {(code, code): [thousandths of an em]}}, its 2010 spaces' widths {style: [em]} and how
+    often each character is printed in Trebuchet 2010 and in Symbol {"2010" | "symbol": Counter}"""
     subs = []
     with tempfile.TemporaryDirectory() as tmp:
         m = fonts.build_fonts(pdf, "s", tmp)
@@ -71,12 +84,20 @@ def harvest(pdf):
             codes = traced.get(name)
             subs.append((*vs, fonts.extract_tt(font, set(codes) if codes is not None else None)))
     gaps, spaces = defaultdict(lambda: defaultdict(list)), defaultdict(list)
+    printed = defaultdict(Counter)                          # {"2010" | "symbol": {code point: glyphs printed}}
     for page in pymupdf.open(pdf):
         for sp in page.get_texttrace():
+            if sp["font"].lower().startswith("symbol") and sp.get("type") != 3:
+                for u, *_ in sp["chars"]:
+                    c = symbol_char(chr(u), True)
+                    if c and not is_unnamed(c):
+                        printed["symbol"][ord(c)] += 1
             vs = trebuchet(sp["font"])
             if not vs or vs[0] != "2010" or sp.get("type") == 3 or sp.get("opacity", 1) == 0:
                 continue
             size = sp["size"]
+            for u, *_ in sp["chars"]:
+                printed["2010"][u] += 1
             spaces[vs[1]].extend((b[2] - b[0]) / size for u, _, _, b in sp["chars"] if u == 32)
             for (u1, _, o1, b1), (u2, _, o2, _) in zip(sp["chars"], sp["chars"][1:]):
                 if u1 <= 32 or u2 <= 32 or abs(o1[1] - o2[1]) > 0.01:
@@ -84,7 +105,9 @@ def harvest(pdf):
                 gap = (o2[0] - b1[2]) / size * 1000
                 if -200 < gap < 60:                          # beyond that the next letter was placed, not kerned
                     gaps[vs[1]][(u1, u2)].append(gap)
-    return subs, gaps, spaces
+    if not printed["2010"]:
+        printed.pop("symbol", None)                         # only the 2010 papers decide between the two
+    return subs, gaps, spaces, printed
 
 
 def choose(subsets):
@@ -106,6 +129,26 @@ def installed_trebuchet(style):
         if os.path.exists(path):
             return fonts.extract_tt(TTFont(path), None)
     return None
+
+
+def installed_symbol():
+    """the installed Symbol as glyph records keyed by Unicode (its own cmap is a symbol-encoded (3,0) table), or None"""
+    path = next((os.path.join(d, SYMBOL_FILE) for d in SYSTEM_DIRS if os.path.exists(os.path.join(d, SYMBOL_FILE))), None)
+    if path is None:
+        return None
+    font = TTFont(path)
+    uni = {}
+    for t in font["cmap"].tables:
+        if (t.platformID, t.platEncID) != (3, 0):
+            continue
+        for code, g in sorted(t.cmap.items()):
+            c = symbol_char(chr(0xF000 | (code & 0xFF)), True)
+            if c and not is_unnamed(c) and ord(c) > 0x7F and ord(c) not in PIECES:
+                uni.setdefault(ord(c), g)
+    sub = CmapSubtable.newSubtable(4)
+    sub.platformID, sub.platEncID, sub.language, sub.cmap = 3, 1, 0, uni
+    font["cmap"].tables = [sub]
+    return fonts.extract_tt(font, None)
 
 
 def kerning(gaps, upem):
@@ -130,8 +173,8 @@ def with_components(keys, recs):
     return out
 
 
-def build_style(style, subs10, subs_ms, gaps, spaces, path):
-    """write one style; returns its stats"""
+def build_style(style, subs10, subs_ms, gaps, spaces, path, symbol=None, printed=None):
+    """write one style; returns its stats and its metrics"""
     if not subs10 and not subs_ms:
         return None
     base = max(subs10 or subs_ms, key=lambda s: len(s["auth"]))       # the richest subset lends the font-wide tables
@@ -145,6 +188,12 @@ def build_style(style, subs10, subs_ms, gaps, spaces, path):
         cmap.setdefault(u, k)
     for k, rec in recs_ms.items():
         recs.setdefault(k, rec)
+    from_symbol = set()
+    if symbol is not None and symbol["upem"] == upem:
+        for u, k in symbol["auth"].items():
+            if printed["symbol"][u] > printed["2010"][u] or u not in from10:
+                cmap[u] = k; from_symbol.add(u); from10.discard(u)
+        recs.update(symbol["recs"])
     made = []
     if 0x20 not in cmap and spaces:         # a space the trace never named: an empty glyph of the measured width
         cmap[0x20] = "space"; made.append(0x20)
@@ -172,8 +221,14 @@ def build_style(style, subs10, subs_ms, gaps, spaces, path):
     font["head"].created = font["head"].modified = STAMP
     font.recalcTimestamp = False
     font.save(path)
-    return {"chars": len(cmap), "from_2010": len(from10), "from_ms": len(set(cmap_ms) - from10), "made": len(made),
-            "kern_pairs": len(lines), "subsets_2010": len(subs10)}
+    hm, hhea = font["hmtx"], font["hhea"]
+    metrics = {"upem": upem, "ascent": hhea.ascent, "descent": hhea.descent,
+               "adv": {chr(u): hm[g][0] for u, g in sorted(glyph_of.items())},
+               "kern": {chr(u1) + chr(u2): v for (u1, u2), v in sorted(pairs.items())
+                        if glyph_of.get(u1) and glyph_of.get(u2)}}
+    return {"chars": len(cmap), "from_2010": len(from10), "from_symbol": len(from_symbol),
+            "from_ms": len(set(cmap) - from10 - from_symbol - set(made)), "made": len(made),
+            "kern_pairs": len(lines), "subsets_2010": len(subs10)}, metrics
 
 
 def name_font(font, style, src):
@@ -201,8 +256,11 @@ def build(out_dir):
     """build the four styles into out_dir; returns {style: stats}"""
     pdfs = sorted(p for g in SOURCE_GLOBS for p in glob.glob(g, recursive=True) if uses_trebuchet(p))
     subs, gaps, spaces = defaultdict(list), defaultdict(lambda: defaultdict(list)), defaultdict(list)
+    printed = defaultdict(Counter)
     for pdf in pdfs:
-        s, g, sp = harvest(pdf)
+        s, g, sp, pr = harvest(pdf)
+        for k, c in pr.items():
+            printed[k].update(c)
         for version, style, sub in s:
             subs[(version, style)].append(sub)
         for style, pairs in g.items():
@@ -211,19 +269,25 @@ def build(out_dir):
         for style, v in sp.items():
             spaces[style].extend(v)
     os.makedirs(out_dir, exist_ok=True)
-    out = {}
+    symbol = installed_symbol()
+    if symbol is None:
+        print(f"warning: no {SYMBOL_FILE} installed; the Symbol characters come from Trebuchet MS where it has them")
+    out, metrics = {}, {}
     for style in STYLES:
         installed = installed_trebuchet(style)
         ms = [installed] if installed is not None else subs[("MS", style)]
-        st = build_style(style, subs[("2010", style)], ms, gaps[style], spaces[style] or spaces["Regular"],
-                         os.path.join(out_dir, f"{FAMILY}-{style}.ttf"))
-        if st is not None:
+        built = build_style(style, subs[("2010", style)], ms, gaps[style], spaces[style] or spaces["Regular"],
+                            os.path.join(out_dir, f"{FAMILY}-{style}.ttf"), symbol, printed)
+        if built is not None:
+            st, metrics[style] = built
             st["ms_source"] = "installed Trebuchet MS" if installed is not None else "papers' Trebuchet MS subsets"
             out[style] = st
+    with open(os.path.join(out_dir, f"{FAMILY}-metrics.json"), "w") as fh:
+        json.dump(metrics, fh, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
     return out
 
 
 if __name__ == "__main__":
     for style, st in build(os.path.join(SITE_DIR, "fonts")).items():
-        print(f"{FAMILY}-{style}: {st['chars']} characters ({st['from_2010']} from Trebuchet 2010, the rest from the "
-              f"{st['ms_source']}), {st['kern_pairs']} kerned pairs")
+        print(f"{FAMILY}-{style}: {st['chars']} characters ({st['from_2010']} from Trebuchet 2010, {st['from_symbol']} from "
+              f"Symbol, {st['from_ms']} from the {st['ms_source']}), {st['kern_pairs']} kerned pairs")
