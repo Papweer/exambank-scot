@@ -1,0 +1,222 @@
+"""Build sqa-font, the one text font of the converted questions: SQA's current text font (the Trebuchet 2010 of the
+question papers from 2016 on), merged from the subsets embedded in the papers, one file per style.
+
+- A character takes the glyph most of the 2010 subsets give it (only glyphs the papers' text trace vouches for).
+  Characters no 2010 subset has come from the older Trebuchet MS, with their own widths: the installed Trebuchet MS
+  when there is one (the same version the marking schemes and the 2015 paper use: identical widths, 699 characters
+  per style), else the Trebuchet MS subsets of those papers.
+- Kerning is measured from the letter positions in the 2010 papers: the gap between a letter's advance and the next
+  letter's origin, kept for pairs whose occurrences agree (InDesign applies the font's own pair values exactly).
+- Every name says sqa-font: the files, the family inside them (four styles of one family) and the PostScript names.
+  Vertical metrics are made consistent across platforms (typo = hhea = win), so a baseline sits at the same place in
+  every browser.
+
+  .venv/bin/python tools/sqa_font.py     -> site/fonts/sqa-font-{Regular,Bold,Italic,BoldItalic}.ttf
+
+Sources: the modern physics papers and schemes, and past_papers/font_sources/ (other subjects' question papers in
+the same font, used only for their characters and kerning). export_site.py rebuilds it with the other fonts.
+"""
+import glob, logging, os, statistics, sys, tempfile
+from collections import Counter, defaultdict
+from io import BytesIO
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import pymupdf
+from fontTools.ttLib import TTFont
+from fontTools.ttLib.tables._g_l_y_f import Glyph
+from fontTools.feaLib.builder import addOpenTypeFeaturesFromString
+import fonts
+from common import PAPERS_DIR, SITE_DIR
+
+FAMILY = "sqa-font"
+STYLES = {"Regular": (400, False, False), "Bold": (700, True, False), "Italic": (400, False, True), "BoldItalic": (700, True, True)}
+SUBFAMILY = {"Regular": "Regular", "Bold": "Bold", "Italic": "Italic", "BoldItalic": "Bold Italic"}
+SOURCE_DIRS = [os.path.join(PAPERS_DIR, "modern"), os.path.join(PAPERS_DIR, "font_sources")]
+SYSTEM_DIRS = ["/usr/share/fonts/wps-fonts", "/usr/share/fonts/TTF", "/usr/share/fonts/truetype/msttcorefonts",
+               "/usr/share/fonts/msttcore", os.path.expanduser("~/.local/share/fonts"), os.path.expanduser("~/.fonts")]
+SYSTEM_FILES = {"Regular": "trebuc.ttf", "Bold": "trebucbd.ttf", "Italic": "trebucit.ttf", "BoldItalic": "trebucbi.ttf"}
+KERN_MIN = 5        # thousandths of an em: smaller offsets are rounding, not kerning
+KERN_AGREE = 0.8    # share of a pair's occurrences within KERN_MIN of its median
+KERN_SEEN = 2       # occurrences needed before a pair's value is trusted
+logging.getLogger("fontTools").setLevel(logging.ERROR)    # the PDFs' subsets carry odd timestamps and post tables
+
+
+def trebuchet(name):
+    """(version, style) of a Trebuchet font name, else None. Version '2010' is the question papers' font from 2016
+    on, 'MS' the older Trebuchet MS (Word documents, the 2015 paper); the names vary ('TrebuchetMS,Bold',
+    'Trebuchet MS Regular', 'Trebuchet-BoldItalic')"""
+    face = fonts.face_of(name).lower()
+    if "trebuchet" not in face:
+        return None
+    bold, italic = "bold" in face, "italic" in face or "oblique" in face
+    return ("2010" if "2010" in face else "MS"), ("BoldItalic" if bold and italic else "Bold" if bold else "Italic" if italic else "Regular")
+
+
+def harvest(pdf):
+    """the Trebuchet subsets of one PDF as [(version, style, glyph records)], the gaps between consecutive letters of
+    its 2010 text as {style: {(code, code): [thousandths of an em]}} and its 2010 spaces' widths {style: [em]}"""
+    subs = []
+    with tempfile.TemporaryDirectory() as tmp:
+        m = fonts.build_fonts(pdf, "s", tmp)
+        traced = m.pop("_traced", {})
+        for name, v in m.items():
+            vs = None if name.startswith("_") or not v.get("file") else trebuchet(name)
+            if not vs or v["file"].endswith(".otf"):        # the Trebuchet subsets are TrueType; never mix in CFF
+                continue
+            font = TTFont(BytesIO(open(os.path.join(tmp, v["file"]), "rb").read()))
+            codes = traced.get(name)
+            subs.append((*vs, fonts.extract_tt(font, set(codes) if codes is not None else None)))
+    gaps, spaces = defaultdict(lambda: defaultdict(list)), defaultdict(list)
+    for page in pymupdf.open(pdf):
+        for sp in page.get_texttrace():
+            vs = trebuchet(sp["font"])
+            if not vs or vs[0] != "2010" or sp.get("type") == 3 or sp.get("opacity", 1) == 0:
+                continue
+            size = sp["size"]
+            spaces[vs[1]].extend((b[2] - b[0]) / size for u, _, _, b in sp["chars"] if u == 32)
+            for (u1, _, o1, b1), (u2, _, o2, _) in zip(sp["chars"], sp["chars"][1:]):
+                if u1 <= 32 or u2 <= 32 or abs(o1[1] - o2[1]) > 0.01:
+                    continue
+                gap = (o2[0] - b1[2]) / size * 1000
+                if -200 < gap < 60:                          # beyond that the next letter was placed, not kerned
+                    gaps[vs[1]][(u1, u2)].append(gap)
+    return subs, gaps, spaces
+
+
+def choose(subsets):
+    """({code point: glyph key} by majority over the subsets whose trace vouches for it, {key: glyph record})"""
+    votes, recs = defaultdict(Counter), {}
+    for sub in subsets:
+        for u, k in sub["auth"].items():
+            if u >= 32:
+                votes[u][k] += 1
+        for k, rec in sub["recs"].items():
+            recs.setdefault(k, rec)
+    return {u: c.most_common(1)[0][0] for u, c in votes.items()}, recs
+
+
+def installed_trebuchet(style):
+    """the installed Trebuchet MS of a style as glyph records, or None"""
+    for d in SYSTEM_DIRS:
+        path = os.path.join(d, SYSTEM_FILES[style])
+        if os.path.exists(path):
+            return fonts.extract_tt(TTFont(path), None)
+    return None
+
+
+def kerning(gaps, upem):
+    """{(code, code): font units} for the pairs whose occurrences agree"""
+    out = {}
+    for pair, v in gaps.items():
+        if len(v) < KERN_SEEN:
+            continue
+        med = statistics.median(v)
+        if abs(med) > KERN_MIN and sum(abs(x - med) <= KERN_MIN for x in v) / len(v) >= KERN_AGREE:
+            out[pair] = round(med * upem / 1000)
+    return out
+
+
+def with_components(keys, recs):
+    """the glyph keys plus every component they are built from"""
+    out, todo = set(), list(keys)
+    while todo:
+        k = todo.pop()
+        if k not in out:
+            out.add(k); todo.extend(recs[k]["comps"])
+    return out
+
+
+def build_style(style, subs10, subs_ms, gaps, spaces, path):
+    """write one style; returns its stats"""
+    if not subs10 and not subs_ms:
+        return None
+    base = max(subs10 or subs_ms, key=lambda s: len(s["auth"]))       # the richest subset lends the font-wide tables
+    upem = base["upem"]
+    subs10 = [s for s in subs10 if s["upem"] == upem]
+    subs_ms = [s for s in subs_ms if s["upem"] == upem]
+    cmap, recs = choose(subs10)
+    from10 = set(cmap)
+    cmap_ms, recs_ms = choose(subs_ms)
+    for u, k in cmap_ms.items():
+        cmap.setdefault(u, k)
+    for k, rec in recs_ms.items():
+        recs.setdefault(k, rec)
+    made = []
+    if 0x20 not in cmap and spaces:         # a space the trace never named: an empty glyph of the measured width
+        cmap[0x20] = "space"; made.append(0x20)
+        recs["space"] = {"adv": round(statistics.median(spaces) * upem), "lsb": 0, "glyph": Glyph(), "comps": []}
+    if 0xA0 not in cmap and 0x20 in cmap:   # no-break space draws as a space
+        cmap[0xA0] = cmap[0x20]; made.append(0xA0)
+    keys = with_components(set(cmap.values()), recs)
+    for k in keys:
+        fonts.strip_instructions(recs[k]["glyph"])                     # glyphs from different subsets: no hinting
+    var = {"ext": "ttf", "upem": upem, "fm": None, "font": base["font"], "notdef": base["notdef"],
+           "cmap": cmap, "glyphs": {k: recs[k] for k in keys}, "hint_font": TTFont()}
+    fonts.write_merged(var, f"{FAMILY}-{style}", path)
+    font = TTFont(path)
+    name_font(font, style, base["font"])
+    pairs = {p: v for p, v in kerning(gaps, upem).items() if p[0] in from10 and p[1] in from10}
+    glyph_of = font.getBestCmap()
+    seen, lines = set(), []
+    for (u1, u2), v in sorted(pairs.items()):
+        g = (glyph_of.get(u1), glyph_of.get(u2))
+        if None not in g and g not in seen:
+            seen.add(g); lines.append(f"    pos {g[0]} {g[1]} {v};")
+    if lines:
+        addOpenTypeFeaturesFromString(font, "languagesystem DFLT dflt;\nlanguagesystem latn dflt;\n"
+                                            "feature kern {\n" + "\n".join(lines) + "\n} kern;\n")
+    font.save(path)
+    return {"chars": len(cmap), "from_2010": len(from10), "from_ms": len(set(cmap_ms) - from10), "made": len(made),
+            "kern_pairs": len(lines), "subsets_2010": len(subs10)}
+
+
+def name_font(font, style, src):
+    """one family of four styles, named sqa-font everywhere; consistent vertical metrics"""
+    weight, bold, italic = STYLES[style]
+    sub = SUBFAMILY[style]
+    names = font["name"]; names.names = []
+    for nid, val in {1: FAMILY, 2: sub, 3: f"{FAMILY}-{style};1.0", 4: f"{FAMILY} {sub}", 5: "Version 1.0",
+                     6: f"{FAMILY}-{style}", 16: FAMILY, 17: sub}.items():
+        names.setName(val, nid, 3, 1, 0x409)
+        names.setName(val, nid, 1, 0, 0)
+    os2, hhea, head = font["OS/2"], font["hhea"], font["head"]
+    os2.version = max(os2.version, 4)
+    os2.usWeightClass = weight
+    os2.fsSelection = (os2.fsSelection & ~0b1100001) | (0b1 if italic else 0) | (0b100000 if bold else 0) \
+        | (0b1000000 if not (bold or italic) else 0) | 0b10000000           # USE_TYPO_METRICS
+    os2.sTypoAscender, os2.sTypoDescender, os2.sTypoLineGap = hhea.ascent, hhea.descent, hhea.lineGap
+    os2.usWinAscent, os2.usWinDescent = hhea.ascent, -hhea.descent
+    head.macStyle = (1 if bold else 0) | (2 if italic else 0)
+    if italic and "post" in src and src["post"].italicAngle:
+        font["post"].italicAngle = src["post"].italicAngle
+
+
+def build(out_dir):
+    """build the four styles into out_dir; returns {style: stats}"""
+    pdfs = sorted(p for d in SOURCE_DIRS for p in glob.glob(os.path.join(d, "*.pdf")))
+    subs, gaps, spaces = defaultdict(list), defaultdict(lambda: defaultdict(list)), defaultdict(list)
+    for pdf in pdfs:
+        s, g, sp = harvest(pdf)
+        for version, style, sub in s:
+            subs[(version, style)].append(sub)
+        for style, pairs in g.items():
+            for p, v in pairs.items():
+                gaps[style][p].extend(v)
+        for style, v in sp.items():
+            spaces[style].extend(v)
+    os.makedirs(out_dir, exist_ok=True)
+    out = {}
+    for style in STYLES:
+        installed = installed_trebuchet(style)
+        ms = [installed] if installed is not None else subs[("MS", style)]
+        st = build_style(style, subs[("2010", style)], ms, gaps[style], spaces[style] or spaces["Regular"],
+                         os.path.join(out_dir, f"{FAMILY}-{style}.ttf"))
+        if st is not None:
+            st["ms_source"] = "installed Trebuchet MS" if installed is not None else "papers' Trebuchet MS subsets"
+            out[style] = st
+    return out
+
+
+if __name__ == "__main__":
+    for style, st in build(os.path.join(SITE_DIR, "fonts")).items():
+        print(f"{FAMILY}-{style}: {st['chars']} characters ({st['from_2010']} from Trebuchet 2010, the rest from the "
+              f"{st['ms_source']}), {st['kern_pairs']} kerned pairs")

@@ -12,14 +12,15 @@ Outputs
   site/data/fonts.json       web-font maps per source (fonts.build_fonts, merged per face by fonts.merge_faces) plus "_std" stand-ins
   site/img/q|ms|p/<id>/*.svgz   question / marking-scheme / part crops
   site/img/datasheet.png, relationships-N.png + site/data/sheets.json   the SQA sheets for papers
-  site/fonts/                 one web font per face (f_<Face>.ttf|otf) and fonts.css
+  site/fonts/                 one web font per face (f_<Face>.ttf|otf) and fonts.css; sqa-font-<Style>.ttf, the one
+                              text font of the converted questions (tools/sqa_font.py)
 """
 import argparse, os, re, shutil, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import pymupdf
 from common import (SITE_DIR, PAPERS_DIR, MIN_YEAR, year_of, series_of, source_label, question_entry, load_ms_index,
                     load_parts_index, load_pdf, pdf_path, is_modern, load_json, save_json)
-import catalogue, taxonomy, fonts
+import catalogue, taxonomy, fonts, sqa_font
 from crops import SvgRenderer, text_size
 
 DATA_DIR = os.path.join(SITE_DIR, "data")
@@ -48,6 +49,9 @@ def build_font_maps(sources, data_only):
     for what in ("failed", "skipped"):
         for item in merged[what]:
             print(f"  {what}: {item}")
+    for style, st in sqa_font.build(FONT_DIR).items():
+        print(f"  sqa-font-{style}: {st['chars']} characters ({st['from_2010']} from Trebuchet 2010, the rest from the "
+              f"{st['ms_source']}), {st['kern_pairs']} kerned pairs")
     return maps
 
 

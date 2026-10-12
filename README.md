@@ -7,7 +7,8 @@ practising and building papers.
 ## Layout
 ```
 past_papers/        the PDFs (from https://jabchem.org.uk/physics/higher/); reference/ holds the 2025 N5 papers the
-                    generated papers are modelled on; relationships_sheet.pdf is the SQA Higher relationships sheet
+                    generated papers are modelled on; relationships_sheet.pdf is the SQA Higher relationships sheet;
+                    font_sources/ other subjects' 2025 papers (scotpapers.com), used only for sqa-font's characters
 tools/              the pipeline (Python; needs the venv below)
   common.py           paths, naming conventions, cached loaders
   words.py            1 word boxes per page           -> cache/          catalogue/    per-question classification
@@ -18,6 +19,7 @@ tools/              the pipeline (Python; needs the venv below)
   taxonomy.md         the classification vocabulary                       *_overrides.json  manual fixes
   export_site.py      6 crops, fonts and JSON for the website            check.py      consistency checks
   catalogue.py, crops.py, fonts.py, taxonomy.py   libraries used by the steps above
+  sqa_font.py         sqa-font, the one text font of the converted questions (run by export_site.py, or alone)
 site/               the website (static; no build step)
 tests/              headless-browser test of the site
 docs/               design notes and the plan for what is still to build
