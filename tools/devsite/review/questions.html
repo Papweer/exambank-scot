@@ -254,8 +254,8 @@ async function markMisses(it, els) {
       if (o.cleared) continue;
       if (o.figure) { el.querySelector(`[data-id="${o.id}"]`)?.classList.add("uncleared"); continue; }
       for (const w of o.words) {
-        if (w.score < 0.93) mark(el, w.box, `"${w.text}" matches the original ${Math.round(w.score * 100)}%`);
-        else if (Math.abs(w.shift) > 2.25) mark(el, w.box, `"${w.text}" sits ${w.shift} pt from where it was printed`);
+        if (!w.ok) mark(el, w.box, `"${w.text}" matches the original ${Math.round(w.score * 100)}%`);
+        else if (w.past) mark(el, w.box, `"${w.text}" runs past its text's box (a wider formula before it, ${w.shift} pt)`);
       }
       for (const f of o.formulas || []) if (!f.ok) mark(el, f.box, `formula: ${f.marks?.[0]} marks printed, ${f.marks?.[1]} drawn`);
     }

@@ -10,7 +10,8 @@
   side's ink lies within TOL of the other's, after the best shift of at most SHIFT px); a text object is cleared when
   all its words are and its formulas match by their ink (the same number of separate marks). Words are cut from the
   original where it printed them and from the render where the model put them, so text after a formula may move by
-  the difference between MathJax's width and the printed one (up to DRIFT); a rotated word is compared over its
+  the difference between MathJax's width and the printed one (a line may run past its box by DRIFT at most; moved
+  back, nothing is wrong); a superscript or subscript is compared apart from its base; a rotated word is compared over its
   upright box. Reports: courses/<course>/review/<id>.compare.json, with the digest of what was compared (the review
   list trusts a report only while it matches the export: review.compared); images in review/cmp/ (not in git).
 """
@@ -26,9 +27,15 @@ from converter.profile import profile
 
 SCALE = 3
 SHIFT = 2               # px: the best alignment of a word is searched this far each way
-TOL = 1                 # px: ink matches ink this close
+SHIFT_X = 6             # px: and across, this far for a word that fails within SHIFT (2 pt: spacing a reader does not
+                        # see, 2016 P2 Q5's sentence set tighter; a missing space, 3 pt, still fails)
+TOL = 2                 # px: ink matches ink this close (two thirds of a point: MathType's "+" a little larger, a
+                        # superscript minus a pixel higher, which the user's review found no difference)
 CLEAR = 0.93            # share of each side's ink that must match
-DRIFT = 2.25            # pt: text after a formula may sit this far from where it was printed (accepted: 1.75 + 0.5)
+TINY = 30               # px of ink: a word with less on both sides (".", ",") needs only CLEAR_TINY (one stray
+CLEAR_TINY = 0.75       # pixel of the letter before it is a ninth of a full stop)
+LIGHT = 215             # grey level above which a pixel is a light word's ink (white text on a dark shape)
+DRIFT = 2.25            # pt: a line pushed on by a wider formula may run this far past its box (accepted: 1.75 + 0.5)
 MARK_INK = 200          # grey level below which a pixel counts for a formula's marks (thin strokes stay whole)
 MARKS_TOL = 1           # marks a formula's ink may differ by (antialiasing, a hyphen against MathJax's minus); the
                         # maths check compares its characters exactly and outline characters are found apart
@@ -39,6 +46,7 @@ LINE_PAD = 2            # px: the original's line art, grown by this, is left ou
                         # line: the best shift of the label must not be spoilt by the line); figures are compared whole
 MATHS_PAD = 1           # px: and so are formulas, each side's own grown by this (compared by their marks instead: a
                         # word beside one would otherwise be judged on MathJax's glyphs against MathType's)
+MATHS_OVERHANG = 0.2    # em: and no word is judged on ink this close beside a formula outside its own box
 CHECKER = [__file__, os.path.join(ROOT, "tools", "converter", "layout.py"), os.path.join(ROOT, "tools", "shoot.mjs"),
            os.path.join(ROOT, "tools", "devsite", "pieces.html"), os.path.join(SITE_DIR, "fonts", "sqa-font-metrics.json")] \
     + [os.path.join(SITE_DIR, "js", "core", f) for f in ("fontmetrics.js", "layout.js", "maths.js", "piece.js")]
@@ -137,21 +145,26 @@ def _dilate(m, r):
 
 
 def _match(a, b):
-    """how well two ink masks agree: the best over shifts of the smaller share of each side's ink lying within TOL px
-    of the other's"""
+    """how well two ink masks agree: the best over shifts (SHIFT each way, then across to SHIFT_X if that does not
+    clear) of the smaller share of each side's ink lying within TOL px of the other's"""
     na, nb = a.sum(), b.sum()
     if na == 0 and nb == 0:
         return 1.0
     if na == 0 or nb == 0:
         return 0.0
     da, db0 = _dilate(a, TOL), _dilate(b, TOL)              # (dilating then shifting is shifting then dilating)
-    best = 0.0
-    for dy in range(-SHIFT, SHIFT + 1):
-        for dx in range(-SHIFT, SHIFT + 1):
-            bs = np.roll(np.roll(b, dy, axis=0), dx, axis=1)
-            db = np.roll(np.roll(db0, dy, axis=0), dx, axis=1)
-            best = max(best, min((bs & da).sum() / nb, (a & db).sum() / na))
-    return float(best)
+    def best(dxs):
+        out = 0.0
+        for dy in range(-SHIFT, SHIFT + 1):
+            for dx in dxs:
+                bs = np.roll(np.roll(b, dy, axis=0), dx, axis=1)
+                db = np.roll(np.roll(db0, dy, axis=0), dx, axis=1)
+                out = max(out, min((bs & da).sum() / nb, (a & db).sum() / na))
+        return out
+    score = best(range(-SHIFT, SHIFT + 1))
+    if score < CLEAR:
+        score = max(score, best([dx for dx in range(-SHIFT_X, SHIFT_X + 1) if abs(dx) > SHIFT]))
+    return float(score)
 
 
 def _turned(obj, box):
@@ -233,23 +246,29 @@ def _marks(ink, box, pad=6):
 
 
 def words_of(obj, style):
-    """[(text, box in the piece's frame)] of a text object's words at the layout model's places; a word runs across
-    runs ("−0.871", "m s⁻¹") and ends at a space, a formula or a tab"""
+    """[(text, box in the piece's frame, light: set in a light colour)] of a text object's words at the layout model's
+    places; a word runs across
+    runs ("−0.871") and ends at a space, a formula, a tab or a script's start or end ("s⁻¹" is "s" and "⁻¹": a script
+    is placed apart from its base, and a third of a point between them is no difference the eye sees)"""
     m = layout.metrics()
     out = []
     st = {**style, **({"size": obj["size"]} if "size" in obj else {})}
     for line in layout.place_runs(obj, style):
-        word, box = "", None
+        word, box, level, light = "", None, 0, False
         def close():
-            nonlocal word, box
+            nonlocal word, box, light
             if word.strip():
-                out.append((word, _turned(obj, box)))
-            word, box = "", None
+                out.append((word, _turned(obj, box), light))
+            word, box, light = "", None, False
         for p in line["runs"]:
             r = p["run"]
             if r.get("ph") or "s" not in r:
                 close()
                 continue
+            lv = 1 if r.get("sup") else -1 if r.get("sub") else 0
+            if lv != level:
+                close()
+                level = lv
             fm = m[layout.face(r)]
             sz = layout.size(r, st)
             a, d = fm["ascent"] / fm["upem"], -fm["descent"] / fm["upem"]
@@ -264,9 +283,18 @@ def words_of(obj, style):
                 b = [x, base - a * sz, x + w, base + d * sz]
                 box = b if box is None else [min(box[0], b[0]), min(box[1], b[1]), max(box[2], b[2]), max(box[3], b[3])]
                 word += c
+                light = light or _light(r.get("color"))
                 x += w
         close()
     return out
+
+
+def _light(color):
+    """a run's colour is light (white text over a picture or a dark shape)"""
+    if not color or not color.startswith("#") or len(color) != 7:
+        return False
+    r, g, b = (int(color[k:k + 2], 16) for k in (1, 3, 5))
+    return 0.299 * r + 0.587 * g + 0.114 * b > 160
 
 
 def _crop(mask, box, pad=3):
@@ -283,10 +311,36 @@ def _same_shape(a, b):
     return pa, pb
 
 
+def _owners(shape, texts, side, size):
+    """which word each pixel of one side belongs to (its index in the piece's order of words), -1 none, -2 by a formula
+    (MATHS_OVERHANG either side: MathJax's italic letters overhang their boxes): a word is judged on its own ink, not
+    on the edge of the glyph against it (a script split from its base, a full stop by a word)"""
+    lab = np.full(shape, -1, np.int32)
+    pad = int(round(MATHS_OVERHANG * size * SCALE))
+    for _, _, forms in texts:
+        for f in forms:
+            r0, r1, c0, c1 = _span(f[side], shape, MATHS_PAD, pad)
+            lab[r0:r1, c0:c1] = -2
+    k = 0
+    for _, words, _ in texts:
+        for w in words:
+            r0, r1, c0, c1 = _span(w[side], shape, 0, 0)
+            lab[r0:r1, c0:c1] = k
+            k += 1
+    return lab
+
+
+def _span(box, shape, pad_y, pad_x):
+    """a box in pt -> (r0, r1, c0, c1) pixel bounds in an image of that shape, grown by the pads in px"""
+    H, W = shape
+    return (max(int(box[1] * SCALE) - pad_y, 0), min(int(np.ceil(box[3] * SCALE)) + pad_y, H),
+            max(int(box[0] * SCALE) - pad_x, 0), min(int(np.ceil(box[2] * SCALE)) + pad_x, W))
+
+
 def compare_piece(img_r, img_o, piece, style, lines_o=None):
     """each text object's words (the original's at their printed places, the render's at the model's: text after a
-    formula moves by the difference between MathJax's width and the printed one) and formulas (compared by their
-    ink: the same number of separate marks, which catches a missing or extra character)"""
+    formula moves by the difference between MathJax's width and the printed one; each word on its own ink) and
+    formulas (compared by their ink: the same number of separate marks, which catches a missing or extra character)"""
     from converter.assemble import walk
     objs = []
     ink_r, ink_o = img_r < INK, img_o < INK
@@ -296,13 +350,24 @@ def compare_piece(img_r, img_o, piece, style, lines_o=None):
         m[:h, :w] = lines[:h, :w]
         return ink & ~m
     wink_r, wink_o = without(ink_r), without(ink_o)
-    for o, ox, oy in walk(piece["objects"]):              # formulas: out of the words' ink, each side its own
+    texts, at = [], {}                                        # (object in the piece's frame, [(text, bo, br)], [(tex,
+    for o, ox, oy in walk(piece["objects"]):                  # bo, br)]): bo where printed, br where drawn
         if o["t"] == "text":
-            o = {**o, "x": o["x"] + ox, "y": o["y"] + oy}
-            for mask, boxes in ((wink_o, formulas_of(printed(o, style), style)), (wink_r, formulas_of(o, style))):
-                for _, b in boxes:
-                    r0, c0 = max(int(b[1] * SCALE) - MATHS_PAD, 0), max(int(b[0] * SCALE) - MATHS_PAD, 0)
-                    mask[r0:int(np.ceil(b[3] * SCALE)) + MATHS_PAD, c0:int(np.ceil(b[2] * SCALE)) + MATHS_PAD] = False
+            o = {**o, "x": o["x"] + ox, "y": o["y"] + oy}     # (a table's cell is placed in it)
+            po = printed(o, style)
+            at[o["id"]] = len(texts)
+            texts.append((o, [(t, bo, br, light) for (t, bo, _), (_, br, light) in zip(words_of(po, style), words_of(o, style))],
+                          [(tex, bo, br) for (_, bo), (tex, br) in zip(formulas_of(po, style), formulas_of(o, style))]))
+    for mask, side in ((wink_o, 1), (wink_r, 2)):             # formulas: out of the words' ink, each side its own
+        for _, _, forms in texts:
+            for f in forms:
+                r0, r1, c0, c1 = _span(f[side], mask.shape, MATHS_PAD, MATHS_PAD)
+                mask[r0:r1, c0:c1] = False
+    own_o, own_r = _owners(wink_o.shape, texts, 1, style["size"]), _owners(wink_r.shape, texts, 2, style["size"])
+    first, k = {}, 0                                          # each text object's first word in the piece's order
+    for i, (_, words, _) in enumerate(texts):
+        first[i] = k
+        k += len(words)
     for o, ox, oy in walk(piece["objects"]):
         if o["t"] == "group" and o.get("role") == "figure":     # its drawing file passed its check, no label far off,
             img = o["children"][0]                                # and its drawing's ink matches the original's
@@ -315,22 +380,30 @@ def compare_piece(img_r, img_o, piece, style, lines_o=None):
             continue
         if o["t"] != "text":
             continue
-        o = {**o, "x": o["x"] + ox, "y": o["y"] + oy}                # in the piece's frame (a table's cell is not)
+        i = at[o["id"]]
+        o, words, forms = texts[i]
         ws, drift = [], 0.0
-        for (text, bo), (_, br) in zip(words_of(printed(o, style), style), words_of(o, style)):
-            a, b = _same_shape(_crop(wink_o, bo), _crop(wink_r, br))
+        edge = o["x"] + o.get("w", 0.0) + DRIFT if not o.get("rot") and o.get("w") else None
+        for j, (text, bo, br, light) in enumerate(words):
+            k = first[i] + j
+            io, ir = (img_o > LIGHT, img_r > LIGHT) if light else (wink_o, wink_r)
+            a = _crop(io, bo) & np.isin(_crop(own_o, bo), (k, -1))
+            b = _crop(ir, br) & np.isin(_crop(own_r, br), (k, -1))
+            score = round(_match(*_same_shape(a, b)), 3)
+            need = CLEAR_TINY if 0 < a.sum() < TINY and 0 < b.sum() < TINY else CLEAR
             drift = max(drift, abs(br[0] - bo[0]))
-            ws.append({"text": text, "score": round(_match(a, b), 3), "box": [round(v, 2) for v in br],
-                       "shift": round(br[0] - bo[0], 2)})
+            ws.append({"text": text, "score": score, "ok": score >= need, "box": [round(v, 2) for v in br],
+                       "shift": round(br[0] - bo[0], 2), **({"past": True} if edge is not None and br[2] > edge else {})})
         fs = []
-        for (_, bo), (tex, br) in zip(formulas_of(printed(o, style), style), formulas_of(o, style)):
+        for tex, bo, br in forms:
             if o.get("rot"):                                  # its upright box holds its neighbours: the maths check only
                 fs.append({"tex": tex, "marks": None, "ok": True, "box": [round(v, 2) for v in br]})
                 continue
             no, nr = _marks(img_o < MARK_INK, bo), _marks(img_r < MARK_INK, br)
             fs.append({"tex": tex, "marks": [no, nr], "ok": abs(no - nr) <= MARKS_TOL, "box": [round(v, 2) for v in br],
                        "box_o": [round(v, 2) for v in bo]})
-        ok = all(w["score"] >= CLEAR for w in ws) and all(f["ok"] for f in fs) and drift <= DRIFT
+        ok = all(w["ok"] and not w.get("past") for w in ws) and all(f["ok"] for f in fs) \
+            and (edge is not None or drift <= DRIFT)              # (a rotated or boxless one: its drift as before)
         objs.append({"id": o["id"], "cleared": ok, "words": ws, "formulas": fs, "drift": round(drift, 2)})
     return objs
 

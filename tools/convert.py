@@ -305,11 +305,11 @@ def run_compare(ids, force=False):
         ws = [w for o in objs for w in o["words"]]
         figs = [o for o in objs if o.get("figure")]
         print(f"{qid:28} objects {sum(o['cleared'] for o in objs)}/{len(objs)} cleared, words "
-              f"{sum(w['score'] >= compare.CLEAR for w in ws)}/{len(ws)}"
+              f"{sum(w['ok'] for w in ws)}/{len(ws)}"
               + (f", figures {sum(o['cleared'] for o in figs)}/{len(figs)}" if figs else ""))
         for o in objs:
             if not o["cleared"]:
-                bad = [f"{w['text']}({w['score']})" for w in o["words"] if w["score"] < compare.CLEAR][:6]
+                bad = [f"{w['text']}({w['score']})" for w in o["words"] if not w["ok"]][:6]
                 print(f"      {o['id']:5} {o.get('why', '')} {' '.join(bad)}")
     review.question_list(have)                            # (the review page shows what is cleared)
     tot = [review.compared(qid) for qid in have]          # (every current comparison, this run's or before)

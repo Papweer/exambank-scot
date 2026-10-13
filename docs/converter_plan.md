@@ -473,9 +473,16 @@ What clears items without the user:
 - **Baselines in the browser**: browsers round a font's ascent and descent to whole pixels and snap the baseline
   (a 12 px run's baseline lands 10 px below its top, not 11.27), so `piece.js` measures each face and size's
   baseline once and places every run so its baseline is exactly where the layout model puts it.
-- **Words** (pieces whose text is Trebuchet 2010; a word runs across runs, "−0.871", "m s⁻¹", and ends at a space,
-  a formula or a tab): compared word by word at the positions the layout model predicts,
-  not as whole lines. Each word may drift in x by the known width differences before it on its line (maths runs, plus
+- **Words** (pieces whose text is Trebuchet 2010; a word runs across runs, "−0.871", and ends at a space, a fixed
+  space, a formula, a tab, or where a superscript or subscript starts or ends: "s⁻¹" is "s" and "⁻¹", each aligned on
+  its own, since a script sits a third of a point off its base where the eye sees nothing, the user's verdicts on
+  2016 P2 Q3 and Q4): compared word by word at the positions the layout model predicts, not as whole lines, each
+  word on its own ink (the edge of the glyph against it, or a formula's overhang, is not its). A line pushed on by a
+  wider formula may run DRIFT (2.25 pt) past its box; text moved back by a narrower one is no difference (2016 P2
+  Q2's "kg", 9 pt back, judged right). Tolerances set on the user's review (2026-10-13: units flagged where no
+  difference shows): ink matches within 2 px (two thirds of a point), a word is aligned up to 2 px down and 6 px
+  (2 pt) across, a word of under 30 px of ink (".", ",") needs 75% of it to match rather than 93%, and white text is
+  compared on its light pixels. Each word may drift in x by the known width differences before it on its line (maths runs, plus
   0.5 pt), since the text after a formula moves by the difference between MathJax's width and the printed one
   (*measured* over 886 inline variables: median +0.22 pt, 26% above 0.33 pt, f +1.75, θ +1.03; nuclear notation
   ⁴₂He 0.5 pt narrower); baselines and breaks must be exact. Pixels within a word are compared with a 1.5 px tolerance
