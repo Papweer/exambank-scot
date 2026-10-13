@@ -7,7 +7,7 @@ Which family is a document's body is measured (profile.py): Times New Roman is t
 face everywhere else. MathType's fonts arrive as Times, Symbol, MT Extra or as "CIDFont+F1"…"F4" (the modern papers'
 exports, which name every font that way).
 """
-import re
+import functools, re
 
 FAMILIES = [
     ("trebuchet", r"trebuchet"), ("imprint", r"imprint"), ("times", r"times"), ("helvetica", r"helvetica"),
@@ -24,7 +24,9 @@ def base_name(font):
     return re.sub(r"^[A-Z]{6}\+", "", font)
 
 
+@functools.lru_cache(maxsize=None)
 def family(font):
+    """a font name's family ("TimesNewRoman,Italic" -> "times"; a few dozen names, asked for three times a glyph)"""
     name = base_name(font).lower()
     for fam, pat in FAMILIES:
         if re.search(pat, name):

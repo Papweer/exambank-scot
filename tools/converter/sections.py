@@ -13,8 +13,7 @@ stretched spaces is justified.
 Milestone 2 keeps sections in page coordinates (x, y of the section's box on its page; `page`); assembly moves them
 into the piece's frame. Each section keeps `_lines` (its chunks' glyphs and measured positions) for the checks.
 """
-import re
-import math, statistics
+import bisect, math, re, statistics
 from converter import lines, layout
 from converter.page import pages
 from converter.furniture import furniture, slots
@@ -40,16 +39,54 @@ MARKLIKE = re.compile(r"^\(?[0-9½¼¾]{1,3}\)?[•●+]?$")   # a mark beside a
                                                           # alone in its column (a scheme's paragraph continues past it)
 
 
+_by_y = {}
+
+
+def _page_by_y(src, page):
+    """a page's glyphs and drawings by the height of their centres: ([centre y], [(centre y, index, item)]) each, made
+    once a process (a region takes the items in its band, not every item of the page)"""
+    if (src, page) not in _by_y:
+        pg = pages(src)[page]
+        out = []
+        for items, box in ((pg["glyphs"], "bb"), (pg["drawings"], "r")):
+            placed = sorted((((it[box][1] + it[box][3]) / 2, k, it) for k, it in enumerate(items)), key=lambda t: (t[0], t[1]))
+            out.append(([t[0] for t in placed], placed))
+        _by_y[(src, page)] = out
+    return _by_y[(src, page)]
+
+
+def _band(index, rect, pad):
+    """the items whose centres can lie in rect (grown by pad), in page order: (index, item)"""
+    ys, placed = index
+    lo, hi = bisect.bisect_left(ys, rect[1] - pad - 1e-6), bisect.bisect_right(ys, rect[3] + pad + 1e-6)
+    return sorted(((k, it) for _, k, it in placed[lo:hi]), key=lambda t: t[0])
+
+
+_items = [None, {}]   # (the spec, {(side, piece key): items}): asked for by sections() and assembly, made once
+
+
 def piece_items(spec, side, piece):
+    """a piece's material, region by region: [(page, rect, glyphs, drawings as (index, drawing))], the furniture and
+    slots left out"""
+    if _items[0] is not spec:
+        _items[:] = [spec, {}]
+    key = (side, piece["key"])
+    if key not in _items[1]:
+        _items[1][key] = _piece_items(spec, side, piece)
+    return _items[1][key]
+
+
+def _piece_items(spec, side, piece):
     src = spec["paper"] if side == "paper" else spec["ms"]
-    pgs, fu = pages(src), furniture(src)
+    fu = furniture(src)
     sl = {(s["page"], n) for s in slots(spec) if s["doc"] == src for n in s["glyphs"]}
     out = []
     for r in piece["regions"]:
-        pg, f = pgs[r["page"]], fu[r["page"]]
-        gs = [g for g in pg["glyphs"] if _centre_in(g["bb"], r["rect"], 1.5) and g["n"] not in f["glyphs"]
+        f = fu[r["page"]]
+        by_glyph, by_drawing = _page_by_y(src, r["page"])
+        gs = [g for _, g in _band(by_glyph, r["rect"], 1.5) if _centre_in(g["bb"], r["rect"], 1.5) and g["n"] not in f["glyphs"]
               and (r["page"], g["n"]) not in sl and not (g["c"].isspace() and not _centre_in(g["bb"], r["rect"]))]
-        ds = [(i, d) for i, d in enumerate(pg["drawings"]) if _centre_in(d["r"], r["rect"], 1.5) and i not in f["drawings"]]
+        ds = [(i, d) for i, d in _band(by_drawing, r["rect"], 1.5) if _centre_in(d["r"], r["rect"], 1.5) and i not in f["drawings"]]
         out.append((r["page"], r["rect"], gs, ds))
     return out
 

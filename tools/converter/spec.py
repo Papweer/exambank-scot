@@ -11,8 +11,9 @@ takes its row from the scheme index (`q`). Labels go to the piece whose regions 
 prints its label on its first child's line). Bands of the question's segments that no region covers go to the piece
 running on from the page before (see _fill_gaps).
 """
+import glob, hashlib, os
 import catalogue
-from common import (load_index, load_parts_index, load_ms_index, ms_of, is_mcq)
+from common import (CATALOGUE_DIR, INDEX_DIR, load_index, load_parts_index, load_ms_index, ms_of, is_mcq)
 
 
 def parse_id(qid):
@@ -25,11 +26,20 @@ _distinct = None
 
 
 def distinct_ids():
-    """the course's distinct questions (the catalogue after merge_identical), in catalogue order"""
+    """the course's distinct questions (the catalogue after merge_identical), in catalogue order; kept on disk until
+    the catalogue, the question indexes or the code that compares them change (it compares every pair: a second)"""
     global _distinct
     if _distinct is None:
-        kept, _ = catalogue.merge_identical(catalogue.load())
-        _distinct = [e["id"] for e in kept]
+        from converter.store import Store, module_stamp
+        files = sorted(glob.glob(os.path.join(CATALOGUE_DIR, "*.json")) + glob.glob(os.path.join(INDEX_DIR, "*.json")))
+        stamp = module_stamp(catalogue.__file__) + hashlib.sha1(
+            "".join(f"{f}:{os.path.getsize(f)}:{os.path.getmtime(f)}" for f in files).encode()).hexdigest()
+        store = Store("distinct", stamp)
+        _distinct = store.get_many(["ids"]).get("ids")
+        if _distinct is None:
+            kept, _ = catalogue.merge_identical(catalogue.load())
+            _distinct = [e["id"] for e in kept]
+            store.put_many({"ids": _distinct})
     return _distinct
 
 
