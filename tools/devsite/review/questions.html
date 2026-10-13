@@ -12,9 +12,11 @@
      A 2016+ paper side is cleared when nothing is left to look at (review.todo: coverage, the layout check, maths,
      structure and the comparison, convert.py --stage compare): its dot is a ring and it is not "to look at". A
      re-set side (every scheme; the 2015, old and revised papers) cannot be compared with its original, so it is
-     always to look at (the user, 2026-10-13); the question still says what the checks found. What the
-     comparison did not clear is marked where it is drawn: each word or formula that does not match the original
-     (hover for its score) and each figure. A multiple-choice question has no scheme side. -->
+     always to look at (the user, 2026-10-13); the question still says what the checks found. Every reason with
+     a place is marked where it is drawn (hover for what was found): what the comparison did not clear (each word
+     or formula that does not match the original, each figure), a line the layout check measured off (a side the
+     comparison judges leaves its lines to it), a failing formula, an object a check names, a re-broken
+     paragraph, a figure with labels far off. A multiple-choice question has no scheme side. -->
 <style>
   @font-face { font-family: "sqa-font"; src: url("/site/fonts/sqa-font-Regular.ttf"); font-weight: normal; font-style: normal; }
   @font-face { font-family: "sqa-font"; src: url("/site/fonts/sqa-font-Bold.ttf"); font-weight: bold; font-style: normal; }
@@ -198,6 +200,9 @@ async function show() {
   if (side === "ms") {                                   // the scheme: one table, drawn as the papers print it
     const table = renderScheme(data, { fill: true, base });
     if (!table) { c.innerHTML = `<p class="note">Nothing on this side.</p>`; return; }
+    const rows = {};
+    for (const el of table.querySelectorAll("[data-piece]")) rows[el.dataset.piece] = el;
+    markTodo(it, rows);
     const stack = document.createElement("div");
     stack.className = "stack";
     stack.appendChild(table);
@@ -224,6 +229,7 @@ async function show() {
     w = Math.max(w, piece.w); h += piece.h + 6;
   }
   if (!stack.children.length) { c.innerHTML = `<p class="note">Nothing on this side.</p>`; return; }
+  markTodo(it, els);
   if (it.compare?.uncleared?.length) await markMisses(it, els);
   if (shown[cur]?.id !== want || side !== wantSide) return;
   const box = document.createElement("div");
@@ -233,6 +239,21 @@ async function show() {
   scale();
 }
 
+// a red box over something found, in its piece's frame (hover: what was found)
+function mark(el, b, title) {
+  const m = document.createElement("div");
+  m.className = "miss";
+  Object.assign(m.style, { left: `${b[0] - 1}px`, top: `${b[1] - 1}px`, width: `${b[2] - b[0] + 2}px`, height: `${b[3] - b[1] + 2}px` });
+  m.title = title;
+  el.appendChild(m);
+}
+
+// where each reason the side is still to look at is drawn (review.todo's marks: a line the layout check measured
+// off, a failing formula, an object a check names, a re-broken paragraph, a figure with labels far off)
+function markTodo(it, els) {
+  for (const m of it.todo?.[side]?.marks || []) if (els[m.piece]) mark(els[m.piece], m.box, m.title);
+}
+
 // what the comparison did not clear, marked where the render draws it: each word that does not match the original
 // (or sits further from its printed place than a formula's width explains), each formula whose marks differ, and
 // each figure (its element has a size; a text object's has none, so its words are marked one by one)
@@ -240,13 +261,6 @@ async function markMisses(it, els) {
   const res = await fetch(`/courses/${course}/review/${it.id}.compare.json`);
   if (!res.ok) return;
   const rep = await res.json();
-  const mark = (el, b, title) => {
-    const m = document.createElement("div");
-    m.className = "miss";
-    Object.assign(m.style, { left: `${b[0] - 1}px`, top: `${b[1] - 1}px`, width: `${b[2] - b[0] + 2}px`, height: `${b[3] - b[1] + 2}px` });
-    m.title = title;
-    el.appendChild(m);
-  };
   for (const [key, objs] of Object.entries(rep.pieces || {})) {
     const el = els[key.split("/")[1]];
     if (!el) continue;

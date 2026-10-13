@@ -515,12 +515,19 @@ What clears items without the user:
   only while its digest matches. Re-set documents (the Imprint and 2015 papers, every scheme) are not compared: the
   re-setting's invariants check them.
 - *Built*: the review list gives each side a question has (a multiple-choice question has no scheme side) the
-  reasons it still needs a look (`review.todo`): coverage, the layout check, maths and structure (each problem names
-  its side), then the comparison (2016+ papers) or the re-setting's invariants and no re-broken paragraph (re-set
-  sides), and any figure with labels far off. Only a 2016+ paper side with none is cleared (a ring; not "to look
-  at"): a re-set side cannot be compared with its original, and the checks alone do not verify it (a slip only the
-  eye sees, a bracket a little high, passes them), so every re-set side is looked at (the user, 2026-10-13); the
-  page still says what the checks found. *Measured* (2026-10-13): 273 of the 375 2016+ paper sides cleared.
+  reasons it still needs a look (`review.todo`): coverage, maths and structure (each problem names its side), the
+  layout check's lines where nothing compares them, then the comparison (2016+ papers) or the re-setting's
+  invariants and no re-broken paragraph (re-set sides), and any figure with labels far off. A 2016+ paper side's
+  lines are the comparison's to judge: it compares those very words with the original, so a line the layout check
+  measures half a point off (a word the paper set with tighter letters) does not hold a side the comparison cleared
+  (the user, 2026-10-13: flag only what the eye can see). Only a 2016+ paper side with no reason is cleared (a ring;
+  not "to look at"): a re-set side cannot be compared with its original, and the checks alone do not verify it (a
+  slip only the eye sees, a bracket a little high, passes them), so every re-set side is looked at (the user,
+  2026-10-13); the page still says what the checks found. Every reason with a place is marked where the page draws
+  it (the user, 2026-10-13: a side held with nothing marked shows no difference): the comparison's words, formulas
+  and figures, and `todo`'s marks (a layout-check line found by its text, a failing formula, the objects a structure
+  or re-setting problem names, a re-broken paragraph, a figure with labels far off; boxes in the piece's frame).
+  *Measured* (2026-10-13): 332 of the 375 2016+ paper sides cleared.
 
 ## Targets and audit
 

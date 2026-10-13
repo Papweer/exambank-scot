@@ -326,7 +326,8 @@ def structure(spec, q=None):
     """the question's structure as assembled (docs/converter_plan.md, "Checks": Structure): options (five, keys A-E,
     the answer among them), tables (each cell's content inside its cell), slots (a number, a label for every printed
     part label, marks for every leaf part on the paper and in the scheme), parts (a piece for every part that prints
-    text, a marking row for every leaf part or an ancestor of it) -> {"bad": [{"side": paper | ms, "why"}], "ok"}"""
+    text, a marking row for every leaf part or an ancestor of it) -> {"bad": [{"side": paper | ms, "why", "piece"?,
+    "ids"?: the objects it is about}], "ok"}"""
     from converter import assemble
     q = q or assemble.question(spec["id"])
     bad = []
@@ -350,21 +351,24 @@ def structure(spec, q=None):
                         w = cx[cell["c"] + cell.get("cs", 1)] - cx[cell["c"]]
                         for ch in cell["children"]:
                             if ch["x"] < -2 or ch["y"] < -3 or ch["x"] + ch.get("w", 0) > w + 2:
-                                bad.append({"side": side, "why": f"table in {side} {name}: {ch['id']} leaves its cell"})
+                                bad.append({"side": side, "piece": name, "ids": [ch["id"]],
+                                            "why": f"table in {side} {name}: {ch['id']} leaves its cell"})
     from converter import drawings as drawings_mod
     for side, key in (("paper", "pieces"), ("ms", "ms")):     # drawings: each assigned once; figure files sound
         for name, piece in q.get(key, {}).items():
             for d in piece.get("_drawn", []):
                 if d["missing"]:
-                    bad.append({"side": side, "why": f"drawings in {side} {name}: {len(d['missing'])} assigned to nothing "
-                                                     f"(p{d['page']})"})
+                    bad.append({"side": side, "piece": name, "why": f"drawings in {side} {name}: {len(d['missing'])} "
+                                                                     f"assigned to nothing (p{d['page']})"})
                 if d["twice"]:
-                    bad.append({"side": side, "why": f"drawings in {side} {name}: {len(d['twice'])} assigned twice"})
+                    bad.append({"side": side, "piece": name,
+                                "why": f"drawings in {side} {name}: {len(d['twice'])} assigned twice"})
             for o, _, _ in assemble.objects(piece):
                 if o["t"] == "group" and o.get("role") == "figure":
                     _, check = drawings_mod.figure_file(o)     # (the file exported)
                     if not check["ok"]:
-                        bad.append({"side": side, "why": f"figure in {side} {name}: drawing file {check}"})
+                        bad.append({"side": side, "piece": name, "ids": [o["id"]],
+                                    "why": f"figure in {side} {name}: drawing file {check}"})
     if not any(o["k"] == "num" for _, o in slots_of["paper"]):
         bad.append({"side": "paper", "why": "slots: no question number"})
     leaves = {p["label"] for p in spec["parts"]} - {p["parent"] for p in spec["parts"] if p["parent"]}
@@ -397,8 +401,8 @@ def texts(q):
 
 def reset(spec, before=None, q=None):
     """the re-setting's invariants (docs/converter_plan.md, "The comparison", re-set pieces): every object keeps its
-    characters, no objects overlap that did not -> {"ok", "bad": [{"side", "why"}], "rebroken", "shrunk", "fitted"}. before,
-    q: the question's texts before re-setting and the re-set question, when a run already has them"""
+    characters, no objects overlap that did not -> {"ok", "bad": [{"side", "why", "piece"?, "ids"?}], "rebroken", "shrunk",
+    "fitted"}. before, q: the question's texts before re-setting and the re-set question, when a run already has them"""
     from converter import assemble
     if q is None:
         q = assemble.question(spec["id"], resetting=False)
@@ -410,13 +414,13 @@ def reset(spec, before=None, q=None):
         now = after.get((key, name), {})
         side = "paper" if key == "pieces" else "ms"
         if set(objs) != set(now):
-            bad.append({"side": side, "why": f"{key} {name}: objects differ"})
+            bad.append({"side": side, "piece": name, "why": f"{key} {name}: objects differ"})
         for oid, c in objs.items():
             if oid in now and c != now[oid]:
-                bad.append({"side": side, "why": f"{key} {name} {oid}: characters changed"})
+                bad.append({"side": side, "piece": name, "ids": [oid], "why": f"{key} {name} {oid}: characters changed"})
     rep = q.get("_reset", {})
     for side, r in rep.items():
         for a, b in r["overlaps"]:
-            bad.append({"side": side, "why": f"{side}: {a} and {b} overlap after re-setting"})
+            bad.append({"side": side, "ids": [a, b], "why": f"{side}: {a} and {b} overlap after re-setting"})
     return {"ok": not bad, "bad": bad, "rebroken": sum(len(r["rebroken"]) for r in rep.values()),
             "shrunk": sum(len(r["shrunk"]) for r in rep.values()), "fitted": sum(len(r.get("fitted", ())) for r in rep.values())}

@@ -8,7 +8,7 @@ courses/<course>/review/, not in git.
   save_report(qid, name, data) -> review/<id>.<name>.json, a stage's report
   maths_list(ids) -> review/site/maths.json, every formula beside its original (the maths review page)
 """
-import json, os
+import json, os, re
 import pymupdf
 from common import COURSE_DIR, pdf_path
 
@@ -113,10 +113,12 @@ def _report(qid, name):
 
 def todo(qid, q):
     """why each side an exported question has still needs a look -> {side: {"why": [reason], "by": "comparison" |
-    "checks"}} (no reason: cleared; by the comparison when it matched the original, else by the checks alone).
-    Every side: coverage, the layout check (the extraction against the original), maths and structure; a 2016+
-    paper side also the comparison (current: compared); a re-set side the re-setting's invariants and no paragraph
-    re-broken (docs/converter_plan.md, "The comparison": re-set pieces); a figure with labels far off, always"""
+    "checks", "marks": [{"piece", "box", "title"}]}} (no reason: cleared; by the comparison when it matched the
+    original, else by the checks alone; marks: where each reason with a place is drawn, its box in the piece's frame).
+    Every side: coverage, maths and structure; a 2016+ paper side also the comparison (current: compared), which
+    judges what the eye sees of its lines, so the layout check's lines (the extraction against the original, to half a
+    point) count only where nothing compares them; a re-set side the re-setting's invariants and no paragraph re-broken
+    (docs/converter_plan.md, "The comparison": re-set pieces); a figure with labels far off, always"""
     from converter.reset import needed
     from converter.assemble import objects
     reports = {n: _report(qid, n) for n in ("coverage", "layout", "maths", "structure", "reset")}
@@ -124,7 +126,10 @@ def todo(qid, q):
     for side, key in (("paper", "pieces"), ("ms", "ms")):
         if not q.get(key):
             continue
-        why = []
+        why, marks = [], []
+        at = _Places(q, side)
+        reset = needed(q["source"][side])
+        c = compared(qid) if side == "paper" and not reset else None
         if any(r is None for r in reports.values()):
             why.append("not checked")
         else:
@@ -134,27 +139,116 @@ def todo(qid, q):
                 why.append(f"coverage: {n} items")
             if side == "paper" and (cov["outside"] or not cov["totals"]["ok"] or cov["missing_marks"]):
                 why.append("coverage: the question's totals, marks or neighbours")
-            for name, what in (("layout", "lines off"), ("maths", "formulas failing")):
-                n = sum(1 for b in reports[name]["bad"] if b["side"] == side)
-                if n:
-                    why.append(f"{name}: {n} {what}")
-            why += [b["why"] for name in ("structure", "reset") for b in reports[name]["bad"] if b["side"] == side]
-        reset = needed(q["source"][side])
+            lines = [b for b in reports["layout"]["bad"] if b["side"] == side] if c is None else []
+            if lines:
+                why.append(f"layout: {len(lines)} lines off")
+                marks += [m for b in lines for m in at.line(b["piece"], b["text"], _off(b))]
+            formulas = [b for b in reports["maths"]["bad"] if b["side"] == side]
+            if formulas:
+                why.append(f"maths: {len(formulas)} formulas failing")
+                marks += [m for b in formulas for m in at.formula(b["piece"], b["tex"], f"maths check: {b['why']}")]
+            for b in (b for name in ("structure", "reset") for b in reports[name]["bad"] if b["side"] == side):
+                why.append(b["why"])
+                marks += [m for oid in b.get("ids", ()) for m in at.object(b.get("piece"), oid, b["why"])]
         if reset:
-            n = len(q.get("_reset", {}).get(side, {}).get("rebroken", []))
-            if n:
-                why.append(f"re-set: {n} paragraph{'s' * (n > 1)} re-broken")
+            rebroken = q.get("_reset", {}).get(side, {}).get("rebroken", [])
+            if rebroken:
+                why.append(f"re-set: {len(rebroken)} paragraph{'s' * (len(rebroken) > 1)} re-broken")
+                marks += [m for oid in rebroken for m in at.object(None, oid, "re-set: this paragraph was re-broken")]
         elif side == "paper":
-            c = compared(qid)
             if c is None:
                 why.append("not compared")
             elif c["cleared"] < c["objects"]:
                 why.append(f"comparison: {c['objects'] - c['cleared']} objects not cleared")
-        far = sum(1 for piece in q[key].values() for o, _, _ in objects(piece) if o.get("role") == "figure" and o.get("_far"))
+        far = [(name, o["id"]) for name, piece in q[key].items() for o, _, _ in objects(piece)
+               if o.get("role") == "figure" and o.get("_far")]
         if far:
-            why.append(f"figures: {far} with labels far off")
-        out[side] = {"why": why, "by": "checks" if reset else "comparison"}
+            why.append(f"figures: {len(far)} with labels far off")
+            marks += [m for name, oid in far for m in at.object(name, oid, "figure: labels far from where they were printed")]
+        out[side] = {"why": why, "by": "checks" if reset else "comparison", **({"marks": marks} if marks else {})}
     return out
+
+
+def _off(b):
+    """a layout-check line's difference in words"""
+    said = [f"{abs(v)} pt {more if v > 0 else less}" for v, more, less in
+            ((b["dx"], "right of where it was printed", "left of where it was printed"),
+             (b["dy"], "lower than printed", "higher than printed"), (b["dw"], "wider than printed", "narrower than printed"))
+            if abs(v) > 0.01]
+    return "layout check: this line is drawn " + ", ".join(said)
+
+
+def _plain(s):
+    """characters as compared across stages: no spaces, no formula stand-ins"""
+    return re.sub(r"\s|⟨maths⟩", "", s)
+
+
+class _Places:
+    """where things are drawn on one side of an exported question, found when first asked for: each piece's text
+    lines and formula runs placed by the layout model (the typeset formulas' widths), boxes in the piece's frame"""
+
+    def __init__(self, q, side):
+        self.pieces = q["pieces"] if side == "paper" else q["ms"]
+        self.style = q["style"] if side == "paper" else q["ms_style"]
+        self.maths, self.placed, self.used = q.get("maths", {}), {}, set()
+
+    def _of(self, name):
+        if name not in self.placed:
+            from converter import layout
+            from converter.assemble import objects
+            layout.MATHS.update(self.maths)
+            m = layout.metrics()["Regular"]
+            a, d = m["ascent"] / m["upem"], -m["descent"] / m["upem"]
+            lines, runs, boxes = [], [], {}
+            for o, ox, oy in objects(self.pieces[name]):
+                if o["t"] == "text":
+                    for ln in layout.place_runs(o, self.style):
+                        sz = layout.line_size([p["run"] for p in ln["runs"]], self.style)
+                        x, base = ox + o["x"], oy + o["y"] + ln["baseline"]
+                        top, bottom = base - a * sz, base + d * sz
+                        box = [x + ln["x"], top, x + ln["x"] + ln["width"], bottom]
+                        lines.append((o["id"], _plain("".join(p["run"].get("s", "") for p in ln["runs"])), box))
+                        runs += [(p["run"]["tex"], [x + p["x"], top, x + p["x"] + p["width"], bottom])
+                                 for p in ln["runs"] if "tex" in p["run"]]
+                        b = boxes.get(o["id"])
+                        boxes[o["id"]] = box if b is None else [min(b[0], box[0]), min(b[1], box[1]),
+                                                                max(b[2], box[2]), max(b[3], box[3])]
+                elif "w" in o and "h" in o:
+                    boxes[o["id"]] = [ox + o["x"], oy + o["y"], ox + o["x"] + o["w"], oy + o["y"] + o["h"]]
+            self.placed[name] = (lines, runs, boxes)
+        return self.placed[name]
+
+    def _mark(self, name, box, title):
+        return [{"piece": name, "box": [round(v, 2) for v in box], "title": title}]
+
+    def line(self, name, text, title):
+        """the line a check names by its text (the first not yet marked), else the text it falls in (re-broken)"""
+        if name not in self.pieces:
+            return []
+        want = _plain(text)
+        lines, _, boxes = self._of(name)
+        for k, (oid, chars, box) in enumerate(lines):
+            if want and chars.startswith(want) and (name, k) not in self.used:
+                self.used.add((name, k))
+                return self._mark(name, box, title)
+        whole = {}
+        for oid, chars, _ in lines:
+            whole[oid] = whole.get(oid, "") + chars
+        oid = next((oid for oid, chars in whole.items() if want and want in chars), None)
+        return self._mark(name, boxes[oid], title) if oid else []
+
+    def formula(self, name, tex, title):
+        if name not in self.pieces:
+            return []
+        return next((self._mark(name, box, title) for t, box in self._of(name)[1] if t == tex), [])
+
+    def object(self, name, oid, title):
+        """an object by its id (in the named piece, or in whichever has it)"""
+        for n in ([name] if name in self.pieces else self.pieces):
+            box = self._of(n)[2].get(oid)
+            if box:
+                return self._mark(n, box, title)
+        return []
 
 
 def question_list(ids):

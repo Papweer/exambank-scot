@@ -85,6 +85,7 @@ export function renderScheme(q, opts = {}) {
     if (row.body.objects.length) {
       const el = renderPiece({ ...row.body, w: row.body.w }, style, opts);
       Object.assign(el.style, { position: "absolute", left: "0", top: "0", height: `${h}px`, background: "transparent" });
+      el.dataset.piece = key;                               // (what the review page marks in)
       box.appendChild(el);
     }
     if (row.body.rules.length)                              // its column rules (the paper's, under what crosses them)
