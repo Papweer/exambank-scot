@@ -7,7 +7,7 @@ export_site.py will reuse this for the site (maths cache, drawing files) once th
 """
 import json, os
 from common import COURSE_DIR
-from converter import assemble, checks, layout, drawings
+from converter import assemble, layout, drawings, mathjax
 
 DEV_DIR = os.path.join(COURSE_DIR, "review", "site")
 
@@ -35,7 +35,7 @@ def maths_cache(q, typeset=True):
 
 
 def _typeset(jobs):
-    res = checks.typeset([j for k, j in sorted(jobs.items()) if k not in layout.MATHS])
+    res = mathjax.typeset([j for k, j in sorted(jobs.items()) if k not in layout.MATHS])
     for k, r in res.items():
         layout.MATHS[k] = {"w": round(r["w"], 3), "h": round(r["h"], 3), "d": round(r["d"], 3), "svg": r.get("svg", ""),
                            "ok": r["ok"]}

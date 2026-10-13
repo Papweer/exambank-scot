@@ -27,8 +27,9 @@ Profiled on the sample, every stage repeats the same work in its own process:
 
 - `python tools/convert.py --sample --stage …` (every tenth question), then `python tools/regress.py diff base
   --sample`: stage reports, exported question files and figure-file digests compared with the snapshot `base`
-  (taken at 5b45e21, before any refactor). A refactor step must come out **identical**; a step meant to change
-  output says so and its differences are read one by one.
+  (taken at 5b45e21, before any refactor). A refactor step must come out **identical**. Bugs found on the way are
+  fixed (the user, 2026-10-13: output may change where a fix is verified to be an improvement), each in a commit of
+  its own: its differences are read one by one and each must be an improvement; the snapshot is then saved again.
 - `pytest tools/tests` and `node tests/layout.test.mjs` (seconds).
 - Every run has a timeout; each question has `--limit` seconds (60).
 - One full background run at the end of each phase, after a clean sample; never stopped once started.
@@ -139,4 +140,5 @@ Expected (estimate): the full run from 11½ minutes to about 4.
 | Step | Commit | Sample, all stages | Output |
 |---|---|---|---|
 | baseline (separate stage processes) | 5b45e21 | 2 min 20 s | `base` |
-| 1.1 combined runner (`--stage all`) | (this) | 60 s | identical |
+| 1.1 combined runner (`--stage all`) | 065de35 | 60 s | identical |
+| 1.2 MathJax kept at size 1, one node process per run | (this) | 27 s (55 s with the cache empty) | identical |

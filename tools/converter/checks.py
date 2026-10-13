@@ -6,10 +6,10 @@
   drawing spread over two pieces), unnamed glyphs, totals that differ from the question's marks, and content on the
   question's pages that lies in no question at all (an index error).
 """
-import json, os, re, statistics, subprocess
+import json, os, re, statistics
 from collections import Counter
 import catalogue
-from common import load_index, ROOT
+from common import load_index
 from converter import lines
 from converter.page import pages
 from converter.furniture import furniture, slots, totals
@@ -232,22 +232,10 @@ def layout(spec, secs=None):
     return rep
 
 
-MATHCHECK = os.path.join(ROOT, "tools", "mathcheck.mjs")
 PIECE_CHARS = {"⎛": "(", "⎜": "(", "⎝": "(", "⎞": ")", "⎟": ")", "⎠": ")", "⎡": "[", "⎢": "[", "⎣": "[", "⎤": "]",
                "⎥": "]", "⎦": "]", "⎧": "{", "⎨": "{", "⎩": "{", "⎫": "}", "⎬": "}", "⎭": "}", "⎪": "{", "∘": "°",
                "⎯": "", "¯": "", "‾": "", "ˉ": "",            # an arrow's extender; an overline's bar (a rule)
                "⁡": "", "⁢": ""}
-
-
-def typeset(jobs):
-    """[{id, tex, size, script?}] -> {id: MathJax's result} (tools/mathcheck.mjs, one batch; script: the formula's own
-    script share)"""
-    if not jobs:
-        return {}
-    res = subprocess.run(["node", MATHCHECK], input=json.dumps(jobs), capture_output=True, text=True, cwd=ROOT)
-    if res.returncode:
-        raise RuntimeError(res.stderr[-2000:])
-    return {r["id"]: r for r in json.loads(res.stdout)}
 
 
 def _by_place(items):
@@ -311,6 +299,7 @@ def maths(spec, secs=None):
                                           "size": r["ph"]["size"], "missing": missing})
                             ss = r["ph"].get("ss")
                             jobs.append({"id": fid, "tex": t, "size": r["ph"]["size"], **({"script": ss} if ss else {})})
+    from converter.mathjax import typeset
     results = typeset(jobs)
     rep = {"formulas": len(found) + n_model, "model": n_model, "bad": []}
     for k, f in enumerate(found):

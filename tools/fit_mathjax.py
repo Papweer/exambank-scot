@@ -12,7 +12,7 @@ current style and prints the best; --only limits the search to the named paramet
 import collections, json, os, statistics, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import COURSE_DIR, ROOT
-from converter import spec as SP, sections as SE, tex as T, checks as C
+from converter import spec as SP, sections as SE, tex as T, mathjax as MJ
 from converter.page import pages
 from converter.maths import _number
 from converter.faces import family
@@ -70,7 +70,7 @@ def _matched(f, r):
 
 def evaluate(found, tune, number, detail=False):
     os.environ["MATHJAX_TUNE"] = json.dumps(tune)
-    res = C.typeset([{"id": f"f{k}", "tex": f["tex"], "size": f["size"], **({"script": f["ss"]} if f.get("ss") else {})}
+    res = MJ.typeset([{"id": f"f{k}", "tex": f["tex"], "size": f["size"], **({"script": f["ss"]} if f.get("ss") else {})}
                      for k, f in enumerate(found)])
     dx, dy, ds, by = [], [], [], collections.defaultdict(list)
     for k, f in enumerate(found):

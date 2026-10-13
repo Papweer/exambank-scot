@@ -162,7 +162,8 @@ def _svg_marks(svg, size):
 
 def verify(tex, f, original_marks):
     """(ok, why) for an answer: it compiles, holds the text layer's characters, and has the original's marks (± 1)"""
-    from converter.checks import typeset, PIECE_CHARS
+    from converter.checks import PIECE_CHARS
+    from converter.mathjax import typeset
     from converter.tex import canon
     r = typeset([{"id": "a", "tex": tex, "size": f["size"]}])["a"]
     if not r["ok"]:

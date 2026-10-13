@@ -1,6 +1,8 @@
 // MathJax 4 (Termes font, SVG) under Node: LaTeX in, typeset formulas out (docs/converter_plan.md, "MathJax"), with
 // the papers' digits and operators (tools/mathjax_glyphs.json) and MathType's spacing (tools/mathjax_style.json).
 //   echo '[{"id": "f1", "tex": "r=\\frac{2GM}{c^{2}}", "size": 11}]' | node tools/mathcheck.mjs
+//   node tools/mathcheck.mjs --serve: one batch per line in, one line of results out, until stdin closes (the
+//   converter keeps one process for a run: tools/converter/mathjax.py)
 // For each: {id, ok, error, svg, w, h, d (pt: width, height above the baseline, depth below it), glyphs: [{c, x, y,
 // s, path}], rules: [{x, y, w, h, path}]} with x, y in pt from the formula's origin (y down), s the glyph's scale
 // (1 at the formula's size), path its place in the structure ("" on the baseline; "sup", "sub", "num", "den", "rad",
@@ -99,13 +101,17 @@ function walk(node, m, path, out, k) {
   });
 }
 
-const jobs = JSON.parse(fs.readFileSync(0, "utf8"));
-const results = [];
-for (const job of jobs) {
+async function typeset(jobs) {
+  const results = [];
+  for (const job of jobs) results.push(await one(job));
+  return results;
+}
+
+async function one(job) {
   const r = { id: job.id, ok: false };
   try {
     scripts(job.script || SCRIPT);
-    const node = await MathJax.tex2svgPromise(job.tex, { display: !!job.display });
+    const node = await MathJax.tex2svgPromise(job.tex, { display: false });
     const svg = A.firstChild(node);
     const err = A.getAttribute(svg, "data-mjx-error") || (A.outerHTML(node).includes("merror") ? "error" : null);
     const vb = A.getAttribute(svg, "viewBox").split(/\s+/).map(Number);
@@ -122,6 +128,13 @@ for (const job of jobs) {
   } catch (e) {
     r.error = e.message;
   }
-  results.push(r);
+  return r;
 }
-process.stdout.write(JSON.stringify(results));
+
+if (process.argv.includes("--serve")) {
+  const { createInterface } = await import("node:readline");
+  for await (const line of createInterface({ input: process.stdin, crlfDelay: Infinity }))
+    if (line.trim()) process.stdout.write(JSON.stringify(await typeset(JSON.parse(line))) + "\n");
+} else {
+  process.stdout.write(JSON.stringify(await typeset(JSON.parse(fs.readFileSync(0, "utf8")))));
+}

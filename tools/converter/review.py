@@ -122,7 +122,7 @@ def maths_list(ids, progress=None):
     and how it was read (rules, model, hand), typeset as the site will draw it -> review/site/maths.json, which
     tools/devsite/review/maths.html shows side by side"""
     import hashlib
-    from converter import spec as spec_mod, tex as texmod, checks
+    from converter import spec as spec_mod, tex as texmod
     from converter.sections import sections, style_of
     from converter.page import pages
     from converter import maths_model
@@ -166,7 +166,8 @@ def maths_list(ids, progress=None):
                                           "img": f"img/maths/{name}", "box": [round(b[2] - b[0] + 4, 2), round(b[3] - b[1] + 4, 2)]})
     if progress and hasattr(progress, "hold"):
         progress.hold()
-    res = checks.typeset([{"id": str(n), "tex": it["tex"], "size": it["size"], **({"script": it["ss"]} if it.get("ss") else {})}
+    from converter.mathjax import typeset
+    res = typeset([{"id": str(n), "tex": it["tex"], "size": it["size"], **({"script": it["ss"]} if it.get("ss") else {})}
                           for n, it in enumerate(items) if it["tex"]])
     for n, it in enumerate(items):
         r = res.get(str(n))
