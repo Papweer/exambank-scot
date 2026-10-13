@@ -5,7 +5,8 @@ questions, and the differences from it after a change.
   python tools/regress.py diff NAME [ids… | --sample | --testset | --all]
 
 A snapshot holds, per question, its stage reports (review/<id>.<stage>.json), its exported question file
-(review/site/q/<id>.json) and a digest of each of its figure files, in courses/<course>/cache/regress/NAME/ (not in
+(review/site/q/<id>.json, as the export writes it: older snapshots holding private keys the export no longer writes
+are compared without them) and a digest of each of its figure files, in courses/<course>/cache/regress/NAME/ (not in
 git). `diff` prints, per question and file, the first differing JSON paths and exits 1 when anything differs. It only
 reads what the stages wrote: run them first (python tools/convert.py … --stage …).
 """
@@ -13,7 +14,7 @@ import argparse, hashlib, json, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import CACHE_DIR
 from convert import question_ids
-from converter.export import DEV_DIR
+from converter.export import DEV_DIR, _public as public
 from converter.review import REVIEW_DIR
 
 STAGES = ("layout", "coverage", "maths", "reset", "structure")
@@ -44,7 +45,7 @@ def _figures(qid):
 def snapshot(qid):
     """what the converter last produced for a question: {"<stage>": report, "question": file, "figures": digests}"""
     out = {st: _load(os.path.join(REVIEW_DIR, f"{qid}.{st}.json")) for st in STAGES}
-    out["question"] = _load(os.path.join(DEV_DIR, "q", f"{qid}.json"))
+    out["question"] = public(_load(os.path.join(DEV_DIR, "q", f"{qid}.json")))
     out["figures"] = _figures(qid)
     return out
 
@@ -103,6 +104,7 @@ def main():
             changed += 1
             continue
         now = snapshot(qid)
+        before["question"] = public(before.get("question"))
         for part in (*STAGES, "question", "figures"):
             diffs = list(differences(before.get(part), now.get(part)))
             if diffs:
