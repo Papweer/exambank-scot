@@ -228,6 +228,7 @@ def line_baseline(line):
 
 BINDS = set("+−=×÷±→←≈")   # a line is never cut just after one of these
 UNIFORM = 0.06         # em: word spaces this close to each other are one stretched (justified) space
+PROSE_MAX = 2.5        # em: a justified line of words stretches its spaces no wider (labels across a diagram do)
 UNIFORM_MAX = 1.0      # em: no justified line stretches its spaces wider than this
 
 
@@ -261,7 +262,7 @@ def chunks(line, widest, vrules=(), space=None):
     elif prose and len(gaps) >= 3:                        # a justified line of words is one line however far it is
         med = statistics.median(gaps)                     # stretched, its sentence ends a little wider (a row of
         alike = sum(abs(x - med) <= UNIFORM for x in gaps)   # numbers, a scale's, is not prose)
-        if alike >= 0.6 * len(gaps) and max(gaps) <= 2 * med + UNIFORM:
+        if alike >= 0.6 * len(gaps) and max(gaps) <= min(2 * med + UNIFORM, PROSE_MAX):
             widest = max(widest, max(gaps) + UNIFORM / 2)
     out, cur, end = [], [], None
     for g in line:
