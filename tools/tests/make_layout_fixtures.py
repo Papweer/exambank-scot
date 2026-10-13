@@ -12,9 +12,9 @@ IDS = ["modern_2026_p1_q1", "modern_2025_p2_q10", "modern_2016_p2_q3", "modern_2
 
 
 def cases():
-    qs = [assemble.question(qid) for qid in IDS]          # all re-set before any formula is typeset (re-setting
-    for q in qs:                                          # measures formulas by their printed boxes until then)
-        export.maths_cache(q)                              # formulas measured as typeset
+    qs = [assemble.question(qid) for qid in IDS]
+    for q in qs:
+        export.maths_cache(q)                              # formulas measured as typeset (the site's widths)
     out = []
     for q in qs:
         for key, style_key in (("pieces", "style"), ("ms", "ms_style")):

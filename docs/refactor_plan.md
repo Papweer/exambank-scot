@@ -25,9 +25,9 @@ Profiled on the sample, every stage repeats the same work in its own process:
 
 ## How each step is verified
 
-- `python tools/convert.py --sample --stage …` (every tenth question), then `python tools/regress.py diff full6
+- `python tools/convert.py --sample --stage …` (every tenth question), then `python tools/regress.py diff full7
   --sample`: stage reports, exported question files and figure-file digests compared with the latest snapshot (`base`
-  at 5b45e21 before any refactor; now `full6`, all 724 questions after Phase 5; the older ones deleted). A refactor step must come out **identical**. Bugs found on the way are
+  at 5b45e21 before any refactor; now `full7`, all 724 questions after decision 1; the older ones deleted). A refactor step must come out **identical**. Bugs found on the way are
   fixed (the user, 2026-10-13: output may change where a fix is verified to be an improvement), each in a commit of
   its own: its differences are read one by one and each must be an improvement; the snapshot is then saved again.
 - `pytest tools/tests` and `node tests/layout.test.mjs` (seconds).
@@ -131,7 +131,7 @@ Expected (estimate): the full run from 11½ minutes to about 4.
 ## Decisions for the user
 
 1. **Typeset formulas before re-setting**, so re-set lines use MathJax's widths, as the site does (today they use
-   the printed widths). Changes re-set output. Recommended.
+   the printed widths). Changes re-set output. Recommended. *Decided* (the user, 2026-10-13): done.
 2. **The comparison stage** (`compare.py`, `shoot.mjs`, `devsite/pieces.html`): it clears items without review on
    the documents in their own font, as the plan intends, but has not been run since milestone 3 and has broken with
    the rows and the time limit. Repair it (recommended: it is how review time stays small) or delete it.
@@ -174,3 +174,4 @@ formula: a numerator has its own baseline); the two prose tests stay apart (one 
 measured widest space every cut reads: merging moves it for every document with no fault to fix); the comparison
 stage's time limit waits on decision 2; texts far from a figure taken as its labels (27 figures, flagged `_far`) are
 in `known_issues.md`, since distance alone cannot tell them from genuine labels set apart.
+| Decision 1: formulas typeset before re-setting (the re-set style measures them at MathJax's width for their size; the printed measures keep the printed widths); a label shrunk to its room has its box widened to it | (this) | full run 1 min 15 s | 131 questions' re-set output changes: texts with formulas running past their boxes once drawn as the site draws them 149 → 0; 248 labels set smaller (191), 36 paragraphs re-broken (39), the invariants hold on all 724; snapshot `full7` |

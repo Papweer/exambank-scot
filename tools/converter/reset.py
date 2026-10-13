@@ -21,8 +21,8 @@ paper, the schemes) moved onto the modern look, deterministically.
   re-setting and did not before (the invariant checks.reset holds). What each text printed is measured once, before
   it is re-set, into the side's Setting.
 """
-import re
-from converter import layout
+import json, re
+from converter import layout, mathjax
 from converter.faces import family
 from converter.profile import profile
 from converter.sections import style_of
@@ -38,9 +38,9 @@ def needed(src):
 
 
 def target(src, style):
-    """the re-set style and the scale of every printed size"""
+    """the re-set style (formulas measured as MathJax sets them: `typeset`) and the scale of every printed size"""
     scale = SIZE / style["size"]
-    new = {**style, "size": SIZE, "ps": round(style["ps"] * scale, 2)}
+    new = {**style, "size": SIZE, "ps": round(style["ps"] * scale, 2), "typeset": True}
     if family(profile(src)["body"]["font"] or "").startswith("imprint"):
         m = style_of(MODERN)
         new.update(lf=m["lf"], ps=m["ps"], sup=m["sup"], sub=m["sub"])
@@ -176,7 +176,8 @@ def _set_text(o, st, room, report=None, rooms=()):
             _shrink(o, st, fit, w1)
             if report is not None:
                 report["shrunk"].append(o.get("id"))
-        elif w1 > o.get("w", 0.0):
+            w1 = max((p["x"] + p["width"] for p in layout.place_runs(o, style)), default=0.0)   # (its room may be
+        if w1 > o.get("w", 0.0):                                                           # wider than its box)
             o["w"] = round(w1, 2)
         return False
     rebroken = False
@@ -560,6 +561,23 @@ def _grid(q, key):
     return shift
 
 
+def _typeset(pieces):
+    """the formulas of a side's pieces typeset by MathJax at size 1 (kept on disk: mathjax.py), so the re-set style
+    measures them as the site will draw them (layout.TYPESET); the printed style keeps their printed widths"""
+    from converter.assemble import objects
+    jobs = {}
+    for piece in pieces.values():
+        for o, _, _ in objects(piece):
+            for para in o.get("paras", []):
+                for r in para["runs"]:
+                    if "tex" in r and (r["tex"], r.get("ss")) not in layout.TYPESET:
+                        k = json.dumps([r["tex"], r.get("ss")], ensure_ascii=False)
+                        jobs[k] = {"id": k, "tex": r["tex"], "size": 1, **({"script": r["ss"]} if r.get("ss") else {})}
+    for k, r in mathjax.typeset([jobs[k] for k in sorted(jobs)]).items():
+        if "w" in r:
+            layout.TYPESET[tuple(json.loads(k))] = r["w"]
+
+
 def reset(q, side):
     key, skey = ("pieces", "style") if side == "paper" else ("ms", "ms_style")
     src = q["source"]["paper" if side == "paper" else "ms"]
@@ -569,6 +587,7 @@ def reset(q, side):
     old = q[skey]
     new, scale = target(src, old)
     st = Setting(old, new, scale, report)
+    _typeset(q[key])
     if side == "paper" and family(profile(src)["body"]["font"] or "").startswith("imprint"):
         report["grid"] = _grid(q, key)                    # (before re-setting: the room to the right is measured after)
     for piece in q[key].values():

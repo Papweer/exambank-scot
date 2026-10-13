@@ -362,8 +362,12 @@ piece flagged.
 - The modern grid (Imprint papers only): text after a number at 25 pt, after a part label 50, a sub-part label 79,
   a sub-sub-part label 101 (*measured* on the modern papers' frames); each question's own columns are measured the
   same way and shifted (2-5 pt in practice), labels with their level.
-- Formulas' printed boxes are scaled with the text until MathJax measures them. Drawing files sit under text in the
-  rendering core (the papers print text over a figure's white shapes: the 2008 scheme's graph labels).
+- Formulas are measured as the site draws them: a side's formulas are typeset (MathJax, at size 1, kept on disk)
+  before it is re-set, and the re-set style measures each at its typeset width for its size; what a text printed is
+  still measured with the printed widths (decided with the user, 2026-10-13: before, re-set lines used the printed
+  widths, and 149 texts with formulas ran past their boxes once MathJax drew them; none do now). Drawing files sit
+  under text in the rendering core (the papers print text over a figure's white shapes: the 2008 scheme's graph
+  labels).
 - Test set: 30/30 keep the invariants; 19 paragraphs re-broken, 15 labels set smaller.
 
 ### 10b. Marking rows (`scheme.py`)
