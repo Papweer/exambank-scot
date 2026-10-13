@@ -231,25 +231,41 @@ def _ch(g):
 
 
 def _line(items, path, expect, size):
+    """one line of a formula (glyphs, and tokens already made LaTeX: fractions, roots, tall brackets) -> its LaTeX;
+    expect gets each character with its place, for the maths check"""
     items = _tall(items)
     glyphs = [g for g in items if "tok" not in g and "tall" not in g]
     toks = [t for t in items if "tok" in t or "tall" in t]
-    if glyphs:
-        top = max(g["sz"] for g in glyphs)
-        main = [g for g in glyphs if g["sz"] >= 0.85 * top]
-        base_y = statistics.median(g["y"] for g in main)
-    else:
-        base_y = 0.0
-    for g in glyphs:                                         # each glyph's level on this line
+    atoms = _atoms(sorted(glyphs + toks, key=lambda t: t["bb"][0] if "bb" in t else t["x0"]), _levels(glyphs))
+    out = _emit(atoms, toks, path, expect, size)
+    out = [t for k, t in enumerate(out) if not (t == r"\ " and any(                    # MathJax spaces a function name
+        0 <= m < len(out) and out[m][1:] in FUNCTIONS for m in (k - 1, k + 1)))]      # itself
+    return _join(out)
+
+
+def _levels(glyphs):
+    """each glyph's level on its line, by id: 0 on the baseline, 1 raised (a superscript), -1 lowered"""
+    levels = {}
+    if not glyphs:
+        return levels
+    top = max(g["sz"] for g in glyphs)
+    main = [g for g in glyphs if g["sz"] >= 0.85 * top]
+    base_y = statistics.median(g["y"] for g in main)
+    for g in glyphs:
         d = base_y - g["y"]
         small = g["sz"] < 0.8 * top                            # a script, however little it is raised or lowered
-        g["_lv"] = 0 if not small and abs(d) < 0.15 * g["sz"] else \
+        levels[id(g)] = 0 if not small and abs(d) < 0.15 * g["sz"] else \
             (0 if abs(d) < 0.02 * top else 1 if d > 0 else -1)          # (MathType raises a full-size − sometimes)
-    seq = sorted(glyphs + toks, key=lambda t: t["bb"][0] if "bb" in t else t["x0"])
-    atoms = []                                               # [{"base": item or None, "sup": [], "sub": [], "pre": bool}]
+    return levels
+
+
+def _atoms(seq, levels):
+    """the line's items in x order -> [{"base": item or None, "sup", "sub": scripts before it (prescripts when
+    "pre"), "post": {1: [], -1: []} scripts after it}]"""
+    atoms = []
     pending = {1: [], -1: []}
     for it in seq:
-        lv = it.get("_lv", 0)
+        lv = levels.get(id(it), 0)
         if lv == 0:
             atoms.append({"base": it, "sup": pending[1], "sub": pending[-1], "pre": bool(pending[1] or pending[-1]), "post": {1: [], -1: []}})
             pending = {1: [], -1: []}
@@ -263,6 +279,12 @@ def _line(items, path, expect, size):
         pending[lv].append(it)
     if pending[1] or pending[-1]:
         atoms.append({"base": None, "sup": pending[1], "sub": pending[-1], "pre": True, "post": {1: [], -1: []}})
+    return atoms
+
+
+def _emit(atoms, toks, path, expect, size):
+    """the atoms as LaTeX pieces: spaces from the gaps between them, upright letters as words, scripts after and
+    before their bases, a product's dot told from a decimal point, a dash joining two names"""
     out, prev_end, prev_c = [], None, None
     has_left = any("tall" in t and t["tall"] in LEFT for t in toks)
     has_right = any("tall" in t and t["tall"] in RIGHT for t in toks)
@@ -328,9 +350,7 @@ def _line(items, path, expect, size):
         prev_c = None
         prev_end = max([b["bb"][2] if "bb" in b else b["x1"]] + [g["bb"][2] for g in a["post"][1] + a["post"][-1]])
     flush()
-    out = [t for k, t in enumerate(out) if not (t == r"\ " and any(                     # MathJax spaces a function name
-        0 <= m < len(out) and out[m][1:] in FUNCTIONS for m in (k - 1, k + 1)))]      # itself
-    return _join(out)
+    return out
 
 
 def _join(parts):
