@@ -94,9 +94,8 @@ def _line_records(src, page, rect, gs, ds):
            "rules": hrules, "has_char": layout.has_char, "spaces": {c: m["adv"][c] / m["upem"] for c, nominal in SPECIAL_SPACES.items()
                                        if c in m["adv"] and abs(m["adv"][c] / m["upem"] - nominal) < 0.01}}
     recs = []
-    marklike = lambda c: MARKLIKE.match("".join(g["c"] for g in c if not g["c"].isspace())) is not None
     for k, ln in enumerate(lines.lines(glyphs)):
-        if not any(not g["c"].isspace() for g in ln):
+        if all(g["c"].isspace() for g in ln):
             continue
         cs = lines.chunks(ln, tp["widest"], vrules, tp["space"])
         base = lines.line_baseline(ln)
@@ -106,17 +105,24 @@ def _line_records(src, page, rect, gs, ds):
             if not rs:
                 continue
             x1 = max(lines.along(g)[1] for g in printed)
-            def apart(d):                                 # in another cell: a column rule between them on this line
-                dx = lines.along([g for g in d if not g["c"].isspace()][0])[0]
-                return any(x1 - 0.5 <= (r[0] + r[2]) / 2 <= dx + 0.5 and r[1] <= base <= r[3] for r in vrules)
-            others = [d for d in cs if d is not c and not apart(d)]
-            beside = c is cs[0] and len(cs) > 1 and all(marklike(d) and lines.along([g for g in d if not g["c"].isspace()][0])[0]
-                                                        > x1 for d in others)
-            recs.append({"glyphs": c, "runs": rs, "base": base, "line": k, "alone": len(cs) == 1 or bool(beside),
-                         "x0": lines.along(printed[0])[0], "x1": max(lines.along(g)[1] for g in printed),
-                         "dir": tuple(printed[0]["dir"]), "page": page,
+            recs.append({"glyphs": c, "runs": rs, "base": base, "line": k,
+                         "alone": len(cs) == 1 or (c is cs[0] and _marks_beside(cs, x1, base, vrules)),
+                         "x0": lines.along(printed[0])[0], "x1": x1, "dir": tuple(printed[0]["dir"]), "page": page,
                          "top": min(g["bb"][1] for g in printed), "bottom": max(g["bb"][3] for g in printed)})
     return _hanging(recs, vrules)
+
+
+def _marks_beside(cs, x1, base, vrules):
+    """the chunks after a line's first (ending at x1) are marks beside it ("1", "½", "(2)") or in other cells (a
+    column rule between): the first still stands alone in its column"""
+    for d in cs[1:]:
+        printed = [g for g in d if not g["c"].isspace()]
+        dx = lines.along(printed[0])[0]
+        if any(x1 - 0.5 <= (r[0] + r[2]) / 2 <= dx + 0.5 and r[1] <= base <= r[3] for r in vrules):
+            continue
+        if not (MARKLIKE.match("".join(g["c"] for g in printed)) and dx > x1):
+            return False
+    return True
 
 
 def _hanging(recs, vrules=()):
@@ -146,9 +152,8 @@ def _hanging(recs, vrules=()):
 
 def _first_word(rec):
     """the width of a line's first word (a number and its unit count as one) in the line's own measure"""
-    gs = [g for g in rec["glyphs"]]
     word = []
-    for g in gs:
+    for g in rec["glyphs"]:
         if g["c"].isspace():
             if word and not (all(h["c"].isdigit() or h["c"] in ".·" for h in word if h["lv"] == 0)):
                 break
@@ -174,51 +179,73 @@ def _between(a, b, recs, ds):
 
 
 def _build(recs, ds, style, right):
-    order = sorted(recs, key=lambda r: (r["base"], r["x0"]))
+    """a region's lines, top to bottom -> its text sections: a line continues the latest section whose model carries
+    on to it (_step), any other line starts one"""
     secs = []
-    for rec in order:
-        joined = False
+    for rec in sorted(recs, key=lambda r: (r["base"], r["x0"])):
         if rec["alone"] and rec["dir"] == (1.0, 0.0):
+            pred = layout.step(rec["runs"], style)
             for sec in reversed(secs):
-                last = sec["_lines"][-1]
-                if not last["alone"] or last["dir"] != rec["dir"]:
-                    continue
-                st = rec["base"] - sec["_model"]                  # from where the model put the line above
-                pred = layout.step(rec["runs"], style)
-                ps = sec["_ps"] if sec.get("_ps") is not None else style["ps"]
-                kind = "line" if abs(st - pred) <= STEP_TOL else "para" if abs(st - pred - ps) <= STEP_TOL else None
-                # a line of the paragraph starts at its lines' edge (after a hanging label); a paragraph or an item at the
-                # section's left
-                start = sec["_x"] + sec["paras"][-1].get("hang", 0.0) if kind == "line" and rec.get("hang") is None else sec["_x"]
-                if kind is None or abs(rec["x0"] - start) > STEP_TOL or _between(last, rec, recs, ds):
-                    continue
-                if rec.get("hang") is not None:                   # a new item is a new paragraph: at the line step
-                    want = 0.0 if kind == "line" else style["ps"]  # (the section's ps is 0) or the paragraph step
-                    if sec.get("_ps", want) != want:
-                        continue
-                    sec["_ps"] = want
-                elif kind == "para":
-                    if sec.get("_ps", style["ps"]) != style["ps"]:
-                        continue
-                    sec["_ps"] = style["ps"]
-                if kind == "para" or rec.get("hang") is not None:
-                    sec["paras"].append({"runs": list(rec["runs"]), **({"hang": round(rec["hang"], 2)} if rec.get("hang") else {})})
-                else:
-                    para = sec["paras"][-1]
-                    para["runs"].append({"lb": 1} if _soft(last, rec, right, style) else {"br": 1})
-                    para["runs"].extend(rec["runs"])
-                sec["_lines"].append(rec)
-                sec["_model"] += pred + (0.0 if kind == "line" and rec.get("hang") is None else
-                                         (sec["_ps"] if kind == "para" or rec.get("hang") is not None else 0.0))
-                joined = True
-                break
-        if not joined:
-            para = {"runs": list(rec["runs"]), **({"hang": round(rec["hang"], 2)} if rec.get("hang") else {})}
-            secs.append({"t": "text", "_x": rec["x0"], "paras": [para], "_lines": [rec], "page": rec["page"],
-                         "_model": rec["base"]})
+                kind = _step(sec, rec, pred, recs, ds, style)
+                if kind:
+                    _add(sec, rec, kind, pred, style, right)
+                    break
+            else:
+                secs.append(_section(rec))
+        else:
+            secs.append(_section(rec))
     for sec in secs:
         _finish(sec, style, right, recs)
     return secs
+
+
+def _para(rec):
+    return {"runs": list(rec["runs"]), **({"hang": round(rec["hang"], 2)} if rec.get("hang") else {})}
+
+
+def _section(rec):
+    return {"t": "text", "_x": rec["x0"], "paras": [_para(rec)], "_lines": [rec], "page": rec["page"],
+            "_model": rec["base"]}
+
+
+def _step(sec, rec, pred, recs, ds, style):
+    """how the section's model carries on to line rec (pred: its predicted line step): "line" (a line step below its
+    last line), "para" (a paragraph step), or None: another step, another edge, something printed between, or a
+    paragraph step other than the one the section already keeps"""
+    last = sec["_lines"][-1]
+    if not last["alone"] or last["dir"] != rec["dir"]:
+        return None
+    st = rec["base"] - sec["_model"]                              # from where the model put the line above
+    kind = "line" if abs(st - pred) <= STEP_TOL else "para" if abs(st - pred - sec.get("_ps", style["ps"])) <= STEP_TOL \
+        else None
+    if kind is None:
+        return None
+    item = rec.get("hang") is not None
+    # a line of the paragraph starts at its lines' edge (after a hanging label); a paragraph or an item at the
+    # section's left
+    start = sec["_x"] + sec["paras"][-1].get("hang", 0.0) if kind == "line" and not item else sec["_x"]
+    if abs(rec["x0"] - start) > STEP_TOL or _between(last, rec, recs, ds):
+        return None
+    if item or kind == "para":                                    # a new paragraph: an item at the line step (the
+        ps = 0.0 if kind == "line" else style["ps"]               # section's ps is 0) or at the paragraph step
+        if sec.get("_ps", ps) != ps:                              # (one paragraph step per section)
+            return None
+    return kind
+
+
+def _add(sec, rec, kind, pred, style, right):
+    """line rec added to the section: a new paragraph (a paragraph step, or a new item) or its last paragraph's next
+    line, after a soft or a hard break"""
+    new = kind == "para" or rec.get("hang") is not None
+    if new:
+        sec["_ps"] = 0.0 if kind == "line" else style["ps"]
+        sec["paras"].append(_para(rec))
+    else:
+        para = sec["paras"][-1]
+        para["runs"].append({"lb": 1} if _soft(sec["_lines"][-1], rec, right, style) else {"br": 1})
+        para["runs"].extend(rec["runs"])
+    sec["_lines"].append(rec)
+    sec["_model"] += pred + (sec["_ps"] if new else 0.0)
 
 
 def _soft(last, rec, right, style):
