@@ -63,10 +63,11 @@ def latex(f, page, size):
     gs = [{**by_n[n], "c": chars.get(n, by_n[n]["c"])} for n in f["glyphs"] if n in by_n]
     gs += f.get("drawn", [])                                 # brackets drawn as shapes
     gs = [g for g in gs if not g["c"].isspace()]
-    ds = [s for i in f["drawings"] for s in segments(page["drawings"][i])]
-    for idx, bar, sign in radicals([(i, page["drawings"][i]) for i in f["drawings"]]):   # a root drawn with its vinculum
-        ds = [d for d in ds if not any(d is page["drawings"][j] for j in idx)]
-        ds.append({"k": "h", "r": bar, "items": [], "sign": sign})
+    ds = [(i, s) for i in f["drawings"] for s in segments(page["drawings"][i])]
+    for idx, bar, sign in radicals([(i, page["drawings"][i]) for i in f["drawings"]]):   # a root drawn with its vinculum:
+        ds = [(i, d) for i, d in ds if i not in idx]                 # its drawings (every segment of them) make one bar
+        ds.append((None, {"k": "h", "r": bar, "items": [], "sign": sign}))
+    ds = [d for _, d in ds]
     expect = []
     tex = _block(gs, ds, "", expect, size)
     base = f["y"]

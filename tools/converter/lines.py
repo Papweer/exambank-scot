@@ -158,12 +158,18 @@ def lines(glyphs):
         while i in home and i not in seen:
             seen.add(i); i = home[i][0]
         return i
+    def level(i, r):                                      # the levels summed along its chain of bases (a script
+        lv = 0                                            # of a script of a script…)
+        while i != r:
+            lv += home[i][1]; i = home[i][0]
+        return lv
     out = {}
     for i, sg in enumerate(segs):
         r = root(i)
         if r != i:
+            lv = level(i, r)
             for g in sg:
-                g["lv"] = home[i][1] if home[i][0] == r else home[i][1] + home[home[i][0]][1]
+                g["lv"] = lv
         out.setdefault(r, []).extend(sg)
     result = [sorted(v, key=lambda g: axes(g)[0]) for v in out.values()]
     result.sort(key=lambda ln: (min(g["bb"][1] for g in ln if g["lv"] == 0) if any(g["lv"] == 0 for g in ln)

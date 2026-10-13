@@ -180,7 +180,7 @@ def drawn_brackets(glyphs, drawings):
                 if any(g["c"].isalnum() for g in near):
                     sz = statistics.median(g["sz"] for g in near)
                     out.append({"c": "/", "f": "drawn", "sz": sz, "b": False, "i": False, "col": None, "dir": [1.0, 0.0],
-                                "x": bb[0], "y": max(g["y"] for g in near), "bb": bb, "sq": 0, "n": -5000 - i * 10 - k_,
+                                "x": bb[0], "y": max(g["y"] for g in near), "bb": bb, "sq": 0, "n": _drawn_n(i, 1 + k_),
                                 "drawn": i})
             continue
         if d["k"] == "shape" and h > 0 and w > 0 and _on_rising_diagonal(d):   # a slash, stroked or filled
@@ -190,7 +190,7 @@ def drawn_brackets(glyphs, drawings):
                 if 0.5 * sz <= h <= 2.0 * sz and w <= 1.3 * sz:          # (about a character's size)
                     base = max(g["y"] for g in near)
                     out.append({"c": "/", "f": "drawn", "sz": sz, "b": False, "i": False, "col": None, "dir": [1.0, 0.0],
-                                "x": r[0], "y": base, "bb": list(r), "sq": 0, "n": -5000 - i, "drawn": i})
+                                "x": r[0], "y": base, "bb": list(r), "sq": 0, "n": _drawn_n(i), "drawn": i})
             continue
         if d["k"] != "shape" or w <= 0 or h <= 0 or not any(it[0] == "c" for it in d["items"]):
             continue
@@ -206,8 +206,14 @@ def drawn_brackets(glyphs, drawings):
         c = "(" if middle[0] < (r[0] + r[2]) / 2 else ")"
         base = statistics.median(g["y"] for g in beside)
         out.append({"c": c, "f": "drawn", "sz": sz, "b": False, "i": False, "col": None, "dir": [1.0, 0.0],
-                    "x": r[0], "y": base, "bb": [r[0], r[1], r[2], r[3]], "sq": 0, "n": -5000 - i, "drawn": i})
+                    "x": r[0], "y": base, "bb": [r[0], r[1], r[2], r[3]], "sq": 0, "n": _drawn_n(i), "drawn": i})
     return out
+
+
+def _drawn_n(i, k=0):
+    """a pseudo-glyph's number: drawing i's slash or bracket (k 0), or the k-th slash of a shape of several; below
+    every page glyph's (0 up), construct's (-1 down) and formula's (-1000 down), and never another drawing's"""
+    return -5000 - 100 * i - k
 
 
 def radicals(drawings):

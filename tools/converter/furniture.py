@@ -81,7 +81,7 @@ def furniture(src):
             seen_draw[k] += 1
     for pno, pg in enumerate(pgs):
         mark = out[pno]["glyphs"]
-        fy = footer_y(words_cache[pno]) if pno < len(words_cache) else pg["h"] * 0.97
+        fy = footer_y(words_cache[pno] if pno < len(words_cache) else {"h": pg["h"], "words": []})
         header_rows, prev = [], None
         for row in (seg for r in page_rows[pno] for seg in _segments(r)):
             t, b = lines.text(row).strip(), lines.box(row)
