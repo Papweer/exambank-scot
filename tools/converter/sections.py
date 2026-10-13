@@ -259,19 +259,19 @@ def fit(sec, right, style):
     """a section set in a column whose right edge is now known (a table's cell): its width runs to it and each break
     is judged again (soft where the next word would not have fitted)"""
     sec["w"] = round(max(right - sec["x"], max(ln["x1"] for ln in sec["_lines"]) - sec["x"]), 2)
-    k = 0
+    first = 0                                                     # the paragraph's first line
     for para in sec["paras"]:
         n = sum(1 for r in para["runs"] if r.get("lb") or r.get("br"))
         if para.get("align") != "j":
             j, runs = 0, []
             for r in para["runs"]:
                 if r.get("lb") or r.get("br"):
-                    a, b = sec["_lines"][k + j], sec["_lines"][k + j + 1]
+                    a, b = sec["_lines"][first + j], sec["_lines"][first + j + 1]
                     r = {"lb": 1} if _soft(a, b, right, style) else {"br": 1}
                     j += 1
                 runs.append(r)
             para["runs"] = runs
-        k += n + 1
+        first += n + 1
 
 
 def _finish(sec, style, right, recs):
@@ -331,11 +331,11 @@ def sections(spec):
         out[side] = {}
         for p in pieces:
             secs = []
-            for k, (page, rect, gs, ds) in enumerate(piece_items(spec, side, p)):
+            for rno, (page, rect, gs, ds) in enumerate(piece_items(spec, side, p)):
                 recs = _line_records(src, page, rect, gs, ds)
                 right = tp["right"].get(page % 2) if side == "paper" else None
                 for sec in _build(recs, ds, style, right):
-                    sec["region"] = k
+                    sec["region"] = rno
                     secs.append(sec)
             out[side][p["key"]] = secs
     return out

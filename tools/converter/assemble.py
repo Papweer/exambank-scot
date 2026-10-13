@@ -103,10 +103,10 @@ MARKS_COL = 50.0        # pt: a table column no wider than this, holding only wh
 NUMBER = re.compile(r"^\d{1,2}\s*[•●+]?$")     # old schemes print a dot or a plus after some ("2•", "2●", "3+")
 
 
-def _tables(side, src, piece, k, items, secs, objs, style, qnum=None):
+def _tables(side, src, piece, rno, items, secs, objs, style, qnum=None):
     """the tables of a piece's region: their cells take the objects whose middle they hold (placed relative to the
     cell), each section in a cell wraps at the cell's inner edge, and a marks column's numbers become marks slots"""
-    region = piece["regions"][k]
+    region = piece["regions"][rno]
     page, rect, gs, ds = items
     exclude = {i for s in secs for p in s["paras"] for r in p["runs"] if r.get("ph") for i in r["ph"]["drawings"]}
     margin = profile(src)["marks"].get(region["page"] % 2) if side == "ms" else None
@@ -296,13 +296,13 @@ def _piece(side, src, piece, items, secs, sls, style, numbering, qnum=None, mcq=
         by_region.setdefault(sl["region"], []).append(_slot_object(sl, src, style))
     source, objects, w, bottom = [], [], None, 0.0
     drawn = []
-    for k, region in enumerate(piece["regions"]):
-        objs = by_region.get(k, [])
-        objs += _tables(side, src, piece, k, items[k], raw.get(k, []), objs, style, qnum)
+    for rno, region in enumerate(piece["regions"]):
+        objs = by_region.get(rno, [])
+        objs += _tables(side, src, piece, rno, items[rno], raw.get(rno, []), objs, style, qnum)
         if side == "ms" and not any(o.get("k") == "marks" for o, _, _ in walk(objs)):
             _margin_marks(src, region, objs, piece["key"], style)
-        page, rect, gs, ds = items[k]
-        claimed, formula_d, underlines, ruled = _claims(side, src, page, rect, gs, ds, objs, raw.get(k, []))
+        page, rect, gs, ds = items[rno]
+        claimed, formula_d, underlines, ruled = _claims(side, src, page, rect, gs, ds, objs, raw.get(rno, []))
         pics = [(i, p) for i, p in enumerate(pages(src)[page]["pictures"]) if centre_in(p["r"], rect, 1)]
         keep = set()
         if mcq and side == "paper":                      # a multiple-choice question's option letters are no labels
@@ -319,7 +319,7 @@ def _piece(side, src, piece, items, secs, sls, style, numbering, qnum=None, mcq=
                 if not (o["t"] == "group" and key == "_draw"):
                     o.pop(key, None)
         fx, fy, fw = _frame(side, src, region, objs)
-        dy = 0.0 if k == 0 else R(bottom + style["ps"] + style["lf"] * style["size"] - style["size"])
+        dy = 0.0 if rno == 0 else R(bottom + style["ps"] + style["lf"] * style["size"] - style["size"])
         w = fw if w is None else w
         source.append({"doc": src, "page": region["page"], "rect": [R(v) for v in region["rect"]], "dy": dy,
                        "at": [R(fx), R(fy)]})

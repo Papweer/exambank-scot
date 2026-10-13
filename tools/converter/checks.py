@@ -267,7 +267,7 @@ def maths(spec, secs=None):
     from converter import tex as texmod
     secs = secs or sections(spec)
     found, jobs, n_model = [], [], 0
-    for side, key, src, sec, ph in each_formula(spec, secs):
+    for side, piece, src, sec, ph in each_formula(spec, secs):
         if override(src, sec["page"], ph):
             n_model += 1
             continue                                          # the model's answer, checked when it was stored
@@ -277,7 +277,7 @@ def maths(spec, secs=None):
         printed = sorted(texmod.canon(PIECE_CHARS.get(c, c)) for c in ph["chars"].values()
                          if not c.isspace() and PIECE_CHARS.get(c, c) not in "()[]{}")
         missing = list((Counter(printed) - Counter(shown)).elements())
-        found.append({"side": side, "piece": key, "page": sec["page"], "tex": t, "expect": expect, "text": ph["text"],
+        found.append({"side": side, "piece": piece, "page": sec["page"], "tex": t, "expect": expect, "text": ph["text"],
                       "outline": ph.get("outline"), "size": ph["size"], "missing": missing,
                       "key": key_of(src, sec["page"], ph)})
         jobs.append({"id": fid, "tex": t, "size": ph["size"], **({"script": ph["ss"]} if ph.get("ss") else {})})

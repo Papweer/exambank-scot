@@ -66,13 +66,13 @@ MATCH = 0.5      # a stored answer goes with the formula on its page whose box o
 
 
 def _find(table, src, page, ph):
-    k = key_of(src, page, ph)
-    if k in table:
-        return table[k]
+    key = key_of(src, page, ph)
+    if key in table:
+        return table[key]
     b = ph["box"]
     best, score = None, 0.0
-    for key, v in table.items():
-        s, p, box = key.rsplit(":", 2)
+    for other, v in table.items():
+        s, p, box = other.rsplit(":", 2)
         if s != src or int(p) != page:
             continue
         o = [float(x) for x in box.split(",")]
@@ -210,15 +210,15 @@ def failing(ids):
         bad = {b["key"]: b["why"] for b in checks.maths(sp, secs)["bad"]}
         if not bad:
             continue
-        for side, key, src, sec, ph in each_formula(sp, secs):
-            k = key_of(src, sec["page"], ph)
-            if k not in bad or _find(_store(), src, sec["page"], ph) or _find(_by_hand(), src, sec["page"], ph):
+        for side, piece, src, sec, ph in each_formula(sp, secs):
+            key = key_of(src, sec["page"], ph)
+            if key not in bad or _find(_store(), src, sec["page"], ph) or _find(_by_hand(), src, sec["page"], ph):
                 continue
             t, _ = texmod.latex(ph, pages(src)[sec["page"]], style_of(src)["size"])
-            out.append({"qid": qid, "src": src, "page": sec["page"], "box": ph["box"], "tex": t, "why": bad[k],
+            out.append({"qid": qid, "src": src, "page": sec["page"], "box": ph["box"], "tex": t, "why": bad[key],
                         "size": ph["size"], "outline": ph.get("outline"),
                         "chars": [ph["chars"][n] for n in sorted(ph["chars"], key=lambda n: n)],
-                        "text": ph["text"], "key": k})
+                        "text": ph["text"], "key": key})
     return out
 
 

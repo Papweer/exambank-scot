@@ -77,12 +77,12 @@ def _js(x):
 
 def _sized(r, job):
     """a result kept at size 1, at the job's size (the products mathcheck.mjs makes) and with its id"""
-    k = job["size"]
+    size = job["size"]
     out = {**r, "id": job["id"]}
     if "w" in r:
-        out["w"], out["h"], out["d"] = _js(r["w"] * k), _js(r["h"] * k), _js(r["d"] * k)
-        out["glyphs"] = [{**g, "x": _js(g["x"] * k), "y": _js(g["y"] * k)} for g in r["glyphs"]]
-        out["rules"] = [{**x, "x": _js(x["x"] * k), "y": _js(x["y"] * k), "w": _js(x["w"] * k), "h": _js(x["h"] * k)}
+        out["w"], out["h"], out["d"] = _js(r["w"] * size), _js(r["h"] * size), _js(r["d"] * size)
+        out["glyphs"] = [{**g, "x": _js(g["x"] * size), "y": _js(g["y"] * size)} for g in r["glyphs"]]
+        out["rules"] = [{**x, "x": _js(x["x"] * size), "y": _js(x["y"] * size), "w": _js(x["w"] * size), "h": _js(x["h"] * size)}
                         for x in r["rules"]]
     return out
 
@@ -95,13 +95,13 @@ def typeset(jobs):
     keys = {j["id"]: _key(j) for j in jobs}
     wanted = sorted(set(keys.values()))
     kept = _store().get_many(wanted)
-    missing = [k for k in wanted if k not in kept]
+    missing = [key for key in wanted if key not in kept]
     if missing:
         unit = []
-        for k in missing:
-            tex, script = json.loads(k)
-            unit.append({"id": k, "tex": tex, "size": 1, **({"script": script} if script is not None else {})})
+        for key in missing:
+            tex, script = json.loads(key)
+            unit.append({"id": key, "tex": tex, "size": 1, **({"script": script} if script is not None else {})})
         for r in _fresh(unit):
             kept[r.pop("id")] = r
-        _store().put_many({k: kept[k] for k in missing})
+        _store().put_many({key: kept[key] for key in missing})
     return {j["id"]: _sized(kept[keys[j["id"]]], j) for j in jobs}

@@ -119,9 +119,9 @@ def _shape(value):
         return None
     x0, y0, x1, y1 = bp.bounds
     w, h = max(x1 - x0, 1), max(y1 - y0, 1)
-    k = 96.0 / max(w, h)
+    scale = 96.0 / max(w, h)
     doc = pymupdf.open(); page = doc.new_page(width=110, height=110); sh = page.new_shape()
-    tr = lambda p: pymupdf.Point(5 + (p[0] - x0) * k, 5 + (y1 - p[1]) * k)
+    tr = lambda p: pymupdf.Point(5 + (p[0] - x0) * scale, 5 + (y1 - p[1]) * scale)
     cur = start = None
     for op, args in value:
         if op == "moveTo":

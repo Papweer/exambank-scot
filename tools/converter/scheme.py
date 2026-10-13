@@ -28,13 +28,13 @@ TINY = 4.0             # pt: a shape smaller than this both ways is a rule's cor
 LABEL_COL = 60.0       # pt: a label column is no wider
 
 
-def _text(o):
+def _plain(o):
     return "".join(r.get("s", "") for p in o.get("paras", []) for r in p["runs"]).strip()
 
 
 def _label(o):
     """a label: a label or number slot, or a text that is only a label ("(i)", "A", "ii")"""
-    return (o["t"] == "slot" and o["k"] in ("num", "label")) or (o["t"] == "text" and LABEL.match(_text(o)) is not None)
+    return (o["t"] == "slot" and o["k"] in ("num", "label")) or (o["t"] == "text" and LABEL.match(_plain(o)) is not None)
 
 
 def _kind(objs):
@@ -52,19 +52,19 @@ def _roles(cols, contents):
     """column index -> role, from what each of the table's columns holds (contents: [[object]])"""
     roles, text_seen, marks_seen = {}, 0, False
     for c, (w, objs) in enumerate(zip(cols, contents)):
-        k = _kind(objs)
-        if k in ("labels", "empty") and w <= LABEL_COL and not text_seen and not marks_seen:
+        kind = _kind(objs)
+        if kind in ("labels", "empty") and w <= LABEL_COL and not text_seen and not marks_seen:
             roles[c] = "labels"
-        elif k == "marks":
+        elif kind == "marks":
             roles[c] = "total" if marks_seen else "marks"
             marks_seen = True
         elif text_seen == 0 and not marks_seen:
             roles[c] = "response"
             text_seen += 1
-        elif k == "empty" and w <= LABEL_COL and text_seen >= 1:   # a narrow empty column after the text: the
+        elif kind == "empty" and w <= LABEL_COL and text_seen >= 1:   # a narrow empty column after the text: the
             roles[c] = "total" if marks_seen else "marks"          # marks (its mark printed just outside the
             marks_seen = True                                      # table's row, or in a figure across it)
-        elif k == "empty" and marks_seen and c == len(cols) - 1 and w <= LABEL_COL:
+        elif kind == "empty" and marks_seen and c == len(cols) - 1 and w <= LABEL_COL:
             roles[c] = "total"
         else:
             roles[c] = "guidance"
@@ -144,7 +144,7 @@ def row(piece, layout=None):
             found = None
             for o in everything:                          # (or taken as a label of a figure drawn across the column)
                 for t, ox, oy, holder in [(o, 0.0, 0.0, None)] + [(ch, o["x"], o["y"], o) for ch in o.get("children", [])]:
-                    if t["t"] == "text" and NUMBER.match(_text(t)) and edges[c] - 1 <= (t["x"] + ox + t.get("w", 0) / 2) <= edges[c + 1] + 1:
+                    if t["t"] == "text" and NUMBER.match(_plain(t)) and edges[c] - 1 <= (t["x"] + ox + t.get("w", 0) / 2) <= edges[c + 1] + 1:
                         found = (t, ox, oy, holder)
                         break
                 if found:
@@ -152,7 +152,7 @@ def row(piece, layout=None):
             if found:
                 t, ox, oy, holder = found
                 slot = {"t": "slot", "k": "marks", "x": round(t["x"] + ox, 2), "y": round(t["y"] + oy, 2),
-                        "_fill": {"s": _text(t)}, **({"id": t["id"]} if "id" in t else {})}
+                        "_fill": {"s": _plain(t)}, **({"id": t["id"]} if "id" in t else {})}
                 if holder is None:
                     slot["from"] = t.get("from")
                     everything[everything.index(t)] = slot

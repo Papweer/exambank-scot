@@ -36,23 +36,23 @@ def needed(src):
 
 def target(src, style):
     """the re-set style and the scale of every printed size"""
-    k = SIZE / style["size"]
-    new = {**style, "size": SIZE, "ps": round(style["ps"] * k, 2)}
+    scale = SIZE / style["size"]
+    new = {**style, "size": SIZE, "ps": round(style["ps"] * scale, 2)}
     if family(profile(src)["body"]["font"] or "").startswith("imprint"):
         m = style_of(MODERN)
         new.update(lf=m["lf"], ps=m["ps"], sup=m["sup"], sub=m["sub"])
-    return new, k
+    return new, scale
 
 
 # ---- paragraphs -------------------------------------------------------------------------------------------------
 
-def _scale_runs(o, k):
+def _scale_runs(o, scale):
     for para in o.get("paras", []):
         for r in para["runs"]:
             if "size" in r:
-                r["size"] = round(r["size"] * k, 2)
+                r["size"] = round(r["size"] * scale, 2)
             if "_ph" in r:                                # a formula's printed box, until MathJax measures it
-                r["_ph"] = {kk: round(v * k, 2) for kk, v in r["_ph"].items()}
+                r["_ph"] = {k: round(v * scale, 2) for k, v in r["_ph"].items()}
 
 
 def _words(runs):
@@ -154,18 +154,18 @@ def _shrink(o, st, w0, w1):
         o["lf"] = round(st.new["lf"] * st.pitch[id(o)] / now, 4)
 
 
-def _label(o):
+def _short(o):
     return len(o["paras"]) == 1 and not any(r.get("lb") or r.get("br") for r in o["paras"][0]["runs"]) and \
         len("".join(r.get("s", "x") for r in o["paras"][0]["runs"]).split()) <= LABEL_WORDS   # (runs as printed: "m s⁻¹")
 
 
-def _text(o, st, room, report=None, rooms=()):
+def _set_text(o, st, room, report=None, rooms=()):
     """a text object re-set in place -> rebroken (rooms: each printed line's own, when something stands beside it;
     report: where shrunk and fitted texts are noted)"""
     style = st.new
-    _scale_runs(o, st.k)
-    if _label(o):
-        o["paras"] = [{kk: v for kk, v in p.items() if not (kk == "align" and v == "j")} for p in o["paras"]]
+    _scale_runs(o, st.scale)
+    if _short(o):
+        o["paras"] = [{k: v for k, v in p.items() if not (k == "align" and v == "j")} for p in o["paras"]]
         w1 = max((p["x"] + p["width"] for p in layout.place_runs(o, style)), default=0.0)
         printed = min(st.reach.get(id(o), o.get("w", 0.0)), object_box(o)[2] - object_box(o)[0])  # (what it printed: its box may
         fit = max(room, printed)                                                     # run to its cell's edge)
@@ -177,7 +177,7 @@ def _text(o, st, room, report=None, rooms=()):
             o["w"] = round(w1, 2)
         return False
     rebroken = False
-    o["paras"] = [{kk: v for kk, v in p.items() if not (kk == "align" and v == "j")} for p in o["paras"]]  # ragged
+    o["paras"] = [{k: v for k, v in p.items() if not (k == "align" and v == "j")} for p in o["paras"]]  # ragged
     limit = max(room, o.get("w", 0.0))
     widest = max((p["x"] + p["width"] for p in layout.place_runs(o, style)), default=0.0)
     if limit < widest <= FIT * limit:                     # a little too wide: set a little smaller, every printed
@@ -301,7 +301,7 @@ def _labels(group, st):
     printed = {id(c): min(c.get("w", 0.0), _extent(c, st.old)) for c in texts}
     st.pitch.update({id(c): _step(c, st.old) for c in texts})
     for c in texts:
-        _scale_runs(c, st.k)
+        _scale_runs(c, st.scale)
         w0 = printed[id(c)]
         w1 = max((p["x"] + p["width"] for p in layout.place_runs(c, st.new)), default=0.0)
         if w1 > w0 + 0.25 and w1 > 0:                     # the printed width kept: every run a little smaller
@@ -325,7 +325,7 @@ def _group(o, st):
         return
     for c in o["children"]:
         if c["t"] == "text":
-            _text(c, st, max(c.get("w", 0.0), o.get("w", 0.0) - c["x"]))
+            _set_text(c, st, max(c.get("w", 0.0), o.get("w", 0.0) - c["x"]))
         elif c["t"] == "group":
             _group(c, st)
 
@@ -402,12 +402,12 @@ def _slot_lines(objs, st):
 
 
 class Setting:
-    """one side of a question being re-set: the printed style (`old`) and the new one, the scale between them (`k`),
+    """one side of a question being re-set: the printed style (`old`) and the new one, the scale between them (`scale`),
     the report, and what each text printed, measured in the printed style before anything moves: its lines' tops,
     how far its lines reach and its line pitch (by the text's id: the objects stay the same ones while re-set)"""
 
-    def __init__(self, old, new, k, report):
-        self.old, self.new, self.k, self.report = old, new, k, report
+    def __init__(self, old, new, scale, report):
+        self.old, self.new, self.scale, self.report = old, new, scale, report
         self.tops, self.reach, self.pitch = {}, {}, {}
 
     def note(self, o, reach=True):
@@ -433,7 +433,7 @@ def _frame(objs, st, room, other, reach=True):
     for o in objs:
         if o["t"] == "text":
             r, rooms = room(o)
-            if _text(o, st, r, st.report, rooms):
+            if _set_text(o, st, r, st.report, rooms):
                 st.report["rebroken"].append(o.get("id"))
             heights[id(o)] = _height(o, st.new)
         else:
@@ -456,7 +456,7 @@ def _piece(piece, st):
         if o["t"] == "group":
             _group(o, st)
             return b[3] - b[1]
-        return (b[3] - b[1]) * (st.k if o["t"] == "slot" else 1.0)
+        return (b[3] - b[1]) * (st.scale if o["t"] == "slot" else 1.0)
     heights, was, bottom0 = _frame(objs, st, lambda o: (_room(o, st, obstacles, at, piece["w"], piece.get("rules", ())),
                                                         _line_rooms(o, st, obstacles, at)), other)
     bottom = max((o["y"] + heights[id(o)] for o in objs), default=0.0)
@@ -471,7 +471,7 @@ def _table(t, st, obstacles, at):
         kids = cell["children"]
         w = sum(t["cols"][cell["c"]:cell["c"] + cell.get("cs", 1)])
         heights, _, before = _frame(kids, st, lambda o: (_room(o, st, obstacles, at, w), _line_rooms(o, st, obstacles, at)),
-                                    lambda o: (object_box(o)[3] - object_box(o)[1]) * (st.k if o["t"] == "slot" else 1.0),
+                                    lambda o: (object_box(o)[3] - object_box(o)[1]) * (st.scale if o["t"] == "slot" else 1.0),
                                     reach=False)
         after = max((o["y"] + heights[id(o)] for o in kids), default=0.0)
         r = cell["r"] + cell.get("rs", 1) - 1                 # a spanning cell's change goes to its last row
@@ -565,8 +565,8 @@ def reset(q, side):
     if not q.get(key) or not needed(src):
         return report
     old = q[skey]
-    new, k = target(src, old)
-    st = Setting(old, new, k, report)
+    new, scale = target(src, old)
+    st = Setting(old, new, scale, report)
     if side == "paper" and family(profile(src)["body"]["font"] or "").startswith("imprint"):
         report["grid"] = _grid(q, key)                    # (before re-setting: the room to the right is measured after)
     for piece in q[key].values():
@@ -576,5 +576,5 @@ def reset(q, side):
                 _piece(body, st)
         else:
             _piece(piece, st)
-    q[skey] = {kk: new[kk] for kk in ("size", "lf", "ps", "sup", "sub")}
+    q[skey] = {k: new[k] for k in ("size", "lf", "ps", "sup", "sub")}
     return report

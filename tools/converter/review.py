@@ -131,10 +131,10 @@ def maths_list(ids, progress=None):
         if progress:
             progress(qid)
         sp = spec_mod.spec(qid)
-        for side, key, src, sec, ph in each_formula(sp, sections(sp)):
-            k = maths_model.key_of(src, sec["page"], ph)
+        for side, piece, src, sec, ph in each_formula(sp, sections(sp)):
+            key = maths_model.key_of(src, sec["page"], ph)
             t, how = maths_model.choose(src, sec["page"], ph, style_of(src)["size"])
-            name = hashlib.sha1(k.encode()).hexdigest()[:16] + f"-{MATHS_SCALE}.png"
+            name = hashlib.sha1(key.encode()).hexdigest()[:16] + f"-{MATHS_SCALE}.png"
             path = os.path.join(MATHS_IMG, name)
             b = ph["box"]
             if not os.path.exists(path):
@@ -142,7 +142,7 @@ def maths_list(ids, progress=None):
                 pad = 2.0
                 doc[sec["page"]].get_pixmap(matrix=pymupdf.Matrix(MATHS_SCALE, MATHS_SCALE), alpha=False,
                                             clip=pymupdf.Rect(b[0] - pad, b[1] - pad, b[2] + pad, b[3] + pad)).save(path)
-            items.append({"key": k, "qid": qid, "side": side, "piece": key, "page": sec["page"],
+            items.append({"key": key, "qid": qid, "side": side, "piece": piece, "page": sec["page"],
                           "size": round(ph["size"], 2), "tex": t, "how": how, "rotated": "rot" in sec,
                           **({"ss": ph["ss"]} if ph.get("ss") else {}),
                           "img": f"img/maths/{name}", "box": [round(b[2] - b[0] + 4, 2), round(b[3] - b[1] + 4, 2)]})
