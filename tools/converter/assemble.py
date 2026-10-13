@@ -13,7 +13,7 @@ piece's frame. Coordinates are rounded to 0.01 pt.
 import bisect, re
 from collections import Counter
 import catalogue
-from converter import layout, tex
+from converter import layout
 from converter.page import pages
 from converter.furniture import slots
 from converter.profile import profile, text as text_profile
@@ -28,13 +28,12 @@ R = lambda v: round(float(v), 2)
 
 
 def _clean_runs(rs, src, pno, style):
-    from converter.maths_model import override
-    page = pages(src)[pno]
+    from converter.maths_model import choose
     out = []
     for r in rs:
         if r.get("ph"):                                   # a formula: its LaTeX (the model's where the rules failed),
             ph = r["ph"]                                  # and its printed box for the checks
-            t = tex.prescripts(override(src, pno, ph) or "") or tex.latex(ph, page, style["size"])[0]
+            t, _ = choose(src, pno, ph, style["size"])
             run = {"tex": t, "_ph": {"w": R(ph["w"]), "h": R(ph["h"]), "d": R(ph["d"])}}
             if abs(ph["size"] - style["size"]) > 0.05:
                 run["size"] = R(ph["size"])

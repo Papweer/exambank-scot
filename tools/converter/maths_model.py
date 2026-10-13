@@ -91,6 +91,22 @@ def override(src, page, ph):
     return a["tex"] if a and a.get("ok") and not a.get("not_formula") else None
 
 
+def choose(src, page, ph, size):
+    """a formula's LaTeX and how it was read: a hand fix ("hand"), the model's verified answer ("model"), else the
+    rules' (tex.latex, "rules"): the one choice the export, the maths check and the review lists all make (a hand
+    entry without LaTeX leaves the rules' in place, as override does)"""
+    from converter import tex
+    from converter.page import pages
+    h = _find(_by_hand(), src, page, ph)
+    if h is not None and h.get("tex"):
+        return tex.prescripts(h["tex"]), "hand"
+    if h is None:
+        a = _find(_store(), src, page, ph)
+        if a and a.get("ok") and not a.get("not_formula"):
+            return tex.prescripts(a["tex"]), "model"
+    return tex.latex(ph, pages(src)[page], size)[0], "rules"
+
+
 def not_formula(src, page, ph):
     h = _find(_by_hand(), src, page, ph)
     if h is not None:
@@ -184,34 +200,25 @@ def verify(tex, f, original_marks):
 def failing(ids):
     """the formulas of these questions that fail the maths check and have no stored answer"""
     from converter import spec as spec_mod, checks
-    from converter.sections import sections, style_of
+    from converter.sections import sections, style_of, each_formula
     from converter import tex as texmod
     from converter.page import pages
     out = []
     for qid in ids:
         sp = spec_mod.spec(qid)
-        rep = checks.maths(sp)
-        bad = {(b["side"], b["piece"], b["tex"]): b["why"] for b in rep["bad"]}
+        secs = sections(sp)
+        bad = {b["key"]: b["why"] for b in checks.maths(sp, secs)["bad"]}
         if not bad:
             continue
-        for side, pcs in sections(sp).items():
-            src = sp["paper"] if side == "paper" else sp["ms"]
-            size = style_of(src)["size"]
-            for key, ss in pcs.items():
-                for sec in ss:
-                    for para in sec["paras"]:
-                        for r in para["runs"]:
-                            ph = r.get("ph")
-                            if not ph:
-                                continue
-                            t, _ = texmod.latex(ph, pages(src)[sec["page"]], size)
-                            why = bad.get((side, key, t))
-                            if why is None or _find(_store(), src, sec["page"], ph) or _find(_by_hand(), src, sec["page"], ph):
-                                continue
-                            out.append({"qid": qid, "src": src, "page": sec["page"], "box": ph["box"], "tex": t,
-                                        "why": why, "size": ph["size"], "outline": ph.get("outline"),
-                                        "chars": [ph["chars"][n] for n in sorted(ph["chars"], key=lambda n: n)],
-                                        "text": ph["text"], "key": key_of(src, sec["page"], ph)})
+        for side, key, src, sec, ph in each_formula(sp, secs):
+            k = key_of(src, sec["page"], ph)
+            if k not in bad or _find(_store(), src, sec["page"], ph) or _find(_by_hand(), src, sec["page"], ph):
+                continue
+            t, _ = texmod.latex(ph, pages(src)[sec["page"]], style_of(src)["size"])
+            out.append({"qid": qid, "src": src, "page": sec["page"], "box": ph["box"], "tex": t, "why": bad[k],
+                        "size": ph["size"], "outline": ph.get("outline"),
+                        "chars": [ph["chars"][n] for n in sorted(ph["chars"], key=lambda n: n)],
+                        "text": ph["text"], "key": k})
     return out
 
 

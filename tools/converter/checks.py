@@ -260,38 +260,26 @@ PLACE_TOL = 0.45       # em: a glyph's height over the baseline as MathJax sets 
 
 def maths(spec, secs=None):
     """every formula's LaTeX compiles and MathJax sets the original's characters in the same places of the structure:
-    {"formulas": n, "bad": [{side, piece, page, tex, why}], "ok"}"""
-    from converter.sections import sections, style_of
+    {"formulas": n, "bad": [{side, piece, page, tex, text, why, key (maths_model.key_of)}], "ok"}"""
+    from converter.sections import sections, style_of, each_formula
+    from converter.maths_model import override, key_of
     from converter import tex as texmod
     secs = secs or sections(spec)
-    found, jobs = [], []
-    from converter.maths_model import override as _ov
-    n_model = sum(1 for side, pieces in secs.items() for ss in pieces.values() for sec in ss for para in sec["paras"]
-                  for r in para["runs"] if r.get("ph")
-                  and _ov(spec["paper"] if side == "paper" else spec["ms"], sec["page"], r["ph"]))
-    for side, pieces in secs.items():
-        src = spec["paper"] if side == "paper" else spec["ms"]
-        size = style_of(src)["size"]
-        for key, ss in pieces.items():
-            for sec in ss:
-                for para in sec["paras"]:
-                    for r in para["runs"]:
-                        if r.get("ph"):
-                            t, expect = texmod.latex(r["ph"], pages(src)[sec["page"]], size)
-                            from converter.maths_model import override
-                            if override(src, sec["page"], r["ph"]):
-                                continue                          # the model's answer, checked when it was stored
-                            fid = f"f{len(found)}"
-                            shown = sorted(texmod.canon(PIECE_CHARS.get(c, c)) for c, *_ in expect
-                                           if PIECE_CHARS.get(c, c) not in "()[]{}")
-                            printed = sorted(texmod.canon(PIECE_CHARS.get(c, c)) for c in r["ph"]["chars"].values()
-                                             if not c.isspace() and PIECE_CHARS.get(c, c) not in "()[]{}")
-                            missing = list((Counter(printed) - Counter(shown)).elements())
-                            found.append({"side": side, "piece": key, "page": sec["page"], "tex": t, "expect": expect,
-                                          "text": r["ph"]["text"], "outline": r["ph"].get("outline"),
-                                          "size": r["ph"]["size"], "missing": missing})
-                            ss = r["ph"].get("ss")
-                            jobs.append({"id": fid, "tex": t, "size": r["ph"]["size"], **({"script": ss} if ss else {})})
+    found, jobs, n_model = [], [], 0
+    for side, key, src, sec, ph in each_formula(spec, secs):
+        if override(src, sec["page"], ph):
+            n_model += 1
+            continue                                          # the model's answer, checked when it was stored
+        t, expect = texmod.latex(ph, pages(src)[sec["page"]], style_of(src)["size"])
+        fid = f"f{len(found)}"
+        shown = sorted(texmod.canon(PIECE_CHARS.get(c, c)) for c, *_ in expect if PIECE_CHARS.get(c, c) not in "()[]{}")
+        printed = sorted(texmod.canon(PIECE_CHARS.get(c, c)) for c in ph["chars"].values()
+                         if not c.isspace() and PIECE_CHARS.get(c, c) not in "()[]{}")
+        missing = list((Counter(printed) - Counter(shown)).elements())
+        found.append({"side": side, "piece": key, "page": sec["page"], "tex": t, "expect": expect, "text": ph["text"],
+                      "outline": ph.get("outline"), "size": ph["size"], "missing": missing,
+                      "key": key_of(src, sec["page"], ph)})
+        jobs.append({"id": fid, "tex": t, "size": ph["size"], **({"script": ph["ss"]} if ph.get("ss") else {})})
     from converter.mathjax import typeset
     results = typeset(jobs)
     rep = {"formulas": len(found) + n_model, "model": n_model, "bad": []}
@@ -324,7 +312,7 @@ def maths(spec, secs=None):
                     why = f"placed differently: {worst[0]!r} {worst[1]:.1f} pt off"
         if why:
             rep["bad"].append({"side": f["side"], "piece": f["piece"], "page": f["page"], "tex": f["tex"],
-                               "text": f["text"], "why": why})
+                               "text": f["text"], "why": why, "key": f["key"]})
     rep["ok"] = not rep["bad"]
     return rep
 

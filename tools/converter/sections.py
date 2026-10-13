@@ -281,6 +281,18 @@ def _adjusted(rec, space):
     return bool(gaps) and abs(statistics.median(gaps) - space) > 0.008
 
 
+def each_formula(spec, secs):
+    """every formula of a question's sections, in order: (side, piece key, document, section, its placeholder `ph`)"""
+    for side, pieces in secs.items():
+        src = spec["paper"] if side == "paper" else spec["ms"]
+        for key, ss in pieces.items():
+            for sec in ss:
+                for para in sec["paras"]:
+                    for r in para["runs"]:
+                        if r.get("ph"):
+                            yield side, key, src, sec, r["ph"]
+
+
 def sections(spec):
     out = {}
     for side, pieces in (("paper", spec["pieces"]), ("ms", spec["ms_pieces"])):

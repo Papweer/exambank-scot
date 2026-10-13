@@ -122,9 +122,8 @@ def maths_list(ids, progress=None):
     and how it was read (rules, model, hand), typeset as the site will draw it -> review/site/maths.json, which
     tools/devsite/review/maths.html shows side by side"""
     import hashlib
-    from converter import spec as spec_mod, tex as texmod
-    from converter.sections import sections, style_of
-    from converter.page import pages
+    from converter import spec as spec_mod
+    from converter.sections import sections, style_of, each_formula
     from converter import maths_model
     os.makedirs(MATHS_IMG, exist_ok=True)
     items, docs = [], {}
@@ -132,38 +131,21 @@ def maths_list(ids, progress=None):
         if progress:
             progress(qid)
         sp = spec_mod.spec(qid)
-        for side, pcs in sections(sp).items():
-            src = sp["paper"] if side == "paper" else sp["ms"]
-            size = style_of(src)["size"]
-            for key, ss in pcs.items():
-                for sec in ss:
-                    for para in sec["paras"]:
-                        for r in para["runs"]:
-                            ph = r.get("ph")
-                            if not ph:
-                                continue
-                            k = maths_model.key_of(src, sec["page"], ph)
-                            hand = maths_model._by_hand().get(k)
-                            model = maths_model._store().get(k)
-                            if hand is not None:
-                                how, t = "hand", texmod.prescripts(hand.get("tex") or "")
-                            elif model and model.get("ok"):
-                                how, t = "model", texmod.prescripts(model["tex"])
-                            else:
-                                how, t = "rules", texmod.latex(ph, pages(src)[sec["page"]], size)[0]
-                            name = hashlib.sha1(k.encode()).hexdigest()[:16] + f"-{MATHS_SCALE}.png"
-                            path = os.path.join(MATHS_IMG, name)
-                            b = ph["box"]
-                            if not os.path.exists(path):
-                                doc = docs.setdefault(src, pymupdf.open(pdf_path(src)))
-                                pad = 2.0
-                                doc[sec["page"]].get_pixmap(matrix=pymupdf.Matrix(MATHS_SCALE, MATHS_SCALE), alpha=False,
-                                                            clip=pymupdf.Rect(b[0] - pad, b[1] - pad, b[2] + pad, b[3] + pad)).save(path)
-                            ssc = ph.get("ss")
-                            items.append({"key": k, "qid": qid, "side": side, "piece": key, "page": sec["page"],
-                                          "size": round(ph["size"], 2), "tex": t, "how": how, "rotated": "rot" in sec,
-                                          **({"ss": ssc} if ssc else {}),
-                                          "img": f"img/maths/{name}", "box": [round(b[2] - b[0] + 4, 2), round(b[3] - b[1] + 4, 2)]})
+        for side, key, src, sec, ph in each_formula(sp, sections(sp)):
+            k = maths_model.key_of(src, sec["page"], ph)
+            t, how = maths_model.choose(src, sec["page"], ph, style_of(src)["size"])
+            name = hashlib.sha1(k.encode()).hexdigest()[:16] + f"-{MATHS_SCALE}.png"
+            path = os.path.join(MATHS_IMG, name)
+            b = ph["box"]
+            if not os.path.exists(path):
+                doc = docs.setdefault(src, pymupdf.open(pdf_path(src)))
+                pad = 2.0
+                doc[sec["page"]].get_pixmap(matrix=pymupdf.Matrix(MATHS_SCALE, MATHS_SCALE), alpha=False,
+                                            clip=pymupdf.Rect(b[0] - pad, b[1] - pad, b[2] + pad, b[3] + pad)).save(path)
+            items.append({"key": k, "qid": qid, "side": side, "piece": key, "page": sec["page"],
+                          "size": round(ph["size"], 2), "tex": t, "how": how, "rotated": "rot" in sec,
+                          **({"ss": ph["ss"]} if ph.get("ss") else {}),
+                          "img": f"img/maths/{name}", "box": [round(b[2] - b[0] + 4, 2), round(b[3] - b[1] + 4, 2)]})
     if progress and hasattr(progress, "hold"):
         progress.hold()
     from converter.mathjax import typeset
