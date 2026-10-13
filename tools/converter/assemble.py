@@ -21,6 +21,7 @@ from converter.sections import sections, style_of, fit, piece_items
 from converter import tables, options, figures, drawings, reset, scheme
 from converter import runs as runs_mod
 from converter.spec import spec as make_spec
+from converter.geometry import centre_in
 from common import COURSE
 
 R = lambda v: round(float(v), 2)
@@ -273,7 +274,7 @@ def _piece(side, src, piece, secs, sls, style, qnum=None, mcq=False):
         ruled = (_table_rules(ds, rect, pages(src)[page]["w"]) | _junctions(ds)) - claimed if side == "ms" else set()
         claimed |= ruled
         pics = [(i, p) for i, p in enumerate(pages(src)[page]["pictures"])
-                if rect[0] - 1 <= (p["r"][0] + p["r"][2]) / 2 <= rect[2] + 1 and rect[1] - 1 <= (p["r"][1] + p["r"][3]) / 2 <= rect[3] + 1]
+                if centre_in(p["r"], rect, 1)]
         keep = set()
         if mcq and side == "paper":                          # a multiple-choice question's option letters are no labels
             objs = options.split_letters(objs, style)

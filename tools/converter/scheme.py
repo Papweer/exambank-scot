@@ -19,16 +19,13 @@
 """
 import re
 from converter.page import pages
+from converter.geometry import object_box
 
 LABEL = re.compile(r"^(\d{1,2}\.?|\((?:[a-h]|[ivx]+|[A-D])\)|[a-h]|[A-D]|[ivx]+)$")   # a label printed as text
                                                                           # (the revised schemes print "a", "ii" bare)
 NUMBER = re.compile(r"^\d{1,2}\s*[•●+]?$")            # a max mark as printed ("2", the old schemes' "2•", "2+")
 TINY = 4.0             # pt: a shape smaller than this both ways is a rule's corner, not content
 LABEL_COL = 60.0       # pt: a label column is no wider
-
-
-def _box(o):
-    return o.get("from") or [o["x"], o["y"], o["x"] + o.get("w", 0.0), o["y"] + o.get("h", 0.0)]
 
 
 def _text(o):
@@ -79,7 +76,7 @@ def _tiny(o):
     """a table's rules taken for a figure: a corner bit, or a drawing of straight rules only with no labels"""
     if o["t"] != "group":
         return False
-    b = _box(o)
+    b = object_box(o)
     if b[2] - b[0] < TINY and b[3] - b[1] < TINY:
         return True
     src = o.get("_src")
@@ -166,14 +163,14 @@ def row(piece, layout=None):
     marks = next((_marks(contents[c]) for c, r in sorted(roles.items()) if r == "marks"), None)
     label_x = [(edges[c], edges[c + 1]) for c, r in roles.items() if r == "labels"]
     in_labels = {id(o) for c, r in roles.items() if r == "labels" for o in contents[c]} | \
-        {id(o) for o in everything if any(a - 1 <= (_box(o)[0] + _box(o)[2]) / 2 <= b + 1 for a, b in label_x)}
+        {id(o) for o in everything if any(a - 1 <= (object_box(o)[0] + object_box(o)[2]) / 2 <= b + 1 for a, b in label_x)}
     body = [_at(o, -x0, -top) for o in everything        # (a label slot anywhere; a label text only in a label
             if not ((o["t"] == "slot" and o["k"] in ("num", "label")) or (id(o) in in_labels and _label(o)))]
     over = max([0.0] + [-o["y"] for o in body])          # content printed on the row's top rule: the row's content
     body = [_at(o, 0.0, over) for o in body] if over else body   # moved down into it together (a box round a
                                                                   # number stays round it; content left of the
                                                                   # first column stays where printed)
-    h = max([sum(table["rows"]) if table is not None else 0.0] + [_box(o)[3] for o in body])
+    h = max([sum(table["rows"]) if table is not None else 0.0] + [object_box(o)[3] for o in body])
     return {"body": {"w": round(edges[-1] - x0, 2), "h": round(h, 2), "objects": body,
                      "rules": [round(edges[c] - x0, 2) for c in range(first + 1, len(cols))]},
             "cols": [{"role": roles.get(c, "guidance"), "w": round(cols[c], 2)} for c in range(first, len(cols))],

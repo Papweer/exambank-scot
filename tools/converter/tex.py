@@ -15,6 +15,7 @@ font's) is \\mathrm{λ}; a gap of a word space between two operands keeps a spac
 import re, statistics, unicodedata
 from converter.maths import FUNCTIONS, drawn_surd, _under, _with_scripts, segments, radicals
 from converter.symbols import canon as _canon
+from converter.geometry import centre_x
 
 SYMBOL_TEX = {"×": r"\times", "→": r"\rightarrow", "←": r"\leftarrow", "≈": r"\approx", "≤": r"\le", "≥": r"\ge",
               "±": r"\pm", "∓": r"\mp", "∝": r"\propto", "·": r"{\cdot}", "∙": r"{\cdot}", "⋅": r"{\cdot}", "−": "-",
@@ -43,10 +44,6 @@ def _greek(c):
 
 def _italic(g):
     return g["i"] or "\U0001d400" <= g["c"] <= "\U0001d7ff"
-
-
-def _cx(g):
-    return (g["bb"][0] + g["bb"][2]) / 2
 
 
 def _cy(g):
@@ -143,7 +140,7 @@ def _block(gs, ds, path, expect, size):
     bars = sorted(_bars(ds), key=lambda d: d["r"][0] - d["r"][2])        # widest first
     for bar in bars:
         x0, y, x1 = bar["r"][0], (bar["r"][1] + bar["r"][3]) / 2, bar["r"][2]
-        inside = [g for g in gs if x0 - 0.5 <= _cx(g) <= x1 + 0.5]
+        inside = [g for g in gs if x0 - 0.5 <= centre_x(g) <= x1 + 0.5]
         surd = [g for g in gs if g["c"] == "√" and abs(g["bb"][2] - x0) <= 0.4 * g["sz"] and g["bb"][1] - 2 <= y <= g["bb"][3]]
         drawn = [ds[i] for i in drawn_surd(list(enumerate(ds)), bar)]
         if bar.get("sign") and not surd:                      # its sign drawn with it

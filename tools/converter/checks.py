@@ -14,17 +14,10 @@ from converter import lines
 from converter.page import pages
 from converter.furniture import furniture, slots, totals
 from converter import layout as model
+from converter.geometry import centre, point_in
 
 SPLIT = 2.0        # pt of a drawing's box that must lie in each of two pieces for it to count as split
 EDGE = 1.5         # pt: an item this close outside a region's edge (a table's top rule) still belongs to it
-
-
-def _centre(b):
-    return (b[0] + b[2]) / 2, (b[1] + b[3]) / 2
-
-
-def _inside(pt, rect, pad=0.0):
-    return rect[0] - pad <= pt[0] <= rect[2] + pad and rect[1] - pad <= pt[1] <= rect[3] + pad
 
 
 def _overlap(b, rect):
@@ -51,11 +44,11 @@ def _side(src, segments, pieces, slot_glyphs):
         areas = [s["rect"] for s in segments if s["page"] == pno]
         regions = [(p["key"], r["rect"]) for p in pieces for r in p["regions"] if r["page"] == pno]
         def owners(b):
-            c = _centre(b)
-            own = sorted({k for k, r in regions if _inside(c, r)})
-            return own or sorted({k for k, r in regions if _inside(c, r, pad=EDGE)})
+            c = centre(b)
+            own = sorted({k for k, r in regions if point_in(c, r)})
+            return own or sorted({k for k, r in regions if point_in(c, r, pad=EDGE)})
         for g in pg["glyphs"]:
-            if g["c"].isspace() or not any(_inside(_centre(g["bb"]), a) for a in areas):
+            if g["c"].isspace() or not any(point_in(centre(g["bb"]), a) for a in areas):
                 continue
             if g["n"] in f["glyphs"]:
                 rep["counted"]["furniture"] += 1; continue
@@ -74,7 +67,7 @@ def _side(src, segments, pieces, slot_glyphs):
         for kind, items in (("drawing", pg["drawings"]), ("picture", pg["pictures"])):
             for i, d in enumerate(items):
                 b = d["r"]
-                if not any(_inside(_centre(b), a) for a in areas):
+                if not any(point_in(centre(b), a) for a in areas):
                     continue
                 if kind == "drawing" and i in f["drawings"]:
                     rep["counted"]["furniture"] += 1; continue
@@ -99,7 +92,7 @@ def _outside(src, all_segments, pnos):
     for pno in pnos:
         areas = [s["rect"] for s in all_segments if s["page"] == pno]
         stray = [g for g in pgs[pno]["glyphs"] if not g["c"].isspace() and g["n"] not in furn[pno]["glyphs"]
-                 and not any(_inside(_centre(g["bb"]), a) for a in areas)]
+                 and not any(point_in(centre(g["bb"]), a) for a in areas)]
         for row in lines.rows(stray):
             out.append({"page": pno, "text": lines.text(row)[:60], "at": lines.box(row)[:2]})
     return out
@@ -116,7 +109,7 @@ def coverage(spec):
     report["outside"] = _outside(paper, all_q, sorted({s["page"] for s in spec["segments"]}))
     # totals printed for the question (old and revised papers) must equal its marks
     found = [v for pno, ts in totals(paper).items() for v, b in ts
-             if any(s["page"] == pno and _inside(_centre(b), s["rect"], pad=20) for s in spec["segments"])]
+             if any(s["page"] == pno and point_in(centre(b), s["rect"], pad=20) for s in spec["segments"])]
     marks = question_marks(spec["id"])
     report["totals"] = {"printed": found, "marks": marks, "ok": all(v == marks for v in found)}
     report["slots"] = Counter(s["kind"] for s in sl)

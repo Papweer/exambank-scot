@@ -16,6 +16,7 @@ characters, join a formula only between two of its glyphs: "where v = 3·0 m s�
 import json, os, re, statistics
 from converter import lines
 from converter.faces import family, role, MATHS_ONLY
+from converter.geometry import centre_x
 
 PIECES = set("⎛⎜⎝⎞⎟⎠⎡⎢⎣⎤⎥⎦⎧⎨⎩⎫⎬⎭⎪")
 OPERATORS = set("=+−-×÷/()[]·∙⋅.,:<>≤≥≈±∝→←⇒")
@@ -28,10 +29,6 @@ _STYLE = json.load(open(os.path.join(os.path.dirname(__file__), "..", "mathjax_s
 SCRIPT = _STYLE["script"]   # MathJax's script share of a formula's size (fitted)
 NUMBER = _STYLE["number"]   # the papers' numbers are set at this share of the maths size (MathType: 11 pt in 12 pt)
 SCRIPT_KEEP = 0.015         # a formula whose scripts differ from SCRIPT by this much carries its own share (`ss`)
-
-
-def _centre_x(g):
-    return (g["bb"][0] + g["bb"][2]) / 2
 
 
 def segments(d):
@@ -65,7 +62,7 @@ def constructs(glyphs, drawings, size):
     out = []
     for i, d in sorted(_bars(drawings), key=lambda t: t[1]["r"][2] - t[1]["r"][0]):
         x0, y, x1 = d["r"][0], (d["r"][1] + d["r"][3]) / 2, d["r"][2]
-        inside = [g for g in horiz if x0 - 0.5 <= _centre_x(g) <= x1 + 0.5]
+        inside = [g for g in horiz if x0 - 0.5 <= centre_x(g) <= x1 + 0.5]
         above = [g for g in inside if 0 < y - g["y"] <= NUM * max(g["sz"], size) and g["bb"][3] <= y + 1.0]
         below = [g for g in inside if 0 < g["y"] - y <= DEN * max(g["sz"], size) and g["bb"][1] >= y - 1.0]
         before = [g for g in horiz if g["c"] == "√" and abs(g["bb"][2] - x0) <= 0.3 * g["sz"] and g["bb"][1] - 2 <= y <= g["bb"][3]]
@@ -87,7 +84,7 @@ def constructs(glyphs, drawings, size):
         elif below and before:                                    # a radical: √ glyph and vinculum
             out.append({"glyphs": before + below, "drawings": [i], "axis": None})
     for idx, bar, sign in radicals(drawings):             # roots drawn as one shape with their vinculum
-        body = [g for g in horiz if bar[0] - 0.5 <= _centre_x(g) <= bar[2] + 0.5 and bar[1] < (g["bb"][1] + g["bb"][3]) / 2 <= sign[3] + 1]
+        body = [g for g in horiz if bar[0] - 0.5 <= centre_x(g) <= bar[2] + 0.5 and bar[1] < (g["bb"][1] + g["bb"][3]) / 2 <= sign[3] + 1]
         em = max((g["sz"] for g in body), default=0.0)
         snug = bool(body) and min(g["y"] - bar[1] for g in body) <= 1.6 * em and sign[2] - sign[0] <= 1.5 * em \
             and sign[3] >= max(g["y"] for g in body) - 0.2 * em                 # the sign reaches the radicand's foot
@@ -102,7 +99,7 @@ def constructs(glyphs, drawings, size):
         if right is not None:
             used.add(id(right))
         xr = right[0]["bb"][2] if right else left[0]["bb"][2]
-        mid = [g for g in horiz if left[0]["bb"][2] - 0.5 <= _centre_x(g) <= xr and top - 1 <= (g["bb"][1] + g["bb"][3]) / 2 <= bot + 1
+        mid = [g for g in horiz if left[0]["bb"][2] - 0.5 <= centre_x(g) <= xr and top - 1 <= (g["bb"][1] + g["bb"][3]) / 2 <= bot + 1
                and g["c"] not in PIECES]
         out.append({"glyphs": left + (right or []) + mid, "drawings": [], "axis": (top + bot) / 2})
     for right in rights:

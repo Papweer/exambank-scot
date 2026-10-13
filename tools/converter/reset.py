@@ -23,6 +23,7 @@ from converter import layout
 from converter.faces import family
 from converter.profile import profile
 from converter.sections import style_of
+from converter.geometry import object_box
 
 SIZE = 11.0
 MODERN = "modern_2026_paper"   # the modern papers' spacing, for the Imprint papers
@@ -164,7 +165,7 @@ def _text(o, style, k, room, report=None, rooms=()):
     if _label(o):
         o["paras"] = [{kk: v for kk, v in p.items() if not (kk == "align" and v == "j")} for p in o["paras"]]
         w1 = max((p["x"] + p["width"] for p in layout.place_runs(o, style)), default=0.0)
-        printed = min(_OLDW.get(id(o), o.get("w", 0.0)), _box(o)[2] - _box(o)[0])  # (what it printed: its box may
+        printed = min(_OLDW.get(id(o), o.get("w", 0.0)), object_box(o)[2] - object_box(o)[0])  # (what it printed: its box may
         fit = max(room, printed)                                                     # run to its cell's edge)
         if w1 > fit + 0.5 and w1 > 0 and fit > 0:
             _shrink(o, style, fit, w1)
@@ -227,11 +228,6 @@ def _lines_top(o, style):
 
 # ---- objects ----------------------------------------------------------------------------------------------------
 
-def _box(o):
-    f = o.get("from")
-    return list(f) if f else [o["x"], o["y"], o["x"] + o.get("w", 0.0), o["y"] + o.get("h", 0.0)]
-
-
 def _overlap_x(a, b, tol=0.5):
     return a[0] < b[2] + tol and b[0] < a[2] + tol
 
@@ -249,12 +245,12 @@ def _obstacles(piece):
         if id(o) in inked:
             continue
         if o["t"] == "group" and o.get("_ink") and not o.get("_pics"):    # a figure by its strokes (two braces
-            b = _box(o)                                                     # in one drawing stop only the lines
+            b = object_box(o)                                                     # in one drawing stop only the lines
             out += [(o, [b[0] + ox + r[0], b[1] + oy + r[1], b[0] + ox + r[2], b[1] + oy + r[3]]) for r in o["_ink"]]
             inked |= {id(c) for c in o["children"] if c["t"] == "img"}     # beside each)
             continue
         if o["t"] in ("text", "slot", "group", "img"):
-            b = _box(o)
+            b = object_box(o)
             out.append((o, [b[0] + ox, b[1] + oy, b[2] + ox, b[3] + oy]))
     return out, at
 
@@ -263,7 +259,7 @@ def _room(o, obstacles, at, right, rules=()):
     """the room a text object has, in the piece's frame: to the nearest object right of it on its lines (in a table
     cell or not), to the next column rule (a marking row's), or to `right` (its cell's or the frame's edge)"""
     ox, oy = at.get(id(o), (0.0, 0.0))
-    b0 = _box(o)
+    b0 = object_box(o)
     right_printed = min(b0[2], b0[0] + _OLDW[id(o)]) if id(o) in _OLDW else b0[2]   # (what it printed, not its box)
     b = [b0[0] + ox, b0[1] + oy, right_printed + ox, b0[3] + oy]
     stops = [p[0] for q, p in obstacles if q is not o and p[0] >= b[2] - STOP_TOL and p[0] > b[0] + 1.0
@@ -277,7 +273,7 @@ def _line_rooms(o, obstacles, at, old_style):
     longest line runs on under it) -> [room or None]; the lines' printed ends are the model's in the printed style,
     scaled to the printed box (an old scheme's Times is narrower than the site's face)"""
     ox, oy = at.get(id(o), (0.0, 0.0))
-    b0 = _box(o)
+    b0 = object_box(o)
     placed = layout.place_runs(o, old_style)
     widest = max((p["x"] + p["width"] for p in placed), default=0.0)
     if widest <= 0:
@@ -338,7 +334,7 @@ def _compact(objs, heights, was, style, anchors):
     object level with a line of a text beside it goes with that line (anchors: id -> (text object, line index)).
     Slots are placed last and are nobody's neighbour above; anchored texts are placed in reading order, after their
     anchor (always to their left)"""
-    order = sorted(objs, key=lambda o: (_box(o)[1], _box(o)[0]))
+    order = sorted(objs, key=lambda o: (object_box(o)[1], object_box(o)[0]))
     new_y, done = {}, []
     def along(o):
         t, line = anchors[id(o)]
@@ -347,9 +343,9 @@ def _compact(objs, heights, was, style, anchors):
     for o in order:
         if o["t"] == "slot" and id(o) in anchors and id(anchors[id(o)][0]) not in new_y:
             continue                                      # (its line is placed later: the slot goes at the end)
-        b = _box(o)
-        above = [p for p in done if _box(p)[3] <= b[1] + ABOVE_TOL and _box(p)[1] < b[1] - ABOVE_TOL
-                 and _overlap_x(_box(p), b)]              # (lines printed a little into each other count)
+        b = object_box(o)
+        above = [p for p in done if object_box(p)[3] <= b[1] + ABOVE_TOL and object_box(p)[1] < b[1] - ABOVE_TOL
+                 and _overlap_x(object_box(p), b)]              # (lines printed a little into each other count)
         gapped = max(new_y[id(p)] + heights[id(p)] + (o["y"] - was[id(p)]) for p in above) if above else o["y"]
         if id(o) in anchors and id(anchors[id(o)][0]) in new_y:
             new_y[id(o)] = max(along(o), gapped) if above else along(o)   # (with its line, never into what is above)
@@ -366,7 +362,7 @@ def _compact(objs, heights, was, style, anchors):
 def _was(objs, old_style):
     """each object's bottom as printed: a text's as the layout model sets it in the printed style, else its box's
     (from its printed top: one moved since, into its row, has moved)"""
-    return {id(o): _box(o)[3] if o["t"] != "text" else _box(o)[1] + _height(o, old_style) for o in objs}
+    return {id(o): object_box(o)[3] if o["t"] != "text" else object_box(o)[1] + _height(o, old_style) for o in objs}
 
 
 LEVEL = 2.0          # pt: a text whose top is this close to a line's top of the text on its left stands on that line
@@ -379,22 +375,22 @@ def _slot_lines(objs):
     out = {}
     texts = [o for o in objs if o["t"] == "text"]
     for s in (o for o in objs if o["t"] in ("slot", "text")):
-        sb = _box(s)
+        sb = object_box(s)
         if s["t"] == "slot":
             cy = (sb[1] + sb[3]) / 2
-            owner = [t for t in texts if _box(t)[1] - 1.0 <= cy <= _box(t)[3] + 1.0
-                     and _box(t)[1] <= sb[1] + LEVEL]       # (a line at or above it, not a text starting below it)
+            owner = [t for t in texts if object_box(t)[1] - 1.0 <= cy <= object_box(t)[3] + 1.0
+                     and object_box(t)[1] <= sb[1] + LEVEL]       # (a line at or above it, not a text starting below it)
             if not owner:
                 continue
-            t = min(owner, key=lambda t: min(abs(_box(t)[0] - sb[2]), abs(_box(t)[2] - sb[0])))
+            t = min(owner, key=lambda t: min(abs(object_box(t)[0] - sb[2]), abs(object_box(t)[2] - sb[0])))
         else:
-            left = [t for t in texts if t is not s and _box(t)[2] <= sb[0] + 1.0
-                    and any(abs(_box(t)[1] + top - sb[1]) <= LEVEL for top in _lines_top_old(t))]
+            left = [t for t in texts if t is not s and object_box(t)[2] <= sb[0] + 1.0
+                    and any(abs(object_box(t)[1] + top - sb[1]) <= LEVEL for top in _lines_top_old(t))]
             if not left:
                 continue
-            t = max(left, key=lambda t: _box(t)[2])
+            t = max(left, key=lambda t: object_box(t)[2])
         tops = _lines_top_old(t)
-        rel = sb[1] - _box(t)[1]
+        rel = sb[1] - object_box(t)[1]
         line = max((n for n, top in enumerate(tops) if top <= rel + 2.0), default=0)
         last = line == len(tops) - 1 and len(tops) > 1  # (a multi-line text's last line stays its last)
         s["_dy"] = rel - tops[line] if tops else 0.0
@@ -422,7 +418,7 @@ def _piece(piece, old_style, style, k, report):
     slots_of = _slot_lines(objs)
     heights, was = {}, _was(objs, old_style)
     for o in objs:
-        b = _box(o)
+        b = object_box(o)
         if o["t"] == "text":
             if _text(o, style, k, _room(o, obstacles, at, piece["w"], piece.get("rules", ())), report,
                      _line_rooms(o, obstacles, at, old_style)):
@@ -435,7 +431,7 @@ def _piece(piece, old_style, style, k, report):
             heights[id(o)] = b[3] - b[1]
         else:
             heights[id(o)] = (b[3] - b[1]) * (k if o["t"] == "slot" else 1.0)
-    bottom0 = max((_box(o)[3] for o in objs), default=0.0)
+    bottom0 = max((object_box(o)[3] for o in objs), default=0.0)
     _compact(objs, heights, was, style, {sid: (t, len(_lines_top(t, style)) - 1 if line < 0 else line)
                                     for sid, (t, line) in slots_of.items()})
     for o in objs:
@@ -458,14 +454,14 @@ def _table(t, old_style, style, k, report, obstacles, at):
         slots_of = _slot_lines(kids)
         heights, was = {}, _was(kids, old_style)
         for o in kids:
-            b = _box(o)
+            b = object_box(o)
             if o["t"] == "text":
                 if _text(o, style, k, _room(o, obstacles, at, w), report, _line_rooms(o, obstacles, at, old_style)):
                     report["rebroken"].append(o.get("id"))
                 heights[id(o)] = _height(o, style)
             else:
                 heights[id(o)] = (b[3] - b[1]) * (k if o["t"] == "slot" else 1.0)
-        before = max((_box(o)[3] for o in kids), default=0.0)
+        before = max((object_box(o)[3] for o in kids), default=0.0)
         _compact(kids, heights, was, style, {sid: (o, len(_lines_top(o, style)) - 1 if line < 0 else line)
                                         for sid, (o, line) in slots_of.items()})
         for o in kids:
@@ -488,13 +484,13 @@ def _overlaps(objs, heights, report, style, was):
     """objects overlapping after re-setting that did not before, each measured by what it prints (a text's depth as
     the model sets it in the printed style, as compaction keeps it: was)"""
     def printed(o):
-        b = _box(o)
+        b = object_box(o)
         bottom = max(b[3], was.get(id(o), b[3]))
         return [b[0], b[1], b[0] + min(b[2] - b[0], _OLDW.get(id(o), b[2] - b[0])), bottom] if o["t"] == "text" else b
     boxes = []
     for o in objs:
         if o["t"] == "group" and o.get("_ink") and not o.get("_pics"):     # a figure by its strokes
-            f = _box(o)
+            f = object_box(o)
             boxes += [(o, [f[0] + r[0], f[1] + r[1], f[0] + r[2], f[1] + r[3]],
                        [o["x"] + r[0], o["y"] + r[1], o["x"] + r[2], o["y"] + r[3]]) for r in o["_ink"]]
         else:

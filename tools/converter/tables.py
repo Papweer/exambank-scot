@@ -11,6 +11,7 @@ that belong to a formula (a fraction bar touches no column rule) are left out, a
 little text in it: a graph's, which stays with its figure (milestone 6).
 """
 import statistics
+from converter.geometry import centre_in
 
 TOUCH = 1.6          # pt: rules this close meet
 THIN = 2.5           # pt: a rule is no thicker
@@ -126,7 +127,7 @@ def grids(drawings, rect, exclude=(), words=()):
         if any(s0 < x0 - BEYOND or s1 > x1 + BEYOND for _, s0, s1 in H) or \
                 any(s0 < y0 - BEYOND or s1 > y1 + BEYOND for _, s0, s1 in V):
             continue                                         # lines running on past the frame: a diagram's
-        inside = sum(1 for b in words if x0 <= (b[0] + b[2]) / 2 <= x1 and y0 <= (b[1] + b[3]) / 2 <= y1)
+        inside = sum(1 for b in words if centre_in(b, [x0, y0, x1, y1]))
         if (len(xs) > GRAPH or len(ys) > GRAPH) and inside < (len(xs) - 1) * (len(ys) - 1) / 4:
             continue                                         # a graph's grid
         nr, nc = len(ys) - 1, len(xs) - 1

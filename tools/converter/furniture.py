@@ -15,6 +15,7 @@ from common import FOOTER_RE, load_words, footer_y, parse_source
 from converter import lines
 from converter.page import pages, kept, by_height, band
 from converter.profile import profile, ALONE
+from converter.geometry import centre_in
 
 BARCODE = re.compile(r"barcode|bc39|3of9", re.I)
 # fixed phrases, matched against a row's text without spaces (some PDFs set "[Turn over" without a space glyph)
@@ -185,8 +186,7 @@ def totals(src):
 
 def _glyphs_in(src, page, box, pad=0.5):
     """the printed glyphs whose centres lie in box (grown by pad), in page order"""
-    return [g for _, g in band(by_height(src, page)[0], box, pad) if not g["c"].isspace()
-            and box[0] - pad <= (g["bb"][0] + g["bb"][2]) / 2 <= box[2] + pad and box[1] - pad <= (g["bb"][1] + g["bb"][3]) / 2 <= box[3] + pad]
+    return [g for _, g in band(by_height(src, page)[0], box, pad) if not g["c"].isspace() and centre_in(g["bb"], box, pad)]
 
 
 def _piece_of(pieces, pno, box):

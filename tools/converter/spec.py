@@ -12,6 +12,7 @@ prints its label on its first child's line). Bands of the question's segments th
 running on from the page before (see _fill_gaps).
 """
 import glob, hashlib, os
+from converter.geometry import centre_in
 import catalogue
 from common import (CATALOGUE_DIR, INDEX_DIR, load_index, load_parts_index, load_ms_index, ms_of, is_mcq)
 
@@ -43,15 +44,10 @@ def distinct_ids():
     return _distinct
 
 
-def _inside(box, rect, pad=1.0):
-    cx, cy = (box[0] + box[2]) / 2, (box[1] + box[3]) / 2
-    return rect[0] - pad <= cx <= rect[2] + pad and rect[1] - pad <= cy <= rect[3] + pad
-
-
 def _attach(pieces, labels):
     for lab in labels:
         for p in pieces:
-            if any(r["page"] == lab["page"] and _inside(lab["box"], r["rect"]) for r in p["regions"]):
+            if any(r["page"] == lab["page"] and centre_in(lab["box"], r["rect"], 1.0) for r in p["regions"]):
                 p["labels"].append(lab)
                 break
 

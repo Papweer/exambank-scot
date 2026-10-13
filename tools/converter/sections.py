@@ -21,6 +21,7 @@ from converter.profile import profile, text as text_profile
 from converter.faces import family
 from converter.maths import formulas
 from converter.runs import runs as make_runs, UNDER_MIN
+from converter.geometry import centre_in
 
 STEP_TOL = 0.4          # pt: a line sits at the predicted baseline within this (the layout check allows 0.5)
 SPECIAL_SPACES = {"\u2006": 1 / 6, "\u2009": 1 / 8, "\u200a": 1 / 24}
@@ -28,11 +29,6 @@ SPECIAL_SPACES = {"\u2006": 1 / 6, "\u2009": 1 / 8, "\u200a": 1 / 24}
 # one of them (a word space only ever stretches; wider fixed spaces cannot be told from stretched word spaces)
 EDGE_TOL = 0.6          # pt: a justified line ends at the edge within this
 NEAR_EDGE = 4.0         # em: a section whose longest line ends this close to the column's edge was set to it
-
-
-def _centre_in(b, rect, pad=0.0):
-    cx, cy = (b[0] + b[2]) / 2, (b[1] + b[3]) / 2
-    return rect[0] - pad <= cx <= rect[2] + pad and rect[1] - pad <= cy <= rect[3] + pad
 
 
 MARKLIKE = re.compile(r"^\(?[0-9½¼¾]{1,3}\)?[•●+]?$")   # a mark beside a line ("1", "½", "(2)"): the line still stands
@@ -61,9 +57,9 @@ def _piece_items(spec, side, piece):
     for r in piece["regions"]:
         f = fu[r["page"]]
         by_glyph, by_drawing = by_height(src, r["page"])
-        gs = [g for _, g in band(by_glyph, r["rect"], 1.5) if _centre_in(g["bb"], r["rect"], 1.5) and g["n"] not in f["glyphs"]
-              and (r["page"], g["n"]) not in sl and not (g["c"].isspace() and not _centre_in(g["bb"], r["rect"]))]
-        ds = [(i, d) for i, d in band(by_drawing, r["rect"], 1.5) if _centre_in(d["r"], r["rect"], 1.5) and i not in f["drawings"]]
+        gs = [g for _, g in band(by_glyph, r["rect"], 1.5) if centre_in(g["bb"], r["rect"], 1.5) and g["n"] not in f["glyphs"]
+              and (r["page"], g["n"]) not in sl and not (g["c"].isspace() and not centre_in(g["bb"], r["rect"]))]
+        ds = [(i, d) for i, d in band(by_drawing, r["rect"], 1.5) if centre_in(d["r"], r["rect"], 1.5) and i not in f["drawings"]]
         out.append((r["page"], r["rect"], gs, ds))
     return out
 
