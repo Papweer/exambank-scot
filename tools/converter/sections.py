@@ -57,17 +57,25 @@ def piece_items(spec, side, piece):
     return _items[1][key]
 
 
+EDGE = 1.5           # pt: an item centred this close outside a region is its, when no other piece's region holds it
+
+
 def _piece_items(spec, side, piece):
     src = spec["paper"] if side == "paper" else spec["ms"]
     fu = furniture(src)
     sl = {(s["page"], n) for s in slots(spec) if s["doc"] == src for n in s["glyphs"]}
+    others = [(r["page"], r["rect"]) for p in (spec["pieces"] if side == "paper" else spec["ms_pieces"])
+              if p["key"] != piece["key"] for r in p["regions"]]
+    def ours(b, page, rect):                          # (a line a boundary cuts is one piece's: coverage counts the same)
+        return centre_in(b, rect) or (centre_in(b, rect, EDGE) and
+                                      not any(pg == page and centre_in(b, o) for pg, o in others))
     out = []
     for r in piece["regions"]:
         f = fu[r["page"]]
         by_glyph, by_drawing = by_height(src, r["page"])
-        gs = [g for _, g in band(by_glyph, r["rect"], 1.5) if centre_in(g["bb"], r["rect"], 1.5) and g["n"] not in f["glyphs"]
+        gs = [g for _, g in band(by_glyph, r["rect"], EDGE) if ours(g["bb"], r["page"], r["rect"]) and g["n"] not in f["glyphs"]
               and (r["page"], g["n"]) not in sl and not (g["c"].isspace() and not centre_in(g["bb"], r["rect"]))]
-        ds = [(i, d) for i, d in band(by_drawing, r["rect"], 1.5) if centre_in(d["r"], r["rect"], 1.5) and i not in f["drawings"]]
+        ds = [(i, d) for i, d in band(by_drawing, r["rect"], EDGE) if ours(d["r"], r["page"], r["rect"]) and i not in f["drawings"]]
         out.append((r["page"], r["rect"], gs, ds))
     return out
 

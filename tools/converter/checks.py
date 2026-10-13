@@ -21,8 +21,9 @@ from converter.slots import slots
 from converter import layout as model
 from converter.geometry import centre, point_in
 
+from converter.sections import EDGE  # (an item this close outside a region's edge, a table's top rule, still
+                                     # belongs to it: the pieces take their items by the same rule)
 SPLIT = 2.0        # pt of a drawing's box that must lie in each of two pieces for it to count as split
-EDGE = 1.5         # pt: an item this close outside a region's edge (a table's top rule) still belongs to it
 
 
 def _overlap(b, rect):
