@@ -58,14 +58,6 @@ function runSpan(run, x, baseline, sz, style, spacing) {
   return el;
 }
 
-function placeholder(ph, x, baseline) {
-  const el = document.createElement("span");
-  el.className = "ph";
-  Object.assign(el.style, { position: "absolute", left: `${x}px`, top: `${baseline - ph.h}px`, width: `${ph.w}px`,
-                            height: `${ph.h + ph.d}px` });
-  return el;
-}
-
 function formula(run, x, baseline, sz) {
   const m = mathsBox(run, sz);
   const el = document.createElement("span");
@@ -96,8 +88,7 @@ export function renderText(obj, style) {
   const st = { ...style, ...(obj.size ? { size: obj.size } : {}) };
   for (const line of place(obj, style)) {
     for (const p of line.runs) {
-      if (p.run.ph) box.appendChild(placeholder(p.run.ph, p.x, line.baseline));
-      else if ("tex" in p.run) box.appendChild(formula(p.run, p.x, line.baseline, size(p.run, st)));
+      if ("tex" in p.run) box.appendChild(formula(p.run, p.x, line.baseline, size(p.run, st)));
       else box.appendChild(runSpan(p.run, p.x, line.baseline, size(p.run, st), st, p.spacing));
     }
   }

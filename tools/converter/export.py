@@ -10,6 +10,18 @@ from common import COURSE_DIR
 from converter import assemble, layout, drawings, mathjax
 
 DEV_DIR = os.path.join(COURSE_DIR, "review", "site")
+READ = {"_fill", "_ph", "_check", "_far", "_reset"}   # the private keys something reads from an exported question (the
+                                                      # pages: a slot's printed text, a formula's printed box; the
+                                                      # review tools: figure checks, the re-setting report)
+
+
+def _public(x):
+    """a question as written: private keys (assembly's working: `_draw`, `_ink`, `_src`…) left out unless read"""
+    if isinstance(x, dict):
+        return {k: _public(v) for k, v in x.items() if not k.startswith("_") or k in READ}
+    if isinstance(x, list):
+        return [_public(v) for v in x]
+    return x
 
 
 def _jobs(q, jobs):
@@ -101,6 +113,6 @@ def write(qs, jobs):
         q["maths"] = maths_cache(q, typeset=False)
         path = os.path.join(DEV_DIR, "q", f"{q['id']}.json")
         with open(path, "w") as fh:
-            json.dump(q, fh, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+            json.dump(_public(q), fh, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
         paths.append(path)
     return paths
