@@ -40,4 +40,13 @@ Problems found and left for later, so they are not forgotten. Remove an entry wh
   "/" stay in the figure while MathJax draws them again (modern 2015 P2 Q12, 2017 P2 Q10, 2019 P2 Q11, 2022 P2 Q11;
   revised 2013 P1 Q24 and Q29, 2014 P1 Q32). Detected: the structure check reports the figure file's check
   (`"kept"`: other objects' lines left in it; `"lost"`: its own drawings removed with them). A fix would leave such
-  paths out of the SVG itself (matched by their boxes).
+  paths out of the SVG itself (matched by their boxes).- **Texts far from a figure taken as its labels (27 figures).** A figure's band runs up and down to the nearest body
+  text, and any text in it that is not body text becomes a label, up to 120 pt from the figure's drawings. Beyond
+  40 pt (`LABEL_FAR`) that catches stem sentences ("Switch S is closed.", old 2008 P1 Q24; revised 2012 P1 Q29,
+  2013 P1 Q30, old 2014 P1 Q26), multiple-choice values set in a column beside a circuit (revised 2013 P1 Q17's
+  "0 V" … "12 V", 2014 P1 Q16's "12 Ω" … "180 Ω") and scheme working (old 2007 P1 Q22 (d), 2011 P1 Q22 (b), 2012
+  P1 Q27 (b)(ii), revised 2014 P1 Q30 (a)(iii)'s "I = 480 A" and "(1)"); it also takes genuine labels set a little
+  apart ("not to scale", axis titles beside their tick numbers, "gamma source"), so distance alone cannot decide.
+  Detected: the figure's `_far` (the review page flags it). A fix: a far text joins only through other labels
+  (chained), never a full sentence or an option's value; it moves texts between objects, so the figures' review
+  verdicts reopen.

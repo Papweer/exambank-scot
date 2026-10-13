@@ -25,9 +25,9 @@ Profiled on the sample, every stage repeats the same work in its own process:
 
 ## How each step is verified
 
-- `python tools/convert.py --sample --stage …` (every tenth question), then `python tools/regress.py diff base
-  --sample`: stage reports, exported question files and figure-file digests compared with the snapshot `base`
-  (taken at 5b45e21, before any refactor). A refactor step must come out **identical**. Bugs found on the way are
+- `python tools/convert.py --sample --stage …` (every tenth question), then `python tools/regress.py diff full6
+  --sample`: stage reports, exported question files and figure-file digests compared with the latest snapshot (`base`
+  at 5b45e21 before any refactor; now `full6`, all 724 questions after Phase 5; the older ones deleted). A refactor step must come out **identical**. Bugs found on the way are
   fixed (the user, 2026-10-13: output may change where a fix is verified to be an improvement), each in a commit of
   its own: its differences are read one by one and each must be an improvement; the snapshot is then saved again.
 - `pytest tools/tests` and `node tests/layout.test.mjs` (seconds).
@@ -163,3 +163,13 @@ Expected (estimate): the full run from 11½ minutes to about 4.
 | 4.7 names and numbers: one name per idea (a scale `scale`, a formula's key `key` beside the piece's `piece`, a region's index `rno`; reset's `_short`/`_set_text`, scheme's `plain`); thresholds named or explained where used (maths `LEVEL`, `BAR_LENGTH`; tex `FULL`, `QUAD`, `SPACE`, `BAR_MAX` shared with maths; tables `EDGE`, `DIVIDES`; assemble `SIZE_TOL`); assemble's copies of scheme's `NUMBER` and text join gone; module docstrings up to date; `names.unresolved` (unused) removed | f9937bc, 407301e, fafcef0 | 8 s warm (40 s after a change to code the measures import) | identical |
 | 4.8 `converter_plan.md` (modules, drawing files, reports, a "Running" section) and the README (install line, converter usage) brought up to date | (this) | — | — |
 | Phase 4 full run (all six stages, 724 questions) | f5b8db3 | 2 min 58 s (the figure files remade: `drawings.py` had changed) | as before: layout 683, maths 4,241/4,241, coverage 724, re-setting 724, structure 709. Against `full0` (saved before the Phase 1 run: its 651 non-sample questions were the pre-refactor output) every question's text is identical; the rest is the two verified fixes: 4,211 orphaned figure files gone, four questions' fake junction figures gone (ids and frames shift with them), the exact figure check (6 known curve faults), and 30 changed figure files, each remade byte for byte by the old rule (25 with table rules redacted, 5 with junction specks too). New snapshot `full4`. Seen on the way: 2014 P1 Q30 (a)(iii)'s arrow now takes "A" and "(1)" as far labels (before, two fake figures took them; flagged `_far`) |
+| 5a `maths_model.run`: a NOT A FORMULA answer no longer leaves `ok` unbound and counts as settled (unit tests with the model stubbed); the maths review list ticks after each question | 5e3568c | — | no question output |
+| 5b latent bugs: script levels summed along the whole chain; a drawn radical's split vinculum removed; pseudo-glyph numbers unique per drawing; the footer fallback by `footer_y`'s rule | 534cff0 | full run 1 min 15 s | identical on all 724 (none fires in this course) |
+| 5d one overline test, one √-glyph test (0.4 em), one bracket stacking (a right brace's extenders stay with it) for maths and tex | b00b80e | — | 2025 P2 Q7's tall brace its own object at the printed brace (was a small `\}` glued to line 2); snapshot `full5` |
+| 5e one operator set (`symbols.BINARY`), one vertical-rule test (0.3 pt), one underline rule (`runs.underline_rules`: scripts count as what stands over a rule; a rule joined to other lines is a wire or an arrow, not an underline); every text noted before re-setting; fitted texts counted | c5aad14 | full run 1 min 14 s | 2017 P2 Q6's "E₀ - E₃" one formula; 2012 P1 Q31's "12 V" and 2008 P1 Q21's "30 m s⁻¹" labels no longer underlined; 2013 P1 Q30's underlines claimed; snapshot `full6`. Tried and dropped: a 0.5 pt rule test (split 2016 P2 Q4's "of travel"), underline pieces at one height only (lost revised 2013 P1 Q30's stepped underline), repeated furniture counted by segment (made 2026 P2 Q6's "Accept:" and marks slots furniture) |
+
+Left, with reasons: script levels stay two rules (lines.py's are relative to a text line, tex.py's to each part of a
+formula: a numerator has its own baseline); the two prose tests stay apart (one decides cuts, the other feeds the
+measured widest space every cut reads: merging moves it for every document with no fault to fix); the comparison
+stage's time limit waits on decision 2; texts far from a figure taken as its labels (27 figures, flagged `_far`) are
+in `known_issues.md`, since distance alone cannot tell them from genuine labels set apart.
