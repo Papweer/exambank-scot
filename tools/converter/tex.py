@@ -137,59 +137,25 @@ def prescripts(t):
 
 
 def _block(gs, ds, path, expect, size):
-    bars = sorted(_bars(ds), key=lambda d: d["r"][0] - d["r"][2])        # widest first
-    for bar in bars:
-        x0, y, x1 = bar["r"][0], (bar["r"][1] + bar["r"][3]) / 2, bar["r"][2]
-        inside = [g for g in gs if x0 - 0.5 <= centre_x(g) <= x1 + 0.5]
-        surd = [g for g in gs if g["c"] == "√" and abs(g["bb"][2] - x0) <= 0.4 * g["sz"] and g["bb"][1] - 2 <= y <= g["bb"][3]]
-        drawn = [ds[i] for i in drawn_surd(list(enumerate(ds)), bar)]
-        if bar.get("sign") and not surd:                      # its sign drawn with it
-            surd = [{"c": "√", "bb": bar["sign"], "y": None, "sz": size, "i": False}]
-        if drawn and not surd:                                # a √ drawn as line art: a pseudo-glyph for it
-            surd = [{"c": "√", "bb": [min(d["r"][0] for d in drawn), y, x0, max(d["r"][3] for d in drawn)], "y": None,
-                     "sz": size, "i": False}]
+    """a formula's part (glyphs, and its rules as drawings) -> its LaTeX: the widest bar first made a token (a root
+    with its vinculum, an overline, a fraction), then the rest with that token, until no bar is left (_line)"""
+    for bar in sorted(_bars(ds), key=lambda d: d["r"][0] - d["r"][2]):        # widest first
+        y = (bar["r"][1] + bar["r"][3]) / 2
+        inside = [g for g in gs if bar["r"][0] - 0.5 <= centre_x(g) <= bar["r"][2] + 0.5]
         rest_d = [d for d in ds if d is not bar]
-        within = lambda d, lo, hi: x0 - 0.5 <= (d["r"][0] + d["r"][2]) / 2 <= x1 + 0.5 and lo < (d["r"][1] + d["r"][3]) / 2 < hi
-        if surd:
-            bottom = max(g["bb"][3] for g in surd)
-            body = [g for g in inside if y < _cy(g) <= bottom + 1]
-            body_d = [d for d in rest_d if within(d, y, bottom + 1)]
-            for g in surd:
-                expect.append(("√", (path + "/rad").strip("/"), g["bb"][0], g["y"]))
-            tok = {"tok": r"\sqrt{" + _block(body, body_d, (path + "/rad").strip("/"), expect, size) + "}",
-                   "x0": min(g["bb"][0] for g in surd), "x1": x1}
-            used = {id(g) for g in body + surd}
-            used_d = {id(d) for d in body_d + drawn}
-        else:
-            num = [g for g in inside if _cy(g) < y]
-            den = [g for g in inside if _cy(g) > y]
+        made = _root(bar, y, gs, ds, inside, rest_d, path, expect, size)
+        if made is None:
+            num, den = [g for g in inside if _cy(g) < y], [g for g in inside if _cy(g) > y]
             if num and den:                                    # with the scripts of their last glyphs ("× 10³")
                 num = [g for g in with_scripts(num, gs, y, -1) if "tok" not in g and "tall" not in g]
                 den = [g for g in with_scripts(den, gs, y, 1) if "tok" not in g and "tall" not in g]
-            if not num and den:                                # an overline: \bar over one glyph, \overline over more
-                under = [g for g in den if 0.3 * g["sz"] <= g["y"] - y <= 1.0 * max(g["sz"], size) and lies_under(g, x0, x1)]
-                if not under or (x1 - x0) > max(g["bb"][2] for g in under) - min(g["bb"][0] for g in under) + 0.3 * size:
-                    continue                                   # no overline: longer than what is under it
-                inner = _line(list(under), path, expect, size)
-                tok = {"tok": (r"\bar{" if len(under) == 1 else r"\overline{") + inner + "}", "x0": x0, "x1": x1}
-                used, used_d = {id(g) for g in under}, set()
-                parts = under
-                boxes = [g["bb"] for g in parts] + [bar["r"]]
-                tok.update({"c": "", "sz": size, "y": y + 0.3 * size,
-                            "bb": [min(b[0] for b in boxes), min(b[1] for b in boxes), max(b[2] for b in boxes), max(b[3] for b in boxes)]})
-                rest = [g for g in gs if id(g) not in used]
-                return _block(rest + [tok], [d for d in rest_d], path, expect, size) if rest else tok["tok"]
-            if not num or not den:
-                continue
-            num_d = [d for d in rest_d if within(d, -1e9, y)]
-            den_d = [d for d in rest_d if within(d, y, 1e9)]
-            big = min(max(g["sz"] for g in num), max(g["sz"] for g in den)) >= 0.85 * size   # (each part's largest:
-                                                                                        # subscripts say nothing)
-            tn = _block(num, num_d, (path + "/num").strip("/"), expect, size)
-            td = _block(den, den_d, (path + "/den").strip("/"), expect, size)
-            tok = {"tok": (r"\dfrac{" if big else r"\frac{") + tn + "}{" + td + "}", "x0": x0, "x1": x1}
-            used = {id(g) for g in num + den}
-            used_d = {id(d) for d in num_d + den_d}
+            if not num and den:
+                made = _overline(bar, y, den, path, expect, size)
+            elif num and den:
+                made = _fraction(bar, y, num, den, rest_d, path, expect, size)
+        if made is None:
+            continue
+        tok, used, used_d = made
         parts = [g for g in gs if id(g) in used]
         boxes = [g["bb"] for g in parts] + [bar["r"]]
         tok.update({"c": "", "sz": size, "y": y + 0.3 * size,
@@ -198,6 +164,59 @@ def _block(gs, ds, path, expect, size):
         rest_ds = [d for d in rest_d if id(d) not in used_d]
         return _block(rest + [tok], rest_ds, path, expect, size) if rest else tok["tok"]
     return _line(gs, path, expect, size)
+
+
+def _within(d, x0, x1, lo, hi):
+    """a drawing's centre between x0 and x1 (0.5 pt either way) and strictly between lo and hi"""
+    return x0 - 0.5 <= (d["r"][0] + d["r"][2]) / 2 <= x1 + 0.5 and lo < (d["r"][1] + d["r"][3]) / 2 < hi
+
+
+def _root(bar, y, gs, ds, inside, rest_d, path, expect, size):
+    """a bar that is a root's vinculum (a √ glyph against its start, its sign drawn with it, or a √ drawn as line art)
+    -> (\\sqrt token, glyphs used, drawings used), or None"""
+    x0, x1 = bar["r"][0], bar["r"][2]
+    surd = [g for g in gs if g["c"] == "√" and abs(g["bb"][2] - x0) <= 0.4 * g["sz"] and g["bb"][1] - 2 <= y <= g["bb"][3]]
+    drawn = [ds[i] for i in drawn_surd(list(enumerate(ds)), bar)]
+    if bar.get("sign") and not surd:                      # its sign drawn with it
+        surd = [{"c": "√", "bb": bar["sign"], "y": None, "sz": size, "i": False}]
+    if drawn and not surd:                                # a √ drawn as line art: a pseudo-glyph for it
+        surd = [{"c": "√", "bb": [min(d["r"][0] for d in drawn), y, x0, max(d["r"][3] for d in drawn)], "y": None,
+                 "sz": size, "i": False}]
+    if not surd:
+        return None
+    bottom = max(g["bb"][3] for g in surd)
+    body = [g for g in inside if y < _cy(g) <= bottom + 1]
+    body_d = [d for d in rest_d if _within(d, x0, x1, y, bottom + 1)]
+    for g in surd:
+        expect.append(("√", (path + "/rad").strip("/"), g["bb"][0], g["y"]))
+    tok = {"tok": r"\sqrt{" + _block(body, body_d, (path + "/rad").strip("/"), expect, size) + "}",
+           "x0": min(g["bb"][0] for g in surd), "x1": x1}
+    return tok, {id(g) for g in body + surd}, {id(d) for d in body_d + drawn}
+
+
+def _overline(bar, y, den, path, expect, size):
+    """a bar over glyphs with nothing on it: \\bar over one glyph, \\overline over more -> (token, glyphs used,
+    no drawings), or None when the bar is longer than what is under it"""
+    x0, x1 = bar["r"][0], bar["r"][2]
+    under = [g for g in den if 0.3 * g["sz"] <= g["y"] - y <= 1.0 * max(g["sz"], size) and lies_under(g, x0, x1)]
+    if not under or (x1 - x0) > max(g["bb"][2] for g in under) - min(g["bb"][0] for g in under) + 0.3 * size:
+        return None
+    inner = _line(list(under), path, expect, size)
+    return {"tok": (r"\bar{" if len(under) == 1 else r"\overline{") + inner + "}", "x0": x0, "x1": x1}, \
+        {id(g) for g in under}, set()
+
+
+def _fraction(bar, y, num, den, rest_d, path, expect, size):
+    """a fraction: \\dfrac when both parts are at full size (each part's largest glyph: subscripts say nothing),
+    else \\frac -> (token, glyphs used, drawings used)"""
+    x0, x1 = bar["r"][0], bar["r"][2]
+    num_d = [d for d in rest_d if _within(d, x0, x1, -1e9, y)]
+    den_d = [d for d in rest_d if _within(d, x0, x1, y, 1e9)]
+    big = min(max(g["sz"] for g in num), max(g["sz"] for g in den)) >= 0.85 * size
+    tn = _block(num, num_d, (path + "/num").strip("/"), expect, size)
+    td = _block(den, den_d, (path + "/den").strip("/"), expect, size)
+    return {"tok": (r"\dfrac{" if big else r"\frac{") + tn + "}{" + td + "}", "x0": x0, "x1": x1}, \
+        {id(g) for g in num + den}, {id(d) for d in num_d + den_d}
 
 
 def _tall(gs):
