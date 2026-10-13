@@ -122,7 +122,8 @@ Expected (estimate): the full run from 11½ minutes to about 4.
   rows with spaces against segments without; the footer fallback (0.97 h against `footer_y`'s 0.97 h − 4); a
   radical's vinculum removed by identity misses split segments; script chains resolve two levels only.
 - **One rule where there are several**: script levels (lines, tex, maths: different thresholds), bracket stacking
-  (maths and tex), the four operator sets, "a vertical rule crosses this line" (three tests), "a prose line" (two),
+  (maths and tex), a √ glyph against a bar (maths 0.3 em, tex 0.4 em), the overline test (maths and tex), the four
+  operator sets, "a vertical rule crosses this line" (three tests), "a prose line" (two),
   the underline test (two); the re-setting context filled for every container (table cells lack the printed width
   today, option texts everything) and `fitted` texts reported.
 
@@ -158,3 +159,5 @@ Expected (estimate): the full run from 11½ minutes to about 4.
 | 4.4 assemble.py: `_piece` split (`_claims`, `_figure_files`, `_drawn_record`), its globals (`_items`, `_fig_count`, `_qid`) passed explicitly; no other module's private names used (`lines.axes`, `advance`, `space_gaps`, `runs.underlined`, `maths.lies_under`, `with_scripts`, `options.letter_ids`, `fonts.TEXT`, `TSPAN`) | ebf0d90 | — | identical |
 | 4.5 the text profile in `textprofile.py` (no import cycle between profile and furniture), the slots in `slots.py` (furniture.py keeps the per-document furniture and totals) | 1f861c0 | 7.6 s | identical |
 | 4.6 the long functions in named steps: `maths.formulas` (construct placeholders, glyph kinds, a formula's span, outlines), `tex._line` (levels kept locally, not written into the formula's glyphs; atoms; emission), `tex._block` (root, overline, fraction sharing one tail), `maths.constructs` (bars, drawn roots, tall brackets), `sections._build` (a line's step, adding it; each line's step predicted once, not per section tried) and the line records' marks-beside test (made for a line's first chunk only) | db52b21, 3d7e164, afb6295, 8a74014, (this) | 8.0 s | identical |
+| 4.7 names and numbers: one name per idea (a scale `scale`, a formula's key `key` beside the piece's `piece`, a region's index `rno`; reset's `_short`/`_set_text`, scheme's `plain`); thresholds named or explained where used (maths `LEVEL`, `BAR_LENGTH`; tex `FULL`, `QUAD`, `SPACE`, `BAR_MAX` shared with maths; tables `EDGE`, `DIVIDES`; assemble `SIZE_TOL`); assemble's copies of scheme's `NUMBER` and text join gone; module docstrings up to date; `names.unresolved` (unused) removed | f9937bc, 407301e, fafcef0 | 8 s warm (40 s after a change to code the measures import) | identical |
+| 4.8 `converter_plan.md` (modules, drawing files, reports, a "Running" section) and the README (install line, converter usage) brought up to date | (this) | — | — |

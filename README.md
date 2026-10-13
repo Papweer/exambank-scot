@@ -85,7 +85,7 @@ same knowledge point.
 
 ## Running the pipeline
 ```
-python -m venv .venv && .venv/bin/pip install pymupdf fonttools
+python -m venv .venv && .venv/bin/pip install pymupdf fonttools numpy pytest   # (pyflakes, vulture: optional lint)
 .venv/bin/python tools/words.py && .venv/bin/python tools/questions.py && .venv/bin/python tools/marking.py
 .venv/bin/python tools/parts.py && .venv/bin/python tools/dump.py
 .venv/bin/python tools/check.py                 # validates catalogue / formulas / parts_meta / variants
@@ -109,9 +109,12 @@ npm install && npx playwright install chromium   # once: the Node tools (pinned)
 npm run test:layout                              # the JavaScript layout model against the Python one, under a second
 npm test                                         # the current site in a headless browser, about a minute
 ```
-The converter (`docs/converter_plan.md`): `.venv/bin/python tools/convert.py --testset --stage S` with S one of
-`coverage`, `layout`, `compare`, `images`; `tools/serve.py` serves the development pages
-(`http://127.0.0.1:8770/tools/devsite/pieces.html?ids=…` after a `compare` or export run).
+The converter (`docs/converter_plan.md`, "Running"): `.venv/bin/python tools/convert.py --sample --stage all` runs
+every stage (coverage, layout, maths, reset, structure, questions) on every tenth question in seconds; `--testset`,
+`--all`, `--failed` or ids choose others, and `--stage` takes one stage or a list. Before and after a change,
+`tools/regress.py save|diff NAME --sample` shows what it changed. `tools/serve.py` serves the development pages
+(`http://127.0.0.1:8770/tools/devsite/review/questions.html`, `…/review/maths.html` after `--stage maths-review`).
+`--stage maths-model` sends failing formulas to a paid model: only with the maintainer's go-ahead.
 The site test walks every
 view (filters, practice, part selection, the builder's drags and options, booklets, PDF exports)
 and fails on any error or failed request; use it for larger changes, not every edit.

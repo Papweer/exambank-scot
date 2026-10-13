@@ -18,9 +18,9 @@ Reviewed on 2026-10-12 against the real PDFs (about 30 probes); the facts below 
 - **General rules only**: no code for one question. A wrong object that no rule can fix is a maintainer edit
   (`edited` in the content), not code.
 - **Deterministic**: the same inputs give byte-identical output, so a re-run shows only real changes in git.
-- **Fast enough to iterate**: the test set in under a minute, the whole course in under 30 minutes, any single
-  question on its own. (*Measured*: reading every page's glyphs, drawings and pictures takes 15 s for all 1,408
-  pages.)
+- **Fast enough to iterate**: the test set in under a minute, the whole course in minutes, any single question on its
+  own; it will run on many courses. (*Measured*, 2026-10-13: every stage of all 724 questions in 4 min from cold
+  caches, the 1/10 sample in 8 s warm; see "Running".)
 - **Not in this stage**: the site's pages, the editor, the maths model fallback (planned here, run only with the
   user's go-ahead), other courses (but nothing Physics-specific is hard-coded: per-document facts come from the
   profile, per-course ones from the course folder).
@@ -45,17 +45,29 @@ Reviewed on 2026-10-12 against the real PDFs (about 30 probes); the facts below 
 ## Code layout
 
 ```
-tools/convert.py                 command line: python tools/convert.py [ids…] [--testset] [--all] [--stage S] [--force]
+tools/convert.py                 command line: python tools/convert.py [ids…|--testset|--sample|--all|--failed]
+                                 [--stage S|S,T|all] [--limit s] [--force]; also the commands names, images, compare,
+                                 maths-model (paid: only with the user's go-ahead) and maths-review
+tools/regress.py                 snapshots of a run's output (reports, question files, figure digests) and the
+                                 differences from one: python tools/regress.py save|diff NAME [ids…|--sample|--all]
 tools/converter/                 the converter (a package; convert.py is only its command line)
   spec.py        a question's pieces and frames, label boxes, number box, scheme rows (from the indexes)
-  page.py        a page's raw material, read once and cached: glyphs, drawings, pictures
+  page.py        a page's raw material, read once and cached: glyphs, drawings, pictures; a page's items by height;
+                 `kept`, the per-document measures kept on disk
   names.py       naming glyphs the PDF cannot name (U+FFFD, control and private-use codes), from their outlines
-  profile.py     a document's measured typography
-  furniture.py   page furniture, fixed phrases, answer space, totals; numbers, labels and marks → slots
+  profile.py     a document's measured typography (body face and size, number edge, marks columns)
+  textprofile.py a document's measured text spacing (word space, widest space, line and paragraph steps, scripts,
+                 kerning, the column's right edge)
+  furniture.py   page furniture, fixed phrases, answer space, totals
+  slots.py       printed numbers, labels and marks → slots
+  geometry.py    the box tests the stages share
+  symbols.py     the Symbol encoding, bracket pieces, the canonical forms the checks compare
   lines.py       glyphs → baseline rows (scripts attached, rotated text by its own direction) → chunks → words
   faces.py       what each font is for (text, maths, Symbol, dingbats), by family
   maths.py       formulas: which glyphs and rules form one (fractions, roots drawn or set as √, tall brackets)
   tex.py         a formula's LaTeX, and where each of its glyphs must land in MathJax's structure
+  maths_model.py the maths fallback (stored answers, by hand and by the model) and the one choice of a formula's LaTeX
+  mathjax.py     MathJax for the converter: one node process per run, results kept on disk at size 1
   runs.py        chunks → runs (style, scripts, sizes, colour, symbols, decimal points, ligatures)
   tables.py      ruled grids → table objects (marking rows included)
   options.py     multiple-choice options → option groups; "which row" tables
@@ -63,13 +75,16 @@ tools/converter/                 the converter (a package; convert.py is only it
   sections.py    lines → text sections, paragraphs, soft and hard breaks, alignment
   layout.py      the layout model: the Python twin of site/js/core/layout.js
   reset.py       re-setting documents not set in Trebuchet 2010, as a transform checked by invariants
+  scheme.py      marking pieces → scheme rows
   assemble.py    objects → the question file: pieces, ids, `from` boxes, style, metadata, givens as runs
-  drawings.py    a figure's drawing files (SVG and PDF snippet), regenerated from the PDF on demand
+  drawings.py    a figure's drawing file (SVG, or PNG for a heavy figure) and its check, kept on disk
+  store.py       results kept on disk between runs (SQLite), each table stamped by the code and files that make it
   checks.py      the automatic checks
   compare.py     the comparison with the original
-  export.py      content → the site's question file (maths cache, drawing files); export_site.py reuses it
-  review.py      review data: what is cleared and why, approvals, golden files
-tools/mathcheck.mjs              MathJax 4 under Node: LaTeX → SVG, box and glyph list (JSON in, JSON out)
+  export.py      content → the development export (maths cache, drawing files); export_site.py will reuse it
+  review.py      review data: review images, the questions and maths lists, stage reports
+tools/mathcheck.mjs              MathJax 4 under Node: LaTeX → SVG, box and glyph list (JSON in, JSON out; --serve
+                                 keeps one process answering batch after batch)
 tools/shoot.mjs                  the comparison's screenshots: pieces.html in Playwright's Chromium, one PNG per piece
 tools/serve.py                   development server (localhost): the site, the dev pages, approvals and fixes
 tools/devsite/pieces.html        renders content questions piece by piece (the comparison's page)
@@ -390,11 +405,17 @@ export, site export) rather than kept in git, since they follow from the PDF and
   outside it removed (*measured*: without this, the SVG of a cropped page carries the whole page's remaining content,
   185 KB against 7 KB); other objects' line art crossing the box removed too (an underline, a formula's bar: 2007
   Q23's two braces, one drawing, spanned the bullets' underlines and fraction bars, which were drawn twice);
-- the cropbox set to the box; SVG written with `get_svg_image` (gzipped with mtime 0) for the screen, and a PDF
-  snippet with `show_pdf_page(clip=box)` saved with `tobytes(garbage=4, deflate=True, no_new_id=True)` (*measured*:
-  otherwise its bytes change on every run) for the site's PDF export;
-- checked: the drawings and pictures inside the box are the same before and after, and no text remains (so the files
-  never depend on the crop fonts). White text over a picture becomes text objects like any label.
+- the cropbox set to the box; SVG written with `get_svg_image`. (A PDF snippet for the site's PDF export, with
+  `show_pdf_page(clip=box)` saved with `tobytes(garbage=4, deflate=True, no_new_id=True)` so its bytes do not change
+  between runs, is left until that export is built.)
+- checked: the drawings and pictures inside the box are the same before and after, none of the figure's own drawings
+  went with another object's lines ("lost"), none of the other objects' lines is left in it ("kept"), and no text
+  remains (so the files never depend on the crop fonts). White text over a picture becomes text objects like any
+  label. PyMuPDF cannot redact some stroked curves: a formula's curve left in a figure fails the check and is listed
+  in `docs/known_issues.md`.
+- *Built*: a file and its check are kept on disk (`store.py`) by everything they are made from (the PDF's size and
+  time, the page, the box, the kind, the other objects' lines, `drawings.py`'s code, PyMuPDF's version); the export
+  writes a file only when its bytes change and removes files of figures a question no longer has.
 - *Built*: the text-free page is made once per page and reused by its figures. A figure of more than 5,000 drawings
   is a picture instead (`.png`, the text-free page rendered within the box at 4 px per pt): *measured*, 2023 P2 Q9's
   vending machine is 74,000 stroked dots on a page of 106,419 drawings, and its SVG was 30 MB and took 89 s.
@@ -406,13 +427,13 @@ are joined through a lookup by top and bottom) and ignores rules shorter than 2 
 
 ## Checks (`checks.py`)
 
-Each question gets a report (`courses/<course>/review/<id>.checks.json`):
+Each stage writes its report per question (`courses/<course>/review/<id>.<stage>.json`; stages coverage, layout,
+maths, reset, structure):
 - **Coverage**: every glyph and every drawing item and picture of the question's regions is accounted for exactly
   once: glyphs in an object, a slot or the removed furniture; drawing items in a figure, a table's rules, a maths
   construct, an underline or the furniture. Anything missing, doubled or unnamed is listed.
 - **Layout** (every document, before re-setting, under its own profile): the layout model's line starts, baselines
-  and widths against the original glyphs; beyond 0.5 pt flagged. Formulas count at their printed width until
-  milestone 4. Documents set in Trebuchet 2010 are measured with `sqa-font` (what the site draws) and compared line by
+  and widths against the original glyphs; beyond 0.5 pt flagged. Formulas count at their printed width. Documents set in Trebuchet 2010 are measured with `sqa-font` (what the site draws) and compared line by
   line; the others (re-set later) are compared word by word, with their own glyph advances, kerning and each line's
   tracking, since their word spacing varies within a line (old justification, Word's equation spacing). Accepted and
   counted, not flagged: lines InDesign set without kerning (some figure labels), and words whose letters overlap
@@ -426,13 +447,14 @@ Each question gets a report (`courses/<course>/review/<id>.checks.json`):
   TeX); outline characters fail (stage 4). *Measured* (milestone 4): 4,495 of the course's 4,517 formulas pass; of
   the 22 that fail, 4 are table headers read as fractions (milestone 5 claims table rules first), 6 hold characters
   drawn as outlines, the rest are nested MathType fractions and brackets read wrongly.
-- **Font coverage**: every character in a text run exists in `sqa-font`.
-- **Overlaps**: no object overlaps another, or a drawing's ink, unless it did in the original.
+- **Font coverage** (not built yet): every character in a text run exists in `sqa-font`.
+- **Overlaps**: no object overlaps another, or a drawing's ink, unless it did in the original (built as part of the
+  re-setting check, for the re-set documents).
 - **Structure**: options (five, keys A-E, the answer among them), tables (each cell's content inside its cell),
   slots (a number on the first piece, a label for every part, marks for every leaf part matching the classification,
   totals equal to the sum of their parts), parts (a piece for every part with text, a marking row for every leaf or
   an ancestor of it).
-- **Format**: the file validates against `tools/converter/format.schema.json`.
+- **Format** (not built yet): the file validates against `tools/converter/format.schema.json`.
 
 ## The comparison (`compare.py`)
 
@@ -573,6 +595,26 @@ whose box overlaps theirs by half or more (the rules' boxes move a little as the
 answers kept; 2 read by hand; 5 clusters marked as not formulas (four tables, a meter's scale labels). Every one of
 the course's 4,518 formulas now passes.
 
+## Running
+
+- **One process, one build**: `convert.py --stage all` runs every stage on each question in turn: the spec once, the
+  sections once (the checks that read them run before assembly, which changes them), one assembly, the re-setting
+  check on the assembled question, the structure check and the export on the same question, then one MathJax batch
+  for every formula and the question list. Every document loads once per run. A stage list (`layout,maths`) runs
+  just those.
+- **Kept on disk** (`courses/<course>/cache/convert/`, not in git), each stamped by what makes it so nothing kept is
+  ever stale: a document's pages, one file per page read when first asked for (stamped by the PDF, its own glyph
+  names and `page.VERSION`); its measures (profile, text profile, furniture, totals: stamped by the code they import,
+  found by reading the imports, and the files they read); MathJax's results at size 1, scaled exactly as
+  `mathcheck.mjs` scales them; figure files and their checks; the catalogue's distinct questions; the names table.
+- **Time limit**: each question has `--limit` seconds (60); past it the run fails, naming the question.
+- **Measured** (2026-10-13): the full run of all six stages from cold caches 4 min 3 s (11 min 25 s before the
+  refactor, 37 min before the first speed fixes); the 1/10 sample 8 s warm, 40 s after a change to code the measures
+  import.
+- **Checking a change**: `python tools/regress.py save NAME --sample` before, the change, the sample run, then
+  `python tools/regress.py diff NAME --sample`: a refactor must come out identical; a fix's differences are read one
+  by one.
+
 ## Tests
 
 - **Units** (pytest in `tools/tests/`; pytest added to the virtual environment): rows and scripts (rotated text
@@ -581,8 +623,8 @@ the course's 4,518 formulas now passes.
   answer tables, option splitting, totals, re-setting invariants.
 - **Layout fixtures** shared with Node (`tests/layout.test.mjs`).
 - **The test set**: every check on all 30 questions and their marking rows; the golden files once they exist.
-- **Runs**: after fixes, a 1/10 sample of the bank (every tenth question) through every stage, compared with the last
-  full run, before any full run. Each question has `--limit` seconds (60): past it the run fails, naming the
+- **Runs**: after fixes, a 1/10 sample of the bank (every tenth question, `--sample`) through every stage, compared
+  with a snapshot (`tools/regress.py`), before any full run. Each question has `--limit` seconds (60): past it the run fails, naming the
   question (2023 P2 Q9's 74,000 strokes once took ten minutes in a quadratic loop, unnoticed in a full run).
 - **Determinism**: the test set converted in two separate processes (Python's set order changes between processes),
   then the bytes compared; the code sorts wherever order matters. pymupdf, fonttools, MathJax and Playwright's
