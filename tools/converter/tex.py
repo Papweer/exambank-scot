@@ -13,7 +13,8 @@ Italic letters are variables; upright letters are \\mathrm (units, labels, funct
 font's) is \\mathrm{λ}; a gap of a word space between two operands keeps a space, a wider one \\quad.
 """
 import re, statistics, unicodedata
-from converter.maths import FUNCTIONS, BAR_MAX, drawn_surd, lies_under, with_scripts, segments, radicals
+from converter.maths import FUNCTIONS, BAR_MAX, BRACKET, drawn_surd, with_scripts, segments, radicals, stacks, \
+    bracket_of, surd_before, overlined
 from converter.symbols import canon as _canon
 from converter.geometry import centre_x
 
@@ -25,8 +26,6 @@ SYMBOL_TEX = {"×": r"\times", "→": r"\rightarrow", "←": r"\leftarrow", "≈
               "∘": r"\circ", "⊗": r"\otimes", "⊙": r"\odot", "↑": r"\uparrow", "↓": r"\downarrow", "∠": r"\angle",
               "…": r"\ldots", "≡": r"\equiv", "∂": r"\partial", "∇": r"\nabla", "|": r"\vert", "\\": r"\backslash"}
 BINARY = set("=+−-×÷±∓≈→←≤≥∝⇒≠≡<>∼")
-BRACKET = {"⎛": "(", "⎜": "(", "⎝": "(", "⎞": ")", "⎟": ")", "⎠": ")", "⎡": "[", "⎢": "[", "⎣": "[", "⎤": "]",
-           "⎥": "]", "⎦": "]", "⎧": "{", "⎨": "{", "⎩": "{", "⎫": "}", "⎬": "}", "⎭": "}", "⎪": None}
 LEFT, RIGHT = {"(": r"\left(", "[": r"\left[", "{": r"\left\{"}, {")": r"\right)", "]": r"\right]", "}": r"\right\}"}
 TIGHT = 0.08           # em: a dash closer than this to both its neighbours joins them ("s–t"): no binary spacing
 FULL = 0.85            # share of the formula's size: a glyph this big or bigger is set at full size (not a script's)
@@ -178,7 +177,7 @@ def _root(bar, y, gs, ds, inside, rest_d, path, expect, size):
     """a bar that is a root's vinculum (a √ glyph against its start, its sign drawn with it, or a √ drawn as line art)
     -> (\\sqrt token, glyphs used, drawings used), or None"""
     x0, x1 = bar["r"][0], bar["r"][2]
-    surd = [g for g in gs if g["c"] == "√" and abs(g["bb"][2] - x0) <= 0.4 * g["sz"] and g["bb"][1] - 2 <= y <= g["bb"][3]]
+    surd = surd_before(gs, x0, y)
     drawn = [ds[i] for i in drawn_surd(list(enumerate(ds)), bar)]
     if bar.get("sign") and not surd:                      # its sign drawn with it
         surd = [{"c": "√", "bb": bar["sign"], "y": None, "sz": size, "i": False}]
@@ -201,8 +200,8 @@ def _overline(bar, y, den, path, expect, size):
     """a bar over glyphs with nothing on it: \\bar over one glyph, \\overline over more -> (token, glyphs used,
     no drawings), or None when the bar is longer than what is under it"""
     x0, x1 = bar["r"][0], bar["r"][2]
-    under = [g for g in den if 0.3 * g["sz"] <= g["y"] - y <= 1.0 * max(g["sz"], size) and lies_under(g, x0, x1)]
-    if not under or (x1 - x0) > max(g["bb"][2] for g in under) - min(g["bb"][0] for g in under) + 0.3 * size:
+    under = overlined(den, x0, x1, y, size)
+    if not under:
         return None
     inner = _line(list(under), path, expect, size)
     return {"tok": (r"\bar{" if len(under) == 1 else r"\overline{") + inner + "}", "x0": x0, "x1": x1}, \
@@ -226,13 +225,8 @@ def _tall(gs):
     """bracket pieces stacked at one x -> one bracket pseudo-glyph each"""
     pieces = [g for g in gs if "tok" not in g and g["c"] in BRACKET]
     rest = [g for g in gs if "tok" in g or g["c"] not in BRACKET]
-    stacks = []
-    for g in sorted(pieces, key=lambda g: (g["bb"][1], g["bb"][0])):   # top down: each piece continues the one above it
-        st = next((s for s in stacks if abs(s[0]["bb"][0] - g["bb"][0]) < 1.5
-                   and -1.5 * g["sz"] < g["bb"][1] - s[-1]["bb"][3] < g["sz"]), None)
-        (st.append(g) if st is not None else stacks.append([g]))
-    for st in stacks:
-        kind = next((BRACKET[g["c"]] for g in st if BRACKET[g["c"]]), None)
+    for st in stacks(pieces):
+        kind = bracket_of(st)
         if kind:
             rest.append({"tall": kind, "x0": st[0]["bb"][0], "x1": st[0]["bb"][2]})
     return rest

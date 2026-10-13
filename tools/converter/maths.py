@@ -18,13 +18,16 @@ from converter import lines
 from converter.faces import family, role, MATHS_ONLY
 from converter.geometry import centre_x
 
-PIECES = set("⎛⎜⎝⎞⎟⎠⎡⎢⎣⎤⎥⎦⎧⎨⎩⎫⎬⎭⎪")
+BRACKET = {"⎛": "(", "⎜": "(", "⎝": "(", "⎞": ")", "⎟": ")", "⎠": ")", "⎡": "[", "⎢": "[", "⎣": "[", "⎤": "]",
+           "⎥": "]", "⎦": "]", "⎧": "{", "⎨": "{", "⎩": "{", "⎫": "}", "⎬": "}", "⎭": "}", "⎪": None}
+PIECES = set(BRACKET)  # a tall bracket's pieces, each with the bracket it builds (a brace's extender ⎪: either side)
 OPERATORS = set("=+−-×÷/()[]·∙⋅.,:<>≤≥≈±∝→←⇒")
 FORMULA = re.compile(r"^[\wα-ωΑ-Ω]+([=+−\-×/()]+[\wα-ωΑ-Ω()]*)+$")
 BAR_MAX = 1.5          # pt: a fraction bar or vinculum is no thicker
 NUM = 1.1              # em: a numerator's baseline sits within this above its bar; a denominator's within 1.5 em under
 DEN = 1.5
 LEVEL = 0.6            # pt: a stroke whose ends differ this little in height is level (a bar, a vinculum)
+SURD_GAP = 0.4         # em: a √ glyph whose right edge is this close to a bar's start is the bar's radical sign
 BAR_LENGTH = (2.0, 250.0)   # pt: a bar is at least this long (shorter: a dot, a tick) and no longer (a rule across
                             # the column)
 PLACEHOLDER = "￼"
@@ -76,16 +79,14 @@ def _on_bars(horiz, drawings, size):
         inside = [g for g in horiz if x0 - 0.5 <= centre_x(g) <= x1 + 0.5]
         above = [g for g in inside if 0 < y - g["y"] <= NUM * max(g["sz"], size) and g["bb"][3] <= y + 1.0]
         below = [g for g in inside if 0 < g["y"] - y <= DEN * max(g["sz"], size) and g["bb"][1] >= y - 1.0]
-        before = [g for g in horiz if g["c"] == "√" and abs(g["bb"][2] - x0) <= 0.3 * g["sz"] and g["bb"][1] - 2 <= y <= g["bb"][3]]
-        drawn = drawn_surd(drawings, d)                           # (before: a √ glyph ending where the bar starts)
+        before = surd_before(horiz, x0, y)
+        drawn = drawn_surd(drawings, d)
         if below and drawn and any(g["c"].isalnum() for g in below):   # a radical sign drawn as line art (what is
             out.append({"glyphs": below, "drawings": [i] + drawn, "axis": None})   # above it is another structure's)
             continue
-        # an overline: glyphs right under it (their baselines 0.3 to 1 em down), nothing just above, and the bar
-        # no longer than they are
-        under = [g for g in inside if 0.3 * g["sz"] <= g["y"] - y <= 1.0 * max(g["sz"], size) and lies_under(g, x0, x1)]
-        over_it = [g for g in inside if 0 < y - g["y"] <= 1.2 * max(g["sz"], size)]
-        if under and not over_it and not before and (x1 - x0) <= max(g["bb"][2] for g in under) - min(g["bb"][0] for g in under) + 0.3 * size:
+        under = overlined(inside, x0, x1, y, size)
+        over_it = [g for g in inside if 0 < y - g["y"] <= 1.2 * max(g["sz"], size)]   # (an overline has nothing on it)
+        if under and not over_it and not before:
             out.append({"glyphs": under, "drawings": [i], "axis": None, "segs": {i: d["r"]}})     # an overline (v̄)
             continue
         ea, eb = (_extent(above, horiz) if above else None), (_extent(below, horiz) if below else None)
@@ -96,6 +97,20 @@ def _on_bars(horiz, drawings, size):
         elif below and before:                                    # a radical: √ glyph and vinculum
             out.append({"glyphs": before + below, "drawings": [i], "axis": None})
     return out
+
+
+def surd_before(glyphs, x0, y):
+    """the √ glyphs set against a bar that starts at x0 (at height y): its radical sign, set as a character"""
+    return [g for g in glyphs if g["c"] == "√" and abs(g["bb"][2] - x0) <= SURD_GAP * g["sz"] and g["bb"][1] - 2 <= y <= g["bb"][3]]
+
+
+def overlined(glyphs, x0, x1, y, size):
+    """the glyphs a bar from x0 to x1 (at height y) is an overline of: right under it (their baselines 0.3 to 1 em
+    down), and the bar no longer than they are; [] when it is no overline"""
+    under = [g for g in glyphs if 0.3 * g["sz"] <= g["y"] - y <= 1.0 * max(g["sz"], size) and lies_under(g, x0, x1)]
+    if not under or (x1 - x0) > max(g["bb"][2] for g in under) - min(g["bb"][0] for g in under) + 0.3 * size:
+        return []
+    return under
 
 
 def _drawn_roots(horiz, drawings):
@@ -116,7 +131,9 @@ def _tall_brackets(horiz):
     """tall brackets: pieces stacked at one x, a left one paired with the right one level with it, and what they
     enclose"""
     out = []
-    lefts, rights = _stacks([g for g in horiz if g["c"] in PIECES])
+    sts = sorted(stacks([g for g in horiz if g["c"] in PIECES]), key=lambda st: st[0]["bb"][0])
+    lefts = [st for st in sts if _opens(st)]
+    rights = [st for st in sts if not _opens(st)]
     used = set()
     for left in lefts:
         top, bot = min(g["bb"][1] for g in left), max(g["bb"][3] for g in left)
@@ -316,17 +333,24 @@ def _extent(part, horiz):
     return lo, hi
 
 
-def _stacks(pieces):
-    """bracket pieces grouped into vertical stacks: ([left stacks], [right stacks]), each sorted by x"""
-    out = {"l": [], "r": []}
-    for g in sorted(pieces, key=lambda g: (g["bb"][1], g["bb"][0])):   # top down: each piece continues the one above it
-        side = "l" if g["c"] in "⎛⎜⎝⎡⎢⎣⎧⎨⎩⎪" else "r"
-        st = next((s for s in out[side] if abs(s[0]["bb"][0] - g["bb"][0]) < 1.5
+def stacks(pieces):
+    """bracket pieces stacked into tall brackets, top down: a piece continues the stack whose first piece stands at
+    its x (1.5 pt) and whose foot it starts at (from 1.5 em above it to 0.5 em below) -> [[piece]]"""
+    out = []
+    for g in sorted(pieces, key=lambda g: (g["bb"][1], g["bb"][0])):
+        st = next((s for s in out if abs(s[0]["bb"][0] - g["bb"][0]) < 1.5
                    and -1.5 * g["sz"] < g["bb"][1] - max(h["bb"][3] for h in s) < 0.5 * g["sz"]), None)
-        (st.append(g) if st is not None else out[side].append([g]))
-    for side in out:
-        out[side].sort(key=lambda st: st[0]["bb"][0])
-    return out["l"], out["r"]
+        (st.append(g) if st is not None else out.append([g]))
+    return out
+
+
+def bracket_of(stack):
+    """the bracket a stack of pieces builds ("(", "]", "{"…), or None (extenders alone)"""
+    return next((BRACKET[g["c"]] for g in stack if BRACKET[g["c"]]), None)
+
+
+def _opens(stack):
+    return bracket_of(stack) in ("(", "[", "{", None)          # (extenders alone: as the left ones were taken)
 
 
 def _overlap_v(stack, top, bot):

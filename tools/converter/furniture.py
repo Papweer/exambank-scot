@@ -73,8 +73,9 @@ def furniture(src):
     for pno, pg in enumerate(pgs):
         rs = [r for r in lines.rows(pg["glyphs"]) if lines.text(r).strip()]
         page_rows.append(rs)
-        for k in {_row_key(r) for r in rs}:
-            seen_rows[k] += 1
+        for k in {_row_key(r) for r in rs}:               # whole rows: a segment is repeated furniture only when it is
+            seen_rows[k] += 1                             # all of its row (a mark "1" or "Accept:" recurs at one place
+                                                          # on many pages and is content)
         for t in {_compact(lines.text(r)) for r in rs if lines.box(r)[1] < BANDS[0] * pg["h"]}:
             seen_top[t] += 1                              # a running heading may sit a line higher or lower
         for k in {(round(d["r"][0]), round(d["r"][1]), round(d["r"][2]), round(d["r"][3])) for d in pg["drawings"]}:
