@@ -14,7 +14,7 @@ stroke (colours or None), w (line width), items (["l", x0, y0, x1, y1], ["re", x
 A picture: r (box), xref, digest, px ([width, height] in pixels).
 Coordinates are PDF points rounded to 0.01.
 """
-import gzip, hashlib, json, os
+import functools, glob, gzip, hashlib, json, os, pickle
 import pymupdf
 from common import COURSE_DIR, pdf_path
 from converter import names
@@ -226,6 +226,53 @@ def pages(src):
         gz.write(json.dumps({"stamp": stamp, "pages": out}, ensure_ascii=False, separators=(",", ":")).encode())
     _mem[src] = out
     return out
+
+
+_code = []
+
+
+def _code_stamp():
+    """the converter's source, hashed: a measure kept on disk is made again whenever the code that made it changes"""
+    if not _code:
+        here = os.path.dirname(os.path.abspath(__file__))
+        h = hashlib.sha1()
+        for path in sorted(glob.glob(os.path.join(here, "*.py")) + [os.path.join(here, "..", "common.py")]):
+            h.update(open(path, "rb").read())
+        _code.append(h.hexdigest())
+    return _code[0]
+
+
+def kept(kind):
+    """a document's measure (its profile, text profile, furniture: seconds each, wanted by every stage's process)
+    kept in memory and on disk beside its pages, made again when the PDF, its words or the converter's code change"""
+    def wrap(fn):
+        mem = {}
+        @functools.wraps(fn)
+        def get(src):
+            if src in mem:
+                return mem[src]
+            from common import CACHE_DIR as WORDS_DIR
+            words = os.path.join(WORDS_DIR, src + ".json")
+            stamp = _stamp(pdf_path(src)) + _code_stamp() + str(int(os.path.getmtime(words)) if os.path.exists(words) else 0)
+            path = os.path.join(CACHE_DIR, f"{src}.{kind}.pkl.gz")
+            try:
+                with gzip.open(path, "rb") as fh:
+                    have, data = pickle.load(fh)
+                if have == stamp:
+                    mem[src] = data
+                    return data
+            except (OSError, EOFError, pickle.UnpicklingError, ValueError):
+                pass
+            data = fn(src)
+            os.makedirs(CACHE_DIR, exist_ok=True)
+            tmp = f"{path}.{os.getpid()}"
+            with gzip.GzipFile(tmp, "wb", mtime=0) as fh:
+                pickle.dump((stamp, data), fh)
+            os.replace(tmp, path)                          # (whole or not at all: stages may run side by side)
+            mem[src] = data
+            return data
+        return get
+    return wrap
 
 
 def in_rect(box, rect, pad=0.0):

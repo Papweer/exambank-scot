@@ -146,8 +146,10 @@ hash and a cache version, not in git) and the final files; a stage's result can 
 
 ### 2. Page, names and profile (`page.py`, `names.py`, `profile.py`; archived `typeset/glyphs.py`, `typeset/profile.py`)
 
-`page.py` reads each page once and caches it. `profile.py` measures each document from all its pages, so no later
-stage carries a fixed size or gap:
+`page.py` reads each page once and caches it. A document's derived measures (its profile, text profile and
+furniture: seconds each) are kept on disk beside its pages too (`page.kept`), made again whenever the PDF, its words or
+any converter source file changes: every stage runs in its own process, and a sample of the bank touches every
+document. `profile.py` measures each document from all its pages, so no later stage carries a fixed size or gap:
 - body face and size, and which faces are in the maths role (Times, Symbol, MT Extra, Cambria Math, MathType's
   `F<n>`, "TimesNewRoman,Italic"),
 - the line step: *measured*, InDesign leads each line by 1.2 × the largest size on it (13.2 pt for 11 pt lines,
@@ -579,6 +581,9 @@ the course's 4,518 formulas now passes.
   answer tables, option splitting, totals, re-setting invariants.
 - **Layout fixtures** shared with Node (`tests/layout.test.mjs`).
 - **The test set**: every check on all 30 questions and their marking rows; the golden files once they exist.
+- **Runs**: after fixes, a 1/10 sample of the bank (every tenth question) through every stage, compared with the last
+  full run, before any full run. Each question has `--limit` seconds (60): past it the run fails, naming the
+  question (2023 P2 Q9's 74,000 strokes once took ten minutes in a quadratic loop, unnoticed in a full run).
 - **Determinism**: the test set converted in two separate processes (Python's set order changes between processes),
   then the bytes compared; the code sorts wherever order matters. pymupdf, fonttools, MathJax and Playwright's
   Chromium are pinned, since the golden files depend on them.

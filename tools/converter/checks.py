@@ -417,7 +417,9 @@ def reset(spec):
     characters in order, no objects overlap that did not, the pieces stay in their order -> {"ok", "bad", "rebroken",
     "shrunk"}"""
     from converter import assemble
-    q0, q1 = assemble.question(spec["id"], resetting=False), assemble.question(spec["id"])
+    import copy
+    q0 = assemble.question(spec["id"], resetting=False)
+    q1 = assemble.re_set(copy.deepcopy(q0))                 # (built once: re-setting is its last step)
     bad = []
     chars = lambda o: re.sub(r"\s", "", "".join(r.get("s", "") or r.get("tex", "") or "" for p in o.get("paras", [])
                                                 for r in p["runs"]))

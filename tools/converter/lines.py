@@ -273,6 +273,10 @@ def chunks(line, widest, vrules=(), space=None):
         alike = sum(abs(x - med) <= UNIFORM for x in gaps)   # numbers, a scale's, is not prose)
         if alike >= 0.6 * len(gaps) and max(gaps) <= min(2 * med + UNIFORM, PROSE_MAX):
             widest = max(widest, max(gaps) + MISSING)
+    if vrules:                                            # (only rules crossing this line can cut it)
+        lo = min(g["y"] - g["sz"] * 0.5 for g in line)
+        hi = max(g["y"] for g in line)
+        vrules = [v for v in vrules if v[1] <= hi and v[3] >= lo]
     out, cur, end = [], [], None
     for g in line:
         if g["c"].isspace():

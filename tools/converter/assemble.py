@@ -177,6 +177,9 @@ def _underline_rules(gs, ds):
     return out
 
 
+INK_MAX = 100        # strokes: a figure drawn with more stops text by its box (a diagram, not a brace)
+
+
 def strokes(d):
     """a drawing's boxes, one per run of joined path items (one drawing can hold two braces far apart)"""
     out, cur, end = [], None, None
@@ -200,13 +203,18 @@ def _table_rules(ds, rect, page_w):
     same height spread across the page (the table's column rules), and the horizontal rules that end on them; never a
     figure's (2007 Q22 (d): the column rules and the bottom border, clustered with a small diagram, made one figure
     across the whole table)"""
-    vs = [d["r"] for i, d in ds if d["k"] == "v" and d["r"][3] - d["r"][1] >= 20.0]
-    same = lambda a, b: abs(a[1] - b[1]) <= 1.0 and abs(a[3] - b[3]) <= 1.0
-    table = [r for r in vs if r[1] < rect[1] - 2.0 or r[3] > rect[3] + 2.0
-             or (lambda group: len(group) >= 3 and max(g[0] for g in group) - min(g[0] for g in group) >= 0.4 * page_w)(
-                 [q for q in vs if same(q, r)])]
-    ends = {y for r in table for y in (r[1], r[3])}
-    out = {i for i, d in ds if d["k"] == "v" and d["r"] in table}
+    vs = [(i, d["r"]) for i, d in ds if d["k"] == "v" and d["r"][3] - d["r"][1] >= 20.0]
+    by_height = {}                                        # rules of one height (top and bottom within 1 pt)
+    for i, r in vs:
+        by_height.setdefault((round(r[1]), round(r[3])), []).append(r)
+    def spread(r):
+        group = [q for dy0 in (-1, 0, 1) for dy1 in (-1, 0, 1)
+                 for q in by_height.get((round(r[1]) + dy0, round(r[3]) + dy1), ())
+                 if abs(q[1] - r[1]) <= 1.0 and abs(q[3] - r[3]) <= 1.0]
+        return len(group) >= 3 and max(g[0] for g in group) - min(g[0] for g in group) >= 0.4 * page_w
+    table = {i for i, r in vs if r[1] < rect[1] - 2.0 or r[3] > rect[3] + 2.0 or spread(r)}
+    ends = {y for i, r in vs if i in table for y in (r[1], r[3])}
+    out = set(table)
     out |= {i for i, d in ds if d["k"] == "h" and any(abs((d["r"][1] + d["r"][3]) / 2 - y) <= 1.5 for y in ends)}
     return out
 
@@ -264,9 +272,12 @@ def _piece(side, src, piece, secs, sls, style, qnum=None, mcq=False):
         for f in figs:
             _fig_count[0] += 1
             f["_src"] = {"doc": src, "page": page}
-            f["_ink"] = [[R(r[0] - f["x"]), R(r[1] - f["y"]), R(r[2] - f["x"]), R(r[3] - f["y"])]
-                         for i, d in ds if i in set(f["_draw"]) for r in strokes(d)]   # (from its frame's corner)
-            own, (x0, y0, x1, y1) = set(f["_draw"]), f["_box"]                   # other objects' lines in its box
+            own, (x0, y0, x1, y1) = set(f["_draw"]), f["_box"]
+            ink = [r for i, d in ds if i in own for r in strokes(d)] if len(own) <= INK_MAX else []
+            if 0 < len(ink) <= INK_MAX:                                           # (from its frame's corner; a
+                f["_ink"] = [[R(r[0] - f["x"]), R(r[1] - f["y"]), R(r[2] - f["x"]), R(r[3] - f["y"])] for r in ink]
+                                                                                  # drawing of thousands: its box)
+                                                                                  # other objects' lines in its box:
             f["_others"] = [d["r"] for i, d in ds if i not in own and d["r"][0] <= x1 + 1 and d["r"][2] >= x0 - 1
                             and d["r"][1] <= y1 + 1 and d["r"][3] >= y0 - 1]     # (an underline, a formula's bar):
                                                                                   # not drawn by the figure
@@ -291,12 +302,17 @@ def _piece(side, src, piece, secs, sls, style, qnum=None, mcq=False):
     return {"w": R(w or 0.0), "h": R(bottom), "source": source, "objects": objects, "_drawn": drawn}
 
 
+_entries = {}
+
+
 def question(qid, resetting=True):
     sp = make_spec(qid)
     _fig_count[0], _qid[0] = 0, qid
     secs = sections(sp)
     sls = slots(sp)
-    entry = next((e for e in catalogue.load() if e["id"] == qid), {})
+    if not _entries:                                      # (the catalogue read once a process, not once a question)
+        _entries.update({e["id"]: e for e in catalogue.load()})
+    entry = _entries.get(qid, {})
     out = {"format": 1, "course": COURSE, "id": qid, "origin": "official",
            "source": {"paper": sp["paper"], "ms": sp["ms"], "section": f"p{sp['part']}", "q": sp["q"]},
            "type": sp["type"], "marks": entry.get("marks"),
@@ -344,9 +360,13 @@ def question(qid, resetting=True):
         for piece in out[key].values():
             number(piece["objects"])
     scheme.rows(out)                                      # marking pieces -> rows (the renderer draws the table)
-    if resetting:                                         # (the documents not in Trebuchet 2010)
-        out["_reset"] = {side: reset.reset(out, side) for side in ("paper", "ms")}
-    return out
+    return re_set(out) if resetting else out
+
+
+def re_set(q):
+    """the question re-set (reset.py), in place: the documents not in Trebuchet 2010"""
+    q["_reset"] = {side: reset.reset(q, side) for side in ("paper", "ms")}
+    return q
 
 
 def objects(piece):

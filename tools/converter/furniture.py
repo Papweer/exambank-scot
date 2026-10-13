@@ -13,7 +13,7 @@ import re
 from collections import Counter, defaultdict
 from common import FOOTER_RE, load_words, footer_y, parse_source
 from converter import lines
-from converter.page import pages
+from converter.page import pages, kept
 from converter.profile import profile, ALONE
 
 BARCODE = re.compile(r"barcode|bc39|3of9", re.I)
@@ -66,6 +66,7 @@ def _compact(t):
 _cache = {}
 
 
+@kept("furniture")
 def furniture(src):
     if src in _cache:
         return _cache[src]
@@ -202,8 +203,19 @@ def _piece_of(pieces, pno, box):
     return None
 
 
+_slots = [None, None]   # (the spec, its slots): asked for once per piece, computed once per question
+
+
 def slots(spec):
     """the question's slots on the question paper and in its marking rows"""
+    if _slots[0] is spec:
+        return _slots[1]
+    out = _slots_of(spec)
+    _slots[:] = [spec, out]
+    return out
+
+
+def _slots_of(spec):
     out = []
     paper, ms = spec["paper"], spec["ms"]
     pgs = pages(paper)

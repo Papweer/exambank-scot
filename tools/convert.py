@@ -4,6 +4,7 @@
   --failed: only the questions whose last saved report for that stage failed (rerun what failed, not everything)
   Progress (questions done, elapsed, about how long is left) goes to stderr and to courses/<course>/review/progress.txt:
       watch -n 5 cat courses/higher-physics/review/progress.txt
+  --limit S: a run fails when one question takes longer than this (QUESTION_LIMIT s): a stuck question is a bug
 
 Stages so far (milestone 1):
   names      build the course's glyph-name table (cached; --force rebuilds it)
@@ -20,21 +21,41 @@ Stages so far (milestone 1):
   questions  the development export of the questions and the list tools/devsite/review/questions.html shows (each whole
              question beside its original)
 """
-import argparse, json, os, sys, time
+import argparse, json, os, signal, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import COURSE_DIR
 from converter import names, spec, checks, review, compare
 
 
+QUESTION_LIMIT = 60     # s: no question takes this long (the slowest, 2023 P2 Q9's 74,000 strokes, ~15 s)
+
+
+class QuestionTimeout(BaseException):
+    """one question ran past the limit (a BaseException: no `except Exception` on the way swallows it)"""
+
+
 class Progress:
     """one line per question done: the stage, n/total, elapsed and about how long is left (from the pace so far), to
-    stderr and to review/progress.txt (the last line only, for watching a long run)"""
+    stderr and to review/progress.txt (the last line only, for watching a long run). Each question has `limit` seconds:
+    past that the run fails, naming it (ids: the questions in the order they are done)"""
     PATH = os.path.join(COURSE_DIR, "review", "progress.txt")
+    limit = QUESTION_LIMIT
 
-    def __init__(self, stage, total):
-        self.stage, self.total, self.done, self.t0 = stage, total, 0, time.time()
+    def __init__(self, stage, total, ids=None):
+        self.stage, self.total, self.done, self.t0, self.ids = stage, total, 0, time.time(), ids
+        signal.signal(signal.SIGALRM, self._late)
+        signal.alarm(self.limit)
+
+    def _late(self, *_):
+        late = self.ids[self.done] if self.ids and self.done < len(self.ids) else "the next step"
+        raise QuestionTimeout(f"{self.stage}: {late} took over {self.limit} s (the run stops: find what is slow)")
+
+    def hold(self):
+        """no limit for a step that is not one question's (a stage's last MathJax batch over every formula)"""
+        signal.alarm(0)
 
     def __call__(self, qid=""):
+        signal.alarm(self.limit if self.done + 1 < self.total else 0)
         self.done += 1
         el = time.time() - self.t0
         left = el / self.done * (self.total - self.done)
@@ -73,7 +94,7 @@ def question_ids(args):
 def run_coverage(ids):
     bad = 0
     totals = {"lost": 0, "doubled": 0, "split": 0, "unnamed": 0, "outside": 0}
-    tick = Progress("coverage", len(ids))
+    tick = Progress("coverage", len(ids), ids)
     for qid in ids:
         r = checks.coverage(spec.spec(qid))
         review.save_report(qid, "coverage", r)
@@ -95,7 +116,7 @@ def run_coverage(ids):
 
 def run_layout(ids):
     bad, n_lines, n_bad = 0, 0, 0
-    tick = Progress("layout", len(ids))
+    tick = Progress("layout", len(ids), ids)
     for qid in ids:
         r = checks.layout(spec.spec(qid))
         review.save_report(qid, "layout", r)
@@ -110,7 +131,7 @@ def run_layout(ids):
 
 
 def run_compare(ids):
-    reports = compare.run(ids, Progress("compare", len(ids)))
+    reports = compare.run(ids, Progress("compare", len(ids), ids))
     tot = {"objects": 0, "cleared": 0, "words": 0, "words_cleared": 0}
     for qid, rep in reports.items():
         review.save_report(qid, "compare", rep)
@@ -131,7 +152,7 @@ def run_compare(ids):
 
 def run_maths(ids):
     bad, n, n_bad = 0, 0, 0
-    tick = Progress("maths", len(ids))
+    tick = Progress("maths", len(ids), ids)
     for qid in ids:
         r = checks.maths(spec.spec(qid))
         review.save_report(qid, "maths", r)
@@ -152,7 +173,9 @@ def main():
     ap.add_argument("--failed", action="store_true")
     ap.add_argument("--stage", default="coverage", choices=["names", "coverage", "images", "layout", "compare", "maths", "maths-model", "maths-review", "structure", "reset", "questions"])
     ap.add_argument("--force", action="store_true")
+    ap.add_argument("--limit", type=int, default=QUESTION_LIMIT)
     args = ap.parse_args()
+    Progress.limit = args.limit
     t = time.time()
     if args.stage == "names":
         table = names.build(force=args.force)
@@ -173,7 +196,7 @@ def main():
         bad = run_maths(ids)
     elif args.stage == "structure":
         bad = 0
-        tick = Progress("structure", len(ids))
+        tick = Progress("structure", len(ids), ids)
         for qid in ids:
             r = checks.structure(spec.spec(qid))
             review.save_report(qid, "structure", r)
@@ -183,7 +206,7 @@ def main():
         print(f"\n{len(ids) - bad}/{len(ids)} questions pass the structure check")
     elif args.stage == "reset":
         bad, n_rb, n_sh = 0, 0, 0
-        tick = Progress("reset", len(ids))
+        tick = Progress("reset", len(ids), ids)
         for qid in ids:
             r = checks.reset(spec.spec(qid))
             review.save_report(qid, "reset", r)
@@ -195,13 +218,13 @@ def main():
               f"{n_sh} labels set smaller")
     elif args.stage == "questions":
         from converter import export
-        export.dev(ids, Progress("questions", len(ids) + 1))
+        export.dev(ids, Progress("questions", len(ids) + 1, ids))
         n = review.question_list(ids)
         print(f"{n} questions listed; open http://127.0.0.1:8770/tools/devsite/review/questions.html "
               f"(with .venv/bin/python tools/serve.py running)")
         bad = 0
     elif args.stage == "maths-review":
-        items = review.maths_list(ids, Progress("maths-review", len(ids) + 1))
+        items = review.maths_list(ids, Progress("maths-review", len(ids) + 1, ids))
         print(f"{len(items)} formulas listed; open http://127.0.0.1:8770/tools/devsite/review/maths.html "
               f"(with .venv/bin/python tools/serve.py running)")
         bad = 0

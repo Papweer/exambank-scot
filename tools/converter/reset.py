@@ -132,15 +132,25 @@ SHRINK_MIN = 0.6     # a label is set no smaller than this share of its size
 FIT = 1.10           # a paragraph up to this much wider than its room is set smaller rather than re-broken
 
 
+def _step(o, style):
+    """a text's line pitch as the model sets it (its first line's)"""
+    placed = layout.place_runs(o, style)
+    return layout.step([p["run"] for p in placed[0]["runs"]], _own(o, style)) if placed else 0.0
+
+
 def _shrink(o, style, w0, w1):
-    """every run set smaller so the text's width w1 becomes w0 (not below SHRINK_MIN); lines kept as far apart as
-    they were (2007 Q24 (c): a paragraph's last line, printed under a brace, came up beside it)"""
+    """every run set smaller so the text's width w1 becomes w0 (not below SHRINK_MIN); its lines as far apart as
+    printed, so it takes the room it printed in (2007 Q24 (c): a paragraph's last line, printed under a brace, came
+    up beside it; 2011 Q22: a label pushed the next one off its diagram)"""
     f = max(SHRINK_MIN, w0 / w1)
-    o["lf"] = round(o.get("lf", style["lf"]) / f, 4)        # (a line's box too: what is under it stays put)
     for para in o["paras"]:
         for r in para["runs"]:
             if "s" in r or "tex" in r:
                 r["size"] = round(layout.size(r, style) * f, 2)
+    o.pop("lf", None)
+    now = _step(o, style)
+    if id(o) in _STEP and now > 0:
+        o["lf"] = round(style["lf"] * _STEP[id(o)] / now, 4)
 
 
 def _label(o):
@@ -290,6 +300,7 @@ def _labels(group, style, k, report, old_style):
     (widths are what each label printed, not its box, which may run on past its text)"""
     texts = [c for c in group["children"] if c["t"] == "text"]
     printed = {id(c): min(c.get("w", 0.0), _extent(c, old_style)) for c in texts}
+    _STEP.update({id(c): _step(c, old_style) for c in texts})
     for c in texts:
         _scale_runs(c, k)
         w0 = printed[id(c)]
@@ -393,6 +404,7 @@ def _slot_lines(objs, old_style):
 
 _OLD = {}
 _OLDW = {}           # a text's printed line extent (id -> pt), before re-setting
+_STEP = {}           # a text's printed line pitch (id -> pt): what one set smaller keeps
 
 
 def _lines_top_old(t, old_style):
@@ -406,6 +418,7 @@ def _piece(piece, old_style, style, k, report):
         if o["t"] == "text":
             _OLD[id(o)] = _lines_top(o, old_style)
             _OLDW[id(o)] = _extent(o, old_style)
+            _STEP[id(o)] = _step(o, old_style)
     slots_of = _slot_lines(objs, old_style)
     heights, was = {}, _was(objs, old_style)
     for o in objs:
@@ -441,6 +454,7 @@ def _table(t, old_style, style, k, report, obstacles, at):
         for o in kids:
             if o["t"] == "text":
                 _OLD[id(o)] = _lines_top(o, old_style)
+                _STEP[id(o)] = _step(o, old_style)
         slots_of = _slot_lines(kids, old_style)
         heights, was = {}, _was(kids, old_style)
         for o in kids:
@@ -552,6 +566,7 @@ def reset(q, side):
     new, k = target(src, old)
     _OLD.clear()
     _OLDW.clear()
+    _STEP.clear()
     if side == "paper" and family(profile(src)["body"]["font"] or "").startswith("imprint"):
         report["grid"] = _grid(q, key)                    # (before re-setting: the room to the right is measured after)
     for piece in q[key].values():

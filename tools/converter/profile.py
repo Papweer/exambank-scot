@@ -21,7 +21,7 @@ import numpy as np
 from collections import Counter, defaultdict
 from common import load_index, parse_source
 from converter import lines
-from converter.page import pages
+from converter.page import pages, kept
 
 DIGITS = re.compile(r"^\d{1,2}$")
 TOTAL = re.compile(r"^\(\d{1,2}\)$")
@@ -57,6 +57,7 @@ MS_NUMBER = re.compile(r"^\(?\d{1,2}\)?\s*[•●+]?$")   # a scheme's margin nu
 _cache = {}
 
 
+@kept("profile")
 def profile(src):
     if src in _cache:
         return _cache[src]
@@ -116,6 +117,7 @@ def _mode(values, step):
 _text_cache = {}
 
 
+@kept("text")
 def text(src):
     if src in _text_cache:
         return _text_cache[src]

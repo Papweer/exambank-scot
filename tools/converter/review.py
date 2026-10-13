@@ -146,9 +146,9 @@ def maths_list(ids, progress=None):
                             hand = maths_model._by_hand().get(k)
                             model = maths_model._store().get(k)
                             if hand is not None:
-                                how, t = "hand", hand.get("tex")
+                                how, t = "hand", texmod.prescripts(hand.get("tex") or "")
                             elif model and model.get("ok"):
-                                how, t = "model", model["tex"]
+                                how, t = "model", texmod.prescripts(model["tex"])
                             else:
                                 how, t = "rules", texmod.latex(ph, pages(src)[sec["page"]], size)[0]
                             name = hashlib.sha1(k.encode()).hexdigest()[:16] + f"-{MATHS_SCALE}.png"
@@ -164,6 +164,8 @@ def maths_list(ids, progress=None):
                                           "size": round(ph["size"], 2), "tex": t, "how": how, "rotated": "rot" in sec,
                                           **({"ss": ssc} if ssc else {}),
                                           "img": f"img/maths/{name}", "box": [round(b[2] - b[0] + 4, 2), round(b[3] - b[1] + 4, 2)]})
+    if progress and hasattr(progress, "hold"):
+        progress.hold()
     res = checks.typeset([{"id": str(n), "tex": it["tex"], "size": it["size"], **({"script": it["ss"]} if it.get("ss") else {})}
                           for n, it in enumerate(items) if it["tex"]])
     for n, it in enumerate(items):

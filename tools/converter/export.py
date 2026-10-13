@@ -67,6 +67,8 @@ def dev(ids, progress=None):
         qs.append(q)
         if progress:
             progress(qid)
+    if progress and hasattr(progress, "hold"):
+        progress.hold()
     _typeset(jobs)
     paths = []
     for q in qs:
