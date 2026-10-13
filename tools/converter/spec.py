@@ -116,12 +116,65 @@ def spec(qid):
 SNAP = 40.0          # pt: a marking row's boundary moves up to a table rule at most this far above it
 
 
+ROW_RULE = 0.4       # a row's rule spans this share of the page or more
+JOINTS = 0.8         # share of its span a row's rule draws: an old scheme rules each column apart, gaps at the joints
+
+
+def _row_rules(pg):
+    """the heights of a page's row rules: its horizontal rules at one height (to a point), together spanning ROW_RULE
+    of the page with gaps only at the column joints"""
+    groups = []
+    for d in sorted((d for d in pg["drawings"] if d["k"] == "h"), key=lambda d: d["r"][1] + d["r"][3]):
+        y = (d["r"][1] + d["r"][3]) / 2
+        if groups and y - groups[-1][0] <= 1.0:
+            groups[-1][1].append((d["r"][0], d["r"][2]))
+        else:
+            groups.append([y, [(d["r"][0], d["r"][2])]])
+    out = []
+    for y, spans in groups:
+        x0, x1 = min(a for a, _ in spans), max(b for _, b in spans)
+        drawn, end = 0.0, x0
+        for a, b in sorted(spans):
+            if b > end:
+                drawn += b - max(a, end)
+                end = b
+        if x1 - x0 >= ROW_RULE * pg["w"] and drawn >= JOINTS * (x1 - x0):
+            out.append(y)
+    return out
+
+
 def _snap_rows(pieces, ms):
-    """a boundary between two marking rows on a page moved up to the table's rule above it when text lies between
+    """a boundary between two marking rows on a page moved up to the table's rule above it when text starts between
     the rule and the boundary: the index puts a row's boundary just above its label, and a row whose first lines
-    stand above its label ("'s' or 'd' acceptable" over "(b)") would lose them to the row before"""
+    stand above its label ("'s' or 'd' acceptable" over "(b)"; a guidance line and the mark set a little higher than
+    the label, cut by the boundary) would lose them to the row before. A rule between the boundary and the lower
+    row's label is the rows' border already (the label set just under it, the boundary a little above it)."""
     if not pieces or not ms:
         return pieces
+    from converter.page import pages
+    pgs = pages(ms)
+    for p in pieces:                                      # (the index's regions are shared: copies changed)
+        p["regions"] = [{**r, "rect": list(r["rect"])} for r in p["regions"]]
+    regions = [(p, r) for p in pieces for r in p["regions"]]
+    for p1, r1 in regions:
+        for p2, r2 in regions:
+            if p1 is p2 or r1["page"] != r2["page"] or abs(r1["rect"][3] - r2["rect"][1]) > 0.5:
+                continue                                  # (two rows meeting: a row's own regions are one row)
+            y_b, pg = r2["rect"][1], pgs[r2["page"]]
+            ys = _row_rules(pg)
+            label = min((lab["box"] for lab in p2["labels"] if lab["page"] == r2["page"]
+                         and r2["rect"][1] - 2.0 <= lab["box"][1] <= r2["rect"][3]), key=lambda b: b[1], default=None)
+            below = label[1] + label[3] if label else y_b * 2 + 4.0      # (twice the label's centre)
+            if any(y_b - 2.0 <= y and 2 * y <= below for y in ys):
+                continue                                  # (a rule on the boundary or above the label: as ruled)
+            rules = [y for y in ys if max(y_b - SNAP, r1["rect"][1] + 2.0) < y < y_b]
+            y = max(rules, default=None)                  # the rule just above: the rows' border (a rule higher up
+            if y is not None and any(y < g["bb"][1] < y_b  # holds the upper row's own lines below it)
+                                     for g in pg["glyphs"] if not g["c"].isspace()):   # (text starting between)
+                y = round(y - 2.0, 2)                     # (just above it: the rule is the lower row's top border)
+                r1["rect"] = [r1["rect"][0], r1["rect"][1], r1["rect"][2], y]
+                r2["rect"] = [r2["rect"][0], y, r2["rect"][2], r2["rect"][3]]
+    return pieces
     from converter.page import pages
     pgs = pages(ms)
     for p in pieces:                                      # (the index's regions are shared: copies changed)
@@ -132,15 +185,14 @@ def _snap_rows(pieces, ms):
             if r1 is r2 or r1["page"] != r2["page"] or abs(r1["rect"][3] - r2["rect"][1]) > 0.5:
                 continue
             y_b, pg = r2["rect"][1], pgs[r2["page"]]
-            ys = [(d["r"][1] + d["r"][3]) / 2 for d in pg["drawings"]
-                  if d["k"] == "h" and d["r"][2] - d["r"][0] >= 0.4 * pg["w"]]   # (a row's rule: 40% of the page+)
+            ys = _row_rules(pg)
             if any(abs(y - y_b) <= 2.0 for y in ys):
                 continue                                  # (a rule on the boundary: the rows are as ruled)
-            rules = sorted(y for y in ys if max(y_b - SNAP, r1["rect"][1] + 2.0) < y < y_b)
-            for y in reversed(rules):                     # the lowest rule with text between it and the boundary
-                if any(y < (g["bb"][1] + g["bb"][3]) / 2 < y_b for g in pg["glyphs"] if not g["c"].isspace()):
-                    y = round(y - 2.0, 2)                 # (just above it: the rule is the lower row's top border)
-                    r1["rect"] = [r1["rect"][0], r1["rect"][1], r1["rect"][2], y]
-                    r2["rect"] = [r2["rect"][0], y, r2["rect"][2], r2["rect"][3]]
-                    break
+            rules = [y for y in ys if max(y_b - SNAP, r1["rect"][1] + 2.0) < y < y_b]
+            y = max(rules, default=None)                  # the rule just above: the rows' border (a rule higher up
+            if y is not None and any(y < g["bb"][1] < y_b  # holds the upper row's own lines below it)
+                                     for g in pg["glyphs"] if not g["c"].isspace()):   # (text starting between)
+                y = round(y - 2.0, 2)                     # (just above it: the rule is the lower row's top border)
+                r1["rect"] = [r1["rect"][0], r1["rect"][1], r1["rect"][2], y]
+                r2["rect"] = [r2["rect"][0], y, r2["rect"][2], r2["rect"][3]]
     return pieces
