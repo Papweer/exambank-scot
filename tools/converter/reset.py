@@ -268,14 +268,16 @@ def _obstacles(piece):
 
 def _room(o, st, obstacles, at, right, rules=()):
     """the room a text object has, in the piece's frame: to the nearest object right of it on its lines (in a table
-    cell or not), to the next column rule (a marking row's), or to `right` (its cell's or the frame's edge)"""
+    cell or not), to the next column rule beside it (a marking row's), or to `right` (its cell's or the frame's
+    edge)"""
     ox, oy = at.get(id(o), (0.0, 0.0))
     b0 = object_box(o)
     right_printed = min(b0[2], b0[0] + st.reach[id(o)]) if id(o) in st.reach else b0[2]   # (what it printed, not its box)
     b = [b0[0] + ox, b0[1] + oy, right_printed + ox, b0[3] + oy]
     stops = [p[0] for q, p in obstacles if q is not o and p[0] >= b[2] - STOP_TOL and p[0] > b[0] + 1.0
              and p[1] < b[3] - 1.0 and b[1] < p[3] - 1.0]
-    stops += [x - 2.0 for x in rules if x > b[0] + 1.0 and x >= b[2] - STOP_TOL]   # (a line stays in its column)
+    stops += [x - 2.0 for x, y0, y1 in rules if x > b[0] + 1.0 and x >= b[2] - STOP_TOL   # (a line stays in its
+              and y0 < b[3] - 1.0 and b[1] < y1 - 1.0]                                    # column, beside its rule)
     return min(stops + [right + ox]) - b[0] - 2.0
 
 

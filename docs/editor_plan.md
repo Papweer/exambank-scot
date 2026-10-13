@@ -63,9 +63,9 @@ This replaces the earlier plan to convert questions into reflowing text blocks, 
   columns' printed widths and roles, and its max mark. The renderer draws each question's scheme as one table: the
   grey header row (Question | the modern titles over the row's own columns: Expected response, Max mark, Additional
   guidance; an old scheme's outer-margin total untitled), then one row per marking piece in part order, the column
-  rules drawn under the body; the question column (three narrow columns) shows the number on the question's first
-  row, a part label on its part's first row and a sub-part label on each of its rows, with a sub-sub-part label under
-  it ("(i)" over "(A)"). Labels, rules and the header are never in the data. The printed layout is kept: the old
+  rules drawn under the body where the paper draws them; the question column (three narrow columns) shows the
+  number on the question's first row, a part label on its part's first row and a sub-part label on each of its rows,
+  with a sub-sub-part label under it ("(i)" over "(A)"). Labels, rules and the header are never in the data. The printed layout is kept: the old
   schemes keep their own columns (answer, notes, marks) under the modern titles (the user's choice); nothing is
   re-arranged to fit the modern papers' widths. (The header repeated on each new page matters only for the PDF
   export, later.)
@@ -220,7 +220,7 @@ is never content, only places where the builder puts it.
 - `pieces`: `stem` (the text before the first part, or the whole of a multiple-choice question) and one per part
   that prints text of its own, in `parts` order. `ms`: one marking piece per leaf part (`q` for a whole-question
   row), each `{"row": {"body": Frame, "cols": [{"role", "w"}], "marks": "2"}}` (a Frame is `{"w", "h", "objects"}`, the
-  body's also `rules`: its inner column rules' x);
+  body's also `rules`: its inner column rules as printed, `[x, y0, y1]` per stretch);
   multiple-choice questions have none, their `answer` is the scheme.
 
 **Local questions** add `"origin": "local"`, `created`, `modified` (ISO times) and, when copied from an official

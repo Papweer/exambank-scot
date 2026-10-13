@@ -88,8 +88,8 @@ export function renderScheme(q, opts = {}) {
       el.dataset.piece = key;                               // (what the review page marks in)
       box.appendChild(el);
     }
-    if (row.body.rules.length)                              // its column rules (the paper's, under what crosses them)
-      box.appendChild(renderRules(row.body.rules.map(x => [x, 0, x, h]), RULE, row.body.w, h));
+    if (row.body.rules.length)                              // its column rules where the paper draws them
+      box.appendChild(renderRules(row.body.rules.map(([x, y0, y1]) => [x, y0, x, y1]), RULE, row.body.w, h));
     td.appendChild(box);
     tr.appendChild(td);
     table.appendChild(tr);

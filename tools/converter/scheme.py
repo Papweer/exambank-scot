@@ -5,8 +5,9 @@
       The body (a Frame: {"w", "h", "objects", "rules"}) is everything right of the table's label columns, at its
       printed place (x from the first content column's left rule, y from the row's top), crossing columns where the
       paper does (a graph drawn across Expected response, Max mark and Additional guidance); `rules` are the inner
-      column rules' x in it, which a line of text keeps to when re-set. `cols` are the content columns' printed
-      widths and roles, for the header and the rules:
+      column rules as printed, [x, y0, y1] for each stretch (a table leaves a column's rule out beside a figure
+      drawn across it), which a line of text beside one keeps to when re-set. `cols` are the content columns'
+      printed widths and roles, for the header and the rules:
         labels     leading columns of labels and numbers only (not in the body: the renderer draws the question
                    column from the part keys)
         marks      the first column holding a marks slot ("Max mark"); a marks column right of it (the old schemes'
@@ -32,6 +33,8 @@ NUMBER = re.compile(r"^\d{1,2}\s*[•●+]?$")            # a max mark as printe
 TINY = 4.0             # pt: a shape smaller than this both ways is a rule's corner, not content
 LABEL_COL = 60.0       # pt: a label column is no wider
 RUN_IN = 12.0          # pt: a row's own label printed at its response column's left starts within this of the rule
+RULE_X = 1.5           # pt: a printed vertical rule this close to a column's edge is that column's rule
+RULE_GAP = 1.5         # pt: stretches of a column's rule this close are one
 
 
 def plain(o):
@@ -184,10 +187,38 @@ def row(piece, layout=None, key=None):
                                                                   # number stays round it; content left of the
                                                                   # first column stays where printed)
     h = max([sum(table["rows"]) if table is not None else 0.0] + [object_box(o)[3] for o in body])
-    return {"body": {"w": round(edges[-1] - x0, 2), "h": round(h, 2), "objects": body,
-                     "rules": [round(edges[c] - x0, 2) for c in range(first + 1, len(cols))]},
+    rules = _printed(piece, [edges[c] for c in range(first + 1, len(cols))], x0, top - over, h)
+    return {"body": {"w": round(edges[-1] - x0, 2), "h": round(h, 2), "objects": body, "rules": rules},
             "cols": [{"role": roles.get(c, "guidance"), "w": round(cols[c], 2)} for c in range(first, len(cols))],
             "marks": marks}
+
+
+def _printed(piece, xs, x0, top, h):
+    """the column rules at xs (the piece's frame) as the page draws them in the piece's regions: [x, y0, y1] for each
+    stretch, in the body's frame (x from x0, y from top), within the row's height h"""
+    found = {x: [] for x in xs}
+    for s in piece.get("source", []):
+        (ax, ay), y_lo, y_hi = s["at"], s["rect"][1], s["rect"][3]
+        for d in pages(s["doc"])[s["page"]]["drawings"]:
+            r = d["r"]
+            if d["k"] != "v" or r[3] <= y_lo or r[1] >= y_hi:
+                continue
+            for x in xs:
+                if abs((r[0] + r[2]) / 2 - ax - x) <= RULE_X:
+                    found[x].append((max(r[1], y_lo) - ay + s["dy"] - top, min(r[3], y_hi) - ay + s["dy"] - top))
+    out = []
+    for x in xs:
+        runs = []
+        for y0, y1 in sorted(found[x]):
+            y0, y1 = max(y0, 0.0), min(y1, h)
+            if y1 <= y0:
+                continue
+            if runs and y0 <= runs[-1][1] + RULE_GAP:
+                runs[-1][1] = max(runs[-1][1], y1)
+            else:
+                runs.append([y0, y1])
+        out += [[round(x - x0, 2), round(y0, 2), round(y1, 2)] for y0, y1 in runs]
+    return out
 
 
 def _marks(objs):
@@ -224,6 +255,6 @@ def _trim(rows):
     for r in rows:
         b = r["body"]
         b["objects"] = [_at(o, -cut, 0.0) for o in b["objects"]]
-        b["rules"] = [round(x - cut, 2) for x in b["rules"]]
+        b["rules"] = [[round(x - cut, 2), y0, y1] for x, y0, y1 in b["rules"]]
         b["w"] = round(b["w"] - cut, 2)
         r["cols"][0]["w"] = round(r["cols"][0]["w"] - cut, 2)
