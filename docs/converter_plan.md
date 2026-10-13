@@ -501,9 +501,15 @@ What clears items without the user:
   as it stands (what the review page shows), so it runs after `--stage all`; a report keeps the digest of the paper
   side it compared (`export.paper_digest`: pieces, style, their formulas' cache entries, their figure files), a
   rerun compares only questions whose digest changed (`--force`: all), and the review list takes a report's verdict
-  only while its digest matches. The review page marks a paper side cleared whole (a ring for its dot; not "to look
-  at") and outlines the objects not cleared. Re-set documents (the Imprint and 2015 papers, every scheme) are not
-  compared: the re-setting's invariants check them.
+  only while its digest matches. Re-set documents (the Imprint and 2015 papers, every scheme) are not compared: the
+  re-setting's invariants check them.
+- *Built*: the review list gives each side a question has (a multiple-choice question has no scheme side) the
+  reasons it still needs a look (`review.todo`): coverage, the layout check, maths and structure (each problem names
+  its side), then the comparison (2016+ papers) or the re-setting's invariants and no re-broken paragraph (re-set
+  sides), and any figure with labels far off. A side with none is cleared: a solid ring when it matched the
+  original, dashed when the checks alone cleared it (a re-set side: a slip only the eye sees, a bracket a little
+  high, can pass them), and it is not "to look at"; otherwise the page says why. *Measured* (2026-10-13): 837 of the
+  1,001 sides cleared, 261 by the comparison and 576 by the checks; 249 of the 277 scheme sides.
 
 ## Targets and audit
 

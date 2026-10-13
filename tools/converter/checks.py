@@ -326,16 +326,16 @@ def structure(spec, q=None):
     """the question's structure as assembled (docs/converter_plan.md, "Checks": Structure): options (five, keys A-E,
     the answer among them), tables (each cell's content inside its cell), slots (a number, a label for every printed
     part label, marks for every leaf part on the paper and in the scheme), parts (a piece for every part that prints
-    text, a marking row for every leaf part or an ancestor of it) -> {"bad": [why], "ok"}"""
+    text, a marking row for every leaf part or an ancestor of it) -> {"bad": [{"side": paper | ms, "why"}], "ok"}"""
     from converter import assemble
     q = q or assemble.question(spec["id"])
     bad = []
     if q["type"] == "mcq":
         rep = q.get("_options") or {}
         if rep.get("kind") is None:
-            bad.append("options: letters " + "".join(rep.get("keys", [])) + " (five, A-E, wanted)")
+            bad.append({"side": "paper", "why": "options: letters " + "".join(rep.get("keys", [])) + " (five, A-E, wanted)"})
         elif q.get("answer") not in "ABCDE" or not q.get("answer"):
-            bad.append(f"options: the answer {q.get('answer')!r} is not a key")
+            bad.append({"side": "paper", "why": f"options: the answer {q.get('answer')!r} is not a key"})
     slots_of = {"paper": [], "ms": []}
     for side, key in (("paper", "pieces"), ("ms", "ms")):
         for name, piece in q.get(key, {}).items():
@@ -350,37 +350,39 @@ def structure(spec, q=None):
                         w = cx[cell["c"] + cell.get("cs", 1)] - cx[cell["c"]]
                         for ch in cell["children"]:
                             if ch["x"] < -2 or ch["y"] < -3 or ch["x"] + ch.get("w", 0) > w + 2:
-                                bad.append(f"table in {side} {name}: {ch['id']} leaves its cell")
+                                bad.append({"side": side, "why": f"table in {side} {name}: {ch['id']} leaves its cell"})
     from converter import drawings as drawings_mod
     for side, key in (("paper", "pieces"), ("ms", "ms")):     # drawings: each assigned once; figure files sound
         for name, piece in q.get(key, {}).items():
             for d in piece.get("_drawn", []):
                 if d["missing"]:
-                    bad.append(f"drawings in {side} {name}: {len(d['missing'])} assigned to nothing (p{d['page']})")
+                    bad.append({"side": side, "why": f"drawings in {side} {name}: {len(d['missing'])} assigned to nothing "
+                                                     f"(p{d['page']})"})
                 if d["twice"]:
-                    bad.append(f"drawings in {side} {name}: {len(d['twice'])} assigned twice")
+                    bad.append({"side": side, "why": f"drawings in {side} {name}: {len(d['twice'])} assigned twice"})
             for o, _, _ in assemble.objects(piece):
                 if o["t"] == "group" and o.get("role") == "figure":
                     _, check = drawings_mod.figure_file(o)     # (the file exported)
                     if not check["ok"]:
-                        bad.append(f"figure in {side} {name}: drawing file {check}")
+                        bad.append({"side": side, "why": f"figure in {side} {name}: drawing file {check}"})
     if not any(o["k"] == "num" for _, o in slots_of["paper"]):
-        bad.append("slots: no question number")
+        bad.append({"side": "paper", "why": "slots: no question number"})
     leaves = {p["label"] for p in spec["parts"]} - {p["parent"] for p in spec["parts"] if p["parent"]}
     if q["type"] == "written":
         for side in ("paper", "ms"):
             marked = {o.get("part") or name for name, o in slots_of[side] if o["k"] == "marks"}
             if not spec["parts"]:
                 if not any(o["k"] == "marks" for _, o in slots_of[side]) and (side == "paper" or spec["ms_pieces"]):
-                    bad.append(f"slots: no marks in the {'scheme' if side == 'ms' else 'paper'}")
+                    bad.append({"side": side, "why": f"slots: no marks in the {'scheme' if side == 'ms' else 'paper'}"})
                 continue
             missing = sorted(l for l in leaves if l not in marked and not any(l.startswith(m + ".") for m in marked))
             if missing and (side == "paper" or spec["ms_pieces"]):
-                bad.append(f"slots: no marks for {', '.join(missing)} in the {'scheme' if side == 'ms' else 'paper'}")
+                bad.append({"side": side, "why": f"slots: no marks for {', '.join(missing)} in the "
+                                                 f"{'scheme' if side == 'ms' else 'paper'}"})
         rows = {p["key"] for p in spec["ms_pieces"]}
         no_row = sorted(l for l in leaves if not any(l == r or l.startswith(r + ".") for r in rows) and "q" not in rows)
         if no_row and spec["ms_pieces"]:
-            bad.append("parts: no marking row for " + ", ".join(no_row))
+            bad.append({"side": "ms", "why": "parts: no marking row for " + ", ".join(no_row)})
     return {"bad": bad, "ok": not bad}
 
 
@@ -395,8 +397,8 @@ def texts(q):
 
 def reset(spec, before=None, q=None):
     """the re-setting's invariants (docs/converter_plan.md, "The comparison", re-set pieces): every object keeps its
-    characters, no objects overlap that did not -> {"ok", "bad", "rebroken", "shrunk", "fitted"}. before, q: the question's
-    texts before re-setting and the re-set question, when a run already has them"""
+    characters, no objects overlap that did not -> {"ok", "bad": [{"side", "why"}], "rebroken", "shrunk", "fitted"}. before,
+    q: the question's texts before re-setting and the re-set question, when a run already has them"""
     from converter import assemble
     if q is None:
         q = assemble.question(spec["id"], resetting=False)
@@ -406,14 +408,15 @@ def reset(spec, before=None, q=None):
     bad = []
     for (key, name), objs in before.items():
         now = after.get((key, name), {})
+        side = "paper" if key == "pieces" else "ms"
         if set(objs) != set(now):
-            bad.append(f"{key} {name}: objects differ")
+            bad.append({"side": side, "why": f"{key} {name}: objects differ"})
         for oid, c in objs.items():
             if oid in now and c != now[oid]:
-                bad.append(f"{key} {name} {oid}: characters changed")
+                bad.append({"side": side, "why": f"{key} {name} {oid}: characters changed"})
     rep = q.get("_reset", {})
     for side, r in rep.items():
         for a, b in r["overlaps"]:
-            bad.append(f"{side}: {a} and {b} overlap after re-setting")
+            bad.append({"side": side, "why": f"{side}: {a} and {b} overlap after re-setting"})
     return {"ok": not bad, "bad": bad, "rebroken": sum(len(r["rebroken"]) for r in rep.values()),
             "shrunk": sum(len(r["shrunk"]) for r in rep.values()), "fitted": sum(len(r.get("fitted", ())) for r in rep.values())}

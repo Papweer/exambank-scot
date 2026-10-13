@@ -106,9 +106,61 @@ def compared(qid):
             "uncleared": [o["id"] for o in objs if not o["cleared"]]}
 
 
+def _report(qid, name):
+    path = os.path.join(REVIEW_DIR, f"{qid}.{name}.json")
+    return json.load(open(path)) if os.path.exists(path) else None
+
+
+def todo(qid, q):
+    """why each side an exported question has still needs a look -> {side: {"why": [reason], "by": "comparison" |
+    "checks"}} (no reason: cleared; by the comparison when it matched the original, else by the checks alone).
+    Every side: coverage, the layout check (the extraction against the original), maths and structure; a 2016+
+    paper side also the comparison (current: compared); a re-set side the re-setting's invariants and no paragraph
+    re-broken (docs/converter_plan.md, "The comparison": re-set pieces); a figure with labels far off, always"""
+    from converter.reset import needed
+    from converter.assemble import objects
+    reports = {n: _report(qid, n) for n in ("coverage", "layout", "maths", "structure", "reset")}
+    out = {}
+    for side, key in (("paper", "pieces"), ("ms", "ms")):
+        if not q.get(key):
+            continue
+        why = []
+        if any(r is None for r in reports.values()):
+            why.append("not checked")
+        else:
+            cov = reports["coverage"]
+            n = sum(len((cov.get(side) or {}).get(k, [])) for k in ("lost", "doubled", "unnamed"))
+            if n:
+                why.append(f"coverage: {n} items")
+            if side == "paper" and (cov["outside"] or not cov["totals"]["ok"] or cov["missing_marks"]):
+                why.append("coverage: the question's totals, marks or neighbours")
+            for name, what in (("layout", "lines off"), ("maths", "formulas failing")):
+                n = sum(1 for b in reports[name]["bad"] if b["side"] == side)
+                if n:
+                    why.append(f"{name}: {n} {what}")
+            why += [b["why"] for name in ("structure", "reset") for b in reports[name]["bad"] if b["side"] == side]
+        reset = needed(q["source"][side])
+        if reset:
+            n = len(q.get("_reset", {}).get(side, {}).get("rebroken", []))
+            if n:
+                why.append(f"re-set: {n} paragraph{'s' * (n > 1)} re-broken")
+        elif side == "paper":
+            c = compared(qid)
+            if c is None:
+                why.append("not compared")
+            elif c["cleared"] < c["objects"]:
+                why.append(f"comparison: {c['objects'] - c['cleared']} objects not cleared")
+        far = sum(1 for piece in q[key].values() for o, _, _ in objects(piece) if o.get("role") == "figure" and o.get("_far"))
+        if far:
+            why.append(f"figures: {far} with labels far off")
+        out[side] = {"why": why, "by": "checks" if reset else "comparison"}
+    return out
+
+
 def question_list(ids):
-    """the questions the review page shows, with what it filters by (its exported files: export.dev) and the
-    comparison's verdict on the paper side where it is current -> how many"""
+    """the questions the review page shows, with what it filters by (its exported files: export.dev), the sides each
+    has and why each still needs a look (todo), and the comparison's objects not cleared where it is current -> how
+    many"""
     import glob
     have = {os.path.basename(p)[:-5] for p in glob.glob(os.path.join(REVIEW_DIR, "site", "q", "*.json"))}
     old = {q["id"]: q for q in json.load(open(QUESTION_LIST))} if os.path.exists(QUESTION_LIST) else {}
@@ -121,6 +173,7 @@ def question_list(ids):
             verdict = compared(qid)
             if verdict:
                 old[qid]["compare"] = verdict
+            old[qid]["todo"] = todo(qid, q)
     items = sorted(old.values(), key=lambda q: q["id"])
     os.makedirs(os.path.dirname(QUESTION_LIST), exist_ok=True)
     with open(QUESTION_LIST, "w") as fh:

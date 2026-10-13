@@ -135,7 +135,7 @@ class Stage:
     name = ""
 
     def lines(self, qid, r):
-        return [f"{'ok ' if r['ok'] else 'BAD'} {qid:28} " + "; ".join(r["bad"])[:200]]
+        return [f"{'ok ' if r['ok'] else 'BAD'} {qid:28} " + "; ".join(b["why"] for b in r["bad"])[:200]]
 
 
 class Layout(Stage):
@@ -209,7 +209,8 @@ class Reset(Stage):
     def lines(self, qid, r):
         done = [f"{r[k]} {what}" for k, what in (("rebroken", "re-broken"), ("shrunk", "labels smaller"),
                                                   ("fitted", "texts a little smaller")) if r[k]]
-        return [f"{'ok ' if r['ok'] else 'BAD'} {qid:28} " + (", ".join(done) + " " if done else "") + "; ".join(r["bad"])[:200]]
+        return [f"{'ok ' if r['ok'] else 'BAD'} {qid:28} " + (", ".join(done) + " " if done else "")
+                + "; ".join(b["why"] for b in r["bad"])[:200]]
 
     def summary(self, reports):
         bad = sum(not r["ok"] for r in reports.values())

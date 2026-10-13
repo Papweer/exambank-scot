@@ -9,9 +9,11 @@
      courses/<course>/review.json ("question"). Keys (shown on the page, ? hides them): j / k next / previous question,
      s paper / scheme, o OK and next, w wrong (type a note, Enter saves and goes on, Esc leaves it), u clear,
      / search, n "to look at" only, + / − zoom ("fit", the default, fits both sides to their panes at one scale).
-     The comparison (convert.py --stage compare: 2016+ papers, drawn by the rendering core and compared with the
-     original word by word) clears a paper side whose every object matches: its dot is a ring, it is not "to look
-     at", and on a side it did not clear the objects that did not match are outlined. -->
+     The checks clear a side when nothing is left to look at (review.todo: coverage, the layout check, maths and
+     structure; a 2016+ paper side also the comparison, convert.py --stage compare; a re-set side the re-setting's
+     invariants and no re-broken paragraph): its dot is a ring (solid: it matched the original; dashed: re-set, so
+     the checks alone cleared it) and it is not "to look at"; otherwise the question says why, and the objects the
+     comparison did not clear are outlined. A multiple-choice question has no scheme side. -->
 <style>
   @font-face { font-family: "sqa-font"; src: url("/site/fonts/sqa-font-Regular.ttf"); font-weight: normal; font-style: normal; }
   @font-face { font-family: "sqa-font"; src: url("/site/fonts/sqa-font-Bold.ttf"); font-weight: bold; font-style: normal; }
@@ -42,6 +44,7 @@
   aside button .st.ok { background: var(--ok); border-color: var(--ok); }
   aside button .st.wrong { background: var(--bad); border-color: var(--bad); }
   aside button .st.auto { border: 2px solid var(--ok); }
+  aside button .st.auto.checks { border-style: dashed; }
   main { padding: 16px; display: grid; gap: 12px; align-content: start; }
   .bar { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
   .bar .q { font-weight: 600; font-size: 15px; }
@@ -111,15 +114,15 @@ async function load() {
 }
 
 const key = (it, s) => `${it.id}:${s}`;
-// the comparison cleared every object of the paper side (only where it compared what is exported now)
-const cleared = (it, s) => s === "paper" && it.compare?.objects > 0 && it.compare.cleared === it.compare.objects;
-const look = (it, s) => !verdicts[key(it, s)] && !cleared(it, s);
+const sides = it => it.todo ? Object.keys(it.todo) : ["paper", "ms"];   // (multiple choice: the paper only)
+const cleared = (it, s) => it.todo?.[s]?.why.length === 0;             // nothing left for the checks to flag
+const look = (it, s) => sides(it).includes(s) && !verdicts[key(it, s)] && !cleared(it, s);
 
 function filter(want) {
   const era = $("era").value, reset = $("reset").value, state = $("state").value, q = $("find").value.trim().toLowerCase();
   shown = items.filter(it => (!era || it.id.startsWith(era + "_")) && (!reset || it.reset?.paper || it.reset?.ms)
-    && (!state || ["paper", "ms"].some(s => state === "look" ? look(it, s) : state === "none" ? !verdicts[key(it, s)]
-                                                 : verdicts[key(it, s)]?.status === state))
+    && (!state || sides(it).some(s => state === "look" ? look(it, s) : state === "none" ? !verdicts[key(it, s)]
+                                          : verdicts[key(it, s)]?.status === state))
     && (!q || it.id.includes(q)));
   cur = Math.max(0, shown.findIndex(it => it.id === want));
   list(); show();
@@ -130,17 +133,20 @@ function list() {
   el.innerHTML = "";
   shown.forEach((it, k) => {
     const b = document.createElement("button");
-    const st = s => verdicts[key(it, s)]?.status || (cleared(it, s) ? "auto" : "");
-    b.innerHTML = `<span>${it.id.replace(/_/g, " ")}</span><span style="display:flex;gap:3px"><span class="st ${st("paper")}" title="paper"></span><span class="st ${st("ms")}" title="scheme"></span></span>`;
+    const st = s => verdicts[key(it, s)]?.status || (cleared(it, s) ? `auto ${it.todo[s].by}` : "");
+    const dot = s => sides(it).includes(s) ? `<span class="st ${st(s)}" title="${s === "ms" ? "scheme" : "paper"}"></span>` : "";
+    b.innerHTML = `<span>${it.id.replace(/_/g, " ")}</span><span style="display:flex;gap:3px;min-width:23px">${dot("paper")}${dot("ms")}</span>`;
     if (k === cur) b.className = "sel";
     b.onclick = () => { cur = k; list(); show(); };
     el.appendChild(b);
   });
   el.querySelector(".sel")?.scrollIntoView({ block: "nearest" });
-  const done = items.reduce((n, it) => n + ["paper", "ms"].filter(s => verdicts[key(it, s)]).length, 0);
-  const wrong = items.reduce((n, it) => n + ["paper", "ms"].filter(s => verdicts[key(it, s)]?.status === "wrong").length, 0);
-  const auto = items.filter(it => !verdicts[key(it, "paper")] && cleared(it, "paper")).length;
-  $("counts").innerHTML = `<b>${shown.length}</b> shown · ${done}/${items.length * 2} sides checked · ${auto} cleared by the comparison · <b>${wrong}</b> wrong`;
+  const all = items.reduce((n, it) => n + sides(it).length, 0);
+  const done = items.reduce((n, it) => n + sides(it).filter(s => verdicts[key(it, s)]).length, 0);
+  const wrong = items.reduce((n, it) => n + sides(it).filter(s => verdicts[key(it, s)]?.status === "wrong").length, 0);
+  const auto = items.reduce((n, it) => n + sides(it).filter(s => !verdicts[key(it, s)] && cleared(it, s)).length, 0);
+  const left = items.reduce((n, it) => n + sides(it).filter(s => look(it, s)).length, 0);
+  $("counts").innerHTML = `<b>${shown.length}</b> shown · ${done}/${all} sides checked · ${auto} cleared by the checks · <b>${left}</b> to look at · <b>${wrong}</b> wrong`;
 }
 
 async function show() {
@@ -148,11 +154,15 @@ async function show() {
   const main = $("main");
   for (const k of Object.keys(view)) delete view[k];
   if (!it) { main.innerHTML = `<p class="note">No questions match.</p>`; return; }
+  if (!sides(it).includes(side)) side = "paper";            // (a multiple-choice question has no scheme side)
+  const t = it.todo?.[side];
+  const checksNote = !t ? "" : t.why.length ? ` · to look at: ${escape(t.why.join("; "))}`
+    : t.by === "comparison" ? " · cleared: matches the original" : " · cleared by the checks (re-set: its invariants hold, no paragraph re-broken)";
   history.replaceState(null, "", "#" + it.id);
   const v = verdicts[key(it, side)];
   main.innerHTML = `<div class="bar"><span class="q">${it.id}</span>
-      <span class="meta">${it.type === "mcq" ? "multiple choice" : "written"}${it.marks ? ` · ${it.marks} marks` : ""}${it.reset?.[side] ? " · changed by re-setting" : ""}${side === "paper" && it.compare ? ` · comparison: ${it.compare.cleared}/${it.compare.objects} objects cleared` : ""}</span>
-      <button id="bp" aria-pressed="${side === "paper"}">Paper</button><button id="bm" aria-pressed="${side === "ms"}">Scheme</button>
+      <span class="meta">${it.type === "mcq" ? "multiple choice" : "written"}${it.marks ? ` · ${it.marks} marks` : ""}${it.reset?.[side] ? " · changed by re-setting" : ""}${checksNote}</span>
+      <button id="bp" aria-pressed="${side === "paper"}">Paper</button><button id="bm" aria-pressed="${side === "ms"}"${sides(it).includes("ms") ? "" : " disabled"}>Scheme</button>
       <button class="okb" aria-pressed="${v?.status === "ok"}">OK</button><button class="badb" aria-pressed="${v?.status === "wrong"}">Wrong</button>
       <input id="note" placeholder="note (what is wrong)" value="${escape(v?.note || "")}"><span class="saved" id="saved"></span></div>
     <div class="pair"><div class="pane orig"><span>original</span><div id="o"><p class="note">loading…</p></div></div>
@@ -266,7 +276,7 @@ document.addEventListener("keydown", e => {
   if (e.target.tagName === "INPUT" || e.target.tagName === "SELECT" || e.ctrlKey || e.metaKey || e.altKey) return;
   if (e.key === "j" || e.key === "ArrowDown") { move(1); e.preventDefault(); }
   else if (e.key === "k" || e.key === "ArrowUp") { move(-1); e.preventDefault(); }
-  else if (e.key === "s") { side = side === "paper" ? "ms" : "paper"; show(); }
+  else if (e.key === "s" && sides(shown[cur] || {}).includes("ms")) { side = side === "paper" ? "ms" : "paper"; show(); }
   else if (e.key === "o") verdict("ok").then(() => move(1));
   else if (e.key === "w") verdict("wrong").then(() => $("note")?.focus());
   else if (e.key === "u") verdict("");
