@@ -449,13 +449,45 @@ def _kind(g, body, seeds, has_char):
 
 def formulas(glyphs, drawings, body, widest, size, has_char=lambda c: True, where=None):
     """glyphs (with lv) of one piece, its drawings [(index, drawing)] -> (glyphs with each formula replaced by a
-    placeholder glyph, the formulas)"""
+    placeholder glyph, the formulas); where: (document, page), to ask whether a formula was said not to be one (by the
+    model or by hand); has_char: whether sqa-font has a character (one it lacks, in Symbol, is maths)"""
     glyphs = glyphs + drawn_brackets(glyphs, drawings)
     cons = constructs(glyphs, drawings, size)
     taken = {id(g) for c in cons for g in c["glyphs"]}
     rest = [g for g in glyphs if id(g) not in taken]
-    pseudo = []
+    out, found = [], []
+    shapes = [(i, d) for i, d in drawings if d["k"] == "shape"]
+    for ln in lines.lines(rest + _construct_glyphs(cons, rest, widest, size)):
+        kinds = _kinds(ln, body, has_char)
+        i = 0
+        while i < len(ln):
+            if kinds[i] not in ("seed", "maths"):
+                out.append(ln[i]); i += 1
+                continue
+            i, last, end_bracket = _span(ln, kinds, i, out, body, widest)
+            members = ln[i:last + 1]
+            mathsy = sum(1 for m in range(i, last + 1) if kinds[m] in ("seed", "maths") and not ln[m]["c"].isspace())
+            if any(kinds[m] == "seed" for m in range(i, last + 1)) or mathsy >= 2:     # MathType: two glyphs or more
+                f = _placeholder(members, len(found), body)
+                if where is not None and _not_formula(where, f):
+                    for g in members:                        # said not to be one: back to its glyphs, constructs
+                        out.extend(g["construct"]["glyphs"] if g.get("construct") else [g])          # taken apart
+                else:
+                    _mark_outline(f, shapes)
+                    found.append(f["maths"]); out.append(f)
+            else:
+                out.extend(members)
+            if end_bracket is not None:
+                out.append(end_bracket); last += 1
+            i = last + 1
+    return out, found
+
+
+def _construct_glyphs(cons, rest, widest, size):
+    """a placeholder glyph for each construct (a fraction, a root, a tall bracket), on the baseline of the row it
+    stands in (the nearest whose baseline lies by its axis), so lines() puts it in its line"""
     rows = lines.rows([g for g in rest if g["dir"] == [1.0, 0.0] and not g["c"].isspace()])
+    pseudo = []
     for k, c in enumerate(cons):
         x0, y0, x1, y1 = c["box"]
         sz = statistics.median(g["sz"] for g in c["glyphs"]) if c["glyphs"] else size
@@ -466,110 +498,103 @@ def formulas(glyphs, drawings, body, widest, size, has_char=lambda c: True, wher
         pseudo.append({"c": PLACEHOLDER, "f": "construct", "sz": sz, "b": False, "i": False, "col": None, "dir": [1.0, 0.0],
                        "x": x0, "y": round(base, 2), "bb": [x0, y0, x1, y1], "sq": min((g["sq"] for g in c["glyphs"]), default=0),
                        "n": -1 - k, "construct": c})
-    out, found = [], []
-    shapes = [(i, d) for i, d in drawings if d["k"] == "shape"]
-    for ln in lines.lines(rest + pseudo):
-        seeds = _italic_seeds(ln, body) | _stacked(ln)
-        kinds = [_kind(g, body, seeds, has_char) for g in ln]
-        for a, b in _set_apart_words(ln, body, seeds):     # MathType's text style: words are text
-            for m in range(a, b):
-                kinds[m] = None
-        i = 0
-        while i < len(ln):
-            if kinds[i] not in ("seed", "maths"):
-                out.append(ln[i]); i += 1
-                continue
-            last = i                                             # grow over formula glyphs and what lies between them;
-            k, spaced = i + 1, False                             # digits, operators and brackets set against it with
-            while k < len(ln):                                   # no space glyph between are MathType's too
-                g = ln[k]
-                prev = max((h for h in ln[i:k] if not h["c"].isspace()), key=lambda h: lines.along(h)[1])
-                room = widest + (OPERATOR_ROOM if g["c"] in BINARY_OPS or prev["c"] in BINARY_OPS else 0.0)
-                gap = [h for h in ln[i:k + 1] if h["c"].isspace() and lines.along(h)[0] >= lines.along(prev)[1] - 0.01]
-                own = lines.along(gap[0])[1] - lines.along(gap[0])[0] if len(gap) == 1 and role(gap[0], body) == "maths" else 0.0
-                if lines.along(g)[0] - lines.along(prev)[1] > room * max(g["sz"], prev["sz"]) + own:
-                    break                                        # (MathType leaves more room round = in display; one
-                                                                 # space glyph of its own is inside: "+ ¹₀n")
-                if g["c"].isspace():
-                    spaced = True
-                elif kinds[k] in ("seed", "maths") or (g["lv"] != 0 and k == last + 1):
-                    last, spaced = k, False
-                elif kinds[k] == "between":
-                    if not spaced:
-                        last = k
-                else:
-                    break
-                k += 1
-            while last > i and ln[last]["c"] in ".,;:" and (last + 1 == len(ln) or ln[last + 1]["c"].isspace()):
-                last -= 1                                        # a sentence's full stop is not the formula's
-            def reaches(a, b):                            # MathType's spacing, as the growth to the right allows
-                room = widest + (OPERATOR_ROOM if a["c"] in BINARY_OPS or b["c"] in BINARY_OPS else 0.0)
-                return lines.along(b)[0] - lines.along(a)[1] <= room * max(a["sz"], b["sz"])
-            while i > 0 and out and out[-1] is ln[i - 1] and (_in_number(ln[i - 1], ln[i]) or _base_of(ln[i - 1], ln[i])
-                                                               or (kinds[i - 1] == "between" and not ln[i - 1]["c"].isspace()
-                                                                   and ln[i - 1]["c"] not in ".,;:" and (_touch(ln[i - 1], ln[i])
-                                                                   or (_mathtype(ln[i]) and reaches(ln[i - 1], ln[i]))))):
-                i -= 1; out.pop()                                # never start inside a number ("0" + ".159"), nor after
-                                                                 # the base of a script, nor after a sign or bracket set
-                                                                 # against it (MathType's "−9.8", "(2×")
-            n = _function_before(ln, i, out)
-            if n:                                                # a function name set against it: "sinθ"
-                del out[-n:]; i -= n
-            depth = sum((g["c"] == "(") - (g["c"] == ")") for g in ln[i:last + 1])
-            k = last + 1
-            while depth > 0 and k < len(ln) and kinds[k] is not None:    # close the brackets the formula opened
-                depth += (ln[k]["c"] == "(") - (ln[k]["c"] == ")")
-                if depth == 0:
-                    last = k
-                k += 1
-            if depth > 0:                                        # a bracket it cannot close is the text's: "563×10⁻⁹(m)"
-                opened = []
-                for m in range(i, last + 1):
-                    if ln[m]["c"] == "(":
-                        opened.append(m)
-                    elif ln[m]["c"] == ")" and opened:
-                        opened.pop()
-                cut = opened[0] - 1 if opened else last
-                while cut > i and ln[cut]["c"].isspace():
-                    cut -= 1
-                if cut >= i:
-                    last = cut
-            if last > i + 1 and ln[i]["c"] == "(" and ln[last]["c"] == ")" and role(ln[i], body) == role(ln[last], body) == "text" \
-                    and all(sum((g["c"] == "(") - (g["c"] == ")") for g in ln[i:m + 1]) > 0 for m in range(i, last)):
-                out.append(ln[i]); i += 1; last -= 1             # the text's brackets round a whole formula: "(s–t)"
-                end_bracket = ln[last + 1]
-            else:
-                end_bracket = None
-            while last + 1 < len(ln) and _in_number(ln[last], ln[last + 1]):
-                last += 1                                        # nor end inside one
-            members = ln[i:last + 1]
-            mathsy = sum(1 for m in range(i, last + 1) if kinds[m] in ("seed", "maths") and not ln[m]["c"].isspace())
-            if any(kinds[m] == "seed" for m in range(i, last + 1)) or mathsy >= 2:     # MathType: two glyphs or more
-                f = _placeholder(members, len(found), body)
-                if where is not None:                            # said not to be a formula (by the model or by hand)
-                    from converter.maths_model import not_formula
-                    if not_formula(where[0], where[1], f["maths"]):
-                        for g in members:                        # back to its glyphs, constructs taken apart
-                            out.extend(g["construct"]["glyphs"] if g.get("construct") else [g])
-                        if end_bracket is not None:
-                            out.append(end_bracket); last += 1
-                        i = last + 1
-                        continue
-                fb = f["maths"]["box"]
-                for k_, d in shapes:                             # a character drawn as an outline: not in the LaTeX
-                    b = d["r"]
-                    if k_ in f["maths"]["drawings"] or (b[2] - b[0]) * (b[3] - b[1]) <= 0:
-                        continue
-                    ix = max(0.0, min(b[2], fb[2]) - max(b[0], fb[0])) * max(0.0, min(b[3], fb[3]) - max(b[1], fb[1]))
-                    if ix >= OUTLINE_INSIDE * (b[2] - b[0]) * (b[3] - b[1]):
-                        f["maths"]["outline"] = True
-                found.append(f["maths"]); out.append(f)
-            else:
-                out.extend(members)
-            if end_bracket is not None:
-                out.append(end_bracket); last += 1
-            i = last + 1
-    return out, found
+    return pseudo
+
+
+def _kinds(ln, body, has_char):
+    """each glyph of a line's part in a formula (_kind), MathType's text-style words made text"""
+    seeds = _italic_seeds(ln, body) | _stacked(ln)
+    kinds = [_kind(g, body, seeds, has_char) for g in ln]
+    for a, b in _set_apart_words(ln, body, seeds):        # MathType's text style: words are text
+        for m in range(a, b):
+            kinds[m] = None
+    return kinds
+
+
+def _span(ln, kinds, i, out, body, widest):
+    """the formula a seed or maths glyph at ln[i] starts: grown right over formula glyphs and what lies between them,
+    then back left over what is set against it; the glyphs it takes back are popped from `out`, and the text's
+    brackets round a whole formula are left out of it -> (first, last, the closing bracket left out or None)"""
+    last = i                                             # grow over formula glyphs and what lies between them;
+    k, spaced = i + 1, False                             # digits, operators and brackets set against it with
+    while k < len(ln):                                   # no space glyph between are MathType's too
+        g = ln[k]
+        prev = max((h for h in ln[i:k] if not h["c"].isspace()), key=lambda h: lines.along(h)[1])
+        room = widest + (OPERATOR_ROOM if g["c"] in BINARY_OPS or prev["c"] in BINARY_OPS else 0.0)
+        gap = [h for h in ln[i:k + 1] if h["c"].isspace() and lines.along(h)[0] >= lines.along(prev)[1] - 0.01]
+        own = lines.along(gap[0])[1] - lines.along(gap[0])[0] if len(gap) == 1 and role(gap[0], body) == "maths" else 0.0
+        if lines.along(g)[0] - lines.along(prev)[1] > room * max(g["sz"], prev["sz"]) + own:
+            break                                        # (MathType leaves more room round = in display; one
+                                                         # space glyph of its own is inside: "+ ¹₀n")
+        if g["c"].isspace():
+            spaced = True
+        elif kinds[k] in ("seed", "maths") or (g["lv"] != 0 and k == last + 1):
+            last, spaced = k, False
+        elif kinds[k] == "between":
+            if not spaced:
+                last = k
+        else:
+            break
+        k += 1
+    while last > i and ln[last]["c"] in ".,;:" and (last + 1 == len(ln) or ln[last + 1]["c"].isspace()):
+        last -= 1                                        # a sentence's full stop is not the formula's
+    def reaches(a, b):                                   # MathType's spacing, as the growth to the right allows
+        room = widest + (OPERATOR_ROOM if a["c"] in BINARY_OPS or b["c"] in BINARY_OPS else 0.0)
+        return lines.along(b)[0] - lines.along(a)[1] <= room * max(a["sz"], b["sz"])
+    while i > 0 and out and out[-1] is ln[i - 1] and (_in_number(ln[i - 1], ln[i]) or _base_of(ln[i - 1], ln[i])
+                                                       or (kinds[i - 1] == "between" and not ln[i - 1]["c"].isspace()
+                                                           and ln[i - 1]["c"] not in ".,;:" and (_touch(ln[i - 1], ln[i])
+                                                           or (_mathtype(ln[i]) and reaches(ln[i - 1], ln[i]))))):
+        i -= 1; out.pop()                                # never start inside a number ("0" + ".159"), nor after
+                                                         # the base of a script, nor after a sign or bracket set
+                                                         # against it (MathType's "−9.8", "(2×")
+    n = _function_before(ln, i, out)
+    if n:                                                # a function name set against it: "sinθ"
+        del out[-n:]; i -= n
+    depth = sum((g["c"] == "(") - (g["c"] == ")") for g in ln[i:last + 1])
+    k = last + 1
+    while depth > 0 and k < len(ln) and kinds[k] is not None:    # close the brackets the formula opened
+        depth += (ln[k]["c"] == "(") - (ln[k]["c"] == ")")
+        if depth == 0:
+            last = k
+        k += 1
+    if depth > 0:                                        # a bracket it cannot close is the text's: "563×10⁻⁹(m)"
+        opened = []
+        for m in range(i, last + 1):
+            if ln[m]["c"] == "(":
+                opened.append(m)
+            elif ln[m]["c"] == ")" and opened:
+                opened.pop()
+        cut = opened[0] - 1 if opened else last
+        while cut > i and ln[cut]["c"].isspace():
+            cut -= 1
+        if cut >= i:
+            last = cut
+    end_bracket = None
+    if last > i + 1 and ln[i]["c"] == "(" and ln[last]["c"] == ")" and role(ln[i], body) == role(ln[last], body) == "text" \
+            and all(sum((g["c"] == "(") - (g["c"] == ")") for g in ln[i:m + 1]) > 0 for m in range(i, last)):
+        out.append(ln[i]); i += 1; last -= 1             # the text's brackets round a whole formula: "(s–t)"
+        end_bracket = ln[last + 1]
+    while last + 1 < len(ln) and _in_number(ln[last], ln[last + 1]):
+        last += 1                                        # nor end inside one
+    return i, last, end_bracket
+
+
+def _not_formula(where, f):
+    from converter.maths_model import not_formula          # (maths_model reads the pages: imported when asked)
+    return not_formula(where[0], where[1], f["maths"])
+
+
+def _mark_outline(f, shapes):
+    """a character drawn as an outline inside the formula (not in the LaTeX): the formula is marked"""
+    fb = f["maths"]["box"]
+    for k, d in shapes:
+        b = d["r"]
+        if k in f["maths"]["drawings"] or (b[2] - b[0]) * (b[3] - b[1]) <= 0:
+            continue
+        ix = max(0.0, min(b[2], fb[2]) - max(b[0], fb[0])) * max(0.0, min(b[3], fb[3]) - max(b[1], fb[1]))
+        if ix >= OUTLINE_INSIDE * (b[2] - b[0]) * (b[3] - b[1]):
+            f["maths"]["outline"] = True
 
 
 def _mathtype(g):
