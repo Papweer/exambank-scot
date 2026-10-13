@@ -103,8 +103,9 @@ def harvest(pdf):
                 printed["2010"][u] += 1
             spaces[vs[1]].extend((b[2] - b[0]) / size for u, _, _, b in sp["chars"] if u == 32)
             for (u1, _, o1, b1), (u2, _, o2, _) in zip(sp["chars"], sp["chars"][1:]):
-                if u1 <= 32 or u2 <= 32 or abs(o1[1] - o2[1]) > 0.01:
-                    continue
+                if u1 <= 32 or u2 <= 32 or chr(u1).isspace() or chr(u2).isspace() or abs(o1[1] - o2[1]) > 0.01:
+                    continue                                 # (InDesign draws a fixed space as a space moved back:
+                                                             # read as kerning, its own width would count twice)
                 gap = (o2[0] - b1[2]) / size * 1000
                 if -200 < gap < 60:                          # beyond that the next letter was placed, not kerned
                     gaps[vs[1]][(u1, u2)].append(gap)

@@ -35,12 +35,13 @@ Problems found and left for later, so they are not forgotten. Remove an entry wh
   mark cut); revised 2014 P1 Q30 (a)(ii)'s mark lies outside its region. The ms index's row boundaries need fixing.
 - **Paper tables whose content leaves its cells (4).** Modern 2020 P2 Q14 (b), 2017 P2 Q12 (c), old 2012 P1 Q24, old
   2008 P1 Q15: a cell's text reaches past its cell's edge (as printed or by a mis-read column).
-- **A formula's curves or slash drawn twice inside a figure (7 questions).** A figure's file leaves out other objects'
-  lines in its box by redaction, but PyMuPDF keeps stroked paths: a label's brackets drawn as curves ("(θ)") or a
-  "/" stay in the figure while MathJax draws them again (modern 2015 P2 Q12, 2017 P2 Q10, 2019 P2 Q11, 2022 P2 Q11;
-  revised 2013 P1 Q24 and Q29, 2014 P1 Q32). Detected: the structure check reports the figure file's check
-  (`"kept"`: other objects' lines left in it; `"lost"`: its own drawings removed with them). A fix would leave such
-  paths out of the SVG itself (matched by their boxes).- **Texts far from a figure taken as its labels (27 figures).** A figure's band runs up and down to the nearest body
+- **A formula's stroke drawn twice inside a figure (3 questions).** A figure's file leaves out other objects' lines in
+  its box by redaction, but PyMuPDF keeps stroked paths: a formula's stroke (a "/" drawn as a line) stays in the
+  figure while MathJax draws it again (modern 2019 P2 Q11; revised 2013 P1 Q24, 2014 P1 Q32). (Four more were angle
+  arcs read as brackets, fixed 2026-10-13: a drawn bracket now needs its partner.) Detected: the structure check
+  reports the figure file's check (`"kept"`: other objects' lines left in it; `"lost"`: its own drawings removed with
+  them). A fix would leave such paths out of the SVG itself (matched by their boxes).
+- **Texts far from a figure taken as its labels (27 figures).** A figure's band runs up and down to the nearest body
   text, and any text in it that is not body text becomes a label, up to 120 pt from the figure's drawings. Beyond
   40 pt (`LABEL_FAR`) that catches stem sentences ("Switch S is closed.", old 2008 P1 Q24; revised 2012 P1 Q29,
   2013 P1 Q30, old 2014 P1 Q26), multiple-choice values set in a column beside a circuit (revised 2013 P1 Q17's

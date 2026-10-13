@@ -180,9 +180,9 @@ def lies_under(g, x0, x1):
 
 
 def drawn_brackets(glyphs, drawings):
-    """brackets MathType drew as shapes rather than characters: narrow, tall, beside the text of a line -> pseudo-
-    glyphs "(" or ")" (by which way the curve bows) on the line they stand against, with their drawing's index; and
-    a single slanted stroke between glyphs (Word's "½") -> a slash"""
+    """brackets MathType drew as shapes rather than characters: narrow, tall, beside the text of a line, in facing
+    pairs -> pseudo-glyphs "(" or ")" (by which way the curve bows) on the line they stand against, with their
+    drawing's index; and a single slanted stroke between glyphs (Word's "½") -> a slash"""
     out = []
     horiz = [g for g in glyphs if g["dir"] == [1.0, 0.0] and not g["c"].isspace()]
     for i, d in drawings:
@@ -225,7 +225,19 @@ def drawn_brackets(glyphs, drawings):
         base = statistics.median(g["y"] for g in beside)
         out.append({"c": c, "f": "drawn", "sz": sz, "b": False, "i": False, "col": None, "dir": [1.0, 0.0],
                     "x": r[0], "y": base, "bb": [r[0], r[1], r[2], r[3]], "sq": 0, "n": _drawn_n(i), "drawn": i})
-    return out
+    return [g for g in out if g["c"] == "/" or _paired(g, out)]
+
+
+def _paired(g, drawn):
+    """a drawn bracket has its partner drawn too, facing it on its line, as brackets enclose (a lone curve beside a
+    label is an angle's arc or a diagram's line: 2016 P1 Q13's ") 36°", 2015 P2 Q12's "(θ")"""
+    for h in drawn:
+        if h["c"] in "()" and h["c"] != g["c"]:
+            left, right = (g, h) if g["c"] == "(" else (h, g)
+            overlap = min(left["bb"][3], right["bb"][3]) - max(left["bb"][1], right["bb"][1])
+            if left["bb"][2] <= right["bb"][0] and overlap >= 0.5 * min(g["bb"][3] - g["bb"][1], h["bb"][3] - h["bb"][1]):
+                return True
+    return False
 
 
 def _drawn_n(i, k=0):
