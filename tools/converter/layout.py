@@ -13,7 +13,7 @@ Its Python twin of site/js/core/layout.js (milestone 3) shares fixtures with it,
   place(section, style, own=None) -> [(x, baseline, width)] for each line, in the section's frame
   place_runs(section, style, own=None) -> each line with its runs' places (what layout.js place() returns)
 """
-import json, os
+import functools, json, os
 from common import SITE_DIR
 from converter import lines
 
@@ -69,11 +69,16 @@ def script_shift(run, style):
 
 
 def text_width(s, style_name, sz):
+    return _units(s, style_name) * sz / metrics()[style_name]["upem"]
+
+
+@functools.lru_cache(maxsize=None)
+def _units(s, style_name):
+    """a string's width in font units: advances and kerning (whole numbers; the same string recurs in every pass)"""
     m = metrics()[style_name]
     adv, kern, upem = m["adv"], m["kern"], m["upem"]
     w = sum(adv.get(c, adv.get("?", upem // 2)) for c in s)
-    w += sum(kern.get(a + b, 0) for a, b in zip(s, s[1:]))
-    return w * sz / upem
+    return w + sum(kern.get(a + b, 0) for a, b in zip(s, s[1:]))
 
 
 def _sqa_glyph(g, own):

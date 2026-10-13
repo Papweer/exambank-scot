@@ -10,8 +10,8 @@ source keeps `at`, the page point its frame origin sits on, so the original can 
 Object ids run o1, o2… in reading order over the pieces in order. Each extracted object keeps `from`, its box in the
 piece's frame. Coordinates are rounded to 0.01 pt.
 """
+import bisect, re
 from collections import Counter
-import re
 import catalogue
 from converter import layout, tex
 from converter.page import pages
@@ -165,13 +165,20 @@ _fig_count, _qid = [0], [""]
 
 
 def _underline_rules(gs, ds):
-    """the rules that underline text: under its glyphs, no longer than the text they run under"""
+    """the rules that underline text: under its glyphs, no longer than the text they run under (each rule tried
+    against the glyphs whose baselines lie in reach of it, found by bisection, in their order)"""
+    printed = sorted(((g["y"], k, g) for k, g in enumerate(gs) if not g["c"].isspace()), key=lambda t: (t[0], t[1]))
+    ys = [t[0] for t in printed]
+    big = max((g["sz"] for _, _, g in printed), default=0.0)
     out = set()
     for i, d in ds:
         r = d["r"]
         if d["k"] != "h" or r[2] - r[0] < runs_mod.UNDER_MIN:
             continue
-        under = [g for g in gs if not g["c"].isspace() and runs_mod._underlined(g, [r])]
+        mid = (r[1] + r[3]) / 2                       # (an underline lies UNDER below a baseline: the window is
+        lo = bisect.bisect_left(ys, mid - runs_mod.UNDER[1] * big - 1e-6)   # padded, the test is exact)
+        hi = bisect.bisect_right(ys, mid - runs_mod.UNDER[0] + 1e-6)
+        under = [g for _, _, g in sorted((t for t in printed[lo:hi] if runs_mod._underlined(t[2], [r])), key=lambda t: t[1])]
         if under and (r[2] - r[0]) <= max(g["bb"][2] for g in under) - min(g["bb"][0] for g in under) + 0.5 * under[0]["sz"]:
             out.add(i)
     return out
@@ -260,8 +267,9 @@ def _piece(side, src, piece, secs, sls, style, qnum=None, mcq=False):
             _margin_marks(src, region, objs, piece["key"], style)
         page, rect, gs, ds = piece_items_cache(side, piece, k)
         claimed = {i for o in objs if o["t"] == "table" for i in o.get("_draw", [])}
-        claimed |= {i for s in raw.get(k, []) for p in s["paras"] for r in p["runs"] if r.get("ph") for i in r["ph"]["drawings"]}
-        claimed |= _underline_rules(gs, ds)
+        underlines = _underline_rules(gs, ds)
+        formula_d = {i for s in raw.get(k, []) for p in s["paras"] for r in p["runs"] if r.get("ph") for i in r["ph"]["drawings"]}
+        claimed |= formula_d | underlines
         ruled = (_table_rules(ds, rect, pages(src)[page]["w"]) | _junctions(ds)) - claimed if side == "ms" else set()
         claimed |= ruled
         pics = [(i, p) for i, p in enumerate(pages(src)[page]["pictures"])
@@ -274,8 +282,7 @@ def _piece(side, src, piece, secs, sls, style, qnum=None, mcq=False):
         objs, figs = figures.figures(objs, ds, pics, claimed, start=_fig_count[0], keep=keep)
         tables_d = {i for o in objs if o["t"] == "table" for i in o.get("_draw", [])}
         rules = tables_d | ruled
-        formula_d = {i for s in raw.get(k, []) for p in s["paras"] for r in p["runs"] if r.get("ph") for i in r["ph"]["drawings"]}
-        under_d = _underline_rules(gs, ds) - tables_d - formula_d
+        under_d = underlines - tables_d - formula_d
         figure_d = [i for f in figs for i in f["_draw"]]
         owners = [tables_d | ruled, formula_d, under_d, set(figure_d)]
         every = {i for i, _ in ds}

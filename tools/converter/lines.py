@@ -27,20 +27,18 @@ def rows(glyphs):
     for g in glyphs:
         by_dir[tuple(g["dir"])].append(g)
     out = []
-    for d, gs in by_dir.items():
-        gs = sorted(gs, key=lambda g: (_axes(g)[1], _axes(g)[0]))
+    for d, gs in by_dir.items():                          # (each glyph's axes worked out once)
+        placed = sorted(((*reversed(_axes(g)), g) for g in gs), key=lambda t: (t[0], t[1]))
         cur, base = [], None
-        for g in gs:
-            b = _axes(g)[1]
-            if cur and abs(b - base) > BASELINE:
+        for across, al, g in placed:
+            if cur and abs(across - base) > BASELINE:
                 out.append(cur); cur = []
             if not cur:
-                base = b
-            cur.append(g)
+                base = across
+            cur.append((across, al, g))
         if cur:
             out.append(cur)
-    for r in out:
-        r.sort(key=lambda g: _axes(g)[0])
+    out = [[g for _, _, g in sorted(r, key=lambda t: t[1])] for r in out]
     out.sort(key=lambda r: (min(g["bb"][1] for g in r), min(g["bb"][0] for g in r)))
     return out
 
