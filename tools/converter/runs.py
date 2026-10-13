@@ -123,12 +123,14 @@ def runs(chunk, ctx):
     (the region's: underline_rules),
     "spaces": {space character: em} the special spaces sqa-font has}"""
     out, prev, spaced = [], None, False          # prev: (the last printed glyph, its attributes)
-    def inherit():
-        return {k: v for k, v in prev[1].items() if k not in ("maths", "u", "sup", "sub")} if prev and not prev[1].get("maths") else {}
+    base = None                                  # (the last printed glyph on the baseline, its attributes)
+    def inherit(frm=None):
+        frm = frm or prev
+        return {k: v for k, v in frm[1].items() if k not in ("maths", "u", "sup", "sub")} if frm and not frm[1].get("maths") else {}
     for k, g in enumerate(chunk):
         if g["c"].isspace():
-            a = inherit()
-            if g["lv"]:
+            a = inherit(base if g["lv"] == 0 and prev and prev[0]["lv"] else None)   # (on the baseline after a script:
+            if g["lv"]:                                   # its base's size, not the script's: 2017 P2 Q13's "S₁ is")
                 a["sup" if g["lv"] > 0 else "sub"] = 1
             if underlined({**g, "c": "x"}, ctx["rules"]):
                 a["u"] = 1
@@ -147,6 +149,8 @@ def runs(chunk, ctx):
                 c = LOOKALIKES[c]
             _add(out, c, a, g)
         prev, spaced = (g, a), False
+        if g["lv"] == 0:
+            base = prev
     while out and "s" in out[-1] and not out[-1]["s"].strip():
         out.pop()
     return out
