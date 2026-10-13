@@ -456,6 +456,12 @@ def build(force=False):
 _table = None
 
 
+def table():
+    """the names table, built (or read) once a process: a run asks for it before its first question, so a rebuild
+    (minutes, when a paper or the hand-named glyphs change) never counts against a question's time"""
+    return _get()
+
+
 def _get():
     global _table
     if _table is None:

@@ -26,7 +26,7 @@ Commands, run alone:
 import argparse, json, os, signal, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import COURSE_DIR
-from converter import names, spec, checks, review, compare
+from converter import names as names_mod, spec, checks, review, compare
 
 
 QUESTION_LIMIT = 60     # s: no question takes this long (the slowest, 2023 P2 Q9's 74,000 strokes, ~15 s)
@@ -256,6 +256,7 @@ def run(names, ids):
     """the named stages over the questions in one process: each question built once (Build), its reports saved, then
     each stage's lines and summary; a batch step (the export's MathJax) after the last question -> how many failed"""
     stages = [S() for S in STAGES if S.name in names]
+    names_mod.table()                                     # (outside any question's time limit)
     batch = any(hasattr(st, "finish") for st in stages)
     tick = Progress(",".join(st.name for st in stages), len(ids) + batch, ids)
     reports = {st.name: {} for st in stages}
@@ -327,7 +328,7 @@ def main():
         ap.error(f"unknown stage {', '.join(unknown)} (a command runs alone)")
     t = time.time()
     if args.stage == "names":
-        table = names.build(force=args.force)
+        table = names_mod.build(force=args.force)
         st = table["stats"]
         print(f"unnamed {sum(v['unnamed'] for v in st.values())}, named {sum(v['named'] for v in st.values())}, "
               f"unresolved {sum(v['unresolved'] for v in st.values())}")

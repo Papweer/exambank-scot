@@ -4,9 +4,12 @@
                             names what makes the values (their code, its inputs), so a kept value is never stale
   .get_many(keys) -> {key: value} of those kept;  .put_many({key: value})
   code_stamp(*paths) -> the hash of files' contents (a module's source, the tuning files it reads)
+  module_stamp(path) -> the hash of a module's source and of every tools module it imports, lazy imports included
 """
-import hashlib, os, pickle, sqlite3
+import ast, hashlib, os, pickle, sqlite3
 from common import CACHE_DIR
+
+TOOLS = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 DIR = os.path.join(CACHE_DIR, "convert")
 CHUNK = 500          # keys per lookup (SQLite allows far more bound parameters)
@@ -18,6 +21,43 @@ def code_stamp(*paths):
         with open(path, "rb") as fh:
             h.update(fh.read())
     return h.hexdigest()
+
+
+def _local(name):
+    """a dotted module name's file in the tools folder, or None (the standard library, pymupdf…)"""
+    base = os.path.join(TOOLS, *name.split("."))
+    for path in (base + ".py", os.path.join(base, "__init__.py")):
+        if os.path.exists(path):
+            return path
+    return None
+
+
+_closures = {}
+
+
+def module_stamp(path):
+    """what a result made by this module depends on in code: its source and the source of every tools module it
+    imports, found by reading the imports (inside functions too), so no list of dependencies is kept by hand"""
+    path = os.path.abspath(path)
+    if path not in _closures:
+        seen, todo = set(), [path]
+        while todo:
+            p = todo.pop()
+            if p in seen:
+                continue
+            seen.add(p)
+            with open(p) as fh:
+                tree = ast.parse(fh.read())
+            for node in ast.walk(tree):
+                if isinstance(node, ast.Import):
+                    names = [a.name for a in node.names]
+                elif isinstance(node, ast.ImportFrom) and node.level == 0 and node.module:
+                    names = [node.module] + [f"{node.module}.{a.name}" for a in node.names]
+                else:
+                    continue
+                todo += [f for f in map(_local, names) if f]
+        _closures[path] = code_stamp(*sorted(seen))
+    return _closures[path]
 
 
 class Store:

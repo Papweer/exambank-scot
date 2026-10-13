@@ -1,7 +1,8 @@
 """A page's raw material, read once and cached: every visible glyph, every drawing, every picture.
 
-  pages(src) -> [Page], cached in courses/<course>/cache/convert/pages/<src>.json.gz (rebuilt when the PDF, the glyph
-  names or VERSION change)
+  pages(src) -> [Page], cached in courses/<course>/cache/convert/pages/<src>.json.gz (rebuilt when the PDF, the names
+  of its own glyphs or VERSION change)
+  kept(kind): a decorator keeping a document's measure on disk beside its pages (profile, text profile, furniture)
 
 Glyphs the text layer does not show (clipped away) are left out, and so are drawings their clips hide.
 A glyph is a dict: c (the character: Symbol encodings mapped, unnamed glyphs named by names.py, U+FFFD when nothing
@@ -14,7 +15,7 @@ stroke (colours or None), w (line width), items (["l", x0, y0, x1, y1], ["re", x
 A picture: r (box), xref, digest, px ([width, height] in pixels).
 Coordinates are PDF points rounded to 0.01.
 """
-import functools, glob, gzip, hashlib, json, os, pickle
+import functools, gzip, hashlib, json, os, pickle
 import pymupdf
 from common import COURSE_DIR, pdf_path
 from converter import names
@@ -195,10 +196,18 @@ def _pictures(page):
     return out
 
 
-def _stamp(path):
-    h = hashlib.sha1(f"{VERSION}:{os.path.getsize(path)}:{int(os.path.getmtime(path))}".encode())
-    h.update(names.build()["stamp"].encode())
-    return h.hexdigest()
+_stamps = {}
+
+
+def _stamp(src):
+    """what a document's pages are made from: the PDF (size and time), this module's VERSION and the names table's
+    names for this document's glyphs (a name added for another document leaves its pages alone)"""
+    if src not in _stamps:
+        path = pdf_path(src)
+        h = hashlib.sha1(f"{VERSION}:{os.path.getsize(path)}:{int(os.path.getmtime(path))}".encode())
+        h.update(json.dumps(sorted((list(k), c) for k, c in names.names(src).items()), ensure_ascii=False).encode())
+        _stamps[src] = h.hexdigest()
+    return _stamps[src]
 
 
 _mem = {}
@@ -208,52 +217,44 @@ def pages(src):
     """the source's pages: [{"w", "h", "glyphs", "drawings", "pictures"}]"""
     if src in _mem:
         return _mem[src]
-    path = pdf_path(src)
-    stamp, cache = _stamp(path), os.path.join(CACHE_DIR, src + ".json.gz")
-    if os.path.exists(cache):
+    stamp, cache = _stamp(src), os.path.join(CACHE_DIR, src + ".json.gz")
+    try:
         with gzip.open(cache, "rt") as fh:
             data = json.load(fh)
         if data.get("stamp") == stamp:
             _mem[src] = data["pages"]
             return data["pages"]
+    except (OSError, EOFError, ValueError):               # (none yet, or cut short: made again)
+        pass
     named = names.names(src)
     out = []
-    for page in pymupdf.open(path):
+    for page in pymupdf.open(pdf_path(src)):
         out.append({"w": r2(page.rect.width), "h": r2(page.rect.height), "glyphs": _glyphs(page, named),
                     "drawings": _drawings(page), "pictures": _pictures(page)})
     os.makedirs(CACHE_DIR, exist_ok=True)
-    with gzip.GzipFile(cache, "wb", mtime=0) as gz:
+    tmp = f"{cache}.{os.getpid()}"
+    with gzip.GzipFile(tmp, "wb", mtime=0) as gz:
         gz.write(json.dumps({"stamp": stamp, "pages": out}, ensure_ascii=False, separators=(",", ":")).encode())
+    os.replace(tmp, cache)                                # (whole or not at all)
     _mem[src] = out
     return out
 
 
-_code = []
-
-
-def _code_stamp():
-    """the converter's source, hashed: a measure kept on disk is made again whenever the code that made it changes"""
-    if not _code:
-        here = os.path.dirname(os.path.abspath(__file__))
-        h = hashlib.sha1()
-        for path in sorted(glob.glob(os.path.join(here, "*.py")) + [os.path.join(here, "..", "common.py")]):
-            h.update(open(path, "rb").read())
-        _code.append(h.hexdigest())
-    return _code[0]
-
-
 def kept(kind):
     """a document's measure (its profile, text profile, furniture: seconds each, wanted by every stage's process)
-    kept in memory and on disk beside its pages, made again when the PDF, its words or the converter's code change"""
+    kept in memory and on disk beside its pages, made again when its pages, the code that makes it (store.module_stamp:
+    the module and what it imports) or the files it reads (the document's words and index) change"""
     def wrap(fn):
         mem = {}
         @functools.wraps(fn)
         def get(src):
             if src in mem:
                 return mem[src]
-            from common import CACHE_DIR as WORDS_DIR
-            words = os.path.join(WORDS_DIR, src + ".json")
-            stamp = _stamp(pdf_path(src)) + _code_stamp() + str(int(os.path.getmtime(words)) if os.path.exists(words) else 0)
+            from common import CACHE_DIR as WORDS_DIR, INDEX_DIR
+            from converter.store import module_stamp
+            inputs = [os.path.join(WORDS_DIR, src + ".json"), os.path.join(INDEX_DIR, src + ".json")]
+            stamp = _stamp(src) + module_stamp(fn.__code__.co_filename) + \
+                ":".join(str(int(os.path.getmtime(p))) if os.path.exists(p) else "-" for p in inputs)
             path = os.path.join(CACHE_DIR, f"{src}.{kind}.pkl.gz")
             try:
                 with gzip.open(path, "rb") as fh:
