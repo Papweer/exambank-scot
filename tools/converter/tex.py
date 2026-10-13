@@ -13,7 +13,7 @@ Italic letters are variables; upright letters are \\mathrm (units, labels, funct
 font's) is \\mathrm{λ}; a gap of a word space between two operands keeps a space, a wider one \\quad.
 """
 import re, statistics, unicodedata
-from converter.maths import FUNCTIONS, drawn_surd, _under, _with_scripts, segments, radicals
+from converter.maths import FUNCTIONS, drawn_surd, lies_under, with_scripts, segments, radicals
 from converter.symbols import canon as _canon
 from converter.geometry import centre_x
 
@@ -164,10 +164,10 @@ def _block(gs, ds, path, expect, size):
             num = [g for g in inside if _cy(g) < y]
             den = [g for g in inside if _cy(g) > y]
             if num and den:                                    # with the scripts of their last glyphs ("× 10³")
-                num = [g for g in _with_scripts(num, gs, y, -1) if "tok" not in g and "tall" not in g]
-                den = [g for g in _with_scripts(den, gs, y, 1) if "tok" not in g and "tall" not in g]
+                num = [g for g in with_scripts(num, gs, y, -1) if "tok" not in g and "tall" not in g]
+                den = [g for g in with_scripts(den, gs, y, 1) if "tok" not in g and "tall" not in g]
             if not num and den:                                # an overline: \bar over one glyph, \overline over more
-                under = [g for g in den if 0.3 * g["sz"] <= g["y"] - y <= 1.0 * max(g["sz"], size) and _under(g, x0, x1)]
+                under = [g for g in den if 0.3 * g["sz"] <= g["y"] - y <= 1.0 * max(g["sz"], size) and lies_under(g, x0, x1)]
                 if not under or (x1 - x0) > max(g["bb"][2] for g in under) - min(g["bb"][0] for g in under) + 0.3 * size:
                     continue                                   # no overline: longer than what is under it
                 inner = _line(list(under), path, expect, size)

@@ -102,11 +102,10 @@ MARKS_COL = 50.0        # pt: a table column no wider than this, holding only wh
 NUMBER = re.compile(r"^\d{1,2}\s*[•●+]?$")     # old schemes print a dot or a plus after some ("2•", "2●", "3+")
 
 
-def _tables(side, src, piece, k, secs, objs, style, qnum=None):
+def _tables(side, src, piece, k, items, secs, objs, style, qnum=None):
     """the tables of a piece's region: their cells take the objects whose middle they hold (placed relative to the
     cell), each section in a cell wraps at the cell's inner edge, and a marks column's numbers become marks slots"""
     region = piece["regions"][k]
-    items = piece_items_cache(side, piece, k)
     page, rect, gs, ds = items
     exclude = {i for s in secs for p in s["paras"] for r in p["runs"] if r.get("ph") for i in r["ph"]["drawings"]}
     margin = profile(src)["marks"].get(region["page"] % 2) if side == "ms" else None
@@ -161,7 +160,11 @@ def _margin_marks(src, region, objs, part, style):
 
 
 WIDE = 120.0            # pt: a one-line section this wide, at a body text edge, is body text (not a label)
-_fig_count, _qid = [0], [""]
+class _Figures:
+    """a question's figures: numbered across its pieces, their files in the question's folder"""
+
+    def __init__(self, qid):
+        self.qid, self.n = qid, 0
 
 
 def _underline_rules(gs, ds):
@@ -178,7 +181,7 @@ def _underline_rules(gs, ds):
         mid = (r[1] + r[3]) / 2                       # (an underline lies UNDER below a baseline: the window is
         lo = bisect.bisect_left(ys, mid - runs_mod.UNDER[1] * big - 1e-6)   # padded, the test is exact)
         hi = bisect.bisect_right(ys, mid - runs_mod.UNDER[0] + 1e-6)
-        under = [g for _, _, g in sorted((t for t in printed[lo:hi] if runs_mod._underlined(t[2], [r])), key=lambda t: t[1])]
+        under = [g for _, _, g in sorted((t for t in printed[lo:hi] if runs_mod.underlined(t[2], [r])), key=lambda t: t[1])]
         if under and (r[2] - r[0]) <= max(g["bb"][2] for g in under) - min(g["bb"][0] for g in under) + 0.5 * under[0]["sz"]:
             out.add(i)
     return out
@@ -242,14 +245,46 @@ def _text_of(o):
     return "".join(r.get("s", "") for p in o.get("paras", []) for r in p["runs"]).strip()
 
 
-_items = {}
+def _claims(side, src, page, rect, gs, ds, objs, secs):
+    """a region's drawings that are no figure's: its tables' rules, its formulas' (bars, roots, drawn brackets), the
+    rules that underline text, and in a scheme the table's own rules and their junctions -> (claimed, formulas',
+    underlines, the scheme's rules)"""
+    claimed = {i for o in objs if o["t"] == "table" for i in o.get("_draw", [])}
+    underlines = _underline_rules(gs, ds)
+    formula_d = {i for s in secs for p in s["paras"] for r in p["runs"] if r.get("ph") for i in r["ph"]["drawings"]}
+    claimed |= formula_d | underlines
+    ruled = (_table_rules(ds, rect, pages(src)[page]["w"]) | _junctions(ds)) - claimed if side == "ms" else set()
+    return claimed | ruled, formula_d, underlines, ruled
 
 
-def piece_items_cache(side, piece, k):
-    return _items[(side, piece["key"])][k]
+def _figure_files(figs, ds, rules, src, page, numbering):
+    """each new figure's file and what it draws: its source page, its strokes (`_ink`), the other objects' lines in
+    its box (`_others`: drawn by them, not by the figure; a table's rules stay, the scheme draws them in the same
+    place), its file's name and kind"""
+    for f in figs:
+        numbering.n += 1
+        f["_src"] = {"doc": src, "page": page}
+        own, (x0, y0, x1, y1) = set(f["_draw"]), f["_box"]
+        ink = [r for i, d in ds if i in own for r in strokes(d)] if len(own) <= INK_MAX else []
+        if 0 < len(ink) <= INK_MAX:                   # its strokes, from its frame's corner (a drawing of thousands:
+            f["_ink"] = [[R(r[0] - f["x"]), R(r[1] - f["y"]), R(r[2] - f["x"]), R(r[3] - f["y"])] for r in ink]
+        f["_others"] = [d["r"] for i, d in ds if i not in own and i not in rules     # its box stands for them)
+                        and d["r"][0] <= x1 + 1 and d["r"][2] >= x0 - 1 and d["r"][1] <= y1 + 1 and d["r"][3] >= y0 - 1]
+        kind = "png" if len(f["_draw"]) > drawings.RASTER_AT else "svg"      # (a vast drawing is a picture)
+        f["children"][0]["src"] = f"q/{numbering.qid}/{f['children'][0]['src']}.{kind}"
 
 
-def _piece(side, src, piece, secs, sls, style, qnum=None, mcq=False):
+def _drawn_record(page, ds, owners, figure_d):
+    """a region's drawings: those assigned to nothing, and those assigned twice (the structure check reads it)"""
+    every = {i for i, _ in ds}
+    return {"page": page, "missing": sorted(every - set().union(*owners)),
+            "twice": sorted({i for i in every if sum(i in o for o in owners) > 1}
+                            | {i for i, n in Counter(figure_d).items() if n > 1})}
+
+
+def _piece(side, src, piece, items, secs, sls, style, numbering, qnum=None, mcq=False):
+    """a piece assembled: its sections and slots made objects region by region, its tables, figures and options
+    found, every object placed in the piece's frame (regions stacked) -> {"w", "h", "source", "objects", "_drawn"}"""
     by_region, raw = {}, {}
     for s in secs:
         o = _section_object(s, style, src)
@@ -259,50 +294,25 @@ def _piece(side, src, piece, secs, sls, style, qnum=None, mcq=False):
     for sl in sls:
         by_region.setdefault(sl["region"], []).append(_slot_object(sl, src, style))
     source, objects, w, bottom = [], [], None, 0.0
-    drawn = []                                            # each region's drawings: unassigned, assigned twice
+    drawn = []
     for k, region in enumerate(piece["regions"]):
         objs = by_region.get(k, [])
-        objs += _tables(side, src, piece, k, raw.get(k, []), objs, style, qnum)
+        objs += _tables(side, src, piece, k, items[k], raw.get(k, []), objs, style, qnum)
         if side == "ms" and not any(o.get("k") == "marks" for o, _, _ in walk(objs)):
             _margin_marks(src, region, objs, piece["key"], style)
-        page, rect, gs, ds = piece_items_cache(side, piece, k)
-        claimed = {i for o in objs if o["t"] == "table" for i in o.get("_draw", [])}
-        underlines = _underline_rules(gs, ds)
-        formula_d = {i for s in raw.get(k, []) for p in s["paras"] for r in p["runs"] if r.get("ph") for i in r["ph"]["drawings"]}
-        claimed |= formula_d | underlines
-        ruled = (_table_rules(ds, rect, pages(src)[page]["w"]) | _junctions(ds)) - claimed if side == "ms" else set()
-        claimed |= ruled
-        pics = [(i, p) for i, p in enumerate(pages(src)[page]["pictures"])
-                if centre_in(p["r"], rect, 1)]
+        page, rect, gs, ds = items[k]
+        claimed, formula_d, underlines, ruled = _claims(side, src, page, rect, gs, ds, objs, raw.get(k, []))
+        pics = [(i, p) for i, p in enumerate(pages(src)[page]["pictures"]) if centre_in(p["r"], rect, 1)]
         keep = set()
-        if mcq and side == "paper":                          # a multiple-choice question's option letters are no labels
+        if mcq and side == "paper":                      # a multiple-choice question's option letters are no labels
             objs = options.split_letters(objs, style)
-            letters = options._choose([o for o in objs if options._letter(o)])
-            keep = {id(o) for o in (letters or {}).values()}
-        objs, figs = figures.figures(objs, ds, pics, claimed, start=_fig_count[0], keep=keep)
+            keep = options.letter_ids(objs)
+        objs, figs = figures.figures(objs, ds, pics, claimed, start=numbering.n, keep=keep)
         tables_d = {i for o in objs if o["t"] == "table" for i in o.get("_draw", [])}
-        rules = tables_d | ruled
-        under_d = underlines - tables_d - formula_d
         figure_d = [i for f in figs for i in f["_draw"]]
-        owners = [tables_d | ruled, formula_d, under_d, set(figure_d)]
-        every = {i for i, _ in ds}
-        drawn.append({"page": page, "missing": sorted(every - set().union(*owners)),
-                      "twice": sorted({i for i in every if sum(i in o for o in owners) > 1}
-                                      | {i for i, n in Counter(figure_d).items() if n > 1})})
-        for f in figs:
-            _fig_count[0] += 1
-            f["_src"] = {"doc": src, "page": page}
-            own, (x0, y0, x1, y1) = set(f["_draw"]), f["_box"]
-            ink = [r for i, d in ds if i in own for r in strokes(d)] if len(own) <= INK_MAX else []
-            if 0 < len(ink) <= INK_MAX:               # its strokes, from its frame's corner (a drawing of thousands:
-                f["_ink"] = [[R(r[0] - f["x"]), R(r[1] - f["y"]), R(r[2] - f["x"]), R(r[3] - f["y"])] for r in ink]
-            f["_others"] = [d["r"] for i, d in ds if i not in own and i not in rules   # its box stands for them)
-                            and d["r"][0] <= x1 + 1 and d["r"][2] >= x0 - 1 and d["r"][1] <= y1 + 1 and d["r"][3] >= y0 - 1]
-                                                      # other objects' lines in its box (an underline, a formula's bar)
-                                                      # are drawn by them, not by the figure; a table's rules stay
-                                                      # (the scheme draws them in the same place)
-            kind = "png" if len(f["_draw"]) > drawings.RASTER_AT else "svg"      # (a vast drawing is a picture)
-            f["children"][0]["src"] = f"q/{_qid[0]}/{f['children'][0]['src']}.{kind}"
+        drawn.append(_drawn_record(page, ds, [tables_d | ruled, formula_d, underlines - tables_d - formula_d, set(figure_d)],
+                                   figure_d))
+        _figure_files(figs, ds, tables_d | ruled, src, page, numbering)
         for o, _, _ in walk(objs):
             for key in ("_sec", "_x1", "_lines", "_wide", "_page_box", "_draw"):
                 if not (o["t"] == "group" and key == "_draw"):
@@ -329,7 +339,7 @@ def question(qid, resetting=True, sp=None, secs=None):
     """the question assembled (and re-set): its spec and sections made here unless a run that already has them passes
     them in (assembly changes the sections: whatever else reads them reads them first)"""
     sp = sp or make_spec(qid)
-    _fig_count[0], _qid[0] = 0, qid
+    numbering = _Figures(qid)
     secs = secs or sections(sp)
     sls = slots(sp)
     if not _entries:                                      # (the catalogue read once a process, not once a question)
@@ -357,14 +367,12 @@ def question(qid, resetting=True, sp=None, secs=None):
             if sl["doc"] != src:
                 continue
             owner = next(((p["key"], k) for p in pieces for k, r in enumerate(p["regions"]) if r["page"] == sl["page"]
-                          and r["rect"][0] - 2 <= (sl["box"][0] + sl["box"][2]) / 2 <= r["rect"][2] + 2
-                          and r["rect"][1] - 2 <= (sl["box"][1] + sl["box"][3]) / 2 <= r["rect"][3] + 2), None)
+                          and centre_in(sl["box"], r["rect"], 2)), None)
             if owner is not None:
                 piece_of.setdefault(owner[0], []).append({**sl, "region": owner[1]})
         for p in pieces:
-            _items[(side, p["key"])] = piece_items(sp, side, p)
-            out[key][p["key"]] = _piece(side, src, p, secs[side].get(p["key"], []), piece_of.get(p["key"], []), style, sp["q"],
-                                        sp["type"] == "mcq")
+            out[key][p["key"]] = _piece(side, src, p, piece_items(sp, side, p), secs[side].get(p["key"], []),
+                                        piece_of.get(p["key"], []), style, numbering, sp["q"], sp["type"] == "mcq")
         if sp["type"] == "mcq" and side == "paper" and "stem" in out[key]:
             stem = out[key]["stem"]
             stem["objects"], out["_options"] = options.options(stem["objects"])

@@ -145,7 +145,7 @@ def text(src):
             bl = lines.line_baseline(ln)
             for g in ln:
                 if g["lv"] and not g["c"].isspace():
-                    (sup if g["lv"] > 0 else sub).append((g["sz"] / bsize, abs(bl - lines._axes(g)[1]) / bsize))
+                    (sup if g["lv"] > 0 else sub).append((g["sz"] / bsize, abs(bl - lines.axes(g)[1]) / bsize))
             if is_paper and abs(bsize - bsz) < 0.2:
                 ends[pno % 2].append(max(lines.along(g)[1] for g in base))
         firsts = defaultdict(list)                            # consecutive lines starting at the same x: the steps

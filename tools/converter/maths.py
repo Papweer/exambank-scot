@@ -71,7 +71,7 @@ def constructs(glyphs, drawings, size):
                                                                   # belongs to a structure round it)
             out.append({"glyphs": below, "drawings": [i] + drawn, "axis": None})
             continue
-        under = [g for g in inside if 0.3 * g["sz"] <= g["y"] - y <= 1.0 * max(g["sz"], size) and _under(g, x0, x1)]
+        under = [g for g in inside if 0.3 * g["sz"] <= g["y"] - y <= 1.0 * max(g["sz"], size) and lies_under(g, x0, x1)]
         over_it = [g for g in inside if 0 < y - g["y"] <= 1.2 * max(g["sz"], size)]
         if under and not over_it and not before and (x1 - x0) <= max(g["bb"][2] for g in under) - min(g["bb"][0] for g in under) + 0.3 * size:
             out.append({"glyphs": under, "drawings": [i], "axis": None, "segs": {i: d["r"]}})     # an overline (v̄)
@@ -79,7 +79,7 @@ def constructs(glyphs, drawings, size):
         ea, eb = (_extent(above, horiz) if above else None), (_extent(below, horiz) if below else None)
         if ea and eb and x0 - 1.0 <= min(ea[0], eb[0]) and max(ea[1], eb[1]) <= x1 + 1.0 \
                 and (x1 - x0) - max(ea[1] - ea[0], eb[1] - eb[0]) <= 1.5 * size:      # a fraction
-            above, below = _with_scripts(above, horiz, y, -1), _with_scripts(below, horiz, y, 1)
+            above, below = with_scripts(above, horiz, y, -1), with_scripts(below, horiz, y, 1)
             out.append({"glyphs": above + below, "drawings": [i], "axis": y, "segs": {i: d["r"]}})
         elif below and before:                                    # a radical: √ glyph and vinculum
             out.append({"glyphs": before + below, "drawings": [i], "axis": None})
@@ -109,7 +109,7 @@ def constructs(glyphs, drawings, size):
     return _merge(out, drawings)
 
 
-def _with_scripts(part, horiz, bar, side):
+def with_scripts(part, horiz, bar, side):
     """a fraction's part with the scripts of its last glyphs, though they run past the bar ("× 10³" ending a numerator):
     small glyphs set just after the part, on its side of the bar (side -1: above, 1: below)"""
     part = list(part)
@@ -129,7 +129,7 @@ def _with_scripts(part, horiz, bar, side):
     return part
 
 
-def _under(g, x0, x1):
+def lies_under(g, x0, x1):
     """a glyph lies under a bar: at least 60% of its width (a mean's bar over v need not reach the t after it)"""
     w = g["bb"][2] - g["bb"][0]
     return w > 0 and (min(g["bb"][2], x1) - max(g["bb"][0], x0)) >= 0.6 * w

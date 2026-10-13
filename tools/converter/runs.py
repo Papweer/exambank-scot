@@ -20,7 +20,7 @@ LOOKALIKES = {"\u0245": "Λ", "\u01a9": "Σ", "\u2794": "→"}   # Latin letters
                                                # sqa-font lacks them
 
 
-def _underlined(g, rules):
+def underlined(g, rules):
     if g["dir"] != [1.0, 0.0] or g["c"].isspace():
         return False
     cx = (g["bb"][0] + g["bb"][2]) / 2
@@ -45,7 +45,7 @@ def _attrs(g, ctx):
         a["size"] = round(g["sz"], 2)
     if g.get("col"):
         a["color"] = g["col"]
-    if _underlined(g, ctx["rules"]):
+    if underlined(g, ctx["rules"]):
         a["u"] = 1
     return a
 
@@ -86,7 +86,7 @@ def runs(chunk, ctx):
             a = inherit()
             if g["lv"]:
                 a["sup" if g["lv"] > 0 else "sub"] = 1
-            if _underlined({**g, "c": "x"}, ctx["rules"]):
+            if underlined({**g, "c": "x"}, ctx["rules"]):
                 a["u"] = 1
             _add(out, _space_char(chunk, k, ctx), a, g)
             spaced = True

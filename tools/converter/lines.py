@@ -16,7 +16,7 @@ BASELINE = 0.5        # pt: glyphs whose baselines differ by less than this shar
 WORD_GAP = 0.2        # em: a gap wider than this between glyphs without a space separates words
 
 
-def _axes(g):
+def axes(g):
     c, s = g["dir"]
     return c * g["x"] + s * g["y"], -s * g["x"] + c * g["y"]      # (along the baseline, across it)
 
@@ -28,7 +28,7 @@ def rows(glyphs):
         by_dir[tuple(g["dir"])].append(g)
     out = []
     for d, gs in by_dir.items():                          # (each glyph's axes worked out once)
-        placed = sorted(((*reversed(_axes(g)), g) for g in gs), key=lambda t: (t[0], t[1]))
+        placed = sorted(((*reversed(axes(g)), g) for g in gs), key=lambda t: (t[0], t[1]))
         cur, base = [], None
         for across, al, g in placed:
             if cur and abs(across - base) > BASELINE:
@@ -53,7 +53,7 @@ def words(row):
             prev = g
             continue
         if cur and prev is not None and not prev["c"].isspace():
-            gap = _axes(g)[0] - (_axes(prev)[0] + (prev["bb"][2] - prev["bb"][0]))
+            gap = axes(g)[0] - (axes(prev)[0] + (prev["bb"][2] - prev["bb"][0]))
             if gap > WORD_GAP * g["sz"]:
                 out.append(cur); cur = []
         cur.append(g); prev = g
@@ -81,11 +81,11 @@ APART = 3.0            # em: a row splits into segments at gaps wider than this 
 
 def along(g):
     """(start, end) of a glyph along its line"""
-    a = _axes(g)[0]
-    return a, a + _advance(g)
+    a = axes(g)[0]
+    return a, a + advance(g)
 
 
-def _advance(g):
+def advance(g):
     """a glyph's advance along its line. A rotated glyph's box is the upright box around it: a box w x h turned by the
     angle is w|cos| + h|sin| wide and w|sin| + h|cos| tall, which gives w back (unless it is turned near 45°)"""
     if "adv" in g:
@@ -103,7 +103,7 @@ def _advance(g):
 
 
 def baseline(row):
-    return statistics.median(_axes(g)[1] for g in row)
+    return statistics.median(axes(g)[1] for g in row)
 
 
 def _size(row):
@@ -165,7 +165,7 @@ def lines(glyphs):
             for g in sg:
                 g["lv"] = home[i][1] if home[i][0] == r else home[i][1] + home[home[i][0]][1]
         out.setdefault(r, []).extend(sg)
-    result = [sorted(v, key=lambda g: _axes(g)[0]) for v in out.values()]
+    result = [sorted(v, key=lambda g: axes(g)[0]) for v in out.values()]
     result.sort(key=lambda ln: (min(g["bb"][1] for g in ln if g["lv"] == 0) if any(g["lv"] == 0 for g in ln)
                                 else min(g["bb"][1] for g in ln), min(g["bb"][0] for g in ln)))
     return result
@@ -186,14 +186,14 @@ def _raised_points(segs):
         for j, other in enumerate(segs):
             if j == k or tuple(other[0]["dir"]) != tuple(d["dir"]) or len(other) < 2:
                 continue
-            up = baseline(other) - _axes(d)[1]
+            up = baseline(other) - axes(d)[1]
             if not RAISED[0] * d["sz"] <= up <= RAISED[1] * d["sz"]:
                 continue
             left = [g for g in other if g["c"].isdigit() and abs(along(g)[1] - a0) <= 0.2 * d["sz"]]
             right = [g for g in other if g["c"].isdigit() and abs(along(g)[0] - a1) <= 0.2 * d["sz"]]
             if left and right:                            # on the row's baseline from now on (lines() can run again)
                 other.append({**d, "c": "·", "raised": True, "y": round(baseline(other), 2) if d["dir"] == [1.0, 0.0] else d["y"]})
-                other.sort(key=lambda g: _axes(g)[0])
+                other.sort(key=lambda g: axes(g)[0])
                 moved.add(k)
                 break
     return [sg for k, sg in enumerate(segs) if k not in moved]
@@ -211,14 +211,14 @@ def _loose_brackets(segs):
             continue
         def against(b, other):
             a0, a1 = along(b)
-            return abs(baseline(other) - _axes(b)[1]) <= BRACKET_DRIFT * b["sz"] and \
+            return abs(baseline(other) - axes(b)[1]) <= BRACKET_DRIFT * b["sz"] and \
                 any(abs(along(g)[0] - a1) <= 0.6 * b["sz"] or abs(along(g)[1] - a0) <= 0.6 * b["sz"] for g in other)
         for j, other in enumerate(segs):
             if j == k or j in moved or tuple(other[0]["dir"]) != tuple(sg[0]["dir"]) or len(other) < 2 \
                     or not all(against(b, other) for b in sg):
                 continue
             other.extend({**b, "y": round(baseline(other), 2) if b["dir"] == [1.0, 0.0] else b["y"]} for b in sg)
-            other.sort(key=lambda g: _axes(g)[0])
+            other.sort(key=lambda g: axes(g)[0])
             moved.add(k)
             break
     return [sg for k, sg in enumerate(segs) if k not in moved]
@@ -237,7 +237,7 @@ PROSE_MAX = 2.5        # em: a justified line of words stretches its spaces no w
 UNIFORM_MAX = 1.0      # em: no justified line stretches its spaces wider than this
 
 
-def _space_gaps(line):
+def space_gaps(line):
     """the gaps (em) across the line's spaces, from one printed glyph to the next"""
     out, prev, spaced = [], None, False
     for g in line:
@@ -261,7 +261,7 @@ def chunks(line, widest, vrules=(), space=None):
     the end of one printed glyph to the start of the next, so a space followed by a tab's jump cuts too) or a vertical
     rule [x0, y0, x1, y1] stands between them. A line whose spaces are all alike (three or more) is justified text
     stretched further than usual, and keeps them up to UNIFORM_MAX em (any width when the line is words)."""
-    gaps = _space_gaps(line)
+    gaps = space_gaps(line)
     printed = [g["c"] for g in line if not g["c"].isspace()]
     prose = len(printed) >= 12 and sum(c.isalpha() for c in printed) >= 0.6 * len(printed)
     if len(gaps) >= 3 and max(gaps) - min(gaps) <= UNIFORM and max(gaps) <= UNIFORM_MAX:

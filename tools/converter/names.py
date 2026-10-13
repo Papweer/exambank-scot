@@ -343,9 +343,9 @@ def _key_reader(doc, xref, ext):
 def _svg_families(page):
     """{position key: subset font name} for every glyph of the page's SVG export"""
     pos = {}
-    for m in fonts._TEXT.finditer(page.get_svg_image(text_as_path=False)):
+    for m in fonts.TEXT.finditer(page.get_svg_image(text_as_path=False)):
         a, b, c, d, e, f = [float(v) for v in m.group(1).split()]
-        for t in fonts._TSPAN.finditer(m.group(3)):
+        for t in fonts.TSPAN.finditer(m.group(3)):
             y0, xs, txt = float(t.group(1)), [float(v) for v in t.group(2).split()], fonts.unescape(t.group(3))
             for ch, x0 in zip(txt, xs):
                 pos[fonts.pos_key(a * x0 + c * y0 + e, b * x0 + d * y0 + f, ch)] = m.group(2)

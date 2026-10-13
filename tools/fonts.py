@@ -81,8 +81,8 @@ def fallback_for(name):
     return "serif" if any(k in name for k in SERIF) else "sans-serif"
 
 
-_TEXT = re.compile(r'<text[^>]*?transform="matrix\(([^)]*)\)"[^>]*?font-family="([^"]+)"[^>]*>(.*?)</text>', re.S)
-_TSPAN = re.compile(r'<tspan y="([-\d.]+)" x="([^"]*)">(.*?)</tspan>', re.S)
+TEXT = re.compile(r'<text[^>]*?transform="matrix\(([^)]*)\)"[^>]*?font-family="([^"]+)"[^>]*>(.*?)</text>', re.S)
+TSPAN = re.compile(r'<tspan y="([-\d.]+)" x="([^"]*)">(.*?)</tspan>', re.S)
 
 
 def unicode_maps(doc):
@@ -94,10 +94,10 @@ def unicode_maps(doc):
         pmaps = maps.setdefault(page.number, {})
         svg = page.get_svg_image(text_as_path=False)
         pos = {}
-        for m in _TEXT.finditer(svg):
+        for m in TEXT.finditer(svg):
             a, b, c, d, e, f = [float(v) for v in m.group(1).split()]
             fam = m.group(2)
-            for t in _TSPAN.finditer(m.group(3)):
+            for t in TSPAN.finditer(m.group(3)):
                 y0 = float(t.group(1))
                 xs = [float(v) for v in t.group(2).split()]
                 txt = unescape(t.group(3))
@@ -167,8 +167,8 @@ def fix_unnamed_glyphs(svg, page, origin=(0, 0)):
             if not changed:
                 return t.group(0)
             return f'<tspan y="{t.group(1)}" x="{t.group(2)}">{escape("".join(txt))}</tspan>'
-        return m.group(0)[:m.start(3) - m.start(0)] + _TSPAN.sub(fix_span, m.group(3)) + "</text>"
-    return _TEXT.sub(fix_text, svg)
+        return m.group(0)[:m.start(3) - m.start(0)] + TSPAN.sub(fix_span, m.group(3)) + "</text>"
+    return TEXT.sub(fix_text, svg)
 
 
 def cmap_from_mac(t):
@@ -608,8 +608,8 @@ def remap_pua(svg, resolve):
             if not any(ord(c) in table for c in txt):
                 return t.group(0)
             return f'<tspan y="{t.group(1)}" x="{t.group(2)}">{escape("".join(table.get(ord(c), c) for c in txt))}</tspan>'
-        return m.group(0)[:m.start(3) - m.start(0)] + _TSPAN.sub(fix_span, m.group(3)) + "</text>"
-    return _TEXT.sub(fix_text, svg)
+        return m.group(0)[:m.start(3) - m.start(0)] + TSPAN.sub(fix_span, m.group(3)) + "</text>"
+    return TEXT.sub(fix_text, svg)
 
 
 def rewrite_svg_fonts(svg, fonts, page=None):

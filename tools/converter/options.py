@@ -126,6 +126,12 @@ def _cell_keys(table):
     return keys
 
 
+def letter_ids(objs):
+    """the ids of the objects that are the option letters A-E, when they can be told (they are no figure labels)"""
+    letters = _choose([o for o in objs if _letter(o)])
+    return {id(o) for o in (letters or {}).values()}
+
+
 def options(objects):
     cands = [o for o in objects if _letter(o)]
     if not cands:                                         # the letters inside a table: its rows are the options

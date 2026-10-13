@@ -112,7 +112,7 @@ def run_width(run, style, own=None):
                 w += m["kern"].get(prev + c, 0) * g["sz"] / m["upem"]
             prev = c
         else:
-            w += lines._advance(g)
+            w += lines.advance(g)
             prev = None
     return w
 
