@@ -4,12 +4,14 @@
 // For each: {id, ok, error, svg, w, h, d (pt: width, height above the baseline, depth below it), glyphs: [{c, x, y,
 // s, path}], rules: [{x, y, w, h, path}]} with x, y in pt from the formula's origin (y down), s the glyph's scale
 // (1 at the formula's size), path its place in the structure ("" on the baseline; "sup", "sub", "num", "den", "rad",
-// "idx", "over", "under" joined by "/"). Inline maths is never split across lines (output.linebreaks.inline = false).
+// "idx", "over", "under" joined by "/"; a prescript's "sup" or "sub" too). Inline maths is never split across lines
+// (output.linebreaks.inline = false).
 import MathJax from "mathjax";
 import fs from "node:fs";
 
 await MathJax.init({
-  loader: { load: ["input/tex", "output/svg"], paths: { "mathjax-termes": "@mathjax/mathjax-termes-font" } },
+  loader: { load: ["input/tex", "output/svg", "[tex]/mathtools"], paths: { "mathjax-termes": "@mathjax/mathjax-termes-font" } },
+  tex: { packages: { "[+]": ["mathtools"] } },              // (\prescript: a nuclide's numbers set right, as printed)
   output: { font: "mathjax-termes", fontCache: "none", linebreaks: { inline: false } },
 });
 const A = MathJax.startup.adaptor;
@@ -79,6 +81,13 @@ function walk(node, m, path, out, k) {
   if (mml === "msubsup" && elems.length === 3) {          // the higher script is the superscript, whatever the order
     const up = n => parseTransform(A.getAttribute(n, "transform"))[5];
     roles = up(elems[1]) > up(elems[2]) ? ["", "sup", "sub"] : ["", "sub", "sup"];
+  }
+  if (mml === "mmultiscripts") {                           // (pre)scripts in unnamed wrappers: raised, a superscript
+    kids.forEach(child => {
+      const up = A.getAttribute(child, "data-mml-node") ? null : parseTransform(A.getAttribute(child, "transform"))[5];
+      walk(child, m, up === null ? path : path.concat(up > 0 ? "sup" : "sub"), out, k);
+    });
+    return;
   }
   kids.forEach(child => {
     let p = path;

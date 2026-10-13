@@ -179,8 +179,10 @@ stage carries a fixed size or gap:
 ### 4. Lines, runs and maths (`lines.py`, `runs.py`, `maths.py`; archived `typeset/lines.py`, `text.py`, `maths.py`)
 
 - **Rows and scripts**: glyphs grouped by baseline; a smaller glyph on another baseline whose box overlaps a base
-  glyph's becomes its superscript or subscript (a sign or a bracket piece is never a base); nuclear prescripts
-  recognised. MathType writes a line's scripts in one run, so glyphs are ordered by x, never merged by content order
+  glyph's becomes its superscript or subscript (a sign or a bracket piece is never a base; a script is smaller than
+  the glyph it touches: 2007 Q21's ")" as small as its "(" is no script); nuclear prescripts recognised and written
+  `\prescript{208}{82}{\mathrm{Pb}}` (mathtools, loaded in tools/mathcheck.mjs: the numbers flush right against the
+  symbol, as printed; `{}^{208}_{82}` sets them flush left). MathType writes a line's scripts in one run, so glyphs are ordered by x, never merged by content order
   across a gap.
 - **What is maths** (`editor_plan.md`, "What counts as maths"): real formulas only: a cluster of glyphs in maths fonts
   with the constructs that bind them (fraction bars, roots and vinculums, tall brackets, stacked indices) and the

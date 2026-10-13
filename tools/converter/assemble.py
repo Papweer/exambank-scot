@@ -33,7 +33,7 @@ def _clean_runs(rs, src, pno, style):
     for r in rs:
         if r.get("ph"):                                   # a formula: its LaTeX (the model's where the rules failed),
             ph = r["ph"]                                  # and its printed box for the checks
-            t = override(src, pno, ph) or tex.latex(ph, page, style["size"])[0]
+            t = tex.prescripts(override(src, pno, ph) or "") or tex.latex(ph, page, style["size"])[0]
             run = {"tex": t, "_ph": {"w": R(ph["w"]), "h": R(ph["h"]), "d": R(ph["d"])}}
             if abs(ph["size"] - style["size"]) > 0.05:
                 run["size"] = R(ph["size"])

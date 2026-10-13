@@ -72,7 +72,71 @@ def latex(f, page, size):
     tex = _block(gs, ds, "", expect, size)
     base = f["y"]
     expect = [(c, p, x, None if y is None else y - base) for c, p, x, y in expect]
-    return tex.strip(), expect
+    return prescripts(tex.strip()), expect
+
+
+def _group(t, k):
+    """the TeX argument at k -> (its content, the index after it) or (None, k)"""
+    if k >= len(t):
+        return None, k
+    if t[k] == "{":
+        depth = 0
+        for j in range(k, len(t)):
+            depth += (t[j] == "{") - (t[j] == "}")
+            if depth == 0:
+                return t[k + 1:j], j + 1
+        return None, k
+    if t[k] == "\\":
+        m = re.match(r"\\[A-Za-z]+|\\.", t[k:])
+        return m.group(0), k + len(m.group(0))
+    return t[k], k + 1
+
+
+def _base(t, k):
+    """the atom a prescript stands before, at k: a command with its argument ("\\mathrm{He}"), a group or a character"""
+    if k >= len(t) or t[k] in " ^_}&":
+        return None, k
+    if t[k] == "\\":
+        m = re.match(r"\\[A-Za-z]+", t[k:])
+        if not m:
+            return None, k
+        end = k + len(m.group(0))
+        if end < len(t) and t[end] == "{":
+            arg, end2 = _group(t, end)
+            if arg is not None:
+                return t[k:end2], end2
+        return m.group(0), end
+    if t[k] == "{":
+        arg, end = _group(t, k)
+        return (arg, end) if arg is not None else (None, k)
+    return t[k], k + 1
+
+
+def prescripts(t):
+    """{}^{a}_{b}X as \\prescript{a}{b}{X} (mathtools): TeX sets scripts after an empty base flush left, MathType and
+    the papers flush right, against the atom ("²⁰⁸₈₂Pb": the 82 under the 08)"""
+    out, i = [], 0
+    while True:
+        j = t.find("{}", i)
+        if j < 0:
+            out.append(t[i:])
+            return "".join(out)
+        k, sup, sub = j + 2, None, None
+        while k < len(t) and t[k] in "^_":
+            arg, end = _group(t, k + 1)
+            if arg is None:
+                break
+            if t[k] == "^":
+                sup = arg
+            else:
+                sub = arg
+            k = end
+        base, end = _base(t, k)
+        if (sup is None and sub is None) or base is None:
+            out.append(t[i:j + 2]); i = j + 2
+            continue
+        out.append(t[i:j] + r"\prescript{" + (sup or "") + "}{" + (sub or "") + "}{" + base + "}")
+        i = end
 
 
 def _block(gs, ds, path, expect, size):
