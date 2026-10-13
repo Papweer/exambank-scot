@@ -57,8 +57,15 @@ def _bars(drawings):
 
 
 def constructs(glyphs, drawings, size):
-    """[{"glyphs": [glyph], "drawings": [index], "box": [x0, y0, x1, y1], "axis": y}] (glyphs and drawings unrowed)"""
+    """[{"glyphs": [glyph], "drawings": [index], "box": [x0, y0, x1, y1], "axis": y}] (glyphs and drawings unrowed):
+    what stands on and under bars, roots drawn as one shape, tall brackets; overlapping ones merged"""
     horiz = [g for g in glyphs if g["dir"] == [1.0, 0.0] and not g["c"].isspace()]
+    return _merge(_on_bars(horiz, drawings, size) + _drawn_roots(horiz, drawings) + _tall_brackets(horiz), drawings)
+
+
+def _on_bars(horiz, drawings, size):
+    """each bar's construct, narrowest first: a root whose sign is drawn as line art, an overline, a fraction, or a
+    √ glyph with its vinculum"""
     out = []
     for i, d in sorted(_bars(drawings), key=lambda t: t[1]["r"][2] - t[1]["r"][0]):
         x0, y, x1 = d["r"][0], (d["r"][1] + d["r"][3]) / 2, d["r"][2]
@@ -83,6 +90,12 @@ def constructs(glyphs, drawings, size):
             out.append({"glyphs": above + below, "drawings": [i], "axis": y, "segs": {i: d["r"]}})
         elif below and before:                                    # a radical: √ glyph and vinculum
             out.append({"glyphs": before + below, "drawings": [i], "axis": None})
+    return out
+
+
+def _drawn_roots(horiz, drawings):
+    """roots drawn as one shape with their vinculum, hugging what they hold"""
+    out = []
     for idx, bar, sign in radicals(drawings):             # roots drawn as one shape with their vinculum
         body = [g for g in horiz if bar[0] - 0.5 <= centre_x(g) <= bar[2] + 0.5 and bar[1] < (g["bb"][1] + g["bb"][3]) / 2 <= sign[3] + 1]
         em = max((g["sz"] for g in body), default=0.0)
@@ -90,6 +103,13 @@ def constructs(glyphs, drawings, size):
             and sign[3] >= max(g["y"] for g in body) - 0.2 * em                 # the sign reaches the radicand's foot
         if snug and any(g["c"].isalnum() for g in body):     # a root hugs what it holds (a diagram's lines over a label,
             out.append({"glyphs": body, "drawings": idx, "axis": None})        # or over a lone +, make no root)
+    return out
+
+
+def _tall_brackets(horiz):
+    """tall brackets: pieces stacked at one x, a left one paired with the right one level with it, and what they
+    enclose"""
+    out = []
     lefts, rights = _stacks([g for g in horiz if g["c"] in PIECES])   # tall brackets: pieces stacked at one x
     used = set()
     for left in lefts:
@@ -106,7 +126,7 @@ def constructs(glyphs, drawings, size):
         if id(right) not in used:
             top, bot = min(g["bb"][1] for g in right), max(g["bb"][3] for g in right)
             out.append({"glyphs": list(right), "drawings": [], "axis": (top + bot) / 2})
-    return _merge(out, drawings)
+    return out
 
 
 def with_scripts(part, horiz, bar, side):
