@@ -139,7 +139,7 @@ def _step(o, style):
     return layout.step([p["run"] for p in placed[0]["runs"]], _own(o, style)) if placed else 0.0
 
 
-def _shrink(o, style, w0, w1):
+def _shrink(o, st, w0, w1):
     """every run set smaller so the text's width w1 becomes w0 (not below SHRINK_MIN); its lines as far apart as
     printed, so it takes the room it printed in (2007 Q24 (c): a paragraph's last line, printed under a brace, came
     up beside it; 2011 Q22: a label pushed the next one off its diagram)"""
@@ -147,11 +147,11 @@ def _shrink(o, style, w0, w1):
     for para in o["paras"]:
         for r in para["runs"]:
             if "s" in r or "tex" in r:
-                r["size"] = round(layout.size(r, style) * f, 2)
+                r["size"] = round(layout.size(r, st.new) * f, 2)
     o.pop("lf", None)
-    now = _step(o, style)
-    if id(o) in _STEP and now > 0:
-        o["lf"] = round(style["lf"] * _STEP[id(o)] / now, 4)
+    now = _step(o, st.new)
+    if id(o) in st.pitch and now > 0:
+        o["lf"] = round(st.new["lf"] * st.pitch[id(o)] / now, 4)
 
 
 def _label(o):
@@ -159,16 +159,18 @@ def _label(o):
         len("".join(r.get("s", "x") for r in o["paras"][0]["runs"]).split()) <= LABEL_WORDS   # (runs as printed: "m s⁻¹")
 
 
-def _text(o, style, k, room, report=None, rooms=()):
-    """a text object re-set in place -> rebroken (rooms: each printed line's own, when something stands beside it)"""
-    _scale_runs(o, k)
+def _text(o, st, room, report=None, rooms=()):
+    """a text object re-set in place -> rebroken (rooms: each printed line's own, when something stands beside it;
+    report: where shrunk and fitted texts are noted)"""
+    style = st.new
+    _scale_runs(o, st.k)
     if _label(o):
         o["paras"] = [{kk: v for kk, v in p.items() if not (kk == "align" and v == "j")} for p in o["paras"]]
         w1 = max((p["x"] + p["width"] for p in layout.place_runs(o, style)), default=0.0)
-        printed = min(_OLDW.get(id(o), o.get("w", 0.0)), object_box(o)[2] - object_box(o)[0])  # (what it printed: its box may
+        printed = min(st.reach.get(id(o), o.get("w", 0.0)), object_box(o)[2] - object_box(o)[0])  # (what it printed: its box may
         fit = max(room, printed)                                                     # run to its cell's edge)
         if w1 > fit + 0.5 and w1 > 0 and fit > 0:
-            _shrink(o, style, fit, w1)
+            _shrink(o, st, fit, w1)
             if report is not None:
                 report["shrunk"].append(o.get("id"))
         elif w1 > o.get("w", 0.0):
@@ -179,7 +181,7 @@ def _text(o, style, k, room, report=None, rooms=()):
     limit = max(room, o.get("w", 0.0))
     widest = max((p["x"] + p["width"] for p in layout.place_runs(o, style)), default=0.0)
     if limit < widest <= FIT * limit:                     # a little too wide: set a little smaller, every printed
-        _shrink(o, style, limit * 0.995, widest)          # line break and place kept (re-breaking would move what
+        _shrink(o, st, limit * 0.995, widest)             # line break and place kept (re-breaking would move what
         if report is not None:                            # is drawn beside it: a brace, a diagram)
             report.setdefault("fitted", []).append(o.get("id"))
     paras = []
@@ -191,7 +193,7 @@ def _text(o, style, k, room, report=None, rooms=()):
     widths = [p["x"] + p["width"] for p in layout.place_runs(o, style)]
     over = max((w / r for w, r in zip(widths, rooms) if r and not rebroken), default=1.0)
     if over > 1.0:                                        # a line would reach what stands beside it (a brace by
-        _shrink(o, style, 0.995, over)                    # two of its lines): set smaller, its lines kept
+        _shrink(o, st, 0.995, over)                       # two of its lines): set smaller, its lines kept
         if report is not None and o.get("id") not in report.get("fitted", []):
             report.setdefault("fitted", []).append(o.get("id"))
         widths = [p["x"] + p["width"] for p in layout.place_runs(o, style)]
@@ -255,12 +257,12 @@ def _obstacles(piece):
     return out, at
 
 
-def _room(o, obstacles, at, right, rules=()):
+def _room(o, st, obstacles, at, right, rules=()):
     """the room a text object has, in the piece's frame: to the nearest object right of it on its lines (in a table
     cell or not), to the next column rule (a marking row's), or to `right` (its cell's or the frame's edge)"""
     ox, oy = at.get(id(o), (0.0, 0.0))
     b0 = object_box(o)
-    right_printed = min(b0[2], b0[0] + _OLDW[id(o)]) if id(o) in _OLDW else b0[2]   # (what it printed, not its box)
+    right_printed = min(b0[2], b0[0] + st.reach[id(o)]) if id(o) in st.reach else b0[2]   # (what it printed, not its box)
     b = [b0[0] + ox, b0[1] + oy, right_printed + ox, b0[3] + oy]
     stops = [p[0] for q, p in obstacles if q is not o and p[0] >= b[2] - STOP_TOL and p[0] > b[0] + 1.0
              and p[1] < b[3] - 1.0 and b[1] < p[3] - 1.0]
@@ -268,10 +270,11 @@ def _room(o, obstacles, at, right, rules=()):
     return min(stops + [right + ox]) - b[0] - 2.0
 
 
-def _line_rooms(o, obstacles, at, old_style):
+def _line_rooms(o, st, obstacles, at):
     """each printed line's room to what stands beside that line alone (a brace by two lines of a paragraph whose
     longest line runs on under it) -> [room or None]; the lines' printed ends are the model's in the printed style,
     scaled to the printed box (an old scheme's Times is narrower than the site's face)"""
+    old_style = st.old
     ox, oy = at.get(id(o), (0.0, 0.0))
     b0 = object_box(o)
     placed = layout.place_runs(o, old_style)
@@ -291,20 +294,20 @@ def _line_rooms(o, obstacles, at, old_style):
     return out
 
 
-def _labels(group, style, k, report, old_style):
+def _labels(group, st):
     """a figure's labels: at the scaled size, set smaller when wider than printed; anchored to their column's side
     (widths are what each label printed, not its box, which may run on past its text)"""
     texts = [c for c in group["children"] if c["t"] == "text"]
-    printed = {id(c): min(c.get("w", 0.0), _extent(c, old_style)) for c in texts}
-    _STEP.update({id(c): _step(c, old_style) for c in texts})
+    printed = {id(c): min(c.get("w", 0.0), _extent(c, st.old)) for c in texts}
+    st.pitch.update({id(c): _step(c, st.old) for c in texts})
     for c in texts:
-        _scale_runs(c, k)
+        _scale_runs(c, st.k)
         w0 = printed[id(c)]
-        w1 = max((p["x"] + p["width"] for p in layout.place_runs(c, style)), default=0.0)
+        w1 = max((p["x"] + p["width"] for p in layout.place_runs(c, st.new)), default=0.0)
         if w1 > w0 + 0.25 and w1 > 0:                     # the printed width kept: every run a little smaller
-            _shrink(c, style, w0, w1)
-            report["shrunk"].append(c.get("id"))
-            w1 = max((p["x"] + p["width"] for p in layout.place_runs(c, style)), default=0.0)
+            _shrink(c, st, w0, w1)
+            st.report["shrunk"].append(c.get("id"))
+            w1 = max((p["x"] + p["width"] for p in layout.place_runs(c, st.new)), default=0.0)
         right = [d for d in texts if d is not c and abs((d["x"] + printed[id(d)]) - (c["x"] + w0)) <= ALIGN_TOL]
         left = [d for d in texts if d is not c and abs(d["x"] - c["x"]) <= ALIGN_TOL]
         if right and not left:
@@ -314,17 +317,17 @@ def _labels(group, style, k, report, old_style):
         c["w"] = round(w1, 2)
 
 
-def _group(o, style, k, report, old_style):
+def _group(o, st):
     """a group's contents re-set: a figure's labels, or an option's texts and the figures inside it (a "which row"
     table drawn as a figure in an option)"""
     if o.get("role") == "figure":
-        _labels(o, style, k, report, old_style)
+        _labels(o, st)
         return
     for c in o["children"]:
         if c["t"] == "text":
-            _text(c, style, k, max(c.get("w", 0.0), o.get("w", 0.0) - c["x"]))
+            _text(c, st, max(c.get("w", 0.0), o.get("w", 0.0) - c["x"]))
         elif c["t"] == "group":
-            _group(c, style, k, report, old_style)
+            _group(c, st)
 
 
 def _compact(objs, heights, was, style, anchors):
@@ -368,7 +371,7 @@ def _was(objs, old_style):
 LEVEL = 2.0          # pt: a text whose top is this close to a line's top of the text on its left stands on that line
 
 
-def _slot_lines(objs):
+def _slot_lines(objs, st):
     """what goes with a line of a text beside it: each slot (its text: the nearest whose box holds it), and each text
     level with a line of a text on its left (marks and notes columns) -> {id: (that text, the printed line; -1: the
     last line, which stays the last)}"""
@@ -385,11 +388,11 @@ def _slot_lines(objs):
             t = min(owner, key=lambda t: min(abs(object_box(t)[0] - sb[2]), abs(object_box(t)[2] - sb[0])))
         else:
             left = [t for t in texts if t is not s and object_box(t)[2] <= sb[0] + 1.0
-                    and any(abs(object_box(t)[1] + top - sb[1]) <= LEVEL for top in _lines_top_old(t))]
+                    and any(abs(object_box(t)[1] + top - sb[1]) <= LEVEL for top in st.printed_tops(t))]
             if not left:
                 continue
             t = max(left, key=lambda t: object_box(t)[2])
-        tops = _lines_top_old(t)
+        tops = st.printed_tops(t)
         rel = sb[1] - object_box(t)[1]
         line = max((n for n, top in enumerate(tops) if top <= rel + 2.0), default=0)
         last = line == len(tops) - 1 and len(tops) > 1  # (a multi-line text's last line stays its last)
@@ -398,74 +401,78 @@ def _slot_lines(objs):
     return out
 
 
-_OLD = {}
-_OLDW = {}           # a text's printed line extent (id -> pt), before re-setting
-_STEP = {}           # a text's printed line pitch (id -> pt): what one set smaller keeps
+class Setting:
+    """one side of a question being re-set: the printed style (`old`) and the new one, the scale between them (`k`),
+    the report, and what each text printed, measured in the printed style before anything moves: its lines' tops,
+    how far its lines reach and its line pitch (by the text's id: the objects stay the same ones while re-set)"""
+
+    def __init__(self, old, new, k, report):
+        self.old, self.new, self.k, self.report = old, new, k, report
+        self.tops, self.reach, self.pitch = {}, {}, {}
+
+    def note(self, o, reach=True):
+        """a text's printed lines, before it changes (a table cell's text has no reach noted: its box stands for it)"""
+        self.tops[id(o)] = _lines_top(o, self.old)
+        if reach:
+            self.reach[id(o)] = _extent(o, self.old)
+        self.pitch[id(o)] = _step(o, self.old)
+
+    def printed_tops(self, t):
+        return self.tops.get(id(t)) or [0.0]
 
 
-def _lines_top_old(t):
-    return _OLD.get(id(t)) or [0.0]
-
-
-def _piece(piece, old_style, style, k, report):
-    objs = piece["objects"]
-    obstacles, at = _obstacles(piece)
-    for o in objs:                                        # the printed lines, before anything changes
-        if o["t"] == "text":
-            _OLD[id(o)] = _lines_top(o, old_style)
-            _OLDW[id(o)] = _extent(o, old_style)
-            _STEP[id(o)] = _step(o, old_style)
-    slots_of = _slot_lines(objs)
-    heights, was = {}, _was(objs, old_style)
+def _frame(objs, st, room, other, reach=True):
+    """a frame's objects (a piece's, a table cell's) re-set in place and compacted: each text's printed lines noted
+    first, each text re-set to its room (room(o) -> (room, its lines' own rooms)), anything else sized by other(o)
+    -> its height -> (heights, the printed bottoms the compaction kept: `was`, the frame's bottom before compaction)"""
     for o in objs:
-        b = object_box(o)
         if o["t"] == "text":
-            if _text(o, style, k, _room(o, obstacles, at, piece["w"], piece.get("rules", ())), report,
-                     _line_rooms(o, obstacles, at, old_style)):
-                report["rebroken"].append(o.get("id"))
-            heights[id(o)] = _height(o, style)
-        elif o["t"] == "table":
-            heights[id(o)] = _table(o, old_style, style, k, report, obstacles, at)
-        elif o["t"] == "group":
-            _group(o, style, k, report, old_style)
-            heights[id(o)] = b[3] - b[1]
+            st.note(o, reach)
+    slots_of = _slot_lines(objs, st)
+    heights, was = {}, _was(objs, st.old)
+    for o in objs:
+        if o["t"] == "text":
+            r, rooms = room(o)
+            if _text(o, st, r, st.report, rooms):
+                st.report["rebroken"].append(o.get("id"))
+            heights[id(o)] = _height(o, st.new)
         else:
-            heights[id(o)] = (b[3] - b[1]) * (k if o["t"] == "slot" else 1.0)
-    bottom0 = max((object_box(o)[3] for o in objs), default=0.0)
-    _compact(objs, heights, was, style, {sid: (t, len(_lines_top(t, style)) - 1 if line < 0 else line)
-                                    for sid, (t, line) in slots_of.items()})
+            heights[id(o)] = other(o)
+    before = max((object_box(o)[3] for o in objs), default=0.0)   # (an object with no printed box: as it is now)
+    _compact(objs, heights, was, st.new, {sid: (t, len(_lines_top(t, st.new)) - 1 if line < 0 else line)
+                                          for sid, (t, line) in slots_of.items()})
     for o in objs:
         o.pop("_dy", None)
+    return heights, was, before
+
+
+def _piece(piece, st):
+    objs = piece["objects"]
+    obstacles, at = _obstacles(piece)
+    def other(o):
+        b = object_box(o)
+        if o["t"] == "table":
+            return _table(o, st, obstacles, at)
+        if o["t"] == "group":
+            _group(o, st)
+            return b[3] - b[1]
+        return (b[3] - b[1]) * (st.k if o["t"] == "slot" else 1.0)
+    heights, was, bottom0 = _frame(objs, st, lambda o: (_room(o, st, obstacles, at, piece["w"], piece.get("rules", ())),
+                                                        _line_rooms(o, st, obstacles, at)), other)
     bottom = max((o["y"] + heights[id(o)] for o in objs), default=0.0)
     piece["h"] = round(bottom + (piece["h"] - bottom0), 2)
-    _overlaps(objs, heights, report, style, was)
+    _overlaps(objs, heights, st, was)
 
 
-def _table(t, old_style, style, k, report, obstacles, at):
+def _table(t, st, obstacles, at):
     """a table's cells re-set; each row grows or shrinks with its tallest cell's change"""
     grow = [0.0] * len(t["rows"])
     for cell in t["cells"]:
         kids = cell["children"]
         w = sum(t["cols"][cell["c"]:cell["c"] + cell.get("cs", 1)])
-        for o in kids:
-            if o["t"] == "text":
-                _OLD[id(o)] = _lines_top(o, old_style)
-                _STEP[id(o)] = _step(o, old_style)
-        slots_of = _slot_lines(kids)
-        heights, was = {}, _was(kids, old_style)
-        for o in kids:
-            b = object_box(o)
-            if o["t"] == "text":
-                if _text(o, style, k, _room(o, obstacles, at, w), report, _line_rooms(o, obstacles, at, old_style)):
-                    report["rebroken"].append(o.get("id"))
-                heights[id(o)] = _height(o, style)
-            else:
-                heights[id(o)] = (b[3] - b[1]) * (k if o["t"] == "slot" else 1.0)
-        before = max((object_box(o)[3] for o in kids), default=0.0)
-        _compact(kids, heights, was, style, {sid: (o, len(_lines_top(o, style)) - 1 if line < 0 else line)
-                                        for sid, (o, line) in slots_of.items()})
-        for o in kids:
-            o.pop("_dy", None)
+        heights, _, before = _frame(kids, st, lambda o: (_room(o, st, obstacles, at, w), _line_rooms(o, st, obstacles, at)),
+                                    lambda o: (object_box(o)[3] - object_box(o)[1]) * (st.k if o["t"] == "slot" else 1.0),
+                                    reach=False)
         after = max((o["y"] + heights[id(o)] for o in kids), default=0.0)
         r = cell["r"] + cell.get("rs", 1) - 1                 # a spanning cell's change goes to its last row
         grow[r] = max(grow[r], after - before) if kids else grow[r]
@@ -480,13 +487,13 @@ def _extent(o, style):
     return max((p["x"] + p["width"] for p in layout.place_runs(o, style)), default=0.0)
 
 
-def _overlaps(objs, heights, report, style, was):
+def _overlaps(objs, heights, st, was):
     """objects overlapping after re-setting that did not before, each measured by what it prints (a text's depth as
     the model sets it in the printed style, as compaction keeps it: was)"""
     def printed(o):
         b = object_box(o)
         bottom = max(b[3], was.get(id(o), b[3]))
-        return [b[0], b[1], b[0] + min(b[2] - b[0], _OLDW.get(id(o), b[2] - b[0])), bottom] if o["t"] == "text" else b
+        return [b[0], b[1], b[0] + min(b[2] - b[0], st.reach.get(id(o), b[2] - b[0])), bottom] if o["t"] == "text" else b
     boxes = []
     for o in objs:
         if o["t"] == "group" and o.get("_ink") and not o.get("_pics"):     # a figure by its strokes
@@ -494,15 +501,15 @@ def _overlaps(objs, heights, report, style, was):
             boxes += [(o, [f[0] + r[0], f[1] + r[1], f[0] + r[2], f[1] + r[3]],
                        [o["x"] + r[0], o["y"] + r[1], o["x"] + r[2], o["y"] + r[3]]) for r in o["_ink"]]
         else:
-            boxes.append((o, printed(o), [o["x"], o["y"], o["x"] + _extent(o, style), o["y"] + heights[id(o)]]))
+            boxes.append((o, printed(o), [o["x"], o["y"], o["x"] + _extent(o, st.new), o["y"] + heights[id(o)]]))
     depth = lambda a, b: max(0.0, min(a[3], b[3]) - max(a[1], b[1])) if a[0] < b[2] and b[0] < a[2] else 0.0
     hit = lambda a, b, t: a[0] < b[2] - t and b[0] < a[2] - t and a[1] < b[3] - t and b[1] < a[3] - t   # (printed contact
                                                                           # counts as before; after needs 1 pt more)
     for i in range(len(boxes)):
         for j in range(i + 1, len(boxes)):
             (a, a0, a1), (b, b0, b1) = boxes[i], boxes[j]
-            if a is not b and (a.get("id"), b.get("id")) not in report["overlaps"] and hit(a1, b1, 1.0) and depth(a1, b1) > depth(a0, b0) + 1.0:   # (new, or grown by more than 1 pt)
-                report["overlaps"].append((a.get("id"), b.get("id")))
+            if a is not b and (a.get("id"), b.get("id")) not in st.report["overlaps"] and hit(a1, b1, 1.0) and depth(a1, b1) > depth(a0, b0) + 1.0:   # (new, or grown by more than 1 pt)
+                st.report["overlaps"].append((a.get("id"), b.get("id")))
 
 
 GRID = {"num": 25.0, "part": 50.0, "sub": 79.0, "subsub": 101.0}   # pt in the frame: where the modern papers' text
@@ -559,17 +566,15 @@ def reset(q, side):
         return report
     old = q[skey]
     new, k = target(src, old)
-    _OLD.clear()
-    _OLDW.clear()
-    _STEP.clear()
+    st = Setting(old, new, k, report)
     if side == "paper" and family(profile(src)["body"]["font"] or "").startswith("imprint"):
         report["grid"] = _grid(q, key)                    # (before re-setting: the room to the right is measured after)
     for piece in q[key].values():
         if "row" in piece:                                # a marking row: its body as printed, at its printed width
             body = piece["row"]["body"]
             if body["objects"]:
-                _piece(body, old, new, k, report)
+                _piece(body, st)
         else:
-            _piece(piece, old, new, k, report)
+            _piece(piece, st)
     q[skey] = {kk: new[kk] for kk in ("size", "lf", "ps", "sup", "sub")}
     return report
