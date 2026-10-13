@@ -158,12 +158,12 @@ function renderImg(obj, opts) {
 }
 
 function renderObject(obj, style, opts) {
-  if (obj.t === "text") return renderText(obj, style);
-  if (obj.t === "img") return renderImg(obj, opts);
-  if (obj.t === "group") return renderGroup(obj, style, opts);
-  if (obj.t === "table") return renderTable(obj, style, opts);
-  if (obj.t === "slot" && opts.fill) return renderSlot(obj, style);
-  return document.createComment(obj.t);
+  const el = obj.t === "text" ? renderText(obj, style) : obj.t === "img" ? renderImg(obj, opts)
+    : obj.t === "group" ? renderGroup(obj, style, opts) : obj.t === "table" ? renderTable(obj, style, opts)
+    : obj.t === "slot" && opts.fill ? renderSlot(obj, style) : null;
+  if (!el) return document.createComment(obj.t);
+  if (obj.id) el.dataset.id = obj.id;                   // (what the review page outlines, what the editor will select)
+  return el;
 }
 
 export function renderPiece(piece, style, opts = {}) {

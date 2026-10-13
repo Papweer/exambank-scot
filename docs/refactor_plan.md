@@ -25,9 +25,9 @@ Profiled on the sample, every stage repeats the same work in its own process:
 
 ## How each step is verified
 
-- `python tools/convert.py --sample --stage …` (every tenth question), then `python tools/regress.py diff full7
+- `python tools/convert.py --sample --stage …` (every tenth question), then `python tools/regress.py diff full8
   --sample`: stage reports, exported question files and figure-file digests compared with the latest snapshot (`base`
-  at 5b45e21 before any refactor; now `full7`, all 724 questions after decision 1; the older ones deleted). A refactor step must come out **identical**. Bugs found on the way are
+  at 5b45e21 before any refactor; now `full8`, all 724 questions after the comparison's first fixes; the older ones deleted). A refactor step must come out **identical**. Bugs found on the way are
   fixed (the user, 2026-10-13: output may change where a fix is verified to be an improvement), each in a commit of
   its own: its differences are read one by one and each must be an improvement; the snapshot is then saved again.
 - `pytest tools/tests` and `node tests/layout.test.mjs` (seconds).
@@ -134,7 +134,8 @@ Expected (estimate): the full run from 11½ minutes to about 4.
    the printed widths). Changes re-set output. Recommended. *Decided* (the user, 2026-10-13): done.
 2. **The comparison stage** (`compare.py`, `shoot.mjs`, `devsite/pieces.html`): it clears items without review on
    the documents in their own font, as the plan intends, but has not been run since milestone 3 and has broken with
-   the rows and the time limit. Repair it (recommended: it is how review time stays small) or delete it.
+   the rows and the time limit. Repair it (recommended: it is how review time stays small) or delete it. *Decided*
+   (the user, 2026-10-13): repaired (see the Done table).
 3. **`courses/higher-physics/built_papers/`** (39 MB in git, "kept for reference"): keep or delete. *Decided*
    (the user, 2026-10-13): deleted.
 
@@ -175,3 +176,4 @@ measured widest space every cut reads: merging moves it for every document with 
 stage's time limit waits on decision 2; texts far from a figure taken as its labels (27 figures, flagged `_far`) are
 in `known_issues.md`, since distance alone cannot tell them from genuine labels set apart.
 | Decision 1: formulas typeset before re-setting (the re-set style measures them at MathJax's width for their size; the printed measures keep the printed widths); a label shrunk to its room has its box widened to it | (this) | full run 1 min 15 s | 131 questions' re-set output changes: texts with formulas running past their boxes once drawn as the site draws them 149 → 0; 248 labels set smaller (191), 36 paragraphs re-broken (39), the invariants hold on all 724; snapshot `full7` |
+| Decision 2: the comparison repaired: it compares the development export as it stands (no export of its own), only questions whose paper side changed (`export.paper_digest`) or whose checker changed (`compare.checker`), within the time limit (one Chromium batch, then a tick per question); word matching 3x faster with identical results (one dilation per word, shifted, not 25); fixed spaces end words; formulas masked out of the words' ink (as the plan said; 0.2 em wider masks tried and dropped: 18 fewer cleared); its verdicts in the review list and page (a ring for a side cleared whole, not "to look at"; uncleared objects outlined, by `data-id`) | (this) | first comparison 7 min; afterwards only what changed (2 s with nothing) | 6,033 of 6,215 objects cleared (97.1%); 264 of 375 2016+ paper sides cleared whole; it found sqa-font's sixth-space kerning and the angle arcs read as brackets (fixed in c30c1fb) |

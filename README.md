@@ -113,7 +113,10 @@ every stage (coverage, layout, maths, reset, structure, questions) on every tent
 `--all`, `--failed` or ids choose others, and `--stage` takes one stage or a list. Before and after a change,
 `tools/regress.py save|diff NAME --sample` shows what it changed. `tools/serve.py` serves the development pages
 (`http://127.0.0.1:8770/tools/devsite/review/questions.html`, `…/review/maths.html` after `--stage maths-review`).
-`--stage maths-model` sends failing formulas to a paid model: only with the maintainer's go-ahead.
+`--stage compare` then draws the 2016+ papers' pieces in Chromium and compares them with the originals word by word
+(only questions whose paper side changed since their last comparison; `--force` all); the review page marks a paper
+side it clears whole and outlines what it does not clear. `--stage maths-model` sends failing formulas to a paid
+model: only with the maintainer's go-ahead.
 The site test walks every
 view (filters, practice, part selection, the builder's drags and options, booklets, PDF exports)
 and fails on any error or failed request; use it for larger changes, not every edit.

@@ -90,8 +90,25 @@ GAP = 6              # pt between pieces (the review page's converted stack)
 QUESTION_LIST = os.path.join(REVIEW_DIR, "site", "questions.json")
 
 
+def compared(qid):
+    """the comparison's verdict on a question's paper side, if it compared what is exported now: {"objects",
+    "cleared", "uncleared": [object ids]}"""
+    from converter.export import paper_digest
+    path = os.path.join(REVIEW_DIR, f"{qid}.compare.json")
+    if not os.path.exists(path):
+        return None
+    rep = json.load(open(path))
+    from converter.compare import checker
+    if rep.get("checker") != checker() or rep.get("export") is None or rep["export"] != paper_digest(qid):
+        return None
+    objs = [o for ps in rep["pieces"].values() for o in ps]
+    return {"objects": len(objs), "cleared": sum(o["cleared"] for o in objs),
+            "uncleared": [o["id"] for o in objs if not o["cleared"]]}
+
+
 def question_list(ids):
-    """the questions the review page shows, with what it filters by (its exported files: export.dev) -> how many"""
+    """the questions the review page shows, with what it filters by (its exported files: export.dev) and the
+    comparison's verdict on the paper side where it is current -> how many"""
     import glob
     have = {os.path.basename(p)[:-5] for p in glob.glob(os.path.join(REVIEW_DIR, "site", "q", "*.json"))}
     old = {q["id"]: q for q in json.load(open(QUESTION_LIST))} if os.path.exists(QUESTION_LIST) else {}
@@ -101,6 +118,9 @@ def question_list(ids):
             old[qid] = {"id": qid, "type": q.get("type"), "marks": q.get("marks"), "paper": q["source"]["paper"],
                         "ms": q["source"]["ms"], "reset": {s: bool(r["rebroken"] or r["shrunk"] or r["overlaps"])
                                                            for s, r in q.get("_reset", {}).items()}}
+            verdict = compared(qid)
+            if verdict:
+                old[qid]["compare"] = verdict
     items = sorted(old.values(), key=lambda q: q["id"])
     os.makedirs(os.path.dirname(QUESTION_LIST), exist_ok=True)
     with open(QUESTION_LIST, "w") as fh:

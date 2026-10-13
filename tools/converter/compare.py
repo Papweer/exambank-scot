@@ -1,23 +1,25 @@
 """The comparison with the original (docs/converter_plan.md, "The comparison"): what clears items without the user.
 
-  run(ids) -> {id: report}: each piece drawn by the rendering core (tools/devsite/pieces.html, Chromium at SCALE px
-  per pt, tools/shoot.mjs) and the original's regions drawn by PyMuPDF at the same scale, the removed furniture and
-  everything outside the piece's regions painted white; then compared word by word at the places the layout model
-  gives (layout.place_runs). A word is cleared when its ink matches the original's within TOL px of position (each
+  comparable(ids) -> those whose paper is set in Trebuchet 2010 (the others are re-set: the re-setting's invariants
+      check them); stale(ids) -> those whose paper side changed since it was last compared (export.paper_digest)
+  render(ids) -> {name: PNG}: each paper piece of the development export drawn by the rendering core
+      (tools/devsite/pieces.html, Chromium at SCALE px per pt, tools/shoot.mjs)
+  question(qid, renders) -> report: the original's regions drawn by PyMuPDF at the same scale, the removed
+      furniture and everything outside the piece's regions painted white, compared with the render word by word at
+      the places the layout model gives (layout.place_runs), with the question's own maths cache. A word is cleared when its ink matches the original's within TOL px of position (each
   side's ink lies within TOL of the other's, after the best shift of at most SHIFT px); a text object is cleared when
   all its words are and its formulas match by their ink (the same number of separate marks). Words are cut from the
   original where it printed them and from the render where the model put them, so text after a formula may move by
   the difference between MathJax's width and the printed one (up to DRIFT); a rotated word is compared over its
-  upright box. Reports: courses/<course>/review/<id>.compare.json; images in review/cmp/ (not in git).
-
-Milestone 3 compares the 2016+ question papers: the documents drawn in their own font. Re-set documents are checked by
-the re-setting invariants (milestone 7).
+  upright box. Reports: courses/<course>/review/<id>.compare.json, with the digest of what was compared (the review
+  list trusts a report only while it matches the export: review.compared); images in review/cmp/ (not in git).
 """
-import json, os, socket, subprocess, threading
+import json, os, shutil, socket, subprocess, threading
 import numpy as np
 import pymupdf
-from common import COURSE, COURSE_DIR, ROOT, pdf_path
+from common import COURSE, COURSE_DIR, ROOT, SITE_DIR, pdf_path
 from converter import export, layout
+from converter.store import code_stamp
 from converter.page import pages
 from converter.furniture import furniture
 from converter.profile import profile
@@ -35,6 +37,17 @@ FIG_INK = 220           # ... in a figure (hairlines, a graph's grid, come out l
 CMP_DIR = os.path.join(COURSE_DIR, "review", "cmp")
 LINE_PAD = 2            # px: the original's line art, grown by this, is left out of the words' ink (a label beside a
                         # line: the best shift of the label must not be spoilt by the line); figures are compared whole
+MATHS_PAD = 1           # px: and so are formulas, each side's own grown by this (compared by their marks instead: a
+                        # word beside one would otherwise be judged on MathJax's glyphs against MathType's)
+CHECKER = [__file__, os.path.join(ROOT, "tools", "converter", "layout.py"), os.path.join(ROOT, "tools", "shoot.mjs"),
+           os.path.join(ROOT, "tools", "devsite", "pieces.html"), os.path.join(SITE_DIR, "fonts", "sqa-font-metrics.json")] \
+    + [os.path.join(SITE_DIR, "js", "core", f) for f in ("fontmetrics.js", "layout.js", "maths.js", "piece.js")]
+
+
+def checker():
+    """the stamp of what makes a comparison: this code, the layout model, the page that draws the pieces and the
+    rendering core (a report made by another is out of date)"""
+    return code_stamp(*CHECKER)
 
 
 def _free_port():
@@ -107,10 +120,19 @@ def original(q, side, key, lines_only=False):
 
 
 def _dilate(m, r):
+    """m grown by r pixels each way, wrapping round its edges as np.roll does: across, then down (a square is the two
+    passes in turn), each shift an in-place OR"""
     out = m.copy()
-    for dy in range(-r, r + 1):
-        for dx in range(-r, r + 1):
-            out |= np.roll(np.roll(m, dy, axis=0), dx, axis=1)
+    for axis in (1, 0):
+        src = out.copy()
+        n = src.shape[axis]
+        for s in range(1, min(r, n - 1) + 1):
+            for d in (s, -s):                                 # out |= np.roll(src, d, axis), slice by slice
+                k = d % n
+                if axis == 1:
+                    out[:, k:] |= src[:, :n - k]; out[:, :k] |= src[:, n - k:]
+                else:
+                    out[k:] |= src[:n - k]; out[:k] |= src[n - k:]
     return out
 
 
@@ -122,12 +144,12 @@ def _match(a, b):
         return 1.0
     if na == 0 or nb == 0:
         return 0.0
-    da = _dilate(a, TOL)
+    da, db0 = _dilate(a, TOL), _dilate(b, TOL)              # (dilating then shifting is shifting then dilating)
     best = 0.0
     for dy in range(-SHIFT, SHIFT + 1):
         for dx in range(-SHIFT, SHIFT + 1):
             bs = np.roll(np.roll(b, dy, axis=0), dx, axis=1)
-            db = _dilate(bs, TOL)
+            db = np.roll(np.roll(db0, dy, axis=0), dx, axis=1)
             best = max(best, min((bs & da).sum() / nb, (a & db).sum() / na))
     return float(best)
 
@@ -235,9 +257,9 @@ def words_of(obj, style):
             x, s = obj["x"] + p["x"], r["s"]
             for k, c in enumerate(s):
                 w = layout.text_width(s[:k + 1], layout.face(r), sz) - layout.text_width(s[:k], layout.face(r), sz)
-                if c == " ":
+                if c.isspace():                               # (a fixed space too: "12 V" is two words)
                     close()
-                    x += w + p["spacing"]
+                    x += w + (p["spacing"] if c == " " else 0.0)
                     continue
                 b = [x, base - a * sz, x + w, base + d * sz]
                 box = b if box is None else [min(box[0], b[0]), min(box[1], b[1]), max(box[2], b[2]), max(box[3], b[3])]
@@ -274,6 +296,13 @@ def compare_piece(img_r, img_o, piece, style, lines_o=None):
         m[:h, :w] = lines[:h, :w]
         return ink & ~m
     wink_r, wink_o = without(ink_r), without(ink_o)
+    for o, ox, oy in walk(piece["objects"]):              # formulas: out of the words' ink, each side its own
+        if o["t"] == "text":
+            o = {**o, "x": o["x"] + ox, "y": o["y"] + oy}
+            for mask, boxes in ((wink_o, formulas_of(printed(o, style), style)), (wink_r, formulas_of(o, style))):
+                for _, b in boxes:
+                    r0, c0 = max(int(b[1] * SCALE) - MATHS_PAD, 0), max(int(b[0] * SCALE) - MATHS_PAD, 0)
+                    mask[r0:int(np.ceil(b[3] * SCALE)) + MATHS_PAD, c0:int(np.ceil(b[2] * SCALE)) + MATHS_PAD] = False
     for o, ox, oy in walk(piece["objects"]):
         if o["t"] == "group" and o.get("role") == "figure":     # its drawing file passed its check, no label far off,
             img = o["children"][0]                                # and its drawing's ink matches the original's
@@ -311,31 +340,43 @@ def _load_png(path):
     return _gray(pix)
 
 
-def run(ids, progress=None):
-    ids = [q for q in ids if profile(q.rsplit("_", 2)[0] + "_paper")["body"]["font"] == "Trebuchet2010"]
-    export.dev(ids)
-    files = _shoot(ids)
-    by_name = {os.path.basename(f)[:-4]: f for f in files}
-    reports = {}
+def comparable(ids):
+    """the questions whose paper is set in Trebuchet 2010 (the others are re-set: the re-setting's invariants check
+    them)"""
+    return [q for q in ids if profile(q.rsplit("_", 2)[0] + "_paper")["body"]["font"] == "Trebuchet2010"]
+
+
+def stale(ids):
+    """the questions whose paper side has no comparison of what is exported now"""
+    out = []
     for qid in ids:
-        q = json.load(open(os.path.join(export.DEV_DIR, "q", f"{qid}.json")))
-        rep = {"pieces": {}}
-        for side, key, style in (("paper", "pieces", q.get("style")), ("ms", "ms", q.get("ms_style"))):
-            src = q["source"]["paper"] if side == "paper" else q["source"]["ms"]
-            if side == "ms" or profile(src)["body"]["font"] != "Trebuchet2010":
-                continue                                          # re-set documents: milestone 7
-            for name, piece in q[key].items():
-                f = by_name.get(f"{qid}--{side}--{name}")
-                if f is None:
-                    continue
-                img_o = original(q, side, name)
-                img_r = _load_png(f)
-                os.makedirs(os.path.join(CMP_DIR, "orig"), exist_ok=True)
-                pymupdf.Pixmap(pymupdf.csGRAY, img_o.shape[1], img_o.shape[0], img_o.astype(np.uint8).tobytes(),
-                               0).save(os.path.join(CMP_DIR, "orig", f"{qid}--{side}--{name}.png"))
-                lines_o = original(q, side, name, lines_only=True)
-                rep["pieces"][f"{side}/{name}"] = compare_piece(img_r, img_o, piece, style, lines_o)
-        reports[qid] = rep
-        if progress:
-            progress(qid)
-    return reports
+        path = os.path.join(COURSE_DIR, "review", f"{qid}.compare.json")
+        old = json.load(open(path)) if os.path.exists(path) else {}
+        if old.get("checker") != checker() or old.get("export") != export.paper_digest(qid):
+            out.append(qid)
+    return out
+
+
+def render(ids):
+    """every paper piece of the questions (as the development export has them) drawn by the rendering core ->
+    {name: PNG path}"""
+    shutil.rmtree(os.path.join(CMP_DIR, "render"), ignore_errors=True)     # (no piece of an older run is read)
+    return {os.path.basename(f)[:-4]: f for f in _shoot(ids)}
+
+
+def question(qid, renders):
+    """one question's paper pieces compared with the original -> {"pieces": {"paper/<piece>": [object report]}}"""
+    q = json.load(open(os.path.join(export.DEV_DIR, "q", f"{qid}.json")))
+    layout.MATHS.update(q.get("maths", {}))                # its formulas as the site draws them (whatever ran before)
+    rep = {"pieces": {}, "export": export.paper_digest(qid), "checker": checker()}
+    os.makedirs(os.path.join(CMP_DIR, "orig"), exist_ok=True)
+    for name, piece in q["pieces"].items():
+        f = renders.get(f"{qid}--paper--{name}")
+        if f is None:
+            continue
+        img_o = original(q, "paper", name)
+        pymupdf.Pixmap(pymupdf.csGRAY, img_o.shape[1], img_o.shape[0], img_o.astype(np.uint8).tobytes(),
+                       0).save(os.path.join(CMP_DIR, "orig", f"{qid}--paper--{name}.png"))
+        lines_o = original(q, "paper", name, lines_only=True)
+        rep["pieces"][f"paper/{name}"] = compare_piece(_load_png(f), img_o, piece, q["style"], lines_o)
+    return rep

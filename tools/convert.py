@@ -26,7 +26,7 @@ Commands, run alone:
 import argparse, json, os, signal, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import COURSE_DIR
-from converter import names as names_mod, spec, checks, review, compare
+from converter import names as names_mod, spec, checks, review, compare, export
 
 
 QUESTION_LIMIT = 60     # s: no question takes this long (the slowest, 2023 P2 Q9's 74,000 strokes, ~15 s)
@@ -239,11 +239,9 @@ class Questions(Stage):
         self.qs, self.jobs = [], {}
 
     def check(self, b):
-        from converter import export
         export.collect(b.question, self.qs, self.jobs)
 
     def finish(self, ids):
-        from converter import export
         export.write(self.qs, self.jobs)
         n = review.question_list(ids)
         return (f"{n} questions listed; open http://127.0.0.1:8770/tools/devsite/review/questions.html "
@@ -288,24 +286,36 @@ def run(names, ids):
     return bad
 
 
-def run_compare(ids):
-    reports = compare.run(ids, Progress("compare", len(ids), ids))
-    tot = {"objects": 0, "cleared": 0, "words": 0, "words_cleared": 0}
+def run_compare(ids, force=False):
+    """the comparison of the questions' development export (written by --stage all or questions) with the originals:
+    only the questions whose paper side changed since their last comparison, unless forced"""
+    have = [q for q in compare.comparable(ids) if os.path.exists(os.path.join(export.DEV_DIR, "q", f"{q}.json"))]
+    todo = have if force else compare.stale(have)
+    print(f"{len(todo)} of {len(have)} questions to compare (the rest compared as exported now)", file=sys.stderr)
+    renders = compare.render(todo) if todo else {}          # (one Chromium batch: no question's limit)
+    progress = Progress("compare", len(todo), todo)
+    reports = {}
+    for qid in todo:
+        reports[qid] = compare.question(qid, renders)
+        progress(qid)
     for qid, rep in reports.items():
         review.save_report(qid, "compare", rep)
         objs = [o for ps in rep["pieces"].values() for o in ps]
         ws = [w for o in objs for w in o["words"]]
-        n_ok, w_ok = sum(o["cleared"] for o in objs), sum(w["score"] >= compare.CLEAR for w in ws)
-        tot["objects"] += len(objs); tot["cleared"] += n_ok; tot["words"] += len(ws); tot["words_cleared"] += w_ok
         figs = [o for o in objs if o.get("figure")]
-        print(f"{qid:28} objects {n_ok}/{len(objs)} cleared, words {w_ok}/{len(ws)}" +
-              (f", figures {sum(o['cleared'] for o in figs)}/{len(figs)}" if figs else ""))
+        print(f"{qid:28} objects {sum(o['cleared'] for o in objs)}/{len(objs)} cleared, words "
+              f"{sum(w['score'] >= compare.CLEAR for w in ws)}/{len(ws)}"
+              + (f", figures {sum(o['cleared'] for o in figs)}/{len(figs)}" if figs else ""))
         for o in objs:
             if not o["cleared"]:
                 bad = [f"{w['text']}({w['score']})" for w in o["words"] if w["score"] < compare.CLEAR][:6]
                 print(f"      {o['id']:5} {o.get('why', '')} {' '.join(bad)}")
-    print(f"\nobjects cleared {tot['cleared']}/{tot['objects']}, words {tot['words_cleared']}/{tot['words']}")
-    return tot["objects"] - tot["cleared"]
+    review.question_list(have)                            # (the review page shows what is cleared)
+    tot = [review.compared(qid) for qid in have]          # (every current comparison, this run's or before)
+    objs, ok = sum(t["objects"] for t in tot if t), sum(t["cleared"] for t in tot if t)
+    sides = sum(1 for t in tot if t and t["objects"] and t["cleared"] == t["objects"])
+    print(f"\n{len(have)} questions: objects cleared {ok}/{objs}; {sides} paper sides cleared whole")
+    return objs - ok
 
 
 COMMANDS = ("names", "images", "compare", "maths-model", "maths-review")    # stages of their own (not per-question checks)
@@ -341,7 +351,7 @@ def main():
     if not ids:
         ap.error("give question ids, --testset, --sample, --all or --failed (nothing failed last time)")
     if args.stage == "compare":
-        bad = run_compare(ids)
+        bad = run_compare(ids, args.force)
     elif args.stage == "maths-review":
         items = review.maths_list(ids, Progress("maths-review", len(ids) + 1, ids))
         print(f"{len(items)} formulas listed; open http://127.0.0.1:8770/tools/devsite/review/maths.html "

@@ -8,7 +8,7 @@
 What assembly gives, without its working keys (READ lists the private ones something reads); export_site.py will
 reuse this for the site once the converter is complete.
 """
-import json, os
+import hashlib, json, os
 from common import COURSE_DIR
 from converter import assemble, layout, drawings, mathjax
 
@@ -54,6 +54,27 @@ def _typeset(jobs):
     for k, r in res.items():
         layout.MATHS[k] = {"w": round(r["w"], 3), "h": round(r["h"], 3), "d": round(r["d"], 3), "svg": r.get("svg", ""),
                            "ok": r["ok"]}
+
+
+def paper_digest(qid):
+    """a digest of what the development export's paper side draws from: its pieces, style, the formulas they hold and
+    their figure files (the comparison keeps the digest of what it compared: one of an older export is out of date)"""
+    path = os.path.join(DEV_DIR, "q", f"{qid}.json")
+    if not os.path.exists(path):
+        return None
+    q = json.load(open(path))
+    h = hashlib.sha1(json.dumps([q["pieces"], q["style"]], sort_keys=True, ensure_ascii=False).encode())
+    keys, files = set(), []
+    for piece in q["pieces"].values():
+        for o, _, _ in assemble.objects(piece):
+            keys |= {layout.maths_key(r, q["style"]) for p in o.get("paras", []) for r in p["runs"] if "tex" in r}
+            if o["t"] == "img":
+                files.append(o["src"])
+    h.update(json.dumps([q.get("maths", {}).get(k) for k in sorted(keys)], sort_keys=True, ensure_ascii=False).encode())
+    for src in sorted(files):
+        with open(os.path.join(DEV_DIR, src), "rb") as fh:
+            h.update(fh.read())
+    return h.hexdigest()
 
 
 def figures_out(q):

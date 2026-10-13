@@ -496,7 +496,14 @@ What clears items without the user:
   the spacing did not change (the 2015 paper, the modern schemes), baselines are compared too.
 - **Maths**: a formula that passed the maths check and the ink comparison is cleared.
 - Thresholds start strict and are set from the pilot (an open decision in `editor_plan.md`). The result goes into
-  `courses/<course>/review/<id>.json`: per item, cleared or not, why, and its score.
+  `courses/<course>/review/<id>.compare.json`: per object, cleared or not, why, and its score.
+- *Built* (repaired 2026-10-13, the user's decision): `convert.py --stage compare` compares the development export
+  as it stands (what the review page shows), so it runs after `--stage all`; a report keeps the digest of the paper
+  side it compared (`export.paper_digest`: pieces, style, their formulas' cache entries, their figure files), a
+  rerun compares only questions whose digest changed (`--force`: all), and the review list takes a report's verdict
+  only while its digest matches. The review page marks a paper side cleared whole (a ring for its dot; not "to look
+  at") and outlines the objects not cleared. Re-set documents (the Imprint and 2015 papers, every scheme) are not
+  compared: the re-setting's invariants check them.
 
 ## Targets and audit
 

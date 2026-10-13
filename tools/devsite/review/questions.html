@@ -8,7 +8,10 @@
      by the site's rendering core (site/js/core/piece.js), every piece stacked in order. Verdicts go to
      courses/<course>/review.json ("question"). Keys (shown on the page, ? hides them): j / k next / previous question,
      s paper / scheme, o OK and next, w wrong (type a note, Enter saves and goes on, Esc leaves it), u clear,
-     / search, n "not yet" only, + / − zoom ("fit", the default, fits both sides to their panes at one scale). -->
+     / search, n "to look at" only, + / − zoom ("fit", the default, fits both sides to their panes at one scale).
+     The comparison (convert.py --stage compare: 2016+ papers, drawn by the rendering core and compared with the
+     original word by word) clears a paper side whose every object matches: its dot is a ring, it is not "to look
+     at", and on a side it did not clear the objects that did not match are outlined. -->
 <style>
   @font-face { font-family: "sqa-font"; src: url("/site/fonts/sqa-font-Regular.ttf"); font-weight: normal; font-style: normal; }
   @font-face { font-family: "sqa-font"; src: url("/site/fonts/sqa-font-Bold.ttf"); font-weight: bold; font-style: normal; }
@@ -38,6 +41,7 @@
   aside button .st { width: 10px; height: 10px; border-radius: 50%; flex: none; margin-top: 3px; border: 1px solid var(--line); }
   aside button .st.ok { background: var(--ok); border-color: var(--ok); }
   aside button .st.wrong { background: var(--bad); border-color: var(--bad); }
+  aside button .st.auto { border: 2px solid var(--ok); }
   main { padding: 16px; display: grid; gap: 12px; align-content: start; }
   .bar { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
   .bar .q { font-weight: 600; font-size: 15px; }
@@ -54,6 +58,7 @@
   .conv .stack { transform-origin: 0 0; }
   .conv .piece { background: #fff; overflow: visible; margin-bottom: 6px; }
   .maths.missing { background: rgba(255, 80, 80, 0.25); }
+  .conv .uncleared { outline: 2px solid rgba(179, 38, 30, 0.6); outline-offset: 1px; }
   .note { color: var(--muted); }
   .saved { color: var(--muted); font-size: 12px; }
 </style>
@@ -61,7 +66,7 @@
   <h1>Question review</h1>
   <label>Paper <select id="era"><option value="">all</option><option>modern</option><option>revised</option><option>old</option></select></label>
   <label>Re-set <select id="reset"><option value="">all</option><option value="yes">changed by re-setting</option></select></label>
-  <label>Verdict <select id="state"><option value="">all</option><option value="none">not yet</option><option value="ok">ok</option><option value="wrong">wrong</option></select></label>
+  <label>Verdict <select id="state"><option value="">all</option><option value="look">to look at</option><option value="none">not yet</option><option value="ok">ok</option><option value="wrong">wrong</option></select></label>
   <label>Zoom <select id="zoom"><option value="fit" selected>fit</option><option>1</option><option>1.25</option><option>1.5</option><option>2</option></select></label>
   <input id="find" type="search" placeholder="question id…">
   <span class="counts" id="counts"></span>
@@ -73,7 +78,7 @@
     <span><kbd>Esc</kbd> leave the note</span>
     <span><kbd>u</kbd> clear</span>
     <span><kbd>/</kbd> search</span>
-    <span><kbd>n</kbd> not yet only</span>
+    <span><kbd>n</kbd> to look at only</span>
     <span><kbd>+</kbd>/<kbd>−</kbd> zoom</span>
     <span><kbd>?</kbd> hide these</span>
   </div>
@@ -106,11 +111,15 @@ async function load() {
 }
 
 const key = (it, s) => `${it.id}:${s}`;
+// the comparison cleared every object of the paper side (only where it compared what is exported now)
+const cleared = (it, s) => s === "paper" && it.compare?.objects > 0 && it.compare.cleared === it.compare.objects;
+const look = (it, s) => !verdicts[key(it, s)] && !cleared(it, s);
 
 function filter(want) {
   const era = $("era").value, reset = $("reset").value, state = $("state").value, q = $("find").value.trim().toLowerCase();
   shown = items.filter(it => (!era || it.id.startsWith(era + "_")) && (!reset || it.reset?.paper || it.reset?.ms)
-    && (!state || ["paper", "ms"].some(s => state === "none" ? !verdicts[key(it, s)] : verdicts[key(it, s)]?.status === state))
+    && (!state || ["paper", "ms"].some(s => state === "look" ? look(it, s) : state === "none" ? !verdicts[key(it, s)]
+                                                 : verdicts[key(it, s)]?.status === state))
     && (!q || it.id.includes(q)));
   cur = Math.max(0, shown.findIndex(it => it.id === want));
   list(); show();
@@ -121,7 +130,7 @@ function list() {
   el.innerHTML = "";
   shown.forEach((it, k) => {
     const b = document.createElement("button");
-    const st = s => verdicts[key(it, s)]?.status || "";
+    const st = s => verdicts[key(it, s)]?.status || (cleared(it, s) ? "auto" : "");
     b.innerHTML = `<span>${it.id.replace(/_/g, " ")}</span><span style="display:flex;gap:3px"><span class="st ${st("paper")}" title="paper"></span><span class="st ${st("ms")}" title="scheme"></span></span>`;
     if (k === cur) b.className = "sel";
     b.onclick = () => { cur = k; list(); show(); };
@@ -130,7 +139,8 @@ function list() {
   el.querySelector(".sel")?.scrollIntoView({ block: "nearest" });
   const done = items.reduce((n, it) => n + ["paper", "ms"].filter(s => verdicts[key(it, s)]).length, 0);
   const wrong = items.reduce((n, it) => n + ["paper", "ms"].filter(s => verdicts[key(it, s)]?.status === "wrong").length, 0);
-  $("counts").innerHTML = `<b>${shown.length}</b> shown · ${done}/${items.length * 2} sides checked · <b>${wrong}</b> wrong`;
+  const auto = items.filter(it => !verdicts[key(it, "paper")] && cleared(it, "paper")).length;
+  $("counts").innerHTML = `<b>${shown.length}</b> shown · ${done}/${items.length * 2} sides checked · ${auto} cleared by the comparison · <b>${wrong}</b> wrong`;
 }
 
 async function show() {
@@ -141,7 +151,7 @@ async function show() {
   history.replaceState(null, "", "#" + it.id);
   const v = verdicts[key(it, side)];
   main.innerHTML = `<div class="bar"><span class="q">${it.id}</span>
-      <span class="meta">${it.type === "mcq" ? "multiple choice" : "written"}${it.marks ? ` · ${it.marks} marks` : ""}${it.reset?.[side] ? " · changed by re-setting" : ""}</span>
+      <span class="meta">${it.type === "mcq" ? "multiple choice" : "written"}${it.marks ? ` · ${it.marks} marks` : ""}${it.reset?.[side] ? " · changed by re-setting" : ""}${side === "paper" && it.compare ? ` · comparison: ${it.compare.cleared}/${it.compare.objects} objects cleared` : ""}</span>
       <button id="bp" aria-pressed="${side === "paper"}">Paper</button><button id="bm" aria-pressed="${side === "ms"}">Scheme</button>
       <button class="okb" aria-pressed="${v?.status === "ok"}">OK</button><button class="badb" aria-pressed="${v?.status === "wrong"}">Wrong</button>
       <input id="note" placeholder="note (what is wrong)" value="${escape(v?.note || "")}"><span class="saved" id="saved"></span></div>
@@ -200,6 +210,8 @@ async function show() {
     w = Math.max(w, piece.w); h += piece.h + 6;
   }
   if (!stack.children.length) { c.innerHTML = `<p class="note">Nothing on this side.</p>`; return; }
+  for (const id of it.compare?.uncleared || [])             // what the comparison did not clear
+    for (const el of stack.querySelectorAll(`[data-id="${id}"]`)) el.classList.add("uncleared");
   const box = document.createElement("div");
   box.appendChild(stack);
   c.appendChild(box);
@@ -259,7 +271,7 @@ document.addEventListener("keydown", e => {
   else if (e.key === "w") verdict("wrong").then(() => $("note")?.focus());
   else if (e.key === "u") verdict("");
   else if (e.key === "/") { $("find").focus(); e.preventDefault(); }
-  else if (e.key === "n") { $("state").value = $("state").value === "none" ? "" : "none"; filter(shown[cur]?.id); }
+  else if (e.key === "n") { $("state").value = $("state").value === "look" ? "" : "look"; filter(shown[cur]?.id); }
   else if (e.key === "+" || e.key === "=") setZoom(1);
   else if (e.key === "-") setZoom(-1);
   else if (e.key === "?") $("keys").hidden = !$("keys").hidden;
