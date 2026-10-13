@@ -1,6 +1,7 @@
 """The converter's command line (docs/converter_plan.md).
 
-  python tools/convert.py [ids…] [--testset] [--all] [--failed] [--stage S] [--force]
+  python tools/convert.py [ids…] [--testset] [--sample] [--all] [--failed] [--stage S] [--force]
+  --sample: every tenth question (the check for regressions before a full run: tools/regress.py)
   --failed: only the questions whose last saved report for that stage failed (rerun what failed, not everything)
   Progress (questions done, elapsed, about how long is left) goes to stderr and to courses/<course>/review/progress.txt:
       watch -n 5 cat courses/higher-physics/review/progress.txt
@@ -86,6 +87,8 @@ def question_ids(args):
         return failed_ids(args.stage)
     if args.all:
         return spec.distinct_ids()
+    if getattr(args, "sample", False):
+        return spec.distinct_ids()[::10]
     if args.testset:
         return [q["id"] for q in json.load(open(os.path.join(COURSE_DIR, "testset.json")))["questions"]]
     return args.ids
@@ -169,6 +172,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("ids", nargs="*")
     ap.add_argument("--testset", action="store_true")
+    ap.add_argument("--sample", action="store_true")
     ap.add_argument("--all", action="store_true")
     ap.add_argument("--failed", action="store_true")
     ap.add_argument("--stage", default="coverage", choices=["names", "coverage", "images", "layout", "compare", "maths", "maths-model", "maths-review", "structure", "reset", "questions"])

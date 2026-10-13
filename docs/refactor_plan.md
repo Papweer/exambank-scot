@@ -1,0 +1,135 @@
+# Converter refactor plan (2026-10-13)
+
+A review of the whole conversion system (`tools/convert.py`, `tools/converter/`, `tools/mathcheck.mjs`, the
+rendering core in `site/js/core/`) and the order in which to refactor it. Performance comes first, but never at the
+cost of maintainability; old, unused and unnecessary code and files go. The detailed findings came from three
+read-only reviews (foundations; lines/maths/sections; assembly/checks/export) and a profile of every stage on the
+1/10 sample.
+
+## Where the time goes
+
+Full run (all six stages, 724 questions) after the first speed fixes: **11 min 25 s** (layout 0:57, coverage 0:23,
+maths 2:16, reset 1:34, structure 3:05, questions 3:10). The 1/10 sample (73 questions): 2 min 20 s.
+
+Profiled on the sample, every stage repeats the same work in its own process:
+- **Loading the page caches**: 7.5–8.8 s of every stage (JSON decode of millions of small dicts; pickle is barely
+  faster: *measured* 0.61 s against 1.02 s for six documents). Six stages load every document six times.
+- **Building the questions**: `sections()` 16–18 s in each of five stages; `assemble.question` again in reset,
+  structure and questions (and `piece_items` twice per build).
+- **Figure files**: structure regenerates every figure's SVG only to read its check, then export regenerates them
+  all again (≈ 4.5 min each in a full run; 5,920 files, 374 MB).
+- **MathJax**: the maths check starts node once per question (8.4 s of 30 on the sample); export typesets
+  everything again at other sizes, so nothing is reused.
+- **Measures recomputed after any edit**: `page.kept` stamps every measure with the hash of every converter file,
+  so an edit to `tex.py` recomputes every document's profile and furniture (≈ 36 s on the test set).
+
+## How each step is verified
+
+- `python tools/convert.py --sample --stage …` (every tenth question), then `python tools/regress.py diff base
+  --sample`: stage reports, exported question files and figure-file digests compared with the snapshot `base`
+  (taken at 5b45e21, before any refactor). A refactor step must come out **identical**; a step meant to change
+  output says so and its differences are read one by one.
+- `pytest tools/tests` and `node tests/layout.test.mjs` (seconds).
+- Every run has a timeout; each question has `--limit` seconds (60).
+- One full background run at the end of each phase, after a clean sample; never stopped once started.
+
+## Phase 1: one run, one build (the big win)
+
+1. **Stage registry and combined runner.** Each stage declares its per-question function, its summary and any
+   batch step; `convert.py --stage all` (and lists like `layout,maths`) runs them in one process: per question the
+   spec once, sections once (the checks that read sections run before assembly, since `sections.fit` changes them),
+   coverage, one assembly, the re-setting check on the assembled question (characters noted before re-setting, no
+   deep copy), structure on the same question, export collecting; one MathJax batch at the end. Every document
+   loads once per run. `layout.MATHS` (MathJax widths, process-wide) must stay empty until the export batch, as
+   today, or re-set widths change: the identical-output check catches it.
+2. **MathJax cache on disk**, keyed by (LaTeX, script share) at size 1 and the hash of `mathcheck.mjs` and its JSON
+   files; results scaled in Python exactly as `mathcheck.mjs` scales them (`v / 1000 * size`, the same floating
+   operations). One node process per run for what is missing. Used by the maths check, the export, the maths
+   review list and the model fallback.
+3. **Figure-file cache**: a file and its check kept by (page stamp, page, box, kind, the other objects' lines,
+   `drawings.py`'s hash, PyMuPDF's version). Export writes a file only when its bytes change and deletes orphaned
+   `fig-*` files; structure reads the cached check. (Structure today checks a file made without `_others`, not the
+   one exported: its reports may change where that matters.)
+4. **One cache module** for pages, measures and the names table: atomic writes and tolerant reads everywhere; each
+   cache stamped by the hash of the code it imports (walked from the imports, so no hand-kept list) and the input
+   files it reads (the index file is missing from profile's today); the page cache stamped by its own document's
+   glyph names, not the whole names table.
+
+Expected (estimate): the full run from 11½ minutes to about 4.
+
+## Phase 2: hot loops (output identical)
+
+1. **Pure helpers memoised**: `faces.family` (≈ 67 font names; a `re.sub` and up to 18 `re.search` per call, three
+   calls per glyph in `formulas`), `layout.text_width`, `furniture.totals`; one width list per line in
+   `place_runs` (each run is measured twice today).
+2. **One per-page index** (glyphs by number; glyph centres sorted by y; rules by position), built once and used by
+   `slots`, `spec._snap_rows` (133 ms a call today: it rescans the page per rule), `piece_items`, `checks._side`,
+   `tex.latex` and `assemble._slot_object` (both build a page-wide dict per formula or slot).
+3. **Spatial loops**: `figures.clusters` by union-find over grid buckets (3.7 s on 2023 P2 Q9's 74,000 strokes;
+   output order kept), `sections._between` by bisection, `maths.constructs` / `drawn_surd` / `drawn_brackets` and
+   the outline check prefiltered, `maths._box` built once per merge.
+4. **Per-line work once**: `lines.rows` computes each glyph's axes once (four times today), `lines.lines` looks for
+   a script's base in a baseline window instead of every pair, the formula growth loop keeps its running maximum
+   instead of rescanning, `_space_gaps` once per line, no list copies to test a length, underline rules once per
+   region with a y band, `piece_items` and table grids once per question.
+5. **reset.py**: each text measured twice (printed and re-set) into a record instead of about ten `place_runs`
+   calls; the overlap check as an x-sorted sweep with boxes computed once.
+
+## Phase 3: cut what is unused
+
+- **Code**: `page.in_rect`, `names.unresolved`, `tables.cell_at`, `options.options`' `answer`, `runs._attrs`'
+  `base_size`, `checks.structure`'s `q`/`with_files`, `_lines_top_old`'s `old_style`, `_overlaps`' unused defaults,
+  `_svg_marks`' `size`/`w_pt`, `ctx["justified"]` and the discarded `found` in sections, unreachable branches in
+  maths and sections, the dead marking-scheme loop in `compare.run`, the never-hit `_cache` dicts behind `@kept`,
+  the text profile's `decimal`/`justified`/`symbol` (computed for every document, read by nothing), `common.GROUPS`,
+  `faces.base_name`, needless lazy imports, the JS `ph`/placeholder branches (exported runs never carry `ph`).
+- **Output**: an allow-list of private keys in the export (`_draw` alone is 74,000 numbers in 2023 P2 Q9; the site
+  reads none of `_draw`, `_ink`, `_drawn`, `_pics`, `_src`, `_box`, `_options`, `_others`).
+- **Files**: `review/cmp/` (109 MB) and the 247 `*.compare.json` reports are stale output of the comparison stage
+  (not run since milestone 3); deleted with it or regenerated when it is repaired (decision 2).
+- **Kept, with reason**: the classification and site pipeline scripts (`words.py`, `questions.py`, `marking.py`,
+  `parts.py`, `dump.py`, `export_site.py`, `crops.py`, `fonts.py`, `sqa_font.py`, `check.py`, `taxonomy.py`): they
+  build the indexes the converter reads and the crop-based site still served; the crop parts go when the site
+  renders converted questions. `fit_mathjax.py` and `mathjax_glyphs.py` made the tracked MathJax tuning files and
+  are how they are remade.
+
+## Phase 4: structure and readability (output identical)
+
+- **Shared helpers** in one module: union box, centre-in-rect (seven copies today), centre-x, gaps, `walk`, object
+  box and text, table-cell offsets, `NUMBER`; one by-number map; one catalogue lookup; `parse_id` beside
+  `question_id`.
+- **One way to choose a formula's LaTeX** (hand fix, model answer, rules; four slightly different ways today, so the
+  maths review can show other LaTeX than the export) and one iterator over every formula of a question.
+- **reset.py**: an explicit measurement context instead of the module dicts `_OLD`, `_OLDW`, `_STEP` keyed by
+  `id()`; one re-set-and-compact loop for pieces and table cells.
+- **assemble.py**: `_piece` (ten jobs) split; the globals `_items`, `_fig_count`, `_qid` passed as parameters; no
+  calls to other modules' private functions (`options._choose`, `runs._underlined`, `lines._advance`).
+- **Modules**: the text profile out of `profile.py` (no import cycle with furniture), slots out of `furniture.py`,
+  the cache code out of `page.py`.
+- **Long functions in phases**: `maths.formulas`, `maths.constructs`, `tex._line`, `tex._block`,
+  `sections._build`; no writing into input dicts (`tex._line`'s `_lv`).
+- **Names and numbers**: thresholds named and explained where they are used; one name per idea (`_label`/`_text`
+  mean different things in reset and scheme; `k` is a scale, a region index and a key); docstrings and
+  `converter_plan.md` brought up to date (the plan still promises `.svgz` files and PDF snippets).
+
+## Phase 5: behaviour changes (each its own commit; differences read)
+
+- **Bugs**: `maths_model.run` leaves `ok` unbound on a "NOT A FORMULA" answer and counts not-formulas as failures;
+  the comparison stage trips the 60 s limit (it exports without ticking); `maths_list` ticks before each question,
+  so a timeout names the wrong one; `make_layout_fixtures.py` crashes since marking pieces became rows (the shared
+  Python/JS fixtures cannot be regenerated); pseudo-glyph numbers can collide in maths; furniture compares repeated
+  rows with spaces against segments without; the footer fallback (0.97 h against `footer_y`'s 0.97 h − 4); a
+  radical's vinculum removed by identity misses split segments; script chains resolve two levels only.
+- **One rule where there are several**: script levels (lines, tex, maths: different thresholds), bracket stacking
+  (maths and tex), the four operator sets, "a vertical rule crosses this line" (three tests), "a prose line" (two),
+  the underline test (two); the re-setting context filled for every container (table cells lack the printed width
+  today, option texts everything) and `fitted` texts reported.
+
+## Decisions for the user
+
+1. **Typeset formulas before re-setting**, so re-set lines use MathJax's widths, as the site does (today they use
+   the printed widths). Changes re-set output. Recommended.
+2. **The comparison stage** (`compare.py`, `shoot.mjs`, `devsite/pieces.html`): it clears items without review on
+   the documents in their own font, as the plan intends, but has not been run since milestone 3 and has broken with
+   the rows and the time limit. Repair it (recommended: it is how review time stays small) or delete it.
+3. **`courses/higher-physics/built_papers/`** (39 MB in git, "kept for reference"): keep or delete.
