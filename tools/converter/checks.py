@@ -277,12 +277,12 @@ PLACE_TOL = 0.45       # em: a glyph's height over the baseline as MathJax sets 
                        # read on the wrong side of its base is 0.6 em or more off)
 
 
-def maths(spec):
+def maths(spec, secs=None):
     """every formula's LaTeX compiles and MathJax sets the original's characters in the same places of the structure:
     {"formulas": n, "bad": [{side, piece, page, tex, why}], "ok"}"""
     from converter.sections import sections, style_of
     from converter import tex as texmod
-    secs = sections(spec)
+    secs = secs or sections(spec)
     found, jobs = [], []
     from converter.maths_model import override as _ov
     n_model = sum(1 for side, pieces in secs.items() for ss in pieces.values() for sec in ss for para in sec["paras"]
@@ -412,27 +412,34 @@ def structure(spec, q=None, with_files=True):
     return {"bad": bad, "ok": not bad}
 
 
-def reset(spec):
-    """the re-setting's invariants (docs/converter_plan.md, "The comparison", re-set pieces): every object keeps its
-    characters in order, no objects overlap that did not, the pieces stay in their order -> {"ok", "bad", "rebroken",
-    "shrunk"}"""
+def texts(q):
+    """each piece's objects and their characters (spaces left out): {(key, piece): {object id: characters}}"""
     from converter import assemble
-    import copy
-    q0 = assemble.question(spec["id"], resetting=False)
-    q1 = assemble.re_set(copy.deepcopy(q0))                 # (built once: re-setting is its last step)
-    bad = []
     chars = lambda o: re.sub(r"\s", "", "".join(r.get("s", "") or r.get("tex", "") or "" for p in o.get("paras", [])
                                                 for r in p["runs"]))
-    for key in ("pieces", "ms"):
-        for name, piece in q0[key].items():
-            before = {o["id"]: o for o, _, _ in assemble.objects(piece)}
-            after = {o["id"]: o for o, _, _ in assemble.objects(q1[key][name])}
-            if set(before) != set(after):
-                bad.append(f"{key} {name}: objects differ")
-            for oid, o in before.items():
-                if oid in after and chars(o) != chars(after[oid]):
-                    bad.append(f"{key} {name} {oid}: characters changed")
-    rep = q1.get("_reset", {})
+    return {(key, name): {o["id"]: chars(o) for o, _, _ in assemble.objects(piece)}
+            for key in ("pieces", "ms") for name, piece in q[key].items()}
+
+
+def reset(spec, before=None, q=None):
+    """the re-setting's invariants (docs/converter_plan.md, "The comparison", re-set pieces): every object keeps its
+    characters, no objects overlap that did not -> {"ok", "bad", "rebroken", "shrunk"}. before, q: the question's
+    texts before re-setting and the re-set question, when a run already has them"""
+    from converter import assemble
+    if q is None:
+        q = assemble.question(spec["id"], resetting=False)
+        before = texts(q)
+        assemble.re_set(q)
+    after = texts(q)
+    bad = []
+    for (key, name), objs in before.items():
+        now = after.get((key, name), {})
+        if set(objs) != set(now):
+            bad.append(f"{key} {name}: objects differ")
+        for oid, c in objs.items():
+            if oid in now and c != now[oid]:
+                bad.append(f"{key} {name} {oid}: characters changed")
+    rep = q.get("_reset", {})
     for side, r in rep.items():
         for a, b in r["overlaps"]:
             bad.append(f"{side}: {a} and {b} overlap after re-setting")

@@ -133,3 +133,10 @@ Expected (estimate): the full run from 11½ minutes to about 4.
    the documents in their own font, as the plan intends, but has not been run since milestone 3 and has broken with
    the rows and the time limit. Repair it (recommended: it is how review time stays small) or delete it.
 3. **`courses/higher-physics/built_papers/`** (39 MB in git, "kept for reference"): keep or delete.
+
+## Done
+
+| Step | Commit | Sample, all stages | Output |
+|---|---|---|---|
+| baseline (separate stage processes) | 5b45e21 | 2 min 20 s | `base` |
+| 1.1 combined runner (`--stage all`) | (this) | 60 s | identical |

@@ -58,17 +58,29 @@ def figures_out(q):
 
 def dev(ids, progress=None):
     """every question assembled, then all their formulas typeset in one MathJax batch, then written"""
-    os.makedirs(os.path.join(DEV_DIR, "q"), exist_ok=True)
     qs, jobs = [], {}
     for qid in ids:
-        q = assemble.question(qid)
-        figures_out(q)
-        _jobs(q, jobs)
-        qs.append(q)
+        collect(assemble.question(qid), qs, jobs)
         if progress:
             progress(qid)
     if progress and hasattr(progress, "hold"):
         progress.hold()
+    paths = write(qs, jobs)
+    if progress:
+        progress("typeset")
+    return paths
+
+
+def collect(q, qs, jobs):
+    """an assembled question taken for the export: its figure files written, its formulas listed for the batch"""
+    figures_out(q)
+    _jobs(q, jobs)
+    qs.append(q)
+
+
+def write(qs, jobs):
+    """the collected questions' formulas typeset in one MathJax batch, then each question's file written -> paths"""
+    os.makedirs(os.path.join(DEV_DIR, "q"), exist_ok=True)
     _typeset(jobs)
     paths = []
     for q in qs:
@@ -77,6 +89,4 @@ def dev(ids, progress=None):
         with open(path, "w") as fh:
             json.dump(q, fh, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
         paths.append(path)
-    if progress:
-        progress("typeset")
     return paths

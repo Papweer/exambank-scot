@@ -305,10 +305,12 @@ def _piece(side, src, piece, secs, sls, style, qnum=None, mcq=False):
 _entries = {}
 
 
-def question(qid, resetting=True):
-    sp = make_spec(qid)
+def question(qid, resetting=True, sp=None, secs=None):
+    """the question assembled (and re-set): its spec and sections made here unless a run that already has them passes
+    them in (assembly changes the sections: whatever else reads them reads them first)"""
+    sp = sp or make_spec(qid)
     _fig_count[0], _qid[0] = 0, qid
-    secs = sections(sp)
+    secs = secs or sections(sp)
     sls = slots(sp)
     if not _entries:                                      # (the catalogue read once a process, not once a question)
         _entries.update({e["id"]: e for e in catalogue.load()})

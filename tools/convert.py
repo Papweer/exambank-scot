@@ -1,26 +1,27 @@
 """The converter's command line (docs/converter_plan.md).
 
-  python tools/convert.py [ids…] [--testset] [--sample] [--all] [--failed] [--stage S] [--force]
+  python tools/convert.py [ids…] [--testset] [--sample] [--all] [--failed] [--stage S[,S…]|all] [--force]
+  --stage: one stage, several (layout,maths), or all six per-question stages in one process: each question is then
+           built once and each document loaded once, for every stage
   --sample: every tenth question (the check for regressions before a full run: tools/regress.py)
   --failed: only the questions whose last saved report for that stage failed (rerun what failed, not everything)
   Progress (questions done, elapsed, about how long is left) goes to stderr and to courses/<course>/review/progress.txt:
       watch -n 5 cat courses/higher-physics/review/progress.txt
   --limit S: a run fails when one question takes longer than this (QUESTION_LIMIT s): a stuck question is a bug
 
-Stages so far (milestone 1):
-  names      build the course's glyph-name table (cached; --force rebuilds it)
-  coverage   check that every glyph, drawing and picture of each question is furniture, a slot or in one piece
-             (reports in courses/<course>/review/<id>.coverage.json)
-  images     render each piece's original regions for review (courses/<course>/review/img/)
-  layout     (milestone 2) check every text line placed by the layout model against the original
-  compare    (milestone 3) draw the pieces in Chromium and compare them word by word with the original
-  maths      (milestone 4) every formula's LaTeX typeset by MathJax and checked against the original's glyphs
-  maths-model  formulas failing the maths check, sent to the model (costs tokens: only with the user's go-ahead)
+The per-question stages, in the order a run takes them (reports in courses/<course>/review/<id>.<stage>.json):
+  layout     every text line placed by the layout model against the original
+  maths      every formula's LaTeX typeset by MathJax and checked against the original's glyphs
+  coverage   every glyph, drawing and picture of the question is furniture, a slot or in exactly one piece
+  reset      the re-set documents' invariants (characters kept, no new overlaps)
+  structure  options, tables, slots, parts and figure files as assembled
+  questions  the development export (review/site/q/) and the list tools/devsite/review/questions.html shows
+Commands, run alone:
+  names         build the course's glyph-name table (cached; --force rebuilds it)
+  images        render each piece's original regions for review (courses/<course>/review/img/)
+  compare       draw the pieces in Chromium and compare them word by word with the original
+  maths-model   formulas failing the maths check, sent to the model (costs tokens: only with the user's go-ahead)
   maths-review  the formula review list for tools/devsite/review/maths.html (originals beside their renders)
-  structure  (milestone 5) options, tables, slots and parts as assembled
-  reset      (milestone 7) the re-set documents' invariants (characters kept in order, no new overlaps)
-  questions  the development export of the questions and the list tools/devsite/review/questions.html shows (each whole
-             question beside its original)
 """
 import argparse, json, os, signal, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -94,42 +95,193 @@ def question_ids(args):
     return args.ids
 
 
-def run_coverage(ids):
-    bad = 0
-    totals = {"lost": 0, "doubled": 0, "split": 0, "unnamed": 0, "outside": 0}
-    tick = Progress("coverage", len(ids), ids)
-    for qid in ids:
-        r = checks.coverage(spec.spec(qid))
-        review.save_report(qid, "coverage", r)
-        tick(qid)
+class Build:
+    """one question's work, shared by the stages of a run and made once, when first needed: its spec; its sections
+    (read by the layout and maths checks before assembly, which changes them); the question assembled and re-set in
+    place, its objects' characters noted first for the re-setting check"""
+
+    def __init__(self, qid):
+        self.qid, self.before = qid, None
+        self._spec = self._secs = self._q = None
+
+    @property
+    def spec(self):
+        if self._spec is None:
+            self._spec = spec.spec(self.qid)
+        return self._spec
+
+    @property
+    def sections(self):
+        if self._q is not None:
+            raise RuntimeError("a question's sections are read before it is assembled (assembly changes them)")
+        if self._secs is None:
+            from converter.sections import sections
+            self._secs = sections(self.spec)
+        return self._secs
+
+    @property
+    def question(self):
+        if self._q is None:
+            from converter import assemble
+            q = assemble.question(self.qid, resetting=False, sp=self.spec, secs=self._secs)
+            self.before = checks.texts(q)
+            self._q = assemble.re_set(q)
+        return self._q
+
+
+class Stage:
+    """a check run over each question: check(build) -> report (saved as review/<id>.<name>.json), lines(qid, report)
+    -> what it prints for the question, summary(reports) -> (its last line, how many failed)"""
+    name = ""
+
+    def lines(self, qid, r):
+        return [f"{'ok ' if r['ok'] else 'BAD'} {qid:28} " + "; ".join(r["bad"])[:200]]
+
+
+class Layout(Stage):
+    name = "layout"
+
+    def check(self, b):
+        return checks.layout(b.spec, b.sections)
+
+    def lines(self, qid, r):
+        return [f"{'ok ' if r['ok'] else 'BAD'} {qid:28} {r['lines']} lines" + (f", {len(r['bad'])} off" if r["bad"] else "")] + \
+            [f"      {x['side']:5} {x['piece']:6} p{x['page']} dx {x['dx']:6} dy {x['dy']:6} dw {x['dw']:6}  {x['text']}"
+             for x in r["bad"][:6]]
+
+    def summary(self, reports):
+        n = sum(r["lines"] for r in reports.values())
+        off = sum(len(r["bad"]) for r in reports.values())
+        bad = sum(not r["ok"] for r in reports.values())
+        return f"{len(reports) - bad}/{len(reports)} questions pass the layout check; {n - off}/{n} lines", bad
+
+
+class Maths(Stage):
+    name = "maths"
+
+    def check(self, b):
+        return checks.maths(b.spec, b.sections)
+
+    def lines(self, qid, r):
+        return [f"{'ok ' if r['ok'] else 'BAD'} {qid:28} {r['formulas']} formulas" + (f", {len(r['bad'])} failing" if r["bad"] else "")] + \
+            [f"      {x['side']:5} {x['piece']:6} {x['tex'][:60]:60} {x['why']}" for x in r["bad"][:8]]
+
+    def summary(self, reports):
+        n = sum(r["formulas"] for r in reports.values())
+        failing = sum(len(r["bad"]) for r in reports.values())
+        bad = sum(not r["ok"] for r in reports.values())
+        return f"{len(reports) - bad}/{len(reports)} questions pass the maths check; {n - failing}/{n} formulas", bad
+
+
+class Coverage(Stage):
+    name = "coverage"
+    KINDS = ("lost", "doubled", "split", "unnamed")
+
+    def check(self, b):
+        return checks.coverage(b.spec)
+
+    def _counts(self, r):
         sides = [r["paper"]] + ([r["ms"]] if "ms" in r else [])
-        n = {k: sum(len(s[k]) for s in sides) for k in ("lost", "doubled", "split", "unnamed")}
-        n["outside"] = len(r["outside"])
-        for k in totals:
-            totals[k] += n[k]
-        problems = [f"{k} {v}" for k, v in n.items() if v] + ([] if r["totals"]["ok"] else [f"totals {r['totals']['printed']} vs {r['totals']['marks']}"]) \
+        return {**{k: sum(len(s[k]) for s in sides) for k in self.KINDS}, "outside": len(r["outside"])}
+
+    def lines(self, qid, r):
+        n = self._counts(r)
+        problems = [f"{k} {v}" for k, v in n.items() if v] \
+            + ([] if r["totals"]["ok"] else [f"totals {r['totals']['printed']} vs {r['totals']['marks']}"]) \
             + ([f"no marks for {', '.join(r['missing_marks'])}"] if r["missing_marks"] else [])
-        if not r["ok"]:
-            bad += 1
-        print(f"{'ok ' if r['ok'] else 'BAD'} {qid:28} " + ("; ".join(problems) if problems else "") +
-              (f"   (split drawings: {n['split']})" if r["ok"] and n["split"] else ""))
-    print(f"\n{len(ids) - bad}/{len(ids)} questions pass coverage; " + ", ".join(f"{k} {v}" for k, v in totals.items()))
-    return bad
+        return [f"{'ok ' if r['ok'] else 'BAD'} {qid:28} " + "; ".join(problems) +
+                (f"   (split drawings: {n['split']})" if r["ok"] and n["split"] else "")]
+
+    def summary(self, reports):
+        totals = {k: sum(self._counts(r)[k] for r in reports.values()) for k in (*self.KINDS, "outside")}
+        bad = sum(not r["ok"] for r in reports.values())
+        return (f"{len(reports) - bad}/{len(reports)} questions pass coverage; " +
+                ", ".join(f"{k} {v}" for k, v in totals.items()), bad)
 
 
-def run_layout(ids):
-    bad, n_lines, n_bad = 0, 0, 0
-    tick = Progress("layout", len(ids), ids)
+class Reset(Stage):
+    name = "reset"
+
+    def check(self, b):
+        q = b.question
+        return checks.reset(b.spec, b.before, q)
+
+    def lines(self, qid, r):
+        return [f"{'ok ' if r['ok'] else 'BAD'} {qid:28} " + (f"{r['rebroken']} re-broken, {r['shrunk']} labels smaller "
+                                                             if r["rebroken"] or r["shrunk"] else "") + "; ".join(r["bad"])[:200]]
+
+    def summary(self, reports):
+        bad = sum(not r["ok"] for r in reports.values())
+        return (f"{len(reports) - bad}/{len(reports)} questions keep the re-setting's invariants; "
+                f"{sum(r['rebroken'] for r in reports.values())} paragraphs re-broken, "
+                f"{sum(r['shrunk'] for r in reports.values())} labels set smaller", bad)
+
+
+class Structure(Stage):
+    name = "structure"
+
+    def check(self, b):
+        return checks.structure(b.spec, b.question)
+
+    def summary(self, reports):
+        bad = sum(not r["ok"] for r in reports.values())
+        return f"{len(reports) - bad}/{len(reports)} questions pass the structure check", bad
+
+
+class Questions(Stage):
+    """the development export: every question collected, then one MathJax batch and the files (export.py), then the
+    list the question review page shows"""
+    name = "questions"
+
+    def __init__(self):
+        self.qs, self.jobs = [], {}
+
+    def check(self, b):
+        from converter import export
+        export.collect(b.question, self.qs, self.jobs)
+
+    def finish(self, ids):
+        from converter import export
+        export.write(self.qs, self.jobs)
+        n = review.question_list(ids)
+        return (f"{n} questions listed; open http://127.0.0.1:8770/tools/devsite/review/questions.html "
+                f"(with .venv/bin/python tools/serve.py running)")
+
+
+STAGES = (Layout, Maths, Coverage, Reset, Structure, Questions)   # the order a run takes them in: the checks that read
+                                                                  # a question's sections before its assembly
+
+
+def run(names, ids):
+    """the named stages over the questions in one process: each question built once (Build), its reports saved, then
+    each stage's lines and summary; a batch step (the export's MathJax) after the last question -> how many failed"""
+    stages = [S() for S in STAGES if S.name in names]
+    batch = any(hasattr(st, "finish") for st in stages)
+    tick = Progress(",".join(st.name for st in stages), len(ids) + batch, ids)
+    reports = {st.name: {} for st in stages}
     for qid in ids:
-        r = checks.layout(spec.spec(qid))
-        review.save_report(qid, "layout", r)
+        b = Build(qid)
+        for st in stages:
+            r = st.check(b)
+            if r is not None:
+                review.save_report(qid, st.name, r)
+                reports[st.name][qid] = r
         tick(qid)
-        n_lines += r["lines"]; n_bad += len(r["bad"])
-        bad += not r["ok"]
-        print(f"{'ok ' if r['ok'] else 'BAD'} {qid:28} {r['lines']} lines" + (f", {len(r['bad'])} off" if r["bad"] else ""))
-        for b in r["bad"][:6]:
-            print(f"      {b['side']:5} {b['piece']:6} p{b['page']} dx {b['dx']:6} dy {b['dy']:6} dw {b['dw']:6}  {b['text']}")
-    print(f"\n{len(ids) - bad}/{len(ids)} questions pass the layout check; {n_lines - n_bad}/{n_lines} lines")
+    bad, out = 0, []
+    for st in stages:
+        if hasattr(st, "finish"):
+            tick.hold()
+            out.append(st.finish(ids))
+            tick("batch")
+            continue
+        for qid, r in reports[st.name].items():
+            for line in st.lines(qid, r):
+                print(line)
+        text, n_bad = st.summary(reports[st.name])
+        print(f"\n{text}" + ("\n" if len(stages) > 1 else ""))
+        bad += n_bad
+    for line in out:
+        print(line)
     return bad
 
 
@@ -153,19 +305,7 @@ def run_compare(ids):
     return tot["objects"] - tot["cleared"]
 
 
-def run_maths(ids):
-    bad, n, n_bad = 0, 0, 0
-    tick = Progress("maths", len(ids), ids)
-    for qid in ids:
-        r = checks.maths(spec.spec(qid))
-        review.save_report(qid, "maths", r)
-        tick(qid)
-        n += r["formulas"]; n_bad += len(r["bad"]); bad += not r["ok"]
-        print(f"{'ok ' if r['ok'] else 'BAD'} {qid:28} {r['formulas']} formulas" + (f", {len(r['bad'])} failing" if r["bad"] else ""))
-        for b in r["bad"][:8]:
-            print(f"      {b['side']:5} {b['piece']:6} {b['tex'][:60]:60} {b['why']}")
-    print(f"\n{len(ids) - bad}/{len(ids)} questions pass the maths check; {n - n_bad}/{n} formulas")
-    return bad
+COMMANDS = ("names", "images", "compare", "maths-model", "maths-review")    # stages of their own (not per-question checks)
 
 
 def main():
@@ -175,11 +315,16 @@ def main():
     ap.add_argument("--sample", action="store_true")
     ap.add_argument("--all", action="store_true")
     ap.add_argument("--failed", action="store_true")
-    ap.add_argument("--stage", default="coverage", choices=["names", "coverage", "images", "layout", "compare", "maths", "maths-model", "maths-review", "structure", "reset", "questions"])
+    ap.add_argument("--stage", default="coverage", help="a stage, a comma-separated list of them, or all (" +
+                    ", ".join(S.name for S in STAGES) + "); or one of " + ", ".join(COMMANDS))
     ap.add_argument("--force", action="store_true")
     ap.add_argument("--limit", type=int, default=QUESTION_LIMIT)
     args = ap.parse_args()
     Progress.limit = args.limit
+    names_ = [S.name for S in STAGES] if args.stage == "all" else args.stage.split(",")
+    unknown = [n for n in names_ if n not in [S.name for S in STAGES] and not (n in COMMANDS and len(names_) == 1)]
+    if unknown:
+        ap.error(f"unknown stage {', '.join(unknown)} (a command runs alone)")
     t = time.time()
     if args.stage == "names":
         table = names.build(force=args.force)
@@ -187,46 +332,13 @@ def main():
         print(f"unnamed {sum(v['unnamed'] for v in st.values())}, named {sum(v['named'] for v in st.values())}, "
               f"unresolved {sum(v['unresolved'] for v in st.values())}")
         return
+    if args.failed and len(names_) > 1:
+        ap.error("--failed takes one stage")
     ids = question_ids(args)
     if not ids:
-        ap.error("give question ids, --testset, --all or --failed (nothing failed last time)")
-    if args.stage == "coverage":
-        bad = run_coverage(ids)
-    elif args.stage == "layout":
-        bad = run_layout(ids)
-    elif args.stage == "compare":
+        ap.error("give question ids, --testset, --sample, --all or --failed (nothing failed last time)")
+    if args.stage == "compare":
         bad = run_compare(ids)
-    elif args.stage == "maths":
-        bad = run_maths(ids)
-    elif args.stage == "structure":
-        bad = 0
-        tick = Progress("structure", len(ids), ids)
-        for qid in ids:
-            r = checks.structure(spec.spec(qid))
-            review.save_report(qid, "structure", r)
-            tick(qid)
-            bad += not r["ok"]
-            print(f"{'ok ' if r['ok'] else 'BAD'} {qid:28} " + "; ".join(r["bad"])[:200])
-        print(f"\n{len(ids) - bad}/{len(ids)} questions pass the structure check")
-    elif args.stage == "reset":
-        bad, n_rb, n_sh = 0, 0, 0
-        tick = Progress("reset", len(ids), ids)
-        for qid in ids:
-            r = checks.reset(spec.spec(qid))
-            review.save_report(qid, "reset", r)
-            tick(qid)
-            bad += not r["ok"]; n_rb += r["rebroken"]; n_sh += r["shrunk"]
-            print(f"{'ok ' if r['ok'] else 'BAD'} {qid:28} " + (f"{r['rebroken']} re-broken, {r['shrunk']} labels smaller " if r["rebroken"] or r["shrunk"] else "")
-                  + "; ".join(r["bad"])[:200])
-        print(f"\n{len(ids) - bad}/{len(ids)} questions keep the re-setting's invariants; {n_rb} paragraphs re-broken, "
-              f"{n_sh} labels set smaller")
-    elif args.stage == "questions":
-        from converter import export
-        export.dev(ids, Progress("questions", len(ids) + 1, ids))
-        n = review.question_list(ids)
-        print(f"{n} questions listed; open http://127.0.0.1:8770/tools/devsite/review/questions.html "
-              f"(with .venv/bin/python tools/serve.py running)")
-        bad = 0
     elif args.stage == "maths-review":
         items = review.maths_list(ids, Progress("maths-review", len(ids) + 1, ids))
         print(f"{len(items)} formulas listed; open http://127.0.0.1:8770/tools/devsite/review/maths.html "
@@ -239,6 +351,8 @@ def main():
         n = sum(len(review.images(spec.spec(q))) for q in ids)
         print(f"{n} review images for {len(ids)} questions")
         bad = 0
+    else:
+        bad = run(names_, ids)
     print(f"({time.time() - t:.1f} s)")
     sys.exit(1 if bad else 0)
 
