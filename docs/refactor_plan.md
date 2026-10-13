@@ -147,4 +147,5 @@ Expected (estimate): the full run from 11½ minutes to about 4.
 | Phase 1 full run (all six stages, 724 questions) | — | 4 min 3 s, from cold (11 min 25 s before) | structure 716 → 705: the exact figure check found 11 figure files with faults |
 | fix: a table's rules are not a figure's "others" (the scheme draws them in place) | 8cdb6c6 | — | 4 of the 11 pass; changed pixels all on table rules; the 7 left (formula curves PyMuPDF cannot remove) in known_issues.md, detected by the structure check |
 | 2.1 text widths kept per string (font units, exact); underline rules found once per region, each against the glyphs in its reach; each glyph's axes worked out once in `rows` | f5179e7 | 19.4 s warm | identical |
-| 2.2 a page's items indexed by height for the regions; piece items made once per question; font families memoised; the catalogue's distinct questions kept on disk | (this) | 19.0 s warm | identical |
+| 2.2 a page's items indexed by height for the regions; piece items made once per question; font families memoised; the catalogue's distinct questions kept on disk | 8aca1ff | 19.0 s warm | identical |
+| 2.3 pages cached one file each (pickle) and read when first asked for; the question totals kept like the other measures | (this) | 7.7 s warm | identical |

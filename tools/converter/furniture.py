@@ -173,8 +173,9 @@ def _header_bands(rows, join=20.0, below=8.0, above=4.0):
     return [(y0 - above, y1 + below) for y0, y1 in bands]
 
 
+@kept("totals")
 def totals(src):
-    """{page: [(value, box)]} of the question totals"""
+    """{page: [(value, box)]} of the question totals (kept: it reads every page)"""
     out = defaultdict(list)
     for pno, pg in enumerate(pages(src)):
         f = furniture(src)[pno]["glyphs"]

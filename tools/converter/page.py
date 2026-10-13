@@ -1,7 +1,7 @@
 """A page's raw material, read once and cached: every visible glyph, every drawing, every picture.
 
-  pages(src) -> [Page], cached in courses/<course>/cache/convert/pages/<src>.json.gz (rebuilt when the PDF, the names
-  of its own glyphs or VERSION change)
+  pages(src) -> [Page], cached page by page in courses/<course>/cache/convert/pages/<src>/ and read a page at a time
+  (rebuilt when the PDF, the names of its own glyphs or VERSION change)
   kept(kind): a decorator keeping a document's measure on disk beside its pages (profile, text profile, furniture)
 
 Glyphs the text layer does not show (clipped away) are left out, and so are drawings their clips hide.
@@ -16,6 +16,7 @@ A picture: r (box), xref, digest, px ([width, height] in pixels).
 Coordinates are PDF points rounded to 0.01.
 """
 import functools, gzip, hashlib, json, os, pickle
+from collections.abc import Sequence
 import pymupdf
 from common import COURSE_DIR, pdf_path
 from converter import names
@@ -213,29 +214,61 @@ def _stamp(src):
 _mem = {}
 
 
+class Pages(Sequence):
+    """a document's pages, each read from its own cache file the first time it is asked for (a question needs two or
+    three pages of its document; the measures that need them all are kept on disk)"""
+
+    def __init__(self, folder, n):
+        self._folder, self._n, self._got = folder, n, {}
+
+    def __len__(self):
+        return self._n
+
+    def __getitem__(self, i):
+        if isinstance(i, slice):
+            return [self[j] for j in range(*i.indices(self._n))]
+        if i < 0:
+            i += self._n
+        if not 0 <= i < self._n:
+            raise IndexError(i)
+        if i not in self._got:
+            with gzip.open(os.path.join(self._folder, f"{i}.pkl.gz"), "rb") as fh:
+                self._got[i] = pickle.load(fh)
+        return self._got[i]
+
+
+def _write(path, data):
+    """bytes written whole or not at all (another process may be reading)"""
+    tmp = f"{path}.{os.getpid()}"
+    with open(tmp, "wb") as fh:
+        fh.write(data)
+    os.replace(tmp, path)
+
+
 def pages(src):
-    """the source's pages: [{"w", "h", "glyphs", "drawings", "pictures"}]"""
+    """the source's pages: [{"w", "h", "glyphs", "drawings", "pictures"}], cached page by page in
+    CACHE_DIR/<src>/<page>.pkl.gz under a meta.json holding their stamp and number"""
     if src in _mem:
         return _mem[src]
-    stamp, cache = _stamp(src), os.path.join(CACHE_DIR, src + ".json.gz")
+    stamp, folder = _stamp(src), os.path.join(CACHE_DIR, src)
     try:
-        with gzip.open(cache, "rt") as fh:
-            data = json.load(fh)
-        if data.get("stamp") == stamp:
-            _mem[src] = data["pages"]
-            return data["pages"]
-    except (OSError, EOFError, ValueError):               # (none yet, or cut short: made again)
+        with open(os.path.join(folder, "meta.json")) as fh:
+            meta = json.load(fh)
+        if meta["stamp"] == stamp:
+            _mem[src] = Pages(folder, meta["pages"])
+            return _mem[src]
+    except (OSError, ValueError, KeyError):               # (none yet, or cut short: made again)
         pass
     named = names.names(src)
     out = []
     for page in pymupdf.open(pdf_path(src)):
         out.append({"w": r2(page.rect.width), "h": r2(page.rect.height), "glyphs": _glyphs(page, named),
                     "drawings": _drawings(page), "pictures": _pictures(page)})
-    os.makedirs(CACHE_DIR, exist_ok=True)
-    tmp = f"{cache}.{os.getpid()}"
-    with gzip.GzipFile(tmp, "wb", mtime=0) as gz:
-        gz.write(json.dumps({"stamp": stamp, "pages": out}, ensure_ascii=False, separators=(",", ":")).encode())
-    os.replace(tmp, cache)                                # (whole or not at all)
+    out = json.loads(json.dumps(out, ensure_ascii=False))     # (plain lists and dicts throughout, as when read back)
+    os.makedirs(folder, exist_ok=True)
+    for i, pg in enumerate(out):
+        _write(os.path.join(folder, f"{i}.pkl.gz"), gzip.compress(pickle.dumps(pg, protocol=5), 1, mtime=0))
+    _write(os.path.join(folder, "meta.json"), json.dumps({"stamp": stamp, "pages": len(out)}).encode())
     _mem[src] = out
     return out
 
