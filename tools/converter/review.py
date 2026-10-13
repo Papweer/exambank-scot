@@ -133,8 +133,6 @@ def maths_list(ids, progress=None):
     os.makedirs(MATHS_IMG, exist_ok=True)
     items, docs = [], {}
     for qid in ids:
-        if progress:
-            progress(qid)
         sp = spec_mod.spec(qid)
         for side, piece, src, sec, ph in each_formula(sp, sections(sp)):
             key = maths_model.key_of(src, sec["page"], ph)
@@ -151,6 +149,8 @@ def maths_list(ids, progress=None):
                           "size": round(ph["size"], 2), "tex": t, "how": how, "rotated": "rot" in sec,
                           **({"ss": ph["ss"]} if ph.get("ss") else {}),
                           "img": f"img/maths/{name}", "box": [round(b[2] - b[0] + 4, 2), round(b[3] - b[1] + 4, 2)]})
+        if progress:
+            progress(qid)                                     # (after it: a time limit names the question at work)
     if progress and hasattr(progress, "hold"):
         progress.hold()
     from converter.mathjax import typeset

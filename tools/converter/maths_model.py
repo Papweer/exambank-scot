@@ -236,7 +236,7 @@ def run(ids):
                                            "data": base64.b64encode(pix.tobytes("png")).decode()}}
         note = (f"The PDF's text layer has these characters, left to right: {f['text']}\n"
                 f"Our rules read it as: {f['tex']}\nThat failed the check: {f['why']}")
-        answer, why = None, None
+        answer, why, ok, said = None, None, False, None
         for attempt in range(TRIES):
             content = [img, {"type": "text", "text": note + (f"\nYour last answer, {answer}, failed: {why}" if answer else "")}]
             answer, usage = _call(content)
@@ -244,17 +244,21 @@ def run(ids):
                 if isinstance(v, int):
                     spent[k] += v
             if answer.upper().startswith("NOT A FORMULA"):
-                store[f["key"]] = {"tex": "", "not_formula": answer.split(":", 1)[-1].strip(), "model": MODEL,
-                                   "ok": False, "qid": f["qid"], "rules": f["tex"],
-                                   "usage": {k: v for k, v in usage.items() if isinstance(v, int)}}
+                said = answer.split(":", 1)[-1].strip()           # what it is instead: its glyphs stay text
                 break
             ok, why = verify(answer, f, original_marks)
             if ok:
                 break
-        if not store.get(f["key"], {}).get("not_formula"):
+        used = {k: v for k, v in usage.items() if isinstance(v, int)}
+        if said is not None:
+            store[f["key"]] = {"tex": "", "not_formula": said, "model": MODEL, "ok": False, "qid": f["qid"],
+                               "rules": f["tex"], "usage": used}
+        else:
             store[f["key"]] = {"tex": answer, "model": MODEL, "ok": ok, "why": why, "qid": f["qid"], "rules": f["tex"],
-                               "usage": {k: v for k, v in usage.items() if isinstance(v, int)}}
+                               "usage": used}
         _save(store)
-        print(f"{'ok ' if ok else 'BAD'} {f['qid']:28} {answer[:70]}" + ("" if ok else f"   ({why})"))
-    print(f"\n{sum(1 for f in todo if store[f['key']]['ok'])}/{len(todo)} formulas answered; tokens: {dict(spent)}")
-    return sum(1 for f in todo if not store[f["key"]]["ok"])
+        print(f"{'not' if said is not None else 'ok ' if ok else 'BAD'} {f['qid']:28} {answer[:70]}"
+              + ("" if ok or said is not None else f"   ({why})"))
+    settled = [f for f in todo if store[f["key"]]["ok"] or store[f["key"]].get("not_formula")]
+    print(f"\n{len(settled)}/{len(todo)} formulas answered (not formulas included); tokens: {dict(spent)}")
+    return len(todo) - len(settled)
