@@ -219,6 +219,18 @@ def _table_rules(ds, rect, page_w):
     return out
 
 
+JUNCTION = 1.0       # pt: a drawing no bigger than this both ways, touching two of a table's rules, is where they meet
+
+
+def _junctions(ds):
+    """a scheme table's rule junctions (2012 P1 Q21: tiny squares where its rules meet, each taken for a figure that
+    swallowed the text beside it)"""
+    rules = [d["r"] for _, d in ds if d["k"] in ("h", "v") and max(d["r"][2] - d["r"][0], d["r"][3] - d["r"][1]) > 2 * JUNCTION]
+    touch = lambda a, b: a[0] <= b[2] + 0.1 and b[0] <= a[2] + 0.1 and a[1] <= b[3] + 0.1 and b[1] <= a[3] + 0.1
+    return {i for i, d in ds if d["r"][2] - d["r"][0] <= JUNCTION and d["r"][3] - d["r"][1] <= JUNCTION
+            and sum(touch(d["r"], r) for r in rules) >= 2}
+
+
 def _text_of(o):
     return "".join(r.get("s", "") for p in o.get("paras", []) for r in p["runs"]).strip()
 
@@ -250,7 +262,7 @@ def _piece(side, src, piece, secs, sls, style, qnum=None, mcq=False):
         claimed = {i for o in objs if o["t"] == "table" for i in o.get("_draw", [])}
         claimed |= {i for s in raw.get(k, []) for p in s["paras"] for r in p["runs"] if r.get("ph") for i in r["ph"]["drawings"]}
         claimed |= _underline_rules(gs, ds)
-        ruled = _table_rules(ds, rect, pages(src)[page]["w"]) - claimed if side == "ms" else set()
+        ruled = (_table_rules(ds, rect, pages(src)[page]["w"]) | _junctions(ds)) - claimed if side == "ms" else set()
         claimed |= ruled
         pics = [(i, p) for i, p in enumerate(pages(src)[page]["pictures"])
                 if rect[0] - 1 <= (p["r"][0] + p["r"][2]) / 2 <= rect[2] + 1 and rect[1] - 1 <= (p["r"][1] + p["r"][3]) / 2 <= rect[3] + 1]

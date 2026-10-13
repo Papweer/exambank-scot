@@ -42,18 +42,32 @@ def _typeset(jobs):
 
 
 def figures_out(q):
-    """each figure's drawing file, next to the question file (drawings.py), and its check in the figure's `_check`"""
-    os.makedirs(os.path.join(DEV_DIR, "q", q["id"]), exist_ok=True)
+    """each figure's drawing file next to the question file (drawings.py), written only when its bytes change, and its
+    check in the figure's `_check`; files of figures the question no longer has removed"""
+    folder = os.path.join(DEV_DIR, "q", q["id"])
+    os.makedirs(folder, exist_ok=True)
+    written = set()
     for key in ("pieces", "ms"):
         for piece in q.get(key, {}).values():
             for o, _, _ in assemble.objects(piece):
                 if o["t"] == "group" and o.get("role") == "figure":
                     img = o["children"][0]
-                    data, check = drawings.drawing(o["_src"]["doc"], o["_src"]["page"], o["_box"], img["src"].rsplit(".", 1)[1],
-                                                  o.get("_others", ()))
-                    with open(os.path.join(DEV_DIR, img["src"]), "wb") as fh:
-                        fh.write(data.encode() if isinstance(data, str) else data)
+                    data, check = drawings.figure_file(o)
+                    data = data.encode() if isinstance(data, str) else data
+                    path = os.path.join(DEV_DIR, img["src"])
+                    if not (os.path.exists(path) and os.path.getsize(path) == len(data) and _read(path) == data):
+                        with open(path, "wb") as fh:
+                            fh.write(data)
+                    written.add(os.path.basename(path))
                     o["_check"] = check
+    for name in os.listdir(folder):
+        if name.startswith("fig-") and name not in written:
+            os.remove(os.path.join(folder, name))
+
+
+def _read(path):
+    with open(path, "rb") as fh:
+        return fh.read()
 
 
 def dev(ids, progress=None):

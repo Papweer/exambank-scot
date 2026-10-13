@@ -10,15 +10,14 @@ result equals a fresh one bit for bit (the SVG does not depend on the size). Wha
 process kept open for the run (mathcheck.mjs --serve). The cache empties itself when mathcheck.mjs, its tuning files
 or MathJax's version change; a tuning study (MATHJAX_TUNE or MATHJAX_GLYPHS set: fit_mathjax.py) bypasses it.
 """
-import atexit, hashlib, json, os, sqlite3, subprocess, tempfile
-from common import CACHE_DIR, ROOT
+import atexit, json, os, subprocess, tempfile
+from common import ROOT
+from converter.store import Store, code_stamp
 
 MATHCHECK = os.path.join(ROOT, "tools", "mathcheck.mjs")
-STORE = os.path.join(CACHE_DIR, "convert", "mathjax.sqlite")
 INPUTS = [MATHCHECK, os.path.join(ROOT, "tools", "mathjax_style.json"), os.path.join(ROOT, "tools", "mathjax_glyphs.json"),
           os.path.join(ROOT, "node_modules", "mathjax", "package.json"),
           os.path.join(ROOT, "node_modules", "@mathjax", "mathjax-termes-font", "package.json")]
-CHUNK = 500          # keys per lookup (SQLite's limit on bound parameters is far above it)
 
 
 def _tuning():
@@ -58,27 +57,13 @@ def _fresh(jobs):
     return json.loads(out)
 
 
-_db = {}
+_kept = {}
 
 
 def _store():
-    """the kept results, emptied when what makes them changes"""
-    if "con" not in _db:
-        h = hashlib.sha1()
-        for path in INPUTS:
-            with open(path, "rb") as fh:
-                h.update(fh.read())
-        os.makedirs(os.path.dirname(STORE), exist_ok=True)
-        con = sqlite3.connect(STORE)
-        con.execute("create table if not exists kept (key text primary key, result text)")
-        con.execute("create table if not exists meta (name text primary key, value text)")
-        row = con.execute("select value from meta where name = 'stamp'").fetchone()
-        if row is None or row[0] != h.hexdigest():
-            con.execute("delete from kept")
-            con.execute("insert or replace into meta values ('stamp', ?)", (h.hexdigest(),))
-            con.commit()
-        _db["con"] = con
-    return _db["con"]
+    if "store" not in _kept:
+        _kept["store"] = Store("mathjax", code_stamp(*INPUTS))
+    return _kept["store"]
 
 
 def _key(job):
@@ -107,14 +92,9 @@ def typeset(jobs):
         return {}
     if _tuning():
         return {r["id"]: r for r in _fresh(jobs)}
-    con = _store()
     keys = {j["id"]: _key(j) for j in jobs}
     wanted = sorted(set(keys.values()))
-    kept = {}
-    for i in range(0, len(wanted), CHUNK):
-        part = wanted[i:i + CHUNK]
-        rows = con.execute(f"select key, result from kept where key in ({','.join('?' * len(part))})", part)
-        kept.update((k, json.loads(v)) for k, v in rows)
+    kept = _store().get_many(wanted)
     missing = [k for k in wanted if k not in kept]
     if missing:
         unit = []
@@ -123,7 +103,5 @@ def typeset(jobs):
             unit.append({"id": k, "tex": tex, "size": 1, **({"script": script} if script is not None else {})})
         for r in _fresh(unit):
             kept[r.pop("id")] = r
-        con.executemany("insert or replace into kept values (?, ?)",
-                        [(k, json.dumps(kept[k], ensure_ascii=False)) for k in missing])
-        con.commit()
+        _store().put_many({k: kept[k] for k in missing})
     return {j["id"]: _sized(kept[keys[j["id"]]], j) for j in jobs}

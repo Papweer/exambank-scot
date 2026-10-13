@@ -377,8 +377,7 @@ def structure(spec, q=None, with_files=True):
                     bad.append(f"drawings in {side} {name}: {len(d['twice'])} assigned twice")
             for o, _, _ in assemble.objects(piece):
                 if o["t"] == "group" and o.get("role") == "figure" and with_files:
-                    _, check = drawings_mod.drawing(o["_src"]["doc"], o["_src"]["page"], o["_box"],
-                                                    o["children"][0]["src"].rsplit(".", 1)[1])
+                    _, check = drawings_mod.figure_file(o)     # (the file exported)
                     if not check["ok"]:
                         bad.append(f"figure in {side} {name}: drawing file {check}")
     if not any(o["k"] == "num" for _, o in slots_of["paper"]):

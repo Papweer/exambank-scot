@@ -141,4 +141,5 @@ Expected (estimate): the full run from 11½ minutes to about 4.
 |---|---|---|---|
 | baseline (separate stage processes) | 5b45e21 | 2 min 20 s | `base` |
 | 1.1 combined runner (`--stage all`) | 065de35 | 60 s | identical |
-| 1.2 MathJax kept at size 1, one node process per run | (this) | 27 s (55 s with the cache empty) | identical |
+| 1.2 MathJax kept at size 1, one node process per run | 89ed141 | 27 s (55 s with the cache empty) | identical |
+| 1.3 figure files kept; written only when changed; orphans removed; structure checks the exported file | (this) | 21 s warm | changed, verified: 128 orphaned files gone; the figure check made exact ("lost"/"kept"); table rule junctions claimed with the rules (2012 P1 Q21's three fake figures gone, 16 questions' rows and figures without junction bits, text identical); new snapshot `s13` |

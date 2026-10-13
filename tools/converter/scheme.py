@@ -139,7 +139,7 @@ def row(piece, layout=None):
         edges, contents, top = _edges(tx, cols), [[] for _ in cols], 0.0
     else:                                                 # no layout at all: one response column, as printed
         cols, roles, edges, contents, top = [piece["w"]], {0: "response"}, [0.0, piece["w"]], [[]], 0.0
-    everything = [o for c in contents for o in c] + [o for o in objs if o is not table and not _tiny(o)]
+    everything = [o for c in contents for o in c if not _tiny(o)] + [o for o in objs if o is not table and not _tiny(o)]
     first = next((c for c in range(len(cols)) if roles.get(c) != "labels"), 0)
     x0 = edges[first]
     for c, r in roles.items():                            # a lone number outside the table in the marks column: the
