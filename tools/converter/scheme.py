@@ -22,6 +22,7 @@ from converter.page import pages
 
 LABEL = re.compile(r"^(\d{1,2}\.?|\((?:[a-h]|[ivx]+|[A-D])\)|[a-h]|[A-D]|[ivx]+)$")   # a label printed as text
                                                                           # (the revised schemes print "a", "ii" bare)
+NUMBER = re.compile(r"^\d{1,2}\s*[•●+]?$")            # a max mark as printed ("2", the old schemes' "2•", "2+")
 TINY = 4.0             # pt: a shape smaller than this both ways is a rule's corner, not content
 LABEL_COL = 60.0       # pt: a label column is no wider
 
@@ -63,6 +64,9 @@ def _roles(cols, contents):
         elif text_seen == 0 and not marks_seen:
             roles[c] = "response"
             text_seen += 1
+        elif k == "empty" and w <= LABEL_COL and text_seen >= 1:   # a narrow empty column after the text: the
+            roles[c] = "total" if marks_seen else "marks"          # marks (its mark printed just outside the
+            marks_seen = True                                      # table's row, or in a figure across it)
         elif k == "empty" and marks_seen and c == len(cols) - 1 and w <= LABEL_COL:
             roles[c] = "total"
         else:
@@ -138,12 +142,35 @@ def row(piece, layout=None):
     everything = [o for c in contents for o in c] + [o for o in objs if o is not table and not _tiny(o)]
     first = next((c for c in range(len(cols)) if roles.get(c) != "labels"), 0)
     x0 = edges[first]
+    for c, r in roles.items():                            # a lone number outside the table in the marks column: the
+        if r == "marks" and not any(o["t"] == "slot" and o["k"] == "marks" for o in contents[c]):   # row's mark
+            found = None
+            for o in everything:                          # (or taken as a label of a figure drawn across the column)
+                for t, ox, oy, holder in [(o, 0.0, 0.0, None)] + [(ch, o["x"], o["y"], o) for ch in o.get("children", [])]:
+                    if t["t"] == "text" and NUMBER.match(_text(t)) and edges[c] - 1 <= (t["x"] + ox + t.get("w", 0) / 2) <= edges[c + 1] + 1:
+                        found = (t, ox, oy, holder)
+                        break
+                if found:
+                    break
+            if found:
+                t, ox, oy, holder = found
+                slot = {"t": "slot", "k": "marks", "x": round(t["x"] + ox, 2), "y": round(t["y"] + oy, 2),
+                        "_fill": {"s": _text(t)}, **({"id": t["id"]} if "id" in t else {})}
+                if holder is None:
+                    slot["from"] = t.get("from")
+                    everything[everything.index(t)] = slot
+                else:
+                    holder["children"] = [ch for ch in holder["children"] if ch is not t]
+                    everything.append(slot)
+                contents[c].append(slot)
     marks = next((_marks(contents[c]) for c, r in sorted(roles.items()) if r == "marks"), None)
-    in_labels = {id(o) for c, r in roles.items() if r == "labels" for o in contents[c]}
+    label_x = [(edges[c], edges[c + 1]) for c, r in roles.items() if r == "labels"]
+    in_labels = {id(o) for c, r in roles.items() if r == "labels" for o in contents[c]} | \
+        {id(o) for o in everything if any(a - 1 <= (_box(o)[0] + _box(o)[2]) / 2 <= b + 1 for a, b in label_x)}
     body = [_at(o, -x0, -top) for o in everything        # (a label slot anywhere; a label text only in a label
             if not ((o["t"] == "slot" and o["k"] in ("num", "label")) or (id(o) in in_labels and _label(o)))]
-    for o in body:                                        # (content printed left of the first column or on the
-        o["x"], o["y"] = max(o["x"], 0.0), max(o["y"], 0.0)   # row's top rule: at its edge)
+    for o in body:                                        # (content printed on the row's top rule: inside the row;
+        o["y"] = max(o["y"], 0.0)                         # content left of the first column stays where printed)
     h = max([sum(table["rows"]) if table is not None else 0.0] + [_box(o)[3] for o in body])
     return {"body": {"w": round(edges[-1] - x0, 2), "h": round(h, 2), "objects": body,
                      "rules": [round(edges[c] - x0, 2) for c in range(first + 1, len(cols))]},
@@ -157,7 +184,7 @@ def _marks(objs):
     if s is None:
         return None
     t = s.get("_fill", {}).get("s", "").strip()
-    return t.rstrip("•+").strip() or None
+    return t.rstrip("•●+").strip() or None
 
 
 def rows(q):

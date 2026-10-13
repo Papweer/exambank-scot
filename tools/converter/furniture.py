@@ -23,7 +23,7 @@ FIXED = [re.compile(p) for p in (r"^spaceforworkingandanswer", r"\(continued\)",
                                  r"^section[a-z]$", r"^answerquestions\d+[–-]\d+", r"^donotwriteonthispage",
                                  r"^\(anadditionalgraph", r"^additionalspaceforanswers", r"^\[additional")]
 MARGIN_WORDS = {"do", "not", "write", "in", "this", "margin"}          # "DO NOT WRITE IN THIS MARGIN", upper case only
-HEADER_WORDS = {"question", "expected", "response", "max", "mark", "marks", "additional", "guidance", "sample", "answer",
+HEADER_WORDS = {"question", "expected", "response", "max", "mark", "marks", "additional", "guidance", "sample", "answer", "answers",
                 "and", "allocation", "notes", "inner", "outer", "margin", "commentary"}   # marking tables' column titles
 CONNECTIVES = {"and"}                 # header words that make no header alone
 LABELISH = re.compile(r"^(\d{1,2}\.?|\((?:[a-z]|[ivx]+|[A-D])\)|[a-z]|[ivx]+)$")
@@ -222,9 +222,11 @@ def slots(spec):
                     out.append({"kind": "label", "part": lab["part"], "page": lab["page"], "box": lines.box(gs),
                                 "glyphs": [g["n"] for g in gs], "text": lines.text(gs), "doc": src})
     prof = profile(paper)                                   # marks: digits at the marks column, inside the question
+    partless = not spec["parts"]                            # (its total, "(3)", is its mark: the old papers)
     for seg in spec["segments"]:
         pno, edge = seg["page"], prof["marks"].get(seg["page"] % 2)
-        if edge is None:
+        edges = [e for e in (edge, prof.get("totals", {}).get(pno % 2) if partless else None) if e is not None]
+        if not edges:
             continue
         x0, y0, x1, y1 = seg["rect"]
         inside = [g for g in pgs[pno]["glyphs"] if x0 - 40 <= g["bb"][0] and g["bb"][2] <= x1 + 40 and y0 <= g["y"] <= y1]
@@ -234,7 +236,8 @@ def slots(spec):
                 continue
             w = ws[-1]
             b = lines.box(w)
-            if re.match(r"^\d{1,2}$", lines.text(w)) and abs(b[2] - edge) <= w[0]["sz"] and \
+            mark = re.match(r"^\(?\d{1,2}\)?$" if partless else r"^\d{1,2}$", lines.text(w))
+            if mark and any(abs(b[2] - e) <= w[0]["sz"] for e in edges) and \
                     (len(ws) == 1 or b[0] - lines.box(ws[-2])[2] >= ALONE * w[0]["sz"]):
                 piece = _piece_of(spec["pieces"], pno, b)
                 out.append({"kind": "marks", "part": piece["key"] if piece and piece["key"] != "stem" else None,

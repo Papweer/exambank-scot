@@ -99,7 +99,7 @@ def _frame(side, src, region, objs):
 
 
 MARKS_COL = 50.0        # pt: a table column no wider than this, holding only whole numbers, is the marks column
-NUMBER = re.compile(r"^\d{1,2}\s*[•+]?$")     # old schemes print a dot or a plus after some ("2•", "3+")
+NUMBER = re.compile(r"^\d{1,2}\s*[•●+]?$")     # old schemes print a dot or a plus after some ("2•", "2●", "3+")
 
 
 def _tables(side, src, piece, k, secs, objs, style, qnum=None):
@@ -212,6 +212,7 @@ def _piece(side, src, piece, secs, sls, style, qnum=None, mcq=False):
                 if rect[0] - 1 <= (p["r"][0] + p["r"][2]) / 2 <= rect[2] + 1 and rect[1] - 1 <= (p["r"][1] + p["r"][3]) / 2 <= rect[3] + 1]
         keep = set()
         if mcq and side == "paper":                          # a multiple-choice question's option letters are no labels
+            objs = options.split_letters(objs, style)
             letters = options._choose([o for o in objs if options._letter(o)])
             keep = {id(o) for o in (letters or {}).values()}
         objs, figs = figures.figures(objs, ds, pics, claimed, start=_fig_count[0], keep=keep)

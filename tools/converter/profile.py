@@ -51,7 +51,7 @@ def _clusters(xs, tol=2.0):
     return [(round(statistics.median(c), 2), len(c)) for c in out]
 
 
-MS_NUMBER = re.compile(r"^\(?\d{1,2}\)?\s*[•+]?$")   # a scheme's margin number: "2", "(6)", "2•", "3+"
+MS_NUMBER = re.compile(r"^\(?\d{1,2}\)?\s*[•●+]?$")   # a scheme's margin number: "2", "(6)", "2•", "3+"
 
 
 _cache = {}

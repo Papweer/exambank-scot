@@ -142,7 +142,7 @@ def _shrink(o, style, w0, w1):
 
 def _label(o):
     return len(o["paras"]) == 1 and not any(r.get("lb") or r.get("br") for r in o["paras"][0]["runs"]) and \
-        len(" ".join(r.get("s", "x") for r in o["paras"][0]["runs"]).split()) <= LABEL_WORDS
+        len("".join(r.get("s", "x") for r in o["paras"][0]["runs"]).split()) <= LABEL_WORDS   # (runs as printed: "m s⁻¹")
 
 
 def _text(o, style, k, room, report=None):
@@ -151,7 +151,8 @@ def _text(o, style, k, room, report=None):
     if _label(o):
         o["paras"] = [{kk: v for kk, v in p.items() if not (kk == "align" and v == "j")} for p in o["paras"]]
         w1 = max((p["x"] + p["width"] for p in layout.place_runs(o, style)), default=0.0)
-        fit = max(room, o.get("w", 0.0))
+        printed = min(_OLDW.get(id(o), o.get("w", 0.0)), _box(o)[2] - _box(o)[0])  # (what it printed: its box may
+        fit = max(room, printed)                                                     # run to its cell's edge)
         if w1 > fit + 0.5 and w1 > 0 and fit > 0:
             _shrink(o, style, fit, w1)
             if report is not None:
@@ -225,7 +226,8 @@ def _room(o, obstacles, at, right, rules=()):
     cell or not), to the next column rule (a marking row's), or to `right` (its cell's or the frame's edge)"""
     ox, oy = at.get(id(o), (0.0, 0.0))
     b0 = _box(o)
-    b = [b0[0] + ox, b0[1] + oy, b0[2] + ox, b0[3] + oy]
+    right_printed = min(b0[2], b0[0] + _OLDW[id(o)]) if id(o) in _OLDW else b0[2]   # (what it printed, not its box)
+    b = [b0[0] + ox, b0[1] + oy, right_printed + ox, b0[3] + oy]
     stops = [p[0] for q, p in obstacles if q is not o and p[0] >= b[2] - STOP_TOL and p[0] > b[0] + 1.0
              and p[1] < b[3] - 1.0 and b[1] < p[3] - 1.0]
     stops += [x - 2.0 for x in rules if x > b[0] + 1.0 and x >= b[2] - STOP_TOL]   # (a line stays in its column)
@@ -294,7 +296,8 @@ def _slot_lines(objs, old_style):
         sb = _box(s)
         if s["t"] == "slot":
             cy = (sb[1] + sb[3]) / 2
-            owner = [t for t in texts if _box(t)[1] - 1.0 <= cy <= _box(t)[3] + 1.0]
+            owner = [t for t in texts if _box(t)[1] - 1.0 <= cy <= _box(t)[3] + 1.0
+                     and _box(t)[1] <= sb[1] + LEVEL]       # (a line at or above it, not a text starting below it)
             if not owner:
                 continue
             t = min(owner, key=lambda t: min(abs(_box(t)[0] - sb[2]), abs(_box(t)[2] - sb[0])))
@@ -307,7 +310,7 @@ def _slot_lines(objs, old_style):
         tops = _lines_top_old(t, old_style)
         rel = sb[1] - _box(t)[1]
         line = max((n for n, top in enumerate(tops) if top <= rel + 2.0), default=0)
-        last = line == len(tops) - 1
+        last = line == len(tops) - 1 and len(tops) > 1  # (a multi-line text's last line stays its last)
         s["_dy"] = rel - tops[line] if tops else 0.0
         out[id(s)] = (t, -1 if last else line)
     return out
@@ -403,11 +406,12 @@ def _overlaps(objs, heights, report, style=None):
         return [b[0], b[1], b[0] + min(b[2] - b[0], _OLDW.get(id(o), b[2] - b[0])), b[3]] if o["t"] == "text" else b
     boxes = [(o, printed(o), [o["x"], o["y"], o["x"] + (_extent(o, style) if style else o.get("w", 0.0)),
                              o["y"] + heights[id(o)]]) for o in objs]
-    hit = lambda a, b: a[0] < b[2] - 0.5 and b[0] < a[2] - 0.5 and a[1] < b[3] - 0.5 and b[1] < a[3] - 0.5
+    hit = lambda a, b, t: a[0] < b[2] - t and b[0] < a[2] - t and a[1] < b[3] - t and b[1] < a[3] - t   # (printed contact
+                                                                          # counts as before; after needs 1 pt more)
     for i in range(len(boxes)):
         for j in range(i + 1, len(boxes)):
             (a, a0, a1), (b, b0, b1) = boxes[i], boxes[j]
-            if hit(a1, b1) and not hit(a0, b0):
+            if hit(a1, b1, 1.0) and not hit(a0, b0, 0.0):
                 report["overlaps"].append((a.get("id"), b.get("id")))
 
 
@@ -466,6 +470,7 @@ def reset(q, side):
     old = q[skey]
     new, k = target(src, old)
     _OLD.clear()
+    _OLDW.clear()
     if side == "paper" and family(profile(src)["body"]["font"] or "").startswith("imprint"):
         report["grid"] = _grid(q, key)                    # (before re-setting: the room to the right is measured after)
     for piece in q[key].values():

@@ -2,8 +2,8 @@
 
   options(objects, answer) -> (objects, report): a multiple-choice piece's objects with its options made groups
   (role "option", key A-E: a key slot where the letter was, and everything set after it up to the next option) or,
-  when the letters label a table's rows ("which row is correct?", the letters beside the rows or in an open first
-  column), the table's `rowkeys`. report: {"keys": letters found, "kind": "groups" | "rowkeys" | None}.
+  when the letters label a table's rows ("which row is correct?", the letters beside the rows, in an open first
+  column or in the table's first column), the table's `rowkeys`, each letter a key slot where it was printed. report: {"keys": letters found, "kind": "groups" | "rowkeys" | None}.
 
 The letters are the text objects that are a single capital A-E, one of each, set in one column or two (a letter
 elsewhere is a diagram's); an object belongs to the option whose
@@ -42,6 +42,27 @@ def _rowkeys(table, letters):
     return keys if sorted(k for k in keys if k) == sorted(letters) else None
 
 
+def split_letters(objs, style):
+    """a text whose lines are each just an option letter (A-E printed one under another and read as one paragraph)
+    split into one text per letter, each where its line was printed"""
+    from converter import layout
+    out = []
+    for o in objs:
+        if o["t"] == "text" and len(o.get("paras", [])) >= 1:
+            placed = layout.place_runs(o, style)
+            texts = ["".join(r["run"].get("s", "") for r in p["runs"]).strip() for p in placed]
+            if len(placed) >= 2 and all(t in KEYS and len(t) == 1 for t in texts):
+                for p in placed:
+                    runs = [r["run"] for r in p["runs"]]
+                    top = p["baseline"] - layout.first(runs, style)
+                    out.append({"t": "text", "x": round(o["x"] + p["x"], 2), "y": round(o["y"] + top, 2),
+                                "w": round(p["width"], 2), "_x1": o["x"] + p["x"] + p["width"],
+                                "_h": layout.step(runs, style), "_lines": 1, "paras": [{"runs": runs}]})
+                continue
+        out.append(o)
+    return out
+
+
 def _choose(cands):
     """one letter of each key, set in line: all in one column (a list), else in two columns (a grid of options);
     a letter elsewhere (an ammeter's A in a diagram) is no option"""
@@ -50,10 +71,22 @@ def _choose(cands):
         col = next((c for c in columns if abs(c[0]["x"] - o["x"]) <= 2.0), None)
         (col.append(o) if col is not None else columns.append([o]))
     def one_each(objs):
-        by = {}
-        for o in sorted(objs, key=lambda o: (o["y"], o["x"])):
-            by.setdefault(_letter(o), o)
-        return by if sorted(by) == list(KEYS) and len(objs) == 5 else None
+        """one of each letter, in reading order A-E; where a letter is printed twice ("A car accelerates…"), the
+        choice spanning the least height"""
+        import itertools
+        per = {k: [o for o in objs if _letter(o) == k] for k in KEYS}
+        if any(not v for v in per.values()) or len(objs) > 8:
+            return None
+        best = None
+        for combo in itertools.product(*(per[k] for k in KEYS)):
+            rows = sorted(combo, key=lambda o: (round(o["y"] / ROW), o["x"]))      # read along the rows, or down
+            cols = sorted(combo, key=lambda o: (round(o["x"] / ROW), o["y"]))      # the columns (A B C | D E)
+            if [_letter(o) for o in rows] != list(KEYS) and [_letter(o) for o in cols] != list(KEYS):
+                continue
+            span = max(o["y"] for o in combo) - min(o["y"] for o in combo)
+            if best is None or span < best[0]:
+                best = (span, dict(zip(KEYS, combo)))
+        return best[1] if best else None
     for col in columns:
         got = one_each(col)
         if got:
@@ -63,11 +96,44 @@ def _choose(cands):
             got = one_each(columns[a] + columns[b])
             if got:
                 return got
-    return None
+    return one_each(cands)                                # (a grid with E centred under it: three columns)
+
+
+def _key_slot(o):
+    """an option's printed letter as its key slot (the builder fills in the letter the option gets)"""
+    return {"t": "slot", "k": "key", "key": _letter(o), "x": o["x"], "y": o["y"], "_h": _height(o),
+            "_fill": o["paras"][0]["runs"][0], **({"from": o["from"]} if "from" in o else {}),
+            **({"id": o["id"]} if "id" in o else {})}
+
+
+def _cell_keys(table):
+    """letters A-E printed in a table's first column, one per row (a "which row is correct?" table) -> rowkeys, the
+    letter objects taken out of their cells; or None"""
+    keys = [""] * len(table["rows"])
+    found = []
+    for cell in table["cells"]:
+        if cell["c"] != 0:
+            continue
+        ls = [o for o in cell["children"] if _letter(o)]
+        if len(ls) == 1 and not keys[cell["r"]]:
+            keys[cell["r"]] = _letter(ls[0])
+            found.append((cell, ls[0]))
+    if sorted(k for k in keys if k) != list(KEYS):
+        return None
+    for cell, o in found:                                 # each letter a key slot where it was printed
+        k = cell["children"].index(o)
+        cell["children"][k] = _key_slot(o)
+    return keys
 
 
 def options(objects, answer=None):
     cands = [o for o in objects if _letter(o)]
+    if not cands:                                         # the letters inside a table: its rows are the options
+        for t in (o for o in objects if o["t"] == "table"):
+            keys = _cell_keys(t)
+            if keys:
+                t["rowkeys"] = keys
+                return objects, {"keys": list(KEYS), "kind": "rowkeys"}
     letters = _choose(cands)
     if letters is None:
         return objects, {"keys": sorted({_letter(o) for o in cands}), "kind": None}
@@ -75,7 +141,8 @@ def options(objects, answer=None):
         keys = _rowkeys(t, letters)
         if keys:
             t["rowkeys"] = keys
-            return [o for o in objects if o not in letters.values()], {"keys": list(KEYS), "kind": "rowkeys"}
+            keyed = {id(o) for o in letters.values()}
+            return [_key_slot(o) if id(o) in keyed else o for o in objects], {"keys": list(KEYS), "kind": "rowkeys"}
     groups = {k: [] for k in KEYS}
     rest = []
     for o in objects:

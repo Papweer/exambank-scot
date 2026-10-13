@@ -36,7 +36,7 @@ def _centre_in(b, rect, pad=0.0):
     return rect[0] - pad <= cx <= rect[2] + pad and rect[1] - pad <= cy <= rect[3] + pad
 
 
-MARKLIKE = re.compile(r"^\(?[0-9½¼¾]{1,3}\)?[•+]?$")   # a mark beside a line ("1", "½", "(2)"): the line still stands
+MARKLIKE = re.compile(r"^\(?[0-9½¼¾]{1,3}\)?[•●+]?$")   # a mark beside a line ("1", "½", "(2)"): the line still stands
                                                           # alone in its column (a scheme's paragraph continues past it)
 
 
