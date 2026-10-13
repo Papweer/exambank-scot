@@ -143,9 +143,14 @@ def lines(glyphs):
             lv = 1 if SUP[0] * bsz <= up <= SUP[1] * bsz else -1 if SUB[0] * bsz <= -up <= SUB[1] * bsz else 0
             if not lv or a0 > b1 + NEAR * bsz or a1 < b0 - NEAR * bsz:
                 continue
-            if not any(abs(a0 - along(h)[1]) <= NEAR * bsz or abs(a1 - along(h)[0]) <= NEAR * bsz
-                       or (a0 < along(h)[1] and a1 > along(h)[0]) for h in segs[j] if not h["c"].isspace()):
+            touching = [h for h in segs[j] if not h["c"].isspace() and (abs(a0 - along(h)[1]) <= NEAR * bsz
+                        or abs(a1 - along(h)[0]) <= NEAR * bsz or (a0 < along(h)[1] and a1 > along(h)[0]))]
+            if not touching:
                 continue                                  # a script touches a base glyph (after it, before it, over it)
+            gap = lambda h: max(0.0, a0 - along(h)[1], along(h)[0] - a1)
+            if sz > SCRIPT_SIZE * min(touching, key=gap)["sz"]:
+                continue                                  # (and is smaller than it: 2007 Q21's ")" set as small as
+                                                          # its "(", a little higher, round a slanting arrow)
             if best is None or abs(up) < abs(best[2]):
                 best = (j, lv, up)
         if best is not None:

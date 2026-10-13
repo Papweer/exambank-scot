@@ -329,7 +329,9 @@ piece flagged.
   cells and figures (a brace drawn beside a scheme's text stops it), else to its cell's or the frame's edge; never
   less than its printed width. Each printed line also has its own room, to what stands beside that line alone (2007
   Q24 (c): a brace by two lines of a paragraph whose longest line runs on under it); a text with a line past its room
-  is set smaller, its lines kept (the old schemes' Times is ~10% narrower than the site's face).
+  is set smaller, its lines kept and kept as far apart as printed (its own `lf`; the old schemes' Times is ~10%
+  narrower than the site's face). A figure stops lines, and counts for the overlap invariant, by its strokes (`_ink`:
+  one box per run of joined path items), not its box (2007 Q23 (c): two braces in one drawing).
 - Re-breaking keeps every printed break that still fits; once a line is broken early, words flow on until a break
   falls exactly where a printed one was. A one-line text of three words or fewer is a label: set smaller to its room,
   never wrapped.
@@ -352,7 +354,10 @@ printed: the body is everything right of the table's label columns at its printe
 paper does: 2015 P2 Q2 (b)(iii)'s graph across all three); label slots are taken out wherever printed, label texts in
 the label columns. The table's columns get roles from what its cells hold (labels; the first column with a marks
 slot: Max mark, a second: the old outer margin's total; the first text column: Expected response; the next:
-Additional guidance), which name the header's columns. A figure drawn only from straight rules is the table's own
+Additional guidance), which name the header's columns. A table's own rules (vertical rules running past the row,
+or three or more of one height spread across the page, and the horizontal rules ending on them) are claimed before
+figures are found. The response column's empty left margin (an old scheme printed its labels inside it) is taken
+off, down to the modern 6 pt from the leftmost content, every row of the question alike. A figure drawn only from straight rules is the table's own
 rules, dropped. Re-setting keeps the body's printed width; a line keeps to its column's rule.
 
 *The first attempt* split rows into response and guidance cells at the modern widths and re-fitted them; it broke

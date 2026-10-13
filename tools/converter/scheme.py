@@ -194,3 +194,24 @@ def rows(q):
     for piece in pieces.values():
         piece["row"] = row(piece, lay)
         del piece["objects"]
+    _trim([p["row"] for p in pieces.values()])
+
+
+INSET = 6.0          # pt: the response column's text stands this far in from its rule (the modern schemes': 5.9-6.4)
+
+
+def _trim(rows):
+    """the response column's empty left margin taken off (an old scheme printed its labels inside that column: the
+    table's own label columns hold them now), down to INSET from its leftmost content, every row alike"""
+    if not rows or any(r["cols"][0]["role"] != "response" for r in rows):
+        return
+    xs = [o["x"] for r in rows for o in r["body"]["objects"]]
+    cut = round(min(xs) - INSET, 2) if xs else 0.0
+    if cut <= 1.0:
+        return
+    for r in rows:
+        b = r["body"]
+        b["objects"] = [_at(o, -cut, 0.0) for o in b["objects"]]
+        b["rules"] = [round(x - cut, 2) for x in b["rules"]]
+        b["w"] = round(b["w"] - cut, 2)
+        r["cols"][0]["w"] = round(r["cols"][0]["w"] - cut, 2)

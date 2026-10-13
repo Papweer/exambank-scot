@@ -177,6 +177,40 @@ def _underline_rules(gs, ds):
     return out
 
 
+def strokes(d):
+    """a drawing's boxes, one per run of joined path items (one drawing can hold two braces far apart)"""
+    out, cur, end = [], None, None
+    for it in d.get("items", []):
+        pts = [v for v in it[1:] if isinstance(v, (int, float))]
+        xs, ys = pts[0::2], pts[1::2]
+        if not xs:
+            continue
+        start = (xs[0], ys[0])
+        if cur is None or it[0] == "re" or end is None or abs(start[0] - end[0]) > 0.5 or abs(start[1] - end[1]) > 0.5:
+            cur = [min(xs), min(ys), max(xs), max(ys)]
+            out.append(cur)
+        else:
+            cur[:] = [min(cur[0], *xs), min(cur[1], *ys), max(cur[2], *xs), max(cur[3], *ys)]
+        end = None if it[0] == "re" else (xs[-1], ys[-1])
+    return out or [list(d["r"])]
+
+
+def _table_rules(ds, rect, page_w):
+    """a marking table's own rules in a row's region: vertical rules running past the region, or three or more of the
+    same height spread across the page (the table's column rules), and the horizontal rules that end on them; never a
+    figure's (2007 Q22 (d): the column rules and the bottom border, clustered with a small diagram, made one figure
+    across the whole table)"""
+    vs = [d["r"] for i, d in ds if d["k"] == "v" and d["r"][3] - d["r"][1] >= 20.0]
+    same = lambda a, b: abs(a[1] - b[1]) <= 1.0 and abs(a[3] - b[3]) <= 1.0
+    table = [r for r in vs if r[1] < rect[1] - 2.0 or r[3] > rect[3] + 2.0
+             or (lambda group: len(group) >= 3 and max(g[0] for g in group) - min(g[0] for g in group) >= 0.4 * page_w)(
+                 [q for q in vs if same(q, r)])]
+    ends = {y for r in table for y in (r[1], r[3])}
+    out = {i for i, d in ds if d["k"] == "v" and d["r"] in table}
+    out |= {i for i, d in ds if d["k"] == "h" and any(abs((d["r"][1] + d["r"][3]) / 2 - y) <= 1.5 for y in ends)}
+    return out
+
+
 def _text_of(o):
     return "".join(r.get("s", "") for p in o.get("paras", []) for r in p["runs"]).strip()
 
@@ -208,6 +242,8 @@ def _piece(side, src, piece, secs, sls, style, qnum=None, mcq=False):
         claimed = {i for o in objs if o["t"] == "table" for i in o.get("_draw", [])}
         claimed |= {i for s in raw.get(k, []) for p in s["paras"] for r in p["runs"] if r.get("ph") for i in r["ph"]["drawings"]}
         claimed |= _underline_rules(gs, ds)
+        ruled = _table_rules(ds, rect, pages(src)[page]["w"]) - claimed if side == "ms" else set()
+        claimed |= ruled
         pics = [(i, p) for i, p in enumerate(pages(src)[page]["pictures"])
                 if rect[0] - 1 <= (p["r"][0] + p["r"][2]) / 2 <= rect[2] + 1 and rect[1] - 1 <= (p["r"][1] + p["r"][3]) / 2 <= rect[3] + 1]
         keep = set()
@@ -220,7 +256,7 @@ def _piece(side, src, piece, secs, sls, style, qnum=None, mcq=False):
         formula_d = {i for s in raw.get(k, []) for p in s["paras"] for r in p["runs"] if r.get("ph") for i in r["ph"]["drawings"]}
         under_d = _underline_rules(gs, ds) - tables_d - formula_d
         figure_d = [i for f in figs for i in f["_draw"]]
-        owners = [tables_d, formula_d, under_d, set(figure_d)]
+        owners = [tables_d | ruled, formula_d, under_d, set(figure_d)]
         every = {i for i, _ in ds}
         drawn.append({"page": page, "missing": sorted(every - set().union(*owners)),
                       "twice": sorted({i for i in every if sum(i in o for o in owners) > 1}
@@ -228,6 +264,8 @@ def _piece(side, src, piece, secs, sls, style, qnum=None, mcq=False):
         for f in figs:
             _fig_count[0] += 1
             f["_src"] = {"doc": src, "page": page}
+            f["_ink"] = [[R(r[0] - f["x"]), R(r[1] - f["y"]), R(r[2] - f["x"]), R(r[3] - f["y"])]
+                         for i, d in ds if i in set(f["_draw"]) for r in strokes(d)]   # (from its frame's corner)
             own, (x0, y0, x1, y1) = set(f["_draw"]), f["_box"]                   # other objects' lines in its box
             f["_others"] = [d["r"] for i, d in ds if i not in own and d["r"][0] <= x1 + 1 and d["r"][2] >= x0 - 1
                             and d["r"][1] <= y1 + 1 and d["r"][3] >= y0 - 1]     # (an underline, a formula's bar):

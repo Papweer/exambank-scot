@@ -133,8 +133,11 @@ FIT = 1.10           # a paragraph up to this much wider than its room is set sm
 
 
 def _shrink(o, style, w0, w1):
-    """every run set smaller so the text's width w1 becomes w0 (not below SHRINK_MIN)"""
+    """every run set smaller so the text's width w1 becomes w0 (not below SHRINK_MIN); lines kept as far apart as
+    they were (2007 Q24 (c): a paragraph's last line, printed under a brace, came up beside it)"""
     f = max(SHRINK_MIN, w0 / w1)
+    if len(layout.place_runs(o, style)) > 1:
+        o["lf"] = round(o.get("lf", style["lf"]) / f, 4)
     for para in o["paras"]:
         for r in para["runs"]:
             if "s" in r or "tex" in r:
@@ -226,9 +229,16 @@ STOP_TOL = 4.0       # pt: an object starting this far inside a text's printed b
 def _obstacles(piece):
     """every object's printed box in the piece's frame (texts, slots, figures: what a widened line must not reach)"""
     from converter.assemble import walk
-    out, at = [], {}
+    out, at, inked = [], {}, set()
     for o, ox, oy in walk(piece["objects"]):
         at[id(o)] = (ox, oy)
+        if id(o) in inked:
+            continue
+        if o["t"] == "group" and o.get("_ink") and not o.get("_pics"):    # a figure by its strokes (two braces
+            b = _box(o)                                                     # in one drawing stop only the lines
+            out += [(o, [b[0] + ox + r[0], b[1] + oy + r[1], b[0] + ox + r[2], b[1] + oy + r[3]]) for r in o["_ink"]]
+            inked |= {id(c) for c in o["children"] if c["t"] == "img"}     # beside each)
+            continue
         if o["t"] in ("text", "slot", "group", "img"):
             b = _box(o)
             out.append((o, [b[0] + ox, b[1] + oy, b[2] + ox, b[3] + oy]))
@@ -461,15 +471,22 @@ def _overlaps(objs, heights, report, style=None):
     def printed(o):
         b = _box(o)
         return [b[0], b[1], b[0] + min(b[2] - b[0], _OLDW.get(id(o), b[2] - b[0])), b[3]] if o["t"] == "text" else b
-    boxes = [(o, printed(o), [o["x"], o["y"], o["x"] + (_extent(o, style) if style else o.get("w", 0.0)),
-                             o["y"] + heights[id(o)]]) for o in objs]
+    boxes = []
+    for o in objs:
+        if o["t"] == "group" and o.get("_ink") and not o.get("_pics"):     # a figure by its strokes
+            f = _box(o)
+            boxes += [(o, [f[0] + r[0], f[1] + r[1], f[0] + r[2], f[1] + r[3]],
+                       [o["x"] + r[0], o["y"] + r[1], o["x"] + r[2], o["y"] + r[3]]) for r in o["_ink"]]
+        else:
+            boxes.append((o, printed(o), [o["x"], o["y"], o["x"] + (_extent(o, style) if style else o.get("w", 0.0)),
+                                          o["y"] + heights[id(o)]]))
     depth = lambda a, b: max(0.0, min(a[3], b[3]) - max(a[1], b[1])) if a[0] < b[2] and b[0] < a[2] else 0.0
     hit = lambda a, b, t: a[0] < b[2] - t and b[0] < a[2] - t and a[1] < b[3] - t and b[1] < a[3] - t   # (printed contact
                                                                           # counts as before; after needs 1 pt more)
     for i in range(len(boxes)):
         for j in range(i + 1, len(boxes)):
             (a, a0, a1), (b, b0, b1) = boxes[i], boxes[j]
-            if hit(a1, b1, 1.0) and depth(a1, b1) > depth(a0, b0) + 1.0:   # (new, or grown by more than 1 pt)
+            if a is not b and (a.get("id"), b.get("id")) not in report["overlaps"] and hit(a1, b1, 1.0) and depth(a1, b1) > depth(a0, b0) + 1.0:   # (new, or grown by more than 1 pt)
                 report["overlaps"].append((a.get("id"), b.get("id")))
 
 
