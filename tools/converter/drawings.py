@@ -28,6 +28,7 @@ OTHER_PAD = 0.75   # pt round another object's line (its stroke)
 
 
 def _inside(rect, box):
+    """a drawing's rectangle inside the box: wholly, or by half its area or more"""
     return box.contains(rect) or (rect & box).get_area() >= 0.5 * max(rect.get_area(), 1e-6)
 
 

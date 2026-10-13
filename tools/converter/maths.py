@@ -24,6 +24,9 @@ FORMULA = re.compile(r"^[\wα-ωΑ-Ω]+([=+−\-×/()]+[\wα-ωΑ-Ω()]*)+$")
 BAR_MAX = 1.5          # pt: a fraction bar or vinculum is no thicker
 NUM = 1.1              # em: a numerator's baseline sits within this above its bar; a denominator's within 1.5 em under
 DEN = 1.5
+LEVEL = 0.6            # pt: a stroke whose ends differ this little in height is level (a bar, a vinculum)
+BAR_LENGTH = (2.0, 250.0)   # pt: a bar is at least this long (shorter: a dot, a tick) and no longer (a rule across
+                            # the column)
 PLACEHOLDER = "￼"
 _STYLE = json.load(open(os.path.join(os.path.dirname(__file__), "..", "mathjax_style.json")))
 SCRIPT = _STYLE["script"]   # MathJax's script share of a formula's size (fitted)
@@ -37,12 +40,12 @@ def segments(d):
     if d["k"] != "h":
         return [d]
     segs = sorted((min(it[1], it[3]), max(it[1], it[3]), (it[2] + it[4]) / 2) for it in d["items"]
-                  if it[0] == "l" and abs(it[2] - it[4]) < 0.6)
+                  if it[0] == "l" and abs(it[2] - it[4]) < LEVEL)
     if len(segs) < 2:
         return [d]
     runs = []
     for a, b, y in segs:
-        if runs and a <= runs[-1][1] + 0.5:
+        if runs and a <= runs[-1][1] + 0.5:                   # (touching: half a point apart at most)
             runs[-1][1] = max(runs[-1][1], b)
         else:
             runs.append([a, b, y])
@@ -53,7 +56,8 @@ def segments(d):
 
 def _bars(drawings):
     return [(i, s) for i, d in drawings for s in segments(d)
-            if s["k"] == "h" and s["r"][3] - s["r"][1] <= BAR_MAX and 2.0 <= s["r"][2] - s["r"][0] <= 250]
+            if s["k"] == "h" and s["r"][3] - s["r"][1] <= BAR_MAX
+            and BAR_LENGTH[0] <= s["r"][2] - s["r"][0] <= BAR_LENGTH[1]]
 
 
 def constructs(glyphs, drawings, size):
@@ -73,11 +77,12 @@ def _on_bars(horiz, drawings, size):
         above = [g for g in inside if 0 < y - g["y"] <= NUM * max(g["sz"], size) and g["bb"][3] <= y + 1.0]
         below = [g for g in inside if 0 < g["y"] - y <= DEN * max(g["sz"], size) and g["bb"][1] >= y - 1.0]
         before = [g for g in horiz if g["c"] == "√" and abs(g["bb"][2] - x0) <= 0.3 * g["sz"] and g["bb"][1] - 2 <= y <= g["bb"][3]]
-        drawn = drawn_surd(drawings, d)
-        if below and drawn and any(g["c"].isalnum() for g in below):                                       # a radical sign drawn as line art (what is above it
-                                                                  # belongs to a structure round it)
-            out.append({"glyphs": below, "drawings": [i] + drawn, "axis": None})
+        drawn = drawn_surd(drawings, d)                           # (before: a √ glyph ending where the bar starts)
+        if below and drawn and any(g["c"].isalnum() for g in below):   # a radical sign drawn as line art (what is
+            out.append({"glyphs": below, "drawings": [i] + drawn, "axis": None})   # above it is another structure's)
             continue
+        # an overline: glyphs right under it (their baselines 0.3 to 1 em down), nothing just above, and the bar
+        # no longer than they are
         under = [g for g in inside if 0.3 * g["sz"] <= g["y"] - y <= 1.0 * max(g["sz"], size) and lies_under(g, x0, x1)]
         over_it = [g for g in inside if 0 < y - g["y"] <= 1.2 * max(g["sz"], size)]
         if under and not over_it and not before and (x1 - x0) <= max(g["bb"][2] for g in under) - min(g["bb"][0] for g in under) + 0.3 * size:
@@ -96,11 +101,12 @@ def _on_bars(horiz, drawings, size):
 def _drawn_roots(horiz, drawings):
     """roots drawn as one shape with their vinculum, hugging what they hold"""
     out = []
-    for idx, bar, sign in radicals(drawings):             # roots drawn as one shape with their vinculum
+    for idx, bar, sign in radicals(drawings):
         body = [g for g in horiz if bar[0] - 0.5 <= centre_x(g) <= bar[2] + 0.5 and bar[1] < (g["bb"][1] + g["bb"][3]) / 2 <= sign[3] + 1]
         em = max((g["sz"] for g in body), default=0.0)
         snug = bool(body) and min(g["y"] - bar[1] for g in body) <= 1.6 * em and sign[2] - sign[0] <= 1.5 * em \
-            and sign[3] >= max(g["y"] for g in body) - 0.2 * em                 # the sign reaches the radicand's foot
+            and sign[3] >= max(g["y"] for g in body) - 0.2 * em   # the radicand right under the bar, the sign about a
+                                                                  # character wide and reaching the radicand's foot
         if snug and any(g["c"].isalnum() for g in body):     # a root hugs what it holds (a diagram's lines over a label,
             out.append({"glyphs": body, "drawings": idx, "axis": None})        # or over a lone +, make no root)
     return out
@@ -110,12 +116,12 @@ def _tall_brackets(horiz):
     """tall brackets: pieces stacked at one x, a left one paired with the right one level with it, and what they
     enclose"""
     out = []
-    lefts, rights = _stacks([g for g in horiz if g["c"] in PIECES])   # tall brackets: pieces stacked at one x
+    lefts, rights = _stacks([g for g in horiz if g["c"] in PIECES])
     used = set()
     for left in lefts:
         top, bot = min(g["bb"][1] for g in left), max(g["bb"][3] for g in left)
         right = next((r for r in rights if id(r) not in used and r[0]["bb"][0] > left[0]["bb"][0]
-                      and _overlap_v(r, top, bot) >= 0.5), None)
+                      and _overlap_v(r, top, bot) >= 0.5), None)          # (level: half its height or more)
         if right is not None:
             used.add(id(right))
         xr = right[0]["bb"][2] if right else left[0]["bb"][2]
@@ -166,7 +172,7 @@ def drawn_brackets(glyphs, drawings):
         w, h = r[2] - r[0], r[3] - r[1]
         strokes = [it for it in d["items"] if it[0] == "l"]
         if d["k"] == "shape" and len(strokes) >= 2 and len(strokes) == len(d["items"]) and all(
-                (it[1] - it[3]) * (it[2] - it[4]) < 0 and abs(it[2] - it[4]) > 3.0 for it in strokes):
+                (it[1] - it[3]) * (it[2] - it[4]) < 0 and abs(it[2] - it[4]) > 3.0 for it in strokes):   # rising, 3 pt+
             for k_, it in enumerate(strokes):                # several slashes drawn as one shape (Word: "V²/R = 2·7²/3·6")
                 bb = [min(it[1], it[3]), min(it[2], it[4]), max(it[1], it[3]), max(it[2], it[4])]
                 near = [g for g in horiz if g["bb"][1] < bb[3] and g["bb"][3] > bb[1]
@@ -181,7 +187,7 @@ def drawn_brackets(glyphs, drawings):
             near = [g for g in horiz if g["bb"][1] < r[3] and g["bb"][3] > r[1] and _gap(g["bb"], r) < 0.4 * g["sz"]]
             if any(g["c"].isalnum() for g in near):          # beside letters or digits (not a diagram's + sign)
                 sz = statistics.median(g["sz"] for g in near)
-                if 0.5 * sz <= h <= 2.0 * sz and w <= 1.3 * sz:
+                if 0.5 * sz <= h <= 2.0 * sz and w <= 1.3 * sz:          # (about a character's size)
                     base = max(g["y"] for g in near)
                     out.append({"c": "/", "f": "drawn", "sz": sz, "b": False, "i": False, "col": None, "dir": [1.0, 0.0],
                                 "x": r[0], "y": base, "bb": list(r), "sq": 0, "n": -5000 - i, "drawn": i})
@@ -192,8 +198,8 @@ def drawn_brackets(glyphs, drawings):
         if not any(g["c"].isalnum() for g in beside):
             continue
         sz = statistics.median(g["sz"] for g in beside)
-        if not (w <= 0.45 * sz and h >= 0.8 * sz and h >= 2.0 * w):
-            continue                                             # (a circle round a charge's sign is no bracket)
+        if not (w <= 0.45 * sz and h >= 0.8 * sz and h >= 2.0 * w):  # narrow and tall (a circle round a charge's
+            continue                                                 # sign is no bracket)
         pts = [(it[k], it[k + 1]) for it in d["items"] if it[0] == "c" for k in (1, 3, 5, 7)]
         mid_y = (r[1] + r[3]) / 2
         middle = min(pts, key=lambda p: abs(p[1] - mid_y))
@@ -213,8 +219,9 @@ def radicals(drawings):
         if i in used or d["k"] != "shape":
             continue
         ls = [it for it in d["items"] if it[0] == "l"]
-        flat = [it for it in ls if abs(it[2] - it[4]) < 0.6 and abs(it[3] - it[1]) >= 3.0 and min(it[2], it[4]) <= d["r"][1] + 1.0]
-        slant = [it for it in ls if abs(it[2] - it[4]) >= 0.6 and abs(it[1] - it[3]) >= 0.3]
+        flat = [it for it in ls if abs(it[2] - it[4]) < LEVEL and abs(it[3] - it[1]) >= 3.0
+                and min(it[2], it[4]) <= d["r"][1] + 1.0]
+        slant = [it for it in ls if abs(it[2] - it[4]) >= LEVEL and abs(it[1] - it[3]) >= 0.3]   # (not upright)
         if not flat or not slant:
             continue
         top = max(flat, key=lambda it: abs(it[3] - it[1]))
@@ -288,9 +295,9 @@ OUTLINE_INSIDE = 0.8   # share of a shape's box inside a formula's box for it to
 
 
 def _extent(part, horiz):
-    """(left, right) of a numerator or denominator with the text running on from it along its rows: a fraction's parts
-    end within its bar, and the bar is not much longer than the wider of them (a table rule has longer text above and
-    below it)"""
+    """(left, right) of a numerator or denominator with the text running on from it along its rows (glyphs 0.4 em
+    apart at most: a word space): a fraction's parts end within its bar, and the bar is not much longer than the wider
+    of them (a table rule has longer text above and below it)"""
     rows = {round(g["y"], 1) for g in part}
     row_glyphs = sorted((g for g in horiz if round(g["y"], 1) in rows and g["c"] not in PIECES), key=lambda g: g["bb"][0])
     lo, hi = min(g["bb"][0] for g in part), max(g["bb"][2] for g in part)
@@ -513,6 +520,8 @@ def _construct_glyphs(cons, rest, widest, size):
         sz = statistics.median(g["sz"] for g in c["glyphs"]) if c["glyphs"] else size
         axis = c["axis"] if c["axis"] is not None else (y0 + y1) / 2
         near = lambda r: min(min(abs(g["bb"][0] - x1), abs(g["bb"][2] - x0)) for g in r) <= (widest + 0.5) * sz
+        # its row: one beside it whose baseline lies 0.1 em above its axis to 0.7 em below, the nearest to 0.3 em
+        # below (a text line's baseline by a fraction's axis); none: there
         home = [r for r in rows if axis - 0.1 * sz <= lines.baseline(r) <= axis + 0.7 * sz and near(r)]
         base = lines.baseline(min(home, key=lambda r: abs(lines.baseline(r) - axis - 0.3 * sz))) if home else axis + 0.3 * sz
         pseudo.append({"c": PLACEHOLDER, "f": "construct", "sz": sz, "b": False, "i": False, "col": None, "dir": [1.0, 0.0],
@@ -642,11 +651,12 @@ def _function_before(ln, i, out):
 
 def _base_of(a, b):
     """a is the base of script b: on the baseline, touching it"""
-    return a["lv"] == 0 and b["lv"] != 0 and not a["c"].isspace() and lines.along(b)[0] - lines.along(a)[1] < 0.15 * b["sz"]
+    return a["lv"] == 0 and b["lv"] != 0 and not a["c"].isspace() \
+        and lines.along(b)[0] - lines.along(a)[1] < TOUCH * b["sz"]
 
 
 def _in_number(a, b):
-    """b follows a inside one number: both digits or decimal points, touching"""
+    """b follows a inside one number: both digits or decimal points, touching (a tenth of an em apart at most)"""
     num = lambda g: g["c"].isdigit() or g["c"] in ".·∙"
     return num(a) and num(b) and a["lv"] == b["lv"] and lines.along(b)[0] - lines.along(a)[1] < 0.1 * b["sz"]
 
@@ -682,7 +692,7 @@ def _placeholder(members, k, body=""):
     maths = [g["sz"] for g in base if not _number(g, body)]          # its size: the maths faces' (variables,
     sz = statistics.median(maths) if maths else statistics.median(g["sz"] for g in base) / NUMBER   # operators)
     own = [g["sz"] / (NUMBER if _number(g, body) else 1.0) for g in gs]                # each glyph at maths size
-    small = [s for s in own if 0.4 * sz <= s < 0.8 * sz]
+    small = [s for s in own if 0.4 * sz <= s < 0.8 * sz]                         # (a script's size)
     ss = round(statistics.median(small) / sz, 2) if small else None              # its scripts' share of it
     f = {"glyphs": sorted(g["n"] for g in gs), "drawings": sorted(set(draws)), "box": box, "y": y,
          "size": sz, **({"ss": ss} if ss and abs(ss - SCRIPT) >= SCRIPT_KEEP else {}), "w": round(a1 - a0, 2), "h": round(y - box[1], 2), "d": round(box[3] - y, 2), "k": k,

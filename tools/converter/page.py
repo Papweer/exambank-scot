@@ -84,7 +84,8 @@ def _glyphs(page, named):
 
 
 def _settle_case(glyphs):
-    """a glyph named with two letters drawn alike ("Il") takes the small one beside a small letter, else the capital"""
+    """a glyph named with two letters drawn alike ("Il") takes the small one beside a small letter (on its baseline,
+    within half an em), else the capital"""
     for g in glyphs:
         if len(g["c"]) == 2:
             near = [h["c"] for h in glyphs if h is not g and len(h["c"]) == 1 and abs(h["y"] - g["y"]) < 0.5

@@ -28,13 +28,14 @@ TINY = 4.0             # pt: a shape smaller than this both ways is a rule's cor
 LABEL_COL = 60.0       # pt: a label column is no wider
 
 
-def _plain(o):
+def plain(o):
+    """an object's text as plain characters (formulas left out)"""
     return "".join(r.get("s", "") for p in o.get("paras", []) for r in p["runs"]).strip()
 
 
 def _label(o):
     """a label: a label or number slot, or a text that is only a label ("(i)", "A", "ii")"""
-    return (o["t"] == "slot" and o["k"] in ("num", "label")) or (o["t"] == "text" and LABEL.match(_plain(o)) is not None)
+    return (o["t"] == "slot" and o["k"] in ("num", "label")) or (o["t"] == "text" and LABEL.match(plain(o)) is not None)
 
 
 def _kind(objs):
@@ -144,7 +145,7 @@ def row(piece, layout=None):
             found = None
             for o in everything:                          # (or taken as a label of a figure drawn across the column)
                 for t, ox, oy, holder in [(o, 0.0, 0.0, None)] + [(ch, o["x"], o["y"], o) for ch in o.get("children", [])]:
-                    if t["t"] == "text" and NUMBER.match(_plain(t)) and edges[c] - 1 <= (t["x"] + ox + t.get("w", 0) / 2) <= edges[c + 1] + 1:
+                    if t["t"] == "text" and NUMBER.match(plain(t)) and edges[c] - 1 <= (t["x"] + ox + t.get("w", 0) / 2) <= edges[c + 1] + 1:
                         found = (t, ox, oy, holder)
                         break
                 if found:
@@ -152,7 +153,7 @@ def row(piece, layout=None):
             if found:
                 t, ox, oy, holder = found
                 slot = {"t": "slot", "k": "marks", "x": round(t["x"] + ox, 2), "y": round(t["y"] + oy, 2),
-                        "_fill": {"s": _plain(t)}, **({"id": t["id"]} if "id" in t else {})}
+                        "_fill": {"s": plain(t)}, **({"id": t["id"]} if "id" in t else {})}
                 if holder is None:
                     slot["from"] = t.get("from")
                     everything[everything.index(t)] = slot
@@ -206,7 +207,7 @@ def _trim(rows):
         return
     xs = [o["x"] for r in rows for o in r["body"]["objects"]]
     cut = round(min(xs) - INSET, 2) if xs else 0.0
-    if cut <= 1.0:
+    if cut <= 1.0:                                        # (a point or less: no margin)
         return
     for r in rows:
         b = r["body"]

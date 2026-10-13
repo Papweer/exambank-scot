@@ -156,6 +156,8 @@ def _shape(value):
 
 
 def _overlap(s1, s2):
+    """how alike two outlines' bitmaps are (shared ink over all ink); none when their aspect ratios differ by more than
+    a quarter"""
     (a, r1), (b, r2) = s1, s2
     if max(r1, r2) / max(min(r1, r2), 1e-6) > 1.25:
         return 0.0

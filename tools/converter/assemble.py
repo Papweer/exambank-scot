@@ -10,7 +10,7 @@ source keeps `at`, the page point its frame origin sits on, so the original can 
 Object ids run o1, o2… in reading order over the pieces in order. Each extracted object keeps `from`, its box in the
 piece's frame. Coordinates are rounded to 0.01 pt.
 """
-import bisect, re
+import bisect
 from collections import Counter
 import catalogue
 from converter import layout
@@ -26,6 +26,7 @@ from converter.geometry import centre_in
 from common import COURSE
 
 R = lambda v: round(float(v), 2)
+SIZE_TOL = 0.05         # pt: a size this close to the style's is the style's
 
 
 def _clean_runs(rs, src, pno, style):
@@ -36,7 +37,7 @@ def _clean_runs(rs, src, pno, style):
             ph = r["ph"]                                  # and its printed box for the checks
             t, _ = choose(src, pno, ph, style["size"])
             run = {"tex": t, "_ph": {"w": R(ph["w"]), "h": R(ph["h"]), "d": R(ph["d"])}}
-            if abs(ph["size"] - style["size"]) > 0.05:
+            if abs(ph["size"] - style["size"]) > SIZE_TOL:
                 run["size"] = R(ph["size"])
             if ph.get("ss"):                                  # its scripts at their printed share of its size
                 run["ss"] = ph["ss"]
@@ -74,12 +75,13 @@ def _slot_object(sl, src, style):
     base = max(g["y"] for g in gs) if gs else sl["box"][3]
     sz = max((g["sz"] for g in gs), default=style["size"])
     bold = bool(gs) and all(g["b"] for g in gs if not g["c"].isspace())
-    run = {"s": sl["text"], **({"b": 1} if bold else {}), **({"size": R(sz)} if abs(sz - style["size"]) > 0.05 else {})}
+    run = {"s": sl["text"], **({"b": 1} if bold else {}),
+           **({"size": R(sz)} if abs(sz - style["size"]) > SIZE_TOL else {})}
     obj = {"t": "slot", "k": sl["kind"], "x": R(sl["box"][0]), "y": R(base - layout.first([run], style))}
     if sl["kind"] != "num":
         obj["part"] = sl["part"]
     obj["_fill"] = run                                    # the original's text, for the development page only
-    obj["_h"] = (base - obj["y"]) + 0.25 * sz
+    obj["_h"] = (base - obj["y"]) + 0.25 * sz             # (to a quarter em under its baseline: its descent)
     return obj
 
 
@@ -100,7 +102,6 @@ def _frame(side, src, region, objs):
 
 
 MARKS_COL = 50.0        # pt: a table column no wider than this, holding only whole numbers, is the marks column
-NUMBER = re.compile(r"^\d{1,2}\s*[•●+]?$")     # old schemes print a dot or a plus after some ("2•", "2●", "3+")
 
 
 def _tables(side, src, piece, rno, items, secs, objs, style, qnum=None):
@@ -128,12 +129,12 @@ def _tables(side, src, piece, rno, items, secs, objs, style, qnum=None):
                 pad = max(o["x"] - cell["box"][0], 1.0)
                 fit(o["_sec"], cell["box"][2] - pad, style)
                 o.update(_section_object(o["_sec"], style, src))
-            if side == "ms" and o["t"] == "text" and cell["c"] == 0 and _text_of(o).rstrip(".") == str(qnum):
+            if side == "ms" and o["t"] == "text" and cell["c"] == 0 and scheme.plain(o).rstrip(".") == str(qnum):
                 o = {"t": "slot", "k": "num", "x": o["x"], "y": o["y"], "_h": o["_h"], "_fill": o["paras"][0]["runs"][0]}
-            elif side == "ms" and o["t"] == "text" and NUMBER.match(_text_of(o)) and (
+            elif side == "ms" and o["t"] == "text" and scheme.NUMBER.match(scheme.plain(o)) and (
                     cell["box"][2] - cell["box"][0] <= MARKS_COL or (margin is not None and abs(o.get("_x1", 0) - margin) <= style["size"])):
                 o = {"t": "slot", "k": "marks", "part": piece["key"], "x": o["x"], "y": o["y"], "_h": o["_h"],
-                     "_fill": {"s": _text_of(o)}}
+                     "_fill": {"s": scheme.plain(o)}}
             cell["children"].append(o)
         for cell in cells:
             x0, y0 = cell["box"][0], cell["box"][1]
@@ -155,9 +156,9 @@ def _margin_marks(src, region, objs, part, style):
     if edge is None:
         return
     for k, o in enumerate(objs):
-        if o["t"] == "text" and NUMBER.match(_text_of(o)) and abs(o.get("_x1", 0) - edge) <= style["size"]:
+        if o["t"] == "text" and scheme.NUMBER.match(scheme.plain(o)) and abs(o.get("_x1", 0) - edge) <= style["size"]:
             objs[k] = {"t": "slot", "k": "marks", "part": part, "x": o["x"], "y": o["y"], "_h": o["_h"],
-                       "_fill": {"s": _text_of(o)}}
+                       "_fill": {"s": scheme.plain(o)}}
 
 
 WIDE = 120.0            # pt: a one-line section this wide, at a body text edge, is body text (not a label)
@@ -201,6 +202,7 @@ def strokes(d):
             continue
         start = (xs[0], ys[0])
         if cur is None or it[0] == "re" or end is None or abs(start[0] - end[0]) > 0.5 or abs(start[1] - end[1]) > 0.5:
+            # (an item starting within half a point of where the last ended continues it)
             cur = [min(xs), min(ys), max(xs), max(ys)]
             out.append(cur)
         else:
@@ -214,7 +216,7 @@ def _table_rules(ds, rect, page_w):
     same height spread across the page (the table's column rules), and the horizontal rules that end on them; never a
     figure's (2007 Q22 (d): the column rules and the bottom border, clustered with a small diagram, made one figure
     across the whole table)"""
-    vs = [(i, d["r"]) for i, d in ds if d["k"] == "v" and d["r"][3] - d["r"][1] >= 20.0]
+    vs = [(i, d["r"]) for i, d in ds if d["k"] == "v" and d["r"][3] - d["r"][1] >= 20.0]   # (a column rule: 20 pt+)
     by_height = {}                                        # rules of one height (top and bottom within 1 pt)
     for i, r in vs:
         by_height.setdefault((round(r[1]), round(r[3])), []).append(r)
@@ -222,7 +224,7 @@ def _table_rules(ds, rect, page_w):
         group = [q for dy0 in (-1, 0, 1) for dy1 in (-1, 0, 1)
                  for q in by_height.get((round(r[1]) + dy0, round(r[3]) + dy1), ())
                  if abs(q[1] - r[1]) <= 1.0 and abs(q[3] - r[3]) <= 1.0]
-        return len(group) >= 3 and max(g[0] for g in group) - min(g[0] for g in group) >= 0.4 * page_w
+        return len(group) >= 3 and max(g[0] for g in group) - min(g[0] for g in group) >= 0.4 * page_w   # (40%+)
     table = {i for i, r in vs if r[1] < rect[1] - 2.0 or r[3] > rect[3] + 2.0 or spread(r)}
     ends = {y for i, r in vs if i in table for y in (r[1], r[3])}
     out = set(table)
@@ -240,10 +242,6 @@ def _junctions(ds):
     touch = lambda a, b: a[0] <= b[2] + 0.1 and b[0] <= a[2] + 0.1 and a[1] <= b[3] + 0.1 and b[1] <= a[3] + 0.1
     return {i for i, d in ds if d["r"][2] - d["r"][0] <= JUNCTION and d["r"][3] - d["r"][1] <= JUNCTION
             and sum(touch(d["r"], r) for r in rules) >= 2}
-
-
-def _text_of(o):
-    return "".join(r.get("s", "") for p in o.get("paras", []) for r in p["runs"]).strip()
 
 
 def _claims(side, src, page, rect, gs, ds, objs, secs):

@@ -13,7 +13,7 @@ Italic letters are variables; upright letters are \\mathrm (units, labels, funct
 font's) is \\mathrm{λ}; a gap of a word space between two operands keeps a space, a wider one \\quad.
 """
 import re, statistics, unicodedata
-from converter.maths import FUNCTIONS, drawn_surd, lies_under, with_scripts, segments, radicals
+from converter.maths import FUNCTIONS, BAR_MAX, drawn_surd, lies_under, with_scripts, segments, radicals
 from converter.symbols import canon as _canon
 from converter.geometry import centre_x
 
@@ -28,8 +28,10 @@ BINARY = set("=+−-×÷±∓≈→←≤≥∝⇒≠≡<>∼")
 BRACKET = {"⎛": "(", "⎜": "(", "⎝": "(", "⎞": ")", "⎟": ")", "⎠": ")", "⎡": "[", "⎢": "[", "⎣": "[", "⎤": "]",
            "⎥": "]", "⎦": "]", "⎧": "{", "⎨": "{", "⎩": "{", "⎫": "}", "⎬": "}", "⎭": "}", "⎪": None}
 LEFT, RIGHT = {"(": r"\left(", "[": r"\left[", "{": r"\left\{"}, {")": r"\right)", "]": r"\right]", "}": r"\right\}"}
-BAR_MAX = 1.5
 TIGHT = 0.08           # em: a dash closer than this to both its neighbours joins them ("s–t"): no binary spacing
+FULL = 0.85            # share of the formula's size: a glyph this big or bigger is set at full size (not a script's)
+QUAD = 1.0             # em: a gap wider than this between two items is a quad (\quad)
+SPACE = 0.22           # em: a gap wider than this is a space (\ ), except by an operator (MathJax spaces those)
 
 
 def canon(c):
@@ -158,7 +160,7 @@ def _block(gs, ds, path, expect, size):
         tok, used, used_d = made
         parts = [g for g in gs if id(g) in used]
         boxes = [g["bb"] for g in parts] + [bar["r"]]
-        tok.update({"c": "", "sz": size, "y": y + 0.3 * size,
+        tok.update({"c": "", "sz": size, "y": y + 0.3 * size,           # (its baseline: 0.3 em under the bar)
                     "bb": [min(b[0] for b in boxes), min(b[1] for b in boxes), max(b[2] for b in boxes), max(b[3] for b in boxes)]})
         rest = [g for g in gs if id(g) not in used]
         rest_ds = [d for d in rest_d if id(d) not in used_d]
@@ -212,7 +214,7 @@ def _fraction(bar, y, num, den, rest_d, path, expect, size):
     x0, x1 = bar["r"][0], bar["r"][2]
     num_d = [d for d in rest_d if _within(d, x0, x1, -1e9, y)]
     den_d = [d for d in rest_d if _within(d, x0, x1, y, 1e9)]
-    big = min(max(g["sz"] for g in num), max(g["sz"] for g in den)) >= 0.85 * size
+    big = min(max(g["sz"] for g in num), max(g["sz"] for g in den)) >= FULL * size
     tn = _block(num, num_d, (path + "/num").strip("/"), expect, size)
     td = _block(den, den_d, (path + "/den").strip("/"), expect, size)
     return {"tok": (r"\dfrac{" if big else r"\frac{") + tn + "}{" + td + "}", "x0": x0, "x1": x1}, \
@@ -268,7 +270,7 @@ def _levels(glyphs):
     if not glyphs:
         return levels
     top = max(g["sz"] for g in glyphs)
-    main = [g for g in glyphs if g["sz"] >= 0.85 * top]
+    main = [g for g in glyphs if g["sz"] >= FULL * top]
     base_y = statistics.median(g["y"] for g in main)
     for g in glyphs:
         d = base_y - g["y"]
@@ -292,7 +294,7 @@ def _atoms(seq, levels):
         prev = atoms[-1] if atoms else None
         if prev is not None and prev["base"] is not None and prev["base"].get("c") not in BINARY:   # (an operator takes
             end = prev["base"]["bb"][2] if "bb" in prev["base"] else prev["base"]["x1"]               # no scripts here)
-            if it["bb"][0] - end <= 0.6 * it["sz"] or prev["post"][lv] or prev["post"][-lv]:
+            if it["bb"][0] - end <= 0.6 * it["sz"] or prev["post"][lv] or prev["post"][-lv]:   # (just after it)
                 prev["post"][lv].append(it)
                 continue
         pending[lv].append(it)
@@ -327,9 +329,9 @@ def _emit(atoms, toks, path, expect, size):
             em = b["sz"] if "sz" in b else size
             if a["pre"]:                                     # its prescripts stand before it: "+ ²₁H"
                 gap = min([start] + [g["bb"][0] for g in a["sup"] + a["sub"]]) - prev_end
-            if gap > 1.0 * em:
+            if gap > QUAD * em:
                 flush(); out.append(r"\quad ")
-            elif gap > 0.22 * em and c not in BINARY and prev_c not in BINARY and c is not None and prev_c is not None:
+            elif gap > SPACE * em and c not in BINARY and prev_c not in BINARY and c is not None and prev_c is not None:
                 flush(); out.append(r"\ ")
         pre = ""
         if a["pre"] and (a["sup"] or a["sub"]):
@@ -342,9 +344,10 @@ def _emit(atoms, toks, path, expect, size):
             flush(); out.append(pre + "{" + b["tok"] + "}" + post if post else pre + b["tok"])
         elif "tall" in b:
             flush()
-            k = b["tall"]
-            out.append(pre + ((LEFT if k in LEFT else RIGHT)[k] if has_left and has_right else (r"\{" if k == "{" else r"\}" if k == "}" else k)) + post)
-            expect.append((k, path, b["x0"], None))
+            br = b["tall"]
+            out.append(pre + ((LEFT if br in LEFT else RIGHT)[br] if has_left and has_right else
+                              (r"\{" if br == "{" else r"\}" if br == "}" else br)) + post)
+            expect.append((br, path, b["x0"], None))
         else:
             expect.append((canon(c), path, b["bb"][0], b["y"]))
             upright = c.isascii() and c.isalpha() and not _italic(b)
@@ -402,15 +405,15 @@ def _chars(gs, path, expect):
         run, kind = [], None
     for g in sorted(gs, key=lambda g: g["bb"][0]):
         expect.append((canon(g["c"]), path, g["bb"][0], g["y"]))
-        if prev is not None and g["bb"][0] - prev["bb"][2] > 0.25 * g["sz"]:
+        if prev is not None and g["bb"][0] - prev["bb"][2] > 0.25 * g["sz"]:       # (a quarter em: a space)
             flush()
             out.append(r"\ ")
         letter = unicodedata.normalize("NFKC", g["c"])
         if letter.isascii() and letter.isalpha():
-            k = "it" if _italic(g) else "rm"
-            if kind is not None and k != kind:
+            face = "it" if _italic(g) else "rm"
+            if kind is not None and face != kind:
                 flush()
-            run.append(letter); kind = k
+            run.append(letter); kind = face
         else:
             flush()
             out.append(_ch(g))

@@ -191,7 +191,8 @@ def _raised_points(segs):
                 continue
             left = [g for g in other if g["c"].isdigit() and abs(along(g)[1] - a0) <= 0.2 * d["sz"]]
             right = [g for g in other if g["c"].isdigit() and abs(along(g)[0] - a1) <= 0.2 * d["sz"]]
-            if left and right:                            # on the row's baseline from now on (lines() can run again)
+            if left and right:                            # (digits against it, 0.2 em off at most): on the row's
+                                                          # baseline from now on (lines() can run again)
                 other.append({**d, "c": "·", "raised": True, "y": round(baseline(other), 2) if d["dir"] == [1.0, 0.0] else d["y"]})
                 other.sort(key=lambda g: axes(g)[0])
                 moved.add(k)
@@ -209,7 +210,7 @@ def _loose_brackets(segs):
     for k, sg in enumerate(segs):
         if not sg or any(g["c"] not in "()[]{}" for g in sg) or len(sg) > 2:
             continue
-        def against(b, other):
+        def against(b, other):                            # level with the row and within 0.6 em of one of its glyphs
             a0, a1 = along(b)
             return abs(baseline(other) - axes(b)[1]) <= BRACKET_DRIFT * b["sz"] and \
                 any(abs(along(g)[0] - a1) <= 0.6 * b["sz"] or abs(along(g)[1] - a0) <= 0.6 * b["sz"] for g in other)

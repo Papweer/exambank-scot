@@ -20,6 +20,8 @@ BEYOND = 3.0         # pt: a table's rules end at its frame; a diagram's lines r
 MIN_RULE = 2.0        # pt: a table's rule is no shorter
 CELL = 6.0            # pt: the grid rules are bucketed in to find the ones that meet
 STUB = 0.25          # a vertical rule shorter than this share of its grid's longest is a neighbouring row's stub
+EDGE = 0.05          # share of an inner edge that must be drawn for it to be an edge of the grid at all
+DIVIDES = 0.5        # share of a cell's side that must be drawn for it to divide the cell from the next one
 
 
 def _cluster(values, tol=1.0):
@@ -79,7 +81,7 @@ def _components(hs, vs):
     # region): each joins the first rule seen of its height (by top and bottom, to TOUCH; joining is transitive)
     first = {}
     for k, (kind, _, s0, s1, p, _) in enumerate(items):
-        if kind != "v" or s1 - s0 <= 10.0:
+        if kind != "v" or s1 - s0 <= 10.0:                  # (rules over 10 pt tall)
             continue
         c0, c1 = int(s0 // TOUCH), int(s1 // TOUCH)
         for key in ((c0 + d0, c1 + d1) for d0 in (-1, 0, 1) for d1 in (-1, 0, 1)):
@@ -121,8 +123,8 @@ def grids(drawings, rect, exclude=(), words=()):
         if len(ys) < 2:
             continue
         # inner edges along which nothing is drawn divide nothing
-        xs = [x for k, x in enumerate(xs) if k in (0, len(xs) - 1) or _covered(V, x, ys[0], ys[-1]) > 0.05]
-        ys = [y for k, y in enumerate(ys) if k in (0, len(ys) - 1) or _covered(H, y, xs[0], xs[-1]) > 0.05]
+        xs = [x for k, x in enumerate(xs) if k in (0, len(xs) - 1) or _covered(V, x, ys[0], ys[-1]) > EDGE]
+        ys = [y for k, y in enumerate(ys) if k in (0, len(ys) - 1) or _covered(H, y, xs[0], xs[-1]) > EDGE]
         x0, x1, y0, y1 = xs[0], xs[-1], ys[0], ys[-1]
         if any(s0 < x0 - BEYOND or s1 > x1 + BEYOND for _, s0, s1 in H) or \
                 any(s0 < y0 - BEYOND or s1 > y1 + BEYOND for _, s0, s1 in V):
@@ -131,8 +133,8 @@ def grids(drawings, rect, exclude=(), words=()):
         if (len(xs) > GRAPH or len(ys) > GRAPH) and inside < (len(xs) - 1) * (len(ys) - 1) / 4:
             continue                                         # a graph's grid
         nr, nc = len(ys) - 1, len(xs) - 1
-        right = [[_covered(V, xs[c + 1], ys[r], ys[r + 1]) >= 0.5 for c in range(nc - 1)] for r in range(nr)]
-        below = [[_covered(H, ys[r + 1], xs[c], xs[c + 1]) >= 0.5 for c in range(nc)] for r in range(nr - 1)]
+        right = [[_covered(V, xs[c + 1], ys[r], ys[r + 1]) >= DIVIDES for c in range(nc - 1)] for r in range(nr)]
+        below = [[_covered(H, ys[r + 1], xs[c], xs[c + 1]) >= DIVIDES for c in range(nc)] for r in range(nr - 1)]
         owner = {}
         for r in range(nr):                                  # spans: cells joined where no rule divides them
             for c in range(nc):
@@ -156,7 +158,7 @@ def grids(drawings, rect, exclude=(), words=()):
         for e, y in enumerate(ys):                            # the segments drawn, in cells
             run = None
             for c in range(nc):
-                drawn = _covered(H, y, xs[c], xs[c + 1]) >= 0.5
+                drawn = _covered(H, y, xs[c], xs[c + 1]) >= DIVIDES
                 if drawn and run is None:
                     run = c
                 if not drawn and run is not None:
@@ -166,7 +168,7 @@ def grids(drawings, rect, exclude=(), words=()):
         for e, x in enumerate(xs):
             run = None
             for r in range(nr):
-                drawn = _covered(V, x, ys[r], ys[r + 1]) >= 0.5
+                drawn = _covered(V, x, ys[r], ys[r + 1]) >= DIVIDES
                 if drawn and run is None:
                     run = r
                 if not drawn and run is not None:

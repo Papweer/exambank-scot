@@ -68,7 +68,7 @@ def _choose(cands):
     a letter elsewhere (an ammeter's A in a diagram) is no option"""
     columns = []
     for o in sorted(cands, key=lambda o: o["x"]):
-        col = next((c for c in columns if abs(c[0]["x"] - o["x"]) <= 2.0), None)
+        col = next((c for c in columns if abs(c[0]["x"] - o["x"]) <= 2.0), None)   # (one column: 2 pt apart at most)
         (col.append(o) if col is not None else columns.append([o]))
     def one_each(objs):
         """one of each letter, in reading order A-E; where a letter is printed twice ("A car accelerates…"), the

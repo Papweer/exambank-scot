@@ -305,7 +305,8 @@ def _finish(sec, style, right, recs):
 
 
 def _adjusted(rec, space):
-    """the line's word spaces were stretched or squeezed (InDesign squeezes them down to 80% to justify a line)"""
+    """the line's word spaces were stretched or squeezed (InDesign squeezes them down to 80% to justify a line): their
+    median is off the document's space by more than 0.008 em"""
     gaps = lines.space_gaps(rec["glyphs"])
     return bool(gaps) and abs(statistics.median(gaps) - space) > 0.008
 

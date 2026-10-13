@@ -46,7 +46,7 @@ def text_profile(src):
             if a["f"] == b["f"] and a["dir"] == b["dir"] == [1.0, 0.0] and abs(a["y"] - b["y"]) < 0.01 \
                     and abs(a["sz"] - b["sz"]) < 0.01 and not a["c"].isspace() and not b["c"].isspace() and a["sz"]:
                 gap = (b["x"] - a["bb"][2]) / a["sz"]
-                if -0.2 < gap < 0.06:
+                if -0.2 < gap < 0.06:                        # (inside a word: set tight or kerned, no space)
                     pair_gaps[(a["f"], a["c"] + b["c"])].append(gap)
         fu = furniture(src)[pno]["glyphs"]
         lns = [ln for ln in lines.lines([g for g in pg["glyphs"] if g["n"] not in fu])
@@ -69,7 +69,7 @@ def text_profile(src):
             for g in ln:
                 if g["lv"] and not g["c"].isspace():
                     (sup if g["lv"] > 0 else sub).append((g["sz"] / bsize, abs(bl - lines.axes(g)[1]) / bsize))
-            if is_paper and abs(bsize - bsz) < 0.2:
+            if is_paper and abs(bsize - bsz) < 0.2:             # (body text's lines: where the column ends)
                 ends[pno % 2].append(max(lines.along(g)[1] for g in base))
         firsts = defaultdict(list)                            # consecutive lines starting at the same x: the steps
         for ln in lns:
@@ -79,21 +79,23 @@ def text_profile(src):
         for v in firsts.values():
             v.sort()
             for (b1, _), (b2, s2) in zip(v, v[1:]):
-                if 0 < b2 - b1 < 1.4 * s2:
+                if 0 < b2 - b1 < 1.4 * s2:                       # a line step (1.4 x the size at most)
                     steps.append((b2 - b1) / s2)
-                elif b2 - b1 < 2.0 * s2:
+                elif b2 - b1 < 2.0 * s2:                         # a paragraph's (2 x at most; further: a gap)
                     paras.append((b2 - b1, s2))
     space = round(statistics.median(spaces), 4) if spaces else 0.28
     lf = _mode([v for v in steps if 1.0 <= v <= 1.4], 0.005) or 1.2
     ps = _mode([st - lf * sz for st, sz in paras if st - lf * sz > 1.0], 0.05) or 0.0
+    # the widest word space: what nearly all prose lines (95%) stretch theirs to, and a little more; at least a
+    # tenth of an em over the plain space
     widest = round(min(max(float(np.quantile(line_gaps, 0.95)) + 0.05, space + 0.1), WIDEST_MAX), 4) if line_gaps else space + 0.3
     med = lambda v, i: round(statistics.median(x[i] for x in v), 4) if v else None
     right = {}
     for par, v in ends.items():
         mk = prof["marks"].get(par)
-        v = [e for e in v if mk is None or e < mk - 2 * bsz]
+        v = [e for e in v if mk is None or e < mk - 2 * bsz]   # (lines ending clear of the marks column)
         if len(v) >= 10:
-            right[par] = round(float(np.quantile(v, 0.98)), 2)
+            right[par] = round(float(np.quantile(v, 0.98)), 2)   # where nearly every line ends (2% run over)
     kern = defaultdict(dict)
     for (font, pair), v in pair_gaps.items():
         if v:                                                # inside a word, any gap is kerning (pairs seen once too)

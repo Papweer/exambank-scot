@@ -65,7 +65,8 @@ def _space_char(chunk, k, ctx):
 
 
 def _underlines(chunk, rules):
-    """the rules that can underline this chunk: no longer than its text (a wire under a figure label is not one)"""
+    """the rules that can underline this chunk: no longer than its text, give or take half an em (a wire under a
+    figure label is not one)"""
     printed = [g for g in chunk if not g["c"].isspace()]
     if not printed:
         return []

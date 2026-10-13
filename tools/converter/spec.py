@@ -133,7 +133,7 @@ def _snap_rows(pieces, ms):
                 continue
             y_b, pg = r2["rect"][1], pgs[r2["page"]]
             ys = [(d["r"][1] + d["r"][3]) / 2 for d in pg["drawings"]
-                  if d["k"] == "h" and d["r"][2] - d["r"][0] >= 0.4 * pg["w"]]
+                  if d["k"] == "h" and d["r"][2] - d["r"][0] >= 0.4 * pg["w"]]   # (a row's rule: 40% of the page+)
             if any(abs(y - y_b) <= 2.0 for y in ys):
                 continue                                  # (a rule on the boundary: the rows are as ruled)
             rules = sorted(y for y in ys if max(y_b - SNAP, r1["rect"][1] + 2.0) < y < y_b)
