@@ -3,9 +3,9 @@
   furniture(src) -> {page: {"glyphs": {n: reason}, "drawings": {i: reason}}}
   totals(src) -> {page: [(value, box)]}: question totals "(9)" printed next to the marks column (old and revised papers)
 
-Furniture: barcodes, the footer (page numbers, "[Turn over", paper codes), header words in header places ("MARKS",
-"DO NOT WRITE IN THIS MARGIN", a marking table's column titles with their second lines, "Max" over "mark", and the
-shading and rules of their header), fixed phrases ("Space for working and answer",
+Furniture: barcodes, the footer (page numbers, "[Turn over", paper codes), header words in header places (a question
+paper's "MARKS", "DO NOT WRITE IN THIS MARGIN", a marking table's column titles with their second lines, "Max" over
+"mark", and the shading and rules of their header), fixed phrases ("Space for working and answer",
 "(continued)" with its repeated number, "[BLANK PAGE]", "[END OF …]"), text and drawings repeated at the same place on
 three or more pages, white text on white paper (hidden text left in the file), and the totals.
 """
@@ -123,7 +123,7 @@ def furniture(src):
             for w in ws:                                  # header and margin words, word by word
                 wt, wb = lines.text(w), lines.box(w)
                 low = wt.lower().strip(".")
-                if (low == "marks" and (wb[3] < pg["h"] * HEADER_TOP or wb[0] > pg["w"] * BANDS[3])) or \
+                if (is_paper and low == "marks" and (wb[3] < pg["h"] * HEADER_TOP or wb[0] > pg["w"] * BANDS[3])) or \
                         (wt.isupper() and low in MARGIN_WORDS and (wb[0] > pg["w"] * BANDS[3] or sideways)):
                     for g in w:
                         mark[g["n"]] = "header"
