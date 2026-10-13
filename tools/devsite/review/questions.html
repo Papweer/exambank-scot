@@ -9,11 +9,12 @@
      courses/<course>/review.json ("question"). Keys (shown on the page, ? hides them): j / k next / previous question,
      s paper / scheme, o OK and next, w wrong (type a note, Enter saves and goes on, Esc leaves it), u clear,
      / search, n "to look at" only, + / − zoom ("fit", the default, fits both sides to their panes at one scale).
-     The checks clear a side when nothing is left to look at (review.todo: coverage, the layout check, maths and
-     structure; a 2016+ paper side also the comparison, convert.py --stage compare; a re-set side the re-setting's
-     invariants and no re-broken paragraph): its dot is a ring (solid: it matched the original; dashed: re-set, so
-     the checks alone cleared it) and it is not "to look at"; otherwise the question says why, and the objects the
-     comparison did not clear are outlined. A multiple-choice question has no scheme side. -->
+     A 2016+ paper side is cleared when nothing is left to look at (review.todo: coverage, the layout check, maths,
+     structure and the comparison, convert.py --stage compare): its dot is a ring and it is not "to look at". A
+     re-set side (every scheme; the 2015, old and revised papers) cannot be compared with its original, so it is
+     always to look at (the user, 2026-10-13); the question still says what the checks found. What the
+     comparison did not clear is marked where it is drawn: each word or formula that does not match the original
+     (hover for its score) and each figure. A multiple-choice question has no scheme side. -->
 <style>
   @font-face { font-family: "sqa-font"; src: url("/site/fonts/sqa-font-Regular.ttf"); font-weight: normal; font-style: normal; }
   @font-face { font-family: "sqa-font"; src: url("/site/fonts/sqa-font-Bold.ttf"); font-weight: bold; font-style: normal; }
@@ -44,7 +45,6 @@
   aside button .st.ok { background: var(--ok); border-color: var(--ok); }
   aside button .st.wrong { background: var(--bad); border-color: var(--bad); }
   aside button .st.auto { border: 2px solid var(--ok); }
-  aside button .st.auto.checks { border-style: dashed; }
   main { padding: 16px; display: grid; gap: 12px; align-content: start; }
   .bar { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
   .bar .q { font-weight: 600; font-size: 15px; }
@@ -62,6 +62,8 @@
   .conv .piece { background: #fff; overflow: visible; margin-bottom: 6px; }
   .maths.missing { background: rgba(255, 80, 80, 0.25); }
   .conv .uncleared { outline: 2px solid rgba(179, 38, 30, 0.6); outline-offset: 1px; }
+  .conv .miss { position: absolute; z-index: 2; border: 1.5px solid rgba(179, 38, 30, 0.75); background: rgba(179, 38, 30, 0.08);
+                border-radius: 2px; }
   .note { color: var(--muted); }
   .saved { color: var(--muted); font-size: 12px; }
 </style>
@@ -115,7 +117,7 @@ async function load() {
 
 const key = (it, s) => `${it.id}:${s}`;
 const sides = it => it.todo ? Object.keys(it.todo) : ["paper", "ms"];   // (multiple choice: the paper only)
-const cleared = (it, s) => it.todo?.[s]?.why.length === 0;             // nothing left for the checks to flag
+const cleared = (it, s) => it.todo?.[s]?.by === "comparison" && it.todo[s].why.length === 0;   // (matched the original)
 const look = (it, s) => sides(it).includes(s) && !verdicts[key(it, s)] && !cleared(it, s);
 
 function filter(want) {
@@ -133,7 +135,7 @@ function list() {
   el.innerHTML = "";
   shown.forEach((it, k) => {
     const b = document.createElement("button");
-    const st = s => verdicts[key(it, s)]?.status || (cleared(it, s) ? `auto ${it.todo[s].by}` : "");
+    const st = s => verdicts[key(it, s)]?.status || (cleared(it, s) ? "auto" : "");
     const dot = s => sides(it).includes(s) ? `<span class="st ${st(s)}" title="${s === "ms" ? "scheme" : "paper"}"></span>` : "";
     b.innerHTML = `<span>${it.id.replace(/_/g, " ")}</span><span style="display:flex;gap:3px;min-width:23px">${dot("paper")}${dot("ms")}</span>`;
     if (k === cur) b.className = "sel";
@@ -146,7 +148,7 @@ function list() {
   const wrong = items.reduce((n, it) => n + sides(it).filter(s => verdicts[key(it, s)]?.status === "wrong").length, 0);
   const auto = items.reduce((n, it) => n + sides(it).filter(s => !verdicts[key(it, s)] && cleared(it, s)).length, 0);
   const left = items.reduce((n, it) => n + sides(it).filter(s => look(it, s)).length, 0);
-  $("counts").innerHTML = `<b>${shown.length}</b> shown · ${done}/${all} sides checked · ${auto} cleared by the checks · <b>${left}</b> to look at · <b>${wrong}</b> wrong`;
+  $("counts").innerHTML = `<b>${shown.length}</b> shown · ${done}/${all} sides checked · ${auto} cleared by the comparison · <b>${left}</b> to look at · <b>${wrong}</b> wrong`;
 }
 
 async function show() {
@@ -157,7 +159,7 @@ async function show() {
   if (!sides(it).includes(side)) side = "paper";            // (a multiple-choice question has no scheme side)
   const t = it.todo?.[side];
   const checksNote = !t ? "" : t.why.length ? ` · to look at: ${escape(t.why.join("; "))}`
-    : t.by === "comparison" ? " · cleared: matches the original" : " · cleared by the checks (re-set: its invariants hold, no paragraph re-broken)";
+    : t.by === "comparison" ? " · cleared: matches the original" : " · re-set (not comparable): the checks pass";
   history.replaceState(null, "", "#" + it.id);
   const v = verdicts[key(it, side)];
   main.innerHTML = `<div class="bar"><span class="q">${it.id}</span>
@@ -212,21 +214,52 @@ async function show() {
   let w = 0, h = 0;
   const order = ["stem", ...(data.parts || []).map(p => p.label)];        // the question's order (the export sorts keys)
   const rank = k => { const i = order.indexOf(k); return i < 0 ? order.length : i; };
-  for (const [, piece] of Object.entries(pieces || {}).sort((a, b) => rank(a[0]) - rank(b[0]) || (a[0] < b[0] ? -1 : 1))) {
+  const els = {};
+  for (const [name, piece] of Object.entries(pieces || {}).sort((a, b) => rank(a[0]) - rank(b[0]) || (a[0] < b[0] ? -1 : 1))) {
     const el = renderPiece(piece, style, { fill: true, base });
+    els[name] = el;
     el.style.width = `${Math.ceil(piece.w)}px`;
     el.style.height = `${Math.ceil(piece.h)}px`;
     stack.appendChild(el);
     w = Math.max(w, piece.w); h += piece.h + 6;
   }
   if (!stack.children.length) { c.innerHTML = `<p class="note">Nothing on this side.</p>`; return; }
-  for (const id of it.compare?.uncleared || [])             // what the comparison did not clear
-    for (const el of stack.querySelectorAll(`[data-id="${id}"]`)) el.classList.add("uncleared");
+  if (it.compare?.uncleared?.length) await markMisses(it, els);
+  if (shown[cur]?.id !== want || side !== wantSide) return;
   const box = document.createElement("div");
   box.appendChild(stack);
   c.appendChild(box);
   Object.assign(view, { stack, box, w, h });
   scale();
+}
+
+// what the comparison did not clear, marked where the render draws it: each word that does not match the original
+// (or sits further from its printed place than a formula's width explains), each formula whose marks differ, and
+// each figure (its element has a size; a text object's has none, so its words are marked one by one)
+async function markMisses(it, els) {
+  const res = await fetch(`/courses/${course}/review/${it.id}.compare.json`);
+  if (!res.ok) return;
+  const rep = await res.json();
+  const mark = (el, b, title) => {
+    const m = document.createElement("div");
+    m.className = "miss";
+    Object.assign(m.style, { left: `${b[0] - 1}px`, top: `${b[1] - 1}px`, width: `${b[2] - b[0] + 2}px`, height: `${b[3] - b[1] + 2}px` });
+    m.title = title;
+    el.appendChild(m);
+  };
+  for (const [key, objs] of Object.entries(rep.pieces || {})) {
+    const el = els[key.split("/")[1]];
+    if (!el) continue;
+    for (const o of objs) {
+      if (o.cleared) continue;
+      if (o.figure) { el.querySelector(`[data-id="${o.id}"]`)?.classList.add("uncleared"); continue; }
+      for (const w of o.words) {
+        if (w.score < 0.93) mark(el, w.box, `"${w.text}" matches the original ${Math.round(w.score * 100)}%`);
+        else if (Math.abs(w.shift) > 2.25) mark(el, w.box, `"${w.text}" sits ${w.shift} pt from where it was printed`);
+      }
+      for (const f of o.formulas || []) if (!f.ok) mark(el, f.box, `formula: ${f.marks?.[0]} marks printed, ${f.marks?.[1]} drawn`);
+    }
+  }
 }
 
 // both sides at one scale: "fit" makes each fit its pane's width (the smaller of the two scales), so nothing scrolls

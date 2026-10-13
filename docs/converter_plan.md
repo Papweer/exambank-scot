@@ -506,10 +506,10 @@ What clears items without the user:
 - *Built*: the review list gives each side a question has (a multiple-choice question has no scheme side) the
   reasons it still needs a look (`review.todo`): coverage, the layout check, maths and structure (each problem names
   its side), then the comparison (2016+ papers) or the re-setting's invariants and no re-broken paragraph (re-set
-  sides), and any figure with labels far off. A side with none is cleared: a solid ring when it matched the
-  original, dashed when the checks alone cleared it (a re-set side: a slip only the eye sees, a bracket a little
-  high, can pass them), and it is not "to look at"; otherwise the page says why. *Measured* (2026-10-13): 837 of the
-  1,001 sides cleared, 261 by the comparison and 576 by the checks; 249 of the 277 scheme sides.
+  sides), and any figure with labels far off. Only a 2016+ paper side with none is cleared (a ring; not "to look
+  at"): a re-set side cannot be compared with its original, and the checks alone do not verify it (a slip only the
+  eye sees, a bracket a little high, passes them), so every re-set side is looked at (the user, 2026-10-13); the
+  page still says what the checks found. *Measured* (2026-10-13): 273 of the 375 2016+ paper sides cleared.
 
 ## Targets and audit
 
