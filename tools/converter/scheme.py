@@ -13,9 +13,12 @@
         response   the first column of text ("Expected response"; an old scheme's answer column, labels and all)
         guidance   the next column of text ("Additional guidance"; an old scheme's notes)
       Label slots are taken out wherever they were printed (an old scheme's answer column holds them), label texts
-      in the label columns ("a", "ii" printed bare); nothing else moves (a "1" in the working is a mark). Objects outside the table (a brace beside the working, the rest of a row continued on the next page)
-      keep their places; a figure drawn only from straight rules is the table's own rules, dropped. A piece without
-      a table takes its columns from the question's other marking pieces (the same document's layout).
+      in the label columns ("a", "ii" printed bare); nothing else moves (a "1" in the working is a mark). Objects
+      outside the table (a brace beside the working, the rest of a row continued on the next page) keep their places;
+      a figure drawn only from straight rules is the table's own rules, dropped. A piece without a table takes its
+      columns from the question's other marking pieces (the same document's layout: layout_of).
+  rows(q) -> every marking piece of the question made a row, the response column's empty left margin trimmed alike
+  plain(o) -> an object's text as plain characters
 """
 import re
 from converter.page import pages

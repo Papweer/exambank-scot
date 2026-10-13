@@ -2,7 +2,8 @@
 
   pages(src) -> [Page], cached page by page in courses/<course>/cache/convert/pages/<src>/ and read a page at a time
   (rebuilt when the PDF, the names of its own glyphs or VERSION change)
-  kept(kind): a decorator keeping a document's measure on disk beside its pages (profile, text profile, furniture)
+  kept(kind): a decorator keeping a document's measure on disk beside its pages (profile, text profile, furniture,
+  totals), stamped by the code it imports and the files it reads
   by_height(src, page), band(index, rect, pad): a page's items by height, and those in a rectangle's band
 
 Glyphs the text layer does not show (clipped away) are left out, and so are drawings their clips hide.

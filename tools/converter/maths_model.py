@@ -6,8 +6,11 @@ model from their image. Run only with the user's go-ahead (each run costs tokens
   answers: courses/<course>/maths_model.json  {key: {"tex", "model", "ok", "why", "usage"}}   (in git: paid for)
   by hand: courses/<course>/maths_hand.json   {key: {"tex": …} or {"not_formula": "what it is"}, "note": …}: what a
            maintainer read where the model could not; it wins over the model's answer
+  choose(src, page, ph, size) -> (LaTeX, how): a hand fix, else the model's verified answer, else the rules' -- the
+      one choice the export, the maths check and the review lists make
   override(src, page, ph) -> the stored LaTeX for a formula, if its answer passed (or was given by hand)
   not_formula(src, page, ph) -> what it is, when the model or a maintainer said the glyphs are no formula
+  failing(ids) -> the formulas the model would be asked about (free: no model call)
 
 Each formula is sent as a picture of its place on the page with its text layer and the rules' reading (and why that
 failed); the answer is kept only if MathJax compiles it, it holds the text layer's characters (more only where the

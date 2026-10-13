@@ -1,6 +1,7 @@
 """A figure's drawing file (docs/converter_plan.md, "Drawing files"), made from the PDF.
 
-  drawing(doc, page, box, kind, others) -> (file content, check): svg() or, for a figure of more than RASTER_AT
+  figure_file(o) -> drawing(…) for a figure object, from what assembly recorded in it (`_src`, `_draw`, `_others`)
+  drawing(src, page, box, kind, others, own) -> (file content, check): svg() or, for a figure of more than RASTER_AT
   drawings, png() (the text-free page rendered within the box at RASTER px per pt: same look, a small file); kept on
   disk (store.py) by everything it is made from: the PDF (size and time), the page, the box, the kind, the other
   objects' lines, this module's code and PyMuPDF's version.

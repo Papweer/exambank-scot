@@ -1,8 +1,9 @@
 """Chunks -> runs (docs/converter_plan.md, stage 4; the run format of editor_plan.md "Objects").
 
   runs(chunk, ctx) -> [run]: {"s": text} with optional b, i, u, sup, sub, size, color; a formula is {"tex": None, "ph":
-  its placeholder} until milestone 4 gives it LaTeX. Runs carry `_g` (their glyphs, for the checks and the layout
-  model's own-font widths); assembly drops it.
+  its placeholder}, its LaTeX given by assembly (maths_model.choose). Runs carry `_g` (their glyphs, for the checks
+  and the layout model's own-font widths); assembly drops it.
+  underlined(glyph, rules) -> the glyph has a rule just under it
 
 Style from the font flags; scripts from the line model; `size` where a run's size differs from what the style gives
 it (the body size, or a script's share of the body size); `color` where it is not black; underline from a rule just under

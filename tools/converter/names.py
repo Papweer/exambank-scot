@@ -11,11 +11,12 @@ takes its character, and failing that, one whose drawn shape clearly matches one
 cubic curves in one font and quadratic in another never match exactly).
 
   names(src) -> {(page, x, y): character} for the unnamed glyphs of one source that could be named
-  unresolved(src) -> [(page, x, y, font, outline key)] for those that could not
   A two-letter name ("Il") is a capital and a small letter drawn alike; page.py picks one from the glyph's neighbours.
+  build() -> the table, cached in courses/<course>/cache/convert/names.json (rebuilt when a PDF changes); table()
+      reads it once a process. Glyphs nothing could name are its "unresolved": [page, x, y, font, outline key] per
+      source.
 Glyphs nothing names (a font no one has installed) are named by hand in courses/<course>/glyph_names.json, by outline
-key (the key is listed with each unresolved glyph).
-  build() -> the table, cached in courses/<course>/cache/convert/names.json (rebuilt when a PDF changes)
+key (the table lists the key with each unresolved glyph).
 """
 import glob, hashlib, json, logging, os, unicodedata
 from collections import Counter, defaultdict
@@ -478,7 +479,3 @@ def names(src):
         p, x, y = k.split(":")
         out[(int(p), float(x), float(y))] = c
     return out
-
-
-def unresolved(src):
-    return [tuple(v) for v in _get()["unresolved"].get(src, [])]

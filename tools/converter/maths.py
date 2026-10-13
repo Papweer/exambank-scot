@@ -1,7 +1,7 @@
 """Formulas: which glyphs and drawings form one (docs/converter_plan.md, stage 4; editor_plan.md "What counts as maths").
 
-Milestone 2 finds them and holds each as a placeholder glyph (character U+FFFC, key `maths`) with its printed box, so
-lines, runs and sections treat a formula as one wide character; milestone 4 adds its LaTeX.
+Each is held as a placeholder glyph (character U+FFFC, key `maths`) with its printed box, so lines, runs and sections
+treat a formula as one wide character; tex.py writes its LaTeX.
 
   constructs(glyphs, drawings, size) -> [construct]: fraction bars with what sits on and under them, radicals with
       what sits under their vinculum, tall brackets built from pieces with what they enclose

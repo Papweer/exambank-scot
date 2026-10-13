@@ -8,7 +8,7 @@ table. Its column edges are where its vertical rules stand, its row edges where 
 and bottom of its vertical rules where a marking row's borders fall outside the region (rows share them). Where an
 inner rule is missing between two cells they are one cell (a span). `rules` lists exactly the segments drawn. Rules
 that belong to a formula (a fraction bar touches no column rule) are left out, and so is a grid of many lines with
-little text in it: a graph's, which stays with its figure (milestone 6).
+little text in it: a graph's, which stays with its figure.
 """
 import statistics
 from converter.geometry import centre_in

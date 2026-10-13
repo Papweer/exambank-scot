@@ -2,6 +2,7 @@
 paper, the schemes) moved onto the modern look, deterministically.
 
   needed(src) -> bool
+  target(src, style) -> (the re-set style, the scale of every printed size)
   reset(q, side) -> report: the assembled question's pieces of that side ("paper" or "ms") re-set in place:
     1. text at SIZE pt (`sqa-font`): the style's size becomes SIZE and every run's own size is scaled with it; the
        Imprint papers take the modern papers' spacing (lf, ps, scripts), the others keep theirs (ps scaled);
@@ -15,8 +16,10 @@ paper, the schemes) moved onto the modern look, deterministically.
        rows grow or shrink with their cells' text.
     5. the Imprint papers onto the modern grid: each level's text column (after the number, a part label, a sub-part
        label…) at the modern papers' place (GRID), labels with their level, other objects with the column they start in.
-  The report: {"rebroken": [paragraph ids], "shrunk": [label ids], "overlaps": [(id, id)], "grid": {level: shift}} --
-  `overlaps` lists objects that overlap after re-setting and did not before (the invariant checks.reset holds).
+  The report: {"rebroken": [paragraph ids], "shrunk": [label ids], "fitted": [ids of texts set a little smaller to
+  keep their breaks], "overlaps": [(id, id)], "grid": {level: shift}} -- `overlaps` lists objects that overlap after
+  re-setting and did not before (the invariant checks.reset holds). What each text printed is measured once, before
+  it is re-set, into the side's Setting.
 """
 import re
 from converter import layout

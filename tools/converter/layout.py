@@ -3,7 +3,7 @@ Its Python twin of site/js/core/layout.js (milestone 3) shares fixtures with it,
 
   width(runs, style, own=None) -> pt: a line's width. With sqa-font (what the site draws): each character's advance
       at its run's size, plus sqa-font's kerning pairs within a run (the browser shapes each span on its own); a
-      formula at its width (milestone 2: its printed width). With `own` (the document's own fonts, for the layout
+      formula at MathJax's width once the export has typeset it (MATHS), its printed width before. With `own` (the document's own fonts, for the layout
       check): glyphs set in Trebuchet 2010 or Symbol in a Trebuchet 2010 document are measured with sqa-font (whose
       glyphs they are), any other glyph by its own printed advance and the document's own kerning; a space put back
       by its document's word space.

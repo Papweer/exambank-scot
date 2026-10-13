@@ -3,11 +3,15 @@
   options(objects) -> (objects, report): a multiple-choice piece's objects with its options made groups
   (role "option", key A-E: a key slot where the letter was, and everything set after it up to the next option) or,
   when the letters label a table's rows ("which row is correct?", the letters beside the rows, in an open first
-  column or in the table's first column), the table's `rowkeys`, each letter a key slot where it was printed. report: {"keys": letters found, "kind": "groups" | "rowkeys" | None}.
+  column or in the table's first column), the table's `rowkeys`, each letter a key slot where it was printed.
+  report: {"keys": letters found, "kind": "groups" | "rowkeys" | None}.
+  split_letters(objs, style) -> objs with a text of option letters alone on their lines (A-E printed one under
+      another, read as one paragraph) split into one text per letter, each where it was printed
+  letter_ids(objs) -> the ids of the objects that are option letters (no figure label takes them)
 
 The letters are the text objects that are a single capital A-E, one of each, set in one column or two (a letter
-elsewhere is a diagram's); an object belongs to the option whose
-letter is above it and to its left, the nearest such (options set in a list, in a row, or in a grid of graphs).
+elsewhere is a diagram's); an object belongs to the option whose letter is above it and to its left, the nearest such
+(options set in a list, in a row, or in a grid of graphs).
 """
 KEYS = "ABCDE"
 TOL = 3.0

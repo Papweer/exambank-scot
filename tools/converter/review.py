@@ -1,7 +1,12 @@
-"""Review data (docs/converter_plan.md, "Review pages and the development server"). Milestone 1: review images.
+"""Review data (docs/converter_plan.md, "Review pages and the development server"); all of it under
+courses/<course>/review/, not in git.
 
   images(spec) -> paths: each piece's original regions rendered by PyMuPDF to PNG at SCALE px per pt, in
-  courses/<course>/review/img/<id>/<piece>-<n>.png (marking pieces: ms-<piece>-<n>.png); not in git.
+  review/img/<id>/<piece>-<n>.png (marking pieces: ms-<piece>-<n>.png)
+  question_png(qid, side, mark) -> the original of a question, framed as the converted one is (the dev server's)
+  question_list(ids) -> review/site/questions.json, what the questions review page lists and filters by
+  save_report(qid, name, data) -> review/<id>.<name>.json, a stage's report
+  maths_list(ids) -> review/site/maths.json, every formula beside its original (the maths review page)
 """
 import json, os
 import pymupdf

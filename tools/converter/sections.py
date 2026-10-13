@@ -1,7 +1,11 @@
 """Lines -> text sections (docs/converter_plan.md, stage 8; editor_plan.md "Text sections").
 
-  piece_items(spec, side, piece) -> per region: (page, glyphs, drawings) of the piece, furniture and slots left out
+  piece_items(spec, side, piece) -> per region: (page, rect, glyphs, drawings) of the piece, furniture and slots
+      left out (made once per question)
   sections(spec) -> {"paper" | "ms": {piece key: [section]}}
+  each_formula(spec, secs) -> every formula of the sections: (side, piece key, document, section, its placeholder)
+  fit(sec, right, style) -> a section's breaks judged again for a column edge found later (a table's cell)
+  style_of(src) / own_of(src) -> a document's text style / its own measures (for the layout check)
 
 A line joins the paragraph above when it starts at its left edge, sits at the predicted step below (layout.step: lf x
 the largest size on it) and neither has anything beside it; the predicted paragraph step (plus ps) starts a new
@@ -10,8 +14,8 @@ section. A break is soft when the next line's first word would not have fitted b
 when it would, hard when unsure (no known edge). A paragraph whose lines (all but its last) end at the edge with
 stretched spaces is justified.
 
-Milestone 2 keeps sections in page coordinates (x, y of the section's box on its page; `page`); assembly moves them
-into the piece's frame. Each section keeps `_lines` (its chunks' glyphs and measured positions) for the checks.
+Sections are in page coordinates (x, y of the section's box on its page; `page`); assembly moves them into the
+piece's frame. Each section keeps `_lines` (its chunks' glyphs and measured positions) for the checks.
 """
 import math, re, statistics
 from converter import lines, layout

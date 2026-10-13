@@ -1,10 +1,14 @@
-"""The automatic checks (docs/converter_plan.md, "Checks"). Milestone 1: coverage. Milestone 2: layout. Milestone 4: maths.
+"""The automatic checks (docs/converter_plan.md, "Checks"), each a report with "ok" (convert.py's stages).
 
   coverage(spec) -> report: every glyph, drawing and picture inside the question's area (its segments on the question
   paper, its marking rows' segments in the scheme) is accounted for exactly once: furniture, a slot, or content in
   exactly one piece. Reported: lost (in the question's area but in no piece), doubled (in two pieces), split (a
   drawing spread over two pieces), unnamed glyphs, totals that differ from the question's marks, and content on the
   question's pages that lies in no question at all (an index error).
+  layout(spec) -> every text line placed by the layout model where the original printed it
+  maths(spec) -> every formula's LaTeX compiles and MathJax sets the original's characters in the same places
+  reset(spec) -> the re-setting's invariants: characters kept, no new overlaps
+  structure(spec) -> options, tables, slots, parts and figures (their drawing files' checks) as the question needs
 """
 import re, statistics
 from collections import Counter

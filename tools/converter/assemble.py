@@ -1,7 +1,12 @@
 """Objects -> the question file (docs/converter_plan.md, stage 11; editor_plan.md "Data format").
 
-  question(qid) -> the question as format 1 (text sections with formulas as LaTeX, and slots; tables, options and
-                   figures come with milestones 5 and 6). A formula run keeps `_ph`, its printed box, for the checks.
+  question(qid, resetting=True, sp=None, secs=None) -> the question: each piece's objects in its frame (text
+      sections with formulas as LaTeX, slots, tables, option groups, figures with their drawing files' sources), the
+      marking pieces as scheme rows (scheme.py); re-set (reset.py) unless resetting is False. A run that already has
+      the spec and sections passes them in. A formula run keeps `_ph`, its printed box, for the checks.
+  re_set(q) -> q re-set in place (a run checks the question before and after)
+  objects(piece) / walk(objs) -> every object with its offset from the piece's frame (table cells' contents too)
+  strokes(drawing) -> its boxes, one per run of joined path items
 
 Frames: a piece's x = 0 is the document's question-number edge (marking pieces: the marking table's left rule), its
 y = 0 the top of its first object's box; `w` runs to the column's right edge (the table's right rule). A second
