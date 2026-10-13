@@ -66,9 +66,11 @@ def text_profile(src):
             if len(gaps) >= 3 and letters >= 0.6 * len(base):   # prose: its usual space (not a table row of values)
                 line_gaps.append(statistics.median(gaps))
             bl = lines.line_baseline(ln)
-            for g in ln:
-                if g["lv"] and not g["c"].isspace():
-                    (sup if g["lv"] > 0 else sub).append((g["sz"] / bsize, abs(bl - lines.axes(g)[1]) / bsize))
+            if abs(bsize - bsz) <= 0.25 * bsz:                   # (scripts of body-size lines only: the cover's
+                for g in ln:                                     # 114 pt logo H took its paper code's 18 pt letters
+                    share = g["sz"] / bsize                      # for subscripts, and 20 of them made 2020's
+                    if g["lv"] and not g["c"].isspace() and 0.45 <= share <= 0.85:   # subscripts 0.40 of their base)
+                        (sup if g["lv"] > 0 else sub).append((share, abs(bl - lines.axes(g)[1]) / bsize))
             if is_paper and abs(bsize - bsz) < 0.2:             # (body text's lines: where the column ends)
                 ends[pno % 2].append(max(lines.along(g)[1] for g in base))
         firsts = defaultdict(list)                            # consecutive lines starting at the same x: the steps
