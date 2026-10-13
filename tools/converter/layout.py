@@ -192,11 +192,15 @@ def place_runs(section, style, own=None):
                 x = (section["w"] - w) / 2
             elif para.get("align") == "r":
                 x = section["w"] - w
-            elif para.get("align") == "j" and n < len(lns) - 1:
+            elif para.get("align") in ("j", "ja"):
                 count = sum(_spaces(r) for r in ln)
-                if count:
+                if para["align"] == "ja" or n < len(lns) - 1:   # fitted to w: every line but the last (all: ja)
+                    if count:
+                        spacing = (section["w"] - x - w) / count
+                    w = section["w"] - x
+                elif count and x + w > section["w"]:             # the last squeezed when it would run over
                     spacing = (section["w"] - x - w) / count
-                w = section["w"] - x
+                    w = section["w"] - x
             placed, cx = [], x
             for r in ln:
                 if r.get("tab"):

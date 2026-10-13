@@ -262,8 +262,9 @@ came from, in the piece's original frame; how re-extraction recognises the objec
 - **`text`**: a text section, in `sqa-font`. `w` (wrap width: the column's width), `paras`, optional `size`, `lf`,
   `ps` (defaults from `style`), `pre` (code: spaces kept, never re-broken; a code font can be added for Computing).
   Its height comes from its lines.
-  - A paragraph: `runs`, optional `align` (`l` default, `c`, `r`, `j`) and `hang` (the first line starts this far
-    left of the others; a `tab` run jumps to the others' edge: bullets, numbered items).
+  - A paragraph: `runs`, optional `align` (`l` default, `c`, `r`, `j`; `ja`, every line justified, its last too: a
+    paragraph that carries on in another object) and `hang` (the first line starts this far left of the others; a
+    `tab` run jumps to the others' edge: bullets, numbered items).
   - A run: `{"s": "…"}` with optional `b`, `i`, `u`, `sup`, `sub`, `size`, `color` (black when absent); `{"tex": "…"}`
     with optional `size` and `ss` (its scripts' share of its size, where the paper printed them at other than
     MathJax's own; maths, LaTeX; chemistry can use mhchem's `\ce{}`); `{"lb": 1}` (a soft break: the line
@@ -272,7 +273,8 @@ came from, in the piece's original frame; how re-extraction recognises the objec
     adds to the paper).
   - Lines end only at `lb`, `br` or the paragraph's end; the browser never wraps. Each line's pitch follows `lf`, and
     a line holding something taller (a fraction) gets the height it needs. Justified lines are fitted to `w` by
-    adjusting their word spacing, either way.
+    adjusting their word spacing, either way; a justified paragraph's last line only when it would run over `w`
+    (squeezed, as InDesign does), unless the paragraph is `ja`.
 - **`img`**: `src`, `w`, `h`. A drawing from the paper (SVG, with the text that became text objects left out, not
   painted over) or a picture (PNG, JPEG). `src` is a path in the course's data (`q/<id>/fig-0.svgz`, so a copy points
   at the same file; official drawing files are regenerated from the PDFs by the export, see `docs/converter_plan.md`)
@@ -559,7 +561,7 @@ site draws.
 2. **A layout engine of our own** (`site/js/core/layout.js`, pure functions, no measuring in the DOM): text section →
    lines → runs with their x positions and baselines, from the metrics. A line's width is its advances plus kerning
    (scripts at their size); its pitch is `lf` × the largest size on it, more where a maths run is taller; a justified
-   line gets the word spacing that fits it to `w`. The renderer, the editor's line breaker and the PDF writer all use
+   line gets the word spacing that fits it to `w` (a paragraph's last line only when it would run over). The renderer, the editor's line breaker and the PDF writer all use
    it; it is tested in Node without a browser, and its results are checked against the converter's Python model on
    the test set.
 3. **Maths typeset at build time.** `export_site.py` (through MathJax 4 under Node, as `tools/mathcheck.mjs`) writes

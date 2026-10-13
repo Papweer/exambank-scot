@@ -8,7 +8,7 @@ from converter import assemble, export, layout
 
 HERE = os.path.dirname(__file__)
 IDS = ["modern_2026_p1_q1", "modern_2025_p2_q10", "modern_2016_p2_q3", "modern_2026_p2_q3", "modern_2024_p2_q6",
-       "old_higher_2010_p1_q10", "revised_higher_2013_p1_q24"]
+       "old_higher_2010_p1_q10", "revised_higher_2013_p1_q24", "modern_2016_p2_q14"]
 
 
 def cases():
@@ -19,10 +19,19 @@ def cases():
     for q in qs:
         for key, style_key in (("pieces", "style"), ("ms", "ms_style")):
             for piece in q.get(key, {}).values():
-                for o in (piece["row"]["body"]["objects"] if "row" in piece else piece["objects"]):
-                    if o["t"] == "text":
-                        out.append({"id": f"{q['id']}/{o['id']}", "style": q[style_key], "section": o})
+                for o in _texts(piece["row"]["body"]["objects"] if "row" in piece else piece["objects"]):
+                    out.append({"id": f"{q['id']}/{o['id']}", "style": q[style_key], "section": o})
     return out
+
+
+def _texts(objects):
+    """the text objects among these, those in groups (options, figures) and table cells too"""
+    for o in objects:
+        if o["t"] == "text":
+            yield o
+        yield from _texts(o.get("children", []))
+        for cell in o.get("cells", []):
+            yield from _texts(cell.get("children", []))
 
 
 def placed(section, style):

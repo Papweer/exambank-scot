@@ -162,13 +162,18 @@ def _short(o):
         len("".join(r.get("s", "x") for r in o["paras"][0]["runs"]).split()) <= LABEL_WORDS   # (runs as printed: "m s⁻¹")
 
 
+def _ragged(o):
+    """a re-set text's justification dropped: its paragraphs ragged right, their stored breaks kept"""
+    o["paras"] = [{k: v for k, v in p.items() if not (k == "align" and v in ("j", "ja"))} for p in o["paras"]]
+
+
 def _set_text(o, st, room, report=None, rooms=()):
     """a text object re-set in place -> rebroken (rooms: each printed line's own, when something stands beside it;
     report: where shrunk and fitted texts are noted)"""
     style = st.new
     _scale_runs(o, st.scale)
     if _short(o):
-        o["paras"] = [{k: v for k, v in p.items() if not (k == "align" and v == "j")} for p in o["paras"]]
+        _ragged(o)
         w1 = max((p["x"] + p["width"] for p in layout.place_runs(o, style)), default=0.0)
         printed = min(st.reach.get(id(o), o.get("w", 0.0)), object_box(o)[2] - object_box(o)[0])  # (what it printed: its box may
         fit = max(room, printed)                                                     # run to its cell's edge)
@@ -181,7 +186,7 @@ def _set_text(o, st, room, report=None, rooms=()):
             o["w"] = round(w1, 2)
         return False
     rebroken = False
-    o["paras"] = [{k: v for k, v in p.items() if not (k == "align" and v == "j")} for p in o["paras"]]  # ragged
+    _ragged(o)
     limit = max(room, o.get("w", 0.0))
     widest = max((p["x"] + p["width"] for p in layout.place_runs(o, style)), default=0.0)
     if limit < widest <= FIT * limit:                     # a little too wide: set a little smaller, every printed
@@ -306,6 +311,7 @@ def _labels(group, st):
     st.pitch.update({id(c): _step(c, st.old) for c in texts})
     for c in texts:
         _scale_runs(c, st.scale)
+        _ragged(c)
         w0 = printed[id(c)]
         w1 = max((p["x"] + p["width"] for p in layout.place_runs(c, st.new)), default=0.0)
         if w1 > w0 + 0.25 and w1 > 0:                     # the printed width kept: every run a little smaller

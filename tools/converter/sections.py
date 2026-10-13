@@ -12,7 +12,9 @@ the largest size on it) and neither has anything beside it; the predicted paragr
 paragraph in the same section; any other gap, an object in between, or a line with something beside it ends the
 section. A break is soft when the next line's first word would not have fitted before the column's right edge, hard
 when it would, hard when unsure (no known edge). A paragraph whose lines (all but its last) end at the edge with
-stretched spaces is justified.
+stretched spaces is justified, and so is one whose last line was squeezed to the column's edge; one whose last line is
+stretched to the edge carries on in a line set apart from it (a tall formula leads that line further than the model's
+step), and every line of it is justified.
 
 Sections are in page coordinates (x, y of the section's box on its page; `page`); assembly moves them into the
 piece's frame. Each section keeps `_lines` (its chunks' glyphs and measured positions) for the checks.
@@ -266,7 +268,7 @@ def fit(sec, right, style):
     first = 0                                                     # the paragraph's first line
     for para in sec["paras"]:
         n = sum(1 for r in para["runs"] if r.get("lb") or r.get("br"))
-        if para.get("align") != "j":
+        if para.get("align") not in ("j", "ja"):
             j, runs = 0, []
             for r in para["runs"]:
                 if r.get("lb") or r.get("br"):
@@ -300,19 +302,26 @@ def _finish(sec, style, right, recs):
         n = sum(1 for r in para["runs"] if r.get("lb") or r.get("br")) + 1
         lns = sec["_lines"][i:i + n]
         i += n
-        ends = [ln["x1"] for ln in lns[:-1]]
-        if n >= 2 and max(ends) - min(ends) <= EDGE_TOL and any(_adjusted(ln, style["space"]) for ln in lns[:-1]):
-            para["align"] = "j"                                   # its own column's edge (two-column pages too)
-            sec["w"] = round(max(ends) - sec["x"], 2)
+        ends = [ln["x1"] for ln in lns]
+        # the last line at the column's edge with its spaces changed was fitted too: squeezed (InDesign fits a
+        # justified paragraph's last line when it would run over, and never stretches it), or stretched, when the
+        # paragraph carries on in a line set apart from it (one a tall formula leads further than the model's step)
+        last = _spacing(lns[-1], style["space"]) if right is not None and abs(ends[-1] - right) <= EDGE_TOL else 0
+        fitted = ends if last else ends[:-1]
+        if fitted and max(fitted) - min(fitted) <= EDGE_TOL and \
+                (last or any(_spacing(ln, style["space"]) for ln in lns[:-1])):
+            para["align"] = "ja" if last > 0 else "j"             # its own column's edge (two-column pages too)
+            sec["w"] = round(max(fitted) - sec["x"], 2)
             para["runs"] = [{"lb": 1} if r.get("br") else r for r in para["runs"]]     # a justified line wrapped
     del sec["_x"], sec["_model"]
 
 
-def _adjusted(rec, space):
-    """the line's word spaces were stretched or squeezed (InDesign squeezes them down to 80% to justify a line): their
-    median is off the document's space by more than 0.008 em"""
+def _spacing(rec, space):
+    """how the line's word spaces were set: 1 stretched, -1 squeezed (InDesign squeezes them down to 80% to justify a
+    line), 0 as the document sets them (their median within 0.008 em of its space)"""
     gaps = lines.space_gaps(rec["glyphs"])
-    return bool(gaps) and abs(statistics.median(gaps) - space) > 0.008
+    d = statistics.median(gaps) - space if gaps else 0.0
+    return 0 if abs(d) <= 0.008 else 1 if d > 0 else -1
 
 
 def each_formula(spec, secs):

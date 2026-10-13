@@ -304,7 +304,10 @@ predicted step below (the layout model's step for that line: `lf` × the largest
 it; the predicted paragraph step starts a new paragraph in the same section; any other gap, an object in between, or
 a line split by a wide gap ends the section. A break is soft when the next line's first word (or an unbreakable
 number and unit) would not have fitted before the page's column edge, hard when it would, hard when unsure. A
-paragraph whose lines end at the column edge is justified (`align: j`); a line centred in the column is `align: c`.
+paragraph whose lines end at the column edge is justified (`align: j`), and so is one whose last line was squeezed to
+the edge (InDesign squeezes a justified paragraph's last line when it would run over, and never stretches it); one
+whose last line is stretched to the edge carries on in a line set apart from it (a tall formula leads that line
+further than the model's step) and has every line justified (`align: ja`); a line centred in the column is `align: c`.
 Display equations are their own objects. Each section's `w` is the column edge, or the left edge of whatever sits
 beside it, minus its x.
 
@@ -316,7 +319,8 @@ One model in two languages, so the converter predicts exactly what the site draw
 - the step to line n: `lf` × the largest size on line n (InDesign's rule), more where a maths run is taller, plus `ps`
   at a paragraph's start;
 - the first baseline at the frame's top + half-leading + ascent (ascent, descent from the metrics);
-- a justified line's word spacing: whatever fits it to `w`.
+- a justified line's word spacing: whatever fits it to `w`; a paragraph's last line keeps the font's spaces unless it
+  would run over `w` (then squeezed to it), or unless every line is justified (`ja`).
 Shared fixtures (`tools/tests/layout_fixtures.json`: runs in, positions out, 12 pt runs in 11 pt lines included) run
 in pytest and in Node, so the two cannot drift.
 

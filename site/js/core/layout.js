@@ -98,10 +98,15 @@ export function place(section, style) {
       let spacing = 0;
       if (para.align === "c") x = (section.w - w) / 2;
       else if (para.align === "r") x = section.w - w;
-      else if (para.align === "j" && n < lns.length - 1) {
+      else if (para.align === "j" || para.align === "ja") {
         const count = ln.reduce((c, r) => c + spaces(r), 0);
-        if (count) spacing = (section.w - x - w) / count;
-        w = section.w - x;
+        if (para.align === "ja" || n < lns.length - 1) {        // fitted to w: every line but the last (all: ja)
+          if (count) spacing = (section.w - x - w) / count;
+          w = section.w - x;
+        } else if (count && x + w > section.w) {                 // the last squeezed when it would run over
+          spacing = (section.w - x - w) / count;
+          w = section.w - x;
+        }
       }
       const runs = [];
       let cx = x;

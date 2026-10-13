@@ -109,6 +109,35 @@ def test_place_a_hanging_justified_paragraph():
     assert abs(w1 - layout.text_width("three", "Regular", 11.0)) < 0.01
 
 
+def test_a_justified_paragraphs_last_line_is_squeezed_to_fit_never_stretched():
+    para = {"align": "j", "runs": [{"s": "one two"}, {"lb": 1}, {"s": "three four five"}]}
+    natural = layout.text_width("three four five", "Regular", 11.0)
+    (_, _, w0), (_, _, w1) = layout.place({"w": 300.0, "paras": [para]}, STYLE)
+    assert w0 == 300.0 and abs(w1 - natural) < 0.01
+    (_, _, w0), (_, _, w1) = layout.place({"w": natural - 2.0, "paras": [para]}, STYLE)
+    assert w0 == w1 == natural - 2.0
+    (_, _, w0), (_, _, w1) = layout.place({"w": 300.0, "paras": [{**para, "align": "ja"}]}, STYLE)
+    assert w0 == w1 == 300.0
+
+
+def test_a_last_line_at_the_column_edge_with_its_spaces_changed_is_justified():
+    def line(text, gap, y=100.0):
+        ws, x = [], 100.0
+        for k, w in enumerate(text.split()):
+            if k:
+                ws.append({**g(" ", x, y=y, w=gap), "lv": 0})
+                x += gap
+            ws += [{**h, "lv": 0} for h in word(w, x, y=y)]
+            x = ws[-1]["bb"][2]
+        return {"glyphs": ws, "runs": [{"s": text, "_g": ws}], "base": y, "line": 0, "alone": True, "x0": 100.0,
+                "x1": x, "dir": (1.0, 0.0), "page": 0, "top": y - 8, "bottom": y + 3}
+    natural = STYLE["space"] * STYLE["size"]
+    for gap, align in ((natural + 2.0, "ja"), (natural - 1.0, "j"), (natural, None)):
+        rec = line("one two three", gap)                          # stretched: the paragraph carries on elsewhere;
+        (sec,) = sections._build([rec], [], STYLE, rec["x1"])     # squeezed to fit; as set, filling the column
+        assert sec["paras"][0].get("align") == align and sec["w"] == round(rec["x1"] - 100.0, 2)
+
+
 def test_lines_join_at_the_step_and_split_at_anything_else():
     recs = []
     for k, (y, t) in enumerate(((100.0, "first line"), (113.2, "second line"), (132.05, "new paragraph"), (170.0, "apart"))):
