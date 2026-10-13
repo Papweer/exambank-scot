@@ -8,7 +8,7 @@ import pytest
 from converter import symbols, names, lines, spec, checks
 from converter.page import _settle_case
 from converter.furniture import _segments, _header_bands
-from converter import tables
+from converter import tables, slots
 from common import COURSE_DIR
 
 
@@ -65,6 +65,13 @@ def test_dashed_lines_make_no_table():
     words = [[10, 5, 20, 15], [60, 25, 70, 35]]
     assert len(tables.grids(grid(), [0, 0, 100, 40], words=words)) == 1
     assert tables.grids(grid(dash=1), [0, 0, 100, 40], words=words) == []
+
+
+def test_a_label_box_a_glyph_off_takes_the_printed_label(monkeypatch):
+    printed = [glyph(c, 6 * i) for i, c in enumerate("(b)")] + [glyph("S", 30)]
+    monkeypatch.setattr(slots, "_glyphs_in", lambda src, page, box, pad=0.5:
+                        [g for g in printed if box[0] - pad <= (g["bb"][0] + g["bb"][2]) / 2 <= box[2] + pad])
+    assert lines.text(slots._label_glyphs("doc", {"page": 0, "box": [6, 93, 20, 102], "text": "(b)"})) == "(b)"
 
 
 def test_parse_id():

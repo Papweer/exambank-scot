@@ -15,6 +15,22 @@ def _glyphs_in(src, page, box, pad=0.5):
     return [g for _, g in band(by_height(src, page)[0], box, pad) if not g["c"].isspace() and centre_in(g["bb"], box, pad)]
 
 
+def _label_glyphs(src, lab):
+    """a part label's printed glyphs: those in its index box, or, where that box sits a glyph off the label ("b)" of
+    "(b)": 4 of the index's 2742), the run beside it on its line (within an em) that spells the label"""
+    gs = _glyphs_in(src, lab["page"], lab["box"])
+    want = lab["text"].replace(" ", "")
+    if not gs or lines.text(gs).replace(" ", "") == want:
+        return gs
+    b, em = lab["box"], gs[0]["sz"]
+    near = sorted(_glyphs_in(src, lab["page"], [b[0] - em, b[1], b[2] + em, b[3]]), key=lambda g: g["x"])
+    for k in range(len(near) - len(want) + 1):
+        run = near[k:k + len(want)]
+        if "".join(g["c"] for g in run) == want and run[0]["bb"][0] < b[2] and run[-1]["bb"][2] > b[0]:
+            return run
+    return gs
+
+
 def _piece_of(pieces, pno, box):
     cx, cy = (box[0] + box[2]) / 2, (box[1] + box[3]) / 2
     for p in pieces:
@@ -51,7 +67,7 @@ def _slots_of(spec):
             continue
         for p in pieces:
             for lab in p["labels"]:
-                gs = _glyphs_in(src, lab["page"], lab["box"])
+                gs = _label_glyphs(src, lab)
                 if gs:
                     out.append({"kind": "label", "part": lab["part"], "page": lab["page"], "box": lines.box(gs),
                                 "glyphs": [g["n"] for g in gs], "text": lines.text(gs), "doc": src})
