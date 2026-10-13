@@ -35,13 +35,5 @@ def load():
     return {"units": UNITS, "topics": topics, "kinds": KINDS, "series": SERIES, "formulas": formulas}
 
 
-def topic_order():
-    return list(load()["topics"])
-
-
-def topic_name(code):
-    return load()["topics"].get(code, code)
-
-
 def formula_codes():
     return {c for codes in load()["formulas"].values() for c in codes}

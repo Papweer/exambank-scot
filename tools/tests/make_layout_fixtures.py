@@ -12,15 +12,16 @@ IDS = ["modern_2026_p1_q1", "modern_2025_p2_q10", "modern_2016_p2_q3", "modern_2
 
 
 def cases():
-    out = []
-    for qid in IDS:
-        q = assemble.question(qid)
+    qs = [assemble.question(qid) for qid in IDS]          # all re-set before any formula is typeset (re-setting
+    for q in qs:                                          # measures formulas by their printed boxes until then)
         export.maths_cache(q)                              # formulas measured as typeset
+    out = []
+    for q in qs:
         for key, style_key in (("pieces", "style"), ("ms", "ms_style")):
             for piece in q.get(key, {}).values():
-                for o in piece["objects"]:
+                for o in (piece["row"]["body"]["objects"] if "row" in piece else piece["objects"]):
                     if o["t"] == "text":
-                        out.append({"id": f"{qid}/{o['id']}", "style": q[style_key], "section": o})
+                        out.append({"id": f"{q['id']}/{o['id']}", "style": q[style_key], "section": o})
     return out
 
 
