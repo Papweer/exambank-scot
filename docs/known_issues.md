@@ -33,8 +33,9 @@ Problems found and left for later, so they are not forgotten. Remove an entry wh
   found (they still print as printed).
 - **Scheme regions cutting a row (2).** Revised 2012 P1 Q29 (a) starts below its row's first line (its formula and
   mark cut); revised 2014 P1 Q30 (a)(ii)'s mark lies outside its region. The ms index's row boundaries need fixing.
-- **Paper tables whose content leaves its cells (4).** Modern 2020 P2 Q14 (b), 2017 P2 Q12 (c), old 2012 P1 Q24, old
-  2008 P1 Q15: a cell's text reaches past its cell's edge (as printed or by a mis-read column).
+- **Paper tables whose content leaves its cells (2).** Old 2012 P1 Q24, old 2008 P1 Q15: a cell's text reaches past its
+  cell's edge (as printed or by a mis-read column). (Modern 2020 P2 Q14 (b) and 2017 P2 Q12 (c) were circuits whose
+  cells' dashed boxes were read as tables, fixed 2026-10-13: a dashed line is no table rule.)
 - **A formula's stroke drawn twice inside a figure (1 question).** A figure's file leaves out other objects' lines in
   its box by redaction, but PyMuPDF keeps stroked paths: a formula's stroke (the "/" of a slanted "v/c" drawn as a
   line) stays in the figure while MathJax draws it again (revised 2013 P1 Q24). (Six more were diagram lines read as

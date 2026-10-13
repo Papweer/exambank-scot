@@ -4,7 +4,7 @@
       [{"r", "c", "rs", "cs"}], "rules": {"h": [[edge, c0, c1]], "v": [[edge, r0, r1]]}, "stroke", "drawings"}
 
 Horizontal and vertical rules that meet or continue each other form a grid; a grid with two column rules or more is a
-table. Its column edges are where its vertical rules stand, its row edges where its horizontal rules lie, and the top
+table. A dashed line is no rule (the dashed boxes of a circuit's cells). Its column edges are where its vertical rules stand, its row edges where its horizontal rules lie, and the top
 and bottom of its vertical rules where a marking row's borders fall outside the region (rows share them). Where an
 inner rule is missing between two cells they are one cell (a span). `rules` lists exactly the segments drawn. Rules
 that belong to a formula (a fraction bar touches no column rule) are left out, and so is a grid of many lines with
@@ -37,8 +37,8 @@ def _cluster(values, tol=1.0):
 def _rules(drawings, rect, exclude):
     hs, vs = [], []
     for i, d in drawings:
-        if i in exclude or d["k"] not in ("h", "v"):
-            continue
+        if i in exclude or d["k"] not in ("h", "v") or d.get("dash"):
+            continue                                      # (a dashed line is a diagram's: a table's rules are solid)
         r = d["r"]
         if max(r[2] - r[0], r[3] - r[1]) < MIN_RULE:
             continue                                      # a dot, not a rule (2023 P2 Q9 piles 69,000 of them)

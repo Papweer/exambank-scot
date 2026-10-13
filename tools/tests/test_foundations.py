@@ -1,4 +1,5 @@
-"""Converter milestone 1 (docs/converter_plan.md): glyph names, rows, furniture rules, coverage of the test set.
+"""Converter milestone 1 (docs/converter_plan.md): glyph names, rows, furniture rules, ruled grids, coverage of the
+test set.
 
   .venv/bin/python -m pytest tools/tests          (the coverage test reads the cached pages: a first run is slow)
 """
@@ -7,6 +8,7 @@ import pytest
 from converter import symbols, names, lines, spec, checks
 from converter.page import _settle_case
 from converter.furniture import _segments
+from converter import tables
 from common import COURSE_DIR
 
 
@@ -46,6 +48,16 @@ def test_rows_and_words():
 def test_segments_split_far_text():
     row = [glyph(c, 6 * i) for i, c in enumerate("[Turn")] + [glyph("–", 200), glyph("2", 206)]
     assert [lines.text(s) for s in _segments(row)] == ["[Turn", "–2"]
+
+
+def test_dashed_lines_make_no_table():
+    def grid(**kw):
+        rules = [{"k": "h", "r": [0, y, 100, y], "w": 0.5, **kw} for y in (0, 20, 40)] + \
+                [{"k": "v", "r": [x, 0, x, 40], "w": 0.5, **kw} for x in (0, 50, 100)]
+        return list(enumerate(rules))
+    words = [[10, 5, 20, 15], [60, 25, 70, 35]]
+    assert len(tables.grids(grid(), [0, 0, 100, 40], words=words)) == 1
+    assert tables.grids(grid(dash=1), [0, 0, 100, 40], words=words) == []
 
 
 def test_parse_id():

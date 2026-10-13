@@ -13,7 +13,7 @@ as "#rrggbb", None for black), dir ([cos, sin] of its direction), x, y (origin),
 content stream), n (the glyph's order on the page).
 A drawing: k ("h" or "v" for a straight horizontal or vertical rule or thin box, "shape" otherwise), r (box), fill,
 stroke (colours or None), w (line width), items (["l", x0, y0, x1, y1], ["re", x0, y0, x1, y1], ["c", 8 numbers],
-["qu", 8 numbers]), sq.
+["qu", 8 numbers]), sq, dash (1 when its stroke is dashed).
 A picture: r (box), xref, digest, px ([width, height] in pixels).
 Coordinates are PDF points rounded to 0.01.
 """
@@ -24,7 +24,7 @@ from common import COURSE_DIR, pdf_path
 from converter import names
 from converter.symbols import symbol_char, is_symbol_font, is_unnamed, dingbat_char
 
-VERSION = 7
+VERSION = 8
 CACHE_DIR = os.path.join(COURSE_DIR, "cache", "convert", "pages")
 RULE = 2.5        # a box thinner than this is a rule
 STRAIGHT = 0.6    # a line whose ends differ by less than this in x (or y) is vertical (or horizontal)
@@ -182,10 +182,11 @@ def _drawings(page):
             continue                                   # a white box (paints out, adds nothing)
         items = [_item(it) for it in d["items"]]
         r = d["rect"]
+        dashed = stroke is not None and (d.get("dashes") or "[]").split("]")[0].strip("[ ")   # ("[ 4.8 1.9 ] 0")
         out.append({"k": _kind(r, items), "r": [r2(r.x0), r2(r.y0), r2(r.x1), r2(r.y1)],
                     "fill": None if fill is None else (hexcol(fill) or "#000000"),
                     "stroke": None if stroke is None else (hexcol(stroke) or "#000000"),
-                    "w": r2(d.get("width") or 0), "items": items, "sq": d.get("seqno", 0)})
+                    "w": r2(d.get("width") or 0), "items": items, "sq": d.get("seqno", 0), **({"dash": 1} if dashed else {})})
     return out
 
 
