@@ -106,12 +106,21 @@ function renderSlot(obj, style) {
   return el;
 }
 
-function rule(x, y, w, h) {
-  const el = document.createElement("div");
-  el.className = "rule";
-  Object.assign(el.style, { position: "absolute", left: `${x}px`, top: `${y}px`, width: `${w}px`, height: `${h}px`,
-                            background: "#000" });
-  return el;
+// rules (segments [x0, y0, x1, y1] in a w x h frame) as one stroked path, at their own weight where they are: a box
+// this thin is snapped to whole pixels by the browser (a 0.5 pt rule drawn 1 px thick, heavier or lighter by where
+// it falls on the pixel grid). A "square" cap carries each end on by half the weight (where a table's rules meet).
+export function renderRules(segments, weight, w, h, cap = "butt") {
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("class", "rules");
+  svg.setAttribute("width", w);
+  svg.setAttribute("height", h);
+  Object.assign(svg.style, { position: "absolute", left: "0", top: "0", overflow: "visible" });
+  const path = document.createElementNS(svg.namespaceURI, "path");
+  path.setAttribute("d", segments.map(([x0, y0, x1, y1]) => `M${x0} ${y0}L${x1} ${y1}`).join(""));
+  for (const [k, v] of Object.entries({ fill: "none", stroke: "#000", "stroke-width": weight, "stroke-linecap": cap }))
+    path.setAttribute(k, v);
+  svg.appendChild(path);
+  return svg;
 }
 
 // a table: its rules (exactly the segments drawn) and its cells, each cell's children placed in the cell
@@ -121,12 +130,11 @@ function renderTable(obj, style, opts) {
   const cx = [0], cy = [0];
   for (const w of obj.cols) cx.push(cx[cx.length - 1] + w);
   for (const h of obj.rows) cy.push(cy[cy.length - 1] + h);
-  Object.assign(el.style, { position: "absolute", left: `${obj.x}px`, top: `${obj.y}px`, width: `${cx[cx.length - 1]}px`,
-                            height: `${cy[cy.length - 1]}px` });
-  const s = obj.stroke || 0.5;
+  const w = cx[cx.length - 1], h = cy[cy.length - 1];
+  Object.assign(el.style, { position: "absolute", left: `${obj.x}px`, top: `${obj.y}px`, width: `${w}px`, height: `${h}px` });
   const rules = obj.rules || { h: cy.map((_, e) => [e, 0, obj.cols.length]), v: cx.map((_, e) => [e, 0, obj.rows.length]) };
-  for (const [e, c0, c1] of rules.h) el.appendChild(rule(cx[c0] - s / 2, cy[e] - s / 2, cx[c1] - cx[c0] + s, s));
-  for (const [e, r0, r1] of rules.v) el.appendChild(rule(cx[e] - s / 2, cy[r0] - s / 2, s, cy[r1] - cy[r0] + s));
+  el.appendChild(renderRules([...rules.h.map(([e, c0, c1]) => [cx[c0], cy[e], cx[c1], cy[e]]),
+                              ...rules.v.map(([e, r0, r1]) => [cx[e], cy[r0], cx[e], cy[r1]])], obj.stroke || 0.5, w, h, "square"));
   for (const cell of obj.cells) {
     const box = document.createElement("div");
     box.className = "cell";
@@ -173,6 +181,6 @@ export function renderPiece(piece, style, opts = {}) {
   for (const obj of piece.objects) el.appendChild(renderObject(obj, style, opts));
   // drawings under everything else (the papers print text over a figure's white shapes): text, slots and rules a layer
   // up; groups, tables and cells get no z-index, so they make no layer of their own and their contents share this one
-  for (const child of el.querySelectorAll(".text, .slot, .rule")) child.style.zIndex = "1";
+  for (const child of el.querySelectorAll(".text, .slot, .rules")) child.style.zIndex = "1";
   return el;
 }

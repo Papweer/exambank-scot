@@ -6,7 +6,7 @@
 // and order, under the modern titles (Expected response, Max mark, Additional guidance; an old scheme's outer
 // margin, the question's total, untitled). Labels, rules and the header are drawn here, never stored.
 //   renderScheme(q, opts) -> HTMLElement | null   (q: a question file; opts as renderPiece's)
-import { renderPiece } from "./piece.js";
+import { renderPiece, renderRules } from "./piece.js";
 
 const LABEL_W = 28.33;                                     // pt: each of the question column's three columns
 const FAMILY = "sqa-font";
@@ -87,12 +87,8 @@ export function renderScheme(q, opts = {}) {
       Object.assign(el.style, { position: "absolute", left: "0", top: "0", height: `${h}px`, background: "transparent" });
       box.appendChild(el);
     }
-    for (const x of row.body.rules) {                       // its column rules (the paper's, under what crosses them)
-      const r = document.createElement("div");
-      Object.assign(r.style, { position: "absolute", left: `${x - RULE / 2}px`, top: "0", bottom: "0",
-                               width: `${RULE}px`, background: "#000" });
-      box.appendChild(r);
-    }
+    if (row.body.rules.length)                              // its column rules (the paper's, under what crosses them)
+      box.appendChild(renderRules(row.body.rules.map(x => [x, 0, x, h]), RULE, row.body.w, h));
     td.appendChild(box);
     tr.appendChild(td);
     table.appendChild(tr);
