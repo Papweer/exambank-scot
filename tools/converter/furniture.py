@@ -4,7 +4,8 @@
   totals(src) -> {page: [(value, box)]}: question totals "(9)" printed next to the marks column (old and revised papers)
 
 Furniture: barcodes, the footer (page numbers, "[Turn over", paper codes), header words in header places ("MARKS",
-"DO NOT WRITE IN THIS MARGIN", the marking table's column titles), fixed phrases ("Space for working and answer",
+"DO NOT WRITE IN THIS MARGIN", a marking table's column titles with their second lines, "Max" over "mark", and the
+shading and rules of their header), fixed phrases ("Space for working and answer",
 "(continued)" with its repeated number, "[BLANK PAGE]", "[END OF …]"), text and drawings repeated at the same place on
 three or more pages, white text on white paper (hidden text left in the file), and the totals.
 """
@@ -14,6 +15,7 @@ from common import FOOTER_RE, load_words, footer_y, parse_source
 from converter import lines
 from converter.page import pages, kept
 from converter.profile import profile
+from converter.geometry import centre_in
 
 BARCODE = re.compile(r"barcode|bc39|3of9", re.I)
 # fixed phrases, matched against a row's text without spaces (some PDFs set "[Turn over" without a space glyph)
@@ -83,10 +85,12 @@ def furniture(src):
     for pno, pg in enumerate(pgs):
         mark = out[pno]["glyphs"]
         fy = footer_y(words_cache[pno] if pno < len(words_cache) else {"h": pg["h"], "words": []})
-        header_rows, prev = [], None
+        header_rows, later, prev = [], [], None
         for row in (seg for r in page_rows[pno] for seg in _segments(r)):
             t, b = lines.text(row).strip(), lines.box(row)
             c, ws = _compact(t), lines.words(row)
+            said = [lines.text(w).lower().strip(".:") for w in ws]
+            titles = not is_paper and all(x in HEADER_WORDS for x in said) and any(x not in CONNECTIVES for x in said)
             reason = None
             if all(BARCODE.search(g["f"]) for g in row if not g["c"].isspace()):
                 reason = "barcode"
@@ -102,8 +106,7 @@ def furniture(src):
                 reason = "repeated"
             elif b[1] < BANDS[0] * pg["h"] and seen_top[_compact(lines.text(row))] >= REPEATS and len(c) >= 6:
                 reason = "repeated"                       # a running heading ("2008 Physics − Higher")
-            elif not is_paper and t[:1].isupper() and all(lines.text(w).lower().strip(".:") in HEADER_WORDS for w in ws) \
-                    and any(lines.text(w).lower().strip(".:") not in CONNECTIVES for w in ws):
+            elif titles and t[:1].isupper():
                 reason = "header"                         # a marking table's column titles, repeated per table (a lone
                                                           # "AND" between two answers is no title)
             if reason:
@@ -114,6 +117,8 @@ def furniture(src):
                 prev = (reason, c, b[3])
                 continue
             prev = None
+            if titles:
+                later.append(row)                         # a title's second line ("mark" under "Max"), if in a header
             sideways = tuple(row[0]["dir"]) != (1.0, 0.0)
             for w in ws:                                  # header and margin words, word by word
                 wt, wb = lines.text(w), lines.box(w)
@@ -146,7 +151,12 @@ def furniture(src):
                 cx, cy = (g["bb"][0] + g["bb"][2]) / 2, (g["bb"][1] + g["bb"][3]) / 2
                 if not any(r[0] <= cx <= r[2] and r[1] <= cy <= r[3] for r in fills):
                     mark[g["n"]] = "hidden"
-        bands = _header_bands(header_rows)
+        bands = _header_bands(header_rows, [d["r"] for d in pg["drawings"] if d["fill"] and d["fill"] != "#ffffff"])
+        for row in later:
+            b = lines.box(row)
+            if any(y0 <= b[1] and b[3] <= y1 for y0, y1 in bands):
+                for g in row:
+                    mark[g["n"]] = "header"
         for i, d in enumerate(pg["drawings"]):
             if any(y0 <= d["r"][1] and d["r"][3] <= y1 for y0, y1 in bands):
                 out[pno]["drawings"][i] = "header"          # the header's shading and rules
@@ -156,15 +166,25 @@ def furniture(src):
     return out
 
 
-def _header_bands(rows, join=20.0, below=8.0, above=4.0):
-    """the vertical bands of the page's header rows, clustered (rows within `join` pt are one header)"""
+def _header_bands(rows, shades=(), join=20.0, below=8.0, above=4.0, frame=1.0):
+    """the vertical bands of the page's header rows, clustered (rows within `join` pt are one header), each grown to
+    the shading its titles are set on (a marking table's grey cells, ending within `join` of them) and the rules
+    framing it"""
     bands = []
     for b in sorted(lines.box(r) for r in rows):
         if bands and b[1] - bands[-1][1] <= join:
             bands[-1][1] = max(bands[-1][1], b[3])
+            bands[-1][2].append(b)
         else:
-            bands.append([b[1], b[3]])
-    return [(y0 - above, y1 + below) for y0, y1 in bands]
+            bands.append([b[1], b[3], [b]])
+    out = []
+    for y0, y1, boxes in bands:
+        lo, hi = y0 - above, y1 + below
+        for s in shades:
+            if s[1] >= y0 - join and s[3] <= y1 + join and any(centre_in(b, s) for b in boxes):
+                lo, hi = min(lo, s[1] - frame), max(hi, s[3] + frame)
+        out.append((lo, hi))
+    return out
 
 
 @kept("totals")

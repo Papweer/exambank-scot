@@ -7,7 +7,7 @@ import json, os
 import pytest
 from converter import symbols, names, lines, spec, checks
 from converter.page import _settle_case
-from converter.furniture import _segments
+from converter.furniture import _segments, _header_bands
 from converter import tables
 from common import COURSE_DIR
 
@@ -48,6 +48,13 @@ def test_rows_and_words():
 def test_segments_split_far_text():
     row = [glyph(c, 6 * i) for i, c in enumerate("[Turn")] + [glyph("–", 200), glyph("2", 206)]
     assert [lines.text(s) for s in _segments(row)] == ["[Turn", "–2"]
+
+
+def test_a_marking_tables_header_takes_its_shading_and_frame():
+    titles = [glyph(c, 6 * i, y=85.0) for i, c in enumerate("Max")]     # (box 78..87)
+    assert _header_bands([titles]) == [(74.0, 95.0)]
+    assert _header_bands([titles], [[-4.0, 68.6, 40.0, 102.7]]) == [(67.6, 103.7)]
+    assert _header_bands([titles], [[60.0, 68.6, 90.0, 102.7]]) == [(74.0, 95.0)]       # (shading beside it)
 
 
 def test_dashed_lines_make_no_table():
