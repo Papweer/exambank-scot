@@ -273,6 +273,7 @@ def _piece(side, src, piece, secs, sls, style, qnum=None, mcq=False):
             keep = {id(o) for o in (letters or {}).values()}
         objs, figs = figures.figures(objs, ds, pics, claimed, start=_fig_count[0], keep=keep)
         tables_d = {i for o in objs if o["t"] == "table" for i in o.get("_draw", [])}
+        rules = tables_d | ruled
         formula_d = {i for s in raw.get(k, []) for p in s["paras"] for r in p["runs"] if r.get("ph") for i in r["ph"]["drawings"]}
         under_d = _underline_rules(gs, ds) - tables_d - formula_d
         figure_d = [i for f in figs for i in f["_draw"]]
@@ -286,13 +287,13 @@ def _piece(side, src, piece, secs, sls, style, qnum=None, mcq=False):
             f["_src"] = {"doc": src, "page": page}
             own, (x0, y0, x1, y1) = set(f["_draw"]), f["_box"]
             ink = [r for i, d in ds if i in own for r in strokes(d)] if len(own) <= INK_MAX else []
-            if 0 < len(ink) <= INK_MAX:                                           # (from its frame's corner; a
+            if 0 < len(ink) <= INK_MAX:               # its strokes, from its frame's corner (a drawing of thousands:
                 f["_ink"] = [[R(r[0] - f["x"]), R(r[1] - f["y"]), R(r[2] - f["x"]), R(r[3] - f["y"])] for r in ink]
-                                                                                  # drawing of thousands: its box)
-                                                                                  # other objects' lines in its box:
-            f["_others"] = [d["r"] for i, d in ds if i not in own and d["r"][0] <= x1 + 1 and d["r"][2] >= x0 - 1
-                            and d["r"][1] <= y1 + 1 and d["r"][3] >= y0 - 1]     # (an underline, a formula's bar):
-                                                                                  # not drawn by the figure
+            f["_others"] = [d["r"] for i, d in ds if i not in own and i not in rules   # its box stands for them)
+                            and d["r"][0] <= x1 + 1 and d["r"][2] >= x0 - 1 and d["r"][1] <= y1 + 1 and d["r"][3] >= y0 - 1]
+                                                      # other objects' lines in its box (an underline, a formula's bar)
+                                                      # are drawn by them, not by the figure; a table's rules stay
+                                                      # (the scheme draws them in the same place)
             kind = "png" if len(f["_draw"]) > drawings.RASTER_AT else "svg"      # (a vast drawing is a picture)
             f["children"][0]["src"] = f"q/{_qid[0]}/{f['children'][0]['src']}.{kind}"
         for o, _, _ in walk(objs):

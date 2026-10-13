@@ -35,8 +35,9 @@ Problems found and left for later, so they are not forgotten. Remove an entry wh
   mark cut); revised 2014 P1 Q30 (a)(ii)'s mark lies outside its region. The ms index's row boundaries need fixing.
 - **Paper tables whose content leaves its cells (4).** Modern 2020 P2 Q14 (b), 2017 P2 Q12 (c), old 2012 P1 Q24, old
   2008 P1 Q15: a cell's text reaches past its cell's edge (as printed or by a mis-read column).
-- **A formula's line drawn twice inside a figure (revised 2013 P1 Q24).** A figure's file leaves out other objects'
-  lines in its box by redaction, but PyMuPDF keeps some paths (a filled-and-stroked line: the "/" of v/c in the stem's
-  diagram), which MathJax then draws again. Detected: the structure check reports the figure file's check
+- **A formula's curves or slash drawn twice inside a figure (7 questions).** A figure's file leaves out other objects'
+  lines in its box by redaction, but PyMuPDF keeps stroked paths: a label's brackets drawn as curves ("(θ)") or a
+  "/" stay in the figure while MathJax draws them again (modern 2015 P2 Q12, 2017 P2 Q10, 2019 P2 Q11, 2022 P2 Q11;
+  revised 2013 P1 Q24 and Q29, 2014 P1 Q32). Detected: the structure check reports the figure file's check
   (`"kept"`: other objects' lines left in it; `"lost"`: its own drawings removed with them). A fix would leave such
-  paths out of the SVG itself.
+  paths out of the SVG itself (matched by their boxes).
