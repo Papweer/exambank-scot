@@ -18,7 +18,7 @@ function setFace(st, run) {
   if (run.i) st.fontStyle = "italic";
 }
 function baselineOffset(run, sz, lineHeight) {
-  const key = `${face(run)}|${sz}`;
+  const key = `${face(run)}|${sz}|${lineHeight}`;           // (a scheme's line height differs from its paper's)
   if (!baselineCache.has(key)) {
     const probe = document.createElement("span");
     Object.assign(probe.style, { position: "absolute", left: "0", top: "0", visibility: "hidden", whiteSpace: "pre",

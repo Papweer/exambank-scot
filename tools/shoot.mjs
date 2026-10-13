@@ -18,7 +18,7 @@ for (let k = 0; k < job.ids.length; k += 20) {
   const ids = job.ids.slice(k, k + 20);
   await page.goto(`${job.base}/tools/devsite/pieces.html?compare=1&course=${job.course}&ids=${ids.join(",")}`);
   await page.waitForSelector("body[data-ready='1']", { timeout: 60000 });
-  for (const el of await page.$$(".piece")) {
+  for (const el of await page.$$(".piece[id]")) {           // (the pieces themselves, not a scheme row's cells)
     const id = await el.getAttribute("id");
     const box = await el.boundingBox();
     if (!box || box.width < 1 || box.height < 1) continue;      // an empty piece (nothing but a region of space)

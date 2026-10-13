@@ -22,16 +22,19 @@
 import { loadMetrics } from "/site/js/core/fontmetrics.js";
 import { renderPiece } from "/site/js/core/piece.js";
 import { addMaths } from "/site/js/core/maths.js";
+import { renderScheme } from "/site/js/core/scheme.js";
 const q = new URLSearchParams(location.search);
 const course = q.get("course") || "higher-physics";
 const ids = (q.get("ids") || "").split(",").filter(Boolean);
 if (q.get("compare")) document.body.classList.add("compare");
 await loadMetrics("/site/fonts/sqa-font-metrics.json");
 for (const face of ["normal", "bold"]) for (const style of ["normal", "italic"]) await document.fonts.load(`${style} ${face} 11px "sqa-font"`);
+const schemes = [];
 for (const id of ids) {
   const data = await (await fetch(`/courses/${course}/review/site/q/${id}.json`)).json();
   addMaths(data.maths);
-  for (const [side, key, style] of [["paper", "pieces", data.style], ["ms", "ms", data.ms_style]]) {
+  schemes.push(data);                                   // (drawn after every piece: a table's fractional height
+  for (const [side, key, style] of [["paper", "pieces", data.style]]) {   // would put the pieces off the pixel grid)
     for (const [name, piece] of Object.entries(data[key] || {})) {
       const block = document.createElement("div");
       block.className = "block";
@@ -44,6 +47,15 @@ for (const id of ids) {
       document.body.appendChild(block);
     }
   }
+}
+for (const data of schemes) {                           // the schemes: one table each (their rows have no frame)
+  const scheme = renderScheme(data, { fill: true, base: `/courses/${course}/review/site/` });
+  if (!scheme) continue;
+  const block = document.createElement("div");
+  block.className = "block";
+  block.innerHTML = `<h2>${data.id} ms</h2>`;
+  block.appendChild(scheme);
+  document.body.appendChild(block);
 }
 await document.fonts.ready;
 document.body.dataset.ready = "1";

@@ -226,6 +226,7 @@ def line_baseline(line):
     return baseline(base or line)
 
 
+BINDS = set("+−=×÷±→←≈")   # a line is never cut just after one of these
 UNIFORM = 0.06         # em: word spaces this close to each other are one stretched (justified) space
 UNIFORM_MAX = 1.0      # em: no justified line stretches its spaces wider than this
 
@@ -251,10 +252,17 @@ def chunks(line, widest, vrules=(), space=None):
     """a line cut where its glyphs leave a gap wider than `widest` em (the document's widest word space, measured from
     the end of one printed glyph to the start of the next, so a space followed by a tab's jump cuts too) or a vertical
     rule [x0, y0, x1, y1] stands between them. A line whose spaces are all alike (three or more) is justified text
-    stretched further than usual, and keeps them up to UNIFORM_MAX em."""
+    stretched further than usual, and keeps them up to UNIFORM_MAX em (any width when the line is words)."""
     gaps = _space_gaps(line)
+    printed = [g["c"] for g in line if not g["c"].isspace()]
+    prose = len(printed) >= 12 and sum(c.isalpha() for c in printed) >= 0.6 * len(printed)
     if len(gaps) >= 3 and max(gaps) - min(gaps) <= UNIFORM and max(gaps) <= UNIFORM_MAX:
         widest = max(widest, max(gaps) + UNIFORM / 2)
+    elif prose and len(gaps) >= 3:                        # a justified line of words is one line however far it is
+        med = statistics.median(gaps)                     # stretched, its sentence ends a little wider (a row of
+        alike = sum(abs(x - med) <= UNIFORM for x in gaps)   # numbers, a scale's, is not prose)
+        if alike >= 0.6 * len(gaps) and max(gaps) <= 2 * med + UNIFORM:
+            widest = max(widest, max(gaps) + UNIFORM / 2)
     out, cur, end = [], [], None
     for g in line:
         if g["c"].isspace():
@@ -264,6 +272,9 @@ def chunks(line, widest, vrules=(), space=None):
         a, e = along(g)
         if cur and end is not None:
             cut = a - end > widest * g["sz"]
+            last = next((h for h in reversed(cur) if not h["c"].isspace()), None)
+            if cut and last is not None and last["c"] in BINDS and a - end <= 1.0 * g["sz"]:
+                cut = False                               # (an operator binds what follows it: "… + energy")
             if not cut and space is not None and (space + TAB[0]) * g["sz"] < a - end <= (space + TAB[1]) * g["sz"] \
                     and LABEL.match(text([h for h in cur if not h["c"].isspace()])):
                 cut = True                                # a label and a tab: the text after it is its own chunk

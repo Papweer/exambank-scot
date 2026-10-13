@@ -234,18 +234,20 @@ def _room(o, obstacles, at, right, rules=()):
     return min(stops + [right + ox]) - b[0] - 2.0
 
 
-def _labels(group, style, k, report):
-    """a figure's labels: at the scaled size, set smaller when wider than printed; anchored to their column's side"""
+def _labels(group, style, k, report, old_style):
+    """a figure's labels: at the scaled size, set smaller when wider than printed; anchored to their column's side
+    (widths are what each label printed, not its box, which may run on past its text)"""
     texts = [c for c in group["children"] if c["t"] == "text"]
+    printed = {id(c): min(c.get("w", 0.0), _extent(c, old_style)) for c in texts}
     for c in texts:
         _scale_runs(c, k)
-        w0 = c.get("w", 0.0)
+        w0 = printed[id(c)]
         w1 = max((p["x"] + p["width"] for p in layout.place_runs(c, style)), default=0.0)
         if w1 > w0 + 0.25 and w1 > 0:                     # the printed width kept: every run a little smaller
             _shrink(c, style, w0, w1)
             report["shrunk"].append(c.get("id"))
             w1 = max((p["x"] + p["width"] for p in layout.place_runs(c, style)), default=0.0)
-        right = [d for d in texts if d is not c and abs((d["x"] + d.get("w", 0)) - (c["x"] + w0)) <= ALIGN_TOL]
+        right = [d for d in texts if d is not c and abs((d["x"] + printed[id(d)]) - (c["x"] + w0)) <= ALIGN_TOL]
         left = [d for d in texts if d is not c and abs(d["x"] - c["x"]) <= ALIGN_TOL]
         if right and not left:
             c["x"] = round(c["x"] + w0 - w1, 2)
@@ -343,7 +345,7 @@ def _piece(piece, old_style, style, k, report):
             heights[id(o)] = _table(o, old_style, style, k, report, obstacles, at)
         elif o["t"] == "group":
             if o.get("role") == "figure":
-                _labels(o, style, k, report)
+                _labels(o, style, k, report, old_style)
             else:
                 for c in o["children"]:
                     if c["t"] == "text":

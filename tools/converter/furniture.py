@@ -98,9 +98,10 @@ def furniture(src):
                 reason = "footer"
             elif any(p.search(c) for p in FIXED):
                 reason = "fixed phrase"
-            elif c.endswith("]") and prev is not None and prev[0] == "fixed phrase" and prev[1].startswith("[") \
+            elif c.endswith(("]", ")", ").")) and prev is not None and prev[0] == "fixed phrase" \
+                    and prev[1][:1] in "[(" and not prev[1].rstrip(".").endswith(("]", ")")) \
                     and b[1] - prev[2] < 2 * row[0]["sz"]:
-                reason = "fixed phrase"                   # the second line of a bracketed phrase
+                reason = "fixed phrase"                   # the second line of a bracketed phrase ("… Page 36).")
             elif seen_rows[_row_key(row)] >= REPEATS and _in_bands(b, pg):
                 reason = "repeated"
             elif b[1] < BANDS[0] * pg["h"] and seen_top[_compact(lines.text(row))] >= REPEATS and len(c) >= 6:
