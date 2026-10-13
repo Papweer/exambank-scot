@@ -15,8 +15,9 @@ from collections import Counter
 import catalogue
 from converter import layout
 from converter.page import pages
-from converter.furniture import slots
-from converter.profile import profile, text as text_profile
+from converter.slots import slots
+from converter.profile import profile
+from converter.textprofile import text_profile
 from converter.sections import sections, style_of, fit, piece_items
 from converter import tables, options, figures, drawings, reset, scheme
 from converter import runs as runs_mod

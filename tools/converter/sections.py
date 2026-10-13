@@ -16,8 +16,10 @@ into the piece's frame. Each section keeps `_lines` (its chunks' glyphs and meas
 import math, re, statistics
 from converter import lines, layout
 from converter.page import by_height, band
-from converter.furniture import furniture, slots
-from converter.profile import profile, text as text_profile
+from converter.furniture import furniture
+from converter.slots import slots
+from converter.profile import profile
+from converter.textprofile import text_profile
 from converter.faces import family
 from converter.maths import formulas
 from converter.runs import runs as make_runs, UNDER_MIN

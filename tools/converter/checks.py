@@ -12,7 +12,8 @@ import catalogue
 from common import load_index
 from converter import lines
 from converter.page import pages
-from converter.furniture import furniture, slots, totals
+from converter.furniture import furniture, totals
+from converter.slots import slots
 from converter import layout as model
 from converter.geometry import centre, point_in
 
