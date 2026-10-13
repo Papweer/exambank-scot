@@ -9,7 +9,9 @@ text (its regions); a question without parts is one `stem` piece. Marking pieces
 keyed by its part (which may be a parent: old Higher 2015 Q26's row belongs to (b)(ii)); a question without parts
 takes its row from the scheme index (`q`). Labels go to the piece whose regions hold them (a parent without regions
 prints its label on its first child's line). Bands of the question's segments that no region covers go to the piece
-running on from the page before (see _fill_gaps).
+running on from the page before (see _fill_gaps). The scheme's boundaries keep to its table's rules: between two
+questions (_ms_bounds) and two rows (_snap_rows), a boundary moves up to the rule above a first line that stands higher
+than the index put it, and a boundary with no rule near it moves up above a line it would cut.
 """
 import glob, hashlib, os
 from converter.geometry import centre_in
@@ -93,7 +95,7 @@ def spec(qid):
         out["pieces"] = [{"key": "stem", "regions": entry["segments"], "labels": []}]
         return out
     out["type"] = "written"
-    out["ms_segments"] = next((x["segments"] for x in msi["written"] if x["q"] == q), [])
+    out["ms_segments"] = _ms_bounds(paper).get(q, [])
     pidx = load_parts_index(paper).get(f"{part}_{q}") or {"stem": [], "parts": [], "ms": {}, "ms_lab": {}}
     out["parts"] = [{"label": p["label"], "parent": p["parent"]} for p in pidx["parts"]]
     if not pidx["parts"]:
@@ -106,7 +108,10 @@ def spec(qid):
     _attach(pieces, [{"part": p["label"], "page": p["lab"]["page"], "box": p["lab"]["rect"], "text": p["lab"]["text"]}
                      for p in pidx["parts"] if p.get("lab")])
     out["pieces"] = _fill_gaps(pieces, entry["segments"])
-    ms_pieces = [{"key": label, "regions": list(regions), "labels": []} for label, regions in pidx["ms"].items() if regions]
+    moved = {sg["page"]: sg["rect"][3] for sg, was in zip(out["ms_segments"], next(
+        (x["segments"] for x in msi["written"] if x["q"] == q), [])) if sg["rect"][3] < was["rect"][3]}
+    ms_pieces = [{"key": label, "regions": _within(regions, moved), "labels": []}
+                 for label, regions in pidx["ms"].items() if regions]
     _attach(ms_pieces, [{"part": label, "page": lab["page"], "box": lab["rect"], "text": lab["text"]}
                         for label, lab in (pidx.get("ms_lab") or {}).items() if lab])
     out["ms_pieces"] = _snap_rows(_fill_gaps(ms_pieces, out["ms_segments"], lead_key="q"), out["ms"])
@@ -114,6 +119,44 @@ def spec(qid):
 
 
 SNAP = 40.0          # pt: a marking row's boundary moves up to a table rule at most this far above it
+FRAME = 6.0          # pt: the rule opening the table may lie this far above the band before a question's first part
+CUT = 1.5            # pt: a glyph reaching this far across a boundary both ways is a line it cuts
+
+
+_bounds = {}
+
+
+def _ms_bounds(paper):
+    """each written question's marking segments (the scheme index's), the boundary between two questions on one page
+    moved up to the table's rule above the later one when text starts between them (its first line set higher than
+    the line its number is on: a fraction's numerator) -> {q: [segment]} (copies: the index's are shared)"""
+    if paper not in _bounds:
+        segs = {x["q"]: [{**sg, "rect": list(sg["rect"])} for sg in x["segments"]] for x in load_ms_index(paper)["written"]}
+        ms = ms_of(paper)
+        if ms:
+            from converter.page import pages
+            order = sorted(((sg["page"], sg["rect"][1], q, sg) for q, ss in segs.items() for sg in ss), key=lambda t: t[:2])
+            for (pa, _, qa, a), (pb, _, qb, b) in zip(order, order[1:]):
+                if pa != pb or qa == qb or a["rect"][3] < b["rect"][1] - 1.0:
+                    continue
+                pg, y_b = pages(ms)[pb], b["rect"][1]
+                y = max((y for y in _row_rules(pg) if max(y_b - SNAP, a["rect"][1] + 2.0) < y < y_b), default=None)
+                if y is not None and any(y < g["bb"][1] < y_b for g in pg["glyphs"] if not g["c"].isspace()):
+                    a["rect"][3] = b["rect"][1] = round(y - 2.0, 2)
+        _bounds[paper] = segs
+    return {q: [{**sg, "rect": list(sg["rect"])} for sg in ss] for q, ss in _bounds[paper].items()}
+
+
+def _within(regions, moved):
+    """regions cut at a question's bottom moved up ({page: y}: the next question's first line stood higher)"""
+    out = []
+    for r in regions:
+        y = moved.get(r["page"])
+        if y is None or r["rect"][3] <= y:
+            out.append(r)
+        elif r["rect"][1] < y:
+            out.append({**r, "rect": [r["rect"][0], r["rect"][1], r["rect"][2], y]})
+    return out
 
 
 ROW_RULE = 0.4       # a row's rule spans this share of the page or more
@@ -167,13 +210,20 @@ def _snap_rows(pieces, ms):
             below = label[1] + label[3] if label else y_b * 2 + 4.0      # (twice the label's centre)
             if any(y_b - 2.0 <= y and 2 * y <= below for y in ys):
                 continue                                  # (a rule on the boundary or above the label: as ruled)
-            rules = [y for y in ys if max(y_b - SNAP, r1["rect"][1] + 2.0) < y < y_b]
-            y = max(rules, default=None)                  # the rule just above: the rows' border (a rule higher up
-            if y is not None and any(y < g["bb"][1] < y_b  # holds the upper row's own lines below it)
-                                     for g in pg["glyphs"] if not g["c"].isspace()):   # (text starting between)
-                y = round(y - 2.0, 2)                     # (just above it: the rule is the lower row's top border)
-                r1["rect"] = [r1["rect"][0], r1["rect"][1], r1["rect"][2], y]
-                r2["rect"] = [r2["rect"][0], y, r2["rect"][2], r2["rect"][3]]
+            low = r1["rect"][1] - FRAME if p1["key"] == "q" else r1["rect"][1] + 2.0   # (the band before the first
+            y = max((y for y in ys if max(y_b - SNAP, low) < y < y_b), default=None)   # part: the rule opening the
+            glyphs = [g for g in pg["glyphs"] if not g["c"].isspace()]                  # table counts)
+            new = None
+            if y is not None and any(y < g["bb"][1] < y_b for g in glyphs):   # the rule just above: the rows' border
+                new = max(round(y - 2.0, 2), r1["rect"][1])   # (a rule higher up holds the upper row's own lines);
+            elif y is None:                                   # just above it, the lower row's top border
+                cut = [g["bb"][1] for g in glyphs if g["bb"][1] < y_b - CUT and g["bb"][3] > y_b + CUT
+                       and r2["rect"][0] <= (g["bb"][0] + g["bb"][2]) / 2 <= r2["rect"][2]]
+                if cut and min(cut) - 1.0 > r1["rect"][1] + 2.0:
+                    new = round(min(cut) - 1.0, 2)            # no rule to keep to: above a line it would cut
+            if new is not None:
+                r1["rect"] = [r1["rect"][0], r1["rect"][1], r1["rect"][2], new]
+                r2["rect"] = [r2["rect"][0], new, r2["rect"][2], r2["rect"][3]]
     return pieces
     from converter.page import pages
     pgs = pages(ms)

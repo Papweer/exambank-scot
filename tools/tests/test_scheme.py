@@ -25,3 +25,30 @@ def test_a_row_rule_drawn_column_by_column_is_one_rule():
     h = lambda x0, x1, y: {"k": "h", "r": [x0, y - 0.25, x1, y + 0.25]}
     page = {"w": 595.0, "drawings": [h(108.0, 277.0, 399.4), h(306.0, 495.0, 399.4), h(100.0, 200.0, 500.0)]}
     assert spec._row_rules(page) == [399.4]
+
+
+def _rows(monkeypatch, page, *rows):
+    import converter.page
+    monkeypatch.setattr(converter.page, "pages", lambda ms: [page])
+    pieces = [{"key": k, "regions": [{"page": 0, "rect": [0.0, y0, 595.0, y1]}], "labels": labels} for k, y0, y1, labels in rows]
+    return [p["regions"][0]["rect"][1::2] for p in spec._snap_rows(pieces, "ms")]
+
+
+def test_the_band_before_the_first_part_gives_it_the_lines_under_the_tables_rule(monkeypatch):
+    page = {"w": 595.0, "drawings": [{"k": "h", "r": [20.0, 113.0, 575.0, 113.6]}],
+            "glyphs": [{"c": "2", "bb": [30.0, 120.0, 36.0, 132.0]}]}             # (its first line, above its label)
+    label = [{"page": 0, "box": [60.0, 139.2, 70.0, 151.4]}]
+    assert _rows(monkeypatch, page, ("q", 117.6, 136.2, []), ("a.i", 136.2, 226.0, label)) == [[117.6, 117.6],
+                                                                                              [117.6, 226.0]]
+
+
+def test_a_boundary_with_no_rule_near_moves_above_a_line_it_cuts(monkeypatch):
+    page = {"w": 595.0, "drawings": [], "glyphs": [{"c": "2", "bb": [100.0, 206.0, 106.0, 218.0]}]}
+    assert _rows(monkeypatch, page, ("a.i.A", 100.0, 208.8, []), ("a.i.B", 208.8, 260.0, [])) == [[100.0, 205.0],
+                                                                                                  [205.0, 260.0]]
+
+
+def test_a_row_is_cut_where_its_question_now_ends():
+    r = lambda y0, y1: {"page": 11, "rect": [0.0, y0, 595.0, y1]}
+    assert spec._within([r(59.8, 125.8), r(130.0, 140.0), {**r(59.8, 125.8), "page": 10}], {11: 102.7}) == \
+        [r(59.8, 102.7), {**r(59.8, 125.8), "page": 10}]
