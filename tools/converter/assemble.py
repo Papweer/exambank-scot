@@ -367,7 +367,7 @@ def question(qid, resetting=True, sp=None, secs=None):
                                         sp["type"] == "mcq")
         if sp["type"] == "mcq" and side == "paper" and "stem" in out[key]:
             stem = out[key]["stem"]
-            stem["objects"], out["_options"] = options.options(stem["objects"], sp["answer"])
+            stem["objects"], out["_options"] = options.options(stem["objects"])
     n = 0
     def number(objs):
         nonlocal n

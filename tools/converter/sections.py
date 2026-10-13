@@ -13,9 +13,9 @@ stretched spaces is justified.
 Milestone 2 keeps sections in page coordinates (x, y of the section's box on its page; `page`); assembly moves them
 into the piece's frame. Each section keeps `_lines` (its chunks' glyphs and measured positions) for the checks.
 """
-import bisect, math, re, statistics
+import math, re, statistics
 from converter import lines, layout
-from converter.page import pages
+from converter.page import by_height, band
 from converter.furniture import furniture, slots
 from converter.profile import profile, text as text_profile
 from converter.faces import family
@@ -39,29 +39,6 @@ MARKLIKE = re.compile(r"^\(?[0-9½¼¾]{1,3}\)?[•●+]?$")   # a mark beside a
                                                           # alone in its column (a scheme's paragraph continues past it)
 
 
-_by_y = {}
-
-
-def _page_by_y(src, page):
-    """a page's glyphs and drawings by the height of their centres: ([centre y], [(centre y, index, item)]) each, made
-    once a process (a region takes the items in its band, not every item of the page)"""
-    if (src, page) not in _by_y:
-        pg = pages(src)[page]
-        out = []
-        for items, box in ((pg["glyphs"], "bb"), (pg["drawings"], "r")):
-            placed = sorted((((it[box][1] + it[box][3]) / 2, k, it) for k, it in enumerate(items)), key=lambda t: (t[0], t[1]))
-            out.append(([t[0] for t in placed], placed))
-        _by_y[(src, page)] = out
-    return _by_y[(src, page)]
-
-
-def _band(index, rect, pad):
-    """the items whose centres can lie in rect (grown by pad), in page order: (index, item)"""
-    ys, placed = index
-    lo, hi = bisect.bisect_left(ys, rect[1] - pad - 1e-6), bisect.bisect_right(ys, rect[3] + pad + 1e-6)
-    return sorted(((k, it) for _, k, it in placed[lo:hi]), key=lambda t: t[0])
-
-
 _items = [None, {}]   # (the spec, {(side, piece key): items}): asked for by sections() and assembly, made once
 
 
@@ -83,10 +60,10 @@ def _piece_items(spec, side, piece):
     out = []
     for r in piece["regions"]:
         f = fu[r["page"]]
-        by_glyph, by_drawing = _page_by_y(src, r["page"])
-        gs = [g for _, g in _band(by_glyph, r["rect"], 1.5) if _centre_in(g["bb"], r["rect"], 1.5) and g["n"] not in f["glyphs"]
+        by_glyph, by_drawing = by_height(src, r["page"])
+        gs = [g for _, g in band(by_glyph, r["rect"], 1.5) if _centre_in(g["bb"], r["rect"], 1.5) and g["n"] not in f["glyphs"]
               and (r["page"], g["n"]) not in sl and not (g["c"].isspace() and not _centre_in(g["bb"], r["rect"]))]
-        ds = [(i, d) for i, d in _band(by_drawing, r["rect"], 1.5) if _centre_in(d["r"], r["rect"], 1.5) and i not in f["drawings"]]
+        ds = [(i, d) for i, d in band(by_drawing, r["rect"], 1.5) if _centre_in(d["r"], r["rect"], 1.5) and i not in f["drawings"]]
         out.append((r["page"], r["rect"], gs, ds))
     return out
 
@@ -110,7 +87,7 @@ def _line_records(src, page, rect, gs, ds):
     size = prof["body"]["size"] or 11.0
     from converter import tables as tables_mod                # a table's rules are its own, never a fraction's
     taken = {i for g in tables_mod.grids(ds, rect, words=[g["bb"] for g in gs if not g["c"].isspace()]) for i in g["drawings"]}
-    glyphs, found = formulas(gs, [(i, d) for i, d in ds if i not in taken], body, tp["widest"], size,
+    glyphs, _ = formulas(gs, [(i, d) for i, d in ds if i not in taken], body, tp["widest"], size,
                              has_char=layout.has_char, where=(src, page))
     vrules = [d["r"] for _, d in ds if d["k"] == "v"]
     hrules = [d["r"] for _, d in ds if d["k"] == "h" and d["r"][2] - d["r"][0] >= UNDER_MIN]   # (underlines)
@@ -127,9 +104,7 @@ def _line_records(src, page, rect, gs, ds):
         base = lines.line_baseline(ln)
         for c in cs:
             printed = [g for g in c if not g["c"].isspace()]
-            gaps = [x for x in lines._space_gaps(c) if not any(abs(x - w) <= 0.02 for w in ctx["spaces"].values())]
-            rs = make_runs(c, {**ctx, "justified": len(gaps) >= 2 and max(gaps) - min(gaps) <= lines.UNIFORM
-                                                    and min(gaps) > tp["space"] + 0.02})
+            rs = make_runs(c, ctx)
             if not rs:
                 continue
             x1 = max(lines.along(g)[1] for g in printed)
@@ -143,7 +118,7 @@ def _line_records(src, page, rect, gs, ds):
                          "x0": lines.along(printed[0])[0], "x1": max(lines.along(g)[1] for g in printed),
                          "dir": tuple(printed[0]["dir"]), "page": page,
                          "top": min(g["bb"][1] for g in printed), "bottom": max(g["bb"][3] for g in printed)})
-    return _hanging(recs, vrules), found
+    return _hanging(recs, vrules)
 
 
 def _hanging(recs, vrules=()):
@@ -320,7 +295,7 @@ def sections(spec):
         for p in pieces:
             secs = []
             for k, (page, rect, gs, ds) in enumerate(piece_items(spec, side, p)):
-                recs, _ = _line_records(src, page, rect, gs, ds)
+                recs = _line_records(src, page, rect, gs, ds)
                 right = tp["right"].get(page % 2) if side == "paper" else None
                 for sec in _build(recs, ds, style, right):
                     sec["region"] = k

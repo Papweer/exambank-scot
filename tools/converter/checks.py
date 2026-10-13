@@ -6,7 +6,7 @@
   drawing spread over two pieces), unnamed glyphs, totals that differ from the question's marks, and content on the
   question's pages that lies in no question at all (an index error).
 """
-import json, os, re, statistics
+import re, statistics
 from collections import Counter
 import catalogue
 from common import load_index
@@ -159,7 +159,7 @@ def _word_widths(rec, style, own):
     gaps), the model with the line's own tracking (re-setting drops it); condensed: its letters overlap (MathType sets
     numbers in the text font at its own, tighter widths)"""
     track = _tracking(rec, own)
-    out, word, runs_of = [], [], []
+    out, word = [], []
     def close():
         printed = [(g, r) for g, r in word if g is not None]
         if printed:
@@ -336,7 +336,7 @@ def maths(spec, secs=None):
     return rep
 
 
-def structure(spec, q=None, with_files=True):
+def structure(spec, q=None):
     """the question's structure as assembled (docs/converter_plan.md, "Checks": Structure): options (five, keys A-E,
     the answer among them), tables (each cell's content inside its cell), slots (a number, a label for every printed
     part label, marks for every leaf part on the paper and in the scheme), parts (a piece for every part that prints
@@ -360,10 +360,8 @@ def structure(spec, q=None, with_files=True):
                     slots_of[side].append((name, o))
                 if o["t"] == "table":
                     cx = [sum(o["cols"][:c]) for c in range(len(o["cols"]) + 1)]
-                    cy = [sum(o["rows"][:r]) for r in range(len(o["rows"]) + 1)]
                     for cell in o["cells"]:
                         w = cx[cell["c"] + cell.get("cs", 1)] - cx[cell["c"]]
-                        h = cy[cell["r"] + cell.get("rs", 1)] - cy[cell["r"]]
                         for ch in cell["children"]:
                             if ch["x"] < -2 or ch["y"] < -3 or ch["x"] + ch.get("w", 0) > w + 2:
                                 bad.append(f"table in {side} {name}: {ch['id']} leaves its cell")
@@ -376,7 +374,7 @@ def structure(spec, q=None, with_files=True):
                 if d["twice"]:
                     bad.append(f"drawings in {side} {name}: {len(d['twice'])} assigned twice")
             for o, _, _ in assemble.objects(piece):
-                if o["t"] == "group" and o.get("role") == "figure" and with_files:
+                if o["t"] == "group" and o.get("role") == "figure":
                     _, check = drawings_mod.figure_file(o)     # (the file exported)
                     if not check["ok"]:
                         bad.append(f"figure in {side} {name}: drawing file {check}")

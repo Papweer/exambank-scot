@@ -14,9 +14,8 @@ failed); the answer is kept only if MathJax compiles it, it holds the text layer
 formula has characters drawn as outlines) and its ink has as many separate marks as the original's (within one).
 A second try gets the reason the first failed. Model: CONVERT_MODEL, default claude-opus-5-5.
 """
-import base64, json, os, re, ssl, time, urllib.error, urllib.request
+import base64, json, os, ssl, time, urllib.error, urllib.request
 from collections import Counter
-import numpy as np
 import pymupdf
 from common import COURSE_DIR, ROOT, pdf_path
 
@@ -151,11 +150,9 @@ def _marks_of_pix(pix):
     return components(_gray(pix) < MARK_INK)
 
 
-def _svg_marks(svg, size):
+def _svg_marks(svg):
     """the separate marks of a typeset formula, drawn at the comparison's scale"""
-    doc = pymupdf.open(stream=svg.encode(), filetype="svg")
-    page = doc[0]
-    w_pt = float(page.rect.width)
+    page = pymupdf.open(stream=svg.encode(), filetype="svg")[0]
     pix = page.get_pixmap(matrix=pymupdf.Matrix(SCALE, SCALE), alpha=False)
     return _marks_of_pix(pix)
 
@@ -178,7 +175,7 @@ def verify(tex, f, original_marks):
     elif got != want:
         return False, "characters differ: missing " + "".join((want - got).elements()) + ", extra " + "".join((got - want).elements())
     svg = r["svg"].replace("currentColor", "#000")
-    marks = _svg_marks(svg, f["size"])
+    marks = _svg_marks(svg)
     if abs(marks - original_marks) > 1:
         return False, f"{marks} separate marks against the original's {original_marks}"
     return True, None
@@ -209,7 +206,6 @@ def failing(ids):
                                 continue
                             t, _ = texmod.latex(ph, pages(src)[sec["page"]], size)
                             why = bad.get((side, key, t))
-                            k = key_of(src, sec["page"], ph)
                             if why is None or _find(_store(), src, sec["page"], ph) or _find(_by_hand(), src, sec["page"], ph):
                                 continue
                             out.append({"qid": qid, "src": src, "page": sec["page"], "box": ph["box"], "tex": t,

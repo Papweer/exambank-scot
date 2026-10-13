@@ -118,7 +118,7 @@ def _apart(row):
         a, e = along(g)
         if cur and a - end > APART * g["sz"]:
             out.append(cur); cur = []
-        cur.append(g); end = e if not cur[:-1] else max(end, e)
+        cur.append(g); end = e if len(cur) == 1 else max(end, e)
     if cur:
         out.append(cur)
     return out
@@ -177,7 +177,7 @@ RAISED = (0.15, 0.4)   # em: a decimal point printed as a full stop raised this 
 def _raised_points(segs):
     """a full stop set alone on a raised baseline between two digits of a row is that row's decimal point "·" (the
     Imprint papers raise a full stop instead of using a middle dot)"""
-    out, moved = [], set()
+    moved = set()
     for k, sg in enumerate(segs):
         if len(sg) != 1 or sg[0]["c"] != ".":
             continue
@@ -300,7 +300,7 @@ def chunks(line, widest, vrules=(), space=None):
                     cur.pop()
                 out.append(cur); cur = []
         cur.append(g)
-        end = e if end is None or not cur[:-1] else max(end, e)
+        end = e if end is None or len(cur) == 1 else max(end, e)
     while cur and cur[-1]["c"].isspace():
         cur.pop()
     if cur:

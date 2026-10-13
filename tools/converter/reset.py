@@ -372,7 +372,7 @@ def _was(objs, old_style):
 LEVEL = 2.0          # pt: a text whose top is this close to a line's top of the text on its left stands on that line
 
 
-def _slot_lines(objs, old_style):
+def _slot_lines(objs):
     """what goes with a line of a text beside it: each slot (its text: the nearest whose box holds it), and each text
     level with a line of a text on its left (marks and notes columns) -> {id: (that text, the printed line; -1: the
     last line, which stays the last)}"""
@@ -389,11 +389,11 @@ def _slot_lines(objs, old_style):
             t = min(owner, key=lambda t: min(abs(_box(t)[0] - sb[2]), abs(_box(t)[2] - sb[0])))
         else:
             left = [t for t in texts if t is not s and _box(t)[2] <= sb[0] + 1.0
-                    and any(abs(_box(t)[1] + top - sb[1]) <= LEVEL for top in _lines_top_old(t, old_style))]
+                    and any(abs(_box(t)[1] + top - sb[1]) <= LEVEL for top in _lines_top_old(t))]
             if not left:
                 continue
             t = max(left, key=lambda t: _box(t)[2])
-        tops = _lines_top_old(t, old_style)
+        tops = _lines_top_old(t)
         rel = sb[1] - _box(t)[1]
         line = max((n for n, top in enumerate(tops) if top <= rel + 2.0), default=0)
         last = line == len(tops) - 1 and len(tops) > 1  # (a multi-line text's last line stays its last)
@@ -407,7 +407,7 @@ _OLDW = {}           # a text's printed line extent (id -> pt), before re-settin
 _STEP = {}           # a text's printed line pitch (id -> pt): what one set smaller keeps
 
 
-def _lines_top_old(t, old_style):
+def _lines_top_old(t):
     return _OLD.get(id(t)) or [0.0]
 
 
@@ -419,7 +419,7 @@ def _piece(piece, old_style, style, k, report):
             _OLD[id(o)] = _lines_top(o, old_style)
             _OLDW[id(o)] = _extent(o, old_style)
             _STEP[id(o)] = _step(o, old_style)
-    slots_of = _slot_lines(objs, old_style)
+    slots_of = _slot_lines(objs)
     heights, was = {}, _was(objs, old_style)
     for o in objs:
         b = _box(o)
@@ -455,7 +455,7 @@ def _table(t, old_style, style, k, report, obstacles, at):
             if o["t"] == "text":
                 _OLD[id(o)] = _lines_top(o, old_style)
                 _STEP[id(o)] = _step(o, old_style)
-        slots_of = _slot_lines(kids, old_style)
+        slots_of = _slot_lines(kids)
         heights, was = {}, _was(kids, old_style)
         for o in kids:
             b = _box(o)
@@ -484,12 +484,12 @@ def _extent(o, style):
     return max((p["x"] + p["width"] for p in layout.place_runs(o, style)), default=0.0)
 
 
-def _overlaps(objs, heights, report, style=None, was=None):
+def _overlaps(objs, heights, report, style, was):
     """objects overlapping after re-setting that did not before, each measured by what it prints (a text's depth as
     the model sets it in the printed style, as compaction keeps it: was)"""
     def printed(o):
         b = _box(o)
-        bottom = max(b[3], (was or {}).get(id(o), b[3]))
+        bottom = max(b[3], was.get(id(o), b[3]))
         return [b[0], b[1], b[0] + min(b[2] - b[0], _OLDW.get(id(o), b[2] - b[0])), bottom] if o["t"] == "text" else b
     boxes = []
     for o in objs:
@@ -498,8 +498,7 @@ def _overlaps(objs, heights, report, style=None, was=None):
             boxes += [(o, [f[0] + r[0], f[1] + r[1], f[0] + r[2], f[1] + r[3]],
                        [o["x"] + r[0], o["y"] + r[1], o["x"] + r[2], o["y"] + r[3]]) for r in o["_ink"]]
         else:
-            boxes.append((o, printed(o), [o["x"], o["y"], o["x"] + (_extent(o, style) if style else o.get("w", 0.0)),
-                                          o["y"] + heights[id(o)]]))
+            boxes.append((o, printed(o), [o["x"], o["y"], o["x"] + _extent(o, style), o["y"] + heights[id(o)]]))
     depth = lambda a, b: max(0.0, min(a[3], b[3]) - max(a[1], b[1])) if a[0] < b[2] and b[0] < a[2] else 0.0
     hit = lambda a, b, t: a[0] < b[2] - t and b[0] < a[2] - t and a[1] < b[3] - t and b[1] < a[3] - t   # (printed contact
                                                                           # counts as before; after needs 1 pt more)

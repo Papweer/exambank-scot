@@ -232,7 +232,6 @@ def _on_rising_diagonal(d, tol=1.0):
     if not pts:
         return False
     length = ((x1 - x0) ** 2 + (y1 - y0) ** 2) ** 0.5
-    dist = lambda p: abs((x1 - x0) * (y0 - p[1]) - (x0 - p[0]) * (y1 - y0)) / length     # to the line (x0, y1)-(x1, y0)
     return all(abs((y1 - y0) * (p[0] - x0) + (x1 - x0) * (p[1] - y1)) / length <= tol for p in pts)
 
 
@@ -446,9 +445,7 @@ def _kind(g, body, seeds, has_char):
         return "seed" if g["i"] or family(g["f"]) in MATHS_ONLY else "maths"
     if r == "symbol":
         return "seed" if g["c"] in PIECES or not has_char(g["c"]) else "between"
-    if id(g) in seeds:
-        return "seed"
-    if g["c"].isspace() or g["c"].isdigit() or g["c"] in OPERATORS:
+    if g["c"].isdigit() or g["c"] in OPERATORS:
         return "between"
     return None
 
@@ -485,7 +482,7 @@ def formulas(glyphs, drawings, body, widest, size, has_char=lambda c: True, wher
             if kinds[i] not in ("seed", "maths"):
                 out.append(ln[i]); i += 1
                 continue
-            j, last = i, i                                       # grow over formula glyphs and what lies between them;
+            last = i                                             # grow over formula glyphs and what lies between them;
             k, spaced = i + 1, False                             # digits, operators and brackets set against it with
             while k < len(ln):                                   # no space glyph between are MathType's too
                 g = ln[k]

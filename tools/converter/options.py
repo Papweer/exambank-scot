@@ -1,6 +1,6 @@
 """Multiple-choice options -> option groups or a table's row keys (docs/converter_plan.md, stage 6).
 
-  options(objects, answer) -> (objects, report): a multiple-choice piece's objects with its options made groups
+  options(objects) -> (objects, report): a multiple-choice piece's objects with its options made groups
   (role "option", key A-E: a key slot where the letter was, and everything set after it up to the next option) or,
   when the letters label a table's rows ("which row is correct?", the letters beside the rows, in an open first
   column or in the table's first column), the table's `rowkeys`, each letter a key slot where it was printed. report: {"keys": letters found, "kind": "groups" | "rowkeys" | None}.
@@ -126,7 +126,7 @@ def _cell_keys(table):
     return keys
 
 
-def options(objects, answer=None):
+def options(objects):
     cands = [o for o in objects if _letter(o)]
     if not cands:                                         # the letters inside a table: its rows are the options
         for t in (o for o in objects if o["t"] == "table"):

@@ -28,7 +28,7 @@ def _underlined(g, rules):
                for r in rules)
 
 
-def _attrs(g, base_size, ctx):
+def _attrs(g, ctx):
     a = {}
     if g["c"] == PLACEHOLDER:
         return {"maths": 1}
@@ -76,9 +76,7 @@ def _underlines(chunk, rules):
 
 def runs(chunk, ctx):
     """ctx: {"size": body size, "space": word space (em), "sup", "sub": script size shares, "rules": [h-rule boxes],
-    "spaces": {space character: em} the special spaces sqa-font has, "justified": the line's spaces are stretched}"""
-    base = [g for g in chunk if g["lv"] == 0 and not g["c"].isspace()]
-    base_size = max((g["sz"] for g in base), default=ctx["size"])
+    "spaces": {space character: em} the special spaces sqa-font has}"""
     ctx = {**ctx, "rules": _underlines(chunk, ctx["rules"])}
     out, prev, spaced = [], None, False          # prev: (the last printed glyph, its attributes)
     def inherit():
@@ -93,7 +91,7 @@ def runs(chunk, ctx):
             _add(out, _space_char(chunk, k, ctx), a, g)
             spaced = True
             continue
-        a = _attrs(g, base_size, ctx)
+        a = _attrs(g, ctx)
         if prev is not None and not spaced and g["lv"] == prev[0]["lv"] == 0 \
                 and lines.along(g)[0] - lines.along(prev[0])[1] > MISSING_SPACE * ctx["space"] * g["sz"]:
             _add(out, " ", inherit(), None)                       # words placed apart without a space glyph

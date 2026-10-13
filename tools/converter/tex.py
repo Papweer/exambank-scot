@@ -13,7 +13,7 @@ Italic letters are variables; upright letters are \\mathrm (units, labels, funct
 font's) is \\mathrm{λ}; a gap of a word space between two operands keeps a space, a wider one \\quad.
 """
 import re, statistics, unicodedata
-from converter.maths import PIECES, FUNCTIONS, drawn_surd, _under, _with_scripts, segments, radicals
+from converter.maths import FUNCTIONS, drawn_surd, _under, _with_scripts, segments, radicals
 from converter.symbols import canon as _canon
 
 SYMBOL_TEX = {"×": r"\times", "→": r"\rightarrow", "←": r"\leftarrow", "≈": r"\approx", "≤": r"\le", "≥": r"\ge",
@@ -66,7 +66,7 @@ def latex(f, page, size):
     gs = [g for g in gs if not g["c"].isspace()]
     ds = [s for i in f["drawings"] for s in segments(page["drawings"][i])]
     for idx, bar, sign in radicals([(i, page["drawings"][i]) for i in f["drawings"]]):   # a root drawn with its vinculum
-        ds = [d for d in ds if d is not None and not any(d is page["drawings"][j] for j in idx)]
+        ds = [d for d in ds if not any(d is page["drawings"][j] for j in idx)]
         ds.append({"k": "h", "r": bar, "items": [], "sign": sign})
     expect = []
     tex = _block(gs, ds, "", expect, size)

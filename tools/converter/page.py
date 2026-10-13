@@ -3,6 +3,7 @@
   pages(src) -> [Page], cached page by page in courses/<course>/cache/convert/pages/<src>/ and read a page at a time
   (rebuilt when the PDF, the names of its own glyphs or VERSION change)
   kept(kind): a decorator keeping a document's measure on disk beside its pages (profile, text profile, furniture)
+  by_height(src, page), band(index, rect, pad): a page's items by height, and those in a rectangle's band
 
 Glyphs the text layer does not show (clipped away) are left out, and so are drawings their clips hide.
 A glyph is a dict: c (the character: Symbol encodings mapped, unnamed glyphs named by names.py, U+FFFD when nothing
@@ -15,7 +16,7 @@ stroke (colours or None), w (line width), items (["l", x0, y0, x1, y1], ["re", x
 A picture: r (box), xref, digest, px ([width, height] in pixels).
 Coordinates are PDF points rounded to 0.01.
 """
-import functools, gzip, hashlib, json, os, pickle
+import bisect, functools, gzip, hashlib, json, os, pickle
 from collections.abc import Sequence
 import pymupdf
 from common import COURSE_DIR, pdf_path
@@ -273,6 +274,29 @@ def pages(src):
     return out
 
 
+_heights = {}
+
+
+def by_height(src, page):
+    """a page's glyphs and drawings by the height of their centres, made once a process: ([centre y], [(centre y,
+    index, item)]) for each (a region, a label's box, takes the items in its band, not every item of the page)"""
+    if (src, page) not in _heights:
+        pg = pages(src)[page]
+        out = []
+        for items, box in ((pg["glyphs"], "bb"), (pg["drawings"], "r")):
+            placed = sorted((((it[box][1] + it[box][3]) / 2, k, it) for k, it in enumerate(items)), key=lambda t: (t[0], t[1]))
+            out.append(([t[0] for t in placed], placed))
+        _heights[(src, page)] = out
+    return _heights[(src, page)]
+
+
+def band(index, rect, pad):
+    """the items whose centres can lie in rect (grown by pad) from by_height's index, in page order: [(index, item)]"""
+    ys, placed = index
+    lo, hi = bisect.bisect_left(ys, rect[1] - pad - 1e-6), bisect.bisect_right(ys, rect[3] + pad + 1e-6)
+    return sorted(((k, it) for _, k, it in placed[lo:hi]), key=lambda t: t[0])
+
+
 def kept(kind):
     """a document's measure (its profile, text profile, furniture: seconds each, wanted by every stage's process)
     kept in memory and on disk beside its pages, made again when its pages, the code that makes it (store.module_stamp:
@@ -307,9 +331,3 @@ def kept(kind):
             return data
         return get
     return wrap
-
-
-def in_rect(box, rect, pad=0.0):
-    """does a box's centre lie inside rect (grown by pad)?"""
-    cx, cy = (box[0] + box[2]) / 2, (box[1] + box[3]) / 2
-    return rect[0] - pad <= cx <= rect[2] + pad and rect[1] - pad <= cy <= rect[3] + pad

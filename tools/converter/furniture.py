@@ -13,7 +13,7 @@ import re
 from collections import Counter, defaultdict
 from common import FOOTER_RE, load_words, footer_y, parse_source
 from converter import lines
-from converter.page import pages, kept
+from converter.page import pages, kept, by_height, band
 from converter.profile import profile, ALONE
 
 BARCODE = re.compile(r"barcode|bc39|3of9", re.I)
@@ -63,13 +63,8 @@ def _compact(t):
     return re.sub(r"\s+", "", t).lower()
 
 
-_cache = {}
-
-
 @kept("furniture")
 def furniture(src):
-    if src in _cache:
-        return _cache[src]
     pgs, prof = pages(src), profile(src)
     is_paper = parse_source(src)[2] == "paper"
     words_cache = load_words(src)
@@ -158,7 +153,6 @@ def furniture(src):
                 continue
             if seen_draw[(round(d["r"][0]), round(d["r"][1]), round(d["r"][2]), round(d["r"][3]))] >= REPEATS and _in_bands(d["r"], pg):
                 out[pno]["drawings"][i] = "repeated"
-    _cache[src] = out
     return out
 
 
@@ -189,8 +183,9 @@ def totals(src):
     return out
 
 
-def _glyphs_in(pg, box, pad=0.5):
-    return [g for g in pg["glyphs"] if not g["c"].isspace()
+def _glyphs_in(src, page, box, pad=0.5):
+    """the printed glyphs whose centres lie in box (grown by pad), in page order"""
+    return [g for _, g in band(by_height(src, page)[0], box, pad) if not g["c"].isspace()
             and box[0] - pad <= (g["bb"][0] + g["bb"][2]) / 2 <= box[2] + pad and box[1] - pad <= (g["bb"][1] + g["bb"][3]) / 2 <= box[3] + pad]
 
 
@@ -221,17 +216,16 @@ def _slots_of(spec):
     paper, ms = spec["paper"], spec["ms"]
     pgs = pages(paper)
     n = spec["number"]
-    gs = _glyphs_in(pgs[n["page"]], n["box"])
+    gs = _glyphs_in(paper, n["page"], n["box"])
     if gs:
         out.append({"kind": "num", "part": None, "page": n["page"], "box": lines.box(gs), "glyphs": [g["n"] for g in gs],
                     "text": lines.text(gs), "doc": paper})
     for side, src, pieces in (("paper", paper, spec["pieces"]), ("ms", ms, spec["ms_pieces"])):
         if not pieces:
             continue
-        spgs = pages(src)
         for p in pieces:
             for lab in p["labels"]:
-                gs = _glyphs_in(spgs[lab["page"]], lab["box"])
+                gs = _glyphs_in(src, lab["page"], lab["box"])
                 if gs:
                     out.append({"kind": "label", "part": lab["part"], "page": lab["page"], "box": lines.box(gs),
                                 "glyphs": [g["n"] for g in gs], "text": lines.text(gs), "doc": src})

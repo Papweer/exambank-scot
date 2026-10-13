@@ -27,7 +27,6 @@ SHARED_DIR = os.path.join(ROOT, "shared")
 SITE_DIR = os.path.join(ROOT, "site")
 
 MIN_YEAR = 2007          # earlier papers are scans without a text layer and are not used
-GROUPS = ("modern", "revised_higher", "old_higher")
 SOURCE_RE = re.compile(r"^(modern|revised_higher|old_higher)_(\d{4})_(paper|ms)$")
 
 # words that are page furniture rather than content (column headers of answer booklets and marking tables)

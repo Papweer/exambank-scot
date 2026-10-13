@@ -54,13 +54,8 @@ def _clusters(xs, tol=2.0):
 MS_NUMBER = re.compile(r"^\(?\d{1,2}\)?\s*[•●+]?$")   # a scheme's margin number: "2", "(6)", "2•", "3+"
 
 
-_cache = {}
-
-
 @kept("profile")
 def profile(src):
-    if src in _cache:
-        return _cache[src]
     pgs = pages(src)
     faces = Counter()
     marks, totals, edges = defaultdict(list), defaultdict(list), defaultdict(list)
@@ -104,7 +99,6 @@ def profile(src):
     out = {"body": {"font": font, "size": size}, "number_x": number_x,
            "marks": {p: _cluster_edge(v) for p, v in marks.items() if len(v) >= 3},
            "totals": {p: _cluster_edge(v) for p, v in totals.items() if len(v) >= 2}}
-    _cache[src] = out
     return out
 
 
@@ -114,20 +108,14 @@ def _mode(values, step):
     return round(min(c, key=lambda k: (-c[k], k)) * step, 4) if c else None
 
 
-_text_cache = {}
-
-
 @kept("text")
 def text(src):
-    if src in _text_cache:
-        return _text_cache[src]
     from converter.furniture import furniture                 # furniture needs profile(): imported here
     prof = profile(src)
     body, bsz = prof["body"]["font"], prof["body"]["size"] or 11.0
     is_paper = parse_source(src)[2] == "paper"
     spaces, line_gaps, steps, paras = [], [], [], []
-    sup, sub, symbol, ends = [], [], [], defaultdict(list)
-    dots = Counter()
+    sup, sub, ends = [], [], defaultdict(list)
     pair_gaps = defaultdict(list)                             # (font, pair) -> [gap em]: the document's own kerning
     for pno, pg in enumerate(pages(src)):
         gl = pg["glyphs"]
@@ -158,11 +146,6 @@ def text(src):
             for g in ln:
                 if g["lv"] and not g["c"].isspace():
                     (sup if g["lv"] > 0 else sub).append((g["sz"] / bsize, abs(bl - lines._axes(g)[1]) / bsize))
-                elif g["f"].lower().startswith("symbol") and g["sz"] and not g["c"].isspace():
-                    symbol.append(g["sz"] / bsz)
-            t = lines.text(ln)
-            dots["·"] += len(re.findall(r"\d[·∙⋅]\d", t))
-            dots["."] += len(re.findall(r"\d\.\d", t))
             if is_paper and abs(bsize - bsz) < 0.2:
                 ends[pno % 2].append(max(lines.along(g)[1] for g in base))
         firsts = defaultdict(list)                            # consecutive lines starting at the same x: the steps
@@ -196,9 +179,5 @@ def text(src):
                 kern[font][pair] = round(m, 4)
     out = {"space": space, "widest": widest, "lf": lf, "ps": ps, "kern": dict(kern),
            "sup": {"size": med(sup, 0), "up": med(sup, 1)}, "sub": {"size": med(sub, 0), "down": med(sub, 1)},
-           "symbol": round(statistics.median(symbol), 4) if symbol else 1.0,
-           "decimal": "·" if dots["·"] >= dots["."] else ".",
-           "justified": round(sum(g > space + 0.03 for g in line_gaps) / len(line_gaps), 3) if line_gaps else 0.0,
            "right": right}
-    _text_cache[src] = out
     return out

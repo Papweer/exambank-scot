@@ -178,14 +178,3 @@ def grids(drawings, rect, exclude=(), words=()):
                               for r, c, rs, cs in cells],
                     "rules": rules, "stroke": round(stroke, 2), "drawings": sorted(i for k, i, *_ in comp)})
     return out
-
-
-def cell_at(grid, x, y):
-    """the cell of a grid holding a point, or None"""
-    xs, ys = grid["xs"], grid["ys"]
-    for cell in grid["cells"]:
-        r, c = cell["r"], cell["c"]
-        rs, cs = cell.get("rs", 1), cell.get("cs", 1)
-        if xs[c] - 0.5 <= x <= xs[c + cs] + 0.5 and ys[r] - 0.5 <= y <= ys[r + rs] + 0.5:
-            return cell
-    return None
