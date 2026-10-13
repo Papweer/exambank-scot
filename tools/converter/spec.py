@@ -103,5 +103,38 @@ def spec(qid):
     ms_pieces = [{"key": label, "regions": list(regions), "labels": []} for label, regions in pidx["ms"].items() if regions]
     _attach(ms_pieces, [{"part": label, "page": lab["page"], "box": lab["rect"], "text": lab["text"]}
                         for label, lab in (pidx.get("ms_lab") or {}).items() if lab])
-    out["ms_pieces"] = _fill_gaps(ms_pieces, out["ms_segments"], lead_key="q")
+    out["ms_pieces"] = _snap_rows(_fill_gaps(ms_pieces, out["ms_segments"], lead_key="q"), out["ms"])
     return out
+
+
+SNAP = 40.0          # pt: a marking row's boundary moves up to a table rule at most this far above it
+
+
+def _snap_rows(pieces, ms):
+    """a boundary between two marking rows on a page moved up to the table's rule above it when text lies between
+    the rule and the boundary: the index puts a row's boundary just above its label, and a row whose first lines
+    stand above its label ("'s' or 'd' acceptable" over "(b)") would lose them to the row before"""
+    if not pieces or not ms:
+        return pieces
+    from converter.page import pages
+    pgs = pages(ms)
+    for p in pieces:                                      # (the index's regions are shared: copies changed)
+        p["regions"] = [{**r, "rect": list(r["rect"])} for r in p["regions"]]
+    regions = [r for p in pieces for r in p["regions"]]
+    for r1 in regions:
+        for r2 in regions:
+            if r1 is r2 or r1["page"] != r2["page"] or abs(r1["rect"][3] - r2["rect"][1]) > 0.5:
+                continue
+            y_b, pg = r2["rect"][1], pgs[r2["page"]]
+            ys = [(d["r"][1] + d["r"][3]) / 2 for d in pg["drawings"]
+                  if d["k"] == "h" and d["r"][2] - d["r"][0] >= 0.4 * pg["w"]]
+            if any(abs(y - y_b) <= 2.0 for y in ys):
+                continue                                  # (a rule on the boundary: the rows are as ruled)
+            rules = sorted(y for y in ys if max(y_b - SNAP, r1["rect"][1] + 2.0) < y < y_b)
+            for y in reversed(rules):                     # the lowest rule with text between it and the boundary
+                if any(y < (g["bb"][1] + g["bb"][3]) / 2 < y_b for g in pg["glyphs"] if not g["c"].isspace()):
+                    y = round(y - 2.0, 2)                 # (just above it: the rule is the lower row's top border)
+                    r1["rect"] = [r1["rect"][0], r1["rect"][1], r1["rect"][2], y]
+                    r2["rect"] = [r2["rect"][0], y, r2["rect"][2], r2["rect"][3]]
+                    break
+    return pieces

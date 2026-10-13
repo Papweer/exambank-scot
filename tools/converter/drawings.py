@@ -5,7 +5,8 @@
   svg(doc, page, box) -> (svg text, check): the page copied into a scratch document; one whole-page redaction that
   removes text only (drawings and pictures stay exactly; made once per page and reused by its figures); line art outside the box removed (redactions of the four
   rectangles round it, removing only what they cover), pictures lying wholly outside it removed; the cropbox set to
-  the box; SVG written. check: {"ok", "drawings": [before, after], "text": glyphs left} -- the drawings and pictures
+  the box; others: the boxes of other objects' line art inside it (an underline, a formula's bar: drawn by them)
+  removed (what lies wholly within each, grown by OTHER_PAD); SVG written. check: {"ok", "drawings": [before, after], "text": glyphs left} -- the drawings and pictures
   inside the box are the same before and after, and no text remains (so the file never needs the papers' fonts).
 """
 import pymupdf
@@ -15,6 +16,7 @@ PAD = 1.0          # pt round the box
 RASTER_AT = 5000   # drawings: a figure drawn with more is a picture instead (2023 P2 Q9's vending machine, 74,000
                    # strokes, made a 30 MB SVG): PNG at RASTER px per pt from the text-free page
 RASTER = 4
+OTHER_PAD = 0.75   # pt round another object's line (its stroke)
 
 
 def _inside(rect, box):
@@ -41,29 +43,46 @@ def _page(src, page):
     return _PAGES[(src, page)]
 
 
-def drawing(src, page, box, kind):
+def drawing(src, page, box, kind, others=()):
     """the figure's drawing file: ("svg", text, check) or, for kind "png", (bytes, check)"""
-    return png(src, page, box) if kind == "png" else svg(src, page, box)
+    return png(src, page, box, others) if kind == "png" else svg(src, page, box, others)
 
 
-def png(src, page, box):
+def _without(pg, others):
+    """other objects' line art taken off the page -> the boxes it was taken from (what lies wholly in one went)"""
+    boxes = [pymupdf.Rect(r) + (-OTHER_PAD, -OTHER_PAD, OTHER_PAD, OTHER_PAD) for r in others]
+    for r in boxes:
+        pg.add_redact_annot(r, fill=False)
+    if boxes:
+        pg.apply_redactions(images=pymupdf.PDF_REDACT_IMAGE_NONE, graphics=pymupdf.PDF_REDACT_LINE_ART_REMOVE_IF_COVERED,
+                            text=pymupdf.PDF_REDACT_TEXT_NONE)
+    return boxes
+
+
+def _count(rects, b, gone):
+    """the drawings a figure's file should hold: in its box, not another object's"""
+    return sum(1 for r in rects if _inside(r + (-0.5, -0.5, 0.5, 0.5), b) and not any(g.contains(r) for g in gone))
+
+
+def png(src, page, box, others=()):
     """the figure as a picture: the text-free page rendered within the box (nothing outside it can show)"""
     rects, pdf = _page(src, page)
     pg = pymupdf.open("pdf", pdf)[0]
+    gone = _without(pg, others)
     b = (pymupdf.Rect(box) + (-PAD, -PAD, PAD, PAD)) & pg.rect
     left = sum(len(sp["chars"]) for blk in pg.get_text("rawdict", flags=pymupdf.TEXTFLAGS_RAWDICT, clip=b)["blocks"]
                if blk.get("type") == 0 for ln in blk["lines"] for sp in ln["spans"])
-    n = sum(1 for r in rects if _inside(r + (-0.5, -0.5, 0.5, 0.5), b))
+    n = _count(rects, b, gone)
     pix = pg.get_pixmap(matrix=pymupdf.Matrix(RASTER, RASTER), clip=b, alpha=False)
     return pix.tobytes("png"), {"ok": left == 0, "drawings": [n, n], "text": left, "raster": True}
 
 
-def svg(src, page, box):
+def svg(src, page, box, others=()):
     rects, pdf = _page(src, page)
     out = pymupdf.open("pdf", pdf)
     pg = out[0]
     b = pymupdf.Rect(box) + (-PAD, -PAD, PAD, PAD)
-    before = sum(1 for r in rects if _inside(r + (-0.5, -0.5, 0.5, 0.5), b))
+    before = _count(rects, b, _without(pg, others))
     full = pg.rect
     for r in (pymupdf.Rect(full.x0, full.y0, full.x1, b.y0), pymupdf.Rect(full.x0, b.y1, full.x1, full.y1),
               pymupdf.Rect(full.x0, b.y0, b.x0, b.y1), pymupdf.Rect(b.x1, b.y0, full.x1, b.y1)):

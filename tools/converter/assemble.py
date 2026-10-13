@@ -228,6 +228,10 @@ def _piece(side, src, piece, secs, sls, style, qnum=None, mcq=False):
         for f in figs:
             _fig_count[0] += 1
             f["_src"] = {"doc": src, "page": page}
+            own, (x0, y0, x1, y1) = set(f["_draw"]), f["_box"]                   # other objects' lines in its box
+            f["_others"] = [d["r"] for i, d in ds if i not in own and d["r"][0] <= x1 + 1 and d["r"][2] >= x0 - 1
+                            and d["r"][1] <= y1 + 1 and d["r"][3] >= y0 - 1]     # (an underline, a formula's bar):
+                                                                                  # not drawn by the figure
             kind = "png" if len(f["_draw"]) > drawings.RASTER_AT else "svg"      # (a vast drawing is a picture)
             f["children"][0]["src"] = f"q/{_qid[0]}/{f['children'][0]['src']}.{kind}"
         for o, _, _ in walk(objs):

@@ -327,13 +327,17 @@ piece flagged.
 *Built* (`reset.py`, run at the end of assembly; `checks.reset`, stage `reset`):
 - Room: a line may grow to the nearest object right of it on its lines, measured in the piece's frame across table
   cells and figures (a brace drawn beside a scheme's text stops it), else to its cell's or the frame's edge; never
-  less than its printed width.
+  less than its printed width. Each printed line also has its own room, to what stands beside that line alone (2007
+  Q24 (c): a brace by two lines of a paragraph whose longest line runs on under it); a text with a line past its room
+  is set smaller, its lines kept (the old schemes' Times is ~10% narrower than the site's face).
 - Re-breaking keeps every printed break that still fits; once a line is broken early, words flow on until a break
   falls exactly where a printed one was. A one-line text of three words or fewer is a label: set smaller to its room,
   never wrapped.
 - Compaction: an object level (within 2 pt) with a line of a text to its left goes with that line (a scheme's marks
   and notes columns), a slot with the line of the text it stands beside, the last line staying the last; everything
-  else keeps its printed gap to the nearest object above it that overlaps it horizontally.
+  else keeps its printed gap to the nearest object above it that overlaps it horizontally. The gap is the layout
+  model's in the printed style (an object pushes only by moving or growing, never by the model's leading against the
+  printed box: 2007 Q21's superscript bracket pushed the diagram's text 0.8 pt off its arrows).
 - The modern grid (Imprint papers only): text after a number at 25 pt, after a part label 50, a sub-part label 79,
   a sub-sub-part label 101 (*measured* on the modern papers' frames); each question's own columns are measured the
   same way and shifted (2-5 pt in practice), labels with their level.
@@ -375,7 +379,8 @@ export, site export) rather than kept in git, since they follow from the PDF and
 - line art outside the figure's box removed (redactions of the four rectangles around it with
   `PDF_REDACT_LINE_ART_REMOVE_IF_COVERED`: *measured*, keeps every drawing touching the box) and pictures lying wholly
   outside it removed (*measured*: without this, the SVG of a cropped page carries the whole page's remaining content,
-  185 KB against 7 KB);
+  185 KB against 7 KB); other objects' line art crossing the box removed too (an underline, a formula's bar: 2007
+  Q23's two braces, one drawing, spanned the bullets' underlines and fraction bars, which were drawn twice);
 - the cropbox set to the box; SVG written with `get_svg_image` (gzipped with mtime 0) for the screen, and a PDF
   snippet with `show_pdf_page(clip=box)` saved with `tobytes(garbage=4, deflate=True, no_new_id=True)` (*measured*:
   otherwise its bytes change on every run) for the site's PDF export;

@@ -49,7 +49,8 @@ def figures_out(q):
             for o, _, _ in assemble.objects(piece):
                 if o["t"] == "group" and o.get("role") == "figure":
                     img = o["children"][0]
-                    data, check = drawings.drawing(o["_src"]["doc"], o["_src"]["page"], o["_box"], img["src"].rsplit(".", 1)[1])
+                    data, check = drawings.drawing(o["_src"]["doc"], o["_src"]["page"], o["_box"], img["src"].rsplit(".", 1)[1],
+                                                  o.get("_others", ()))
                     with open(os.path.join(DEV_DIR, img["src"]), "wb") as fh:
                         fh.write(data.encode() if isinstance(data, str) else data)
                     o["_check"] = check

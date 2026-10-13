@@ -77,13 +77,13 @@ def constructs(glyphs, drawings, size):
         under = [g for g in inside if 0.3 * g["sz"] <= g["y"] - y <= 1.0 * max(g["sz"], size) and _under(g, x0, x1)]
         over_it = [g for g in inside if 0 < y - g["y"] <= 1.2 * max(g["sz"], size)]
         if under and not over_it and not before and (x1 - x0) <= max(g["bb"][2] for g in under) - min(g["bb"][0] for g in under) + 0.3 * size:
-            out.append({"glyphs": under, "drawings": [i], "axis": None})     # an overline (v̄, the mean)
+            out.append({"glyphs": under, "drawings": [i], "axis": None, "segs": {i: d["r"]}})     # an overline (v̄)
             continue
         ea, eb = (_extent(above, horiz) if above else None), (_extent(below, horiz) if below else None)
         if ea and eb and x0 - 1.0 <= min(ea[0], eb[0]) and max(ea[1], eb[1]) <= x1 + 1.0 \
                 and (x1 - x0) - max(ea[1] - ea[0], eb[1] - eb[0]) <= 1.5 * size:      # a fraction
             above, below = _with_scripts(above, horiz, y, -1), _with_scripts(below, horiz, y, 1)
-            out.append({"glyphs": above + below, "drawings": [i], "axis": y})
+            out.append({"glyphs": above + below, "drawings": [i], "axis": y, "segs": {i: d["r"]}})
         elif below and before:                                    # a radical: √ glyph and vinculum
             out.append({"glyphs": before + below, "drawings": [i], "axis": None})
     for idx, bar, sign in radicals(drawings):             # roots drawn as one shape with their vinculum
@@ -306,9 +306,20 @@ def _overlap_v(stack, top, bot):
 
 
 def _box(c, drawings):
-    by_i = dict(drawings)
-    bs = [g["bb"] for g in c["glyphs"]] + [by_i[i]["r"] for i in c["drawings"]]
+    """a construct's box: its glyphs and its drawings (a bar only as far as its own segment of the drawing)"""
+    by_i, segs = dict(drawings), c.get("segs", {})
+    bs = [g["bb"] for g in c["glyphs"]] + [segs.get(i, by_i[i]["r"]) for i in c["drawings"]]
     return [min(b[0] for b in bs), min(b[1] for b in bs), max(b[2] for b in bs), max(b[3] for b in bs)]
+
+
+def _merged_segs(a, b):
+    """two constructs' bar segments as one: a drawing either holds whole is whole; one segment each spans both"""
+    out = {}
+    for i in set(a["drawings"]) | set(b["drawings"]):
+        held = [c["segs"][i] if i in c.get("segs", {}) else None for c in (a, b) if i in c["drawings"]]
+        if all(r is not None for r in held):
+            out[i] = [min(r[0] for r in held), held[0][1], max(r[2] for r in held), held[0][3]]
+    return out
 
 
 def _merge(cs, drawings):
@@ -326,6 +337,7 @@ def _merge(cs, drawings):
                     other = cs[b] if keep is cs[a] else cs[a]
                     ids = {id(g) for g in keep["glyphs"]}
                     keep["glyphs"] += [g for g in other["glyphs"] if id(g) not in ids]
+                    keep["segs"] = _merged_segs(keep, other)
                     keep["drawings"] = sorted(set(keep["drawings"]) | set(other["drawings"]))
                     keep["box"] = _box(keep, drawings)
                     cs.remove(other)

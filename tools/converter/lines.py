@@ -228,6 +228,8 @@ def line_baseline(line):
 
 BINDS = set("+−=×÷±→←≈")   # a line is never cut just after one of these
 UNIFORM = 0.06         # em: word spaces this close to each other are one stretched (justified) space
+MISSING = 0.2          # em: a justified line's gap with no space glyph in it (the PDF dropped it) may be this much
+                       # wider than its spaces (a letter's overhang: "of|an" 0.883 against 0.773)
 PROSE_MAX = 2.5        # em: a justified line of words stretches its spaces no wider (labels across a diagram do)
 UNIFORM_MAX = 1.0      # em: no justified line stretches its spaces wider than this
 
@@ -258,12 +260,12 @@ def chunks(line, widest, vrules=(), space=None):
     printed = [g["c"] for g in line if not g["c"].isspace()]
     prose = len(printed) >= 12 and sum(c.isalpha() for c in printed) >= 0.6 * len(printed)
     if len(gaps) >= 3 and max(gaps) - min(gaps) <= UNIFORM and max(gaps) <= UNIFORM_MAX:
-        widest = max(widest, max(gaps) + UNIFORM / 2)
+        widest = max(widest, max(gaps) + MISSING)
     elif prose and len(gaps) >= 3:                        # a justified line of words is one line however far it is
         med = statistics.median(gaps)                     # stretched, its sentence ends a little wider (a row of
         alike = sum(abs(x - med) <= UNIFORM for x in gaps)   # numbers, a scale's, is not prose)
         if alike >= 0.6 * len(gaps) and max(gaps) <= min(2 * med + UNIFORM, PROSE_MAX):
-            widest = max(widest, max(gaps) + UNIFORM / 2)
+            widest = max(widest, max(gaps) + MISSING)
     out, cur, end = [], [], None
     for g in line:
         if g["c"].isspace():
