@@ -26,7 +26,7 @@ from converter.profile import profile
 from converter.textprofile import text_profile
 from converter.faces import family
 from converter.maths import formulas
-from converter.runs import runs as make_runs, UNDER_MIN
+from converter.runs import runs as make_runs, underline_rules
 from converter.geometry import centre_in
 
 STEP_TOL = 0.4          # pt: a line sits at the predicted baseline within this (the layout check allows 0.5)
@@ -92,7 +92,8 @@ def _line_records(src, page, rect, gs, ds):
     glyphs, _ = formulas(gs, [(i, d) for i, d in ds if i not in taken], body, tp["widest"], size,
                              has_char=layout.has_char, where=(src, page))
     vrules = [d["r"] for _, d in ds if d["k"] == "v"]
-    hrules = [d["r"] for _, d in ds if d["k"] == "h" and d["r"][2] - d["r"][0] >= UNDER_MIN]   # (underlines)
+    under = underline_rules(gs, ds)
+    hrules = [d["r"] for i, d in ds if i in under]
     m = layout.metrics()["Regular"]
     ctx = {"size": size, "space": tp["space"], "sup": tp["sup"]["size"] or 0.67, "sub": tp["sub"]["size"] or 0.67,
            "rules": hrules, "has_char": layout.has_char, "spaces": {c: m["adv"][c] / m["upem"] for c, nominal in SPECIAL_SPACES.items()
@@ -122,7 +123,7 @@ def _marks_beside(cs, x1, base, vrules):
     for d in cs[1:]:
         printed = [g for g in d if not g["c"].isspace()]
         dx = lines.along(printed[0])[0]
-        if any(x1 - 0.5 <= (r[0] + r[2]) / 2 <= dx + 0.5 and r[1] <= base <= r[3] for r in vrules):
+        if lines.rule_between(vrules, x1, dx, base, printed[0]["sz"]):
             continue
         if not (MARKLIKE.match("".join(g["c"] for g in printed)) and dx > x1):
             return False
@@ -141,8 +142,7 @@ def _hanging(recs, vrules=()):
         label = "".join(x.get("s", "") for x in rs[0]["runs"]).strip() if len(rs) == 2 else ""
         gap = rs[1]["x0"] - rs[0]["x1"] if len(rs) == 2 else 0
         size = max((g["sz"] for g in rs[0]["glyphs"]), default=11.0) if rs else 11.0
-        ruled = len(rs) == 2 and any(rs[0]["x1"] - 0.5 <= (v[0] + v[2]) / 2 <= rs[1]["x0"] + 0.5
-                                     and v[1] <= rs[0]["base"] and v[3] >= rs[0]["base"] - size for v in vrules)
+        ruled = len(rs) == 2 and lines.rule_between(vrules, rs[0]["x1"], rs[1]["x0"], rs[0]["base"], size)
         if len(rs) == 2 and lines.LABEL.match(label) and rs[0]["dir"] == rs[1]["dir"] == (1.0, 0.0) \
                 and gap <= (lines.TAB[1] + 0.3) * size and not ruled:   # a tab's jump, not a table's next column
             a, b = rs

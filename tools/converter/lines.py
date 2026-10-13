@@ -10,6 +10,7 @@ between them (a tab is a space followed by a jump, so it cuts a chunk too; after
 jump beyond a word space does).
 """
 import re, statistics
+from converter.symbols import BINARY
 from collections import defaultdict
 
 BASELINE = 0.5        # pt: glyphs whose baselines differ by less than this share a row
@@ -236,7 +237,6 @@ def line_baseline(line):
     return baseline(base or line)
 
 
-BINDS = set("+−=×÷±→←≈")   # a line is never cut just after one of these
 UNIFORM = 0.06         # em: word spaces this close to each other are one stretched (justified) space
 MISSING = 0.2          # em: a justified line's gap with no space glyph in it (the PDF dropped it) may be this much
                        # wider than its spaces (a letter's overhang: "of|an" 0.883 against 0.773)
@@ -261,6 +261,13 @@ LABEL = re.compile(r"^([•–\-*·▪]|[IVX]{1,4}|\(?[a-z]\)|\(?[ivx]{1,4}\)|\d
 OPTION = re.compile(r"^[A-E]$")   # an option's letter: a label only before a jump past the line's spaces (an article
 OPTION_JUMP = 0.2                 # "A" in a justified line is spaced as its words are): this many em past their median
 TAB = (0.15, 4.0)      # em more than a word space after a label: a tab's jump (bullets, numbered items), up to 4 em
+
+
+def rule_between(vrules, x0, x1, base, size):
+    """a vertical rule [x0, y0, x1, y1] stands between x0 and x1 on a line (baseline `base`, glyphs of `size`): its
+    middle between them (0.3 pt either way: a diagram's line through a glyph's edge, 2016 P2 Q4's "of travel", is not
+    between), and it crosses the line's lower half em"""
+    return any(x0 - 0.3 <= (v[0] + v[2]) / 2 <= x1 + 0.3 and v[1] <= base and v[3] >= base - 0.5 * size for v in vrules)
 
 
 def chunks(line, widest, vrules=(), space=None):
@@ -292,7 +299,7 @@ def chunks(line, widest, vrules=(), space=None):
         if cur and end is not None:
             cut = a - end > widest * g["sz"]
             last = next((h for h in reversed(cur) if not h["c"].isspace()), None)
-            if cut and last is not None and last["c"] in BINDS and a - end <= 1.0 * g["sz"]:
+            if cut and last is not None and last["c"] in BINARY and a - end <= 1.0 * g["sz"]:
                 cut = False                               # (an operator binds what follows it: "… + energy")
             if not cut and space is not None and (space + TAB[0]) * g["sz"] < a - end <= (space + TAB[1]) * g["sz"]:
                 t = text([h for h in cur if not h["c"].isspace()])
@@ -300,8 +307,7 @@ def chunks(line, widest, vrules=(), space=None):
                                                                                   else space) + OPTION_JUMP):
                     cut = True                            # a label and a tab: the text after it is its own chunk
             if not cut and vrules and g["dir"] == [1.0, 0.0]:
-                cut = any(end - 0.3 <= (v[0] + v[2]) / 2 <= a + 0.3 and v[1] <= g["y"] and v[3] >= g["y"] - g["sz"] * 0.5
-                          for v in vrules)
+                cut = rule_between(vrules, end, a, g["y"], g["sz"])
             if cut:
                 while cur and cur[-1]["c"].isspace():
                     cur.pop()

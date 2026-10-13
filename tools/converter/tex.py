@@ -15,7 +15,7 @@ font's) is \\mathrm{λ}; a gap of a word space between two operands keeps a spac
 import re, statistics, unicodedata
 from converter.maths import FUNCTIONS, BAR_MAX, BRACKET, drawn_surd, with_scripts, segments, radicals, stacks, \
     bracket_of, surd_before, overlined
-from converter.symbols import canon as _canon
+from converter.symbols import BINARY, canon as _canon
 from converter.geometry import centre_x
 
 SYMBOL_TEX = {"×": r"\times", "→": r"\rightarrow", "←": r"\leftarrow", "≈": r"\approx", "≤": r"\le", "≥": r"\ge",
@@ -25,7 +25,6 @@ SYMBOL_TEX = {"×": r"\times", "→": r"\rightarrow", "←": r"\leftarrow", "≈
               "_": r"\_", "~": r"\sim", "∼": r"\sim", "√": r"\surd", "∆": r"\Delta", "Δ": r"\Delta", "ℏ": r"\hbar",
               "∘": r"\circ", "⊗": r"\otimes", "⊙": r"\odot", "↑": r"\uparrow", "↓": r"\downarrow", "∠": r"\angle",
               "…": r"\ldots", "≡": r"\equiv", "∂": r"\partial", "∇": r"\nabla", "|": r"\vert", "\\": r"\backslash"}
-BINARY = set("=+−-×÷±∓≈→←≤≥∝⇒≠≡<>∼")
 LEFT, RIGHT = {"(": r"\left(", "[": r"\left[", "{": r"\left\{"}, {")": r"\right)", "]": r"\right]", "}": r"\right\}"}
 TIGHT = 0.08           # em: a dash closer than this to both its neighbours joins them ("s–t"): no binary spacing
 FULL = 0.85            # share of the formula's size: a glyph this big or bigger is set at full size (not a script's)

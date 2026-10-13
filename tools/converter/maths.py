@@ -17,6 +17,7 @@ import json, os, re, statistics
 from converter import lines
 from converter.faces import family, role, MATHS_ONLY
 from converter.geometry import centre_x
+from converter.symbols import BINARY
 
 BRACKET = {"⎛": "(", "⎜": "(", "⎝": "(", "⎞": ")", "⎟": ")", "⎠": ")", "⎡": "[", "⎢": "[", "⎣": "[", "⎤": "]",
            "⎥": "]", "⎦": "]", "⎧": "{", "⎨": "{", "⎩": "{", "⎫": "}", "⎬": "}", "⎭": "}", "⎪": None}
@@ -310,7 +311,6 @@ def drawings_r(drawings, idx, k):
 
 
 OPERATOR_ROOM = 0.35  # em more a formula may leave beside an operator than the widest word space
-BINARY_OPS = set("=+−×÷±≈→<>≤≥∝")
 FUNCTIONS = {"sin", "cos", "tan", "sec", "cot", "csc", "sinh", "cosh", "tanh", "arcsin", "arccos", "arctan", "log", "ln",
              "lg", "exp", "lim", "max", "min", "det"}          # upright words that are maths (\\sin): set against a formula
 TOUCH = 0.15           # em: glyphs this close are set against each other
@@ -579,7 +579,7 @@ def _span(ln, kinds, i, out, body, widest):
     while k < len(ln):                                   # no space glyph between are MathType's too
         g = ln[k]
         prev = max((h for h in ln[i:k] if not h["c"].isspace()), key=lambda h: lines.along(h)[1])
-        room = widest + (OPERATOR_ROOM if g["c"] in BINARY_OPS or prev["c"] in BINARY_OPS else 0.0)
+        room = widest + (OPERATOR_ROOM if g["c"] in BINARY or prev["c"] in BINARY else 0.0)
         gap = [h for h in ln[i:k + 1] if h["c"].isspace() and lines.along(h)[0] >= lines.along(prev)[1] - 0.01]
         own = lines.along(gap[0])[1] - lines.along(gap[0])[0] if len(gap) == 1 and role(gap[0], body) == "maths" else 0.0
         if lines.along(g)[0] - lines.along(prev)[1] > room * max(g["sz"], prev["sz"]) + own:
@@ -598,7 +598,7 @@ def _span(ln, kinds, i, out, body, widest):
     while last > i and ln[last]["c"] in ".,;:" and (last + 1 == len(ln) or ln[last + 1]["c"].isspace()):
         last -= 1                                        # a sentence's full stop is not the formula's
     def reaches(a, b):                                   # MathType's spacing, as the growth to the right allows
-        room = widest + (OPERATOR_ROOM if a["c"] in BINARY_OPS or b["c"] in BINARY_OPS else 0.0)
+        room = widest + (OPERATOR_ROOM if a["c"] in BINARY or b["c"] in BINARY else 0.0)
         return lines.along(b)[0] - lines.along(a)[1] <= room * max(a["sz"], b["sz"])
     while i > 0 and out and out[-1] is ln[i - 1] and (_in_number(ln[i - 1], ln[i]) or _base_of(ln[i - 1], ln[i])
                                                        or (kinds[i - 1] == "between" and not ln[i - 1]["c"].isspace()

@@ -328,6 +328,7 @@ def _group(o, st):
         return
     for c in o["children"]:
         if c["t"] == "text":
+            st.note(c)
             _set_text(c, st, max(c.get("w", 0.0), o.get("w", 0.0) - c["x"]))
         elif c["t"] == "group":
             _group(c, st)
@@ -413,24 +414,23 @@ class Setting:
         self.old, self.new, self.scale, self.report = old, new, scale, report
         self.tops, self.reach, self.pitch = {}, {}, {}
 
-    def note(self, o, reach=True):
-        """a text's printed lines, before it changes (a table cell's text has no reach noted: its box stands for it)"""
+    def note(self, o):
+        """a text's printed lines, before it changes"""
         self.tops[id(o)] = _lines_top(o, self.old)
-        if reach:
-            self.reach[id(o)] = _extent(o, self.old)
+        self.reach[id(o)] = _extent(o, self.old)
         self.pitch[id(o)] = _step(o, self.old)
 
     def printed_tops(self, t):
         return self.tops.get(id(t)) or [0.0]
 
 
-def _frame(objs, st, room, other, reach=True):
+def _frame(objs, st, room, other):
     """a frame's objects (a piece's, a table cell's) re-set in place and compacted: each text's printed lines noted
     first, each text re-set to its room (room(o) -> (room, its lines' own rooms)), anything else sized by other(o)
     -> its height -> (heights, the printed bottoms the compaction kept: `was`, the frame's bottom before compaction)"""
     for o in objs:
         if o["t"] == "text":
-            st.note(o, reach)
+            st.note(o)
     slots_of = _slot_lines(objs, st)
     heights, was = {}, _was(objs, st.old)
     for o in objs:
@@ -474,8 +474,7 @@ def _table(t, st, obstacles, at):
         kids = cell["children"]
         w = sum(t["cols"][cell["c"]:cell["c"] + cell.get("cs", 1)])
         heights, _, before = _frame(kids, st, lambda o: (_room(o, st, obstacles, at, w), _line_rooms(o, st, obstacles, at)),
-                                    lambda o: (object_box(o)[3] - object_box(o)[1]) * (st.scale if o["t"] == "slot" else 1.0),
-                                    reach=False)
+                                    lambda o: (object_box(o)[3] - object_box(o)[1]) * (st.scale if o["t"] == "slot" else 1.0))
         after = max((o["y"] + heights[id(o)] for o in kids), default=0.0)
         r = cell["r"] + cell.get("rs", 1) - 1                 # a spanning cell's change goes to its last row
         grow[r] = max(grow[r], after - before) if kids else grow[r]

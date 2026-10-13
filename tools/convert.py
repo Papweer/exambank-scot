@@ -207,14 +207,16 @@ class Reset(Stage):
         return checks.reset(b.spec, b.before, q)
 
     def lines(self, qid, r):
-        return [f"{'ok ' if r['ok'] else 'BAD'} {qid:28} " + (f"{r['rebroken']} re-broken, {r['shrunk']} labels smaller "
-                                                             if r["rebroken"] or r["shrunk"] else "") + "; ".join(r["bad"])[:200]]
+        done = [f"{r[k]} {what}" for k, what in (("rebroken", "re-broken"), ("shrunk", "labels smaller"),
+                                                  ("fitted", "texts a little smaller")) if r[k]]
+        return [f"{'ok ' if r['ok'] else 'BAD'} {qid:28} " + (", ".join(done) + " " if done else "") + "; ".join(r["bad"])[:200]]
 
     def summary(self, reports):
         bad = sum(not r["ok"] for r in reports.values())
         return (f"{len(reports) - bad}/{len(reports)} questions keep the re-setting's invariants; "
                 f"{sum(r['rebroken'] for r in reports.values())} paragraphs re-broken, "
-                f"{sum(r['shrunk'] for r in reports.values())} labels set smaller", bad)
+                f"{sum(r['shrunk'] for r in reports.values())} labels set smaller, "
+                f"{sum(r['fitted'] for r in reports.values())} texts set a little smaller to keep their breaks", bad)
 
 
 class Structure(Stage):

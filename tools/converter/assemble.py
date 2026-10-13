@@ -15,7 +15,6 @@ source keeps `at`, the page point its frame origin sits on, so the original can 
 Object ids run o1, o2… in reading order over the pieces in order. Each extracted object keeps `from`, its box in the
 piece's frame. Coordinates are rounded to 0.01 pt.
 """
-import bisect
 from collections import Counter
 import catalogue
 from converter import layout
@@ -174,26 +173,6 @@ class _Figures:
         self.qid, self.n = qid, 0
 
 
-def _underline_rules(gs, ds):
-    """the rules that underline text: under its glyphs, no longer than the text they run under (each rule tried
-    against the glyphs whose baselines lie in reach of it, found by bisection, in their order)"""
-    printed = sorted(((g["y"], k, g) for k, g in enumerate(gs) if not g["c"].isspace()), key=lambda t: (t[0], t[1]))
-    ys = [t[0] for t in printed]
-    big = max((g["sz"] for _, _, g in printed), default=0.0)
-    out = set()
-    for i, d in ds:
-        r = d["r"]
-        if d["k"] != "h" or r[2] - r[0] < runs_mod.UNDER_MIN:
-            continue
-        mid = (r[1] + r[3]) / 2                       # (an underline lies UNDER below a baseline: the window is
-        lo = bisect.bisect_left(ys, mid - runs_mod.UNDER[1] * big - 1e-6)   # padded, the test is exact)
-        hi = bisect.bisect_right(ys, mid - runs_mod.UNDER[0] + 1e-6)
-        under = [g for _, _, g in sorted((t for t in printed[lo:hi] if runs_mod.underlined(t[2], [r])), key=lambda t: t[1])]
-        if under and (r[2] - r[0]) <= max(g["bb"][2] for g in under) - min(g["bb"][0] for g in under) + 0.5 * under[0]["sz"]:
-            out.add(i)
-    return out
-
-
 INK_MAX = 100        # strokes: a figure drawn with more stops text by its box (a diagram, not a brace)
 
 
@@ -254,7 +233,7 @@ def _claims(side, src, page, rect, gs, ds, objs, secs):
     rules that underline text, and in a scheme the table's own rules and their junctions -> (claimed, formulas',
     underlines, the scheme's rules)"""
     claimed = {i for o in objs if o["t"] == "table" for i in o.get("_draw", [])}
-    underlines = _underline_rules(gs, ds)
+    underlines = runs_mod.underline_rules(gs, ds)
     formula_d = {i for s in secs for p in s["paras"] for r in p["runs"] if r.get("ph") for i in r["ph"]["drawings"]}
     claimed |= formula_d | underlines
     ruled = (_table_rules(ds, rect, pages(src)[page]["w"]) | _junctions(ds)) - claimed if side == "ms" else set()

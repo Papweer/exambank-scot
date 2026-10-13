@@ -81,6 +81,10 @@ _CANON = str.maketrans({
 })
 
 
+BINARY = set("=+−-×÷±∓≈→←≤≥∝⇒≠≡<>∼")   # binary operators and relations: MathJax spaces them, they take no
+                                        # scripts, a line is never cut just after one, a formula leaves more room by one
+
+
 def canon(text):
     """normalise the characters the papers use interchangeably; control characters become U+FFFD (unknown glyph);
     mathematical alphanumerics (𝑚𝑣 set from a maths font) become plain letters"""

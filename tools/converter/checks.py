@@ -395,7 +395,7 @@ def texts(q):
 
 def reset(spec, before=None, q=None):
     """the re-setting's invariants (docs/converter_plan.md, "The comparison", re-set pieces): every object keeps its
-    characters, no objects overlap that did not -> {"ok", "bad", "rebroken", "shrunk"}. before, q: the question's
+    characters, no objects overlap that did not -> {"ok", "bad", "rebroken", "shrunk", "fitted"}. before, q: the question's
     texts before re-setting and the re-set question, when a run already has them"""
     from converter import assemble
     if q is None:
@@ -416,4 +416,4 @@ def reset(spec, before=None, q=None):
         for a, b in r["overlaps"]:
             bad.append(f"{side}: {a} and {b} overlap after re-setting")
     return {"ok": not bad, "bad": bad, "rebroken": sum(len(r["rebroken"]) for r in rep.values()),
-            "shrunk": sum(len(r["shrunk"]) for r in rep.values())}
+            "shrunk": sum(len(r["shrunk"]) for r in rep.values()), "fitted": sum(len(r.get("fitted", ())) for r in rep.values())}
