@@ -16,7 +16,7 @@ characters, join a formula only between two of its glyphs: "where v = 3·0 m s�
 import json, os, re, statistics
 from converter import lines
 from converter.faces import family, role, MATHS_ONLY
-from converter.geometry import centre_x
+from converter.geometry import centre_x, joins
 from converter.symbols import BINARY
 
 BRACKET = {"⎛": "(", "⎜": "(", "⎝": "(", "⎞": ")", "⎟": ")", "⎠": ")", "⎡": "[", "⎢": "[", "⎣": "[", "⎤": "]",
@@ -182,7 +182,7 @@ def lies_under(g, x0, x1):
 def drawn_brackets(glyphs, drawings):
     """brackets MathType drew as shapes rather than characters: narrow, tall, beside the text of a line, in facing
     pairs -> pseudo-glyphs "(" or ")" (by which way the curve bows) on the line they stand against, with their
-    drawing's index; and a single slanted stroke between glyphs (Word's "½") -> a slash"""
+    drawing's index; and slanted strokes drawn as slashes (Word's "½", "V²/R = 2·7²/3·6") -> "/" (_slash)"""
     out = []
     horiz = [g for g in glyphs if g["dir"] == [1.0, 0.0] and not g["c"].isspace()]
     for i, d in drawings:
@@ -191,24 +191,17 @@ def drawn_brackets(glyphs, drawings):
         strokes = [it for it in d["items"] if it[0] == "l"]
         if d["k"] == "shape" and len(strokes) >= 2 and len(strokes) == len(d["items"]) and all(
                 (it[1] - it[3]) * (it[2] - it[4]) < 0 and abs(it[2] - it[4]) > 3.0 for it in strokes):   # rising, 3 pt+
-            for k_, it in enumerate(strokes):                # several slashes drawn as one shape (Word: "V²/R = 2·7²/3·6")
-                bb = [min(it[1], it[3]), min(it[2], it[4]), max(it[1], it[3]), max(it[2], it[4])]
-                near = [g for g in horiz if g["bb"][1] < bb[3] and g["bb"][3] > bb[1]
-                        and _gap(g["bb"], bb) < 0.4 * g["sz"]]
-                if any(g["c"].isalnum() for g in near):
-                    sz = statistics.median(g["sz"] for g in near)
-                    out.append({"c": "/", "f": "drawn", "sz": sz, "b": False, "i": False, "col": None, "dir": [1.0, 0.0],
-                                "x": bb[0], "y": max(g["y"] for g in near), "bb": bb, "sq": 0, "n": _drawn_n(i, 1 + k_),
-                                "drawn": i})
+            found = [_slash(horiz, [min(it[1], it[3]), min(it[2], it[4]), max(it[1], it[3]), max(it[2], it[4])],
+                            [(it[1], it[2]), (it[3], it[4])], i, d, drawings) for it in strokes]
+            if all(f is not False for f in found):           # several slashes drawn as one shape ("V²/R = 2·7²/3·6"):
+                for k_, f in enumerate(found):               # every stroke a slash's shape
+                    if f:
+                        out.append({**f, "n": _drawn_n(i, 1 + k_)})
             continue
         if d["k"] == "shape" and h > 0 and w > 0 and _on_rising_diagonal(d):   # a slash, stroked or filled
-            near = [g for g in horiz if g["bb"][1] < r[3] and g["bb"][3] > r[1] and _gap(g["bb"], r) < 0.4 * g["sz"]]
-            if any(g["c"].isalnum() for g in near):          # beside letters or digits (not a diagram's + sign)
-                sz = statistics.median(g["sz"] for g in near)
-                if 0.5 * sz <= h <= 2.0 * sz and w <= 1.3 * sz:          # (about a character's size)
-                    base = max(g["y"] for g in near)
-                    out.append({"c": "/", "f": "drawn", "sz": sz, "b": False, "i": False, "col": None, "dir": [1.0, 0.0],
-                                "x": r[0], "y": base, "bb": list(r), "sq": 0, "n": _drawn_n(i), "drawn": i})
+            f = _slash(horiz, list(r), [(r[0], r[3]), (r[2], r[1])], i, d, drawings)
+            if f:
+                out.append({**f, "n": _drawn_n(i)})
             continue
         if d["k"] != "shape" or w <= 0 or h <= 0 or not any(it[0] == "c" for it in d["items"]):
             continue
@@ -226,6 +219,28 @@ def drawn_brackets(glyphs, drawings):
         out.append({"c": c, "f": "drawn", "sz": sz, "b": False, "i": False, "col": None, "dir": [1.0, 0.0],
                     "x": r[0], "y": base, "bb": [r[0], r[1], r[2], r[3]], "sq": 0, "n": _drawn_n(i), "drawn": i})
     return [g for g in out if g["c"] == "/" or _paired(g, out)]
+
+
+def _slash(horiz, bb, ends, i, d, drawings):
+    """a slanted stroke as a slash -> its pseudo-glyph; None when it is no slash where it stands; False when it has no
+    slash's shape. A slash is the size of a character and leans (a fifth as far across as it rises, at least), stands
+    beside a letter or digit along that glyph's height (either side: it may end a line), and stands alone: a line
+    joined to another drawing at an end is the diagram's (an angle's ray, a wire: 2016 P2 Q10's line by "18°"), and a
+    line meeting a label at its corner is a leader line (2011 P1 Q22's "new")"""
+    w, h = bb[2] - bb[0], bb[3] - bb[1]
+    near = [g for g in horiz if g["bb"][1] < bb[3] and g["bb"][3] > bb[1] and _gap(g["bb"], bb) < 0.4 * g["sz"]]
+    sz = statistics.median(g["sz"] for g in near) if near else None
+    if sz is None or not (0.5 * sz <= h <= 2.0 * sz and w <= 1.3 * sz and w >= 0.2 * h):
+        return False
+    beside = [g for g in near if g["c"].isalnum()
+              and min(g["bb"][3], bb[3]) - max(g["bb"][1], bb[1]) >= 0.5 * (g["bb"][3] - g["bb"][1])]
+    if not beside:
+        return None
+    if any(j != i and not all(abs(a - b) < 0.5 for a, b in zip(e["r"], d["r"])) and joins(x, y, e)
+           for j, e in drawings for x, y in ends):           # (its own stroke and fill aside)
+        return None
+    return {"c": "/", "f": "drawn", "sz": sz, "b": False, "i": False, "col": None, "dir": [1.0, 0.0], "x": bb[0],
+            "y": max(g["y"] for g in near), "bb": bb, "sq": 0, "drawn": i}
 
 
 def _paired(g, drawn):

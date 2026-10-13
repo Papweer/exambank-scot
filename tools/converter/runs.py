@@ -14,12 +14,12 @@ the text. A word space the PDF left out (words placed apart, no space glyph) is 
 import bisect
 from converter import lines
 from converter.maths import PLACEHOLDER
+from converter.geometry import joins
 
 MISSING_SPACE = 0.5      # share of a word space: a wider gap without a space glyph is a space
 SPACE_KIND = 0.02        # em: a space whose gap is this close to a special space's width is that space
 UNDER = (0.3, 0.35)      # an underline lies between 0.3 pt and 0.35 em under the baseline
 UNDER_MIN = 2.0          # pt: and is no shorter (a dot is no underline)
-JOIN = 0.75              # pt: a line ending this close to another drawing's line joins it (a wire, an arrow's shaft)
 LOOKALIKES = {"\u0245": "Λ", "\u01a9": "Σ", "\u2794": "→"}   # Latin letters typed for Greek ones (the Λb and Σ
                                                              # baryons), a Wingdings arrow: when
                                                # sqa-font lacks them
@@ -104,8 +104,8 @@ def underline_rules(glyphs, drawings):
 
 
 def _joined(i, d, drawings):
-    """another drawing's line passes within JOIN of either end of rule d (drawing i); a thin rule within 1.5 pt of its
-    height is no other (an underline drawn in pieces, stepping down under a subscript: revised 2013 P1 Q30's
+    """another drawing's line passes within geometry.JOIN of either end of rule d (drawing i); a thin rule within 1.5 pt
+    of its height is no other (an underline drawn in pieces, stepping down under a subscript: revised 2013 P1 Q30's
     "V₂ – V₁")"""
     r = d["r"]
     y = (r[1] + r[3]) / 2
@@ -113,32 +113,9 @@ def _joined(i, d, drawings):
         b = e["r"]
         if j == i or (e["k"] == "h" and b[3] - b[1] <= 1.5 and abs((b[1] + b[3]) / 2 - y) <= 1.5):
             continue
-        for x in (r[0], r[2]):
-            if b[0] - JOIN <= x <= b[2] + JOIN and b[1] - JOIN <= y <= b[3] + JOIN \
-                    and any(_distance(x, y, s) <= JOIN for s in _lines_of(e)):
-                return True
+        if joins(r[0], y, e) or joins(r[2], y, e):
+            return True
     return False
-
-
-def _lines_of(d):
-    """a drawing's path as straight segments (x0, y0, x1, y1); a curve by its control polygon"""
-    for it in d["items"]:
-        if it[0] == "l":
-            yield tuple(it[1:5])
-        elif it[0] == "re":
-            x0, y0, x1, y1 = it[1:5]
-            yield from ((x0, y0, x1, y0), (x1, y0, x1, y1), (x1, y1, x0, y1), (x0, y1, x0, y0))
-        elif it[0] in ("c", "qu"):
-            pts = [(it[k], it[k + 1]) for k in (1, 3, 5, 7)] + ([(it[1], it[2])] if it[0] == "qu" else [])
-            yield from ((a[0], a[1], b[0], b[1]) for a, b in zip(pts, pts[1:]))
-
-
-def _distance(x, y, s):
-    """from the point (x, y) to the segment s"""
-    x0, y0, x1, y1 = s
-    dx, dy = x1 - x0, y1 - y0
-    t = max(0.0, min(1.0, ((x - x0) * dx + (y - y0) * dy) / (dx * dx + dy * dy))) if dx or dy else 0.0
-    return ((x - x0 - t * dx) ** 2 + (y - y0 - t * dy) ** 2) ** 0.5
 
 
 def runs(chunk, ctx):
