@@ -136,8 +136,7 @@ def _shrink(o, style, w0, w1):
     """every run set smaller so the text's width w1 becomes w0 (not below SHRINK_MIN); lines kept as far apart as
     they were (2007 Q24 (c): a paragraph's last line, printed under a brace, came up beside it)"""
     f = max(SHRINK_MIN, w0 / w1)
-    if len(layout.place_runs(o, style)) > 1:
-        o["lf"] = round(o.get("lf", style["lf"]) / f, 4)
+    o["lf"] = round(o.get("lf", style["lf"]) / f, 4)        # (a line's box too: what is under it stays put)
     for para in o["paras"]:
         for r in para["runs"]:
             if "s" in r or "tex" in r:
@@ -198,8 +197,13 @@ def _height(o, style):
     if not placed:
         return 0.0
     last = placed[-1]
-    runs = [p["run"] for p in last["runs"]]
-    return last["baseline"] - layout.first(runs, style) + layout.step(runs, style)
+    runs, own = [p["run"] for p in last["runs"]], _own(o, style)
+    return last["baseline"] - layout.first(runs, own) + layout.step(runs, own)
+
+
+def _own(o, style):
+    """the style a text is set in: its own size, leading and paragraph space where it has them"""
+    return {**style, **{k: o[k] for k in ("size", "lf", "ps") if k in o}}
 
 
 def _lines_top(o, style):
@@ -207,7 +211,7 @@ def _lines_top(o, style):
     out = []
     for p in layout.place_runs(o, style):
         runs = [q["run"] for q in p["runs"]]
-        out.append(p["baseline"] - layout.first(runs, style))
+        out.append(p["baseline"] - layout.first(runs, _own(o, style)))
     return out
 
 
@@ -272,8 +276,8 @@ def _line_rooms(o, obstacles, at, old_style):
     x, out = b0[0] + ox, []
     for p in placed:
         runs = [r["run"] for r in p["runs"]]
-        top = b0[1] + oy + p["baseline"] - layout.first(runs, old_style)
-        bottom = top + layout.step(runs, old_style)
+        top = b0[1] + oy + p["baseline"] - layout.first(runs, _own(o, old_style))
+        bottom = top + layout.step(runs, _own(o, old_style))
         start, end = x + p["x"] * f, x + (p["x"] + p["width"]) * f
         stops = [q[0] for obj, q in obstacles if obj is not o and q[0] >= end - STOP_TOL and q[0] > start + 1.0
                  and q[1] < bottom - 1.0 and top < q[3] - 1.0]
@@ -425,7 +429,7 @@ def _piece(piece, old_style, style, k, report):
         o.pop("_dy", None)
     bottom = max((o["y"] + heights[id(o)] for o in objs), default=0.0)
     piece["h"] = round(bottom + (piece["h"] - bottom0), 2)
-    _overlaps(objs, heights, report, style)
+    _overlaps(objs, heights, report, style, was)
 
 
 def _table(t, old_style, style, k, report, obstacles, at):
@@ -466,11 +470,13 @@ def _extent(o, style):
     return max((p["x"] + p["width"] for p in layout.place_runs(o, style)), default=0.0)
 
 
-def _overlaps(objs, heights, report, style=None):
-    """objects overlapping after re-setting that did not before, each measured by what it prints"""
+def _overlaps(objs, heights, report, style=None, was=None):
+    """objects overlapping after re-setting that did not before, each measured by what it prints (a text's depth as
+    the model sets it in the printed style, as compaction keeps it: was)"""
     def printed(o):
         b = _box(o)
-        return [b[0], b[1], b[0] + min(b[2] - b[0], _OLDW.get(id(o), b[2] - b[0])), b[3]] if o["t"] == "text" else b
+        bottom = max(b[3], (was or {}).get(id(o), b[3]))
+        return [b[0], b[1], b[0] + min(b[2] - b[0], _OLDW.get(id(o), b[2] - b[0])), bottom] if o["t"] == "text" else b
     boxes = []
     for o in objs:
         if o["t"] == "group" and o.get("_ink") and not o.get("_pics"):     # a figure by its strokes

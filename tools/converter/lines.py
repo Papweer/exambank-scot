@@ -253,6 +253,8 @@ def _space_gaps(line):
 
 
 LABEL = re.compile(r"^([•–\-*·▪]|[IVX]{1,4}|\(?[a-z]\)|\(?[ivx]{1,4}\)|\d{1,2}[.)])$")
+OPTION = re.compile(r"^[A-E]$")   # an option's letter: a label only before a jump past the line's spaces (an article
+OPTION_JUMP = 0.2                 # "A" in a justified line is spaced as its words are): this many em past their median
 TAB = (0.15, 4.0)      # em more than a word space after a label: a tab's jump (bullets, numbered items), up to 4 em
 
 
@@ -283,9 +285,11 @@ def chunks(line, widest, vrules=(), space=None):
             last = next((h for h in reversed(cur) if not h["c"].isspace()), None)
             if cut and last is not None and last["c"] in BINDS and a - end <= 1.0 * g["sz"]:
                 cut = False                               # (an operator binds what follows it: "… + energy")
-            if not cut and space is not None and (space + TAB[0]) * g["sz"] < a - end <= (space + TAB[1]) * g["sz"] \
-                    and LABEL.match(text([h for h in cur if not h["c"].isspace()])):
-                cut = True                                # a label and a tab: the text after it is its own chunk
+            if not cut and space is not None and (space + TAB[0]) * g["sz"] < a - end <= (space + TAB[1]) * g["sz"]:
+                t = text([h for h in cur if not h["c"].isspace()])
+                if LABEL.match(t) or (OPTION.match(t) and (a - end) / g["sz"] > (statistics.median(gaps) if gaps
+                                                                                  else space) + OPTION_JUMP):
+                    cut = True                            # a label and a tab: the text after it is its own chunk
             if not cut and vrules and g["dir"] == [1.0, 0.0]:
                 cut = any(end - 0.3 <= (v[0] + v[2]) / 2 <= a + 0.3 and v[1] <= g["y"] and v[3] >= g["y"] - g["sz"] * 0.5
                           for v in vrules)

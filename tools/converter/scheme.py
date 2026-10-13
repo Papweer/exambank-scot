@@ -169,8 +169,10 @@ def row(piece, layout=None):
         {id(o) for o in everything if any(a - 1 <= (_box(o)[0] + _box(o)[2]) / 2 <= b + 1 for a, b in label_x)}
     body = [_at(o, -x0, -top) for o in everything        # (a label slot anywhere; a label text only in a label
             if not ((o["t"] == "slot" and o["k"] in ("num", "label")) or (id(o) in in_labels and _label(o)))]
-    for o in body:                                        # (content printed on the row's top rule: inside the row;
-        o["y"] = max(o["y"], 0.0)                         # content left of the first column stays where printed)
+    over = max([0.0] + [-o["y"] for o in body])          # content printed on the row's top rule: the row's content
+    body = [_at(o, 0.0, over) for o in body] if over else body   # moved down into it together (a box round a
+                                                                  # number stays round it; content left of the
+                                                                  # first column stays where printed)
     h = max([sum(table["rows"]) if table is not None else 0.0] + [_box(o)[3] for o in body])
     return {"body": {"w": round(edges[-1] - x0, 2), "h": round(h, 2), "objects": body,
                      "rules": [round(edges[c] - x0, 2) for c in range(first + 1, len(cols))]},
