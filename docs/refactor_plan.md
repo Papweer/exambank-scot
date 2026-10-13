@@ -135,7 +135,8 @@ Expected (estimate): the full run from 11½ minutes to about 4.
 2. **The comparison stage** (`compare.py`, `shoot.mjs`, `devsite/pieces.html`): it clears items without review on
    the documents in their own font, as the plan intends, but has not been run since milestone 3 and has broken with
    the rows and the time limit. Repair it (recommended: it is how review time stays small) or delete it.
-3. **`courses/higher-physics/built_papers/`** (39 MB in git, "kept for reference"): keep or delete.
+3. **`courses/higher-physics/built_papers/`** (39 MB in git, "kept for reference"): keep or delete. *Decided*
+   (the user, 2026-10-13): deleted.
 
 ## Done
 

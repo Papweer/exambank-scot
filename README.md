@@ -17,7 +17,6 @@ courses/            one folder per course; the tools work on one at a time (COUR
     cache/              word boxes per page (not in git)       variants_input/  what the families were judged from
     question_catalogue.csv   the classification as one table
     testset.json        the converter's test set (docs/editor_plan.md, "Test set and pilot")
-    built_papers/       the first PDF papers made from the bank (Our Dynamic Universe), kept for reference
 shared/             material for every course: booklet_reference/ (the 2025 N5 papers the generated papers are
                     modelled on), font_sources/ (other subjects' 2025 papers from scotpapers.com, only for sqa-font)
 tools/              the pipeline (Python; needs the venv below); writes into the course folder

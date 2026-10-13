@@ -539,7 +539,7 @@ clusters that touch, bands without text, graphs with many labels.
 - **Moved (decided)**: everything one course owns lives in `courses/<course>/`: its `papers/`, `taxonomy.md`, the
   classification folders (`catalogue/`, `formulas/`, `parts_meta/`, `variants/`, `variants_input/`), the
   `*_overrides.json` fixes, the generated `index/`, `dumps/` and `cache/` (not in git), `question_catalogue.csv`,
-  `testset.json`, `built_papers/` (the first ODU papers), and later `content/` and `review.json`. What serves every
+  `testset.json`, and later `content/` and `review.json`. What serves every
   course lives in `shared/`: `font_sources/` (sqa-font's extra sources) and `booklet_reference/` (the 2025 N5 papers
   the booklet layout copies). `tools/` holds only code; `common.py` takes the course from `COURSE` (default
   `higher-physics`). Site data gets the course in its paths (`site/data/<course>/`) with the site data migration.
