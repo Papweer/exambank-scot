@@ -1,6 +1,7 @@
 """Marking pieces -> scheme rows (docs/editor_plan.md, "Marking schemes are rows; the table is drawn").
 
-  row(piece, layout) -> {"body": Frame, "cols": [{"role", "w"}], "marks": "2" | None}: a marking piece as printed.
+  row(piece, layout, key) -> {"body": Frame, "cols": [{"role", "w"}], "marks": "2" | None}: a marking piece as
+      printed (key: its part, whose own label it may print in its response column).
       The body (a Frame: {"w", "h", "objects", "rules"}) is everything right of the table's label columns, at its
       printed place (x from the first content column's left rule, y from the row's top), crossing columns where the
       paper does (a graph drawn across Expected response, Max mark and Additional guidance); `rules` are the inner
@@ -13,7 +14,8 @@
         response   the first column of text ("Expected response"; an old scheme's answer column, labels and all)
         guidance   the next column of text ("Additional guidance"; an old scheme's notes)
       Label slots are taken out wherever they were printed (an old scheme's answer column holds them), label texts
-      in the label columns ("a", "ii" printed bare); nothing else moves (a "1" in the working is a mark). Objects
+      in the label columns ("a", "ii" printed bare), and the row's own label printed first at the response column's
+      left (the 2015 scheme's "A" before its working); nothing else moves (a "1" in the working is a mark). Objects
       outside the table (a brace beside the working, the rest of a row continued on the next page) keep their places;
       a figure drawn only from straight rules is the table's own rules, dropped. A piece without a table takes its
       columns from the question's other marking pieces (the same document's layout: layout_of).
@@ -29,6 +31,7 @@ LABEL = re.compile(r"^(\d{1,2}\.?|\((?:[a-h]|[ivx]+|[A-D])\)|[a-h]|[A-D]|[ivx]+)
 NUMBER = re.compile(r"^\d{1,2}\s*[•●+]?$")            # a max mark as printed ("2", the old schemes' "2•", "2+")
 TINY = 4.0             # pt: a shape smaller than this both ways is a rule's corner, not content
 LABEL_COL = 60.0       # pt: a label column is no wider
+RUN_IN = 12.0          # pt: a row's own label printed at its response column's left starts within this of the rule
 
 
 def plain(o):
@@ -127,7 +130,7 @@ def layout_of(pieces):
     return None
 
 
-def row(piece, layout=None):
+def row(piece, layout=None, key=None):
     objs = piece["objects"]
     table = next((o for o in objs if o["t"] == "table"), None)
     if table is not None:
@@ -168,8 +171,14 @@ def row(piece, layout=None):
     label_x = [(edges[c], edges[c + 1]) for c, r in roles.items() if r == "labels"]
     in_labels = {id(o) for c, r in roles.items() if r == "labels" for o in contents[c]} | \
         {id(o) for o in everything if any(a - 1 <= (object_box(o)[0] + object_box(o)[2]) / 2 <= b + 1 for a, b in label_x)}
+    own = key.split(".")[-1] if key else None
+    def run_in(o):                                        # the row's own label first at the response column's left
+        b = object_box(o)
+        return own is not None and o["t"] == "text" and plain(o) in (own, f"({own})") and b[0] - x0 <= RUN_IN and \
+            b[1] - top <= RUN_IN
     body = [_at(o, -x0, -top) for o in everything        # (a label slot anywhere; a label text only in a label
-            if not ((o["t"] == "slot" and o["k"] in ("num", "label")) or (id(o) in in_labels and _label(o)))]
+            if not ((o["t"] == "slot" and o["k"] in ("num", "label")) or (id(o) in in_labels and _label(o))
+                    or run_in(o))]
     over = max([0.0] + [-o["y"] for o in body])          # content printed on the row's top rule: the row's content
     body = [_at(o, 0.0, over) for o in body] if over else body   # moved down into it together (a box round a
                                                                   # number stays round it; content left of the
@@ -194,8 +203,8 @@ def rows(q):
     """every marking piece of the question made a row (the table's layout shared by pieces drawn without one)"""
     pieces = q.get("ms") or {}
     lay = layout_of(pieces.values())
-    for piece in pieces.values():
-        piece["row"] = row(piece, lay)
+    for key, piece in pieces.items():
+        piece["row"] = row(piece, lay, key)
         del piece["objects"]
     _trim([p["row"] for p in pieces.values()])
 
