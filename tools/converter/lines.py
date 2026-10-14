@@ -39,9 +39,30 @@ def rows(glyphs):
             cur.append((across, al, g))
         if cur:
             out.append(cur)
-    out = [[g for _, _, g in sorted(r, key=lambda t: t[1])] for r in out]
+    out = [_on_letters([g for _, _, g in sorted(r, key=lambda t: t[1])]) for r in out]
     out.sort(key=lambda r: (min(g["bb"][1] for g in r), min(g["bb"][0] for g in r)))
     return out
+
+
+ON_LETTER = 0.5       # pt: a space centred this far inside a letter of its row lies on it
+
+
+def _on_letters(row):
+    """a row without the spaces that lie on its letters (another span's spaces a fraction of a point off the
+    baseline, set over a word: old 2008 P1 Q28's "Anyw here – c an be"); a word space lies between them"""
+    if not any(g["c"].isspace() for g in row):
+        return row
+    ink = []                                              # the row's letters, those touching one another as one
+    for a, e in sorted(along(g) for g in row if not g["c"].isspace()):
+        if ink and a <= ink[-1][1] + 0.3:
+            ink[-1][1] = max(ink[-1][1], e)
+        else:
+            ink.append([a, e])
+    def on(g):
+        a, e = along(g)
+        c = (a + e) / 2
+        return any(x0 + ON_LETTER < c < x1 - ON_LETTER for x0, x1 in ink)
+    return [g for g in row if not (g["c"].isspace() and on(g))]
 
 
 def words(row):

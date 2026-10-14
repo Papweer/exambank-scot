@@ -96,3 +96,10 @@ def test_testset_coverage():
         if not r["ok"]:
             bad[qid] = {k: v for k, v in r.items() if k in ("paper", "ms", "outside", "totals", "missing_marks")}
     assert not bad, json.dumps(bad, ensure_ascii=False)[:2000]
+
+
+def test_a_space_lying_on_a_word_is_no_word_break():
+    word = [glyph(c, 100 + 6 * i, w=6.1) for i, c in enumerate("Anywhere")]
+    stray = glyph(" ", 121.5, y=100.3, w=2.8)                 # (another span's, over "w|h")
+    gap = [glyph(" ", 148.8, w=2.8), glyph("c", 151.6)]
+    assert [lines.text(r) for r in lines.rows(word + [stray] + gap)] == ["Anywhere c"]
