@@ -15,8 +15,11 @@ import bisect
 from converter import lines
 from converter.maths import PLACEHOLDER
 from converter.geometry import joins
+from converter.symbols import BINARY
 
 MISSING_SPACE = 0.5      # share of a word space: a wider gap without a space glyph is a space
+TOGETHER = 0.3           # of the limit: an operator's two gaps this alike are judged together
+POINTS = set("·⋅∙.")     # a decimal point between two digits takes no space either side (old 2008 scheme Q26's "7 ⋅5")
 SPACE_KIND = 0.02        # em: a space whose gap is this close to a special space's width is that space
 UNDER = (0.3, 0.35)      # an underline lies between 0.3 pt and 0.35 em under the baseline
 UNDER_MIN = 2.0          # pt: and is no shorter (a dot is no underline)
@@ -138,8 +141,7 @@ def runs(chunk, ctx):
             spaced = True
             continue
         a = _attrs(g, ctx)
-        if prev is not None and not spaced and g["lv"] == prev[0]["lv"] == 0 \
-                and lines.along(g)[0] - lines.along(prev[0])[1] > MISSING_SPACE * ctx["space"] * g["sz"]:
+        if prev is not None and not spaced and g["lv"] == prev[0]["lv"] == 0 and _apart(chunk, k, ctx):
             _add(out, " ", inherit(), None)                       # words placed apart without a space glyph
         if a.get("maths"):
             out.append({"tex": None, "ph": g["maths"], "_g": [g]})
@@ -154,6 +156,28 @@ def runs(chunk, ctx):
     while out and "s" in out[-1] and not out[-1]["s"].strip():
         out.pop()
     return out
+
+
+def _apart(chunk, k, ctx):
+    """a space was left out between chunk[k] and the glyph before it: their gap is wider than MISSING_SPACE of a word
+    space; a decimal point between two digits takes none, and an operator set without a space glyph either side, its
+    two gaps alike (within TOGETHER of the limit), is judged by them together (revised 2014 scheme Q21's
+    "1730 ± 30 N": 1.56 pt before, 1.60 after, the limit between; "(× 10⁶" keeps its one space)"""
+    g, p = chunk[k], chunk[k - 1]
+    gap = lambda a, b: lines.along(b)[0] - lines.along(a)[1]
+    limit = MISSING_SPACE * ctx["space"] * g["sz"]
+    at = lambda i: chunk[i] if 0 <= i < len(chunk) else None
+    digit = lambda h: h is not None and h["c"].isdigit()
+    if (g["c"] in POINTS and digit(p) and digit(at(k + 1))) or (p["c"] in POINTS and digit(g) and digit(at(k - 2))):
+        return False
+    for i in (k, k - 1):                                  # the operator: this glyph or the one before
+        op, before, after = at(i), at(i - 1), at(i + 1)
+        if op is not None and op["c"] in BINARY and before is not None and after is not None \
+                and not before["c"].isspace() and not after["c"].isspace() and before["lv"] == after["lv"] == 0:
+            g0, g1 = gap(before, op), gap(op, after)
+            if abs(g0 - g1) <= TOGETHER * limit:
+                return (g0 + g1) / 2 > limit
+    return gap(p, g) > limit
 
 
 def _add(out, ch, a, g):
