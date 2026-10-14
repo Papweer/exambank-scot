@@ -13,9 +13,10 @@ from common import COURSE_DIR
 from converter import assemble, layout, drawings, mathjax
 
 DEV_DIR = os.path.join(COURSE_DIR, "review", "site")
-READ = {"_fill", "_ph", "_check", "_far", "_long", "_reset"}   # the private keys something reads from an exported question (the
+READ = {"_fill", "_ph", "_check", "_far", "_long", "_reset", "_space"}   # the private keys something reads from an exported question (the
                                                       # pages: a slot's printed text, a formula's printed box; the
-                                                      # review tools: figure checks, the re-setting report)
+                                                      # review tools: figure checks, the re-setting report; the
+                                                      # site's export: a piece's answer space)
 
 
 def _public(x):

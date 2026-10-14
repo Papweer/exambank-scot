@@ -348,7 +348,8 @@ def _drawn_record(page, ds, owners, figure_d):
 
 def _piece(side, src, piece, items, secs, sls, style, numbering, qnum=None, mcq=False):
     """a piece assembled: its sections and slots made objects region by region, its tables, figures and options
-    found, every object placed in the piece's frame (regions stacked) -> {"w", "h", "source", "objects", "_drawn"}"""
+    found, every object placed in the piece's frame (regions stacked) -> {"w", "h", "source", "objects", "_drawn",
+    "_space": the blank its regions leave under what they print (pt: the answer space the paper gave a part)}"""
     by_region, raw = {}, {}
     for s in secs:
         o = _section_object(s, style, src)
@@ -358,7 +359,7 @@ def _piece(side, src, piece, items, secs, sls, style, numbering, qnum=None, mcq=
     for sl in sls:
         by_region.setdefault(sl["region"], []).append(_slot_object(sl, src, style))
     source, objects, w, bottom = [], [], None, 0.0
-    drawn = []
+    drawn, space = [], 0.0
     for rno, region in enumerate(piece["regions"]):
         objs = by_region.get(rno, [])
         objs += _tables(side, src, piece, rno, items[rno], raw.get(rno, []), objs, style, qnum)
@@ -384,6 +385,7 @@ def _piece(side, src, piece, items, secs, sls, style, numbering, qnum=None, mcq=
         for o in objs:                                 # what reaches past the region: its crop cuts it (the structure
             if _outside(o, rect):                     # check reports it)
                 o["_out"] = True
+        space += max(0.0, rect[3] - max((o["y"] + o["_h"] for o in objs), default=rect[1]))   # (the blank under it)
         fx, fy, fw = _frame(side, src, region, objs)
         dy = 0.0 if rno == 0 else R(bottom + style["ps"] + style["lf"] * style["size"] - style["size"])
         w = fw if w is None else w
@@ -396,7 +398,7 @@ def _piece(side, src, piece, items, secs, sls, style, numbering, qnum=None, mcq=
                 o["w"] = R(o["w"])
             bottom = max(bottom, o["y"] + o["_h"])
             objects.append(o)
-    return {"w": R(w or 0.0), "h": R(bottom), "source": source, "objects": objects, "_drawn": drawn}
+    return {"w": R(w or 0.0), "h": R(bottom), "source": source, "objects": objects, "_drawn": drawn, "_space": R(space)}
 
 
 _entries = {}
