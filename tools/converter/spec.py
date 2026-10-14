@@ -225,24 +225,3 @@ def _snap_rows(pieces, ms):
                 r1["rect"] = [r1["rect"][0], r1["rect"][1], r1["rect"][2], new]
                 r2["rect"] = [r2["rect"][0], new, r2["rect"][2], r2["rect"][3]]
     return pieces
-    from converter.page import pages
-    pgs = pages(ms)
-    for p in pieces:                                      # (the index's regions are shared: copies changed)
-        p["regions"] = [{**r, "rect": list(r["rect"])} for r in p["regions"]]
-    regions = [r for p in pieces for r in p["regions"]]
-    for r1 in regions:
-        for r2 in regions:
-            if r1 is r2 or r1["page"] != r2["page"] or abs(r1["rect"][3] - r2["rect"][1]) > 0.5:
-                continue
-            y_b, pg = r2["rect"][1], pgs[r2["page"]]
-            ys = _row_rules(pg)
-            if any(abs(y - y_b) <= 2.0 for y in ys):
-                continue                                  # (a rule on the boundary: the rows are as ruled)
-            rules = [y for y in ys if max(y_b - SNAP, r1["rect"][1] + 2.0) < y < y_b]
-            y = max(rules, default=None)                  # the rule just above: the rows' border (a rule higher up
-            if y is not None and any(y < g["bb"][1] < y_b  # holds the upper row's own lines below it)
-                                     for g in pg["glyphs"] if not g["c"].isspace()):   # (text starting between)
-                y = round(y - 2.0, 2)                     # (just above it: the rule is the lower row's top border)
-                r1["rect"] = [r1["rect"][0], r1["rect"][1], r1["rect"][2], y]
-                r2["rect"] = [r2["rect"][0], y, r2["rect"][2], r2["rect"][3]]
-    return pieces

@@ -8,7 +8,7 @@ Question numbers are found as 'N.' tokens at the left of a column, in increasing
 where the number is unreadable go in the course's question_overrides.json: {paper: [[q, page, x, y], ...]}."""
 import os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from common import (CACHE_DIR, INDEX_DIR, COURSE_DIR, list_sources, load_pdf, load_words, is_modern, footer_y,
+from common import (INDEX_DIR, COURSE_DIR, list_sources, load_pdf, load_words, is_modern, footer_y,
                     page_text, words_in, reading_order, load_json, save_json)
 
 NUM = re.compile(r"^(\d{1,2})[.,]$")

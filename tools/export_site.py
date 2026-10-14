@@ -1,178 +1,164 @@
-"""Step 6: export the question bank for the website (site/data, site/img, site/fonts).
+"""Step 6: the site's data, format 1 (docs/editor_plan.md, "Data format" and "Site data migration").
 
-  python tools/export_site.py              full export: fonts, every crop, data files (several minutes)
-  python tools/export_site.py --data-only  rebuild the JSON only, reusing existing crops and fonts (seconds);
-                                           crops that are missing (e.g. newly annotated parts) are still rendered
-  python tools/export_site.py --data-only --rerender-parts   also re-crop every stem / part / marking row
+  python tools/export_site.py
 
-Outputs
-  site/data/questions.json   one record per distinct question (see record() below)
-  site/data/families.json    variant families [{id, members, label}]
-  site/data/taxonomy.json    units/topics/kinds/series/formulas for the filter UI
-  site/data/fonts.json       web-font maps per source (fonts.build_fonts, merged per face by fonts.merge_faces) plus "_std" stand-ins
-  site/img/q|ms|p/<id>/*.svgz   question / marking-scheme / part crops
-  site/img/datasheet.png, relationships-N.png + site/data/sheets.json   the SQA sheets for papers
-  site/fonts/                 one web font per face (f_<Face>.ttf|otf) and fonts.css; sqa-font-<Style>.ttf, the one
-                              text font of the converted questions (tools/sqa_font.py)
+reads the converter's development export (courses/<course>/review/site/q/: run `python tools/convert.py --all --stage
+all` first) and the course's classification (catalogue/, formulas/, parts_meta/, variants/), and writes
+
+  site/data/courses.json                 [{id, name, level, subject}]
+  site/data/<course>/index.json          one entry per question: what Browse, Practice and the builder filter by
+  site/data/<course>/search.json         {id: plain text} for free-text search
+  site/data/<course>/families.json       variant families [{id, members, label}]
+  site/data/<course>/taxonomy.json       the course's vocabulary for the filters
+  site/data/<course>/q/<id>.json         the full question (format 1), its formulas typeset (`maths`)
+  site/data/<course>/q/<id>/             its drawing files
+  site/data/<course>/res/<id>.json       the shared sheets (data sheet, relationships sheet) as pieces of page images
+  site/data/<course>/res/<id>/           their page images
+
+Questions are the converter's as extracted (no maintainer fixes yet: courses/<course>/content/ will hold those). The
+fonts (site/fonts/sqa-font-*, its metrics) are tools/sqa_font.py's.
 """
-import argparse, os, re, shutil, sys
+import os, re, shutil, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import pymupdf
-from common import (SITE_DIR, PAPERS_DIR, MIN_YEAR, year_of, series_of, source_label, question_entry, load_ms_index,
-                    load_parts_index, load_pdf, pdf_path, is_modern, load_json, save_json)
-import catalogue, taxonomy, fonts, sqa_font
-from crops import SvgRenderer, text_size
+from common import COURSE, SITE_DIR, PAPERS_DIR, MIN_YEAR, source_label, load_pdf, load_json, save_json
+import catalogue, taxonomy
+from converter.export import DEV_DIR
 
-DATA_DIR = os.path.join(SITE_DIR, "data")
-IMG_DIR = os.path.join(SITE_DIR, "img")
-FONT_DIR = os.path.join(SITE_DIR, "fonts")
-
-
-def build_font_maps(sources, data_only):
-    """extract web fonts for every source (or reuse the stored maps with --data-only)"""
-    path = os.path.join(DATA_DIR, "fonts.json")
-    if data_only and os.path.exists(path):
-        return load_json(path)
-    shutil.rmtree(FONT_DIR, ignore_errors=True)
-    maps = {src: fonts.build_fonts(pdf_path(src), src, FONT_DIR) for src in sorted(sources)}
-    merged = fonts.merge_faces(maps, FONT_DIR)
-    maps["_std"] = fonts.install_std_fonts(FONT_DIR)
-    save_json(path, maps, indent=None)
-    css = [fonts.std_css(maps["_std"], url_prefix=""), fonts.css_for(maps, url_prefix="")]
-    open(os.path.join(FONT_DIR, "fonts.css"), "w").write("\n".join(css))
-    entries = [v for k, m in maps.items() if k != "_std" for n, v in m.items() if not n.startswith("_")]
-    print(f"fonts: {merged['subsets']} embedded subsets of {merged['faces']} faces merged into {merged['fonts']} web fonts "
-          f"({len(merged['split'])} faces split into variants), {sum(1 for v in entries if v.get('std'))} stand-ins, "
-          f"{sum(1 for v in entries if v.get('error'))} fell back to generic faces")
-    for fid, sizes in merged["split"].items():
-        print(f"  {fid}: {len(sizes)} variants with {sizes} subsets")
-    for what in ("failed", "skipped"):
-        for item in merged[what]:
-            print(f"  {what}: {item}")
-    for style, st in sqa_font.build(FONT_DIR).items():
-        print(f"  sqa-font-{style}: {st['chars']} characters ({st['from_2010']} from Trebuchet 2010, the rest from the "
-              f"{st['ms_source']}), {st['kern_pairs']} kerned pairs")
-    return maps
+COURSES = {"higher-physics": {"name": "Higher Physics", "level": "Higher", "subject": "Physics"}}
+OUT = os.path.join(SITE_DIR, "data", COURSE)
+SUP = dict(zip("⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺", "0123456789−+"))
 
 
-def record(e, families_by_id, renderer, previous, rerender_parts=False):
-    """the site's record for one catalogue entry; crops are rendered unless `previous` already has them"""
-    paper = e["paper"]
-    idx = question_entry(paper, e["part"], e["q"])
-    ms = load_ms_index(paper)
-    ms_segments = next((x["segments"] for x in ms["written"] if x["q"] == e["q"]), [])
-    prev = previous.get(e["id"])
+def public(x):
+    """a question as the site gets it: the converter's working keys (`_…`) left out"""
+    if isinstance(x, dict):
+        return {k: public(v) for k, v in x.items() if not k.startswith("_")}
+    if isinstance(x, list):
+        return [public(v) for v in x]
+    return x
 
-    if prev:
-        q_img, ms_img = prev["q_img"], prev["ms_img"]
-    else:
-        keep_layout = e["type"] == "written" and is_modern(paper)
-        q_img = renderer.segments(paper, idx["segments"], os.path.join(IMG_DIR, "q", e["id"]), e["q"], keep_layout, idx["box"])
-        ms_img = renderer.segments(paper[:-len("paper")] + "ms", ms_segments, os.path.join(IMG_DIR, "ms", e["id"]), e["q"], False) if ms_segments and e["type"] == "written" else []
 
-    stem_img, parts = None, e.get("parts") or []
-    pidx = load_parts_index(paper).get(f"{e['part']}_{e['q']}")
-    if e["type"] == "written" and pidx and pidx["parts"]:
-        if prev and not rerender_parts and prev.get("stem_img") is not None and all(p.get("marks") is not None for p in prev["parts"] if p.get("imgs")):
-            stem_img, parts = prev["stem_img"], prev["parts"]
+def given_runs(text):
+    """a given (plain text, powers as superscript characters or ^x) as runs"""
+    runs = []
+    k = 0
+    while k < len(text):
+        c, sup = text[k], False
+        if c == "^" and k + 1 < len(text):
+            k, c, sup = k + 1, text[k + 1], True
+        elif c in SUP:
+            c, sup = SUP[c], True
+        if runs and bool(runs[-1].get("sup")) == sup:
+            runs[-1]["s"] += c
         else:
-            meta = catalogue.parts_meta(paper).get(f"{e['part']}_{e['q']}", {})
-            stem_img, parts = renderer.parts(paper, e["q"], idx["box"] + [idx["page"]], pidx, meta, os.path.join(IMG_DIR, "p", e["id"]))
-
-    return {
-        "id": e["id"],
-        "source": {"paper": paper, "series": series_of(paper), "year": year_of(paper), "part": e["part"], "q": e["q"],
-                   "label": source_label(paper, e["part"], e["q"])},
-        "also_in": e["also_in"],
-        "type": e["type"], "marks": e["marks"],
-        "unit": e["unit"], "topics": e["topics"], "kind": e.get("kind"), "difficulty": e.get("difficulty"),
-        "simple": bool(e.get("simple")), "in_spec": e["in_spec"], "spec_notes": e.get("spec_notes", ""),
-        "summary": e.get("summary", ""), "summary_clean": e["summary_clean"], "formulas": e["formulas"],
-        "answer": ms["mcq"].get(str(e["q"])) if e["type"] == "mcq" else None,
-        "fs": text_size(paper, idx["segments"]),
-        "fs_ms": text_size(paper[:-len("paper")] + "ms", ms_segments) if e["type"] == "written" else None,
-        "q_img": q_img, "ms_img": ms_img, "stem_img": stem_img, "parts": parts,
-        "num_font": number_font(paper, idx, renderer.font_maps.get(paper, {})),
-        "text": re.sub(r"\s+", " ", e["text"])[:1500],
-        "family": e["family"],
-        "flags": {"extraction_fixed": bool(e.get("extraction_fixed"))},
-    }
+            runs.append({"s": c, **({"sup": 1} if sup else {})})
+        k += 1
+    return runs
 
 
-def number_font(paper, idx, font_map):
-    """the face, size (pt) and weight of the printed question number: {family, size, bold}, so the site can redraw
-    the number in the paper's own style"""
-    page = load_pdf(paper)[idx["page"]]
-    spans = [s for b in page.get_text("dict", clip=pymupdf.Rect(idx["box"])).get("blocks", []) for l in b.get("lines", []) for s in l["spans"] if s["text"].strip()]
-    if not spans:
-        return None
-    s = spans[0]
-    v = fonts.resolve_font(s["font"], font_map, font_map.get("_pages", {}).get(str(idx["page"])))
-    return {"family": v.get("family") if v else None, "size": round(s["size"], 1), "bold": bool(s["flags"] & 16) or "bold" in s["font"].lower()}
+def plain(q):
+    """a question's words, for search: its text runs and its formulas' characters, stem and parts in order"""
+    out = []
+    def walk(objs):
+        for o in objs:
+            for para in o.get("paras", []):
+                out.append(" ".join(r.get("s") or re.sub(r"\\[A-Za-z]+|[{}^_\\]", " ", r.get("tex", "")) for r in para["runs"]))
+            walk(o.get("children", []))
+            for cell in o.get("cells", []):
+                walk(cell["children"])
+    for piece in q["pieces"].values():
+        walk(piece["objects"])
+    return re.sub(r"\s+", " ", " ".join(out)).strip()
 
 
-def main(data_only, rerender_parts=False):
-    entries = catalogue.load(MIN_YEAR)
-    kept, merged_into = catalogue.merge_identical(entries)
-    families = catalogue.attach_families(kept, merged_into)
-    print(f"{len(entries)} questions -> {len(kept)} distinct ({len(merged_into)} identical copies merged); "
-          f"{len(families)} variant families covering {sum(len(f['members']) for f in families)} questions")
+def question(e, dev, meta):
+    """the site's question: the converter's, with its source label, classification and parts' metadata"""
+    q = public(dev)
+    q["source"]["label"] = source_label(e["paper"], e["part"], e["q"])
+    q["meta"] = {k: e.get(k) for k in ("unit", "topics", "kind", "difficulty", "simple", "in_spec", "spec_notes",
+                                       "summary", "summary_clean", "formulas")}
+    parts = []
+    for p in q.get("parts", []):
+        m = meta.get(p["label"], {})
+        space = dev["pieces"].get(p["label"], {}).get("_space")
+        parts.append({**p, "marks": m.get("marks"), **({"space": space} if space is not None else {}),
+                      "meta": {"topic": m.get("topic"), "kind": m.get("kind"), "formulas": m.get("formulas", [])},
+                      **({"depends_on": m["depends_on"]} if m.get("depends_on") else {}),
+                      **({"given": given_runs(m["given"])} if m.get("given") else {})})
+    q["parts"] = parts
+    return q
 
-    sources = {e["paper"] for e in kept} | {e["paper"][:-len("paper")] + "ms" for e in kept}
-    font_maps = build_font_maps(sources, data_only)
-    renderer = SvgRenderer(font_maps)
 
-    previous = {}
-    questions_path = os.path.join(DATA_DIR, "questions.json")
-    if data_only and os.path.exists(questions_path):
-        previous = {x["id"]: x for x in load_json(questions_path)}
-        if rerender_parts:
-            shutil.rmtree(os.path.join(IMG_DIR, "p"), ignore_errors=True)
-    else:
-        shutil.rmtree(IMG_DIR, ignore_errors=True)
-    os.makedirs(IMG_DIR, exist_ok=True)
-
-    families_by_id = {f["id"]: f for f in families}
-    records = []
-    for n, e in enumerate(kept):
-        records.append(record(e, families_by_id, renderer, previous, rerender_parts))
-        if n % 100 == 0 and not data_only:
-            print(f"  {n}/{len(kept)} {e['id']}", flush=True)
-    save_json(questions_path, records, indent=None)
-    save_json(os.path.join(DATA_DIR, "families.json"), families)
-    save_json(os.path.join(DATA_DIR, "taxonomy.json"), taxonomy.load())
-    export_sheets()
-    print("done")
+def index_entry(e, q):
+    return {"id": e["id"], "source": q["source"], "also_in": e["also_in"], "type": q["type"], "marks": q["marks"],
+            **q["meta"], "answer": q.get("answer"), "family": e["family"],
+            "parts": [{"label": p["label"], "parent": p.get("parent"), "marks": p["marks"], "space": p.get("space"),
+                       **p["meta"], "depends_on": p.get("depends_on", []), "given": p.get("given")} for p in q["parts"]]}
 
 
 def sheet_png(page, path):
-    """a sheet page as an image, without its printed "page NN" footer (the paper numbers its own pages)"""
+    """a sheet page as an image, without its printed "page NN" footer (the paper numbers its own pages) -> (w, h) pt"""
     footer = [w[1] for w in page.get_text("words") if w[4] == "page" and w[1] > page.rect.height * 0.9]
     clip = pymupdf.Rect(0, 0, page.rect.width, (min(footer) - 6) if footer else page.rect.height)
     page.get_pixmap(dpi=130, clip=clip).save(path)
+    return round(clip.width, 2), round(clip.height, 2)
 
 
-def export_sheets():
-    """the SQA data sheet (page 2 of the latest paper) and relationships sheet (the course's papers/relationships_sheet.pdf,
-    downloaded separately from sqa.org.uk) as page images, listed in site/data/sheets.json for the paper view/PDF"""
-    sheet_png(load_pdf("modern_2026_paper")[1], os.path.join(IMG_DIR, "datasheet.png"))
-    sheets = {"datasheet": ["img/datasheet.png"], "relationships": []}
+def resources():
+    """the data sheet (page 2 of the latest paper) and the relationships sheet (the course's
+    papers/relationships_sheet.pdf, from sqa.org.uk) as resources: a page each, an image of it"""
+    pages = {"datasheet": ("Data sheet", [load_pdf("modern_2026_paper")[1]])}
     rel = os.path.join(PAPERS_DIR, "relationships_sheet.pdf")
     if os.path.exists(rel):
-        doc = pymupdf.open(rel)
-        for i, page in enumerate(doc):
-            if len(page.get_text().strip()) < 200:       # the cover page
-                continue
-            sheet_png(page, os.path.join(IMG_DIR, f"relationships-{i + 1}.png"))
-            sheets["relationships"].append(f"img/relationships-{i + 1}.png")
+        pages["relationships"] = ("Relationships sheet",
+                                  [p for p in pymupdf.open(rel) if len(p.get_text().strip()) >= 200])   # (not the cover)
     else:
-        print("no papers/relationships_sheet.pdf in the course folder: papers cannot include the relationships sheet")
-    save_json(os.path.join(DATA_DIR, "sheets.json"), sheets)
+        print("no papers/relationships_sheet.pdf in the course folder: no relationships sheet")
+    for rid, (title, pgs) in pages.items():
+        os.makedirs(os.path.join(OUT, "res", rid), exist_ok=True)
+        out = []
+        for n, page in enumerate(pgs, 1):
+            src = f"res/{rid}/page-{n}.png"
+            w, h = sheet_png(page, os.path.join(OUT, src))
+            out.append({"w": w, "h": h, "objects": [{"id": "o1", "t": "img", "src": src, "x": 0, "y": 0, "w": w, "h": h}]})
+        save_json(os.path.join(OUT, "res", f"{rid}.json"), {"format": 1, "course": COURSE, "id": rid, "title": title,
+                                                             "pages": out})
+    return sorted(pages)
+
+
+def main():
+    entries = catalogue.load(MIN_YEAR)
+    kept, merged_into = catalogue.merge_identical(entries)
+    families = catalogue.attach_families(kept, merged_into)
+    missing = [e["id"] for e in kept if not os.path.exists(os.path.join(DEV_DIR, "q", f"{e['id']}.json"))]
+    if missing:
+        sys.exit(f"{len(missing)} questions have no converter export (run tools/convert.py --all --stage all): {missing[:5]}")
+    shutil.rmtree(OUT, ignore_errors=True)
+    os.makedirs(os.path.join(OUT, "q"))
+    index, search, figures = [], {}, 0
+    for e in kept:
+        dev = load_json(os.path.join(DEV_DIR, "q", f"{e['id']}.json"))
+        meta = catalogue.parts_meta(e["paper"]).get(f"{e['part']}_{e['q']}", {})
+        q = question(e, dev, meta)
+        save_json(os.path.join(OUT, "q", f"{e['id']}.json"), q, indent=None)
+        files = os.path.join(DEV_DIR, "q", e["id"])
+        if os.path.isdir(files):
+            shutil.copytree(files, os.path.join(OUT, "q", e["id"]))
+            figures += len(os.listdir(files))
+        index.append(index_entry(e, q))
+        search[e["id"]] = plain(q)
+    save_json(os.path.join(OUT, "index.json"), index, indent=None)
+    save_json(os.path.join(OUT, "search.json"), search, indent=None)
+    save_json(os.path.join(OUT, "families.json"), families)
+    save_json(os.path.join(OUT, "taxonomy.json"), taxonomy.load())
+    res = resources()
+    courses = load_json(os.path.join(SITE_DIR, "data", "courses.json"), [])
+    courses = [c for c in courses if c["id"] != COURSE] + [{"id": COURSE, **COURSES[COURSE]}]
+    save_json(os.path.join(SITE_DIR, "data", "courses.json"), sorted(courses, key=lambda c: c["id"]))
+    print(f"{len(entries)} questions -> {len(kept)} distinct ({len(merged_into)} identical copies merged); "
+          f"{len(families)} variant families; {figures} drawing files; resources {', '.join(res)} -> {OUT}")
 
 
 if __name__ == "__main__":
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--data-only", action="store_true", help="rebuild the JSON files, reusing existing crops and fonts")
-    ap.add_argument("--rerender-parts", action="store_true", help="with --data-only: re-crop the stems, parts and marking rows")
-    args = ap.parse_args()
-    main(args.data_only, args.rerender_parts)
+    main()
