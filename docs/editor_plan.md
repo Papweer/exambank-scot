@@ -62,11 +62,12 @@ This replaces the earlier plan to convert questions into reflowing text blocks, 
   (everything right of the question column, exactly as printed, crossing columns where the paper does), its
   columns' printed widths and roles, and its max mark. The renderer draws each question's scheme as one table: the
   grey header row (Question | the modern titles over the row's own columns: Expected response, Max mark, Additional
-  guidance; an old scheme's outer-margin total untitled), then one row per marking piece in part order, the column
+  guidance), then one row per marking piece in part order, the column
   rules drawn under the body where the paper draws them; the question column (three narrow columns) shows the
   number on the question's first row, a part label on its part's first row and a sub-part label on each of its rows,
   with a sub-sub-part label under it ("(i)" over "(A)"). Labels, rules and the header are never in the data. The printed layout is kept: the old
-  schemes keep their own columns (answer, notes, marks) under the modern titles (the user's choice); nothing is
+  schemes keep their own columns (answer, notes, marks) under the modern titles (the user's choice), less the
+  question's total in their outer margin, which the modern schemes do not have (the user, 2026-10-14); nothing is
   re-arranged to fit the modern papers' widths. (The header repeated on each new page matters only for the PDF
   export, later.)
 - **Groups.** A figure is a group: its drawing plus the text and numbers inside it, which are text objects (left

@@ -11,7 +11,8 @@
         labels     leading columns of labels and numbers only (not in the body: the renderer draws the question
                    column from the part keys)
         marks      the first column holding a marks slot ("Max mark"); a marks column right of it (the old schemes'
-                   outer margin: the question's total) is "total"
+                   outer margin: the question's total) is "total", left out with what it holds (the modern
+                   schemes have none: the user, 2026-10-14)
         response   the first column of text ("Expected response"; an old scheme's answer column, labels and all)
         guidance   the next column of text ("Additional guidance"; an old scheme's notes)
       Label slots are taken out wherever they were printed (an old scheme's answer column holds them), label texts
@@ -20,7 +21,8 @@
       outside the table (a brace beside the working, the rest of a row continued on the next page) keep their places;
       a figure drawn only from straight rules is the table's own rules, dropped. A piece without a table takes its
       columns from the question's other marking pieces (the same document's layout: layout_of).
-  rows(q) -> every marking piece of the question made a row, the response column's empty left margin trimmed alike
+  rows(q) -> every marking piece of the question made a row, the response column's empty left margin trimmed alike,
+      a row printing no max mark given its part's from the paper
   plain(o) -> an object's text as plain characters
 """
 import re
@@ -224,14 +226,18 @@ def row(piece, layout=None, key=None):
     body = [_at(o, -x0, -top) for o in everything        # (a label slot anywhere; a label text only in a label
             if not ((o["t"] == "slot" and o["k"] in ("num", "label")) or (id(o) in in_labels and _label(o))
                     or run_in(o))]
+    end = len(cols)                                       # the question's total (an old scheme's outer margin)
+    while end - 1 > first and roles.get(end - 1) == "total":   # goes, with what it holds: the modern schemes have no
+        end -= 1                                                # total column (the user, 2026-10-14)
+    body = [o for o in body if (object_box(o)[0] + object_box(o)[2]) / 2 <= edges[end] - x0]
     over = max([0.0] + [-o["y"] for o in body])          # content printed on the row's top rule: the row's content
     body = [_at(o, 0.0, over) for o in body] if over else body   # moved down into it together (a box round a
                                                                   # number stays round it; content left of the
                                                                   # first column stays where printed)
     h = max([sum(table["rows"]) if table is not None else 0.0] + [object_box(o)[3] for o in body])
-    rules = _printed(piece, [edges[c] for c in range(first + 1, len(cols))], x0, top - over, h)
-    return {"body": {"w": round(edges[-1] - x0, 2), "h": round(h, 2), "objects": body, "rules": rules},
-            "cols": [{"role": roles.get(c, "guidance"), "w": round(cols[c], 2)} for c in range(first, len(cols))],
+    rules = _printed(piece, [edges[c] for c in range(first + 1, end)], x0, top - over, h)
+    return {"body": {"w": round(edges[end] - x0, 2), "h": round(h, 2), "objects": body, "rules": rules},
+            "cols": [{"role": roles.get(c, "guidance"), "w": round(cols[c], 2)} for c in range(first, end)],
             "marks": marks}
 
 
@@ -287,6 +293,44 @@ def rows(q):
         piece["row"] = row(piece, lay, key)
         del piece["objects"]
     _trim([p["row"] for p in pieces.values()])
+    _part_marks(q, pieces)
+
+
+def _part_marks(q, pieces):
+    """a row the scheme prints no max mark for (an old scheme printing only the question's total, which goes) takes
+    its part's mark from the paper, in its Max mark column on its first line where the question's other rows have
+    theirs: the modern schemes give every row its mark"""
+    from converter.assemble import walk
+    printed = {o["part"]: o for p in q.get("pieces", {}).values() for o, _, _ in walk(p["objects"])
+               if o["t"] == "slot" and o["k"] == "marks" and o.get("part")}
+    def marks_x(r):
+        x = 0.0
+        for c in r["cols"]:
+            if c["role"] == "marks":
+                return x
+            x += c["w"]
+        return None
+    ids = [int(o["id"][1:]) for side in ("pieces", "ms") for p in q.get(side, {}).values()
+           for o, _, _ in walk(p["row"]["body"]["objects"] if "row" in p else p["objects"]) if o.get("id", "")[1:].isdigit()]
+    n = max(ids, default=0)
+    seen = [o["x"] - marks_x(p["row"]) for p in pieces.values() for o in p["row"]["body"]["objects"]
+            if o["t"] == "slot" and o["k"] == "marks" and marks_x(p["row"]) is not None]
+    dx = sorted(seen)[len(seen) // 2] if seen else INSET
+    for key, p in pieces.items():
+        r = p["row"]
+        x = marks_x(r)
+        own = _marks(r["body"]["objects"])               # (a mark printed off the table's grid is its mark too)
+        if own is not None:
+            r["marks"] = r["marks"] or own
+            continue
+        if key not in printed or x is None or not r["body"]["objects"]:
+            continue
+        n += 1
+        text = printed[key].get("_fill", {}).get("s", "")
+        r["body"]["objects"].append({"t": "slot", "k": "marks", "part": key, "id": f"o{n}", "x": round(x + dx, 2),
+                                     "y": round(min(o["y"] for o in r["body"]["objects"]), 2),
+                                     **({"_fill": {"s": text}} if text else {})})
+        r["marks"] = text.rstrip("•●+").strip() or None
 
 
 INSET = 6.0          # pt: the response column's text stands this far in from its rule (the modern schemes': 5.9-6.4)

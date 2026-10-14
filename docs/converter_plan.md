@@ -380,7 +380,8 @@ Every marking piece becomes a row (editor_plan.md, "Marking schemes are rows; th
 printed: the body is everything right of the table's label columns at its printed place (crossing columns where the
 paper does: 2015 P2 Q2 (b)(iii)'s graph across all three); label slots are taken out wherever printed, label texts in
 the label columns. The table's columns get roles from what its cells hold (labels; the first column with a marks
-slot: Max mark, a second: the old outer margin's total; the first text column: Expected response; the next:
+slot: Max mark, a second: the old outer margin's total, left out with its number; the first text column: Expected
+response; the next:
 Additional guidance), which name the header's columns. A table's own rules (vertical rules running past the row,
 or three or more of one height spread across the page, and the horizontal rules ending on them) are claimed before
 figures are found. The response column's empty left margin (an old scheme printed its labels inside it) is taken

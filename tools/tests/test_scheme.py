@@ -75,3 +75,37 @@ def test_a_table_of_data_in_a_rows_cell_is_split_from_the_rows_grid():
     assert data["rules"] == {"h": [[0, 0, 2], [1, 0, 2]], "v": [[0, 0, 1], [1, 0, 1], [2, 0, 1]]}
     moved = {c["children"][0]["id"]: (c["c"], c["children"][0]["x"]) for c in row["cells"]}
     assert moved == {"o2": (0, 145.0), "o3": (1, 3.0)}    # ("(1)" placed from its new column's edge)
+
+
+def test_an_old_schemes_question_total_column_is_left_out():
+    t = {"t": "table", "id": "o9", "x": 0.0, "y": 0.0, "cols": [170.0, 160.0, 34.0, 34.0], "rows": [40.0], "stroke": 0.5,
+         "rules": {"h": [], "v": [[e, 0, 1] for e in range(5)]},
+         "cells": [{"r": 0, "c": 0, "children": [_text("o1", "v = u + at", 5.0, 0.0)]},
+                   {"r": 0, "c": 1, "children": [_text("o2", "OR", 5.0, 0.0)]},
+                   {"r": 0, "c": 2, "children": [{"t": "slot", "k": "marks", "id": "o3", "x": 10.0, "y": 0.0}]},
+                   {"r": 0, "c": 3, "children": [{"t": "slot", "k": "marks", "id": "o4", "x": 10.0, "y": 0.0}]}]}
+    row = scheme.row({"w": 400.0, "h": 40.0, "objects": [t]}, None, "a.i")
+    assert [c["role"] for c in row["cols"]] == ["response", "guidance", "marks"] and row["body"]["w"] == 364.0
+    assert [o["id"] for o in row["body"]["objects"]] == ["o1", "o2", "o3"]
+
+
+def test_a_row_printing_no_max_mark_takes_its_parts_from_the_paper():
+    cols = [{"role": "response", "w": 300.0}, {"role": "guidance", "w": 150.0}, {"role": "marks", "w": 36.0}]
+    slot = lambda oid, x, y, s, part=None: {"t": "slot", "k": "marks", "id": oid, "x": x, "y": y, "_fill": {"s": s},
+                                            **({"part": part} if part else {})}
+    q = {"pieces": {"a": {"objects": [slot("o1", 400.0, 0.0, "1", "a")]}, "b": {"objects": [slot("o2", 400.0, 0.0, "1", "b")]}},
+         "ms": {"a": {"row": {"cols": cols, "marks": None, "body": {"objects": [_text("o3", "waves meet", 5.0, 4.0)]}}},
+                "b": {"row": {"cols": cols, "marks": "1", "body": {"objects": [slot("o4", 461.0, 13.0, "1 •")]}}}}}
+    scheme._part_marks(q, q["ms"])
+    a = q["ms"]["a"]["row"]
+    assert a["marks"] == "1" and a["body"]["objects"][-1] == {**slot("o5", 461.0, 4.0, "1"), "part": "a"}
+    assert len(q["ms"]["b"]["row"]["body"]["objects"]) == 1
+
+
+def test_a_rows_mark_printed_off_its_grid_is_its_mark():
+    cols = [{"role": "response", "w": 300.0}, {"role": "marks", "w": 36.0}]
+    mark = {"t": "slot", "k": "marks", "id": "o2", "x": 305.0, "y": 15.0, "_fill": {"s": "2"}}
+    q = {"pieces": {"b": {"objects": [{**mark, "id": "o1", "part": "b"}]}},
+         "ms": {"b": {"row": {"cols": cols, "marks": None, "body": {"objects": [mark]}}}}}
+    scheme._part_marks(q, q["ms"])
+    assert q["ms"]["b"]["row"]["marks"] == "2" and q["ms"]["b"]["row"]["body"]["objects"] == [mark]

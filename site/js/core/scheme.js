@@ -3,8 +3,8 @@
 // question column has three narrow columns: the number on the question's first row, a part label on its part's
 // first row, a sub-part label on each of its rows with a sub-sub-part label under it ("(i)" over "(A)"). Each row's
 // body is drawn as printed, crossing its column rules where the paper does; the columns keep their printed widths
-// and order, under the modern titles (Expected response, Max mark, Additional guidance; an old scheme's outer
-// margin, the question's total, untitled). Labels, rules and the header are drawn here, never stored.
+// and order, under the modern titles (Expected response, Max mark, Additional guidance; an old scheme's question
+// total is not in the data). Labels, rules and the header are drawn here, never stored.
 //   renderScheme(q, opts) -> HTMLElement | null   (q: a question file; opts as renderPiece's)
 import { renderPiece, renderRules } from "./piece.js";
 
@@ -12,7 +12,7 @@ const LABEL_W = 28.33;                                     // pt: each of the qu
 const FAMILY = "sqa-font";
 const RULE = 0.5;                                          // pt
 const HEADER_FILL = "#d9d9d9";
-const TITLES = { response: "Expected response", marks: "Max<br>mark", guidance: "Additional guidance", total: "" };
+const TITLES = { response: "Expected response", marks: "Max<br>mark", guidance: "Additional guidance" };
 
 function labelsOf(key) {
   const parts = key === "q" ? [] : key.split(".");
