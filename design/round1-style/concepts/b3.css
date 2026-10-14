@@ -1,0 +1,78 @@
+/* B3 · Drafting: B with a technical, physics character. Warm stone neutrals, a white rail, square corners and ruled
+   edges, Barlow (DIN-like) with condensed capitals for labels and JetBrains Mono for values, a safety-orange accent;
+   the paper on graph paper, and on a blueprint in dark mode. */
+:root {
+  color-scheme: light;
+  --font-ui: "Barlow", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Barlow Semi Condensed", "Barlow", system-ui, sans-serif;
+  --font-data: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --label-font: "Barlow Semi Condensed", "Barlow", system-ui, sans-serif;
+  --fs: 15px; --ctl-h: 34px; --ctl-h-sm: 30px; --gutter: 28px; --gap: 14px; --gap-lg: 22px; --rail-w: 80px;
+  --filters-w: 250px; --card-min: 270px; --thumb-h: 185px; --side-w: 290px; --contents-w: 300px; --icon: 19px; --icon-stroke: 1.6;
+  --main-top: 22px; --max-w: 1560px;
+  --title-size: 27px; --title-weight: 600; --title-tracking: 0;
+  --label-size: 13px; --label-weight: 600; --label-case: uppercase; --label-tracking: .06em;
+  --r-ctl: 2px; --r-panel: 3px; --r-seg: 3px; --r-chip: 2px; --r-paper: 0px;
+  --panel-border: 1px solid var(--line-strong); --ctl-border: 1px solid var(--line-strong);
+  --bg: #f1f1ee; --surface: #ffffff; --surface-2: #ebeae5; --ink: #1c1c1a; --ink-2: #5d5c57; --ink-3: #8e8c85;
+  --line: #dcdad3; --line-strong: #bdbab1; --accent: #c9480b; --accent-ink: #ffffff; --accent-soft: #fbe9df; --accent-text: #b13f08; --focus: #c9480b;
+  --desk: #eceae4;
+  --desk-image: linear-gradient(rgba(54, 92, 140, .16) 1px, transparent 1px), linear-gradient(90deg, rgba(54, 92, 140, .16) 1px, transparent 1px),
+                linear-gradient(rgba(54, 92, 140, .07) 1px, transparent 1px), linear-gradient(90deg, rgba(54, 92, 140, .07) 1px, transparent 1px);
+  --desk-size: 50px 50px, 50px 50px, 10px 10px, 10px 10px;
+  --paper: #ffffff; --scrim: rgba(28, 28, 26, .45);
+  --rail: #ffffff; --rail-ink: #5d5c57; --rail-hover: #f1f1ee; --rail-active: #fbe9df; --rail-on: #1c1c1a; --rail-border: 1px solid var(--line-strong);
+  --brand-bg: #1c1c1a; --brand-ink: #ff7a1a;
+  --ok: #1b7a43; --ok-soft: #e2f2e8; --bad: #bd2e24; --bad-soft: #fae6e3; --warn: #9a5b00;
+  --u-odu: #2f5fb8; --u-pw: #9c3d8c; --u-elec: #b7650a; --u-skills: #23805a; --u-off: #7e7c75;
+  --shadow-paper: 0 1px 0 rgba(0, 0, 0, .12), 0 3px 10px rgba(28, 28, 26, .12);
+  --shadow-pop: 0 2px 0 rgba(0, 0, 0, .08), 0 12px 32px rgba(28, 28, 26, .18);
+  --btn-shadow: none; --toast-bg: #1c1c1a; --toast-link: #ff9a50;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #0f1a26; --surface: #152232; --surface-2: #1c2c40; --ink: #e6edf5; --ink-2: #9fb0c3; --ink-3: #6c819a;
+    --line: #24364c; --line-strong: #34506e; --accent: #ff8a3d; --accent-ink: #1a0d03; --accent-soft: #3a2414; --accent-text: #ffa265; --focus: #ffa265;
+    --desk: #0b2440;
+    --desk-image: linear-gradient(rgba(170, 205, 255, .16) 1px, transparent 1px), linear-gradient(90deg, rgba(170, 205, 255, .16) 1px, transparent 1px),
+                  linear-gradient(rgba(170, 205, 255, .06) 1px, transparent 1px), linear-gradient(90deg, rgba(170, 205, 255, .06) 1px, transparent 1px);
+    --scrim: rgba(0, 0, 0, .6); --paper-filter: brightness(.92);
+    --rail: #0c1520; --rail-ink: #9fb0c3; --rail-hover: #152232; --rail-active: #1c2c40; --rail-on: #ffffff; --rail-border: 1px solid #1c2c40;
+    --brand-bg: #ff8a3d; --brand-ink: #0c1520;
+    --ok: #63d394; --ok-soft: #11301f; --bad: #ff8a80; --bad-soft: #3a1a18; --warn: #f0b056;
+    --u-odu: #86a8ff; --u-pw: #e793d4; --u-elec: #f2b05c; --u-skills: #6ad3a5; --u-off: #a5b1bf;
+    --shadow-paper: 0 10px 30px rgba(0, 0, 0, .45); --shadow-pop: 0 16px 40px rgba(0, 0, 0, .55); --toast-bg: #24364c;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0f1a26; --surface: #152232; --surface-2: #1c2c40; --ink: #e6edf5; --ink-2: #9fb0c3; --ink-3: #6c819a;
+  --line: #24364c; --line-strong: #34506e; --accent: #ff8a3d; --accent-ink: #1a0d03; --accent-soft: #3a2414; --accent-text: #ffa265; --focus: #ffa265;
+  --desk: #0b2440;
+  --desk-image: linear-gradient(rgba(170, 205, 255, .16) 1px, transparent 1px), linear-gradient(90deg, rgba(170, 205, 255, .16) 1px, transparent 1px),
+                linear-gradient(rgba(170, 205, 255, .06) 1px, transparent 1px), linear-gradient(90deg, rgba(170, 205, 255, .06) 1px, transparent 1px);
+  --scrim: rgba(0, 0, 0, .6); --paper-filter: brightness(.92);
+  --rail: #0c1520; --rail-ink: #9fb0c3; --rail-hover: #152232; --rail-active: #1c2c40; --rail-on: #ffffff; --rail-border: 1px solid #1c2c40;
+  --brand-bg: #ff8a3d; --brand-ink: #0c1520;
+  --ok: #63d394; --ok-soft: #11301f; --bad: #ff8a80; --bad-soft: #3a1a18; --warn: #f0b056;
+  --u-odu: #86a8ff; --u-pw: #e793d4; --u-elec: #f2b05c; --u-skills: #6ad3a5; --u-off: #a5b1bf;
+  --shadow-paper: 0 10px 30px rgba(0, 0, 0, .45); --shadow-pop: 0 16px 40px rgba(0, 0, 0, .55); --toast-bg: #24364c;
+}
+@media (pointer: coarse) { :root { --ctl-h: 44px; --ctl-h-sm: 40px; } }
+
+/* ruled: edges drawn, capitals for labels, values in mono */
+.navlink { font-family: var(--label-font); font-weight: 600; text-transform: uppercase; letter-spacing: .05em; }
+.navlink[aria-current="page"] { box-shadow: inset 3px 0 0 var(--accent); }
+.btn { font-weight: 600; }
+.btn-primary { box-shadow: 2px 2px 0 rgba(0, 0, 0, .18); }
+.page-title, .qtitle, .paper-title { font-family: var(--font-display); }
+.card-head { background: var(--surface-2); margin: -10px -12px 0; padding: 6px 12px; border-bottom: 1px solid var(--line); font-family: var(--font-data); font-size: 11.5px; }
+.card-thumb { border-bottom-color: var(--line-strong); }
+.card-tags .tag:not(.tag-unit) { background: transparent; border: 1px solid var(--line); }
+.diff i { width: 7px; height: 7px; border-radius: 0; background: transparent; border: 1px solid var(--ink-3); }
+.diff[data-d="1"] i:nth-child(1), .diff[data-d="2"] i:nth-child(-n+2), .diff[data-d="3"] i:nth-child(-n+3) { background: var(--accent); border-color: var(--accent); }
+.tag-unit .dot { border-radius: 0; }
+.desk, .canvas { border: 1px solid var(--line-strong); }
+.parts th { background: var(--surface-2); }
+.step, .bubble { border-radius: 2px; }

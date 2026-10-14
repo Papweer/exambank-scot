@@ -1,5 +1,6 @@
 """Builds the style-round prototype (docs/editor_plan.md, "Order of work", step 4) as one self-contained page:
-the shared app (app.js), every concept's stylesheet (concepts/*.css), a sample of real questions from the dataset
+the shared app (app.js), every concept's stylesheet (concepts/family.css, the B family's skin, under each
+concept's own concepts/b*.css), a sample of real questions from the dataset
 with their drawings, sqa-font and the rendering core (site/js/core), all inlined, so the page can be published as a
 private link and tried on a tablet.
     python design/round1-style/build.py          -> design/round1-style/build/style-concepts.html
@@ -22,7 +23,6 @@ SAMPLE = [  # multiple choice, then written; a family (the oscilloscope traces) 
     "modern_2025_p2_q14", "old_higher_2013_p1_q22", "revised_higher_2014_p1_q27",
 ]
 CORE = ["fontmetrics", "maths", "layout", "piece", "scheme"]     # in dependency order
-CONCEPTS = ["a", "b", "c"]
 
 
 def bundle_core():
@@ -83,8 +83,9 @@ def main():
         f"font-weight: {w}; font-style: {s}; }}"
         for face, w, s in [("Regular", "normal", "normal"), ("Bold", "bold", "normal"),
                            ("Italic", "normal", "italic"), ("BoldItalic", "bold", "italic")])
-    concepts = {c: (HERE / "concepts" / f"{c}.css").read_text() for c in CONCEPTS}
     meta = json.loads((HERE / "concepts" / "concepts.json").read_text())
+    family = (HERE / "concepts" / "family.css").read_text()             # (every concept is a variant of B)
+    concepts = {c: family + (HERE / "concepts" / f"{c}.css").read_text() for c in meta}
     page = (HERE / "page.html").read_text()
     page = (page.replace("/*FONTS*/", fonts)
                 .replace("/*PROTO_CSS*/", (HERE / "proto.css").read_text())

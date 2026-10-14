@@ -1,0 +1,80 @@
+/* B1 · Slate: B made lighter and softer. A light sidebar with labels (folding to a rail on tablets), the page an
+   inset white panel in a grey frame, tonal buttons, sentence-case labels, Geist with Geist Mono, an indigo accent. */
+:root {
+  color-scheme: light;
+  --font-ui: "Geist", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: var(--font-ui);
+  --font-data: "Geist Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --fs: 14.5px; --ctl-h: 36px; --ctl-h-sm: 32px; --gutter: 32px; --gap: 16px; --gap-lg: 28px;
+  --filters-w: 250px; --card-min: 280px; --thumb-h: 190px; --side-w: 300px; --contents-w: 300px; --icon: 18px; --icon-stroke: 1.7;
+  --main-top: 28px; --max-w: none;
+  --title-size: 23px; --title-weight: 600; --title-tracking: -.02em;
+  --label-size: 12.5px; --label-weight: 500; --label-case: none; --label-tracking: 0;
+  --r-ctl: 8px; --r-panel: 12px; --r-seg: 9px; --r-chip: 999px; --r-paper: 2px;
+  --ctl-border: 1px solid var(--line-strong);
+  --shadow-card-hover: 0 4px 16px rgba(16, 24, 40, .07);
+  --bg: #eceef2; --surface: #ffffff; --surface-2: #f2f3f6; --ink: #1a1c21; --ink-2: #5f6571; --ink-3: #9097a3;
+  --line: #e7e9ee; --line-strong: #d3d7de; --accent: #5150d6; --accent-ink: #ffffff; --accent-soft: #ededfd; --accent-text: #4544c4; --focus: #5150d6;
+  --desk: #f1f2f6; --paper: #ffffff; --scrim: rgba(16, 19, 24, .4);
+  --rail: #eceef2; --rail-ink: #535966; --rail-hover: #e1e4ea; --rail-active: #ffffff; --rail-on: #16181d;
+  --rail-mark-shadow: 0 1px 2px rgba(16, 24, 40, .1), 0 0 0 1px rgba(16, 24, 40, .04); --brand-bg: #1a1c21; --brand-ink: #ffffff;
+  --ok: #18804a; --ok-soft: #e2f4ea; --bad: #c4332a; --bad-soft: #fce8e6; --warn: #a96400;
+  --u-odu: #3f66e0; --u-pw: #b4409c; --u-elec: #c8730c; --u-skills: #1b9064; --u-off: #868c98;
+  --shadow-paper: 0 1px 2px rgba(16, 24, 40, .06), 0 10px 32px rgba(16, 24, 40, .09);
+  --shadow-pop: 0 4px 12px rgba(16, 24, 40, .1), 0 18px 44px rgba(16, 24, 40, .14);
+  --toast-link: #b9b8ff;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #0d0e10; --surface: #16171a; --surface-2: #1e2024; --ink: #ececef; --ink-2: #a0a4ad; --ink-3: #6f747d;
+    --line: #26282d; --line-strong: #363940; --accent: #8d8cff; --accent-ink: #12123a; --accent-soft: #24244a; --accent-text: #a9a8ff; --focus: #8d8cff;
+    --desk: #0f1013; --scrim: rgba(0, 0, 0, .6);
+    --rail: #0d0e10; --rail-ink: #a0a4ad; --rail-hover: #1a1c20; --rail-active: #1f2125; --rail-on: #ffffff;
+    --rail-mark-shadow: 0 0 0 1px rgba(255, 255, 255, .05); --brand-bg: #ececef; --brand-ink: #0d0e10;
+    --ok: #62d394; --ok-soft: #12301f; --bad: #ff8a80; --bad-soft: #3a1a18; --warn: #e7a84f;
+    --u-odu: #87a4ff; --u-pw: #e98bd2; --u-elec: #f1ab55; --u-skills: #61d1a3; --u-off: #a1a6b0;
+    --shadow-paper: 0 10px 32px rgba(0, 0, 0, .5); --paper-filter: brightness(.9);
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0d0e10; --surface: #16171a; --surface-2: #1e2024; --ink: #ececef; --ink-2: #a0a4ad; --ink-3: #6f747d;
+  --line: #26282d; --line-strong: #363940; --accent: #8d8cff; --accent-ink: #12123a; --accent-soft: #24244a; --accent-text: #a9a8ff; --focus: #8d8cff;
+  --desk: #0f1013; --scrim: rgba(0, 0, 0, .6);
+  --rail: #0d0e10; --rail-ink: #a0a4ad; --rail-hover: #1a1c20; --rail-active: #1f2125; --rail-on: #ffffff;
+  --rail-mark-shadow: 0 0 0 1px rgba(255, 255, 255, .05); --brand-bg: #ececef; --brand-ink: #0d0e10;
+  --ok: #62d394; --ok-soft: #12301f; --bad: #ff8a80; --bad-soft: #3a1a18; --warn: #e7a84f;
+  --u-odu: #87a4ff; --u-pw: #e98bd2; --u-elec: #f1ab55; --u-skills: #61d1a3; --u-off: #a1a6b0;
+  --shadow-paper: 0 10px 32px rgba(0, 0, 0, .5); --paper-filter: brightness(.9);
+}
+@media (pointer: coarse) { :root { --ctl-h: 44px; --ctl-h-sm: 40px; } }
+
+/* the page: an inset white panel in the grey frame */
+@media (min-width: 720px) {
+  .main { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; margin: 8px 8px 8px 0; width: auto; min-height: calc(100vh - 16px); }
+}
+.navlink { font-weight: 500; }
+.brand-text b { color: var(--ink); }
+.fgroup-title, .contents-sec, .kit-label, .stat-label, .facts dt, .panel-title, .filters-title, .answer-title, .selfmark-title, .about-sub { color: var(--ink-2); }
+.section-title { color: var(--ink); font-size: 15px; font-weight: 600; }
+.results-head, .qhead, .practice-head, .builder-bar { border-bottom: 0; padding-bottom: 4px; }
+
+/* tonal: buttons and panels by fill, not by edges */
+.btn { background: var(--surface-2); border-color: transparent; box-shadow: none; }
+.btn:hover:not(:disabled) { background: var(--line); }
+.btn-primary { background: var(--accent); border-color: var(--accent); }
+.btn-quiet { background: transparent; }
+.filters { background: transparent; border: 0; padding: 0; }
+.panel, .answer-panel, .stat, .contents { background: var(--surface-2); border: 0; }
+.chip { border-color: var(--line-strong); }
+.tag { border-radius: 999px; padding-inline: 9px; }
+.card { border-color: var(--line); }
+.card-thumb { border-bottom: 0; background: var(--desk); }
+.thumb-box { padding: 12px 12px 0; }
+.thumb-box .sheet { box-shadow: 0 1px 3px rgba(16, 24, 40, .08); border-radius: 2px 2px 0 0; }
+.card-thumb::after { background: linear-gradient(transparent, var(--desk)); }
+.version .thumb-box { padding: 0; }
+@media (max-width: 1023px) { .filters { background: var(--surface); padding: 16px var(--gutter); } }
+.desk { padding: 36px 24px; }
+.toast { border-radius: 999px; padding-left: 20px; }

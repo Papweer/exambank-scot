@@ -24,7 +24,7 @@ const SERIES_SHORT = { current: "Higher 2019–", cfe: "CfE 2015–18", revised:
 const DIFF_NAMES = { 1: "Straightforward", 2: "Standard", 3: "Demanding" };
 
 const state = {
-  concept: "a", page: "browse", arg: null,
+  concept: "b", page: "browse", arg: null,
   zoom: 1, tab: "question", view: "grid", sort: "new",
   filters: { units: new Set(), type: "", kinds: new Set(), diff: new Set(), series: new Set(), q: "" },
   filtersOpen: false,
@@ -693,7 +693,7 @@ function go(page, arg = null) {
 
 function route() {
   const [c, page = "browse", arg = null] = location.hash.slice(1).split(".");
-  const concept = CONCEPTS.meta[c] ? c : "a";
+  const concept = CONCEPTS.meta[c] ? c : "b";
   if (concept !== state.concept || !$("#concept-css").textContent) setConcept(concept);
   const changed = page !== state.page || arg !== state.arg;
   state.page = page; state.arg = arg;
@@ -717,18 +717,20 @@ function setConcept(c) {
   state.concept = c;
   $("#concept-css").textContent = CONCEPTS.css[c];
   document.documentElement.dataset.concept = c;
+  document.documentElement.dataset.shell = CONCEPTS.meta[c].shell || "top";
 }
 
 function updateProtoBar() {
   for (const b of $$(".proto-concept")) b.setAttribute("aria-pressed", String(b.dataset.c === state.concept));
   $(".proto-kit").setAttribute("aria-pressed", String(state.page === "kit"));
   const t = document.documentElement.dataset.theme;
-  $(".proto-theme span").textContent = t === "dark" ? "Dark" : t === "light" ? "Light" : "System";
+  $(".proto-theme span").textContent = t === "dark" ? "Dark" : t === "light" ? "Light" : "Default";
 }
 
 function cycleTheme() {
   const root = document.documentElement, t = root.dataset.theme;
-  const next = !t ? (matchMedia("(prefers-color-scheme: dark)").matches ? "light" : "dark") : t === "dark" ? "light" : "dark";
+  const now = t || getComputedStyle(root).colorScheme;   // (no choice yet: the concept's default, which follows the system or not)
+  const next = now === "dark" ? "light" : "dark";
   root.dataset.theme = next;
   updateProtoBar();
   if (state.page === "kit") render();
@@ -850,7 +852,7 @@ document.addEventListener("keydown", ev => {
 async function start() {
   setMetrics(DATA.metrics);
   for (const w of ["normal", "bold"]) for (const s of ["normal", "italic"]) await document.fonts.load(`${s} ${w} 11px "sqa-font"`);
-  $("#proto").innerHTML = `<span class="proto-title">Style round 1</span>
+  $("#proto").innerHTML = `<span class="proto-title">Round 1b · variants of B · pages are placeholders</span>
     <div class="proto-concepts" role="group" aria-label="Concept">${Object.entries(CONCEPTS.meta).map(([c, m]) =>
       `<button class="proto-concept" data-act="concept" data-c="${c}" aria-pressed="false"><b>${m.letter}</b><span>${esc(m.name)}</span></button>`).join("")}</div>
     <span class="proto-gap"></span>

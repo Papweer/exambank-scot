@@ -62,6 +62,44 @@ body { background: var(--bg); }
   .brand-text small { display: none; }
 }
 
+/* ---------- shells: a rail of icons, or a sidebar with labels (a concept picks one: html[data-shell]); the top bar
+   above is the default. Phones keep the bar along the bottom. ---------- */
+@media (min-width: 720px) {
+  :root[data-shell="rail"] .app { display: grid; grid-template-columns: var(--rail-w, 76px) minmax(0, 1fr); align-items: start; --appbar-h: 0px; }
+  :root[data-shell="rail"] .appbar { position: sticky; top: 0; height: 100vh; min-height: 0; flex-direction: column; align-items: stretch; gap: 14px; padding: 12px 8px 14px; }
+  :root[data-shell="rail"] .main { grid-column: 2; }
+  :root[data-shell="rail"] .toasts, :root[data-shell="rail"] #layer { grid-column: 2; }
+  :root[data-shell="rail"] .brand { justify-content: center; padding: 4px 0 8px; }
+  :root[data-shell="rail"] .brand-text { display: none; }
+  :root[data-shell="rail"] .mainnav { flex-direction: column; align-items: stretch; gap: 4px; }
+  :root[data-shell="rail"] .navlink { flex-direction: column; gap: 5px; min-height: 58px; padding: 6px 2px; justify-content: center; font-size: 11px;
+                 --icon: 22px; text-align: center; white-space: normal; line-height: 1.15; }
+  :root[data-shell="rail"] .navlink .badge { position: absolute; top: 5px; right: 9px; }
+  :root[data-shell="rail"] .appbar-tools { margin: auto 0 0; flex-direction: column; gap: 4px; align-items: center; }
+  :root[data-shell="sidebar"] .app { display: grid; grid-template-columns: var(--rail-w, 76px) minmax(0, 1fr); align-items: start; --appbar-h: 0px; }
+  :root[data-shell="sidebar"] .appbar { position: sticky; top: 0; height: 100vh; min-height: 0; flex-direction: column; align-items: stretch; gap: 14px; padding: 12px 8px 14px; }
+  :root[data-shell="sidebar"] .main { grid-column: 2; }
+  :root[data-shell="sidebar"] .toasts, :root[data-shell="sidebar"] #layer { grid-column: 2; }
+  :root[data-shell="sidebar"] .app { --rail-w: 232px; }
+  :root[data-shell="sidebar"] .appbar { padding: 16px 12px; gap: 6px; }
+  :root[data-shell="sidebar"] .brand { padding: 2px 6px 16px; }
+  :root[data-shell="sidebar"] .mainnav { flex-direction: column; align-items: stretch; gap: 2px; }
+  :root[data-shell="sidebar"] .navlink { justify-content: flex-start; gap: 11px; min-height: 38px; padding: 0 10px; }
+  :root[data-shell="sidebar"] .navlink .badge { margin-left: auto; }
+  :root[data-shell="sidebar"] .appbar-tools { margin: auto 0 0; padding-inline: 4px; }
+}
+@media (min-width: 720px) and (max-width: 1099px) {     /* the sidebar folds to a rail */
+  :root[data-shell="sidebar"] .app { --rail-w: 76px; }
+  :root[data-shell="sidebar"] .appbar { padding: 12px 8px 14px; gap: 14px; }
+  :root[data-shell="sidebar"] .brand { justify-content: center; padding: 4px 0 8px; }
+  :root[data-shell="sidebar"] .brand-text { display: none; }
+  :root[data-shell="sidebar"] .mainnav { flex-direction: column; align-items: stretch; gap: 4px; }
+  :root[data-shell="sidebar"] .navlink { flex-direction: column; gap: 5px; min-height: 58px; padding: 6px 2px; justify-content: center; font-size: 11px;
+                 --icon: 22px; text-align: center; white-space: normal; line-height: 1.15; }
+  :root[data-shell="sidebar"] .navlink .badge { position: absolute; top: 5px; right: 9px; }
+  :root[data-shell="sidebar"] .appbar-tools { margin: auto 0 0; flex-direction: column; gap: 4px; align-items: center; }
+}
+
 /* ---------- controls (structure only) ---------- */
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: var(--ctl-h); padding-inline: 14px;
        cursor: pointer; white-space: nowrap; user-select: none; -webkit-tap-highlight-color: transparent; }
