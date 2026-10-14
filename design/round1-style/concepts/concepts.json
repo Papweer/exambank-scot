@@ -1,0 +1,65 @@
+{
+  "a": {
+    "letter": "A",
+    "name": "Exam paper",
+    "idea": "The site speaks the exam booklet's language, so the questions feel at home in it: one face (the papers' own sqa-font), black ink, thin rules and boxes, the marking scheme's grey header band, the answer grid's ovals. Biro blue marks what you do; red pen marks the marking.",
+    "choices": [
+      ["Colour", "Near-monochrome: ink #111 on white and light grey, the scheme's grey #d9d9d9 for header bands. One working colour, biro blue #1d3fa0 (selection, links, your answers), and red pen #c8202f for answers and marking. Unit colours only as small squares."],
+      ["Type", "sqa-font (the papers' Trebuchet design) for everything. Hierarchy by weight and capitals, as the papers do it: small bold letter-spaced labels like MARKS and SECTION 1."],
+      ["Shape", "Square corners, 1px rules, black-edged boxes like the candidate boxes. No soft shadows; a hard offset shadow on hover and dialogs."],
+      ["Navigation", "A white bar with a heavy rule under it; pages as bold text tabs underlined in black. Phones: a bar along the bottom."],
+      ["Density", "Medium. 15px text, 40px controls (46px on touch screens)."],
+      ["The paper", "Flush on a grey desk with a black edge, like a page laid on the table. Cards are headed by the scheme's grey band (2026 P2 Q3 · 11 marks)."],
+      ["Dark mode", "Lights off: charcoal surfaces, light ink, the paper stays white."],
+      ["The trade-off", "The interface and the questions share a face, so the paper's edge is what tells them apart. It is the most distinctive look and the least like an app."]
+    ],
+    "look": [
+      "A card's grey header band and how the thumbnail reads against it.",
+      "Practice: the answer ovals, shaded blue when chosen; the right answer ringed in red pen after checking.",
+      "A multiple-choice question's Answer tab: the letter circled in red.",
+      "Whether one face for interface and questions feels coherent or confusing."
+    ]
+  },
+  "b": {
+    "letter": "B",
+    "name": "Workbench",
+    "idea": "A quiet professional tool, like a document editor: cool greys, a dark rail of tools down the left, docked panels, and the paper on a grey canvas as the only bright white. Built for the builder and the editor that come later, and for teachers who live in it.",
+    "choices": [
+      ["Colour", "Cool neutrals (#f3f4f6 page, white panels, #dde1e6 borders), a dark rail #17191d, one accent in petrol teal #0b6f7a. Green and red only for right and wrong. Units as coloured dots."],
+      ["Type", "IBM Plex Sans for the interface (a clear contrast with the papers' Trebuchet), IBM Plex Mono for references, marks and counts (2026·P2·Q3, 11 mk)."],
+      ["Shape", "6px corners, hairline borders, docked panels, shadow only on the paper and on menus."],
+      ["Navigation", "A dark icon rail on the left with labels; each page opens with a toolbar of its own. Tablets keep the rail; phones get a bar along the bottom."],
+      ["Density", "Compact with a mouse (14px text, 32px controls); controls grow to 44px on touch screens."],
+      ["The paper", "White sheets with a soft shadow on a grey canvas, as in Overleaf or Google Docs; pages in the builder the same way."],
+      ["Dark mode", "Graphite panels, the canvas near-black, the paper dimmed a little (never inverted)."],
+      ["The trade-off", "The most efficient for building papers; may feel cool and businesslike to students."]
+    ],
+    "look": [
+      "The paper builder: contents, toolbar and pages on the canvas.",
+      "The rail on a tablet in portrait and in landscape.",
+      "The monospace references and counts: useful or fussy?",
+      "Controls on a touch screen compared with a mouse."
+    ]
+  },
+  "c": {
+    "letter": "C",
+    "name": "Study",
+    "idea": "Friendly and readable, made for students practising on a tablet: larger type in faces designed for readability, generous 48px controls, rounded shapes, and the course's units as a colour map (each question's paper sits on a mat tinted by its unit).",
+    "choices": [
+      ["Colour", "A pale lavender page #f5f4fb, white cards, deep indigo ink. Accent blue-violet #3d36c4; sunflower #ffd43b for focus rings and progress. Units carry colour: Dynamic Universe blue, Particles & Waves magenta, Electricity amber, Skills green."],
+      ["Type", "Lexend for headings, Atkinson Hyperlegible Next for text (both made for readability), 16-17px body text, bold for emphasis."],
+      ["Shape", "Rounded: 16px cards, pill buttons and chips, soft shadows."],
+      ["Navigation", "Top bar with pill tabs on wide screens; on tablets in portrait and phones a bottom tab bar, where thumbs are."],
+      ["Density", "Roomy. 48px controls everywhere, big answer bubbles."],
+      ["The paper", "On a rounded mat tinted by its unit, with a soft shadow; the paper itself is never tinted."],
+      ["Dark mode", "Deep indigo-black, softened unit colours, the paper dimmed a little."],
+      ["The trade-off", "Best for practice on touch screens; the wide type and roomy controls cost space in the builder."]
+    ],
+    "look": [
+      "Practice on a tablet: bubbles, the progress bar, the result.",
+      "Browse cards: the unit-tinted mats behind the thumbnails, too colourful or helpful?",
+      "The bottom tab bar on a tablet in portrait.",
+      "Reading comfort of the faces next to the paper's Trebuchet."
+    ]
+  }
+}

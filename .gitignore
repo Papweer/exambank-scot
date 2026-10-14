@@ -21,3 +21,6 @@ tests/out/
 
 # API key (ANTHROPIC_API_KEY=...)
 .env
+
+# design prototypes, built from design/*/build.py
+design/*/build/
