@@ -25,10 +25,10 @@ Profiled on the sample, every stage repeats the same work in its own process:
 
 ## How each step is verified
 
-- `python tools/convert.py --sample --stage …` (every tenth question), then `python tools/regress.py diff full21
+- `python tools/convert.py --sample --stage …` (every tenth question), then `python tools/regress.py diff full22
   --sample`: stage reports, exported question files and figure-file digests compared with the latest snapshot (`base`
-  at 5b45e21 before any refactor; now `full21`, all 724 questions after a fraction's row became a text row before one
-  of brackets alone; the older ones deleted). A refactor step must come out **identical**. Bugs found on the way are
+  at 5b45e21 before any refactor; now `full22`, all 724 questions after drawings became shapes, frames took x0 and
+  runs their letter spacing; the older ones deleted). A refactor step must come out **identical**. Bugs found on the way are
   fixed (the user, 2026-10-13: output may change where a fix is verified to be an improvement), each in a commit of
   its own: its differences are read one by one and each must be an improvement; the snapshot is then saved again.
 - `pytest tools/tests` and `node tests/layout.test.mjs` (seconds).
