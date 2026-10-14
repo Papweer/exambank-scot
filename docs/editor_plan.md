@@ -277,7 +277,7 @@ came from, in the piece's original frame; how re-extraction recognises the objec
     adjusting their word spacing, either way; a justified paragraph's last line only when it would run over `w`
     (squeezed, as InDesign does), unless the paragraph is `ja`.
 - **`img`**: `src`, `w`, `h`. A drawing from the paper (SVG, with the text that became text objects left out, not
-  painted over) or a picture (PNG, JPEG). `src` is a path in the course's data (`q/<id>/fig-0.svgz`, so a copy points
+  painted over) or a picture (PNG, JPEG). `src` is a path in the course's data (`q/<id>/fig-0.svg`, so a copy points
   at the same file; official drawing files are regenerated from the PDFs by the export, see `docs/converter_plan.md`)
   or `asset:<sha1>` for a file a user added (local bank asset store; embedded in exported files). Moved and resized
   only.
@@ -328,22 +328,20 @@ came from, in the piece's original frame; how re-extraction recognises the objec
 - **The question index** (`tools/`): `words.py` → `questions.py` → `marking.py` → `parts.py` → `catalogue.py`
   (README "Running the pipeline"). It knows every question, its parts with label boxes, and its marking rows.
   `common.py` loads the indexes (`load_parts_index`, `load_ms_index`, `question_entry`). The regions of each piece
-  (stem, parts, sub-parts, marking rows) come from the parts index and the ms index; `export_site.py` `record()`
-  shows how the site's crops are cut from them, and the archived `convert_common.item_spec` assembled exactly the
-  per-piece regions and label boxes the extraction needs.
+  (stem, parts, sub-parts, marking rows) come from the parts index and the ms index (`tools/converter/spec.py`).
 - **`courses/higher-physics/parts_meta/`**: per-part marks, topics, dependencies. The generator for split (A)-(D)
   sub-parts (`parts_meta_split.py`) was removed with the conversion; its output is complete for every current paper. A
   new paper's split sub-parts will need annotating again once the new extraction exists.
-- **`tools/crops.py`** (`SvgRenderer`): renders a page region to SVG with real text in the merged web fonts, with
-  whiteouts. Use it for figure drawings (`img` objects), leaving out the text that becomes text objects rather than
-  painting over it as `write()` does now, and for a reference image of each piece in the editor.
-- **`tools/fonts.py`**: merges the ~1,350 embedded font subsets into one web font per face (`site/fonts/`,
-  `site/data/fonts.json`), so edited text can use any character of its face. **`tools/sqa_font.py`** reuses its
-  extraction to build `sqa-font` (see Decisions). The two Trebuchet versions differ: `f_TrebuchetMS` vs
-  `f_Trebuchet2010`.
+- **The converter** (`tools/convert.py`, `tools/converter/`, `docs/converter_plan.md`): every question as objects in
+  format 1, checked against the original; `tools/export_site.py` writes the site's dataset from it and the
+  classification (`site/data/courses.json`, `site/data/<course>/`). The crop export (`crops.py`, the merged web fonts)
+  is gone; **`tools/fonts.py`** keeps the font extraction `tools/sqa_font.py` builds `sqa-font` from (see Decisions).
+- **The rendering core** (`site/js/core/`): `fontmetrics.js`, `layout.js` (the layout model, the Python twin's
+  fixtures in `tools/tests/layout_fixtures.json`), `maths.js`, `piece.js` (a piece's objects), `scheme.js` (a
+  question's marking rows as one SQA table). The development pages (`tools/devsite/`) draw the dataset with it.
 - **The site** (`site/`): browse, practice, the paper builder (`blocks.js`, `pages.js`) and the PDF export
-  (`pdf.js`) all work from page crops. Its text mode was removed with the conversion and the site is expected to
-  be broken until the object renderer exists. `tex.js` (relationships as KaTeX) and `svg.js` (inline `.svgz`) stay.
+  (`pdf.js`) still work from page crops (`site/data/questions.json`, `site/img/`), until they switch to the dataset
+  and the rendering core (below, "Site data migration"). `tex.js` (relationships as KaTeX) stays.
 - **`.env`** holds the Anthropic API key. Never print or commit it, and never start a paid model run without the
   user's explicit go-ahead and a token estimate.
 
@@ -612,7 +610,7 @@ site/data/<course>/search.json       {id: plain text} for free-text search, fetc
 site/data/<course>/families.json     variant families (as now)
 site/data/<course>/taxonomy.json     the course's vocabulary for the filters (as now)
 site/data/<course>/q/<id>.json       the full question (see "Data format"), fetched when shown
-site/data/<course>/q/<id>/           its drawings (.svgz for the screen, .pdf snippets for the PDF)
+site/data/<course>/q/<id>/           its drawings (.svg, or .png for a vast one; .pdf snippets for the PDF later)
 site/data/<course>/res/<id>.json     resources (data sheet, relationships sheet)
 site/fonts/                          sqa-font and its metrics, for every course
 ```
@@ -623,8 +621,8 @@ site/fonts/                          sqa-font and its metrics, for every course
   `fs_ms`, `num_font`, parts' `imgs`, `ms_imgs` and label boxes) and without `text` (moved to `search.json`):
   `{id, source, also_in, type, marks, unit, topics, kind, difficulty, simple, in_spec, spec_notes, summary,
   summary_clean, formulas, answer, family, parts: [{label, parent, marks, space, topic, kind, formulas, depends_on,
-  given}]}`. Measured on today's data: 668 KB (89 KB gzipped), against 1.7 MB for `questions.json`; with the search
-  text it would be 1.1 MB. A local question gets the same entry, computed in the browser from its own data
+  given}]}` (`given` as runs). Measured on the first export (2026-10-14): `index.json` 676 KB, `search.json`
+  428 KB, the 724 question files 17 MB with their typeset formulas, their 1,213 drawing files 50 MB. A local question gets the same entry, computed in the browser from its own data
   (`indexEntry(question)`), so Browse, filters and the builder treat it like an official one.
 - **Loading**: at start, `courses.json`, then the course's index, families and taxonomy (as `loadData` does now) and
   the local bank. `S.byId` holds index entries; a full question comes from `await question(id)` (fetched and
@@ -632,9 +630,10 @@ site/fonts/                          sqa-font and its metrics, for every course
   into view, the builder and the paper view load every item before paginating (a short "loading" state, then the
   render), Practice and the question modal load the one they show. Free-text search fetches `search.json` the first
   time it is used.
-- **No transition**: the new layout carries converted questions only. Until the converter has run on every question,
-  converted questions are seen on development pages (the test set first); the site switches to the new layout and
-  renderer in one go, and the crop records, `site/img/` and the crop fonts go then.
+- **No transition**: the new layout carries converted questions only. The converter has run on every question and
+  `export_site.py` has written the dataset (2026-10-14, as extracted: no maintainer fixes yet); the site switches to
+  the new layout and renderer in one go, and the crop records (`questions.json`, `fonts.json`, `sheets.json`),
+  `site/img/` and the crop fonts (`site/fonts/f_*`, `fonts.css`) go then.
 - **Browser storage**: one IndexedDB database, `question-bank`, with the stores `questions` (local questions by id),
   `assets` (sha1 → file and its type) and `papers` (saved papers by id; the paper being built is the record `basket`)
   and `drafts` (the editor's unsaved changes, by question id). Settings (zoom, the builder's numbers) stay in
@@ -649,7 +648,7 @@ site/fonts/                          sqa-font and its metrics, for every course
 - **URLs** carry the course from now on: `#/higher-physics/browse?…`, `#/higher-physics/q/<id>`,
   `#/higher-physics/build`; `#/` opens the last course used (the only one, for now). A course switcher appears with
   the second course.
-- **Order of work**: `export_site.py` writes the new layout for the converted questions → the site's loading, storage
+- **Order of work**: `export_site.py` writes the new layout for the converted questions (done) → the site's loading, storage
   (IndexedDB, `paper.json` version 3) and URLs switch over together with the renderer → the old `site/data` files,
   crops and crop fonts are deleted. The site test follows each step.
 

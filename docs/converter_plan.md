@@ -81,7 +81,8 @@ tools/converter/                 the converter (a package; convert.py is only it
   store.py       results kept on disk between runs (SQLite), each table stamped by the code and files that make it
   checks.py      the automatic checks
   compare.py     the comparison with the original
-  export.py      content → the development export (maths cache, drawing files); export_site.py will reuse it
+  export.py      a question → the development export (maths cache, drawing files), which tools/export_site.py
+                 turns into the site's dataset
   review.py      review data: review images, the questions and maths lists, stage reports
 tools/mathcheck.mjs              MathJax 4 under Node: LaTeX → SVG, box and glyph list (JSON in, JSON out; --serve
                                  keeps one process answering batch after batch)
@@ -111,8 +112,8 @@ consult. Rules are re-derived and tested here, not copied.
   ligature split into its letters sharing its width. Characters are kept as printed (· and ∙ both stay); the checks
   compare canonical forms (archived `convert_common.canon`).
 - **Glyph names** (`names.py`): a table from glyph outline key (as `fonts.py` computes it) to character, built per
-  course from every subset's traced glyphs and cached, so naming no longer goes through the crop pipeline's
-  `site/data/fonts.json` (which the clean-up deletes). *Measured*: 305 unnamed digits in the 2017 paper ("�∙60"), 201
+  course from every subset's traced glyphs and cached. A glyph the PDF calls a space but draws (Word's Cambria
+  Math writes a formula's digits as U+0020) is named too, and one nothing names shows as U+FFFD. *Measured*: 305 unnamed digits in the 2017 paper ("�∙60"), 201
   in 2020, 90 in 2018. Fallbacks, in order: the glyph name in the font program (Adobe Glyph List); an installed
   copy of the font (Symbol, Wingdings, MT Extra, Times, Arial, Trebuchet, Calibri, Cambria) by outline key, then
   by drawn shape (Latin, Greek and symbols only; same height and place in the em; a capital and a small letter drawn
@@ -178,7 +179,7 @@ document. `profile.py` measures each document from all its pages, so no later st
   marks column (part marks at a common right edge) and the totals column next to it,
 - the decimal point the document prints, and whether its text is justified.
 
-### 3. Furniture and slots (`furniture.py`; existing `crops.py` helpers)
+### 3. Furniture and slots (`furniture.py`, `slots.py`)
 
 - **Removed** and remembered (so coverage and the comparison know them): text repeated at the same place on many pages
   (headers, page numbers, "[Turn over", barcodes, "DO NOT WRITE IN THIS MARGIN", "MARKS"), fixed phrases ("Space for
@@ -186,8 +187,9 @@ document. `profile.py` measures each document from all its pages, so no later st
   *measured*, the old and revised papers print "(8)", "(9)" in bold 12 pt about 4 pt right of the part marks (535 vs
   539 pt in old 2008), and old schemes print the question total in the "Outer Margin". Each total is checked to equal
   the sum of its parts' marks.
-- **`space`**: each part's blank answer space height (pt), summed per part as `crops.py` does today; 0 where the paper
-  had none (the old papers were answered in a separate booklet).
+- **`space`**: each part's blank answer space height (pt): the blank its regions leave under what they print (assembly's
+  `_space`; the site's export puts it on the part); about 0 where the paper had none (the old papers were answered in
+  a separate booklet).
 - **Slots**: the question number (the index's box: `num`), each printed part label (`label`), each part mark in the
   marks column (`marks`, with its part; a question without parts has one with no part), and the option letters
   (stage 6). In marking rows: number and labels in their cells, and a `marks` slot fed by the "Max mark" column
@@ -547,35 +549,32 @@ review items per question at most.
 
 ## What goes in git
 
-The content (`content/<id>.json`), the approvals (`review.json`) and the golden files are in git. Regenerated and
-ignored: the page cache, the glyph-name table, drawing files, review images, check and comparison reports and the
-development export (`courses/*/cache/`, `courses/*/review/img/`, `courses/*/review/*.json`, `courses/*/review/site/`).
+In git: the site's dataset (`site/data/courses.json`, `site/data/<course>/`, written by `tools/export_site.py`), the
+review verdicts (`courses/<course>/review.json`), the hand-named glyphs (`glyph_names.json`) and the classification.
+Regenerated and ignored: the page cache, the glyph-name table, the stores, review images, check and comparison reports
+and the development export (`courses/*/cache/`, `courses/*/review/`). Maintainer fixes will live in
+`courses/<course>/content/<id>.json` (`docs/editor_plan.md`, "Files and ids"; not started).
 
 ## Review pages and the development server
 
 - `tools/serve.py` (development only, bound to localhost): serves `site/` and `tools/devsite/`, and, under
-  `/courses/`, the content, the development export, review images and review data; accepts approvals
-  (`POST /api/review/<course>/<id>`) and, later, the maintainer editor's saves (`POST /api/content/<course>/<id>`).
-- Review images: each piece's original regions rendered by PyMuPDF to PNG at the comparison's scale (the same images
-  the comparison uses), in `courses/<course>/review/img/`; not in git, never on the public site.
-- `tools/devsite/review/` (maintainer mode): an overview (each question with its count of items to review, per era),
-  a question page (the original and the converted piece side by side, the items to review highlighted, each with OK
-  or Flag plus a short note), the maths list (each formula's render beside its original, failures first), the
-  figures list (groups outlined on the render, flagged first). Cleared items are hidden but can be shown.
-- Approvals in `courses/<course>/review.json`, keyed by a hash of the item's content and its `from` box (not by its
-  `oN` id, which shifts when a rule splits or adds an object): status (ok or flagged) and note; a change to the item
-  re-opens it. Flags are fixed as general rules where possible, otherwise as `edited` objects; until the editor
-  exists, those edits are made in the content files on the user's instructions.
-- Golden files: when every item of a test question is ok, its content is frozen in
-  `courses/<course>/testset/<id>.json`; later runs are compared with them, and a difference is either accepted (the
-  golden file updated, after review) or a regression.
+  `/courses/`, the development export and review data; draws a question's original framed as its converted pieces
+  (`/api/original/<course>/<id>/<side>`: `review.question_png`); takes verdicts (`POST /api/review/<course>`).
+- `tools/devsite/review/questions.html`: every question's original beside its converted side (paper or scheme), with
+  every reason a check left marked where it is drawn, the comparison's misses outlined, filters (paper, re-set,
+  verdict, a check failing; filtered by side, the list shows sides) and keys for ok / wrong with a note.
+  `tools/devsite/review/maths.html`: every formula's render beside its original.
+- Verdicts in `courses/<course>/review.json` (`question`: `<id>:<side>` → status, note, when; `maths`: by formula
+  key). A wrong verdict is fixed as a general rule, then cleared through the server; a paper side the comparison
+  clears whole needs none.
 
-## The rendering core needed now
+## The rendering core
 
-Only what the comparison and the review pages use (the rest of the renderer comes with the new site):
+What the comparison, the review pages and the new site draw with:
 `site/js/core/fontmetrics.js` (loads the metrics file), `layout.js` (the layout model), `maths.js` (a formula's SVG
 from the question's maths cache), `piece.js` (a piece as absolutely placed HTML: text lines, maths, drawings, groups,
-tables with their rules, slots); and `tools/devsite/pieces.html`, which imports them and loads the development export
+tables with their rules, slots; from its left edge `x0` when content stands left of the number edge), `scheme.js` (a
+question's marking rows as one SQA table, the modern columns); and `tools/devsite/pieces.html`, which imports them and loads the development export
 (`courses/<course>/review/site/`, written by `export.py`), so the comparison sees exactly what the site will.
 
 ## MathJax (`tools/mathcheck.mjs`)

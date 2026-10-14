@@ -4,13 +4,6 @@ Problems found and left for later, so they are not forgotten. Remove an entry wh
 
 ## Classification data (courses/higher-physics/)
 
-- **"Given" results do not follow their paper's style.** A given (`parts_meta/*.json`, `given`) states a result in
-  the builder where the part that found it is left out, so it should read like its paper. The decimal point is the
-  clearest case: the papers print "·" (modern 2015-2020, old Higher 2010-2015, Revised Higher; old Higher 2007-2009
-  print a raised full stop, which looks the same) or "." (modern 2022-2026), but the givens use "." for 198 decimal
-  points and "·" for 24, whatever their paper. That includes the three written on 2026-10-12 for old Higher 2015 Q26
-  (b)(ii)(B) and modern 2015 P2 Q1 (a)(i)(B)/(C) and (a)(ii)(B). Check the rest of their typography the same way
-  (minus signs, ×, units with powers) and fix all givens together.
 - **43 split sub-part annotations were never reviewed.** The (A)-(D) split generator (removed with the conversion)
   wrote annotations flagged `"review": "split"`, still in 15 papers (`grep '"review": "split"' parts_meta/*.json`).
   The one checked so far (modern 2015 P2 Q1) had lost the dependencies its unsplit parts carried and had the wrong
@@ -40,8 +33,6 @@ Problems found and left for later, so they are not forgotten. Remove an entry wh
   printed and sits up to 0.2 em higher. The user's review found these correct, and the comparison judges a word of
   symbols alone by its place (2026-10-14). A fix would give such runs Symbol's glyphs through a stylistic set,
   measured by the layout model too.
-- **An old scheme's repeated page heading is kept as text.** "2008 Physics – Higher" at the top of a scheme's later
-  pages appears in the converted piece (the column headings beside it are removed).
 - **An exponent after a closing bracket sits lower than printed.** MathType raises it to the bracket's top ("(…)²"),
   TeX by its own rule, up to 0.4 em lower (2015 scheme Q3 (a)). No MathJax parameter moves it without moving the
   exponents of capitals too; the maths check allows 0.45 em for it.

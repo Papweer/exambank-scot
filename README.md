@@ -1,8 +1,8 @@
 # Higher Physics question bank
 
 Every SQA Higher Physics past-paper question from 2007 to 2026 (old Higher, Revised Higher, CfE Higher and the current
-Higher), cropped from the original PDFs with its marking scheme, classified, and served by a static website for
-practising and building papers.
+Higher), converted from the original PDFs into editable questions (text, maths and drawings placed as the paper prints
+them) with their marking schemes, classified, and served by a static website for practising and building papers.
 
 ## Layout
 ```
@@ -22,17 +22,21 @@ shared/             material for every course: booklet_reference/ (the 2025 N5 p
 tools/              the pipeline (Python; needs the venv below); writes into the course folder
   common.py           paths, naming conventions, cached loaders
   words.py            1 word boxes per page           -> cache/
-  questions.py        2 question crop regions         -> index/
+  questions.py        2 question regions          -> index/
   marking.py          3 marking-scheme rows/answers   -> index/
   parts.py            4 parts of written questions    -> index/parts_*
   dump.py             5 text dumps for classification -> dumps/
-  export_site.py      6 crops, fonts and JSON for the website
+  convert.py          6 the converter: every question as objects, checked -> review/ (docs/converter_plan.md)
+  export_site.py      7 the site's dataset (format 1) -> site/data/<course>/
   check.py            consistency checks of the classification
-  catalogue.py, crops.py, fonts.py, taxonomy.py   libraries used by the steps above
-  sqa_font.py         sqa-font, the one text font of the converted questions (run by export_site.py, or alone)
+  catalogue.py, fonts.py, taxonomy.py   libraries used by the steps above
+  sqa_font.py         sqa-font, the one text font of the converted questions -> site/fonts/
+  converter/          the converter's stages (docs/converter_plan.md, "Code layout")
+  regress.py, serve.py, devsite/   before/after snapshots, the development server and its review pages
+  mathcheck.mjs, fit_mathjax.py, mathjax_glyphs.py   MathJax under Node, and its fit to the papers' maths
 site/               the website (static; no build step)
-tests/              headless-browser test of the site
-docs/               design notes, the plan for what is still to build, known issues
+tests/              headless-browser test of the site; the layout model's twins against each other
+docs/               the plans (converter, editable questions and the site, paper builder), known issues
 ```
 
 ## Website
@@ -61,11 +65,10 @@ cd site && python -m http.server 8000      # then open http://localhost:8000
   where the paper printed them; crops keep the paper's left margin. Options: exam answer space or none (hand-adjusted
   per part on the page), numbering per section or throughout, one booklet, cover, marks table, sheets.
 
-Questions are shown as their page crops: SVGs with real text in the papers' own fonts, gzipped as `.svgz` and
-inflated in the browser (editable questions, as positioned text, maths and drawing objects, are planned:
-`docs/editor_plan.md`); every paper is scaled to the same text size (A−/A+ in the header). The fonts embedded in the PDFs (about 1,350
-subsets) are merged into one web font per face in `site/fonts/` (`tools/fonts.py` `merge_faces`; a face whose
-glyphs differ between papers gets numbered variants), so an edited text run can use any character of its face.
+Today's pages still show questions as page crops (`site/data/questions.json`, `site/img/`, the crop fonts in
+`site/fonts/f_*`, `fonts.css`). The converted dataset (`site/data/courses.json`, `site/data/higher-physics/`: format 1,
+`docs/editor_plan.md` "Data format" and "Site data migration") replaces them when the site switches to the rendering
+core (`site/js/core/`: `piece.js`, `scheme.js`, `layout.js`, `maths.js`, `fontmetrics.js`); the crop files go then.
 
 `site/js/` is plain ES modules: `main.js` (router + action dispatch), `state.js` (data, basket, saved papers,
 settings), `papermodel.js` (paper/item shape, relabelling, paper.json), `blocks.js` (a paper as blocks: covers,
@@ -88,17 +91,19 @@ python -m venv .venv && .venv/bin/pip install pymupdf fonttools numpy pytest   #
 .venv/bin/python tools/words.py && .venv/bin/python tools/questions.py && .venv/bin/python tools/marking.py
 .venv/bin/python tools/parts.py && .venv/bin/python tools/dump.py
 .venv/bin/python tools/check.py                 # validates catalogue / formulas / parts_meta / variants
-.venv/bin/python tools/export_site.py           # full export: fonts, crops, JSON (several minutes)
-.venv/bin/python tools/export_site.py --data-only                   # after editing classification files: seconds
-.venv/bin/python tools/export_site.py --data-only --rerender-parts  # after changing how parts are cropped
+.venv/bin/python tools/convert.py --all --stage all     # the converter, every question (a few minutes)
+.venv/bin/python tools/export_site.py           # the site's dataset from the converter and the classification
+.venv/bin/python tools/sqa_font.py              # sqa-font and its metrics (only when its sources change)
 ```
 Steps 1-5 are only needed when papers are added. The classification files were produced by model-assisted passes over
 the course's `dumps/` and are edited by hand; `check.py` catches inconsistencies.
 
-## Editable questions (planned)
-Questions are to become editable objects (text with inline LaTeX, display maths, drawings, tables) placed where the
-original prints them; `docs/editor_plan.md` is the plan. The earlier attempt to convert questions to reflowing text
-blocks (an automatic draft, a model pass, a judge) was dropped; its code and data are kept at the git tag
+## Editable questions
+Every question is converted into objects (text with inline LaTeX, display maths, drawings, tables, slots for the
+builder's numbers, labels and marks) placed where the original prints them, checked against the original
+(`docs/converter_plan.md`; what is still wrong: `docs/known_issues.md`). The dataset holds the converter's output as
+extracted; maintainer fixes (`courses/<course>/content/`), the site switch and the editor are planned in
+`docs/editor_plan.md`. An earlier attempt at reflowing text blocks was dropped; it is kept at the git tag
 `conversion-archive`.
 
 ## Tests

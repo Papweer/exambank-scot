@@ -1,8 +1,9 @@
 # Paper builder — design and plan
 
-What the builder is now, the decisions behind it, and what is still to build (phase 4: questions as text; phase 5:
-text editing and the cover editor; phase 6: self-marking). The README describes how to use it; this is the why and the
-how.
+What the builder is now and the decisions behind it. The README describes how to use it; this is the why and the how.
+What comes next (pieces drawn by the rendering core instead of crops, the editor, the cover editor, self-marking) is
+planned in `docs/editor_plan.md`; an earlier plan to convert questions to reflowing text was dropped (git tag
+`conversion-archive`).
 
 ## 1. What exists
 
@@ -29,11 +30,11 @@ paper and no answer grid), `numbering`, `booklets` (Paper 1 + Paper 2 by default
 `dataSheet`, `relationshipsSheet`, `extraPages`, `relabel`, `showSource`, `instructions` (custom cover text; no UI
 until the cover editor).
 
-**Pipeline support.** `tools/parts.py` records the printed part labels (`lab`, `plab`) for the question and the
-marking rows (`ms_lab`); `tools/crops.py` records the question number's box on whichever crop carries it (`num`),
-each part's original answer space (`space`), and trims crops to ink while ignoring isolated specks; `export_site.py`
-records the number's face and size (`num_font`), the sheets (`sheets.json`) and merges the embedded font subsets
-into one web font per face (`fonts.py merge_faces`).
+**Data.** Today's builder reads the crop records (`site/data/questions.json`: crops, the printed label boxes `lab`,
+`plab`, `ms_lab`, the number's box `num` and face `num_font`, each part's `space`) and `sheets.json`, made by the crop
+pipeline that was removed on 2026-10-14. The converted dataset (`site/data/<course>/`) carries what it needs as
+data instead: parts with `marks`, `space` and `given` in the index, slots for the number, labels, marks and option
+keys in the pieces, the sheets as resources (`res/`); the builder moves to it with the site switch.
 
 **Model of the layout**: the SQA question-and-answer booklet (`shared/booklet_reference/`, the 2025 N5 papers), which
 the merged single-sitting Higher is expected to follow from 2027. Decisions taken along the way: compact layout only
@@ -50,130 +51,3 @@ question numbers in the paper's own face, variants chosen when a question is add
   the bar under an answer space resizes it (double-click resets); "+ space" and "⤓ page break" on part hover.
 - Dragging near the top or bottom edge scrolls the window.
 - Changing the answer-space option asks before discarding hand-set spaces.
-
-## 3. Phase 4 — questions as text
-
-> **Superseded (October 2026).** Converting questions to reflowing text blocks was dropped: it was too inconsistent
-> and needed too much manual review. Questions are to become editable positioned objects instead; see
-> `docs/editor_plan.md`. The conversion code and data described below are kept at the git tag `conversion-archive`.
-
-**Why.** Every question and marking row is a vector crop: real glyphs with per-glyph positions, in the paper's own
-font. That reproduces the page exactly but makes everything else hard: editing a value means patching `<tspan>`s,
-numbering and part labels are overlays measured from the original page, the answer space is measured from the
-original page, the PDF copies positions, and old papers keep their old two-column look. Converting the bank once
-into structured text plus figures removes all of that: editing becomes text editing, numbering and labels are plain
-text, the PDF is ordinary text and images, old questions get the modern look, search is exact, and the files shrink
-from ~35 KB per crop to a few hundred bytes. The marking scheme is converted with the questions, because an edited
-value must be reflected in its scheme.
-
-**Not gradual.** The site is not live, so there is no fallback path: the whole bank is converted, reviewed, and then
-the renderer switches over. The original crops stay in the repository as the source of figures and for the review
-tool; the site stops shipping whole-question SVGs.
-
-**What the crops contain** (checked on the current export): 973 question crops for 734 questions and 367 marking
-crops; 905 question crops have vector paths, 615 have more than 20 (diagrams, tables), 130 embed a raster photo.
-Modern papers (2015 onwards) have clean per-line text runs with font, size and per-glyph positions, bold and italic
-as separate faces, Greek and operators in Symbol fonts mapped to Unicode. The old Higher PDFs glue words together in
-the SVG export ("ofthe", options run into one string) but PyMuPDF's word extraction, which the course's `cache/` already
-holds, splits them correctly, so the words cache is the source for text, not the SVGs. Display maths is the hard part:
-a nuclear equation comes out of the text layer as the runs "2231", "1120", "HHHen", "+ → +"; fractions are a bar
-path with stacked runs; vectors are arrows drawn over letters. Tables are a grid of ruled paths with text cells.
-
-**Block model.** A question is a stem and parts (as now); a stem, a part and a marking row each hold a list of
-blocks:
-
-- `p` paragraph: runs `{s, b, i, u, sup, sub}` (text, bold, italic, underlined, superscript, subscript); inline maths
-  as a run `{tex}`; `align` (center / right) or `indent` (pt) where the paper sets the line away from the margin. A
-  variable is an italic single-letter run followed by its sub/superscript runs: the renderer typesets those with
-  KaTeX in the paper's own maths faces (Times italic for variables, the body sans for digits and words).
-- `math` display maths: `{tex}`, rendered by the KaTeX already in `tex.js`.
-- `fig` figure: `{file, w, h, align}`, an SVG crop of a bounding box of the original page including the labels
-  inside it (prose the box overlaps is painted out). Nothing is ever redrawn; a figure is always a crop.
-- `table`: `{rows: [[cell blocks]], colw, rowh}` from the ruled grid, with the original column widths and row
-  heights in points and each column's alignment on its cells.
-- `opts` MCQ options: `[[letter, blocks]]`.
-
-House rules for the text: the SQA decimal point (middle dot), `×10⁻²⁷`, units with negative powers (`m s⁻¹`),
-normalised once (the papers use two different middle-dot code points).
-
-One text face for the whole bank (the merged Trebuchet 2010, so old questions take the modern look), with the
-PDF embedding that face and either the KaTeX fonts or a rasterised image per maths block.
-
-**Pipeline, in order.**
-
-1. **Automatic draft.** From the words cache and `page.get_drawings()`: paragraphs with bold/italic from the face and
-   sub/superscripts from the 6–8 pt runs displaced ~4 pt; option lists; tables from the ruled grid; figures by
-   clustering paths with the short runs inside the cluster's box; maths left as positioned glyphs. Every block carries
-   flags naming the reason it needs a closer look: stacked runs, fraction bar under text, text inside a path cluster,
-   unknown glyph code, rotated text, hyphen at line end, prose beside a figure. The draft is complete for every item;
-   nothing is left to the model that a rule can do.
-2. **Model pass.** One item = one question part with its marking row, as a PNG rendered from the original PDF plus
-   the draft blocks plus the raw text layer. The model corrects the draft and transcribes the maths to LaTeX, under a
-   fixed JSON schema and a grounding rule: every digit and word in the output must exist in the text layer. One item
-   per call with no shared context, through the API in batch, cached per item so a re-run only redoes items whose
-   input changed. The model may adjust or split a figure's box; it never draws. Flagged blocks get the effort;
-   unflagged blocks are confirmed. (The earlier model-assisted classification passes worked from the text dumps alone
-   and were unreliable in places; the image, the schema and the grounding rule are what this pass adds.)
-3. **Checks**, each failure sending the item to review:
-   - character multiset of letters and digits against the text layer, after the symbol-font and middle-dot
-     normalisation;
-   - every LaTeX fragment compiles in KaTeX (Node, during the pipeline);
-   - numbers in the marking row that also appear in the question match it;
-   - a second, independent model call acts as judge with only the original PNG and a render of the converted item,
-     and must answer "identical content" or name the difference.
-4. **Review.** A side-by-side page (original crop, converted render) with keyboard approve / reject / note; items that
-   passed every check are green and skimmed, the rest read properly. Rejects go back through step 2 with the note.
-
-**Development subset.** About twenty parts with their marking rows chosen to cover the hard cases, kept as golden-file
-tests (expected JSON) so a heuristic change that breaks one is caught: an old Higher Paper 1 page (glued words, two
-columns, options without spaces), a Revised Higher question, a nuclear equation and a table, a graph with rotated
-axis labels, a question with a photo, a fraction, a vector arrow, a marking row with long working and one with a
-diagram. Then one complete paper with its scheme as the rehearsal, then the full run.
-
-**Site changes.** `render.js`, `blocks.js` and the marking column render blocks instead of crops; `pdf.js` writes
-text and images rather than copying positions; `svg.js` keeps inlining figures. `lab`, `plab`, `num`, `num_font`,
-`partOverlays`, `numOverlay`, the `space` measured from the original page and the per-face web fonts other than the
-chosen one are removed. Answer space becomes a per-part default by marks, hand-adjustable as now. Filters gain exact
-full text.
-
-**Estimates.** About 1,400 parts plus marking rows; model cost low (a few million tokens in batch); pipeline, review
-tool, renderer and PDF changes two to three weeks; human review with the checks in place one to two days. Remaining
-risks all surface as flags or check failures rather than silent errors: the long tail of maths, private-use glyph
-codes in the oldest papers' Symbol fonts, text wrapped beside figures in old papers.
-
-(A)-(D) sub-items printed inside a part are split into parts of their own (`tools/parts.py`, labels such as
-`c.ii.A`) when the scheme marks each of them separately; otherwise they stay one part.
-
-**Steps.** 1 block model, renderer for blocks and the golden subset; 2 automatic draft with flags, golden tests;
-3 model pass and checks on the subset; 4 review tool; 5 rehearsal on one paper, then the full run and review;
-6 switch the site over, delete the crop-era machinery, PDF with maths; 7 Playwright coverage.
-
-**Status (October 2026).** Steps 1–4 are built and exercised on three banks (`tools/convert_banks.json`: five
-maths-and-diagram-heavy questions for development, seven old Higher questions whose schemes use the pre-2015
-format, thirty covering every paper format for testing):
-
-- `tools/convert_draft.py` is the automatic draft (`tools/convert/draft/<id>.json`, the originals as PNG, the figure
-  crops), layered as `draft_spans.py` (spans and drawings), `draft_lines.py` (lines and runs), `draft_math.py`,
-  `draft_figures.py` and `draft_blocks.py`, with one piece pipeline shared by question pieces and scheme columns.
-  It works from PyMuPDF's character-level text with the Symbol-font encodings mapped and glyphs the PDF
-  cannot name recovered through the merged web fonts (the same outline is named in another paper's subset), groups lines with
-  scripts attached to the line they index, resolves fraction bars into `\frac`, stacks nuclear indices, reads tables
-  from ruled grids (option letters beside a grid become its first column), clusters drawings into figures and takes
-  the labels in and beside them, strips numbers, labels, marks columns and furniture, and splits marking rows into
-  their columns by the rules that run the height of the table. It also records layout: paragraph breaks where the
-  paper starts a sentence on a new line, centred / right-set / indented lines, each table column's alignment and
-  geometry, where a figure sits in the column, underlines in the schemes, and marks at the ends of lines. Layout is
-  the draft's domain: `convert_model.py sync` re-applies it to a stored answer, except to blocks the model marked
-  `"keep": 1` after correcting the layout against the image. In the schemes the column whose first line starts level
-  with a later line of the other column keeps that offset as a gap. Every uncertainty is a flag on the block; the
-  model answers with a `review` note on any piece or row the block model cannot represent faithfully (a brace
-  across several lines, a figure cut in two), shown on the review page and in the status.
-- `tools/convert_model.py` bundles the draft, text layer and images per question and runs the model (API, or
-  answers produced by hand and stored with `ingest`); the prompt is `tools/convert_prompt.md`. The judge
-  (`judge`, or `judge-ingest`) compares the original pages with the renders made by `tools/js/render_items.mjs`.
-- `tools/convert_check.py`: text-layer multiset per piece and row (figure labels and ½ marks excluded, unknown
-  glyphs as wildcards), KaTeX compilation, numbers shared by a part and its row, structure (every piece and row
-  present, figures only the draft's own).
-- `tools/convert_review.py` + `site/review.html`: originals beside the rendered blocks (`site/js/content.js`), flags,
-  check results, judge verdict, keyboard approve / reject / note into `tools/convert/review.json`.
-- `tools/convert_score.py` / `tools/convert_invariants.py`: the draft scored against the truth set and checked across the catalogue (docs/draft_redesign.md).
