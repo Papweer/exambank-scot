@@ -12,6 +12,9 @@ const LABEL_W = 28.33;                                     // pt: each of the qu
 const FAMILY = "sqa-font";
 const RULE = 0.5;                                          // pt
 const HEADER_FILL = "#d9d9d9";
+const HEADER_H = 34;                                       // pt: the header row
+const LABEL_TOP = 3;                                       // pt: a label's line from its row's top
+const LABEL_PAD = 4;                                       // pt: a label's text from its column's sides
 const TITLES = { response: "Expected response", marks: "Max<br>mark", guidance: "Additional guidance" };
 
 function labelsOf(key) {
@@ -19,12 +22,15 @@ function labelsOf(key) {
   return { part: parts[0] ? `(${parts[0]})` : "", sub: parts[1] ? `(${parts[1]})` : "", subsub: parts[2] ? `(${parts[2]})` : "" };
 }
 
-function cell(tag, css = {}) {
-  const el = document.createElement(tag);
-  Object.assign(el.style, { border: `${RULE}px solid #000`, padding: "0", verticalAlign: "top", ...css });
+function box(x, y, w, h, css = {}) {
+  const el = document.createElement("div");
+  Object.assign(el.style, { position: "absolute", left: `${x}px`, top: `${y}px`, width: `${w}px`, height: `${h}px`, ...css });
   return el;
 }
 
+// The table is laid out here (each row as tall as its body or its labels) and every line of it is one SVG path, the
+// header's and the frame's with the rows' printed column rules: lines drawn two ways (borders snapped to whole
+// pixels, rules where they fall) part by a pixel under a zoom.
 export function renderScheme(q, opts = {}) {
   const pieces = q.ms || {};
   const order = ["q", ...(q.parts || []).map(p => p.label)];
@@ -35,64 +41,57 @@ export function renderScheme(q, opts = {}) {
   }).sort((a, b) => rank(a) - rank(b) || (a < b ? -1 : 1));
   if (!keys.length) return null;
   const style = q.ms_style;
-  const font = { fontFamily: FAMILY, fontSize: `${style.size}px`, lineHeight: `${style.size * style.lf}px`, color: "#000" };
+  const line = style.size * style.lf;
+  const font = { fontFamily: FAMILY, fontSize: `${style.size}px`, lineHeight: `${line}px`, color: "#000" };
   const cols = pieces[keys[0]].row.cols;                   // the question's columns (its first row's, as printed)
+  const x0 = 3 * LABEL_W;
+  const xs = [x0];
+  for (const c of cols) xs.push(xs[xs.length - 1] + c.w);
+  const width = xs[xs.length - 1];
 
-  const table = document.createElement("table");
-  const width = 3 * LABEL_W + cols.reduce((s, c) => s + c.w, 0);
-  Object.assign(table.style, { borderCollapse: "collapse", tableLayout: "fixed", background: "#fff", width: `${width}px` });
-  const cg = document.createElement("colgroup");
-  for (const w of [LABEL_W, LABEL_W, LABEL_W, ...cols.map(c => c.w)]) {
-    const c = document.createElement("col");
-    c.style.width = `${w}px`;
-    cg.appendChild(c);
-  }
-  table.appendChild(cg);
+  const el = document.createElement("div");
+  el.className = "scheme";
+  el.appendChild(box(0, 0, width, HEADER_H, { background: HEADER_FILL }));
+  const title = (x, w, html) => {                           // a header title, centred in its column
+    const t = box(x, 0, w, HEADER_H, { ...font, fontWeight: "bold", display: "flex", alignItems: "center",
+                                        justifyContent: "center", textAlign: "center", padding: "0 3px",
+                                        boxSizing: "border-box" });
+    t.innerHTML = html;
+    el.appendChild(t);
+  };
+  title(0, x0, "Question");
+  cols.forEach((c, k) => title(xs[k], c.w, TITLES[c.role] ?? ""));
+  const segs = [[0, 0, width, 0], [0, HEADER_H, width, HEADER_H], ...xs.map(x => [x, 0, x, HEADER_H]), [0, 0, 0, HEADER_H]];
 
-  const head = document.createElement("tr");                // the header
-  const hcss = { ...font, background: HEADER_FILL, fontWeight: "bold", textAlign: "center", verticalAlign: "middle",
-                 height: "34px", padding: "0 3px" };
-  const qh = cell("th", hcss);
-  qh.textContent = "Question";
-  qh.colSpan = 3;
-  head.appendChild(qh);
-  for (const c of cols) {
-    const th = cell("th", hcss);
-    th.innerHTML = TITLES[c.role] ?? "";
-    head.appendChild(th);
-  }
-  table.appendChild(head);
-
-  let lastPart = null;
+  let y = HEADER_H, lastPart = null;
   keys.forEach((key, n) => {
     const { part, sub, subsub } = labelsOf(key);
     const row = pieces[key].row;
-    const tr = document.createElement("tr");
-    const lcss = { ...font, padding: "3px 4px 0" };
-    const num = cell("td", { ...lcss, fontWeight: "bold" });
-    num.textContent = n === 0 ? `${q.source.q}.` : "";
-    const p = cell("td", lcss);
-    p.textContent = part && part !== lastPart ? part : "";
-    const s = cell("td", { ...lcss, textAlign: "right" });
-    if (sub) s.innerHTML = subsub ? `${sub}<br>${subsub}` : sub;
-    tr.append(num, p, s);
+    const h = Math.max(Math.ceil(row.body.h), LABEL_TOP + line * (subsub ? 2 : 1));
+    const label = (k, text, css = {}) => {
+      if (!text) return;
+      const t = box(k * LABEL_W + LABEL_PAD, y + LABEL_TOP, LABEL_W - 2 * LABEL_PAD, h - LABEL_TOP, { ...font, ...css });
+      t.innerHTML = text;
+      el.appendChild(t);
+    };
+    label(0, n === 0 ? `${q.source.q}.` : "", { fontWeight: "bold" });
+    label(1, part && part !== lastPart ? part : "");
+    label(2, sub ? (subsub ? `${sub}<br>${subsub}` : sub) : "", { textAlign: "right" });
     lastPart = part;
-    const td = cell("td");                                  // the body, as printed, across the content columns
-    td.colSpan = cols.length;
-    const box = document.createElement("div");
-    const h = Math.ceil(row.body.h);
-    Object.assign(box.style, { position: "relative", height: `${h}px` });
-    if (row.body.objects.length) {
-      const el = renderPiece({ ...row.body, w: row.body.w }, style, opts);
-      Object.assign(el.style, { position: "absolute", left: "0", top: "0", height: `${h}px`, background: "transparent" });
-      el.dataset.piece = key;                               // (what the review page marks in)
-      box.appendChild(el);
+    if (row.body.objects.length) {                          // the body, as printed, across the content columns
+      const body = renderPiece({ ...row.body, w: row.body.w }, style, opts);
+      Object.assign(body.style, { position: "absolute", left: `${x0}px`, top: `${y}px`, height: `${h}px`, background: "transparent" });
+      body.dataset.piece = key;                             // (what the review page marks in)
+      el.appendChild(body);
     }
-    if (row.body.rules.length)                              // its column rules where the paper draws them
-      box.appendChild(renderRules(row.body.rules.map(([x, y0, y1]) => [x, y0, x, y1]), RULE, row.body.w, h));
-    td.appendChild(box);
-    tr.appendChild(td);
-    table.appendChild(tr);
+    for (const [x, y0, y1] of row.body.rules)               // its column rules where the paper draws them (one
+      segs.push([x0 + x, y + y0, x0 + x, y + (y1 >= row.body.h - 0.01 ? h : y1)]);   // reaching its body's
+    for (let k = 0; k <= 3; k++) segs.push([k * LABEL_W, y, k * LABEL_W, y + h]);    // bottom reaches the row's)
+    segs.push([width, y, width, y + h]);
+    y += h;
+    segs.push([0, y, width, y]);
   });
-  return table;
+  Object.assign(el.style, { position: "relative", width: `${width}px`, height: `${y}px`, background: "#fff" });
+  el.appendChild(renderRules(segs, RULE, width, y, "square"));
+  return el;
 }
