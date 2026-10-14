@@ -1,42 +1,415 @@
 {
- "title": "Navigation bar options",
+ "title": "Browse options",
  "axes": [
-  {"id": "lcolor", "name": "Link colour", "hint": "The page links: Browse, Practice, Paper builder, My library.",
+  {
+   "id": "place",
+   "name": "Filters",
+   "hint": "Where they go. Phones get them in a sheet from the bottom.",
    "choices": [
-    {"id": "grey", "name": "Grey", "desc": "As now; the current page dark."},
-    {"id": "dark", "name": "Dark", "desc": "Every link in the text colour."}
-   ]},
-  {"id": "lweight", "name": "Link weight", "hint": "",
+    {
+     "id": "side",
+     "name": "Sidebar",
+     "desc": "A column on the left."
+    },
+    {
+     "id": "top",
+     "name": "Bar of buttons",
+     "desc": "The main filters as buttons above the results, each opening its choices; More filters opens the rest."
+    },
+    {
+     "id": "drawer",
+     "name": "Drawer",
+     "desc": "One Filters button opens them all from the right; the results take the full width."
+    }
+   ]
+  },
+  {
+   "id": "fold",
+   "name": "Filter sections",
+   "hint": "There are 27 filters.",
    "choices": [
-    {"id": "medium", "name": "Medium", "desc": "As now."},
-    {"id": "semibold", "name": "Semi-bold", "desc": ""}
-   ]},
-  {"id": "licons", "name": "Link icons", "hint": "",
+    {
+     "id": "more",
+     "name": "Main ones + More",
+     "desc": "Topic, type, kind, difficulty, marks and years shown; the rest behind More filters."
+    },
+    {
+     "id": "folded",
+     "name": "All, folded",
+     "desc": "Every filter a section that opens and closes; the main ones open."
+    },
+    {
+     "id": "open",
+     "name": "All open",
+     "desc": "Every filter shown, under group headings."
+    }
+   ]
+  },
+  {
+   "id": "topics",
+   "name": "Topic filter",
+   "hint": "",
    "choices": [
-    {"id": "shown", "name": "Shown", "desc": "An icon before each link."},
-    {"id": "hidden", "name": "Hidden", "desc": "Words only."}
-   ]},
-  {"id": "lfill", "name": "Link backgrounds", "hint": "",
+    {
+     "id": "tree",
+     "name": "Tree",
+     "desc": "Units with check boxes; open one for its topics."
+    },
+    {
+     "id": "chips",
+     "name": "Chips",
+     "desc": "Unit chips; a chosen unit's topics appear as chips under them."
+    },
+    {
+     "id": "dropdown",
+     "name": "Menu",
+     "desc": "One button opens the tree with a box to find a topic."
+    }
+   ]
+  },
+  {
+   "id": "counts",
+   "name": "Counts",
+   "hint": "How many questions each choice would give.",
    "choices": [
-    {"id": "current", "name": "The current page only", "desc": "A grey pill on the page you are on (as now)."},
-    {"id": "all", "name": "Every link", "desc": "Each link a light grey button; the current page solid."}
-   ]},
-  {"id": "lsize", "name": "Link size", "hint": "",
+    {
+     "id": "shown",
+     "name": "Shown",
+     "desc": ""
+    },
+    {
+     "id": "hidden",
+     "name": "Hidden",
+     "desc": ""
+    }
+   ]
+  },
+  {
+   "id": "search",
+   "name": "Search box",
+   "hint": "",
    "choices": [
-    {"id": "normal", "name": "As the bar", "desc": "13.5 px, as now."},
-    {"id": "larger", "name": "Larger", "desc": "15 px, taller pills, larger icons."}
-   ]}
+    {
+     "id": "top",
+     "name": "Above the results",
+     "desc": "Wide, across the page."
+    },
+    {
+     "id": "filters",
+     "name": "With the filters",
+     "desc": "At the top of the filters."
+    }
+   ]
+  },
+  {
+   "id": "view",
+   "name": "Results",
+   "hint": "",
+   "choices": [
+    {
+     "id": "cards",
+     "name": "Cards",
+     "desc": "A grid; the question's top, its reference, description and tags."
+    },
+    {
+     "id": "list",
+     "name": "List",
+     "desc": "A row each: a small preview, the details, the actions."
+    },
+    {
+     "id": "table",
+     "name": "Table",
+     "desc": "Dense rows, no pictures; open one to see it."
+    },
+    {
+     "id": "previews",
+     "name": "Large previews",
+     "desc": "The question itself, readable, two to a row."
+    }
+   ]
+  },
+  {
+   "id": "viewswitch",
+   "name": "Layout switch",
+   "hint": "Lets the user change the results' layout on the page.",
+   "choices": [
+    {
+     "id": "hidden",
+     "name": "None",
+     "desc": ""
+    },
+    {
+     "id": "shown",
+     "name": "Shown",
+     "desc": "Cards, list, table, previews."
+    }
+   ]
+  },
+  {
+   "id": "thumb",
+   "name": "Pictures",
+   "hint": "In cards and list rows.",
+   "choices": [
+    {
+     "id": "top",
+     "name": "The top of the question",
+     "desc": "Readable, cut off below."
+    },
+    {
+     "id": "whole",
+     "name": "The whole question",
+     "desc": "Shrunk to fit."
+    },
+    {
+     "id": "none",
+     "name": "None",
+     "desc": "Words only."
+    }
+   ]
+  },
+  {
+   "id": "open",
+   "name": "Opening a question",
+   "hint": "",
+   "choices": [
+    {
+     "id": "panel",
+     "name": "Beside the results",
+     "desc": "A panel on the right, with previous and next; the results stay put."
+    },
+    {
+     "id": "modal",
+     "name": "Over the results",
+     "desc": "A large window, with previous and next."
+    },
+    {
+     "id": "expand",
+     "name": "In place",
+     "desc": "The question opens under its card."
+    },
+    {
+     "id": "page",
+     "name": "Its own page",
+     "desc": "As now; back returns to Browse."
+    }
+   ]
+  },
+  {
+   "id": "add",
+   "name": "Adding to the paper",
+   "hint": "",
+   "choices": [
+    {
+     "id": "button",
+     "name": "A button each",
+     "desc": "Add to paper on every result."
+    },
+    {
+     "id": "select",
+     "name": "Select, then add",
+     "desc": "Tick results; a bar adds or practises them all."
+    },
+    {
+     "id": "both",
+     "name": "Both",
+     "desc": "A button each, and a Select mode."
+    }
+   ]
+  },
+  {
+   "id": "variants",
+   "name": "Versions",
+   "hint": "163 questions come in near-identical versions from other years.",
+   "choices": [
+    {
+     "id": "one",
+     "name": "One of each",
+     "desc": "The newest; +n versions shows the others."
+    },
+    {
+     "id": "stack",
+     "name": "Stacked",
+     "desc": "As one of each, drawn as a stack."
+    },
+    {
+     "id": "all",
+     "name": "All",
+     "desc": "Every version listed."
+    }
+   ]
+  },
+  {
+   "id": "group",
+   "name": "Grouping",
+   "hint": "",
+   "choices": [
+    {
+     "id": "none",
+     "name": "None",
+     "desc": ""
+    },
+    {
+     "id": "topic",
+     "name": "By topic",
+     "desc": "Headings for each unit and topic."
+    },
+    {
+     "id": "paper",
+     "name": "By paper",
+     "desc": "Headings for each year and paper."
+    }
+   ]
+  },
+  {
+   "id": "paging",
+   "name": "More results",
+   "hint": "24 at a time.",
+   "choices": [
+    {
+     "id": "infinite",
+     "name": "On scrolling",
+     "desc": "More appear as you reach the end."
+    },
+    {
+     "id": "more",
+     "name": "Show more button",
+     "desc": ""
+    },
+    {
+     "id": "pages",
+     "name": "Pages",
+     "desc": "Numbered pages."
+    }
+   ]
+  },
+  {
+   "id": "offspec",
+   "name": "Old-course questions",
+   "hint": "75 questions are not on the current course; 17 partly.",
+   "choices": [
+    {
+     "id": "show",
+     "name": "Shown",
+     "desc": "Every question, unless filtered out."
+    },
+    {
+     "id": "hide",
+     "name": "Hidden unless asked",
+     "desc": "Only the current course at first, shown as a chip you can remove."
+    }
+   ]
+  },
+  {
+   "id": "applied",
+   "name": "Filters in use",
+   "hint": "Shown above the results.",
+   "choices": [
+    {
+     "id": "chips",
+     "name": "Chips",
+     "desc": "One to remove for each choice."
+    },
+    {
+     "id": "sentence",
+     "name": "A sentence",
+     "desc": "Showing calculation questions on Capacitors, from 2019 to 2026."
+    },
+    {
+     "id": "both",
+     "name": "Both",
+     "desc": ""
+    }
+   ]
+  }
  ],
  "presets": [
-  {"id": "k1", "name": "As now", "desc": "Grey, medium, with icons, a pill on the current page.",
-   "values": {"lcolor": "grey", "lweight": "medium", "licons": "shown", "lfill": "current", "lsize": "normal"}},
-  {"id": "k2", "name": "Darker", "desc": "Dark text, otherwise as now.",
-   "values": {"lcolor": "dark", "lweight": "medium", "licons": "shown", "lfill": "current", "lsize": "normal"}},
-  {"id": "k3", "name": "Bold words", "desc": "Dark, semi-bold, no icons.",
-   "values": {"lcolor": "dark", "lweight": "semibold", "licons": "hidden", "lfill": "current", "lsize": "normal"}},
-  {"id": "k4", "name": "Buttons", "desc": "Every link a grey button, the current one solid.",
-   "values": {"lcolor": "dark", "lweight": "medium", "licons": "shown", "lfill": "all", "lsize": "normal"}},
-  {"id": "k5", "name": "Large", "desc": "Dark, semi-bold, larger.",
-   "values": {"lcolor": "dark", "lweight": "semibold", "licons": "shown", "lfill": "current", "lsize": "larger"}}
+  {
+   "id": "b1",
+   "name": "Teacher",
+   "desc": "Sidebar, main filters + More, a list, open beside the results, add one by one or by selecting.",
+   "values": {
+    "place": "side",
+    "fold": "more",
+    "topics": "tree",
+    "counts": "shown",
+    "search": "top",
+    "view": "list",
+    "viewswitch": "shown",
+    "thumb": "top",
+    "open": "panel",
+    "add": "both",
+    "variants": "one",
+    "group": "none",
+    "paging": "more",
+    "offspec": "hide",
+    "applied": "chips"
+   }
+  },
+  {
+   "id": "b2",
+   "name": "Student",
+   "desc": "A drawer of folded filters, cards by topic, open on its own page, a sentence for the filters.",
+   "values": {
+    "place": "drawer",
+    "fold": "folded",
+    "topics": "chips",
+    "counts": "hidden",
+    "search": "top",
+    "view": "cards",
+    "viewswitch": "hidden",
+    "thumb": "top",
+    "open": "page",
+    "add": "button",
+    "variants": "one",
+    "group": "topic",
+    "paging": "infinite",
+    "offspec": "hide",
+    "applied": "sentence"
+   }
+  },
+  {
+   "id": "b3",
+   "name": "Dense",
+   "desc": "A bar of filter buttons, a table by paper, select then add, pages.",
+   "values": {
+    "place": "top",
+    "fold": "folded",
+    "topics": "dropdown",
+    "counts": "shown",
+    "search": "filters",
+    "view": "table",
+    "viewswitch": "shown",
+    "thumb": "none",
+    "open": "panel",
+    "add": "select",
+    "variants": "stack",
+    "group": "paper",
+    "paging": "pages",
+    "offspec": "show",
+    "applied": "chips"
+   }
+  },
+  {
+   "id": "b4",
+   "name": "Visual",
+   "desc": "All filters open, large readable previews, opened in place.",
+   "values": {
+    "place": "side",
+    "fold": "open",
+    "topics": "tree",
+    "counts": "shown",
+    "search": "top",
+    "view": "previews",
+    "viewswitch": "hidden",
+    "thumb": "top",
+    "open": "expand",
+    "add": "button",
+    "variants": "all",
+    "group": "none",
+    "paging": "more",
+    "offspec": "show",
+    "applied": "both"
+   }
+  }
  ]
 }

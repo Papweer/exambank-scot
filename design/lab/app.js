@@ -1,8 +1,9 @@
 // The design lab: one small clickable site (Browse, a question, Practice, the paper builder, saved papers, My
 // questions, a kit of every component) drawn from real questions with the rendering core, in the structure decided in
-// the structure round (structure.css), with the navigation bar of round 2 (nav.js, nav.css). What is still open is an
-// option (options.json), switched in the panel at the right. The pages are placeholders: each gets its own round.
-// Data, the core and the options are inlined by build.py (DATA, CORE, OPTIONS); nav.js is concatenated after this.
+// the structure round (structure.css), with the navigation bar of round 2 (nav.js, nav.css) and the page in its
+// design round (now Browse: browse.js, browse.css), whose open questions are options (options.json) switched in the
+// panel at the right. The other pages are placeholders. The course index is inlined by build.py (DATA, CORE,
+// OPTIONS); the questions come one paper at a time (build/data/<paper>.json). nav.js and browse.js follow this.
 "use strict";
 const { setMetrics } = CORE.fontmetrics;
 const { addMaths } = CORE.maths;
@@ -12,7 +13,7 @@ const { renderScheme } = CORE.scheme;
 const T = DATA.taxonomy;
 const ENTRIES = DATA.index;
 const BY_ID = Object.fromEntries(ENTRIES.map(e => [e.id, e]));
-const Q = DATA.questions;
+const Q = {};                                              // full questions, as their papers load (need)
 const PRINT = 4 / 3;                                       // CSS px per pt: a question at its printed size
 const ZOOMS = [0.75, 0.875, 1, 1.125, 1.25, 1.5, 1.75, 2]; // of the printed size
 const PAGE = { w: 595.28, h: 841.89, m: 36 };
@@ -33,16 +34,14 @@ const SAVED = [["Class test: waves and electricity", 6, 34, "14 Oct"], ["Prelim 
 
 const AXES = OPTIONS.axes;
 const PRESETS = OPTIONS.presets;
-const STORE = "qb-nav-lab-3";
+const STORE = "qb-browse-lab";
 
 const state = {
-  page: "browse", arg: null, nav: { ...PRESETS[0].values }, optsOpen: false, mode: "desktop",
-  course: { level: "higher", subject: "Physics" }, starred: new Set(["Physics"]), cpLevel: null, cpStarEdit: false,
+  page: "browse", arg: null, lab: { ...PRESETS[0].values }, optsOpen: false, mode: "desktop",
+  course: { level: "higher", subject: "Physics" }, starred: new Set(["higher|Physics", "n5|Physics"]), cpLevel: null, cpStarEdit: false,
   popAnchor: null, libTab: "papers",
   optsW: 340,
-  zoom: 1, tab: "question", view: "grid", sort: "new",
-  filters: { units: new Set(), type: "", kinds: new Set(), diff: new Set(), series: new Set(), q: "" },
-  filtersOpen: false,
+  zoom: 1, tab: "question",
   basket: ["modern_2026_p1_q20", "modern_2026_p1_q19", "modern_2025_p1_q20", "modern_2024_p1_q2", "modern_2026_p2_q13", "modern_2024_p2_q11"],
   practice: { set: ["modern_2026_p1_q19", "modern_2026_p2_q13", "modern_2024_p1_q2", "modern_2025_p2_q14", "modern_2026_p1_q14",
                     "modern_2024_p2_q11", "revised_higher_2014_p1_q13", "modern_2026_p2_q5"], i: 0, chosen: {}, checked: {}, revealed: {}, marks: {} },
@@ -118,6 +117,23 @@ const btn = (text, ic, { kind = "", attrs = "", sm = false } = {}) =>
   `<button class="btn ${kind}${sm ? " sm" : ""}" title="${esc(text)}" ${attrs}>${ic ? icon(ic) : ""}<span class="lbl">${esc(text)}</span></button>`;
 const iconbtn = (ic, text, attrs = "", cls = "") => `<button class="iconbtn ${cls}" aria-label="${esc(text)}" title="${esc(text)}" ${attrs}>${icon(ic)}</button>`;
 
+// ---------- loading: a paper's file holds its questions in full and their drawings ----------
+const paperLoads = new Map();
+function loadPaper(paper) {
+  if (!paperLoads.has(paper)) paperLoads.set(paper, fetch(`data/${paper}.json`).then(r => { if (!r.ok) throw new Error(`${paper}: ${r.status}`); return r.json(); })
+    .then(({ questions, figs }) => {
+      const urls = {};
+      for (const [src, v] of Object.entries(figs)) urls[src] = v.startsWith("data:") ? v : URL.createObjectURL(new Blob([v], { type: "image/svg+xml" }));
+      const point = o => {                              // (each drawing at its object URL)
+        if (Array.isArray(o)) o.forEach(point);
+        else if (o && typeof o === "object") { if (o.t === "img" && urls[o.src]) o.src = urls[o.src]; for (const k in o) if (o[k] && typeof o[k] === "object") point(o[k]); }
+      };
+      for (const [id, q] of Object.entries(questions)) { point(q.pieces); point(q.ms); Q[id] = q; }
+    }).catch(err => { paperLoads.delete(paper); throw err; }));
+  return paperLoads.get(paper);
+}
+const need = ids => Promise.all([...new Set(ids.filter(id => BY_ID[id] && !Q[id]).map(id => BY_ID[id].source.paper))].map(loadPaper));
+
 // ---------- questions drawn by the rendering core ----------
 // The builder's chrome goes into the slots: the number, part labels, marks and option letters.
 function fillSlots(q, piece, num, { marks = true } = {}) {
@@ -154,7 +170,7 @@ function drawQuestion(q, { num = q.source.q, gap = 9, marks = true } = {}) {
   const left = Math.min(0, ...pieces.map(([, p]) => p.x0 || 0));
   const el = document.createElement("div");
   el.className = "qdraw";
-  let w = 0;
+  let w = 0, h = 0;
   for (const [, piece] of pieces) {
     const p = renderPiece(fillSlots(q, piece, num, { marks }), q.style, { fill: true });
     const x0 = Math.min(0, piece.x0 || 0);
@@ -162,9 +178,10 @@ function drawQuestion(q, { num = q.source.q, gap = 9, marks = true } = {}) {
                              marginLeft: `${x0 - left}px`, marginBottom: `${gap}px` });
     el.appendChild(p);
     w = Math.max(w, piece.w - left + 8);                 // (the marks reach a little past the column)
+    h += Math.ceil(piece.h) + gap;
   }
   el.style.width = `${w}px`;
-  return { el, w };
+  return { el, w, h };
 }
 
 function drawScheme(q) {
@@ -198,44 +215,38 @@ function fit(root = document) {
   }
 }
 
-// thumbnails drawn when they come into view, kept for the next render (a page re-renders on every filter change)
+// thumbnails drawn when they come into view (their paper loaded first), kept for the next render; a box fits its
+// question to its width (the top shows), or whole (data-whole: the question scaled to fit the box)
 const thumbs = new Map();
 const thumbObserver = new IntersectionObserver(entries => {
   for (const en of entries) {
     if (!en.isIntersecting) continue;
     const box = en.target, id = box.dataset.thumb;
     thumbObserver.unobserve(box);
-    let s = thumbs.get(id);
-    if (!s || s.isConnected) {
-      s = sheet(drawQuestion(Q[id], { marks: false }), { pad: 16, pref: 99, cls: "thumb-sheet" });
-      thumbs.set(id, s);
-    }
-    box.appendChild(s);
-    fit(box);
+    need([id]).then(() => {
+      if (!box.isConnected) return;
+      const key = `${id}|${box.dataset.whole ? "whole" : "top"}`;
+      let s = thumbs.get(key);
+      if (!s || s.isConnected) {
+        const d = drawQuestion(Q[id], { marks: false });
+        s = sheet(d, { pad: 16, pref: 99, cls: "thumb-sheet" });
+        s._h = d.h + 32;
+        thumbs.set(key, s);
+      }
+      box.appendChild(s);
+      fitThumb(box);
+    }, () => { box.textContent = "Could not load"; });
   }
-}, { rootMargin: "300px" });
+}, { rootMargin: "400px" });
+function fitThumb(box) {
+  const s = box.firstElementChild;
+  if (!s?._fit) return;
+  if (!box.dataset.whole) return fit(box);
+  const cs = getComputedStyle(box);
+  const w = box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), h = box.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+  s.firstChild.style.zoom = Math.max(0.1, Math.min(w / s._fit.w, h / s._h));
+}
 const observeThumbs = root => { for (const box of $$("[data-thumb]", root)) thumbObserver.observe(box); };
-
-// ---------- filters ----------
-function matches(e, f = state.filters, skip = null) {
-  if (skip !== "units" && f.units.size && !f.units.has(e.unit)) return false;
-  if (skip !== "type" && f.type && e.type !== f.type) return false;
-  if (skip !== "kinds" && f.kinds.size && !f.kinds.has(e.kind)) return false;
-  if (skip !== "diff" && f.diff.size && !f.diff.has(e.difficulty)) return false;
-  if (skip !== "series" && f.series.size && !f.series.has(series(e))) return false;
-  const words = f.q.toLowerCase().split(/\s+/).filter(Boolean);
-  if (words.length) {
-    const hay = `${e.summary_clean} ${e.summary} ${e.topics.map(topicName).join(" ")} ${shortLabel(e)} ${e.formulas.join(" ")}`.toLowerCase();
-    if (!words.every(w => hay.includes(w))) return false;
-  }
-  return true;
-}
-const activeCount = () => { const f = state.filters; return f.units.size + (f.type ? 1 : 0) + f.kinds.size + f.diff.size + f.series.size + (f.q.trim() ? 1 : 0); };
-function sorted(list) {
-  const by = { new: (a, b) => year(b) - year(a) || a.source.q - b.source.q, old: (a, b) => year(a) - year(b) || a.source.q - b.source.q,
-               marks: (a, b) => b.marks - a.marks, topic: (a, b) => UNITS.indexOf(a.unit) - UNITS.indexOf(b.unit) || a.topics[0].localeCompare(b.topics[0]) }[state.sort];
-  return [...list].sort(by);
-}
 
 const resizeObs = new ResizeObserver(([en]) => {                 // (refit on a width change only: a zoom changes the height)
   if (Math.abs(en.contentRect.width - resizeObs.width) > 1) { resizeObs.width = en.contentRect.width; fit($("#main")); }
@@ -269,69 +280,6 @@ const addBtn = (id, { kind = "", sm = false } = {}) => {
   const inPaper = state.basket.includes(id);
   return `<button class="btn ${kind}${sm ? " sm" : ""} add" data-add="${id}" aria-pressed="${inPaper}" title="${inPaper ? "In paper" : "Add to paper"}">${icon(inPaper ? "check" : "plus")}<span class="lbl">${inPaper ? "In paper" : "Add to paper"}</span></button>`;
 };
-
-// ---------- browse ----------
-function cardHtml(e) {
-  const fam = familyOf(e.id);
-  return `<article class="card" data-unit="${e.unit}">
-    <button class="card-thumb" data-go="question" data-arg="${e.id}" aria-label="Open ${esc(shortLabel(e))}"><div class="thumb-box" data-thumb="${e.id}"></div></button>
-    <div class="card-body">
-      <div class="card-ref"><a href="#" data-go="question" data-arg="${e.id}">${esc(shortLabel(e))}</a><span>${e.type === "mcq" ? "Multiple choice" : "Written"}</span><span class="card-marks">${plural(e.marks, "mark")}</span></div>
-      <p class="card-summary">${esc(e.summary_clean)}</p>
-      <div class="card-tags">${unitTag(e.unit)}<span class="tag">${esc(shortTopic(e.topics[0]))}</span>${fam ? `<span class="tag">${icon("layers")}${fam.members.length} versions</span>` : ""}${diff(e.difficulty)}</div>
-    </div>
-    <div class="card-foot">${btn("Practise", "practice", { kind: "ghost", sm: true, attrs: `data-act="practise-one" data-id="${e.id}"` })}${addBtn(e.id, { sm: true })}</div>
-  </article>`;
-}
-
-function checkRow(group, value, text, n, extra = "") {
-  return `<label class="check" ${extra}><input type="checkbox" data-f="${group}" value="${value}" ${state.filters[group].has(value) ? "checked" : ""}><span class="box">${icon("check")}</span><span class="check-label">${text}</span><span class="count">${n}</span></label>`;
-}
-function filtersHtml(shown) {
-  const f = state.filters, n = k => v => ENTRIES.filter(e => matches(e, f, k) && v(e)).length;
-  const chips = (group, options) => `<div class="chips">${options.map(([v, l, c]) => `<button type="button" class="chip" data-chip="${group}" data-v="${v}" aria-pressed="${f[group].has(v)}">${l}<span class="count">${c}</span></button>`).join("")}</div>`;
-  const group = (title, body) => `<section class="fgroup"><h3 class="fgroup-title">${title}</h3>${body}</section>`;
-  return `<div class="panel-head"><h2 class="panel-title">Filters</h2>
-      ${btn("Clear", "", { kind: "ghost", sm: true, attrs: `data-act="clear-filters" ${activeCount() ? "" : "disabled"}` })}
-      ${iconbtn("x", "Close filters", 'data-act="close-filters"', "narrow-only")}</div>
-    <div class="panel-body">
-      <label class="field search filter-search">${icon("search")}<span class="sr">Search</span><input id="f-q" type="search" placeholder="Search questions" value="${esc(f.q)}" autocomplete="off"></label>
-      ${group("Unit", UNITS.map(u => checkRow("units", u, esc(T.units[u]), n("units")(e => e.unit === u), `data-unit="${u}"`)).join(""))}
-      ${group("Question type", tabs([["", "All"], ["mcq", "Multiple choice"], ["written", "Written"]], f.type, "type", "choice full"))}
-      ${group("Kind", chips("kinds", T.kinds.map(k => [k, KIND_NAMES[k], n("kinds")(e => e.kind === k)])))}
-      ${group("Difficulty", chips("diff", [1, 2, 3].map(d => [d, DIFF_NAMES[d], n("diff")(e => e.difficulty === d)])))}
-      ${group("Papers", chips("series", SERIES.map(s => [s, SERIES_SHORT[s], n("series")(e => series(e) === s)])))}
-    </div>
-    <div class="filters-foot narrow-only"><button class="btn primary block" data-act="close-filters"><span class="lbl">Show ${plural(shown, "question")}</span></button></div>`;
-}
-
-function activeChips() {
-  const f = state.filters, out = [];
-  for (const u of f.units) out.push(["units", u, UNIT_SHORT[u]]);
-  if (f.type) out.push(["type", f.type, f.type === "mcq" ? "Multiple choice" : "Written"]);
-  for (const k of f.kinds) out.push(["kinds", k, KIND_NAMES[k]]);
-  for (const d of f.diff) out.push(["diff", d, DIFF_NAMES[d]]);
-  for (const s of f.series) out.push(["series", s, SERIES_SHORT[s]]);
-  if (f.q.trim()) out.push(["q", f.q, `“${f.q.trim()}”`]);
-  return out.map(([g, v, l]) => `<button class="chip removable" data-unchip="${g}" data-v="${esc(v)}" aria-label="Remove ${esc(l)}">${esc(l)}${icon("x")}</button>`).join("");
-}
-
-function renderBrowse(main) {
-  const list = sorted(ENTRIES.filter(e => matches(e)));
-  const actions = `<button class="btn narrow-only" data-act="open-filters" title="Filters">${icon("sliders")}<span class="lbl">Filters</span>${activeCount() ? `<b class="badge">${activeCount()}</b>` : ""}</button>
-    <label class="field select"><span class="sr">Sort</span><select id="sort">${[["new", "Newest first"], ["old", "Oldest first"], ["marks", "Most marks"], ["topic", "By unit"]].map(([v, l]) => `<option value="${v}" ${state.sort === v ? "selected" : ""}>${l}</option>`).join("")}</select>${icon("down", "caret")}</label>
-    ${tabs([["grid", "Grid", "grid"], ["list", "List", "list"]], state.view, "view", "choice icons-only")}`;
-  main.innerHTML = `${pagehead("Browse", `${plural(list.length, "question")} <span class="dim">· a sample of ${ENTRIES.length} from the bank's ${DATA.total}</span>`, actions)}
-    <div class="layout side-left browse ${state.filtersOpen ? "filters-open" : ""}">
-      <aside class="panel filters" aria-label="Filters">${filtersHtml(list.length)}</aside>
-      <div class="scrim narrow-only" data-act="close-filters"></div>
-      <section class="results">
-        ${activeCount() ? `<div class="active-filters">${activeChips()}${btn("Clear all", "", { kind: "ghost", sm: true, attrs: 'data-act="clear-filters"' })}</div>` : ""}
-        <div class="cards" data-view="${state.view}">${list.map(cardHtml).join("") || `<div class="empty"><h2>No questions match</h2><p>Remove a filter to see more.</p>${btn("Clear all filters", "", { attrs: 'data-act="clear-filters"' })}</div>`}</div>
-      </section>
-    </div>`;
-  observeThumbs(main);
-}
 
 // ---------- a question ----------
 function renderQuestion(main, id) {
@@ -566,7 +514,7 @@ function renderKit(main) {
     ${sec("Panels", `<div class="kit-panels">${panel("Details", `<dl class="details"><div><dt>Marks</dt><dd>11</dd></div><div><dt>Type</dt><dd>Written</dd></div><div><dt>Difficulty</dt><dd>${diff(2)} Standard</dd></div></dl>`, { actions: iconbtn("more", "More") })}
         ${panel("Parts", `<table class="table"><thead><tr><th>Part</th><th class="num">Marks</th></tr></thead><tbody><tr><td>(a)(i)</td><td class="num">2</td></tr><tr><td>(a)(ii)</td><td class="num">5</td></tr><tr><td>(b)</td><td class="num">3</td></tr></tbody></table>`, { flush: true })}
         ${panel("", SAVED.slice(0, 2).map(([t, n, m]) => `<div class="lrow"><span class="lrow-icon">${icon("build")}</span><div class="lrow-main"><b>${esc(t)}</b><span class="dim">${plural(n, "question")} · ${m} marks</span></div>${iconbtn("more", "More")}</div>`).join(""), { cls: "list", flush: true })}</div>
-      <div class="cards kit-cards" data-view="grid">${cardHtml(BY_ID.modern_2026_p2_q3)}${cardHtml(BY_ID.modern_2026_p1_q20)}</div>`)}
+      <div class="cards kit-cards" data-view="grid">${browseCard(BY_ID.modern_2026_p2_q3)}${browseCard(BY_ID.modern_2026_p1_q20)}</div>`)}
     ${sec("Labels and feedback", `<div class="row">${UNITS.slice(0, 4).map(u => unitTag(u)).join("")}<span class="tag">Gravitation</span><span class="tag">${icon("layers")}3 versions</span>${diff(1)}${diff(2)}${diff(3)}<b class="badge">6</b></div>
       <div class="row"><div class="result" data-ok="true">${icon("check")}<span><b>Correct.</b> The answer is B.</span></div><div class="result" data-ok="false">${icon("x")}<span><b>Not quite.</b> The answer is C.</span></div></div>
       <div class="row"><div class="toast static"><span>Added 2026 P2 Q3 to the paper</span><button class="btn ghost sm"><span class="lbl">Undo</span></button></div>${btn("Show a toast", "", { attrs: 'data-act="toast-demo"' })}${btn("Open a dialog", "", { attrs: 'data-act="dialog-demo"' })}</div>`)}
@@ -598,7 +546,7 @@ function dialog(title, body, actions = [["Close", "primary", null]]) {
 }
 
 // ---------- the options panel (the prototype's own, not part of the design) ----------
-const choicesText = () => AXES.map(a => `${a.name}: ${a.choices.find(c => c.id === state.nav[a.id]).name}`).join("; ");
+const choicesText = () => AXES.map(a => `${a.name}: ${a.choices.find(c => c.id === state.lab[a.id]).name}`).join("; ");
 function optsPanel() {
   $("#opts").innerHTML = `<div class="opts-drag" role="separator" aria-orientation="vertical" tabindex="0" aria-label="Drag to change the site's width" title="Drag to change the site's width"><i></i></div>
     <div class="opts-head"><b>${esc(OPTIONS.title)}</b><button class="opts-x" data-act="opts" aria-label="Close options">${icon("x")}</button></div>
@@ -613,16 +561,16 @@ function optsPanel() {
   syncOpts();
 }
 function syncOpts() {                                     // (in place, so the panel keeps its scroll position)
-  const o = state.nav, preset = PRESETS.find(p => AXES.every(a => p.values[a.id] === o[a.id]));
+  const o = state.lab, preset = PRESETS.find(p => AXES.every(a => p.values[a.id] === o[a.id]));
   for (const b of $$("#opts [data-act=opt]")) b.setAttribute("aria-pressed", String(o[b.dataset.axis] === b.dataset.v));
   for (const b of $$("#opts [data-act=preset]")) b.setAttribute("aria-pressed", String(preset?.id === b.dataset.v));
   $("#opts-text").value = choicesText();
 }
 
 function applyOpts() {
-  try { localStorage.setItem(STORE, JSON.stringify(state.nav)); } catch {}
+  try { localStorage.setItem(STORE, JSON.stringify(state.lab)); } catch {}
   closePop();
-  navbar();
+  render();
   syncOpts();
 }
 
@@ -669,10 +617,16 @@ function route() {
   if (changed) window.scrollTo(0, 0);
 }
 
+// what a page draws, loaded before it renders (Browse loads its own as cards come into view)
+const pageNeeds = () => ({ question: [state.arg], practice: [state.practice.set[state.practice.i]], build: state.basket,
+                           kit: ["modern_2026_p2_q3", "modern_2026_p1_q20", "modern_2026_p1_q8"] }[state.page] || []).filter(Boolean);
 function render() {
-  const main = $("#main");
-  state.filtersOpen &&= state.page === "browse";
-  document.body.classList.toggle("sheet-open", state.filtersOpen);
+  const main = $("#main"), missing = pageNeeds().filter(id => BY_ID[id] && !Q[id]);
+  if (missing.length) {
+    main.innerHTML = `<p class="hint loading">Loading questions…</p>`;
+    need(missing).then(() => render(), err => { main.innerHTML = `<p class="hint">Could not load the questions (${esc(err.message)}).</p>`; });
+    return;
+  }
   ({ browse: renderBrowse, question: m => renderQuestion(m, state.arg), practice: renderPractice, build: renderBuild,
      papers: renderPapers, mine: renderMine, library: renderLibrary, kit: renderKit }[state.page] || renderBrowse)(main);
   if (!hasQuestions(state.course))
@@ -697,31 +651,18 @@ function toggleBasket(id) {
   toast(had ? `Removed ${shortLabel(BY_ID[id])} from the paper` : `Added ${shortLabel(BY_ID[id])} to the paper`, () => toggleBasket(id));
 }
 
-function setSearch(el) {
-  state.filters.q = el.value;
-  if (state.page !== "browse") return go("browse");
-  render();
-  if (el.id === "f-q") { const k = $("#f-q"); k.focus(); k.setSelectionRange(k.value.length, k.value.length); }
-}
-
 document.addEventListener("click", ev => {
-  const t = ev.target.closest("[data-go],[data-act],[data-add],[data-chip],[data-unchip]");
+  const t = ev.target.closest("[data-go],[data-act],[data-add]");
   if (!t || t.disabled) return;
   if (t.tagName === "A") ev.preventDefault();
-  const d = t.dataset, P = state.practice, f = state.filters;
+  const d = t.dataset, P = state.practice;
   if (d.go) return go(d.go, d.arg);
   if (d.add) return toggleBasket(d.add);
-  if (d.chip) { const v = d.chip === "diff" ? +d.v : d.v; f[d.chip].has(v) ? f[d.chip].delete(v) : f[d.chip].add(v); return render(); }
-  if (d.unchip) {
-    const g = d.unchip;
-    if (g === "type" || g === "q") f[g] = ""; else f[g].delete(g === "diff" ? +d.v : d.v);
-    return render();
-  }
   switch (d.act) {
     case "opts": return toggleOpts();
     case "opts-width": return setOptsWidth(innerWidth - +d.v);
-    case "opt": state.nav[d.axis] = d.v; return applyOpts();
-    case "preset": state.nav = { ...PRESETS.find(x => x.id === d.v).values }; return applyOpts();
+    case "opt": state.lab[d.axis] = d.v; return applyOpts();
+    case "preset": state.lab = { ...PRESETS.find(x => x.id === d.v).values }; return applyOpts();
     case "copy-opts": {
       const area = $("#opts-text");
       const fallback = () => { area.focus(); area.select(); toast("Select the text and copy it"); };
@@ -731,11 +672,6 @@ document.addEventListener("click", ev => {
     }
     case "kit": return go(state.page === "kit" ? "browse" : "kit");
     case "theme": return cycleTheme();
-    case "open-filters": state.filtersOpen = true; return render();
-    case "close-filters": state.filtersOpen = false; return render();
-    case "clear-filters": Object.assign(f, { units: new Set(), type: "", kinds: new Set(), diff: new Set(), series: new Set(), q: "" }); return render();
-    case "type": f.type = d.v; return render();
-    case "view": state.view = d.v; return render();
     case "tab": state.tab = d.v; return render();
     case "lib-tab": state.libTab = d.v; return render();
     case "zoom": {
@@ -792,15 +728,6 @@ document.addEventListener("click", ev => {
   }
 });
 
-document.addEventListener("input", ev => {
-  const t = ev.target;
-  if (t.id === "f-q") setSearch(t);
-});
-document.addEventListener("change", ev => {
-  const t = ev.target;
-  if (t.dataset.f) { const s = state.filters[t.dataset.f]; t.checked ? s.add(t.value) : s.delete(t.value); render(); }
-  if (t.id === "sort") { state.sort = t.value; render(); }
-});
 document.addEventListener("keydown", ev => {
   const P = state.practice, id = P.set[P.i];
   if (state.page === "practice" && BY_ID[id]?.type === "mcq" && !P.checked[id] && !ev.target.closest("input, select, textarea")
@@ -812,7 +739,6 @@ document.addEventListener("keydown", ev => {
   if (ev.key === "Escape") {
     if ($(".pop-layer")) { const a = state.popAnchor; closePop(); a?.focus(); }
     else if ($("#layer").innerHTML) $("#layer").innerHTML = "";
-    else if (state.filtersOpen) { state.filtersOpen = false; render(); }
   }
 });
 
@@ -822,9 +748,9 @@ async function start() {
   for (const w of ["normal", "bold"]) for (const s of ["normal", "italic"]) await document.fonts.load(`${s} ${w} 11px "sqa-font"`);
   try {
     const saved = JSON.parse(localStorage.getItem(STORE) || "null");
-    if (saved) for (const a of AXES) if (a.choices.some(c => c.id === saved[a.id])) state.nav[a.id] = saved[a.id];
+    if (saved) for (const a of AXES) if (a.choices.some(c => c.id === saved[a.id])) state.lab[a.id] = saved[a.id];
   } catch {}
-  $("#proto").innerHTML = `<span class="proto-title">Navigation bar, round 2c · the pages are placeholders</span><span class="proto-mode" id="proto-mode"></span><span class="proto-gap"></span>
+  $("#proto").innerHTML = `<span class="proto-title">Browse, round 3 · the other pages are placeholders</span><span class="proto-mode" id="proto-mode"></span><span class="proto-gap"></span>
     <button class="proto-btn proto-opts" data-act="opts" aria-pressed="false">${icon("sliders")}Options</button>
     <button class="proto-btn proto-kit" data-act="kit" aria-pressed="false">Kit</button>
     <button class="proto-btn" data-act="theme">${icon("moon")}Light / dark</button>`;

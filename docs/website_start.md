@@ -21,17 +21,20 @@ the converted dataset. This is where to find what that work needs.
   SQA table). Every question is set in `sqa-font` (`site/fonts/sqa-font-*`, its metrics in
   `sqa-font-metrics.json`). `tools/devsite/review/questions.html` (served by `tools/serve.py`, port 8770) shows how
   questions are loaded and drawn.
-- **Design rounds** (step 4): the clickable prototype is `design/lab/` (`python design/lab/build.py` writes one
-  self-contained page, `build/lab.html`, not committed, published as a private link). It draws real questions with
-  the rendering core. Round 1 decided the structure (concepts A Exam paper, B Workbench, C Study, then five variants
-  of B, then a structure lab; the user: structure, not colour, as the final site offers a choice of a few themes):
-  **top bar, pages opening with a title, tonal buttons, rounded corners, tinted panels on a white page, compact,
-  segmented tabs and toggles, filled inputs, icons with labels** (`structure.css`). Round 2 designs the pages one at
-  a time, each as options to mix plus presets (`options.json`, the panel in the prototype): first the navigation bar
-  (`nav.js`, `nav.css`; the user's choices are fixed there, what is still open stays an option): the logo, the
-  course as one menu (level, then nested boxes of subjects by curriculum area and group, starred subjects first),
-  the page links in two groups (Browse, Practice | Paper builder with its count, My library: Saved papers and My
-  questions), no search box (search is on Browse). The pages not yet designed are placeholders.
+- **Design rounds** (step 4): the clickable prototype is `design/lab/` (`.venv/bin/python design/lab/build.py` writes
+  the page, `build/browse.html`, and one file per paper with its questions and drawings, `build/data/`; not
+  committed; published as a private link with the paper files beside it). It draws real questions with the
+  rendering core. Round 1 decided the structure (`structure.css`: top bar, pages opening with a title, tonal
+  buttons, rounded corners, tinted panels on a white page, compact, segmented tabs, filled inputs, icons with
+  labels; themes come later, the user wants a choice of a few). Round 2 decided the navigation bar (`nav.js`,
+  `nav.css`): the logo, the course as one menu (a full-screen picker: level cards N5 / H / AH, starred courses,
+  nested boxes of subjects by curriculum area and group, short subject names), the page links in two groups
+  (Browse, Practice | Paper builder with its count, My library: Saved papers and My questions) as grey buttons with
+  the current one solid, a theme menu and settings on the right, no search box (search is on Browse). Round 3 is
+  Browse (`browse.js`, `browse.css`): every filter we could think of (the ones whose metadata does not exist yet run
+  on sample data, marked so; the metadata comes later), and options (`options.json`) for where the filters go, the
+  results' layout, opening a question, adding to the paper, versions, grouping and paging. The pages not yet
+  designed are placeholders.
 - **The current site** (`site/index.html`, `site/js/*.js`, `site/style.css`) still runs on the old page crops
   (`site/data/questions.json`, `site/img/`, the crop fonts `site/fonts/f_*`, `fonts.css`). It is to be replaced: the
   user dislikes much of it, the paper builder above all. Nothing is kept for compatibility (the site is not public):

@@ -2,9 +2,9 @@
 // menu (written in full), the page links in two groups (Browse, Practice | Paper builder with its count, My library
 // as a menu of Saved papers and My questions), the current page a grey pill, a line under the bar, which hides while
 // scrolling down; on the right a theme menu and a settings gear; short labels on tablets, tabs at the bottom on
-// phones. The course picker covers the page: level cards (N5 / H / AH), starred subjects, then nested boxes of
-// subjects by curriculum area and group, with the short timetable names. What is still open is an option
-// (options.json): how the page links look. Concatenated after app.js by build.py.
+// phones. The page links: grey, semi-bold, with icons, each a light grey button, the current one solid. The course
+// picker covers the page: level cards (N5 / H / AH), starred courses (level and subject: H Physics), then nested
+// boxes of subjects by curriculum area and group, with the short timetable names. Concatenated after app.js.
 
 // ---------- courses ----------
 const LEVELS = [["n5", "National 5", "N5"], ["higher", "Higher", "H"], ["ah", "Advanced Higher", "AH"]];   // (the short forms wherever space is short)
@@ -68,8 +68,7 @@ const THEMES = [["light", "Light", "#ffffff", "#16181b"], ["dark", "Dark", "#141
                 ["mocha", "Catppuccin Mocha", "#1e1e2e", "#cba6f7"]];
 
 function navbar() {
-  const o = state.nav, phone = state.mode === "phone", head = $("#navbar"), app = $("#app");
-  Object.assign(app.dataset, { lcolor: o.lcolor, lweight: o.lweight, licons: o.licons, lfill: o.lfill, lsize: o.lsize });
+  const phone = state.mode === "phone", head = $("#navbar"), app = $("#app");
   head.className = `navbar mode-${state.mode}`;
   head.innerHTML = `<div class="nb-row1"><div class="nb-left">${brand(!phone)}${courseCtl(phone)}</div>
     ${phone ? "" : `<span class="nb-sep" aria-hidden="true"></span><nav class="nb-center" aria-label="Main">${pageLinks()}</nav>`}
@@ -158,9 +157,10 @@ function coursePop() {
       `<button role="tab" class="cp-card" data-act="cp-level" data-v="${id}" aria-selected="${lv === id}"><b>${short}</b><span>${name}</span><small>${SUBJECTS[id].length} subjects</small></button>`).join("")}</div>
     <div class="cp-body" data-level="${lv}">${cpBody(lv)}</div>`;
 }
-function cpPill(s, lv) {                                   // a subject: a compact pill (or a star toggle while choosing starred subjects)
-  const c = state.course, starred = state.starred.has(s), name = esc(subjectName(s));
-  if (state.cpStarEdit) return `<button class="cp-pill" data-act="cp-star" data-subject="${esc(s)}" aria-pressed="${starred}" title="${starred ? "Unstar" : "Star"} ${esc(s)}">${icon(starred ? "starfill" : "star")}${name}</button>`;
+const courseKey = (lv, s) => `${lv}|${s}`;               // (a starred course)
+function cpPill(s, lv, short = false) {                    // a subject: a compact pill (or a star toggle while choosing starred courses)
+  const c = state.course, starred = state.starred.has(courseKey(lv, s)), name = esc(`${short ? `${levelOf(lv)[2]} ` : ""}${subjectName(s)}`);
+  if (state.cpStarEdit) return `<button class="cp-pill" data-act="cp-star" data-level="${lv}" data-subject="${esc(s)}" aria-pressed="${starred}" title="${starred ? "Unstar" : "Star"} ${esc(courseName({ level: lv, subject: s }))}">${icon(starred ? "starfill" : "star")}${name}</button>`;
   return `<button class="cp-pill" data-act="cp-pick" data-level="${lv}" data-subject="${esc(s)}" aria-current="${c.level === lv && c.subject === s}" data-has="${hasQuestions({ level: lv, subject: s })}" title="${esc(courseName({ level: lv, subject: s }))}">${name}</button>`;
 }
 function cpBody(lv) {
@@ -168,10 +168,11 @@ function cpBody(lv) {
   const sub = ([g, ss]) => `<div class="cp-sub"><h4 class="cp-sub-h">${esc(g)}</h4><div class="cp-pills">${ss.map(s => cpPill(s, lv)).join("")}</div></div>`;
   return cpStarred(lv) + `<div class="cp-boxes">${tree.map(([area, groups]) => `<section class="cp-box"><h3 class="cp-box-h">${esc(area)}</h3>${groups.map(sub).join("")}</section>`).join("")}</div>`;
 }
-function cpStarred(lv) {                                   // starred subjects first; a Choose mode turns the pills into star toggles
-  const ss = [...state.starred].filter(s => offered(s, lv));
-  return `<div class="cp-short"><div class="cp-short-head"><h4 class="cp-sub-h">Starred</h4>${btn(state.cpStarEdit ? "Done" : "Choose subjects", state.cpStarEdit ? "check" : "star", { kind: "ghost", sm: true, attrs: 'data-act="cp-star-edit"' })}</div>
-    ${state.cpStarEdit ? `<p class="hint">Tap subjects below to star or unstar them.</p>` : ss.length ? `<div class="cp-pills">${ss.map(s => cpPill(s, lv)).join("")}</div>` : `<p class="hint">Star the subjects you teach or take to keep them here.</p>`}</div>`;
+function cpStarred(lv) {                                   // starred courses first, at any level; a Choose mode turns the pills into star toggles
+  const cs = [...state.starred].map(k => k.split("|"));
+  return `<div class="cp-short"><div class="cp-short-head"><h4 class="cp-sub-h">Starred</h4>${btn(state.cpStarEdit ? "Done" : "Choose courses", state.cpStarEdit ? "check" : "star", { kind: "ghost", sm: true, attrs: 'data-act="cp-star-edit"' })}</div>
+    ${state.cpStarEdit ? `<p class="hint">Tap subjects below to star or unstar them at ${esc(levelOf(lv)[1])}; change the level above for others.</p>`
+      : cs.length ? `<div class="cp-pills">${cs.map(([l, s]) => cpPill(s, l, true)).join("")}</div>` : `<p class="hint">Star the courses you teach or take to keep them here.</p>`}</div>`;
 }
 function refillCourse() {
   const b = $(".cp-body");
@@ -197,7 +198,7 @@ document.addEventListener("click", ev => {
       for (const b of t.parentElement.children) b.setAttribute("aria-selected", String(b === t));
       $(".cp-body").dataset.level = d.v;
       return refillCourse();
-    case "cp-star": state.starred.has(d.subject) ? state.starred.delete(d.subject) : state.starred.add(d.subject); return refillCourse();
+    case "cp-star": { const k = courseKey(d.level, d.subject); state.starred.has(k) ? state.starred.delete(k) : state.starred.add(k); return refillCourse(); }
     case "cp-star-edit": state.cpStarEdit = !state.cpStarEdit; return refillCourse();
     case "cp-pick": return pickCourse(d.level, d.subject);
     case "library-menu": return openPop(t, `<div class="pop-list">${pageItem("papers")}${pageItem("mine")}</div>`, "list-pop");

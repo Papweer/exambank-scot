@@ -1,7 +1,7 @@
 /* The navigation bar as decided in round 2 (nav.js): the logo, a line, the course, the page links in two groups with
    the current page a grey pill, the theme menu and settings on the right; short labels on tablets, tabs at the bottom
    on phones; the course picker covering the page (level cards, nested boxes). Its layout (mode-desktop, -tablet,
-   -phone) follows the site's width. The open options (how the page links look) are attributes on .app. */
+   -phone) follows the site's width. */
 
 .navbar { position: sticky; top: 0; z-index: 40; background: var(--bar); border-bottom: 1px solid var(--line); transition: transform .2s ease; }
 .navbar.nb-hidden { transform: translateY(-100%); }
@@ -24,7 +24,6 @@
 .nb-link { position: relative; display: inline-flex; align-items: center; gap: 7px; height: var(--ctl); padding: 0 10px; border: 0; border-radius: var(--r-btn);
            background: none; color: var(--ink-2); font-weight: 500; white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .nb-link:hover { color: var(--ink); background: var(--hover); }
-.nb-center .nb-link[aria-current="page"] { background: var(--fill-2); color: var(--ink); }
 .nb-link .chev { --icon: 13px; margin-left: -3px; }
 .nb-link .badge { margin-left: 1px; }
 .nb-group[aria-expanded="true"] { color: var(--ink); }
@@ -35,16 +34,12 @@
 /* the line between the course and the pages */
 .nb-sep { width: 1px; height: 26px; margin: 0 4px; background: var(--line-2); flex: none; }
 
-/* how the page links look (the open options) */
-.app[data-lcolor="dark"] .nb-center .nb-link { color: var(--ink); }
-.app[data-lweight="semibold"] .nb-center .nb-link { font-weight: 600; }
-.app[data-licons="hidden"] .nb-center .nb-link > .icon:not(.chev) { display: none; }
-.app[data-lfill="all"] .nb-center .nb-link { background: var(--fill); }
-.app[data-lfill="all"] .nb-center .nb-link:hover { background: var(--fill-2); }
-.app[data-lfill="all"] .nb-center .nb-link[aria-current="page"] { background: var(--primary); color: var(--on-primary); }
-.app[data-lfill="all"] .nb-center .nb-link[aria-current="page"] .badge { background: var(--on-primary); color: var(--primary); }
-.app[data-lfill="all"] .nb-center { gap: 4px; }
-.app[data-lsize="larger"] .nb-center .nb-link { height: 36px; padding: 0 12px; font-size: 15px; --icon: 18px; }
+/* the page links: semi-bold grey words on light grey buttons, the current page solid */
+.nb-center { gap: 4px; }
+.nb-center .nb-link { background: var(--fill); font-weight: 600; }
+.nb-center .nb-link:hover { background: var(--fill-2); }
+.nb-center .nb-link[aria-current="page"] { background: var(--primary); color: var(--on-primary); }
+.nb-center .nb-link[aria-current="page"] .badge { background: var(--on-primary); color: var(--primary); }
 
 /* phones: the logo's mark, the course and the two buttons; the pages as tabs at the bottom */
 .navbar.mode-phone .nb-row1 { gap: 8px; }

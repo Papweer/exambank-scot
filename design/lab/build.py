@@ -1,28 +1,30 @@
-"""Builds the design lab (docs/editor_plan.md, "Order of work", step 4) as one self-contained page: the shared app
-(app.js), the decided structure (structure.css), the navigation bar (nav.js, nav.css) with
-what is still open as options (options.json), the prototype's own controls (proto.css), a sample of real questions from the dataset
-with their drawings, sqa-font and the rendering core (site/js/core), all inlined, so the page can be published as a
-private link and tried on a tablet.
-    python design/lab/build.py          -> design/lab/build/lab.html
+"""Builds the design lab (docs/editor_plan.md, "Order of work", step 4): a page with the shared app (app.js), the
+decided structure (structure.css), the navigation bar (nav.js, nav.css), the page in its design round with what is
+still open as options (now Browse: browse.js, browse.css, options.json), the prototype's own controls (proto.css),
+sqa-font, the rendering core (site/js/core) and the course index inlined; the questions themselves in one file per
+paper (build/data/<paper>.json, with their drawings), fetched as the page needs them. Published as a private link
+with the paper files beside it, so it can be tried on a tablet.
+    .venv/bin/python design/lab/build.py     -> design/lab/build/browse.html, design/lab/build/data/*.json
+Drawings over HEAVY bytes (photographs and dense plots drawn as paths, 39 files, 24 MB together) go in as JPEG
+images here, to keep the prototype small; the site draws every drawing from its vector file.
 """
 import base64
 import json
 import re
 from pathlib import Path
 
+import pymupdf
+
 HERE = Path(__file__).parent
 ROOT = HERE.parents[1]
 SITE = ROOT / "site"
 DATA = SITE / "data" / "higher-physics"
-OUT = HERE / "build" / "lab.html"
-
-SAMPLE = [  # multiple choice, then written; a family (the oscilloscope traces) to show variants
-    "modern_2026_p1_q20", "modern_2022_p1_q18", "old_higher_2008_p1_q10", "modern_2026_p1_q19", "modern_2025_p1_q20",
-    "modern_2024_p1_q2", "modern_2026_p1_q8", "modern_2024_p1_q23", "revised_higher_2014_p1_q13", "modern_2026_p1_q14",
-    "modern_2026_p2_q3", "modern_2026_p2_q13", "modern_2025_p2_q1", "modern_2024_p2_q11", "modern_2026_p2_q5",
-    "modern_2025_p2_q14", "old_higher_2013_p1_q22", "revised_higher_2014_p1_q27",
-]
+OUT = HERE / "build" / "browse.html"
+PAPERS = HERE / "build" / "data"
 CORE = ["fontmetrics", "maths", "layout", "piece", "scheme"]     # in dependency order
+HEAVY = 150_000
+COMMANDS = r"\b(State|Calculate|Determine|Explain|Describe|Show that|Sketch|Suggest|Estimate|Name|Identify|Complete|Draw|Use|Using|Compare|Justify|Predict|Comment|Plot)\b"
+INDEX_KEYS = ["id", "source", "type", "marks", "unit", "topics", "kind", "difficulty", "in_spec", "summary_clean", "formulas", "answer", "family", "parts"]
 
 
 def bundle_core():
@@ -39,62 +41,102 @@ def bundle_core():
     return "\n".join(out)
 
 
-def data_uri(path, mime):
-    return f"data:{mime};base64,{base64.b64encode(path.read_bytes()).decode()}"
+def data_uri(data, mime):
+    return f"data:{mime};base64,{base64.b64encode(data).decode()}"
 
 
-def inline_images(obj, figs):
-    """Point every drawing at a data URI (the page fetches nothing)."""
+def drawing(src):
+    """A drawing for the paper files: the SVG's text, or a JPEG (as a data URI) for a heavy one."""
+    path = DATA / src
+    if not src.endswith(".svg"):
+        return data_uri(path.read_bytes(), "image/png")
+    if path.stat().st_size <= HEAVY:
+        return path.read_text()
+    page = pymupdf.open(path)[0]
+    return data_uri(page.get_pixmap(matrix=pymupdf.Matrix(2, 2), alpha=False).tobytes("jpeg", jpg_quality=82), "image/jpeg")
+
+
+def count_objects(obj, kind):
+    if isinstance(obj, dict):
+        return (obj.get("t") == kind) + sum(count_objects(v, kind) for v in obj.values())
+    if isinstance(obj, list):
+        return sum(count_objects(v, kind) for v in obj)
+    return 0
+
+
+def drawings_of(obj, out):
     if isinstance(obj, dict):
         if obj.get("t") == "img" and obj.get("src", "").startswith("q/"):
-            src = obj["src"]
-            if src not in figs:
-                mime = "image/svg+xml" if src.endswith(".svg") else "image/png"
-                figs[src] = data_uri(DATA / src, mime)
-            obj["src"] = figs[src]
+            out.add(obj["src"])
         for v in obj.values():
-            inline_images(v, figs)
+            drawings_of(v, out)
     elif isinstance(obj, list):
         for v in obj:
-            inline_images(v, figs)
+            drawings_of(v, out)
+
+
+def write_papers(index, derived):
+    """One file per paper: its questions in full and their drawings ({questions: {id: q}, figs: {src: drawing}}); what
+    Browse can filter by that the index lacks goes into `derived`: drawings and tables in the question."""
+    PAPERS.mkdir(parents=True, exist_ok=True)
+    for old in PAPERS.glob("*.json"):
+        old.unlink()
+    by_paper = {}
+    for e in index:
+        by_paper.setdefault(e["source"]["paper"], []).append(e["id"])
+    sizes = {}
+    for paper, ids in by_paper.items():
+        questions, srcs = {}, set()
+        for qid in ids:
+            q = json.loads((DATA / "q" / f"{qid}.json").read_text())
+            drawings_of(q, srcs)
+            questions[qid] = q
+            derived[qid] = {"figs": count_objects(q["pieces"], "img"), "tables": count_objects(q["pieces"], "table")}
+        chunk = {"questions": questions, "figs": {src: drawing(src) for src in sorted(srcs)}}
+        out = PAPERS / f"{paper}.json"
+        out.write_text(json.dumps(chunk, ensure_ascii=False, separators=(",", ":")))
+        sizes[paper] = out.stat().st_size
+    return sizes
 
 
 def main():
-    index = {e["id"]: e for e in json.loads((DATA / "index.json").read_text())}
+    index = json.loads((DATA / "index.json").read_text())
     families = json.loads((DATA / "families.json").read_text())
     taxonomy = json.loads((DATA / "taxonomy.json").read_text())
-    questions, figs = {}, {}
-    for qid in SAMPLE:
-        q = json.loads((DATA / "q" / f"{qid}.json").read_text())
-        inline_images(q, figs)
-        questions[qid] = q
-    keep = set(SAMPLE)
+    search = json.loads((DATA / "search.json").read_text())
+    derived = {}
+    sizes = write_papers(index, derived)
+    for qid, text in search.items():                      # (the command words the question uses, its length)
+        derived[qid]["words"] = len(text.split())
+        derived[qid]["commands"] = sorted({"Use" if w == "Using" else w for w in re.findall(COMMANDS, text)})
     data = {
-        "index": [index[i] for i in SAMPLE],
-        "families": [{**f, "members": [m for m in f["members"] if m in keep]} for f in families
-                     if sum(m in keep for m in f["members"]) > 1],
-        "taxonomy": {k: taxonomy[k] for k in ("units", "topics", "kinds", "series")},
+        "index": [{k: e[k] for k in INDEX_KEYS} for e in index],
+        "search": search,
+        "families": families,
+        "taxonomy": {k: taxonomy[k] for k in ("units", "topics", "kinds", "series", "formulas")},
+        "derived": derived,
         "total": len(index),
-        "questions": questions,
+        "papers": sorted(sizes),
         "metrics": json.loads((SITE / "fonts" / "sqa-font-metrics.json").read_text()),
     }
     fonts = "\n".join(
-        f'@font-face {{ font-family: "sqa-font"; src: url("{data_uri(SITE / "fonts" / f"sqa-font-{face}.ttf", "font/ttf")}"); '
+        f'@font-face {{ font-family: "sqa-font"; src: url("{data_uri((SITE / "fonts" / f"sqa-font-{face}.ttf").read_bytes(), "font/ttf")}"); '
         f"font-weight: {w}; font-style: {s}; }}"
         for face, w, s in [("Regular", "normal", "normal"), ("Bold", "bold", "normal"),
                            ("Italic", "normal", "italic"), ("BoldItalic", "bold", "italic")])
+    js = lambda v: json.dumps(v, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     page = (HERE / "page.html").read_text()
     page = (page.replace("/*FONTS*/", fonts)
                 .replace("/*STRUCTURE_CSS*/", (HERE / "structure.css").read_text())
-                .replace("/*NAV_CSS*/", (HERE / "nav.css").read_text())
+                .replace("/*NAV_CSS*/", (HERE / "nav.css").read_text() + "\n" + (HERE / "browse.css").read_text())
                 .replace("/*PROTO_CSS*/", (HERE / "proto.css").read_text())
                 .replace("/*CORE*/", bundle_core())
-                .replace("/*DATA*/", json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/"))
+                .replace("/*DATA*/", js(data))
                 .replace("/*OPTIONS*/", (HERE / "options.json").read_text().replace("</", "<\\/"))
-                .replace("/*APP*/", (HERE / "app.js").read_text() + "\n" + (HERE / "nav.js").read_text()))
-    OUT.parent.mkdir(exist_ok=True)
+                .replace("/*APP*/", "\n".join((HERE / f).read_text() for f in ("app.js", "nav.js", "browse.js"))))
     OUT.write_text(page)
-    print(f"{OUT.relative_to(ROOT)}: {OUT.stat().st_size / 1e6:.1f} MB, {len(questions)} questions, {len(figs)} drawings")
+    print(f"{OUT.relative_to(ROOT)}: {OUT.stat().st_size / 1e6:.1f} MB; {len(sizes)} paper files, "
+          f"{sum(sizes.values()) / 1e6:.1f} MB (largest {max(sizes.values()) / 1e6:.1f} MB)")
 
 
 if __name__ == "__main__":
