@@ -7,7 +7,7 @@ import json, os
 import pytest
 from converter import symbols, names, lines, spec, checks
 from converter.page import _settle_case
-from converter.furniture import _segments, _header_bands
+from converter.furniture import _segments, _header_bands, _rule_pieces
 from converter import tables, slots
 from common import COURSE_DIR
 
@@ -72,6 +72,15 @@ def test_a_label_box_a_glyph_off_takes_the_printed_label(monkeypatch):
     monkeypatch.setattr(slots, "_glyphs_in", lambda src, page, box, pad=0.5:
                         [g for g in printed if box[0] - pad <= (g["bb"][0] + g["bb"][2]) / 2 <= box[2] + pad])
     assert lines.text(slots._label_glyphs("doc", {"page": 0, "box": [6, 93, 20, 102], "text": "(b)"})) == "(b)"
+
+
+def test_repeated_pieces_of_a_rule_running_on_are_the_rules():
+    v = lambda y0, y1, x=525.0: {"k": "v", "r": [x, y0, x + 0.4, y1]}
+    page = {"h": 842.0, "drawings": [v(385.0, 397.0), v(397.0, 409.0), v(410.5, 450.0), v(40.0, 60.0), v(60.5, 90.0),
+                                     v(300.0, 312.0, x=560.0)]}
+    marks = {0: "repeated", 1: "repeated", 3: "repeated", 5: "repeated"}    # (3: in the top band; 5: on its own)
+    _rule_pieces(page, marks)
+    assert marks == {3: "repeated", 5: "repeated"}
 
 
 def test_parse_id():

@@ -32,6 +32,7 @@ TOTAL = re.compile(r"^\((\d{1,2})\)$")
 REPEATS = 3
 BANDS = (0.12, 0.90, 0.085, 0.85)   # repeated furniture lives above 12% / below 90% of the height, or in a side margin
 HEADER_TOP = 0.09                   # the "MARKS" header sits in the top 9% of a page
+JOIN = 2.0                          # pt: two pieces of a rule this close end to end are one (a crossing rule between)
 
 
 def _in_bands(b, pg):
@@ -163,7 +164,38 @@ def furniture(src):
                 continue
             if seen_draw[(round(d["r"][0]), round(d["r"][1]), round(d["r"][2]), round(d["r"][3]))] >= REPEATS and _in_bands(d["r"], pg):
                 out[pno]["drawings"][i] = "repeated"
+        _rule_pieces(pg, out[pno]["drawings"])
     return out
+
+
+def _rule_pieces(pg, marks):
+    """repeated pieces of a rule that runs on past them are the rule's, not furniture: an old scheme draws its column
+    rules a line at a time, the same pieces at the same places page after page, some in the side margin's band (a
+    rule's own pieces, end to end, and on along them while they are repeated; never in the top or bottom band, where
+    a page's header and footer are: the rules framing a scheme's repeated header)"""
+    drawings, top, bottom = pg["drawings"], BANDS[0] * pg["h"], BANDS[1] * pg["h"]
+    by_line = defaultdict(list)                          # (kind, its line's position to a point) -> [(start, end, i)]
+    for i, d in enumerate(drawings):
+        if d["k"] in ("h", "v"):
+            r = d["r"]
+            at, s0, s1 = ((r[1] + r[3]) / 2, r[0], r[2]) if d["k"] == "h" else ((r[0] + r[2]) / 2, r[1], r[3])
+            by_line[(d["k"], round(at))].append((s0, s1, i))
+    todo = [i for i, why in marks.items() if why == "repeated" and drawings[i]["k"] in ("h", "v")
+            and drawings[i]["r"][3] >= top and drawings[i]["r"][1] <= bottom]
+    while todo:
+        kept = []
+        for i in todo:
+            d = drawings[i]
+            r = d["r"]
+            at, s0, s1 = ((r[1] + r[3]) / 2, r[0], r[2]) if d["k"] == "h" else ((r[0] + r[2]) / 2, r[1], r[3])
+            near = [e for k in (round(at) - 1, round(at), round(at) + 1) for e in by_line[(d["k"], k)]]
+            if any(j != i and j not in marks and (abs(a - s1) <= JOIN or abs(b - s0) <= JOIN) for a, b, j in near):
+                del marks[i]
+            else:
+                kept.append(i)
+        if len(kept) == len(todo):
+            break
+        todo = kept
 
 
 def _header_bands(rows, shades=(), join=20.0, below=8.0, above=4.0, frame=1.0):
