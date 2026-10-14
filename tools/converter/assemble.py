@@ -218,8 +218,8 @@ def strokes(d):
 def _table_rules(ds, rect, page_w):
     """a marking table's own rules in a row's region: vertical rules (pieces end to end as one) running past the
     region or on from its top or bottom (the row's border), or three or more of the same height spread across the
-    page (the table's column rules), and the horizontal rules that end on them; never a
-    figure's (2007 Q22 (d): the column rules and the bottom border, clustered with a small diagram, made one figure
+    page (the table's column rules), and the horizontal rules that end on them or run from one to another (a row's
+    border drawn a column at a time across them: revised 2014 scheme Q24); never a figure's (2007 Q22 (d): the column rules and the bottom border, clustered with a small diagram, made one figure
     across the whole table)"""
     vs = [(ids, r) for ids, r in _chains(ds) if r[3] - r[1] >= 20.0]           # (a column rule: 20 pt+)
     by_height = {}                                        # rules of one height (top and bottom within 1 pt)
@@ -236,6 +236,22 @@ def _table_rules(ds, rect, page_w):
     ends = {y for _, r in claimed for y in (r[1], r[3])}
     out = set(table)
     out |= {i for i, d in ds if d["k"] == "h" and any(abs((d["r"][1] + d["r"][3]) / 2 - y) <= 1.5 for y in ends)}
+    on = lambda x, y: any(abs(x - (r[0] + r[2]) / 2) <= 1.5 and r[1] - 1.5 <= y <= r[3] + 1.5 for _, r in claimed)
+    out |= {i for i, d in ds if d["k"] == "h" and on(d["r"][0], (d["r"][1] + d["r"][3]) / 2)
+            and on(d["r"][2], (d["r"][1] + d["r"][3]) / 2)}
+    rows = {}                                              # and the rest of such a border: its pieces end to end
+    for i, d in ds:                                        # (by height, to half a point)
+        if d["k"] == "h":
+            rows.setdefault(round(d["r"][1] + d["r"][3]), []).append((i, d["r"]))
+    for row in (rows.get(k - 1, []) + rows.get(k, []) + rows.get(k + 1, []) for k in sorted(rows)):
+        grown = True
+        while grown:
+            grown = False
+            for i, r in row:
+                if i not in out and any(j in out and abs(r[1] + r[3] - q[1] - q[3]) <= 1.0 and r[0] <= q[2] + RULE_JOIN
+                                        and q[0] <= r[2] + RULE_JOIN for j, q in row):
+                    out.add(i)
+                    grown = True
     return out
 
 
