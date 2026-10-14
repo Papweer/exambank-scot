@@ -265,13 +265,6 @@ body.sheet-open { overflow: hidden; }
 .zoomval { min-width: 56px; height: var(--ctl); border: 0; background: none; color: var(--ink-2); cursor: pointer; font-variant-numeric: tabular-nums; }
 
 /* practice */
-.steps { display: flex; flex-wrap: wrap; gap: 6px; }
-.step { width: var(--ctl-sm); height: var(--ctl-sm); padding: 0; border: 1px solid var(--line-2); border-radius: var(--r-btn); background: transparent; color: var(--ink-2);
-        font-weight: 600; font-variant-numeric: tabular-nums; cursor: pointer; }
-.step[data-state="current"] { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
-.step[data-state="right"] { border-color: var(--ok); color: var(--ok); background: var(--ok-soft); }
-.step[data-state="wrong"] { border-color: var(--bad); color: var(--bad); background: var(--bad-soft); }
-.step[data-state="done"] { background: var(--fill); border-color: transparent; color: var(--ink); }
 .answer-opts { display: flex; flex-wrap: wrap; gap: 10px; }
 .answer-opt { width: calc(var(--ctl) * 1.25); height: calc(var(--ctl) * 1.25); padding: 0; border: 1.5px solid var(--line-2); border-radius: var(--r-btn); background: var(--surface);
           font-size: 1.1em; font-weight: 600; cursor: pointer; }

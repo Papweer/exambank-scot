@@ -44,12 +44,16 @@ the converted dataset. This is where to find what that work needs.
   and More filters on Browse, or the questions Browse, the paper or a shared link sent; two modes, one at a time
   (each question with only its parts that match the filters, its scheme once the whole question is done, a
   multiple-choice answer marked on the click) and as a paper (an optional timer from the marks at the exam's pace;
-  marked at the end against marking instructions set out as printed, each part with a way to see its question;
-  multiple choice answered on screen or ticked when marking); a mark is optional, one number out of the question's
-  marks; with marks, the results show where marks were lost and offer similar questions; the data and relationships
-  sheets beside the questions; sets shared as links; no spaced repetition; no practice list of its own (Practice
-  works on what is sent to it). The practice record (each question's last try) is kept in the browser. What is still
-  open is in `options.json`. What the designs need from the bank's metadata is in `docs/metadata_needed.md`. The
+  marked at the end against marking instructions set out as printed, each part's mark and a way to see its
+  question beside its row; multiple choice answered on screen or ticked when marking); marks are optional, entered
+  part by part in both modes; with marks, the results show where marks were lost and offer similar questions; the
+  data and relationships sheets beside the questions; sets shared as links; no spaced repetition; no practice list
+  of its own (Practice works on what is sent to it). Its layout: the setup in two columns across the page, the modes
+  as cards; one at a time with a progress bar and a narrow answer column beside the question (multiple choice as a
+  column of letters) that widens when the scheme shows; marks as number buttons; a paper as one long page with a
+  clock in the corner; the sheets in a side panel the page moves over for; a part's question in a window; results
+  starting with where marks were lost. The practice record (each question's last try) is kept in the browser.
+  Nothing on Practice is open now (`options.json` is empty). What the designs need from the bank's metadata is in `docs/metadata_needed.md`. The
   pages not yet designed are placeholders.
 - **No variants** (the user, 2026-10-14): the site has no families of near-identical questions (no grouping, versions
   filter or "other versions"); `families.json` and the index's `family` can go from the export when the site is built.
