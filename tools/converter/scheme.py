@@ -28,12 +28,14 @@
 import re
 from converter.page import pages
 from converter.geometry import object_box
+from converter.drawings import PAD          # (a figure's drawing file's margin round its drawings)
 
 LABEL = re.compile(r"^(\d{1,2}\.?|\((?:[a-h]|[ivx]+|[A-D])\)|[a-h]|[A-D]|[ivx]+)$")   # a label printed as text
                                                                           # (the revised schemes print "a", "ii" bare)
 NUMBER = re.compile(r"^\d{1,2}\s*[•●+]?$")            # a max mark as printed ("2", the old schemes' "2•", "2+")
 MARK_NOTE = re.compile(r"^\(\d{1,2}\s*[A-Z]\)$")       # a note under a max mark ("(3A)": its marks of a kind)
 TINY = 4.0             # pt: a shape smaller than this both ways is a rule's corner, not content
+EDGE = 2.0             # pt: a straight line this close to a column's edge or a row's border is the table's rule
 LABEL_COL = 60.0       # pt: a label column is no wider
 RUN_IN = 12.0          # pt: a row's own label printed at its response column's left starts within this of the rule
 RULE_X = 1.5           # pt: a printed vertical rule this close to a column's edge is that column's rule
@@ -86,8 +88,11 @@ def _roles(cols, contents):
     return roles
 
 
-def _tiny(o):
-    """a table's rules taken for a figure: a corner bit, or a drawing of straight rules only with no labels"""
+def _tiny(o, xs, ys):
+    """a table's rules taken for a figure: a corner bit, or a drawing of straight rules only with no labels, each a
+    piece of the grid: a vertical one on a column edge (xs, in the row's frame), a horizontal one on a row border (ys)
+    or running from a column edge to a column edge; a line ending inside a cell (a leader line from a mark to its
+    note: old 2008 Q25 (b)(iii)) is content"""
     if o["t"] != "group":
         return False
     b = object_box(o)
@@ -96,7 +101,15 @@ def _tiny(o):
     src = o.get("_src")
     if o.get("role") == "figure" and src and len(o.get("children", [])) == 1 and o.get("_draw"):
         ds = pages(src["doc"])[src["page"]]["drawings"]
-        return all(ds[i]["k"] in ("h", "v") for i in o["_draw"])
+        img = o["children"][0]                            # (a page point in the row's frame: from the image's corner)
+        dx, dy = o["x"] + img["x"] - (o["_box"][0] - PAD), o["y"] + img["y"] - (o["_box"][1] - PAD)
+        def along(d):
+            r = d["r"]
+            if d["k"] == "v":
+                return any(abs((r[0] + r[2]) / 2 + dx - x) <= EDGE for x in xs)
+            on = lambda x: any(abs(x + dx - e) <= EDGE for e in xs)
+            return d["k"] == "h" and (any(abs((r[1] + r[3]) / 2 + dy - y) <= EDGE for y in ys) or on(r[0]) and on(r[2]))
+        return all(along(ds[i]) for i in o["_draw"])
     return False
 
 
@@ -189,7 +202,11 @@ def row(piece, layout=None, key=None):
         edges, contents, top = _edges(tx, cols), [[] for _ in cols], 0.0
     else:                                                 # no layout at all: one response column, as printed
         cols, roles, edges, contents, top = [piece["w"]], {0: "response"}, [0.0, piece["w"]], [[]], 0.0
-    everything = [o for c in contents for o in c if not _tiny(o)] + [o for o in objs if o is not table and not _tiny(o)] \
+    ys = [y for s in piece.get("source", ()) for y in (s["rect"][1] - s["at"][1] + s["dy"], s["rect"][3] - s["at"][1] + s["dy"])]
+    if table is not None:
+        ys += [table["y"] + sum(table["rows"][:k]) for k in range(len(table["rows"]) + 1)]
+    tiny = lambda o: _tiny(o, edges, ys)
+    everything = [o for c in contents for o in c if not tiny(o)] + [o for o in objs if o is not table and not tiny(o)] \
         + ([data] if data else [])
     first = next((c for c in range(len(cols)) if roles.get(c) != "labels"), 0)
     x0 = edges[first]
