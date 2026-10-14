@@ -29,6 +29,10 @@ NUM = 1.1              # em: a numerator's baseline sits within this above its b
 DEN = 1.5
 LEVEL = 0.6            # pt: a stroke whose ends differ this little in height is level (a bar, a vinculum)
 SURD_GAP = 0.4         # em: a √ glyph whose right edge is this close to a bar's start is the bar's radical sign
+OVER_SIZE = 0.5        # of the text's size: an overline's glyphs are no smaller (the papers' overlined formulas: 0.72
+                       # and up; a dial's 4 pt numbers under its ticks are labels: 2020 P1 Q17)
+SURD_WIDE = 1.0        # em of its radicand: a radical sign drawn as line art is no wider (the papers': 0.24-0.76; a
+                       # diagram's slanted plate meeting a bar over a label is 2.3: revised 2012 P1 Q23's metal grid)
 BAR_LENGTH = (2.0, 250.0)   # pt: a bar is at least this long (shorter: a dot, a tick) and no longer (a rule across
                             # the column)
 PLACEHOLDER = "￼"
@@ -82,9 +86,10 @@ def _on_bars(horiz, drawings, size):
         below = [g for g in inside if 0 < g["y"] - y <= DEN * max(g["sz"], size) and g["bb"][1] >= y - 1.0]
         before = surd_before(horiz, x0, y)
         drawn = drawn_surd(drawings, d)
-        if below and drawn and any(g["c"].isalnum() for g in below):   # a radical sign drawn as line art (what is
-            out.append({"glyphs": below, "drawings": [i] + drawn, "axis": None})   # above it is another structure's)
-            continue
+        if below and drawn and any(g["c"].isalnum() for g in below) \
+                and x0 - min(dict(drawings)[j]["r"][0] for j in drawn) <= SURD_WIDE * max(g["sz"] for g in below):
+            out.append({"glyphs": below, "drawings": [i] + drawn, "axis": None})   # a radical sign drawn as line art
+            continue                                                           # (what is above it is another's)
         under = overlined(inside, x0, x1, y, size)
         over_it = [g for g in inside if 0 < y - g["y"] <= 1.2 * max(g["sz"], size)]   # (an overline has nothing on it)
         if under and not over_it and not before:
@@ -107,8 +112,9 @@ def surd_before(glyphs, x0, y):
 
 def overlined(glyphs, x0, x1, y, size):
     """the glyphs a bar from x0 to x1 (at height y) is an overline of: right under it (their baselines 0.3 to 1 em
-    down), and the bar no longer than they are; [] when it is no overline"""
-    under = [g for g in glyphs if 0.3 * g["sz"] <= g["y"] - y <= 1.0 * max(g["sz"], size) and lies_under(g, x0, x1)]
+    down), at least OVER_SIZE of the text's size, and the bar no longer than they are; [] when it is no overline"""
+    under = [g for g in glyphs if 0.3 * g["sz"] <= g["y"] - y <= 1.0 * max(g["sz"], size) and lies_under(g, x0, x1)
+             and g["sz"] >= OVER_SIZE * size]
     if not under or (x1 - x0) > max(g["bb"][2] for g in under) - min(g["bb"][0] for g in under) + 0.3 * size:
         return []
     return under
