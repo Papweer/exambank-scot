@@ -6,8 +6,9 @@
      Serve:           .venv/bin/python tools/serve.py      then open /tools/devsite/review/questions.html
      The original is the server's render of the question's regions (/api/original); the converted question is drawn
      by the site's rendering core (site/js/core/piece.js), every piece stacked in order. Verdicts go to
-     courses/<course>/review.json ("question"). Keys (shown on the page, ? hides them): j / k next / previous question,
-     s paper / scheme, o OK and next, w wrong (type a note, Enter saves and goes on, Esc leaves it), u clear,
+     courses/<course>/review.json ("question"). The list has a question per entry; under a verdict filter it has a side
+     per entry (each side of a question that matches, opening on that side), and an entry given a verdict stays in it
+     until you move on. Keys (shown on the page, ? hides them): j / k next / previous entry, s paper / scheme, o OK and next, w wrong (type a note, Enter saves and goes on, Esc leaves it), u clear,
      / search, n "to look at" only, + / − zoom ("fit", the default, fits both sides to their panes at one scale).
      A 2016+ paper side is cleared when nothing is left to look at (review.todo: coverage, the layout check, maths,
      structure and the comparison, convert.py --stage compare): its dot is a ring and it is not "to look at". A
@@ -36,13 +37,14 @@
   .keys { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 4px 14px; color: var(--muted); font-size: 12px; }
   .keys kbd { font: 11px ui-monospace, monospace; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px;
               padding: 0 4px; background: #fafafa; color: var(--ink); }
-  .layout { display: grid; grid-template-columns: 220px 1fr; min-height: calc(100vh - 100px); }
+  .layout { display: grid; grid-template-columns: 250px 1fr; min-height: calc(100vh - 100px); }
   aside { border-right: 1px solid var(--line); background: var(--card); overflow-y: auto; max-height: calc(100vh - 100px);
           position: sticky; top: 100px; }
   aside button { display: flex; justify-content: space-between; gap: 6px; width: 100%; border: 0; background: none;
                  font: 13px/1.3 system-ui, sans-serif; text-align: left; padding: 5px 12px; cursor: pointer; color: var(--ink); }
   aside button:hover { background: #f0f0f3; }
   aside button.sel { background: #e8f0fe; }
+  aside button .side { color: var(--muted); font-size: 11px; margin-right: 2px; }
   aside button .st { width: 10px; height: 10px; border-radius: 50%; flex: none; margin-top: 3px; border: 1px solid var(--line); }
   aside button .st.ok { background: var(--ok); border-color: var(--ok); }
   aside button .st.wrong { background: var(--bad); border-color: var(--bad); }
@@ -102,7 +104,7 @@ import { addMaths } from "/site/js/core/maths.js";
 const course = new URLSearchParams(location.search).get("course") || "higher-physics";
 const base = `/courses/${course}/review/site/`;
 const $ = id => document.getElementById(id);
-let items = [], verdicts = {}, shown = [], cur = 0, side = "paper", data = null;
+let items = [], verdicts = {}, shown = [], cur = 0, side = "paper", data = null;   // shown: the list's entries, {it, s}
 const SCALE = 2;                                         // px per pt of the server's originals
 
 const natural = id => id.replace(/\d+/g, d => d.padStart(4, "0"));
@@ -113,8 +115,9 @@ async function load() {
   items = (await (await fetch(base + "questions.json")).json()).sort((a, b) => natural(a.id) < natural(b.id) ? -1 : 1);
   const r = await fetch(`/courses/${course}/review.json`);
   verdicts = r.ok ? ((await r.json()).question || {}) : {};
-  const want = location.hash.slice(1);
-  filter(want);
+  const [want, s] = location.hash.slice(1).split(":");
+  if (s === "ms") side = "ms";
+  filter(want); show();
 }
 
 const key = (it, s) => `${it.id}:${s}`;
@@ -122,26 +125,40 @@ const sides = it => it.todo ? Object.keys(it.todo) : ["paper", "ms"];   // (mult
 const cleared = (it, s) => it.todo?.[s]?.by === "comparison" && it.todo[s].why.length === 0;   // (matched the original)
 const look = (it, s) => sides(it).includes(s) && !verdicts[key(it, s)] && !cleared(it, s);
 
-function filter(want) {
+// the list's entries: a question each (s null) or, under a verdict filter, each side of one that matches (s its side;
+// keep: the side on show stays listed, matching or not, a verdict given or a side switched on it), on the entry of
+// question id and the side on show
+function filter(id, keep = false) {
   const era = $("era").value, reset = $("reset").value, state = $("state").value, q = $("find").value.trim().toLowerCase();
-  shown = items.filter(it => (!era || it.id.startsWith(era + "_")) && (!reset || it.reset?.paper || it.reset?.ms)
-    && (!state || sides(it).some(s => state === "look" ? look(it, s) : state === "none" ? !verdicts[key(it, s)]
-                                          : verdicts[key(it, s)]?.status === state))
-    && (!q || it.id.includes(q)));
-  cur = Math.max(0, shown.findIndex(it => it.id === want));
-  list(); show();
+  const wanted = (it, s) => state === "look" ? look(it, s) : state === "none" ? !verdicts[key(it, s)]
+                                                                               : verdicts[key(it, s)]?.status === state;
+  shown = [];
+  for (const it of items) {
+    if ((era && !it.id.startsWith(era + "_")) || (reset && !it.reset?.paper && !it.reset?.ms) || (q && !it.id.includes(q))) continue;
+    if (!state) shown.push({ it, s: null });
+    else for (const s of sides(it)) if (wanted(it, s) || (keep && it.id === id && s === side)) shown.push({ it, s });
+  }
+  cur = shown.findIndex(e => e.it.id === id && (!e.s || e.s === side));
+  if (cur < 0) cur = Math.max(0, shown.findIndex(e => e.it.id === id));
+  if (shown[cur]?.s) side = shown[cur].s;
+  list();
+}
+
+function go(k) {                                          // open entry k (the list again: an entry kept goes)
+  if (shown[k].s) side = shown[k].s;
+  filter(shown[k].it.id); show();
 }
 
 function list() {
   const el = $("list");
   el.innerHTML = "";
-  shown.forEach((it, k) => {
+  shown.forEach(({ it, s: one }, k) => {
     const b = document.createElement("button");
     const st = s => verdicts[key(it, s)]?.status || (cleared(it, s) ? "auto" : "");
-    const dot = s => sides(it).includes(s) ? `<span class="st ${st(s)}" title="${s === "ms" ? "scheme" : "paper"}"></span>` : "";
-    b.innerHTML = `<span>${it.id.replace(/_/g, " ")}</span><span style="display:flex;gap:3px;min-width:23px">${dot("paper")}${dot("ms")}</span>`;
+    const dot = s => sides(it).includes(s) && (!one || one === s) ? `<span class="st ${st(s)}" title="${s === "ms" ? "scheme" : "paper"}"></span>` : "";
+    b.innerHTML = `<span>${it.id.replace(/_/g, " ")}</span><span style="display:flex;gap:3px;min-width:23px">${one ? `<span class="side">${one === "ms" ? "scheme" : "paper"}</span>` : ""}${dot("paper")}${dot("ms")}</span>`;
     if (k === cur) b.className = "sel";
-    b.onclick = () => { cur = k; list(); show(); };
+    b.onclick = () => go(k);
     el.appendChild(b);
   });
   el.querySelector(".sel")?.scrollIntoView({ block: "nearest" });
@@ -154,7 +171,7 @@ function list() {
 }
 
 async function show() {
-  const it = shown[cur];
+  const it = shown[cur]?.it;
   const main = $("main");
   for (const k of Object.keys(view)) delete view[k];
   if (!it) { main.innerHTML = `<p class="note">No questions match.</p>`; return; }
@@ -162,7 +179,7 @@ async function show() {
   const t = it.todo?.[side];
   const checksNote = !t ? "" : t.why.length ? ` · to look at: ${escape(t.why.join("; "))}`
     : t.by === "comparison" ? " · cleared: matches the original" : " · re-set (not comparable): the checks pass";
-  history.replaceState(null, "", "#" + it.id);
+  history.replaceState(null, "", "#" + key(it, side));
   const v = verdicts[key(it, side)];
   main.innerHTML = `<div class="bar"><span class="q">${it.id}</span>
       <span class="meta">${it.type === "mcq" ? "multiple choice" : "written"}${it.marks ? ` · ${it.marks} marks` : ""}${it.reset?.[side] ? " · changed by re-setting" : ""}${checksNote}</span>
@@ -171,8 +188,8 @@ async function show() {
       <input id="note" placeholder="note (what is wrong)" value="${escape(v?.note || "")}"><span class="saved" id="saved"></span></div>
     <div class="pair"><div class="pane orig"><span>original</span><div id="o"><p class="note">loading…</p></div></div>
       <div class="pane conv"><span>converted</span><div id="c"><p class="note">loading…</p></div></div></div>`;
-  $("bp").onclick = () => { side = "paper"; show(); };
-  $("bm").onclick = () => { side = "ms"; show(); };
+  $("bp").onclick = () => toSide("paper");
+  $("bm").onclick = () => toSide("ms");
   main.querySelector(".okb").onclick = () => verdict(v?.status === "ok" ? "" : "ok");
   main.querySelector(".badb").onclick = () => verdict(v?.status === "wrong" ? "" : "wrong");
   const note = $("note");
@@ -184,7 +201,7 @@ async function show() {
   const want = it.id, wantSide = side;
   const [res, json] = await Promise.all([fetch(`/api/original/${course}/${it.id}/${side}`),
                                          data?.id === it.id ? data : fetch(`${base}q/${it.id}.json`).then(r => r.json())]);
-  if (shown[cur]?.id !== want || side !== wantSide) return;
+  if (shown[cur]?.it.id !== want || side !== wantSide) return;
   data = json;
   const o = $("o");
   if (res.ok) {
@@ -231,7 +248,7 @@ async function show() {
   if (!stack.children.length) { c.innerHTML = `<p class="note">Nothing on this side.</p>`; return; }
   markTodo(it, els);
   if (it.compare?.uncleared?.length) await markMisses(it, els);
-  if (shown[cur]?.id !== want || side !== wantSide) return;
+  if (shown[cur]?.it.id !== want || side !== wantSide) return;
   const box = document.createElement("div");
   box.appendChild(stack);
   c.appendChild(box);
@@ -295,14 +312,15 @@ addEventListener("resize", scale);
 function escape(s) { return String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]); }
 
 async function verdict(status) {
-  const it = shown[cur];
+  if (!shown[cur]) return;
+  const it = shown[cur].it, k = key(it, side);
   const note = $("note")?.value || "";
   const res = await fetch(`/api/review/${course}`, { method: "POST", headers: { "content-type": "application/json" },
-    body: JSON.stringify({ kind: "question", key: key(it, side), status, note }) });
+    body: JSON.stringify({ kind: "question", key: k, status, note }) });
   if (!res.ok) { $("saved").textContent = "not saved: is tools/serve.py running?"; return; }
-  if (status) verdicts[key(it, side)] = { status, note }; else delete verdicts[key(it, side)];
-  list();
-  const v = verdicts[key(it, side)];
+  if (status) verdicts[k] = { status, note }; else delete verdicts[k];
+  filter(it.id, true);
+  const v = verdicts[k];
   document.querySelector(".okb")?.setAttribute("aria-pressed", v?.status === "ok");
   document.querySelector(".badb")?.setAttribute("aria-pressed", v?.status === "wrong");
   $("saved").textContent = "saved";
@@ -310,8 +328,10 @@ async function verdict(status) {
 
 function move(d) {
   const k = Math.max(0, Math.min(shown.length - 1, cur + d));
-  if (k !== cur) { cur = k; list(); show(); window.scrollTo(0, 0); }
+  if (k !== cur) { go(k); window.scrollTo(0, 0); }
 }
+
+function toSide(s) { side = s; if (shown[cur]) filter(shown[cur].it.id, true); show(); }
 
 function setZoom(d) {
   const z = $("zoom"), k = Math.max(0, Math.min(z.options.length - 1, z.selectedIndex + d));
@@ -323,18 +343,18 @@ document.addEventListener("keydown", e => {
   if (e.target.tagName === "INPUT" || e.target.tagName === "SELECT" || e.ctrlKey || e.metaKey || e.altKey) return;
   if (e.key === "j" || e.key === "ArrowDown") { move(1); e.preventDefault(); }
   else if (e.key === "k" || e.key === "ArrowUp") { move(-1); e.preventDefault(); }
-  else if (e.key === "s" && sides(shown[cur] || {}).includes("ms")) { side = side === "paper" ? "ms" : "paper"; show(); }
+  else if (e.key === "s" && sides(shown[cur]?.it || {}).includes("ms")) toSide(side === "paper" ? "ms" : "paper");
   else if (e.key === "o") verdict("ok").then(() => move(1));
   else if (e.key === "w") verdict("wrong").then(() => $("note")?.focus());
   else if (e.key === "u") verdict("");
   else if (e.key === "/") { $("find").focus(); e.preventDefault(); }
-  else if (e.key === "n") { $("state").value = $("state").value === "look" ? "" : "look"; filter(shown[cur]?.id); }
+  else if (e.key === "n") { $("state").value = $("state").value === "look" ? "" : "look"; filter(shown[cur]?.it.id); show(); }
   else if (e.key === "+" || e.key === "=") setZoom(1);
   else if (e.key === "-") setZoom(-1);
   else if (e.key === "?") $("keys").hidden = !$("keys").hidden;
 });
-for (const id of ["era", "reset", "state"]) $(id).onchange = () => filter(shown[cur]?.id);
+for (const id of ["era", "reset", "state"]) $(id).onchange = () => { filter(shown[cur]?.it.id); show(); };
 $("zoom").onchange = scale;
-$("find").oninput = () => filter(shown[cur]?.id);
+$("find").oninput = () => { filter(shown[cur]?.it.id); show(); };
 load();
 </script>
