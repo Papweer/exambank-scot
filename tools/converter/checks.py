@@ -402,8 +402,9 @@ def texts(q):
 
 def reset(spec, before=None, q=None):
     """the re-setting's invariants (docs/converter_plan.md, "The comparison", re-set pieces): every object keeps its
-    characters, no objects overlap that did not -> {"ok", "bad": [{"side", "why", "piece"?, "ids"?}], "rebroken", "shrunk",
-    "fitted"}. before, q: the question's texts before re-setting and the re-set question, when a run already has them"""
+    characters, no objects overlap that did not -> {"ok", "bad": [{"side", "why", "piece"?, "ids"?, "at"?: [where they
+    overlap]}], "rebroken", "shrunk", "fitted"}. before, q: the question's texts before re-setting and the re-set
+    question, when a run already has them"""
     from converter import assemble
     if q is None:
         q = assemble.question(spec["id"], resetting=False)
@@ -421,7 +422,8 @@ def reset(spec, before=None, q=None):
                 bad.append({"side": side, "piece": name, "ids": [oid], "why": f"{key} {name} {oid}: characters changed"})
     rep = q.get("_reset", {})
     for side, r in rep.items():
-        for a, b in r["overlaps"]:
-            bad.append({"side": side, "ids": [a, b], "why": f"{side}: {a} and {b} overlap after re-setting"})
+        for o in r["overlaps"]:
+            bad.append({"side": side, "piece": o["piece"], "ids": o["ids"], "at": o["at"],
+                        "why": f"{side} {o['piece']}: {o['what'][0]} and {o['what'][1]} overlap after re-setting"})
     return {"ok": not bad, "bad": bad, "rebroken": sum(len(r["rebroken"]) for r in rep.values()),
             "shrunk": sum(len(r["shrunk"]) for r in rep.values()), "fitted": sum(len(r.get("fitted", ())) for r in rep.values())}

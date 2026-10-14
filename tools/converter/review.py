@@ -149,7 +149,8 @@ def todo(qid, q):
                 marks += [m for b in formulas for m in at.formula(b["piece"], b["tex"], f"maths check: {b['why']}")]
             for b in (b for name in ("structure", "reset") for b in reports[name]["bad"] if b["side"] == side):
                 why.append(b["why"])
-                marks += [m for oid in b.get("ids", ()) for m in at.object(b.get("piece"), oid, b["why"])]
+                marks += [m for box in b["at"] for m in at.box(b["piece"], box, b["why"])] if b.get("at") else \
+                    [m for oid in b.get("ids", ()) for m in at.object(b.get("piece"), oid, b["why"])]
         if reset:
             rebroken = q.get("_reset", {}).get(side, {}).get("rebroken", [])
             if rebroken:
@@ -241,6 +242,10 @@ class _Places:
         if name not in self.pieces:
             return []
         return next((self._mark(name, box, title) for t, box in self._of(name)[1] if t == tex), [])
+
+    def box(self, name, box, title):
+        """a place a check names by its box in the piece's frame"""
+        return self._mark(name, box, title) if name in self.pieces else []
 
     def object(self, name, oid, title):
         """an object by its id (in the named piece, or in whichever has it)"""

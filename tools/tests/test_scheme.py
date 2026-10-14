@@ -117,3 +117,16 @@ def test_how_far_a_line_or_a_box_reaches_into_a_word():
     assert reset._through([0.0, 20.0, 40.0, 20.0], word) == 0.0                   # (passes under it)
     assert abs(reset._through([20.0, -5.0, 20.0, 15.0], word) - 5.0) < 0.5      # (through its middle)
     assert reset._depth(word, [28.0, 2.0, 40.0, 8.0]) == 2.0
+
+
+def test_an_overlap_is_named_and_kept_with_each_place_it_happens():
+    from converter import reset
+    st = reset.Setting(None, None, 1.0, {"overlaps": []})
+    st.piece = "a"
+    a = {**_text("o1", "", 0.0, 0.0), "paras": [{"runs": [{"s": "drawn to"}, {"br": 1}, {"s": "scale"}]}]}
+    b = {"t": "slot", "k": "marks", "id": "o2"}
+    what = [reset._what(a), reset._what(b)]
+    for box in ([1.0, 1.0, 5.0, 5.0], [2.0, 2.0, 4.0, 4.0], [10.0, 1.0, 12.0, 5.0]):   # (the second lies in the first)
+        st.overlap(a, b, box, what)
+    assert st.report["overlaps"] == [{"piece": "a", "ids": ["o1", "o2"], "what": ['"drawn to scale"', "a mark"],
+                                      "at": [[1.0, 1.0, 5.0, 5.0], [10.0, 1.0, 12.0, 5.0]]}]

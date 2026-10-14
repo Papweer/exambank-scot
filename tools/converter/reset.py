@@ -17,9 +17,10 @@ paper, the schemes) moved onto the modern look, deterministically.
     5. the Imprint papers onto the modern grid: each level's text column (after the number, a part label, a sub-part
        label…) at the modern papers' place (GRID), labels with their level, other objects with the column they start in.
   The report: {"rebroken": [paragraph ids], "shrunk": [label ids], "fitted": [ids of texts set a little smaller to
-  keep their breaks], "overlaps": [(id, id)], "grid": {level: shift}} -- `overlaps` lists objects that overlap after
-  re-setting and did not before (the invariant checks.reset holds). What each text printed is measured once, before
-  it is re-set, into the side's Setting.
+  keep their breaks], "overlaps": [{"piece", "ids": [id, id], "what": [name, name], "at": [box]}], "grid": {level:
+  shift}} -- `overlaps` lists the pairs of objects that overlap after re-setting and did not before (the invariant
+  checks.reset holds), each named as a reviewer would (a word, a figure…) and where they meet in its piece's frame.
+  What each text printed is measured once, before it is re-set, into the side's Setting.
 """
 import json, re
 from converter import layout, mathjax
@@ -430,6 +431,7 @@ class Setting:
     def __init__(self, old, new, scale, report):
         self.old, self.new, self.scale, self.report = old, new, scale, report
         self.tops, self.reach, self.pitch = {}, {}, {}
+        self.piece, self.hits = None, {}                  # (the piece being re-set; the overlaps found, by pair)
 
     def note(self, o):
         """a text's printed lines, before it changes"""
@@ -439,6 +441,35 @@ class Setting:
 
     def printed_tops(self, t):
         return self.tops.get(id(t)) or [0.0]
+
+    def overlap(self, a, b, box, what):
+        """a and b overlap at box (in the piece's frame) after re-setting, as they did not as printed: the report's
+        entry for the pair, one more place for it when it has one already (not one inside a place it has)"""
+        hit = self.hits.get(_pair(a, b))
+        if hit is None:
+            hit = self.hits[_pair(a, b)] = {"piece": self.piece, "ids": [a.get("id"), b.get("id")], "what": what, "at": []}
+            self.report["overlaps"].append(hit)
+        box = [round(v, 2) for v in box]
+        if not any(c[0] <= box[0] and c[1] <= box[1] and box[2] <= c[2] and box[3] <= c[3] for c in hit["at"]):
+            hit["at"].append(box)
+
+
+def _pair(a, b):
+    return (id(a), id(b)) if id(a) < id(b) else (id(b), id(a))
+
+
+def _what(o):
+    """an object as a reviewer would name it: a text by its first words"""
+    if o["t"] == "text":
+        ws = " ".join("".join(r.get("s", " " * ("br" in r)) for r in p["runs"]) for p in o.get("paras", [])).split()
+        return f'"{" ".join(ws[:4])}{"…" if len(ws) > 4 else ""}"' if ws else "a formula"
+    if o["t"] == "slot":
+        return {"marks": "a mark", "num": "the question number", "label": "a part label"}.get(o.get("k"), "a slot")
+    return "a figure" if o.get("role") == "figure" else f"a {o['t']}"
+
+
+def _meet(a, b):
+    return [max(a[0], b[0]), max(a[1], b[1]), min(a[2], b[2]), min(a[3], b[3])]
 
 
 def _frame(objs, st, room, other):
@@ -527,8 +558,8 @@ def _overlaps(objs, heights, st, was):
     for i in range(len(boxes)):
         for j in range(i + 1, len(boxes)):
             (a, a0, a1), (b, b0, b1) = boxes[i], boxes[j]
-            if a is not b and (a.get("id"), b.get("id")) not in st.report["overlaps"] and hit(a1, b1, 1.0) and depth(a1, b1) > depth(a0, b0) + 1.0:   # (new, or grown by more than 1 pt)
-                st.report["overlaps"].append((a.get("id"), b.get("id")))
+            if a is not b and hit(a1, b1, 1.0) and depth(a1, b1) > depth(a0, b0) + 1.0:   # (new, or grown by more than 1 pt)
+                st.overlap(a, b, _meet(a1, b1), [_what(a), _what(b)])
     _word_overlaps(objs, boxes, st)
 
 
@@ -540,11 +571,11 @@ def _word_overlaps(objs, boxes, st):
     """a text's words by their own boxes (a text's box holds them all, and what printed beside one of its lines lay
     inside it): a word overlapping another object's word, stroke or slot after re-setting that it did not touch as
     printed by more than WORD_HIT (the brace beside "I d² = constant", a prescript left beside its formula)"""
-    items = []                                            # (object, its word's or slot's box as printed, now)
+    items = []                                            # (object, its word's or slot's box as printed, now, the word)
     for o in objs:
         words = _word_boxes(o, st) if o["t"] == "text" else None
         if words:
-            items += [(o, a, b) for a, b in words]
+            items += [(o, a, b, w) for a, b, w in words]
     if not items:
         return
     lines = []                                            # (object, a line of a figure as printed, now)
@@ -552,24 +583,26 @@ def _word_overlaps(objs, boxes, st):
         if o["t"] == "group" and o.get("_segs"):
             (fx, fy), (nx, ny) = object_box(o)[:2], (o["x"], o["y"])
             lines += [(o, [fx + a, fy + b, fx + c, fy + d], [nx + a, ny + b, nx + c, ny + d]) for a, b, c, d in o["_segs"]]
-    items += [(o, a, b) for o, a, b in boxes if o["t"] != "text" and not (o["t"] == "group" and o.get("_segs"))]
-    seen = set(st.report["overlaps"]) | {p[::-1] for p in st.report["overlaps"]}
-    def note(a, b):
-        if a is not b and (a.get("id"), b.get("id")) not in seen:
-            seen.add((a.get("id"), b.get("id"))); seen.add((b.get("id"), a.get("id")))
-            st.report["overlaps"].append((a.get("id"), b.get("id")))
+    items += [(o, a, b, None) for o, a, b in boxes if o["t"] != "text" and not (o["t"] == "group" and o.get("_segs"))]
+    known = set(st.hits)                                  # (pairs whole boxes found overlapping: placed already)
+    def note(a, b, box, what):
+        if a is not b and _pair(a, b) not in known:
+            st.overlap(a, b, box, what)
+    named = lambda o, w: f'"{w}"' if w else _what(o)
     items.sort(key=lambda t: t[2][0])
-    for i, (a, a0, a1) in enumerate(items):
-        for b, b0, b1 in items[i + 1:]:
+    for i, (a, a0, a1, aw) in enumerate(items):
+        for b, b0, b1, bw in items[i + 1:]:
             if b1[0] >= a1[2]:
                 break
-            if _depth(a1, b1) > _depth(a0, b0) + WORD_HIT:
-                note(a, b)
+            if _depth(a1, b1) > _depth(a0, b0) + WORD_HIT:   # (two words: both marked; a word in a box: the word)
+                at = [min(a1[0], b1[0]), min(a1[1], b1[1]), max(a1[2], b1[2]), max(a1[3], b1[3])] if aw and bw else \
+                    a1 if aw else b1 if bw else _meet(a1, b1)
+                note(a, b, at, [named(a, aw), named(b, bw)])
     for b, s0, s1 in lines:                               # a figure's lines through words
         lo, hi = min(s1[0], s1[2]), max(s1[0], s1[2])
-        for a, a0, a1 in items:
+        for a, a0, a1, aw in items:
             if a1[0] <= hi and a1[2] >= lo and a["t"] == "text" and _through(s1, a1) > _through(s0, a0) + WORD_HIT:
-                note(a, b)
+                note(a, b, a1, [named(a, aw), "a line of a figure"])
 
 
 def _depth(a, b):
@@ -588,8 +621,8 @@ def _through(seg, box, steps=24):
 
 
 def _word_boxes(o, st):
-    """a text's words as printed and as now set, paired in order -> [(box then, box now)], or None when they do not
-    pair (a box: from 0.7 em above its baseline to 0.2 em below)"""
+    """a text's words as printed and as now set, paired in order -> [(box then, box now, the word)], or None when they
+    do not pair (a box: from 0.7 em above its baseline to 0.2 em below; a formula in a word: its LaTeX)"""
     then = o.get("_words")
     if not then:
         return None
@@ -597,27 +630,27 @@ def _word_boxes(o, st):
     fx, fy = object_box(o)[:2]
     now = []
     for ln in layout.place_runs(o, st.new):
-        word = None                                       # [x0, x1, size] of the word being read
+        word = None                                       # [x0, x1, size, text] of the word being read
         for p in ln["runs"]:
             r, sz = p["run"], layout.size(p["run"], st.new)
             if "tex" in r:
-                word = [o["x"] + p["x"], o["x"] + p["x"] + p["width"], sz] if word is None else \
-                    [word[0], o["x"] + p["x"] + p["width"], max(word[2], sz)]
+                word = [o["x"] + p["x"], o["x"] + p["x"] + p["width"], sz, r["tex"]] if word is None else \
+                    [word[0], o["x"] + p["x"] + p["width"], max(word[2], sz), word[3] + r["tex"]]
                 continue
             x = o["x"] + p["x"]
             for k, part in enumerate(re.split(r"( +)", r.get("s", ""))):
                 w = layout.text_width(part, layout.face(r), sz) + (p["spacing"] * len(part) if part.startswith(" ") else 0.0)
                 if part.startswith(" ") or not part:
                     if part and word is not None:
-                        now.append(box(word[0], word[1], o["y"] + ln["baseline"], word[2])); word = None
+                        now.append((box(word[0], word[1], o["y"] + ln["baseline"], word[2]), word[3])); word = None
                 else:
-                    word = [x, x + w, sz] if word is None else [word[0], x + w, max(word[2], sz)]
+                    word = [x, x + w, sz, part] if word is None else [word[0], x + w, max(word[2], sz), word[3] + part]
                 x += w
         if word is not None:
-            now.append(box(word[0], word[1], o["y"] + ln["baseline"], word[2]))
+            now.append((box(word[0], word[1], o["y"] + ln["baseline"], word[2]), word[3]))
     if len(now) != len(then):
         return None
-    return [(box(fx + x0, fx + x1, fy + base, sz), b) for (x0, x1, base, sz, _), b in zip(then, now)]
+    return [(box(fx + x0, fx + x1, fy + base, sz), b, w) for (x0, x1, base, sz, _), (b, w) in zip(then, now)]
 
 
 GRID = {"num": 25.0, "part": 50.0, "sub": 79.0, "subsub": 101.0}   # pt in the frame: where the modern papers' text
@@ -695,7 +728,7 @@ def reset(q, side):
     _typeset(q[key])
     if side == "paper" and family(profile(src)["body"]["font"] or "").startswith("imprint"):
         report["grid"] = _grid(q, key)                    # (before re-setting: the room to the right is measured after)
-    for piece in q[key].values():
+    for st.piece, piece in q[key].items():
         if "row" in piece:                                # a marking row: its body as printed, at its printed width
             body = piece["row"]["body"]
             if body["objects"]:

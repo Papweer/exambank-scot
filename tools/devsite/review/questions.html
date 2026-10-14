@@ -256,11 +256,14 @@ async function show() {
   scale();
 }
 
-// a red box over something found, in its piece's frame (hover: what was found)
+// a red box over something found, in its piece's frame (hover: what was found), at least MARK_MIN across (where two
+// things only just overlap)
+const MARK_MIN = 6;
 function mark(el, b, title) {
   const m = document.createElement("div");
   m.className = "miss";
-  Object.assign(m.style, { left: `${b[0] - 1}px`, top: `${b[1] - 1}px`, width: `${b[2] - b[0] + 2}px`, height: `${b[3] - b[1] + 2}px` });
+  const px = Math.max(1, (MARK_MIN - b[2] + b[0]) / 2), py = Math.max(1, (MARK_MIN - b[3] + b[1]) / 2);
+  Object.assign(m.style, { left: `${b[0] - px}px`, top: `${b[1] - py}px`, width: `${b[2] - b[0] + 2 * px}px`, height: `${b[3] - b[1] + 2 * py}px` });
   m.title = title;
   el.appendChild(m);
 }
