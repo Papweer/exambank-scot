@@ -17,6 +17,7 @@ source keeps `at`, the page point its frame origin sits on, so the original can 
 Object ids run o1, o2… in reading order over the pieces in order. Each extracted object keeps `from`, its box in the
 piece's frame. Coordinates are rounded to 0.01 pt.
 """
+import math
 from collections import Counter
 import catalogue
 from converter import layout
@@ -466,7 +467,7 @@ def re_set(q):
     for piece in q["pieces"].values():
         x0 = min((o["x"] for o in piece["objects"]), default=0.0)
         if x0 < -X0_MIN:
-            piece["x0"] = R(x0)
+            piece["x0"] = float(math.floor(x0))           # (whole points: the frame's origin stays on the pixel grid)
     return q
 
 
