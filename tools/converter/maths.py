@@ -578,9 +578,11 @@ def _construct_glyphs(cons, rest, widest, size):
         axis = c["axis"] if c["axis"] is not None else (y0 + y1) / 2
         near = lambda r: min(min(abs(g["bb"][0] - x1), abs(g["bb"][2] - x0)) for g in r) <= (widest + 0.5) * sz
         # its row: one beside it whose baseline lies 0.1 em above its axis to 0.7 em below, the nearest to 0.3 em
-        # below (a text line's baseline by a fraction's axis); none: there
+        # below (a text line's baseline by a fraction's axis), one of brackets alone only where no other is (they
+        # join the row they stand against: lines._loose_brackets; 2015 scheme Q1's "s = ½(u + v)t"); none: there
         home = [r for r in rows if axis - 0.1 * sz <= lines.baseline(r) <= axis + 0.7 * sz and near(r)]
-        base = lines.baseline(min(home, key=lambda r: abs(lines.baseline(r) - axis - 0.3 * sz))) if home else axis + 0.3 * sz
+        base = lines.baseline(min(home, key=lambda r: (all(g["c"] in "()[]{}" for g in r),
+                                                       abs(lines.baseline(r) - axis - 0.3 * sz)))) if home else axis + 0.3 * sz
         pseudo.append({"c": PLACEHOLDER, "f": "construct", "sz": sz, "b": False, "i": False, "col": None, "dir": [1.0, 0.0],
                        "x": x0, "y": round(base, 2), "bb": [x0, y0, x1, y1], "sq": min((g["sq"] for g in c["glyphs"]), default=0),
                        "n": -1 - k, "construct": c})

@@ -102,6 +102,17 @@ def test_a_formula_never_cuts_a_number():
     assert [f["text"] for f in maths.formulas(z, [], "trebuchet", 0.38, 11.0)[1]] == ["z=0.159"]
 
 
+def test_a_fraction_before_brackets_set_a_little_lower_stays_in_its_formula():
+    it, up, sym = "TimesNewRomanPS-ItalicMT", "TimesNewRomanPSMT", "SymbolMT"
+    glyphs = [g("s", 352.46, 127.43, 12.23, it, True, w=4.76), g("=", 360.18, 127.43, 12.23, sym, w=6.71),
+              g("1", 370.34, 119.82, 12.23, up, w=6.11), g("2", 370.53, 136.87, 12.23, up, w=6.11),
+              g("(", 378.62, 128.31, 12.03, sym, w=4.01), g("u", 383.21, 127.43, 12.23, it, True, w=6.11),
+              g("+", 391.69, 127.43, 12.23, sym, w=6.71), g("v", 400.31, 127.43, 12.23, it, True, w=5.43),
+              g(")", 406.61, 128.31, 12.03, sym, w=4.01), g("t", 411.68, 127.43, 12.23, it, True, w=3.4)]
+    bar = {"k": "h", "r": [369.76, 124.16, 376.91, 124.66], "items": [["l", 369.76, 124.41, 376.91, 124.41]]}
+    assert [f["text"] for f in maths.formulas(glyphs, [(0, bar)], "trebuchet", 0.38, 12.0)[1]] == ["s=12(u+v)t"]
+
+
 def test_a_line_holding_a_12pt_superscript_steps_at_14_4():
     line = [{"s": "m s"}, {"s": "−", "sup": 1, "size": 7.99}, {"s": "1", "sup": 1}]
     assert abs(layout.step(line, STYLE) - 14.4) < 0.02
