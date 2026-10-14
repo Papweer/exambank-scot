@@ -26,7 +26,7 @@ from converter.sections import sections, style_of, fit, piece_items
 from converter import tables, options, figures, drawings, reset, scheme
 from converter import runs as runs_mod
 from converter.spec import spec as make_spec
-from converter.geometry import centre_in
+from converter.geometry import centre_in, lines_of
 from common import COURSE
 
 R = lambda v: round(float(v), 2)
@@ -51,6 +51,24 @@ def _clean_runs(rs, src, pno, style):
     return out
 
 
+def _printed_words(sec):
+    """where a text's words were printed, in reading order: [x0, x1, baseline, size, line] from its origin (a formula
+    is a word, or part of one where nothing spaces it off; line: its printed line's number), for the re-setting (each
+    line's room, the overlap check)"""
+    out = []
+    for k, rec in enumerate(sec["_lines"]):
+        word = []
+        for g in rec["glyphs"] + [None]:
+            if g is None or g["c"].isspace():
+                if word:
+                    out.append([R(min(h["bb"][0] for h in word) - sec["x"]), R(max(h["bb"][2] for h in word) - sec["x"]),
+                                R(rec["base"] - sec["y"]), R(max(h["sz"] for h in word)), k])
+                word = []
+            else:
+                word.append(g)
+    return out
+
+
 def _section_object(sec, style, src):
     obj = {"t": "text", "x": sec["x"], "y": sec["y"], "w": sec["w"],
            "paras": [{**{k: v for k, v in p.items() if k != "runs"}, "runs": _clean_runs(p["runs"], src, sec["page"], style)}
@@ -61,6 +79,8 @@ def _section_object(sec, style, src):
     places = layout.place(sec, style)
     last = places[-1][1] if places else 0.0
     obj["_x1"] = max(ln["x1"] for ln in sec["_lines"]) if sec.get("_lines") else obj["x"] + obj["w"]
+    if "rot" not in sec and sec.get("_lines"):
+        obj["_words"] = _printed_words(sec)
     obj["_lines"] = len(sec.get("_lines", [])) or 1
     obj["_wide"] = max((ln["x1"] - ln["x0"] for ln in sec.get("_lines", [])), default=0.0) >= WIDE
     if "rot" in sec:                                      # a turned label's box on the page
@@ -251,6 +271,10 @@ def _figure_files(figs, ds, rules, src, page, numbering):
         ink = [r for i, d in ds if i in own for r in strokes(d)] if len(own) <= INK_MAX else []
         if 0 < len(ink) <= INK_MAX:                   # its strokes, from its frame's corner (a drawing of thousands:
             f["_ink"] = [[R(r[0] - f["x"]), R(r[1] - f["y"]), R(r[2] - f["x"]), R(r[3] - f["y"])] for r in ink]
+            segs = [s for i, d in ds if i in own for s in lines_of(d)]           # (and its lines, a curve by its
+            if len(segs) <= INK_MAX:                                              # control polygon, for the
+                f["_segs"] = [[R(a - f["x"]), R(b - f["y"]), R(c - f["x"]), R(e - f["y"])]   # re-setting's word
+                              for a, b, c, e in segs]                                        # overlap check)
         f["_others"] = [d["r"] for i, d in ds if i not in own and i not in rules     # its box stands for them)
                         and d["r"][0] <= x1 + 1 and d["r"][2] >= x0 - 1 and d["r"][1] <= y1 + 1 and d["r"][3] >= y0 - 1]
         kind = "png" if len(f["_draw"]) > drawings.RASTER_AT else "svg"      # (a vast drawing is a picture)

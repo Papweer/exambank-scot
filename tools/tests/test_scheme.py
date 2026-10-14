@@ -109,3 +109,11 @@ def test_a_rows_mark_printed_off_its_grid_is_its_mark():
          "ms": {"b": {"row": {"cols": cols, "marks": None, "body": {"objects": [mark]}}}}}
     scheme._part_marks(q, q["ms"])
     assert q["ms"]["b"]["row"]["marks"] == "2" and q["ms"]["b"]["row"]["body"]["objects"] == [mark]
+
+
+def test_how_far_a_line_or_a_box_reaches_into_a_word():
+    from converter import reset
+    word = [10.0, 0.0, 30.0, 10.0]
+    assert reset._through([0.0, 20.0, 40.0, 20.0], word) == 0.0                   # (passes under it)
+    assert abs(reset._through([20.0, -5.0, 20.0, 15.0], word) - 5.0) < 0.5      # (through its middle)
+    assert reset._depth(word, [28.0, 2.0, 40.0, 8.0]) == 2.0

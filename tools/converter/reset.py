@@ -521,6 +521,95 @@ def _overlaps(objs, heights, st, was):
             (a, a0, a1), (b, b0, b1) = boxes[i], boxes[j]
             if a is not b and (a.get("id"), b.get("id")) not in st.report["overlaps"] and hit(a1, b1, 1.0) and depth(a1, b1) > depth(a0, b0) + 1.0:   # (new, or grown by more than 1 pt)
                 st.report["overlaps"].append((a.get("id"), b.get("id")))
+    _word_overlaps(objs, boxes, st)
+
+
+WORD_HIT = 1.0       # pt: a word reaching this much further into another object's word or stroke after re-setting
+                     # than as printed overlaps it (glyph boxes touch where their ink does not)
+
+
+def _word_overlaps(objs, boxes, st):
+    """a text's words by their own boxes (a text's box holds them all, and what printed beside one of its lines lay
+    inside it): a word overlapping another object's word, stroke or slot after re-setting that it did not touch as
+    printed by more than WORD_HIT (the brace beside "I d² = constant", a prescript left beside its formula)"""
+    items = []                                            # (object, its word's or slot's box as printed, now)
+    for o in objs:
+        words = _word_boxes(o, st) if o["t"] == "text" else None
+        if words:
+            items += [(o, a, b) for a, b in words]
+    if not items:
+        return
+    lines = []                                            # (object, a line of a figure as printed, now)
+    for o in objs:
+        if o["t"] == "group" and o.get("_segs"):
+            (fx, fy), (nx, ny) = object_box(o)[:2], (o["x"], o["y"])
+            lines += [(o, [fx + a, fy + b, fx + c, fy + d], [nx + a, ny + b, nx + c, ny + d]) for a, b, c, d in o["_segs"]]
+    items += [(o, a, b) for o, a, b in boxes if o["t"] != "text" and not (o["t"] == "group" and o.get("_segs"))]
+    seen = set(st.report["overlaps"]) | {p[::-1] for p in st.report["overlaps"]}
+    def note(a, b):
+        if a is not b and (a.get("id"), b.get("id")) not in seen:
+            seen.add((a.get("id"), b.get("id"))); seen.add((b.get("id"), a.get("id")))
+            st.report["overlaps"].append((a.get("id"), b.get("id")))
+    items.sort(key=lambda t: t[2][0])
+    for i, (a, a0, a1) in enumerate(items):
+        for b, b0, b1 in items[i + 1:]:
+            if b1[0] >= a1[2]:
+                break
+            if _depth(a1, b1) > _depth(a0, b0) + WORD_HIT:
+                note(a, b)
+    for b, s0, s1 in lines:                               # a figure's lines through words
+        lo, hi = min(s1[0], s1[2]), max(s1[0], s1[2])
+        for a, a0, a1 in items:
+            if a1[0] <= hi and a1[2] >= lo and a["t"] == "text" and _through(s1, a1) > _through(s0, a0) + WORD_HIT:
+                note(a, b)
+
+
+def _depth(a, b):
+    """how far two boxes reach into each other (the lesser way)"""
+    return max(0.0, min(min(a[2], b[2]) - max(a[0], b[0]), min(a[3], b[3]) - max(a[1], b[1])))
+
+
+def _through(seg, box, steps=24):
+    """how far a line passes into a box: the furthest any point of it lies inside, from the box's nearest side"""
+    x0, y0, x1, y1 = seg
+    best = 0.0
+    for k in range(steps + 1):
+        x, y = x0 + (x1 - x0) * k / steps, y0 + (y1 - y0) * k / steps
+        best = max(best, min(x - box[0], box[2] - x, y - box[1], box[3] - y))
+    return best
+
+
+def _word_boxes(o, st):
+    """a text's words as printed and as now set, paired in order -> [(box then, box now)], or None when they do not
+    pair (a box: from 0.7 em above its baseline to 0.2 em below)"""
+    then = o.get("_words")
+    if not then:
+        return None
+    box = lambda x0, x1, base, sz: [x0, base - 0.7 * sz, x1, base + 0.2 * sz]
+    fx, fy = object_box(o)[:2]
+    now = []
+    for ln in layout.place_runs(o, st.new):
+        word = None                                       # [x0, x1, size] of the word being read
+        for p in ln["runs"]:
+            r, sz = p["run"], layout.size(p["run"], st.new)
+            if "tex" in r:
+                word = [o["x"] + p["x"], o["x"] + p["x"] + p["width"], sz] if word is None else \
+                    [word[0], o["x"] + p["x"] + p["width"], max(word[2], sz)]
+                continue
+            x = o["x"] + p["x"]
+            for k, part in enumerate(re.split(r"( +)", r.get("s", ""))):
+                w = layout.text_width(part, layout.face(r), sz) + (p["spacing"] * len(part) if part.startswith(" ") else 0.0)
+                if part.startswith(" ") or not part:
+                    if part and word is not None:
+                        now.append(box(word[0], word[1], o["y"] + ln["baseline"], word[2])); word = None
+                else:
+                    word = [x, x + w, sz] if word is None else [word[0], x + w, max(word[2], sz)]
+                x += w
+        if word is not None:
+            now.append(box(word[0], word[1], o["y"] + ln["baseline"], word[2]))
+    if len(now) != len(then):
+        return None
+    return [(box(fx + x0, fx + x1, fy + base, sz), b) for (x0, x1, base, sz, _), b in zip(then, now)]
 
 
 GRID = {"num": 25.0, "part": 50.0, "sub": 79.0, "subsub": 101.0}   # pt in the frame: where the modern papers' text

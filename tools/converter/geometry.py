@@ -4,6 +4,7 @@
   point_in(pt, rect, pad) / centre_in(b, rect, pad) -> a point / a box's centre inside rect grown by pad (edges in)
   object_box(o) -> an object's box: its printed box (`from`) where it has one, else its place and size
   joins(x, y, drawing) -> a drawing's line passes within JOIN of the point (a line ending there joins it)
+  lines_of(drawing) -> its path as straight segments (x0, y0, x1, y1), a curve by its control polygon
 """
 
 JOIN = 0.75              # pt: a line ending this close to another drawing's line joins it (a wire, an arrow's shaft,
@@ -35,10 +36,10 @@ def object_box(o):
 def joins(x, y, d):
     b = d["r"]
     return b[0] - JOIN <= x <= b[2] + JOIN and b[1] - JOIN <= y <= b[3] + JOIN and \
-        any(_distance(x, y, s) <= JOIN for s in _lines_of(d))
+        any(_distance(x, y, s) <= JOIN for s in lines_of(d))
 
 
-def _lines_of(d):
+def lines_of(d):
     """a drawing's path as straight segments (x0, y0, x1, y1); a curve by its control polygon"""
     for it in d["items"]:
         if it[0] == "l":
