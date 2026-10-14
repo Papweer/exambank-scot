@@ -23,11 +23,13 @@ the converted dataset. This is where to find what that work needs.
   questions are loaded and drawn.
 - **Design rounds** (step 4): each round's clickable prototype lives in `design/<round>/` and draws real questions
   with the rendering core; `python design/<round>/build.py` writes one self-contained page (`build/`, not committed)
-  that is published as a private link. Round 1, a style for the whole site: `design/round1-style/`. Of three concepts
-  (A Exam paper, B Workbench, C Study) the user liked B most, not yet as it is; round 1b shows B and five variants
-  of it (B1 Slate, B2 Graphite, B3 Drafting, B4 Toolbar, B5 Indigo), switched by the bar at the top. Each is a
-  stylesheet (`concepts/b*.css` over the family's `concepts/family.css`) on shared markup (`app.js`, `proto.css`).
-  The pages in a style round are placeholders: each page gets its own design process later.
+  that is published as a private link. Round 1, a style for the whole site: `design/round1-style/`. Three concepts (A Exam
+  paper, B Workbench, C Study), then five variants of B; the user then set the direction: structure, not colour
+  (the final site offers a choice of a few themes), minimal and clear. Round 1c is a structure lab: one neutral
+  theme and independent options (`options.json`: navigation, page header, buttons, corners, panels, density, tabs,
+  inputs, icons; presets set them all), each an attribute on `<html>` read by `structure.css`, on the shared app
+  (`app.js`); the prototype's own controls are `proto.css`. The pages in a style round are placeholders: each page
+  gets its own design process later.
 - **The current site** (`site/index.html`, `site/js/*.js`, `site/style.css`) still runs on the old page crops
   (`site/data/questions.json`, `site/img/`, the crop fonts `site/fonts/f_*`, `fonts.css`). It is to be replaced: the
   user dislikes much of it, the paper builder above all. Nothing is kept for compatibility (the site is not public):

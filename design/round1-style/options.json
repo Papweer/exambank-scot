@@ -1,0 +1,73 @@
+{
+  "axes": [
+    {"id": "nav", "name": "Navigation", "hint": "Where the main pages live. Phones get a bar along the bottom (or the menu).",
+     "choices": [
+       {"id": "top", "name": "Top bar", "desc": "Pages as tabs in one bar across the top, search on the right."},
+       {"id": "tworow", "name": "Two rows", "desc": "A wide search on the first row, the pages as tabs on the second."},
+       {"id": "sidebar", "name": "Sidebar", "desc": "A labelled list on the left with your paper's summary; folds to icons on tablets."},
+       {"id": "rail", "name": "Rail", "desc": "A narrow column of icons with short labels; the current page in a pill."},
+       {"id": "menu", "name": "Menu", "desc": "A slim bar with a Menu button; the pages open in a drawer. Most room for content."}
+     ]},
+    {"id": "head", "name": "Page header", "hint": "How each page starts.",
+     "choices": [
+       {"id": "title", "name": "Title", "desc": "A large title with the page's actions beside it."},
+       {"id": "toolbar", "name": "Toolbar", "desc": "A compact bar that stays at the top while you scroll."}
+     ]},
+    {"id": "buttons", "name": "Buttons", "hint": "The main action is always solid; this sets the others.",
+     "choices": [
+       {"id": "solid", "name": "Outlined", "desc": "Other actions in a thin outline."},
+       {"id": "tonal", "name": "Tonal", "desc": "Other actions on a light grey fill, no outline."},
+       {"id": "outline", "name": "All outlined", "desc": "Even the main action is an outline, a heavier one."},
+       {"id": "text", "name": "Text", "desc": "Other actions as icon and text, a fill only on hover."}
+     ]},
+    {"id": "corners", "name": "Corners", "hint": "",
+     "choices": [
+       {"id": "square", "name": "Square", "desc": "No rounding."},
+       {"id": "subtle", "name": "Subtle", "desc": "4-6 px."},
+       {"id": "rounded", "name": "Rounded", "desc": "8-12 px."},
+       {"id": "pill", "name": "Pill", "desc": "Fully round controls, 18 px panels."}
+     ]},
+    {"id": "panels", "name": "Panels", "hint": "How groups (filters, details, contents, cards) are set apart.",
+     "choices": [
+       {"id": "boxed", "name": "Boxed", "desc": "White panels with a thin border on a light grey page."},
+       {"id": "raised", "name": "Raised", "desc": "White panels with a soft shadow on a light grey page."},
+       {"id": "flat", "name": "Flat", "desc": "No boxes: a white page, groups split by lines and space."},
+       {"id": "tonal", "name": "Tinted", "desc": "Light grey panels on a white page, no borders."}
+     ]},
+    {"id": "density", "name": "Density", "hint": "Controls stay at least 40 px tall on touch screens.",
+     "choices": [
+       {"id": "compact", "name": "Compact", "desc": "13.5 px text, 30 px controls."},
+       {"id": "comfortable", "name": "Comfortable", "desc": "14.5 px text, 38 px controls."},
+       {"id": "large", "name": "Large", "desc": "16.5 px text, 48 px controls."}
+     ]},
+    {"id": "tabs", "name": "Tabs and toggles", "hint": "Question / Marking scheme, All / Multiple choice / Written, and the like.",
+     "choices": [
+       {"id": "underline", "name": "Underline", "desc": "A line under the chosen one."},
+       {"id": "segmented", "name": "Segmented", "desc": "One enclosed group, the chosen one raised."},
+       {"id": "pills", "name": "Pills", "desc": "Separate pills, the chosen one filled."}
+     ]},
+    {"id": "inputs", "name": "Inputs", "hint": "Search, selects and text fields.",
+     "choices": [
+       {"id": "outlined", "name": "Outlined", "desc": "A thin border."},
+       {"id": "filled", "name": "Filled", "desc": "A light grey fill, no border."}
+     ]},
+    {"id": "icons", "name": "Icons", "hint": "In the navigation and on buttons.",
+     "choices": [
+       {"id": "both", "name": "Icons and labels", "desc": ""},
+       {"id": "labels", "name": "Labels only", "desc": ""},
+       {"id": "icons", "name": "Icons only", "desc": "Labels as tooltips (the main action keeps its label)."}
+     ]}
+  ],
+  "presets": [
+    {"id": "p1", "name": "Classic", "desc": "Top bar, large titles, outlined buttons, boxed panels.",
+     "values": {"nav": "top", "head": "title", "buttons": "solid", "corners": "subtle", "panels": "boxed", "density": "comfortable", "tabs": "underline", "inputs": "outlined", "icons": "both"}},
+    {"id": "p2", "name": "Workspace", "desc": "Sidebar, toolbars, tonal buttons, flat panels.",
+     "values": {"nav": "sidebar", "head": "toolbar", "buttons": "tonal", "corners": "rounded", "panels": "flat", "density": "comfortable", "tabs": "segmented", "inputs": "filled", "icons": "both"}},
+    {"id": "p3", "name": "Compact", "desc": "Rail, toolbars, all outlined, square, dense.",
+     "values": {"nav": "rail", "head": "toolbar", "buttons": "outline", "corners": "square", "panels": "boxed", "density": "compact", "tabs": "underline", "inputs": "outlined", "icons": "both"}},
+    {"id": "p4", "name": "Search first", "desc": "Two rows with a wide search, text buttons, tinted panels.",
+     "values": {"nav": "tworow", "head": "title", "buttons": "text", "corners": "rounded", "panels": "tonal", "density": "comfortable", "tabs": "pills", "inputs": "filled", "icons": "both"}},
+    {"id": "p5", "name": "Touch", "desc": "Menu drawer, large controls, pills, raised panels.",
+     "values": {"nav": "menu", "head": "title", "buttons": "tonal", "corners": "pill", "panels": "raised", "density": "large", "tabs": "segmented", "inputs": "filled", "icons": "both"}}
+  ]
+}

@@ -1,7 +1,7 @@
-"""Builds the style-round prototype (docs/editor_plan.md, "Order of work", step 4) as one self-contained page:
-the shared app (app.js), every concept's stylesheet (concepts/family.css, the B family's skin, under each
-concept's own concepts/b*.css), a sample of real questions from the dataset
-with their drawings, sqa-font and the rendering core (site/js/core), all inlined, so the page can be published as a
+"""Builds the website structure lab (docs/editor_plan.md, "Order of work", step 4) as one self-contained page: the
+shared app (app.js), its stylesheet (structure.css: one neutral theme, every structure option in options.json as an
+attribute on <html>), the prototype's own controls (proto.css), a sample of real questions from the dataset with
+their drawings, sqa-font and the rendering core (site/js/core), all inlined, so the page can be published as a
 private link and tried on a tablet.
     python design/round1-style/build.py          -> design/round1-style/build/style-concepts.html
 """
@@ -83,15 +83,13 @@ def main():
         f"font-weight: {w}; font-style: {s}; }}"
         for face, w, s in [("Regular", "normal", "normal"), ("Bold", "bold", "normal"),
                            ("Italic", "normal", "italic"), ("BoldItalic", "bold", "italic")])
-    meta = json.loads((HERE / "concepts" / "concepts.json").read_text())
-    family = (HERE / "concepts" / "family.css").read_text()             # (every concept is a variant of B)
-    concepts = {c: family + (HERE / "concepts" / f"{c}.css").read_text() for c in meta}
     page = (HERE / "page.html").read_text()
     page = (page.replace("/*FONTS*/", fonts)
+                .replace("/*STRUCTURE_CSS*/", (HERE / "structure.css").read_text())
                 .replace("/*PROTO_CSS*/", (HERE / "proto.css").read_text())
                 .replace("/*CORE*/", bundle_core())
                 .replace("/*DATA*/", json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/"))
-                .replace("/*CONCEPTS*/", json.dumps({"css": concepts, "meta": meta}, ensure_ascii=False).replace("</", "<\\/"))
+                .replace("/*OPTIONS*/", (HERE / "options.json").read_text().replace("</", "<\\/"))
                 .replace("/*APP*/", (HERE / "app.js").read_text()))
     OUT.parent.mkdir(exist_ok=True)
     OUT.write_text(page)
