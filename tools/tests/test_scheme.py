@@ -60,3 +60,18 @@ def test_column_rules_reaching_the_tables_bottom_reach_the_rows(monkeypatch):
     monkeypatch.setattr(scheme, "pages", lambda doc: [page])
     piece = {"source": [{"doc": "d", "page": 0, "rect": [0.0, 100.0, 600.0, 404.0], "at": [50.0, 100.0], "dy": 0.0}]}
     assert scheme._printed(piece, [200.0, 250.0], 0.0, 0.0, 304.0) == [[200.0, 0.0, 304.0], [250.0, 0.0, 80.0]]
+
+
+def test_a_table_of_data_in_a_rows_cell_is_split_from_the_rows_grid():
+    t = {"t": "table", "id": "o9", "x": 0.0, "y": 0.0, "cols": [100.0, 20.0, 20.0, 40.0, 190.0], "rows": [13.0, 19.0, 140.0],
+         "stroke": 0.5, "rules": {"h": [[1, 1, 3], [2, 1, 3], [3, 0, 5]],
+                                   "v": [[0, 0, 3], [1, 1, 2], [2, 1, 2], [3, 1, 2], [4, 0, 3], [5, 0, 3]]},
+         "cells": [{"r": 1, "c": 1, "children": [_text("o1", "347", 2.0, 3.0)]},
+                   {"r": 1, "c": 3, "rs": 2, "children": [_text("o2", "(1)", 5.0, 3.0)]},
+                   {"r": 0, "c": 4, "rs": 3, "children": [_text("o3", "notes", 3.0, 0.0)]}]}
+    row, data = scheme._split(t)
+    assert row["cols"] == [180.0, 190.0] and data["cols"] == [20.0, 20.0] and data["rows"] == [19.0]
+    assert (data["x"], data["y"]) == (100.0, 13.0) and [c["children"][0]["id"] for c in data["cells"]] == ["o1"]
+    assert data["rules"] == {"h": [[0, 0, 2], [1, 0, 2]], "v": [[0, 0, 1], [1, 0, 1], [2, 0, 1]]}
+    moved = {c["children"][0]["id"]: (c["c"], c["children"][0]["x"]) for c in row["cells"]}
+    assert moved == {"o2": (0, 145.0), "o3": (1, 3.0)}    # ("(1)" placed from its new column's edge)

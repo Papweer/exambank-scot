@@ -126,11 +126,47 @@ def _cells(table, edges):
     return contents
 
 
+def _split(t):
+    """a marking row's grid -> (the row's table, a table printed in one of its cells or None): the row's columns are
+    cut by rules running most of its height; a block of rules running only part of it inside one column is a table of
+    data whose rules joined the row's (old 2012 P1 Q24 (a): P/T and five readings), taken out as a table of its own"""
+    cols, rows, v = t["cols"], t["rows"], t["rules"]["v"]
+    height = sum(rows) or 1.0
+    cover = {e: sum(rows[r] for e2, r0, r1 in v if e2 == e for r in range(r0, r1)) / height for e in range(len(cols) + 1)}
+    main = [e for e in range(len(cols) + 1) if e in (0, len(cols)) or cover[e] >= 0.5]
+    inner = [e for e in range(len(cols) + 1) if e not in main and cover[e] > 0]
+    if not inner:
+        return t, None
+    lo, hi = min(inner), max(inner)
+    r_lo = min(r0 for e, r0, r1 in v if e in inner)
+    r_hi = max(r1 for e, r0, r1 in v if e in inner)
+    if any(lo < e < hi for e in main) or hi - lo < 2:
+        return t, None                                    # (not one block inside one column)
+    within = lambda c: (c["r"] >= r_lo and c["r"] + c.get("rs", 1) <= r_hi and c["c"] >= lo
+                        and c["c"] + c.get("cs", 1) <= hi)
+    data = {"t": "table", "id": t["id"], "x": round(t["x"] + sum(cols[:lo]), 2), "y": round(t["y"] + sum(rows[:r_lo]), 2),
+            "cols": cols[lo:hi], "rows": rows[r_lo:r_hi], "stroke": t["stroke"],
+            "cells": [{**c, "r": c["r"] - r_lo, "c": c["c"] - lo} for c in t["cells"] if within(c)],
+            "rules": {"h": [[e - r_lo, max(c0, lo) - lo, min(c1, hi) - lo] for e, c0, c1 in t["rules"]["h"]
+                            if r_lo <= e <= r_hi and c0 < hi and c1 > lo],
+                      "v": [[e - lo, max(r0, r_lo) - r_lo, min(r1, r_hi) - r_lo] for e, r0, r1 in v
+                            if lo <= e <= hi and r0 < r_hi and r1 > r_lo]}}
+    col_of = lambda c: max(k for k, e in enumerate(main) if e <= c)
+    def moved(c):                                         # (a cell's children placed from its own left edge)
+        k, dx = col_of(c["c"]), sum(cols[main[col_of(c["c"])]:c["c"]])
+        return {**c, "c": k, "cs": col_of(c["c"] + c.get("cs", 1) - 1) - k + 1,
+                "children": [{**ch, "x": round(ch["x"] + dx, 2)} for ch in c["children"]]}
+    row_table = {**t, "cols": [sum(cols[a:b]) for a, b in zip(main, main[1:])],
+                 "cells": [moved(c) for c in t["cells"] if not within(c)]}
+    return row_table, data
+
+
 def layout_of(pieces):
     """a question's marking table layout: its first table's x, column widths and the roles its cells give them"""
     for p in pieces:
         for o in p.get("objects", []):
             if o["t"] == "table":
+                o = _split(o)[0]
                 return o["x"], o["cols"], _roles(o["cols"], _cells(o, _edges(o["x"], o["cols"])))
     return None
 
@@ -138,7 +174,10 @@ def layout_of(pieces):
 def row(piece, layout=None, key=None):
     objs = piece["objects"]
     table = next((o for o in objs if o["t"] == "table"), None)
+    data = None
     if table is not None:
+        table, data = _split(table)
+        objs = [table if o["t"] == "table" and o["id"] == table["id"] else o for o in objs]
         cols = table["cols"]
         edges = _edges(table["x"], cols)
         contents = _cells(table, edges)
@@ -148,7 +187,8 @@ def row(piece, layout=None, key=None):
         edges, contents, top = _edges(tx, cols), [[] for _ in cols], 0.0
     else:                                                 # no layout at all: one response column, as printed
         cols, roles, edges, contents, top = [piece["w"]], {0: "response"}, [0.0, piece["w"]], [[]], 0.0
-    everything = [o for c in contents for o in c if not _tiny(o)] + [o for o in objs if o is not table and not _tiny(o)]
+    everything = [o for c in contents for o in c if not _tiny(o)] + [o for o in objs if o is not table and not _tiny(o)] \
+        + ([data] if data else [])
     first = next((c for c in range(len(cols)) if roles.get(c) != "labels"), 0)
     x0 = edges[first]
     for c, r in roles.items():                            # a lone number outside the table in the marks column: the
