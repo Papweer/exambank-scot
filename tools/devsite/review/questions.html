@@ -6,10 +6,12 @@
      Serve:           .venv/bin/python tools/serve.py      then open /tools/devsite/review/questions.html
      The original is the server's render of the question's regions (/api/original); the converted question is drawn
      by the site's rendering core (site/js/core/piece.js), every piece stacked in order. Verdicts go to
-     courses/<course>/review.json ("question"). The list has a question per entry; under a verdict filter it has a side
-     per entry (each side of a question that matches, opening on that side), and an entry given a verdict stays in it
-     until you move on. Keys (shown on the page, ? hides them): j / k next / previous entry, s paper / scheme, o OK and next, w wrong (type a note, Enter saves and goes on, Esc leaves it), u clear,
-     / search, n "to look at" only, + / − zoom ("fit", the default, fits both sides to their panes at one scale).
+     courses/<course>/review.json ("question"). The list has a question per entry; under a filter by side (a verdict,
+     a check failing: a reason left to look at) it has a side per entry (each side of a question that matches,
+     opening on that side), and an entry given a verdict stays in it until you move on. Keys (shown on the page, ?
+     hides them): j / k next / previous entry, s paper / scheme, o OK and next, w wrong (type a note, Enter saves and
+     goes on, Esc leaves it), u clear, / search, n "to look at" only, f a check failing only, + / − zoom ("fit", the
+     default, fits both sides to their panes at one scale).
      A 2016+ paper side is cleared when nothing is left to look at (review.todo: coverage, the layout check, maths,
      structure and the comparison, convert.py --stage compare): its dot is a ring and it is not "to look at". A
      re-set side (every scheme; the 2015, old and revised papers) cannot be compared with its original, so it is
@@ -76,6 +78,7 @@
   <label>Paper <select id="era"><option value="">all</option><option>modern</option><option>revised</option><option>old</option></select></label>
   <label>Re-set <select id="reset"><option value="">all</option><option value="yes">changed by re-setting</option></select></label>
   <label>Verdict <select id="state"><option value="">all</option><option value="look">to look at</option><option value="none">not yet</option><option value="ok">ok</option><option value="wrong">wrong</option></select></label>
+  <label>Checks <select id="checks"><option value="">all</option><option value="fail">a check fails</option></select></label>
   <label>Zoom <select id="zoom"><option value="fit" selected>fit</option><option>1</option><option>1.25</option><option>1.5</option><option>2</option></select></label>
   <input id="find" type="search" placeholder="question id…">
   <span class="counts" id="counts"></span>
@@ -88,6 +91,7 @@
     <span><kbd>u</kbd> clear</span>
     <span><kbd>/</kbd> search</span>
     <span><kbd>n</kbd> to look at only</span>
+    <span><kbd>f</kbd> a check failing only</span>
     <span><kbd>+</kbd>/<kbd>−</kbd> zoom</span>
     <span><kbd>?</kbd> hide these</span>
   </div>
@@ -124,18 +128,20 @@ const key = (it, s) => `${it.id}:${s}`;
 const sides = it => it.todo ? Object.keys(it.todo) : ["paper", "ms"];   // (multiple choice: the paper only)
 const cleared = (it, s) => it.todo?.[s]?.by === "comparison" && it.todo[s].why.length === 0;   // (matched the original)
 const look = (it, s) => sides(it).includes(s) && !verdicts[key(it, s)] && !cleared(it, s);
+const fails = (it, s) => it.todo?.[s]?.why.length > 0;   // (a reason the checks left: review.todo)
 
-// the list's entries: a question each (s null) or, under a verdict filter, each side of one that matches (s its side;
+// the list's entries: a question each (s null) or, filtered by side, each side of one that matches (s its side;
 // keep: the side on show stays listed, matching or not, a verdict given or a side switched on it), on the entry of
 // question id and the side on show
 function filter(id, keep = false) {
-  const era = $("era").value, reset = $("reset").value, state = $("state").value, q = $("find").value.trim().toLowerCase();
-  const wanted = (it, s) => state === "look" ? look(it, s) : state === "none" ? !verdicts[key(it, s)]
-                                                                               : verdicts[key(it, s)]?.status === state;
+  const era = $("era").value, reset = $("reset").value, state = $("state").value, failing = $("checks").value;
+  const q = $("find").value.trim().toLowerCase();
+  const wanted = (it, s) => (!failing || fails(it, s)) && (!state || (state === "look" ? look(it, s)
+    : state === "none" ? !verdicts[key(it, s)] : verdicts[key(it, s)]?.status === state));
   shown = [];
   for (const it of items) {
     if ((era && !it.id.startsWith(era + "_")) || (reset && !it.reset?.paper && !it.reset?.ms) || (q && !it.id.includes(q))) continue;
-    if (!state) shown.push({ it, s: null });
+    if (!state && !failing) shown.push({ it, s: null });
     else for (const s of sides(it)) if (wanted(it, s) || (keep && it.id === id && s === side)) shown.push({ it, s });
   }
   cur = shown.findIndex(e => e.it.id === id && (!e.s || e.s === side));
@@ -167,7 +173,8 @@ function list() {
   const wrong = items.reduce((n, it) => n + sides(it).filter(s => verdicts[key(it, s)]?.status === "wrong").length, 0);
   const auto = items.reduce((n, it) => n + sides(it).filter(s => !verdicts[key(it, s)] && cleared(it, s)).length, 0);
   const left = items.reduce((n, it) => n + sides(it).filter(s => look(it, s)).length, 0);
-  $("counts").innerHTML = `<b>${shown.length}</b> shown · ${done}/${all} sides checked · ${auto} cleared by the comparison · <b>${left}</b> to look at · <b>${wrong}</b> wrong`;
+  const failing = items.reduce((n, it) => n + sides(it).filter(s => fails(it, s)).length, 0);
+  $("counts").innerHTML = `<b>${shown.length}</b> shown · ${done}/${all} sides checked · ${auto} cleared by the comparison · <b>${left}</b> to look at · ${failing} failing a check · <b>${wrong}</b> wrong`;
 }
 
 async function show() {
@@ -352,11 +359,12 @@ document.addEventListener("keydown", e => {
   else if (e.key === "u") verdict("");
   else if (e.key === "/") { $("find").focus(); e.preventDefault(); }
   else if (e.key === "n") { $("state").value = $("state").value === "look" ? "" : "look"; filter(shown[cur]?.it.id); show(); }
+  else if (e.key === "f") { $("checks").value = $("checks").value ? "" : "fail"; filter(shown[cur]?.it.id); show(); }
   else if (e.key === "+" || e.key === "=") setZoom(1);
   else if (e.key === "-") setZoom(-1);
   else if (e.key === "?") $("keys").hidden = !$("keys").hidden;
 });
-for (const id of ["era", "reset", "state"]) $(id).onchange = () => { filter(shown[cur]?.it.id); show(); };
+for (const id of ["era", "reset", "state", "checks"]) $(id).onchange = () => { filter(shown[cur]?.it.id); show(); };
 $("zoom").onchange = scale;
 $("find").oninput = () => { filter(shown[cur]?.it.id); show(); };
 load();
