@@ -28,8 +28,10 @@ the converted dataset. This is where to find what that work needs.
   **top bar, pages opening with a title, tonal buttons, rounded corners, tinted panels on a white page, compact,
   segmented tabs and toggles, filled inputs, icons with labels** (`structure.css`). Round 2 designs the pages one at
   a time, each as options to mix plus presets (`options.json`, the panel in the prototype): first the navigation bar
-  (`nav.css`), with a course picker (level and subject; the site will carry more courses) and no search box (search
-  is on Browse). The pages not yet designed are placeholders.
+  (`nav.js`, `nav.css`; the user's choices are fixed there, what is still open stays an option): the logo, the
+  course as one menu (level, then nested boxes of subjects by curriculum area and group, starred subjects first),
+  the page links in two groups (Browse, Practice | Paper builder with its count, My library: Saved papers and My
+  questions), no search box (search is on Browse). The pages not yet designed are placeholders.
 - **The current site** (`site/index.html`, `site/js/*.js`, `site/style.css`) still runs on the old page crops
   (`site/data/questions.json`, `site/img/`, the crop fonts `site/fonts/f_*`, `fonts.css`). It is to be replaced: the
   user dislikes much of it, the paper builder above all. Nothing is kept for compatibility (the site is not public):

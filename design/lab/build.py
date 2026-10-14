@@ -1,6 +1,6 @@
 """Builds the design lab (docs/editor_plan.md, "Order of work", step 4) as one self-contained page: the shared app
-(app.js), the decided structure (structure.css), the part in its design round with its options (now the navigation
-bar: nav.css, options.json), the prototype's own controls (proto.css), a sample of real questions from the dataset
+(app.js), the decided structure (structure.css), the navigation bar (nav.js, nav.css) with
+what is still open as options (options.json), the prototype's own controls (proto.css), a sample of real questions from the dataset
 with their drawings, sqa-font and the rendering core (site/js/core), all inlined, so the page can be published as a
 private link and tried on a tablet.
     python design/lab/build.py          -> design/lab/build/lab.html
@@ -91,7 +91,7 @@ def main():
                 .replace("/*CORE*/", bundle_core())
                 .replace("/*DATA*/", json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/"))
                 .replace("/*OPTIONS*/", (HERE / "options.json").read_text().replace("</", "<\\/"))
-                .replace("/*APP*/", (HERE / "app.js").read_text()))
+                .replace("/*APP*/", (HERE / "app.js").read_text() + "\n" + (HERE / "nav.js").read_text()))
     OUT.parent.mkdir(exist_ok=True)
     OUT.write_text(page)
     print(f"{OUT.relative_to(ROOT)}: {OUT.stat().st_size / 1e6:.1f} MB, {len(questions)} questions, {len(figs)} drawings")

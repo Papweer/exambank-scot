@@ -1,461 +1,58 @@
 {
  "title": "Navigation bar options",
  "axes": [
-  {
-   "id": "course",
-   "name": "Course picker",
-   "hint": "How the level and subject are chosen.",
+  {"id": "sep", "name": "Bar and page", "hint": "How the bar is set off from what is under it.",
    "choices": [
-    {
-     "id": "menu",
-     "name": "One menu",
-     "desc": "One button with the course; the menu has the levels as tabs and the subjects under them."
-    },
-    {
-     "id": "split",
-     "name": "Two menus",
-     "desc": "A Level button and a Subject button."
-    },
-    {
-     "id": "crumb",
-     "name": "Breadcrumb",
-     "desc": "Question bank / Higher / Physics, each part a menu."
-    },
-    {
-     "id": "panel",
-     "name": "Panel",
-     "desc": "One button opens every course at once, subjects by levels."
-    }
-   ]
-  },
-  {
-   "id": "coursepos",
-   "name": "Course position",
-   "hint": "",
+    {"id": "line", "name": "Line", "desc": "A thin line under the bar (as now)."},
+    {"id": "space", "name": "Line and space", "desc": "The line, and more room above the page's title."},
+    {"id": "shadow", "name": "Shadow", "desc": "A soft shadow under the bar instead of a line."},
+    {"id": "grey", "name": "Grey bar", "desc": "A light grey bar over the white page."}
+   ]},
+  {"id": "divider", "name": "Course and pages", "hint": "What separates the course from the page links.",
    "choices": [
-    {
-     "id": "logo",
-     "name": "Beside the logo",
-     "desc": "After the site's name."
-    },
-    {
-     "id": "title",
-     "name": "As the title",
-     "desc": "The course takes the site name's place, larger."
-    },
-    {
-     "id": "right",
-     "name": "On the right",
-     "desc": "Next to the settings."
-    }
-   ]
-  },
-  {
-   "id": "label",
-   "name": "Course name",
-   "hint": "How the course is written in the bar (phones always use the short level).",
+    {"id": "line", "name": "Line", "desc": "A short vertical line between them."},
+    {"id": "gap", "name": "Space", "desc": "A wide gap, no line."},
+    {"id": "block", "name": "Course block", "desc": "The logo and course on a grey block of their own."}
+   ]},
+  {"id": "theme", "name": "Theme switch", "hint": "On the right of the bar. More themes come later.",
    "choices": [
-    {
-     "id": "full",
-     "name": "In full",
-     "desc": "Advanced Higher Computing Science."
-    },
-    {
-     "id": "short",
-     "name": "Short level",
-     "desc": "N5 Physics, H Physics, AH Computing Science."
-    },
-    {
-     "id": "stacked",
-     "name": "Two lines",
-     "desc": "The level small, the subject under it."
-    }
-   ]
-  },
-  {
-   "id": "subjects",
-   "name": "Finding a subject",
-   "hint": "How the picker lays out 40 or more subjects (try National 5).",
+    {"id": "toggle", "name": "One button", "desc": "A sun or moon icon that flips the theme."},
+    {"id": "pair", "name": "Sun and moon", "desc": "Both shown, the current one raised."},
+    {"id": "switch", "name": "Switch", "desc": "A switch between a sun and a moon."},
+    {"id": "menu", "name": "Theme menu", "desc": "A palette icon opens the themes: light, dark, match this device."}
+   ]},
+  {"id": "settings", "name": "Settings button", "hint": "Question size, help, about.",
    "choices": [
-    {
-     "id": "az",
-     "name": "A–Z list",
-     "desc": "One alphabetical list, with letters to jump to."
-    },
-    {
-     "id": "grouped",
-     "name": "Grouped list",
-     "desc": "One list under curriculum-area and group headings."
-    },
-    {
-     "id": "boxes",
-     "name": "Nested boxes",
-     "desc": "A box per area (STEM, Languages…), boxes inside for its groups (Sciences…), the subjects as compact pills; the level first."
-    },
-    {
-     "id": "steps",
-     "name": "Two steps",
-     "desc": "Choose an area first, then the subject."
-    },
-    {
-     "id": "columns",
-     "name": "Two columns",
-     "desc": "Areas on the left, the chosen area's subjects on the right."
-    }
-   ]
-  },
-  {
-   "id": "filter",
-   "name": "Find by typing",
-   "hint": "",
+    {"id": "icon", "name": "Gear icon", "desc": ""},
+    {"id": "labelled", "name": "Gear and label", "desc": "Settings, in words (an icon on phones)."}
+   ]},
+  {"id": "boxes", "name": "Subject boxes", "hint": "How the nested boxes fit without scrolling (try N5: about 44 subjects).",
    "choices": [
-    {
-     "id": "on",
-     "name": "Filter box",
-     "desc": "Type part of a name; Enter picks the first match."
-    },
-    {
-     "id": "off",
-     "name": "No filter box",
-     "desc": ""
-    }
-   ]
-  },
-  {
-   "id": "top",
-   "name": "Shortcuts at the top",
-   "hint": "",
+    {"id": "columns", "name": "Three columns", "desc": "The area boxes in three columns (as now)."},
+    {"id": "wide", "name": "As wide as the bar", "desc": "The picker spans the bar, the areas side by side."},
+    {"id": "tabs", "name": "One area at a time", "desc": "Area tabs; the chosen area's groups side by side."},
+    {"id": "dense", "name": "Dense text", "desc": "Subjects as plain words, no pill backgrounds, four columns."},
+    {"id": "screen", "name": "Full screen", "desc": "The picker covers the page, four columns."}
+   ]},
+  {"id": "names", "name": "Subject names", "hint": "",
    "choices": [
-    {
-     "id": "recent",
-     "name": "Recent courses",
-     "desc": "The last few courses you picked."
-    },
-    {
-     "id": "starred",
-     "name": "Starred subjects",
-     "desc": "Star the subjects you teach or take."
-    },
-    {
-     "id": "none",
-     "name": "None",
-     "desc": ""
-    }
-   ]
-  },
-  {
-   "id": "pages",
-   "name": "Page links",
-   "hint": "Browse, Practice, Paper builder and the saved pages.",
+    {"id": "full", "name": "In full", "desc": "Religious, Moral and Philosophical Studies."},
+    {"id": "short", "name": "Short", "desc": "The timetable names: RMPS, Apps of Maths, PE."}
+   ]},
+  {"id": "level", "name": "Level selector", "hint": "National 5, Higher or Advanced Higher.",
    "choices": [
-    {
-     "id": "all",
-     "name": "All in the bar",
-     "desc": "Every page as a link."
-    },
-    {
-     "id": "clusters",
-     "name": "All, in two groups",
-     "desc": "Browse and Practice, then the paper builder and the saved pages."
-    },
-    {
-     "id": "more",
-     "name": "Main three + More",
-     "desc": "The saved pages under More."
-    },
-    {
-     "id": "groups",
-     "name": "Two menus",
-     "desc": "Questions (Browse, Practice) and Papers (builder, saved)."
-    }
-   ]
-  },
-  {
-   "id": "saved",
-   "name": "Saved papers and My questions",
-   "hint": "Both are what you keep in this browser.",
-   "choices": [
-    {
-     "id": "separate",
-     "name": "Two pages",
-     "desc": "Saved papers and My questions, each a link."
-    },
-    {
-     "id": "tabs",
-     "name": "One page, two tabs",
-     "desc": "My library, with Papers and Questions tabs."
-    },
-    {
-     "id": "menu",
-     "name": "One menu",
-     "desc": "My library opens a menu: Saved papers, My questions."
-    }
-   ]
-  },
-  {
-   "id": "paper",
-   "name": "Your paper",
-   "hint": "The paper being built, and how many questions it has.",
-   "choices": [
-    {
-     "id": "item",
-     "name": "Page link with a count",
-     "desc": "Paper builder (6) among the page links."
-    },
-    {
-     "id": "button",
-     "name": "Button on the right",
-     "desc": "Paper (6) by the settings; opens the builder."
-    },
-    {
-     "id": "tray",
-     "name": "Button with a preview",
-     "desc": "Paper (6) opens a list of its questions first."
-    }
-   ]
-  },
-  {
-   "id": "current",
-   "name": "Current page",
-   "hint": "",
-   "choices": [
-    {
-     "id": "underline",
-     "name": "Underline",
-     "desc": ""
-    },
-    {
-     "id": "pill",
-     "name": "Grey pill",
-     "desc": ""
-    },
-    {
-     "id": "bold",
-     "name": "Bold text",
-     "desc": ""
-    }
-   ]
-  },
-  {
-   "id": "align",
-   "name": "Page links placed",
-   "hint": "",
-   "choices": [
-    {
-     "id": "left",
-     "name": "Left",
-     "desc": "After the logo and course."
-    },
-    {
-     "id": "centre",
-     "name": "Centre",
-     "desc": "In the middle of the bar."
-    }
-   ]
-  },
-  {
-   "id": "bar",
-   "name": "Bar",
-   "hint": "",
-   "choices": [
-    {
-     "id": "bordered",
-     "name": "Line under it",
-     "desc": "White, with a thin line."
-    },
-    {
-     "id": "tinted",
-     "name": "Grey",
-     "desc": "A light grey bar."
-    },
-    {
-     "id": "plain",
-     "name": "Plain",
-     "desc": "Like the page; a line appears once you scroll."
-    }
-   ]
-  },
-  {
-   "id": "scroll",
-   "name": "When scrolling",
-   "hint": "",
-   "choices": [
-    {
-     "id": "stay",
-     "name": "Stays",
-     "desc": "Always at the top."
-    },
-    {
-     "id": "hide",
-     "name": "Hides",
-     "desc": "Hides scrolling down, comes back scrolling up."
-    }
-   ]
-  },
-  {
-   "id": "tools",
-   "name": "Settings",
-   "hint": "Theme, question size, help.",
-   "choices": [
-    {
-     "id": "icons",
-     "name": "Icon buttons",
-     "desc": "Light or dark, and help, as icons."
-    },
-    {
-     "id": "menu",
-     "name": "One menu",
-     "desc": "One button: theme, question size, help, about."
-    },
-    {
-     "id": "both",
-     "name": "Menu and help",
-     "desc": "An appearance menu (theme, question size) and a help button."
-    }
-   ]
-  },
-  {
-   "id": "tablet",
-   "name": "Tablets",
-   "hint": "When the bar is 720-1023 px wide (the panel takes room too).",
-   "choices": [
-    {
-     "id": "short",
-     "name": "Short labels",
-     "desc": "Browse, Practice, Paper, Library."
-    },
-    {
-     "id": "icons",
-     "name": "Icons only",
-     "desc": "The page links lose their labels."
-    },
-    {
-     "id": "row",
-     "name": "Second row",
-     "desc": "The page links move to a row under the bar."
-    },
-    {
-     "id": "menu",
-     "name": "Pages in a menu",
-     "desc": "One button names the page you are on and lists the others."
-    }
-   ]
-  },
-  {
-   "id": "phone",
-   "name": "Phones",
-   "hint": "Under 720 px.",
-   "choices": [
-    {
-     "id": "tabs",
-     "name": "Tabs at the bottom",
-     "desc": "The pages along the bottom of the screen."
-    },
-    {
-     "id": "drawer",
-     "name": "Menu drawer",
-     "desc": "A menu button opens the pages and settings."
-    },
-    {
-     "id": "scroll",
-     "name": "Scrolling tabs",
-     "desc": "A row of page tabs under the bar, scrolled sideways."
-    }
-   ]
-  }
+    {"id": "tabs", "name": "Large tabs", "desc": "Full names across the top of the picker."},
+    {"id": "cards", "name": "Cards", "desc": "Three cards: N5 / H / AH large, the name and how many subjects."},
+    {"id": "side", "name": "Side column", "desc": "The levels down the left of the picker."},
+    {"id": "bar", "name": "In the bar", "desc": "N5 · H · AH beside the subject in the bar itself; the picker shows subjects only."}
+   ]}
  ],
  "presets": [
-  {
-   "id": "n1",
-   "name": "Simple",
-   "desc": "One course menu by the logo, every page in the bar, a grey pill.",
-   "values": {
-    "course": "menu",
-    "coursepos": "logo",
-    "label": "full",
-    "subjects": "grouped",
-    "filter": "on",
-    "top": "recent",
-    "pages": "all",
-    "saved": "tabs",
-    "paper": "item",
-    "current": "pill",
-    "align": "left",
-    "bar": "bordered",
-    "scroll": "stay",
-    "tools": "menu",
-    "tablet": "short",
-    "phone": "tabs"
-   }
-  },
-  {
-   "id": "n2",
-   "name": "Course first",
-   "desc": "The course as the title on two lines, a panel of nested boxes with starred subjects, all pages in two groups.",
-   "values": {
-    "course": "panel",
-    "coursepos": "title",
-    "label": "stacked",
-    "subjects": "boxes",
-    "filter": "on",
-    "top": "starred",
-    "pages": "clusters",
-    "saved": "tabs",
-    "paper": "item",
-    "current": "pill",
-    "align": "left",
-    "bar": "bordered",
-    "scroll": "hide",
-    "tools": "both",
-    "tablet": "row",
-    "phone": "tabs"
-   }
-  },
-  {
-   "id": "n3",
-   "name": "Grouped",
-   "desc": "A course panel in two columns, two page menus, a paper preview, centred.",
-   "values": {
-    "course": "panel",
-    "coursepos": "right",
-    "label": "short",
-    "subjects": "columns",
-    "filter": "off",
-    "top": "recent",
-    "pages": "groups",
-    "saved": "menu",
-    "paper": "tray",
-    "current": "pill",
-    "align": "centre",
-    "bar": "tinted",
-    "scroll": "stay",
-    "tools": "menu",
-    "tablet": "menu",
-    "phone": "drawer"
-   }
-  },
-  {
-   "id": "n4",
-   "name": "Breadcrumb",
-   "desc": "Question bank / Higher / Physics, subjects in two steps, three pages + More.",
-   "values": {
-    "course": "crumb",
-    "coursepos": "logo",
-    "label": "short",
-    "subjects": "steps",
-    "filter": "on",
-    "top": "none",
-    "pages": "more",
-    "saved": "separate",
-    "paper": "button",
-    "current": "bold",
-    "align": "left",
-    "bar": "bordered",
-    "scroll": "hide",
-    "tools": "icons",
-    "tablet": "icons",
-    "phone": "scroll"
-   }
-  }
+  {"id": "m1", "name": "Quiet", "desc": "Line and space, one theme button, the areas as wide as the bar, large level tabs.",
+   "values": {"sep": "space", "divider": "line", "theme": "toggle", "settings": "icon", "boxes": "wide", "names": "full", "level": "tabs"}},
+  {"id": "m2", "name": "Clear", "desc": "A shadow, a course block, sun and moon, Settings in words, one area at a time, level cards.",
+   "values": {"sep": "shadow", "divider": "block", "theme": "pair", "settings": "labelled", "boxes": "tabs", "names": "full", "level": "cards"}},
+  {"id": "m3", "name": "Compact", "desc": "A grey bar, the level in the bar, dense short names, a theme switch.",
+   "values": {"sep": "grey", "divider": "gap", "theme": "switch", "settings": "icon", "boxes": "dense", "names": "short", "level": "bar"}}
  ]
 }
