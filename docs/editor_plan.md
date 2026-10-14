@@ -429,8 +429,12 @@ These are facts about the PDFs, learnt the hard way. The code that handled them 
    and types from the existing indexes; output `courses/<course>/content/<id>.json`), the checks and the automatic
    comparison, the review pages, and the rendering core they need (font metrics, layout engine, piece renderer; see
    "Renderer and PDF").
-2. **The user reviews the test set** (only what the comparison did not clear); fixes; golden files frozen.
+2. **The user reviews the test set** (only what the comparison did not clear); fixes.
 3. **The known issues fixed** (`docs/known_issues.md`), then **the full conversion** and its review.
+   *Done 2026-10-14*: every question converted and reviewed by the user, fixes as general rules, the dataset exported
+   (`site/data/<course>/`, as extracted; what is left: `docs/known_issues.md`). Golden files were not needed: the
+   comparison and the regression snapshots (`tools/regress.py`) took their place. Next: step 4
+   (`docs/website_start.md`).
 4. **Design**: a style for the whole website first, chosen from concepts; then concepts for the pages being redone
    (the user wants much of the site redone, the builder above all: Browse, Practice, the builder, the paper view, My
    questions); then the editor's rounds (see "Editor").

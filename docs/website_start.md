@@ -1,0 +1,52 @@
+# Starting the website work (brief, 2026-10-14)
+
+The question bank's content is done for now; the next stage is the website: its design first, then building it on
+the converted dataset. This is where to find what that work needs.
+
+## Where things stand
+
+- **The dataset.** Every distinct SQA Higher Physics past-paper question (724, 2007–2026) is converted into editable
+  questions, format 1: per piece (the stem, each part, each marking row) positioned objects — text sections (runs:
+  bold, italic, scripts, inline LaTeX), figures (an `img` drawing file with its text labels as text objects), tables,
+  multiple-choice option groups, and slots where the builder puts the question number, part labels, marks and option
+  letters. Written by `tools/export_site.py` from the converter: `site/data/courses.json` and
+  `site/data/higher-physics/` — `index.json` (what Browse, Practice and the builder filter by), `search.json`,
+  `families.json` (variant families), `taxonomy.json`, `q/<id>.json` (the full question with its typeset formulas,
+  `maths`) and `q/<id>/` (its drawing files), `res/` (the data sheet and the relationships sheet). It is the
+  converter's output as extracted: no maintainer fixes yet; what is still wrong is in `docs/known_issues.md`.
+- **The rendering core** draws it, in `site/js/core/`: `fontmetrics.js`, `layout.js` (the layout model: lines are
+  data, the browser never wraps; its Python twin must agree, `node tests/layout.test.mjs`), `maths.js` (formulas from
+  a question's `maths` cache: no MathJax in the browser), `piece.js` (a piece's objects at print scale, in pt; from
+  its left edge `x0` when something is printed left of the number edge), `scheme.js` (a question's marking rows as one
+  SQA table). Every question is set in `sqa-font` (`site/fonts/sqa-font-*`, its metrics in
+  `sqa-font-metrics.json`). `tools/devsite/review/questions.html` (served by `tools/serve.py`, port 8770) shows how
+  questions are loaded and drawn.
+- **The current site** (`site/index.html`, `site/js/*.js`, `site/style.css`) still runs on the old page crops
+  (`site/data/questions.json`, `site/img/`, the crop fonts `site/fonts/f_*`, `fonts.css`). It is to be replaced: the
+  user dislikes much of it, the paper builder above all. Nothing is kept for compatibility (the site is not public):
+  no migration of saved papers or browser storage; the crop files and old code are deleted once the new site draws
+  the dataset.
+
+## Read first
+
+- `docs/editor_plan.md`: "Decisions" (the rules every view must keep: questions look as printed, an edit changes
+  nothing else), "Data format (format 1)", "Renderer and PDF", "Site data migration" (the data layout, loading,
+  IndexedDB, `paper.json` version 3, URLs with the course), "Editor" (the UX approach and the editor's plan), "Order
+  of work" (now at step 4, design).
+- `docs/paper_builder_design.md`: what today's builder does and why; generated papers follow the 2025 N5
+  single-sitting booklet (`shared/booklet_reference/`).
+- `README.md`, "Website": today's features (Browse, Practice, the paper builder, the paper view, PDF export).
+- `courses/higher-physics/taxonomy.md`: the classification behind the filters.
+
+## How the user wants it done
+
+- **Design before building, in rounds.** Study how comparable tools handle the job, then show 2–3 concepts per round
+  as clickable HTML prototypes published as private links (so they can be tried on a tablet); the user picks, and the
+  next round builds on the picks. Order: a style for the whole site first; then the pages being redone (Browse,
+  Practice, the builder, the paper view, My questions); then the editor's rounds. Touch support from the first
+  concept. Never build or restyle a page without an agreed concept.
+- Prototypes draw real questions from the dataset with the rendering core, so they look as the site will.
+- Don't check UI with screenshots: say what to look at. Commit finished work without asking and report it; stop at
+  review points and real decisions. Never start a paid model run without explicit permission and a token estimate.
+- The site will carry other courses later: data paths and URLs carry the course (`site/data/courses.json`).
+- Re-export after converter changes: `python tools/convert.py --all --stage all`, then `python tools/export_site.py`.
