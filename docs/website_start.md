@@ -33,8 +33,13 @@ the converted dataset. This is where to find what that work needs.
   the current one solid, a theme menu and settings on the right, no search box (search is on Browse). Round 3 is
   Browse (`browse.js`, `browse.css`): every filter we could think of (the ones whose metadata does not exist yet run
   on sample data, marked so; the metadata comes later), and options (`options.json`) for where the filters go, the
-  results' layout, opening a question, adding to the paper, versions, grouping and paging. The pages not yet
-  designed are placeholders.
+  results' layout, opening a question, adding to the paper, grouping and paging. The pages not yet designed are
+  placeholders.
+- **No variants** (the user, 2026-10-14): the site has no families of near-identical questions (no grouping, versions
+  filter or "other versions"); `families.json` and the index's `family` can go from the export when the site is built.
+- **Page classes never reuse the renderer's names** (piece, text, run, maths, slot, rules, table, cell, group, figure,
+  option, img, scheme): a page rule would restyle the questions (a `.option` rule once broke every multiple-choice
+  option).
 - **The current site** (`site/index.html`, `site/js/*.js`, `site/style.css`) still runs on the old page crops
   (`site/data/questions.json`, `site/img/`, the crop fonts `site/fonts/f_*`, `fonts.css`). It is to be replaced: the
   user dislikes much of it, the paper builder above all. Nothing is kept for compatibility (the site is not public):

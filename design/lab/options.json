@@ -217,28 +217,6 @@
    ]
   },
   {
-   "id": "variants",
-   "name": "Versions",
-   "hint": "163 questions come in near-identical versions from other years.",
-   "choices": [
-    {
-     "id": "one",
-     "name": "One of each",
-     "desc": "The newest; +n versions shows the others."
-    },
-    {
-     "id": "stack",
-     "name": "Stacked",
-     "desc": "As one of each, drawn as a stack."
-    },
-    {
-     "id": "all",
-     "name": "All",
-     "desc": "Every version listed."
-    }
-   ]
-  },
-  {
    "id": "group",
    "name": "Grouping",
    "hint": "",
@@ -338,7 +316,6 @@
     "thumb": "top",
     "open": "panel",
     "add": "both",
-    "variants": "one",
     "group": "none",
     "paging": "more",
     "offspec": "hide",
@@ -360,7 +337,6 @@
     "thumb": "top",
     "open": "page",
     "add": "button",
-    "variants": "one",
     "group": "topic",
     "paging": "infinite",
     "offspec": "hide",
@@ -382,7 +358,6 @@
     "thumb": "none",
     "open": "panel",
     "add": "select",
-    "variants": "stack",
     "group": "paper",
     "paging": "pages",
     "offspec": "show",
@@ -404,7 +379,6 @@
     "thumb": "top",
     "open": "expand",
     "add": "button",
-    "variants": "all",
     "group": "none",
     "paging": "more",
     "offspec": "show",

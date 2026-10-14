@@ -24,7 +24,7 @@ PAPERS = HERE / "build" / "data"
 CORE = ["fontmetrics", "maths", "layout", "piece", "scheme"]     # in dependency order
 HEAVY = 150_000
 COMMANDS = r"\b(State|Calculate|Determine|Explain|Describe|Show that|Sketch|Suggest|Estimate|Name|Identify|Complete|Draw|Use|Using|Compare|Justify|Predict|Comment|Plot)\b"
-INDEX_KEYS = ["id", "source", "type", "marks", "unit", "topics", "kind", "difficulty", "in_spec", "summary_clean", "formulas", "answer", "family", "parts"]
+INDEX_KEYS = ["id", "source", "type", "marks", "unit", "topics", "kind", "difficulty", "in_spec", "summary_clean", "formulas", "answer", "parts"]
 
 
 def bundle_core():
@@ -101,7 +101,6 @@ def write_papers(index, derived):
 
 def main():
     index = json.loads((DATA / "index.json").read_text())
-    families = json.loads((DATA / "families.json").read_text())
     taxonomy = json.loads((DATA / "taxonomy.json").read_text())
     search = json.loads((DATA / "search.json").read_text())
     derived = {}
@@ -112,7 +111,6 @@ def main():
     data = {
         "index": [{k: e[k] for k in INDEX_KEYS} for e in index],
         "search": search,
-        "families": families,
         "taxonomy": {k: taxonomy[k] for k in ("units", "topics", "kinds", "series", "formulas")},
         "derived": derived,
         "total": len(index),

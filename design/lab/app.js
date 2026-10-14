@@ -67,7 +67,6 @@ function longLabel(e) {
 }
 const topicName = t => T.topics[t] || t;
 const shortTopic = t => topicName(t).split(/[:;]/)[0];
-const familyOf = id => DATA.families.find(f => f.members.includes(id));
 const label = key => key.split(".").map(k => `(${k})`).join("");
 const leafParts = q => (q.parts || []).filter(p => p.marks != null);
 const marksOf = ids => ids.reduce((s, id) => s + BY_ID[id].marks, 0);
@@ -285,7 +284,7 @@ const addBtn = (id, { kind = "", sm = false } = {}) => {
 function renderQuestion(main, id) {
   const e = BY_ID[id], q = Q[id];
   if (!e) return go("browse");
-  const fam = familyOf(id), parts = leafParts(q), tab = state.tab;
+  const parts = leafParts(q), tab = state.tab;
   const actions = `${btn("Edit a copy", "edit", { attrs: 'data-act="edit"' })}${btn("Practise", "practice", { attrs: `data-act="practise-one" data-id="${id}"` })}${addBtn(id, { kind: "primary" })}`;
   const details = `<dl class="details">
       <div><dt>Unit</dt><dd>${unitTag(e.unit, true)}</dd></div>
@@ -294,7 +293,7 @@ function renderQuestion(main, id) {
       <div><dt>Type</dt><dd>${e.type === "mcq" ? "Multiple choice" : "Written"}</dd></div>
       <div><dt>Kind</dt><dd>${KIND_NAMES[e.kind]}</dd></div>
       <div><dt>Difficulty</dt><dd>${diff(e.difficulty)} ${DIFF_NAMES[e.difficulty]}</dd></div></dl>`;
-  const partsBody = `<table class="table"><thead><tr><th>Part</th><th>Topic</th><th class="num">Marks</th></tr></thead><tbody>
+  const partsBody = `<table class="dtable"><thead><tr><th>Part</th><th>Topic</th><th class="num">Marks</th></tr></thead><tbody>
       ${parts.map(p => `<tr><td>${label(p.label)}</td><td>${esc(shortTopic(p.meta?.topic || "") || "—")}</td><td class="num">${p.marks}</td></tr>`).join("")}</tbody>
       <tfoot><tr><td colspan="2">Total</td><td class="num">${q.marks}</td></tr></tfoot></table>`;
   main.innerHTML = `${pagehead(longLabel(e), esc(e.summary_clean), actions, { crumb: ["browse", "Browse"] })}
@@ -308,7 +307,6 @@ function renderQuestion(main, id) {
         ${panel("Details", details)}
         ${parts.length ? panel("Parts", partsBody, { flush: true }) : ""}
         ${e.formulas.length ? panel("Relationships used", `<div class="chips">${e.formulas.map(f => `<span class="tag mono">${esc(f)}</span>`).join("")}</div>`) : ""}
-        ${fam ? panel(`Other versions <span class="count">${fam.members.length - 1}</span>`, `<div class="versions">${fam.members.filter(m => m !== id).map(m => `<button class="version" data-go="question" data-arg="${m}"><div class="thumb-box" data-thumb="${m}"></div><span>${esc(shortLabel(BY_ID[m]))}</span></button>`).join("")}</div>`) : ""}
       </aside>
     </div>`;
   const desk = $("#desk", main);
@@ -346,9 +344,9 @@ function renderAnswer() {
   if (e.type === "mcq") {
     const chosen = P.chosen[id], checked = P.checked[id];
     box.innerHTML = `<div class="panel-head"><h2 class="panel-title">Your answer</h2></div><div class="panel-body">
-      <div class="options" role="radiogroup" aria-label="Options">${["A", "B", "C", "D", "E"].map(k => {
+      <div class="answer-opts" role="radiogroup" aria-label="Options">${["A", "B", "C", "D", "E"].map(k => {
         const st = checked ? (k === e.answer ? "right" : k === chosen ? "wrong" : "") : "";
-        return `<button class="option" role="radio" data-act="choose" data-v="${k}" aria-checked="${chosen === k}" data-state="${st}" ${checked ? "disabled" : ""}>${k}</button>`;
+        return `<button class="answer-opt" role="radio" data-act="choose" data-v="${k}" aria-checked="${chosen === k}" data-state="${st}" ${checked ? "disabled" : ""}>${k}</button>`;
       }).join("")}</div>
       ${checked ? `<div class="result" data-ok="${chosen === e.answer}">${icon(chosen === e.answer ? "check" : "x")}<span><b>${chosen === e.answer ? "Correct." : "Not quite."}</b> The answer is ${e.answer}.</span></div>`
         : `<div class="row">${btn("Check answer", "", { kind: "primary", attrs: `data-act="check" ${chosen ? "" : "disabled"}` })}<span class="hint">Keys A–E choose, Enter checks</span></div>`}</div>`;
@@ -512,7 +510,7 @@ function renderKit(main) {
         <label class="check"><input type="checkbox"><span class="box">${icon("check")}</span><span class="check-label">Electricity</span><span class="count">4</span></label>
         <label class="switch"><input type="checkbox" checked><span class="track"><i></i></span><span>Exam answer space</span></label></div>`)}
     ${sec("Panels", `<div class="kit-panels">${panel("Details", `<dl class="details"><div><dt>Marks</dt><dd>11</dd></div><div><dt>Type</dt><dd>Written</dd></div><div><dt>Difficulty</dt><dd>${diff(2)} Standard</dd></div></dl>`, { actions: iconbtn("more", "More") })}
-        ${panel("Parts", `<table class="table"><thead><tr><th>Part</th><th class="num">Marks</th></tr></thead><tbody><tr><td>(a)(i)</td><td class="num">2</td></tr><tr><td>(a)(ii)</td><td class="num">5</td></tr><tr><td>(b)</td><td class="num">3</td></tr></tbody></table>`, { flush: true })}
+        ${panel("Parts", `<table class="dtable"><thead><tr><th>Part</th><th class="num">Marks</th></tr></thead><tbody><tr><td>(a)(i)</td><td class="num">2</td></tr><tr><td>(a)(ii)</td><td class="num">5</td></tr><tr><td>(b)</td><td class="num">3</td></tr></tbody></table>`, { flush: true })}
         ${panel("", SAVED.slice(0, 2).map(([t, n, m]) => `<div class="lrow"><span class="lrow-icon">${icon("build")}</span><div class="lrow-main"><b>${esc(t)}</b><span class="dim">${plural(n, "question")} · ${m} marks</span></div>${iconbtn("more", "More")}</div>`).join(""), { cls: "list", flush: true })}</div>
       <div class="cards kit-cards" data-view="grid">${browseCard(BY_ID.modern_2026_p2_q3)}${browseCard(BY_ID.modern_2026_p1_q20)}</div>`)}
     ${sec("Labels and feedback", `<div class="row">${UNITS.slice(0, 4).map(u => unitTag(u)).join("")}<span class="tag">Gravitation</span><span class="tag">${icon("layers")}3 versions</span>${diff(1)}${diff(2)}${diff(3)}<b class="badge">6</b></div>
