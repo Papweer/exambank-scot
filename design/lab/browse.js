@@ -1,12 +1,12 @@
-// The Browse page (design round 3): finding questions to practise or to put in a paper. Decided so far (2026-10-14):
-// the filters in a sidebar, the main ones there (unit and topic as a tree, type, kind, difficulty, marks, years) and
-// every filter in an All filters window; counts on every choice; the search box above the results; the results as a
-// list (a layout switch offers cards, a table and large previews), each with the whole question shrunk as its
-// picture; a question opens over the results; Add to paper on each result and a Select mode for many; pages of 24;
-// questions not on the current course hidden until asked for (the Current course filter starts on); the filters in
-// use as chips. No variants: each question stands on its own. Filters whose metadata does not exist yet run on
-// sample data, marked so. What is still open is an option (options.json): the question type control, the marks
-// graph, the All filters window's layout and where its button sits.
+// The Browse page (design round 3): finding questions to practise or to put in a paper. Decided (2026-10-14): the
+// filters in a sidebar, the main ones there (unit and topic as a tree, type, kind, difficulty, marks, years; type and
+// the rest as chips with counts; marks and years as a bar with two handles) under an All filters button that opens a
+// window with every filter, in fixed columns by group and the relationships along the bottom by unit; the search
+// box above the results; the results as cards (a layout switch offers a list, a table and large previews), each
+// with the whole question shrunk as its picture; a question opening over the results; Add on each result and a
+// Select mode for many; pages of 24; questions not on the current course hidden until asked for; the filters in use
+// as chips. No variants: each question stands on its own. Filters whose metadata does not exist yet run on sample
+// data, marked so. What is still open is an option (options.json): how the window's sections are set apart.
 
 // ---------- what each question can be filtered by ----------
 const DER = DATA.derived;
@@ -28,7 +28,7 @@ const TOPICS_BY_UNIT = UNITS.map(u => [u, Object.keys(T.topics).filter(t => t.st
 
 const FILTERS = [
   { id: "topic", name: "Unit and topic", group: "content", main: true, ctl: "topics" },
-  { id: "type", name: "Question type", group: "question", main: true, ctl: "seg", opts: [["mcq", "Multiple choice"], ["written", "Written"]], get: e => e.type },
+  { id: "type", name: "Question type", group: "question", main: true, opts: [["mcq", "Multiple choice"], ["written", "Written"]], get: e => e.type },
   { id: "kind", name: "Kind of question", group: "question", main: true, opts: T.kinds.map(k => [k, KIND_NAMES[k]]), get: e => e.kind },
   { id: "diff", name: "Difficulty", group: "question", main: true, opts: [1, 2, 3].map(d => [String(d), DIFF_NAMES[d]]), get: e => String(e.difficulty) },
   { id: "marks", name: "Marks", group: "question", main: true, ctl: "range", lo: 1, hi: 17, unit: "marks", get: e => e.marks },
@@ -64,8 +64,8 @@ for (const f of FILTERS) f.ctl ||= "chips";
 // ---------- the page's state ----------
 const PAGE_SIZE = 24;
 const B = {
-  q: "", sel: { spec: new Set(["yes", "partial"]) }, sort: "new", view: "list", pageNo: 0, units: new Set(), relQ: "",   // (off the course: hidden until asked for)
-  drawer: false, more: false, moreTab: "content", selecting: false, picked: new Set(), preview: null, previewTab: "question", full: new Set(),
+  q: "", sel: { spec: new Set(["yes", "partial"]) }, sort: "new", view: "cards", pageNo: 0, units: new Set(), relQ: "",   // (off the course: hidden until asked for)
+  drawer: false, more: false, selecting: false, picked: new Set(), preview: null, previewTab: "question", full: new Set(),
   starred: new Set(["modern_2026_p2_q3", "modern_2024_p2_q11"]), seed: 1, scrollY: 0,
 };
 const selOf = id => B.sel[id] ||= FILTER[id].ctl === "range" ? { lo: FILTER[id].lo, hi: FILTER[id].hi } : new Set();
@@ -111,42 +111,18 @@ const sampleTag = f => f.sample ? `<span class="b-sample" title="Sample data: th
 const chipsHtml = (f, c, s) => `<div class="chips">${f.opts.map(([v, l]) => `<button class="chip${!c[v] && !s.has(v) ? " zero" : ""}" data-act="b-chip" data-f="${f.id}" data-v="${esc(v)}" aria-pressed="${s.has(v)}">${esc(l)}<span class="count">${c[v] || 0}</span></button>`).join("")}</div>`;
 function controlHtml(f) {
   const c = counts(f), s = selOf(f.id);
-  if (f.id === "type") return typeHtml(f, c, s);
-  if (f.ctl === "range") return sliderHtml(f, s, c) + (f.id === "year" ? `<div class="chips b-quick">${[["2019", "Current course (2019 on)"], ["2015", "2015 on"], ["2007", "All years"]].map(([lo, l]) =>
+  if (f.ctl === "range") return sliderHtml(f, s) + (f.id === "year" ? `<div class="chips b-quick">${[["2019", "Current course (2019 on)"], ["2015", "2015 on"], ["2007", "All years"]].map(([lo, l]) =>
     `<button class="chip" data-act="b-years" data-v="${lo}" aria-pressed="${s.lo === +lo && s.hi === f.hi}">${l}</button>`).join("")}</div>` : "");
   if (f.ctl === "topics") return topicsHtml(c, s);
   if (f.ctl === "rels") return relsHtml(c, s);
   return chipsHtml(f, c, s);
 }
 
-// the question type (the Question type option): check boxes, chips, segments with the counts under the names, segments
-// with short names, or segments without counts
-function typeHtml(f, c, s) {
-  const how = state.lab.typectl, all = (c.mcq || 0) + (c.written || 0), on = v => v ? s.has(v) : !s.size;
-  const seg = (items, inner) => `<div class="tabs choice full b-type-${how}" role="tablist" aria-label="Question type">${items.map(([v, ...rest]) =>
-    `<button role="tab" data-act="b-seg" data-f="type" data-v="${v}" aria-selected="${on(v)}">${inner(...rest)}</button>`).join("")}</div>`;
-  if (how === "chips") return chipsHtml(f, c, s);
-  if (how === "stacked") return seg([["", "All", all], ...f.opts.map(([v, l]) => [v, l, c[v] || 0])], (l, n) => `<span>${esc(l)}</span><span class="count">${n}</span>`);
-  if (how === "short") return seg([["", "All", all], ["mcq", "MC", c.mcq || 0], ["written", "Written", c.written || 0]], (l, n) => `${esc(l)} <span class="count">${n}</span>`);
-  if (how === "plain") return seg([["", "All"], ...f.opts], l => esc(l));
-  return `<div class="b-checks">${f.opts.map(([v, l]) => `<label class="check"><input type="checkbox" data-chip-f="type" value="${v}" ${s.has(v) ? "checked" : ""}><span class="box">${icon("check")}</span><span class="check-label">${esc(l)}</span><span class="count">${c[v] || 0}</span></label>`).join("")}</div>`;
-}
-
-// a range: a bar with a handle at each end, dragged (or moved with the arrow keys) to set the bounds; over the marks,
-// a graph of how many questions have each value (the Marks graph option: none, gentler heights, the tallest cut)
+// a range: a bar with a handle at each end, dragged (or moved with the arrow keys) to set the bounds
 const pctOf = (f, v) => (v - f.lo) / (f.hi - f.lo) * 100;
-function sliderHtml(f, s, c) {
-  const how = f.id === "marks" ? state.lab.marksgraph : "none", vals = Array.from({ length: f.hi - f.lo + 1 }, (_, k) => f.lo + k);
-  let graph = "";
-  if (how !== "none") {
-    const ns = vals.map(v => c[v] || 0), max = Math.max(1, ...ns), second = Math.max(1, ...ns.filter(n => n < max));
-    const top = how === "cut" ? Math.min(max, second * 1.25) : max;
-    const height = n => how === "sqrt" ? Math.sqrt(n / max) * 100 : Math.min(100, n / top * 100);
-    graph = `<div class="range2-hist${how === "cut" ? " cut" : ""}" aria-hidden="true">${vals.map((v, k) => { const n = ns[k], cut = how === "cut" && n > top;
-      return `<i data-v="${v}" class="${v >= s.lo && v <= s.hi ? "in" : ""}${cut ? " over" : ""}" style="height:${n ? Math.max(5, height(n)) : 0}%" title="${n} with ${v} mark${v === 1 ? "" : "s"}">${cut ? `<b>${n}</b>` : ""}</i>`; }).join("")}</div>`;
-  }
+function sliderHtml(f, s) {
   return `<div class="range2" data-range="${f.id}">
-    <div class="range2-value"><b data-out="lo">${s.lo}</b> to <b data-out="hi">${s.hi}</b>${f.unit ? ` ${f.unit}` : ""}</div>${graph}
+    <div class="range2-value"><b data-out="lo">${s.lo}</b> to <b data-out="hi">${s.hi}</b>${f.unit ? ` ${f.unit}` : ""}</div>
     <div class="range2-track"><div class="range2-rail"></div><div class="range2-fill" style="left:${pctOf(f, s.lo)}%;right:${100 - pctOf(f, s.hi)}%"></div>
       ${["lo", "hi"].map(end => `<button class="range2-thumb" data-end="${end}" role="slider" aria-label="${end === "lo" ? "Lowest" : "Highest"} ${esc(f.name.toLowerCase())}" aria-valuemin="${f.lo}" aria-valuemax="${f.hi}" aria-valuenow="${s[end]}" style="left:${pctOf(f, s[end])}%"></button>`).join("")}</div>
     <div class="range2-ends"><span>${f.lo}</span><span>${f.hi}</span></div></div>`;
@@ -155,7 +131,6 @@ function paintRange(box, f, lo, hi) {                      // (while dragging: t
   $(".range2-fill", box).style.cssText = `left:${pctOf(f, lo)}%;right:${100 - pctOf(f, hi)}%`;
   for (const t of $$(".range2-thumb", box)) { const v = t.dataset.end === "lo" ? lo : hi; t.style.left = `${pctOf(f, v)}%`; t.setAttribute("aria-valuenow", v); }
   $("[data-out=lo]", box).textContent = lo; $("[data-out=hi]", box).textContent = hi;
-  for (const i of $$(".range2-hist i", box)) i.classList.toggle("in", +i.dataset.v >= lo && +i.dataset.v <= hi);
 }
 
 function topicsHtml(c, s) {                                // the units with three-state boxes; open one for its topics
@@ -168,13 +143,13 @@ function topicsHtml(c, s) {                                // the units with thr
       ${open ? `<div class="b-topics">${ts.map(t => `<label class="check"><input type="checkbox" data-topic="${t}" ${s.has(t) ? "checked" : ""}><span class="box">${icon("check")}</span><span class="check-label">${esc(topicName(t))}</span><span class="count">${c[t] || 0}</span></label>`).join("")}</div>` : ""}</div>`;
   }).join("")}</div>`;
 }
-function relsHtml(c, s) {                                  // the relationships sheet's relationships, by unit, with a box to find one
+function relsHtml(c, s) {                                  // the relationships sheet's relationships, a column per unit, with a box to find one
   const q = B.relQ.trim().toLowerCase();
   const units = Object.entries(T.formulas).map(([u, fs]) => [u, fs.filter(f => !q || f.toLowerCase().includes(q))]).filter(([, fs]) => fs.length);
   return `<label class="field search b-rel-find">${icon("search")}<span class="sr">Find a relationship</span><input id="b-rel-q" type="search" placeholder="Find a relationship" value="${esc(B.relQ)}" autocomplete="off"></label>
-    ${units.map(([u, fs]) => `<div class="b-subchips"><span class="fgroup-title">${esc(u)}</span><div class="chips">${fs.map(f =>
+    <div class="b-rel-cols">${units.map(([u, fs]) => `<div class="b-subchips"><span class="fgroup-title">${esc(u)}</span><div class="chips">${fs.map(f =>
       `<button class="chip b-rel${!c[f] && !s.has(f) ? " zero" : ""}" data-act="b-chip" data-f="rel" data-v="${esc(f)}" aria-pressed="${s.has(f)}">${esc(f)}<span class="count">${c[f] || 0}</span></button>`).join("")}</div></div>`).join("")
-      || `<p class="hint">No relationship matches.</p>`}`;
+      || `<p class="hint">No relationship matches.</p>`}</div>`;
 }
 const filterSection = f => `<section class="fgroup b-f" data-f="${f.id}"><h3 class="fgroup-title b-ftitle">${esc(f.name)}${sampleTag(f)}${isOn(f) ? `<button class="b-reset" data-act="b-reset" data-f="${f.id}">Clear</button>` : ""}</h3><div class="b-fbody">${controlHtml(f)}</div></section>`;
 const chipLabel = (f, v) => f.ctl === "topics" ? shortTopic(v) : f.ctl === "rels" ? v : f.opts.find(o => o[0] === v)?.[1] || v;
@@ -189,39 +164,36 @@ function chipsOf(list) {                                   // the choices in use
 }
 
 // ---------- the sidebar, and the All filters window ----------
-const moreBtn = (cls = "") => { const n = FILTERS.filter(f => !f.main && isOn(f)).length;
-  return `<button class="btn ${cls}" data-act="b-more" aria-haspopup="dialog">${icon("sliders")}<span class="lbl">All filters</span>${n ? `<b class="badge">${n}</b>` : ""}</button>`; };
 function sidebarHtml() {
-  const n = activeFilters().length, where = state.lab.morebtn, others = FILTERS.filter(f => !f.main && isOn(f));
+  const n = activeFilters().length, others = FILTERS.filter(f => !f.main && isOn(f)), more = others.length;
   return `<aside class="panel filters${B.drawer ? " open" : ""}" aria-label="Filters">
-    <div class="panel-head"><h2 class="panel-title">Filters${n ? ` <b class="badge">${n}</b>` : ""}</h2>${where === "head" ? moreBtn("sm b-more-head") : ""}
+    <div class="panel-head"><h2 class="panel-title">Filters${n ? ` <b class="badge">${n}</b>` : ""}</h2>
       ${btn("Clear all", "", { kind: "ghost", sm: true, attrs: `data-act="b-clear" ${activeCount() ? "" : "disabled"}` })}${iconbtn("x", "Close filters", 'data-act="b-drawer-close"', "narrow-only")}</div>
-    <div class="panel-body">${FILTERS.filter(f => f.main).map(filterSection).join("")}
-      ${others.length ? `<section class="fgroup b-f"><h3 class="fgroup-title b-ftitle">Other filters in use</h3><div class="chips">${chipsOf(others)}</div></section>` : ""}
-      ${where === "inline" ? moreBtn("block") : ""}</div>
-    <div class="b-foot">${where === "foot" ? moreBtn("block") : ""}<button class="btn primary block narrow-only" data-act="b-drawer-close"><span class="lbl">Show ${plural(results().length, "question")}</span></button></div>
+    <div class="panel-body"><button class="btn block b-all-btn" data-act="b-more" aria-haspopup="dialog">${icon("sliders")}<span class="lbl">All filters</span>${more ? `<b class="badge">${more}</b>` : ""}</button>
+      ${FILTERS.filter(f => f.main).map(filterSection).join("")}
+      ${others.length ? `<section class="fgroup b-f"><h3 class="fgroup-title b-ftitle">Other filters in use</h3><div class="chips">${chipsOf(others)}</div></section>` : ""}</div>
+    <div class="b-foot narrow-only"><button class="btn primary block" data-act="b-drawer-close"><span class="lbl">Show ${plural(results().length, "question")}</span></button></div>
   </aside>`;
 }
-function moreHtml() {                                      // every filter, by group (the All filters window option: columns, tabs, one list)
-  const how = state.lab.morelayout, groups = Object.keys(GROUP_NAMES).map(g => [g, FILTERS.filter(f => f.group === g)]);
-  const onIn = fs => fs.filter(isOn).length;
-  const body = how === "tabs"
-    ? `<div class="b-mw-tabs"><nav class="b-mw-nav pop-list" aria-label="Groups">${groups.map(([g, fs]) => `<button class="pop-item" data-act="b-more-tab" data-v="${g}" aria-current="${B.moreTab === g}"><span class="pi-main"><b>${GROUP_NAMES[g]}</b><small>${plural(fs.length, "filter")}</small></span>${onIn(fs) ? `<b class="badge">${onIn(fs)}</b>` : ""}</button>`).join("")}</nav>
-        <div class="b-mw-pane">${groups.find(([g]) => g === B.moreTab)[1].map(filterSection).join("")}</div></div>`
-    : `<div class="b-mw-${how}">${groups.map(([g, fs]) => `<section class="b-group"><h2 class="b-group-title">${GROUP_NAMES[g]}</h2>${fs.map(filterSection).join("")}</section>`).join("")}</div>`;
+// every filter: the groups in fixed columns (so nothing moves as the counts change), the relationships along the
+// bottom with a column per unit; how the sections are set apart is the Sections option
+const MW_COLUMNS = [["content"], ["question"], ["source", "yours"]];
+function moreHtml() {
+  const group = g => `<section class="b-group" data-g="${g}"><h2 class="b-group-title">${GROUP_NAMES[g]}</h2>${FILTERS.filter(f => f.group === g && f.id !== "rel").map(filterSection).join("")}</section>`;
   return `<div class="b-mw-head"><h2 class="dialog-title">All filters</h2>${btn("Clear all", "", { kind: "ghost", sm: true, attrs: `data-act="b-clear" ${activeCount() ? "" : "disabled"}` })}${iconbtn("x", "Close", 'data-act="b-more-close"')}</div>
-    <div class="b-mw-body">${body}</div>
+    <div class="b-mw-body"><div class="b-mw-cols">${MW_COLUMNS.map(gs => `<div class="b-mw-col">${gs.map(group).join("")}</div>`).join("")}</div>
+      <div class="b-mw-rels b-group"><h2 class="b-group-title">Relationships</h2>${filterSection(FILTER.rel)}</div></div>
     <div class="b-mw-foot"><div class="chips">${chipsOf(activeFilters())}</div><button class="btn primary" data-act="b-more-close"><span class="lbl">Show ${plural(results().length, "question")}</span></button></div>`;
 }
 function renderMore() {                                    // (kept open across updates: its scroll and focused field kept)
   let w = $(".b-mw");
   if (!B.more || state.page !== "browse") { w?.remove(); return; }
-  if (!w) { w = html(`<div class="scrim-layer b-mw" data-act="b-more-scrim"><div class="dialog b-mw-box b-mw-${state.lab.morelayout}-box" role="dialog" aria-modal="true" aria-label="All filters"></div></div>`).firstChild; $("#app").appendChild(w); }
-  const box = $(".b-mw-box", w), scrolls = $$(".b-mw-body, .b-mw-pane", box).map(el => el.scrollTop);
+  if (!w) { w = html(`<div class="scrim-layer b-mw" data-act="b-more-scrim"><div class="dialog b-mw-box" role="dialog" aria-modal="true" aria-label="All filters"></div></div>`).firstChild; $("#app").appendChild(w); }
+  const box = $(".b-mw-box", w), scrolls = $$(".b-mw-body", box).map(el => el.scrollTop);
   const focus = document.activeElement?.id, caret = document.activeElement?.selectionStart;
-  box.className = `dialog b-mw-box b-mw-${state.lab.morelayout}-box`;
+  box.className = `dialog b-mw-box b-sep-${state.lab.mwsep}`;
   box.innerHTML = moreHtml();
-  $$(".b-mw-body, .b-mw-pane", box).forEach((el, k) => { el.scrollTop = scrolls[k] || 0; });
+  $$(".b-mw-body", box).forEach((el, k) => { el.scrollTop = scrolls[k] || 0; });
   if (focus && $(`#${focus}`, box)) { const f = $(`#${focus}`, box); f.focus(); try { f.setSelectionRange(caret, caret); } catch {} }
 }
 
@@ -305,7 +277,6 @@ function headHtml(n) {                                     // the search box; th
     <div class="b-bar"><p class="b-count" id="b-count">${countText(n)}</p>
       <div class="b-tools">
         <button class="btn b-filters-btn narrow-only" data-act="b-drawer">${icon("sliders")}<span class="lbl">Filters</span>${activeFilters().length ? `<b class="badge">${activeFilters().length}</b>` : ""}</button>
-        ${state.lab.morebtn === "results" ? moreBtn("desk-wide") : ""}
         <label class="field select"><span class="sr">Sort</span><select id="b-sort">${sortOpts.map(([v, l]) => `<option value="${v}" ${B.sort === v ? "selected" : ""}>${l}</option>`).join("")}</select>${icon("down", "caret")}</label>
         ${tabs([["list", "List", "list"], ["cards", "Cards", "grid"], ["table", "Table", "table"], ["previews", "Large previews", "eye"]], B.view, "b-view", "choice icons-only")}
         ${btn(B.selecting ? "Done" : "Select", B.selecting ? "check" : "select", { attrs: `data-act="b-selecting" aria-pressed="${B.selecting}"` })}
@@ -418,7 +389,6 @@ document.addEventListener("click", ev => {
     case "b-more": B.more = true; return renderMore();
     case "b-more-close": B.more = false; return renderMore();
     case "b-more-scrim": if (ev.target === t) { B.more = false; renderMore(); } return;
-    case "b-more-tab": B.moreTab = d.v; return renderMore();
     case "b-view": B.view = d.v; for (const b of t.parentElement.children) b.setAttribute("aria-selected", String(b === t)); return updateResults();
     case "b-selecting": B.selecting = !B.selecting; if (!B.selecting) B.picked.clear(); return updateResults(true);
     case "b-all": for (const id of d.ids.split(" ")) B.picked.add(id); return updateResults();

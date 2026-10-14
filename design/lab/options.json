@@ -1,40 +1,19 @@
 {
  "title": "Browse options",
  "axes": [
-  {"id": "typectl", "name": "Question type", "hint": "Multiple choice or written, with how many of each.",
+  {"id": "mwsep", "name": "All filters: sections", "hint": "How the window sets each filter and group apart.",
    "choices": [
-    {"id": "checks", "name": "Check boxes", "desc": "Two rows like the units, the count on the right."},
-    {"id": "chips", "name": "Chips", "desc": "Like the other filters; none chosen means both."},
-    {"id": "stacked", "name": "Segments, counts under", "desc": "All · Multiple choice · Written, each count under its name."},
-    {"id": "short", "name": "Segments, short names", "desc": "All · MC · Written, with the counts."},
-    {"id": "plain", "name": "Segments, no counts", "desc": "All · Multiple choice · Written."}
-   ]},
-  {"id": "marksgraph", "name": "Marks graph", "hint": "447 of the 724 questions are worth 1 mark.",
-   "choices": [
-    {"id": "sqrt", "name": "Gentler heights", "desc": "Heights by the square root of the count, so small ones show."},
-    {"id": "cut", "name": "Tallest cut", "desc": "Scaled to the others; a bar too tall is cut off with its number on it."},
-    {"id": "none", "name": "No graph", "desc": "Just the bar and its handles."}
-   ]},
-  {"id": "morelayout", "name": "All filters window", "hint": "Every filter, in its four groups.",
-   "choices": [
-    {"id": "columns", "name": "Columns", "desc": "A wide window, the groups side by side."},
-    {"id": "tabs", "name": "A tab per group", "desc": "The groups listed on the left, one shown at a time."},
-    {"id": "list", "name": "One list", "desc": "A narrower window, the groups one after another."}
-   ]},
-  {"id": "morebtn", "name": "All filters button", "hint": "Where to open the window from.",
-   "choices": [
-    {"id": "head", "name": "Top of the sidebar", "desc": "Beside Filters and Clear all."},
-    {"id": "foot", "name": "Foot of the sidebar", "desc": "Stays at the bottom while the sidebar scrolls."},
-    {"id": "results", "name": "Above the results", "desc": "Beside the sorting and the layout switch."},
-    {"id": "inline", "name": "After the main filters", "desc": "As before: at the end of the sidebar."}
+    {"id": "space", "name": "Space", "desc": "Gaps only (as now)."},
+    {"id": "lines", "name": "Lines", "desc": "A thin line between filters."},
+    {"id": "boxes", "name": "Filter boxes", "desc": "Each filter on a light grey panel."},
+    {"id": "groups", "name": "Group panels", "desc": "Each group on a light grey panel, its filters spaced inside."},
+    {"id": "cards", "name": "White cards", "desc": "A grey window, each filter a white card."},
+    {"id": "heads", "name": "Group bands", "desc": "Each group under a grey heading band, lines between its filters."}
    ]}
  ],
  "presets": [
-  {"id": "c1", "name": "Check boxes", "desc": "Check boxes, gentler heights, columns, at the top of the sidebar.",
-   "values": {"typectl": "checks", "marksgraph": "sqrt", "morelayout": "columns", "morebtn": "head"}},
-  {"id": "c2", "name": "Segments", "desc": "Segments with counts under, the tallest cut, a tab per group, at the foot.",
-   "values": {"typectl": "stacked", "marksgraph": "cut", "morelayout": "tabs", "morebtn": "foot"}},
-  {"id": "c3", "name": "Quiet", "desc": "Segments without counts, no graph, one list, above the results.",
-   "values": {"typectl": "plain", "marksgraph": "none", "morelayout": "list", "morebtn": "results"}}
+  {"id": "s1", "name": "Space", "desc": "Gaps only.", "values": {"mwsep": "space"}},
+  {"id": "s2", "name": "Boxes", "desc": "Each filter on a grey panel.", "values": {"mwsep": "boxes"}},
+  {"id": "s3", "name": "Cards", "desc": "White cards on grey.", "values": {"mwsep": "cards"}}
  ]
 }

@@ -32,9 +32,10 @@ the converted dataset. This is where to find what that work needs.
   (Browse, Practice | Paper builder with its count, My library: Saved papers and My questions) as grey buttons with
   the current one solid, a theme menu and settings on the right, no search box (search is on Browse). Round 3 is
   Browse (`browse.js`, `browse.css`): every filter we could think of (the ones whose metadata does not exist yet run
-  on sample data, marked so; the metadata comes later); decided: a sidebar with the main filters and an All filters
-  window with every one, counts, the search above a list of results (cards, a table and large previews on a
-  switch) with the whole question as each picture, a question opening over the results, Add on each result and a
+  on sample data, marked so; the metadata comes later); decided: a sidebar with the main filters (type, kind and the
+  rest as chips; marks and years as a bar with two handles) and an All filters window with every one (fixed columns
+  by group, the relationships along the bottom), counts, the search above the results as cards (a list, a table and
+  large previews on a switch) with the whole question as each picture, a question opening over the results, Add on each result and a
   Select mode, pages, off-course questions hidden until asked for, the filters in use as chips. What is still open
   is in `options.json`. The pages not yet designed are placeholders.
 - **No variants** (the user, 2026-10-14): the site has no families of near-identical questions (no grouping, versions
