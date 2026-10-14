@@ -216,11 +216,12 @@ def strokes(d):
 
 
 def _table_rules(ds, rect, page_w):
-    """a marking table's own rules in a row's region: vertical rules running past the region, or three or more of the
-    same height spread across the page (the table's column rules), and the horizontal rules that end on them; never a
+    """a marking table's own rules in a row's region: vertical rules (pieces end to end as one) running past the
+    region or on from its top or bottom (the row's border), or three or more of the same height spread across the
+    page (the table's column rules), and the horizontal rules that end on them; never a
     figure's (2007 Q22 (d): the column rules and the bottom border, clustered with a small diagram, made one figure
     across the whole table)"""
-    vs = [(i, d["r"]) for i, d in ds if d["k"] == "v" and d["r"][3] - d["r"][1] >= 20.0]   # (a column rule: 20 pt+)
+    vs = [(ids, r) for ids, r in _chains(ds) if r[3] - r[1] >= 20.0]           # (a column rule: 20 pt+)
     by_height = {}                                        # rules of one height (top and bottom within 1 pt)
     for i, r in vs:
         by_height.setdefault((round(r[1]), round(r[3])), []).append(r)
@@ -229,11 +230,36 @@ def _table_rules(ds, rect, page_w):
                  for q in by_height.get((round(r[1]) + dy0, round(r[3]) + dy1), ())
                  if abs(q[1] - r[1]) <= 1.0 and abs(q[3] - r[3]) <= 1.0]
         return len(group) >= 3 and max(g[0] for g in group) - min(g[0] for g in group) >= 0.4 * page_w   # (40%+)
-    table = {i for i, r in vs if r[1] < rect[1] - 2.0 or r[3] > rect[3] + 2.0 or spread(r)}
-    ends = {y for i, r in vs if i in table for y in (r[1], r[3])}
+    claimed = [(ids, r) for ids, r in vs if r[1] < rect[1] + 1.0 or r[3] > rect[3] - 1.0 or spread(r)]   # (running
+                                                                          # past the region or on from its border)
+    table = {i for ids, _ in claimed for i in ids}
+    ends = {y for _, r in claimed for y in (r[1], r[3])}
     out = set(table)
     out |= {i for i, d in ds if d["k"] == "h" and any(abs((d["r"][1] + d["r"][3]) / 2 - y) <= 1.5 for y in ends)}
     return out
+
+
+RULE_JOIN = 2.0      # pt: vertical rule pieces at one x this close end to end are one rule (a crossing rule between)
+
+
+def _chains(ds):
+    """the vertical rules, pieces end to end at one x as one (old schemes rule their columns a line at a time) ->
+    [(drawing indices, box)]"""
+    by_x = {}
+    for i, d in ds:
+        if d["k"] == "v":
+            by_x.setdefault(round((d["r"][0] + d["r"][2]) / 2), []).append((i, d["r"]))
+    out, done = [], set()
+    for x in sorted(by_x):
+        pieces = sorted((p for k in (x - 1, x, x + 1) for p in by_x.get(k, ()) if p[0] not in done), key=lambda p: p[1][1])
+        for i, r in pieces:
+            done.add(i)
+            if out and out[-1][2] == x and r[1] - out[-1][1][3] <= RULE_JOIN and abs(r[0] - out[-1][1][0]) <= 0.6:
+                ids, b, _ = out[-1]
+                out[-1] = (ids + [i], [min(b[0], r[0]), b[1], max(b[2], r[2]), max(b[3], r[3])], x)
+            else:
+                out.append(([i], list(r), x))
+    return [(ids, b) for ids, b, _ in out]
 
 
 JUNCTION = 1.0       # pt: a drawing no bigger than this both ways, touching two of a table's rules, is where they meet
