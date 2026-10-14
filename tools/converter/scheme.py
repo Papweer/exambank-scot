@@ -30,6 +30,7 @@ from converter.geometry import object_box
 LABEL = re.compile(r"^(\d{1,2}\.?|\((?:[a-h]|[ivx]+|[A-D])\)|[a-h]|[A-D]|[ivx]+)$")   # a label printed as text
                                                                           # (the revised schemes print "a", "ii" bare)
 NUMBER = re.compile(r"^\d{1,2}\s*[•●+]?$")            # a max mark as printed ("2", the old schemes' "2•", "2+")
+MARK_NOTE = re.compile(r"^\(\d{1,2}\s*[A-Z]\)$")       # a note under a max mark ("(3A)": its marks of a kind)
 TINY = 4.0             # pt: a shape smaller than this both ways is a rule's corner, not content
 LABEL_COL = 60.0       # pt: a label column is no wider
 RUN_IN = 12.0          # pt: a row's own label printed at its response column's left starts within this of the rule
@@ -51,7 +52,8 @@ def _kind(objs):
     """what a column holds: "labels", "marks", "text" or "empty\""""
     if not objs:
         return "empty"
-    if any(o["t"] == "slot" and o["k"] == "marks" for o in objs) and all(o["t"] == "slot" for o in objs):
+    if any(o["t"] == "slot" and o["k"] == "marks" for o in objs) and \
+            all(o["t"] == "slot" or (o["t"] == "text" and MARK_NOTE.match(plain(o))) for o in objs):
         return "marks"
     if all(_label(o) for o in objs):
         return "labels"
