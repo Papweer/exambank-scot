@@ -206,19 +206,26 @@ def _printed(piece, xs, x0, top, h):
             for x in xs:
                 if abs((r[0] + r[2]) / 2 - ax - x) <= RULE_X:
                     found[x].append((max(r[1], y_lo) - ay + s["dy"] - top, min(r[3], y_hi) - ay + s["dy"] - top))
-    out = []
+    runs = {}
     for x in xs:
-        runs = []
+        runs[x] = []
         for y0, y1 in sorted(found[x]):
             y0, y1 = max(y0, 0.0), min(y1, h)
             if y1 <= y0:
                 continue
-            if runs and y0 <= runs[-1][1] + RULE_GAP:
-                runs[-1][1] = max(runs[-1][1], y1)
+            if runs[x] and y0 <= runs[x][-1][1] + RULE_GAP:
+                runs[x][-1][1] = max(runs[x][-1][1], y1)
             else:
-                runs.append([y0, y1])
-        out += [[round(x - x0, 2), round(y0, 2), round(y1, 2)] for y0, y1 in runs]
-    return out
+                runs[x].append([y0, y1])
+    every = [r for rs in runs.values() for r in rs]
+    if every:                                             # the table's top and bottom: a rule reaching them reaches
+        top, bottom = min(r[0] for r in every), max(r[1] for r in every)   # the row's borders (its box may run a
+        for rs in runs.values():                                            # little past the printed table)
+            if rs and rs[0][0] <= top + RULE_GAP:
+                rs[0][0] = 0.0
+            if rs and rs[-1][1] >= bottom - RULE_GAP:
+                rs[-1][1] = h
+    return [[round(x - x0, 2), round(y0, 2), round(y1, 2)] for x in xs for y0, y1 in runs[x]]
 
 
 def _marks(objs):

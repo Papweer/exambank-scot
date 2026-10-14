@@ -52,3 +52,11 @@ def test_a_row_is_cut_where_its_question_now_ends():
     r = lambda y0, y1: {"page": 11, "rect": [0.0, y0, 595.0, y1]}
     assert spec._within([r(59.8, 125.8), r(130.0, 140.0), {**r(59.8, 125.8), "page": 10}], {11: 102.7}) == \
         [r(59.8, 102.7), {**r(59.8, 125.8), "page": 10}]
+
+
+def test_column_rules_reaching_the_tables_bottom_reach_the_rows(monkeypatch):
+    rule = lambda x, y0, y1: {"k": "v", "r": [x - 0.25, y0, x + 0.25, y1]}
+    page = {"drawings": [rule(250.0, 100.0, 395.0), rule(300.0, 100.0, 180.0)]}     # (one stops beside a figure)
+    monkeypatch.setattr(scheme, "pages", lambda doc: [page])
+    piece = {"source": [{"doc": "d", "page": 0, "rect": [0.0, 100.0, 600.0, 404.0], "at": [50.0, 100.0], "dy": 0.0}]}
+    assert scheme._printed(piece, [200.0, 250.0], 0.0, 0.0, 304.0) == [[200.0, 0.0, 304.0], [250.0, 0.0, 80.0]]

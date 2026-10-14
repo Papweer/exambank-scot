@@ -602,7 +602,10 @@ def reset(q, side):
         if "row" in piece:                                # a marking row: its body as printed, at its printed width
             body = piece["row"]["body"]
             if body["objects"]:
-                _piece(body, st)
+                was = body["h"]
+                _piece(body, st)                          # (its column rules reaching its bottom reach it still)
+                body["rules"] = [[x, min(y0, body["h"]), body["h"] if y1 >= was - 0.01 else min(y1, body["h"])]
+                                 for x, y0, y1 in body["rules"]]
         else:
             _piece(piece, st)
     q[skey] = {k: new[k] for k in ("size", "lf", "ps", "sup", "sub")}
