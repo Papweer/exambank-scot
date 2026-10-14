@@ -7,7 +7,8 @@
   question(qid, renders) -> report: the original's regions drawn by PyMuPDF at the same scale, the removed
       furniture and everything outside the piece's regions painted white, compared with the render word by word at
       the places the layout model gives (layout.place_runs), with the question's own maths cache. A word is cleared when its ink matches the original's within TOL px of position (each
-  side's ink lies within TOL of the other's, after the best shift of at most SHIFT px); a text object is cleared when
+  side's ink lies within TOL of the other's, after the best shift of at most SHIFT px; a word of symbols alone, whose
+  shape is its font's, by its place: SYMBOL_DRIFT); a text object is cleared when
   all its words are and its formulas match by their ink (the same number of separate marks). Words are cut from the
   original where it printed them and from the render where the model put them, so text after a formula may move by
   the difference between MathJax's width and the printed one (a line may run past its box by DRIFT at most; moved
@@ -34,6 +35,12 @@ TOL = 2                 # px: ink matches ink this close (two thirds of a point:
 CLEAR = 0.93            # share of each side's ink that must match
 TINY = 30               # px of ink: a word with less on both sides (".", ",") needs only CLEAR_TINY (one stray
 CLEAR_TINY = 0.75       # pixel of the letter before it is a ninth of a full stop)
+SYMBOL_DRIFT = 0.25     # em: a word of symbols alone ("=", "+", "−", "."), its characters vouched for by the text, that
+SYMBOL_CLEAR = 0.85     # fails by its shape is judged by its place: this share of its drawn ink within TOL of the
+                        # original's after a shift of up to SYMBOL_DRIFT up or down and SHIFT_X across (the papers'
+                        # Symbol "=" and "+" sit up to 0.2 em lower than sqa-font's Trebuchet ones, which the user's
+                        # review found correct; the original's ink beside it, an italic f's hook by a full stop, does
+                        # not count against it; a symbol drawn 0.35 em off its place still fails)
 LIGHT = 215             # grey level above which a pixel is a light word's ink (white text on a dark shape)
 DRIFT = 2.25            # pt: a line pushed on by a wider formula may run this far past its box (accepted: 1.75 + 0.5)
 MARK_INK = 200          # grey level below which a pixel counts for a formula's marks (thin strokes stay whole)
@@ -165,6 +172,19 @@ def _match(a, b):
     if score < CLEAR:
         score = max(score, best([dx for dx in range(-SHIFT_X, SHIFT_X + 1) if abs(dx) > SHIFT]))
     return float(score)
+
+
+def _placed(a, b, drift):
+    """the share of b's ink lying within TOL px of a's, the best over shifts of up to drift px up or down and SHIFT_X
+    across (a symbol word's place: _match judges shapes)"""
+    nb = b.sum()
+    if nb == 0 or a.sum() == 0:
+        return 0.0
+    r = max(drift, SHIFT_X)
+    a, b = np.pad(a, r), np.pad(b, r)                         # (no shift wraps ink round)
+    da = _dilate(a, TOL)
+    return float(max((np.roll(np.roll(b, dy, axis=0), dx, axis=1) & da).sum() / nb
+                     for dy in range(-drift, drift + 1) for dx in range(-SHIFT_X, SHIFT_X + 1)))
 
 
 def _turned(obj, box):
@@ -390,9 +410,14 @@ def compare_piece(img_r, img_o, piece, style, lines_o=None):
             a = _crop(io, bo) & np.isin(_crop(own_o, bo), (k, -1))
             b = _crop(ir, br) & np.isin(_crop(own_r, br), (k, -1))
             score = round(_match(*_same_shape(a, b)), 3)
-            need = CLEAR_TINY if 0 < a.sum() < TINY and 0 < b.sum() < TINY else CLEAR
+            ok = score >= (CLEAR_TINY if 0 < a.sum() < TINY and 0 < b.sum() < TINY else CLEAR)
+            placed = None
+            if not ok and not any(c.isalnum() for c in text):
+                placed = round(_placed(*_same_shape(a, b), round(SYMBOL_DRIFT * style["size"] * SCALE)), 3)
+                ok = placed >= SYMBOL_CLEAR
             drift = max(drift, abs(br[0] - bo[0]))
-            ws.append({"text": text, "score": score, "ok": score >= need, "box": [round(v, 2) for v in br],
+            ws.append({"text": text, "score": score, **({"placed": placed} if placed is not None else {}), "ok": ok,
+                       "box": [round(v, 2) for v in br],
                        "shift": round(br[0] - bo[0], 2), **({"past": True} if edge is not None and br[2] > edge else {})})
         fs = []
         for tex, bo, br in forms:

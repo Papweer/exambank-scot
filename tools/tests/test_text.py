@@ -184,3 +184,15 @@ def test_layout_fixtures():
     layout.MATHS.update(fixtures["maths"])
     bad = [c["id"] for c in fixtures["cases"] if placed(c["section"], c["style"]) != c["expect"]]
     assert not bad, bad[:10]
+
+
+def test_a_symbol_drawn_in_another_font_is_judged_by_its_place():
+    import numpy as np
+    from converter import compare
+    printed, drawn = np.zeros((40, 30), bool), np.zeros((40, 30), bool)
+    printed[24, 6:24] = printed[31, 6:24] = True                     # (Symbol's "=": thin bars, lower)
+    drawn[18:21, 7:22] = drawn[24:27, 7:22] = True                   # (Trebuchet's: bolder, closer, higher)
+    assert compare._match(printed, drawn) < compare.CLEAR
+    assert compare._placed(printed, drawn, 8) >= compare.SYMBOL_CLEAR
+    high = np.roll(drawn, -13, axis=0)                               # (drawn 0.4 em off its place)
+    assert compare._placed(printed, high, 8) < compare.SYMBOL_CLEAR
