@@ -232,7 +232,10 @@ def _table_rules(ds, rect, page_w):
     page (the table's column rules), and the horizontal rules that end on them or run from one to another (a row's
     border drawn a column at a time across them: revised 2014 scheme Q24); never a figure's (2007 Q22 (d): the column rules and the bottom border, clustered with a small diagram, made one figure
     across the whole table)"""
-    vs = [(ids, r) for ids, r in _chains(ds) if r[3] - r[1] >= 20.0]           # (a column rule: 20 pt+)
+    chains = _chains(ds)
+    vs = [(ids, r) for ids, r in chains if r[3] - r[1] >= 20.0]                # (a column rule: 20 pt+, or a piece
+    vs += [(ids, r) for ids, r in chains if r[3] - r[1] < 20.0               # of one running past the region:
+           and (r[1] < rect[1] - 0.5 or r[3] > rect[3] + 0.5)]                # revised 2012 scheme Q21's next page)
     by_height = {}                                        # rules of one height (top and bottom within 1 pt)
     for i, r in vs:
         by_height.setdefault((round(r[1]), round(r[3])), []).append(r)
