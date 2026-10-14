@@ -13,7 +13,7 @@ const leaves = e => Math.max(1, e.parts.filter(p => p.marks != null).length);
 const RELS = DATA.relationships;
 const relText = k => RELS[k].text || k;
 const relHtml = k => RELS[k].svg ? `<span class="b-math">${RELS[k].svg}</span>` : esc(RELS[k].text);
-const HAY = Object.fromEntries(ENTRIES.map(e => [e.id, `${e.summary_clean} ${DATA.search[e.id] || ""} ${e.topics.map(topicName).join(" ")} ${shortLabel(e)} ${e.formulas.map(relText).join(" ")}`.toLowerCase()]));
+const HAY = Object.fromEntries(ENTRIES.map(e => [e.id, `${DATA.search[e.id] || ""} ${e.topics.map(topicName).join(" ")} ${shortLabel(e)} ${e.formulas.map(relText).join(" ")}`.toLowerCase()]));
 const SERIES_NAMES = { current: "Higher (2019 on)", cfe: "Higher CfE (2015–18)", revised: "Revised Higher (2012–15)", old: "Old Higher (2007–15)" };
 const GROUP_NAMES = { content: "What it covers", question: "The question", source: "Where it comes from", yours: "Yours" };
 const TOPICS_BY_UNIT = UNITS.map(u => [u, Object.keys(T.topics).filter(t => t.startsWith(`${u}.`))]);
@@ -65,13 +65,14 @@ function passes(e, skip = null) {
 const activeFilters = () => FILTERS.filter(isOn);
 const activeCount = () => activeFilters().length + (B.q.trim() ? 1 : 0);
 function sortList(list) {
-  const ws = words(), score = e => ws.reduce((n, w) => n + (e.summary_clean.toLowerCase().includes(w) ? 3 : 0) + (HAY[e.id].includes(w) ? 1 : 0), 0);
+  const ws = words(), scores = new Map();
+  if (B.sort === "match") for (const e of list) scores.set(e.id, ws.reduce((n, w) => n + HAY[e.id].split(w).length - 1, 0));   // (how often the words come)
   const tOrder = Object.keys(T.topics), newest = (a, b) => year(b) - year(a) || a.source.q - b.source.q;
   const by = { new: newest, old: (a, b) => year(a) - year(b) || a.source.q - b.source.q, marks: (a, b) => b.marks - a.marks || newest(a, b),
                fewest: (a, b) => a.marks - b.marks || newest(a, b), gradec: (a, b) => (gradeOf(a) === "a") - (gradeOf(b) === "a") || newest(a, b),
                gradea: (a, b) => (gradeOf(b) === "a") - (gradeOf(a) === "a") || newest(a, b),
                topic: (a, b) => tOrder.indexOf(a.topics[0]) - tOrder.indexOf(b.topics[0]) || newest(a, b),
-               match: (a, b) => score(b) - score(a) || newest(a, b),
+               match: (a, b) => scores.get(b.id) - scores.get(a.id) || newest(a, b),
                shuffle: (a, b) => hashOf(`${B.seed}|${a.id}`) - hashOf(`${B.seed}|${b.id}`) }[B.sort === "match" && !ws.length ? "new" : B.sort];
   return [...list].sort(by);
 }
@@ -193,36 +194,36 @@ function snippet(e) {                                      // (when searching: t
   return `<p class="b-snip">${a > 0 ? "…" : ""}${esc(text.slice(a, b)).replace(re, "<mark>$1</mark>")}${b < text.length ? "…" : ""}</p>`;
 }
 const partMarks = e => e.parts.filter(p => p.marks != null).map(p => `${label(p.label)} ${p.marks}`).join(" · ");
-const metaTags = e => `${unitTag(e.unit)}<span class="tag">${esc(shortTopic(e.topics[0]))}</span>`;
+const metaTags = e => `${unitTag(e.unit)}<span class="tag topic" title="${esc(topicName(e.topics[0]))}">${esc(shortTopic(e.topics[0]))}</span>`;
 const itemClass = e => `b-item${B.picked.has(e.id) ? " picked" : ""}${B.preview === e.id ? " current" : ""}`;
 
-function browseCard(e) {                                   // a result as a card (also the kit's card)
+// a result as a card (also the kit's card): the marks and the star on the picture, the unit and topic a line each (every
+// card the same height)
+function browseCard(e) {
   return `<article class="card ${itemClass(e)}" data-unit="${e.unit}" data-id="${e.id}">
-    ${pickBox(e)}${thumbBox(e)}
+    ${pickBox(e)}<div class="card-media">${thumbBox(e)}<div class="card-corner"><span class="card-marks">${plural(e.marks, "mark")}</span>${starBtn(e)}</div></div>
     <div class="card-body">
-      <div class="card-ref"><a href="#" data-act="b-open" data-id="${e.id}">${esc(shortLabel(e))}</a><span>${e.type === "mcq" ? "Multiple choice" : "Written"}</span><span class="card-marks">${plural(e.marks, "mark")}</span></div>
-      <p class="card-summary">${esc(e.summary_clean)}</p>${snippet(e)}
-      <div class="card-tags">${metaTags(e)}${gradeTag(e)}</div>
+      <div class="card-ref"><a href="#" data-act="b-open" data-id="${e.id}">${esc(shortLabel(e))}</a><span>${e.type === "mcq" ? "Multiple choice" : "Written"}</span></div>${snippet(e)}
+      <div class="card-tags">${metaTags(e)}</div>
     </div>
-    <div class="card-foot">${actions(e)}</div>
+    <div class="card-foot">${btn("Practise", "practice", { kind: "ghost", sm: true, attrs: `data-act="practise-one" data-id="${e.id}"` })}${addBtn(e.id, { sm: true })}</div>
   </article>`;
 }
 const rowHtml = e => `<article class="b-row ${itemClass(e)}" data-unit="${e.unit}" data-id="${e.id}">
     ${pickBox(e)}${thumbBox(e, "b-row-thumb")}
     <div class="b-row-main"><div class="card-ref"><a href="#" data-act="b-open" data-id="${e.id}">${esc(shortLabel(e))}</a><span>${e.type === "mcq" ? "Multiple choice" : `Written · ${plural(leaves(e), "part")}`}</span>
         <span>${plural(e.marks, "mark")}</span>${gradeTag(e)}</div>
-      <p class="card-summary">${esc(e.summary_clean)}</p>${snippet(e)}${e.type === "written" && partMarks(e) ? `<p class="b-parts">${partMarks(e)}</p>` : ""}
+      ${snippet(e)}${e.type === "written" && partMarks(e) ? `<p class="b-parts">${partMarks(e)}</p>` : ""}
       <div class="card-tags">${metaTags(e)}<span class="tag">${esc(KIND_NAMES[e.kind])}</span></div></div>
     <div class="b-row-actions">${actions(e)}</div></article>`;
-const tableHtml = items => `<div class="b-table-wrap"><table class="dtable b-table"><thead><tr>${B.selecting ? `<th class="b-tc"><span class="sr">Select</span></th>` : ""}<th>Question</th><th>Description</th><th class="b-hide-s">Topic</th><th class="b-hide-s">Type</th><th class="num">Marks</th><th class="b-hide-s">Aimed at</th><th><span class="sr">Actions</span></th></tr></thead>
-  <tbody>${items.map(e => `<tr class="${itemClass(e)}" data-id="${e.id}">${B.selecting ? `<td class="b-tc">${pickBox(e)}</td>` : ""}<td class="b-tref"><a href="#" data-act="b-open" data-id="${e.id}">${esc(shortLabel(e))}</a></td>
-    <td class="b-tsum" data-act="b-open" data-id="${e.id}">${esc(e.summary_clean)}</td><td class="b-hide-s">${unitTag(e.unit)} ${esc(shortTopic(e.topics[0]))}</td>
+const tableHtml = items => `<div class="b-table-wrap"><table class="dtable b-table"><thead><tr>${B.selecting ? `<th class="b-tc"><span class="sr">Select</span></th>` : ""}<th>Question</th><th class="b-hide-s">Topic</th><th class="b-hide-s">Type</th><th class="num">Marks</th><th class="b-hide-s">Aimed at</th><th><span class="sr">Actions</span></th></tr></thead>
+  <tbody>${items.map(e => `<tr class="${itemClass(e)}" data-id="${e.id}">${B.selecting ? `<td class="b-tc">${pickBox(e)}</td>` : ""}<td class="b-tref"><a href="#" data-act="b-open" data-id="${e.id}">${esc(shortLabel(e))}</a></td><td class="b-hide-s">${unitTag(e.unit)} ${esc(shortTopic(e.topics[0]))}</td>
     <td class="b-hide-s">${e.type === "mcq" ? "MC" : "Written"}</td><td class="num">${e.marks}</td><td class="b-hide-s">${GRADE_NAMES[gradeOf(e)]}</td><td class="b-tact">${addBtn(e.id, { sm: true })}</td></tr>`).join("")}</tbody></table></div>`;
 function previewItemHtml(e) {                              // a large, readable preview of the question itself
   const full = B.full.has(e.id);
   return `<article class="b-big ${itemClass(e)}" data-unit="${e.unit}" data-id="${e.id}">
     <div class="b-big-head">${pickBox(e)}<div class="b-big-text"><div class="card-ref"><a href="#" data-act="b-open" data-id="${e.id}">${esc(shortLabel(e))}</a><span>${e.type === "mcq" ? "Multiple choice" : "Written"}</span><span>${plural(e.marks, "mark")}</span>${gradeTag(e)}</div>
-      <p class="card-summary">${esc(e.summary_clean)}</p><div class="card-tags">${metaTags(e)}</div></div><div class="b-big-actions">${actions(e)}</div></div>
+      <div class="card-tags">${metaTags(e)}</div></div><div class="b-big-actions">${actions(e)}</div></div>
     <div class="b-big-paper${full ? " full" : ""}"><div class="desk b-desk" data-q="${e.id}"></div>
       <button class="btn sm b-big-more" data-act="b-full" data-id="${e.id}">${icon(full ? "up" : "down")}<span class="lbl">${full ? "Show less" : "Show the whole question"}</span></button></div></article>`;
 }
@@ -270,7 +271,7 @@ function bulkHtml(items) {                                 // the selection's ba
 }
 function modalHtml() {                                     // a question opened over the results, with previous and next
   const e = BY_ID[B.preview], items = results(), i = items.findIndex(x => x.id === e.id);
-  return `<div class="b-pv-head"><div class="b-pv-title"><span class="dim">${esc(longLabel(e))}</span><b>${esc(e.summary_clean)}</b></div>
+  return `<div class="b-pv-head"><div class="b-pv-title"><b>${esc(longLabel(e))}</b></div>
       ${iconbtn("left", "Previous", `data-act="b-step" data-d="-1" ${i > 0 ? "" : "disabled"}`)}${iconbtn("right", "Next", `data-act="b-step" data-d="1" ${i >= 0 && i < items.length - 1 ? "" : "disabled"}`)}${iconbtn("x", "Close", 'data-act="b-close"')}</div>
     <div class="b-pv-tags">${metaTags(e)}<span class="tag">${esc(KIND_NAMES[e.kind])}</span><span class="tag">${plural(e.marks, "mark")}</span>${gradeTag(e)}</div>
     <div class="b-pv-bar">${tabs([["question", "Question"], ["scheme", e.type === "mcq" ? "Answer" : "Marking scheme"]], B.previewTab, "b-tab")}</div>
@@ -294,6 +295,7 @@ function renderBrowse(main) {
   document.body.classList.toggle("sheet-open", B.drawer);
   updateResults(true);
   renderMore();
+  fitSoon();
   if (B.scrollY) { const y = B.scrollY; B.scrollY = 0; requestAnimationFrame(() => window.scrollTo(0, y)); }   // (back from a question's page: the same place)
 }
 function updateResults(head = false) {                     // the results (and their head when needed), the selection bar, the open question
@@ -323,6 +325,20 @@ function updateFilters() {                                  // the sidebar again
   if (focus && $(`#${focus}`, slot)) { const f = $(`#${focus}`, slot); f.focus(); try { f.setSelectionRange(caret, caret); } catch {} }
 }
 function update() { B.pageNo = 0; updateFilters(); updateResults(); renderMore(); }
+// The sidebar ends at the bottom of the screen wherever it is: lower down under the page's title before it sticks,
+// under the bar once it has; it scrolls inside that. (The narrow sites' sheet has its own height.)
+let fitting = false;
+function fitSidebar() {
+  fitting = false;
+  const root = $("#b-root");
+  if (!root) return;
+  const gap = parseFloat(getComputedStyle(root).getPropertyValue("--gap")), bar = $("#navbar");
+  const stuck = (bar.classList.contains("nb-hidden") ? 0 : bar.offsetHeight) + gap;
+  root.style.setProperty("--side-max", `${Math.round(innerHeight - Math.max(root.getBoundingClientRect().top, stuck) - gap)}px`);
+}
+const fitSoon = () => { if (!fitting) { fitting = true; requestAnimationFrame(fitSidebar); } };   // (after the bar has hidden or shown)
+addEventListener("scroll", fitSoon, { passive: true });
+addEventListener("resize", fitSoon);
 
 function fillDesks(root) {                                 // question and scheme drawings in previews, loaded as needed
   for (const desk of $$(".b-desk:not(.filled)", root)) {

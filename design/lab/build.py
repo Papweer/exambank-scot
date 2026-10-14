@@ -35,7 +35,7 @@ COMMANDS = [                                              # command words that a
     ("draw", "Sketch or draw", r"\b(Sketch|Draw|Plot)\b|\bComplete the (diagram|sketch|graph)|\bAdd a line|\bMark on\b"),
     ("compare", "Compare", r"\bCompare\b"),
 ]
-INDEX_KEYS = ["id", "source", "type", "marks", "unit", "topics", "kind", "difficulty", "in_spec", "summary_clean", "formulas", "answer", "parts"]
+INDEX_KEYS = ["id", "source", "type", "marks", "unit", "topics", "kind", "difficulty", "in_spec", "formulas", "answer", "parts"]
 
 
 def bundle_core():

@@ -36,9 +36,9 @@ the converted dataset. This is where to find what that work needs.
   difficulty, marks, years; chips, and a bar with two handles for marks and years) and an All filters window with
   every one (fixed columns by group, each filter on a grey panel, the relationships typeset along the bottom), counts,
   the search above the results as cards (a list, a table and large previews on a switch) with the whole question as
-  each picture, a question opening over the results, Add on each result and a Select mode, pages, off-course
-  questions hidden until asked for, the filters in use as chips. Nothing on Browse is open now (`options.json` is
-  empty). What the designs need from the bank's metadata is in `docs/metadata_needed.md`. The pages not yet
+  each picture (the marks and a star on its corner; no description of the question anywhere on the site), a
+  question opening over the results, Add on each result and a Select mode, pages, off-course questions hidden until
+  asked for, the filters in use as chips. Nothing on Browse is open now (`options.json` is empty). What the designs need from the bank's metadata is in `docs/metadata_needed.md`. The pages not yet
   designed are placeholders.
 - **No variants** (the user, 2026-10-14): the site has no families of near-identical questions (no grouping, versions
   filter or "other versions"); `families.json` and the index's `family` can go from the export when the site is built.

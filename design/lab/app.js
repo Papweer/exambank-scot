@@ -300,7 +300,7 @@ function renderQuestion(main, id) {
   const partsBody = `<table class="dtable"><thead><tr><th>Part</th><th>Topic</th><th class="num">Marks</th></tr></thead><tbody>
       ${parts.map(p => `<tr><td>${label(p.label)}</td><td>${esc(shortTopic(p.meta?.topic || "") || "—")}</td><td class="num">${p.marks}</td></tr>`).join("")}</tbody>
       <tfoot><tr><td colspan="2">Total</td><td class="num">${q.marks}</td></tr></tfoot></table>`;
-  main.innerHTML = `${pagehead(longLabel(e), esc(e.summary_clean), actions, { crumb: ["browse", "Browse"] })}
+  main.innerHTML = `${pagehead(longLabel(e), `${esc(T.units[e.unit])} · ${esc(topicName(e.topics[0]))}`, actions, { crumb: ["browse", "Browse"] })}
     <div class="layout side-right">
       <section class="qmain">
         <div class="qbar">${tabs([["question", "Question"], ["scheme", q.type === "mcq" ? "Answer" : "Marking scheme"]], tab, "tab")}
@@ -434,7 +434,7 @@ function renderBuild(main) {
     const e = BY_ID[id];
     return `<div class="crow" data-act="select" data-i="${k}" aria-current="${state.selected === k}">
       <span class="grip" aria-hidden="true">${icon("grip")}</span><span class="cnum">${k + 1}</span>
-      <span class="ctext"><b>${esc(shortLabel(e))}</b><span>${esc(e.summary_clean)}</span></span><span class="cmarks">${e.marks}</span>
+      <span class="ctext"><b>${esc(shortLabel(e))}</b><span>${esc(shortTopic(e.topics[0]))}</span></span><span class="cmarks">${e.marks}</span>
       <span class="cmove">${iconbtn("up", "Move up", `data-act="move" data-i="${k}" data-d="-1" ${k === 0 || k === mcq.length ? "disabled" : ""}`)}${iconbtn("down", "Move down", `data-act="move" data-i="${k}" data-d="1" ${k === all.length - 1 || k === mcq.length - 1 ? "disabled" : ""}`)}${iconbtn("trash", "Remove", `data-act="remove" data-id="${id}"`)}</span></div>`;
   };
   const contents = `${mcq.length ? `<h3 class="fgroup-title split">Section 1 <span>${mcq.length} marks</span></h3>${mcq.map((id, k) => row(id, k)).join("")}` : ""}

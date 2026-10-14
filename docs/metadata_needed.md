@@ -38,3 +38,6 @@ an entry when the export carries it.
 - **Nothing for the filters dropped in round 3d:** Used before, Your practice, Place in the paper, Data sheet,
   Reading, Number of parts, Context, Kind of drawing, Contains, Maths needed.
 - **No variants:** `families.json` and the index's `family` go from the export (`docs/website_start.md`).
+- **No descriptions** (the user, 2026-10-14): the site shows no question's description anywhere, so `summary` and
+  `summary_clean` go from the index and the question's `meta` (`tools/export_site.py`); the catalogue can keep them
+  for classification. Search runs on the question's own words (`search.json`), its topics and relationships.
