@@ -14,7 +14,8 @@ content stream), n (the glyph's order on the page).
 A drawing: k ("h" or "v" for a straight horizontal or vertical rule or thin box, "shape" otherwise), r (box), fill,
 stroke (colours or None), w (line width), items (["l", x0, y0, x1, y1], ["re", x0, y0, x1, y1], ["c", 8 numbers],
 ["qu", 8 numbers]), sq, dash (1 when its stroke is dashed).
-A picture: r (box), xref, digest, px ([width, height] in pixels).
+A picture: r (box), xref, digest, px ([width, height] in pixels), sq (where it is painted, as glyphs' and drawings'),
+mask (1 when it has transparency).
 Coordinates are PDF points rounded to 0.01.
 """
 import bisect, functools, gzip, hashlib, json, os, pickle
@@ -24,7 +25,7 @@ from common import COURSE_DIR, pdf_path
 from converter import names
 from converter.symbols import symbol_char, is_symbol_font, is_unnamed, dingbat_char
 
-VERSION = 8
+VERSION = 9
 CACHE_DIR = os.path.join(COURSE_DIR, "cache", "convert", "pages")
 RULE = 2.5        # a box thinner than this is a rule
 STRAIGHT = 0.6    # a line whose ends differ by less than this in x (or y) is vertical (or horizontal)
@@ -191,13 +192,20 @@ def _drawings(page):
 
 
 def _pictures(page):
+    painted = {}                                          # when each is painted: by its box, in painting order
+    for k, (kind, r) in enumerate(page.get_bboxlog()):
+        if kind == "fill-image":
+            painted.setdefault(tuple(round(v) for v in r), []).append(k)
     out = []
     for im in page.get_image_info(xrefs=True, hashes=True):
         b = im["bbox"]
         dg = im.get("digest")
+        seen = painted.get(tuple(round(v) for v in b))
+        sq = seen.pop(0) if seen else None
         out.append({"r": [r2(v) for v in b], "xref": im.get("xref", 0),
                     "digest": dg.hex() if isinstance(dg, (bytes, bytearray)) else (dg or ""),
-                    "px": [im.get("width", 0), im.get("height", 0)]})
+                    "px": [im.get("width", 0), im.get("height", 0)],
+                    **({"sq": sq} if sq is not None else {}), **({"mask": 1} if im.get("has-mask") else {})})
     return out
 
 

@@ -7,7 +7,8 @@ Furniture: barcodes, the footer (page numbers, "[Turn over", paper codes), heade
 paper's "MARKS", "DO NOT WRITE IN THIS MARGIN", a marking table's column titles with their second lines, "Max" over
 "mark", and the shading and rules of their header), fixed phrases ("Space for working and answer",
 "(continued)" with its repeated number, "[BLANK PAGE]", "[END OF …]"), text and drawings repeated at the same place on
-three or more pages, white text on white paper (hidden text left in the file), and the totals.
+three or more pages, white text on white paper and text an opaque picture is painted over (hidden text left in the
+file), and the totals.
 """
 import re
 from collections import Counter, defaultdict
@@ -147,11 +148,14 @@ def furniture(src):
                     for g in w:
                         mark[g["n"]] = "total"
         fills = [d["r"] for d in pg["drawings"] if d["fill"]] + [im["r"] for im in pg["pictures"]]
-        for g in pg["glyphs"]:                        # white text on white paper (hidden text left in the file)
-            if g["col"] == "#ffffff":
-                cx, cy = (g["bb"][0] + g["bb"][2]) / 2, (g["bb"][1] + g["bb"][3]) / 2
+        covers = [(im["r"], im["sq"]) for im in pg["pictures"] if "sq" in im and not im.get("mask")]
+        for g in pg["glyphs"]:                        # white text on white paper, and text a picture is painted
+            cx, cy = (g["bb"][0] + g["bb"][2]) / 2, (g["bb"][1] + g["bb"][3]) / 2       # over (hidden text left
+            if g["col"] == "#ffffff":                                                    # in the file)
                 if not any(r[0] <= cx <= r[2] and r[1] <= cy <= r[3] for r in fills):
                     mark[g["n"]] = "hidden"
+            elif any(r[0] <= cx <= r[2] and r[1] <= cy <= r[3] and sq > g["sq"] for r, sq in covers):
+                mark[g["n"]] = "hidden"
         bands = _header_bands(header_rows, [d["r"] for d in pg["drawings"] if d["fill"] and d["fill"] != "#ffffff"])
         for row in later:
             b = lines.box(row)
