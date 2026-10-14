@@ -19,10 +19,27 @@ Problems found and left for later, so they are not forgotten. Remove an entry wh
 
 ## Converter
 
+- **Long arrows with a label over them read as a short arrow (4 formulas).** Symbol draws a long arrow as shaft
+  pieces ("⎯", or "¾" in a font not named Symbol: read as "⎯" since 2026-10-14) up to a head, with the decay's α or β
+  set over it at full size; the label is a formula of its own on the line above and the shaft pieces are dropped, so
+  the arrow comes out short and the label no longer stands over it (2022 P1 Q13, 2020 P1 Q16; 2016 P1 Q10 is right by
+  the model's answer). A fix: a construct for a run of "⎯" ending in an arrowhead with what stands over and under it,
+  written \xrightarrow[under]{over}; MathJax draws the stretched arrow in pieces ("⟶", or "←" and "→") and sets the
+  labels at script size, so the maths check needs the arrow's pieces as one character.
+- **A fraction whose denominator is a drawn root is read in pieces (1 formula).** The bar's denominator is looked for
+  within 1.5 em under it; a tall root drawn as line art starts lower, so "t′ = t/√(1 − (v/c)²)" is read as "t′ =",
+  "t" and the root, with the bar drawn as a figure of its own (2019 scheme Q7 (c)(ii)). It looks as printed. A fix:
+  a fraction takes a construct (a root, a tall bracket) standing under its bar as its denominator.
+- **A word between two text parts with a brace drawn among them overlaps the brace (1 text).** "maximum - {constructive
+  interference…" is one text with the brace drawn between "-" and the list (old 2007 scheme Q28 (a)): re-set wider, the
+  "-" reaches the brace (the overlap check reports it). A fix: a line's chunk is cut where a drawn stroke as tall as the
+  line crosses it between two glyphs.
 - **Labels the papers print in the Symbol font come out in Trebuchet.** `sqa-font` has one glyph per character, and
   for + and _ the Trebuchet one wins (the papers print them in Trebuchet more often in text). A figure label set in
-  Symbol ("+" and "−" by a cell's terminals, 2026 P2 Q6 and Q12) is therefore heavier than printed (word scores
-  0.66-0.91). A fix would give such runs Symbol's glyphs through a stylistic set, measured by the layout model too.
+  Symbol ("+" and "−" by a cell's terminals, 2026 P2 Q6 and Q12; "=" and "+" in text) is therefore heavier than
+  printed and sits up to 0.2 em higher. The user's review found these correct, and the comparison judges a word of
+  symbols alone by its place (2026-10-14). A fix would give such runs Symbol's glyphs through a stylistic set,
+  measured by the layout model too.
 - **An old scheme's repeated page heading is kept as text.** "2008 Physics – Higher" at the top of a scheme's later
   pages appears in the converted piece (the column headings beside it are removed).
 - **An exponent after a closing bracket sits lower than printed.** MathType raises it to the bracket's top ("(…)²"),
@@ -41,10 +58,12 @@ Problems found and left for later, so they are not forgotten. Remove an entry wh
   glyph.) Detected: the structure check reports the figure file's check (`"kept"`: other objects' lines left in it;
   `"lost"`: its own drawings removed with them). A fix would leave such paths out of the SVG itself (matched by their
   boxes).
-- **Texts far from a figure taken as its labels (27 figures).** A figure's band runs up and down to the nearest body
-  text, and any text in it that is not body text becomes a label, up to 120 pt from the figure's drawings. Beyond
-  40 pt (`LABEL_FAR`) that catches stem sentences ("Switch S is closed.", old 2008 P1 Q24; revised 2012 P1 Q29,
-  2013 P1 Q30, old 2014 P1 Q26), multiple-choice values set in a column beside a circuit (revised 2013 P1 Q17's
+- **Texts far from a figure taken as its labels.** A figure's band runs up and down to the nearest body text, and any
+  text in it that is not body text becomes a label, up to 120 pt from the figure's drawings. A text that reads as a
+  sentence (four words or more ending as a sentence ends, or six or more starting with a capital) is body text since
+  2026-10-14, which keeps stem sentences out (old 2014 P1 Q26's "The battery has an e.m.f. of 9·0 V…"); a label of
+  five words or more is flagged for review. Beyond 40 pt (`LABEL_FAR`) the band still catches multiple-choice values
+  set in a column beside a circuit (revised 2013 P1 Q17's
   "0 V" … "12 V", 2014 P1 Q16's "12 Ω" … "180 Ω") and scheme working (old 2007 P1 Q22 (d), 2011 P1 Q22 (b), 2012
   P1 Q27 (b)(ii), revised 2014 P1 Q30 (a)(iii)'s "I = 480 A" and "(1)"); it also takes genuine labels set a little
   apart ("not to scale", axis titles beside their tick numbers, "gamma source"), so distance alone cannot decide.
