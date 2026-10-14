@@ -244,13 +244,16 @@ async function show() {
   const order = ["stem", ...(data.parts || []).map(p => p.label)];        // the question's order (the export sorts keys)
   const rank = k => { const i = order.indexOf(k); return i < 0 ? order.length : i; };
   const els = {};
+  const left = Math.min(0, ...Object.values(pieces || {}).map(p => p.x0 || 0));   // (the pieces' number edges in line)
   for (const [name, piece] of Object.entries(pieces || {}).sort((a, b) => rank(a[0]) - rank(b[0]) || (a[0] < b[0] ? -1 : 1))) {
     const el = renderPiece(piece, style, { fill: true, base });
     els[name] = el;
-    el.style.width = `${Math.ceil(piece.w)}px`;
+    const x0 = Math.min(0, piece.x0 || 0);
+    el.style.width = `${Math.ceil(piece.w - x0)}px`;
     el.style.height = `${Math.ceil(piece.h)}px`;
+    el.style.marginLeft = `${x0 - left}px`;
     stack.appendChild(el);
-    w = Math.max(w, piece.w); h += piece.h + 6;
+    w = Math.max(w, piece.w - left); h += piece.h + 6;
   }
   if (!stack.children.length) { c.innerHTML = `<p class="note">Nothing on this side.</p>`; return; }
   markTodo(it, els);
@@ -272,7 +275,7 @@ function mark(el, b, title) {
   const px = Math.max(1, (MARK_MIN - b[2] + b[0]) / 2), py = Math.max(1, (MARK_MIN - b[3] + b[1]) / 2);
   Object.assign(m.style, { left: `${b[0] - px}px`, top: `${b[1] - py}px`, width: `${b[2] - b[0] + 2 * px}px`, height: `${b[3] - b[1] + 2 * py}px` });
   m.title = title;
-  el.appendChild(m);
+  (el.frame || el).appendChild(m);                      // (a piece's objects: in its frame, x = 0 its number edge)
 }
 
 // where each reason the side is still to look at is drawn (review.todo's marks: a line the layout check measured

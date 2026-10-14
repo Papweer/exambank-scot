@@ -36,9 +36,9 @@ def images(spec):
 
 def question_png(qid, side, mark=None, scale=2):
     """the whole original of a question (side "paper") or its marking (side "ms"), cropped exactly as the converted
-    question is framed: each piece's frame (its source regions at the frame's origin and width, from the development
-    export) rendered, the pieces stacked in the question's order with a gap of GAP pt as the review page stacks the
-    converted ones; the formula at `mark` (page, [x0, y0, x1, y1]) outlined -> (PNG bytes, the outline's top in px or
+    question is framed: each piece's frame (its source regions from the frame's left edge, x0, to its width, from the
+    development export) rendered, the pieces stacked in the question's order with a gap of GAP pt and their number
+    edges in line, as the review page stacks the converted ones; the formula at `mark` (page, [x0, y0, x1, y1]) outlined -> (PNG bytes, the outline's top in px or
     None); None when the question has no such side"""
     import numpy as np
     path = os.path.join(REVIEW_DIR, "site", "q", f"{qid}.json")
@@ -51,16 +51,18 @@ def question_png(qid, side, mark=None, scale=2):
     order = ["stem"] + [p["label"] for p in q.get("parts", [])]
     rank = lambda k: (order.index(k) if k in order else len(order), k)
     docs, parts, mark_y, y = {}, [], None, 0
+    left = min([0.0] + [p.get("x0", 0.0) for p in pieces.values()])     # (the pieces' number edges in line)
     for key in sorted(pieces, key=rank):
         piece = pieces[key]
-        W, H = int(np.ceil(piece["w"])) * scale, int(np.ceil(piece["h"])) * scale
+        x0 = min(0.0, piece.get("x0", 0.0))                           # (its frame's left edge: content printed left
+        W, H = int(np.ceil(piece["w"] - x0)) * scale, int(np.ceil(piece["h"])) * scale   # of the number edge)
         canvas = np.full((H, W, 3), 255, np.uint8)
         srcs = piece["source"]
         for k, s in enumerate(srcs):
             top, bottom = s["dy"], (srcs[k + 1]["dy"] if k + 1 < len(srcs) else piece["h"])
             doc = docs.setdefault(s["doc"], pymupdf.open(pdf_path(s["doc"])))
             page = doc[s["page"]]
-            clip = pymupdf.Rect(s["at"][0], s["at"][1], s["at"][0] + piece["w"], s["at"][1] + bottom - top)
+            clip = pymupdf.Rect(s["at"][0] + x0, s["at"][1], s["at"][0] + piece["w"], s["at"][1] + bottom - top)
             if mark is not None and mark[0] == s["page"] and pymupdf.Rect(mark[1]).intersects(clip):
                 shape = page.new_shape()
                 shape.draw_rect(pymupdf.Rect(mark[1]) + (-2.5, -2.5, 2.5, 2.5))
@@ -73,13 +75,13 @@ def question_png(qid, side, mark=None, scale=2):
             h, w = min(a.shape[0], H - y0), min(a.shape[1], W)
             if h > 0:
                 canvas[y0:y0 + h, :w] = a[:h, :w]
-        parts.append(canvas)
+        parts.append((canvas, int(round((x0 - left) * scale))))
         y += H + GAP * scale
-    w = max(a.shape[1] for a in parts)
-    out = np.full((sum(a.shape[0] for a in parts) + GAP * scale * (len(parts) - 1), w, 3), 255, np.uint8)
+    w = max(off + a.shape[1] for a, off in parts)
+    out = np.full((sum(a.shape[0] for a, _ in parts) + GAP * scale * (len(parts) - 1), w, 3), 255, np.uint8)
     y = 0
-    for a in parts:
-        out[y:y + a.shape[0], :a.shape[1]] = a
+    for a, off in parts:
+        out[y:y + a.shape[0], off:off + a.shape[1]] = a
         y += a.shape[0] + GAP * scale
     return pymupdf.Pixmap(pymupdf.csRGB, w, out.shape[0], out.tobytes(), 0).tobytes("png"), mark_y
 

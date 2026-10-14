@@ -174,11 +174,20 @@ function renderObject(obj, style, opts) {
   return el;
 }
 
+// A piece drawn from its frame's left edge: x0 (0 or less) where something is printed left of the number edge (x = 0:
+// a figure's labels in the margin, a two-digit number); its objects go in `el.frame`, a layer whose origin is x = 0.
 export function renderPiece(piece, style, opts = {}) {
   const el = document.createElement("div");
   el.className = "piece";
-  Object.assign(el.style, { position: "relative", width: `${piece.w}px`, height: `${piece.h}px` });
-  for (const obj of piece.objects) el.appendChild(renderObject(obj, style, opts));
+  const x0 = Math.min(0, piece.x0 || 0);
+  Object.assign(el.style, { position: "relative", width: `${piece.w - x0}px`, height: `${piece.h}px` });
+  el.frame = el;
+  if (x0) {
+    el.frame = document.createElement("div");        // (no z-index: no layer of its own, as a group)
+    Object.assign(el.frame.style, { position: "absolute", left: `${-x0}px`, top: "0" });
+    el.appendChild(el.frame);
+  }
+  for (const obj of piece.objects) el.frame.appendChild(renderObject(obj, style, opts));
   // drawings under everything else (the papers print text over a figure's white shapes): text, slots and rules a layer
   // up; groups, tables and cells get no z-index, so they make no layer of their own and their contents share this one
   for (const child of el.querySelectorAll(".text, .slot, .rules")) child.style.zIndex = "1";

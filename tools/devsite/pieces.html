@@ -40,7 +40,8 @@ for (const id of ids) {
       block.innerHTML = `<h2>${id} ${side} ${name}</h2>`;
       const el = renderPiece(piece, style, { fill: true, base: `/courses/${course}/review/site/` });
       el.id = `p--${id}--${side}--${name}`;
-      el.style.width = `${Math.ceil(piece.w)}px`;      // whole pixels, so every piece starts on the pixel grid
+      el.style.width = `${Math.ceil(piece.w - Math.min(0, piece.x0 || 0))}px`;   // whole pixels, so every piece starts
+                                                                                // on the pixel grid
       el.style.height = `${Math.ceil(piece.h)}px`;
       block.appendChild(el);
       document.body.appendChild(block);

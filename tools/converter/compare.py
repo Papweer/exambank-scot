@@ -91,10 +91,11 @@ def _gray(pix):
 
 
 def original(q, side, key, lines_only=False):
-    """the piece's original as a grey image of its frame (w x h at SCALE), furniture and the outside painted white
-    (lines_only: its text removed, the drawings and pictures alone)"""
+    """the piece's original as a grey image of its frame (from its left edge, x0, to w, by h, at SCALE), furniture and
+    the outside painted white (lines_only: its text removed, the drawings and pictures alone)"""
     piece = (q["pieces"] if side == "paper" else q["ms"])[key]
-    W, H = int(np.ceil(piece["w"] * SCALE)), int(np.ceil(piece["h"] * SCALE))
+    x0 = min(0.0, piece.get("x0", 0.0))
+    W, H = int(np.ceil((piece["w"] - x0) * SCALE)), int(np.ceil(piece["h"] * SCALE))
     img = np.full((H, W), 255.0)
     srcs = piece["source"]
     for k, s in enumerate(srcs):
@@ -109,7 +110,7 @@ def original(q, side, key, lines_only=False):
         fx, fy = s["at"]
         top = s["dy"]
         bottom = srcs[k + 1]["dy"] if k + 1 < len(srcs) else piece["h"]
-        clip = pymupdf.Rect(fx, fy, fx + piece["w"], fy + bottom - top)
+        clip = pymupdf.Rect(fx + x0, fy, fx + piece["w"], fy + bottom - top)
         shape = page.new_shape()                           # paint out the furniture and what lies outside the region
         fu = furniture(s["doc"])[s["page"]]
         pg = pages(s["doc"])[s["page"]]
@@ -476,5 +477,17 @@ def question(qid, renders):
         pymupdf.Pixmap(pymupdf.csGRAY, img_o.shape[1], img_o.shape[0], img_o.astype(np.uint8).tobytes(),
                        0).save(os.path.join(CMP_DIR, "orig", f"{qid}--paper--{name}.png"))
         lines_o = original(q, "paper", name, lines_only=True)
-        rep["pieces"][f"paper/{name}"] = compare_piece(_load_png(f), img_o, piece, q["style"], lines_o)
-    return rep
+        x0 = min(0.0, piece.get("x0", 0.0))                # (the images start at the frame's left edge: compared
+        framed = {**piece, "objects": [{**o, "x": o["x"] - x0} for o in piece["objects"]]}   # there, reported in
+        rep["pieces"][f"paper/{name}"] = _moved(compare_piece(_load_png(f), img_o, framed, q["style"], lines_o), x0)
+    return rep                                                                             # the piece's frame)
+
+
+def _moved(objs, dx):
+    """an object report's boxes moved dx across"""
+    for o in objs:
+        for item in o["words"] + o["formulas"]:
+            for k in ("box", "box_o"):
+                if k in item:
+                    item[k] = [round(item[k][0] + dx, 2), item[k][1], round(item[k][2] + dx, 2), item[k][3]]
+    return objs

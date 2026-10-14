@@ -9,7 +9,9 @@
   strokes(drawing) -> its boxes, one per run of joined path items
 
 Frames: a piece's x = 0 is the document's question-number edge (marking pieces: the marking table's left rule), its
-y = 0 the top of its first object's box; `w` runs to the column's right edge (the table's right rule). A second
+y = 0 the top of its first object's box; `w` runs to the column's right edge (the table's right rule); `x0` (negative,
+where it has one) is its left edge when something is printed left of the number edge (a figure's labels in the margin,
+a two-digit number). A second
 region (a page break) is stacked under the first one paragraph step lower; its offset is the source's `dy`, and each
 source keeps `at`, the page point its frame origin sits on, so the original can be shown and compared.
 Object ids run o1, o2… in reading order over the pieces in order. Each extracted object keeps `from`, its box in the
@@ -443,9 +445,17 @@ def question(qid, resetting=True, sp=None, secs=None):
 
 
 def re_set(q):
-    """the question re-set (reset.py), in place: the documents not in Trebuchet 2010"""
+    """the question re-set (reset.py), in place: the documents not in Trebuchet 2010; then each question piece's frame
+    widened to hold what is printed left of its number edge (`x0`)"""
     q["_reset"] = {side: reset.reset(q, side) for side in ("paper", "ms")}
+    for piece in q["pieces"].values():
+        x0 = min((o["x"] for o in piece["objects"]), default=0.0)
+        if x0 < -X0_MIN:
+            piece["x0"] = R(x0)
     return q
+
+
+X0_MIN = 0.1         # pt: a piece's frame reaches left of its number edge (x0) only for content further left than this
 
 
 def objects(piece):
