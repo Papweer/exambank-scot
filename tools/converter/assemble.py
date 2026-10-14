@@ -127,6 +127,15 @@ def _frame(side, src, region, objs):
     return fx, fy, max(right, widest) - fx                 # never narrower than what it holds (Paper 1's wider column)
 
 
+OUT = 3.0            # pt: an object reaching further than this past its region's edge is cut by the crop
+
+
+def _outside(o, rect):
+    """an object (page coordinates) reaching past its region"""
+    x1 = o.get("_x1", o["x"] + o.get("w", 0.0))
+    return o["y"] < rect[1] - OUT or o["y"] + o["_h"] > rect[3] + OUT or o["x"] < rect[0] - OUT or x1 > rect[2] + OUT
+
+
 MARKS_COL = 50.0        # pt: a table column no wider than this, holding only whole numbers, is the marks column
 
 
@@ -368,6 +377,9 @@ def _piece(side, src, piece, items, secs, sls, style, numbering, qnum=None, mcq=
             for key in ("_sec", "_x1", "_lines", "_wide", "_page_box", "_draw"):
                 if not (o["t"] == "group" and key == "_draw"):
                     o.pop(key, None)
+        for o in objs:                                 # what reaches past the region: its crop cuts it (the structure
+            if _outside(o, rect):                     # check reports it)
+                o["_out"] = True
         fx, fy, fw = _frame(side, src, region, objs)
         dy = 0.0 if rno == 0 else R(bottom + style["ps"] + style["lf"] * style["size"] - style["size"])
         w = fw if w is None else w

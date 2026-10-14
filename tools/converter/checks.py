@@ -365,6 +365,9 @@ def structure(spec, q=None):
                     bad.append({"side": side, "piece": name,
                                 "why": f"drawings in {side} {name}: {len(d['twice'])} assigned twice"})
             for o, _, _ in assemble.objects(piece):
+                if o.get("_out"):
+                    bad.append({"side": side, "piece": name, "ids": [o["id"]],
+                                "why": f"crop: {side} {name} {o['id']} reaches past its region (the crop cuts it)"})
                 if o["t"] == "group" and o.get("role") == "figure":
                     _, check = drawings_mod.figure_file(o)     # (the file exported)
                     if not check["ok"]:
