@@ -21,19 +21,20 @@ const UNIT_SHORT = { ODU: "Dynamic Universe", PW: "Particles & Waves", ELEC: "El
 const KIND_NAMES = { recall: "Recall", formula: "Use a relationship", graph: "Graph", calculation: "Calculation",
                      explanation: "Explanation", experimental: "Experimental", open: "Open-ended" };
 const SERIES = ["current", "cfe", "revised", "old"];
-const SERIES_SHORT = { current: "Higher 2019–", cfe: "CfE 2015–18", revised: "Revised", old: "Old Higher" };
+const SERIES_SHORT = { current: "H 2019–", cfe: "CfE H 2015–18", revised: "Revised H", old: "Old H" };
 const DIFF_NAMES = { 1: "Straightforward", 2: "Standard", 3: "Demanding" };
 const PAGES = [["browse", "Browse", "Browse"], ["practice", "Practice", "Practice"], ["build", "Paper builder", "Paper"],
-               ["papers", "Saved papers", "Saved"], ["mine", "My questions", "Mine"]];
+               ["papers", "Saved papers", "Saved"], ["mine", "My questions", "Mine"], ["library", "My library", "Library"]];
 const PAGE_NOTES = { browse: "Find questions by topic, type and paper", practice: "Work through questions, then check the scheme",
-                     build: "Put questions together into a paper", papers: "Papers kept in this browser", mine: "Questions you have edited" };
+                     build: "Put questions together into a paper", papers: "Papers kept in this browser", mine: "Questions you have edited",
+                     library: "Your saved papers and your own questions" };
 const SAVED = [["Class test: waves and electricity", 6, 34, "14 Oct"], ["Prelim practice, Paper 1", 25, 25, "9 Oct"],
                ["Our Dynamic Universe homework", 4, 21, "2 Oct"], ["Uncertainties starter", 3, 7, "28 Sep"]];
 
 const AXES = OPTIONS.axes;
 const PRESETS = OPTIONS.presets;
 const STORE = "qb-nav-lab";
-const LEVELS = [["n5", "National 5", "N5"], ["higher", "Higher", "Higher"], ["ah", "Advanced Higher", "AH"]];
+const LEVELS = [["n5", "National 5", "N5"], ["higher", "Higher", "H"], ["ah", "Advanced Higher", "AH"]];   // (the short forms wherever space is short)
 // The course catalogue a full site might carry (illustrative; only Higher Physics has questions): curriculum areas,
 // each with groups of subjects, and the subjects a level does not offer.
 const CATALOGUE = [
@@ -62,12 +63,17 @@ const ALL_SUBJECTS = CATALOGUE.flatMap(([, groups]) => groups.flatMap(([, ss]) =
 const offered = (s, lv) => !NOT_OFFERED[lv].includes(s);
 const SUBJECTS = Object.fromEntries(LEVELS.map(([id]) => [id, ALL_SUBJECTS.filter(s => offered(s, id))]));
 const areaOf = s => CATALOGUE.find(([, groups]) => groups.some(([, ss]) => ss.includes(s)))[0];
-const GROUPS = { questions: ["Questions", ["browse", "practice", "mine"]], papers: ["Papers", ["build", "papers"]], more: ["More", ["papers", "mine"]] };
+function groups() {                                      // (the menus the Page links and Saved options make)
+  const sep = state.nav.saved === "separate";
+  return { questions: ["Questions", ["browse", "practice", ...(sep ? ["mine"] : [])]], papers: ["Papers", ["build", sep ? "papers" : "library"]],
+           more: ["More", sep ? ["papers", "mine"] : ["library"]], library: ["My library", ["papers", "mine"]] };
+}
 const MODES = [[1024, "desktop"], [720, "tablet"], [0, "phone"]];  // (by the bar's width)
 
 const state = {
   page: "browse", arg: null, nav: { ...PRESETS[0].values }, optsOpen: false, mode: "desktop",
-  course: { level: "higher", subject: "Physics" }, recent: [], starred: new Set(["Physics"]), cpLevel: null, cpQuery: "", cpArea: null, popAnchor: null,
+  course: { level: "higher", subject: "Physics" }, recent: [], starred: new Set(["Physics"]), cpLevel: null, cpQuery: "", cpArea: null, cpStarEdit: false,
+  popAnchor: null, libTab: "papers",
   optsW: 340,
   zoom: 1, tab: "question", view: "grid", sort: "new",
   filters: { units: new Set(), type: "", kinds: new Set(), diff: new Set(), series: new Set(), q: "" },
@@ -132,6 +138,7 @@ const ICONS = {
   wave: '<path d="M2.5 12c1.6-5 3.2-5 4.8 0s3.2 5 4.8 0 3.2-5 4.8 0 2.4 3.6 4.6 2"/>',
   star: '<path d="m12 3.6 2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/>',
   starfill: '<path fill="currentColor" d="m12 3.6 2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/>',
+  library: '<path d="M5 4.5h3.5v15H5zM10.25 4.5h3.5v15h-3.5z"/><path d="m15.4 5.6 3.3-.9 3.1 14.4-3.3.9z"/>',
   settings: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5v.2a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1h.2a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
   help: '<circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.4 2.4c-.6.3-1 .8-1 1.5v.5M12 16.8v.4"/>',
   info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.4"/>',
@@ -271,20 +278,26 @@ const hasQuestions = c => c.level === "higher" && c.subject === "Physics";
 const pageLabel = p => PAGES.find(x => x[0] === p) || [p, "Kit", "Kit"];
 const count = () => `<b class="badge paper-count">${state.basket.length}</b>`;
 const brand = (nameShown = true) => `<a class="brand" href="#" data-go="browse" aria-label="Question bank, home"><span class="brand-mark">${icon("wave")}</span>${nameShown ? `<span class="brand-name">Question bank</span>` : ""}</a>`;
-const navPages = () => PAGES.map(p => p[0]).filter(p => !(state.nav.paper !== "item" && p === "build"));   // (the paper may have its own button)
+const allPages = () => ["browse", "practice", "build", ...(state.nav.saved === "separate" ? ["papers", "mine"] : ["library"])];
+const navPages = () => allPages().filter(p => !(state.nav.paper !== "item" && p === "build"));   // (the paper may have its own button)
+const LIB = ["library", "papers", "mine"];
 const currentPageName = () => pageLabel(state.page === "question" ? "browse" : state.page)[1];
-const link = (p, short = state.mode === "tablet" && state.nav.tablet === "short") => { const [, l, s] = pageLabel(p);
+const link = (p, short = state.mode === "tablet" && state.nav.tablet === "short", menus = true) => {
+  if (p === "library" && menus && state.nav.saved === "menu") return groupBtn("library");
+  const [, l, s] = pageLabel(p);
   return `<a class="nb-link" href="#" data-go="${p}" title="${l}">${icon(p)}<span class="lbl">${short ? s : l}</span>${p === "build" ? count() : ""}</a>`; };
+function groupPages(g) { const [, pages] = groups()[g]; return g === "library" ? pages : pages.filter(p => navPages().includes(p)); }
 function groupBtn(g) {
-  const pages = GROUPS[g][1].filter(p => navPages().includes(p));
+  const pages = groupPages(g), short = state.mode === "tablet" && state.nav.tablet === "short";
   if (pages.length === 1) return link(pages[0]);
-  return `<button class="nb-link nb-group" data-act="nav-group" data-v="${g}" data-pages="${pages.join(" ")}" aria-haspopup="true" aria-expanded="false">${icon(g === "more" ? "more" : g === "questions" ? "browse" : "papers")}<span class="lbl">${GROUPS[g][0]}</span>${icon("down", "chev")}</button>`;
+  const name = g === "library" && short ? "Library" : groups()[g][0];
+  return `<button class="nb-link nb-group" data-act="nav-group" data-v="${g}" data-pages="${pages.join(" ")}${pages.some(p => LIB.includes(p)) ? " library" : ""}" aria-haspopup="true" aria-expanded="false">${icon({ more: "more", questions: "browse", papers: "papers", library: "library" }[g])}<span class="lbl">${name}</span>${icon("down", "chev")}</button>`;
 }
 function pageLinks() {
   const g = state.nav.pages, pages = navPages();
-  if (g === "more") return pages.filter(p => !GROUPS.more[1].includes(p)).map(p => link(p)).join("") + groupBtn("more");
+  if (g === "more") return pages.filter(p => !groups().more[1].includes(p)).map(p => link(p)).join("") + groupBtn("more");
   if (g === "groups") return groupBtn("questions") + groupBtn("papers");
-  if (g === "clusters") return pages.map(p => (p === "build" || (p === "papers" && !pages.includes("build")) ? `<span class="nb-divider" aria-hidden="true"></span>` : "") + link(p)).join("");
+  if (g === "clusters") return pages.map((p, k) => (k > 0 && pages[k - 1] === "practice" ? `<span class="nb-divider" aria-hidden="true"></span>` : "") + link(p)).join("");
   return pages.map(p => link(p)).join("");
 }
 function courseLabel(compact) {              // the course's name as the Course name option writes it
@@ -320,7 +333,7 @@ function navbar() {
     row1 = o.phone === "drawer"
       ? `<div class="nb-left">${iconbtn("menu", "Menu", 'data-act="drawer"')}${brand(false)}${course}</div><div class="nb-right">${paperBtn(true)}</div>`
       : `<div class="nb-left">${brand(false)}${course}</div><div class="nb-right">${tools(true)}</div>`;
-    if (o.phone === "scroll") row2 = `<nav class="nb-row2 nb-scroll" aria-label="Main">${PAGES.map(p => link(p[0])).join("")}</nav>`;
+    if (o.phone === "scroll") row2 = `<nav class="nb-row2 nb-scroll" aria-label="Main">${allPages().map(p => link(p)).join("")}</nav>`;
   } else {
     const course = courseCtl();
     const left = `${brand(!title)}${o.coursepos !== "right" ? course : ""}`;
@@ -335,7 +348,7 @@ function navbar() {
   Object.assign(head.dataset, { bar: o.bar, current: o.current, align: o.align, title: String(title), tablet: o.tablet, phone: o.phone, course: o.course });
   head.innerHTML = `<div class="nb-row1">${row1}</div>${row2}`;
   const tabsOn = mode === "phone" && o.phone === "tabs", bottom = $("#bottomnav");
-  bottom.innerHTML = tabsOn ? PAGES.map(p => link(p[0], true)).join("") : "";
+  bottom.innerHTML = tabsOn ? allPages().map(p => link(p, true, false)).join("") : "";
   bottom.hidden = !tabsOn;
   head.classList.remove("nb-hidden");
   document.documentElement.style.removeProperty("--sticky-top");
@@ -356,12 +369,13 @@ function measureNav() {
 
 function setActiveNav() {
   const p = state.page === "question" ? "browse" : state.page;
-  for (const a of $$(".app [data-go].nb-link, .drawer [data-go], .pop [data-go].pop-item")) a.setAttribute("aria-current", a.dataset.go === p ? "page" : "false");
-  for (const b of $$(".nb-group[data-pages]")) b.setAttribute("aria-current", b.dataset.pages.split(" ").includes(p) ? "page" : "false");
+  const here = go => go === p || (go === "library" && LIB.includes(p));
+  for (const a of $$(".app [data-go].nb-link, .drawer [data-go], .pop [data-go].pop-item")) a.setAttribute("aria-current", here(a.dataset.go) ? "page" : "false");
+  for (const b of $$(".nb-group[data-pages]")) b.setAttribute("aria-current", b.dataset.pages.split(" ").some(here) ? "page" : "false");
   for (const b of $$(".nb-paper")) b.setAttribute("aria-current", p === "build" ? "page" : "false");
   for (const b of $$(".paper-count")) { b.textContent = state.basket.length; b.hidden = !state.basket.length; }
-  const here = $("#nb-here");
-  if (here) here.textContent = currentPageName();
+  const named = $("#nb-here");
+  if (named) named.textContent = currentPageName();
 }
 const resizeObs = new ResizeObserver(([en]) => {                 // (refit on a width change only: a zoom changes the height)
   if (Math.abs(en.contentRect.width - resizeObs.width) > 1) { resizeObs.width = en.contentRect.width; fit($("#main")); }
@@ -405,7 +419,7 @@ function closePop() {
   $(".pop-layer")?.remove();
   state.popAnchor?.setAttribute("aria-expanded", "false");
   state.popAnchor = null;
-  state.cpLevel = null; state.cpQuery = ""; state.cpArea = null;
+  state.cpLevel = null; state.cpQuery = ""; state.cpArea = null; state.cpStarEdit = false;
 }
 
 // The course picker. kind: menu (level tabs, then subjects), level and subject (the two menus and the breadcrumb),
@@ -416,10 +430,11 @@ const cpClass = kind => `cp ${cpWide(kind) ? "wide-pop" : "course-pop"}`;
 function coursePop(kind) {
   const c = state.course;
   if (kind === "level") return `<div class="pop-list">${LEVELS.map(([id, name]) => `<button class="pop-item" data-act="cp-set-level" data-v="${id}" aria-current="${c.level === id}"><span class="pi-main"><b>${name}</b><small>${SUBJECTS[id].length} subjects</small></span>${c.level === id ? icon("check") : ""}</button>`).join("")}</div>`;
-  const lv = kind === "panel" ? "" : kind === "menu" ? state.cpLevel || c.level : c.level;
-  return `${kind === "menu" ? `<div class="pop-pad cp-levels">${tabs(LEVELS.map(l => [l[0], l[1]]), lv, "cp-level", "full choice")}</div>` : ""}
-    ${state.nav.filter === "on" ? `<div class="pop-pad cp-find"><label class="field search">${icon("search")}<span class="sr">Find a subject</span><input id="cp-q" type="search" placeholder="Find a subject" value="${esc(state.cpQuery)}" autocomplete="off" enterkeyhint="go"></label></div>` : ""}
-    <div class="cp-body" data-kind="${kind}" data-level="${lv}">${cpBody(kind, lv)}</div>`;
+  const levelTabs = kind === "menu" || (kind === "panel" && state.nav.subjects === "boxes");   // (nested boxes choose the level first)
+  const lv = kind === "subject" ? c.level : levelTabs ? state.cpLevel || c.level : "";
+  const top = `${levelTabs ? tabs(LEVELS.map(([id, name, short]) => [id, short, "", name]), lv, "cp-level", "choice cp-levels") : ""}${state.nav.filter === "on"
+    ? `<label class="field search">${icon("search")}<span class="sr">Find a subject</span><input id="cp-q" type="search" placeholder="Find a subject" value="${esc(state.cpQuery)}" autocomplete="off" enterkeyhint="go"></label>` : ""}`;
+  return `${top ? `<div class="cp-top">${top}</div>` : ""}<div class="cp-body" data-kind="${kind}" data-level="${lv}">${cpBody(kind, lv)}</div>`;
 }
 function cpEntry(s, lv) {                                  // a subject: one button (a level chosen), or its levels as buttons (the panel)
   const c = state.course, star = state.nav.top === "starred"
@@ -430,12 +445,17 @@ function cpEntry(s, lv) {                                  // a subject: one but
   const cur = c.level === lv && c.subject === s, has = hasQuestions({ level: lv, subject: s });
   return `<div class="cp-row"><button class="pop-item cp-item" data-act="cp-pick" data-level="${lv}" data-subject="${esc(s)}" aria-current="${cur}"><span class="pi-main"><b>${esc(s)}</b></span>${has ? `<span class="tag">${DATA.total} questions</span>` : ""}${cur ? icon("check") : ""}</button>${star}</div>`;
 }
+function cpPill(s, lv) {                                   // a subject in the nested boxes: a compact pill (or a star toggle while choosing)
+  const c = state.course, starred = state.starred.has(s);
+  if (state.cpStarEdit) return `<button class="cp-pill" data-act="cp-star" data-subject="${esc(s)}" aria-pressed="${starred}" title="${starred ? "Unstar" : "Star"} ${esc(s)}">${icon(starred ? "starfill" : "star")}${esc(s)}</button>`;
+  return `<button class="cp-pill" data-act="cp-pick" data-level="${lv}" data-subject="${esc(s)}" aria-current="${c.level === lv && c.subject === s}" data-has="${hasQuestions({ level: lv, subject: s })}" title="${esc(courseName({ level: lv, subject: s }))}">${esc(s)}</button>`;
+}
 function cpBody(kind, lv) {
   const avail = s => lv ? offered(s, lv) : true;
-  const q = state.cpQuery.trim().toLowerCase(), entry = s => cpEntry(s, lv);
+  const pills = state.nav.subjects === "boxes", q = state.cpQuery.trim().toLowerCase(), entry = s => cpEntry(s, lv);
   if (q) {
     const hits = ALL_SUBJECTS.filter(s => avail(s) && s.toLowerCase().includes(q)).sort();
-    return hits.length ? `<div class="pop-list">${hits.map(entry).join("")}</div>` : `<p class="hint pop-pad">No subject matches “${esc(state.cpQuery.trim())}”${lv ? ` at ${levelOf(lv)[1]}` : ""}.</p>`;
+    return hits.length ? (pills ? `<div class="cp-pills cp-hits">${hits.map(s => cpPill(s, lv)).join("")}</div>` : `<div class="pop-list">${hits.map(entry).join("")}</div>`) : `<p class="hint pop-pad">No subject matches “${esc(state.cpQuery.trim())}”${lv ? ` at ${levelOf(lv)[1]}` : ""}.</p>`;
   }
   const tree = CATALOGUE.map(([area, groups]) => [area, groups.map(([g, ss]) => [g, ss.filter(avail)]).filter(([, ss]) => ss.length)]).filter(([, gs]) => gs.length);
   const groupsHtml = groups => groups.map(([g, ss]) => `<h4 class="cp-sub-h">${esc(g)}</h4><div class="pop-list">${ss.map(entry).join("")}</div>`).join("");
@@ -450,7 +470,7 @@ function cpBody(kind, lv) {
     }
     case "boxes":
       body = `<div class="cp-boxes">${tree.map(([area, groups]) => `<section class="cp-box"><h3 class="cp-box-h">${esc(area)}</h3>${groups.map(([g, ss]) =>
-        `<div class="cp-sub"><h4 class="cp-sub-h">${esc(g)}</h4><div class="pop-list">${ss.map(entry).join("")}</div></div>`).join("")}</section>`).join("")}</div>`;
+        `<div class="cp-sub"><h4 class="cp-sub-h">${esc(g)}</h4><div class="cp-pills">${ss.map(s => cpPill(s, lv)).join("")}</div></div>`).join("")}</section>`).join("")}</div>`;
       break;
     case "steps": {
       const open = tree.find(([area]) => area === state.cpArea);
@@ -475,6 +495,9 @@ function cpShortcuts(lv, entry) {
     `<button class="chip" data-act="cp-pick" data-level="${r.level}" data-subject="${esc(r.subject)}">${esc(courseName(r, true))}</button>`).join("")}</div></div>` : "";
   if (state.nav.top === "starred") {
     const ss = [...state.starred].filter(s => !lv || offered(s, lv));
+    if (state.nav.subjects === "boxes")                    // (the pills have no room for stars: a Choose mode turns them into star toggles)
+      return `<div class="cp-short"><div class="cp-short-head"><h4 class="cp-sub-h">Starred</h4>${btn(state.cpStarEdit ? "Done" : "Choose subjects", state.cpStarEdit ? "check" : "star", { kind: "ghost", sm: true, attrs: 'data-act="cp-star-edit"' })}</div>
+        ${state.cpStarEdit ? `<p class="hint">Tap subjects below to star or unstar them.</p>` : ss.length ? `<div class="cp-pills">${ss.map(s => cpPill(s, lv)).join("")}</div>` : `<p class="hint">Star the subjects you teach or take to keep them here.</p>`}</div>`;
     return `<div class="cp-short"><h4 class="cp-sub-h">Starred</h4>${ss.length ? `<div class="pop-list">${ss.map(entry).join("")}</div>` : `<p class="hint">Star the subjects you teach or take to keep them here.</p>`}</div>`;
   }
   return "";
@@ -486,7 +509,7 @@ function refillCourse() {                                  // (the body only, so
 
 const pageItem = p => { const [, l] = pageLabel(p);
   return `<a class="pop-item" href="#" data-go="${p}">${icon(p)}<span class="pi-main"><b>${l}</b><small>${PAGE_NOTES[p]}</small></span>${p === "build" ? count() : ""}</a>`; };
-const groupPop = g => `<div class="pop-list">${GROUPS[g][1].filter(p => navPages().includes(p)).map(pageItem).join("")}</div>`;
+const groupPop = g => `<div class="pop-list">${groupPages(g).map(p => p === "library" && state.nav.saved === "menu" ? ["papers", "mine"].map(pageItem).join("") : pageItem(p)).join("")}</div>`;
 function trayPop() {
   const ids = state.basket;
   return `<div class="tray-head"><b>Your paper</b><span class="dim">${plural(ids.length, "question")} · ${marksOf(ids)} marks</span></div>
@@ -514,7 +537,7 @@ function pagehead(title, sub, actions = "", { crumb = null, titleHtml = null } =
 const panel = (title, body, { actions = "", cls = "", flush = false } = {}) =>
   `<section class="panel ${cls}">${title ? `<div class="panel-head"><h2 class="panel-title">${title}</h2>${actions}</div>` : ""}<div class="panel-body${flush ? " flush" : ""}">${body}</div></section>`;
 const tabs = (items, current, act, cls = "") =>
-  `<div class="tabs ${cls}" role="tablist">${items.map(([v, l, ic]) => `<button role="tab" data-act="${act}" data-v="${v}" aria-selected="${String(current === v)}" title="${esc(l)}">${ic ? icon(ic) : ""}<span class="lbl">${l}</span></button>`).join("")}</div>`;
+  `<div class="tabs ${cls}" role="tablist">${items.map(([v, l, ic, title]) => `<button role="tab" data-act="${act}" data-v="${v}" aria-selected="${String(current === v)}" title="${esc(title || l.replace(/<[^>]+>/g, ""))}">${ic ? icon(ic) : ""}<span class="lbl">${l}</span></button>`).join("")}</div>`;
 const diff = d => `<span class="diff" data-d="${d}" title="${DIFF_NAMES[d]}"><i></i><i></i><i></i><span class="sr">${DIFF_NAMES[d]}</span></span>`;
 const unitTag = (u, long = false) => `<span class="tag unit" data-unit="${u}"><i class="dot"></i>${esc(long ? T.units[u] : UNIT_SHORT[u])}</span>`;
 const addBtn = (id, { kind = "", sm = false } = {}) => {
@@ -776,20 +799,25 @@ function renderBuild(main) {
   if (!pages.length) canvas.innerHTML = `<div class="empty"><h2>No questions yet</h2><p>Questions you add in Browse appear here as pages.</p>${btn("Browse questions", "browse", { kind: "primary", attrs: 'data-go="browse"' })}</div>`;
 }
 
-// ---------- saved papers, my questions ----------
-function renderPapers(main) {
+// ---------- saved papers, my questions (two pages, or one library page with two tabs) ----------
+const papersActions = () => `${btn("Import", "upload", { attrs: 'data-act="todo" data-msg="Import comes with this page\'s own round."' })}${btn("New paper", "plus", { kind: "primary", attrs: 'data-go="build"' })}`;
+const mineActions = () => `${btn("Import", "upload", { attrs: 'data-act="todo" data-msg="Import comes with this page\'s own round."' })}${btn("New question", "plus", { kind: "primary", attrs: 'data-act="edit"' })}`;
+function papersBody() {
   const rows = SAVED.map(([t, n, m, d], k) => `<div class="lrow"><span class="lrow-icon">${icon("build")}</span>
       <div class="lrow-main"><b>${esc(t)}</b><span class="dim">${plural(n, "question")} · ${m} marks · changed ${d}</span></div>
       <div class="lrow-actions">${btn("Open", "", { sm: true, attrs: k ? 'data-act="todo" data-msg="Prototype: only the first paper opens."' : 'data-go="build"' })}${iconbtn("copy", "Duplicate", 'data-act="todo" data-msg="Prototype"')}${iconbtn("more", "More", 'data-act="todo" data-msg="Prototype"')}</div></div>`).join("");
-  main.innerHTML = `${pagehead("Saved papers", "Kept in this browser. Export a paper to keep a copy or share it.", `${btn("Import", "upload", { attrs: 'data-act="todo" data-msg="Import comes with this page\'s own round."' })}${btn("New paper", "plus", { kind: "primary", attrs: 'data-go="build"' })}`)}
-    ${panel("", rows, { cls: "list", flush: true })}`;
+  return panel("", rows, { cls: "list", flush: true });
 }
-
-function renderMine(main) {
-  main.innerHTML = `${pagehead("My questions", "Kept in this browser.", `${btn("Import", "upload", { attrs: 'data-act="todo" data-msg="Import comes with this page\'s own round."' })}${btn("New question", "plus", { kind: "primary", attrs: 'data-act="edit"' })}`)}
-    ${panel("", `<div class="empty"><span class="empty-icon">${icon("edit")}</span><h2>No questions of your own yet</h2>
+const mineBody = () => panel("", `<div class="empty"><span class="empty-icon">${icon("edit")}</span><h2>No questions of your own yet</h2>
       <p>Edit any question in the bank and your copy is saved here. The original stays as it is.</p>
-      <div class="row center">${btn("Browse questions", "browse", { kind: "primary", attrs: 'data-go="browse"' })}${btn("Start a blank question", "plus", { attrs: 'data-act="edit"' })}</div></div>`)}`;
+      <div class="row center">${btn("Browse questions", "browse", { kind: "primary", attrs: 'data-go="browse"' })}${btn("Start a blank question", "plus", { attrs: 'data-act="edit"' })}</div></div>`);
+function renderPapers(main) { main.innerHTML = pagehead("Saved papers", "Kept in this browser. Export a paper to keep a copy or share it.", papersActions()) + papersBody(); }
+function renderMine(main) { main.innerHTML = pagehead("My questions", "Kept in this browser.", mineActions()) + mineBody(); }
+function renderLibrary(main) {
+  const t = state.libTab;
+  main.innerHTML = `${pagehead("My library", "Your saved papers and your own questions, kept in this browser.", t === "papers" ? papersActions() : mineActions())}
+    <div class="lib-tabs">${tabs([["papers", `Papers <span class="count">${SAVED.length}</span>`], ["mine", `Questions <span class="count">0</span>`]], t, "lib-tab")}</div>
+    ${t === "papers" ? papersBody() : mineBody()}`;
 }
 
 // ---------- the kit: every component under the current options ----------
@@ -849,7 +877,7 @@ function openDrawer() {
   const layer = $("#layer"), t = document.documentElement.dataset.theme || "system";
   layer.innerHTML = `<div class="scrim-layer drawer-layer" data-close="1"><nav class="drawer" aria-label="Main">${brand()}
     <div class="drawer-sec"><span class="fgroup-title">Course</span>${courseCtl()}</div>
-    <div class="pop-list">${PAGES.map(p => pageItem(p[0])).join("")}</div>
+    <div class="pop-list">${allPages().flatMap(p => p === "library" && state.nav.saved === "menu" ? ["papers", "mine"] : [p]).map(pageItem).join("")}</div>
     <div class="drawer-sec drawer-foot"><span class="fgroup-title">Theme</span>${tabs([["light", "Light"], ["dark", "Dark"], ["system", "System"]], t, "set-theme", "full choice")}
       <div class="pop-list"><button class="pop-item" data-act="help">${icon("help")}<span class="pi-main"><b>Help</b></span></button></div></div></nav></div>`;
   layer.firstChild.addEventListener("click", ev => { if (ev.target.dataset.close || ev.target.closest("[data-go]")) layer.innerHTML = ""; });
@@ -934,7 +962,7 @@ function render() {
   state.filtersOpen &&= state.page === "browse";
   document.body.classList.toggle("sheet-open", state.filtersOpen);
   ({ browse: renderBrowse, question: m => renderQuestion(m, state.arg), practice: renderPractice, build: renderBuild,
-     papers: renderPapers, mine: renderMine, kit: renderKit }[state.page] || renderBrowse)(main);
+     papers: renderPapers, mine: renderMine, library: renderLibrary, kit: renderKit }[state.page] || renderBrowse)(main);
   if (!hasQuestions(state.course))
     main.insertAdjacentHTML("afterbegin", `<div class="notice">${icon("info")}<span><b>${esc(courseName())}</b> has no questions in this prototype, so the pages show Higher Physics.</span>${btn("Back to Higher Physics", "", { sm: true, attrs: 'data-act="cp-pick" data-level="higher" data-subject="Physics"' })}</div>`);
   setActiveNav();
@@ -1008,6 +1036,7 @@ document.addEventListener("click", ev => {
     case "cp-area": state.cpArea = d.v || null; refillCourse(); return $(".cp-body").scrollTo?.(0, 0);
     case "cp-letter": return $(`#cp-L-${d.v}`)?.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
     case "cp-star": state.starred.has(d.subject) ? state.starred.delete(d.subject) : state.starred.add(d.subject); return refillCourse();
+    case "cp-star-edit": state.cpStarEdit = !state.cpStarEdit; return refillCourse();
     case "cp-set-level": {
       if (SUBJECTS[d.v].includes(state.course.subject)) { state.course = { ...state.course, level: d.v }; closePop(); navbar(); return render(); }
       state.course = { level: d.v, subject: SUBJECTS[d.v][0] };   // (the subject is not taught at that level: choose one)
@@ -1023,7 +1052,7 @@ document.addEventListener("click", ev => {
     }
       closePop(); $("#layer").innerHTML = ""; navbar(); return render();
     case "nav-group": return openPop(t, groupPop(d.v), "list-pop");
-    case "pages-menu": return openPop(t, `<div class="pop-list">${navPages().map(pageItem).join("")}</div>`, "list-pop");
+    case "pages-menu": return openPop(t, `<div class="pop-list">${navPages().flatMap(p => p === "library" && state.nav.saved === "menu" ? ["papers", "mine"] : [p]).map(pageItem).join("")}</div>`, "list-pop");
     case "paper-tray": return openPop(t, trayPop(), "tray-pop");
     case "tray-remove": toggleBasket(d.id); if (state.page === "build") render(); return;
     case "tray-clear": { const was = [...state.basket]; state.basket = []; refillPop(trayPop()); setActiveNav(); if (state.page === "build") render();
@@ -1039,6 +1068,7 @@ document.addEventListener("click", ev => {
     case "type": f.type = d.v; return render();
     case "view": state.view = d.v; return render();
     case "tab": state.tab = d.v; return render();
+    case "lib-tab": state.libTab = d.v; return render();
     case "zoom": {
       const k = ZOOMS.indexOf(state.zoom);
       state.zoom = +d.d === 0 ? 1 : ZOOMS[Math.max(0, Math.min(ZOOMS.length - 1, k + +d.d))];

@@ -149,10 +149,16 @@
 
 /* the course picker with many subjects: a filter box, shortcuts, and five layouts (Finding a subject) */
 .pop.cp { display: flex; flex-direction: column; overflow: hidden; padding: 6px 6px 0; }
+.pop.cp.wide-pop { padding: 10px 10px 0; }
+.cp-top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; flex: none; padding: 2px 2px 8px; }
+.cp-top .field { flex: 1 1 200px; }
+.course-pop .cp-top, .as-sheet .cp-top { flex-direction: column; align-items: stretch; }
+.course-pop .cp-levels, .as-sheet .cp-levels { display: flex; width: 100%; }
+.course-pop .cp-levels button, .as-sheet .cp-levels button { flex: 1; }
+.wide-pop .cp-top .field { max-width: 300px; margin-left: auto; }
+.as-sheet .cp-top .field { max-width: none; margin: 0; flex-basis: auto; }
 .as-sheet .pop.cp { padding-bottom: 0; }
 .cp-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 0 8px; }
-.cp-levels, .cp-find { flex: none; }
-.cp-find .field { width: 100%; }
 .course-pop { width: 380px; }
 .wide-pop { width: min(900px, calc(100vw - var(--opts-space, 0px) - 16px)); }
 .cp-row { display: flex; align-items: center; gap: 2px; }
@@ -178,13 +184,24 @@
 .cp-letters { position: sticky; top: 0; z-index: 1; display: flex; flex-wrap: wrap; gap: 2px; padding: 4px 6px 6px; background: var(--surface); border-bottom: 1px solid var(--line); }
 .cp-letter { min-width: 26px; height: 26px; padding: 0 4px; border: 0; border-radius: 6px; background: var(--fill); color: var(--ink); font-size: .85em; font-weight: 600; cursor: pointer; }
 .cp-letter:hover { background: var(--fill-2); }
-.cp-boxes { columns: 3 250px; column-gap: 10px; padding: 4px 4px 0; }
-.cp-box { break-inside: avoid; display: inline-block; width: 100%; margin-bottom: 10px; padding: 8px; border-radius: var(--r-panel); background: var(--tint); }
-.cp-box-h { margin: 0 4px 6px; font-size: .95em; font-weight: 700; }
-.cp-sub { padding: 2px 2px 4px; border-radius: var(--r-input); background: var(--surface); }
-.cp-sub + .cp-sub { margin-top: 6px; }
-.cp-sub .cp-sub-h { margin: 6px 8px 2px; }
-.cp-box .cp-row-lv { padding-left: 8px; }
+.cp-boxes { columns: 3 240px; column-gap: 8px; }
+.cp-box { display: inline-block; width: 100%; margin: 0 0 8px; padding: 8px; break-inside: avoid; vertical-align: top; border-radius: var(--r-panel); background: var(--tint); }
+.cp-box-h { margin: 0 2px 6px; font-size: .92em; font-weight: 700; }
+.cp-sub { padding: 6px 7px 7px; border-radius: var(--r-input); background: var(--surface); }
+.cp-sub + .cp-sub { margin-top: 5px; }
+.cp-sub .cp-sub-h { margin: 0 1px 5px; }
+.cp-pills { display: flex; flex-wrap: wrap; gap: 4px; }
+.cp-pill { display: inline-flex; align-items: center; gap: 5px; min-height: 26px; padding: 3px 8px; border: 0; border-radius: 7px; background: var(--fill); color: var(--ink);
+           font-size: .92em; line-height: 1.25; text-align: left; cursor: pointer; }
+.cp-pill:hover { background: var(--fill-2); }
+.cp-pill[data-has="true"] { font-weight: 600; }
+.cp-pill[aria-current="true"] { background: var(--ink); color: var(--on-ink); }
+.cp-pill .icon { --icon: 14px; color: var(--ink-3); }
+.cp-pill[aria-pressed="true"] .icon { color: var(--ink); }
+@media (pointer: coarse) { .cp-pill { min-height: 34px; } }
+.cp-hits { padding: 4px; }
+.cp-short-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-right: 4px; }
+.cp-short .cp-pills { padding: 2px 6px 4px; }
 .cp-step-head { display: flex; align-items: center; gap: 8px; padding: 2px 4px 2px 0; }
 .cp-cols { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 8px; min-height: 100%; }
 .cp-arealist { position: sticky; top: 0; align-self: start; padding: 2px; border-radius: var(--r-input); background: var(--tint); }
@@ -194,3 +211,6 @@
 .cp-colbody .cp-sub-h:first-child { margin-top: 4px; }
 .as-sheet .cp-cols { grid-template-columns: 140px minmax(0, 1fr); }
 .as-sheet .cp-chip { min-width: 44px; }
+
+/* the library page's tabs */
+.lib-tabs { margin: -6px 0 var(--gap); }

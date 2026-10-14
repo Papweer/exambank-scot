@@ -63,7 +63,7 @@
     {
      "id": "short",
      "name": "Short level",
-     "desc": "AH Computing Science, N5 Physics."
+     "desc": "N5 Physics, H Physics, AH Computing Science."
     },
     {
      "id": "stacked",
@@ -90,7 +90,7 @@
     {
      "id": "boxes",
      "name": "Nested boxes",
-     "desc": "A box per area (STEM, Languages…), boxes inside for its groups (Sciences…)."
+     "desc": "A box per area (STEM, Languages…), boxes inside for its groups (Sciences…), the subjects as compact pills; the level first."
     },
     {
      "id": "steps",
@@ -146,7 +146,7 @@
   {
    "id": "pages",
    "name": "Page links",
-   "hint": "Browse, Practice, Paper builder, Saved papers, My questions.",
+   "hint": "Browse, Practice, Paper builder and the saved pages.",
    "choices": [
     {
      "id": "all",
@@ -156,17 +156,39 @@
     {
      "id": "clusters",
      "name": "All, in two groups",
-     "desc": "Browse and Practice, then the papers and your questions."
+     "desc": "Browse and Practice, then the paper builder and the saved pages."
     },
     {
      "id": "more",
      "name": "Main three + More",
-     "desc": "Saved papers and My questions under More."
+     "desc": "The saved pages under More."
     },
     {
      "id": "groups",
      "name": "Two menus",
-     "desc": "Questions (Browse, Practice, My questions) and Papers (builder, saved)."
+     "desc": "Questions (Browse, Practice) and Papers (builder, saved)."
+    }
+   ]
+  },
+  {
+   "id": "saved",
+   "name": "Saved papers and My questions",
+   "hint": "Both are what you keep in this browser.",
+   "choices": [
+    {
+     "id": "separate",
+     "name": "Two pages",
+     "desc": "Saved papers and My questions, each a link."
+    },
+    {
+     "id": "tabs",
+     "name": "One page, two tabs",
+     "desc": "My library, with Papers and Questions tabs."
+    },
+    {
+     "id": "menu",
+     "name": "One menu",
+     "desc": "My library opens a menu: Saved papers, My questions."
     }
    ]
   },
@@ -300,7 +322,7 @@
     {
      "id": "short",
      "name": "Short labels",
-     "desc": "Browse, Practice, Paper, Saved, Mine."
+     "desc": "Browse, Practice, Paper, Library."
     },
     {
      "id": "icons",
@@ -355,6 +377,7 @@
     "filter": "on",
     "top": "recent",
     "pages": "all",
+    "saved": "tabs",
     "paper": "item",
     "current": "pill",
     "align": "left",
@@ -377,6 +400,7 @@
     "filter": "on",
     "top": "starred",
     "pages": "clusters",
+    "saved": "tabs",
     "paper": "item",
     "current": "pill",
     "align": "left",
@@ -399,6 +423,7 @@
     "filter": "off",
     "top": "recent",
     "pages": "groups",
+    "saved": "menu",
     "paper": "tray",
     "current": "pill",
     "align": "centre",
@@ -421,6 +446,7 @@
     "filter": "on",
     "top": "none",
     "pages": "more",
+    "saved": "separate",
     "paper": "button",
     "current": "bold",
     "align": "left",
