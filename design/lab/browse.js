@@ -64,6 +64,9 @@ function passes(e, skip = null) {
 }
 const activeFilters = () => FILTERS.filter(isOn);
 const activeCount = () => activeFilters().length + (B.q.trim() ? 1 : 0);
+const KEPT = ["spec"];                                     // (Clear all leaves the current course as it is)
+const clearable = () => !!B.q.trim() || FILTERS.some(f => !KEPT.includes(f.id) && isOn(f));
+const keptSel = () => Object.fromEntries(KEPT.filter(id => B.sel[id]).map(id => [id, B.sel[id]]));
 function sortList(list) {
   const ws = words(), scores = new Map();
   if (B.sort === "match") for (const e of list) scores.set(e.id, ws.reduce((n, w) => n + HAY[e.id].split(w).length - 1, 0));   // (how often the words come)
@@ -148,7 +151,7 @@ function sidebarHtml() {
   const n = activeFilters().length, others = FILTERS.filter(f => !f.main && isOn(f)), more = others.length;
   return `<aside class="panel filters${B.drawer ? " open" : ""}" aria-label="Filters">
     <div class="panel-head"><h2 class="panel-title">Filters${n ? ` <b class="badge">${n}</b>` : ""}</h2>
-      ${btn("Clear all", "", { kind: "ghost", sm: true, attrs: `data-act="b-clear" ${activeCount() ? "" : "disabled"}` })}${iconbtn("x", "Close filters", 'data-act="b-drawer-close"', "narrow-only")}</div>
+      ${btn("Clear all", "", { kind: "ghost", sm: true, attrs: `data-act="b-clear" ${clearable() ? "" : "disabled"}` })}${iconbtn("x", "Close filters", 'data-act="b-drawer-close"', "narrow-only")}</div>
     <div class="panel-body"><button class="btn block b-all-btn" data-act="b-more" aria-haspopup="dialog">${icon("sliders")}<span class="lbl">All filters</span>${more ? `<b class="badge">${more}</b>` : ""}</button>
       ${FILTERS.filter(f => f.main).map(filterSection).join("")}
       ${others.length ? `<section class="fgroup b-f"><h3 class="fgroup-title b-ftitle">Other filters in use</h3><div class="chips">${chipsOf(others)}</div></section>` : ""}</div>
@@ -160,7 +163,7 @@ function sidebarHtml() {
 const MW_COLUMNS = [["content"], ["question"], ["source", "yours"]];
 function moreHtml() {
   const group = g => `<section class="b-group" data-g="${g}"><h2 class="b-group-title">${GROUP_NAMES[g]}</h2>${FILTERS.filter(f => f.group === g && f.id !== "rel").map(filterSection).join("")}</section>`;
-  return `<div class="b-mw-head"><h2 class="dialog-title">All filters</h2>${btn("Clear all", "", { kind: "ghost", sm: true, attrs: `data-act="b-clear" ${activeCount() ? "" : "disabled"}` })}${iconbtn("x", "Close", 'data-act="b-more-close"')}</div>
+  return `<div class="b-mw-head"><h2 class="dialog-title">All filters</h2>${btn("Clear all", "", { kind: "ghost", sm: true, attrs: `data-act="b-clear" ${clearable() ? "" : "disabled"}` })}${iconbtn("x", "Close", 'data-act="b-more-close"')}</div>
     <div class="b-mw-body"><div class="b-mw-cols">${MW_COLUMNS.map(gs => `<div class="b-mw-col">${gs.map(group).join("")}</div>`).join("")}</div>
       <div class="b-mw-rels b-group"><h2 class="b-group-title">Relationships</h2>${filterSection(FILTER.rel)}</div></div>
     <div class="b-mw-foot"><div class="chips">${chipsOf(activeFilters())}</div><button class="btn primary" data-act="b-more-close"><span class="lbl">Show ${plural(results().length, "question")}</span></button></div>`;
@@ -179,7 +182,7 @@ function renderMore() {                                    // (kept open across 
 // ---------- the results ----------
 const searchField = () => `<label class="field search b-search">${icon("search")}<span class="sr">Search questions</span><input id="b-q" class="b-q" type="search" placeholder="Search ${DATA.total} questions: words, topics, relationships" value="${esc(B.q)}" autocomplete="off"></label>`;
 const appliedHtml = () => activeCount() ? `<div class="active-filters">${B.q.trim() ? `<button class="chip removable" data-act="b-remove" data-f="q" data-v="" aria-label="Remove the search">“${esc(B.q.trim())}”${icon("x")}</button>` : ""}${chipsOf(activeFilters())}
-  ${btn("Clear all", "", { kind: "ghost", sm: true, attrs: 'data-act="b-clear"' })}</div>` : "";
+  ${clearable() ? btn("Clear all", "", { kind: "ghost", sm: true, attrs: 'data-act="b-clear"' }) : ""}</div>` : "";
 const thumbBox = (e, cls = "") => `<button class="card-thumb ${cls}" data-act="b-open" data-id="${e.id}" aria-label="Open ${esc(shortLabel(e))}"><div class="thumb-box" data-thumb="${e.id}" data-whole="1"></div></button>`;
 const pickBox = e => B.selecting ? `<label class="check b-pick"><input type="checkbox" data-pick="${e.id}" ${B.picked.has(e.id) ? "checked" : ""}><span class="box">${icon("check")}</span><span class="sr">Select ${esc(shortLabel(e))}</span></label>` : "";
 const starBtn = e => iconbtn(B.starred.has(e.id) ? "starfill" : "star", B.starred.has(e.id) ? "Unstar" : "Star", `data-act="b-star" data-id="${e.id}" aria-pressed="${B.starred.has(e.id)}"`, "b-star");
@@ -244,8 +247,9 @@ function pagerHtml(n) {                                    // pages of 24
 function countText(n) {
   const from = B.pageNo * PAGE_SIZE;
   let out = `<b>${plural(n, "question")}</b>${n > PAGE_SIZE ? ` <span class="dim">· ${from + 1}–${Math.min(n, from + PAGE_SIZE)} shown</span>` : ""}`;
-  if (words().length && activeFilters().length) {                // (matches the filters hide)
-    const all = ENTRIES.filter(e => words().every(w => HAY[e.id].includes(w))).length - n;
+  if (words().length && clearable()) {                        // (matches the filters hide, but for the current course)
+    const kept = FILTERS.filter(f => KEPT.includes(f.id) && isOn(f));
+    const all = ENTRIES.filter(e => words().every(w => HAY[e.id].includes(w)) && kept.every(f => test(f, e))).length - n;
     if (all > 0) out += ` · <button class="btn-text" data-act="b-search-all">${all} more outside your filters: search all</button>`;
   }
   return out;
@@ -308,10 +312,11 @@ function updateResults(head = false) {                     // the results (and t
   else $("#b-count").innerHTML = countText(items.length);
   $("#b-applied").innerHTML = appliedHtml();
   $("#b-list").innerHTML = items.length ? listHtml(shown) : `<div class="empty"><span class="empty-icon">${icon("search")}</span><h2>No questions match</h2>
-      <p>Remove a filter, or search for fewer words.</p>${btn("Clear all filters", "", { attrs: 'data-act="b-clear"' })}</div>`;
+      <p>Remove a filter, or search for fewer words.</p>${clearable() ? btn("Clear all filters", "", { attrs: 'data-act="b-clear"' }) : ""}</div>`;
   $("#b-pager").innerHTML = pagerHtml(items.length);
   $("#b-bulkslot").innerHTML = bulkHtml(shown);
   observeThumbs(res);
+  wholeObs.disconnect();
   fillDesks(res);
   renderModal();
 }
@@ -352,9 +357,18 @@ function fillDesks(root) {                                 // question and schem
       if (scheme && q.type === "mcq") desk.appendChild(html(`<div class="answer-key"><span>Answer</span><b>${esc(BY_ID[id].answer)}</b></div>`));
       else { const d = scheme ? drawScheme(q) : drawQuestion(q); if (d) desk.appendChild(sheet(d, { pad: scheme ? 14 : 20, pref: desk.closest(".b-big") ? 1.15 : null })); }
       fit(desk.parentElement);
+      if (desk.parentElement.classList.contains("b-big-paper")) wholeObs.observe(desk);
     }, () => { desk.innerHTML = `<p class="hint">Could not load this question.</p>`; });
   }
 }
+// a large preview whose question fits whole needs no Show button and no fade: checked when its drawing is drawn or
+// refitted to a new width
+const wholeObs = new ResizeObserver(entries => {
+  for (const { target: desk } of entries) {
+    const box = desk.parentElement, s = $(".sheet", desk);
+    if (s) box.classList.toggle("whole", s.offsetHeight + 28 <= parseFloat(getComputedStyle(box).getPropertyValue("--big-max")));
+  }
+});
 
 // ---------- actions ----------
 function setRange(id, lo, hi) { const s = selOf(id); s.lo = Math.min(lo, hi); s.hi = Math.max(lo, hi); update(); }
@@ -375,8 +389,8 @@ document.addEventListener("click", ev => {
     case "b-reset": delete B.sel[d.f]; return update();
     case "b-remove": if (d.f === "q") { B.q = ""; const i = $("#b-q"); if (i) i.value = ""; } else if (FILTER[d.f].ctl === "range") delete B.sel[d.f]; else selOf(d.f).delete(d.v);
       return update();
-    case "b-clear": { B.sel = {}; B.q = ""; const i = $("#b-q"); if (i) i.value = ""; return update(); }
-    case "b-search-all": B.sel = {}; return update();
+    case "b-clear": { B.sel = keptSel(); B.q = ""; const i = $("#b-q"); if (i) i.value = ""; return update(); }
+    case "b-search-all": B.sel = keptSel(); return update();
     case "b-drawer": return setDrawer(true);
     case "b-drawer-close": return setDrawer(false);
     case "b-more": B.more = true; return renderMore();

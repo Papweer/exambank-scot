@@ -42,6 +42,7 @@
 .b-box[aria-checked="true"] .box .icon, .b-box[aria-checked="mixed"] .box .icon { opacity: 1; }
 .b-box .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--unit); flex: none; }
 .b-unit-name { flex: 1; min-width: 0; }
+.b-tree .count { flex: none; min-width: 3ch; text-align: right; }   /* (counts keep their width: names don't rewrap as they change) */
 .b-unit-open { width: var(--ctl-sm); height: var(--ctl-sm); }
 .b-topics { display: flex; flex-direction: column; padding: 0 0 4px 27px; }
 .b-topics .check { min-height: calc(var(--ctl-sm) - 2px); }
@@ -143,12 +144,15 @@
 .b-big-head { display: flex; align-items: flex-start; gap: 10px; }
 .b-big-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
 .b-big-actions { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
-.b-big-paper { position: relative; max-height: 440px; overflow: hidden; border-radius: var(--r-input); }
+.b-big-paper { --big-max: 440px; position: relative; max-height: var(--big-max); overflow: hidden; border-radius: var(--r-input); }
 .b-big-paper .desk { padding: 14px 10px 50px; }
 .b-big-paper:not(.full)::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 80px; background: linear-gradient(transparent, var(--desk)); pointer-events: none; }
 .b-big-paper.full { max-height: none; }
 .b-big-more { position: absolute; left: 50%; bottom: 10px; z-index: 2; transform: translateX(-50%); }
 .b-big-paper.full .b-big-more { position: static; transform: none; margin: 8px auto 0; display: flex; }
+.b-big-paper.whole { max-height: none; }                  /* (shown whole already: browse.js) */
+.b-big-paper.whole .desk { padding-bottom: 14px; }
+.b-big-paper.whole::after, .b-big-paper.whole .b-big-more { display: none; }
 /* pages, the selection bar */
 .b-pager { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px; margin-top: var(--gap-lg); }
 .b-pnum { min-width: var(--ctl-sm); height: var(--ctl-sm); border: 0; border-radius: var(--r-btn); background: var(--fill); font-variant-numeric: tabular-nums; cursor: pointer; }
