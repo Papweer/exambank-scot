@@ -168,6 +168,11 @@ def todo(qid, q):
         if far:
             why.append(f"figures: {len(far)} with labels far off")
             marks += [m for name, oid in far for m in at.object(name, oid, "figure: labels far from where they were printed")]
+        long = [(name, o["id"]) for name, piece in q[key].items() for o, _, _ in objects(piece) if o.get("_long")]
+        if long:
+            why.append(f"figures: {len(long)} label{'s' * (len(long) > 1)} of five words or more")
+            marks += [m for name, oid in long for m in at.object(name, oid, "figure label of five words or more: "
+                                                                               "a sentence the figure took?")]
         out[side] = {"why": why, "by": "checks" if reset else "comparison", **({"marks": marks} if marks else {})}
     return out
 

@@ -16,6 +16,7 @@ from converter.drawings import PAD   # the drawing file's own margin round the d
 
 GAP = 8.0
 LABEL_FAR = 40.0      # pt: a label further than this from its figure's drawings is reported
+LONG_LABEL = 5        # words: a label this long is reported too (a sentence the figure took? its labels are names)
 
 
 def _box(b):
@@ -36,14 +37,26 @@ def _obj_box(o):
     return [o["x"], o["y"], o.get("_x1", o["x"] + o.get("w", 0.0)), o["y"] + o.get("_h", 0.0)]
 
 
+def _words(o):
+    return " ".join("".join(r.get("s", "") for r in p["runs"]) for p in o.get("paras", [])).split()
+
+
+def _prose(o):
+    """a text that reads as a sentence: four words or more ending as a sentence ends, or six or more starting with a
+    capital (a stem's line set beside a figure: old 2014 P1 Q26's "The battery has an e.m.f. of 9·0 V…"); a figure's
+    labels are names and phrases ("battery of e.m.f. 4·5 V", "When switch S is closed")"""
+    ws = _words(o)
+    return (len(ws) >= 4 and ws[-1].endswith((".", "?", "!"))) or (len(ws) >= 6 and ws[0][:1].isupper())
+
+
 def _body(objs):
     """the sections that are body text: two lines or more, or wide and starting at the edge one of those starts at
-    or at the region's left text edge (a stem of one-line paragraphs)"""
+    or at the region's left text edge (a stem of one-line paragraphs), or reading as prose"""
     text = [o for o in objs if o["t"] == "text" and not o.get("rot")]
     multi = [o for o in text if o.get("_lines", 1) >= 2]
     edges = {round(o["x"]) for o in multi} | ({round(min(o["x"] for o in text))} if text else set())
-    return [o for o in objs if o["t"] == "text" and not o.get("rot")
-            and (o.get("_lines", 1) >= 2 or any(abs(o["x"] - e) <= 1.0 for e in edges) and o.get("_wide"))]
+    return [o for o in text if o.get("_lines", 1) >= 2 or any(abs(o["x"] - e) <= 1.0 for e in edges) and o.get("_wide")
+            or _prose(o)]
 
 
 def _dist(a, b):
@@ -109,6 +122,8 @@ def figures(objs, drawings, pictures, claimed, start=0, keep=()):
         for o in labels:
             gbox = _union(gbox, _obj_box(o))
             taken.add(id(o))
+            if len(_words(o)) >= LONG_LABEL:
+                o["_long"] = True
         far = [o for o in labels if not _near(_obj_box(o), box, LABEL_FAR)]
         figs.append({"box": box, "gbox": gbox, "labels": labels, "draw": sorted(i for k, i in (refs[m] for m in members) if k == "d"),
                      "pics": sorted(i for k, i in (refs[m] for m in members) if k == "p"), "far": len(far)})
