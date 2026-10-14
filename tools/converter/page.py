@@ -6,7 +6,8 @@
   totals), stamped by the code it imports and the files it reads
   by_height(src, page), band(index, rect, pad): a page's items by height, and those in a rectangle's band
 
-Glyphs the text layer does not show (clipped away) are left out, and so are drawings their clips hide.
+Glyphs the text layer does not show (clipped away) are left out, and so are drawings their clips hide; a glyph printed
+upside down (a flipped text box) is placed as the upright glyph that prints the same ink.
 A glyph is a dict: c (the character: Symbol encodings mapped, unnamed glyphs named by names.py, U+FFFD when nothing
 could name it), f (font name), sz (size), b, i (bold, italic: from the font flags, or a name that says so), col (colour
 as "#rrggbb", None for black), dir ([cos, sin] of its direction), x, y (origin), bb (box), sq (the span's place in the
@@ -28,7 +29,7 @@ from common import COURSE_DIR, pdf_path
 from converter import names
 from converter.symbols import symbol_char, is_symbol_font, is_unnamed, dingbat_char
 
-VERSION = 11
+VERSION = 13
 CACHE_DIR = os.path.join(COURSE_DIR, "cache", "convert", "pages")
 RULE = 2.5        # a box thinner than this is a rule
 STRAIGHT = 0.6    # a line whose ends differ by less than this in x (or y) is vertical (or horizontal)
@@ -76,18 +77,78 @@ def _glyphs(page, named):
         bold = bool(flags & FLAG_BOLD) or "bold" in low
         italic = bool(flags & FLAG_ITALIC) or "italic" in low or "oblique" in low
         col = hexcol(span.get("color"))
+        maths_font = "cambria math" in low
         d = [r2(span["dir"][0]), r2(span["dir"][1])]
         for u, _gid, (ox, oy), bb in span["chars"]:
-            if u != 32 and not shown(ox, oy):
+            inked = named.get((page.number, r2(ox), r2(oy))) if u == 32 else None   # (a glyph called a space: names.py)
+            if (u != 32 or inked) and not shown(ox, oy):
                 continue
             ch = chr(u)
-            c = dingbat_char(ch, font) or symbol_char(ch, is_symbol_font(font))
+            c = inked or dingbat_char(ch, font) or symbol_char(ch, is_symbol_font(font))
             if c is None or is_unnamed(c):
                 c = named.get((page.number, r2(ox), r2(oy)), "�")
+            if maths_font and c.isascii() and c.isalpha():
+                c = _math_italic(c)                       # (Word's equations: their letters are variables, italic)
             out.append({"c": c, "f": font, "sz": r2(span["size"]), "b": bold, "i": italic, "col": col, "dir": d,
                         "x": r2(ox), "y": r2(oy), "bb": [r2(v) for v in bb], "sq": span["seqno"], "n": n})
             n += 1
-    return _undouble(_settle_case(out))
+    return _undouble(_shafts(_unflip(page, _settle_case(out))))
+
+
+def _math_italic(c):
+    """a Latin letter as the mathematical italic one (U+1D434…; ℎ for h)"""
+    if c == "h":
+        return "ℎ"
+    return chr((0x1D434 if c.isupper() else 0x1D44E) + ord(c.upper() if c.isupper() else c) - (ord("A") if c.isupper() else ord("a")))
+
+
+ARROWS = set("→←↔⟶⟵")
+
+
+def _shafts(glyphs):
+    """a "¾" set against an arrow or against another such, on its baseline in its font, is the arrow's extender "⎯" (a
+    Symbol arrow's shaft code 0xBE in a font not named Symbol, its ToUnicode saying "¾": 2022 P1 Q13's decay chain)"""
+    grown = True
+    while grown:
+        grown = False
+        for g in glyphs:
+            if g["c"] != "¾":
+                continue
+            if any(h is not g and (h["c"] in ARROWS or h["c"] == "⎯") and h["f"] == g["f"] and abs(h["y"] - g["y"]) < 0.5
+                   and min(abs(h["bb"][0] - g["bb"][2]), abs(g["bb"][0] - h["bb"][2])) < 0.3 * g["sz"] for h in glyphs):
+                g["c"] = "⎯"
+                grown = True
+    return glyphs
+
+
+def _unflip(page, glyphs):
+    """glyphs printed upside down (a flipped Word text box: 2023 P2 Q14's and 2024 P1 Q22's battery signs): their box
+    lies mostly under their origin; each moved to the baseline an upright glyph needs to print its ink where the
+    flipped one does (the ink found in a render of the page without its line art)"""
+    flipped = [g for g in glyphs if g["dir"] == [1.0, 0.0] and not g["c"].isspace() and g["y"] - g["bb"][1] < g["bb"][3] - g["y"]]
+    if not flipped:
+        return glyphs
+    import numpy as np
+    doc = pymupdf.open()
+    doc.insert_pdf(page.parent, from_page=page.number, to_page=page.number)
+    pg = doc[0]
+    pg.add_redact_annot(pg.rect, fill=False)
+    pg.apply_redactions(images=pymupdf.PDF_REDACT_IMAGE_REMOVE, graphics=pymupdf.PDF_REDACT_LINE_ART_REMOVE_IF_TOUCHED,
+                        text=pymupdf.PDF_REDACT_TEXT_NONE)
+    k = 8                                                     # px per pt
+    for g in flipped:
+        x0, y0, x1, y1 = g["bb"]
+        pix = pg.get_pixmap(matrix=pymupdf.Matrix(k, k), clip=pymupdf.Rect(x0, y0, x1, y1), colorspace=pymupdf.csGRAY)
+        a = np.frombuffer(pix.samples, np.uint8).reshape(pix.height, pix.stride)[:, :pix.width]
+        rows = np.nonzero((a < 128).any(axis=1))[0]
+        if not len(rows):
+            continue
+        top, bottom = y0 + rows[0] / k, y0 + (rows[-1] + 1) / k
+        y = top + bottom - g["y"]                             # (upright, its ink spans y - (bottom - origin) up)
+        g["bb"] = [x0, r2(y - (y1 - g["y"])), x1, r2(y + (g["y"] - y0))]
+        g["y"] = r2(y)
+    doc.close()
+    return glyphs
 
 
 def _settle_case(glyphs):
