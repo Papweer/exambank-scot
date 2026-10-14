@@ -690,9 +690,10 @@ def _grid(q, key):
         return s
     for piece in q[key].values():
         for o in piece["objects"]:
-            d = shift.get(_level(o)) if o["t"] == "slot" and _level(o) else (None if o["t"] == "slot" else of(o["x"]))
-            if d is None and o["t"] == "slot":
+            if o["t"] == "slot" and (o["k"] == "marks" or _level(o) and _level(o) not in shift):
                 continue                                  # (marks stay at the frame's right edge)
+            d = shift[_level(o)] if o["t"] == "slot" and _level(o) else of(o["x"])   # (an option's letter: its
+                                                                                     # column's, as its table's)
             o["x"] = round(o["x"] + d, 2)
             if "from" in o:
                 o["from"] = [round(o["from"][0] + d, 2), o["from"][1], round(o["from"][2] + d, 2), o["from"][3]]
