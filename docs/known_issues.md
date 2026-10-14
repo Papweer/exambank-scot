@@ -61,3 +61,7 @@ Problems found and left for later, so they are not forgotten. Remove an entry wh
   Detected: the figure's `_far` (the review page flags it). A fix: a far text joins only through other labels
   (chained), never a full sentence or an option's value; it moves texts between objects, so the figures' review
   verdicts reopen.
+- **The instruction closing Paper 1's multiple choice is kept in its last question (9 questions).** "Write your
+  answers to questions 21 to 3x in the answer book." prints under question 20 in old Higher 2011–2015 and revised
+  Higher 2012–2015 Paper 1, and comes out as the stem's last text of Q20 (in the question and its search text). Found
+  2026-10-14 while counting command words. A fix: furniture recognises a section's closing instruction.

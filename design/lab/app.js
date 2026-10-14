@@ -23,7 +23,10 @@ const KIND_NAMES = { recall: "Recall", formula: "Use a relationship", graph: "Gr
                      explanation: "Explanation", experimental: "Experimental", open: "Open-ended" };
 const SERIES = ["current", "cfe", "revised", "old"];
 const SERIES_SHORT = { current: "H 2019–", cfe: "CfE H 2015–18", revised: "Revised H", old: "Old H" };
-const DIFF_NAMES = { 1: "Straightforward", 2: "Standard", 3: "Demanding" };
+const hashOf = s => { let h = 2166136261; for (let k = 0; k < s.length; k++) h = Math.imul(h ^ s.charCodeAt(k), 16777619); return h >>> 0; };
+const sampleOne = (id, key, values) => values[hashOf(`${id}|${key}`) % values.length];          // (sample data until the metadata exists)
+const GRADE_NAMES = { c: "Grade C", a: "Grade A" };      // the grade a question is aimed at (A if any part is): sample data for now
+const gradeOf = e => sampleOne(e.id, "grade", { 1: ["c", "c", "c", "a"], 2: ["c", "c", "a"], 3: ["a", "a", "c"] }[e.difficulty]);
 const PAGES = [["browse", "Browse", "Browse"], ["practice", "Practice", "Practice"], ["build", "Paper builder", "Paper"],
                ["papers", "Saved papers", "Saved"], ["mine", "My questions", "Mine"], ["library", "My library", "Library"]];
 const PAGE_NOTES = { browse: "Find questions by topic, type and paper", practice: "Work through questions, then check the scheme",
@@ -37,7 +40,7 @@ const PRESETS = OPTIONS.presets;
 const STORE = "qb-browse-lab";
 
 const state = {
-  page: "browse", arg: null, lab: { ...PRESETS[0].values }, optsOpen: false, mode: "desktop",
+  page: "browse", arg: null, lab: { ...PRESETS[0]?.values }, optsOpen: false, mode: "desktop",
   course: { level: "higher", subject: "Physics" }, starred: new Set(["higher|Physics", "n5|Physics"]), cpLevel: null, cpStarEdit: false,
   popAnchor: null, libTab: "papers",
   optsW: 340,
@@ -97,7 +100,6 @@ const ICONS = {
   upload: '<path d="M12 15V4m-4.5 4.5L12 4l4.5 4.5M5 19.5h14"/>',
   shuffle: '<path d="M4 7h3.5c4 0 5 10 9 10H20M4 17h3.5c1.6 0 2.7-1.6 3.6-3.5M14 9.5c.9-1.4 1.6-2.5 2.6-2.5H20M17.5 4.5 20 7l-2.5 2.5M17.5 14.5 20 17l-2.5 2.5"/>',
   trash: '<path d="M5 7h14M10 7V4.5h4V7M7 7l1 13h8l1-13"/>',
-  layers: '<path d="m12 4 8.5 4.5L12 13 3.5 8.5z"/><path d="m3.5 12.5 8.5 4.5 8.5-4.5"/>',
   grid: '<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',
   list: '<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/>',
   copy: '<rect x="8" y="8" width="11" height="11" rx="2"/><path d="M5 15V6a1 1 0 0 1 1-1h9"/>',
@@ -275,7 +277,7 @@ const panel = (title, body, { actions = "", cls = "", flush = false } = {}) =>
   `<section class="panel ${cls}">${title ? `<div class="panel-head"><h2 class="panel-title">${title}</h2>${actions}</div>` : ""}<div class="panel-body${flush ? " flush" : ""}">${body}</div></section>`;
 const tabs = (items, current, act, cls = "") =>
   `<div class="tabs ${cls}" role="tablist">${items.map(([v, l, ic, title]) => `<button role="tab" data-act="${act}" data-v="${v}" aria-selected="${String(current === v)}" title="${esc(title || l.replace(/<[^>]+>/g, ""))}">${ic ? icon(ic) : ""}<span class="lbl">${l}</span></button>`).join("")}</div>`;
-const diff = d => `<span class="diff" data-d="${d}" title="${DIFF_NAMES[d]}"><i></i><i></i><i></i><span class="sr">${DIFF_NAMES[d]}</span></span>`;
+const gradeTag = e => `<span class="tag grade" data-g="${gradeOf(e)}" title="Aimed at ${GRADE_NAMES[gradeOf(e)].toLowerCase()} (sample data)">${GRADE_NAMES[gradeOf(e)]}</span>`;
 const unitTag = (u, long = false) => `<span class="tag unit" data-unit="${u}"><i class="dot"></i>${esc(long ? T.units[u] : UNIT_SHORT[u])}</span>`;
 const addBtn = (id, { kind = "", sm = false } = {}) => {
   const inPaper = state.basket.includes(id);
@@ -294,7 +296,7 @@ function renderQuestion(main, id) {
       <div><dt>Marks</dt><dd>${e.marks}</dd></div>
       <div><dt>Type</dt><dd>${e.type === "mcq" ? "Multiple choice" : "Written"}</dd></div>
       <div><dt>Kind</dt><dd>${KIND_NAMES[e.kind]}</dd></div>
-      <div><dt>Difficulty</dt><dd>${diff(e.difficulty)} ${DIFF_NAMES[e.difficulty]}</dd></div></dl>`;
+      <div><dt>Aimed at</dt><dd>${GRADE_NAMES[gradeOf(e)]}</dd></div></dl>`;
   const partsBody = `<table class="dtable"><thead><tr><th>Part</th><th>Topic</th><th class="num">Marks</th></tr></thead><tbody>
       ${parts.map(p => `<tr><td>${label(p.label)}</td><td>${esc(shortTopic(p.meta?.topic || "") || "—")}</td><td class="num">${p.marks}</td></tr>`).join("")}</tbody>
       <tfoot><tr><td colspan="2">Total</td><td class="num">${q.marks}</td></tr></tfoot></table>`;
@@ -511,14 +513,14 @@ function renderKit(main) {
       <div class="row"><label class="check"><input type="checkbox" checked><span class="box">${icon("check")}</span><span class="check-label">Our Dynamic Universe</span><span class="count">6</span></label>
         <label class="check"><input type="checkbox"><span class="box">${icon("check")}</span><span class="check-label">Electricity</span><span class="count">4</span></label>
         <label class="switch"><input type="checkbox" checked><span class="track"><i></i></span><span>Exam answer space</span></label></div>`)}
-    ${sec("Panels", `<div class="kit-panels">${panel("Details", `<dl class="details"><div><dt>Marks</dt><dd>11</dd></div><div><dt>Type</dt><dd>Written</dd></div><div><dt>Difficulty</dt><dd>${diff(2)} Standard</dd></div></dl>`, { actions: iconbtn("more", "More") })}
+    ${sec("Panels", `<div class="kit-panels">${panel("Details", `<dl class="details"><div><dt>Marks</dt><dd>11</dd></div><div><dt>Type</dt><dd>Written</dd></div><div><dt>Aimed at</dt><dd>Grade C</dd></div></dl>`, { actions: iconbtn("more", "More") })}
         ${panel("Parts", `<table class="dtable"><thead><tr><th>Part</th><th class="num">Marks</th></tr></thead><tbody><tr><td>(a)(i)</td><td class="num">2</td></tr><tr><td>(a)(ii)</td><td class="num">5</td></tr><tr><td>(b)</td><td class="num">3</td></tr></tbody></table>`, { flush: true })}
         ${panel("", SAVED.slice(0, 2).map(([t, n, m]) => `<div class="lrow"><span class="lrow-icon">${icon("build")}</span><div class="lrow-main"><b>${esc(t)}</b><span class="dim">${plural(n, "question")} · ${m} marks</span></div>${iconbtn("more", "More")}</div>`).join(""), { cls: "list", flush: true })}</div>
       <div class="cards kit-cards" data-view="grid">${browseCard(BY_ID.modern_2026_p2_q3)}${browseCard(BY_ID.modern_2026_p1_q20)}</div>`)}
-    ${sec("Labels and feedback", `<div class="row">${UNITS.slice(0, 4).map(u => unitTag(u)).join("")}<span class="tag">Gravitation</span><span class="tag">${icon("layers")}3 versions</span>${diff(1)}${diff(2)}${diff(3)}<b class="badge">6</b></div>
+    ${sec("Labels and feedback", `<div class="row">${UNITS.slice(0, 4).map(u => unitTag(u)).join("")}<span class="tag">Gravitation</span>${gradeTag(BY_ID.modern_2026_p2_q3)}<b class="badge">6</b></div>
       <div class="row"><div class="result" data-ok="true">${icon("check")}<span><b>Correct.</b> The answer is B.</span></div><div class="result" data-ok="false">${icon("x")}<span><b>Not quite.</b> The answer is C.</span></div></div>
       <div class="row"><div class="toast static"><span>Added 2026 P2 Q3 to the paper</span><button class="btn ghost sm"><span class="lbl">Undo</span></button></div>${btn("Show a toast", "", { attrs: 'data-act="toast-demo"' })}${btn("Open a dialog", "", { attrs: 'data-act="dialog-demo"' })}</div>`)}
-    ${sec("A menu", `<div class="menu static" role="menu"><button role="menuitem">${icon("practice")}Practise</button><button role="menuitem">${icon("layers")}Show versions</button><button role="menuitem">${icon("copy")}Copy link</button><hr><button role="menuitem" class="danger">${icon("trash")}Remove from paper</button></div>`)}
+    ${sec("A menu", `<div class="menu static" role="menu"><button role="menuitem">${icon("practice")}Practise</button><button role="menuitem">${icon("star")}Star</button><button role="menuitem">${icon("copy")}Copy link</button><hr><button role="menuitem" class="danger">${icon("trash")}Remove from paper</button></div>`)}
     </div>`;
   observeThumbs(main);
 }
@@ -553,10 +555,11 @@ function optsPanel() {
     <div class="opts-widths"><span>Site width <b id="opts-w">–</b></span><span class="opts-gap"></span>${[["Phone", 390], ["Tablet", 820], ["Tablet wide", 1024], ["Laptop", 1280]].map(([l, w]) =>
       `<button data-act="opts-width" data-v="${w}" title="${w} px">${l}</button>`).join("")}</div>
     <div class="opts-body">
-      <section><h3>Start from</h3><div class="opts-presets">${PRESETS.map(p => `<button data-act="preset" data-v="${p.id}"><b>${esc(p.name)}</b><span>${esc(p.desc)}</span></button>`).join("")}</div></section>
+      ${OPTIONS.note ? `<section><p>${esc(OPTIONS.note)}</p></section>` : ""}
+      ${PRESETS.length ? `<section><h3>Start from</h3><div class="opts-presets">${PRESETS.map(p => `<button data-act="preset" data-v="${p.id}"><b>${esc(p.name)}</b><span>${esc(p.desc)}</span></button>`).join("")}</div></section>` : ""}
       ${AXES.map(a => `<section><h3>${esc(a.name)}</h3>${a.hint ? `<p>${esc(a.hint)}</p>` : ""}<div class="opts-choices">${a.choices.map(c =>
         `<button data-act="opt" data-axis="${a.id}" data-v="${c.id}" title="${esc(c.desc)}"><b>${esc(c.name)}</b>${c.desc ? `<span>${esc(c.desc)}</span>` : ""}</button>`).join("")}</div></section>`).join("")}
-      <section><h3>Tell me what you picked</h3><p>Your choices as text, to paste into the chat.</p><button class="opts-copy" data-act="copy-opts">${icon("copy")}Copy my choices</button><textarea id="opts-text" readonly rows="5" aria-label="Your choices"></textarea></section>
+      ${AXES.length ? `<section><h3>Tell me what you picked</h3><p>Your choices as text, to paste into the chat.</p><button class="opts-copy" data-act="copy-opts">${icon("copy")}Copy my choices</button><textarea id="opts-text" readonly rows="5" aria-label="Your choices"></textarea></section>` : ""}
     </div>`;
   syncOpts();
 }
@@ -564,7 +567,8 @@ function syncOpts() {                                     // (in place, so the p
   const o = state.lab, preset = PRESETS.find(p => AXES.every(a => p.values[a.id] === o[a.id]));
   for (const b of $$("#opts [data-act=opt]")) b.setAttribute("aria-pressed", String(o[b.dataset.axis] === b.dataset.v));
   for (const b of $$("#opts [data-act=preset]")) b.setAttribute("aria-pressed", String(preset?.id === b.dataset.v));
-  $("#opts-text").value = choicesText();
+  const text = $("#opts-text");
+  if (text) text.value = choicesText();
 }
 
 function applyOpts() {

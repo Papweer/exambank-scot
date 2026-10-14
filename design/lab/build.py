@@ -1,9 +1,10 @@
 """Builds the design lab (docs/editor_plan.md, "Order of work", step 4): a page with the shared app (app.js), the
 decided structure (structure.css), the navigation bar (nav.js, nav.css), the page in its design round with what is
 still open as options (now Browse: browse.js, browse.css, options.json), the prototype's own controls (proto.css),
-sqa-font, the rendering core (site/js/core) and the course index inlined; the questions themselves in one file per
-paper (build/data/<paper>.json, with their drawings), fetched as the page needs them. Published as a private link
-with the paper files beside it, so it can be tried on a tablet.
+sqa-font, the rendering core (site/js/core) and the course index inlined (with the relationships typeset by the
+converter's MathJax from relationships.json, and the command words each question uses); the questions themselves in
+one file per paper (build/data/<paper>.json, with their drawings), fetched as the page needs them. Published as a
+private link with the paper files beside it, so it can be tried on a tablet.
     .venv/bin/python design/lab/build.py     -> design/lab/build/browse.html, design/lab/build/data/*.json
 Drawings over HEAVY bytes (photographs and dense plots drawn as paths, 39 files, 24 MB together) go in as JPEG
 images here, to keep the prototype small; the site draws every drawing from its vector file.
@@ -11,6 +12,7 @@ images here, to keep the prototype small; the site draws every drawing from its 
 import base64
 import json
 import re
+import sys
 from pathlib import Path
 
 import pymupdf
@@ -23,7 +25,16 @@ OUT = HERE / "build" / "browse.html"
 PAPERS = HERE / "build" / "data"
 CORE = ["fontmetrics", "maths", "layout", "piece", "scheme"]     # in dependency order
 HEAVY = 150_000
-COMMANDS = r"\b(State|Calculate|Determine|Explain|Describe|Show that|Sketch|Suggest|Estimate|Name|Identify|Complete|Draw|Use|Using|Compare|Justify|Predict|Comment|Plot)\b"
+COMMANDS = [                                              # command words that ask for the same thing, as one choice
+    ("calculate", "Calculate or determine", r"\b(Calculate|Determine|Estimate)\b"),
+    ("state", "State, name or identify", r"\b(State|Name|Identify|Give)\b"),
+    ("explain", "Explain or justify", r"\b(Explain|Justify)\b"),
+    ("show", "Show that", r"\bShow (that|by)\b"),
+    ("describe", "Describe", r"\bDescribe\b"),
+    ("suggest", "Suggest or predict", r"\b(Suggest|Predict)\b"),
+    ("draw", "Sketch or draw", r"\b(Sketch|Draw|Plot)\b|\bComplete the (diagram|sketch|graph)|\bAdd a line|\bMark on\b"),
+    ("compare", "Compare", r"\bCompare\b"),
+]
 INDEX_KEYS = ["id", "source", "type", "marks", "unit", "topics", "kind", "difficulty", "in_spec", "summary_clean", "formulas", "answer", "parts"]
 
 
@@ -56,14 +67,6 @@ def drawing(src):
     return data_uri(page.get_pixmap(matrix=pymupdf.Matrix(2, 2), alpha=False).tobytes("jpeg", jpg_quality=82), "image/jpeg")
 
 
-def count_objects(obj, kind):
-    if isinstance(obj, dict):
-        return (obj.get("t") == kind) + sum(count_objects(v, kind) for v in obj.values())
-    if isinstance(obj, list):
-        return sum(count_objects(v, kind) for v in obj)
-    return 0
-
-
 def drawings_of(obj, out):
     if isinstance(obj, dict):
         if obj.get("t") == "img" and obj.get("src", "").startswith("q/"):
@@ -75,9 +78,20 @@ def drawings_of(obj, out):
             drawings_of(v, out)
 
 
-def write_papers(index, derived):
-    """One file per paper: its questions in full and their drawings ({questions: {id: q}, figs: {src: drawing}}); what
-    Browse can filter by that the index lacks goes into `derived`: drawings and tables in the question."""
+def relationships(taxonomy):
+    """The relationships as Browse shows them: {key: {svg}} for a formula (typeset by the converter's MathJax, the
+    `tex` of relationships.json), {key: {text}} for the rest."""
+    sys.path.insert(0, str(ROOT / "tools"))
+    from converter import mathjax
+    words = json.loads((HERE / "relationships.json").read_text())
+    keys = [k for fs in taxonomy["formulas"].values() for k in fs]
+    done = mathjax.typeset([{"id": k, "tex": words[k]["tex"], "size": 10} for k in set(keys) if "tex" in words[k]])
+    strip = lambda svg: re.sub(r' (data-[\w-]+|role|focusable)="[^"]*"', "", svg)
+    return {k: {"svg": strip(done[k]["svg"])} if k in done else {"text": words[k]["text"]} for k in keys}
+
+
+def write_papers(index):
+    """One file per paper: its questions in full and their drawings ({questions: {id: q}, figs: {src: drawing}})."""
     PAPERS.mkdir(parents=True, exist_ok=True)
     for old in PAPERS.glob("*.json"):
         old.unlink()
@@ -91,7 +105,6 @@ def write_papers(index, derived):
             q = json.loads((DATA / "q" / f"{qid}.json").read_text())
             drawings_of(q, srcs)
             questions[qid] = q
-            derived[qid] = {"figs": count_objects(q["pieces"], "img"), "tables": count_objects(q["pieces"], "table")}
         chunk = {"questions": questions, "figs": {src: drawing(src) for src in sorted(srcs)}}
         out = PAPERS / f"{paper}.json"
         out.write_text(json.dumps(chunk, ensure_ascii=False, separators=(",", ":")))
@@ -103,16 +116,14 @@ def main():
     index = json.loads((DATA / "index.json").read_text())
     taxonomy = json.loads((DATA / "taxonomy.json").read_text())
     search = json.loads((DATA / "search.json").read_text())
-    derived = {}
-    sizes = write_papers(index, derived)
-    for qid, text in search.items():                      # (the command words the question uses, its length)
-        derived[qid]["words"] = len(text.split())
-        derived[qid]["commands"] = sorted({"Use" if w == "Using" else w for w in re.findall(COMMANDS, text)})
+    sizes = write_papers(index)
     data = {
         "index": [{k: e[k] for k in INDEX_KEYS} for e in index],
         "search": search,
         "taxonomy": {k: taxonomy[k] for k in ("units", "topics", "kinds", "series", "formulas")},
-        "derived": derived,
+        "relationships": relationships(taxonomy),
+        "commands": {"choices": [[c, name] for c, name, _ in COMMANDS],
+                     "of": {qid: [c for c, _, rx in COMMANDS if re.search(rx, text)] for qid, text in search.items()}},
         "total": len(index),
         "papers": sorted(sizes),
         "metrics": json.loads((SITE / "fonts" / "sqa-font-metrics.json").read_text()),

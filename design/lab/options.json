@@ -1,19 +1,6 @@
 {
  "title": "Browse options",
- "axes": [
-  {"id": "mwsep", "name": "All filters: sections", "hint": "How the window sets each filter and group apart.",
-   "choices": [
-    {"id": "space", "name": "Space", "desc": "Gaps only (as now)."},
-    {"id": "lines", "name": "Lines", "desc": "A thin line between filters."},
-    {"id": "boxes", "name": "Filter boxes", "desc": "Each filter on a light grey panel."},
-    {"id": "groups", "name": "Group panels", "desc": "Each group on a light grey panel, its filters spaced inside."},
-    {"id": "cards", "name": "White cards", "desc": "A grey window, each filter a white card."},
-    {"id": "heads", "name": "Group bands", "desc": "Each group under a grey heading band, lines between its filters."}
-   ]}
- ],
- "presets": [
-  {"id": "s1", "name": "Space", "desc": "Gaps only.", "values": {"mwsep": "space"}},
-  {"id": "s2", "name": "Boxes", "desc": "Each filter on a grey panel.", "values": {"mwsep": "boxes"}},
-  {"id": "s3", "name": "Cards", "desc": "White cards on grey.", "values": {"mwsep": "cards"}}
- ]
+ "note": "Nothing on Browse is open just now: the panel is here to try the site at other widths (drag its edge, or pick a width above).",
+ "axes": [],
+ "presets": []
 }

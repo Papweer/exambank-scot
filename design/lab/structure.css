@@ -187,9 +187,7 @@ body { background: var(--page); }
 .tag.unit { color: var(--ink); }
 .tag .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--unit); flex: none; }
 .tag.mono { font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; font-size: .82em; }
-.diff { display: inline-flex; gap: 3px; align-items: center; }
-.diff i { width: 6px; height: 6px; border-radius: 50%; background: var(--line-2); }
-.diff[data-d="1"] i:nth-child(1), .diff[data-d="2"] i:nth-child(-n+2), .diff[data-d="3"] i { background: var(--ink-2); }
+.tag.grade[data-g="a"] { color: var(--ink); font-weight: 600; }
 
 /* ---------- panels: tinted ---------- */
 .panel { min-width: 0; background: var(--tint); border-radius: var(--r-panel); }
