@@ -176,8 +176,10 @@ def grids(drawings, rect, exclude=(), words=()):
             if run is not None:
                 rules["v"].append([e, run, nr])
         stroke = statistics.median(w for k, i, s0, s1, p, w in comp)
-        out.append({"xs": [round(x, 2) for x in xs], "ys": [round(y, 2) for y in ys],
+        own = [i for k, i, s0, s1, p, w in comp if any(abs(p - e) <= TOUCH for e in (ys if k == "h" else xs))]
+        out.append({"xs": [round(x, 2) for x in xs], "ys": [round(y, 2) for y in ys],    # (its drawings: the rules on
                     "cells": [{"r": r, "c": c, **({"rs": rs} if rs > 1 else {}), **({"cs": cs} if cs > 1 else {})}
-                              for r, c, rs, cs in cells],
-                    "rules": rules, "stroke": round(stroke, 2), "drawings": sorted(i for k, i, *_ in comp)})
+                              for r, c, rs, cs in cells],                                # its edges; a line crossing
+                    "rules": rules, "stroke": round(stroke, 2), "drawings": sorted(own)})  # one, a scheme's leader
+                                                                                         # line, is a figure's)
     return out
