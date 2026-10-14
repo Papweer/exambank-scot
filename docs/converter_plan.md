@@ -353,8 +353,9 @@ piece flagged.
   less than its printed width. Each printed line also has its own room, to what stands beside that line alone (2007
   Q24 (c): a brace by two lines of a paragraph whose longest line runs on under it); a text with a line past its room
   is set smaller, its lines kept and kept as far apart as printed (its own `lf`; the old schemes' Times is ~10%
-  narrower than the site's face). A figure stops lines, and counts for the overlap invariant, by its strokes (`_ink`:
-  one box per run of joined path items), not its box (2007 Q23 (c): two braces in one drawing).
+  narrower than the site's face). A line's printed ends are where its words were printed (assembly keeps them:
+  `_words`). A figure stops lines, and counts for the overlap invariant, by its strokes (`_ink`: one box per run of
+  joined path items), not its box (2007 Q23 (c): two braces in one drawing).
 - Re-breaking keeps every printed break that still fits; once a line is broken early, words flow on until a break
   falls exactly where a printed one was. A one-line text of three words or fewer is a label: set smaller to its room,
   never wrapped.
@@ -458,7 +459,11 @@ maths, reset, structure):
   drawn as outlines, the rest are nested MathType fractions and brackets read wrongly.
 - **Font coverage** (not built yet): every character in a text run exists in `sqa-font`.
 - **Overlaps**: no object overlaps another, or a drawing's ink, unless it did in the original (built as part of the
-  re-setting check, for the re-set documents).
+  re-setting check, for the re-set documents): objects by their boxes, and each text's words by theirs against the
+  other objects' words, slots and the figures' lines (`_segs`: a curve by its control polygon), a pair whose overlap
+  grows by more than a point flagged with both objects named (the user, 2026-10-14: the brace over "constant", a
+  prescript left beside its formula). *Measured*: 21 such overlaps in 12 schemes, 14 kept off by the line rooms
+  now measured from the printed words; 7 remain flagged.
 - **Structure**: options (five, keys A-E, the answer among them), tables (each cell's content inside its cell),
   slots (a number on the first piece, a label for every part, marks for every leaf part matching the classification,
   totals equal to the sum of their parts), parts (a piece for every part with text, a marking row for every leaf or
