@@ -34,17 +34,41 @@ const AXES = OPTIONS.axes;
 const PRESETS = OPTIONS.presets;
 const STORE = "qb-nav-lab";
 const LEVELS = [["n5", "National 5", "N5"], ["higher", "Higher", "Higher"], ["ah", "Advanced Higher", "AH"]];
-const SUBJECTS = {                                         // (the courses a full site might carry; only Higher Physics has questions)
-  n5: ["Applications of Mathematics", "Biology", "Chemistry", "Computing Science", "Mathematics", "Physics"],
-  higher: ["Applications of Mathematics", "Biology", "Chemistry", "Computing Science", "Human Biology", "Mathematics", "Physics"],
-  ah: ["Biology", "Chemistry", "Computing Science", "Mathematics", "Physics"],
+// The course catalogue a full site might carry (illustrative; only Higher Physics has questions): curriculum areas,
+// each with groups of subjects, and the subjects a level does not offer.
+const CATALOGUE = [
+  ["STEM", [["Sciences", ["Biology", "Chemistry", "Environmental Science", "Human Biology", "Physics"]],
+            ["Mathematics", ["Applications of Mathematics", "Mathematics", "Mathematics of Mechanics", "Statistics"]],
+            ["Technologies", ["Computing Science", "Design and Manufacture", "Engineering Science", "Fashion and Textile Technology", "Graphic Communication",
+                              "Practical Electronics", "Practical Metalworking", "Practical Woodworking"]]]],
+  ["Languages", [["English and Gaelic", ["English", "Gaelic (Learners)", "Gàidhlig"]],
+                 ["Modern languages", ["Cantonese", "French", "German", "Italian", "Mandarin", "Spanish", "Urdu"]],
+                 ["Classical languages", ["Latin"]]]],
+  ["Social studies", [["People, past and place", ["Classical Studies", "Geography", "History", "Modern Studies", "People and Society"]],
+                      ["Ideas and beliefs", ["Philosophy", "Politics", "Psychology", "Religious, Moral and Philosophical Studies", "Sociology"]]]],
+  ["Business", [["Business and economics", ["Business Management", "Economics"]], ["Accounts and administration", ["Accounting", "Administration and IT"]]]],
+  ["Expressive arts", [["Art and design", ["Art and Design", "Photography"]], ["Performing arts", ["Dance", "Drama", "Music", "Music Technology"]], ["Media", ["Media"]]]],
+  ["Health and wellbeing", [["Physical education", ["Physical Education"]], ["Food and care", ["Care", "Health and Food Technology", "Practical Cake Craft", "Practical Cookery"]]]],
+];
+const NOT_OFFERED = {
+  n5: ["Human Biology", "Mathematics of Mechanics", "Statistics", "Philosophy", "Politics", "Psychology", "Sociology", "Economics", "Photography", "Care"],
+  higher: ["Mathematics of Mechanics", "Statistics", "Practical Electronics", "Practical Metalworking", "Practical Woodworking", "Practical Cake Craft",
+           "Practical Cookery", "People and Society"],
+  ah: ["Environmental Science", "Human Biology", "Applications of Mathematics", "Fashion and Textile Technology", "Practical Electronics", "Practical Metalworking",
+       "Practical Woodworking", "Gaelic (Learners)", "Cantonese", "Urdu", "People and Society", "Philosophy", "Politics", "Psychology", "Sociology",
+       "Administration and IT", "Photography", "Media", "Music Technology", "Care", "Health and Food Technology", "Practical Cake Craft", "Practical Cookery"],
 };
+const ALL_SUBJECTS = CATALOGUE.flatMap(([, groups]) => groups.flatMap(([, ss]) => ss));
+const offered = (s, lv) => !NOT_OFFERED[lv].includes(s);
+const SUBJECTS = Object.fromEntries(LEVELS.map(([id]) => [id, ALL_SUBJECTS.filter(s => offered(s, id))]));
+const areaOf = s => CATALOGUE.find(([, groups]) => groups.some(([, ss]) => ss.includes(s)))[0];
 const GROUPS = { questions: ["Questions", ["browse", "practice", "mine"]], papers: ["Papers", ["build", "papers"]], more: ["More", ["papers", "mine"]] };
 const MODES = [[1024, "desktop"], [720, "tablet"], [0, "phone"]];  // (by the bar's width)
 
 const state = {
   page: "browse", arg: null, nav: { ...PRESETS[0].values }, optsOpen: false, mode: "desktop",
-  course: { level: "higher", subject: "Physics" }, recent: [], cpLevel: null, popAnchor: null,
+  course: { level: "higher", subject: "Physics" }, recent: [], starred: new Set(["Physics"]), cpLevel: null, cpQuery: "", cpArea: null, popAnchor: null,
+  optsW: 340,
   zoom: 1, tab: "question", view: "grid", sort: "new",
   filters: { units: new Set(), type: "", kinds: new Set(), diff: new Set(), series: new Set(), q: "" },
   filtersOpen: false,
@@ -106,6 +130,8 @@ const ICONS = {
   list: '<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/>',
   copy: '<rect x="8" y="8" width="11" height="11" rx="2"/><path d="M5 15V6a1 1 0 0 1 1-1h9"/>',
   wave: '<path d="M2.5 12c1.6-5 3.2-5 4.8 0s3.2 5 4.8 0 3.2-5 4.8 0 2.4 3.6 4.6 2"/>',
+  star: '<path d="m12 3.6 2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/>',
+  starfill: '<path fill="currentColor" d="m12 3.6 2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/>',
   settings: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5v.2a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1h.2a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
   help: '<circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.4 2.4c-.6.3-1 .8-1 1.5v.5M12 16.8v.4"/>',
   info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.4"/>',
@@ -315,7 +341,12 @@ function navbar() {
   document.documentElement.style.removeProperty("--sticky-top");
   setActiveNav();
   requestAnimationFrame(measureNav);
-  $("#proto-mode").textContent = `Bar ${Math.round($("#app").clientWidth)} px wide: ${mode} layout`;
+  showWidth($("#app").clientWidth);
+}
+function showWidth(w) {
+  $("#proto-mode").textContent = `Site ${Math.round(w)} px wide: ${state.mode} layout`;
+  const o = $("#opts-w");
+  if (o) o.textContent = `${Math.round(w)} px · ${state.mode}`;
 }
 function measureNav() {
   const root = document.documentElement.style;
@@ -337,7 +368,7 @@ const resizeObs = new ResizeObserver(([en]) => {                 // (refit on a 
 });
 const modeObs = new ResizeObserver(([en]) => {
   const mode = MODES.find(([min]) => en.contentRect.width >= min)[1];
-  if (mode !== state.mode) { state.mode = mode; closePop(); navbar(); } else { measureNav(); $("#proto-mode").textContent = `Bar ${Math.round(en.contentRect.width)} px wide: ${mode} layout`; }
+  if (mode !== state.mode) { state.mode = mode; closePop(); navbar(); } else { measureNav(); showWidth(en.contentRect.width); }
 });
 
 function shell() {
@@ -359,13 +390,14 @@ function openPop(anchor, content, cls = "") {
   state.popAnchor = anchor;
   anchor.setAttribute("aria-expanded", "true");
   setActiveNav();
-  layer.querySelector(".pop :is(button, a)")?.focus({ preventScroll: true });
+  (state.mode !== "phone" && $("#cp-q") || layer.querySelector(".pop :is(button, a)"))?.focus({ preventScroll: true });
 }
 function placePop(anchor) {
   const pop = $(".pop");
   if (!pop || state.mode === "phone") return;
   const r = anchor.getBoundingClientRect(), w = pop.offsetWidth;
-  const left = r.left + w > innerWidth - 8 ? Math.max(8, r.right - w) : r.left;
+  const edge = innerWidth - (state.optsOpen && innerWidth >= 900 ? state.optsW : 0) - 8;   // (clear of the options panel)
+  const left = r.left + w > edge ? Math.max(8, Math.min(r.right, edge) - w) : r.left;
   Object.assign(pop.style, { top: `${r.bottom + 6}px`, left: `${left}px` });
 }
 function refillPop(content) { const pop = $(".pop"); if (pop) { pop.innerHTML = content; setActiveNav(); } }
@@ -373,28 +405,85 @@ function closePop() {
   $(".pop-layer")?.remove();
   state.popAnchor?.setAttribute("aria-expanded", "false");
   state.popAnchor = null;
-  state.cpLevel = null;
+  state.cpLevel = null; state.cpQuery = ""; state.cpArea = null;
 }
 
-function coursePop(kind) {                                 // kind: menu, level, subject or panel
+// The course picker. kind: menu (level tabs, then subjects), level and subject (the two menus and the breadcrumb),
+// panel (every course at once: each subject with its levels). The Subjects option sets how the subjects are laid out
+// (A-Z, grouped, nested boxes, two steps, two columns), Find by typing adds a filter box, Shortcuts what comes first.
+const cpWide = kind => kind === "panel" || ["boxes", "columns"].includes(state.nav.subjects);
+const cpClass = kind => `cp ${cpWide(kind) ? "wide-pop" : "course-pop"}`;
+function coursePop(kind) {
   const c = state.course;
-  const has = (lv, s) => hasQuestions({ level: lv, subject: s });
-  const item = (lv, s) => { const cur = c.level === lv && c.subject === s;
-    return `<button class="pop-item" data-act="cp-pick" data-level="${lv}" data-subject="${esc(s)}" aria-current="${cur}"><span class="pi-main"><b>${esc(s)}</b><small>${has(lv, s) ? `${DATA.total} questions` : "Coming later"}</small></span>${cur ? icon("check") : ""}</button>`; };
-  const recent = state.recent.length ? `<div class="pop-pad cp-recent"><span class="fgroup-title">Recent</span><div class="chips">${state.recent.map(r =>
-    `<button class="chip" data-act="cp-pick" data-level="${r.level}" data-subject="${esc(r.subject)}">${esc(courseName(r, true))}</button>`).join("")}</div></div>` : "";
-  if (kind === "menu") {
-    const lv = state.cpLevel || c.level;
-    return `${recent}<div class="pop-pad">${tabs(LEVELS.map(l => [l[0], l[1]]), lv, "cp-level", "full choice")}</div><div class="pop-list">${SUBJECTS[lv].map(s => item(lv, s)).join("")}</div>`;
-  }
   if (kind === "level") return `<div class="pop-list">${LEVELS.map(([id, name]) => `<button class="pop-item" data-act="cp-set-level" data-v="${id}" aria-current="${c.level === id}"><span class="pi-main"><b>${name}</b><small>${SUBJECTS[id].length} subjects</small></span>${c.level === id ? icon("check") : ""}</button>`).join("")}</div>`;
-  if (kind === "subject") return `<div class="pop-list">${SUBJECTS[c.level].map(s => item(c.level, s)).join("")}</div>`;
-  const all = [...new Set(Object.values(SUBJECTS).flat())].sort();
-  return `${recent}<div class="cp-grid"><span></span>${LEVELS.map(l => `<b class="cp-level">${l[1]}</b>`).join("")}
-    ${all.map(s => `<span class="cp-subject">${esc(s)}</span>${LEVELS.map(([id, , short]) => SUBJECTS[id].includes(s)
-      ? `<button class="cp-cell" data-act="cp-pick" data-level="${id}" data-subject="${esc(s)}" aria-current="${c.level === id && c.subject === s}" title="${esc(courseName({ level: id, subject: s }))}"><span>${esc(short)}</span><small>${has(id, s) ? `${DATA.total} questions` : "later"}</small></button>`
-      : `<span class="cp-none" aria-hidden="true">–</span>`).join("")}`).join("")}</div>`;
+  const lv = kind === "panel" ? "" : kind === "menu" ? state.cpLevel || c.level : c.level;
+  return `${kind === "menu" ? `<div class="pop-pad cp-levels">${tabs(LEVELS.map(l => [l[0], l[1]]), lv, "cp-level", "full choice")}</div>` : ""}
+    ${state.nav.filter === "on" ? `<div class="pop-pad cp-find"><label class="field search">${icon("search")}<span class="sr">Find a subject</span><input id="cp-q" type="search" placeholder="Find a subject" value="${esc(state.cpQuery)}" autocomplete="off" enterkeyhint="go"></label></div>` : ""}
+    <div class="cp-body" data-kind="${kind}" data-level="${lv}">${cpBody(kind, lv)}</div>`;
 }
+function cpEntry(s, lv) {                                  // a subject: one button (a level chosen), or its levels as buttons (the panel)
+  const c = state.course, star = state.nav.top === "starred"
+    ? `<button class="iconbtn cp-star" data-act="cp-star" data-subject="${esc(s)}" aria-pressed="${state.starred.has(s)}" aria-label="${state.starred.has(s) ? "Unstar" : "Star"} ${esc(s)}" title="${state.starred.has(s) ? "Starred" : "Star this subject"}">${icon(state.starred.has(s) ? "starfill" : "star")}</button>` : "";
+  if (!lv) return `<div class="cp-row cp-row-lv"><span class="cp-sname">${esc(s)}</span><span class="cp-chips">${LEVELS.map(([id, name, short]) => offered(s, id)
+      ? `<button class="cp-chip" data-act="cp-pick" data-level="${id}" data-subject="${esc(s)}" aria-current="${c.level === id && c.subject === s}" title="${esc(`${name} ${s}`)}" data-has="${hasQuestions({ level: id, subject: s })}">${esc(short)}</button>`
+      : `<span class="cp-chip none" aria-hidden="true"></span>`).join("")}</span>${star}</div>`;
+  const cur = c.level === lv && c.subject === s, has = hasQuestions({ level: lv, subject: s });
+  return `<div class="cp-row"><button class="pop-item cp-item" data-act="cp-pick" data-level="${lv}" data-subject="${esc(s)}" aria-current="${cur}"><span class="pi-main"><b>${esc(s)}</b></span>${has ? `<span class="tag">${DATA.total} questions</span>` : ""}${cur ? icon("check") : ""}</button>${star}</div>`;
+}
+function cpBody(kind, lv) {
+  const avail = s => lv ? offered(s, lv) : true;
+  const q = state.cpQuery.trim().toLowerCase(), entry = s => cpEntry(s, lv);
+  if (q) {
+    const hits = ALL_SUBJECTS.filter(s => avail(s) && s.toLowerCase().includes(q)).sort();
+    return hits.length ? `<div class="pop-list">${hits.map(entry).join("")}</div>` : `<p class="hint pop-pad">No subject matches “${esc(state.cpQuery.trim())}”${lv ? ` at ${levelOf(lv)[1]}` : ""}.</p>`;
+  }
+  const tree = CATALOGUE.map(([area, groups]) => [area, groups.map(([g, ss]) => [g, ss.filter(avail)]).filter(([, ss]) => ss.length)]).filter(([, gs]) => gs.length);
+  const groupsHtml = groups => groups.map(([g, ss]) => `<h4 class="cp-sub-h">${esc(g)}</h4><div class="pop-list">${ss.map(entry).join("")}</div>`).join("");
+  let body;
+  switch (state.nav.subjects) {
+    case "az": {
+      const ss = ALL_SUBJECTS.filter(avail).sort((a, b) => a.localeCompare(b));
+      const letters = [...new Set(ss.map(s => s[0].toUpperCase()))];
+      body = `<div class="cp-letters" role="group" aria-label="Jump to a letter">${letters.map(L => `<button class="cp-letter" data-act="cp-letter" data-v="${L}">${L}</button>`).join("")}</div>
+        <div class="pop-list">${ss.map((s, k) => (k === 0 || ss[k - 1][0].toUpperCase() !== s[0].toUpperCase() ? `<h4 class="cp-sub-h" id="cp-L-${s[0].toUpperCase()}">${s[0].toUpperCase()}</h4>` : "") + entry(s)).join("")}</div>`;
+      break;
+    }
+    case "boxes":
+      body = `<div class="cp-boxes">${tree.map(([area, groups]) => `<section class="cp-box"><h3 class="cp-box-h">${esc(area)}</h3>${groups.map(([g, ss]) =>
+        `<div class="cp-sub"><h4 class="cp-sub-h">${esc(g)}</h4><div class="pop-list">${ss.map(entry).join("")}</div></div>`).join("")}</section>`).join("")}</div>`;
+      break;
+    case "steps": {
+      const open = tree.find(([area]) => area === state.cpArea);
+      body = open
+        ? `<div class="cp-step-head"><button class="btn ghost sm" data-act="cp-area" data-v="">${icon("left")}<span class="lbl">All areas</span></button><b>${esc(open[0])}</b></div>${groupsHtml(open[1])}`
+        : `<div class="pop-list">${tree.map(([area, groups]) => `<button class="pop-item" data-act="cp-area" data-v="${esc(area)}"><span class="pi-main"><b>${esc(area)}</b><small>${esc(groups.map(g => g[0]).join(", "))}</small></span><span class="count">${groups.reduce((n, g) => n + g[1].length, 0)}</span>${icon("right")}</button>`).join("")}</div>`;
+      break;
+    }
+    case "columns": {
+      const sel = tree.find(([area]) => area === (state.cpArea || areaOf(state.course.subject))) || tree[0];
+      body = `<div class="cp-cols"><div class="pop-list cp-arealist">${tree.map(([area, groups]) => `<button class="pop-item" data-act="cp-area" data-v="${esc(area)}" aria-current="${area === sel[0]}"><span class="pi-main"><b>${esc(area)}</b></span><span class="count">${groups.reduce((n, g) => n + g[1].length, 0)}</span></button>`).join("")}</div>
+        <div class="cp-colbody">${groupsHtml(sel[1])}</div></div>`;
+      break;
+    }
+    default:                                               // grouped
+      body = tree.map(([area, groups]) => `<section class="cp-group"><h3 class="cp-area-h">${esc(area)}</h3>${groupsHtml(groups)}</section>`).join("");
+  }
+  return cpShortcuts(lv, entry) + body;
+}
+function cpShortcuts(lv, entry) {
+  if (state.nav.top === "recent") return state.recent.length ? `<div class="cp-short"><h4 class="cp-sub-h">Recent</h4><div class="chips">${state.recent.map(r =>
+    `<button class="chip" data-act="cp-pick" data-level="${r.level}" data-subject="${esc(r.subject)}">${esc(courseName(r, true))}</button>`).join("")}</div></div>` : "";
+  if (state.nav.top === "starred") {
+    const ss = [...state.starred].filter(s => !lv || offered(s, lv));
+    return `<div class="cp-short"><h4 class="cp-sub-h">Starred</h4>${ss.length ? `<div class="pop-list">${ss.map(entry).join("")}</div>` : `<p class="hint">Star the subjects you teach or take to keep them here.</p>`}</div>`;
+  }
+  return "";
+}
+function refillCourse() {                                  // (the body only, so the filter box keeps its focus)
+  const b = $(".cp-body");
+  if (b) { b.innerHTML = cpBody(b.dataset.kind, b.dataset.level); setActiveNav(); }
+}
+
 const pageItem = p => { const [, l] = pageLabel(p);
   return `<a class="pop-item" href="#" data-go="${p}">${icon(p)}<span class="pi-main"><b>${l}</b><small>${PAGE_NOTES[p]}</small></span>${p === "build" ? count() : ""}</a>`; };
 const groupPop = g => `<div class="pop-list">${GROUPS[g][1].filter(p => navPages().includes(p)).map(pageItem).join("")}</div>`;
@@ -771,7 +860,10 @@ function openDrawer() {
 // ---------- the options panel (the prototype's own, not part of the design) ----------
 const choicesText = () => AXES.map(a => `${a.name}: ${a.choices.find(c => c.id === state.nav[a.id]).name}`).join("; ");
 function optsPanel() {
-  $("#opts").innerHTML = `<div class="opts-head"><b>${esc(OPTIONS.title)}</b><button class="opts-x" data-act="opts" aria-label="Close options">${icon("x")}</button></div>
+  $("#opts").innerHTML = `<div class="opts-drag" role="separator" aria-orientation="vertical" tabindex="0" aria-label="Drag to change the site's width" title="Drag to change the site's width"><i></i></div>
+    <div class="opts-head"><b>${esc(OPTIONS.title)}</b><button class="opts-x" data-act="opts" aria-label="Close options">${icon("x")}</button></div>
+    <div class="opts-widths"><span>Site width <b id="opts-w">–</b></span><span class="opts-gap"></span>${[["Phone", 390], ["Tablet", 820], ["Tablet wide", 1024], ["Laptop", 1280]].map(([l, w]) =>
+      `<button data-act="opts-width" data-v="${w}" title="${w} px">${l}</button>`).join("")}</div>
     <div class="opts-body">
       <section><h3>Start from</h3><div class="opts-presets">${PRESETS.map(p => `<button data-act="preset" data-v="${p.id}"><b>${esc(p.name)}</b><span>${esc(p.desc)}</span></button>`).join("")}</div></section>
       ${AXES.map(a => `<section><h3>${esc(a.name)}</h3>${a.hint ? `<p>${esc(a.hint)}</p>` : ""}<div class="opts-choices">${a.choices.map(c =>
@@ -794,6 +886,26 @@ function applyOpts() {
   syncOpts();
 }
 
+// The panel's width: dragging its edge (or a set width) narrows the site beside it, so every layout can be tried on
+// one screen; on a narrow screen the panel covers the site instead.
+const OPTS_MIN = 280, SITE_MIN = 320;
+function setOptsWidth(w) {
+  state.optsW = Math.round(Math.max(OPTS_MIN, Math.min(innerWidth - SITE_MIN, w)));
+  document.documentElement.style.setProperty("--opts-w", `${state.optsW}px`);
+  try { localStorage.setItem(`${STORE}-w`, state.optsW); } catch {}
+}
+function dragOpts(ev) {
+  const handle = ev.target.closest(".opts-drag");
+  if (!handle) return;
+  ev.preventDefault();
+  handle.setPointerCapture(ev.pointerId);
+  document.body.classList.add("opts-dragging");
+  const move = e => setOptsWidth(innerWidth - e.clientX);
+  const up = () => { handle.removeEventListener("pointermove", move); document.body.classList.remove("opts-dragging"); fit($("#main")); };
+  handle.addEventListener("pointermove", move);
+  handle.addEventListener("pointerup", up, { once: true });
+  handle.addEventListener("pointercancel", up, { once: true });
+}
 function toggleOpts(open = !state.optsOpen) {
   state.optsOpen = open;
   document.body.classList.toggle("opts-open", open);
@@ -875,6 +987,7 @@ document.addEventListener("click", ev => {
   }
   switch (d.act) {
     case "opts": return toggleOpts();
+    case "opts-width": return setOptsWidth(innerWidth - +d.v);
     case "opt": state.nav[d.axis] = d.v; return applyOpts();
     case "preset": state.nav = { ...PRESETS.find(x => x.id === d.v).values }; return applyOpts();
     case "copy-opts": {
@@ -886,17 +999,21 @@ document.addEventListener("click", ev => {
     }
     case "kit": return go(state.page === "kit" ? "browse" : "kit");
     case "theme": return cycleTheme();
-    case "course-menu": return openPop(t, coursePop("menu"), "course-pop");
-    case "course-panel": return openPop(t, coursePop("panel"), "panel-pop");
+    case "course-menu": return openPop(t, coursePop("menu"), cpClass("menu"));
+    case "course-panel": return openPop(t, coursePop("panel"), cpClass("panel"));
     case "course-level": return openPop(t, coursePop("level"), "list-pop");
-    case "course-subject": return openPop(t, coursePop("subject"), "list-pop");
-    case "cp-level": state.cpLevel = d.v; return refillPop(coursePop("menu"));
+    case "course-subject": return openPop(t, coursePop("subject"), cpClass("subject"));
+    case "cp-level": state.cpLevel = d.v; for (const b of t.parentElement.children) b.setAttribute("aria-selected", String(b === t));
+      $(".cp-body").dataset.level = d.v; return refillCourse();
+    case "cp-area": state.cpArea = d.v || null; refillCourse(); return $(".cp-body").scrollTo?.(0, 0);
+    case "cp-letter": return $(`#cp-L-${d.v}`)?.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    case "cp-star": state.starred.has(d.subject) ? state.starred.delete(d.subject) : state.starred.add(d.subject); return refillCourse();
     case "cp-set-level": {
       if (SUBJECTS[d.v].includes(state.course.subject)) { state.course = { ...state.course, level: d.v }; closePop(); navbar(); return render(); }
       state.course = { level: d.v, subject: SUBJECTS[d.v][0] };   // (the subject is not taught at that level: choose one)
       navbar(); render();
       const sub = $("[data-act=course-subject]");
-      return sub ? openPop(sub, coursePop("subject"), "list-pop") : closePop();
+      return sub ? openPop(sub, coursePop("subject"), cpClass("subject")) : closePop();
     }
     case "cp-pick": {
       const was = state.course;
@@ -979,6 +1096,7 @@ document.addEventListener("click", ev => {
 document.addEventListener("input", ev => {
   const t = ev.target;
   if (t.id === "f-q") setSearch(t);
+  if (t.id === "cp-q") { state.cpQuery = t.value; refillCourse(); }
 });
 document.addEventListener("change", ev => {
   const t = ev.target;
@@ -986,6 +1104,7 @@ document.addEventListener("change", ev => {
   if (t.id === "sort") { state.sort = t.value; render(); }
 });
 document.addEventListener("keydown", ev => {
+  if (ev.target.id === "cp-q" && ev.key === "Enter") { $(".cp-body [data-act=cp-pick]")?.click(); return; }   // (the first match)
   const P = state.practice, id = P.set[P.i];
   if (state.page === "practice" && BY_ID[id]?.type === "mcq" && !P.checked[id] && !ev.target.closest("input, select, textarea")
       && !ev.ctrlKey && !ev.metaKey && !ev.altKey) {
@@ -1012,11 +1131,19 @@ async function start() {
     <button class="proto-btn proto-opts" data-act="opts" aria-pressed="false">${icon("sliders")}Options</button>
     <button class="proto-btn proto-kit" data-act="kit" aria-pressed="false">Kit</button>
     <button class="proto-btn" data-act="theme">${icon("moon")}Light / dark</button>`;
+  try { setOptsWidth(+localStorage.getItem(`${STORE}-w`) || 340); } catch { setOptsWidth(340); }
   shell();
   state.mode = MODES.find(([min]) => $("#app").clientWidth >= min)[1];
   navbar();
   optsPanel();
   toggleOpts(innerWidth >= 1100);
+  $("#opts").addEventListener("pointerdown", dragOpts);
+  $("#opts").addEventListener("keydown", ev => {
+    if (!ev.target.closest(".opts-drag") || !["ArrowLeft", "ArrowRight"].includes(ev.key)) return;
+    ev.preventDefault();
+    setOptsWidth(state.optsW + (ev.key === "ArrowLeft" ? 20 : -20));
+  });
+  addEventListener("resize", () => setOptsWidth(state.optsW));
   let lastY = scrollY;
   addEventListener("scroll", () => {                     // (the plain bar's line, hiding on the way down)
     const y = scrollY, head = $("#navbar");

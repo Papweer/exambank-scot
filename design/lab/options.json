@@ -73,6 +73,77 @@
    ]
   },
   {
+   "id": "subjects",
+   "name": "Finding a subject",
+   "hint": "How the picker lays out 40 or more subjects (try National 5).",
+   "choices": [
+    {
+     "id": "az",
+     "name": "A–Z list",
+     "desc": "One alphabetical list, with letters to jump to."
+    },
+    {
+     "id": "grouped",
+     "name": "Grouped list",
+     "desc": "One list under curriculum-area and group headings."
+    },
+    {
+     "id": "boxes",
+     "name": "Nested boxes",
+     "desc": "A box per area (STEM, Languages…), boxes inside for its groups (Sciences…)."
+    },
+    {
+     "id": "steps",
+     "name": "Two steps",
+     "desc": "Choose an area first, then the subject."
+    },
+    {
+     "id": "columns",
+     "name": "Two columns",
+     "desc": "Areas on the left, the chosen area's subjects on the right."
+    }
+   ]
+  },
+  {
+   "id": "filter",
+   "name": "Find by typing",
+   "hint": "",
+   "choices": [
+    {
+     "id": "on",
+     "name": "Filter box",
+     "desc": "Type part of a name; Enter picks the first match."
+    },
+    {
+     "id": "off",
+     "name": "No filter box",
+     "desc": ""
+    }
+   ]
+  },
+  {
+   "id": "top",
+   "name": "Shortcuts at the top",
+   "hint": "",
+   "choices": [
+    {
+     "id": "recent",
+     "name": "Recent courses",
+     "desc": "The last few courses you picked."
+    },
+    {
+     "id": "starred",
+     "name": "Starred subjects",
+     "desc": "Star the subjects you teach or take."
+    },
+    {
+     "id": "none",
+     "name": "None",
+     "desc": ""
+    }
+   ]
+  },
+  {
    "id": "pages",
    "name": "Page links",
    "hint": "Browse, Practice, Paper builder, Saved papers, My questions.",
@@ -280,6 +351,9 @@
     "course": "menu",
     "coursepos": "logo",
     "label": "full",
+    "subjects": "grouped",
+    "filter": "on",
+    "top": "recent",
     "pages": "all",
     "paper": "item",
     "current": "pill",
@@ -294,11 +368,14 @@
   {
    "id": "n2",
    "name": "Course first",
-   "desc": "The course as the title on two lines, all pages in two groups, menu and help.",
+   "desc": "The course as the title on two lines, a panel of nested boxes with starred subjects, all pages in two groups.",
    "values": {
     "course": "panel",
     "coursepos": "title",
     "label": "stacked",
+    "subjects": "boxes",
+    "filter": "on",
+    "top": "starred",
     "pages": "clusters",
     "paper": "item",
     "current": "pill",
@@ -313,11 +390,14 @@
   {
    "id": "n3",
    "name": "Grouped",
-   "desc": "A course panel, two page menus, a paper preview, centred.",
+   "desc": "A course panel in two columns, two page menus, a paper preview, centred.",
    "values": {
     "course": "panel",
     "coursepos": "right",
     "label": "short",
+    "subjects": "columns",
+    "filter": "off",
+    "top": "recent",
     "pages": "groups",
     "paper": "tray",
     "current": "pill",
@@ -332,11 +412,14 @@
   {
    "id": "n4",
    "name": "Breadcrumb",
-   "desc": "Question bank / Higher / Physics, three pages + More.",
+   "desc": "Question bank / Higher / Physics, subjects in two steps, three pages + More.",
    "values": {
     "course": "crumb",
     "coursepos": "logo",
     "label": "short",
+    "subjects": "steps",
+    "filter": "on",
+    "top": "none",
     "pages": "more",
     "paper": "button",
     "current": "bold",
