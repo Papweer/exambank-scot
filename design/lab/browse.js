@@ -7,6 +7,8 @@
 // opening over the results; Add on each result and a Select mode for many; pages of 24; questions not on the current
 // course hidden until asked for; the filters in use as chips. No variants: each question stands on its own. Filters
 // whose metadata does not exist yet run on sample data, marked so; what the bank needs is in docs/metadata_needed.md.
+// With Practice (round 4): Practise these sends the results (or the ones selected) to Practice's setup, a filter and
+// each result show your last try (the practice record, app.js).
 
 // ---------- what each question can be filtered by ----------
 const leaves = e => Math.max(1, e.parts.filter(p => p.marks != null).length);
@@ -32,6 +34,8 @@ const FILTERS = [
   { id: "series", name: "Course version", group: "source", opts: SERIES.map(s => [s, SERIES_NAMES[s]]), get: series },
   { id: "spec", name: "Current course", group: "source", opts: [["yes", "On the course"], ["partial", "Partly"], ["no", "Not on it"]], get: e => e.in_spec },
   { id: "inpaper", name: "Your paper", group: "yours", dynamic: true, opts: [["in", "In your paper"], ["out", "Not in it"]], get: e => state.basket.includes(e.id) ? "in" : "out" },
+  { id: "practice", name: "Your practice", group: "yours", dynamic: true, opts: [["new", "Not tried"], ["full", "Full marks"], ["lost", "Lost marks"], ["unmarked", "Tried, no mark"]],
+    get: e => recState(e.id) },
   { id: "starred", name: "Starred", group: "yours", dynamic: true, opts: [["yes", "Starred questions"]], get: e => B.starred.has(e.id) ? "yes" : "no" },
 ];
 const FILTER = Object.fromEntries(FILTERS.map(f => [f.id, f]));
@@ -206,7 +210,7 @@ function browseCard(e) {
   return `<article class="card ${itemClass(e)}" data-unit="${e.unit}" data-id="${e.id}">
     ${pickBox(e)}<div class="card-media">${thumbBox(e)}<div class="card-corner"><span class="card-marks">${plural(e.marks, "mark")}</span>${starBtn(e)}</div></div>
     <div class="card-body">
-      <div class="card-ref"><a href="#" data-act="b-open" data-id="${e.id}">${esc(shortLabel(e))}</a><span>${e.type === "mcq" ? "Multiple choice" : "Written"}</span></div>${snippet(e)}
+      <div class="card-ref"><a href="#" data-act="b-open" data-id="${e.id}">${esc(shortLabel(e))}</a><span>${e.type === "mcq" ? "Multiple choice" : "Written"}</span>${recTag(e.id)}</div>${snippet(e)}
       <div class="card-tags">${metaTags(e)}</div>
     </div>
     <div class="card-foot">${btn("Practise", "practice", { kind: "ghost", sm: true, attrs: `data-act="practise-one" data-id="${e.id}"` })}${addBtn(e.id, { sm: true })}</div>
@@ -215,7 +219,7 @@ function browseCard(e) {
 const rowHtml = e => `<article class="b-row ${itemClass(e)}" data-unit="${e.unit}" data-id="${e.id}">
     ${pickBox(e)}${thumbBox(e, "b-row-thumb")}
     <div class="b-row-main"><div class="card-ref"><a href="#" data-act="b-open" data-id="${e.id}">${esc(shortLabel(e))}</a><span>${e.type === "mcq" ? "Multiple choice" : `Written · ${plural(leaves(e), "part")}`}</span>
-        <span>${plural(e.marks, "mark")}</span>${gradeTag(e)}</div>
+        <span>${plural(e.marks, "mark")}</span>${gradeTag(e)}${recTag(e.id)}</div>
       ${snippet(e)}${e.type === "written" && partMarks(e) ? `<p class="b-parts">${partMarks(e)}</p>` : ""}
       <div class="card-tags">${metaTags(e)}<span class="tag">${esc(KIND_NAMES[e.kind])}</span></div></div>
     <div class="b-row-actions">${actions(e)}</div></article>`;
@@ -263,6 +267,7 @@ function headHtml(n) {                                     // the search box; th
         <label class="field select"><span class="sr">Sort</span><select id="b-sort">${sortOpts.map(([v, l]) => `<option value="${v}" ${B.sort === v ? "selected" : ""}>${l}</option>`).join("")}</select>${icon("down", "caret")}</label>
         ${tabs([["list", "List", "list"], ["cards", "Cards", "grid"], ["table", "Table", "table"], ["previews", "Large previews", "eye"]], B.view, "b-view", "choice icons-only")}
         ${btn(B.selecting ? "Done" : "Select", B.selecting ? "check" : "select", { attrs: `data-act="b-selecting" aria-pressed="${B.selecting}"` })}
+        ${btn("Practise these", "practice", { attrs: `data-act="b-practise-all" ${n ? "" : "disabled"}` })}
       </div></div>`;
 }
 function bulkHtml(items) {                                 // the selection's bar
@@ -277,7 +282,7 @@ function modalHtml() {                                     // a question opened 
   const e = BY_ID[B.preview], items = results(), i = items.findIndex(x => x.id === e.id);
   return `<div class="b-pv-head"><div class="b-pv-title"><b>${esc(longLabel(e))}</b></div>
       ${iconbtn("left", "Previous", `data-act="b-step" data-d="-1" ${i > 0 ? "" : "disabled"}`)}${iconbtn("right", "Next", `data-act="b-step" data-d="1" ${i >= 0 && i < items.length - 1 ? "" : "disabled"}`)}${iconbtn("x", "Close", 'data-act="b-close"')}</div>
-    <div class="b-pv-tags">${metaTags(e)}<span class="tag">${esc(KIND_NAMES[e.kind])}</span><span class="tag">${plural(e.marks, "mark")}</span>${gradeTag(e)}</div>
+    <div class="b-pv-tags">${metaTags(e)}<span class="tag">${esc(KIND_NAMES[e.kind])}</span><span class="tag">${plural(e.marks, "mark")}</span>${gradeTag(e)}${recTag(e.id)}</div>
     <div class="b-pv-bar">${tabs([["question", "Question"], ["scheme", e.type === "mcq" ? "Answer" : "Marking scheme"]], B.previewTab, "b-tab")}</div>
     <div class="desk b-desk" data-${B.previewTab === "scheme" ? "scheme" : "q"}="${e.id}"></div>
     <div class="b-pv-actions">${addBtn(e.id, { kind: "primary" })}${btn("Practise", "practice", { attrs: `data-act="practise-one" data-id="${e.id}"` })}${btn("Open the page", "right", { kind: "ghost", attrs: `data-go="question" data-arg="${e.id}"` })}</div>`;
@@ -371,6 +376,10 @@ const wholeObs = new ResizeObserver(entries => {
 });
 
 // ---------- actions ----------
+const browseMatch = () => {                                // what Practice's parts must match: Browse's topic, kind and relationship filters
+  const m = Object.fromEntries([["topics", "topic"], ["kinds", "kind"], ["rels", "rel"]].filter(([, f]) => B.sel[f]?.size).map(([k, f]) => [k, [...B.sel[f]]]));
+  return Object.keys(m).length ? m : null;
+};
 function setRange(id, lo, hi) { const s = selOf(id); s.lo = Math.min(lo, hi); s.hi = Math.max(lo, hi); update(); }
 function toggleTopics(ts, on) { const s = selOf("topic"); for (const t of ts) on ? s.add(t) : s.delete(t); update(); }
 function setDrawer(open) { B.drawer = open; document.body.classList.toggle("sheet-open", open); $("#b-filters .filters")?.classList.toggle("open", open); }
@@ -407,7 +416,8 @@ document.addEventListener("click", ev => {
       toast(`Added ${plural(add.length, "question")} to the paper`);
       return updateResults();
     }
-    case "b-bulk-practise": { const ids = [...B.picked]; Object.assign(state.practice, { set: ids, i: 0, chosen: {}, checked: {}, revealed: {}, marks: {} }); B.picked.clear(); B.selecting = false; return go("practice"); }
+    case "b-bulk-practise": { const ids = [...B.picked]; B.picked.clear(); B.selecting = false; return practiseFrom({ from: "browse", ids, name: `${plural(ids.length, "question")} you picked on Browse`, match: browseMatch() }); }
+    case "b-practise-all": { const ids = results().map(e => e.id); return practiseFrom({ from: "browse", ids, name: `${plural(ids.length, "question")} from Browse`, match: browseMatch() }); }
     case "b-open": ev.preventDefault(); B.preview = d.id; B.previewTab = "question"; return updateResults();
     case "b-close": B.preview = null; return updateResults();
     case "b-close-scrim": if (ev.target === t) { B.preview = null; updateResults(); } return;

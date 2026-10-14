@@ -265,7 +265,6 @@ body.sheet-open { overflow: hidden; }
 .zoomval { min-width: 56px; height: var(--ctl); border: 0; background: none; color: var(--ink-2); cursor: pointer; font-variant-numeric: tabular-nums; }
 
 /* practice */
-.practice { display: flex; flex-direction: column; gap: var(--gap); max-width: 980px; }
 .steps { display: flex; flex-wrap: wrap; gap: 6px; }
 .step { width: var(--ctl-sm); height: var(--ctl-sm); padding: 0; border: 1px solid var(--line-2); border-radius: var(--r-btn); background: transparent; color: var(--ink-2);
         font-weight: 600; font-variant-numeric: tabular-nums; cursor: pointer; }
@@ -273,8 +272,6 @@ body.sheet-open { overflow: hidden; }
 .step[data-state="right"] { border-color: var(--ok); color: var(--ok); background: var(--ok-soft); }
 .step[data-state="wrong"] { border-color: var(--bad); color: var(--bad); background: var(--bad-soft); }
 .step[data-state="done"] { background: var(--fill); border-color: transparent; color: var(--ink); }
-.answer .panel-body { display: flex; flex-direction: column; gap: var(--gap); align-items: flex-start; }
-.answer .desk { align-self: stretch; }
 .answer-opts { display: flex; flex-wrap: wrap; gap: 10px; }
 .answer-opt { width: calc(var(--ctl) * 1.25); height: calc(var(--ctl) * 1.25); padding: 0; border: 1.5px solid var(--line-2); border-radius: var(--r-btn); background: var(--surface);
           font-size: 1.1em; font-weight: 600; cursor: pointer; }
@@ -288,9 +285,6 @@ body.sheet-open { overflow: hidden; }
 .result[data-ok="true"] .icon { color: var(--ok); }
 .result[data-ok="false"] { background: var(--bad-soft); }
 .result[data-ok="false"] .icon { color: var(--bad); }
-.selfmark { align-self: stretch; display: flex; flex-direction: column; }
-.selfmark-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: calc(var(--ctl) + 8px); border-top: 1px solid var(--line); }
-.selfmark-row.total { font-weight: 600; }
 .stepper { display: inline-flex; align-items: center; gap: 6px; font-variant-numeric: tabular-nums; }
 .stepper output { min-width: 22px; text-align: center; font-weight: 600; }
 .stepper .iconbtn { background: var(--fill); }

@@ -38,8 +38,19 @@ the converted dataset. This is where to find what that work needs.
   the search above the results as cards (a list, a table and large previews on a switch) with the whole question as
   each picture (the marks and a star on its corner; no description of the question anywhere on the site), a
   question opening over the results, Add on each result and a Select mode, pages, off-course questions hidden until
-  asked for, the filters in use as chips. Nothing on Browse is open now (`options.json` is empty). What the designs need from the bank's metadata is in `docs/metadata_needed.md`. The pages not yet
-  designed are placeholders.
+  asked for, the filters in use as chips, Practise these (the results or a selection to Practice), the practice
+  record as a filter and on each result. Round 4 is Practice (`practice.js`, `practice.css`); decided by the user: a
+  setup with a few filters (unit and topic, type, which questions: not tried, lost marks, starred; current course)
+  and More filters on Browse, or the questions Browse, the paper or a shared link sent; two modes, one at a time
+  (each question with only its parts that match the filters, its scheme once the whole question is done, a
+  multiple-choice answer marked on the click) and as a paper (an optional timer from the marks at the exam's pace;
+  marked at the end against marking instructions set out as printed, each part with a way to see its question;
+  multiple choice answered on screen or ticked when marking); a mark is optional, one number out of the question's
+  marks; with marks, the results show where marks were lost and offer similar questions; the data and relationships
+  sheets beside the questions; sets shared as links; no spaced repetition; no practice list of its own (Practice
+  works on what is sent to it). The practice record (each question's last try) is kept in the browser. What is still
+  open is in `options.json`. What the designs need from the bank's metadata is in `docs/metadata_needed.md`. The
+  pages not yet designed are placeholders.
 - **No variants** (the user, 2026-10-14): the site has no families of near-identical questions (no grouping, versions
   filter or "other versions"); `families.json` and the index's `family` can go from the export when the site is built.
 - **Page classes never reuse the renderer's names** (piece, text, run, maths, slot, rules, table, cell, group, figure,

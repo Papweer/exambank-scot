@@ -1,6 +1,66 @@
 {
- "title": "Browse options",
- "note": "Nothing on Browse is open just now: the panel is here to try the site at other widths (drag its edge, or pick a width above).",
- "axes": [],
- "presets": []
+ "title": "Practice options",
+ "axes": [
+  {"id": "setup", "name": "Setup: layout", "hint": "The page Practice opens on: what to practise and how.",
+   "choices": [
+    {"id": "one", "name": "One column", "desc": "What, then how, with a Start bar along the bottom."},
+    {"id": "two", "name": "Two columns", "desc": "What on the left; how and Start on the right."}
+   ]},
+  {"id": "modepick", "name": "Setup: choosing the mode", "hint": "One at a time, or as a paper.",
+   "choices": [
+    {"id": "cards", "name": "Two cards", "desc": "Each mode a card with a line on what it does."},
+    {"id": "toggle", "name": "A switch", "desc": "A two-way switch, the chosen mode's line under it."}
+   ]},
+  {"id": "m1layout", "name": "One at a time: the answer", "hint": "Where the answer, the marking scheme and your mark go.",
+   "choices": [
+    {"id": "beside", "name": "Beside the question", "desc": "On wide screens; under it on narrow ones."},
+    {"id": "under", "name": "Under the question", "desc": "Always under it, full width."}
+   ]},
+  {"id": "m1nav", "name": "One at a time: progress", "hint": "How the set's progress shows.",
+   "choices": [
+    {"id": "steps", "name": "Numbered steps", "desc": "A button per question, coloured by your mark."},
+    {"id": "bar", "name": "A progress bar", "desc": "How many are done and your marks so far."},
+    {"id": "none", "name": "Just the count", "desc": "\"Question 3 of 10\" in the heading."}
+   ]},
+  {"id": "markin", "name": "Entering a mark", "hint": "Optional: a number out of the question's marks.",
+   "choices": [
+    {"id": "buttons", "name": "Number buttons", "desc": "0 to the question's marks, one tap."},
+    {"id": "stepper", "name": "Minus and plus", "desc": "A stepper."},
+    {"id": "field", "name": "A box to type in", "desc": "Type the number."}
+   ]},
+  {"id": "paper", "name": "As a paper: layout", "hint": "How the questions show while you do the paper.",
+   "choices": [
+    {"id": "scroll", "name": "One long page", "desc": "Section 1, then Section 2, like the paper."},
+    {"id": "single", "name": "One at a time", "desc": "A question per screen, a grid to jump and flag."}
+   ]},
+  {"id": "timerpos", "name": "As a paper: the timer", "hint": "When a timer is on (choose Exam pace in the setup).",
+   "choices": [
+    {"id": "bar", "name": "In the top bar", "desc": "In the bar with Finish, which stays in view."},
+    {"id": "float", "name": "A clock in the corner", "desc": "A small clock at the bottom right."}
+   ]},
+  {"id": "sheets", "name": "Data and relationships sheets", "hint": "Opened with their buttons beside a question.",
+   "choices": [
+    {"id": "side", "name": "A panel at the side", "desc": "Stays open while you work."},
+    {"id": "window", "name": "A window", "desc": "Over the page, closed to carry on."}
+   ]},
+  {"id": "showq", "name": "Marking: a part's question", "hint": "What each part's eye button beside the marking instructions does.",
+   "choices": [
+    {"id": "window", "name": "A window", "desc": "The question opens over the page."},
+    {"id": "side", "name": "A panel beside", "desc": "Shown in a panel next to the instructions."},
+    {"id": "inline", "name": "Under the scheme", "desc": "Opens under that question's scheme."}
+   ]},
+  {"id": "results", "name": "Results: first", "hint": "Shown when you entered marks.",
+   "choices": [
+    {"id": "topics", "name": "Where marks were lost", "desc": "By topic, then each question."},
+    {"id": "questions", "name": "Each question", "desc": "Each question's mark, then the topics."}
+   ]}
+ ],
+ "presets": [
+  {"id": "p1", "name": "Focused", "desc": "One column, the answer under the question, the paper as one page.",
+   "values": {"setup": "one", "modepick": "cards", "m1layout": "under", "m1nav": "steps", "markin": "buttons", "paper": "scroll", "timerpos": "bar", "sheets": "side", "showq": "window", "results": "topics"}},
+  {"id": "p2", "name": "Side by side", "desc": "Two columns, the answer beside the question, panels at the side.",
+   "values": {"setup": "two", "modepick": "toggle", "m1layout": "beside", "m1nav": "bar", "markin": "stepper", "paper": "single", "timerpos": "float", "sheets": "side", "showq": "side", "results": "questions"}},
+  {"id": "p3", "name": "Paper-like", "desc": "Windows for the sheets, questions opened under the schemes.",
+   "values": {"setup": "one", "modepick": "cards", "m1layout": "under", "m1nav": "none", "markin": "field", "paper": "scroll", "timerpos": "float", "sheets": "window", "showq": "inline", "results": "topics"}}
+ ]
 }

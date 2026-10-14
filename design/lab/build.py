@@ -1,11 +1,12 @@
 """Builds the design lab (docs/editor_plan.md, "Order of work", step 4): a page with the shared app (app.js), the
 decided structure (structure.css), the navigation bar (nav.js, nav.css), the page in its design round with what is
-still open as options (now Browse: browse.js, browse.css, options.json), the prototype's own controls (proto.css),
-sqa-font, the rendering core (site/js/core) and the course index inlined (with the relationships typeset by the
-converter's MathJax from relationships.json, and the command words each question uses); the questions themselves in
-one file per paper (build/data/<paper>.json, with their drawings), fetched as the page needs them. Published as a
-private link with the paper files beside it, so it can be tried on a tablet.
-    .venv/bin/python design/lab/build.py     -> design/lab/build/browse.html, design/lab/build/data/*.json
+still open as options (now Practice: practice.js, practice.css, options.json; Browse decided: browse.js, browse.css),
+the prototype's own controls (proto.css), sqa-font, the rendering core (site/js/core) and the course index inlined
+(with the relationships typeset by the converter's MathJax from relationships.json, and the command words each
+question uses); the questions themselves in one file per paper (build/data/<paper>.json, with their drawings), fetched as the page needs them, and the data and
+relationships sheets' pages (build/data/res/). Published as a private link with those files beside it, so it can be
+tried on a tablet.
+    .venv/bin/python design/lab/build.py     -> design/lab/build/browse.html, design/lab/build/data/
 Drawings over HEAVY bytes (photographs and dense plots drawn as paths, 39 files, 24 MB together) go in as JPEG
 images here, to keep the prototype small; the site draws every drawing from its vector file.
 """
@@ -112,11 +113,21 @@ def write_papers(index):
     return sizes
 
 
+def write_sheets():
+    """The data sheet's and the relationships sheet's pages, as res/<sheet>-<n>.png beside the paper files."""
+    out = PAPERS / "res"
+    out.mkdir(parents=True, exist_ok=True)
+    for sheet in ("datasheet", "relationships"):
+        for page in sorted((DATA / "res" / sheet).glob("page-*.png")):
+            (out / f"{sheet}-{page.stem.split('-')[1]}.png").write_bytes(page.read_bytes())
+
+
 def main():
     index = json.loads((DATA / "index.json").read_text())
     taxonomy = json.loads((DATA / "taxonomy.json").read_text())
     search = json.loads((DATA / "search.json").read_text())
     sizes = write_papers(index)
+    write_sheets()
     data = {
         "index": [{k: e[k] for k in INDEX_KEYS} for e in index],
         "search": search,
@@ -137,12 +148,12 @@ def main():
     page = (HERE / "page.html").read_text()
     page = (page.replace("/*FONTS*/", fonts)
                 .replace("/*STRUCTURE_CSS*/", (HERE / "structure.css").read_text())
-                .replace("/*NAV_CSS*/", (HERE / "nav.css").read_text() + "\n" + (HERE / "browse.css").read_text())
+                .replace("/*NAV_CSS*/", "\n".join((HERE / f).read_text() for f in ("nav.css", "browse.css", "practice.css")))
                 .replace("/*PROTO_CSS*/", (HERE / "proto.css").read_text())
                 .replace("/*CORE*/", bundle_core())
                 .replace("/*DATA*/", js(data))
                 .replace("/*OPTIONS*/", (HERE / "options.json").read_text().replace("</", "<\\/"))
-                .replace("/*APP*/", "\n".join((HERE / f).read_text() for f in ("app.js", "nav.js", "browse.js"))))
+                .replace("/*APP*/", "\n".join((HERE / f).read_text() for f in ("app.js", "nav.js", "browse.js", "practice.js"))))
     OUT.write_text(page)
     print(f"{OUT.relative_to(ROOT)}: {OUT.stat().st_size / 1e6:.1f} MB; {len(sizes)} paper files, "
           f"{sum(sizes.values()) / 1e6:.1f} MB (largest {max(sizes.values()) / 1e6:.1f} MB)")

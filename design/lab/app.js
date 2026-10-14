@@ -1,9 +1,10 @@
 // The design lab: one small clickable site (Browse, a question, Practice, the paper builder, saved papers, My
 // questions, a kit of every component) drawn from real questions with the rendering core, in the structure decided in
-// the structure round (structure.css), with the navigation bar of round 2 (nav.js, nav.css) and the page in its
-// design round (now Browse: browse.js, browse.css), whose open questions are options (options.json) switched in the
-// panel at the right. The other pages are placeholders. The course index is inlined by build.py (DATA, CORE,
-// OPTIONS); the questions come one paper at a time (build/data/<paper>.json). nav.js and browse.js follow this.
+// the structure round (structure.css), with the navigation bar of round 2 (nav.js, nav.css), Browse as decided in
+// round 3 (browse.js, browse.css) and the page in its design round (now Practice: practice.js, practice.css), whose
+// open questions are options (options.json) switched in the panel at the right. The other pages are placeholders. The
+// course index is inlined by build.py (DATA, CORE, OPTIONS); the questions come one paper at a time
+// (build/data/<paper>.json). nav.js, browse.js and practice.js follow this.
 "use strict";
 const { setMetrics } = CORE.fontmetrics;
 const { addMaths } = CORE.maths;
@@ -46,10 +47,19 @@ const state = {
   optsW: 340,
   zoom: 1, tab: "question",
   basket: ["modern_2026_p1_q20", "modern_2026_p1_q19", "modern_2025_p1_q20", "modern_2024_p1_q2", "modern_2026_p2_q13", "modern_2024_p2_q11"],
-  practice: { set: ["modern_2026_p1_q19", "modern_2026_p2_q13", "modern_2024_p1_q2", "modern_2025_p2_q14", "modern_2026_p1_q14",
-                    "modern_2024_p2_q11", "revised_higher_2014_p1_q13", "modern_2026_p2_q5"], i: 0, chosen: {}, checked: {}, revealed: {}, marks: {} },
   selected: 0,
 };
+
+// the practice record: each question's last try (the mark entered, or none), kept in this browser; Practice writes
+// it, Browse filters by it
+const RECORD = `${STORE}-record`;
+const record = (() => { try { return JSON.parse(localStorage.getItem(RECORD) || "{}") || {}; } catch { return {}; } })();
+function noteTry(id, got, of) {                            // got: the mark entered, or null (tried, no mark)
+  record[id] = { got, of, at: Date.now() };
+  try { localStorage.setItem(RECORD, JSON.stringify(record)); } catch {}
+}
+const recState = id => { const r = record[id]; return !r ? "new" : r.got == null ? "unmarked" : r.got >= r.of ? "full" : "lost"; };
+const recTag = id => { const r = record[id]; return r ? `<span class="rec" data-r="${recState(id)}" title="Your last try">${r.got == null ? "Tried" : `${r.got}/${r.of}`}</span>` : ""; };
 
 // ---------- helpers ----------
 const $ = (sel, el = document) => el.querySelector(sel);
@@ -113,6 +123,10 @@ const ICONS = {
   help: '<circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.4 2.4c-.6.3-1 .8-1 1.5v.5M12 16.8v.4"/>',
   info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.4"/>',
   book: '<path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H19v14H5.5A1.5 1.5 0 0 0 4 19.5z"/><path d="M4 19.5A1.5 1.5 0 0 0 5.5 21H19"/>',
+  clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+  pause: '<path d="M9 6v12M15 6v12"/>', play: '<path d="M8 5.5v13l10-6.5z"/>',
+  flag: '<path d="M5.5 21V4.5M5.5 4.5h11l-2.5 4 2.5 4h-11"/>', flagfill: '<path d="M5.5 21V4.5"/><path fill="currentColor" d="M5.5 4.5h11l-2.5 4 2.5 4h-11z"/>',
+  share: '<circle cx="17.5" cy="5.5" r="2.5"/><circle cx="6.5" cy="12" r="2.5"/><circle cx="17.5" cy="18.5" r="2.5"/><path d="m8.7 10.8 6.6-4M8.7 13.2l6.6 4"/>',
 };
 const icon = (name, cls = "") => `<svg class="icon ${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[name] || ""}</svg>`;
 // a button: kind "" (other actions), "primary" (the page's main one), "ghost" (least), "danger"
@@ -320,72 +334,6 @@ function renderQuestion(main, id) {
   observeThumbs(main);
 }
 
-// ---------- practice ----------
-function renderPractice(main) {
-  const P = state.practice;
-  if (P.i >= P.set.length) return renderPracticeDone(main);
-  const id = P.set[P.i], e = BY_ID[id], q = Q[id];
-  const steps = P.set.map((qid, k) => {
-    const st = k === P.i ? "current" : BY_ID[qid].type === "mcq" ? (P.checked[qid] ? (P.chosen[qid] === BY_ID[qid].answer ? "right" : "wrong") : "todo")
-      : (P.revealed[qid] ? "done" : "todo");
-    return `<button class="step" data-act="step" data-i="${k}" data-state="${st}" aria-label="Question ${k + 1}">${k + 1}</button>`;
-  }).join("");
-  main.innerHTML = `${pagehead("Practice", `Mixed set · question ${P.i + 1} of ${P.set.length} · ${esc(shortLabel(e))} · ${plural(e.marks, "mark")}`,
-                               btn("New set", "shuffle", { attrs: 'data-act="practice-restart"' }))}
-    <div class="practice">
-      <div class="steps" aria-label="Questions in this set">${steps}</div>
-      <div class="desk" id="desk"></div>
-      <section class="panel answer" id="answer"></section>
-      <div class="practice-nav">${btn("Previous", "left", { attrs: `data-act="practice-prev" ${P.i ? "" : "disabled"}` })}
-        <button class="btn primary" data-act="practice-next"><span class="lbl">${P.i === P.set.length - 1 ? "Finish" : "Next question"}</span>${icon("right")}</button></div>
-    </div>`;
-  $("#desk", main).appendChild(sheet(drawQuestion(q)));
-  renderAnswer();
-}
-
-function renderAnswer() {
-  const P = state.practice, id = P.set[P.i], e = BY_ID[id], q = Q[id], box = $("#answer");
-  if (e.type === "mcq") {
-    const chosen = P.chosen[id], checked = P.checked[id];
-    box.innerHTML = `<div class="panel-head"><h2 class="panel-title">Your answer</h2></div><div class="panel-body">
-      <div class="answer-opts" role="radiogroup" aria-label="Options">${["A", "B", "C", "D", "E"].map(k => {
-        const st = checked ? (k === e.answer ? "right" : k === chosen ? "wrong" : "") : "";
-        return `<button class="answer-opt" role="radio" data-act="choose" data-v="${k}" aria-checked="${chosen === k}" data-state="${st}" ${checked ? "disabled" : ""}>${k}</button>`;
-      }).join("")}</div>
-      ${checked ? `<div class="result" data-ok="${chosen === e.answer}">${icon(chosen === e.answer ? "check" : "x")}<span><b>${chosen === e.answer ? "Correct." : "Not quite."}</b> The answer is ${e.answer}.</span></div>`
-        : `<div class="row">${btn("Check answer", "", { kind: "primary", attrs: `data-act="check" ${chosen ? "" : "disabled"}` })}<span class="hint">Keys A–E choose, Enter checks</span></div>`}</div>`;
-    return;
-  }
-  if (!P.revealed[id]) {
-    box.innerHTML = `<div class="panel-head"><h2 class="panel-title">Marking scheme</h2></div><div class="panel-body">
-      <p class="hint">Work it out on paper first, then compare with the scheme.</p>${btn("Show marking scheme", "eye", { kind: "primary", attrs: 'data-act="reveal"' })}</div>`;
-    return;
-  }
-  const parts = leafParts(q), m = P.marks[id] ||= {};
-  const total = parts.reduce((s, p) => s + (m[p.label] || 0), 0);
-  box.innerHTML = `<div class="panel-head"><h2 class="panel-title">Marking scheme</h2></div><div class="panel-body">
-    <div class="desk" id="scheme-desk"></div>
-    <h3 class="fgroup-title">Your marks</h3>
-    <div class="selfmark">${parts.map(p => `<div class="selfmark-row"><span>${label(p.label)}</span>
-        <div class="stepper" role="group" aria-label="Marks for ${label(p.label)}">${iconbtn("minus", "One fewer", `data-act="mark" data-part="${p.label}" data-d="-1" ${m[p.label] ? "" : "disabled"}`)}
-          <output>${m[p.label] || 0}</output><span class="dim">/ ${p.marks}</span>${iconbtn("plus", "One more", `data-act="mark" data-part="${p.label}" data-d="1" ${(m[p.label] || 0) < p.marks ? "" : "disabled"}`)}</div></div>`).join("")}
-      <div class="selfmark-row total"><span>Total</span><span><b>${total}</b> <span class="dim">/ ${q.marks}</span></span></div></div></div>`;
-  const s = drawScheme(q);
-  if (s) $("#scheme-desk", box).appendChild(sheet(s, { pad: 14, cls: "scheme-sheet" }));
-  fit(box);
-}
-
-function renderPracticeDone(main) {
-  const P = state.practice;
-  const mcq = P.set.filter(id => BY_ID[id].type === "mcq"), written = P.set.filter(id => BY_ID[id].type === "written");
-  const right = mcq.filter(id => P.chosen[id] === BY_ID[id].answer).length;
-  const got = written.reduce((s, id) => s + Object.values(P.marks[id] || {}).reduce((a, b) => a + b, 0), 0);
-  const stat = (l, v, of, note) => panel("", `<div class="stat"><span class="stat-label">${l}</span><span class="stat-value">${v}${of != null ? `<small> / ${of}</small>` : ""}</span><span class="dim">${note}</span></div>`);
-  main.innerHTML = `${pagehead("Set finished", "Mixed set", btn("Start a new set", "shuffle", { kind: "primary", attrs: 'data-act="practice-restart"' }))}
-    <div class="stats">${stat("Multiple choice", right, mcq.length, "correct")}${stat("Written", got, marksOf(written), "marks, as you marked them")}${stat("Questions", P.set.length, null, `${P.set.filter(id => P.checked[id] || P.revealed[id]).length} answered`)}</div>
-    <div class="practice-nav">${btn("Back to question 1", "left", { attrs: 'data-act="step" data-i="0"' })}</div>`;
-}
-
 // ---------- paper builder ----------
 // The paper as A4 pages, at a glance: Section 1 the multiple-choice questions, Section 2 the written ones with their
 // exam answer space; the number, labels and marks in the booklet's places.
@@ -440,7 +388,7 @@ function renderBuild(main) {
   const contents = `${mcq.length ? `<h3 class="fgroup-title split">Section 1 <span>${mcq.length} marks</span></h3>${mcq.map((id, k) => row(id, k)).join("")}` : ""}
     ${written.length ? `<h3 class="fgroup-title split">Section 2 <span>${marksOf(written)} marks</span></h3>${written.map((id, k) => row(id, mcq.length + k)).join("")}` : ""}
     ${all.length ? "" : `<p class="hint">The paper is empty. Add questions from Browse.</p>`}`;
-  const actions = `${btn("Layout", "sliders", { attrs: 'data-act="layout"' })}${btn("Marking scheme", "book", { attrs: 'data-act="todo" data-msg="The scheme beside the pages comes with the builder\'s own design round."' })}${btn("Export PDF", "download", { kind: "primary", attrs: 'data-act="todo" data-msg="PDF export is not part of this prototype."' })}`;
+  const actions = `${btn("Practise this paper", "practice", { attrs: `data-act="pr-paper" ${all.length ? "" : "disabled"}` })}${btn("Layout", "sliders", { attrs: 'data-act="layout"' })}${btn("Marking scheme", "book", { attrs: 'data-act="todo" data-msg="The scheme beside the pages comes with the builder\'s own design round."' })}${btn("Export PDF", "download", { kind: "primary", attrs: 'data-act="todo" data-msg="PDF export is not part of this prototype."' })}`;
   main.innerHTML = `${pagehead("", `${plural(all.length, "question")} · ${marksOf(all)} marks · ${plural(pages.length, "page")}`, actions,
                               { titleHtml: `<label class="sr" for="paper-title">Paper title</label><input class="ph-title title-input" id="paper-title" value="Class test: waves and electricity">` })}
     <div class="layout side-left builder">
@@ -613,7 +561,8 @@ function go(page, arg = null) {
 }
 
 function route() {
-  const [page = "browse", arg = null] = location.hash.slice(1).split(".");
+  const h = location.hash.slice(1), dot = h.indexOf(".");
+  const page = dot < 0 ? h : h.slice(0, dot), arg = dot < 0 ? null : h.slice(dot + 1);
   const changed = page !== state.page || arg !== state.arg;
   state.page = page || "browse"; state.arg = arg;
   if (changed && page !== "question") state.tab = "question";
@@ -622,7 +571,7 @@ function route() {
 }
 
 // what a page draws, loaded before it renders (Browse loads its own as cards come into view)
-const pageNeeds = () => ({ question: [state.arg], practice: [state.practice.set[state.practice.i]], build: state.basket,
+const pageNeeds = () => ({ question: [state.arg], build: state.basket,
                            kit: ["modern_2026_p2_q3", "modern_2026_p1_q20", "modern_2026_p1_q8"] }[state.page] || []).filter(Boolean);
 function render() {
   const main = $("#main"), missing = pageNeeds().filter(id => BY_ID[id] && !Q[id]);
@@ -659,7 +608,7 @@ document.addEventListener("click", ev => {
   const t = ev.target.closest("[data-go],[data-act],[data-add]");
   if (!t || t.disabled) return;
   if (t.tagName === "A") ev.preventDefault();
-  const d = t.dataset, P = state.practice;
+  const d = t.dataset;
   if (d.go) return go(d.go, d.arg);
   if (d.add) return toggleBasket(d.add);
   switch (d.act) {
@@ -685,12 +634,7 @@ document.addEventListener("click", ev => {
       if ($(".pop.settings-pop")) refillPop(settingsPop());
       return;
     }
-    case "practise-one": {
-      const k = P.set.indexOf(d.id);
-      if (k < 0) P.set.splice(P.i, 0, d.id);
-      P.i = k < 0 ? P.i : k;
-      return go("practice");
-    }
+    case "practise-one": return practiseOne(d.id);
     case "edit": return dialog("Editing comes later", `<p>Editing a question makes your own copy, saved in this browser under My questions. The editor is designed in its own rounds after the pages.</p>`);
     case "layout": return dialog("Paper layout", `<div class="stack">
         <label class="switch"><input type="checkbox" checked><span class="track"><i></i></span><span>Exam answer space</span></label>
@@ -702,18 +646,6 @@ document.addEventListener("click", ev => {
     case "noop": for (const b of t.parentElement.children) b.setAttribute("aria-selected", String(b === t)); return;   // (the kit's tabs)
     case "dialog-demo": return dialog("Remove 2026 P2 Q3?", `<p>It comes out of this paper, with its answer space and page breaks.</p>`, [["Cancel", "", null], ["Remove", "danger", () => toast("Removed (demo)")]]);
     case "toast-demo": return toast("Added 2026 P2 Q3 to the paper", () => {});
-    case "choose": P.chosen[P.set[P.i]] = d.v; return renderAnswer();
-    case "check": P.checked[P.set[P.i]] = true; return render();
-    case "reveal": P.revealed[P.set[P.i]] = true; return render();
-    case "mark": {
-      const id = P.set[P.i], m = P.marks[id] ||= {}, part = leafParts(Q[id]).find(p => p.label === d.part);
-      m[d.part] = Math.max(0, Math.min(part.marks, (m[d.part] || 0) + +d.d));
-      return renderAnswer();
-    }
-    case "step": P.i = +d.i; return go("practice");
-    case "practice-prev": P.i = Math.max(0, P.i - 1); render(); return window.scrollTo(0, 0);
-    case "practice-next": P.i += 1; render(); return window.scrollTo(0, 0);
-    case "practice-restart": Object.assign(P, { i: 0, chosen: {}, checked: {}, revealed: {}, marks: {} }); P.set.sort(() => Math.random() - 0.5); return go("practice");
     case "select": {
       if (ev.target.closest(".cmove")) return;
       state.selected = +d.i;
@@ -733,13 +665,6 @@ document.addEventListener("click", ev => {
 });
 
 document.addEventListener("keydown", ev => {
-  const P = state.practice, id = P.set[P.i];
-  if (state.page === "practice" && BY_ID[id]?.type === "mcq" && !P.checked[id] && !ev.target.closest("input, select, textarea")
-      && !ev.ctrlKey && !ev.metaKey && !ev.altKey) {
-    const k = ev.key.toUpperCase();
-    if (k.length === 1 && "ABCDE".includes(k)) { P.chosen[id] = k; renderAnswer(); return; }
-    if (ev.key === "Enter" && P.chosen[id] && !ev.target.closest("button")) { P.checked[id] = true; render(); return; }
-  }
   if (ev.key === "Escape") {
     if ($(".pop-layer")) { const a = state.popAnchor; closePop(); a?.focus(); }
     else if ($("#layer").innerHTML) $("#layer").innerHTML = "";
@@ -754,7 +679,7 @@ async function start() {
     const saved = JSON.parse(localStorage.getItem(STORE) || "null");
     if (saved) for (const a of AXES) if (a.choices.some(c => c.id === saved[a.id])) state.lab[a.id] = saved[a.id];
   } catch {}
-  $("#proto").innerHTML = `<span class="proto-title">Browse, round 3 · the other pages are placeholders</span><span class="proto-mode" id="proto-mode"></span><span class="proto-gap"></span>
+  $("#proto").innerHTML = `<span class="proto-title">Practice, round 4 · Browse decided · the other pages are placeholders</span><span class="proto-mode" id="proto-mode"></span><span class="proto-gap"></span>
     <button class="proto-btn proto-opts" data-act="opts" aria-pressed="false">${icon("sliders")}Options</button>
     <button class="proto-btn proto-kit" data-act="kit" aria-pressed="false">Kit</button>
     <button class="proto-btn" data-act="theme">${icon("moon")}Light / dark</button>`;
