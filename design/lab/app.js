@@ -1,9 +1,8 @@
-// The structure lab: one small clickable site (Browse, a question, Practice, the paper builder, saved papers, My
-// questions, a kit of every component) drawn from real questions with the rendering core, in one neutral theme.
-// Its structure is set by independent options (options.json: navigation, page header, buttons, corners, panels,
-// density, tabs, inputs, icons), each an attribute on <html> that structure.css reads; presets set them all at once.
-// The pages are placeholders: each gets its own design process later. Data, the core and the options are inlined by
-// build.py (DATA, CORE, OPTIONS).
+// The design lab: one small clickable site (Browse, a question, Practice, the paper builder, saved papers, My
+// questions, a kit of every component) drawn from real questions with the rendering core, in the structure decided in
+// the structure round (structure.css). The round in progress varies one part: now the navigation bar, built from its
+// options (options.json) and the width it has (nav.css). The pages are placeholders: each gets its own design round.
+// Data, the core and the options are inlined by build.py (DATA, CORE, OPTIONS).
 "use strict";
 const { setMetrics } = CORE.fontmetrics;
 const { addMaths } = CORE.maths;
@@ -33,10 +32,19 @@ const SAVED = [["Class test: waves and electricity", 6, 34, "14 Oct"], ["Prelim 
 
 const AXES = OPTIONS.axes;
 const PRESETS = OPTIONS.presets;
-const STORE = "qb-structure-lab";
+const STORE = "qb-nav-lab";
+const LEVELS = [["n5", "National 5", "N5"], ["higher", "Higher", "Higher"], ["ah", "Advanced Higher", "AH"]];
+const SUBJECTS = {                                         // (the courses a full site might carry; only Higher Physics has questions)
+  n5: ["Applications of Mathematics", "Biology", "Chemistry", "Computing Science", "Mathematics", "Physics"],
+  higher: ["Applications of Mathematics", "Biology", "Chemistry", "Computing Science", "Human Biology", "Mathematics", "Physics"],
+  ah: ["Biology", "Chemistry", "Computing Science", "Mathematics", "Physics"],
+};
+const GROUPS = { questions: ["Questions", ["browse", "practice", "mine"]], papers: ["Papers", ["build", "papers"]], more: ["More", ["papers", "mine"]] };
+const MODES = [[1024, "desktop"], [720, "tablet"], [0, "phone"]];  // (by the bar's width)
 
 const state = {
-  page: "browse", arg: null, opts: { ...PRESETS[0].values }, optsOpen: false,
+  page: "browse", arg: null, nav: { ...PRESETS[0].values }, optsOpen: false, mode: "desktop",
+  course: { level: "higher", subject: "Physics" }, recent: [], cpLevel: null, popAnchor: null,
   zoom: 1, tab: "question", view: "grid", sort: "new",
   filters: { units: new Set(), type: "", kinds: new Set(), diff: new Set(), series: new Set(), q: "" },
   filtersOpen: false,
@@ -98,6 +106,9 @@ const ICONS = {
   list: '<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/>',
   copy: '<rect x="8" y="8" width="11" height="11" rx="2"/><path d="M5 15V6a1 1 0 0 1 1-1h9"/>',
   wave: '<path d="M2.5 12c1.6-5 3.2-5 4.8 0s3.2 5 4.8 0 3.2-5 4.8 0 2.4 3.6 4.6 2"/>',
+  settings: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5v.2a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1h.2a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+  help: '<circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.4 2.4c-.6.3-1 .8-1 1.5v.5M12 16.8v.4"/>',
+  info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.4"/>',
   book: '<path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H19v14H5.5A1.5 1.5 0 0 0 4 19.5z"/><path d="M4 19.5A1.5 1.5 0 0 0 5.5 21H19"/>',
 };
 const icon = (name, cls = "") => `<svg class="icon ${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[name] || ""}</svg>`;
@@ -225,50 +236,183 @@ function sorted(list) {
   return [...list].sort(by);
 }
 
-// ---------- the shell: one per navigation option ----------
-const brand = `<a class="brand" href="#" data-go="browse" aria-label="Higher Physics question bank"><span class="brand-mark">${icon("wave")}</span><span class="brand-name">Higher Physics</span></a>`;
-const searchField = cls => `<label class="field search ${cls}">${icon("search")}<span class="sr">Search questions</span><input class="global-q" type="search" placeholder="Search questions" value="${esc(state.filters.q)}" autocomplete="off"></label>`;
-const themeBtn = (cls = "") => iconbtn("moon", "Light or dark", 'data-act="theme"', cls);
-const searchBtn = (cls = "") => iconbtn("search", "Search", 'data-act="search"', cls);
-const count = () => `<b class="badge paper-count">${state.basket.length}</b>`;
-const navItems = (short = false, notes = false) => PAGES.map(([p, l, s]) =>
-  `<a class="navitem" href="#" data-go="${p}" title="${l}">${icon(p)}<span class="lbl">${short ? s : l}${notes ? `<small>${PAGE_NOTES[p]}</small>` : ""}</span>${p === "build" ? count() : ""}</a>`).join("");
-const bottomNav = () => `<nav class="bottomnav phone-only" aria-label="Main">${navItems(true)}</nav>`;
-const phoneBar = () => `<header class="topbar phone-only">${brand}<span class="grow"></span>${searchBtn()}${themeBtn()}</header>`;
-const resizeObs = new ResizeObserver(([en]) => {                 // (refit on a width change only: a zoom changes the height)
-  if (Math.abs(en.contentRect.width - resizeObs.width) > 1) { resizeObs.width = en.contentRect.width; fit($("#main")); }
-});
+// ---------- courses ----------
+const levelOf = id => LEVELS.find(l => l[0] === id);
+const courseName = (c = state.course, short = false) => `${levelOf(c.level)[short ? 2 : 1]} ${c.subject}`;
+const hasQuestions = c => c.level === "higher" && c.subject === "Physics";
 
-function shell() {
-  const main = `<main class="main" id="main"></main>`;
-  $("#app").innerHTML = {
-    top: `<header class="topbar">${brand}<nav class="navh desk-only" aria-label="Main">${navItems()}</nav><span class="grow"></span>
-            ${searchField("desk-only")}${searchBtn("phone-only")}${themeBtn()}</header>${main}${bottomNav()}`,
-    tworow: `<header class="topbar tworow"><div class="row1">${brand}${searchField("wide desk-only")}<span class="grow phone-only"></span>${searchBtn("phone-only")}${themeBtn()}</div>
-            <nav class="navh row2 desk-only" aria-label="Main">${navItems()}</nav></header>${main}${bottomNav()}`,
-    sidebar: `<div class="frame"><aside class="sidenav desk-only">${brand}${searchField("side-search")}<nav class="navv" aria-label="Main">${navItems()}</nav>
-            <section class="side-paper"><span class="side-label">Your paper</span><b id="side-paper-sum"></b>${btn("Open the paper", "build", { sm: true, attrs: 'data-go="build"' })}</section>
-            <div class="side-foot"><button class="navitem" data-act="theme">${icon("moon")}<span class="lbl">Light or dark</span></button></div></aside>
-            <div class="frame-main">${phoneBar()}${main}</div></div>${bottomNav()}`,
-    rail: `<div class="frame"><aside class="rail desk-only">${brand}<nav class="navrail" aria-label="Main">${navItems(true)}</nav>
-            <div class="rail-foot">${searchBtn()}${themeBtn()}</div></aside>
-            <div class="frame-main">${phoneBar()}${main}</div></div>${bottomNav()}`,
-    menu: `<header class="topbar"><button class="btn menu-btn" data-act="menu" title="Menu">${icon("menu")}<span class="lbl">Menu</span></button>${brand}
-            <span class="grow"></span>${searchField("desk-only")}${searchBtn("phone-only")}
-            <a class="btn paper-btn" href="#" data-go="build" title="Paper builder">${icon("build")}<span class="lbl">Paper</span>${count()}</a>${themeBtn()}</header>${main}`,
-  }[state.opts.nav] + `<div class="toasts" id="toasts" aria-live="polite"></div><div id="layer"></div>`;
-  resizeObs.disconnect();
-  resizeObs.width = 0;
-  resizeObs.observe($("#main"));
+// ---------- the navigation bar: built from its options and the width it has ----------
+const pageLabel = p => PAGES.find(x => x[0] === p) || [p, "Kit", "Kit"];
+const count = () => `<b class="badge paper-count">${state.basket.length}</b>`;
+const brand = (nameShown = true) => `<a class="brand" href="#" data-go="browse" aria-label="Question bank, home"><span class="brand-mark">${icon("wave")}</span>${nameShown ? `<span class="brand-name">Question bank</span>` : ""}</a>`;
+const navPages = () => PAGES.map(p => p[0]).filter(p => !(state.nav.paper !== "item" && p === "build"));   // (the paper may have its own button)
+const currentPageName = () => pageLabel(state.page === "question" ? "browse" : state.page)[1];
+const link = (p, short = state.mode === "tablet" && state.nav.tablet === "short") => { const [, l, s] = pageLabel(p);
+  return `<a class="nb-link" href="#" data-go="${p}" title="${l}">${icon(p)}<span class="lbl">${short ? s : l}</span>${p === "build" ? count() : ""}</a>`; };
+function groupBtn(g) {
+  const pages = GROUPS[g][1].filter(p => navPages().includes(p));
+  if (pages.length === 1) return link(pages[0]);
+  return `<button class="nb-link nb-group" data-act="nav-group" data-v="${g}" data-pages="${pages.join(" ")}" aria-haspopup="true" aria-expanded="false">${icon(g === "more" ? "more" : g === "questions" ? "browse" : "papers")}<span class="lbl">${GROUPS[g][0]}</span>${icon("down", "chev")}</button>`;
+}
+function pageLinks() {
+  const g = state.nav.pages, pages = navPages();
+  if (g === "more") return pages.filter(p => !GROUPS.more[1].includes(p)).map(p => link(p)).join("") + groupBtn("more");
+  if (g === "groups") return groupBtn("questions") + groupBtn("papers");
+  if (g === "clusters") return pages.map(p => (p === "build" || (p === "papers" && !pages.includes("build")) ? `<span class="nb-divider" aria-hidden="true"></span>` : "") + link(p)).join("");
+  return pages.map(p => link(p)).join("");
+}
+function courseLabel(compact) {              // the course's name as the Course name option writes it
+  const c = state.course, lvl = levelOf(c.level), how = state.nav.label;
+  if (how === "stacked") return `<span class="cstack"><small>${esc(lvl[1])}</small><span class="cname">${esc(c.subject)}</span></span>`;
+  return `<span class="cname">${esc(courseName(c, compact || how === "short"))}</span>`;
+}
+function courseCtl(compact = false) {
+  const c = state.course, kind = state.nav.course, lvl = levelOf(c.level);
+  compact ||= state.nav.label === "short";
+  if (kind === "split" || kind === "crumb") {
+    const cls = kind === "split" ? "btn sm nb-part" : "nb-crumb", sep = kind === "crumb" ? `<span class="sep">/</span>` : "";
+    return `<div class="nb-course nb-${kind}">${sep}<button class="${cls}" data-act="course-level" aria-haspopup="true" aria-expanded="false" title="Level">${esc(compact ? lvl[2] : lvl[1])}${icon("down", "chev")}</button>${sep}<button class="${cls}" data-act="course-subject" aria-haspopup="true" aria-expanded="false" title="Subject"><span class="cname">${esc(c.subject)}</span>${icon("down", "chev")}</button></div>`;
+  }
+  return `<button class="nb-course nb-course-btn" data-act="course-${kind}" aria-haspopup="true" aria-expanded="false" title="Change course">${courseLabel(compact)}${icon("down", "chev")}</button>`;
+}
+function tools(compact = false) {
+  const t = compact ? "menu" : state.nav.tools;
+  if (t === "icons") return `${iconbtn("moon", "Light or dark", 'data-act="theme"')}${iconbtn("help", "Help", 'data-act="help"')}`;
+  if (t === "both") return `${iconbtn("settings", "Appearance", 'data-act="settings" aria-haspopup="true" aria-expanded="false"')}${iconbtn("help", "Help", 'data-act="help"')}`;
+  return iconbtn("settings", "Settings", 'data-act="settings" aria-haspopup="true" aria-expanded="false"');
+}
+function paperBtn(compact = false) {
+  const tray = state.nav.paper === "tray";
+  return `<button class="btn nb-paper" ${tray ? 'data-act="paper-tray" aria-haspopup="true" aria-expanded="false"' : 'data-go="build"'} title="Your paper">${icon("build")}${compact ? "" : `<span class="lbl">Paper</span>`}${count()}${tray ? icon("down", "chev") : ""}</button>`;
+}
+
+function navbar() {
+  const o = state.nav, mode = state.mode, title = o.coursepos === "title", head = $("#navbar");
+  let row1, row2 = "";
+  if (mode === "phone") {
+    const course = courseCtl(true);
+    row1 = o.phone === "drawer"
+      ? `<div class="nb-left">${iconbtn("menu", "Menu", 'data-act="drawer"')}${brand(false)}${course}</div><div class="nb-right">${paperBtn(true)}</div>`
+      : `<div class="nb-left">${brand(false)}${course}</div><div class="nb-right">${tools(true)}</div>`;
+    if (o.phone === "scroll") row2 = `<nav class="nb-row2 nb-scroll" aria-label="Main">${PAGES.map(p => link(p[0])).join("")}</nav>`;
+  } else {
+    const course = courseCtl();
+    const left = `${brand(!title)}${o.coursepos !== "right" ? course : ""}`;
+    const right = `${o.coursepos === "right" ? course : ""}${o.paper !== "item" ? paperBtn(mode === "tablet" && o.tablet === "icons") : ""}${tools()}`;
+    let centre = `<nav class="nb-center" aria-label="Main">${pageLinks()}</nav>`;
+    if (mode === "tablet" && o.tablet === "row") { row2 = `<nav class="nb-row2" aria-label="Main">${pageLinks()}</nav>`; centre = ""; }
+    if (mode === "tablet" && o.tablet === "menu")
+      centre = `<nav class="nb-center" aria-label="Main"><button class="nb-link nb-group" data-act="pages-menu" aria-haspopup="true" aria-expanded="false">${icon("menu")}<span class="lbl" id="nb-here"></span>${icon("down", "chev")}</button></nav>`;
+    row1 = `<div class="nb-left">${left}</div>${centre}<div class="nb-right">${right}</div>`;
+  }
+  head.className = `navbar mode-${mode}`;
+  Object.assign(head.dataset, { bar: o.bar, current: o.current, align: o.align, title: String(title), tablet: o.tablet, phone: o.phone, course: o.course });
+  head.innerHTML = `<div class="nb-row1">${row1}</div>${row2}`;
+  const tabsOn = mode === "phone" && o.phone === "tabs", bottom = $("#bottomnav");
+  bottom.innerHTML = tabsOn ? PAGES.map(p => link(p[0], true)).join("") : "";
+  bottom.hidden = !tabsOn;
+  head.classList.remove("nb-hidden");
+  document.documentElement.style.removeProperty("--sticky-top");
+  setActiveNav();
+  requestAnimationFrame(measureNav);
+  $("#proto-mode").textContent = `Bar ${Math.round($("#app").clientWidth)} px wide: ${mode} layout`;
+}
+function measureNav() {
+  const root = document.documentElement.style;
+  root.setProperty("--nav-h", `${$("#navbar").offsetHeight}px`);
+  root.setProperty("--bottom-h", `${$("#bottomnav").hidden ? 0 : $("#bottomnav").offsetHeight}px`);
 }
 
 function setActiveNav() {
   const p = state.page === "question" ? "browse" : state.page;
-  for (const a of $$(".navitem[data-go]")) a.setAttribute("aria-current", a.dataset.go === p ? "page" : "false");
-  for (const b of $$(".paper-count")) b.textContent = state.basket.length;
-  const sum = $("#side-paper-sum");
-  if (sum) sum.textContent = `${plural(state.basket.length, "question")} · ${marksOf(state.basket)} marks`;
-  for (const i of $$(".global-q")) if (document.activeElement !== i) i.value = state.filters.q;
+  for (const a of $$(".app [data-go].nb-link, .drawer [data-go], .pop [data-go].pop-item")) a.setAttribute("aria-current", a.dataset.go === p ? "page" : "false");
+  for (const b of $$(".nb-group[data-pages]")) b.setAttribute("aria-current", b.dataset.pages.split(" ").includes(p) ? "page" : "false");
+  for (const b of $$(".nb-paper")) b.setAttribute("aria-current", p === "build" ? "page" : "false");
+  for (const b of $$(".paper-count")) { b.textContent = state.basket.length; b.hidden = !state.basket.length; }
+  const here = $("#nb-here");
+  if (here) here.textContent = currentPageName();
+}
+const resizeObs = new ResizeObserver(([en]) => {                 // (refit on a width change only: a zoom changes the height)
+  if (Math.abs(en.contentRect.width - resizeObs.width) > 1) { resizeObs.width = en.contentRect.width; fit($("#main")); }
+});
+const modeObs = new ResizeObserver(([en]) => {
+  const mode = MODES.find(([min]) => en.contentRect.width >= min)[1];
+  if (mode !== state.mode) { state.mode = mode; closePop(); navbar(); } else { measureNav(); $("#proto-mode").textContent = `Bar ${Math.round(en.contentRect.width)} px wide: ${mode} layout`; }
+});
+
+function shell() {
+  $("#app").innerHTML = `<header class="navbar" id="navbar"></header><main class="main" id="main"></main><nav class="bottomnav" id="bottomnav" aria-label="Main" hidden></nav>
+    <div class="toasts" id="toasts" aria-live="polite"></div><div id="layer"></div>`;
+  resizeObs.observe($("#main"));
+  modeObs.observe($("#app"));
+}
+
+// ---------- popovers: the course picker, page menus, the paper's preview, settings (sheets on phones) ----------
+function openPop(anchor, content, cls = "") {
+  closePop();
+  const layer = document.createElement("div");
+  layer.className = `pop-layer${state.mode === "phone" ? " as-sheet" : ""}`;
+  layer.innerHTML = `<div class="pop ${cls}" role="dialog">${content}</div>`;
+  $("#app").appendChild(layer);
+  placePop(anchor);
+  layer.addEventListener("click", ev => { if (ev.target === layer) closePop(); });
+  state.popAnchor = anchor;
+  anchor.setAttribute("aria-expanded", "true");
+  setActiveNav();
+  layer.querySelector(".pop :is(button, a)")?.focus({ preventScroll: true });
+}
+function placePop(anchor) {
+  const pop = $(".pop");
+  if (!pop || state.mode === "phone") return;
+  const r = anchor.getBoundingClientRect(), w = pop.offsetWidth;
+  const left = r.left + w > innerWidth - 8 ? Math.max(8, r.right - w) : r.left;
+  Object.assign(pop.style, { top: `${r.bottom + 6}px`, left: `${left}px` });
+}
+function refillPop(content) { const pop = $(".pop"); if (pop) { pop.innerHTML = content; setActiveNav(); } }
+function closePop() {
+  $(".pop-layer")?.remove();
+  state.popAnchor?.setAttribute("aria-expanded", "false");
+  state.popAnchor = null;
+  state.cpLevel = null;
+}
+
+function coursePop(kind) {                                 // kind: menu, level, subject or panel
+  const c = state.course;
+  const has = (lv, s) => hasQuestions({ level: lv, subject: s });
+  const item = (lv, s) => { const cur = c.level === lv && c.subject === s;
+    return `<button class="pop-item" data-act="cp-pick" data-level="${lv}" data-subject="${esc(s)}" aria-current="${cur}"><span class="pi-main"><b>${esc(s)}</b><small>${has(lv, s) ? `${DATA.total} questions` : "Coming later"}</small></span>${cur ? icon("check") : ""}</button>`; };
+  const recent = state.recent.length ? `<div class="pop-pad cp-recent"><span class="fgroup-title">Recent</span><div class="chips">${state.recent.map(r =>
+    `<button class="chip" data-act="cp-pick" data-level="${r.level}" data-subject="${esc(r.subject)}">${esc(courseName(r, true))}</button>`).join("")}</div></div>` : "";
+  if (kind === "menu") {
+    const lv = state.cpLevel || c.level;
+    return `${recent}<div class="pop-pad">${tabs(LEVELS.map(l => [l[0], l[1]]), lv, "cp-level", "full choice")}</div><div class="pop-list">${SUBJECTS[lv].map(s => item(lv, s)).join("")}</div>`;
+  }
+  if (kind === "level") return `<div class="pop-list">${LEVELS.map(([id, name]) => `<button class="pop-item" data-act="cp-set-level" data-v="${id}" aria-current="${c.level === id}"><span class="pi-main"><b>${name}</b><small>${SUBJECTS[id].length} subjects</small></span>${c.level === id ? icon("check") : ""}</button>`).join("")}</div>`;
+  if (kind === "subject") return `<div class="pop-list">${SUBJECTS[c.level].map(s => item(c.level, s)).join("")}</div>`;
+  const all = [...new Set(Object.values(SUBJECTS).flat())].sort();
+  return `${recent}<div class="cp-grid"><span></span>${LEVELS.map(l => `<b class="cp-level">${l[1]}</b>`).join("")}
+    ${all.map(s => `<span class="cp-subject">${esc(s)}</span>${LEVELS.map(([id, , short]) => SUBJECTS[id].includes(s)
+      ? `<button class="cp-cell" data-act="cp-pick" data-level="${id}" data-subject="${esc(s)}" aria-current="${c.level === id && c.subject === s}" title="${esc(courseName({ level: id, subject: s }))}"><span>${esc(short)}</span><small>${has(id, s) ? `${DATA.total} questions` : "later"}</small></button>`
+      : `<span class="cp-none" aria-hidden="true">–</span>`).join("")}`).join("")}</div>`;
+}
+const pageItem = p => { const [, l] = pageLabel(p);
+  return `<a class="pop-item" href="#" data-go="${p}">${icon(p)}<span class="pi-main"><b>${l}</b><small>${PAGE_NOTES[p]}</small></span>${p === "build" ? count() : ""}</a>`; };
+const groupPop = g => `<div class="pop-list">${GROUPS[g][1].filter(p => navPages().includes(p)).map(pageItem).join("")}</div>`;
+function trayPop() {
+  const ids = state.basket;
+  return `<div class="tray-head"><b>Your paper</b><span class="dim">${plural(ids.length, "question")} · ${marksOf(ids)} marks</span></div>
+    <div class="pop-list">${ids.map(id => `<div class="tray-row"><b>${esc(shortLabel(BY_ID[id]))}</b><span class="tray-sum">${esc(BY_ID[id].summary_clean)}</span><span class="dim">${BY_ID[id].marks}</span>${iconbtn("x", "Remove", `data-act="tray-remove" data-id="${id}"`)}</div>`).join("")
+      || `<p class="hint pop-pad">No questions yet. Add them from Browse.</p>`}</div>
+    <div class="tray-foot">${btn("Clear", "", { kind: "ghost", sm: true, attrs: `data-act="tray-clear" ${ids.length ? "" : "disabled"}` })}${btn("Open the paper", "build", { kind: "primary", sm: true, attrs: 'data-go="build"' })}</div>`;
+}
+function settingsPop() {
+  const t = document.documentElement.dataset.theme || "system";
+  return `<div class="pop-pad stack"><span class="fgroup-title">Theme</span>${tabs([["light", "Light"], ["dark", "Dark"], ["system", "System"]], t, "set-theme", "full choice")}
+      <span class="hint">More themes come later.</span>
+      <span class="fgroup-title">Question size</span><div class="row between"><span>${Math.round(state.zoom * 100)}% of the printed size</span>
+      <span class="stepper">${iconbtn("minus", "Smaller", 'data-act="zoom" data-d="-1"')}${iconbtn("plus", "Larger", 'data-act="zoom" data-d="1"')}</span></div></div>
+    ${state.nav.tools === "both" && state.mode !== "phone" ? "" : `<div class="pop-list pop-sep"><button class="pop-item" data-act="help">${icon("help")}<span class="pi-main"><b>Help</b></span></button>
+      <button class="pop-item" data-act="about">${icon("info")}<span class="pi-main"><b>About this site</b></span></button></div>`}`;
 }
 
 // ---------- page parts ----------
@@ -561,13 +705,13 @@ function renderMine(main) {
 
 // ---------- the kit: every component under the current options ----------
 function renderKit(main) {
-  const names = AXES.map(a => `${a.name}: <b>${esc(a.choices.find(c => c.id === state.opts[a.id]).name)}</b>`).join(" · ");
+  const names = "The decided structure's components: tonal buttons, rounded corners, tinted panels, compact, segmented, filled inputs.";
   const sec = (title, body, note = "") => `<section class="kit-sec"><h2 class="kit-title">${title}</h2>${note ? `<p class="hint">${note}</p>` : ""}${body}</section>`;
-  main.innerHTML = `${pagehead("Kit", names, btn("Options", "sliders", { attrs: 'data-act="opts"' }))}
+  main.innerHTML = `${pagehead("Kit", names)}
     <div class="kit">
     ${sec("Buttons", `<div class="row">${btn("Add to paper", "plus", { kind: "primary" })}${btn("Edit a copy", "edit")}${btn("Practise", "practice")}${btn("Clear", "", { kind: "ghost" })}${btn("Remove", "trash", { kind: "danger" })}${btn("Disabled", "", { attrs: "disabled" })}</div>
       <div class="row">${btn("Small main", "plus", { kind: "primary", sm: true })}${btn("Small", "copy", { sm: true })}${btn("Small least", "", { kind: "ghost", sm: true })}${iconbtn("zoomin", "Zoom in")}${iconbtn("more", "More")}${iconbtn("trash", "Remove")}</div>`,
-      "A page's main action is solid in every option; the others follow the Buttons option.")}
+      "A page's main action is solid; the others are tonal.")}
     ${sec("Tabs and toggles", `<div class="row">${tabs([["q", "Question"], ["s", "Marking scheme"]], "q", "noop")}</div>
       <div class="row">${tabs([["", "All"], ["mcq", "Multiple choice"], ["written", "Written"]], "", "noop", "choice")}${tabs([["grid", "Grid", "grid"], ["list", "List", "list"]], "grid", "noop", "choice icons-only")}</div>
       <div class="row"><div class="chips"><button class="chip" aria-pressed="true">Calculation<span class="count">4</span></button><button class="chip" aria-pressed="false">Recall<span class="count">3</span></button><button class="chip removable">Electricity${icon("x")}</button></div></div>`)}
@@ -611,19 +755,23 @@ function dialog(title, body, actions = [["Close", "primary", null]]) {
   layer.querySelector("[data-dlg]")?.focus();
 }
 
-function openMenu() {
-  const layer = $("#layer");
-  layer.innerHTML = `<div class="scrim-layer drawer-layer" data-close="1"><nav class="drawer" aria-label="Main">${brand}<div class="drawer-items">${navItems(false, true)}</div>
-    <div class="drawer-foot"><button class="navitem" data-act="theme">${icon("moon")}<span class="lbl">Light or dark</span></button></div></nav></div>`;
+function openDrawer() {
+  closePop();
+  const layer = $("#layer"), t = document.documentElement.dataset.theme || "system";
+  layer.innerHTML = `<div class="scrim-layer drawer-layer" data-close="1"><nav class="drawer" aria-label="Main">${brand()}
+    <div class="drawer-sec"><span class="fgroup-title">Course</span>${courseCtl()}</div>
+    <div class="pop-list">${PAGES.map(p => pageItem(p[0])).join("")}</div>
+    <div class="drawer-sec drawer-foot"><span class="fgroup-title">Theme</span>${tabs([["light", "Light"], ["dark", "Dark"], ["system", "System"]], t, "set-theme", "full choice")}
+      <div class="pop-list"><button class="pop-item" data-act="help">${icon("help")}<span class="pi-main"><b>Help</b></span></button></div></div></nav></div>`;
   layer.firstChild.addEventListener("click", ev => { if (ev.target.dataset.close || ev.target.closest("[data-go]")) layer.innerHTML = ""; });
   setActiveNav();
-  layer.querySelector(".navitem[aria-current='page']")?.focus();
+  layer.querySelector(".pop-item[aria-current='page']")?.focus();
 }
 
 // ---------- the options panel (the prototype's own, not part of the design) ----------
-const choicesText = () => AXES.map(a => `${a.name}: ${a.choices.find(c => c.id === state.opts[a.id]).name}`).join("; ");
+const choicesText = () => AXES.map(a => `${a.name}: ${a.choices.find(c => c.id === state.nav[a.id]).name}`).join("; ");
 function optsPanel() {
-  $("#opts").innerHTML = `<div class="opts-head"><b>Structure options</b><button class="opts-x" data-act="opts" aria-label="Close options">${icon("x")}</button></div>
+  $("#opts").innerHTML = `<div class="opts-head"><b>${esc(OPTIONS.title)}</b><button class="opts-x" data-act="opts" aria-label="Close options">${icon("x")}</button></div>
     <div class="opts-body">
       <section><h3>Start from</h3><div class="opts-presets">${PRESETS.map(p => `<button data-act="preset" data-v="${p.id}"><b>${esc(p.name)}</b><span>${esc(p.desc)}</span></button>`).join("")}</div></section>
       ${AXES.map(a => `<section><h3>${esc(a.name)}</h3>${a.hint ? `<p>${esc(a.hint)}</p>` : ""}<div class="opts-choices">${a.choices.map(c =>
@@ -633,17 +781,16 @@ function optsPanel() {
   syncOpts();
 }
 function syncOpts() {                                     // (in place, so the panel keeps its scroll position)
-  const o = state.opts, preset = PRESETS.find(p => AXES.every(a => p.values[a.id] === o[a.id]));
+  const o = state.nav, preset = PRESETS.find(p => AXES.every(a => p.values[a.id] === o[a.id]));
   for (const b of $$("#opts [data-act=opt]")) b.setAttribute("aria-pressed", String(o[b.dataset.axis] === b.dataset.v));
   for (const b of $$("#opts [data-act=preset]")) b.setAttribute("aria-pressed", String(preset?.id === b.dataset.v));
   $("#opts-text").value = choicesText();
 }
 
-function applyOpts(rebuildShell) {
-  const root = document.documentElement;
-  for (const a of AXES) root.dataset[a.id] = state.opts[a.id];
-  try { localStorage.setItem(STORE, JSON.stringify(state.opts)); } catch {}
-  if (rebuildShell) { shell(); render(); } else requestAnimationFrame(() => fit($("#main")));
+function applyOpts() {
+  try { localStorage.setItem(STORE, JSON.stringify(state.nav)); } catch {}
+  closePop();
+  navbar();
   syncOpts();
 }
 
@@ -676,6 +823,8 @@ function render() {
   document.body.classList.toggle("sheet-open", state.filtersOpen);
   ({ browse: renderBrowse, question: m => renderQuestion(m, state.arg), practice: renderPractice, build: renderBuild,
      papers: renderPapers, mine: renderMine, kit: renderKit }[state.page] || renderBrowse)(main);
+  if (!hasQuestions(state.course))
+    main.insertAdjacentHTML("afterbegin", `<div class="notice">${icon("info")}<span><b>${esc(courseName())}</b> has no questions in this prototype, so the pages show Higher Physics.</span>${btn("Back to Higher Physics", "", { sm: true, attrs: 'data-act="cp-pick" data-level="higher" data-subject="Physics"' })}</div>`);
   setActiveNav();
   $(".proto-kit").setAttribute("aria-pressed", String(state.page === "kit"));
   fit(main);
@@ -685,6 +834,9 @@ function cycleTheme() {
   const root = document.documentElement;
   const now = root.dataset.theme || getComputedStyle(root).colorScheme;
   root.dataset.theme = now === "dark" ? "light" : "dark";
+}
+function setTheme(t) {
+  if (t === "system") delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = t;
 }
 
 function toggleBasket(id) {
@@ -696,6 +848,8 @@ function toggleBasket(id) {
     b.innerHTML = `${icon(had ? "plus" : "check")}<span class="lbl">${had ? "Add to paper" : "In paper"}</span>`;
   }
   setActiveNav();
+  if (!had) for (const b of $$(".paper-count")) { b.classList.remove("pulse"); void b.offsetWidth; b.classList.add("pulse"); }
+  if ($(".pop .tray-head")) refillPop(trayPop());
   toast(had ? `Removed ${shortLabel(BY_ID[id])} from the paper` : `Added ${shortLabel(BY_ID[id])} to the paper`, () => toggleBasket(id));
 }
 
@@ -721,8 +875,8 @@ document.addEventListener("click", ev => {
   }
   switch (d.act) {
     case "opts": return toggleOpts();
-    case "opt": { const nav = d.axis === "nav" && state.opts.nav !== d.v; state.opts[d.axis] = d.v; return applyOpts(nav); }
-    case "preset": { const p = PRESETS.find(x => x.id === d.v), nav = p.values.nav !== state.opts.nav; state.opts = { ...p.values }; return applyOpts(nav); }
+    case "opt": state.nav[d.axis] = d.v; return applyOpts();
+    case "preset": state.nav = { ...PRESETS.find(x => x.id === d.v).values }; return applyOpts();
     case "copy-opts": {
       const area = $("#opts-text");
       const fallback = () => { area.focus(); area.select(); toast("Select the text and copy it"); };
@@ -732,17 +886,36 @@ document.addEventListener("click", ev => {
     }
     case "kit": return go(state.page === "kit" ? "browse" : "kit");
     case "theme": return cycleTheme();
-    case "menu": return openMenu();
-    case "search": {
-      if (state.page !== "browse") go("browse");
-      requestAnimationFrame(() => {
-        const visible = $$(".global-q").find(i => i.offsetParent);
-        if (visible) return visible.focus();
-        if (innerWidth < 1024) { state.filtersOpen = true; render(); }
-        $("#f-q")?.focus();
-      });
-      return;
+    case "course-menu": return openPop(t, coursePop("menu"), "course-pop");
+    case "course-panel": return openPop(t, coursePop("panel"), "panel-pop");
+    case "course-level": return openPop(t, coursePop("level"), "list-pop");
+    case "course-subject": return openPop(t, coursePop("subject"), "list-pop");
+    case "cp-level": state.cpLevel = d.v; return refillPop(coursePop("menu"));
+    case "cp-set-level": {
+      if (SUBJECTS[d.v].includes(state.course.subject)) { state.course = { ...state.course, level: d.v }; closePop(); navbar(); return render(); }
+      state.course = { level: d.v, subject: SUBJECTS[d.v][0] };   // (the subject is not taught at that level: choose one)
+      navbar(); render();
+      const sub = $("[data-act=course-subject]");
+      return sub ? openPop(sub, coursePop("subject"), "list-pop") : closePop();
     }
+    case "cp-pick": {
+      const was = state.course;
+      if (was.level !== d.level || was.subject !== d.subject)
+        state.recent = [was, ...state.recent.filter(r => !(r.level === was.level && r.subject === was.subject) && !(r.level === d.level && r.subject === d.subject))].slice(0, 3);
+      state.course = { level: d.level, subject: d.subject };
+    }
+      closePop(); $("#layer").innerHTML = ""; navbar(); return render();
+    case "nav-group": return openPop(t, groupPop(d.v), "list-pop");
+    case "pages-menu": return openPop(t, `<div class="pop-list">${navPages().map(pageItem).join("")}</div>`, "list-pop");
+    case "paper-tray": return openPop(t, trayPop(), "tray-pop");
+    case "tray-remove": toggleBasket(d.id); if (state.page === "build") render(); return;
+    case "tray-clear": { const was = [...state.basket]; state.basket = []; refillPop(trayPop()); setActiveNav(); if (state.page === "build") render();
+      return toast("Cleared the paper", () => { state.basket = was; setActiveNav(); if (state.page === "build") render(); }); }
+    case "settings": return openPop(t, settingsPop(), "settings-pop");
+    case "set-theme": setTheme(d.v); for (const b of t.parentElement.children) b.setAttribute("aria-selected", String(b === t)); return;
+    case "drawer": return openDrawer();
+    case "help": closePop(); return toast("Help pages come later");
+    case "about": closePop(); return dialog("About this site", "<p>A bank of SQA past-paper questions, drawn as printed, to browse, practise and build papers from. This is a design prototype: only Higher Physics has questions.</p>");
     case "open-filters": state.filtersOpen = true; return render();
     case "close-filters": state.filtersOpen = false; return render();
     case "clear-filters": Object.assign(f, { units: new Set(), type: "", kinds: new Set(), diff: new Set(), series: new Set(), q: "" }); return render();
@@ -752,7 +925,9 @@ document.addEventListener("click", ev => {
     case "zoom": {
       const k = ZOOMS.indexOf(state.zoom);
       state.zoom = +d.d === 0 ? 1 : ZOOMS[Math.max(0, Math.min(ZOOMS.length - 1, k + +d.d))];
-      return render();
+      render();
+      if ($(".pop.settings-pop")) refillPop(settingsPop());
+      return;
     }
     case "practise-one": {
       const k = P.set.indexOf(d.id);
@@ -803,7 +978,7 @@ document.addEventListener("click", ev => {
 
 document.addEventListener("input", ev => {
   const t = ev.target;
-  if (t.classList.contains("global-q") || t.id === "f-q") setSearch(t);
+  if (t.id === "f-q") setSearch(t);
 });
 document.addEventListener("change", ev => {
   const t = ev.target;
@@ -819,7 +994,8 @@ document.addEventListener("keydown", ev => {
     if (ev.key === "Enter" && P.chosen[id] && !ev.target.closest("button")) { P.checked[id] = true; render(); return; }
   }
   if (ev.key === "Escape") {
-    if ($("#layer").innerHTML) $("#layer").innerHTML = "";
+    if ($(".pop-layer")) { const a = state.popAnchor; closePop(); a?.focus(); }
+    else if ($("#layer").innerHTML) $("#layer").innerHTML = "";
     else if (state.filtersOpen) { state.filtersOpen = false; render(); }
   }
 });
@@ -830,17 +1006,32 @@ async function start() {
   for (const w of ["normal", "bold"]) for (const s of ["normal", "italic"]) await document.fonts.load(`${s} ${w} 11px "sqa-font"`);
   try {
     const saved = JSON.parse(localStorage.getItem(STORE) || "null");
-    if (saved) for (const a of AXES) if (a.choices.some(c => c.id === saved[a.id])) state.opts[a.id] = saved[a.id];
+    if (saved) for (const a of AXES) if (a.choices.some(c => c.id === saved[a.id])) state.nav[a.id] = saved[a.id];
   } catch {}
-  $("#proto").innerHTML = `<span class="proto-title">Structure options · one neutral theme · the pages are placeholders</span><span class="proto-gap"></span>
+  $("#proto").innerHTML = `<span class="proto-title">Navigation bar · the structure as decided · the pages are placeholders</span><span class="proto-mode" id="proto-mode"></span><span class="proto-gap"></span>
     <button class="proto-btn proto-opts" data-act="opts" aria-pressed="false">${icon("sliders")}Options</button>
     <button class="proto-btn proto-kit" data-act="kit" aria-pressed="false">Kit</button>
     <button class="proto-btn" data-act="theme">${icon("moon")}Light / dark</button>`;
-  for (const a of AXES) document.documentElement.dataset[a.id] = state.opts[a.id];
   shell();
+  state.mode = MODES.find(([min]) => $("#app").clientWidth >= min)[1];
+  navbar();
   optsPanel();
   toggleOpts(innerWidth >= 1100);
-  addEventListener("hashchange", route);
+  let lastY = scrollY;
+  addEventListener("scroll", () => {                     // (the plain bar's line, hiding on the way down)
+    const y = scrollY, head = $("#navbar");
+    head.classList.toggle("scrolled", y > 46);
+    if (state.nav.scroll === "hide") {
+      const hide = y > lastY + 3 && y > head.offsetHeight + 60 ? true : y < lastY - 3 ? false : null;
+      if (hide !== null && hide !== head.classList.contains("nb-hidden")) {
+        head.classList.toggle("nb-hidden", hide);
+        document.documentElement.style.setProperty("--sticky-top", hide ? "0px" : "var(--nav-h)");
+      }
+    }
+    lastY = y;
+    if ($(".pop-layer:not(.as-sheet)")) closePop();
+  }, { passive: true });
+  addEventListener("hashchange", () => { closePop(); route(); });
   route();
 }
 start();

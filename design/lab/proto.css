@@ -4,6 +4,7 @@
 .proto::-webkit-scrollbar { display: none; }
 .proto-title { color: #8d8f98; white-space: nowrap; }
 .proto-gap { flex: 1; min-width: 8px; }
+.proto-mode { margin-left: 10px; padding: 3px 8px; border-radius: 5px; background: #2a2b31; color: #c4c6cc; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .proto button { font: inherit; color: inherit; background: transparent; border: 1px solid #3a3c44; border-radius: 6px; min-height: 34px; padding: 0 10px;
                 display: inline-flex; align-items: center; gap: 6px; cursor: pointer; white-space: nowrap; }
 .proto button:hover { border-color: #5b5e69; }

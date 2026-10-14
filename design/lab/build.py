@@ -1,9 +1,9 @@
-"""Builds the website structure lab (docs/editor_plan.md, "Order of work", step 4) as one self-contained page: the
-shared app (app.js), its stylesheet (structure.css: one neutral theme, every structure option in options.json as an
-attribute on <html>), the prototype's own controls (proto.css), a sample of real questions from the dataset with
-their drawings, sqa-font and the rendering core (site/js/core), all inlined, so the page can be published as a
+"""Builds the design lab (docs/editor_plan.md, "Order of work", step 4) as one self-contained page: the shared app
+(app.js), the decided structure (structure.css), the part in its design round with its options (now the navigation
+bar: nav.css, options.json), the prototype's own controls (proto.css), a sample of real questions from the dataset
+with their drawings, sqa-font and the rendering core (site/js/core), all inlined, so the page can be published as a
 private link and tried on a tablet.
-    python design/round1-style/build.py          -> design/round1-style/build/style-concepts.html
+    python design/lab/build.py          -> design/lab/build/lab.html
 """
 import base64
 import json
@@ -14,7 +14,7 @@ HERE = Path(__file__).parent
 ROOT = HERE.parents[1]
 SITE = ROOT / "site"
 DATA = SITE / "data" / "higher-physics"
-OUT = HERE / "build" / "style-concepts.html"
+OUT = HERE / "build" / "lab.html"
 
 SAMPLE = [  # multiple choice, then written; a family (the oscilloscope traces) to show variants
     "modern_2026_p1_q20", "modern_2022_p1_q18", "old_higher_2008_p1_q10", "modern_2026_p1_q19", "modern_2025_p1_q20",
@@ -86,6 +86,7 @@ def main():
     page = (HERE / "page.html").read_text()
     page = (page.replace("/*FONTS*/", fonts)
                 .replace("/*STRUCTURE_CSS*/", (HERE / "structure.css").read_text())
+                .replace("/*NAV_CSS*/", (HERE / "nav.css").read_text())
                 .replace("/*PROTO_CSS*/", (HERE / "proto.css").read_text())
                 .replace("/*CORE*/", bundle_core())
                 .replace("/*DATA*/", json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/"))

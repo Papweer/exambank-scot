@@ -1,0 +1,352 @@
+{
+ "title": "Navigation bar options",
+ "axes": [
+  {
+   "id": "course",
+   "name": "Course picker",
+   "hint": "How the level and subject are chosen.",
+   "choices": [
+    {
+     "id": "menu",
+     "name": "One menu",
+     "desc": "One button with the course; the menu has the levels as tabs and the subjects under them."
+    },
+    {
+     "id": "split",
+     "name": "Two menus",
+     "desc": "A Level button and a Subject button."
+    },
+    {
+     "id": "crumb",
+     "name": "Breadcrumb",
+     "desc": "Question bank / Higher / Physics, each part a menu."
+    },
+    {
+     "id": "panel",
+     "name": "Panel",
+     "desc": "One button opens every course at once, subjects by levels."
+    }
+   ]
+  },
+  {
+   "id": "coursepos",
+   "name": "Course position",
+   "hint": "",
+   "choices": [
+    {
+     "id": "logo",
+     "name": "Beside the logo",
+     "desc": "After the site's name."
+    },
+    {
+     "id": "title",
+     "name": "As the title",
+     "desc": "The course takes the site name's place, larger."
+    },
+    {
+     "id": "right",
+     "name": "On the right",
+     "desc": "Next to the settings."
+    }
+   ]
+  },
+  {
+   "id": "label",
+   "name": "Course name",
+   "hint": "How the course is written in the bar (phones always use the short level).",
+   "choices": [
+    {
+     "id": "full",
+     "name": "In full",
+     "desc": "Advanced Higher Computing Science."
+    },
+    {
+     "id": "short",
+     "name": "Short level",
+     "desc": "AH Computing Science, N5 Physics."
+    },
+    {
+     "id": "stacked",
+     "name": "Two lines",
+     "desc": "The level small, the subject under it."
+    }
+   ]
+  },
+  {
+   "id": "pages",
+   "name": "Page links",
+   "hint": "Browse, Practice, Paper builder, Saved papers, My questions.",
+   "choices": [
+    {
+     "id": "all",
+     "name": "All in the bar",
+     "desc": "Every page as a link."
+    },
+    {
+     "id": "clusters",
+     "name": "All, in two groups",
+     "desc": "Browse and Practice, then the papers and your questions."
+    },
+    {
+     "id": "more",
+     "name": "Main three + More",
+     "desc": "Saved papers and My questions under More."
+    },
+    {
+     "id": "groups",
+     "name": "Two menus",
+     "desc": "Questions (Browse, Practice, My questions) and Papers (builder, saved)."
+    }
+   ]
+  },
+  {
+   "id": "paper",
+   "name": "Your paper",
+   "hint": "The paper being built, and how many questions it has.",
+   "choices": [
+    {
+     "id": "item",
+     "name": "Page link with a count",
+     "desc": "Paper builder (6) among the page links."
+    },
+    {
+     "id": "button",
+     "name": "Button on the right",
+     "desc": "Paper (6) by the settings; opens the builder."
+    },
+    {
+     "id": "tray",
+     "name": "Button with a preview",
+     "desc": "Paper (6) opens a list of its questions first."
+    }
+   ]
+  },
+  {
+   "id": "current",
+   "name": "Current page",
+   "hint": "",
+   "choices": [
+    {
+     "id": "underline",
+     "name": "Underline",
+     "desc": ""
+    },
+    {
+     "id": "pill",
+     "name": "Grey pill",
+     "desc": ""
+    },
+    {
+     "id": "bold",
+     "name": "Bold text",
+     "desc": ""
+    }
+   ]
+  },
+  {
+   "id": "align",
+   "name": "Page links placed",
+   "hint": "",
+   "choices": [
+    {
+     "id": "left",
+     "name": "Left",
+     "desc": "After the logo and course."
+    },
+    {
+     "id": "centre",
+     "name": "Centre",
+     "desc": "In the middle of the bar."
+    }
+   ]
+  },
+  {
+   "id": "bar",
+   "name": "Bar",
+   "hint": "",
+   "choices": [
+    {
+     "id": "bordered",
+     "name": "Line under it",
+     "desc": "White, with a thin line."
+    },
+    {
+     "id": "tinted",
+     "name": "Grey",
+     "desc": "A light grey bar."
+    },
+    {
+     "id": "plain",
+     "name": "Plain",
+     "desc": "Like the page; a line appears once you scroll."
+    }
+   ]
+  },
+  {
+   "id": "scroll",
+   "name": "When scrolling",
+   "hint": "",
+   "choices": [
+    {
+     "id": "stay",
+     "name": "Stays",
+     "desc": "Always at the top."
+    },
+    {
+     "id": "hide",
+     "name": "Hides",
+     "desc": "Hides scrolling down, comes back scrolling up."
+    }
+   ]
+  },
+  {
+   "id": "tools",
+   "name": "Settings",
+   "hint": "Theme, question size, help.",
+   "choices": [
+    {
+     "id": "icons",
+     "name": "Icon buttons",
+     "desc": "Light or dark, and help, as icons."
+    },
+    {
+     "id": "menu",
+     "name": "One menu",
+     "desc": "One button: theme, question size, help, about."
+    },
+    {
+     "id": "both",
+     "name": "Menu and help",
+     "desc": "An appearance menu (theme, question size) and a help button."
+    }
+   ]
+  },
+  {
+   "id": "tablet",
+   "name": "Tablets",
+   "hint": "When the bar is 720-1023 px wide (the panel takes room too).",
+   "choices": [
+    {
+     "id": "short",
+     "name": "Short labels",
+     "desc": "Browse, Practice, Paper, Saved, Mine."
+    },
+    {
+     "id": "icons",
+     "name": "Icons only",
+     "desc": "The page links lose their labels."
+    },
+    {
+     "id": "row",
+     "name": "Second row",
+     "desc": "The page links move to a row under the bar."
+    },
+    {
+     "id": "menu",
+     "name": "Pages in a menu",
+     "desc": "One button names the page you are on and lists the others."
+    }
+   ]
+  },
+  {
+   "id": "phone",
+   "name": "Phones",
+   "hint": "Under 720 px.",
+   "choices": [
+    {
+     "id": "tabs",
+     "name": "Tabs at the bottom",
+     "desc": "The pages along the bottom of the screen."
+    },
+    {
+     "id": "drawer",
+     "name": "Menu drawer",
+     "desc": "A menu button opens the pages and settings."
+    },
+    {
+     "id": "scroll",
+     "name": "Scrolling tabs",
+     "desc": "A row of page tabs under the bar, scrolled sideways."
+    }
+   ]
+  }
+ ],
+ "presets": [
+  {
+   "id": "n1",
+   "name": "Simple",
+   "desc": "One course menu by the logo, every page in the bar, a grey pill.",
+   "values": {
+    "course": "menu",
+    "coursepos": "logo",
+    "label": "full",
+    "pages": "all",
+    "paper": "item",
+    "current": "pill",
+    "align": "left",
+    "bar": "bordered",
+    "scroll": "stay",
+    "tools": "menu",
+    "tablet": "short",
+    "phone": "tabs"
+   }
+  },
+  {
+   "id": "n2",
+   "name": "Course first",
+   "desc": "The course as the title on two lines, all pages in two groups, menu and help.",
+   "values": {
+    "course": "panel",
+    "coursepos": "title",
+    "label": "stacked",
+    "pages": "clusters",
+    "paper": "item",
+    "current": "pill",
+    "align": "left",
+    "bar": "bordered",
+    "scroll": "hide",
+    "tools": "both",
+    "tablet": "row",
+    "phone": "tabs"
+   }
+  },
+  {
+   "id": "n3",
+   "name": "Grouped",
+   "desc": "A course panel, two page menus, a paper preview, centred.",
+   "values": {
+    "course": "panel",
+    "coursepos": "right",
+    "label": "short",
+    "pages": "groups",
+    "paper": "tray",
+    "current": "pill",
+    "align": "centre",
+    "bar": "tinted",
+    "scroll": "stay",
+    "tools": "menu",
+    "tablet": "menu",
+    "phone": "drawer"
+   }
+  },
+  {
+   "id": "n4",
+   "name": "Breadcrumb",
+   "desc": "Question bank / Higher / Physics, three pages + More.",
+   "values": {
+    "course": "crumb",
+    "coursepos": "logo",
+    "label": "short",
+    "pages": "more",
+    "paper": "button",
+    "current": "bold",
+    "align": "left",
+    "bar": "bordered",
+    "scroll": "hide",
+    "tools": "icons",
+    "tablet": "icons",
+    "phone": "scroll"
+   }
+  }
+ ]
+}

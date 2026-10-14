@@ -21,15 +21,15 @@ the converted dataset. This is where to find what that work needs.
   SQA table). Every question is set in `sqa-font` (`site/fonts/sqa-font-*`, its metrics in
   `sqa-font-metrics.json`). `tools/devsite/review/questions.html` (served by `tools/serve.py`, port 8770) shows how
   questions are loaded and drawn.
-- **Design rounds** (step 4): each round's clickable prototype lives in `design/<round>/` and draws real questions
-  with the rendering core; `python design/<round>/build.py` writes one self-contained page (`build/`, not committed)
-  that is published as a private link. Round 1, a style for the whole site: `design/round1-style/`. Three concepts (A Exam
-  paper, B Workbench, C Study), then five variants of B; the user then set the direction: structure, not colour
-  (the final site offers a choice of a few themes), minimal and clear. Round 1c is a structure lab: one neutral
-  theme and independent options (`options.json`: navigation, page header, buttons, corners, panels, density, tabs,
-  inputs, icons; presets set them all), each an attribute on `<html>` read by `structure.css`, on the shared app
-  (`app.js`); the prototype's own controls are `proto.css`. The pages in a style round are placeholders: each page
-  gets its own design process later.
+- **Design rounds** (step 4): the clickable prototype is `design/lab/` (`python design/lab/build.py` writes one
+  self-contained page, `build/lab.html`, not committed, published as a private link). It draws real questions with
+  the rendering core. Round 1 decided the structure (concepts A Exam paper, B Workbench, C Study, then five variants
+  of B, then a structure lab; the user: structure, not colour, as the final site offers a choice of a few themes):
+  **top bar, pages opening with a title, tonal buttons, rounded corners, tinted panels on a white page, compact,
+  segmented tabs and toggles, filled inputs, icons with labels** (`structure.css`). Round 2 designs the pages one at
+  a time, each as options to mix plus presets (`options.json`, the panel in the prototype): first the navigation bar
+  (`nav.css`), with a course picker (level and subject; the site will carry more courses) and no search box (search
+  is on Browse). The pages not yet designed are placeholders.
 - **The current site** (`site/index.html`, `site/js/*.js`, `site/style.css`) still runs on the old page crops
   (`site/data/questions.json`, `site/img/`, the crop fonts `site/fonts/f_*`, `fonts.css`). It is to be replaced: the
   user dislikes much of it, the paper builder above all. Nothing is kept for compatibility (the site is not public):
