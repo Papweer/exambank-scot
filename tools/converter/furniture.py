@@ -6,7 +6,8 @@
 Furniture: barcodes, the footer (page numbers, "[Turn over", paper codes), header words in header places (a question
 paper's "MARKS", "DO NOT WRITE IN THIS MARGIN", a marking table's column titles with their second lines, "Max" over
 "mark", and the shading and rules of their header), fixed phrases ("Space for working and answer",
-"(continued)" with its repeated number, "[BLANK PAGE]", "[END OF …]"), text and drawings repeated at the same place on
+"(continued)" with its repeated number, "[BLANK PAGE]", "[END OF …]", a section's heading with the bold instructions
+set under it), a question paper's rule between its two columns, text and drawings repeated at the same place on
 three or more pages, white text on white paper and text an opaque picture is painted over (hidden text left in the
 file), and the totals.
 """
@@ -24,6 +25,7 @@ FIXED = [re.compile(p) for p in (r"^spaceforworkingandanswer", r"\(continued\)",
                                  r"^\[turnover", r"^totalmarks?[—–-]", r"^attemptallquestions", r"^section\d+[—–-]",
                                  r"^section[a-z]$", r"^answerquestions\d+[–-]\d+", r"^donotwriteonthispage",
                                  r"^\(anadditionalgraph", r"^additionalspaceforanswers", r"^\[additional")]
+SECTION = re.compile(r"^section(\d+|[a-z])")         # a section's heading: the bold lines set under it are its instructions
 MARGIN_WORDS = {"do", "not", "write", "in", "this", "margin"}          # "DO NOT WRITE IN THIS MARGIN", upper case only
 HEADER_WORDS = {"question", "expected", "response", "max", "mark", "marks", "additional", "guidance", "sample", "answer", "answers",
                 "and", "allocation", "notes", "inner", "outer", "margin", "commentary"}   # marking tables' column titles
@@ -100,6 +102,10 @@ def furniture(src):
                 reason = "footer"
             elif any(p.search(c) for p in FIXED):
                 reason = "fixed phrase"
+            elif prev is not None and SECTION.match(prev[1]) and all(g["b"] for g in row if not g["c"].isspace()) \
+                    and b[1] - prev[2] < 3 * row[0]["sz"]:
+                reason = "fixed phrase"                   # a section's instructions, bold under its heading ("Write
+                c = prev[1]                               # your answers to questions 21 to 30 in the answer book.")
             elif c.endswith(("]", ")", ").")) and prev is not None and prev[0] == "fixed phrase" \
                     and prev[1][:1] in "[(" and not prev[1].rstrip(".").endswith(("]", ")")) \
                     and b[1] - prev[2] < 2 * row[0]["sz"]:
@@ -168,6 +174,10 @@ def furniture(src):
                 continue
             if seen_draw[(round(d["r"][0]), round(d["r"][1]), round(d["r"][2]), round(d["r"][3]))] >= REPEATS and _in_bands(d["r"], pg):
                 out[pno]["drawings"][i] = "repeated"
+            elif is_paper and d["k"] == "v" and d["r"][3] - d["r"][1] >= 0.5 * pg["h"] \
+                    and pg["w"] / 3 <= (d["r"][0] + d["r"][2]) / 2 <= 2 * pg["w"] / 3:
+                out[pno]["drawings"][i] = "column rule"   # the rule between a page's two columns (old 2013 P1 Q20's
+                                                          # region, the page's width, held it)
         _rule_pieces(pg, out[pno]["drawings"])
     return out
 
