@@ -1,58 +1,42 @@
 {
  "title": "Navigation bar options",
  "axes": [
-  {"id": "sep", "name": "Bar and page", "hint": "How the bar is set off from what is under it.",
+  {"id": "lcolor", "name": "Link colour", "hint": "The page links: Browse, Practice, Paper builder, My library.",
    "choices": [
-    {"id": "line", "name": "Line", "desc": "A thin line under the bar (as now)."},
-    {"id": "space", "name": "Line and space", "desc": "The line, and more room above the page's title."},
-    {"id": "shadow", "name": "Shadow", "desc": "A soft shadow under the bar instead of a line."},
-    {"id": "grey", "name": "Grey bar", "desc": "A light grey bar over the white page."}
+    {"id": "grey", "name": "Grey", "desc": "As now; the current page dark."},
+    {"id": "dark", "name": "Dark", "desc": "Every link in the text colour."}
    ]},
-  {"id": "divider", "name": "Course and pages", "hint": "What separates the course from the page links.",
+  {"id": "lweight", "name": "Link weight", "hint": "",
    "choices": [
-    {"id": "line", "name": "Line", "desc": "A short vertical line between them."},
-    {"id": "gap", "name": "Space", "desc": "A wide gap, no line."},
-    {"id": "block", "name": "Course block", "desc": "The logo and course on a grey block of their own."}
+    {"id": "medium", "name": "Medium", "desc": "As now."},
+    {"id": "semibold", "name": "Semi-bold", "desc": ""}
    ]},
-  {"id": "theme", "name": "Theme switch", "hint": "On the right of the bar. More themes come later.",
+  {"id": "licons", "name": "Link icons", "hint": "",
    "choices": [
-    {"id": "toggle", "name": "One button", "desc": "A sun or moon icon that flips the theme."},
-    {"id": "pair", "name": "Sun and moon", "desc": "Both shown, the current one raised."},
-    {"id": "switch", "name": "Switch", "desc": "A switch between a sun and a moon."},
-    {"id": "menu", "name": "Theme menu", "desc": "A palette icon opens the themes: light, dark, match this device."}
+    {"id": "shown", "name": "Shown", "desc": "An icon before each link."},
+    {"id": "hidden", "name": "Hidden", "desc": "Words only."}
    ]},
-  {"id": "settings", "name": "Settings button", "hint": "Question size, help, about.",
+  {"id": "lfill", "name": "Link backgrounds", "hint": "",
    "choices": [
-    {"id": "icon", "name": "Gear icon", "desc": ""},
-    {"id": "labelled", "name": "Gear and label", "desc": "Settings, in words (an icon on phones)."}
+    {"id": "current", "name": "The current page only", "desc": "A grey pill on the page you are on (as now)."},
+    {"id": "all", "name": "Every link", "desc": "Each link a light grey button; the current page solid."}
    ]},
-  {"id": "boxes", "name": "Subject boxes", "hint": "How the nested boxes fit without scrolling (try N5: about 44 subjects).",
+  {"id": "lsize", "name": "Link size", "hint": "",
    "choices": [
-    {"id": "columns", "name": "Three columns", "desc": "The area boxes in three columns (as now)."},
-    {"id": "wide", "name": "As wide as the bar", "desc": "The picker spans the bar, the areas side by side."},
-    {"id": "tabs", "name": "One area at a time", "desc": "Area tabs; the chosen area's groups side by side."},
-    {"id": "dense", "name": "Dense text", "desc": "Subjects as plain words, no pill backgrounds, four columns."},
-    {"id": "screen", "name": "Full screen", "desc": "The picker covers the page, four columns."}
-   ]},
-  {"id": "names", "name": "Subject names", "hint": "",
-   "choices": [
-    {"id": "full", "name": "In full", "desc": "Religious, Moral and Philosophical Studies."},
-    {"id": "short", "name": "Short", "desc": "The timetable names: RMPS, Apps of Maths, PE."}
-   ]},
-  {"id": "level", "name": "Level selector", "hint": "National 5, Higher or Advanced Higher.",
-   "choices": [
-    {"id": "tabs", "name": "Large tabs", "desc": "Full names across the top of the picker."},
-    {"id": "cards", "name": "Cards", "desc": "Three cards: N5 / H / AH large, the name and how many subjects."},
-    {"id": "side", "name": "Side column", "desc": "The levels down the left of the picker."},
-    {"id": "bar", "name": "In the bar", "desc": "N5 · H · AH beside the subject in the bar itself; the picker shows subjects only."}
+    {"id": "normal", "name": "As the bar", "desc": "13.5 px, as now."},
+    {"id": "larger", "name": "Larger", "desc": "15 px, taller pills, larger icons."}
    ]}
  ],
  "presets": [
-  {"id": "m1", "name": "Quiet", "desc": "Line and space, one theme button, the areas as wide as the bar, large level tabs.",
-   "values": {"sep": "space", "divider": "line", "theme": "toggle", "settings": "icon", "boxes": "wide", "names": "full", "level": "tabs"}},
-  {"id": "m2", "name": "Clear", "desc": "A shadow, a course block, sun and moon, Settings in words, one area at a time, level cards.",
-   "values": {"sep": "shadow", "divider": "block", "theme": "pair", "settings": "labelled", "boxes": "tabs", "names": "full", "level": "cards"}},
-  {"id": "m3", "name": "Compact", "desc": "A grey bar, the level in the bar, dense short names, a theme switch.",
-   "values": {"sep": "grey", "divider": "gap", "theme": "switch", "settings": "icon", "boxes": "dense", "names": "short", "level": "bar"}}
+  {"id": "k1", "name": "As now", "desc": "Grey, medium, with icons, a pill on the current page.",
+   "values": {"lcolor": "grey", "lweight": "medium", "licons": "shown", "lfill": "current", "lsize": "normal"}},
+  {"id": "k2", "name": "Darker", "desc": "Dark text, otherwise as now.",
+   "values": {"lcolor": "dark", "lweight": "medium", "licons": "shown", "lfill": "current", "lsize": "normal"}},
+  {"id": "k3", "name": "Bold words", "desc": "Dark, semi-bold, no icons.",
+   "values": {"lcolor": "dark", "lweight": "semibold", "licons": "hidden", "lfill": "current", "lsize": "normal"}},
+  {"id": "k4", "name": "Buttons", "desc": "Every link a grey button, the current one solid.",
+   "values": {"lcolor": "dark", "lweight": "medium", "licons": "shown", "lfill": "all", "lsize": "normal"}},
+  {"id": "k5", "name": "Large", "desc": "Dark, semi-bold, larger.",
+   "values": {"lcolor": "dark", "lweight": "semibold", "licons": "shown", "lfill": "current", "lsize": "larger"}}
  ]
 }

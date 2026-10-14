@@ -33,11 +33,11 @@ const SAVED = [["Class test: waves and electricity", 6, 34, "14 Oct"], ["Prelim 
 
 const AXES = OPTIONS.axes;
 const PRESETS = OPTIONS.presets;
-const STORE = "qb-nav-lab-2";
+const STORE = "qb-nav-lab-3";
 
 const state = {
   page: "browse", arg: null, nav: { ...PRESETS[0].values }, optsOpen: false, mode: "desktop",
-  course: { level: "higher", subject: "Physics" }, starred: new Set(["Physics"]), cpLevel: null, cpArea: null, cpStarEdit: false,
+  course: { level: "higher", subject: "Physics" }, starred: new Set(["Physics"]), cpLevel: null, cpStarEdit: false,
   popAnchor: null, libTab: "papers",
   optsW: 340,
   zoom: 1, tab: "question", view: "grid", sort: "new",
@@ -824,7 +824,7 @@ async function start() {
     const saved = JSON.parse(localStorage.getItem(STORE) || "null");
     if (saved) for (const a of AXES) if (a.choices.some(c => c.id === saved[a.id])) state.nav[a.id] = saved[a.id];
   } catch {}
-  $("#proto").innerHTML = `<span class="proto-title">Navigation bar, round 2b · the pages are placeholders</span><span class="proto-mode" id="proto-mode"></span><span class="proto-gap"></span>
+  $("#proto").innerHTML = `<span class="proto-title">Navigation bar, round 2c · the pages are placeholders</span><span class="proto-mode" id="proto-mode"></span><span class="proto-gap"></span>
     <button class="proto-btn proto-opts" data-act="opts" aria-pressed="false">${icon("sliders")}Options</button>
     <button class="proto-btn proto-kit" data-act="kit" aria-pressed="false">Kit</button>
     <button class="proto-btn" data-act="theme">${icon("moon")}Light / dark</button>`;

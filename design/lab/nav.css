@@ -1,7 +1,7 @@
-/* The navigation bar as decided in round 2 (nav.js): the logo and course, the page links in two groups with the
-   current page a grey pill, the theme switch and settings on the right; short labels on tablets, tabs at the bottom
-   on phones; the course picker's nested boxes. Its layout (mode-desktop, -tablet, -phone) follows the site's width.
-   The open options are attributes on .app (data-sep, data-divider) or picked by nav.js. */
+/* The navigation bar as decided in round 2 (nav.js): the logo, a line, the course, the page links in two groups with
+   the current page a grey pill, the theme menu and settings on the right; short labels on tablets, tabs at the bottom
+   on phones; the course picker covering the page (level cards, nested boxes). Its layout (mode-desktop, -tablet,
+   -phone) follows the site's width. The open options (how the page links look) are attributes on .app. */
 
 .navbar { position: sticky; top: 0; z-index: 40; background: var(--bar); border-bottom: 1px solid var(--line); transition: transform .2s ease; }
 .navbar.nb-hidden { transform: translateY(-100%); }
@@ -10,7 +10,7 @@
 .nb-center { display: flex; align-items: center; gap: 2px; min-width: 0; }
 .nb-right { display: flex; align-items: center; justify-content: flex-end; gap: 6px; flex: none; margin-left: auto; }
 .brand { display: flex; align-items: center; gap: 9px; flex: none; font-weight: 600; white-space: nowrap; }
-.brand-mark { display: grid; place-items: center; width: 30px; height: 30px; flex: none; border-radius: 9px; background: var(--ink); color: var(--on-ink); --icon: 20px; }
+.brand-mark { display: grid; place-items: center; width: 30px; height: 30px; flex: none; border-radius: 9px; background: var(--primary); color: var(--on-primary); --icon: 20px; }
 .brand-mark .icon { stroke-width: 2; }
 
 /* the course */
@@ -19,8 +19,6 @@
 .nb-course:hover, .nb-course[aria-expanded="true"] { background: var(--fill-2); }
 .nb-course .cname { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .nb-course .chev { --icon: 14px; flex: none; }
-.tabs.nb-levels { flex: none; }
-.tabs.nb-levels button { min-width: 38px; padding: 0 10px; font-weight: 600; }
 
 /* page links: two groups, the current page a grey pill */
 .nb-link { position: relative; display: inline-flex; align-items: center; gap: 7px; height: var(--ctl); padding: 0 10px; border: 0; border-radius: var(--r-btn);
@@ -31,30 +29,22 @@
 .nb-link .badge { margin-left: 1px; }
 .nb-group[aria-expanded="true"] { color: var(--ink); }
 .nb-divider { width: 1px; height: 18px; margin: 0 8px; background: var(--line-2); flex: none; }
-.nb-right .iconbtn[aria-expanded="true"], .nb-settings[aria-expanded="true"] { background: var(--fill-2); color: var(--ink); }
+.nb-right .iconbtn[aria-expanded="true"] { background: var(--fill-2); color: var(--ink); }
 .navbar.mode-tablet .nb-course { max-width: 230px; }
 
-/* bar and page (the Bar and page option) */
-.app[data-sep="space"] .main { padding-top: 34px; }
-.app[data-sep="shadow"] .navbar { border-bottom-color: transparent; box-shadow: 0 1px 3px rgba(16, 18, 22, .07), 0 6px 18px rgba(16, 18, 22, .07); }
-.app[data-sep="grey"] .navbar { border-bottom-color: transparent; background: var(--tint); }
-.app[data-sep="grey"] .nb-course, .app[data-sep="grey"] .tabs.nb-levels { background: var(--fill-2); }
-
-/* course and pages (the Course and pages option) */
+/* the line between the course and the pages */
 .nb-sep { width: 1px; height: 26px; margin: 0 4px; background: var(--line-2); flex: none; }
-.app[data-divider="gap"] .nb-center { margin-left: 34px; }
-.app[data-divider="block"] .nb-left { align-self: stretch; margin-left: calc(-1 * var(--gutter)); padding: 0 14px 0 var(--gutter); background: var(--fill);
-                                      border-right: 1px solid var(--line); }
-.app[data-divider="block"] .nb-course { background: var(--surface); }
-.app[data-divider="block"] .nb-course:hover { background: var(--hover); }
-.app[data-divider="block"] .nb-center { margin-left: 6px; }
-.navbar.mode-phone .nb-left { margin-left: 0 !important; padding: 0 !important; background: none !important; border: 0 !important; }
 
-/* theme switch and settings (their options) */
-.tabs.nb-theme-pair button { width: calc(var(--ctl) - 6px); padding: 0; }
-.nb-theme-switch { gap: 6px; color: var(--ink-2); }
-.nb-theme-switch .icon { --icon: 15px; }
-.nb-settings { gap: 6px; }
+/* how the page links look (the open options) */
+.app[data-lcolor="dark"] .nb-center .nb-link { color: var(--ink); }
+.app[data-lweight="semibold"] .nb-center .nb-link { font-weight: 600; }
+.app[data-licons="hidden"] .nb-center .nb-link > .icon:not(.chev) { display: none; }
+.app[data-lfill="all"] .nb-center .nb-link { background: var(--fill); }
+.app[data-lfill="all"] .nb-center .nb-link:hover { background: var(--fill-2); }
+.app[data-lfill="all"] .nb-center .nb-link[aria-current="page"] { background: var(--primary); color: var(--on-primary); }
+.app[data-lfill="all"] .nb-center .nb-link[aria-current="page"] .badge { background: var(--on-primary); color: var(--primary); }
+.app[data-lfill="all"] .nb-center { gap: 4px; }
+.app[data-lsize="larger"] .nb-center .nb-link { height: 36px; padding: 0 12px; font-size: 15px; --icon: 18px; }
 
 /* phones: the logo's mark, the course and the two buttons; the pages as tabs at the bottom */
 .navbar.mode-phone .nb-row1 { gap: 8px; }
@@ -83,6 +73,7 @@
 .pop-layer { position: fixed; inset: 0 var(--opts-space, 0px) 0 0; z-index: 100; }
 .pop-layer.as-sheet { display: flex; align-items: flex-end; background: var(--scrim); }
 .pop-layer.as-screen { background: var(--scrim); }
+.theme-dot { width: 20px; height: 20px; flex: none; border-radius: 50%; border: 1px solid var(--line-2); }
 .pop { position: fixed; min-width: 240px; max-width: calc(100vw - 16px); max-height: calc(100vh - 90px); overflow-y: auto; padding: 6px; background: var(--surface);
        border: 1px solid var(--line); border-radius: var(--r-panel); box-shadow: var(--shadow-pop); animation: pop-in .12s ease-out; }
 .as-sheet .pop { position: relative; width: 100% !important; max-width: none; max-height: 86vh; border-radius: var(--r-panel) var(--r-panel) 0 0; border: 0;
@@ -110,17 +101,11 @@
 /* ---------- the course picker ---------- */
 .pop.cp { display: flex; flex-direction: column; overflow: hidden; padding: 12px 12px 0; }
 .as-sheet .pop.cp { padding-bottom: 0; }
-.wide-pop { width: min(900px, calc(100vw - var(--opts-space, 0px) - 16px)); }
-.area-pop { width: min(780px, calc(100vw - var(--opts-space, 0px) - 16px)); }
-.screen-pop { inset: 20px calc(var(--opts-space, 0px) + 20px) 20px 20px; width: auto; max-width: none; max-height: none; padding: 16px 20px 0; }
+.pop.cp.screen-pop { inset: 20px calc(var(--opts-space, 0px) + 20px) 20px 20px; width: auto; max-width: none; max-height: none; padding: 16px 20px 0; }
+.as-sheet .pop.cp.screen-pop { inset: auto; padding: 12px 12px 0; }
 .cp-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex: none; padding-bottom: 10px; font-size: 1.15em; }
-.cp-frame { display: flex; flex-direction: column; flex: 1; min-height: 0; }
 .cp-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding-bottom: 12px; }
-.cp-top { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; flex: none; padding-bottom: 10px; }
 
-/* the level selector (its option) */
-.tabs.cp-bigtabs { display: flex; width: 100%; padding: 4px; }
-.tabs.cp-bigtabs button { flex: 1; height: 38px; font-size: 1.07em; font-weight: 600; }
 .cp-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; flex: none; padding-bottom: 12px; }
 .cp-card { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; align-items: center; gap: 0 10px; padding: 8px 12px; border: 1.5px solid var(--line-2);
            border-radius: var(--r-panel); background: var(--surface); color: var(--ink); text-align: left; cursor: pointer; }
@@ -128,20 +113,8 @@
 .cp-card span { font-weight: 600; }
 .cp-card small { color: var(--ink-2); }
 .cp-card:hover { border-color: var(--ink-3); }
-.cp-card[aria-selected="true"] { background: var(--ink); border-color: var(--ink); color: var(--on-ink); }
+.cp-card[aria-selected="true"] { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
 .cp-card[aria-selected="true"] small { color: inherit; opacity: .75; }
-.cp-frame.lv-side { display: grid; grid-template-columns: 170px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); gap: 12px; }
-.cp-side { display: flex; flex-direction: column; gap: 6px; padding-bottom: 12px; }
-.cp-sidebtn { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; padding: 12px; border: 0; border-radius: var(--r-panel); background: var(--tint);
-              color: var(--ink); text-align: left; cursor: pointer; }
-.cp-sidebtn b { font-size: 1.05em; }
-.cp-sidebtn small { color: var(--ink-2); }
-.cp-sidebtn:hover { background: var(--fill-2); }
-.cp-sidebtn[aria-selected="true"] { background: var(--ink); color: var(--on-ink); }
-.cp-sidebtn[aria-selected="true"] small { color: inherit; opacity: .75; }
-.as-sheet .cp-frame.lv-side { display: flex; }
-.as-sheet .cp-side { flex-direction: row; }
-.as-sheet .cp-sidebtn { flex: 1; padding: 8px 10px; }
 .as-sheet .cp-cards { gap: 6px; }
 .as-sheet .cp-card { grid-template-columns: 1fr; padding: 8px; }
 .as-sheet .cp-card b { grid-row: auto; font-size: 1.3em; }
@@ -154,9 +127,9 @@
 .cp-short .hint { font-size: .92em; }
 
 /* the nested boxes: areas, their groups, the subjects as compact pills */
-.cp-boxes { columns: 3 240px; column-gap: 8px; }
-.cp-box { display: inline-block; width: 100%; margin: 0 0 8px; padding: 8px; break-inside: avoid; vertical-align: top; border-radius: var(--r-panel); background: var(--tint); }
-.cp-box-h { margin: 0 2px 6px; font-size: .92em; font-weight: 700; }
+.cp-boxes { columns: 3 240px; column-gap: 10px; }
+.cp-box { display: inline-block; width: 100%; margin: 0 0 10px; padding: 10px; break-inside: avoid; vertical-align: top; border-radius: var(--r-panel); background: var(--tint); }
+.cp-box-h { margin: 2px 3px 10px; font-size: .95em; font-weight: 700; }
 .cp-sub { padding: 6px 7px 7px; border-radius: var(--r-input); background: var(--surface); }
 .cp-sub + .cp-sub { margin-top: 5px; }
 .cp-sub .cp-sub-h { margin: 0 1px 5px; }
@@ -165,26 +138,8 @@
            font-size: .92em; line-height: 1.25; text-align: left; cursor: pointer; }
 .cp-pill:hover { background: var(--fill-2); }
 .cp-pill[data-has="true"] { font-weight: 600; }
-.cp-pill[aria-current="true"] { background: var(--ink); color: var(--on-ink); }
+.cp-pill[aria-current="true"] { background: var(--primary); color: var(--on-primary); }
 .cp-pill .icon { --icon: 14px; color: var(--ink-3); }
 .cp-pill[aria-pressed="true"] .icon { color: var(--ink); }
 @media (pointer: coarse) { .cp-pill { min-height: 34px; } }
-/* as wide as the bar: every area side by side */
-.bar-pop { max-width: none; }
-.bar-pop .cp-boxes { columns: 6 170px; }
-/* one area at a time */
-.cp-areatabs { overflow-x: auto; padding-bottom: 10px; scrollbar-width: none; }
-.cp-areabody { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 8px; align-items: start; }
-.cp-areabody .cp-sub { padding: 8px 9px 9px; background: var(--tint); }
-/* dense text: plain words, four columns */
-.cp-boxes.dense { columns: 4 180px; }
-.dense .cp-box { padding: 7px 7px 6px; }
-.dense .cp-sub { padding: 4px 5px 5px; }
-.dense .cp-sub + .cp-sub { margin-top: 4px; }
-.dense .cp-sub .cp-sub-h { margin-bottom: 2px; }
-.dense .cp-pills { gap: 0 2px; }
-.dense .cp-pill { min-height: 22px; padding: 1px 5px; background: none; border-radius: 5px; }
-.dense .cp-pill:hover { background: var(--fill); }
-.dense .cp-pill[aria-current="true"] { background: var(--ink); }
-/* full screen: four columns */
 .screen-pop .cp-boxes { columns: 4 220px; }
