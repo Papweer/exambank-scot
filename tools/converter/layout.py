@@ -2,7 +2,8 @@
 Its Python twin of site/js/core/layout.js (milestone 3) shares fixtures with it, so the two cannot drift.
 
   width(runs, style, own=None) -> pt: a line's width. With sqa-font (what the site draws): each character's advance
-      at its run's size, plus sqa-font's kerning pairs within a run (the browser shapes each span on its own); a
+      at its run's size, plus sqa-font's kerning pairs within a run (the browser shapes each span on its own) and the
+      run's letter spacing (`ls` em after every character, as CSS letter-spacing); a
       formula at MathJax's width once the export has typeset it (MATHS) or, in a style marked `typeset` (the
       re-setting's), from its width at size 1 (TYPESET) exactly as the export will size it; else at its printed
       width. With `own` (the document's own fonts, for the layout
@@ -101,8 +102,9 @@ def run_width(run, style, own=None):
                 return round(unit * size(run, style), 3)
         return run["_ph"]["w"]
     sz = size(run, style)
+    track = run.get("ls", 0.0) * sz * len(run["s"])       # (letter spacing: after every character, as CSS sets it)
     if own is None:
-        return text_width(run["s"], face(run), sz)
+        return text_width(run["s"], face(run), sz) + track
     m = metrics()[face(run)]
     w, prev, prev_g = 0.0, None, None
     for c, g in zip(run["s"], run["_g"]):
@@ -123,7 +125,7 @@ def run_width(run, style, own=None):
         else:
             w += lines.advance(g)
             prev = None
-    return w
+    return w + track
 
 
 def width(runs, style, own=None):

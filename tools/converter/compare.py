@@ -295,8 +295,9 @@ def words_of(obj, style):
             a, d = fm["ascent"] / fm["upem"], -fm["descent"] / fm["upem"]
             base = obj["y"] + line["baseline"] + layout.script_shift(r, st)
             x, s = obj["x"] + p["x"], r["s"]
-            for k, c in enumerate(s):
-                w = layout.text_width(s[:k + 1], layout.face(r), sz) - layout.text_width(s[:k], layout.face(r), sz)
+            for k, c in enumerate(s):                     # (each character's advance, its kerning, its tracking)
+                w = layout.text_width(s[:k + 1], layout.face(r), sz) - layout.text_width(s[:k], layout.face(r), sz) \
+                    + r.get("ls", 0.0) * sz
                 if c.isspace():                               # (a fixed space too: "12 V" is two words)
                     close()
                     x += w + (p["spacing"] if c == " " else 0.0)

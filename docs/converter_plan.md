@@ -251,7 +251,8 @@ document. `profile.py` measures each document from all its pages, so no later st
   model fallback or review. Such a path is never made a figure.
 - **Runs** (`runs.py`): style from the flags, underline from a rule under the text, scripts from the row model, size
   when it differs from the body size, colour when it is not black (white labels over pictures: the run's optional
-  `color`), the decimal point as printed (a raised full stop between digits
+  `color`), letter spacing where a line was printed condensed or spread (`ls`, em: InDesign's tracking, measured
+  against sqa-font's advances where the papers' own font set it), the decimal point as printed (a raised full stop between digits
   becomes "·"), bullets told from decimal points by position.
 
 ### 5. Tables (`tables.py`; archived `typeset/layout.py`, `draft_figures.py`)

@@ -1,6 +1,6 @@
 """Chunks -> runs (docs/converter_plan.md, stage 4; the run format of editor_plan.md "Objects").
 
-  runs(chunk, ctx) -> [run]: {"s": text} with optional b, i, u, sup, sub, size, color; a formula is {"tex": None, "ph":
+  runs(chunk, ctx) -> [run]: {"s": text} with optional b, i, u, sup, sub, size, color, ls; a formula is {"tex": None, "ph":
   its placeholder}, its LaTeX given by assembly (maths_model.choose). Runs carry `_g` (their glyphs, for the checks
   and the layout model's own-font widths); assembly drops it.
   underline_rules(glyphs, drawings) -> the indices of a region's rules that underline text (what runs mark `u` and
@@ -9,15 +9,17 @@
 
 Style from the font flags; scripts from the line model; `size` where a run's size differs from what the style gives
 it (the body size, or a script's share of the body size); `color` where it is not black; underline from a rule just under
-the text. A word space the PDF left out (words placed apart, no space glyph) is put back. Characters stay as printed.
+the text; `ls`, the letter spacing (em) of a line printed condensed or spread (_tracking). A word space the PDF left out (words placed apart, no space glyph) is put back. Characters stay as printed.
 """
-import bisect
-from converter import lines
+import bisect, statistics
+from converter import lines, layout
 from converter.maths import PLACEHOLDER
 from converter.geometry import joins
 from converter.symbols import BINARY
 
 MISSING_SPACE = 0.5      # share of a word space: a wider gap without a space glyph is a space
+TRACK_MIN = 0.004        # em: a run's letters printed this much closer or further apart than the font sets them are
+TRACK_PAIRS = 3          # spaced so (a line condensed to fit: 2019 P2 Q4), measured over this many pairs at least
 TOGETHER = 0.3           # of the limit: an operator's two gaps this alike are judged together
 POINTS = set("·⋅∙.")     # a decimal point between two digits takes no space either side (old 2008 scheme Q26's "7 ⋅5")
 SPACE_KIND = 0.02        # em: a space whose gap is this close to a special space's width is that space
@@ -155,7 +157,31 @@ def runs(chunk, ctx):
             base = prev
     while out and "s" in out[-1] and not out[-1]["s"].strip():
         out.pop()
+    for r in out:
+        if "s" in r:
+            ls = _tracking(r)
+            if ls is not None:
+                r["ls"] = ls
     return out
+
+
+def _tracking(run):
+    """how much further apart (em, negative: closer) than sqa-font sets them a run's letters were printed (InDesign's
+    tracking: a line condensed to fit its column), where the papers' own font set them (Trebuchet 2010, sqa-font's
+    glyphs) -> its letter spacing, or None"""
+    m = layout.metrics()[layout.face(run)]
+    gs, gaps = run["_g"], []
+    for a, b in zip(gs, gs[1:]):
+        if a is None or b is None or a["c"].isspace() or b["c"].isspace() or a["dir"] != [1.0, 0.0] \
+                or not a["f"].startswith("Trebuchet2010") or b["f"] != a["f"] or abs(a["sz"] - b["sz"]) > 0.01 \
+                or a["c"] not in m["adv"]:
+            continue
+        set_at = (m["adv"][a["c"]] + m["kern"].get(a["c"] + b["c"], 0)) * a["sz"] / m["upem"]
+        gaps.append((b["x"] - a["x"] - set_at) / a["sz"])
+    if len(gaps) < TRACK_PAIRS:
+        return None
+    ls = statistics.median(gaps)
+    return round(ls, 3) if abs(ls) >= TRACK_MIN else None
 
 
 def _apart(chunk, k, ctx):

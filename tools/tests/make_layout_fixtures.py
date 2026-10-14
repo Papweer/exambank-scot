@@ -8,7 +8,7 @@ from converter import assemble, export, layout
 
 HERE = os.path.dirname(__file__)
 IDS = ["modern_2026_p1_q1", "modern_2025_p2_q10", "modern_2016_p2_q3", "modern_2026_p2_q3", "modern_2024_p2_q6",
-       "old_higher_2010_p1_q10", "revised_higher_2013_p1_q24", "modern_2016_p2_q14"]
+       "old_higher_2010_p1_q10", "revised_higher_2013_p1_q24", "modern_2016_p2_q14", "modern_2019_p2_q4"]   # (a tracked line)
 
 
 def cases():

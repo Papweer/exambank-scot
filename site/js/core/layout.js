@@ -37,7 +37,8 @@ export function runWidth(run, style) {
     const m = mathsBox(run, size(run, style));
     return m ? m.w : run._ph.w;
   }
-  return textWidth(run.s, face(run), size(run, style));
+  const sz = size(run, style);                            // (letter spacing: after every character, as CSS sets it)
+  return textWidth(run.s, face(run), sz) + (run.ls || 0) * sz * [...run.s].length;
 }
 
 export function width(runs, style) {

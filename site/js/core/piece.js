@@ -55,6 +55,7 @@ function runSpan(run, x, baseline, sz, style, spacing) {
   if (run.u) st.textDecoration = "underline";
   if (run.color) st.color = run.color;
   if (spacing) st.wordSpacing = `${spacing}px`;
+  if (run.ls) st.letterSpacing = `${run.ls}em`;          // (a line printed condensed: its tracking)
   return el;
 }
 
