@@ -666,6 +666,9 @@ def _span(ln, kinds, i, out, body, widest):
             cut -= 1
         if cut >= i:
             last = cut
+    depth = sum((g["c"] == "(") - (g["c"] == ")") for g in ln[i:last + 1])
+    while depth < 0 and i > 0 and out and out[-1] is ln[i - 1] and ln[i - 1]["c"] == "(" and reaches(ln[i - 1], ln[i]):
+        i -= 1; out.pop(); depth += 1                    # the bracket it closes, set before it: "(y₂ − y₁)/(x₂ − x₁)"
     end_bracket = None
     if last > i + 1 and ln[i]["c"] == "(" and ln[last]["c"] == ")" and role(ln[i], body) == role(ln[last], body) == "text" \
             and all(sum((g["c"] == "(") - (g["c"] == ")") for g in ln[i:m + 1]) > 0 for m in range(i, last)):
