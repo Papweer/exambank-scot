@@ -96,7 +96,9 @@ def _merge(frags):
 
 def _rebreak(para, style, room):
     """the paragraph's lines kept while they fit `room`; from the first that does not, filled word by word until a
-    break falls where a printed one was, then the printed lines again -> (para, rebroken)"""
+    break falls where a printed one was, then the printed lines again -> (para, rebroken). The words carried on end
+    their line with the next printed line when they fit with all of it (the flow meets the print again there), and
+    never join a printed line that is a lone "or" or "and" (old 2011 scheme Q23 (a)(ii): "(perfect) vacuum OR Some")"""
     lines = layout.lines_of(para)
     hang = para.get("hang", 0.0)
     if all(layout.line_width(ln, hang, style) + (hang if n else 0.0) <= room + 0.5 for n, ln in enumerate(lines)):
@@ -118,10 +120,13 @@ def _rebreak(para, style, room):
                 break
             end += 1
         nxt = min((b for b in printed if b > start), default=None)
-        if nxt is not None and (nxt == end or (nxt < end and not flowing)):
-            end, flowing = nxt, False                     # a printed break: kept (and the flow has met it again)
-        elif end < len(words):
-            flowing = True                                # broken early: fill on until a break meets a printed one
+        if nxt is not None and nxt <= end:
+            after = min((b for b in printed if b > nxt), default=len(words))
+            if not flowing or nxt == end or _connective(words[nxt:after]):
+                end = nxt                                 # a printed break: kept (and the flow has met it again)
+            elif after <= end:
+                end = after                               # the carried words with the whole next printed line
+        flowing = end < len(words) and end not in printed   # broken early: fill on until a break meets a printed one
         line = [r for w in words[start:end - 1] for r in w] + _strip(words[end - 1])
         out += _merge(line)
         if end < len(words):
@@ -130,11 +135,18 @@ def _rebreak(para, style, room):
     return {**para, "runs": out}, True
 
 
+def _connective(words):
+    """a printed line that is a lone "or" or "and" (a scheme's alternatives: it keeps its line)"""
+    return "".join(r.get("s", "") for w in words for r in w).strip().lower().rstrip(":") in ("or", "and")
+
+
 LABEL_WORDS = 3      # a one-line text of this many words or fewer is a label: set smaller to fit, never broken
 
 
 SHRINK_MIN = 0.6     # a label is set no smaller than this share of its size
 FIT = 1.10           # a paragraph up to this much wider than its room is set smaller rather than re-broken
+FIT_BESIDE = 1.2     # ... up to this much where its room ends at something beside it (a brace round its lines: re-broken,
+                     # its lines would leave what the brace holds; old 2007 scheme Q28, Q29 (c) lists, 1.11 and 1.15)
 
 
 def _step(o, style):
@@ -168,9 +180,9 @@ def _ragged(o):
     o["paras"] = [{k: v for k, v in p.items() if not (k == "align" and v in ("j", "ja"))} for p in o["paras"]]
 
 
-def _set_text(o, st, room, report=None, rooms=()):
+def _set_text(o, st, room, report=None, rooms=(), beside=False):
     """a text object re-set in place -> rebroken (rooms: each printed line's own, when something stands beside it;
-    report: where shrunk and fitted texts are noted)"""
+    beside: an object beside it ends its room; report: where shrunk and fitted texts are noted)"""
     style = st.new
     _scale_runs(o, st.scale)
     if _short(o):
@@ -190,7 +202,7 @@ def _set_text(o, st, room, report=None, rooms=()):
     _ragged(o)
     limit = max(room, o.get("w", 0.0))
     widest = max((p["x"] + p["width"] for p in layout.place_runs(o, style)), default=0.0)
-    if limit < widest <= FIT * limit:                     # a little too wide: set a little smaller, every printed
+    if limit < widest <= (FIT_BESIDE if beside else FIT) * limit:   # a little too wide: set a little smaller, every printed
         _shrink(o, st, limit * 0.995, widest)             # line break and place kept (re-breaking would move what
         if report is not None:                            # is drawn beside it: a brace, a diagram)
             report.setdefault("fitted", []).append(o.get("id"))
@@ -249,37 +261,58 @@ STOP_TOL = 4.0       # pt: an object starting this far inside a text's printed b
 
 
 def _obstacles(piece):
-    """every object's printed box in the piece's frame (texts, slots, figures: what a widened line must not reach)"""
+    """what a widened line must not reach, in the piece's frame -> ([(object, box, line or None)], offsets): each
+    object's printed box (texts, slots, pictures), a figure by its lines (a bracket's arms reach over the text it
+    closes: its vertical stops the text, old 2007 scheme Q28's "trough") or, drawn otherwise, its strokes"""
     from converter.assemble import walk
     out, at, inked = [], {}, set()
     for o, ox, oy in walk(piece["objects"]):
         at[id(o)] = (ox, oy)
         if id(o) in inked:
             continue
-        if o["t"] == "group" and o.get("_ink") and not o.get("_pics"):    # a figure by its strokes (two braces
-            b = object_box(o)                                                     # in one drawing stop only the lines
-            out += [(o, [b[0] + ox + r[0], b[1] + oy + r[1], b[0] + ox + r[2], b[1] + oy + r[3]]) for r in o["_ink"]]
-            inked |= {id(c) for c in o["children"] if c["t"] == "img"}     # beside each)
+        if o["t"] == "group" and (o.get("_segs") or o.get("_ink")) and not o.get("_pics"):
+            b = object_box(o)
+            for r in o.get("_segs") or o["_ink"]:
+                box = [b[0] + ox + r[0], b[1] + oy + r[1], b[0] + ox + r[2], b[1] + oy + r[3]]
+                out.append((o, [min(box[0], box[2]), min(box[1], box[3]), max(box[0], box[2]), max(box[1], box[3])],
+                            box if o.get("_segs") else None))
+            inked |= {id(c) for c in o["children"] if c["t"] == "img"}
             continue
         if o["t"] in ("text", "slot", "group", "img"):
             b = object_box(o)
-            out.append((o, [b[0] + ox, b[1] + oy, b[2] + ox, b[3] + oy]))
+            out.append((o, [b[0] + ox, b[1] + oy, b[2] + ox, b[3] + oy], None))
     return out, at
+
+
+def _left_in(box, seg, top, bottom):
+    """where an obstacle starts in a band of heights: a box's left edge, a line's leftmost point inside the band;
+    None when it does not reach into it"""
+    if seg is None:
+        return box[0] if box[1] < bottom - 1.0 and top < box[3] - 1.0 else None
+    x0, y0, x1, y1 = seg
+    lo, hi = max(min(y0, y1), top + 1.0), min(max(y0, y1), bottom - 1.0)
+    if lo > hi:
+        return None
+    if abs(y1 - y0) < 1e-6:
+        return min(x0, x1)
+    at = lambda y: x0 + (x1 - x0) * (y - y0) / (y1 - y0)
+    return min(at(lo), at(hi))
 
 
 def _room(o, st, obstacles, at, right, rules=()):
     """the room a text object has, in the piece's frame: to the nearest object right of it on its lines (in a table
     cell or not), to the next column rule beside it (a marking row's), or to `right` (its cell's or the frame's
-    edge)"""
+    edge) -> (room, whether an object beside it ends it)"""
     ox, oy = at.get(id(o), (0.0, 0.0))
     b0 = object_box(o)
     right_printed = min(b0[2], b0[0] + st.reach[id(o)]) if id(o) in st.reach else b0[2]   # (what it printed, not its box)
     b = [b0[0] + ox, b0[1] + oy, right_printed + ox, b0[3] + oy]
-    stops = [p[0] for q, p in obstacles if q is not o and p[0] >= b[2] - STOP_TOL and p[0] > b[0] + 1.0
-             and p[1] < b[3] - 1.0 and b[1] < p[3] - 1.0]
-    stops += [x - 2.0 for x, y0, y1 in rules if x > b[0] + 1.0 and x >= b[2] - STOP_TOL   # (a line stays in its
-              and y0 < b[3] - 1.0 and b[1] < y1 - 1.0]                                    # column, beside its rule)
-    return min(stops + [right + ox]) - b[0] - 2.0
+    starts = [_left_in(p, seg, b[1], b[3]) for q, p, seg in obstacles if q is not o]
+    stops = [x for x in starts if x is not None and x >= b[2] - STOP_TOL and x > b[0] + 1.0]
+    edges = [x - 2.0 for x, y0, y1 in rules if x > b[0] + 1.0 and x >= b[2] - STOP_TOL   # (a line stays in its
+             and y0 < b[3] - 1.0 and b[1] < y1 - 1.0] + [right + ox]                     # column, beside its rule)
+    end = min(stops + edges)
+    return end - b[0] - 2.0, bool(stops) and min(stops) <= min(edges)
 
 
 def _line_rooms(o, st, obstacles, at):
@@ -308,8 +341,8 @@ def _line_rooms(o, st, obstacles, at):
             start, end = x + printed[k][0], x + printed[k][1]
         else:
             start, end = x + p["x"] * f, x + (p["x"] + p["width"]) * f
-        stops = [q[0] for obj, q in obstacles if obj is not o and q[0] >= end - STOP_TOL and q[0] > start + 1.0
-                 and q[1] < bottom - 1.0 and top < q[3] - 1.0]
+        starts = [_left_in(q, seg, top, bottom) for obj, q, seg in obstacles if obj is not o]
+        stops = [x for x in starts if x is not None and x >= end - STOP_TOL and x > start + 1.0]
         out.append(min(stops) - x - min(2.0, max(0.0, min(stops) - end)) if stops else None)
     return out
 
@@ -474,7 +507,8 @@ def _meet(a, b):
 
 def _frame(objs, st, room, other):
     """a frame's objects (a piece's, a table cell's) re-set in place and compacted: each text's printed lines noted
-    first, each text re-set to its room (room(o) -> (room, its lines' own rooms)), anything else sized by other(o)
+    first, each text re-set to its room (room(o) -> (room, an object beside it ends it, its lines' own rooms)), anything
+    else sized by other(o)
     -> its height -> (heights, the printed bottoms the compaction kept: `was`, the frame's bottom before compaction)"""
     for o in objs:
         if o["t"] == "text":
@@ -483,8 +517,8 @@ def _frame(objs, st, room, other):
     heights, was = {}, _was(objs, st.old)
     for o in objs:
         if o["t"] == "text":
-            r, rooms = room(o)
-            if _set_text(o, st, r, st.report, rooms):
+            r, beside, rooms = room(o)
+            if _set_text(o, st, r, st.report, rooms, beside):
                 st.report["rebroken"].append(o.get("id"))
             heights[id(o)] = _height(o, st.new)
         else:
@@ -508,7 +542,7 @@ def _piece(piece, st):
             _group(o, st)
             return b[3] - b[1]
         return (b[3] - b[1]) * (st.scale if o["t"] == "slot" else 1.0)
-    heights, was, bottom0 = _frame(objs, st, lambda o: (_room(o, st, obstacles, at, piece["w"], piece.get("rules", ())),
+    heights, was, bottom0 = _frame(objs, st, lambda o: (*_room(o, st, obstacles, at, piece["w"], piece.get("rules", ())),
                                                         _line_rooms(o, st, obstacles, at)), other)
     bottom = max((o["y"] + heights[id(o)] for o in objs), default=0.0)
     piece["h"] = round(bottom + (piece["h"] - bottom0), 2)
@@ -521,7 +555,7 @@ def _table(t, st, obstacles, at):
     for cell in t["cells"]:
         kids = cell["children"]
         w = sum(t["cols"][cell["c"]:cell["c"] + cell.get("cs", 1)])
-        heights, _, before = _frame(kids, st, lambda o: (_room(o, st, obstacles, at, w), _line_rooms(o, st, obstacles, at)),
+        heights, _, before = _frame(kids, st, lambda o: (*_room(o, st, obstacles, at, w), _line_rooms(o, st, obstacles, at)),
                                     lambda o: (object_box(o)[3] - object_box(o)[1]) * (st.scale if o["t"] == "slot" else 1.0))
         after = max((o["y"] + heights[id(o)] for o in kids), default=0.0)
         r = cell["r"] + cell.get("rs", 1) - 1                 # a spanning cell's change goes to its last row
@@ -546,6 +580,8 @@ def _overlaps(objs, heights, st, was):
         return [b[0], b[1], b[0] + min(b[2] - b[0], st.reach.get(id(o), b[2] - b[0])), bottom] if o["t"] == "text" else b
     boxes = []
     for o in objs:
+        if o["t"] == "group" and o.get("_segs") and not o.get("_pics"):
+            continue                                      # (a figure with lines: by them, word against line, below)
         if o["t"] == "group" and o.get("_ink") and not o.get("_pics"):     # a figure by its strokes
             f = object_box(o)
             boxes += [(o, [f[0] + r[0], f[1] + r[1], f[0] + r[2], f[1] + r[3]],
