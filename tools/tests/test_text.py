@@ -37,6 +37,13 @@ def test_prescripts_stack_into_a_formula():
     assert len(found) == 1 and found[0]["text"].replace(" ", "") in ("21H", "12H")
 
 
+def test_a_lone_prescript_joins_the_formula_it_stands_before():
+    eq, n = g("=", 146.0, y=440.6, sz=12.0, w=6.7), g("n", 159.4, y=440.6, sz=12.0, i=True, w=6.0)
+    a, sub = g("a", 155.8, y=442.1, sz=8.0, w=3.5), g("g", 165.4, y=442.1, sz=8.0, w=4.0)
+    out, found = maths.formulas([eq, a, n, sub], [], "trebuchet", 0.38, 12.0)
+    assert len(found) == 1 and found[0]["text"].replace(" ", "") == "ang"
+
+
 def test_raised_full_stop_between_digits_is_a_decimal_point():
     five, zero = g("5", 100, y=100, sz=12, f="ImprintMT"), g("0", 109.75, y=100, sz=12, f="ImprintMT")
     dot = g(".", 106.25, y=97.0, sz=12, f="ImprintMT", w=3.5)

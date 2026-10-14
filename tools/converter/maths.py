@@ -628,12 +628,14 @@ def _span(ln, kinds, i, out, body, widest):
         room = widest + (OPERATOR_ROOM if a["c"] in BINARY or b["c"] in BINARY else 0.0)
         return lines.along(b)[0] - lines.along(a)[1] <= room * max(a["sz"], b["sz"])
     while i > 0 and out and out[-1] is ln[i - 1] and (_in_number(ln[i - 1], ln[i]) or _base_of(ln[i - 1], ln[i])
+                                                       or _prescript(ln, i)
                                                        or (kinds[i - 1] == "between" and not ln[i - 1]["c"].isspace()
                                                            and ln[i - 1]["c"] not in ".,;:" and (_touch(ln[i - 1], ln[i])
                                                            or (_mathtype(ln[i]) and reaches(ln[i - 1], ln[i]))))):
         i -= 1; out.pop()                                # never start inside a number ("0" + ".159"), nor after
                                                          # the base of a script, nor after a sign or bracket set
-                                                         # against it (MathType's "−9.8", "(2×")
+                                                         # against it (MathType's "−9.8", "(2×"), nor after a
+                                                         # prescript ("ₐn_g")
     n = _function_before(ln, i, out)
     if n:                                                # a function name set against it: "sinθ"
         del out[-n:]; i -= n
@@ -710,6 +712,14 @@ def _base_of(a, b):
     """a is the base of script b: on the baseline, touching it"""
     return a["lv"] == 0 and b["lv"] != 0 and not a["c"].isspace() \
         and lines.along(b)[0] - lines.along(a)[1] < TOUCH * b["sz"]
+
+
+def _prescript(ln, i):
+    """ln[i - 1] is a script set against ln[i] as its prescript: before it, touching it, with no base of its own
+    (the refractive index from air to glass, ₐn_g)"""
+    a, b = ln[i - 1], ln[i]
+    return a["lv"] != 0 and b["lv"] == 0 and not a["c"].isspace() and _touch(a, b) and \
+        not (i >= 2 and _base_of(ln[i - 2], a))
 
 
 def _in_number(a, b):
