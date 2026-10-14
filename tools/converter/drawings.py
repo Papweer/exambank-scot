@@ -18,7 +18,7 @@ import hashlib, json, os
 from collections import Counter
 import pymupdf
 from common import pdf_path
-from converter.page import pages
+from converter.page import pages, drawings as shapes
 from converter.store import Store, code_stamp
 
 PAD = 1.0          # pt round the box
@@ -44,7 +44,7 @@ def _page(src, page):
         out = pymupdf.open()
         out.insert_pdf(doc, from_page=page, to_page=page)
         pg = out[0]
-        rects = [d["rect"] for d in pg.get_drawings()]
+        rects = [d["r"] for d in pages(src)[page]["drawings"]]      # (the cache's shapes: the text takes none away)
         pg.add_redact_annot(pg.rect, fill=False)                     # the text, all of it
         pg.apply_redactions(images=pymupdf.PDF_REDACT_IMAGE_NONE, graphics=pymupdf.PDF_REDACT_LINE_ART_NONE,
                             text=pymupdf.PDF_REDACT_TEXT_REMOVE)
@@ -68,7 +68,8 @@ def figure_file(o):
 def drawing(src, page, box, kind, others=(), own=()):
     """the figure's drawing file: (SVG text, check) or, for kind "png", (PNG bytes, check)"""
     if "store" not in _kept:
-        _kept["store"] = Store("figures", code_stamp(__file__) + pymupdf.VersionBind)
+        from converter import page as page_mod
+        _kept["store"] = Store("figures", code_stamp(__file__, page_mod.__file__) + pymupdf.VersionBind)
     path = pdf_path(src)
     digest = lambda rs: hashlib.sha1(json.dumps([list(r) for r in rs]).encode()).hexdigest()
     key = json.dumps([src, os.path.getsize(path), int(os.path.getmtime(path)), page, list(box), kind, digest(others),
@@ -95,20 +96,36 @@ def _key(r):
     return round(float(r[0]), 2), round(float(r[1]), 2), round(float(r[2]), 2), round(float(r[3]), 2)
 
 
+SAME = 0.05       # pt: boxes this close are one (a redaction rewrites the page's numbers a little: 242.025 -> 242.02496)
+
+
+def _distinct(boxes):
+    """the boxes, those within SAME of one already taken left out (a shape drawn twice in one place, a fill under its
+    outline, counts once)"""
+    out, grid = [], {}                                    # (by their corner on a SAME grid: a figure's 74,000)
+    for r in boxes:
+        gx, gy = round(r[0] / SAME), round(r[1] / SAME)
+        near = [o for dx in (-1, 0, 1) for dy in (-1, 0, 1) for o in grid.get((gx + dx, gy + dy), ())]
+        if not any(all(abs(a - c) <= SAME for a, c in zip(r, o)) for o in near):
+            out.append(r)
+            grid.setdefault((gx, gy), []).append(r)
+    return out
+
+
 def _others_off(pg, rects, b, others, own):
-    """other objects' line art taken off the page (_without) -> (how many drawings are left in the box, the file's
-    faults: {"lost": the figure's own drawings taken with them, "kept": their lines left in it}); own: the figure's
-    drawings' boxes, others: theirs, as the page cache keeps them"""
+    """other objects' line art taken off the page (_without) -> (the boxes of the drawings left in the box, _distinct;
+    the file's faults: {"lost": the figure's own drawings taken with them, "kept": their lines left in it}); own: the
+    figure's drawings' boxes, others: theirs, as the page cache keeps them"""
     inside = lambda r: _inside(pymupdf.Rect(r) + (-0.5, -0.5, 0.5, 0.5), b)
     before = [r for r in rects if inside(r)]
     if not others:
-        return len(before), {}
+        return _distinct(before), {}
     _without(pg, others)
-    mid = [d["rect"] for d in pg.get_drawings() if inside(d["rect"])]
+    mid = [d["r"] for d in shapes(pg) if inside(d["r"])]
     was, now = Counter(map(_key, before)), Counter(map(_key, mid))
     lost = sum(max(0, min(n, was[k]) - min(n, now[k])) for k, n in Counter(_key(r) for r in own if inside(r)).items())
     kept = sum(1 for o in others if inside(o) and now[_key(o)])
-    return len(mid), {k: v for k, v in (("lost", lost), ("kept", kept)) if v}
+    return _distinct(mid), {k: v for k, v in (("lost", lost), ("kept", kept)) if v}
 
 
 def png(src, page, box, others=(), own=()):
@@ -116,7 +133,8 @@ def png(src, page, box, others=(), own=()):
     rects, pdf = _page(src, page)
     pg = pymupdf.open("pdf", pdf)[0]
     b = (pymupdf.Rect(box) + (-PAD, -PAD, PAD, PAD)) & pg.rect
-    n, faults = _others_off(pg, rects, b, others, own)
+    kept, faults = _others_off(pg, rects, b, others, own)
+    n = len(kept)
     left = sum(len(sp["chars"]) for blk in pg.get_text("rawdict", flags=pymupdf.TEXTFLAGS_RAWDICT, clip=b)["blocks"]
                if blk.get("type") == 0 for ln in blk["lines"] for sp in ln["spans"])
     pix = pg.get_pixmap(matrix=pymupdf.Matrix(RASTER, RASTER), clip=b, alpha=False)
@@ -139,10 +157,12 @@ def svg(src, page, box, others=(), own=()):
             pg.add_redact_annot(pymupdf.Rect(im["bbox"]), fill=False)
     pg.apply_redactions(images=pymupdf.PDF_REDACT_IMAGE_REMOVE_UNLESS_INVISIBLE,
                         graphics=pymupdf.PDF_REDACT_LINE_ART_REMOVE_IF_COVERED, text=pymupdf.PDF_REDACT_TEXT_NONE)
-    after = sum(1 for d in pg.get_drawings() if _inside(d["rect"] + (-0.5, -0.5, 0.5, 0.5), b))
+    after = _distinct([d["r"] for d in shapes(pg) if _inside(pymupdf.Rect(d["r"]) + (-0.5, -0.5, 0.5, 0.5), b)])
+    same = len(before) == len(after) and len(_distinct(before + after)) == len(before)
     left = sum(len(sp["chars"]) for blk in pg.get_text("rawdict", flags=pymupdf.TEXTFLAGS_RAWDICT)["blocks"]
                if blk.get("type") == 0 for ln in blk["lines"] for sp in ln["spans"])
     pg.set_cropbox(b & pg.mediabox)
     text = pg.get_svg_image(text_as_path=False)
-    check = {"ok": before == after and left == 0 and not faults, "drawings": [before, after], "text": left, **faults}
+    check = {"ok": same and left == 0 and not faults, "drawings": [len(before), len(after)], "text": left,
+             **faults}
     return text, check

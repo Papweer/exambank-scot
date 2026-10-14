@@ -11,7 +11,10 @@ A glyph is a dict: c (the character: Symbol encodings mapped, unnamed glyphs nam
 could name it), f (font name), sz (size), b, i (bold, italic: from the font flags, or a name that says so), col (colour
 as "#rrggbb", None for black), dir ([cos, sin] of its direction), x, y (origin), bb (box), sq (the span's place in the
 content stream), n (the glyph's order on the page).
-A drawing: k ("h" or "v" for a straight horizontal or vertical rule or thin box, "shape" otherwise), r (box), fill,
+A drawing is one shape (a PDF path's subpaths further than SPLIT apart are drawings of their own: a scheme draws a
+leader line in one row and an ellipse in the next as one path), boxed by its own points within its clips (PyMuPDF's
+box of a path leaves out the start of every subpath after the first): k ("h" or "v" for a straight horizontal or
+vertical rule or thin box, "shape" otherwise), r (box), fill,
 stroke (colours or None), w (line width), items (["l", x0, y0, x1, y1], ["re", x0, y0, x1, y1], ["c", 8 numbers],
 ["qu", 8 numbers]), sq, dash (1 when its stroke is dashed).
 A picture: r (box), xref, digest, px ([width, height] in pixels), sq (where it is painted, as glyphs' and drawings'),
@@ -25,13 +28,15 @@ from common import COURSE_DIR, pdf_path
 from converter import names
 from converter.symbols import symbol_char, is_symbol_font, is_unnamed, dingbat_char
 
-VERSION = 9
+VERSION = 11
 CACHE_DIR = os.path.join(COURSE_DIR, "cache", "convert", "pages")
 RULE = 2.5        # a box thinner than this is a rule
 STRAIGHT = 0.6    # a line whose ends differ by less than this in x (or y) is vertical (or horizontal)
 FLAG_ITALIC, FLAG_BOLD = 2, 16
 NEAR_BLACK = 0x40  # InDesign's rich black (#231f20) is black
 DOUBLE = 0.6       # pt: a second copy of a glyph closer than this is a fake bold
+SPLIT = 10.0       # pt: a path's subpaths this far apart are separate drawings
+SPLIT_MAX = 400    # subpaths: a path of more (hatching, a grid) stays one drawing
 
 
 def r2(v):
@@ -129,7 +134,7 @@ def _item(it):
 
 
 def _kind(rect, items):
-    """'h' or 'v' for a straight rule or a thin box, else 'shape'"""
+    """'h' or 'v' for a straight rule or a thin box, else 'shape' (rect: (x0, y0, x1, y1))"""
     for it in items:
         if it[0] == "l":
             if not (abs(it[2] - it[4]) < STRAIGHT or abs(it[1] - it[3]) < STRAIGHT):
@@ -139,52 +144,144 @@ def _kind(rect, items):
                 return "shape"
         else:
             return "shape"
-    return "h" if rect.width >= rect.height else "v"
+    return "h" if rect[2] - rect[0] >= rect[3] - rect[1] else "v"
 
 
-def _shown(d, clips):
-    """some of a drawing lies inside every clip it is drawn under (a clip that hides it all hides it)"""
-    r = pymupdf.Rect(d["rect"]) + (-0.5, -0.5, 0.5, 0.5)        # a straight line's box has no height or width
-    for c in clips:
-        r = r & c
-        if r.is_empty:
-            return False
-    pts = [p for it in d["items"] for p in it[1:] if isinstance(p, pymupdf.Point)]
-    pts += [q for it in d["items"] if it[0] == "re" for q in (it[1].tl, it[1].br)]
-    if not pts or r.contains(pymupdf.Rect(d["rect"])):
+# boxes as (x0, y0, x1, y1) tuples: PyMuPDF's Rect arithmetic costs a hundred times more (a page of 100,000 drawings
+# under a dozen clips each)
+def _meet(a, b):
+    return max(a[0], b[0]), max(a[1], b[1]), min(a[2], b[2]), min(a[3], b[3])
+
+
+def _join(a, b):
+    return min(a[0], b[0]), min(a[1], b[1]), max(a[2], b[2]), max(a[3], b[3])
+
+
+def _empty(r):
+    return r[0] >= r[2] or r[1] >= r[3]
+
+
+def _shown(rect, items, window):
+    """some of a drawing lies inside the window its clips leave (None: no clip; a clip that hides it all hides it)"""
+    if window is None:
         return True
-    grown = r + (-0.5, -0.5, 0.5, 0.5)
-    if any(grown.contains(p) for p in pts):
+    r = _meet((rect[0] - 0.5, rect[1] - 0.5, rect[2] + 0.5, rect[3] + 0.5), window)   # (a straight line's box has
+    if _empty(r):                                                                       # no height or width)
+        return False
+    pts = [p for it in items for p in _ends(it)]
+    if not pts or (r[0] <= rect[0] and r[1] <= rect[1] and rect[2] <= r[2] and rect[3] <= r[3]):
         return True
-    for it in d["items"]:                                     # a line crossing the clip with both ends outside it
+    g = (r[0] - 0.5, r[1] - 0.5, r[2] + 0.5, r[3] + 0.5)
+    inside = lambda x, y: g[0] <= x <= g[2] and g[1] <= y <= g[3]
+    if any(inside(p.x, p.y) for p in pts):
+        return True
+    for it in items:                                          # a line crossing the clip with both ends outside it
         if it[0] == "l":
             a, b = it[1], it[2]
-            for t in (0.25, 0.5, 0.75):
-                if grown.contains(pymupdf.Point(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t)):
-                    return True
+            if any(inside(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t) for t in (0.25, 0.5, 0.75)):
+                return True
     return False
 
 
-def _drawings(page):
+def _ends(it):
+    """the points an item passes through (a curve's ends; its control points only bound it)"""
+    if it[0] == "l":
+        return (it[1], it[2])
+    if it[0] == "c":
+        return (it[1], it[4])
+    if it[0] == "re":
+        return (it[1].tl, it[1].br)
+    if it[0] == "qu":
+        return (it[1].ul, it[1].ur, it[1].ll, it[1].lr)
+    return ()
+
+
+def _subpaths(items):
+    """a path's items in subpaths: a new one starts where an item does not begin at the last one's end, and with every
+    rectangle or quad"""
+    out, last = [], None
+    for it in items:
+        ps = _ends(it)
+        if not ps:
+            continue
+        if it[0] in ("re", "qu") or last is None or abs(ps[0].x - last.x) > 0.01 or abs(ps[0].y - last.y) > 0.01:
+            out.append([])
+        out[-1].append(it)
+        last = it[-1] if it[0] in ("l", "c") else None
+    return out
+
+
+def _box(pts):
+    xs, ys = [p.x for p in pts], [p.y for p in pts]
+    return min(xs), min(ys), max(xs), max(ys)
+
+
+def _parts(d):
+    """a drawing's shapes: its subpaths grouped where they come within SPLIT of each other -> [(items, box)], a box by
+    its points: PyMuPDF's box of the path (a curve's true bounds) within the part's control points, with the part's
+    own ends (the starts PyMuPDF leaves out)"""
+    rect = tuple(d["rect"])
+    subs = _subpaths(d["items"])
+    if len(subs) < 2 or len(subs) > SPLIT_MAX:
+        pts = [p for it in d["items"] for p in _ends(it)]
+        return [(d["items"], _join(rect, _box(pts)) if pts else rect)]
+    boxes = [_box([p for it in sp for p in _ends(it)]) for sp in subs]
+    group = list(range(len(subs)))
+    def find(i):
+        while group[i] != i:
+            group[i] = group[group[i]]
+            i = group[i]
+        return i
+    for i, a in enumerate(boxes):
+        for j in range(i + 1, len(subs)):
+            b = boxes[j]
+            if find(i) != find(j) and a[0] - SPLIT <= b[2] and b[0] <= a[2] + SPLIT and a[1] - SPLIT <= b[3] \
+                    and b[1] <= a[3] + SPLIT:
+                group[find(i)] = find(j)
+    parts = {}
+    for i, sp in enumerate(subs):
+        parts.setdefault(find(i), []).extend(sp)
     out = []
-    stack = []
+    for items in parts.values():
+        ends = _box([p for it in items for p in _ends(it)])
+        ctrl = _join(_box([p for it in items for p in it[1:] if isinstance(p, pymupdf.Point)] or [rect]), ends) \
+            if any(it[0] == "c" for it in items) else ends
+        out.append((items, _join(_meet(rect, ctrl), ends)))
+    return out
+
+
+def drawings(page):
+    """a PyMuPDF page's drawings as the cache keeps them (drawings.py checks a figure's file by the same shapes)"""
+    out = []
+    stack, window = [], None
     shown = []
     for d in page.get_drawings(extended=True):
         lv = d.get("level", 0)                                # a clip or group at level L governs what is drawn
         if d.get("type") in ("clip", "group"):                # below it, until the next one at level L or above
-            stack = (stack + [None] * lv)[:lv] + [pymupdf.Rect(d["scissor"]) if d.get("type") == "clip" else None]
+            stack = (stack + [None] * lv)[:lv] + [tuple(d["scissor"]) if d.get("type") == "clip" else None]
+            window = None
+            for c in stack:
+                if c is not None:
+                    window = c if window is None else _meet(window, c)
             continue
-        stack = stack[:lv]
-        if _shown(d, [c for c in stack if c is not None]):
-            shown.append(d)
-    for d in shown:
+        if len(stack) > lv:
+            stack = stack[:lv]
+            window = None
+            for c in stack:
+                if c is not None:
+                    window = c if window is None else _meet(window, c)
+        for items, r in _parts(d):
+            if _shown(r, items, window):
+                if window is not None and not _empty(_meet(r, window)):
+                    r = _meet(r, window)                      # (what is printed: within its clips)
+                shown.append((d, items, r))
+    for d, items, r in shown:
         fill, stroke = d.get("fill"), d.get("color")
         if fill is not None and hexcol(fill) == "#ffffff" and stroke is None:
             continue                                   # a white box (paints out, adds nothing)
-        items = [_item(it) for it in d["items"]]
-        r = d["rect"]
+        items = [_item(it) for it in items]
         dashed = stroke is not None and (d.get("dashes") or "[]").split("]")[0].strip("[ ")   # ("[ 4.8 1.9 ] 0")
-        out.append({"k": _kind(r, items), "r": [r2(r.x0), r2(r.y0), r2(r.x1), r2(r.y1)],
+        out.append({"k": _kind(r, items), "r": [r2(v) for v in r],
                     "fill": None if fill is None else (hexcol(fill) or "#000000"),
                     "stroke": None if stroke is None else (hexcol(stroke) or "#000000"),
                     "w": r2(d.get("width") or 0), "items": items, "sq": d.get("seqno", 0), **({"dash": 1} if dashed else {})})
@@ -275,7 +372,7 @@ def pages(src):
     out = []
     for page in pymupdf.open(pdf_path(src)):
         out.append({"w": r2(page.rect.width), "h": r2(page.rect.height), "glyphs": _glyphs(page, named),
-                    "drawings": _drawings(page), "pictures": _pictures(page)})
+                    "drawings": drawings(page), "pictures": _pictures(page)})
     out = json.loads(json.dumps(out, ensure_ascii=False))     # (plain lists and dicts throughout, as when read back)
     os.makedirs(folder, exist_ok=True)
     for i, pg in enumerate(out):
