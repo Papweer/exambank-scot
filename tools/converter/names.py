@@ -378,7 +378,7 @@ def traced_glyphs(path):
             if span.get("type") == 3 or span.get("opacity", 1) == 0:
                 continue
             for u, gid, (ox, oy), _bbox in span["chars"]:
-                if u == 32:
+                if u == 32 and gid <= 0:
                     continue
                 fam = fonts.pos_find(pos, ox, oy, chr(u))
                 xref = by_name.get(fam) if fam else None
@@ -396,6 +396,10 @@ def traced_glyphs(path):
                             except Exception:
                                 keys[(xref, gid)] = None
                         k = keys[(xref, gid)]           # (outline with metrics, outline alone)
+                if u == 32:                             # a space with ink is a glyph the PDF calls a space (Word's
+                    if k is None or not k[2]:           # Cambria Math maps every digit of a formula to U+0020: old
+                        continue                        # 2014 scheme Q31 (c)): unnamed, for the table to name
+                    u = 0xFFFD
                 yield page.number, round(ox, 2), round(oy, 2), chr(u), span["font"], k, gname
 
 
@@ -473,9 +477,11 @@ def _get():
 
 
 def names(src):
-    """{(page, x, y): character} for the source's unnamed glyphs that could be named"""
-    out = {}
-    for k, c in _get()["named"].get(src, {}).items():
+    """{(page, x, y): character} for the source's unnamed glyphs: the character each was named, U+FFFD where nothing
+    could name it (so a glyph the PDF calls a space shows as unnamed, and the coverage check reports it)"""
+    t = _get()
+    out = {(p, x, y): "\ufffd" for p, x, y, *_ in t["unresolved"].get(src, [])}
+    for k, c in t["named"].get(src, {}).items():
         p, x, y = k.split(":")
         out[(int(p), float(x), float(y))] = c
     return out
