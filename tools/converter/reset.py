@@ -283,8 +283,9 @@ def _room(o, st, obstacles, at, right, rules=()):
 
 def _line_rooms(o, st, obstacles, at):
     """each printed line's room to what stands beside that line alone (a brace by two lines of a paragraph whose
-    longest line runs on under it) -> [room or None]; the lines' printed ends are the model's in the printed style,
-    scaled to the printed box (an old scheme's Times is narrower than the site's face)"""
+    longest line runs on under it) -> [room or None]; the lines' printed ends are where their words were printed
+    (else the model's in the printed style, scaled to the printed box: an old scheme's Times is narrower than the
+    site's face)"""
     old_style = st.old
     ox, oy = at.get(id(o), (0.0, 0.0))
     b0 = object_box(o)
@@ -294,11 +295,18 @@ def _line_rooms(o, st, obstacles, at):
         return []
     f = min(1.0, (b0[2] - b0[0]) / widest)
     x, out = b0[0] + ox, []
-    for p in placed:
+    printed = {}                                          # each line's printed ends, where its words were kept
+    for x0, x1, *_, k in o.get("_words", []):
+        a, e = printed.get(k, (x0, x1))
+        printed[k] = (min(a, x0), max(e, x1))
+    for k, p in enumerate(placed):
         runs = [r["run"] for r in p["runs"]]
         top = b0[1] + oy + p["baseline"] - layout.first(runs, _own(o, old_style))
         bottom = top + layout.step(runs, _own(o, old_style))
-        start, end = x + p["x"] * f, x + (p["x"] + p["width"]) * f
+        if len(printed) == len(placed):
+            start, end = x + printed[k][0], x + printed[k][1]
+        else:
+            start, end = x + p["x"] * f, x + (p["x"] + p["width"]) * f
         stops = [q[0] for obj, q in obstacles if obj is not o and q[0] >= end - STOP_TOL and q[0] > start + 1.0
                  and q[1] < bottom - 1.0 and top < q[3] - 1.0]
         out.append(min(stops) - x - min(2.0, max(0.0, min(stops) - end)) if stops else None)
@@ -426,7 +434,7 @@ class Setting:
     def note(self, o):
         """a text's printed lines, before it changes"""
         self.tops[id(o)] = _lines_top(o, self.old)
-        self.reach[id(o)] = _extent(o, self.old)
+        self.reach[id(o)] = max((w[1] for w in o.get("_words", [])), default=None) or _extent(o, self.old)
         self.pitch[id(o)] = _step(o, self.old)
 
     def printed_tops(self, t):
