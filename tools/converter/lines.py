@@ -203,41 +203,41 @@ RAISED = (0.15, 0.4)   # em: a decimal point printed as a full stop raised this 
 
 
 def _raised_points(segs):
-    """a full stop set alone on a raised baseline between two digits of a row is that row's decimal point "·" (the
-    Imprint papers raise a full stop instead of using a middle dot)"""
-    moved = set()
+    """a full stop set on a raised baseline between two digits of a row is that row's decimal point "·" (the Imprint
+    papers raise a full stop instead of using a middle dot); a line's points may share that baseline (old 2007 scheme
+    Q23's "0·48 – 0·08"), each taken on its own"""
     for k, sg in enumerate(segs):
-        if len(sg) != 1 or sg[0]["c"] != ".":
+        if not sg or any(g["c"] != "." for g in sg):
             continue
-        d = sg[0]
-        a0, a1 = along(d)
-        for j, other in enumerate(segs):
-            if j == k or tuple(other[0]["dir"]) != tuple(d["dir"]) or len(other) < 2:
-                continue
-            up = baseline(other) - axes(d)[1]
-            if not RAISED[0] * d["sz"] <= up <= RAISED[1] * d["sz"]:
-                continue
-            left = [g for g in other if g["c"].isdigit() and abs(along(g)[1] - a0) <= 0.2 * d["sz"]]
-            right = [g for g in other if g["c"].isdigit() and abs(along(g)[0] - a1) <= 0.2 * d["sz"]]
-            if left and right:                            # (digits against it, 0.2 em off at most): on the row's
+        for d in list(sg):
+            a0, a1 = along(d)
+            for j, other in enumerate(segs):
+                if j == k or len(other) < 2 or tuple(other[0]["dir"]) != tuple(d["dir"]) or all(g["c"] == "." for g in other):
+                    continue
+                up = baseline(other) - axes(d)[1]
+                if not RAISED[0] * d["sz"] <= up <= RAISED[1] * d["sz"]:
+                    continue
+                left = [g for g in other if g["c"].isdigit() and abs(along(g)[1] - a0) <= 0.2 * d["sz"]]
+                right = [g for g in other if g["c"].isdigit() and abs(along(g)[0] - a1) <= 0.2 * d["sz"]]
+                if left and right:                        # (digits against it, 0.2 em off at most): on the row's
                                                           # baseline from now on (lines() can run again)
-                other.append({**d, "c": "·", "raised": True, "y": round(baseline(other), 2) if d["dir"] == [1.0, 0.0] else d["y"]})
-                other.sort(key=lambda g: axes(g)[0])
-                moved.add(k)
-                break
-    return [sg for k, sg in enumerate(segs) if k not in moved]
+                    other.append({**d, "c": "·", "raised": True, "y": round(baseline(other), 2) if d["dir"] == [1.0, 0.0] else d["y"]})
+                    other.sort(key=lambda g: axes(g)[0])
+                    sg.remove(d)
+                    break
+    return [sg for sg in segs if sg]
 
 
 BRACKET_DRIFT = 0.2    # em: a bracket set larger by MathType sits this far off the baseline of what it encloses
 
 
 def _loose_brackets(segs):
-    """a bracket alone on a baseline of its own (MathType sets it larger, a little lower) belongs to the row it stands
-    against"""
+    """brackets alone on a baseline of their own (MathType sets them larger, a little lower) belong to the row they
+    stand against"""
     moved = set()                                         # (both brackets of a pair can stand on that baseline)
     for k, sg in enumerate(segs):
-        if not sg or any(g["c"] not in "()[]{}" for g in sg) or len(sg) > 2:
-            continue
+        if not sg or any(g["c"] not in "()[]{}" for g in sg):   # (each must stand against the row: a line's
+            continue                                              # brackets may share one baseline, four of them)
         def against(b, other):                            # level with the row and within 0.6 em of one of its glyphs
             a0, a1 = along(b)
             return abs(baseline(other) - axes(b)[1]) <= BRACKET_DRIFT * b["sz"] and \
