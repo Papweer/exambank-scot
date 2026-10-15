@@ -64,7 +64,8 @@
 .pr-one { display: grid; grid-template-columns: minmax(0, 1fr) 232px; gap: var(--gap); align-items: start; margin: var(--gap) 0; transition: grid-template-columns .3s ease; }
 .pr-one.wide { grid-template-columns: minmax(0, 1fr) 46%; }   /* (the question moves over for the scheme) */
 /* the answer column: its panels in a column as tall as the screen, the scheme scrolling on its own above the marks */
-.pr-answer { position: sticky; top: calc(var(--sticky-top) + var(--gap)); display: flex; flex-direction: column; gap: var(--gap); max-height: calc(100dvh - var(--sticky-top) - 2 * var(--gap)); transition: top .2s; }
+.pr-answer { position: sticky; top: calc(var(--sticky-top) + 76px); display: flex; flex-direction: column; gap: var(--gap); max-height: calc(100dvh - var(--sticky-top) - 76px - var(--gap)); transition: top .2s; }   /* (under the bar with Previous and Next) */
+.pr-onebar #pr-progress { flex: 1; min-width: 0; margin: 0; }
 .pr-answer .panel-body { display: flex; flex-direction: column; gap: var(--gap); align-items: flex-start; }
 .pr-answer .desk { align-self: stretch; }
 .pr-answer .answer-opts { flex-direction: column; align-self: stretch; gap: 6px; }
@@ -85,15 +86,7 @@
 .pr-num:last-child { border-radius: 0 var(--r-btn) var(--r-btn) 0; }
 .pr-num:hover { position: relative; z-index: 1; border-color: var(--ink-3); }
 .pr-num[data-fill="true"] { position: relative; z-index: 1; background: var(--mark-c); border-color: var(--mark-c); color: var(--mark-on); }
-/* how the marks before yours fill (the Fill option): your mark itself always solid */
-.fill-dividers .pr-num[data-fill="true"] + .pr-num[data-fill="true"] { box-shadow: inset 1.5px 0 0 color-mix(in srgb, var(--surface) 80%, transparent); }
-.fill-tint .pr-num[data-fill="true"]:not([aria-pressed="true"]) { background: color-mix(in srgb, var(--mark-c) 30%, var(--surface)); border-color: color-mix(in srgb, var(--mark-c) 55%, var(--surface)); color: var(--ink); }
-.pr-nums.fill-gaps { gap: 3px; }
-.fill-gaps .pr-num { margin-left: 0; border-radius: 5px; }
-.fill-gaps .pr-num:first-child { border-radius: var(--r-btn) 5px 5px var(--r-btn); }
-.fill-gaps .pr-num:last-child { border-radius: 5px var(--r-btn) var(--r-btn) 5px; }
-.fill-outline .pr-num[data-fill="true"]:not([aria-pressed="true"]) { background: color-mix(in srgb, var(--mark-c) 12%, var(--surface)); color: var(--ink); }
-.fill-outline .pr-num[data-fill="true"] + .pr-num[data-fill="true"] { margin-left: 2px; }
+.pr-num[data-fill="true"] + .pr-num[data-fill="true"] { box-shadow: inset 1.5px 0 0 color-mix(in srgb, var(--surface) 80%, transparent); }   /* (a light line between the marks) */
 .pr-of { min-width: 2.8em; font-weight: 600; font-variant-numeric: tabular-nums; }
 .pr-mark-label { font-weight: 600; }
 .pr-pmarks { align-self: stretch; display: flex; flex-direction: column; gap: 6px; }

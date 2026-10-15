@@ -62,7 +62,10 @@ the converted dataset. This is where to find what that work needs.
   question with parts not marked, and never wider than the page. Round 4f: one at a time, the scheme in its own
   panel scrolling on its own with the marks in a panel under it; marking a paper, a rail of numbered dots at the left
   that follows the question being marked, and the count of parts left and See the results in a bar that stays in
-  view. What is still open is in `options.json` (how the mark bar fills). What the designs need from the bank's metadata is in `docs/metadata_needed.md`. The
+  view. Round 4g: the mark bar solid with a light line between the marks; Previous and Next at the top in a bar
+  that stays in view with the progress (and the arrow keys); Full marks in one go; the next question loaded ahead;
+  the results list with each question's unit, a question's page leading back to where it was opened from. Nothing on
+  Practice is open now (`options.json` is empty). What the designs need from the bank's metadata is in `docs/metadata_needed.md`. The
   pages not yet designed are placeholders.
 - **No variants** (the user, 2026-10-14): the site has no families of near-identical questions (no grouping, versions
   filter or "other versions"); `families.json` and the index's `family` can go from the export when the site is built.

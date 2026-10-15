@@ -283,7 +283,6 @@ body.sheet-open { overflow: hidden; }
 .stepper { display: inline-flex; align-items: center; gap: 6px; font-variant-numeric: tabular-nums; }
 .stepper output { min-width: 22px; text-align: center; font-weight: 600; }
 .stepper .iconbtn { background: var(--fill); }
-.practice-nav { display: flex; justify-content: space-between; gap: 8px; }
 .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--gap); margin-bottom: var(--gap-lg); }
 .stat { display: flex; flex-direction: column; gap: 2px; }
 .stat-label { font-size: .86em; font-weight: 600; color: var(--ink-2); }

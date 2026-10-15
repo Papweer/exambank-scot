@@ -45,7 +45,7 @@ const state = {
   course: { level: "higher", subject: "Physics" }, starred: new Set(["higher|Physics", "n5|Physics"]), cpLevel: null, cpStarEdit: false,
   popAnchor: null, libTab: "papers",
   optsW: 340,
-  zoom: 1, tab: "question",
+  zoom: 1, tab: "question", back: null,                    // back: where a question's page was opened from
   basket: ["modern_2026_p1_q20", "modern_2026_p1_q19", "modern_2025_p1_q20", "modern_2024_p1_q2", "modern_2026_p2_q13", "modern_2024_p2_q11"],
   selected: 0,
 };
@@ -280,9 +280,9 @@ function shell() {
 }
 
 // ---------- page parts ----------
-function pagehead(title, sub, actions = "", { crumb = null, titleHtml = null } = {}) {
+function pagehead(title, sub, actions = "", { crumb = null, titleHtml = null } = {}) {   // crumb: [page, label] or [null, label, its attributes]
   return `<header class="pagehead">
-    ${crumb ? `<a class="crumb" href="#" data-go="${crumb[0]}">${icon("left")}<span>${esc(crumb[1])}</span></a>` : ""}
+    ${crumb ? `<a class="crumb" href="#" ${crumb[2] || `data-go="${crumb[0]}"`}>${icon("left")}<span>${esc(crumb[1])}</span></a>` : ""}
     <div class="ph-text">${titleHtml || `<h1 class="ph-title">${esc(title)}</h1>`}${sub ? `<p class="ph-sub">${sub}</p>` : ""}</div>
     <div class="ph-actions">${actions}</div></header>`;
 }
@@ -313,7 +313,7 @@ function renderQuestion(main, id) {
   const partsBody = `<table class="dtable"><thead><tr><th>Part</th><th>Topic</th><th class="num">Marks</th></tr></thead><tbody>
       ${parts.map(p => `<tr><td>${label(p.label)}</td><td>${esc(shortTopic(p.meta?.topic || "") || "—")}</td><td class="num">${p.marks}</td></tr>`).join("")}</tbody>
       <tfoot><tr><td colspan="2">Total</td><td class="num">${q.marks}</td></tr></tfoot></table>`;
-  main.innerHTML = `${pagehead(longLabel(e), `${esc(T.units[e.unit])} · ${esc(topicName(e.topics[0]))}`, actions, { crumb: ["browse", "Browse"] })}
+  main.innerHTML = `${pagehead(longLabel(e), `${esc(T.units[e.unit])} · ${esc(topicName(e.topics[0]))}`, actions, { crumb: state.back ? [null, state.back, 'data-act="back"'] : ["browse", "Browse"] })}
     <div class="layout side-right">
       <section class="qmain">
         <div class="qbar">${tabs([["question", "Question"], ["scheme", q.type === "mcq" ? "Answer" : "Marking scheme"]], tab, "tab")}
@@ -608,6 +608,9 @@ document.addEventListener("click", ev => {
   if (!t || t.disabled) return;
   if (t.tagName === "A") ev.preventDefault();
   const d = t.dataset;
+  if (d.go === "question" && state.page !== "question")  // (its back link returns to the page it was opened from)
+    state.back = { browse: "Browse", build: "Paper builder", papers: "Saved papers", mine: "My questions", library: "My library", kit: "Kit" }[state.page]
+      || (state.page === "practice" ? (state.arg === "results" ? "Results" : "Practice") : null);
   if (d.go) return go(d.go, d.arg);
   if (d.add) return toggleBasket(d.add);
   switch (d.act) {
@@ -623,6 +626,7 @@ document.addEventListener("click", ev => {
       return;
     }
     case "kit": return go(state.page === "kit" ? "browse" : "kit");
+    case "back": return history.back();
     case "theme": return cycleTheme();
     case "tab": state.tab = d.v; return render();
     case "lib-tab": state.libTab = d.v; return render();
