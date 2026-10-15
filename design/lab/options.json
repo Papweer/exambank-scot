@@ -1,29 +1,21 @@
 {
  "title": "Practice options",
  "axes": [
-  {"id": "setuplay", "name": "Setup: layout", "hint": "The page Practice opens on, centred.",
+  {"id": "markstyle", "name": "Marks: the buttons", "hint": "A button for each mark, coloured by the mark. Most are dots, from the one you liked.",
    "choices": [
-    {"id": "center2", "name": "Two columns", "desc": "What on the left; how and Start in a narrower column at the side."},
-    {"id": "split", "name": "Side by side", "desc": "What and how in two equal columns, Start in a bar under both."},
-    {"id": "three", "name": "Three columns", "desc": "The topics, the other filters, then how and Start: wider, shorter columns."},
-    {"id": "center1", "name": "One column", "desc": "Narrow and centred: what, then how, Start in a bar along the bottom."}
-   ]},
-  {"id": "markstyle", "name": "Marks: the buttons", "hint": "A button for each mark, drawn a few ways.",
-   "choices": [
-    {"id": "buttons", "name": "Separate buttons", "desc": "0, 1, 2… as squares (as now)."},
-    {"id": "joined", "name": "One joined bar", "desc": "The numbers in one segmented bar."},
     {"id": "pips", "name": "A dot per mark", "desc": "Dots that fill up to your mark, 0 beside them, the mark after."},
+    {"id": "ticks", "name": "A tick per mark", "desc": "Circles that fill with a tick, as a marker ticks a script; a cross for none."},
+    {"id": "numbered", "name": "Numbered dots", "desc": "A dot for each number from 0, filled up to your mark."},
+    {"id": "track", "name": "Dots on a line", "desc": "Dots from 0 on a line that fills up to your mark, like a slider in steps."},
+    {"id": "capsule", "name": "Dots in a capsule", "desc": "0, the dots and the mark together in a rounded box that takes the mark's colour."},
+    {"id": "buttons", "name": "Separate buttons", "desc": "0, 1, 2… as squares."},
+    {"id": "joined", "name": "One joined bar", "desc": "The numbers in one segmented bar."},
     {"id": "fill", "name": "A bar that fills", "desc": "A step per mark that fills from the left, 0 beside it."}
-   ]},
-  {"id": "markcolour", "name": "Marks: colour", "hint": "The colour of a mark once given.",
-   "choices": [
-    {"id": "accent", "name": "The site's colour", "desc": "The same colour whatever the mark."},
-    {"id": "score", "name": "By the mark", "desc": "Green for full marks, amber for some, red for none."}
    ]}
  ],
  "presets": [
-  {"id": "k1", "name": "As now", "desc": "Two columns, separate buttons.", "values": {"setuplay": "center2", "markstyle": "buttons", "markcolour": "accent"}},
-  {"id": "k2", "name": "Joined, coloured", "desc": "Side by side, a joined bar coloured by the mark.", "values": {"setuplay": "split", "markstyle": "joined", "markcolour": "score"}},
-  {"id": "k3", "name": "Dots", "desc": "Three columns, a dot per mark, coloured.", "values": {"setuplay": "three", "markstyle": "pips", "markcolour": "score"}}
+  {"id": "d1", "name": "Dots", "desc": "A dot per mark (as now).", "values": {"markstyle": "pips"}},
+  {"id": "d2", "name": "Ticks", "desc": "A tick per mark.", "values": {"markstyle": "ticks"}},
+  {"id": "d3", "name": "Line", "desc": "Dots on a line.", "values": {"markstyle": "track"}}
  ]
 }

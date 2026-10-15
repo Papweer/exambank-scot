@@ -2,28 +2,17 @@
    marking instructions, the results, the data and relationships sheets beside the questions. */
 :root { --pr-sheet-w: clamp(340px, 34vw, 540px); }        /* the sheets panel */
 
-/* ---------- the setup: centred, in the layout the Setup option sets ---------- */
-.pr-wrap { margin-inline: auto; }
-.pr-wrap.lay-center2, .pr-wrap.lay-split { max-width: 1120px; }
-.pr-wrap.lay-center1 { max-width: 760px; }
-.pr-wrap.lay-three { max-width: 1440px; }
+/* ---------- the setup: what and how side by side, centred, Start in a bar under both ---------- */
+.pr-wrap { max-width: 1120px; margin-inline: auto; }
 .pr-continue .btn { margin-left: auto; }
-.pr-setup { display: grid; gap: var(--gap); align-items: start; }
-.lay-center2 .pr-setup { grid-template-columns: minmax(0, 1fr) minmax(300px, 360px); }
-.lay-split .pr-setup { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.lay-three .pr-setup { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) minmax(300px, 360px); }
-.lay-three .span2 { grid-column: span 2; }
-.lay-center1 .pr-setup { grid-template-columns: minmax(0, 1fr); }
+.pr-setup { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap); align-items: start; }
 .pr-col { display: flex; flex-direction: column; gap: var(--gap); min-width: 0; }
-.pr-side { position: sticky; top: calc(var(--sticky-top) + var(--gap)); max-height: calc(100dvh - var(--sticky-top) - 2 * var(--gap)); overflow-y: auto; transition: top .2s; }
 .pr-startrow { grid-column: 1 / -1; }
-.lay-center1 .pr-startrow { position: sticky; bottom: calc(12px + var(--bottom-h, 0px)); z-index: 5; }
-.lay-center1 .pr-start { box-shadow: var(--shadow-pop); }
 .pr-setup .panel-body { display: flex; flex-direction: column; gap: 16px; }
 .pr-setup .fgroup-title { margin-bottom: 8px; }
 .pr-what-rest { display: flex; flex-direction: column; gap: 16px; }
 .pr-modes { display: grid; gap: 8px; }
-.lay-split .pr-modes, .lay-center1 .pr-modes { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+.pr-modes { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
 .pr-modecard { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 2px 10px; padding: 12px 14px; border: 1.5px solid var(--line-2); border-radius: var(--r-panel);
                background: var(--surface); color: var(--ink); text-align: left; cursor: pointer; --icon: 20px; }
 .pr-modecard span { grid-column: 2; color: var(--ink-2); font-size: .92em; line-height: 1.35; }
@@ -31,10 +20,13 @@
 .pr-modecard[aria-checked="true"] { border-color: var(--primary); box-shadow: inset 0 0 0 1px var(--primary); }
 .pr-modecard[aria-checked="true"] .icon { color: var(--primary); }
 .pr-custom { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+.pr-custom .tabs { align-self: flex-start; }
 .pr-cfield { display: flex; align-items: center; gap: 8px; }
 .pr-cfield > span:first-child { min-width: 104px; }
-.pr-cfield .field { width: 84px; }
-.pr-cfield input { text-align: right; font-variant-numeric: tabular-nums; }
+.pr-cstep { display: inline-flex; align-items: center; gap: 4px; }
+.pr-cstep .iconbtn { width: var(--ctl-sm); height: var(--ctl-sm); background: var(--fill); }
+.pr-cstep .field { width: 64px; }
+.pr-cfield input { text-align: center; font-variant-numeric: tabular-nums; }
 .pr-custom .chip { align-self: flex-start; }
 .pr-start { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--r-panel); background: var(--surface); }
 .pr-sum { margin: 0; }
@@ -43,6 +35,8 @@
 .pr-start-actions .btn.primary { flex: 1; }
 .pr-startrow .pr-start-actions { width: auto; margin-left: auto; }
 .pr-startrow .pr-start-actions .btn.primary { flex: none; min-width: 160px; }
+.pr-left { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; background: var(--fill); color: var(--ink-2); font-weight: 600; white-space: nowrap; --icon: 14px; }
+.pr-left[data-done="true"] { color: var(--ok); }
 .pr-src .chips { gap: 4px; }
 
 /* ---------- one at a time: the answer beside the question, narrow until a marking scheme shows ---------- */
@@ -70,35 +64,65 @@
 .pr-answer .answer-opts { flex-direction: column; align-self: stretch; gap: 6px; }
 .pr-answer .answer-opt { width: 100%; height: calc(var(--ctl) + 4px); }
 @media (prefers-reduced-motion: reduce) { .pr-one { transition: none; } }
-/* marks, part by part: a button for each, drawn as the Marks options set, coloured by the mark when toned */
+/* marks, part by part: a button for each, coloured by the mark, drawn as the Marks option sets */
 .pr-nums { --mark-c: var(--primary); --mark-on: var(--on-primary); display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
-.pr-nums.toned[data-tone="ok"] { --mark-c: var(--ok); --mark-on: var(--surface); }
-.pr-nums.toned[data-tone="warn"] { --mark-c: var(--warn); --mark-on: var(--surface); }
-.pr-nums.toned[data-tone="bad"] { --mark-c: var(--bad); --mark-on: var(--surface); }
+.pr-nums[data-tone="ok"] { --mark-c: var(--ok); --mark-on: var(--surface); }
+.pr-nums[data-tone="warn"] { --mark-c: var(--warn); --mark-on: var(--surface); }
+.pr-nums[data-tone="bad"] { --mark-c: var(--bad); --mark-on: var(--surface); }
+.pr-nums button { cursor: pointer; transition: background-color .12s, border-color .12s, transform .12s; }
+.pr-of { min-width: 2.8em; font-weight: 600; font-variant-numeric: tabular-nums; }
+.pr-nums[data-tone]:not([data-tone="none"]) .pr-of { color: var(--mark-c); }
+/* numbers: separate buttons, or one joined bar */
 .pr-num { min-width: var(--ctl-sm); height: var(--ctl-sm); padding: 0 6px; border: 1px solid var(--line-2); border-radius: var(--r-btn); background: var(--surface); color: var(--ink);
-          font-weight: 600; font-variant-numeric: tabular-nums; cursor: pointer; }
+          font-weight: 600; font-variant-numeric: tabular-nums; }
 .pr-num:hover { border-color: var(--ink-3); }
 .pr-num[aria-pressed="true"] { background: var(--mark-c); border-color: var(--mark-c); color: var(--mark-on); }
-.pr-nums.joined { flex-wrap: nowrap; gap: 0; }                                   /* one joined bar */
+.pr-nums.joined { flex-wrap: nowrap; gap: 0; }
 .pr-nums.joined .pr-num { min-width: calc(var(--ctl-sm) + 4px); margin-left: -1px; border-radius: 0; }
 .pr-nums.joined .pr-num:first-child { margin-left: 0; border-radius: var(--r-btn) 0 0 var(--r-btn); }
 .pr-nums.joined .pr-num:last-child { border-radius: 0 var(--r-btn) var(--r-btn) 0; }
 .pr-nums.joined .pr-num[aria-pressed="true"] { position: relative; z-index: 1; }
-.pr-zero { width: var(--ctl-sm); height: var(--ctl-sm); padding: 0; border: 1px solid var(--line-2); border-radius: 50%; background: var(--surface); color: var(--ink-2);
-           font-size: .86em; font-weight: 600; cursor: pointer; }
+/* dots: the zero beside them; filled up to your mark */
+.pr-zero { display: grid; place-items: center; width: var(--ctl-sm); height: var(--ctl-sm); padding: 0; border: 1px solid var(--line-2); border-radius: 50%; background: var(--surface);
+           color: var(--ink-2); font-size: .86em; font-weight: 600; --icon: 14px; }
+.pr-zero:hover { border-color: var(--ink-3); }
 .pr-zero[aria-pressed="true"] { background: var(--mark-c); border-color: var(--mark-c); color: var(--mark-on); }
-.pr-pips { display: inline-flex; gap: 6px; }                                     /* a dot per mark */
-.pr-pip { width: 22px; height: 22px; padding: 0; border: 2px solid var(--line-2); border-radius: 50%; background: transparent; cursor: pointer; transition: background-color .12s, border-color .12s; }
-.pr-pip:hover { border-color: var(--mark-c); }
-.pr-pip[aria-pressed="true"] { background: var(--mark-c); border-color: var(--mark-c); }
-.pr-fill { display: inline-flex; gap: 3px; width: calc(var(--marks) * 34px); min-width: 64px; max-width: 240px; }   /* a bar that fills */
-.pr-fseg { flex: 1; height: var(--ctl-sm); padding: 0; border: 1px solid var(--line-2); background: var(--surface); cursor: pointer; transition: background-color .12s, border-color .12s; }
+.pr-dots { display: inline-flex; gap: 6px; }
+.pr-dot { display: grid; place-items: center; width: 22px; height: 22px; padding: 0; border: 2px solid var(--line-2); border-radius: 50%; background: transparent; color: var(--mark-on); --icon: 13px; }
+.pr-dot:hover { border-color: var(--mark-c); transform: scale(1.1); }
+.pr-dot[aria-pressed="true"] { background: var(--mark-c); border-color: var(--mark-c); }
+.pr-dot.cur { box-shadow: 0 0 0 2px var(--page), 0 0 0 3.5px var(--mark-c); }
+/* a tick per mark, as a marker ticks a script; a cross for none */
+.pr-tick { width: 26px; height: 26px; }
+.pr-tick .icon, .pr-cross .icon { stroke-width: 3; }
+.pr-tick .icon { opacity: 0; }
+.pr-tick:hover .icon { opacity: .35; color: var(--ink-2); }
+.pr-tick[aria-pressed="true"] .icon { opacity: 1; color: var(--mark-on); }
+/* numbered dots, 0 first */
+.pr-ndot { width: 28px; height: 28px; border-width: 1.5px; color: var(--ink-2); font-size: .86em; font-weight: 600; font-variant-numeric: tabular-nums; }
+.pr-ndot[aria-pressed="true"] { color: var(--mark-on); }
+/* dots on a line from 0, the line filled up to your mark */
+.pr-track { position: relative; display: inline-flex; align-items: center; justify-content: space-between; width: calc(var(--marks) * 38px + 20px); min-width: 80px; max-width: 300px; height: 28px; }
+.pr-track::before, .pr-track::after { content: ""; position: absolute; left: 10px; top: 50%; height: 4px; margin-top: -2px; border-radius: 2px; }
+.pr-track::before { right: 10px; background: var(--fill-2); }
+.pr-track::after { width: calc((100% - 20px) * var(--frac)); background: var(--mark-c); transition: width .15s; }
+.pr-tdot { position: relative; z-index: 1; width: 20px; height: 20px; padding: 0; border: 2px solid var(--line-2); border-radius: 50%; background: var(--surface); }
+.pr-tdot::before { content: ""; position: absolute; inset: -6px; }    /* (a larger target) */
+.pr-tdot:hover { border-color: var(--mark-c); }
+.pr-tdot[aria-pressed="true"] { background: var(--mark-c); border-color: var(--mark-c); }
+.pr-tdot.cur { transform: scale(1.25); box-shadow: 0 0 0 2px var(--surface); }
+/* dots in a capsule, with the mark */
+.pr-capsule { display: inline-flex; align-items: center; gap: 10px; padding: 3px 12px 3px 3px; border: 1.5px solid transparent; border-radius: 999px; background: var(--fill); }
+.pr-nums[data-tone]:not([data-tone="none"]) .pr-capsule { border-color: var(--mark-c); background: color-mix(in srgb, var(--mark-c) 10%, transparent); }
+.pr-capsule .pr-zero { border-color: transparent; }
+/* a bar that fills */
+.pr-fill { display: inline-flex; gap: 3px; width: calc(var(--marks) * 34px); min-width: 64px; max-width: 240px; }
+.pr-fseg { flex: 1; height: var(--ctl-sm); padding: 0; border: 1px solid var(--line-2); background: var(--surface); }
 .pr-fseg:first-child { border-radius: var(--r-btn) 0 0 var(--r-btn); }
 .pr-fseg:last-child { border-radius: 0 var(--r-btn) var(--r-btn) 0; }
 .pr-fseg:only-child { border-radius: var(--r-btn); }
 .pr-fseg:hover { border-color: var(--mark-c); }
 .pr-fseg[aria-pressed="true"] { background: var(--mark-c); border-color: var(--mark-c); }
-.pr-of { min-width: 2.8em; font-weight: 600; font-variant-numeric: tabular-nums; }
 .pr-mark-label { font-weight: 600; }
 .pr-pmarks { align-self: stretch; display: flex; flex-direction: column; gap: 6px; }
 .pr-pmarks .fgroup-title { margin: 0; }
@@ -124,7 +148,7 @@
 .pr-mc .pr-mark-label { font-size: .86em; color: var(--ink-2); }
 .pr-mc .answer-opts { flex-direction: column; gap: 6px; }
 .pr-mc .answer-opt { width: var(--ctl); height: var(--ctl); }
-.pr-paperend { display: flex; justify-content: flex-end; margin-top: var(--gap-lg); }
+.pr-paperend { display: flex; align-items: center; justify-content: flex-end; gap: 12px; margin-top: var(--gap-lg); }
 
 /* ---------- marking a paper: the marking instructions as printed, each part's mark and question beside its row ---------- */
 .pr-lead { max-width: 76ch; margin: 0 0 var(--gap); }
@@ -195,10 +219,9 @@
   .pr-sheets-open .pr-timer { right: calc(var(--opts-space, 0px) + var(--pr-sheet-w) + 24px); }
 }
 @container app (max-width: 1023px) {
-  .pr-wrap .pr-setup { grid-template-columns: minmax(0, 1fr); }
-  .lay-three .span2 { grid-column: auto; }
-  .pr-side { position: static; max-height: none; overflow: visible; }
-  .pr-start { position: sticky; bottom: calc(12px + var(--bottom-h, 0px)); z-index: 5; box-shadow: var(--shadow-pop); }
+  .pr-setup { grid-template-columns: minmax(0, 1fr); }
+  .pr-startrow { position: sticky; bottom: calc(12px + var(--bottom-h, 0px)); z-index: 5; }
+  .pr-start { box-shadow: var(--shadow-pop); }
   .pr-one, .pr-one.wide { grid-template-columns: minmax(0, 1fr); }
   .pr-answer { position: static; max-height: none; overflow: visible; }
   .pr-answer .answer-opts { flex-direction: row; align-self: auto; }

@@ -55,8 +55,10 @@ the converted dataset. This is where to find what that work needs.
   starting with where marks were lost. Round 4c: timers at exam pace, +25% or −20%; a custom number of
   multiple-choice and written marks; a QR code with each shared link; the sheet buttons in the paper's bar that stays
   in view; the progress bar a step per question, skipped ones striped; fewer explanatory lines. The practice record
-  (each question's last try) is kept in the browser. What is still open is in `options.json` (the setup's layout,
-  the mark buttons' look). What the designs need from the bank's metadata is in `docs/metadata_needed.md`. The
+  (each question's last try) is kept in the browser. Round 4d: the setup side by side and centred; marks coloured by
+  the mark; a custom set by questions or by marks; the site's own steppers (no browser arrows on number boxes); how
+  many parts are left beside See the results; shared links 3 characters a question. British English throughout.
+  What is still open is in `options.json` (the mark buttons' look, mostly dots). What the designs need from the bank's metadata is in `docs/metadata_needed.md`. The
   pages not yet designed are placeholders.
 - **No variants** (the user, 2026-10-14): the site has no families of near-identical questions (no grouping, versions
   filter or "other versions"); `families.json` and the index's `family` can go from the export when the site is built.
