@@ -491,8 +491,7 @@ document.addEventListener("click", ev => {
     case "b-none": B.picked.clear(); B.anchor = null; refreshPicks(); return picksDone();
     case "b-bulk-add": {
       const add = [...B.picked].filter(id => !state.basket.includes(id));
-      for (const id of add) state.basket = bdInsert(id);
-      B.picked.clear(); setActiveNav(); bdAddingRefresh();
+      state.basket.push(...add); B.picked.clear(); setActiveNav(); bdAddingRefresh();
       for (const b of $$(".paper-count")) { b.classList.remove("pulse"); void b.offsetWidth; b.classList.add("pulse"); }
       toast(`Added ${plural(add.length, "question")} to the paper`);
       return updateResults();

@@ -1,4 +1,4 @@
-/* The paper builder (round 5: steps 1–5 decided; round 5f options on all of it). Its classes start bd- (never the
+/* The paper builder (round 5: steps 1–5 and the round 5f options decided). Its classes start bd- (never the
    renderer's names). The pages are drawn in pt (1 px = 1 pt) and zoomed as a whole (bdFit); the tools
    over them are at the screen's size. */
 .bd { --bd-side: 250px; --bd-lay: 290px; }
@@ -69,7 +69,6 @@ body.bd-dragging, body.bd-dragging * { cursor: grabbing !important; }
 .bd-setrow { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: var(--ctl-sm); }
 .bd-setnote { color: var(--ink-2); font-size: .88em; }
 .bd-link { padding: 0; border: 0; background: none; color: var(--ink); font: inherit; font-weight: 500; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
-.bd-subfield { width: 100%; margin-bottom: 4px; }
 
 /* ---------- the pages ---------- */
 .bd-canvas { position: relative; display: flex; flex-direction: column; gap: 16px; min-width: 0; min-height: 70vh; padding: 14px; background: var(--desk); border-radius: var(--r-panel); }
@@ -105,7 +104,6 @@ body.bd-dragging, body.bd-dragging * { cursor: grabbing !important; }
 .bd-cover { position: absolute; inset: 64px 54px 80px; display: flex; flex-direction: column; gap: 12px; }
 .bd-cv-course { font-size: 22px; font-weight: bold; }
 .bd-cv-title { font-size: 16px; }
-.bd-cv-sub { font-size: 12px; }
 .bd-cv-paper { font-size: 12px; }
 .bd-cv-meta { font-size: 11px; line-height: 1.5; }
 .bd-cv-ph, .bd-gridph { display: grid; place-items: center; border: 1.5px dashed #b9bdc4; border-radius: 6px; color: #7a8088; font: 12px var(--font); }
@@ -174,7 +172,7 @@ body.bd-resizing, body.bd-resizing * { cursor: ns-resize !important; user-select
   .bd-float .btn:not(.primary) { width: var(--ctl); padding: 0; }
 }
 
-/* ---------- choosing parts, in a window: a list, or the question drawn with ticks ---------- */
+/* ---------- choosing parts, in a window ---------- */
 .bd-pwin { width: min(560px, 100%); }
 .bd-plist { display: flex; flex-direction: column; gap: 2px; max-height: 60vh; overflow-y: auto; }
 .bd-prow { padding: 6px 4px; border-radius: 6px; }
@@ -184,68 +182,25 @@ body.bd-resizing, body.bd-resizing * { cursor: ns-resize !important; user-select
 .bd-pneed { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; margin: 0 0 8px 32px; padding: 8px 10px; border-radius: var(--r-input); background: var(--fill); font-size: .9em; }
 .bd-pneed textarea, .bd-givenpop textarea { width: 100%; padding: 6px 8px; border: 1px solid var(--line-2); border-radius: var(--r-input); background: var(--surface); color: var(--ink); font: inherit; resize: vertical; }
 .bd-ptotal { margin-right: auto; color: var(--ink-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.bd-pwin.drawn { width: min(780px, 100%); }
-.bd-pwin.drawn .bd-plist { max-height: 64vh; padding: 10px 10px 10px 4px; border-radius: var(--r-input); background: var(--desk); }
-.bd-pdrow { display: flex; align-items: flex-start; gap: 10px; }
-.bd-pdtick { flex: none; width: 26px; padding-top: 2px; }
-.bd-pdpiece { flex: none; padding: 4px; background: #fff; color: #000; border-radius: 2px; filter: var(--paper-filter); }
-.bd-pdrow + .bd-pdrow .bd-pdpiece { border-top: 1px solid #f0f0f0; }
-.bd-pdrow.off .bd-pdpiece { opacity: .3; }
-.bd-pwin.drawn .bd-pneed { margin: 4px 0 8px 36px; }
 .bd-ctext small { color: var(--ink-2); font-weight: 500; }
 .bd-givenpop { width: 330px; max-width: 100%; }
 .bd-givenpop .dim { font-size: .88em; }
 
-/* ---------- adding questions: where its button is (addbtn), Browse's bar (addbar) ---------- */
+/* ---------- Browse's bar back to the paper while adding ---------- */
 .b-adding { display: flex; align-items: center; gap: 10px; margin-bottom: var(--gap-lg); padding: 7px 7px 7px 14px; border-radius: var(--r-panel); background: var(--tint); }
 .b-adding > span { flex: 1; min-width: 0; }
 .b-adding .icon { color: var(--ink-2); }
-.b-adding.foot { position: fixed; left: calc((100vw - var(--opts-space, 0px)) / 2); bottom: calc(16px + var(--bottom-h, 0px)); z-index: 45; transform: translateX(-50%);
-                 width: min(640px, calc(100vw - var(--opts-space, 0px) - 32px)); margin: 0; border: 1px solid var(--line); background: var(--surface); box-shadow: var(--shadow-pop); }
-body:has(.b-adding.foot) .toasts { bottom: calc(80px + var(--bottom-h, 0px)); }
-.bd-addrow { position: sticky; bottom: 0; z-index: 1; display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; min-height: var(--ctl); margin-top: 10px;
-             border: 1.5px dashed var(--line-2); border-radius: var(--r-input); background: var(--tint); color: var(--ink); font: inherit; font-weight: 500; cursor: pointer;
-             box-shadow: 0 -8px 8px var(--tint); }
-.bd-addrow:hover { border-color: var(--ink-3); background: color-mix(in srgb, var(--ink) 4%, var(--tint)); }
-.bd-fab { position: fixed; right: calc(var(--opts-space, 0px) + 24px); bottom: calc(76px + var(--bottom-h, 0px)); z-index: 30; display: inline-flex; align-items: center; gap: 8px;
-          height: 48px; padding: 0 20px 0 16px; border: 0; border-radius: 24px; background: var(--primary); color: var(--on-primary); font: inherit; font-weight: 600;
-          box-shadow: var(--shadow-pop); cursor: pointer; --icon: 20px; }
-.bd-fab:hover { background: color-mix(in srgb, var(--primary) 86%, var(--page)); }
-.bd[data-ftools="top"] .bd-fab { bottom: calc(24px + var(--bottom-h, 0px)); }
 
-/* ---------- round 5f options ---------- */
-/* the floating tools (ftools): at the foot's centre, at its right, or at the top of the pages */
-.bd[data-ftools="right"] .bd-float { align-self: flex-end; }
-.bd[data-ftools="top"] .bd-float { order: -1; top: calc(var(--sticky-top) + 8px); bottom: auto; }
-/* a row's preview on hover (chover) */
-.bd-rowpv { position: fixed; z-index: 35; width: 420px; max-height: 62vh; overflow: hidden; padding: 8px; border: 1px solid var(--line); border-radius: var(--r-panel);
+/* a row's preview, beside the contents (as wide as the question drawn) */
+.bd-rowpv { position: fixed; z-index: 35; max-width: calc(100vw - 24px); max-height: 62vh; overflow: hidden; padding: 8px; border: 1px solid var(--line); border-radius: var(--r-panel);
             background: var(--desk); box-shadow: var(--shadow-pop); pointer-events: none; }
-/* the marks breakdown (bal): bars for each row, or short lines */
-.bd-brow.bar { grid-template-rows: auto 6px; row-gap: 2px; padding-bottom: 4px; }
-.bd-brow.bar > i { grid-column: 1 / -1; height: 6px; border-radius: 3px; background: var(--ink-3); opacity: .55; }
-.bd-bunit .bd-brow.bar > i { background: var(--unit); opacity: 1; }
-.bd-bunit .bd-brow.sub.bar > i { opacity: .5; }
-.bd-bshort { display: flex; flex-wrap: wrap; gap: 4px 12px; padding: 4px 0; color: var(--ink-2); font-size: .92em; }
-.bd-bshort + .bd-bshort { border-top: 1px solid var(--line); }
-.bd-bshort span { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
-.bd-bshort b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
-.bd-bshort .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--unit); }
-/* a pointed-at question (hovl): a dashed outline, a light tint, or a bar in the margin */
-.bd[data-hovl="tint"] .bd-hov { border: 0; background: rgba(47, 111, 237, .06); }
-.bd[data-hovl="margin"] .bd-hov { border: 0; }
-.bd[data-hovl="margin"] .bd-hov::before { content: ""; position: absolute; left: -6px; top: 0; bottom: 0; width: 3px; border-radius: 2px; background: var(--focus); }
-/* page breaks set by hand (brkmark): a dashed line, a mark in the margin, or nothing */
-.bd-brkmark .icon { display: none; }
-.bd[data-brk="margin"] .bd-brkmark { left: 8px; right: auto; width: 20px; border: 0; }
-.bd[data-brk="margin"] .bd-brkmark span { display: none; }
-.bd[data-brk="margin"] .bd-brkmark .icon { display: block; position: absolute; top: -9px; left: 0; width: 18px; height: 18px; color: #2f6fed; }
-.bd[data-brk="none"] .bd-brkmark { display: none; }
-/* a stated result (gshow): as printed, or marked on screen */
-.bd[data-gshow="marked"] .bd-given { background: rgba(255, 196, 0, .2); box-shadow: 0 0 0 3px rgba(255, 196, 0, .2); }
-.bd[data-gshow="marked"] .bd-givenblock::before { content: "stated"; position: absolute; left: -32px; top: 2px; color: #a06a00; font: 600 7px/1 var(--font); text-transform: uppercase; letter-spacing: .04em; }
-/* the subtitle and the time under the title (details) */
-.bd-hdetails { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; margin-top: 2px; }
-.bd-hsub { flex: 1 1 240px; min-width: 0; max-width: 420px; padding: 2px 0; border: 0; border-bottom: 1px dashed var(--line-2); background: transparent; color: var(--ink); font: inherit; outline: none; }
-.bd-hsub:focus { border-bottom-color: var(--focus); }
-.bd-htime { display: inline-flex; align-items: center; gap: 8px; color: var(--ink-2); }
-.bd-htime .stepper output { color: var(--ink); }
+
+/* a stated result, marked on screen (printed plain) */
+.bd-givenblock .bd-given { background: rgba(255, 196, 0, .2); box-shadow: 0 0 0 3px rgba(255, 196, 0, .2); }
+.bd-givenblock::before { content: "stated"; position: absolute; left: -32px; top: 2px; color: #a06a00; font: 600 7px/1 var(--font); text-transform: uppercase; letter-spacing: .04em; }
+
+/* the paper's summary, Export and ⋯, above the layout settings */
+.bd-paper .panel-body { display: flex; flex-direction: column; gap: 10px; }
+.bd-sum { color: var(--ink-2); }
+.bd-paperacts { display: flex; align-items: center; gap: 6px; }
+.bd-paperacts .btn.primary { flex: 1; }

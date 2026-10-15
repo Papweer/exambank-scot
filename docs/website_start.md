@@ -103,7 +103,15 @@ the converted dataset. This is where to find what that work needs.
   breakdown's look, how a pointed-at question shows, words on its tools, page break marks, answer space in lines or
   centimetres and its snapping, the subtitle and time in the Layout column or under the title, where an added
   question goes, Browse's bar, the parts window as a list or the question drawn with ticks, stated results marked on
-  screen or not. Next steps proposed: covers, the marking scheme beside the pages, saving, sharing and export. What the designs need from the bank's metadata is in
+  screen or not. Decided: Add on the Contents title (in the floating tools below 1024 px); pages as wide as fits;
+  tools at the foot, centred; a preview of the question beside a row pointed at; the breakdown as a bar and a list; a
+  dashed outline on a question pointed at; its tools as icons with words; page breaks as a dashed line; answer space
+  in lines, dragged by half lines; a new question at the end of its section; Browse's bar at its top; the parts
+  window a list; stated results marked on screen. The builder has no heading: the paper's title and subtitle go to
+  the cover editor (later; for now there are no fields for them), and the summary, Export PDF and the ⋯ menu sit
+  above the layout settings in the right column. Nothing on the builder is open now. Left for later steps: the
+  marking scheme beside the pages (the scheme renderer will need the paper's number, the parts kept and their new
+  labels), export, saving and sharing, covers with the cover editor. What the designs need from the bank's metadata is in
   `docs/metadata_needed.md`. The pages not yet designed are placeholders.
 - **No variants** (the user, 2026-10-14): the site has no families of near-identical questions (no grouping, versions
   filter or "other versions"); `families.json` and the index's `family` can go from the export when the site is built.
