@@ -81,12 +81,19 @@ the converted dataset. This is where to find what that work needs.
   on a new page, open, edit a copy, remove with Undo (no move up or down); the ⋯ on the Contents title arranges by
   topic, year or marks, shuffles or removes all; the marks breakdown (by unit and topic, kind, grade aimed at) in its
   own panel under the list. The navigation bar no longer hides on the way down (the user, 2026-10-15, site-wide).
-  Step 3 is working on the pages: clicking a question picks it; the space under a part has tools (its size, the
-  exam's size again, a new page after the part); page breaks set by hand show as a dashed line in the builder. Open:
-  when a question's tools show (on hover or when picked), where they sit (a bar above it, beside the page, a ⋯), how
-  answer space is changed (a handle on its bottom edge, − and +, both) and how it shows on screen (blank, tinted,
-  outlined). Next steps proposed: the layout settings, adding questions and choosing parts, the marking scheme beside
-  the pages, saving, sharing and export. What the designs need from the bank's metadata is in
+  Step 3, working on the pages (decided): pointing anywhere at a question (margins too) outlines it and shows a bar
+  of its tools just above it (Q and its number, choose parts, start on a new page, open, edit a copy, remove);
+  clicking picks it; the space under a part shows dashed (in the builder only) and, pointed at or tapped, a handle on
+  its bottom edge and − and + buttons, its size in lines, the exam's size again and a new page after the part; page
+  breaks set by hand show as a dashed line. Pagination: a part never parts from its answer space; a question that
+  fits on a page is never split (when it no longer fits in what is left, it moves whole to the next page); a longer
+  one breaks between parts; a space grows only to the foot of its page (more needs the question on a new page, which
+  the full page offers). Step 4 is the layout settings: details (subtitle; time allowed from the marks at the exam's
+  pace, changeable), booklets, answer space (changing it, or choosing the exam's again, with spaces changed by hand
+  asks first; keeping them changes nothing), pages (covers, data sheet, relationships sheet), extra answer pages,
+  numbering, relabelling parts, showing sources. Open: how they are set out (one list, main ones then More, groups
+  that open, tabs) and starting points (none, cards, a menu: full exam, class test, worksheet). Next steps proposed:
+  adding questions and choosing parts, covers, the marking scheme beside the pages, saving, sharing and export. What the designs need from the bank's metadata is in
   `docs/metadata_needed.md`. The pages not yet designed are placeholders.
 - **No variants** (the user, 2026-10-14): the site has no families of near-identical questions (no grouping, versions
   filter or "other versions"); `families.json` and the index's `family` can go from the export when the site is built.

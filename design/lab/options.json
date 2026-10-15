@@ -1,34 +1,24 @@
 {
- "title": "Paper builder, step 3",
- "note": "The frame and the contents are decided. Step 3 is working on the pages. In every option: clicking a question on a page picks it (as in Contents, which follows); pointing at the space under a part (or tapping it) shows its tools, which also reset it to the exam's size and start a new page after the part; page breaks set by hand show as a dashed line (only in the builder). Reordering stays in Contents. The layout settings, covers and choosing parts are still placeholders.",
+ "title": "Paper builder, step 4",
+ "note": "The frame, the contents and working on the pages are decided. Step 4 is the layout settings in the right column (open them with Layout below 1280 px). In every option: the settings change the pages as you go; the subtitle and the time allowed show on the covers (still placeholders); changing the answer space, or choosing As in the exam again, with spaces you changed asks first (Keep them changes nothing). Tell me if a setting is missing or not needed.",
  "axes": [
-  {"id": "qtrig", "name": "A question's tools on the page", "hint": "Choose parts, start on a new page, open, edit a copy, remove: the same as its ⋯ in Contents.",
+  {"id": "lgroup", "name": "How the settings are set out",
    "choices": [
-    {"id": "hover", "name": "On hover", "desc": "Pointing anywhere at a question (its margins too) outlines it and shows its tools; on touch, tap it."},
-    {"id": "pick", "name": "When picked", "desc": "Pointing only outlines it; click or tap it and its tools stay until you pick another or press Esc."}
+    {"id": "list", "name": "One list", "desc": "Every setting under its heading, all in view."},
+    {"id": "more", "name": "Main ones, then More", "desc": "Details, booklets, answer space and pages; extra pages, numbering and the question settings under More settings."},
+    {"id": "accordion", "name": "Groups that open", "desc": "A line a group saying what it is set to; click it to open."},
+    {"id": "tabs", "name": "Tabs", "desc": "Paper, Pages and Questions."}
    ]},
-  {"id": "qplace", "name": "Where those tools sit",
+  {"id": "lpreset", "name": "Starting points", "hint": "Full exam, Class test or Worksheet: each sets several settings at once.",
    "choices": [
-    {"id": "above", "name": "A bar above it", "desc": "Its number and icon buttons just above its top edge, at the right."},
-    {"id": "side", "name": "Beside the page", "desc": "A column of icon buttons in the margin beside the page, level with its top; the pages leave room for it."},
-    {"id": "corner", "name": "Just a ⋯", "desc": "One button above its top-right corner, opening the same menu as in Contents."}
-   ]},
-  {"id": "sedit", "name": "Changing a part's answer space",
-   "choices": [
-    {"id": "drag", "name": "Drag its bottom edge", "desc": "A handle along the bottom of the space; what is under it moves as you drag. Double-click it for the exam's size."},
-    {"id": "buttons", "name": "− and + buttons", "desc": "A line less or more at a time."},
-    {"id": "both", "name": "Both", "desc": "The handle and the buttons."}
-   ]},
-  {"id": "sshow", "name": "Answer space on screen", "hint": "Only in the builder: the printed paper stays blank.",
-   "choices": [
-    {"id": "blank", "name": "Blank, as printed", "desc": "Seen only while you point at it."},
-    {"id": "tint", "name": "A faint tint", "desc": "Every answer space lightly shaded."},
-    {"id": "outline", "name": "A dashed outline", "desc": "Every answer space outlined."}
+    {"id": "none", "name": "None", "desc": "Only the settings themselves."},
+    {"id": "cards", "name": "Cards at the top", "desc": "Three small cards above the settings; the one the settings match is lit."},
+    {"id": "menu", "name": "A menu at the top", "desc": "Start from: a dropdown, showing Custom when the settings match none."}
    ]}
  ],
  "presets": [
-  {"id": "s1", "name": "Hover bar", "desc": "Tools on hover above the question; handle and buttons; blank space.", "values": {"qtrig": "hover", "qplace": "above", "sedit": "both", "sshow": "blank"}},
-  {"id": "s2", "name": "Pick, beside the page", "desc": "Click to pick, tools in the margin; drag the space; tinted.", "values": {"qtrig": "pick", "qplace": "side", "sedit": "drag", "sshow": "tint"}},
-  {"id": "s3", "name": "Minimal", "desc": "A ⋯ on hover; − and + for space; outlined.", "values": {"qtrig": "hover", "qplace": "corner", "sedit": "buttons", "sshow": "outline"}}
+  {"id": "l1", "name": "Simple", "desc": "Main settings, then More; cards to start from.", "values": {"lgroup": "more", "lpreset": "cards"}},
+  {"id": "l2", "name": "Compact", "desc": "Groups that open; a menu to start from.", "values": {"lgroup": "accordion", "lpreset": "menu"}},
+  {"id": "l3", "name": "Everything", "desc": "One list, no starting points.", "values": {"lgroup": "list", "lpreset": "none"}}
  ]
 }
