@@ -66,9 +66,16 @@ the converted dataset. This is where to find what that work needs.
   that follows the question being marked, and the count of parts left and See the results in a bar that stays in
   view. Round 4g: the mark bar solid with a light line between the marks; Previous and Next at the top in a bar
   that stays in view with the progress (and the arrow keys); Full marks in one go; the next question loaded ahead;
-  the results list with each question's unit, a question's page leading back to where it was opened from. Nothing on
-  Practice is open now (`options.json` is empty). What the designs need from the bank's metadata is in `docs/metadata_needed.md`. The
-  pages not yet designed are placeholders.
+  the results list with each question's unit, a question's page leading back to where it was opened from. Practice is
+  decided. Round 5 is the paper builder (`builder.js`, `builder.css`), a step at a time with the rest as tagged
+  placeholders (the user, 2026-10-15: the builder is hard to get right, so slowly, one section at a time; the
+  question editor is not part of it). Step 1 is the frame: where the layout settings go (a column at the right, a
+  panel opened from the bar, a tab beside Contents, a strip over the pages), the paper's bar (a title then a bar that
+  stays, one bar, a title with floating tools) and how the pages are shown (one under another, or in pairs as the
+  booklet opens); Contents stays at the left (the user's choice for the old builder). Proposed next steps: the
+  contents list, working on the pages, the layout settings, adding questions and choosing parts, the marking scheme
+  beside the pages, saving, sharing and export. What the designs need from the bank's metadata is in
+  `docs/metadata_needed.md`. The pages not yet designed are placeholders.
 - **No variants** (the user, 2026-10-14): the site has no families of near-identical questions (no grouping, versions
   filter or "other versions"); `families.json` and the index's `family` can go from the export when the site is built.
 - **Page classes never reuse the renderer's names** (piece, text, run, maths, slot, rules, table, cell, group, figure,

@@ -1,6 +1,30 @@
 {
- "title": "Practice options",
- "note": "Nothing on Practice is open just now: the panel is here to try the site at other widths (drag its edge, or pick a width above).",
- "axes": [],
- "presets": []
+ "title": "Paper builder, step 1",
+ "note": "The builder goes a step at a time. This step is only the frame: where the layout settings sit, the paper's bar, and how the pages are shown. What the contents, the settings, the covers and the answer grid hold is a placeholder (tagged so); each gets its own step. Contents stays at the left (click a row to find its question).",
+ "axes": [
+  {"id": "bframe", "name": "Where the layout settings go", "hint": "Booklets, answer space, numbering, covers and sheets.",
+   "choices": [
+    {"id": "right", "name": "A column at the right", "desc": "Always beside the pages, like Word's side panes. Below 1280 px it becomes a panel you open."},
+    {"id": "drawer", "name": "A panel you open", "desc": "Layout in the bar opens it at the right; the pages move over for it."},
+    {"id": "tabs", "name": "A tab beside Contents", "desc": "One sidebar at the left with two tabs: Contents and Layout."},
+    {"id": "strip", "name": "A strip over the pages", "desc": "Compact controls and two small menus above the pages, staying in view."}
+   ]},
+  {"id": "bhead", "name": "The paper's bar", "hint": "The title, what is in the paper, adding questions, the marking scheme, zoom, export.",
+   "choices": [
+    {"id": "title", "name": "A title, then a bar that stays", "desc": "The title as on every page; under it a bar with the tools that stays in view."},
+    {"id": "one", "name": "One bar that stays", "desc": "The title, the counts and every tool in one bar, like Google Docs."},
+    {"id": "float", "name": "A title, and floating tools", "desc": "The title and actions scroll away; zoom, the booklets and the scheme float at the foot of the pages, like Canva."}
+   ]},
+  {"id": "bview", "name": "How the pages are shown",
+   "choices": [
+    {"id": "column", "name": "One under another", "desc": "A column of pages, as large as fits."},
+    {"id": "spread", "name": "In pairs", "desc": "As the printed booklet opens: the cover alone, then pages 2 and 3, 4 and 5…"}
+   ]}
+ ],
+ "presets": [
+  {"id": "p1", "name": "Everything in view", "desc": "Settings column, title and a bar, one column of pages.", "values": {"bframe": "right", "bhead": "title", "bview": "column"}},
+  {"id": "p2", "name": "Pages first", "desc": "Settings when you want them, one bar.", "values": {"bframe": "drawer", "bhead": "one", "bview": "column"}},
+  {"id": "p3", "name": "Floating tools", "desc": "Tabs at the left, tools at the foot.", "values": {"bframe": "tabs", "bhead": "float", "bview": "column"}},
+  {"id": "p4", "name": "Toolbar", "desc": "A strip of settings over the pages, one bar.", "values": {"bframe": "strip", "bhead": "one", "bview": "column"}}
+ ]
 }

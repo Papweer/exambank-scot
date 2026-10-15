@@ -1,10 +1,11 @@
 // The design lab: one small clickable site (Browse, a question, Practice, the paper builder, saved papers, My
 // questions, a kit of every component) drawn from real questions with the rendering core, in the structure decided in
 // the structure round (structure.css), with the navigation bar of round 2 (nav.js, nav.css), Browse as decided in
-// round 3 (browse.js, browse.css) and the page in its design round (now Practice: practice.js, practice.css), whose
-// open questions are options (options.json) switched in the panel at the right. The other pages are placeholders. The
-// course index is inlined by build.py (DATA, CORE, OPTIONS); the questions come one paper at a time
-// (build/data/<paper>.json). nav.js, browse.js and practice.js follow this.
+// round 3 (browse.js, browse.css), Practice as decided in round 4 (practice.js, practice.css) and the page in its
+// design round (now the paper builder, in steps: builder.js, builder.css), whose open questions are options
+// (options.json) switched in the panel at the right. The other pages are placeholders. The course index is inlined by
+// build.py (DATA, CORE, OPTIONS); the questions come one paper at a time (build/data/<paper>.json). nav.js, browse.js,
+// practice.js and builder.js follow this.
 "use strict";
 const { setMetrics } = CORE.fontmetrics;
 const { addMaths } = CORE.maths;
@@ -46,8 +47,9 @@ const state = {
   popAnchor: null, libTab: "papers",
   optsW: 340,
   zoom: 1, tab: "question", back: null,                    // back: where a question's page was opened from
-  basket: ["modern_2026_p1_q20", "modern_2026_p1_q19", "modern_2025_p1_q20", "modern_2024_p1_q2", "modern_2026_p2_q13", "modern_2024_p2_q11"],
-  selected: 0,
+  basket: ["modern_2026_p1_q20", "modern_2026_p1_q19", "modern_2025_p1_q20", "modern_2024_p1_q2", "modern_2025_p1_q5", "modern_2025_p1_q9",
+           "modern_2026_p1_q3", "modern_2024_p1_q7", "modern_2026_p2_q13", "modern_2024_p2_q11", "modern_2025_p2_q8", "modern_2026_p2_q5"],
+  popMenu: null,                                           // (the builder's menu open, to refill it as its settings change)
 };
 
 // the practice record: each question's last try (the mark entered, or none), kept in this browser; Practice writes
@@ -333,94 +335,6 @@ function renderQuestion(main, id) {
   observeThumbs(main);
 }
 
-// ---------- paper builder ----------
-// The paper as A4 pages, at a glance: Section 1 the multiple-choice questions, Section 2 the written ones with their
-// exam answer space; the number, labels and marks in the booklet's places.
-function paperItems() {
-  const ids = state.basket.filter(id => BY_ID[id]);
-  const mcq = ids.filter(id => BY_ID[id].type === "mcq"), written = ids.filter(id => BY_ID[id].type === "written");
-  return { mcq, written, all: [...mcq, ...written] };
-}
-
-function paginate() {
-  const { mcq, written, all } = paperItems();
-  const top = PAGE.m + 6, bottom = PAGE.h - PAGE.m - 18;
-  const pages = [];
-  let page = null, y = 0;
-  const newPage = isWritten => { page = { blocks: [], written: isWritten }; pages.push(page); y = top + (isWritten ? 14 : 0); };
-  const put = (el, h, opts = {}) => {
-    if (!page || (y + h > bottom && y > top + 20)) newPage(opts.written ?? page?.written);
-    page.blocks.push({ el, y, h, ...opts });
-    y += h;
-  };
-  const heading = (title, marks) => put(html(`<div class="pg-section"><b>SECTION ${title} — ${marks} marks</b><span>Attempt ALL questions</span></div>`).firstChild, 40);
-  let n = 0;
-  const place = (id, isWritten) => {
-    const q = Q[id], num = ++n, item = all.indexOf(id);
-    addMaths(q.maths);
-    const left = Math.min(0, ...orderedPieces(q).map(([, p]) => p.x0 || 0));
-    for (const [key, piece] of orderedPieces(q)) {
-      const el = renderPiece(fillSlots(q, piece, num), q.style, { fill: true });
-      const x0 = Math.min(0, piece.x0 || 0);
-      Object.assign(el.style, { width: `${Math.ceil(piece.w - x0)}px`, height: `${Math.ceil(piece.h)}px`, marginLeft: `${x0 - left}px` });
-      put(el, Math.ceil(piece.h) + 8, { item, written: isWritten });
-      const part = (q.parts || []).find(p => p.label === key);
-      if (isWritten && part?.marks != null && part.space) put(null, Math.min(part.space, 260), { item, written: isWritten });
-    }
-    if (!isWritten) y += 14;
-  };
-  if (mcq.length) { newPage(false); heading(1, mcq.length); mcq.forEach(id => place(id, false)); }
-  if (written.length) { newPage(true); heading(2, marksOf(written)); written.forEach(id => place(id, true)); }
-  return pages;
-}
-
-function renderBuild(main) {
-  const { mcq, written, all } = paperItems();
-  const pages = all.length ? paginate() : [];
-  const row = (id, k) => {
-    const e = BY_ID[id];
-    return `<div class="crow" data-act="select" data-i="${k}" aria-current="${state.selected === k}">
-      <span class="grip" aria-hidden="true">${icon("grip")}</span><span class="cnum">${k + 1}</span>
-      <span class="ctext"><b>${esc(shortLabel(e))}</b><span>${esc(shortTopic(e.topics[0]))}</span></span><span class="cmarks">${e.marks}</span>
-      <span class="cmove">${iconbtn("up", "Move up", `data-act="move" data-i="${k}" data-d="-1" ${k === 0 || k === mcq.length ? "disabled" : ""}`)}${iconbtn("down", "Move down", `data-act="move" data-i="${k}" data-d="1" ${k === all.length - 1 || k === mcq.length - 1 ? "disabled" : ""}`)}${iconbtn("trash", "Remove", `data-act="remove" data-id="${id}"`)}</span></div>`;
-  };
-  const contents = `${mcq.length ? `<h3 class="fgroup-title split">Section 1 <span>${mcq.length} marks</span></h3>${mcq.map((id, k) => row(id, k)).join("")}` : ""}
-    ${written.length ? `<h3 class="fgroup-title split">Section 2 <span>${marksOf(written)} marks</span></h3>${written.map((id, k) => row(id, mcq.length + k)).join("")}` : ""}
-    ${all.length ? "" : `<p class="hint">The paper is empty. Add questions from Browse.</p>`}`;
-  const actions = `${btn("Practise this paper", "practice", { attrs: `data-act="pr-paper" ${all.length ? "" : "disabled"}` })}${btn("Layout", "sliders", { attrs: 'data-act="layout"' })}${btn("Marking scheme", "book", { attrs: 'data-act="todo" data-msg="The scheme beside the pages comes with the builder\'s own design round."' })}${btn("Export PDF", "download", { kind: "primary", attrs: 'data-act="todo" data-msg="PDF export is not part of this prototype."' })}`;
-  main.innerHTML = `${pagehead("", `${plural(all.length, "question")} · ${marksOf(all)} marks · ${plural(pages.length, "page")}`, actions,
-                              { titleHtml: `<label class="sr" for="paper-title">Paper title</label><input class="ph-title title-input" id="paper-title" value="Class test: waves and electricity">` })}
-    <div class="layout side-left builder">
-      ${panel("Contents", contents, { cls: "contents", actions: btn("Add", "plus", { kind: "ghost", sm: true, attrs: 'data-go="browse"' }) })}
-      <div class="canvas" id="canvas"></div>
-    </div>`;
-  const canvas = $("#canvas", main);
-  pages.forEach((pg, k) => {
-    const a4 = document.createElement("div");
-    a4.className = "a4";
-    Object.assign(a4.style, { width: `${PAGE.w}px`, height: `${PAGE.h}px` });
-    for (const b of pg.blocks) {
-      if (!b.el) continue;
-      const wrap = document.createElement("div");
-      wrap.className = "pg-block";
-      if (b.item != null) wrap.dataset.item = b.item;
-      Object.assign(wrap.style, { left: `${PAGE.m}px`, top: `${b.y}px`, width: `${PAGE.w - 2 * PAGE.m}px` });
-      wrap.appendChild(b.el);
-      a4.appendChild(wrap);
-    }
-    const sel = pg.blocks.filter(b => b.item === state.selected);
-    if (sel.length) {
-      const y0 = sel[0].y - 4, last = sel[sel.length - 1], y1 = last.y + last.h;
-      a4.appendChild(html(`<div class="pg-selection" style="top:${y0}px;height:${Math.max(24, y1 - y0 + 4)}px;left:${PAGE.m - 8}px;width:${PAGE.w - 2 * PAGE.m + 16}px"></div>`));
-    }
-    if (pg.written) a4.appendChild(html(`<div class="pg-marks">MARKS</div>`));
-    a4.appendChild(html(`<div class="pg-num">page ${String(k + 1).padStart(2, "0")}</div>`));
-    if (k < pages.length - 1) a4.appendChild(html(`<div class="pg-turn">[Turn over</div>`));
-    canvas.appendChild(sheet({ el: a4, w: PAGE.w }, { pad: 0, pref: 1.15, cls: "page-sheet" }));
-  });
-  if (!pages.length) canvas.innerHTML = `<div class="empty"><h2>No questions yet</h2><p>Questions you add in Browse appear here as pages.</p>${btn("Browse questions", "browse", { kind: "primary", attrs: 'data-go="browse"' })}</div>`;
-}
-
 // ---------- saved papers, my questions (two pages, or one library page with two tabs) ----------
 const papersActions = () => `${btn("Import", "upload", { attrs: 'data-act="todo" data-msg="Import comes with this page\'s own round."' })}${btn("New paper", "plus", { kind: "primary", attrs: 'data-go="build"' })}`;
 const mineActions = () => `${btn("Import", "upload", { attrs: 'data-act="todo" data-msg="Import comes with this page\'s own round."' })}${btn("New question", "plus", { kind: "primary", attrs: 'data-act="edit"' })}`;
@@ -563,7 +477,7 @@ function route() {
   const h = location.hash.slice(1), dot = h.indexOf(".");
   const page = dot < 0 ? h : h.slice(0, dot), arg = dot < 0 ? null : h.slice(dot + 1);
   const changed = page !== state.page || arg !== state.arg;
-  state.page = page || "browse"; state.arg = arg;
+  state.page = page || "build"; state.arg = arg;
   if (changed && page !== "question") state.tab = "question";
   render();
   if (changed) window.scrollTo(0, 0);
@@ -638,31 +552,10 @@ document.addEventListener("click", ev => {
       return;
     }
     case "edit": return dialog("Editing comes later", `<p>Editing a question makes your own copy, saved in this browser under My questions. The editor is designed in its own rounds after the pages.</p>`);
-    case "layout": return dialog("Paper layout", `<div class="stack">
-        <label class="switch"><input type="checkbox" checked><span class="track"><i></i></span><span>Exam answer space</span></label>
-        <label class="switch"><input type="checkbox" checked><span class="track"><i></i></span><span>Cover page</span></label>
-        <label class="switch"><input type="checkbox"><span class="track"><i></i></span><span>Data sheet and relationships sheet</span></label>
-        ${tabs([["s", "Number per section"], ["t", "Number throughout"]], "s", "noop", "choice")}</div>`,
-      [["Cancel", "", null], ["Apply", "primary", () => toast("Prototype: layout options are not applied")]]);
     case "todo": return toast(d.msg || "Not part of this prototype");
     case "noop": for (const b of t.parentElement.children) b.setAttribute("aria-selected", String(b === t)); return;   // (the kit's tabs)
     case "dialog-demo": return dialog("Remove 2026 P2 Q3?", `<p>It comes out of this paper, with its answer space and page breaks.</p>`, [["Cancel", "", null], ["Remove", "danger", () => toast("Removed (demo)")]]);
     case "toast-demo": return toast("Added 2026 P2 Q3 to the paper", () => {});
-    case "select": {
-      if (ev.target.closest(".cmove")) return;
-      state.selected = +d.i;
-      render();
-      $(`.pg-block[data-item="${state.selected}"]`)?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" });
-      return;
-    }
-    case "move": {
-      const { all } = paperItems(), i = +d.i, j = i + +d.d;
-      const a = state.basket.indexOf(all[i]), b = state.basket.indexOf(all[j]);
-      [state.basket[a], state.basket[b]] = [state.basket[b], state.basket[a]];
-      state.selected = j;
-      return render();
-    }
-    case "remove": toggleBasket(d.id); return render();
   }
 });
 
@@ -681,7 +574,7 @@ async function start() {
     const saved = JSON.parse(localStorage.getItem(STORE) || "null");
     if (saved) for (const a of AXES) if (a.choices.some(c => c.id === saved[a.id])) state.lab[a.id] = saved[a.id];
   } catch {}
-  $("#proto").innerHTML = `<span class="proto-title">Practice, round 4 · Browse decided · the other pages are placeholders</span><span class="proto-mode" id="proto-mode"></span><span class="proto-gap"></span>
+  $("#proto").innerHTML = `<span class="proto-title">Paper builder, step 1: the frame · Browse and Practice decided · the other pages are placeholders</span><span class="proto-mode" id="proto-mode"></span><span class="proto-gap"></span>
     <button class="proto-btn proto-opts" data-act="opts" aria-pressed="false">${icon("sliders")}Options</button>
     <button class="proto-btn proto-kit" data-act="kit" aria-pressed="false">Kit</button>
     <button class="proto-btn" data-act="theme">${icon("moon")}Light / dark</button>`;
