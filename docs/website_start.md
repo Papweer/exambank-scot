@@ -73,14 +73,20 @@ the converted dataset. This is where to find what that work needs.
   column at the right (below 1280 px a panel opened from the tools; below 1024 px both open over the pages), the title
   and the paper's actions at the top as on every page (Add questions, a ⋯ menu with Practise this paper, Export
   PDF), the view tools floating at the foot of the pages (the Paper 1 / Paper 2 jump, one page or two pages across as
-  the booklet opens, the user's to switch, one by default; zoom; the marking scheme). Step 2 is the contents list:
-  dragging a row anywhere reorders its section, the rows sliding aside (on touch after a press and hold; the list
-  scrolls near its edges; Alt with the arrows); the question in view on the pages is marked in the list; a row's
-  click finds and outlines its question; arranging by topic, year or marks, shuffling, removing all; a question's
-  actions (move, choose parts, start on a new page, open, edit a copy, remove with Undo); the marks breakdown by unit
-  and topic, kind and grade aimed at. Open: what a row shows, where the actions are, where the breakdown goes. Next
-  steps proposed: working on the pages, the layout settings, adding questions and choosing parts, the marking scheme
-  beside the pages, saving, sharing and export. What the designs need from the bank's metadata is in
+  the booklet opens, the user's to switch, one by default; zoom; the marking scheme). Step 2, the contents list
+  (decided): two lines a question (number, where it is from, marks; its topic with the unit's colour); dragging a row
+  anywhere reorders its section, the rows sliding aside (on touch after a press and hold; the list scrolls near its
+  edges; Alt with the arrows); the question in view on the pages is marked in the list; a row's click finds and
+  outlines its question; a ⋯ menu shown over the marks on hover (on touch, on the picked row): choose parts, start
+  on a new page, open, edit a copy, remove with Undo (no move up or down); the ⋯ on the Contents title arranges by
+  topic, year or marks, shuffles or removes all; the marks breakdown (by unit and topic, kind, grade aimed at) in its
+  own panel under the list. The navigation bar no longer hides on the way down (the user, 2026-10-15, site-wide).
+  Step 3 is working on the pages: clicking a question picks it; the space under a part has tools (its size, the
+  exam's size again, a new page after the part); page breaks set by hand show as a dashed line in the builder. Open:
+  when a question's tools show (on hover or when picked), where they sit (a bar above it, beside the page, a ⋯), how
+  answer space is changed (a handle on its bottom edge, − and +, both) and how it shows on screen (blank, tinted,
+  outlined). Next steps proposed: the layout settings, adding questions and choosing parts, the marking scheme beside
+  the pages, saving, sharing and export. What the designs need from the bank's metadata is in
   `docs/metadata_needed.md`. The pages not yet designed are placeholders.
 - **No variants** (the user, 2026-10-14): the site has no families of near-identical questions (no grouping, versions
   filter or "other versions"); `families.json` and the index's `family` can go from the export when the site is built.

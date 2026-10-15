@@ -12,7 +12,7 @@
 /* ---------- the sidebar ---------- */
 .browse .filters { position: sticky; top: calc(var(--sticky-top) + var(--gap)); display: flex; flex-direction: column;
                    max-height: var(--side-max, calc(100dvh - var(--sticky-top) - 2 * var(--gap)));     /* (--side-max: from where it is, browse.js) */
-                   overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; transition: top .2s; }
+                   overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
 .browse .filters > * { flex-shrink: 0; }             /* (a column short of height must not squeeze its parts into one another) */
 .b-all-btn { justify-content: flex-start; }
 .b-all-btn .badge { margin-left: auto; }

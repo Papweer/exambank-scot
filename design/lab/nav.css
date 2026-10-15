@@ -3,8 +3,7 @@
    on phones; the course picker covering the page (level cards, nested boxes). Its layout (mode-desktop, -tablet,
    -phone) follows the site's width. */
 
-.navbar { position: sticky; top: 0; z-index: 40; background: var(--bar); border-bottom: 1px solid var(--line); transition: transform .2s ease; }
-.navbar.nb-hidden { transform: translateY(-100%); }
+.navbar { position: sticky; top: 0; z-index: 40; background: var(--bar); border-bottom: 1px solid var(--line); }
 .nb-row1 { display: flex; align-items: center; gap: 12px; height: 52px; padding: 0 var(--gutter); }
 .nb-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .nb-center { display: flex; align-items: center; gap: 2px; min-width: 0; }

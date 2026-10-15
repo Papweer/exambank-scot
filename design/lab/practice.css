@@ -65,7 +65,7 @@
 .pr-one { display: grid; grid-template-columns: minmax(0, 1fr) 232px; gap: var(--gap); align-items: start; margin: var(--gap) 0; transition: grid-template-columns .3s ease; }
 .pr-one.wide { grid-template-columns: minmax(0, 1fr) 46%; }   /* (the question moves over for the scheme) */
 /* the answer column: its panels in a column as tall as the screen, the scheme scrolling on its own above the marks */
-.pr-answer { position: sticky; top: calc(var(--sticky-top) + 76px); display: flex; flex-direction: column; gap: var(--gap); max-height: calc(100dvh - var(--sticky-top) - 76px - var(--gap)); transition: top .2s; }   /* (under the bar with Previous and Next) */
+.pr-answer { position: sticky; top: calc(var(--sticky-top) + 76px); display: flex; flex-direction: column; gap: var(--gap); max-height: calc(100dvh - var(--sticky-top) - 76px - var(--gap)); }   /* (under the bar with Previous and Next) */
 .pr-onebar #pr-progress { flex: 1; min-width: 0; margin: 0; }
 .pr-answer .panel-body { display: flex; flex-direction: column; gap: var(--gap); align-items: flex-start; }
 .pr-answer .desk { align-self: stretch; }
@@ -97,7 +97,7 @@
 
 /* ---------- a paper: one long page, the clock in the corner ---------- */
 .pr-runbar { position: sticky; top: calc(var(--sticky-top) + 8px); z-index: 6; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 0 0 var(--gap-lg);
-             padding: 8px 10px 8px 14px; border: 1px solid var(--line); border-radius: var(--r-panel); background: var(--surface); box-shadow: var(--shadow-paper); transition: top .2s; }
+             padding: 8px 10px 8px 14px; border: 1px solid var(--line); border-radius: var(--r-panel); background: var(--surface); box-shadow: var(--shadow-paper); }
 .pr-timer { position: fixed; right: calc(var(--opts-space, 0px) + 16px); bottom: calc(16px + var(--bottom-h, 0px)); z-index: 30; display: flex; align-items: center; gap: 6px;
             padding: 6px 6px 6px 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); box-shadow: var(--shadow-pop); transition: right .2s; }
 .pr-time { display: inline-flex; align-items: center; gap: 6px; font-variant-numeric: tabular-nums; }
@@ -122,7 +122,7 @@
 .pr-marking { --nav-w: 40px; }
 /* the rail at the left: a numbered dot per question by its mark, the one being marked ringed */
 .pr-mnav { position: sticky; top: calc(var(--sticky-top) + 76px); max-height: calc(100dvh - var(--sticky-top) - 88px); overflow-y: auto; scrollbar-width: none;
-           display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 4px 0; transition: top .2s; }
+           display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 4px 0; }
 .pr-navgroup { display: flex; flex-direction: column; align-items: center; gap: 4px; }
 .pr-navgroup + .pr-navgroup { padding-top: 10px; border-top: 1px solid var(--line); }
 .pr-navitem { --c: transparent; flex: none; width: 26px; height: 26px; padding: 0; border: 1px solid var(--line-2); border-radius: 50%; background: var(--c); color: var(--ink);
@@ -178,7 +178,7 @@
 
 /* ---------- the data and relationships sheets: a panel at the side, the page moving over for it ---------- */
 .pr-sheets-side { position: fixed; top: calc(var(--sticky-top) + 8px); right: calc(var(--opts-space, 0px) + 8px); bottom: calc(8px + var(--bottom-h, 0px)); z-index: 40;
-                  width: min(var(--pr-sheet-w), calc(100% - var(--opts-space, 0px) - 16px)); transition: top .2s; }
+                  width: min(var(--pr-sheet-w), calc(100% - var(--opts-space, 0px) - 16px)); }
 .pr-sheets { display: flex; flex-direction: column; height: 100%; overflow: hidden; border: 1px solid var(--line); border-radius: var(--r-panel); background: var(--surface); box-shadow: var(--shadow-pop); }
 .pr-sheets-head { display: flex; align-items: center; gap: 8px; padding: 10px 10px 10px 12px; border-bottom: 1px solid var(--line); }
 .pr-sheets-head .iconbtn { margin-left: auto; }

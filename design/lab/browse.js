@@ -346,10 +346,10 @@ function fitSidebar() {
   const root = $("#b-root");
   if (!root) return;
   const gap = parseFloat(getComputedStyle(root).getPropertyValue("--gap")), bar = $("#navbar");
-  const stuck = (bar.classList.contains("nb-hidden") ? 0 : bar.offsetHeight) + gap;
+  const stuck = bar.offsetHeight + gap;
   root.style.setProperty("--side-max", `${Math.round(innerHeight - Math.max(root.getBoundingClientRect().top, stuck) - gap)}px`);
 }
-const fitSoon = () => { if (!fitting) { fitting = true; requestAnimationFrame(fitSidebar); } };   // (after the bar has hidden or shown)
+const fitSoon = () => { if (!fitting) { fitting = true; requestAnimationFrame(fitSidebar); } };
 addEventListener("scroll", fitSoon, { passive: true });
 addEventListener("resize", fitSoon);
 

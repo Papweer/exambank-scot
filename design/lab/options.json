@@ -1,29 +1,34 @@
 {
- "title": "Paper builder, step 2",
- "note": "Step 1 is decided (Contents at the left, layout at the right, floating tools). Step 2 is the contents list. In every option: drag a row anywhere to reorder its section (on touch, press and hold first; the list scrolls near its edges); Alt with ↑ or ↓ moves the focused row; the question you are looking at on the pages is marked in the list as you scroll; a row's click finds its question and outlines it. The ⋯ on the Contents title arranges or clears the paper. The layout settings, covers and choosing parts are still placeholders.",
+ "title": "Paper builder, step 3",
+ "note": "The frame and the contents are decided. Step 3 is working on the pages. In every option: clicking a question on a page picks it (as in Contents, which follows); pointing at the space under a part (or tapping it) shows its tools, which also reset it to the exam's size and start a new page after the part; page breaks set by hand show as a dashed line (only in the builder). Reordering stays in Contents. The layout settings, covers and choosing parts are still placeholders.",
  "axes": [
-  {"id": "crow", "name": "A row in the contents",
+  {"id": "qtrig", "name": "A question's tools on the page", "hint": "Choose parts, start on a new page, open, edit a copy, remove: the same as its ⋯ in Contents.",
    "choices": [
-    {"id": "line", "name": "One line", "desc": "Its number, where it is from, its marks."},
-    {"id": "two", "name": "Two lines", "desc": "Also its topic, with the unit's colour."},
-    {"id": "thumb", "name": "A small picture", "desc": "The top of the question drawn small, where it is from under it."}
+    {"id": "hover", "name": "On hover", "desc": "Pointing anywhere at a question (its margins too) outlines it and shows its tools; on touch, tap it."},
+    {"id": "pick", "name": "When picked", "desc": "Pointing only outlines it; click or tap it and its tools stay until you pick another or press Esc."}
    ]},
-  {"id": "cact", "name": "A question's actions", "hint": "Move up or down, choose parts, start on a new page, open, edit a copy, remove.",
+  {"id": "qplace", "name": "Where those tools sit",
    "choices": [
-    {"id": "menu", "name": "A ⋯ menu on each row", "desc": "Shows on hover (always on touch)."},
-    {"id": "pick", "name": "Under the picked row", "desc": "Click a row: its actions open under it as small buttons."},
-    {"id": "bar", "name": "A toolbar over the list", "desc": "Icon buttons at the top of the contents, for the picked question."}
+    {"id": "above", "name": "A bar above it", "desc": "Its number and icon buttons just above its top edge, at the right."},
+    {"id": "side", "name": "Beside the page", "desc": "A column of icon buttons in the margin beside the page, level with its top; the pages leave room for it."},
+    {"id": "corner", "name": "Just a ⋯", "desc": "One button above its top-right corner, opening the same menu as in Contents."}
    ]},
-  {"id": "cbal", "name": "The marks breakdown", "hint": "Marks by unit and topic, by kind, and by the grade aimed at.",
+  {"id": "sedit", "name": "Changing a part's answer space",
    "choices": [
-    {"id": "bar", "name": "A coloured bar over the list", "desc": "Marks by unit as one bar at the top of the contents; Details opens the rest."},
-    {"id": "under", "name": "Under the contents", "desc": "Its own panel below the list in the left column."},
-    {"id": "right", "name": "In the right column", "desc": "A panel above the layout settings (behind Layout below 1280 px)."}
+    {"id": "drag", "name": "Drag its bottom edge", "desc": "A handle along the bottom of the space; what is under it moves as you drag. Double-click it for the exam's size."},
+    {"id": "buttons", "name": "− and + buttons", "desc": "A line less or more at a time."},
+    {"id": "both", "name": "Both", "desc": "The handle and the buttons."}
+   ]},
+  {"id": "sshow", "name": "Answer space on screen", "hint": "Only in the builder: the printed paper stays blank.",
+   "choices": [
+    {"id": "blank", "name": "Blank, as printed", "desc": "Seen only while you point at it."},
+    {"id": "tint", "name": "A faint tint", "desc": "Every answer space lightly shaded."},
+    {"id": "outline", "name": "A dashed outline", "desc": "Every answer space outlined."}
    ]}
  ],
  "presets": [
-  {"id": "c1", "name": "Compact", "desc": "One line, a menu per row, a bar over the list.", "values": {"crow": "line", "cact": "menu", "cbal": "bar"}},
-  {"id": "c2", "name": "Detailed", "desc": "Two lines, actions under the picked row, the breakdown underneath.", "values": {"crow": "two", "cact": "pick", "cbal": "under"}},
-  {"id": "c3", "name": "Pictures", "desc": "Small pictures, a toolbar, the breakdown at the right.", "values": {"crow": "thumb", "cact": "bar", "cbal": "right"}}
+  {"id": "s1", "name": "Hover bar", "desc": "Tools on hover above the question; handle and buttons; blank space.", "values": {"qtrig": "hover", "qplace": "above", "sedit": "both", "sshow": "blank"}},
+  {"id": "s2", "name": "Pick, beside the page", "desc": "Click to pick, tools in the margin; drag the space; tinted.", "values": {"qtrig": "pick", "qplace": "side", "sedit": "drag", "sshow": "tint"}},
+  {"id": "s3", "name": "Minimal", "desc": "A ⋯ on hover; − and + for space; outlined.", "values": {"qtrig": "hover", "qplace": "corner", "sedit": "buttons", "sshow": "outline"}}
  ]
 }

@@ -1,7 +1,7 @@
 // The navigation bar and its course picker, as decided in round 2 (2026-10-14): the logo, a line, the course as one
 // menu (written in full), the page links in two groups (Browse, Practice | Paper builder with its count, My library
-// as a menu of Saved papers and My questions), the current page a grey pill, a line under the bar, which hides while
-// scrolling down; on the right a theme menu and a settings gear; short labels on tablets, tabs at the bottom on
+// as a menu of Saved papers and My questions), the current page a grey pill, a line under the bar, which stays in
+// view; on the right a theme menu and a settings gear; short labels on tablets, tabs at the bottom on
 // phones. The page links: grey, semi-bold, with icons, each a light grey button, the current one solid. The course
 // picker covers the page: level cards (N5 / H / AH), starred courses (level and subject: H Physics), then nested
 // boxes of subjects by curriculum area and group, with the short timetable names. Concatenated after app.js.
@@ -76,8 +76,6 @@ function navbar() {
   const bottom = $("#bottomnav");
   bottom.innerHTML = phone ? NAV_PAGES.map(p => link(p, true)).join("") : "";
   bottom.hidden = !phone;
-  head.classList.remove("nb-hidden");
-  document.documentElement.style.removeProperty("--sticky-top");
   setActiveNav();
   requestAnimationFrame(measureNav);
   showWidth(app.clientWidth);
