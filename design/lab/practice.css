@@ -133,6 +133,29 @@
 .pr-navitem:not([data-s="none"]) { border-color: var(--c); color: var(--surface); }
 .pr-navitem[aria-current] { outline: 2px solid var(--primary); outline-offset: 2px; }
 
+/* Section 1: the answers as the marking instructions print them (sqa-font, grey head, ruled), then the controls */
+.mi-table { border-collapse: collapse; font-family: "sqa-font", serif; font-size: 15px; color: #000; }
+.mi-table th:not(.mi-side), .mi-table td:not(.mi-side) { border: 0.67px solid #000; background: #fff; }
+.mi-table th:not(.mi-side) { padding: 6px 10px; background: #d9d9d9; font-weight: bold; text-align: center; line-height: 1.15; }
+.mi-table .mi-c { min-width: 76px; padding: 4px 10px; text-align: center; }
+.mi-table .mi-side { padding: 3px 0 3px 12px; font: var(--fs)/1.45 var(--font); color: var(--ink); text-align: left; white-space: nowrap; }
+.pr-auto { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
+.pr-auto[data-ok="true"] { color: var(--ok); }
+.pr-auto[data-ok="false"] { color: var(--bad); }
+.pr-tick { min-height: 0; }
+/* Section 2: each question's scheme, the parts' marks and Question buttons beside their rows, the total under it */
+.pr-mi-q { display: flex; flex-direction: column; gap: 10px; }
+.pr-mi-row { display: flex; align-items: stretch; gap: 10px; }
+.pr-msdesk { flex: 1; min-width: 0; }
+.pr-gutter { position: relative; flex: none; width: calc(var(--n, 4) * 31px + 112px); }   /* (the joined bar, then the Question button) */
+.pr-gitem { position: absolute; left: 0; display: flex; align-items: center; gap: 6px; visibility: hidden; }   /* (shown once placed by its row) */
+.pr-gitem[hidden] { display: none; }
+.pr-gitem .pr-nums { flex-wrap: nowrap; }
+.pr-shownq { display: flex; flex-direction: column; gap: 8px; }
+.pr-shownq-head { display: flex; align-items: center; gap: 10px; }
+.pr-shownq-head .iconbtn { margin-left: auto; }
+.pr-qwin { width: min(820px, 100%); }
+
 /* ---------- the results ---------- */
 .pr-results { display: flex; flex-direction: column; gap: var(--gap); }
 .pr-results .stats { margin-bottom: 0; }
