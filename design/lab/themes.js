@@ -1,8 +1,9 @@
 // Colours (round 7): a large set of generic light and dark schemes, to narrow down to the site's defaults. A scheme
 // gives a few colours (page, surface, panels, ink, the accent and what goes on it, and its own status and unit colours
 // where it has them); the rest of the site's tokens are worked out from those, so every scheme sets the same tokens,
-// as a CSS rule on [data-theme] (the page, or one of the Colours page's previews). The site shows the light scheme
-// chosen (option light) or the dark one (option dark), as the theme menu says: light, dark, or as the device is set.
+// as a CSS rule on [data-scheme] (the page, or one of the Colours page's previews; not data-theme, which the page
+// hosting the published lab sets to its own light or dark). The site shows the light scheme chosen (option light) or
+// the dark one (option dark), as the theme menu says: light, dark, or as the device is set.
 // The Colours page (in the bar at the top) draws every scheme as a small piece of the site, to star and to try.
 
 const TH_LIGHT = {                                         // (the defaults a light scheme takes where it gives none)
@@ -89,7 +90,7 @@ function thShare(ink, page, under, from, want) {
 function thRule([mode, id, , , page, surface, tint, ink, primary, onPrimary, more = {}]) {
   const d = { ...(mode === "light" ? TH_LIGHT : TH_DARK), ...more }, mix = (p, a, b) => `color-mix(in srgb, ${a} ${p}%, ${b})`, [u1, u2, u3, u4, u5] = d.units;
   const ink2 = thShare(ink, page, tint, d.ink[0], 4.6), ink3 = thShare(ink, page, tint, d.ink[1], 3.05);
-  return `[data-theme="${id}"] { color-scheme: ${mode};
+  return `[data-scheme="${id}"] { color-scheme: ${mode};
   --page: ${page}; --surface: ${surface}; --tint: ${tint}; --bar: ${d.bar || page};
   --ink: ${ink}; --ink-2: ${mix(ink2, ink, page)}; --ink-3: ${mix(ink3, ink, page)}; --on-ink: ${page}; --primary: ${primary}; --on-primary: ${onPrimary};
   --line: ${mix(d.lines[0], ink, page)}; --line-2: ${mix(d.lines[1], ink, page)}; --focus: ${d.focus};
@@ -109,7 +110,7 @@ const thDevice = matchMedia("(prefers-color-scheme: dark)");
 const thPick = mode => thOf(state.lab[mode]) ? state.lab[mode] : THEMES[mode][0][0];
 function applyTheme() {
   const dark = TH.mode === "dark" || (TH.mode === "system" && thDevice.matches);
-  document.documentElement.dataset.theme = thPick(dark ? "dark" : "light");
+  document.documentElement.dataset.scheme = thPick(dark ? "dark" : "light");
 }
 thDevice.addEventListener("change", () => { if (TH.mode === "system") { applyTheme(); navbar(); } });
 function setTheme(mode) {                                  // (the theme menu, and the bar's Light / dark)
@@ -130,7 +131,7 @@ function themePop() {
 // ---------- the Colours page: every scheme as a small piece of the site ----------
 function thCard(t) {
   const [mode, id, name, note] = t, chosen = thPick(mode) === id, starred = TH.stars.has(id);
-  return `<article class="th-card" data-theme="${id}" aria-current="${chosen}">
+  return `<article class="th-card" data-scheme="${id}" aria-current="${chosen}">
     <div class="th-prev" aria-hidden="true">
       <div class="th-bar"><span class="th-brand">${icon("wave")}</span><span class="th-link on">Browse</span><span class="th-link">Practice</span><span class="th-link">Paper builder</span></div>
       <div class="th-body">

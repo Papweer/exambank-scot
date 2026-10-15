@@ -1,5 +1,5 @@
 /* The Colours page (round 7): every scheme drawn as a small piece of the site in its own colours (each card carries
-   its scheme's data-theme). Its classes start th-. */
+   its scheme's data-scheme). Its classes start th-. */
 .th-sec + .th-sec { margin-top: 28px; }
 .th-sec h2 { margin-bottom: var(--gap); font-size: 1.15em; font-weight: 600; }
 .th-sec h2 .count { margin-left: 4px; font-weight: 500; }

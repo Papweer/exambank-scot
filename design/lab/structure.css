@@ -1,7 +1,7 @@
 /* The site's structure, as decided in the structure round (2026-10-14): a top bar, pages opening with a title, tonal
    buttons, rounded corners, tinted panels (light grey on a white page), compact density, segmented tabs and toggles,
    filled inputs, icons with labels. The tokens below are the neutral light scheme's; every colour scheme (themes.js)
-   sets the same tokens on [data-theme]. --primary is a scheme's accent (the main button, what is chosen); the neutral
+   sets the same tokens on [data-scheme]. --primary is a scheme's accent (the main button, what is chosen); the neutral
    schemes use ink. The navigation bar is in nav.css. */
 
 /* Page classes never take the names the renderer gives its parts (piece, text, run, maths, slot, rules, table, cell,
