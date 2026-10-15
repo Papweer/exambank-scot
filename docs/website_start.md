@@ -117,7 +117,8 @@ the converted dataset. This is where to find what that work needs.
   filter or "other versions"); `families.json` and the index's `family` can go from the export when the site is built.
 - **Page classes never reuse the renderer's names** (piece, text, run, maths, slot, rules, table, cell, group, figure,
   option, img, scheme): a page rule would restyle the questions (a `.option` rule once broke every multiple-choice
-  option).
+  option). A page's own classes, state classes too, carry its prefix (`bd-`, `pr-`, `b-`) so they never meet a
+  site-wide one (an `empty` state class on an answer space once took the site's `.empty` empty-state style).
 - **The current site** (`site/index.html`, `site/js/*.js`, `site/style.css`) still runs on the old page crops
   (`site/data/questions.json`, `site/img/`, the crop fonts `site/fonts/f_*`, `fonts.css`). It is to be replaced: the
   user dislikes much of it, the paper builder above all. Nothing is kept for compatibility (the site is not public):
