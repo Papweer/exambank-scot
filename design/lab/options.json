@@ -1,24 +1,23 @@
 {
- "title": "Paper builder, step 4",
- "note": "The frame, the contents and working on the pages are decided. Step 4 is the layout settings in the right column (open them with Layout below 1280 px). In every option: the settings change the pages as you go; the subtitle and the time allowed show on the covers (still placeholders); changing the answer space, or choosing As in the exam again, with spaces you changed asks first (Keep them changes nothing). Tell me if a setting is missing or not needed.",
+ "title": "Paper builder, step 5",
+ "note": "The frame, the contents, working on the pages and the layout settings are decided. Step 5 is adding questions and choosing a question's parts (Choose parts in a question's tools or ⋯; try 2024 P2 Q11, Q2 of Section 2, whose (b)(ii) uses (b)(i)). In every option: a part left out is not drawn and the parts left are relabelled (a), (b)… when Relabel parts is on; a kept part that uses one left out gets its result stated before it, as the bank words it (click it on the page to change the words). Covers, the answer grid, the scheme and export are still placeholders.",
  "axes": [
-  {"id": "lgroup", "name": "How the settings are set out",
+  {"id": "addq", "name": "Adding questions from the builder", "hint": "Add questions at the top of the page.",
    "choices": [
-    {"id": "list", "name": "One list", "desc": "Every setting under its heading, all in view."},
-    {"id": "more", "name": "Main ones, then More", "desc": "Details, booklets, answer space and pages; extra pages, numbering and the question settings under More settings."},
-    {"id": "accordion", "name": "Groups that open", "desc": "A line a group saying what it is set to; click it to open."},
-    {"id": "tabs", "name": "Tabs", "desc": "Paper, Pages and Questions."}
+    {"id": "panel", "name": "A finder at the left", "desc": "The left column becomes a finder (search, type, unit) with a small picture of each question and Add; the pages update beside it. Done brings Contents back."},
+    {"id": "window", "name": "A finder in a window", "desc": "The same finder over the page with larger pictures; close it to see the paper."},
+    {"id": "browse", "name": "Go to Browse", "desc": "Browse opens with a bar saying what the paper holds and Back to the paper."}
    ]},
-  {"id": "lpreset", "name": "Starting points", "hint": "Full exam, Class test or Worksheet: each sets several settings at once.",
+  {"id": "parts", "name": "Choosing a question's parts",
    "choices": [
-    {"id": "none", "name": "None", "desc": "Only the settings themselves."},
-    {"id": "cards", "name": "Cards at the top", "desc": "Three small cards above the settings; the one the settings match is lit."},
-    {"id": "menu", "name": "A menu at the top", "desc": "Start from: a dropdown, showing Custom when the settings match none."}
+    {"id": "window", "name": "A window", "desc": "Its parts with ticks, marks and topics; the result of a part left out stated in a box; the pages update behind it."},
+    {"id": "page", "name": "On the page", "desc": "The question shows every part, those left out faded; tick them in the margin (or click a part) and press Done."},
+    {"id": "contents", "name": "In the contents", "desc": "Its row opens into its parts with ticks."}
    ]}
  ],
  "presets": [
-  {"id": "l1", "name": "Simple", "desc": "Main settings, then More; cards to start from.", "values": {"lgroup": "more", "lpreset": "cards"}},
-  {"id": "l2", "name": "Compact", "desc": "Groups that open; a menu to start from.", "values": {"lgroup": "accordion", "lpreset": "menu"}},
-  {"id": "l3", "name": "Everything", "desc": "One list, no starting points.", "values": {"lgroup": "list", "lpreset": "none"}}
+  {"id": "a1", "name": "Beside the pages", "desc": "A finder at the left; parts chosen on the page.", "values": {"addq": "panel", "parts": "page"}},
+  {"id": "a2", "name": "Windows", "desc": "A finder in a window; parts in a window.", "values": {"addq": "window", "parts": "window"}},
+  {"id": "a3", "name": "Browse and Contents", "desc": "Browse for questions; parts in the contents.", "values": {"addq": "browse", "parts": "contents"}}
  ]
 }

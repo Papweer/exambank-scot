@@ -300,7 +300,7 @@ function renderModal() {
 
 // ---------- the page ----------
 function renderBrowse(main) {
-  main.innerHTML = `${pagehead("Browse questions", `${DATA.total} questions from SQA Higher Physics past papers, 2007–2026`)}
+  main.innerHTML = `${bdAddingBar()}${pagehead("Browse questions", `${DATA.total} questions from SQA Higher Physics past papers, 2007–2026`)}
     <div class="browse" id="b-root"><div id="b-filters" class="b-filters-slot">${sidebarHtml()}</div>
       <div class="scrim b-scrim" data-act="b-drawer-close"></div><section class="results" id="b-results"></section></div>`;
   document.body.classList.toggle("sheet-open", B.drawer);
@@ -491,7 +491,7 @@ document.addEventListener("click", ev => {
     case "b-none": B.picked.clear(); B.anchor = null; refreshPicks(); return picksDone();
     case "b-bulk-add": {
       const add = [...B.picked].filter(id => !state.basket.includes(id));
-      state.basket.push(...add); B.picked.clear(); setActiveNav();
+      state.basket.push(...add); B.picked.clear(); setActiveNav(); bdAddingRefresh();
       for (const b of $$(".paper-count")) { b.classList.remove("pulse"); void b.offsetWidth; b.classList.add("pulse"); }
       toast(`Added ${plural(add.length, "question")} to the paper`);
       return updateResults();

@@ -47,6 +47,7 @@ const state = {
   popAnchor: null, libTab: "papers",
   optsW: 340,
   zoom: 1, tab: "question", back: null,                    // back: where a question's page was opened from
+  adding: false,                                           // Browse opened from the builder's Add questions (its bar back to the paper)
   basket: ["modern_2026_p1_q20", "modern_2026_p1_q19", "modern_2025_p1_q20", "modern_2024_p1_q2", "modern_2025_p1_q5", "modern_2025_p1_q9",
            "modern_2026_p1_q3", "modern_2024_p1_q7", "modern_2026_p2_q13", "modern_2024_p2_q11", "modern_2025_p2_q8", "modern_2026_p2_q5"],
 };
@@ -157,7 +158,7 @@ const need = ids => Promise.all([...new Set(ids.filter(id => BY_ID[id] && !Q[id]
 
 // ---------- questions drawn by the rendering core ----------
 // The builder's chrome goes into the slots: the number, part labels, marks and option letters.
-function fillSlots(q, piece, num, { marks = true } = {}) {
+function fillSlots(q, piece, num, { marks = true, labels = null } = {}) {   // labels: the parts relabelled (the builder)
   const partMarks = Object.fromEntries((q.parts || []).map(p => [p.label, p.marks]));
   const st = q.style || {};
   const walk = (objs, key) => objs.map(o => {
@@ -165,7 +166,7 @@ function fillSlots(q, piece, num, { marks = true } = {}) {
     if (o.t === "slot") {
       let run = null;
       if (o.k === "num") run = { s: `${num}.`, b: st.num?.b ?? 1 };
-      else if (o.k === "label") run = { s: `(${String(o.part).split(".").pop()})`, ...(st.label?.b ? { b: 1 } : {}) };
+      else if (o.k === "label") run = { s: `(${String(labels?.[o.part] ?? o.part).split(".").pop()})`, ...(st.label?.b ? { b: 1 } : {}) };
       else if (o.k === "marks" && marks && partMarks[o.part] != null) run = { s: String(partMarks[o.part]), b: 1 };
       else if (o.k === "key") run = { s: o.key || k || "", ...(st.key?.b ? { b: 1 } : {}) };
       return run ? { ...o, _fill: run } : o;
@@ -516,6 +517,7 @@ function toggleBasket(id) {
     b.innerHTML = `${icon(had ? "plus" : "check")}<span class="lbl">${had ? "Add to paper" : "In paper"}</span>`;
   }
   setActiveNav();
+  bdAddingRefresh();
   if (!had) for (const b of $$(".paper-count")) { b.classList.remove("pulse"); void b.offsetWidth; b.classList.add("pulse"); }
   toast(had ? `Removed ${shortLabel(BY_ID[id])} from the paper` : `Added ${shortLabel(BY_ID[id])} to the paper`, () => toggleBasket(id));
 }
@@ -577,7 +579,7 @@ async function start() {
     const saved = JSON.parse(localStorage.getItem(STORE) || "null");
     if (saved) for (const a of AXES) if (a.choices.some(c => c.id === saved[a.id])) state.lab[a.id] = saved[a.id];
   } catch {}
-  $("#proto").innerHTML = `<span class="proto-title">Paper builder, step 4: the layout settings · Browse and Practice decided · the other pages are placeholders</span><span class="proto-mode" id="proto-mode"></span><span class="proto-gap"></span>
+  $("#proto").innerHTML = `<span class="proto-title">Paper builder, step 5: adding questions and choosing parts · Browse and Practice decided · the other pages are placeholders</span><span class="proto-mode" id="proto-mode"></span><span class="proto-gap"></span>
     <button class="proto-btn proto-opts" data-act="opts" aria-pressed="false">${icon("sliders")}Options</button>
     <button class="proto-btn proto-kit" data-act="kit" aria-pressed="false">Kit</button>
     <button class="proto-btn" data-act="theme">${icon("moon")}Light / dark</button>`;

@@ -91,9 +91,15 @@ the converted dataset. This is where to find what that work needs.
   the full page offers). Step 4 is the layout settings: details (subtitle; time allowed from the marks at the exam's
   pace, changeable), booklets, answer space (changing it, or choosing the exam's again, with spaces changed by hand
   asks first; keeping them changes nothing), pages (covers, data sheet, relationships sheet), extra answer pages,
-  numbering, relabelling parts, showing sources. Open: how they are set out (one list, main ones then More, groups
-  that open, tabs) and starting points (none, cards, a menu: full exam, class test, worksheet). Next steps proposed:
-  adding questions and choosing parts, covers, the marking scheme beside the pages, saving, sharing and export. What the designs need from the bank's metadata is in
+  numbering, relabelling parts, showing sources; decided as one list with no starting points; the booklets are
+  "2 separate papers" or "One paper". Two pages across shows page 1 on the left (pairs 1–2, 3–4). A space dragged to
+  nothing stays as a dashed line, to be pulled open again (so a part the exam gave no space can have some). Step 5 is
+  adding questions and choosing parts: a part left out is not drawn; the parts left are relabelled when Relabel parts
+  is on; a kept part that uses one left out gets its result stated before it (the bank's `given`, editable on the
+  page); a question keeps at least one part. Open: where questions are found from the builder (a finder in the left
+  column, a finder in a window, Browse with a bar back to the paper) and where parts are chosen (a window, ticks on
+  the page, the contents). Next steps proposed: covers, the marking scheme beside the pages, saving, sharing and
+  export. What the designs need from the bank's metadata is in
   `docs/metadata_needed.md`. The pages not yet designed are placeholders.
 - **No variants** (the user, 2026-10-14): the site has no families of near-identical questions (no grouping, versions
   filter or "other versions"); `families.json` and the index's `family` can go from the export when the site is built.
