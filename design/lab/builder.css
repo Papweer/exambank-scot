@@ -1,4 +1,4 @@
-/* The paper builder (round 5: steps 1–7 decided; step 8 keeping and sharing). Its classes
+/* The paper builder (round 5: steps 1–8 decided). Its classes
    start bd- (never the renderer's names). The pages are drawn in pt (1 px = 1 pt) and zoomed as a whole (bdFit); the tools
    over them are at the screen's size. */
 .bd { --bd-side: 250px; --bd-lay: 290px; }
@@ -179,8 +179,6 @@ body.bd-resizing :is(.bd-hov, .bd-pick, .bd-qtools) { visibility: hidden; }     
 .bd-saved .icon { --icon: 14px; color: var(--ok); }
 .bd-unsaved { color: var(--warn); font-weight: 600; }
 .bd-saveline { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.bd-actlist { display: flex; flex-direction: column; gap: 1px; margin: 0 -6px; }
-.bd-actlist .pop-item { min-height: var(--ctl-sm); padding: 4px 8px; }
 
 /* ---------- by width ---------- */
 @container app (max-width: 1279px) {             /* the layout column opens on demand */

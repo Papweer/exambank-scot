@@ -13,9 +13,10 @@
 // left out is stated before the part using it, marked on screen. The marking scheme (step 6): Marking scheme in the
 // floating tools shows the marking instructions in place of the pages, as pages of their own as they will print (a
 // header over every question, Section 1's answers in one table, a long scheme split between rows). Export (step 7):
-// Export PDF opens a window to tick each booklet and the marking instructions, a PDF each or one PDF, or Print. Step 8
-// is keeping and sharing the paper, with what is open as options (savemode, paperacts, papers). Covers and the answer
-// grid are placeholders until their own steps.
+// Export PDF opens a window to tick each booklet and the marking instructions, a PDF each or one PDF, or Print.
+// Keeping the paper (step 8): saved when you choose; Share and Start a new paper under Export, Practise and Save a
+// copy in ⋯; the paper's name opens the recent papers. Covers and the answer grid are placeholders until their own
+// steps; the library page is designed later.
 
 const BD = {
   title: "Class test: waves and electricity",
@@ -38,7 +39,8 @@ const BD = {
   scheme: false,                       // the marking instructions showing in place of the pages
   books: [],                           // each booklet's page count, as last drawn (for Export)
   exp: null, expFiles: null,           // the export window: what is ticked, and as one PDF or a PDF each
-  lastSig: null, savedSig: null, savedAt: 0, fresh: false,   // the paper as last drawn and as last saved (savemode), when; a new paper
+  lastSig: null, savedSig: null, savedAt: 0, fresh: false,   // the paper as last drawn and as last saved, when; a new paper
+  current: null, loadedAt: null,       // the saved paper being built (none: a new one), and when it was saved
   noClick: false,                      // (the click that ends a drag)
   L: { time: null, booklets: true, space: true, numbering: "sections", cover: true, data: true, rels: true, extra: 1, relabel: true, source: false },
 };
@@ -448,52 +450,80 @@ function bdLayout() {
     ${field("Numbering", bdSeg("numbering", [["sections", "Per section"], ["throughout", "Throughout"]]))}
     ${field("Questions", `${bdSwitch("relabel", "Relabel parts")}${bdSwitch("source", "Show where each question is from")}`)}</div>`;
 }
-// ---------- keeping and sharing the paper (step 8: savemode kept as you go or saved when chosen; paperacts where the
-// rest goes; papers how another is opened). The prototype keeps nothing: Share and the other papers say what they would do.
+// ---------- keeping the paper: saved when you choose (Save, Ctrl+S; the panel says when changes are not saved), the
+// recent papers opened from its name. The prototype keeps the papers in memory only, and Share says what it would
+// download.
 const bdSig = () => JSON.stringify([state.basket, [...BD.keep], [...BD.given], [...BD.space], [...BD.breaks], [...BD.pbreaks], BD.L]);
-function bdKeepTrack() {                                   // (as the page is drawn: a change kept at once, or marked as not saved)
-  const sig = bdSig();
-  if (BD.lastSig == null) {                                 // (the sample paper, saved a few minutes ago; a new one, not yet when saving is chosen)
-    BD.lastSig = sig;
-    BD.savedSig = BD.fresh && state.lab.savemode === "manual" ? null : sig;
-    BD.savedAt = BD.fresh ? Date.now() : Date.now() - 3 * 60000;
-    BD.fresh = false;
-    return;
-  }
-  if (sig === BD.lastSig) return;
-  BD.lastSig = sig;
-  if (state.lab.savemode === "auto") { BD.savedSig = sig; BD.savedAt = Date.now(); }
+const bdSnap = () => ({ title: BD.title, basket: [...state.basket], keep: [...BD.keep], given: [...BD.given], space: [...BD.space], breaks: [...BD.breaks], pbreaks: [...BD.pbreaks], L: { ...BD.L } });
+let bdPapers = null;                                       // the saved papers, {id, title, at, snap}: this one and three samples
+function bdPaperList() {
+  if (bdPapers) return bdPapers;
+  const day = s => { const [d, m] = s.split(" "); return new Date(2026, BD_MONTHS.indexOf(m), +d, 16).getTime(); };
+  const sets = [null, e => e.type === "mcq" && e.id.startsWith("modern_2025_p1_"), e => e.type === "written" && e.unit === "ODU" && e.in_spec !== "no", e => e.unit === "SKILLS" && e.in_spec !== "no"];
+  bdPapers = SAVED.map(([title, n, , when], k) => ({ id: `paper-${k}`, title, at: k ? day(when) : Date.now() - 3 * 60000,
+    snap: k ? { ...bdSnap(), title, basket: ENTRIES.filter(sets[k]).slice(0, n).map(e => e.id), keep: [], given: [], space: [], breaks: [], pbreaks: [] } : bdSnap() }));
+  BD.current = "paper-0";
+  return bdPapers;
 }
-const bdAgo = t => { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? "just now" : m === 1 ? "a minute ago" : m < 60 ? `${m} minutes ago` : `at ${new Date(t).toTimeString().slice(0, 5)}`; };
+const bdSnapMarks = sn => sn.basket.reduce((t, id) => { const kept = new Map(sn.keep).get(id); return t + (kept ? bdLeaves(id).filter(p => kept.includes(p.label)).reduce((u, p) => u + p.marks, 0) : BY_ID[id].marks); }, 0);
+const BD_MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const bdWhen = t => { const d = new Date(t); return d.toDateString() === new Date().toDateString() ? "today" : `${d.getDate()} ${BD_MONTHS[d.getMonth()]}`; };
+function bdKeepTrack() {                                   // (as the page is drawn: whether there are changes not saved)
+  const sig = bdSig();
+  if (BD.lastSig != null) { BD.lastSig = sig; return; }
+  bdPaperList();
+  BD.lastSig = sig;                                        // (a paper just opened is as saved; a new one is not saved yet)
+  BD.savedSig = BD.fresh ? null : sig;
+  BD.savedAt = BD.fresh ? Date.now() : BD.loadedAt ?? Date.now() - 3 * 60000;
+  BD.fresh = false;
+}
+const bdAgo = t => { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? "just now" : m === 1 ? "a minute ago" : m < 60 ? `${m} minutes ago` : m < 1440 ? `at ${new Date(t).toTimeString().slice(0, 5)}` : `on ${bdWhen(t)}`; };
 function bdSaveLine() {
-  if (state.lab.savemode === "auto") return `<p class="bd-saved">${icon("check")}Saved in this browser ${bdAgo(BD.savedAt)}</p>`;
   const dirty = BD.lastSig !== BD.savedSig;
   return `<div class="bd-saveline"><span class="${dirty ? "bd-unsaved" : "bd-saved"}">${!dirty ? `${icon("check")}Saved ${bdAgo(BD.savedAt)}` : BD.savedSig == null ? "Not saved yet" : "Changes not saved"}</span>${btn("Save", "", { sm: true, kind: dirty ? "" : "ghost", attrs: `data-act="bd-save" title="Save (Ctrl+S)" ${dirty ? "" : "disabled"}` })}</div>`;
 }
-const BD_PACTS = { practise: ['data-act="pr-paper"', "Practise this paper", "practice"], share: ['data-act="bd-share"', "Share as a file", "share"],
-                   copy: ['data-act="bd-dup"', "Save a copy", "copy"], fresh: ['data-act="bd-new"', "Start a new paper", "plus"] };
-function bdPaperPanel(summary) {                           // the paper's name, how it is kept, its summary, Export and the rest
-  const exp = btn("Export PDF", "download", { kind: "primary", attrs: 'data-act="bd-expwin" aria-haspopup="true"' }), look = state.lab.paperacts;
-  const name = state.lab.papers === "switcher" ? `<button class="bd-pname" data-act="bd-papers" aria-haspopup="true" title="Your papers"><b>${esc(BD.title)}</b>${icon("down")}</button>` : "";
-  const more = keys => iconbtn("more", "More", `data-act="bd-more" data-v="${keys}" aria-haspopup="true"`);
-  const acts = look === "buttons" ? `<div class="bd-paperacts">${exp}</div><div class="bd-paperacts">${btn("Share", "share", { sm: true, attrs: 'data-act="bd-share"' })}${btn("Practise", "practice", { sm: true, attrs: 'data-act="pr-paper"' })}${more("copy fresh")}</div>`
-    : look === "list" ? `<div class="bd-paperacts">${exp}</div><div class="bd-actlist">${["share", "practise", "copy", "fresh"].map(k => { const [a, l, ic] = BD_PACTS[k]; return `<button class="pop-item" ${a}>${icon(ic)}<span class="pi-main"><b>${l}</b></span></button>`; }).join("")}</div>`
-    : `<div class="bd-paperacts">${exp}${more("practise share copy fresh")}</div>`;
-  return `<section class="panel bd-panel bd-paper"><div class="panel-body">${name}${bdSaveLine()}<p class="bd-sum">${summary}</p>${acts}</div></section>`;
+function bdPaperPanel(summary) {                           // the paper's name (its recent papers), whether it is saved, its summary, Export and the rest
+  return `<section class="panel bd-panel bd-paper"><div class="panel-body">
+    <button class="bd-pname" data-act="bd-papers" aria-haspopup="true" title="Your papers"><b>${esc(BD.title)}</b>${icon("down")}</button>${bdSaveLine()}<p class="bd-sum">${summary}</p>
+    <div class="bd-paperacts">${btn("Export PDF", "download", { kind: "primary", attrs: 'data-act="bd-expwin" aria-haspopup="true"' })}</div>
+    <div class="bd-paperacts">${btn("Share", "share", { sm: true, attrs: 'data-act="bd-share"' })}${btn("Start a new paper", "plus", { sm: true, attrs: 'data-act="bd-new"' })}${iconbtn("more", "More", 'data-act="bd-more" aria-haspopup="true"')}</div></div></section>`;
 }
-function bdSave() { BD.savedSig = BD.lastSig; BD.savedAt = Date.now(); bdRedraw(); toast("Saved in Saved papers"); }
-function bdNewPaper() {                                    // (the paper being built put aside: in Saved papers, or with Undo)
-  const before = { basket: [...state.basket], keep: new Map(BD.keep), given: new Map(BD.given), space: new Map(BD.space), breaks: new Set(BD.breaks), pbreaks: new Set(BD.pbreaks), title: BD.title };
-  const fresh = () => {
-    state.basket = []; BD.keep.clear(); BD.given.clear(); BD.space.clear(); BD.breaks.clear(); BD.pbreaks.clear();
-    BD.title = "Untitled paper"; BD.sel = BD.hov = BD.sp = BD.choosing = null; BD.lastSig = null; BD.fresh = true;
-    setActiveNav(); bdRedraw();
-    toast("Started a new paper", () => { Object.assign(BD, { title: before.title, keep: before.keep, given: before.given, space: before.space, breaks: before.breaks, pbreaks: before.pbreaks });
-                                         state.basket = before.basket; BD.lastSig = null; setActiveNav(); bdRedraw(); });
-  };
-  const unsaved = state.lab.savemode === "manual" && BD.lastSig !== BD.savedSig;
-  dialog("Start a new paper?", `<p>${unsaved ? "This paper has changes not saved." : "This one stays in Saved papers."}</p>`,
-         unsaved ? [["Cancel", "", null], ["Don't save", "", fresh], ["Save and start", "primary", () => { BD.savedSig = BD.lastSig; fresh(); }]] : [["Cancel", "", null], ["Start a new paper", "primary", fresh]]);
+function bdSaveNow() {                                     // (into the saved papers: this one's entry, or a new one)
+  const list = bdPaperList();
+  let p = list.find(x => x.id === BD.current);
+  if (!p) { p = { id: `paper-${Date.now()}` }; list.push(p); BD.current = p.id; }
+  Object.assign(p, { title: BD.title, at: Date.now(), snap: bdSnap() });
+  BD.savedSig = BD.lastSig;
+  BD.savedAt = p.at;
+}
+function bdSave() { bdSaveNow(); bdRedraw(); toast("Saved"); }
+function bdCopy() {
+  const title = `${BD.title} (copy)`;
+  bdPaperList().push({ id: `paper-${Date.now()}`, title, at: Date.now(), snap: { ...bdSnap(), title } });
+  toast(`Saved a copy, “${title}”`);
+}
+function bdAskToSave(then) {                               // (changes not saved: save them first, or leave them)
+  if (BD.lastSig === BD.savedSig || !state.basket.length && BD.savedSig == null) return then();
+  dialog("Save the changes first?", `<p>“${esc(BD.title)}” has changes not saved.</p>`, [["Cancel", "", null], ["Don't save", "", then], ["Save", "primary", () => { bdSaveNow(); then(); }]]);
+}
+function bdLoad(sn, current, at) {
+  Object.assign(BD, { title: sn.title, keep: new Map(sn.keep), given: new Map(sn.given), space: new Map(sn.space), breaks: new Set(sn.breaks), pbreaks: new Set(sn.pbreaks), L: { ...sn.L },
+                      current, loadedAt: at, sel: null, hov: null, sp: null, choosing: null, zoom: null, lastSig: null });
+  state.basket = [...sn.basket];
+  setActiveNav();
+}
+function bdOpenPaper(id) {
+  const p = bdPaperList().find(x => x.id === id);
+  if (p) bdAskToSave(() => { bdLoad(p.snap, p.id, p.at); bdRedraw(); window.scrollTo(0, 0); toast(`Opened “${p.title}”`); });
+}
+function bdNewPaper() {                                    // (this one put aside: kept in the saved papers if saved, or back with Undo)
+  bdAskToSave(() => {
+    const before = { snap: bdSnap(), current: BD.current, at: BD.loadedAt, sig: BD.lastSig, saved: BD.savedSig, savedAt: BD.savedAt };
+    bdLoad({ title: "Untitled paper", basket: [], keep: [], given: [], space: [], breaks: [], pbreaks: [], L: { ...BD.L } }, null, null);
+    BD.fresh = true;
+    bdRedraw();
+    toast("Started a new paper", () => { bdLoad(before.snap, before.current, before.at); Object.assign(BD, { lastSig: before.sig, savedSig: before.saved, savedAt: before.savedAt }); bdRedraw(); });
+  });
 }
 
 // ---------- export: a window to tick what goes (each booklet, the marking instructions), a PDF each or one PDF ----------
@@ -918,13 +948,14 @@ document.addEventListener("click", ev => {
     case "bd-expclose": $("#layer").innerHTML = ""; return;
     case "bd-expgo": $("#layer").innerHTML = ""; return bdExported([...BD.exp], BD.expFiles === "one");
     case "bd-print": $("#layer").innerHTML = ""; return bdPrinted();
-    case "bd-more": return openPop(t, `<div class="pop-list">${d.v.split(" ").map(k => bdItem(...BD_PACTS[k])).join("")}</div>`);
+    case "bd-more": return openPop(t, `<div class="pop-list">${bdItem('data-act="pr-paper"', "Practise this paper", "practice")}${bdItem('data-act="bd-dup"', "Save a copy", "copy")}</div>`);
     case "bd-save": return bdSave();
     case "bd-share": return toast(`Prototype: this would download the paper as a file, “${BD.title}.paper.json”, which Saved papers can open.`);
-    case "bd-dup": return toast(`Prototype: a copy would go in Saved papers as “${BD.title} (copy)”.`);
+    case "bd-dup": return bdCopy();
     case "bd-new": return bdNewPaper();
-    case "bd-papers": return openPop(t, `<div class="pop-list">${SAVED.filter(([n]) => n !== BD.title).slice(0, 4).map(([n, q, m, when]) =>
-        `<button class="pop-item" data-act="todo" data-msg="Prototype: opening another paper is not part of the lab."><span class="pi-main"><b>${esc(n)}</b><small>${plural(q, "question")} · ${m} marks · ${when}</small></span></button>`).join("")}
+    case "bd-open": return bdOpenPaper(d.v);
+    case "bd-papers": return openPop(t, `<div class="pop-list">${bdPaperList().filter(p => p.id !== BD.current).sort((a, b) => b.at - a.at).slice(0, 5).map(p =>
+        `<button class="pop-item" data-act="bd-open" data-v="${p.id}"><span class="pi-main"><b>${esc(p.title)}</b><small>${plural(p.snap.basket.length, "question")} · ${bdSnapMarks(p.snap)} marks · ${bdWhen(p.at)}</small></span></button>`).join("")}
         <div class="pop-sep">${bdItem('data-act="bd-new"', "Start a new paper", "plus")}<a class="pop-item" href="#" data-go="papers">${icon("papers")}<span class="pi-main"><b>All saved papers</b></span></a></div></div>`);
     case "bd-cmenu": return openPop(t, `<div class="pop-list">${[["topic", "Arrange by topic", "list"], ["year", "Arrange by year", "clock"], ["marks", "Arrange by marks", "sliders"], ["shuffle", "Shuffle each section", "shuffle"]]
         .map(([v, l, ic]) => bdItem(`data-act="bd-arrange" data-v="${v}"`, l, ic)).join("")}<div class="pop-sep">${bdItem('data-act="bd-clear"', "Remove every question", "trash", { danger: true })}</div></div>`);
@@ -978,7 +1009,7 @@ document.addEventListener("keydown", ev => {
     if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); return bdPick(row.dataset.id); }
     if (ev.altKey && (ev.key === "ArrowUp" || ev.key === "ArrowDown")) { ev.preventDefault(); return bdMove(row.dataset.id, ev.key === "ArrowUp" ? -1 : 1); }
   }
-  if ((ev.ctrlKey || ev.metaKey) && ev.key === "s" && state.lab.savemode === "manual") { ev.preventDefault(); return bdSave(); }
+  if ((ev.ctrlKey || ev.metaKey) && ev.key === "s") { ev.preventDefault(); return bdSave(); }
   if (ev.key !== "Escape" || $(".pop-layer") || $("#layer").innerHTML) return;
   if (BD.sideOpen || BD.layOpen) { BD.sideOpen = BD.layOpen = false; return bdClass(); }
   if (BD.choosing) { BD.choosing = null; return bdRedraw(); }
