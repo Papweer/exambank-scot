@@ -192,7 +192,7 @@ function bdPage(pg, k, last) {
   if (pg.kind === "questions") {
     for (const b of pg.blocks) {
       const wrap = document.createElement("div");
-      wrap.className = `bd-block${b.el ? "" : " bd-space"}${!b.el && !b.h ? " empty" : ""}${b.given ? " bd-givenblock" : ""}`;
+      wrap.className = `bd-block${b.el ? "" : " bd-space"}${!b.el && !b.h ? " bd-zero" : ""}${b.given ? " bd-givenblock" : ""}`;
       if (b.item) wrap.dataset.item = b.item;
       if (b.part) wrap.dataset.part = b.part;
       if (b.first) wrap.dataset.first = "";
@@ -481,7 +481,7 @@ document.addEventListener("pointermove", ev => {
   d.pt = Math.max(0, Math.min(d.max, d.h0 + Math.round((ev.clientY - d.y) / BD.z / BD_SNAP) * BD_SNAP));
   const dy = d.pt - d.h0;
   d.el.style.height = `${d.pt}px`;
-  d.el.classList.toggle("empty", !d.pt);
+  d.el.classList.toggle("bd-zero", !d.pt);
   for (const b of d.after) b.style.transform = dy ? `translateY(${dy}px)` : "";
   const s = $(".bd-stools");
   for (const lbl of $$(".bd-slabel, .bd-shsize", s)) lbl.textContent = bdLines(d.pt);
