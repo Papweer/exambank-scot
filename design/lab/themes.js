@@ -1,9 +1,8 @@
 // Colours (round 7): a large set of generic light and dark schemes, to narrow down to the site's defaults. A scheme
 // gives a few colours (page, surface, panels, ink, the accent and what goes on it, and its own status and unit colours
 // where it has them); the rest of the site's tokens are worked out from those, so every scheme sets the same tokens,
-// as a CSS rule on [data-scheme] (the page, or one of the Colours page's previews; not data-theme, which the page
-// hosting the published lab sets to its own light or dark). The site shows the light scheme chosen (option light) or
-// the dark one (option dark), as the theme menu says: light, dark, or as the device is set.
+// as a CSS rule on [data-scheme] (the page, or one of the Colours page's previews). The site shows the light scheme
+// chosen (option light) or the dark one (option dark), as the theme menu says: light, dark, or as the device is set.
 // The Colours page (in the bar at the top) draws every scheme as a small piece of the site, to star and to try.
 
 const TH_LIGHT = {                                         // (the defaults a light scheme takes where it gives none)

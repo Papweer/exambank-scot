@@ -5,9 +5,10 @@ library decided: browse.js, practice.js, builder.js, library.js and their styles
 the prototype's own controls (proto.css), sqa-font, the rendering core (site/js/core) and the course index inlined
 (with the relationships typeset by the converter's MathJax from relationships.json, and the command words each
 question uses); the questions themselves in one file per paper (build/data/<paper>.json, with their drawings), fetched as the page needs them, and the data and
-relationships sheets' pages (build/data/res/). Published as a private link with those files beside it, so it can be
-tried on a tablet.
-    .venv/bin/python design/lab/build.py     -> design/lab/build/browse.html, design/lab/build/data/
+relationships sheets' pages (build/data/res/). It runs locally (the paper files are fetched, so it needs a server);
+a tablet on the same network opens it at this computer's address:
+    .venv/bin/python design/lab/build.py     -> design/lab/build/index.html, design/lab/build/data/
+    python3 -m http.server 8100 -d design/lab/build      then open http://localhost:8100
 Drawings over HEAVY bytes (photographs and dense plots drawn as paths, 39 files, 24 MB together) go in as JPEG
 images here, to keep the prototype small; the site draws every drawing from its vector file.
 """
@@ -23,7 +24,7 @@ HERE = Path(__file__).parent
 ROOT = HERE.parents[1]
 SITE = ROOT / "site"
 DATA = SITE / "data" / "higher-physics"
-OUT = HERE / "build" / "browse.html"
+OUT = HERE / "build" / "index.html"
 PAPERS = HERE / "build" / "data"
 CORE = ["fontmetrics", "maths", "layout", "piece", "scheme"]     # in dependency order
 HEAVY = 150_000

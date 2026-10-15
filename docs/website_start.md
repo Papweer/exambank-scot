@@ -22,8 +22,10 @@ the converted dataset. This is where to find what that work needs.
   `sqa-font-metrics.json`). `tools/devsite/review/questions.html` (served by `tools/serve.py`, port 8770) shows how
   questions are loaded and drawn.
 - **Design rounds** (step 4): the clickable prototype is `design/lab/` (`.venv/bin/python design/lab/build.py` writes
-  the page, `build/browse.html`, and one file per paper with its questions and drawings, `build/data/`; not
-  committed; published as a private link with the paper files beside it). It draws real questions with the
+  the page, `build/index.html`, and one file per paper with its questions and drawings, `build/data/`; not
+  committed). It runs locally, no longer as a published link (the user, 2026-10-15): `python3 -m http.server 8100 -d
+  design/lab/build`, then http://localhost:8100 (a tablet on the same network uses this computer's address); after a
+  rebuild a reload shows the change. It draws real questions with the
   rendering core. Round 1 decided the structure (`structure.css`: top bar, pages opening with a title, tonal
   buttons, rounded corners, tinted panels on a white page, compact, segmented tabs, filled inputs, icons with
   labels; themes come later, the user wants a choice of a few). Round 2 decided the navigation bar (`nav.js`,
@@ -171,7 +173,7 @@ the converted dataset. This is where to find what that work needs.
 ## How the user wants it done
 
 - **Design before building, in rounds.** Study how comparable tools handle the job, then show 2–3 concepts per round
-  as clickable HTML prototypes published as private links (so they can be tried on a tablet); the user picks, and the
+  as clickable HTML prototypes in the lab, run locally (a tablet reaches it over the network); the user picks, and the
   next round builds on the picks. Order: a style for the whole site first; then the pages being redone (Browse,
   Practice, the builder, My library with My questions); then the editor's rounds. Touch support from the first
   concept. Never build or restyle a page without an agreed concept.
