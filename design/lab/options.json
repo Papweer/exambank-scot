@@ -1,22 +1,27 @@
 {
- "title": "Paper builder, step 7",
- "note": "The marking scheme is decided (Marking scheme in the floating tools: the marking instructions in place of the pages). Step 7 is export, from Export PDF at the top of the right column. The prototype makes no PDF: a message says what would download. Covers and the answer grid are still placeholders.",
+ "title": "Paper builder, step 8",
+ "note": "Export is decided (a window; a PDF for each). Step 8 is keeping and sharing the paper, at the top of the right column. The prototype keeps nothing between visits: Share, Save a copy and the other papers say what they would do; Start a new paper works (with Undo). Covers and the answer grid are still placeholders.",
  "axes": [
-  {"id": "expui", "name": "Export PDF",
+  {"id": "savemode", "name": "Keeping the paper",
    "choices": [
-    {"id": "dialog", "name": "A window", "desc": "Tick what to export (each booklet, the marking instructions, with their page counts), one PDF or a PDF each; Print there too."},
-    {"id": "menu", "name": "A menu", "desc": "One click for a booklet, the marking instructions, everything, or Print."},
-    {"id": "split", "name": "A split button", "desc": "Export PDF gives everything at once; its arrow opens the menu."}
+    {"id": "auto", "name": "Kept as you go", "desc": "Every change is saved in this browser at once; the panel says when. All your papers are in Saved papers."},
+    {"id": "manual", "name": "Saved when you choose", "desc": "A Save button (and Ctrl+S) puts it in Saved papers; the panel says when there are changes not saved."}
    ]},
-  {"id": "expfiles", "name": "Everything, as", "hint": "What everything together downloads as (the window starts with it).",
+  {"id": "paperacts", "name": "Share, practise, a copy, a new paper",
    "choices": [
-    {"id": "each", "name": "A PDF for each", "desc": "Paper 1, Paper 2 and the marking instructions, each a file of its own."},
-    {"id": "one", "name": "One PDF", "desc": "All of it in one file, in that order."}
+    {"id": "menu", "name": "In the ⋯ menu", "desc": "Beside Export PDF, as now."},
+    {"id": "buttons", "name": "Buttons under Export", "desc": "Share and Practise as buttons; a copy and a new paper in ⋯."},
+    {"id": "list", "name": "A list under Export", "desc": "Each as a line of its own."}
+   ]},
+  {"id": "papers", "name": "Opening another paper",
+   "choices": [
+    {"id": "library", "name": "From My library", "desc": "Saved papers, in the navigation bar."},
+    {"id": "switcher", "name": "From the paper's name", "desc": "The name at the top of the panel opens your recent papers, Start a new paper and All saved papers."}
    ]}
  ],
  "presets": [
-  {"id": "e1", "name": "Window", "desc": "A window, a PDF each.", "values": {"expui": "dialog", "expfiles": "each"}},
-  {"id": "e2", "name": "Menu", "desc": "A menu, a PDF each.", "values": {"expui": "menu", "expfiles": "each"}},
-  {"id": "e3", "name": "Split button", "desc": "Everything at once, as one PDF.", "values": {"expui": "split", "expfiles": "one"}}
+  {"id": "k1", "name": "Like Google Docs", "desc": "Kept as you go, a ⋯ menu, papers from the name.", "values": {"savemode": "auto", "paperacts": "menu", "papers": "switcher"}},
+  {"id": "k2", "name": "Like Word", "desc": "Saved when you choose, buttons, papers from My library.", "values": {"savemode": "manual", "paperacts": "buttons", "papers": "library"}},
+  {"id": "k3", "name": "Everything in view", "desc": "Kept as you go, a list, papers from the name.", "values": {"savemode": "auto", "paperacts": "list", "papers": "switcher"}}
  ]
 }

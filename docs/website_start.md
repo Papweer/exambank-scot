@@ -115,9 +115,12 @@ the converted dataset. This is where to find what that work needs.
   parts kept, numbered and labelled as in the paper. Decided: in place of the pages (Marking scheme in the floating
   tools shows the marking instructions as pages of their own, as they will print), a header over every question,
   Section 1's answers in one table, a long scheme split between rows. Step 7 is export, from Export PDF in the right
-  column (the prototype makes no PDF): open whether it is a window (tick each booklet and the marking instructions,
-  one PDF or a PDF each, Print), a menu or a split button, and what everything downloads as. Left for later: saving
-  and sharing, covers with the cover editor. What the designs need from the bank's metadata is in
+  column (the prototype makes no PDF): decided as a window (tick each booklet and the marking instructions, with
+  their page counts; a PDF for each by default, or one PDF; Print). Step 8 is keeping and sharing the paper, at the
+  top of the right column: open whether it is kept as you go or saved when chosen (Save, Ctrl+S, "Changes not
+  saved"), where Share (as a paper file, as decided for the old builder), Practise, Save a copy and Start a new paper
+  go (a ⋯ menu, buttons, a list), and whether other papers open from My library or from the paper's name. Left for
+  later: covers with the cover editor (the paper's title and subtitle). What the designs need from the bank's metadata is in
   `docs/metadata_needed.md`. The pages not yet designed are placeholders.
 - **No variants** (the user, 2026-10-14): the site has no families of near-identical questions (no grouping, versions
   filter or "other versions"); `families.json` and the index's `family` can go from the export when the site is built.
