@@ -200,7 +200,7 @@ function renderPractice(main) {
   const R = PR.run;
   if (state.arg?.startsWith("s-")) { openLink(state.arg.slice(2)); history.replaceState(null, "", "#practice"); state.arg = null; }
   clearInterval(prTick); prTick = 0;
-  gutterObs.disconnect(); widthObs.disconnect(); spyObs.disconnect();
+  gutterObs.disconnect(); widthObs.disconnect();
   if (state.arg === "do" && R && !R.finished) R.mode === "one" ? renderOne(main) : renderPaper(main);
   else if (state.arg === "mark" && R?.mode === "paper") renderMarking(main);
   else if (state.arg === "results" && R) renderResults(main);
@@ -293,9 +293,8 @@ function renderOne(main) {
     <div class="pr-one${schemeShown() ? " wide" : ""}">
       <section class="pr-q"><div class="pr-qhead"><b>${esc(longLabel(e))}</b><span class="dim">${plural(itemMarks(it), "mark")}</span></div>
         <div class="desk pr-desk" data-draw="q" data-i="${R.i}"></div></section>
-      <section class="panel pr-answer" id="pr-answer">${answerHtml()}</section>
+      <div class="pr-answer" id="pr-answer">${answerHtml()}</div>
     </div>
-    <div class="pr-markbar" id="pr-markbar">${state.lab.m1marks === "bar" && schemeShown() ? markBarHtml(R.i) : ""}</div>
     <div class="practice-nav">${btn("Previous", "left", { attrs: `data-act="pr-go" data-i="${R.i - 1}" ${R.i ? "" : "disabled"}` })}
       ${last ? btn("Finish", "check", { kind: "primary", attrs: 'data-act="pr-end"' }) : `<button class="btn primary" data-act="pr-go" data-i="${R.i + 1}"><span class="lbl">Next question</span>${icon("right")}</button>`}</div>`;
   drawDesks(main);
@@ -321,48 +320,35 @@ function progressHtml() {
       `<button class="pr-step" data-act="pr-go" data-i="${k}" data-s="${x.s}" data-partial="${x.partial}" aria-label="Question ${k + 1}: ${name(x)}" title="Question ${k + 1}: ${name(x)}"></button>`).join("")}</div>
     <span class="dim">${marked.length} of ${plural(R.items.length, "question")} marked${of ? ` · ${got} / ${of} marks` : ""}${skipped ? ` · ${skipped} skipped` : ""}</span></div>`;
 }
-function answerHtml() {
+function answerHtml() {                                    // the answer column's panels
   const R = PR.run, it = R.items[R.i], e = BY_ID[it.id], id = it.id;
+  const box = (title, body, cls = "") => `<section class="panel ${cls}"><div class="panel-head"><h2 class="panel-title">${title}</h2></div>${body}</section>`;
   if (e.type === "mcq") {
     const chosen = R.chosen[id];
-    return `<div class="panel-head"><h2 class="panel-title">Your answer</h2></div><div class="panel-body">
-      <div class="answer-opts" role="radiogroup" aria-label="Options">${"ABCDE".split("").map(k => {
+    return box("Your answer", `<div class="panel-body"><div class="answer-opts" role="radiogroup" aria-label="Options">${"ABCDE".split("").map(k => {
         const st = chosen ? (k === e.answer ? "right" : k === chosen ? "wrong" : "") : "";
         return `<button class="answer-opt" role="radio" data-act="pr-choose" data-v="${k}" aria-checked="${chosen === k}" data-state="${st}" ${chosen ? "disabled" : ""}>${k}</button>`;
       }).join("")}</div>
-      ${chosen ? `<div class="result" data-ok="${chosen === e.answer}">${icon(chosen === e.answer ? "check" : "x")}<span><b>${chosen === e.answer ? "Correct: 1 mark." : "Not quite: 0 marks."}</b> The answer is ${e.answer}.</span></div>` : ""}</div>`;
+      ${chosen ? `<div class="result" data-ok="${chosen === e.answer}">${icon(chosen === e.answer ? "check" : "x")}<span><b>${chosen === e.answer ? "Correct: 1 mark." : "Not quite: 0 marks."}</b> The answer is ${e.answer}.</span></div>` : ""}</div>`);
   }
-  if (!R.done[id]) return `<div class="panel-head"><h2 class="panel-title">Marking scheme</h2></div><div class="panel-body">
-      ${btn("Show the marking scheme", "eye", { kind: "primary", attrs: 'data-act="pr-reveal"' })}</div>`;
-  const scheme = `<div class="desk pr-desk pr-msdesk" data-draw="ms" data-i="${R.i}"></div>`, head = `<div class="panel-head"><h2 class="panel-title">Marking scheme</h2></div>`;
-  return {
-    pinned: () => `${head}<div class="pr-ms-scroll">${scheme}</div><div class="pr-marks-pin">${partsMarkHtml(R.i)}</div>`,
-    top: () => `${head}<div class="pr-marks-pin top">${partsMarkHtml(R.i)}</div><div class="pr-ms-scroll">${scheme}</div>`,
-    beside: () => `${head}<div class="panel-body"><div class="pr-mi-row">${scheme}<div class="pr-gutter" style="--n:${Math.max(...markParts(it).map(p => p.marks)) + 1}">${markParts(it).map(p =>
-      `<div class="pr-gitem" data-part="${p.label}">${numsHtml(R.i, p.label, p.marks)}</div>`).join("")}</div></div><div class="pr-mark pr-total" id="pr-total-${R.i}">${totalHtml(R.i)}</div></div>`,
-    bar: () => `${head}<div class="panel-body">${scheme}</div>`,
-  }[state.lab.m1marks]();
-}
-function markBarHtml(i) {                                  // the marks in a bar along the bottom of the screen (the Marks option's bar)
-  const ps = markParts(PR.run.items[i]);
-  return `<span class="pr-mark-label">Your marks</span>${ps.map(p => `<span class="pr-bpart"><span class="pr-plabel">${p.label === "q" ? "Question" : label(p.label)}</span>${numsHtml(i, p.label, p.marks)}</span>`).join("")}
-    <span class="pr-total" id="pr-total-${i}">${totalHtml(i)}</span>`;
+  if (!R.done[id]) return box("Marking scheme", `<div class="panel-body">${btn("Show the marking scheme", "eye", { kind: "primary", attrs: 'data-act="pr-reveal"' })}</div>`);
+  return box("Marking scheme", `<div class="pr-ms-scroll"><div class="desk pr-desk pr-msdesk" data-draw="ms" data-i="${R.i}"></div></div>`, "pr-ms-panel")   // (the scheme scrolls on its own;
+    + box(`Your marks <span class="dim">(optional)</span>`, `<div class="panel-body">${partsMarkHtml(R.i)}</div>`, "pr-marks-panel");      // the marks stay in view under it)
 }
 // A part's optional mark: one joined bar of numbers from 0 (pressed again, cleared), filled from the left up to your
-// mark, in its colour (green full marks, amber some, red none)
+// mark, in its colour (green full marks, amber some, red none); how the marks before it fill is the Fill option
 function numsHtml(i, part, marks) {
   const got = PR.run.pgot[PR.run.items[i].id]?.[part], tone = got == null ? "none" : got >= marks ? "ok" : got > 0 ? "warn" : "bad";
-  return `<div class="pr-nums" data-i="${i}" data-part="${part}" data-tone="${tone}" role="group" aria-label="Your mark for ${part === "q" ? "the question" : label(part)}">${Array.from({ length: marks + 1 }, (_, k) =>
-    `<button class="pr-num${got === k ? " cur" : ""}" data-act="pr-pmark" data-i="${i}" data-part="${part}" data-v="${k}" data-fill="${got != null && k <= got}" aria-pressed="${got === k}" aria-label="${plural(k, "mark")}"${got === k ? ' title="Press again to clear"' : ""}>${k}</button>`).join("")}</div>`;
+  return `<div class="pr-nums fill-${state.lab.markfill}" data-i="${i}" data-part="${part}" data-tone="${tone}" role="group" aria-label="Your mark for ${part === "q" ? "the question" : label(part)}">${Array.from({ length: marks + 1 }, (_, k) =>
+    `<button class="pr-num" data-act="pr-pmark" data-i="${i}" data-part="${part}" data-v="${k}" data-fill="${got != null && k <= got}" aria-pressed="${got === k}" aria-label="${plural(k, "mark")}"${got === k ? ' title="Press again to clear"' : ""}>${k}</button>`).join("")}</div>`;
 }
 function totalHtml(i) {
   const it = PR.run.items[i], got = prScore(it), open = markParts(it).filter(p => PR.run.pgot[it.id]?.[p.label] == null).length;
   return `<span class="pr-mark-label">Total</span> ${got == null ? `<span class="dim">– / ${itemMarks(it)}</span>` : `<b>${got}</b> <span class="dim">/ ${itemMarks(it)}${open ? ` · ${plural(open, "part")} not marked` : ""}</span>`}`;
 }
-function partsMarkHtml(i) {                                // one at a time: each part's mark under the scheme
+function partsMarkHtml(i) {                                // one at a time: each part's mark, in a panel under the scheme
   const ps = markParts(PR.run.items[i]);
-  return `<div class="pr-pmarks"><h3 class="fgroup-title">Your marks <span class="dim">(optional)</span></h3>
-    ${ps.map(p => `<div class="pr-pmark"><span class="pr-plabel">${p.label === "q" ? "Question" : label(p.label)}</span>${numsHtml(i, p.label, p.marks)}</div>`).join("")}
+  return `<div class="pr-pmarks">${ps.map(p => `<div class="pr-pmark"><span class="pr-plabel">${p.label === "q" ? "Question" : label(p.label)}</span>${numsHtml(i, p.label, p.marks)}</div>`).join("")}
     ${ps.length > 1 ? `<div class="pr-pmark pr-total" id="pr-total-${i}">${totalHtml(i)}</div>` : ""}</div>`;
 }
 function setPartMark(i, part, v) {
@@ -418,45 +404,50 @@ function renderMarking(main) {
         <div class="pr-gutter" style="--n:${Math.max(...markParts(it).map(p => p.marks)) + 1}">${markParts(it).map(p => `<div class="pr-gitem" data-part="${p.label}">${numsHtml(k, p.label, p.marks)}${qbtn(k, p.label, p.label === "q" ? "Question" : label(p.label))}</div>`).join("")}</div></div>
       <div class="pr-mark pr-total" id="pr-total-${k}">${totalHtml(k)}</div></section>`;
   }).join("")}` : "";
-  main.innerHTML = `${pagehead("Marking", `${esc(R.name)} · ${plural(R.items.length, "question")} · ${plural(runMarks(), "mark")}${R.used ? ` · done in ${minutes(R.used)}` : ""}`,
-      `${leftHtml()}${btn("See the results", "right", { kind: "primary", attrs: 'data-go="practice" data-arg="results"' })}`)}
-    <p class="hint pr-lead">Your paper's marking instructions. Marking is optional: give each part its mark beside its row, and the results show where you lost marks.${mcq.length ? " Multiple-choice answers you gave on screen are marked for you; tick the others you got right." : ""}</p>
-    <div class="pr-marking nav-${state.lab.marknav}">${markNavHtml()}<div class="pr-mi">${section1}${section2}</div></div>
-    <div class="pr-paperend">${leftHtml()}${btn("See the results", "right", { kind: "primary", attrs: 'data-go="practice" data-arg="results"' })}</div>`;
+  main.innerHTML = `${pagehead("Marking", `${esc(R.name)} · ${plural(R.items.length, "question")} · ${plural(runMarks(), "mark")}${R.used ? ` · done in ${minutes(R.used)}` : ""}`)}
+    <div class="pr-runbar">${leftHtml()}<span class="grow"></span>${btn("See the results", "right", { kind: "primary", attrs: 'data-go="practice" data-arg="results"' })}</div>
+    <div class="pr-marking">${markNavHtml()}<div class="pr-mi">${section1}${section2}</div></div>`;
   drawDesks(main);
-  spyObs.disconnect();
-  for (const el of $$(".pr-mi-q, .pr-mi-mc", main)) spyObs.observe(el);
+  spy();
 }
-// The navigation at the left while marking (the Navigation option: a list, a grid of numbers or a rail of dots): each
-// question by its mark (none yet, full, some, none; dashed when some parts have no mark), the one in view marked, a
-// click to go to it
+// The navigation at the left while marking: a rail of numbered dots, each question by its mark (none yet, full, some,
+// none; dashed when some parts have no mark), a click to go to it; the question being marked lit, the rail scrolling
+// to keep it in view
 function markNavHtml() {
-  const R = PR.run, style = state.lab.marknav, mcq = R.items.filter(it => BY_ID[it.id].type === "mcq").length;
+  const R = PR.run, mcq = R.items.filter(it => BY_ID[it.id].type === "mcq").length;
   const item = (it, k) => {
     const m = markState(it), name = `Question ${k + 1}: ${PR_STEP[m.s]}${m.partial ? ", some parts not marked" : ""}`;
-    return `<button class="pr-navitem" data-act="pr-jump" data-i="${k}" data-s="${m.s}" data-partial="${m.partial}" aria-label="${name}" title="${name}">
-      <span class="pr-navnum">${k + 1}</span>${style === "list" ? `<span class="pr-navref">${esc(shortLabel(BY_ID[it.id]))}</span><span class="pr-navmark">${navMark(it)}</span>` : ""}</button>`;
+    return `<button class="pr-navitem" data-act="pr-jump" data-i="${k}" data-s="${m.s}" data-partial="${m.partial}" aria-label="${name}" title="${name}">${k + 1}</button>`;
   };
-  const group = (title, from, to) => from < to ? `<div class="pr-navgroup">${style === "rail" ? "" : `<h3 class="pr-navtitle">${title}</h3>`}<div class="pr-navitems">${R.items.slice(from, to).map((it, j) => item(it, from + j)).join("")}</div></div>` : "";
-  return `<nav class="pr-mnav ${style}" id="pr-mnav" aria-label="Questions">${group("Section 1", 0, mcq)}${group(mcq ? "Section 2" : "Questions", mcq, R.items.length)}</nav>`;
+  const group = (from, to) => from < to ? `<div class="pr-navgroup">${R.items.slice(from, to).map((it, j) => item(it, from + j)).join("")}</div>` : "";
+  return `<nav class="pr-mnav" id="pr-mnav" aria-label="Questions">${group(0, mcq)}${group(mcq, R.items.length)}</nav>`;
 }
-const navMark = it => { const got = prScore(it); return got == null ? "–" : `${got}/${prOf(it)}`; };
-function updateNav() {                                     // (in place: the list keeps its scroll)
+function updateNav() {
   PR.run.items.forEach((it, k) => {
-    const el = $(`.pr-navitem[data-i="${k}"]`);
-    if (!el) return;
-    const m = markState(it);
-    el.dataset.s = m.s; el.dataset.partial = m.partial;
-    const mk = $(".pr-navmark", el);
-    if (mk) mk.textContent = navMark(it);
+    const el = $(`.pr-navitem[data-i="${k}"]`), m = markState(it);
+    if (el) { el.dataset.s = m.s; el.dataset.partial = m.partial; }
   });
 }
-const spyObs = new IntersectionObserver(entries => {       // (the question in view, marked in the navigation)
-  for (const en of entries) if (en.isIntersecting) {
-    const k = en.target.id.slice(3);
-    for (const el of $$(".pr-navitem")) el.toggleAttribute("aria-current", el.dataset.i === k);
+let spying = false;
+function spy() {                                           // the question being marked: the last whose top has passed a third of the screen
+  spying = false;
+  const nav = $("#pr-mnav");
+  if (!nav) return;
+  const line = innerHeight / 3, qs = $$(".pr-mi-q, .pr-mi-mc");
+  let cur = qs[0];
+  for (const q of qs) { if (q.getBoundingClientRect().top <= line) cur = q; else break; }
+  const k = cur?.id.slice(3);
+  for (const el of $$(".pr-navitem", nav)) {
+    const on = el.dataset.i === k;
+    el.toggleAttribute("aria-current", on);
+    if (on) {                                              // (the rail scrolls itself to keep it in view, down or across)
+      const r = el.getBoundingClientRect(), n = nav.getBoundingClientRect();
+      if (r.top < n.top + 8) nav.scrollTop -= n.top + 8 - r.top; else if (r.bottom > n.bottom - 8) nav.scrollTop += r.bottom - n.bottom + 8;
+      if (r.left < n.left + 8) nav.scrollLeft -= n.left + 8 - r.left; else if (r.right > n.right - 8) nav.scrollLeft += r.right - n.right + 8;
+    }
   }
-}, { rootMargin: "-35% 0px -60% 0px" });
+}
+addEventListener("scroll", () => { if (!spying && state.page === "practice" && state.arg === "mark") { spying = true; requestAnimationFrame(spy); } }, { passive: true });
 function leftHtml() {                                      // how many parts (and multiple-choice questions) have no mark yet
   const R = PR.run;
   let n = 0;
@@ -649,7 +640,6 @@ document.addEventListener("click", ev => {
       noteScore(it);
       $("#pr-answer").innerHTML = answerHtml(); $("#pr-progress").innerHTML = progressHtml();
       $(".pr-one").classList.add("wide");                  // (the question moves over for the scheme)
-      if (state.lab.m1marks === "bar") $("#pr-markbar").innerHTML = markBarHtml(R.i);
       return drawDesks($("#pr-answer"));
     }
     case "pr-pmark": return setPartMark(+d.i, d.part, +d.v);

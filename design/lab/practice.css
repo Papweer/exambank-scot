@@ -63,28 +63,15 @@
 .pr-bar-track i { display: block; height: 100%; border-radius: 3px; background: var(--primary); }
 .pr-one { display: grid; grid-template-columns: minmax(0, 1fr) 232px; gap: var(--gap); align-items: start; margin: var(--gap) 0; transition: grid-template-columns .3s ease; }
 .pr-one.wide { grid-template-columns: minmax(0, 1fr) 46%; }   /* (the question moves over for the scheme) */
-.pr-answer { position: sticky; top: calc(var(--sticky-top) + var(--gap)); max-height: calc(100dvh - var(--sticky-top) - 2 * var(--gap)); overflow-y: auto; transition: top .2s; }
+/* the answer column: its panels in a column as tall as the screen, the scheme scrolling on its own above the marks */
+.pr-answer { position: sticky; top: calc(var(--sticky-top) + var(--gap)); display: flex; flex-direction: column; gap: var(--gap); max-height: calc(100dvh - var(--sticky-top) - 2 * var(--gap)); transition: top .2s; }
 .pr-answer .panel-body { display: flex; flex-direction: column; gap: var(--gap); align-items: flex-start; }
 .pr-answer .desk { align-self: stretch; }
 .pr-answer .answer-opts { flex-direction: column; align-self: stretch; gap: 6px; }
-/* the marks pinned below (or above) the scheme, which scrolls on its own inside the panel */
-.pr-answer:has(.pr-ms-scroll) { display: flex; flex-direction: column; overflow: hidden; }
-.pr-ms-scroll { flex: 1 1 auto; min-height: 120px; overflow-y: auto; padding: 0 var(--pad) var(--pad); }
-.pr-marks-pin { flex: none; max-height: 45%; overflow-y: auto; padding: 10px var(--pad) var(--pad); border-top: 1px solid var(--line); background: var(--surface); }
-.pr-marks-pin.top { border-top: 0; border-bottom: 1px solid var(--line); padding-top: 4px; }
-.pr-marks-pin .pr-pmark:first-of-type { border-top: 0; }
-/* the marks beside each part's row of the scheme */
-.pr-answer .pr-mi-row { align-self: stretch; }
-.pr-answer .pr-gutter { width: calc(var(--n, 4) * 30px + 8px); }
-.pr-one:has(~ .pr-markbar:not(:empty)) .pr-answer { max-height: calc(100dvh - var(--sticky-top) - 2 * var(--gap) - 80px); }
-.pr-one.wide:has(.pr-gutter) { grid-template-columns: minmax(0, 1fr) 56%; }
-/* the marks in a bar along the bottom of the screen */
-.pr-markbar { position: sticky; bottom: calc(12px + var(--bottom-h, 0px)); z-index: 7; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; margin-bottom: var(--gap);
-              padding: 10px 14px; border: 1px solid var(--line); border-radius: var(--r-panel); background: var(--surface); box-shadow: var(--shadow-pop); }
-.pr-markbar:empty { display: none; }
-.pr-bpart { display: inline-flex; align-items: center; gap: 8px; }
-.pr-bpart .pr-plabel { min-width: 0; }
-.pr-markbar .pr-total { margin-left: auto; }
+.pr-ms-panel { flex: 1 1 auto; min-height: 140px; display: flex; flex-direction: column; overflow: hidden; }
+.pr-ms-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: calc(var(--pad) * .6) var(--pad) var(--pad); }
+.pr-marks-panel { flex: none; max-height: 45%; overflow-y: auto; }
+.pr-marks-panel .pr-pmark:first-child { padding-top: 0; border-top: 0; }
 .pr-answer .answer-opt { width: 100%; height: calc(var(--ctl) + 4px); }
 @media (prefers-reduced-motion: reduce) { .pr-one { transition: none; } }
 /* marks, part by part: one joined bar of numbers from 0, filled from the left up to your mark in its colour */
@@ -98,11 +85,18 @@
 .pr-num:last-child { border-radius: 0 var(--r-btn) var(--r-btn) 0; }
 .pr-num:hover { position: relative; z-index: 1; border-color: var(--ink-3); }
 .pr-num[data-fill="true"] { position: relative; z-index: 1; background: var(--mark-c); border-color: var(--mark-c); color: var(--mark-on); }
-.pr-num.cur { z-index: 2; box-shadow: inset 0 -3px 0 color-mix(in srgb, var(--mark-on) 70%, transparent); }   /* (your mark itself) */
+/* how the marks before yours fill (the Fill option): your mark itself always solid */
+.fill-dividers .pr-num[data-fill="true"] + .pr-num[data-fill="true"] { box-shadow: inset 1.5px 0 0 color-mix(in srgb, var(--surface) 80%, transparent); }
+.fill-tint .pr-num[data-fill="true"]:not([aria-pressed="true"]) { background: color-mix(in srgb, var(--mark-c) 30%, var(--surface)); border-color: color-mix(in srgb, var(--mark-c) 55%, var(--surface)); color: var(--ink); }
+.pr-nums.fill-gaps { gap: 3px; }
+.fill-gaps .pr-num { margin-left: 0; border-radius: 5px; }
+.fill-gaps .pr-num:first-child { border-radius: var(--r-btn) 5px 5px var(--r-btn); }
+.fill-gaps .pr-num:last-child { border-radius: 5px var(--r-btn) var(--r-btn) 5px; }
+.fill-outline .pr-num[data-fill="true"]:not([aria-pressed="true"]) { background: color-mix(in srgb, var(--mark-c) 12%, var(--surface)); color: var(--ink); }
+.fill-outline .pr-num[data-fill="true"] + .pr-num[data-fill="true"] { margin-left: 2px; }
 .pr-of { min-width: 2.8em; font-weight: 600; font-variant-numeric: tabular-nums; }
 .pr-mark-label { font-weight: 600; }
 .pr-pmarks { align-self: stretch; display: flex; flex-direction: column; gap: 6px; }
-.pr-pmarks .fgroup-title { margin: 0; }
 .pr-pmark { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding-top: 6px; border-top: 1px solid var(--line); }
 .pr-plabel { min-width: 58px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .pr-total { font-variant-numeric: tabular-nums; }
@@ -128,64 +122,23 @@
 .pr-paperend { display: flex; align-items: center; justify-content: flex-end; gap: 12px; margin-top: var(--gap-lg); }
 
 /* ---------- marking a paper: the marking instructions as printed, each part's mark and question beside its row ---------- */
-.pr-lead { max-width: 76ch; margin: 0 0 var(--gap); }
 .pr-mi { display: flex; flex-direction: column; gap: var(--gap); min-width: 0; }
-.pr-mi-q, .pr-mi-mc { scroll-margin-top: calc(var(--sticky-top) + 16px); }
+.pr-mi-q, .pr-mi-mc { scroll-margin-top: calc(var(--sticky-top) + 76px); }   /* (under the bar that stays in view) */
 .pr-marking { display: grid; grid-template-columns: var(--nav-w) minmax(0, 1fr); gap: var(--gap-lg); align-items: start; }
-.pr-marking.nav-list { --nav-w: 220px; }
-.pr-marking.nav-grid { --nav-w: 184px; }
-.pr-marking.nav-rail { --nav-w: 40px; }
-.pr-mnav { position: sticky; top: calc(var(--sticky-top) + var(--gap)); max-height: calc(100dvh - var(--sticky-top) - 2 * var(--gap)); overflow-y: auto; scrollbar-width: thin;
-           display: flex; flex-direction: column; gap: 12px; transition: top .2s; }
-.pr-navtitle { margin: 0 0 4px; font-size: .78em; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--ink-3); }
-.pr-navitem { --c: transparent; position: relative; padding: 0; border: 1px solid var(--line-2); background: var(--c); color: var(--ink); font: inherit; font-variant-numeric: tabular-nums; cursor: pointer; }
+.pr-marking { --nav-w: 40px; }
+/* the rail at the left: a numbered dot per question by its mark, the one being marked ringed */
+.pr-mnav { position: sticky; top: calc(var(--sticky-top) + 76px); max-height: calc(100dvh - var(--sticky-top) - 88px); overflow-y: auto; scrollbar-width: none;
+           display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 4px 0; transition: top .2s; }
+.pr-navgroup { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.pr-navgroup + .pr-navgroup { padding-top: 10px; border-top: 1px solid var(--line); }
+.pr-navitem { --c: transparent; flex: none; width: 26px; height: 26px; padding: 0; border: 1px solid var(--line-2); border-radius: 50%; background: var(--c); color: var(--ink);
+              font: inherit; font-size: .76em; font-weight: 600; font-variant-numeric: tabular-nums; cursor: pointer; }
+.pr-navitem:hover { border-color: var(--ink-3); }
 .pr-navitem[data-s="full"] { --c: var(--ok); }
 .pr-navitem[data-s="part"] { --c: var(--warn); }
 .pr-navitem[data-s="zero"] { --c: var(--bad); }
 .pr-navitem:not([data-s="none"]) { border-color: var(--c); color: var(--surface); }
 .pr-navitem[aria-current] { outline: 2px solid var(--primary); outline-offset: 2px; }
-/* a list: number, question, mark */
-.pr-mnav.list .pr-navitems { display: flex; flex-direction: column; gap: 2px; }
-.pr-mnav.list .pr-navitem { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; align-items: center; gap: 8px; min-height: var(--ctl-sm); padding: 0 8px; border: 0;
-                            border-radius: var(--r-input); background: none; color: var(--ink); text-align: left; }
-.pr-mnav.list .pr-navitem:hover { background: var(--hover); }
-.pr-mnav.list .pr-navitem[aria-current] { outline: 0; background: var(--fill); }
-.pr-mnav.list .pr-navnum { display: grid; place-items: center; width: 22px; height: 22px; border: 1.5px solid var(--line-2); border-radius: 50%; background: var(--c); font-size: .82em; font-weight: 600; }
-.pr-mnav.list .pr-navitem:not([data-s="none"]) .pr-navnum { border-color: var(--c); color: var(--surface); }
-.pr-mnav.list .pr-navitem[data-partial="true"] { background-image: none; }
-.pr-mnav.list .pr-navitem[data-partial="true"] .pr-navnum { border-style: dashed; background-image: repeating-linear-gradient(90deg, transparent 0 4px, color-mix(in srgb, var(--surface) 70%, transparent) 4px 7px); }
-.pr-navref { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink-2); font-size: .92em; }
-.pr-navmark { font-size: .88em; font-weight: 600; color: var(--ink-2); }
-/* a grid of numbers */
-.pr-mnav.grid .pr-navitems { display: grid; grid-template-columns: repeat(auto-fill, minmax(32px, 1fr)); gap: 4px; }
-.pr-mnav.grid .pr-navitem { height: 32px; border-radius: var(--r-input); font-size: .9em; font-weight: 600; }
-.pr-mnav.grid .pr-navitem[data-s="none"]:hover { background: var(--hover); }
-/* a rail of dots */
-.pr-mnav.rail .pr-navitems { display: flex; flex-direction: column; align-items: center; gap: 4px; }
-.pr-mnav.rail .pr-navgroup + .pr-navgroup { padding-top: 10px; border-top: 1px solid var(--line); }
-.pr-mnav.rail .pr-navitem { width: 26px; height: 26px; border-radius: 50%; font-size: .76em; font-weight: 600; }
-/* Section 1: the answers as the marking instructions print them (sqa-font, grey head, ruled), then the controls */
-.mi-table { border-collapse: collapse; font-family: "sqa-font", serif; font-size: 15px; color: #000; }
-.mi-table th:not(.mi-side), .mi-table td:not(.mi-side) { border: 0.67px solid #000; background: #fff; }
-.mi-table th:not(.mi-side) { padding: 6px 10px; background: #d9d9d9; font-weight: bold; text-align: center; line-height: 1.15; }
-.mi-table .mi-c { min-width: 76px; padding: 4px 10px; text-align: center; }
-.mi-table .mi-side { padding: 3px 0 3px 12px; font: var(--fs)/1.45 var(--font); color: var(--ink); text-align: left; white-space: nowrap; }
-.pr-auto { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
-.pr-auto[data-ok="true"] { color: var(--ok); }
-.pr-auto[data-ok="false"] { color: var(--bad); }
-.pr-tick { min-height: 0; }
-/* Section 2: each question's scheme, the parts' marks and Question buttons beside their rows, the total under it */
-.pr-mi-q { display: flex; flex-direction: column; gap: 10px; }
-.pr-mi-row { display: flex; align-items: stretch; gap: 10px; }
-.pr-msdesk { flex: 1; min-width: 0; }
-.pr-gutter { position: relative; flex: none; width: calc(var(--n, 4) * 34px + 140px); }
-.pr-gitem { position: absolute; left: 0; display: flex; align-items: center; gap: 6px; visibility: hidden; }   /* (shown once placed by its row) */
-.pr-gitem[hidden] { display: none; }
-.pr-gitem .pr-nums { flex-wrap: nowrap; }
-.pr-shownq { display: flex; flex-direction: column; gap: 8px; }
-.pr-shownq-head { display: flex; align-items: center; gap: 10px; }
-.pr-shownq-head .iconbtn { margin-left: auto; }
-.pr-qwin { width: min(820px, 100%); }
 
 /* ---------- the results ---------- */
 .pr-results { display: flex; flex-direction: column; gap: var(--gap); }
@@ -234,22 +187,18 @@
   .pr-startrow { position: sticky; bottom: calc(12px + var(--bottom-h, 0px)); z-index: 5; }
   .pr-start { box-shadow: var(--shadow-pop); }
   .pr-one, .pr-one.wide { grid-template-columns: minmax(0, 1fr); }
-  .pr-answer, .pr-answer:has(.pr-ms-scroll) { position: static; max-height: none; overflow: visible; }
-  .pr-marks-pin { position: sticky; bottom: calc(var(--bottom-h, 0px)); max-height: none; box-shadow: 0 -6px 16px rgba(16, 18, 22, .08); }
-  .pr-marks-pin.top { top: var(--sticky-top); bottom: auto; }
+  .pr-answer { position: static; max-height: none; }
+  .pr-ms-panel { overflow: visible; }
+  .pr-ms-scroll { overflow: visible; }
+  .pr-marks-panel { position: sticky; bottom: calc(8px + var(--bottom-h, 0px)); z-index: 5; max-height: 50dvh; box-shadow: var(--shadow-pop); }
   .pr-answer .answer-opts { flex-direction: row; align-self: auto; }
   .pr-answer .answer-opt { width: calc(var(--ctl) * 1.25); height: calc(var(--ctl) * 1.25); }
 }
 @container app (max-width: 1023px) {
   .pr-marking { grid-template-columns: minmax(0, 1fr); }
-  .pr-mnav { top: var(--sticky-top); z-index: 6; flex-direction: row; max-height: none; overflow-x: auto; padding: 6px 0; background: var(--page); }
-  .pr-mnav .pr-navgroup { display: flex; align-items: center; gap: 6px; flex: none; }
-  .pr-mnav .pr-navtitle { margin: 0; }
-  .pr-mnav .pr-navitems, .pr-mnav.list .pr-navitems, .pr-mnav.grid .pr-navitems, .pr-mnav.rail .pr-navitems { display: flex; flex-direction: row; gap: 4px; }
-  .pr-mnav .pr-navitem, .pr-mnav.list .pr-navitem { display: grid; place-items: center; width: 30px; height: 30px; min-height: 0; padding: 0; border: 1px solid var(--line-2); border-radius: var(--r-input); background: var(--c); }
-  .pr-mnav.list .pr-navref, .pr-mnav.list .pr-navmark { display: none; }
-  .pr-mnav.list .pr-navnum { width: auto; height: auto; border: 0; background: none; }
-  .pr-mnav.rail .pr-navgroup + .pr-navgroup { padding: 0 0 0 10px; border-top: 0; border-left: 1px solid var(--line); }
+  .pr-mnav { top: calc(var(--sticky-top) + 64px); z-index: 6; flex-direction: row; max-height: none; overflow-x: auto; padding: 6px 2px; background: var(--page); }
+  .pr-navgroup { flex-direction: row; flex: none; }
+  .pr-navgroup + .pr-navgroup { padding: 0 0 0 10px; border-top: 0; border-left: 1px solid var(--line); }
 }
 @container app (max-width: 719px) {
   .pr-pq-body { flex-direction: column; align-items: stretch; }

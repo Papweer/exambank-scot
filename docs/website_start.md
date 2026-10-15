@@ -59,8 +59,10 @@ the converted dataset. This is where to find what that work needs.
   the mark; a custom set by questions or by marks; the site's own steppers (no browser arrows on number boxes); how
   many parts are left beside See the results; shared links 3 characters a question. British English throughout.
   Round 4e: marks as one joined bar of numbers, filled from the left up to the mark; the progress bar dashed over a
-  question with parts not marked, and never wider than the page. What is still open is in `options.json` (where the
-  marks sit in one at a time, the navigation while marking a paper). What the designs need from the bank's metadata is in `docs/metadata_needed.md`. The
+  question with parts not marked, and never wider than the page. Round 4f: one at a time, the scheme in its own
+  panel scrolling on its own with the marks in a panel under it; marking a paper, a rail of numbered dots at the left
+  that follows the question being marked, and the count of parts left and See the results in a bar that stays in
+  view. What is still open is in `options.json` (how the mark bar fills). What the designs need from the bank's metadata is in `docs/metadata_needed.md`. The
   pages not yet designed are placeholders.
 - **No variants** (the user, 2026-10-14): the site has no families of near-identical questions (no grouping, versions
   filter or "other versions"); `families.json` and the index's `family` can go from the export when the site is built.

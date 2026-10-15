@@ -1,23 +1,17 @@
 {
  "title": "Practice options",
  "axes": [
-  {"id": "m1marks", "name": "One at a time: your marks", "hint": "Where the marks go once the marking scheme shows, so you need not scroll to them.",
+  {"id": "markfill", "name": "Marks: how the bar fills", "hint": "The marks before yours; your mark itself is always solid.",
    "choices": [
-    {"id": "pinned", "name": "Pinned below", "desc": "Under the scheme, always in view; the scheme scrolls on its own above them."},
-    {"id": "top", "name": "Pinned above", "desc": "Over the scheme, always in view; the scheme scrolls on its own below them."},
-    {"id": "beside", "name": "Beside each row", "desc": "Each part's mark beside its row of the scheme, as when marking a paper."},
-    {"id": "bar", "name": "A bar at the bottom", "desc": "Along the bottom of the screen, whatever you scroll."}
-   ]},
-  {"id": "marknav", "name": "Marking a paper: navigation", "hint": "At the left while you mark: each question by its mark, a click to go to it.",
-   "choices": [
-    {"id": "list", "name": "A list", "desc": "Number, question and mark, by section."},
-    {"id": "grid", "name": "A grid of numbers", "desc": "Numbered squares, coloured by the mark."},
-    {"id": "rail", "name": "A rail of dots", "desc": "A narrow column of numbered dots."}
+    {"id": "dividers", "name": "Lines between", "desc": "Solid, with a thin light line between each mark."},
+    {"id": "tint", "name": "A lighter shade", "desc": "The marks before yours in a pale shade of the colour."},
+    {"id": "gaps", "name": "Small gaps", "desc": "The bar split into cells with a small gap between each."},
+    {"id": "outline", "name": "Outlined", "desc": "The marks before yours outlined in the colour, a little apart."}
    ]}
  ],
  "presets": [
-  {"id": "n1", "name": "Pinned and a list", "desc": "Marks pinned below the scheme; a list to mark from.", "values": {"m1marks": "pinned", "marknav": "list"}},
-  {"id": "n2", "name": "Beside and a grid", "desc": "Marks beside each row; a grid of numbers.", "values": {"m1marks": "beside", "marknav": "grid"}},
-  {"id": "n3", "name": "A bar and a rail", "desc": "Marks in a bar at the bottom; a rail of dots.", "values": {"m1marks": "bar", "marknav": "rail"}}
+  {"id": "f1", "name": "Lines", "desc": "Solid with lines between.", "values": {"markfill": "dividers"}},
+  {"id": "f2", "name": "Shade", "desc": "A lighter shade before your mark.", "values": {"markfill": "tint"}},
+  {"id": "f3", "name": "Gaps", "desc": "Cells with gaps.", "values": {"markfill": "gaps"}}
  ]
 }
