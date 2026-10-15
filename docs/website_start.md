@@ -118,9 +118,13 @@ the converted dataset. This is where to find what that work needs.
   column (the prototype makes no PDF): decided as a window (tick each booklet and the marking instructions, with
   their page counts; a PDF for each by default, or one PDF; Print). Step 8, keeping and sharing the paper (decided),
   at the top of the right column: saved when you choose (Save, Ctrl+S; "Changes not saved", "Not saved yet");
-  Export PDF, then Share (as a paper file, as decided for the old builder) and Start a new paper as buttons, with
+  Export PDF, then Share and Start a new paper as buttons, with
   Practise this paper and Save a copy in ⋯; the paper's name opens the recent papers (opening one with changes not
-  saved asks first), Start a new paper and All saved papers. The builder is decided apart from the covers (with the
+  saved asks first), Start a new paper and All saved papers. Share opens a window: a paper of bank questions only goes
+  as a link with its QR code (the whole paper in it: questions as Practice's three-character codes, parts kept,
+  stated results, answer space, page breaks, layout, title, as base64url JSON; it opens a copy in the builder, not
+  yet saved) or as a file; one with questions of the user's own only as a file, which carries them. The builder is
+  decided apart from the covers (with the
   paper's title and subtitle, for the cover editor, later) and the answer grid; the library page is designed later. What the designs need from the bank's metadata is in
   `docs/metadata_needed.md`. The pages not yet designed are placeholders.
 - **No variants** (the user, 2026-10-14): the site has no families of near-identical questions (no grouping, versions

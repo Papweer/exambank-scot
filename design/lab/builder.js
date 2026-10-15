@@ -516,6 +516,49 @@ function bdOpenPaper(id) {
   const p = bdPaperList().find(x => x.id === id);
   if (p) bdAskToSave(() => { bdLoad(p.snap, p.id, p.at); bdRedraw(); window.scrollTo(0, 0); toast(`Opened “${p.title}”`); });
 }
+// Share: a paper of bank questions only goes as a link (and its QR code), or as a file; one with questions of the
+// user's own goes as a file, which carries them. The link holds the whole paper: its questions in order (three
+// characters each, as Practice's links), the parts kept, stated results as edited, answer space set by hand, page
+// breaks, the layout and the title, as base64url JSON; opening it puts a copy in the builder, not yet saved.
+const bdOwnQuestions = () => paperItems().all.some(id => id.startsWith("local-"));
+function bdLink() {
+  const ids = paperItems().all, at = id => ids.indexOf(id), pairs = m => Object.fromEntries([...m].map(([k, v]) => { const [id, part] = k.split("|"); return [`${at(id)}|${part}`, v]; }));
+  const data = { t: BD.title, q: ids.map(codeOf).join(""), L: BD.L };
+  if (BD.keep.size) data.k = Object.fromEntries([...BD.keep].map(([id, ls]) => [at(id), ls]));
+  if (BD.given.size) data.g = pairs(BD.given);
+  if (BD.space.size) data.s = pairs(BD.space);
+  if (BD.breaks.size) data.b = [...BD.breaks].map(at);
+  if (BD.pbreaks.size) data.p = [...BD.pbreaks].map(k => { const [id, part] = k.split("|"); return `${at(id)}|${part}`; });
+  const bytes = new TextEncoder().encode(JSON.stringify(data));
+  return `${location.href.split("#")[0]}#build.p-${btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "")}`;
+}
+function bdOpenLink(payload) {                             // a shared paper: a copy of it in the builder, not saved yet
+  try {
+    const bin = atob(payload.replace(/-/g, "+").replace(/_/g, "/")), data = JSON.parse(new TextDecoder().decode(Uint8Array.from(bin, c => c.charCodeAt(0))));
+    const ids = (data.q.match(/.{3}/g) || []).map(idOf), back = m => Object.entries(m || {}).map(([k, v]) => { const [i, part] = k.split("|"); return [`${ids[+i]}|${part}`, v]; });
+    bdLoad({ title: data.t || "A shared paper", basket: ids.filter(id => BY_ID[id]), keep: Object.entries(data.k || {}).map(([i, ls]) => [ids[+i], ls]), given: back(data.g), space: back(data.s),
+             breaks: (data.b || []).map(i => ids[i]), pbreaks: (data.p || []).map(k => { const [i, part] = k.split("|"); return `${ids[+i]}|${part}`; }), L: { ...BD.L, ...data.L } }, null, null);
+    BD.fresh = true;
+    toast(`Opened a shared paper, “${BD.title}”`);
+  } catch { toast("This link isn't a paper we can open"); }
+}
+function bdShareWindow() {
+  const own = bdOwnQuestions(), link = own ? "" : bdLink();
+  $("#layer").innerHTML = `<div class="scrim-layer" data-act="bd-shareclose" data-scrim="1"><div class="dialog bd-sharewin" role="dialog" aria-modal="true" aria-labelledby="bd-share-t">
+    <h2 class="dialog-title" id="bd-share-t">Share “${esc(BD.title)}”</h2>
+    ${own ? `<p>It has questions of your own, so it goes as a file with them inside.</p><div class="row">${btn("Download the paper file", "download", { kind: "primary", attrs: 'data-act="bd-sharefile"' })}</div>`
+      : `<p>The link opens a copy of this paper in the builder.</p><div class="bd-qr" id="bd-qr"><span class="hint">Making the QR code…</span></div>
+        <div class="bd-linkrow"><label class="field text"><span class="sr">Link</span><input id="bd-link" readonly value="${esc(link)}"></label>${btn("Copy", "copy", { kind: "primary", attrs: 'data-act="bd-copylink"' })}</div>
+        <div class="bd-sharefile"><span>Or as a file</span>${btn("Download", "download", { sm: true, attrs: 'data-act="bd-sharefile"' })}</div>`}
+    <div class="dialog-actions">${btn("Close", "", { attrs: 'data-act="bd-shareclose"' })}</div></div></div>`;
+  if (own) return;
+  loadQr().then(qrcode => {
+    const box = $("#bd-qr");
+    if (!box) return;
+    try { const qr = qrcode(0, "L"); qr.addData(link); qr.make(); box.innerHTML = qr.createSvgTag(Math.max(2, Math.floor(200 / qr.getModuleCount())), 3); }
+    catch { box.innerHTML = `<span class="hint">Too much for a QR code: share the link.</span>`; }
+  }, () => { const box = $("#bd-qr"); if (box) box.innerHTML = `<span class="hint">The QR code couldn't load.</span>`; });
+}
 function bdNewPaper() {                                    // (this one put aside: kept in the saved papers if saved, or back with Undo)
   bdAskToSave(() => {
     const before = { snap: bdSnap(), current: BD.current, at: BD.loadedAt, sig: BD.lastSig, saved: BD.savedSig, savedAt: BD.savedAt };
@@ -701,6 +744,13 @@ document.addEventListener("pointermove", ev => {
 
 // ---------- the page ----------
 function renderBuild(main) {
+  if (state.arg?.startsWith("p-")) {                       // (a shared paper's link: opened once, then the address is the builder's)
+    const payload = state.arg.slice(2);
+    history.replaceState(null, "", "#build");
+    state.arg = null;
+    bdOpenLink(payload);
+    return render();                                       // (its questions loaded first)
+  }
   const keep = [$(".bd-left")?.scrollTop || 0, $(".bd-right")?.scrollTop || 0];
   const { all } = paperItems();
   const books = all.length ? bdBooklets() : [];
@@ -950,7 +1000,11 @@ document.addEventListener("click", ev => {
     case "bd-print": $("#layer").innerHTML = ""; return bdPrinted();
     case "bd-more": return openPop(t, `<div class="pop-list">${bdItem('data-act="pr-paper"', "Practise this paper", "practice")}${bdItem('data-act="bd-dup"', "Save a copy", "copy")}</div>`);
     case "bd-save": return bdSave();
-    case "bd-share": return toast(`Prototype: this would download the paper as a file, “${BD.title}.paper.json”, which Saved papers can open.`);
+    case "bd-share": return bdShareWindow();
+    case "bd-shareclose": $("#layer").innerHTML = ""; return;
+    case "bd-copylink": { const link = $("#bd-link").value; $("#bd-link").select();
+      return navigator.clipboard?.writeText ? navigator.clipboard.writeText(link).then(() => toast("Link copied"), () => toast("Copy it from the box")) : toast("Copy it from the box"); }
+    case "bd-sharefile": $("#layer").innerHTML = ""; return toast(`Prototype: this would download “${BD.title}.paper.json”, which Saved papers can open.`);
     case "bd-dup": return bdCopy();
     case "bd-new": return bdNewPaper();
     case "bd-open": return bdOpenPaper(d.v);
