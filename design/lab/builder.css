@@ -85,13 +85,14 @@ body.bd-dragging, body.bd-dragging * { cursor: grabbing !important; }
 .bd-space { outline: 1px dashed rgba(47, 111, 237, .5); outline-offset: -2px; }    /* (on screen only) */
 .bd-space.empty { z-index: 1; outline-offset: 0; }                                   /* (a space at nothing: a line to point at) */
 .bd-space.empty::before { content: ""; position: absolute; left: 0; right: 0; top: -5px; height: 10px; }
+.bd-space.on { outline: 1.5px solid rgba(47, 111, 237, .75); }                       /* (the space pointed at: its tools over it) */
 .bd-given { position: absolute; left: 30px; top: 0; font: 11px/13.2px "sqa-font", sans-serif; color: #000; }   /* (a stated result: its width set with BD_GIVEN_W) */
 .bd-given sup { font-size: 70%; line-height: 0; }
 .bd-probe { left: -9999px; visibility: hidden; }
 .bd-givenblock { cursor: text; }
 .bd-givenblock:hover .bd-given { background: rgba(47, 111, 237, .07); outline: 1px dashed rgba(47, 111, 237, .45); outline-offset: 2px; }
 .bd-pick, .bd-hov { position: absolute; z-index: 1; pointer-events: none; border-radius: 4px; }
-.bd-pick { border: 1.5px solid var(--focus); background: color-mix(in srgb, var(--focus) 6%, transparent); }
+.bd-pick { border: 1.5px solid var(--focus); }
 .bd-hov { border: 1px dashed color-mix(in srgb, var(--focus) 70%, transparent); }
 .bd-brkmark { position: absolute; left: 30px; right: 30px; height: 0; border-top: 1px dashed #2f6fed; pointer-events: none; }
 .bd-brkmark span { position: absolute; left: 50%; top: -6px; transform: translateX(-50%); padding: 0 6px; background: #fff; color: #2f6fed; font: 500 8px/12px var(--font); }
@@ -124,24 +125,28 @@ body.bd-dragging, body.bd-dragging * { cursor: grabbing !important; }
 .bd-qtools .iconbtn.danger { color: var(--bad); }
 .bd-qlabel { min-width: 24px; padding: 0 6px; font-weight: 600; text-align: center; font-variant-numeric: tabular-nums; white-space: nowrap; }
 
-.bd-stools { z-index: 6; pointer-events: none; border: 1.5px dashed color-mix(in srgb, var(--focus) 60%, transparent); border-radius: 3px; background: color-mix(in srgb, var(--focus) 5%, transparent); }
+.bd-stools { z-index: 6; pointer-events: none; }
 .bd-shandle { position: absolute; left: 0; right: 0; bottom: -8px; height: 16px; display: grid; place-items: center; pointer-events: auto; cursor: ns-resize; touch-action: none; }
 .bd-shandle::before { content: ""; position: absolute; left: 0; right: 0; top: 7px; height: 2px; background: var(--focus); opacity: .55; }
 .bd-shandle i { position: relative; width: 46px; height: 7px; border-radius: 4px; background: var(--focus); box-shadow: 0 0 0 2px var(--surface); }
 .bd-shandle:hover i { width: 56px; }
 @media (pointer: coarse) { .bd-shandle { bottom: -14px; height: 28px; } .bd-shandle::before { top: 13px; } .bd-shandle i { height: 10px; width: 60px; } }
-.bd-spill { position: absolute; right: 6px; bottom: 14px; display: flex; align-items: center; gap: 1px; padding: 2px; border: 1px solid var(--line); border-radius: var(--r-btn);
+.bd-spill { position: absolute; right: 6px; top: 6px; display: flex; align-items: center; gap: 1px; padding: 2px; border: 1px solid var(--line); border-radius: var(--r-btn);
             background: var(--surface); box-shadow: var(--shadow-pop); pointer-events: auto; }
 .bd-spill .iconbtn { width: var(--ctl-sm); height: var(--ctl-sm); }
 .bd-spill .iconbtn[aria-pressed="true"] { background: var(--fill-2); color: var(--ink); }
 .bd-slabel { padding: 0 6px; color: var(--ink-2); font-size: .88em; white-space: nowrap; font-variant-numeric: tabular-nums; }
-.bd-sfull { position: absolute; right: 6px; bottom: calc(14px + var(--ctl-sm) + 12px); display: none; align-items: center; gap: 8px; padding: 5px 6px 5px 10px; border-radius: var(--r-btn);
+.bd-sfull { position: absolute; right: 6px; top: calc(6px + var(--ctl-sm) + 12px); display: none; align-items: center; gap: 8px; padding: 5px 6px 5px 10px; border-radius: var(--r-btn);
             background: var(--ink); color: var(--on-ink); font-size: .88em; white-space: nowrap; box-shadow: var(--shadow-pop); pointer-events: auto; }
 .bd-stools.full .bd-sfull { display: flex; }
 .bd-stools.full .bd-slabel { color: var(--warn); font-weight: 600; }
 .bd-sfull button { padding: 3px 8px; border: 0; border-radius: calc(var(--r-btn) - 3px); background: color-mix(in srgb, var(--on-ink) 16%, transparent); color: inherit; font: inherit; font-weight: 600; cursor: pointer; }
 .bd-sfull button:hover { background: color-mix(in srgb, var(--on-ink) 26%, transparent); }
+.bd-shsize { display: none; position: absolute; left: calc(50% + 40px); top: 50%; transform: translateY(-50%); padding: 1px 7px; border-radius: 6px;
+             background: var(--focus); color: #fff; font-size: 11.5px; font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
+body.bd-resizing .bd-shsize { display: block; }
 body.bd-resizing, body.bd-resizing * { cursor: ns-resize !important; user-select: none; }
+body.bd-resizing :is(.bd-hov, .bd-pick, .bd-qtools) { visibility: hidden; }        /* (while a space is dragged, only it shows) */
 
 /* the view tools, floating at the foot of the pages */
 .bd-float { position: sticky; bottom: calc(14px + var(--bottom-h, 0px)); z-index: 6; align-self: center; display: flex; flex-wrap: wrap; justify-content: center; align-items: center;

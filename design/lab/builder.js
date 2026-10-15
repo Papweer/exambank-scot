@@ -37,7 +37,7 @@ const BD = {
 const BD_ZOOMS = [0.5, 0.67, 0.75, 0.85, 1, 1.25, 1.5];
 const BD_TOP = PAGE.m + 6, BD_BOTTOM = PAGE.h - PAGE.m - 18, BD_MAXSPACE = BD_BOTTOM - BD_TOP - 40;
 const BD_LINE = 21;                                        // a line of answer space, pt
-const BD_SNAP = BD_LINE / 2;                              // a dragged space's sizes go by half lines
+const BD_SNAP = BD_LINE / 2;                              // a dragged space changes by half lines
 const BD_GIVEN_X = 30, BD_GIVEN_W = PAGE.w - 2 * PAGE.m - 2 * BD_GIVEN_X;   // a stated result: where it sits, how wide (pt)
 const ROMAN = ["i", "ii", "iii", "iv", "v", "vi", "vii", "viii", "ix", "x"];
 
@@ -406,7 +406,7 @@ function bdSpaceHtml(key) {
   const [id, part] = key.split("|"), el = bdSpaceEl(key), pt = el ? parseFloat(el.style.height) : bdSpaceOf(id, part), room = bdSpaceRoom(key);
   const first = $(`.bd-block[data-item="${id}"][data-first]`), page = el?.parentElement;
   const canBreak = !BD.breaks.has(id) && first?.parentElement === page && $$(".bd-block[data-item]", page).some(b => b.dataset.item !== id && parseFloat(b.style.top) < parseFloat(first.style.top));
-  return `<div class="bd-shandle" data-key="${key}" title="Drag to change the space; double-click for the exam's size" role="separator" aria-label="Answer space for ${bdShown(id, part)}"><i></i></div>
+  return `<div class="bd-shandle" data-key="${key}" title="Drag to change the space; double-click for the exam's size" role="separator" aria-label="Answer space for ${bdShown(id, part)}"><i></i><span class="bd-shsize"></span></div>
     <div class="bd-spill">${iconbtn("minus", "A line less", `data-act="bd-sp" data-key="${key}" data-d="-1" ${pt > 0 ? "" : "disabled"}`)}<span class="bd-slabel">${bdLines(pt)}</span>${iconbtn("plus", "A line more", `data-act="bd-sp" data-key="${key}" data-d="1" ${room >= 1 ? "" : "disabled"}`)}
       ${iconbtn("undo", "The exam's size", `data-act="bd-spreset" data-key="${key}" ${BD.space.has(key) ? "" : "disabled"}`)}
       ${iconbtn("pagebreak", BD.pbreaks.has(key) ? "Remove the page break after this part" : "Start a new page after this part", `data-act="bd-pbreak" data-key="${key}" aria-pressed="${BD.pbreaks.has(key)}"`)}</div>
@@ -420,6 +420,8 @@ function bdTools() {                                       // what the tools sho
   q.hidden = !id || !$(`.bd-block[data-item="${id}"][data-first]`);
   if (!q.hidden && q.dataset.id !== id) { q.innerHTML = bdToolsHtml(id); q.dataset.id = id; }
   s.hidden = !key || !bdSpaceEl(key);
+  for (const el of $$(".bd-space.on")) el.classList.remove("on");
+  if (!s.hidden) bdSpaceEl(key).classList.add("on");
   if (!s.hidden && s.dataset.key !== key) { s.innerHTML = bdSpaceHtml(key); s.dataset.key = key; s.classList.toggle("full", bdSpaceRoom(key) < 1); }
   bdPlaceTools();
 }
@@ -436,54 +438,73 @@ function bdPlaceTools() {
     if (sp) { const r = sp.getBoundingClientRect(); Object.assign(s.style, { left: `${r.left - c.left}px`, top: `${r.top - c.top}px`, width: `${r.width}px`, height: `${r.height}px` }); }
   }
 }
+// A space's change re-flows the pages; the space's top stays where it was on the screen (the page scrolls to keep it
+// there), so its tools stay under the pointer even when its question moves to another page.
+function bdRedrawAt(key) {
+  const top = bdSpaceEl(key)?.getBoundingClientRect().top;
+  bdRedraw();
+  const now = bdSpaceEl(key)?.getBoundingClientRect().top;
+  if (top != null && now != null && Math.abs(now - top) > 1) window.scrollBy(0, now - top);
+}
 function bdSetSpace(key, pt) {
   const [id, part] = key.split("|"), exam = bdPart(id, part)?.space ?? 0;
   pt = Math.max(0, Math.min(BD_MAXSPACE, pt));
   if (Math.abs(pt - exam) < 0.5) BD.space.delete(key); else BD.space.set(key, pt);
-  bdRedraw();
+  bdRedrawAt(key);
 }
 
-// resizing a space by its handle, as far as its page allows, by half lines: the content under it on the page
-// moves as it goes; the pages re-flow on release. A space at nothing stays as a dashed line, to be pulled open again.
+// resizing a space by its handle (the first button or one finger): it starts once the pointer has moved 3 px (a click
+// changes nothing, so a double-click can reset it), goes by half lines from where it was, from nothing up to as far
+// as its page allows; the content under it on the page moves as it goes, the size shows on the handle, and the pages
+// re-flow on release. A space at nothing stays as a dashed line, to be pulled open again.
 let bdSpaceDrag = null;
 document.addEventListener("pointerdown", ev => {
   const h = ev.target.closest?.(".bd-shandle");
-  if (!h) return;
+  if (!h || ev.button > 0 || bdSpaceDrag) return;
   ev.preventDefault();
   const el = bdSpaceEl(h.dataset.key);
   if (!el) return;
   const top = parseFloat(el.style.top), h0 = parseFloat(el.style.height);
-  bdSpaceDrag = { key: h.dataset.key, el, y: ev.clientY, h0, pt: h0, max: h0 + bdSpaceRoom(h.dataset.key),
+  bdSpaceDrag = { key: h.dataset.key, el, handle: h, pid: ev.pointerId, y: ev.clientY, h0, pt: h0, on: false, max: h0 + bdSpaceRoom(h.dataset.key),
                   after: $$(".bd-block, .bd-brkmark", el.parentElement).filter(b => b !== el && parseFloat(b.style.top) >= top + (h0 ? 0.5 : 0)) };
   h.setPointerCapture(ev.pointerId);
-  document.body.classList.add("bd-resizing");
 });
 document.addEventListener("pointermove", ev => {
   const d = bdSpaceDrag;
-  if (!d) return;
-  d.pt = Math.max(0, Math.min(d.max, Math.round((d.h0 + (ev.clientY - d.y) / BD.z) / BD_SNAP) * BD_SNAP));
+  if (!d || ev.pointerId !== d.pid) return;
+  if (!d.on) {
+    if (Math.abs(ev.clientY - d.y) < 3) return;
+    d.on = true;
+    document.body.classList.add("bd-resizing");
+  }
+  d.pt = Math.max(0, Math.min(d.max, d.h0 + Math.round((ev.clientY - d.y) / BD.z / BD_SNAP) * BD_SNAP));
   const dy = d.pt - d.h0;
   d.el.style.height = `${d.pt}px`;
   d.el.classList.toggle("empty", !d.pt);
   for (const b of d.after) b.style.transform = dy ? `translateY(${dy}px)` : "";
-  const s = $(".bd-stools"), lbl = $(".bd-slabel", s);
-  if (lbl) lbl.textContent = bdLines(d.pt);
+  const s = $(".bd-stools");
+  for (const lbl of $$(".bd-slabel, .bd-shsize", s)) lbl.textContent = bdLines(d.pt);
   s.classList.toggle("full", d.pt >= d.max - 0.5);
   bdPlaceTools();
 });
-const bdSpaceDone = commit => {
+function bdSpaceDone(ev, commit) {
   const d = bdSpaceDrag;
-  if (!d) return;
+  if (!d || ev.pointerId !== d.pid) return;
   bdSpaceDrag = null;
+  if (!d.on) return;                                       // (a click: nothing changed)
   document.body.classList.remove("bd-resizing");
-  if (commit && d.pt !== d.h0) bdSetSpace(d.key, d.pt);
-  else { d.el.style.height = `${d.h0}px`; d.el.classList.toggle("empty", !d.h0); for (const b of d.after) b.style.transform = ""; bdPlaceTools(); }
-};
-document.addEventListener("pointerup", () => bdSpaceDone(true));
-document.addEventListener("pointercancel", () => bdSpaceDone(false));
+  BD.noClick = true;                                       // (the click that ends the drag lands nowhere)
+  if (commit && d.pt !== d.h0) return bdSetSpace(d.key, d.pt);
+  d.el.style.height = `${d.h0}px`;
+  d.el.classList.toggle("empty", !d.h0);
+  for (const b of d.after) b.style.transform = "";
+  bdTools();
+}
+document.addEventListener("pointerup", ev => bdSpaceDone(ev, true));
+document.addEventListener("pointercancel", ev => bdSpaceDone(ev, false));
 document.addEventListener("dblclick", ev => {
   const h = ev.target.closest?.(".bd-shandle");
-  if (h && BD.space.has(h.dataset.key)) { BD.space.delete(h.dataset.key); bdRedraw(); }
+  if (h && BD.space.has(h.dataset.key)) { BD.space.delete(h.dataset.key); bdRedrawAt(h.dataset.key); }
 });
 
 // the pointer (a mouse) over the pages: the question and the space under it, with a moment's grace on leaving so the
@@ -756,8 +777,8 @@ document.addEventListener("click", ev => {
     case "bd-remove": return bdRemove(d.id);
     case "bd-sp": { const el = bdSpaceEl(d.key), h = el ? parseFloat(el.style.height) : 0;
       return bdSetSpace(d.key, +d.d > 0 ? h + Math.min(BD_LINE, bdSpaceRoom(d.key)) : h - BD_LINE); }
-    case "bd-spreset": BD.space.delete(d.key); return bdRedraw();
-    case "bd-pbreak": if (BD.pbreaks.has(d.key)) BD.pbreaks.delete(d.key); else BD.pbreaks.add(d.key); return bdRedraw();
+    case "bd-spreset": BD.space.delete(d.key); return bdRedrawAt(d.key);
+    case "bd-pbreak": if (BD.pbreaks.has(d.key)) BD.pbreaks.delete(d.key); else BD.pbreaks.add(d.key); return bdRedrawAt(d.key);
     case "bd-addq": state.adding = true; return go("browse");
     // choosing parts (the window)
     case "bd-parts": BD.choosing = d.id; BD.sel = d.id; return bdRedraw();
