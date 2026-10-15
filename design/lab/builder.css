@@ -1,5 +1,5 @@
-/* The paper builder (round 5: the frame, the contents, working on the pages and the layout settings decided; step 5
-   adding questions and choosing parts). Its classes start bd- (never the renderer's names). The pages are drawn in pt (1 px = 1 pt) and zoomed as a whole (bdFit); the tools
+/* The paper builder (round 5: steps 1–5 decided; round 5f options on all of it). Its classes start bd- (never the
+   renderer's names). The pages are drawn in pt (1 px = 1 pt) and zoomed as a whole (bdFit); the tools
    over them are at the screen's size. */
 .bd { --bd-side: 250px; --bd-lay: 290px; }
 .bd-panel .panel-title .count { font-weight: 500; }
@@ -86,7 +86,6 @@ body.bd-dragging, body.bd-dragging * { cursor: grabbing !important; }
 .bd-space { outline: 1px dashed rgba(47, 111, 237, .5); outline-offset: -2px; }    /* (on screen only) */
 .bd-space.empty { z-index: 1; outline-offset: 0; }                                   /* (a space at nothing: a line to point at) */
 .bd-space.empty::before { content: ""; position: absolute; left: 0; right: 0; top: -5px; height: 10px; }
-.bd-dropped { opacity: .3; }                                                       /* (a part left out, while choosing on the page) */
 .bd-given { position: absolute; left: 30px; top: 0; font: 11px/13.2px "sqa-font", sans-serif; color: #000; }   /* (a stated result: its width set with BD_GIVEN_W) */
 .bd-given sup { font-size: 70%; line-height: 0; }
 .bd-probe { left: -9999px; visibility: hidden; }
@@ -126,14 +125,7 @@ body.bd-dragging, body.bd-dragging * { cursor: grabbing !important; }
 .bd-qtools .iconbtn { width: var(--ctl-sm); height: var(--ctl-sm); }
 .bd-qtools .iconbtn.danger { color: var(--bad); }
 .bd-qlabel { min-width: 24px; padding: 0 6px; font-weight: 600; text-align: center; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.bd-qtools.choosing { gap: 8px; padding: 4px 4px 4px 10px; }
-.bd-qtools.choosing .bd-qlabel { padding: 0; }
-.bd-tick { position: absolute; z-index: 7; display: grid; place-items: center; width: 24px; height: 24px; padding: 0; border: 1.5px solid var(--line-2); border-radius: 50%;
-           background: var(--surface); color: transparent; cursor: pointer; box-shadow: var(--shadow-paper); --icon: 14px; }
-.bd-tick:hover { border-color: var(--ink-3); color: var(--ink-3); }
-.bd-tick[aria-pressed="true"] { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
-.bd-tick .icon { stroke-width: 2.6; }
-@media (pointer: coarse) { .bd-tick { width: 32px; height: 32px; } }
+
 .bd-stools { z-index: 6; pointer-events: none; border: 1.5px dashed color-mix(in srgb, var(--focus) 60%, transparent); border-radius: 3px; background: color-mix(in srgb, var(--focus) 5%, transparent); }
 .bd-shandle { position: absolute; left: 0; right: 0; bottom: -8px; height: 16px; display: grid; place-items: center; pointer-events: auto; cursor: ns-resize; touch-action: none; }
 .bd-shandle::before { content: ""; position: absolute; left: 0; right: 0; top: 7px; height: 2px; background: var(--focus); opacity: .55; }
@@ -182,7 +174,7 @@ body.bd-resizing, body.bd-resizing * { cursor: ns-resize !important; user-select
   .bd-float .btn:not(.primary) { width: var(--ctl); padding: 0; }
 }
 
-/* ---------- choosing parts: a window, the contents, or the page (ticks above) ---------- */
+/* ---------- choosing parts, in a window: a list, or the question drawn with ticks ---------- */
 .bd-pwin { width: min(560px, 100%); }
 .bd-plist { display: flex; flex-direction: column; gap: 2px; max-height: 60vh; overflow-y: auto; }
 .bd-prow { padding: 6px 4px; border-radius: 6px; }
@@ -192,45 +184,68 @@ body.bd-resizing, body.bd-resizing * { cursor: ns-resize !important; user-select
 .bd-pneed { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; margin: 0 0 8px 32px; padding: 8px 10px; border-radius: var(--r-input); background: var(--fill); font-size: .9em; }
 .bd-pneed textarea, .bd-givenpop textarea { width: 100%; padding: 6px 8px; border: 1px solid var(--line-2); border-radius: var(--r-input); background: var(--surface); color: var(--ink); font: inherit; resize: vertical; }
 .bd-ptotal { margin-right: auto; color: var(--ink-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.bd-cparts { padding: 0 8px 8px 30px; cursor: default; }
-.bd-cparts .bd-prow { min-height: var(--ctl-sm); padding: 3px 2px; }
-.bd-cparts .bd-pneed { margin-left: 28px; }
-.bd-cpartsend { display: flex; align-items: center; gap: 4px; margin-top: 4px; }
+.bd-pwin.drawn { width: min(780px, 100%); }
+.bd-pwin.drawn .bd-plist { max-height: 64vh; padding: 10px 10px 10px 4px; border-radius: var(--r-input); background: var(--desk); }
+.bd-pdrow { display: flex; align-items: flex-start; gap: 10px; }
+.bd-pdtick { flex: none; width: 26px; padding-top: 2px; }
+.bd-pdpiece { flex: none; padding: 4px; background: #fff; color: #000; border-radius: 2px; filter: var(--paper-filter); }
+.bd-pdrow + .bd-pdrow .bd-pdpiece { border-top: 1px solid #f0f0f0; }
+.bd-pdrow.off .bd-pdpiece { opacity: .3; }
+.bd-pwin.drawn .bd-pneed { margin: 4px 0 8px 36px; }
 .bd-ctext small { color: var(--ink-2); font-weight: 500; }
 .bd-givenpop { width: 330px; max-width: 100%; }
 .bd-givenpop .dim { font-size: .88em; }
 
-/* ---------- adding questions: the finder (the left column or a window), a question looked at, Browse's bar ---------- */
-.bd-fbody { display: flex; flex-direction: column; gap: 10px; }
-.bd-fsearch { width: 100%; }
-.bd-funits .chip::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--unit); }
-.bd-funits .chip[aria-pressed="true"]::before { background: currentColor; }
-.bd-fcount { color: var(--ink-2); font-size: .9em; }
-.bd-flist { display: flex; flex-direction: column; gap: 8px; }
-.bd-fcard { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "pic pic" "meta add"; gap: 6px 8px; padding: 6px; border-radius: var(--r-input); background: var(--surface); }
-.bd-fthumb { grid-area: pic; height: 110px; padding: 0; border: 0; overflow: hidden; border-radius: 6px; background: var(--desk); cursor: zoom-in; }
-.bd-fthumb .thumb-box { display: flex; justify-content: center; align-items: flex-start; height: 100%; padding: 6px; }
-.bd-fmeta { grid-area: meta; display: flex; flex-direction: column; min-width: 0; font-size: .9em; }
-.bd-fmeta b { font-weight: 600; }
-.bd-fmeta span { display: flex; align-items: center; gap: 6px; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.bd-fmeta .dot { width: 7px; height: 7px; flex: none; border-radius: 50%; background: var(--unit); }
-.bd-fcard .add { grid-area: add; align-self: center; }
-.bd-find .panel-head .btn { margin-left: auto; }
-.bd-findwin { width: min(1080px, 100%); max-height: calc(100vh - 32px); padding: 0; gap: 0; overflow: hidden; }
-.bd-fwhead { display: flex; align-items: center; gap: 12px; padding: 12px 14px 12px 18px; border-bottom: 1px solid var(--line); }
-.bd-fwhead .dialog-title { margin-right: auto; }
-.bd-fwcount { color: var(--ink-2); font-variant-numeric: tabular-nums; }
-.bd-fscroll { flex: 1; min-height: 0; overflow-y: auto; padding: 14px 18px 18px; }
-.bd-findwin .bd-fsearch { max-width: 420px; }
-.bd-findwin .tabs.full { display: inline-flex; width: auto; align-self: flex-start; }
-.bd-findwin .bd-flist { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
-.bd-findwin .bd-fcard { background: var(--tint); }
-.bd-findwin .bd-fthumb { height: 170px; }
-.bd-fbody > .btn { align-self: center; }
-.bd-fpv { z-index: 96; }
-.bd-fpvbox { width: min(900px, 100%); max-height: calc(100vh - 32px); }
-.bd-fpvbox .bd-fwhead { padding: 0; border: 0; }
-.bd-fpvdesk { max-height: 68vh; overflow: auto; }
+/* ---------- adding questions: where its button is (addbtn), Browse's bar (addbar) ---------- */
 .b-adding { display: flex; align-items: center; gap: 10px; margin-bottom: var(--gap-lg); padding: 7px 7px 7px 14px; border-radius: var(--r-panel); background: var(--tint); }
 .b-adding > span { flex: 1; min-width: 0; }
 .b-adding .icon { color: var(--ink-2); }
+.b-adding.foot { position: fixed; left: calc((100vw - var(--opts-space, 0px)) / 2); bottom: calc(16px + var(--bottom-h, 0px)); z-index: 45; transform: translateX(-50%);
+                 width: min(640px, calc(100vw - var(--opts-space, 0px) - 32px)); margin: 0; border: 1px solid var(--line); background: var(--surface); box-shadow: var(--shadow-pop); }
+body:has(.b-adding.foot) .toasts { bottom: calc(80px + var(--bottom-h, 0px)); }
+.bd-addrow { position: sticky; bottom: 0; z-index: 1; display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; min-height: var(--ctl); margin-top: 10px;
+             border: 1.5px dashed var(--line-2); border-radius: var(--r-input); background: var(--tint); color: var(--ink); font: inherit; font-weight: 500; cursor: pointer;
+             box-shadow: 0 -8px 8px var(--tint); }
+.bd-addrow:hover { border-color: var(--ink-3); background: color-mix(in srgb, var(--ink) 4%, var(--tint)); }
+.bd-fab { position: fixed; right: calc(var(--opts-space, 0px) + 24px); bottom: calc(76px + var(--bottom-h, 0px)); z-index: 30; display: inline-flex; align-items: center; gap: 8px;
+          height: 48px; padding: 0 20px 0 16px; border: 0; border-radius: 24px; background: var(--primary); color: var(--on-primary); font: inherit; font-weight: 600;
+          box-shadow: var(--shadow-pop); cursor: pointer; --icon: 20px; }
+.bd-fab:hover { background: color-mix(in srgb, var(--primary) 86%, var(--page)); }
+.bd[data-ftools="top"] .bd-fab { bottom: calc(24px + var(--bottom-h, 0px)); }
+
+/* ---------- round 5f options ---------- */
+/* the floating tools (ftools): at the foot's centre, at its right, or at the top of the pages */
+.bd[data-ftools="right"] .bd-float { align-self: flex-end; }
+.bd[data-ftools="top"] .bd-float { order: -1; top: calc(var(--sticky-top) + 8px); bottom: auto; }
+/* a row's preview on hover (chover) */
+.bd-rowpv { position: fixed; z-index: 35; width: 420px; max-height: 62vh; overflow: hidden; padding: 8px; border: 1px solid var(--line); border-radius: var(--r-panel);
+            background: var(--desk); box-shadow: var(--shadow-pop); pointer-events: none; }
+/* the marks breakdown (bal): bars for each row, or short lines */
+.bd-brow.bar { grid-template-rows: auto 6px; row-gap: 2px; padding-bottom: 4px; }
+.bd-brow.bar > i { grid-column: 1 / -1; height: 6px; border-radius: 3px; background: var(--ink-3); opacity: .55; }
+.bd-bunit .bd-brow.bar > i { background: var(--unit); opacity: 1; }
+.bd-bunit .bd-brow.sub.bar > i { opacity: .5; }
+.bd-bshort { display: flex; flex-wrap: wrap; gap: 4px 12px; padding: 4px 0; color: var(--ink-2); font-size: .92em; }
+.bd-bshort + .bd-bshort { border-top: 1px solid var(--line); }
+.bd-bshort span { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+.bd-bshort b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+.bd-bshort .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--unit); }
+/* a pointed-at question (hovl): a dashed outline, a light tint, or a bar in the margin */
+.bd[data-hovl="tint"] .bd-hov { border: 0; background: rgba(47, 111, 237, .06); }
+.bd[data-hovl="margin"] .bd-hov { border: 0; }
+.bd[data-hovl="margin"] .bd-hov::before { content: ""; position: absolute; left: -6px; top: 0; bottom: 0; width: 3px; border-radius: 2px; background: var(--focus); }
+/* page breaks set by hand (brkmark): a dashed line, a mark in the margin, or nothing */
+.bd-brkmark .icon { display: none; }
+.bd[data-brk="margin"] .bd-brkmark { left: 8px; right: auto; width: 20px; border: 0; }
+.bd[data-brk="margin"] .bd-brkmark span { display: none; }
+.bd[data-brk="margin"] .bd-brkmark .icon { display: block; position: absolute; top: -9px; left: 0; width: 18px; height: 18px; color: #2f6fed; }
+.bd[data-brk="none"] .bd-brkmark { display: none; }
+/* a stated result (gshow): as printed, or marked on screen */
+.bd[data-gshow="marked"] .bd-given { background: rgba(255, 196, 0, .2); box-shadow: 0 0 0 3px rgba(255, 196, 0, .2); }
+.bd[data-gshow="marked"] .bd-givenblock::before { content: "stated"; position: absolute; left: -32px; top: 2px; color: #a06a00; font: 600 7px/1 var(--font); text-transform: uppercase; letter-spacing: .04em; }
+/* the subtitle and the time under the title (details) */
+.bd-hdetails { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; margin-top: 2px; }
+.bd-hsub { flex: 1 1 240px; min-width: 0; max-width: 420px; padding: 2px 0; border: 0; border-bottom: 1px dashed var(--line-2); background: transparent; color: var(--ink); font: inherit; outline: none; }
+.bd-hsub:focus { border-bottom-color: var(--focus); }
+.bd-htime { display: inline-flex; align-items: center; gap: 8px; color: var(--ink-2); }
+.bd-htime .stepper output { color: var(--ink); }

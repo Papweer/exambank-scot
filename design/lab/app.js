@@ -510,7 +510,7 @@ function cycleTheme() { setTheme(isDark() ? "light" : "dark"); }
 
 function toggleBasket(id) {
   const had = state.basket.includes(id);
-  state.basket = had ? state.basket.filter(x => x !== id) : [...state.basket, id];
+  state.basket = had ? state.basket.filter(x => x !== id) : bdInsert(id);   // (where it goes in the paper: builder.js)
   for (const b of $$(`[data-add="${id}"]`)) {
     b.setAttribute("aria-pressed", String(!had));
     b.title = had ? "Add to paper" : "In paper";
@@ -579,7 +579,7 @@ async function start() {
     const saved = JSON.parse(localStorage.getItem(STORE) || "null");
     if (saved) for (const a of AXES) if (a.choices.some(c => c.id === saved[a.id])) state.lab[a.id] = saved[a.id];
   } catch {}
-  $("#proto").innerHTML = `<span class="proto-title">Paper builder, step 5: adding questions and choosing parts · Browse and Practice decided · the other pages are placeholders</span><span class="proto-mode" id="proto-mode"></span><span class="proto-gap"></span>
+  $("#proto").innerHTML = `<span class="proto-title">Paper builder, round 5f: options on everything so far · Browse and Practice decided · the other pages are placeholders</span><span class="proto-mode" id="proto-mode"></span><span class="proto-gap"></span>
     <button class="proto-btn proto-opts" data-act="opts" aria-pressed="false">${icon("sliders")}Options</button>
     <button class="proto-btn proto-kit" data-act="kit" aria-pressed="false">Kit</button>
     <button class="proto-btn" data-act="theme">${icon("moon")}Light / dark</button>`;

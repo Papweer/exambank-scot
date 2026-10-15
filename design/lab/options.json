@@ -1,23 +1,95 @@
 {
- "title": "Paper builder, step 5",
- "note": "The frame, the contents, working on the pages and the layout settings are decided. Step 5 is adding questions and choosing a question's parts (Choose parts in a question's tools or ⋯; try 2024 P2 Q11, Q2 of Section 2, whose (b)(ii) uses (b)(i)). In every option: a part left out is not drawn and the parts left are relabelled (a), (b)… when Relabel parts is on; a kept part that uses one left out gets its result stated before it, as the bank words it (click it on the page to change the words). Covers, the answer grid, the scheme and export are still placeholders.",
+ "title": "Paper builder, round 5f",
+ "note": "Steps 1–5 are decided. These are more options on all of it; the first choice in each is how it is now (Add questions in the floating tools is new). Choose parts in a question's tools or ⋯ (2024 P2 Q11, Q2 of Section 2, has (b)(ii) using (b)(i)).",
  "axes": [
-  {"id": "addq", "name": "Adding questions from the builder", "hint": "Add questions at the top of the page.",
+  {"id": "addbtn", "name": "Add questions: always in reach",
    "choices": [
-    {"id": "panel", "name": "A finder at the left", "desc": "The left column becomes a finder (search, type, unit) with a small picture of each question and Add; the pages update beside it. Done brings Contents back."},
-    {"id": "window", "name": "A finder in a window", "desc": "The same finder over the page with larger pictures; close it to see the paper."},
-    {"id": "browse", "name": "Go to Browse", "desc": "Browse opens with a bar saying what the paper holds and Back to the paper."}
+    {"id": "bar", "name": "In the floating tools", "desc": "First in the tools at the foot of the pages."},
+    {"id": "contents", "name": "On the Contents title", "desc": "An Add button beside Contents (in the floating tools below 1024 px)."},
+    {"id": "list", "name": "Under the contents list", "desc": "A wide button at the end of the list that stays at the column's foot."},
+    {"id": "fab", "name": "A round button", "desc": "Add questions floating at the bottom right, over the pages."}
    ]},
-  {"id": "parts", "name": "Choosing a question's parts",
+  {"id": "zoom0", "name": "Pages: their size when opened", "hint": "Clicking the zoom's percentage goes back to it.",
    "choices": [
-    {"id": "window", "name": "A window", "desc": "Its parts with ticks, marks and topics; the result of a part left out stated in a box; the pages update behind it."},
-    {"id": "page", "name": "On the page", "desc": "The question shows every part, those left out faded; tick them in the margin (or click a part) and press Done."},
-    {"id": "contents", "name": "In the contents", "desc": "Its row opens into its parts with ticks."}
+    {"id": "width", "name": "As wide as fits", "desc": "Up to the printed size."},
+    {"id": "page", "name": "A whole page in view", "desc": "Each page fits the screen's height."},
+    {"id": "print", "name": "The printed size", "desc": "As large as on paper, wider than the space if need be."}
+   ]},
+  {"id": "ftools", "name": "Pages: where the floating tools sit",
+   "choices": [
+    {"id": "centre", "name": "At the foot, centred"},
+    {"id": "right", "name": "At the foot, on the right"},
+    {"id": "top", "name": "At the top of the pages", "desc": "Staying in view under the navigation bar."}
+   ]},
+  {"id": "chover", "name": "Contents: pointing at a row",
+   "choices": [
+    {"id": "none", "name": "Nothing more", "desc": "The row lights up; its ⋯ shows."},
+    {"id": "preview", "name": "A preview of the question", "desc": "The question drawn small beside the contents."}
+   ]},
+  {"id": "bal", "name": "Contents: the marks breakdown's look",
+   "choices": [
+    {"id": "list", "name": "A bar and a list", "desc": "Marks by unit as one bar, then each unit (open it for its topics), kind and grade."},
+    {"id": "bars", "name": "A bar for each line", "desc": "Each unit, topic, kind and grade with its own bar."},
+    {"id": "short", "name": "Short lines", "desc": "Units, kinds and grades as one line each."}
+   ]},
+  {"id": "hovl", "name": "Pages: a question pointed at",
+   "choices": [
+    {"id": "outline", "name": "A dashed outline"},
+    {"id": "tint", "name": "A light tint"},
+    {"id": "margin", "name": "A bar in the margin"}
+   ]},
+  {"id": "qbar", "name": "Pages: a question's tools",
+   "choices": [
+    {"id": "icons", "name": "Icons", "desc": "Each says what it does when pointed at."},
+    {"id": "words", "name": "Icons with words", "desc": "Parts, New page, Open, Edit, Remove."}
+   ]},
+  {"id": "brkmark", "name": "Pages: page breaks you set",
+   "choices": [
+    {"id": "line", "name": "A dashed line", "desc": "Across the page where it ends early, saying Page break."},
+    {"id": "margin", "name": "A mark in the margin"},
+    {"id": "none", "name": "Not shown"}
+   ]},
+  {"id": "sunit", "name": "Answer space: measured in",
+   "choices": [
+    {"id": "lines", "name": "Lines", "desc": "A line is 21 pt, about 7 mm."},
+    {"id": "cm", "name": "Centimetres"}
+   ]},
+  {"id": "ssnap", "name": "Answer space: dragging snaps to",
+   "choices": [
+    {"id": "half", "name": "Half lines"},
+    {"id": "line", "name": "Whole lines"},
+    {"id": "free", "name": "Nothing", "desc": "Any size."}
+   ]},
+  {"id": "details", "name": "Settings: the subtitle and the time allowed",
+   "choices": [
+    {"id": "layout", "name": "In the Layout column", "desc": "Under Details, first in the list."},
+    {"id": "head", "name": "Under the paper's title", "desc": "A line under the title at the top of the page."}
+   ]},
+  {"id": "newq", "name": "Adding: where a new question goes",
+   "choices": [
+    {"id": "end", "name": "The end of its section"},
+    {"id": "after", "name": "After the picked question", "desc": "After the one last picked in the builder, when it is of the same type; then after each one added."}
+   ]},
+  {"id": "addbar", "name": "Adding: Browse's bar back to the paper",
+   "choices": [
+    {"id": "top", "name": "At the top", "desc": "Above Browse's title."},
+    {"id": "foot", "name": "Floating at the foot", "desc": "Always in view while adding."},
+    {"id": "none", "name": "None", "desc": "Only the navigation bar's Paper builder and its count."}
+   ]},
+  {"id": "pwin", "name": "Parts: the window",
+   "choices": [
+    {"id": "list", "name": "A list", "desc": "Each part with a tick, its marks and topic."},
+    {"id": "drawn", "name": "The question drawn", "desc": "The question as printed with a tick beside each part; parts left out faded."}
+   ]},
+  {"id": "gshow", "name": "Parts: a stated result on screen", "hint": "The result of a part left out, stated before the part that uses it.",
+   "choices": [
+    {"id": "plain", "name": "As printed", "desc": "Shown only when pointed at."},
+    {"id": "marked", "name": "Marked", "desc": "Tinted and labelled on screen; printed plain."}
    ]}
  ],
  "presets": [
-  {"id": "a1", "name": "Beside the pages", "desc": "A finder at the left; parts chosen on the page.", "values": {"addq": "panel", "parts": "page"}},
-  {"id": "a2", "name": "Windows", "desc": "A finder in a window; parts in a window.", "values": {"addq": "window", "parts": "window"}},
-  {"id": "a3", "name": "Browse and Contents", "desc": "Browse for questions; parts in the contents.", "values": {"addq": "browse", "parts": "contents"}}
+  {"id": "r0", "name": "As it is", "desc": "Everything as decided, Add questions in the floating tools.", "values": {"addbtn": "bar", "zoom0": "width", "ftools": "centre", "chover": "none", "bal": "list", "hovl": "outline", "qbar": "icons", "brkmark": "line", "sunit": "lines", "ssnap": "half", "details": "layout", "newq": "end", "addbar": "top", "pwin": "list", "gshow": "plain"}},
+  {"id": "r1", "name": "More help", "desc": "Previews, words on tools, marked results, the question drawn when choosing parts.", "values": {"addbtn": "contents", "zoom0": "width", "ftools": "centre", "chover": "preview", "bal": "bars", "hovl": "tint", "qbar": "words", "brkmark": "line", "sunit": "lines", "ssnap": "line", "details": "head", "newq": "after", "addbar": "foot", "pwin": "drawn", "gshow": "marked"}},
+  {"id": "r2", "name": "Quiet", "desc": "Fewer marks on the page, a round Add button, short breakdown.", "values": {"addbtn": "fab", "zoom0": "page", "ftools": "right", "chover": "none", "bal": "short", "hovl": "margin", "qbar": "icons", "brkmark": "margin", "sunit": "cm", "ssnap": "free", "details": "layout", "newq": "end", "addbar": "top", "pwin": "list", "gshow": "plain"}}
  ]
 }

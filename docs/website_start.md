@@ -96,10 +96,14 @@ the converted dataset. This is where to find what that work needs.
   nothing stays as a dashed line, to be pulled open again (so a part the exam gave no space can have some). Step 5 is
   adding questions and choosing parts: a part left out is not drawn; the parts left are relabelled when Relabel parts
   is on; a kept part that uses one left out gets its result stated before it (the bank's `given`, editable on the
-  page); a question keeps at least one part. Open: where questions are found from the builder (a finder in the left
-  column, a finder in a window, Browse with a bar back to the paper) and where parts are chosen (a window, ticks on
-  the page, the contents). Next steps proposed: covers, the marking scheme beside the pages, saving, sharing and
-  export. What the designs need from the bank's metadata is in
+  page); a question keeps at least one part; decided: Add questions goes to Browse (a bar there leads back to the
+  paper), parts are chosen in a window. Round 5f (the user asked for options on everything so far, and for Add
+  questions to be always in reach): where Add questions sits (the floating tools, the Contents title, under the list,
+  a round button), the pages' size when opened, where the floating tools sit, a row's preview on hover, the
+  breakdown's look, how a pointed-at question shows, words on its tools, page break marks, answer space in lines or
+  centimetres and its snapping, the subtitle and time in the Layout column or under the title, where an added
+  question goes, Browse's bar, the parts window as a list or the question drawn with ticks, stated results marked on
+  screen or not. Next steps proposed: covers, the marking scheme beside the pages, saving, sharing and export. What the designs need from the bank's metadata is in
   `docs/metadata_needed.md`. The pages not yet designed are placeholders.
 - **No variants** (the user, 2026-10-14): the site has no families of near-identical questions (no grouping, versions
   filter or "other versions"); `families.json` and the index's `family` can go from the export when the site is built.
