@@ -32,6 +32,7 @@ const BD = {
   given: new Map(),                    // "id|part" → the stated result of a part left out, as edited
   choosing: null,                      // the question whose parts are being chosen (in the window)
   noClick: false,                      // (the click that ends a drag)
+  dragEnded: 0,                        // when a space's drag last ended (no double-click reset just after)
   L: { time: null, booklets: true, space: true, numbering: "sections", cover: true, data: true, rels: true, extra: 1, relabel: true, source: false },
 };
 const BD_ZOOMS = [0.5, 0.67, 0.75, 0.85, 1, 1.25, 1.5];
@@ -487,6 +488,8 @@ document.addEventListener("pointermove", ev => {
   s.classList.toggle("full", d.pt >= d.max - 0.5);
   bdPlaceTools();
 });
+// However the drag ends (released, cancelled, the pointer lost), the pages are drawn again from the sizes kept, once
+// the browser has finished with the release (its click and any double-click land on the old handle and do nothing).
 function bdSpaceDone(ev, commit) {
   const d = bdSpaceDrag;
   if (!d || ev.pointerId !== d.pid) return;
@@ -494,17 +497,22 @@ function bdSpaceDone(ev, commit) {
   if (!d.on) return;                                       // (a click: nothing changed)
   document.body.classList.remove("bd-resizing");
   BD.noClick = true;                                       // (the click that ends the drag lands nowhere)
-  if (commit && d.pt !== d.h0) return bdSetSpace(d.key, d.pt);
-  d.el.style.height = `${d.h0}px`;
-  d.el.classList.toggle("empty", !d.h0);
-  for (const b of d.after) b.style.transform = "";
-  bdTools();
+  BD.dragEnded = Date.now();
+  if (commit && d.pt !== d.h0) {
+    const [id, part] = d.key.split("|"), exam = bdPart(id, part)?.space ?? 0;
+    if (Math.abs(d.pt - exam) < 0.5) BD.space.delete(d.key); else BD.space.set(d.key, d.pt);
+  }
+  requestAnimationFrame(() => bdRedrawAt(d.key));
 }
 document.addEventListener("pointerup", ev => bdSpaceDone(ev, true));
 document.addEventListener("pointercancel", ev => bdSpaceDone(ev, false));
-document.addEventListener("dblclick", ev => {
+document.addEventListener("lostpointercapture", ev => { if (ev.target.closest?.(".bd-shandle")) bdSpaceDone(ev, true); });
+document.addEventListener("dragstart", ev => { if (state.page === "build" && ev.target.closest?.(".bd-stools, .bd-page")) ev.preventDefault(); });
+document.addEventListener("dblclick", ev => {                // (a double-click on the handle: the exam's size; never straight after a drag)
   const h = ev.target.closest?.(".bd-shandle");
-  if (h && BD.space.has(h.dataset.key)) { BD.space.delete(h.dataset.key); bdRedrawAt(h.dataset.key); }
+  if (!h || Date.now() - (BD.dragEnded || 0) < 700 || !BD.space.has(h.dataset.key)) return;
+  BD.space.delete(h.dataset.key);
+  bdRedrawAt(h.dataset.key);
 });
 
 // the pointer (a mouse) over the pages: the question and the space under it, with a moment's grace on leaving so the
