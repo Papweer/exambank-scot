@@ -302,7 +302,7 @@ function renderQuestion(main, id) {
   const e = BY_ID[id], q = Q[id];
   if (!e) return go("browse");
   const parts = leafParts(q), tab = state.tab;
-  const actions = `${btn("Edit a copy", "edit", { attrs: 'data-act="edit"' })}${btn("Practise", "practice", { attrs: `data-act="practise-one" data-id="${id}"` })}${addBtn(id, { kind: "primary" })}`;
+  const actions = `${btn("Edit a copy", "edit", { attrs: 'data-act="edit"' })}${addBtn(id, { kind: "primary" })}`;
   const details = `<dl class="details">
       <div><dt>Unit</dt><dd>${unitTag(e.unit, true)}</dd></div>
       <div><dt>Topic</dt><dd>${esc(shortTopic(e.topics[0]))}</dd></div>
@@ -637,7 +637,6 @@ document.addEventListener("click", ev => {
       if ($(".pop.settings-pop")) refillPop(settingsPop());
       return;
     }
-    case "practise-one": return practiseOne(d.id);
     case "edit": return dialog("Editing comes later", `<p>Editing a question makes your own copy, saved in this browser under My questions. The editor is designed in its own rounds after the pages.</p>`);
     case "layout": return dialog("Paper layout", `<div class="stack">
         <label class="switch"><input type="checkbox" checked><span class="track"><i></i></span><span>Exam answer space</span></label>

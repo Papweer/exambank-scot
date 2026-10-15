@@ -107,7 +107,6 @@ function practiseFrom(src) {                               // questions sent fro
   PR.order = src.from === "paper" || src.from === "link" ? "listed" : "shuffle";
   go("practice");
 }
-const practiseOne = id => startRun([BY_ID[id]], { mode: "one", name: shortLabel(BY_ID[id]) });
 // Marks are entered part by part (a question without parts as one, "q"); a question's mark is its marked parts', out
 // of what those parts are worth
 const markParts = it => { const ls = itemLeaves(it); return ls.length ? ls : [{ label: "q", marks: itemMarks(it), topic: null }]; };

@@ -8,7 +8,9 @@
 // course hidden until asked for; the filters in use as chips. No variants: each question stands on its own. Filters
 // whose metadata does not exist yet run on sample data, marked so; what the bank needs is in docs/metadata_needed.md.
 // With Practice (round 4): Practise these sends the results (or the ones selected) to Practice's setup, a filter and
-// each result show your last try (the practice record, app.js).
+// each result show your last try (the practice record, app.js); no Practise on each question (one alone is no use).
+// Select mode (2026-10-15): a click anywhere on a question picks it, shift-click a run, a press dragged across the
+// results (mouse or touch, as in Photos; on touch it starts sideways, up and down scrolling) the run it crosses.
 
 // ---------- what each question can be filtered by ----------
 const leaves = e => Math.max(1, e.parts.filter(p => p.marks != null).length);
@@ -45,7 +47,7 @@ for (const f of FILTERS) f.ctl ||= "chips";
 const PAGE_SIZE = 24;
 const B = {
   q: "", sel: { spec: new Set(["yes", "partial"]) }, sort: "new", view: "cards", pageNo: 0, units: new Set(), relQ: "",   // (off the course: hidden until asked for)
-  drawer: false, more: false, selecting: false, picked: new Set(), preview: null, previewTab: "question", full: new Set(),
+  drawer: false, more: false, selecting: false, picked: new Set(), anchor: null, preview: null, previewTab: "question", full: new Set(),
   starred: new Set(["modern_2026_p2_q3", "modern_2024_p2_q11"]), seed: 1, scrollY: 0,
 };
 const selOf = id => B.sel[id] ||= FILTER[id].ctl === "range" ? { lo: FILTER[id].lo, hi: FILTER[id].hi } : new Set();
@@ -190,7 +192,7 @@ const appliedHtml = () => activeCount() ? `<div class="active-filters">${B.q.tri
 const thumbBox = (e, cls = "") => `<button class="card-thumb ${cls}" data-act="b-open" data-id="${e.id}" aria-label="Open ${esc(shortLabel(e))}"><div class="thumb-box" data-thumb="${e.id}" data-whole="1"></div></button>`;
 const pickBox = e => B.selecting ? `<label class="check b-pick"><input type="checkbox" data-pick="${e.id}" ${B.picked.has(e.id) ? "checked" : ""}><span class="box">${icon("check")}</span><span class="sr">Select ${esc(shortLabel(e))}</span></label>` : "";
 const starBtn = e => iconbtn(B.starred.has(e.id) ? "starfill" : "star", B.starred.has(e.id) ? "Unstar" : "Star", `data-act="b-star" data-id="${e.id}" aria-pressed="${B.starred.has(e.id)}"`, "b-star");
-const actions = e => `${btn("Practise", "practice", { kind: "ghost", sm: true, attrs: `data-act="practise-one" data-id="${e.id}"` })}${starBtn(e)}${addBtn(e.id, { sm: true })}`;
+const actions = e => `${starBtn(e)}${addBtn(e.id, { sm: true })}`;
 function snippet(e) {                                      // (when searching: the question's words around the first match, the matches marked)
   const ws = words(), text = DATA.search[e.id] || "";
   if (!ws.length) return "";
@@ -213,7 +215,7 @@ function browseCard(e) {
       <div class="card-ref"><a href="#" data-act="b-open" data-id="${e.id}">${esc(shortLabel(e))}</a><span>${e.type === "mcq" ? "Multiple choice" : "Written"}</span>${recTag(e.id)}</div>${snippet(e)}
       <div class="card-tags">${metaTags(e)}</div>
     </div>
-    <div class="card-foot">${btn("Practise", "practice", { kind: "ghost", sm: true, attrs: `data-act="practise-one" data-id="${e.id}"` })}${addBtn(e.id, { sm: true })}</div>
+    <div class="card-foot">${addBtn(e.id, { sm: true })}</div>
   </article>`;
 }
 const rowHtml = e => `<article class="b-row ${itemClass(e)}" data-unit="${e.unit}" data-id="${e.id}">
@@ -285,7 +287,7 @@ function modalHtml() {                                     // a question opened 
     <div class="b-pv-tags">${metaTags(e)}<span class="tag">${esc(KIND_NAMES[e.kind])}</span><span class="tag">${plural(e.marks, "mark")}</span>${gradeTag(e)}${recTag(e.id)}</div>
     <div class="b-pv-bar">${tabs([["question", "Question"], ["scheme", e.type === "mcq" ? "Answer" : "Marking scheme"]], B.previewTab, "b-tab")}</div>
     <div class="desk b-desk" data-${B.previewTab === "scheme" ? "scheme" : "q"}="${e.id}"></div>
-    <div class="b-pv-actions">${addBtn(e.id, { kind: "primary" })}${btn("Practise", "practice", { attrs: `data-act="practise-one" data-id="${e.id}"` })}${btn("Open the page", "right", { kind: "ghost", attrs: `data-go="question" data-arg="${e.id}"` })}</div>`;
+    <div class="b-pv-actions">${addBtn(e.id, { kind: "primary" })}${btn("Open the page", "right", { kind: "ghost", attrs: `data-go="question" data-arg="${e.id}"` })}</div>`;
 }
 function renderModal() {
   let m = $(".b-modal");
@@ -313,6 +315,7 @@ function updateResults(head = false) {                     // the results (and t
   const items = results(), pages = Math.max(1, Math.ceil(items.length / PAGE_SIZE));
   B.pageNo = Math.min(B.pageNo, pages - 1);
   const shown = items.slice(B.pageNo * PAGE_SIZE, (B.pageNo + 1) * PAGE_SIZE);
+  res.classList.toggle("selecting", B.selecting);
   if (head || !$("#b-count", res)) res.innerHTML = `<div id="b-head">${headHtml(items.length)}</div><div id="b-applied"></div><div id="b-list"></div><div id="b-pager"></div><div id="b-bulkslot"></div>`;
   else $("#b-count").innerHTML = countText(items.length);
   $("#b-applied").innerHTML = appliedHtml();
@@ -380,12 +383,89 @@ const browseMatch = () => {                                // what Practice's pa
   const m = Object.fromEntries([["topics", "topic"], ["kinds", "kind"], ["rels", "rel"]].filter(([, f]) => B.sel[f]?.size).map(([k, f]) => [k, [...B.sel[f]]]));
   return Object.keys(m).length ? m : null;
 };
+// ---------- Select mode: a click (or tap) anywhere on a question picks it; shift-click picks the run from the last
+// one picked; a press dragged across the results, with a mouse or a finger, picks the run from where it started to
+// where it is, as in Photos (on touch a sideways swipe starts it, an up or down one scrolls; a mouse drag starts any
+// way); near the screen's top or bottom the page scrolls on
+const PICK_SKIP = '[data-add], [data-act="b-star"], [data-act="b-full"]';     // (these keep their own job)
+const pageItems = () => $$("#b-list .b-item");
+function refreshPicks() {                                  // (in place: the pictures are not drawn again)
+  for (const el of pageItems()) {
+    const on = B.picked.has(el.dataset.id), cb = $("input[data-pick]", el);
+    el.classList.toggle("picked", on);
+    if (cb) cb.checked = on;
+  }
+  const n = $(".b-bulk b");
+  if (n) n.textContent = B.picked.size;
+}
+function picksDone() {                                     // (the selection bar again, its totals and buttons)
+  const items = results(), slot = $("#b-bulkslot");
+  if (slot) slot.innerHTML = bulkHtml(items.slice(B.pageNo * PAGE_SIZE, (B.pageNo + 1) * PAGE_SIZE));
+}
+function pickItem(id, run) {
+  const ids = results().map(e => e.id), a = ids.indexOf(B.anchor), b = ids.indexOf(id);
+  if (run && a >= 0 && b >= 0 && a !== b) {                // (the run takes the state of the one it starts from)
+    const on = B.picked.has(B.anchor);
+    for (const x of ids.slice(Math.min(a, b), Math.max(a, b) + 1)) on ? B.picked.add(x) : B.picked.delete(x);
+  } else B.picked.has(id) ? B.picked.delete(id) : B.picked.add(id);
+  B.anchor = id;
+  refreshPicks(); picksDone();
+}
+let paint = null;                                          // a press being dragged across the results
+function paintTo(x, y) {
+  const el = document.elementFromPoint(x, y)?.closest("#b-list .b-item");
+  if (!el) return;
+  const ids = pageItems().map(e => e.dataset.id), a = ids.indexOf(paint.id), b = ids.indexOf(el.dataset.id);
+  B.picked = new Set(paint.before);
+  for (const x of ids.slice(Math.min(a, b), Math.max(a, b) + 1)) paint.on ? B.picked.add(x) : B.picked.delete(x);
+  refreshPicks();
+}
+function paintScroll() {                                   // (near the top or bottom of the screen the page scrolls on)
+  if (!paint?.active) return;
+  const edge = 72, y = paint.cy, top = $("#navbar").getBoundingClientRect().bottom;
+  const speed = y < top + edge ? -Math.ceil((top + edge - y) / 4) : y > innerHeight - edge ? Math.ceil((y - innerHeight + edge) / 4) : 0;
+  if (speed) { scrollBy(0, Math.max(-24, Math.min(24, speed))); paintTo(paint.cx, paint.cy); }
+  paint.raf = requestAnimationFrame(paintScroll);
+}
+document.addEventListener("pointerdown", ev => {
+  if (state.page !== "browse" || !B.selecting || ev.button > 0) return;
+  const el = ev.target.closest("#b-list .b-item");
+  if (!el || ev.target.closest(PICK_SKIP)) return;
+  if (ev.pointerType === "mouse") ev.preventDefault();       // (no text selection, no dragging a picture away)
+  paint = { id: el.dataset.id, on: !B.picked.has(el.dataset.id), before: new Set(B.picked), x: ev.clientX, y: ev.clientY, pid: ev.pointerId, touch: ev.pointerType !== "mouse", active: false };
+});
+document.addEventListener("pointermove", ev => {
+  if (!paint || ev.pointerId !== paint.pid) return;
+  const dx = ev.clientX - paint.x, dy = ev.clientY - paint.y;
+  if (!paint.active) {
+    if (Math.hypot(dx, dy) < 8) return;
+    if (paint.touch && Math.abs(dy) > Math.abs(dx)) { paint = null; return; }   // (up or down: a scroll)
+    paint.active = true;
+    document.body.classList.add("b-painting");
+    paint.raf = requestAnimationFrame(paintScroll);
+  }
+  paint.cx = ev.clientX; paint.cy = ev.clientY;
+  paintTo(ev.clientX, ev.clientY);
+});
+function paintEnd(ev) {
+  if (!paint || ev.pointerId !== paint.pid) return;
+  if (paint.active) { cancelAnimationFrame(paint.raf); document.body.classList.remove("b-painting"); B.anchor = paint.id; B.noClick = true; setTimeout(() => { B.noClick = false; }); picksDone(); }
+  paint = null;
+}
+document.addEventListener("pointerup", paintEnd);
+document.addEventListener("pointercancel", paintEnd);
+document.addEventListener("click", ev => {                 // (the click that ends a drag picks nothing more)
+  if (B.noClick) { B.noClick = false; ev.preventDefault(); ev.stopImmediatePropagation(); }
+}, true);
+
 function setRange(id, lo, hi) { const s = selOf(id); s.lo = Math.min(lo, hi); s.hi = Math.max(lo, hi); update(); }
 function toggleTopics(ts, on) { const s = selOf("topic"); for (const t of ts) on ? s.add(t) : s.delete(t); update(); }
 function setDrawer(open) { B.drawer = open; document.body.classList.toggle("sheet-open", open); $("#b-filters .filters")?.classList.toggle("open", open); }
 function leaveOverlays() { B.preview = null; B.more = false; renderModal(); renderMore(); }
 document.addEventListener("click", ev => {
   if (state.page !== "browse") return;
+  const item = B.selecting && ev.target.closest("#b-list .b-item");
+  if (item && !ev.target.closest(PICK_SKIP)) { ev.preventDefault(); return pickItem(item.dataset.id, ev.shiftKey); }
   if (ev.target.closest("[data-go]")) { if (ev.target.closest("[data-go='question']")) B.scrollY = window.scrollY; return leaveOverlays(); }
   const t = ev.target.closest("[data-act]");
   if (!t || t.disabled) return;
@@ -406,9 +486,9 @@ document.addEventListener("click", ev => {
     case "b-more-close": B.more = false; return renderMore();
     case "b-more-scrim": if (ev.target === t) { B.more = false; renderMore(); } return;
     case "b-view": B.view = d.v; for (const b of t.parentElement.children) b.setAttribute("aria-selected", String(b === t)); return updateResults();
-    case "b-selecting": B.selecting = !B.selecting; if (!B.selecting) B.picked.clear(); return updateResults(true);
-    case "b-all": for (const id of d.ids.split(" ")) B.picked.add(id); return updateResults();
-    case "b-none": B.picked.clear(); return updateResults();
+    case "b-selecting": B.selecting = !B.selecting; B.anchor = null; if (!B.selecting) B.picked.clear(); return updateResults(true);
+    case "b-all": for (const id of d.ids.split(" ")) B.picked.add(id); refreshPicks(); return picksDone();
+    case "b-none": B.picked.clear(); B.anchor = null; refreshPicks(); return picksDone();
     case "b-bulk-add": {
       const add = [...B.picked].filter(id => !state.basket.includes(id));
       state.basket.push(...add); B.picked.clear(); setActiveNav();
@@ -442,7 +522,6 @@ document.addEventListener("change", ev => {
   if (state.page !== "browse") return;
   const t = ev.target;
   if (t.dataset.topic) toggleTopics([t.dataset.topic], t.checked);
-  if (t.dataset.pick) { t.checked ? B.picked.add(t.dataset.pick) : B.picked.delete(t.dataset.pick); updateResults(); }
   if (t.id === "b-sort") { B.sort = t.value; if (B.sort === "shuffle") B.seed++; B.pageNo = 0; updateResults(); }
 });
 document.addEventListener("pointerdown", ev => {           // a range's handles: drag one (or press the bar: the nearer end moves there)
@@ -481,6 +560,7 @@ document.addEventListener("keydown", ev => {
   if (B.preview) { B.preview = null; updateResults(); }
   else if (B.more) { B.more = false; renderMore(); }
   else if (B.drawer) setDrawer(false);
+  else if (B.selecting) { B.selecting = false; B.picked.clear(); updateResults(true); }
 });
 addEventListener("hashchange", () => {                     // (leaving Browse by any way: its windows close)
   if (!["", "#browse"].includes(location.hash)) { B.preview = null; B.more = false; $(".b-modal")?.remove(); $(".b-mw")?.remove(); setDrawer(false); }

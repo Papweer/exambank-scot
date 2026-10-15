@@ -39,7 +39,9 @@ the converted dataset. This is where to find what that work needs.
   each picture (the marks and a star on its corner; no description of the question anywhere on the site), a
   question opening over the results, Add on each result and a Select mode, pages, off-course questions hidden until
   asked for, the filters in use as chips, Practise these (the results or a selection to Practice), the practice
-  record as a filter and on each result. Round 4 is Practice (`practice.js`, `practice.css`); decided by the user: a
+  record as a filter and on each result; no Practise on each question; Select mode picks a question by a click
+  anywhere on it, a run by shift-click or by a drag across the results (mouse or touch, as in Photos). Round 4 is
+  Practice (`practice.js`, `practice.css`); decided by the user: a
   setup with a few filters (unit and topic, type, which questions: not tried, lost marks, starred; current course)
   and More filters on Browse, or the questions Browse, the paper or a shared link sent; two modes, one at a time
   (each question with only its parts that match the filters, its scheme once the whole question is done, a

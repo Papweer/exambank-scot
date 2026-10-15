@@ -118,6 +118,10 @@
 .b-star { width: var(--ctl-sm); height: var(--ctl-sm); }
 .b-star[aria-pressed="true"] { color: var(--primary); }
 .b-item.picked { box-shadow: 0 0 0 2px var(--primary); }
+/* Select mode: a click or tap anywhere on a question picks it; a sideways swipe or a drag picks a run (browse.js) */
+.results.selecting .b-item { cursor: pointer; -webkit-user-select: none; user-select: none; touch-action: pan-y; -webkit-touch-callout: none; }
+.results.selecting .b-item img { -webkit-user-drag: none; }
+body.b-painting, body.b-painting * { cursor: grabbing !important; }
 .card .b-pick { position: absolute; top: 8px; left: 8px; z-index: 2; min-height: 0; padding: 5px; border-radius: 7px; background: var(--surface); box-shadow: var(--shadow-paper); }
 .b-snip { margin: 0; color: var(--ink-2); font-size: .9em; line-height: 1.4; }
 .b-snip mark { padding: 0 1px; border-radius: 3px; background: color-mix(in srgb, var(--primary) 22%, transparent); color: var(--ink); }
