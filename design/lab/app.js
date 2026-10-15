@@ -49,7 +49,6 @@ const state = {
   zoom: 1, tab: "question", back: null,                    // back: where a question's page was opened from
   basket: ["modern_2026_p1_q20", "modern_2026_p1_q19", "modern_2025_p1_q20", "modern_2024_p1_q2", "modern_2025_p1_q5", "modern_2025_p1_q9",
            "modern_2026_p1_q3", "modern_2024_p1_q7", "modern_2026_p2_q13", "modern_2024_p2_q11", "modern_2025_p2_q8", "modern_2026_p2_q5"],
-  popMenu: null,                                           // (the builder's menu open, to refill it as its settings change)
 };
 
 // the practice record: each question's last try (the mark entered, or none), kept in this browser; Practice writes
@@ -127,6 +126,9 @@ const ICONS = {
   book: '<path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H19v14H5.5A1.5 1.5 0 0 0 4 19.5z"/><path d="M4 19.5A1.5 1.5 0 0 0 5.5 21H19"/>',
   clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
   pause: '<path d="M9 6v12M15 6v12"/>', play: '<path d="M8 5.5v13l10-6.5z"/>',
+  pagebreak: '<path d="M6 3.5v5h12v-5M6 20.5v-5h12v5"/><path d="M3 12h2.5M8.5 12h2.5M13.5 12h2.5M18.5 12H21"/>',
+  page1: '<rect x="7" y="3.5" width="10" height="17" rx="1.5"/>',
+  page2: '<rect x="2.5" y="5" width="9" height="14" rx="1.5"/><rect x="12.5" y="5" width="9" height="14" rx="1.5"/>',
   share: '<circle cx="17.5" cy="5.5" r="2.5"/><circle cx="6.5" cy="12" r="2.5"/><circle cx="17.5" cy="18.5" r="2.5"/><path d="m8.7 10.8 6.6-4M8.7 13.2l6.6 4"/>',
 };
 const icon = (name, cls = "") => `<svg class="icon ${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[name] || ""}</svg>`;
@@ -574,7 +576,7 @@ async function start() {
     const saved = JSON.parse(localStorage.getItem(STORE) || "null");
     if (saved) for (const a of AXES) if (a.choices.some(c => c.id === saved[a.id])) state.lab[a.id] = saved[a.id];
   } catch {}
-  $("#proto").innerHTML = `<span class="proto-title">Paper builder, step 1: the frame · Browse and Practice decided · the other pages are placeholders</span><span class="proto-mode" id="proto-mode"></span><span class="proto-gap"></span>
+  $("#proto").innerHTML = `<span class="proto-title">Paper builder, step 2: the contents · Browse and Practice decided · the other pages are placeholders</span><span class="proto-mode" id="proto-mode"></span><span class="proto-gap"></span>
     <button class="proto-btn proto-opts" data-act="opts" aria-pressed="false">${icon("sliders")}Options</button>
     <button class="proto-btn proto-kit" data-act="kit" aria-pressed="false">Kit</button>
     <button class="proto-btn" data-act="theme">${icon("moon")}Light / dark</button>`;

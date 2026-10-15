@@ -1,30 +1,29 @@
 {
- "title": "Paper builder, step 1",
- "note": "The builder goes a step at a time. This step is only the frame: where the layout settings sit, the paper's bar, and how the pages are shown. What the contents, the settings, the covers and the answer grid hold is a placeholder (tagged so); each gets its own step. Contents stays at the left (click a row to find its question).",
+ "title": "Paper builder, step 2",
+ "note": "Step 1 is decided (Contents at the left, layout at the right, floating tools). Step 2 is the contents list. In every option: drag a row anywhere to reorder its section (on touch, press and hold first; the list scrolls near its edges); Alt with ↑ or ↓ moves the focused row; the question you are looking at on the pages is marked in the list as you scroll; a row's click finds its question and outlines it. The ⋯ on the Contents title arranges or clears the paper. The layout settings, covers and choosing parts are still placeholders.",
  "axes": [
-  {"id": "bframe", "name": "Where the layout settings go", "hint": "Booklets, answer space, numbering, covers and sheets.",
+  {"id": "crow", "name": "A row in the contents",
    "choices": [
-    {"id": "right", "name": "A column at the right", "desc": "Always beside the pages, like Word's side panes. Below 1280 px it becomes a panel you open."},
-    {"id": "drawer", "name": "A panel you open", "desc": "Layout in the bar opens it at the right; the pages move over for it."},
-    {"id": "tabs", "name": "A tab beside Contents", "desc": "One sidebar at the left with two tabs: Contents and Layout."},
-    {"id": "strip", "name": "A strip over the pages", "desc": "Compact controls and two small menus above the pages, staying in view."}
+    {"id": "line", "name": "One line", "desc": "Its number, where it is from, its marks."},
+    {"id": "two", "name": "Two lines", "desc": "Also its topic, with the unit's colour."},
+    {"id": "thumb", "name": "A small picture", "desc": "The top of the question drawn small, where it is from under it."}
    ]},
-  {"id": "bhead", "name": "The paper's bar", "hint": "The title, what is in the paper, adding questions, the marking scheme, zoom, export.",
+  {"id": "cact", "name": "A question's actions", "hint": "Move up or down, choose parts, start on a new page, open, edit a copy, remove.",
    "choices": [
-    {"id": "title", "name": "A title, then a bar that stays", "desc": "The title as on every page; under it a bar with the tools that stays in view."},
-    {"id": "one", "name": "One bar that stays", "desc": "The title, the counts and every tool in one bar, like Google Docs."},
-    {"id": "float", "name": "A title, and floating tools", "desc": "The title and actions scroll away; zoom, the booklets and the scheme float at the foot of the pages, like Canva."}
+    {"id": "menu", "name": "A ⋯ menu on each row", "desc": "Shows on hover (always on touch)."},
+    {"id": "pick", "name": "Under the picked row", "desc": "Click a row: its actions open under it as small buttons."},
+    {"id": "bar", "name": "A toolbar over the list", "desc": "Icon buttons at the top of the contents, for the picked question."}
    ]},
-  {"id": "bview", "name": "How the pages are shown",
+  {"id": "cbal", "name": "The marks breakdown", "hint": "Marks by unit and topic, by kind, and by the grade aimed at.",
    "choices": [
-    {"id": "column", "name": "One under another", "desc": "A column of pages, as large as fits."},
-    {"id": "spread", "name": "In pairs", "desc": "As the printed booklet opens: the cover alone, then pages 2 and 3, 4 and 5…"}
+    {"id": "bar", "name": "A coloured bar over the list", "desc": "Marks by unit as one bar at the top of the contents; Details opens the rest."},
+    {"id": "under", "name": "Under the contents", "desc": "Its own panel below the list in the left column."},
+    {"id": "right", "name": "In the right column", "desc": "A panel above the layout settings (behind Layout below 1280 px)."}
    ]}
  ],
  "presets": [
-  {"id": "p1", "name": "Everything in view", "desc": "Settings column, title and a bar, one column of pages.", "values": {"bframe": "right", "bhead": "title", "bview": "column"}},
-  {"id": "p2", "name": "Pages first", "desc": "Settings when you want them, one bar.", "values": {"bframe": "drawer", "bhead": "one", "bview": "column"}},
-  {"id": "p3", "name": "Floating tools", "desc": "Tabs at the left, tools at the foot.", "values": {"bframe": "tabs", "bhead": "float", "bview": "column"}},
-  {"id": "p4", "name": "Toolbar", "desc": "A strip of settings over the pages, one bar.", "values": {"bframe": "strip", "bhead": "one", "bview": "column"}}
+  {"id": "c1", "name": "Compact", "desc": "One line, a menu per row, a bar over the list.", "values": {"crow": "line", "cact": "menu", "cbal": "bar"}},
+  {"id": "c2", "name": "Detailed", "desc": "Two lines, actions under the picked row, the breakdown underneath.", "values": {"crow": "two", "cact": "pick", "cbal": "under"}},
+  {"id": "c3", "name": "Pictures", "desc": "Small pictures, a toolbar, the breakdown at the right.", "values": {"crow": "thumb", "cact": "bar", "cbal": "right"}}
  ]
 }

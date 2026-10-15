@@ -69,11 +69,17 @@ the converted dataset. This is where to find what that work needs.
   the results list with each question's unit, a question's page leading back to where it was opened from. Practice is
   decided. Round 5 is the paper builder (`builder.js`, `builder.css`), a step at a time with the rest as tagged
   placeholders (the user, 2026-10-15: the builder is hard to get right, so slowly, one section at a time; the
-  question editor is not part of it). Step 1 is the frame: where the layout settings go (a column at the right, a
-  panel opened from the bar, a tab beside Contents, a strip over the pages), the paper's bar (a title then a bar that
-  stays, one bar, a title with floating tools) and how the pages are shown (one under another, or in pairs as the
-  booklet opens); Contents stays at the left (the user's choice for the old builder). Proposed next steps: the
-  contents list, working on the pages, the layout settings, adding questions and choosing parts, the marking scheme
+  question editor is not part of it). Step 1, the frame (decided): Contents at the left, the layout settings in a
+  column at the right (below 1280 px a panel opened from the tools; below 1024 px both open over the pages), the title
+  and the paper's actions at the top as on every page (Add questions, a ⋯ menu with Practise this paper, Export
+  PDF), the view tools floating at the foot of the pages (the Paper 1 / Paper 2 jump, one page or two pages across as
+  the booklet opens, the user's to switch, one by default; zoom; the marking scheme). Step 2 is the contents list:
+  dragging a row anywhere reorders its section, the rows sliding aside (on touch after a press and hold; the list
+  scrolls near its edges; Alt with the arrows); the question in view on the pages is marked in the list; a row's
+  click finds and outlines its question; arranging by topic, year or marks, shuffling, removing all; a question's
+  actions (move, choose parts, start on a new page, open, edit a copy, remove with Undo); the marks breakdown by unit
+  and topic, kind and grade aimed at. Open: what a row shows, where the actions are, where the breakdown goes. Next
+  steps proposed: working on the pages, the layout settings, adding questions and choosing parts, the marking scheme
   beside the pages, saving, sharing and export. What the designs need from the bank's metadata is in
   `docs/metadata_needed.md`. The pages not yet designed are placeholders.
 - **No variants** (the user, 2026-10-14): the site has no families of near-identical questions (no grouping, versions
