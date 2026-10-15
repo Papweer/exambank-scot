@@ -1,6 +1,27 @@
 {
- "title": "Paper builder",
- "note": "Nothing on the builder is open just now: steps 1–5 and the round 5f options are decided. Covers (with the paper's title and subtitle), the answer grid, the marking scheme beside the pages, export, saving and sharing are still placeholders. The panel is here to try the site at other widths (drag its edge, or pick a width above).",
- "axes": [],
- "presets": []
+ "title": "Paper builder, step 6",
+ "note": "Step 6 is the marking scheme: Marking scheme in the floating tools turns it on and off (it starts on). It shows only the parts kept, numbered and labelled as in the paper. Covers, the answer grid and export are still placeholders.",
+ "axes": [
+  {"id": "msview", "name": "Where the marking scheme shows",
+   "choices": [
+    {"id": "beside", "name": "Beside the pages", "desc": "Each question's rows level with where it starts on its page (one page across while it shows)."},
+    {"id": "instead", "name": "In place of the pages", "desc": "The marking instructions as pages of their own, as they will print; a long scheme splits between rows."},
+    {"id": "panel", "name": "In a panel", "desc": "The scheme of the question picked, or the one you are looking at, in a wide column at the right."}
+   ]},
+  {"id": "mshead", "name": "Its header row", "hint": "Question, Expected response, Max mark, Additional guidance.",
+   "choices": [
+    {"id": "each", "name": "Over every question"},
+    {"id": "page", "name": "Once on each page", "desc": "Over the first scheme on a page (or in a page's column beside it)."}
+   ]},
+  {"id": "msmc", "name": "Multiple-choice answers",
+   "choices": [
+    {"id": "each", "name": "With each question", "desc": "A small box with its answer."},
+    {"id": "table", "name": "One table", "desc": "Section 1's answers together, as the marking instructions give them."}
+   ]}
+ ],
+ "presets": [
+  {"id": "m1", "name": "Beside", "desc": "Beside the pages, a header over each, answers with each question.", "values": {"msview": "beside", "mshead": "each", "msmc": "each"}},
+  {"id": "m2", "name": "As printed", "desc": "Its own pages, a header once a page, one table of answers.", "values": {"msview": "instead", "mshead": "page", "msmc": "table"}},
+  {"id": "m3", "name": "Panel", "desc": "The question in view, in a panel.", "values": {"msview": "panel", "mshead": "each", "msmc": "each"}}
+ ]
 }

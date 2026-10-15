@@ -1,5 +1,5 @@
-/* The paper builder (round 5: steps 1–5 and the round 5f options decided). Its classes start bd- (never the
-   renderer's names). The pages are drawn in pt (1 px = 1 pt) and zoomed as a whole (bdFit); the tools
+/* The paper builder (round 5: steps 1–5 and the round 5f options decided; step 6 the marking scheme). Its classes
+   start bd- (never the renderer's names). The pages are drawn in pt (1 px = 1 pt) and zoomed as a whole (bdFit); the tools
    over them are at the screen's size. */
 .bd { --bd-side: 250px; --bd-lay: 290px; }
 .bd-panel .panel-title .count { font-weight: 500; }
@@ -152,12 +152,32 @@ body.bd-resizing :is(.bd-hov, .bd-pick, .bd-qtools) { visibility: hidden; }     
 .bd-float { position: sticky; bottom: calc(14px + var(--bottom-h, 0px)); z-index: 6; align-self: center; display: flex; flex-wrap: wrap; justify-content: center; align-items: center;
             gap: 4px; max-width: 100%; padding: 5px; border: 1px solid var(--line); border-radius: calc(var(--r-panel) + 4px); background: var(--surface); box-shadow: var(--shadow-pop); }
 
+/* ---------- the marking scheme: beside the pages, in their place, or in a panel ---------- */
+.btn.bd-msbtn[aria-pressed="true"] { background: var(--fill-2); color: var(--ink); }
+.bd-prow { display: flex; align-items: flex-start; gap: 24px; }
+.bd-mscol { position: relative; flex: none; }
+.bd-mscol > *, .bd-msbox .sheet { box-shadow: var(--shadow-paper); filter: var(--paper-filter); }
+.bd-msmc { display: inline-flex; align-items: center; gap: 10px; height: 24px; padding: 0 12px; border: .5px solid #000; background: #fff; color: #000; font: 11px/1 "sqa-font", sans-serif; }
+.bd-mstable { background: #fff; color: #000; font: 11px/1 "sqa-font", sans-serif; }
+.bd-mstable table { border-collapse: collapse; }
+.bd-mstable :is(th, td) { height: 18px; padding: 0 14px; border: .5px solid #000; text-align: center; }
+.bd-mstable th { height: 24px; background: #d9d9d9; font-weight: bold; }
+.bd-mspage .bd-msblock { position: absolute; }
+.bd-mspage .bd-msblock > * { box-shadow: none; filter: none; }
+.bd-mstitle { display: flex; flex-direction: column; gap: 6px; font: 12px/1.2 "sqa-font", sans-serif; }
+.bd-mstitle b { font-size: 17px; }
+.bd.ms-panel { --bd-lay: clamp(340px, 40%, 620px); }
+.bd-msq { color: var(--ink-2); font-size: .9em; white-space: nowrap; }
+.bd-msbox { display: flex; justify-content: center; }
+
 /* ---------- by width ---------- */
 @container app (max-width: 1279px) {             /* the layout column opens on demand */
   .bd:not(.lay-open) .bd-body { grid-template-columns: var(--bd-side) minmax(0, 1fr); }
   .bd:not(.lay-open) .bd-right { display: none; }
   .bd .btn.bd-laybtn { display: inline-flex; }
   .bd .bd-x-lay { display: inline-grid; }
+  .bd.ms-panel .bd-body { grid-template-columns: var(--bd-side) minmax(0, 1fr) var(--bd-lay); }
+  .bd.ms-panel .bd-right { display: flex; }
 }
 @container app (max-width: 1023px) {             /* the contents and the layout open over the pages */
   .bd .bd-body, .bd.lay-open .bd-body { grid-template-columns: minmax(0, 1fr); }

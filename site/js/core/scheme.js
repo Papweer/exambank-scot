@@ -5,7 +5,9 @@
 // body is drawn as printed, crossing its column rules where the paper does; the columns keep their printed widths
 // and order, under the modern titles (Expected response, Max mark, Additional guidance; an old scheme's question
 // total is not in the data). Labels, rules and the header are drawn here, never stored.
-//   renderScheme(q, opts) -> HTMLElement | null   (q: a question file; opts as renderPiece's)
+//   renderScheme(q, opts) -> HTMLElement | null   (q: a question file; opts as renderPiece's, and for a built paper:
+//     num, the number on its first row (default the paper's own; "" for none); keep(key), the rows drawn (default
+//     all); labels, part label -> the label shown (parts relabelled); header, the grey header row (default true))
 import { renderPiece, renderRules } from "./piece.js";
 
 const LABEL_W = 28.33;                                     // pt: each of the question column's three columns
@@ -32,12 +34,13 @@ function box(x, y, w, h, css = {}) {
 // header's and the frame's with the rows' printed column rules: lines drawn two ways (borders snapped to whole
 // pixels, rules where they fall) part by a pixel under a zoom.
 export function renderScheme(q, opts = {}) {
+  const { num = `${q.source.q}.`, keep = null, labels = null, header = true, ...pieceOpts } = opts;
   const pieces = q.ms || {};
   const order = ["q", ...(q.parts || []).map(p => p.label)];
   const rank = k => { const i = order.indexOf(k); return i < 0 ? order.length : i; };
   const keys = Object.keys(pieces).filter(k => {
     const r = pieces[k].row;
-    return r && (r.body.objects.length || r.marks);
+    return r && (r.body.objects.length || r.marks) && (!keep || keep(k));
   }).sort((a, b) => rank(a) - rank(b) || (a < b ? -1 : 1));
   if (!keys.length) return null;
   const style = q.ms_style;
@@ -51,7 +54,8 @@ export function renderScheme(q, opts = {}) {
 
   const el = document.createElement("div");
   el.className = "scheme";
-  el.appendChild(box(0, 0, width, HEADER_H, { background: HEADER_FILL }));
+  const top = header ? HEADER_H : 0;
+  if (header) el.appendChild(box(0, 0, width, HEADER_H, { background: HEADER_FILL }));
   const title = (x, w, html) => {                           // a header title, centred in its column
     const t = box(x, 0, w, HEADER_H, { ...font, fontWeight: "bold", display: "flex", alignItems: "center",
                                         justifyContent: "center", textAlign: "center", padding: "0 3px",
@@ -59,13 +63,15 @@ export function renderScheme(q, opts = {}) {
     t.innerHTML = html;
     el.appendChild(t);
   };
-  title(0, x0, "Question");
-  cols.forEach((c, k) => title(xs[k], c.w, TITLES[c.role] ?? ""));
-  const segs = [[0, 0, width, 0], [0, HEADER_H, width, HEADER_H], ...xs.map(x => [x, 0, x, HEADER_H]), [0, 0, 0, HEADER_H]];
+  if (header) {
+    title(0, x0, "Question");
+    cols.forEach((c, k) => title(xs[k], c.w, TITLES[c.role] ?? ""));
+  }
+  const segs = header ? [[0, 0, width, 0], [0, HEADER_H, width, HEADER_H], ...xs.map(x => [x, 0, x, HEADER_H]), [0, 0, 0, HEADER_H]] : [[0, 0, width, 0]];
 
-  let y = HEADER_H, lastPart = null;
+  let y = top, lastPart = null;
   keys.forEach((key, n) => {
-    const { part, sub, subsub } = labelsOf(key);
+    const { part, sub, subsub } = labelsOf(labels?.[key] ?? key);
     const row = pieces[key].row;
     const h = Math.max(Math.ceil(row.body.h), LABEL_TOP + line * (subsub ? 2 : 1));
     const label = (k, text, css = {}) => {
@@ -74,12 +80,12 @@ export function renderScheme(q, opts = {}) {
       t.innerHTML = text;
       el.appendChild(t);
     };
-    label(0, n === 0 ? `${q.source.q}.` : "", { fontWeight: "bold" });
+    label(0, n === 0 ? num : "", { fontWeight: "bold" });
     label(1, part && part !== lastPart ? part : "");
     label(2, sub ? (subsub ? `${sub}<br>${subsub}` : sub) : "", { textAlign: "right" });
     lastPart = part;
     if (row.body.objects.length) {                          // the body, as printed, across the content columns
-      const body = renderPiece({ ...row.body, w: row.body.w }, style, opts);
+      const body = renderPiece({ ...row.body, w: row.body.w }, style, pieceOpts);
       Object.assign(body.style, { position: "absolute", left: `${x0}px`, top: `${y}px`, height: `${h}px`, background: "transparent" });
       body.dataset.piece = key;                             // (what the review page marks in)
       el.appendChild(body);

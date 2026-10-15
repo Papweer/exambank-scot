@@ -109,9 +109,13 @@ the converted dataset. This is where to find what that work needs.
   in lines, dragged by half lines; a new question at the end of its section; Browse's bar at its top; the parts
   window a list; stated results marked on screen. The builder has no heading: the paper's title and subtitle go to
   the cover editor (later; for now there are no fields for them), and the summary, Export PDF and the ⋯ menu sit
-  above the layout settings in the right column. Nothing on the builder is open now. Left for later steps: the
-  marking scheme beside the pages (the scheme renderer will need the paper's number, the parts kept and their new
-  labels), export, saving and sharing, covers with the cover editor. What the designs need from the bank's metadata is in
+  above the layout settings in the right column. Answer space dragged to nothing: fixed (its state class had taken
+  the site's `.empty` style). Step 6 is the marking scheme, toggled from the floating tools: the scheme renderer
+  (`site/js/core/scheme.js`) now takes `num`, `keep`, `labels` and `header`, so a built paper's scheme shows only the
+  parts kept, numbered and labelled as in the paper. Open: where it shows (beside the pages level with each question,
+  in place of the pages as its own printed pages split between rows, in a panel for the question in view), its header
+  row (over every question, once a page), multiple-choice answers (with each question, one table). Left for later:
+  export, saving and sharing, covers with the cover editor. What the designs need from the bank's metadata is in
   `docs/metadata_needed.md`. The pages not yet designed are placeholders.
 - **No variants** (the user, 2026-10-14): the site has no families of near-identical questions (no grouping, versions
   filter or "other versions"); `families.json` and the index's `family` can go from the export when the site is built.
