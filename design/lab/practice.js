@@ -200,7 +200,7 @@ function renderPractice(main) {
   const R = PR.run;
   if (state.arg?.startsWith("s-")) { openLink(state.arg.slice(2)); history.replaceState(null, "", "#practice"); state.arg = null; }
   clearInterval(prTick); prTick = 0;
-  gutterObs.disconnect(); widthObs.disconnect();
+  gutterObs.disconnect(); widthObs.disconnect(); spyObs.disconnect();
   if (state.arg === "do" && R && !R.finished) R.mode === "one" ? renderOne(main) : renderPaper(main);
   else if (state.arg === "mark" && R?.mode === "paper") renderMarking(main);
   else if (state.arg === "results" && R) renderResults(main);
@@ -295,24 +295,30 @@ function renderOne(main) {
         <div class="desk pr-desk" data-draw="q" data-i="${R.i}"></div></section>
       <section class="panel pr-answer" id="pr-answer">${answerHtml()}</section>
     </div>
+    <div class="pr-markbar" id="pr-markbar">${state.lab.m1marks === "bar" && schemeShown() ? markBarHtml(R.i) : ""}</div>
     <div class="practice-nav">${btn("Previous", "left", { attrs: `data-act="pr-go" data-i="${R.i - 1}" ${R.i ? "" : "disabled"}` })}
       ${last ? btn("Finish", "check", { kind: "primary", attrs: 'data-act="pr-end"' }) : `<button class="btn primary" data-act="pr-go" data-i="${R.i + 1}"><span class="lbl">Next question</span>${icon("right")}</button>`}</div>`;
   drawDesks(main);
 }
 const schemeShown = () => { const it = PR.run.items[PR.run.i]; return BY_ID[it.id].type === "written" && !!PR.run.done[it.id]; };
 // the progress bar: a step per question, coloured by its mark; one left without a mark shows as skipped
-const PR_STEP = { current: "this one", full: "full marks", part: "some marks", zero: "no marks", skipped: "skipped: no mark", todo: "not done yet" };
+const PR_STEP = { current: "this one", full: "full marks", part: "some marks", zero: "no marks", skipped: "skipped: no mark", todo: "not done yet", none: "not marked" };
+function markState(it) {                                   // full, part, zero or none; partial: some of its parts not marked
+  const got = prScore(it);
+  if (got == null) return { s: "none", partial: false };
+  return { s: got >= prOf(it) ? "full" : got > 0 ? "part" : "zero", partial: BY_ID[it.id].type === "written" && markParts(it).some(p => PR.run.pgot[it.id]?.[p.label] == null) };
+}
 function stepOf(it, k) {
-  const R = PR.run, got = prScore(it);
-  if (k === R.i) return "current";
-  if (got != null) return got >= prOf(it) ? "full" : got > 0 ? "part" : "zero";
-  return R.seen.has(k) ? "skipped" : "todo";
+  const R = PR.run, m = markState(it);
+  if (k === R.i) return { s: "current", partial: false };
+  return m.s !== "none" ? m : { s: R.seen.has(k) ? "skipped" : "todo", partial: false };
 }
 function progressHtml() {
-  const R = PR.run, steps = R.items.map(stepOf), marked = R.items.filter(it => prScore(it) != null), skipped = steps.filter(x => x === "skipped").length;
-  const got = marked.reduce((s, it) => s + prScore(it), 0), of = marked.reduce((s, it) => s + prOf(it), 0);
-  return `<div class="pr-prog"><div class="pr-steps" role="group" aria-label="Your progress">${steps.map((x, k) =>
-      `<button class="pr-step" data-act="pr-go" data-i="${k}" data-s="${x}" aria-label="Question ${k + 1}: ${PR_STEP[x]}" title="Question ${k + 1}: ${PR_STEP[x]}"></button>`).join("")}</div>
+  const R = PR.run, steps = R.items.map(stepOf), marked = R.items.filter(it => prScore(it) != null), skipped = steps.filter(x => x.s === "skipped").length;
+  const got = marked.reduce((s, it) => s + prScore(it), 0), of = marked.reduce((s, it) => s + prOf(it), 0), n = R.items.length;
+  const name = x => `${PR_STEP[x.s]}${x.partial ? ", some parts not marked" : ""}`;
+  return `<div class="pr-prog"><div class="pr-steps${n > 120 ? " dense2" : n > 40 ? " dense" : ""}" role="group" aria-label="Your progress">${steps.map((x, k) =>
+      `<button class="pr-step" data-act="pr-go" data-i="${k}" data-s="${x.s}" data-partial="${x.partial}" aria-label="Question ${k + 1}: ${name(x)}" title="Question ${k + 1}: ${name(x)}"></button>`).join("")}</div>
     <span class="dim">${marked.length} of ${plural(R.items.length, "question")} marked${of ? ` · ${got} / ${of} marks` : ""}${skipped ? ` · ${skipped} skipped` : ""}</span></div>`;
 }
 function answerHtml() {
@@ -328,28 +334,26 @@ function answerHtml() {
   }
   if (!R.done[id]) return `<div class="panel-head"><h2 class="panel-title">Marking scheme</h2></div><div class="panel-body">
       ${btn("Show the marking scheme", "eye", { kind: "primary", attrs: 'data-act="pr-reveal"' })}</div>`;
-  return `<div class="panel-head"><h2 class="panel-title">Marking scheme</h2></div><div class="panel-body">
-      <div class="desk pr-desk" data-draw="ms" data-i="${R.i}"></div>${partsMarkHtml(R.i)}</div>`;
+  const scheme = `<div class="desk pr-desk pr-msdesk" data-draw="ms" data-i="${R.i}"></div>`, head = `<div class="panel-head"><h2 class="panel-title">Marking scheme</h2></div>`;
+  return {
+    pinned: () => `${head}<div class="pr-ms-scroll">${scheme}</div><div class="pr-marks-pin">${partsMarkHtml(R.i)}</div>`,
+    top: () => `${head}<div class="pr-marks-pin top">${partsMarkHtml(R.i)}</div><div class="pr-ms-scroll">${scheme}</div>`,
+    beside: () => `${head}<div class="panel-body"><div class="pr-mi-row">${scheme}<div class="pr-gutter" style="--n:${Math.max(...markParts(it).map(p => p.marks)) + 1}">${markParts(it).map(p =>
+      `<div class="pr-gitem" data-part="${p.label}">${numsHtml(R.i, p.label, p.marks)}</div>`).join("")}</div></div><div class="pr-mark pr-total" id="pr-total-${R.i}">${totalHtml(R.i)}</div></div>`,
+    bar: () => `${head}<div class="panel-body">${scheme}</div>`,
+  }[state.lab.m1marks]();
 }
-// A part's optional mark, a button for each (pressed again, cleared), coloured by the mark (green full marks, amber
-// some, red none), drawn as the Marks option sets: separate buttons or one joined bar of numbers; or dots: a dot per
-// mark with 0 beside them, a tick per mark, numbered dots from 0, dots on a line from 0, dots in a capsule; or a bar
-// that fills
+function markBarHtml(i) {                                  // the marks in a bar along the bottom of the screen (the Marks option's bar)
+  const ps = markParts(PR.run.items[i]);
+  return `<span class="pr-mark-label">Your marks</span>${ps.map(p => `<span class="pr-bpart"><span class="pr-plabel">${p.label === "q" ? "Question" : label(p.label)}</span>${numsHtml(i, p.label, p.marks)}</span>`).join("")}
+    <span class="pr-total" id="pr-total-${i}">${totalHtml(i)}</span>`;
+}
+// A part's optional mark: one joined bar of numbers from 0 (pressed again, cleared), filled from the left up to your
+// mark, in its colour (green full marks, amber some, red none)
 function numsHtml(i, part, marks) {
-  const got = PR.run.pgot[PR.run.items[i].id]?.[part], style = state.lab.markstyle;
-  const tone = got == null ? "none" : got >= marks ? "ok" : got > 0 ? "warn" : "bad";
-  const b = (k, cls, text, on) => `<button class="${cls}${got === k ? " cur" : ""}" data-act="pr-pmark" data-i="${i}" data-part="${part}" data-v="${k}" aria-pressed="${on}" aria-label="${plural(k, "mark")}"${got === k ? ' title="Press again to clear"' : ""}>${text}</button>`;
-  const from = (k0, f) => Array.from({ length: marks - k0 + 1 }, (_, j) => f(j + k0)).join("");
-  const filled = k => got != null && got >= k, of = `<span class="pr-of">${got ?? "–"}/${marks}</span>`;
-  const inner = {
-    pips: () => `${b(0, "pr-zero", "0", got === 0)}<span class="pr-dots">${from(1, k => b(k, "pr-dot", "", filled(k)))}</span>${of}`,
-    ticks: () => `${b(0, "pr-zero pr-cross", icon("x"), got === 0)}<span class="pr-dots">${from(1, k => b(k, "pr-dot pr-tick", icon("check"), filled(k)))}</span>${of}`,
-    numbered: () => `<span class="pr-dots">${from(0, k => b(k, "pr-dot pr-ndot", k, k ? filled(k) : got === 0))}</span>`,
-    track: () => `<span class="pr-track" style="--frac:${got == null ? 0 : got / marks}">${from(0, k => b(k, "pr-tdot", "", filled(k)))}</span>${of}`,
-    capsule: () => `<span class="pr-capsule">${b(0, "pr-zero", "0", got === 0)}<span class="pr-dots">${from(1, k => b(k, "pr-dot", "", filled(k)))}</span>${of}</span>`,
-    fill: () => `${b(0, "pr-zero", "0", got === 0)}<span class="pr-fill">${from(1, k => b(k, "pr-fseg", "", filled(k)))}</span>${of}`,
-  }[style]?.() ?? from(0, k => b(k, "pr-num", k, got === k));
-  return `<div class="pr-nums ${style}" data-i="${i}" data-part="${part}" data-tone="${tone}" style="--marks:${marks}" role="group" aria-label="Your mark for ${part === "q" ? "the question" : label(part)}">${inner}</div>`;
+  const got = PR.run.pgot[PR.run.items[i].id]?.[part], tone = got == null ? "none" : got >= marks ? "ok" : got > 0 ? "warn" : "bad";
+  return `<div class="pr-nums" data-i="${i}" data-part="${part}" data-tone="${tone}" role="group" aria-label="Your mark for ${part === "q" ? "the question" : label(part)}">${Array.from({ length: marks + 1 }, (_, k) =>
+    `<button class="pr-num${got === k ? " cur" : ""}" data-act="pr-pmark" data-i="${i}" data-part="${part}" data-v="${k}" data-fill="${got != null && k <= got}" aria-pressed="${got === k}" aria-label="${plural(k, "mark")}"${got === k ? ' title="Press again to clear"' : ""}>${k}</button>`).join("")}</div>`;
 }
 function totalHtml(i) {
   const it = PR.run.items[i], got = prScore(it), open = markParts(it).filter(p => PR.run.pgot[it.id]?.[p.label] == null).length;
@@ -404,7 +408,7 @@ function renderMarking(main) {
   const qbtn = (k, part, text) => `<button class="btn sm ghost pr-qbtn" data-act="pr-showq" data-i="${k}" data-part="${part}" title="Show the question${part === "q" ? "" : ` (${text})`}">${icon("eye")}<span class="lbl">${text}</span></button>`;
   const mcRows = mcq.map(([it, k]) => {
     const e = BY_ID[it.id], chosen = R.chosen[it.id];
-    return `<tr><td class="mi-c">${k + 1}</td><td class="mi-c">${esc(e.answer)}</td><td class="mi-c">1</td>
+    return `<tr id="mi-${k}" class="pr-mi-mc"><td class="mi-c">${k + 1}</td><td class="mi-c">${esc(e.answer)}</td><td class="mi-c">1</td>
       <td class="mi-side" id="pr-row-${k}">${markedState(it)}</td><td class="mi-side">${qbtn(k, "q", "Question")}</td></tr>`;
   }).join("");
   const section1 = mcq.length ? `<h2 class="pr-section">Section 1</h2>
@@ -417,17 +421,49 @@ function renderMarking(main) {
   main.innerHTML = `${pagehead("Marking", `${esc(R.name)} · ${plural(R.items.length, "question")} · ${plural(runMarks(), "mark")}${R.used ? ` · done in ${minutes(R.used)}` : ""}`,
       `${leftHtml()}${btn("See the results", "right", { kind: "primary", attrs: 'data-go="practice" data-arg="results"' })}`)}
     <p class="hint pr-lead">Your paper's marking instructions. Marking is optional: give each part its mark beside its row, and the results show where you lost marks.${mcq.length ? " Multiple-choice answers you gave on screen are marked for you; tick the others you got right." : ""}</p>
-    <div class="pr-mi">${section1}${section2}</div>
+    <div class="pr-marking nav-${state.lab.marknav}">${markNavHtml()}<div class="pr-mi">${section1}${section2}</div></div>
     <div class="pr-paperend">${leftHtml()}${btn("See the results", "right", { kind: "primary", attrs: 'data-go="practice" data-arg="results"' })}</div>`;
   drawDesks(main);
+  spyObs.disconnect();
+  for (const el of $$(".pr-mi-q, .pr-mi-mc", main)) spyObs.observe(el);
 }
+// The navigation at the left while marking (the Navigation option: a list, a grid of numbers or a rail of dots): each
+// question by its mark (none yet, full, some, none; dashed when some parts have no mark), the one in view marked, a
+// click to go to it
+function markNavHtml() {
+  const R = PR.run, style = state.lab.marknav, mcq = R.items.filter(it => BY_ID[it.id].type === "mcq").length;
+  const item = (it, k) => {
+    const m = markState(it), name = `Question ${k + 1}: ${PR_STEP[m.s]}${m.partial ? ", some parts not marked" : ""}`;
+    return `<button class="pr-navitem" data-act="pr-jump" data-i="${k}" data-s="${m.s}" data-partial="${m.partial}" aria-label="${name}" title="${name}">
+      <span class="pr-navnum">${k + 1}</span>${style === "list" ? `<span class="pr-navref">${esc(shortLabel(BY_ID[it.id]))}</span><span class="pr-navmark">${navMark(it)}</span>` : ""}</button>`;
+  };
+  const group = (title, from, to) => from < to ? `<div class="pr-navgroup">${style === "rail" ? "" : `<h3 class="pr-navtitle">${title}</h3>`}<div class="pr-navitems">${R.items.slice(from, to).map((it, j) => item(it, from + j)).join("")}</div></div>` : "";
+  return `<nav class="pr-mnav ${style}" id="pr-mnav" aria-label="Questions">${group("Section 1", 0, mcq)}${group(mcq ? "Section 2" : "Questions", mcq, R.items.length)}</nav>`;
+}
+const navMark = it => { const got = prScore(it); return got == null ? "–" : `${got}/${prOf(it)}`; };
+function updateNav() {                                     // (in place: the list keeps its scroll)
+  PR.run.items.forEach((it, k) => {
+    const el = $(`.pr-navitem[data-i="${k}"]`);
+    if (!el) return;
+    const m = markState(it);
+    el.dataset.s = m.s; el.dataset.partial = m.partial;
+    const mk = $(".pr-navmark", el);
+    if (mk) mk.textContent = navMark(it);
+  });
+}
+const spyObs = new IntersectionObserver(entries => {       // (the question in view, marked in the navigation)
+  for (const en of entries) if (en.isIntersecting) {
+    const k = en.target.id.slice(3);
+    for (const el of $$(".pr-navitem")) el.toggleAttribute("aria-current", el.dataset.i === k);
+  }
+}, { rootMargin: "-35% 0px -60% 0px" });
 function leftHtml() {                                      // how many parts (and multiple-choice questions) have no mark yet
   const R = PR.run;
   let n = 0;
   for (const it of R.items) n += BY_ID[it.id].type === "mcq" ? (prScore(it) == null ? 1 : 0) : markParts(it).filter(p => R.pgot[it.id]?.[p.label] == null).length;
   return `<span class="pr-left" data-done="${!n}">${n ? `${plural(n, "part")} not marked yet` : `${icon("check")}All marked`}</span>`;
 }
-const updateLeft = () => { for (const el of $$(".pr-left")) el.outerHTML = leftHtml(); };
+const updateLeft = () => { for (const el of $$(".pr-left")) el.outerHTML = leftHtml(); updateNav(); };
 function markedState(it) {                                 // a multiple-choice row's mark: from the answer given on screen, or ticked
   const R = PR.run, e = BY_ID[it.id], chosen = R.chosen[it.id];
   if (chosen) return `<span class="pr-auto" data-ok="${chosen === e.answer}">${icon(chosen === e.answer ? "check" : "x")}You put ${esc(chosen)}</span>`;
@@ -613,6 +649,7 @@ document.addEventListener("click", ev => {
       noteScore(it);
       $("#pr-answer").innerHTML = answerHtml(); $("#pr-progress").innerHTML = progressHtml();
       $(".pr-one").classList.add("wide");                  // (the question moves over for the scheme)
+      if (state.lab.m1marks === "bar") $("#pr-markbar").innerHTML = markBarHtml(R.i);
       return drawDesks($("#pr-answer"));
     }
     case "pr-pmark": return setPartMark(+d.i, d.part, +d.v);
@@ -627,6 +664,7 @@ document.addEventListener("click", ev => {
         go("practice", "mark");
       }]]);
     case "pr-showq": return showQ(+d.i, d.part);
+    case "pr-jump": return $(`#mi-${d.i}`)?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
     case "pr-showq-close": if (d.scrim && ev.target !== t) return; return closeQ();
     case "pr-again": return startRun(R.items.map(it => BY_ID[it.id]), { match: R.match, mode: R.mode, timer: R.timer, name: R.name });
     case "pr-new": PR.src = null; return go("practice");

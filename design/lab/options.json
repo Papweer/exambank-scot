@@ -1,21 +1,23 @@
 {
  "title": "Practice options",
  "axes": [
-  {"id": "markstyle", "name": "Marks: the buttons", "hint": "A button for each mark, coloured by the mark. Most are dots, from the one you liked.",
+  {"id": "m1marks", "name": "One at a time: your marks", "hint": "Where the marks go once the marking scheme shows, so you need not scroll to them.",
    "choices": [
-    {"id": "pips", "name": "A dot per mark", "desc": "Dots that fill up to your mark, 0 beside them, the mark after."},
-    {"id": "ticks", "name": "A tick per mark", "desc": "Circles that fill with a tick, as a marker ticks a script; a cross for none."},
-    {"id": "numbered", "name": "Numbered dots", "desc": "A dot for each number from 0, filled up to your mark."},
-    {"id": "track", "name": "Dots on a line", "desc": "Dots from 0 on a line that fills up to your mark, like a slider in steps."},
-    {"id": "capsule", "name": "Dots in a capsule", "desc": "0, the dots and the mark together in a rounded box that takes the mark's colour."},
-    {"id": "buttons", "name": "Separate buttons", "desc": "0, 1, 2… as squares."},
-    {"id": "joined", "name": "One joined bar", "desc": "The numbers in one segmented bar."},
-    {"id": "fill", "name": "A bar that fills", "desc": "A step per mark that fills from the left, 0 beside it."}
+    {"id": "pinned", "name": "Pinned below", "desc": "Under the scheme, always in view; the scheme scrolls on its own above them."},
+    {"id": "top", "name": "Pinned above", "desc": "Over the scheme, always in view; the scheme scrolls on its own below them."},
+    {"id": "beside", "name": "Beside each row", "desc": "Each part's mark beside its row of the scheme, as when marking a paper."},
+    {"id": "bar", "name": "A bar at the bottom", "desc": "Along the bottom of the screen, whatever you scroll."}
+   ]},
+  {"id": "marknav", "name": "Marking a paper: navigation", "hint": "At the left while you mark: each question by its mark, a click to go to it.",
+   "choices": [
+    {"id": "list", "name": "A list", "desc": "Number, question and mark, by section."},
+    {"id": "grid", "name": "A grid of numbers", "desc": "Numbered squares, coloured by the mark."},
+    {"id": "rail", "name": "A rail of dots", "desc": "A narrow column of numbered dots."}
    ]}
  ],
  "presets": [
-  {"id": "d1", "name": "Dots", "desc": "A dot per mark (as now).", "values": {"markstyle": "pips"}},
-  {"id": "d2", "name": "Ticks", "desc": "A tick per mark.", "values": {"markstyle": "ticks"}},
-  {"id": "d3", "name": "Line", "desc": "Dots on a line.", "values": {"markstyle": "track"}}
+  {"id": "n1", "name": "Pinned and a list", "desc": "Marks pinned below the scheme; a list to mark from.", "values": {"m1marks": "pinned", "marknav": "list"}},
+  {"id": "n2", "name": "Beside and a grid", "desc": "Marks beside each row; a grid of numbers.", "values": {"m1marks": "beside", "marknav": "grid"}},
+  {"id": "n3", "name": "A bar and a rail", "desc": "Marks in a bar at the bottom; a rail of dots.", "values": {"m1marks": "bar", "marknav": "rail"}}
  ]
 }
