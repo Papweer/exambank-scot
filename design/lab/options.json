@@ -1,6 +1,29 @@
 {
  "title": "Practice options",
- "note": "Nothing on Practice is open just now: the panel is here to try the site at other widths (drag its edge, or pick a width above).",
- "axes": [],
- "presets": []
+ "axes": [
+  {"id": "setuplay", "name": "Setup: layout", "hint": "The page Practice opens on, centred.",
+   "choices": [
+    {"id": "center2", "name": "Two columns", "desc": "What on the left; how and Start in a narrower column at the side."},
+    {"id": "split", "name": "Side by side", "desc": "What and how in two equal columns, Start in a bar under both."},
+    {"id": "three", "name": "Three columns", "desc": "The topics, the other filters, then how and Start: wider, shorter columns."},
+    {"id": "center1", "name": "One column", "desc": "Narrow and centred: what, then how, Start in a bar along the bottom."}
+   ]},
+  {"id": "markstyle", "name": "Marks: the buttons", "hint": "A button for each mark, drawn a few ways.",
+   "choices": [
+    {"id": "buttons", "name": "Separate buttons", "desc": "0, 1, 2… as squares (as now)."},
+    {"id": "joined", "name": "One joined bar", "desc": "The numbers in one segmented bar."},
+    {"id": "pips", "name": "A dot per mark", "desc": "Dots that fill up to your mark, 0 beside them, the mark after."},
+    {"id": "fill", "name": "A bar that fills", "desc": "A step per mark that fills from the left, 0 beside it."}
+   ]},
+  {"id": "markcolour", "name": "Marks: colour", "hint": "The colour of a mark once given.",
+   "choices": [
+    {"id": "accent", "name": "The site's colour", "desc": "The same colour whatever the mark."},
+    {"id": "score", "name": "By the mark", "desc": "Green for full marks, amber for some, red for none."}
+   ]}
+ ],
+ "presets": [
+  {"id": "k1", "name": "As now", "desc": "Two columns, separate buttons.", "values": {"setuplay": "center2", "markstyle": "buttons", "markcolour": "accent"}},
+  {"id": "k2", "name": "Joined, coloured", "desc": "Side by side, a joined bar coloured by the mark.", "values": {"setuplay": "split", "markstyle": "joined", "markcolour": "score"}},
+  {"id": "k3", "name": "Dots", "desc": "Three columns, a dot per mark, coloured.", "values": {"setuplay": "three", "markstyle": "pips", "markcolour": "score"}}
+ ]
 }

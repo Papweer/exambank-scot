@@ -52,8 +52,11 @@ the converted dataset. This is where to find what that work needs.
   as cards; one at a time with a progress bar and a narrow answer column beside the question (multiple choice as a
   column of letters) that widens when the scheme shows; marks as number buttons; a paper as one long page with a
   clock in the corner; the sheets in a side panel the page moves over for; a part's question in a window; results
-  starting with where marks were lost. The practice record (each question's last try) is kept in the browser.
-  Nothing on Practice is open now (`options.json` is empty). What the designs need from the bank's metadata is in `docs/metadata_needed.md`. The
+  starting with where marks were lost. Round 4c: timers at exam pace, +25% or −20%; a custom number of
+  multiple-choice and written marks; a QR code with each shared link; the sheet buttons in the paper's bar that stays
+  in view; the progress bar a step per question, skipped ones striped; fewer explanatory lines. The practice record
+  (each question's last try) is kept in the browser. What is still open is in `options.json` (the setup's layout,
+  the mark buttons' look). What the designs need from the bank's metadata is in `docs/metadata_needed.md`. The
   pages not yet designed are placeholders.
 - **No variants** (the user, 2026-10-14): the site has no families of near-identical questions (no grouping, versions
   filter or "other versions"); `families.json` and the index's `family` can go from the export when the site is built.

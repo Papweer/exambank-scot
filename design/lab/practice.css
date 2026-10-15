@@ -2,35 +2,64 @@
    marking instructions, the results, the data and relationships sheets beside the questions. */
 :root { --pr-sheet-w: clamp(340px, 34vw, 540px); }        /* the sheets panel */
 
-/* ---------- the setup: what across the page, how and Start at the side ---------- */
+/* ---------- the setup: centred, in the layout the Setup option sets ---------- */
+.pr-wrap { margin-inline: auto; }
+.pr-wrap.lay-center2, .pr-wrap.lay-split { max-width: 1120px; }
+.pr-wrap.lay-center1 { max-width: 760px; }
+.pr-wrap.lay-three { max-width: 1440px; }
 .pr-continue .btn { margin-left: auto; }
-.pr-setup { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 380px); gap: var(--gap); align-items: start; }
-.pr-setup-main, .pr-setup-side { display: flex; flex-direction: column; gap: var(--gap); min-width: 0; }
-.pr-setup-side { position: sticky; top: calc(var(--sticky-top) + var(--gap)); max-height: calc(100dvh - var(--sticky-top) - 2 * var(--gap)); overflow-y: auto; transition: top .2s; }
+.pr-setup { display: grid; gap: var(--gap); align-items: start; }
+.lay-center2 .pr-setup { grid-template-columns: minmax(0, 1fr) minmax(300px, 360px); }
+.lay-split .pr-setup { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.lay-three .pr-setup { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) minmax(300px, 360px); }
+.lay-three .span2 { grid-column: span 2; }
+.lay-center1 .pr-setup { grid-template-columns: minmax(0, 1fr); }
+.pr-col { display: flex; flex-direction: column; gap: var(--gap); min-width: 0; }
+.pr-side { position: sticky; top: calc(var(--sticky-top) + var(--gap)); max-height: calc(100dvh - var(--sticky-top) - 2 * var(--gap)); overflow-y: auto; transition: top .2s; }
+.pr-startrow { grid-column: 1 / -1; }
+.lay-center1 .pr-startrow { position: sticky; bottom: calc(12px + var(--bottom-h, 0px)); z-index: 5; }
+.lay-center1 .pr-start { box-shadow: var(--shadow-pop); }
 .pr-setup .panel-body { display: flex; flex-direction: column; gap: 16px; }
 .pr-setup .fgroup-title { margin-bottom: 8px; }
-.pr-what .panel-body { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 16px 32px; align-items: start; }
 .pr-what-rest { display: flex; flex-direction: column; gap: 16px; }
 .pr-modes { display: grid; gap: 8px; }
+.lay-split .pr-modes, .lay-center1 .pr-modes { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
 .pr-modecard { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 2px 10px; padding: 12px 14px; border: 1.5px solid var(--line-2); border-radius: var(--r-panel);
                background: var(--surface); color: var(--ink); text-align: left; cursor: pointer; --icon: 20px; }
 .pr-modecard span { grid-column: 2; color: var(--ink-2); font-size: .92em; line-height: 1.35; }
 .pr-modecard:hover { border-color: var(--ink-3); }
 .pr-modecard[aria-checked="true"] { border-color: var(--primary); box-shadow: inset 0 0 0 1px var(--primary); }
 .pr-modecard[aria-checked="true"] .icon { color: var(--primary); }
+.pr-custom { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+.pr-cfield { display: flex; align-items: center; gap: 8px; }
+.pr-cfield > span:first-child { min-width: 104px; }
+.pr-cfield .field { width: 84px; }
+.pr-cfield input { text-align: right; font-variant-numeric: tabular-nums; }
+.pr-custom .chip { align-self: flex-start; }
 .pr-start { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--r-panel); background: var(--surface); }
 .pr-sum { margin: 0; }
+.pr-time-sum { font-weight: 600; }
 .pr-start-actions { display: flex; gap: 8px; width: 100%; }
 .pr-start-actions .btn.primary { flex: 1; }
+.pr-startrow .pr-start-actions { width: auto; margin-left: auto; }
+.pr-startrow .pr-start-actions .btn.primary { flex: none; min-width: 160px; }
 .pr-src .chips { gap: 4px; }
 
 /* ---------- one at a time: the answer beside the question, narrow until a marking scheme shows ---------- */
 .pr-desk:empty { min-height: 160px; }                     /* (until it is drawn) */
 .pr-qhead { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin-bottom: 8px; }
-.pr-partsnote { flex-basis: 100%; color: var(--ink-2); font-size: .92em; }
 #pr-progress { margin-top: 4px; }
-.pr-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
-.pr-bar .pr-bar-track { flex: 1; min-width: 160px; }
+/* the progress bar: a step per question, coloured by its mark, striped when skipped */
+.pr-prog { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
+.pr-steps { flex: 1; min-width: 200px; display: flex; gap: 3px; }
+.pr-step { position: relative; flex: 1; min-width: 6px; height: 10px; padding: 0; border: 0; border-radius: 3px; background: var(--fill-2); cursor: pointer; }
+.pr-step::before { content: ""; position: absolute; inset: -8px 0; }   /* (a larger target) */
+.pr-step:hover { filter: brightness(1.15); }
+.pr-step[data-s="current"] { background: var(--primary); box-shadow: 0 0 0 2px var(--page), 0 0 0 3.5px var(--primary); }
+.pr-step[data-s="full"] { background: var(--ok); }
+.pr-step[data-s="part"] { background: var(--warn); }
+.pr-step[data-s="zero"] { background: var(--bad); }
+.pr-step[data-s="skipped"] { background: repeating-linear-gradient(-45deg, var(--ink-3) 0 2px, transparent 2px 5px); box-shadow: inset 0 0 0 1px var(--ink-3); }
 .pr-bar-track { height: 6px; overflow: hidden; border-radius: 3px; background: var(--fill-2); }
 .pr-bar-track i { display: block; height: 100%; border-radius: 3px; background: var(--primary); }
 .pr-one { display: grid; grid-template-columns: minmax(0, 1fr) 232px; gap: var(--gap); align-items: start; margin: var(--gap) 0; transition: grid-template-columns .3s ease; }
@@ -41,12 +70,35 @@
 .pr-answer .answer-opts { flex-direction: column; align-self: stretch; gap: 6px; }
 .pr-answer .answer-opt { width: 100%; height: calc(var(--ctl) + 4px); }
 @media (prefers-reduced-motion: reduce) { .pr-one { transition: none; } }
-/* marks, part by part */
-.pr-nums { display: flex; flex-wrap: wrap; gap: 4px; }
+/* marks, part by part: a button for each, drawn as the Marks options set, coloured by the mark when toned */
+.pr-nums { --mark-c: var(--primary); --mark-on: var(--on-primary); display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.pr-nums.toned[data-tone="ok"] { --mark-c: var(--ok); --mark-on: var(--surface); }
+.pr-nums.toned[data-tone="warn"] { --mark-c: var(--warn); --mark-on: var(--surface); }
+.pr-nums.toned[data-tone="bad"] { --mark-c: var(--bad); --mark-on: var(--surface); }
 .pr-num { min-width: var(--ctl-sm); height: var(--ctl-sm); padding: 0 6px; border: 1px solid var(--line-2); border-radius: var(--r-btn); background: var(--surface); color: var(--ink);
           font-weight: 600; font-variant-numeric: tabular-nums; cursor: pointer; }
 .pr-num:hover { border-color: var(--ink-3); }
-.pr-num[aria-pressed="true"] { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
+.pr-num[aria-pressed="true"] { background: var(--mark-c); border-color: var(--mark-c); color: var(--mark-on); }
+.pr-nums.joined { flex-wrap: nowrap; gap: 0; }                                   /* one joined bar */
+.pr-nums.joined .pr-num { min-width: calc(var(--ctl-sm) + 4px); margin-left: -1px; border-radius: 0; }
+.pr-nums.joined .pr-num:first-child { margin-left: 0; border-radius: var(--r-btn) 0 0 var(--r-btn); }
+.pr-nums.joined .pr-num:last-child { border-radius: 0 var(--r-btn) var(--r-btn) 0; }
+.pr-nums.joined .pr-num[aria-pressed="true"] { position: relative; z-index: 1; }
+.pr-zero { width: var(--ctl-sm); height: var(--ctl-sm); padding: 0; border: 1px solid var(--line-2); border-radius: 50%; background: var(--surface); color: var(--ink-2);
+           font-size: .86em; font-weight: 600; cursor: pointer; }
+.pr-zero[aria-pressed="true"] { background: var(--mark-c); border-color: var(--mark-c); color: var(--mark-on); }
+.pr-pips { display: inline-flex; gap: 6px; }                                     /* a dot per mark */
+.pr-pip { width: 22px; height: 22px; padding: 0; border: 2px solid var(--line-2); border-radius: 50%; background: transparent; cursor: pointer; transition: background-color .12s, border-color .12s; }
+.pr-pip:hover { border-color: var(--mark-c); }
+.pr-pip[aria-pressed="true"] { background: var(--mark-c); border-color: var(--mark-c); }
+.pr-fill { display: inline-flex; gap: 3px; width: calc(var(--marks) * 34px); min-width: 64px; max-width: 240px; }   /* a bar that fills */
+.pr-fseg { flex: 1; height: var(--ctl-sm); padding: 0; border: 1px solid var(--line-2); background: var(--surface); cursor: pointer; transition: background-color .12s, border-color .12s; }
+.pr-fseg:first-child { border-radius: var(--r-btn) 0 0 var(--r-btn); }
+.pr-fseg:last-child { border-radius: 0 var(--r-btn) var(--r-btn) 0; }
+.pr-fseg:only-child { border-radius: var(--r-btn); }
+.pr-fseg:hover { border-color: var(--mark-c); }
+.pr-fseg[aria-pressed="true"] { background: var(--mark-c); border-color: var(--mark-c); }
+.pr-of { min-width: 2.8em; font-weight: 600; font-variant-numeric: tabular-nums; }
 .pr-mark-label { font-weight: 600; }
 .pr-pmarks { align-self: stretch; display: flex; flex-direction: column; gap: 6px; }
 .pr-pmarks .fgroup-title { margin: 0; }
@@ -91,7 +143,7 @@
 .pr-mi-q { display: flex; flex-direction: column; gap: 10px; }
 .pr-mi-row { display: flex; align-items: stretch; gap: 10px; }
 .pr-msdesk { flex: 1; min-width: 0; }
-.pr-gutter { position: relative; flex: none; width: calc(var(--n, 4) * 30px + 104px); }
+.pr-gutter { position: relative; flex: none; width: calc(var(--n, 4) * 34px + 140px); }
 .pr-gitem { position: absolute; left: 0; display: flex; align-items: center; gap: 6px; visibility: hidden; }   /* (shown once placed by its row) */
 .pr-gitem[hidden] { display: none; }
 .pr-gitem .pr-nums { flex-wrap: nowrap; }
@@ -128,6 +180,8 @@
 .pr-sheets-body { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding: 10px; background: var(--desk); }
 .pr-sheets-body img { display: block; width: 100%; height: auto; border-radius: var(--r-sheet); background: #fff; filter: var(--paper-filter); }
 .pr-sharefield { width: 100%; }
+.pr-qr { display: grid; place-items: center; min-height: 120px; margin: 4px 0 12px; }
+.pr-qr svg { display: block; border-radius: 6px; background: #fff; }
 
 /* your last try at a question (Browse too) */
 .rec { margin-left: auto; padding: 0 6px; border-radius: 6px; font-size: .86em; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -140,12 +194,10 @@
   .pr-sheets-open .main { padding-right: calc(var(--pr-sheet-w) + var(--gutter)); transition: padding-right .2s; }
   .pr-sheets-open .pr-timer { right: calc(var(--opts-space, 0px) + var(--pr-sheet-w) + 24px); }
 }
-@container app (max-width: 1279px) {
-  .pr-what .panel-body { grid-template-columns: minmax(0, 1fr); }
-}
 @container app (max-width: 1023px) {
-  .pr-setup { grid-template-columns: minmax(0, 1fr); }
-  .pr-setup-side { position: static; max-height: none; overflow: visible; }
+  .pr-wrap .pr-setup { grid-template-columns: minmax(0, 1fr); }
+  .lay-three .span2 { grid-column: auto; }
+  .pr-side { position: static; max-height: none; overflow: visible; }
   .pr-start { position: sticky; bottom: calc(12px + var(--bottom-h, 0px)); z-index: 5; box-shadow: var(--shadow-pop); }
   .pr-one, .pr-one.wide { grid-template-columns: minmax(0, 1fr); }
   .pr-answer { position: static; max-height: none; overflow: visible; }
