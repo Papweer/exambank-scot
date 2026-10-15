@@ -112,10 +112,12 @@ the converted dataset. This is where to find what that work needs.
   above the layout settings in the right column. Answer space dragged to nothing: fixed (its state class had taken
   the site's `.empty` style). Step 6 is the marking scheme, toggled from the floating tools: the scheme renderer
   (`site/js/core/scheme.js`) now takes `num`, `keep`, `labels` and `header`, so a built paper's scheme shows only the
-  parts kept, numbered and labelled as in the paper. Open: where it shows (beside the pages level with each question,
-  in place of the pages as its own printed pages split between rows, in a panel for the question in view), its header
-  row (over every question, once a page), multiple-choice answers (with each question, one table). Left for later:
-  export, saving and sharing, covers with the cover editor. What the designs need from the bank's metadata is in
+  parts kept, numbered and labelled as in the paper. Decided: in place of the pages (Marking scheme in the floating
+  tools shows the marking instructions as pages of their own, as they will print), a header over every question,
+  Section 1's answers in one table, a long scheme split between rows. Step 7 is export, from Export PDF in the right
+  column (the prototype makes no PDF): open whether it is a window (tick each booklet and the marking instructions,
+  one PDF or a PDF each, Print), a menu or a split button, and what everything downloads as. Left for later: saving
+  and sharing, covers with the cover editor. What the designs need from the bank's metadata is in
   `docs/metadata_needed.md`. The pages not yet designed are placeholders.
 - **No variants** (the user, 2026-10-14): the site has no families of near-identical questions (no grouping, versions
   filter or "other versions"); `families.json` and the index's `family` can go from the export when the site is built.

@@ -1,27 +1,22 @@
 {
- "title": "Paper builder, step 6",
- "note": "Step 6 is the marking scheme: Marking scheme in the floating tools turns it on and off (it starts on). It shows only the parts kept, numbered and labelled as in the paper. Covers, the answer grid and export are still placeholders.",
+ "title": "Paper builder, step 7",
+ "note": "The marking scheme is decided (Marking scheme in the floating tools: the marking instructions in place of the pages). Step 7 is export, from Export PDF at the top of the right column. The prototype makes no PDF: a message says what would download. Covers and the answer grid are still placeholders.",
  "axes": [
-  {"id": "msview", "name": "Where the marking scheme shows",
+  {"id": "expui", "name": "Export PDF",
    "choices": [
-    {"id": "beside", "name": "Beside the pages", "desc": "Each question's rows level with where it starts on its page (one page across while it shows)."},
-    {"id": "instead", "name": "In place of the pages", "desc": "The marking instructions as pages of their own, as they will print; a long scheme splits between rows."},
-    {"id": "panel", "name": "In a panel", "desc": "The scheme of the question picked, or the one you are looking at, in a wide column at the right."}
+    {"id": "dialog", "name": "A window", "desc": "Tick what to export (each booklet, the marking instructions, with their page counts), one PDF or a PDF each; Print there too."},
+    {"id": "menu", "name": "A menu", "desc": "One click for a booklet, the marking instructions, everything, or Print."},
+    {"id": "split", "name": "A split button", "desc": "Export PDF gives everything at once; its arrow opens the menu."}
    ]},
-  {"id": "mshead", "name": "Its header row", "hint": "Question, Expected response, Max mark, Additional guidance.",
+  {"id": "expfiles", "name": "Everything, as", "hint": "What everything together downloads as (the window starts with it).",
    "choices": [
-    {"id": "each", "name": "Over every question"},
-    {"id": "page", "name": "Once on each page", "desc": "Over the first scheme on a page (or in a page's column beside it)."}
-   ]},
-  {"id": "msmc", "name": "Multiple-choice answers",
-   "choices": [
-    {"id": "each", "name": "With each question", "desc": "A small box with its answer."},
-    {"id": "table", "name": "One table", "desc": "Section 1's answers together, as the marking instructions give them."}
+    {"id": "each", "name": "A PDF for each", "desc": "Paper 1, Paper 2 and the marking instructions, each a file of its own."},
+    {"id": "one", "name": "One PDF", "desc": "All of it in one file, in that order."}
    ]}
  ],
  "presets": [
-  {"id": "m1", "name": "Beside", "desc": "Beside the pages, a header over each, answers with each question.", "values": {"msview": "beside", "mshead": "each", "msmc": "each"}},
-  {"id": "m2", "name": "As printed", "desc": "Its own pages, a header once a page, one table of answers.", "values": {"msview": "instead", "mshead": "page", "msmc": "table"}},
-  {"id": "m3", "name": "Panel", "desc": "The question in view, in a panel.", "values": {"msview": "panel", "mshead": "each", "msmc": "each"}}
+  {"id": "e1", "name": "Window", "desc": "A window, a PDF each.", "values": {"expui": "dialog", "expfiles": "each"}},
+  {"id": "e2", "name": "Menu", "desc": "A menu, a PDF each.", "values": {"expui": "menu", "expfiles": "each"}},
+  {"id": "e3", "name": "Split button", "desc": "Everything at once, as one PDF.", "values": {"expui": "split", "expfiles": "one"}}
  ]
 }
