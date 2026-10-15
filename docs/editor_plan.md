@@ -436,7 +436,8 @@ These are facts about the PDFs, learnt the hard way. The code that handled them 
    comparison and the regression snapshots (`tools/regress.py`) took their place. Next: step 4
    (`docs/website_start.md`).
 4. **Design**: a style for the whole website first, chosen from concepts; then concepts for the pages being redone
-   (the user wants much of the site redone, the builder above all: Browse, Practice, the builder, the paper view, My
+   (the user wants much of the site redone, the builder above all: Browse, Practice, the builder (the paper view is
+   dropped, 2026-10-15), My
    questions); then the editor's rounds (see "Editor").
 5. **Build the new site** in the chosen style on the rendering core: the data migration, the pages, the PDF export,
    then the editor.

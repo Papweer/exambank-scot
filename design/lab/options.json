@@ -1,6 +1,35 @@
 {
- "title": "Paper builder",
- "note": "Nothing on the builder is open just now: steps 1–8 are decided. Covers (with the paper's title and subtitle, for the cover editor) and the answer grid are still placeholders, and the library page is designed later. The panel is here to try the site at other widths (drag its edge, or pick a width above).",
- "axes": [],
- "presets": []
+ "title": "My library, step 1",
+ "note": "The paper builder is decided. Round 6 is My library (from My library in the navigation bar), a step at a time. Step 1 is its frame. The saved papers are the builder's (open one and it goes into the builder); your questions are samples, copies of bank questions (the prototype has no editor). Search, importing, exporting and a question's warnings are placeholders.",
+ "axes": [
+  {"id": "libpages", "name": "How My library is set out",
+   "choices": [
+    {"id": "two", "name": "Two pages", "desc": "Saved papers and My questions, each from the My library menu."},
+    {"id": "tabs", "name": "One page, two tabs", "desc": "My library, with Papers and Questions."},
+    {"id": "both", "name": "One page, both lists", "desc": "Saved papers above, your questions below."}
+   ]},
+  {"id": "paperlist", "name": "A saved paper in its list",
+   "choices": [
+    {"id": "row", "name": "A row", "desc": "Its name, questions, marks and when it changed."},
+    {"id": "card", "name": "A card", "desc": "A small cover with its name, in a grid."},
+    {"id": "table", "name": "A table", "desc": "Name, questions, marks and when it changed in columns."}
+   ]},
+  {"id": "qlist", "name": "One of your questions in its list",
+   "choices": [
+    {"id": "card", "name": "A card", "desc": "The question's picture, as in Browse."},
+    {"id": "row", "name": "A row", "desc": "A small picture beside where it came from and when it changed."},
+    {"id": "table", "name": "A table", "desc": "Question, type, marks, topic and when it changed in columns."}
+   ]},
+  {"id": "libacts", "name": "What you can do with each",
+   "choices": [
+    {"id": "buttons", "name": "A button and ⋯", "desc": "Open (a paper) or Edit (a question) on each, the rest in ⋯."},
+    {"id": "menu", "name": "Only ⋯", "desc": "Click one to open it; everything else in ⋯."},
+    {"id": "select", "name": "Ticks and a bar", "desc": "Tick several and a bar downloads or deletes them; click one to open it."}
+   ]}
+ ],
+ "presets": [
+  {"id": "l1", "name": "Two lists", "desc": "Two pages, rows of papers, cards of questions, a button on each.", "values": {"libpages": "two", "paperlist": "row", "qlist": "card", "libacts": "buttons"}},
+  {"id": "l2", "name": "Tabs and cards", "desc": "One page with tabs, cards for both, ticks and a bar.", "values": {"libpages": "tabs", "paperlist": "card", "qlist": "card", "libacts": "select"}},
+  {"id": "l3", "name": "Tables", "desc": "One page with both lists, tables, ⋯ only.", "values": {"libpages": "both", "paperlist": "table", "qlist": "table", "libacts": "menu"}}
+ ]
 }

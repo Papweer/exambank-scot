@@ -125,7 +125,12 @@ the converted dataset. This is where to find what that work needs.
   stated results, answer space, page breaks, layout, title, as base64url JSON; it opens a copy in the builder, not
   yet saved) or as a file; one with questions of the user's own only as a file, which carries them. The builder is
   decided apart from the covers (with the
-  paper's title and subtitle, for the cover editor, later) and the answer grid; the library page is designed later. What the designs need from the bank's metadata is in
+  paper's title and subtitle, for the cover editor, later) and the answer grid. The paper view (today's site's
+  `#/paper`, the built paper read-only) is dropped (the user, 2026-10-15): the builder has the pages, the marking
+  scheme, export and sharing. Round 6 is My library (`library.js`, `library.css`), a step at a time: step 1, its frame
+  (how it is set out: two pages, one with tabs, one with both lists; a saved paper in its list; one of the user's
+  questions in its list; the actions on each). Its saved papers are the builder's; the user's questions are samples
+  until the editor exists. What the designs need from the bank's metadata is in
   `docs/metadata_needed.md`. The pages not yet designed are placeholders.
 - **No variants** (the user, 2026-10-14): the site has no families of near-identical questions (no grouping, versions
   filter or "other versions"); `families.json` and the index's `family` can go from the export when the site is built.
@@ -147,7 +152,8 @@ the converted dataset. This is where to find what that work needs.
   of work" (now at step 4, design).
 - `docs/paper_builder_design.md`: what today's builder does and why; generated papers follow the 2025 N5
   single-sitting booklet (`shared/booklet_reference/`).
-- `README.md`, "Website": today's features (Browse, Practice, the paper builder, the paper view, PDF export).
+- `README.md`, "Website": today's features (Browse, Practice, the paper builder, the paper view, PDF export); the
+  paper view is dropped from the new site.
 - `courses/higher-physics/taxonomy.md`: the classification behind the filters.
 
 ## How the user wants it done
@@ -155,7 +161,7 @@ the converted dataset. This is where to find what that work needs.
 - **Design before building, in rounds.** Study how comparable tools handle the job, then show 2–3 concepts per round
   as clickable HTML prototypes published as private links (so they can be tried on a tablet); the user picks, and the
   next round builds on the picks. Order: a style for the whole site first; then the pages being redone (Browse,
-  Practice, the builder, the paper view, My questions); then the editor's rounds. Touch support from the first
+  Practice, the builder, My library with My questions); then the editor's rounds. Touch support from the first
   concept. Never build or restyle a page without an agreed concept.
 - Prototypes draw real questions from the dataset with the rendering core, so they look as the site will.
 - Don't check UI with screenshots: say what to look at. Commit finished work without asking and report it; stop at

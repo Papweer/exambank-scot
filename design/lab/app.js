@@ -1,11 +1,11 @@
 // The design lab: one small clickable site (Browse, a question, Practice, the paper builder, saved papers, My
 // questions, a kit of every component) drawn from real questions with the rendering core, in the structure decided in
 // the structure round (structure.css), with the navigation bar of round 2 (nav.js, nav.css), Browse as decided in
-// round 3 (browse.js, browse.css), Practice as decided in round 4 (practice.js, practice.css) and the page in its
-// design round (now the paper builder, in steps: builder.js, builder.css), whose open questions are options
-// (options.json) switched in the panel at the right. The other pages are placeholders. The course index is inlined by
-// build.py (DATA, CORE, OPTIONS); the questions come one paper at a time (build/data/<paper>.json). nav.js, browse.js,
-// practice.js and builder.js follow this.
+// round 3 (browse.js, browse.css), Practice as decided in round 4 (practice.js, practice.css), the paper builder as
+// decided in round 5 (builder.js, builder.css) and the page in its design round (now My library: library.js,
+// library.css), whose open questions are options (options.json) switched in the panel at the right. The other pages
+// are placeholders. The course index is inlined by build.py (DATA, CORE, OPTIONS); the questions come one paper at a
+// time (build/data/<paper>.json). nav.js, browse.js, practice.js, builder.js and library.js follow this.
 "use strict";
 const { setMetrics } = CORE.fontmetrics;
 const { addMaths } = CORE.maths;
@@ -44,7 +44,7 @@ const STORE = "qb-browse-lab";
 const state = {
   page: "browse", arg: null, lab: { ...PRESETS[0]?.values }, optsOpen: false, mode: "desktop",
   course: { level: "higher", subject: "Physics" }, starred: new Set(["higher|Physics", "n5|Physics"]), cpLevel: null, cpStarEdit: false,
-  popAnchor: null, libTab: "papers",
+  popAnchor: null,
   optsW: 340,
   zoom: 1, tab: "question", back: null,                    // back: where a question's page was opened from
   adding: false,                                           // Browse opened from the builder's Add questions (its bar back to the paper)
@@ -339,27 +339,6 @@ function renderQuestion(main, id) {
   observeThumbs(main);
 }
 
-// ---------- saved papers, my questions (two pages, or one library page with two tabs) ----------
-const papersActions = () => `${btn("Import", "upload", { attrs: 'data-act="todo" data-msg="Import comes with this page\'s own round."' })}${btn("New paper", "plus", { kind: "primary", attrs: 'data-go="build"' })}`;
-const mineActions = () => `${btn("Import", "upload", { attrs: 'data-act="todo" data-msg="Import comes with this page\'s own round."' })}${btn("New question", "plus", { kind: "primary", attrs: 'data-act="edit"' })}`;
-function papersBody() {
-  const rows = SAVED.map(([t, n, m, d], k) => `<div class="lrow"><span class="lrow-icon">${icon("build")}</span>
-      <div class="lrow-main"><b>${esc(t)}</b><span class="dim">${plural(n, "question")} · ${m} marks · changed ${d}</span></div>
-      <div class="lrow-actions">${btn("Open", "", { sm: true, attrs: k ? 'data-act="todo" data-msg="Prototype: only the first paper opens."' : 'data-go="build"' })}${iconbtn("copy", "Duplicate", 'data-act="todo" data-msg="Prototype"')}${iconbtn("more", "More", 'data-act="todo" data-msg="Prototype"')}</div></div>`).join("");
-  return panel("", rows, { cls: "list", flush: true });
-}
-const mineBody = () => panel("", `<div class="empty"><span class="empty-icon">${icon("edit")}</span><h2>No questions of your own yet</h2>
-      <p>Edit any question in the bank and your copy is saved here. The original stays as it is.</p>
-      <div class="row center">${btn("Browse questions", "browse", { kind: "primary", attrs: 'data-go="browse"' })}${btn("Start a blank question", "plus", { attrs: 'data-act="edit"' })}</div></div>`);
-function renderPapers(main) { main.innerHTML = pagehead("Saved papers", "Kept in this browser. Export a paper to keep a copy or share it.", papersActions()) + papersBody(); }
-function renderMine(main) { main.innerHTML = pagehead("My questions", "Kept in this browser.", mineActions()) + mineBody(); }
-function renderLibrary(main) {
-  const t = state.libTab;
-  main.innerHTML = `${pagehead("My library", "Your saved papers and your own questions, kept in this browser.", t === "papers" ? papersActions() : mineActions())}
-    <div class="lib-tabs">${tabs([["papers", `Papers <span class="count">${SAVED.length}</span>`], ["mine", `Questions <span class="count">0</span>`]], t, "lib-tab")}</div>
-    ${t === "papers" ? papersBody() : mineBody()}`;
-}
-
 // ---------- the kit: every component under the current options ----------
 function renderKit(main) {
   const names = "The decided structure's components: tonal buttons, rounded corners, tinted panels, compact, segmented, filled inputs.";
@@ -481,7 +460,7 @@ function route() {
   const h = location.hash.slice(1), dot = h.indexOf(".");
   const page = dot < 0 ? h : h.slice(0, dot), arg = dot < 0 ? null : h.slice(dot + 1);
   const changed = page !== state.page || arg !== state.arg;
-  state.page = page || "build"; state.arg = arg;
+  state.page = page || "papers"; state.arg = arg;
   if (changed && page !== "question") state.tab = "question";
   render();
   if (changed) window.scrollTo(0, 0);
@@ -548,7 +527,6 @@ document.addEventListener("click", ev => {
     case "back": return history.back();
     case "theme": return cycleTheme();
     case "tab": state.tab = d.v; return render();
-    case "lib-tab": state.libTab = d.v; return render();
     case "zoom": {
       const k = ZOOMS.indexOf(state.zoom);
       state.zoom = +d.d === 0 ? 1 : ZOOMS[Math.max(0, Math.min(ZOOMS.length - 1, k + +d.d))];
@@ -579,7 +557,7 @@ async function start() {
     const saved = JSON.parse(localStorage.getItem(STORE) || "null");
     if (saved) for (const a of AXES) if (a.choices.some(c => c.id === saved[a.id])) state.lab[a.id] = saved[a.id];
   } catch {}
-  $("#proto").innerHTML = `<span class="proto-title">Paper builder: steps 1–8 decided · Browse and Practice decided · the other pages are placeholders</span><span class="proto-mode" id="proto-mode"></span><span class="proto-gap"></span>
+  $("#proto").innerHTML = `<span class="proto-title">My library, step 1: the frame · Browse, Practice and the paper builder decided · the other pages are placeholders</span><span class="proto-mode" id="proto-mode"></span><span class="proto-gap"></span>
     <button class="proto-btn proto-opts" data-act="opts" aria-pressed="false">${icon("sliders")}Options</button>
     <button class="proto-btn proto-kit" data-act="kit" aria-pressed="false">Kit</button>
     <button class="proto-btn" data-act="theme">${icon("moon")}Light / dark</button>`;

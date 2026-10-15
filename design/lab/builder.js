@@ -514,7 +514,7 @@ function bdLoad(sn, current, at) {
 }
 function bdOpenPaper(id) {
   const p = bdPaperList().find(x => x.id === id);
-  if (p) bdAskToSave(() => { bdLoad(p.snap, p.id, p.at); bdRedraw(); window.scrollTo(0, 0); toast(`Opened “${p.title}”`); });
+  if (p) bdAskToSave(() => { bdLoad(p.snap, p.id, p.at); if (state.page === "build") bdRedraw(); else go("build"); window.scrollTo(0, 0); toast(`Opened “${p.title}”`); });
 }
 // Share: a paper of bank questions only goes as a link (and its QR code), or as a file; one with questions of the
 // user's own goes as a file, which carries them. The link holds the whole paper: its questions in order (three
@@ -564,7 +564,7 @@ function bdNewPaper() {                                    // (this one put asid
     const before = { snap: bdSnap(), current: BD.current, at: BD.loadedAt, sig: BD.lastSig, saved: BD.savedSig, savedAt: BD.savedAt };
     bdLoad({ title: "Untitled paper", basket: [], keep: [], given: [], space: [], breaks: [], pbreaks: [], L: { ...BD.L } }, null, null);
     BD.fresh = true;
-    bdRedraw();
+    if (state.page === "build") bdRedraw(); else go("build");
     toast("Started a new paper", () => { bdLoad(before.snap, before.current, before.at); Object.assign(BD, { lastSig: before.sig, savedSig: before.saved, savedAt: before.savedAt }); bdRedraw(); });
   });
 }
