@@ -1,4 +1,4 @@
-/* My library (round 6: step 1 decided, step 2 finding, importing, warnings). Its classes start lb- (never the
+/* My library (round 6: steps 1 and 2 decided). Its classes start lb- (never the
    renderer's names nor a site-wide one). */
 .lb-sec + .lb-sec { margin-top: 32px; }
 .lb-sec { scroll-margin-top: calc(var(--sticky-top) + 16px); }
@@ -22,9 +22,7 @@
 .lb-meta b { font-weight: 600; }
 .lb-meta > span { color: var(--ink-2); font-size: .92em; }
 .lb-acts { display: flex; justify-content: flex-end; align-items: center; gap: 4px; min-height: 12px; margin-top: auto; padding: 4px 8px 8px; }
-/* a question's warning (qwarn): a line under it, or a badge on its picture */
-.lb-warn { display: flex; align-items: center; gap: 5px; color: var(--warn) !important; }
-.lb-warn .icon { --icon: 14px; }
+/* a question saved without something important: a badge on its picture */
 .lb-badge { position: absolute; top: 8px; right: 8px; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--warn); color: #fff; --icon: 15px; box-shadow: var(--shadow-paper); }
 
 /* selecting: a tick on each item, the ticked ones marked, a bar at the foot */
@@ -38,17 +36,13 @@
 .lb-bar { position: sticky; bottom: calc(14px + var(--bottom-h, 0px)); z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px;
           padding: 8px 10px 8px 14px; border: 1px solid var(--line); border-radius: var(--r-panel); background: var(--surface); box-shadow: var(--shadow-pop); }
 
-/* finding your questions (qfind) */
+/* finding your questions */
 .lb-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: var(--gap); }
 .lb-search { width: 320px; max-width: 100%; }
 .lb-unit::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--unit, var(--ink-3)); }
 .lb-unit[aria-pressed="true"]::before { background: currentColor; }
-.lb-filtermenu { width: 300px; max-width: 100%; }
 
-/* importing (imp): a window with a place to drop, or a drop anywhere on the page */
-.lb-impwin { width: min(440px, 100%); }
-.lb-drop { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 28px 16px; border: 1.5px dashed var(--line-2); border-radius: var(--r-panel); color: var(--ink-2); cursor: pointer; --icon: 26px; }
-.lb-drop.over { border-color: var(--primary); background: color-mix(in srgb, var(--primary) 6%, transparent); color: var(--ink); }
+/* importing: files dropped anywhere on the page */
 .lb-dropall { position: fixed; inset: 12px calc(var(--opts-space, 0px) + 12px) 12px 12px; z-index: 96; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
               border: 2px dashed var(--primary); border-radius: var(--r-panel); background: color-mix(in srgb, var(--page) 88%, transparent); color: var(--ink); pointer-events: none; --icon: 34px; }
 .lb-dropall b { font-size: 1.3em; }

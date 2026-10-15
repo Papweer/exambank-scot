@@ -1,9 +1,10 @@
 // My library (round 6), designed a step at a time: the saved papers and the user's own questions, kept in this
 // browser. Decided (step 1): one page with both lists, Saved papers above as rows, My questions below as cards with
 // their pictures; everything on an item in its ⋯ (a click opens it); each list has Select, which ticks items (a click,
-// shift-click for a run) for a bar that downloads or deletes them. Step 2 is finding, importing and warnings, with
-// what is open as options (qfind, imp, qwarn). The saved papers are the builder's (opened there); the questions are
-// sample data, copies of bank questions drawn as their originals (the prototype has no editor).
+// shift-click for a run) for a bar that downloads or deletes them. Step 2: your questions found by a search box, the
+// type as a switch and the units as chips; Import (a button, or files dropped anywhere on the page); a question saved
+// without something important has a badge on its picture. The saved papers are the builder's (opened there); the
+// questions are sample data, copies of bank questions drawn as their originals (the prototype has no editor).
 
 const LB = { mine: null, selecting: null, picked: new Set(), anchor: null, q: "", unit: "", type: "" };
 const LB_DAY = 864e5;
@@ -28,31 +29,21 @@ function lbPaper(p) {
     <div class="lrow-actions">${sel ? "" : lbMore(key)}</div></div>`;
 }
 function lbQuestion(q) {
-  const e = BY_ID[q.from], key = `q:${q.id}`, sel = LB.selecting === "q", picked = LB.picked.has(key), look = state.lab.qwarn;
-  const warnLine = q.warn && look === "line" ? `<span class="lb-warn">${icon("info")}${esc(q.warn)}</span>` : "";
-  const badge = q.warn && look === "badge" ? `<span class="lb-badge" title="${esc(q.warn)}">${icon("info")}</span>` : "";
+  const e = BY_ID[q.from], key = `q:${q.id}`, sel = LB.selecting === "q", picked = LB.picked.has(key);
+  const badge = q.warn ? `<span class="lb-badge" title="${esc(q.warn)}" aria-label="${esc(q.warn)}">${icon("info")}</span>` : "";
   return `<div class="lb-item lb-card" data-lb-open="${key}" ${sel ? `aria-selected="${picked}"` : ""}>${sel ? lbTick(key) : ""}
     <div class="lb-thumb"><div class="thumb-box" data-thumb="${q.from}" data-whole="1"></div>${badge}</div>
     <div class="lb-meta"><b>${esc(shortLabel(e))} <span class="tag">your copy</span></b><span class="lb-topic" data-unit="${e.unit}"><i class="dot"></i>${esc(shortTopic(e.topics[0]))}</span>
-      <span>${plural(e.marks, "mark")} · changed ${bdWhen(q.at)}</span>${warnLine}</div>
+      <span>${plural(e.marks, "mark")} · changed ${bdWhen(q.at)}</span></div>
     <div class="lb-acts">${sel ? "" : lbMore(key)}</div></div>`;
 }
 
-// ---------- finding your questions (qfind: a search box; with unit and type chips; with a Filters menu) ----------
+// ---------- finding your questions: a search box, the type as a switch, the units as chips ----------
 function lbFind() {
-  const look = state.lab.qfind, units = UNITS.filter(u => u !== "OFF");
-  const search = `<label class="field search lb-search">${icon("search")}<input type="search" id="lb-q" placeholder="Search your questions" aria-label="Search your questions" value="${esc(LB.q)}" autocomplete="off"></label>`;
-  if (look === "chips") return `<div class="lb-tools">${search}${tabs([["", "All"], ["mcq", "Multiple choice"], ["written", "Written"]], LB.type, "lb-type", "choice")}
-    <div class="chips">${units.map(u => `<button class="chip lb-unit" data-act="lb-unit" data-v="${u}" data-unit="${u}" aria-pressed="${LB.unit === u}">${esc(UNIT_SHORT[u])}</button>`).join("")}</div></div>`;
-  if (look === "menu") {
-    const on = [LB.unit && [`unit`, UNIT_SHORT[LB.unit]], LB.type && ["type", LB.type === "mcq" ? "Multiple choice" : "Written"]].filter(Boolean);
-    return `<div class="lb-tools">${search}${btn(`Filters${on.length ? ` (${on.length})` : ""}`, "sliders", { attrs: 'data-act="lb-filters" aria-haspopup="true"' })}
-      ${on.length ? `<div class="chips">${on.map(([k, l]) => `<button class="chip removable" data-act="lb-unfilter" data-v="${k}">${esc(l)}${icon("x")}</button>`).join("")}</div>` : ""}</div>`;
-  }
-  return `<div class="lb-tools">${search}</div>`;
+  return `<div class="lb-tools"><label class="field search lb-search">${icon("search")}<input type="search" id="lb-q" placeholder="Search your questions" aria-label="Search your questions" value="${esc(LB.q)}" autocomplete="off"></label>
+    ${tabs([["", "All"], ["mcq", "Multiple choice"], ["written", "Written"]], LB.type, "lb-type", "choice")}
+    <div class="chips">${UNITS.filter(u => u !== "OFF").map(u => `<button class="chip lb-unit" data-act="lb-unit" data-v="${u}" data-unit="${u}" aria-pressed="${LB.unit === u}">${esc(UNIT_SHORT[u])}</button>`).join("")}</div></div>`;
 }
-const lbFilterMenu = () => `<div class="pop-pad stack lb-filtermenu"><b>Type</b>${tabs([["", "All"], ["mcq", "Multiple choice"], ["written", "Written"]], LB.type, "lb-type", "choice")}
-  <b>Unit</b><div class="chips">${["", ...UNITS.filter(u => u !== "OFF")].map(u => `<button class="chip lb-unit" data-act="lb-unit" data-v="${u}" aria-pressed="${LB.unit === u}">${u ? esc(UNIT_SHORT[u]) : "Any"}</button>`).join("")}</div></div>`;
 
 // ---------- the page ----------
 function lbSection(kind) {
@@ -88,9 +79,8 @@ function renderMine(main) { lbRender(main, "mine"); }
 function renderLibrary(main) { lbRender(main, "library"); }
 addEventListener("hashchange", () => { LB.scrolled = false; LB.selecting = null; LB.picked.clear(); });
 
-// ---------- importing (imp: a button; a button and a drop anywhere on the page; a window) ----------
-// The prototype imports nothing: it says what it would do with the file (a paper file to Saved papers, a question file
-// or a bank to My questions).
+// ---------- importing: Import picks files, or they are dropped anywhere on the page. The prototype imports nothing: it
+// says what it would do with them (a paper file to Saved papers, a question or a bank of them to My questions). ----------
 const lbImported = files => toast(`Prototype: nothing is imported. ${files.length ? `“${files.map(f => f.name).join("”, “")}” would` : "A paper file would"} go to Saved papers, or My questions for questions.`);
 function lbPick() {
   const input = document.createElement("input");
@@ -100,31 +90,21 @@ function lbPick() {
   input.onchange = () => lbImported([...input.files]);
   input.click();
 }
-function lbImport() {
-  if (state.lab.imp !== "window") return lbPick();
-  $("#layer").innerHTML = `<div class="scrim-layer" data-act="lb-impclose" data-scrim="1"><div class="dialog lb-impwin" role="dialog" aria-modal="true" aria-labelledby="lb-imp-t">
-    <h2 class="dialog-title" id="lb-imp-t">Import</h2>
-    <div class="lb-drop" data-act="lb-choose">${icon("upload")}<b>Drop files here</b><span>or</span>${btn("Choose files", "", { sm: true, attrs: 'data-act="lb-choose"' })}</div>
-    <p class="hint">Papers go to Saved papers; questions, or a whole bank of them, to My questions.</p>
-    <div class="dialog-actions">${btn("Close", "", { attrs: 'data-act="lb-impclose"' })}</div></div></div>`;
-}
 let lbDragDepth = 0;
-const lbDropping = () => state.lab.imp !== "button" && ["papers", "mine", "library"].includes(state.page);
+const lbOnPage = () => ["papers", "mine", "library"].includes(state.page);
+const lbFiles = ev => [...(ev.dataTransfer?.types || [])].includes("Files");
 document.addEventListener("dragenter", ev => {
-  if (!lbDropping() || ![...(ev.dataTransfer?.types || [])].includes("Files")) return;
+  if (!lbOnPage() || !lbFiles(ev)) return;
   lbDragDepth++;
-  if (state.lab.imp === "drop" && !$(".lb-dropall")) $("#app").insertAdjacentHTML("beforeend", `<div class="lb-dropall">${icon("upload")}<b>Drop to import</b><span>Papers go to Saved papers, questions to My questions</span></div>`);
-  $(".lb-drop")?.classList.add("over");
+  if (!$(".lb-dropall")) $("#app").insertAdjacentHTML("beforeend", `<div class="lb-dropall">${icon("upload")}<b>Drop to import</b><span>Papers go to Saved papers, questions to My questions</span></div>`);
 });
-document.addEventListener("dragover", ev => { if (lbDropping() && [...(ev.dataTransfer?.types || [])].includes("Files")) ev.preventDefault(); });
-document.addEventListener("dragleave", () => { if (lbDropping() && --lbDragDepth <= 0) { lbDragDepth = 0; $(".lb-dropall")?.remove(); $(".lb-drop")?.classList.remove("over"); } });
+document.addEventListener("dragover", ev => { if (lbOnPage() && lbFiles(ev)) ev.preventDefault(); });
+document.addEventListener("dragleave", () => { if (lbOnPage() && --lbDragDepth <= 0) { lbDragDepth = 0; $(".lb-dropall")?.remove(); } });
 document.addEventListener("drop", ev => {
-  if (!lbDropping() || !ev.dataTransfer?.files?.length) return;
+  if (!lbOnPage() || !ev.dataTransfer?.files?.length) return;
   ev.preventDefault();
   lbDragDepth = 0;
   $(".lb-dropall")?.remove();
-  if (state.lab.imp === "window" && !$(".lb-impwin")) return;   // (with the window, files go in through it)
-  $("#layer").innerHTML = "";
   lbImported([...ev.dataTransfer.files]);
 });
 
@@ -173,7 +153,7 @@ document.addEventListener("click", ev => {
   if (!t?.dataset.act?.startsWith("lb-")) return;
   const d = t.dataset;
   if (d.scrim && ev.target !== t) return;
-  if (t.closest(".pop") && !["lb-unit", "lb-type"].includes(d.act)) closePop();
+  if (t.closest(".pop")) closePop();
   switch (d.act) {
     case "lb-new": return bdNewPaper();
     case "lb-select": LB.selecting = d.v === "done" || LB.selecting === d.v ? null : d.v; LB.picked.clear(); LB.anchor = null; return lbRedraw();
@@ -195,13 +175,9 @@ document.addEventListener("click", ev => {
     case "lb-del": return lbDelete([d.v]);
     case "lb-bdown": return toast(`Prototype: this would download ${plural(LB.picked.size, "file")}.`);
     case "lb-bdel": return lbDelete([...LB.picked]);
-    case "lb-unit": LB.unit = LB.unit === d.v ? "" : d.v; lbRedraw(); return $(".pop") && refillPop(lbFilterMenu());
-    case "lb-type": LB.type = d.v; lbRedraw(); return $(".pop") && refillPop(lbFilterMenu());
-    case "lb-unfilter": LB[d.v] = ""; return lbRedraw();
-    case "lb-filters": return openPop(t, lbFilterMenu());
-    case "lb-import": return lbImport();
-    case "lb-choose": return lbPick();
-    case "lb-impclose": $("#layer").innerHTML = ""; return;
+    case "lb-unit": LB.unit = LB.unit === d.v ? "" : d.v; return lbRedraw();
+    case "lb-type": LB.type = d.v; return lbRedraw();
+    case "lb-import": return lbPick();
   }
 });
 document.addEventListener("input", ev => { if (ev.target.id === "lb-q") { LB.q = ev.target.value; lbRedraw(); } });

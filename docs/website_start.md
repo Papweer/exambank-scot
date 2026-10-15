@@ -131,10 +131,18 @@ the converted dataset. This is where to find what that work needs.
   (decided): one page with both lists, Saved papers above as rows, My questions below as cards with their pictures,
   everything on an item in its ⋯ (a click opens it: a paper in the builder, a question on its page), and Select in
   each list (a click ticks, shift-click a run; a bar with Select all, Download, Delete, Add to the paper for
-  questions; Done or Esc). Step 2: finding your questions (a search box; with type and unit chips; with a Filters
-  menu), importing (a button; a button or a drop anywhere; a window) and a question saved without something important
-  (a line on its card, a badge on its picture). Its saved papers are the builder's; the user's questions are samples
-  until the editor exists. What the designs need from the bank's metadata is in
+  questions; Done or Esc). Step 2 (decided): finding your questions by a search box with type tabs and unit chips;
+  importing by a button or a file dropped anywhere on the page; a question saved without something important (no
+  marking for a part, say) carries a badge on its picture. Its saved papers are the builder's; the user's questions are
+  samples until the editor exists. Round 7 is colours (`themes.js`, `themes.css`): 18 light and 18 dark schemes,
+  generic ones and borrowed palettes (Solarized, Catppuccin, Gruvbox, Nord, Rosé Pine, Dracula, Tokyo Night, One Dark),
+  to narrow down to the site's defaults. A scheme gives a few colours (page, surface, panels, ink, the accent and its
+  text, status and unit colours where it has its own) and `thRule()` works out every token from them, so all schemes
+  set the same tokens. Every scheme meets WCAG AA: body text 4.5:1 or more (7:1 for all but Rosé Pine Dawn, Solarized
+  dark and One Dark), secondary text 4.5:1 on the panels, faint text 3:1, buttons 4.5:1 (the secondary and faint greys
+  are mixed to reach those; four borrowed accents moved a shade). The site shows the light scheme chosen or the dark
+  one, as the theme menu says (Light, Dark, Match this device); the Colours page draws every scheme as a small piece
+  of the site, to star, try (Use as light / dark) and copy the starred. What the designs need from the bank's metadata is in
   `docs/metadata_needed.md`. The pages not yet designed are placeholders.
 - **No variants** (the user, 2026-10-14): the site has no families of near-identical questions (no grouping, versions
   filter or "other versions"); `families.json` and the index's `family` can go from the export when the site is built.
@@ -168,7 +176,7 @@ the converted dataset. This is where to find what that work needs.
   Practice, the builder, My library with My questions); then the editor's rounds. Touch support from the first
   concept. Never build or restyle a page without an agreed concept.
 - Prototypes draw real questions from the dataset with the rendering core, so they look as the site will.
-- Don't check UI with screenshots: say what to look at. Commit finished work without asking and report it; stop at
+- Commit finished work without asking and report it; stop at
   review points and real decisions. Never start a paid model run without explicit permission and a token estimate.
 - The site will carry other courses later: data paths and URLs carry the course (`site/data/courses.json`).
 - Re-export after converter changes: `python tools/convert.py --all --stage all`, then `python tools/export_site.py`.

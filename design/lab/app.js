@@ -2,10 +2,11 @@
 // questions, a kit of every component) drawn from real questions with the rendering core, in the structure decided in
 // the structure round (structure.css), with the navigation bar of round 2 (nav.js, nav.css), Browse as decided in
 // round 3 (browse.js, browse.css), Practice as decided in round 4 (practice.js, practice.css), the paper builder as
-// decided in round 5 (builder.js, builder.css) and the page in its design round (now My library: library.js,
-// library.css), whose open questions are options (options.json) switched in the panel at the right. The other pages
-// are placeholders. The course index is inlined by build.py (DATA, CORE, OPTIONS); the questions come one paper at a
-// time (build/data/<paper>.json). nav.js, browse.js, practice.js, builder.js and library.js follow this.
+// decided in round 5 (builder.js, builder.css), My library as decided in round 6 (library.js, library.css) and the
+// round in progress (now colours: themes.js, themes.css), whose open questions are options (options.json) switched
+// in the panel at the right. The other pages are placeholders. The course index is inlined by build.py (DATA, CORE,
+// OPTIONS); the questions come one paper at a time (build/data/<paper>.json). nav.js, browse.js, practice.js,
+// builder.js, library.js and themes.js follow this.
 "use strict";
 const { setMetrics } = CORE.fontmetrics;
 const { addMaths } = CORE.maths;
@@ -42,7 +43,7 @@ const PRESETS = OPTIONS.presets;
 const STORE = "qb-browse-lab";
 
 const state = {
-  page: "browse", arg: null, lab: { ...PRESETS[0]?.values }, optsOpen: false, mode: "desktop",
+  page: "browse", arg: null, lab: { ...Object.fromEntries(AXES.map(a => [a.id, a.choices[0].id])), ...PRESETS[0]?.values }, optsOpen: false, mode: "desktop",
   course: { level: "higher", subject: "Physics" }, starred: new Set(["higher|Physics", "n5|Physics"]), cpLevel: null, cpStarEdit: false,
   popAnchor: null,
   optsW: 340,
@@ -418,6 +419,7 @@ function syncOpts() {                                     // (in place, so the p
 function applyOpts() {
   try { localStorage.setItem(STORE, JSON.stringify(state.lab)); } catch {}
   closePop();
+  applyTheme();
   render();
   syncOpts();
 }
@@ -460,7 +462,7 @@ function route() {
   const h = location.hash.slice(1), dot = h.indexOf(".");
   const page = dot < 0 ? h : h.slice(0, dot), arg = dot < 0 ? null : h.slice(dot + 1);
   const changed = page !== state.page || arg !== state.arg;
-  state.page = page || "papers"; state.arg = arg;
+  state.page = page || "colours"; state.arg = arg;
   if (changed && page !== "question") state.tab = "question";
   render();
   if (changed) window.scrollTo(0, 0);
@@ -477,7 +479,7 @@ function render() {
     return;
   }
   ({ browse: renderBrowse, question: m => renderQuestion(m, state.arg), practice: renderPractice, build: renderBuild,
-     papers: renderPapers, mine: renderMine, library: renderLibrary, kit: renderKit }[state.page] || renderBrowse)(main);
+     papers: renderPapers, mine: renderMine, library: renderLibrary, colours: renderColours, kit: renderKit }[state.page] || renderBrowse)(main);
   if (!hasQuestions(state.course))
     main.insertAdjacentHTML("afterbegin", `<div class="notice">${icon("info")}<span><b>${esc(courseName())}</b> has no questions in this prototype, so the pages show Higher Physics.</span>${btn("Back to H Physics", "", { sm: true, attrs: 'data-act="cp-pick" data-level="higher" data-subject="Physics"' })}</div>`);
   setActiveNav();
@@ -557,8 +559,10 @@ async function start() {
     const saved = JSON.parse(localStorage.getItem(STORE) || "null");
     if (saved) for (const a of AXES) if (a.choices.some(c => c.id === saved[a.id])) state.lab[a.id] = saved[a.id];
   } catch {}
-  $("#proto").innerHTML = `<span class="proto-title">My library, step 2: finding, importing, warnings · Browse, Practice and the paper builder decided · the other pages are placeholders</span><span class="proto-mode" id="proto-mode"></span><span class="proto-gap"></span>
+  applyTheme();
+  $("#proto").innerHTML = `<span class="proto-title">Colours, round 7 · Browse, Practice, the paper builder and My library decided</span><span class="proto-mode" id="proto-mode"></span><span class="proto-gap"></span>
     <button class="proto-btn proto-opts" data-act="opts" aria-pressed="false">${icon("sliders")}Options</button>
+    <button class="proto-btn" data-go="colours">${icon("palette")}Colours</button>
     <button class="proto-btn proto-kit" data-act="kit" aria-pressed="false">Kit</button>
     <button class="proto-btn" data-act="theme">${icon("moon")}Light / dark</button>`;
   try { setOptsWidth(+localStorage.getItem(`${STORE}-w`) || 340); } catch { setOptsWidth(340); }

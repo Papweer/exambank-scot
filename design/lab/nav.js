@@ -64,8 +64,6 @@ const pageLinks = () => `${link("browse")}${link("practice")}<span class="nb-div
 
 const courseCtl = phone => `<button class="nb-course" data-act="course-menu" aria-haspopup="true" aria-expanded="false" title="Change course"><span class="cname">${esc(phone
   ? `${levelOf(state.course.level)[2]} ${subjectName(state.course.subject)}` : courseName())}</span>${icon("down", "chev")}</button>`;
-const THEMES = [["light", "Light", "#ffffff", "#16181b"], ["dark", "Dark", "#141517", "#ececee"], ["latte", "Catppuccin Latte", "#eff1f5", "#8839ef"],
-                ["mocha", "Catppuccin Mocha", "#1e1e2e", "#cba6f7"]];
 
 function navbar() {
   const phone = state.mode === "phone", head = $("#navbar"), app = $("#app");
@@ -96,10 +94,6 @@ function setActiveNav() {
   for (const a of $$(".app [data-go].nb-link, .pop [data-go].pop-item")) a.setAttribute("aria-current", here(a.dataset.go) ? "page" : "false");
   for (const b of $$(".nb-group[data-pages]")) b.setAttribute("aria-current", b.dataset.pages.split(" ").some(here) ? "page" : "false");
   for (const b of $$(".paper-count")) { b.textContent = state.basket.length; b.hidden = !state.basket.length; }
-}
-function setTheme(t) {
-  if (t === "system") delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = t;
-  navbar();
 }
 
 // ---------- popovers (sheets on phones) ----------
@@ -138,13 +132,6 @@ function settingsPop() {
       <span class="stepper">${iconbtn("minus", "Smaller", 'data-act="zoom" data-d="-1"')}${iconbtn("plus", "Larger", 'data-act="zoom" data-d="1"')}</span></div></div>
     <div class="pop-list pop-sep"><button class="pop-item" data-act="help">${icon("help")}<span class="pi-main"><b>Help</b></span></button>
       <button class="pop-item" data-act="about">${icon("info")}<span class="pi-main"><b>About this site</b></span></button></div>`;
-}
-function themePop() {
-  const t = document.documentElement.dataset.theme || "system";
-  return `<div class="pop-list">${THEMES.map(([v, l, page, accent]) =>
-    `<button class="pop-item" data-act="set-theme" data-v="${v}" aria-current="${t === v}"><span class="theme-dot" style="background:${page};box-shadow:inset 0 0 0 5px ${page},inset 0 0 0 12px ${accent}"></span><span class="pi-main"><b>${l}</b></span>${t === v ? icon("check") : ""}</button>`).join("")}
-    <button class="pop-item" data-act="set-theme" data-v="system" aria-current="${t === "system"}">${icon("monitor")}<span class="pi-main"><b>Match this device</b><small>Light or dark, as the device is set</small></span>${t === "system" ? icon("check") : ""}</button></div>
-    <p class="hint pop-pad pop-sep">The site's own themes come later; Catppuccin is here to try other schemes.</p>`;
 }
 
 // ---------- the course picker: it covers the page; level cards, starred subjects, nested boxes (areas, groups) ----------

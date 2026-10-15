@@ -1,7 +1,7 @@
 """Builds the design lab (docs/editor_plan.md, "Order of work", step 4): a page with the shared app (app.js), the
 decided structure (structure.css), the navigation bar (nav.js, nav.css), the page in its design round with what is
-still open as options (now My library: library.js, library.css, options.json; Browse, Practice and the paper builder
-decided: browse.js, browse.css, practice.js, practice.css, builder.js, builder.css),
+still open as options (now colours: themes.js, themes.css, options.json; Browse, Practice, the paper builder and My
+library decided: browse.js, practice.js, builder.js, library.js and their stylesheets),
 the prototype's own controls (proto.css), sqa-font, the rendering core (site/js/core) and the course index inlined
 (with the relationships typeset by the converter's MathJax from relationships.json, and the command words each
 question uses); the questions themselves in one file per paper (build/data/<paper>.json, with their drawings), fetched as the page needs them, and the data and
@@ -149,12 +149,12 @@ def main():
     page = (HERE / "page.html").read_text()
     page = (page.replace("/*FONTS*/", fonts)
                 .replace("/*STRUCTURE_CSS*/", (HERE / "structure.css").read_text())
-                .replace("/*NAV_CSS*/", "\n".join((HERE / f).read_text() for f in ("nav.css", "browse.css", "practice.css", "builder.css", "library.css")))
+                .replace("/*NAV_CSS*/", "\n".join((HERE / f).read_text() for f in ("nav.css", "browse.css", "practice.css", "builder.css", "library.css", "themes.css")))
                 .replace("/*PROTO_CSS*/", (HERE / "proto.css").read_text())
                 .replace("/*CORE*/", bundle_core())
                 .replace("/*DATA*/", js(data))
                 .replace("/*OPTIONS*/", (HERE / "options.json").read_text().replace("</", "<\\/"))
-                .replace("/*APP*/", "\n".join((HERE / f).read_text() for f in ("app.js", "nav.js", "browse.js", "practice.js", "builder.js", "library.js"))))
+                .replace("/*APP*/", "\n".join((HERE / f).read_text() for f in ("app.js", "nav.js", "browse.js", "practice.js", "builder.js", "library.js", "themes.js"))))
     OUT.write_text(page)
     print(f"{OUT.relative_to(ROOT)}: {OUT.stat().st_size / 1e6:.1f} MB; {len(sizes)} paper files, "
           f"{sum(sizes.values()) / 1e6:.1f} MB (largest {max(sizes.values()) / 1e6:.1f} MB)")

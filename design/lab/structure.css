@@ -1,13 +1,13 @@
 /* The site's structure, as decided in the structure round (2026-10-14): a top bar, pages opening with a title, tonal
    buttons, rounded corners, tinted panels (light grey on a white page), compact density, segmented tabs and toggles,
-   filled inputs, icons with labels. Themes: the neutral light and dark (the system's choice when none is picked), and
-   Catppuccin Latte and Mocha to try other schemes (the final site's themes are their own step later). --primary is
-   a theme's accent (the main button, what is chosen); the neutral themes use ink. The navigation bar is in nav.css. */
+   filled inputs, icons with labels. The tokens below are the neutral light scheme's; every colour scheme (themes.js)
+   sets the same tokens on [data-theme]. --primary is a scheme's accent (the main button, what is chosen); the neutral
+   schemes use ink. The navigation bar is in nav.css. */
 
 /* Page classes never take the names the renderer gives its parts (piece, text, run, maths, slot, rules, table, cell,
    group, figure, option, img, scheme): a page rule would restyle the questions. */
 
-/* ---------- the neutral theme ---------- */
+/* ---------- the tokens (the neutral light scheme's) ---------- */
 :root {
   color-scheme: light;
   --font: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -22,55 +22,6 @@
   --shadow-paper: 0 0 0 1px rgba(16, 18, 22, .06), 0 2px 8px rgba(16, 18, 22, .08);
   --shadow-pop: 0 4px 12px rgba(16, 18, 22, .12), 0 16px 40px rgba(16, 18, 22, .16);
 }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme]) {
-    color-scheme: dark;
-    --page: #141517; --surface: #1a1b1e; --tint: #212226; --bar: #141517;
-    --ink: #ececee; --ink-2: #a3a8b0; --ink-3: #737881; --on-ink: #111214;
-    --line: #2b2d31; --line-2: #3c3f45; --focus: #6f9bff;
-    --paper-filter: brightness(.92); --scrim: rgba(0, 0, 0, .6);
-    --ok: #5cc98a; --ok-soft: #14301f; --bad: #ff7b72; --bad-soft: #3b1b1a; --warn: #f0b04f;
-    --u-odu: #8aa6ff; --u-pw: #e690d4; --u-elec: #eeb064; --u-skills: #66cfa1; --u-off: #a3a8b0;
-    --shadow-paper: 0 0 0 1px rgba(255, 255, 255, .06), 0 6px 20px rgba(0, 0, 0, .45);
-    --shadow-pop: 0 0 0 1px var(--line), 0 16px 40px rgba(0, 0, 0, .6);
-  }
-}
-:root[data-theme="dark"] {
-  color-scheme: dark;
-  --page: #141517; --surface: #1a1b1e; --tint: #212226; --bar: #141517;
-  --ink: #ececee; --ink-2: #a3a8b0; --ink-3: #737881; --on-ink: #111214;
-  --line: #2b2d31; --line-2: #3c3f45; --focus: #6f9bff;
-  --paper-filter: brightness(.92); --scrim: rgba(0, 0, 0, .6);
-  --ok: #5cc98a; --ok-soft: #14301f; --bad: #ff7b72; --bad-soft: #3b1b1a; --warn: #f0b04f;
-  --u-odu: #8aa6ff; --u-pw: #e690d4; --u-elec: #eeb064; --u-skills: #66cfa1; --u-off: #a3a8b0;
-  --shadow-paper: 0 0 0 1px rgba(255, 255, 255, .06), 0 6px 20px rgba(0, 0, 0, .45);
-  --shadow-pop: 0 0 0 1px var(--line), 0 16px 40px rgba(0, 0, 0, .6);
-}
-
-/* Catppuccin (catppuccin.com): Latte, light, and Mocha, dark; the paper stays white */
-:root[data-theme="latte"] {
-  color-scheme: light;
-  --page: #eff1f5; --surface: #eff1f5; --tint: #e6e9ef; --bar: #eff1f5;
-  --ink: #4c4f69; --ink-2: #6c6f85; --ink-3: #8c8fa1; --on-ink: #eff1f5; --primary: #8839ef; --on-primary: #eff1f5;
-  --line: #ccd0da; --line-2: #bcc0cc; --focus: #1e66f5;
-  --paper-filter: none; --scrim: rgba(76, 79, 105, .45);
-  --ok: #40a02b; --ok-soft: #d8ecd6; --bad: #d20f39; --bad-soft: #f5d3da; --warn: #df8e1d;
-  --u-odu: #1e66f5; --u-pw: #ea76cb; --u-elec: #fe640b; --u-skills: #40a02b; --u-off: #8c8fa1;
-  --shadow-paper: 0 0 0 1px rgba(76, 79, 105, .1), 0 2px 8px rgba(76, 79, 105, .12);
-  --shadow-pop: 0 4px 12px rgba(76, 79, 105, .14), 0 16px 40px rgba(76, 79, 105, .18);
-}
-:root[data-theme="mocha"] {
-  color-scheme: dark;
-  --page: #1e1e2e; --surface: #1e1e2e; --tint: #262637; --bar: #181825;
-  --ink: #cdd6f4; --ink-2: #a6adc8; --ink-3: #7f849c; --on-ink: #1e1e2e; --primary: #cba6f7; --on-primary: #11111b;
-  --line: #313244; --line-2: #45475a; --focus: #89b4fa;
-  --paper-filter: brightness(.9); --scrim: rgba(17, 17, 27, .65);
-  --ok: #a6e3a1; --ok-soft: #2a3a35; --bad: #f38ba8; --bad-soft: #3e2a3a; --warn: #f9e2af;
-  --u-odu: #89b4fa; --u-pw: #f5c2e7; --u-elec: #fab387; --u-skills: #a6e3a1; --u-off: #9399b2;
-  --shadow-paper: 0 0 0 1px rgba(205, 214, 244, .06), 0 6px 20px rgba(0, 0, 0, .45);
-  --shadow-pop: 0 0 0 1px var(--line), 0 16px 40px rgba(0, 0, 0, .6);
-}
-
 /* ---------- sizes and shapes (compact, rounded) ---------- */
 :root {
   --fs: 13.5px; --ctl: 30px; --ctl-sm: 26px; --pad: 12px; --gap: 12px; --gap-lg: 18px; --gutter: 20px; --icon: 16px;

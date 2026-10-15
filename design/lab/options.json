@@ -1,28 +1,199 @@
 {
- "title": "My library, step 2",
- "note": "Step 1 is decided: one page with both lists, papers as rows, your questions as cards, everything in ⋯, Select in each list. Step 2 is finding your questions, importing and a question's warning. Your questions are samples (2023 P2 Q4 has a warning); the prototype imports nothing but says what it would do with the files.",
+ "title": "Colours, round 7",
+ "note": "18 light and 18 dark schemes, every one drawn on the Colours page (Colours in the bar at the top). Star the ones you like there and Use one to make it the site's; or pick here. The theme menu (the palette in the navigation bar) says whether the site shows the light scheme, the dark one, or follows the device.",
  "axes": [
-  {"id": "qfind", "name": "Finding your questions",
+  {
+   "id": "light",
+   "name": "The light scheme",
    "choices": [
-    {"id": "search", "name": "A search box"},
-    {"id": "chips", "name": "Search, type and unit", "desc": "A search box, the type as a switch, the units as chips."},
-    {"id": "menu", "name": "Search and a Filters menu", "desc": "The type and unit in a menu; what is chosen shows as chips."}
-   ]},
-  {"id": "imp", "name": "Importing", "hint": "A paper file goes to Saved papers; a question, or a bank of them, to My questions.",
+    {
+     "id": "paper",
+     "name": "Paper",
+     "desc": "White, grey panels, black buttons"
+    },
+    {
+     "id": "stone",
+     "name": "Stone",
+     "desc": "Warm off-white and warm greys"
+    },
+    {
+     "id": "slate",
+     "name": "Slate",
+     "desc": "Cool greys, indigo"
+    },
+    {
+     "id": "mist",
+     "name": "Mist",
+     "desc": "A blue-grey page, white surfaces, blue"
+    },
+    {
+     "id": "daylight",
+     "name": "Daylight",
+     "desc": "Crisp white, firm lines, blue"
+    },
+    {
+     "id": "sky",
+     "name": "Sky",
+     "desc": "Pale blue panels, sky blue"
+    },
+    {
+     "id": "ocean",
+     "name": "Ocean",
+     "desc": "White and teal"
+    },
+    {
+     "id": "sage",
+     "name": "Sage",
+     "desc": "Soft green-grey, green"
+    },
+    {
+     "id": "sand",
+     "name": "Sand",
+     "desc": "Cream, brown ink, terracotta"
+    },
+    {
+     "id": "amber",
+     "name": "Amber",
+     "desc": "Warm white, amber"
+    },
+    {
+     "id": "rose",
+     "name": "Rose",
+     "desc": "Blush panels, rose"
+    },
+    {
+     "id": "lavender",
+     "name": "Lavender",
+     "desc": "Lilac panels, violet"
+    },
+    {
+     "id": "solarized-light",
+     "name": "Solarized light",
+     "desc": "Ethan Schoonover's warm cream"
+    },
+    {
+     "id": "latte",
+     "name": "Catppuccin Latte",
+     "desc": "Pastel greys, mauve"
+    },
+    {
+     "id": "gruvbox-light",
+     "name": "Gruvbox light",
+     "desc": "Retro paper, deep teal"
+    },
+    {
+     "id": "nord-light",
+     "name": "Nord light",
+     "desc": "Snow storm greys, frost blue"
+    },
+    {
+     "id": "rose-pine-dawn",
+     "name": "Rosé Pine Dawn",
+     "desc": "Parchment, iris"
+    },
+    {
+     "id": "contrast-light",
+     "name": "High contrast",
+     "desc": "Black on white, strong lines"
+    }
+   ]
+  },
+  {
+   "id": "dark",
+   "name": "The dark scheme",
    "choices": [
-    {"id": "button", "name": "A button", "desc": "Import opens the browser's file picker."},
-    {"id": "drop", "name": "A button, or drop anywhere", "desc": "Drag files onto the page and drop them; Import picks them too."},
-    {"id": "window", "name": "A window", "desc": "Import opens a window with a place to drop files or choose them."}
-   ]},
-  {"id": "qwarn", "name": "A question saved without something important", "hint": "Its marks, an answer, a part's marking.",
-   "choices": [
-    {"id": "line", "name": "A line on its card", "desc": "What is missing, under the question."},
-    {"id": "badge", "name": "A badge on its picture", "desc": "A small mark in the corner; what is missing when you point at it."}
-   ]}
+    {
+     "id": "graphite",
+     "name": "Graphite",
+     "desc": "Neutral dark greys, white buttons"
+    },
+    {
+     "id": "charcoal",
+     "name": "Charcoal",
+     "desc": "Warm dark greys"
+    },
+    {
+     "id": "midnight",
+     "name": "Midnight",
+     "desc": "Deep navy, bright blue"
+    },
+    {
+     "id": "slate-dark",
+     "name": "Slate dark",
+     "desc": "Cool dark greys, indigo"
+    },
+    {
+     "id": "forest",
+     "name": "Forest",
+     "desc": "Dark green-grey, green"
+    },
+    {
+     "id": "deep-sea",
+     "name": "Deep sea",
+     "desc": "Dark teal, aqua"
+    },
+    {
+     "id": "plum",
+     "name": "Plum",
+     "desc": "Dark violet, orchid"
+    },
+    {
+     "id": "espresso",
+     "name": "Espresso",
+     "desc": "Dark brown, amber"
+    },
+    {
+     "id": "solarized-dark",
+     "name": "Solarized dark",
+     "desc": "Ethan Schoonover's deep teal"
+    },
+    {
+     "id": "mocha",
+     "name": "Catppuccin Mocha",
+     "desc": "Soft dark blue-greys, mauve"
+    },
+    {
+     "id": "nord",
+     "name": "Nord",
+     "desc": "Polar night greys, frost"
+    },
+    {
+     "id": "gruvbox-dark",
+     "name": "Gruvbox dark",
+     "desc": "Retro warm dark, yellow"
+    },
+    {
+     "id": "dracula",
+     "name": "Dracula",
+     "desc": "Dark purple-grey, violet"
+    },
+    {
+     "id": "tokyo-night",
+     "name": "Tokyo Night",
+     "desc": "Night blue, soft blue"
+    },
+    {
+     "id": "one-dark",
+     "name": "One Dark",
+     "desc": "Atom's grey-blue, blue"
+    },
+    {
+     "id": "rose-pine",
+     "name": "Rosé Pine",
+     "desc": "Dark violet base, iris"
+    },
+    {
+     "id": "black",
+     "name": "Black",
+     "desc": "True black for OLED screens"
+    },
+    {
+     "id": "contrast-dark",
+     "name": "High contrast dark",
+     "desc": "White on black, yellow"
+    }
+   ]
+  }
  ],
- "presets": [
-  {"id": "f1", "name": "Simple", "desc": "A search box, a button, a line.", "values": {"qfind": "search", "imp": "button", "qwarn": "line"}},
-  {"id": "f2", "name": "Chips and drop", "desc": "Search with chips, drop anywhere, a badge.", "values": {"qfind": "chips", "imp": "drop", "qwarn": "badge"}},
-  {"id": "f3", "name": "Menu and window", "desc": "A Filters menu, an Import window, a line.", "values": {"qfind": "menu", "imp": "window", "qwarn": "line"}}
- ]
+ "presets": []
 }
