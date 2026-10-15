@@ -127,9 +127,13 @@ the converted dataset. This is where to find what that work needs.
   decided apart from the covers (with the
   paper's title and subtitle, for the cover editor, later) and the answer grid. The paper view (today's site's
   `#/paper`, the built paper read-only) is dropped (the user, 2026-10-15): the builder has the pages, the marking
-  scheme, export and sharing. Round 6 is My library (`library.js`, `library.css`), a step at a time: step 1, its frame
-  (how it is set out: two pages, one with tabs, one with both lists; a saved paper in its list; one of the user's
-  questions in its list; the actions on each). Its saved papers are the builder's; the user's questions are samples
+  scheme, export and sharing. Round 6 is My library (`library.js`, `library.css`), a step at a time. Step 1, its frame
+  (decided): one page with both lists, Saved papers above as rows, My questions below as cards with their pictures,
+  everything on an item in its ⋯ (a click opens it: a paper in the builder, a question on its page), and Select in
+  each list (a click ticks, shift-click a run; a bar with Select all, Download, Delete, Add to the paper for
+  questions; Done or Esc). Step 2: finding your questions (a search box; with type and unit chips; with a Filters
+  menu), importing (a button; a button or a drop anywhere; a window) and a question saved without something important
+  (a line on its card, a badge on its picture). Its saved papers are the builder's; the user's questions are samples
   until the editor exists. What the designs need from the bank's metadata is in
   `docs/metadata_needed.md`. The pages not yet designed are placeholders.
 - **No variants** (the user, 2026-10-14): the site has no families of near-identical questions (no grouping, versions

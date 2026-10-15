@@ -557,7 +557,7 @@ async function start() {
     const saved = JSON.parse(localStorage.getItem(STORE) || "null");
     if (saved) for (const a of AXES) if (a.choices.some(c => c.id === saved[a.id])) state.lab[a.id] = saved[a.id];
   } catch {}
-  $("#proto").innerHTML = `<span class="proto-title">My library, step 1: the frame · Browse, Practice and the paper builder decided · the other pages are placeholders</span><span class="proto-mode" id="proto-mode"></span><span class="proto-gap"></span>
+  $("#proto").innerHTML = `<span class="proto-title">My library, step 2: finding, importing, warnings · Browse, Practice and the paper builder decided · the other pages are placeholders</span><span class="proto-mode" id="proto-mode"></span><span class="proto-gap"></span>
     <button class="proto-btn proto-opts" data-act="opts" aria-pressed="false">${icon("sliders")}Options</button>
     <button class="proto-btn proto-kit" data-act="kit" aria-pressed="false">Kit</button>
     <button class="proto-btn" data-act="theme">${icon("moon")}Light / dark</button>`;

@@ -1,35 +1,28 @@
 {
- "title": "My library, step 1",
- "note": "The paper builder is decided. Round 6 is My library (from My library in the navigation bar), a step at a time. Step 1 is its frame. The saved papers are the builder's (open one and it goes into the builder); your questions are samples, copies of bank questions (the prototype has no editor). Search, importing, exporting and a question's warnings are placeholders.",
+ "title": "My library, step 2",
+ "note": "Step 1 is decided: one page with both lists, papers as rows, your questions as cards, everything in ⋯, Select in each list. Step 2 is finding your questions, importing and a question's warning. Your questions are samples (2023 P2 Q4 has a warning); the prototype imports nothing but says what it would do with the files.",
  "axes": [
-  {"id": "libpages", "name": "How My library is set out",
+  {"id": "qfind", "name": "Finding your questions",
    "choices": [
-    {"id": "two", "name": "Two pages", "desc": "Saved papers and My questions, each from the My library menu."},
-    {"id": "tabs", "name": "One page, two tabs", "desc": "My library, with Papers and Questions."},
-    {"id": "both", "name": "One page, both lists", "desc": "Saved papers above, your questions below."}
+    {"id": "search", "name": "A search box"},
+    {"id": "chips", "name": "Search, type and unit", "desc": "A search box, the type as a switch, the units as chips."},
+    {"id": "menu", "name": "Search and a Filters menu", "desc": "The type and unit in a menu; what is chosen shows as chips."}
    ]},
-  {"id": "paperlist", "name": "A saved paper in its list",
+  {"id": "imp", "name": "Importing", "hint": "A paper file goes to Saved papers; a question, or a bank of them, to My questions.",
    "choices": [
-    {"id": "row", "name": "A row", "desc": "Its name, questions, marks and when it changed."},
-    {"id": "card", "name": "A card", "desc": "A small cover with its name, in a grid."},
-    {"id": "table", "name": "A table", "desc": "Name, questions, marks and when it changed in columns."}
+    {"id": "button", "name": "A button", "desc": "Import opens the browser's file picker."},
+    {"id": "drop", "name": "A button, or drop anywhere", "desc": "Drag files onto the page and drop them; Import picks them too."},
+    {"id": "window", "name": "A window", "desc": "Import opens a window with a place to drop files or choose them."}
    ]},
-  {"id": "qlist", "name": "One of your questions in its list",
+  {"id": "qwarn", "name": "A question saved without something important", "hint": "Its marks, an answer, a part's marking.",
    "choices": [
-    {"id": "card", "name": "A card", "desc": "The question's picture, as in Browse."},
-    {"id": "row", "name": "A row", "desc": "A small picture beside where it came from and when it changed."},
-    {"id": "table", "name": "A table", "desc": "Question, type, marks, topic and when it changed in columns."}
-   ]},
-  {"id": "libacts", "name": "What you can do with each",
-   "choices": [
-    {"id": "buttons", "name": "A button and ⋯", "desc": "Open (a paper) or Edit (a question) on each, the rest in ⋯."},
-    {"id": "menu", "name": "Only ⋯", "desc": "Click one to open it; everything else in ⋯."},
-    {"id": "select", "name": "Ticks and a bar", "desc": "Tick several and a bar downloads or deletes them; click one to open it."}
+    {"id": "line", "name": "A line on its card", "desc": "What is missing, under the question."},
+    {"id": "badge", "name": "A badge on its picture", "desc": "A small mark in the corner; what is missing when you point at it."}
    ]}
  ],
  "presets": [
-  {"id": "l1", "name": "Two lists", "desc": "Two pages, rows of papers, cards of questions, a button on each.", "values": {"libpages": "two", "paperlist": "row", "qlist": "card", "libacts": "buttons"}},
-  {"id": "l2", "name": "Tabs and cards", "desc": "One page with tabs, cards for both, ticks and a bar.", "values": {"libpages": "tabs", "paperlist": "card", "qlist": "card", "libacts": "select"}},
-  {"id": "l3", "name": "Tables", "desc": "One page with both lists, tables, ⋯ only.", "values": {"libpages": "both", "paperlist": "table", "qlist": "table", "libacts": "menu"}}
+  {"id": "f1", "name": "Simple", "desc": "A search box, a button, a line.", "values": {"qfind": "search", "imp": "button", "qwarn": "line"}},
+  {"id": "f2", "name": "Chips and drop", "desc": "Search with chips, drop anywhere, a badge.", "values": {"qfind": "chips", "imp": "drop", "qwarn": "badge"}},
+  {"id": "f3", "name": "Menu and window", "desc": "A Filters menu, an Import window, a line.", "values": {"qfind": "menu", "imp": "window", "qwarn": "line"}}
  ]
 }

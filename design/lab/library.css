@@ -1,49 +1,55 @@
-/* My library (round 6, step 1: the frame). Its classes start lb- (never the renderer's names nor a site-wide one). */
-.lb-ph { border: 1px dashed var(--line-2); background: transparent; color: var(--ink-3); font-weight: 500; }
-.lb-sec + .lb-sec { margin-top: 32px; scroll-margin-top: calc(var(--sticky-top) + 16px); }
+/* My library (round 6: step 1 decided, step 2 finding, importing, warnings). Its classes start lb- (never the
+   renderer's names nor a site-wide one). */
+.lb-sec + .lb-sec { margin-top: 32px; }
+.lb-sec { scroll-margin-top: calc(var(--sticky-top) + 16px); }
 .lb-sechead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; margin-bottom: var(--gap); }
 .lb-sechead h2 { font-size: 1.15em; font-weight: 600; }
-.lb-tools { display: flex; align-items: center; gap: 10px; margin-bottom: var(--gap); }
-.lb-search { width: 340px; max-width: 100%; }
-.lb-item { cursor: pointer; }
-.lb-item.lrow:hover, .lb-qrow:hover { background: var(--hover); }
+.lb-sechead h2 .count { margin-left: 4px; font-weight: 500; }
+.lb-item { position: relative; cursor: pointer; }
+.lb-item.lrow:hover { background: var(--hover); }
 .lb-item .tag { margin-left: 6px; font-weight: 500; }
-.lb-topic { display: flex; align-items: center; gap: 6px; min-width: 0; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lb-topic { display: flex; align-items: center; gap: 6px; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .lb-topic .dot { width: 7px; height: 7px; flex: none; border-radius: 50%; background: var(--unit); }
-.lb-warn { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; color: var(--warn); font-size: .88em; }
-.lb-warn .icon, .lb-warnicon { --icon: 14px; color: var(--warn); vertical-align: -2px; }
-.lb-tick { flex: none; }
+.lb-none { padding: 12px 2px; }
 
-/* cards: a paper's cover, a question's picture */
+/* your questions as cards */
 .lb-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--card-min), 1fr)); gap: var(--gap); }
-.lb-card { position: relative; display: flex; flex-direction: column; min-width: 0; overflow: hidden; border-radius: var(--r-panel); background: var(--tint); transition: background-color .12s; }
+.lb-card { display: flex; flex-direction: column; min-width: 0; overflow: hidden; border-radius: var(--r-panel); background: var(--tint); transition: background-color .12s, box-shadow .12s; }
 .lb-card:hover { background: color-mix(in srgb, var(--ink) 4%, var(--tint)); }
-.lb-card .lb-tick { position: absolute; top: 8px; left: 8px; z-index: 1; }
-.lb-cover { display: grid; place-items: center; height: var(--thumb-h); background: var(--desk); }
-.lb-page { display: flex; flex-direction: column; gap: 5px; width: 104px; height: 140px; padding: 12px 10px; background: #fff; color: #000; box-shadow: var(--shadow-paper);
-           filter: var(--paper-filter); font-family: "sqa-font", sans-serif; font-size: 7px; line-height: 1.25; overflow: hidden; }
-.lb-page b { font-size: 9px; }
-.lb-page small { margin-top: auto; color: #555; }
-.lb-thumb { height: var(--thumb-h); padding: 10px 10px 0; overflow: hidden; background: var(--desk); }
+.lb-thumb { position: relative; height: var(--thumb-h); padding: 10px 10px 0; overflow: hidden; background: var(--desk); }
 .lb-thumb .thumb-box { display: flex; justify-content: center; align-items: flex-start; height: 100%; }
 .lb-meta { display: flex; flex-direction: column; gap: 2px; min-width: 0; padding: 10px 12px 0; }
 .lb-meta b { font-weight: 600; }
 .lb-meta > span { color: var(--ink-2); font-size: .92em; }
-.lb-acts { display: flex; justify-content: flex-end; align-items: center; gap: 4px; margin-top: auto; padding: 4px 8px 8px; }
+.lb-acts { display: flex; justify-content: flex-end; align-items: center; gap: 4px; min-height: 12px; margin-top: auto; padding: 4px 8px 8px; }
+/* a question's warning (qwarn): a line under it, or a badge on its picture */
+.lb-warn { display: flex; align-items: center; gap: 5px; color: var(--warn) !important; }
+.lb-warn .icon { --icon: 14px; }
+.lb-badge { position: absolute; top: 8px; right: 8px; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--warn); color: #fff; --icon: 15px; box-shadow: var(--shadow-paper); }
 
-/* rows */
-.lb-qrow { display: flex; align-items: center; gap: 12px; padding: 8px var(--pad); }
-.lb-qrow + .lb-qrow { border-top: 1px solid var(--line); }
-.lb-qrow .lb-thumb { flex: none; width: 128px; height: 76px; padding: 4px; border-radius: 6px; }
-.lb-qrow .lb-meta { flex: 1; padding: 0; }
-.lb-qrow .lb-acts { margin: 0; padding: 0; }
-
-/* tables */
-.lb-table tbody tr:hover td { background: var(--hover); }
-.lb-table td { vertical-align: middle; }
-.lb-tickcell { width: 34px; }
-.lb-actcell { text-align: right; white-space: nowrap; width: 1%; }
-
-/* the selection's bar */
-.lb-bar { position: sticky; bottom: calc(14px + var(--bottom-h, 0px)); z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 16px;
+/* selecting: a tick on each item, the ticked ones marked, a bar at the foot */
+.lb-tick { display: grid; place-items: center; width: 22px; height: 22px; flex: none; border: 1.5px solid var(--line-2); border-radius: 50%; background: var(--surface); color: transparent; --icon: 14px; }
+.lb-tick .icon { stroke-width: 2.6; }
+.lb-card .lb-tick { position: absolute; top: 8px; left: 8px; z-index: 1; box-shadow: var(--shadow-paper); }
+.lb-item[aria-selected="true"] .lb-tick { border-color: var(--primary); background: var(--primary); color: var(--on-primary); }
+.lb-selecting .lb-item { user-select: none; }
+.lb-card[aria-selected="true"] { box-shadow: inset 0 0 0 2px var(--primary); }
+.lrow[aria-selected="true"] { background: color-mix(in srgb, var(--primary) 8%, transparent); }
+.lb-bar { position: sticky; bottom: calc(14px + var(--bottom-h, 0px)); z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px;
           padding: 8px 10px 8px 14px; border: 1px solid var(--line); border-radius: var(--r-panel); background: var(--surface); box-shadow: var(--shadow-pop); }
+
+/* finding your questions (qfind) */
+.lb-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: var(--gap); }
+.lb-search { width: 320px; max-width: 100%; }
+.lb-unit::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--unit, var(--ink-3)); }
+.lb-unit[aria-pressed="true"]::before { background: currentColor; }
+.lb-filtermenu { width: 300px; max-width: 100%; }
+
+/* importing (imp): a window with a place to drop, or a drop anywhere on the page */
+.lb-impwin { width: min(440px, 100%); }
+.lb-drop { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 28px 16px; border: 1.5px dashed var(--line-2); border-radius: var(--r-panel); color: var(--ink-2); cursor: pointer; --icon: 26px; }
+.lb-drop.over { border-color: var(--primary); background: color-mix(in srgb, var(--primary) 6%, transparent); color: var(--ink); }
+.lb-dropall { position: fixed; inset: 12px calc(var(--opts-space, 0px) + 12px) 12px 12px; z-index: 96; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+              border: 2px dashed var(--primary); border-radius: var(--r-panel); background: color-mix(in srgb, var(--page) 88%, transparent); color: var(--ink); pointer-events: none; --icon: 34px; }
+.lb-dropall b { font-size: 1.3em; }
+.lb-dropall span { color: var(--ink-2); }
