@@ -1,52 +1,63 @@
-/* The cover editor (round 8, cover.js): the cover drawn as the exam's (sizes in pt, from the SQA booklet's), and the
-   ways of changing it. Classes start cv-. */
-.cv-cover { position: absolute; inset: 54px 59px 60px; display: flex; flex-direction: column; color: #000; font-size: 10px; line-height: 1.35; }
-.cv-top { display: flex; align-items: flex-end; gap: 14px; border-bottom: 1px solid #000; }
-.cv-badge { display: grid; place-items: end center; width: 125px; height: 101px; flex: none; overflow: hidden; background: #8c8c8c; color: #fff;
-            font-size: 108px; font-weight: bold; line-height: .8; letter-spacing: -3px; }
-.cv-sub { flex: 1; min-width: 0; padding-bottom: 8px; color: #8c8c8c; font-size: 16px; line-height: 1.2; }
-.cv-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-top: 7px; font-size: 16px; line-height: 1.15; }
-.cv-title { flex: 1; min-width: 0; }
-.cv-what { flex: none; text-align: right; }
-.cv-when { margin-top: 24px; padding-bottom: 28px; border-bottom: 1px solid #000; }
-.cv-body { display: flex; flex-direction: column; gap: 7px; margin-top: 30px; }
-.cv-body p { margin: 0; }
-.cv-fill { margin-bottom: 4px !important; }
-.cv-boxes { display: flex; gap: 14px; margin: 0 0 12px; }
-.cv-boxes label { flex: 1; display: flex; flex-direction: column; gap: 5px; }
-.cv-boxes .cv-short { flex: 0 0 90px; }
-.cv-boxes i { height: 33px; border: 1px solid #000; }
-.cv-note:has(.cv-f:empty) { display: none; }
+/* The covers (cover.js), drawn as the SQA's 2025 booklets' (pt), and the cover editor's window. Classes start cv-. */
+.cv-cover { position: absolute; inset: 0; color: #000; font-size: 11px; line-height: 13.4px; }
+.cv-cover::before, .cv-cover::after { content: ""; position: absolute; left: 59.5px; width: 476.2px; border-top: 1px solid #000; }
+.cv-cover::before { top: 154.5px; } .cv-cover::after { top: 273.5px; }
+.cv-badge { position: absolute; left: 59.5px; top: 53.9px; width: 124.8px; height: 100.6px; overflow: hidden; background: #949699; color: #fff;
+            font: bold 114px/124px Arial, Helvetica, sans-serif; text-indent: -4px; letter-spacing: -4px; white-space: nowrap; }
+.cv-mast { position: absolute; left: 198px; top: 88px; width: 290px; color: #8c8e91; font-size: 18px; line-height: 20px; }
+.cv-official > span:first-child { position: absolute; left: 197px; top: 38px; font-size: 9px; line-height: 11px; }
+.cv-obox { position: absolute; left: 197.3px; top: 54.1px; display: flex; height: 28px; border: .5px solid #000; box-sizing: border-box; }
+.cv-obox i, .cv-cells i { flex: none; border-left: .5px solid #000; }
+.cv-obox i:first-child, .cv-cells i:first-child { border-left: 0; }
+.cv-markl { position: absolute; left: 463px; top: 120px; }
+.cv-mark { position: absolute; left: 493.5px; top: 108px; width: 42px; height: 42px; border: .5px solid #000; box-sizing: border-box; }
+.cv-title { position: absolute; left: 60px; top: 158px; width: 250px; font-size: 18px; font-weight: bold; line-height: 18px; }
+.cv-name { position: absolute; right: 59.6px; top: 158px; width: 300px; display: flex; flex-direction: column; align-items: flex-end; text-align: right;
+           font-size: 18px; font-weight: bold; line-height: 18px; }
+.cv-multi { white-space: pre-line; }
+.cv-when { position: absolute; left: 60px; top: 219px; display: flex; flex-direction: column; align-items: flex-start; gap: 5.6px; }
+.cv-body { position: absolute; left: 60px; top: 313px; width: 476px; }
+.cv-answers .cv-body { top: 287px; }
+.cv-body p { margin: 0 0 5px; }
+.cv-answers .cv-body p { margin-bottom: 8.6px; }            /* (the answer booklet's: 8.6 between its blocks, 2.6 between its last instructions) */
+.cv-answers .cv-body p:is([data-part="sheets"], [data-part="write"], [data-part="ink"], [data-part="leave"]) { margin-bottom: 2.6px; }
+.cv-fields { position: relative; display: flex; flex-wrap: wrap; align-items: flex-end; column-gap: 14.7px; row-gap: 14.6px; margin: 12.6px 0 5px; }
+.cv-fld { position: relative; display: flex; flex-direction: column; gap: 3.5px; }
+.cv-box { display: block; height: 33.5px; border: .5px solid #000; }
+.cv-dob { margin-left: 22.7px; }
+.cv-dmy { display: flex; gap: 11.8px; }
+.cv-dmy > div { display: flex; flex-direction: column; align-items: center; gap: 3.5px; }
+.cv-digits { margin-left: 11.3px; }
+.cv-cells { display: flex; height: 33.5px; border: .5px solid #000; box-sizing: border-box; }
+.cv-cells i { width: 25.4px; }
+.cv-note { white-space: pre-line; }
+.cv-tight1 .cv-body p { margin-bottom: 5px; } .cv-tight1 .cv-fields { row-gap: 9px; margin: 8px 0 9px; }
+.cv-tight2 .cv-body { font-size: 10px; line-height: 12px; }
+.cv-tight3 :is(.cv-box, .cv-cells) { height: 25px; } .cv-tight3 .cv-fields { row-gap: 6px; }
+.cv-fig figcaption .cv-full { color: var(--bad); }
 
-/* changing it: a cover pointed at is outlined; on the cover itself its words are outlined fields */
-.bd-page[data-kind="cover"]:not(.cv-editing) { cursor: pointer; }
-.bd-page[data-kind="cover"]:not(.cv-editing):hover { outline: 1.5px dashed #2f6fed; outline-offset: -8px; }
-.cv-editing .cv-note { display: block; }
-.cv-editing [data-cv] { display: inline-block; min-width: 60px; max-width: 100%; border-radius: 2px; outline: 1px dashed #2f6fed; outline-offset: 2px; cursor: text; }
-.cv-editing [data-cv]:focus { outline: 1.5px solid #2f6fed; }
-.cv-editing [data-cv]:empty::before { content: attr(data-ph); color: #9aa0a8; }
-.cv-editing .cv-note [data-cv] { display: block; }
-.cv-ptools { position: absolute; z-index: 7; display: flex; align-items: center; gap: 4px; padding: 3px; border: 1px solid var(--surface1); border-radius: var(--r-btn);
-             background: var(--base); box-shadow: var(--shadow-pop); }
-.cv-plabel { padding: 0 8px; font-weight: 600; white-space: nowrap; }
-.cv-beside { position: absolute; z-index: 8; width: 300px; max-height: calc(100% - 16px); overflow-y: auto; padding: 12px 14px 14px;
-             box-shadow: 0 0 0 1px var(--surface1), var(--shadow-pop); }
-.cv-bhead { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
-.cv-room .bd-scroll { padding-right: 324px; }                /* (room for it beside the pages while it is open) */
-
-/* the form: the right column's Cover, the window's, the panel beside the cover */
-.cv-form { display: flex; flex-direction: column; gap: 12px; }
-.cv-in .fgroup-title { margin-bottom: 4px; }
-.cv-in .hint { margin-top: 4px; font-size: .88em; }
-.cv-text { display: block; width: 100%; padding: 7px 10px; border: 1px solid transparent; border-radius: var(--r-input); background: var(--surface0); color: var(--text);
-           font: inherit; resize: vertical; }
-.cv-ph { padding: 8px 10px; border: 1.5px dashed var(--surface1); border-radius: var(--r-input); color: var(--overlay1); font-size: .9em; }
-.cv-editlink { display: block; margin: -4px 0 6px 48px; }
-
-/* the window: the form at the left, the cover as it will print at the right */
-.cv-win { width: min(880px, 100%); }
+/* in the editor: the words outlined where they can be typed on, a detail's ×, Add a field */
+.cv-win .cv-w { display: inline-block; min-width: 40px; border-radius: 2px; outline: 1px dashed #2f6fed; outline-offset: 2px; cursor: text; }
+.cv-win .cv-w:focus { outline: 1.5px solid #2f6fed; }
+.cv-win .cv-w:empty::before { content: attr(data-ph); color: #9aa0a8; }
+.cv-fx { position: absolute; top: -9px; right: -9px; z-index: 1; display: none; place-items: center; width: 20px; height: 20px; padding: 0; border: 0; border-radius: 50%;
+         background: #c53030; color: #fff; cursor: pointer; --icon: 12px; }
+.cv-fld:hover .cv-fx, .cv-fx:focus-visible { display: grid; }
+.cv-fld:hover > .cv-box, .cv-fld:hover .cv-cells { outline: 1.5px dashed #c53030; outline-offset: 2px; }
+.cv-addf { position: absolute; right: -32px; bottom: 6px; display: grid; place-items: center; width: 22px; height: 22px; padding: 0; border: 1px dashed #2f6fed;
+           border-radius: 50%; background: #fff; color: #2f6fed; cursor: pointer; --icon: 13px; }      /* (in the margin, beside the boxes) */
+.cv-win { width: min(1340px, 100%); height: calc(100vh - 32px); max-height: none; }
 .cv-whead { display: flex; align-items: center; justify-content: space-between; }
-.cv-wbody { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 18px; align-items: start; }
-.cv-preview { display: flex; justify-content: center; padding: 14px; border-radius: var(--r-panel); background: var(--mantle); }
-.cv-ppage { zoom: .62; box-shadow: var(--shadow-paper); filter: var(--paper-filter); pointer-events: none; }
-@media (max-width: 760px) { .cv-wbody { grid-template-columns: 1fr; } .cv-preview { display: none; } }
+.cv-wbody { flex: 1; min-height: 0; display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 18px; }
+.cv-side { min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; padding-right: 4px; }
+.cv-sec { display: flex; flex-direction: column; gap: 2px; }
+.cv-sec .fgroup-title { margin-bottom: 4px; }
+.cv-newf { margin-top: 4px; }
+.cv-text { display: block; width: 100%; padding: 7px 10px; border: 1px solid transparent; border-radius: var(--r-input); background: var(--surface0); color: var(--text); font: inherit; resize: vertical; }
+.cv-ownbtn { align-self: flex-start; margin-top: 4px; }
+.cv-covers { min-height: 0; overflow: auto; display: flex; justify-content: center; align-items: flex-start; gap: 18px; padding: 16px; border-radius: var(--r-panel); background: var(--mantle); }
+.cv-fig { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.cv-fig figcaption { color: var(--subtext0); font-size: .92em; }
+.cv-ppage { box-shadow: var(--shadow-paper); filter: var(--paper-filter); }
+.cv-editlink { display: block; margin: -4px 0 6px 48px; }
+@media (max-width: 900px) { .cv-wbody { grid-template-columns: 1fr; } .cv-side { max-height: 30vh; } }

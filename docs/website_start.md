@@ -161,17 +161,25 @@ the converted dataset. This is where to find what that work needs.
   the page (a dark page's Mantle at least as visible as Mocha's), the rest the text in the page at Mocha's shares (dark)
   or Latte's (light), secondary text at 4.5:1 and faint at 3:1 on Mantle at least. The theme menu (the palette in the
   bar) offers Light, Dark or Match this device, then every scheme, light and dark side by side; the Colours page draws
-  each as a piece of the site. Round 8 is the cover editor (`cover.js`, `cover.css`), a step at a time
-  as the builder was. A cover is drawn as the exam's (the SQA's layout, without its logo, barcode or "National
-  Qualifications"): the level's block with the subtitle beside it, a line, the title (left) and the subject with the
-  booklet (right), the date and time (the time allowed while empty), a line; the question paper's directions to the
-  answer booklet, or the answer booklet's boxes (Forename(s), Surname, Class), total marks, each section and the
-  instructions, with the paper's own page numbers; a note for the candidates. Its words: the title (the paper's name),
-  a subtitle, the date and time, the note; they are saved with the paper. Step 1 (the frame) options: where the cover
-  is changed (on the cover itself, its words fields with a bar of tools above; in the right column, a Cover panel; in
-  a window with the cover drawn beside the fields; in a panel beside the cover, the pages making room) and, with two
-  booklets, one set of words for both covers or each its own. Which parts a cover shows and its look are placeholders
-  for later steps. The lab's Options panel can dock at the bottom (the site at full width). What the designs need from the bank's metadata is in
+  each as a piece of the site. Round 8: the builder's booklets as printed. They follow the SQA's 2025 National 5
+  booklets (the 2027 single sitting; measured in pt from `shared/booklet_reference/`): a question paper (cover, data
+  and relationships sheets, Section 1 headed "SECTION 1 — n marks / Attempt ALL questions", its end marker) and a
+  question and answer booklet (cover, Section 1's instructions with the sample question and bubble bands, the answer
+  grid with pink rows, its blank back, a "[Turn over for SECTION 2" page so Section 2 starts on a left-hand page,
+  Section 2 with the MARKS column and its "DO NOT WRITE IN THIS MARGIN" margin, "[END OF QUESTION PAPER]", additional
+  space), each filled with "[BLANK PAGE] / DO NOT WRITE ON THIS PAGE" to whole folded sheets (a Layout switch); the
+  answer booklet's corner marks and grey outer edge; "page NN" in italics; "[Turn over" (or "for next question") after
+  the content of a right-hand page; questions placed where the SQA's are (number at 67 pt, marks at 526). A course's
+  layout is data (`formats.js`: booklets as page recipes, where text sits, the covers' paragraphs, the details to
+  fill in, the instructions' words), so other subjects bring their own. Covers (`cover.js`): drawn as the SQA's
+  (without its logo, barcodes or "National Qualifications"): the level's block, the line beside it, the paper's title
+  where the SQA prints its code, the subject and booklet's name, the date and the time (the time allowed while
+  empty); the question paper's directions; the answer booklet's FOR OFFICIAL USE and Mark boxes, the details to fill in
+  (the SQA's: centre, town, forename, surname, seat, date of birth, candidate number), total marks, sections and
+  instructions; a cover too full tightens its spacing. Clicking a cover (or Edit the covers under Pages) opens one
+  window with both covers: their words typed where they print, a detail's × to take it away, and a list to add details
+  (class, teacher, date, candidate number, one of the teacher's own), leave out the boxes or any paragraph, and write a
+  note. Saved with the paper. The lab's Options panel can dock at the bottom. What the designs need from the bank's metadata is in
   `docs/metadata_needed.md`. The pages not yet designed are placeholders.
 - **No variants** (the user, 2026-10-14): the site has no families of near-identical questions (no grouping, versions
   filter or "other versions"); `families.json` and the index's `family` can go from the export when the site is built.

@@ -155,7 +155,7 @@ def main():
                 .replace("/*CORE*/", bundle_core())
                 .replace("/*DATA*/", js(data))
                 .replace("/*OPTIONS*/", (HERE / "options.json").read_text().replace("</", "<\\/"))
-                .replace("/*APP*/", "\n".join((HERE / f).read_text() for f in ("app.js", "nav.js", "browse.js", "practice.js", "builder.js", "cover.js", "library.js", "themes.js"))))
+                .replace("/*APP*/", "\n".join((HERE / f).read_text() for f in ("app.js", "nav.js", "browse.js", "practice.js", "formats.js", "builder.js", "cover.js", "library.js", "themes.js"))))
     OUT.write_text(page)
     print(f"{OUT.relative_to(ROOT)}: {OUT.stat().st_size / 1e6:.1f} MB; {len(sizes)} paper files, "
           f"{sum(sizes.values()) / 1e6:.1f} MB (largest {max(sizes.values()) / 1e6:.1f} MB)")

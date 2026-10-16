@@ -1,51 +1,7 @@
 {
- "title": "Cover editor, step 1",
- "note": "Round 8, the cover editor, a step at a time. Step 1, the frame: where the cover is changed and how two booklets' covers relate. The cover is drawn as the exam's (without the SQA's logo, barcode or \"National Qualifications\"), with the paper's own marks, sections and page numbers; its words are the title (the paper's name), a subtitle, the date and time (the time allowed while empty) and a note. Which parts it shows and its look are placeholders for later steps. Below the options: the site's light and dark scheme.",
+ "title": "The booklets and their covers",
+ "note": "Round 8: the paper builder's booklets follow the SQA's 2025 National 5 booklets (the 2027 single sitting), measured from shared/booklet_reference/: a question paper (cover, sheets, Section 1) and a question and answer booklet (cover with the boxes to fill in, Section 1's instructions, the answer grid, Section 2 with the MARKS column, additional space), blank pages to whole folded sheets. Click a cover (or Edit the covers under Pages) to change both covers in one window. A course's layout lives in formats.js, so other subjects can bring their own.",
  "axes": [
-  {
-   "id": "cvwhere",
-   "name": "Where the cover is changed",
-   "hint": "Click a cover in the builder's pages, or Edit the cover under Pages in the right column.",
-   "choices": [
-    {
-     "id": "page",
-     "name": "On the cover itself",
-     "desc": "Its words become fields where they are printed; a bar of tools above the cover, as a question's"
-    },
-    {
-     "id": "column",
-     "name": "In the right column",
-     "desc": "A Cover panel above Layout, its fields changing the pages as you type"
-    },
-    {
-     "id": "window",
-     "name": "In a window",
-     "desc": "The fields at the left, the cover as it will print at the right"
-    },
-    {
-     "id": "beside",
-     "name": "Beside the cover",
-     "desc": "A panel opens next to the cover on the desk, with its fields"
-    }
-   ]
-  },
-  {
-   "id": "cvbooks",
-   "name": "With two booklets",
-   "hint": "Two separate papers have a cover each: the question paper's and the answer booklet's.",
-   "choices": [
-    {
-     "id": "shared",
-     "name": "One set of words for both",
-     "desc": "Title, subtitle, date and note the same on both; each cover keeps what is its own"
-    },
-    {
-     "id": "each",
-     "name": "Each cover its own words",
-     "desc": "Paper 2's cover can say something else (it starts as Paper 1's)"
-    }
-   ]
-  },
   {
    "id": "light",
    "name": "The light scheme",

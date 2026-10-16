@@ -15,8 +15,8 @@
 // header over every question, Section 1's answers in one table, a long scheme split between rows). Export (step 7):
 // Export PDF opens a window to tick each booklet and the marking instructions, a PDF each or one PDF, or Print.
 // Keeping the paper (step 8): saved when you choose; Share and Start a new paper under Export, Practise and Save a
-// copy in ⋯; the paper's name opens the recent papers. The covers are cover.js (round 8); the answer grid is a
-// placeholder until its own step.
+// copy in ⋯; the paper's name opens the recent papers. Round 8: the booklets follow their course's layout (formats.js,
+// measured from the SQA's 2025 booklets) and the covers are cover.js, changed in a window with both of them.
 
 const BD = {
   title: "Class test: waves and electricity",
@@ -42,13 +42,13 @@ const BD = {
   lastSig: null, savedSig: null, savedAt: 0, fresh: false,   // the paper as last drawn and as last saved, when; a new paper
   current: null, loadedAt: null,       // the saved paper being built (none: a new one), and when it was saved
   noClick: false,                      // (the click that ends a drag)
-  L: { time: null, booklets: true, space: true, numbering: "sections", cover: true, data: true, rels: true, extra: 1, relabel: true, source: false },
+  L: { time: null, booklets: true, space: true, numbering: "sections", cover: true, data: true, rels: true, extra: 1, pad: true, relabel: true, source: false },
 };
 const BD_ZOOMS = [0.5, 0.67, 0.75, 0.85, 1, 1.25, 1.5];
-const BD_TOP = PAGE.m + 6, BD_BOTTOM = PAGE.h - PAGE.m - 18, BD_MAXSPACE = BD_BOTTOM - BD_TOP - 40;
+const bdMaxSpace = () => { const g = bdFormat().page.answers; return g.bottom - g.top - 40; };   // (the tallest a part's answer space can be, pt)
 const BD_LINE = 21;                                        // a line of answer space, pt
 const BD_SNAP = BD_LINE / 2;                              // a dragged space changes by half lines
-const BD_GIVEN_X = 30, BD_GIVEN_W = PAGE.w - 2 * PAGE.m - 2 * BD_GIVEN_X;   // a stated result: where it sits, how wide (pt)
+const BD_GIVEN_X = 30, BD_GIVEN_W = 400;                   // a stated result: where it sits (from the question's number), how wide (pt)
 const ROMAN = ["i", "ii", "iii", "iv", "v", "vi", "vii", "viii", "ix", "x"];
 
 function paperItems() {
@@ -95,20 +95,23 @@ function bdGivenHeight(h) {                                // (measured once lai
 }
 
 // ---------- the pages ----------
-// The paper as booklets of A4 pages: Paper 1 (cover, the sheets, Section 1) and Paper 2 (cover, the answer grid,
-// Section 2, extra answer pages), or all of it in one booklet. A page is {kind: cover | sheet | grid | questions |
-// extra}; a questions page holds blocks {el, y, h, item, first, part, given} (el null: a part's answer space) and
-// brk, where a page break set by hand ends it.
+// The paper as booklets of A4 pages, each made from its course's recipe (formats.js): with two separate papers the
+// question paper (cover, sheets, Section 1, its end) and the question and answer booklet (cover, Section 1's
+// instructions, the answer grid and its blank back, a page turning over to Section 2, Section 2, its end, additional
+// space), or all of it in one booklet; each filled with blank pages to a whole number of folded sheets. A page is
+// {kind: cover | sheet | mcqhow | grid | blank | turnfor | questions | extra, g: where its text sits}; a questions page
+// holds blocks {el, y, h, item, first, part, given, head} (el null: a part's answer space) and brk, where a page break
+// set by hand ends it.
 function bdBooklets() {
-  const { mcq, written } = paperItems(), L = BD.L, nums = bdNumbers();
+  const { mcq, written } = paperItems(), L = BD.L, F = bdFormat();
   const books = [];
-  let book = null, page = null, y = 0;
-  const newBook = n => { book = { n, pages: [] }; books.push(book); page = null; };
-  const own = (kind, o = {}) => { book.pages.push({ kind, ...o }); page = null; };
-  const newPage = isWritten => { page = { kind: "questions", blocks: [], written: isWritten }; book.pages.push(page); y = BD_TOP + (isWritten ? 14 : 0); };
+  let book = null, page = null, y = 0, G = null;
+  const newBook = (def, n) => { G = F.page[def.answers ? "answers" : "questions"]; book = { n, def, pages: [] }; books.push(book); page = null; };
+  const own = (kind, o = {}) => { book.pages.push({ kind, g: G, ...o }); page = null; };
+  const newPage = isWritten => { page = { kind: "questions", g: G, blocks: [], written: isWritten }; book.pages.push(page); y = G.top; };
   const breakPage = isWritten => { page.brk = y; newPage(isWritten); };
   const put = (el, h, isWritten, head = null) => {
-    if (!page || (y + h > BD_BOTTOM && y > BD_TOP + 20)) newPage(isWritten);
+    if (!page || (y + h > G.bottom && y > G.top + 20)) newPage(isWritten);
     page.blocks.push({ el, y, h, head });
     y += h;
   };
@@ -117,7 +120,7 @@ function bdBooklets() {
   // split: when it does not fit in what is left, it starts the next page; a longer one breaks between units. Parts
   // left out are not drawn.
   const place = (id, isWritten) => {
-    const q = Q[id], labels = bdLabels(id);
+    const q = Q[id], labels = bdLabels(id), nums = bdNumbers();
     addMaths(q.maths);
     const pieces = orderedPieces(q).filter(([key]) => key === "stem" || bdKeeps(id, key));
     const left = Math.min(0, ...pieces.map(([, p]) => p.x0 || 0));
@@ -138,7 +141,7 @@ function bdBooklets() {
       if (k === 0 && L.source) el.dataset.src = shortLabel(BY_ID[id]);
       cur.push({ el, h: Math.ceil(piece.h) + 8, item: id, first: k === 0, part: key });
       if (meta?.marks == null) return;
-      if (isWritten && L.space) cur.push({ el: null, h: Math.min(bdSpaceOf(id, key), BD_MAXSPACE), item: id, part: key });
+      if (isWritten && L.space) cur.push({ el: null, h: Math.min(bdSpaceOf(id, key), bdMaxSpace()), item: id, part: key });
       units.push({ blocks: cur, brk: BD.pbreaks.has(`${id}|${key}`) });
       cur = [];
     });
@@ -146,11 +149,11 @@ function bdBooklets() {
     const height = u => u.blocks.reduce((s, b) => s + b.h, 0), total = units.reduce((s, u) => s + height(u), 0);
     const placed = () => page.blocks.some(b => b.item);  // (a question on the page already, not only the section's heading)
     if (BD.breaks.has(id) && placed()) breakPage(isWritten);
-    else if (placed() && y + total > BD_BOTTOM && total <= BD_BOTTOM - BD_TOP - (isWritten ? 14 : 0)) newPage(isWritten);
+    else if (placed() && y + total > G.bottom && total <= G.bottom - G.top) newPage(isWritten);
     units.forEach((u, i) => {
-      if (placed() && y + height(u) > BD_BOTTOM) newPage(isWritten);
+      if (placed() && y + height(u) > G.bottom) newPage(isWritten);
       for (const b of u.blocks) {
-        const h = b.el ? b.h : Math.max(0, Math.min(b.h, BD_BOTTOM - y));   // (a part too tall for any page: its space cut to fit)
+        const h = b.el ? b.h : Math.max(0, Math.min(b.h, G.bottom - y));   // (a part too tall for any page: its space cut to fit)
         page.blocks.push({ ...b, y, h });
         y += h;
       }
@@ -161,56 +164,95 @@ function bdBooklets() {
   const section = (ids, k, isWritten) => {
     if (!ids.length) return;
     newPage(isWritten);
-    put(html(`<div class="bd-section"><b>SECTION ${k} — ${isWritten ? bdMarksOf(ids) : ids.length} marks</b><span>Attempt ALL questions</span></div>`).firstChild, 44, isWritten, isWritten ? "written" : "mcq");
+    put(html(`<div class="bd-section"><b>SECTION ${k} — ${isWritten ? bdMarksOf(ids) : ids.length} marks</b><b>Attempt ALL questions</b></div>`).firstChild, 48, isWritten, "section");
     ids.forEach(id => place(id, isWritten));
   };
-  const sheets = () => {
-    if (L.data) for (const src of PR_SHEETS.data[1]) own("sheet", { src, alt: "Data sheet" });
-    if (L.rels) for (const src of PR_SHEETS.rels[1]) own("sheet", { src, alt: "Relationships sheet" });
+  const grid = mcq.length && L.space;
+  const steps = {
+    cover: () => { if (L.cover) own("cover", { cover: book.def.key }); },
+    sheets: () => {
+      if (L.data) for (const src of PR_SHEETS.data[1]) own("sheet", { src, alt: "Data sheet" });
+      if (L.rels) for (const src of PR_SHEETS.rels[1]) own("sheet", { src, alt: "Relationships sheet" });
+    },
+    mcqHow: () => { if (grid) own("mcqhow"); },
+    grid: () => { if (grid) own("grid", { ids: mcq }); },
+    gridBack: () => { if (grid) own("blank"); },
+    startEven: () => { if (book.pages.length && (book.pages.length + 1) % 2) own("turnfor", { next: `SECTION ${mcq.length ? 2 : 1}` }); },   // (a section starts on a left-hand page)
+    "section:mcq": () => section(mcq, 1, false),
+    "section:written": () => section(written, mcq.length ? 2 : 1, true),
+    extra: () => { for (let k = 0; k < L.extra; k++) own("extra"); },
+    pad: () => { if (L.pad) while (book.pages.length % 4) own("blank"); },
   };
-  const grid = () => { if (mcq.length && L.space) own("grid", { ids: mcq }); };
-  const extra = () => { for (let k = 0; k < L.extra; k++) own("extra"); };
-  if (bdTwo()) {
-    newBook("1"); if (L.cover) own("cover", { paper: 1 }); sheets(); section(mcq, 1, false);
-    newBook("2"); if (L.cover) own("cover", { paper: 2 }); grid(); section(written, 2, true); extra();
-  } else {
-    newBook("1"); if (L.cover) own("cover", { paper: 0 }); sheets(); section(mcq, 1, false); grid(); section(written, mcq.length ? 2 : 1, true); extra();
-  }
+  const end = key => { if (page) put(html(`<div class="bd-endmark">${F.end[key]}</div>`).firstChild, 64, page.written, "end"); };
+  (bdTwo() ? F.two : F.one).forEach((def, i) => {
+    newBook(def, String(i + 1));
+    for (const step of def.pages) {
+      if (step === "startEven" && !written.length) continue;
+      if (step.startsWith("end:")) end(step.slice(4));
+      else steps[step]();
+    }
+  });
   return books;
 }
-
-function bdOwnPage(pg) {                                   // (the covers: cover.js; the answer grid a placeholder for its own step)
-  const nums = bdNumbers();
+// What a cover or Section 1's instructions say where things are: the page a booklet's sheet or the grid is on
+function bdWhere(books) {
+  const at = (kind, alt) => { for (const b of books) { const k = b.pages.findIndex(p => p.kind === kind && (!alt || p.alt === alt)); if (k >= 0) return { book: b, k }; } return null; };
+  const ref = hit => hit ? `<i>page ${String(hit.k + 1).padStart(2, "0")}</i>` : "";
+  const s1 = books.flatMap(b => b.pages.map((p, k) => ({ b, p, k }))).find(x => x.p.kind === "questions" && !x.p.written);
+  return { data: ref(at("sheet", "Data sheet")), rels: ref(at("sheet", "Relationships sheet")), grid: ref(at("grid")), how: ref(at("mcqhow")),
+           s1: s1 ? `<i>page ${String(s1.k + 1).padStart(2, "0")}</i>` : "", gridFaces: (at("grid")?.k ?? 0) % 2 === 0 };
+}
+function bdOwnPage(pg, k) {
+  const nums = bdNumbers(), { mcq } = paperItems(), F = bdFormat(), two = bdTwo();
   switch (pg.kind) {
     case "cover": return cvCover(pg);
     case "sheet": return `<img class="bd-sheetimg" src="${pg.src}" alt="${pg.alt}" loading="lazy">`;
-    case "grid": return `<div class="bd-grid"><b>SECTION 1 — Answer grid</b><table>${pg.ids.map(id =>
-        `<tr><th>${nums[id]}</th>${"ABCDE".split("").map(l => `<td><span class="bd-bub">${l}</span></td>`).join("")}</tr>`).join("")}</table><span class="bd-gridph">placeholder</span></div>`;
-    case "extra": return `<div class="bd-extra"><b>ADDITIONAL SPACE FOR ANSWERS AND ROUGH WORK</b></div>`;
+    case "mcqhow": return `<div class="bd-mcqhow">${F.mcqHow({ mcq: mcq.length, two, ...bdWhere(BD.pagesNow || []) })}</div>`;
+    case "grid": return `<div class="bd-grid"><h3>SECTION 1 — Answer grid</h3><div class="bd-gridh">${"ABCDE".split("").map(l => `<b>${l}</b>`).join("")}</div>
+      <div class="bd-grows">${pg.ids.map((id, i) => `<div class="bd-grow${i % 2 ? "" : " alt"}"><span>${nums[id]}</span>${"ABCDE".split("").map(() => `<i class="bd-o"></i>`).join("")}</div>`).join("")}</div></div>`;
+    case "blank": return `<div class="bd-blank"><b>[BLANK PAGE]</b><b>DO NOT WRITE ON THIS PAGE</b></div>`;
+    case "turnfor": return `<div class="bd-blank"><b>[Turn over for ${pg.next}</b><b>DO NOT WRITE ON THIS PAGE</b></div>`;
+    case "extra": return `<div class="bd-extra">ADDITIONAL SPACE FOR ANSWERS AND ROUGH WORK</div>`;
   }
   return "";
 }
 
-function bdPage(pg, k, last) {
-  const a4 = document.createElement("div");
-  a4.className = "bd-page";
+// A page as printed: its blocks (or its own content), the number at its foot, [Turn over on a right-hand page that
+// goes on; in an answer booklet the corner marks, the grey edge on the outer side and, where answers are written, the
+// MARKS column with its margin
+function bdPage(pg, k, last, book) {
+  const a4 = document.createElement("div"), g = pg.g, answers = book?.def.answers, n = k + 1;
+  a4.className = `bd-page${answers ? " bd-ab" : ""}`;
   a4.dataset.kind = pg.kind;
+  Object.assign(a4.dataset, { x: g.x, right: g.right, bottom: g.bottom });
+  let foot = g.bottom;                                     // (where the page's content ends, for its [Turn over)
   if (pg.kind === "questions") {
     for (const b of pg.blocks) {
-      const wrap = document.createElement("div");
+      const wrap = document.createElement("div"), wide = b.head === "section" || b.head === "end";
       wrap.className = `bd-block${b.el ? "" : " bd-space"}${!b.el && !b.h ? " bd-zero" : ""}${b.given ? " bd-givenblock" : ""}`;
       if (b.item) wrap.dataset.item = b.item;
       if (b.part) wrap.dataset.part = b.part;
       if (b.first) wrap.dataset.first = "";
-      Object.assign(wrap.style, { left: `${PAGE.m}px`, top: `${b.y}px`, width: `${PAGE.w - 2 * PAGE.m}px`, height: `${b.h}px` });
+      Object.assign(wrap.style, { left: `${wide ? 0 : g.x}px`, top: `${b.y}px`, width: `${wide ? PAGE.w : (answers ? 532 : 540) - g.x}px`, height: `${b.h}px` });
       if (b.el) wrap.appendChild(b.el);
       a4.appendChild(wrap);
     }
     if (pg.brk != null) a4.appendChild(html(`<div class="bd-brkmark" style="top:${pg.brk + 6}px"><span>Page break</span></div>`));
-    if (pg.written) a4.appendChild(html(`<div class="bd-marks">MARKS</div>`));
-  } else a4.innerHTML = bdOwnPage(pg);
-  if (pg.kind !== "cover" && pg.kind !== "sheet") a4.appendChild(html(`<div class="bd-pnum">page ${String(k + 1).padStart(2, "0")}</div>`));
-  if (!last && pg.kind !== "sheet") a4.appendChild(html(`<div class="bd-turn">[Turn over</div>`));
+    const lastB = pg.blocks[pg.blocks.length - 1];
+    foot = lastB ? lastB.y + lastB.h : g.top;
+  } else a4.innerHTML = bdOwnPage(pg, k);
+  if (answers) {
+    a4.insertAdjacentHTML("beforeend", `<i class="bd-crop tl"></i><i class="bd-crop tr"></i><i class="bd-crop bl"></i><i class="bd-crop br"></i>`);
+    if (pg.kind !== "cover") a4.insertAdjacentHTML("beforeend", `<i class="bd-edge ${n % 2 ? "left" : "right"}"></i>`);
+    if ((pg.kind === "questions" && pg.written) || pg.kind === "extra") a4.insertAdjacentHTML("beforeend", `<div class="bd-margin"><b>MARKS</b><span>DO NOT WRITE IN THIS MARGIN</span></div>`);
+  }
+  if (pg.kind !== "cover" && pg.kind !== "sheet") a4.appendChild(html(`<div class="bd-pnum">page ${String(n).padStart(2, "0")}</div>`));
+  const ends = pg.kind === "questions" && pg.blocks.some(b => b.head === "end");
+  if (!last && n % 2 && !ends && (pg.kind === "questions" || pg.kind === "grid")) {
+    const room = g.bottom - foot, next = pg.kind === "questions" && room > 260;
+    const top = pg.kind === "grid" ? 790 : Math.min(g.bottom + 4, foot + 16);
+    a4.appendChild(html(`<div class="bd-turn" style="top:${top}px;right:${PAGE.w - g.right}px">[Turn over${next ? " for next question" : ""}</div>`));
+  }
   return a4;
 }
 
@@ -223,7 +265,8 @@ function bdPaint() {
       const blocks = $$(`.bd-block[data-item="${id}"]`, page);
       if (!blocks.length) continue;
       const y0 = parseFloat(blocks[0].style.top) - 4, last = blocks[blocks.length - 1], y1 = parseFloat(last.style.top) + parseFloat(last.style.height);
-      page.appendChild(html(`<div class="${cls}" style="top:${y0}px;height:${Math.max(24, y1 - y0)}px;left:${PAGE.m - 8}px;width:${PAGE.w - 2 * PAGE.m + 16}px"></div>`));
+      const x = +page.dataset.x, right = page.classList.contains("bd-ab") ? 532 : 548;
+      page.appendChild(html(`<div class="${cls}" style="top:${y0}px;height:${Math.max(24, y1 - y0)}px;left:${x - 10}px;width:${right - x + 10}px"></div>`));
     }
   };
   if (BD.sel) outline(BD.sel, "bd-pick");
@@ -444,6 +487,7 @@ function bdLayout() {
     ${field("Answer space", `${bdSeg("space", [["true", "As in the exam"], ["false", "None"]])}
       ${L.space && hand ? `<div class="bd-setnote">${plural(hand, "part")} changed by hand · <button class="bd-link" data-act="bd-spaceall">Reset</button></div>` : ""}`)}
     ${field("Pages", `${bdSwitch("cover", "Covers")}${cvEditLink()}${bdSwitch("data", "Data sheet")}${bdSwitch("rels", "Relationships sheet")}`)}
+    ${field("Blank pages", bdSwitch("pad", "Fill each booklet to whole folded sheets"))}
     ${field("Extra answer pages", `<div class="bd-setrow"><span>At the end</span><span class="stepper">${iconbtn("minus", "Fewer", `data-act="bd-extra" data-d="-1" ${L.extra ? "" : "disabled"}`)}<output>${L.extra}</output>${iconbtn("plus", "More", `data-act="bd-extra" data-d="1" ${L.extra < 6 ? "" : "disabled"}`)}</span></div>`)}
     ${field("Numbering", bdSeg("numbering", [["sections", "Per section"], ["throughout", "Throughout"]]))}
     ${field("Questions", `${bdSwitch("relabel", "Relabel parts")}${bdSwitch("source", "Show where each question is from")}`)}</div>`;
@@ -613,7 +657,7 @@ function bdSpaceRoom(key) {
   const el = bdSpaceEl(key);
   if (!el) return 0;
   const id = el.dataset.item, bottom = Math.max(...$$(`.bd-block[data-item="${id}"]`, el.parentElement).map(b => parseFloat(b.style.top) + parseFloat(b.style.height)));
-  return Math.max(0, BD_BOTTOM - bottom);
+  return Math.max(0, +el.parentElement.dataset.bottom - bottom);
 }
 function bdSpaceHtml(key) {
   const [id, part] = key.split("|"), el = bdSpaceEl(key), pt = el ? parseFloat(el.style.height) : bdSpaceOf(id, part), room = bdSpaceRoom(key);
@@ -661,7 +705,7 @@ function bdRedrawAt(key) {
 }
 function bdSetSpace(key, pt) {
   const [id, part] = key.split("|"), exam = bdPart(id, part)?.space ?? 0;
-  pt = Math.max(0, Math.min(BD_MAXSPACE, pt));
+  pt = Math.max(0, Math.min(bdMaxSpace(), pt));
   if (Math.abs(pt - exam) < 0.5) BD.space.delete(key); else BD.space.set(key, pt);
   bdRedrawAt(key);
 }
@@ -776,12 +820,12 @@ function renderBuild(main) {
           : books.map(b => `<section class="bd-book" id="bd-book-${b.n}" data-n="${b.n}">${books.length > 1 ? `<h2 class="bd-booklabel">Paper ${b.n}<span> · ${plural(b.pages.length, "page")}</span></h2>` : ""}<div class="bd-sheets" data-view="${BD.view}"></div></section>`).join("")}</div>
         <div class="bd-qtools" role="toolbar" aria-label="The question's tools" hidden></div><div class="bd-stools" hidden></div>
         <div class="bd-float" role="toolbar" aria-label="View">${tools}</div></section>
-      <aside class="bd-side bd-right" aria-label="The paper and its layout">${bdPaperPanel(summary)}${cvPanel()}${panel("Layout", bdLayout(), { actions: x("bd-x-lay"), cls: "bd-panel bd-layout" })}</aside>
+      <aside class="bd-side bd-right" aria-label="The paper and its layout">${bdPaperPanel(summary)}${panel("Layout", bdLayout(), { actions: x("bd-x-lay"), cls: "bd-panel bd-layout" })}</aside>
     </div><div class="bd-scrim" data-act="bd-close"></div></div>`;
   if (ms) for (const pg of bdSchemePages()) $(".bd-sheets", main).appendChild(pg);
   else books.forEach((b, i) => {
     const box = $$(".bd-sheets", main)[i];
-    b.pages.forEach((pg, k) => box.appendChild(bdPage(pg, k, k === b.pages.length - 1)));
+    b.pages.forEach((pg, k) => box.appendChild(bdPage(pg, k, k === b.pages.length - 1, b)));
   });
   [$(".bd-left", main).scrollTop, $(".bd-right", main).scrollTop] = keep;
   $("#bd-rowpv")?.remove();
@@ -793,7 +837,7 @@ function renderBuild(main) {
   bdTools();
   bdSpy();
   bdPartsWindow();
-  cvAfterRender();
+  cvFit();
 }
 
 // ---------- changes to the paper ----------
