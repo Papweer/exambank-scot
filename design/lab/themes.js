@@ -17,7 +17,8 @@ const TH_DARK = {
 };
 // [id, name, note, page, surface, panels, ink, accent, on the accent, {more}]. Every scheme's buttons reach 4.5:1 (the
 // borrowed palettes' accents are taken a shade darker or lighter where theirs fell short). more.set gives any token
-// outright, in place of the one worked out (the "pure" Catppuccin schemes use it to keep to their palette's colours).
+// outright, in place of the one worked out (the "pure" Catppuccin schemes use it to keep to their palette's colours;
+// text on an accent or a status colour is Base, as Catppuccin's style guide has it).
 const THEMES = {
   light: [
     ["paper", "Paper", "White, grey panels, black buttons", "#ffffff", "#ffffff", "#f2f3f5", "#16181b", "#16181b", "#ffffff"],
@@ -62,11 +63,11 @@ const THEMES = {
       { ok: "#859900", bad: "#dc322f", warn: "#b58900", units: ["#268bd2", "#d33682", "#cb4b16", "#859900", "#839496"] }],
     ["mocha", "Catppuccin Mocha", "Soft dark blue-greys, mauve", "#1e1e2e", "#1e1e2e", "#262637", "#cdd6f4", "#cba6f7", "#11111b",
       { focus: "#89b4fa", ok: "#a6e3a1", bad: "#f38ba8", warn: "#f9e2af", units: ["#89b4fa", "#f5c2e7", "#fab387", "#a6e3a1", "#9399b2"] }],
-    ["mocha-pure", "Catppuccin Mocha, pure", "Only Mocha's own colours", "#1e1e2e", "#313244", "#181825", "#cdd6f4", "#cba6f7", "#11111b",
+    ["mocha-pure", "Catppuccin Mocha, pure", "Only Mocha's own colours", "#1e1e2e", "#313244", "#181825", "#cdd6f4", "#cba6f7", "#1e1e2e",
       { focus: "#89b4fa", ok: "#a6e3a1", bad: "#f38ba8", warn: "#f9e2af", units: ["#89b4fa", "#f5c2e7", "#fab387", "#a6e3a1", "#9399b2"],
         scrim: "rgba(17, 17, 27, .6)", shadowPaper: "0 0 0 1px rgba(17, 17, 27, .6), 0 6px 20px rgba(17, 17, 27, .55)",
         shadowPop: "0 0 0 1px var(--line), 0 16px 40px rgba(17, 17, 27, .7)",
-        set: { bar: "#11111b", "pop-box": "#181825", "ink-2": "#a6adc8", "ink-3": "#7f849c", line: "#45475a", "line-2": "#585b70", desk: "#11111b", "on-status": "#11111b" } }],
+        set: { bar: "#11111b", "pop-box": "#181825", "ink-2": "#a6adc8", "ink-3": "#7f849c", line: "#45475a", "line-2": "#585b70", desk: "#11111b", "on-status": "#1e1e2e" } }],
     ["nord", "Nord", "Polar night greys, frost", "#2e3440", "#323946", "#3b4252", "#eceff4", "#88c0d0", "#2e3440",
       { ok: "#a3be8c", bad: "#bf616a", warn: "#ebcb8b", units: ["#81a1c1", "#b48ead", "#d08770", "#a3be8c", "#7b88a1"] }],
     ["gruvbox-dark", "Gruvbox dark", "Retro warm dark, yellow", "#282828", "#2c2c2c", "#3c3836", "#ebdbb2", "#fabd2f", "#282828",
