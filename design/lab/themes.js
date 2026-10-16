@@ -432,8 +432,9 @@ function tePicker(id, tok, v) {
   const fl = ctpFlavour(id), sws = teSwatches(id);
   const sw = ([k, l, hex]) => `<button class="te-swatch" data-act="te-pick" data-v="${tok}" data-c="${k}" title="${l}" aria-label="${l}" aria-pressed="${k === v?.c}" style="--c:${hex}"></button>`;
   return `<div class="te-pick">${(fl ? [sws.slice(0, 14), sws.slice(14)] : [sws]).map(g => `<div class="te-sws">${g.map(sw).join("")}</div>`).join("")}
+    <div class="te-field"><button class="te-btn te-none" data-act="te-none" data-v="${tok}" aria-pressed="${v?.a === 0}">None</button><span>no colour at all (opacity 0)</span></div>
     <label class="te-field">Any colour <input type="color" data-te-custom="${tok}" value="${v ? (CTP[fl]?.[v.c] || v.c) : "#000000"}"></label>
-    <label class="te-field">Opacity <input type="range" min="5" max="100" data-te-alpha="${tok}" value="${v?.a ?? 100}"><output>${v?.a ?? 100}%</output></label></div>`;
+    <label class="te-field">Opacity <input type="range" min="0" max="100" data-te-alpha="${tok}" value="${v?.a ?? 100}"><output>${v?.a ?? 100}%</output></label></div>`;
 }
 function teFill() {
   const box = $("#te");
@@ -467,7 +468,8 @@ document.addEventListener("click", ev => {
   const id = document.documentElement.dataset.scheme, tok = t.dataset.v;
   switch (t.dataset.act) {
     case "te-open": TE.open = TE.open === tok ? null : tok; return teFill();
-    case "te-pick": return teSet(id, tok, { c: t.dataset.c, a: teNow(id, tok)?.a ?? 100 });
+    case "te-pick": return teSet(id, tok, { c: t.dataset.c, a: teNow(id, tok)?.a || 100 });      // (a colour picked shows, even after None)
+    case "te-none": return teSet(id, tok, { c: teNow(id, tok)?.c ?? "#000000", a: 0 });
     case "te-reset": delete TE.edits[id]?.[tok]; teApply(); return teFill();
     case "te-reset-all": delete TE.edits[id]; teApply(); return teFill();
     case "te-same": TE.edits[tok] = { ...TE.edits[id] }; teApply(); return toast(`${thOf(tok)[2]} now has these colours too`);
