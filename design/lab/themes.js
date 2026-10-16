@@ -439,6 +439,9 @@ function teFill() {
   const box = $("#te");
   if (!box) return;
   const id = document.documentElement.dataset.scheme, fl = ctpFlavour(id), n = Object.keys(TE.edits[id] || {}).length, other = fl && `ctp-${fl === "latte" ? "mocha" : "latte"}`;
+  const need = new Set();                                  // (parts been through stay in view while a part not yet seen follows them)
+  for (const [tok, , , parent] of Object.values(TE_BY)) if (!TE_DONE.has(tok)) for (let p = parent; TE_BY[p]; p = TE_BY[p][3]) need.add(p);
+  const hidden = [...TE_DONE].filter(t => !need.has(t)).length;
   box.innerHTML = `<h3>Colours of this scheme</h3>
     <p>Editing <b>${esc(thOf(id)[2])}</b>, the scheme on screen (the theme menu switches light and dark). Open a part to pick its colour; the site
       changes as you go. The eye shows where a part is.</p>
@@ -446,8 +449,8 @@ function teFill() {
       ${n ? `<button class="te-btn" data-act="te-reset-all">Undo all ${n}</button>` : ""}
       ${other && n ? `<button class="te-btn" data-act="te-same" data-v="${other}">Same in ${thOf(other)[2].split(",")[0]}</button>` : ""}</div>
     <textarea id="te-text" readonly rows="4" hidden aria-label="Your colours"></textarea>
-    <button class="te-btn te-donebtn" data-act="te-done" aria-pressed="${TE.showDone}">${TE.showDone ? `Hide the ${TE_DONE.size} parts you have been through` : `Show the ${TE_DONE.size} parts you have been through`}</button>
-    ${TE_ROLES.map(([g, rs]) => [g, TE.showDone ? rs : rs.filter(r => !TE_DONE.has(r[0]))]).filter(([, rs]) => rs.length).map(([g, rs]) =>
+    <button class="te-btn te-donebtn" data-act="te-done" aria-pressed="${TE.showDone}">${TE.showDone ? `Hide the ${hidden} parts you have been through` : `Show the ${hidden} other parts you have been through`}</button>
+    ${TE_ROLES.map(([g, rs]) => [g, rs.filter(r => TE.showDone || !TE_DONE.has(r[0]) || need.has(r[0]))]).filter(([, rs]) => rs.length).map(([g, rs]) =>
       `<details class="te-group" data-g="${esc(g)}" ${TE.shut.has(g) ? "" : "open"}><summary>${g}</summary>${rs.map(r => teRow(id, r)).join("")}</details>`).join("")}`;
 }
 let teShowing = null;
