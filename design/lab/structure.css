@@ -12,7 +12,7 @@
   color-scheme: light;
   --font: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --page: #ffffff; --surface: #ffffff; --tint: #f2f3f5; --bar: #ffffff;
-  --sunken: color-mix(in srgb, #16181b 5%, #f2f3f5);        /* (a step below: a deeper panel; in dark schemes, below the page) */
+  --sunken-1: #f2f3f5; --sunken-2: color-mix(in srgb, #16181b 5%, #f2f3f5);   /* (steps below: in dark schemes, below the page) */
   --ink: #16181b; --ink-2: #5b616b; --ink-3: #8b919a; --on-ink: #ffffff; --primary: var(--ink); --on-primary: var(--on-ink);
   --line: #e1e4e8; --line-2: #c8ccd2; --focus: #2f6fed;
   --hover: color-mix(in srgb, var(--ink) 6%, transparent); --fill: color-mix(in srgb, var(--ink) 7%, transparent);
