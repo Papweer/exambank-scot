@@ -184,12 +184,15 @@ the converted dataset. This is where to find what that work needs.
   title, a hint, Reset to Exam and Done (no foot, no captions; a cover too full says so in red over its foot), and the
   covers fill the space beside the list at whatever size that is (larger than printed on a big screen), fitted again
   whenever that space changes; the editor's marks on them (a detail's ×, Add a field, a grip) stay screen-sized. In it: the covers' words typed where they print, a
-  detail's × to take it away, and a list to add details (class, teacher, date, candidate number, one of the teacher's
-  own), leave out the boxes or any paragraph, and add paragraphs of the teacher's own to a cover ("Your own text",
-  typed on the cover, moved by a grip in its margin; one left empty goes when the window closes). The list is
-  in tabs beside the covers, one column (decided after trying columns beside, menus over each cover and editing on the
-  covers alone): Details / Question paper / Answer booklet ("Cover" with one booklet); "One of your own…" from a
-  cover's + switches to Details for its name. A detail's box starts at its width and grows with the others in its
+  detail's × to take it away, and a list to add details (class, teacher, date, candidate number, a custom one: "+
+  Custom"), leave out the boxes or any paragraph, and add custom paragraphs to a cover ("+ Custom text", typed on the
+  cover, moved by a grip in its margin; one left empty goes when the window closes). The list is in tabs beside the
+  covers, one column (decided after trying columns beside, menus over each cover and editing on the covers alone):
+  Details / Question paper / Answer booklet ("Cover" with one booklet). Each part of a cover belongs to a tab (the
+  details' boxes to Details, a cover's paragraphs to its own) and only the open tab's part is worked on there: any
+  other lights up whole on hover with a "Click to edit · <tab>" pill over it (not while the pointer is on the open
+  part inside it), and a click opens its tab, the light gone (a custom paragraph clicked gets the cursor). With the
+  Answer booklet tab open, the details' block still drags as one of its paragraphs, grabbed anywhere. A detail's box starts at its width and grows with the others in its
   line to fill it, in proportion to their widths (on the printed cover too); the date of birth and the numbers keep
   their cells. Pop-ups site-wide open above their button where there is more room above. Details and paragraphs are dragged into a new order, on a cover or in
   the list: the dragged one follows the pointer while the rest slide to where they would be if it were let go, on the

@@ -6,9 +6,10 @@
 // numbers. Clicking a cover (or Edit the covers under Pages) opens the cover editor: a window with both covers, whose
 // words are changed where they are printed (the title, the line beside the level, the date, the time, a booklet's
 // name), with a list in tabs beside them (Details, then each cover) to add or take away the details to fill in (name,
-// date of birth, candidate number and the rest, or one of the teacher's own; a detail's × on the cover takes it away
-// too), to leave out the boxes or any paragraph, and to add paragraphs of the teacher's own (typed on the cover).
-// Classes start cv-.
+// date of birth, candidate number and the rest, or a custom one; a detail's × on the cover takes it away too), to leave
+// out the boxes or any paragraph, and to add custom paragraphs (typed on the cover). Each part of a cover belongs to a
+// tab (the details' boxes to Details, a cover's paragraphs to its own): only the open tab's part is worked on there,
+// and any other lights up on hover with "Click to edit" over it, a click opening its tab. Classes start cv-.
 
 const CV_WORDS = { mast: "Practice paper", date: "", time: "" };
 const CV = {
@@ -47,8 +48,9 @@ const cvOn = (book, part) => !CV.off[`${book}|${part}`];
 const cvDef = key => [...bdFormat().two, ...bdFormat().one].find(d => d.key === key);
 const cvOwnText = part => part.startsWith("text-");
 const cvPartLabel = (book, part) => bdFormat().cover[book].find(p => p[0] === part)?.[1]
-  ?? (CV.texts[part]?.trim() ? `“${CV.texts[part].trim().replace(/\s+/g, " ").slice(0, 40)}${CV.texts[part].trim().length > 40 ? "…" : ""}”` : "Your own text");
+  ?? (CV.texts[part]?.trim() ? `“${CV.texts[part].trim().replace(/\s+/g, " ").slice(0, 40)}${CV.texts[part].trim().length > 40 ? "…" : ""}”` : "Custom text");
 const CV_PH = { title: "The paper's title", mast: "Beside the level", date: "Date", time: "Time", name: "The booklet's name" };
+const cvTabName = id => id === "fields" ? "Details" : id === "questions" ? "Question paper" : bdTwo() ? "Answer booklet" : "Cover";
 
 // ---------- a cover, as it prints ----------
 // A detail's box starts at its width and grows with the others in its line to fill it, in proportion to their widths;
@@ -68,10 +70,13 @@ function cvCover(pg, edit = false) {
   const w = (k, multi = false) => { const v = k === "name" ? CV.names[book] ?? def.name : k === "title" ? BD.title : CV.words[k];
     return `<span class="cv-w${multi ? " cv-multi" : ""}" data-cv="${k}" data-ph="${esc(auto[k] || CV_PH[k])}"${edit ? ` contenteditable="plaintext-only" spellcheck="true"` : ""}>${esc(v || (edit ? "" : auto[k] || ""))}</span>`; };
   const drag = part => edit ? ` data-drag="${part}"` : "";
+  // In the editor, a part of the cover whose tab is not open: marked (cv-secoff) with "Click to edit" over it
+  const sec = (tab, cls) => !edit ? ` class="${cls}"` : ` class="${cls} cv-tabsec${CV.tab === tab ? "" : " cv-secoff"}" data-cvtab="${tab}"`;
+  const chip = tab => edit && CV.tab !== tab ? `<span class="cv-secchip">${icon("edit")}Click to edit · ${cvTabName(tab)}</span>` : "";
   const body = cvPartOrder(book).filter(part => cvOn(book, part)).map(part => {
-    if (part === "fields") return `<div class="cv-fields" data-zone="fields" data-part="fields"${drag(part)}>${cvFields().map(f => cvField(f, edit)).join("")}${edit ? `<button class="cv-addf" data-act="cv-addmenu" aria-haspopup="true" title="Add a field" aria-label="Add a field">${icon("plus")}</button>` : ""}</div>`;
-    if (cvOwnText(part)) return edit                       // (the teacher's own: typed where it prints; moved by its grip)
-      ? `<p class="cv-owntext" data-part="${part}"${drag(part)}><span class="cv-grip cv-pgrip" title="Drag to move it">${icon("grip")}</span><span class="cv-w cv-multi" data-cv="text:${part}" data-ph="Your own words" contenteditable="plaintext-only" spellcheck="true">${esc(CV.texts[part] || "")}</span></p>`
+    if (part === "fields") return `<div${sec("fields", "cv-fields")} data-zone="fields" data-part="fields"${drag(part)}>${cvFields().map(f => cvField(f, edit)).join("")}${edit ? `<button class="cv-addf" data-act="cv-addmenu" aria-haspopup="true" title="Add a field" aria-label="Add a field">${icon("plus")}</button>` : ""}${chip("fields")}</div>`;
+    if (cvOwnText(part)) return edit                       // (a custom paragraph: typed where it prints, while its tab is open; moved by its grip)
+      ? `<p class="cv-owntext" data-part="${part}"${drag(part)}><span class="cv-grip cv-pgrip" title="Drag to move it">${icon("grip")}</span><span class="cv-w cv-multi" data-cv="text:${part}" data-ph="Custom text"${CV.tab === book ? ` contenteditable="plaintext-only" spellcheck="true"` : ""}>${esc(CV.texts[part] || "")}</span></p>`
       : CV.texts[part]?.trim() ? `<p class="cv-owntext" data-part="${part}">${esc(CV.texts[part].trim())}</p>` : "";
     const h = F.cover[book].find(p => p[0] === part)?.[2]?.(c);
     return h ? `<p data-part="${part}"${drag(part)}>${h}</p>` : "";
@@ -82,7 +87,7 @@ function cvCover(pg, edit = false) {
     <div class="cv-badge">${F.level}</div><div class="cv-mast">${w("mast", true)}</div>
     <div class="cv-title">${w("title")}</div><div class="cv-name"><span>${F.subject}</span>${w("name", true)}</div>
     <div class="cv-when">${w("date")}${w("time")}</div>
-    <div class="cv-body" data-zone="parts:${book}">${body}</div>
+    <div${sec(book, "cv-body")} data-zone="parts:${book}">${body}${chip(book)}</div>
     <div class="bd-notice">${esc(F.notice)}</div></div>`;
 }
 // A cover's text fits above its foot (770 pt): where more details or paragraphs would run past it, its spacing tightens,
@@ -111,11 +116,11 @@ function cvSections() {                                    // (the list's tabs: 
   const check = (act, v, on, l) => `<label class="check"><input type="checkbox" data-act="${act}" data-v="${esc(v)}" ${on ? "checked" : ""}><span class="box">${icon("check")}</span><span class="check-label">${l}</span></label>`;
   const row = (key, inner, extra = "") => `<div class="cv-row" data-drag="${esc(key)}"><span class="cv-grip" title="Drag to move it">${icon("grip")}</span>${inner}${extra}</div>`;
   const add = (act, v, l) => `<button class="bd-link" data-act="${act}"${v ? ` data-v="${v}"` : ""}>${icon("plus")}${l}</button>`;
-  if (books.includes("answers")) out.push({ id: "fields", title: "Details to fill in", short: "Details", add: CV.adding ? "" : add("cv-newfield", "", "Your own"),
+  if (books.includes("answers")) out.push({ id: "fields", title: "Details to fill in", short: cvTabName("fields"), add: CV.adding ? "" : add("cv-newfield", "", "Custom"),
     html: `<div data-zone="fields">${cvFieldOrder().map(k => row(k, check("cv-field", k, cvFieldOn(k), esc(cvFieldOf(k).label)), CV_FIELDS[k] ? "" : iconbtn("trash", "Delete this field", `data-act="cv-delfield" data-v="${esc(k)}"`, "cv-del"))).join("")}</div>
       ${CV.adding ? `<label class="field cv-newf"><input data-cvnew placeholder="Its name, then Enter" aria-label="The new field's name"></label>` : ""}` });
   for (const b of books) out.push({ id: b, title: b === "questions" ? "The question paper's cover" : books.length > 1 ? "The answer booklet's cover" : "On the cover",
-    short: b === "questions" ? "Question paper" : books.length > 1 ? "Answer booklet" : "Cover", add: add("cv-newtext", b, "Your own text"),
+    short: cvTabName(b), add: add("cv-newtext", b, "Custom text"),
     html: `${cvDef(b).answers ? check("cv-part", `${b}|official`, cvOn(b, "official"), "FOR OFFICIAL USE and Mark boxes") : ""}<div data-zone="parts:${b}">${cvPartOrder(b).map(p =>
       row(p, check("cv-part", `${b}|${p}`, cvOn(b, p), esc(cvPartLabel(b, p))), cvOwnText(p) ? iconbtn("trash", "Delete this text", `data-act="cv-deltext" data-v="${esc(`${b}|${p}`)}"`, "cv-del") : "")).join("")}</div>` });
   return out;
@@ -172,7 +177,7 @@ function cvNewText(book) {                                 // (a paragraph of th
 }
 function cvAddMenu(anchor) {                               // (the details not on the cover yet, to add one)
   openPop(anchor, `<div class="pop-list">${cvFieldOrder().filter(k => !cvFieldOn(k)).map(k => `<button class="pop-item" data-act="cv-addfield" data-v="${esc(k)}"><span class="pi-main"><b>${esc(cvFieldOf(k).label)}</b></span></button>`).join("")}
-    <button class="pop-item pop-sep" data-act="cv-newfield"><span class="pi-main"><b>One of your own…</b></span></button></div>`, "list-pop");
+    <button class="pop-item pop-sep" data-act="cv-newfield"><span class="pi-main"><b>Custom…</b></span></button></div>`, "list-pop");
 }
 function cvTurn(key, on) {                                 // (a detail on or off: it keeps its place in the order)
   const now = CV.fieldOn || bdFormat().fields;
@@ -265,10 +270,12 @@ function cvDragEnd(keep) {
   setTimeout(() => { if (!cvDragging && CV.open) { cvDraw(); cvRefresh(); } }, 200);
 }
 document.addEventListener("pointerdown", ev => {
-  const item = ev.target.closest(".cv-win [data-drag]");
+  let item = ev.target.closest(".cv-win [data-drag]");     // (in a part of a cover whose tab is not open, what holds it moves: the
+  while (item?.parentElement.closest("[data-zone]").classList.contains("cv-secoff")) item = item.parentElement.closest("[data-drag]");   //  details' block, grabbed by a detail; or nothing)
   if (!item || ev.button || cvDragging || (ev.target.closest("button, input, [contenteditable], .cv-fx") && !ev.target.closest(".cv-grip"))) return;
   if (item.classList.contains("cv-row") && !ev.target.closest(".cv-grip, .check-label")) return;
-  cvDragging = { item, key: item.dataset.drag, zone: item.parentElement.closest("[data-zone]").dataset.zone, x: ev.clientX, y: ev.clientY, pid: ev.pointerId, on: false };
+  const zone = item.parentElement.closest("[data-zone]");
+  cvDragging = { item, key: item.dataset.drag, zone: zone.dataset.zone, x: ev.clientX, y: ev.clientY, pid: ev.pointerId, on: false };
 });
 document.addEventListener("pointermove", ev => {
   const d = cvDragging;
@@ -321,7 +328,14 @@ document.addEventListener("change", ev => {
 });
 document.addEventListener("click", ev => {
   if (state.page !== "build") return;
-  const t = ev.target.closest("[data-act^='cv-']");
+  const t = ev.target.closest("[data-act^='cv-']"), part = ev.target.closest(".cv-win .cv-cover [data-cvtab]");
+  if (part?.classList.contains("cv-secoff") && t?.classList.contains("cv-layer")) {   // (a part of a cover whose tab is not open, not a button in it: its tab opens)
+    const typed = ev.target.closest("[data-cv]")?.dataset.cv;
+    CV.tab = part.dataset.cvtab;
+    cvDraw();
+    if (typed) $(`.cv-win [data-cv="${typed}"]`)?.focus();
+    return;
+  }
   if (t && t.type !== "checkbox") switch (t.dataset.act) {
     case "cv-open": return cvOpen();
     case "cv-done": return cvClose();
