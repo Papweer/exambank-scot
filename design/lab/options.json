@@ -1,15 +1,20 @@
 {
- "title": "Colours, round 7d",
- "note": "Above: the colour editor, for the scheme on screen. Every part of the site is listed with the colour it has; open one, pick a colour (from Catppuccin's palette in the Catppuccin schemes, from the scheme's own colours otherwise, or any colour) and its opacity, and the site changes as you go. Edits are kept in this browser, per scheme; Copy my colours gives them to paste into the chat. Below: the light and dark schemes, 19 of each, also drawn on the Colours page.",
+ "title": "Colours, round 7",
+ "note": "Every scheme is now a palette coloured the way the user set Catppuccin Mocha (2026-10-16). Above: the scheme on screen, colour by colour, each saying what it paints; change one and the site follows, Copy gives the palette. Below: the light and dark schemes, also drawn on the Colours page, to narrow down to the site's defaults.",
  "axes": [
   {
    "id": "light",
    "name": "The light scheme",
    "choices": [
     {
+     "id": "latte",
+     "name": "Catppuccin Latte",
+     "desc": "Catppuccin's light flavour, mauve"
+    },
+    {
      "id": "paper",
      "name": "Paper",
-     "desc": "White, grey panels, black buttons"
+     "desc": "White, grey panels, black accent"
     },
     {
      "id": "stone",
@@ -24,12 +29,12 @@
     {
      "id": "mist",
      "name": "Mist",
-     "desc": "A blue-grey page, white surfaces, blue"
+     "desc": "A blue-grey page, blue"
     },
     {
      "id": "daylight",
      "name": "Daylight",
-     "desc": "Crisp white, firm lines, blue"
+     "desc": "Crisp white, blue"
     },
     {
      "id": "sky",
@@ -72,16 +77,6 @@
      "desc": "Ethan Schoonover's warm cream"
     },
     {
-     "id": "latte",
-     "name": "Catppuccin Latte",
-     "desc": "Pastel greys, mauve"
-    },
-    {
-     "id": "ctp-latte",
-     "name": "Catppuccin Latte, by the guide",
-     "desc": "Every part in the colour the Catppuccin style guide gives it"
-    },
-    {
      "id": "gruvbox-light",
      "name": "Gruvbox light",
      "desc": "Retro paper, deep teal"
@@ -108,9 +103,14 @@
    "name": "The dark scheme",
    "choices": [
     {
+     "id": "mocha",
+     "name": "Catppuccin Mocha",
+     "desc": "Catppuccin's dark flavour, mauve"
+    },
+    {
      "id": "graphite",
      "name": "Graphite",
-     "desc": "Neutral dark greys, white buttons"
+     "desc": "Neutral dark greys, white accent"
     },
     {
      "id": "charcoal",
@@ -151,16 +151,6 @@
      "id": "solarized-dark",
      "name": "Solarized dark",
      "desc": "Ethan Schoonover's deep teal"
-    },
-    {
-     "id": "mocha",
-     "name": "Catppuccin Mocha",
-     "desc": "Soft dark blue-greys, mauve"
-    },
-    {
-     "id": "ctp-mocha",
-     "name": "Catppuccin Mocha, by the guide",
-     "desc": "Every part in the colour the Catppuccin style guide gives it"
     },
     {
      "id": "nord",

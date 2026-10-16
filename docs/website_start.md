@@ -136,52 +136,25 @@ the converted dataset. This is where to find what that work needs.
   questions; Done or Esc). Step 2 (decided): finding your questions by a search box with type tabs and unit chips;
   importing by a button or a file dropped anywhere on the page; a question saved without something important (no
   marking for a part, say) carries a badge on its picture. Its saved papers are the builder's; the user's questions are
-  samples until the editor exists. Round 7 is colours (`themes.js`, `themes.css`): 19 light and 19 dark schemes,
-  generic ones and borrowed palettes (Solarized, Catppuccin, Gruvbox, Nord, Rosé Pine, Dracula, Tokyo Night, One Dark),
-  to narrow down to the site's defaults. A scheme gives a few colours (page, surface, panels, ink, the accent and its
-  text, status and unit colours where it has its own) and `thRule()` works out every token from them, so all schemes
-  set the same tokens. A scheme can also give any token outright (`set`). The panel colour is split by role: `--pane` (boxes of
-  controls: `.panel`, the All filters window's boxes, the builder's floating columns), `--card` (things in a list:
-  cards, rows, large previews, My questions, notices), `--behind` (behind a question); `--pill` is a chosen chip or
-  subject; `--selection`, `--selection-ink` and `--caret` are optional. Every other scheme sets the first three to its
-  panel colour and the pill to its accent. Round 7c, a test (the user found palette-only Catppuccin ugly and asked for
-  the whole site redone by the Catppuccin style guide): "Catppuccin Latte / Mocha, by the guide" (`ctp-latte`,
-  `ctp-mocha`, beside the originals): page Base; navigation bar and pop-ups Mantle (secondary panes); panels and cards
-  Surface 0 (surface elements); behind a question Crust; text Text, Subtext 1 (Latte) / Subtext 0 (Mocha), Overlay 1
-  (subtle); lines Surface 1 and Overlay 0 (inactive border); fills Overlay 2 at 12/20/30%; accent Mauve on Base; focus
-  Lavender (active border); chosen chips Blue (pills); Green / Yellow / Red; selection Overlay 2 at 30%; cursor
-  Rosewater. The white question sheets stay white. The user still found it ugly and asked to set the colours by hand:
-  round 7d is a colour editor at the top of the Options panel (`themes.js`, "the colour editor"; styles in `proto.css`):
-  every token by what it colours (backgrounds, text, lines, buttons and choices, marks, units, other; pop-ups now
-  have their own `--pop`), each with a swatch, an eye that flashes where it is, a picker (Catppuccin's 26 colours by
-  name in its schemes, the scheme's own colours elsewhere, any colour) and an opacity; edits are per scheme in this
-  browser (`STORE-edits`), drawn as a rule over the scheme's; Copy my colours gives the list to build the scheme from.
-  Worked-out tokens follow the ones they come from (`var()`), so an edit to the ink or the page carries through.
-  The user's Mocha backgrounds are built in (panels, cards, behind a question and the builder's desk Mantle, the
-  picker's areas Base). Then, at the user's request, many parts got a colour of their own, to be merged again once
-  chosen: the CSS reads `var(--part, var(--shared))`, so an unset part keeps its shared colour (the nav bar's course
-  button, links and current page; the course picker, its groups, subjects, current subject, level cards and chosen
-  level; each page's panels, via `#main[data-page]`; Browse's cards, card pictures, the line under them, their badges,
-  rows, large previews, table, the Adding bar; My questions' cards; what lies behind a question in each place; mode
-  cards; windows, buttons, main buttons, inputs, tabs, the chosen tab, tick boxes, chosen chips, notices, toasts). The
-  editor lists each under its area with "as …" while it follows its shared colour (groups fold). The user's second
-  Mocha (fills Surface 0 / 1, menus Base, the picker Mantle with Mantle groups and Surface 0 subjects, Mauve for the
-  current subject, chosen chips and focus, windows Mantle, toasts Surface 0 with Text) is built in (`CTP_GUIDE`, Mocha
-  entries); then more parts got their own colour: chips (fill, outline, outline pointed at, text, filters in use),
-  tags and their text, badges, tick boxes' outline and tick, switches (track, on, knob), sliders (rail, range), answer
-  letters' outline and choice, Practice's progress steps and mark buttons' outline, the star, the picked outline, the
-  line under the bar, pop-ups' edge (103 parts; a part may follow nothing, "clear", or a fixed colour). Every scheme meets WCAG AA: body text 4.5:1 or more (7:1 for all but Rosé Pine Dawn, Solarized
-  dark and One Dark), secondary text 4.5:1 on the panels, faint text 3:1, buttons 4.5:1 (the secondary and faint greys
-  are mixed to reach those; four borrowed accents moved a shade). The site shows the light scheme chosen or the dark
-  one, as the theme menu says (Light, Dark, Match this device); the Colours page draws every scheme as a small piece
-  of the site, to star, try (Use as light / dark) and copy the starred. Round 7b (decided): a question card
-  (Browse, My questions) is the panel colour behind the question and below it, with a line under the picture; behind a
-  question everywhere else (the `.desk`: its window and page, Practice and its marking, the large previews, the sheets
-  panel, the builder's row preview; not the builder's pages) is the panel colour too; Practice's mode cards and the
-  course picker's level cards (alike, at the user's request) sit on the surface without an outline, the chosen one in
-  solid accent; the navigation bar and every pop-up (`.pop`: the course picker, every menu; windows unchanged) share
-  `--bar`, a little below the surface: the panel colour in light schemes, the page with 20% black in dark ones (as
-  Catppuccin Mocha's own bar), the course picker's area boxes half-way between the surface and the panel colour. What the designs need from the bank's metadata is in
+  samples until the editor exists. Round 7 is colours (`themes.js`, `themes.css`; settled 2026-10-16). Every scheme
+  is a palette, Catppuccin's way: twelve neutrals (Base, Mantle, Crust, Surface 0-2, Overlay 0-2, Subtext 0-1, Text), an
+  accent and the text on it, the status and unit colours, a text cursor. The stylesheets name the palette, and which part
+  takes which colour is what the user set by hand in Catppuccin Mocha with a colour editor in the lab (after palette-only
+  and "by the guide" Catppuccin schemes looked wrong): Base the page, menus and what is raised (mode and level cards,
+  tick boxes, the chosen tab, answer letters, the course picker's subject areas, All filters' boxes) and the text on
+  green, red and yellow; Mantle the bar, panels, cards, windows, what lies behind a question, the course picker and its
+  subject groups; Crust the dimming behind a window; Surface 0 buttons, inputs, chips, tags, tabs, toasts, outlines of
+  controls, a card's marks, menu items and rows pointed at; Surface 1 lines and edges (windows, menus, floating bars),
+  buttons and links pointed at, progress steps, filters in use; Overlay 1 faint text and outlines pointed at; Overlay 2
+  the selection (30%); Subtext 0 secondary text; Text text (also a toast's, a chip's, a tag's); the accent the main
+  buttons, the current page, what is chosen, focus, badges, the star, with its own text colour. The list is at the top
+  of `structure.css`. Catppuccin Latte and Mocha are their own palettes (Latte's secondary and faint text a step
+  stronger, as its own read too faint on Mantle); the other 34 schemes give page, text and accent (light ones their
+  panels as Mantle) and the rest is worked out as Catppuccin's: Mantle and Crust a step and two below the page (a dark
+  page's Mantle at least as visible as Mocha's), the rest the text in the page at Mocha's shares (dark) or Latte's
+  (light), secondary text at 4.5:1 and faint at 3:1 on Mantle at least. Latte and Mocha head the lists. The Options
+  panel's palette editor changes the scheme on screen colour by colour (kept in the browser) and copies the palette; the
+  Colours page draws every scheme, to star and choose the site's defaults (still to do). What the designs need from the bank's metadata is in
   `docs/metadata_needed.md`. The pages not yet designed are placeholders.
 - **No variants** (the user, 2026-10-14): the site has no families of near-identical questions (no grouping, versions
   filter or "other versions"); `families.json` and the index's `family` can go from the export when the site is built.

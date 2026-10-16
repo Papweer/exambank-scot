@@ -6,7 +6,7 @@
 .lb-sechead h2 { font-size: 1.15em; font-weight: 600; }
 .lb-sechead h2 .count { margin-left: 4px; font-weight: 500; }
 .lb-item { position: relative; cursor: pointer; }
-.lb-item.lrow:hover { background: var(--row-hover, var(--hover)); }
+.lb-item.lrow:hover { background: var(--surface0); }
 .lb-item .tag { margin-left: 6px; font-weight: 500; }
 .lb-topic { display: flex; align-items: center; gap: 6px; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .lb-topic .dot { width: 7px; height: 7px; flex: none; border-radius: 50%; background: var(--unit); }
@@ -14,36 +14,36 @@
 
 /* your questions as cards */
 .lb-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--card-min), 1fr)); gap: var(--gap); }
-.lb-card { display: flex; flex-direction: column; min-width: 0; overflow: hidden; border-radius: var(--r-panel); outline: 1px solid var(--card-edge, transparent); outline-offset: -1px; background: var(--lb-card, var(--card)); transition: background-color .12s, box-shadow .12s; }
-.lb-card:hover { background: var(--lb-card-hover); }
-.lb-thumb { position: relative; height: var(--thumb-h); padding: 10px 10px 0; overflow: hidden; border-bottom: 1px solid var(--lb-line, var(--card-line, var(--line))); background: var(--lb-pic, transparent); }
+.lb-card { display: flex; flex-direction: column; min-width: 0; overflow: hidden; border-radius: var(--r-panel); background: var(--mantle); transition: background-color .12s, box-shadow .12s; }
+.lb-card:hover { background: var(--card-hover); }
+.lb-thumb { position: relative; height: var(--thumb-h); padding: 10px 10px 0; overflow: hidden; border-bottom: 1px solid var(--surface1); }
 .lb-thumb .thumb-box { display: flex; justify-content: center; align-items: flex-start; height: 100%; }
 .lb-meta { display: flex; flex-direction: column; gap: 2px; min-width: 0; padding: 10px 12px 0; }
 .lb-meta b { font-weight: 600; }
-.lb-meta > span { color: var(--ink-2); font-size: .92em; }
+.lb-meta > span { color: var(--subtext0); font-size: .92em; }
 .lb-acts { display: flex; justify-content: flex-end; align-items: center; gap: 4px; min-height: 12px; margin-top: auto; padding: 4px 8px 8px; }
 /* a question saved without something important: a badge on its picture */
-.lb-badge { position: absolute; top: 8px; right: 8px; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--warn); color: var(--on-status); --icon: 15px; box-shadow: var(--shadow-paper); }
+.lb-badge { position: absolute; top: 8px; right: 8px; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--warn); color: var(--base); --icon: 15px; box-shadow: var(--shadow-paper); }
 
 /* selecting: a tick on each item, the ticked ones marked, a bar at the foot */
-.lb-tick { display: grid; place-items: center; width: 22px; height: 22px; flex: none; border: 1.5px solid var(--tickbox-line, var(--line-2)); border-radius: 50%; background: var(--surface); color: transparent; --icon: 14px; }
+.lb-tick { display: grid; place-items: center; width: 22px; height: 22px; flex: none; border: 1.5px solid var(--surface0); border-radius: 50%; background: var(--base); color: transparent; --icon: 14px; }
 .lb-tick .icon { stroke-width: 2.6; }
 .lb-card .lb-tick { position: absolute; top: 8px; left: 8px; z-index: 1; box-shadow: var(--shadow-paper); }
-.lb-item[aria-selected="true"] .lb-tick { border-color: var(--tick-on, var(--primary)); background: var(--tick-on, var(--primary)); color: var(--on-primary); }
+.lb-item[aria-selected="true"] .lb-tick { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
 .lb-selecting .lb-item { user-select: none; }
-.lb-card[aria-selected="true"] { box-shadow: inset 0 0 0 2px var(--primary); }
-.lrow[aria-selected="true"] { background: color-mix(in srgb, var(--primary) 8%, transparent); }
+.lb-card[aria-selected="true"] { box-shadow: inset 0 0 0 2px var(--accent); }
+.lrow[aria-selected="true"] { background: color-mix(in srgb, var(--accent) 8%, transparent); }
 .lb-bar { position: sticky; bottom: calc(14px + var(--bottom-h, 0px)); z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px;
-          padding: 8px 10px 8px 14px; border: 1px solid var(--float-line, var(--line)); border-radius: var(--r-panel); background: var(--surface); box-shadow: var(--shadow-pop); }
+          padding: 8px 10px 8px 14px; border: 1px solid var(--surface1); border-radius: var(--r-panel); background: var(--base); box-shadow: var(--shadow-pop); }
 
 /* finding your questions */
 .lb-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: var(--gap); }
 .lb-search { width: 320px; max-width: 100%; }
-.lb-unit::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--unit, var(--ink-3)); }
+.lb-unit::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--unit, var(--overlay1)); }
 .lb-unit[aria-pressed="true"]::before { background: currentColor; }
 
 /* importing: files dropped anywhere on the page */
 .lb-dropall { position: fixed; inset: 12px calc(var(--opts-space, 0px) + 12px) 12px 12px; z-index: 96; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
-              border: 2px dashed var(--primary); border-radius: var(--r-panel); background: color-mix(in srgb, var(--page) 88%, transparent); color: var(--ink); pointer-events: none; --icon: 34px; }
+              border: 2px dashed var(--accent); border-radius: var(--r-panel); background: color-mix(in srgb, var(--base) 88%, transparent); color: var(--text); pointer-events: none; --icon: 34px; }
 .lb-dropall b { font-size: 1.3em; }
-.lb-dropall span { color: var(--ink-2); }
+.lb-dropall span { color: var(--subtext0); }
