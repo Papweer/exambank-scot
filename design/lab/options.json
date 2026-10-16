@@ -230,6 +230,11 @@
      "desc": "As behind a question now: a neutral grey in light schemes"
     },
     {
+     "id": "sunken",
+     "name": "Darker in every scheme",
+     "desc": "Light schemes: the deeper panel colour. Dark schemes: a clear step below the page (Black and High contrast dark can't go darker)"
+    },
+    {
      "id": "accent",
      "name": "A hint of the accent",
      "desc": "The surface with a little of the scheme's accent"

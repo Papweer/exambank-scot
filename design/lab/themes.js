@@ -92,6 +92,7 @@ function thRule([mode, id, , , page, surface, tint, ink, primary, onPrimary, mor
   return `[data-scheme="${id}"] { color-scheme: ${mode};
   --page: ${page}; --surface: ${surface}; --tint: ${tint}; --bar: ${d.bar || page};
   --ink: ${ink}; --ink-2: ${mix(ink2, ink, page)}; --ink-3: ${mix(ink3, ink, page)}; --on-ink: ${page}; --primary: ${primary}; --on-primary: ${onPrimary};
+  --sunken: ${mode === "light" ? mix(5, ink, tint) : mix(50, "#000000", page)};
   --line: ${mix(d.lines[0], ink, page)}; --line-2: ${mix(d.lines[1], ink, page)}; --focus: ${d.focus};
   --hover: color-mix(in srgb, var(--ink) 6%, transparent); --fill: color-mix(in srgb, var(--ink) 7%, transparent); --fill-2: color-mix(in srgb, var(--ink) 12%, transparent);
   --desk: color-mix(in srgb, var(--ink) 6%, var(--page)); --paper: #ffffff; --paper-filter: ${d.filter}; --scrim: ${d.scrim};

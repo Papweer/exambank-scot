@@ -83,4 +83,5 @@
 [data-o-popbg="tint"] .pop { --pop-bg: var(--tint); --pop-box: color-mix(in srgb, var(--surface) 50%, var(--tint)); }
 [data-o-popbg="deep"] .pop { --pop-bg: color-mix(in srgb, var(--ink) 5%, var(--tint)); }
 [data-o-popbg="desk"] .pop { --pop-bg: var(--desk); --pop-box: color-mix(in srgb, var(--surface) 50%, var(--desk)); }
+[data-o-popbg="sunken"] .pop { --pop-bg: var(--sunken); }
 [data-o-popbg="accent"] .pop { --pop-bg: color-mix(in srgb, var(--primary) 7%, var(--surface)); --pop-box: color-mix(in srgb, var(--primary) 9%, var(--tint)); }
