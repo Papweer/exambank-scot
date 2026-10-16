@@ -166,7 +166,7 @@ function thCard(t) {
       </div>
     </div>
     <footer class="th-foot"><div class="th-name"><b>${esc(name)}</b><span>${esc(note)}</span></div>
-      ${mode === "dark" ? iconbtn("shuffle", "Swap Mantle and Surface 0 in panels and cards", `data-act="th-swap" data-v="${id}" aria-pressed="${TE.swap.has(id)}"`, "th-swapbtn") : ""}
+      ${mode === "dark" ? iconbtn("shuffle", "Swap Mantle and Surface 0 (all but the bar)", `data-act="th-swap" data-v="${id}" aria-pressed="${TE.swap.has(id)}"`, "th-swapbtn") : ""}
       ${iconbtn(starred ? "starfill" : "star", starred ? "Unstar" : "Star", `data-act="th-star" data-v="${id}" aria-pressed="${starred}"`, "th-starbtn")}
       ${chosen ? `<span class="th-chosen">${icon("check")}${mode === "light" ? "Light" : "Dark"} scheme</span>` : btn(`Use as ${mode}`, "", { sm: true, attrs: `data-act="th-use" data-v="${id}"` })}</footer>
   </article>`;
@@ -201,7 +201,7 @@ document.addEventListener("click", ev => {
     case "th-copy": {
       const names = mode => TH_ALL.filter(x => x[0] === mode && TH.stars.has(x[1])).map(x => x[2]).join(", ") || "none";
       const swapped = TH_ALL.filter(x => TE.swap.has(x[1])).map(x => x[2]).join(", ") || "none";
-      const text = `Starred light schemes: ${names("light")}. Starred dark schemes: ${names("dark")}. Mantle and Surface 0 swapped in panels and cards in: ${swapped}.`;
+      const text = `Starred light schemes: ${names("light")}. Starred dark schemes: ${names("dark")}. Mantle and Surface 0 swapped (all but the bar) in: ${swapped}.`;
       return navigator.clipboard?.writeText ? navigator.clipboard.writeText(text).then(() => toast("Copied the starred schemes"), () => toast(text)) : toast(text);
     }
   }
@@ -234,8 +234,9 @@ const TE_ROLES = [
   ["Other", [["caret", "Text cursor", ""]]],
 ];
 const TE = { edits: (() => { try { return JSON.parse(localStorage.getItem(`${STORE}-palette`) || "{}"); } catch { return {}; } })(), open: null, shut: new Set(),
-             swap: (() => { try { return new Set(JSON.parse(localStorage.getItem(`${STORE}-swap`) || "[]")); } catch { return new Set(); } })() };   // (dark schemes with Mantle and Surface 0 swapped in panels and cards)
-const TE_SWAPPED = ".panel, .bd-side, .card, .card-thumb, .lb-card, .b-row, .b-big, .b-table-wrap, .notice, .b-adding";   // (panels, question cards and the like)
+             swap: (() => { try { return new Set(JSON.parse(localStorage.getItem(`${STORE}-swap`) || "[]")); } catch { return new Set(); } })() };   // (dark schemes with Mantle and Surface 0 swapped, all but the bar)
+const TE_SWAPPED = `.panel, .bd-side, .card, .card-thumb, .lb-card, .b-row, .b-big, .b-table-wrap, .notice, .b-adding, .dialog, .pop.cp, .cp-sub,
+  .desk, .pr-sheets-body, .bd-canvas, .bd-rowpv`;           // (every Mantle background but the bar: panels, cards, windows, the course picker, behind a question)
 document.head.insertAdjacentHTML("beforeend", `<style id="theme-edits"></style>`);
 function teCss(id, { c, a = 100 }) {                       // (a palette name or a colour, at an opacity, as CSS)
   const hex = CTP[ctpOf(id)]?.[c] || c;
@@ -245,7 +246,7 @@ function teApply() {                                       // (over the scheme's
   for (const id of Object.keys(TE.edits)) if (!Object.keys(TE.edits[id]).length) delete TE.edits[id];
   $("#theme-edits").textContent = [...Object.entries(TE.edits).map(([id, ed]) =>
       `[data-scheme="${id}"][data-scheme] { ${Object.entries(ed).map(([k, v]) => `--${k}: ${teCss(id, v)};`).join(" ")} }`),
-    ...[...TE.swap].map(id =>                              // (a swap: panels and cards Surface 0, what takes Surface 0 in them Base, a chosen tab
+    ...[...TE.swap].map(id =>                              // (a swap: those Surface 0, what takes Surface 0 in them Base, a chosen tab
       `[data-scheme="${id}"] :is(${TE_SWAPPED}) { --mantle: var(--surface0-page); --surface0: var(--base); --tab-on: var(--surface0-page);   //  there Surface 0)
         --card-hover: color-mix(in srgb, var(--text) 4%, var(--surface0-page)); }`)].join("\n");
   try { localStorage.setItem(`${STORE}-palette`, JSON.stringify(TE.edits)); localStorage.setItem(`${STORE}-swap`, JSON.stringify([...TE.swap])); } catch {}
@@ -294,7 +295,7 @@ function teFill() {
   box.innerHTML = `<h3>This scheme's palette</h3>
     <p>Editing <b>${esc(thOf(id)[2])}</b>, the scheme on screen (the theme menu switches light and dark). Each colour says what it paints; open
       one to change it, and the site changes as you go. The eye shows where it is.</p>
-    ${thOf(id)[0] === "dark" ? `<button class="te-btn te-swap" data-act="te-swap" aria-pressed="${TE.swap.has(id)}">${icon("shuffle")}Swap Mantle and Surface 0 in panels and cards</button>` : ""}
+    ${thOf(id)[0] === "dark" ? `<button class="te-btn te-swap" data-act="te-swap" aria-pressed="${TE.swap.has(id)}">${icon("shuffle")}Swap Mantle and Surface 0 (all but the bar)</button>` : ""}
     <div class="te-tools"><button class="opts-copy" data-act="te-copy">${icon("copy")}Copy the palette</button>
       ${n ? `<button class="te-btn" data-act="te-reset-all">Undo all ${n}</button>` : ""}
       ${other && n ? `<button class="te-btn" data-act="te-same" data-v="${other}">Same in ${thOf(other)[2].replace("Catppuccin ", "")}</button>` : ""}</div>
@@ -323,7 +324,7 @@ document.addEventListener("click", ev => {
     case "te-show": return teShow(tok);
     case "te-swap": teSwap(id); return state.page === "colours" && render();
     case "te-copy": {
-      const text = `${thOf(id)[2]}${TE.swap.has(id) ? " (Mantle and Surface 0 swapped in panels and cards)" : ""}\n${TE_ROLES.map(([g, rs]) => `${g} — ${rs.map(([k, l]) => { const v = teNow(id, k); return `${l}: ${teName(id, v)}${v.edited ? " (changed)" : ""}`; }).join("; ")}`).join("\n")}`;
+      const text = `${thOf(id)[2]}${TE.swap.has(id) ? " (Mantle and Surface 0 swapped, all but the bar)" : ""}\n${TE_ROLES.map(([g, rs]) => `${g} — ${rs.map(([k, l]) => { const v = teNow(id, k); return `${l}: ${teName(id, v)}${v.edited ? " (changed)" : ""}`; }).join("; ")}`).join("\n")}`;
       const area = $("#te-text");
       area.hidden = false; area.value = text; area.select();
       return navigator.clipboard?.writeText(text).then(() => toast("Copied the palette"), () => {});
