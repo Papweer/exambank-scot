@@ -54,9 +54,9 @@
 .range2-value b { color: var(--ink); font-weight: 600; }
 .range2-track { position: relative; height: 28px; margin: 0 9px; touch-action: none; cursor: pointer; }
 .range2-rail, .range2-fill { position: absolute; top: 50%; height: 4px; margin-top: -2px; border-radius: 2px; }
-.range2-rail { left: 0; right: 0; background: var(--line-2); }
-.range2-fill { background: var(--primary); }
-.range2-thumb { position: absolute; top: 50%; width: 20px; height: 20px; margin: -10px 0 0 -10px; padding: 0; border: 2px solid var(--primary); border-radius: 50%;
+.range2-rail { left: 0; right: 0; background: var(--range-rail, var(--line-2)); }
+.range2-fill { background: var(--range-fill, var(--primary)); }
+.range2-thumb { position: absolute; top: 50%; width: 20px; height: 20px; margin: -10px 0 0 -10px; padding: 0; border: 2px solid var(--range-fill, var(--primary)); border-radius: 50%;
                 background: var(--surface); box-shadow: 0 1px 3px rgba(16, 18, 22, .25); cursor: grab; touch-action: none; }
 .range2-thumb::before { content: ""; position: absolute; inset: -10px; }           /* (a larger target for fingers) */
 .range2.dragging .range2-thumb { cursor: grabbing; }
@@ -117,8 +117,8 @@
 .card-foot { display: flex; align-items: center; gap: 6px; padding: calc(var(--pad) * .7) var(--pad) var(--pad); }
 .card-foot .add { margin-left: auto; }
 .b-star { width: var(--ctl-sm); height: var(--ctl-sm); }
-.b-star[aria-pressed="true"] { color: var(--primary); }
-.b-item.picked { box-shadow: 0 0 0 2px var(--primary); }
+.b-star[aria-pressed="true"] { color: var(--star-on, var(--primary)); }
+.b-item.picked { box-shadow: 0 0 0 2px var(--picked, var(--primary)); }
 /* Select mode: a click or tap anywhere on a question picks it; a sideways swipe or a drag picks a run (browse.js) */
 .results.selecting .b-item { cursor: pointer; -webkit-user-select: none; user-select: none; touch-action: pan-y; -webkit-touch-callout: none; }
 .results.selecting .b-item img { -webkit-user-drag: none; }

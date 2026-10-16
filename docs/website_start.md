@@ -164,7 +164,13 @@ the converted dataset. This is where to find what that work needs.
   level; each page's panels, via `#main[data-page]`; Browse's cards, card pictures, the line under them, their badges,
   rows, large previews, table, the Adding bar; My questions' cards; what lies behind a question in each place; mode
   cards; windows, buttons, main buttons, inputs, tabs, the chosen tab, tick boxes, chosen chips, notices, toasts). The
-  editor lists each under its area with "as …" while it follows its shared colour (79 in all, groups fold). Every scheme meets WCAG AA: body text 4.5:1 or more (7:1 for all but Rosé Pine Dawn, Solarized
+  editor lists each under its area with "as …" while it follows its shared colour (groups fold). The user's second
+  Mocha (fills Surface 0 / 1, menus Base, the picker Mantle with Mantle groups and Surface 0 subjects, Mauve for the
+  current subject, chosen chips and focus, windows Mantle, toasts Surface 0 with Text) is built in (`CTP_GUIDE`, Mocha
+  entries); then more parts got their own colour: chips (fill, outline, outline pointed at, text, filters in use),
+  tags and their text, badges, tick boxes' outline and tick, switches (track, on, knob), sliders (rail, range), answer
+  letters' outline and choice, Practice's progress steps and mark buttons' outline, the star, the picked outline, the
+  line under the bar, pop-ups' edge (103 parts; a part may follow nothing, "clear", or a fixed colour). Every scheme meets WCAG AA: body text 4.5:1 or more (7:1 for all but Rosé Pine Dawn, Solarized
   dark and One Dark), secondary text 4.5:1 on the panels, faint text 3:1, buttons 4.5:1 (the secondary and faint greys
   are mixed to reach those; four borrowed accents moved a shade). The site shows the light scheme chosen or the dark
   one, as the theme menu says (Light, Dark, Match this device); the Colours page draws every scheme as a small piece

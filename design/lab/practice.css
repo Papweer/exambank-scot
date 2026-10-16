@@ -49,11 +49,11 @@
 .pr-steps { flex: 1 1 240px; min-width: 0; display: flex; gap: 3px; }
 .pr-steps.dense { gap: 1px; }
 .pr-steps.dense2 { gap: 0; }
-.pr-step { position: relative; flex: 1 1 0; min-width: 0; height: 10px; padding: 0; border: 0; border-radius: 3px; background: var(--fill-2); cursor: pointer; }
+.pr-step { position: relative; flex: 1 1 0; min-width: 0; height: 10px; padding: 0; border: 0; border-radius: 3px; background: var(--progress, var(--fill-2)); cursor: pointer; }
 .pr-steps.dense2 .pr-step { border-radius: 0; }
 .pr-step::before { content: ""; position: absolute; inset: -8px 0; }   /* (a larger target) */
 .pr-step:hover { filter: brightness(1.15); }
-.pr-step[data-s="current"] { background: var(--primary); box-shadow: 0 0 0 2px var(--page), 0 0 0 3.5px var(--primary); }
+.pr-step[data-s="current"] { background: var(--progress-on, var(--primary)); box-shadow: 0 0 0 2px var(--page), 0 0 0 3.5px var(--progress-on, var(--primary)); }
 .pr-step[data-s="full"] { background: var(--ok); }
 .pr-step[data-s="part"] { background: var(--warn); }
 .pr-step[data-s="zero"] { background: var(--bad); }
@@ -82,7 +82,7 @@
 .pr-nums[data-tone="ok"] { --mark-c: var(--ok); --mark-on: var(--surface); }
 .pr-nums[data-tone="warn"] { --mark-c: var(--warn); --mark-on: var(--surface); }
 .pr-nums[data-tone="bad"] { --mark-c: var(--bad); --mark-on: var(--surface); }
-.pr-num { flex: 1 1 auto; min-width: 22px; width: calc(var(--ctl-sm) + 4px); height: var(--ctl-sm); margin-left: -1px; padding: 0 4px; border: 1px solid var(--line-2); border-radius: 0;
+.pr-num { flex: 1 1 auto; min-width: 22px; width: calc(var(--ctl-sm) + 4px); height: var(--ctl-sm); margin-left: -1px; padding: 0 4px; border: 1px solid var(--mark-line, var(--line-2)); border-radius: 0;
           background: var(--surface); color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; cursor: pointer; transition: background-color .12s, border-color .12s; }
 .pr-num:first-child { margin-left: 0; border-radius: var(--r-btn) 0 0 var(--r-btn); }
 .pr-num:last-child { border-radius: 0 var(--r-btn) var(--r-btn) 0; }

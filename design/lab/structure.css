@@ -79,7 +79,7 @@ body { background: var(--page); }
            background: transparent; color: var(--ink-2); cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .iconbtn:hover:not(:disabled) { background: var(--hover); color: var(--ink); }
 .iconbtn:disabled { opacity: .35; cursor: default; }
-.badge { display: inline-block; min-width: 18px; height: 18px; padding: 0 5px 1px; border-radius: 9px; background: var(--primary); color: var(--on-primary);
+.badge { display: inline-block; min-width: 18px; height: 18px; padding: 0 5px 1px; border-radius: 9px; background: var(--badge, var(--primary)); color: var(--on-primary);
          font-size: 11px; font-weight: 600; line-height: 17px; text-align: center; vertical-align: middle; font-variant-numeric: tabular-nums; }
 @supports (text-box: trim-both cap alphabetic) {      /* (centred on the digits' own height, whatever the font's ascent and descent) */
   .badge { height: auto; padding: 5px 5px; line-height: 1; text-box: trim-both cap alphabetic; }
@@ -111,10 +111,10 @@ body { background: var(--page); }
 .field :focus-visible { outline: none; }
 .check { display: flex; align-items: center; gap: 10px; min-height: var(--ctl-sm); cursor: pointer; }
 .check input, .switch input { position: absolute; opacity: 0; width: 1px; height: 1px; }
-.check .box { display: grid; place-items: center; width: 18px; height: 18px; flex: none; border: 1.5px solid var(--line-2); border-radius: 5px;
+.check .box { display: grid; place-items: center; width: 18px; height: 18px; flex: none; border: 1.5px solid var(--tickbox-line, var(--line-2)); border-radius: 5px;
               background: var(--tickbox, var(--surface)); color: var(--on-primary); --icon: 14px; }
 .check .box .icon { stroke-width: 2.6; opacity: 0; }
-.check input:checked + .box { background: var(--primary); border-color: var(--primary); }
+.check input:checked + .box { background: var(--tick-on, var(--primary)); border-color: var(--tick-on, var(--primary)); }
 .check input:checked + .box .icon { opacity: 1; }
 .check input:focus-visible + .box { outline: 2px solid var(--focus); outline-offset: 2px; }
 .check-label { flex: 1; min-width: 0; }
@@ -122,22 +122,22 @@ body { background: var(--page); }
 input[type="number"] { -moz-appearance: textfield; appearance: textfield; }      /* (no browser arrows: the site draws its own steppers) */
 input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
 .switch { display: inline-flex; align-items: center; gap: 10px; min-height: var(--ctl-sm); cursor: pointer; }
-.switch .track { position: relative; width: 38px; height: 22px; flex: none; border-radius: 11px; background: var(--line-2); transition: background-color .15s; }
-.switch .track i { position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: transform .15s; }
-.switch input:checked + .track { background: var(--primary); }
+.switch .track { position: relative; width: 38px; height: 22px; flex: none; border-radius: 11px; background: var(--switch-track, var(--line-2)); transition: background-color .15s; }
+.switch .track i { position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: var(--switch-knob, #fff); transition: transform .15s; }
+.switch input:checked + .track { background: var(--switch-on, var(--primary)); }
 .switch input:checked + .track i { transform: translateX(16px); background: var(--on-primary); }
 .switch input:focus-visible + .track { outline: 2px solid var(--focus); outline-offset: 2px; }
 
 /* chips, tags */
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
-.chip { display: inline-flex; align-items: center; gap: 6px; height: var(--ctl-sm); padding: 0 calc(var(--ctl-sm) * .34); border: 1px solid var(--line-2);
-        border-radius: var(--r-chip); background: transparent; color: var(--ink); cursor: pointer; white-space: nowrap; }
-.chip:hover { border-color: var(--ink-3); }
+.chip { display: inline-flex; align-items: center; gap: 6px; height: var(--ctl-sm); padding: 0 calc(var(--ctl-sm) * .34); border: 1px solid var(--chip-line, var(--line-2));
+        border-radius: var(--r-chip); background: var(--chip, transparent); color: var(--chip-ink, var(--ink)); cursor: pointer; white-space: nowrap; }
+.chip:hover { border-color: var(--chip-line-hover, var(--ink-3)); }
 .chip[aria-pressed="true"] { background: var(--chip-on, var(--pill)); border-color: var(--chip-on, var(--pill)); color: var(--on-pill); }
 .chip[aria-pressed="true"] .count { color: inherit; opacity: .75; }
-.chip.removable { background: var(--fill); border-color: transparent; }
+.chip.removable { background: var(--chip-x, var(--fill)); border-color: transparent; }
 .chip.removable .icon { --icon: 14px; }
-.tag { display: inline-flex; align-items: center; gap: 5px; padding: 2px 7px; border-radius: var(--r-chip); background: var(--fill); color: var(--ink-2);
+.tag { display: inline-flex; align-items: center; gap: 5px; padding: 2px 7px; border-radius: var(--r-chip); background: var(--tag, var(--fill)); color: var(--tag-ink, var(--ink-2));
        font-size: .86em; white-space: nowrap; }
 .tag .icon { --icon: 13px; }
 .tag.unit { color: var(--ink); }
@@ -228,10 +228,10 @@ body.sheet-open { overflow: hidden; }
 
 /* practice */
 .answer-opts { display: flex; flex-wrap: wrap; gap: 10px; }
-.answer-opt { width: calc(var(--ctl) * 1.25); height: calc(var(--ctl) * 1.25); padding: 0; border: 1.5px solid var(--line-2); border-radius: var(--r-btn); background: var(--answer, var(--surface));
+.answer-opt { width: calc(var(--ctl) * 1.25); height: calc(var(--ctl) * 1.25); padding: 0; border: 1.5px solid var(--answer-line, var(--line-2)); border-radius: var(--r-btn); background: var(--answer, var(--surface));
           font-size: 1.1em; font-weight: 600; cursor: pointer; }
 .answer-opt:hover:not(:disabled) { border-color: var(--ink); }
-.answer-opt[aria-checked="true"] { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
+.answer-opt[aria-checked="true"] { background: var(--answer-on, var(--primary)); border-color: var(--answer-on, var(--primary)); color: var(--on-primary); }
 .answer-opt[data-state="right"] { background: var(--ok); border-color: var(--ok); color: var(--on-status); }
 .answer-opt[data-state="wrong"] { background: var(--bad); border-color: var(--bad); color: var(--on-status); }
 .answer-opt:disabled:not([data-state="right"], [data-state="wrong"]) { opacity: .45; }

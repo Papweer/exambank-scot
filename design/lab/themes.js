@@ -18,8 +18,9 @@ const TH_DARK = {
   shadowPaper: "0 0 0 1px rgba(255, 255, 255, .06), 0 6px 20px rgba(0, 0, 0, .45)", shadowPop: "0 0 0 1px var(--line), 0 16px 40px rgba(0, 0, 0, .6)",
 };
 // Catppuccin's palettes, and the colour each of the site's roles takes in the "by the guide" schemes (a palette name, or
-// [name, opacity %]; { latte, mocha } where the flavours differ): the style guide's, with Mocha's backgrounds as the user
-// set them in the colour editor (2026-10-16). Roles not here take the colour of the role they come from (TE_ROLES).
+// [name, opacity %]; { latte, mocha } where the flavours differ, a flavour left out following the role it comes from):
+// the style guide's, with Mocha as the user set it in the colour editor (2026-10-16). Roles not here take the colour of
+// the role they come from (TE_ROLES).
 const CTP_NAMES = [["rosewater", "Rosewater"], ["flamingo", "Flamingo"], ["pink", "Pink"], ["mauve", "Mauve"], ["red", "Red"], ["maroon", "Maroon"],
   ["peach", "Peach"], ["yellow", "Yellow"], ["green", "Green"], ["teal", "Teal"], ["sky", "Sky"], ["sapphire", "Sapphire"], ["blue", "Blue"], ["lavender", "Lavender"],
   ["text", "Text"], ["subtext1", "Subtext 1"], ["subtext0", "Subtext 0"], ["overlay2", "Overlay 2"], ["overlay1", "Overlay 1"], ["overlay0", "Overlay 0"],
@@ -29,26 +30,32 @@ const CTP = Object.fromEntries(Object.entries({
   mocha: "f5e0dc f2cdcd f5c2e7 cba6f7 f38ba8 eba0ac fab387 f9e2af a6e3a1 94e2d5 89dceb 74c7ec 89b4fa b4befe cdd6f4 bac2de a6adc8 9399b2 7f849c 6c7086 585b70 45475a 313244 1e1e2e 181825 11111b",
 }).map(([fl, hs]) => [fl, Object.fromEntries(hs.split(" ").map((h, i) => [CTP_NAMES[i][0], `#${h}`]))]));
 const CTP_GUIDE = {
-  page: "base", bar: "mantle", pop: "mantle", "pop-box": { latte: "crust", mocha: "base" }, pane: { latte: "surface0", mocha: "mantle" },
+  page: "base", bar: "mantle", pop: { latte: "mantle", mocha: "base" }, "pop-box": { latte: "crust", mocha: "base" }, pane: { latte: "surface0", mocha: "mantle" },
   card: { latte: "surface0", mocha: "mantle" }, behind: { latte: "crust", mocha: "mantle" }, surface: "base", desk: { latte: "crust", mocha: "mantle" },
-  ink: "text", "ink-2": { latte: "subtext1", mocha: "subtext0" }, "ink-3": "overlay1", "on-primary": "base", "on-pill": "base", "on-status": "base", "on-ink": "base",
-  line: "surface1", "line-2": "overlay0", primary: "mauve", pill: "blue", fill: ["overlay2", 20], "fill-2": ["overlay2", 30], hover: ["overlay2", 12], focus: "lavender",
+  ink: "text", "ink-2": { latte: "subtext1", mocha: "subtext0" }, "ink-3": "overlay1", "on-primary": "base", "on-pill": "base", "on-status": "base",
+  "on-ink": { latte: "base", mocha: "text" },
+  line: "surface1", "line-2": "overlay0", primary: "mauve", pill: "blue", focus: { latte: "lavender", mocha: "mauve" },
+  fill: { latte: ["overlay2", 20], mocha: "surface0" }, "fill-2": { latte: ["overlay2", 30], mocha: "surface1" }, hover: { latte: ["overlay2", 12], mocha: "surface0" },
   ok: "green", bad: "red", warn: "yellow", "u-odu": "blue", "u-pw": "pink", "u-elec": "peach", "u-skills": "green", "u-off": "overlay2",
   selection: ["overlay2", 30], "selection-ink": "text", caret: "rosewater", scrim: { latte: ["text", 40], mocha: ["crust", 60] },
+  "nav-course": { mocha: "surface0" }, picker: { mocha: "mantle" }, "picker-group": { mocha: "mantle" }, "picker-pill": { mocha: "surface0" },
+  "subject-on": { mocha: "mauve" }, "pane-browse": { mocha: "mantle" }, "pane-filters": { mocha: "base" }, "card-badge": { mocha: "surface0" },
+  window: { mocha: "mantle" }, "chip-on": { mocha: "mauve" }, toast: { mocha: "surface0" },
 };
+const ctpRole = (fl, k) => { const v = CTP_GUIDE[k]; return v && typeof v === "object" && !Array.isArray(v) ? v[fl] : v; };   // (undefined: follows its role)
 const ctpFlavour = id => id?.startsWith("ctp-") ? id.slice(4) : null;
 function ctpColour(fl, v) {                                // (a palette name, or [name, %], as CSS)
   const [c, a = 100] = Array.isArray(v) ? v : [v], hex = CTP[fl]?.[c] || c;
   return a >= 100 ? hex : `rgba(${thRgb(hex).map(x => Math.round(x * 255)).join(", ")}, ${a / 100})`;
 }
 function ctpScheme(fl) {
-  const P = CTP[fl], role = k => { const v = CTP_GUIDE[k]; return v.latte ? v[fl] : v; };
+  const P = CTP[fl];
   const sh = fl === "latte" ? "76, 79, 105" : "17, 17, 27";
   return [`ctp-${fl}`, `Catppuccin ${fl === "latte" ? "Latte" : "Mocha"}, by the guide`, "Every part in the colour the Catppuccin style guide gives it",
     P.base, P.base, P.surface0, P.text, P.mauve, P.base, {
       shadowPaper: fl === "latte" ? `0 0 0 1px rgba(${sh}, .08), 0 2px 8px rgba(${sh}, .10)` : `0 0 0 1px rgba(${sh}, .6), 0 6px 20px rgba(${sh}, .55)`,
       shadowPop: fl === "latte" ? `0 4px 12px rgba(${sh}, .14), 0 16px 40px rgba(${sh}, .18)` : `0 0 0 1px var(--line), 0 16px 40px rgba(${sh}, .7)`,
-      set: Object.fromEntries(Object.keys(CTP_GUIDE).map(k => [k, ctpColour(fl, role(k))])) }];
+      set: Object.fromEntries(Object.keys(CTP_GUIDE).filter(k => ctpRole(fl, k)).map(k => [k, ctpColour(fl, ctpRole(fl, k))])) }];
 }
 
 // [id, name, note, page, surface, panels, ink, accent, on the accent, {more}]. Every scheme's buttons reach 4.5:1 (the
@@ -242,11 +249,13 @@ const TE_ROLES = [                                         // [token, name, what
     ["line-2", "Outlines of controls", "Tick boxes, chips, outlined inputs"]]],
   ["Navigation bar", [
     ["bar", "The bar", "At the top, and at the foot on phones"],
+    ["bar-line", "The line under it", "", "line"],
     ["nav-course", "The course button", "", "fill"],
     ["nav-link", "Page links", "", "fill"],
     ["nav-on", "The current page", "", "primary"]]],
   ["Pop-ups and the course picker", [
     ["pop", "Menus", "Every ⋯ menu, the theme and library menus"],
+    ["pop-line", "Their edge", "Menus and the course picker", "line"],
     ["picker", "The course picker", "", "pop"],
     ["pop-box", "Subject areas", "The picker's big boxes"],
     ["picker-group", "Subject groups", "The boxes inside them", "surface"],
@@ -261,6 +270,8 @@ const TE_ROLES = [                                         // [token, name, what
     ["card-pic", "A card's picture", "Behind the question on a card (and in rows)", "card-browse"],
     ["card-line", "The line under a picture", "", "line"],
     ["card-badge", "Marks and star on a picture", "", "surface"],
+    ["star-on", "A starred question's star", "", "primary"],
+    ["picked", "Picked questions' outline", "In Select", "primary"],
     ["row", "Rows", "The list layout", "card"],
     ["big", "Large previews", "", "card"],
     ["behind-big", "Behind a question in a large preview", "", "behind"],
@@ -279,11 +290,26 @@ const TE_ROLES = [                                         // [token, name, what
     ["behind-practice", "Behind a question", "", "behind"],
     ["behind-marking", "Behind the marking scheme", "", "behind"],
     ["behind-sheets", "Behind the data sheets", "", "behind"],
-    ["answer", "Answer letters", "Multiple choice", "surface"]]],
+    ["answer", "Answer letters", "Multiple choice", "surface"],
+    ["answer-line", "Answer letters' outline", "", "line-2"],
+    ["answer-on", "The chosen letter", "", "primary"],
+    ["progress", "Progress steps", "A step per question", "fill-2"],
+    ["progress-on", "The current question's step", "", "primary"],
+    ["mark-line", "Mark buttons' outline", "", "line-2"]]],
   ["Paper builder", [
     ["pane-builder", "Panels", "Contents, layout, the paper", "pane"],
     ["desk", "Behind the pages", ""],
     ["behind-preview", "A row's preview", "", "behind"]]],
+  ["Chips, tags and badges", [
+    ["chip", "Chips", "Filter chips, before they are chosen", "clear"],
+    ["chip-line", "Chips' outline", "", "line-2"],
+    ["chip-line-hover", "Chips' outline, pointed at", "", "ink-3"],
+    ["chip-ink", "Chips' text", "", "ink"],
+    ["chip-on", "Chosen chips", "", "pill"],
+    ["chip-x", "Filters in use", "The chips with a ×", "fill"],
+    ["tag", "Tags", "Unit, topic and the like on a question", "fill"],
+    ["tag-ink", "Tags' text", "", "ink-2"],
+    ["badge", "Count badges", "The paper's count in the bar, filters in use", "primary"]]],
   ["Windows and controls", [
     ["window", "Windows", "Share, export, a question opened from Browse…", "surface"],
     ["btn", "Buttons", "", "fill"],
@@ -292,7 +318,13 @@ const TE_ROLES = [                                         // [token, name, what
     ["tabs", "Tabs", "Behind a set of tabs", "fill"],
     ["tab-on", "The chosen tab", "", "surface"],
     ["tickbox", "Tick boxes", "", "surface"],
-    ["chip-on", "Chosen chips", "", "pill"],
+    ["tickbox-line", "Tick boxes' outline", "", "line-2"],
+    ["tick-on", "A ticked box", "", "primary"],
+    ["switch-track", "Switches", "Their track, when off", "line-2"],
+    ["switch-on", "Switches when on", "", "primary"],
+    ["switch-knob", "A switch's knob", "When off", "#ffffff"],
+    ["range-rail", "Sliders", "The rail (marks, years)", "line-2"],
+    ["range-fill", "Sliders: the range", "And the handles' rims", "primary"],
     ["notice", "Notices", "", "card"],
     ["toast", "Toasts", "The message at the foot", "ink"]]],
   ["Text", [
@@ -308,7 +340,11 @@ const TE_ROLES = [                                         // [token, name, what
   ["Other", [["focus", "Focus outline", "Round whatever the keyboard is on"], ["selection", "Selected text", ""], ["caret", "Text cursor", ""], ["scrim", "Dimming behind a window", ""]]],
 ];
 const TE_BY = Object.fromEntries(TE_ROLES.flatMap(([g, rs]) => rs.map(r => [r[0], [...r.slice(0, 3), r[3], g]])));
-const teAs = tok => { const [, l, , , g] = TE_BY[tok]; return g.startsWith("Shared") || g === l ? l : `${l} (${g})`; };   // (the role an unset one follows)
+const teAs = tok => {                                       // (what an unset role follows: a role, nothing, or a fixed colour)
+  if (tok === "clear") return "nothing (see-through)";
+  if (tok[0] === "#") return tok === "#ffffff" ? "white" : tok;
+  const [, l, , , g] = TE_BY[tok]; return g.startsWith("Shared") || g === l ? l : `${l} (${g})`;
+};
 const TE = { edits: (() => { try { return JSON.parse(localStorage.getItem(`${STORE}-edits`) || "{}"); } catch { return {}; } })(), open: null, shut: new Set() };
 document.head.insertAdjacentHTML("beforeend", `<style id="theme-edits"></style>`);
 const teCss = (id, { c, a = 100 }) => ctpColour(ctpFlavour(id), [c, a]);
@@ -323,9 +359,10 @@ let teProbe;
 function teNow(id, tok) {     // { c, a, edited, from }: the edit; the guide's; what shows; else the role it comes from (null: the system's)
   const ed = TE.edits[id]?.[tok], fl = ctpFlavour(id), parent = TE_BY[tok]?.[3];
   if (ed) return { ...ed, edited: true };
-  if (fl && CTP_GUIDE[tok]) { const g = CTP_GUIDE[tok], v = g.latte ? g[fl] : g, [c, a = 100] = Array.isArray(v) ? v : [v]; return { c, a }; }
+  const g = fl && ctpRole(fl, tok);
+  if (g) { const [c, a = 100] = Array.isArray(g) ? g : [g]; return { c, a }; }
   if (parent && (fl || !getComputedStyle(document.documentElement).getPropertyValue(`--${tok}`).trim())) {
-    const v = teNow(id, parent);
+    const v = parent === "clear" ? { c: "#000000", a: 0 } : parent[0] === "#" ? { c: parent, a: 100 } : teNow(id, parent);
     return v && { c: v.c, a: v.a, from: parent };
   }
   if (!getComputedStyle(document.documentElement).getPropertyValue(`--${tok}`).trim()) return null;
@@ -335,6 +372,7 @@ function teNow(id, tok) {     // { c, a, edited, from }: the edit; the guide's; 
   return { c: `#${n.slice(0, 3).map(x => Math.round(x * k).toString(16).padStart(2, "0")).join("")}`, a: Math.round((n[3] ?? 1) * 100) };
 }
 function teName(id, { c, a = 100 }) {
+  if (!a) return "None";
   const fl = ctpFlavour(id), hex = (CTP[fl]?.[c] || c).toLowerCase();
   const name = CTP_NAMES.find(([k]) => k === c)?.[1] || (fl && CTP_NAMES.find(([k]) => CTP[fl][k] === hex)?.[1]) || hex.toUpperCase();
   return a < 100 ? `${name} at ${a}%` : name;
