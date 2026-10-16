@@ -144,7 +144,10 @@ the converted dataset. This is where to find what that work needs.
   dark and One Dark), secondary text 4.5:1 on the panels, faint text 3:1, buttons 4.5:1 (the secondary and faint greys
   are mixed to reach those; four borrowed accents moved a shade). The site shows the light scheme chosen or the dark
   one, as the theme menu says (Light, Dark, Match this device); the Colours page draws every scheme as a small piece
-  of the site, to star, try (Use as light / dark) and copy the starred. What the designs need from the bank's metadata is in
+  of the site, to star, try (Use as light / dark) and copy the starred. Round 7b: the user disliked, in many schemes,
+  how a question card's picture (behind the question) sits with its bottom section (Browse and My questions), and was
+  unsure of Practice's mode cards; options (on the root as `data-o-<axis>`, rules at the end of `themes.css`) give the
+  theme colour for each: behind the question, the bottom section, the card's edge, the mode cards at rest and chosen. What the designs need from the bank's metadata is in
   `docs/metadata_needed.md`. The pages not yet designed are placeholders.
 - **No variants** (the user, 2026-10-14): the site has no families of near-identical questions (no grouping, versions
   filter or "other versions"); `families.json` and the index's `family` can go from the export when the site is built.

@@ -1,7 +1,177 @@
 {
- "title": "Colours, round 7",
- "note": "18 light and 18 dark schemes, every one drawn on the Colours page (Colours in the bar at the top). Star the ones you like there and Use one to make it the site's; or pick here. The theme menu (the palette in the navigation bar) says whether the site shows the light scheme, the dark one, or follows the device.",
+ "title": "Colours, round 7b",
+ "note": "Round 7b: the colours of a question's card (Browse and My questions) and of Practice's mode cards. Each first choice is how it is now; every choice works in every scheme, so pick a scheme below (or on the Colours page) and try them. Then the light and dark schemes: 18 of each, also drawn on the Colours page (Colours in the bar at the top), where you can star them.",
  "axes": [
+  {
+   "id": "cardpic",
+   "name": "A question card: behind the question",
+   "hint": "Browse's cards and My questions. The colour around the question's white sheet.",
+   "choices": [
+    {
+     "id": "desk",
+     "name": "A shade of the page",
+     "desc": "The page with a little ink in it (as now)"
+    },
+    {
+     "id": "tint",
+     "name": "The panel colour",
+     "desc": "As the bottom section is now: one colour for the whole card"
+    },
+    {
+     "id": "deep",
+     "name": "A deeper panel colour",
+     "desc": "The panel colour a step towards the ink"
+    },
+    {
+     "id": "page",
+     "name": "The page colour",
+     "desc": "As the page around the cards"
+    },
+    {
+     "id": "surface",
+     "name": "The surface colour",
+     "desc": "White in most light schemes, a step up from the page in dark ones"
+    },
+    {
+     "id": "accent",
+     "name": "A hint of the accent",
+     "desc": "The panel colour with a little of the scheme's accent"
+    },
+    {
+     "id": "paper",
+     "name": "The question's white",
+     "desc": "The whole picture is paper, with no frame round the sheet"
+    }
+   ]
+  },
+  {
+   "id": "cardfoot",
+   "name": "A question card: the bottom section",
+   "hint": "Where its reference, unit, topic and Add are.",
+   "choices": [
+    {
+     "id": "tint",
+     "name": "The panel colour",
+     "desc": "As now"
+    },
+    {
+     "id": "deep",
+     "name": "A deeper panel colour",
+     "desc": "The panel colour a step towards the ink"
+    },
+    {
+     "id": "surface",
+     "name": "The surface colour",
+     "desc": "White in most light schemes, a step up from the page in dark ones"
+    },
+    {
+     "id": "page",
+     "name": "The page colour",
+     "desc": "Best with an edge (below): in many schemes it is the page's own colour"
+    },
+    {
+     "id": "desk",
+     "name": "A shade of the page",
+     "desc": "As behind the question is now"
+    },
+    {
+     "id": "accent",
+     "name": "A hint of the accent",
+     "desc": "The panel colour with a little of the scheme's accent"
+    }
+   ]
+  },
+  {
+   "id": "cardedge",
+   "name": "A question card: its edge",
+   "hint": "",
+   "choices": [
+    {
+     "id": "none",
+     "name": "None",
+     "desc": "As now"
+    },
+    {
+     "id": "line",
+     "name": "A thin line",
+     "desc": "Round the whole card"
+    },
+    {
+     "id": "shadow",
+     "name": "A soft shadow",
+     "desc": "The card lifts off the page"
+    },
+    {
+     "id": "split",
+     "name": "A line under the picture",
+     "desc": "Between the question and the bottom section"
+    }
+   ]
+  },
+  {
+   "id": "moderest",
+   "name": "Practice's mode cards",
+   "hint": "The two large buttons where you choose how to practise.",
+   "choices": [
+    {
+     "id": "outline",
+     "name": "Outlined, on the surface",
+     "desc": "As now"
+    },
+    {
+     "id": "tint",
+     "name": "The panel colour",
+     "desc": "No outline"
+    },
+    {
+     "id": "tintline",
+     "name": "The panel colour, outlined",
+     "desc": "A thin line round each"
+    },
+    {
+     "id": "page",
+     "name": "Outlined, on the page",
+     "desc": "No fill of their own"
+    },
+    {
+     "id": "raised",
+     "name": "Raised",
+     "desc": "The surface with a soft shadow, no outline"
+    }
+   ]
+  },
+  {
+   "id": "modeon",
+   "name": "Practice's mode cards: the one chosen",
+   "hint": "",
+   "choices": [
+    {
+     "id": "ring",
+     "name": "An accent outline",
+     "desc": "As now"
+    },
+    {
+     "id": "ringfill",
+     "name": "An accent outline and a hint of accent inside",
+     "desc": ""
+    },
+    {
+     "id": "fill",
+     "name": "A hint of accent inside",
+     "desc": "No outline"
+    },
+    {
+     "id": "solid",
+     "name": "Solid accent",
+     "desc": "The accent, with its own text colour (as the main button)"
+    },
+    {
+     "id": "ink",
+     "name": "An ink outline",
+     "desc": "The text colour, not the accent"
+    }
+   ]
+  },
   {
    "id": "light",
    "name": "The light scheme",

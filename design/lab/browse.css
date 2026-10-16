@@ -91,8 +91,8 @@
 
 /* ---------- the results ---------- */
 .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--card-min), 1fr)); gap: var(--gap); }
-.card { position: relative; display: flex; flex-direction: column; min-width: 0; overflow: hidden; background: var(--tint); border-radius: var(--r-panel); }
-.card-thumb { position: relative; display: block; width: 100%; height: var(--thumb-h); padding: 0; border: 0; overflow: hidden; background: var(--desk); cursor: pointer; text-align: left; }
+.card { position: relative; display: flex; flex-direction: column; min-width: 0; overflow: hidden; background: var(--card-foot, var(--tint)); border-radius: var(--r-panel); }
+.card-thumb { position: relative; display: block; width: 100%; height: var(--thumb-h); padding: 0; border: 0; overflow: hidden; background: var(--card-pic, var(--desk)); cursor: pointer; text-align: left; }
 .thumb-box { height: 100%; padding: 10px 10px 0; }
 .thumb-box .sheet { border-radius: var(--r-sheet) var(--r-sheet) 0 0; box-shadow: 0 0 0 1px rgba(16, 18, 22, .06); }
 .thumb-box[data-whole] { display: flex; justify-content: center; align-items: flex-start; padding: 8px; }
