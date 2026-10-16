@@ -97,7 +97,17 @@ body.bd-dragging, body.bd-dragging * { cursor: grabbing !important; }
 .bd-brkmark { position: absolute; left: 30px; right: 30px; height: 0; border-top: 1px dashed #2f6fed; pointer-events: none; }
 .bd-brkmark span { position: absolute; left: 50%; top: -6px; transform: translateX(-50%); padding: 0 6px; background: #fff; color: #2f6fed; font: 500 8px/12px var(--font); }
 .bd-sheetimg { display: block; width: 100%; height: 100%; object-fit: contain; }
-/* covers and the answer grid: placeholders */
+/* a cover: it opens the cover editor, so on hover (or focus) the page lights up with a pencil in its centre; on touch
+   screens the pencil is always there */
+.bd-page[data-kind="cover"] { cursor: pointer; isolation: isolate; }   /* (its highlight stays under the floating tools) */
+.bd-page[data-kind="cover"]::after { content: ""; position: absolute; inset: 0; z-index: 8; pointer-events: none; opacity: 0; transition: opacity .12s;
+                                     background: color-mix(in srgb, var(--accent) 7%, transparent); box-shadow: inset 0 0 0 2.5px var(--accent); }
+.bd-coveredit { position: absolute; left: 50%; top: 50%; z-index: 9; display: grid; place-items: center; width: 76px; height: 76px; margin: -38px 0 0 -38px;
+                border-radius: 50%; background: var(--accent); color: var(--on-accent); box-shadow: var(--shadow-pop); pointer-events: none;
+                opacity: 0; transform: scale(.85); transition: opacity .12s, transform .12s; --icon: 34px; }
+.bd-page[data-kind="cover"]:is(:hover, :focus-visible) { outline: none; }
+.bd-page[data-kind="cover"]:is(:hover, :focus-visible)::after, .bd-page[data-kind="cover"]:is(:hover, :focus-visible) .bd-coveredit { opacity: 1; transform: none; }
+@media (hover: none) { .bd-coveredit { opacity: .9; transform: none; } }
 
 /* a question's tools, and a part's answer space with its handle and buttons */
 .bd-qtools, .bd-stools { position: absolute; }

@@ -46,22 +46,32 @@
 .cv-fld:hover > .cv-box, .cv-fld:hover .cv-cells { outline: 1.5px dashed #c53030; outline-offset: 2px; }
 .cv-addf { position: absolute; right: -32px; bottom: 6px; display: grid; place-items: center; width: 22px; height: 22px; padding: 0; border: 1px dashed #2f6fed;
            border-radius: 50%; background: #fff; color: #2f6fed; cursor: pointer; --icon: 13px; }      /* (in the margin, beside the boxes) */
-.cv-win { width: min(1340px, 100%); height: calc(100vh - 32px); max-height: none; }
-.cv-whead { display: flex; align-items: center; justify-content: space-between; }
-.cv-wbody { flex: 1; min-height: 0; display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 18px; }
-.cv-side { min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; padding-right: 4px; }
-.cv-sec { display: flex; flex-direction: column; gap: 2px; }
-.cv-sec .fgroup-title { margin-bottom: 4px; }
-.cv-newf { margin-top: 4px; }
+.cv-win { width: min(1640px, 100%); height: calc(100vh - 32px); height: calc(100dvh - 32px); max-height: none; gap: 12px; }
+.cv-whead { display: flex; align-items: center; gap: 18px; }
+.cv-hint { flex: 1; min-width: 0; font-size: .92em; line-height: 1.35; }
+.cv-sechead { display: flex; align-items: center; justify-content: space-between; }
+.cv-sechead .bd-link { display: inline-flex; align-items: center; gap: 3px; font-weight: 500; --icon: 13px; }
+.cv-wbody { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 18px; }
+.cv-side { min-height: 0; overflow: hidden; columns: 188px; column-gap: 22px; column-fill: auto; }   /* (columns down the window's height: cvSize) */
+.cv-side.cv-sidescroll { columns: auto; overflow-y: auto; }
+.cv-wbody.cv-under { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; }      /* (the list along the foot) */
+.cv-under .cv-covers { grid-row: 1; }
+.cv-under .cv-side { grid-row: 2; overflow: visible; column-fill: balance; }
+.cv-sec { margin-bottom: 14px; break-inside: avoid; }        /* (a section kept whole in a column where it fits in one) */
+.cv-sec .fgroup-title { margin-bottom: 4px; break-after: avoid; }
+.cv-side :is(.cv-row, .check, .cv-text, .cv-newf) { break-inside: avoid; }
+.cv-row + .cv-row { margin-top: 1px; }
+.cv-side .check { min-height: 24px; }
+.cv-newf { display: block; margin-top: 4px; }
+.cv-reset { margin-right: auto; }
 .cv-text { display: block; width: 100%; padding: 7px 10px; border: 1px solid transparent; border-radius: var(--r-input); background: var(--surface0); color: var(--text); font: inherit; resize: vertical; }
-.cv-ownbtn { align-self: flex-start; margin-top: 4px; }
 .cv-covers { min-height: 0; overflow: hidden; display: flex; justify-content: center; align-items: flex-start; gap: 18px; padding: 16px; border-radius: var(--r-panel); background: var(--mantle); }
 .cv-fig { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 8px; }
 .cv-fig figcaption { height: 20px; }
 .cv-fig figcaption { color: var(--subtext0); font-size: .92em; }
 .cv-ppage { box-shadow: var(--shadow-paper); filter: var(--paper-filter); }
 .cv-editlink { display: block; margin: -4px 0 6px 48px; }
-@media (max-width: 640px) { .cv-wbody { grid-template-columns: 1fr; } .cv-side { max-height: 30vh; } }
+@media (max-width: 640px) { .cv-wbody { grid-template-columns: 1fr; } .cv-side { max-height: 30vh; columns: auto; overflow-y: auto; } }
 /* dragging: a grip on the list's rows; details and paragraphs on the cover take hold anywhere; where it would go, marked */
 .cv-row { position: relative; display: flex; align-items: center; gap: 2px; border-radius: 6px; }
 .cv-row .check { flex: 1; min-width: 0; }

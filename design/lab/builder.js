@@ -246,6 +246,11 @@ function bdPage(pg, k, last, book) {
     if (pg.kind !== "cover") a4.insertAdjacentHTML("beforeend", `<i class="bd-edge ${n % 2 ? "left" : "right"}"></i>`);
     if ((pg.kind === "questions" && pg.written) || pg.kind === "extra") a4.insertAdjacentHTML("beforeend", `<div class="bd-margin"><b>MARKS</b><span>DO NOT WRITE IN THIS MARGIN</span></div>`);
   }
+  if (pg.kind === "cover") {                                // (a cover opens the cover editor: on hover it lights up with a pencil)
+    Object.assign(a4, { tabIndex: 0, title: "Edit the covers" });
+    a4.setAttribute("role", "button");
+    a4.insertAdjacentHTML("beforeend", `<span class="bd-coveredit" aria-hidden="true">${icon("edit")}</span>`);
+  }
   if (pg.kind !== "cover" && pg.kind !== "sheet") a4.appendChild(html(`<div class="bd-pnum">page ${String(n).padStart(2, "0")}</div>`));
   if (last && pg.kind !== "cover") a4.appendChild(html(`<div class="bd-notice">${esc(bdFormat().notice)}</div>`));   // (the booklet's end says it too)
   const ends = pg.kind === "questions" && pg.blocks.some(b => b.head === "end");

@@ -103,22 +103,20 @@ function cvSide() {
   const row = (key, inner, extra = "") => `<div class="cv-row" data-drag="${esc(key)}"><span class="cv-grip" title="Drag to move it">${icon("grip")}</span>${inner}${extra}</div>`;
   const parts = book => cvPartOrder(book).map(part => row(part, check("cv-part", `${book}|${part}`, cvOn(book, part), F.cover[book].find(p => p[0] === part)[1]))).join("");
   const title = b => b === "questions" ? "The question paper's cover" : books.length > 1 ? "The answer booklet's cover" : "On the cover";
-  return `<p class="hint">Click the words on a cover to change them: the title, the line beside the level, the date and time, a booklet's name. Drag a detail or a paragraph, on the cover or here, to move it.</p>
-    ${books.includes("answers") ? `<section class="cv-sec"><h3 class="fgroup-title">Details to fill in</h3><div data-zone="fields">
+  return `${books.includes("answers") ? `<section class="cv-sec"><h3 class="fgroup-title cv-sechead">Details to fill in${CV.adding ? "" : `<button class="bd-link" data-act="cv-newfield">${icon("plus")}Your own</button>`}</h3><div data-zone="fields">
       ${cvFieldOrder().map(k => row(k, check("cv-field", k, cvFieldOn(k), esc(cvFieldOf(k).label)), CV_FIELDS[k] ? "" : iconbtn("trash", "Delete this field", `data-act="cv-delfield" data-v="${esc(k)}"`, "cv-del"))).join("")}</div>
-      ${CV.adding ? `<label class="field cv-newf"><input data-cvnew placeholder="Its name, then Enter" aria-label="The new field's name"></label>` : `<button class="bd-link cv-ownbtn" data-act="cv-newfield">One of your own</button>`}</section>` : ""}
+      ${CV.adding ? `<label class="field cv-newf"><input data-cvnew placeholder="Its name, then Enter" aria-label="The new field's name"></label>` : ""}</section>` : ""}
     ${books.map(b => `<section class="cv-sec"><h3 class="fgroup-title">${title(b)}</h3>
       ${cvDef(b).answers ? check("cv-part", `${b}|official`, cvOn(b, "official"), "FOR OFFICIAL USE and Mark boxes") : ""}<div data-zone="parts:${b}">${parts(b)}</div></section>`).join("")}
-    <section class="cv-sec"><h3 class="fgroup-title">A note for the candidates</h3><textarea class="cv-text" data-cvnote rows="3" placeholder="Printed under the instructions on ${books.length > 1 ? "both covers" : "the cover"}">${esc(CV.words.note)}</textarea></section>
-    <button class="bd-link" data-act="cv-reset">Put the covers back as the exam's</button>`;
+    <section class="cv-sec"><h3 class="fgroup-title">A note for the candidates</h3><textarea class="cv-text" data-cvnote rows="2" placeholder="Printed under the instructions on ${books.length > 1 ? "both covers" : "the cover"}">${esc(CV.words.note)}</textarea></section>`;
 }
 function cvOpen() {
   CV.open = true;
   $(".cv-layer")?.remove();
   $("#app").insertAdjacentHTML("beforeend", `<div class="scrim-layer cv-layer" data-act="cv-scrim"><div class="dialog cv-win" role="dialog" aria-modal="true" aria-label="The covers">
-    <div class="cv-whead"><h2 class="dialog-title">The covers</h2>${iconbtn("x", "Close", 'data-act="cv-done"')}</div>
+    <div class="cv-whead"><h2 class="dialog-title">The covers</h2><p class="hint cv-hint">Click a cover's words (title, the line beside the level, date, time, a booklet's name) to change them; drag a detail or a paragraph, on a cover or in the list, to move it.</p>${iconbtn("x", "Close", 'data-act="cv-done"')}</div>
     <div class="cv-wbody"><aside class="cv-side"></aside><div class="cv-covers"></div></div>
-    <div class="dialog-actions">${btn("Done", "", { kind: "primary", attrs: 'data-act="cv-done"' })}</div></div></div>`);
+    <div class="dialog-actions"><button class="bd-link cv-reset" data-act="cv-reset">Put the covers back as the exam's</button>${btn("Done", "", { kind: "primary", attrs: 'data-act="cv-done"' })}</div></div></div>`);
   cvDraw();
 }
 function cvDraw() {                                        // (the window's covers and list, drawn again after a change)
@@ -133,12 +131,32 @@ function cvDraw() {                                        // (the window's cove
   box.scrollTop = y;
   $(".cv-newf input")?.focus();
 }
-function cvSize() {                                       // (the covers as large as the space lets them be, whole: no scrolling)
-  const box = $(".cv-covers");
+// Nothing in the window scrolls (on laptops, tablets either way up and desktops): the list sits beside the covers, in
+// as many columns as it needs to fit the height (the covers giving up width to them), or along the foot under them
+// (in columns across, the covers above), whichever lets the covers be larger. Past that (a small window) the list
+// scrolls beside them; on a phone it sits above the covers and scrolls.
+function cvSize() {
+  const box = $(".cv-covers"), side = $(".cv-side"), body = box?.parentElement;
   if (!box) return;
   const n = cvBooks().length, cs = getComputedStyle(box), padX = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight), padY = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
-  const caption = 30, z = Math.min(1, (box.clientWidth - padX - (n - 1) * 18) / (n * PAGE.w), (box.clientHeight - padY - caption) / PAGE.h);
-  for (const p of $$(".cv-ppage", box)) p.style.zoom = Math.max(.25, z);
+  const gaps = (n - 1) * 18, caption = 30;
+  const fit = (w, h) => Math.min(1, (w - padX - gaps) / (n * PAGE.w), (h - padY - caption) / PAGE.h);
+  const zoom = z => { for (const p of $$(".cv-ppage", box)) p.style.zoom = z; };
+  const beside = z => { zoom(z); box.style.width = `${Math.ceil(n * PAGE.w * z + gaps + padX)}px`; };
+  const over = () => side.scrollWidth > side.clientWidth + 1;
+  side.classList.remove("cv-sidescroll");
+  body.classList.remove("cv-under");
+  box.style.width = "";
+  if (matchMedia("(max-width: 640px)").matches) return zoom(Math.max(.25, fit(body.clientWidth, box.clientHeight)));
+  body.classList.add("cv-under");                          // (the list under the covers: how large they could be)
+  const under = fit(body.clientWidth, box.clientHeight);
+  body.classList.remove("cv-under");
+  let z = Math.max(.25, fit(body.clientWidth - 18 - 188, box.clientHeight));   // (beside them, the list a column at least)
+  beside(z);
+  while (over() && z > Math.max(.4, under)) beside(z = Math.max(.4, under, z - .02));
+  if (!over() && z >= under) return;
+  if (under >= .3) { box.style.width = ""; body.classList.add("cv-under"); return zoom(under); }
+  side.classList.add("cv-sidescroll");
 }
 addEventListener("resize", () => { if (CV.open) { cvSize(); cvFit(); } });
 function cvClose() { CV.open = false; CV.adding = false; $(".cv-layer")?.remove(); bdRedraw(); }
@@ -169,9 +187,16 @@ document.addEventListener("pointermove", ev => {
   d.item.classList.add("cv-lifted");
   for (const el of $$(".cv-dropbefore, .cv-dropafter")) el.classList.remove("cv-dropbefore", "cv-dropafter");
   const zone = d.item.parentElement.closest("[data-zone]"), items = [...zone.querySelectorAll(":scope > [data-drag], :scope > * > [data-drag]")].filter(el => el !== d.item && el.parentElement.closest("[data-zone]") === zone);
-  const ahead = items.find(el => { const r = el.getBoundingClientRect(); return ev.clientY < r.top || (ev.clientY <= r.bottom && ev.clientX < r.left + r.width / 2); });
-  d.before = ahead ? ahead.dataset.drag : null;
-  if (ahead) ahead.classList.add("cv-dropbefore"); else items[items.length - 1]?.classList.add("cv-dropafter");
+  let near = null, best = Infinity;                        // (the item nearest the pointer: the list may run in columns)
+  for (const el of items) {
+    const r = el.getBoundingClientRect(), dx = Math.max(r.left - ev.clientX, 0, ev.clientX - r.right), dy = Math.max(r.top - ev.clientY, 0, ev.clientY - r.bottom);
+    if (dx * dx + dy * dy < best) { best = dx * dx + dy * dy; near = { el, r }; }
+  }
+  if (!near) return;
+  const { el, r } = near, across = zone.classList.contains("cv-fields") && ev.clientY >= r.top && ev.clientY <= r.bottom;   // (the cover's details run across)
+  const after = across ? ev.clientX > r.left + r.width / 2 : ev.clientY > r.top + r.height / 2;
+  d.before = after ? items[items.indexOf(el) + 1]?.dataset.drag ?? null : el.dataset.drag;
+  el.classList.add(after ? "cv-dropafter" : "cv-dropbefore");
 });
 document.addEventListener("pointerup", () => {
   const d = cvDragging;
@@ -182,7 +207,8 @@ document.addEventListener("pointerup", () => {
   const order = (fields ? cvFieldOrder() : cvPartOrder(book)).filter(k => k !== d.key);
   order.splice(d.before == null ? order.length : order.indexOf(d.before), 0, d.key);
   if (fields) CV.fieldOrder = order; else CV.partOrder = { ...CV.partOrder, [book]: order };
-  cvSuppress = true;                                       // (the click a drag ends with does not tick its box)
+  cvSuppress = true;                                       // (the click a drag may end with does not tick its box;
+  setTimeout(() => { cvSuppress = false; });               // one comes straight after, or not at all)
   cvDraw(); cvRefresh();
 });
 let cvSuppress = false;
@@ -200,7 +226,10 @@ document.addEventListener("input", ev => {
   cvRefresh(cover);
 });
 document.addEventListener("keydown", ev => {
-  if (!CV.open) return;
+  if (!CV.open) {                                          // (a cover in the booklets, focused: Enter or Space opens the editor)
+    if ((ev.key === "Enter" || ev.key === " ") && ev.target.matches?.(".bd-page[data-kind='cover']")) { ev.preventDefault(); cvOpen(); }
+    return;
+  }
   if (ev.key === "Escape" && !$(".pop-layer")) { ev.stopPropagation(); return cvClose(); }
   const f = ev.target.closest?.(".cv-win [data-cv]");
   if (f && ev.key === "Enter" && !f.classList.contains("cv-multi")) { ev.preventDefault(); f.blur(); }
