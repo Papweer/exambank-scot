@@ -155,7 +155,9 @@ the converted dataset. This is where to find what that work needs.
   panels as Mantle) and the rest is worked out as Catppuccin's: Mantle and Crust a step and two below the page (a dark
   page's Mantle at least as visible as Mocha's), the rest the text in the page at Mocha's shares (dark) or Latte's
   (light), secondary text at 4.5:1 and faint at 3:1 on Mantle at least. Latte and Mocha head the lists. The Options
-  panel's palette editor changes the scheme on screen colour by colour (kept in the browser) and copies the palette; the
+  panel's palette editor changes the scheme on screen colour by colour (kept in the browser) and copies the palette; a
+  dark scheme can have its Mantle and Surface 0 swapped (a switch on its Colours card and in the editor; the user finds
+  many dark schemes better so, to be built in once chosen); the
   Colours page draws every scheme, to star and choose the site's defaults (still to do). What the designs need from the bank's metadata is in
   `docs/metadata_needed.md`. The pages not yet designed are placeholders.
 - **No variants** (the user, 2026-10-14): the site has no families of near-identical questions (no grouping, versions

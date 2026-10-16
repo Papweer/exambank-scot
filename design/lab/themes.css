@@ -33,5 +33,6 @@
 .th-name b { font-weight: 600; }
 .th-name span { color: var(--subtext0); font-size: .88em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .th-starbtn[aria-pressed="true"] { color: var(--warn); }
+.th-swapbtn[aria-pressed="true"] { color: var(--accent); background: var(--surface0); }
 .th-chosen { display: inline-flex; align-items: center; gap: 4px; color: var(--ok); font-size: .9em; font-weight: 600; white-space: nowrap; --icon: 14px; }
 

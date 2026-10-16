@@ -78,3 +78,5 @@
 .te-field output { width: 38px; text-align: right; color: #d9dade; font-variant-numeric: tabular-nums; }
 .te-none { min-height: 28px; padding: 0 10px; }
 .te-none[aria-pressed="true"] { border-color: #f2f2f4; color: #f2f2f4; }
+.te-swap { display: inline-flex; align-items: center; gap: 8px; width: 100%; margin-bottom: 10px; }
+.te-swap[aria-pressed="true"] { border-color: #f2f2f4; background: #2a2b31; color: #f2f2f4; }
