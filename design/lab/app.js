@@ -396,7 +396,7 @@ function dialog(title, body, actions = [["Close", "primary", null]]) {
 const choicesText = () => AXES.map(a => `${a.name}: ${a.choices.find(c => c.id === state.lab[a.id]).name}`).join("; ");
 function optsPanel() {
   $("#opts").innerHTML = `<div class="opts-drag" role="separator" aria-orientation="vertical" tabindex="0" aria-label="Drag to change the site's width" title="Drag to change the site's width"><i></i></div>
-    <div class="opts-head"><b>${esc(OPTIONS.title)}</b><button class="opts-x" data-act="opts" aria-label="Close options">${icon("x")}</button></div>
+    <div class="opts-head"><b>${esc(OPTIONS.title)}</b><span class="opts-gap"></span><button class="opts-dock" data-act="opts-dock">${state.optsDock === "bottom" ? "Dock at the right" : "Dock at the bottom"}</button><button class="opts-x" data-act="opts" aria-label="Close options">${icon("x")}</button></div>
     <div class="opts-widths"><span>Site width <b id="opts-w">–</b></span><span class="opts-gap"></span>${[["Phone", 390], ["Tablet", 820], ["Tablet wide", 1024], ["Laptop", 1280]].map(([l, w]) =>
       `<button data-act="opts-width" data-v="${w}" title="${w} px">${l}</button>`).join("")}</div>
     <div class="opts-body">
@@ -427,12 +427,28 @@ function applyOpts() {
 }
 
 // The panel's width: dragging its edge (or a set width) narrows the site beside it, so every layout can be tried on
-// one screen; on a narrow screen the panel covers the site instead.
-const OPTS_MIN = 280, SITE_MIN = 320;
+// one screen; on a narrow screen the panel covers the site instead. Docked at the bottom, it leaves the site its full
+// width, its top edge setting its height and its sections in columns.
+const OPTS_MIN = 280, SITE_MIN = 320, OPTS_HMIN = 160;
 function setOptsWidth(w) {
   state.optsW = Math.round(Math.max(OPTS_MIN, Math.min(innerWidth - SITE_MIN, w)));
   document.documentElement.style.setProperty("--opts-w", `${state.optsW}px`);
   try { localStorage.setItem(`${STORE}-w`, state.optsW); } catch {}
+}
+function setOptsHeight(h) {
+  state.optsH = Math.round(Math.max(OPTS_HMIN, Math.min(innerHeight - 200, h)));
+  document.documentElement.style.setProperty("--opts-h", `${state.optsH}px`);
+  try { localStorage.setItem(`${STORE}-h`, state.optsH); } catch {}
+}
+function dockOpts(where) {                                 // (right or bottom; kept in this browser)
+  state.optsDock = where;
+  try { localStorage.setItem(`${STORE}-dock`, where); } catch {}
+  document.body.classList.toggle("opts-bottom", where === "bottom");
+  try { setOptsHeight(+localStorage.getItem(`${STORE}-h`) || 320); } catch { setOptsHeight(320); }
+  const drag = $(".opts-drag"), dock = $(".opts-dock");
+  if (drag) { drag.setAttribute("aria-orientation", where === "bottom" ? "horizontal" : "vertical"); drag.title = drag.ariaLabel = where === "bottom" ? "Drag to change the panel's height" : "Drag to change the site's width"; }
+  if (dock) dock.textContent = where === "bottom" ? "Dock at the right" : "Dock at the bottom";
+  requestAnimationFrame(() => fit($("#main")));
 }
 function dragOpts(ev) {
   const handle = ev.target.closest(".opts-drag");
@@ -440,7 +456,7 @@ function dragOpts(ev) {
   ev.preventDefault();
   handle.setPointerCapture(ev.pointerId);
   document.body.classList.add("opts-dragging");
-  const move = e => setOptsWidth(innerWidth - e.clientX);
+  const move = e => state.optsDock === "bottom" ? setOptsHeight(innerHeight - e.clientY) : setOptsWidth(innerWidth - e.clientX);
   const up = () => { handle.removeEventListener("pointermove", move); document.body.classList.remove("opts-dragging"); fit($("#main")); };
   handle.addEventListener("pointermove", move);
   handle.addEventListener("pointerup", up, { once: true });
@@ -464,7 +480,7 @@ function route() {
   const h = location.hash.slice(1), dot = h.indexOf(".");
   const page = dot < 0 ? h : h.slice(0, dot), arg = dot < 0 ? null : h.slice(dot + 1);
   const changed = page !== state.page || arg !== state.arg;
-  state.page = page || "colours"; state.arg = arg;
+  state.page = page || "build"; state.arg = arg;
   if (changed && page !== "question") state.tab = "question";
   render();
   if (changed) window.scrollTo(0, 0);
@@ -518,6 +534,7 @@ document.addEventListener("click", ev => {
   switch (d.act) {
     case "opts": return toggleOpts();
     case "opts-width": return setOptsWidth(innerWidth - +d.v);
+    case "opts-dock": return dockOpts(state.optsDock === "bottom" ? "right" : "bottom");
     case "opt": state.lab[d.axis] = d.v; return applyOpts();
     case "preset": state.lab = { ...PRESETS.find(x => x.id === d.v).values }; return applyOpts();
     case "copy-opts": {
@@ -562,24 +579,29 @@ async function start() {
     if (saved) for (const a of AXES) if (a.choices.some(c => c.id === saved[a.id])) state.lab[a.id] = saved[a.id];
   } catch {}
   applyTheme();
-  $("#proto").innerHTML = `<span class="proto-title">The site's schemes in the theme menu · Browse, Practice, the paper builder and My library decided</span><span class="proto-mode" id="proto-mode"></span><span class="proto-gap"></span>
+  $("#proto").innerHTML = `<span class="proto-title">Cover editor, step 1 · Browse, Practice, the paper builder and My library decided</span><span class="proto-mode" id="proto-mode"></span><span class="proto-gap"></span>
     <button class="proto-btn proto-opts" data-act="opts" aria-pressed="false">${icon("sliders")}Options</button>
     <button class="proto-btn" data-go="colours">${icon("palette")}Colours</button>
     <button class="proto-btn proto-kit" data-act="kit" aria-pressed="false">Kit</button>
     <button class="proto-btn" data-act="theme">${icon("moon")}Light / dark</button>`;
   try { setOptsWidth(+localStorage.getItem(`${STORE}-w`) || 340); } catch { setOptsWidth(340); }
+  try { state.optsDock = localStorage.getItem(`${STORE}-dock`) === "bottom" ? "bottom" : "right"; } catch { state.optsDock = "right"; }
   shell();
   state.mode = MODES.find(([min]) => $("#app").clientWidth >= min)[1];
   navbar();
   optsPanel();
+  dockOpts(state.optsDock);
   toggleOpts(innerWidth >= 1100);
   $("#opts").addEventListener("pointerdown", dragOpts);
   $("#opts").addEventListener("keydown", ev => {
-    if (!ev.target.closest(".opts-drag") || !["ArrowLeft", "ArrowRight"].includes(ev.key)) return;
+    if (!ev.target.closest(".opts-drag")) return;
+    const bottom = state.optsDock === "bottom", keys = bottom ? ["ArrowUp", "ArrowDown"] : ["ArrowLeft", "ArrowRight"];
+    if (!keys.includes(ev.key)) return;
     ev.preventDefault();
-    setOptsWidth(state.optsW + (ev.key === "ArrowLeft" ? 20 : -20));
+    if (bottom) setOptsHeight(state.optsH + (ev.key === "ArrowUp" ? 20 : -20));
+    else setOptsWidth(state.optsW + (ev.key === "ArrowLeft" ? 20 : -20));
   });
-  addEventListener("resize", () => setOptsWidth(state.optsW));
+  addEventListener("resize", () => { setOptsWidth(state.optsW); setOptsHeight(state.optsH); });
   addEventListener("scroll", () => { if ($(".pop-layer:not(.as-sheet, .as-screen)")) closePop(); }, { passive: true });
   addEventListener("hashchange", () => { closePop(); route(); });
   route();

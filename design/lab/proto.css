@@ -80,3 +80,18 @@
 .te-none[aria-pressed="true"] { border-color: #f2f2f4; color: #f2f2f4; }
 .te-swap { display: inline-flex; align-items: center; gap: 8px; width: 100%; margin-bottom: 10px; }
 .te-swap[aria-pressed="true"] { border-color: #f2f2f4; background: #2a2b31; color: #f2f2f4; }
+/* docked at the bottom: the site keeps its full width, the panel's top edge sets its height, its sections in columns */
+.opts-dock { min-height: 30px; padding: 0 10px; border: 1px solid #3a3c44; border-radius: 6px; background: transparent; color: #d9dade; font: inherit; font-size: 12px; cursor: pointer; white-space: nowrap; }
+.opts-dock:hover { border-color: #5b5e69; }
+.opts-head .opts-gap { flex: 1; }
+body.opts-bottom .opts { top: auto; left: 0; width: auto; height: var(--opts-h, 320px); box-shadow: 0 -8px 30px rgba(0, 0, 0, .25); }
+body.opts-bottom .opts-drag { left: 0; right: 0; top: -6px; bottom: auto; width: auto; height: 12px; cursor: row-resize; }
+body.opts-bottom .opts-drag i, body.opts-bottom .opts-drag:hover i, body.opts-bottom.opts-dragging .opts-drag i { width: 44px; height: 4px; }
+body.opts-bottom .opts-drag:hover i, body.opts-bottom.opts-dragging .opts-drag i { width: 72px; }
+body.opts-bottom.opts-dragging, body.opts-bottom.opts-dragging * { cursor: row-resize !important; }
+body.opts-bottom .opts-widths { display: none; }
+body.opts-bottom .opts-body { columns: 330px; column-gap: 28px; column-rule: 1px solid #2c2e34; }
+body.opts-bottom .opts-body > section { break-inside: avoid; }
+body.opts-bottom .opts-body > section.te { break-inside: auto; }
+body.opts-open.opts-bottom { padding-right: 0; padding-bottom: var(--opts-h, 320px); --opts-space: 0px; --bottom-h: var(--opts-h, 320px); }
+@media (max-width: 899px) { body.opts-bottom .opts { width: auto; } }
