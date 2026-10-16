@@ -150,7 +150,9 @@ the converted dataset. This is where to find what that work needs.
   theme colour for each: behind the question, the bottom section, the card's edge, the mode cards at rest and chosen
   (the course picker's level cards follow them, at the user's request, so the two stay alike);
   and, with the card picture's choices, behind a question everywhere else (the `.desk`: the question's window and page,
-  Practice and its marking, the large previews, the sheets panel, the builder's row preview; not the builder's pages). What the designs need from the bank's metadata is in
+  Practice and its marking, the large previews, the sheets panel, the builder's row preview; not the builder's pages);
+  and every pop-up's background (`.pop`: the course picker, the My library, theme and settings menus, every ⋯ menu,
+  all alike; windows unchanged), the course picker's area boxes a step from it. What the designs need from the bank's metadata is in
   `docs/metadata_needed.md`. The pages not yet designed are placeholders.
 - **No variants** (the user, 2026-10-14): the site has no families of near-identical questions (no grouping, versions
   filter or "other versions"); `families.json` and the index's `family` can go from the export when the site is built.

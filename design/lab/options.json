@@ -1,6 +1,6 @@
 {
  "title": "Colours, round 7b",
- "note": "Round 7b: the colours of a question's card (Browse and My questions), behind a question everywhere else, and of Practice's mode cards and the course picker's level cards. Each first choice is how it is now; every choice works in every scheme, so pick a scheme below (or on the Colours page) and try them. Then the light and dark schemes: 18 of each, also drawn on the Colours page (Colours in the bar at the top), where you can star them.",
+ "note": "Round 7b: the colours of a question's card (Browse and My questions), behind a question everywhere else, of Practice's mode cards and the course picker's level cards, and of the pop-ups. Each first choice is how it is now; every choice works in every scheme, so pick a scheme below (or on the Colours page) and try them. Then the light and dark schemes: 18 of each, also drawn on the Colours page (Colours in the bar at the top), where you can star them.",
  "axes": [
   {
    "id": "cardpic",
@@ -216,6 +216,43 @@
      "id": "ink",
      "name": "An ink outline",
      "desc": "The text colour, not the accent"
+    }
+   ]
+  },
+  {
+   "id": "popbg",
+   "name": "Pop-ups: their background",
+   "hint": "The course picker, the My library menu, the theme and settings menus and every ⋯ menu, all alike. Windows (Share, Export, a question opened from Browse) stay as they are.",
+   "choices": [
+    {
+     "id": "surface",
+     "name": "The surface colour",
+     "desc": "As now: white in most light schemes"
+    },
+    {
+     "id": "page",
+     "name": "The page colour",
+     "desc": "As the page; darker than now in dark schemes, and in light ones with an off-white page"
+    },
+    {
+     "id": "tint",
+     "name": "The panel colour",
+     "desc": "Darker than now in light schemes; the course picker's area boxes go lighter, between it and white"
+    },
+    {
+     "id": "deep",
+     "name": "A deeper panel colour",
+     "desc": "The panel colour a step towards the ink: darker still in light schemes; the area boxes keep the panel colour"
+    },
+    {
+     "id": "desk",
+     "name": "A shade of the page",
+     "desc": "As behind a question now: a neutral grey in light schemes"
+    },
+    {
+     "id": "accent",
+     "name": "A hint of the accent",
+     "desc": "The surface with a little of the scheme's accent"
     }
    ]
   },

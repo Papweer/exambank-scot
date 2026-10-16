@@ -38,8 +38,9 @@
 /* Round 7b's options (on the root as data-o-<axis>): the colours of a question's card (Browse, My questions), behind
    the question and in the bottom section, the card's edge; behind a question everywhere else it is drawn (a desk: the
    question's window and page, Practice and its marking, the large previews, the sheets panel, the builder's row
-   preview; not the builder's pages); Practice's mode cards and the course picker's level cards, at rest and chosen.
-   Each axis's first choice is how it was. */
+   preview; not the builder's pages); Practice's mode cards and the course picker's level cards, at rest and chosen;
+   every pop-up's background (with the course picker's area boxes a step from it). Each axis's first choice is how it
+   was. */
 [data-o-cardpic="tint"] :is(.card-thumb, .lb-thumb) { --card-pic: var(--tint); }
 [data-o-cardpic="deep"] :is(.card-thumb, .lb-thumb) { --card-pic: color-mix(in srgb, var(--ink) 5%, var(--tint)); }
 [data-o-cardpic="page"] :is(.card-thumb, .lb-thumb) { --card-pic: var(--page); }
@@ -82,3 +83,8 @@
 [data-o-modeon="solid"] :is(.pr-modecard[aria-checked="true"], .cp-card[aria-selected="true"]) :is(span, small, .icon) { color: color-mix(in srgb, var(--on-primary) 88%, var(--primary)); }
 [data-o-modeon="ink"] :is(.pr-modecard[aria-checked="true"], .cp-card[aria-selected="true"]) { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
 [data-o-modeon="ink"] :is(.pr-modecard[aria-checked="true"], .cp-card[aria-selected="true"]) .icon { color: var(--ink); }
+[data-o-popbg="page"] .pop { --pop-bg: var(--page); }
+[data-o-popbg="tint"] .pop { --pop-bg: var(--tint); --pop-box: color-mix(in srgb, var(--surface) 50%, var(--tint)); }
+[data-o-popbg="deep"] .pop { --pop-bg: color-mix(in srgb, var(--ink) 5%, var(--tint)); }
+[data-o-popbg="desk"] .pop { --pop-bg: var(--desk); --pop-box: color-mix(in srgb, var(--surface) 50%, var(--desk)); }
+[data-o-popbg="accent"] .pop { --pop-bg: color-mix(in srgb, var(--primary) 7%, var(--surface)); --pop-box: color-mix(in srgb, var(--primary) 9%, var(--tint)); }
