@@ -116,7 +116,7 @@ function cvOpen() {
   $("#app").insertAdjacentHTML("beforeend", `<div class="scrim-layer cv-layer" data-act="cv-scrim"><div class="dialog cv-win" role="dialog" aria-modal="true" aria-label="The covers">
     <div class="cv-whead"><h2 class="dialog-title">The covers</h2><p class="hint cv-hint">Click a cover's words (title, the line beside the level, date, time, a booklet's name) to change them; drag a detail or a paragraph, on a cover or in the list, to move it.</p>${iconbtn("x", "Close", 'data-act="cv-done"')}</div>
     <div class="cv-wbody"><aside class="cv-side"></aside><div class="cv-covers"></div></div>
-    <div class="dialog-actions"><button class="bd-link cv-reset" data-act="cv-reset">Put the covers back as the exam's</button>${btn("Done", "", { kind: "primary", attrs: 'data-act="cv-done"' })}</div></div></div>`);
+    <div class="dialog-actions">${btn("Reset to Exam", "undo", { attrs: 'data-act="cv-reset"' })}${btn("Done", "", { kind: "primary", attrs: 'data-act="cv-done"' })}</div></div></div>`);
   cvDraw();
 }
 function cvDraw() {                                        // (the window's covers and list, drawn again after a change)
@@ -170,47 +170,101 @@ function cvTurn(key, on) {                                 // (a detail on or of
   cvDraw(); cvRefresh();
 }
 
-// ---------- dragging a detail or a paragraph (on a cover or in the list) to a new place in its order ----------
+// ---------- dragging a detail or a paragraph (on a cover or in the list) to a new place in its order: it follows the
+// pointer and the rest slide to where they would be if it were let go, on the cover and in the list at once; letting
+// go keeps it there, Escape puts it back ----------
 let cvDragging = null;
+const cvZoomOf = el => parseFloat(el.closest(".cv-ppage")?.style.zoom) || 1;      // (the covers in the window are zoomed)
+const cvItems = zone => [...zone.children].filter(el => el.dataset.drag != null);
+const cvZones = name => $$(`.cv-win [data-zone="${name}"]`);                       // (an order's places: the list's and a cover's)
+const cvOrderOf = name => name === "fields" ? cvFieldOrder() : cvPartOrder(name.split(":")[1]);
+function cvSetOrder(name, order) { if (name === "fields") CV.fieldOrder = order; else CV.partOrder = { ...CV.partOrder, [name.split(":")[1]]: order }; }
+function cvFlip(name, order) {                             // (every place of an order put in it, each item sliding from where it was; -> where each now sits)
+  const zones = cvZones(name), cover = zones.find(z => z.classList.contains("cv-fields"));
+  const els = [...zones.flatMap(cvItems), ...(cover ? cvItems(cover.parentElement).filter(el => el !== cover) : [])].filter(el => el !== cvDragging?.item);
+  const first = new Map(els.map(el => [el, el.getBoundingClientRect()]));
+  for (const el of els) Object.assign(el.style, { transition: "none", transform: "" });
+  for (const zone of zones) {
+    const items = cvItems(zone), anchor = items[items.length - 1]?.nextSibling ?? null;
+    items.sort((a, b) => order.indexOf(a.dataset.drag) - order.indexOf(b.dataset.drag)).forEach(el => zone.insertBefore(el, anchor));
+  }
+  cvFit();                                                 // (a cover tightened or loosened as it would be, sliding too)
+  const last = new Map(els.map(el => [el, el.getBoundingClientRect()]));
+  const moved = els.filter(el => { const a = first.get(el), b = last.get(el), z = cvZoomOf(el), dx = (a.left - b.left) / z, dy = (a.top - b.top) / z;
+    if (Math.abs(dx) < .5 && Math.abs(dy) < .5) return false;
+    el.style.transform = `translate(${dx}px, ${dy}px)`;
+    return true; });
+  if (moved.length) {
+    void document.body.offsetWidth;
+    for (const el of moved) Object.assign(el.style, { transition: "transform .18s cubic-bezier(.2, .7, .3, 1)", transform: "" });
+  }
+  return last;
+}
+function cvDragStart() {
+  const d = cvDragging;
+  d.on = true;
+  d.zoneEl = d.item.parentElement;
+  d.z = cvZoomOf(d.item);
+  d.from = [...cvOrderOf(d.zone)];
+  d.r0 = d.item.getBoundingClientRect();
+  d.item.classList.add("cv-dragged");
+  for (const el of $$(`.cv-win [data-drag="${CSS.escape(d.key)}"]`)) if (el !== d.item && cvZones(d.zone).includes(el.parentElement)) el.classList.add("cv-twin");
+  document.body.classList.add("cv-dragbody");
+  cvDragMeasure();
+}
+function cvDragMeasure(last = new Map()) {                 // (where everything sits now, the dragged item at its place; not where they are sliding)
+  const d = cvDragging;
+  d.item.style.transform = "";
+  d.rest = cvItems(d.zoneEl).filter(el => el !== d.item).map(el => ({ el, r: last.get(el) || el.getBoundingClientRect() }));
+  d.at = d.item.getBoundingClientRect();
+}
+function cvDragFollow(x, y) {                              // (the dragged item under the pointer, wherever its place now is)
+  const d = cvDragging;
+  d.item.style.transform = `translate(${(x - d.x - (d.at.left - d.r0.left)) / d.z}px, ${(y - d.y - (d.at.top - d.r0.top)) / d.z}px)`;
+}
+function cvDragMove(x, y) {
+  const d = cvDragging;
+  let near = null, best = Infinity;                        // (the item nearest the pointer, where it sits: the list may run in columns;
+  for (const it of [{ el: d.item, r: d.at }, ...d.rest]) {  //  nearest the dragged item's own place, it stays: no flicking back and forth)
+    const { r } = it, dx = Math.max(r.left - x, 0, x - r.right), dy = Math.max(r.top - y, 0, y - r.bottom);
+    if (dx * dx + dy * dy < best) { best = dx * dx + dy * dy; near = it; }
+  }
+  if (near && near.el !== d.item) {
+    const { el, r } = near, across = d.zoneEl.classList.contains("cv-fields") && y >= r.top && y <= r.bottom;   // (the cover's details run across)
+    const after = across ? x > r.left + r.width / 2 : y > r.top + r.height / 2;
+    const order = cvOrderOf(d.zone).filter(k => k !== d.key);
+    order.splice(order.indexOf(el.dataset.drag) + (after ? 1 : 0), 0, d.key);
+    if (order.join("\n") !== cvOrderOf(d.zone).join("\n")) { cvSetOrder(d.zone, order); cvDragMeasure(cvFlip(d.zone, order)); }
+  }
+  cvDragFollow(x, y);
+}
+function cvDragEnd(keep) {
+  const d = cvDragging;
+  cvDragging = null;
+  if (!d?.on) return;
+  document.body.classList.remove("cv-dragbody");
+  cvSuppress = true;                                       // (the click a drag may end with does not tick its box;
+  setTimeout(() => { cvSuppress = false; });               // one comes straight after, or not at all)
+  d.item.classList.remove("cv-dragged");
+  if (keep) Object.assign(d.item.style, { transition: "transform .18s cubic-bezier(.2, .7, .3, 1)", transform: "" });   // (it settles into its place)
+  else { cvSetOrder(d.zone, d.from); cvFlip(d.zone, d.from); }              // (all of it back, the dragged item too)
+  setTimeout(() => { if (!cvDragging && CV.open) { cvDraw(); cvRefresh(); } }, 200);
+}
 document.addEventListener("pointerdown", ev => {
   const item = ev.target.closest(".cv-win [data-drag]");
-  if (!item || ev.button || (ev.target.closest("button, input, [contenteditable], .cv-fx") && !ev.target.closest(".cv-grip"))) return;
+  if (!item || ev.button || cvDragging || (ev.target.closest("button, input, [contenteditable], .cv-fx") && !ev.target.closest(".cv-grip"))) return;
   if (item.classList.contains("cv-row") && !ev.target.closest(".cv-grip, .check-label")) return;
-  cvDragging = { item, key: item.dataset.drag, zone: item.parentElement.closest("[data-zone]").dataset.zone, x: ev.clientX, y: ev.clientY, moved: false, before: undefined };
+  cvDragging = { item, key: item.dataset.drag, zone: item.parentElement.closest("[data-zone]").dataset.zone, x: ev.clientX, y: ev.clientY, pid: ev.pointerId, on: false };
 });
 document.addEventListener("pointermove", ev => {
   const d = cvDragging;
-  if (!d) return;
-  if (!d.moved && Math.hypot(ev.clientX - d.x, ev.clientY - d.y) < 4) return;
-  d.moved = true;
+  if (!d || ev.pointerId !== d.pid) return;
+  if (!d.on) { if (Math.hypot(ev.clientX - d.x, ev.clientY - d.y) < 4) return; cvDragStart(); }
   ev.preventDefault();
-  d.item.classList.add("cv-lifted");
-  for (const el of $$(".cv-dropbefore, .cv-dropafter")) el.classList.remove("cv-dropbefore", "cv-dropafter");
-  const zone = d.item.parentElement.closest("[data-zone]"), items = [...zone.querySelectorAll(":scope > [data-drag], :scope > * > [data-drag]")].filter(el => el !== d.item && el.parentElement.closest("[data-zone]") === zone);
-  let near = null, best = Infinity;                        // (the item nearest the pointer: the list may run in columns)
-  for (const el of items) {
-    const r = el.getBoundingClientRect(), dx = Math.max(r.left - ev.clientX, 0, ev.clientX - r.right), dy = Math.max(r.top - ev.clientY, 0, ev.clientY - r.bottom);
-    if (dx * dx + dy * dy < best) { best = dx * dx + dy * dy; near = { el, r }; }
-  }
-  if (!near) return;
-  const { el, r } = near, across = zone.classList.contains("cv-fields") && ev.clientY >= r.top && ev.clientY <= r.bottom;   // (the cover's details run across)
-  const after = across ? ev.clientX > r.left + r.width / 2 : ev.clientY > r.top + r.height / 2;
-  d.before = after ? items[items.indexOf(el) + 1]?.dataset.drag ?? null : el.dataset.drag;
-  el.classList.add(after ? "cv-dropafter" : "cv-dropbefore");
+  cvDragMove(ev.clientX, ev.clientY);
 });
-document.addEventListener("pointerup", () => {
-  const d = cvDragging;
-  cvDragging = null;
-  if (!d?.moved) return;
-  d.item.classList.remove("cv-lifted");
-  const fields = d.zone === "fields", book = d.zone.split(":")[1];
-  const order = (fields ? cvFieldOrder() : cvPartOrder(book)).filter(k => k !== d.key);
-  order.splice(d.before == null ? order.length : order.indexOf(d.before), 0, d.key);
-  if (fields) CV.fieldOrder = order; else CV.partOrder = { ...CV.partOrder, [book]: order };
-  cvSuppress = true;                                       // (the click a drag may end with does not tick its box;
-  setTimeout(() => { cvSuppress = false; });               // one comes straight after, or not at all)
-  cvDraw(); cvRefresh();
-});
+document.addEventListener("pointerup", ev => { if (cvDragging && ev.pointerId === cvDragging.pid) cvDragEnd(true); else if (cvDragging && !cvDragging.on) cvDragging = null; });
+document.addEventListener("pointercancel", () => cvDragEnd(false));
 let cvSuppress = false;
 document.addEventListener("click", ev => { if (cvSuppress) { cvSuppress = false; if (ev.target.closest(".cv-win")) { ev.preventDefault(); ev.stopPropagation(); } } }, true);
 
@@ -230,6 +284,7 @@ document.addEventListener("keydown", ev => {
     if ((ev.key === "Enter" || ev.key === " ") && ev.target.matches?.(".bd-page[data-kind='cover']")) { ev.preventDefault(); cvOpen(); }
     return;
   }
+  if (ev.key === "Escape" && cvDragging?.on) { ev.stopPropagation(); return cvDragEnd(false); }
   if (ev.key === "Escape" && !$(".pop-layer")) { ev.stopPropagation(); return cvClose(); }
   const f = ev.target.closest?.(".cv-win [data-cv]");
   if (f && ev.key === "Enter" && !f.classList.contains("cv-multi")) { ev.preventDefault(); f.blur(); }

@@ -63,7 +63,7 @@
 .cv-row + .cv-row { margin-top: 1px; }
 .cv-side .check { min-height: 24px; }
 .cv-newf { display: block; margin-top: 4px; }
-.cv-reset { margin-right: auto; }
+.cv-win [data-act="cv-reset"] { margin-right: auto; }
 .cv-text { display: block; width: 100%; padding: 7px 10px; border: 1px solid transparent; border-radius: var(--r-input); background: var(--surface0); color: var(--text); font: inherit; resize: vertical; }
 .cv-covers { min-height: 0; overflow: hidden; display: flex; justify-content: center; align-items: flex-start; gap: 18px; padding: 16px; border-radius: var(--r-panel); background: var(--mantle); }
 .cv-fig { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 8px; }
@@ -79,6 +79,14 @@
 .cv-del { width: 26px; height: 26px; --icon: 14px; }
 .cv-win [data-drag]:not(.cv-row) { cursor: grab; touch-action: none; user-select: none; }
 .cv-win .cv-body > [data-drag]:hover { outline: 1px dashed #b0b6c0; outline-offset: 3px; }
-.cv-lifted { opacity: .45; }
-.cv-dropbefore { box-shadow: 0 -3px 0 #2f6fed; } .cv-dropafter { box-shadow: 0 3px 0 #2f6fed; }
-.cv-fields .cv-dropbefore { box-shadow: -4px 0 0 #2f6fed; } .cv-fields .cv-dropafter { box-shadow: 4px 0 0 #2f6fed; }
+/* while dragging: the item lifted under the pointer, its twin (in the list, or on the cover) marked; the rest slide (cvFlip) */
+.cv-dragged { position: relative; z-index: 5; transition: none !important; }
+.cv-row.cv-dragged { background: var(--base); box-shadow: 0 0 0 1px var(--surface1), var(--shadow-pop); }
+.cv-cover .cv-dragged { background: #fff; outline: 1px solid #2f6fed; outline-offset: 2px; box-shadow: 0 3px 12px rgba(0, 0, 0, .2); }
+.cv-row.cv-twin { background: color-mix(in srgb, var(--accent) 14%, transparent); }
+.cv-cover .cv-twin { outline: 1.5px solid #2f6fed; outline-offset: 2px; background: rgba(47, 111, 237, .06); }
+body.cv-dragbody, body.cv-dragbody * { cursor: grabbing !important; user-select: none !important; }
+.cv-row { user-select: none; -webkit-user-select: none; }
+body.cv-dragbody .cv-fld:hover > .cv-box, body.cv-dragbody .cv-fld:hover .cv-cells { outline: none; }
+body.cv-dragbody .cv-fx { display: none !important; }
+body.cv-dragbody .cv-body > [data-drag]:hover:not(.cv-dragged, .cv-twin) { outline: none; }

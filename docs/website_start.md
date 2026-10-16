@@ -185,7 +185,8 @@ the converted dataset. This is where to find what that work needs.
   window's head. In it: the covers' words typed where they print, a detail's × to
   take it away, and a list to add details (class, teacher, date, candidate number, one of the teacher's own), leave out
   the boxes or any paragraph, and write a note. Details and paragraphs are dragged into a new order, on a cover or in
-  the list; a detail turned on goes to its place in the order (every detail keeps one, on or off; one added to the
+  the list: the dragged one follows the pointer while the rest slide to where they would be if it were let go, on the
+  cover and in the list at once (the cover tightening as it would), and Escape puts it all back; a detail turned on goes to its place in the order (every detail keeps one, on or off; one added to the
   format's goes after the one before it in `CV_FIELDS`: class, teacher and date after the name, candidate number last).
   Saved with the paper. The marking instructions follow the SQA's 2025 National 5 ones: a cover (the level's block, the
   line beside it, a rule, the title, "Higher Physics", "Marking Instructions" centred, and a note that the questions
