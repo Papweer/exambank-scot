@@ -82,20 +82,22 @@
 .cv-del { width: 26px; height: 26px; --icon: 14px; }
 .cv-win [data-drag]:not(.cv-row) { cursor: grab; touch-action: none; user-select: none; }
 .cv-win .cv-body:not(.cv-secoff) > [data-drag]:hover:not(.cv-secoff) { outline: 1px dashed #b0b6c0; outline-offset: 3px; }
-/* a part of a cover whose tab is not open (cover.js): it lights up whole on hover with "Click to edit" over it (not
-   while the pointer is on the open tab's part inside it, which stays clear), and nothing in it is worked on */
-.cv-tabsec { border-radius: calc(4px * var(--cv-unz, 1)); }
+/* a part of a cover whose tab is not open (cover.js): it lights up on hover with "Click to edit" over it, and nothing in
+   it is worked on. The details' block lights up whole; a cover's paragraphs as boxes over them (cvSecBoxes), the
+   details' block in among them left out (and the paragraphs not lit while the pointer is on it) */
 .cv-win .cv-cover .cv-secoff, .cv-win .cv-cover .cv-secoff > [data-drag] { cursor: pointer; }
-.cv-secoff:hover:not(:has(.cv-tabsec:not(.cv-secoff):hover)) { outline: calc(2px * var(--cv-unz, 1)) solid var(--accent); outline-offset: calc(5px * var(--cv-unz, 1));
-                                                               background-color: color-mix(in srgb, var(--accent) 8%, transparent); }
-.cv-secoff .cv-tabsec:not(.cv-secoff) { background-color: #fff; }
+.cv-fields.cv-secoff:hover::after, .cv-secbox { content: ""; position: absolute; border-radius: calc(4px * var(--cv-unz, 1)); pointer-events: none;
+                                                box-shadow: inset 0 0 0 calc(2px * var(--cv-unz, 1)) var(--accent); background-color: color-mix(in srgb, var(--accent) 8%, transparent); }
+.cv-fields.cv-secoff:hover::after { inset: -2.5px calc(-6px * var(--cv-unz, 1)); }   /* (into half the 5 pt between the details and the next paragraph, no further) */
+.cv-secbox { left: calc(-6px * var(--cv-unz, 1)); right: calc(-6px * var(--cv-unz, 1)); display: none; }
+.cv-body.cv-secoff:hover:not(:has(.cv-tabsec:hover)) > .cv-secbox { display: block; }
 .cv-secchip { position: absolute; left: 50%; top: 50%; z-index: 6; display: none; align-items: center; gap: calc(6px * var(--cv-unz, 1)); padding: calc(7px * var(--cv-unz, 1)) calc(13px * var(--cv-unz, 1));
               border-radius: 99px; background: var(--accent); color: var(--on-accent); box-shadow: var(--shadow-pop); font: 600 calc(13px * var(--cv-unz, 1))/1 var(--font);
               white-space: nowrap; transform: translate(-50%, -50%); pointer-events: none; --icon: calc(15px * var(--cv-unz, 1)); }
-.cv-secoff:hover:not(:has(.cv-tabsec:not(.cv-secoff):hover)) > .cv-secchip { display: inline-flex; }
+.cv-fields.cv-secoff:hover > .cv-secchip, .cv-secbox > .cv-secchip { display: inline-flex; }
 .cv-fields.cv-secoff .cv-addf, .cv-body.cv-secoff > .cv-owntext > .cv-pgrip { display: none !important; }
-body.cv-dragbody .cv-secoff:hover { outline: none; background-color: transparent; }
-body.cv-dragbody .cv-secchip { display: none !important; }
+body.cv-dragbody .cv-fields.cv-secoff:hover::after { display: none; }
+body.cv-dragbody :is(.cv-secchip, .cv-secbox) { display: none !important; }
 /* while dragging: the item lifted under the pointer, its twin (in the list, or on the cover) marked; the rest slide (cvFlip) */
 .cv-dragged { position: relative; z-index: 5; transition: none !important; }
 .cv-row.cv-dragged { background: var(--base); box-shadow: 0 0 0 1px var(--surface1), var(--shadow-pop); }

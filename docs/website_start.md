@@ -190,8 +190,10 @@ the converted dataset. This is where to find what that work needs.
   covers, one column (decided after trying columns beside, menus over each cover and editing on the covers alone):
   Details / Question paper / Answer booklet ("Cover" with one booklet). Each part of a cover belongs to a tab (the
   details' boxes to Details, a cover's paragraphs to its own) and only the open tab's part is worked on there: any
-  other lights up whole on hover with a "Click to edit · <tab>" pill over it (not while the pointer is on the open
-  part inside it), and a click opens its tab, the light gone (a custom paragraph clicked gets the cursor). With the
+  other lights up on hover with a "Click to edit · <tab>" pill over it, and a click opens its tab, the light gone (a
+  custom paragraph clicked gets the cursor). The details light up as one box; a cover's paragraphs as a box over each
+  run of them, the details among them left out (one box under them as printed, two if they are moved between
+  paragraphs; the pill on the larger). Each box reaches only half way into the space beside its neighbours. With the
   Answer booklet tab open, the details' block still drags as one of its paragraphs, grabbed anywhere. "Fill in these
   boxes and read what is printed below." is fixed to the boxes (the format's words for them): printed right above them,
   moving and going with them, not in the list. A detail's box starts at its width and grows with the others in its

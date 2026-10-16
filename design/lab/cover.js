@@ -87,7 +87,7 @@ function cvCover(pg, edit = false) {
     <div class="cv-badge">${F.level}</div><div class="cv-mast">${w("mast", true)}</div>
     <div class="cv-title">${w("title")}</div><div class="cv-name"><span>${F.subject}</span>${w("name", true)}</div>
     <div class="cv-when">${w("date")}${w("time")}</div>
-    <div${sec(book, "cv-body")} data-zone="parts:${book}">${body}${chip(book)}</div>
+    <div${sec(book, "cv-body")} data-zone="parts:${book}">${body}</div>
     <div class="bd-notice">${esc(F.notice)}</div></div>`;
 }
 // A cover's text fits above its foot (770 pt): where more details or paragraphs would run past it, its spacing tightens,
@@ -100,6 +100,24 @@ function cvFit() {
     const fig = cover.closest(".cv-fig");                   // (in the editor, said over the page's foot)
     if (fig) fig.querySelector(".cv-full")?.remove(), over(cover) && fig.insertAdjacentHTML("beforeend", `<span class="cv-full">Too full for its page: take a detail or a paragraph away</span>`);
   }
+  for (const body of $$(".cv-win .cv-body")) cvSecBoxes(body);
+}
+// A cover's paragraphs whose tab is not open light up as boxes over them, one over each run of them, the details'
+// block (Details' part) left out; "Click to edit" over the largest (shown on hover: cover.css)
+function cvSecBoxes(body) {
+  for (const b of $$(":scope > .cv-secbox", body)) b.remove();
+  if (!body.classList.contains("cv-secoff")) return;
+  const z = cvZoomOf(body), top = body.getBoundingClientRect().top, runs = [];
+  let run = null;
+  for (const el of body.children) {
+    if (!el.dataset.part) continue;
+    if (el.dataset.part === "fields") { run = null; continue; }
+    const r = el.getBoundingClientRect(), y0 = (r.top - top) / z, y1 = (r.bottom - top) / z;
+    if (run) run.y1 = y1; else runs.push(run = { y0, y1 });
+  }
+  const big = runs.reduce((a, r) => r.y1 - r.y0 > a.y1 - a.y0 ? r : a, runs[0]);
+  body.insertAdjacentHTML("beforeend", runs.map(r => `<span class="cv-secbox" style="top:${(r.y0 - 2.5).toFixed(1)}px;height:${(r.y1 - r.y0 + 5).toFixed(1)}px">${r === big
+    ? `<span class="cv-secchip">${icon("edit")}Click to edit · ${cvTabName(body.dataset.cvtab)}</span>` : ""}</span>`).join(""));
 }
 function cvRefresh(keep) {                                 // (the covers drawn again, in the window and the booklets; the one being typed on kept)
   for (const el of $$(".cv-cover")) if (el !== keep) el.outerHTML = cvCover({ cover: el.dataset.cover }, !!el.closest(".cv-win"));
