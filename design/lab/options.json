@@ -23,11 +23,6 @@
      "desc": "The panel colour a step towards the ink"
     },
     {
-     "id": "page",
-     "name": "The page colour",
-     "desc": "As the page around the cards"
-    },
-    {
      "id": "surface",
      "name": "The surface colour",
      "desc": "White in most light schemes, a step up from the page in dark ones"
@@ -62,12 +57,7 @@
     {
      "id": "surface",
      "name": "The surface colour",
-     "desc": "White in most light schemes, a step up from the page in dark ones"
-    },
-    {
-     "id": "page",
-     "name": "The page colour",
-     "desc": "Best with an edge (below): in many schemes it is the page's own colour"
+     "desc": "White in most light schemes, the page's own colour there, so best with an edge"
     },
     {
      "id": "desk",
@@ -127,11 +117,6 @@
      "id": "deep",
      "name": "A deeper panel colour",
      "desc": "The panel colour a step towards the ink"
-    },
-    {
-     "id": "page",
-     "name": "The page colour",
-     "desc": "As the page around the cards"
     },
     {
      "id": "surface",
@@ -227,12 +212,7 @@
     {
      "id": "surface",
      "name": "The surface colour",
-     "desc": "As now: white in most light schemes"
-    },
-    {
-     "id": "page",
-     "name": "The page colour",
-     "desc": "As the page; darker than now in dark schemes, and in light ones with an off-white page"
+     "desc": "As now: white in most light schemes (the page's colour, or all but)"
     },
     {
      "id": "tint",
