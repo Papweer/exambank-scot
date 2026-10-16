@@ -113,7 +113,7 @@ function thRule([mode, id]) {
   return `[data-scheme="${id}"] { color-scheme: ${mode};
   ${TH_NEUTRALS.map(k => `--${k}: ${p[k]};`).join(" ")}
   --accent: ${p.accent}; --on-accent: ${p["on-accent"]}; --ok: ${p.ok}; --bad: ${p.bad}; --warn: ${p.warn}; --caret: ${p.caret};
-  --surface0-page: var(--${light ? "mantle" : "surface0"}); --surface0-mantle: var(--${light ? "base" : "surface0"}); --mantle-page: var(--mantle);
+  --surface0-page: var(--${light ? "mantle" : "surface0"}); --surface0-mantle: var(--${light ? "base" : "surface0"}); --mantle-page: var(--mantle); --surface0-own: var(--surface0);
   --hover-on-mantle: var(--${light ? "mantle" : "surface1"});        /* (what is filled Surface 0, pointed at, where that has turned Base: Mantle) */   /* (Surface 0 on Base and on Mantle: in */
   --tab-on-mantle: var(--${light ? "surface0" : "base"});           /*  a light scheme Mantle and Base, a chosen tab on Base track its Surface 0) */
   ${TH_UNITS.map((u, i) => `--u-${u}: ${p.units[i]};`).join(" ")}
@@ -167,7 +167,8 @@ function thCard(t) {
       </div>
     </div>
     <footer class="th-foot"><div class="th-name"><b>${esc(name)}</b><span>${esc(note)}</span></div>
-      ${mode === "dark" ? iconbtn("shuffle", "Swap Mantle and Surface 0 (all but the bar)", `data-act="th-swap" data-v="${id}" aria-pressed="${TE.swap.has(id)}"`, "th-swapbtn") : ""}
+      ${mode === "light" ? iconbtn("sliders", "Surface 0 follows the background (Base on Mantle, Mantle on Base)", `data-act="th-flat" data-v="${id}" aria-pressed="${!TE.flat.has(id)}"`, "th-swapbtn") : ""}
+      ${iconbtn("shuffle", "Swap Mantle and Surface 0 (all but the bar)", `data-act="th-swap" data-v="${id}" aria-pressed="${TE.swap.has(id)}"`, "th-swapbtn")}
       ${iconbtn(starred ? "starfill" : "star", starred ? "Unstar" : "Star", `data-act="th-star" data-v="${id}" aria-pressed="${starred}"`, "th-starbtn")}
       ${chosen ? `<span class="th-chosen">${icon("check")}${mode === "light" ? "Light" : "Dark"} scheme</span>` : btn(`Use as ${mode}`, "", { sm: true, attrs: `data-act="th-use" data-v="${id}"` })}</footer>
   </article>`;
@@ -198,11 +199,11 @@ document.addEventListener("click", ev => {
       try { localStorage.setItem(`${STORE}-mode`, mode); } catch {}
       const y = scrollY; applyOpts(); window.scrollTo(0, y); navbar(); return;
     }
-    case "th-swap": { teSwap(d.v); const y = scrollY; render(); window.scrollTo(0, y); return; }
+    case "th-swap": case "th-flat": { (d.act === "th-swap" ? teSwap : teFlat)(d.v); const y = scrollY; render(); window.scrollTo(0, y); return; }
     case "th-copy": {
       const names = mode => TH_ALL.filter(x => x[0] === mode && TH.stars.has(x[1])).map(x => x[2]).join(", ") || "none";
-      const swapped = TH_ALL.filter(x => TE.swap.has(x[1])).map(x => x[2]).join(", ") || "none";
-      const text = `Starred light schemes: ${names("light")}. Starred dark schemes: ${names("dark")}. Mantle and Surface 0 swapped (all but the bar) in: ${swapped}.`;
+      const swapped = TH_ALL.filter(x => TE.swap.has(x[1])).map(x => x[2]).join(", ") || "none", flat = TH_ALL.filter(x => TE.flat.has(x[1])).map(x => x[2]).join(", ") || "none";
+      const text = `Starred light schemes: ${names("light")}. Starred dark schemes: ${names("dark")}. Mantle and Surface 0 swapped (all but the bar) in: ${swapped}. Surface 0 not following the background in: ${flat}.`;
       return navigator.clipboard?.writeText ? navigator.clipboard.writeText(text).then(() => toast("Copied the starred schemes"), () => toast(text)) : toast(text);
     }
   }
@@ -235,7 +236,8 @@ const TE_ROLES = [
   ["Other", [["caret", "Text cursor", ""]]],
 ];
 const TE = { edits: (() => { try { return JSON.parse(localStorage.getItem(`${STORE}-palette`) || "{}"); } catch { return {}; } })(), open: null, shut: new Set(),
-             swap: (() => { try { return new Set(JSON.parse(localStorage.getItem(`${STORE}-swap`) || "[]")); } catch { return new Set(); } })() };   // (dark schemes with Mantle and Surface 0 swapped, all but the bar)
+             swap: (() => { try { return new Set(JSON.parse(localStorage.getItem(`${STORE}-swap`) || "[]")); } catch { return new Set(); } })(),   // (schemes with Mantle and Surface 0 swapped, all but the bar)
+             flat: (() => { try { return new Set(JSON.parse(localStorage.getItem(`${STORE}-flat`) || "[]")); } catch { return new Set(); } })() };   // (light schemes without the light adjustments)
 const TE_SWAPPED = `.panel, .bd-side, .card, .card-thumb, .lb-card, .b-row, .b-big, .b-table-wrap, .notice, .b-adding, .dialog, .pop.cp, .cp-sub,
   .desk, .pr-sheets-body, .bd-canvas, .bd-rowpv`;           // (every Mantle background but the bar: panels, cards, windows, the course picker, behind a question)
 document.head.insertAdjacentHTML("beforeend", `<style id="theme-edits"></style>`);
@@ -248,12 +250,17 @@ function teApply() {                                       // (over the scheme's
   $("#theme-edits").textContent = [...Object.entries(TE.edits).map(([id, ed]) =>
       `[data-scheme="${id}"][data-scheme] { ${Object.entries(ed).map(([k, v]) => `--${k}: ${teCss(id, v)};`).join(" ")} }`),
     // (a swap: those Surface 0, what takes Surface 0 in them Base, a chosen tab there Surface 0, what is pointed at there Mantle)
-    ...[...TE.swap].map(id => `[data-scheme="${id}"] :is(${TE_SWAPPED}) { --mantle: var(--surface0-page); --surface0: var(--base);
-      --tab-on: var(--surface0-page); --hover-btn: var(--mantle-page); --hover-row: var(--mantle-page);
-      --card-hover: color-mix(in srgb, var(--text) 4%, var(--surface0-page)); }`)].join("\n");
-  try { localStorage.setItem(`${STORE}-palette`, JSON.stringify(TE.edits)); localStorage.setItem(`${STORE}-swap`, JSON.stringify([...TE.swap])); } catch {}
+    ...[...TE.swap].map(id => `[data-scheme="${id}"] :is(${TE_SWAPPED}) { --mantle: var(--surface0-own); --surface0: var(--base);
+      --tab-on: var(--surface0-own); --hover-btn: var(--mantle-page); --hover-row: var(--mantle-page);
+      --card-hover: color-mix(in srgb, var(--text) 4%, var(--surface0-own)); }`),
+    // (a light scheme without its adjustments: Surface 0 the same on every background, as a dark scheme's)
+    ...[...TE.flat].map(id => `[data-scheme="${id}"][data-scheme] { --surface0-page: var(--surface0); --surface0-mantle: var(--surface0);
+      --tab-on-mantle: var(--base); --hover-on-mantle: var(--surface1); }`)].join("\n");
+  try { localStorage.setItem(`${STORE}-palette`, JSON.stringify(TE.edits)); localStorage.setItem(`${STORE}-swap`, JSON.stringify([...TE.swap]));
+        localStorage.setItem(`${STORE}-flat`, JSON.stringify([...TE.flat])); } catch {}
 }
 function teSwap(id) { TE.swap.has(id) ? TE.swap.delete(id) : TE.swap.add(id); teApply(); teFill(); }
+function teFlat(id) { TE.flat.has(id) ? TE.flat.delete(id) : TE.flat.add(id); teApply(); teFill(); }
 teApply();
 function teNow(id, tok) {                                  // { c, a, edited }: the edit, else the scheme's own
   const ed = TE.edits[id]?.[tok];
@@ -297,7 +304,8 @@ function teFill() {
   box.innerHTML = `<h3>This scheme's palette</h3>
     <p>Editing <b>${esc(thOf(id)[2])}</b>, the scheme on screen (the theme menu switches light and dark). Each colour says what it paints; open
       one to change it, and the site changes as you go. The eye shows where it is.</p>
-    ${thOf(id)[0] === "dark" ? `<button class="te-btn te-swap" data-act="te-swap" aria-pressed="${TE.swap.has(id)}">${icon("shuffle")}Swap Mantle and Surface 0 (all but the bar)</button>` : ""}
+    ${thOf(id)[0] === "light" ? `<button class="te-btn te-swap" data-act="te-flat" aria-pressed="${!TE.flat.has(id)}">${icon("sliders")}Surface 0 follows the background (Base on Mantle, Mantle on Base)</button>` : ""}
+    <button class="te-btn te-swap" data-act="te-swap" aria-pressed="${TE.swap.has(id)}">${icon("shuffle")}Swap Mantle and Surface 0 (all but the bar)</button>
     <div class="te-tools"><button class="opts-copy" data-act="te-copy">${icon("copy")}Copy the palette</button>
       ${n ? `<button class="te-btn" data-act="te-reset-all">Undo all ${n}</button>` : ""}
       ${other && n ? `<button class="te-btn" data-act="te-same" data-v="${other}">Same in ${thOf(other)[2].replace("Catppuccin ", "")}</button>` : ""}</div>
@@ -324,9 +332,9 @@ document.addEventListener("click", ev => {
     case "te-reset-all": delete TE.edits[id]; teApply(); return teFill();
     case "te-same": TE.edits[tok] = { ...TE.edits[id] }; teApply(); return toast(`${thOf(tok)[2]} now has these colours too`);
     case "te-show": return teShow(tok);
-    case "te-swap": teSwap(id); return state.page === "colours" && render();
+    case "te-swap": case "te-flat": (t.dataset.act === "te-swap" ? teSwap : teFlat)(id); return state.page === "colours" && render();
     case "te-copy": {
-      const text = `${thOf(id)[2]}${TE.swap.has(id) ? " (Mantle and Surface 0 swapped, all but the bar)" : ""}\n${TE_ROLES.map(([g, rs]) => `${g} — ${rs.map(([k, l]) => { const v = teNow(id, k); return `${l}: ${teName(id, v)}${v.edited ? " (changed)" : ""}`; }).join("; ")}`).join("\n")}`;
+      const text = `${thOf(id)[2]}${TE.swap.has(id) ? " (Mantle and Surface 0 swapped, all but the bar)" : ""}${TE.flat.has(id) ? " (Surface 0 not following the background)" : ""}\n${TE_ROLES.map(([g, rs]) => `${g} — ${rs.map(([k, l]) => { const v = teNow(id, k); return `${l}: ${teName(id, v)}${v.edited ? " (changed)" : ""}`; }).join("; ")}`).join("\n")}`;
       const area = $("#te-text");
       area.hidden = false; area.value = text; area.select();
       return navigator.clipboard?.writeText(text).then(() => toast("Copied the palette"), () => {});
