@@ -248,7 +248,7 @@ function teApply() {                                       // (over the scheme's
   $("#theme-edits").textContent = [...Object.entries(TE.edits).map(([id, ed]) =>
       `[data-scheme="${id}"][data-scheme] { ${Object.entries(ed).map(([k, v]) => `--${k}: ${teCss(id, v)};`).join(" ")} }`),
     // (a swap: those Surface 0, what takes Surface 0 in them Base, a chosen tab there Surface 0, what is pointed at there Mantle)
-    ...[...TE.swap].map(id => `[data-scheme="${id}"] :is(${TE_SWAPPED}) { --mantle: var(--surface0-page); --surface0: var(--base);
+    ...[...TE.swap].filter(id => thOf(id)?.[0] === "dark").map(id => `[data-scheme="${id}"] :is(${TE_SWAPPED}) { --mantle: var(--surface0-page); --surface0: var(--base);
       --tab-on: var(--surface0-page); --hover-btn: var(--mantle-page); --hover-row: var(--mantle-page);
       --card-hover: color-mix(in srgb, var(--text) 4%, var(--surface0-page)); }`)].join("\n");
   try { localStorage.setItem(`${STORE}-palette`, JSON.stringify(TE.edits)); localStorage.setItem(`${STORE}-swap`, JSON.stringify([...TE.swap])); } catch {}
