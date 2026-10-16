@@ -160,8 +160,7 @@ the converted dataset. This is where to find what that work needs.
   scheme (light or dark) can have Mantle and Surface 0 swapped on every Mantle background but the bar (panels, question cards,
   rows, large previews, the table, notices, the Adding bar, windows, the course picker and its groups, what lies behind
   a question, the builder's columns and page background): those take Surface 0 and what takes Surface 0 in them takes Base (a chosen tab
-  there Surface 0; buttons, subjects, rows and plain buttons there turn Mantle when pointed at), the rest as it was (a switch on its Colours card and in the editor; the user finds many dark schemes better so, to be built in once
-  chosen); the
+  there Surface 0; buttons, subjects, rows and plain buttons there turn Mantle when pointed at), the rest as it was (a switch on its Colours card and in the editor; the user finds many dark schemes better so, to be built in once chosen), and a light scheme's adjustments (Surface 0 following the background) can be switched off to compare; the
   Colours page draws every scheme, to star and choose the site's defaults (still to do). What the designs need from the bank's metadata is in
   `docs/metadata_needed.md`. The pages not yet designed are placeholders.
 - **No variants** (the user, 2026-10-14): the site has no families of near-identical questions (no grouping, versions
