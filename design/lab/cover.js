@@ -353,9 +353,10 @@ function cvDragEnd(keep) {
   cvSuppress = true;                                       // (the click a drag may end with does not tick its box;
   setTimeout(() => { cvSuppress = false; });               // one comes straight after, or not at all)
   d.item.classList.remove("cv-dragged");
-  if (keep) Object.assign(d.item.style, { transition: "transform .18s cubic-bezier(.2, .7, .3, 1)", transform: "" });   // (it settles into its place)
-  if (keep && cvMode() === "oncover") CV.sel = { book: d.item.closest(".cv-cover").dataset.cover, key: d.key, kind: d.zone === "fields" ? "field" : "part" };
-  else { cvSetOrder(d.zone, d.from); cvFlip(d.zone, d.from); }              // (all of it back, the dragged item too)
+  if (keep) {
+    Object.assign(d.item.style, { transition: "transform .18s cubic-bezier(.2, .7, .3, 1)", transform: "" });   // (it settles into its place)
+    if (cvMode() === "oncover") CV.sel = { book: d.item.closest(".cv-cover").dataset.cover, key: d.key, kind: d.zone === "fields" ? "field" : "part" };
+  } else { cvSetOrder(d.zone, d.from); cvFlip(d.zone, d.from); }            // (all of it back, the dragged item too)
   setTimeout(() => { if (!cvDragging && CV.open) { cvDraw(); cvRefresh(); } }, 200);
 }
 document.addEventListener("pointerdown", ev => {
@@ -373,6 +374,7 @@ document.addEventListener("pointermove", ev => {
 });
 document.addEventListener("pointerup", ev => { if (cvDragging && ev.pointerId === cvDragging.pid) cvDragEnd(true); else if (cvDragging && !cvDragging.on) cvDragging = null; });
 document.addEventListener("pointercancel", () => cvDragEnd(false));
+document.addEventListener("dragstart", ev => { if (cvDragging) ev.preventDefault(); });   // (the browser's own drag of a selection would cancel this one)
 let cvSuppress = false;
 document.addEventListener("click", ev => { if (cvSuppress) { cvSuppress = false; if (ev.target.closest(".cv-win")) { ev.preventDefault(); ev.stopPropagation(); } } }, true);
 
