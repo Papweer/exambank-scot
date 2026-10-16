@@ -150,8 +150,13 @@ the converted dataset. This is where to find what that work needs.
   Surface 0 (surface elements); behind a question Crust; text Text, Subtext 1 (Latte) / Subtext 0 (Mocha), Overlay 1
   (subtle); lines Surface 1 and Overlay 0 (inactive border); fills Overlay 2 at 12/20/30%; accent Mauve on Base; focus
   Lavender (active border); chosen chips Blue (pills); Green / Yellow / Red; selection Overlay 2 at 30%; cursor
-  Rosewater. Options set the roles the guide leaves open (panels, cards, behind a question), on those two schemes only.
-  The white question sheets stay white. Every scheme meets WCAG AA: body text 4.5:1 or more (7:1 for all but Rosé Pine Dawn, Solarized
+  Rosewater. The white question sheets stay white. The user still found it ugly and asked to set the colours by hand:
+  round 7d is a colour editor at the top of the Options panel (`themes.js`, "the colour editor"; styles in `proto.css`):
+  every token by what it colours (backgrounds, text, lines, buttons and choices, marks, units, other; pop-ups now
+  have their own `--pop`), each with a swatch, an eye that flashes where it is, a picker (Catppuccin's 26 colours by
+  name in its schemes, the scheme's own colours elsewhere, any colour) and an opacity; edits are per scheme in this
+  browser (`STORE-edits`), drawn as a rule over the scheme's; Copy my colours gives the list to build the scheme from.
+  Worked-out tokens follow the ones they come from (`var()`), so an edit to the ink or the page carries through. Every scheme meets WCAG AA: body text 4.5:1 or more (7:1 for all but Rosé Pine Dawn, Solarized
   dark and One Dark), secondary text 4.5:1 on the panels, faint text 3:1, buttons 4.5:1 (the secondary and faint greys
   are mixed to reach those; four borrowed accents moved a shade). The site shows the light scheme chosen or the dark
   one, as the theme menu says (Light, Dark, Match this device); the Colours page draws every scheme as a small piece

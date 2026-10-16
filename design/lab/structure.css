@@ -11,7 +11,7 @@
 :root {
   color-scheme: light;
   --font: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --page: #ffffff; --surface: #ffffff; --tint: #f2f3f5; --bar: #f2f3f5;   /* (--bar: the navigation bar and pop-ups) */
+  --page: #ffffff; --surface: #ffffff; --tint: #f2f3f5; --bar: #f2f3f5; --pop: var(--bar);   /* (the navigation bar; pop-ups) */
   --pop-box: color-mix(in srgb, #ffffff 50%, #f2f3f5); --on-status: #ffffff;   /* (a box in a pop-up; text on ok, bad, warn, focus) */
   --pane: #f2f3f5; --card: #f2f3f5; --behind: #f2f3f5;   /* (boxes of controls; things in a list; what lies behind a question) */
   --ink: #16181b; --ink-2: #5b616b; --ink-3: #8b919a; --on-ink: #ffffff; --primary: var(--ink); --on-primary: var(--on-ink);

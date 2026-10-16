@@ -68,7 +68,7 @@
 .pop-layer.as-sheet { display: flex; align-items: flex-end; background: var(--scrim); }
 .pop-layer.as-screen { background: var(--scrim); }
 .theme-dot { width: 20px; height: 20px; flex: none; border-radius: 50%; border: 1px solid var(--line-2); }
-.pop { position: fixed; min-width: 240px; max-width: calc(100vw - 16px); max-height: calc(100vh - 90px); overflow-y: auto; padding: 6px; background: var(--bar);
+.pop { position: fixed; min-width: 240px; max-width: calc(100vw - 16px); max-height: calc(100vh - 90px); overflow-y: auto; padding: 6px; background: var(--pop);
        border: 1px solid var(--line); border-radius: var(--r-panel); box-shadow: var(--shadow-pop); animation: pop-in .12s ease-out; }
 .as-sheet .pop { position: relative; width: 100% !important; max-width: none; max-height: 86vh; border-radius: var(--r-panel) var(--r-panel) 0 0; border: 0;
                  padding: 10px 10px calc(10px + env(safe-area-inset-bottom, 0px)); animation: sheet-in .18s ease-out; }

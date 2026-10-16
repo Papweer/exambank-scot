@@ -400,6 +400,7 @@ function optsPanel() {
     <div class="opts-widths"><span>Site width <b id="opts-w">–</b></span><span class="opts-gap"></span>${[["Phone", 390], ["Tablet", 820], ["Tablet wide", 1024], ["Laptop", 1280]].map(([l, w]) =>
       `<button data-act="opts-width" data-v="${w}" title="${w} px">${l}</button>`).join("")}</div>
     <div class="opts-body">
+      <section class="te" id="te"></section>
       ${OPTIONS.note ? `<section><p>${esc(OPTIONS.note)}</p></section>` : ""}
       ${PRESETS.length ? `<section><h3>Start from</h3><div class="opts-presets">${PRESETS.map(p => `<button data-act="preset" data-v="${p.id}"><b>${esc(p.name)}</b><span>${esc(p.desc)}</span></button>`).join("")}</div></section>` : ""}
       ${AXES.map(a => `<section><h3>${esc(a.name)}</h3>${a.hint ? `<p>${esc(a.hint)}</p>` : ""}<div class="opts-choices">${a.choices.map(c =>
@@ -407,6 +408,7 @@ function optsPanel() {
       ${AXES.length ? `<section><h3>Tell me what you picked</h3><p>Your choices as text, to paste into the chat.</p><button class="opts-copy" data-act="copy-opts">${icon("copy")}Copy my choices</button><textarea id="opts-text" readonly rows="5" aria-label="Your choices"></textarea></section>` : ""}
     </div>`;
   syncOpts();
+  teFill();
 }
 function syncOpts() {                                     // (in place, so the panel keeps its scroll position)
   const o = state.lab, preset = PRESETS.find(p => AXES.every(a => p.values[a.id] === o[a.id]));
@@ -416,11 +418,9 @@ function syncOpts() {                                     // (in place, so the p
   if (text) text.value = choicesText();
 }
 
-const labAttrs = () => { for (const a of AXES) document.documentElement.setAttribute(`data-o-${a.id}`, state.lab[a.id]); };
 function applyOpts() {
   try { localStorage.setItem(STORE, JSON.stringify(state.lab)); } catch {}
   closePop();
-  labAttrs();
   applyTheme();
   render();
   syncOpts();
@@ -561,9 +561,8 @@ async function start() {
     const saved = JSON.parse(localStorage.getItem(STORE) || "null");
     if (saved) for (const a of AXES) if (a.choices.some(c => c.id === saved[a.id])) state.lab[a.id] = saved[a.id];
   } catch {}
-  labAttrs();
   applyTheme();
-  $("#proto").innerHTML = `<span class="proto-title">Colours, round 7c: Catppuccin by its guide · Browse, Practice, the paper builder and My library decided</span><span class="proto-mode" id="proto-mode"></span><span class="proto-gap"></span>
+  $("#proto").innerHTML = `<span class="proto-title">Colours, round 7d: the colour editor (in Options) · Browse, Practice, the paper builder and My library decided</span><span class="proto-mode" id="proto-mode"></span><span class="proto-gap"></span>
     <button class="proto-btn proto-opts" data-act="opts" aria-pressed="false">${icon("sliders")}Options</button>
     <button class="proto-btn" data-go="colours">${icon("palette")}Colours</button>
     <button class="proto-btn proto-kit" data-act="kit" aria-pressed="false">Kit</button>
