@@ -1,33 +1,7 @@
 {
- "title": "The cover editor's list",
- "note": "Round 8: the booklets as the SQA prints them, and the cover editor (click a cover). Where its list of details and paragraphs sits, so the covers can be larger: columns beside the covers (as it was), tabs beside them, menus over each cover, or none (everything on the covers: × takes a paragraph away, + puts one back or adds your own). The note box is gone: each cover takes paragraphs of your own (+ Your own text), typed on the cover and dragged like the rest.",
+ "title": "The booklets and their covers",
+ "note": "Round 8: the booklets as the SQA prints them, and the cover editor (click a cover): both covers, with the list of details and paragraphs in tabs beside them (decided). The details' boxes grow to fill their line. The light and dark schemes below stay for trying the site's colours.",
  "axes": [
-  {
-   "id": "cvlist",
-   "name": "The cover editor's list",
-   "choices": [
-    {
-     "id": "beside",
-     "name": "Columns beside the covers",
-     "desc": "As it was: every section at once, in as many columns as the height needs"
-    },
-    {
-     "id": "tabs",
-     "name": "Tabs beside the covers",
-     "desc": "One narrow column: Details, Question paper, Answer booklet as tabs"
-    },
-    {
-     "id": "menus",
-     "name": "Menus over each cover",
-     "desc": "Details and Paragraphs buttons above a cover open its list over it; the covers get the whole window"
-    },
-    {
-     "id": "oncover",
-     "name": "On the covers (no list)",
-     "desc": "× on a paragraph or detail takes it away; + under them puts one back or adds your own"
-    }
-   ]
-  },
   {
    "id": "light",
    "name": "The light scheme",

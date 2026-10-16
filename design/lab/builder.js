@@ -855,7 +855,6 @@ function renderBuild(main) {
   bdSpy();
   bdPartsWindow();
   cvFit();
-  if (CV.open) cvDraw();                                   // (the cover editor follows a change of layout option)
 }
 
 // ---------- changes to the paper ----------

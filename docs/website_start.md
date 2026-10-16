@@ -184,16 +184,12 @@ the converted dataset. This is where to find what that work needs.
   the height; a cover too full says so in red over its foot). In it: the covers' words typed where they print, a
   detail's × to take it away, and a list to add details (class, teacher, date, candidate number, one of the teacher's
   own), leave out the boxes or any paragraph, and add paragraphs of the teacher's own to a cover ("Your own text",
-  typed on the cover, moved by a grip in its margin; one left empty goes when the window closes). Where the list sits
-  is open (lab option `cvlist`): columns beside the covers (as many as the height needs, or along the foot when that
-  gives larger covers), tabs beside them (Details / Question paper / Answer booklet), menus over each cover (Details
-  and Paragraphs buttons above it open its list over it), or none: on the covers, a click selects a paragraph, a
-  detail or the FOR OFFICIAL USE boxes (a strong outline; a light one on hover) and a toolbar over it, screen-sized
-  whatever the zoom, names it and moves it up or down (left or right for a detail) among those shown or hides it
-  (Alt + arrows and Delete too; a click elsewhere or Escape lets it go); "+ Add" under a cover's paragraphs opens one
-  menu of what is not on it (details, hidden paragraphs, the boxes, one's own detail or text), and what is added comes
-  selected. The editable words there are outlined only on hover or while empty. Pop-ups site-wide now open above their
-  button where there is more room above. Details and paragraphs are dragged into a new order, on a cover or in
+  typed on the cover, moved by a grip in its margin; one left empty goes when the window closes). The list is
+  in tabs beside the covers, one column (decided after trying columns beside, menus over each cover and editing on the
+  covers alone): Details / Question paper / Answer booklet ("Cover" with one booklet); "One of your own…" from a
+  cover's + switches to Details for its name. A detail's box starts at its width and grows with the others in its
+  line to fill it, in proportion to their widths (on the printed cover too); the date of birth and the numbers keep
+  their cells. Pop-ups site-wide open above their button where there is more room above. Details and paragraphs are dragged into a new order, on a cover or in
   the list: the dragged one follows the pointer while the rest slide to where they would be if it were let go, on the
   cover and in the list at once (the cover tightening as it would), and Escape puts it all back; a detail turned on goes to its place in the order (every detail keeps one, on or off; one added to the
   format's goes after the one before it in `CV_FIELDS`: class, teacher and date after the name, candidate number last).

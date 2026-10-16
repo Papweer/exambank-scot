@@ -22,7 +22,7 @@
 .cv-answers .cv-body p { margin-bottom: 8.6px; }            /* (the answer booklet's: 8.6 between its blocks, 2.6 between its last instructions) */
 .cv-answers .cv-body p:is([data-part="sheets"], [data-part="write"], [data-part="ink"], [data-part="leave"]) { margin-bottom: 2.6px; }
 .cv-fields { position: relative; display: flex; flex-wrap: wrap; align-items: flex-end; column-gap: 14.7px; row-gap: 14.6px; margin: 12.6px 0 5px; }
-.cv-fld { position: relative; display: flex; flex-direction: column; gap: 3.5px; }
+.cv-fld { position: relative; display: flex; flex-direction: column; gap: 3.5px; min-width: 0; }   /* (a box grows to fill its line: cvField) */
 .cv-box { display: block; height: 33.5px; border: .5px solid #000; }
 .cv-dob { margin-left: 22.7px; }
 .cv-dmy { display: flex; gap: 11.8px; }
@@ -50,73 +50,29 @@
             color: #8a8f98; --icon: calc(14px * var(--cv-unz, 1)); }
 .cv-owntext:hover > .cv-pgrip, .cv-owntext:focus-within > .cv-pgrip { display: grid; }
 .cv-owntext > .cv-w { display: block; }
-/* on the covers (no list): a light outline on what the pointer is over, a strong one on what is selected, its toolbar
-   over it (in the window, not the zoomed page: screen-sized), + Add under the paragraphs; the editable words outlined
-   only on hover (or while empty) */
-.cv-l-oncover .cv-cover :is(.cv-body > [data-part], .cv-fld, .cv-ohit) { border-radius: calc(3px * var(--cv-unz)); }
-.cv-l-oncover .cv-body > [data-part]:hover:not(:has(.cv-fld:hover, .cv-w:hover)), .cv-l-oncover .cv-fld:hover, .cv-l-oncover .cv-official:hover > .cv-ohit {
-  outline: calc(1px * var(--cv-unz)) solid color-mix(in srgb, var(--accent) 50%, transparent); outline-offset: calc(3px * var(--cv-unz)); }
-.cv-l-oncover .cv-cover .cv-sel { outline: calc(2px * var(--cv-unz)) solid var(--accent) !important; outline-offset: calc(3px * var(--cv-unz)); background-color: color-mix(in srgb, var(--accent) 8%, transparent); }
-.cv-ohit { position: absolute; left: 192px; top: 34px; width: 349px; height: 52px; }
-.cv-ohit2 { left: 458px; top: 104px; width: 83px; height: 50px; }
-.cv-covers { position: relative; }
-.cv-tools { position: absolute; z-index: 12; display: flex; align-items: center; gap: 2px; padding: 3px 3px 3px 10px; border: 1px solid var(--surface1); border-radius: var(--r-btn);
-            background: var(--base); box-shadow: var(--shadow-pop); animation: pop-in .12s ease-out; }
-.cv-tname { max-width: 220px; margin-right: 6px; overflow: hidden; font-size: .88em; font-weight: 600; white-space: nowrap; text-overflow: ellipsis; }
-.cv-tools .iconbtn { width: var(--ctl-sm); height: var(--ctl-sm); }
-.cv-addprow { position: relative; height: 0; }
-.cv-addchip { position: absolute; left: 0; top: calc(4px * var(--cv-unz)); display: inline-flex; align-items: center; gap: calc(4px * var(--cv-unz)); height: calc(26px * var(--cv-unz));
-              padding: 0 calc(11px * var(--cv-unz)) 0 calc(8px * var(--cv-unz)); border: calc(1px * var(--cv-unz)) dashed var(--accent); border-radius: calc(13px * var(--cv-unz));
-              background: #fff; color: var(--accent); font: 600 calc(12.5px * var(--cv-unz))/1 var(--font); cursor: pointer; --icon: calc(14px * var(--cv-unz)); }
-.cv-addchip:hover { border-style: solid; background: color-mix(in srgb, var(--accent) 8%, #fff); }
-.cv-l-oncover .cv-cover .cv-w { outline-color: transparent; }
-.cv-l-oncover .cv-cover .cv-w:hover { outline-color: #2f6fed; }
-.cv-l-oncover .cv-cover .cv-w:empty { outline-color: #b4b9c2; }
-.cv-l-oncover .cv-cover .cv-w:focus { outline: calc(1.5px * var(--cv-unz)) solid #2f6fed; }
-.cv-pophead { padding: 8px 10px 2px; color: var(--subtext0); font-size: .8em; font-weight: 600; }
 .cv-fld:hover > .cv-box, .cv-fld:hover .cv-cells { outline: 1.5px dashed #c53030; outline-offset: 2px; }
 .cv-addf { position: absolute; right: -32px; bottom: 6px; display: grid; place-items: center; width: 22px; height: 22px; padding: 0; border: 1px dashed #2f6fed;
            border-radius: 50%; background: #fff; color: #2f6fed; cursor: pointer; --icon: 13px; }      /* (in the margin, beside the boxes) */
+/* the window: its head (title, hint, Reset to Exam, Done), the list in tabs beside the covers, the covers as large as fit */
 .cv-layer { padding: 10px; }
 .cv-win { width: min(1640px, 100%); height: calc(100vh - 20px); height: calc(100dvh - 20px); max-height: none; gap: 10px; padding: 14px; }
 .cv-whead { display: flex; align-items: center; gap: 10px; }
 .cv-whead .dialog-title { margin-right: 8px; }
 .cv-hint { flex: 1; min-width: 0; font-size: .92em; line-height: 1.35; }
-.cv-sechead { display: flex; align-items: center; justify-content: space-between; }
-.cv-sechead .bd-link { display: inline-flex; align-items: center; gap: 3px; font-weight: 500; --icon: 13px; }
-.cv-wbody { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 18px; }
-.cv-side { min-height: 0; overflow: hidden; columns: 188px; column-gap: 22px; column-fill: auto; }   /* (columns down the window's height: cvSize) */
-.cv-side.cv-sidescroll { columns: auto; overflow-y: auto; }
-.cv-wbody.cv-under { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; }      /* (the list along the foot) */
-/* the list's other layouts (a lab option): tabs in one column; menus over each cover; none */
-.cv-wbody.cv-l-tabs { grid-template-columns: 250px minmax(0, 1fr); }
-.cv-l-tabs .cv-side { columns: auto; overflow-y: auto; }
+.cv-wbody { flex: 1; min-height: 0; display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 18px; }
+.cv-side { min-height: 0; overflow-y: auto; }
 .cv-tabs { margin-bottom: 12px; }
 .cv-tabs button { padding-inline: 2px; font-size: .92em; }
-.cv-wbody:is(.cv-l-menus, .cv-l-oncover) { grid-template-columns: minmax(0, 1fr); }
-.cv-wbody:is(.cv-l-menus, .cv-l-oncover) .cv-side { display: none; }
-.cv-fig { position: relative; }
-.cv-figbar { align-self: stretch; display: flex; align-items: center; justify-content: flex-end; gap: 6px; height: 30px; }
-.cv-figbar > span { flex: 1; min-width: 0; overflow: hidden; color: var(--subtext0); font-size: .92em; white-space: nowrap; text-overflow: ellipsis; }
-.cv-menubtn .icon { --icon: 14px; transition: transform .12s; }
-.cv-menubtn[aria-expanded="true"] { background: var(--surface1); }
-.cv-menubtn[aria-expanded="true"] .icon { transform: rotate(180deg); }
-.cv-menu { position: absolute; top: 38px; right: 0; z-index: 10; width: 280px; max-height: calc(100% - 46px); overflow-y: auto; padding: 10px 12px 0;
-           border: 1px solid var(--surface1); border-radius: var(--r-panel); background: var(--base); box-shadow: var(--shadow-pop); animation: pop-in .12s ease-out; }
-.cv-under .cv-covers { grid-row: 1; }
-.cv-under .cv-side { grid-row: 2; overflow: visible; column-fill: balance; }
-.cv-sec { margin-bottom: 14px; break-inside: avoid; }        /* (a section kept whole in a column where it fits in one) */
-.cv-sec .fgroup-title { margin-bottom: 4px; break-after: avoid; }
-.cv-side :is(.cv-row, .check, .cv-newf) { break-inside: avoid; }
+.cv-sechead { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }
+.cv-sechead .bd-link { display: inline-flex; align-items: center; gap: 3px; font-weight: 500; --icon: 13px; }
 .cv-row + .cv-row { margin-top: 1px; }
 .cv-side .check { min-height: 24px; }
 .cv-newf { display: block; margin-top: 4px; }
-.cv-win [data-act="cv-reset"] { margin-right: auto; }
 .cv-covers { min-height: 0; overflow: hidden; display: flex; justify-content: center; align-items: flex-start; gap: 18px; padding: 10px; border-radius: var(--r-panel); background: var(--mantle); }
-.cv-fig { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.cv-fig { position: relative; margin: 0; }
 .cv-ppage { box-shadow: var(--shadow-paper); filter: var(--paper-filter); }
 .cv-editlink { display: block; margin: -4px 0 6px 48px; }
-@media (max-width: 640px) { .cv-wbody { grid-template-columns: 1fr; } .cv-side { max-height: 30vh; columns: auto; overflow-y: auto; } }
+@media (max-width: 640px) { .cv-wbody { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); } .cv-side { max-height: 30vh; } }
 /* dragging: a grip on the list's rows; details and paragraphs on the cover take hold anywhere; where it would go, marked */
 .cv-row { position: relative; display: flex; align-items: center; gap: 2px; border-radius: 6px; }
 .cv-row .check { flex: 1; min-width: 0; }
