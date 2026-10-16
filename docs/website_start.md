@@ -157,8 +157,8 @@ the converted dataset. This is where to find what that work needs.
   (light), secondary text at 4.5:1 and faint at 3:1 on Mantle at least. Latte and Mocha head the lists. The Options
   panel's palette editor changes the scheme on screen colour by colour (kept in the browser) and copies the palette; a
   dark scheme can have Mantle and Surface 0 swapped in its panels and question cards (and rows, large previews, the
-  table, notices, the Adding bar): those take Surface 0 and what takes Surface 0 in them takes Mantle, the rest as it
-  was (a switch on its Colours card and in the editor; the user finds many dark schemes better so, to be built in once
+  table, notices, the Adding bar): those take Surface 0 and what takes Surface 0 in them takes Base (a chosen tab
+  there Surface 0), the rest as it was (a switch on its Colours card and in the editor; the user finds many dark schemes better so, to be built in once
   chosen); the
   Colours page draws every scheme, to star and choose the site's defaults (still to do). What the designs need from the bank's metadata is in
   `docs/metadata_needed.md`. The pages not yet designed are placeholders.

@@ -113,7 +113,7 @@ function thRule([mode, id]) {
   return `[data-scheme="${id}"] { color-scheme: ${mode};
   ${TH_NEUTRALS.map(k => `--${k}: ${p[k]};`).join(" ")}
   --accent: ${p.accent}; --on-accent: ${p["on-accent"]}; --ok: ${p.ok}; --bad: ${p.bad}; --warn: ${p.warn}; --caret: ${p.caret};
-  --surface0-page: var(--${light ? "mantle" : "surface0"}); --surface0-mantle: var(--${light ? "base" : "surface0"}); --mantle-page: var(--mantle);   /* (Surface 0 on Base and on Mantle: in */
+  --surface0-page: var(--${light ? "mantle" : "surface0"}); --surface0-mantle: var(--${light ? "base" : "surface0"});   /* (Surface 0 on Base and on Mantle: in */
   --tab-on-mantle: var(--${light ? "surface0" : "base"});           /*  a light scheme Mantle and Base, a chosen tab on Base track its Surface 0) */
   ${TH_UNITS.map((u, i) => `--u-${u}: ${p.units[i]};`).join(" ")}
   --scrim: ${light ? a("text", 40) : a("crust", 60)}; --paper-filter: ${light ? "none" : "brightness(.92)"};
@@ -245,8 +245,9 @@ function teApply() {                                       // (over the scheme's
   for (const id of Object.keys(TE.edits)) if (!Object.keys(TE.edits[id]).length) delete TE.edits[id];
   $("#theme-edits").textContent = [...Object.entries(TE.edits).map(([id, ed]) =>
       `[data-scheme="${id}"][data-scheme] { ${Object.entries(ed).map(([k, v]) => `--${k}: ${teCss(id, v)};`).join(" ")} }`),
-    ...[...TE.swap].map(id =>                              // (a swap: panels and cards Surface 0, what takes Surface 0 in them Mantle)
-      `[data-scheme="${id}"] :is(${TE_SWAPPED}) { --mantle: var(--surface0-page); --surface0: var(--mantle-page); --card-hover: color-mix(in srgb, var(--text) 4%, var(--surface0-page)); }`)].join("\n");
+    ...[...TE.swap].map(id =>                              // (a swap: panels and cards Surface 0, what takes Surface 0 in them Base, a chosen tab
+      `[data-scheme="${id}"] :is(${TE_SWAPPED}) { --mantle: var(--surface0-page); --surface0: var(--base); --tab-on: var(--surface0-page);   //  there Surface 0)
+        --card-hover: color-mix(in srgb, var(--text) 4%, var(--surface0-page)); }`)].join("\n");
   try { localStorage.setItem(`${STORE}-palette`, JSON.stringify(TE.edits)); localStorage.setItem(`${STORE}-swap`, JSON.stringify([...TE.swap])); } catch {}
 }
 function teSwap(id) { TE.swap.has(id) ? TE.swap.delete(id) : TE.swap.add(id); teApply(); teFill(); }
