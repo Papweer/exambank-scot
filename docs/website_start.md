@@ -157,7 +157,7 @@ the converted dataset. This is where to find what that work needs.
   page's Mantle at least as visible as Mocha's), the rest the text in the page at Mocha's shares (dark) or Latte's
   (light), secondary text at 4.5:1 and faint at 3:1 on Mantle at least. Latte and Mocha head the lists. The Options
   panel's palette editor changes the scheme on screen colour by colour (kept in the browser) and copies the palette; a
-  scheme (light or dark) can have Mantle and Surface 0 swapped on every Mantle background but the bar (panels, question cards,
+  dark scheme can have Mantle and Surface 0 swapped on every Mantle background but the bar (panels, question cards,
   rows, large previews, the table, notices, the Adding bar, windows, the course picker and its groups, what lies behind
   a question, the builder's columns and page background): those take Surface 0 and what takes Surface 0 in them takes Base (a chosen tab
   there Surface 0; buttons, subjects, rows and plain buttons there turn Mantle when pointed at), the rest as it was (a switch on its Colours card and in the editor; the user finds many dark schemes better so, to be built in once
