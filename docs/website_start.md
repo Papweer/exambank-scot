@@ -180,8 +180,10 @@ the converted dataset. This is where to find what that work needs.
   foot of each cover and of each booklet's last page (`notice` in the format). A cover in the booklets lights up on
   hover with a pencil in its centre (always shown on touch screens; Enter opens it from the keyboard). Clicking it (or
   Edit the covers under Pages) opens one window with both covers, where nothing scrolls on laptops, landscape
-  tablets and desktops; its head holds the title, a hint, Reset to Exam and Done (no foot, no captions: the covers get
-  the height; a cover too full says so in red over its foot). In it: the covers' words typed where they print, a
+  tablets and desktops; it fills the screen (clear of the lab's Options panel, docked either way), its head holds the
+  title, a hint, Reset to Exam and Done (no foot, no captions; a cover too full says so in red over its foot), and the
+  covers fill the space beside the list at whatever size that is (larger than printed on a big screen), fitted again
+  whenever that space changes; the editor's marks on them (a detail's ×, Add a field, a grip) stay screen-sized. In it: the covers' words typed where they print, a
   detail's × to take it away, and a list to add details (class, teacher, date, candidate number, one of the teacher's
   own), leave out the boxes or any paragraph, and add paragraphs of the teacher's own to a cover ("Your own text",
   typed on the cover, moved by a grip in its margin; one left empty goes when the window closes). The list is

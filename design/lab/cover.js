@@ -127,6 +127,9 @@ function cvOpen() {
     <div class="cv-whead"><h2 class="dialog-title">The covers</h2><p class="hint cv-hint">Click a cover's words (title, the line beside the level, date, time, a booklet's name) to change them; drag a detail or a paragraph, on a cover or in the list, to move it.</p>${btn("Reset to Exam", "undo", { attrs: 'data-act="cv-reset"' })}${btn("Done", "", { kind: "primary", attrs: 'data-act="cv-done"' })}</div>
     <div class="cv-wbody"><aside class="cv-side"></aside><div class="cv-covers"></div></div></div></div>`);
   cvDraw();
+  cvSizer?.disconnect();
+  cvSizer = new ResizeObserver(() => { cvSize(); cvFit(); });
+  cvSizer.observe($(".cv-covers"));
 }
 function cvDraw() {                                        // (the window's covers and list, drawn again after a change)
   const box = $(".cv-covers"), side = $(".cv-side");
@@ -141,19 +144,21 @@ function cvDraw() {                                        // (the window's cove
   cvFit();
   $(".cv-newf input")?.focus();
 }
-// Nothing in the window scrolls (on laptops, landscape tablets and desktops): the covers as large as the space beside
-// the list lets them be, whole; on a phone the list sits above them and scrolls
+// Nothing in the window scrolls (on laptops, landscape tablets and desktops): the covers fill the space beside the list,
+// whole, at whatever size that is (larger than printed on a big screen), and again whenever that space changes (the
+// browser's window, the lab's Options panel); on a phone the list sits above them and scrolls
 function cvSize() {
   const box = $(".cv-covers");
   if (!box) return;
   const n = cvBooks().length, cs = getComputedStyle(box), padX = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight), padY = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
-  const z = Math.max(.25, Math.min(1, (box.clientWidth - padX - (n - 1) * 18) / (n * PAGE.w), (box.clientHeight - padY) / PAGE.h));
+  const z = Math.max(.25, Math.min((box.clientWidth - padX - (n - 1) * 18) / (n * PAGE.w), (box.clientHeight - padY) / PAGE.h));
   for (const p of $$(".cv-ppage", box)) { p.style.zoom = z; p.style.setProperty("--cv-unz", (1 / z).toFixed(3)); }   // (--cv-unz: the editor's marks on a cover at screen size)
 }
-addEventListener("resize", () => { if (CV.open) { cvSize(); cvFit(); } });
+let cvSizer = null;                                        // (watches the covers' space while the window is open)
 function cvClose() {                                       // (the teacher's own paragraphs left empty go)
   for (const [k, v] of Object.entries(CV.texts)) if (!v.trim()) cvDropText(k);
   Object.assign(CV, { open: false, adding: false });
+  cvSizer?.disconnect();
   $(".cv-layer")?.remove();
   bdRedraw();
 }

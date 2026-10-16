@@ -60,5 +60,5 @@ body.opts-bottom.opts-dragging, body.opts-bottom.opts-dragging * { cursor: row-r
 body.opts-bottom .opts-widths { display: none; }
 body.opts-bottom .opts-body { columns: 330px; column-gap: 28px; column-rule: 1px solid #2c2e34; }
 body.opts-bottom .opts-body > section { break-inside: avoid; }
-body.opts-open.opts-bottom { padding-right: 0; padding-bottom: var(--opts-h, 320px); --opts-space: 0px; --bottom-h: var(--opts-h, 320px); }
+body.opts-open.opts-bottom { padding-right: 0; padding-bottom: var(--opts-h, 320px); --opts-space: 0px; --bottom-h: var(--opts-h, 320px); --opts-bspace: var(--opts-h, 320px); }   /* (windows above the panel) */
 @media (max-width: 899px) { body.opts-bottom .opts { width: auto; } }

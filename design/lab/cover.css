@@ -41,8 +41,9 @@
 .cv-win .cv-w { display: inline-block; min-width: 40px; border-radius: 2px; outline: 1px dashed #2f6fed; outline-offset: 2px; cursor: text; }
 .cv-win .cv-w:focus { outline: 1.5px solid #2f6fed; }
 .cv-win .cv-w:empty::before { content: attr(data-ph); color: #9aa0a8; }
-.cv-fx { position: absolute; top: -9px; right: -9px; z-index: 1; display: none; place-items: center; width: 20px; height: 20px; padding: 0; border: 0; border-radius: 50%;
-         background: #c53030; color: #fff; cursor: pointer; --icon: 12px; }
+.cv-fx { position: absolute; top: calc(-9px * var(--cv-unz, 1)); right: calc(-9px * var(--cv-unz, 1)); z-index: 1; display: none; place-items: center;
+         width: calc(20px * var(--cv-unz, 1)); height: calc(20px * var(--cv-unz, 1)); padding: 0; border: 0; border-radius: 50%; background: #c53030; color: #fff; cursor: pointer;
+         --icon: calc(12px * var(--cv-unz, 1)); }   /* (screen-sized, whatever the covers' zoom; so is Add a field) */
 .cv-fld:hover .cv-fx, .cv-fx:focus-visible { display: grid; }
 /* one's own paragraph: typed where it prints, moved by a grip in the margin */
 .cv-win .cv-body > [data-part] { position: relative; }
@@ -51,11 +52,11 @@
 .cv-owntext:hover > .cv-pgrip, .cv-owntext:focus-within > .cv-pgrip { display: grid; }
 .cv-owntext > .cv-w { display: block; }
 .cv-fld:hover > .cv-box, .cv-fld:hover .cv-cells { outline: 1.5px dashed #c53030; outline-offset: 2px; }
-.cv-addf { position: absolute; right: -32px; bottom: 6px; display: grid; place-items: center; width: 22px; height: 22px; padding: 0; border: 1px dashed #2f6fed;
-           border-radius: 50%; background: #fff; color: #2f6fed; cursor: pointer; --icon: 13px; }      /* (in the margin, beside the boxes) */
+.cv-addf { position: absolute; right: calc(-34px * var(--cv-unz, 1)); bottom: 6px; display: grid; place-items: center; width: calc(24px * var(--cv-unz, 1)); height: calc(24px * var(--cv-unz, 1));
+           padding: 0; border: calc(1px * var(--cv-unz, 1)) dashed #2f6fed; border-radius: 50%; background: #fff; color: #2f6fed; cursor: pointer; --icon: calc(14px * var(--cv-unz, 1)); }   /* (in the margin, beside the boxes) */
 /* the window: its head (title, hint, Reset to Exam, Done), the list in tabs beside the covers, the covers as large as fit */
-.cv-layer { padding: 10px; }
-.cv-win { width: min(1640px, 100%); height: calc(100vh - 20px); height: calc(100dvh - 20px); max-height: none; gap: 10px; padding: 14px; }
+.cv-layer { display: flex; align-items: stretch; padding: 10px; }   /* (the window fills the screen, clear of the lab's Options panel) */
+.cv-win { flex: 1; min-width: 0; width: auto; max-height: none; gap: 10px; padding: 14px; }
 .cv-whead { display: flex; align-items: center; gap: 10px; }
 .cv-whead .dialog-title { margin-right: 8px; }
 .cv-hint { flex: 1; min-width: 0; font-size: .92em; line-height: 1.35; }
