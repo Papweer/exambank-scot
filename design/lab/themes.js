@@ -113,8 +113,8 @@ function thRule([mode, id]) {
   return `[data-scheme="${id}"] { color-scheme: ${mode};
   ${TH_NEUTRALS.map(k => `--${k}: ${p[k]};`).join(" ")}
   --accent: ${p.accent}; --on-accent: ${p["on-accent"]}; --ok: ${p.ok}; --bad: ${p.bad}; --warn: ${p.warn}; --caret: ${p.caret};
-  --surface0-page: var(--surface0); --surface0-mantle: var(--${light ? "base" : "surface0"});   /* (Surface 0 where it sits on Mantle: Base in a light scheme, */
-  --tab-on-mantle: var(--${light ? "surface0" : "base"});                                        /*  so a chosen tab there takes the page's Surface 0) */
+  --surface0-page: var(--${light ? "mantle" : "surface0"}); --surface0-mantle: var(--${light ? "base" : "surface0"});   /* (Surface 0 on Base and on Mantle: in */
+  --tab-on-mantle: var(--${light ? "surface0" : "base"});           /*  a light scheme Mantle and Base, a chosen tab on Base track its Surface 0) */
   ${TH_UNITS.map((u, i) => `--u-${u}: ${p.units[i]};`).join(" ")}
   --scrim: ${light ? a("text", 40) : a("crust", 60)}; --paper-filter: ${light ? "none" : "brightness(.92)"};
   --shadow-paper: ${light ? `0 0 0 1px ${a(sh, 8)}, 0 2px 8px ${a(sh, 10)}` : `0 0 0 1px ${a(sh, 60)}, 0 6px 20px ${a(sh, 55)}`};
@@ -213,7 +213,7 @@ const TE_ROLES = [
     ["mantle", "Mantle", "The bar, panels, cards, windows, what lies behind a question, the course picker"],
     ["crust", "Crust", "The dimming behind a window, shadows (dark schemes)"]]],
   ["Surfaces", [
-    ["surface0", "Surface 0", "Buttons, inputs, chips, filters in use, tags, tabs, toasts, outlines of controls; menu items and rows pointed at (in a light scheme, Base where they sit on Mantle)"],
+    ["surface0", "Surface 0", "Buttons, inputs, chips, filters in use, tags, tabs, toasts, outlines of controls; menu items and rows pointed at (in a light scheme, Mantle where they sit on Base and Base where they sit on Mantle)"],
     ["surface1", "Surface 1", "Lines and edges; buttons and links pointed at; progress steps"],
     ["surface2", "Surface 2", "Not used yet"]]],
   ["Overlays and text", [

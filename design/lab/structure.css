@@ -1,12 +1,13 @@
 /* The site's structure, as decided in the structure round (2026-10-14): a top bar, pages opening with a title, tonal
-   buttons, rounded corners, tinted panels, compact density, segmented tabs and toggles, filled inputs, icons with labels.
-   Colours (round 7, 2026-10-16) name a scheme's palette, Catppuccin's way (themes.js): --base the page, menus and what
-   is raised (mode and level cards, tick boxes, the chosen tab, answer letters); --mantle the bar, panels, cards, windows
-   and what lies behind a question; --crust the dimming behind a window; --surface0 buttons, inputs, chips, filters in
-   use, tags, tabs, toasts, outlines of controls, things pointed at in a menu or list (in a light scheme, Base where it
-   sits on Mantle: below); --surface1 lines and edges, buttons and links pointed at, progress steps; --overlay1 faint text and outlines pointed at; --overlay2 the selection;
-   --subtext0 secondary text; --text text; --accent the main buttons, the current page, what is chosen, focus and
-   badges, with --on-accent on it. The navigation bar is in nav.css. */
+   buttons, rounded corners, tinted panels, compact density, segmented tabs and toggles, filled inputs, icons with
+   labels. Colours (round 7, 2026-10-16) name a scheme's palette, Catppuccin's way (themes.js): --base the page, menus
+   and what is raised (mode and level cards, tick boxes, the chosen tab, answer letters); --mantle the bar, panels,
+   cards, windows and what lies behind a question; --crust the dimming behind a window; --surface0 buttons, inputs,
+   chips, filters in use, tags, tabs, toasts, outlines of controls, things pointed at in a menu or list (in a light
+   scheme Mantle on Base and Base on Mantle: below); --surface1 lines and edges, buttons and links pointed at, progress
+   steps; --overlay1 faint text and outlines pointed at; --overlay2 the selection; --subtext0 secondary text; --text
+   text; --accent the main buttons, the current page, what is chosen, focus and badges, with --on-accent on it. The
+   navigation bar is in nav.css. */
 
 /* Page classes never take the names the renderer gives its parts (piece, text, run, maths, slot, rules, table, cell,
    group, figure, option, img, scheme): a page rule would restyle the questions. */
@@ -169,12 +170,12 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
 .empty p { color: var(--subtext0); max-width: 46ch; }
 .empty-icon { display: grid; place-items: center; width: 56px; height: 56px; border-radius: var(--r-panel); background: var(--surface0); color: var(--subtext0); --icon: 26px; }
 
-/* In a light scheme what takes Surface 0 takes Base where it sits on Mantle (the user, 2026-10-16): what has a Mantle
-   background says so, and what has a Base background says so again for what is inside it; a chosen tab on a track that
-   has turned Base takes the page's Surface 0. (A dark scheme's are as everywhere.) */
-:where(.pop, .menu, .cp-box, .b-mw-box .b-f, .b-bulk, .b-foot, .lb-bar, .bd-float, .bd-qtools, .bd-spill, .bd-crow.dragging, .pr-start, .pr-runbar, .pr-timer,
+/* In a light scheme what takes Surface 0 takes Mantle where it sits on Base and Base where it sits on Mantle (the user,
+   2026-10-16): the page and what has a Base background say the one, what has a Mantle background the other; a chosen tab
+   on a track turned Base takes the scheme's Surface 0. (A dark scheme's Surface 0 is the same everywhere.) */
+:where(body, .th-main, .pop, .menu, .cp-box, .b-mw-box .b-f, .b-bulk, .b-foot, .lb-bar, .bd-float, .bd-qtools, .bd-spill, .bd-crow.dragging, .pr-start, .pr-runbar, .pr-timer,
        .pr-sheets, .pr-mnav) { --surface0: var(--surface0-page); --tab-on: var(--base); }
-:where(.navbar, .bottomnav, .panel, .card, .card-thumb, .b-row, .b-big, .b-table-wrap, .lb-card, .notice, .b-adding, .dialog, .pop.cp, .cp-sub, .desk,
+:where(.navbar, .bottomnav, .th-bar, .panel, .card, .card-thumb, .b-row, .b-big, .b-table-wrap, .lb-card, .notice, .b-adding, .dialog, .pop.cp, .cp-sub, .desk,
        .pr-sheets-body, .bd-canvas, .bd-side, .bd-rowpv) { --surface0: var(--surface0-mantle); --tab-on: var(--tab-on-mantle); }
 
 /* the selection and the text cursor */
