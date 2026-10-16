@@ -179,12 +179,16 @@ the converted dataset. This is where to find what that work needs.
   instructions; a cover too full tightens its spacing. A small "This is not an official SQA paper." sits at the
   foot of each cover and of each booklet's last page (`notice` in the format). A cover in the booklets lights up on
   hover with a pencil in its centre (always shown on touch screens; Enter opens it from the keyboard). Clicking it (or
-  Edit the covers under Pages) opens one window with both covers, where nothing scrolls on laptops, landscape and
-  portrait tablets and desktops: the list beside the covers runs in as many columns as the height needs (the covers
-  giving up width), or along the foot under them when that lets the covers be larger (portrait); the hint sits in the
-  window's head. In it: the covers' words typed where they print, a detail's × to
-  take it away, and a list to add details (class, teacher, date, candidate number, one of the teacher's own), leave out
-  the boxes or any paragraph, and write a note. Details and paragraphs are dragged into a new order, on a cover or in
+  Edit the covers under Pages) opens one window with both covers, where nothing scrolls on laptops, landscape
+  tablets and desktops; its head holds the title, a hint, Reset to Exam and Done (no foot, no captions: the covers get
+  the height; a cover too full says so in red over its foot). In it: the covers' words typed where they print, a
+  detail's × to take it away, and a list to add details (class, teacher, date, candidate number, one of the teacher's
+  own), leave out the boxes or any paragraph, and add paragraphs of the teacher's own to a cover ("Your own text",
+  typed on the cover, moved by a grip in its margin; one left empty goes when the window closes). Where the list sits
+  is open (lab option `cvlist`): columns beside the covers (as many as the height needs, or along the foot when that
+  gives larger covers), tabs beside them (Details / Question paper / Answer booklet), menus over each cover (Details
+  and Paragraphs buttons above it open its list over it), or none (× on a paragraph or the FOR OFFICIAL USE boxes takes
+  it away, + under the paragraphs puts one back or adds one's own). Details and paragraphs are dragged into a new order, on a cover or in
   the list: the dragged one follows the pointer while the rest slide to where they would be if it were let go, on the
   cover and in the list at once (the cover tightening as it would), and Escape puts it all back; a detail turned on goes to its place in the order (every detail keeps one, on or off; one added to the
   format's goes after the one before it in `CV_FIELDS`: class, teacher and date after the name, candidate number last).

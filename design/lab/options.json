@@ -1,7 +1,33 @@
 {
- "title": "The booklets and their covers",
- "note": "Round 8: the paper builder's booklets follow the SQA's 2025 National 5 booklets (the 2027 single sitting), measured from shared/booklet_reference/: a question paper (cover, sheets, Section 1) and a question and answer booklet (cover with the boxes to fill in, Section 1's instructions, the answer grid, Section 2 with the MARKS column, additional space), blank pages to whole folded sheets. Click a cover (or Edit the covers under Pages) to change both covers in one window. A course's layout lives in formats.js, so other subjects can bring their own.",
+ "title": "The cover editor's list",
+ "note": "Round 8: the booklets as the SQA prints them, and the cover editor (click a cover). Where its list of details and paragraphs sits, so the covers can be larger: columns beside the covers (as it was), tabs beside them, menus over each cover, or none (everything on the covers: × takes a paragraph away, + puts one back or adds your own). The note box is gone: each cover takes paragraphs of your own (+ Your own text), typed on the cover and dragged like the rest.",
  "axes": [
+  {
+   "id": "cvlist",
+   "name": "The cover editor's list",
+   "choices": [
+    {
+     "id": "beside",
+     "name": "Columns beside the covers",
+     "desc": "As it was: every section at once, in as many columns as the height needs"
+    },
+    {
+     "id": "tabs",
+     "name": "Tabs beside the covers",
+     "desc": "One narrow column: Details, Question paper, Answer booklet as tabs"
+    },
+    {
+     "id": "menus",
+     "name": "Menus over each cover",
+     "desc": "Details and Paragraphs buttons above a cover open its list over it; the covers get the whole window"
+    },
+    {
+     "id": "oncover",
+     "name": "On the covers (no list)",
+     "desc": "× on a paragraph or detail takes it away; + under them puts one back or adds your own"
+    }
+   ]
+  },
   {
    "id": "light",
    "name": "The light scheme",
