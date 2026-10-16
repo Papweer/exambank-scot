@@ -143,9 +143,11 @@ the converted dataset. This is where to find what that work needs.
   and "by the guide" Catppuccin schemes looked wrong): Base the page, menus and what is raised (mode and level cards,
   tick boxes, the chosen tab, answer letters, the course picker's subject areas, All filters' boxes) and the text on
   green, red and yellow; Mantle the bar, panels, cards, windows, what lies behind a question, the course picker and its
-  subject groups; Crust the dimming behind a window; Surface 0 buttons, inputs, chips, tags, tabs, toasts, outlines of
-  controls, a card's marks, menu items and rows pointed at; Surface 1 lines and edges (windows, menus, floating bars),
-  buttons and links pointed at, progress steps, filters in use; Overlay 1 faint text and outlines pointed at; Overlay 2
+  subject groups; Crust the dimming behind a window; Surface 0 buttons, inputs, chips, filters in use, tags, tabs,
+  toasts, outlines of controls, a card's marks, menu items and rows pointed at (in a light scheme, Base where it sits
+  on Mantle, the user's rule: every Mantle and Base background in `structure.css` sets which, and a chosen tab on a
+  track turned Base takes the page's Surface 0); Surface 1 lines and edges (windows, menus, floating bars), buttons and
+  links pointed at, progress steps; Overlay 1 faint text and outlines pointed at; Overlay 2
   the selection (30%); Subtext 0 secondary text; Text text (also a toast's, a chip's, a tag's); the accent the main
   buttons, the current page, what is chosen, focus, badges, the star, with its own text colour. The list is at the top
   of `structure.css`. Catppuccin Latte and Mocha are their own palettes (Latte's secondary and faint text a step

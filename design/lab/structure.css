@@ -2,9 +2,9 @@
    buttons, rounded corners, tinted panels, compact density, segmented tabs and toggles, filled inputs, icons with labels.
    Colours (round 7, 2026-10-16) name a scheme's palette, Catppuccin's way (themes.js): --base the page, menus and what
    is raised (mode and level cards, tick boxes, the chosen tab, answer letters); --mantle the bar, panels, cards, windows
-   and what lies behind a question; --crust the dimming behind a window; --surface0 buttons, inputs, chips, tags, tabs,
-   toasts, outlines of controls, things pointed at in a menu or list; --surface1 lines and edges, buttons and links
-   pointed at, progress steps, filters in use; --overlay1 faint text and outlines pointed at; --overlay2 the selection;
+   and what lies behind a question; --crust the dimming behind a window; --surface0 buttons, inputs, chips, filters in
+   use, tags, tabs, toasts, outlines of controls, things pointed at in a menu or list (in a light scheme, Base where it
+   sits on Mantle: below); --surface1 lines and edges, buttons and links pointed at, progress steps; --overlay1 faint text and outlines pointed at; --overlay2 the selection;
    --subtext0 secondary text; --text text; --accent the main buttons, the current page, what is chosen, focus and
    badges, with --on-accent on it. The navigation bar is in nav.css. */
 
@@ -84,7 +84,7 @@ body { background: var(--base); }
 .tabs button { display: inline-flex; align-items: center; justify-content: center; gap: .45em; height: calc(var(--ctl) - 4px); padding: 0 calc(var(--ctl) * .32);
                border: 0; border-radius: calc(var(--r-btn) - 1px); background: none; color: var(--subtext0); font-weight: 500; white-space: nowrap; cursor: pointer; }
 .tabs button:hover { color: var(--text); }
-.tabs button[aria-selected="true"] { background: var(--base); color: var(--text); box-shadow: 0 1px 2px rgba(16, 18, 22, .14); }
+.tabs button[aria-selected="true"] { background: var(--tab-on, var(--base)); color: var(--text); box-shadow: 0 1px 2px rgba(16, 18, 22, .14); }
 .tabs.choice button { height: calc(var(--ctl-sm) - 4px); padding-inline: calc(var(--ctl-sm) * .36); }
 .tabs.full { display: flex; width: 100%; }
 .tabs.full button { flex: 1; padding-inline: 4px; }
@@ -128,7 +128,7 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
 .chip:hover { border-color: var(--overlay1); }
 .chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 .chip[aria-pressed="true"] .count { color: inherit; opacity: .75; }
-.chip.removable { background: var(--surface1); border-color: transparent; }
+.chip.removable { background: var(--surface0); border-color: transparent; }
 .chip.removable .icon { --icon: 14px; }
 .tag { display: inline-flex; align-items: center; gap: 5px; padding: 2px 7px; border-radius: var(--r-chip); background: var(--surface0); color: var(--text);
        font-size: .86em; white-space: nowrap; }
@@ -168,6 +168,14 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
 .empty h2 { font-size: 1.15em; font-weight: 600; }
 .empty p { color: var(--subtext0); max-width: 46ch; }
 .empty-icon { display: grid; place-items: center; width: 56px; height: 56px; border-radius: var(--r-panel); background: var(--surface0); color: var(--subtext0); --icon: 26px; }
+
+/* In a light scheme what takes Surface 0 takes Base where it sits on Mantle (the user, 2026-10-16): what has a Mantle
+   background says so, and what has a Base background says so again for what is inside it; a chosen tab on a track that
+   has turned Base takes the page's Surface 0. (A dark scheme's are as everywhere.) */
+:where(.pop, .menu, .cp-box, .b-mw-box .b-f, .b-bulk, .b-foot, .lb-bar, .bd-float, .bd-qtools, .bd-spill, .bd-crow.dragging, .pr-start, .pr-runbar, .pr-timer,
+       .pr-sheets, .pr-mnav) { --surface0: var(--surface0-page); --tab-on: var(--base); }
+:where(.navbar, .bottomnav, .panel, .card, .card-thumb, .b-row, .b-big, .b-table-wrap, .lb-card, .notice, .b-adding, .dialog, .pop.cp, .cp-sub, .desk,
+       .pr-sheets-body, .bd-canvas, .bd-side, .bd-rowpv) { --surface0: var(--surface0-mantle); --tab-on: var(--tab-on-mantle); }
 
 /* the selection and the text cursor */
 ::selection { background: var(--selection); }
