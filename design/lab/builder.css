@@ -102,13 +102,7 @@ body.bd-dragging, body.bd-dragging * { cursor: grabbing !important; }
 .bd-turn { position: absolute; bottom: 20px; right: 36px; font-size: 8px; font-weight: bold; }
 .bd-sheetimg { display: block; width: 100%; height: 100%; object-fit: contain; }
 /* covers and the answer grid: placeholders */
-.bd-cover { position: absolute; inset: 64px 54px 80px; display: flex; flex-direction: column; gap: 12px; }
-.bd-cv-course { font-size: 22px; font-weight: bold; }
-.bd-cv-title { font-size: 16px; }
-.bd-cv-paper { font-size: 12px; }
-.bd-cv-meta { font-size: 11px; line-height: 1.5; }
-.bd-cv-ph, .bd-gridph { display: grid; place-items: center; border: 1.5px dashed #b9bdc4; border-radius: 6px; color: #7a8088; font: 12px var(--font); }
-.bd-cv-ph { margin-top: auto; height: 240px; padding: 16px; text-align: center; }
+.bd-gridph { display: grid; place-items: center; border: 1.5px dashed #b9bdc4; border-radius: 6px; color: #7a8088; font: 12px var(--font); }
 .bd-grid { position: absolute; top: 60px; left: 54px; right: 54px; display: flex; flex-direction: column; align-items: center; gap: 12px; font-size: 11px; }
 .bd-grid table { border-collapse: collapse; }
 .bd-grid :is(th, td) { padding: 3px 9px; text-align: center; }

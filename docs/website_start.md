@@ -162,7 +162,17 @@ the converted dataset. This is where to find what that work needs.
   or Latte's (light), secondary text at 4.5:1 and faint at 3:1 on Mantle at least. The theme menu (the palette in the
   bar) offers Light, Dark or Match this device, then every scheme, light and dark side by side; the Colours page draws
   each as a piece of the site; the Options panel's palette editor changes the scheme on screen colour by colour (kept in
-  the browser). What the designs need from the bank's metadata is in
+  the browser). Round 8 is the cover editor (`cover.js`, `cover.css`), a step at a time
+  as the builder was. A cover is drawn as the exam's (the SQA's layout, without its logo, barcode or "National
+  Qualifications"): the level's block with the subtitle beside it, a line, the title (left) and the subject with the
+  booklet (right), the date and time (the time allowed while empty), a line; the question paper's directions to the
+  answer booklet, or the answer booklet's boxes (Forename(s), Surname, Class), total marks, each section and the
+  instructions, with the paper's own page numbers; a note for the candidates. Its words: the title (the paper's name),
+  a subtitle, the date and time, the note; they are saved with the paper. Step 1 (the frame) options: where the cover
+  is changed (on the cover itself, its words fields with a bar of tools above; in the right column, a Cover panel; in
+  a window with the cover drawn beside the fields; in a panel beside the cover, the pages making room) and, with two
+  booklets, one set of words for both covers or each its own. Which parts a cover shows and its look are placeholders
+  for later steps. The lab's Options panel can dock at the bottom (the site at full width). What the designs need from the bank's metadata is in
   `docs/metadata_needed.md`. The pages not yet designed are placeholders.
 - **No variants** (the user, 2026-10-14): the site has no families of near-identical questions (no grouping, versions
   filter or "other versions"); `families.json` and the index's `family` can go from the export when the site is built.

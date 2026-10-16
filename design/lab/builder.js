@@ -1,6 +1,6 @@
 // The paper builder (round 5), designed a step at a time. Decided: the frame (step 1): Contents at the left; the
 // layout settings in a column at the right with the paper's summary and Export (below 1280 px a panel opened from the
-// tools); no heading at the top (the title and subtitle belong to the cover editor, later); the view tools floating
+// tools); no heading at the top (the title and subtitle are the cover's: cover.js); the view tools floating
 // at the foot of the pages (the booklet jump, one or two pages across, zoom, the marking scheme). The contents (step
 // 2): two lines a question (number, where it is from, marks; its topic), dragged anywhere to reorder its section, a
 // ⋯ menu over the marks, Add questions on its title, a preview of the question beside a row pointed at, the marks
@@ -15,8 +15,8 @@
 // header over every question, Section 1's answers in one table, a long scheme split between rows). Export (step 7):
 // Export PDF opens a window to tick each booklet and the marking instructions, a PDF each or one PDF, or Print.
 // Keeping the paper (step 8): saved when you choose; Share and Start a new paper under Export, Practise and Save a
-// copy in ⋯; the paper's name opens the recent papers. Covers and the answer grid are placeholders until their own
-// steps; the library page is designed later.
+// copy in ⋯; the paper's name opens the recent papers. The covers are cover.js (round 8); the answer grid is a
+// placeholder until its own step.
 
 const BD = {
   title: "Class test: waves and electricity",
@@ -179,13 +179,10 @@ function bdBooklets() {
   return books;
 }
 
-const BD_PAPER = { 0: "", 1: "Paper 1 — Section 1 questions", 2: "Paper 2 — Answer grid and Section 2" };
-function bdOwnPage(pg) {                                   // (covers and the answer grid are placeholders for their own step)
+function bdOwnPage(pg) {                                   // (the covers: cover.js; the answer grid a placeholder for its own step)
   const nums = bdNumbers();
   switch (pg.kind) {
-    case "cover": return `<div class="bd-cover"><div class="bd-cv-course">Higher Physics</div><div class="bd-cv-title">${esc(BD.title)}</div>
-        <div class="bd-cv-paper">${BD_PAPER[pg.paper]}</div>
-        <div class="bd-cv-meta">Duration — ${bdDuration(bdTime())}<br>Total marks — ${bdMarksOf(paperItems().all)}</div><div class="bd-cv-ph">The cover: a placeholder, designed in a later step</div></div>`;
+    case "cover": return cvCover(pg);
     case "sheet": return `<img class="bd-sheetimg" src="${pg.src}" alt="${pg.alt}" loading="lazy">`;
     case "grid": return `<div class="bd-grid"><b>SECTION 1 — Answer grid</b><table>${pg.ids.map(id =>
         `<tr><th>${nums[id]}</th>${"ABCDE".split("").map(l => `<td><span class="bd-bub">${l}</span></td>`).join("")}</tr>`).join("")}</table><span class="bd-gridph">placeholder</span></div>`;
@@ -237,8 +234,9 @@ function bdPaint() {
 function bdFit() {
   const scroll = $(".bd-scroll");
   if (!scroll) return;
-  const natural = BD.view === "spread" ? 2 * PAGE.w + 18 : PAGE.w;
-  BD.z = BD.zoom == null ? Math.max(0.2, Math.min(PRINT, (scroll.clientWidth - 8) / natural)) : BD.zoom * PRINT;
+  const natural = BD.view === "spread" ? 2 * PAGE.w + 18 : PAGE.w, cs = getComputedStyle(scroll);
+  const room = scroll.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);   // (less what is kept free beside the pages)
+  BD.z = BD.zoom == null ? Math.max(0.2, Math.min(PRINT, (room - 8) / natural)) : BD.zoom * PRINT;
   for (const s of $$(".bd-sheets")) s.style.zoom = BD.z;
   for (const v of $$(".bd-zoomval")) v.textContent = `${Math.round(BD.z / PRINT * 100)}%`;
   bdPlaceTools();
@@ -445,7 +443,7 @@ function bdLayout() {
     ${field("Booklets", bdSeg("booklets", [["true", "2 separate papers"], ["false", "One paper"]]))}
     ${field("Answer space", `${bdSeg("space", [["true", "As in the exam"], ["false", "None"]])}
       ${L.space && hand ? `<div class="bd-setnote">${plural(hand, "part")} changed by hand · <button class="bd-link" data-act="bd-spaceall">Reset</button></div>` : ""}`)}
-    ${field("Pages", `${bdSwitch("cover", "Covers")}${bdSwitch("data", "Data sheet")}${bdSwitch("rels", "Relationships sheet")}`)}
+    ${field("Pages", `${bdSwitch("cover", "Covers")}${cvEditLink()}${bdSwitch("data", "Data sheet")}${bdSwitch("rels", "Relationships sheet")}`)}
     ${field("Extra answer pages", `<div class="bd-setrow"><span>At the end</span><span class="stepper">${iconbtn("minus", "Fewer", `data-act="bd-extra" data-d="-1" ${L.extra ? "" : "disabled"}`)}<output>${L.extra}</output>${iconbtn("plus", "More", `data-act="bd-extra" data-d="1" ${L.extra < 6 ? "" : "disabled"}`)}</span></div>`)}
     ${field("Numbering", bdSeg("numbering", [["sections", "Per section"], ["throughout", "Throughout"]]))}
     ${field("Questions", `${bdSwitch("relabel", "Relabel parts")}${bdSwitch("source", "Show where each question is from")}`)}</div>`;
@@ -453,8 +451,8 @@ function bdLayout() {
 // ---------- keeping the paper: saved when you choose (Save, Ctrl+S; the panel says when changes are not saved), the
 // recent papers opened from its name. The prototype keeps the papers in memory only, and Share says what it would
 // download.
-const bdSig = () => JSON.stringify([state.basket, [...BD.keep], [...BD.given], [...BD.space], [...BD.breaks], [...BD.pbreaks], BD.L]);
-const bdSnap = () => ({ title: BD.title, basket: [...state.basket], keep: [...BD.keep], given: [...BD.given], space: [...BD.space], breaks: [...BD.breaks], pbreaks: [...BD.pbreaks], L: { ...BD.L } });
+const bdSig = () => JSON.stringify([state.basket, [...BD.keep], [...BD.given], [...BD.space], [...BD.breaks], [...BD.pbreaks], BD.L, BD.title, cvSaved()]);
+const bdSnap = () => ({ title: BD.title, basket: [...state.basket], keep: [...BD.keep], given: [...BD.given], space: [...BD.space], breaks: [...BD.breaks], pbreaks: [...BD.pbreaks], L: { ...BD.L }, cover: cvSaved() });
 let bdPapers = null;                                       // the saved papers, {id, title, at, snap}: this one and three samples
 function bdPaperList() {
   if (bdPapers) return bdPapers;
@@ -510,6 +508,7 @@ function bdLoad(sn, current, at) {
   Object.assign(BD, { title: sn.title, keep: new Map(sn.keep), given: new Map(sn.given), space: new Map(sn.space), breaks: new Set(sn.breaks), pbreaks: new Set(sn.pbreaks), L: { ...sn.L },
                       current, loadedAt: at, sel: null, hov: null, sp: null, choosing: null, zoom: null, lastSig: null });
   state.basket = [...sn.basket];
+  cvLoad(sn.cover);
   setActiveNav();
 }
 function bdOpenPaper(id) {
@@ -755,6 +754,7 @@ function renderBuild(main) {
   const { all } = paperItems();
   const books = all.length ? bdBooklets() : [];
   BD.books = books.map(b => b.pages.length);
+  BD.pagesNow = books;                                     // (the covers give the page a sheet or the grid is on)
   bdKeepTrack();
   const pageCount = books.reduce((s, b) => s + b.pages.length, 0);
   const ms = BD.scheme && all.length;
@@ -776,7 +776,7 @@ function renderBuild(main) {
           : books.map(b => `<section class="bd-book" id="bd-book-${b.n}" data-n="${b.n}">${books.length > 1 ? `<h2 class="bd-booklabel">Paper ${b.n}<span> · ${plural(b.pages.length, "page")}</span></h2>` : ""}<div class="bd-sheets" data-view="${BD.view}"></div></section>`).join("")}</div>
         <div class="bd-qtools" role="toolbar" aria-label="The question's tools" hidden></div><div class="bd-stools" hidden></div>
         <div class="bd-float" role="toolbar" aria-label="View">${tools}</div></section>
-      <aside class="bd-side bd-right" aria-label="The paper and its layout">${bdPaperPanel(summary)}${panel("Layout", bdLayout(), { actions: x("bd-x-lay"), cls: "bd-panel bd-layout" })}</aside>
+      <aside class="bd-side bd-right" aria-label="The paper and its layout">${bdPaperPanel(summary)}${cvPanel()}${panel("Layout", bdLayout(), { actions: x("bd-x-lay"), cls: "bd-panel bd-layout" })}</aside>
     </div><div class="bd-scrim" data-act="bd-close"></div></div>`;
   if (ms) for (const pg of bdSchemePages()) $(".bd-sheets", main).appendChild(pg);
   else books.forEach((b, i) => {
@@ -793,6 +793,7 @@ function renderBuild(main) {
   bdTools();
   bdSpy();
   bdPartsWindow();
+  cvAfterRender();
 }
 
 // ---------- changes to the paper ----------
