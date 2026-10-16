@@ -116,7 +116,9 @@ function placePop(anchor) {
   const r = anchor.getBoundingClientRect(), w = pop.offsetWidth;
   const edge = innerWidth - (state.optsOpen && innerWidth >= 900 ? state.optsW : 0) - 8;   // (clear of the options panel)
   const left = r.left + w > edge ? Math.max(8, Math.min(r.right, edge) - w) : r.left;
-  Object.assign(pop.style, { top: `${r.bottom + 6}px`, left: `${left}px` });
+  const below = innerHeight - r.bottom - 14, above = r.top - 14, up = pop.offsetHeight > below && above > below;   // (above its button where there is more room there)
+  pop.style.maxHeight = `${Math.max(120, up ? above : below)}px`;
+  Object.assign(pop.style, { top: `${up ? Math.max(8, r.top - 6 - pop.offsetHeight) : r.bottom + 6}px`, left: `${left}px` });
 }
 function refillPop(content) { const pop = $(".pop"); if (pop) { pop.innerHTML = content; setActiveNav(); } }
 function closePop() {

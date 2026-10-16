@@ -44,17 +44,36 @@
 .cv-fx { position: absolute; top: -9px; right: -9px; z-index: 1; display: none; place-items: center; width: 20px; height: 20px; padding: 0; border: 0; border-radius: 50%;
          background: #c53030; color: #fff; cursor: pointer; --icon: 12px; }
 .cv-fld:hover .cv-fx, .cv-fx:focus-visible { display: grid; }
-/* one's own paragraph: typed where it prints, moved by a grip in the margin; on the covers (no list) a paragraph's × in
-   the right margin, the FOR OFFICIAL USE boxes' beside them, and + under the last paragraph to put one back or add one */
+/* one's own paragraph: typed where it prints, moved by a grip in the margin */
 .cv-win .cv-body > [data-part] { position: relative; }
-.cv-pgrip { position: absolute; left: -26px; top: -2px; display: none; width: 20px; height: 18px; color: #8a8f98; }
+.cv-pgrip { position: absolute; left: calc(-26px * var(--cv-unz, 1)); top: -2px; display: none; width: calc(20px * var(--cv-unz, 1)); height: calc(18px * var(--cv-unz, 1));
+            color: #8a8f98; --icon: calc(14px * var(--cv-unz, 1)); }
 .cv-owntext:hover > .cv-pgrip, .cv-owntext:focus-within > .cv-pgrip { display: grid; }
 .cv-owntext > .cv-w { display: block; }
-.cv-fx.cv-pfx { top: -1px; right: -30px; }
-.cv-fx.cv-ofx { top: 50px; left: 541px; right: auto; }
-.cv-body > [data-part]:hover > .cv-pfx, .cv-official:hover > .cv-ofx { display: grid; }
+/* on the covers (no list): a light outline on what the pointer is over, a strong one on what is selected, its toolbar
+   over it (in the window, not the zoomed page: screen-sized), + Add under the paragraphs; the editable words outlined
+   only on hover (or while empty) */
+.cv-l-oncover .cv-cover :is(.cv-body > [data-part], .cv-fld, .cv-ohit) { border-radius: calc(3px * var(--cv-unz)); }
+.cv-l-oncover .cv-body > [data-part]:hover:not(:has(.cv-fld:hover, .cv-w:hover)), .cv-l-oncover .cv-fld:hover, .cv-l-oncover .cv-official:hover > .cv-ohit {
+  outline: calc(1px * var(--cv-unz)) solid color-mix(in srgb, var(--accent) 50%, transparent); outline-offset: calc(3px * var(--cv-unz)); }
+.cv-l-oncover .cv-cover .cv-sel { outline: calc(2px * var(--cv-unz)) solid var(--accent) !important; outline-offset: calc(3px * var(--cv-unz)); background-color: color-mix(in srgb, var(--accent) 8%, transparent); }
+.cv-ohit { position: absolute; left: 192px; top: 34px; width: 349px; height: 52px; }
+.cv-ohit2 { left: 458px; top: 104px; width: 83px; height: 50px; }
+.cv-covers { position: relative; }
+.cv-tools { position: absolute; z-index: 12; display: flex; align-items: center; gap: 2px; padding: 3px 3px 3px 10px; border: 1px solid var(--surface1); border-radius: var(--r-btn);
+            background: var(--base); box-shadow: var(--shadow-pop); animation: pop-in .12s ease-out; }
+.cv-tname { max-width: 220px; margin-right: 6px; overflow: hidden; font-size: .88em; font-weight: 600; white-space: nowrap; text-overflow: ellipsis; }
+.cv-tools .iconbtn { width: var(--ctl-sm); height: var(--ctl-sm); }
 .cv-addprow { position: relative; height: 0; }
-.cv-addf.cv-addp { top: 2px; bottom: auto; }
+.cv-addchip { position: absolute; left: 0; top: calc(4px * var(--cv-unz)); display: inline-flex; align-items: center; gap: calc(4px * var(--cv-unz)); height: calc(26px * var(--cv-unz));
+              padding: 0 calc(11px * var(--cv-unz)) 0 calc(8px * var(--cv-unz)); border: calc(1px * var(--cv-unz)) dashed var(--accent); border-radius: calc(13px * var(--cv-unz));
+              background: #fff; color: var(--accent); font: 600 calc(12.5px * var(--cv-unz))/1 var(--font); cursor: pointer; --icon: calc(14px * var(--cv-unz)); }
+.cv-addchip:hover { border-style: solid; background: color-mix(in srgb, var(--accent) 8%, #fff); }
+.cv-l-oncover .cv-cover .cv-w { outline-color: transparent; }
+.cv-l-oncover .cv-cover .cv-w:hover { outline-color: #2f6fed; }
+.cv-l-oncover .cv-cover .cv-w:empty { outline-color: #b4b9c2; }
+.cv-l-oncover .cv-cover .cv-w:focus { outline: calc(1.5px * var(--cv-unz)) solid #2f6fed; }
+.cv-pophead { padding: 8px 10px 2px; color: var(--subtext0); font-size: .8em; font-weight: 600; }
 .cv-fld:hover > .cv-box, .cv-fld:hover .cv-cells { outline: 1.5px dashed #c53030; outline-offset: 2px; }
 .cv-addf { position: absolute; right: -32px; bottom: 6px; display: grid; place-items: center; width: 22px; height: 22px; padding: 0; border: 1px dashed #2f6fed;
            border-radius: 50%; background: #fff; color: #2f6fed; cursor: pointer; --icon: 13px; }      /* (in the margin, beside the boxes) */

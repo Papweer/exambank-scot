@@ -187,8 +187,13 @@ the converted dataset. This is where to find what that work needs.
   typed on the cover, moved by a grip in its margin; one left empty goes when the window closes). Where the list sits
   is open (lab option `cvlist`): columns beside the covers (as many as the height needs, or along the foot when that
   gives larger covers), tabs beside them (Details / Question paper / Answer booklet), menus over each cover (Details
-  and Paragraphs buttons above it open its list over it), or none (× on a paragraph or the FOR OFFICIAL USE boxes takes
-  it away, + under the paragraphs puts one back or adds one's own). Details and paragraphs are dragged into a new order, on a cover or in
+  and Paragraphs buttons above it open its list over it), or none: on the covers, a click selects a paragraph, a
+  detail or the FOR OFFICIAL USE boxes (a strong outline; a light one on hover) and a toolbar over it, screen-sized
+  whatever the zoom, names it and moves it up or down (left or right for a detail) among those shown or hides it
+  (Alt + arrows and Delete too; a click elsewhere or Escape lets it go); "+ Add" under a cover's paragraphs opens one
+  menu of what is not on it (details, hidden paragraphs, the boxes, one's own detail or text), and what is added comes
+  selected. The editable words there are outlined only on hover or while empty. Pop-ups site-wide now open above their
+  button where there is more room above. Details and paragraphs are dragged into a new order, on a cover or in
   the list: the dragged one follows the pointer while the rest slide to where they would be if it were let go, on the
   cover and in the list at once (the cover tightening as it would), and Escape puts it all back; a detail turned on goes to its place in the order (every detail keeps one, on or off; one added to the
   format's goes after the one before it in `CV_FIELDS`: class, teacher and date after the name, candidate number last).
