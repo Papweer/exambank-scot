@@ -161,8 +161,7 @@ the converted dataset. This is where to find what that work needs.
   the page (a dark page's Mantle at least as visible as Mocha's), the rest the text in the page at Mocha's shares (dark)
   or Latte's (light), secondary text at 4.5:1 and faint at 3:1 on Mantle at least. The theme menu (the palette in the
   bar) offers Light, Dark or Match this device, then every scheme, light and dark side by side; the Colours page draws
-  each as a piece of the site; the Options panel's palette editor changes the scheme on screen colour by colour (kept in
-  the browser). Round 8 is the cover editor (`cover.js`, `cover.css`), a step at a time
+  each as a piece of the site. Round 8 is the cover editor (`cover.js`, `cover.css`), a step at a time
   as the builder was. A cover is drawn as the exam's (the SQA's layout, without its logo, barcode or "National
   Qualifications"): the level's block with the subtitle beside it, a line, the title (left) and the subject with the
   booklet (right), the date and time (the time allowed while empty), a line; the question paper's directions to the

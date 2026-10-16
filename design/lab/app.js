@@ -400,7 +400,6 @@ function optsPanel() {
     <div class="opts-widths"><span>Site width <b id="opts-w">–</b></span><span class="opts-gap"></span>${[["Phone", 390], ["Tablet", 820], ["Tablet wide", 1024], ["Laptop", 1280]].map(([l, w]) =>
       `<button data-act="opts-width" data-v="${w}" title="${w} px">${l}</button>`).join("")}</div>
     <div class="opts-body">
-      <section class="te" id="te"></section>
       ${OPTIONS.note ? `<section><p>${esc(OPTIONS.note)}</p></section>` : ""}
       ${PRESETS.length ? `<section><h3>Start from</h3><div class="opts-presets">${PRESETS.map(p => `<button data-act="preset" data-v="${p.id}"><b>${esc(p.name)}</b><span>${esc(p.desc)}</span></button>`).join("")}</div></section>` : ""}
       ${AXES.map(a => `<section><h3>${esc(a.name)}</h3>${a.hint ? `<p>${esc(a.hint)}</p>` : ""}<div class="opts-choices">${a.choices.map(c =>
@@ -408,7 +407,6 @@ function optsPanel() {
       ${AXES.length ? `<section><h3>Tell me what you picked</h3><p>Your choices as text, to paste into the chat.</p><button class="opts-copy" data-act="copy-opts">${icon("copy")}Copy my choices</button><textarea id="opts-text" readonly rows="5" aria-label="Your choices"></textarea></section>` : ""}
     </div>`;
   syncOpts();
-  teFill();
 }
 function syncOpts() {                                     // (in place, so the panel keeps its scroll position)
   const o = state.lab, preset = PRESETS.find(p => AXES.every(a => p.values[a.id] === o[a.id]));

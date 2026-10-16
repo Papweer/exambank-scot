@@ -1,6 +1,6 @@
 {
  "title": "Cover editor, step 1",
- "note": "Round 8, the cover editor, a step at a time. Step 1, the frame: where the cover is changed and how two booklets' covers relate. The cover is drawn as the exam's (without the SQA's logo, barcode or \"National Qualifications\"), with the paper's own marks, sections and page numbers; its words are the title (the paper's name), a subtitle, the date and time (the time allowed while empty) and a note. Which parts it shows and its look are placeholders for later steps. Below the options: the palette editor and the site's schemes.",
+ "note": "Round 8, the cover editor, a step at a time. Step 1, the frame: where the cover is changed and how two booklets' covers relate. The cover is drawn as the exam's (without the SQA's logo, barcode or \"National Qualifications\"), with the paper's own marks, sections and page numbers; its words are the title (the paper's name), a subtitle, the date and time (the time allowed while empty) and a note. Which parts it shows and its look are placeholders for later steps. Below the options: the site's light and dark scheme.",
  "axes": [
   {
    "id": "cvwhere",

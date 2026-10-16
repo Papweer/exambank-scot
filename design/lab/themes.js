@@ -64,7 +64,6 @@ const THEMES = {
 };
 const TH_ALL = [...THEMES.light.map(t => ["light", ...t]), ...THEMES.dark.map(t => ["dark", ...t])];
 const thOf = id => TH_ALL.find(t => t[1] === id);
-const ctpOf = id => thOf(id)?.[8]?.ctp;                    // (the Catppuccin flavour a scheme is, if it is one)
 function thPalette([mode, , , , page, ink, accent, onAccent, more = {}]) {
   if (more.ctp) {                                         // (secondary and faint text a step stronger where the palette's read too faint on
     const P = CTP[more.ctp], ok = (a, n) => thContrast(P[a], P.mantle) >= n;   //  Mantle: Latte's Subtext 0 and Overlay 1)
@@ -112,7 +111,6 @@ const thPick = mode => thOf(state.lab[mode]) ? state.lab[mode] : THEMES[mode][0]
 function applyTheme() {
   const dark = TH.mode === "dark" || (TH.mode === "system" && thDevice.matches);
   document.documentElement.dataset.scheme = thPick(dark ? "dark" : "light");
-  teFill();
 }
 thDevice.addEventListener("change", () => { if (TH.mode === "system") { applyTheme(); navbar(); } });
 function setTheme(mode) {                                  // (the theme menu, and the bar's Light / dark)
@@ -181,137 +179,3 @@ document.addEventListener("click", ev => {
     case "th-use": { const y = scrollY; setScheme(d.v); window.scrollTo(0, y); return; }
   }
 });
-
-// ---------- the palette editor (at the top of the Options panel): the scheme on screen, colour by colour ----------
-// An edit sets one of the palette's colours on that scheme (kept in this browser) over what the scheme gives; Catppuccin's
-// schemes pick from their palette by name (so edits can go to the other flavour as they are). Copy gives the palette.
-const TE_ROLES = [
-  ["Backgrounds", [
-    ["base", "Base", "The page, menus, what is raised (mode and level cards, tick boxes, the chosen tab, answer letters), text on green, red and yellow"],
-    ["mantle", "Mantle", "The bar, panels, cards, windows, what lies behind a question, the course picker"],
-    ["crust", "Crust", "The dimming behind a window, shadows (dark schemes)"]]],
-  ["Surfaces", [
-    ["surface0", "Surface 0", "Buttons, inputs, chips, filters in use, tags, tabs, toasts, outlines of controls; menu items and rows pointed at (in a light scheme, Mantle where they sit on Base and Base where they sit on Mantle)"],
-    ["surface1", "Surface 1", "Lines and edges; buttons and links pointed at; progress steps"],
-    ["surface2", "Surface 2", "Not used yet"]]],
-  ["Overlays and text", [
-    ["overlay0", "Overlay 0", "Not used yet"],
-    ["overlay1", "Overlay 1", "Faint text; outlines pointed at"],
-    ["overlay2", "Overlay 2", "The selection (at 30%)"],
-    ["subtext0", "Subtext 0", "Secondary text"],
-    ["subtext1", "Subtext 1", "Not used yet"],
-    ["text", "Text", "Text, also a toast's, a chip's and a tag's"]]],
-  ["Accent", [
-    ["accent", "Accent", "Main buttons, the current page, what is chosen, the focus outline, badges, a starred star"],
-    ["on-accent", "On the accent", "The text on it"]]],
-  ["Marks and warnings", [["ok", "Success", "Full marks, right answers"], ["bad", "Errors", "Lost marks, wrong answers"], ["warn", "Warnings", ""]]],
-  ["Units", [["u-odu", "Our Dynamic Universe", ""], ["u-pw", "Particles and Waves", ""], ["u-elec", "Electricity", ""], ["u-skills", "Skills", ""], ["u-off", "Off-spec", ""]]],
-  ["Other", [["caret", "Text cursor", ""]]],
-];
-const TE = { edits: (() => { try { return JSON.parse(localStorage.getItem(`${STORE}-palette`) || "{}"); } catch { return {}; } })(), open: null, shut: new Set() };
-document.head.insertAdjacentHTML("beforeend", `<style id="theme-edits"></style>`);
-function teCss(id, { c, a = 100 }) {                       // (a palette name or a colour, at an opacity, as CSS)
-  const hex = CTP[ctpOf(id)]?.[c] || c;
-  return a >= 100 ? hex : `rgba(${thRgb(hex).map(x => Math.round(x * 255)).join(", ")}, ${a / 100})`;
-}
-function teApply() {                                       // (over the scheme's rule, on the page and its previews)
-  for (const id of Object.keys(TE.edits)) if (!Object.keys(TE.edits[id]).length) delete TE.edits[id];
-  $("#theme-edits").textContent = Object.entries(TE.edits).map(([id, ed]) =>
-      `[data-scheme="${id}"][data-scheme] { ${Object.entries(ed).map(([k, v]) => `--${k}: ${teCss(id, v)};`).join(" ")} }`).join("\n");
-  try { localStorage.setItem(`${STORE}-palette`, JSON.stringify(TE.edits)); } catch {}
-}
-teApply();
-function teNow(id, tok) {                                  // { c, a, edited }: the edit, else the scheme's own
-  const ed = TE.edits[id]?.[tok];
-  if (ed) return { ...ed, edited: true };
-  const p = TH_PAL[id], u = TH_UNITS.indexOf(tok.slice(2));
-  return { c: tok.startsWith("u-") && u >= 0 ? p.units[u] : p[tok], a: 100 };
-}
-function teName(id, { c, a = 100 }) {
-  if (!a) return "None";
-  const fl = ctpOf(id), hex = (CTP[fl]?.[c] || c).toLowerCase();
-  const name = (fl && CTP_NAMES.find(([k]) => k === c || CTP[fl][k] === hex)?.[1]) || hex.toUpperCase();
-  return a < 100 ? `${name} at ${a}%` : name;
-}
-function teSwatches(id) {                                  // (Catppuccin: its palette by name; any other scheme: its own colours, white and black)
-  const fl = ctpOf(id);
-  if (fl) return CTP_NAMES.map(([k, l]) => [k, l, CTP[fl][k]]);
-  const all = [...TE_ROLES.flatMap(([, rs]) => rs).map(([k, l]) => [l, teNow(id, k).c]), ["White", "#ffffff"], ["Black", "#000000"]];
-  return all.filter(([, h], i) => all.findIndex(x => x[1] === h) === i).map(([l, h]) => [h, l, h]);
-}
-function teRow(id, [tok, label, hint]) {
-  const v = teNow(id, tok), open = TE.open === tok;
-  return `<div class="te-row${v.edited ? " edited" : ""}">
-    <button class="te-cur" data-act="te-open" data-v="${tok}" aria-expanded="${open}"><i class="te-sw" style="--c:${teCss(id, v)}"></i>
-      <span class="te-label"><b>${label}</b>${hint ? `<small>${hint}</small>` : ""}</span><em>${teName(id, v)}</em></button>
-    <button class="te-ic" data-act="te-show" data-v="${tok}" title="Show where it is" aria-label="Show where: ${label}">${icon("eye")}</button>
-    ${v.edited ? `<button class="te-ic" data-act="te-reset" data-v="${tok}" title="Back to the scheme's" aria-label="Put back: ${label}">${icon("undo")}</button>` : ""}
-  </div>${open ? tePicker(id, tok, v) : ""}`;
-}
-function tePicker(id, tok, v) {
-  const fl = ctpOf(id), sws = teSwatches(id);
-  const sw = ([k, l, hex]) => `<button class="te-swatch" data-act="te-pick" data-v="${tok}" data-c="${k}" title="${l}" aria-label="${l}" aria-pressed="${k === v.c}" style="--c:${hex}"></button>`;
-  return `<div class="te-pick">${(fl ? [sws.slice(0, 14), sws.slice(14)] : [sws]).map(g => `<div class="te-sws">${g.map(sw).join("")}</div>`).join("")}
-    <div class="te-field"><button class="te-btn te-none" data-act="te-none" data-v="${tok}" aria-pressed="${v.a === 0}">None</button><span>no colour at all (opacity 0)</span></div>
-    <label class="te-field">Any colour <input type="color" data-te-custom="${tok}" value="${CTP[fl]?.[v.c] || v.c}"></label>
-    <label class="te-field">Opacity <input type="range" min="0" max="100" data-te-alpha="${tok}" value="${v.a}"><output>${v.a}%</output></label></div>`;
-}
-function teFill() {
-  const box = $("#te");
-  if (!box) return;
-  const id = document.documentElement.dataset.scheme, fl = ctpOf(id), n = Object.keys(TE.edits[id] || {}).length, other = fl && (fl === "latte" ? "mocha" : "latte");
-  box.innerHTML = `<h3>This scheme's palette</h3>
-    <p>Editing <b>${esc(thOf(id)[2])}</b>, the scheme on screen (the theme menu switches light and dark). Each colour says what it paints; open
-      one to change it, and the site changes as you go. The eye shows where it is.</p>
-    <div class="te-tools"><button class="opts-copy" data-act="te-copy">${icon("copy")}Copy the palette</button>
-      ${n ? `<button class="te-btn" data-act="te-reset-all">Undo all ${n}</button>` : ""}
-      ${other && n ? `<button class="te-btn" data-act="te-same" data-v="${other}">Same in ${thOf(other)[2].replace("Catppuccin ", "")}</button>` : ""}</div>
-    <textarea id="te-text" readonly rows="4" hidden aria-label="The palette"></textarea>
-    ${TE_ROLES.map(([g, rs]) => `<details class="te-group" data-g="${esc(g)}" ${TE.shut.has(g) ? "" : "open"}><summary>${g}</summary>${rs.map(r => teRow(id, r)).join("")}</details>`).join("")}`;
-}
-let teShowing = null;
-function teShow(tok) {                                     // (the colour in a loud pink for a moment)
-  const root = document.documentElement.style;
-  if (teShowing) { clearTimeout(teShowing.t); root.removeProperty(`--${teShowing.tok}`); }
-  root.setProperty(`--${tok}`, "#ff2bd6");
-  teShowing = { tok, t: setTimeout(() => { root.removeProperty(`--${tok}`); teShowing = null; }, 1600) };
-}
-function teSet(id, tok, v) { (TE.edits[id] ??= {})[tok] = v; teApply(); teFill(); }
-document.addEventListener("click", ev => {
-  const t = ev.target.closest("[data-act^='te-']");
-  if (!t) return;
-  const id = document.documentElement.dataset.scheme, tok = t.dataset.v;
-  switch (t.dataset.act) {
-    case "te-open": TE.open = TE.open === tok ? null : tok; return teFill();
-    case "te-pick": return teSet(id, tok, { c: t.dataset.c, a: teNow(id, tok).a || 100 });      // (a colour picked shows, even after None)
-    case "te-none": return teSet(id, tok, { c: teNow(id, tok).c, a: 0 });
-    case "te-reset": delete TE.edits[id]?.[tok]; teApply(); return teFill();
-    case "te-reset-all": delete TE.edits[id]; teApply(); return teFill();
-    case "te-same": TE.edits[tok] = { ...TE.edits[id] }; teApply(); return toast(`${thOf(tok)[2]} now has these colours too`);
-    case "te-show": return teShow(tok);
-    case "te-copy": {
-      const text = `${thOf(id)[2]}\n${TE_ROLES.map(([g, rs]) => `${g} — ${rs.map(([k, l]) => { const v = teNow(id, k); return `${l}: ${teName(id, v)}${v.edited ? " (changed)" : ""}`; }).join("; ")}`).join("\n")}`;
-      const area = $("#te-text");
-      area.hidden = false; area.value = text; area.select();
-      return navigator.clipboard?.writeText(text).then(() => toast("Copied the palette"), () => {});
-    }
-  }
-});
-document.addEventListener("input", ev => {                 // (live while a colour or the opacity is dragged; drawn again on change)
-  const el = ev.target, tok = el.dataset.teCustom || el.dataset.teAlpha;
-  if (!tok) return;
-  const id = document.documentElement.dataset.scheme, now = teNow(id, tok);
-  const v = el.dataset.teCustom ? { c: el.value, a: now.a } : { c: now.c, a: +el.value };
-  (TE.edits[id] ??= {})[tok] = v;
-  teApply();
-  if (el.dataset.teAlpha) el.nextElementSibling.textContent = `${v.a}%`;
-  const row = el.closest(".te-pick").previousElementSibling;
-  row.querySelector(".te-sw").style.setProperty("--c", teCss(id, v));
-  row.querySelector("em").textContent = teName(id, v);
-  row.classList.add("edited");
-});
-document.addEventListener("change", ev => { if (ev.target.dataset.teCustom || ev.target.dataset.teAlpha) teFill(); });
-document.addEventListener("toggle", ev => {                // (a group shut stays shut while the editor is drawn again)
-  const g = ev.target.closest?.(".te-group")?.dataset.g;
-  if (g) ev.target.open ? TE.shut.delete(g) : TE.shut.add(g);
-}, true);
