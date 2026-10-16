@@ -161,19 +161,24 @@
      "desc": "As now"
     },
     {
+     "id": "surface",
+     "name": "On the surface",
+     "desc": "No outline: lighter cards on the panel they sit on (darker in dark schemes)"
+    },
+    {
      "id": "tint",
      "name": "The panel colour",
-     "desc": "No outline"
+     "desc": "No outline, the same colour as the panel they sit on: only the chosen one stands out"
     },
     {
      "id": "tintline",
      "name": "The panel colour, outlined",
-     "desc": "A thin line round each"
+     "desc": "The panel's colour, with a thin line round each"
     },
     {
      "id": "page",
-     "name": "Outlined, on the page",
-     "desc": "No fill of their own"
+     "name": "Outlined, no fill",
+     "desc": "No fill of their own (the panel shows through), with a firmer outline"
     },
     {
      "id": "raised",
