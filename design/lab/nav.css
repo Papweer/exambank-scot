@@ -58,7 +58,7 @@
 @keyframes badge-pulse { 40% { transform: scale(1.35); } }
 
 /* a notice for a course without questions (the prototype only); the library page's tabs */
-.notice { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: var(--gap-lg); padding: 10px 12px; border-radius: var(--r-panel); background: var(--tint); }
+.notice { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: var(--gap-lg); padding: 10px 12px; border-radius: var(--r-panel); background: var(--card); }
 .notice > span { flex: 1 1 260px; }
 .notice > .icon { color: var(--ink-2); }
 .lib-tabs { margin: -6px 0 var(--gap); }
@@ -132,7 +132,7 @@
            font-size: .92em; line-height: 1.25; text-align: left; cursor: pointer; }
 .cp-pill:hover { background: var(--fill-2); }
 .cp-pill[data-has="true"] { font-weight: 600; }
-.cp-pill[aria-current="true"] { background: var(--primary); color: var(--on-primary); }
+.cp-pill[aria-current="true"] { background: var(--pill); color: var(--on-pill); }
 .cp-pill .icon { --icon: 14px; color: var(--ink-3); }
 .cp-pill[aria-pressed="true"] .icon { color: var(--ink); }
 @media (pointer: coarse) { .cp-pill { min-height: 34px; } }

@@ -14,8 +14,8 @@
 
 /* your questions as cards */
 .lb-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--card-min), 1fr)); gap: var(--gap); }
-.lb-card { display: flex; flex-direction: column; min-width: 0; overflow: hidden; border-radius: var(--r-panel); background: var(--tint); transition: background-color .12s, box-shadow .12s; }
-.lb-card:hover { background: color-mix(in srgb, var(--ink) 4%, var(--tint)); }
+.lb-card { display: flex; flex-direction: column; min-width: 0; overflow: hidden; border-radius: var(--r-panel); background: var(--card); transition: background-color .12s, box-shadow .12s; }
+.lb-card:hover { background: color-mix(in srgb, var(--ink) 4%, var(--card)); }
 .lb-thumb { position: relative; height: var(--thumb-h); padding: 10px 10px 0; overflow: hidden; border-bottom: 1px solid var(--line); }
 .lb-thumb .thumb-box { display: flex; justify-content: center; align-items: flex-start; height: 100%; }
 .lb-meta { display: flex; flex-direction: column; gap: 2px; min-width: 0; padding: 10px 12px 0; }

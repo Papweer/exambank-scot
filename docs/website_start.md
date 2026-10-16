@@ -140,9 +140,18 @@ the converted dataset. This is where to find what that work needs.
   generic ones and borrowed palettes (Solarized, Catppuccin, Gruvbox, Nord, Rosé Pine, Dracula, Tokyo Night, One Dark),
   to narrow down to the site's defaults. A scheme gives a few colours (page, surface, panels, ink, the accent and its
   text, status and unit colours where it has its own) and `thRule()` works out every token from them, so all schemes
-  set the same tokens. A scheme can also give any token outright (`set`): the "pure" Catppuccin Latte and Mocha (the user's
-  request, beside the originals) take every solid colour from their palette, fades and shadows aside; the white question
-  sheets stay white. Every scheme meets WCAG AA: body text 4.5:1 or more (7:1 for all but Rosé Pine Dawn, Solarized
+  set the same tokens. A scheme can also give any token outright (`set`). The panel colour is split by role: `--pane` (boxes of
+  controls: `.panel`, the All filters window's boxes, the builder's floating columns), `--card` (things in a list:
+  cards, rows, large previews, My questions, notices), `--behind` (behind a question); `--pill` is a chosen chip or
+  subject; `--selection`, `--selection-ink` and `--caret` are optional. Every other scheme sets the first three to its
+  panel colour and the pill to its accent. Round 7c, a test (the user found palette-only Catppuccin ugly and asked for
+  the whole site redone by the Catppuccin style guide): "Catppuccin Latte / Mocha, by the guide" (`ctp-latte`,
+  `ctp-mocha`, beside the originals): page Base; navigation bar and pop-ups Mantle (secondary panes); panels and cards
+  Surface 0 (surface elements); behind a question Crust; text Text, Subtext 1 (Latte) / Subtext 0 (Mocha), Overlay 1
+  (subtle); lines Surface 1 and Overlay 0 (inactive border); fills Overlay 2 at 12/20/30%; accent Mauve on Base; focus
+  Lavender (active border); chosen chips Blue (pills); Green / Yellow / Red; selection Overlay 2 at 30%; cursor
+  Rosewater. Options set the roles the guide leaves open (panels, cards, behind a question), on those two schemes only.
+  The white question sheets stay white. Every scheme meets WCAG AA: body text 4.5:1 or more (7:1 for all but Rosé Pine Dawn, Solarized
   dark and One Dark), secondary text 4.5:1 on the panels, faint text 3:1, buttons 4.5:1 (the secondary and faint greys
   are mixed to reach those; four borrowed accents moved a shade). The site shows the light scheme chosen or the dark
   one, as the theme menu says (Light, Dark, Match this device); the Colours page draws every scheme as a small piece

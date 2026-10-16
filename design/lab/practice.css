@@ -182,7 +182,7 @@
 .pr-sheets { display: flex; flex-direction: column; height: 100%; overflow: hidden; border: 1px solid var(--line); border-radius: var(--r-panel); background: var(--surface); box-shadow: var(--shadow-pop); }
 .pr-sheets-head { display: flex; align-items: center; gap: 8px; padding: 10px 10px 10px 12px; border-bottom: 1px solid var(--line); }
 .pr-sheets-head .iconbtn { margin-left: auto; }
-.pr-sheets-body { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding: 10px; background: var(--tint); }
+.pr-sheets-body { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding: 10px; background: var(--behind); }
 .pr-sheets-body img { display: block; width: 100%; height: auto; border-radius: var(--r-sheet); background: #fff; filter: var(--paper-filter); }
 .pr-sharefield { width: 100%; }
 .pr-qr { display: grid; place-items: center; min-height: 120px; margin: 4px 0 12px; }

@@ -35,3 +35,13 @@
 .th-starbtn[aria-pressed="true"] { color: var(--warn); }
 .th-chosen { display: inline-flex; align-items: center; gap: 4px; color: var(--ok); font-size: .9em; font-weight: 600; white-space: nowrap; --icon: 14px; }
 
+/* The Catppuccin "by the guide" schemes: options for the roles the style guide leaves open (on the root as
+   data-o-<axis>; the schemes give the palette's neutrals as --ctp-*). */
+:root[data-scheme^="ctp-"][data-o-ctppane="mantle"] { --pane: var(--ctp-mantle); }
+:root[data-scheme^="ctp-"][data-o-ctppane="crust"] { --pane: var(--ctp-crust); }
+:root[data-scheme^="ctp-"][data-o-ctppane="base"] { --pane: var(--ctp-base); }
+:root[data-scheme^="ctp-"][data-o-ctpcard="mantle"] { --card: var(--ctp-mantle); }
+:root[data-scheme^="ctp-"][data-o-ctpcard="base"] { --card: var(--ctp-base); }
+:root[data-scheme^="ctp-"][data-o-ctpbehind="mantle"] { --behind: var(--ctp-mantle); }
+:root[data-scheme^="ctp-"][data-o-ctpbehind="base"] { --behind: var(--ctp-base); }
+:root[data-scheme^="ctp-"][data-o-ctpbehind="surface0"] { --behind: var(--ctp-surface0); }

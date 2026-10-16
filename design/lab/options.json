@@ -1,7 +1,83 @@
 {
- "title": "Colours, round 7",
- "note": "19 light and 19 dark schemes, every one drawn on the Colours page (Colours in the bar at the top). Star the ones you like there and Use one to make it the site's; or pick here. The theme menu (the palette in the navigation bar) says whether the site shows the light scheme, the dark one, or follows the device. Round 7b's picks (cards, behind a question, mode and level cards, pop-ups and the navigation bar) are now in every scheme.",
+ "title": "Colours, round 7c",
+ "note": "Round 7c, a test: Catppuccin Latte and Mocha \"by the guide\" (in the scheme lists below, beside the originals) colour every part of the site as the Catppuccin style guide says: Base for the page, Mantle for the navigation bar and pop-ups, Surface 0 for panels and cards, Text, Subtext and Overlay 1 for text, Mauve as the accent with Base on it, Lavender for focus, Blue for chosen chips (its pills), Green, Yellow and Red for success, warnings and errors, Overlay 2 at 30% for a selection, a Rosewater cursor. The first three options set the roles the guide leaves open. Then the light and dark schemes: 19 of each, also drawn on the Colours page.",
  "axes": [
+  {
+   "id": "ctppane",
+   "name": "Catppuccin by the guide: panels",
+   "hint": "The boxes of controls: Browse's filters, Practice's setup, the builder's columns. Only the two Catppuccin \"by the guide\" schemes; the style guide leaves this role open.",
+   "choices": [
+    {
+     "id": "surface0",
+     "name": "Surface 0",
+     "desc": "As the guide's surface elements: a step towards the text"
+    },
+    {
+     "id": "mantle",
+     "name": "Mantle",
+     "desc": "As the guide's secondary panes: a step below the page (darker in both flavours)"
+    },
+    {
+     "id": "crust",
+     "name": "Crust",
+     "desc": "The guide's other secondary pane colour: two steps below the page"
+    },
+    {
+     "id": "base",
+     "name": "Base",
+     "desc": "The page's own colour: no panels, only their contents"
+    }
+   ]
+  },
+  {
+   "id": "ctpcard",
+   "name": "Catppuccin by the guide: question cards",
+   "hint": "Browse's cards, rows and large previews, My questions, notices. Only the two Catppuccin \"by the guide\" schemes; the style guide leaves this role open.",
+   "choices": [
+    {
+     "id": "surface0",
+     "name": "Surface 0",
+     "desc": "As the guide's surface elements"
+    },
+    {
+     "id": "mantle",
+     "name": "Mantle",
+     "desc": "A step below the page"
+    },
+    {
+     "id": "base",
+     "name": "Base",
+     "desc": "The page's colour, the line under the picture still there"
+    }
+   ]
+  },
+  {
+   "id": "ctpbehind",
+   "name": "Catppuccin by the guide: behind a question",
+   "hint": "A question's window and page, Practice, the sheets panel. Only the two Catppuccin \"by the guide\" schemes; the style guide leaves this role open.",
+   "choices": [
+    {
+     "id": "crust",
+     "name": "Crust",
+     "desc": "The darkest of the palette's backgrounds, round the white sheet"
+    },
+    {
+     "id": "mantle",
+     "name": "Mantle",
+     "desc": "A step below the page"
+    },
+    {
+     "id": "base",
+     "name": "Base",
+     "desc": "The page's colour"
+    },
+    {
+     "id": "surface0",
+     "name": "Surface 0",
+     "desc": "A step towards the text"
+    }
+   ]
+  },
   {
    "id": "light",
    "name": "The light scheme",
@@ -77,9 +153,9 @@
      "desc": "Pastel greys, mauve"
     },
     {
-     "id": "latte-pure",
-     "name": "Catppuccin Latte, pure",
-     "desc": "Only Latte's own colours"
+     "id": "ctp-latte",
+     "name": "Catppuccin Latte, by the guide",
+     "desc": "Every part in the colour the Catppuccin style guide gives it"
     },
     {
      "id": "gruvbox-light",
@@ -158,9 +234,9 @@
      "desc": "Soft dark blue-greys, mauve"
     },
     {
-     "id": "mocha-pure",
-     "name": "Catppuccin Mocha, pure",
-     "desc": "Only Mocha's own colours"
+     "id": "ctp-mocha",
+     "name": "Catppuccin Mocha, by the guide",
+     "desc": "Every part in the colour the Catppuccin style guide gives it"
     },
     {
      "id": "nord",

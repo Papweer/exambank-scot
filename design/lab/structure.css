@@ -13,7 +13,9 @@
   --font: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --page: #ffffff; --surface: #ffffff; --tint: #f2f3f5; --bar: #f2f3f5;   /* (--bar: the navigation bar and pop-ups) */
   --pop-box: color-mix(in srgb, #ffffff 50%, #f2f3f5); --on-status: #ffffff;   /* (a box in a pop-up; text on ok, bad, warn, focus) */
+  --pane: #f2f3f5; --card: #f2f3f5; --behind: #f2f3f5;   /* (boxes of controls; things in a list; what lies behind a question) */
   --ink: #16181b; --ink-2: #5b616b; --ink-3: #8b919a; --on-ink: #ffffff; --primary: var(--ink); --on-primary: var(--on-ink);
+  --pill: var(--primary); --on-pill: var(--on-primary);     /* (a chosen chip or subject) */
   --line: #e1e4e8; --line-2: #c8ccd2; --focus: #2f6fed;
   --hover: color-mix(in srgb, var(--ink) 6%, transparent); --fill: color-mix(in srgb, var(--ink) 7%, transparent);
   --fill-2: color-mix(in srgb, var(--ink) 12%, transparent);
@@ -131,7 +133,7 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
 .chip { display: inline-flex; align-items: center; gap: 6px; height: var(--ctl-sm); padding: 0 calc(var(--ctl-sm) * .34); border: 1px solid var(--line-2);
         border-radius: var(--r-chip); background: transparent; color: var(--ink); cursor: pointer; white-space: nowrap; }
 .chip:hover { border-color: var(--ink-3); }
-.chip[aria-pressed="true"] { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
+.chip[aria-pressed="true"] { background: var(--pill); border-color: var(--pill); color: var(--on-pill); }
 .chip[aria-pressed="true"] .count { color: inherit; opacity: .75; }
 .chip.removable { background: var(--fill); border-color: transparent; }
 .chip.removable .icon { --icon: 14px; }
@@ -144,7 +146,7 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
 .tag.grade[data-g="a"] { color: var(--ink); font-weight: 600; }
 
 /* ---------- panels: tinted ---------- */
-.panel { min-width: 0; background: var(--tint); border-radius: var(--r-panel); }
+.panel { min-width: 0; background: var(--pane); border-radius: var(--r-panel); }
 .panel-head { display: flex; align-items: center; gap: 8px; min-height: calc(var(--ctl-sm) + var(--pad) * .7); padding: calc(var(--pad) * .7) var(--pad) 0; }
 .panel-head > :nth-child(2) { margin-left: auto; }
 .panel-title { display: flex; align-items: center; gap: 8px; font-size: 1em; font-weight: 600; }
@@ -174,9 +176,13 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
 .empty p { color: var(--ink-2); max-width: 46ch; }
 .empty-icon { display: grid; place-items: center; width: 56px; height: 56px; border-radius: var(--r-panel); background: var(--fill); color: var(--ink-2); --icon: 26px; }
 
+/* a scheme may colour the selection and the text cursor (--selection, --selection-ink, --caret); others keep the system's */
+::selection { background: var(--selection, Highlight); color: var(--selection-ink, HighlightText); }
+:is(input, textarea) { caret-color: var(--caret, auto); }
+
 /* ---------- the paper ---------- */
 .desk { display: flex; flex-direction: column; align-items: center; gap: var(--gap); min-width: 0; padding: calc(var(--pad) * 2) var(--pad);
-        background: var(--tint); border-radius: var(--r-panel); }
+        background: var(--behind); border-radius: var(--r-panel); }
 .sheet { width: fit-content; max-width: 100%; flex: none; overflow: hidden; background: var(--paper); color: #000; border-radius: var(--r-sheet);
          box-shadow: var(--shadow-paper); filter: var(--paper-filter); }
 .sheet-inner { box-sizing: border-box; }
