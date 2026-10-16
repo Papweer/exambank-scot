@@ -53,7 +53,7 @@
 .cv-addf { position: absolute; right: calc(-34px * var(--cv-unz, 1)); bottom: 6px; display: grid; place-items: center; width: calc(24px * var(--cv-unz, 1)); height: calc(24px * var(--cv-unz, 1));
            padding: 0; border: calc(1px * var(--cv-unz, 1)) dashed #2f6fed; border-radius: 50%; background: #fff; color: #2f6fed; cursor: pointer; --icon: calc(14px * var(--cv-unz, 1)); }   /* (in the margin, beside the boxes) */
 /* the window: its head (title, hint, Reset to Exam, Done), the list in tabs beside the covers, the covers as large as fit */
-.cv-layer { display: flex; align-items: stretch; padding: 10px; }   /* (the window fills the screen, clear of the lab's Options panel) */
+.cv-layer { display: flex; align-items: stretch; padding: 10px; }   /* (the window fills the screen) */
 .cv-win { flex: 1; min-width: 0; width: auto; max-height: none; gap: 10px; padding: 14px; }
 .cv-whead { display: flex; align-items: center; gap: 10px; }
 .cv-whead .dialog-title { margin-right: 8px; }

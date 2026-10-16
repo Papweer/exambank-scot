@@ -1,0 +1,206 @@
+# The website's pages as designed (2026-10-16)
+
+What the design rounds decided, page by page, as the app (`design/lab/`, `docs/website_start.md`) now does it. Each
+page was chosen by the user from clickable concepts drawing real questions; the dates are the user's decisions. What
+the pages need from the bank's metadata is in `docs/metadata_needed.md`.
+
+## The whole site
+
+- **Structure** (`structure.css`): a top bar, pages opening with a title, tonal buttons, rounded corners, tinted
+  panels, compact density, segmented tabs, filled inputs, icons with labels; touch from the start. British English
+  throughout; N5 / H / AH wherever space is short. Pop-ups open above their button where there is more room above.
+  Page classes carry their page's prefix (`b-`, `pr-`, `bd-`, `cv-`, `lb-`) and never reuse the renderer's names.
+- **The navigation bar** (`nav.js`, `nav.css`): the logo, a line, the course as one menu, the page links in two
+  groups (Browse, Practice | Paper builder with its count, My library: Saved papers and My questions) as grey buttons
+  with the current one solid, the theme menu and settings on the right; no search box (search is on Browse); short
+  labels on tablets, tabs at the bottom on phones; it stays in view (no hiding on the way down, 2026-10-15). The
+  course picker covers the page: level cards (N5 / H / AH), starred courses, nested boxes of subjects by curriculum
+  area and group with the short names timetables use. A course without questions yet shows another's pages under a
+  notice.
+- **Colours** (`themes.js`, `themes.css`; settled 2026-10-16). Every scheme is a palette, Catppuccin's way: twelve
+  neutrals (Base, Mantle, Crust, Surface 0-2, Overlay 0-2, Subtext 0-1, Text), an accent and the text on it, the
+  status colours, six colours for a course's units in order and a grey for one off the course, a text cursor. The
+  stylesheets name the palette, and which part takes which colour is what the user set by hand in Catppuccin Mocha
+  (after palette-only and "by the guide" Catppuccin schemes looked wrong): Base the page, menus and what is raised
+  (mode and level cards, tick boxes, the chosen tab, answer letters, the course picker's subject areas, All filters'
+  boxes) and the text on green, red and yellow; Mantle the bar, panels, cards, windows, what lies behind a question,
+  the course picker and its subject groups; Crust the dimming behind a window; Surface 0 buttons, inputs, chips,
+  filters in use, tags, tabs, toasts, outlines of controls, a card's marks, menu items and rows pointed at (in a light
+  scheme Mantle where it sits on Base and Base where it sits on Mantle, the user's rule: the page and every Base and
+  Mantle background in `structure.css` set which, a chosen tab on a track turned Base takes the scheme's Surface 0,
+  and what is filled Surface 0 there turns Mantle when pointed at); Surface 1 lines and edges (windows, menus,
+  floating bars), buttons and links pointed at, progress steps; Overlay 1 faint text and outlines pointed at;
+  Overlay 2 the selection (30%); Subtext 0 secondary text; Text text (also a toast's, a chip's, a tag's); the accent
+  the main buttons, the current page, what is chosen, focus, badges, the star, with its own text colour. The list is
+  at the top of `structure.css`. The schemes are the ones the user starred: light Catppuccin Latte, Paper, Mist,
+  Daylight, Sage, Sand, Rose, Nord light, Rosé Pine Dawn; dark Catppuccin Mocha (also as "Mocha, flipped", the user
+  unsure which), Midnight, Slate dark, Espresso, Nord, Tokyo Night, Rosé Pine. Every dark one but Mocha is flipped
+  (`flip`): on every Mantle background but the bar, Mantle and Surface 0 trade places, what takes Surface 0 there
+  takes Base (a chosen tab Surface 0) and turns Mantle when pointed at. Latte and Mocha are their own palettes (Latte's
+  secondary and faint text a step stronger, as its own read too faint on Mantle); the others give page, text and
+  accent (light ones their panels as Mantle) and the rest is worked out as Catppuccin's: Mantle and Crust a step and
+  two below the page (a dark page's Mantle at least as visible as Mocha's), the rest the text in the page at Mocha's
+  shares (dark) or Latte's (light), secondary text at 4.5:1 and faint at 3:1 on Mantle at least. The theme menu (the
+  palette in the bar) offers Light, Dark or Match this device, then every scheme, light and dark side by side.
+
+## Browse (`browse.js`, `browse.css`)
+
+A sidebar with the main filters (unit and topic as a tree, type, kind, the grade aimed at in place of difficulty,
+marks, years; chips with counts, and a bar with two handles for marks and years) and an All filters window with every
+one (fixed columns by group, each filter on a grey panel, the relationships typeset along the bottom by unit); filters
+whose metadata does not exist yet run on sample data, marked so. The search above the results; the results as cards
+(a list, a table and large previews on a switch) with the whole question as each picture (the marks and a star on its
+corner; no description of a question anywhere on the site); a question opening over the results; Add on each result
+and a Select mode (a click anywhere on a question picks it, shift-click a run, a drag across the results a run, mouse
+or touch, as in Photos); pages of 24; off-course questions hidden until asked for; the filters in use as chips;
+Practise these (the results or a selection to Practice); the practice record as a filter and on each result; no
+Practise on each question. A question's own page leads back to where it was opened from.
+
+## Practice (`practice.js`, `practice.css`)
+
+- **The setup**: a few filters (unit and topic, type, which questions: not tried, lost marks, starred; current
+  course) and More filters on Browse, or the questions Browse, the paper or a shared link sent; in two columns side by
+  side and centred, the modes as cards; how many (a number, all, or a custom set by questions or by marks of each
+  type; the site's own steppers, no browser arrows on number boxes), the order, a timer (exam pace, +25% or −20%). No
+  practice list of its own and no spaced repetition.
+- **One at a time**: each question with only its parts that match the filters and a narrow answer column beside it
+  (multiple choice as a column of letters, marked on the click) that widens when the scheme shows; the scheme once the
+  whole question is done, in its own panel scrolling on its own with the marks in a panel under it; Previous and Next
+  at the top in a bar that stays in view with the progress bar (a step per question, skipped ones striped, dashed over
+  a question with parts not marked, never wider than the page; the arrow keys too); the next question loaded ahead.
+- **As a paper**: one long page with an optional clock in the corner (from the marks at the exam's pace) and the
+  sheet buttons in a bar that stays in view; marked at the end against marking instructions set out as printed, each
+  part's mark and a way to see its question in a window, a rail of numbered dots at the left following the question
+  being marked, the count of parts left and See the results in a bar that stays in view; multiple choice answered on
+  screen or ticked when marking.
+- **Marks** are optional, entered part by part in both modes as one joined bar of numbers (solid, a light line between
+  the marks) filled from the left up to the mark (Full marks in one go), coloured by the mark. With marks, the results
+  start with where marks were lost and offer similar questions; the results list each question's unit.
+- The course's sheets open in a side panel the page moves over for. A set is shared as a link (three characters a
+  question) with a QR code. The practice record (each question's last try) is kept in the browser, each course its
+  own.
+
+## The paper builder (`builder.js`, `booklet.js`, `builder.css`)
+
+The builder is hard to get right, so it was designed slowly, a section at a time (the user, 2026-10-15); the question
+editor is not part of it, and the paper view (today's site's `#/paper`) is dropped: the builder has the pages, the
+marking scheme, export and sharing.
+
+- **The frame**: Contents at the left with the marks breakdown under it; at the right the paper's name (its recent
+  papers), whether it is saved, its summary, Export PDF, Share and Start a new paper, with Practise this paper and Save
+  a copy in ⋯, then the layout settings (below 1280 px a panel opened from the tools; below 1024 px both sides open
+  over the pages). No heading: the title and subtitle are the cover's. The view tools float at the foot of the pages,
+  centred: the Paper 1 / Paper 2 jump, one page or two pages across (page 1 on the left, pairs 1–2, 3–4; one by
+  default, the user's to switch), zoom, the marking scheme. The pages open as wide as fits (never past the printed
+  size).
+- **The contents**: two lines a question (number, where it is from, marks; its topic with the unit's colour); a row
+  dragged anywhere reorders its section, the rows sliding aside (on touch after a press and hold; the list scrolls
+  near its edges; Alt with the arrows); the question in view on the pages marked in the list; a row's click finds and
+  outlines its question; a preview of the question beside a row pointed at; a ⋯ menu over the marks on hover (on
+  touch, on the picked row): choose parts, start on a new page, open, edit a copy, remove with Undo; Add on the
+  Contents title (in the floating tools below 1024 px); the ⋯ on the title arranges by topic, year or marks, shuffles
+  or removes all. The marks breakdown (by unit and topic, kind, grade aimed at) as a bar and a list.
+- **Working on the pages**: pointing anywhere at a question (margins too) outlines it dashed and shows a bar of its
+  tools just above it, icons with words (Q and its number, choose parts, start on a new page, open, edit a copy,
+  remove); clicking picks it. The space under a part shows dashed (in the builder only) and, pointed at or tapped, a
+  handle on its bottom edge (dragged by half lines) and − and + buttons, its size in lines, the exam's size again and
+  a new page after the part; a space dragged to nothing stays as a dashed line, to be pulled open again (so a part the
+  exam gave no space can have some); page breaks set by hand show as a dashed line. Pagination: a part never parts
+  from its answer space; a question that fits on a page is never split (when it no longer fits in what is left, it
+  moves whole to the next page); a longer one breaks between parts; a space grows only to the foot of its page (more
+  needs the question on a new page, which the full page offers).
+- **The layout settings**, one list with no starting points: time allowed (from the marks at the exam's pace,
+  changeable), booklets ("2 separate papers" or "One paper"), answer space (changing it, or choosing the exam's
+  again, with spaces changed by hand asks first; keeping them changes nothing), pages (covers, each of the course's
+  sheets), blank pages to whole folded sheets, extra answer pages, numbering, relabelling parts, showing sources.
+- **Adding questions and choosing parts**: Add questions goes to Browse, with a bar at its top back to the paper; a
+  new question goes at the end of its section. Parts are chosen in a window (a list): a part left out is not drawn;
+  the parts left are relabelled when Relabel parts is on; a kept part that uses one left out gets its result stated
+  before it (the bank's `given`, editable on the page, marked on screen); a question keeps at least one part.
+- **The marking scheme**, from the floating tools: the marking instructions in place of the pages, as pages of their
+  own as they will print (a header over every question, Section 1's answers in one table, a long scheme split
+  between rows), showing only the parts kept, numbered and labelled as in the paper (`site/js/core/scheme.js` takes
+  `num`, `keep`, `labels` and `header`). A scheme row's max mark (a slot in the data) is filled in.
+- **Export**, from Export PDF: a window to tick each booklet and the marking instructions, with their page counts; a
+  PDF for each by default, or one PDF; Print. No PDF is made yet.
+- **Keeping and sharing**: saved when you choose (Save, Ctrl+S; "Changes not saved", "Not saved yet"); the paper's
+  name opens the recent papers (opening one with changes not saved asks first), Start a new paper and All saved
+  papers. Share opens a window: a paper of bank questions only goes as a link with its QR code (the whole paper in
+  it: questions as share codes, parts kept, stated results, answer space, page breaks, layout, title, as base64url
+  JSON; it opens a copy in the builder, not yet saved) or as a file; one with questions of the user's own only as a
+  file, which carries them. Each course keeps its own papers and the one being built.
+
+## The booklets and marking instructions as printed (`booklet.js`, `profiles.js`)
+
+They follow the SQA's 2025 National 5 booklets (the 2027 single sitting; measured in pt from
+`shared/booklet_reference/`): a question paper (cover, the course's sheets, Section 1 headed "SECTION 1 — n marks /
+Attempt ALL questions", its end marker) and a question and answer booklet (cover, Section 1's instructions with the
+sample question and bubble bands, the answer grid with pink rows, its blank back, a "[Turn over for SECTION 2" page so
+Section 2 starts on a left-hand page, Section 2 with the MARKS column and its "DO NOT WRITE IN THIS MARGIN" margin,
+"[END OF QUESTION PAPER]", additional space), each filled with "[BLANK PAGE] / DO NOT WRITE ON THIS PAGE" to whole
+folded sheets (a Layout switch); the answer booklet's corner marks and grey outer edge; "page NN" in italics; "[Turn
+over" (or "for next question") after the content of a right-hand page; questions placed where the SQA's are (number at
+67 pt, marks at 526). A small "This is not an official SQA paper." sits at the foot of each cover and of each
+booklet's last page. A course's layout is data (`profiles.js`, `booklet`: booklets as page recipes, where text sits,
+the covers' paragraphs, the details to fill in, the instructions' words), so other subjects bring their own.
+
+The marking instructions follow the SQA's 2025 National 5 ones: a cover (the level's block, the line beside it, a
+rule, the title, the course, "Marking Instructions" centred, and a note that the questions and instructions are SQA
+past papers'), "Marking instructions for each question", Section 1's answers in one table (Question / Answer / Mark,
+bold numbers and marks, a grey header), then Section 2, each question starting a page under its header row (repeated
+when a question carries on), "page NN" with the cover counted, the notice on the cover and the last page. Their
+general marking principles are not reproduced.
+
+## The covers and the cover editor (`cover.js`, `cover.css`)
+
+- **The covers**, drawn as the SQA's (without its logo, barcodes or "National Qualifications"): the level's block,
+  the line beside it, the paper's title where the SQA prints its code, the subject and booklet's name, the date and
+  the time (the time allowed while empty); the question paper's directions; the answer booklet's FOR OFFICIAL USE and
+  Mark boxes, the details to fill in (the SQA's: centre, town, forename, surname, seat, date of birth, candidate
+  number), total marks, sections and instructions. A detail's box starts at its width and grows with the others in
+  its line to fill it, in proportion to their widths; the date of birth and the numbers keep their cells. A cover too
+  full is squeezed to fit above its foot (796 pt, clear of the corner marks), a small step at a time and only as far
+  as it must: its spacing (three steps), then its type (11 pt to 9.5, three steps), then its boxes' height.
+- **Opening the editor**: a cover in the booklets lights up on hover with a pencil in its centre (always shown on
+  touch screens; Enter opens it from the keyboard); clicking it (or Edit the covers under Pages) opens one window with
+  both covers. Nothing in it scrolls on laptops, landscape tablets and desktops (portrait tablets may); it fills the
+  screen, its head holds the title, a hint, Reset to Exam and Done (no foot, no captions; a cover too full says so in
+  red over its foot), and the covers fill the space beside the list at whatever size that is (larger than printed on
+  a big screen), fitted again whenever that space changes; the editor's marks on them (a detail's ×, Add a field, a
+  grip) stay screen-sized.
+- **In it**: the covers' words typed where they print; a detail's × takes it away; the list, in tabs beside the
+  covers, one column (decided after trying columns beside, menus over each cover and editing on the covers alone):
+  Details / Question paper / Answer booklet ("Cover" with one booklet), to add details (class, teacher, date,
+  candidate number, a custom one: "+ Custom"), leave out the boxes or any paragraph, and add custom paragraphs ("+
+  Custom text", typed on the cover, moved by a grip in its margin; one left empty goes when the window closes). The
+  FOR OFFICIAL USE and Mark boxes are a tick of their own above the tabs.
+- **Tabs and the cover**: each part of a cover belongs to a tab (the details' boxes to Details, a cover's paragraphs
+  to its own) and only the open tab's part is worked on there: any other lights up on hover with a "Click to edit ·
+  <tab>" pill over it, and a click opens its tab, the light gone (a custom paragraph clicked gets the cursor). The
+  details light up as one box; a cover's paragraphs as a box over each run of them, the details among them left out
+  (one box under them as printed, two if they are moved between paragraphs; the pill on the larger); each box reaches
+  only half way into the space beside its neighbours. With the Answer booklet tab open, the details' block still drags
+  as one of its paragraphs, grabbed anywhere. "Fill in these boxes and read what is printed below." is fixed to the
+  boxes: printed right above them, moving and going with them. In the Answer booklet tab the boxes' row ("The boxes to
+  fill in") has no box to tick (the boxes go with their last detail, taken away in Details); hovering it lights it and
+  the details on the cover up, and its words open Details. "Data & Relationships Sheets" (named from the course's
+  sheets) is the sheets' paragraph.
+- **Changing words**: every row has a pencil: its words open under it in the page's type at a size to read, the
+  covers following as typed: a paragraph's (Bold, Italic, Reset to the exam's; "once changed, its marks and page
+  numbers no longer follow the paper" where it has any), the boxes' row's "Fill in…" line, a detail's label (and, for
+  a box to write in, its min width: a slider in mm, 15 to a full line, the box still growing to fill its line), a
+  custom paragraph's words; Reset shows once something is changed; Done, Enter (a label) or Escape closes it.
+- **Order**: details and paragraphs are dragged into a new order, on a cover or in the list: the dragged one follows
+  the pointer while the rest slide to where they would be if it were let go, on the cover and in the list at once
+  (the cover tightening as it would), and Escape puts it all back. A detail turned on goes to its place in the order
+  (every detail keeps one, on or off; one added to the format's goes after the one before it in `CV_FIELDS`: class,
+  teacher and date after the name, candidate number last). The covers are saved with the paper.
+
+## My library (`library.js`, `library.css`)
+
+One page with both lists: Saved papers above as rows, My questions below as cards with their pictures; everything on
+an item in its ⋯ (a click opens it: a paper in the builder, a question on its page); Select in each list (a click
+ticks, shift-click a run; a bar with Select all, Download, Delete, Add to the paper for questions; Done or Esc). Your
+questions are found by a search box with type tabs and unit chips; Import by a button or a file dropped anywhere on the
+page; a question saved without something important (no marking for a part, say) carries a badge on its picture. Its
+saved papers are the builder's; the user's questions are samples until the editor exists. Each course keeps its own.

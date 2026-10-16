@@ -1,5 +1,5 @@
-/* My library (round 6: steps 1 and 2 decided). Its classes start lb- (never the
-   renderer's names nor a site-wide one). */
+/* My library (library.js): the saved papers and the user's own questions. Its classes start lb- (never the renderer's
+   names nor a site-wide one). */
 .lb-sec + .lb-sec { margin-top: 32px; }
 .lb-sec { scroll-margin-top: calc(var(--sticky-top) + 16px); }
 .lb-sechead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; margin-bottom: var(--gap); }
@@ -43,7 +43,7 @@
 .lb-unit[aria-pressed="true"]::before { background: currentColor; }
 
 /* importing: files dropped anywhere on the page */
-.lb-dropall { position: fixed; inset: 12px calc(var(--opts-space, 0px) + 12px) 12px 12px; z-index: 96; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+.lb-dropall { position: fixed; inset: 12px; z-index: 96; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
               border: 2px dashed var(--accent); border-radius: var(--r-panel); background: color-mix(in srgb, var(--base) 88%, transparent); color: var(--text); pointer-events: none; --icon: 34px; }
 .lb-dropall b { font-size: 1.3em; }
 .lb-dropall span { color: var(--subtext0); }

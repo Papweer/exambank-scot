@@ -1,55 +1,54 @@
-// The Browse page (design round 3): finding questions to practise or to put in a paper. Decided (2026-10-14): the
-// filters in a sidebar, the main ones there (unit and topic as a tree, type, kind, the grade aimed at, marks, years;
-// type and the rest as chips with counts; marks and years as a bar with two handles) under an All filters button that
-// opens a window with every filter, in fixed columns by group, each filter on a grey panel, and the relationships
-// (typeset as printed) along the bottom by unit; the search box above the results; the results as cards (a layout
-// switch offers a list, a table and large previews), each with the whole question shrunk as its picture; a question
-// opening over the results; Add on each result and a Select mode for many; pages of 24; questions not on the current
-// course hidden until asked for; the filters in use as chips. No variants: each question stands on its own. Filters
-// whose metadata does not exist yet run on sample data, marked so; what the bank needs is in docs/metadata_needed.md.
-// With Practice (round 4): Practise these sends the results (or the ones selected) to Practice's setup, a filter and
-// each result show your last try (the practice record, app.js); no Practise on each question (one alone is no use).
-// Select mode (2026-10-15): a click anywhere on a question picks it, shift-click a run, a press dragged across the
-// results (mouse or touch, as in Photos; on touch it starts sideways, up and down scrolling) the run it crosses.
+// Browse: finding questions to practise or to put in a paper, and a question's own page. The filters are in a sidebar,
+// the main ones there (unit and topic as a tree, type, kind, the grade aimed at, marks, years: chips with counts, ranges
+// as a bar with two handles) under All filters, a window with every filter in fixed columns by group and the
+// relationships (typeset as printed) along the bottom by unit; the search box above the results; the results as cards
+// (or a list, a table, large previews), each with the whole question shrunk as its picture; a question opening over
+// the results; Add on each result and a Select mode for many (a click picks, shift-click a run, a press dragged across
+// the results the run it crosses, as in Photos); pages of 24; questions off the current course hidden until asked for;
+// the filters in use as chips. Practise these sends the results (or those selected) to Practice. Filters whose
+// metadata is not in the bank yet run on sample data (sample.js), marked so.
 
-// ---------- what each question can be filtered by ----------
+// ---------- what each question can be filtered by: made for each course from its data ----------
 const leaves = e => Math.max(1, e.parts.filter(p => p.marks != null).length);
-const RELS = DATA.relationships;
-const relText = k => RELS[k].text || k;
-const relHtml = k => RELS[k].svg ? `<span class="b-math">${RELS[k].svg}</span>` : esc(RELS[k].text);
-const HAY = Object.fromEntries(ENTRIES.map(e => [e.id, `${DATA.search[e.id] || ""} ${e.topics.map(topicName).join(" ")} ${shortLabel(e)} ${e.formulas.map(relText).join(" ")}`.toLowerCase()]));
-const SERIES_NAMES = { current: "Higher (2019 on)", cfe: "Higher CfE (2015–18)", revised: "Revised Higher (2012–15)", old: "Old Higher (2007–15)" };
+const relText = k => C.rels[k]?.text || k;
+const relHtml = k => C.rels[k]?.svg ? `<span class="b-math">${C.rels[k].svg}</span>` : esc(relText(k));
 const GROUP_NAMES = { content: "What it covers", question: "The question", source: "Where it comes from", yours: "Yours" };
-const TOPICS_BY_UNIT = UNITS.map(u => [u, Object.keys(T.topics).filter(t => t.startsWith(`${u}.`))]);
-
-const FILTERS = [
-  { id: "topic", name: "Unit and topic", group: "content", main: true, ctl: "topics" },
-  { id: "type", name: "Question type", group: "question", main: true, opts: [["mcq", "Multiple choice"], ["written", "Written"]], get: e => e.type },
-  { id: "kind", name: "Kind of question", group: "question", main: true, opts: T.kinds.map(k => [k, KIND_NAMES[k]]), get: e => e.kind },
-  { id: "grade", name: "Aimed at", group: "question", main: true, sample: true, opts: Object.entries(GRADE_NAMES), get: gradeOf },
-  { id: "marks", name: "Marks", group: "question", main: true, ctl: "range", lo: 1, hi: 17, unit: "marks", get: e => e.marks },
-  { id: "year", name: "Years", group: "source", main: true, ctl: "range", lo: 2007, hi: 2026, unit: "", get: year },
-  { id: "rel", name: "Relationships used", group: "content", ctl: "rels", get: e => e.formulas },
-  { id: "cmd", name: "Command words", group: "content", opts: DATA.commands.choices, get: e => DATA.commands.of[e.id] || [] },
-  { id: "facility", name: "How candidates did", group: "question", sample: true, opts: [["high", "Most got it right"], ["mid", "About half"], ["low", "Few got it right"]],
-    get: e => sampleOne(e.id, "facility", { 1: ["high", "high", "mid"], 2: ["high", "mid", "mid", "low"], 3: ["mid", "low", "low"] }[e.difficulty]) },
-  { id: "series", name: "Course version", group: "source", opts: SERIES.map(s => [s, SERIES_NAMES[s]]), get: series },
-  { id: "spec", name: "Current course", group: "source", opts: [["yes", "On the course"], ["partial", "Partly"], ["no", "Not on it"]], get: e => e.in_spec },
-  { id: "inpaper", name: "Your paper", group: "yours", dynamic: true, opts: [["in", "In your paper"], ["out", "Not in it"]], get: e => state.basket.includes(e.id) ? "in" : "out" },
-  { id: "practice", name: "Your practice", group: "yours", dynamic: true, opts: [["new", "Not tried"], ["full", "Full marks"], ["lost", "Lost marks"], ["unmarked", "Tried, no mark"]],
-    get: e => recState(e.id) },
-  { id: "starred", name: "Starred", group: "yours", dynamic: true, opts: [["yes", "Starred questions"]], get: e => B.starred.has(e.id) ? "yes" : "no" },
-];
-const FILTER = Object.fromEntries(FILTERS.map(f => [f.id, f]));
-for (const f of FILTERS) f.ctl ||= "chips";
+let FILTERS = [], FILTER = {}, HAY = {};
+function browseFilters() {
+  const hasRels = Object.keys(C.tax.formulas || {}).length > 0;
+  FILTERS = [
+    { id: "topic", name: "Unit and topic", group: "content", main: true, ctl: "topics" },
+    { id: "type", name: "Question type", group: "question", main: true, opts: [["mcq", "Multiple choice"], ["written", "Written"]], get: e => e.type },
+    { id: "kind", name: "Kind of question", group: "question", main: true, opts: (C.tax.kinds || []).map(k => [k, kindName(k)]), get: e => e.kind },
+    { id: "grade", name: "Aimed at", group: "question", main: true, sample: true, opts: Object.entries(GRADE_NAMES), get: gradeOf },
+    { id: "marks", name: "Marks", group: "question", main: true, ctl: "range", lo: C.marks[0], hi: C.marks[1], unit: "marks", get: e => e.marks },
+    { id: "year", name: "Years", group: "source", main: true, ctl: "range", lo: C.years[0], hi: C.years[1], unit: "", get: year },
+    ...(hasRels ? [{ id: "rel", name: "Relationships used", group: "content", ctl: "rels", get: e => e.formulas }] : []),
+    ...(C.profile.commands.length ? [{ id: "cmd", name: "Command words", group: "content", opts: C.profile.commands.map(([id, name]) => [id, name]),
+                                       get: e => C.profile.commands.filter(([, , words]) => words.test(C.search[e.id] || "")).map(([id]) => id) }] : []),
+    { id: "facility", name: "How candidates did", group: "question", sample: true, opts: [["high", "Most got it right"], ["mid", "About half"], ["low", "Few got it right"]], get: facilityOf },
+    ...(C.series.length > 1 ? [{ id: "series", name: "Course version", group: "source", opts: C.series.map(s => [s.id, s.name]), get: e => seriesOf(e).id }] : []),
+    { id: "spec", name: "Current course", group: "source", opts: [["yes", "On the course"], ["partial", "Partly"], ["no", "Not on it"]], get: e => e.in_spec },
+    { id: "inpaper", name: "Your paper", group: "yours", dynamic: true, opts: [["in", "In your paper"], ["out", "Not in it"]], get: e => state.basket.includes(e.id) ? "in" : "out" },
+    { id: "practice", name: "Your practice", group: "yours", dynamic: true, opts: [["new", "Not tried"], ["full", "Full marks"], ["lost", "Lost marks"], ["unmarked", "Tried, no mark"]],
+      get: e => recState(e.id) },
+    { id: "starred", name: "Starred", group: "yours", dynamic: true, opts: [["yes", "Starred questions"]], get: e => B.starred.has(e.id) ? "yes" : "no" },
+  ];
+  for (const f of FILTERS) f.ctl ||= "chips";
+  FILTER = Object.fromEntries(FILTERS.map(f => [f.id, f]));
+  HAY = Object.fromEntries(C.entries.map(e => [e.id, `${haystack(e)} ${e.formulas.map(relText).join(" ").toLowerCase()}`]));
+}
 
 // ---------- the page's state ----------
 const PAGE_SIZE = 24;
 const B = {
-  q: "", sel: { spec: new Set(["yes", "partial"]) }, sort: "new", view: "cards", pageNo: 0, units: new Set(), relQ: "",   // (off the course: hidden until asked for)
+  q: "", sel: {}, sort: "new", view: "cards", pageNo: 0, units: new Set(), relQ: "",
   drawer: false, more: false, selecting: false, picked: new Set(), anchor: null, preview: null, previewTab: "question", full: new Set(),
-  starred: new Set(["modern_2026_p2_q3", "modern_2024_p2_q11"]), seed: 1, scrollY: 0,
+  starred: new Set(), seed: 1, scrollY: 0,
 };
+onCourse(browseFilters);
+perCourse(B, () => ({ q: "", sel: { spec: new Set(["yes", "partial"]) }, pageNo: 0, units: new Set(), relQ: "", picked: new Set(), anchor: null, preview: null,
+                      full: new Set(), starred: new Set(sampleStarred()), scrollY: 0 }));   // (a course's first time: nothing chosen but the current course)
 const selOf = id => B.sel[id] ||= FILTER[id].ctl === "range" ? { lo: FILTER[id].lo, hi: FILTER[id].hi } : new Set();
 const isOn = f => f.ctl === "range" ? (B.sel[f.id] && (B.sel[f.id].lo > f.lo || B.sel[f.id].hi < f.hi)) : B.sel[f.id]?.size > 0;
 const asList = v => Array.isArray(v) ? v : [v];
@@ -61,7 +60,7 @@ function test(f, e) {
   return values(f, e).some(v => s.has(v));
 }
 let wordsOf = ["", []];
-const words = () => wordsOf[0] === B.q ? wordsOf[1] : (wordsOf = [B.q, B.q.toLowerCase().split(/\s+/).filter(Boolean)])[1];
+const words = () => wordsOf[0] === B.q ? wordsOf[1] : (wordsOf = [B.q, findWords(B.q)])[1];
 function passes(e, skip = null) {
   const ws = words();
   if (ws.length && !ws.every(w => HAY[e.id].includes(w))) return false;
@@ -76,7 +75,7 @@ const keptSel = () => Object.fromEntries(KEPT.filter(id => B.sel[id]).map(id => 
 function sortList(list) {
   const ws = words(), scores = new Map();
   if (B.sort === "match") for (const e of list) scores.set(e.id, ws.reduce((n, w) => n + HAY[e.id].split(w).length - 1, 0));   // (how often the words come)
-  const tOrder = Object.keys(T.topics), newest = (a, b) => year(b) - year(a) || a.source.q - b.source.q;
+  const tOrder = Object.keys(C.tax.topics), newest = (a, b) => year(b) - year(a) || a.source.q - b.source.q;
   const by = { new: newest, old: (a, b) => year(a) - year(b) || a.source.q - b.source.q, marks: (a, b) => b.marks - a.marks || newest(a, b),
                fewest: (a, b) => a.marks - b.marks || newest(a, b), gradec: (a, b) => (gradeOf(a) === "a") - (gradeOf(b) === "a") || newest(a, b),
                gradea: (a, b) => (gradeOf(b) === "a") - (gradeOf(a) === "a") || newest(a, b),
@@ -85,27 +84,31 @@ function sortList(list) {
                shuffle: (a, b) => hashOf(`${B.seed}|${a.id}`) - hashOf(`${B.seed}|${b.id}`) }[B.sort === "match" && !ws.length ? "new" : B.sort];
   return [...list].sort(by);
 }
-const results = () => sortList(ENTRIES.filter(e => passes(e)));
+const results = () => sortList(C.entries.filter(e => passes(e)));
 
 // ---------- the filter controls ----------
 function counts(f) {                                       // choice -> how many questions it would give with the other filters as they are
-  const base = ENTRIES.filter(e => passes(e, f.id)), out = {};
+  const base = C.entries.filter(e => passes(e, f.id)), out = {};
   for (const e of base) for (const v of new Set(f.ctl === "topics" ? e.topics : f.ctl === "range" ? [f.get(e)] : values(f, e))) out[v] = (out[v] || 0) + 1;
   return out;
 }
-const sampleTag = f => f.sample ? `<span class="b-sample" title="Sample data: this metadata is not in the bank yet">sample</span>` : "";
 const chipsHtml = (f, c, s) => `<div class="chips">${f.opts.map(([v, l]) => `<button class="chip${!c[v] && !s.has(v) ? " zero" : ""}" data-act="b-chip" data-f="${f.id}" data-v="${esc(v)}" aria-pressed="${s.has(v)}">${esc(l)}<span class="count">${c[v] || 0}</span></button>`).join("")}</div>`;
+function yearChips(f, s) {                                 // the newest course version, the two newest, all the years
+  const firsts = C.series.slice(0, 2).map(sr => Math.min(...C.entries.filter(e => seriesOf(e) === sr).map(year))).filter(Number.isFinite);
+  const chips = [...firsts.map((y, i) => [y, i === 0 && C.series.length > 1 ? `Current course (${y} on)` : `${y} on`]), [f.lo, "All years"]]
+    .filter(([y], i, all) => all.findIndex(x => x[0] === y) === i);
+  return `<div class="chips b-quick">${chips.map(([lo, l]) => `<button class="chip" data-act="b-years" data-v="${lo}" aria-pressed="${s.lo === lo && s.hi === f.hi}">${l}</button>`).join("")}</div>`;
+}
 function controlHtml(f) {
   const c = counts(f), s = selOf(f.id);
-  if (f.ctl === "range") return sliderHtml(f, s) + (f.id === "year" ? `<div class="chips b-quick">${[["2019", "Current course (2019 on)"], ["2015", "2015 on"], ["2007", "All years"]].map(([lo, l]) =>
-    `<button class="chip" data-act="b-years" data-v="${lo}" aria-pressed="${s.lo === +lo && s.hi === f.hi}">${l}</button>`).join("")}</div>` : "");
-  if (f.ctl === "topics") return topicsHtml(c, s);
+  if (f.ctl === "range") return sliderHtml(f, s) + (f.id === "year" ? yearChips(f, s) : "");
+  if (f.ctl === "topics") return unitTree({ chosen: s, open: B.units, count: c, unitCount: u => C.entries.filter(e => e.unit === u && passes(e, "topic")).length,
+                                            acts: { unit: "b-unit", open: "b-unit-open", topic: "data-topic" } });
   if (f.ctl === "rels") return relsHtml(c, s);
   return chipsHtml(f, c, s);
 }
-
 // a range: a bar with a handle at each end, dragged (or moved with the arrow keys) to set the bounds
-const pctOf = (f, v) => (v - f.lo) / (f.hi - f.lo) * 100;
+const pctOf = (f, v) => (v - f.lo) / (f.hi - f.lo || 1) * 100;
 function sliderHtml(f, s) {
   return `<div class="range2" data-range="${f.id}">
     <div class="range2-value"><b data-out="lo">${s.lo}</b> to <b data-out="hi">${s.hi}</b>${f.unit ? ` ${f.unit}` : ""}</div>
@@ -118,26 +121,15 @@ function paintRange(box, f, lo, hi) {                      // (while dragging: t
   for (const t of $$(".range2-thumb", box)) { const v = t.dataset.end === "lo" ? lo : hi; t.style.left = `${pctOf(f, v)}%`; t.setAttribute("aria-valuenow", v); }
   $("[data-out=lo]", box).textContent = lo; $("[data-out=hi]", box).textContent = hi;
 }
-
-function topicsHtml(c, s) {                                // the units with three-state boxes; open one for its topics
-  const unitState = ts => { const n = ts.filter(t => s.has(t)).length; return n === 0 ? "none" : n === ts.length ? "all" : "some"; };
-  return `<div class="b-tree">${TOPICS_BY_UNIT.map(([u, ts]) => {
-    const st = unitState(ts), open = B.units.has(u) || st === "some", n = ENTRIES.filter(e => e.unit === u && passes(e, "topic")).length;
-    return `<div class="b-unit" data-unit="${u}"><div class="b-unit-row">
-        <button class="b-box" data-act="b-unit" data-v="${u}" role="checkbox" aria-checked="${st === "all" ? "true" : st === "some" ? "mixed" : "false"}"><span class="box">${icon(st === "some" ? "minus" : "check")}</span><i class="dot"></i><span class="b-unit-name">${esc(T.units[u])}</span><span class="count">${n}</span></button>
-        <button class="iconbtn b-unit-open" data-act="b-unit-open" data-v="${u}" aria-expanded="${open}" aria-label="${open ? "Hide" : "Show"} its topics">${icon(open ? "up" : "down")}</button></div>
-      ${open ? `<div class="b-topics">${ts.map(t => `<label class="check"><input type="checkbox" data-topic="${t}" ${s.has(t) ? "checked" : ""}><span class="box">${icon("check")}</span><span class="check-label">${esc(topicName(t))}</span><span class="count">${c[t] || 0}</span></label>`).join("")}</div>` : ""}</div>`;
-  }).join("")}</div>`;
-}
 function relsHtml(c, s) {                                  // the relationships sheet's relationships, a column per unit, with a box to find one
   const q = B.relQ.trim().toLowerCase();
-  const units = Object.entries(T.formulas).map(([u, fs]) => [u, fs.filter(f => !q || `${f} ${relText(f)}`.toLowerCase().includes(q))]).filter(([, fs]) => fs.length);
+  const units = Object.entries(C.tax.formulas).map(([u, fs]) => [u, fs.filter(f => !q || `${f} ${relText(f)}`.toLowerCase().includes(q))]).filter(([, fs]) => fs.length);
   return `<label class="field search b-rel-find">${icon("search")}<span class="sr">Find a relationship</span><input id="b-rel-q" type="search" placeholder="Find a relationship" value="${esc(B.relQ)}" autocomplete="off"></label>
     <div class="b-rel-cols">${units.map(([u, fs]) => `<div class="b-subchips"><span class="fgroup-title">${esc(u)}</span><div class="chips">${fs.map(f =>
       `<button class="chip b-rel${!c[f] && !s.has(f) ? " zero" : ""}" data-act="b-chip" data-f="rel" data-v="${esc(f)}" aria-pressed="${s.has(f)}" aria-label="${esc(relText(f))}">${relHtml(f)}<span class="count">${c[f] || 0}</span></button>`).join("")}</div></div>`).join("")
       || `<p class="hint">No relationship matches.</p>`}</div>`;
 }
-const filterSection = f => `<section class="fgroup b-f" data-f="${f.id}"><h3 class="fgroup-title b-ftitle">${esc(f.name)}${sampleTag(f)}${isOn(f) ? `<button class="b-reset" data-act="b-reset" data-f="${f.id}">Clear</button>` : ""}</h3><div class="b-fbody">${controlHtml(f)}</div></section>`;
+const filterSection = f => `<section class="fgroup b-f" data-f="${f.id}"><h3 class="fgroup-title b-ftitle">${esc(f.name)}${f.sample ? sampleBadge : ""}${isOn(f) ? `<button class="b-reset" data-act="b-reset" data-f="${f.id}">Clear</button>` : ""}</h3><div class="b-fbody">${controlHtml(f)}</div></section>`;
 const chipLabel = (f, v) => f.ctl === "topics" ? shortTopic(v) : f.ctl === "rels" ? relText(v) : f.opts.find(o => o[0] === v)?.[1] || v;
 function chipsOf(list) {                                   // the choices in use, each a chip that removes it
   const out = [];
@@ -171,7 +163,7 @@ function moreHtml() {
   const group = g => `<section class="b-group" data-g="${g}"><h2 class="b-group-title">${GROUP_NAMES[g]}</h2>${FILTERS.filter(f => f.group === g && f.id !== "rel").map(filterSection).join("")}</section>`;
   return `<div class="b-mw-head"><h2 class="dialog-title">All filters</h2>${btn("Clear all", "", { kind: "ghost", sm: true, attrs: `data-act="b-clear" ${clearable() ? "" : "disabled"}` })}${iconbtn("x", "Close", 'data-act="b-more-close"')}</div>
     <div class="b-mw-body"><div class="b-mw-cols">${MW_COLUMNS.map(gs => `<div class="b-mw-col">${gs.map(group).join("")}</div>`).join("")}</div>
-      <div class="b-mw-rels b-group"><h2 class="b-group-title">Relationships</h2>${filterSection(FILTER.rel)}</div></div>
+      ${FILTER.rel ? `<div class="b-mw-rels b-group"><h2 class="b-group-title">Relationships</h2>${filterSection(FILTER.rel)}</div>` : ""}</div>
     <div class="b-mw-foot"><div class="chips">${chipsOf(activeFilters())}</div><button class="btn primary" data-act="b-more-close"><span class="lbl">Show ${plural(results().length, "question")}</span></button></div>`;
 }
 function renderMore() {                                    // (kept open across updates: its scroll and focused field kept)
@@ -186,7 +178,7 @@ function renderMore() {                                    // (kept open across 
 }
 
 // ---------- the results ----------
-const searchField = () => `<label class="field search b-search">${icon("search")}<span class="sr">Search questions</span><input id="b-q" class="b-q" type="search" placeholder="Search ${DATA.total} questions: words, topics, relationships" value="${esc(B.q)}" autocomplete="off"></label>`;
+const searchField = () => `<label class="field search b-search">${icon("search")}<span class="sr">Search questions</span><input id="b-q" class="b-q" type="search" placeholder="Search ${C.entries.length} questions: words, topics${FILTER.rel ? ", relationships" : ""}" value="${esc(B.q)}" autocomplete="off"></label>`;
 const appliedHtml = () => activeCount() ? `<div class="active-filters">${B.q.trim() ? `<button class="chip removable" data-act="b-remove" data-f="q" data-v="" aria-label="Remove the search">“${esc(B.q.trim())}”${icon("x")}</button>` : ""}${chipsOf(activeFilters())}
   ${clearable() ? btn("Clear all", "", { kind: "ghost", sm: true, attrs: 'data-act="b-clear"' }) : ""}</div>` : "";
 const thumbBox = (e, cls = "") => `<button class="card-thumb ${cls}" data-act="b-open" data-id="${e.id}" aria-label="Open ${esc(shortLabel(e))}"><div class="thumb-box" data-thumb="${e.id}" data-whole="1"></div></button>`;
@@ -194,7 +186,7 @@ const pickBox = e => B.selecting ? `<label class="check b-pick"><input type="che
 const starBtn = e => iconbtn(B.starred.has(e.id) ? "starfill" : "star", B.starred.has(e.id) ? "Unstar" : "Star", `data-act="b-star" data-id="${e.id}" aria-pressed="${B.starred.has(e.id)}"`, "b-star");
 const actions = e => `${starBtn(e)}${addBtn(e.id, { sm: true })}`;
 function snippet(e) {                                      // (when searching: the question's words around the first match, the matches marked)
-  const ws = words(), text = DATA.search[e.id] || "";
+  const ws = words(), text = C.search[e.id] || "";
   if (!ws.length) return "";
   const at = text.toLowerCase().indexOf(ws[0]);
   if (at < 0) return "";
@@ -205,14 +197,14 @@ function snippet(e) {                                      // (when searching: t
 const partMarks = e => e.parts.filter(p => p.marks != null).map(p => `${label(p.label)} ${p.marks}`).join(" · ");
 const metaTags = e => `${unitTag(e.unit)}<span class="tag topic" title="${esc(topicName(e.topics[0]))}">${esc(shortTopic(e.topics[0]))}</span>`;
 const itemClass = e => `b-item${B.picked.has(e.id) ? " picked" : ""}${B.preview === e.id ? " current" : ""}`;
+const typeName = e => e.type === "mcq" ? "Multiple choice" : "Written";
 
-// a result as a card (also the kit's card): the marks and the star on the picture, the unit and topic a line each (every
-// card the same height)
+// a result as a card: the marks and the star on the picture, the unit and topic a line each (every card the same height)
 function browseCard(e) {
   return `<article class="card ${itemClass(e)}" data-unit="${e.unit}" data-id="${e.id}">
     ${pickBox(e)}<div class="card-media">${thumbBox(e)}<div class="card-corner"><span class="card-marks">${plural(e.marks, "mark")}</span>${starBtn(e)}</div></div>
     <div class="card-body">
-      <div class="card-ref"><a href="#" data-act="b-open" data-id="${e.id}">${esc(shortLabel(e))}</a><span>${e.type === "mcq" ? "Multiple choice" : "Written"}</span>${recTag(e.id)}</div>${snippet(e)}
+      <div class="card-ref"><a href="#" data-act="b-open" data-id="${e.id}">${esc(shortLabel(e))}</a><span>${typeName(e)}</span>${recTag(e.id)}</div>${snippet(e)}
       <div class="card-tags">${metaTags(e)}</div>
     </div>
     <div class="card-foot">${addBtn(e.id, { sm: true })}</div>
@@ -223,7 +215,7 @@ const rowHtml = e => `<article class="b-row ${itemClass(e)}" data-unit="${e.unit
     <div class="b-row-main"><div class="card-ref"><a href="#" data-act="b-open" data-id="${e.id}">${esc(shortLabel(e))}</a><span>${e.type === "mcq" ? "Multiple choice" : `Written · ${plural(leaves(e), "part")}`}</span>
         <span>${plural(e.marks, "mark")}</span>${gradeTag(e)}${recTag(e.id)}</div>
       ${snippet(e)}${e.type === "written" && partMarks(e) ? `<p class="b-parts">${partMarks(e)}</p>` : ""}
-      <div class="card-tags">${metaTags(e)}<span class="tag">${esc(KIND_NAMES[e.kind])}</span></div></div>
+      <div class="card-tags">${metaTags(e)}<span class="tag">${esc(kindName(e.kind))}</span></div></div>
     <div class="b-row-actions">${actions(e)}</div></article>`;
 const tableHtml = items => `<div class="b-table-wrap"><table class="dtable b-table"><thead><tr>${B.selecting ? `<th class="b-tc"><span class="sr">Select</span></th>` : ""}<th>Question</th><th class="b-hide-s">Topic</th><th class="b-hide-s">Type</th><th class="num">Marks</th><th class="b-hide-s">Aimed at</th><th><span class="sr">Actions</span></th></tr></thead>
   <tbody>${items.map(e => `<tr class="${itemClass(e)}" data-id="${e.id}">${B.selecting ? `<td class="b-tc">${pickBox(e)}</td>` : ""}<td class="b-tref"><a href="#" data-act="b-open" data-id="${e.id}">${esc(shortLabel(e))}</a></td><td class="b-hide-s">${unitTag(e.unit)} ${esc(shortTopic(e.topics[0]))}</td>
@@ -231,7 +223,7 @@ const tableHtml = items => `<div class="b-table-wrap"><table class="dtable b-tab
 function previewItemHtml(e) {                              // a large, readable preview of the question itself
   const full = B.full.has(e.id);
   return `<article class="b-big ${itemClass(e)}" data-unit="${e.unit}" data-id="${e.id}">
-    <div class="b-big-head">${pickBox(e)}<div class="b-big-text"><div class="card-ref"><a href="#" data-act="b-open" data-id="${e.id}">${esc(shortLabel(e))}</a><span>${e.type === "mcq" ? "Multiple choice" : "Written"}</span><span>${plural(e.marks, "mark")}</span>${gradeTag(e)}</div>
+    <div class="b-big-head">${pickBox(e)}<div class="b-big-text"><div class="card-ref"><a href="#" data-act="b-open" data-id="${e.id}">${esc(shortLabel(e))}</a><span>${typeName(e)}</span><span>${plural(e.marks, "mark")}</span>${gradeTag(e)}</div>
       <div class="card-tags">${metaTags(e)}</div></div><div class="b-big-actions">${actions(e)}</div></div>
     <div class="b-big-paper${full ? " full" : ""}"><div class="desk b-desk" data-q="${e.id}"></div>
       <button class="btn sm b-big-more" data-act="b-full" data-id="${e.id}">${icon(full ? "up" : "down")}<span class="lbl">${full ? "Show less" : "Show the whole question"}</span></button></div></article>`;
@@ -255,7 +247,7 @@ function countText(n) {
   let out = `<b>${plural(n, "question")}</b>${n > PAGE_SIZE ? ` <span class="dim">· ${from + 1}–${Math.min(n, from + PAGE_SIZE)} shown</span>` : ""}`;
   if (words().length && clearable()) {                        // (matches the filters hide, but for the current course)
     const kept = FILTERS.filter(f => KEPT.includes(f.id) && isOn(f));
-    const all = ENTRIES.filter(e => words().every(w => HAY[e.id].includes(w)) && kept.every(f => test(f, e))).length - n;
+    const all = C.entries.filter(e => words().every(w => HAY[e.id].includes(w)) && kept.every(f => test(f, e))).length - n;
     if (all > 0) out += ` · <button class="btn-text" data-act="b-search-all">${all} more outside your filters: search all</button>`;
   }
   return out;
@@ -281,10 +273,10 @@ function bulkHtml(items) {                                 // the selection's ba
     ${btn("Practise these", "practice", { sm: true, attrs: `data-act="b-bulk-practise" ${n ? "" : "disabled"}` })}${btn(`Add ${n || ""} to the paper`, "plus", { kind: "primary", sm: true, attrs: `data-act="b-bulk-add" ${n ? "" : "disabled"}` })}</div>`;
 }
 function modalHtml() {                                     // a question opened over the results, with previous and next
-  const e = BY_ID[B.preview], items = results(), i = items.findIndex(x => x.id === e.id);
+  const e = C.byId[B.preview], items = results(), i = items.findIndex(x => x.id === e.id);
   return `<div class="b-pv-head"><div class="b-pv-title"><b>${esc(longLabel(e))}</b></div>
       ${iconbtn("left", "Previous", `data-act="b-step" data-d="-1" ${i > 0 ? "" : "disabled"}`)}${iconbtn("right", "Next", `data-act="b-step" data-d="1" ${i >= 0 && i < items.length - 1 ? "" : "disabled"}`)}${iconbtn("x", "Close", 'data-act="b-close"')}</div>
-    <div class="b-pv-tags">${metaTags(e)}<span class="tag">${esc(KIND_NAMES[e.kind])}</span><span class="tag">${plural(e.marks, "mark")}</span>${gradeTag(e)}${recTag(e.id)}</div>
+    <div class="b-pv-tags">${metaTags(e)}<span class="tag">${esc(kindName(e.kind))}</span><span class="tag">${plural(e.marks, "mark")}</span>${gradeTag(e)}${recTag(e.id)}</div>
     <div class="b-pv-bar">${tabs([["question", "Question"], ["scheme", e.type === "mcq" ? "Answer" : "Marking scheme"]], B.previewTab, "b-tab")}</div>
     <div class="desk b-desk" data-${B.previewTab === "scheme" ? "scheme" : "q"}="${e.id}"></div>
     <div class="b-pv-actions">${addBtn(e.id, { kind: "primary" })}${btn("Open the page", "right", { kind: "ghost", attrs: `data-go="question" data-arg="${e.id}"` })}</div>`;
@@ -300,7 +292,7 @@ function renderModal() {
 
 // ---------- the page ----------
 function renderBrowse(main) {
-  main.innerHTML = `${bdAddingBar()}${pagehead("Browse questions", `${DATA.total} questions from SQA Higher Physics past papers, 2007–2026`)}
+  main.innerHTML = `${bdAddingBar()}${pagehead("Browse questions", `${C.entries.length} questions from SQA ${esc(C.name)} past papers, ${C.years[0]}–${C.years[1]}`)}
     <div class="browse" id="b-root"><div id="b-filters" class="b-filters-slot">${sidebarHtml()}</div>
       <div class="scrim b-scrim" data-act="b-drawer-close"></div><section class="results" id="b-results"></section></div>`;
   document.body.classList.toggle("sheet-open", B.drawer);
@@ -345,8 +337,7 @@ function fitSidebar() {
   fitting = false;
   const root = $("#b-root");
   if (!root) return;
-  const gap = parseFloat(getComputedStyle(root).getPropertyValue("--gap")), bar = $("#navbar");
-  const stuck = bar.offsetHeight + gap;
+  const gap = parseFloat(getComputedStyle(root).getPropertyValue("--gap")), stuck = $("#navbar").offsetHeight + gap;
   root.style.setProperty("--side-max", `${Math.round(innerHeight - Math.max(root.getBoundingClientRect().top, stuck) - gap)}px`);
 }
 const fitSoon = () => { if (!fitting) { fitting = true; requestAnimationFrame(fitSidebar); } };
@@ -361,8 +352,8 @@ function fillDesks(root) {                                 // question and schem
     need([id]).then(() => {
       if (!desk.isConnected) return;
       desk.innerHTML = "";
-      const q = Q[id];
-      if (scheme && q.type === "mcq") desk.appendChild(html(`<div class="answer-key"><span>Answer</span><b>${esc(BY_ID[id].answer)}</b></div>`));
+      const q = C.q[id];
+      if (scheme && q.type === "mcq") desk.appendChild(answerKey(C.byId[id]));
       else { const d = scheme ? drawScheme(q) : drawQuestion(q); if (d) desk.appendChild(sheet(d, { pad: scheme ? 14 : 20, pref: desk.closest(".b-big") ? 1.15 : null })); }
       fit(desk.parentElement);
       if (desk.parentElement.classList.contains("b-big-paper")) wholeObs.observe(desk);
@@ -377,6 +368,41 @@ const wholeObs = new ResizeObserver(entries => {
     if (s) box.classList.toggle("whole", s.offsetHeight + 28 <= parseFloat(getComputedStyle(box).getPropertyValue("--big-max")));
   }
 });
+
+// ---------- a question's own page: the question or its scheme at a zoom, its details, parts and relationships ----------
+function renderQuestion(main, id) {
+  const e = C.byId[id], q = C.q[id];
+  if (!e) return go("browse");
+  const parts = leafParts(q), tab = state.tab;
+  const actions = `${btn("Edit a copy", "edit", { attrs: 'data-act="edit"' })}${addBtn(id, { kind: "primary" })}`;
+  const details = `<dl class="details">
+      <div><dt>Unit</dt><dd>${unitTag(e.unit, true)}</dd></div>
+      <div><dt>Topic</dt><dd>${esc(shortTopic(e.topics[0]))}</dd></div>
+      <div><dt>Marks</dt><dd>${e.marks}</dd></div>
+      <div><dt>Type</dt><dd>${typeName(e)}</dd></div>
+      <div><dt>Kind</dt><dd>${esc(kindName(e.kind))}</dd></div>
+      <div><dt>Aimed at</dt><dd>${GRADE_NAMES[gradeOf(e)]}</dd></div></dl>`;
+  const partsBody = `<table class="dtable"><thead><tr><th>Part</th><th>Topic</th><th class="num">Marks</th></tr></thead><tbody>
+      ${parts.map(p => `<tr><td>${label(p.label)}</td><td>${esc(shortTopic(p.meta?.topic || "") || "—")}</td><td class="num">${p.marks}</td></tr>`).join("")}</tbody>
+      <tfoot><tr><td colspan="2">Total</td><td class="num">${q.marks}</td></tr></tfoot></table>`;
+  main.innerHTML = `${pagehead(longLabel(e), `${esc(C.unit[e.unit]?.name || e.unit)} · ${esc(topicName(e.topics[0]))}`, actions, { crumb: state.back ? [null, state.back, 'data-act="back"'] : ["browse", "Browse"] })}
+    <div class="layout side-right">
+      <section class="qmain">
+        <div class="qbar">${tabs([["question", "Question"], ["scheme", q.type === "mcq" ? "Answer" : "Marking scheme"]], tab, "tab")}
+          <div class="zoom" role="group" aria-label="Zoom">${iconbtn("zoomout", "Smaller", 'data-act="zoom" data-d="-1"')}<button class="zoomval" data-act="zoom" data-d="0" title="Printed size">${Math.round(state.zoom * 100)}%</button>${iconbtn("zoomin", "Larger", 'data-act="zoom" data-d="1"')}</div></div>
+        <div class="desk" id="desk"></div>
+      </section>
+      <aside class="side">
+        ${panel("Details", details)}
+        ${parts.length ? panel("Parts", partsBody, { flush: true }) : ""}
+        ${e.formulas.length ? panel("Relationships used", `<div class="chips">${e.formulas.map(f => `<span class="tag mono">${esc(f)}</span>`).join("")}</div>`) : ""}
+      </aside>
+    </div>`;
+  const desk = $("#desk", main);
+  if (tab === "question") desk.appendChild(sheet(drawQuestion(q)));
+  else if (q.type === "mcq") desk.appendChild(answerKey(e));
+  else { const s = drawScheme(q); if (s) desk.appendChild(sheet(s, { pad: 14, cls: "scheme-sheet" })); }
+}
 
 // ---------- actions ----------
 const browseMatch = () => {                                // what Practice's parts must match: Browse's topic, kind and relationship filters
@@ -462,6 +488,12 @@ function setRange(id, lo, hi) { const s = selOf(id); s.lo = Math.min(lo, hi); s.
 function toggleTopics(ts, on) { const s = selOf("topic"); for (const t of ts) on ? s.add(t) : s.delete(t); update(); }
 function setDrawer(open) { B.drawer = open; document.body.classList.toggle("sheet-open", open); $("#b-filters .filters")?.classList.toggle("open", open); }
 function leaveOverlays() { B.preview = null; B.more = false; renderModal(); renderMore(); }
+function addPicked() {
+  const add = [...B.picked].filter(id => !state.basket.includes(id));
+  state.basket.push(...add); B.picked.clear(); setActiveNav(); bdAddingRefresh(); pulseCount();
+  toast(`Added ${plural(add.length, "question")} to the paper`);
+  updateResults();
+}
 document.addEventListener("click", ev => {
   if (state.page !== "browse") return;
   const item = B.selecting && ev.target.closest("#b-list .b-item");
@@ -473,7 +505,7 @@ document.addEventListener("click", ev => {
   switch (d.act) {
     case "b-chip": { const s = selOf(d.f); s.has(d.v) ? s.delete(d.v) : s.add(d.v); return update(); }
     case "b-years": return setRange("year", +d.v, FILTER.year.hi);
-    case "b-unit": { const ts = TOPICS_BY_UNIT.find(x => x[0] === d.v)[1]; return toggleTopics(ts, !ts.every(x => selOf("topic").has(x))); }
+    case "b-unit": { const ts = topicsOfUnit(d.v); return toggleTopics(ts, !ts.every(x => selOf("topic").has(x))); }
     case "b-unit-open": B.units.has(d.v) ? B.units.delete(d.v) : B.units.add(d.v); updateFilters(); return renderMore();
     case "b-reset": delete B.sel[d.f]; return update();
     case "b-remove": if (d.f === "q") { B.q = ""; const i = $("#b-q"); if (i) i.value = ""; } else if (FILTER[d.f].ctl === "range") delete B.sel[d.f]; else selOf(d.f).delete(d.v);
@@ -489,13 +521,7 @@ document.addEventListener("click", ev => {
     case "b-selecting": B.selecting = !B.selecting; B.anchor = null; if (!B.selecting) B.picked.clear(); return updateResults(true);
     case "b-all": for (const id of d.ids.split(" ")) B.picked.add(id); refreshPicks(); return picksDone();
     case "b-none": B.picked.clear(); B.anchor = null; refreshPicks(); return picksDone();
-    case "b-bulk-add": {
-      const add = [...B.picked].filter(id => !state.basket.includes(id));
-      state.basket.push(...add); B.picked.clear(); setActiveNav(); bdAddingRefresh();
-      for (const b of $$(".paper-count")) { b.classList.remove("pulse"); void b.offsetWidth; b.classList.add("pulse"); }
-      toast(`Added ${plural(add.length, "question")} to the paper`);
-      return updateResults();
-    }
+    case "b-bulk-add": return addPicked();
     case "b-bulk-practise": { const ids = [...B.picked]; B.picked.clear(); B.selecting = false; return practiseFrom({ from: "browse", ids, name: `${plural(ids.length, "question")} you picked on Browse`, match: browseMatch() }); }
     case "b-practise-all": { const ids = results().map(e => e.id); return practiseFrom({ from: "browse", ids, name: `${plural(ids.length, "question")} from Browse`, match: browseMatch() }); }
     case "b-open": ev.preventDefault(); B.preview = d.id; B.previewTab = "question"; return updateResults();

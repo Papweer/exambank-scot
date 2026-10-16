@@ -1,6 +1,5 @@
-/* The paper builder (round 5: steps 1–8 decided). Its classes
-   start bd- (never the renderer's names). The pages are drawn in pt (1 px = 1 pt) and zoomed as a whole (bdFit); the tools
-   over them are at the screen's size. */
+/* The paper builder (builder.js) and its pages (booklet.js). Its classes start bd- (never the renderer's names). The
+   pages are drawn in pt (1 px = 1 pt) and zoomed as a whole (bdFit); the tools over them are at the screen's size. */
 .bd { --bd-side: 250px; --bd-lay: 290px; }
 .bd-panel .panel-title .count { font-weight: 500; }
 
@@ -11,7 +10,7 @@
 .bd-side > .panel { flex: none; }
 .btn.bd-laybtn, .btn.bd-sidebtn, .bd-x { display: none; }
 .btn.bd-laybtn[aria-pressed="true"] { background: var(--surface1); }
-.bd-scrim { display: none; position: fixed; inset: 0 var(--opts-space, 0px) 0 0; z-index: 40; background: var(--scrim); }
+.bd-scrim { display: none; position: fixed; inset: 0; z-index: 40; background: var(--scrim); }
 
 /* ---------- the contents: two lines a question, the ⋯ over its marks ---------- */
 .bd-cgroup + .bd-cgroup { margin-top: 10px; }
@@ -200,7 +199,7 @@ body.bd-resizing :is(.bd-hov, .bd-pick, .bd-qtools) { visibility: hidden; }     
              border-radius: var(--r-panel); background: var(--mantle); box-shadow: 0 0 0 1px var(--surface1), var(--shadow-pop); }
   .bd-left { left: 8px; display: none; }
   .bd.side-open .bd-left { display: flex; }
-  .bd-right { right: calc(var(--opts-space, 0px) + 8px); }
+  .bd-right { right: 8px; }
   .bd .bd-x-side { display: inline-grid; }
   .bd.side-open .bd-scrim, .bd.lay-open .bd-scrim { display: block; }
   .bd-canvas { padding: 10px; }

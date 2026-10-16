@@ -1,20 +1,18 @@
-// My library (round 6), designed a step at a time: the saved papers and the user's own questions, kept in this
-// browser. Decided (step 1): one page with both lists, Saved papers above as rows, My questions below as cards with
-// their pictures; everything on an item in its ⋯ (a click opens it); each list has Select, which ticks items (a click,
-// shift-click for a run) for a bar that downloads or deletes them. Step 2: your questions found by a search box, the
-// type as a switch and the units as chips; Import (a button, or files dropped anywhere on the page); a question saved
-// without something important has a badge on its picture. The saved papers are the builder's (opened there); the
-// questions are sample data, copies of bank questions drawn as their originals (the prototype has no editor).
+// My library: the saved papers and the user's own questions, kept in this browser, each course its own. One page with
+// both lists: Saved papers as rows, My questions as cards with their pictures; everything on an item in its ⋯ (a click
+// opens it); each list has Select, which ticks items (a click, shift-click for a run) for a bar that downloads or
+// deletes them. Your questions are found by a search box, the type as a switch and the units as chips; Import takes
+// files (a button, or dropped anywhere on the page); a question saved without something important has a badge on its
+// picture. The saved papers are the builder's (opened there); the questions are sample data (sample.js), copies of
+// bank questions drawn as their originals, until there is an editor.
 
 const LB = { mine: null, selecting: null, picked: new Set(), anchor: null, q: "", unit: "", type: "" };
-const LB_DAY = 864e5;
-const LB_SAMPLE = [["local-1", "modern_2024_p2_q11", 0.2], ["local-2", "modern_2026_p2_q5", 2], ["local-3", "modern_2025_p1_q9", 5],
-                   ["local-4", "modern_2023_p2_q4", 9, "No marking for (b)"], ["local-5", "modern_2022_p2_q7", 21]];
-const lbMine = () => LB.mine ||= LB_SAMPLE.filter(([, from]) => BY_ID[from]).map(([id, from, days, warn]) => ({ id, from, at: Date.now() - days * LB_DAY, warn }));
+perCourse(LB, () => ({ mine: null, selecting: null, picked: new Set(), anchor: null, q: "", unit: "", type: "" }));
+const lbMine = () => LB.mine ||= sampleMine();
 const lbPapers = () => [...bdPaperList()].sort((a, b) => b.at - a.at);
 function lbFound() {                                       // your questions as the search and filters leave them
-  const words = LB.q.toLowerCase().split(/\s+/).filter(Boolean);
-  return lbMine().filter(q => { const e = BY_ID[q.from], text = `${DATA.search[q.from] || ""} ${shortLabel(e)} ${e.topics.map(topicName).join(" ")}`.toLowerCase();
+  const words = findWords(LB.q);
+  return lbMine().filter(q => { const e = C.byId[q.from], text = haystack(e);
     return (!LB.unit || e.unit === LB.unit) && (!LB.type || e.type === LB.type) && words.every(w => text.includes(w)); });
 }
 
@@ -29,7 +27,7 @@ function lbPaper(p) {
     <div class="lrow-actions">${sel ? "" : lbMore(key)}</div></div>`;
 }
 function lbQuestion(q) {
-  const e = BY_ID[q.from], key = `q:${q.id}`, sel = LB.selecting === "q", picked = LB.picked.has(key);
+  const e = C.byId[q.from], key = `q:${q.id}`, sel = LB.selecting === "q", picked = LB.picked.has(key);
   const badge = q.warn ? `<span class="lb-badge" title="${esc(q.warn)}" aria-label="${esc(q.warn)}">${icon("info")}</span>` : "";
   return `<div class="lb-item lb-card" data-lb-open="${key}" ${sel ? `aria-selected="${picked}"` : ""}>${sel ? lbTick(key) : ""}
     <div class="lb-thumb"><div class="thumb-box" data-thumb="${q.from}" data-whole="1"></div>${badge}</div>
@@ -42,7 +40,7 @@ function lbQuestion(q) {
 function lbFind() {
   return `<div class="lb-tools"><label class="field search lb-search">${icon("search")}<input type="search" id="lb-q" placeholder="Search your questions" aria-label="Search your questions" value="${esc(LB.q)}" autocomplete="off"></label>
     ${tabs([["", "All"], ["mcq", "Multiple choice"], ["written", "Written"]], LB.type, "lb-type", "choice")}
-    <div class="chips">${UNITS.filter(u => u !== "OFF").map(u => `<button class="chip lb-unit" data-act="lb-unit" data-v="${u}" data-unit="${u}" aria-pressed="${LB.unit === u}">${esc(UNIT_SHORT[u])}</button>`).join("")}</div></div>`;
+    <div class="chips">${C.units.filter(u => !u.off).map(u => `<button class="chip lb-unit" data-act="lb-unit" data-v="${u.id}" data-unit="${u.id}" aria-pressed="${LB.unit === u.id}">${esc(u.short)}</button>`).join("")}</div></div>`;
 }
 
 // ---------- the page ----------
@@ -63,7 +61,7 @@ function lbBar(kind, items) {                              // the selection's ba
   const n = LB.picked.size, word = kind === "paper" ? "paper" : "question";
   return `<div class="lb-bar"><b>${n ? `${plural(n, word)} selected` : `Click ${word}s to select them`}</b><span class="grow"></span>
     ${btn(n === items.length ? "Select none" : "Select all", "", { sm: true, kind: "ghost", attrs: `data-act="lb-all" data-v="${kind}"` })}
-    ${kind === "q" ? btn("Add to the paper", "plus", { sm: true, attrs: `data-act="todo" data-msg="Prototype: your copies would go in the paper being built." ${n ? "" : "disabled"}` }) : ""}
+    ${kind === "q" ? btn("Add to the paper", "plus", { sm: true, attrs: `data-act="todo" data-msg="Not built yet: your copies would go in the paper being built." ${n ? "" : "disabled"}` }) : ""}
     ${btn("Download", "download", { sm: true, attrs: `data-act="lb-bdown" ${n ? "" : "disabled"}` })}${btn("Delete", "trash", { sm: true, kind: "danger", attrs: `data-act="lb-bdel" ${n ? "" : "disabled"}` })}
     ${btn("Done", "", { sm: true, kind: "primary", attrs: 'data-act="lb-select" data-v="done"' })}</div>`;
 }
@@ -79,9 +77,9 @@ function renderMine(main) { lbRender(main, "mine"); }
 function renderLibrary(main) { lbRender(main, "library"); }
 addEventListener("hashchange", () => { LB.scrolled = false; LB.selecting = null; LB.picked.clear(); });
 
-// ---------- importing: Import picks files, or they are dropped anywhere on the page. The prototype imports nothing: it
-// says what it would do with them (a paper file to Saved papers, a question or a bank of them to My questions). ----------
-const lbImported = files => toast(`Prototype: nothing is imported. ${files.length ? `“${files.map(f => f.name).join("”, “")}” would` : "A paper file would"} go to Saved papers, or My questions for questions.`);
+// ---------- importing: Import picks files, or they are dropped anywhere on the page. Nothing is imported yet: it says
+// what it would do with them (a paper file to Saved papers, a question or a bank of them to My questions). ----------
+const lbImported = files => toast(`Importing isn't built yet. ${files.length ? `“${files.map(f => f.name).join("”, “")}” would` : "A paper file would"} go to Saved papers, or My questions for questions.`);
 function lbPick() {
   const input = document.createElement("input");
   input.type = "file";
@@ -165,15 +163,15 @@ document.addEventListener("click", ev => {
     case "lb-menu": {
       const [kind, id] = d.v.split(":");
       if (kind === "paper") return openPop(t, `<div class="pop-list">${bdItem(`data-act="bd-open" data-v="${id}"`, "Open in the builder", "build")}${bdItem(`data-act="lb-dup" data-v="${d.v}"`, "Duplicate", "copy")}
-        ${bdItem('data-act="todo" data-msg="Prototype: this would download the paper as a file."', "Download as a file", "download")}<div class="pop-sep">${bdItem(`data-act="lb-del" data-v="${d.v}"`, "Delete", "trash", { danger: true })}</div></div>`);
+        ${bdItem('data-act="todo" data-msg="Not built yet: this would download the paper as a file."', "Download as a file", "download")}<div class="pop-sep">${bdItem(`data-act="lb-del" data-v="${d.v}"`, "Delete", "trash", { danger: true })}</div></div>`);
       const q = lbMine().find(x => x.id === id);
       return openPop(t, `<div class="pop-list">${bdItem(`data-go="question" data-arg="${q.from}"`, "Open", "eye")}${bdItem('data-act="edit"', "Edit", "edit")}
-        ${bdItem('data-act="todo" data-msg="Prototype: your copy would go in the paper being built."', "Add to the paper", "plus")}${bdItem(`data-act="lb-dup" data-v="${d.v}"`, "Duplicate", "copy")}
-        ${bdItem('data-act="todo" data-msg="Prototype: this would download the question as a file."', "Download as a file", "download")}<div class="pop-sep">${bdItem(`data-act="lb-del" data-v="${d.v}"`, "Delete", "trash", { danger: true })}</div></div>`);
+        ${bdItem('data-act="todo" data-msg="Not built yet: your copy would go in the paper being built."', "Add to the paper", "plus")}${bdItem(`data-act="lb-dup" data-v="${d.v}"`, "Duplicate", "copy")}
+        ${bdItem('data-act="todo" data-msg="Not built yet: this would download the question as a file."', "Download as a file", "download")}<div class="pop-sep">${bdItem(`data-act="lb-del" data-v="${d.v}"`, "Delete", "trash", { danger: true })}</div></div>`);
     }
     case "lb-dup": return lbDuplicate(d.v);
     case "lb-del": return lbDelete([d.v]);
-    case "lb-bdown": return toast(`Prototype: this would download ${plural(LB.picked.size, "file")}.`);
+    case "lb-bdown": return toast(`Not built yet: this would download ${plural(LB.picked.size, "file")}.`);
     case "lb-bdel": return lbDelete([...LB.picked]);
     case "lb-unit": LB.unit = LB.unit === d.v ? "" : d.v; return lbRedraw();
     case "lb-type": LB.type = d.v; return lbRedraw();

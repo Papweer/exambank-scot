@@ -1,28 +1,20 @@
-// The paper builder (round 5), designed a step at a time. Decided: the frame (step 1): Contents at the left; the
-// layout settings in a column at the right with the paper's summary and Export (below 1280 px a panel opened from the
-// tools); no heading at the top (the title and subtitle are the cover's: cover.js); the view tools floating
-// at the foot of the pages (the booklet jump, one or two pages across, zoom, the marking scheme). The contents (step
-// 2): two lines a question (number, where it is from, marks; its topic), dragged anywhere to reorder its section, a
-// ⋯ menu over the marks, Add questions on its title, a preview of the question beside a row pointed at, the marks
-// breakdown under the list (a bar and a list). Working on the pages (step 3): pointing at a question outlines it
-// (dashed) and shows a bar of its tools above it (icons with words); the space under a part has a handle on its
-// bottom edge (snapping to half lines) and − and + buttons, in lines, as far as its page allows; answer space and
-// page breaks set by hand shown dashed on screen. The layout settings (step 4): one list. Adding questions and
-// choosing parts (step 5, round 5f): Add questions goes to Browse, with a bar at its top back to the paper; an added
-// question goes at the end of its section; a question's parts are chosen in a window (a list); the result of a part
-// left out is stated before the part using it, marked on screen. The marking scheme (step 6): Marking scheme in the
-// floating tools shows the marking instructions in place of the pages, as pages of their own as they will print (a
-// header over every question, Section 1's answers in one table, a long scheme split between rows). Export (step 7):
-// Export PDF opens a window to tick each booklet and the marking instructions, a PDF each or one PDF, or Print.
-// Keeping the paper (step 8): saved when you choose; Share and Start a new paper under Export, Practise and Save a
-// copy in ⋯; the paper's name opens the recent papers. Round 8: the booklets follow their course's layout (formats.js,
-// measured from the SQA's 2025 booklets) and the covers are cover.js, changed in a window with both of them.
+// The paper builder: the paper's pages (booklet.js) in the middle, as they will print; the contents at the left (two
+// lines a question: number, where it is from, marks, its topic; dragged anywhere to reorder its section, a ⋯ menu over
+// the marks, Add questions on its title, a preview of the question beside a row pointed at) with the marks breakdown
+// under it; at the right the paper's name (its recent papers), whether it is saved, its summary, Export, Share and the
+// layout settings in one list (below 1280 px a panel opened from the tools); the view tools floating at the foot of
+// the pages (the booklet jump, one or two pages across, zoom, the marking instructions in place of the pages).
+// Pointing at a question on the pages outlines it and shows its tools above it; the space under a part has a handle
+// (half lines) and − and + buttons, as far as its page allows; a question's parts are chosen in a window, the result of
+// a part left out stated before the part using it. Add questions goes to Browse with a bar back to the paper. The
+// paper is saved when you choose (Ctrl+S); each course keeps its own papers and the one being built.
 
+const BD_LAYOUT = { time: null, booklets: true, space: true, numbering: "sections", cover: true, sheets: {}, extra: 1, pad: true, relabel: true, source: false };
 const BD = {
-  title: "Class test: waves and electricity",
+  title: "Untitled paper",
   zoom: null,                          // of the printed size; null: the pages as wide as fits (never past the printed size)
   z: 1,                                // the zoom in use, px per pt
-  view: (() => { try { return localStorage.getItem(`${STORE}-bdview`) === "spread" ? "spread" : "column"; } catch { return "column"; } })(),
+  view: store.get("bdview") === "spread" ? "spread" : "column",
   layOpen: false,                      // the layout column, where it opens on demand
   sideOpen: false,                     // the contents, as a panel over the pages on a narrow screen
   sel: null,                           // the question picked (in the contents or on the pages)
@@ -37,230 +29,59 @@ const BD = {
   given: new Map(),                    // "id|part" → the stated result of a part left out, as edited
   choosing: null,                      // the question whose parts are being chosen (in the window)
   scheme: false,                       // the marking instructions showing in place of the pages
-  books: [],                           // each booklet's page count, as last drawn (for Export)
+  books: [], pagesNow: [],             // each booklet's page count and its pages, as last drawn (for Export, the covers' page references)
   exp: null, expFiles: null,           // the export window: what is ticked, and as one PDF or a PDF each
   lastSig: null, savedSig: null, savedAt: 0, fresh: false,   // the paper as last drawn and as last saved, when; a new paper
   current: null, loadedAt: null,       // the saved paper being built (none: a new one), and when it was saved
   noClick: false,                      // (the click that ends a drag)
-  L: { time: null, booklets: true, space: true, numbering: "sections", cover: true, data: true, rels: true, extra: 1, pad: true, relabel: true, source: false },
+  L: { ...BD_LAYOUT },
 };
 const BD_ZOOMS = [0.5, 0.67, 0.75, 0.85, 1, 1.25, 1.5];
-const bdMaxSpace = () => { const g = bdFormat().page.answers; return g.bottom - g.top - 40; };   // (the tallest a part's answer space can be, pt)
 const BD_LINE = 21;                                        // a line of answer space, pt
 const BD_SNAP = BD_LINE / 2;                              // a dragged space changes by half lines
-const BD_GIVEN_X = 30, BD_GIVEN_W = 400;                   // a stated result: where it sits (from the question's number), how wide (pt)
-const ROMAN = ["i", "ii", "iii", "iv", "v", "vi", "vii", "viii", "ix", "x"];
-
-function paperItems() {
-  const ids = state.basket.filter(id => BY_ID[id]);
-  const mcq = ids.filter(id => BY_ID[id].type === "mcq"), written = ids.filter(id => BY_ID[id].type === "written");
-  return { mcq, written, all: [...mcq, ...written] };
-}
-function bdNumbers() {                                     // each question's number in the paper
-  const { mcq, written } = paperItems(), out = {};
-  mcq.forEach((id, k) => { out[id] = k + 1; });
-  written.forEach((id, k) => { out[id] = (BD.L.numbering === "sections" ? 0 : mcq.length) + k + 1; });
-  return out;
-}
-const bdTwo = () => { const { mcq, written } = paperItems(); return !!(BD.L.booklets && mcq.length && written.length); };
-const bdPart = (id, label) => (Q[id]?.parts || []).find(p => p.label === label);
-const bdSpaceOf = (id, label) => BD.space.get(`${id}|${label}`) ?? bdPart(id, label)?.space ?? 0;
 const bdLines = pt => { const n = Math.round(pt / BD_LINE * 2) / 2; return `${n} line${n === 1 ? "" : "s"}`; };
 
-// ---------- a question's parts: those kept, their marks, their labels, the results stated for parts left out ----------
-const bdLeaves = id => (BY_ID[id].parts || []).filter(p => p.marks != null);
-const bdKeeps = (id, label) => { const k = BD.keep.get(id); return !k || k.some(l => l === label || l.startsWith(`${label}.`)); };   // (a parent: any part under it)
-const bdMarks = id => { const k = BD.keep.get(id); return k ? bdLeaves(id).filter(p => k.includes(p.label)).reduce((s, p) => s + p.marks, 0) : BY_ID[id].marks; };
-const bdMarksOf = ids => ids.reduce((s, id) => s + bdMarks(id), 0);
-const bdMissing = (id, p) => (p.depends_on || []).filter(d => !bdKeeps(id, d));     // the parts it uses that are left out
-function bdLabels(id) {                                    // relabelled in order, (a), (b)… at each level, when parts are left out
-  if (!BD.keep.has(id) || !BD.L.relabel) return null;
-  const map = {}, count = {}, seq = [n => String.fromCharCode(97 + n), n => ROMAN[n] || String(n + 1), n => String.fromCharCode(65 + n)];
-  for (const p of (BY_ID[id].parts || []).filter(p => bdKeeps(id, p.label))) {
-    const path = p.label.split("."), depth = path.length - 1, up = depth ? map[path.slice(0, -1).join(".")] : "";
-    const n = count[`${up}|${depth}`] = (count[`${up}|${depth}`] ?? -1) + 1;
-    map[p.label] = (up ? `${up}.` : "") + (seq[depth] || seq[2])(n);
+// ---------- the paper's questions, from anywhere (Add on Browse, a question's page) ----------
+function toggleBasket(id) {
+  const had = state.basket.includes(id);
+  state.basket = had ? state.basket.filter(x => x !== id) : [...state.basket, id];
+  for (const b of $$(`[data-add="${id}"]`)) {
+    b.setAttribute("aria-pressed", String(!had));
+    b.title = had ? "Add to paper" : "In paper";
+    b.innerHTML = `${icon(had ? "plus" : "check")}<span class="lbl">${had ? "Add to paper" : "In paper"}</span>`;
   }
-  return map;
-}
-const bdShown = (id, l) => label((bdLabels(id) || {})[l] || l);   // a part's label as the paper shows it
-const runsHtml = runs => (runs || []).map(r => { let h = esc(r.s); if (r.sup) h = `<sup>${h}</sup>`; if (r.sub) h = `<sub>${h}</sub>`; if (r.b) h = `<b>${h}</b>`; if (r.i) h = `<i>${h}</i>`; return h; }).join("");
-const bdGivenText = (id, p) => BD.given.get(`${id}|${p.label}`) ?? (p.given || []).map(r => r.sup ? `^${r.s}` : r.s).join("");
-const bdGivenHtml = (id, p) => BD.given.has(`${id}|${p.label}`) ? esc(BD.given.get(`${id}|${p.label}`)).replace(/\^(\S+)/g, "<sup>$1</sup>") : runsHtml(p.given);
-let bdProbe = null;
-function bdGivenHeight(h) {                                // (measured once laid out in the paper's face, for the pages)
-  if (!bdProbe) { bdProbe = document.createElement("div"); bdProbe.className = "bd-given bd-probe"; bdProbe.style.width = `${BD_GIVEN_W}px`; document.body.appendChild(bdProbe); }
-  bdProbe.innerHTML = h;
-  return Math.ceil(bdProbe.offsetHeight) + 8;
+  setActiveNav();
+  bdAddingRefresh();
+  if (!had) pulseCount();
+  toast(had ? `Removed ${shortLabel(C.byId[id])} from the paper` : `Added ${shortLabel(C.byId[id])} to the paper`, () => toggleBasket(id));
 }
 
-// ---------- the pages ----------
-// The paper as booklets of A4 pages, each made from its course's recipe (formats.js): with two separate papers the
-// question paper (cover, sheets, Section 1, its end) and the question and answer booklet (cover, Section 1's
-// instructions, the answer grid and its blank back, a page turning over to Section 2, Section 2, its end, additional
-// space), or all of it in one booklet; each filled with blank pages to a whole number of folded sheets. A page is
-// {kind: cover | sheet | mcqhow | grid | blank | turnfor | questions | extra, g: where its text sits}; a questions page
-// holds blocks {el, y, h, item, first, part, given, head} (el null: a part's answer space) and brk, where a page break
-// set by hand ends it.
-function bdBooklets() {
-  const { mcq, written } = paperItems(), L = BD.L, F = bdFormat();
-  const books = [];
-  let book = null, page = null, y = 0, G = null;
-  const newBook = (def, n) => { G = F.page[def.answers ? "answers" : "questions"]; book = { n, def, pages: [] }; books.push(book); page = null; };
-  const own = (kind, o = {}) => { book.pages.push({ kind, g: G, ...o }); page = null; };
-  const newPage = isWritten => { page = { kind: "questions", g: G, blocks: [], written: isWritten }; book.pages.push(page); y = G.top; };
-  const breakPage = isWritten => { page.brk = y; newPage(isWritten); };
-  const put = (el, h, isWritten, head = null) => {
-    if (!page || (y + h > G.bottom && y > G.top + 20)) newPage(isWritten);
-    page.blocks.push({ el, y, h, head });
-    y += h;
-  };
-  // A question in units: each part with its answer space (never parted from it), with what comes before the part
-  // (the stem, a part's lead-in, the stated result of a part left out). A question that fits on a page is never
-  // split: when it does not fit in what is left, it starts the next page; a longer one breaks between units. Parts
-  // left out are not drawn.
-  const place = (id, isWritten) => {
-    const q = Q[id], labels = bdLabels(id), nums = bdNumbers();
-    addMaths(q.maths);
-    const pieces = orderedPieces(q).filter(([key]) => key === "stem" || bdKeeps(id, key));
-    const left = Math.min(0, ...pieces.map(([, p]) => p.x0 || 0));
-    const units = [];
-    let cur = [];
-    pieces.forEach(([key, piece], k) => {
-      const meta = (BY_ID[id].parts || []).find(p => p.label === key);
-      if (meta && bdMissing(id, meta).length) {
-        const g = document.createElement("div");
-        g.className = "bd-given";
-        g.style.width = `${BD_GIVEN_W}px`;
-        g.innerHTML = bdGivenHtml(id, meta);
-        cur.push({ el: g, h: bdGivenHeight(g.innerHTML), item: id, part: key, given: true });
-      }
-      const el = renderPiece(fillSlots(q, piece, nums[id], { labels }), q.style, { fill: true });
-      const x0 = Math.min(0, piece.x0 || 0);
-      Object.assign(el.style, { width: `${Math.ceil(piece.w - x0)}px`, height: `${Math.ceil(piece.h)}px`, marginLeft: `${x0 - left}px` });
-      if (k === 0 && L.source) el.dataset.src = shortLabel(BY_ID[id]);
-      cur.push({ el, h: Math.ceil(piece.h) + 8, item: id, first: k === 0, part: key });
-      if (meta?.marks == null) return;
-      if (isWritten && L.space) cur.push({ el: null, h: Math.min(bdSpaceOf(id, key), bdMaxSpace()), item: id, part: key });
-      units.push({ blocks: cur, brk: BD.pbreaks.has(`${id}|${key}`) });
-      cur = [];
-    });
-    if (cur.length) { if (units.length) units[units.length - 1].blocks.push(...cur); else units.push({ blocks: cur, brk: false }); }
-    const height = u => u.blocks.reduce((s, b) => s + b.h, 0), total = units.reduce((s, u) => s + height(u), 0);
-    const placed = () => page.blocks.some(b => b.item);  // (a question on the page already, not only the section's heading)
-    if (BD.breaks.has(id) && placed()) breakPage(isWritten);
-    else if (placed() && y + total > G.bottom && total <= G.bottom - G.top) newPage(isWritten);
-    units.forEach((u, i) => {
-      if (placed() && y + height(u) > G.bottom) newPage(isWritten);
-      for (const b of u.blocks) {
-        const h = b.el ? b.h : Math.max(0, Math.min(b.h, G.bottom - y));   // (a part too tall for any page: its space cut to fit)
-        page.blocks.push({ ...b, y, h });
-        y += h;
-      }
-      if (u.brk && i < units.length - 1) breakPage(isWritten);
-    });
-    if (!isWritten) y += 14;
-  };
-  const section = (ids, k, isWritten) => {
-    if (!ids.length) return;
-    newPage(isWritten);
-    put(html(`<div class="bd-section"><b>SECTION ${k} — ${isWritten ? bdMarksOf(ids) : ids.length} marks</b><b>Attempt ALL questions</b></div>`).firstChild, 48, isWritten, "section");
-    ids.forEach(id => place(id, isWritten));
-  };
-  const grid = mcq.length && L.space;
-  const steps = {
-    cover: () => { if (L.cover) own("cover", { cover: book.def.key }); },
-    sheets: () => {
-      if (L.data) for (const src of PR_SHEETS.data[1]) own("sheet", { src, alt: "Data sheet" });
-      if (L.rels) for (const src of PR_SHEETS.rels[1]) own("sheet", { src, alt: "Relationships sheet" });
-    },
-    mcqHow: () => { if (grid) own("mcqhow"); },
-    grid: () => { if (grid) own("grid", { ids: mcq }); },
-    gridBack: () => { if (grid) own("blank"); },
-    startEven: () => { if (book.pages.length && (book.pages.length + 1) % 2) own("turnfor", { next: `SECTION ${mcq.length ? 2 : 1}` }); },   // (a section starts on a left-hand page)
-    "section:mcq": () => section(mcq, 1, false),
-    "section:written": () => section(written, mcq.length ? 2 : 1, true),
-    extra: () => { for (let k = 0; k < L.extra; k++) own("extra"); },
-    pad: () => { if (L.pad) while (book.pages.length % 4) own("blank"); },
-  };
-  const end = key => { if (page) put(html(`<div class="bd-endmark">${F.end[key]}</div>`).firstChild, 64, page.written, "end"); };
-  (bdTwo() ? F.two : F.one).forEach((def, i) => {
-    newBook(def, String(i + 1));
-    for (const step of def.pages) {
-      if (step === "startEven" && !written.length) continue;
-      if (step.startsWith("end:")) end(step.slice(4));
-      else steps[step]();
-    }
-  });
-  return books;
-}
-// What a cover or Section 1's instructions say where things are: the page a booklet's sheet or the grid is on
-function bdWhere(books) {
-  const at = (kind, alt) => { for (const b of books) { const k = b.pages.findIndex(p => p.kind === kind && (!alt || p.alt === alt)); if (k >= 0) return { book: b, k }; } return null; };
-  const ref = hit => hit ? `<i>page ${String(hit.k + 1).padStart(2, "0")}</i>` : "";
-  const s1 = books.flatMap(b => b.pages.map((p, k) => ({ b, p, k }))).find(x => x.p.kind === "questions" && !x.p.written);
-  return { data: ref(at("sheet", "Data sheet")), rels: ref(at("sheet", "Relationships sheet")), grid: ref(at("grid")), how: ref(at("mcqhow")),
-           s1: s1 ? `<i>page ${String(s1.k + 1).padStart(2, "0")}</i>` : "", gridFaces: (at("grid")?.k ?? 0) % 2 === 0 };
-}
-function bdOwnPage(pg, k) {
-  const nums = bdNumbers(), { mcq } = paperItems(), F = bdFormat(), two = bdTwo();
-  switch (pg.kind) {
-    case "cover": return cvCover(pg);
-    case "sheet": return `<img class="bd-sheetimg" src="${pg.src}" alt="${pg.alt}" loading="lazy">`;
-    case "mcqhow": return `<div class="bd-mcqhow">${F.mcqHow({ mcq: mcq.length, two, ...bdWhere(BD.pagesNow || []) })}</div>`;
-    case "grid": return `<div class="bd-grid"><h3>SECTION 1 — Answer grid</h3><div class="bd-gridh">${"ABCDE".split("").map(l => `<b>${l}</b>`).join("")}</div>
-      <div class="bd-grows">${pg.ids.map((id, i) => `<div class="bd-grow${i % 2 ? "" : " alt"}"><span>${nums[id]}</span>${"ABCDE".split("").map(() => `<i class="bd-o"></i>`).join("")}</div>`).join("")}</div></div>`;
-    case "blank": return `<div class="bd-blank"><b>[BLANK PAGE]</b><b>DO NOT WRITE ON THIS PAGE</b></div>`;
-    case "turnfor": return `<div class="bd-blank"><b>[Turn over for ${pg.next}</b><b>DO NOT WRITE ON THIS PAGE</b></div>`;
-    case "extra": return `<div class="bd-extra">ADDITIONAL SPACE FOR ANSWERS AND ROUGH WORK</div>`;
-  }
-  return "";
-}
+// ---------- each course's papers: a new course's paper put aside (its papers and the one being built), its own back ----------
+let bdPapers = null;                                       // the saved papers, {id, title, at, snap}: this one and the samples
+const bdShelves = {};
+let bdShelfOf = null;
+onCourse(() => {
+  if (bdShelfOf) bdShelves[bdShelfOf] = { papers: bdPapers, snap: bdSnap(), current: BD.current, loadedAt: BD.loadedAt, lastSig: BD.lastSig, savedSig: BD.savedSig, savedAt: BD.savedAt };
+  const shelf = bdShelves[C.id];
+  bdShelfOf = C.id;
+  bdPapers = shelf?.papers || null;
+  if (shelf) { bdLoad(shelf.snap, shelf.current, shelf.loadedAt); Object.assign(BD, { lastSig: shelf.lastSig, savedSig: shelf.savedSig, savedAt: shelf.savedAt }); }
+  else { const p = samplePaper(); bdLoad({ ...bdBlank(), title: p.title, basket: p.ids }, null, null); }
+});
+const bdBlank = () => ({ title: "Untitled paper", basket: [], keep: [], given: [], space: [], breaks: [], pbreaks: [], L: { ...BD_LAYOUT } });
 
-// A page as printed: its blocks (or its own content), the number at its foot, [Turn over on a right-hand page that
-// goes on; in an answer booklet the corner marks, the grey edge on the outer side and, where answers are written, the
-// MARKS column with its margin
-function bdPage(pg, k, last, book) {
-  const a4 = document.createElement("div"), g = pg.g, answers = book?.def.answers, n = k + 1;
-  a4.className = `bd-page${answers ? " bd-ab" : ""}`;
-  a4.dataset.kind = pg.kind;
-  Object.assign(a4.dataset, { x: g.x, right: g.right, bottom: g.bottom });
-  let foot = g.bottom;                                     // (where the page's content ends, for its [Turn over)
-  if (pg.kind === "questions") {
-    for (const b of pg.blocks) {
-      const wrap = document.createElement("div"), wide = b.head === "section" || b.head === "end";
-      wrap.className = `bd-block${b.el ? "" : " bd-space"}${!b.el && !b.h ? " bd-zero" : ""}${b.given ? " bd-givenblock" : ""}`;
-      if (b.item) wrap.dataset.item = b.item;
-      if (b.part) wrap.dataset.part = b.part;
-      if (b.first) wrap.dataset.first = "";
-      Object.assign(wrap.style, { left: `${wide ? 0 : g.x}px`, top: `${b.y}px`, width: `${wide ? PAGE.w : (answers ? 532 : 540) - g.x}px`, height: `${b.h}px` });
-      if (b.el) wrap.appendChild(b.el);
-      a4.appendChild(wrap);
-    }
-    if (pg.brk != null) a4.appendChild(html(`<div class="bd-brkmark" style="top:${pg.brk + 6}px"><span>Page break</span></div>`));
-    const lastB = pg.blocks[pg.blocks.length - 1];
-    foot = lastB ? lastB.y + lastB.h : g.top;
-  } else a4.innerHTML = bdOwnPage(pg, k);
-  if (answers) {
-    a4.insertAdjacentHTML("beforeend", `<i class="bd-crop tl"></i><i class="bd-crop tr"></i><i class="bd-crop bl"></i><i class="bd-crop br"></i>`);
-    if (pg.kind !== "cover") a4.insertAdjacentHTML("beforeend", `<i class="bd-edge ${n % 2 ? "left" : "right"}"></i>`);
-    if ((pg.kind === "questions" && pg.written) || pg.kind === "extra") a4.insertAdjacentHTML("beforeend", `<div class="bd-margin"><b>MARKS</b><span>DO NOT WRITE IN THIS MARGIN</span></div>`);
-  }
-  if (pg.kind === "cover") {                                // (a cover opens the cover editor: on hover it lights up with a pencil)
-    Object.assign(a4, { tabIndex: 0, title: "Edit the covers" });
-    a4.setAttribute("role", "button");
-    a4.insertAdjacentHTML("beforeend", `<span class="bd-coveredit" aria-hidden="true">${icon("edit")}</span>`);
-  }
-  if (pg.kind !== "cover" && pg.kind !== "sheet") a4.appendChild(html(`<div class="bd-pnum">page ${String(n).padStart(2, "0")}</div>`));
-  if (last && pg.kind !== "cover") a4.appendChild(html(`<div class="bd-notice">${esc(bdFormat().notice)}</div>`));   // (the booklet's end says it too)
-  const ends = pg.kind === "questions" && pg.blocks.some(b => b.head === "end");
-  if (!last && n % 2 && !ends && (pg.kind === "questions" || pg.kind === "grid")) {
-    const room = g.bottom - foot, next = pg.kind === "questions" && room > 260;
-    const top = pg.kind === "grid" ? 790 : Math.min(g.bottom + 4, foot + 16);
-    a4.appendChild(html(`<div class="bd-turn" style="top:${top}px;right:${PAGE.w - g.right}px">[Turn over${next ? " for next question" : ""}</div>`));
-  }
-  return a4;
+// the pages as wide as fits (never past the printed size) or at the zoom chosen, without drawing them again
+function bdFit() {
+  const scroll = $(".bd-scroll");
+  if (!scroll) return;
+  const natural = BD.view === "spread" ? 2 * PAGE.w + 18 : PAGE.w, cs = getComputedStyle(scroll);
+  const room = scroll.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+  BD.z = BD.zoom == null ? Math.max(0.2, Math.min(PRINT, (room - 8) / natural)) : BD.zoom * PRINT;
+  for (const s of $$(".bd-sheets")) s.style.zoom = BD.z;
+  for (const v of $$(".bd-zoomval")) v.textContent = `${Math.round(BD.z / PRINT * 100)}%`;
+  bdPlaceTools();
 }
+const bdObs = new ResizeObserver(() => bdFit());
 
 // the picked question outlined on each page it is on, and the one under the pointer more lightly
 function bdPaint() {
@@ -279,28 +100,17 @@ function bdPaint() {
   if (BD.hov && BD.hov !== BD.sel) outline(BD.hov, "bd-hov");
 }
 
-// the pages as wide as fits (never past the printed size) or at the zoom chosen, without drawing them again
-function bdFit() {
-  const scroll = $(".bd-scroll");
-  if (!scroll) return;
-  const natural = BD.view === "spread" ? 2 * PAGE.w + 18 : PAGE.w, cs = getComputedStyle(scroll);
-  const room = scroll.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);   // (less what is kept free beside the pages)
-  BD.z = BD.zoom == null ? Math.max(0.2, Math.min(PRINT, (room - 8) / natural)) : BD.zoom * PRINT;
-  for (const s of $$(".bd-sheets")) s.style.zoom = BD.z;
-  for (const v of $$(".bd-zoomval")) v.textContent = `${Math.round(BD.z / PRINT * 100)}%`;
-  bdPlaceTools();
-}
-const bdObs = new ResizeObserver(() => bdFit());
-
 // ---------- a question's actions (its ⋯ in the contents, its tools on the page) ----------
 // [act, label, icon, allowed, danger, a short word]; Open goes to the question's page (its back link returns)
 function bdActs(id) {
-  return [["bd-parts", "Choose parts", "select", BY_ID[id].type === "written" && bdLeaves(id).length > 1, false, "Parts"],
+  return [["bd-parts", "Choose parts", "select", C.byId[id].type === "written" && bdLeaves(id).length > 1, false, "Parts"],
           ["bd-break", BD.breaks.has(id) ? "Remove the page break" : "Start on a new page", "pagebreak", true, false, "New page"],
           ["open", "Open the question", "eye", true, false, "Open"], ["edit", "Edit a copy", "edit", true, false, "Edit"],
           ["bd-remove", "Remove from the paper", "trash", true, true, "Remove"]];
 }
 const bdActAttrs = (id, act) => act === "open" ? `data-go="question" data-arg="${id}"` : `data-act="${act}" data-id="${id}"`;
+const bdItem = (attrs, l, ic, { ok = true, danger = false } = {}) =>
+  `<button class="pop-item${danger ? " danger" : ""}" ${attrs} ${ok ? "" : "disabled"}>${icon(ic)}<span class="pi-main"><b>${l}</b></span></button>`;
 
 // ---------- choosing parts, in a window: a list of the parts ----------
 function bdNeedHtml(id, p) {                               // a kept part using one left out: its result, stated before it
@@ -314,19 +124,18 @@ function bdPartsList(id) {
   return bdLeaves(id).map(p => {
     const on = !kept || kept.includes(p.label);
     const moved = on && kept && BD.L.relabel && bdShown(id, p.label) !== label(p.label) ? `<span class="bd-pnew">→ ${bdShown(id, p.label)}</span>` : "";
-    return `<label class="check bd-prow"><input type="checkbox" data-bd-part="${id}|${p.label}" ${on ? "checked" : ""}><span class="box">${icon("check")}</span>
-        <span class="check-label"><b>${label(p.label)}</b>${moved}<span class="dim"> ${esc(shortTopic(p.topic || BY_ID[id].topics[0]))}</span></span><span class="count">${p.marks}</span></label>${on ? bdNeedHtml(id, p) : ""}`;
+    return checkbox(`data-bd-part="${id}|${p.label}" ${on ? "checked" : ""}`, `<b>${label(p.label)}</b>${moved}<span class="dim"> ${esc(shortTopic(p.topic || C.byId[id].topics[0]))}</span>`,
+                    `<span class="count">${p.marks}</span>`, "bd-prow") + (on ? bdNeedHtml(id, p) : "");
   }).join("");
 }
-const bdPartsTotal = id => `${bdMarks(id)} of ${BY_ID[id].marks} marks`;
 function bdPartsWindow() {                                 // (redrawn as parts are ticked; the pages update behind it)
   const id = BD.choosing, layer = $("#layer");
   if (!id || !state.basket.includes(id)) { if ($(".bd-pwin")) layer.innerHTML = ""; return; }
   const y = $(".bd-plist")?.scrollTop || 0, typing = document.activeElement?.dataset?.bdGiven, caret = document.activeElement?.selectionStart;
   layer.innerHTML = `<div class="scrim-layer" data-act="bd-pdone" data-scrim="1"><div class="dialog bd-pwin" role="dialog" aria-modal="true" aria-labelledby="bd-pwin-t">
-    <h2 class="dialog-title" id="bd-pwin-t">Q${bdNumbers()[id]}, ${esc(shortLabel(BY_ID[id]))}: its parts</h2>
+    <h2 class="dialog-title" id="bd-pwin-t">Q${bdNumbers()[id]}, ${esc(shortLabel(C.byId[id]))}: its parts</h2>
     <div class="bd-plist">${bdPartsList(id)}</div>
-    <div class="dialog-actions"><span class="bd-ptotal">${bdPartsTotal(id)}</span>${btn("All parts", "", { attrs: `data-act="bd-pall" data-id="${id}" ${BD.keep.has(id) ? "" : "disabled"}` })}${btn("Done", "", { kind: "primary", attrs: 'data-act="bd-pdone"' })}</div></div></div>`;
+    <div class="dialog-actions"><span class="bd-ptotal">${bdMarks(id)} of ${C.byId[id].marks} marks</span>${btn("All parts", "", { attrs: `data-act="bd-pall" data-id="${id}" ${BD.keep.has(id) ? "" : "disabled"}` })}${btn("Done", "", { kind: "primary", attrs: 'data-act="bd-pdone"' })}</div></div></div>`;
   $(".bd-plist").scrollTop = y;
   if (typing) { const box = $(`.bd-pwin [data-bd-given="${typing}"]`); box?.focus(); box?.setSelectionRange(caret, caret); }
 }
@@ -338,84 +147,9 @@ function bdSetPart(id, part, on) {
   bdRedraw();
 }
 
-// ---------- the marking scheme: a question's rows as kept, numbered and labelled as in the paper ----------
-function bdScheme(id, { header = true, rows = null, num = true } = {}) {
-  const q = Q[id];
-  addMaths(q.maths);
-  return renderScheme(withScheme(q), { fill: true, num: num ? `${bdNumbers()[id]}.` : "", header, labels: bdLabels(id),
-                           keep: k => (k === "q" || bdKeeps(id, k)) && (!rows || rows.includes(k)) });
-}
-function bdSchemeRows(id) {                                // its rows in order, each with its height (to split it between pages)
-  const q = Q[id], order = ["q", ...(q.parts || []).map(p => p.label)], rank = k => { const i = order.indexOf(k); return i < 0 ? order.length : i; };
-  return Object.keys(q.ms || {}).filter(k => { const r = q.ms[k].row; return r && (r.body.objects.length || r.marks) && (k === "q" || bdKeeps(id, k)); })
-    .sort((a, b) => rank(a) - rank(b) || (a < b ? -1 : 1))
-    .map(k => ({ k, h: parseFloat(bdScheme(id, { header: false, rows: [k] })?.style.height || 0) }));
-}
-const BD_MCH = 22.2, BD_MCR = 23.1;                         // Section 1's answers table: its header and its rows, pt (the SQA's)
-const bdMcTableH = ids => BD_MCH + ids.length * BD_MCR;
-function bdMcTable(ids) {                                  // Section 1's answers in one table, as the marking instructions give them
-  const el = document.createElement("div");
-  el.className = "bd-mstable";
-  el.innerHTML = `<table><tr><th>Question</th><th>Answer</th><th>Mark</th></tr>${ids.map(id => `<tr><td>${bdNumbers()[id]}.</td><td>${esc(BY_ID[id].answer || "–")}</td><td>1</td></tr>`).join("")}</table>`;
-  return el;
-}
-// The marking instructions as the SQA prints them (measured from the 2025 National 5 instructions): a cover; "Marking
-// instructions for each question" and Section 1's answers in one table; then Section 2, each question starting a page
-// under the table's header (repeated over a question carried to the next page), split between pages only between rows
-const BD_MSX = { head: 42.6, mcq: 43.9, scheme: 40.2 }, BD_MSTOP = 42.6, BD_MSBOTTOM = PAGE.h - 60;   // where they sit, pt
-function bdSchemePages() {
-  const { mcq, written } = paperItems(), F = bdFormat(), pages = [{ cover: true, items: [] }];
-  let page = null, y = 0;
-  const newPage = () => { page = { items: [] }; pages.push(page); y = BD_MSTOP; };
-  const put = (el, h, x, item = null, first = false, gap = 10) => {
-    if (!page || (y + h > BD_MSBOTTOM && y > BD_MSTOP)) newPage();
-    page.items.push({ el, x, y, h, item, first });
-    y += h + gap;
-  };
-  const heading = (text, gap) => put(html(`<div class="bd-mshead">${text}</div>`).firstChild, 14, BD_MSX.head, null, false, gap);
-  newPage();
-  heading("Marking instructions for each question", 14);
-  if (mcq.length) { heading("Section 1", 13); put(bdMcTable(mcq), bdMcTableH(mcq), BD_MSX.mcq); }
-  written.forEach((id, q) => {
-    if (q > 0 || mcq.length) newPage();
-    if (q === 0) heading(`Section ${mcq.length ? 2 : 1}`, 12);
-    const rows = bdSchemeRows(id);
-    let i = 0;
-    while (i < rows.length) {
-      let n = 0, h = 34;                                    // (the header over the rows on this page)
-      while (i + n < rows.length && (n === 0 || y + h + rows[i + n].h <= BD_MSBOTTOM)) { h += rows[i + n].h; n++; }
-      if (y + h > BD_MSBOTTOM && y > BD_MSTOP) { newPage(); continue; }    // (not even its first row fits: the next page)
-      const el = bdScheme(id, { rows: rows.slice(i, i + n).map(r => r.k), num: i === 0 });
-      if (el) put(el, parseFloat(el.style.height), BD_MSX.scheme, id, i === 0);
-      i += n;
-    }
-  });
-  const last = pages.length - 1;
-  return pages.map((pg, k) => {
-    const a4 = document.createElement("div");
-    a4.className = "bd-page bd-mspage";
-    if (pg.cover) {
-      const lines = F.msCover({ title: BD.title, levelName: F.levelName, subject: F.subject });
-      a4.innerHTML = `<div class="bd-mscover"><div class="cv-badge">${F.level}</div><div class="bd-msmast">${esc(CV.words.mast)}</div>
-        <div class="bd-mslines">${lines.map(l => `<b>${esc(l)}</b>`).join("")}</div><p class="bd-msnote">${esc(F.msNote)}</p></div>`;
-    }
-    for (const it of pg.items) {
-      const wrap = document.createElement("div");
-      wrap.className = "bd-msblock";
-      if (it.item) wrap.dataset.item = it.item;
-      if (it.first) wrap.dataset.first = "";
-      Object.assign(wrap.style, { left: `${it.x}px`, top: `${it.y}px` });
-      wrap.appendChild(it.el);
-      a4.appendChild(wrap);
-    }
-    if (!pg.cover) a4.appendChild(html(`<div class="bd-pnum">page ${String(k + 1).padStart(2, "0")}</div>`));
-    if (pg.cover || k === last) a4.appendChild(html(`<div class="bd-notice">${esc(F.notice)}</div>`));
-    return a4;
-  });
-}
 // ---------- the contents ----------
 function bdRow(id, num) {
-  const e = BY_ID[id], kept = BD.keep.get(id);
+  const e = C.byId[id], kept = BD.keep.get(id);
   const flag = BD.breaks.has(id) ? `<span class="bd-cflag" title="Starts on a new page">${icon("pagebreak")}</span>` : "";
   return `<div class="bd-crow" role="listitem" tabindex="0" data-id="${id}" data-picked="${BD.sel === id}" data-inview="${BD.inview === id}" aria-label="Question ${num}, ${esc(shortLabel(e))}, ${plural(bdMarks(id), "mark")}">
     <div class="bd-cline"><span class="bd-cnum">${num}</span><span class="bd-ctext"><b>${esc(shortLabel(e))}${kept ? `<small> · ${kept.length} of ${bdLeaves(id).length} parts</small>` : ""}</b><span data-unit="${e.unit}"><i class="dot"></i>${esc(shortTopic(e.topics[0]))}</span></span>${flag}
@@ -432,14 +166,14 @@ function bdContents() {
 const bdPreviews = new Map();
 function bdRowPreview(row) {
   let box = $("#bd-rowpv");
-  if (!row || bdDrag?.on || !Q[row.dataset.id] || $("#app").clientWidth < 1024) { box?.remove(); return; }
+  if (!row || bdDrag?.on || !C.q[row.dataset.id] || $("#app").clientWidth < 1024) { box?.remove(); return; }
   if (!box) { box = document.createElement("div"); box.id = "bd-rowpv"; box.className = "bd-rowpv"; box.setAttribute("aria-hidden", "true"); $("#app").appendChild(box); }
-  const id = row.dataset.id;
-  if (box.dataset.id !== id) {
-    box.dataset.id = id;
+  const id = row.dataset.id, key = `${C.id}/${id}`;
+  if (box.dataset.id !== key) {
+    box.dataset.id = key;
     box.innerHTML = "";
-    let s = bdPreviews.get(id);
-    if (!s) { s = sheet(drawQuestion(Q[id], { marks: false }), { pad: 14 }); s.firstChild.style.zoom = 0.6; bdPreviews.set(id, s); }
+    let s = bdPreviews.get(key);
+    if (!s) { s = sheet(drawQuestion(C.q[id], { marks: false }), { pad: 14 }); s.firstChild.style.zoom = 0.6; bdPreviews.set(key, s); }
     box.appendChild(s);
   }
   const r = row.getBoundingClientRect(), side = row.closest(".bd-side").getBoundingClientRect();
@@ -451,9 +185,9 @@ function bdTally() {
   const units = {}, kinds = {}, grades = { c: 0, a: 0 };
   let total = 0;
   for (const id of paperItems().all) {
-    const e = BY_ID[id], leaves = bdLeaves(id).filter(p => bdKeeps(id, p.label));
+    const e = C.byId[id], leaves = bdLeaves(id).filter(p => bdKeeps(id, p.label));
     for (const p of leaves.length ? leaves : [{ marks: e.marks, topic: e.topics[0], kind: e.kind }]) {
-      const t = p.topic || e.topics[0], u = t.split(".")[0], k = p.kind || e.kind;
+      const t = p.topic || e.topics[0], u = unitOfTopic(t), k = p.kind || e.kind;
       (units[u] ||= { marks: 0, topics: {} }).marks += p.marks;
       units[u].topics[t] = (units[u].topics[t] || 0) + p.marks;
       kinds[k] = (kinds[k] || 0) + p.marks;
@@ -464,67 +198,65 @@ function bdTally() {
   return { units, kinds, grades, total };
 }
 function bdBalance() {
-  const { units, kinds, grades, total } = bdTally(), order = UNITS.filter(u => units[u]);
+  const { units, kinds, grades, total } = bdTally(), order = C.units.map(u => u.id).filter(u => units[u]);
   const row = (l, n, cls = "bd-brow") => `<div class="${cls}"><span>${l}</span><b>${n}</b><small>${Math.round(100 * n / total)}%</small></div>`;
-  return `<div class="bd-balbar" role="img" aria-label="Marks by unit">${order.map(u => `<i data-unit="${u}" style="flex:${units[u].marks}" title="${esc(T.units[u] || u)}: ${units[u].marks} marks"></i>`).join("")}</div>
-    <div class="bd-bgroup">${order.map(u => `<details class="bd-bunit" data-unit="${u}"><summary>${row(`<i class="dot"></i>${esc(UNIT_SHORT[u])}`, units[u].marks)}</summary>
+  return `<div class="bd-balbar" role="img" aria-label="Marks by unit">${order.map(u => `<i data-unit="${u}" style="flex:${units[u].marks}" title="${esc(C.unit[u]?.name || u)}: ${units[u].marks} marks"></i>`).join("")}</div>
+    <div class="bd-bgroup">${order.map(u => `<details class="bd-bunit" data-unit="${u}"><summary>${row(`<i class="dot"></i>${esc(unitShort(u))}`, units[u].marks)}</summary>
       ${Object.entries(units[u].topics).sort((a, b) => b[1] - a[1]).map(([t, n]) => row(esc(shortTopic(t)), n, "bd-brow sub")).join("")}</details>`).join("")}</div>
-    <h3 class="fgroup-title">Kind</h3><div class="bd-bgroup">${Object.entries(kinds).sort((a, b) => b[1] - a[1]).map(([k, n]) => row(esc(KIND_NAMES[k] || k), n)).join("")}</div>
-    <h3 class="fgroup-title">Aimed at <span class="tag" title="Sample data until the metadata exists">sample</span></h3>
+    <h3 class="fgroup-title">Kind</h3><div class="bd-bgroup">${Object.entries(kinds).sort((a, b) => b[1] - a[1]).map(([k, n]) => row(esc(kindName(k)), n)).join("")}</div>
+    <h3 class="fgroup-title">Aimed at ${sampleBadge}</h3>
     <div class="bd-bgroup">${row("Grade C", grades.c)}${row("Grade A", grades.a)}</div>`;
 }
 
 // ---------- adding questions: Browse, with a bar at its top back to the paper ----------
-const bdAddingBar = () => state.adding ? `<div class="b-adding">${icon("build")}<span>Adding to <b>${esc(BD.title)}</b> · <span class="b-adding-n">${plural(paperItems().all.length, "question")}, ${bdMarksOf(paperItems().all)} marks</span></span>${btn("Back to the paper", "left", { sm: true, kind: "primary", attrs: 'data-go="build"' })}</div>` : "";
-function bdAddingRefresh() { const n = $(".b-adding-n"); if (n) n.textContent = `${plural(paperItems().all.length, "question")}, ${bdMarksOf(paperItems().all)} marks`; }
+const bdAddingSum = () => `${plural(paperItems().all.length, "question")}, ${bdMarksOf(paperItems().all)} marks`;
+const bdAddingBar = () => state.adding ? `<div class="b-adding">${icon("build")}<span>Adding to <b>${esc(BD.title)}</b> · <span class="b-adding-n">${bdAddingSum()}</span></span>${btn("Back to the paper", "left", { sm: true, kind: "primary", attrs: 'data-go="build"' })}</div>` : "";
+function bdAddingRefresh() { const n = $(".b-adding-n"); if (n) n.textContent = bdAddingSum(); }
 addEventListener("hashchange", () => { if (!/^#(browse|question)\b/.test(location.hash)) state.adding = false; });
 
 // ---------- the layout settings: one list, under the paper's summary, Export and ⋯ ----------
 // Changing the answer space (or choosing the exam's again) with spaces changed by hand asks first, and keeping them
 // changes nothing. The time allowed comes from the marks at the exam's pace until it is changed.
-const bdTime = () => { const { mcq, written } = paperItems(); return BD.L.time ?? Math.max(5, Math.round((mcq.length * PR_PACE.mcq + bdMarksOf(written) * PR_PACE.written) / 300) * 5); };
-const bdDuration = m => [Math.floor(m / 60) && plural(Math.floor(m / 60), "hour"), m % 60 && plural(m % 60, "minute")].filter(Boolean).join(" ");
 function bdApply(changes, resetSpaces = false) {
   const spaces = resetSpaces || ("space" in changes && changes.space !== BD.L.space);
-  const go = () => { if (spaces) BD.space.clear(); Object.assign(BD.L, changes); bdRedraw(); };
+  const apply = () => { if (spaces) BD.space.clear(); Object.assign(BD.L, changes); bdRedraw(); };
   if (BD.space.size && spaces)
     return dialog("Reset the answer space you changed?", `<p>${plural(BD.space.size, "part")} ${BD.space.size === 1 ? "has" : "have"} answer space set by hand.</p>`,
-                  [["Keep them", "", bdRedraw], ["Reset", "primary", go]]);   // (Keep: the controls back as they were)
-  go();
+                  [["Keep them", "", bdRedraw], ["Reset", "primary", apply]]);   // (Keep: the controls back as they were)
+  apply();
 }
 const bdSeg = (k, items) => `<div class="tabs choice full" role="radiogroup">${items.map(([v, l]) =>
   `<button role="radio" data-act="bd-set" data-k="${k}" data-v="${v}" aria-checked="${String(BD.L[k]) === v}" aria-selected="${String(BD.L[k]) === v}">${l}</button>`).join("")}</div>`;
-const bdSwitch = (k, l) => `<label class="switch"><input type="checkbox" data-bd-set="${k}" ${BD.L[k] ? "checked" : ""}><span class="track"><i></i></span><span>${l}</span></label>`;
-const bdTimeStepper = () => `<span class="stepper">${iconbtn("minus", "5 minutes less", `data-act="bd-time" data-d="-5" ${bdTime() > 5 ? "" : "disabled"}`)}<output>${minutes(bdTime() * 60)}</output>${iconbtn("plus", "5 minutes more", 'data-act="bd-time" data-d="5"')}</span>`;
+const bdSwitch = (attrs, on, l) => `<label class="switch"><input type="checkbox" ${attrs} ${on ? "checked" : ""}><span class="track"><i></i></span><span>${l}</span></label>`;
+const bdStepper = (act, shown, step, [less, lessOk], [more, moreOk]) => `<span class="stepper">${iconbtn("minus", less, `data-act="${act}" data-d="-${step}" ${lessOk ? "" : "disabled"}`)}<output>${shown}</output>${iconbtn("plus", more, `data-act="${act}" data-d="${step}" ${moreOk ? "" : "disabled"}`)}</span>`;
 function bdLayout() {
   const L = BD.L, hand = BD.space.size, field = (title, body) => `<div class="bd-field"><h3 class="fgroup-title">${title}</h3>${body}</div>`;
+  const time = bdTime();
   return `<div class="bd-lay">
-    ${field("Time allowed", `<div class="bd-setrow"><span>${L.time == null ? "From the marks" : `Set by hand · <button class="bd-link" data-act="bd-time" data-d="0" title="From the marks, at the exam's pace">Use the marks</button>`}</span>${bdTimeStepper()}</div>`)}
+    ${field("Time allowed", `<div class="bd-setrow"><span>${L.time == null ? "From the marks" : `Set by hand · <button class="bd-link" data-act="bd-time" data-d="0" title="From the marks, at the exam's pace">Use the marks</button>`}</span>${bdStepper("bd-time", minutes(time * 60), 5, ["5 minutes less", time > 5], ["5 minutes more", true])}</div>`)}
     ${field("Booklets", bdSeg("booklets", [["true", "2 separate papers"], ["false", "One paper"]]))}
     ${field("Answer space", `${bdSeg("space", [["true", "As in the exam"], ["false", "None"]])}
       ${L.space && hand ? `<div class="bd-setnote">${plural(hand, "part")} changed by hand · <button class="bd-link" data-act="bd-spaceall">Reset</button></div>` : ""}`)}
-    ${field("Pages", `${bdSwitch("cover", "Covers")}${cvEditLink()}${bdSwitch("data", "Data sheet")}${bdSwitch("rels", "Relationships sheet")}`)}
-    ${field("Blank pages", bdSwitch("pad", "Fill each booklet to whole folded sheets"))}
-    ${field("Extra answer pages", `<div class="bd-setrow"><span>At the end</span><span class="stepper">${iconbtn("minus", "Fewer", `data-act="bd-extra" data-d="-1" ${L.extra ? "" : "disabled"}`)}<output>${L.extra}</output>${iconbtn("plus", "More", `data-act="bd-extra" data-d="1" ${L.extra < 6 ? "" : "disabled"}`)}</span></div>`)}
+    ${field("Pages", `${bdSwitch('data-bd-set="cover"', L.cover, "Covers")}${cvEditLink()}${C.sheets.map(s => bdSwitch(`data-bd-sheet="${s.id}"`, sheetOn(s.id), esc(s.title))).join("")}`)}
+    ${field("Blank pages", bdSwitch('data-bd-set="pad"', L.pad, "Fill each booklet to whole folded sheets"))}
+    ${field("Extra answer pages", `<div class="bd-setrow"><span>At the end</span>${bdStepper("bd-extra", L.extra, 1, ["Fewer", L.extra > 0], ["More", L.extra < 6])}</div>`)}
     ${field("Numbering", bdSeg("numbering", [["sections", "Per section"], ["throughout", "Throughout"]]))}
-    ${field("Questions", `${bdSwitch("relabel", "Relabel parts")}${bdSwitch("source", "Show where each question is from")}`)}</div>`;
+    ${field("Questions", `${bdSwitch('data-bd-set="relabel"', L.relabel, "Relabel parts")}${bdSwitch('data-bd-set="source"', L.source, "Show where each question is from")}`)}</div>`;
 }
+
 // ---------- keeping the paper: saved when you choose (Save, Ctrl+S; the panel says when changes are not saved), the
-// recent papers opened from its name. The prototype keeps the papers in memory only, and Share says what it would
-// download.
+// recent papers opened from its name. Papers are kept in memory for now (sample.js gives a course's first ones), and
+// Share says what it would download.
 const bdSig = () => JSON.stringify([state.basket, [...BD.keep], [...BD.given], [...BD.space], [...BD.breaks], [...BD.pbreaks], BD.L, BD.title, cvSaved()]);
-const bdSnap = () => ({ title: BD.title, basket: [...state.basket], keep: [...BD.keep], given: [...BD.given], space: [...BD.space], breaks: [...BD.breaks], pbreaks: [...BD.pbreaks], L: { ...BD.L }, cover: cvSaved() });
-let bdPapers = null;                                       // the saved papers, {id, title, at, snap}: this one and three samples
+const bdSnap = () => ({ title: BD.title, basket: [...state.basket], keep: [...BD.keep], given: [...BD.given], space: [...BD.space], breaks: [...BD.breaks], pbreaks: [...BD.pbreaks], L: structuredClone(BD.L), cover: cvSaved() });
 function bdPaperList() {
   if (bdPapers) return bdPapers;
-  const day = s => { const [d, m] = s.split(" "); return new Date(2026, BD_MONTHS.indexOf(m), +d, 16).getTime(); };
-  const sets = [null, e => e.type === "mcq" && e.id.startsWith("modern_2025_p1_"), e => e.type === "written" && e.unit === "ODU" && e.in_spec !== "no", e => e.unit === "SKILLS" && e.in_spec !== "no"];
-  bdPapers = SAVED.map(([title, n, , when], k) => ({ id: `paper-${k}`, title, at: k ? day(when) : Date.now() - 3 * 60000,
-    snap: k ? { ...bdSnap(), title, basket: ENTRIES.filter(sets[k]).slice(0, n).map(e => e.id), keep: [], given: [], space: [], breaks: [], pbreaks: [] } : bdSnap() }));
+  bdPapers = [{ id: "paper-0", title: BD.title, at: Date.now() - 3 * 60000, snap: bdSnap() },
+              ...sampleSaved().map((p, k) => ({ id: `paper-${k + 1}`, title: p.title, at: p.at, snap: { ...bdBlank(), title: p.title, basket: p.ids, L: structuredClone(BD.L) } }))];
   BD.current = "paper-0";
   return bdPapers;
 }
-const bdSnapMarks = sn => sn.basket.reduce((t, id) => { const kept = new Map(sn.keep).get(id); return t + (kept ? bdLeaves(id).filter(p => kept.includes(p.label)).reduce((u, p) => u + p.marks, 0) : BY_ID[id].marks); }, 0);
+const bdSnapMarks = sn => sn.basket.reduce((t, id) => { const kept = new Map(sn.keep).get(id); return t + (kept ? bdLeaves(id).filter(p => kept.includes(p.label)).reduce((u, p) => u + p.marks, 0) : C.byId[id]?.marks || 0); }, 0);
 const BD_MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const bdWhen = t => { const d = new Date(t); return d.toDateString() === new Date().toDateString() ? "today" : `${d.getDate()} ${BD_MONTHS[d.getMonth()]}`; };
 function bdKeepTrack() {                                   // (as the page is drawn: whether there are changes not saved)
@@ -566,8 +298,8 @@ function bdAskToSave(then) {                               // (changes not saved
   dialog("Save the changes first?", `<p>“${esc(BD.title)}” has changes not saved.</p>`, [["Cancel", "", null], ["Don't save", "", then], ["Save", "primary", () => { bdSaveNow(); then(); }]]);
 }
 function bdLoad(sn, current, at) {
-  Object.assign(BD, { title: sn.title, keep: new Map(sn.keep), given: new Map(sn.given), space: new Map(sn.space), breaks: new Set(sn.breaks), pbreaks: new Set(sn.pbreaks), L: { ...sn.L },
-                      current, loadedAt: at, sel: null, hov: null, sp: null, choosing: null, zoom: null, lastSig: null });
+  Object.assign(BD, { title: sn.title, keep: new Map(sn.keep), given: new Map(sn.given), space: new Map(sn.space), breaks: new Set(sn.breaks), pbreaks: new Set(sn.pbreaks),
+                      L: { ...BD_LAYOUT, ...structuredClone(sn.L) }, current, loadedAt: at, sel: null, hov: null, sp: null, choosing: null, zoom: null, lastSig: null });
   state.basket = [...sn.basket];
   cvLoad(sn.cover);
   setActiveNav();
@@ -577,13 +309,13 @@ function bdOpenPaper(id) {
   if (p) bdAskToSave(() => { bdLoad(p.snap, p.id, p.at); if (state.page === "build") bdRedraw(); else go("build"); window.scrollTo(0, 0); toast(`Opened “${p.title}”`); });
 }
 // Share: a paper of bank questions only goes as a link (and its QR code), or as a file; one with questions of the
-// user's own goes as a file, which carries them. The link holds the whole paper: its questions in order (three
-// characters each, as Practice's links), the parts kept, stated results as edited, answer space set by hand, page
-// breaks, the layout and the title, as base64url JSON; opening it puts a copy in the builder, not yet saved.
+// user's own goes as a file, which carries them. The link holds the whole paper: its questions in order (share codes,
+// app.js), the parts kept, stated results as edited, answer space set by hand, page breaks, the layout and the title,
+// as base64url JSON, the address naming the course; opening it puts a copy in the builder, not yet saved.
 const bdOwnQuestions = () => paperItems().all.some(id => id.startsWith("local-"));
 function bdLink() {
   const ids = paperItems().all, at = id => ids.indexOf(id), pairs = m => Object.fromEntries([...m].map(([k, v]) => { const [id, part] = k.split("|"); return [`${at(id)}|${part}`, v]; }));
-  const data = { t: BD.title, q: ids.map(codeOf).join(""), L: BD.L };
+  const data = { t: BD.title, q: packIds(ids), L: BD.L };
   if (BD.keep.size) data.k = Object.fromEntries([...BD.keep].map(([id, ls]) => [at(id), ls]));
   if (BD.given.size) data.g = pairs(BD.given);
   if (BD.space.size) data.s = pairs(BD.space);
@@ -595,8 +327,8 @@ function bdLink() {
 function bdOpenLink(payload) {                             // a shared paper: a copy of it in the builder, not saved yet
   try {
     const bin = atob(payload.replace(/-/g, "+").replace(/_/g, "/")), data = JSON.parse(new TextDecoder().decode(Uint8Array.from(bin, c => c.charCodeAt(0))));
-    const ids = (data.q.match(/.{3}/g) || []).map(idOf), back = m => Object.entries(m || {}).map(([k, v]) => { const [i, part] = k.split("|"); return [`${ids[+i]}|${part}`, v]; });
-    bdLoad({ title: data.t || "A shared paper", basket: ids.filter(id => BY_ID[id]), keep: Object.entries(data.k || {}).map(([i, ls]) => [ids[+i], ls]), given: back(data.g), space: back(data.s),
+    const ids = unpackIds(data.q), back = m => Object.entries(m || {}).map(([k, v]) => { const [i, part] = k.split("|"); return [`${ids[+i]}|${part}`, v]; });
+    bdLoad({ title: data.t || "A shared paper", basket: ids.filter(id => C.byId[id]), keep: Object.entries(data.k || {}).map(([i, ls]) => [ids[+i], ls]), given: back(data.g), space: back(data.s),
              breaks: (data.b || []).map(i => ids[i]), pbreaks: (data.p || []).map(k => { const [i, part] = k.split("|"); return `${ids[+i]}|${part}`; }), L: { ...BD.L, ...data.L } }, null, null);
     BD.fresh = true;
     toast(`Opened a shared paper, “${BD.title}”`);
@@ -611,18 +343,12 @@ function bdShareWindow() {
         <div class="bd-linkrow"><label class="field text"><span class="sr">Link</span><input id="bd-link" readonly value="${esc(link)}"></label>${btn("Copy", "copy", { kind: "primary", attrs: 'data-act="bd-copylink"' })}</div>
         <div class="bd-sharefile"><span>Or as a file</span>${btn("Download", "download", { sm: true, attrs: 'data-act="bd-sharefile"' })}</div>`}
     <div class="dialog-actions">${btn("Close", "", { attrs: 'data-act="bd-shareclose"' })}</div></div></div>`;
-  if (own) return;
-  loadQr().then(qrcode => {
-    const box = $("#bd-qr");
-    if (!box) return;
-    try { const qr = qrcode(0, "L"); qr.addData(link); qr.make(); box.innerHTML = qr.createSvgTag(Math.max(2, Math.floor(200 / qr.getModuleCount())), 3); }
-    catch { box.innerHTML = `<span class="hint">Too much for a QR code: share the link.</span>`; }
-  }, () => { const box = $("#bd-qr"); if (box) box.innerHTML = `<span class="hint">The QR code couldn't load.</span>`; });
+  if (!own) qrInto("#bd-qr", link, 200);
 }
 function bdNewPaper() {                                    // (this one put aside: kept in the saved papers if saved, or back with Undo)
   bdAskToSave(() => {
     const before = { snap: bdSnap(), current: BD.current, at: BD.loadedAt, sig: BD.lastSig, saved: BD.savedSig, savedAt: BD.savedAt };
-    bdLoad({ title: "Untitled paper", basket: [], keep: [], given: [], space: [], breaks: [], pbreaks: [], L: { ...BD.L } }, null, null);
+    bdLoad({ ...bdBlank(), L: { ...BD.L } }, null, null);
     BD.fresh = true;
     if (state.page === "build") bdRedraw(); else go("build");
     toast("Started a new paper", () => { bdLoad(before.snap, before.current, before.at); Object.assign(BD, { lastSig: before.sig, savedSig: before.saved, savedAt: before.savedAt }); bdRedraw(); });
@@ -630,7 +356,7 @@ function bdNewPaper() {                                    // (this one put asid
 }
 
 // ---------- export: a window to tick what goes (each booklet, the marking instructions), a PDF each or one PDF ----------
-// The prototype makes no PDF: what would download is said in a message.
+// No PDF is made yet: what would download is said in a message.
 function bdExportParts() {                                 // the booklets as last drawn, then the marking instructions
   const two = BD.books.length > 1, parts = BD.books.map((n, k) => ({ key: `p${k + 1}`, name: two ? `Paper ${k + 1}` : "The paper", pages: n }));
   return [...parts, { key: "ms", name: "Marking instructions", pages: paperItems().all.length ? bdSchemePages().length : 0 }];
@@ -639,21 +365,18 @@ function bdExported(keys, one) {                           // (what would downlo
   const names = bdExportParts().filter(p => keys.includes(p.key)).map(p => p.name);
   if (!names.length) return toast("Nothing ticked to export");
   const list = names.length === 1 ? names[0] : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
-  toast(`Prototype: no PDF is made. This would download ${one || names.length === 1 ? `one PDF: ${list}` : `${names.length} PDFs: ${list}`}.`);
+  toast(`Not built yet: this would download ${one || names.length === 1 ? `one PDF: ${list}` : `${names.length} PDFs: ${list}`}.`);
 }
-const bdPrinted = () => toast("Prototype: this would open the browser's print with the pages.");
 function bdExportWindow() {
   const parts = bdExportParts();
   BD.exp ||= new Set(parts.map(p => p.key));
   BD.expFiles ||= "each";
   $("#layer").innerHTML = `<div class="scrim-layer" data-act="bd-expclose" data-scrim="1"><div class="dialog bd-expwin" role="dialog" aria-modal="true" aria-labelledby="bd-exp-t">
     <h2 class="dialog-title" id="bd-exp-t">Export</h2>
-    <div class="bd-explist">${parts.map(p => `<label class="check"><input type="checkbox" data-bd-exp="${p.key}" ${BD.exp.has(p.key) ? "checked" : ""}><span class="box">${icon("check")}</span>
-      <span class="check-label"><b>${p.name}</b></span><span class="count">${plural(p.pages, "page")}</span></label>`).join("")}</div>
+    <div class="bd-explist">${parts.map(p => checkbox(`data-bd-exp="${p.key}" ${BD.exp.has(p.key) ? "checked" : ""}`, `<b>${p.name}</b>`, `<span class="count">${plural(p.pages, "page")}</span>`)).join("")}</div>
     <div class="bd-field"><h3 class="fgroup-title">Files</h3>${tabs([["each", "A PDF for each"], ["one", "One PDF"]], BD.expFiles, "bd-expfiles", "choice full")}</div>
     <div class="dialog-actions">${btn("Print", "", { kind: "ghost", attrs: 'data-act="bd-print"' })}<span class="grow"></span>${btn("Cancel", "", { attrs: 'data-act="bd-expclose"' })}${btn("Download", "download", { kind: "primary", attrs: 'data-act="bd-expgo"' })}</div></div></div>`;
 }
-
 
 // ---------- working on the pages: a question's tools, a part's answer space ----------
 // They float over the pages (in the canvas, at the screen's size whatever the zoom), placed from what they belong to.
@@ -664,8 +387,7 @@ function bdQuestionAt(ev) {                                // the question at th
   for (const b of $$(".bd-block[data-item]", page)) { const t = parseFloat(b.style.top); if (y >= t - 6 && y < t + parseFloat(b.style.height)) return b.dataset.item; }
   return null;
 }
-const bdToolsFor = () => BD.hov || BD.sel;           // (on touch, the question tapped)
-const bdToolsHtml = id => `<span class="bd-qlabel" title="${esc(shortLabel(BY_ID[id]))}">Q${bdNumbers()[id]}</span>${bdActs(id).map(([act, l, ic, ok, danger, word]) =>
+const bdToolsHtml = id => `<span class="bd-qlabel" title="${esc(shortLabel(C.byId[id]))}">Q${bdNumbers()[id]}</span>${bdActs(id).map(([act, l, ic, ok, danger, word]) =>
   `<button class="btn sm ghost${danger ? " danger" : ""}" ${bdActAttrs(id, act)} title="${l}" ${ok ? "" : "disabled"}>${icon(ic)}<span class="lbl">${word}</span></button>`).join("")}`;
 const bdSpaceEl = key => { const [id, part] = key.split("|"); return $(`.bd-space[data-item="${id}"][data-part="${part}"]`); };
 // how much more a space can take: down to the foot of its page, below the rest of its question there (more needs the
@@ -690,7 +412,7 @@ function bdTools() {                                       // what the tools sho
   bdPaint();
   const q = $(".bd-qtools"), s = $(".bd-stools");
   if (!q || !s) return;
-  const id = bdToolsFor(), key = BD.sp;
+  const id = BD.hov || BD.sel, key = BD.sp;                // (on touch, the question tapped)
   q.hidden = !id || !$(`.bd-block[data-item="${id}"][data-first]`);
   if (!q.hidden && q.dataset.id !== id) { q.innerHTML = bdToolsHtml(id); q.dataset.id = id; }
   s.hidden = !key || !bdSpaceEl(key);
@@ -720,12 +442,11 @@ function bdRedrawAt(key) {
   const now = bdSpaceEl(key)?.getBoundingClientRect().top;
   if (top != null && now != null && Math.abs(now - top) > 1) window.scrollBy(0, now - top);
 }
-function bdSetSpace(key, pt) {
+function bdKeepSpace(key, pt) {                            // (a space as set, or forgotten when it is the exam's)
   const [id, part] = key.split("|"), exam = bdPart(id, part)?.space ?? 0;
-  pt = Math.max(0, Math.min(bdMaxSpace(), pt));
   if (Math.abs(pt - exam) < 0.5) BD.space.delete(key); else BD.space.set(key, pt);
-  bdRedrawAt(key);
 }
+function bdSetSpace(key, pt) { bdKeepSpace(key, Math.max(0, Math.min(bdMaxSpace(), pt))); bdRedrawAt(key); }
 
 // resizing a space by its handle (the first button or one finger): it starts once the pointer has moved 3 px (a click
 // changes nothing, so a double-click can reset it), goes by half lines from where it was, from nothing up to as far
@@ -770,10 +491,7 @@ function bdSpaceDone(ev, commit) {
   if (!d.on) return;                                       // (a click: nothing changed)
   document.body.classList.remove("bd-resizing");
   BD.noClick = true;                                       // (the click that ends the drag lands nowhere)
-  if (commit && d.pt !== d.h0) {
-    const [id, part] = d.key.split("|"), exam = bdPart(id, part)?.space ?? 0;
-    if (Math.abs(d.pt - exam) < 0.5) BD.space.delete(d.key); else BD.space.set(d.key, d.pt);
-  }
+  if (commit && d.pt !== d.h0) bdKeepSpace(d.key, d.pt);
   requestAnimationFrame(() => bdRedrawAt(d.key));
 }
 document.addEventListener("pointerup", ev => bdSpaceDone(ev, true));
@@ -822,7 +540,7 @@ function renderBuild(main) {
   const summary = all.length ? `${plural(all.length, "question")} · ${bdMarksOf(all)} marks · ${plural(pageCount, "page")}` : "No questions yet";
   const x = cls => iconbtn("x", "Close", 'data-act="bd-close"', `bd-x ${cls}`);
   const tools = `${btn("Add questions", "plus", { kind: "narrow-only", attrs: 'data-act="bd-addq"' })}${btn("Contents", "list", { kind: "bd-sidebtn", attrs: 'data-act="bd-side"' })}${btn("Layout", "sliders", { kind: "bd-laybtn", attrs: `data-act="bd-lay" aria-pressed="${BD.layOpen}"` })}
-    ${books.length > 1 && !ms ? tabs([["1", "Paper 1"], ["2", "Paper 2"]], BD.book, "bd-jump", "choice bd-jump") : ""}
+    ${books.length > 1 && !ms ? tabs(books.map(b => [b.n, `Paper ${b.n}`]), BD.book, "bd-jump", "choice bd-jump") : ""}
     ${tabs([["column", "One page", "page1", "One page across"], ["spread", "Two pages", "page2", "Two pages across"]], BD.view, "bd-view", "choice icons-only")}
     <div class="zoom">${iconbtn("zoomout", "Zoom out", 'data-act="bd-zoom" data-d="-1"')}<button class="zoomval bd-zoomval" data-act="bd-zoom" data-d="0" title="Fit the pages to the space">100%</button>${iconbtn("zoomin", "Zoom in", 'data-act="bd-zoom" data-d="1"')}</div>
     ${btn("Marking scheme", "book", { attrs: `data-act="bd-scheme" aria-pressed="${BD.scheme}"`, kind: "bd-msbtn" })}`;
@@ -861,10 +579,10 @@ function renderBuild(main) {
 function bdRedraw() { const y = scrollY; render(); window.scrollTo(0, y); }
 function bdSetSection(ids) {                               // a section's new order (multiple choice stays in Section 1)
   const { mcq, written } = paperItems();
-  state.basket = BY_ID[ids[0]].type === "mcq" ? [...ids, ...written] : [...mcq, ...ids];
+  state.basket = C.byId[ids[0]].type === "mcq" ? [...ids, ...written] : [...mcq, ...ids];
 }
 function bdMove(id, d) {                                   // (Alt with the arrows on a row)
-  const { mcq, written } = paperItems(), ids = [...(BY_ID[id].type === "mcq" ? mcq : written)], k = ids.indexOf(id), j = k + d;
+  const { mcq, written } = paperItems(), ids = [...(C.byId[id].type === "mcq" ? mcq : written)], k = ids.indexOf(id), j = k + d;
   if (j < 0 || j >= ids.length) return;
   [ids[k], ids[j]] = [ids[j], ids[k]];
   bdSetSection(ids);
@@ -880,14 +598,14 @@ function bdRemove(id) {
   if (BD.choosing === id) BD.choosing = null;
   setActiveNav();
   bdRedraw();
-  toast(`Removed ${shortLabel(BY_ID[id])}`, () => { state.basket.splice(k, 0, id); setActiveNav(); bdRedraw(); });
+  toast(`Removed ${shortLabel(C.byId[id])}`, () => { state.basket.splice(k, 0, id); setActiveNav(); bdRedraw(); });
 }
 function bdArrange(by) {                                   // each section sorted (or shuffled) on its own
-  const { mcq, written } = paperItems();
-  const key = { topic: e => [UNITS.indexOf(e.unit), e.topics[0], year(e), e.source.q], year: e => [year(e), e.source.paper, e.source.q], marks: e => [e.marks, year(e), e.source.q] }[by];
+  const { mcq, written } = paperItems(), unitOrder = C.units.map(u => u.id);
+  const key = { topic: e => [unitOrder.indexOf(e.unit), e.topics[0], year(e), e.source.q], year: e => [year(e), e.source.paper, e.source.q], marks: e => [e.marks, year(e), e.source.q] }[by];
   const cmp = (a, b) => { for (let k = 0; k < a.length; k++) if (a[k] !== b[k]) return a[k] < b[k] ? -1 : 1; return 0; };
   const sort = ids => {
-    if (by !== "shuffle") return [...ids].sort((a, b) => cmp(key(BY_ID[a]), key(BY_ID[b])));
+    if (by !== "shuffle") return [...ids].sort((a, b) => cmp(key(C.byId[a]), key(C.byId[b])));
     const out = [...ids];
     for (let k = out.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [out[k], out[j]] = [out[j], out[k]]; }
     return out;
@@ -909,7 +627,7 @@ function bdPick(id, scroll = true) {
   bdTools();
   if (scroll) {
     if ($("#app").clientWidth < 1024) { BD.sideOpen = false; bdClass(); }   // (the contents panel over the pages closes)
-    $(`:is(.bd-block, .bd-msblock)[data-item="${id}"][data-first]`)?.scrollIntoView({ behavior: bdSmooth(), block: "start" });
+    $(`:is(.bd-block, .bd-msblock)[data-item="${id}"][data-first]`)?.scrollIntoView({ behavior: smooth(), block: "start" });
   } else bdRowIntoView(id);
 }
 function bdGivenPop(anchor, key) {                         // the stated result of a part left out, edited in place
@@ -1013,9 +731,7 @@ document.addEventListener("click", ev => { if (BD.noClick) { BD.noClick = false;
 
 // ---------- actions ----------
 const bdClass = () => { const el = $(".bd"); if (el) { el.classList.toggle("lay-open", BD.layOpen); el.classList.toggle("side-open", BD.sideOpen); } };
-const bdSmooth = () => matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
-const bdItem = (attrs, l, ic, { ok = true, danger = false } = {}) =>
-  `<button class="pop-item${danger ? " danger" : ""}" ${attrs} ${ok ? "" : "disabled"}>${icon(ic)}<span class="pi-main"><b>${l}</b></span></button>`;
+const bdCloseLayer = () => { $("#layer").innerHTML = ""; };
 document.addEventListener("click", ev => {
   if (state.page !== "build") return;
   const row = ev.target.closest(".bd-crow");
@@ -1046,27 +762,26 @@ document.addEventListener("click", ev => {
     case "bd-time": BD.L.time = +d.d ? Math.max(5, bdTime() + +d.d) : null; return bdRedraw();
     case "bd-spaceall": { const before = new Map(BD.space); BD.space.clear(); bdRedraw(); return toast("Answer space back to the exam's", () => { BD.space = before; bdRedraw(); }); }
     case "bd-extra": BD.L.extra = Math.max(0, Math.min(6, BD.L.extra + +d.d)); return bdRedraw();
-    case "bd-view": BD.view = d.v; try { localStorage.setItem(`${STORE}-bdview`, d.v); } catch {} return bdRedraw();
+    case "bd-view": BD.view = d.v; store.set("bdview", d.v); return bdRedraw();
     case "bd-zoom": {
       const p = BD.z / PRINT;
       BD.zoom = +d.d === 0 ? null : +d.d > 0 ? (BD_ZOOMS.find(z => z > p + 0.01) ?? BD.zoom) : ([...BD_ZOOMS].reverse().find(z => z < p - 0.01) ?? BD.zoom);
       return bdFit();
     }
     case "bd-jump": BD.book = d.v; for (const b of $$(".bd-jump button")) b.setAttribute("aria-selected", String(b === t));
-      return $(`#bd-book-${d.v}`)?.scrollIntoView({ behavior: bdSmooth(), block: "start" });
+      return $(`#bd-book-${d.v}`)?.scrollIntoView({ behavior: smooth(), block: "start" });
     case "bd-scheme": BD.scheme = !BD.scheme; return bdRedraw();
     case "bd-expwin": BD.exp = null; BD.expFiles = null; return bdExportWindow();
     case "bd-expfiles": BD.expFiles = d.v; return bdExportWindow();
-    case "bd-expclose": $("#layer").innerHTML = ""; return;
-    case "bd-expgo": $("#layer").innerHTML = ""; return bdExported([...BD.exp], BD.expFiles === "one");
-    case "bd-print": $("#layer").innerHTML = ""; return bdPrinted();
+    case "bd-expclose": return bdCloseLayer();
+    case "bd-expgo": bdCloseLayer(); return bdExported([...BD.exp], BD.expFiles === "one");
+    case "bd-print": bdCloseLayer(); return toast("Not built yet: this would open the browser's print with the pages.");
     case "bd-more": return openPop(t, `<div class="pop-list">${bdItem('data-act="pr-paper"', "Practise this paper", "practice")}${bdItem('data-act="bd-dup"', "Save a copy", "copy")}</div>`);
     case "bd-save": return bdSave();
     case "bd-share": return bdShareWindow();
-    case "bd-shareclose": $("#layer").innerHTML = ""; return;
-    case "bd-copylink": { const link = $("#bd-link").value; $("#bd-link").select();
-      return navigator.clipboard?.writeText ? navigator.clipboard.writeText(link).then(() => toast("Link copied"), () => toast("Copy it from the box")) : toast("Copy it from the box"); }
-    case "bd-sharefile": $("#layer").innerHTML = ""; return toast(`Prototype: this would download “${BD.title}.paper.json”, which Saved papers can open.`);
+    case "bd-shareclose": return bdCloseLayer();
+    case "bd-copylink": $("#bd-link").select(); return copyText($("#bd-link").value);
+    case "bd-sharefile": bdCloseLayer(); return toast(`Not built yet: this would download “${BD.title}.paper.json”, which Saved papers can open.`);
     case "bd-dup": return bdCopy();
     case "bd-new": return bdNewPaper();
     case "bd-open": return bdOpenPaper(d.v);
@@ -1111,12 +826,11 @@ document.addEventListener("input", ev => {
   }
 });
 document.addEventListener("change", ev => {
-  const k = ev.target.dataset?.bdSet;
-  if (k) return bdApply({ [k]: ev.target.checked });
-  const exp = ev.target.dataset?.bdExp;
-  if (exp) { if (ev.target.checked) BD.exp.add(exp); else BD.exp.delete(exp); return; }
-  const part = ev.target.dataset?.bdPart;
-  if (part) { const [id, label] = part.split("|"); bdSetPart(id, label, ev.target.checked); }
+  const d = ev.target.dataset || {};
+  if (d.bdSet) return bdApply({ [d.bdSet]: ev.target.checked });
+  if (d.bdSheet) return bdApply({ sheets: { ...BD.L.sheets, [d.bdSheet]: ev.target.checked } });
+  if (d.bdExp) { if (ev.target.checked) BD.exp.add(d.bdExp); else BD.exp.delete(d.bdExp); return; }
+  if (d.bdPart) { const [id, part] = d.bdPart.split("|"); bdSetPart(id, part, ev.target.checked); }
 });
 document.addEventListener("keydown", ev => {
   if (state.page !== "build") return;

@@ -438,7 +438,8 @@ These are facts about the PDFs, learnt the hard way. The code that handled them 
 4. **Design**: a style for the whole website first, chosen from concepts; then concepts for the pages being redone
    (the user wants much of the site redone, the builder above all: Browse, Practice, the builder (the paper view is
    dropped, 2026-10-15), My
-   questions); then the editor's rounds (see "Editor").
+   questions); then the editor's rounds (see "Editor"). *Pages done 2026-10-16*: the style and the pages decided and
+   consolidated into one app (`design/lab/`, `docs/website_design.md`); the editor's rounds are next.
 5. **Build the new site** in the chosen style on the rendering core: the data migration, the pages, the PDF export,
    then the editor.
 6. **Clean-up**: the old site code, crops and crop fonts deleted.

@@ -88,7 +88,6 @@
 .pr-num:hover { position: relative; z-index: 1; border-color: var(--overlay1); }
 .pr-num[data-fill="true"] { position: relative; z-index: 1; background: var(--mark-c); border-color: var(--mark-c); color: var(--mark-on); }
 .pr-num[data-fill="true"] + .pr-num[data-fill="true"] { box-shadow: inset 1.5px 0 0 color-mix(in srgb, var(--base) 80%, transparent); }   /* (a light line between the marks) */
-.pr-of { min-width: 2.8em; font-weight: 600; font-variant-numeric: tabular-nums; }
 .pr-mark-label { font-weight: 600; }
 .pr-pmarks { align-self: stretch; display: flex; flex-direction: column; gap: 6px; }
 .pr-pmark { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding-top: 6px; border-top: 1px solid var(--surface1); }
@@ -98,7 +97,7 @@
 /* ---------- a paper: one long page, the clock in the corner ---------- */
 .pr-runbar { position: sticky; top: calc(var(--sticky-top) + 8px); z-index: 6; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 0 0 var(--gap-lg);
              padding: 8px 10px 8px 14px; border: 1px solid var(--surface1); border-radius: var(--r-panel); background: var(--base); box-shadow: var(--shadow-paper); }
-.pr-timer { position: fixed; right: calc(var(--opts-space, 0px) + 16px); bottom: calc(16px + var(--bottom-h, 0px)); z-index: 30; display: flex; align-items: center; gap: 6px;
+.pr-timer { position: fixed; right: 16px; bottom: calc(16px + var(--bottom-h, 0px)); z-index: 30; display: flex; align-items: center; gap: 6px;
             padding: 6px 6px 6px 14px; border: 1px solid var(--surface1); border-radius: 999px; background: var(--base); box-shadow: var(--shadow-pop); transition: right .2s; }
 .pr-time { display: inline-flex; align-items: center; gap: 6px; font-variant-numeric: tabular-nums; }
 .pr-time.low, .pr-time.over { color: var(--bad); }
@@ -177,8 +176,8 @@
 .pr-nomarks { padding-block: 32px; }
 
 /* ---------- the data and relationships sheets: a panel at the side, the page moving over for it ---------- */
-.pr-sheets-side { position: fixed; top: calc(var(--sticky-top) + 8px); right: calc(var(--opts-space, 0px) + 8px); bottom: calc(8px + var(--bottom-h, 0px)); z-index: 40;
-                  width: min(var(--pr-sheet-w), calc(100% - var(--opts-space, 0px) - 16px)); }
+.pr-sheets-side { position: fixed; top: calc(var(--sticky-top) + 8px); right: 8px; bottom: calc(8px + var(--bottom-h, 0px)); z-index: 40;
+                  width: min(var(--pr-sheet-w), calc(100% - 16px)); }
 .pr-sheets { display: flex; flex-direction: column; height: 100%; overflow: hidden; border: 1px solid var(--surface1); border-radius: var(--r-panel); background: var(--base); box-shadow: var(--shadow-pop); }
 .pr-sheets-head { display: flex; align-items: center; gap: 8px; padding: 10px 10px 10px 12px; border-bottom: 1px solid var(--surface1); }
 .pr-sheets-head .iconbtn { margin-left: auto; }
@@ -197,7 +196,7 @@
 /* ---------- by width ---------- */
 @container app (min-width: 1024px) {
   .pr-sheets-open .main { padding-right: calc(var(--pr-sheet-w) + var(--gutter)); transition: padding-right .2s; }
-  .pr-sheets-open .pr-timer { right: calc(var(--opts-space, 0px) + var(--pr-sheet-w) + 24px); }
+  .pr-sheets-open .pr-timer { right: calc(var(--pr-sheet-w) + 24px); }
 }
 @container app (max-width: 1023px) {
   .pr-setup { grid-template-columns: minmax(0, 1fr); }

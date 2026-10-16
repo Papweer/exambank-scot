@@ -1,15 +1,11 @@
-// The navigation bar and its course picker, as decided in round 2 (2026-10-14): the logo, a line, the course as one
-// menu (written in full), the page links in two groups (Browse, Practice | Paper builder with its count, My library
-// as a menu of Saved papers and My questions), the current page a grey pill, a line under the bar, which stays in
-// view; on the right a theme menu and a settings gear; short labels on tablets, tabs at the bottom on
-// phones. The page links: grey, semi-bold, with icons, each a light grey button, the current one solid. The course
-// picker covers the page: level cards (N5 / H / AH), starred courses (level and subject: H Physics), then nested
-// boxes of subjects by curriculum area and group, with the short timetable names. Concatenated after app.js.
+// The navigation bar and its course picker. The bar: the logo, a line, the course as one menu (written in full), the
+// page links in two groups (Browse, Practice | Paper builder with its count, My library as a menu of Saved papers and
+// My questions), the current page solid, a line under the bar, which stays in view; on the right a theme menu and a
+// settings gear; short labels on tablets, tabs at the bottom on phones. The course picker covers the page: level cards
+// (N5 / H / AH), starred courses, then nested boxes of subjects by curriculum area and group, with the short names
+// timetables use; a course with questions (SITE.courses) loads when picked.
 
-// ---------- courses ----------
-const LEVELS = [["n5", "National 5", "N5"], ["higher", "Higher", "H"], ["ah", "Advanced Higher", "AH"]];   // (the short forms wherever space is short)
-// The course catalogue a full site might carry (illustrative; only Higher Physics has questions): curriculum areas,
-// each with groups of subjects, and the subjects a level does not offer.
+// ---------- the SQA's courses: curriculum areas, each with groups of subjects, and the subjects a level does not offer ----------
 const CATALOGUE = [
   ["STEM", [["Sciences", ["Biology", "Chemistry", "Environmental Science", "Human Biology", "Physics"]],
             ["Mathematics", ["Applications of Mathematics", "Mathematics", "Mathematics of Mechanics", "Statistics"]],
@@ -40,33 +36,29 @@ const SHORT_NAMES = {                                       // (the names timeta
   "Music Technology": "Music Tech", "Physical Education": "PE", "Health and Food Technology": "Food Tech", "Practical Cake Craft": "Cake Craft",
   "Practical Cookery": "Cookery",
 };
-const ALL_SUBJECTS = CATALOGUE.flatMap(([, groups]) => groups.flatMap(([, ss]) => ss));
 const offered = (s, lv) => !NOT_OFFERED[lv].includes(s);
-const SUBJECTS = Object.fromEntries(LEVELS.map(([id]) => [id, ALL_SUBJECTS.filter(s => offered(s, id))]));
-const areaOf = s => CATALOGUE.find(([, groups]) => groups.some(([, ss]) => ss.includes(s)))[0];
+const SUBJECTS = Object.fromEntries(LEVELS.map(([id]) => [id, CATALOGUE.flatMap(([, groups]) => groups.flatMap(([, ss]) => ss)).filter(s => offered(s, id))]));
 const levelOf = id => LEVELS.find(l => l[0] === id);
 const courseName = (c = state.course, short = false) => `${levelOf(c.level)[short ? 2 : 1]} ${c.subject}`;
 const subjectName = s => SHORT_NAMES[s] || s;
-const hasQuestions = c => c.level === "higher" && c.subject === "Physics";
+const courseWithData = (level, subject) => SITE.courses.find(c => c.subject === subject && c.level === levelOf(level)[1]);
 const MODES = [[1024, "desktop"], [720, "tablet"], [0, "phone"]];  // (by the site's width)
 
 // ---------- the bar ----------
-const NAV_PAGES = ["browse", "practice", "build", "library"];   // (the library: a menu on the bar, a page with two tabs on phones)
+const NAV_PAGES = ["browse", "practice", "build", "library"];   // (the library: a menu on the bar, a page on phones)
 const LIB = ["library", "papers", "mine"];
-const pageLabel = p => PAGES.find(x => x[0] === p) || [p, "Kit", "Kit"];
+const pageLabel = p => PAGES.find(x => x[0] === p);
 const count = () => `<b class="badge paper-count">${state.basket.length}</b>`;
-const isDark = () => getComputedStyle(document.documentElement).colorScheme === "dark";
 const brand = (nameShown = true) => `<a class="brand" href="#" data-go="browse" aria-label="Question bank, home"><span class="brand-mark">${icon("wave")}</span>${nameShown ? `<span class="brand-name">Question bank</span>` : ""}</a>`;
 const link = (p, short = state.mode === "tablet") => { const [, l, s] = pageLabel(p);
   return `<a class="nb-link" href="#" data-go="${p}" title="${l}">${icon(p)}<span class="lbl">${short ? s : l}</span>${p === "build" ? count() : ""}</a>`; };
 const pageLinks = () => `${link("browse")}${link("practice")}<span class="nb-divider" aria-hidden="true"></span>${link("build")}
   <button class="nb-link nb-group" data-act="library-menu" data-pages="papers mine library" aria-haspopup="true" aria-expanded="false" title="My library">${icon("library")}<span class="lbl">${state.mode === "tablet" ? "Library" : "My library"}</span>${icon("down", "chev")}</button>`;
-
 const courseCtl = phone => `<button class="nb-course" data-act="course-menu" aria-haspopup="true" aria-expanded="false" title="Change course"><span class="cname">${esc(phone
   ? `${levelOf(state.course.level)[2]} ${subjectName(state.course.subject)}` : courseName())}</span>${icon("down", "chev")}</button>`;
 
 function navbar() {
-  const phone = state.mode === "phone", head = $("#navbar"), app = $("#app");
+  const phone = state.mode === "phone", head = $("#navbar");
   head.className = `navbar mode-${state.mode}`;
   head.innerHTML = `<div class="nb-row1"><div class="nb-left">${brand(!phone)}${courseCtl(phone)}</div>
     ${phone ? "" : `<span class="nb-sep" aria-hidden="true"></span><nav class="nb-center" aria-label="Main">${pageLinks()}</nav>`}
@@ -76,17 +68,11 @@ function navbar() {
   bottom.hidden = !phone;
   setActiveNav();
   requestAnimationFrame(measureNav);
-  showWidth(app.clientWidth);
 }
 function measureNav() {
   const root = document.documentElement.style;
   root.setProperty("--nav-h", `${$("#navbar").offsetHeight}px`);
   root.setProperty("--bottom-h", `${$("#bottomnav").hidden ? 0 : $("#bottomnav").offsetHeight}px`);
-}
-function showWidth(w) {
-  $("#proto-mode").textContent = `Site ${Math.round(w)} px wide: ${state.mode} layout`;
-  const o = $("#opts-w");
-  if (o) o.textContent = `${Math.round(w)} px · ${state.mode}`;
 }
 function setActiveNav() {
   const p = state.page === "question" ? "browse" : state.page;
@@ -95,6 +81,8 @@ function setActiveNav() {
   for (const b of $$(".nb-group[data-pages]")) b.setAttribute("aria-current", b.dataset.pages.split(" ").some(here) ? "page" : "false");
   for (const b of $$(".paper-count")) { b.textContent = state.basket.length; b.hidden = !state.basket.length; }
 }
+
+function pulseCount() { for (const b of $$(".paper-count")) { b.classList.remove("pulse"); void b.offsetWidth; b.classList.add("pulse"); } }
 
 // ---------- popovers (sheets on phones) ----------
 function openPop(anchor, content, cls = "") {
@@ -110,13 +98,12 @@ function openPop(anchor, content, cls = "") {
   setActiveNav();
   layer.querySelector(".pop :is(button, a)")?.focus({ preventScroll: true });
 }
-function placePop(anchor) {
+function placePop(anchor) {                                // (under its button, or above it where there is more room there)
   const pop = $(".pop");
   if (!pop || state.mode === "phone" || pop.classList.contains("screen-pop")) return;
-  const r = anchor.getBoundingClientRect(), w = pop.offsetWidth;
-  const edge = innerWidth - (state.optsOpen && innerWidth >= 900 ? state.optsW : 0) - 8;   // (clear of the options panel)
+  const r = anchor.getBoundingClientRect(), w = pop.offsetWidth, edge = innerWidth - 8;
   const left = r.left + w > edge ? Math.max(8, Math.min(r.right, edge) - w) : r.left;
-  const below = innerHeight - r.bottom - 14, above = r.top - 14, up = pop.offsetHeight > below && above > below;   // (above its button where there is more room there)
+  const below = innerHeight - r.bottom - 14, above = r.top - 14, up = pop.offsetHeight > below && above > below;
   pop.style.maxHeight = `${Math.max(120, up ? above : below)}px`;
   Object.assign(pop.style, { top: `${up ? Math.max(8, r.top - 6 - pop.offsetHeight) : r.bottom + 6}px`, left: `${left}px` });
 }
@@ -136,7 +123,7 @@ function settingsPop() {
       <button class="pop-item" data-act="about">${icon("info")}<span class="pi-main"><b>About this site</b></span></button></div>`;
 }
 
-// ---------- the course picker: it covers the page; level cards, starred subjects, nested boxes (areas, groups) ----------
+// ---------- the course picker: it covers the page; level cards, starred courses, nested boxes (areas, groups) ----------
 function coursePop() {
   const lv = state.cpLevel || state.course.level;
   return `<div class="cp-head"><b>Choose a course</b>${iconbtn("x", "Close", 'data-act="close-pop"')}</div>
@@ -148,14 +135,14 @@ const courseKey = (lv, s) => `${lv}|${s}`;               // (a starred course)
 function cpPill(s, lv, short = false) {                    // a subject: a compact pill (or a star toggle while choosing starred courses)
   const c = state.course, starred = state.starred.has(courseKey(lv, s)), name = esc(`${short ? `${levelOf(lv)[2]} ` : ""}${subjectName(s)}`);
   if (state.cpStarEdit) return `<button class="cp-pill" data-act="cp-star" data-level="${lv}" data-subject="${esc(s)}" aria-pressed="${starred}" title="${starred ? "Unstar" : "Star"} ${esc(courseName({ level: lv, subject: s }))}">${icon(starred ? "starfill" : "star")}${name}</button>`;
-  return `<button class="cp-pill" data-act="cp-pick" data-level="${lv}" data-subject="${esc(s)}" aria-current="${c.level === lv && c.subject === s}" data-has="${hasQuestions({ level: lv, subject: s })}" title="${esc(courseName({ level: lv, subject: s }))}">${name}</button>`;
+  return `<button class="cp-pill" data-act="cp-pick" data-level="${lv}" data-subject="${esc(s)}" aria-current="${c.level === lv && c.subject === s}" data-has="${!!courseWithData(lv, s)}" title="${esc(courseName({ level: lv, subject: s }))}">${name}</button>`;
 }
 function cpBody(lv) {
   const tree = CATALOGUE.map(([area, groups]) => [area, groups.map(([g, ss]) => [g, ss.filter(s => offered(s, lv))]).filter(([, ss]) => ss.length)]).filter(([, gs]) => gs.length);
   const sub = ([g, ss]) => `<div class="cp-sub"><h4 class="cp-sub-h">${esc(g)}</h4><div class="cp-pills">${ss.map(s => cpPill(s, lv)).join("")}</div></div>`;
   return cpStarred(lv) + `<div class="cp-boxes">${tree.map(([area, groups]) => `<section class="cp-box"><h3 class="cp-box-h">${esc(area)}</h3>${groups.map(sub).join("")}</section>`).join("")}</div>`;
 }
-function cpStarred(lv) {                                   // starred courses first, at any level; a Choose mode turns the pills into star toggles
+function cpStarred(lv) {                                   // starred courses first, at any level; Choose courses turns the pills into star toggles
   const cs = [...state.starred].map(k => k.split("|"));
   return `<div class="cp-short"><div class="cp-short-head"><h4 class="cp-sub-h">Starred</h4>${btn(state.cpStarEdit ? "Done" : "Choose courses", state.cpStarEdit ? "check" : "star", { kind: "ghost", sm: true, attrs: 'data-act="cp-star-edit"' })}</div>
     ${state.cpStarEdit ? `<p class="hint">Tap subjects below to star or unstar them at ${esc(levelOf(lv)[1])}; change the level above for others.</p>`
@@ -165,9 +152,14 @@ function refillCourse() {
   const b = $(".cp-body");
   if (b) { b.innerHTML = cpBody(b.dataset.level); setActiveNav(); }
 }
-function pickCourse(level, subject) {
+async function pickCourse(level, subject) {                // (one with questions loads; one without shows the last with them, saying so)
   state.course = { level, subject };
   closePop();
+  const data = courseWithData(level, subject);
+  if (data && data.id !== C.id) {
+    $("#main").innerHTML = `<p class="hint loading">Loading ${esc(data.name)}…</p>`;
+    try { await loadCourse(data.id); } catch (err) { toast(`Could not load ${data.name} (${err.message})`); }
+  }
   navbar();
   render();
 }
@@ -185,7 +177,12 @@ document.addEventListener("click", ev => {
       for (const b of t.parentElement.children) b.setAttribute("aria-selected", String(b === t));
       $(".cp-body").dataset.level = d.v;
       return refillCourse();
-    case "cp-star": { const k = courseKey(d.level, d.subject); state.starred.has(k) ? state.starred.delete(k) : state.starred.add(k); return refillCourse(); }
+    case "cp-star": {
+      const k = courseKey(d.level, d.subject);
+      if (state.starred.has(k)) state.starred.delete(k); else state.starred.add(k);
+      store.set("starred-courses", [...state.starred]);
+      return refillCourse();
+    }
     case "cp-star-edit": state.cpStarEdit = !state.cpStarEdit; return refillCourse();
     case "cp-pick": return pickCourse(d.level, d.subject);
     case "library-menu": return openPop(t, `<div class="pop-list">${pageItem("papers")}${pageItem("mine")}</div>`, "list-pop");
@@ -194,6 +191,6 @@ document.addEventListener("click", ev => {
     case "set-theme": closePop(); return setTheme(d.v);
     case "set-scheme": return setScheme(d.v);
     case "help": closePop(); return toast("Help pages come later");
-    case "about": closePop(); return dialog("About this site", "<p>A bank of SQA past-paper questions, drawn as printed, to browse, practise and build papers from. This is a design prototype: only Higher Physics has questions.</p>");
+    case "about": closePop(); return dialog("About this site", `<p>A bank of SQA past-paper questions, drawn as printed, to browse, practise and build papers from. Courses with questions so far: ${esc(SITE.courses.map(c => c.name).join(", "))}.</p>`);
   }
 });

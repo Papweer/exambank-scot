@@ -1,5 +1,5 @@
-// The covers (round 8): each booklet's cover drawn as the SQA's (measured from shared/booklet_reference/; without its
-// logo, barcodes or "National Qualifications"), from the course's format (formats.js): the level's block, the line
+// The covers: each booklet's cover drawn as the SQA's (measured from shared/booklet_reference/; without its logo,
+// barcodes or "National Qualifications"), from the course's booklet format (profiles.js): the level's block, the line
 // beside it, a rule, the paper's title (where the SQA prints its code) and the subject with the booklet's name, the
 // date and time, a rule; then the question paper's directions, or the answer booklet's FOR OFFICIAL USE and Mark boxes,
 // the details a candidate fills in, the total marks, each section and the instructions, with the paper's own page
@@ -55,8 +55,11 @@ const cvPartOrder = book => CV.partOrder[book] || bdFormat().cover[book].map(p =
 const cvOn = (book, part) => !CV.off[`${book}|${part}`];
 const cvDef = key => [...bdFormat().two, ...bdFormat().one].find(d => d.key === key);
 const cvOwnText = part => part.startsWith("text-");
-const cvPartLabel = (book, part) => bdFormat().cover[book].find(p => p[0] === part)?.[1]
-  ?? (CV.texts[part]?.trim() ? `“${CV.texts[part].trim().replace(/\s+/g, " ").slice(0, 40)}${CV.texts[part].trim().length > 40 ? "…" : ""}”` : "Custom text");
+function cvPartLabel(book, part) {                         // (a format's part by its name, a function of the course for some; a custom one by its words)
+  const named = bdFormat().cover[book].find(p => p[0] === part)?.[1], text = CV.texts[part]?.trim().replace(/\s+/g, " ");
+  if (named) return typeof named === "function" ? named() : named;
+  return text ? `“${text.slice(0, 40)}${text.length > 40 ? "…" : ""}”` : "Custom text";
+}
 const CV_PH = { title: "The paper's title", mast: "Beside the level", date: "Date", time: "Time", name: "The booklet's name" };
 const cvTabName = id => id === "fields" ? "Details" : id === "questions" ? "Question paper" : bdTwo() ? "Answer booklet" : "Cover";
 
@@ -71,9 +74,9 @@ function cvField({ key, label, kind, n, w }, edit) {
   return `<div class="cv-fld" style="flex: ${w} 0 ${w}px"${drag}>${x}<span class="cv-flabel">${esc(label)}</span><i class="cv-box"></i></div>`;
 }
 function cvFacts() {                                      // (what a cover's words are made from: the paper's marks, its pages, its layout)
-  const L = BD.L, { mcq, written } = paperItems(), where = bdWhere(BD.pagesNow || []);
+  const L = BD.L, { mcq, written } = paperItems(), where = bdWhere(BD.pagesNow || []), sheets = C.sheets.filter(s => sheetOn(s.id));
   return { mcq: mcq.length, written: bdMarksOf(written), two: bdTwo(), space: L.space, extra: L.extra, grid: L.space && mcq.length ? where.grid : "", how: where.how,
-           sheets: of => L.data || L.rels ? `Reference may be made to ${[L.data && `the data sheet on ${where.data}`, L.rels && `the relationships sheet on ${where.rels}`].filter(Boolean).join(" and to ")}${of ? ` ${of}` : ""}.` : "" };
+           sheets: of => sheets.length ? `Reference may be made to ${sheets.map(s => `the ${s.title.toLowerCase()} on ${where.sheets[s.id]}`).join(" and to ")}${of ? ` ${of}` : ""}.` : "" };
 }
 const cvMade = (book, part, c = cvFacts()) => bdFormat().cover[book].find(p => p[0] === part)?.[2]?.(c) || "";    // (a paragraph's words as the format makes them)
 const cvWords = (book, part, c) => CV.edits[`${book}|${part}`] ?? cvMade(book, part, c);                          // (as printed: changed, or as made)
@@ -97,8 +100,8 @@ function cvCover(pg, edit = false) {
   const official = def.answers && cvOn(book, "official");
   return `<div class="cv-cover${def.answers ? " cv-answers" : ""}" data-cover="${book}">
     ${official ? `<div class="cv-official"><span>FOR OFFICIAL USE</span><i class="cv-obox">${[86.6, 57.9, 28.9, 57.9, 52.1, 54.8].map(w => `<i style="width:${w}px"></i>`).join("")}</i><span class="cv-markl">Mark</span><i class="cv-mark"></i></div>` : ""}
-    <div class="cv-badge">${F.level}</div><div class="cv-mast">${w("mast", true)}</div>
-    <div class="cv-title">${w("title")}</div><div class="cv-name"><span>${F.subject}</span>${w("name", true)}</div>
+    <div class="cv-badge">${C.letter}</div><div class="cv-mast">${w("mast", true)}</div>
+    <div class="cv-title">${w("title")}</div><div class="cv-name"><span>${esc(C.subject)}</span>${w("name", true)}</div>
     <div class="cv-when">${w("date")}${w("time")}</div>
     <div${sec(book, "cv-body")} data-zone="parts:${book}">${body}</div>
     <div class="bd-notice">${esc(F.notice)}</div></div>`;
@@ -223,8 +226,8 @@ function cvDraw() {                                        // (the window's cove
   $(".cv-newf input")?.focus();
 }
 // Nothing in the window scrolls (on laptops, landscape tablets and desktops): the covers fill the space beside the list,
-// whole, at whatever size that is (larger than printed on a big screen), and again whenever that space changes (the
-// browser's window, the lab's Options panel); on a phone the list sits above them and scrolls
+// whole, at whatever size that is (larger than printed on a big screen), and again whenever that space changes; on a
+// phone the list sits above them and scrolls
 function cvSize() {
   const box = $(".cv-covers");
   if (!box) return;

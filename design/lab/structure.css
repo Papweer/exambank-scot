@@ -1,13 +1,13 @@
-/* The site's structure, as decided in the structure round (2026-10-14): a top bar, pages opening with a title, tonal
-   buttons, rounded corners, tinted panels, compact density, segmented tabs and toggles, filled inputs, icons with
-   labels. Colours (round 7, 2026-10-16) name a scheme's palette, Catppuccin's way (themes.js): --base the page, menus
-   and what is raised (mode and level cards, tick boxes, the chosen tab, answer letters); --mantle the bar, panels,
-   cards, windows and what lies behind a question; --crust the dimming behind a window; --surface0 buttons, inputs,
-   chips, filters in use, tags, tabs, toasts, outlines of controls, things pointed at in a menu or list (in a light
-   scheme Mantle on Base and Base on Mantle: below); --surface1 lines and edges, buttons and links pointed at, progress
-   steps; --overlay1 faint text and outlines pointed at; --overlay2 the selection; --subtext0 secondary text; --text
-   text; --accent the main buttons, the current page, what is chosen, focus and badges, with --on-accent on it. The
-   navigation bar is in nav.css. */
+/* The site's structure: a top bar, pages opening with a title, tonal buttons, rounded corners, tinted panels, compact
+   density, segmented tabs and toggles, filled inputs, icons with labels. Colours name a scheme's palette, Catppuccin's
+   way (themes.js): --base the page, menus and what is raised (mode and level cards, tick boxes, the chosen tab, answer
+   letters); --mantle the bar, panels, cards, windows and what lies behind a question; --crust the dimming behind a
+   window; --surface0 buttons, inputs, chips, filters in use, tags, tabs, toasts, outlines of controls, things pointed
+   at in a menu or list (in a light scheme Mantle on Base and Base on Mantle: below); --surface1 lines and edges,
+   buttons and links pointed at, progress steps; --overlay1 faint text and outlines pointed at; --overlay2 the
+   selection; --subtext0 secondary text; --text text; --accent the main buttons, the current page, what is chosen, focus
+   and badges, with --on-accent on it; --unit a course's unit (set for each unit by app.js, from the scheme's --u-1 to
+   --u-6 and --u-off). The navigation bar is in nav.css. */
 
 /* Page classes never take the names the renderer gives its parts (piece, text, run, maths, slot, rules, table, cell,
    group, figure, option, img, scheme): a page rule would restyle the questions. */
@@ -33,7 +33,7 @@
 /* ---------- basics ---------- */
 *, *::before, *::after { box-sizing: border-box; }
 body { background: var(--base); }
-.app { container: app / inline-size; min-height: calc(100vh - 44px); background: var(--base); color: var(--text); font: var(--fs)/1.45 var(--font); -webkit-font-smoothing: antialiased; }
+.app { container: app / inline-size; min-height: 100vh; background: var(--base); color: var(--text); font: var(--fs)/1.45 var(--font); -webkit-font-smoothing: antialiased; }
 :where(.app) :is(button, input, select, textarea) { font: inherit; color: inherit; }
 :where(.app) a { color: inherit; text-decoration: none; }
 .app :where(h1, h2, h3, p) { margin: 0; }                  /* (as weak as one class, so a class's own margin wins) */
@@ -43,15 +43,10 @@ body { background: var(--base); }
 .count { font-variant-numeric: tabular-nums; font-size: .9em; }
 .hint { color: var(--subtext0); }
 .row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
-.row.center { justify-content: center; }
 .stack { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
 .grow { flex: 1; }
 .app :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { .app *, .app *::before, .app *::after { transition: none !important; animation: none !important; } }
-[data-unit="ODU"] { --unit: var(--u-odu); } [data-unit="PW"] { --unit: var(--u-pw); } [data-unit="ELEC"] { --unit: var(--u-elec); }
-[data-unit="SKILLS"] { --unit: var(--u-skills); } [data-unit="OFF"] { --unit: var(--u-off); }
-@container app (max-width: 719px) { .desk-only { display: none !important; } }
-@container app (min-width: 720px) { .phone-only { display: none !important; } }
 @container app (min-width: 1024px) { .narrow-only { display: none !important; } }
 
 /* ---------- buttons: the main action solid, the others tonal ---------- */
@@ -136,6 +131,7 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
 .tag .icon { --icon: 13px; }
 .tag.unit { color: var(--text); }
 .tag .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--unit); flex: none; }
+.sample-badge { padding: 0 5px; border: 1px dashed var(--surface0); border-radius: 5px; color: var(--overlay1); font-size: .9em; font-weight: 500; }   /* (sample data: sample.js) */
 .tag.mono { font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; font-size: .82em; }
 .tag.grade[data-g="a"] { color: var(--text); font-weight: 600; }
 
@@ -170,13 +166,13 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
 .empty p { color: var(--subtext0); max-width: 46ch; }
 .empty-icon { display: grid; place-items: center; width: 56px; height: 56px; border-radius: var(--r-panel); background: var(--surface0); color: var(--subtext0); --icon: 26px; }
 
-/* In a light scheme what takes Surface 0 takes Mantle where it sits on Base and Base where it sits on Mantle (the user,
-   2026-10-16): the page and what has a Base background say the one, what has a Mantle background the other; a chosen tab
+/* In a light scheme what takes Surface 0 takes Mantle where it sits on Base and Base where it sits on Mantle: the page
+   and what has a Base background say the one, what has a Mantle background the other; a chosen tab
    on a track turned Base takes the scheme's Surface 0, and what is filled Surface 0 there turns Mantle when pointed at.
    (A dark scheme's Surface 0 is the same everywhere.) */
-:where(body, .th-main, .pop, .menu, .cp-box, .b-mw-box .b-f, .b-bulk, .b-foot, .lb-bar, .bd-float, .bd-qtools, .bd-spill, .bd-crow.dragging, .pr-start, .pr-runbar, .pr-timer,
+:where(body, .pop, .cp-box, .b-mw-box .b-f, .b-bulk, .b-foot, .lb-bar, .bd-float, .bd-qtools, .bd-spill, .bd-crow.dragging, .pr-start, .pr-runbar, .pr-timer,
        .pr-sheets, .pr-mnav) { --surface0: var(--surface0-page); --tab-on: var(--base); --hover-btn: var(--surface1); }
-:where(.navbar, .bottomnav, .th-bar, .panel, .card, .card-thumb, .b-row, .b-big, .b-table-wrap, .lb-card, .notice, .b-adding, .dialog, .pop.cp, .cp-sub, .desk,
+:where(.navbar, .bottomnav, .panel, .card, .card-thumb, .b-row, .b-big, .b-table-wrap, .lb-card, .notice, .b-adding, .dialog, .pop.cp, .cp-sub, .desk,
        .pr-sheets-body, .bd-canvas, .bd-side, .bd-rowpv) { --surface0: var(--surface0-mantle); --tab-on: var(--tab-on-mantle);
        --hover-btn: var(--hover-on-mantle); }
 
@@ -207,8 +203,6 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
 .ph-title { font-size: calc(var(--fs) * 1.75); font-weight: 600; letter-spacing: -.015em; line-height: 1.2; text-wrap: balance; }
 .ph-sub { color: var(--subtext0); }
 .ph-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.title-input { width: 100%; padding: 0; border: 0; border-bottom: 1px dashed transparent; background: transparent; color: var(--text); outline: none; font-family: inherit; }
-.title-input:hover, .title-input:focus { border-bottom-color: var(--surface0); }
 @container app (max-width: 719px) { .ph-actions { width: 100%; } }
 
 /* ---------- layouts ---------- */
@@ -249,36 +243,18 @@ body.sheet-open { overflow: hidden; }
 .stat-value { font-size: 2.2em; font-weight: 600; line-height: 1.15; font-variant-numeric: tabular-nums; }
 .stat-value small { font-size: .45em; color: var(--subtext0); font-weight: 500; }
 
-/* kit */
-.kit { display: flex; flex-direction: column; gap: calc(var(--gap-lg) * 1.3); max-width: 1100px; }
-.kit-sec { display: flex; flex-direction: column; gap: 12px; }
-.kit-title { font-size: 1.1em; font-weight: 600; }
-.kit-sec > .hint { margin-top: -6px; }
-.kit-panels { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: var(--gap); align-items: start; }
-.kit-cards { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); max-width: 720px; }
-.kit-fields .field.search { width: 280px; max-width: 100%; }
-
 /* ---------- overlays ---------- */
-.toasts { position: fixed; left: calc((100vw - var(--opts-space, 0px)) / 2); bottom: calc(20px + env(safe-area-inset-bottom, 0px) + var(--bottom-h, 0px)); transform: translateX(-50%); z-index: 90;
+.toasts { position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom, 0px) + var(--bottom-h, 0px)); transform: translateX(-50%); z-index: 90;
           display: flex; flex-direction: column; align-items: center; gap: 8px; width: max-content; max-width: calc(100vw - 32px); pointer-events: none; }
 .toast { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 6px 6px 6px 16px; border-radius: var(--r-panel); background: var(--surface0); color: var(--text);
          box-shadow: 0 0 0 1px var(--surface1), var(--shadow-pop); pointer-events: auto; transition: opacity .3s, transform .3s; }
 .toast .btn.ghost { color: var(--text); }
 .toast .btn.ghost:hover { background: var(--surface1); color: var(--text); }
 .toast.leaving { opacity: 0; transform: translateY(8px); }
-.toast.static { width: fit-content; }
-.scrim-layer { position: fixed; inset: 0 var(--opts-space, 0px) var(--opts-bspace, 0px) 0; z-index: 95; display: grid; place-items: center; padding: 16px; background: var(--scrim); }
+.scrim-layer { position: fixed; inset: 0; z-index: 95; display: grid; place-items: center; padding: 16px; background: var(--scrim); }
 .dialog { display: flex; flex-direction: column; gap: 14px; width: min(480px, 100%); max-height: calc(100vh - 32px); overflow: auto; padding: calc(var(--pad) * 1.4);
           background: var(--mantle); border-radius: var(--r-panel); box-shadow: 0 0 0 1px var(--surface1), var(--shadow-pop); }
 .dialog-title { font-size: 1.2em; font-weight: 600; }
 .dialog-body p { color: var(--subtext0); }
 .dialog-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
 .dialog .btn.danger { background: var(--bad); border-color: var(--bad); color: var(--base); }
-.menu { display: flex; flex-direction: column; width: fit-content; min-width: 220px; padding: 6px; background: var(--base); border: 1px solid var(--surface1);
-        border-radius: var(--r-panel); box-shadow: var(--shadow-pop); }
-.menu button, .menu a { display: flex; align-items: center; gap: 10px; min-height: var(--ctl); padding: 0 10px; border: 0; border-radius: var(--r-input); background: none; color: var(--text);
-               text-align: left; cursor: pointer; }
-.menu button:hover, .menu a:hover { background: var(--surface0); }
-.menu .icon { color: var(--subtext0); }
-.menu hr { margin: 4px 0; border: 0; border-top: 1px solid var(--surface1); }
-.menu .danger, .menu .danger .icon { color: var(--bad); }

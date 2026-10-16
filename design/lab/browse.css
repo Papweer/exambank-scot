@@ -1,5 +1,5 @@
 /* The Browse page (browse.js): the filters in a sidebar (a sheet from the bottom on narrow sites) and the All filters
-   window, the results in their layout, the question opened over them, the selection bar. Cards are also the kit's. */
+   window, the results in their layout, the question opened over them, the selection bar. */
 
 /* ---------- layout ---------- */
 .browse { display: grid; grid-template-columns: var(--side-w) minmax(0, 1fr); gap: var(--gap-lg); align-items: start; }
@@ -24,7 +24,6 @@
 .b-f { display: flex; flex-direction: column; gap: 6px; }
 .b-ftitle { display: flex; align-items: center; gap: 6px; margin: 0; }
 .b-reset { margin-left: auto; padding: 0; border: 0; background: none; color: var(--subtext0); font: inherit; font-weight: 500; text-decoration: underline; cursor: pointer; }
-.b-sample { padding: 0 5px; border: 1px dashed var(--surface0); border-radius: 5px; color: var(--overlay1); font-size: .9em; font-weight: 500; }
 .chip.zero { color: var(--overlay1); border-style: dashed; }
 .b-quick { margin-top: 2px; }
 .b-subchips { display: flex; flex-direction: column; gap: 4px; margin-top: 6px; }
@@ -46,7 +45,6 @@
 .b-unit-open { width: var(--ctl-sm); height: var(--ctl-sm); }
 .b-topics { display: flex; flex-direction: column; padding: 0 0 4px 27px; }
 .b-topics .check { min-height: calc(var(--ctl-sm) - 2px); }
-.b-checks { display: flex; flex-direction: column; }
 
 /* a range: a bar with a handle at each end, the questions per value over it */
 .range2 { display: flex; flex-direction: column; gap: 4px; padding: 0 2px; }
@@ -177,10 +175,10 @@ body.b-painting, body.b-painting * { cursor: grabbing !important; }
 /* ---------- narrower sites: the sidebar becomes a sheet from the bottom ---------- */
 @container app (max-width: 1023px) {
   .browse { grid-template-columns: minmax(0, 1fr); }
-  .browse .filters { position: fixed; left: 0; right: var(--opts-space, 0px); top: auto; bottom: 0; z-index: 60; max-height: 86dvh; border-radius: var(--r-panel) var(--r-panel) 0 0;
+  .browse .filters { position: fixed; left: 0; right: 0; top: auto; bottom: 0; z-index: 60; max-height: 86dvh; border-radius: var(--r-panel) var(--r-panel) 0 0;
                      background: var(--base); --surface0: var(--surface0-page); --tab-on: var(--base); --hover-btn: var(--surface1); box-shadow: 0 0 0 1px var(--surface1), var(--shadow-pop); transform: translateY(105%); transition: transform .2s ease; visibility: hidden; }
   .browse .filters.open { transform: none; visibility: visible; }
-  .browse:has(.filters.open) .b-scrim { display: block; position: fixed; inset: 0 var(--opts-space, 0px) 0 0; z-index: 55; background: var(--scrim); }
+  .browse:has(.filters.open) .b-scrim { display: block; position: fixed; inset: 0; z-index: 55; background: var(--scrim); }
   .b-foot { padding: var(--pad); background: var(--base); border-top: 1px solid var(--surface1); }
   .b-mw-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
