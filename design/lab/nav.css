@@ -107,8 +107,7 @@
 .cp-card span { font-weight: 600; }
 .cp-card small { color: var(--ink-2); }
 .cp-card:hover { border-color: var(--ink-3); }
-.cp-card[aria-selected="true"] { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
-.cp-card[aria-selected="true"] small { color: inherit; opacity: .75; }
+.cp-card[aria-selected="true"] { border-color: var(--primary); box-shadow: inset 0 0 0 1px var(--primary); }   /* (as Practice's mode cards) */
 .as-sheet .cp-cards { gap: 6px; }
 .as-sheet .cp-card { grid-template-columns: 1fr; padding: 8px; }
 .as-sheet .cp-card b { grid-row: auto; font-size: 1.3em; }

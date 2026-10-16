@@ -1,6 +1,6 @@
 {
  "title": "Colours, round 7b",
- "note": "Round 7b: the colours of a question's card (Browse and My questions), behind a question everywhere else, and of Practice's mode cards. Each first choice is how it is now; every choice works in every scheme, so pick a scheme below (or on the Colours page) and try them. Then the light and dark schemes: 18 of each, also drawn on the Colours page (Colours in the bar at the top), where you can star them.",
+ "note": "Round 7b: the colours of a question's card (Browse and My questions), behind a question everywhere else, and of Practice's mode cards and the course picker's level cards. Each first choice is how it is now; every choice works in every scheme, so pick a scheme below (or on the Colours page) and try them. Then the light and dark schemes: 18 of each, also drawn on the Colours page (Colours in the bar at the top), where you can star them.",
  "axes": [
   {
    "id": "cardpic",
@@ -152,8 +152,8 @@
   },
   {
    "id": "moderest",
-   "name": "Practice's mode cards",
-   "hint": "The two large buttons where you choose how to practise.",
+   "name": "Mode and level cards",
+   "hint": "Practice's two large mode buttons, and the level cards (N5 / H / AH) at the top of the course picker.",
    "choices": [
     {
      "id": "outline",
@@ -163,22 +163,22 @@
     {
      "id": "surface",
      "name": "On the surface",
-     "desc": "No outline: lighter cards on the panel they sit on (darker in dark schemes)"
+     "desc": "No outline"
     },
     {
      "id": "tint",
      "name": "The panel colour",
-     "desc": "No outline, the same colour as the panel they sit on: only the chosen one stands out"
+     "desc": "No outline (on Practice's panel, only the chosen one stands out)"
     },
     {
      "id": "tintline",
      "name": "The panel colour, outlined",
-     "desc": "The panel's colour, with a thin line round each"
+     "desc": "A thin line round each"
     },
     {
      "id": "page",
      "name": "Outlined, no fill",
-     "desc": "No fill of their own (the panel shows through), with a firmer outline"
+     "desc": "No fill of their own, with a firmer outline"
     },
     {
      "id": "raised",
@@ -189,13 +189,13 @@
   },
   {
    "id": "modeon",
-   "name": "Practice's mode cards: the one chosen",
+   "name": "Mode and level cards: the one chosen",
    "hint": "",
    "choices": [
     {
      "id": "ring",
      "name": "An accent outline",
-     "desc": "As now"
+     "desc": "As the mode cards are now"
     },
     {
      "id": "ringfill",
@@ -210,7 +210,7 @@
     {
      "id": "solid",
      "name": "Solid accent",
-     "desc": "The accent, with its own text colour (as the main button)"
+     "desc": "As the level cards were: the accent, with its own text colour"
     },
     {
      "id": "ink",
