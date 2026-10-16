@@ -1,5 +1,5 @@
 /* The Colours page (round 7): every scheme drawn as a small piece of the site in its own colours (each card carries
-   its scheme's data-scheme). Its classes start th-. Round 7b's colour options are at the end. */
+   its scheme's data-scheme). Its classes start th-. */
 .th-sec + .th-sec { margin-top: 28px; }
 .th-sec h2 { margin-bottom: var(--gap); font-size: 1.15em; font-weight: 600; }
 .th-sec h2 .count { margin-left: 4px; font-weight: 500; }
@@ -35,54 +35,3 @@
 .th-starbtn[aria-pressed="true"] { color: var(--warn); }
 .th-chosen { display: inline-flex; align-items: center; gap: 4px; color: var(--ok); font-size: .9em; font-weight: 600; white-space: nowrap; --icon: 14px; }
 
-/* Round 7b's options (on the root as data-o-<axis>): the colours of a question's card (Browse, My questions), behind
-   the question and in the bottom section, the card's edge; behind a question everywhere else it is drawn (a desk: the
-   question's window and page, Practice and its marking, the large previews, the sheets panel, the builder's row
-   preview; not the builder's pages); Practice's mode cards and the course picker's level cards, at rest and chosen;
-   every pop-up's background (with the course picker's area boxes a step from it). Each axis's first choice is how it
-   was. */
-[data-o-cardpic="tint"] :is(.card-thumb, .lb-thumb) { --card-pic: var(--tint); }
-[data-o-cardpic="deep"] :is(.card-thumb, .lb-thumb) { --card-pic: color-mix(in srgb, var(--ink) 5%, var(--tint)); }
-[data-o-cardpic="surface"] :is(.card-thumb, .lb-thumb) { --card-pic: var(--surface); }
-[data-o-cardpic="accent"] :is(.card-thumb, .lb-thumb) { --card-pic: color-mix(in srgb, var(--primary) 9%, var(--tint)); }
-[data-o-cardpic="paper"] :is(.card-thumb, .lb-thumb) { --card-pic: var(--paper); filter: var(--paper-filter); }
-[data-o-cardpic="paper"] :is(.card-thumb, .lb-thumb) .sheet { box-shadow: none; filter: none; }
-[data-o-cardfoot="deep"] :is(.card, .lb-card) { --card-foot: color-mix(in srgb, var(--ink) 5%, var(--tint)); }
-[data-o-cardfoot="surface"] :is(.card, .lb-card) { --card-foot: var(--surface); }
-[data-o-cardfoot="desk"] :is(.card, .lb-card) { --card-foot: var(--desk); }
-[data-o-cardfoot="accent"] :is(.card, .lb-card) { --card-foot: color-mix(in srgb, var(--primary) 9%, var(--tint)); }
-[data-o-cardedge="line"] :is(.card, .lb-card) { border: 1px solid var(--line); }
-:where([data-o-cardedge="shadow"]) :is(.card, .lb-card) { box-shadow: var(--shadow-paper); }      /* (a picked card's ring still wins) */
-[data-o-cardedge="split"] :is(.card .card-thumb, .lb-thumb) { border-bottom: 1px solid var(--line); }
-
-[data-o-qdesk="tint"] :is(.desk, .pr-sheets-body, .bd-rowpv, .b-big-paper) { --behind: var(--tint); }
-[data-o-qdesk="deep"] :is(.desk, .pr-sheets-body, .bd-rowpv, .b-big-paper) { --behind: color-mix(in srgb, var(--ink) 5%, var(--tint)); }
-[data-o-qdesk="surface"] :is(.desk, .pr-sheets-body, .bd-rowpv, .b-big-paper) { --behind: var(--surface); }
-[data-o-qdesk="accent"] :is(.desk, .pr-sheets-body, .bd-rowpv, .b-big-paper) { --behind: color-mix(in srgb, var(--primary) 9%, var(--tint)); }
-[data-o-qdesk="paper"] :is(.desk, .pr-sheets-body, .bd-rowpv, .b-big-paper) { --behind: var(--paper); }
-[data-o-qdesk="paper"] :is(.desk, .pr-sheets-body, .bd-rowpv), [data-o-qdesk="paper"] .b-big-paper::after { filter: var(--paper-filter); }   /* (dimmed with the sheets in dark schemes) */
-[data-o-qdesk="paper"] :is(.desk, .pr-sheets-body, .bd-rowpv) :is(.sheet, .answer-key, img) { box-shadow: none; filter: none; }
-
-[data-o-moderest="surface"] :is(.pr-modecard, .cp-card) { border-color: transparent; }
-[data-o-moderest="surface"] :is(.pr-modecard, .cp-card):hover { border-color: var(--line); }
-[data-o-moderest="tint"] :is(.pr-modecard, .cp-card) { border-color: transparent; background: var(--tint); }
-[data-o-moderest="tint"] :is(.pr-modecard, .cp-card):hover { background: color-mix(in srgb, var(--ink) 5%, var(--tint)); }
-[data-o-moderest="tintline"] :is(.pr-modecard, .cp-card) { border-color: var(--line); background: var(--tint); }
-[data-o-moderest="tintline"] :is(.pr-modecard, .cp-card):hover { border-color: var(--line-2); }
-[data-o-moderest="page"] :is(.pr-modecard, .cp-card) { background: transparent; }
-[data-o-moderest="raised"] :is(.pr-modecard, .cp-card) { border-color: transparent; box-shadow: var(--shadow-paper); }
-[data-o-moderest="raised"] :is(.pr-modecard, .cp-card):hover { border-color: var(--line); }
-[data-o-modeon="ring"] :is(.pr-modecard[aria-checked="true"], .cp-card[aria-selected="true"]) { border-color: var(--primary); box-shadow: inset 0 0 0 1px var(--primary); }
-[data-o-modeon="ringfill"] :is(.pr-modecard[aria-checked="true"], .cp-card[aria-selected="true"]) { border-color: var(--primary); box-shadow: inset 0 0 0 1px var(--primary);
-                                                               background: color-mix(in srgb, var(--primary) 10%, var(--surface)); }
-[data-o-modeon="fill"] :is(.pr-modecard[aria-checked="true"], .cp-card[aria-selected="true"]) { border-color: transparent; box-shadow: none; background: color-mix(in srgb, var(--primary) 15%, var(--surface)); }
-[data-o-modeon="solid"] :is(.pr-modecard[aria-checked="true"], .cp-card[aria-selected="true"]) { border-color: var(--primary); box-shadow: none; background: var(--primary); color: var(--on-primary); }
-[data-o-modeon="solid"] :is(.pr-modecard[aria-checked="true"], .cp-card[aria-selected="true"]) :is(span, small, .icon) { color: color-mix(in srgb, var(--on-primary) 88%, var(--primary)); }
-[data-o-modeon="ink"] :is(.pr-modecard[aria-checked="true"], .cp-card[aria-selected="true"]) { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
-[data-o-modeon="ink"] :is(.pr-modecard[aria-checked="true"], .cp-card[aria-selected="true"]) .icon { color: var(--ink); }
-[data-o-popbg="tint"] .pop { --pop-bg: var(--tint); --pop-box: color-mix(in srgb, var(--surface) 50%, var(--tint)); }
-[data-o-popbg="deep"] .pop { --pop-bg: color-mix(in srgb, var(--ink) 5%, var(--tint)); }
-[data-o-popbg="desk"] .pop { --pop-bg: var(--desk); --pop-box: color-mix(in srgb, var(--surface) 50%, var(--desk)); }
-[data-o-popbg="sunken1"] .pop { --pop-bg: var(--sunken-1); --pop-box: color-mix(in srgb, var(--surface) 50%, var(--tint)); }   /* (light: the panel colour, so the boxes go lighter) */
-[data-o-popbg="sunken"] .pop { --pop-bg: var(--sunken-2); }
-[data-o-popbg="accent"] .pop { --pop-bg: color-mix(in srgb, var(--primary) 7%, var(--surface)); --pop-box: color-mix(in srgb, var(--primary) 9%, var(--tint)); }

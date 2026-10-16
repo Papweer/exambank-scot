@@ -55,7 +55,7 @@ const THEMES = {
     ["solarized-dark", "Solarized dark", "Ethan Schoonover's deep teal", "#002b36", "#03303c", "#073642", "#a3b1b1", "#3c96d4", "#002b36",
       { ok: "#859900", bad: "#dc322f", warn: "#b58900", units: ["#268bd2", "#d33682", "#cb4b16", "#859900", "#839496"] }],
     ["mocha", "Catppuccin Mocha", "Soft dark blue-greys, mauve", "#1e1e2e", "#1e1e2e", "#262637", "#cdd6f4", "#cba6f7", "#11111b",
-      { bar: "#181825", focus: "#89b4fa", ok: "#a6e3a1", bad: "#f38ba8", warn: "#f9e2af", units: ["#89b4fa", "#f5c2e7", "#fab387", "#a6e3a1", "#9399b2"] }],
+      { focus: "#89b4fa", ok: "#a6e3a1", bad: "#f38ba8", warn: "#f9e2af", units: ["#89b4fa", "#f5c2e7", "#fab387", "#a6e3a1", "#9399b2"] }],
     ["nord", "Nord", "Polar night greys, frost", "#2e3440", "#323946", "#3b4252", "#eceff4", "#88c0d0", "#2e3440",
       { ok: "#a3be8c", bad: "#bf616a", warn: "#ebcb8b", units: ["#81a1c1", "#b48ead", "#d08770", "#a3be8c", "#7b88a1"] }],
     ["gruvbox-dark", "Gruvbox dark", "Retro warm dark, yellow", "#282828", "#2c2c2c", "#3c3836", "#ebdbb2", "#fabd2f", "#282828",
@@ -90,9 +90,8 @@ function thRule([mode, id, , , page, surface, tint, ink, primary, onPrimary, mor
   const d = { ...(mode === "light" ? TH_LIGHT : TH_DARK), ...more }, mix = (p, a, b) => `color-mix(in srgb, ${a} ${p}%, ${b})`, [u1, u2, u3, u4, u5] = d.units;
   const ink2 = thShare(ink, page, tint, d.ink[0], 4.6), ink3 = thShare(ink, page, tint, d.ink[1], 3.05);
   return `[data-scheme="${id}"] { color-scheme: ${mode};
-  --page: ${page}; --surface: ${surface}; --tint: ${tint}; --bar: ${d.bar || page};
+  --page: ${page}; --surface: ${surface}; --tint: ${tint}; --bar: ${mode === "light" ? tint : mix(20, "#000000", page)};
   --ink: ${ink}; --ink-2: ${mix(ink2, ink, page)}; --ink-3: ${mix(ink3, ink, page)}; --on-ink: ${page}; --primary: ${primary}; --on-primary: ${onPrimary};
-  --sunken-1: ${mode === "light" ? tint : mix(20, "#000000", page)}; --sunken-2: ${mode === "light" ? mix(5, ink, tint) : mix(50, "#000000", page)};
   --line: ${mix(d.lines[0], ink, page)}; --line-2: ${mix(d.lines[1], ink, page)}; --focus: ${d.focus};
   --hover: color-mix(in srgb, var(--ink) 6%, transparent); --fill: color-mix(in srgb, var(--ink) 7%, transparent); --fill-2: color-mix(in srgb, var(--ink) 12%, transparent);
   --desk: color-mix(in srgb, var(--ink) 6%, var(--page)); --paper: #ffffff; --paper-filter: ${d.filter}; --scrim: ${d.scrim};

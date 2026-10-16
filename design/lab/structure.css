@@ -11,8 +11,7 @@
 :root {
   color-scheme: light;
   --font: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --page: #ffffff; --surface: #ffffff; --tint: #f2f3f5; --bar: #ffffff;
-  --sunken-1: #f2f3f5; --sunken-2: color-mix(in srgb, #16181b 5%, #f2f3f5);   /* (steps below: in dark schemes, below the page) */
+  --page: #ffffff; --surface: #ffffff; --tint: #f2f3f5; --bar: #f2f3f5;   /* (--bar: the navigation bar and pop-ups) */
   --ink: #16181b; --ink-2: #5b616b; --ink-3: #8b919a; --on-ink: #ffffff; --primary: var(--ink); --on-primary: var(--on-ink);
   --line: #e1e4e8; --line-2: #c8ccd2; --focus: #2f6fed;
   --hover: color-mix(in srgb, var(--ink) 6%, transparent); --fill: color-mix(in srgb, var(--ink) 7%, transparent);
@@ -176,7 +175,7 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
 
 /* ---------- the paper ---------- */
 .desk { display: flex; flex-direction: column; align-items: center; gap: var(--gap); min-width: 0; padding: calc(var(--pad) * 2) var(--pad);
-        background: var(--behind, var(--desk)); border-radius: var(--r-panel); }
+        background: var(--tint); border-radius: var(--r-panel); }
 .sheet { width: fit-content; max-width: 100%; flex: none; overflow: hidden; background: var(--paper); color: #000; border-radius: var(--r-sheet);
          box-shadow: var(--shadow-paper); filter: var(--paper-filter); }
 .sheet-inner { box-sizing: border-box; }

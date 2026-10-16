@@ -68,7 +68,7 @@
 .pop-layer.as-sheet { display: flex; align-items: flex-end; background: var(--scrim); }
 .pop-layer.as-screen { background: var(--scrim); }
 .theme-dot { width: 20px; height: 20px; flex: none; border-radius: 50%; border: 1px solid var(--line-2); }
-.pop { position: fixed; min-width: 240px; max-width: calc(100vw - 16px); max-height: calc(100vh - 90px); overflow-y: auto; padding: 6px; background: var(--pop-bg, var(--surface));
+.pop { position: fixed; min-width: 240px; max-width: calc(100vw - 16px); max-height: calc(100vh - 90px); overflow-y: auto; padding: 6px; background: var(--bar);
        border: 1px solid var(--line); border-radius: var(--r-panel); box-shadow: var(--shadow-pop); animation: pop-in .12s ease-out; }
 .as-sheet .pop { position: relative; width: 100% !important; max-width: none; max-height: 86vh; border-radius: var(--r-panel) var(--r-panel) 0 0; border: 0;
                  padding: 10px 10px calc(10px + env(safe-area-inset-bottom, 0px)); animation: sheet-in .18s ease-out; }
@@ -101,13 +101,14 @@
 .cp-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding-bottom: 12px; }
 
 .cp-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; flex: none; padding-bottom: 12px; }
-.cp-card { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; align-items: center; gap: 0 10px; padding: 8px 12px; border: 1.5px solid var(--line-2);
+.cp-card { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; align-items: center; gap: 0 10px; padding: 8px 12px; border: 1.5px solid transparent;
            border-radius: var(--r-panel); background: var(--surface); color: var(--ink); text-align: left; cursor: pointer; }
 .cp-card b { grid-row: span 2; font-size: 1.7em; font-weight: 700; line-height: 1; letter-spacing: -.02em; }
 .cp-card span { font-weight: 600; }
 .cp-card small { color: var(--ink-2); }
-.cp-card:hover { border-color: var(--ink-3); }
-.cp-card[aria-selected="true"] { border-color: var(--primary); box-shadow: inset 0 0 0 1px var(--primary); }   /* (as Practice's mode cards) */
+.cp-card:hover { border-color: var(--line); }
+.cp-card[aria-selected="true"] { border-color: var(--primary); background: var(--primary); color: var(--on-primary); }   /* (as Practice's mode cards) */
+.cp-card[aria-selected="true"] small { color: color-mix(in srgb, var(--on-primary) 88%, var(--primary)); }
 .as-sheet .cp-cards { gap: 6px; }
 .as-sheet .cp-card { grid-template-columns: 1fr; padding: 8px; }
 .as-sheet .cp-card b { grid-row: auto; font-size: 1.3em; }
@@ -121,7 +122,7 @@
 
 /* the nested boxes: areas, their groups, the subjects as compact pills */
 .cp-boxes { columns: 3 240px; column-gap: 10px; }
-.cp-box { display: inline-block; width: 100%; margin: 0 0 10px; padding: 10px; break-inside: avoid; vertical-align: top; border-radius: var(--r-panel); background: var(--pop-box, var(--tint)); }
+.cp-box { display: inline-block; width: 100%; margin: 0 0 10px; padding: 10px; break-inside: avoid; vertical-align: top; border-radius: var(--r-panel); background: color-mix(in srgb, var(--surface) 50%, var(--tint)); }
 .cp-box-h { margin: 2px 3px 10px; font-size: .95em; font-weight: 700; }
 .cp-sub { padding: 6px 7px 7px; border-radius: var(--r-input); background: var(--surface); }
 .cp-sub + .cp-sub { margin-top: 5px; }

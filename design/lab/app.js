@@ -416,11 +416,9 @@ function syncOpts() {                                     // (in place, so the p
   if (text) text.value = choicesText();
 }
 
-const labAttrs = () => { for (const a of AXES) document.documentElement.setAttribute(`data-o-${a.id}`, state.lab[a.id]); };
 function applyOpts() {
   try { localStorage.setItem(STORE, JSON.stringify(state.lab)); } catch {}
   closePop();
-  labAttrs();
   applyTheme();
   render();
   syncOpts();
@@ -561,9 +559,8 @@ async function start() {
     const saved = JSON.parse(localStorage.getItem(STORE) || "null");
     if (saved) for (const a of AXES) if (a.choices.some(c => c.id === saved[a.id])) state.lab[a.id] = saved[a.id];
   } catch {}
-  labAttrs();
   applyTheme();
-  $("#proto").innerHTML = `<span class="proto-title">Colours, round 7b: cards and mode cards · Browse, Practice, the paper builder and My library decided</span><span class="proto-mode" id="proto-mode"></span><span class="proto-gap"></span>
+  $("#proto").innerHTML = `<span class="proto-title">Colours, round 7: the schemes · Browse, Practice, the paper builder and My library decided</span><span class="proto-mode" id="proto-mode"></span><span class="proto-gap"></span>
     <button class="proto-btn proto-opts" data-act="opts" aria-pressed="false">${icon("sliders")}Options</button>
     <button class="proto-btn" data-go="colours">${icon("palette")}Colours</button>
     <button class="proto-btn proto-kit" data-act="kit" aria-pressed="false">Kit</button>
