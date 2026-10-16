@@ -176,7 +176,8 @@ the converted dataset. This is where to find what that work needs.
   where the SQA prints its code, the subject and booklet's name, the date and the time (the time allowed while
   empty); the question paper's directions; the answer booklet's FOR OFFICIAL USE and Mark boxes, the details to fill in
   (the SQA's: centre, town, forename, surname, seat, date of birth, candidate number), total marks, sections and
-  instructions; a cover too full tightens its spacing. A small "This is not an official SQA paper." sits at the
+  instructions; a cover too full is squeezed to fit above its foot (796 pt, clear of the corner marks), a small step at a time
+  and only as far as it must: its spacing (three steps), then its type (11 pt to 9.5, three steps), then its boxes' height. A small "This is not an official SQA paper." sits at the
   foot of each cover and of each booklet's last page (`notice` in the format). A cover in the booklets lights up on
   hover with a pencil in its centre (always shown on touch screens; Enter opens it from the keyboard). Clicking it (or
   Edit the covers under Pages) opens one window with both covers, where nothing scrolls on laptops, landscape

@@ -103,13 +103,20 @@ function cvCover(pg, edit = false) {
     <div${sec(book, "cv-body")} data-zone="parts:${book}">${body}</div>
     <div class="bd-notice">${esc(F.notice)}</div></div>`;
 }
-// A cover's text fits above its foot (770 pt): where more details or paragraphs would run past it, its spacing tightens,
-// its type gets a little smaller, then its boxes shorter (as a typesetter would); past that the editor says it is full
+// A cover's text fits above its foot (796 pt: clear of the answer booklet's lower corner marks at 799, the notice at
+// 812): where more details or paragraphs would run past it, it is squeezed a step at a time, only as far as it must
+// (as a typesetter would): its spacing first, then its type (11 pt to 9.5), then its boxes' height; past that the
+// editor says it is full
+const CV_FOOT = 796;
+const CV_SQUEEZE = [{}, { sp: .8 }, { sp: .62 }, { sp: .45 }, { sp: .45, fs: 10.5 }, { sp: .45, fs: 10 }, { sp: .45, fs: 9.5 },
+                    { sp: .45, fs: 9.5, bh: 29 }, { sp: .45, fs: 9.5, bh: 25 }];
 function cvFit() {
-  const over = cover => { const c = cover.getBoundingClientRect(), b = $(".cv-body", cover).getBoundingClientRect(); return c.height && b.bottom > c.top + c.height * 770 / PAGE.h; };
+  const over = cover => { const c = cover.getBoundingClientRect(), b = $(".cv-body", cover).getBoundingClientRect(); return c.height && b.bottom > c.top + c.height * CV_FOOT / PAGE.h; };
   for (const cover of $$(".cv-cover")) {
-    cover.classList.remove("cv-tight1", "cv-tight2", "cv-tight3");
-    for (const step of ["cv-tight1", "cv-tight2", "cv-tight3"]) { if (!over(cover)) break; cover.classList.add(step); }
+    for (const { sp = 1, fs = 11, bh = 33.5 } of CV_SQUEEZE) {
+      Object.entries({ "--cv-sp": sp, "--cv-fs": `${fs}px`, "--cv-bh": `${bh}px` }).forEach(([k, v]) => cover.style.setProperty(k, v));
+      if (!over(cover)) break;
+    }
     const fig = cover.closest(".cv-fig");                   // (in the editor, said over the page's foot)
     if (fig) fig.querySelector(".cv-full")?.remove(), over(cover) && fig.insertAdjacentHTML("beforeend", `<span class="cv-full">Too full for its page: take a detail or a paragraph away</span>`);
   }

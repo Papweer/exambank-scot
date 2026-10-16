@@ -1,5 +1,5 @@
 /* The covers (cover.js), drawn as the SQA's 2025 booklets' (pt), and the cover editor's window. Classes start cv-. */
-.cv-cover { position: absolute; inset: 0; color: #000; font-size: 11px; line-height: 13.4px; }
+.cv-cover { position: absolute; inset: 0; color: #000; font-size: 11px; line-height: 13.4px; --cv-sp: 1; --cv-fs: 11px; --cv-bh: 33.5px; }   /* (its body's spacing, type, boxes: squeezed to fit by cvFit) */
 .cv-cover::before, .cv-cover::after { content: ""; position: absolute; left: 59.5px; width: 476.2px; border-top: 1px solid #000; }
 .cv-cover::before { top: 154.5px; } .cv-cover::after { top: 273.5px; }
 .cv-badge { position: absolute; left: 59.5px; top: 53.9px; width: 124.8px; height: 100.6px; overflow: hidden; background: #949699; color: #fff;
@@ -16,25 +16,22 @@
            font-size: 18px; font-weight: bold; line-height: 18px; }
 .cv-multi { white-space: pre-line; }
 .cv-when { position: absolute; left: 60px; top: 219px; display: flex; flex-direction: column; align-items: flex-start; gap: 5.6px; }
-.cv-body { position: absolute; left: 60px; top: 313px; width: 476px; }
+.cv-body { position: absolute; left: 60px; top: 313px; width: 476px; font-size: var(--cv-fs); line-height: calc(var(--cv-fs) * 1.2182); }
 .cv-answers .cv-body { top: 287px; }
-.cv-body p { margin: 0 0 5px; }
-.cv-answers .cv-body p { margin-bottom: 8.6px; }            /* (the answer booklet's: 8.6 between its blocks, 2.6 between its last instructions) */
-.cv-answers .cv-body p:is([data-part="sheets"], [data-part="write"], [data-part="ink"], [data-part="leave"]) { margin-bottom: 2.6px; }
-.cv-fields { position: relative; display: flex; flex-wrap: wrap; align-items: flex-end; column-gap: 14.7px; row-gap: 14.6px; margin: 0 0 5px; }
-.cv-fillhead { flex: 0 0 100%; margin-bottom: -2px; }       /* (the words over the boxes, a line of their own: the labels 12.6 pt under them, as the SQA's) */
+.cv-body p { margin: 0 0 calc(5px * var(--cv-sp)); }
+.cv-answers .cv-body p { margin-bottom: calc(8.6px * var(--cv-sp)); }   /* (the answer booklet's: 8.6 between its blocks, 2.6 between its last instructions) */
+.cv-answers .cv-body p:is([data-part="sheets"], [data-part="write"], [data-part="ink"], [data-part="leave"]) { margin-bottom: calc(2.6px * var(--cv-sp)); }
+.cv-fields { position: relative; display: flex; flex-wrap: wrap; align-items: flex-end; column-gap: 14.7px; row-gap: calc(14.6px * var(--cv-sp)); margin: 0 0 calc(5px * var(--cv-sp)); }
+.cv-fillhead { flex: 0 0 100%; margin-bottom: calc(-2px * var(--cv-sp)); }   /* (the words over the boxes, a line of their own: the labels 12.6 pt under them, as the SQA's) */
 .cv-fld { position: relative; display: flex; flex-direction: column; gap: 3.5px; min-width: 0; }   /* (a box grows to fill its line: cvField) */
-.cv-box { display: block; height: 33.5px; border: .5px solid #000; }
+.cv-box { display: block; height: var(--cv-bh); border: .5px solid #000; }
 .cv-dob { margin-left: 22.7px; }
 .cv-dmy { display: flex; gap: 11.8px; }
 .cv-dmy > div { display: flex; flex-direction: column; align-items: center; gap: 3.5px; }
 .cv-digits { margin-left: 11.3px; }
-.cv-cells { display: flex; height: 33.5px; border: .5px solid #000; box-sizing: border-box; }
+.cv-cells { display: flex; height: var(--cv-bh); border: .5px solid #000; box-sizing: border-box; }
 .cv-cells i { width: 25.4px; }
 .cv-owntext { white-space: pre-line; }
-.cv-tight1 .cv-body p { margin-bottom: 5px; } .cv-tight1 .cv-fields { row-gap: 9px; margin: 0 0 9px; } .cv-tight1 .cv-fillhead { margin-bottom: -1px; }
-.cv-tight2 .cv-body { font-size: 10px; line-height: 12px; }
-.cv-tight3 :is(.cv-box, .cv-cells) { height: 25px; } .cv-tight3 .cv-fields { row-gap: 6px; } .cv-tight3 .cv-fillhead { margin-bottom: 2px; }
 .cv-full { position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%); z-index: 6; padding: 3px 10px; border-radius: 99px; background: var(--bad); color: #fff;
            font-size: .85em; font-weight: 500; white-space: nowrap; pointer-events: none; }
 
