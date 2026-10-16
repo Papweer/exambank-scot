@@ -480,6 +480,7 @@ function render() {
     need(missing).then(() => render(), err => { main.innerHTML = `<p class="hint">Could not load the questions (${esc(err.message)}).</p>`; });
     return;
   }
+  main.dataset.page = state.page;
   ({ browse: renderBrowse, question: m => renderQuestion(m, state.arg), practice: renderPractice, build: renderBuild,
      papers: renderPapers, mine: renderMine, library: renderLibrary, colours: renderColours, kit: renderKit }[state.page] || renderBrowse)(main);
   if (!hasQuestions(state.course))

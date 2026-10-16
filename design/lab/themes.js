@@ -17,8 +17,9 @@ const TH_DARK = {
   scrim: "rgba(0, 0, 0, .6)", filter: "brightness(.92)", ink: [68, 48], lines: [14, 24], onStatus: "#ffffff",
   shadowPaper: "0 0 0 1px rgba(255, 255, 255, .06), 0 6px 20px rgba(0, 0, 0, .45)", shadowPop: "0 0 0 1px var(--line), 0 16px 40px rgba(0, 0, 0, .6)",
 };
-// Catppuccin's palettes, and the colour its style guide gives each of the site's roles (a palette name, or [name, opacity
-// %]; { latte, mocha } where the flavours differ): the "by the guide" schemes, where the colour editor starts.
+// Catppuccin's palettes, and the colour each of the site's roles takes in the "by the guide" schemes (a palette name, or
+// [name, opacity %]; { latte, mocha } where the flavours differ): the style guide's, with Mocha's backgrounds as the user
+// set them in the colour editor (2026-10-16). Roles not here take the colour of the role they come from (TE_ROLES).
 const CTP_NAMES = [["rosewater", "Rosewater"], ["flamingo", "Flamingo"], ["pink", "Pink"], ["mauve", "Mauve"], ["red", "Red"], ["maroon", "Maroon"],
   ["peach", "Peach"], ["yellow", "Yellow"], ["green", "Green"], ["teal", "Teal"], ["sky", "Sky"], ["sapphire", "Sapphire"], ["blue", "Blue"], ["lavender", "Lavender"],
   ["text", "Text"], ["subtext1", "Subtext 1"], ["subtext0", "Subtext 0"], ["overlay2", "Overlay 2"], ["overlay1", "Overlay 1"], ["overlay0", "Overlay 0"],
@@ -28,7 +29,8 @@ const CTP = Object.fromEntries(Object.entries({
   mocha: "f5e0dc f2cdcd f5c2e7 cba6f7 f38ba8 eba0ac fab387 f9e2af a6e3a1 94e2d5 89dceb 74c7ec 89b4fa b4befe cdd6f4 bac2de a6adc8 9399b2 7f849c 6c7086 585b70 45475a 313244 1e1e2e 181825 11111b",
 }).map(([fl, hs]) => [fl, Object.fromEntries(hs.split(" ").map((h, i) => [CTP_NAMES[i][0], `#${h}`]))]));
 const CTP_GUIDE = {
-  page: "base", bar: "mantle", pop: "mantle", "pop-box": "crust", pane: "surface0", card: "surface0", behind: "crust", surface: "base", desk: "crust",
+  page: "base", bar: "mantle", pop: "mantle", "pop-box": { latte: "crust", mocha: "base" }, pane: { latte: "surface0", mocha: "mantle" },
+  card: { latte: "surface0", mocha: "mantle" }, behind: { latte: "crust", mocha: "mantle" }, surface: "base", desk: { latte: "crust", mocha: "mantle" },
   ink: "text", "ink-2": { latte: "subtext1", mocha: "subtext0" }, "ink-3": "overlay1", "on-primary": "base", "on-pill": "base", "on-status": "base", "on-ink": "base",
   line: "surface1", "line-2": "overlay0", primary: "mauve", pill: "blue", fill: ["overlay2", 20], "fill-2": ["overlay2", 30], hover: ["overlay2", 12], focus: "lavender",
   ok: "green", bad: "red", warn: "yellow", "u-odu": "blue", "u-pw": "pink", "u-elec": "peach", "u-skills": "green", "u-off": "overlay2",
@@ -224,40 +226,90 @@ document.addEventListener("click", ev => {
 // Each part below is a token; an edit sets it on the scheme shown (kept in this browser) over what the scheme gives.
 // The Catppuccin schemes pick from their palette by name (so edits can go to the other flavour as they are); any
 // scheme can take any colour, at any opacity. Copy gives the whole list as text, to build the scheme from.
-const TE_ROLES = [
-  ["Backgrounds", [
+const TE_ROLES = [                                         // [token, name, what it colours, the role it takes its colour from until set]
+  ["Shared (each part below starts as one of these)", [
     ["page", "Page", "Behind everything"],
-    ["bar", "Navigation bar", "The bar at the top, and at the foot on phones"],
-    ["pop", "Pop-ups", "The course picker and every menu"],
-    ["pop-box", "Boxes in pop-ups", "The course picker's subject areas"],
-    ["pane", "Panels", "Browse's filters, Practice's setup, the builder's columns"],
-    ["card", "Question cards", "Browse's cards, rows and large previews, My questions, notices"],
-    ["behind", "Behind a question", "A question's window and page, Practice and its marking, the sheets"],
-    ["surface", "Raised things", "Windows, mode and level cards, tick boxes, the chosen tab, a card's marks"],
-    ["desk", "Behind the builder's pages", ""]]],
+    ["pane", "Every panel", "Boxes of controls"],
+    ["card", "Every card", "Things in a list"],
+    ["behind", "Behind every question", "Round the white sheet"],
+    ["surface", "Raised things", "Windows, tick boxes, tabs, mode and level cards…"],
+    ["fill", "Buttons, chips and inputs", "Their fill, usually see-through"],
+    ["fill-2", "The same, pressed or pointed at", ""],
+    ["hover", "Menu items pointed at", ""],
+    ["primary", "Accent", "Main buttons, the current page, what is chosen"],
+    ["pill", "Chosen chips and subjects", ""],
+    ["line", "Lines", "Separators, edges"],
+    ["line-2", "Outlines of controls", "Tick boxes, chips, outlined inputs"]]],
+  ["Navigation bar", [
+    ["bar", "The bar", "At the top, and at the foot on phones"],
+    ["nav-course", "The course button", "", "fill"],
+    ["nav-link", "Page links", "", "fill"],
+    ["nav-on", "The current page", "", "primary"]]],
+  ["Pop-ups and the course picker", [
+    ["pop", "Menus", "Every ⋯ menu, the theme and library menus"],
+    ["picker", "The course picker", "", "pop"],
+    ["pop-box", "Subject areas", "The picker's big boxes"],
+    ["picker-group", "Subject groups", "The boxes inside them", "surface"],
+    ["picker-pill", "Subjects", "", "fill"],
+    ["subject-on", "The current subject", "", "pill"],
+    ["level-card", "Level cards", "N5 / H / AH", "surface"],
+    ["level-on", "The chosen level", "", "primary"]]],
+  ["Browse", [
+    ["pane-browse", "Filters panel", "", "pane"],
+    ["pane-filters", "Boxes in All filters", "", "pane"],
+    ["card-browse", "Question cards", "", "card"],
+    ["card-pic", "A card's picture", "Behind the question on a card (and in rows)", "card-browse"],
+    ["card-line", "The line under a picture", "", "line"],
+    ["card-badge", "Marks and star on a picture", "", "surface"],
+    ["row", "Rows", "The list layout", "card"],
+    ["big", "Large previews", "", "card"],
+    ["behind-big", "Behind a question in a large preview", "", "behind"],
+    ["table", "The table layout", "", "card"],
+    ["behind-window", "Behind a question in its window", "", "behind"],
+    ["adding", "The Adding to bar", "While adding to a paper", "card"]]],
+  ["A question's page", [["behind-page", "Behind the question", "", "behind"]]],
+  ["My questions", [
+    ["lb-card", "Question cards", "", "card"],
+    ["lb-pic", "A card's picture", "", "lb-card"],
+    ["lb-line", "The line under a picture", "", "card-line"]]],
+  ["Practice", [
+    ["pane-practice", "Panels", "Setup, your answer, the marking scheme", "pane"],
+    ["mode-card", "Mode cards", "", "surface"],
+    ["mode-on", "The chosen mode", "", "primary"],
+    ["behind-practice", "Behind a question", "", "behind"],
+    ["behind-marking", "Behind the marking scheme", "", "behind"],
+    ["behind-sheets", "Behind the data sheets", "", "behind"],
+    ["answer", "Answer letters", "Multiple choice", "surface"]]],
+  ["Paper builder", [
+    ["pane-builder", "Panels", "Contents, layout, the paper", "pane"],
+    ["desk", "Behind the pages", ""],
+    ["behind-preview", "A row's preview", "", "behind"]]],
+  ["Windows and controls", [
+    ["window", "Windows", "Share, export, a question opened from Browse…", "surface"],
+    ["btn", "Buttons", "", "fill"],
+    ["btn-primary", "Main buttons", "", "primary"],
+    ["input", "Inputs", "Search and text boxes", "fill"],
+    ["tabs", "Tabs", "Behind a set of tabs", "fill"],
+    ["tab-on", "The chosen tab", "", "surface"],
+    ["tickbox", "Tick boxes", "", "surface"],
+    ["chip-on", "Chosen chips", "", "pill"],
+    ["notice", "Notices", "", "card"],
+    ["toast", "Toasts", "The message at the foot", "ink"]]],
   ["Text", [
-    ["ink", "Text", "Also a toast's background"],
+    ["ink", "Text", ""],
     ["ink-2", "Secondary text", "Labels, descriptions, counts"],
     ["ink-3", "Faint text", "Hints, placeholders, small numbers"],
     ["on-primary", "Text on the accent", ""],
     ["on-pill", "Text on a chosen chip", ""],
     ["on-status", "Text on green, red, yellow and focus", ""],
     ["on-ink", "Text on a toast", ""]]],
-  ["Lines", [
-    ["line", "Lines", "Separators, the line under a card's picture, pop-up edges"],
-    ["line-2", "Outlines of controls", "Tick boxes, outlined inputs"]]],
-  ["Buttons and choices", [
-    ["primary", "Accent", "Main buttons, the current page, the chosen mode or level"],
-    ["pill", "Chosen chips and subjects", ""],
-    ["fill", "Buttons, chips and inputs", "Their fill (usually see-through)"],
-    ["fill-2", "The same, pressed or pointed at", ""],
-    ["hover", "Menu items pointed at", ""],
-    ["focus", "Focus outline", "Round whatever the keyboard is on"]]],
   ["Marks and warnings", [["ok", "Success", "Full marks, right answers"], ["bad", "Errors", "Lost marks, wrong answers"], ["warn", "Warnings", ""]]],
   ["Units", [["u-odu", "Our Dynamic Universe", ""], ["u-pw", "Particles and Waves", ""], ["u-elec", "Electricity", ""], ["u-skills", "Skills", ""], ["u-off", "Off-spec", ""]]],
-  ["Other", [["selection", "Selected text", ""], ["caret", "Text cursor", ""], ["scrim", "Dimming behind a window", ""]]],
+  ["Other", [["focus", "Focus outline", "Round whatever the keyboard is on"], ["selection", "Selected text", ""], ["caret", "Text cursor", ""], ["scrim", "Dimming behind a window", ""]]],
 ];
-const TE = { edits: (() => { try { return JSON.parse(localStorage.getItem(`${STORE}-edits`) || "{}"); } catch { return {}; } })(), open: null };
+const TE_BY = Object.fromEntries(TE_ROLES.flatMap(([g, rs]) => rs.map(r => [r[0], [...r.slice(0, 3), r[3], g]])));
+const teAs = tok => { const [, l, , , g] = TE_BY[tok]; return g.startsWith("Shared") || g === l ? l : `${l} (${g})`; };   // (the role an unset one follows)
+const TE = { edits: (() => { try { return JSON.parse(localStorage.getItem(`${STORE}-edits`) || "{}"); } catch { return {}; } })(), open: null, shut: new Set() };
 document.head.insertAdjacentHTML("beforeend", `<style id="theme-edits"></style>`);
 const teCss = (id, { c, a = 100 }) => ctpColour(ctpFlavour(id), [c, a]);
 function teApply() {                                       // (over the scheme's rule, on the page and its previews)
@@ -268,10 +320,14 @@ function teApply() {                                       // (over the scheme's
 }
 teApply();
 let teProbe;
-function teNow(id, tok) {                                  // { c, a, edited }: the edit; else the guide's; else what shows (null: the system's)
-  const ed = TE.edits[id]?.[tok], fl = ctpFlavour(id);
+function teNow(id, tok) {     // { c, a, edited, from }: the edit; the guide's; what shows; else the role it comes from (null: the system's)
+  const ed = TE.edits[id]?.[tok], fl = ctpFlavour(id), parent = TE_BY[tok]?.[3];
   if (ed) return { ...ed, edited: true };
-  if (fl) { const g = CTP_GUIDE[tok], v = g.latte ? g[fl] : g, [c, a = 100] = Array.isArray(v) ? v : [v]; return { c, a }; }
+  if (fl && CTP_GUIDE[tok]) { const g = CTP_GUIDE[tok], v = g.latte ? g[fl] : g, [c, a = 100] = Array.isArray(v) ? v : [v]; return { c, a }; }
+  if (parent && (fl || !getComputedStyle(document.documentElement).getPropertyValue(`--${tok}`).trim())) {
+    const v = teNow(id, parent);
+    return v && { c: v.c, a: v.a, from: parent };
+  }
   if (!getComputedStyle(document.documentElement).getPropertyValue(`--${tok}`).trim()) return null;
   teProbe ??= document.body.appendChild(Object.assign(document.createElement("i"), { hidden: true }));
   teProbe.style.color = `var(--${tok})`;
@@ -295,7 +351,7 @@ function teRow(id, [tok, label, hint]) {
   const v = teNow(id, tok), open = TE.open === tok;
   return `<div class="te-row${v?.edited ? " edited" : ""}">
     <button class="te-cur" data-act="te-open" data-v="${tok}" aria-expanded="${open}"><i class="te-sw" style="--c:${v ? teCss(id, v) : "transparent"}"></i>
-      <span class="te-label"><b>${label}</b>${hint ? `<small>${hint}</small>` : ""}</span><em>${v ? teName(id, v) : "The system's"}</em></button>
+      <span class="te-label"><b>${label}</b>${hint ? `<small>${hint}</small>` : ""}</span><em>${v ? teName(id, v) : "The system's"}${v?.from ? `<small>as ${teAs(v.from)}</small>` : ""}</em></button>
     <button class="te-ic" data-act="te-show" data-v="${tok}" title="Show where it is" aria-label="Show where: ${label}">${icon("eye")}</button>
     ${v?.edited ? `<button class="te-ic" data-act="te-reset" data-v="${tok}" title="Back to the scheme's" aria-label="Put back: ${label}">${icon("undo")}</button>` : ""}
   </div>${open ? tePicker(id, tok, v) : ""}`;
@@ -318,7 +374,7 @@ function teFill() {
       ${n ? `<button class="te-btn" data-act="te-reset-all">Undo all ${n}</button>` : ""}
       ${other && n ? `<button class="te-btn" data-act="te-same" data-v="${other}">Same in ${thOf(other)[2].split(",")[0]}</button>` : ""}</div>
     <textarea id="te-text" readonly rows="4" hidden aria-label="Your colours"></textarea>
-    ${TE_ROLES.map(([g, rs]) => `<div class="te-group"><h4>${g}</h4>${rs.map(r => teRow(id, r)).join("")}</div>`).join("")}`;
+    ${TE_ROLES.map(([g, rs]) => `<details class="te-group" data-g="${esc(g)}" ${TE.shut.has(g) ? "" : "open"}><summary>${g}</summary>${rs.map(r => teRow(id, r)).join("")}</details>`).join("")}`;
 }
 let teShowing = null;
 function teShow(tok) {                                     // (the part in a loud pink for a moment)
@@ -340,7 +396,8 @@ document.addEventListener("click", ev => {
     case "te-same": TE.edits[tok] = { ...TE.edits[id] }; teApply(); return toast(`${thOf(tok)[2]} now has these colours too`);
     case "te-show": return teShow(tok);
     case "te-copy": {
-      const lines = TE_ROLES.map(([g, rs]) => `${g} — ${rs.map(([k, l]) => { const v = teNow(id, k); return `${l}: ${v ? teName(id, v) : "the system's"}${v?.edited ? " (changed)" : ""}`; }).join("; ")}`);
+      const lines = TE_ROLES.map(([g, rs]) => `${g} — ${rs.map(([k, l]) => { const v = teNow(id, k);
+        return `${l}: ${v ? teName(id, v) : "the system's"}${v?.edited ? " (changed)" : v?.from ? ` (as ${teAs(v.from)})` : ""}`; }).join("; ")}`);
       const text = `${thOf(id)[2]}\n${lines.join("\n")}`, area = $("#te-text");
       area.hidden = false; area.value = text; area.select();
       return navigator.clipboard?.writeText(text).then(() => toast("Copied the colours"), () => {});
@@ -358,5 +415,10 @@ document.addEventListener("input", ev => {                 // (live while a colo
   const row = el.closest(".te-pick").previousElementSibling;
   row.querySelector(".te-sw").style.setProperty("--c", teCss(id, v));
   row.querySelector("em").textContent = teName(id, v);
+  row.classList.add("edited");
 });
 document.addEventListener("change", ev => { if (ev.target.dataset.teCustom || ev.target.dataset.teAlpha) teFill(); });
+document.addEventListener("toggle", ev => {                // (a group shut stays shut while the editor is drawn again)
+  const g = ev.target.closest?.(".te-group")?.dataset.g;
+  if (g) ev.target.open ? TE.shut.delete(g) : TE.shut.add(g);
+}, true);
