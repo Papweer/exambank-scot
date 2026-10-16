@@ -144,7 +144,8 @@ function thRule([mode, id, , , page, surface, tint, ink, primary, onPrimary, mor
   --desk: color-mix(in srgb, var(--ink) 6%, var(--page)); --paper: #ffffff; --paper-filter: ${d.filter}; --scrim: ${d.scrim};
   --ok: ${d.ok}; --ok-soft: ${mix(16, "var(--ok)", "var(--page)")}; --bad: ${d.bad}; --bad-soft: ${mix(16, "var(--bad)", "var(--page)")}; --warn: ${d.warn};
   --u-odu: ${u1}; --u-pw: ${u2}; --u-elec: ${u3}; --u-skills: ${u4}; --u-off: ${u5};
-  --shadow-paper: ${d.shadowPaper}; --shadow-pop: ${d.shadowPop}; --edge: ${mode === "dark" ? "var(--line)" : "transparent"};${Object.entries(d.set || {}).map(([k, v]) => ` --${k}: ${v};`).join("")} }`;
+  --shadow-paper: ${d.shadowPaper}; --shadow-pop: ${d.shadowPop}; --edge: ${mode === "dark" ? "var(--line)" : "transparent"};
+  --btn-primary-hover: color-mix(in srgb, var(--btn-primary, var(--primary)) 86%, var(--page)); --lb-card-hover: color-mix(in srgb, var(--ink) 4%, var(--lb-card, var(--card)));${Object.entries(d.set || {}).map(([k, v]) => ` --${k}: ${v};`).join("")} }`;
 }
 document.head.insertAdjacentHTML("beforeend", `<style id="themes">${TH_ALL.map(thRule).join("\n")}</style>`);
 
@@ -302,6 +303,32 @@ const TE_ROLES = [                                         // [token, name, what
     ["pane-builder", "Panels", "Contents, layout, the paper", "pane"],
     ["desk", "Behind the pages", ""],
     ["behind-preview", "A row's preview", "", "behind"]]],
+  ["Pointed at", [
+    ["btn-hover", "Buttons", "", "fill-2"],
+    ["btn-primary-hover", "Main buttons", "", "btn-primary"],
+    ["ghost-hover", "Plain and icon buttons", "", "hover"],
+    ["nav-link-hover", "Page links in the bar", "", "fill-2"],
+    ["nav-course-hover", "The course button", "Also while the picker is open", "fill-2"],
+    ["menu-hover", "Menu items", "", "hover"],
+    ["row-hover", "List rows", "Tables, saved papers, the builder's contents", "hover"],
+    ["lb-card-hover", "My questions' cards", "", "lb-card"],
+    ["picker-pill-hover", "Subjects in the course picker", "", "fill-2"],
+    ["answer-line-hover", "Answer letters' outline", "", "ink"],
+    ["mark-line-hover", "Mark buttons' outline", "", "ink-3"],
+    ["navitem-line-hover", "Question buttons' outline", "A paper's questions, in Practice", "ink-3"],
+    ["mode-line-hover", "Mode cards' outline", "", "line"],
+    ["level-line-hover", "Level cards' outline", "", "line"]]],
+  ["Edges and lines", [
+    ["btn-line", "Buttons' outline", "", "clear"],
+    ["field-line", "Inputs' outline", "Search and text boxes", "clear"],
+    ["pane-edge", "Panels' outline", "", "clear"],
+    ["card-edge", "Cards' outline", "Browse and My questions", "clear"],
+    ["float-line", "Floating bars and tools", "Select bars, the builder's tools, Practice's bars, the sheets", "line"],
+    ["menu-sep", "Lines between menu items", "", "line"],
+    ["picker-sep", "The line under starred courses", "In the course picker", "line"],
+    ["sep", "Lines between parts of a window or panel", "", "line"],
+    ["row-line", "Lines between rows", "Tables and lists", "line"],
+    ["navitem-line", "Question buttons' outline", "A paper's questions, in Practice", "line-2"]]],
   ["Chips, tags and badges", [
     ["chip", "Chips", "Filter chips, before they are chosen", "clear"],
     ["chip-line", "Chips' outline", "", "line-2"],
@@ -368,7 +395,7 @@ function teNow(id, tok) {     // { c, a, edited, from }: the edit; the guide's; 
   if (ed) return { ...ed, edited: true };
   const g = fl && ctpRole(fl, tok);
   if (g) { const [c, a = 100] = Array.isArray(g) ? g : [g]; return { c, a }; }
-  if (parent && (fl || !getComputedStyle(document.documentElement).getPropertyValue(`--${tok}`).trim())) {
+  if (parent && !getComputedStyle(document.documentElement).getPropertyValue(`--${tok}`).trim()) {
     const v = parent === "clear" ? { c: "#000000", a: 0 } : parent[0] === "#" ? { c: parent, a: 100 } : teNow(id, parent);
     return v && { c: v.c, a: v.a, from: parent };
   }
@@ -396,7 +423,7 @@ function teRow(id, [tok, label, hint]) {
   const v = teNow(id, tok), open = TE.open === tok;
   return `<div class="te-row${v?.edited ? " edited" : ""}${TE_DONE.has(tok) ? " done" : ""}">
     <button class="te-cur" data-act="te-open" data-v="${tok}" aria-expanded="${open}"><i class="te-sw" style="--c:${v ? teCss(id, v) : "transparent"}"></i>
-      <span class="te-label"><b>${label}</b>${hint ? `<small>${hint}</small>` : ""}</span><em>${v ? teName(id, v) : "The system's"}${v?.from ? `<small>as ${teAs(v.from)}</small>` : ""}</em></button>
+      <span class="te-label"><b>${label}</b>${hint ? `<small>${hint}</small>` : ""}</span><em>${v ? teName(id, v) : "The system's"}${v?.from && v.from !== "clear" ? `<small>as ${teAs(v.from)}</small>` : ""}</em></button>
     <button class="te-ic" data-act="te-show" data-v="${tok}" title="Show where it is" aria-label="Show where: ${label}">${icon("eye")}</button>
     ${v?.edited ? `<button class="te-ic" data-act="te-reset" data-v="${tok}" title="Back to the scheme's" aria-label="Put back: ${label}">${icon("undo")}</button>` : ""}
   </div>${open ? tePicker(id, tok, v) : ""}`;
@@ -445,7 +472,7 @@ document.addEventListener("click", ev => {
     case "te-done": TE.showDone = !TE.showDone; try { localStorage.setItem(`${STORE}-showdone`, TE.showDone ? "1" : "0"); } catch {} return teFill();
     case "te-copy": {
       const lines = TE_ROLES.map(([g, rs]) => `${g} — ${rs.map(([k, l]) => { const v = teNow(id, k);
-        return `${l}: ${v ? teName(id, v) : "the system's"}${v?.edited ? " (changed)" : v?.from ? ` (as ${teAs(v.from)})` : ""}`; }).join("; ")}`);
+        return `${l}: ${v ? teName(id, v) : "the system's"}${v?.edited ? " (changed)" : v?.from && v.from !== "clear" ? ` (as ${teAs(v.from)})` : ""}`; }).join("; ")}`);
       const text = `${thOf(id)[2]}\n${lines.join("\n")}`, area = $("#te-text");
       area.hidden = false; area.value = text; area.select();
       return navigator.clipboard?.writeText(text).then(() => toast("Copied the colours"), () => {});

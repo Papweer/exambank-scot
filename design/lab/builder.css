@@ -19,7 +19,7 @@
 .bd-clist { display: flex; flex-direction: column; gap: 2px; }
 .bd-crow { position: relative; border-radius: var(--r-input); cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
            transition: transform .16s ease, background-color .12s; }
-.bd-crow:hover { background: var(--hover); }
+.bd-crow:hover { background: var(--row-hover, var(--hover)); }
 .bd-crow[data-picked="true"] { background: var(--fill-2); }
 .bd-crow[data-inview="true"]::before { content: ""; position: absolute; left: 1px; top: 7px; bottom: 7px; width: 3px; border-radius: 2px; background: var(--primary); }
 .bd-crow:focus-visible { outline-offset: 0; }
@@ -57,7 +57,7 @@ body.bd-dragging, body.bd-dragging * { cursor: grabbing !important; }
 .bd-brow.sub { padding-left: 14px; color: var(--ink-2); font-size: .92em; min-height: 22px; }
 .bd-bunit summary { list-style: none; cursor: pointer; border-radius: 6px; }
 .bd-bunit summary::-webkit-details-marker { display: none; }
-.bd-bunit summary:hover { background: var(--hover); }
+.bd-bunit summary:hover { background: var(--row-hover, var(--hover)); }
 .bd-bunit summary .bd-brow > span::after { content: "▸"; color: var(--ink-3); font-size: .8em; }
 .bd-bunit[open] summary .bd-brow > span::after { content: "▾"; }
 .bd .fgroup-title .tag { margin-left: 4px; font-weight: 500; }
@@ -120,7 +120,7 @@ body.bd-dragging, body.bd-dragging * { cursor: grabbing !important; }
 /* a question's tools, and a part's answer space with its handle and buttons */
 .bd-qtools, .bd-stools { position: absolute; }
 .bd-qtools[hidden], .bd-stools[hidden] { display: none; }
-.bd-qtools { z-index: 7; display: flex; align-items: center; gap: 1px; padding: 3px; border: 1px solid var(--line); border-radius: var(--r-btn); background: var(--surface); box-shadow: var(--shadow-pop); }
+.bd-qtools { z-index: 7; display: flex; align-items: center; gap: 1px; padding: 3px; border: 1px solid var(--float-line, var(--line)); border-radius: var(--r-btn); background: var(--surface); box-shadow: var(--shadow-pop); }
 .bd-qtools .iconbtn { width: var(--ctl-sm); height: var(--ctl-sm); }
 .bd-qtools .iconbtn.danger { color: var(--bad); }
 .bd-qlabel { min-width: 24px; padding: 0 6px; font-weight: 600; text-align: center; font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -131,7 +131,7 @@ body.bd-dragging, body.bd-dragging * { cursor: grabbing !important; }
 .bd-shandle i { position: relative; width: 46px; height: 7px; border-radius: 4px; background: var(--focus); box-shadow: 0 0 0 2px var(--surface); }
 .bd-shandle:hover i { width: 56px; }
 @media (pointer: coarse) { .bd-shandle { bottom: -14px; height: 28px; } .bd-shandle::before { top: 13px; } .bd-shandle i { height: 10px; width: 60px; } }
-.bd-spill { position: absolute; right: 6px; top: 6px; display: flex; align-items: center; gap: 1px; padding: 2px; border: 1px solid var(--line); border-radius: var(--r-btn);
+.bd-spill { position: absolute; right: 6px; top: 6px; display: flex; align-items: center; gap: 1px; padding: 2px; border: 1px solid var(--float-line, var(--line)); border-radius: var(--r-btn);
             background: var(--surface); box-shadow: var(--shadow-pop); pointer-events: auto; }
 .bd-spill .iconbtn { width: var(--ctl-sm); height: var(--ctl-sm); }
 .bd-spill .iconbtn[aria-pressed="true"] { background: var(--fill-2); color: var(--ink); }
@@ -150,7 +150,7 @@ body.bd-resizing :is(.bd-hov, .bd-pick, .bd-qtools) { visibility: hidden; }     
 
 /* the view tools, floating at the foot of the pages */
 .bd-float { position: sticky; bottom: calc(14px + var(--bottom-h, 0px)); z-index: 6; align-self: center; display: flex; flex-wrap: wrap; justify-content: center; align-items: center;
-            gap: 4px; max-width: 100%; padding: 5px; border: 1px solid var(--line); border-radius: calc(var(--r-panel) + 4px); background: var(--surface); box-shadow: var(--shadow-pop); }
+            gap: 4px; max-width: 100%; padding: 5px; border: 1px solid var(--float-line, var(--line)); border-radius: calc(var(--r-panel) + 4px); background: var(--surface); box-shadow: var(--shadow-pop); }
 
 /* ---------- the marking instructions, in place of the pages ---------- */
 .btn.bd-msbtn[aria-pressed="true"] { background: var(--fill-2); color: var(--ink); }
@@ -166,12 +166,12 @@ body.bd-resizing :is(.bd-hov, .bd-pick, .bd-qtools) { visibility: hidden; }     
 .bd-expwin { width: min(440px, 100%); }
 .bd-explist { display: flex; flex-direction: column; gap: 2px; }
 .bd-explist .check { padding: 6px 4px; border-radius: 6px; }
-.bd-explist .check:hover { background: var(--hover); }
+.bd-explist .check:hover { background: var(--row-hover, var(--hover)); }
 
 /* ---------- keeping and sharing the paper ---------- */
 .bd-pname { display: flex; align-items: center; gap: 6px; max-width: 100%; margin: -4px -6px 0; padding: 4px 6px; border: 0; border-radius: var(--r-input); background: none;
             color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
-.bd-pname:hover { background: var(--hover); }
+.bd-pname:hover { background: var(--row-hover, var(--hover)); }
 .bd-pname b { min-width: 0; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .bd-pname .icon { flex: none; color: var(--ink-2); }
 .bd-saved, .bd-unsaved { display: flex; align-items: center; gap: 6px; font-size: .9em; }
@@ -185,7 +185,7 @@ body.bd-resizing :is(.bd-hov, .bd-pick, .bd-qtools) { visibility: hidden; }     
 .bd-qr svg { display: block; border-radius: 6px; background: #fff; }
 .bd-linkrow { display: flex; gap: 8px; }
 .bd-linkrow .field { flex: 1; width: auto; }
-.bd-sharefile { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 10px; border-top: 1px solid var(--line); color: var(--ink-2); }
+.bd-sharefile { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 10px; border-top: 1px solid var(--sep, var(--line)); color: var(--ink-2); }
 
 /* ---------- by width ---------- */
 @container app (max-width: 1279px) {             /* the layout column opens on demand */
@@ -216,7 +216,7 @@ body.bd-resizing :is(.bd-hov, .bd-pick, .bd-qtools) { visibility: hidden; }     
 .bd-pwin { width: min(560px, 100%); }
 .bd-plist { display: flex; flex-direction: column; gap: 2px; max-height: 60vh; overflow-y: auto; }
 .bd-prow { padding: 6px 4px; border-radius: 6px; }
-.bd-prow:hover { background: var(--hover); }
+.bd-prow:hover { background: var(--row-hover, var(--hover)); }
 .bd-prow .check-label b { font-weight: 600; }
 .bd-pnew { margin-left: 6px; color: var(--ink-2); font-size: .9em; }
 .bd-pneed { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; margin: 0 0 8px 32px; padding: 8px 10px; border-radius: var(--r-input); background: var(--fill); font-size: .9em; }
@@ -232,7 +232,7 @@ body.bd-resizing :is(.bd-hov, .bd-pick, .bd-qtools) { visibility: hidden; }     
 .b-adding .icon { color: var(--ink-2); }
 
 /* a row's preview, beside the contents (as wide as the question drawn) */
-.bd-rowpv { position: fixed; z-index: 35; max-width: calc(100vw - 24px); max-height: 62vh; overflow: hidden; padding: 8px; border: 1px solid var(--line); border-radius: var(--r-panel);
+.bd-rowpv { position: fixed; z-index: 35; max-width: calc(100vw - 24px); max-height: 62vh; overflow: hidden; padding: 8px; border: 1px solid var(--float-line, var(--line)); border-radius: var(--r-panel);
             background: var(--behind-preview, var(--behind)); box-shadow: var(--shadow-pop); pointer-events: none; }
 
 /* a stated result, marked on screen (printed plain) */
