@@ -62,8 +62,7 @@ const PAPER_FORMATS = {
         ["leave", "Handing in", () => "Before leaving the examination room you must give your question and answer booklet to the Invigilator; if you do not, you may lose all the marks for this paper."],
       ],
       answers: [
-        ["fill", "Fill in these boxes", () => `<b>Fill in these boxes and read what is printed below.</b>`],
-        ["fields", "The boxes to fill in", null],               // (the details: drawn by cover.js)
+        ["fields", "The boxes to fill in", () => `<b>Fill in these boxes and read what is printed below.</b>`],   // (the details, drawn by cover.js under these words, which go with them)
         ["total", "Total marks", c => `<b>Total marks — ${c.mcq + c.written}</b>`],
         ["s1", "Section 1", c => c.mcq ? `<b>SECTION 1 — ${c.mcq} marks</b><br>Attempt ALL questions.${c.grid ? `<br>Instructions for completion of Section 1 are given on ${c.how}.` : ""}` : ""],
         ["s2", "Section 2", c => c.written ? `<b>SECTION ${c.mcq ? 2 : 1} — ${c.written} marks</b><br>Attempt ALL questions.` : ""],

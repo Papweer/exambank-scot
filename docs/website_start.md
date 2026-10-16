@@ -192,7 +192,9 @@ the converted dataset. This is where to find what that work needs.
   details' boxes to Details, a cover's paragraphs to its own) and only the open tab's part is worked on there: any
   other lights up whole on hover with a "Click to edit · <tab>" pill over it (not while the pointer is on the open
   part inside it), and a click opens its tab, the light gone (a custom paragraph clicked gets the cursor). With the
-  Answer booklet tab open, the details' block still drags as one of its paragraphs, grabbed anywhere. A detail's box starts at its width and grows with the others in its
+  Answer booklet tab open, the details' block still drags as one of its paragraphs, grabbed anywhere. "Fill in these
+  boxes and read what is printed below." is fixed to the boxes (the format's words for them): printed right above them,
+  moving and going with them, not in the list. A detail's box starts at its width and grows with the others in its
   line to fill it, in proportion to their widths (on the printed cover too); the date of birth and the numbers keep
   their cells. Pop-ups site-wide open above their button where there is more room above. Details and paragraphs are dragged into a new order, on a cover or in
   the list: the dragged one follows the pointer while the rest slide to where they would be if it were let go, on the
