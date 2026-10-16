@@ -124,7 +124,7 @@
 /* the nested boxes: areas, their groups, the subjects as compact pills */
 .cp-boxes { columns: 3 240px; column-gap: 10px; }
 .cp-box { display: inline-block; width: 100%; margin: 0 0 10px; padding: 10px; break-inside: avoid; vertical-align: top; border-radius: var(--r-panel); background: var(--pop-box); }
-.cp-box-h { margin: 2px 3px 10px; font-size: .95em; font-weight: 700; }
+.cp-box .cp-box-h { margin: 0 3px 9px; font-size: .95em; font-weight: 700; }   /* (over .app h3; even with the box's padding above) */
 .cp-sub { padding: 6px 7px 7px; border-radius: var(--r-input); background: var(--picker-group, var(--surface)); }
 .cp-sub + .cp-sub { margin-top: 5px; }
 .cp-sub .cp-sub-h { margin: 0 1px 5px; }
