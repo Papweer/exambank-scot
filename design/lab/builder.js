@@ -247,6 +247,7 @@ function bdPage(pg, k, last, book) {
     if ((pg.kind === "questions" && pg.written) || pg.kind === "extra") a4.insertAdjacentHTML("beforeend", `<div class="bd-margin"><b>MARKS</b><span>DO NOT WRITE IN THIS MARGIN</span></div>`);
   }
   if (pg.kind !== "cover" && pg.kind !== "sheet") a4.appendChild(html(`<div class="bd-pnum">page ${String(n).padStart(2, "0")}</div>`));
+  if (last && pg.kind !== "cover") a4.appendChild(html(`<div class="bd-notice">${esc(bdFormat().notice)}</div>`));   // (the booklet's end says it too)
   const ends = pg.kind === "questions" && pg.blocks.some(b => b.head === "end");
   if (!last && n % 2 && !ends && (pg.kind === "questions" || pg.kind === "grid")) {
     const room = g.bottom - foot, next = pg.kind === "questions" && room > 260;

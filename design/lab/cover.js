@@ -52,7 +52,8 @@ function cvCover(pg, edit = false) {
     <div class="cv-badge">${F.level}</div><div class="cv-mast">${w("mast", true)}</div>
     <div class="cv-title">${w("title")}</div><div class="cv-name"><span>${F.subject}</span>${w("name", true)}</div>
     <div class="cv-when">${w("date")}${w("time")}</div>
-    <div class="cv-body">${body}${CV.words.note ? `<p class="cv-note">${esc(CV.words.note)}</p>` : ""}</div></div>`;
+    <div class="cv-body">${body}${CV.words.note ? `<p class="cv-note">${esc(CV.words.note)}</p>` : ""}</div>
+    <div class="bd-notice">${esc(F.notice)}</div></div>`;
 }
 // A cover's text fits above its foot (770 pt): where more details or a note would run past it, its spacing tightens,
 // its type gets a little smaller, then its boxes shorter (as a typesetter would); past that the editor says it is full

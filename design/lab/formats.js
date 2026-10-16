@@ -42,6 +42,7 @@ const PAPER_FORMATS = {
       answers: { x: 67, top: 74, bottom: 758, right: 499 },
     },
     fields: ["centre", "town", "forename", "surname", "seat", "dob", "scn"],     // (the answer booklet's, as the SQA's)
+    notice: "This is not an official SQA paper.",          // (small, at the foot of each cover and of each booklet's last page)
     end: {
       questions: "[END OF SECTION 1. NOW ATTEMPT THE QUESTIONS IN SECTION 2 OF YOUR QUESTION AND ANSWER BOOKLET]",
       answers: "[END OF QUESTION PAPER]",

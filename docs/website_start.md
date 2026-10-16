@@ -176,7 +176,8 @@ the converted dataset. This is where to find what that work needs.
   where the SQA prints its code, the subject and booklet's name, the date and the time (the time allowed while
   empty); the question paper's directions; the answer booklet's FOR OFFICIAL USE and Mark boxes, the details to fill in
   (the SQA's: centre, town, forename, surname, seat, date of birth, candidate number), total marks, sections and
-  instructions; a cover too full tightens its spacing. Clicking a cover (or Edit the covers under Pages) opens one
+  instructions; a cover too full tightens its spacing. A small "This is not an official SQA paper." sits at the
+  foot of each cover and of each booklet's last page (`notice` in the format). Clicking a cover (or Edit the covers under Pages) opens one
   window with both covers: their words typed where they print, a detail's × to take it away, and a list to add details
   (class, teacher, date, candidate number, one of the teacher's own), leave out the boxes or any paragraph, and write a
   note. Saved with the paper. The lab's Options panel can dock at the bottom. What the designs need from the bank's metadata is in
