@@ -19,7 +19,7 @@
 .bd-clist { display: flex; flex-direction: column; gap: 2px; }
 .bd-crow { position: relative; border-radius: var(--r-input); cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
            transition: transform .16s ease, background-color .12s; }
-.bd-crow:hover { background: var(--surface0); }
+.bd-crow:hover { background: var(--hover-row, var(--surface0)); }
 .bd-crow[data-picked="true"] { background: var(--surface1); }
 .bd-crow[data-inview="true"]::before { content: ""; position: absolute; left: 1px; top: 7px; bottom: 7px; width: 3px; border-radius: 2px; background: var(--accent); }
 .bd-crow:focus-visible { outline-offset: 0; }
@@ -57,7 +57,7 @@ body.bd-dragging, body.bd-dragging * { cursor: grabbing !important; }
 .bd-brow.sub { padding-left: 14px; color: var(--subtext0); font-size: .92em; min-height: 22px; }
 .bd-bunit summary { list-style: none; cursor: pointer; border-radius: 6px; }
 .bd-bunit summary::-webkit-details-marker { display: none; }
-.bd-bunit summary:hover { background: var(--surface0); }
+.bd-bunit summary:hover { background: var(--hover-row, var(--surface0)); }
 .bd-bunit summary .bd-brow > span::after { content: "▸"; color: var(--overlay1); font-size: .8em; }
 .bd-bunit[open] summary .bd-brow > span::after { content: "▾"; }
 .bd .fgroup-title .tag { margin-left: 4px; font-weight: 500; }
@@ -166,12 +166,12 @@ body.bd-resizing :is(.bd-hov, .bd-pick, .bd-qtools) { visibility: hidden; }     
 .bd-expwin { width: min(440px, 100%); }
 .bd-explist { display: flex; flex-direction: column; gap: 2px; }
 .bd-explist .check { padding: 6px 4px; border-radius: 6px; }
-.bd-explist .check:hover { background: var(--surface0); }
+.bd-explist .check:hover { background: var(--hover-row, var(--surface0)); }
 
 /* ---------- keeping and sharing the paper ---------- */
 .bd-pname { display: flex; align-items: center; gap: 6px; max-width: 100%; margin: -4px -6px 0; padding: 4px 6px; border: 0; border-radius: var(--r-input); background: none;
             color: var(--text); font: inherit; text-align: left; cursor: pointer; }
-.bd-pname:hover { background: var(--surface0); }
+.bd-pname:hover { background: var(--hover-row, var(--surface0)); }
 .bd-pname b { min-width: 0; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .bd-pname .icon { flex: none; color: var(--subtext0); }
 .bd-saved, .bd-unsaved { display: flex; align-items: center; gap: 6px; font-size: .9em; }
@@ -216,7 +216,7 @@ body.bd-resizing :is(.bd-hov, .bd-pick, .bd-qtools) { visibility: hidden; }     
 .bd-pwin { width: min(560px, 100%); }
 .bd-plist { display: flex; flex-direction: column; gap: 2px; max-height: 60vh; overflow-y: auto; }
 .bd-prow { padding: 6px 4px; border-radius: 6px; }
-.bd-prow:hover { background: var(--surface0); }
+.bd-prow:hover { background: var(--hover-row, var(--surface0)); }
 .bd-prow .check-label b { font-weight: 600; }
 .bd-pnew { margin-left: 6px; color: var(--subtext0); font-size: .9em; }
 .bd-pneed { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; margin: 0 0 8px 32px; padding: 8px 10px; border-radius: var(--r-input); background: var(--surface0); font-size: .9em; }

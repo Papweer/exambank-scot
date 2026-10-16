@@ -138,7 +138,7 @@ body.b-painting, body.b-painting * { cursor: grabbing !important; }
 .b-table-wrap { overflow-x: auto; border-radius: var(--r-panel); background: var(--mantle); }
 .b-table { min-width: 640px; }
 .b-table td { vertical-align: middle; }
-.b-table tbody tr:hover { background: var(--surface0); }
+.b-table tbody tr:hover { background: var(--hover-row, var(--surface0)); }
 .b-table tr.picked { background: color-mix(in srgb, var(--accent) 10%, transparent); }
 .b-tref a { font-weight: 600; white-space: nowrap; }
 .b-tc { width: 36px; }
@@ -178,7 +178,7 @@ body.b-painting, body.b-painting * { cursor: grabbing !important; }
 @container app (max-width: 1023px) {
   .browse { grid-template-columns: minmax(0, 1fr); }
   .browse .filters { position: fixed; left: 0; right: var(--opts-space, 0px); top: auto; bottom: 0; z-index: 60; max-height: 86dvh; border-radius: var(--r-panel) var(--r-panel) 0 0;
-                     background: var(--base); --surface0: var(--surface0-page); --tab-on: var(--base); box-shadow: 0 0 0 1px var(--surface1), var(--shadow-pop); transform: translateY(105%); transition: transform .2s ease; visibility: hidden; }
+                     background: var(--base); --surface0: var(--surface0-page); --tab-on: var(--base); --hover-btn: var(--surface1); box-shadow: 0 0 0 1px var(--surface1), var(--shadow-pop); transform: translateY(105%); transition: transform .2s ease; visibility: hidden; }
   .browse .filters.open { transform: none; visibility: visible; }
   .browse:has(.filters.open) .b-scrim { display: block; position: fixed; inset: 0 var(--opts-space, 0px) 0 0; z-index: 55; background: var(--scrim); }
   .b-foot { padding: var(--pad); background: var(--base); border-top: 1px solid var(--surface1); }

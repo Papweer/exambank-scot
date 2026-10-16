@@ -146,7 +146,8 @@ the converted dataset. This is where to find what that work needs.
   subject groups; Crust the dimming behind a window; Surface 0 buttons, inputs, chips, filters in use, tags, tabs,
   toasts, outlines of controls, a card's marks, menu items and rows pointed at (in a light scheme Mantle where it sits
   on Base and Base where it sits on Mantle, the user's rule: the page and every Base and Mantle background in
-  `structure.css` set which, and a chosen tab on a track turned Base takes the scheme's Surface 0); Surface 1 lines and edges (windows, menus, floating bars), buttons and
+  `structure.css` set which, a chosen tab on a track turned Base takes the scheme's Surface 0, and what is filled
+  Surface 0 there turns Mantle when pointed at); Surface 1 lines and edges (windows, menus, floating bars), buttons and
   links pointed at, progress steps; Overlay 1 faint text and outlines pointed at; Overlay 2
   the selection (30%); Subtext 0 secondary text; Text text (also a toast's, a chip's, a tag's); the accent the main
   buttons, the current page, what is chosen, focus, badges, the star, with its own text colour. The list is at the top
@@ -159,7 +160,7 @@ the converted dataset. This is where to find what that work needs.
   dark scheme can have Mantle and Surface 0 swapped on every Mantle background but the bar (panels, question cards,
   rows, large previews, the table, notices, the Adding bar, windows, the course picker and its groups, what lies behind
   a question, the builder's columns and page background): those take Surface 0 and what takes Surface 0 in them takes Base (a chosen tab
-  there Surface 0), the rest as it was (a switch on its Colours card and in the editor; the user finds many dark schemes better so, to be built in once
+  there Surface 0; buttons, subjects, rows and plain buttons there turn Mantle when pointed at), the rest as it was (a switch on its Colours card and in the editor; the user finds many dark schemes better so, to be built in once
   chosen); the
   Colours page draws every scheme, to star and choose the site's defaults (still to do). What the designs need from the bank's metadata is in
   `docs/metadata_needed.md`. The pages not yet designed are placeholders.

@@ -6,7 +6,7 @@
 .lb-sechead h2 { font-size: 1.15em; font-weight: 600; }
 .lb-sechead h2 .count { margin-left: 4px; font-weight: 500; }
 .lb-item { position: relative; cursor: pointer; }
-.lb-item.lrow:hover { background: var(--surface0); }
+.lb-item.lrow:hover { background: var(--hover-row, var(--surface0)); }
 .lb-item .tag { margin-left: 6px; font-weight: 500; }
 .lb-topic { display: flex; align-items: center; gap: 6px; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .lb-topic .dot { width: 7px; height: 7px; flex: none; border-radius: 50%; background: var(--unit); }

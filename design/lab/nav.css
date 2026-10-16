@@ -15,7 +15,7 @@
 /* the course */
 .nb-course { display: inline-flex; align-items: center; gap: 6px; min-width: 0; max-width: 300px; height: var(--ctl); padding: 0 8px 0 11px; border: 0;
              border-radius: var(--r-btn); background: var(--surface0); color: var(--text); font-weight: 600; cursor: pointer; }
-.nb-course:hover, .nb-course[aria-expanded="true"] { background: var(--surface1); }
+.nb-course:hover, .nb-course[aria-expanded="true"] { background: var(--hover-btn, var(--surface1)); }
 .nb-course .cname { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .nb-course .chev { --icon: 14px; flex: none; }
 
@@ -36,7 +36,7 @@
 /* the page links: semi-bold grey words on light grey buttons, the current page solid */
 .nb-center { gap: 4px; }
 .nb-center .nb-link { background: var(--surface0); font-weight: 600; }
-.nb-center .nb-link:hover { background: var(--surface1); }
+.nb-center .nb-link:hover { background: var(--hover-btn, var(--surface1)); }
 .nb-center .nb-link[aria-current="page"] { background: var(--accent); color: var(--on-accent); }
 .nb-center .nb-link[aria-current="page"] .badge { background: var(--on-accent); color: var(--accent); }
 
@@ -131,7 +131,7 @@
 .cp-pills { display: flex; flex-wrap: wrap; gap: 4px; }
 .cp-pill { display: inline-flex; align-items: center; gap: 5px; min-height: 26px; padding: 3px 8px; border: 0; border-radius: 7px; background: var(--surface0); color: var(--text);
            font-size: .92em; line-height: 1.25; text-align: left; cursor: pointer; }
-.cp-pill:hover { background: var(--surface1); }
+.cp-pill:hover { background: var(--hover-btn, var(--surface1)); }
 .cp-pill[data-has="true"] { font-weight: 600; }
 .cp-pill[aria-current="true"] { background: var(--accent); color: var(--on-accent); }
 .cp-pill .icon { --icon: 14px; color: var(--overlay1); }
