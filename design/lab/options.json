@@ -1,6 +1,6 @@
 {
  "title": "Colours, round 7",
- "note": "18 light and 18 dark schemes, every one drawn on the Colours page (Colours in the bar at the top). Star the ones you like there and Use one to make it the site's; or pick here. The theme menu (the palette in the navigation bar) says whether the site shows the light scheme, the dark one, or follows the device. Round 7b's picks (cards, behind a question, mode and level cards, pop-ups and the navigation bar) are now in every scheme.",
+ "note": "19 light and 19 dark schemes, every one drawn on the Colours page (Colours in the bar at the top). Star the ones you like there and Use one to make it the site's; or pick here. The theme menu (the palette in the navigation bar) says whether the site shows the light scheme, the dark one, or follows the device. Round 7b's picks (cards, behind a question, mode and level cards, pop-ups and the navigation bar) are now in every scheme.",
  "axes": [
   {
    "id": "light",
@@ -77,6 +77,11 @@
      "desc": "Pastel greys, mauve"
     },
     {
+     "id": "latte-pure",
+     "name": "Catppuccin Latte, pure",
+     "desc": "Only Latte's own colours"
+    },
+    {
      "id": "gruvbox-light",
      "name": "Gruvbox light",
      "desc": "Retro paper, deep teal"
@@ -151,6 +156,11 @@
      "id": "mocha",
      "name": "Catppuccin Mocha",
      "desc": "Soft dark blue-greys, mauve"
+    },
+    {
+     "id": "mocha-pure",
+     "name": "Catppuccin Mocha, pure",
+     "desc": "Only Mocha's own colours"
     },
     {
      "id": "nord",

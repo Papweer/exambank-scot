@@ -136,11 +136,13 @@ the converted dataset. This is where to find what that work needs.
   questions; Done or Esc). Step 2 (decided): finding your questions by a search box with type tabs and unit chips;
   importing by a button or a file dropped anywhere on the page; a question saved without something important (no
   marking for a part, say) carries a badge on its picture. Its saved papers are the builder's; the user's questions are
-  samples until the editor exists. Round 7 is colours (`themes.js`, `themes.css`): 18 light and 18 dark schemes,
+  samples until the editor exists. Round 7 is colours (`themes.js`, `themes.css`): 19 light and 19 dark schemes,
   generic ones and borrowed palettes (Solarized, Catppuccin, Gruvbox, Nord, Rosé Pine, Dracula, Tokyo Night, One Dark),
   to narrow down to the site's defaults. A scheme gives a few colours (page, surface, panels, ink, the accent and its
   text, status and unit colours where it has its own) and `thRule()` works out every token from them, so all schemes
-  set the same tokens. Every scheme meets WCAG AA: body text 4.5:1 or more (7:1 for all but Rosé Pine Dawn, Solarized
+  set the same tokens. A scheme can also give any token outright (`set`): the "pure" Catppuccin Latte and Mocha (the user's
+  request, beside the originals) take every solid colour from their palette, fades and shadows aside; the white question
+  sheets stay white. Every scheme meets WCAG AA: body text 4.5:1 or more (7:1 for all but Rosé Pine Dawn, Solarized
   dark and One Dark), secondary text 4.5:1 on the panels, faint text 3:1, buttons 4.5:1 (the secondary and faint greys
   are mixed to reach those; four borrowed accents moved a shade). The site shows the light scheme chosen or the dark
   one, as the theme menu says (Light, Dark, Match this device); the Colours page draws every scheme as a small piece

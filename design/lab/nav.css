@@ -122,7 +122,7 @@
 
 /* the nested boxes: areas, their groups, the subjects as compact pills */
 .cp-boxes { columns: 3 240px; column-gap: 10px; }
-.cp-box { display: inline-block; width: 100%; margin: 0 0 10px; padding: 10px; break-inside: avoid; vertical-align: top; border-radius: var(--r-panel); background: color-mix(in srgb, var(--surface) 50%, var(--tint)); }
+.cp-box { display: inline-block; width: 100%; margin: 0 0 10px; padding: 10px; break-inside: avoid; vertical-align: top; border-radius: var(--r-panel); background: var(--pop-box); }
 .cp-box-h { margin: 2px 3px 10px; font-size: .95em; font-weight: 700; }
 .cp-sub { padding: 6px 7px 7px; border-radius: var(--r-input); background: var(--surface); }
 .cp-sub + .cp-sub { margin-top: 5px; }

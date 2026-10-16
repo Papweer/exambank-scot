@@ -12,6 +12,7 @@
   color-scheme: light;
   --font: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --page: #ffffff; --surface: #ffffff; --tint: #f2f3f5; --bar: #f2f3f5;   /* (--bar: the navigation bar and pop-ups) */
+  --pop-box: color-mix(in srgb, #ffffff 50%, #f2f3f5); --on-status: #ffffff;   /* (a box in a pop-up; text on ok, bad, warn, focus) */
   --ink: #16181b; --ink-2: #5b616b; --ink-3: #8b919a; --on-ink: #ffffff; --primary: var(--ink); --on-primary: var(--on-ink);
   --line: #e1e4e8; --line-2: #c8ccd2; --focus: #2f6fed;
   --hover: color-mix(in srgb, var(--ink) 6%, transparent); --fill: color-mix(in srgb, var(--ink) 7%, transparent);
@@ -221,8 +222,8 @@ body.sheet-open { overflow: hidden; }
           font-size: 1.1em; font-weight: 600; cursor: pointer; }
 .answer-opt:hover:not(:disabled) { border-color: var(--ink); }
 .answer-opt[aria-checked="true"] { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
-.answer-opt[data-state="right"] { background: var(--ok); border-color: var(--ok); color: #fff; }
-.answer-opt[data-state="wrong"] { background: var(--bad); border-color: var(--bad); color: #fff; }
+.answer-opt[data-state="right"] { background: var(--ok); border-color: var(--ok); color: var(--on-status); }
+.answer-opt[data-state="wrong"] { background: var(--bad); border-color: var(--bad); color: var(--on-status); }
 .answer-opt:disabled:not([data-state="right"], [data-state="wrong"]) { opacity: .45; }
 .result { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: var(--r-input); }
 .result[data-ok="true"] { background: var(--ok-soft); }
@@ -262,7 +263,7 @@ body.sheet-open { overflow: hidden; }
 .dialog-title { font-size: 1.2em; font-weight: 600; }
 .dialog-body p { color: var(--ink-2); }
 .dialog-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
-.dialog .btn.danger { background: var(--bad); border-color: var(--bad); color: #fff; }
+.dialog .btn.danger { background: var(--bad); border-color: var(--bad); color: var(--on-status); }
 .menu { display: flex; flex-direction: column; width: fit-content; min-width: 220px; padding: 6px; background: var(--surface); border: 1px solid var(--line);
         border-radius: var(--r-panel); box-shadow: var(--shadow-pop); }
 .menu button, .menu a { display: flex; align-items: center; gap: 10px; min-height: var(--ctl); padding: 0 10px; border: 0; border-radius: var(--r-input); background: none; color: var(--ink);

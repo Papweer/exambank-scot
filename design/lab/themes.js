@@ -7,16 +7,17 @@
 
 const TH_LIGHT = {                                         // (the defaults a light scheme takes where it gives none)
   ok: "#17803d", bad: "#c53030", warn: "#b26b00", focus: "#2f6fed", units: ["#4a6fd8", "#b04c99", "#c27a1a", "#2a8f66", "#8a9099"],
-  scrim: "rgba(16, 18, 22, .45)", filter: "none", ink: [64, 46], lines: [13, 24],
+  scrim: "rgba(16, 18, 22, .45)", filter: "none", ink: [64, 46], lines: [13, 24], onStatus: "#ffffff",
   shadowPaper: "0 0 0 1px rgba(16, 18, 22, .06), 0 2px 8px rgba(16, 18, 22, .08)", shadowPop: "0 4px 12px rgba(16, 18, 22, .12), 0 16px 40px rgba(16, 18, 22, .16)",
 };
 const TH_DARK = {
   ok: "#5cc98a", bad: "#ff7b72", warn: "#f0b04f", focus: "#6f9bff", units: ["#8aa6ff", "#e690d4", "#eeb064", "#66cfa1", "#a3a8b0"],
-  scrim: "rgba(0, 0, 0, .6)", filter: "brightness(.92)", ink: [68, 48], lines: [14, 24],
+  scrim: "rgba(0, 0, 0, .6)", filter: "brightness(.92)", ink: [68, 48], lines: [14, 24], onStatus: "#ffffff",
   shadowPaper: "0 0 0 1px rgba(255, 255, 255, .06), 0 6px 20px rgba(0, 0, 0, .45)", shadowPop: "0 0 0 1px var(--line), 0 16px 40px rgba(0, 0, 0, .6)",
 };
 // [id, name, note, page, surface, panels, ink, accent, on the accent, {more}]. Every scheme's buttons reach 4.5:1 (the
-// borrowed palettes' accents are taken a shade darker or lighter where theirs fell short).
+// borrowed palettes' accents are taken a shade darker or lighter where theirs fell short). more.set gives any token
+// outright, in place of the one worked out (the "pure" Catppuccin schemes use it to keep to their palette's colours).
 const THEMES = {
   light: [
     ["paper", "Paper", "White, grey panels, black buttons", "#ffffff", "#ffffff", "#f2f3f5", "#16181b", "#16181b", "#ffffff"],
@@ -35,6 +36,11 @@ const THEMES = {
       { ok: "#5f7d00", bad: "#dc322f", warn: "#b58900", units: ["#268bd2", "#d33682", "#cb4b16", "#859900", "#93a1a1"] }],
     ["latte", "Catppuccin Latte", "Pastel greys, mauve", "#eff1f5", "#eff1f5", "#e6e9ef", "#4c4f69", "#8839ef", "#eff1f5",
       { focus: "#1e66f5", ok: "#40a02b", bad: "#d20f39", warn: "#df8e1d", units: ["#1e66f5", "#ea76cb", "#fe640b", "#40a02b", "#8c8fa1"] }],
+    ["latte-pure", "Catppuccin Latte, pure", "Only Latte's own colours", "#eff1f5", "#eff1f5", "#e6e9ef", "#4c4f69", "#8839ef", "#eff1f5",
+      { focus: "#1e66f5", ok: "#40a02b", bad: "#d20f39", warn: "#df8e1d", units: ["#1e66f5", "#ea76cb", "#fe640b", "#40a02b", "#8c8fa1"],
+        scrim: "rgba(76, 79, 105, .45)", shadowPaper: "0 0 0 1px rgba(76, 79, 105, .08), 0 2px 8px rgba(76, 79, 105, .10)",
+        shadowPop: "0 4px 12px rgba(76, 79, 105, .14), 0 16px 40px rgba(76, 79, 105, .18)",
+        set: { bar: "#dce0e8", "pop-box": "#e6e9ef", "ink-2": "#5c5f77", "ink-3": "#7c7f93", line: "#ccd0da", "line-2": "#bcc0cc", desk: "#dce0e8", "on-status": "#eff1f5" } }],
     ["gruvbox-light", "Gruvbox light", "Retro paper, deep teal", "#fbf1c7", "#f9f5d7", "#ebdbb2", "#3c3836", "#076678", "#fbf1c7",
       { ok: "#79740e", bad: "#9d0006", warn: "#b57614", units: ["#076678", "#8f3f71", "#af3a03", "#79740e", "#7c6f64"] }],
     ["nord-light", "Nord light", "Snow storm greys, frost blue", "#eceff4", "#f3f5f8", "#e3e7ee", "#2e3440", "#526d90", "#eceff4",
@@ -56,6 +62,11 @@ const THEMES = {
       { ok: "#859900", bad: "#dc322f", warn: "#b58900", units: ["#268bd2", "#d33682", "#cb4b16", "#859900", "#839496"] }],
     ["mocha", "Catppuccin Mocha", "Soft dark blue-greys, mauve", "#1e1e2e", "#1e1e2e", "#262637", "#cdd6f4", "#cba6f7", "#11111b",
       { focus: "#89b4fa", ok: "#a6e3a1", bad: "#f38ba8", warn: "#f9e2af", units: ["#89b4fa", "#f5c2e7", "#fab387", "#a6e3a1", "#9399b2"] }],
+    ["mocha-pure", "Catppuccin Mocha, pure", "Only Mocha's own colours", "#1e1e2e", "#313244", "#181825", "#cdd6f4", "#cba6f7", "#11111b",
+      { focus: "#89b4fa", ok: "#a6e3a1", bad: "#f38ba8", warn: "#f9e2af", units: ["#89b4fa", "#f5c2e7", "#fab387", "#a6e3a1", "#9399b2"],
+        scrim: "rgba(17, 17, 27, .6)", shadowPaper: "0 0 0 1px rgba(17, 17, 27, .6), 0 6px 20px rgba(17, 17, 27, .55)",
+        shadowPop: "0 0 0 1px var(--line), 0 16px 40px rgba(17, 17, 27, .7)",
+        set: { bar: "#11111b", "pop-box": "#181825", "ink-2": "#a6adc8", "ink-3": "#7f849c", line: "#45475a", "line-2": "#585b70", desk: "#11111b", "on-status": "#11111b" } }],
     ["nord", "Nord", "Polar night greys, frost", "#2e3440", "#323946", "#3b4252", "#eceff4", "#88c0d0", "#2e3440",
       { ok: "#a3be8c", bad: "#bf616a", warn: "#ebcb8b", units: ["#81a1c1", "#b48ead", "#d08770", "#a3be8c", "#7b88a1"] }],
     ["gruvbox-dark", "Gruvbox dark", "Retro warm dark, yellow", "#282828", "#2c2c2c", "#3c3836", "#ebdbb2", "#fabd2f", "#282828",
@@ -93,11 +104,12 @@ function thRule([mode, id, , , page, surface, tint, ink, primary, onPrimary, mor
   --page: ${page}; --surface: ${surface}; --tint: ${tint}; --bar: ${mode === "light" ? tint : mix(20, "#000000", page)};
   --ink: ${ink}; --ink-2: ${mix(ink2, ink, page)}; --ink-3: ${mix(ink3, ink, page)}; --on-ink: ${page}; --primary: ${primary}; --on-primary: ${onPrimary};
   --line: ${mix(d.lines[0], ink, page)}; --line-2: ${mix(d.lines[1], ink, page)}; --focus: ${d.focus};
+  --pop-box: ${mix(50, surface, tint)}; --on-status: ${d.onStatus};
   --hover: color-mix(in srgb, var(--ink) 6%, transparent); --fill: color-mix(in srgb, var(--ink) 7%, transparent); --fill-2: color-mix(in srgb, var(--ink) 12%, transparent);
   --desk: color-mix(in srgb, var(--ink) 6%, var(--page)); --paper: #ffffff; --paper-filter: ${d.filter}; --scrim: ${d.scrim};
   --ok: ${d.ok}; --ok-soft: ${mix(16, d.ok, page)}; --bad: ${d.bad}; --bad-soft: ${mix(16, d.bad, page)}; --warn: ${d.warn};
   --u-odu: ${u1}; --u-pw: ${u2}; --u-elec: ${u3}; --u-skills: ${u4}; --u-off: ${u5};
-  --shadow-paper: ${d.shadowPaper}; --shadow-pop: ${d.shadowPop}; }`;
+  --shadow-paper: ${d.shadowPaper}; --shadow-pop: ${d.shadowPop};${Object.entries(d.set || {}).map(([k, v]) => ` --${k}: ${v};`).join("")} }`;
 }
 document.head.insertAdjacentHTML("beforeend", `<style id="themes">${TH_ALL.map(thRule).join("\n")}</style>`);
 
