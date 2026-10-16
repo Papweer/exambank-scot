@@ -62,7 +62,8 @@
 .cv-whead .dialog-title { margin-right: 8px; }
 .cv-hint { flex: 1; min-width: 0; font-size: .92em; line-height: 1.35; }
 .cv-wbody { flex: 1; min-height: 0; display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 18px; }
-.cv-side { min-height: 0; overflow-y: auto; }
+.cv-side { min-height: 0; overflow-x: hidden; overflow-y: auto; padding-right: 4px; }   /* (room for a focus ring) */
+.cv-opts { margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--surface1); }   /* (the FOR OFFICIAL USE boxes, above the tabs) */
 .cv-tabs { margin-bottom: 12px; }
 .cv-tabs button { padding-inline: 2px; font-size: .92em; }
 .cv-sechead { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }
@@ -76,7 +77,26 @@
 .cv-editlink { display: block; margin: -4px 0 6px 48px; }
 @media (max-width: 640px) { .cv-wbody { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); } .cv-side { max-height: 30vh; } }
 /* dragging: a grip on the list's rows; details and paragraphs on the cover take hold anywhere; where it would go, marked */
-.cv-row { position: relative; display: flex; align-items: center; gap: 2px; border-radius: 6px; }
+.cv-row { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 2px; border-radius: 6px; }
+/* a row's pencil and, open, its words to change (in the page's type), Bold and Italic for a paragraph's, Reset, Done */
+.cv-ed { width: 26px; height: 26px; color: var(--overlay1); --icon: 14px; }
+.cv-ed[aria-pressed="true"] { background: var(--surface1); color: var(--text); }
+.cv-edit { flex: 0 0 100%; box-sizing: border-box; display: flex; flex-direction: column; gap: 6px; margin: 4px 0 10px; padding-left: 20px; }
+.cv-edtext, .cv-edinput { min-width: 0; padding: 7px 10px; border: 1px solid transparent; border-radius: var(--r-input); background: var(--surface0); color: var(--text);
+                          font: 13px/1.45 "sqa-font", sans-serif; outline: none; }
+.cv-edtext { min-height: 3em; }
+.cv-edplain { white-space: pre-wrap; }
+.cv-edplain:empty::before { content: attr(data-ph); color: var(--overlay1); }
+.cv-edtext:focus, .cv-edinput:focus { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); }
+.cv-edbar { display: flex; align-items: center; gap: 4px; }
+.cv-edbar .cv-gap { flex: 1; }
+.cv-fmt { width: var(--ctl-sm); height: var(--ctl-sm); font: 15px/1 Georgia, serif; }
+.cv-ednote { margin: 0; font-size: .85em; }
+/* the boxes' row (Answer booklet): no box to tick; on hover it and the details on the cover light up, its words open Details */
+.cv-nocheck { cursor: pointer; }
+.cv-nocheck .box { visibility: hidden; }
+.cv-row.cv-tolink:hover { background: color-mix(in srgb, var(--accent) 8%, transparent); box-shadow: inset 0 0 0 2px var(--accent); }
+.cv-row.cv-tolink:hover .check-label { color: var(--accent); }
 .cv-row .check { flex: 1; min-width: 0; }
 .cv-grip { display: grid; place-items: center; width: 18px; height: 26px; flex: none; color: var(--overlay1); cursor: grab; touch-action: none; --icon: 14px; }
 .cv-del { width: 26px; height: 26px; --icon: 14px; }
@@ -86,15 +106,15 @@
    it is worked on. The details' block lights up whole; a cover's paragraphs as boxes over them (cvSecBoxes), the
    details' block in among them left out (and the paragraphs not lit while the pointer is on it) */
 .cv-win .cv-cover .cv-secoff, .cv-win .cv-cover .cv-secoff > [data-drag] { cursor: pointer; }
-.cv-fields.cv-secoff:hover::after, .cv-secbox { content: ""; position: absolute; border-radius: calc(4px * var(--cv-unz, 1)); pointer-events: none;
+.cv-fields.cv-secoff:hover::after, .cv-win:has(.cv-tolink:hover) .cv-fields.cv-secoff::after, .cv-secbox { content: ""; position: absolute; border-radius: calc(4px * var(--cv-unz, 1)); pointer-events: none;
                                                 box-shadow: inset 0 0 0 calc(2px * var(--cv-unz, 1)) var(--accent); background-color: color-mix(in srgb, var(--accent) 8%, transparent); }
-.cv-fields.cv-secoff:hover::after { inset: -2.5px calc(-6px * var(--cv-unz, 1)); }   /* (into half the 5 pt between the details and the next paragraph, no further) */
+.cv-fields.cv-secoff:hover::after, .cv-win:has(.cv-tolink:hover) .cv-fields.cv-secoff::after { inset: -2.5px calc(-6px * var(--cv-unz, 1)); }   /* (into half the 5 pt between the details and the next paragraph, no further) */
 .cv-secbox { left: calc(-6px * var(--cv-unz, 1)); right: calc(-6px * var(--cv-unz, 1)); display: none; }
 .cv-body.cv-secoff:hover:not(:has(.cv-tabsec:hover)) > .cv-secbox { display: block; }
 .cv-secchip { position: absolute; left: 50%; top: 50%; z-index: 6; display: none; align-items: center; gap: calc(6px * var(--cv-unz, 1)); padding: calc(7px * var(--cv-unz, 1)) calc(13px * var(--cv-unz, 1));
               border-radius: 99px; background: var(--accent); color: var(--on-accent); box-shadow: var(--shadow-pop); font: 600 calc(13px * var(--cv-unz, 1))/1 var(--font);
               white-space: nowrap; transform: translate(-50%, -50%); pointer-events: none; --icon: calc(15px * var(--cv-unz, 1)); }
-.cv-fields.cv-secoff:hover > .cv-secchip, .cv-secbox > .cv-secchip { display: inline-flex; }
+.cv-fields.cv-secoff:hover > .cv-secchip, .cv-win:has(.cv-tolink:hover) .cv-fields.cv-secoff > .cv-secchip, .cv-secbox > .cv-secchip { display: inline-flex; }
 .cv-fields.cv-secoff .cv-addf, .cv-body.cv-secoff > .cv-owntext > .cv-pgrip { display: none !important; }
 body.cv-dragbody .cv-fields.cv-secoff:hover::after { display: none; }
 body.cv-dragbody :is(.cv-secchip, .cv-secbox) { display: none !important; }

@@ -21,15 +21,19 @@ const CV = {
   own: [],                              // the details of the teacher's own naming, {key, label}
   partOrder: {},                        // a cover's paragraphs in their order (none: the format's), with the teacher's own
   texts: {},                            // the teacher's own paragraphs, key ("text-…") -> its words
+  edits: {},                            // a paragraph's words where they are not the format's, "<booklet>|<part>" -> HTML (bold, italic, line breaks)
+  labels: {},                           // a detail's label where it is not CV_FIELDS'
   open: false,                          // the editor open
   adding: false,                        // its field of the teacher's own being named
   tab: null,                            // the list's tab
+  editing: null,                        // the list's row whose words are being changed: "fields:<detail>" or "<booklet>:<part>"
 };
-const CV_KEPT = ["words", "names", "off", "fieldOrder", "fieldOn", "own", "partOrder", "texts"];
+const CV_KEPT = ["words", "names", "off", "fieldOrder", "fieldOn", "own", "partOrder", "texts", "edits", "labels"];
 const cvSaved = () => JSON.parse(JSON.stringify(Object.fromEntries(CV_KEPT.map(k => [k, CV[k]]))));   // (kept with a paper)
 function cvLoad(saved = {}) {
   Object.assign(CV, { words: { ...CV_WORDS, ...saved.words }, names: { ...saved.names }, off: { ...saved.off }, fieldOrder: saved.fieldOrder || null,
-                      fieldOn: saved.fieldOn || null, own: saved.own || [], partOrder: { ...saved.partOrder }, texts: { ...saved.texts }, open: false });
+                      fieldOn: saved.fieldOn || null, own: saved.own || [], partOrder: { ...saved.partOrder }, texts: { ...saved.texts },
+                      edits: { ...saved.edits }, labels: { ...saved.labels }, open: false, editing: null });
 }
 // Every detail has a place in the order, on or off, so turning one on puts it there (not at the end): by default the
 // format's in their order, each of the others after the one before it in CV_FIELDS
@@ -41,7 +45,7 @@ function cvFieldOrder() {
   return out;
 }
 const cvFieldOn = k => (CV.fieldOn || bdFormat().fields).includes(k);
-const cvFieldOf = key => CV_FIELDS[key] ? { key, ...CV_FIELDS[key] } : { key, w: CV_CUSTOM_W, ...CV.own.find(f => f.key === key) };
+const cvFieldOf = key => CV_FIELDS[key] ? { key, ...CV_FIELDS[key], label: CV.labels[key] ?? CV_FIELDS[key].label } : { key, w: CV_CUSTOM_W, ...CV.own.find(f => f.key === key) };
 const cvFields = () => cvFieldOrder().filter(cvFieldOn).map(cvFieldOf);
 const cvPartOrder = book => CV.partOrder[book] || bdFormat().cover[book].map(p => p[0]);
 const cvOn = (book, part) => !CV.off[`${book}|${part}`];
@@ -62,10 +66,15 @@ function cvField({ key, label, kind, n, w }, edit) {
   if (kind === "digits") return `<div class="cv-fld cv-digits"${drag}>${x}<span class="cv-flabel">${esc(label)}</span>${cells(n)}</div>`;
   return `<div class="cv-fld" style="flex: ${w} 0 ${w}px"${drag}>${x}<span class="cv-flabel">${esc(label)}</span><i class="cv-box"></i></div>`;
 }
+function cvFacts() {                                      // (what a cover's words are made from: the paper's marks, its pages, its layout)
+  const L = BD.L, { mcq, written } = paperItems(), where = bdWhere(BD.pagesNow || []);
+  return { mcq: mcq.length, written: bdMarksOf(written), two: bdTwo(), space: L.space, extra: L.extra, grid: L.space && mcq.length ? where.grid : "", how: where.how,
+           sheets: of => L.data || L.rels ? `Reference may be made to ${[L.data && `the data sheet on ${where.data}`, L.rels && `the relationships sheet on ${where.rels}`].filter(Boolean).join(" and to ")}${of ? ` ${of}` : ""}.` : "" };
+}
+const cvMade = (book, part, c = cvFacts()) => bdFormat().cover[book].find(p => p[0] === part)?.[2]?.(c) || "";    // (a paragraph's words as the format makes them)
+const cvWords = (book, part, c) => CV.edits[`${book}|${part}`] ?? cvMade(book, part, c);                          // (as printed: changed, or as made)
 function cvCover(pg, edit = false) {
-  const book = pg.cover, F = bdFormat(), def = cvDef(book), L = BD.L, { mcq, written } = paperItems(), where = bdWhere(BD.pagesNow || []);
-  const c = { mcq: mcq.length, written: bdMarksOf(written), two: bdTwo(), space: L.space, extra: L.extra, grid: L.space && mcq.length ? where.grid : "", how: where.how,
-              sheets: of => L.data || L.rels ? `Reference may be made to ${[L.data && `the data sheet on ${where.data}`, L.rels && `the relationships sheet on ${where.rels}`].filter(Boolean).join(" and to ")}${of ? ` ${of}` : ""}.` : "" };
+  const book = pg.cover, F = bdFormat(), def = cvDef(book), c = cvFacts();
   const auto = { time: `Time allowed — ${bdDuration(bdTime())}` };   // (printed while no time is given)
   const w = (k, multi = false) => { const v = k === "name" ? CV.names[book] ?? def.name : k === "title" ? BD.title : CV.words[k];
     return `<span class="cv-w${multi ? " cv-multi" : ""}" data-cv="${k}" data-ph="${esc(auto[k] || CV_PH[k])}"${edit ? ` contenteditable="plaintext-only" spellcheck="true"` : ""}>${esc(v || (edit ? "" : auto[k] || ""))}</span>`; };
@@ -73,12 +82,12 @@ function cvCover(pg, edit = false) {
   // In the editor, a part of the cover whose tab is not open: marked (cv-secoff) with "Click to edit" over it
   const sec = (tab, cls) => !edit ? ` class="${cls}"` : ` class="${cls} cv-tabsec${CV.tab === tab ? "" : " cv-secoff"}" data-cvtab="${tab}"`;
   const chip = tab => edit && CV.tab !== tab ? `<span class="cv-secchip">${icon("edit")}Click to edit · ${cvTabName(tab)}</span>` : "";
-  const body = cvPartOrder(book).filter(part => cvOn(book, part)).map(part => {
-    if (part === "fields") return `<div${sec("fields", "cv-fields")} data-zone="fields" data-part="fields"${drag(part)}><div class="cv-fillhead">${F.cover[book].find(p => p[0] === part)[2]?.(c) || ""}</div>${cvFields().map(f => cvField(f, edit)).join("")}${edit ? `<button class="cv-addf" data-act="cv-addmenu" aria-haspopup="true" title="Add a field" aria-label="Add a field">${icon("plus")}</button>` : ""}${chip("fields")}</div>`;
+  const body = cvPartOrder(book).filter(part => part === "fields" ? cvFields().length : cvOn(book, part)).map(part => {   // (the boxes go with their last detail)
+    if (part === "fields") return `<div${sec("fields", "cv-fields")} data-zone="fields" data-part="fields"${drag(part)}><div class="cv-fillhead">${cvWords(book, part, c)}</div>${cvFields().map(f => cvField(f, edit)).join("")}${edit ? `<button class="cv-addf" data-act="cv-addmenu" aria-haspopup="true" title="Add a field" aria-label="Add a field">${icon("plus")}</button>` : ""}${chip("fields")}</div>`;
     if (cvOwnText(part)) return edit                       // (a custom paragraph: typed where it prints, while its tab is open; moved by its grip)
       ? `<p class="cv-owntext" data-part="${part}"${drag(part)}><span class="cv-grip cv-pgrip" title="Drag to move it">${icon("grip")}</span><span class="cv-w cv-multi" data-cv="text:${part}" data-ph="Custom text"${CV.tab === book ? ` contenteditable="plaintext-only" spellcheck="true"` : ""}>${esc(CV.texts[part] || "")}</span></p>`
       : CV.texts[part]?.trim() ? `<p class="cv-owntext" data-part="${part}">${esc(CV.texts[part].trim())}</p>` : "";
-    const h = F.cover[book].find(p => p[0] === part)?.[2]?.(c);
+    const h = cvWords(book, part, c);
     return h ? `<p data-part="${part}"${drag(part)}>${h}</p>` : "";
   }).join("");
   const official = def.answers && cvOn(book, "official");
@@ -129,19 +138,49 @@ function cvRefresh(keep) {                                 // (the covers drawn 
 // ---------- the cover editor: both covers, and the list of what is on them in tabs ----------
 const cvBooks = () => (bdTwo() ? bdFormat().two : bdFormat().one).map(d => d.key);
 const cvEditLink = () => BD.L.cover && paperItems().all.length ? `<button class="bd-link cv-editlink" data-act="cv-open">Edit the covers</button>` : "";
+const cvCheck = (act, v, on, l) => `<label class="check"><input type="checkbox" data-act="${act}" data-v="${esc(v)}" ${on ? "checked" : ""}><span class="box">${icon("check")}</span><span class="check-label">${l}</span></label>`;
 function cvSections() {                                    // (the list's tabs: the details, then each cover's paragraphs)
   const books = cvBooks(), out = [];
-  const check = (act, v, on, l) => `<label class="check"><input type="checkbox" data-act="${act}" data-v="${esc(v)}" ${on ? "checked" : ""}><span class="box">${icon("check")}</span><span class="check-label">${l}</span></label>`;
-  const row = (key, inner, extra = "") => `<div class="cv-row" data-drag="${esc(key)}"><span class="cv-grip" title="Drag to move it">${icon("grip")}</span>${inner}${extra}</div>`;
+  const row = (key, ed, inner, extra = "", cls = "") => `<div class="cv-row${cls}${CV.editing === ed ? " cv-editing" : ""}" data-drag="${esc(key)}"><span class="cv-grip" title="Drag to move it">${icon("grip")}</span>${inner}${
+    iconbtn("edit", "Change its words", `data-act="cv-edit" data-v="${esc(ed)}" aria-pressed="${CV.editing === ed}"`, "cv-ed")}${extra}${CV.editing === ed ? cvEditor(ed) : ""}</div>`;
   const add = (act, v, l) => `<button class="bd-link" data-act="${act}"${v ? ` data-v="${v}"` : ""}>${icon("plus")}${l}</button>`;
   if (books.includes("answers")) out.push({ id: "fields", title: "Details to fill in", short: cvTabName("fields"), add: CV.adding ? "" : add("cv-newfield", "", "Custom"),
-    html: `<div data-zone="fields">${cvFieldOrder().map(k => row(k, check("cv-field", k, cvFieldOn(k), esc(cvFieldOf(k).label)), CV_FIELDS[k] ? "" : iconbtn("trash", "Delete this field", `data-act="cv-delfield" data-v="${esc(k)}"`, "cv-del"))).join("")}</div>
+    html: `<div data-zone="fields">${cvFieldOrder().map(k => row(k, `fields:${k}`, cvCheck("cv-field", k, cvFieldOn(k), esc(cvFieldOf(k).label)),
+      CV_FIELDS[k] ? "" : iconbtn("trash", "Delete this field", `data-act="cv-delfield" data-v="${esc(k)}"`, "cv-del"))).join("")}</div>
       ${CV.adding ? `<label class="field cv-newf"><input data-cvnew placeholder="Its name, then Enter" aria-label="The new field's name"></label>` : ""}` });
   for (const b of books) out.push({ id: b, title: b === "questions" ? "The question paper's cover" : books.length > 1 ? "The answer booklet's cover" : "On the cover",
     short: cvTabName(b), add: add("cv-newtext", b, "Custom text"),
-    html: `${cvDef(b).answers ? check("cv-part", `${b}|official`, cvOn(b, "official"), "FOR OFFICIAL USE and Mark boxes") : ""}<div data-zone="parts:${b}">${cvPartOrder(b).map(p =>
-      row(p, check("cv-part", `${b}|${p}`, cvOn(b, p), esc(cvPartLabel(b, p))), cvOwnText(p) ? iconbtn("trash", "Delete this text", `data-act="cv-deltext" data-v="${esc(`${b}|${p}`)}"`, "cv-del") : "")).join("")}</div>` });
+    html: `<div data-zone="parts:${b}">${cvPartOrder(b).map(p => p === "fields"   // (the boxes: no box to tick, they go with their last detail; its words open Details)
+      ? row(p, `${b}:${p}`, `<span class="check cv-nocheck" data-act="cv-tab" data-v="fields" title="Their details are in the Details tab"><span class="box"></span><span class="check-label">${esc(cvPartLabel(b, p))}</span></span>`, "", " cv-tolink")
+      : row(p, `${b}:${p}`, cvCheck("cv-part", `${b}|${p}`, cvOn(b, p), esc(cvPartLabel(b, p))),
+          cvOwnText(p) ? iconbtn("trash", "Delete this text", `data-act="cv-deltext" data-v="${esc(`${b}|${p}`)}"`, "cv-del") : "")).join("")}</div>` });
   return out;
+}
+// A row's words changed in the list, at a size to read (the covers are small): a paragraph's with bold and italic (once
+// changed, its marks and page numbers no longer follow the paper: said), a detail's label, a custom paragraph's words
+function cvEditor(ed) {
+  const i = ed.indexOf(":"), where = ed.slice(0, i), key = ed.slice(i + 1);
+  const bar = (changed, fmt = false) => `<div class="cv-edbar">${fmt ? `<button class="iconbtn cv-fmt" data-fmt="bold" title="Bold (Ctrl+B)" aria-label="Bold"><b>B</b></button><button class="iconbtn cv-fmt" data-fmt="italic" title="Italic (Ctrl+I)" aria-label="Italic"><i>I</i></button>` : ""}<span class="cv-gap"></span>
+    ${changed == null ? "" : btn("Reset", "undo", { sm: true, kind: "ghost", attrs: `data-act="cv-edreset" data-v="${esc(ed)}"${changed ? "" : " hidden"}` })}${btn("Done", "", { sm: true, attrs: 'data-act="cv-eddone"' })}</div>`;
+  if (where === "fields") return `<div class="cv-edit"><input class="cv-edinput" data-cved="${esc(ed)}" value="${esc(cvFieldOf(key).label)}" aria-label="Its label" spellcheck="true">${bar(CV_FIELDS[key] ? CV.labels[key] != null : null)}</div>`;
+  if (cvOwnText(key)) return `<div class="cv-edit"><div class="cv-edtext cv-edplain" data-cved="${esc(ed)}" contenteditable="plaintext-only" spellcheck="true" data-ph="Custom text">${esc(CV.texts[key] || "")}</div>${bar(null)}</div>`;
+  const made = cvMade(where, key);
+  return `<div class="cv-edit"><div class="cv-edtext" data-cved="${esc(ed)}" contenteditable="true" spellcheck="true">${cvWords(where, key)}</div>${bar(CV.edits[`${where}|${key}`] != null, true)}
+    ${/\d/.test(made) ? `<p class="hint cv-ednote">Once changed, its marks and page numbers no longer follow the paper.</p>` : ""}</div>`;
+}
+function cvClean(node) {                                   // (changed words as HTML: bold, italic and line breaks kept, nothing else)
+  let out = "";
+  for (const n of node.childNodes) {
+    if (n.nodeType === Node.TEXT_NODE) { out += esc(n.textContent); continue; }
+    if (n.nodeType !== Node.ELEMENT_NODE) continue;
+    const inner = cvClean(n), st = n.style || {};
+    if (n.tagName === "BR") out += "<br>";
+    else if (n.tagName === "B" || n.tagName === "STRONG" || st.fontWeight === "bold" || +st.fontWeight >= 600) out += inner && `<b>${inner}</b>`;
+    else if (n.tagName === "I" || n.tagName === "EM" || st.fontStyle === "italic") out += inner && `<i>${inner}</i>`;
+    else if (n.tagName === "DIV" || n.tagName === "P") out += (out && !out.endsWith("<br>") ? "<br>" : "") + inner;
+    else out += inner;
+  }
+  return out.replace(/(<br>)+$/, "");
 }
 function cvOpen() {
   CV.open = true;
@@ -157,9 +196,9 @@ function cvOpen() {
 function cvDraw() {                                        // (the window's covers and list, drawn again after a change)
   const box = $(".cv-covers"), side = $(".cv-side");
   if (!box) return;
-  const secs = cvSections(), sec = secs.find(s => s.id === CV.tab) || secs[0];
+  const secs = cvSections(), sec = secs.find(s => s.id === CV.tab) || secs[0], official = cvBooks().find(b => cvDef(b).answers);
   CV.tab = sec.id;
-  side.innerHTML = `<div class="tabs full cv-tabs" role="tablist">${secs.map(s => `<button role="tab" aria-selected="${s === sec}" data-act="cv-tab" data-v="${s.id}">${s.short}</button>`).join("")}</div>
+  side.innerHTML = `${official ? `<div class="cv-opts">${cvCheck("cv-part", `${official}|official`, cvOn(official, "official"), "FOR OFFICIAL USE and Mark boxes")}</div>` : ""}<div class="tabs full cv-tabs" role="tablist">${secs.map(s => `<button role="tab" aria-selected="${s === sec}" data-act="cv-tab" data-v="${s.id}">${s.short}</button>`).join("")}</div>
     <section class="cv-sec"><h3 class="fgroup-title cv-sechead">${sec.title}${sec.add}</h3>${sec.html}</section>`;
   box.innerHTML = cvBooks().map(b => `<figure class="cv-fig" aria-label="${b === "questions" ? "The question paper" : bdTwo() ? "The question and answer booklet" : "The booklet"}">
     <div class="bd-page cv-ppage${cvDef(b).answers ? " bd-ab" : ""}">${cvCover({ cover: b }, true)}${cvDef(b).answers ? `<i class="bd-crop tl"></i><i class="bd-crop tr"></i><i class="bd-crop bl"></i><i class="bd-crop br"></i>` : ""}</div></figure>`).join("");
@@ -180,7 +219,7 @@ function cvSize() {
 let cvSizer = null;                                        // (watches the covers' space while the window is open)
 function cvClose() {                                       // (the teacher's own paragraphs left empty go)
   for (const [k, v] of Object.entries(CV.texts)) if (!v.trim()) cvDropText(k);
-  Object.assign(CV, { open: false, adding: false });
+  Object.assign(CV, { open: false, adding: false, editing: null });
   cvSizer?.disconnect();
   $(".cv-layer")?.remove();
   bdRedraw();
@@ -304,19 +343,43 @@ document.addEventListener("pointermove", ev => {
 });
 document.addEventListener("pointerup", ev => { if (cvDragging && ev.pointerId === cvDragging.pid) cvDragEnd(true); else if (cvDragging && !cvDragging.on) cvDragging = null; });
 document.addEventListener("pointercancel", () => cvDragEnd(false));
-document.addEventListener("dragstart", ev => { if (cvDragging) ev.preventDefault(); });   // (the browser's own drag of a selection would cancel this one)
+document.addEventListener("dragstart", ev => { if (cvDragging) ev.preventDefault(); });
+document.addEventListener("pointerdown", ev => { if (ev.target.closest?.(".cv-fmt")) ev.preventDefault(); });    // (Bold and Italic keep the words selected)
+document.addEventListener("click", ev => { const b = ev.target.closest?.(".cv-fmt"); if (b) document.execCommand(b.dataset.fmt); });   // (the browser's own drag of a selection would cancel this one)
 let cvSuppress = false;
 document.addEventListener("click", ev => { if (cvSuppress) { cvSuppress = false; if (ev.target.closest(".cv-win")) { ev.preventDefault(); ev.stopPropagation(); } } }, true);
 
 // ---------- typing, ticking, adding and taking away ----------
 document.addEventListener("input", ev => {
   const el = ev.target;
+  if (el.dataset?.cved) {                                  // (a row's words, changed in the list: the covers follow as typed)
+    const ed = el.dataset.cved, i = ed.indexOf(":"), where = ed.slice(0, i), key = ed.slice(i + 1), name = el.closest(".cv-row")?.querySelector(".check-label");
+    let changed = false;
+    if (where === "fields") {
+      const v = el.value.replace(/\s+/g, " ").trim(), own = CV.own.find(f => f.key === key);
+      if (own) { if (v) own.label = v; }
+      else if (v && v !== CV_FIELDS[key].label) { CV.labels[key] = v; changed = true; }
+      else delete CV.labels[key];
+      if (name) name.textContent = cvFieldOf(key).label;
+    } else if (cvOwnText(key)) {
+      CV.texts[key] = el.textContent;
+      if (name) name.textContent = cvPartLabel(where, key);
+    } else {
+      const html = cvClean(el);
+      if (html === cvMade(where, key)) delete CV.edits[`${where}|${key}`]; else { CV.edits[`${where}|${key}`] = html; changed = true; }
+    }
+    const reset = el.closest(".cv-edit")?.querySelector("[data-act='cv-edreset']");
+    if (reset) reset.hidden = !changed;
+    return cvRefresh();
+  }
   if (!el.dataset?.cv || !el.closest(".cv-win")) return;
   const v = el.textContent.replace(/[ \t]+/g, " ").trim(), cover = el.closest(".cv-cover");
   if (el.dataset.cv.startsWith("text:")) {                // (one's own paragraph: its row in the list named after it)
     const key = el.dataset.cv.slice(5);
     CV.texts[key] = el.textContent;
     for (const l of $$(`.cv-win .cv-row[data-drag="${key}"] .check-label`)) l.textContent = cvPartLabel(cover.dataset.cover, key);
+    const ed = $(`.cv-side [data-cved="${cover.dataset.cover}:${key}"]`);
+    if (ed && document.activeElement !== ed) ed.textContent = CV.texts[key];
   } else if (el.dataset.cv === "title") BD.title = v || "Untitled paper";
   else if (el.dataset.cv === "name") CV.names[cover.dataset.cover] = v;
   else CV.words[el.dataset.cv] = v;
@@ -328,6 +391,9 @@ document.addEventListener("keydown", ev => {
     return;
   }
   if (ev.key === "Escape" && cvDragging?.on) { ev.stopPropagation(); return cvDragEnd(false); }
+  if ((ev.key === "Escape" && CV.editing && !$(".pop-layer")) || (ev.key === "Enter" && ev.target.matches?.(".cv-edinput"))) {   // (a row's words: done)
+    ev.preventDefault(); ev.stopPropagation(); CV.editing = null; return cvDraw();
+  }
   if (ev.key === "Escape" && !$(".pop-layer")) { ev.stopPropagation(); return cvClose(); }
   const f = ev.target.closest?.(".cv-win [data-cv]");
   if (f && ev.key === "Enter" && !f.classList.contains("cv-multi")) { ev.preventDefault(); f.blur(); }
@@ -365,7 +431,19 @@ document.addEventListener("click", ev => {
     case "cv-newfield": closePop(); Object.assign(CV, { adding: true, tab: "fields" }); return cvDraw();   // (its name typed in the Details tab)
     case "cv-newtext": return cvNewText(t.dataset.v);
     case "cv-deltext": cvDropText(t.dataset.v.split("|")[1]); cvDraw(); return cvRefresh();
-    case "cv-tab": CV.tab = t.dataset.v; return cvDraw();
+    case "cv-tab": Object.assign(CV, { tab: t.dataset.v, editing: null }); return cvDraw();
+    case "cv-edit": {                                       // (a row's words open, the cursor at their end)
+      CV.editing = CV.editing === t.dataset.v ? null : t.dataset.v;
+      cvDraw();
+      const e = $(".cv-side [data-cved]");
+      if (e?.isContentEditable) { e.focus(); const r = document.createRange(); r.selectNodeContents(e); r.collapse(false); getSelection().removeAllRanges(); getSelection().addRange(r); }
+      else if (e) { e.focus(); e.setSelectionRange(e.value.length, e.value.length); }
+      return;
+    }
+    case "cv-eddone": CV.editing = null; return cvDraw();
+    case "cv-edreset": { const i = t.dataset.v.indexOf(":"), where = t.dataset.v.slice(0, i), key = t.dataset.v.slice(i + 1);
+      if (where === "fields") delete CV.labels[key]; else delete CV.edits[`${where}|${key}`];
+      cvDraw(); return cvRefresh(); }
     case "cv-reset": cvLoad({ words: CV_WORDS }); CV.open = true; cvDraw(); return cvRefresh();
   }
   const cover = ev.target.closest(".bd-page[data-kind='cover']");

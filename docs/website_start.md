@@ -196,7 +196,13 @@ the converted dataset. This is where to find what that work needs.
   paragraphs; the pill on the larger). Each box reaches only half way into the space beside its neighbours. With the
   Answer booklet tab open, the details' block still drags as one of its paragraphs, grabbed anywhere. "Fill in these
   boxes and read what is printed below." is fixed to the boxes (the format's words for them): printed right above them,
-  moving and going with them, not in the list. A detail's box starts at its width and grows with the others in its
+  moving and going with them. In the Answer booklet tab the boxes' row ("The boxes to fill in") has no box to tick
+  (the boxes go with their last detail, taken away in Details); hovering it lights it and the details on the cover up,
+  and its words open Details. The FOR OFFICIAL USE and Mark boxes are a tick of their own above the tabs. Every row has
+  a pencil: its words open under it in the page's type at a size to read (not on the small cover), the covers
+  following as typed: a paragraph's (Bold, Italic, Reset to the exam's; "once changed, its marks and page numbers no
+  longer follow the paper" where it has any), the boxes' row's "Fill in…" line, a detail's label, a custom paragraph's
+  words; Done, Enter (a label) or Escape closes it. "Data & Relationships Sheets" names the sheets' paragraph. A detail's box starts at its width and grows with the others in its
   line to fill it, in proportion to their widths (on the printed cover too); the date of birth and the numbers keep
   their cells. Pop-ups site-wide open above their button where there is more room above. Details and paragraphs are dragged into a new order, on a cover or in
   the list: the dragged one follows the pointer while the rest slide to where they would be if it were let go, on the

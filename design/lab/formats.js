@@ -58,7 +58,7 @@ const PAPER_FORMATS = {
       questions: [
         ["how", "Where Section 1's instructions are", c => c.mcq && c.grid ? `Instructions for the completion of Section 1 are given on ${c.how} of your question and answer booklet.` : ""],
         ["grid", "Where to record the answers", c => c.mcq && c.grid ? `Record your answers on the answer grid on ${c.grid} of your question and answer booklet.` : ""],
-        ["sheets", "The data and relationships sheets", c => c.sheets("of this booklet")],
+        ["sheets", "Data & Relationships Sheets", c => c.sheets("of this booklet")],
         ["leave", "Handing in", () => "Before leaving the examination room you must give your question and answer booklet to the Invigilator; if you do not, you may lose all the marks for this paper."],
       ],
       answers: [
@@ -66,7 +66,7 @@ const PAPER_FORMATS = {
         ["total", "Total marks", c => `<b>Total marks — ${c.mcq + c.written}</b>`],
         ["s1", "Section 1", c => c.mcq ? `<b>SECTION 1 — ${c.mcq} marks</b><br>Attempt ALL questions.${c.grid ? `<br>Instructions for completion of Section 1 are given on ${c.how}.` : ""}` : ""],
         ["s2", "Section 2", c => c.written ? `<b>SECTION ${c.mcq ? 2 : 1} — ${c.written} marks</b><br>Attempt ALL questions.` : ""],
-        ["sheets", "The data and relationships sheets", c => c.sheets(c.two ? "of the question paper" : "")],
+        ["sheets", "Data & Relationships Sheets", c => c.sheets(c.two ? "of the question paper" : "")],
         ["write", "Where to write", c => c.space ? `Write your answers clearly in the spaces provided in this booklet.${c.extra ? " Additional space for answers and rough work is provided at the end of this booklet. If you use this space you must clearly identify the question number you are attempting." : ""} Any rough work must be written in this booklet. Score through your rough work when you have written your final copy.` : "Write your answers clearly on separate paper, giving the question and part number beside each answer."],
         ["ink", "Blue or black ink", () => "Use <b>blue</b> or <b>black</b> ink."],
         ["leave", "Handing in", () => "Before leaving the examination room you must give this booklet to the Invigilator; if you do not, you may lose all the marks for this paper."],
