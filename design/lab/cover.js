@@ -23,17 +23,18 @@ const CV = {
   texts: {},                            // the teacher's own paragraphs, key ("text-…") -> its words
   edits: {},                            // a paragraph's words where they are not the format's, "<booklet>|<part>" -> HTML (bold, italic, line breaks)
   labels: {},                           // a detail's label where it is not CV_FIELDS'
+  widths: {},                           // a detail's box's least width (pt) where it is not CV_FIELDS' (or a custom one's CV_CUSTOM_W)
   open: false,                          // the editor open
   adding: false,                        // its field of the teacher's own being named
   tab: null,                            // the list's tab
   editing: null,                        // the list's row whose words are being changed: "fields:<detail>" or "<booklet>:<part>"
 };
-const CV_KEPT = ["words", "names", "off", "fieldOrder", "fieldOn", "own", "partOrder", "texts", "edits", "labels"];
+const CV_KEPT = ["words", "names", "off", "fieldOrder", "fieldOn", "own", "partOrder", "texts", "edits", "labels", "widths"];
 const cvSaved = () => JSON.parse(JSON.stringify(Object.fromEntries(CV_KEPT.map(k => [k, CV[k]]))));   // (kept with a paper)
 function cvLoad(saved = {}) {
   Object.assign(CV, { words: { ...CV_WORDS, ...saved.words }, names: { ...saved.names }, off: { ...saved.off }, fieldOrder: saved.fieldOrder || null,
                       fieldOn: saved.fieldOn || null, own: saved.own || [], partOrder: { ...saved.partOrder }, texts: { ...saved.texts },
-                      edits: { ...saved.edits }, labels: { ...saved.labels }, open: false, editing: null });
+                      edits: { ...saved.edits }, labels: { ...saved.labels }, widths: { ...saved.widths }, open: false, editing: null });
 }
 // Every detail has a place in the order, on or off, so turning one on puts it there (not at the end): by default the
 // format's in their order, each of the others after the one before it in CV_FIELDS
@@ -45,7 +46,10 @@ function cvFieldOrder() {
   return out;
 }
 const cvFieldOn = k => (CV.fieldOn || bdFormat().fields).includes(k);
-const cvFieldOf = key => CV_FIELDS[key] ? { key, ...CV_FIELDS[key], label: CV.labels[key] ?? CV_FIELDS[key].label } : { key, w: CV_CUSTOM_W, ...CV.own.find(f => f.key === key) };
+const cvFieldOf = key => CV_FIELDS[key] ? { key, ...CV_FIELDS[key], label: CV.labels[key] ?? CV_FIELDS[key].label, w: CV.widths[key] ?? CV_FIELDS[key].w }
+  : { key, ...CV.own.find(f => f.key === key), w: CV.widths[key] ?? CV_CUSTOM_W };
+const CV_MM = 25.4 / 72;                                    // (mm to a pt: a box's least width is set in mm, as on paper)
+const cvFieldChanged = key => CV.widths[key] != null || (!!CV_FIELDS[key] && CV.labels[key] != null);
 const cvFields = () => cvFieldOrder().filter(cvFieldOn).map(cvFieldOf);
 const cvPartOrder = book => CV.partOrder[book] || bdFormat().cover[book].map(p => p[0]);
 const cvOn = (book, part) => !CV.off[`${book}|${part}`];
@@ -162,7 +166,12 @@ function cvEditor(ed) {
   const i = ed.indexOf(":"), where = ed.slice(0, i), key = ed.slice(i + 1);
   const bar = (changed, fmt = false) => `<div class="cv-edbar">${fmt ? `<button class="iconbtn cv-fmt" data-fmt="bold" title="Bold (Ctrl+B)" aria-label="Bold"><b>B</b></button><button class="iconbtn cv-fmt" data-fmt="italic" title="Italic (Ctrl+I)" aria-label="Italic"><i>I</i></button>` : ""}<span class="cv-gap"></span>
     ${changed == null ? "" : btn("Reset", "undo", { sm: true, kind: "ghost", attrs: `data-act="cv-edreset" data-v="${esc(ed)}"${changed ? "" : " hidden"}` })}${btn("Done", "", { sm: true, attrs: 'data-act="cv-eddone"' })}</div>`;
-  if (where === "fields") return `<div class="cv-edit"><input class="cv-edinput" data-cved="${esc(ed)}" value="${esc(cvFieldOf(key).label)}" aria-label="Its label" spellcheck="true">${bar(CV_FIELDS[key] ? CV.labels[key] != null : null)}</div>`;
+  if (where === "fields") {                                 // (a detail: its label and, a box to write in, its least width; it grows to fill its line)
+    const f = cvFieldOf(key), mm = Math.round(f.w * CV_MM);
+    return `<div class="cv-edit"><input class="cv-edinput" data-cved="${esc(ed)}" value="${esc(f.label)}" aria-label="Its label" spellcheck="true">
+      ${f.kind ? "" : `<label class="cv-edwidth"><span>Min width</span><input type="range" data-cvw="${esc(key)}" min="15" max="${Math.floor(476 * CV_MM)}" step="1" value="${mm}" aria-label="Its box's least width, in mm"><output>${mm} mm</output></label>`}
+      ${bar(cvFieldChanged(key))}</div>`;
+  }
   if (cvOwnText(key)) return `<div class="cv-edit"><div class="cv-edtext cv-edplain" data-cved="${esc(ed)}" contenteditable="plaintext-only" spellcheck="true" data-ph="Custom text">${esc(CV.texts[key] || "")}</div>${bar(null)}</div>`;
   const made = cvMade(where, key);
   return `<div class="cv-edit"><div class="cv-edtext" data-cved="${esc(ed)}" contenteditable="true" spellcheck="true">${cvWords(where, key)}</div>${bar(CV.edits[`${where}|${key}`] != null, true)}
@@ -352,15 +361,24 @@ document.addEventListener("click", ev => { if (cvSuppress) { cvSuppress = false;
 // ---------- typing, ticking, adding and taking away ----------
 document.addEventListener("input", ev => {
   const el = ev.target;
+  if (el.dataset?.cvw) {                                   // (a box's least width, in mm: the covers follow as it moves)
+    const key = el.dataset.cvw, pt = Math.round(+el.value / CV_MM * 10) / 10, made = CV_FIELDS[key]?.w ?? CV_CUSTOM_W;
+    if (Math.round(made * CV_MM) === +el.value) delete CV.widths[key]; else CV.widths[key] = pt;
+    el.nextElementSibling.textContent = `${el.value} mm`;
+    const reset = el.closest(".cv-edit").querySelector("[data-act='cv-edreset']");
+    if (reset) reset.hidden = !cvFieldChanged(key);
+    return cvRefresh();
+  }
   if (el.dataset?.cved) {                                  // (a row's words, changed in the list: the covers follow as typed)
     const ed = el.dataset.cved, i = ed.indexOf(":"), where = ed.slice(0, i), key = ed.slice(i + 1), name = el.closest(".cv-row")?.querySelector(".check-label");
     let changed = false;
     if (where === "fields") {
       const v = el.value.replace(/\s+/g, " ").trim(), own = CV.own.find(f => f.key === key);
       if (own) { if (v) own.label = v; }
-      else if (v && v !== CV_FIELDS[key].label) { CV.labels[key] = v; changed = true; }
+      else if (v && v !== CV_FIELDS[key].label) CV.labels[key] = v;
       else delete CV.labels[key];
       if (name) name.textContent = cvFieldOf(key).label;
+      changed = cvFieldChanged(key);
     } else if (cvOwnText(key)) {
       CV.texts[key] = el.textContent;
       if (name) name.textContent = cvPartLabel(where, key);
@@ -442,7 +460,7 @@ document.addEventListener("click", ev => {
     }
     case "cv-eddone": CV.editing = null; return cvDraw();
     case "cv-edreset": { const i = t.dataset.v.indexOf(":"), where = t.dataset.v.slice(0, i), key = t.dataset.v.slice(i + 1);
-      if (where === "fields") delete CV.labels[key]; else delete CV.edits[`${where}|${key}`];
+      if (where === "fields") { delete CV.labels[key]; delete CV.widths[key]; } else delete CV.edits[`${where}|${key}`];
       cvDraw(); return cvRefresh(); }
     case "cv-reset": cvLoad({ words: CV_WORDS }); CV.open = true; cvDraw(); return cvRefresh();
   }

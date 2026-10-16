@@ -201,8 +201,10 @@ the converted dataset. This is where to find what that work needs.
   and its words open Details. The FOR OFFICIAL USE and Mark boxes are a tick of their own above the tabs. Every row has
   a pencil: its words open under it in the page's type at a size to read (not on the small cover), the covers
   following as typed: a paragraph's (Bold, Italic, Reset to the exam's; "once changed, its marks and page numbers no
-  longer follow the paper" where it has any), the boxes' row's "Fill in…" line, a detail's label, a custom paragraph's
-  words; Done, Enter (a label) or Escape closes it. "Data & Relationships Sheets" names the sheets' paragraph. A detail's box starts at its width and grows with the others in its
+  longer follow the paper" where it has any), the boxes' row's "Fill in…" line, a detail's label (and, for a box to
+  write in, its min width: a slider in mm, 15 to a full line, the box still growing to fill its line; the date of birth
+  and the numbers keep their cells), a custom paragraph's words; Reset shows once something is changed; Done, Enter (a
+  label) or Escape closes it. "Data & Relationships Sheets" names the sheets' paragraph. A detail's box starts at its width and grows with the others in its
   line to fill it, in proportion to their widths (on the printed cover too); the date of birth and the numbers keep
   their cells. Pop-ups site-wide open above their button where there is more room above. Details and paragraphs are dragged into a new order, on a cover or in
   the list: the dragged one follows the pointer while the rest slide to where they would be if it were let go, on the

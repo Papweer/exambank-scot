@@ -81,15 +81,19 @@
 /* a row's pencil and, open, its words to change (in the page's type), Bold and Italic for a paragraph's, Reset, Done */
 .cv-ed { width: 26px; height: 26px; color: var(--overlay1); --icon: 14px; }
 .cv-ed[aria-pressed="true"] { background: var(--surface1); color: var(--text); }
-.cv-edit { flex: 0 0 100%; box-sizing: border-box; display: flex; flex-direction: column; gap: 6px; margin: 4px 0 10px; padding-left: 20px; }
-.cv-edtext, .cv-edinput { min-width: 0; padding: 7px 10px; border: 1px solid transparent; border-radius: var(--r-input); background: var(--surface0); color: var(--text);
+.cv-edit { flex: 0 0 100%; min-width: 0; box-sizing: border-box; display: flex; flex-direction: column; gap: 6px; margin: 4px 0 10px; padding-left: 20px; }
+.cv-edtext, .cv-edinput { min-width: 0; width: 100%; box-sizing: border-box; padding: 7px 10px; border: 1px solid transparent; border-radius: var(--r-input); background: var(--surface0); color: var(--text);
                           font: 13px/1.45 "sqa-font", sans-serif; outline: none; }
 .cv-edtext { min-height: 3em; }
 .cv-edplain { white-space: pre-wrap; }
 .cv-edplain:empty::before { content: attr(data-ph); color: var(--overlay1); }
 .cv-edtext:focus, .cv-edinput:focus { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); }
 .cv-edbar { display: flex; align-items: center; gap: 4px; }
+.cv-edwidth { display: flex; align-items: center; gap: 8px; font-size: .92em; color: var(--subtext1); }
+.cv-edwidth input { flex: 1; min-width: 0; accent-color: var(--accent); }
+.cv-edwidth output { min-width: 4.2em; text-align: right; font-variant-numeric: tabular-nums; color: var(--text); }
 .cv-edbar .cv-gap { flex: 1; }
+.cv-edbar .btn[hidden] { display: none; }                  /* (Reset, until something is changed) */
 .cv-fmt { width: var(--ctl-sm); height: var(--ctl-sm); font: 15px/1 Georgia, serif; }
 .cv-ednote { margin: 0; font-size: .85em; }
 /* the boxes' row (Answer booklet): no box to tick; on hover it and the details on the cover light up, its words open Details */
