@@ -76,3 +76,5 @@
 .te-field input[type="color"] { width: 44px; height: 26px; padding: 0; border: 1px solid #3a3c44; border-radius: 5px; background: none; cursor: pointer; }
 .te-field input[type="range"] { flex: 1; accent-color: #f2f2f4; }
 .te-field output { width: 38px; text-align: right; color: #d9dade; font-variant-numeric: tabular-nums; }
+.te-donebtn { width: 100%; margin-top: 10px; }
+.te-row.done .te-label b { color: #c4c6cc; font-weight: 500; }          /* (been through: quieter when shown) */

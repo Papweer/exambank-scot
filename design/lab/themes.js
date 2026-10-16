@@ -339,13 +339,17 @@ const TE_ROLES = [                                         // [token, name, what
   ["Units", [["u-odu", "Our Dynamic Universe", ""], ["u-pw", "Particles and Waves", ""], ["u-elec", "Electricity", ""], ["u-skills", "Skills", ""], ["u-off", "Off-spec", ""]]],
   ["Other", [["focus", "Focus outline", "Round whatever the keyboard is on"], ["selection", "Selected text", ""], ["caret", "Text cursor", ""], ["scrim", "Dimming behind a window", ""]]],
 ];
+// The parts the user has been through (in the colours they pasted, 2026-10-16): hidden in the editor until asked for.
+const TE_DONE = new Set(`page pane card behind surface fill fill-2 hover primary pill line line-2 bar nav-course nav-link nav-on pop picker pop-box picker-group picker-pill subject-on level-card level-on pane-browse pane-filters card-browse card-pic card-line card-badge row big behind-big table behind-window adding behind-page lb-card lb-pic lb-line
+  pane-practice mode-card mode-on behind-practice behind-marking behind-sheets answer pane-builder desk behind-preview window btn btn-primary input tabs tab-on tickbox chip-on notice toast ink ink-2 ink-3 on-primary on-pill on-status on-ink ok bad warn u-odu u-pw u-elec u-skills u-off focus selection caret scrim`.split(/\s+/));
 const TE_BY = Object.fromEntries(TE_ROLES.flatMap(([g, rs]) => rs.map(r => [r[0], [...r.slice(0, 3), r[3], g]])));
 const teAs = tok => {                                       // (what an unset role follows: a role, nothing, or a fixed colour)
   if (tok === "clear") return "nothing (see-through)";
   if (tok[0] === "#") return tok === "#ffffff" ? "white" : tok;
   const [, l, , , g] = TE_BY[tok]; return g.startsWith("Shared") || g === l ? l : `${l} (${g})`;
 };
-const TE = { edits: (() => { try { return JSON.parse(localStorage.getItem(`${STORE}-edits`) || "{}"); } catch { return {}; } })(), open: null, shut: new Set() };
+const TE = { edits: (() => { try { return JSON.parse(localStorage.getItem(`${STORE}-edits`) || "{}"); } catch { return {}; } })(), open: null, shut: new Set(),
+             showDone: (() => { try { return localStorage.getItem(`${STORE}-showdone`) === "1"; } catch { return false; } })() };
 document.head.insertAdjacentHTML("beforeend", `<style id="theme-edits"></style>`);
 const teCss = (id, { c, a = 100 }) => ctpColour(ctpFlavour(id), [c, a]);
 function teApply() {                                       // (over the scheme's rule, on the page and its previews)
@@ -387,7 +391,7 @@ function teSwatches(id) {                                  // (Catppuccin: its p
 }
 function teRow(id, [tok, label, hint]) {
   const v = teNow(id, tok), open = TE.open === tok;
-  return `<div class="te-row${v?.edited ? " edited" : ""}">
+  return `<div class="te-row${v?.edited ? " edited" : ""}${TE_DONE.has(tok) ? " done" : ""}">
     <button class="te-cur" data-act="te-open" data-v="${tok}" aria-expanded="${open}"><i class="te-sw" style="--c:${v ? teCss(id, v) : "transparent"}"></i>
       <span class="te-label"><b>${label}</b>${hint ? `<small>${hint}</small>` : ""}</span><em>${v ? teName(id, v) : "The system's"}${v?.from ? `<small>as ${teAs(v.from)}</small>` : ""}</em></button>
     <button class="te-ic" data-act="te-show" data-v="${tok}" title="Show where it is" aria-label="Show where: ${label}">${icon("eye")}</button>
@@ -412,7 +416,9 @@ function teFill() {
       ${n ? `<button class="te-btn" data-act="te-reset-all">Undo all ${n}</button>` : ""}
       ${other && n ? `<button class="te-btn" data-act="te-same" data-v="${other}">Same in ${thOf(other)[2].split(",")[0]}</button>` : ""}</div>
     <textarea id="te-text" readonly rows="4" hidden aria-label="Your colours"></textarea>
-    ${TE_ROLES.map(([g, rs]) => `<details class="te-group" data-g="${esc(g)}" ${TE.shut.has(g) ? "" : "open"}><summary>${g}</summary>${rs.map(r => teRow(id, r)).join("")}</details>`).join("")}`;
+    <button class="te-btn te-donebtn" data-act="te-done" aria-pressed="${TE.showDone}">${TE.showDone ? `Hide the ${TE_DONE.size} parts you have been through` : `Show the ${TE_DONE.size} parts you have been through`}</button>
+    ${TE_ROLES.map(([g, rs]) => [g, TE.showDone ? rs : rs.filter(r => !TE_DONE.has(r[0]))]).filter(([, rs]) => rs.length).map(([g, rs]) =>
+      `<details class="te-group" data-g="${esc(g)}" ${TE.shut.has(g) ? "" : "open"}><summary>${g}</summary>${rs.map(r => teRow(id, r)).join("")}</details>`).join("")}`;
 }
 let teShowing = null;
 function teShow(tok) {                                     // (the part in a loud pink for a moment)
@@ -433,6 +439,7 @@ document.addEventListener("click", ev => {
     case "te-reset-all": delete TE.edits[id]; teApply(); return teFill();
     case "te-same": TE.edits[tok] = { ...TE.edits[id] }; teApply(); return toast(`${thOf(tok)[2]} now has these colours too`);
     case "te-show": return teShow(tok);
+    case "te-done": TE.showDone = !TE.showDone; try { localStorage.setItem(`${STORE}-showdone`, TE.showDone ? "1" : "0"); } catch {} return teFill();
     case "te-copy": {
       const lines = TE_ROLES.map(([g, rs]) => `${g} — ${rs.map(([k, l]) => { const v = teNow(id, k);
         return `${l}: ${v ? teName(id, v) : "the system's"}${v?.edited ? " (changed)" : v?.from ? ` (as ${teAs(v.from)})` : ""}`; }).join("; ")}`);
