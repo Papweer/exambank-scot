@@ -337,7 +337,7 @@ function bdSetPart(id, part, on) {
 function bdScheme(id, { header = true, rows = null, num = true } = {}) {
   const q = Q[id];
   addMaths(q.maths);
-  return renderScheme(q, { num: num ? `${bdNumbers()[id]}.` : "", header, labels: bdLabels(id),
+  return renderScheme(withScheme(q), { fill: true, num: num ? `${bdNumbers()[id]}.` : "", header, labels: bdLabels(id),
                            keep: k => (k === "q" || bdKeeps(id, k)) && (!rows || rows.includes(k)) });
 }
 function bdSchemeRows(id) {                                // its rows in order, each with its height (to split it between pages)
@@ -346,54 +346,65 @@ function bdSchemeRows(id) {                                // its rows in order,
     .sort((a, b) => rank(a) - rank(b) || (a < b ? -1 : 1))
     .map(k => ({ k, h: parseFloat(bdScheme(id, { header: false, rows: [k] })?.style.height || 0) }));
 }
-const BD_MCH = 24;                                          // the answers table's header, pt
-const bdMcTableH = ids => BD_MCH + ids.length * 18;
+const BD_MCH = 22.2, BD_MCR = 23.1;                         // Section 1's answers table: its header and its rows, pt (the SQA's)
+const bdMcTableH = ids => BD_MCH + ids.length * BD_MCR;
 function bdMcTable(ids) {                                  // Section 1's answers in one table, as the marking instructions give them
   const el = document.createElement("div");
   el.className = "bd-mstable";
-  el.innerHTML = `<table><tr><th>Question</th><th>Answer</th><th>Max mark</th></tr>${ids.map(id => `<tr><td>${bdNumbers()[id]}</td><td>${esc(BY_ID[id].answer || "–")}</td><td>1</td></tr>`).join("")}</table>`;
+  el.innerHTML = `<table><tr><th>Question</th><th>Answer</th><th>Mark</th></tr>${ids.map(id => `<tr><td>${bdNumbers()[id]}.</td><td>${esc(BY_ID[id].answer || "–")}</td><td>1</td></tr>`).join("")}</table>`;
   return el;
 }
-// the marking instructions as pages of their own, as they will print: Section 1's answers in one table, then each
-// written question's rows under a header, split between pages only between rows
-const BD_MSM = 30;                                          // their margins, pt
+// The marking instructions as the SQA prints them (measured from the 2025 National 5 instructions): a cover; "Marking
+// instructions for each question" and Section 1's answers in one table; then Section 2, each question starting a page
+// under the table's header (repeated over a question carried to the next page), split between pages only between rows
+const BD_MSX = { head: 42.6, mcq: 43.9, scheme: 40.2 }, BD_MSTOP = 42.6, BD_MSBOTTOM = PAGE.h - 60;   // where they sit, pt
 function bdSchemePages() {
-  const { mcq, written } = paperItems(), TOP = BD_MSM + 6, BOTTOM = PAGE.h - BD_MSM - 24, pages = [];
+  const { mcq, written } = paperItems(), F = bdFormat(), pages = [{ cover: true, items: [] }];
   let page = null, y = 0;
-  const newPage = () => { page = { items: [] }; pages.push(page); y = TOP; };
-  const put = (el, h, item = null, first = false) => {
-    if (!page || (y + h > BOTTOM && y > TOP)) newPage();
-    page.items.push({ el, y, h, item, first });
-    y += h + 10;
+  const newPage = () => { page = { items: [] }; pages.push(page); y = BD_MSTOP; };
+  const put = (el, h, x, item = null, first = false, gap = 10) => {
+    if (!page || (y + h > BD_MSBOTTOM && y > BD_MSTOP)) newPage();
+    page.items.push({ el, x, y, h, item, first });
+    y += h + gap;
   };
+  const heading = (text, gap) => put(html(`<div class="bd-mshead">${text}</div>`).firstChild, 14, BD_MSX.head, null, false, gap);
   newPage();
-  put(html(`<div class="bd-mstitle"><b>Marking instructions</b><span>${esc(BD.title)}</span></div>`).firstChild, 44);
-  if (mcq.length) put(bdMcTable(mcq), bdMcTableH(mcq));
-  for (const id of written) {
+  heading("Marking instructions for each question", 14);
+  if (mcq.length) { heading("Section 1", 13); put(bdMcTable(mcq), bdMcTableH(mcq), BD_MSX.mcq); }
+  written.forEach((id, q) => {
+    if (q > 0 || mcq.length) newPage();
+    if (q === 0) heading(`Section ${mcq.length ? 2 : 1}`, 12);
     const rows = bdSchemeRows(id);
     let i = 0;
     while (i < rows.length) {
-      let n = 0, h = 34;                                    // (the header, over every question and each part of one)
-      while (i + n < rows.length && (n === 0 || y + h + rows[i + n].h <= BOTTOM)) { h += rows[i + n].h; n++; }
-      if (y + h > BOTTOM && y > TOP) { newPage(); continue; }    // (not even its first row fits: the next page)
+      let n = 0, h = 34;                                    // (the header over the rows on this page)
+      while (i + n < rows.length && (n === 0 || y + h + rows[i + n].h <= BD_MSBOTTOM)) { h += rows[i + n].h; n++; }
+      if (y + h > BD_MSBOTTOM && y > BD_MSTOP) { newPage(); continue; }    // (not even its first row fits: the next page)
       const el = bdScheme(id, { rows: rows.slice(i, i + n).map(r => r.k), num: i === 0 });
-      if (el) put(el, parseFloat(el.style.height), id, i === 0);
+      if (el) put(el, parseFloat(el.style.height), BD_MSX.scheme, id, i === 0);
       i += n;
     }
-  }
+  });
+  const last = pages.length - 1;
   return pages.map((pg, k) => {
     const a4 = document.createElement("div");
     a4.className = "bd-page bd-mspage";
+    if (pg.cover) {
+      const lines = F.msCover({ title: BD.title, levelName: F.levelName, subject: F.subject });
+      a4.innerHTML = `<div class="bd-mscover"><div class="cv-badge">${F.level}</div><div class="bd-msmast">${esc(CV.words.mast)}</div>
+        <div class="bd-mslines">${lines.map(l => `<b>${esc(l)}</b>`).join("")}</div><p class="bd-msnote">${esc(F.msNote)}</p></div>`;
+    }
     for (const it of pg.items) {
       const wrap = document.createElement("div");
       wrap.className = "bd-msblock";
       if (it.item) wrap.dataset.item = it.item;
       if (it.first) wrap.dataset.first = "";
-      Object.assign(wrap.style, { left: `${BD_MSM}px`, top: `${it.y}px` });
+      Object.assign(wrap.style, { left: `${it.x}px`, top: `${it.y}px` });
       wrap.appendChild(it.el);
       a4.appendChild(wrap);
     }
-    a4.appendChild(html(`<div class="bd-pnum">page ${String(k + 1).padStart(2, "0")}</div>`));
+    if (!pg.cover) a4.appendChild(html(`<div class="bd-pnum">page ${String(k + 1).padStart(2, "0")}</div>`));
+    if (pg.cover || k === last) a4.appendChild(html(`<div class="bd-notice">${esc(F.notice)}</div>`));
     return a4;
   });
 }

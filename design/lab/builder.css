@@ -136,13 +136,20 @@ body.bd-resizing :is(.bd-hov, .bd-pick, .bd-qtools) { visibility: hidden; }     
 
 /* ---------- the marking instructions, in place of the pages ---------- */
 .btn.bd-msbtn[aria-pressed="true"] { background: var(--surface1); color: var(--text); }
-.bd-mstable { background: #fff; color: #000; font: 11px/1 "sqa-font", sans-serif; }
-.bd-mstable table { border-collapse: collapse; }
-.bd-mstable :is(th, td) { height: 18px; padding: 0 14px; border: .5px solid #000; text-align: center; }
-.bd-mstable th { height: 24px; background: #d9d9d9; font-weight: bold; }
 .bd-mspage .bd-msblock { position: absolute; }
-.bd-mstitle { display: flex; flex-direction: column; gap: 6px; font: 12px/1.2 "sqa-font", sans-serif; }
-.bd-mstitle b { font-size: 17px; }
+/* the marking instructions as the SQA prints them (pt) */
+.bd-mshead { font-size: 11px; font-weight: bold; line-height: 14px; }
+.bd-mstable { background: #fff; color: #000; font-size: 11px; line-height: 1; }
+.bd-mstable table { border-collapse: collapse; }
+.bd-mstable :is(th, td) { width: 77.5px; height: 23.1px; padding: 0; border: .5px solid #000; text-align: center; box-sizing: border-box; }
+.bd-mstable th { height: 22.2px; background: #d9d9d9; font-weight: bold; }
+.bd-mstable td:is(:first-child, :last-child) { font-weight: bold; }
+.bd-mscover { position: absolute; inset: 0; font-size: 11px; line-height: 12.8px; }
+.bd-mscover .cv-badge { left: 41.2px; top: 47px; width: 130px; height: 103px; line-height: 117px; }   /* (its baseline 4.9 pt above the foot, as on the covers) */
+.bd-mscover::after { content: ""; position: absolute; left: 41.2px; top: 150px; width: 513.2px; border-top: .5px solid #000; }
+.bd-msmast { position: absolute; left: 183px; top: 90px; width: 300px; font-size: 16px; line-height: 19.8px; white-space: pre-line; }
+.bd-mslines { position: absolute; left: 40px; right: 40px; top: 317px; display: flex; flex-direction: column; align-items: center; gap: 21.8px; font-size: 17px; line-height: 20px; text-align: center; }
+.bd-msnote { position: absolute; left: 42.6px; top: 599px; width: 510px; margin: 0; }
 
 /* ---------- export ---------- */
 .bd-expwin { width: min(440px, 100%); }

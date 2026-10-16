@@ -178,9 +178,18 @@ the converted dataset. This is where to find what that work needs.
   (the SQA's: centre, town, forename, surname, seat, date of birth, candidate number), total marks, sections and
   instructions; a cover too full tightens its spacing. A small "This is not an official SQA paper." sits at the
   foot of each cover and of each booklet's last page (`notice` in the format). Clicking a cover (or Edit the covers under Pages) opens one
-  window with both covers: their words typed where they print, a detail's × to take it away, and a list to add details
-  (class, teacher, date, candidate number, one of the teacher's own), leave out the boxes or any paragraph, and write a
-  note. Saved with the paper. The lab's Options panel can dock at the bottom. What the designs need from the bank's metadata is in
+  window with both covers, sized to fit it whole (no scrolling): their words typed where they print, a detail's × to
+  take it away, and a list to add details (class, teacher, date, candidate number, one of the teacher's own), leave out
+  the boxes or any paragraph, and write a note. Details and paragraphs are dragged into a new order, on a cover or in
+  the list; a detail turned on goes to its place in the order (every detail keeps one, on or off; one added to the
+  format's goes after the one before it in `CV_FIELDS`: class, teacher and date after the name, candidate number last).
+  Saved with the paper. The marking instructions follow the SQA's 2025 National 5 ones: a cover (the level's block, the
+  line beside it, a rule, the title, "Higher Physics", "Marking Instructions" centred, and a note that the questions
+  and instructions are SQA past papers'), "Marking instructions for each question", Section 1's answers in one table
+  (Question / Answer / Mark, bold numbers and marks, a grey header), then Section 2, each question starting a page
+  under its header row (repeated when a question carries on), "page NN" with the cover counted, the notice on the
+  cover and the last page. Their general marking principles are not reproduced. A scheme row's max mark (a slot in
+  the data) is now filled in, in the builder and on Practice. The lab's Options panel can dock at the bottom. What the designs need from the bank's metadata is in
   `docs/metadata_needed.md`. The pages not yet designed are placeholders.
 - **No variants** (the user, 2026-10-14): the site has no families of near-identical questions (no grouping, versions
   filter or "other versions"); `families.json` and the index's `family` can go from the export when the site is built.

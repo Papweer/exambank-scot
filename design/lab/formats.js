@@ -8,25 +8,27 @@
 // section starts on a left-hand page), section:mcq, section:written, end:<marker>, extra (additional space), pad
 // (blank pages to a whole number of folded sheets).
 
-// The details a candidate can be asked to fill in on a cover: a label and its box's width, or boxes for digits.
+// The details a candidate can be asked to fill in on a cover: a label and its box's width, or boxes for digits. Their
+// order here is where one goes when it is added (among a format's own): the school, the candidate's name, the class's
+// (a row of their own), then the numbers.
 const CV_FIELDS = {
   centre: { label: "Full name of centre", w: 266 },
   town: { label: "Town", w: 195 },
   forename: { label: "Forename(s)", w: 175 },
   surname: { label: "Surname", w: 181 },
   seat: { label: "Number of seat", w: 90 },
-  dob: { label: "Date of birth", kind: "date" },           // (Day, Month and Year, two boxes each)
-  scn: { label: "Scottish candidate number", kind: "digits", n: 9 },
   class: { label: "Class", w: 90 },
   teacher: { label: "Teacher", w: 181 },
   date: { label: "Date", w: 120 },
+  dob: { label: "Date of birth", kind: "date" },           // (Day, Month and Year, two boxes each)
+  scn: { label: "Scottish candidate number", kind: "digits", n: 9 },
   candidate: { label: "Candidate number", kind: "digits", n: 4 },
 };
 const CV_CUSTOM_W = 181;                                   // (a field of the teacher's own naming)
 
 const PAPER_FORMATS = {
   "higher-physics": {
-    level: "H", subject: "Physics",
+    level: "H", levelName: "Higher", subject: "Physics",
     two: [
       { key: "questions", name: "Section 1 — Questions", answers: false,
         pages: ["cover", "sheets", "section:mcq", "end:questions", "pad"] },
@@ -43,6 +45,9 @@ const PAPER_FORMATS = {
     },
     fields: ["centre", "town", "forename", "surname", "seat", "dob", "scn"],     // (the answer booklet's, as the SQA's)
     notice: "This is not an official SQA paper.",          // (small, at the foot of each cover and of each booklet's last page)
+    // The marking instructions' cover (as the SQA's: the level's block, a rule, three centred lines, a note at its foot)
+    msCover: c => [c.title, `${c.levelName} ${c.subject}`, "Marking Instructions"],
+    msNote: "The questions and their marking instructions are from SQA past papers, © Scottish Qualifications Authority.",
     end: {
       questions: "[END OF SECTION 1. NOW ATTEMPT THE QUESTIONS IN SECTION 2 OF YOUR QUESTION AND ANSWER BOOKLET]",
       answers: "[END OF QUESTION PAPER]",

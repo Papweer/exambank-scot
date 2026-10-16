@@ -159,7 +159,7 @@ const need = ids => Promise.all([...new Set(ids.filter(id => BY_ID[id] && !Q[id]
 
 // ---------- questions drawn by the rendering core ----------
 // The builder's chrome goes into the slots: the number, part labels, marks and option letters.
-function fillSlots(q, piece, num, { marks = true, labels = null } = {}) {   // labels: the parts relabelled (the builder)
+function fillSlots(q, piece, num, { marks = true, labels = null, own = null } = {}) {   // labels: the parts relabelled (the builder); own: a scheme row's max mark
   const partMarks = Object.fromEntries((q.parts || []).map(p => [p.label, p.marks]));
   const st = q.style || {};
   const walk = (objs, key) => objs.map(o => {
@@ -168,7 +168,7 @@ function fillSlots(q, piece, num, { marks = true, labels = null } = {}) {   // l
       let run = null;
       if (o.k === "num") run = { s: `${num}.`, b: st.num?.b ?? 1 };
       else if (o.k === "label") run = { s: `(${String(labels?.[o.part] ?? o.part).split(".").pop()})`, ...(st.label?.b ? { b: 1 } : {}) };
-      else if (o.k === "marks" && marks && partMarks[o.part] != null) run = { s: String(partMarks[o.part]), b: 1 };
+      else if (o.k === "marks" && marks && (own ?? partMarks[o.part]) != null) run = { s: String(own ?? partMarks[o.part]), b: 1 };
       else if (o.k === "key") run = { s: o.key || k || "", ...(st.key?.b ? { b: 1 } : {}) };
       return run ? { ...o, _fill: run } : o;
     }
@@ -207,9 +207,17 @@ function drawQuestion(q, { num = q.source.q, gap = 9, marks = true } = {}) {
   return { el, w, h };
 }
 
+// a question with its scheme's slots filled: each row's max mark, as its scheme gives it (made once a question)
+const schemesFilled = new WeakMap();
+function withScheme(q) {
+  if (!schemesFilled.has(q)) schemesFilled.set(q, { ...q, ms: Object.fromEntries(Object.entries(q.ms || {}).map(([k, p]) =>
+    [k, p.row ? { ...p, row: { ...p.row, body: fillSlots(q, p.row.body, "", { own: p.row.marks }) } } : p])) });
+  return schemesFilled.get(q);
+}
+
 function drawScheme(q) {
   addMaths(q.maths);
-  const el = renderScheme(q, {});
+  const el = renderScheme(withScheme(q), { fill: true });
   return el ? { el, w: parseFloat(el.style.width) } : null;
 }
 
