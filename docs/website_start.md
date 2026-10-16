@@ -151,18 +151,18 @@ the converted dataset. This is where to find what that work needs.
   links pointed at, progress steps; Overlay 1 faint text and outlines pointed at; Overlay 2
   the selection (30%); Subtext 0 secondary text; Text text (also a toast's, a chip's, a tag's); the accent the main
   buttons, the current page, what is chosen, focus, badges, the star, with its own text colour. The list is at the top
-  of `structure.css`. Catppuccin Latte and Mocha are their own palettes (Latte's secondary and faint text a step
-  stronger, as its own read too faint on Mantle); the other 34 schemes give page, text and accent (light ones their
-  panels as Mantle) and the rest is worked out as Catppuccin's: Mantle and Crust a step and two below the page (a dark
-  page's Mantle at least as visible as Mocha's), the rest the text in the page at Mocha's shares (dark) or Latte's
-  (light), secondary text at 4.5:1 and faint at 3:1 on Mantle at least. Latte and Mocha head the lists. The Options
-  panel's palette editor changes the scheme on screen colour by colour (kept in the browser) and copies the palette; a
-  dark scheme can have Mantle and Surface 0 swapped on every Mantle background but the bar (panels, question cards,
-  rows, large previews, the table, notices, the Adding bar, windows, the course picker and its groups, what lies behind
-  a question, the builder's columns and page background): those take Surface 0 and what takes Surface 0 in them takes Base (a chosen tab
-  there Surface 0; buttons, subjects, rows and plain buttons there turn Mantle when pointed at), the rest as it was (a switch on its Colours card and in the editor; the user finds many dark schemes better so, to be built in once
-  chosen); the
-  Colours page draws every scheme, to star and choose the site's defaults (still to do). What the designs need from the bank's metadata is in
+  of `structure.css`. The site's schemes are the ones the user starred (2026-10-16): light Catppuccin Latte,
+  Paper, Mist, Daylight, Sage, Sand, Rose, Nord light, Rosé Pine Dawn; dark Catppuccin Mocha (also as "Mocha, flipped",
+  the user unsure which), Midnight, Slate dark, Espresso, Nord, Tokyo Night, Rosé Pine. Every dark one but Mocha is
+  flipped (`flip`): on every Mantle background but the bar, Mantle and Surface 0 trade places, what takes Surface 0 there
+  takes Base (a chosen tab Surface 0) and turns Mantle when pointed at. Latte and Mocha are their own palettes (Latte's
+  secondary and faint text a step stronger, as its own read too faint on Mantle); the others give page, text and accent
+  (light ones their panels as Mantle) and the rest is worked out as Catppuccin's: Mantle and Crust a step and two below
+  the page (a dark page's Mantle at least as visible as Mocha's), the rest the text in the page at Mocha's shares (dark)
+  or Latte's (light), secondary text at 4.5:1 and faint at 3:1 on Mantle at least. The theme menu (the palette in the
+  bar) offers Light, Dark or Match this device, then every scheme, light and dark side by side; the Colours page draws
+  each as a piece of the site; the Options panel's palette editor changes the scheme on screen colour by colour (kept in
+  the browser). What the designs need from the bank's metadata is in
   `docs/metadata_needed.md`. The pages not yet designed are placeholders.
 - **No variants** (the user, 2026-10-14): the site has no families of near-identical questions (no grouping, versions
   filter or "other versions"); `families.json` and the index's `family` can go from the export when the site is built.

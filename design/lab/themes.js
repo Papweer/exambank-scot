@@ -17,7 +17,6 @@ const TH_NEUTRALS = ["base", "mantle", "crust", "surface0", "surface1", "surface
 const TH_STEPS = {                                         // (the text's share in the page, as in Mocha for a dark scheme and Latte for a light one)
   dark: { surface0: 11, surface1: 22, surface2: 33, overlay0: 44.5, overlay1: 55.5, overlay2: 66.7, subtext0: 77.7, subtext1: 89 },
   light: { surface0: 20.4, surface1: 30.3, surface2: 40.2, overlay0: 50.1, overlay1: 60.4, overlay2: 70.3, subtext0: 80.2, subtext1: 90.1 } };
-const TH_CONTRAST = { surface0: 18, surface1: 34, surface2: 46, overlay0: 58, overlay1: 68, overlay2: 76, subtext0: 86, subtext1: 94 };     // (the high-contrast schemes')
 const TH_LIGHT = { ok: "#17803d", bad: "#c53030", warn: "#b26b00", units: ["#4a6fd8", "#b04c99", "#c27a1a", "#2a8f66", "#8a9099"] };   // (where a scheme gives none)
 const TH_DARK = { ok: "#5cc98a", bad: "#ff7b72", warn: "#f0b04f", units: ["#8aa6ff", "#e690d4", "#eeb064", "#66cfa1", "#a3a8b0"] };
 const CTP_NAMES = [["rosewater", "Rosewater"], ["flamingo", "Flamingo"], ["pink", "Pink"], ["mauve", "Mauve"], ["red", "Red"], ["maroon", "Maroon"],
@@ -29,62 +28,38 @@ const CTP = Object.fromEntries(Object.entries({
   mocha: "f5e0dc f2cdcd f5c2e7 cba6f7 f38ba8 eba0ac fab387 f9e2af a6e3a1 94e2d5 89dceb 74c7ec 89b4fa b4befe cdd6f4 bac2de a6adc8 9399b2 7f849c 6c7086 585b70 45475a 313244 1e1e2e 181825 11111b",
 }).map(([fl, hs]) => [fl, Object.fromEntries(hs.split(" ").map((h, i) => [CTP_NAMES[i][0], `#${h}`]))]));
 
-// [id, name, note, page, text, accent, on the accent, {more}]: more.ctp a Catppuccin flavour (the whole palette from it);
-// more.mantle and more.crust given outright (a dark scheme's Mantle otherwise as far below the page as Mocha's shows,
-// at least); more.steps other shares; ok, bad, warn, units and caret where the scheme has
-// its own. Every scheme's accent and the text on it reach 4.5:1 (the borrowed palettes' accents a shade darker or lighter
+// The site's schemes: the ones the user starred on the Colours page (2026-10-16), the dark ones flipped but for Mocha,
+// which comes both ways. [id, name, note, page, text, accent, on the accent, {more}]: more.ctp a Catppuccin flavour (the
+// whole palette from it); more.flip Mantle and Surface 0 trading places on every Mantle background but the bar (below);
+// more.mantle and more.crust given outright (a dark scheme's Mantle otherwise as far below the page as Mocha's shows, at
+// least); more.steps other shares; ok, bad, warn, units and caret where the scheme has its own. Every scheme's accent and the text on it reach 4.5:1 (the borrowed palettes' accents a shade darker or lighter
 // where theirs fell short).
 const THEMES = {
   light: [
     ["latte", "Catppuccin Latte", "Catppuccin's light flavour, mauve", "#eff1f5", "#4c4f69", "#8839ef", "#eff1f5", { ctp: "latte" }],
     ["paper", "Paper", "White, grey panels, black accent", "#ffffff", "#16181b", "#16181b", "#ffffff", { mantle: "#f2f3f5" }],
-    ["stone", "Stone", "Warm off-white and warm greys", "#faf9f7", "#1f1c19", "#2b2723", "#faf9f7", { mantle: "#efede9" }],
-    ["slate", "Slate", "Cool greys, indigo", "#ffffff", "#0f172a", "#4f46e5", "#ffffff", { mantle: "#f1f3f7" }],
     ["mist", "Mist", "A blue-grey page, blue", "#f5f7fa", "#1b2433", "#2563eb", "#ffffff", { mantle: "#e9edf3" }],
     ["daylight", "Daylight", "Crisp white, blue", "#ffffff", "#1f2328", "#0969da", "#ffffff", { mantle: "#f6f8fa" }],
-    ["sky", "Sky", "Pale blue panels, sky blue", "#ffffff", "#0c2233", "#0369a1", "#ffffff", { mantle: "#edf5fb" }],
-    ["ocean", "Ocean", "White and teal", "#ffffff", "#0f2623", "#0f766e", "#ffffff", { mantle: "#ecf5f4" }],
     ["sage", "Sage", "Soft green-grey, green", "#f8faf7", "#1c2a20", "#2f7d4f", "#ffffff", { mantle: "#ecf1e9" }],
     ["sand", "Sand", "Cream, brown ink, terracotta", "#fcf9f2", "#2a2118", "#b4541a", "#ffffff", { mantle: "#f2ebdd" }],
-    ["amber", "Amber", "Warm white, amber", "#fffdf7", "#26200f", "#b45309", "#ffffff", { mantle: "#f6f0e1" }],
     ["rose", "Rose", "Blush panels, rose", "#fffafa", "#2a1a1f", "#be185d", "#ffffff", { mantle: "#f7ebed" }],
-    ["lavender", "Lavender", "Lilac panels, violet", "#fbfaff", "#1f1a33", "#7c3aed", "#ffffff", { mantle: "#efecf9" }],
-    ["solarized-light", "Solarized light", "Ethan Schoonover's warm cream", "#fdf6e3", "#3f545b", "#2075b0", "#fdf6e3",
-      { mantle: "#eee8d5", ok: "#5f7d00", bad: "#dc322f", warn: "#b58900", units: ["#268bd2", "#d33682", "#cb4b16", "#859900", "#93a1a1"] }],
-    ["gruvbox-light", "Gruvbox light", "Retro paper, deep teal", "#fbf1c7", "#3c3836", "#076678", "#fbf1c7",
-      { mantle: "#ebdbb2", ok: "#79740e", bad: "#9d0006", warn: "#b57614", units: ["#076678", "#8f3f71", "#af3a03", "#79740e", "#7c6f64"] }],
     ["nord-light", "Nord light", "Snow storm greys, frost blue", "#eceff4", "#2e3440", "#526d90", "#eceff4",
       { mantle: "#e3e7ee", ok: "#5a7f43", bad: "#bf616a", warn: "#b8812f", units: ["#5e81ac", "#b48ead", "#d08770", "#6f9c5a", "#4c566a"] }],
     ["rose-pine-dawn", "Rosé Pine Dawn", "Parchment, iris", "#faf4ed", "#575279", "#766893", "#faf4ed",
       { mantle: "#f2e9e1", ok: "#286983", bad: "#b4637a", warn: "#c88521", units: ["#286983", "#b4637a", "#d7827e", "#56949f", "#9893a5"] }],
-    ["contrast-light", "High contrast", "Black on white, strong lines", "#ffffff", "#000000", "#0040c0", "#ffffff", { mantle: "#eeeeee", steps: TH_CONTRAST }],
   ],
   dark: [
     ["mocha", "Catppuccin Mocha", "Catppuccin's dark flavour, mauve", "#1e1e2e", "#cdd6f4", "#cba6f7", "#1e1e2e", { ctp: "mocha" }],
-    ["graphite", "Graphite", "Neutral dark greys, white accent", "#141517", "#ececee", "#ececee", "#111214"],
-    ["charcoal", "Charcoal", "Warm dark greys", "#1b1a19", "#ece8e3", "#ece8e3", "#1b1a19"],
-    ["midnight", "Midnight", "Deep navy, bright blue", "#0f172a", "#e2e8f0", "#60a5fa", "#0b1220"],
-    ["slate-dark", "Slate dark", "Cool dark greys, indigo", "#111318", "#e4e7ee", "#818cf8", "#0e1020"],
-    ["forest", "Forest", "Dark green-grey, green", "#111714", "#e1ebe4", "#4ade80", "#0b1510"],
-    ["deep-sea", "Deep sea", "Dark teal, aqua", "#0b1517", "#dcefee", "#2dd4bf", "#06201c"],
-    ["plum", "Plum", "Dark violet, orchid", "#16121c", "#ece6f5", "#c084fc", "#1a0f26"],
-    ["espresso", "Espresso", "Dark brown, amber", "#18130f", "#f0e6dc", "#f59e0b", "#1f1300"],
-    ["solarized-dark", "Solarized dark", "Ethan Schoonover's deep teal", "#002b36", "#a3b1b1", "#3c96d4", "#002b36",
-      { ok: "#859900", bad: "#dc322f", warn: "#b58900", units: ["#268bd2", "#d33682", "#cb4b16", "#859900", "#839496"] }],
+    ["mocha-flipped", "Catppuccin Mocha, flipped", "Mocha with its panels and cards in Surface 0", "#1e1e2e", "#cdd6f4", "#cba6f7", "#1e1e2e", { ctp: "mocha", flip: true }],
+    ["midnight", "Midnight", "Deep navy, bright blue", "#0f172a", "#e2e8f0", "#60a5fa", "#0b1220", { flip: true }],
+    ["slate-dark", "Slate dark", "Cool dark greys, indigo", "#111318", "#e4e7ee", "#818cf8", "#0e1020", { flip: true }],
+    ["espresso", "Espresso", "Dark brown, amber", "#18130f", "#f0e6dc", "#f59e0b", "#1f1300", { flip: true }],
     ["nord", "Nord", "Polar night greys, frost", "#2e3440", "#eceff4", "#88c0d0", "#2e3440",
-      { ok: "#a3be8c", bad: "#bf616a", warn: "#ebcb8b", units: ["#81a1c1", "#b48ead", "#d08770", "#a3be8c", "#7b88a1"] }],
-    ["gruvbox-dark", "Gruvbox dark", "Retro warm dark, yellow", "#282828", "#ebdbb2", "#fabd2f", "#282828",
-      { ok: "#b8bb26", bad: "#fb4934", warn: "#fe8019", units: ["#83a598", "#d3869b", "#fe8019", "#b8bb26", "#a89984"] }],
-    ["dracula", "Dracula", "Dark purple-grey, violet", "#282a36", "#f8f8f2", "#bd93f9", "#282a36",
-      { ok: "#50fa7b", bad: "#ff5555", warn: "#ffb86c", units: ["#8be9fd", "#ff79c6", "#ffb86c", "#50fa7b", "#6272a4"] }],
+      { flip: true, ok: "#a3be8c", bad: "#bf616a", warn: "#ebcb8b", units: ["#81a1c1", "#b48ead", "#d08770", "#a3be8c", "#7b88a1"] }],
     ["tokyo-night", "Tokyo Night", "Night blue, soft blue", "#1a1b26", "#c0caf5", "#7aa2f7", "#1a1b26",
-      { ok: "#9ece6a", bad: "#f7768e", warn: "#e0af68", units: ["#7aa2f7", "#bb9af7", "#ff9e64", "#9ece6a", "#737aa2"] }],
-    ["one-dark", "One Dark", "Atom's grey-blue, blue", "#282c34", "#abb2bf", "#61afef", "#1e2127",
-      { ok: "#98c379", bad: "#e06c75", warn: "#e5c07b", units: ["#61afef", "#c678dd", "#d19a66", "#98c379", "#7f848e"] }],
+      { flip: true, ok: "#9ece6a", bad: "#f7768e", warn: "#e0af68", units: ["#7aa2f7", "#bb9af7", "#ff9e64", "#9ece6a", "#737aa2"] }],
     ["rose-pine", "Rosé Pine", "Dark violet base, iris", "#191724", "#e0def4", "#c4a7e7", "#191724",
-      { ok: "#9ccfd8", bad: "#eb6f92", warn: "#f6c177", units: ["#9ccfd8", "#eb6f92", "#ebbcba", "#5aa0b5", "#908caa"] }],
-    ["black", "Black", "True black for OLED screens", "#000000", "#e8e8e8", "#e8e8e8", "#000000", { mantle: "#121212", crust: "#000000", steps: { surface0: 17, surface1: 28, surface2: 38 } }],
-    ["contrast-dark", "High contrast dark", "White on black, yellow", "#000000", "#ffffff", "#ffd60a", "#000000", { mantle: "#121212", crust: "#000000", steps: TH_CONTRAST }],
+      { flip: true, ok: "#9ccfd8", bad: "#eb6f92", warn: "#f6c177", units: ["#9ccfd8", "#eb6f92", "#ebbcba", "#5aa0b5", "#908caa"] }],
   ],
 };
 const TH_ALL = [...THEMES.light.map(t => ["light", ...t]), ...THEMES.dark.map(t => ["dark", ...t])];
@@ -108,7 +83,11 @@ function thPalette([mode, , , , page, ink, accent, onAccent, more = {}]) {
 }
 const TH_PAL = Object.fromEntries(TH_ALL.map(t => [t[1], thPalette(t)]));
 const TH_UNITS = ["odu", "pw", "elec", "skills", "off"];
-function thRule([mode, id]) {
+// A flipped scheme: every Mantle background but the bar takes Surface 0, what takes Surface 0 in it Base (a chosen tab
+// there Surface 0), and what is pointed at there Mantle (the user's swap, 2026-10-16).
+const TH_FLIPPED = `.panel, .bd-side, .card, .card-thumb, .lb-card, .b-row, .b-big, .b-table-wrap, .notice, .b-adding, .dialog, .pop.cp, .cp-sub,
+  .desk, .pr-sheets-body, .bd-canvas, .bd-rowpv`;
+function thRule([mode, id, , , , , , , more = {}]) {
   const p = TH_PAL[id], light = mode === "light", a = (c, n) => `color-mix(in srgb, var(--${c}) ${n}%, transparent)`, sh = light ? "text" : "crust";
   return `[data-scheme="${id}"] { color-scheme: ${mode};
   ${TH_NEUTRALS.map(k => `--${k}: ${p[k]};`).join(" ")}
@@ -119,13 +98,14 @@ function thRule([mode, id]) {
   ${TH_UNITS.map((u, i) => `--u-${u}: ${p.units[i]};`).join(" ")}
   --scrim: ${light ? a("text", 40) : a("crust", 60)}; --paper-filter: ${light ? "none" : "brightness(.92)"};
   --shadow-paper: ${light ? `0 0 0 1px ${a(sh, 8)}, 0 2px 8px ${a(sh, 10)}` : `0 0 0 1px ${a(sh, 60)}, 0 6px 20px ${a(sh, 55)}`};
-  --shadow-pop: ${light ? `0 4px 12px ${a(sh, 14)}, 0 16px 40px ${a(sh, 18)}` : `0 16px 40px ${a(sh, 70)}`}; }`;
+  --shadow-pop: ${light ? `0 4px 12px ${a(sh, 14)}, 0 16px 40px ${a(sh, 18)}` : `0 16px 40px ${a(sh, 70)}`}; }${more.flip ? `
+[data-scheme="${id}"] :is(${TH_FLIPPED}) { --mantle: var(--surface0-page); --surface0: var(--base); --tab-on: var(--surface0-page);
+  --hover-btn: var(--mantle-page); --hover-row: var(--mantle-page); --card-hover: color-mix(in srgb, var(--text) 4%, var(--surface0-page)); }` : ""}`;
 }
 document.head.insertAdjacentHTML("beforeend", `<style id="themes">${TH_ALL.map(thRule).join("\n")}</style>`);
 
 // ---------- which scheme shows: the theme menu's mode, and the light and dark schemes chosen ----------
 const TH = { mode: (() => { try { return localStorage.getItem(`${STORE}-mode`) || "system"; } catch { return "system"; } })(),
-             stars: (() => { try { return new Set(JSON.parse(localStorage.getItem(`${STORE}-stars`) || "[]")); } catch { return new Set(); } })(),
              show: "all" };
 const thDevice = matchMedia("(prefers-color-scheme: dark)");
 const thPick = mode => thOf(state.lab[mode]) ? state.lab[mode] : THEMES[mode][0][0];
@@ -142,17 +122,31 @@ function setTheme(mode) {                                  // (the theme menu, a
   navbar();
   if (state.page === "colours") render();
 }
-function themePop() {
-  const swatch = id => `<span class="theme-dot" style="background:${TH_PAL[id].accent};box-shadow:inset 0 0 0 5px ${TH_PAL[id].base}"></span>`;
+function setScheme(id) {                                   // (the site's light or dark scheme, shown at once)
+  const mode = thOf(id)[0];
+  state.lab[mode] = id;
+  if (!(TH.mode === mode || (TH.mode === "system" && thDevice.matches === (mode === "dark")))) {
+    TH.mode = mode;
+    try { localStorage.setItem(`${STORE}-mode`, mode); } catch {}
+  }
+  applyOpts();
+  navbar();
+}
+function themePop() {                                      // (light, dark or as the device is set; then every scheme, light and dark side by side)
+  const dot = id => `<span class="theme-dot" style="background:${TH_PAL[id].accent};box-shadow:inset 0 0 0 5px ${TH_PAL[id].base}"></span>`;
   const item = (v, l, small, lead) => `<button class="pop-item" data-act="set-theme" data-v="${v}" aria-current="${TH.mode === v}">${lead}<span class="pi-main"><b>${l}</b><small>${small}</small></span>${TH.mode === v ? icon("check") : ""}</button>`;
-  return `<div class="pop-list">${item("light", "Light", thOf(thPick("light"))[2], swatch(thPick("light")))}${item("dark", "Dark", thOf(thPick("dark"))[2], swatch(thPick("dark")))}
+  const scheme = ([mode, id, name]) => { const on = thPick(mode) === id;
+    return `<button class="pop-item th-mitem" data-act="set-scheme" data-v="${id}" aria-current="${on}">${dot(id)}<span class="pi-main"><b>${esc(name)}</b></span>${on ? icon("check") : ""}</button>`; };
+  const column = (mode, title) => `<div class="th-mcol"><h4 class="th-mh">${title}</h4>${TH_ALL.filter(t => t[0] === mode).map(scheme).join("")}</div>`;
+  return `<div class="pop-list">${item("light", "Light", thOf(thPick("light"))[2], dot(thPick("light")))}${item("dark", "Dark", thOf(thPick("dark"))[2], dot(thPick("dark")))}
     ${item("system", "Match this device", "Light or dark, as the device is set", icon("monitor"))}
-    <a class="pop-item pop-sep" href="#" data-go="colours">${icon("palette")}<span class="pi-main"><b>All colours</b><small>Every scheme, to choose from</small></span></a></div>`;
+    <div class="th-mcols pop-sep">${column("light", "Light schemes")}${column("dark", "Dark schemes")}</div>
+    <a class="pop-item pop-sep" href="#" data-go="colours">${icon("palette")}<span class="pi-main"><b>All colours</b><small>Every scheme drawn as a piece of the site</small></span></a></div>`;
 }
 
 // ---------- the Colours page: every scheme as a small piece of the site ----------
 function thCard(t) {
-  const [mode, id, name, note] = t, chosen = thPick(mode) === id, starred = TH.stars.has(id);
+  const [mode, id, name, note] = t, chosen = thPick(mode) === id;
   return `<article class="th-card" data-scheme="${id}" aria-current="${chosen}">
     <div class="th-prev" aria-hidden="true">
       <div class="th-bar"><span class="th-brand">${icon("wave")}</span><span class="th-link on">Browse</span><span class="th-link">Practice</span><span class="th-link">Paper builder</span></div>
@@ -167,17 +161,15 @@ function thCard(t) {
       </div>
     </div>
     <footer class="th-foot"><div class="th-name"><b>${esc(name)}</b><span>${esc(note)}</span></div>
-      ${mode === "dark" ? iconbtn("shuffle", "Swap Mantle and Surface 0 (all but the bar)", `data-act="th-swap" data-v="${id}" aria-pressed="${TE.swap.has(id)}"`, "th-swapbtn") : ""}
-      ${iconbtn(starred ? "starfill" : "star", starred ? "Unstar" : "Star", `data-act="th-star" data-v="${id}" aria-pressed="${starred}"`, "th-starbtn")}
       ${chosen ? `<span class="th-chosen">${icon("check")}${mode === "light" ? "Light" : "Dark"} scheme</span>` : btn(`Use as ${mode}`, "", { sm: true, attrs: `data-act="th-use" data-v="${id}"` })}</footer>
   </article>`;
 }
 function renderColours(main) {
-  const list = mode => TH_ALL.filter(t => t[0] === mode && (TH.show !== "starred" || TH.stars.has(t[1])));
+  const list = mode => TH_ALL.filter(t => t[0] === mode);
   const section = (mode, title) => TH.show === (mode === "light" ? "dark" : "light") ? "" : `<section class="th-sec"><h2>${title} <span class="count">${list(mode).length}</span></h2>
-    ${list(mode).length ? `<div class="th-grid">${list(mode).map(thCard).join("")}</div>` : `<p class="hint">No ${mode} schemes starred yet.</p>`}</section>`;
-  main.innerHTML = `${pagehead("Colours", `${THEMES.light.length} light and ${THEMES.dark.length} dark schemes. Star the ones you like; Use makes one the site's.`,
-      `${tabs([["all", "All"], ["light", "Light"], ["dark", "Dark"], ["starred", `Starred <span class="count">${TH.stars.size}</span>`]], TH.show, "th-show", "choice")}${btn("Copy the starred", "copy", { attrs: `data-act="th-copy" ${TH.stars.size ? "" : "disabled"}` })}`)}
+    <div class="th-grid">${list(mode).map(thCard).join("")}</div></section>`;
+  main.innerHTML = `${pagehead("Colours", `The site's ${THEMES.light.length} light and ${THEMES.dark.length} dark schemes, each drawn as a piece of the site; the theme menu offers them all.`,
+      tabs([["all", "All"], ["light", "Light"], ["dark", "Dark"]], TH.show, "th-show", "choice"))}
     ${section("light", "Light")}${section("dark", "Dark")}`;
 }
 document.addEventListener("click", ev => {
@@ -186,25 +178,7 @@ document.addEventListener("click", ev => {
   const d = t.dataset;
   switch (d.act) {
     case "th-show": TH.show = d.v; return render();
-    case "th-star": {
-      if (TH.stars.has(d.v)) TH.stars.delete(d.v); else TH.stars.add(d.v);
-      try { localStorage.setItem(`${STORE}-stars`, JSON.stringify([...TH.stars])); } catch {}
-      const y = scrollY; render(); window.scrollTo(0, y); return;
-    }
-    case "th-use": {                                       // (made the site's light or dark scheme, and shown at once)
-      const mode = thOf(d.v)[0];
-      state.lab[mode] = d.v;
-      TH.mode = mode;
-      try { localStorage.setItem(`${STORE}-mode`, mode); } catch {}
-      const y = scrollY; applyOpts(); window.scrollTo(0, y); navbar(); return;
-    }
-    case "th-swap": { teSwap(d.v); const y = scrollY; render(); window.scrollTo(0, y); return; }
-    case "th-copy": {
-      const names = mode => TH_ALL.filter(x => x[0] === mode && TH.stars.has(x[1])).map(x => x[2]).join(", ") || "none";
-      const swapped = TH_ALL.filter(x => TE.swap.has(x[1])).map(x => x[2]).join(", ") || "none";
-      const text = `Starred light schemes: ${names("light")}. Starred dark schemes: ${names("dark")}. Mantle and Surface 0 swapped (all but the bar) in: ${swapped}.`;
-      return navigator.clipboard?.writeText ? navigator.clipboard.writeText(text).then(() => toast("Copied the starred schemes"), () => toast(text)) : toast(text);
-    }
+    case "th-use": { const y = scrollY; setScheme(d.v); window.scrollTo(0, y); return; }
   }
 });
 
@@ -234,10 +208,7 @@ const TE_ROLES = [
   ["Units", [["u-odu", "Our Dynamic Universe", ""], ["u-pw", "Particles and Waves", ""], ["u-elec", "Electricity", ""], ["u-skills", "Skills", ""], ["u-off", "Off-spec", ""]]],
   ["Other", [["caret", "Text cursor", ""]]],
 ];
-const TE = { edits: (() => { try { return JSON.parse(localStorage.getItem(`${STORE}-palette`) || "{}"); } catch { return {}; } })(), open: null, shut: new Set(),
-             swap: (() => { try { return new Set(JSON.parse(localStorage.getItem(`${STORE}-swap`) || "[]")); } catch { return new Set(); } })() };   // (dark schemes with Mantle and Surface 0 swapped, all but the bar)
-const TE_SWAPPED = `.panel, .bd-side, .card, .card-thumb, .lb-card, .b-row, .b-big, .b-table-wrap, .notice, .b-adding, .dialog, .pop.cp, .cp-sub,
-  .desk, .pr-sheets-body, .bd-canvas, .bd-rowpv`;           // (every Mantle background but the bar: panels, cards, windows, the course picker, behind a question)
+const TE = { edits: (() => { try { return JSON.parse(localStorage.getItem(`${STORE}-palette`) || "{}"); } catch { return {}; } })(), open: null, shut: new Set() };
 document.head.insertAdjacentHTML("beforeend", `<style id="theme-edits"></style>`);
 function teCss(id, { c, a = 100 }) {                       // (a palette name or a colour, at an opacity, as CSS)
   const hex = CTP[ctpOf(id)]?.[c] || c;
@@ -245,15 +216,10 @@ function teCss(id, { c, a = 100 }) {                       // (a palette name or
 }
 function teApply() {                                       // (over the scheme's rule, on the page and its previews)
   for (const id of Object.keys(TE.edits)) if (!Object.keys(TE.edits[id]).length) delete TE.edits[id];
-  $("#theme-edits").textContent = [...Object.entries(TE.edits).map(([id, ed]) =>
-      `[data-scheme="${id}"][data-scheme] { ${Object.entries(ed).map(([k, v]) => `--${k}: ${teCss(id, v)};`).join(" ")} }`),
-    // (a swap: those Surface 0, what takes Surface 0 in them Base, a chosen tab there Surface 0, what is pointed at there Mantle)
-    ...[...TE.swap].filter(id => thOf(id)?.[0] === "dark").map(id => `[data-scheme="${id}"] :is(${TE_SWAPPED}) { --mantle: var(--surface0-page); --surface0: var(--base);
-      --tab-on: var(--surface0-page); --hover-btn: var(--mantle-page); --hover-row: var(--mantle-page);
-      --card-hover: color-mix(in srgb, var(--text) 4%, var(--surface0-page)); }`)].join("\n");
-  try { localStorage.setItem(`${STORE}-palette`, JSON.stringify(TE.edits)); localStorage.setItem(`${STORE}-swap`, JSON.stringify([...TE.swap])); } catch {}
+  $("#theme-edits").textContent = Object.entries(TE.edits).map(([id, ed]) =>
+      `[data-scheme="${id}"][data-scheme] { ${Object.entries(ed).map(([k, v]) => `--${k}: ${teCss(id, v)};`).join(" ")} }`).join("\n");
+  try { localStorage.setItem(`${STORE}-palette`, JSON.stringify(TE.edits)); } catch {}
 }
-function teSwap(id) { TE.swap.has(id) ? TE.swap.delete(id) : TE.swap.add(id); teApply(); teFill(); }
 teApply();
 function teNow(id, tok) {                                  // { c, a, edited }: the edit, else the scheme's own
   const ed = TE.edits[id]?.[tok];
@@ -297,7 +263,6 @@ function teFill() {
   box.innerHTML = `<h3>This scheme's palette</h3>
     <p>Editing <b>${esc(thOf(id)[2])}</b>, the scheme on screen (the theme menu switches light and dark). Each colour says what it paints; open
       one to change it, and the site changes as you go. The eye shows where it is.</p>
-    ${thOf(id)[0] === "dark" ? `<button class="te-btn te-swap" data-act="te-swap" aria-pressed="${TE.swap.has(id)}">${icon("shuffle")}Swap Mantle and Surface 0 (all but the bar)</button>` : ""}
     <div class="te-tools"><button class="opts-copy" data-act="te-copy">${icon("copy")}Copy the palette</button>
       ${n ? `<button class="te-btn" data-act="te-reset-all">Undo all ${n}</button>` : ""}
       ${other && n ? `<button class="te-btn" data-act="te-same" data-v="${other}">Same in ${thOf(other)[2].replace("Catppuccin ", "")}</button>` : ""}</div>
@@ -324,9 +289,8 @@ document.addEventListener("click", ev => {
     case "te-reset-all": delete TE.edits[id]; teApply(); return teFill();
     case "te-same": TE.edits[tok] = { ...TE.edits[id] }; teApply(); return toast(`${thOf(tok)[2]} now has these colours too`);
     case "te-show": return teShow(tok);
-    case "te-swap": teSwap(id); return state.page === "colours" && render();
     case "te-copy": {
-      const text = `${thOf(id)[2]}${TE.swap.has(id) ? " (Mantle and Surface 0 swapped, all but the bar)" : ""}\n${TE_ROLES.map(([g, rs]) => `${g} — ${rs.map(([k, l]) => { const v = teNow(id, k); return `${l}: ${teName(id, v)}${v.edited ? " (changed)" : ""}`; }).join("; ")}`).join("\n")}`;
+      const text = `${thOf(id)[2]}\n${TE_ROLES.map(([g, rs]) => `${g} — ${rs.map(([k, l]) => { const v = teNow(id, k); return `${l}: ${teName(id, v)}${v.edited ? " (changed)" : ""}`; }).join("; ")}`).join("\n")}`;
       const area = $("#te-text");
       area.hidden = false; area.value = text; area.select();
       return navigator.clipboard?.writeText(text).then(() => toast("Copied the palette"), () => {});

@@ -1,6 +1,6 @@
 {
  "title": "Colours, round 7",
- "note": "Every scheme is now a palette coloured the way the user set Catppuccin Mocha (2026-10-16). Above: the scheme on screen, colour by colour, each saying what it paints; change one and the site follows, Copy gives the palette. Below: the light and dark schemes, also drawn on the Colours page, to narrow down to the site's defaults.",
+ "note": "The site's schemes (the ones starred on the Colours page; the dark ones flipped but for Catppuccin Mocha, which comes both ways). The theme menu (the palette in the bar) offers them all. Above: the scheme on screen, colour by colour; below: the light and dark scheme.",
  "axes": [
   {
    "id": "light",
@@ -17,16 +17,6 @@
      "desc": "White, grey panels, black accent"
     },
     {
-     "id": "stone",
-     "name": "Stone",
-     "desc": "Warm off-white and warm greys"
-    },
-    {
-     "id": "slate",
-     "name": "Slate",
-     "desc": "Cool greys, indigo"
-    },
-    {
      "id": "mist",
      "name": "Mist",
      "desc": "A blue-grey page, blue"
@@ -35,16 +25,6 @@
      "id": "daylight",
      "name": "Daylight",
      "desc": "Crisp white, blue"
-    },
-    {
-     "id": "sky",
-     "name": "Sky",
-     "desc": "Pale blue panels, sky blue"
-    },
-    {
-     "id": "ocean",
-     "name": "Ocean",
-     "desc": "White and teal"
     },
     {
      "id": "sage",
@@ -57,29 +37,9 @@
      "desc": "Cream, brown ink, terracotta"
     },
     {
-     "id": "amber",
-     "name": "Amber",
-     "desc": "Warm white, amber"
-    },
-    {
      "id": "rose",
      "name": "Rose",
      "desc": "Blush panels, rose"
-    },
-    {
-     "id": "lavender",
-     "name": "Lavender",
-     "desc": "Lilac panels, violet"
-    },
-    {
-     "id": "solarized-light",
-     "name": "Solarized light",
-     "desc": "Ethan Schoonover's warm cream"
-    },
-    {
-     "id": "gruvbox-light",
-     "name": "Gruvbox light",
-     "desc": "Retro paper, deep teal"
     },
     {
      "id": "nord-light",
@@ -90,11 +50,6 @@
      "id": "rose-pine-dawn",
      "name": "Rosé Pine Dawn",
      "desc": "Parchment, iris"
-    },
-    {
-     "id": "contrast-light",
-     "name": "High contrast",
-     "desc": "Black on white, strong lines"
     }
    ]
   },
@@ -108,14 +63,9 @@
      "desc": "Catppuccin's dark flavour, mauve"
     },
     {
-     "id": "graphite",
-     "name": "Graphite",
-     "desc": "Neutral dark greys, white accent"
-    },
-    {
-     "id": "charcoal",
-     "name": "Charcoal",
-     "desc": "Warm dark greys"
+     "id": "mocha-flipped",
+     "name": "Catppuccin Mocha, flipped",
+     "desc": "Mocha with its panels and cards in Surface 0"
     },
     {
      "id": "midnight",
@@ -128,29 +78,9 @@
      "desc": "Cool dark greys, indigo"
     },
     {
-     "id": "forest",
-     "name": "Forest",
-     "desc": "Dark green-grey, green"
-    },
-    {
-     "id": "deep-sea",
-     "name": "Deep sea",
-     "desc": "Dark teal, aqua"
-    },
-    {
-     "id": "plum",
-     "name": "Plum",
-     "desc": "Dark violet, orchid"
-    },
-    {
      "id": "espresso",
      "name": "Espresso",
      "desc": "Dark brown, amber"
-    },
-    {
-     "id": "solarized-dark",
-     "name": "Solarized dark",
-     "desc": "Ethan Schoonover's deep teal"
     },
     {
      "id": "nord",
@@ -158,39 +88,14 @@
      "desc": "Polar night greys, frost"
     },
     {
-     "id": "gruvbox-dark",
-     "name": "Gruvbox dark",
-     "desc": "Retro warm dark, yellow"
-    },
-    {
-     "id": "dracula",
-     "name": "Dracula",
-     "desc": "Dark purple-grey, violet"
-    },
-    {
      "id": "tokyo-night",
      "name": "Tokyo Night",
      "desc": "Night blue, soft blue"
     },
     {
-     "id": "one-dark",
-     "name": "One Dark",
-     "desc": "Atom's grey-blue, blue"
-    },
-    {
      "id": "rose-pine",
      "name": "Rosé Pine",
      "desc": "Dark violet base, iris"
-    },
-    {
-     "id": "black",
-     "name": "Black",
-     "desc": "True black for OLED screens"
-    },
-    {
-     "id": "contrast-dark",
-     "name": "High contrast dark",
-     "desc": "White on black, yellow"
     }
    ]
   }

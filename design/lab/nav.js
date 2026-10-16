@@ -188,8 +188,9 @@ document.addEventListener("click", ev => {
     case "cp-pick": return pickCourse(d.level, d.subject);
     case "library-menu": return openPop(t, `<div class="pop-list">${pageItem("papers")}${pageItem("mine")}</div>`, "list-pop");
     case "settings": return openPop(t, settingsPop(), "settings-pop");
-    case "theme-menu": return openPop(t, themePop(), "list-pop");
+    case "theme-menu": return openPop(t, themePop(), "theme-pop");
     case "set-theme": closePop(); return setTheme(d.v);
+    case "set-scheme": return setScheme(d.v);
     case "help": closePop(); return toast("Help pages come later");
     case "about": closePop(); return dialog("About this site", "<p>A bank of SQA past-paper questions, drawn as printed, to browse, practise and build papers from. This is a design prototype: only Higher Physics has questions.</p>");
   }

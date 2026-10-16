@@ -562,7 +562,7 @@ async function start() {
     if (saved) for (const a of AXES) if (a.choices.some(c => c.id === saved[a.id])) state.lab[a.id] = saved[a.id];
   } catch {}
   applyTheme();
-  $("#proto").innerHTML = `<span class="proto-title">Colours: every scheme coloured as Mocha · Browse, Practice, the paper builder and My library decided</span><span class="proto-mode" id="proto-mode"></span><span class="proto-gap"></span>
+  $("#proto").innerHTML = `<span class="proto-title">The site's schemes in the theme menu · Browse, Practice, the paper builder and My library decided</span><span class="proto-mode" id="proto-mode"></span><span class="proto-gap"></span>
     <button class="proto-btn proto-opts" data-act="opts" aria-pressed="false">${icon("sliders")}Options</button>
     <button class="proto-btn" data-go="colours">${icon("palette")}Colours</button>
     <button class="proto-btn proto-kit" data-act="kit" aria-pressed="false">Kit</button>
