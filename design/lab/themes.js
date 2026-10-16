@@ -15,7 +15,7 @@ const TH_LIGHT = {                                         // (the defaults a li
 const TH_DARK = {
   ok: "#5cc98a", bad: "#ff7b72", warn: "#f0b04f", focus: "#6f9bff", units: ["#8aa6ff", "#e690d4", "#eeb064", "#66cfa1", "#a3a8b0"],
   scrim: "rgba(0, 0, 0, .6)", filter: "brightness(.92)", ink: [68, 48], lines: [14, 24], onStatus: "#ffffff",
-  shadowPaper: "0 0 0 1px rgba(255, 255, 255, .06), 0 6px 20px rgba(0, 0, 0, .45)", shadowPop: "0 0 0 1px var(--line), 0 16px 40px rgba(0, 0, 0, .6)",
+  shadowPaper: "0 0 0 1px rgba(255, 255, 255, .06), 0 6px 20px rgba(0, 0, 0, .45)", shadowPop: "0 16px 40px rgba(0, 0, 0, .6)",
 };
 // Catppuccin's palettes, and the colour each of the site's roles takes in the "by the guide" schemes (a palette name, or
 // [name, opacity %]; { latte, mocha } where the flavours differ, a flavour left out following the role it comes from):
@@ -38,6 +38,7 @@ const CTP_GUIDE = {
   fill: { latte: ["overlay2", 20], mocha: "surface0" }, "fill-2": { latte: ["overlay2", 30], mocha: "surface1" }, hover: { latte: ["overlay2", 12], mocha: "surface0" },
   ok: "green", bad: "red", warn: "yellow", "u-odu": "blue", "u-pw": "pink", "u-elec": "peach", "u-skills": "green", "u-off": "overlay2",
   selection: ["overlay2", 30], "selection-ink": "text", caret: "rosewater", scrim: { latte: ["text", 40], mocha: ["crust", 60] },
+  edge: { latte: ["base", 0] },
   "nav-course": { mocha: "surface0" }, picker: { mocha: "mantle" }, "picker-group": { mocha: "mantle" }, "picker-pill": { mocha: "surface0" },
   "subject-on": { mocha: "mauve" }, "pane-browse": { mocha: "mantle" }, "pane-filters": { mocha: "base" }, "card-badge": { mocha: "surface0" },
   window: { mocha: "mantle" }, "chip-on": { mocha: "mauve" }, toast: { mocha: "surface0" },
@@ -54,7 +55,7 @@ function ctpScheme(fl) {
   return [`ctp-${fl}`, `Catppuccin ${fl === "latte" ? "Latte" : "Mocha"}, by the guide`, "Every part in the colour the Catppuccin style guide gives it",
     P.base, P.base, P.surface0, P.text, P.mauve, P.base, {
       shadowPaper: fl === "latte" ? `0 0 0 1px rgba(${sh}, .08), 0 2px 8px rgba(${sh}, .10)` : `0 0 0 1px rgba(${sh}, .6), 0 6px 20px rgba(${sh}, .55)`,
-      shadowPop: fl === "latte" ? `0 4px 12px rgba(${sh}, .14), 0 16px 40px rgba(${sh}, .18)` : `0 0 0 1px var(--line), 0 16px 40px rgba(${sh}, .7)`,
+      shadowPop: fl === "latte" ? `0 4px 12px rgba(${sh}, .14), 0 16px 40px rgba(${sh}, .18)` : `0 16px 40px rgba(${sh}, .7)`,
       set: Object.fromEntries(Object.keys(CTP_GUIDE).filter(k => ctpRole(fl, k)).map(k => [k, ctpColour(fl, ctpRole(fl, k))])) }];
 }
 
@@ -143,7 +144,7 @@ function thRule([mode, id, , , page, surface, tint, ink, primary, onPrimary, mor
   --desk: color-mix(in srgb, var(--ink) 6%, var(--page)); --paper: #ffffff; --paper-filter: ${d.filter}; --scrim: ${d.scrim};
   --ok: ${d.ok}; --ok-soft: ${mix(16, "var(--ok)", "var(--page)")}; --bad: ${d.bad}; --bad-soft: ${mix(16, "var(--bad)", "var(--page)")}; --warn: ${d.warn};
   --u-odu: ${u1}; --u-pw: ${u2}; --u-elec: ${u3}; --u-skills: ${u4}; --u-off: ${u5};
-  --shadow-paper: ${d.shadowPaper}; --shadow-pop: ${d.shadowPop};${Object.entries(d.set || {}).map(([k, v]) => ` --${k}: ${v};`).join("")} }`;
+  --shadow-paper: ${d.shadowPaper}; --shadow-pop: ${d.shadowPop}; --edge: ${mode === "dark" ? "var(--line)" : "transparent"};${Object.entries(d.set || {}).map(([k, v]) => ` --${k}: ${v};`).join("")} }`;
 }
 document.head.insertAdjacentHTML("beforeend", `<style id="themes">${TH_ALL.map(thRule).join("\n")}</style>`);
 
@@ -246,7 +247,8 @@ const TE_ROLES = [                                         // [token, name, what
     ["primary", "Accent", "Main buttons, the current page, what is chosen"],
     ["pill", "Chosen chips and subjects", ""],
     ["line", "Lines", "Separators, edges"],
-    ["line-2", "Outlines of controls", "Tick boxes, chips, outlined inputs"]]],
+    ["line-2", "Outlines of controls", "Tick boxes, chips, outlined inputs"],
+    ["edge", "Edges of floating things", "Windows, toasts, floating panels, a dragged row (drawn in dark schemes)", "line"]]],
   ["Navigation bar", [
     ["bar", "The bar", "At the top, and at the foot on phones"],
     ["bar-line", "The line under it", "", "line"],
@@ -312,6 +314,7 @@ const TE_ROLES = [                                         // [token, name, what
     ["badge", "Count badges", "The paper's count in the bar, filters in use", "primary"]]],
   ["Windows and controls", [
     ["window", "Windows", "Share, export, a question opened from Browse…", "surface"],
+    ["window-line", "Windows' edge", "", "edge"],
     ["btn", "Buttons", "", "fill"],
     ["btn-primary", "Main buttons", "", "primary"],
     ["input", "Inputs", "Search and text boxes", "fill"],

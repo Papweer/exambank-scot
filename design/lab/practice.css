@@ -203,12 +203,12 @@
 @container app (max-width: 1023px) {
   .pr-setup { grid-template-columns: minmax(0, 1fr); }
   .pr-startrow { position: sticky; bottom: calc(12px + var(--bottom-h, 0px)); z-index: 5; }
-  .pr-start { box-shadow: var(--shadow-pop); }
+  .pr-start { box-shadow: 0 0 0 1px var(--edge), var(--shadow-pop); }
   .pr-one, .pr-one.wide { grid-template-columns: minmax(0, 1fr); }
   .pr-answer { position: static; max-height: none; }
   .pr-ms-panel { overflow: visible; }
   .pr-ms-scroll { overflow: visible; }
-  .pr-marks-panel { position: sticky; bottom: calc(8px + var(--bottom-h, 0px)); z-index: 5; max-height: 50dvh; box-shadow: var(--shadow-pop); }
+  .pr-marks-panel { position: sticky; bottom: calc(8px + var(--bottom-h, 0px)); z-index: 5; max-height: 50dvh; box-shadow: 0 0 0 1px var(--edge), var(--shadow-pop); }
   .pr-answer .answer-opts { flex-direction: row; align-self: auto; }
   .pr-answer .answer-opt { width: calc(var(--ctl) * 1.25); height: calc(var(--ctl) * 1.25); }
 }

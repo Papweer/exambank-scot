@@ -24,6 +24,7 @@
   --u-odu: #4a6fd8; --u-pw: #b04c99; --u-elec: #c27a1a; --u-skills: #2a8f66; --u-off: #8a9099;
   --shadow-paper: 0 0 0 1px rgba(16, 18, 22, .06), 0 2px 8px rgba(16, 18, 22, .08);
   --shadow-pop: 0 4px 12px rgba(16, 18, 22, .12), 0 16px 40px rgba(16, 18, 22, .16);
+  --edge: transparent;                                     /* (a line round what floats and has no border of its own; dark schemes draw it) */
 }
 /* ---------- sizes and shapes (compact, rounded) ---------- */
 :root {
@@ -262,14 +263,14 @@ body.sheet-open { overflow: hidden; }
 .toasts { position: fixed; left: calc((100vw - var(--opts-space, 0px)) / 2); bottom: calc(20px + env(safe-area-inset-bottom, 0px) + var(--bottom-h, 0px)); transform: translateX(-50%); z-index: 90;
           display: flex; flex-direction: column; align-items: center; gap: 8px; width: max-content; max-width: calc(100vw - 32px); pointer-events: none; }
 .toast { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 6px 6px 6px 16px; border-radius: var(--r-panel); background: var(--toast, var(--ink)); color: var(--on-ink);
-         box-shadow: var(--shadow-pop); pointer-events: auto; transition: opacity .3s, transform .3s; }
+         box-shadow: 0 0 0 1px var(--edge), var(--shadow-pop); pointer-events: auto; transition: opacity .3s, transform .3s; }
 .toast .btn.ghost { color: var(--on-ink); }
 .toast .btn.ghost:hover { background: color-mix(in srgb, var(--on-ink) 14%, transparent); color: var(--on-ink); }
 .toast.leaving { opacity: 0; transform: translateY(8px); }
 .toast.static { width: fit-content; }
 .scrim-layer { position: fixed; inset: 0 var(--opts-space, 0px) 0 0; z-index: 95; display: grid; place-items: center; padding: 16px; background: var(--scrim); }
 .dialog { display: flex; flex-direction: column; gap: 14px; width: min(480px, 100%); max-height: calc(100vh - 32px); overflow: auto; padding: calc(var(--pad) * 1.4);
-          background: var(--window, var(--surface)); border-radius: var(--r-panel); box-shadow: var(--shadow-pop); }
+          background: var(--window, var(--surface)); border-radius: var(--r-panel); box-shadow: 0 0 0 1px var(--window-line, var(--edge)), var(--shadow-pop); }
 .dialog-title { font-size: 1.2em; font-weight: 600; }
 .dialog-body p { color: var(--ink-2); }
 .dialog-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
