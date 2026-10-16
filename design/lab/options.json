@@ -1,6 +1,6 @@
 {
  "title": "Colours, round 7b",
- "note": "Round 7b: the colours of a question's card (Browse and My questions) and of Practice's mode cards. Each first choice is how it is now; every choice works in every scheme, so pick a scheme below (or on the Colours page) and try them. Then the light and dark schemes: 18 of each, also drawn on the Colours page (Colours in the bar at the top), where you can star them.",
+ "note": "Round 7b: the colours of a question's card (Browse and My questions), behind a question everywhere else, and of Practice's mode cards. Each first choice is how it is now; every choice works in every scheme, so pick a scheme below (or on the Colours page) and try them. Then the light and dark schemes: 18 of each, also drawn on the Colours page (Colours in the bar at the top), where you can star them.",
  "axes": [
   {
    "id": "cardpic",
@@ -105,6 +105,48 @@
      "id": "split",
      "name": "A line under the picture",
      "desc": "Between the question and the bottom section"
+    }
+   ]
+  },
+  {
+   "id": "qdesk",
+   "name": "Behind a question, elsewhere",
+   "hint": "Where a question opens from Browse, its own page, Practice and its marking, Browse's large previews, the sheets panel and the builder's preview of a row. The builder's pages keep theirs.",
+   "choices": [
+    {
+     "id": "desk",
+     "name": "A shade of the page",
+     "desc": "The page with a little ink in it (as now)"
+    },
+    {
+     "id": "tint",
+     "name": "The panel colour",
+     "desc": "The colour of the site's panels"
+    },
+    {
+     "id": "deep",
+     "name": "A deeper panel colour",
+     "desc": "The panel colour a step towards the ink"
+    },
+    {
+     "id": "page",
+     "name": "The page colour",
+     "desc": "As the page around the cards"
+    },
+    {
+     "id": "surface",
+     "name": "The surface colour",
+     "desc": "White in most light schemes, a step up from the page in dark ones"
+    },
+    {
+     "id": "accent",
+     "name": "A hint of the accent",
+     "desc": "The panel colour with a little of the scheme's accent"
+    },
+    {
+     "id": "paper",
+     "name": "The question's white",
+     "desc": "The whole picture is paper, with no frame round the sheet"
     }
    ]
   },

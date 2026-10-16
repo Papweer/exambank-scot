@@ -147,7 +147,9 @@ the converted dataset. This is where to find what that work needs.
   of the site, to star, try (Use as light / dark) and copy the starred. Round 7b: the user disliked, in many schemes,
   how a question card's picture (behind the question) sits with its bottom section (Browse and My questions), and was
   unsure of Practice's mode cards; options (on the root as `data-o-<axis>`, rules at the end of `themes.css`) give the
-  theme colour for each: behind the question, the bottom section, the card's edge, the mode cards at rest and chosen. What the designs need from the bank's metadata is in
+  theme colour for each: behind the question, the bottom section, the card's edge, the mode cards at rest and chosen;
+  and, with the card picture's choices, behind a question everywhere else (the `.desk`: the question's window and page,
+  Practice and its marking, the large previews, the sheets panel, the builder's row preview; not the builder's pages). What the designs need from the bank's metadata is in
   `docs/metadata_needed.md`. The pages not yet designed are placeholders.
 - **No variants** (the user, 2026-10-14): the site has no families of near-identical questions (no grouping, versions
   filter or "other versions"); `families.json` and the index's `family` can go from the export when the site is built.

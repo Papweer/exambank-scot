@@ -150,7 +150,7 @@ body.b-painting, body.b-painting * { cursor: grabbing !important; }
 .b-big-actions { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
 .b-big-paper { --big-max: 440px; position: relative; max-height: var(--big-max); overflow: hidden; border-radius: var(--r-input); }
 .b-big-paper .desk { padding: 14px 10px 50px; }
-.b-big-paper:not(.full)::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 80px; background: linear-gradient(transparent, var(--desk)); pointer-events: none; }
+.b-big-paper:not(.full)::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 80px; background: linear-gradient(transparent, var(--behind, var(--desk))); pointer-events: none; }
 .b-big-paper.full { max-height: none; }
 .b-big-more { position: absolute; left: 50%; bottom: 10px; z-index: 2; transform: translateX(-50%); }
 .b-big-paper.full .b-big-more { position: static; transform: none; margin: 8px auto 0; display: flex; }

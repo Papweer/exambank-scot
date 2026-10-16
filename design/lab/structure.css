@@ -175,7 +175,7 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
 
 /* ---------- the paper ---------- */
 .desk { display: flex; flex-direction: column; align-items: center; gap: var(--gap); min-width: 0; padding: calc(var(--pad) * 2) var(--pad);
-        background: var(--desk); border-radius: var(--r-panel); }
+        background: var(--behind, var(--desk)); border-radius: var(--r-panel); }
 .sheet { width: fit-content; max-width: 100%; flex: none; overflow: hidden; background: var(--paper); color: #000; border-radius: var(--r-sheet);
          box-shadow: var(--shadow-paper); filter: var(--paper-filter); }
 .sheet-inner { box-sizing: border-box; }
