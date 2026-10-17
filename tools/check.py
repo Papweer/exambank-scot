@@ -4,7 +4,7 @@
 """
 import glob, json, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from common import (CATALOGUE_DIR, FORMULAS_DIR, PARTS_META_DIR, MIN_YEAR, year_of, question_id,
+from common import (COURSE_DIR, CATALOGUE_DIR, FORMULAS_DIR, PARTS_META_DIR, MIN_YEAR, year_of, question_id,
                     load_index, load_parts_index, is_mcq, load_json)
 import taxonomy
 
@@ -18,6 +18,11 @@ def problem(msg):
 def main():
     tax = taxonomy.load()
     topics, kinds, codes = set(tax["topics"]), set(tax["kinds"]), taxonomy.formula_codes()
+    shown = set(load_json(os.path.join(COURSE_DIR, "relationships.json"), {})) - {"_about"}
+    for c in sorted(codes - shown):
+        problem(f"relationships.json: no LaTeX or words for {c}")
+    for c in sorted(shown - codes):
+        problem(f"relationships.json: {c} is no taxonomy code")
     all_ids = set()
     for path in sorted(glob.glob(os.path.join(CATALOGUE_DIR, "*.json"))):
         entries = json.load(open(path))

@@ -8,7 +8,8 @@ all` first) and the course's classification (catalogue/, formulas/, parts_meta/)
   site/data/courses.json                 [{id, name, level, subject}]
   site/data/<course>/index.json          one entry per question: what Browse, Practice and the builder filter by
   site/data/<course>/search.json         {id: plain text} for free-text search
-  site/data/<course>/taxonomy.json       the course's vocabulary for the filters
+  site/data/<course>/taxonomy.json       the course's vocabulary for the filters, with its relationships typeset as
+                                         the relationships sheet prints them (the course's relationships.json)
   site/data/<course>/q/<id>.json         the full question (format 1), its formulas typeset (`maths`)
   site/data/<course>/q/<id>/             its drawing files
   site/data/<course>/res/<id>.json       the shared sheets (data sheet, relationships sheet) as pieces of page images
@@ -20,8 +21,9 @@ fonts (site/fonts/sqa-font-*, its metrics) are tools/sqa_font.py's.
 import os, re, shutil, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import pymupdf
-from common import COURSE, SITE_DIR, PAPERS_DIR, MIN_YEAR, source_label, load_pdf, load_json, save_json
+from common import COURSE, COURSE_DIR, SITE_DIR, PAPERS_DIR, MIN_YEAR, source_label, load_pdf, load_json, save_json
 import catalogue, taxonomy
+from converter import mathjax
 from converter.export import DEV_DIR
 
 COURSES = {"higher-physics": {"name": "Higher Physics", "level": "Higher", "subject": "Physics"}}
@@ -71,20 +73,73 @@ def plain(q):
     return re.sub(r"\s+", " ", " ".join(out)).strip()
 
 
+# The command words a part asks with (the SQA's in the sciences), those asking for the same thing as one (the site's
+# profile names them: site/js/profiles.js, `commands`). A task verb counts at a sentence's start or after a lead-in: a
+# clause ending in a comma ("Using the graph, determine"), "and" ("State … and explain"), "must" / "should" / "also"
+# ("You must justify"), "Use … to" ("Use the graph to calculate"), or a phrase with no comma ("Using your graph state",
+# "For this signal calculate:").
+COMMANDS = [("calculate", r"calculate|determine|estimate|find|establish|give (?:an )?estimate"),
+            ("state", r"state|name|identify|give(?! (?:an )?estimate)(?! (?:a |an |one |two )?(?:reasons?|explanations?)\b)"),
+            ("explain", r"explain|justify|give (?:a |an |one |two )?(?:reasons?|explanations?)"),
+            ("show", r"show(?:,? by calculation,?)? that|show by calculation|show (?:whether|the \w+ (?:on|of|in) )"),
+            ("describe", r"describe"), ("suggest", r"suggest|predict"),
+            ("draw", r"sketch|draw|redraw|plot|complete the (?:\w+ ){0,3}(?:diagram|sketch|graph|drawing)|add (?:a|another) line|mark on|label"),
+            ("compare", r"compare")]
+_VERB = "|".join(f"(?P<{c}>{w})" for c, w in COMMANDS)
+_AT = re.compile(r"(?:^|(?<=, )|(?<=\band )|(?<=\bmust )|(?<=\bshould )|(?<=\balso ))(?:" + _VERB + r")\b", re.I)
+_USE = re.compile(r"^(?:use|using)\b[^.,]*?\bto (?:" + _VERB + r")\b", re.I)
+_LED = re.compile(r"^(?:using|by|on|for)\b[^,]*?\b(?:" + _VERB + r")\b", re.I)
+
+
+def _sentences(objs, in_figure=False):
+    """a piece's sentences: its text objects' paragraphs, and those inside figures that are whole sentences (the
+    question's words a figure took as labels, "Calculate:"), never a label or an option's content"""
+    out = []
+    for o in objs:
+        if o["t"] == "text":
+            for para in o["paras"]:
+                text = re.sub(r"\s+", " ", "".join(r.get("s") or r.get("tex") or " " for r in para["runs"])).strip()
+                out += [s for s in re.split(r"(?<=[.?!:;])\s+", text) if s and (not in_figure or s[-1] in ".:?")]
+        elif o["t"] == "group" and o.get("role") != "option":
+            out += _sentences(o["children"], in_figure=True)
+    return out
+
+
+def commands(piece):
+    """the command words a piece's own text asks with, in COMMANDS order"""
+    found = set()
+    for s in _sentences((piece or {}).get("objects", [])):
+        ms = list(_AT.finditer(s)) or [m for m in (_USE.match(s) or _LED.match(s),) if m]
+        found.update(m.lastgroup for m in ms)
+    return [c for c, _ in COMMANDS if c in found]
+
+
 def question(e, dev, meta):
-    """the site's question: the converter's, with its source label, classification and parts' metadata"""
+    """the site's question: the converter's, with its source label, classification and parts' metadata (a marked
+    part's command words its own, else its nearest ancestor's: the stem's last)"""
     q = public(dev)
     q["source"]["label"] = source_label(e["paper"], e["part"], e["q"])
-    q["meta"] = {k: e.get(k) for k in ("unit", "topics", "kind", "difficulty", "simple", "in_spec", "spec_notes", "formulas")}
+    own = {key: commands(piece) for key, piece in q["pieces"].items()}
+    parent = {p["label"]: p.get("parent") or "stem" for p in q.get("parts", [])}
+
+    def asked(label):
+        while label and not own.get(label):
+            label = parent.get(label)
+        return own.get(label, [])
+
     parts = []
     for p in q.get("parts", []):
         m = meta.get(p["label"], {})
         space = dev["pieces"].get(p["label"], {}).get("_space")
         parts.append({**p, "marks": m.get("marks"), **({"space": space} if space is not None else {}),
-                      "meta": {"topic": m.get("topic"), "kind": m.get("kind"), "formulas": m.get("formulas", [])},
+                      "meta": {"topic": m.get("topic"), "kind": m.get("kind"), "formulas": m.get("formulas", []),
+                               "commands": asked(p["label"]) if m.get("marks") else []},
                       **({"depends_on": m["depends_on"]} if m.get("depends_on") else {}),
                       **({"given": given_runs(m["given"])} if m.get("given") else {})})
     q["parts"] = parts
+    asks = {c for p in parts for c in p["meta"]["commands"]} if parts else set(asked("stem"))
+    q["meta"] = {**{k: e.get(k) for k in ("unit", "topics", "kind", "difficulty", "simple", "in_spec", "spec_notes",
+                                          "formulas")}, "commands": [c for c, _ in COMMANDS if c in asks]}
     return q
 
 
@@ -93,6 +148,15 @@ def index_entry(e, q):
             **q["meta"], "answer": q.get("answer"),
             "parts": [{"label": p["label"], "parent": p.get("parent"), "marks": p["marks"], "space": p.get("space"),
                        **p["meta"], "depends_on": p.get("depends_on", []), "given": p.get("given")} for p in q["parts"]]}
+
+
+def relationships(codes):
+    """the relationships as Browse shows them: {code: {svg}} for a formula (typeset by the converter's MathJax, as a
+    question's formulas are), {code: {text}} for the rest"""
+    words = load_json(os.path.join(COURSE_DIR, "relationships.json"), {})
+    done = mathjax.typeset([{"id": k, "tex": words[k]["tex"], "size": 10} for k in codes if "tex" in words.get(k, {})])
+    strip = lambda svg: re.sub(r' (data-[\w-]+|role|focusable)="[^"]*"', "", svg)
+    return {k: {"svg": strip(done[k]["svg"])} if k in done else {"text": words.get(k, {}).get("text", k)} for k in sorted(codes)}
 
 
 def sheet_png(page, path):
@@ -147,7 +211,7 @@ def main():
         search[e["id"]] = plain(q)
     save_json(os.path.join(OUT, "index.json"), index, indent=None)
     save_json(os.path.join(OUT, "search.json"), search, indent=None)
-    save_json(os.path.join(OUT, "taxonomy.json"), taxonomy.load())
+    save_json(os.path.join(OUT, "taxonomy.json"), {**taxonomy.load(), "relationships": relationships(taxonomy.formula_codes())})
     res = resources()
     courses = load_json(os.path.join(SITE_DIR, "data", "courses.json"), [])
     courses = [c for c in courses if c["id"] != COURSE] + [{"id": COURSE, **COURSES[COURSE]}]
