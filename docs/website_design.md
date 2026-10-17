@@ -1,6 +1,6 @@
 # The website's pages as designed (2026-10-16)
 
-What the design rounds decided, page by page, as the app (`design/lab/`, `docs/website_start.md`) now does it. Each
+What the design rounds decided, page by page, as the site (`site/`, `docs/website_start.md`) now does it. Each
 page was chosen by the user from clickable concepts drawing real questions; the dates are the user's decisions. What
 the pages need from the bank's metadata is in `docs/metadata_needed.md`.
 
@@ -29,22 +29,22 @@ the pages need from the bank's metadata is in `docs/metadata_needed.md`.
   scheme Mantle where it sits on Base and Base where it sits on Mantle, the user's rule: the page and every Base and
   Mantle background in `structure.css` set which, a chosen tab on a track turned Base takes the scheme's Surface 0,
   and what is filled Surface 0 there turns Mantle when pointed at); Surface 1 lines and edges (windows, menus,
-  floating bars), buttons and links pointed at, progress steps; Overlay 1 faint text and outlines pointed at;
-  Overlay 2 the selection (30%); Subtext 0 secondary text; Text text (also a toast's, a chip's, a tag's); the accent
-  the main buttons, the current page, what is chosen, focus, badges, the star, with its own text colour. The list is
-  at the top of `structure.css`. The schemes are the ones the user starred: light Default (white, grey panels, a black
-  accent; once Paper), Catppuccin Latte, Mist, Daylight, Sage, Sand, Rose, Nord light, Rosé Pine Dawn; dark Default
-  (cool dark greys, indigo; once Slate dark), Catppuccin Mocha (also as "Mocha, flipped", the user unsure which),
-  Midnight, Espresso, Nord, Tokyo Night, Rosé Pine. The two Defaults are what a browser starts with (2026-10-17); only
-  a scheme chosen in the menu is kept, so a new default reaches everyone who has not chosen. Every dark one but Mocha is flipped
-  (`flip`): on every Mantle background but the bar, Mantle and Surface 0 trade places, what takes Surface 0 there
-  takes Base (a chosen tab Surface 0) and turns Mantle when pointed at. Latte and Mocha are their own palettes (Latte's
-  secondary and faint text a step stronger, as its own read too faint on Mantle); the others give page, text and
-  accent (light ones their panels as Mantle) and the rest is worked out as Catppuccin's: Mantle and Crust a step and
-  two below the page (a dark page's Mantle at least as visible as Mocha's), the rest the text in the page at Mocha's
-  shares (dark) or Latte's (light), secondary text at 4.5:1 and faint at 3:1 on Mantle at least. The theme menu (the
-  palette in the bar) offers Light, Dark or Match this device (the default), then every scheme, light and dark side
-  by side.
+  floating bars), buttons and links pointed at, progress steps; Overlay 1 faint text and outlines pointed at; Overlay
+  2 the selection (30%); Subtext 0 secondary text; Text text (also a toast's, a chip's, a tag's); the accent the main
+  buttons, the current page, what is chosen, focus, badges, the star, with its own text colour. The list is at the top
+  of `structure.css`. The schemes are the ones the user starred: light Default (white, grey panels, a black accent;
+  once Paper), Catppuccin Latte, Mist, Daylight, Sage, Sand, Rose, Nord light, Rosé Pine Dawn; dark Default (cool dark
+  greys, indigo; once Slate dark), Catppuccin Mocha (also as "Mocha, flipped", the user unsure which), Midnight,
+  Espresso, Nord, Tokyo Night, Rosé Pine. The two Defaults are what a browser starts with (2026-10-17); only a scheme
+  chosen in the menu is kept, so a new default reaches everyone who has not chosen. Every dark one but Mocha is
+  flipped (`flip`): on every Mantle background but the bar, Mantle and Surface 0 trade places, what takes Surface 0
+  there takes Base (a chosen tab Surface 0) and turns Mantle when pointed at. Latte and Mocha are their own palettes
+  (Latte's secondary and faint text a step stronger, as its own read too faint on Mantle); the others give page, text
+  and accent (light ones their panels as Mantle) and the rest is worked out as Catppuccin's: Mantle and Crust a step
+  and two below the page (a dark page's Mantle at least as visible as Mocha's), the rest the text in the page at
+  Mocha's shares (dark) or Latte's (light), secondary text at 4.5:1 and faint at 3:1 on Mantle at least. The theme
+  menu (the palette in the bar) offers Light, Dark or Match this device (the default), then every scheme, light and
+  dark side by side.
 
 ## Browse (`browse.js`, `browse.css`)
 
@@ -146,28 +146,30 @@ over" (or "for next question") after the content of a right-hand page; questions
 67 pt, marks at 526). Papers are fit for a prelim, so nothing on them says practice (the user, 2026-10-17): a small
 centred line, "Questions from past papers © Qualifications Scotland. Not an official Qualifications Scotland paper."
 (the SQA became Qualifications Scotland), sits at the foot of each cover, where other pages have their number, and
-above the number on each booklet's last page. A course's layout is data (`profiles.js`, `booklet`: booklets as page recipes, where text sits,
-the covers' paragraphs, the details to fill in, the instructions' words), so other subjects bring their own.
+above the number on each booklet's last page. A course's layout is data (`profiles.js`, `booklet`: booklets as page
+recipes, where text sits, the covers' paragraphs, the details to fill in, the instructions' words), so other subjects
+bring their own.
 
 The marking instructions follow the SQA's 2025 National 5 ones: a cover (the level's block, the line beside it, a
 rule, the title, the course, "Marking Instructions" centred, and a note that the questions and instructions are SQA
 past papers'), its copyright paragraphs where the real ones have theirs ("© Qualifications Scotland (formerly the
 Scottish Qualifications Authority)", the questions and instructions from past papers, the paper not produced or
-endorsed by Qualifications Scotland), "Marking instructions for each question", Section 1's answers in one table (Question / Answer / Mark,
-bold numbers and marks, a grey header), then Section 2, each question starting a page under its header row (repeated
-when a question carries on), "page NN" with the cover counted, the notice above the last page's number. Their
-general marking principles are not reproduced.
+endorsed by Qualifications Scotland), "Marking instructions for each question", Section 1's answers in one table
+(Question / Answer / Mark, bold numbers and marks, a grey header), then Section 2, each question starting a page under
+its header row (repeated when a question carries on), "page NN" with the cover counted, the notice above the last
+page's number. Their general marking principles are not reproduced.
 
 ## The covers and the cover editor (`cover.js`, `cover.css`)
 
-- **The covers**, drawn as the SQA's (without its logo, barcodes or "National Qualifications"): the level's block,
-  the line beside it (empty until the school types its own, "e.g. Prelim examination"), the paper's title where the SQA prints its code, the subject and booklet's name, the date and
-  the time (the time allowed while empty); the question paper's directions; the answer booklet's FOR OFFICIAL USE and
-  Mark boxes, the details to fill in (the SQA's: centre, town, forename, surname, seat, date of birth, candidate
-  number), total marks, sections and instructions. A detail's box starts at its width and grows with the others in
-  its line to fill it, in proportion to their widths; the date of birth and the numbers keep their cells. A cover too
-  full is squeezed to fit above its foot (796 pt, clear of the corner marks), a small step at a time and only as far
-  as it must: its spacing (three steps), then its type (11 pt to 9.5, three steps), then its boxes' height.
+- **The covers**, drawn as the SQA's (without its logo, barcodes or "National Qualifications"): the level's block, the
+  line beside it (empty until the school types its own, "e.g. Prelim examination"), the paper's title where the SQA
+  prints its code, the subject and booklet's name, the date and the time (the time allowed while empty); the question
+  paper's directions; the answer booklet's FOR OFFICIAL USE and Mark boxes, the details to fill in (the SQA's: centre,
+  town, forename, surname, seat, date of birth, candidate number), total marks, sections and instructions. A detail's
+  box starts at its width and grows with the others in its line to fill it, in proportion to their widths; the date of
+  birth and the numbers keep their cells. A cover too full is squeezed to fit above its foot (796 pt, clear of the
+  corner marks), a small step at a time and only as far as it must: its spacing (three steps), then its type (11 pt to
+  9.5, three steps), then its boxes' height.
 - **Opening the editor**: a cover in the booklets lights up on hover with a pencil in its centre (always shown on
   touch screens; Enter opens it from the keyboard); clicking it (or Edit the covers under Pages) opens one window with
   both covers. Nothing in it scrolls on laptops, landscape tablets and desktops (portrait tablets may); it fills the

@@ -34,48 +34,35 @@ tools/              the pipeline (Python; needs the venv below); writes into the
   converter/          the converter's stages (docs/converter_plan.md, "Code layout")
   regress.py, serve.py, devsite/   before/after snapshots, the development server and its review pages
   mathcheck.mjs, fit_mathjax.py, mathjax_glyphs.py   MathJax under Node, and its fit to the papers' maths
-site/               the website (static; no build step)
+site/               the website: js/ (the app; core/ the rendering core), css/, page.html, data/ (the dataset),
+                    fonts/ (sqa-font); build.py writes build/ (not in git), publish.py puts it online
 tests/              headless-browser test of the site; the layout model's twins against each other
-docs/               the plans (converter, editable questions and the site, paper builder), known issues
+docs/               the plans (converter, editable questions and the site), the site's design, known issues
 ```
 
 ## Website
 ```
-cd site && python -m http.server 8000      # then open http://localhost:8000
+.venv/bin/python site/build.py                  # builds site/build/ (about a minute)
+python3 -m http.server 8100 -d site/build       # then open http://localhost:8100 (a tablet: this computer's address)
+.venv/bin/python site/publish.py REMOTE         # builds it and puts it online (below)
 ```
-- **Browse**: filter by topic, type, kind, difficulty, marks, series, year, spec status, skills, relationships needed
-  and free text; one question per variant family by default. Descriptions are spoiler-free. "Auto-fill a paper from
-  these questions" fills the builder from the current filters.
-- **Practice**: choose filters, then work through questions one at a time with the marking scheme hidden. Written
-  questions are trimmed to the parts that match the filters; the results of omitted earlier parts are given.
-- **Paper builder**: the paper as live A4 pages (`blocks.js` + `pages.js`), with the Contents list and marks breakdown
-  on the left and the paper options across the top. Add whole questions or a selection of their parts ("Choose
-  parts…" on a question, or the ⋯ menu in Contents); a question with variants asks which one to use; dropped parts
-  are relabelled (a), (b)… and the results a kept part needs are stated (editable). Reorder by dragging in Contents
-  (or a question's ⋮⋮ grip on the page); drag the bar under an answer space to resize it; add page breaks; "Show
-  marking scheme" puts every question's scheme in a column beside the pages, level with its question.
-- **Paper view**: the same pages read-only, with the marking scheme beside them on request; Share (`paper.json`,
-  importable on the Saved papers page) and Export (PDFs per booklet, SQA-style marking instructions, print). The PDF
-  and the print copy the rendered pages position for position (`pdf.js`), so all three agree.
-- **Layout**: the pages follow the SQA question-and-answer booklet (the single-sitting format Higher adopts from
-  2027; the 2025 N5 papers in `shared/booklet_reference/` are the model). By default Paper 1 (generic cover, data and
-  relationships sheets, Section 1 questions) and Paper 2 (candidate-box cover, Section 1 instructions and bubble
-  answer grid, Section 2 with the parts' original answer space, extra answer pages) are separate booklets, each
-  numbered from page 01 with "[Turn over" and a MARKS header. Question numbers are redrawn in each paper's own face
-  where the paper printed them; crops keep the paper's left margin. Options: exam answer space or none (hand-adjusted
-  per part on the page), numbering per section or throughout, one booklet, cover, marks table, sheets.
+Browse (filters, search, a question opened over the results), Practice (one question at a time, or a timed paper
+marked against the marking instructions), the paper builder (the paper as printed booklets: covers and their editor,
+answer space, parts chosen, marking instructions, export and sharing) and My library; how each page works is
+`docs/website_design.md`, how the site is put together and how a course is added `docs/website_start.md`. The app is
+plain scripts sharing one scope (`site/js/`, in the order `build.py` lists them; `app.js` says what each holds) and
+stylesheets (`site/css/`); it draws the questions with the rendering core (`site/js/core/`) in sqa-font, from the
+dataset (`site/data/`). `build.py` puts it all into one page (`build/index.html`) and writes each course's data as
+files fetched when the course is chosen. Not built yet: papers and questions kept in the browser (sample ones live in
+memory), the PDF export. The old site, on page crops, is at the git tag `old-site`.
 
-Today's pages still show questions as page crops (`site/data/questions.json`, `site/img/`, the crop fonts in
-`site/fonts/f_*`, `fonts.css`). The converted dataset (`site/data/courses.json`, `site/data/higher-physics/`: format 1,
-`docs/editor_plan.md` "Data format" and "Site data migration") replaces them when the site switches to the rendering
-core (`site/js/core/`: `piece.js`, `scheme.js`, `layout.js`, `maths.js`, `fontmetrics.js`); the crop files go then.
-
-`site/js/` is plain ES modules: `main.js` (router + action dispatch), `state.js` (data, basket, saved papers,
-settings), `papermodel.js` (paper/item shape, relabelling, paper.json), `blocks.js` (a paper as blocks: covers,
-sheets, grid, questions, marking rows), `pages.js` (pagination into A4 pages and booklets), `filters.js` (filter state
-in the URL, matching, part selection), `render.js` (question HTML for Browse/Practice, part picker), `svg.js` (inline crops and figures), `tex.js` (relationships as maths), `modal.js`, `filters_ui.js`, `views/*.js` (one per page), `pdf.js`
-(PDFs copied from the rendered pages with the papers' faces embedded; the marking scheme laid out from its crops). `site/vendor/` holds fontkit for
-the PDF fonts. Each view exports `actions` keyed by `data-act` name; add a feature by adding an action.
+**Online.** `site/build/` is a static site that any static host serves as it is. For GitHub Pages, `publish.py`
+pushes the build to a branch as that branch's only commit: `gh-pages` of this repository's remote (`publish.py
+origin`), or of a repository kept only for the site (`publish.py <its URL>`), so this one can stay private (Pages on
+GitHub's free plan serves public repositories only). Once, on GitHub: Settings > Pages > Deploy from a branch, that
+branch, / (root); the site is then at `https://<user>.github.io/<repository>/`. The build carries a `.nojekyll` (files
+served as they are) and fetches each data file by a hash of its contents, so Pages' ten-minute cache never mixes an
+old build with a new one; addresses are relative, so the site works under the repository's path.
 
 ## Classification
 See `courses/higher-physics/taxonomy.md`. Each question has a `unit`, `topics`, a `kind` (recall, one-step formula, basic graph,
@@ -108,10 +95,10 @@ extracted; maintainer fixes (`courses/<course>/content/`), the site switch and t
 
 ## Tests
 ```
-npm install && npx playwright install chromium   # once: the Node tools (pinned) and the browser
+npm install && npx playwright install firefox chromium   # once: the Node tools (pinned) and the browsers
 .venv/bin/python -m pytest tools/tests           # converter units, a few seconds (--slow adds the whole test set)
 npm run test:layout                              # the JavaScript layout model against the Python one, under a second
-npm test                                         # the current site in a headless browser, about a minute
+npm test                                         # the website (its build) in headless Firefox, about 15 s
 ```
 The converter (`docs/converter_plan.md`, "Running"): `.venv/bin/python tools/convert.py --sample --stage all` runs
 every stage (coverage, layout, maths, reset, structure, questions) on every tenth question in seconds; `--testset`,
@@ -122,6 +109,6 @@ every stage (coverage, layout, maths, reset, structure, questions) on every tent
 (only questions whose paper side changed since their last comparison; `--force` all); the review page marks a paper
 side it clears whole and outlines what it does not clear. `--stage maths-model` sends failing formulas to a paid
 model: only with the maintainer's go-ahead.
-The site test walks every
-view (filters, practice, part selection, the builder's drags and options, booklets, PDF exports)
-and fails on any error or failed request; use it for larger changes, not every edit.
+The site test (`tests/site.test.mjs`) builds nothing: it serves `site/build/` and walks every page (Browse, a
+question's page, Practice in both modes, the builder with its booklets, covers, marking instructions, export and a share
+link, My library, the theme menu), failing on any error, failed request or data file fetched without its version.

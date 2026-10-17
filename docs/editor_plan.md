@@ -59,17 +59,16 @@ This replaces the earlier plan to convert questions into reflowing text blocks, 
 - **Widths.** Every text section has a width, by default running to the column's edge or to whatever sits beside
   it (blocks on one line never overlap), changed by dragging; edited text wraps at it.
 - **Marking schemes are rows; the table is drawn.** (The user, 2026-10-12.) A marking piece is a row: its `body`
-  (everything right of the question column, exactly as printed, crossing columns where the paper does), its
-  columns' printed widths and roles, and its max mark. The renderer draws each question's scheme as one table: the
-  grey header row (Question | the modern titles over the row's own columns: Expected response, Max mark, Additional
-  guidance), then one row per marking piece in part order, the column
-  rules drawn under the body where the paper draws them; the question column (three narrow columns) shows the
-  number on the question's first row, a part label on its part's first row and a sub-part label on each of its rows,
-  with a sub-sub-part label under it ("(i)" over "(A)"). Labels, rules and the header are never in the data. The printed layout is kept: the old
-  schemes keep their own columns (answer, notes, marks) under the modern titles (the user's choice), less the
-  question's total in their outer margin, which the modern schemes do not have (the user, 2026-10-14); nothing is
-  re-arranged to fit the modern papers' widths. (The header repeated on each new page matters only for the PDF
-  export, later.)
+  (everything right of the question column, exactly as printed, crossing columns where the paper does), its columns'
+  printed widths and roles, and its max mark. The renderer draws each question's scheme as one table: the grey header
+  row (Question | the modern titles over the row's own columns: Expected response, Max mark, Additional guidance),
+  then one row per marking piece in part order, the column rules drawn under the body where the paper draws them; the
+  question column (three narrow columns) shows the number on the question's first row, a part label on its part's
+  first row and a sub-part label on each of its rows, with a sub-sub-part label under it ("(i)" over "(A)"). Labels,
+  rules and the header are never in the data. The printed layout is kept: the old schemes keep their own columns
+  (answer, notes, marks) under the modern titles (the user's choice), less the question's total in their outer margin,
+  which the modern schemes do not have (the user, 2026-10-14); nothing is re-arranged to fit the modern papers'
+  widths. (The header repeated on each new page matters only for the PDF export, later.)
 - **Groups.** A figure is a group: its drawing plus the text and numbers inside it, which are text objects (left
   out of the drawing). Moving the group moves its contents; a child can be selected and edited and stays in the
   group, positioned relative to it. Table cells and multiple-choice options are groups in the same way: children
@@ -339,9 +338,9 @@ came from, in the piece's original frame; how re-extraction recognises the objec
 - **The rendering core** (`site/js/core/`): `fontmetrics.js`, `layout.js` (the layout model, the Python twin's
   fixtures in `tools/tests/layout_fixtures.json`), `maths.js`, `piece.js` (a piece's objects), `scheme.js` (a
   question's marking rows as one SQA table). The development pages (`tools/devsite/`) draw the dataset with it.
-- **The site** (`site/`): browse, practice, the paper builder (`blocks.js`, `pages.js`) and the PDF export
-  (`pdf.js`) still work from page crops (`site/data/questions.json`, `site/img/`), until they switch to the dataset
-  and the rendering core (below, "Site data migration"). `tex.js` (relationships as KaTeX) stays.
+- **The site** (`site/`): Browse, Practice, the paper builder and My library on the dataset and the rendering core
+  (`docs/website_start.md`, `docs/website_design.md`; no PDF export yet). The old site, on page crops, was removed on
+  2026-10-17 (git tag `old-site`).
 - **`.env`** holds the Anthropic API key. Never print or commit it, and never start a paid model run without the
   user's explicit go-ahead and a token estimate.
 
@@ -439,10 +438,11 @@ These are facts about the PDFs, learnt the hard way. The code that handled them 
    (the user wants much of the site redone, the builder above all: Browse, Practice, the builder (the paper view is
    dropped, 2026-10-15), My
    questions); then the editor's rounds (see "Editor"). *Pages done 2026-10-16*: the style and the pages decided and
-   consolidated into one app (`design/lab/`, `docs/website_design.md`); the editor's rounds are next.
+   consolidated into one app (`site/`, `docs/website_design.md`); the editor's rounds are next.
 5. **Build the new site** in the chosen style on the rendering core: the data migration, the pages, the PDF export,
-   then the editor.
-6. **Clean-up**: the old site code, crops and crop fonts deleted.
+   then the editor. *Pages built 2026-10-17*: the design app is the site (`site/`), on the dataset, with URLs naming
+   the course; left: keeping papers and questions in the browser (the local bank), the PDF export, the editor.
+6. **Clean-up**: the old site code, crops and crop fonts deleted. *Done 2026-10-17* (git tag `old-site`).
 
 ## Test set and pilot
 
@@ -566,9 +566,9 @@ site draws.
 2. **A layout engine of our own** (`site/js/core/layout.js`, pure functions, no measuring in the DOM): text section →
    lines → runs with their x positions and baselines, from the metrics. A line's width is its advances plus kerning
    (scripts at their size); its pitch is `lf` × the largest size on it, more where a maths run is taller; a justified
-   line gets the word spacing that fits it to `w` (a paragraph's last line only when it would run over). The renderer, the editor's line breaker and the PDF writer all use
-   it; it is tested in Node without a browser, and its results are checked against the converter's Python model on
-   the test set.
+   line gets the word spacing that fits it to `w` (a paragraph's last line only when it would run over). The renderer,
+   the editor's line breaker and the PDF writer all use it; it is tested in Node without a browser, and its results
+   are checked against the converter's Python model on the test set.
 3. **Maths typeset at build time.** `export_site.py` (through MathJax 4 under Node, as `tools/mathcheck.mjs`) writes
    each question's formulas as SVG with their width, height and depth into the site question file (`maths`: one
    entry per LaTeX and size, glyph shapes shared in one `defs` per question). The site shows them without loading
@@ -607,6 +607,10 @@ site draws.
 
 ## Site data migration
 
+*The pages switched on 2026-10-17*: the site draws the dataset (built per course by `site/build.py`), the address names
+the course, and the crop files are gone. What follows is the plan as written; the local bank and `paper.json` version
+3 are still to do.
+
 **Layout** (written by `export_site.py`, per course):
 
 ```
@@ -624,12 +628,13 @@ site/fonts/                          sqa-font and its metrics, for every course
 - **Review images** (development only, not on the public site): each piece's original page region, rendered as the
   crops are today, for the maintainer's review pages (`courses/<course>/review/`, served by `tools/serve.py`).
 - **Index entry**: today's question record without its crops and geometry (`q_img`, `ms_img`, `stem_img`, `fs`,
-  `fs_ms`, `num_font`, parts' `imgs`, `ms_imgs` and label boxes) and without `text` (moved to `search.json`):
-  `{id, source, also_in, type, marks, unit, topics, kind, difficulty, simple, in_spec, spec_notes, summary,
-  summary_clean, formulas, answer, family, parts: [{label, parent, marks, space, topic, kind, formulas, depends_on,
-  given}]}` (`given` as runs). Measured on the first export (2026-10-14): `index.json` 676 KB, `search.json`
-  428 KB, the 724 question files 17 MB with their typeset formulas, their 1,213 drawing files 50 MB. A local question gets the same entry, computed in the browser from its own data
-  (`indexEntry(question)`), so Browse, filters and the builder treat it like an official one.
+  `fs_ms`, `num_font`, parts' `imgs`, `ms_imgs` and label boxes) and without `text` (moved to `search.json`): `{id,
+  source, also_in, type, marks, unit, topics, kind, difficulty, simple, in_spec, spec_notes, summary, summary_clean,
+  formulas, answer, family, parts: [{label, parent, marks, space, topic, kind, formulas, depends_on, given}]}`
+  (`given` as runs). Measured on the first export (2026-10-14): `index.json` 676 KB, `search.json` 428 KB, the 724
+  question files 17 MB with their typeset formulas, their 1,213 drawing files 50 MB. A local question gets the same
+  entry, computed in the browser from its own data (`indexEntry(question)`), so Browse, filters and the builder treat
+  it like an official one.
 - **Loading**: at start, `courses.json`, then the course's index, families and taxonomy (as `loadData` does now) and
   the local bank. `S.byId` holds index entries; a full question comes from `await question(id)` (fetched and
   cached; local questions from the bank). A view makes sure what it draws is loaded: Browse cards load as they come
@@ -654,9 +659,9 @@ site/fonts/                          sqa-font and its metrics, for every course
 - **URLs** carry the course from now on: `#/higher-physics/browse?…`, `#/higher-physics/q/<id>`,
   `#/higher-physics/build`; `#/` opens the last course used (the only one, for now). A course switcher appears with
   the second course.
-- **Order of work**: `export_site.py` writes the new layout for the converted questions (done) → the site's loading, storage
-  (IndexedDB, `paper.json` version 3) and URLs switch over together with the renderer → the old `site/data` files,
-  crops and crop fonts are deleted. The site test follows each step.
+- **Order of work**: `export_site.py` writes the new layout for the converted questions (done) → the site's loading,
+  storage (IndexedDB, `paper.json` version 3) and URLs switch over together with the renderer → the old `site/data`
+  files, crops and crop fonts are deleted. The site test follows each step.
 
 ## Editor
 

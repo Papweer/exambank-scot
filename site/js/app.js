@@ -1,4 +1,4 @@
-// The website: a bank of SQA past-paper questions, drawn as printed, to browse, practise and build papers from. One page
+// The website: a bank of past-paper questions, drawn as printed, to browse, practise and build papers from. One page
 // (build.py) holds the list of courses (SITE), the rendering core (CORE) and these scripts, in order and in one scope:
 // app.js (helpers, the course and its questions, drawing questions, page parts, routing), profiles.js (what a course is
 // beyond its data), sample.js (stand-ins for what the bank does not have yet), nav.js (the bar and the course picker),
@@ -81,7 +81,8 @@ const iconbtn = (ic, text, attrs = "", cls = "") => `<button class="iconbtn ${cl
 // ---------- the course: its data (fetched when it is chosen) and its profile (profiles.js) ----------
 const LEVELS = [["n5", "National 5", "N5"], ["higher", "Higher", "H"], ["ah", "Advanced Higher", "AH"]];   // (the short forms wherever space is short)
 // The course shown: {id, name, level, subject, levelId, letter, profile, entries (the index), byId, q (questions in
-// full, as their papers load), tax (the taxonomy), search, rels, sheets, units, unit, series, years, marks}
+// full, as their papers load), tax (the taxonomy), search, rels, sheets, papers (each one's version), units, unit,
+// series, years, marks}
 let C = null;
 const courseHooks = [];
 const onCourse = fn => courseHooks.push(fn);             // (a page's own course-derived data, made again for a new course)
@@ -108,11 +109,11 @@ async function loadCourse(id) {
   for (const fn of courseHooks) fn();
 }
 async function readCourse(meta) {
-  const data = await fetch(`data/${meta.id}/course.json`).then(r => { if (!r.ok) throw new Error(`${meta.id}: ${r.status}`); return r.json(); });
+  const data = await fetch(`data/${meta.id}/course.json?v=${meta.v}`).then(r => { if (!r.ok) throw new Error(`${meta.id}: ${r.status}`); return r.json(); });
   const profile = profileOf(meta.id), level = LEVELS.find(l => l[1] === meta.level) || [meta.level.toLowerCase(), meta.level, meta.level];
   const entries = data.index, years = entries.map(year);
   const course = { ...meta, levelId: level[0], letter: level[2], profile, entries, byId: Object.fromEntries(entries.map(e => [e.id, e])), q: {}, loads: new Map(),
-                   tax: data.taxonomy, search: data.search, rels: data.relationships || {}, sheets: data.sheets || [],
+                   tax: data.taxonomy, search: data.search, rels: data.relationships || {}, sheets: data.sheets || [], papers: data.papers,
                    years: [Math.min(...years), Math.max(...years)], marks: [Math.min(...entries.map(e => e.marks)), Math.max(...entries.map(e => e.marks))] };
   // the units in the taxonomy's order, a colour each (one with no question on the course a grey)
   let slot = 0;
@@ -159,7 +160,7 @@ const recTag = id => { const r = recOf(id); return r ? `<span class="rec" data-r
 // ---------- loading: a paper's file holds its questions in full and their drawings ----------
 function loadPaper(paper) {
   const course = C;
-  if (!course.loads.has(paper)) course.loads.set(paper, fetch(`data/${course.id}/papers/${paper}.json`).then(r => { if (!r.ok) throw new Error(`${paper}: ${r.status}`); return r.json(); })
+  if (!course.loads.has(paper)) course.loads.set(paper, fetch(`data/${course.id}/papers/${paper}.json?v=${course.papers[paper]}`).then(r => { if (!r.ok) throw new Error(`${paper}: ${r.status}`); return r.json(); })
     .then(({ questions, figs }) => {
       const urls = {};
       for (const [src, v] of Object.entries(figs)) urls[src] = v.startsWith("data:") ? v : URL.createObjectURL(new Blob([v], { type: "image/svg+xml" }));

@@ -1,18 +1,21 @@
-"""Builds the website (docs/editor_plan.md, "Order of work"): one page holding the app (its scripts and stylesheets, the
-rendering core from site/js/core, sqa-font, the list of courses), and a data folder for each course that has questions
-(site/data/courses.json, site/data/<course>/), fetched when the course is chosen:
+"""Builds the website into site/build/, a static site to serve as it is (a local server, or a host such as GitHub
+Pages: README, "Website"): one page holding the app (its scripts, js/, and stylesheets, css/; the rendering core,
+js/core/; sqa-font; the list of courses), and a data folder for each course that has questions (data/courses.json,
+data/<course>/), fetched when the course is chosen:
     build/index.html
     build/data/<course>/course.json        the course's index, search text, taxonomy, typeset relationships, its
                                            sheets and papers
     build/data/<course>/papers/<paper>.json    a paper's questions in full, with their drawings
     build/data/<course>/res/<sheet>-<n>.png    the pages of its data and relationships sheets
-It runs locally (the course and paper files are fetched, so it needs a server; a tablet on the same network opens it at
-this computer's address):
-    .venv/bin/python design/lab/build.py
-    python3 -m http.server 8100 -d design/lab/build      then open http://localhost:8100
+Each data file is fetched with a hash of its contents (?v=), so a browser never mixes a new build with files it kept
+from an old one. The files are fetched, so the site needs a server (a tablet on the same network opens it at this
+computer's address):
+    .venv/bin/python site/build.py
+    python3 -m http.server 8100 -d site/build      then open http://localhost:8100
 Drawings over HEAVY bytes (photographs and dense plots drawn as paths) go in as JPEG images, to keep the files small.
 """
 import base64
+import hashlib
 import json
 import re
 import shutil
@@ -21,10 +24,9 @@ from pathlib import Path
 
 import pymupdf
 
-HERE = Path(__file__).parent
-ROOT = HERE.parents[1]
-SITE = ROOT / "site"
-OUT = HERE / "build"
+SITE = Path(__file__).parent
+ROOT = SITE.parent
+OUT = SITE / "build"
 CORE = ["fontmetrics", "maths", "layout", "piece", "scheme"]     # in dependency order
 SCRIPTS = ["app.js", "profiles.js", "sample.js", "nav.js", "themes.js", "browse.js", "practice.js", "booklet.js", "builder.js",
            "cover.js", "library.js"]                             # (one scope: a file's top level may use only those before it)
@@ -49,6 +51,11 @@ def bundle_core():
 
 def data_uri(data, mime):
     return f"data:{mime};base64,{base64.b64encode(data).decode()}"
+
+
+def version(data):
+    """What a data file is fetched with (?v=): a hash of its contents."""
+    return hashlib.sha256(data).hexdigest()[:10]
 
 
 def drawing(path):
@@ -89,9 +96,10 @@ def relationships(course, taxonomy):
 
 
 def write_papers(data, index, out):
-    """One file per paper: its questions in full and their drawings ({questions: {id: q}, figs: {src: drawing}})."""
+    """One file per paper: its questions in full and their drawings ({questions: {id: q}, figs: {src: drawing}});
+    returns {paper: (size, version)}."""
     out.mkdir(parents=True)
-    by_paper, sizes = {}, {}
+    by_paper, papers = {}, {}
     for e in index:
         by_paper.setdefault(e["source"]["paper"], []).append(e["id"])
     for paper, ids in by_paper.items():
@@ -100,16 +108,16 @@ def write_papers(data, index, out):
             q = json.loads((data / "q" / f"{qid}.json").read_text())
             drawings_of(q, srcs)
             questions[qid] = q
-        f = out / f"{paper}.json"
-        f.write_text(json.dumps({"questions": questions, "figs": {s: drawing(data / s) for s in sorted(srcs)}},
-                                ensure_ascii=False, separators=(",", ":")))
-        sizes[paper] = f.stat().st_size
-    return sizes
+        body = json.dumps({"questions": questions, "figs": {s: drawing(data / s) for s in sorted(srcs)}},
+                          ensure_ascii=False, separators=(",", ":")).encode()
+        (out / f"{paper}.json").write_bytes(body)
+        papers[paper] = (len(body), version(body))
+    return papers
 
 
 def write_sheets(course, data, out):
     """The course's sheets (each res/<sheet>.json: its title and pages, a page an image), their pages copied beside
-    the paper files: [{id, title, pages: [url]}]."""
+    the paper files: [{id, title, pages: [url?v=]}]."""
     out.mkdir(parents=True)
     sheets = []
     for manifest in sorted((data / "res").glob("*.json")):
@@ -119,7 +127,7 @@ def write_sheets(course, data, out):
             src = next(o["src"] for o in page["objects"] if o.get("t") == "img")
             name = f"{m['id']}-{n}{Path(src).suffix}"
             shutil.copyfile(data / src, out / name)
-            pages.append(f"data/{course}/res/{name}")
+            pages.append(f"data/{course}/res/{name}?v={version((out / name).read_bytes())}")
         sheets.append({"id": m["id"], "title": m["title"], "pages": pages})
     order = ["datasheet", "relationships"]                 # (the data sheet first, as the papers print them)
     return sorted(sheets, key=lambda s: (order.index(s["id"]) if s["id"] in order else len(order), s["id"]))
@@ -132,7 +140,7 @@ def build_course(course):
     index = json.loads((data / "index.json").read_text())
     taxonomy = json.loads((data / "taxonomy.json").read_text())
     search = json.loads((data / "search.json").read_text())
-    sizes = write_papers(data, index, out / "papers")
+    papers = write_papers(data, index, out / "papers")
     body = {
         "id": cid,
         "index": [{k: e[k] for k in INDEX_KEYS if k in e} for e in index],
@@ -140,12 +148,14 @@ def build_course(course):
         "taxonomy": {k: taxonomy[k] for k in ("units", "topics", "kinds", "series", "formulas") if k in taxonomy},
         "relationships": relationships(cid, taxonomy),
         "sheets": write_sheets(cid, data, out / "res"),
-        "papers": sorted(sizes),
+        "papers": {paper: v for paper, (_, v) in sorted(papers.items())},
     }
-    (out / "course.json").write_text(json.dumps(body, ensure_ascii=False, separators=(",", ":")))
-    print(f"  {cid}: {len(index)} questions, {len(sizes)} papers, {sum(sizes.values()) / 1e6:.1f} MB "
-          f"(largest {max(sizes.values()) / 1e6:.1f} MB), {len(body['sheets'])} sheets")
-    return {k: course[k] for k in ("id", "name", "level", "subject")}
+    text = json.dumps(body, ensure_ascii=False, separators=(",", ":")).encode()
+    (out / "course.json").write_bytes(text)
+    sizes = [size for size, _ in papers.values()]
+    print(f"  {cid}: {len(index)} questions, {len(papers)} papers, {sum(sizes) / 1e6:.1f} MB "
+          f"(largest {max(sizes) / 1e6:.1f} MB), {len(body['sheets'])} sheets")
+    return {**{k: course[k] for k in ("id", "name", "level", "subject")}, "v": version(text)}
 
 
 def main():
@@ -160,12 +170,13 @@ def main():
         for face, w, s in [("Regular", "normal", "normal"), ("Bold", "bold", "normal"),
                            ("Italic", "normal", "italic"), ("BoldItalic", "bold", "italic")])
     js = lambda v: json.dumps(v, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
-    page = (HERE / "page.html").read_text()
-    for slot, text in [("/*FONTS*/", fonts), ("/*STYLES*/", "\n".join((HERE / f).read_text() for f in STYLES)),
+    page = (SITE / "page.html").read_text()
+    for slot, text in [("/*FONTS*/", fonts), ("/*STYLES*/", "\n".join((SITE / "css" / f).read_text() for f in STYLES)),
                        ("/*SITE*/", js(site)), ("/*CORE*/", bundle_core()),
-                       ("/*APP*/", "\n".join((HERE / f).read_text() for f in SCRIPTS))]:
+                       ("/*APP*/", "\n".join((SITE / "js" / f).read_text() for f in SCRIPTS))]:
         page = page.replace(slot, text)
     (OUT / "index.html").write_text(page)
+    (OUT / ".nojekyll").touch()                            # (GitHub Pages serves the files as they are)
     print(f"{(OUT / 'index.html').relative_to(ROOT)}: {(OUT / 'index.html').stat().st_size / 1e6:.1f} MB, {len(courses)} course(s)")
 
 

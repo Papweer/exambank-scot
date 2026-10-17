@@ -1,5 +1,5 @@
 {
- "_about": "The taxonomy's relationship keys (taxonomy.json `formulas`, the index's `formulas`) as the relationships sheet prints them: LaTeX for a formula, words for the rest. The app typesets them (design/lab/build.py); they belong in the taxonomy in time (docs/metadata_needed.md).",
+ "_about": "The taxonomy's relationship keys (taxonomy.json `formulas`, the index's `formulas`) as the relationships sheet prints them: LaTeX for a formula, words for the rest. The site typesets them (site/build.py); they belong in the taxonomy in time (docs/metadata_needed.md).",
  "d=vt": {
   "tex": "d=\\bar{v}t"
  },

@@ -21,35 +21,37 @@ the converted dataset. This is where to find what that work needs.
   SQA table). Every question is set in `sqa-font` (`site/fonts/sqa-font-*`, its metrics in
   `sqa-font-metrics.json`). `tools/devsite/review/questions.html` (served by `tools/serve.py`, port 8770) shows how
   questions are loaded and drawn.
-- **The app** (`design/lab/`; the design rounds' pages, consolidated 2026-10-16; how each page works:
-  `docs/website_design.md`). `.venv/bin/python design/lab/build.py` writes `build/index.html` (the scripts and
-  stylesheets, the rendering core, `sqa-font`, the list of courses) and a data folder for each course in
-  `site/data/courses.json` that has questions: `build/data/<course>/course.json` (the index, search text, taxonomy,
-  typeset relationships, sheets), a file per paper with its questions and drawings, the sheets' pages; not committed.
-  It runs locally (the user, 2026-10-15): `python3 -m http.server 8100 -d design/lab/build`, then
-  http://localhost:8100 (a tablet on the same network uses this computer's address); after a rebuild a reload shows
-  the change. The scripts share one scope, in the order `build.py` lists them (`app.js` says what each holds). A
-  course's data is fetched when it is chosen and kept; the address names the course (`?c=<course>`), so links,
-  bookmarks and reloads open on it. What the app knows of a course beyond its data is in `profiles.js`: `BASE` fits
-  the SQA's National 5 and Higher sciences (exam timings, Section 1's sample question, the command words, the
-  booklets as page recipes with the covers' paragraphs), and a course's profile gives only what differs (Higher
-  Physics: its four course versions, the share codes' prefixes, its units' short names); units take their colours in
-  the taxonomy's order, the sheets come from the data. Each page keeps its state for each course (`perCourse`; the
-  builder its papers). What the bank does not have yet runs on sample data in `sample.js` (marked "sample" where it
-  shows). To add a course: export it to `site/data/<course>/` and list it in `courses.json`, give it a profile in
-  `profiles.js` where it differs from `BASE` (and `courses/<course>/relationships.json` for its relationships'
-  LaTeX), rebuild.
+- **The website** (`site/`; the design rounds' pages, consolidated 2026-10-16 and made the site 2026-10-17; how each
+  page works: `docs/website_design.md`). `.venv/bin/python site/build.py` writes `site/build/` (not committed):
+  `index.html` (the scripts from `site/js/` and stylesheets from `site/css/`, the rendering core, `sqa-font`, the list
+  of courses) and a data folder for each course in `site/data/courses.json` that has questions:
+  `data/<course>/course.json` (the index, search text, taxonomy, typeset relationships, sheets), a file per paper with
+  its questions and drawings, the sheets' pages, each fetched with a hash of its contents (`?v=`). It runs locally:
+  `python3 -m http.server 8100 -d site/build`, then http://localhost:8100 (a tablet on the same network uses this
+  computer's address); after a rebuild a reload shows the change. `npm test` walks every page in headless Firefox
+  (`tests/site.test.mjs`, about 15 s, on the build). `site/publish.py REMOTE` builds and pushes the build to a branch
+  for a static host (GitHub Pages; README, "Website"). The scripts share one scope, in the order `build.py` lists them
+  (`app.js` says what each holds). A course's data is fetched when it is chosen and kept; the address names the course
+  (`?c=<course>`), so links, bookmarks and reloads open on it. What the app knows of a course beyond its data is in
+  `site/js/profiles.js`: `BASE` fits the SQA's National 5 and Higher sciences (exam timings, Section 1's sample
+  question, the command words, the booklets as page recipes with the covers' paragraphs and the notice), and a
+  course's profile gives only what differs (Higher Physics: its four course versions, the share codes' prefixes, its
+  units' short names); units take their colours in the taxonomy's order, the sheets come from the data. Each page
+  keeps its state for each course (`perCourse`; the builder its papers). What the bank does not have yet runs on
+  sample data in `site/js/sample.js` (marked "sample" where it shows). To add a course: export it to
+  `site/data/<course>/` and list it in `courses.json`, give it a profile in `profiles.js` where it differs from `BASE`
+  (and `courses/<course>/relationships.json` for its relationships' LaTeX), rebuild. Before the site goes public:
+  papers and questions kept in the browser (they live in memory now, with sample ones), the PDF export (Export says
+  what it would make), real metadata for the sample filters (`docs/metadata_needed.md`).
 - **No variants** (the user, 2026-10-14): the site has no families of near-identical questions (no grouping, versions
   filter or "other versions"); `families.json` and the index's `family` can go from the export when the site is built.
 - **Page classes never reuse the renderer's names** (piece, text, run, maths, slot, rules, table, cell, group, figure,
   option, img, scheme): a page rule would restyle the questions (a `.option` rule once broke every multiple-choice
   option). A page's own classes, state classes too, carry its prefix (`bd-`, `pr-`, `b-`) so they never meet a
   site-wide one (an `empty` state class on an answer space once took the site's `.empty` empty-state style).
-- **The current site** (`site/index.html`, `site/js/*.js`, `site/style.css`) still runs on the old page crops
-  (`site/data/questions.json`, `site/img/`, the crop fonts `site/fonts/f_*`, `fonts.css`). It is to be replaced: the
-  user dislikes much of it, the paper builder above all. Nothing is kept for compatibility (the site is not public):
-  no migration of saved papers or browser storage; the crop files and old code are deleted once the new site draws
-  the dataset.
+- **The old site** (page crops, crop fonts, `pdf.js`) was removed on 2026-10-17; it is kept at the git tag
+  `old-site`. Nothing is kept for compatibility (the site is not public): no migration of saved papers or browser
+  storage.
 
 ## Read first
 
@@ -58,10 +60,8 @@ the converted dataset. This is where to find what that work needs.
   IndexedDB, `paper.json` version 3, URLs with the course), "Editor" (the UX approach and the editor's plan), "Order
   of work" (step 4, design: the site's style and pages done, the editor's rounds next).
 - `docs/website_design.md`: how each page works, as the design rounds decided.
-- `docs/paper_builder_design.md`: what today's builder does and why; generated papers follow the 2025 N5
+- `README.md`, "Website": building, testing and publishing the site; generated papers follow the 2025 N5
   single-sitting booklet (`shared/booklet_reference/`).
-- `README.md`, "Website": today's features (Browse, Practice, the paper builder, the paper view, PDF export); the
-  paper view is dropped from the new site.
 - `courses/higher-physics/taxonomy.md`: the classification behind the filters.
 
 ## How the user wants it done

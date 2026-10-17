@@ -1,7 +1,7 @@
 # Metadata the site needs
 
 What the agreed page designs (`docs/website_design.md`) need from the bank that it lacks, or has in another form.
-Until the bank has it, the app (`design/lab/`) runs it on sample data (`sample.js`, marked "sample" on the page) or
+Until the bank has it, the site (`site/`) runs it on sample data (`site/js/sample.js`, marked "sample" on the page) or
 makes it itself. Each entry says what to add, where it goes and what the app does meanwhile. Later rounds add theirs;
 remove an entry when the export carries it.
 
@@ -15,7 +15,7 @@ remove an entry when the export carries it.
   each result with it. The paper builder will want the per-part values too, to show a paper's balance of C and A
   marks. SQA does not publish this per question, so it would come from a classification pass like the one that
   gave `difficulty` (a model run, which needs the user's go-ahead and a token estimate). Meanwhile: sample values,
-  leaning on `difficulty` (`gradeOf`, `design/lab/sample.js`).
+  leaning on `difficulty` (`gradeOf`, `site/js/sample.js`).
 - **How candidates did** (sample). Per question (better, per part): most got it right, about half, few. The source
   would be SQA's course reports, which name the questions candidates did well or badly on, for the years that have
   one. Meanwhile: sample values.
@@ -25,7 +25,7 @@ remove an entry when the export carries it.
   formulas (`vectors`, `energy-conservation`, `oscilloscope`, `given-relationship`…). The export would typeset them
   with the converter's MathJax (as it does a question's formulas) and ship the SVG, so the site runs no MathJax.
   Meanwhile: `courses/higher-physics/relationships.json` (every code; written from the sheet), typeset by
-  `design/lab/build.py`. When the export takes it over, some codes could be renamed to match the sheet (`Rs=R1+R2` is
+  `site/build.py`. When the export takes it over, some codes could be renamed to match the sheet (`Rs=R1+R2` is
   printed with R_T; `F=Gm1m2/r²` with Mm).
 - **Command words, grouped by meaning.** Eight choices: Calculate or determine (with Estimate); State, name or
   identify (with Give); Explain or justify; Show that (with "Show by calculation"); Describe; Suggest or predict;
@@ -34,7 +34,7 @@ remove an entry when the export carries it.
   "Using your knowledge of physics, comment", which the open-ended kind already covers). Needed per part, from each
   part's own text, as an index field (`commands`), made by `tools/export_site.py`: no classification needed.
   Meanwhile: regular expressions over the whole question's search text (the profile's `commands`,
-  `design/lab/profiles.js`, matched in the browser), which also match words that are not the task.
+  `site/js/profiles.js`, matched in the browser), which also match words that are not the task.
 - **Nothing for the filters dropped from Browse:** Used before, Your practice, Place in the paper, Data sheet,
   Reading, Number of parts, Context, Kind of drawing, Contains, Maths needed.
 - **No variants:** `families.json` and the index's `family` go from the export (`docs/website_start.md`).
