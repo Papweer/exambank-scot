@@ -176,7 +176,8 @@ The same in both, what the round also shows:
 - **Speed**: a keystroke takes 5-9 ms on the test set's largest piece (Chromium and Firefox on a laptop), only the
   edited text drawn again.
 
-Questions for the user: which way of typing (on the iPad above all); the visual formula editor; the typing aids;
-where the text's tools are (the toolbar's row, or a bar above the on-screen keyboard); the lines' rules.
-
-**Picks**: (waiting for the user)
+**Picks** (the user, 2026-10-17): **the browser's own caret** ("works much better on safari and on Firefox supports
+spell check"; the drawn caret removed); **the visual formula editor** (its hint line removed); **the typing aids** as
+they are; **the text's tools in the toolbar's row**, and, at the user's word, **a compact bar of them by words
+highlighted** (bold, italic, underline, raised, lowered: above the words with a mouse, below them on a touch screen,
+where the system's own menu is above; its keys act on the press, so the highlight stays).

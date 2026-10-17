@@ -534,13 +534,12 @@ function edPointerDown(ev) {
   if (ev.button > 0 || ED.showOrig) return;
   if (ev.target.closest(".ed-float, .answer-opt, button, a, input, select")) return;
   const focused = document.activeElement;                   // (the canvas has the keys: a button or field lets go of them)
-  if (focused && focused !== document.body && !focused.closest("#ed-canvas, #ed-ime")) focused.blur();
+  if (focused && focused !== document.body && !focused.closest("#ed-canvas")) focused.blur();
   if (ET) {                                                 // typing: on the text, the caret; anywhere else, the typing ends
     if (ev.target.closest(".ed-ce")) return;                // (the browser's own caret and selection)
     const sh = ev.target.closest(".ed-sheet");
-    if (sh && txOnText(sh._sf, ev)) {
-      if (!ev.target.closest(".ed-txh") && txFormulaAt(ev.clientX, ev.clientY)) { ev.preventDefault(); return; }
-      if (ET.mode === "drawn") { txPointerDown(ev, sh._sf, edAt(sh._sf, ev)); edPress = { txt: true, id: ev.pointerId }; }
+    if (sh && txOnText(sh._sf, ev)) {                       // (beside the copy's lines, still on the text: a formula, or nothing)
+      if (txFormulaAt(ev.clientX, ev.clientY)) ev.preventDefault();
       return;
     }
     txEnd({ quiet: true });
@@ -575,7 +574,6 @@ function edLongPress() {                                    // a finger held sti
 }
 function edPointerMove(ev) {
   if (ev.pointerType === "touch" && edTouches.has(ev.pointerId)) { const t = edTouches.get(ev.pointerId); t.x = ev.clientX; t.y = ev.clientY; if (edPinch) return edPinchMove(); }
-  if (edPress?.txt) { if (ev.pointerId === edPress.id) txPointerMove(ev); return; }   // (the caret, dragged)
   const p = edPress;
   if (!p) {                                                 // (a mouse over the paper: what a click would pick, outlined;
     if (ev.pointerType !== "mouse" || ED.showOrig) return;  //  over a picked group, its part under the pointer)
@@ -612,7 +610,6 @@ function edPointerUp(ev) {
     if (edPinch) { if (!edTouches.size) edPinchEnd(); return; }
   }
   if (edPress && ev.pointerId !== edPress.id) { if (edPress.hold === ev.pointerId) edPress.hold = null; return; }   // (the held finger lifted)
-  if (edPress?.txt) { txPointerUp(ev); edPress = null; return; }
   clearTimeout(edLongTimer);
   const p = edPress;
   edPress = null;
@@ -818,7 +815,7 @@ function edMenu(sf, at, cx, cy) {
 // ---------- keys ----------
 function edKey(ev) {
   if (!ED.q || $("#layer .scrim-layer") || !$("#ed-canvas")) return;
-  if (ET) { if (ev.key === "Escape" && !ev.target.closest?.("#ed-ime, .ed-ce, .ed-poplayer")) txEnd(); return; }   // (typing: the text's own keys)
+  if (ET) { if (ev.key === "Escape" && !ev.target.closest?.(".ed-ce, .ed-poplayer")) txEnd(); return; }   // (typing: the text's own keys)
   const typing = ev.target.closest?.("input, select, textarea");
   const onPage = !document.activeElement || document.activeElement === document.body || !!document.activeElement.closest?.("#ed-canvas");   // (not a button with the focus)
   const mod = ev.ctrlKey || ev.metaKey, k = ev.key.toLowerCase();
@@ -1095,7 +1092,7 @@ function edRefreshChrome() {
 function edRefresh() {                                      // after a change: the sheets, the panel, the page's state
   const box = $("#ed-canvas");
   if (box) edCanvas(box);
-  if (ET?.mode === "native") { ET.ce = null; txCeMount(); }   // (the sheets drawn again: the text's editable copy again)
+  if (ET) { ET.ce = null; txCeMount(); }                    // (the sheets drawn again: the text's editable copy again)
   edPanels();
   edRefreshChrome();
 }

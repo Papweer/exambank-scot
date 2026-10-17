@@ -89,22 +89,13 @@ body.ed-dragging .ed-tag { display: none; }
 .ed-txlayer { position: absolute; transform-origin: 0 0; pointer-events: none; }
 .ed-txbox { position: absolute; left: -3px; top: -3px; margin: 0; padding: 0 3px 0 3px; box-sizing: content-box; border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
             border-right: 1.5px dashed var(--accent); border-radius: 2px; }
-.ed-txsel { position: absolute; background: color-mix(in srgb, var(--accent) 26%, transparent); }
-.ed-caret { position: absolute; width: 1.5px; margin-left: -.75px; background: var(--accent); animation: ed-blink 1.06s steps(1) infinite; }
-.ed-caret.up { transform: scaleY(.62) translateY(-38%); transform-origin: 50% 0; }
-.ed-caret.down { transform: scaleY(.62) translateY(62%); transform-origin: 50% 0; }
-@keyframes ed-blink { 50% { opacity: 0; } }
-.ed-txcomp { position: absolute; height: 0; border-top: 1.5px solid var(--accent); }
-.ed-txh { position: absolute; width: 2px; margin-left: -1px; background: var(--accent); pointer-events: auto; touch-action: none; }
-.ed-txh::after { content: ""; position: absolute; left: 50%; width: 16px; height: 16px; margin-left: -8px; border-radius: 50%; background: var(--accent); }
-.ed-txh.a::after { top: -14px; } .ed-txh.b::after { bottom: -14px; }
-.ed-txh::before { content: ""; position: absolute; inset: -18px -18px; }
 .ed-runinto { position: absolute; border: 1.5px dashed var(--warn); border-radius: 4px; background: color-mix(in srgb, var(--warn) 10%, transparent); }
-#ed-ime { position: fixed; left: 0; top: 0; z-index: -1; width: 4px; height: 20px; padding: 0; border: 0; margin: 0; opacity: 0; resize: none; overflow: hidden;
-          font-size: 16px; color: transparent; background: transparent; caret-color: transparent; pointer-events: none; }   /* (16 px: iOS does not zoom to it) */
 .ed-ce { position: absolute; z-index: 3; outline: none; caret-color: var(--accent, #3050ff); color: #000; font-family: sqa-font; font-kerning: normal; font-variant-ligatures: none;
          -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; white-space: pre; }
 .ed-cel { position: absolute; white-space: pre; }
+.ed-selbar { position: fixed; z-index: 70; }                /* (words highlighted: the compact text tools by them) */
+.ed-selbar .ed-tb { width: var(--ctl); height: var(--ctl); font: 600 15px/1 Georgia, "Times New Roman", serif; color: var(--text); }
+.ed-selbar .ed-tb sup, .ed-selbar .ed-tb sub { font-size: .7em; }
 .ed-cem { display: inline-block; vertical-align: baseline; cursor: pointer; }
 .ed-ce ::selection { background: color-mix(in srgb, #3050ff 28%, transparent); }
 .ea-tools[hidden] { display: none; }

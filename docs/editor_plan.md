@@ -730,28 +730,34 @@ whole bank or a selection of questions. Browse shows them with its "My questions
   the question (questions are small). Ctrl+Z and Ctrl+Shift+Z.
 
 **Text**
-- Double click (or Enter) on a text section edits it. The text is never handed to the browser as `contenteditable`: a
-  hidden textarea receives the keystrokes, input-method composition and clipboard events; the editor changes the
-  model, re-breaks the lines (from the edited line until the breaks meet the stored ones) and redraws, drawing the
-  caret and the selection itself from the layout engine's glyph positions, which also turn clicks into positions.
-  This is how code editors work, and it is possible because the layout is ours. It must feel exactly as responsive
-  as typing anywhere else: each keystroke is laid out and drawn within one frame (only the edited section is laid
-  out again), on tablets as well as desktops.
+- A picked text clicked again (or double clicked, or Enter) is typed in. Decided in the design rounds (round 3,
+  `docs/editor_design.md`, in place of the hidden textarea this plan began with): while it is typed in, the section is
+  an editable copy of its own lines (`contenteditable`, each line where the printed one is), so the browser's caret,
+  selection handles, magnifier, spelling, autocorrect and dictation work; every change still goes through the model
+  (the editor takes each input before the browser applies it, re-breaks the lines from the edited line until the
+  breaks meet the stored ones, and draws the copy again; an input method's text is read back when it is done). It
+  must feel exactly as responsive as typing anywhere else: each keystroke is laid out and drawn within one frame (only
+  the edited section is laid out again), on tablets as well as desktops. The text's tools take the toolbar's row; words
+  highlighted bring a compact bar of bold, italic, underline, raised and lowered by them.
 - Keys: typing; Backspace and Delete (across runs; a maths run counts as one character; at a paragraph's start they
   join paragraphs); Enter (new paragraph); Shift+Enter (forced line break); the arrows, Home and End, Ctrl with the
   arrows by word, Shift to select; Ctrl+A (the section); Ctrl+B, I and U; superscript and subscript (toolbar,
   Ctrl+. and Ctrl+,); Ctrl+M inserts a maths run.
 - Mouse: click places the caret, drag selects, double click selects a word, triple click a paragraph.
 - Copy and paste: plain text to and from other programs; within the site, runs keep their styles and maths.
-- Typing aids: "." typed between digits becomes the paper's decimal point ("·" in the older papers); ^ and _ start a
-  superscript or subscript. Spell-checking comes later (the browser's cannot see text the editor draws).
+- Typing aids: "." typed between digits becomes the paper's decimal point ("·" in the papers to 2020, "." from 2022);
+  ^ and _ start a superscript or subscript (to a space); "-" in a superscript is the papers' minus; "x10^" is "× 10"
+  with a raised power. Spelling is the browser's own.
 
 **Maths**
-- A maths run is one chip in its line. Double click (or Enter when it is selected) opens a small LaTeX editor under
-  it: the LaTeX, a live preview in the maths font, a palette of the usual symbols and structures (Greek letters, ×, ±,
-  √, fractions, powers, subscripts, arrows) so LaTeX need not be remembered, and the error instead of a preview while
-  the LaTeX is invalid. A display equation (a text section holding one maths run) is edited the same way.
-- MathJax loads with the editor only; a changed formula's SVG goes into the question's maths cache when it is saved.
+- A maths run is one chip in its line. A click on it (or Enter when it is selected) opens a visual formula editor
+  (decided in round 3: MathLive): the formula typed as it looks, "/" a fraction, "^" a power, keys for shapes, signs
+  and Greek letters, MathLive's keyboard on a touch screen, so no LaTeX is needed; under it, what it prints as (MathJax);
+  the LaTeX is a side option, folded away. MathLive keeps the LaTeX of what is not changed, so a formula opened and
+  closed is untouched; the bank's \prescript and "½" go in and out converted (MathLive knows neither). A display
+  equation (a text section holding one maths run) is edited the same way.
+- MathJax (and MathLive) load with the editor only; a changed formula's SVG goes into the question's maths cache when
+  it is saved.
 
 **Tables and options**
 - A table: drag its column and row lines to resize; add or remove rows and columns, merge and split cells, choose the

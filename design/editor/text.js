@@ -2,17 +2,16 @@
 // character with its style, a formula, a forced line break, a tab) with its soft breaks (where a printed line
 // wrapped); an edit re-breaks the lines from the one edited, at the section's width, and stops where the breaks meet
 // the stored ones again (lines before the edited one never change: docs/editor_plan.md, "Text sections"). A run of
-// typing is one undo step. Two ways to type, round 3's concepts (TX.mode):
-//   "drawn"   a hidden text field takes the keys (and the on-screen keyboard), the editor draws the caret, the
-//             selection and, on touch, its own handles, from the layout engine's positions (the plan's way)
-//   "native"  the section becomes an editable copy of its lines while it is typed in, so the browser's own caret,
-//             selection handles, loupe, autocorrect and dictation work; the editor still makes every change
+// typing is one undo step. Typed with the browser's own caret (round 3's pick): while it is typed in, the section is
+// an editable copy of its own lines, each where the printed one is, so the browser's caret, selection handles,
+// magnifier, spelling, autocorrect and dictation work; the editor still makes every change (it re-breaks the lines and
+// draws the copy again). The text's tools are in the toolbar's row; words highlighted bring a compact bar of them.
 // Formulas open in a visual editor (MathLive), what they print as drawn by MathJax (mathjax.js), LaTeX on the side.
 // Typing aids (TX.aids): "." between digits is the papers' decimal point "·"; ^ and _ start a raised or lowered run
 // (to a space); "-" in a raised run is the papers' minus; "x10^" is "× 10" with a raised power. Ctrl+Z undoes one.
 "use strict";
 
-const TX = { mode: "drawn", aids: true };
+const TX = { aids: true };
 const TX_STYLE = ["b", "i", "u", "sup", "sub", "size", "color", "ls"];
 const { textWidth, width: txRunsWidth, size: txSize } = CORE.layout;
 const { face: txFace, getMetrics } = CORE.fontmetrics;
@@ -171,16 +170,6 @@ function txEdit(fn, merge = null) {                         // (the question cop
   ED.lastMerge = merge; ED.lastAt = now;
   ET.dirty = true;
   txDraw(true);
-}
-function txRerender() {                                     // the edited text drawn again, alone (its sheet as it was)
-  const sf = edSurfaceOf(ET.ref), fr = sf?.frames.find(f => f.fk === ET.ref.fk), old = fr?.el.querySelector(`[data-id="${ET.ref.id}"]`), o = txObj();
-  if (!old || !o) { if (sf) edRebuild(sf); return; }
-  const style = edStyle(ET.ref.fk), el = CORE.piece.renderText(o, style);
-  el.dataset.id = o.id;
-  el.style.zIndex = "1";
-  old.replaceWith(el);
-  const b = sf.boxes?.find(x => x.fk === ET.ref.fk && x.id === o.id);
-  if (b) Object.assign(b, edRect(el, sf.el.getBoundingClientRect()), { o, bl: o.rot ? undefined : CORE.layout.place(o, style).map(l => b.oy + (o.y + l.baseline) * sf.s) });
 }
 function txDelete(o, st, A, B) {                            // the text between two places taken out; the place it leaves
   if (!txCmp(A, B)) return A;
@@ -365,7 +354,6 @@ function txLocal(F, px, py) {                               // a point on the sh
   return { x: dx * c - dy * n, y: dx * n + dy * c };
 }
 function txOnText(sf, ev) {                                 // is a press on the text typed in (its box, a little round it)?
-  if (ev.target.closest?.(".ed-txh")) return true;
   const F = txFrame();
   if (!F || F.sf.el !== sf.el) return false;
   const at = edAt(sf, ev), l = txLocal(F, at.x, at.y), G = txGeom(), m = 8 / F.s;
@@ -379,7 +367,7 @@ function txBegin(ref, at = null, how = "point") {
   if (!o || o.t !== "text" || ED.showOrig) return;
   if (ET) txEnd({ keepSel: false, quiet: true });
   ED.sels = [ref]; ED.hover = null;
-  ET = { ref, a: { p: 0, i: 0 }, f: { p: 0, i: 0 }, style: null, hint: "", dirty: false, mode: TX.mode, startBoxes: null };
+  ET = { ref, a: { p: 0, i: 0 }, f: { p: 0, i: 0 }, style: null, hint: "", dirty: false };
   const last = { p: o.paras.length - 1, i: txLen(o, o.paras.length - 1) };
   if (how === "all") { ET.a = { p: 0, i: 0 }; ET.f = last; }
   else if (at) { const F = txFrame(), l = txLocal(F, at.x, at.y), G = txGeom(); ET.a = ET.f = txPosAt(G, l.x, l.y); if (how === "word") txSelectWord(); }
@@ -387,7 +375,7 @@ function txBegin(ref, at = null, how = "point") {
   ET.startHits = new Set(txRunsInto().map(b => b.id));      // (what it ran into already, as printed, is not said)
   ET.startParas = new Map(o.paras.map(p => [txContent(txAtoms(p).atoms), JSON.stringify(p.runs)]));
   ED.frame?.selected?.();
-  if (ET.mode === "native") txCeMount(); else txImeFocus();
+  txCeMount();
   txDraw();
   edRefreshChrome();
 }
@@ -395,7 +383,7 @@ function txEnd({ keepSel = true, quiet = false } = {}) {
   if (!ET) return;
   const ref = ET.ref, o = txObj();
   txCeUnmount();
-  $("#ed-ime")?.blur();
+  $(".ed-selbar")?.remove();
   ET = null;
   ED.lastMerge = null;
   if (o && !o.paras.some(p => p.runs.some(r => ("s" in r && r.s.trim()) || "tex" in r))) {   // (a text left empty goes)
@@ -414,42 +402,23 @@ function txSelectWord() {
   ET.a = { p: at.p, i: a }; ET.f = { p: at.p, i: b };
 }
 
-// ---------- drawing: the sheet again after a change; the caret, the selection, the guides ----------
+// ---------- drawing: the copy again after a change; the text's box and what it runs into ----------
 function txDraw(changed = false) {
   if (!ET) return;
   const o = txObj();
   if (!o) { ET = null; return edRefresh(); }
   ET.a = txClamp(o, ET.a); ET.f = txClamp(o, ET.f);
-  if (changed && ET.mode === "drawn") txRerender();
-  if (ET.mode === "native") { if (changed || !ET.ce?.isConnected) txCeRender(); else txCeSelect(); }
+  if (changed || !ET.ce?.isConnected) txCeRender(); else txCeSelect();
   edOverlay();
   edRefreshChrome();                                        // (the panel: typing changes nothing it shows)
-  if (ET.mode === "drawn") txImePlace();
+  txSelBar();
 }
 function txOverlay(sf) {                                    // (edOverlay, for the sheet the edited text is on)
   const F = txFrame();
   if (!F || F.sf.el !== sf.el) return;
-  const G = txGeom(), st = G.st, s = F.s, parts = [];
-  const A = txMin(ET.a, ET.f), B = txMax(ET.a, ET.f);
-  const top = L => (L.baseline - txAsc(st)) * s, h = (txAsc(st) + txDesc(st)) * s;
+  const G = txGeom(), st = G.st, s = F.s;
   const H = Math.max(...G.lines.map(L => L.baseline + txDesc(st)), st.size);
-  parts.push(`<div class="ed-txbox" style="width:${G.o.w * s}px;height:${H * s + 4}px"></div>`);   // (the section: its width as a dashed edge)
-  if (ET.mode === "drawn") {
-    if (txCmp(A, B)) for (const L of G.lines) {
-      const a = txCmp({ p: L.p, i: L.e }, A) < 0 || txCmp({ p: L.p, i: L.s }, B) > 0 ? null : [Math.max(L.s, L.p === A.p ? A.i : -1), L.p === B.p ? Math.min(L.e, B.i) : L.e];
-      if (!a || (a[0] >= a[1] && !(L.p < B.p && L.e === a[0]))) continue;
-      const x0 = txX(L, a[0] < 0 ? L.s : a[0], st), x1 = a[1] >= L.e && (L.p < B.p || B.i > L.e) ? Math.max(txX(L, L.e, st) + 3, x0 + 3) : txX(L, a[1], st);
-      parts.push(`<div class="ed-txsel" style="left:${x0 * s}px;top:${top(L)}px;width:${Math.max(1, (x1 - x0) * s)}px;height:${h}px"></div>`);
-    }
-    const L = txLineOf(G, ET.f), cx = txX(L, ET.f.i, st);
-    if (ET.comp) parts.push(`<div class="ed-txcomp" style="left:${txX(L, ET.comp.start, st) * s}px;top:${(L.baseline + 1.5) * s}px;width:${Math.max(2, (cx - txX(L, ET.comp.start, st)) * s)}px"></div>`);
-    if (!txCmp(A, B) || !edCoarse()) parts.push(`<div class="ed-caret${ET.style?.sup ? " up" : ET.style?.sub ? " down" : ""}" style="left:${cx * s}px;top:${top(L)}px;height:${h}px"></div>`);
-    if (txCmp(A, B) && edCoarse()) {                         // (touch: handles to move the selection's ends)
-      const la = txLineOf(G, A), lb = txLineOf(G, B);
-      parts.push(`<div class="ed-txh a" data-txh="a" style="left:${txX(la, A.i, st) * s}px;top:${top(la)}px;height:${h}px"></div>`,
-                 `<div class="ed-txh b" data-txh="b" style="left:${txX(lb, B.i, st) * s}px;top:${top(lb)}px;height:${h}px"></div>`);
-    }
-  }
+  const parts = [`<div class="ed-txbox" style="width:${G.o.w * s}px;height:${H * s + 4}px"></div>`];   // (the section: its width as a dashed edge)
   const layer = document.createElement("div");
   layer.className = "ed-txlayer";
   Object.assign(layer.style, { left: `${F.x}px`, top: `${F.y}px`, transform: F.rot ? `rotate(${F.o.rot}deg)` : "" });
@@ -468,153 +437,20 @@ function txRunsInto() {                                     // the things at its
     && b.x < box.x + box.w - 1 && box.x < b.x + b.w - 1 && b.y < box.y + box.h - 1 && box.y < b.y + b.h - 1);
 }
 
-// ---------- the drawn caret: a hidden field takes the keys ----------
-const TX_SENT = "\u200b\u200b";                             // (two zero-width spaces round the caret: Backspace has
-function txIme() {                                          //  something to take on every keyboard)
-  let t = $("#ed-ime");
-  if (t) return t;
-  t = document.createElement("textarea");
-  t.id = "ed-ime";
-  t.setAttribute("autocapitalize", "off"); t.setAttribute("autocomplete", "off"); t.setAttribute("autocorrect", "off"); t.spellcheck = false;
-  t.setAttribute("aria-label", "Typing in the text");
-  document.body.appendChild(t);
-  t.addEventListener("beforeinput", txImeBefore);
-  t.addEventListener("keydown", txKeydown);
-  t.addEventListener("compositionstart", () => { if (!ET) return; ET.comp = { start: txMin(ET.a, ET.f).i, p: txMin(ET.a, ET.f).p, len: 0 }; if (!txCollapsed()) txBackspace(); ET.comp.start = ET.f.i; });
-  t.addEventListener("compositionupdate", ev => txCompose(ev.data || ""));
-  t.addEventListener("compositionend", ev => { txCompose(ev.data || "", true); setTimeout(txImeReset, 0); });
-  t.addEventListener("copy", ev => { if (!ET || txCollapsed()) return; ev.preventDefault(); ev.clipboardData.setData("text/plain", txText(txObj(), txMin(ET.a, ET.f), txMax(ET.a, ET.f))); });
-  t.addEventListener("cut", ev => { if (!ET || txCollapsed()) return; ev.preventDefault(); ev.clipboardData.setData("text/plain", txText(txObj(), txMin(ET.a, ET.f), txMax(ET.a, ET.f))); txBackspace(); });
-  t.addEventListener("paste", ev => { if (!ET) return; ev.preventDefault(); txInsertText(ev.clipboardData.getData("text/plain")); });
-  return t;
-}
-function txImeReset() { const t = $("#ed-ime"); if (!t) return; t.value = TX_SENT; t.setSelectionRange(1, 1); }
-function txImeFocus() { const t = txIme(); txImeReset(); t.focus({ preventScroll: true }); txImePlace(); }
-function txImePlace() {                                     // (the field at the caret, so a keyboard's suggestions sit there)
-  const c = $(".ed-caret"), t = $("#ed-ime");
-  if (!c || !t) return;
-  const r = c.getBoundingClientRect();
-  Object.assign(t.style, { left: `${Math.max(0, r.left)}px`, top: `${Math.max(0, r.top)}px` });
-}
-function txCompose(text, done = false) {                    // an input method's text, shown as it is typed (underlined)
-  if (!ET?.comp) return;
-  const c = ET.comp, o = txObj(), st = txStyleAt(o, { p: c.p, i: c.start });
-  ET.a = { p: c.p, i: c.start }; ET.f = { p: c.p, i: c.start + c.len };
-  txInsertAtoms(Array.from(text).map(ch => ({ c: ch, st })), "compose");
-  c.len = Array.from(text).length;
-  if (done) ET.comp = null;
-  txDraw();
-}
-function txImeBefore(ev) {
-  if (!ET || ev.isComposing || ev.inputType === "insertCompositionText") return;
-  ev.preventDefault();
-  switch (ev.inputType) {
-    case "insertText": case "insertReplacementText": return txInsertText(ev.data ?? ev.dataTransfer?.getData("text/plain") ?? "");
-    case "insertFromPaste": case "insertFromDrop": return txInsertText(ev.dataTransfer?.getData("text/plain") ?? ev.data ?? "");
-    case "insertParagraph": return txSplit();
-    case "insertLineBreak": return ED._shift ? txBreak() : txSplit();
-    case "deleteContentBackward": return txBackspace();
-    case "deleteWordBackward": case "deleteSoftLineBackward": case "deleteHardLineBackward": return txBackspace(true);
-    case "deleteContentForward": return txForwardDelete();
-    case "deleteWordForward": return txForwardDelete(true);
-    case "historyUndo": return txUndo();
-    case "historyRedo": return txRedo();
-  }
-}
-function txMove(pos, extend) { ET.f = pos; if (!extend) ET.a = pos; ET.style = null; ET.aidScript = false; txDraw(); }
-function txKeydown(ev) {                                    // keys while typing (both ways: the browser's own moves its caret itself)
-  if (!ET) return;
-  ED._shift = ev.shiftKey;
-  const mod = ev.ctrlKey || ev.metaKey, k = ev.key, o = txObj();
+function txKeydown(ev) {                                    // keys while typing (the browser moves the caret itself; Enter,
+  if (!ET) return;                                          //  Backspace and the rest come as beforeinput)
+  const mod = ev.ctrlKey || ev.metaKey, k = ev.key.toLowerCase();
   const fmt = { b: "b", i: "i", u: "u", ".": "sup", ",": "sub" };
-  if (mod && fmt[k.toLowerCase()]) { ev.preventDefault(); return txToggle(fmt[k.toLowerCase()]); }
-  if (mod && k.toLowerCase() === "m") { ev.preventDefault(); return txFormula(null); }
-  if (mod && k.toLowerCase() === "z") { ev.preventDefault(); return ev.shiftKey ? txRedo() : txUndo(); }
-  if (mod && k.toLowerCase() === "y") { ev.preventDefault(); return txRedo(); }
-  if (mod && k.toLowerCase() === "s") { ev.preventDefault(); return edSave(); }
-  if (k === "Escape") { ev.preventDefault(); return txEnd(); }
-  if (k === "Tab") { ev.preventDefault(); return; }
-  if (ET.mode === "native") return;                         // (the browser moves the caret, Enter comes as beforeinput)
-  if (mod && k.toLowerCase() === "a") { ev.preventDefault(); ET.a = { p: 0, i: 0 }; ET.f = { p: o.paras.length - 1, i: txLen(o, o.paras.length - 1) }; return txDraw(); }
-  if (k === "Enter") { ev.preventDefault(); return ev.shiftKey ? txBreak() : txSplit(); }
-  if (k === "Backspace") { ev.preventDefault(); return txBackspace(ev.altKey || ev.ctrlKey); }
-  if (k === "Delete") { ev.preventDefault(); return txForwardDelete(ev.altKey || ev.ctrlKey); }
-  const G = txGeom();
-  const lineIdx = pos => G.lines.indexOf(txLineOf(G, pos));
-  if (k === "ArrowLeft" || k === "ArrowRight") {
-    ev.preventDefault();
-    const d = k === "ArrowLeft" ? -1 : 1;
-    if (!ev.shiftKey && !txCollapsed()) return txMove(d < 0 ? txMin(ET.a, ET.f) : txMax(ET.a, ET.f), false);
-    let p = ET.f.p, i = ET.f.i;
-    if (mod || ev.altKey) i = d < 0 ? txWordStart(o, ET.f) : txWordEnd(o, ET.f);
-    else i += d;
-    if (i < 0) { if (p > 0) { p--; i = txLen(o, p); } else i = 0; }
-    else if (i > txLen(o, p)) { if (p < o.paras.length - 1) { p++; i = 0; } else i = txLen(o, p); }
-    ET.goal = null;
-    return txMove({ p, i }, ev.shiftKey);
-  }
-  if (k === "ArrowUp" || k === "ArrowDown") {
-    ev.preventDefault();
-    const n = lineIdx(ET.f) + (k === "ArrowUp" ? -1 : 1);
-    ET.goal ??= txX(txLineOf(G, ET.f), ET.f.i, G.st);
-    if (n < 0) return txMove({ p: 0, i: 0 }, ev.shiftKey);
-    if (n >= G.lines.length) return txMove({ p: o.paras.length - 1, i: txLen(o, o.paras.length - 1) }, ev.shiftKey);
-    const L = G.lines[n];
-    let pick = L.s, dist = Infinity;
-    for (let i = L.s; i <= L.e; i++) { const dd = Math.abs(txX(L, i, G.st) - ET.goal); if (dd < dist) { dist = dd; pick = i; } }
-    const goal = ET.goal;
-    txMove({ p: L.p, i: pick }, ev.shiftKey);
-    ET.goal = goal;
-    return;
-  }
-  if (k === "Home" || k === "End") { ev.preventDefault(); const L = txLineOf(G, ET.f); return txMove({ p: L.p, i: k === "Home" ? L.s : L.e }, ev.shiftKey); }
+  if (mod && fmt[k]) { ev.preventDefault(); return txToggle(fmt[k]); }
+  if (mod && k === "m") { ev.preventDefault(); return txFormula(null); }
+  if (mod && k === "z") { ev.preventDefault(); return ev.shiftKey ? txRedo() : txUndo(); }
+  if (mod && k === "y") { ev.preventDefault(); return txRedo(); }
+  if (mod && k === "s") { ev.preventDefault(); return edSave(); }
+  if (ev.key === "Escape") { ev.preventDefault(); return txEnd(); }
+  if (ev.key === "Tab") ev.preventDefault();
 }
 function txUndo() { if (!ED.undo.length) return; const pos = { a: ET.a, f: ET.f }; edUndo(); if (ET) { ET.a = pos.a; ET.f = pos.f; txDraw(true); } }
 function txRedo() { if (!ED.redo.length) return; edRedo(); if (ET) txDraw(true); }
-// the pointer on the edited text (the drawn caret): click places, drag selects, double click a word, triple a
-// paragraph; on touch a tap places, a long press takes a word, and the handles move the ends
-let txPress = null;
-function txPointerDown(ev, sf, at) {
-  const F = txFrame(), G = txGeom(), l = txLocal(F, at.x, at.y), pos = txPosAt(G, l.x, l.y);
-  const h = ev.target.closest(".ed-txh");
-  txImeFocus();
-  if (h) { txPress = { handle: h.dataset.txh, id: ev.pointerId }; ev.preventDefault(); return; }
-  const now = Date.now(), n = txPress?.last && now - txPress.last.t < ED_DBL && Math.hypot(ev.clientX - txPress.last.x, ev.clientY - txPress.last.y) < 12 ? txPress.last.n + 1 : 1;
-  txPress = { id: ev.pointerId, last: { t: now, x: ev.clientX, y: ev.clientY, n }, type: ev.pointerType, x: ev.clientX, y: ev.clientY, moved: false };
-  if (ev.pointerType === "touch") {
-    txPress.long = setTimeout(() => { if (txPress && !txPress.moved) { ET.f = pos; txSelectWord(); txPress.done = true; navigator.vibrate?.(8); txDraw(); } }, ED_LONG);
-    txPress.pos = pos;
-    return;                                                 // (a finger: the caret on lifting, as a scroll may follow)
-  }
-  ev.preventDefault();
-  if (n === 2) { ET.f = pos; txSelectWord(); }
-  else if (n >= 3) { const o = txObj(); ET.a = { p: pos.p, i: 0 }; ET.f = { p: pos.p, i: txLen(o, pos.p) }; }
-  else { ET.f = pos; if (!ev.shiftKey) ET.a = pos; txPress.drag = true; }
-  ET.style = null; ET.goal = null;
-  txDraw();
-}
-function txPointerMove(ev) {
-  if (!txPress || ev.pointerId !== txPress.id) return false;
-  const F = txFrame();
-  if (!F) return false;
-  const base = F.sf.el.getBoundingClientRect(), l = txLocal(F, ev.clientX - base.left, ev.clientY - base.top);
-  if (txPress.handle) { const pos = txPosAt(txGeom(), l.x, l.y); if (txPress.handle === "a") { if (txCmp(ET.a, ET.f) <= 0) ET.a = pos; else ET.f = pos; } else { if (txCmp(ET.a, ET.f) <= 0) ET.f = pos; else ET.a = pos; } txDraw(); return true; }
-  if (Math.hypot(ev.clientX - txPress.x, ev.clientY - txPress.y) > 8) { txPress.moved = true; clearTimeout(txPress.long); }
-  if (txPress.drag) { ET.f = txPosAt(txGeom(), l.x, l.y); txDraw(); return true; }
-  return txPress.type === "touch";
-}
-function txPointerUp(ev) {
-  if (!txPress || ev.pointerId !== txPress.id) return false;
-  clearTimeout(txPress.long);
-  if (txPress.type === "touch" && !txPress.moved && !txPress.done && !txPress.handle) {
-    const n = txPress.last.n;
-    if (n === 2) { ET.f = txPress.pos; txSelectWord(); } else { ET.a = ET.f = txPress.pos; }
-    ET.style = null; txDraw();
-  }
-  const last = txPress.last;
-  txPress = { last };
-  return true;
-}
 
 // ---------- the browser's own: an editable copy of the section's lines while it is typed in ----------
 const txBase = new Map();                                   // (the browser's baseline in a run's box, by face and size)
@@ -724,7 +560,7 @@ function txSyncSel() {                                      // the browser's sel
   if (a) ET.a = a;
   if (f) ET.f = f;
 }
-document.addEventListener("selectionchange", () => { if (ET?.mode === "native" && ET.ce && !ET.composing) { txSyncSel(); ET.style = null; edRefreshChrome(); } });
+document.addEventListener("selectionchange", () => { if (ET?.ce && !ET.composing) { txSyncSel(); ET.style = null; edRefreshChrome(); txSelBar(); } });
 function txCeBefore(ev) {
   if (!ET || ev.isComposing || ev.inputType === "insertCompositionText") return;
   ev.preventDefault();
@@ -770,7 +606,7 @@ function txCeReconcile() {                                  // an input method's
 
 // ---------- the text tools (frames.js shows them in the toolbar while a text is typed in) ----------
 const TX_SYMBOLS = ["×", "·", "−", "±", "°", "Ω", "μ", "λ", "θ", "Δ", "π", "ρ", "≈", "→", "⁻¹", "²", "³"];
-function txRefocus() { if (!ET) return; if (ET.mode === "native") ET.ce?.focus({ preventScroll: true }); else txImeFocus(); }
+function txRefocus() { ET?.ce?.focus({ preventScroll: true }); }
 document.addEventListener("pointerdown", ev => { if (ev.target.closest?.("[data-tx]") && ev.pointerType === "mouse") ev.preventDefault(); });   // (the caret keeps the keys)
 document.addEventListener("click", ev => {
   const t = ev.target.closest("[data-tx]");
@@ -799,6 +635,30 @@ document.addEventListener("click", ev => {
     }
   }
 });
+// words highlighted: a compact bar of the text tools by them (above with a mouse; below on a touch screen, where the
+// system's own menu is above); its keys act on the press, so the highlight stays
+function txSelBar() {
+  let bar = $(".ed-selbar");
+  const sel = getSelection();
+  const on = ET?.ce && !ET.composing && !FX && !txCollapsed() && sel.rangeCount && ET.ce.contains(sel.anchorNode);
+  const r = on && sel.getRangeAt(0).getBoundingClientRect();
+  if (!on || (!r.width && !r.height)) { bar?.remove(); return; }
+  if (!bar) {
+    bar = html(`<div class="ed-selbar ed-float" role="toolbar" aria-label="The words highlighted">
+      ${[["b", "Bold", "<b>B</b>"], ["i", "Italic", "<i>I</i>"], ["u", "Underline", "<u>U</u>"], ["sup", "Raised", "x<sup>2</sup>"], ["sub", "Lowered", "x<sub>2</sub>"]]
+        .map(([k, t, l]) => `<button class="iconbtn ed-tb" data-txq="${k}" aria-pressed="false" title="${t}">${l}</button>`).join("")}</div>`).firstChild;
+    $("#app").appendChild(bar);
+  }
+  const st = txToolsState()?.st || {};
+  for (const b of bar.querySelectorAll("[data-txq]")) b.setAttribute("aria-pressed", String(!!st[b.dataset.txq]));
+  const bw = bar.offsetWidth, bh = bar.offsetHeight;
+  let top = edCoarse() ? r.bottom + 30 : r.top - bh - 8;
+  if (top < 8 + (parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--proto-h")) || 0)) top = r.bottom + 12;
+  bar.style.left = `${Math.max(8, Math.min(innerWidth - bw - 8, r.left + r.width / 2 - bw / 2))}px`;
+  bar.style.top = `${Math.min(innerHeight - bh - 8, top)}px`;
+}
+document.addEventListener("pointerdown", ev => { const b = ev.target.closest?.("[data-txq]"); if (!b || !ET) return; ev.preventDefault(); txToggle(b.dataset.txq); }, true);
+addEventListener("scroll", () => { if ($(".ed-selbar")) txSelBar(); }, { passive: true });
 function txToolsState() {                                   // what the text tools show: the style at the caret, the hints
   if (!ET) return null;
   const o = txObj();
@@ -851,7 +711,7 @@ function txFormula(target) {                                // target: null (a n
   const keys = name => TX_PAL[name].map(x => { const [t, d] = Array.isArray(x) ? x : [x, x];
     return `<button class="ed-fxkey" data-fx="ins" data-v="${esc(t)}" title="${esc(d)}"><span class="ed-fxk" data-tex="${esc(t.replace(/□/g, "\\square"))}"></span></button>`; }).join("");
   const pop = edPopAt(0, 0, `<div class="ed-fx" role="dialog" aria-label="Formula">
-    <div class="ed-fxhead"><b>${at ? "Formula" : "New formula"}</b><span class="hint">Type it as it looks: / a fraction, ^ a power, _ below</span></div>
+    <div class="ed-fxhead"><b>${at ? "Formula" : "New formula"}</b></div>
     <div class="ed-mfbox"><span class="hint">Loading…</span></div>
     <div class="ed-fxprints"><span class="ed-fxlbl">Prints as</span><div class="ed-fxpre" aria-live="polite"></div></div><div class="ed-fxerr" hidden></div>
     <div class="tabs ed-fxtabs">${Object.keys(TX_PAL).map(n => `<button data-fx="tab" data-v="${n}" aria-selected="${n === tab}"><span class="lbl">${n}</span></button>`).join("")}</div>
@@ -958,7 +818,7 @@ function txFxClose() {
   window.mathVirtualKeyboard?.hide?.();
   FX = null;
   edPopClose();
-  if (ET?.mode === "native") ET.ce?.focus({ preventScroll: true }); else if (ET) txImeFocus();
+  ET?.ce?.focus({ preventScroll: true });
 }
 document.addEventListener("click", ev => {
   const t = ev.target.closest("[data-fx]");
