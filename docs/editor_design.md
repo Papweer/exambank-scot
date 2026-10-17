@@ -12,7 +12,7 @@ panel and My questions.
 **The prototypes** live in `design/editor/`, never in `site/` (the final website): `build.py` (the page with the
 site's styles, `site/js/ui.js`, `themes.js`, the rendering core bundled as the site bundles it, and the test set's 30
 questions with their drawings, and MathJax copied from `node_modules`), `editor.js` (the editing basics every concept
-shares), `text.js` (typing in a text, formulas), `mathjax.js` (MathJax in the browser, tuned as the converter's),
+shares), `text.js` (typing in a text, formulas), `tables.js` (tables, multiple-choice options), `mathjax.js` (MathJax in the browser, tuned as the converter's),
 `frames.js` (the page as decided, and the pages the editor is opened from), `proto.js` and `proto.css` (the
 prototype's own bar: the round's concepts, options, question, light or dark), `editor.css`. Each round builds on the last, so what was not picked is
 removed (git keeps it). Run: `.venv/bin/python design/editor/build.py --serve`, then http://localhost:8101 (a tablet
@@ -181,3 +181,40 @@ spell check"; the drawn caret removed); **the visual formula editor** (its hint 
 they are; **the text's tools in the toolbar's row**, and, at the user's word, **a compact bar of them by words
 highlighted** (bold, italic, underline, raised, lowered: above the words with a mouse, below them on a touch screen,
 where the system's own menu is above; its keys act on the press, so the highlight stays).
+
+## Round 4: tables and options (2026-10-17)
+
+On the page, picking and typing chosen. The test set has 7 tables (5 in the stem of a "which row" or written
+question, 2 in parts; 3 to 7 rows, 2 columns, every one with its lines as segments) and 14 multiple-choice
+questions (10 with options as groups of a letter and what it holds, two of them "which row" tables set row by row;
+4 with a "which row" table and its letters beside it). The concepts, two choices switched in the prototype's bar:
+
+- **A table's tools**:
+  - **Bars round it**: a bar over each column and beside each row of the picked table; a bar picks its column or row
+    and then holds its menu (insert left or right, above or below; the same widths or heights; delete); a grip at the
+    corner moves the table (the header bars of Keynote and Google Slides on an iPad: docs/editor_research.md).
+  - **In the panel**: the page as it is; the rows and columns among the panel's buttons (above, below, delete; left,
+    right, delete).
+- **The right answer**:
+  - **On the page**: a mark beside each option's letter (a "which row" table's letters too), the answer's filled; a
+    click on one makes it the answer.
+  - **In the panel**: the marking under the question and the picked option's panel ("The right answer"), as round 1.
+
+The same in both, what the round also shows:
+- **A table picked** shows its lines: the drawn ones and, dashed and faint, the places it could draw one (a line
+  inside a merged cell is not one). A tap or click on a line draws it or takes it away (the papers' tables draw some
+  lines and not others); a drag on a line resizes the columns either side (the outer one: the table), its size shown
+  as it moves.
+- **Cells**: the picked table clicked again picks the cell under the pointer; a drag across cells, or Shift and a
+  click, several (a merged cell cut by the range takes the range out to its edges). A click on the picked cell types
+  in it (its text, or a new centred one); Tab goes to the next cell (while typing too: it types in the next), Esc goes
+  back to the cell and then the table (Tab never adds a row: after the last cell, the first); Delete empties the
+  picked cells.
+- **The panel** for a table: its size in rows and columns, the picked column's width and row's height in points, the
+  lines of the picked cells (or the whole table): all, outside, inside, none; merge (what the cells held kept where it
+  is) and split (the lines drawn again), the same widths. The right-click (or long-press) menu has insert, delete,
+  merge and split.
+- **Add › Table** makes three columns and three rows, every line drawn.
+- **Swap**: an option picked can swap what it holds with another option's ("Swap what it holds with" B, C...): the
+  letters stay as printed, the right answer goes with its contents (undo on the toast).
+- Esc after typing in any text leaves it picked (it went up a level too, a round 3 slip).

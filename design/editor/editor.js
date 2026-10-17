@@ -57,6 +57,7 @@ const ED = {
   step: 0,                                                  // the nudge pad's step (ED_NUDGE)
   lock: true,                                               // a picture keeps its proportions (Shift the other way)
   clip: null, lastFk: "q:stem",
+  tbSel: null,                                              // a picked table's cells: {fk, id, r0, c0, r1, c1} (tables.js)
 };
 
 // ---------- loading and opening ----------
@@ -176,6 +177,8 @@ const edSelObj = () => edObj(edOne());
 function edCheckSel() {                                     // (after an undo what was picked may be gone)
   ED.sels = ED.sels.filter(r => edObj(r));
   if (ED.inside && !edObj(ED.inside)) ED.inside = null;
+  const t = ED.tbSel && edObj(ED.tbSel);
+  if (ED.tbSel && (!t || ED.tbSel.r1 >= t.rows.length || ED.tbSel.c1 >= t.cols.length)) ED.tbSel = null;
 }
 const edShown = () => ED.showOrig ? ED.orig : ED.q;
 const edPartOf = key => ED.q.parts?.find(p => p.label === key);
@@ -407,18 +410,21 @@ function edOverlay() {
     if (bs.length > 1) for (const b of bs) parts.push(`<div class="ed-selone" style="${edPx(b, 2)}"></div>`);
     sf.over.innerHTML = parts.join("");
     if (ET) txOverlay(sf);
+    optOverlay(sf);                                         // (the right answer's marks: tables.js)
     if (!bs.length) continue;
     const u = bs.length > 1 ? edUnion(bs) : bs[0], one = bs.length === 1 ? bs[0] : null;
     const box = html(`<div class="ed-selbox${one?.o.t === "slot" ? " ed-slotsel" : ""}${bs.length > 1 ? " ed-multi" : ""}" style="${edPx(u, 3)}">
       <span class="ed-tag">${esc(one ? edKind(one.o) : `${bs.length} things`)}</span>
       ${(one ? edHandles(one) : []).map(k => `<i class="ed-h ${k}" data-h="${k}"></i>`).join("")}</div>`).firstChild;
     sf.over.appendChild(box);
+    tbOverlay(sf);                                          // (a picked table's lines, cells and bars, over its outline)
     ED.frame?.overlay?.(sf, u, box);
   }
 }
 function edSelect(refs, { keepInside = false } = {}) {
   refs = (Array.isArray(refs) ? refs : refs ? [refs] : []).filter(Boolean);
   if (ET && !(refs.length === 1 && edSame(refs[0], ET.ref))) txEnd({ quiet: true });   // (picking something else ends the typing)
+  if (ED.tbSel && !(refs.length === 1 && edSame(refs[0], ED.tbSel))) ED.tbSel = null;  // (and lets go of a table's cells)
   const same = refs.length === ED.sels.length && refs.every((r, i) => edSame(r, ED.sels[i]));
   ED.sels = refs;
   if (refs[0]) ED.lastFk = refs[0].fk;
@@ -444,6 +450,7 @@ function edEnter(b, at) {                                   // into a group: its
   return true;
 }
 function edUp() {                                           // up a level: the group around what is picked, else nothing
+  if (ED.tbSel) { ED.tbSel = null; edOverlay(); return edPanels(); }   // (a table's cells: back to the table)
   const one = edOne(), sf = one && edSurfaceOf(one), b = sf && edBoxOf(sf, one);
   if (b?.parent) {
     const p = { fk: b.fk, id: b.parent }, pb = edBoxOf(sf, p);
@@ -455,7 +462,13 @@ function edUp() {                                           // up a level: the g
   edSelect([]);
 }
 function edOpenObj(b, at, how = "point") {                  // a double click or tap: in, or what that edits
-  if (b.o.t === "group" || b.o.t === "table") { if (b.o.t === "table") toast("Editing a table's cells is round 4"); return edEnter(b, at); }
+  if (b.o.t === "table") {                                  // (a table: typing in the cell under the pointer)
+    const sf = edSurfaceOf(b), G = at && sf && tbGeom(sf, b), cell = G && tbCellAt(G, at.x, at.y);
+    if (!cell) { const first = tbSpan(b.o, { r0: 0, c0: 0, r1: 0, c1: 0 }); return tbPickRange(b, first, first); }   // (no pointer: the first cell)
+    tbPickRange(b, cell, cell);
+    return tbTypeIn(b, cell, sf, at);
+  }
+  if (b.o.t === "group") return edEnter(b, at);
   if (b.o.t === "text") return edKind(b.o) === "Formula" ? txFormula({ ref: { fk: b.fk, id: b.id } }) : txBegin({ fk: b.fk, id: b.id }, at, how);
   if (b.o.t === "slot") return toast("The paper fills this in when the question is put in a paper: it moves, but is not typed");
 }
@@ -548,9 +561,11 @@ function edPointerDown(ev) {
   const base = { x: ev.clientX, y: ev.clientY, type, id: ev.pointerId, shift: ev.shiftKey || ED.mods.add, alt: ev.altKey, mod: ev.ctrlKey || ev.metaKey, t: Date.now() };
   if (!sheet) { edPress = { ...base, sf: null }; return; }
   const sf = sheet._sf, at = edAt(sf, ev);
+  const tb = tbPointerDown(ev, sf, at, base);               // (a picked table's lines, bars and cells first: tables.js)
+  if (tb === true || tb === "button") return;
   const handle = ev.target.closest(".ed-h");
   if (handle && edOne()) { ev.preventDefault(); return edResizeStart(sf, at, handle.dataset.h, base); }
-  const onSel = !!ev.target.closest(".ed-selbox") && !base.shift;
+  const onSel = tb === "move" || (!!ev.target.closest(".ed-selbox") && !base.shift);
   let hit = onSel ? null : edPick(sf, at, { deep: base.mod });
   if (!onSel && !hit && ED.inside) { ED.inside = null; hit = edPick(sf, at, { deep: base.mod }); }   // (a click outside the group gone into)
   edPress = { ...base, sf, at, hit, onSel, was: ED.sels.slice(), drag: false, band: false };
@@ -588,6 +603,7 @@ function edPointerMove(ev) {
     return;
   }
   if (ev.pointerId !== p.id) return;                        // (another finger: only the one that pressed counts)
+  if (p.tb) return tbPointerMove(ev);
   if (p.resize) return edResizeMove(p, ev);
   const dx = ev.clientX - p.x, dy = ev.clientY - p.y;
   if (p.band) return edBandDraw(p, edAt(p.sf, ev));
@@ -615,6 +631,7 @@ function edPointerUp(ev) {
   edPress = null;
   document.body.classList.remove("ed-dragging");
   if (!p) return;
+  if (p.tb) return tbPointerUp(ev, p);
   if (p.resize) return edCommit();
   if (p.band) return edBandEnd(p, edAt(p.sf, ev));
   if (p.drag) return edDragEnd(p);
@@ -630,6 +647,7 @@ function edPointerUp(ev) {
   if (p.onSel) {                                            // a click on what was already picked
     const one = edOne(), b = one && edBoxOf(p.sf, one);
     if (!b) return;
+    if (b.o.t === "table" && !p.alt && tbPickCellAt(p.sf, p.at)) return;   // (a table: the cell under the pointer)
     if (b.o.t === "text" && !p.alt) {                       // (a text: typing, where it was clicked; a formula in it: the formula)
       if (txFormulaAt(ev.clientX, ev.clientY)) return;
       return edKind(b.o) === "Formula" ? txFormula({ ref: one }) : txBegin(one, p.at);
@@ -806,8 +824,13 @@ function edMenu(sf, at, cx, cy) {
   const item = (act, ic, l, extra = "", dis = false) => `<button class="pop-item" data-ed="${act}" ${extra} ${dis ? "disabled" : ""}>${icon(ic)}<span class="pi-main"><b>${l}</b></span></button>`;
   const here = cands.length > 1 ? `<div class="ed-menuh">What is here</div>${cands.map(c => `<button class="pop-item ed-hereitem" data-ed="pickref" data-fk="${c.fk}" data-id="${c.id}" aria-current="${edPicked(c)}">
       <span class="pi-main"><b>${esc(edKind(c.o))}</b>${edSnippet(c.o) ? `<small>${esc(edSnippet(c.o))}</small>` : ""}</span>${c.parent ? `<span class="dim ed-depth">in ${esc(edKind(edBoxes(sf).find(x => x.id === c.parent && x.fk === c.fk)?.o || {}))}</span>` : ""}</button>`).join("")}<div class="pop-sep"></div>` : "";
+  const P = tbPicked();                                     // (a table: the cell under the pointer picked, its rows' and columns' actions)
+  if (P) {
+    const G = tbGeom(sf, P.ref), cell = G && tbCellAt(G, at.x, at.y), s = ED.tbSel;
+    if (cell && !(s && edSame(s, P.ref) && cell.r0 >= s.r0 && cell.r1 <= s.r1 && cell.c0 >= s.c0 && cell.c1 <= s.c1)) tbPickRange(P.ref, cell, cell);
+  }
   const n = ED.sels.length, one = edSelObj();
-  edPopAt(cx, cy, `<div class="pop-list ed-menu">${here}${item("cut", "cut", "Cut", "", !n)}${item("copy", "copy", "Copy", "", !n)}${item("paste", "paste", "Paste", "", !ED.clip)}${item("dup", "dup", "Duplicate", "", !n)}
+  edPopAt(cx, cy, `<div class="pop-list ed-menu">${here}${P ? tbMenuItems() : ""}${item("cut", "cut", "Cut", "", !n)}${item("copy", "copy", "Copy", "", !n)}${item("paste", "paste", "Paste", "", !ED.clip)}${item("dup", "dup", "Duplicate", "", !n)}
     <div class="pop-sep"></div>${n > 1 ? item("group", "group", "Group") : ""}${one?.t === "group" && one.role !== "option" ? item("ungroup", "ungroup", "Ungroup") : ""}${one && edKids(one)?.length ? item("enter", "inside", "Go inside") : ""}
     ${item("delete", "trash", "Delete", "", !n)}</div>`);
 }
@@ -830,7 +853,9 @@ function edKey(ev) {
   if (mod && k === "d") { ev.preventDefault(); return edDuplicate(); }
   if (mod && k === "g") { ev.preventDefault(); return ev.shiftKey ? edUngroup() : edGroup(); }
   if (mod && k === "a") { ev.preventDefault(); return edSelectAll(); }
-  if (ev.key === "Tab" && onPage) { ev.preventDefault(); return edTab(ev.shiftKey ? -1 : 1); }
+  if (ev.key === "Tab" && onPage) { ev.preventDefault(); if (ED.tbSel && tbTab(ev.shiftKey ? -1 : 1)) return; return edTab(ev.shiftKey ? -1 : 1); }
+  if (ED.tbSel && onPage && (ev.key === "Delete" || ev.key === "Backspace")) { ev.preventDefault(); return tbClear(); }   // (a table's cells: what they hold)
+  if (ED.tbSel && onPage && ev.key === "Enter") { ev.preventDefault(); return tbTypeIn(ED.tbSel, ED.tbSel, null, null); }
   if (!ED.sels.length) return;
   const arrows = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
   if (arrows[ev.key]) { ev.preventDefault(); return edNudge(...arrows[ev.key], ED_NUDGE[ev.shiftKey ? 1 : 0]); }
@@ -921,7 +946,7 @@ function edAdd(kind) {
   if (ED.showOrig) return toast("Back to your copy first");
   if (kind === "maths") return txFormula({ fresh: true });
   if (kind === "shape") return toast("Drawing lines, arrows and boxes: the shapes themselves come with the editor's build");
-  if (kind === "table") return toast("Adding a table comes with round 4 (tables and options)");
+  if (kind === "table") return tbNew();
   if (kind === "picture") {
     const input = document.createElement("input");
     input.type = "file"; input.accept = "image/png,image/jpeg,image/svg+xml";
@@ -1035,9 +1060,13 @@ function edPropsHtml() {
     body += `<div class="ed-grid2">${edField("Width", "imgw", edNum(o.w))}${edField("Height", "imgh", edNum(o.h))}</div>
       <p class="hint">${o.role === "option" ? `Option ${esc(o.key)}: its letter and what it holds.` : `${plural(kids.length, "thing")} in it.`} A new size scales everything in it, its text too.</p>
       ${btn("Go inside", "inside", { sm: true, attrs: 'data-ed="enter"' })}`;
-    if (o.role === "option" && ED.q.type === "mcq") body += checkbox(`data-ed-check="answer" data-v="${esc(o.key)}" ${ED.q.answer === o.key ? "checked" : ""}`, "The right answer");
+    if (o.role === "option" && ED.q.type === "mcq") {
+      body += checkbox(`data-ed-check="answer" data-v="${esc(o.key)}" ${ED.q.answer === o.key ? "checked" : ""}`, "The right answer");
+      const others = optGroups().map(g => g.key).filter(k => k && k !== o.key);   // (its contents and another's swapped, the letters as printed)
+      if (others.length) body += `<div class="ed-fld"><span>Swap what it holds with</span><div class="ed-btnrow">${others.map(k => `<button class="btn sm ed-swap" data-ed="swap" data-v="${esc(k)}">${esc(k)}</button>`).join("")}</div></div>`;
+    }
   } else if (o.t === "table") {
-    body += `<p class="hint">${plural(o.cols.length, "column")} and ${plural(o.rows.length, "row")}. Its cells, lines and sizes are round 4.</p>`;
+    body += tbPanelHtml(o);
   }
   const changed = edChanged(ref);
   return `<div class="ed-props">${edPath()}<div class="ed-phead"><b>${esc(edKind(o))}</b><span class="dim">in ${esc(edFrameName(ref.fk))}</span></div>${body}
@@ -1156,6 +1185,7 @@ function edAction(t) {
     case "mod": ED.mods[d.v] = !ED.mods[d.v]; return edRefreshChrome();
     case "enter": { const one = edOne(), sf = one && edSurfaceOf(one), b = sf && edBoxOf(sf, one); if (b) edEnter(b, null); return; }
     case "open": { const one = edOne(), sf = one && edSurfaceOf(one), b = sf && edBoxOf(sf, one); if (b) edOpenObj(b, null); return; }
+    case "swap": return optSwap(d.v);
     case "pickref": { const ref = { fk: d.fk, id: d.id }, sf = edSurfaceOf(ref), b = sf && edBoxOf(sf, ref);
       ED.inside = b?.parent ? { fk: d.fk, id: b.parent } : null; return edSelect(ref, { keepInside: true }); }
     case "answer": return edChange(q => { q.answer = d.v; });

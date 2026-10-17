@@ -381,7 +381,7 @@ function txBegin(ref, at = null, how = "point") {
 }
 function txEnd({ keepSel = true, quiet = false } = {}) {
   if (!ET) return;
-  const ref = ET.ref, o = txObj();
+  const ref = ET.ref, o = txObj(), cell = ET.cell;
   txCeUnmount();
   $(".ed-selbar")?.remove();
   ET = null;
@@ -389,9 +389,10 @@ function txEnd({ keepSel = true, quiet = false } = {}) {
   if (o && !o.paras.some(p => p.runs.some(r => ("s" in r && r.s.trim()) || "tex" in r))) {   // (a text left empty goes)
     edChange(q => { const list = edListOf(edObjects(ref.fk, q), ref.id); if (list) list.splice(list.findIndex(x => x.id === ref.id), 1); });
     ED.sels = [];
-    if (!quiet) toast("The empty text went");
+    if (!quiet && !cell) toast("The empty text went");   // (a cell left empty: as it was)
   }
   if (!keepSel) ED.sels = [];
+  else if (cell) { ED.sels = [cell.ref]; ED.tbSel = { ...cell.ref, ...cell.at }; }   // (a table's cell: back to the cell picked)
   edRefresh();
 }
 function txSelectWord() {
@@ -446,8 +447,8 @@ function txKeydown(ev) {                                    // keys while typing
   if (mod && k === "z") { ev.preventDefault(); return ev.shiftKey ? txRedo() : txUndo(); }
   if (mod && k === "y") { ev.preventDefault(); return txRedo(); }
   if (mod && k === "s") { ev.preventDefault(); return edSave(); }
-  if (ev.key === "Escape") { ev.preventDefault(); return txEnd(); }
-  if (ev.key === "Tab") ev.preventDefault();
+  if (ev.key === "Escape") { ev.preventDefault(); ev.stopPropagation(); return txEnd(); }   // (the text stays picked: not up a level too)
+  if (ev.key === "Tab") { ev.preventDefault(); if (ET.cell) { txEnd(); if (tbTab(ev.shiftKey ? -1 : 1)) tbTypeIn(ED.tbSel, ED.tbSel); } }   // (in a table: the next cell)
 }
 function txUndo() { if (!ED.undo.length) return; const pos = { a: ET.a, f: ET.f }; edUndo(); if (ET) { ET.a = pos.a; ET.f = pos.f; txDraw(true); } }
 function txRedo() { if (!ED.redo.length) return; edRedo(); if (ET) txDraw(true); }
