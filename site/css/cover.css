@@ -59,7 +59,7 @@
 .cv-whead .dialog-title { margin-right: 8px; }
 .cv-hint { flex: 1; min-width: 0; font-size: .92em; line-height: 1.35; }
 .cv-wbody { flex: 1; min-height: 0; display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 18px; }
-.cv-side { min-height: 0; overflow-x: hidden; overflow-y: auto; padding-right: 4px; }   /* (room for a focus ring) */
+.cv-side { min-height: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior-y: none; padding-right: 4px; }   /* (room for a focus ring) */
 .cv-opts { margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--surface1); }   /* (the FOR OFFICIAL USE boxes, above the tabs) */
 .cv-tabs { margin-bottom: 12px; }
 .cv-tabs button { padding-inline: 2px; font-size: .92em; }

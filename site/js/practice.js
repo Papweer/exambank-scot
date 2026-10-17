@@ -274,16 +274,16 @@ function modeHtml() {
 // ---------- one at a time ----------
 function renderOne(main) {
   const R = PR.run, it = R.items[R.i], e = C.byId[it.id], last = R.i === R.items.length - 1;
-  main.innerHTML = `${pagehead("Practice", `${esc(R.name)} · question ${R.i + 1} of ${R.items.length}`,
+  main.innerHTML = `<div class="pr-onepage">${pagehead("Practice", `${esc(R.name)} · question ${R.i + 1} of ${R.items.length}`,
       `${sheetBtns()}${btn("Share", "share", { kind: "ghost", attrs: 'data-act="pr-share"' })}${btn("End", "x", { attrs: 'data-act="pr-end"' })}`)}
     <div class="pr-runbar pr-onebar">${btn("Previous", "left", { attrs: `data-act="pr-go" data-i="${R.i - 1}" ${R.i ? "" : "disabled"}` })}
       <div id="pr-progress">${progressHtml()}</div>
       ${last ? btn("Finish", "check", { kind: "primary", attrs: 'data-act="pr-end"' }) : `<button class="btn primary" data-act="pr-go" data-i="${R.i + 1}" title="Next question (→)"><span class="lbl">Next</span>${icon("right")}</button>`}</div>
     <div class="pr-one${schemeShown() ? " wide" : ""}">
-      <section class="pr-q"><div class="pr-qhead"><b>${esc(longLabel(e))}</b><span class="dim">${plural(itemMarks(it), "mark")}</span></div>
-        <div class="desk pr-desk" data-draw="q" data-i="${R.i}"></div></section>
+      <section class="panel pr-spanel"><div class="panel-head"><h2 class="panel-title">${esc(longLabel(e))}</h2><span class="dim">${plural(itemMarks(it), "mark")}</span></div>
+        <div class="pr-scroll"><div class="desk pr-desk" data-draw="q" data-i="${R.i}"></div></div></section>
       <div class="pr-answer" id="pr-answer">${answerHtml()}</div>
-    </div>`;
+    </div></div>`;
   drawDesks(main);
   for (const x of [R.items[R.i + 1], R.items[R.i - 1]]) if (x) need([x.id]).catch(() => {});   // (the next question ready before it is asked for)
 }
@@ -320,7 +320,7 @@ function answerHtml() {                                    // the answer column'
       ${chosen ? `<div class="result" data-ok="${chosen === e.answer}">${icon(chosen === e.answer ? "check" : "x")}<span><b>${chosen === e.answer ? "Correct: 1 mark." : "Not quite: 0 marks."}</b> The answer is ${e.answer}.</span></div>` : ""}</div>`);
   }
   if (!R.done[id]) return box("Marking scheme", `<div class="panel-body">${btn("Show the marking scheme", "eye", { kind: "primary", attrs: 'data-act="pr-reveal"' })}</div>`);
-  return box("Marking scheme", `<div class="pr-ms-scroll"><div class="desk pr-desk pr-msdesk" data-draw="ms" data-i="${R.i}"></div></div>`, "pr-ms-panel")   // (the scheme scrolls on its own;
+  return box("Marking scheme", `<div class="pr-scroll"><div class="desk pr-desk pr-msdesk" data-draw="ms" data-i="${R.i}"></div></div>`, "pr-spanel")   // (the scheme scrolls on its own;
     + box(`Your marks <span class="dim">(optional)</span>`, `<div class="panel-body">${partsMarkHtml(R.i)}</div>`, "pr-marks-panel scrolls",   // the marks stay in view under it)
           btn("Full marks", "check", { kind: "ghost", sm: true, attrs: `data-act="pr-full" data-i="${R.i}"` }));
 }

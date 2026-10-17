@@ -80,6 +80,9 @@ await go("#practice", () => document.querySelector(".pr-sum"));
 await page.click('[data-act="pr-start"]');
 await until(() => document.querySelectorAll(".pr-step").length > 0 && document.querySelector(".main .sheet"));
 check(true, "Practice one at a time");
+check(await page.evaluate(() => { const q = document.querySelector(".pr-one > .pr-spanel").getBoundingClientRect(), a = document.querySelector(".pr-answer").getBoundingClientRect();
+  return Math.abs(q.top - a.top) < 1 && Math.abs(q.bottom - a.bottom) < 1 && document.documentElement.scrollHeight <= innerHeight; }),
+  "one at a time fits the screen, the question and the answer column in line");
 await page.evaluate(() => { PR.mode = "paper"; PR.timer = "exam"; go("practice"); });
 await until(() => document.querySelector('[data-act="pr-start"]'));
 await page.click('[data-act="pr-start"]');

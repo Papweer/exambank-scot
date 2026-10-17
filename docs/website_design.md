@@ -10,13 +10,14 @@ the pages need from the bank's metadata is in `docs/metadata_needed.md`.
   panels, compact density, segmented tabs, filled inputs, icons with labels; touch from the start. British English
   throughout; N5 / H / AH wherever space is short. Pop-ups open above their button where there is more room above.
   A scrollbar never runs over a panel's rounded corners: a panel that scrolls keeps it to the straight part of its
-  edge (`.panel.scrolls`), and a column of panels (the builder's) keeps it in the gap beside them.
+  edge (`.panel.scrolls`), and a column of panels (the builder's) keeps it in the gap beside them. Nothing bounces
+  past its top or foot, and a box scrolled to its end leaves the page still (2026-10-17).
   Page classes carry their page's prefix (`b-`, `pr-`, `bd-`, `cv-`, `lb-`) and never reuse the renderer's names.
 - **The navigation bar** (`nav.js`, `nav.css`): the logo, a line, the course as one menu, the page links in two
   groups (Browse, Practice | Paper builder with its count, My library: Saved papers and My questions) as grey buttons
   with the current one solid, the theme menu and settings on the right; no search box (search is on Browse); short
   labels on tablets, tabs at the bottom on phones; it stays in view (no hiding on the way down, 2026-10-15). The
-  course picker covers the page: level cards (N5 / H / AH), starred courses, nested boxes of subjects by curriculum
+  course picker covers the page: level cards (N5 / H / AH), starred courses (Choose starred to change them), nested boxes of subjects by curriculum
   area and group with the short names timetables use. A course without questions yet shows another's pages under a
   notice.
 - **Colours** (`themes.js`, `themes.css`; settled 2026-10-16). Every scheme is a palette, Catppuccin's way: twelve
@@ -70,7 +71,9 @@ Practise on each question. A question's own page leads back to where it was open
   practice list of its own and no spaced repetition.
 - **One at a time**: each question with only its parts that match the filters and a narrow answer column beside it
   (multiple choice as a column of letters, marked on the click) that widens when the scheme shows; the scheme once the
-  whole question is done, in its own panel scrolling on its own with the marks in a panel under it; Previous and Next
+  whole question is done, in its own panel scrolling on its own with the marks in a panel under it; on wider sites the
+  page fits the screen and never scrolls: the question in a panel of its own (its source and marks in its head),
+  scrolling inside it as the scheme does, its top and foot in line with the answer column's (2026-10-17); Previous and Next
   at the top in a bar that stays in view with the progress bar (a step per question, skipped ones striped, dashed over
   a question with parts not marked, never wider than the page; the arrow keys too); the next question loaded ahead.
 - **As a paper**: one long page with an optional clock in the corner (from the marks at the exam's pace) and the
