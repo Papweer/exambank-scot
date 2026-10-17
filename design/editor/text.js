@@ -7,13 +7,12 @@
 //             selection and, on touch, its own handles, from the layout engine's positions (the plan's way)
 //   "native"  the section becomes an editable copy of its lines while it is typed in, so the browser's own caret,
 //             selection handles, loupe, autocorrect and dictation work; the editor still makes every change
-// Formulas (TX.maths): "latex", a formula opens in a LaTeX editor with a live preview (MathJax, mathjax.js) and a
-// palette; "numbers", the same, and a number inside a formula is changed where it is, by tapping it.
+// Formulas open in a visual editor (MathLive), what they print as drawn by MathJax (mathjax.js), LaTeX on the side.
 // Typing aids (TX.aids): "." between digits is the papers' decimal point "·"; ^ and _ start a raised or lowered run
 // (to a space); "-" in a raised run is the papers' minus; "x10^" is "× 10" with a raised power. Ctrl+Z undoes one.
 "use strict";
 
-const TX = { mode: "drawn", maths: "latex", aids: true };
+const TX = { mode: "drawn", aids: true };
 const TX_STYLE = ["b", "i", "u", "sup", "sub", "size", "color", "ls"];
 const { textWidth, width: txRunsWidth, size: txSize } = CORE.layout;
 const { face: txFace, getMetrics } = CORE.fontmetrics;
@@ -809,94 +808,137 @@ function txToolsState() {                                   // what the text too
   return { st, align: o.paras[0]?.align || "l", note: ET.runsInto ? `It now runs into a ${ET.runsInto}: move one of them, or make the text narrower` : ET.hint || "" };
 }
 
-// ---------- formulas: LaTeX with a live preview and a palette; a number changed where it is ----------
+// ---------- formulas: edited as they look (MathLive), what they print as beside it (MathJax), LaTeX on the side ----------
+// MathLive is the visual editor: a formula is typed and changed as it looks (a fraction with "/", a power with "^", the
+// keys below, or its own keyboard on a touch screen), without LaTeX. It keeps the LaTeX of whatever is not changed as it
+// was, so a formula opened and closed is untouched and an edit changes only what was edited (on the test set, 118 of
+// 119 formulas drawn as before but for the digit changed); \prescript (nuclides) and ½ are its macros, written back as
+// the bank has them. "Prints as" is MathJax's drawing (the field's own look is MathLive's); the LaTeX is a side option.
 const TX_PAL = {
-  Greek: ["\\alpha", "\\beta", "\\gamma", "\\delta", "\\Delta", "\\epsilon", "\\theta", "\\lambda", "\\mu", "\\pi", "\\rho", "\\sigma", "\\tau", "\\phi", "\\omega", "\\Omega"],
+  Shapes: [["\\frac{□}{□}", "A fraction"], ["□^{□}", "A power"], ["□_{□}", "A subscript"], ["\\sqrt{□}", "A root"], ["\\vec{□}", "A vector"], ["\\bar{□}", "A mean"],
+           ["\\prescript{□}{□}{\\mathrm{X}}", "A nuclide"], ["\\Delta □", "A change in"], ["\\left(□\\right)", "Tall brackets"], ["\\mathrm{□}", "Upright letters"]],
   Signs: ["\\times", "\\cdot", "\\pm", "-", "\\div", "=", "\\approx", "\\neq", "\\le", "\\ge", "\\to", "\\propto", "^{\\circ}", "\\infty", "\\sum"],
-  Shapes: [["\\frac{□}{□}", "a fraction"], ["□^{□}", "a power"], ["□_{□}", "a subscript"], ["\\sqrt{□}", "a root"], ["\\vec{□}", "a vector"], ["\\bar{□}", "a mean"],
-           ["\\prescript{A}{Z}{\\mathrm{X}}", "a nuclide"], ["\\mathrm{□}", "upright letters"], ["\\left(□\\right)", "tall brackets"], ["\\Delta □", "a change in"]],
+  Greek: ["\\alpha", "\\beta", "\\gamma", "\\delta", "\\Delta", "\\epsilon", "\\theta", "\\lambda", "\\mu", "\\pi", "\\rho", "\\sigma", "\\tau", "\\phi", "\\omega", "\\Omega"],
 };
-let FX = null;                                              // the formula open: {target, tex, size, ss, pop}
+// Into the field and back: the bank's ½ (one character, as printed) as a macro; a nuclide's \prescript{A}{Z}{X} (which
+// MathLive does not know) as scripts on an empty base, {}^{A}_{Z}X, whose numbers it edits, and back (in either order,
+// braced or not, as MathLive writes them; only before a symbol or a letter, as a nuclide is).
+const FX_ARG = "((?:[^{}]|\\{[^{}]*\\})*)", FX_SCR = "(\\{(?:[^{}]|\\{[^{}]*\\})*\\}|\\\\[a-zA-Z]+|[^\\\\{}\\s])";
+const FX_PRE = new RegExp(`\\\\prescript\\{${FX_ARG}\\}\\{${FX_ARG}\\}\\{${FX_ARG}\\}`, "g");
+const FX_NUC = new RegExp(`\\{\\}(?:\\^${FX_SCR}_${FX_SCR}|_${FX_SCR}\\^${FX_SCR})(\\\\mathrm\\{[^{}]*\\}|\\{(?:[^{}]|\\{[^{}]*\\})*\\}|[A-Za-z])`, "g");
+const fxUnbrace = s => s.startsWith("{") ? s.slice(1, -1) : s;
+const fxInto = t => t.replace(/½/g, "\\half ").replace(FX_PRE, (m, a, z, x) => `{}^{${a}}_{${z}}${/^(\\mathrm\{[^{}]*\}|[A-Za-z])$/.test(x) ? x : `{${x}}`}`);
+const fxOutOf = t => t.replace(/\\half ?/g, "½").replace(FX_NUC, (m, a1, z1, z2, a2, x) => `\\prescript{${fxUnbrace(a1 ?? a2)}}{${fxUnbrace(z1 ?? z2)}}{${fxUnbrace(x)}}`);
+let edML = null;
+function edMathLive() {                                     // (loaded the first time a formula is opened)
+  return edML ||= import(new URL("mathlive/mathlive.min.mjs", location.href).href).then(ML => {
+    ML.MathfieldElement.fontsDirectory = new URL("mathlive/fonts/", location.href).href;
+    ML.MathfieldElement.soundsDirectory = null;
+    return ML;
+  }, e => { edML = null; throw e; });
+}
+let FX = null;                                              // the formula open: {target, fresh, tex, size, ss, mf, initial, pop}
 function txFormula(target) {                                // target: null (a new one at the caret), {p, i} (the edited text's),
   const fresh = target?.fresh;                              //  {ref} (a formula object), {fresh} (a new formula object)
   const o = fresh ? null : target?.ref ? edFind(edObjects(target.ref.fk, ED.q), target.ref.id) : txObj();
   if (!o && !fresh) return;
   let tex = "", size = null, ss = null, at = null;
-  if (fresh) { size = edStyle(edTargetFrame()).size; at = null; }
+  if (fresh) size = edStyle(edTargetFrame()).size;
   else if (target?.ref) { const r = o.paras[0].runs.find(x => "tex" in x); tex = r.tex; size = r.size ?? o.size ?? edStyle(target.ref.fk).size; ss = r.ss ?? null; at = target; }
   else if (target) { const a = txAtoms(o.paras[target.p]).atoms[target.i]; tex = a.tex; size = a.size ?? o.size ?? edStyle(ET.ref.fk).size; ss = a.ss ?? null; at = target; }
   else size = o.size ?? edStyle(ET.ref.fk).size;
-  FX = { target: at, fresh, tex, size, ss, o: tex };
-  const tab = store.get("ed-fxtab", "Greek");
-  const pal = name => TX_PAL[name].map(x => { const [t, d] = Array.isArray(x) ? x : [x, x]; return `<button class="ed-fxkey" data-fx="ins" data-v="${esc(t)}" title="${esc(d)}"><span class="ed-fxk" data-tex="${esc(t.replace(/□/g, "\\square"))}"></span></button>`; }).join("");
-  const html_ = `<div class="ed-fx" role="dialog" aria-label="Formula">
-    <div class="ed-fxhead"><b>${at ? "Formula" : "New formula"}</b><span class="hint">LaTeX, or the keys below</span></div>
-    <textarea class="ed-fxsrc" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" rows="2" aria-label="The formula in LaTeX">${esc(tex)}</textarea>
-    <div class="ed-fxpre" aria-live="polite"></div><div class="ed-fxerr" hidden></div>
+  const tab = TX_PAL[store.get("ed-fxtab")] ? store.get("ed-fxtab") : "Shapes";
+  const keys = name => TX_PAL[name].map(x => { const [t, d] = Array.isArray(x) ? x : [x, x];
+    return `<button class="ed-fxkey" data-fx="ins" data-v="${esc(t)}" title="${esc(d)}"><span class="ed-fxk" data-tex="${esc(t.replace(/□/g, "\\square"))}"></span></button>`; }).join("");
+  const pop = edPopAt(0, 0, `<div class="ed-fx" role="dialog" aria-label="Formula">
+    <div class="ed-fxhead"><b>${at ? "Formula" : "New formula"}</b><span class="hint">Type it as it looks: / a fraction, ^ a power, _ below</span></div>
+    <div class="ed-mfbox"><span class="hint">Loading…</span></div>
+    <div class="ed-fxprints"><span class="ed-fxlbl">Prints as</span><div class="ed-fxpre" aria-live="polite"></div></div><div class="ed-fxerr" hidden></div>
     <div class="tabs ed-fxtabs">${Object.keys(TX_PAL).map(n => `<button data-fx="tab" data-v="${n}" aria-selected="${n === tab}"><span class="lbl">${n}</span></button>`).join("")}</div>
-    <div class="ed-fxpal">${pal(tab)}</div>
-    <div class="ed-fxacts">${at ? btn("Remove", "trash", { sm: true, kind: "ghost", attrs: 'data-fx="remove"' }) : ""}<span class="grow"></span>${btn("Cancel", "", { sm: true, attrs: 'data-fx="cancel"' })}${btn("Done", "check", { sm: true, kind: "primary", attrs: 'data-fx="done"' })}</div></div>`;
-  const anchor = txAnchor(at);
-  const pop = edPopAt(anchor.x, anchor.y, html_, "ed-fxpop");
-  FX.pop = pop;
-  const src = $(".ed-fxsrc", pop);
-  src.addEventListener("input", txFxPreview);
-  src.addEventListener("keydown", ev => { if (ev.key === "Enter" && !ev.shiftKey) { ev.preventDefault(); txFxDone(); } if (ev.key === "Escape") { ev.preventDefault(); ev.stopPropagation(); txFxClose(); } });
-  src.focus();
-  src.setSelectionRange(src.value.length, src.value.length);
-  txFxPreview();
+    <div class="ed-fxpal">${keys(tab)}</div>
+    <details class="ed-fxlatex"><summary>LaTeX</summary><textarea class="ed-fxsrc" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" rows="2" aria-label="The formula in LaTeX">${esc(tex)}</textarea></details>
+    <div class="ed-fxacts">${at ? btn("Remove", "trash", { sm: true, kind: "ghost", attrs: 'data-fx="remove"' }) : ""}<span class="grow"></span>${btn("Cancel", "", { sm: true, attrs: 'data-fx="cancel"' })}${btn("Done", "check", { sm: true, kind: "primary", attrs: 'data-fx="done"' })}</div></div>`, "ed-fxpop");
+  FX = { target: at, fresh, tex, size, ss, pop, keys };
+  txFxPlace(at);
+  pop.addEventListener("keydown", ev => {                   // (Enter: done; Esc: as it was)
+    if (ev.key === "Enter" && !ev.shiftKey && !ev.target.closest("textarea")) { ev.preventDefault(); txFxDone(); }
+    if (ev.key === "Escape") { ev.preventDefault(); ev.stopPropagation(); txFxClose(); }
+  }, true);
+  $(".ed-fxsrc", pop).addEventListener("input", ev => { if (FX?.mf) { FX.mf.value = fxInto(ev.target.value); } txFxPreview(); });
+  edMathLive().then(ML => {
+    if (!FX || FX.pop !== pop) return;
+    const mf = new ML.MathfieldElement();
+    mf.className = "ed-mf";
+    $(".ed-mfbox", pop).replaceChildren(mf);                // (on the page before it is set up: MathLive's rule)
+    mf.macros = { ...mf.macros, half: { args: 0, def: "\\frac{1}{2}", expand: false } };
+    mf.smartMode = false;
+    mf.value = fxInto(tex);
+    FX.mf = mf; FX.initial = mf.getValue("latex");
+    mf.addEventListener("input", () => { const s = $(".ed-fxsrc", pop); if (document.activeElement !== s) s.value = fxOutOf(mf.getValue("latex")); txFxPreview(); });
+    mf.focus();
+    txFxPreview();
+  }, () => { $(".ed-mfbox", pop).innerHTML = `<span class="hint">The formula editor could not load: change the LaTeX below.</span>`; $(".ed-fxlatex", pop).open = true; });
   txFxKeys(pop);
 }
-function txAnchor(at) {                                     // where the formula popover opens: under the formula or the caret
+function txFxPlace(at) {                                    // (under the formula or the caret; on a touch screen, near the top,
+  const a = txAnchor(at), pop = FX.pop, pw = pop.offsetWidth, ph = pop.offsetHeight;   //  clear of the formula keyboard)
+  const top = edCoarse() ? 12 : innerHeight - a.y >= ph + 12 ? a.y + 4 : Math.max(8, a.y - ph - 40);
+  pop.style.left = `${Math.max(8, Math.min(innerWidth - pw - 8, a.x))}px`;
+  pop.style.top = `${top}px`;
+}
+function txAnchor(at) {                                     // where the formula editor opens: under the formula or the caret
   const F = ET ? txFrame() : null;
   if (at?.ref) { const sf = edSurfaceOf(at.ref), b = sf && edBoxOf(sf, at.ref), r = sf?.el.getBoundingClientRect(); return b ? { x: r.left + b.x, y: r.top + b.y + b.h } : { x: 100, y: 200 }; }
   if (F) { const G = txGeom(), pos = at || ET.f, L = txLineOf(G, pos), x = txX(L, pos.i, G.st), r = F.sf.el.getBoundingClientRect();
     return { x: r.left + F.x + x * F.s - 20, y: r.top + F.y + (L.baseline + txDesc(G.st)) * F.s + 6 }; }
   return { x: 100, y: 200 };
 }
-async function txFxKeys(pop) {                              // (the palette's keys drawn by MathJax, as they will print)
-  for (const k of $$(".ed-fxk", pop)) {
+async function txFxKeys(pop) {                              // (the keys drawn by MathJax, as they will print)
+  for (const k of $$(".ed-fxk:empty", pop)) {
     try { const r = await edTypeset(k.dataset.tex, 14); if (r.ok && k.isConnected) k.innerHTML = r.svg; } catch { k.textContent = k.dataset.tex; }
   }
 }
+const txFxTex = () => FX?.mf ? fxOutOf(FX.mf.getValue("latex")).trim() : $(".ed-fxsrc", FX.pop).value.trim();
 let fxTimer = null;
-function txFxPreview() {
+function txFxPreview() {                                    // what the formula prints as, drawn by MathJax as it is typed
   clearTimeout(fxTimer);
   fxTimer = setTimeout(async () => {
     if (!FX) return;
-    const tex = $(".ed-fxsrc", FX.pop).value.trim(), pre = $(".ed-fxpre", FX.pop), err = $(".ed-fxerr", FX.pop);
-    if (!tex) { pre.innerHTML = `<span class="hint">The formula shows here as it will print</span>`; err.hidden = true; FX.ok = false; return; }
-    if (!pre.innerHTML) pre.innerHTML = `<span class="hint">Loading the maths…</span>`;
+    const tex = txFxTex(), pre = $(".ed-fxpre", FX.pop), err = $(".ed-fxerr", FX.pop);
+    if (!tex) { pre.innerHTML = ""; err.hidden = true; return; }
     try {
       const r = await edTypeset(tex, FX.size, FX.ss);
-      if (!FX || $(".ed-fxsrc", FX.pop).value.trim() !== tex) return;
-      FX.ok = r.ok;
+      if (!FX || txFxTex() !== tex) return;
       if (r.ok) {
         pre.innerHTML = r.svg;
-        const svg = pre.firstElementChild, k = 2;
+        const svg = pre.firstElementChild, k = 1.6;
         svg.setAttribute("width", `${r.w * k}px`); svg.setAttribute("height", `${(r.h + r.d) * k}px`); svg.style.overflow = "visible";
-        FX.result = r; err.hidden = true;
-      } else { err.hidden = false; err.textContent = `${r.error || "This LaTeX has a mistake"} (the last good one is shown)`; }
+        err.hidden = true;
+      } else { err.hidden = false; err.textContent = "Not finished yet: the formula has a gap or a mistake"; }
     } catch (e) { err.hidden = false; err.textContent = e.message; }
-  }, 120);
+  }, 100);
 }
-function txFxIns(t) {                                       // a key's LaTeX at the field's caret (□: where the caret goes)
+function txFxIns(t) {                                       // a key: into the field, what is picked inside its first box
+  if (!FX.mf) return txFxInsLatex(t);
+  const k = t.indexOf("□");
+  const ml = k < 0 ? t : t.slice(0, k) + "#@" + t.slice(k + 1).replace(/□/g, "#?");
+  FX.mf.executeCommand(["insert", fxInto(ml), { selectionMode: "placeholder", focus: true }]);
+  FX.mf.focus();
+}
+function txFxInsLatex(t) {                                  // (the field not loaded: the key into the LaTeX)
   const src = $(".ed-fxsrc", FX.pop), a = src.selectionStart, b = src.selectionEnd, sel = src.value.slice(a, b);
-  let ins = t, caret;
-  const first = ins.indexOf("□");
-  if (first >= 0) { ins = ins.replace("□", sel); caret = a + first + sel.length; ins = ins.replace(/□/g, ""); }
-  else { if (/^\\[a-zA-Z]+$/.test(ins) && /[a-zA-Z]/.test(src.value[b] || "")) ins += " "; caret = a + ins.length; }
+  const first = t.indexOf("□"), ins = first >= 0 ? t.replace("□", sel).replace(/□/g, "") : t;
   src.setRangeText(ins, a, b, "end");
-  src.setSelectionRange(caret, caret);
   src.focus();
   txFxPreview();
 }
 async function txFxDone() {
   if (!FX) return;
-  const tex = $(".ed-fxsrc", FX.pop).value.trim();
+  if (FX.mf && FX.mf.getValue("latex") === FX.initial && FX.target) return txFxClose();   // (nothing changed: the formula as it was)
+  const tex = txFxTex();
   if (!tex) return FX.target ? txFxRemove() : txFxClose();
   const r = await edTypeset(tex, FX.size, FX.ss);
-  if (!r.ok) { const err = $(".ed-fxerr", FX.pop); err.hidden = false; err.textContent = `${r.error || "This LaTeX has a mistake"}: put it right, or Cancel`; return; }
+  if (!r.ok) { const err = $(".ed-fxerr", FX.pop); err.hidden = false; err.textContent = "The formula has a gap or a mistake: finish it, or Cancel"; return; }
   addMaths({ [mathsKey(tex, FX.size, FX.ss)]: { w: r.w, h: r.h, d: r.d, svg: r.svg } });
   const t = FX.target, fresh = FX.fresh;
   txFxClose();
@@ -911,7 +953,13 @@ function txFxRemove() {
   if (t?.ref) { ED.sels = [t.ref]; return edDelete(); }
   if (t) txEdit((o, st) => { ET.a = ET.f = txDelete(o, st, t, { p: t.p, i: t.i + 1 }); });
 }
-function txFxClose() { FX = null; edPopClose(); if (ET?.mode === "native") ET.ce?.focus({ preventScroll: true }); else if (ET) txImeFocus(); }
+function txFxClose() {
+  FX?.mf?.blur();
+  window.mathVirtualKeyboard?.hide?.();
+  FX = null;
+  edPopClose();
+  if (ET?.mode === "native") ET.ce?.focus({ preventScroll: true }); else if (ET) txImeFocus();
+}
 document.addEventListener("click", ev => {
   const t = ev.target.closest("[data-fx]");
   if (!t || !FX) return;
@@ -919,26 +967,11 @@ document.addEventListener("click", ev => {
   const d = t.dataset;
   if (d.fx === "ins") return txFxIns(d.v);
   if (d.fx === "tab") { store.set("ed-fxtab", d.v); for (const b of $$('[data-fx="tab"]', FX.pop)) b.setAttribute("aria-selected", String(b.dataset.v === d.v));
-    $(".ed-fxpal", FX.pop).innerHTML = TX_PAL[d.v].map(x => { const [tt, dd] = Array.isArray(x) ? x : [x, x]; return `<button class="ed-fxkey" data-fx="ins" data-v="${esc(tt)}" title="${esc(dd)}"><span class="ed-fxk" data-tex="${esc(tt.replace(/□/g, "\\square"))}"></span></button>`; }).join(""); return txFxKeys(FX.pop); }
+    $(".ed-fxpal", FX.pop).innerHTML = FX.keys(d.v); return txFxKeys(FX.pop); }
   if (d.fx === "done") return txFxDone();
   if (d.fx === "cancel") return txFxClose();
   if (d.fx === "remove") return txFxRemove();
 });
-// a number inside a formula, changed where it is ("numbers"): the k-th number with its LaTeX is the k-th in the source
-function txNumberAt(box, x, y) {                            // (by the numbers' boxes: a glyph's own shape has holes in it)
-  const svg = box.querySelector("svg");
-  if (!svg) return null;
-  const slop = edCoarse() ? 8 : 3;
-  let mn = null, best = Infinity;
-  for (const n of svg.querySelectorAll('[data-mml-node="mn"]')) {
-    const r = n.getBoundingClientRect(), dx = Math.max(r.left - x, 0, x - r.right), dy = Math.max(r.top - y, 0, y - r.bottom);
-    if (dx <= slop && dy <= slop && dx + dy < best) { best = dx + dy; mn = n; }
-  }
-  const latex = mn?.getAttribute("data-latex");
-  if (!latex) return null;
-  const same = [...svg.querySelectorAll('[data-mml-node="mn"]')].filter(n => n.getAttribute("data-latex") === latex);
-  return { mn, box, latex, k: same.indexOf(mn) };
-}
 function txRunOfBox(box) {                                  // which formula of which text a drawn formula is
   const textEl = box.closest(".text, .ed-ce"), objEl = box.closest("[data-id]");
   if (box.classList.contains("ed-cem")) { const line = box.closest(".ed-cel"); return { ref: ET.ref, p: +line.dataset.p, i: +box.dataset.a }; }
@@ -949,33 +982,6 @@ function txRunOfBox(box) {                                  // which formula of 
   const k = [...textEl.querySelectorAll(".maths")].indexOf(box);
   return order[k] ? { ref: { fk, id }, ...order[k] } : null;
 }
-function txNumber(hit, run) {
-  const r = hit.mn.getBoundingClientRect();
-  const pop = edPopAt(r.left - 8, r.bottom + 4, `<div class="ed-numpop"><label class="ed-fld"><span>The number</span><span class="field ed-num"><input class="ed-numin" inputmode="decimal" value="${esc(hit.latex)}"></span></label>
-    <div class="ed-fxacts"><button class="btn ghost sm" data-num="all">The whole formula…</button><span class="grow"></span>${btn("Done", "check", { sm: true, kind: "primary", attrs: 'data-num="done"' })}</div></div>`, "ed-numpoph");
-  const input = $(".ed-numin", pop);
-  input.focus(); input.select();
-  const apply = () => {
-    const v = input.value.trim();
-    edPopClose();
-    if (!v || v === hit.latex) return;
-    const o = edFind(edObjects(run.ref.fk, ED.q), run.ref.id), a = txAtoms(o.paras[run.p]).atoms[run.i];
-    const rx = new RegExp(`(?<![\\d.])${hit.latex.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\d.])`, "g");
-    let n = -1;
-    const tex = a.tex.replace(rx, m => (++n === hit.k ? v : m));
-    if (tex === a.tex) return toast("That number could not be found in the formula's LaTeX: change it in the whole formula");
-    const size = a.size ?? o.size ?? edStyle(run.ref.fk).size;
-    edTypeset(tex, size, a.ss).then(r => {
-      if (!r.ok) return toast("That would not make a formula");
-      addMaths({ [mathsKey(tex, size, a.ss)]: { w: r.w, h: r.h, d: r.d, svg: r.svg } });
-      if (ET && edSame(ET.ref, run.ref)) return txEdit((o2, st) => { const x = txAtoms(o2.paras[run.p]); x.atoms[run.i] = { ...x.atoms[run.i], tex }; txWrite(o2, run.p, x.atoms, x.soft, run.i, st); });
-      edChange(q => { const o2 = edFind(edObjects(run.ref.fk, q), run.ref.id), para = o2.paras[run.p], x = txAtoms(para); x.atoms[run.i] = { ...x.atoms[run.i], tex };
-        para.runs = txRuns(x.atoms, x.soft); });
-    });
-  };
-  input.addEventListener("keydown", ev => { if (ev.key === "Enter") { ev.preventDefault(); apply(); } if (ev.key === "Escape") { ev.preventDefault(); ev.stopPropagation(); edPopClose(); } });
-  pop.addEventListener("click", ev => { const b = ev.target.closest("[data-num]"); if (!b) return; if (b.dataset.num === "done") apply(); else { edPopClose(); txOpenFormula(run); } });
-}
 function txOpenFormula(run) {                               // a formula: the edited text's, or a formula object's
   if (ET && edSame(ET.ref, run.ref)) return txFormula({ p: run.p, i: run.i });
   const o = edFind(edObjects(run.ref.fk, ED.q), run.ref.id);
@@ -984,16 +990,11 @@ function txOpenFormula(run) {                               // a formula: the ed
   ET.a = ET.f = { p: run.p, i: run.i };
   txFormula({ p: run.p, i: run.i });
 }
-// a click on a drawn formula, at a point on the screen (under the outline of what is picked too): its number
-// ("numbers"), else the formula
-function txFormulaAt(x, y) {
+function txFormulaAt(x, y) {                                // a click on a drawn formula, at a point (under the outline of what is picked too)
   if (ED.showOrig) return false;
-  const under = document.elementsFromPoint(x, y), target = under.find(e => e.closest?.(".maths, .ed-cem") && e.closest(".ed-sheet"));
-  const box = target?.closest(".maths, .ed-cem");
-  if (!box) return false;
-  const run = txRunOfBox(box);
+  const target = document.elementsFromPoint(x, y).find(e => e.closest?.(".maths, .ed-cem") && e.closest(".ed-sheet"));
+  const box = target?.closest(".maths, .ed-cem"), run = box && txRunOfBox(box);
   if (!run) return false;
-  const hit = TX.maths === "numbers" ? txNumberAt(box, x, y) : null;
-  if (hit) txNumber(hit, run); else txOpenFormula(run);
+  txOpenFormula(run);
   return true;
 }

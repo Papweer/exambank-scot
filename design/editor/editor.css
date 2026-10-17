@@ -126,10 +126,19 @@ body.ed-dragging .ed-tag { display: none; }
 .ed-fxsrc { width: 100%; min-height: 54px; padding: 8px 10px; border: 1px solid var(--surface1); border-radius: var(--r-input); background: var(--base); color: var(--text);
             font: 14px/1.4 ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; resize: vertical; }
 .ed-fxsrc:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); }
-@media (pointer: coarse) { .ed-fxsrc, .ed-numin { font-size: 16px !important; } }
-.ed-fxpre { display: flex; align-items: center; justify-content: center; min-height: 64px; padding: 10px; border-radius: var(--r-input); background: var(--paper); color: #000;
+@media (pointer: coarse) { .ed-fxsrc { font-size: 16px !important; } }
+.ed-mfbox { min-height: 58px; display: grid; align-items: center; }
+.ed-mf { display: block; width: 100%; min-height: 58px; padding: 8px 10px; border: 1px solid var(--surface1); border-radius: var(--r-input); background: var(--paper); color: #000;
+         font-size: 22px; --caret-color: var(--accent); --selection-background-color: color-mix(in srgb, var(--accent) 22%, transparent); --placeholder-color: #8a9099;
+         --contains-highlight-background-color: color-mix(in srgb, var(--accent) 8%, transparent); }
+.ed-mf:focus-within { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); }
+.ed-mf::part(menu-toggle) { display: none; }
+.ed-fxprints { display: flex; align-items: center; gap: 10px; }
+.ed-fxlbl { flex: none; font-size: .84em; font-weight: 600; color: var(--subtext0); }
+.ed-fxpre { flex: 1; display: flex; align-items: center; min-height: 40px; padding: 6px 10px; border-radius: var(--r-input); background: var(--paper); color: #000;
             filter: var(--paper-filter); overflow: auto; }
-.ed-fxpre .hint { color: #6b7079; }
+.ed-fxlatex summary { cursor: pointer; font-size: .86em; color: var(--subtext0); }
+.ed-fxlatex[open] summary { margin-bottom: 6px; }
 .ed-fxerr { padding: 6px 10px; border-radius: var(--r-input); background: var(--bad-soft); color: var(--bad); font-size: .9em; }
 .ed-fxerr[hidden] { display: none; }
 .ed-fxtabs { display: flex; }
@@ -139,8 +148,6 @@ body.ed-dragging .ed-tag { display: none; }
 .ed-fxkey:hover { border-color: var(--overlay1); }
 .ed-fxk svg { max-width: 100%; max-height: 30px; }
 .ed-fxacts { display: flex; align-items: center; gap: 6px; }
-.ed-numpoph { width: 260px; padding: 12px; }
-.ed-numpop { display: flex; flex-direction: column; gap: 10px; }
 
 /* ---------- the panel's contents ---------- */
 .ed-dhead { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }

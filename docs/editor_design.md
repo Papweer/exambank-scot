@@ -135,14 +135,20 @@ makes a formula. The concepts, two choices switched in the prototype's bar:
     so the browser's caret, selection handles, magnifier, spelling, autocorrect and dictation work; every change is
     still the editor's (it re-breaks the lines and draws the copy again). The copy is the browser's drawing of the same
     lines, so it may sit a fraction differently while typed in. (The research's question: which feels right on an iPad.)
-- **Formulas**:
-  - **LaTeX and keys**: a formula opens in a small editor: its LaTeX, a live preview typeset as it will print, a mistake
-    shown in place of the preview (the last good one kept), and keys drawn by MathJax for Greek letters, signs and
-    shapes (a fraction, a power, a root, a vector, a nuclide, upright letters, tall brackets), so LaTeX need not be
-    remembered.
-  - **Numbers in place**: the same, and a number inside a formula is changed where it is: a click or tap on it (the
-    formula picked) opens just the number (MathJax marks each number with its LaTeX; the k-th number with that LaTeX
-    is the k-th in the source).
+- **Formulas**, first two concepts (LaTeX and keys; numbers in place, a number in a formula changed where it is),
+  then, at the user's word (2026-10-17: "I don't want users to have to know latex and editing the raw latex should be
+  a side option... If the latex editor is easy enough to use there is no need for the numbers in place editor"), one:
+  **a visual editor, MathLive**. The visual editors looked at: MathLive (MIT, maintained, 0.110 in June 2026, its own
+  touch keyboard), MathQuill (Desmos's, MPL, less of LaTeX), MathType Web (Wiris: needs Wiris's services and a
+  licence; out for a free static site). A formula is typed as it looks ("/" a fraction, "^" a power, "_" below; the
+  keys under it for shapes, signs and Greek letters, drawn by MathJax; MathLive's keyboard on a touch screen); "Prints
+  as" under it is MathJax's drawing; the LaTeX is folded away at the foot. Checked on the test set's 198 formulas:
+  MathLive gives back the LaTeX of what is not changed as it was (192 the same string, all 198 drawn the same), so a
+  formula opened and closed is untouched; a digit typed over changes only that digit's glyph in 118 of 119 (the other:
+  the digit's own numerator centred again). MathLive does not know \prescript (the bank's 13 nuclide formulas) or the
+  bank's "½" (one character, as printed; MathLive would make a full fraction of it): a nuclide goes into the field as
+  scripts on an empty base ({}^{A}_{Z}X, its numbers editable) and back as \prescript, and ½ as a macro. MathLive is
+  865 KB with its fonts, loaded with MathJax the first time a formula is opened.
 
 The same in both, what the round also shows:
 - **The text's tools** take the toolbar's row while typing: Done; bold, italic, underline; raised (Ctrl+.) and lowered
@@ -170,7 +176,7 @@ The same in both, what the round also shows:
 - **Speed**: a keystroke takes 5-9 ms on the test set's largest piece (Chromium and Firefox on a laptop), only the
   edited text drawn again.
 
-Questions for the user: which way of typing (on the iPad above all); LaTeX and keys, or numbers in place too; the
-typing aids; where the text's tools are (the toolbar's row, or a bar above the on-screen keyboard); the lines' rules.
+Questions for the user: which way of typing (on the iPad above all); the visual formula editor; the typing aids;
+where the text's tools are (the toolbar's row, or a bar above the on-screen keyboard); the lines' rules.
 
 **Picks**: (waiting for the user)

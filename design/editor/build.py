@@ -4,7 +4,8 @@ site bundles it, and the prototype's own scripts (the editing basics, the round'
 them); the test set's questions (courses/<course>/testset.json) in one data file with their drawings, fetched as the
 site fetches a paper; and MathJax 4 with the Termes font (from node_modules, into build/mathjax/), loaded the first
 time a formula is changed and tuned as the converter tunes it (tools/mathjax_style.json, tools/mathjax_glyphs.json,
-put in the page), so a formula typeset in the editor is drawn as the bank's are. Never part of the site. It runs
+put in the page), so a formula typeset in the editor is drawn as the bank's are; and MathLive (into build/mathlive/),
+the visual formula editor, loaded with it. Never part of the site. It runs
 locally, on its own port, so a tablet on the same network can open it at this computer's address:
     .venv/bin/python design/editor/build.py [--serve]      (--serve: then serve it on port 8101)
     python3 -m http.server 8101 -d design/editor/build      then open http://localhost:8101
@@ -25,6 +26,7 @@ SCRIPTS = ["editor.js", "mathjax.js", "text.js", "frames.js", "proto.js"]
 MATHJAX = [("mathjax/startup.js", "startup.js"), ("mathjax/core.js", "core.js"), ("mathjax/input/tex.js", "input/tex.js"),   # (the loader,
            ("mathjax/input/tex/extensions", "input/tex/extensions"), ("mathjax/output/svg.js", "output/svg.js"),        #  TeX in, SVG
            ("@mathjax/mathjax-termes-font/svg.js", "termes/svg.js"), ("@mathjax/mathjax-termes-font/svg", "termes/svg")]  #  out: no menu or speech)
+MATHLIVE = [("mathlive/mathlive.min.mjs", "mathlive.min.mjs"), ("mathlive/fonts", "fonts")]   # (the visual formula editor)
 SITE_STYLES = ["structure.css", "nav.css", "themes.css"]
 STYLES = ["editor.css", "proto.css"]
 
@@ -49,22 +51,24 @@ def questions():
             "figs": {s: site.drawing(data / s) for s in sorted(srcs)}}
 
 
-def copy_mathjax():
-    """MathJax's TeX-to-SVG component, its TeX extensions and the Termes font's SVG data, as the packages lay them out."""
-    for src, dst in MATHJAX:
-        a, b = ROOT / "node_modules" / src, OUT / "mathjax" / dst
-        if a.is_dir():
-            shutil.copytree(a, b, dirs_exist_ok=True)
-        else:
-            b.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(a, b)
+def copy_scripts():
+    """MathJax's TeX-to-SVG component, its TeX extensions and the Termes font's SVG data, as the packages lay them out;
+    MathLive (the visual formula editor) and its fonts."""
+    for folder, files in [("mathjax", MATHJAX), ("mathlive", MATHLIVE)]:
+        for src, dst in files:
+            a, b = ROOT / "node_modules" / src, OUT / folder / dst
+            if a.is_dir():
+                shutil.copytree(a, b, dirs_exist_ok=True)
+            else:
+                b.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(a, b)
 
 
 def main():
     (OUT / "data").mkdir(parents=True, exist_ok=True)
     body = json.dumps(questions(), ensure_ascii=False, separators=(",", ":")).encode()
     (OUT / "data" / "questions.json").write_bytes(body)
-    copy_mathjax()
+    copy_scripts()
     meta = {"data": f"data/questions.json?v={site.version(body)}",
             "metrics": json.loads((ROOT / "site" / "fonts" / "sqa-font-metrics.json").read_text()),
             "mathjax": {"style": json.loads((ROOT / "tools" / "mathjax_style.json").read_text()),

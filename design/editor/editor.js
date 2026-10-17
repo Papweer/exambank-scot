@@ -1117,7 +1117,8 @@ function edPopAt(x, y, content, cls = "") {
   const pop = layer.firstChild, pw = pop.offsetWidth, ph = pop.offsetHeight;
   pop.style.left = `${Math.max(8, Math.min(innerWidth - pw - 8, x))}px`;
   pop.style.top = `${innerHeight - y >= ph + 12 ? y + 4 : Math.max(8, y - ph - 4)}px`;
-  layer.addEventListener("pointerdown", ev => { if (ev.target === layer) edPopClose(); });
+  const opened = Date.now();                                // (the second click of the double click that opened it does not close it)
+  layer.addEventListener("pointerdown", ev => { if (ev.target === layer && Date.now() - opened > ED_DBL) edPopClose(); });
   layer.addEventListener("contextmenu", ev => { ev.preventDefault(); edPopClose(); });
   return pop;
 }
