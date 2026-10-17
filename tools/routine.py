@@ -256,7 +256,7 @@ def _http(url, body=None, raw=False):
 def request(qid, text, effort=EFFORT):
     return {"custom_id": qid, "params": {
         "model": MODEL, "max_tokens": 32000, "output_config": {"effort": effort, "format": {"type": "json_schema", "schema": SCHEMA}},
-        "system": [{"type": "text", "text": system(), "cache_control": {"type": "ephemeral"}}],
+        "system": [{"type": "text", "text": system(), "cache_control": {"type": "ephemeral", "ttl": "1h"}}],   # (batches run long)
         "messages": [{"role": "user", "content": text}]}}
 
 
@@ -345,7 +345,7 @@ def collect(batch_id, wait=3600):
 
 def cost(usage):
     """dollars at Opus 5.5's batch prices (half the standard $4 in, $20 out per million tokens)"""
-    return (usage.get("input_tokens", 0) * 2 + usage.get("cache_creation_input_tokens", 0) * 2.5
+    return (usage.get("input_tokens", 0) * 2 + usage.get("cache_creation_input_tokens", 0) * 4    # (1-hour cache writes)
             + usage.get("cache_read_input_tokens", 0) * 0.1 + usage.get("output_tokens", 0) * 10) / 1e6
 
 
