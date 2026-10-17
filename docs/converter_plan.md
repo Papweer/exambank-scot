@@ -564,8 +564,10 @@ and the development export (`courses/*/cache/`, `courses/*/review/`). Maintainer
   every reason a check left marked where it is drawn, the comparison's misses outlined, filters (paper, re-set,
   verdict, a check failing; filtered by side, the list shows sides) and keys for ok / wrong with a note.
   `tools/devsite/review/maths.html`: every formula's render beside its original.
+  `tools/devsite/review/routine.html`: each question the routine pass labelled (`tools/routine.py`), its original
+  beside every run's label and reason per part, and the label the maintainer gives each part.
 - Verdicts in `courses/<course>/review.json` (`question`: `<id>:<side>` → status, note, when; `maths`: by formula
-  key). A wrong verdict is fixed as a general rule, then cleared through the server; a paper side the comparison
+  key; `routine`: `<id>:<part>` → routine or non-routine). A wrong verdict is fixed as a general rule, then cleared through the server; a paper side the comparison
   clears whole needs none.
 
 ## The rendering core

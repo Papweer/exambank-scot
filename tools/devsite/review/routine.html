@@ -1,0 +1,211 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Routine review</title>
+<!-- The model's routine / non-routine labels beside each question's original, to say which label each part should
+     have (tools/routine.py; the definition: courses/<course>/taxonomy.md, "Routine or non-routine").
+     Serve:  .venv/bin/python tools/serve.py      then open /tools/devsite/review/routine.html
+     A column per run with answers (courses/<course>/routine_model.json, "runs"): its label for each part, why, and
+     whether it was unsure. Your label for a part goes to courses/<course>/review.json ("routine": "<id>:<part>" ->
+     routine | non-routine), and the header counts how often each run's label is the one you gave.
+     A part's Routine / Non-routine buttons set its label (clicked again, clear it). Keys (? hides them): j / k next /
+     previous question, 1 / 2 take the first / second run's labels for the parts not labelled yet and go on, u clears
+     the question, s paper / scheme, d only questions the runs label differently, / search. -->
+<style>
+  :root { --ink: #1d1d1f; --muted: #6e6e73; --line: #d2d2d7; --bg: #f5f5f7; --card: #fff; --ok: #1f7a3f; --bad: #b3261e;
+          --non: #8a4b00; color-scheme: light; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.4 system-ui, sans-serif; }
+  header { position: sticky; top: 0; z-index: 3; background: var(--card); border-bottom: 1px solid var(--line);
+           padding: 10px 16px; display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; }
+  header h1 { font-size: 16px; margin: 0 8px 0 0; }
+  header label { color: var(--muted); font-size: 13px; }
+  select, input[type=search] { font: inherit; padding: 4px 6px; border: 1px solid var(--line); border-radius: 6px; background: #fff; }
+  .counts { margin-left: auto; color: var(--muted); font-size: 13px; }
+  .counts b { color: var(--ink); }
+  .keys { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 4px 14px; color: var(--muted); font-size: 12px; }
+  .keys kbd { font: 11px ui-monospace, monospace; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px;
+              padding: 0 4px; background: #fafafa; color: var(--ink); }
+  .layout { display: grid; grid-template-columns: 250px 1fr; min-height: calc(100vh - 100px); }
+  aside { border-right: 1px solid var(--line); background: var(--card); overflow-y: auto; max-height: calc(100vh - 100px);
+          position: sticky; top: 100px; }
+  aside button { display: flex; justify-content: space-between; gap: 6px; width: 100%; border: 0; background: none;
+                 font: 13px/1.3 system-ui, sans-serif; text-align: left; padding: 5px 12px; cursor: pointer; color: var(--ink); }
+  aside button:hover { background: #f0f0f3; }
+  aside button.sel { background: #e8f0fe; }
+  aside .diff { color: var(--bad); font-weight: 600; }
+  aside .st { width: 10px; height: 10px; border-radius: 50%; flex: none; margin-top: 3px; border: 1px solid var(--line); }
+  aside .st.some { background: linear-gradient(90deg, var(--ok) 50%, #fff 50%); border-color: var(--ok); }
+  aside .st.all { background: var(--ok); border-color: var(--ok); }
+  main { padding: 16px; display: grid; gap: 12px; align-content: start; }
+  .bar { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
+  .bar .q { font-weight: 600; font-size: 15px; }
+  .bar .meta { color: var(--muted); font-size: 13px; }
+  button.t { font: inherit; padding: 3px 10px; border-radius: 6px; border: 1px solid var(--line); background: #fff; cursor: pointer; }
+  button.t[aria-pressed=true] { background: var(--ink); color: #fff; border-color: var(--ink); }
+  button.t.r[aria-pressed=true] { background: var(--ok); border-color: var(--ok); }
+  button.t.n[aria-pressed=true] { background: var(--non); border-color: var(--non); }
+  table { border-collapse: collapse; background: var(--card); border: 1px solid var(--line); border-radius: 10px; width: 100%; }
+  th, td { text-align: left; vertical-align: top; padding: 7px 10px; border-bottom: 1px solid var(--line); font-size: 13px; }
+  th { color: var(--muted); font-weight: 500; }
+  td.part { font-weight: 600; white-space: nowrap; }
+  td.call { white-space: nowrap; }
+  .lab { font-weight: 600; }
+  .lab.non { color: var(--non); }
+  .lab.rou { color: var(--ok); }
+  .unsure { color: var(--muted); font-style: italic; }
+  .why { color: var(--muted); }
+  tr.disagree td { background: #fff7f5; }
+  .match { font-size: 11px; color: var(--muted); }
+  .pane { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 10px; overflow-x: auto; }
+  .pane img { display: block; max-width: 100%; }
+  .note { color: var(--muted); }
+</style>
+<header>
+  <h1>Routine review</h1>
+  <label>Show <select id="show"><option value="">all</option><option value="diff">the runs differ</option><option value="unsure">a run is unsure</option><option value="todo">not labelled yet</option></select></label>
+  <input id="find" type="search" placeholder="question id…">
+  <span class="counts" id="counts"></span>
+  <div class="keys" id="keys">
+    <span><kbd>j</kbd>/<kbd>k</kbd> next / previous</span>
+    <span><kbd>1</kbd>/<kbd>2</kbd> take the first / second run's labels, next</span>
+    <span><kbd>u</kbd> clear the question</span>
+    <span><kbd>s</kbd> paper / scheme</span>
+    <span><kbd>d</kbd> differing only</span>
+    <span><kbd>/</kbd> search</span>
+    <span><kbd>?</kbd> hide these</span>
+  </div>
+</header>
+<div class="layout">
+  <aside id="list"></aside>
+  <main id="main"><p class="note">Loading…</p></main>
+</div>
+<script type="module">
+const course = new URLSearchParams(location.search).get("course") || "higher-physics";
+const $ = id => document.getElementById(id);
+let runs = [], items = [], verdicts = {}, shown = [], cur = 0, side = "paper";
+
+const natural = id => id.replace(/\d+/g, d => d.padStart(4, "0"));
+const printed = l => l === "q" ? "whole question" : l.split(".").map(p => `(${p})`).join("");
+const escape = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const key = (it, l) => `${it.id}:${l}`;
+const label = a => a.routine ? "routine" : "non-routine";
+
+async function load() {
+  const model = await (await fetch(`/courses/${course}/routine_model.json`)).json();
+  runs = model.runs.filter(r => r.answers).map(r => ({ ...r, name: `${r.variant === "text" ? "Text only" : "With images"} (${r.when})` }));
+  const index = await (await fetch(`/site/data/${course}/index.json`)).json();
+  const asked = new Set(runs.flatMap(r => r.questions));
+  items = index.filter(e => asked.has(e.id)).map(e => ({
+    id: e.id, label: e.source.label, type: e.type, marks: e.marks,
+    parts: e.type === "mcq" || !e.parts.length ? [{ label: "q", marks: e.marks }] : e.parts.filter(p => p.marks).map(p => ({ label: p.label, marks: p.marks })),
+  })).sort((a, b) => natural(a.id) < natural(b.id) ? -1 : 1);
+  const r = await fetch(`/courses/${course}/review.json`);
+  verdicts = r.ok ? ((await r.json()).routine || {}) : {};
+  filter(location.hash.slice(1)); show();
+}
+
+const answer = (run, it, l) => run.answers[key(it, l)];
+const differs = it => runs.length > 1 && it.parts.some(p => { const a = runs.map(r => answer(r, it, p.label)); return a.every(Boolean) && a.some(x => x.routine !== a[0].routine); });
+const unsure = it => it.parts.some(p => runs.some(r => answer(r, it, p.label)?.sure === false));
+const judged = it => it.parts.filter(p => verdicts[key(it, p.label)]).length;
+
+function filter(id) {
+  const show = $("show").value, q = $("find").value.trim().toLowerCase();
+  shown = items.filter(it => (!q || it.id.includes(q)) && (!show || (show === "diff" ? differs(it) : show === "unsure" ? unsure(it) : judged(it) < it.parts.length)));
+  cur = Math.max(0, shown.findIndex(it => it.id === id));
+  list();
+}
+
+function list() {
+  const el = $("list");
+  el.innerHTML = "";
+  shown.forEach((it, k) => {
+    const b = document.createElement("button");
+    const n = judged(it);
+    b.innerHTML = `<span>${it.id.replace(/_/g, " ")}${differs(it) ? ` <span class="diff" title="the runs label it differently">≠</span>` : ""}</span>
+      <span class="st ${n === it.parts.length ? "all" : n ? "some" : ""}"></span>`;
+    if (k === cur) b.className = "sel";
+    b.onclick = () => { cur = k; show(); list(); };
+    el.appendChild(b);
+  });
+  el.querySelector(".sel")?.scrollIntoView({ block: "nearest" });
+  const parts = items.flatMap(it => it.parts.map(p => key(it, p.label)));
+  const done = parts.filter(k => verdicts[k]);
+  const right = runs.map(r => done.filter(k => r.answers[k] && label(r.answers[k]) === verdicts[k].status).length);
+  $("counts").innerHTML = `<b>${shown.length}</b> questions shown · ${done.length}/${parts.length} parts labelled` +
+    runs.map((r, i) => ` · ${escape(r.name)}: <b>${right[i]}</b>/${done.length} as you`).join("");
+}
+
+async function show() {
+  const it = shown[cur], main = $("main");
+  if (!it) { main.innerHTML = `<p class="note">No questions match.</p>`; return; }
+  history.replaceState(null, "", "#" + it.id);
+  const cell = a => !a ? `<span class="note">–</span>` : `<span class="lab ${a.routine ? "rou" : "non"}">${a.routine ? "Routine" : "Non-routine"}</span>${a.sure ? "" : ` <span class="unsure">unsure</span>`}<div class="why">${escape(a.why)}</div>`;
+  main.innerHTML = `<div class="bar"><span class="q">${escape(it.label)}</span><span class="meta">${it.id} · ${it.type === "mcq" ? "multiple choice" : "written"} · ${it.marks} marks</span>
+      <button class="t" id="bp" aria-pressed="${side === "paper"}">Paper</button><button class="t" id="bm" aria-pressed="${side === "ms"}"${it.type === "mcq" ? " disabled" : ""}>Scheme</button></div>
+    <table><thead><tr><th>Part</th><th>Marks</th>${runs.map(r => `<th>${escape(r.name)}</th>`).join("")}<th>Your label</th></tr></thead><tbody>
+    ${it.parts.map(p => {
+      const as = runs.map(r => answer(r, it, p.label)), v = verdicts[key(it, p.label)]?.status;
+      const dis = as.filter(Boolean).some(a => a.routine !== as.find(Boolean).routine);
+      return `<tr class="${dis ? "disagree" : ""}"><td class="part">${printed(p.label)}</td><td>${p.marks}</td>${as.map(a => `<td>${cell(a)}</td>`).join("")}
+        <td class="call"><button class="t r" data-l="${p.label}" data-s="routine" aria-pressed="${v === "routine"}">Routine</button>
+          <button class="t n" data-l="${p.label}" data-s="non-routine" aria-pressed="${v === "non-routine"}">Non-routine</button></td></tr>`;
+    }).join("")}</tbody></table>
+    <div class="pane" id="o"><p class="note">loading…</p></div>`;
+  $("bp").onclick = () => { side = "paper"; show(); };
+  $("bm").onclick = () => { side = "ms"; show(); };
+  for (const b of main.querySelectorAll("button[data-s]"))
+    b.onclick = () => setVerdict(it, b.dataset.l, verdicts[key(it, b.dataset.l)]?.status === b.dataset.s ? "" : b.dataset.s).then(show);
+  const want = it.id, wantSide = side;
+  const res = await fetch(`/api/original/${course}/${it.id}/${side}`);
+  if (shown[cur]?.id !== want || side !== wantSide) return;
+  const o = $("o");
+  if (res.ok) {
+    const img = new Image();
+    img.src = URL.createObjectURL(await res.blob());
+    await img.decode();
+    img.style.width = `${img.naturalWidth / 2}px`;
+    o.innerHTML = ""; o.appendChild(img);
+  } else o.innerHTML = `<p class="note">Not found.</p>`;
+}
+
+async function setVerdict(it, l, status) {
+  const k = key(it, l);
+  const res = await fetch(`/api/review/${course}`, { method: "POST", headers: { "content-type": "application/json" },
+    body: JSON.stringify({ kind: "routine", key: k, status, note: "" }) });
+  if (!res.ok) { alert("Not saved: is tools/serve.py running (with the routine verdicts)?"); return; }
+  if (status) verdicts[k] = { status }; else delete verdicts[k];
+  list();
+}
+
+async function take(i) {                                   // a run's labels for the parts not labelled yet, then on
+  const it = shown[cur], run = runs[i];
+  if (!it || !run) return;
+  for (const p of it.parts) {
+    const a = answer(run, it, p.label);
+    if (a && !verdicts[key(it, p.label)]) await setVerdict(it, p.label, label(a));
+  }
+  move(1);
+}
+
+function move(d) {
+  const k = Math.max(0, Math.min(shown.length - 1, cur + d));
+  if (k !== cur) { cur = k; list(); show(); window.scrollTo(0, 0); } else show();
+}
+
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape" && (e.target.tagName === "INPUT" || e.target.tagName === "SELECT")) { e.target.blur(); return; }
+  if (e.target.tagName === "INPUT" || e.target.tagName === "SELECT" || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key === "j" || e.key === "ArrowDown") { move(1); e.preventDefault(); }
+  else if (e.key === "k" || e.key === "ArrowUp") { move(-1); e.preventDefault(); }
+  else if (e.key === "1" || e.key === "2") take(Number(e.key) - 1);
+  else if (e.key === "u") { const it = shown[cur]; Promise.all(it.parts.map(p => setVerdict(it, p.label, ""))).then(show); }
+  else if (e.key === "s" && shown[cur]?.type !== "mcq") { side = side === "paper" ? "ms" : "paper"; show(); }
+  else if (e.key === "d") { $("show").value = $("show").value === "diff" ? "" : "diff"; filter(shown[cur]?.id); show(); }
+  else if (e.key === "/") { $("find").focus(); e.preventDefault(); }
+  else if (e.key === "?") $("keys").hidden = !$("keys").hidden;
+});
+$("show").onchange = () => { filter(shown[cur]?.id); show(); };
+$("find").oninput = () => { filter(shown[cur]?.id); show(); };
+load();
+</script>
