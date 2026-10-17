@@ -17,6 +17,24 @@ Put the question papers and marking instructions in `courses/<course>/papers/<fo
 `old_higher`, `revised_higher`…). Scans without a text layer are skipped. The sciences' sheets go there too (the
 relationships sheet from the subject's page at sqa.org.uk).
 
+Where they are (found 2026-10-17; more in `docs/subjects.md`, "Where the papers are"):
+
+- **sqa.org.uk** (Qualifications Scotland's past paper finder): the last five years (now 2022–26), each paper's files
+  apart and as published, with audio, transcripts and inserts. Older files of the SQA's are often on the Wayback
+  Machine (`https://web.archive.org/web/<timestamp>id_/<url>`; clean originals for about 2008–2019, with gaps).
+- **[scotpapers.com](https://scotpapers.com/)**, recommended by the maintainer for most subjects: the CfE papers of 32
+  subjects (N5 from 2014, Higher from 2015, AH from 2016; Higher Mathematics back to 1995), with audio, transcripts,
+  maps and inserts. Every file is in a public GitHub repository (`qwkdev/papers-nat5`, `papers-higher`, `papers-ah`:
+  a shallow clone fetches them all). Every page carries the site's footer ("Looking for more resources? Visit
+  scotpapers.com …", in the bottom margin), which the converter must leave out: take the SQA's own copy where there
+  is one.
+- **[jabchem.org.uk](https://jabchem.org.uk/)**: Chemistry, Biology, Human Biology, Mathematics and Physics back to
+  2000 (Intermediate 1 and 2, Standard Grade, old and Revised Higher, old AH; Higher Chemistry back to 1973), listed in
+  its `search-index.json` (repository `CallumSergeant/jabchem`). Papers before about 2007 are mostly scans without
+  text.
+- For one subject's older papers: mrmackenzie.co.uk (Higher Physics 1992–1999), chemistry-teaching-resources.com
+  (Higher Chemistry and CSYS 1973–1999), maths.scot (Higher Mathematics from 1995).
+
 ## 2. `course.json`
 
 ```json
@@ -123,8 +141,9 @@ A new subject family adds `shared/classification/kinds/<family>.md` (its kinds o
   question's paper side, marking scheme and labels; fix what is wrong by rules, and labels in the classification files.
 - `COURSE=<course> .venv/bin/python tools/export_site.py` writes `site/data/<course>/` and lists the course in
   `site/data/courses.json`; `site/build.py` builds it into the site, where the course picker loads it.
-- The site's `BASE` profile fits the SQA sciences (command words, kinds' names, the 2025 National 5 booklet layout);
-  a course of another family gives its own in `profiles.js`, and anything its booklets print differently.
+- The site's `BASE` profile fits the SQA sciences (command words, kinds' names, the 2025 National 5 booklet layout).
+  A course of another family cannot give its own yet: `tools/export_site.py`'s `profile()` passes the site only the
+  series, share codes, multiple-choice letters, units' short names, exam and sample (`docs/subjects.md`, "Labels").
 
 ## What is still Higher Physics' or the sciences'
 

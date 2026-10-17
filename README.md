@@ -3,7 +3,8 @@
 Past-paper questions from SQA exams, converted from the original PDFs into editable questions (text, maths and
 drawings placed as the paper prints them) with their marking schemes, classified, and served by a static website to
 browse, practise and build papers from. Higher Physics is in: every question from 2007 to 2026 (old Higher, Revised
-Higher, CfE Higher and the current Higher). More subjects come next (`docs/adding_a_course.md`).
+Higher, CfE Higher and the current Higher). More subjects come next (`docs/adding_a_course.md`; what each SQA subject
+needs of the site: `docs/subjects.md`).
 
 ## Quick start
 
@@ -75,7 +76,8 @@ npm run test:editor                         # the whole question editor, a few m
 - `docs/site.md`: the website: building, serving, addresses, how it is put together, hosting, what is not built yet.
 - `docs/website_design.md`: each page as its design rounds decided.
 - `docs/editor.md`: the question editor as built, and its design rounds' picks.
-- `docs/adding_a_course.md`: a new subject, step by step.
+- `docs/adding_a_course.md`: a new subject, step by step, and where its papers are.
+- `docs/subjects.md`: every SQA subject's exams, what the site must handle for them and what to build.
 - `docs/known_issues.md`: what is wrong and left for later.
 
 ## Working on it
