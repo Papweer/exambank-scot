@@ -2,34 +2,34 @@
 (courses/<course>/taxonomy.md, "Routine or non-routine", is the definition it is given). Paid: run only with the
 maintainer's go-ahead, reruns included.
 
-  python tools/routine.py run [ids…] [--papers P…] [--text] [--dry] [--force] [--wait S]
-                                  one Message Batches request per question (half price), the answers kept; each
-                                  question is sent as an image of it and its text (--text: its text alone, a run to
-                                  compare with); --dry shows the first request and the size of the run, calling nothing
+  python tools/routine.py run [ids…] [--papers P…] [--dry] [--force] [--wait S]
+                                  one Message Batches request per question (half price), the answers kept (--force:
+                                  asked again where answered); --dry shows the first request and the size of the run,
+                                  calling nothing
   python tools/routine.py collect BATCH   the answers of a batch submitted before (when run stopped waiting)
   python tools/routine.py report [--papers P…]   what the answers say: each paper's share of non-routine marks, the
                                   parts the course reports say were meant to be demanding (or not), the unsure ones
   python tools/routine.py compare [BATCH BATCH]   two runs' answers side by side (the last two runs by default)
 
-Answers: courses/<course>/routine_model.json {"parts": {"<id>:<label>": {routine, sure, why}}, "runs": [{batch,
-when, model, effort, variant, questions, usage, answers}]} (in git: paid for); "parts" holds the answers of runs with
-images, a --text run's stay in its record. The maintainer's verdicts on them: courses/<course>/review.json "routine"
+Each question goes as its text with its marking instructions (an image of it as printed as well changed 3 labels in
+162 on the test set, 2026-10-17, for 40% more cost). Answers: courses/<course>/routine_model.json {"parts":
+{"<id>:<label>": {routine, sure, why}}, "runs": [{batch, when, model, effort, prompt, questions, usage, answers}]} (in
+git: paid for): "parts" holds each part's latest answer, a run's record all of its own (`prompt`: a hash of the
+instructions it was given). The maintainer's verdicts on them: courses/<course>/review.json "routine"
 (tools/devsite/review/routine.html). A multiple-choice question, or a written one not split into parts, is one part
 labelled "q".
 The questions are read from the site's dataset (site/data/<course>/q/), so run tools/export_site.py first.
 """
-import argparse, base64, json, os, re, sys, time, urllib.error, urllib.request
+import argparse, hashlib, json, os, re, sys, time, urllib.error, urllib.request
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import pymupdf
 from common import COURSE, COURSE_DIR, ROOT, SITE_DIR, series_of, load_json, save_json
 import taxonomy
 
 MODEL = os.environ.get("ROUTINE_MODEL", "claude-opus-5-5")
-EFFORT = "medium"
+EFFORT = "high"                                        # (at medium it hardly reasoned: 180 tokens a question)
 STORE = os.path.join(COURSE_DIR, "routine_model.json")
 DATA = os.path.join(SITE_DIR, "data", COURSE)
 API = "https://api.anthropic.com/v1/messages"
-MAX_PX = 1800                                          # (an image taller is scaled down to it)
 
 # What the course reports (Qualifications Scotland) say a part was meant to be: a check on the answers, never shown to
 # the model. Non-routine: "intended to be demanding", "intended to be a grade A mark", "the unfamiliar relationship",
@@ -68,30 +68,33 @@ def definition():
     return m.group(1).strip()
 
 
-def system(images=True):
-    given = ("an image of it as its paper prints it (the diagrams, graphs and tables as a candidate sees them), then "
-             "its text" if images else "its text as its paper prints it")
+def system():
     return f"""You label the parts of SQA Higher Physics exam questions (now set by Qualifications Scotland) as routine or \
-non-routine, for a question bank that teachers use to build papers and pupils use to practise. Teachers choose \
-routine questions for practising the course's standard tasks and non-routine ones for problem solving, so each \
-label must say what the task asks of a candidate, as an experienced Higher Physics teacher who knows the course \
-and its past papers would judge it.
+non-routine, for a question bank that teachers use to build papers and pupils use to practise. Teachers use the \
+label to balance a paper as the SQA balances its own (about 30% of the marks non-routine), and pupils to choose \
+between practising the standard tasks and the grade A ones, so each label must say what a part demands of a \
+candidate, as an experienced Higher Physics teacher and marker who knows the course and its past papers would \
+judge it.
 
 The definition the bank uses:
 
 {definition()}
 
-You are given one question: {given}: the stem, then each part with its label and marks; formulas are LaTeX between $ signs, \
+You are given one question as its paper prints it, in plain text: the stem, then each part with its label and \
+marks; formulas are LaTeX between $ signs, \
 a diagram is shown by its labels in [brackets], a table row by row, and multiple-choice options by their letters. \
 Its marking instructions follow, part by part: the expected answer, the working that earns each mark and what else \
 is accepted. Read them to see what the task really requires (which relationships, how many steps, what \
 reasoning), not to judge how hard candidates find it. The question's paper and course version are given at the top.
 
 How to judge a part:
-- Work out what a candidate actually has to do for its marks, using the marking instructions.
-- Ask whether that task, in this situation, is one the course teaches and its papers set again and again \
-(routine), or whether the candidate has to work out an approach the course has not drilled (non-routine).
-- A familiar topic does not make a task routine, and a long or fiddly calculation does not make it non-routine.
+- Work out what a candidate actually has to do for its marks, step by step, using the marking instructions.
+- Ask whether a candidate working at grade C, who has learnt the course and practised its papers, would be \
+expected to do all of it as asked (routine), or whether some step needs what marks out a grade A candidate: a \
+step or insight the question does not lead to, effects to combine, reasoning to build rather than recall, an \
+unfamiliar situation (non-routine).
+- A familiar topic does not make a part routine: look for the step that goes beyond the standard method. A long \
+calculation the question leads the candidate through does not make it non-routine.
 - Judge each marked part given what the parts before it have set up; a later part can be routine when an \
 earlier one was not, and the other way round.
 
@@ -238,25 +241,11 @@ def _http(url, body=None, raw=False):
             raise
 
 
-def image(qid):
-    """the question's paper side as printed (the review's crop), at 1.5 px per pt and at most MAX_PX tall: PNG bytes"""
-    from converter.review import question_png
-    pix = pymupdf.Pixmap(question_png(qid, "paper", scale=2)[0])
-    f = min(0.75, MAX_PX / pix.height)
-    return pymupdf.Pixmap(pix, int(pix.width * f), int(pix.height * f), None).tobytes("png")
-
-
-def request(qid, text, images=True):
-    picture = [{"type": "image", "source": {"type": "base64", "media_type": "image/png",
-                                            "data": base64.b64encode(image(qid)).decode()}}] if images else []
+def request(qid, text):
     return {"custom_id": qid, "params": {
         "model": MODEL, "max_tokens": 16000, "output_config": {"effort": EFFORT, "format": {"type": "json_schema", "schema": SCHEMA}},
-        "system": [{"type": "text", "text": system(images), "cache_control": {"type": "ephemeral"}}],
-        "messages": [{"role": "user", "content": picture + [{"type": "text", "text": text}]}]}}
-
-
-def _text(req):
-    return req["params"]["messages"][0]["content"][-1]["text"]
+        "system": [{"type": "text", "text": system(), "cache_control": {"type": "ephemeral"}}],
+        "messages": [{"role": "user", "content": text}]}}
 
 
 def store():
@@ -276,29 +265,20 @@ def chosen(args, index):
 def run(args):
     index = json.load(open(os.path.join(DATA, "index.json")))
     st = store()
-    images = not args.text                                # (a text run is a comparison: every question it is given)
-    todo = [e for e in chosen(args, index)
-            if args.force or args.text or any(f"{e['id']}:{l}" not in st["parts"] for l, _ in units(e))]
-    reqs = [request(e["id"], question_text(e, json.load(open(os.path.join(DATA, "q", f"{e['id']}.json")))), images)
-            for e in todo]
+    todo = [e for e in chosen(args, index) if args.force or any(f"{e['id']}:{l}" not in st["parts"] for l, _ in units(e))]
+    reqs = [request(e["id"], question_text(e, json.load(open(os.path.join(DATA, "q", f"{e['id']}.json"))))) for e in todo]
     n = sum(len(units(e)) for e in todo)
-    chars = sum(len(_text(r)) for r in reqs)
-    pixels = 0
-    for r in reqs:
-        for c in r["params"]["messages"][0]["content"]:
-            if c["type"] == "image":
-                pix = pymupdf.Pixmap(base64.b64decode(c["source"]["data"]))
-                pixels += pix.width * pix.height
-    print(f"{len(reqs)} questions, {n} parts; text ~{chars / 3.5:.0f} tokens, images ~{pixels / 750:.0f} tokens, the "
-          f"instructions ~{len(system(images)) / 3.5:.0f} tokens each (cached)")
+    chars = sum(len(r["params"]["messages"][0]["content"]) for r in reqs)
+    print(f"{len(reqs)} questions, {n} parts; their text ~{chars / 3.5:.0f} tokens, the instructions "
+          f"~{len(system()) / 3.5:.0f} tokens each (cached)")
     if args.dry or not reqs:
         if reqs:
-            print("\n----- system -----\n" + system(images) + "\n\n----- first question -----\n" + _text(reqs[0]))
+            print("\n----- system -----\n" + system() + "\n\n----- first question -----\n" + reqs[0]["params"]["messages"][0]["content"])
         return
     batch = _http(API + "/batches", {"requests": reqs})
-    st = store()                                          # (another run may have saved while the images were made)
+    st = store()
     st["runs"].append({"batch": batch["id"], "when": time.strftime("%Y-%m-%d %H:%M"), "model": MODEL, "effort": EFFORT,
-                       "variant": "images" if images else "text", "questions": [e["id"] for e in todo]})
+                       "prompt": hashlib.sha1(system().encode()).hexdigest()[:10], "questions": [e["id"] for e in todo]})
     save_json(STORE, st)
     print(f"batch {batch['id']} submitted")
     collect(batch["id"], args.wait)
@@ -340,8 +320,7 @@ def collect(batch_id, wait=3600):
     st = store()
     run_ = next((x for x in st["runs"] if x["batch"] == batch_id), {})
     run_.update({"usage": usage, "answers": dict(sorted(got.items()))})
-    if run_.get("variant", "images") == "images":
-        st["parts"] = dict(sorted({**st["parts"], **got}.items()))
+    st["parts"] = dict(sorted({**st["parts"], **got}.items()))
     save_json(STORE, st)
     print(f"{len(got)} parts answered; usage {usage} (~${cost(usage):.2f} at batch prices)")
     for p in problems:
@@ -390,13 +369,18 @@ def shares(answers, index):
     return out
 
 
+def run_name(r):
+    """a run as the comparison and the review page name it: when, effort, and its images if it sent them"""
+    return f"{r['when']}, {r['effort']}{', with images' if r.get('variant') == 'images' else ''}"
+
+
 def compare(args):
     """two runs' answers side by side: how often they agree, each one's paper shares, the course reports' statements
     and cost, then every part they label differently with both reasons"""
     index = json.load(open(os.path.join(DATA, "index.json")))
     runs = {r["batch"]: r for r in store()["runs"] if r.get("answers")}
     a, b = [runs[x] for x in args.batches] if args.batches else list(runs.values())[-2:]
-    name = lambda r: f"{r.get('variant', 'images')} ({r['batch'][-6:]})"
+    name = run_name
     both = sorted(set(a["answers"]) & set(b["answers"]))
     same = [k for k in both if a["answers"][k]["routine"] == b["answers"][k]["routine"]]
     mcq = {e["id"] for e in index if e["type"] == "mcq"}
@@ -425,7 +409,6 @@ def main():
     r.add_argument("ids", nargs="*")
     r.add_argument("--papers", nargs="*")
     r.add_argument("--dry", action="store_true")
-    r.add_argument("--text", action="store_true")
     r.add_argument("--force", action="store_true")
     r.add_argument("--wait", type=int, default=3600)
     c = sub.add_parser("collect")

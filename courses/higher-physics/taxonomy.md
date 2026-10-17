@@ -66,51 +66,56 @@ Recorded for the whole question (dominant kind by marks) and for every sub-part 
 `simple` = true for recall, formula and graph kinds (for written questions: ≥ 60% of marks in those kinds).
 
 ## Routine or non-routine (`routine`) — for every marked part
-Whether a candidate who has studied the course and worked through its past papers meets the part as a standard task:
-one the course teaches and its papers set again and again, in a familiar kind of situation, done by a practised
-method. Judge the task, not how many candidates get it right: a routine task can be one many get wrong (a definition,
-a sign convention, a unit), and a non-routine one can be short and worth one mark.
+The level of demand of the task a part sets, as the SQA designs its papers: a routine part is one a candidate working
+at grade C is expected to manage; a non-routine part asks for what marks out a grade A candidate. About 30% of a
+paper's marks are non-routine (the SQA's grade A marks, "the level of demand of a question rather than the difficulty
+candidates may have"). Judge the demand of the task, not how many candidates get it right: a routine part can be one
+many get wrong (a definition, a sign convention, a unit), and a non-routine part can be short and worth one mark.
 
-Routine (`true`):
+Routine (`true`): the standard method, applied as the course practises it, with the question leading the candidate
+to it.
 - Recall: state, name or define a law, a definition, a unit, a particle or a classification the course teaches as a
   fact; identify a standard effect, mode or component.
-- A calculation with relationships from the relationships sheet, in one step or in the usual chain of steps for that
-  kind of problem, in a situation the papers use again and again: components and times of a projectile, Newton's
-  second law on a slope or for connected bodies, momentum and impulse in a collision, work, energy and power,
-  gravitational force, time dilation and length contraction, the Doppler effect, redshift and Hubble's law, photon
-  energy, photoelectric emission, energy levels and spectra, interference and gratings, refraction and critical
-  angle, irradiance, resistor networks, EMF and internal resistance, potential dividers, capacitors, peak and r.m.s.
-  values, mean and uncertainties. A long calculation is still routine when its steps are the usual ones.
+- A calculation whose relationships and steps follow directly from what the question gives and asks, in a situation
+  of a kind the papers use again and again: components and times of a projectile, Newton's second law on a slope or
+  for connected bodies, momentum and impulse in a collision, work, energy and power, gravitational force, time
+  dilation and length contraction, the Doppler effect, redshift and Hubble's law, photon energy, photoelectric
+  emission, energy levels and spectra, interference and gratings, refraction and critical angle, irradiance, resistor
+  networks, EMF and internal resistance, potential dividers, capacitors, peak and r.m.s. values, mean and
+  uncertainties. A calculation the question breaks into steps for the candidate ("Calculate: (i) … (ii) …") is
+  routine however long it is.
 - "Show that" a given value follows from such a calculation.
 - Reading a value, a gradient or an area from a graph; plotting results; sketching or choosing a graph whose shape
   the course teaches.
-- An explanation, description or method the course teaches in that form: why there is a threshold frequency, how an
-  LED emits light in terms of bands, how the interference pattern changes with slit separation, how to measure the
-  acceleration down a slope, how to reduce the uncertainty in a standard experiment; establishing a proportional or
-  inverse-square relationship from a table of data.
-- Stating the effect of a change and justifying it, when the reasoning is a set piece the course teaches (a larger
-  grating spacing gives smaller angles; a larger internal resistance gives more lost volts).
-- A multiple-choice question asking any of these, including one with several statements to judge when each is
-  standard course content.
+- An explanation, description or experimental method candidates learn as an answer: why there is a threshold
+  frequency, how an LED emits light in terms of bands, how to measure the acceleration down a slope, how to reduce the
+  uncertainty in a standard experiment; establishing a proportional or inverse-square relationship from a table of
+  data.
+- The effect of a change, with its justification, when that answer is itself learnt (a larger grating spacing gives
+  smaller angles; a larger internal resistance gives more lost volts).
+- A multiple-choice question asking for any of these.
 
-Non-routine (`false`): the candidate has to work out what to do in a way the course has not drilled.
+Non-routine (`false`): the part asks for more than the standard method applied as practised.
 - An open-ended question ("Using your knowledge of physics, comment on …"): always non-routine.
-- An unfamiliar situation, apparatus or relationship: a relationship given in the question that is not on the
-  relationships sheet, or a familiar relationship used in an unfamiliar way, so that the candidate must decide which
-  physics applies.
-- A method neither the question nor the usual set-up lays out: ideas combined from different parts of the course,
-  a step the standard problem does not have (a frame of reference to choose, a result to carry over to a different
-  situation, information to combine from separate parts of the question, an assumption to spot).
-- Predicting and justifying the effect of a change when the reasoning is not a set piece.
+- A step or an insight the question does not lead the candidate to, before a standard calculation can start or
+  finish: a quantity to work out that the question neither gives nor names, a choice of which of several quantities a
+  relationship needs, results to combine that the question has not linked, a condition or an assumption to spot.
+- Several effects to combine: two quantities changed at once in a relationship, a result that depends on two
+  effects, or seeing that a quantity does not change and why.
+- A justification or explanation the candidate must build from more than one idea rather than recall: the effect of a
+  change when it is not a learnt answer, how an observation supports a model when the link takes more than one step,
+  why a result comes out as it does.
+- An unfamiliar situation, apparatus, model, analogy or relationship (one given in the question that is not on the
+  relationships sheet), where the candidate must decide which physics applies, or a familiar relationship used in an
+  unfamiliar way.
 - Evaluating a claim, a conclusion or an experimental design; suggesting an improvement, an alteration or a further
   investigation for an experiment the course does not teach; interpreting unfamiliar data.
-- A multiple-choice question that needs any of these.
+- A multiple-choice question that needs any of these: options or statements that only a candidate who sees the
+  further step judges right.
 
 Each marked part is judged on its own, given what the parts before it have set up; a question is non-routine if any
-part is. The SQA sets about 30% of a paper's marks at this level (its grade A marks, "the level of demand of a
-question rather than the difficulty candidates may have"), so most parts, but far from all, are routine. A question
-from an older course (the Revised and old Highers, 2007–2015) is judged against the course it was set for: a task
-that course drilled is routine even if the current course no longer teaches it.
+part is. A question from an older course (the Revised and old Highers, 2007–2015) is judged against the course it was
+set for: a task that course drilled is routine even if the current course no longer teaches it.
 
 ## Relationships (`formulas`) — which relationships a question needs
 Codes are the relationships from the SQA Higher Physics relationships sheet (plus a few skills). Tag every relationship the
