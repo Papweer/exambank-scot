@@ -3,7 +3,7 @@ every marked part twice (courses/<course>/taxonomy.md, "Routine or non-routine" 
 it is given; the second is built from the course reports, whose results per part, course_reports.json from
 tools/reports.py, check it). Paid: run only with the maintainer's go-ahead, reruns included.
 
-  python tools/routine.py run [ids…] [--papers P…] [--dry] [--force] [--wait S]
+  python tools/routine.py run [ids…] [--papers P…] [--effort E] [--dry] [--force] [--wait S]
                                   one Message Batches request per question (half price), the answers kept (--force:
                                   asked again where answered); --dry shows the first request and the size of the run,
                                   calling nothing
@@ -253,9 +253,9 @@ def _http(url, body=None, raw=False):
             raise
 
 
-def request(qid, text):
+def request(qid, text, effort=EFFORT):
     return {"custom_id": qid, "params": {
-        "model": MODEL, "max_tokens": 16000, "output_config": {"effort": EFFORT, "format": {"type": "json_schema", "schema": SCHEMA}},
+        "model": MODEL, "max_tokens": 32000, "output_config": {"effort": effort, "format": {"type": "json_schema", "schema": SCHEMA}},
         "system": [{"type": "text", "text": system(), "cache_control": {"type": "ephemeral"}}],
         "messages": [{"role": "user", "content": text}]}}
 
@@ -278,7 +278,8 @@ def run(args):
     index = json.load(open(os.path.join(DATA, "index.json")))
     st = store()
     todo = [e for e in chosen(args, index) if args.force or any(f"{e['id']}:{l}" not in st["parts"] for l, _ in units(e))]
-    reqs = [request(e["id"], question_text(e, json.load(open(os.path.join(DATA, "q", f"{e['id']}.json"))))) for e in todo]
+    reqs = [request(e["id"], question_text(e, json.load(open(os.path.join(DATA, "q", f"{e['id']}.json")))), args.effort)
+            for e in todo]
     n = sum(len(units(e)) for e in todo)
     chars = sum(len(r["params"]["messages"][0]["content"]) for r in reqs)
     print(f"{len(reqs)} questions, {n} parts; their text ~{chars / 3.5:.0f} tokens, the instructions "
@@ -289,7 +290,7 @@ def run(args):
         return
     batch = _http(API + "/batches", {"requests": reqs})
     st = store()
-    st["runs"].append({"batch": batch["id"], "when": time.strftime("%Y-%m-%d %H:%M"), "model": MODEL, "effort": EFFORT,
+    st["runs"].append({"batch": batch["id"], "when": time.strftime("%Y-%m-%d %H:%M"), "model": MODEL, "effort": args.effort,
                        "prompt": hashlib.sha1(system().encode()).hexdigest()[:10], "questions": [e["id"] for e in todo]})
     save_json(STORE, st)
     print(f"batch {batch['id']} submitted")
@@ -424,20 +425,36 @@ def compare(args):
     mcq = {e["id"] for e in index if e["type"] == "mcq"}
     print(f"{name(a)} and {name(b)}: {len(same)}/{len(both)} parts labelled alike "
           f"(multiple choice {sum(1 for k in same if k.split(':')[0] in mcq)}/{sum(1 for k in both if k.split(':')[0] in mcq)})")
+    hard = [k for k in both if "challenging" in a["answers"][k] and "challenging" in b["answers"][k]]
+    print(f"  challenging labelled alike on {sum(1 for k in hard if a['answers'][k]['challenging'] == b['answers'][k]['challenging'])}"
+          f"/{len(hard)} parts")
+    mine = load_json(os.path.join(COURSE_DIR, "review.json"), {}).get("routine", {})
+    found = load_json(os.path.join(COURSE_DIR, "course_reports.json"), {})
+    under = lambda rs: sum(r["band"] in ("some", "a few") for r in rs) * 2 > len(rs)
     for r in (a, b):
         ans = r["answers"]
         said = [k for k in STATED if k in ans]
+        yours = [k for k in mine if k in ans]
+        rep_ = [k for k in ans if k in found and "challenging" in ans[k]]
         sh = ", ".join(f"{p} {n}/{t} ({n / t:.0%})" for p, (n, t) in shares(ans, index).items())
-        print(f"  {name(r)}: non-routine marks {sh}; reports' statements {sum(1 for k in said if ans[k]['routine'] == STATED[k])}"
-              f"/{len(said)}; unsure {sum(1 for v in ans.values() if not v['sure'])}; ~${cost(r.get('usage', {})):.2f} "
+        print(f"  {name(r)}: non-routine marks {sh}; your labels {sum(1 for k in yours if (mine[k]['status'] == 'routine') == ans[k]['routine'])}"
+              f"/{len(yours)}; reports' statements {sum(1 for k in said if ans[k]['routine'] == STATED[k])}/{len(said)}; "
+              f"challenging as the reports {sum(1 for k in rep_ if under(found[k]) == ans[k]['challenging'])}/{len(rep_)}; "
+              f"unsure {sum(1 for v in ans.values() if not v['sure'])}; ~${cost(r.get('usage', {})):.2f} "
               f"(output {r.get('usage', {}).get('output_tokens', 0)} tokens)")
     print()
+    mark = lambda v: ("routine" if v["routine"] else "NON-ROUTINE") + ("" if v["sure"] else " (unsure)")
+    hmark = lambda v: ("challenging" if v["challenging"] else "not") + ("" if v["challenging_sure"] else " (unsure)")
     for k in both:
         x, y = a["answers"][k], b["answers"][k]
         if x["routine"] != y["routine"]:
-            mark = lambda v: ("routine" if v["routine"] else "NON-ROUTINE") + ("" if v["sure"] else " (unsure)")
             stated = f"  [report: {'routine' if STATED[k] else 'non-routine'}]" if k in STATED else ""
-            print(f"{k}{stated}\n  {name(a)}: {mark(x)}: {x['why']}\n  {name(b)}: {mark(y)}: {y['why']}")
+            print(f"{k} routine{stated}\n  {name(a)}: {mark(x)}: {x['why']}\n  {name(b)}: {mark(y)}: {y['why']}")
+    for k in hard:
+        x, y = a["answers"][k], b["answers"][k]
+        if x["challenging"] != y["challenging"]:
+            result = f"  [reports: {', '.join(r['band'] + ' ' + str(r['year']) for r in found[k])}]" if k in found else ""
+            print(f"{k} challenging{result}\n  {name(a)}: {hmark(x)}: {x['challenging_why']}\n  {name(b)}: {hmark(y)}: {y['challenging_why']}")
 
 
 def main():
@@ -447,6 +464,7 @@ def main():
     r.add_argument("ids", nargs="*")
     r.add_argument("--papers", nargs="*")
     r.add_argument("--dry", action="store_true")
+    r.add_argument("--effort", default=EFFORT, choices=["low", "medium", "high", "xhigh", "max"])
     r.add_argument("--force", action="store_true")
     r.add_argument("--wait", type=int, default=3600)
     c = sub.add_parser("collect")
