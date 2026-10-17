@@ -35,12 +35,14 @@ and its topic too only when it has no content of its own. A question's unit is t
 - `ELEC.capacitors` — Capacitors (C=Q/V, energy stored, charging/discharging graphs, time constant behaviour qualitatively)
 - `ELEC.semiconductors` — Conductors, semiconductors and insulators; p-n junctions (band theory, doping, LEDs, photodiodes/solar cells)
 
-### SKILLS — cross-cutting
+### SKILLS — Skills
+Cross-cutting: tested beside a content topic.
 - `SKILLS.uncertainty` — Uncertainties (random/scale-reading/systematic, mean, percentage uncertainty, combining)
 - `SKILLS.experimental` — Experimental design / evaluation / data analysis / graph-drawing
 - `SKILLS.open` — Open-ended "use your knowledge of physics" question
 
-### OFF — not on the current course (its earlier courses' content)
+### OFF — Off-spec (old course)
+Not on the current course: its earlier courses' content.
 - `OFF.density_pressure` — density, pressure, pressure in fluids, upthrust/buoyancy
 - `OFF.gas_laws` — gas laws, kinetic theory, absolute zero / Kelvin conversions as a topic
 - `OFF.wheatstone` — Wheatstone bridge (balanced/unbalanced)

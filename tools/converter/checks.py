@@ -18,12 +18,14 @@ from converter import lines
 from converter.page import pages
 from converter.furniture import furniture, totals
 from converter.slots import slots
+from converter.options import KEYS
 from converter import layout as model
 from converter.geometry import centre, point_in
 
 from converter.sections import EDGE  # (an item this close outside a region's edge, a table's top rule, still
                                      # belongs to it: the pieces take their items by the same rule)
 SPLIT = 2.0        # pt of a drawing's box that must lie in each of two pieces for it to count as split
+NUMBERS = {3: "three", 4: "four", 5: "five", 6: "six"}
 
 
 def _overlap(b, rect):
@@ -324,8 +326,8 @@ def maths(spec, secs=None):
 
 
 def structure(spec, q=None):
-    """the question's structure as assembled (docs/converter_plan.md, "Checks": Structure): options (five, keys A-E,
-    the answer among them), tables (each cell's content inside its cell), slots (a number, a label for every printed
+    """the question's structure as assembled (docs/converter.md, "Checks": Structure): options (one for each of the
+    course's letters, the answer among them), tables (each cell's content inside its cell), slots (a number, a label for every printed
     part label, marks for every leaf part on the paper and in the scheme), parts (a piece for every part that prints
     text, a marking row for every leaf part or an ancestor of it) -> {"bad": [{"side": paper | ms, "why", "piece"?,
     "ids"?: the objects it is about}], "ok"}"""
@@ -335,8 +337,9 @@ def structure(spec, q=None):
     if q["type"] == "mcq":
         rep = q.get("_options") or {}
         if rep.get("kind") is None:
-            bad.append({"side": "paper", "why": "options: letters " + "".join(rep.get("keys", [])) + " (five, A-E, wanted)"})
-        elif q.get("answer") not in "ABCDE" or not q.get("answer"):
+            wanted = f"{NUMBERS.get(len(KEYS), len(KEYS))}, {KEYS[0]}-{KEYS[-1]}"
+            bad.append({"side": "paper", "why": "options: letters " + "".join(rep.get("keys", [])) + f" ({wanted}, wanted)"})
+        elif q.get("answer") not in list(KEYS):
             bad.append({"side": "paper", "why": f"options: the answer {q.get('answer')!r} is not a key"})
     slots_of = {"paper": [], "ms": []}
     for side, key in (("paper", "pieces"), ("ms", "ms")):

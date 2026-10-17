@@ -44,7 +44,7 @@ async function loadCourse(id) {
 const hasData = id => SITE.courses.some(c => c.id === id);
 async function readCourse(meta) {
   const data = await fetch(`data/${meta.id}/course.json?v=${meta.v}`).then(r => { if (!r.ok) throw new Error(`${meta.id}: ${r.status}`); return r.json(); });
-  const profile = profileOf(meta.id), level = LEVELS.find(l => l[1] === meta.level) || [meta.level.toLowerCase(), meta.level, meta.level];
+  const profile = profileOf(data.profile), level = LEVELS.find(l => l[1] === meta.level) || [meta.level.toLowerCase(), meta.level, meta.level];
   const entries = data.index, years = entries.map(year);
   const course = { ...meta, levelId: level[0], letter: level[2], profile, entries, byId: Object.fromEntries(entries.map(e => [e.id, e])), q: {}, loads: new Map(),
                    tax: data.taxonomy, search: data.search, rels: data.relationships || {}, sheets: data.sheets || [], papers: data.papers,
@@ -53,23 +53,27 @@ async function readCourse(meta) {
   let slot = 0;
   course.units = Object.entries(data.taxonomy.units).map(([uid, name]) => {
     const off = !entries.some(e => e.unit === uid && e.in_spec !== "no");
-    return { id: uid, name, short: profile.units[uid] || name, off, colour: off ? "off" : slot++ % 6 + 1 };
+    return { id: uid, name, short: profile.units_short[uid] || name, off, colour: off ? "off" : slot++ % 6 + 1 };
   });
   course.unit = Object.fromEntries(course.units.map(u => [u.id, u]));
-  course.series = profile.series || [...new Set(entries.map(e => e.source.paper.replace(/_\d{4}.*$/, "")))].map(p => ({ id: p, prefix: p, name: p }));
+  course.series = profile.series;
   return course;
 }
 const year = e => +e.source.paper.match(/\d{4}/)[0];
-const seriesOf = e => C.series.find(s => e.source.paper.startsWith(`${s.prefix}_`) && year(e) >= (s.from ?? 0) && year(e) <= (s.to ?? 9999)) || C.series[0];
-function shortLabel(e) {                                   // "2026 P1 Q20", "Old 2010 Q4" (yours: bank.js)
+const seriesOf = e => C.series.find(s => e.source.paper.startsWith(`${s.folder}_`) && year(e) >= (s.from ?? 0) && year(e) <= (s.to ?? 9999)) || C.series[0];
+function partOf(e, long) {                                 // " P1", " Paper 1" (" S2", " Section 2": as the series names its parts; one part: "")
+  const s = seriesOf(e), n = (e.source.section || "").replace(/^p/, ""), name = s.part_name || "Paper";
+  return n && s.parts === 2 ? ` ${long ? `${name} ` : name[0]}${n}` : "";
+}
+function shortLabel(e) {                                   // "2026 P1 Q20", "CfE 2018 S2 Q3", "Old 2010 Q4" (yours: bank.js)
   if (e.local) return bkLabel(e, false);
-  const s = seriesOf(e), sec = (e.source.section || "").replace(/^p/, "");
-  return s.tag ? `${s.tag} ${year(e)} Q${e.source.q}` : `${year(e)}${sec ? ` P${sec}` : ""} Q${e.source.q}`;
+  const s = seriesOf(e);
+  return `${s.tag ? `${s.tag} ` : ""}${year(e)}${partOf(e)} Q${e.source.q}`;
 }
 function longLabel(e) {                                    // "2026 Paper 1 · Question 20", "Old Higher 2010 · Question 4"
   if (e.local) return bkLabel(e, true);
-  const s = seriesOf(e), sec = (e.source.section || "").replace(/^p/, "");
-  return s.tag ? `${s.long || s.tag} ${year(e)} · Question ${e.source.q}` : `${year(e)}${sec ? ` Paper ${sec}` : ""} · Question ${e.source.q}`;
+  const s = seriesOf(e);
+  return `${s.tag ? `${s.long || s.tag} ` : ""}${year(e)}${partOf(e, true)} · Question ${e.source.q}`;
 }
 const topicName = t => t ? C.tax.topics[t] || t : "No topic yet";   // (one of yours may have none yet)
 const shortTopic = t => topicName(t).split(/[:;]/)[0];
@@ -222,7 +226,7 @@ function qrInto(sel, link, size) {
 // did not name so goes as its ids, "~" before each.
 const B64 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
 const ID_RX = /^(.+)_(\d{4})_p(\d)_q(\d+)$/;
-const codePrefixes = () => C.profile.codes || [...new Set(C.series.map(s => s.prefix))];
+const codePrefixes = () => C.profile.share_codes || [...new Set(C.series.map(s => s.folder))];
 function codeOf(id) {
   const m = id.match(ID_RX), k = m ? codePrefixes().indexOf(m[1]) : -1;
   if (k < 0 || k > 15 || +m[2] < 2000 || +m[2] > 2031 || !["1", "2"].includes(m[3]) || +m[4] > 63) return null;
@@ -259,7 +263,8 @@ const PAGE_NOTES = { browse: "Find questions by topic, type and paper", practice
 const state = {
   page: null, arg: null, mode: "desktop",                  // the page shown (ROUTES) and what it shows (a question's id…)
   course: null,                                            // the course chosen ({level, subject}); one without questions shows the last with them
-  starred: new Set(store.get("starred-courses", ["higher|Physics", "n5|Physics"])), cpLevel: null, cpStarEdit: false,
+  starred: new Set(store.get("starred-courses", SITE.courses.map(c => `${(LEVELS.find(l => l[1] === c.level) || [c.level.toLowerCase()])[0]}|${c.subject}`))),   // (at first: those with questions)
+  cpLevel: null, cpStarEdit: false,
   popAnchor: null,
   zoom: 1, tab: "question", back: null,                    // back: where a question's page was opened from
   adding: false,                                           // Browse opened from the builder's Add questions (its bar back to the paper)

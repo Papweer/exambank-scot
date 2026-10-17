@@ -20,13 +20,13 @@ A second try gets the reason the first failed. Model: CONVERT_MODEL, default cla
 import base64, json, os, ssl, time, urllib.error, urllib.request
 from collections import Counter
 import pymupdf
-from common import COURSE_DIR, ROOT, pdf_path
+from common import COURSE_DIR, CONFIG, ROOT, pdf_path
 
 MODEL = os.environ.get("CONVERT_MODEL", "claude-opus-5-5")
 STORE = os.path.join(COURSE_DIR, "maths_model.json")
 SCALE = 4
 TRIES = 2
-SYSTEM = """You transcribe one formula from an SQA Higher Physics exam paper or marking scheme into LaTeX for MathJax 4.
+SYSTEM = f"You transcribe one formula from an SQA {CONFIG['name']} exam paper or marking scheme into LaTeX for MathJax 4.\n" + """\
 Write exactly what is printed, in the order printed, nothing added or left out:
 - italic letters as plain letters (x, v, E); upright letters in units, labels and element symbols as \\mathrm{} (\\mathrm{m\\,s^{-1}}, \\mathrm{He}); words as \\text{}
 - Greek letters: italic ones as \\lambda etc., upright ones as \\mathrm{λ} (the character itself inside \\mathrm)

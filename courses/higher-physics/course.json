@@ -3,5 +3,27 @@
  "name": "Higher Physics",
  "level": "Higher",
  "subject": "Physics",
- "family": "sciences"
+ "family": "sciences",
+ "series": [
+  {"id": "current", "folder": "modern", "from": 2019, "parts": 2, "mcq": 25, "label": "Higher {year} Paper {part} Q{q}",
+   "name": "Higher (2019 on)", "short": "H 2019–"},
+  {"id": "cfe", "folder": "modern", "to": 2018, "parts": 2, "mcq": 20, "label": "Higher (CfE) {year} Section {part} Q{q}",
+   "name": "Higher CfE (2015–18)", "short": "CfE H 2015–18", "tag": "CfE", "part_name": "Section"},
+  {"id": "revised", "folder": "revised_higher", "parts": 1, "mcq": 20, "label": "Revised Higher {year} Q{q}",
+   "name": "Revised Higher (2012–15)", "short": "Revised H", "tag": "Revised", "long": "Revised Higher"},
+  {"id": "old", "folder": "old_higher", "parts": 1, "mcq": 20, "label": "Higher (old) {year} Q{q}",
+   "name": "Old Higher (2007–15)", "short": "Old H", "tag": "Old", "long": "Old Higher"}
+ ],
+ "share_codes": ["modern", "old_higher", "revised_higher"],
+ "options": "ABCDE",
+ "units_short": {"ODU": "Dynamic Universe", "PW": "Particles & Waves", "ELEC": "Electricity", "SKILLS": "Skills",
+                 "OFF": "Off-spec"},
+ "sheets": [
+  {"id": "datasheet", "title": "Data sheet", "pages": [2]},
+  {"id": "relationships", "title": "Relationships sheet", "file": "relationships_sheet.pdf"}
+ ],
+ "exam": {"mcq": {"marks": 25, "minutes": 45}, "written": {"marks": 130, "minutes": 135}},
+ "sample": {"q": "The energy unit measured by the electricity meter in your home is the",
+            "options": ["ampere", "kilowatt-hour", "watt", "coulomb", "volt."], "answer": "B", "changed": "D"},
+ "reports_by_part": ["modern_2019", "modern_2022", "modern_2023", "modern_2024", "modern_2025"]
 }

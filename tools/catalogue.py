@@ -8,9 +8,9 @@ question kept elsewhere has its facts only. load() adds: paper, id, the question
 (labels()); merge_identical() adds also_in.
 """
 import difflib, glob, json, os, re
-from common import CLASSIFICATION_DIR, MIN_YEAR, year_of, series_of, source_label, question_id, question_entry
+from common import CLASSIFICATION_DIR, SERIES, year_of, series_of, source_label, question_id, question_entry
 
-SERIES_RANK = {"current": 0, "cfe": 1, "revised": 2, "old": 3}   # which copy of a repeated question to keep
+SERIES_RANK = {s["id"]: i for i, s in enumerate(SERIES)}   # which copy of a repeated question to keep: the newest series'
 
 
 def labels(e):
@@ -52,13 +52,11 @@ def _same_text(a, b, threshold=0.95):
     return difflib.SequenceMatcher(None, sa, sb, autojunk=False).ratio() >= threshold
 
 
-def load(min_year=MIN_YEAR):
-    """every question of the papers from min_year on, with its paper, id, text and labels"""
+def load():
+    """every question of the course's papers, with its paper, id, text and labels"""
     out = []
     for path in sorted(glob.glob(os.path.join(CLASSIFICATION_DIR, "*_paper.json"))):
         paper = os.path.basename(path)[:-len(".json")]
-        if year_of(paper) < min_year:
-            continue
         for e in json.load(open(path)):
             e.update(paper=paper, id=question_id(paper, e["part"], e["q"]),
                      text=question_entry(paper, e["part"], e["q"])["text"], **labels(e))

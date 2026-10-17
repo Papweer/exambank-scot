@@ -23,6 +23,7 @@ paper, the schemes) moved onto the modern look, deterministically.
   What each text printed is measured once, before it is re-set, into the side's Setting.
 """
 import json, re
+from common import newest_paper
 from converter import layout, mathjax
 from converter.faces import family
 from converter.profile import profile
@@ -30,7 +31,6 @@ from converter.sections import style_of
 from converter.geometry import object_box
 
 SIZE = 11.0
-MODERN = "modern_2026_paper"   # the modern papers' spacing, for the Imprint papers
 ALIGN_TOL = 0.75               # pt: labels whose edges agree this well line up
 
 
@@ -43,7 +43,7 @@ def target(src, style):
     scale = SIZE / style["size"]
     new = {**style, "size": SIZE, "ps": round(style["ps"] * scale, 2), "typeset": True}
     if family(profile(src)["body"]["font"] or "").startswith("imprint"):
-        m = style_of(MODERN)
+        m = style_of(newest_paper())                       # (the modern papers' spacing: the newest paper's)
         new.update(lf=m["lf"], ps=m["ps"], sup=m["sup"], sub=m["sub"])
     return new, scale
 

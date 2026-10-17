@@ -77,11 +77,11 @@ async function bkPortable(q) { for (const o of bkImages(q)) if (o.src.startsWith
 const bkWords = q => Object.values(q.pieces || {}).flatMap(p => p.objects).flatMap(function words(o) {
   return o.t === "text" ? o.paras.flatMap(p => p.runs.map(r => r.s || "")) : (o.children || o.cells?.flatMap(c => c.children || []) || []).flatMap(words);
 }).join(" ").replace(/\s+/g, " ").trim();
-function bkEntry(q) {                                       // an index entry, as the bank's (tools/export_site.py makes theirs)
+function bkEntry(q) {                                       // an index entry, as the bank's (site/build.py makes theirs)
   const m = q.meta || {}, created = new Date(q.created);
-  const parts = (q.parts || []).map(p => ({ label: p.label, parent: p.parent ?? null, marks: p.marks ?? null, space: p.space ?? null, topic: p.meta?.topic ?? null,
+  const parts = (q.parts || []).map(p => ({ label: p.label, parent: p.parent ?? null, marks: p.marks ?? null, topic: p.meta?.topic ?? null,
     skills: p.meta?.skills || [], kind: p.meta?.kind ?? null, formulas: p.meta?.formulas || [], routine: p.meta?.routine ?? null, challenging: p.meta?.challenging ?? null,
-    commands: p.meta?.commands || [], depends_on: p.depends_on || [], given: p.given ?? null }));
+    depends_on: p.depends_on || [], given: p.given ?? null }));
   return { id: q.id, local: true, from: q.derived_from?.id ?? null, modified: q.modified,
            source: q.source || { paper: `local_${created.getFullYear()}`, section: "", q: 1, label: "" }, type: q.type, marks: q.marks || 0,
            unit: m.unit ?? null, topics: m.topics || [], kind: m.kind ?? null, routine: m.routine ?? null, challenging: m.challenging ?? null,
@@ -133,8 +133,8 @@ async function bkNew(type) {                                // a new question, i
   const q = { format: 1, course: C.id, id, origin: "local", created: now, modified: now, type, marks: type === "mcq" ? 1 : 0,
               meta: { unit: null, topics: [], kind: null, formulas: [], commands: [], in_spec: "yes", summary: "" }, parts: [], style: structuredClone(base.style),
               pieces: { stem }, ms: {}, maths: {} };
-  if (type === "mcq") {                                    // (five options, A to E, each its letter and what it holds)
-    "ABCDE".split("").forEach((key, k) => stem.objects.push({ id: next(), t: "group", role: "option", key, x: 24.76, y: 40 + 18.87 * k, w: 150, h: 12.99,
+  if (type === "mcq") {                                    // (an option for each of the course's letters, each its letter and what it holds)
+    optionKeys().forEach((key, k) => stem.objects.push({ id: next(), t: "group", role: "option", key, x: 24.76, y: 40 + 18.87 * k, w: 150, h: 12.99,
                                                               children: [{ id: next(), t: "slot", k: "key", x: 0, y: 0 }, text(28.43, 120)] }));
   } else {                                                 // (a part, (a), and its marking row in the course's columns)
     q.ms_style = structuredClone(base.ms_style);

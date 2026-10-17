@@ -124,16 +124,16 @@ def ink_box(path):
     return [int(v) for v in box], (gray.width, gray.height)
 
 
-def write_sheets(course, data, out):
-    """The course's sheets (each res/<sheet>.json: its title and pages, a page an image), their pages copied beside
-    the paper files: [{id, title, pages: [{src: url?v=, crop, aspect}]}]. A page's crop is the part of it Practice's
-    sheets panel shows, as fractions of the page (x0, y0, x1, y1), and aspect that part's width over its height: what is
-    printed with a little margin round it, as wide across every page of a sheet (its pages at one size) and as tall as
-    each page's own."""
+def write_sheets(course, data, order, out):
+    """The course's sheets (each res/<sheet>.json: its title and pages, a page an image), in the order a paper prints
+    them, their pages copied beside the paper files: [{id, title, pages: [{src: url?v=, crop, aspect}]}]. A page's crop
+    is the part of it Practice's sheets panel shows, as fractions of the page (x0, y0, x1, y1), and aspect that part's
+    width over its height: what is printed with a little margin round it, as wide across every page of a sheet (its
+    pages at one size) and as tall as each page's own."""
     out.mkdir(parents=True)
     sheets = []
-    for manifest in sorted((data / "res").glob("*.json")):
-        m = json.loads(manifest.read_text())
+    for sid in order:
+        m = json.loads((data / "res" / f"{sid}.json").read_text())
         pages = []
         for n, page in enumerate(m["pages"], 1):
             src = next(o["src"] for o in page["objects"] if o.get("t") == "img")
@@ -148,8 +148,7 @@ def write_sheets(course, data, out):
             crops.append({"src": url, "crop": [round(box[0] / w, 4), round(box[1] / h, 4), round(box[2] / w, 4), round(box[3] / h, 4)],
                           "aspect": round((box[2] - box[0]) / (box[3] - box[1]), 4)})
         sheets.append({"id": m["id"], "title": m["title"], "pages": crops})
-    order = ["datasheet", "relationships"]                 # (the data sheet first, as the papers print them)
-    return sorted(sheets, key=lambda s: (order.index(s["id"]) if s["id"] in order else len(order), s["id"]))
+    return sheets
 
 
 def build_course(course, out):
@@ -159,14 +158,18 @@ def build_course(course, out):
     index = json.loads((data / "index.json").read_text())
     taxonomy = json.loads((data / "taxonomy.json").read_text())
     search = json.loads((data / "search.json").read_text())
+    profile = json.loads((data / "profile.json").read_text())
     papers = write_papers(data, index, out / "papers")
     body = {
         "id": cid,
-        "index": [{k: e[k] for k in INDEX_KEYS if k in e} for e in index],
+        "profile": profile,
+        "index": [{**{k: e[k] for k in INDEX_KEYS if k in e},       # (a part's answer space and command words: the
+                   "parts": [{k: v for k, v in p.items() if k not in ("space", "commands")} for p in e["parts"]]}   # full question's)
+                  for e in index],
         "search": search,
-        "taxonomy": {k: taxonomy[k] for k in ("units", "topics", "kinds", "series", "formulas") if k in taxonomy},
-        "relationships": taxonomy["relationships"],
-        "sheets": write_sheets(cid, data, out / "res"),
+        "taxonomy": {k: taxonomy[k] for k in ("units", "topics", "kinds", "formulas") if k in taxonomy},
+        "relationships": taxonomy.get("relationships", {}),
+        "sheets": write_sheets(cid, data, profile.get("sheets", []), out / "res"),
         "papers": {paper: v for paper, (_, v) in sorted(papers.items())},
     }
     text = json.dumps(body, ensure_ascii=False, separators=(",", ":")).encode()

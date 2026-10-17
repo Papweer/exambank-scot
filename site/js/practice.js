@@ -320,7 +320,7 @@ function answerHtml() {                                    // the answer column'
   const box = (title, body, cls = "", actions = "") => `<section class="panel ${cls}"><div class="panel-head"><h2 class="panel-title">${title}</h2>${actions}</div>${body}</section>`;
   if (e.type === "mcq") {
     const chosen = R.chosen[id];
-    return box("Your answer", `<div class="panel-body"><div class="answer-opts" role="radiogroup" aria-label="Options">${"ABCDE".split("").map(k => {
+    return box("Your answer", `<div class="panel-body"><div class="answer-opts" role="radiogroup" aria-label="Options">${optionKeys().map(k => {
         const st = chosen ? (k === e.answer ? "right" : k === chosen ? "wrong" : "") : "";
         return `<button class="answer-opt" role="radio" data-act="pr-choose" data-v="${k}" aria-checked="${chosen === k}" data-state="${st}" ${chosen ? "disabled" : ""}>${k}</button>`;
       }).join("")}</div>
@@ -380,7 +380,7 @@ function renderPaper(main) {                               // one long page, Sec
 }
 function mcPickHtml(k) {                                   // a multiple-choice answer given on screen (optional): marked at the end
   const R = PR.run, it = R.items[k], chosen = R.chosen[it.id];
-  return `<span class="pr-mark-label" title="Optional: marked when you finish">Answer</span><div class="answer-opts sm" role="radiogroup" aria-label="Your answer to question ${k + 1} (optional)">${"ABCDE".split("").map(x =>
+  return `<span class="pr-mark-label" title="Optional: marked when you finish">Answer</span><div class="answer-opts sm" role="radiogroup" aria-label="Your answer to question ${k + 1} (optional)">${optionKeys().map(x =>
     `<button class="answer-opt" role="radio" data-act="pr-pick" data-i="${k}" data-v="${x}" aria-checked="${chosen === x}">${x}</button>`).join("")}</div>`;
 }
 
@@ -670,7 +670,7 @@ document.addEventListener("keydown", ev => {
     return;
   }
   const k = ev.key.toUpperCase();
-  if (state.arg !== "do" || !R || R.finished || k.length !== 1 || !"ABCDE".includes(k)) return;
+  if (state.arg !== "do" || !R || R.finished || k.length !== 1 || !optionKeys().includes(k)) return;
   if (C.byId[R.items[R.i].id].type === "mcq" && R.mode === "one") $(`[data-act="pr-choose"][data-v="${k}"]`)?.click();
 });
 onRoute(to => { if (to.page !== "practice") { PR.sheet = null; PR.showQ = null; renderSheets(); } });   // (leaving Practice: its windows close)

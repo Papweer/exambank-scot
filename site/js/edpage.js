@@ -18,7 +18,8 @@ function editQuestion(id) {                                  // (the same questi
   go("edit", id);
 }
 function edNewQuestion() {
-  dialog("A new question", `<p>Which kind? A multiple-choice question starts with five options, A to E; a written one with a part, (a), and its marking. It is in My questions at once.</p>`,
+  const keys = optionKeys(), n = ["", "one", "two", "three", "four", "five", "six"][keys.length] || keys.length;
+  dialog("A new question", `<p>Which kind? A multiple-choice question starts with ${n} options, ${keys[0]} to ${keys.at(-1)}; a written one with a part, (a), and its marking. It is in My questions at once.</p>`,
     [["Cancel", "", null], ["Written", "", () => edStartNew("written")], ["Multiple choice", "primary", () => edStartNew("mcq")]]);
 }
 async function edStartNew(type) {

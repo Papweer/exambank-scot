@@ -11,8 +11,8 @@ Each part also records "lab": {"page", "rect", "text"} - the printed label token
 when some are left out of a paper; "ms_lab" holds the same for the marking rows."""
 import os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from common import (INDEX_DIR, COURSE_DIR, HEADER_WORDS, list_sources, load_words, load_index, load_ms_index,
-                    is_mcq, words_in, load_json, save_json, load_pdf)
+from common import (INDEX_DIR, COURSE_DIR, HEADER_WORDS, list_papers, load_words, load_index, load_ms_index,
+                    is_mcq, ms_of, paper_key, words_in, load_json, save_json, load_pdf)
 
 LETTER = re.compile(r"^\(([a-h])\)$")
 CAP = re.compile(r"^\(([A-D])\)$")                           # (A), (B) sub-items inside a part
@@ -219,9 +219,9 @@ def sub_row_cuts(regions, pages, letters):
 
 
 def detect(paper):
-    pages, ms_pages = load_words(paper), load_words(paper[:-len("paper")] + "ms")
+    pages, ms_pages = load_words(paper), load_words(ms_of(paper))
     ms_index = load_ms_index(paper)
-    key = paper[:-len("_paper")]
+    key = paper_key(paper)
     out = {}
     for e in load_index(paper):
         if is_mcq(paper, e["part"], e["q"]):
@@ -235,7 +235,6 @@ def detect(paper):
             for page_no, y, x, letter, roman in OVERRIDES.get(key, {}).get(qkey, {}).get("inject", []):
                 if page_no == s["page"]:
                     found.append((si, y - 3, x, letter, roman, label_box_near(pages[s["page"]], y, x, letter, roman)))
-        found = [(si,) + tuple(rest) for si, *rest in found]
         found.sort(key=lambda t: (t[0], t[1], t[2]))
         result = split(segs, pages, found)
         if result is None:
@@ -246,7 +245,7 @@ def detect(paper):
         # marking rows
         ms_segs = next((x["segments"] for x in ms_index["written"] if x["q"] == e["q"]), [])
         ms_found = []
-        msrc = paper[:-len("paper")] + "ms"
+        msrc = ms_of(paper)
         for si, s in enumerate(ms_segs):
             for y, x, letter, roman, box in reading_order(labels_in(ms_pages[s["page"]], s["rect"], in_ms=True)):
                 ms_found.append((si, snap_to_rule(msrc, s["page"], y - 3), x, letter, roman, box))
@@ -284,9 +283,9 @@ def detect(paper):
 
 
 def main():
-    for paper in list_sources("paper"):
+    for paper in list_papers():
         result = detect(paper)
-        save_json(os.path.join(INDEX_DIR, f"parts_{paper[:-len('_paper')]}.json"), result)
+        save_json(os.path.join(INDEX_DIR, f"parts_{paper_key(paper)}.json"), result)
         n_parts = sum(len(v["parts"]) for v in result.values())
         single = [k for k, v in result.items() if not v["parts"]]
         missing_rows = []

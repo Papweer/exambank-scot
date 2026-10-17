@@ -10,6 +10,7 @@ between them (a tab is a space followed by a jump, so it cuts a chunk too; after
 jump beyond a word space does).
 """
 import re, statistics
+from common import CONFIG
 from converter.symbols import BINARY
 from collections import defaultdict
 
@@ -279,7 +280,7 @@ def space_gaps(line):
 
 
 LABEL = re.compile(r"^([•–\-*·▪]|[IVX]{1,4}|\(?[a-z]\)|\(?[ivx]{1,4}\)|\d{1,2}[.)])$")
-OPTION = re.compile(r"^[A-E]$")   # an option's letter: a label only before a jump past the line's spaces (an article
+OPTION = re.compile(f"^[{CONFIG.get('options', 'ABCDE')}]$")   # an option's letter: a label only before a jump past the line's spaces (an article
 OPTION_JUMP = 0.2                 # "A" in a justified line is spaced as its words are): this many em past their median
 TAB = (0.15, 4.0)      # em more than a word space after a label: a tab's jump (bullets, numbered items), up to 4 em
 

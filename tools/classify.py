@@ -25,10 +25,13 @@ answers}]} (in git: paid for): "parts" holds the latest answers, a run's record 
 instructions it was given). The maintainer's verdicts: courses/<course>/review.json "routine", "challenging"
 (tools/devsite/review/routine.html). A multiple-choice question, or a written one not split into parts, is one part
 labelled "q". The questions are read from the site's dataset (site/data/<course>/q/): run tools/export_site.py first.
+The model is Opus 5.5 (CLASSIFY_MODEL in the environment names another; cost() counts at Opus 5.5's prices). What the
+course reports say parts were intended to be (courses/<course>/reports/intended.json) checks the answers, and is never
+shown to the model.
 """
 import argparse, glob, hashlib, json, os, re, sys, time, urllib.error, urllib.request
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from common import COURSE, COURSE_DIR, CLASSIFICATION_DIR, ROOT, SITE_DIR, series_of, question_id, load_json, save_json
+from common import COURSE, COURSE_DIR, CLASSIFICATION_DIR, CONFIG, ROOT, SITE_DIR, series, question_id, load_json, save_json
 import taxonomy
 
 MODEL = os.environ.get("CLASSIFY_MODEL", "claude-opus-5-5")
@@ -38,26 +41,14 @@ SHARED = os.path.join(ROOT, "shared", "classification")
 DATA = os.path.join(SITE_DIR, "data", COURSE)
 API = "https://api.anthropic.com/v1/messages"
 
-# What the course reports (Qualifications Scotland) say a part was meant to be: a check on the answers, never shown to
-# the model. Non-routine: "intended to be demanding", "intended to be a grade A mark", the open-ended questions;
-# routine: the C-grade boundary adjusted for it. (Their "unfamiliar relationship" questions are not here: one used by
-# straight substitution is routine.) Some of the demanding ones ask for a learnt answer, which stays routine.
-STATED = {
-    "modern_2019_p2_q4:d": False,        # 2019: "intended to be a demanding question"
-    "modern_2022_p1_q5:q": False,        # 2022: "intended to be a grade A mark"
-    "modern_2022_p1_q16:q": False,
-    "modern_2022_p1_q22:q": False,
-    "modern_2022_p2_q7:c": False,        # 2022: "intended to be a grade A question"
-    "modern_2024_p2_q1:a.iii": False,    # 2024: "intended to be demanding"
-    "modern_2024_p2_q3:q": False,        # 2024: the open-ended questions "are intended to be demanding"
-    "modern_2024_p2_q7:q": False,
-    "modern_2024_p2_q5:b": False,        # 2024: "intended to be a demanding question"
-    "modern_2024_p2_q5:c.i": False,
-    "modern_2024_p2_q14:b": False,
-    "modern_2025_p2_q3:q": False,        # 2025: the open-ended questions "are intended to be demanding"
-    "modern_2025_p2_q13:q": False,
-    "modern_2024_p2_q2:a.i": True,       # 2024: "an adjustment was made to the C-grade boundary"
-}
+# What the course reports say a part was meant to be: {"<id>:<label>": routine or not} (reports/intended.json)
+STATED = {k: v["routine"] for k, v in load_json(os.path.join(COURSE_DIR, "reports", "intended.json"), {}).items()
+          if not k.startswith("_")}
+
+
+def reported_hard(results):
+    """the course reports found a part challenging: under half of candidates got it right, in most of its reports"""
+    return sum(r["band"] in ("some", "a few") for r in results) * 2 > len(results)
 
 
 def section(text, heading):
@@ -92,12 +83,11 @@ PART_FIELDS = ["topic", "skills", "kind", "relationships", "depends_on", "given"
 
 
 def system():
-    c, fields = taxonomy.course(), open(os.path.join(SHARED, "fields.md")).read()
+    fields = open(os.path.join(SHARED, "fields.md")).read()
     vocab = open(os.path.join(COURSE_DIR, "taxonomy.md")).read()
-    shown = load_json(os.path.join(COURSE_DIR, "relationships.json"), {})
     printed_as = "\n".join(f"- `{k}`: " + (f"${v['tex']}$" if "tex" in v else v.get("text", ""))
-                           for k, v in shown.items() if not k.startswith("_"))
-    name = c["name"]
+                           for k, v in taxonomy.relationships().items())
+    name = CONFIG["name"]
     return f"""You classify the questions of SQA {name} exam papers (now set by Qualifications Scotland) for a question \
 bank that teachers use to build papers and pupils use to practise: for each marked part its topic and skills, its kind, \
 the relationships it needs, the earlier parts it depends on and what is given when they are left out, whether it is \
@@ -109,7 +99,7 @@ THE FIELDS (every course of the bank)
 
 {fields.split(chr(10), 1)[1].strip()}
 
-KINDS OF TASK ({c["family"]})
+KINDS OF TASK ({CONFIG["family"]})
 
 {taxonomy.kinds()[1]}
 
@@ -262,9 +252,9 @@ def units(e):
 
 
 def question_text(e, q):
-    series = taxonomy.SERIES[series_of(e["source"]["paper"])]
+    version = series(e["source"]["paper"])["name"]
     marked = dict(units(e))
-    out = [f"{q['source']['label']} ({series}): {'multiple choice' if e['type'] == 'mcq' else 'written'}, "
+    out = [f"{q['source']['label']} ({version}):{'multiple choice' if e['type'] == 'mcq' else 'written'}, "
            f"{e['marks']} mark{'s' if e['marks'] != 1 else ''}", "", "QUESTION"]
     out += lines(q["pieces"].get("stem", {}).get("objects", []))
     for p in q.get("parts", []):
@@ -400,7 +390,10 @@ def collect(batch_id, wait=3600):
                 a = answers[l]
                 got[f"{qid}:{l}"] = {f: a[f].strip() if isinstance(a[f], str) else a[f] for f in PART_FIELDS}
     st = store()
-    run_ = next((x for x in st["runs"] if x["batch"] == batch_id), {})
+    run_ = next((x for x in st["runs"] if x["batch"] == batch_id), None)
+    if run_ is None:                                      # (a batch this file has no record of: one made for it)
+        run_ = {"batch": batch_id, "when": time.strftime("%Y-%m-%d %H:%M"), "model": MODEL}
+        st["runs"].append(run_)
     run_.update({"usage": usage, "answers": dict(sorted(got.items()))})
     st["parts"] = dict(sorted({**st["parts"], **got}.items()))
     save_json(STORE, st)
@@ -422,7 +415,7 @@ def cost(usage):
 LABELS =["topic", "skills", "kind", "relationships", "depends_on", "given", "routine", "challenging"]
 
 
-def merge(args):
+def merge():
     """the newest answers, and the maintainer's labels in review.json over them, into classification/<paper>.json: a
     question's type and marks and its parts' labels and marks stay as the file has them, and so does every field a
     question or a part lists in its "fixed" (a maintainer's edit); a repeat of a question kept elsewhere takes none"""
@@ -511,8 +504,7 @@ def given_in(given, sources):
 def checks(answers, index, label=""):
     """the free checks on a set of answers: relationships in the marking instructions, given values in the answers
     they come from, depends_on pointing backwards"""
-    shown = load_json(os.path.join(COURSE_DIR, "relationships.json"), {})
-    tex = {k: _finder(v["tex"]) for k, v in shown.items() if isinstance(v, dict) and "tex" in v}
+    tex = {k: _finder(v["tex"]) for k, v in taxonomy.relationships().items() if "tex" in v}
     tagged = found = untagged = given = given_found = backwards = depends = 0
     for e in index.values():
         if e["type"] == "mcq" or not any("relationships" in answers.get(f"{e['id']}:{l}", {}) for l, _ in units(e)):
@@ -575,8 +567,7 @@ def report(args):
             print(f"  {k}: report says {'routine' if v else 'non-routine'}; answer {'routine' if a['routine'] else 'non-routine'}"
                   f"{'' if a['sure'] else ' (unsure)'}: {a['why']}")
     found = load_json(os.path.join(COURSE_DIR, "course_reports.json"), {})
-    hard = lambda rs: sum(r["band"] in ("some", "a few") for r in rs) * 2 > len(rs)   # (under half, in most of its reports)
-    pairs = [(k, hard(found[k]), a) for k, a in st.items() if k in found and "challenging" in a]
+    pairs = [(k, reported_hard(found[k]), a) for k, a in st.items() if k in found and "challenging" in a]
     if pairs:
         both = sum(1 for _, h, a in pairs if h and a["challenging"])
         said_hard, called_hard = sum(1 for _, h, _ in pairs if h), sum(1 for _, _, a in pairs if a["challenging"])
@@ -615,27 +606,25 @@ def compare(args):
     index = json.load(open(os.path.join(DATA, "index.json")))
     runs = {r["batch"]: r for r in store()["runs"] if r.get("answers")}
     a, b = [runs[x] for x in args.batches] if args.batches else list(runs.values())[-2:]
-    name = run_name
     both = sorted(k for k in set(a["answers"]) & set(b["answers"]) if ":" in k)        # (parts; a question's own: no colon)
     same = [k for k in both if a["answers"][k]["routine"] == b["answers"][k]["routine"]]
     mcq = {e["id"] for e in index if e["type"] == "mcq"}
-    print(f"{name(a)} and {name(b)}: {len(same)}/{len(both)} parts labelled alike "
+    print(f"{run_name(a)} and {run_name(b)}: {len(same)}/{len(both)} parts labelled alike "
           f"(multiple choice {sum(1 for k in same if k.split(':')[0] in mcq)}/{sum(1 for k in both if k.split(':')[0] in mcq)})")
     hard = [k for k in both if "challenging" in a["answers"][k] and "challenging" in b["answers"][k]]
     print(f"  challenging labelled alike on {sum(1 for k in hard if a['answers'][k]['challenging'] == b['answers'][k]['challenging'])}"
           f"/{len(hard)} parts")
     mine = load_json(os.path.join(COURSE_DIR, "review.json"), {}).get("routine", {})
     found = load_json(os.path.join(COURSE_DIR, "course_reports.json"), {})
-    under = lambda rs: sum(r["band"] in ("some", "a few") for r in rs) * 2 > len(rs)
     for r in (a, b):
         ans = r["answers"]
         said = [k for k in STATED if k in ans]
         yours = [k for k in mine if k in ans]
         rep_ = [k for k in ans if k in found and "challenging" in ans[k]]
         sh = ", ".join(f"{p} {n}/{t} ({n / t:.0%})" for p, (n, t) in shares(ans, index).items())
-        print(f"  {name(r)}: non-routine marks {sh}; your labels {sum(1 for k in yours if (mine[k]['status'] == 'routine') == ans[k]['routine'])}"
+        print(f"  {run_name(r)}: non-routine marks {sh}; your labels {sum(1 for k in yours if (mine[k]['status'] == 'routine') == ans[k]['routine'])}"
               f"/{len(yours)}; reports' statements {sum(1 for k in said if ans[k]['routine'] == STATED[k])}/{len(said)}; "
-              f"challenging as the reports {sum(1 for k in rep_ if under(found[k]) == ans[k]['challenging'])}/{len(rep_)}; "
+              f"challenging as the reports {sum(1 for k in rep_ if reported_hard(found[k]) == ans[k]['challenging'])}/{len(rep_)}; "
               f"unsure {sum(1 for k, v in ans.items() if ':' in k and not v['sure'])}; ~${cost(r.get('usage', {})):.2f} "
               f"(output {r.get('usage', {}).get('output_tokens', 0)} tokens)")
     print()
@@ -645,12 +634,12 @@ def compare(args):
         x, y = a["answers"][k], b["answers"][k]
         if x["routine"] != y["routine"]:
             stated = f"  [report: {'routine' if STATED[k] else 'non-routine'}]" if k in STATED else ""
-            print(f"{k} routine{stated}\n  {name(a)}: {mark(x)}: {x['why']}\n  {name(b)}: {mark(y)}: {y['why']}")
+            print(f"{k} routine{stated}\n  {run_name(a)}: {mark(x)}: {x['why']}\n  {run_name(b)}: {mark(y)}: {y['why']}")
     for k in hard:
         x, y = a["answers"][k], b["answers"][k]
         if x["challenging"] != y["challenging"]:
             result = f"  [reports: {', '.join(r['band'] + ' ' + str(r['year']) for r in found[k])}]" if k in found else ""
-            print(f"{k} challenging{result}\n  {name(a)}: {hmark(x)}: {x['challenging_why']}\n  {name(b)}: {hmark(y)}: {y['challenging_why']}")
+            print(f"{k} challenging{result}\n  {run_name(a)}: {hmark(x)}: {x['challenging_why']}\n  {run_name(b)}: {hmark(y)}: {y['challenging_why']}")
 
 
 def main():
@@ -680,7 +669,7 @@ def main():
     elif args.cmd == "compare":
         compare(args)
     elif args.cmd == "merge":
-        merge(args)
+        merge()
     else:
         report(args)
 

@@ -1,20 +1,25 @@
 """Shared paths, naming conventions and cached loaders for the pipeline tools.
 
-Everything one course owns lives in courses/<course>/ (its papers, classification, indexes and caches); the tools
-work on one course at a time, COURSE (environment variable, default higher-physics). Material shared by every
-course (sqa-font's extra sources, the booklet layout reference) lives in shared/.
+Everything one course owns lives in courses/<course>/ (its papers, its course.json, classification, indexes and
+caches); the tools work on one course at a time, COURSE (environment variable, default higher-physics). What serves
+every course lives in shared/ (the classification's definitions, sqa-font's extra sources, the booklet reference).
 
-Naming: a *source* is one PDF, named "<group>_<year>_<kind>" where group is modern | revised_higher | old_higher and
-kind is paper | ms (e.g. "modern_2024_paper", "old_higher_2010_ms"). Catalogue entries refer to the question paper
-("paper" field) and identify a question by (part, q): modern papers have part 1 (multiple choice) and part 2 (written);
-older papers have a single part with Q1-20 multiple choice and Q21+ written.
+The course's papers come in series (course.json "series": its versions of the course, newest first), each with the
+folder its PDFs are in, the years it covers, how many parts a paper has (2: Paper 1 or Section 1 is multiple choice
+and the numbering starts again in part 2; 1: one paper, its first `mcq` questions multiple choice), how many
+multiple-choice questions it has and how a question's source is labelled. A two-part series is in the SQA's current
+layout (the MARKS column, a question and answer booklet); a one-part one in the older layout.
+
+Naming: a *source* is one PDF, named "<folder>_<year>_<kind>" where kind is paper | ms (e.g. "modern_2024_paper",
+"old_higher_2010_ms"), from papers/<folder>/<year>_<kind>.pdf. A question is identified by its paper and (part, q),
+and on the site by its id, "<folder>_<year>_p<part>_q<q>" (e.g. modern_2024_p2_q3).
 """
 import json, os, re
 from functools import lru_cache
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 COURSE = os.environ.get("COURSE", "higher-physics")
-COURSE_DIR = os.path.join(ROOT, "courses", COURSE)       # taxonomy.md and the *_overrides.json fixes live here too
+COURSE_DIR = os.path.join(ROOT, "courses", COURSE)       # course.json, taxonomy.md and the *_overrides.json fixes too
 PAPERS_DIR = os.path.join(COURSE_DIR, "papers")
 CACHE_DIR = os.path.join(COURSE_DIR, "cache")             # word boxes per page (not in git)
 INDEX_DIR = os.path.join(COURSE_DIR, "index")             # question / marking-scheme / parts indexes
@@ -22,8 +27,10 @@ CLASSIFICATION_DIR = os.path.join(COURSE_DIR, "classification")   # <paper>.json
 SHARED_DIR = os.path.join(ROOT, "shared")
 SITE_DIR = os.path.join(ROOT, "site")
 
-MIN_YEAR = 2007          # earlier papers are scans without a text layer and are not used
-SOURCE_RE = re.compile(r"^(modern|revised_higher|old_higher)_(\d{4})_(paper|ms)$")
+with open(os.path.join(COURSE_DIR, "course.json")) as _fh:
+    CONFIG = json.load(_fh)
+SERIES = CONFIG["series"]
+SOURCE_RE = re.compile(r"^(" + "|".join(sorted({s["folder"] for s in SERIES})) + r")_(\d{4})_(paper|ms)$")
 
 # words that are page furniture rather than content (column headers of answer booklets and marking tables)
 HEADER_WORDS = {"MARKS", "MARKS.", "DO", "NOT", "WRITE", "IN", "THIS", "MARGIN", "QUESTION", "EXPECTED", "RESPONSE",
@@ -41,8 +48,8 @@ def parse_source(name):
 
 
 def pdf_path(name):
-    group, year, kind = parse_source(name)
-    return os.path.join(PAPERS_DIR, group, f"{year}_{kind}.pdf")
+    folder, year, kind = parse_source(name)
+    return os.path.join(PAPERS_DIR, folder, f"{year}_{kind}.pdf")
 
 
 def ms_of(paper):
@@ -50,68 +57,63 @@ def ms_of(paper):
     return paper[:-len("paper")] + "ms"
 
 
+def paper_key(paper):
+    """'modern_2024_paper' -> 'modern_2024' (the parts index's file, a question id's start)"""
+    return paper[:-len("_paper")]
+
+
 def year_of(name):
     return parse_source(name)[1]
 
 
-def group_of(name):
-    return parse_source(name)[0]
+@lru_cache(maxsize=None)
+def series(name):
+    """a source's series: its entry in course.json's series"""
+    folder, year, _ = parse_source(name)
+    return next(s for s in SERIES if s["folder"] == folder and s.get("from", 0) <= year <= s.get("to", 9999))
+
+
+def series_of(name):
+    return series(name)["id"]
 
 
 def is_modern(name):
-    return group_of(name) == "modern"
-
-
-def series_of(paper):
-    """paper series used by the site: current (2019-), cfe (2015-18), revised, old"""
-    group, year, _ = parse_source(paper)
-    if group == "old_higher":
-        return "old"
-    if group == "revised_higher":
-        return "revised"
-    return "current" if year >= 2019 else "cfe"
-
-
-def source_label(paper, part, q):
-    """human-readable origin, e.g. 'Higher 2024 Paper 2 Q3'"""
-    group, year, _ = parse_source(paper)
-    if group == "old_higher":
-        return f"Higher (old) {year} Q{q}"
-    if group == "revised_higher":
-        return f"Revised Higher {year} Q{q}"
-    if year >= 2019:
-        return f"Higher {year} Paper {part} Q{q}"
-    return f"Higher (CfE) {year} Section {part} Q{q}"
+    """set in the SQA's current layout (a two-part paper)"""
+    return series(name)["parts"] == 2
 
 
 def mcq_count(paper):
     """multiple-choice questions in this paper"""
-    group, year, _ = parse_source(paper)
-    return 25 if group == "modern" and year >= 2019 else 20
+    return series(paper)["mcq"]
 
 
 def is_mcq(paper, part, q):
-    if is_modern(paper):
-        return part == 1
-    return q <= mcq_count(paper)
+    s = series(paper)
+    return part == 1 if s["parts"] == 2 else q <= s["mcq"]
+
+
+def source_label(paper, part, q):
+    """where a question is from, as people say it: 'Higher 2024 Paper 2 Q3'"""
+    return series(paper)["label"].format(year=year_of(paper), part=part, q=q)
 
 
 def question_id(paper, part, q):
     """site-wide question id, e.g. modern_2024_p2_q3"""
-    return f"{paper[:-len('_paper')]}_p{part}_q{q}"
+    return f"{paper_key(paper)}_p{part}_q{q}"
 
 
-def list_sources(kind="paper", min_year=MIN_YEAR):
-    """source names of the given kind that have a word cache, newest first"""
-    names = []
-    for f in os.listdir(CACHE_DIR):
-        if not f.endswith(".json"):
-            continue
-        name = f[:-5]
-        m = SOURCE_RE.match(name)
-        if m and m.group(3) == kind and int(m.group(2)) >= min_year:
-            names.append(name)
+def list_papers():
+    """the question papers that have a word cache, newest first"""
+    names = [f[:-5] for f in os.listdir(CACHE_DIR) if f.endswith("_paper.json") and SOURCE_RE.match(f[:-5])]
     return sorted(names, key=lambda n: (-year_of(n), n))
+
+
+def newest_paper():
+    """the newest question paper in the current layout: what re-setting takes the modern spacing from, and where the
+    data sheet is printed"""
+    found = [f"{s['folder']}_{f[:4]}_paper" for s in SERIES if s["parts"] == 2
+             for f in os.listdir(os.path.join(PAPERS_DIR, s["folder"])) if re.fullmatch(r"\d{4}_paper\.pdf", f)]
+    return max((n for n in found if is_modern(n)), key=year_of)
 
 
 # ---------------------------------------------------------------- cached loaders
@@ -141,7 +143,7 @@ def load_ms_index(paper):
 
 @lru_cache(maxsize=None)
 def load_parts_index(paper):
-    path = os.path.join(INDEX_DIR, "parts_" + paper[:-len("_paper")] + ".json")
+    path = os.path.join(INDEX_DIR, "parts_" + paper_key(paper) + ".json")
     return json.load(open(path)) if os.path.exists(path) else {}
 
 

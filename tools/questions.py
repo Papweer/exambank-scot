@@ -1,14 +1,14 @@
 """Step 2: find every question in each paper and the page regions it occupies.
 
 Output <course>/index/<paper>.json: [{part, q, page, box, segments: [{page, rect}], text}]
-  box      the printed question number's word box (whited out and replaced when questions are renumbered)
-  segments the crop regions in reading order; two-column pages (older multiple choice) give column-wide regions
+  box      the printed question number's word box (the converter's number slot)
+  segments the page regions in reading order; two-column pages (older multiple choice) give column-wide regions
 
 Question numbers are found as 'N.' tokens at the left of a column, in increasing order. Manual fixes for papers
 where the number is unreadable go in the course's question_overrides.json: {paper: [[q, page, x, y], ...]}."""
 import os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from common import (INDEX_DIR, COURSE_DIR, list_sources, load_pdf, load_words, is_modern, footer_y,
+from common import (INDEX_DIR, COURSE_DIR, list_papers, load_pdf, load_words, is_modern, footer_y,
                     page_text, words_in, reading_order, load_json, save_json)
 
 NUM = re.compile(r"^(\d{1,2})[.,]$")
@@ -101,8 +101,8 @@ def divider(paper, page_no, pg):
     return d
 
 
-def column_range(paper, pages, page_no, col, two_col, default_top=None):
-    """(x0, x1) of a crop on this page"""
+def column_range(paper, pages, page_no, col, two_col):
+    """(x0, x1) of a question's region on this page"""
     pg = pages[page_no]
     W = pg["w"]
     if two_col:
@@ -159,12 +159,12 @@ def find_anchors(paper, pages):
 
 
 def segments_for(paper, pages, a, nxt, default_top):
-    """crop regions from anchor a up to the next anchor (or the end of the question)"""
+    """the regions from anchor a up to the next anchor (or the end of the question)"""
     segs, p, col, y0 = [], a["page"], a["col"], a["y"] - 6
     while True:
         pg = pages[p]
         two = a["two"] if p == a["page"] else (two_column(paper, pg, candidates(pg)) or bool(nxt and nxt["page"] == p and nxt["two"]))
-        x0, x1 = column_range(paper, pages, p, col, two, default_top)
+        x0, x1 = column_range(paper, pages, p, col, two)
         if nxt and nxt["page"] == p and (not two or nxt["col"] == col):
             y1 = nxt["y"] - 6
             continuation = not (p == a["page"] and col == a["col"])
@@ -202,7 +202,7 @@ def build(paper):
 
 def main():
     os.makedirs(INDEX_DIR, exist_ok=True)
-    for paper in list_sources("paper"):
+    for paper in list_papers():
         qs = build(paper)
         save_json(os.path.join(INDEX_DIR, paper + ".json"), qs)
         missing = [(q["part"], n) for a, q in zip(qs, qs[1:]) if a["part"] == q["part"] for n in range(a["q"] + 1, q["q"])]

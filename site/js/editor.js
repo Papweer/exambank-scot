@@ -174,7 +174,7 @@ function edLetters(q = ED.q) {                              // the options' lett
   const out = [];
   const walk = list => { for (const o of list || []) { if (o.t === "group" && o.role === "option" && o.key) out.push(o.key); if (o.rowkeys) out.push(...o.rowkeys.filter(Boolean)); walk(edKids(o)); } };
   walk(q.pieces.stem?.objects);
-  return out.length ? [...new Set(out)] : ["A", "B", "C", "D", "E"];
+  return out.length ? [...new Set(out)] : optionKeys();
 }
 function edMsKeys(q) {                                      // the marking rows in part order
   const order = ["q", ...(q.parts || []).map(p => p.label)], rank = k => { const i = order.indexOf(k); return i < 0 ? order.length : i; };

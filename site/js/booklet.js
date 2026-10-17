@@ -159,14 +159,37 @@ function bdWhere(books) {
   return { sheets: Object.fromEntries(C.sheets.map(s => [s.id, ref(p => p.kind === "sheet" && p.sheet === s.id)])), grid: ref(p => p.kind === "grid"),
            how: ref(p => p.kind === "mcqhow"), s1: s1 ? pageRef(s1.k) : "", gridFaces: Math.max(0, at(p => p.kind === "grid")) % 2 === 0 };
 }
+// A row of bubbles, a letter each, on a grey band, some filled, crossed or ticked, as in Section 1's instructions
+const bdBand = (filled = "", crossed = "", ticked = "") => `<div class="bd-band"><div class="bd-bandl">${optionKeys().map(l => `<span>${l}</span>`).join("")}</div><div class="bd-bandb">${optionKeys().map(l =>
+  `<span><i class="bd-o${filled.includes(l) ? " on" : ""}${crossed.includes(l) ? " x" : ""}"></i>${ticked.includes(l) ? "<b>✓</b>" : ""}</span>`).join("")}</div></div>`;
+// Section 1's instructions (the answer booklet's second page), with the course's sample question
+function bdMcqHow(c) {
+  const s = C.profile.sample, keys = optionKeys();
+  return `<h3>SECTION 1 — ${c.mcq} marks</h3>
+    <p>${c.two ? "The questions for Section 1 are contained in the question paper." : `The questions for Section 1 are on ${c.s1} onwards.`}</p>
+    <p>Read these and record your answers on the answer grid on ${c.grid}${c.gridFaces ? " opposite" : ""}.</p>
+    <p>Use <b>blue</b> or <b>black</b> ink. Do NOT use gel pens or pencil.</p>
+    <ol><li>The answer to each question is <b>either</b> ${keys.slice(0, -1).join(", ")} or ${keys.at(-1)}. Decide what your answer is, then fill in the appropriate bubble (see sample question below).</li>
+      <li>There is <b>only one correct</b> answer to each question.</li>
+      <li>Any rough work must be written in the additional space for answers and rough work at the end of this booklet.</li></ol>
+    <p><b>Sample question</b></p><p>${esc(s.q)}</p>
+    <table class="bd-mopts">${s.options.map((o, k) => `<tr><td>${keys[k]}</td><td>${esc(o)}</td></tr>`).join("")}</table>
+    <p>The correct answer is <b>${s.answer}</b> — ${esc(s.options[keys.indexOf(s.answer)].replace(/\.$/, ""))}. The answer <b>${s.answer}</b> bubble has been clearly filled in (see below).</p>
+    ${bdBand(s.answer)}
+    <p><b>Changing an answer</b></p>
+    <p>If you decide to change your answer, cancel your first answer by putting a cross through it (see below) and fill in the answer you want. The answer below has been changed to <b>${s.changed}</b>.</p>
+    ${bdBand(s.changed, s.answer)}
+    <p>If you then decide to change back to an answer you have already scored out, put a tick (✓) to the <b>right</b> of the answer you want, as shown below:</p>
+    <div class="bd-bands">${bdBand("", s.answer + s.changed, s.answer)}<span>or</span>${bdBand("", s.answer, s.answer)}</div>`;
+}
 function bdOwnPage(pg) {
   const nums = bdNumbers(), { mcq } = paperItems();
   switch (pg.kind) {
     case "cover": return cvCover(pg);
     case "sheet": return `<img class="bd-sheetimg" src="${pg.src}" alt="${esc(pg.alt)}" loading="lazy">`;
-    case "mcqhow": return `<div class="bd-mcqhow">${mcqHowHtml({ mcq: mcq.length, two: bdTwo(), ...bdWhere(BD.pagesNow || []) })}</div>`;
-    case "grid": return `<div class="bd-grid"><h3>SECTION 1 — Answer grid</h3><div class="bd-gridh">${"ABCDE".split("").map(l => `<b>${l}</b>`).join("")}</div>
-      <div class="bd-grows">${pg.ids.map((id, i) => `<div class="bd-grow${i % 2 ? "" : " alt"}"><span>${nums[id]}</span>${"ABCDE".split("").map(() => `<i class="bd-o"></i>`).join("")}</div>`).join("")}</div></div>`;
+    case "mcqhow": return `<div class="bd-mcqhow">${bdMcqHow({ mcq: mcq.length, two: bdTwo(), ...bdWhere(BD.pagesNow || []) })}</div>`;
+    case "grid": return `<div class="bd-grid"><h3>SECTION 1 — Answer grid</h3><div class="bd-gridh">${optionKeys().map(l => `<b>${l}</b>`).join("")}</div>
+      <div class="bd-grows">${pg.ids.map((id, i) => `<div class="bd-grow${i % 2 ? "" : " alt"}"><span>${nums[id]}</span>${optionKeys().map(() => `<i class="bd-o"></i>`).join("")}</div>`).join("")}</div></div>`;
     case "blank": return `<div class="bd-blank"><b>[BLANK PAGE]</b><b>DO NOT WRITE ON THIS PAGE</b></div>`;
     case "turnfor": return `<div class="bd-blank"><b>[Turn over for ${pg.next}</b><b>DO NOT WRITE ON THIS PAGE</b></div>`;
     case "extra": return `<div class="bd-extra">ADDITIONAL SPACE FOR ANSWERS AND ROUGH WORK</div>`;

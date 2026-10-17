@@ -4,7 +4,7 @@
 """
 import glob, json, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from common import COURSE_DIR, CLASSIFICATION_DIR, MIN_YEAR, year_of, load_index, load_parts_index, is_mcq, load_json
+from common import CLASSIFICATION_DIR, load_index, load_parts_index, is_mcq
 import catalogue, taxonomy
 
 problems = []
@@ -18,15 +18,13 @@ def main():
     tax = taxonomy.load()
     topics, kinds, codes = set(tax["topics"]), set(tax["kinds"]), taxonomy.formula_codes()
     skills = {t for t in topics if t.startswith("SKILLS.")}
-    shown = set(load_json(os.path.join(COURSE_DIR, "relationships.json"), {})) - {"_about"}
+    shown = set(taxonomy.relationships())
     for c in sorted(codes - shown):
         problem(f"relationships.json: no LaTeX or words for {c}")
     for c in sorted(shown - codes):
         problem(f"relationships.json: {c} is no taxonomy code")
     for path in sorted(glob.glob(os.path.join(CLASSIFICATION_DIR, "*_paper.json"))):
         paper = os.path.basename(path)[:-len(".json")]
-        if year_of(paper) < MIN_YEAR:
-            continue
         entries = json.load(open(path))
         if [(e["part"], e["q"]) for e in entries] != [(e["part"], e["q"]) for e in load_index(paper)]:
             problem(f"{paper}: the questions are not the index's, in its order")

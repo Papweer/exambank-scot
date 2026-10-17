@@ -4,7 +4,7 @@ Output <course>/index/<group>_<year>_ms.json: {"mcq": {"1": "B", ...}, "written"
 Written question numbers match the paper index (modern: Paper 2 Q1..N; older: Q21..N)."""
 import os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from common import INDEX_DIR, list_sources, load_words, load_index, is_modern, mcq_count, footer_y, page_text, save_json
+from common import INDEX_DIR, list_papers, load_words, load_index, is_modern, mcq_count, ms_of, footer_y, page_text, save_json
 
 NUM = re.compile(r"^(\d{1,2})[.,]?(?=\(|$)")
 TABLE_HEADER = ("Question", "Sample", "Answers", "Answer")
@@ -80,7 +80,7 @@ def written_rows(pages, first_q, last_q, start_page):
 
 
 def build(paper):
-    ms = paper[:-len("paper")] + "ms"
+    ms = ms_of(paper)
     pages = load_words(ms)
     n = mcq_count(paper)
     key = mcq_key(pages, n)
@@ -95,7 +95,7 @@ def build(paper):
 
 
 def main():
-    for paper in list_sources("paper"):
+    for paper in list_papers():
         name, result = build(paper)
         save_json(os.path.join(INDEX_DIR, name + ".json"), result)
         answers = "".join(result["mcq"].get(str(i), "?") for i in range(1, mcq_count(paper) + 1))

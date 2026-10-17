@@ -1,27 +1,29 @@
-"""Step 6: the site's data, format 1 (docs/editor_plan.md, "Data format" and "Site data migration").
+"""The site's dataset for one course (format 1: docs/data_format.md).
 
   python tools/export_site.py
 
 reads the converter's development export (courses/<course>/review/site/q/: run `python tools/convert.py --all --stage
-all` first) and the course's classification (classification/<paper>.json, through tools/catalogue.py), and writes
+all` first), the course's classification (classification/<paper>.json, through tools/catalogue.py) and its course.json,
+and writes
 
-  site/data/courses.json                 [{id, name, level, subject}]
+  site/data/courses.json                 [{id, name, level, subject}], every course exported
   site/data/<course>/index.json          one entry per question: what Browse, Practice and the builder filter by
   site/data/<course>/search.json         {id: plain text} for free-text search
   site/data/<course>/taxonomy.json       the course's vocabulary for the filters, with its relationships typeset as
                                          the relationships sheet prints them (the course's relationships.json)
+  site/data/<course>/profile.json        the course's series, exam, sample question… (profile(): what the site shows)
   site/data/<course>/q/<id>.json         the full question (format 1), its formulas typeset (`maths`)
   site/data/<course>/q/<id>/             its drawing files
-  site/data/<course>/res/<id>.json       the shared sheets (data sheet, relationships sheet) as pieces of page images
+  site/data/<course>/res/<id>.json       the course's sheets (data sheet, relationships sheet) as pages of images
   site/data/<course>/res/<id>/           their page images
 
-Questions are the converter's as extracted (no maintainer fixes yet: courses/<course>/content/ will hold those). The
-fonts (site/fonts/sqa-font-*, its metrics) are tools/sqa_font.py's.
+Questions are the converter's as extracted (no maintainer fixes yet). The fonts (site/fonts/sqa-font-*, its metrics)
+are tools/sqa_font.py's.
 """
 import os, re, shutil, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import pymupdf
-from common import COURSE, COURSE_DIR, SITE_DIR, PAPERS_DIR, MIN_YEAR, source_label, load_pdf, load_json, save_json
+from common import COURSE, CONFIG, SITE_DIR, PAPERS_DIR, source_label, newest_paper, load_pdf, load_json, save_json
 import catalogue, taxonomy
 from converter import mathjax
 from converter.export import DEV_DIR
@@ -155,7 +157,7 @@ def index_entry(e, q):
 def relationships(codes):
     """the relationships as Browse shows them: {code: {svg}} for a formula (typeset by the converter's MathJax, as a
     question's formulas are), {code: {text}} for the rest"""
-    words = load_json(os.path.join(COURSE_DIR, "relationships.json"), {})
+    words = taxonomy.relationships()
     done = mathjax.typeset([{"id": k, "tex": words[k]["tex"], "size": 10} for k in codes if "tex" in words.get(k, {})])
     strip = lambda svg: re.sub(r' (data-[\w-]+|role|focusable)="[^"]*"', "", svg)
     return {k: {"svg": strip(done[k]["svg"])} if k in done else {"text": words.get(k, {}).get("text", k)} for k in sorted(codes)}
@@ -170,29 +172,43 @@ def sheet_png(page, path):
 
 
 def resources():
-    """the data sheet (page 2 of the latest paper) and the relationships sheet (the course's
-    papers/relationships_sheet.pdf, from sqa.org.uk) as resources: a page each, an image of it"""
-    pages = {"datasheet": ("Data sheet", [load_pdf("modern_2026_paper")[1]])}
-    rel = os.path.join(PAPERS_DIR, "relationships_sheet.pdf")
-    if os.path.exists(rel):
-        pages["relationships"] = ("Relationships sheet",
-                                  [p for p in pymupdf.open(rel) if len(p.get_text().strip()) >= 200])   # (not the cover)
-    else:
-        print("no papers/relationships_sheet.pdf in the course folder: no relationships sheet")
-    for rid, (title, pgs) in pages.items():
+    """the course's sheets (course.json "sheets": a data sheet, a relationships sheet…) as resources, a page each, an
+    image of it: given pages of the newest question paper ("pages"), or every page with text of a file in the course's
+    papers folder ("file": the relationships sheet from sqa.org.uk, its cover left out); returns their ids"""
+    done = []
+    for sheet in CONFIG.get("sheets", []):
+        rid = sheet["id"]
+        if "file" in sheet:
+            path = os.path.join(PAPERS_DIR, sheet["file"])
+            if not os.path.exists(path):
+                print(f"no papers/{sheet['file']} in the course folder: no {sheet['title'].lower()}")
+                continue
+            pgs = [p for p in pymupdf.open(path) if len(p.get_text().strip()) >= 200]
+        else:
+            doc = load_pdf(newest_paper())
+            pgs = [doc[n - 1] for n in sheet["pages"]]
         os.makedirs(os.path.join(OUT, "res", rid), exist_ok=True)
         out = []
         for n, page in enumerate(pgs, 1):
             src = f"res/{rid}/page-{n}.png"
             w, h = sheet_png(page, os.path.join(OUT, src))
             out.append({"w": w, "h": h, "objects": [{"id": "o1", "t": "img", "src": src, "x": 0, "y": 0, "w": w, "h": h}]})
-        save_json(os.path.join(OUT, "res", f"{rid}.json"), {"format": 1, "course": COURSE, "id": rid, "title": title,
-                                                             "pages": out})
-    return sorted(pages)
+        save_json(os.path.join(OUT, "res", f"{rid}.json"), {"format": 1, "course": COURSE, "id": rid,
+                                                             "title": sheet["title"], "pages": out})
+        done.append(rid)
+    return done
+
+
+def profile(sheets):
+    """what the site needs of the course beyond its questions (site/js/profiles.js puts it over its family's defaults):
+    its series, the share codes' order, the multiple-choice letters, its units' short names, the exam's sections
+    (marks, minutes), Section 1's sample question and its sheets in the order a paper prints them"""
+    return {**{k: CONFIG[k] for k in ("series", "share_codes", "options", "units_short", "exam", "sample") if k in CONFIG},
+            "sheets": sheets}
 
 
 def main():
-    entries = catalogue.load(MIN_YEAR)
+    entries = catalogue.load()
     kept, merged_into = catalogue.merge_identical(entries)
     missing = [e["id"] for e in kept if not os.path.exists(os.path.join(DEV_DIR, "q", f"{e['id']}.json"))]
     if missing:
@@ -214,9 +230,9 @@ def main():
     save_json(os.path.join(OUT, "search.json"), search, indent=None)
     save_json(os.path.join(OUT, "taxonomy.json"), {**taxonomy.load(), "relationships": relationships(taxonomy.formula_codes())})
     res = resources()
+    save_json(os.path.join(OUT, "profile.json"), profile(res))
     courses = load_json(os.path.join(SITE_DIR, "data", "courses.json"), [])
-    course = load_json(os.path.join(COURSE_DIR, "course.json"))           # (its name, level, subject and family)
-    courses = [c for c in courses if c["id"] != COURSE] + [{k: course[k] for k in ("id", "name", "level", "subject")}]
+    courses = [c for c in courses if c["id"] != COURSE] + [{k: CONFIG[k] for k in ("id", "name", "level", "subject")}]
     save_json(os.path.join(SITE_DIR, "data", "courses.json"), sorted(courses, key=lambda c: c["id"]))
     print(f"{len(entries)} questions -> {len(kept)} distinct ({len(merged_into)} identical copies merged); "
           f"{figures} drawing files; resources {', '.join(res)} -> {OUT}")

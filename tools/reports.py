@@ -17,11 +17,11 @@ and 2007 reports are prose: read by hand for the classification guide, not here.
 import json, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import pymupdf
-from common import COURSE, COURSE_DIR, SITE_DIR, source_label, save_json
+from common import COURSE, COURSE_DIR, CONFIG, SITE_DIR, source_label, question_id, save_json
 
 REPORTS = os.path.join(COURSE_DIR, "reports")
 OUT = os.path.join(COURSE_DIR, "course_reports.json")
-READ = ["modern_2019", "modern_2022", "modern_2023", "modern_2024", "modern_2025"]
+READ = CONFIG.get("reports_by_part", [])      # the reports that name parts one by one (reports/<paper prefix>.pdf)
 BANDS = [("most", r"\b(vast majority|almost all|nearly all|most)\b"),
          ("many", r"\b(many|the majority|over half|more than half|just over half|a large (?:number|proportion)|"
                   r"a significant (?:number|proportion))\b"),
@@ -80,6 +80,9 @@ def entries(paper, index, kept):
     question's source label -> the id of the copy the bank keeps)"""
     year = int(paper.split("_")[-1])
     text = "\n".join(p.get_text() for p in pymupdf.open(os.path.join(REPORTS, paper + ".pdf")))
+    if "Section 2" not in text:
+        print(f"{paper}: no \"Section 2\" (the comments on the question papers): nothing read")
+        return []
     text = text[text.find("Section 2"):]
     text = text[:text.find("Section 3")] if "Section 3" in text else text
     out, which, listed = [], None, "well"
@@ -98,7 +101,7 @@ def entries(paper, index, kept):
                 if not comment:
                     continue
                 band, how = read_band(comment)
-                qid = f"{paper}_p{which}_q{q}"
+                qid = question_id(paper + "_paper", int(which), int(q))
                 qid = qid if qid in index else kept.get(source_label(paper + "_paper", int(which), int(q)), qid)
                 ref = f"{year} P{which} Q{q}" + "".join(f"({x})" for x in label.split(".") if x)
                 for l in marked(index, qid, label) or [None]:
