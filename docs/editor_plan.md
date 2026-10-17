@@ -169,7 +169,7 @@ is never content, only places where the builder puts it.
 - **Object id**: short, unique within its question (`o12`); new objects take the next free number.
 - **Repository** (source of truth): `courses/<course>/content/<id>.json` holds the extracted content, with any objects
   the maintainer fixed by hand marked `edited` (re-extraction replaces only unedited objects). Classification stays
-  where it is (the course's `catalogue/`, `formulas/`, `parts_meta/`, `variants/`).
+  where it is (the course's `catalogue/`, `formulas/`, `parts_meta/`).
 - **Site** (built by `export_site.py`): `site/data/<course>/index.json` (metadata, summaries and search text of
   every question, what Browse filters), `site/data/<course>/q/<id>.json` (the full question, fetched when shown),
   `site/data/<course>/q/<id>/` (its drawing files), `site/data/<course>/res/<id>.json` (shared resources, below).
@@ -544,7 +544,7 @@ clusters that touch, bands without text, graphs with many labels.
 ## Courses
 
 - **Moved (decided)**: everything one course owns lives in `courses/<course>/`: its `papers/`, `taxonomy.md`, the
-  classification folders (`catalogue/`, `formulas/`, `parts_meta/`, `variants/`, `variants_input/`), the
+  classification folders (`catalogue/`, `formulas/`, `parts_meta/`), the
   `*_overrides.json` fixes, the generated `index/`, `dumps/` and `cache/` (not in git), `question_catalogue.csv`,
   `testset.json`, and later `content/` and `review.json`. What serves every
   course lives in `shared/`: `font_sources/` (sqa-font's extra sources) and `booklet_reference/` (the 2025 N5 papers

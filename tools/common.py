@@ -22,7 +22,6 @@ DUMPS_DIR = os.path.join(COURSE_DIR, "dumps")             # text dumps for class
 CATALOGUE_DIR = os.path.join(COURSE_DIR, "catalogue")     # per-question classification
 FORMULAS_DIR = os.path.join(COURSE_DIR, "formulas")       # relationships + spoiler-free summaries
 PARTS_META_DIR = os.path.join(COURSE_DIR, "parts_meta")   # per-part annotations
-VARIANTS_DIR = os.path.join(COURSE_DIR, "variants")       # variant families per unit
 SHARED_DIR = os.path.join(ROOT, "shared")
 SITE_DIR = os.path.join(ROOT, "site")
 

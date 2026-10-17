@@ -13,8 +13,7 @@ courses/            one folder per course; the tools work on one at a time (COUR
     taxonomy.md         the classification vocabulary          catalogue/    per-question classification
     *_overrides.json    manual fixes                           formulas/     relationships + spoiler-free summaries
     index/              question / scheme / parts indexes      parts_meta/   per-part marks, topic, dependencies
-    dumps/              text dumps for classification         variants/     variant families per unit
-    cache/              word boxes per page (not in git)       variants_input/  what the families were judged from
+    dumps/              text dumps for classification         cache/        word boxes per page (not in git)
     question_catalogue.csv   the classification as one table
     testset.json        the converter's test set (docs/editor_plan.md, "Test set and pilot")
 shared/             material for every course: booklet_reference/ (the 2025 N5 papers the generated papers are
@@ -69,15 +68,13 @@ See `courses/higher-physics/taxonomy.md`. Each question has a `unit`, `topics`, 
 multi-step calculation, explanation, experimental, open), `difficulty` 1-3, `in_spec` (yes/partial/no against the
 current course), the `formulas` (relationships) it needs and a spoiler-free `summary_clean`. Written questions are split
 into parts, each with its own marks, topic, kind, relationships and dependencies on earlier parts (`courses/higher-physics/parts_meta/`).
-Variant families (`courses/higher-physics/variants/`) group questions that give the same inputs and ask the same output, or test the
-same knowledge point.
 
 ## Running the pipeline
 ```
 python -m venv .venv && .venv/bin/pip install pymupdf fonttools numpy pytest   # (pyflakes, vulture: optional lint)
 .venv/bin/python tools/words.py && .venv/bin/python tools/questions.py && .venv/bin/python tools/marking.py
 .venv/bin/python tools/parts.py && .venv/bin/python tools/dump.py
-.venv/bin/python tools/check.py                 # validates catalogue / formulas / parts_meta / variants
+.venv/bin/python tools/check.py                 # validates catalogue / formulas / parts_meta
 .venv/bin/python tools/convert.py --all --stage all     # the converter, every question (a few minutes)
 .venv/bin/python tools/export_site.py           # the site's dataset from the converter and the classification
 .venv/bin/python tools/sqa_font.py              # sqa-font and its metrics (only when its sources change)
