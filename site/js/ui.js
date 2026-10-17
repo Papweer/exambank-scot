@@ -133,6 +133,18 @@ function drawScheme(q) {
   const el = renderScheme(withScheme(q), { fill: true });
   return el ? { el, w: parseFloat(el.style.width) } : null;
 }
+// a white sheet holding drawn content at a zoom: `pref` px per pt, fitted down to its container's width (app.js's fit)
+function sheet({ el, w }, { pad = 22, pref = null, cls = "" } = {}) {
+  const outer = document.createElement("div");
+  outer.className = `sheet ${cls}`;
+  const inner = document.createElement("div");
+  inner.className = "sheet-inner";
+  Object.assign(inner.style, { padding: `${pad}px`, width: `${w + 2 * pad}px` });
+  inner.appendChild(el);
+  outer.appendChild(inner);
+  outer._fit = { w: w + 2 * pad, pref };
+  return outer;
+}
 
 // ---------- page parts ----------
 function pagehead(title, sub, actions = "", { crumb = null, titleHtml = null } = {}) {   // crumb: [page, label] or [null, label, its attributes]

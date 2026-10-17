@@ -109,18 +109,7 @@ const need = ids => Promise.all([...new Set(ids.filter(id => C.byId[id] && !C.q[
 // ---------- questions on the pages: the answer key, sheets at the zoom chosen, thumbnails ----------
 const answerKey = e => html(`<div class="answer-key"><span>Answer</span><b>${esc(e.answer)}</b></div>`);
 
-// a white sheet holding drawn content at a zoom: `pref` px per pt, fitted down to its container's width
-function sheet({ el, w }, { pad = 22, pref = null, cls = "" } = {}) {
-  const outer = document.createElement("div");
-  outer.className = `sheet ${cls}`;
-  const inner = document.createElement("div");
-  inner.className = "sheet-inner";
-  Object.assign(inner.style, { padding: `${pad}px`, width: `${w + 2 * pad}px` });
-  inner.appendChild(el);
-  outer.appendChild(inner);
-  outer._fit = { w: w + 2 * pad, pref };
-  return outer;
-}
+// the sheets (ui.js) fitted to their container's width at the zoom chosen
 function fit(root = document) {
   for (const s of $$(".sheet", root)) {
     const f = s._fit;

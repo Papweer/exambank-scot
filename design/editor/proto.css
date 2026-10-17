@@ -1,0 +1,20 @@
+/* The prototype's own bar (not part of any design): fixed across the top, scrolling sideways when narrow. */
+.proto { position: fixed; top: 0; left: 0; right: 0; z-index: 200; display: flex; align-items: center; gap: 6px; height: 44px; padding: 0 10px; background: #1b1c20; color: #d9dade;
+         font: 500 12.5px/1.2 system-ui, -apple-system, "Segoe UI", sans-serif; overflow-x: auto; scrollbar-width: none; }
+.proto::-webkit-scrollbar { display: none; }
+.proto.hidden { left: auto; width: auto; height: 26px; padding: 0; background: transparent; }
+.proto-title { color: #8d8f98; white-space: nowrap; margin-right: 4px; }
+.proto-lbl { margin-left: 6px; color: #8d8f98; white-space: nowrap; }
+.proto-gap { flex: 1; min-width: 8px; }
+.proto-w { color: #8d8f98; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.proto-seg { display: inline-flex; gap: 2px; padding: 2px; border-radius: 7px; background: #26272c; }
+.proto button { display: inline-flex; align-items: center; gap: 5px; min-height: 30px; padding: 0 9px; border: 1px solid transparent; border-radius: 6px; background: transparent;
+                color: inherit; font: inherit; white-space: nowrap; cursor: pointer; }
+.proto > button { border-color: #3a3c44; }
+.proto button:hover { border-color: #5b5e69; }
+.proto button[aria-pressed="true"] { background: #f2f2f4; color: #1b1c20; border-color: #f2f2f4; }
+.proto .icon { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.proto-q select { max-width: 300px; height: 30px; padding: 0 6px; border: 1px solid #3a3c44; border-radius: 6px; background: #26272c; color: #d9dade; font: inherit; }
+.proto-show { min-height: 24px !important; border-radius: 0 0 0 7px !important; background: #1b1c20 !important; color: #d9dade !important; }
+.proto button:focus-visible, .proto select:focus-visible { outline: 2px solid #8ab4ff; outline-offset: 1px; }
+@media (pointer: coarse) { .proto button { min-height: 34px; } .proto-q select { font-size: 16px; height: 34px; } }

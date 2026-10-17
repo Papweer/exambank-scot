@@ -56,6 +56,11 @@ dataset (`site/data/`). `build.py` puts it all into one page (`build/index.html`
 files fetched when the course is chosen. Not built yet: papers and questions kept in the browser (sample ones live in
 memory), the PDF export. The old site, on page crops, is at the git tag `old-site`.
 
+**The question editor's design prototypes** (`design/editor/`, never part of the site; the rounds and their picks:
+`docs/editor_design.md`): `.venv/bin/python design/editor/build.py --serve` builds them and serves them on port 8101
+(http://localhost:8101; a tablet: this computer's address). They draw the test set's questions with the rendering core
+and the site's own helpers (`site/js/ui.js`) and styles.
+
 **Online.** `site/build/` is a static site that any static host serves as it is. For GitHub Pages, `publish.py`
 pushes the build to a branch as that branch's only commit: `gh-pages` of this repository's remote (`publish.py
 origin`), or of a repository kept only for the site (`publish.py <its URL>`), so this one can stay private (Pages on

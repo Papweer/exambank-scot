@@ -656,9 +656,8 @@ site/fonts/                          sqa-font and its metrics, for every course
   later edits; exporting a paper snapshots its local questions and their files into it; importing one puts them into
   the bank (a question whose id is taken by different content becomes a new copy, and the paper's items are pointed at
   it).
-- **URLs** carry the course from now on: `#/higher-physics/browse?…`, `#/higher-physics/q/<id>`,
-  `#/higher-physics/build`; `#/` opens the last course used (the only one, for now). A course switcher appears with
-  the second course.
+- **URLs** carry the course: as built, a page is `#<page>.<arg>` (`#browse`, `#question.<id>`, `#build`) with the
+  course in `?c=<course>`; without one the site opens the last course used. The course picker is in the bar.
 - **Order of work**: `export_site.py` writes the new layout for the converted questions (done) → the site's loading,
   storage (IndexedDB, `paper.json` version 3) and URLs switch over together with the renderer → the old `site/data`
   files, crops and crop fonts are deleted. The site test follows each step.
@@ -667,8 +666,9 @@ site/fonts/                          sqa-font and its metrics, for every course
 
 **UX first.** The editor's UX matters most, so it is designed before it is built: a study of how existing tools handle
 the same jobs (Google Slides, PowerPoint and its equation editor, Canva, Figma, Acrobat's Edit PDF, MathLive and
-Desmos for maths input, GoodNotes or Notability for touch), then rounds of concepts, 2-3 per round as clickable HTML
-prototypes published as private links (so they can be tried on a tablet), from which the user picks. Each round covers
+Desmos for maths input, GoodNotes or Notability for touch; done 2026-10-17, `docs/editor_research.md`), then rounds of
+concepts, 2-3 per round as clickable HTML prototypes run locally (`design/editor/`, port 8101, so they can be tried on
+a tablet; each round and its picks in `docs/editor_design.md`), from which the user picks. Each round covers
 one topic and builds on the picks before it: (1) page layout (where the question, toolbar, properties panel and
 marking-scheme tab go), (2) selecting, moving, snapping, handles and the touch gestures, (3) text and maths editing,
 (4) tables and multiple-choice options, (5) the details panel and My questions. The redesigned pages get topic rounds
@@ -677,7 +677,9 @@ and practise only. The plan below is the starting point those rounds refine.
 
 **Where editing starts, and what a save does**
 - An "Edit" button on every question (the question view and modal in Browse, Practice's full question, each question
-  in the builder) opens `#/<course>/edit/<id>`, a page of its own.
+  in the builder) opens `#edit.<id>` (the course in `?c=`), a page of its own. (Placeholders now: "Edit a copy" in
+  the question's page and the builder's tools, "Edit" and "New question" in My library open an "Editing comes later"
+  box, `site/js/app.js`.)
 - An official question is edited as a copy: the first save stores it in the bank as a new local question (`local-…`,
   with `derived_from`). Opened from the builder, that paper's item then points at the copy, keeping its parts,
   givens, answer space and page breaks (a copy keeps its part labels).
@@ -697,7 +699,7 @@ and practise only. The plan below is the starting point those rounds refine.
   say so, with a link to the official version; nothing is merged. ("Replace my copy with the official version" comes
   later, when official questions start being fixed after the site is public.)
 
-**My questions** (`#/<course>/mine`): the bank's questions as a flat list with search and the usual filters (summary,
+**My questions** (`#mine`, on My library's page): the bank's questions as a flat list with search and the usual filters (summary,
 the official question each came from, last change), with open, edit, duplicate and delete, and export or import of the
 whole bank or a selection of questions. Browse shows them with its "My questions" filter.
 
