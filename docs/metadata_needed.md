@@ -15,8 +15,8 @@ remove an entry when the export carries it.
   Browse filters on it (a main filter), sorts by it and tags each result; the paper builder shows a paper's balance of
   routine and non-routine marks. Nothing published says it per question (SQA's grade A marks are the nearest: about
   30% of a paper, "the level of demand of a question rather than the difficulty candidates may have"), so it comes
-  from a model pass over every part: a test run on a few papers first, reviewed by the user, then the course, each
-  with the user's go-ahead. Measured on the way (2026-10-17): the bank's classification alone cannot tell it (a part
+  from a model pass over every part (`tools/routine.py`): a test run on a few papers first, reviewed by the user,
+  then the course, each with the user's go-ahead. Measured on the way (2026-10-17): the bank's classification alone cannot tell it (a part
   whose task recurs across papers did no better in the course reports than one that does not), and a difficulty
   predicted from the course reports' results would be wrong for 4 parts in 10 where no report covers them. Meanwhile:
   sample values shown as the grade aimed at (`gradeOf`, `site/js/sample.js`).

@@ -164,7 +164,7 @@ async function show() {
     const img = new Image();
     img.src = URL.createObjectURL(await res.blob());
     await img.decode();
-    img.style.width = `${img.naturalWidth / 2}px`;
+    img.style.width = `${img.naturalWidth * 0.75}px`;                // (the server draws 2 px per pt: 1.5 here)
     o.innerHTML = ""; o.appendChild(img);
   } else o.innerHTML = `<p class="note">Not found.</p>`;
 }

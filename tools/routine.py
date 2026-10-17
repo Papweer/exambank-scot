@@ -20,8 +20,8 @@ The questions are read from the site's dataset (site/data/<course>/q/), so run t
 """
 import argparse, base64, json, os, re, sys, time, urllib.error, urllib.request
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from common import COURSE, COURSE_DIR, ROOT, SITE_DIR, series_of, load_json, save_json
 import pymupdf
+from common import COURSE, COURSE_DIR, ROOT, SITE_DIR, series_of, load_json, save_json
 import taxonomy
 
 MODEL = os.environ.get("ROUTINE_MODEL", "claude-opus-5-5")
