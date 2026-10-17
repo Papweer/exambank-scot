@@ -133,8 +133,15 @@ function drawScheme(q) {
   const el = renderScheme(withScheme(q), { fill: true });
   return el ? { el, w: parseFloat(el.style.width) } : null;
 }
-// a white sheet holding drawn content at a zoom: `pref` px per pt, fitted down to its container's width (app.js's fit)
-function sheet({ el, w }, { pad = 22, pref = null, cls = "" } = {}) {
+// Drawn content (in pt, 1 px = 1 pt) shown at z px per pt: scaled by a transform, its margins giving it the scaled size
+// in the page (w, h: its size unscaled). Never CSS zoom: WebKit (Safari, and every browser on an iPad) draws no zoomed
+// text below its minimum font size, 9 px, so a question drawn small had text too large for its lines.
+function scaleBox(el, z, w = el.offsetWidth, h = el.offsetHeight) {
+  Object.assign(el.style, { transformOrigin: "0 0", transform: `scale(${z})`, marginRight: `${w * (z - 1)}px`, marginBottom: `${h * (z - 1)}px` });
+  el._z = z;
+}
+// a white sheet holding drawn content at a scale: `pref` px per pt, fitted down to its container's width (app.js's fit)
+function sheet({ el, w, h = null }, { pad = 22, pref = null, cls = "" } = {}) {
   const outer = document.createElement("div");
   outer.className = `sheet ${cls}`;
   const inner = document.createElement("div");
@@ -142,7 +149,7 @@ function sheet({ el, w }, { pad = 22, pref = null, cls = "" } = {}) {
   Object.assign(inner.style, { padding: `${pad}px`, width: `${w + 2 * pad}px` });
   inner.appendChild(el);
   outer.appendChild(inner);
-  outer._fit = { w: w + 2 * pad, pref };
+  outer._fit = { w: w + 2 * pad, h: h == null ? null : h + 2 * pad, pref };   // (h: measured when first fitted if not known)
   return outer;
 }
 

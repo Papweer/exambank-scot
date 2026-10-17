@@ -32,7 +32,14 @@
 
 /* ---------- basics ---------- */
 *, *::before, *::after { box-sizing: border-box; }
-body { background: var(--base); }
+body { margin: 0; background: var(--base); }
+/* no bounce past the page's top or foot (Firefox's, Safari's); every box that scrolls sets the same, so it does not bounce
+   either and, scrolled to its end, leaves the page still (never on a box that only clips: in Chrome it would stop the
+   wheel scrolling what is around it) */
+html { overscroll-behavior-y: none; }
+/* no text enlarged by the browser (iOS Safari enlarges small text, as a question's is when drawn smaller than printed;
+   every run is placed by the layout model, so enlarged text would overlap its neighbours) */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .app { container: app / inline-size; min-height: 100vh; background: var(--base); color: var(--text); font: var(--fs)/1.45 var(--font); -webkit-font-smoothing: antialiased; }
 :where(.app) :is(button, input, select, textarea) { font: inherit; color: inherit; }
 :where(.app) a { color: inherit; text-decoration: none; }
@@ -131,9 +138,8 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
 .tag .icon { --icon: 13px; }
 .tag.unit { color: var(--text); }
 .tag .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--unit); flex: none; }
-.sample-badge { padding: 0 5px; border: 1px dashed var(--surface0); border-radius: 5px; color: var(--overlay1); font-size: .9em; font-weight: 500; }   /* (sample data: sample.js) */
 .tag.mono { font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; font-size: .82em; }
-.tag.grade[data-g="a"] { color: var(--text); font-weight: 600; }
+.tag.demand[data-g="non"] { color: var(--text); font-weight: 600; }
 
 /* ---------- panels: tinted ---------- */
 .panel { min-width: 0; background: var(--mantle); border-radius: var(--r-panel); }
@@ -143,6 +149,11 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
 .panel-body { padding: calc(var(--pad) * .6) var(--pad) var(--pad); }
 .panel:not(:has(> .panel-head)) > .panel-body { padding-top: var(--pad); }
 .panel-body.flush, .panel:not(:has(> .panel-head)) > .panel-body.flush { padding: 2px 0; }
+/* a panel that scrolls keeps its scrollbar off its rounded corners: a transparent border at its top and foot, as tall as
+   the corners are round, holds the scrollbar to the straight part of its edge (in place of the head's and body's padding) */
+.panel.scrolls { border-block: var(--r-panel) solid transparent; }
+.panel.scrolls > .panel-head { min-height: var(--ctl-sm); padding-top: 0; }
+.panel.scrolls > .panel-body { padding-bottom: 0; }
 .fgroup-title { margin-bottom: 6px; font-size: .86em; font-weight: 600; color: var(--subtext0); }
 .fgroup-title.split { display: flex; justify-content: space-between; margin: 10px 0 2px; }
 .fgroup-title.split span { font-weight: 500; font-variant-numeric: tabular-nums; }
@@ -252,7 +263,7 @@ body.sheet-open { overflow: hidden; }
 .toast .btn.ghost:hover { background: var(--surface1); color: var(--text); }
 .toast.leaving { opacity: 0; transform: translateY(8px); }
 .scrim-layer { position: fixed; inset: 0; z-index: 95; display: grid; place-items: center; padding: 16px; background: var(--scrim); }
-.dialog { display: flex; flex-direction: column; gap: 14px; width: min(480px, 100%); max-height: calc(100vh - 32px); overflow: auto; padding: calc(var(--pad) * 1.4);
+.dialog { display: flex; flex-direction: column; gap: 14px; width: min(480px, 100%); max-height: calc(100vh - 32px); overflow: auto; overscroll-behavior-y: none; padding: calc(var(--pad) * 1.4);
           background: var(--mantle); border-radius: var(--r-panel); box-shadow: 0 0 0 1px var(--surface1), var(--shadow-pop); }
 .dialog-title { font-size: 1.2em; font-weight: 600; }
 .dialog-body p { color: var(--subtext0); }

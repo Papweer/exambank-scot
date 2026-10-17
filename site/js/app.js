@@ -73,7 +73,12 @@ const unitOfTopic = t => t.split(".")[0];
 const topicsOfUnit = u => Object.keys(C.tax.topics).filter(t => unitOfTopic(t) === u);
 const unitShort = u => C.unit[u]?.short || u;
 const kindName = k => C.profile.kinds[k] || KIND_NAMES[k] || k[0].toUpperCase() + k.slice(1);
+// routine or non-routine, challenging or not: labels of a marked part (a question that is one part carries its part's)
+const DEMAND_NAMES = { routine: "Routine", non: "Non-routine" };
+const demandOf = p => p.routine === false ? "non" : "routine";
+const hardOf = p => p.challenging ? "yes" : "no";
 const leafParts = q => (q.parts || []).filter(p => p.marks != null);
+const markedParts = e => { const ps = leafParts(e); return ps.length ? ps : [e]; };   // (an index entry: the question if one part)
 const marksOf = ids => ids.reduce((s, id) => s + C.byId[id].marks, 0);
 const haystack = e => `${C.search[e.id] || ""} ${e.topics.map(topicName).join(" ")} ${shortLabel(e)}`.toLowerCase();   // (what a search looks in)
 const findWords = q => q.toLowerCase().split(/\s+/).filter(Boolean);
@@ -111,14 +116,17 @@ const answerKey = e => html(`<div class="answer-key"><span>Answer</span><b>${esc
 
 // the sheets (ui.js) fitted to their container's width at the zoom chosen
 function fit(root = document) {
+  const todo = [];                                         // (every size read, then every sheet scaled: no layout between)
   for (const s of $$(".sheet", root)) {
     const f = s._fit;
     if (!f || !s.parentElement) continue;
     const cs = getComputedStyle(s.parentElement);
     const avail = s.parentElement.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
     if (avail <= 0) continue;
-    s.firstChild.style.zoom = Math.max(0.2, Math.min(f.pref ?? state.zoom * PRINT, avail / f.w));
+    f.h ??= s.firstChild.offsetHeight;
+    todo.push([s, Math.max(0.2, Math.min(f.pref ?? state.zoom * PRINT, avail / f.w))]);
   }
+  for (const [s, z] of todo) scaleBox(s.firstChild, z, s._fit.w, s._fit.h);
 }
 // thumbnails drawn when they come into view (their paper loaded first), kept for the next render; a box fits its
 // question to its width (the top shows), or whole (data-whole: the question scaled to fit the box)
@@ -135,7 +143,6 @@ const thumbObserver = new IntersectionObserver(entries => {
       if (!s || s.isConnected) {
         const d = drawQuestion(C.q[id], { marks: false });
         s = sheet(d, { pad: 16, pref: 99, cls: "thumb-sheet" });
-        s._h = d.h + 32;
         thumbs.set(key, s);
       }
       box.appendChild(s);
@@ -149,11 +156,11 @@ function fitThumb(box) {
   if (!box.dataset.whole) return fit(box);
   const cs = getComputedStyle(box);
   const w = box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), h = box.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
-  s.firstChild.style.zoom = Math.max(0.1, Math.min(w / s._fit.w, h / s._h));
+  scaleBox(s.firstChild, Math.max(0.1, Math.min(w / s._fit.w, h / s._fit.h)), s._fit.w, s._fit.h);
 }
 const observeThumbs = root => { for (const box of $$("[data-thumb]", root)) thumbObserver.observe(box); };
 
-const resizeObs = new ResizeObserver(([en]) => {           // (refit on a width change only: a zoom changes the height)
+const resizeObs = new ResizeObserver(([en]) => {           // (refit on a width change only: a new scale changes the height)
   if (Math.abs(en.contentRect.width - resizeObs.width) > 1) { resizeObs.width = en.contentRect.width; fit($("#main")); }
 });
 const modeObs = new ResizeObserver(([en]) => {

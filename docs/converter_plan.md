@@ -35,7 +35,7 @@ Reviewed on 2026-10-12 against the real PDFs (about 30 probes); the facts below 
   never a "(continued)" header; every written question has an entry, 27 with no parts (`parts: []`, `ms: {}`); marking
   rows split over pages are rare (33 of 1,097) and their continuation regions are blank strips; 15 split sub-part
   rows have no label box.
-- The classification (`catalogue/`, `formulas/`, `parts_meta/`), for each question's metadata and parts.
+- The classification (`classification/<paper>.json`), for each question's marks and parts.
 - `sqa-font` and its metrics: `site/fonts/sqa-font-*.ttf` and `sqa-font-metrics.json`, which `tools/sqa_font.py` will
   also write (per style the units per em, ascent, descent, every character's advance and the kerning pairs).
   `sqa_font.py` also gains the papers' Symbol glyphs for the non-ASCII symbols the papers take from the Symbol font
@@ -564,8 +564,10 @@ and the development export (`courses/*/cache/`, `courses/*/review/`). Maintainer
   every reason a check left marked where it is drawn, the comparison's misses outlined, filters (paper, re-set,
   verdict, a check failing; filtered by side, the list shows sides) and keys for ok / wrong with a note.
   `tools/devsite/review/maths.html`: every formula's render beside its original.
+  `tools/devsite/review/routine.html`: each question the classification pass labelled (`tools/classify.py`), its original
+  beside every run's label and reason per part, and the label the maintainer gives each part.
 - Verdicts in `courses/<course>/review.json` (`question`: `<id>:<side>` → status, note, when; `maths`: by formula
-  key). A wrong verdict is fixed as a general rule, then cleared through the server; a paper side the comparison
+  key; `routine`: `<id>:<part>` → routine or non-routine). A wrong verdict is fixed as a general rule, then cleared through the server; a paper side the comparison
   clears whole needs none.
 
 ## The rendering core

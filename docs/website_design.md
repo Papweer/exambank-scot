@@ -9,12 +9,15 @@ the pages need from the bank's metadata is in `docs/metadata_needed.md`.
 - **Structure** (`structure.css`): a top bar, pages opening with a title, tonal buttons, rounded corners, tinted
   panels, compact density, segmented tabs, filled inputs, icons with labels; touch from the start. British English
   throughout; N5 / H / AH wherever space is short. Pop-ups open above their button where there is more room above.
+  A scrollbar never runs over a panel's rounded corners: a panel that scrolls keeps it to the straight part of its
+  edge (`.panel.scrolls`), and a column of panels (the builder's) keeps it in the gap beside them. Nothing bounces
+  past its top or foot, and a box scrolled to its end leaves the page still (2026-10-17).
   Page classes carry their page's prefix (`b-`, `pr-`, `bd-`, `cv-`, `lb-`) and never reuse the renderer's names.
 - **The navigation bar** (`nav.js`, `nav.css`): the logo, a line, the course as one menu, the page links in two
   groups (Browse, Practice | Paper builder with its count, My library: Saved papers and My questions) as grey buttons
   with the current one solid, the theme menu and settings on the right; no search box (search is on Browse); short
   labels on tablets, tabs at the bottom on phones; it stays in view (no hiding on the way down, 2026-10-15). The
-  course picker covers the page: level cards (N5 / H / AH), starred courses, nested boxes of subjects by curriculum
+  course picker covers the page: level cards (N5 / H / AH), starred courses (Choose starred to change them), nested boxes of subjects by curriculum
   area and group with the short names timetables use. A course without questions yet shows another's pages under a
   notice.
 - **Colours** (`themes.js`, `themes.css`; settled 2026-10-16). Every scheme is a palette, Catppuccin's way: twelve
@@ -48,12 +51,12 @@ the pages need from the bank's metadata is in `docs/metadata_needed.md`.
 
 ## Browse (`browse.js`, `browse.css`)
 
-A sidebar with the main filters (unit and topic as a tree, type, kind, the grade aimed at in place of difficulty,
-marks, years; chips with counts, and a bar with two handles for marks and years) and an All filters window with every
-one (fixed columns by group, each filter on a grey panel, the relationships typeset along the bottom by unit); filters
-whose metadata does not exist yet run on sample data, marked so. The search above the results; the results as cards
-(a list, a table and large previews on a switch) with the whole question as each picture (the marks and a star on its
-corner; no description of a question anywhere on the site); a question opening over the results; Add on each result
+A sidebar with the main filters (unit and topic as a tree, type, kind, routine or non-routine, marks, years; chips
+with counts, and a bar with two handles for marks and years) and an All filters window with every one (fixed columns
+by group, each filter on a grey panel, the relationships typeset along the bottom by unit; Challenging among The
+question's). Routine and challenging are a part's: they find a question by its parts, and while a part filter is on
+each result lists its parts with those that match marked. The search above the results; the results as cards (a list, a table and large previews on a switch)
+with the whole question as each picture (the marks and a star on its corner; no description of a question anywhere on the site); a question opening over the results; Add on each result
 and a Select mode (a click anywhere on a question picks it, shift-click a run, a drag across the results a run, mouse
 or touch, as in Photos); pages of 24; off-course questions hidden until asked for; the filters in use as chips;
 Practise these (the results or a selection to Practice); the practice record as a filter and on each result; no
@@ -68,7 +71,9 @@ Practise on each question. A question's own page leads back to where it was open
   practice list of its own and no spaced repetition.
 - **One at a time**: each question with only its parts that match the filters and a narrow answer column beside it
   (multiple choice as a column of letters, marked on the click) that widens when the scheme shows; the scheme once the
-  whole question is done, in its own panel scrolling on its own with the marks in a panel under it; Previous and Next
+  whole question is done, in its own panel scrolling on its own with the marks in a panel under it; on wider sites the
+  page fits the screen and never scrolls: the question in a panel of its own (its source and marks in its head),
+  scrolling inside it as the scheme does, its top and foot in line with the answer column's (2026-10-17); Previous and Next
   at the top in a bar that stays in view with the progress bar (a step per question, skipped ones striped, dashed over
   a question with parts not marked, never wider than the page; the arrow keys too); the next question loaded ahead.
 - **As a paper**: one long page with an optional clock in the corner (from the marks at the exam's pace) and the
@@ -79,9 +84,10 @@ Practise on each question. A question's own page leads back to where it was open
 - **Marks** are optional, entered part by part in both modes as one joined bar of numbers (solid, a light line between
   the marks) filled from the left up to the mark (Full marks in one go), coloured by the mark. With marks, the results
   start with where marks were lost and offer similar questions; the results list each question's unit.
-- The course's sheets open in a side panel the page moves over for. A set is shared as a link (three characters a
-  question) with a QR code. The practice record (each question's last try) is kept in the browser, each course its
-  own.
+- The course's sheets open in a side panel the page moves over for, each page with most of its margin cut away (to
+  what is printed, a sheet's pages at one size; `build.py` finds it, 2026-10-17). A set is shared as a link (three
+  characters a question) with a QR code. The practice record (each question's last try) is kept in the browser, each
+  course its own.
 
 ## The paper builder (`builder.js`, `booklet.js`, `builder.css`)
 
@@ -102,7 +108,7 @@ marking scheme, export and sharing.
   outlines its question; a preview of the question beside a row pointed at; a ⋯ menu over the marks on hover (on
   touch, on the picked row): choose parts, start on a new page, open, edit a copy, remove with Undo; Add on the
   Contents title (in the floating tools below 1024 px); the ⋯ on the title arranges by topic, year or marks, shuffles
-  or removes all. The marks breakdown (by unit and topic, kind, grade aimed at) as a bar and a list.
+  or removes all. The marks breakdown (by unit and topic, kind, routine or non-routine) as a bar and a list.
 - **Working on the pages**: pointing anywhere at a question (margins too) outlines it dashed and shows a bar of its
   tools just above it, icons with words (Q and its number, choose parts, start on a new page, open, edit a copy,
   remove); clicking picks it. The space under a part shows dashed (in the builder only) and, pointed at or tapped, a
@@ -112,10 +118,13 @@ marking scheme, export and sharing.
   from its answer space; a question that fits on a page is never split (when it no longer fits in what is left, it
   moves whole to the next page); a longer one breaks between parts; a space grows only to the foot of its page (more
   needs the question on a new page, which the full page offers).
-- **The layout settings**, one list with no starting points: time allowed (from the marks at the exam's pace,
-  changeable), booklets ("2 separate papers" or "One paper"), answer space (changing it, or choosing the exam's
-  again, with spaces changed by hand asks first; keeping them changes nothing), pages (covers, each of the course's
-  sheets), blank pages to whole folded sheets, extra answer pages, numbering, relabelling parts, showing sources.
+- **The layout settings**, one list with no starting points, compact so it fits beside the pages without scrolling on
+  most screens (2026-10-17: a setting with one control is a row, its name and the control at the right): time allowed
+  (from the marks at the exam's pace, changeable), booklets (two or one), answer space (as in the exam or none;
+  changing it, or choosing the exam's again, with spaces changed by hand asks first; keeping them changes nothing);
+  then Pages: covers (Edit beside them opens the cover editor), each of the course's sheets, blank pages for booklet
+  printing (each booklet made up to a multiple of 4 pages), extra answer pages; then Questions: numbering, relabelling
+  parts, showing sources.
 - **Adding questions and choosing parts**: Add questions goes to Browse, with a bar at its top back to the paper; a
   new question goes at the end of its section. Parts are chosen in a window (a list): a part left out is not drawn;
   the parts left are relabelled when Relabel parts is on; a kept part that uses one left out gets its result stated
@@ -171,7 +180,7 @@ page's number. Their general marking principles are not reproduced.
   corner marks), a small step at a time and only as far as it must: its spacing (three steps), then its type (11 pt to
   9.5, three steps), then its boxes' height.
 - **Opening the editor**: a cover in the booklets lights up on hover with a pencil in its centre (always shown on
-  touch screens; Enter opens it from the keyboard); clicking it (or Edit the covers under Pages) opens one window with
+  touch screens; Enter opens it from the keyboard); clicking it (or Edit beside Covers under Pages) opens one window with
   both covers. Nothing in it scrolls on laptops, landscape tablets and desktops (portrait tablets may); it fills the
   screen, its head holds the title, a hint, Reset to Exam and Done (no foot, no captions; a cover too full says so in
   red over its foot), and the covers fill the space beside the list at whatever size that is (larger than printed on

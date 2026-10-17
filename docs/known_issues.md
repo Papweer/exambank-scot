@@ -4,14 +4,22 @@ Problems found and left for later, so they are not forgotten. Remove an entry wh
 
 ## Classification data (courses/higher-physics/)
 
-- **43 split sub-part annotations were never reviewed.** The (A)-(D) split generator (removed with the conversion)
-  wrote annotations flagged `"review": "split"`, still in 15 papers (`grep '"review": "split"' parts_meta/*.json`).
-  The one checked so far (modern 2015 P2 Q1) had lost the dependencies its unsplit parts carried and had the wrong
-  kind and relationships for one part (fixed 2026-10-12). Each needs checking against its paper and scheme: marks,
-  topic, kind, relationships, `depends_on` and `given`.
+- **The marks of 43 split sub-parts were never checked.** The (A)-(D) split generator (removed with the conversion)
+  gave 43 sub-parts in 15 papers their marks, flagged `"review": "split"` in the old `parts_meta/` (`git show
+  ad49f77a:courses/higher-physics/parts_meta/<paper>.json`); `classification/<paper>.json` carries those marks on.
+  Their labels are the model pass's, made from each sub-part's marking instructions (2026-10-17). Each sub-part's
+  marks need checking against its scheme (the converter does not read the printed marks: its marks slots are filled
+  from the classification).
 
 ## Converter
 
+- **A space after an fi or fl ligature in the Imprint papers (16 words, 9 questions).** "fl ash", "fi nd", "modifi ed",
+  "specifi c" in old Higher 2012–2015 and revised Higher 2012 (found 2026-10-17 in the search text; scheme sides not
+  counted). MuPDF reports the ligature as "f" at the ligature's full width and a zero-width "l" or "i" at its end, the
+  next letter starting there: nothing is printed between them. Most such words come out whole ("fixed", old 2012 P1
+  Q5; "flight", revised 2012 P1 Q6), so
+  something about these lines (re-setting, the chunking's gaps) reads a word space after the ligature. A fix: a
+  zero-width glyph at the end of the glyph before it joins that glyph's word.
 - **Long arrows with a label over them read as a short arrow (4 formulas).** Symbol draws a long arrow as shaft
   pieces ("⎯", or "¾" in a font not named Symbol: read as "⎯" since 2026-10-14) up to a head, with the decay's α or β
   set over it at full size; the label is a formula of its own on the line above and the shaft pieces are dropped, so

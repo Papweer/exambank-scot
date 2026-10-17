@@ -34,11 +34,10 @@ const BASE = {
   units: {},                                               // a unit's short name (else the taxonomy's)
   kinds: {},                                               // a question kind's name (else KIND_NAMES)
   // the command words a question asks with (the SQA's in the sciences), those asking for the same thing as one: [id,
-  // what Browse calls them, what finds them in a question's words]
-  commands: [["calculate", "Calculate or determine", /\b(Calculate|Determine|Estimate)\b/], ["state", "State, name or identify", /\b(State|Name|Identify|Give)\b/],
-             ["explain", "Explain or justify", /\b(Explain|Justify)\b/], ["show", "Show that", /\bShow (that|by)\b/], ["describe", "Describe", /\bDescribe\b/],
-             ["suggest", "Suggest or predict", /\b(Suggest|Predict)\b/], ["draw", "Sketch or draw", /\b(Sketch|Draw|Plot)\b|\bComplete the (diagram|sketch|graph)|\bAdd a line|\bMark on\b/],
-             ["compare", "Compare", /\bCompare\b/]],
+  // what Browse calls them]; which ones each part asks with is the index's `commands` (tools/export_site.py)
+  commands: [["calculate", "Calculate or determine"], ["state", "State, name or identify"], ["explain", "Explain or justify"],
+             ["show", "Show that"], ["describe", "Describe"], ["suggest", "Suggest or predict"], ["draw", "Sketch or draw"],
+             ["compare", "Compare"]],
   exam: { mcq: { marks: 25, minutes: 45 }, written: { marks: 130, minutes: 135 } },   // a full exam: Section 1, Section 2
   // Section 1's instructions show how to answer, change and change back an answer, on a sample question
   sample: { q: "The energy unit measured by the electricity meter in your home is the", options: ["ampere", "kilowatt-hour", "watt", "coulomb", "volt."],

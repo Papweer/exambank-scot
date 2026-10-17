@@ -77,7 +77,7 @@ function bdFit() {
   const natural = BD.view === "spread" ? 2 * PAGE.w + 18 : PAGE.w, cs = getComputedStyle(scroll);
   const room = scroll.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
   BD.z = BD.zoom == null ? Math.max(0.2, Math.min(PRINT, (room - 8) / natural)) : BD.zoom * PRINT;
-  for (const s of $$(".bd-sheets")) s.style.zoom = BD.z;
+  for (const [s, w, h] of $$(".bd-sheets").map(s => [s, s.offsetWidth, s.offsetHeight])) scaleBox(s, BD.z, w, h);
   for (const v of $$(".bd-zoomval")) v.textContent = `${Math.round(BD.z / PRINT * 100)}%`;
   bdPlaceTools();
 }
@@ -173,39 +173,39 @@ function bdRowPreview(row) {
     box.dataset.id = key;
     box.innerHTML = "";
     let s = bdPreviews.get(key);
-    if (!s) { s = sheet(drawQuestion(C.q[id], { marks: false }), { pad: 14 }); s.firstChild.style.zoom = 0.6; bdPreviews.set(key, s); }
+    if (!s) { s = sheet(drawQuestion(C.q[id], { marks: false }), { pad: 14 }); scaleBox(s.firstChild, 0.6, s._fit.w, s._fit.h); bdPreviews.set(key, s); }
     box.appendChild(s);
   }
   const r = row.getBoundingClientRect(), side = row.closest(".bd-side").getBoundingClientRect();
   Object.assign(box.style, { left: `${side.right + 12}px`, top: `${Math.max(8, Math.min(r.top - 12, innerHeight - box.offsetHeight - 8))}px` });
 }
 
-// ---------- the marks breakdown: by unit and topic (each part's own), by kind, by the grade aimed at ----------
+// ---------- the marks breakdown: by unit and topic, by kind, routine or non-routine (each part's own) ----------
 function bdTally() {
-  const units = {}, kinds = {}, grades = { c: 0, a: 0 };
+  const units = {}, kinds = {}, demand = { routine: 0, non: 0 };
   let total = 0;
   for (const id of paperItems().all) {
     const e = C.byId[id], leaves = bdLeaves(id).filter(p => bdKeeps(id, p.label));
-    for (const p of leaves.length ? leaves : [{ marks: e.marks, topic: e.topics[0], kind: e.kind }]) {
+    for (const p of leaves.length ? leaves : [{ marks: e.marks, topic: e.topics[0], kind: e.kind, routine: e.routine }]) {
       const t = p.topic || e.topics[0], u = unitOfTopic(t), k = p.kind || e.kind;
       (units[u] ||= { marks: 0, topics: {} }).marks += p.marks;
       units[u].topics[t] = (units[u].topics[t] || 0) + p.marks;
       kinds[k] = (kinds[k] || 0) + p.marks;
+      demand[demandOf(p)] += p.marks;
       total += p.marks;
     }
-    grades[gradeOf(e)] += bdMarks(id);
   }
-  return { units, kinds, grades, total };
+  return { units, kinds, demand, total };
 }
 function bdBalance() {
-  const { units, kinds, grades, total } = bdTally(), order = C.units.map(u => u.id).filter(u => units[u]);
+  const { units, kinds, demand, total } = bdTally(), order = C.units.map(u => u.id).filter(u => units[u]);
   const row = (l, n, cls = "bd-brow") => `<div class="${cls}"><span>${l}</span><b>${n}</b><small>${Math.round(100 * n / total)}%</small></div>`;
   return `<div class="bd-balbar" role="img" aria-label="Marks by unit">${order.map(u => `<i data-unit="${u}" style="flex:${units[u].marks}" title="${esc(C.unit[u]?.name || u)}: ${units[u].marks} marks"></i>`).join("")}</div>
     <div class="bd-bgroup">${order.map(u => `<details class="bd-bunit" data-unit="${u}"><summary>${row(`<i class="dot"></i>${esc(unitShort(u))}`, units[u].marks)}</summary>
       ${Object.entries(units[u].topics).sort((a, b) => b[1] - a[1]).map(([t, n]) => row(esc(shortTopic(t)), n, "bd-brow sub")).join("")}</details>`).join("")}</div>
     <h3 class="fgroup-title">Kind</h3><div class="bd-bgroup">${Object.entries(kinds).sort((a, b) => b[1] - a[1]).map(([k, n]) => row(esc(kindName(k)), n)).join("")}</div>
-    <h3 class="fgroup-title">Aimed at ${sampleBadge}</h3>
-    <div class="bd-bgroup">${row("Grade C", grades.c)}${row("Grade A", grades.a)}</div>`;
+    <h3 class="fgroup-title">Routine or non-routine</h3>
+    <div class="bd-bgroup">${row("Routine", demand.routine)}${row("Non-routine", demand.non)}</div>`;
 }
 
 // ---------- adding questions: Browse, with a bar at its top back to the paper ----------
@@ -225,23 +225,28 @@ function bdApply(changes, resetSpaces = false) {
                   [["Keep them", "", bdRedraw], ["Reset", "primary", apply]]);   // (Keep: the controls back as they were)
   apply();
 }
-const bdSeg = (k, items) => `<div class="tabs choice full" role="radiogroup">${items.map(([v, l]) =>
-  `<button role="radio" data-act="bd-set" data-k="${k}" data-v="${v}" aria-checked="${String(BD.L[k]) === v}" aria-selected="${String(BD.L[k]) === v}">${l}</button>`).join("")}</div>`;
+const bdSeg = (k, items) => `<div class="tabs choice" role="radiogroup">${items.map(([v, l, title]) =>
+  `<button role="radio" data-act="bd-set" data-k="${k}" data-v="${v}" aria-checked="${String(BD.L[k]) === v}" aria-selected="${String(BD.L[k]) === v}"${title ? ` title="${title}"` : ""}>${l}</button>`).join("")}</div>`;
 const bdSwitch = (attrs, on, l) => `<label class="switch"><input type="checkbox" ${attrs} ${on ? "checked" : ""}><span class="track"><i></i></span><span>${l}</span></label>`;
 const bdStepper = (act, shown, step, [less, lessOk], [more, moreOk]) => `<span class="stepper">${iconbtn("minus", less, `data-act="${act}" data-d="-${step}" ${lessOk ? "" : "disabled"}`)}<output>${shown}</output>${iconbtn("plus", more, `data-act="${act}" data-d="${step}" ${moreOk ? "" : "disabled"}`)}</span>`;
+// compact, to fit beside the pages without scrolling: a setting with one control is a row (its name, the control at the
+// right), the switches in two groups (Pages, Questions)
 function bdLayout() {
-  const L = BD.L, hand = BD.space.size, field = (title, body) => `<div class="bd-field"><h3 class="fgroup-title">${title}</h3>${body}</div>`;
-  const time = bdTime();
+  const L = BD.L, hand = BD.space.size, time = bdTime();
+  const row = (name, control, note = "") => `<div class="bd-setrow"><span>${name}</span>${control}</div>${note ? `<div class="bd-setnote">${note}</div>` : ""}`;
+  const group = (title, body) => `<div class="bd-group">${title ? `<h3 class="fgroup-title">${title}</h3>` : ""}${body}</div>`;
   return `<div class="bd-lay">
-    ${field("Time allowed", `<div class="bd-setrow"><span>${L.time == null ? "From the marks" : `Set by hand · <button class="bd-link" data-act="bd-time" data-d="0" title="From the marks, at the exam's pace">Use the marks</button>`}</span>${bdStepper("bd-time", minutes(time * 60), 5, ["5 minutes less", time > 5], ["5 minutes more", true])}</div>`)}
-    ${field("Booklets", bdSeg("booklets", [["true", "2 separate papers"], ["false", "One paper"]]))}
-    ${field("Answer space", `${bdSeg("space", [["true", "As in the exam"], ["false", "None"]])}
-      ${L.space && hand ? `<div class="bd-setnote">${plural(hand, "part")} changed by hand · <button class="bd-link" data-act="bd-spaceall">Reset</button></div>` : ""}`)}
-    ${field("Pages", `${bdSwitch('data-bd-set="cover"', L.cover, "Covers")}${cvEditLink()}${C.sheets.map(s => bdSwitch(`data-bd-sheet="${s.id}"`, sheetOn(s.id), esc(s.title))).join("")}`)}
-    ${field("Blank pages", bdSwitch('data-bd-set="pad"', L.pad, "Fill each booklet to whole folded sheets"))}
-    ${field("Extra answer pages", `<div class="bd-setrow"><span>At the end</span>${bdStepper("bd-extra", L.extra, 1, ["Fewer", L.extra > 0], ["More", L.extra < 6])}</div>`)}
-    ${field("Numbering", bdSeg("numbering", [["sections", "Per section"], ["throughout", "Throughout"]]))}
-    ${field("Questions", `${bdSwitch('data-bd-set="relabel"', L.relabel, "Relabel parts")}${bdSwitch('data-bd-set="source"', L.source, "Show where each question is from")}`)}</div>`;
+    ${group("", `${row("Time allowed", bdStepper("bd-time", minutes(time * 60), 5, ["5 minutes less", time > 5], ["5 minutes more", true]),
+                      L.time == null ? "" : `Set by hand · <button class="bd-link" data-act="bd-time" data-d="0" title="From the marks, at the exam's pace">Use the marks</button>`)}
+      ${row("Booklets", bdSeg("booklets", [["true", "Two", "A question paper, and a question and answer booklet"], ["false", "One", "One question and answer booklet"]]))}
+      ${row("Answer space", bdSeg("space", [["true", "As in the exam"], ["false", "None"]]),
+            L.space && hand ? `${plural(hand, "part")} changed by hand · <button class="bd-link" data-act="bd-spaceall">Reset</button>` : "")}`)}
+    ${group("Pages", `<div class="bd-setrow">${bdSwitch('data-bd-set="cover"', L.cover, "Covers")}${cvEditLink()}</div>
+      ${C.sheets.map(s => bdSwitch(`data-bd-sheet="${s.id}"`, sheetOn(s.id), esc(s.title))).join("")}
+      ${bdSwitch('data-bd-set="pad"', L.pad, `Blank pages for booklet printing<small class="bd-setsub">Up to a multiple of 4 pages</small>`)}
+      ${row("Extra answer pages", bdStepper("bd-extra", L.extra, 1, ["Fewer", L.extra > 0], ["More", L.extra < 6]))}`)}
+    ${group("Questions", `${row("Numbering", bdSeg("numbering", [["sections", "Per section"], ["throughout", "Throughout"]]))}
+      ${bdSwitch('data-bd-set="relabel"', L.relabel, "Relabel parts")}${bdSwitch('data-bd-set="source"', L.source, "Show where each question is from")}`)}</div>`;
 }
 
 // ---------- keeping the paper: saved when you choose (Save, Ctrl+S; the panel says when changes are not saved), the

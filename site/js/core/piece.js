@@ -1,6 +1,6 @@
 // A piece drawn from its objects: every run absolutely placed at the layout model's position (layout.js), so the
 // browser never wraps or shapes across runs and the converter can predict every line. 1 CSS px = 1 pt; scale the
-// container (or the device pixel ratio) to zoom.
+// container by a transform to zoom (never CSS zoom: WebKit holds zoomed text at its minimum size, 9 px).
 //   renderPiece(piece, style, opts) -> HTMLElement   (opts.fill: draw slots with their `_fill` text; development)
 // Draws text, formulas (from the maths cache, maths.js), tables, groups (figures, options), drawings and slots.
 import { getMetrics, face } from "./fontmetrics.js";

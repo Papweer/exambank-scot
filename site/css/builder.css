@@ -1,12 +1,13 @@
 /* The paper builder (builder.js) and its pages (booklet.js). Its classes start bd- (never the renderer's names). The
-   pages are drawn in pt (1 px = 1 pt) and zoomed as a whole (bdFit); the tools over them are at the screen's size. */
+   pages are drawn in pt (1 px = 1 pt) and scaled as a whole (bdFit); the tools over them are at the screen's size. */
 .bd { --bd-side: 250px; --bd-lay: 290px; }
 .bd-panel .panel-title .count { font-weight: 500; }
 
 /* ---------- the columns: the contents at the left, the pages, the layout settings at the right ---------- */
 .bd-body { display: grid; grid-template-columns: var(--bd-side) minmax(0, 1fr) var(--bd-lay); gap: var(--gap-lg); align-items: start; }
 .bd-side { position: sticky; top: calc(var(--sticky-top) + var(--gap)); display: flex; flex-direction: column; gap: var(--gap); min-width: 0;
-           max-height: calc(100vh - var(--sticky-top) - 2 * var(--gap)); overflow-y: auto; scrollbar-width: thin; }
+           max-height: calc(100vh - var(--sticky-top) - 2 * var(--gap)); overflow-y: auto; overscroll-behavior-y: none; scrollbar-width: thin;
+           margin-right: -10px; padding-right: 10px; }      /* (its scrollbar in the gap beside the panels, never over them) */
 .bd-side > .panel { flex: none; }
 .btn.bd-laybtn, .btn.bd-sidebtn, .bd-x { display: none; }
 .btn.bd-laybtn[aria-pressed="true"] { background: var(--surface1); }
@@ -62,11 +63,15 @@ body.bd-dragging, body.bd-dragging * { cursor: grabbing !important; }
 .bd .fgroup-title .tag { margin-left: 4px; font-weight: 500; }
 
 /* ---------- the layout settings ---------- */
-.bd-lay { display: flex; flex-direction: column; gap: 14px; }
+.bd-lay { display: flex; flex-direction: column; gap: 12px; }
+.bd-group { display: flex; flex-direction: column; gap: 4px; }
+.bd-group .fgroup-title { margin: 0; }
+.bd-setrow { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 6px; min-height: var(--ctl-sm); }   /* (the control under its name where both don't fit) */
+.bd-setrow .tabs.choice button { padding-inline: 6px; }   /* (narrow enough for its row beside a scrollbar) */
+.bd-setnote { margin-top: -2px; color: var(--subtext0); font-size: .88em; }
+.bd-setsub { display: block; color: var(--subtext0); font-size: .88em; line-height: 1.3; }
 .bd-field { display: flex; flex-direction: column; align-items: stretch; gap: 4px; }
 .bd-field .fgroup-title { margin: 0 0 2px; }
-.bd-setrow { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: var(--ctl-sm); }
-.bd-setnote { color: var(--subtext0); font-size: .88em; }
 .bd-link { padding: 0; border: 0; background: none; color: var(--text); font: inherit; font-weight: 500; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
 
 /* ---------- the pages ---------- */
@@ -197,7 +202,10 @@ body.bd-resizing :is(.bd-hov, .bd-pick, .bd-qtools) { visibility: hidden; }     
   .bd .bd-body, .bd.lay-open .bd-body { grid-template-columns: minmax(0, 1fr); }
   .bd .btn.bd-sidebtn { display: inline-flex; }
   .bd-side { position: fixed; top: calc(var(--sticky-top) + 8px); bottom: calc(8px + var(--bottom-h, 0px)); z-index: 41; width: min(330px, calc(100% - 16px)); max-height: none;
-             border-radius: var(--r-panel); background: var(--mantle); box-shadow: 0 0 0 1px var(--surface1), var(--shadow-pop); }
+             border-radius: var(--r-panel); background: var(--mantle); box-shadow: 0 0 0 1px var(--surface1), var(--shadow-pop);
+             margin-right: 0; padding-right: 0; border-block: var(--r-panel) solid transparent; }   /* (as .panel.scrolls) */
+  .bd-side > .panel:first-child > :first-child { min-height: var(--ctl-sm); padding-top: 0; }
+  .bd-side > .panel:last-child > .panel-body { padding-bottom: 0; }
   .bd-left { left: 8px; display: none; }
   .bd.side-open .bd-left { display: flex; }
   .bd-right { right: 8px; }
@@ -213,7 +221,7 @@ body.bd-resizing :is(.bd-hov, .bd-pick, .bd-qtools) { visibility: hidden; }     
 
 /* ---------- choosing parts, in a window ---------- */
 .bd-pwin { width: min(560px, 100%); }
-.bd-plist { display: flex; flex-direction: column; gap: 2px; max-height: 60vh; overflow-y: auto; }
+.bd-plist { display: flex; flex-direction: column; gap: 2px; max-height: 60vh; overflow-y: auto; overscroll-behavior-y: none; }
 .bd-prow { padding: 6px 4px; border-radius: 6px; }
 .bd-prow:hover { background: var(--hover-row, var(--surface0)); }
 .bd-prow .check-label b { font-weight: 600; }

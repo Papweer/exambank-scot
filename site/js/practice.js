@@ -56,17 +56,17 @@ const prMatch = () => PR.src ? PR.src.match || null : PR.f.topics.size ? { topic
 const shownMarks = (e, match) => { const ps = shownParts(e, match); return ps ? e.parts.filter(p => p.marks != null && ps.includes(p.label)).reduce((s, p) => s + p.marks, 0) : e.marks; };
 function matchText(m) {
   const bits = [m.topics?.length && m.topics.map(shortTopic).join(", "), m.kinds?.length && m.kinds.map(k => kindName(k).toLowerCase()).join(", "),
-                m.rels?.length && `using ${m.rels.map(relText).join(", ")}`].filter(Boolean);
+                m.rels?.length && `using ${m.rels.map(relText).join(", ")}`, m.demand?.length && m.demand.map(d => DEMAND_NAMES[d].toLowerCase()).join(" or "),
+                m.hard?.length && m.hard.map(h => h === "yes" ? "challenging" : "not challenging").join(" or ")].filter(Boolean);
   return bits.join("; ");
 }
-// The parts a question shows: those matching the filters (their topic, kind and relationships), with the parts they
-// build on and their lead-ins (null: all of it). A question matched by its overall classification alone shows whole.
+// The parts a question shows: those matching the filters (their topic, kind, relationships, routine or not,
+// challenging or not: partFits, browse.js), with the parts they build on and their lead-ins (null: all of it). A
+// question matched by its overall classification alone shows whole.
 function shownParts(e, match) {
-  const { topics, kinds, rels } = match || {};
-  if (!topics?.length && !kinds?.length && !rels?.length) return null;
+  if (!match || !Object.values(match).some(v => v?.length)) return null;
   const leaves = e.parts.filter(p => p.marks != null), byLabel = Object.fromEntries(e.parts.map(p => [p.label, p]));
-  const fits = p => (!topics?.length || topics.includes(p.topic)) && (!kinds?.length || kinds.includes(p.kind)) && (!rels?.length || p.formulas.some(f => rels.includes(f)));
-  const keep = new Set(leaves.filter(fits).map(p => p.label));
+  const keep = new Set(leaves.filter(p => partFits(p, match)).map(p => p.label));
   if (!keep.size || keep.size === leaves.length) return null;
   for (let grew = true; grew;) {
     grew = false;
@@ -274,16 +274,16 @@ function modeHtml() {
 // ---------- one at a time ----------
 function renderOne(main) {
   const R = PR.run, it = R.items[R.i], e = C.byId[it.id], last = R.i === R.items.length - 1;
-  main.innerHTML = `${pagehead("Practice", `${esc(R.name)} · question ${R.i + 1} of ${R.items.length}`,
+  main.innerHTML = `<div class="pr-onepage">${pagehead("Practice", `${esc(R.name)} · question ${R.i + 1} of ${R.items.length}`,
       `${sheetBtns()}${btn("Share", "share", { kind: "ghost", attrs: 'data-act="pr-share"' })}${btn("End", "x", { attrs: 'data-act="pr-end"' })}`)}
     <div class="pr-runbar pr-onebar">${btn("Previous", "left", { attrs: `data-act="pr-go" data-i="${R.i - 1}" ${R.i ? "" : "disabled"}` })}
       <div id="pr-progress">${progressHtml()}</div>
       ${last ? btn("Finish", "check", { kind: "primary", attrs: 'data-act="pr-end"' }) : `<button class="btn primary" data-act="pr-go" data-i="${R.i + 1}" title="Next question (→)"><span class="lbl">Next</span>${icon("right")}</button>`}</div>
     <div class="pr-one${schemeShown() ? " wide" : ""}">
-      <section class="pr-q"><div class="pr-qhead"><b>${esc(longLabel(e))}</b><span class="dim">${plural(itemMarks(it), "mark")}</span></div>
-        <div class="desk pr-desk" data-draw="q" data-i="${R.i}"></div></section>
+      <section class="panel pr-spanel"><div class="panel-head"><h2 class="panel-title">${esc(longLabel(e))}</h2><span class="dim">${plural(itemMarks(it), "mark")}</span></div>
+        <div class="pr-scroll"><div class="desk pr-desk" data-draw="q" data-i="${R.i}"></div></div></section>
       <div class="pr-answer" id="pr-answer">${answerHtml()}</div>
-    </div>`;
+    </div></div>`;
   drawDesks(main);
   for (const x of [R.items[R.i + 1], R.items[R.i - 1]]) if (x) need([x.id]).catch(() => {});   // (the next question ready before it is asked for)
 }
@@ -320,8 +320,8 @@ function answerHtml() {                                    // the answer column'
       ${chosen ? `<div class="result" data-ok="${chosen === e.answer}">${icon(chosen === e.answer ? "check" : "x")}<span><b>${chosen === e.answer ? "Correct: 1 mark." : "Not quite: 0 marks."}</b> The answer is ${e.answer}.</span></div>` : ""}</div>`);
   }
   if (!R.done[id]) return box("Marking scheme", `<div class="panel-body">${btn("Show the marking scheme", "eye", { kind: "primary", attrs: 'data-act="pr-reveal"' })}</div>`);
-  return box("Marking scheme", `<div class="pr-ms-scroll"><div class="desk pr-desk pr-msdesk" data-draw="ms" data-i="${R.i}"></div></div>`, "pr-ms-panel")   // (the scheme scrolls on its own;
-    + box(`Your marks <span class="dim">(optional)</span>`, `<div class="panel-body">${partsMarkHtml(R.i)}</div>`, "pr-marks-panel",   // the marks stay in view under it)
+  return box("Marking scheme", `<div class="pr-scroll"><div class="desk pr-desk pr-msdesk" data-draw="ms" data-i="${R.i}"></div></div>`, "pr-spanel")   // (the scheme scrolls on its own;
+    + box(`Your marks <span class="dim">(optional)</span>`, `<div class="panel-body">${partsMarkHtml(R.i)}</div>`, "pr-marks-panel scrolls",   // the marks stay in view under it)
           btn("Full marks", "check", { kind: "ghost", sm: true, attrs: `data-act="pr-full" data-i="${R.i}"` }));
 }
 // A part's optional mark: one joined bar of numbers from 0 (pressed again, cleared), filled from the left up to your
@@ -506,6 +506,9 @@ function similarTo(topics) {                               // questions on these
 }
 
 // ---------- the sheets beside the questions ----------
+// a page with most of its margin cut away (its crop, from build.py): the image moved and scaled inside a box of the crop's shape
+const sheetPage = s => ({ src, crop: [x0, y0, x1, y1], aspect }, k) => `<div class="pr-sheetpage" style="aspect-ratio: ${aspect}">
+  <img src="${src}" alt="${esc(s.title)}, page ${k + 1}" loading="lazy" style="width: ${100 / (x1 - x0)}%; left: ${-100 * x0 / (x1 - x0)}%; top: ${-100 * y0 / (y1 - y0)}%"></div>`;
 function renderSheets() {
   let box = $("#pr-sheets");
   const s = PR.sheet && state.page === "practice" ? sheetOf(PR.sheet) : null;
@@ -514,7 +517,7 @@ function renderSheets() {
   document.body.classList.add("pr-sheets-open");             // (the page moves over for it, where there is room)
   box.innerHTML = `<div class="pr-sheets" role="complementary" aria-label="${esc(s.title)}">
       <div class="pr-sheets-head">${tabs(C.sheets.map(x => [x.id, esc(x.title)]), PR.sheet, "pr-sheet-tab")}${iconbtn("x", "Close", 'data-act="pr-sheet-close"')}</div>
-      <div class="pr-sheets-body">${s.pages.map((src, k) => `<img src="${src}" alt="${esc(s.title)}, page ${k + 1}" loading="lazy">`).join("")}</div></div>`;
+      <div class="pr-sheets-body">${s.pages.map(sheetPage(s)).join("")}</div></div>`;
 }
 function setSheet(id) {
   PR.sheet = id;
@@ -522,18 +525,21 @@ function setSheet(id) {
   for (const b of $$("[data-act=pr-sheet]")) b.setAttribute("aria-pressed", String(PR.sheet === b.dataset.v));
 }
 
-// ---------- sharing: the questions as share codes (app.js), what the parts match as a character per topic, kind and
-// relationship (their places in the taxonomy), the mode as one letter; the address names the course (app.js) ----------
-const matchKeys = () => ({ topics: Object.keys(C.tax.topics), kinds: C.tax.kinds || [], rels: [...new Set(Object.values(C.tax.formulas || {}).flat())] });
+// ---------- sharing: the questions as share codes (app.js), what the parts match as a character per topic, kind,
+// relationship, routine or not and challenging or not (their places in the taxonomy), the mode as one letter; the
+// address names the course (app.js) ----------
+const MATCH_KEYS = ["topics", "kinds", "rels", "demand", "hard"];
+const matchKeys = () => ({ topics: Object.keys(C.tax.topics), kinds: C.tax.kinds || [], rels: [...new Set(Object.values(C.tax.formulas || {}).flat())],
+                           demand: Object.keys(DEMAND_NAMES), hard: ["yes", "no"] });
 function shareLink(ids, match, mode) {
-  const keys = matchKeys(), m = match ? ["topics", "kinds", "rels"].map(k => (match[k] || []).map(v => B64[keys[k].indexOf(v)] || "").join("")).join(".") : "";
+  const keys = matchKeys(), m = match ? MATCH_KEYS.map(k => (match[k] || []).map(v => B64[keys[k].indexOf(v)] || "").join("")).join(".") : "";
   return `${location.href.split("#")[0]}#practice.s-${packIds(ids)}!${m}!${mode === "paper" ? "p" : "1"}`;
 }
 function openLink(arg) {                                   // a shared set: its questions in the setup, its mode chosen
   const [codes = "", m = "", mode = "1"] = arg.split("!"), keys = matchKeys();
   const list = unpackIds(codes).filter(id => C.byId[id]);
   if (!list.length) return toast("This link has no questions we know");
-  const parts = m.split("."), match = Object.fromEntries(["topics", "kinds", "rels"].map((k, j) => [k, [...(parts[j] || "")].map(c => keys[k][B64.indexOf(c)]).filter(Boolean)]).filter(([, v]) => v.length));
+  const parts = m.split("."), match = Object.fromEntries(MATCH_KEYS.map((k, j) => [k, [...(parts[j] || "")].map(c => keys[k][B64.indexOf(c)]).filter(Boolean)]).filter(([, v]) => v.length));
   PR.mode = mode === "p" ? "paper" : "one";
   practiseFrom({ from: "link", ids: list, name: "A set shared with you", match: Object.keys(match).length ? match : null });
 }

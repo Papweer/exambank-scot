@@ -142,9 +142,9 @@ function cpBody(lv) {
   const sub = ([g, ss]) => `<div class="cp-sub"><h4 class="cp-sub-h">${esc(g)}</h4><div class="cp-pills">${ss.map(s => cpPill(s, lv)).join("")}</div></div>`;
   return cpStarred(lv) + `<div class="cp-boxes">${tree.map(([area, groups]) => `<section class="cp-box"><h3 class="cp-box-h">${esc(area)}</h3>${groups.map(sub).join("")}</section>`).join("")}</div>`;
 }
-function cpStarred(lv) {                                   // starred courses first, at any level; Choose courses turns the pills into star toggles
+function cpStarred(lv) {                                   // starred courses first, at any level; Choose starred turns the pills into star toggles
   const cs = [...state.starred].map(k => k.split("|"));
-  return `<div class="cp-short"><div class="cp-short-head"><h4 class="cp-sub-h">Starred</h4>${btn(state.cpStarEdit ? "Done" : "Choose courses", state.cpStarEdit ? "check" : "star", { kind: "ghost", sm: true, attrs: 'data-act="cp-star-edit"' })}</div>
+  return `<div class="cp-short"><div class="cp-short-head"><h4 class="cp-sub-h">Starred</h4>${btn(state.cpStarEdit ? "Done" : "Choose starred", state.cpStarEdit ? "check" : "star", { kind: "ghost", sm: true, attrs: 'data-act="cp-star-edit"' })}</div>
     ${state.cpStarEdit ? `<p class="hint">Tap subjects below to star or unstar them at ${esc(levelOf(lv)[1])}; change the level above for others.</p>`
       : cs.length ? `<div class="cp-pills">${cs.map(([l, s]) => cpPill(s, l, true)).join("")}</div>` : `<p class="hint">Star the courses you teach or take to keep them here.</p>`}</div>`;
 }

@@ -3,7 +3,7 @@
 // beside it, a rule, the paper's title (where the SQA prints its code) and the subject with the booklet's name, the
 // date and time, a rule; then the question paper's directions, or the answer booklet's FOR OFFICIAL USE and Mark boxes,
 // the details a candidate fills in, the total marks, each section and the instructions, with the paper's own page
-// numbers. Clicking a cover (or Edit the covers under Pages) opens the cover editor: a window with both covers, whose
+// numbers. Clicking a cover (or Edit beside Covers under Pages) opens the cover editor: a window with both covers, whose
 // words are changed where they are printed (the title, the line beside the level, the date, the time, a booklet's
 // name), with a list in tabs beside them (Details, then each cover) to add or take away the details to fill in (name,
 // date of birth, candidate number and the rest, or a custom one; a detail's × on the cover takes it away too), to leave
@@ -151,7 +151,7 @@ function cvRefresh(keep) {                                 // (the covers drawn 
 
 // ---------- the cover editor: both covers, and the list of what is on them in tabs ----------
 const cvBooks = () => (bdTwo() ? bdFormat().two : bdFormat().one).map(d => d.key);
-const cvEditLink = () => BD.L.cover && paperItems().all.length ? `<button class="bd-link cv-editlink" data-act="cv-open">Edit the covers</button>` : "";
+const cvEditLink = () => BD.L.cover && paperItems().all.length ? `<button class="bd-link cv-editlink" data-act="cv-open" title="Edit the covers">Edit</button>` : "";
 const cvCheck = (act, v, on, l) => `<label class="check"><input type="checkbox" data-act="${act}" data-v="${esc(v)}" ${on ? "checked" : ""}><span class="box">${icon("check")}</span><span class="check-label">${l}</span></label>`;
 function cvSections() {                                    // (the list's tabs: the details, then each cover's paragraphs)
   const books = cvBooks(), out = [];
@@ -233,7 +233,7 @@ function cvSize() {
   if (!box) return;
   const n = cvBooks().length, cs = getComputedStyle(box), padX = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight), padY = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
   const z = Math.max(.25, Math.min((box.clientWidth - padX - (n - 1) * 18) / (n * PAGE.w), (box.clientHeight - padY) / PAGE.h));
-  for (const p of $$(".cv-ppage", box)) { p.style.zoom = z; p.style.setProperty("--cv-unz", (1 / z).toFixed(3)); }   // (--cv-unz: the editor's marks on a cover at screen size)
+  for (const p of $$(".cv-ppage", box)) { scaleBox(p, z, PAGE.w, PAGE.h); p.style.setProperty("--cv-unz", (1 / z).toFixed(3)); }   // (--cv-unz: the editor's marks on a cover at screen size)
 }
 let cvSizer = null;                                        // (watches the covers' space while the window is open)
 function cvClose() {                                       // (the teacher's own paragraphs left empty go)
@@ -265,7 +265,7 @@ function cvTurn(key, on) {                                 // (a detail on or of
 // pointer and the rest slide to where they would be if it were let go, on the cover and in the list at once; letting
 // go keeps it there, Escape puts it back ----------
 let cvDragging = null;
-const cvZoomOf = el => parseFloat(el.closest(".cv-ppage")?.style.zoom) || 1;      // (the covers in the window are zoomed)
+const cvZoomOf = el => el.closest(".cv-ppage")?._z || 1;   // (the covers in the window are scaled)
 const cvItems = zone => [...zone.children].filter(el => el.dataset.drag != null);
 const cvZones = name => $$(`.cv-win [data-zone="${name}"]`);                       // (an order's places: the list's and a cover's)
 const cvOrderOf = name => name === "fields" ? cvFieldOrder() : cvPartOrder(name.split(":")[1]);

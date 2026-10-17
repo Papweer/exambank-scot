@@ -59,7 +59,7 @@
 .cv-whead .dialog-title { margin-right: 8px; }
 .cv-hint { flex: 1; min-width: 0; font-size: .92em; line-height: 1.35; }
 .cv-wbody { flex: 1; min-height: 0; display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 18px; }
-.cv-side { min-height: 0; overflow-x: hidden; overflow-y: auto; padding-right: 4px; }   /* (room for a focus ring) */
+.cv-side { min-height: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior-y: none; padding-right: 4px; }   /* (room for a focus ring) */
 .cv-opts { margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--surface1); }   /* (the FOR OFFICIAL USE boxes, above the tabs) */
 .cv-tabs { margin-bottom: 12px; }
 .cv-tabs button { padding-inline: 2px; font-size: .92em; }
@@ -71,7 +71,6 @@
 .cv-covers { min-height: 0; overflow: hidden; display: flex; justify-content: center; align-items: flex-start; gap: 18px; padding: 10px; border-radius: var(--r-panel); background: var(--mantle); }
 .cv-fig { position: relative; margin: 0; }
 .cv-ppage { box-shadow: var(--shadow-paper); filter: var(--paper-filter); }
-.cv-editlink { display: block; margin: -4px 0 6px 48px; }
 @media (max-width: 640px) { .cv-wbody { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); } .cv-side { max-height: 30vh; } }
 /* dragging: a grip on the list's rows; details and paragraphs on the cover take hold anywhere; where it would go, marked */
 .cv-row { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 2px; border-radius: 6px; }

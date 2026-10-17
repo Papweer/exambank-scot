@@ -3,7 +3,7 @@
 // with two separate papers the question paper (cover, sheets, Section 1, its end) and the question and answer booklet
 // (cover, Section 1's instructions, the answer grid and its blank back, a page turning over to Section 2, Section 2, its
 // end, additional space), or all of it in one booklet, each filled with blank pages to a whole number of folded
-// sheets; and its marking instructions as the SQA prints them. Pages are drawn in pt (1 px = 1 pt) and zoomed as a whole.
+// sheets; and its marking instructions as the SQA prints them. Pages are drawn in pt (1 px = 1 pt) and scaled as a whole.
 
 const bdFormat = () => C.profile.booklet;
 const BD_GIVEN_W = 400;                                    // a stated result's width (pt; it sits 30 pt from the question's number: builder.css)
@@ -128,7 +128,7 @@ function bdBooklets() {
   const grid = mcq.length && L.space;
   const steps = {
     cover: () => { if (L.cover) own("cover", { cover: book.def.key }); },
-    sheets: () => { for (const s of C.sheets) if (sheetOn(s.id)) for (const src of s.pages) own("sheet", { src, sheet: s.id, alt: s.title }); },
+    sheets: () => { for (const s of C.sheets) if (sheetOn(s.id)) for (const { src } of s.pages) own("sheet", { src, sheet: s.id, alt: s.title }); },
     mcqHow: () => { if (grid) own("mcqhow"); },
     grid: () => { if (grid) own("grid", { ids: mcq }); },
     gridBack: () => { if (grid) own("blank"); },
