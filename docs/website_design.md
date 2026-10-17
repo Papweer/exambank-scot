@@ -84,9 +84,10 @@ Practise on each question. A question's own page leads back to where it was open
 - **Marks** are optional, entered part by part in both modes as one joined bar of numbers (solid, a light line between
   the marks) filled from the left up to the mark (Full marks in one go), coloured by the mark. With marks, the results
   start with where marks were lost and offer similar questions; the results list each question's unit.
-- The course's sheets open in a side panel the page moves over for. A set is shared as a link (three characters a
-  question) with a QR code. The practice record (each question's last try) is kept in the browser, each course its
-  own.
+- The course's sheets open in a side panel the page moves over for, each page with most of its margin cut away (to
+  what is printed, a sheet's pages at one size; `build.py` finds it, 2026-10-17). A set is shared as a link (three
+  characters a question) with a QR code. The practice record (each question's last try) is kept in the browser, each
+  course its own.
 
 ## The paper builder (`builder.js`, `booklet.js`, `builder.css`)
 

@@ -128,7 +128,7 @@ function bdBooklets() {
   const grid = mcq.length && L.space;
   const steps = {
     cover: () => { if (L.cover) own("cover", { cover: book.def.key }); },
-    sheets: () => { for (const s of C.sheets) if (sheetOn(s.id)) for (const src of s.pages) own("sheet", { src, sheet: s.id, alt: s.title }); },
+    sheets: () => { for (const s of C.sheets) if (sheetOn(s.id)) for (const { src } of s.pages) own("sheet", { src, sheet: s.id, alt: s.title }); },
     mcqHow: () => { if (grid) own("mcqhow"); },
     grid: () => { if (grid) own("grid", { ids: mcq }); },
     gridBack: () => { if (grid) own("blank"); },

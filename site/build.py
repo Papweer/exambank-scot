@@ -22,6 +22,7 @@ import shutil
 import sys
 from pathlib import Path
 
+import numpy as np
 import pymupdf
 
 SITE = Path(__file__).parent
@@ -115,9 +116,22 @@ def write_papers(data, index, out):
     return papers
 
 
+def ink_box(path):
+    """Where a page image has anything printed: (x0, y0, x1, y1) in pixels, and its size (the whole page if blank)."""
+    pix = pymupdf.Pixmap(str(path))
+    gray = pymupdf.Pixmap(pymupdf.csGRAY, pymupdf.Pixmap(pix, 0) if pix.alpha else pix)
+    ink = np.frombuffer(gray.samples, np.uint8).reshape(gray.height, gray.stride)[:, :gray.width] < 200
+    rows, cols = np.flatnonzero(ink.any(1)), np.flatnonzero(ink.any(0))
+    box = (cols[0], rows[0], cols[-1] + 1, rows[-1] + 1) if len(rows) else (0, 0, gray.width, gray.height)
+    return [int(v) for v in box], (gray.width, gray.height)
+
+
 def write_sheets(course, data, out):
     """The course's sheets (each res/<sheet>.json: its title and pages, a page an image), their pages copied beside
-    the paper files: [{id, title, pages: [url?v=]}]."""
+    the paper files: [{id, title, pages: [{src: url?v=, crop, aspect}]}]. A page's crop is the part of it Practice's
+    sheets panel shows, as fractions of the page (x0, y0, x1, y1), and aspect that part's width over its height: what is
+    printed with a little margin round it, as wide across every page of a sheet (its pages at one size) and as tall as
+    each page's own."""
     out.mkdir(parents=True)
     sheets = []
     for manifest in sorted((data / "res").glob("*.json")):
@@ -127,8 +141,15 @@ def write_sheets(course, data, out):
             src = next(o["src"] for o in page["objects"] if o.get("t") == "img")
             name = f"{m['id']}-{n}{Path(src).suffix}"
             shutil.copyfile(data / src, out / name)
-            pages.append(f"data/{course}/res/{name}?v={version((out / name).read_bytes())}")
-        sheets.append({"id": m["id"], "title": m["title"], "pages": pages})
+            pages.append((f"data/{course}/res/{name}?v={version((out / name).read_bytes())}", *ink_box(out / name)))
+        x0, x1 = min(b[0] for _, b, _ in pages), max(b[2] for _, b, _ in pages)
+        crops = []
+        for url, (_, y0, _, y1), (w, h) in pages:
+            pad = round(w * 0.025)                        # (the margin kept round what is printed)
+            box = [max(0, x0 - pad), max(0, y0 - pad), min(w, x1 + pad), min(h, y1 + pad)]
+            crops.append({"src": url, "crop": [round(box[0] / w, 4), round(box[1] / h, 4), round(box[2] / w, 4), round(box[3] / h, 4)],
+                          "aspect": round((box[2] - box[0]) / (box[3] - box[1]), 4)})
+        sheets.append({"id": m["id"], "title": m["title"], "pages": crops})
     order = ["datasheet", "relationships"]                 # (the data sheet first, as the papers print them)
     return sorted(sheets, key=lambda s: (order.index(s["id"]) if s["id"] in order else len(order), s["id"]))
 

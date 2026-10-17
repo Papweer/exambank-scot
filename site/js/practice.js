@@ -506,6 +506,9 @@ function similarTo(topics) {                               // questions on these
 }
 
 // ---------- the sheets beside the questions ----------
+// a page with most of its margin cut away (its crop, from build.py): the image moved and scaled inside a box of the crop's shape
+const sheetPage = s => ({ src, crop: [x0, y0, x1, y1], aspect }, k) => `<div class="pr-sheetpage" style="aspect-ratio: ${aspect}">
+  <img src="${src}" alt="${esc(s.title)}, page ${k + 1}" loading="lazy" style="width: ${100 / (x1 - x0)}%; left: ${-100 * x0 / (x1 - x0)}%; top: ${-100 * y0 / (y1 - y0)}%"></div>`;
 function renderSheets() {
   let box = $("#pr-sheets");
   const s = PR.sheet && state.page === "practice" ? sheetOf(PR.sheet) : null;
@@ -514,7 +517,7 @@ function renderSheets() {
   document.body.classList.add("pr-sheets-open");             // (the page moves over for it, where there is room)
   box.innerHTML = `<div class="pr-sheets" role="complementary" aria-label="${esc(s.title)}">
       <div class="pr-sheets-head">${tabs(C.sheets.map(x => [x.id, esc(x.title)]), PR.sheet, "pr-sheet-tab")}${iconbtn("x", "Close", 'data-act="pr-sheet-close"')}</div>
-      <div class="pr-sheets-body">${s.pages.map((src, k) => `<img src="${src}" alt="${esc(s.title)}, page ${k + 1}" loading="lazy">`).join("")}</div></div>`;
+      <div class="pr-sheets-body">${s.pages.map(sheetPage(s)).join("")}</div></div>`;
 }
 function setSheet(id) {
   PR.sheet = id;
