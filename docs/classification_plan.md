@@ -12,7 +12,7 @@ opinion while Higher Physics changes over.
 |---|---|---|---|---|
 | type, marks, parts (labels, marks), answer, also in | question, part | rules (the papers' index: `tools/questions.py`, `marking.py`, `parts.py`) | — | everywhere |
 | command words | part, question | rules (`tools/export_site.py`) | the family's command words | Browse |
-| topic | part | model | the course's Topics | Browse, Practice, the builder |
+| topic, and skills | part | model | the course's Topics (skills: its skills topics) | Browse, Practice, the builder |
 | kind | part | model | the family's kinds | Browse, the booklets |
 | relationships | part | model | the course's Relationships | Browse |
 | depends on, and what is given | part | model | `fields.md` | Practice, the builder |
@@ -114,11 +114,19 @@ made by `tools/classify.py merge` from the rules (the index), the newest model a
    disagree; the definitions are adjusted (general rules, never a fix for one question) and the test run again.
 8. **The full run** (paid), `merge`, the export, the site.
 
-Cost, measured on Higher Physics: two labels per part on 118 questions, $0.75 at high effort; every field, see below.
+Cost, measured on Higher Physics at high effort: two labels per part on 118 questions, $0.75; every field on the
+same 118, $1.06; the whole bank (724 questions, 1,494 parts) about $6.50.
 
 ## Higher Physics: where it stands
 
 - Routine and challenging defined and tested (2026-10-17; the review on 8770 with the user's labels).
-- The full reclassification test (118 questions, every field): results below once run.
+- The full reclassification test (2026-10-17: 118 questions, 241 parts, every field, $1.06) beside the old
+  classification: the same topic on 225 parts, kind 208, relationships 219, depends_on 232, on the course 117 of 118
+  questions. Where they differ the new is mostly right: the old copied a question's topic and kind to each of its
+  parts, and tagged fewer relationships (tagged and written in the marking instructions: new 51 of 82, none written
+  but untagged; old 47 of 72, 4 untagged). The new gave open-ended questions and skills parts their skill instead of
+  their content (7 units wrong), missed two "show that" values and a part asking about earlier working in
+  depends_on, and was inconsistent at the kinds' formula/calculation and experimental borders. The definitions were
+  changed for these (skills beside the topic, depends_on, the kinds' borders); not yet tested.
 - Next: the full run (724 questions, with the go-ahead), `merge`, the storage change, the site's switch (routine and
   challenging filters for "Aimed at", `difficulty` gone).

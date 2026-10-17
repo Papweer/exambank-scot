@@ -64,9 +64,9 @@ served as they are) and fetches each data file by a hash of its contents, so Pag
 old build with a new one; addresses are relative, so the site works under the repository's path.
 
 ## Classification
-Each marked part has a topic, a kind of task, the relationships it needs, the earlier parts it depends on (and what
-is given when they are left out), whether it is routine and whether it is challenging; each question whether it is
-on the current course, and labels that follow from its parts'. The fields are defined for every course in
+Each marked part has a topic (and the skills it tests), a kind of task, the relationships it needs, the earlier parts
+it depends on (and what is given when they are left out), whether it is routine and whether it is challenging; each
+question whether it is on the current course, and labels that follow from its parts'. The fields are defined for every course in
 `shared/classification/`, each course's vocabulary in its `taxonomy.md`; one model pass (`tools/classify.py`) makes
 them, checked against the marking instructions and the course reports. How it works and how a course is added:
 `docs/classification_plan.md`. (Higher Physics is changing over: until its full run the site reads the classification

@@ -8,14 +8,16 @@ named in its `course.json`). `tools/classify.py` gives the model these sections 
 
 A multiple-choice question, or a written question not split into parts, is one marked part. Each marked part is
 judged on its own, given what the parts before it have set up. A question's labels follow from its parts' (its topics
-are its parts' topics, its unit the content unit with most marks, its kind the kind with most marks, its relationships
-all its parts' relationships; it is non-routine if any part is, challenging if any part is), except whether it is on
-the course, which is judged for the whole question.
+are its parts' topics and skills, its unit the content unit with most marks, its kind the kind with most marks, its
+relationships all its parts' relationships; it is non-routine if any part is, challenging if any part is), except
+whether it is on the course, which is judged for the whole question.
 
-## Topic
-The one topic of the course's list that the part's marks test: the content it is about. A skills topic (uncertainties,
-experimental work, an open-ended question) only when the part tests that skill itself. A part on content the current
-course no longer has takes the list's off-the-course code for it.
+## Topic, and skills
+`topic`: the one topic of the course's list whose content the part's marks test. `skills`: the course's skills topics
+(its `SKILLS` group) that the part also tests, if any: an uncertainty to find, an experimental method or analysis, an
+open-ended question. An open-ended question about collisions has the collisions topic and the open-ended skill; a part
+with no content of its own (a mean and its uncertainty, nothing else) takes its skill as its topic as well. A part on
+content the current course no longer has takes the list's off-the-course code for it.
 
 ## Kind
 What the candidate has to do for the part's marks: one of the subject family's kinds.
@@ -26,11 +28,16 @@ use them: none for a part answered without one. Not one merely mentioned in the 
 gives.
 
 ## Depends on, and what is given
-`depends_on`: the earlier parts whose result this part needs: a value or a conclusion one of them asked the candidate
-to find, never only information the stem or the question gives. `given`: for a part that depends on others, the
+`depends_on`: the earlier parts this part cannot be answered or understood without, every one of them: a part whose
+result it uses (a value or a conclusion that part asked the candidate to find, or the value a "show that" part states,
+which a paper without that part would not print), and a part whose working or answer it asks about ("the calculation
+in (b)(ii)"). Never a part it only shares the stem's information with, and only the results it uses: a horizontal
+distance uses the horizontal component, not the vertical one. `given`: for a part that depends on others, the
 sentence a paper prints when those parts are left out, stating each result as the paper would (its wording, the value
-from the marking instructions' answer to that part, its unit, numbers written as the paper writes them), for example
-"The magnitude of the change in momentum of the ball during the bounce is 0·51 kg m s⁻¹."; empty otherwise.
+from the marking instructions' answer to that part or the value it showed, its unit, numbers written as the paper
+writes them), for example "The magnitude of the change in momentum of the ball during the bounce is 0·51 kg m s⁻¹.";
+for a part asking about an earlier part's working, what that part found and how, as far as this part needs it; empty
+when it depends on none.
 
 ## On the course
 Whether the question fits the current course specification: `yes`; `partial` when some of its parts test content the

@@ -82,7 +82,9 @@ def vocabulary():
 
 def schema():
     topics, kind_codes, codes = vocabulary()
+    skills = [t for t in topics if t.startswith("SKILLS.")]
     part = {"label": {"type": "string"}, "topic": {"type": "string", "enum": topics},
+            "skills": {"type": "array", "items": {"type": "string", "enum": skills}},
             "kind": {"type": "string", "enum": kind_codes},
             "relationships": {"type": "array", "items": {"type": "string", "enum": codes}},
             "depends_on": {"type": "array", "items": {"type": "string"}}, "given": {"type": "string"},
@@ -94,8 +96,8 @@ def schema():
                                                                 "required": list(part), "properties": part}}}}
 
 
-PART_FIELDS = ["topic", "kind", "relationships", "depends_on", "given", "routine", "sure", "why", "challenging",
-               "challenging_sure", "challenging_why"]
+PART_FIELDS = ["topic", "skills", "kind", "relationships", "depends_on", "given", "routine", "sure", "why",
+               "challenging", "challenging_sure", "challenging_why"]
 
 
 def system():
@@ -106,8 +108,8 @@ def system():
                            for k, v in shown.items() if not k.startswith("_"))
     name = c["name"]
     return f"""You classify the questions of SQA {name} exam papers (now set by Qualifications Scotland) for a question \
-bank that teachers use to build papers and pupils use to practise: for each marked part its topic, its kind, the \
-relationships it needs, the earlier parts it depends on and what is given when they are left out, whether it is \
+bank that teachers use to build papers and pupils use to practise: for each marked part its topic and skills, its kind, \
+the relationships it needs, the earlier parts it depends on and what is given when they are left out, whether it is \
 routine and whether it is challenging; for the whole question whether it is on the current course. Teachers filter \
 by these to choose questions and balance a paper, so judge each as an experienced {name} teacher and marker who knows \
 the course, its past papers and the SQA's course reports would.
@@ -154,8 +156,9 @@ How to judge:
 - Work out what a candidate actually has to do for each part's marks, step by step, using the marking instructions.
 - Topic, kind and relationships follow from what the marks are for; the marking instructions' working shows the \
 relationships used.
-- A part depends on an earlier one only when it needs that part's result; its given states that result as the \
-paper would, with the value from the marking instructions' answer to that part.
+- A part depends on an earlier one when it needs that part's result (a "show that" part's value included) or asks \
+about that part's working; its given states what it needs as the paper would, with the value from the marking \
+instructions' answer to that part.
 - Each label is decided on its own definition: routine and challenging are separate.
 - Routine: ask whether a candidate working at grade C, who has learnt the course and practised its papers, would be \
 expected to do all of it as asked (routine), or whether some step needs what marks out a grade A candidate: a step \
@@ -172,8 +175,9 @@ still on the course).
 
 Answer with on_course (yes, partial or no) and course_note (which parts and what content are off the course; empty \
 for yes), and one entry for every part listed under "Parts to label", using exactly those labels:
-- topic: one code; kind: one code; relationships: the codes the part uses (none: an empty list);
-- depends_on: the labels of the earlier parts whose results it needs (none: an empty list); given: the sentence \
+- topic: one code; skills: the skills codes it also tests (none: an empty list); kind: one code; relationships: \
+the codes the part uses (none: an empty list);
+- depends_on: the labels of the earlier parts it needs (none: an empty list); given: the sentence \
 stating those results (empty when it depends on none);
 - routine: true or false; sure: false when an experienced teacher could reasonably call it either way, otherwise \
 true; why: one plain sentence of at most 25 words naming what makes it routine or non-routine here (the situation, \
@@ -330,6 +334,8 @@ def store():
 
 
 def chosen(args, index):
+    if args.all:
+        return index
     ids = set(args.ids)
     for paper in args.papers or []:
         ids |= {e["id"] for e in index if e["source"]["paper"] == paper} or sys.exit(f"no paper {paper}")
@@ -530,12 +536,14 @@ def against_old(new, old, index):
     dep = sum(1 for k in keys if sorted(new[k]["depends_on"]) == sorted(old[k]["depends_on"]))
     giv = sum(1 for k in keys if bool(new[k]["given"]) == bool(old[k]["given"]))
     in_topics = sum(1 for k in keys if new[k]["topic"] in old[k]["topics"])
+    covered = sum(1 for k in keys if old[k]["topic"] in {new[k]["topic"], *new[k].get("skills", [])})
     qs = [qid for qid in new if ":" not in qid and qid in old and "on_course" in new[qid]]
     on = sum(1 for qid in qs if new[qid]["on_course"] == old[qid]["on_course"])
     un = sum(1 for qid in qs if unit_of(index[qid], new) == old[qid]["unit"])
     print(f"\nagainst the old classification ({len(keys)} parts, {len(qs)} questions): topic {same('topic')}/{len(keys)} "
-          f"(within the old question's topics {in_topics}), kind {same('kind')}/{len(keys)}, relationships {rel}/{len(keys)}, "
-          f"depends_on {dep}/{len(keys)}, a given or not {giv}/{len(keys)}; on the course {on}/{len(qs)}, unit {un}/{len(qs)}")
+          f"(within the old question's topics {in_topics}; the old topic among the new topic and skills {covered}), "
+          f"kind {same('kind')}/{len(keys)}, relationships {rel}/{len(keys)}, depends_on {dep}/{len(keys)}, "
+          f"a given or not {giv}/{len(keys)}; on the course {on}/{len(qs)}, unit {un}/{len(qs)}")
     checks(new, index, "new")
     checks({k: old[k] for k in keys}, index, "old")
 
@@ -659,6 +667,7 @@ def main():
     r = sub.add_parser("run")
     r.add_argument("ids", nargs="*")
     r.add_argument("--papers", nargs="*")
+    r.add_argument("--all", action="store_true")
     r.add_argument("--dry", action="store_true")
     r.add_argument("--effort", default=EFFORT, choices=["low", "medium", "high", "xhigh", "max"])
     r.add_argument("--force", action="store_true")

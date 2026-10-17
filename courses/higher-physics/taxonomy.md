@@ -6,8 +6,9 @@ kinds of task are the sciences' (`shared/classification/kinds/sciences.md`); `do
 course is classified. Use the codes exactly.
 
 ## Topics
-A part's topic is the content its marks test (`ODU`, `PW`, `ELEC`), a `SKILLS` topic only when it tests the skill
-itself; a question's unit is the content unit with most of its marks, `SKILLS` only when it has no content topic.
+A part's topic is the content its marks test (`ODU`, `PW`, `ELEC`); its skills are the `SKILLS` topics it also tests,
+and its topic too only when it has no content of its own. A question's unit is the content unit with most of its marks,
+`SKILLS` only when it has no content topic.
 
 ### ODU — Our Dynamic Universe
 - `ODU.motion` — Motion: equations and graphs (suvat, displacement/velocity/acceleration-time graphs, vectors & scalars, resultant/components of vectors, relative velocity)
