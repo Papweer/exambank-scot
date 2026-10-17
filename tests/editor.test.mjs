@@ -1,0 +1,544 @@
+// The question editor in the website (site/build/, made by `.venv/bin/python site/build.py`), walked in a headless
+// browser: picking (a click, a click again, Shift, a rectangle, Pick several), moving with snapping, resizing,
+// grouping, the menu, touch; typing (the typing aids, the compact bar) and formulas (MathLive, MathJax); tables and
+// options; the question's details and its parts; saving (a copy, a draft over a reload, versions, Cancel), My
+// questions, a new question, the bank's question changed, Browse's filter for your own, the builder taking your copy.
+//   npm run test:editor               (Firefox; BROWSER=chromium for Chromium; ONLY=tables,details for some)
+// A few minutes: npm test (tests/site.test.mjs) walks the editor briefly; this is the whole of it.
+import { chromium, firefox } from "playwright";
+import { spawn } from "node:child_process";
+import fs from "node:fs";
+import net from "node:net";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const BUILD = path.resolve(HERE, "../site/build");
+if (!fs.existsSync(path.join(BUILD, "index.html"))) { console.error("No build: run .venv/bin/python site/build.py first"); process.exit(1); }
+const port = await new Promise(ok => { const s = net.createServer().listen(0, () => { const p = s.address().port; s.close(() => ok(p)); }); });
+const server = spawn("python3", ["-m", "http.server", String(port), "--bind", "127.0.0.1", "-d", BUILD], { stdio: "ignore" });
+const base = `http://127.0.0.1:${port}/`;
+for (let k = 0; k < 50; k++) { try { await fetch(base); break; } catch { await new Promise(r => setTimeout(r, 100)); } }
+const browser = await (process.env.BROWSER === "chromium" ? chromium : firefox).launch();
+const problems = [];
+let failed = 0;
+const check = (ok, label, info = "") => { if (!ok) failed++; console.log(`${ok ? "ok  " : "FAIL"} ${label}${!ok && info ? `: ${info}` : ""}`); };
+const pause = ms => new Promise(r => setTimeout(r, ms));
+
+// a fresh browser (nothing of yours kept), on the site
+async function fresh({ touch = false, viewport = { width: 1400, height: 1000 } } = {}) {
+  const ctx = await browser.newContext({ viewport, hasTouch: touch, acceptDownloads: true });
+  const page = await ctx.newPage();
+  page.on("pageerror", e => problems.push(`page error: ${e.message} (${e.stack?.split("\n")[0] || ""})`));
+  page.on("console", m => { if (m.type() === "error" && !/downloadable font/.test(m.text())) problems.push(`console: ${m.text()}`); });
+  await page.goto(`${base}#browse`);
+  await page.waitForFunction(() => document.querySelectorAll(".card").length > 0, null, { timeout: 30000 });
+  return { ctx, page };
+}
+const open = async (page, id) => { await page.evaluate(id => editQuestion(id), id); await page.waitForFunction(id => ED.id === id && document.querySelector(".ed-sheet"), id, { timeout: 30000 }); };
+// the point on screen of an object's box (fx, fy: where in it, 0..1)
+const where = (page, id, fx = 0.5, fy = 0.5) => page.evaluate(([id, fx, fy]) => {
+  for (const sf of ED.surfaces) { const b = edBoxes(sf).find(x => x.id === id); if (b) { const r = sf.el.getBoundingClientRect(); return { x: r.left + b.x + b.w * fx, y: r.top + b.y + b.h * fy }; } }
+  return null; }, [id, fx, fy]);
+const picked = page => page.evaluate(() => ED.sels.map(r => r.id).join(","));
+const status = page => page.textContent(".ed-status");
+const mine = page => page.evaluate(() => C.mine.length);
+
+async function picking() {
+  const { ctx, page } = await fresh();
+  await open(page, "modern_2025_p1_q4");
+  check((await page.textContent("[data-ed-title]")).includes("a copy") && (await page.textContent(".ea-crumb")).includes("Browse"), "the editor opens a copy, its way back named");
+  // click again: the figure; its label outlined under the pointer; a second click picks the label; Esc back up
+  let p = await where(page, "o7");
+  await page.mouse.click(p.x, p.y);
+  check(await picked(page) === "o3", "a first click picks the figure", await picked(page));
+  await page.mouse.move(p.x + 1, p.y);
+  check(await page.evaluate(() => ED.hover?.id) === "o7", "over the picked figure, its label is outlined", await page.evaluate(() => ED.hover?.id));
+  await pause(450);
+  await page.mouse.click(p.x, p.y);
+  check(await picked(page) === "o7", "a second click picks the label", await picked(page));
+  await page.keyboard.press("Escape");
+  check(await picked(page) === "o3", "Esc goes back up to the figure", await picked(page));
+  await page.keyboard.press("Escape");
+  // several: shift-click two options; a rectangle round all five; group and ungroup them
+  const a = await where(page, "o9"), b = await where(page, "o12");
+  await page.mouse.click(a.x, a.y);
+  await page.keyboard.down("Shift"); await page.mouse.click(b.x, b.y); await page.keyboard.up("Shift");
+  check(await picked(page) === "o9,o12", "Shift-click adds an option", await picked(page));
+  await page.keyboard.press("Escape");
+  const top = await where(page, "o9", 0, 0), bot = await where(page, "o21", 1, 1);
+  await page.mouse.move(top.x - 10, top.y - 6); await page.mouse.down(); await page.mouse.move(bot.x + 60, bot.y + 6, { steps: 6 }); await page.mouse.up();
+  check(await picked(page) === "o9,o12,o15,o18,o21", "a rectangle picks the five options", await picked(page));
+  await page.keyboard.press("Control+g");
+  const g = await page.evaluate(() => ({ n: ED.sels.length, t: edSelObj()?.t, kids: edSelObj()?.children?.length }));
+  check(g.n === 1 && g.t === "group" && g.kids === 5, "Ctrl+G groups them", JSON.stringify(g));
+  await page.keyboard.press("Control+z");
+  check(await page.evaluate(() => edObjects("q:stem").filter(o => o.role === "option").length) === 5, "undo ungroups them");
+  // a corner scales the figure, its text too
+  await page.keyboard.press("Escape");
+  p = await where(page, "o7");
+  await page.mouse.click(p.x, p.y);
+  const hb = await (await page.$(".ed-h.se")).boundingBox();
+  const before = await page.evaluate(() => ({ w: edSelObj().w }));
+  await page.mouse.move(hb.x + hb.width / 2, hb.y + hb.height / 2); await page.mouse.down(); await page.mouse.move(hb.x + 60, hb.y + 30, { steps: 6 }); await page.mouse.up();
+  const after = await page.evaluate(() => ({ w: edSelObj().w, size: edFind(edObjects("q:stem"), "o5").size }));
+  check(after.w > before.w * 1.1 && after.size > 11, "a corner scales the figure and its text", `${JSON.stringify(before)} -> ${JSON.stringify(after)}`);
+  await page.keyboard.press("Control+z");
+  // a text made narrower by its handle: its lines broken again to the width, the words as they were
+  await page.keyboard.press("Escape");
+  const lines = () => page.evaluate(() => { const o = edFind(edObjects("q:stem"), "o2"); return { breaks: o.paras.flatMap(p => p.runs).filter(r => r.lb).length, words: o.paras.map(p => p.runs.map(r => r.s ?? "").join("")).join("").replace(/\s+/g, " ").trim(), w: o.w }; });
+  const l0 = await lines();
+  p = await where(page, "o2", 0.5, 0.5);
+  await page.mouse.click(p.x, p.y);
+  const eb = await (await page.$(".ed-h.e")).boundingBox();
+  await page.mouse.move(eb.x + eb.width / 2, eb.y + eb.height / 2); await page.mouse.down(); await page.mouse.move(eb.x - 150, eb.y + eb.height / 2, { steps: 6 }); await page.mouse.up();
+  const l1 = await lines();
+  check(l1.w < l0.w - 50 && l1.breaks > l0.breaks && l1.words === l0.words, "a text made narrower: its lines broken again, its words as they were", `${JSON.stringify(l0)} -> ${JSON.stringify(l1)}`);
+  await page.keyboard.press("Control+z");
+  check((await lines()).breaks === l0.breaks, "undo puts its lines back");
+  // copy and paste; the menu on a right click
+  await page.keyboard.press("Escape");
+  p = await where(page, "o8", 0.2, 0.5);
+  await page.mouse.click(p.x, p.y);
+  await page.keyboard.press("Control+c"); await page.keyboard.press("Control+v");
+  const pasted = await page.evaluate(() => ED.sels[0]?.id);
+  check(pasted && pasted !== "o8", "copy and paste makes a new text", String(pasted));
+  await page.keyboard.press("Delete");
+  p = await where(page, "o7");
+  await page.mouse.click(p.x, p.y, { button: "right" });
+  check(await page.$$eval(".ed-hereitem", els => els.length) >= 2, "a right click lists what is under the pointer");
+  await page.keyboard.press("Escape");
+  // a drag away and back snaps to where it was printed; straight down it stays in line
+  await page.keyboard.press("Escape");
+  p = await where(page, "o2", 0.3, 0.3);
+  await page.mouse.click(p.x, p.y);
+  const x0 = await page.evaluate(() => edFind(edObjects("q:stem"), "o2").x);
+  await page.mouse.move(p.x, p.y); await page.mouse.down(); await page.mouse.move(p.x + 40, p.y + 25, { steps: 5 }); await page.mouse.up();
+  const x1 = await page.evaluate(() => edFind(edObjects("q:stem"), "o2").x);
+  p = await where(page, "o2", 0.3, 0.3);
+  await page.mouse.move(p.x, p.y); await page.mouse.down(); await page.mouse.move(p.x - 37, p.y - 23, { steps: 6 });
+  const ghost = await page.$(".ed-ghost") !== null;
+  await page.mouse.up();
+  const x2 = await page.evaluate(() => edFind(edObjects("q:stem"), "o2").x);
+  check(x1 > x0 + 10 && Math.abs(x2 - x0) < 0.01 && ghost, "a drag back snaps to the printed place", `${x0} ${x1} ${x2} ghost ${ghost}`);
+  p = await where(page, "o2", 0.3, 0.3);
+  await page.mouse.move(p.x, p.y); await page.mouse.down(); await page.mouse.move(p.x + 3, p.y + 60, { steps: 6 }); await page.mouse.up();
+  const line = await page.evaluate(() => edFind(edObjects("q:stem"), "o2"));
+  check(Math.abs(line.x - x0) < 0.01 && line.y > 20, "moved down, it stays in line with where it was printed", `${line.x} vs ${x0}`);
+  await page.keyboard.press("Control+z");
+  // Pick several (the toolbar's)
+  await page.keyboard.press("Escape");
+  await page.click(".ed-severalbtn");
+  const a2 = await where(page, "o9"), b2 = await where(page, "o12");
+  await page.mouse.click(a2.x, a2.y); await page.mouse.click(b2.x, b2.y);
+  check(await picked(page) === "o9,o12" && await page.isVisible(".ed-pickstrip"), "Pick several: two clicks pick two, the strip shows", await picked(page));
+  await page.click('.ed-pickstrip [data-ed="mod"]');
+  check(!(await page.isVisible(".ed-pickstrip")), "Done ends picking several");
+  // a move keeps the page where it was scrolled to
+  await open(page, "modern_2026_p2_q6");
+  await page.evaluate(() => window.scrollTo(0, 900));
+  const low = await page.evaluate(() => { for (const sf of ED.surfaces) { const r = sf.el.getBoundingClientRect(); if (r.top > 250 && r.top < 700) { const b = edBoxes(sf).find(x => x.parent == null && x.o.t === "text"); if (b) return { x: r.left + b.x + 8, y: r.top + b.y + b.h / 2 }; } } return null; });
+  const y0 = await page.evaluate(() => window.scrollY);
+  if (low) { await page.mouse.click(low.x, low.y); await page.mouse.move(low.x, low.y); await page.mouse.down(); await page.mouse.move(low.x + 30, low.y + 4, { steps: 4 }); await page.mouse.up(); }
+  const y1 = await page.evaluate(() => window.scrollY);
+  check(!!low && y0 > 500 && Math.abs(y1 - y0) < 2, "a move keeps the page's scroll", `${y0} -> ${y1}`);
+  await ctx.close();
+}
+
+async function touch() {
+  const { ctx, page } = await fresh({ touch: true, viewport: { width: 820, height: 1180 } });
+  await open(page, "modern_2025_p1_q4");
+  const p = await where(page, "o7");
+  await page.touchscreen.tap(p.x, p.y);
+  check(await picked(page) === "o3", "touch: a tap picks the figure", await picked(page));
+  await pause(450);
+  await page.touchscreen.tap(p.x, p.y);
+  check(await picked(page) === "o7", "touch: a second tap picks its label", await picked(page));
+  await page.click('[data-ed="drawer"][data-v="open"]');
+  check(await page.$(".ea-side.open") !== null, "touch: the panel opens over the page");
+  await ctx.close();
+  const phone = await fresh({ viewport: { width: 390, height: 800 } });
+  await phone.page.evaluate(() => editQuestion("modern_2025_p1_q4"));
+  await phone.page.waitForSelector(".main .empty");
+  check((await phone.page.textContent(".main")).includes("bigger screen"), "a phone: editing needs a bigger screen");
+  await phone.ctx.close();
+}
+
+async function typing() {
+  const { ctx, page } = await fresh();
+  await open(page, "modern_2025_p1_q4");
+  const text = () => page.evaluate(() => edFind(edObjects("q:stem"), "o2").paras.map(p => p.runs.map(r => r.s ?? (r.tex ? `$${r.tex}$` : "")).join("")).join("¶"));
+  const before = await text();
+  const p = await where(page, "o2", 0.02, 0.1);
+  await page.mouse.click(p.x, p.y);
+  await pause(450);
+  await page.mouse.click(p.x, p.y);
+  check(await page.evaluate(() => !!ET && !!ET.ce), "typing: a picked text clicked again is typed in");
+  await page.evaluate(() => { ET.a = ET.f = { p: 0, i: 0 }; txDraw(); });
+  await page.keyboard.type("Hello ");
+  check(await text() === "Hello " + before, "typing: typed at the start", (await text()).slice(0, 40));
+  for (let k = 0; k < 6; k++) await page.keyboard.press("Backspace");
+  check(await text() === before, "typing: Backspace takes it out again", (await text()).slice(0, 40));
+  const paras = await page.evaluate(() => edFind(edObjects("q:stem"), "o2").paras.length);
+  await page.keyboard.type("x");
+  await page.keyboard.press("Enter");
+  check(await page.evaluate(() => edFind(edObjects("q:stem"), "o2").paras.length) === paras + 1, "typing: Enter starts a paragraph");
+  await page.keyboard.press("Control+z"); await page.keyboard.press("Control+z");
+  check(await text() === before, "typing: undo puts it back", (await text()).slice(0, 40));
+  await page.evaluate(() => { const o = txObj(); ET.a = ET.f = { p: o.paras.length - 1, i: txLen(o, o.paras.length - 1) }; txDraw(); });
+  await page.keyboard.type(" 3.5");
+  check((await text()).slice(-4) === " 3.5", `typing: a 2025 paper's decimal point stays "."`, (await text()).slice(-4));
+  await page.keyboard.press("Escape");
+  check(await page.evaluate(() => ET) === null && await picked(page) === "o2", "typing: Esc ends the typing, the text still picked");
+  // an older paper's: "·"; words highlighted bring the compact bar
+  await open(page, "revised_higher_2015_p1_q30");
+  const t = await page.evaluate(() => { const sf = ED.surfaces[0], b = edBoxes(sf).find(x => x.parent == null && x.o.t === "text" && edKind(x.o) === "Text"); return b && { fk: b.fk, id: b.id }; });
+  await page.evaluate(t => txBegin(t, null), t);
+  await page.keyboard.type(" 3.5");
+  const end2 = await page.evaluate(t => edFind(edObjects(t.fk), t.id).paras.map(p => p.runs.map(r => r.s ?? "").join("")).join("").slice(-4), t);
+  check(end2 === " 3·5", `typing: a 2015 paper's decimal point is "·"`, JSON.stringify(end2));
+  await page.evaluate(() => { ET.a = { p: 0, i: 0 }; ET.f = { p: 0, i: 4 }; txDraw(); });
+  await page.waitForSelector(".ed-selbar", { timeout: 3000 }).catch(() => {});
+  check(await page.isVisible(".ed-selbar"), "typing: words highlighted bring the compact bar");
+  if (await page.$(".ed-selbar")) {
+    await page.click('.ed-selbar [data-txq="b"]');
+    const bold = await page.evaluate(t => { const r = edFind(edObjects(t.fk), t.id).paras[0].runs[0]; return { b: !!r.b, s: r.s, kept: !txCollapsed() }; }, t);
+    check(bold.b && bold.s.length === 4 && bold.kept, "typing: its B makes them bold, still highlighted", JSON.stringify(bold));
+  }
+  await ctx.close();
+}
+
+async function formulas() {
+  const { ctx, page } = await fresh();
+  await open(page, "modern_2025_p1_q25");
+  const formulaOf = f => page.evaluate(f => edFind(edObjects(f.fk), f.id).paras[0].runs.find(x => "tex" in x).tex, f);
+  const f = await page.evaluate(() => { for (const sf of ED.surfaces) for (const b of edBoxes(sf)) if (b.parent == null && b.o.t === "text" && edKind(b.o) === "Formula") { const r = sf.el.getBoundingClientRect(); return { id: b.id, fk: b.fk, x: r.left + b.x + b.w / 2, y: r.top + b.y + b.h / 2, tex: b.o.paras[0].runs.find(x => "tex" in x).tex }; } return null; });
+  check(!!f, "formulas: a formula to change");
+  if (f) {
+    await page.mouse.dblclick(f.x, f.y);
+    await page.waitForSelector(".ed-fx math-field", { timeout: 30000 });
+    await page.waitForSelector(".ed-fx .ed-fxpre svg", { timeout: 30000 });
+    check(true, "formulas: the formula opens in the visual editor, what it prints as drawn by MathJax");
+    await page.click('[data-fx="done"]');
+    await pause(300);
+    check(await formulaOf(f) === f.tex && await page.evaluate(() => ED.undo.length) === 0, "formulas: opened and closed, it is untouched", await formulaOf(f));
+    await page.mouse.dblclick(f.x, f.y);
+    await page.waitForSelector(".ed-fx math-field");
+    await page.focus(".ed-fx math-field");
+    await page.keyboard.press("End");
+    await page.keyboard.type("+1");
+    await pause(300);
+    await page.click('[data-fx="done"]');
+    await pause(500);
+    check(await formulaOf(f) === f.tex + "+1", "formulas: typed in the field, Done changes it", await formulaOf(f));
+    await page.keyboard.press("Control+z");
+  }
+  await page.keyboard.press("Escape"); await page.keyboard.press("Escape");
+  await page.click('[data-ed="add"][data-v="maths"]');
+  await page.waitForSelector(".ed-fx math-field", { timeout: 15000 });
+  await page.focus(".ed-fx math-field");
+  await page.keyboard.type("1/2");
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.type("mv^2");
+  await pause(300);
+  await page.click('[data-fx="done"]');
+  await pause(500);
+  const made = await page.evaluate(() => edSelObj()?.paras?.[0]?.runs?.[0]?.tex);
+  check(/^\\frac(\{1\}\{2\}|12)mv\^2$/.test(made || ""), "formulas: a new one typed as it looks (1/2 a fraction)", made);
+  // a nuclide: its number changed in the field, \prescript kept
+  await open(page, "modern_2026_p2_q6");
+  const nu = await page.evaluate(() => { for (const sf of ED.surfaces) for (const b of edBoxes(sf)) if (b.o.t === "text") { const r = b.o.paras.flatMap(p => p.runs).find(x => x.tex?.includes("\\prescript")); if (r) return { fk: b.fk, id: b.id, tex: r.tex }; } return null; });
+  check(!!nu, "nuclides: one to change");
+  if (nu) {
+    nu.at = await page.evaluate(nu => { const o = edFind(edObjects(nu.fk), nu.id); const run = { ref: { fk: nu.fk, id: nu.id } }; o.paras.forEach((p, pi) => txAtoms(p).atoms.forEach((a, i) => { if (a.tex === nu.tex && run.p == null) Object.assign(run, { p: pi, i }); })); txOpenFormula(run); return { p: run.p, i: run.i }; }, nu);
+    await page.waitForSelector(".ed-fx math-field", { timeout: 15000 });
+    await pause(200);
+    check(await page.evaluate(() => (FX.mf.errors || []).length) === 0, "nuclides: MathLive knows \\prescript");
+    await page.evaluate(() => { const mf = FX.mf; for (let off = 0; off < mf.lastOffset; off++) { mf.selection = { ranges: [[off, off + 1]] }; if (/^\d$/.test(mf.getValue(mf.selection, "latex"))) { mf.insert("7"); break; } } mf.dispatchEvent(new Event("input")); });
+    await pause(300);
+    await page.click('[data-fx="done"]');
+    await pause(600);
+    const now = await page.evaluate(nu => txAtoms(edFind(edObjects(nu.fk), nu.id).paras[nu.at.p]).atoms[nu.at.i].tex, nu);
+    check(/^\\prescript\{/.test(now) && now !== nu.tex && now.replace(/\d/g, "") === nu.tex.replace(/\d/g, ""), "nuclides: a number changed, \\prescript kept", `${nu.tex} -> ${now}`);
+  }
+  await ctx.close();
+}
+
+async function tables() {
+  const { ctx, page } = await fresh();
+  await open(page, "revised_higher_2012_p1_q33");
+  const tid = await page.evaluate(() => edObjects("q:stem").find(o => o.t === "table")?.id);
+  const T = () => page.evaluate(id => { const t = edFind(edObjects("q:stem"), id); return JSON.parse(JSON.stringify({ cols: t.cols, rows: t.rows, cells: t.cells.map(c => ({ r: c.r, c: c.c, rs: c.rs, cs: c.cs })), g: tbGrids(t) })); }, tid);
+  const sel = () => page.evaluate(() => ED.tbSel && [ED.tbSel.r0, ED.tbSel.c0, ED.tbSel.r1, ED.tbSel.c1].join(","));
+  const box = async s => { const b = await (await page.$(s)).boundingBox(); return { x: b.x + b.width / 2, y: b.y + b.height / 2 }; };
+  const sum = a => a.reduce((x, y) => x + y, 0);
+  const t0 = await T();
+  let p = await where(page, tid);
+  await page.mouse.click(p.x, p.y);
+  const shown = await page.evaluate(() => ({ lines: document.querySelectorAll(".ed-tbl").length, bars: document.querySelectorAll(".ed-tbbar").length }));
+  check(await picked(page) === tid && shown.lines > 0 && shown.bars === t0.cols.length + t0.rows.length, "tables: a click picks the table, its lines and bars shown", JSON.stringify(shown));
+  p = await box('.ed-tbl.h[data-e="2"][data-k="0"]');
+  await page.mouse.click(p.x, p.y);
+  check(t0.g.H[2][0] && !(await T()).g.H[2][0], "tables: a tap on a line takes it away");
+  await page.keyboard.press("Control+z");
+  check((await T()).g.H[2][0], "tables: undo draws it again");
+  p = await box('.ed-tbl.v[data-e="1"][data-k="1"]');
+  await page.mouse.move(p.x, p.y); await page.mouse.down(); await page.mouse.move(p.x + 30, p.y, { steps: 6 });
+  const label = await page.evaluate(() => document.querySelector(".ed-tbmeasure")?.textContent);
+  await page.mouse.up();
+  let t1 = await T();
+  check(t1.cols[0] > t0.cols[0] + 10 && Math.abs(sum(t1.cols) - sum(t0.cols)) < 0.05 && !!label && t1.g.V[1][1] === t0.g.V[1][1], "tables: a drag on a line resizes the columns either side", `${t0.cols} -> ${t1.cols}, ${label}`);
+  await page.keyboard.press("Control+z");
+  p = await box('.ed-tbbar.col[data-k="0"]');
+  await page.mouse.click(p.x, p.y);
+  check(await sel() === `0,0,${t0.rows.length - 1},0`, "tables: a column's bar picks the column", await sel());
+  await pause(450);
+  await page.click(".ed-tbmore");
+  await page.click('[data-tb="right"]');
+  t1 = await T();
+  check(t1.cols.length === t0.cols.length + 1 && await sel() === `0,1,${t0.rows.length - 1},1`, "tables: Insert a column right, the new column picked", `${t1.cols} ${await sel()}`);
+  await page.keyboard.press("Control+z");
+  await page.keyboard.press("Escape"); await page.keyboard.press("Escape"); await page.keyboard.press("Escape");
+  p = await where(page, tid, 0.25, 0.5);
+  await page.mouse.click(p.x, p.y); await pause(450); await page.mouse.click(p.x, p.y);
+  check((await sel())?.split(",")[1] === "0", "tables: a click again picks the cell under it", await sel());
+  const q2 = await where(page, tid, 0.75, 0.5);
+  await pause(450);
+  await page.keyboard.down("Shift"); await page.mouse.click(q2.x, q2.y); await page.keyboard.up("Shift");
+  check((await sel())?.split(",")[3] === "1", "tables: Shift-click picks the cells between", await sel());
+  await page.click('.ed-props [data-tb="merge"]');
+  t1 = await T();
+  const merged = t1.cells.find(c => c.cs === 2);
+  check(!!merged && t1.cells.length === t0.cells.length - 1 && !t1.g.V[1][merged.r], "tables: Merge makes them one cell (the line between gone)", JSON.stringify(merged));
+  await page.click('.ed-props [data-tb="split"]');
+  t1 = await T();
+  check(!t1.cells.some(c => c.cs > 1 || c.rs > 1) && t1.g.V[1].every(Boolean), "tables: Split makes them single cells again, the line drawn");
+  const before = await sel();
+  await page.keyboard.press("Tab");
+  const after = await sel();
+  check(before !== after && after.split(",")[1] === "1", "tables: Tab goes to the next cell", `${before} -> ${after}`);
+  const c = after.split(",").map(Number);
+  const cellPt = await page.evaluate(([id, r, c]) => { for (const sf of ED.surfaces) { const G = tbGeom(sf, { fk: "q:stem", id }); if (G) { const b = sf.el.getBoundingClientRect(); return { x: b.left + (G.cx[c] + G.cx[c + 1]) / 2, y: b.top + (G.cy[r] + G.cy[r + 1]) / 2 }; } } return null; }, [tid, c[0], c[1]]);
+  await pause(450);
+  await page.mouse.click(cellPt.x, cellPt.y);
+  await pause(200);
+  const typing = await page.evaluate(() => ET?.ref?.id);
+  check(!!typing, "tables: a click on the picked cell types in it", String(typing));
+  if (typing) {
+    await page.keyboard.type("Z");
+    await pause(200);
+    check((await page.evaluate(id => edFind(edObjects("q:stem"), id).paras.flatMap(p => p.runs).map(r => r.s || "").join(""), typing)).includes("Z"), "tables: typed in the cell");
+    await page.keyboard.press("Tab");
+    await pause(200);
+    const next = await page.evaluate(() => ET?.cell && [ET.cell.at.r0, ET.cell.at.c0].join(","));
+    check(!!next && next !== `${c[0]},${c[1]}`, "tables: Tab while typing types in the next cell", String(next));
+    await page.keyboard.press("Shift+Tab");
+    await pause(200);
+    await page.keyboard.press("Escape");
+    check(await picked(page) === tid && await sel() === after, "tables: Esc after typing goes back to the cell", `${await picked(page)} ${await sel()}`);
+  }
+  if (await sel()) await page.keyboard.press("Delete");
+  const emptied = await page.evaluate(([id, s]) => { const t = edFind(edObjects("q:stem"), id), [r, c] = s.split(",").map(Number); return (t.cells.find(x => x.r === r && x.c === c)?.children || []).length; }, [tid, after]);
+  check(emptied === 0, "tables: Delete empties the picked cell", String(emptied));
+  await page.keyboard.press("Escape");
+  await page.keyboard.press("Enter");
+  const first = await sel();
+  await page.keyboard.press("Enter");
+  check(first === "0,0,0,0" && !!(await page.evaluate(() => ET?.cell)), "tables: Enter picks the first cell, Enter again types in it", String(first));
+  await page.keyboard.press("Escape");
+  const rows0 = (await T()).rows.length;
+  p = await box('.ed-tbbar.row[data-k="1"]');
+  await page.mouse.click(p.x, p.y);
+  await pause(450);
+  await page.click(".ed-tbmore");
+  await page.click('[data-tb="below"]');
+  check((await T()).rows.length === rows0 + 1 && await sel() === `2,0,2,${t0.cols.length - 1}`, "tables: a row's menu inserts a row below, picked", await sel());
+  await page.click('[data-ed="add"][data-v="table"]');
+  await pause(200);
+  const made = await page.evaluate(() => { const o = edSelObj(); return o && { t: o.t, cols: o.cols.length, rows: o.rows.length, all: Object.values(tbGrids(o)).every(G => G.every(l => l.every(Boolean))) }; });
+  check(made?.t === "table" && made.cols === 3 && made.rows === 3 && made.all, "tables: Add › Table makes three by three, every line drawn", JSON.stringify(made));
+  await ctx.close();
+}
+
+async function options() {
+  const { ctx, page } = await fresh();
+  await open(page, "modern_2026_p1_q1");
+  await page.click('.ed-answer [data-v="C"]');
+  check(await page.evaluate(() => ED.q.answer) === "C", "options: the marking's C makes it the answer");
+  await page.keyboard.press("Control+z");
+  const ids = () => page.evaluate(() => ({ ans: ED.q.answer, k: Object.fromEntries(optGroups().map(g => [g.key, g.children.filter(c => c.t !== "slot").map(c => c.id).join()])) }));
+  const was = await ids(), aid = await page.evaluate(() => optGroups().find(g => g.key === "A").id);
+  check(was.ans === "A", "options: undo puts the answer back", was.ans);
+  const pa = await where(page, aid, 0.6, 0.5);
+  await page.mouse.click(pa.x, pa.y);
+  check(await picked(page) === aid && await page.evaluate(() => document.querySelector('.ed-props [data-ed-check="answer"]')?.checked) === true, "options: a click picks option A, its panel says it is the answer");
+  await page.click('.ed-props [data-ed="swap"][data-v="B"]');
+  const now = await ids();
+  check(now.k.A === was.k.B && now.k.B === was.k.A && now.ans === "B", "options: Swap with B swaps their contents, the answer goes with A's", JSON.stringify(now));
+  await ctx.close();
+}
+
+async function details() {
+  const { ctx, page } = await fresh();
+  await open(page, "modern_2026_p2_q6");
+  const Q = () => page.evaluate(() => JSON.parse(JSON.stringify({ parts: ED.q.parts, meta: ED.q.meta, marks: ED.q.marks, ms: Object.fromEntries(Object.entries(ED.q.ms).map(([k, v]) => [k, v.row.marks])) })));
+  const q0 = await Q();
+  const cards = await page.evaluate(() => ({ n: document.querySelectorAll(".dt-part").length, open: document.querySelectorAll('.dt-part[data-open="true"]').length, spec: !!document.querySelector('[data-dt="spec"]') }));
+  check(cards.n === 5 && cards.open === 1 && !cards.spec, "details: a card for each of the five parts, one open (no \"on the course\")", JSON.stringify(cards));
+  await page.click('.dt-pbody [data-dt-act="marks"][data-d="1"]');
+  let q1 = await Q();
+  check(q1.parts.find(p => p.label === "a.i").marks === 2 && q1.marks === q0.marks + 1 && q1.ms["a.i"] === "2", "details: a mark more, the total and the marking row follow", `${q1.marks} ${q1.ms["a.i"]}`);
+  await page.selectOption('.dt-pbody select[data-dt="topic"]', "PW.standard_model");
+  q1 = await Q();
+  check(q1.parts.find(p => p.label === "a.i").meta.topic === "PW.standard_model" && q1.meta.topics.includes("PW.standard_model"), "details: the topic set, the question's topics follow");
+  await page.click('.dt-pbody [data-dt-act="demand"][data-v="non"]');
+  q1 = await Q();
+  check(q1.parts.find(p => p.label === "a.i").meta.routine === false && q1.meta.routine === false, "details: non-routine, so is the question");
+  await page.click('.dt-pbody [data-dt-act="rels"]');
+  await page.fill(".dt-relpop [data-dt-find]", "hf");
+  const shown = await page.evaluate(() => [...document.querySelectorAll(".dt-rel")].filter(e => !e.hidden).map(e => e.textContent.trim()));
+  check(shown.length >= 2 && shown.every(s => s.toLowerCase().includes("hf")), "details: a search narrows the relationships", shown.join(" "));
+  await page.check('.dt-relpop input[value="E=hf"]');
+  await page.click('.dt-relpop [data-dt-act="close"]');
+  check((await Q()).parts.find(p => p.label === "a.i").meta.formulas.includes("E=hf"), "details: a relationship ticked");
+  await page.click('.dt-phead[data-k="b"]');
+  await page.click('.dt-pbody [data-dt-act="dep"][data-v="a.ii"]');
+  await page.fill('.dt-pbody textarea[data-dt="given"]', "The mass of nucleus X is 3.9 x 10^-25 kg.");
+  await page.locator('.dt-pbody textarea[data-dt="given"]').blur();
+  const b = (await Q()).parts.find(p => p.label === "b");
+  check(b.depends_on?.join() === "a.ii" && b.given?.some(r => r.sup && r.s === "−25") && b.given.some(r => r.s.includes("3.9 × 10")), "details: (b) uses (a)(ii); what is printed for it, its power raised", JSON.stringify(b.given));
+  const cText = await page.evaluate(() => ED.q.pieces.c.objects.find(o => o.t === "text").id);
+  await page.click('.dt-phead[data-k="c"]');
+  await page.click('.dt-pbody [data-dt-act="move"][data-d="-1"]');
+  q1 = await Q();
+  const moved = await page.evaluate(id => ({ text: ED.q.pieces.b.objects.some(o => o.id === id), slots: ED.q.pieces.b.objects.filter(o => o.t === "slot").map(o => o.part), ms: ED.q.ms.b.row.body.objects.filter(o => o.t === "slot").map(o => o.part) }), cText);
+  check(moved.text && moved.slots.every(p => p === "b") && moved.ms.every(p => p === "b") && q1.parts.find(p => p.label === "c").depends_on?.join() === "a.ii", "details: (c) moved up is (b), and the old (b) (with what it uses) is (c)", JSON.stringify(moved));
+  await page.keyboard.press("Control+z");
+  await page.click('.dt-phead[data-k="a.i"]');
+  await page.click('.dt-pbody [data-dt-act="remove"]');
+  const gone = await page.evaluate(() => ({ labels: ED.q.parts.map(p => p.label).join(), slots: ED.q.pieces["a.i"].objects.filter(o => o.t === "slot" && o.k === "label").map(o => o.part).sort().join() }));
+  check(gone.labels === "a,a.i,b,c,d" && gone.slots === "a,a.i", "details: (a)(i) removed, (a)(ii) is (a)(i) and carries (a)'s label", JSON.stringify(gone));
+  await page.keyboard.press("Control+z");
+  await page.click('.dt-phead[data-k="d"]');
+  await page.click('.dt-pbody [data-dt-act="add"]');
+  await pause(200);
+  check(await page.evaluate(() => ET?.ref?.fk) === "q:e", "details: a part added after (d) is (e), typed in at once");
+  await page.keyboard.type("Explain your answer.");
+  await page.keyboard.press("Escape"); await page.keyboard.press("Escape");
+  const warns = await page.evaluate(() => [...document.querySelectorAll(".dt-wl")].map(e => e.textContent));
+  check(warns.includes("(e) has no marks") && warns.includes("(e)'s marking is empty"), "details: what (e) still needs is listed", warns.join("; "));
+  await ctx.close();
+}
+
+async function saving() {
+  const { ctx, page } = await fresh();
+  await open(page, "modern_2026_p1_q1");
+  // a change, not saved: kept as a draft over a reload
+  await page.click('.ed-answer [data-v="C"]');
+  check((await status(page)).includes("your copy is made when you save"), "saving: unsaved, the copy made when saved", await status(page));
+  await pause(800);
+  await page.reload();
+  await page.waitForSelector(".ed-sheet", { timeout: 30000 });
+  await pause(200);
+  check(await page.evaluate(() => ED.q.answer) === "C" && (await status(page)).includes("Unsaved") && (await page.textContent("#toasts")).includes("are back"), "saving: the draft is back after a reload", await status(page));
+  // Save: your copy (the address names it); again: a second version
+  await page.keyboard.press("Control+s");
+  await page.waitForFunction(() => C.mine.length === 1 && location.hash.startsWith("#edit.local-"));
+  check((await status(page)).includes("Saved in My questions") && (await page.textContent("[data-ed-title]")).startsWith("Your copy of"), "saving: Save makes your copy, and the address names it", await status(page));
+  await page.click('.ed-answer [data-v="D"]');
+  await page.click('[data-ed="save"]');
+  await pause(300);
+  await page.click('[data-ed="versions"]');
+  const vs = await page.evaluate(() => [...document.querySelectorAll(".ed-v b")].map(e => e.textContent));
+  check(vs.length === 4 && vs[0] === "Now" && vs[3] === "The bank's question", "versions: now, two saves, the bank's question", vs.join(" | "));
+  await page.click('[data-ed="vshow"][data-v="1"]');
+  check(await page.evaluate(() => ED.showOrig && edShown().answer) === "C" && (await page.textContent(".ed-note")).includes("Saved"), "versions: an earlier one shown");
+  await page.click('.ed-note [data-ed="vback"]');
+  check(await page.evaluate(() => !ED.showOrig && ED.q.answer) === "C" && (await status(page)).includes("Unsaved"), "versions: gone back to it (to be saved)", await status(page));
+  // Cancel discards; the question's page offers your copy
+  await page.click('.ea-acts [data-ed="leave"]');
+  await page.click('.app [role="dialog"] .btn.danger');
+  await page.waitForFunction(() => location.hash === "#question.modern_2026_p1_q1");   // (opened by a reload: back to the question's page)
+  await page.waitForSelector(".sheet");
+  check(!!(await page.$('[data-act="edit"][data-id^="local-"]')) && await page.evaluate(() => C.q[C.mine[0].id].answer) === "D", "saving: Cancel discards, the saved copy stays; the question's page offers Edit your copy");
+  // the bank's question changed since: said over your copy and on its card
+  await page.evaluate(() => { const r = BK.recs.get(C.mine[0].id); r.q.derived_from.hash = "an older version"; });
+  await page.click('[data-act="edit"][data-id^="local-"]');
+  await page.waitForSelector(".ed-sheet");
+  check(!!(await page.$(".ed-note.ed-changed")), "the bank's changed: said over your copy");
+  await page.evaluate(() => { location.hash = "#mine"; });
+  await page.waitForSelector(".lb-card");
+  check(!!(await page.$(".lb-card .lb-changed")), "the bank's changed: said on its card");
+  // My questions: a backup
+  const [dl] = await Promise.all([page.waitForEvent("download"), page.click('[data-act="lb-backup"]')]);
+  const file = JSON.parse(fs.readFileSync(await dl.path(), "utf8"));
+  check(file.kind === "bank" && file.questions.length === 1 && file.questions[0].derived_from?.id === "modern_2026_p1_q1", "My questions: a backup downloads your questions", dl.suggestedFilename());
+  // a new written question: typed in at once; what it lacks is badged on its card
+  await page.click('.ph-actions [data-act="new-question"]');
+  await page.click('.app [role="dialog"] .dialog-actions button:nth-child(2)');
+  await page.waitForFunction(() => ED.isNew && ET?.ref?.fk === "q:stem", null, { timeout: 30000 });
+  check(await mine(page) === 2, "a new question: in My questions at once, typed in");
+  await page.keyboard.type("A ball is thrown upwards.");
+  await page.keyboard.press("Escape");
+  await page.click('[data-ed="save"]');
+  await pause(300);
+  await page.click('.ea-acts [data-ed="leave"]');
+  await page.waitForSelector(".lb-card");
+  check(await page.evaluate(() => document.querySelectorAll(".lb-card").length === 2 && document.querySelectorAll(".lb-card .lb-badge").length === 1 && [...document.querySelectorAll(".lb-card b")].some(b => b.textContent.includes("A ball is thrown"))),
+        "My questions: two cards, the new one by its words, badged (no marks, no marking)");
+  // Browse: yours only when their filter asks
+  await page.evaluate(() => { location.hash = "#browse"; });
+  await page.waitForSelector(".card");
+  const bank = await page.evaluate(() => document.querySelectorAll(".card").length);
+  await page.click('.b-f[data-f="mine"] .chip[data-v="yes"]').catch(async () => { await page.click('[data-act="b-more"]'); await page.click('.b-mw .b-f[data-f="mine"] .chip[data-v="yes"]'); await page.click('[data-act="b-more-close"]'); });
+  await page.waitForFunction(() => document.querySelector("#b-count")?.textContent.startsWith("2 "));
+  check(bank > 2 && await page.evaluate(() => [...document.querySelectorAll(".card")].every(c => c.dataset.id.startsWith("local-"))), "Browse: your own questions when their filter is on");
+  // from the builder, your copy takes the original's place; deleting it says the paper uses it
+  await page.evaluate(() => { location.hash = "#build"; });
+  await page.waitForSelector(".bd-page");
+  const orig = await page.evaluate(() => state.basket[0]);
+  await page.evaluate(id => editQuestion(id), orig);
+  await page.waitForSelector(".ed-sheet");
+  await page.evaluate(() => { const t = edObjects("q:stem").find(o => o.t === "text"); ED.sels = [{ fk: "q:stem", id: t.id }]; edNudge(1, 0, 0.5); });
+  await page.click('[data-ed="save"]');
+  await page.waitForFunction(o => !state.basket.includes(o), orig);
+  const lid = await page.evaluate(() => state.basket[0]);
+  check(lid.startsWith("local-") && await page.evaluate(id => C.byId[id].from, lid) === orig, "the builder: your copy saved takes the original's place in the paper");
+  await page.evaluate(() => { location.hash = "#mine"; });
+  await page.waitForSelector(".lb-card");
+  await page.click(`[data-act="lb-menu"][data-v="q:${lid}"]`);
+  await page.click('.pop [data-act="lb-del"]');
+  check((await page.textContent(".app [role=dialog]")).includes("paper"), "deleting a question your paper uses asks first");
+  await page.click('.app [role="dialog"] .btn.danger');
+  check(await page.evaluate(id => !state.basket.includes(id) && !C.byId[id], lid), "deleted, it is out of the paper too");
+  await ctx.close();
+}
+
+// a copy of a question with a drawing, saved and opened again after a reload: as saved, its drawing the bank's own
+async function copies() {
+  const { ctx, page } = await fresh();
+  await open(page, "modern_2025_p1_q4");
+  const img = await page.evaluate(() => { const walk = l => { for (const o of l) { if (o.t === "img") return o.id; const f = walk(o.children || []); if (f) return f; } return null; }; return walk(edObjects("q:stem")); });
+  await page.evaluate(() => { ED.sels = [{ fk: "q:stem", id: "o2" }]; edNudge(1, 0, 0.5); });
+  await page.click('[data-ed="save"]');
+  await page.waitForFunction(() => location.hash.startsWith("#edit.local-"));
+  await pause(300);
+  await page.reload();
+  await page.waitForFunction(() => ED.q && document.querySelector(".ed-sheet"), null, { timeout: 30000 });
+  await pause(300);
+  const st = await page.evaluate(id => ({ dirty: edDirty(), changed: edChanged({ fk: "q:stem", id }), moved: edChanged({ fk: "q:stem", id: "o2" }), status: document.querySelector(".ed-status").textContent }), img);
+  check(!st.dirty && !st.changed && st.moved && st.status.includes("Saved"), "a copy reopened after a reload: as saved, its drawing the bank's (not changed), its move kept", JSON.stringify(st));
+  await ctx.close();
+}
+
+const ONLY = process.env.ONLY?.split(",");
+const run = async (name, f) => { if (!ONLY || ONLY.includes(name)) await f(); };
+process.on("uncaughtException", err => { check(false, "a step threw", err.message.split("\n")[0]); });
+for (const [name, f] of [["picking", picking], ["touch", touch], ["typing", typing], ["formulas", formulas], ["tables", tables], ["options", options], ["details", details], ["saving", saving], ["copies", copies]]) {
+  try { await run(name, f); } catch (err) { check(false, `${name}: a step threw`, err.message.split("\n")[0]); }
+}
+for (const p of problems) check(false, p);
+await browser.close();
+server.kill();
+console.log(failed ? `${failed} failed` : "all passed");
+process.exit(failed ? 1 : 0);

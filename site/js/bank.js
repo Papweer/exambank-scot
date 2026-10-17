@@ -1,0 +1,190 @@
+// Your own questions, kept in this browser (IndexedDB): copies of the bank's questions and questions made from
+// scratch, each course's its own (docs/editor_plan.md, "Editor"). One of yours is a question in the bank's format
+// (origin "local", created and modified; a copy's derived_from: the bank question's id and version), its drawings
+// and pictures inside it as data URLs, so it stays as it is whatever happens to the bank's; with it, its last 10
+// saved versions. What the editor has not saved yet is kept as a draft. Everything is read once, when the site
+// starts (bkLoad), and kept in memory; each change is written at once.
+// For the course shown, yours are index entries as the bank's are (C.byId, C.q, C.search; C.mine, newest first), so a
+// question's page, Browse (its "Your own questions" filter), Practice and the builder take them as they take the
+// bank's. While on the page their drawings are object URLs (bkShort); kept, data URLs again (bkPortable).
+// Files: a bank file ({format, kind: "bank", course, questions, assets}) holds yours, to download as a backup or to
+// share, and to import (a question whose id is taken by a different one comes in as a new one).
+
+const BK_DB = "question-bank", BK_VERSIONS = 10;
+const BK = { db: null, recs: new Map(), drafts: new Map(), toData: new Map(), toUrl: new Map() };   // recs: id -> {q, versions}
+
+// ---------- the database ----------
+const bkReq = r => new Promise((ok, fail) => { r.onsuccess = () => ok(r.result); r.onerror = () => fail(r.error); });
+async function bkLoad() {                                  // (no IndexedDB, as in some private windows: kept for this visit only)
+  try {
+    const open = indexedDB.open(BK_DB, 1);
+    open.onupgradeneeded = () => { open.result.createObjectStore("questions", { keyPath: "q.id" }); open.result.createObjectStore("drafts"); };
+    BK.db = await bkReq(open);
+    const tx = BK.db.transaction(["questions", "drafts"]), drafts = tx.objectStore("drafts");
+    const [recs, keys, values] = await Promise.all([bkReq(tx.objectStore("questions").getAll()), bkReq(drafts.getAllKeys()), bkReq(drafts.getAll())]);
+    for (const rec of recs) BK.recs.set(rec.q.id, rec);
+    keys.forEach((k, i) => BK.drafts.set(k, values[i]));
+  } catch { BK.db = null; }
+}
+function bkWrite(store, fn) {                               // a change written (fn gets the store); a word if it could not be
+  if (!BK.db) return Promise.resolve(false);
+  return new Promise(ok => {
+    const tx = BK.db.transaction(store, "readwrite");
+    fn(tx.objectStore(store));
+    tx.oncomplete = () => ok(true);
+    tx.onerror = tx.onabort = ev => { ev.preventDefault?.(); toast("This browser could not keep it: its storage may be full. Download a backup from My questions."); ok(false); };
+  });
+}
+const bkPutRec = rec => { BK.recs.set(rec.q.id, rec); bkSync(rec.q.id); return bkWrite("questions", s => s.put(rec)); };
+const bkDelRec = id => { BK.recs.delete(id); bkSync(id); return bkWrite("questions", s => s.delete(id)); };
+function bkDraft(key) { return BK.drafts.get(key) || null; }
+function bkSetDraft(key, draft) { BK.drafts.set(key, draft); return bkWrite("drafts", s => s.put(draft, key)); }
+function bkDropDraft(key) { if (!BK.drafts.delete(key)) return Promise.resolve(true); return bkWrite("drafts", s => s.delete(key)); }
+const bkKeep = () => navigator.storage?.persist?.().catch(() => false);   // (asked when the first question is kept)
+
+// ---------- drawings and pictures: object URLs on the page, data URLs kept ----------
+function bkUrlOf(data) {                                    // a data URL as an object URL (the same one each time)
+  let url = BK.toUrl.get(data);
+  if (!url) {
+    const [head, body] = data.split(","), bytes = /;base64$/.test(head) ? Uint8Array.from(atob(body), c => c.charCodeAt(0)) : new TextEncoder().encode(decodeURIComponent(body));
+    url = URL.createObjectURL(new Blob([bytes], { type: head.slice(5).replace(/;.*$/, "") }));
+    BK.toUrl.set(data, url); BK.toData.set(url, data);
+  }
+  return url;
+}
+async function bkDataOf(url) {                              // an object URL's file as a data URL (the bank's drawings: fetched once)
+  if (!BK.toData.has(url)) {
+    const blob = await fetch(url).then(r => r.blob());
+    const data = await new Promise((ok, fail) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = () => fail(r.error); r.readAsDataURL(blob); });
+    BK.toData.set(url, data); BK.toUrl.set(data, url);
+  }
+  return BK.toData.get(url);
+}
+function bkImages(q) {                                      // every picture and drawing in a question
+  const out = [];
+  const walk = list => { for (const o of list || []) { if (o.t === "img") out.push(o); walk(o.children); for (const c of o.cells || []) walk(c.children); } };
+  for (const p of Object.values(q.pieces || {})) walk(p.objects);
+  for (const p of Object.values(q.ms || {})) walk(p.row?.body?.objects);
+  return out;
+}
+function bkShort(q) { for (const o of bkImages(q)) if (o.src.startsWith("data:")) o.src = bkUrlOf(o.src); return q; }
+async function bkLink(q) {                                  // a bank question's drawings known by their data URLs: a copy of one shows
+  for (const o of bkImages(q)) if (o.src.startsWith("blob:")) await bkDataOf(o.src).catch(() => {});   //  them by the bank's own URLs
+}
+async function bkPortable(q) { for (const o of bkImages(q)) if (o.src.startsWith("blob:")) o.src = await bkDataOf(o.src); return q; }
+
+// ---------- yours as the course's entries ----------
+const bkWords = q => Object.values(q.pieces || {}).flatMap(p => p.objects).flatMap(function words(o) {
+  return o.t === "text" ? o.paras.flatMap(p => p.runs.map(r => r.s || "")) : (o.children || o.cells?.flatMap(c => c.children || []) || []).flatMap(words);
+}).join(" ").replace(/\s+/g, " ").trim();
+function bkEntry(q) {                                       // an index entry, as the bank's (tools/export_site.py makes theirs)
+  const m = q.meta || {}, created = new Date(q.created);
+  const parts = (q.parts || []).map(p => ({ label: p.label, parent: p.parent ?? null, marks: p.marks ?? null, space: p.space ?? null, topic: p.meta?.topic ?? null,
+    skills: p.meta?.skills || [], kind: p.meta?.kind ?? null, formulas: p.meta?.formulas || [], routine: p.meta?.routine ?? null, challenging: p.meta?.challenging ?? null,
+    commands: p.meta?.commands || [], depends_on: p.depends_on || [], given: p.given ?? null }));
+  return { id: q.id, local: true, from: q.derived_from?.id ?? null, modified: q.modified,
+           source: q.source || { paper: `local_${created.getFullYear()}`, section: "", q: 1, label: "" }, type: q.type, marks: q.marks || 0,
+           unit: m.unit ?? null, topics: m.topics || [], kind: m.kind ?? null, routine: m.routine ?? null, challenging: m.challenging ?? null,
+           in_spec: m.in_spec || "yes", formulas: m.formulas || [], commands: m.commands || [], answer: q.answer ?? null, parts };
+}
+function bkSync(id, listed = true) {                        // one of yours on the course's pages again (or gone from them)
+  if (!C) return;
+  const rec = BK.recs.get(id);
+  if (rec && rec.q.course === C.id) { C.byId[id] = bkEntry(rec.q); C.q[id] = bkShort(structuredClone(rec.q)); C.search[id] = bkWords(rec.q); }
+  else if (C.byId[id]?.local) { delete C.byId[id]; delete C.q[id]; delete C.search[id]; }
+  if (listed) bkList();
+}
+const bkList = () => { C.mine = [...BK.recs.values()].filter(r => r.q.course === C.id).sort((a, b) => b.q.modified.localeCompare(a.q.modified)).map(r => C.byId[r.q.id]); };
+onCourse(() => { for (const id of new Set([...BK.recs.keys(), ...Object.keys(C.byId).filter(id => C.byId[id].local)])) bkSync(id, false); bkList(); });
+const bkCopiesOf = id => (C.mine || []).filter(e => e.from === id);
+// what a question of yours is called: a copy by the question it came from, yours by its summary, else its first words
+function bkLabel(e, long) {
+  if (e.from) { const o = C.byId[e.from]; return o ? (long ? `Your copy of ${longLabel(o)}` : `Your ${shortLabel(o)}`) : "Your copy"; }
+  const q = C.q[e.id], words = q?.meta?.summary || bkWords(q || {});
+  return words ? (words.length > (long ? 80 : 34) ? `${words.slice(0, long ? 78 : 32).replace(/\s+\S*$/, "")}…` : words) : "Your own question";
+}
+const bkBankChanged = e => !!e?.from && !!C.byId[e.from] && BK.recs.get(e.id)?.q.derived_from?.hash !== C.byId[e.from].v;
+
+// ---------- keeping one: a copy made the first time, a version each time ----------
+const bkSnapOf = q => JSON.stringify({ pieces: q.pieces, ms: q.ms, parts: q.parts, answer: q.answer ?? null, meta: q.meta, marks: q.marks });
+async function bkSave(q, from) {                           // q: the editor's (object URLs); from: the bank question a new copy is of. -> its id
+  const kept = await bkPortable(structuredClone(q)), now = new Date().toISOString();
+  let rec = BK.recs.get(kept.id);
+  if (!rec) {                                              // (the first save of a copy: a question of yours)
+    const id = `local-${Date.now().toString(36)}`;
+    Object.assign(kept, { id, origin: "local", created: now, derived_from: { id: from, hash: C.byId[from]?.v ?? null } });
+    rec = { q: kept, versions: [] };
+    bkKeep();
+  }
+  kept.modified = now;
+  const snap = bkSnapOf(kept);
+  if (rec.versions[0]?.snap !== snap) rec.versions = [{ at: now, snap }, ...rec.versions].slice(0, BK_VERSIONS);
+  rec.q = kept;
+  await bkPutRec(rec);
+  return kept.id;
+}
+async function bkNew(type) {                                // a new question, in the course's newest style, kept at once -> its id
+  const newest = [...C.entries].filter(e => e.type === "written").sort((a, b) => year(b) - year(a))[0];
+  await need([newest.id]);
+  const base = C.q[newest.id], now = new Date().toISOString(), id = `local-${Date.now().toString(36)}`;
+  let n = 0;
+  const next = () => `o${++n}`, text = (x, w) => ({ id: next(), t: "text", x, y: 0, w, paras: [{ runs: [] }] });
+  const stem = { w: 436.08, h: type === "mcq" ? 160 : 13.29, objects: [{ id: next(), t: "slot", k: "num", x: 3.39, y: 0 }, text(24.76, 400)] };
+  const q = { format: 1, course: C.id, id, origin: "local", created: now, modified: now, type, marks: type === "mcq" ? 1 : 0,
+              meta: { unit: null, topics: [], kind: null, formulas: [], commands: [], in_spec: "yes", summary: "" }, parts: [], style: structuredClone(base.style),
+              pieces: { stem }, ms: {}, maths: {} };
+  if (type === "mcq") {                                    // (five options, A to E, each its letter and what it holds)
+    "ABCDE".split("").forEach((key, k) => stem.objects.push({ id: next(), t: "group", role: "option", key, x: 24.76, y: 40 + 18.87 * k, w: 150, h: 12.99,
+                                                              children: [{ id: next(), t: "slot", k: "key", x: 0, y: 0 }, text(28.43, 120)] }));
+  } else {                                                 // (a part, (a), and its marking row in the course's columns)
+    q.ms_style = structuredClone(base.ms_style);
+    q.parts = [{ label: "a", marks: null, space: 150, meta: {} }];
+    q.pieces.a = { w: 457.9, h: 13.29, objects: [{ id: next(), t: "slot", k: "label", part: "a", x: 27.6, y: 0 }, text(50.28, 380), { id: next(), t: "slot", k: "marks", part: "a", x: 457.9, y: 0 }] };
+    q.ms.a = dtNewRow(base, null, "a", next);
+  }
+  await bkPutRec({ q, versions: [] });
+  bkKeep();
+  return id;
+}
+async function bkDuplicate(id) {
+  const rec = BK.recs.get(id), copy = structuredClone(rec.q), now = new Date().toISOString();
+  Object.assign(copy, { id: `local-${Date.now().toString(36)}`, created: now, modified: now });
+  await bkPutRec({ q: copy, versions: [] });
+  return copy.id;
+}
+function bkDelete(ids) {                                    // -> undo: puts them back
+  const gone = ids.map(id => BK.recs.get(id)).filter(Boolean);
+  for (const rec of gone) { bkDelRec(rec.q.id); bkDropDraft(rec.q.id); }
+  return () => { for (const rec of gone) bkPutRec(rec); };
+}
+
+// ---------- files: a backup, a question or a few to share; importing them ----------
+const bkFile = ids => ({ format: 1, kind: "bank", course: C.id, questions: ids.map(id => BK.recs.get(id)?.q).filter(Boolean), assets: {} });
+function bkDownload(name, obj) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(obj)], { type: "application/json" }));
+  a.download = name.replace(/[\\/:*?"<>|]+/g, "").trim() || "questions.json";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+async function bkImport(files) {                            // -> {added, papers, other}: how many came in, and what was not ours to take
+  let added = 0, papers = 0, other = 0;
+  for (const f of files) {
+    let data;
+    try { data = JSON.parse(await f.text()); } catch { other++; continue; }
+    if (data?.kind === "paper" || data?.items) { papers++; continue; }
+    const qs = data?.kind === "bank" ? data.questions || [] : data?.pieces ? [data] : null;
+    if (!qs) { other++; continue; }
+    for (const q of qs) {
+      if (!q?.pieces || !q.type) continue;
+      const have = BK.recs.get(q.id), now = new Date().toISOString(), course = q.course || data.course || C.id;
+      if (have && bkSnapOf(have.q) === bkSnapOf(q)) continue;   // (already here, as it is)
+      const kept = { ...structuredClone(q), course, origin: "local", created: q.created || now, modified: q.modified || now };
+      if (have || !/^local-/.test(kept.id || "")) kept.id = `local-${Date.now().toString(36)}${added}`;
+      await bkPutRec({ q: kept, versions: [] });
+      added++;
+    }
+  }
+  if (added) bkKeep();
+  return { added, papers, other };
+}

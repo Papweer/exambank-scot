@@ -22,7 +22,12 @@
 .lb-meta b { font-weight: 600; }
 .lb-meta > span { color: var(--subtext0); font-size: .92em; }
 .lb-acts { display: flex; justify-content: flex-end; align-items: center; gap: 4px; min-height: 12px; margin-top: auto; padding: 4px 8px 8px; }
-/* a question saved without something important: a badge on its picture */
+.lb-meta .lb-changed { display: inline-flex; align-items: center; gap: 5px; color: var(--text); --icon: 13px; }   /* (the bank's question changed since) */
+.lb-changed .icon { color: var(--warn); }
+.lb-kept { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: var(--gap); padding: 10px 12px; border-radius: var(--r-panel); background: var(--mantle);
+           --icon: 17px; }                                    /* (where your questions are kept, and a backup) */
+.lb-kept > span { flex: 1 1 320px; }
+/* a question still lacking something important: a badge on its picture */
 .lb-badge { position: absolute; top: 8px; right: 8px; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--warn); color: var(--base); --icon: 15px; box-shadow: var(--shadow-paper); }
 
 /* selecting: a tick on each item, the ticked ones marked, a bar at the foot */

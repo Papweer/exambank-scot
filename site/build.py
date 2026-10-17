@@ -7,6 +7,8 @@ data/<course>/), fetched when the course is chosen:
                                            dataset: tools/export_site.py), its sheets and papers
     build/data/<course>/papers/<paper>.json    a paper's questions in full, with their drawings
     build/data/<course>/res/<sheet>-<n>.png    the pages of its data and relationships sheets
+    build/mathjax/, build/mathlive/        MathJax 4 (TeX in, SVG out, the Termes font) and MathLive, from node_modules:
+                                           loaded by the question editor the first time a formula is changed
 Each data file is fetched with a hash of its contents (?v=), so a browser never mixes a new build with files it kept
 from an old one. The files are fetched, so the site needs a server (a tablet on the same network opens it at this
 computer's address):
@@ -28,11 +30,17 @@ SITE = Path(__file__).parent
 ROOT = SITE.parent
 OUT = SITE / "build"
 CORE = ["fontmetrics", "maths", "layout", "piece", "scheme"]     # in dependency order
-SCRIPTS = ["ui.js", "app.js", "profiles.js", "sample.js", "nav.js", "themes.js", "browse.js", "practice.js", "booklet.js", "builder.js",
-           "cover.js", "library.js"]                             # (one scope: a file's top level may use only those before it)
-STYLES = ["structure.css", "nav.css", "themes.css", "browse.css", "practice.css", "builder.css", "cover.css", "library.css"]
+SCRIPTS = ["ui.js", "app.js", "profiles.js", "bank.js", "sample.js", "nav.js", "themes.js", "browse.js", "practice.js", "booklet.js",
+           "builder.js", "cover.js", "library.js", "editor.js", "edmaths.js", "edtext.js", "edtables.js", "eddetails.js", "edpage.js"]
+                                                                 # (one scope: a file's top level may use only those before it)
+STYLES = ["structure.css", "nav.css", "themes.css", "browse.css", "practice.css", "builder.css", "cover.css", "library.css",
+          "editor.css"]
+MATHJAX = [("mathjax/startup.js", "startup.js"), ("mathjax/core.js", "core.js"), ("mathjax/input/tex.js", "input/tex.js"),   # (the loader,
+           ("mathjax/input/tex/extensions", "input/tex/extensions"), ("mathjax/output/svg.js", "output/svg.js"),        #  TeX in, SVG
+           ("@mathjax/mathjax-termes-font/svg.js", "termes/svg.js"), ("@mathjax/mathjax-termes-font/svg", "termes/svg")]  #  out: no menu or speech)
+MATHLIVE = [("mathlive/mathlive.min.mjs", "mathlive.min.mjs"), ("mathlive/fonts", "fonts")]
 HEAVY = 150_000
-INDEX_KEYS = ["id", "source", "type", "marks", "unit", "topics", "kind", "routine", "challenging", "in_spec", "formulas",
+INDEX_KEYS = ["id", "v", "source", "type", "marks", "unit", "topics", "kind", "routine", "challenging", "in_spec", "formulas",
               "commands", "answer", "parts"]
 
 
@@ -82,15 +90,18 @@ def drawings_of(obj, out):
 
 def write_papers(data, index, out):
     """One file per paper: its questions in full and their drawings ({questions: {id: q}, figs: {src: drawing}});
-    returns {paper: (size, version)}."""
+    returns {paper: (size, version)}. Each index entry gets its question's version (v): a copy of it in someone's bank
+    knows from it when the bank's question has changed."""
     out.mkdir(parents=True)
-    by_paper, papers = {}, {}
+    by_paper, papers, entries = {}, {}, {e["id"]: e for e in index}
     for e in index:
         by_paper.setdefault(e["source"]["paper"], []).append(e["id"])
     for paper, ids in by_paper.items():
         questions, srcs = {}, set()
         for qid in ids:
-            q = json.loads((data / "q" / f"{qid}.json").read_text())
+            raw = (data / "q" / f"{qid}.json").read_bytes()
+            q = json.loads(raw)
+            entries[qid]["v"] = version(raw)
             drawings_of(q, srcs)
             questions[qid] = q
         body = json.dumps({"questions": questions, "figs": {s: drawing(data / s) for s in sorted(srcs)}},
@@ -163,12 +174,30 @@ def build_course(course):
     return {**{k: course[k] for k in ("id", "name", "level", "subject")}, "v": version(text)}
 
 
+def copy_scripts():
+    """MathJax's TeX-to-SVG components with the Termes font's SVG data, and MathLive with its fonts, as the packages lay
+    them out (npm install puts them in node_modules)."""
+    for folder, files in [("mathjax", MATHJAX), ("mathlive", MATHLIVE)]:
+        for src, dst in files:
+            a, b = ROOT / "node_modules" / src, OUT / folder / dst
+            if not a.exists():
+                raise SystemExit(f"{a.relative_to(ROOT)} is missing: run npm install")
+            if a.is_dir():
+                shutil.copytree(a, b, dirs_exist_ok=True)
+            else:
+                b.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(a, b)
+
+
 def main():
     if (OUT / "data").exists():
         shutil.rmtree(OUT / "data")
     courses = [build_course(c) for c in json.loads((SITE / "data" / "courses.json").read_text())
                if (SITE / "data" / c["id"] / "index.json").exists()]
-    site = {"courses": courses, "metrics": json.loads((SITE / "fonts" / "sqa-font-metrics.json").read_text())}
+    copy_scripts()
+    site = {"courses": courses, "metrics": json.loads((SITE / "fonts" / "sqa-font-metrics.json").read_text()),
+            "mathjax": {"style": json.loads((ROOT / "tools" / "mathjax_style.json").read_text()),   # (tuned as the converter
+                        "glyphs": json.loads((ROOT / "tools" / "mathjax_glyphs.json").read_text())}}  #  tunes it)
     fonts = "\n".join(
         f'@font-face {{ font-family: "sqa-font"; src: url("{data_uri((SITE / "fonts" / f"sqa-font-{face}.ttf").read_bytes(), "font/ttf")}"); '
         f"font-weight: {w}; font-style: {s}; }}"

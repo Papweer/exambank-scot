@@ -1,4 +1,4 @@
-// Typing in a text section, and formulas (docs/editor_design.md, round 3). A paragraph is edited as a row of atoms (a
+// Typing in a text, and formulas (docs/editor_design.md, round 3). A paragraph is edited as a row of atoms (a
 // character with its style, a formula, a forced line break, a tab) with its soft breaks (where a printed line
 // wrapped); an edit re-breaks the lines from the one edited, at the section's width, and stops where the breaks meet
 // the stored ones again (lines before the edited one never change: docs/editor_plan.md, "Text sections"). A run of
@@ -6,12 +6,11 @@
 // an editable copy of its own lines, each where the printed one is, so the browser's caret, selection handles,
 // magnifier, spelling, autocorrect and dictation work; the editor still makes every change (it re-breaks the lines and
 // draws the copy again). The text's tools are in the toolbar's row; words highlighted bring a compact bar of them.
-// Formulas open in a visual editor (MathLive), what they print as drawn by MathJax (mathjax.js), LaTeX on the side.
+// Formulas open in a visual editor (MathLive), what they print as drawn by MathJax (edmaths.js), LaTeX on the side.
 // Typing aids (TX.aids): "." between digits is the papers' decimal point "·"; ^ and _ start a raised or lowered run
 // (to a space); "-" in a raised run is the papers' minus; "x10^" is "× 10" with a raised power. Ctrl+Z undoes one.
-"use strict";
 
-const TX = { aids: true };
+const TX = { aids: store.get("ed-aids", true) };
 const TX_STYLE = ["b", "i", "u", "sup", "sub", "size", "color", "ls"];
 const { textWidth, width: txRunsWidth, size: txSize } = CORE.layout;
 const { face: txFace, getMetrics } = CORE.fontmetrics;
@@ -88,22 +87,24 @@ function txLineRanges(atoms, soft) {                        // the lines: [{s, e
 // paper re-set in sqa-font keeps its printed breaks, its lines shorter than the width), a line keeps its stored break
 // while it fits, and only a line that no longer fits pushes words on: a small change moves no other line.
 const TX_OVER = 1;                                          // pt a line may run past its width (as stored: the browser's widths
-function txRebreak(atoms, soft, from, W, hang, st) {        //  and the PDF's differ by a fraction; a digit changed moves nothing)
+                                                            //  and the PDF's differ by a fraction; a digit changed moves nothing)
+function txFurthest(atoms, pos, limit, avail, st) {         // the last break that fits a line from pos (or the first, if none)
+  let best = null;
+  for (let j = pos + 1; j <= limit; j++) {
+    if (j < limit && !(txIsSpace(atoms[j - 1]) && !txIsSpace(atoms[j]))) continue;   // (after a space, before a word)
+    const fits = txMeasure(atoms.slice(pos, j), st) <= avail + 0.01;
+    if (fits || best === null) best = j;
+    if (!fits) break;
+  }
+  return best;
+}
+const txBrAfter = (atoms, pos) => { const b = atoms.findIndex((a, j) => j >= pos && a.br); return b < 0 ? atoms.length : b; };
+function txRebreak(atoms, soft, from, W, hang, st) {
   W += TX_OVER;
   const lines = txLineRanges(atoms, soft);
   let k = lines.findIndex(l => from >= l.s && (from < l.e || (from === l.e && (l.br || l === lines[lines.length - 1]))));
   if (k < 0) k = lines.length - 1;
-  const furthest = (pos, limit, avail) => {                 // the last break that fits from pos (or the first, if none)
-    let best = null;
-    for (let j = pos + 1; j <= limit; j++) {
-      if (j < limit && !(txIsSpace(atoms[j - 1]) && !txIsSpace(atoms[j]))) continue;
-      const fits = txMeasure(atoms.slice(pos, j), st) <= avail + 0.01;
-      if (fits || best === null) best = j;
-      if (!fits) break;
-    }
-    return best;
-  };
-  const brAfter = pos => { const b = atoms.findIndex((a, j) => j >= pos && a.br); return b < 0 ? atoms.length : b; };
+  const furthest = (pos, limit, avail) => txFurthest(atoms, pos, limit, avail, st), brAfter = pos => txBrAfter(atoms, pos);
   const filled = lines.every((l, idx) => idx === k || l.br || idx === lines.length - 1 || furthest(l.s, brAfter(l.s), W - (idx > 0 ? hang : 0)) === l.e);
   const out = new Set([...soft].filter(i => i <= lines[k].s));
   let pos = lines[k].s, n = k;
@@ -123,6 +124,20 @@ function txRebreak(atoms, soft, from, W, hang, st) {        //  and the PDF's di
     pos = best; n++;
   }
   return out;
+}
+// A text's lines all broken again at its width (the width changed): each line takes the words that fit; a forced break
+// stays where it is.
+function txReflow(o, base) {
+  const st = txStyleOf(o, base), bare = txBareBreaks(o), W = o.w + TX_OVER;
+  for (const para of o.paras) {
+    const { atoms } = txAtoms(para), soft = new Set(), hang = para.hang || 0;
+    for (let pos = 0, n = 0; pos < atoms.length; pos++, n++) {   // (each stretch to a forced break, or the end)
+      const limit = txBrAfter(atoms, pos);
+      for (let best; (best = txFurthest(atoms, pos, limit, W - (n > 0 ? hang : 0), st)) !== null && best < limit; pos = best, n++) soft.add(best);
+      pos = limit;
+    }
+    para.runs = txRuns(atoms, soft, bare);
+  }
 }
 const txShift = (soft, at, n) => new Set([...soft].filter(i => n >= 0 || i <= at || i > at - n).map(i => i > at ? i + n : i));
 // A paragraph's content (its characters with their styles, a formula, a break by force): typed back to what it was
@@ -374,7 +389,7 @@ function txBegin(ref, at = null, how = "point") {
   else ET.a = ET.f = last;
   ET.startHits = new Set(txRunsInto().map(b => b.id));      // (what it ran into already, as printed, is not said)
   ET.startParas = new Map(o.paras.map(p => [txContent(txAtoms(p).atoms), JSON.stringify(p.runs)]));
-  ED.frame?.selected?.();
+  edPageSelected();
   txCeMount();
   txDraw();
   edRefreshChrome();
@@ -612,7 +627,7 @@ function txCeReconcile() {                                  // an input method's
   txCeRender();
 }
 
-// ---------- the text tools (frames.js shows them in the toolbar while a text is typed in) ----------
+// ---------- the text tools (edpage.js shows them in the toolbar's row while a text is typed in) ----------
 const TX_SYMBOLS = ["×", "·", "−", "±", "°", "Ω", "μ", "λ", "θ", "Δ", "π", "ρ", "≈", "→", "⁻¹", "²", "³"];
 function txRefocus() { ET?.ce?.focus({ preventScroll: true }); }
 document.addEventListener("pointerdown", ev => { if (ev.target.closest?.("[data-tx]") && ev.pointerType === "mouse") ev.preventDefault(); });   // (the caret keeps the keys)
@@ -661,7 +676,7 @@ function txSelBar() {
   for (const b of bar.querySelectorAll("[data-txq]")) b.setAttribute("aria-pressed", String(!!st[b.dataset.txq]));
   const bw = bar.offsetWidth, bh = bar.offsetHeight;
   let top = edCoarse() ? r.bottom + 30 : r.top - bh - 8;
-  if (top < 8 + (parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--proto-h")) || 0)) top = r.bottom + 12;
+  if (top < ($(".ea-bar")?.getBoundingClientRect().bottom ?? 0) + 8) top = r.bottom + 12;   // (not under the editor's bar)
   bar.style.left = `${Math.max(8, Math.min(innerWidth - bw - 8, r.left + r.width / 2 - bw / 2))}px`;
   bar.style.top = `${Math.min(innerHeight - bh - 8, top)}px`;
 }
@@ -697,14 +712,6 @@ const FX_NUC = new RegExp(`\\{\\}(?:\\^${FX_SCR}_${FX_SCR}|_${FX_SCR}\\^${FX_SCR
 const fxUnbrace = s => s.startsWith("{") ? s.slice(1, -1) : s;
 const fxInto = t => t.replace(/½/g, "\\half ").replace(FX_PRE, (m, a, z, x) => `{}^{${a}}_{${z}}${/^(\\mathrm\{[^{}]*\}|[A-Za-z])$/.test(x) ? x : `{${x}}`}`);
 const fxOutOf = t => t.replace(/\\half ?/g, "½").replace(FX_NUC, (m, a1, z1, z2, a2, x) => `\\prescript{${fxUnbrace(a1 ?? a2)}}{${fxUnbrace(z1 ?? z2)}}{${fxUnbrace(x)}}`);
-let edML = null;
-function edMathLive() {                                     // (loaded the first time a formula is opened)
-  return edML ||= import(new URL("mathlive/mathlive.min.mjs", location.href).href).then(ML => {
-    ML.MathfieldElement.fontsDirectory = new URL("mathlive/fonts/", location.href).href;
-    ML.MathfieldElement.soundsDirectory = null;
-    return ML;
-  }, e => { edML = null; throw e; });
-}
 let FX = null;                                              // the formula open: {target, fresh, tex, size, ss, mf, initial, pop}
 function txFormula(target) {                                // target: null (a new one at the caret), {p, i} (the edited text's),
   const fresh = target?.fresh;                              //  {ref} (a formula object), {fresh} (a new formula object)
@@ -725,7 +732,7 @@ function txFormula(target) {                                // target: null (a n
     <div class="tabs ed-fxtabs">${Object.keys(TX_PAL).map(n => `<button data-fx="tab" data-v="${n}" aria-selected="${n === tab}"><span class="lbl">${n}</span></button>`).join("")}</div>
     <div class="ed-fxpal">${keys(tab)}</div>
     <details class="ed-fxlatex"><summary>LaTeX</summary><textarea class="ed-fxsrc" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" rows="2" aria-label="The formula in LaTeX">${esc(tex)}</textarea></details>
-    <div class="ed-fxacts">${at ? btn("Remove", "trash", { sm: true, kind: "ghost", attrs: 'data-fx="remove"' }) : ""}<span class="grow"></span>${btn("Cancel", "", { sm: true, attrs: 'data-fx="cancel"' })}${btn("Done", "check", { sm: true, kind: "primary", attrs: 'data-fx="done"' })}</div></div>`, "ed-fxpop");
+    <div class="ed-fxacts">${at ? btn("Remove", "trash", { sm: true, kind: "ghost", attrs: 'data-fx="remove"' }) : ""}<span class="grow"></span>${btn("Cancel", "", { sm: true, attrs: 'data-fx="cancel"' })}${btn("Done", "check", { sm: true, kind: "primary", attrs: 'data-fx="done"' })}</div></div>`, "ed-fxpop", true);
   FX = { target: at, fresh, tex, size, ss, pop, keys };
   txFxPlace(at);
   pop.addEventListener("keydown", ev => {                   // (Enter: done; Esc: as it was)

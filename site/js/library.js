@@ -1,39 +1,42 @@
-// My library: the saved papers and the user's own questions, kept in this browser, each course its own. One page with
-// both lists: Saved papers as rows, My questions as cards with their pictures; everything on an item in its ⋯ (a click
-// opens it); each list has Select, which ticks items (a click, shift-click for a run) for a bar that downloads or
-// deletes them. Your questions are found by a search box, the type as a switch and the units as chips; Import takes
-// files (a button, or dropped anywhere on the page); a question saved without something important has a badge on its
-// picture. The saved papers are the builder's (opened there); the questions are sample data (sample.js), copies of
-// bank questions drawn as their originals, until there is an editor.
+// My library: the saved papers and your own questions, kept in this browser, each course its own. One page with both
+// lists: Saved papers as rows, My questions as cards with their pictures; everything on an item in its ⋯ (a click
+// opens it); each list has Select, which ticks items (a click, shift-click for a run) for a bar that acts on them. Your
+// questions (bank.js) are found by a search box, the type as a switch and the units as chips; a line says where they
+// are kept, with a backup to download; Import takes files (a button, or dropped anywhere on the page); a question
+// still lacking something important (eddetails.js) has a badge on its picture, one whose bank question has changed
+// since you copied it says so. The saved papers are the builder's (opened there).
 
-const LB = { mine: null, selecting: null, picked: new Set(), anchor: null, q: "", unit: "", type: "" };
-perCourse(LB, () => ({ mine: null, selecting: null, picked: new Set(), anchor: null, q: "", unit: "", type: "" }));
-const lbMine = () => LB.mine ||= sampleMine();
+const LB = { selecting: null, picked: new Set(), anchor: null, q: "", unit: "", type: "" };
+perCourse(LB, () => ({ selecting: null, picked: new Set(), anchor: null, q: "", unit: "", type: "" }));
+const lbMine = () => C.mine || [];
 const lbPapers = () => [...bdPaperList()].sort((a, b) => b.at - a.at);
 function lbFound() {                                       // your questions as the search and filters leave them
   const words = findWords(LB.q);
-  return lbMine().filter(q => { const e = C.byId[q.from], text = haystack(e);
+  return lbMine().filter(e => { const text = haystack(e);
     return (!LB.unit || e.unit === LB.unit) && (!LB.type || e.type === LB.type) && words.every(w => text.includes(w)); });
 }
+const lbSafari = () => /^((?!chrome|chromium|android|crios|fxios|edg).)*safari/i.test(navigator.userAgent);
 
-// ---------- a saved paper (a row), one of the user's questions (a card) ----------
-const lbTick = key => `<span class="lb-tick" aria-hidden="true">${icon("check")}</span>`;
+// ---------- a saved paper (a row), one of your questions (a card) ----------
+const lbTick = () => `<span class="lb-tick" aria-hidden="true">${icon("check")}</span>`;
 const lbMore = key => iconbtn("more", "More", `data-act="lb-menu" data-v="${key}" aria-haspopup="true"`);
 function lbPaper(p) {
   const key = `paper:${p.id}`, sel = LB.selecting === "paper", picked = LB.picked.has(key);
   const here = p.id === BD.current ? `<span class="tag">In the builder</span>` : "";
-  return `<div class="lb-item lrow" data-lb-open="${key}" ${sel ? `aria-selected="${picked}"` : ""}>${sel ? lbTick(key) : ""}<span class="lrow-icon">${icon("build")}</span>
+  return `<div class="lb-item lrow" data-lb-open="${key}" ${sel ? `aria-selected="${picked}"` : ""}>${sel ? lbTick() : ""}<span class="lrow-icon">${icon("build")}</span>
     <div class="lrow-main"><b>${esc(p.title)} ${here}</b><span class="dim">${plural(p.snap.basket.length, "question")} · ${bdSnapMarks(p.snap)} marks · changed ${bdWhen(p.at)}</span></div>
     <div class="lrow-actions">${sel ? "" : lbMore(key)}</div></div>`;
 }
-function lbQuestion(q) {
-  const e = C.byId[q.from], key = `q:${q.id}`, sel = LB.selecting === "q", picked = LB.picked.has(key);
-  const badge = q.warn ? `<span class="lb-badge" title="${esc(q.warn)}" aria-label="${esc(q.warn)}">${icon("info")}</span>` : "";
-  return `<div class="lb-item lb-card" data-lb-open="${key}" ${sel ? `aria-selected="${picked}"` : ""}>${sel ? lbTick(key) : ""}
-    <div class="lb-thumb"><div class="thumb-box" data-thumb="${q.from}" data-whole="1"></div>${badge}</div>
-    <div class="lb-meta"><b>${esc(shortLabel(e))} <span class="tag">your copy</span></b><span class="lb-topic" data-unit="${e.unit}"><i class="dot"></i>${esc(shortTopic(e.topics[0]))}</span>
-      <span>${plural(e.marks, "mark")} · changed ${bdWhen(q.at)}</span></div>
-    <div class="lb-acts">${sel ? "" : lbMore(key)}</div></div>`;
+function lbQuestion(e) {
+  const key = `q:${e.id}`, sel = LB.selecting === "q", picked = LB.picked.has(key), warn = dtWarnings(C.q[e.id]).map(w => w.text).join("; ");
+  const badge = warn ? `<span class="lb-badge" title="${esc(warn)}" aria-label="${esc(warn)}">${icon("info")}</span>` : "";
+  return `<div class="lb-item lb-card" data-lb-open="${key}" ${sel ? `aria-selected="${picked}"` : ""}>${sel ? lbTick() : ""}
+    <div class="lb-thumb"><div class="thumb-box" data-thumb="${e.id}" data-whole="1"></div>${badge}</div>
+    <div class="lb-meta"><b>${esc(shortLabel(e))} <span class="tag">${e.from ? "your copy" : "your own"}</span></b>
+      ${bkBankChanged(e) ? `<span class="lb-changed">${icon("info")}The bank's question has changed</span>` : ""}
+      <span class="lb-topic" data-unit="${e.unit || ""}"><i class="dot"></i>${esc(shortTopic(e.topics[0]))}</span>
+      <span>${plural(e.marks, "mark")} · changed ${bdWhen(e.modified)}</span></div>
+    <div class="lb-acts">${sel ? "" : `${btn("Edit", "edit", { sm: true, attrs: `data-act="edit" data-id="${e.id}"` })}${lbMore(key)}`}</div></div>`;
 }
 
 // ---------- finding your questions: a search box, the type as a switch, the units as chips ----------
@@ -42,26 +45,30 @@ function lbFind() {
     ${tabs([["", "All"], ["mcq", "Multiple choice"], ["written", "Written"]], LB.type, "lb-type", "choice")}
     <div class="chips">${C.units.filter(u => !u.off).map(u => `<button class="chip lb-unit" data-act="lb-unit" data-v="${u.id}" data-unit="${u.id}" aria-pressed="${LB.unit === u.id}">${esc(u.short)}</button>`).join("")}</div></div>`;
 }
+// where yours are kept, with a backup (Safari clears a site's storage after 7 days without a visit)
+const lbKept = () => `<div class="lb-kept">${icon("info")}<span>Your questions are kept in this browser, on this device only${lbSafari() ? ", and Safari clears them after 7 days without a visit (unless this site is on your Home Screen)" : ""}. Download a backup now and then: Import puts it back, here or in another browser.</span>
+  ${btn("Download a backup", "download", { sm: true, attrs: `data-act="lb-backup" ${lbMine().length ? "" : "disabled"}` })}</div>`;
 
 // ---------- the page ----------
 function lbSection(kind) {
   const isPaper = kind === "paper", items = isPaper ? lbPapers() : lbFound(), all = isPaper ? items : lbMine(), sel = LB.selecting === kind;
   const head = `<div class="lb-sechead"><h2>${isPaper ? "Saved papers" : "My questions"} <span class="count">${all.length}</span></h2><div class="ph-actions">
     ${all.length ? btn(sel ? "Done" : "Select", sel ? "check" : "select", { kind: sel ? "primary" : "", attrs: `data-act="lb-select" data-v="${kind}" aria-pressed="${sel}"` }) : ""}
-    ${btn("Import", "upload", { attrs: 'data-act="lb-import"' })}${isPaper ? btn("New paper", "plus", { attrs: 'data-act="lb-new"' }) : btn("New question", "plus", { attrs: 'data-act="edit"' })}</div></div>`;
+    ${btn("Import", "upload", { attrs: 'data-act="lb-import"' })}${isPaper ? btn("New paper", "plus", { attrs: 'data-act="lb-new"' }) : btn("New question", "plus", { attrs: 'data-act="new-question"' })}</div></div>`;
   let body;
   if (!all.length) body = isPaper
     ? panel("", `<div class="empty"><span class="empty-icon">${icon("build")}</span><h2>No saved papers yet</h2><p>Papers you save in the builder appear here.</p>${btn("Start a paper", "plus", { kind: "primary", attrs: 'data-act="lb-new"' })}</div>`)
-    : panel("", `<div class="empty"><span class="empty-icon">${icon("edit")}</span><h2>No questions of your own yet</h2><p>Edit a question in the bank and your copy is kept here.</p>${btn("Browse questions", "browse", { kind: "primary", attrs: 'data-go="browse"' })}</div>`);
+    : panel("", `<div class="empty"><span class="empty-icon">${icon("edit")}</span><h2>No questions of your own yet</h2><p>Edit a question in the bank and your copy is kept here, or start a new one.</p>
+        <div class="row">${btn("Browse questions", "browse", { kind: "primary", attrs: 'data-go="browse"' })}${btn("New question", "plus", { attrs: 'data-act="new-question"' })}</div></div>`);
   else if (isPaper) body = panel("", items.map(lbPaper).join(""), { cls: `list${sel ? " lb-selecting" : ""}`, flush: true });
   else body = `${lbFind()}${items.length ? `<div class="lb-cards${sel ? " lb-selecting" : ""}">${items.map(lbQuestion).join("")}</div>` : `<p class="hint lb-none">None of your questions match.</p>`}`;
-  return `<section class="lb-sec" id="${isPaper ? "lb-papers" : "lb-mine"}">${head}${body}${sel ? lbBar(kind, items) : ""}</section>`;
+  return `<section class="lb-sec" id="${isPaper ? "lb-papers" : "lb-mine"}">${head}${isPaper ? "" : lbKept()}${body}${sel ? lbBar(kind, items) : ""}</section>`;
 }
 function lbBar(kind, items) {                              // the selection's bar: what is ticked, and what can be done with it
   const n = LB.picked.size, word = kind === "paper" ? "paper" : "question";
   return `<div class="lb-bar"><b>${n ? `${plural(n, word)} selected` : `Click ${word}s to select them`}</b><span class="grow"></span>
     ${btn(n === items.length ? "Select none" : "Select all", "", { sm: true, kind: "ghost", attrs: `data-act="lb-all" data-v="${kind}"` })}
-    ${kind === "q" ? btn("Add to the paper", "plus", { sm: true, attrs: `data-act="todo" data-msg="Not built yet: your copies would go in the paper being built." ${n ? "" : "disabled"}` }) : ""}
+    ${kind === "q" ? btn("Add to the paper", "plus", { sm: true, attrs: `data-act="lb-badd" ${n ? "" : "disabled"}` }) : ""}
     ${btn("Download", "download", { sm: true, attrs: `data-act="lb-bdown" ${n ? "" : "disabled"}` })}${btn("Delete", "trash", { sm: true, kind: "danger", attrs: `data-act="lb-bdel" ${n ? "" : "disabled"}` })}
     ${btn("Done", "", { sm: true, kind: "primary", attrs: 'data-act="lb-select" data-v="done"' })}</div>`;
 }
@@ -77,9 +84,15 @@ function renderMine(main) { lbRender(main, "mine"); }
 function renderLibrary(main) { lbRender(main, "library"); }
 addEventListener("hashchange", () => { LB.scrolled = false; LB.selecting = null; LB.picked.clear(); });
 
-// ---------- importing: Import picks files, or they are dropped anywhere on the page. Nothing is imported yet: it says
-// what it would do with them (a paper file to Saved papers, a question or a bank of them to My questions). ----------
-const lbImported = files => toast(`Importing isn't built yet. ${files.length ? `“${files.map(f => f.name).join("”, “")}” would` : "A paper file would"} go to Saved papers, or My questions for questions.`);
+// ---------- importing: Import picks files, or they are dropped anywhere on the page. Questions and banks of them come
+// into My questions; a paper file is not imported yet (it says so). ----------
+async function lbImported(files) {
+  if (!files.length) return;
+  const { added, papers, other } = await bkImport(files);
+  const said = [added ? `${plural(added, "question")} added to My questions` : "", papers ? "paper files can't be imported yet" : "", other ? `${plural(other, "file")} not a question file` : ""].filter(Boolean);
+  toast(said.length ? `${said.join("; ")}.`.replace(/^./, c => c.toUpperCase()) : "Those questions are here already");
+  if (added) lbRedraw();
+}
 function lbPick() {
   const input = document.createElement("input");
   input.type = "file";
@@ -94,7 +107,7 @@ const lbFiles = ev => [...(ev.dataTransfer?.types || [])].includes("Files");
 document.addEventListener("dragenter", ev => {
   if (!lbOnPage() || !lbFiles(ev)) return;
   lbDragDepth++;
-  if (!$(".lb-dropall")) $("#app").insertAdjacentHTML("beforeend", `<div class="lb-dropall">${icon("upload")}<b>Drop to import</b><span>Papers go to Saved papers, questions to My questions</span></div>`);
+  if (!$(".lb-dropall")) $("#app").insertAdjacentHTML("beforeend", `<div class="lb-dropall">${icon("upload")}<b>Drop to import</b><span>Questions go to My questions</span></div>`);
 });
 document.addEventListener("dragover", ev => { if (lbOnPage() && lbFiles(ev)) ev.preventDefault(); });
 document.addEventListener("dragleave", () => { if (lbOnPage() && --lbDragDepth <= 0) { lbDragDepth = 0; $(".lb-dropall")?.remove(); } });
@@ -108,22 +121,40 @@ document.addEventListener("drop", ev => {
 
 // ---------- actions ----------
 const lbRedraw = () => { const y = scrollY; render(); window.scrollTo(0, y); };
-function lbDelete(keys) {                                  // (papers and questions, back with Undo)
-  const papers = bdPaperList(), before = { papers: [...papers], mine: [...lbMine()], current: BD.current, saved: BD.savedSig };
+const lbFileName = ids => ids.length === 1 ? `${shortLabel(C.byId[ids[0]])}.json` : `My questions (${C.name}, ${new Date().toISOString().slice(0, 10)}).json`;
+function lbDelete(keys) {                                  // (papers and questions, back with Undo; questions a paper uses: asked first)
+  const ids = keys.filter(k => k.startsWith("q:")).map(k => k.slice(2));
+  const uses = basket => basket.some(id => ids.includes(id)), saved = lbPapers().filter(p => p.id !== BD.current && uses(p.snap.basket));
+  const using = [...(uses(state.basket) ? [`“${BD.title}”, being built`] : []), ...saved.map(p => `“${p.title}”`)];
+  if (using.length) return dialog(ids.length === 1 ? "Delete a question a paper uses?" : "Delete questions papers use?",
+    `<p>${esc(using.join(", "))} ${using.length === 1 ? "uses" : "use"} ${ids.length === 1 ? "it" : "some of them"}: deleting takes ${ids.length === 1 ? "it" : "them"} out of ${using.length === 1 ? "that paper" : "those papers"} too.</p>`,
+    [["Keep", "", null], ["Delete", "danger", () => lbDeleteNow(keys)]]);
+  lbDeleteNow(keys);
+}
+function lbDeleteNow(keys) {
+  const papers = bdPaperList(), before = { papers: structuredClone(papers), current: BD.current, saved: BD.savedSig, basket: [...state.basket] };
+  const ids = [];
   for (const k of keys) {
     const [kind, id] = k.split(":");
     if (kind === "paper") { const i = papers.findIndex(p => p.id === id); if (i >= 0) papers.splice(i, 1); if (BD.current === id) { BD.current = null; BD.savedSig = null; } }
-    else LB.mine = lbMine().filter(q => q.id !== id);
+    else ids.push(id);
     LB.picked.delete(k);
   }
+  for (const p of papers) p.snap.basket = p.snap.basket.filter(id => !ids.includes(id));   // (a question gone: out of the papers too)
+  state.basket = state.basket.filter(id => !ids.includes(id));
+  const putBack = ids.length ? bkDelete(ids) : () => {};
+  setActiveNav();
   lbRedraw();
-  toast(`Deleted ${keys.length === 1 ? "it" : plural(keys.length, keys[0].startsWith("paper") ? "paper" : "question")}`,
-        () => { papers.splice(0, papers.length, ...before.papers); LB.mine = before.mine; BD.current = before.current; BD.savedSig = before.saved; lbRedraw(); });
+  toast(`Deleted ${keys.length === 1 ? "it" : plural(keys.length, keys[0].startsWith("paper") ? "paper" : "question")}`, () => {
+    putBack();
+    papers.splice(0, papers.length, ...before.papers); BD.current = before.current; BD.savedSig = before.saved; state.basket = before.basket;
+    setActiveNav(); lbRedraw();
+  });
 }
-function lbDuplicate(key) {
+async function lbDuplicate(key) {
   const [kind, id] = key.split(":");
   if (kind === "paper") { const p = bdPaperList().find(x => x.id === id), title = `${p.title} (copy)`; bdPaperList().push({ id: `paper-${Date.now()}`, title, at: Date.now(), snap: { ...p.snap, title } }); }
-  else { const q = lbMine().find(x => x.id === id); LB.mine.unshift({ ...q, id: `local-${Date.now()}`, at: Date.now() }); }
+  else await bkDuplicate(id);
   lbRedraw();
   toast("Duplicated");
 }
@@ -145,13 +176,14 @@ document.addEventListener("click", ev => {
     if (LB.selecting === (kind === "paper" ? "paper" : "q")) return lbToggle(key, ev.shiftKey);
     if (kind === "paper") return bdOpenPaper(id);
     state.back = "My library";
-    return go("question", lbMine().find(q => q.id === id).from);
+    return go("question", id);
   }
   if (t?.dataset.act === "bd-open") { if (t.closest(".pop")) closePop(); return bdOpenPaper(t.dataset.v); }   // (the builder's own handler is for its page)
   if (!t?.dataset.act?.startsWith("lb-")) return;
   const d = t.dataset;
   if (d.scrim && ev.target !== t) return;
   if (t.closest(".pop")) closePop();
+  const qIds = () => [...LB.picked].filter(k => k.startsWith("q:")).map(k => k.slice(2));
   switch (d.act) {
     case "lb-new": return bdNewPaper();
     case "lb-select": LB.selecting = d.v === "done" || LB.selecting === d.v ? null : d.v; LB.picked.clear(); LB.anchor = null; return lbRedraw();
@@ -164,14 +196,26 @@ document.addEventListener("click", ev => {
       const [kind, id] = d.v.split(":");
       if (kind === "paper") return openPop(t, `<div class="pop-list">${bdItem(`data-act="bd-open" data-v="${id}"`, "Open in the builder", "build")}${bdItem(`data-act="lb-dup" data-v="${d.v}"`, "Duplicate", "copy")}
         ${bdItem('data-act="todo" data-msg="Not built yet: this would download the paper as a file."', "Download as a file", "download")}<div class="pop-sep">${bdItem(`data-act="lb-del" data-v="${d.v}"`, "Delete", "trash", { danger: true })}</div></div>`);
-      const q = lbMine().find(x => x.id === id);
-      return openPop(t, `<div class="pop-list">${bdItem(`data-go="question" data-arg="${q.from}"`, "Open", "eye")}${bdItem('data-act="edit"', "Edit", "edit")}
-        ${bdItem('data-act="todo" data-msg="Not built yet: your copy would go in the paper being built."', "Add to the paper", "plus")}${bdItem(`data-act="lb-dup" data-v="${d.v}"`, "Duplicate", "copy")}
-        ${bdItem('data-act="todo" data-msg="Not built yet: this would download the question as a file."', "Download as a file", "download")}<div class="pop-sep">${bdItem(`data-act="lb-del" data-v="${d.v}"`, "Delete", "trash", { danger: true })}</div></div>`);
+      const inPaper = state.basket.includes(id);
+      return openPop(t, `<div class="pop-list">${bdItem(`data-go="question" data-arg="${id}"`, "Open", "eye")}${bdItem(`data-act="edit" data-id="${id}"`, "Edit", "edit")}
+        ${bdItem(`data-act="lb-add" data-v="${id}"`, inPaper ? "Take it out of the paper" : "Add to the paper", inPaper ? "check" : "plus")}${bdItem(`data-act="lb-dup" data-v="${d.v}"`, "Duplicate", "copy")}
+        ${bdItem(`data-act="lb-down" data-v="${id}"`, "Download as a file", "download")}<div class="pop-sep">${bdItem(`data-act="lb-del" data-v="${d.v}"`, "Delete", "trash", { danger: true })}</div></div>`);
     }
+    case "lb-add": return toggleBasket(d.v);
     case "lb-dup": return lbDuplicate(d.v);
     case "lb-del": return lbDelete([d.v]);
-    case "lb-bdown": return toast(`Not built yet: this would download ${plural(LB.picked.size, "file")}.`);
+    case "lb-down": return bkDownload(lbFileName([d.v]), bkFile([d.v]));
+    case "lb-backup": return bkDownload(lbFileName(lbMine().map(e => e.id)), bkFile(lbMine().map(e => e.id)));
+    case "lb-bdown": {
+      const ids = qIds();
+      if (!ids.length) return toast("Not built yet: papers download from the builder.");
+      return bkDownload(lbFileName(ids), bkFile(ids));
+    }
+    case "lb-badd": {
+      const add = qIds().filter(id => !state.basket.includes(id));
+      state.basket.push(...add); setActiveNav(); pulseCount();
+      return toast(`Added ${plural(add.length, "question")} to the paper`);
+    }
     case "lb-bdel": return lbDelete([...LB.picked]);
     case "lb-unit": LB.unit = LB.unit === d.v ? "" : d.v; return lbRedraw();
     case "lb-type": LB.type = d.v; return lbRedraw();

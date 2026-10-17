@@ -42,9 +42,10 @@ the converted dataset. This is where to find what that work needs.
   keeps its state for each course (`perCourse`; the builder its papers). What the bank does not have yet runs on
   sample data in `site/js/sample.js` (marked "sample" where it shows). To add a course: export it to
   `site/data/<course>/` and list it in `courses.json`, give it a profile in `profiles.js` where it differs from `BASE`
-  (and `courses/<course>/relationships.json` for its relationships' LaTeX), rebuild. Before the site goes public:
-  papers and questions kept in the browser (they live in memory now, with sample ones), the PDF export (Export says
-  what it would make), real metadata for the sample filters (`docs/metadata_needed.md`).
+  (and `courses/<course>/relationships.json` for its relationships' LaTeX), rebuild. Your own questions are kept in
+  the browser (IndexedDB, `bank.js`) and edited with the question editor (`#edit.<id>`). Before the site goes public:
+  saved papers kept in the browser (they live in memory now, with sample ones), the PDF export (Export says what it
+  would make), real metadata for the sample filters (`docs/metadata_needed.md`).
 - **No variants** (the user, 2026-10-14): the site has no families of near-identical questions (no grouping, versions
   filter or "other versions"); the export writes none.
 - **Page classes never reuse the renderer's names** (piece, text, run, maths, slot, rules, table, cell, group, figure,
@@ -59,8 +60,8 @@ the converted dataset. This is where to find what that work needs.
 
 - `docs/editor_plan.md`: "Decisions" (the rules every view must keep: questions look as printed, an edit changes
   nothing else), "Data format (format 1)", "Renderer and PDF", "Site data migration" (the data layout, loading,
-  IndexedDB, `paper.json` version 3, URLs with the course), "Editor" (the UX approach and the editor's plan), "Order
-  of work" (step 4, design: the site's style and pages done, the editor's rounds next).
+  IndexedDB, `paper.json` version 3, URLs with the course), "Editor" (the editor as built), "Order of work".
+- `docs/editor_design.md`: the editor's five design rounds, what each picked, and what building it settled.
 - `docs/website_design.md`: how each page works, as the design rounds decided.
 - `README.md`, "Website": building, testing and publishing the site; generated papers follow the 2025 N5
   single-sitting booklet (`shared/booklet_reference/`).
@@ -71,8 +72,8 @@ the converted dataset. This is where to find what that work needs.
 - **Design before building, in rounds.** Study how comparable tools handle the job, then show 2–3 concepts per round
   as clickable HTML prototypes, run locally (a tablet reaches them over the network); the user picks, and the next
   round builds on the picks. Order: a style for the whole site first; then the pages being redone (Browse, Practice,
-  the builder, My library with My questions; both done, 2026-10-16); then the editor's rounds. Touch support from the
-  first concept. Never build or restyle a page without an agreed concept.
+  the builder, My library with My questions; both done, 2026-10-16); then the editor's rounds (five, done and built,
+  2026-10-17). Touch support from the first concept. Never build or restyle a page without an agreed concept.
 - Prototypes draw real questions from the dataset with the rendering core, so they look as the site will.
 - Commit finished work without asking and report it; stop at
   review points and real decisions. Never start a paid model run without explicit permission and a token estimate.

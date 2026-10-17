@@ -1,4 +1,4 @@
-// Tables and multiple-choice options (docs/editor_design.md, round 4, as decided).
+// Tables and multiple-choice options in the editor (docs/editor_design.md, round 4).
 // A table picked shows its lines: the drawn ones and, dashed and faint, the ones it does not draw; a tap or click on a
 // line draws it or takes it away, a drag on it moves it (a column or row resized). Bars run over its columns and
 // beside its rows: a bar picks its column or row and then holds its menu (insert, the same sizes, delete); a grip at
@@ -8,7 +8,6 @@
 // long-press) menu has insert, delete, merge and split.
 // Options: the right answer is chosen in the panel and the marking under the question (editor.js); an option's
 // contents swap with another's (the letters stay as printed, the right answer goes with its contents).
-"use strict";
 
 const TB = { barAt: 0 };                                     // (when a bar was last tapped)
 

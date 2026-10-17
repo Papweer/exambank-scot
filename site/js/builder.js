@@ -105,7 +105,7 @@ function bdPaint() {
 function bdActs(id) {
   return [["bd-parts", "Choose parts", "select", C.byId[id].type === "written" && bdLeaves(id).length > 1, false, "Parts"],
           ["bd-break", BD.breaks.has(id) ? "Remove the page break" : "Start on a new page", "pagebreak", true, false, "New page"],
-          ["open", "Open the question", "eye", true, false, "Open"], ["edit", "Edit a copy", "edit", true, false, "Edit"],
+          ["open", "Open the question", "eye", true, false, "Open"], ["edit", C.byId[id].local ? "Edit" : "Edit a copy", "edit", true, false, "Edit"],
           ["bd-remove", "Remove from the paper", "trash", true, true, "Remove"]];
 }
 const bdActAttrs = (id, act) => act === "open" ? `data-go="question" data-arg="${id}"` : `data-act="${act}" data-id="${id}"`;
@@ -593,6 +593,17 @@ function bdMove(id, d) {                                   // (Alt with the arro
   bdSetSection(ids);
   bdRedraw();
   $(`.bd-crow[data-id="${id}"]`)?.focus({ preventScroll: true });
+}
+function bdSwapQuestion(from, to) {                        // a question replaced by your copy of it: its parts, space and breaks kept
+  const k = state.basket.indexOf(from);
+  if (k < 0) return;
+  state.basket[k] = to;
+  const key = x => x === from ? to : x.startsWith(`${from}|`) ? `${to}${x.slice(from.length)}` : x;
+  BD.keep = new Map([...BD.keep].map(([x, v]) => [key(x), v])); BD.given = new Map([...BD.given].map(([x, v]) => [key(x), v]));
+  BD.space = new Map([...BD.space].map(([x, v]) => [key(x), v]));
+  BD.breaks = new Set([...BD.breaks].map(key)); BD.pbreaks = new Set([...BD.pbreaks].map(key));
+  for (const f of ["sel", "hov", "choosing", "inview"]) if (BD[f] === from) BD[f] = to;
+  setActiveNav();
 }
 function bdRemove(id) {
   const k = state.basket.indexOf(id);

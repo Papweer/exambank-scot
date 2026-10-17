@@ -1,6 +1,6 @@
-// Stand-ins for what the bank does not have yet, so the pages can be used: until papers and questions are kept for
-// real, a starter paper, saved papers, questions of your own and starred questions, all made from the course's
-// questions. Everything here goes when the real data comes.
+// Stand-ins for what the bank does not have yet, so the pages can be used: until papers are kept for real, a starter
+// paper, saved papers and starred questions, all made from the course's questions. Everything here goes when the real
+// data comes.
 
 const sampleNewest = test => C.entries.filter(e => e.in_spec !== "no" && test(e)).sort((a, b) => year(b) - year(a) || a.source.paper.localeCompare(b.source.paper) || a.source.q - b.source.q);
 const sampleUnits = () => C.units.filter(u => !u.off);
@@ -19,11 +19,5 @@ function sampleSaved() {
     { title: `${first?.name || C.subject} homework`, days: 14, ids: sampleNewest(e => e.type === "written" && e.unit === first?.id).slice(0, 4) },
     { title: `${last?.short || C.subject} starter`, days: 18, ids: sampleNewest(e => e.unit === last?.id).slice(0, 3) },
   ].map(p => ({ title: p.title, at: Date.now() - p.days * day, ids: p.ids.map(e => e.id) }));
-}
-// questions of your own: copies of bank questions (until there is an editor), one saved without something important
-function sampleMine() {                                    // (written questions and a multiple choice one)
-  const written = sampleNewest(e => e.type === "written"), mcq = sampleNewest(e => e.type === "mcq"), days = [0.2, 2, 5, 9, 21];
-  return [written[0], written[7], mcq[3], written[14], written[21]].filter(Boolean).map((e, i) => ({ id: `local-${i + 1}`, from: e.id, at: Date.now() - days[i] * 864e5,
-                                                                                                    warn: i === 3 ? "No marking for one of its parts" : null }));
 }
 const sampleStarred = () => { const pool = sampleNewest(e => e.type === "written"); return [pool[1], pool[10]].filter(Boolean).map(e => e.id); };

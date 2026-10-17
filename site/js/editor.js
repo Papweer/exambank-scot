@@ -1,37 +1,14 @@
-// The editing basics as the rounds decided them (docs/editor_design.md): a question opened as a working copy, its pieces
-// drawn by the rendering core on sheets of paper (each part's marking under it), what a click or tap picks (the whole
-// thing first; a click again on it, its part under the pointer), the selection (one thing or several at one level) and
-// its outline and handles, moving with snapping and guides, resizing and turning, cut, copy, paste, grouping, undo and
-// redo, saving, the original, the touch gestures, and what the panel holds. frames.js puts it on the page; proto.js
-// starts it.
-// Drawing: each sheet holds its content at 1 px per pt (padded by ED_PAD), scaled (CSS transform) to the zoom; what the
-// editor draws over it (outlines, handles, guides) is in screen px, so it stays one size whatever the zoom.
-"use strict";
+// The question editor (docs/editor_plan.md, "Editor"; its design: docs/editor_design.md), on its own page (#edit.<id>,
+// edpage.js): a question opened as a working copy, its pieces drawn by the rendering core on sheets of paper (each
+// part's marking under it), what a click or tap picks (the whole thing first; a click again on it, its part under the
+// pointer), the selection (one thing or several at one level), its outline and handles, moving with snapping and
+// guides, resizing and turning, cut, copy, paste, grouping, undo and redo, the original, the touch gestures (pinch to
+// zoom, a two-finger tap to undo, three to redo, a long press for the menu), and what the panel holds. Typing and
+// formulas: edtext.js and edmaths.js; tables and options: edtables.js; the question's details: eddetails.js; keeping
+// it: bank.js.
+// Drawing: each sheet holds its content at 1 px per pt (padded by ED_PAD), scaled (a CSS transform) to the zoom; what
+// the editor draws over it (outlines, handles, guides) is in screen px, so it stays one size whatever the zoom.
 
-Object.assign(ICONS, {
-  text: '<path d="M5 7V5h14v2M12 5v14M9 19h6"/>',
-  maths: '<path d="M3.5 13H6l3.5 6.5L14 4.5h6.5"/>',
-  picture: '<rect x="3.5" y="5" width="17" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m4.5 17.5 5-5 4 4 2.5-2.5 3.5 3.5"/>',
-  shape: '<rect x="3.5" y="10.5" width="9" height="9" rx="1.2"/><circle cx="15.5" cy="8.5" r="5"/>',
-  redo: '<path d="M15 14l4.5-4.5L15 5"/><path d="M19.5 9.5H9a5 5 0 0 0 0 10h3.5"/>',
-  group: '<rect x="3.5" y="3.5" width="17" height="17" rx="2.5" stroke-dasharray="2.5 2.5"/><rect x="7" y="7" width="5.5" height="5.5" rx="1"/><rect x="11.5" y="11.5" width="5.5" height="5.5" rx="1"/>',
-  ungroup: '<rect x="3.5" y="3.5" width="7.5" height="7.5" rx="1.2"/><rect x="13" y="13" width="7.5" height="7.5" rx="1.2"/>',
-  inside: '<path d="M9 4.5H4.5V9M15 4.5h4.5V9M9 19.5H4.5V15M15 19.5h4.5V15"/><circle cx="12" cy="12" r="2.2"/>',
-  reset: '<path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3L4.5 9"/><path d="M4.5 4.5V9H9"/>',
-  close: '<path d="M6 6l12 12M18 6 6 18"/>',
-  magnet: '<path d="M6 4.5v7a6 6 0 0 0 12 0v-7"/><path d="M6 8.5h3.5M14.5 8.5H18M9.5 4.5v7a2.5 2.5 0 0 0 5 0v-7"/>',
-  nosnap: '<path d="M6 4.5v7a6 6 0 0 0 12 0v-7"/><path d="M6 8.5h3.5M14.5 8.5H18M9.5 4.5v7a2.5 2.5 0 0 0 5 0v-7M3.5 3.5l17 17"/>',
-  cut: '<circle cx="6.5" cy="17.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/><path d="M8.3 15.7 17 4.5M15.7 15.7 7 4.5"/>',
-  paste: '<rect x="5.5" y="5" width="13" height="15.5" rx="2"/><path d="M9 5V3.5h6V5M9 11h6M9 15h4"/>',
-  dup: '<rect x="8" y="8" width="11" height="11" rx="2"/><path d="M5 15V6a1 1 0 0 1 1-1h9M13.5 11v5M11 13.5h5"/>',
-  alignl: '<path d="M4.5 3.5v17M8 7.5h10M8 14.5h6"/>', alignr: '<path d="M19.5 3.5v17M6 7.5h10M10 14.5h6"/>',
-  alignc: '<path d="M12 3.5v17M6 7.5h12M8.5 14.5h7"/>', alignt: '<path d="M3.5 4.5h17M7.5 8v10M14.5 8v6"/>',
-  alignb: '<path d="M3.5 19.5h17M7.5 6v10M14.5 10v6"/>', alignm: '<path d="M3.5 12h17M7.5 6v12M14.5 8.5v7"/>',
-  shift: '<path d="M12 4.5 4.5 12H8v6.5h8V12h3.5z"/>', straight: '<path d="M4 12h16M16.5 8.5 20 12l-3.5 3.5M7.5 8.5 4 12l3.5 3.5"/>',
-  hand: '<path d="M8 12V6.5a1.5 1.5 0 0 1 3 0V11V5a1.5 1.5 0 0 1 3 0v6V6.5a1.5 1.5 0 0 1 3 0v7c0 4-2.5 6.5-6 6.5-2.5 0-4-1.3-5.5-3.5L4 13a1.4 1.4 0 0 1 2.2-1.7L8 13.5"/>',
-});
-const KINDS = { recall: "Recall", formula: "Use a relationship", graph: "Graph", calculation: "Calculation", explanation: "Explanation",
-                experimental: "Experimental", open: "Open-ended" };
 const ED_ZOOMS = [0.5, 0.625, 0.75, 0.875, 1, 1.25, 1.5, 2, 2.5, 3];   // of the printed size
 const ED_PAD = 16;                                          // pt of paper round a piece
 const ED_SLOP = { mouse: 3, pen: 4, touch: 10 };            // px a click may miss by
@@ -42,44 +19,35 @@ const ED_LONG = 500;                                        // ms: a long press
 const ED_DBL = 400;                                         // ms: a double click or tap
 
 const ED = {
-  data: null,                                               // {questions, order: [{id, covers}], taxonomy}
-  id: null, q: null, orig: null,                            // the question open: its working copy and the official one
-  undo: [], redo: [], saved: null, savedAt: null,
-  lid: null, from: null, isNew: false, view: null,         // (bank.js: yours being edited, the bank's it came from, a version shown)
+  id: null, q: null, orig: null,                            // the question open (its id: the bank's, or yours), its working copy,
+                                                            //  and what it came from (the bank's question; yours: as it was opened)
+  from: null, isNew: false,                                 // the bank question it is a copy of; a question of your own made new
+  back: null,                                               // where Cancel goes: {hash, name}
+  undo: [], redo: [], saved: null, draftAt: null,           // the copy as last saved (a snapshot), a draft's time
+  view: null,                                               // an earlier version shown in place of the copy: {i, name, q}
   sels: [],                                                 // what is picked: [{fk, id}], one frame and one level
   inside: null,                                             // {fk, id}: the group gone into (its children are the level)
   hover: null,
   zoom: null,                                               // of the printed size; null: fitted to the space
   showOrig: false,
   surfaces: [],                                             // the sheets: [{el, s, frames: [{fk, el}], boxes, over, make}]
-  frame: null,                                              // the page around the editor (frames.js)
-  snap: true,                                               // snapping on (Alt, or Free on touch, turns it off for a drag)
+  snap: store.get("ed-snap", true),                         // snapping on (Alt turns it off for a drag)
   mods: { add: false },                                     // Pick several (in the toolbar): each tap adds or takes away, as Shift
   step: 0,                                                  // the nudge pad's step (ED_NUDGE)
   lock: true,                                               // a picture keeps its proportions (Shift the other way)
   clip: null, lastFk: "q:stem",
-  tbSel: null,                                              // a picked table's cells: {fk, id, r0, c0, r1, c1} (tables.js)
+  tbSel: null,                                              // a picked table's cells: {fk, id, r0, c0, r1, c1} (edtables.js)
 };
 
-// ---------- loading and opening ----------
-const edMathsByTex = new Map();                             // LaTeX -> [{sz, ss, v}]: every size it is typeset at
-async function edLoad() {
-  const data = await fetch(PROTO.data).then(r => { if (!r.ok) throw new Error(`questions: ${r.status}`); return r.json(); });
-  const urls = {};
-  for (const [src, v] of Object.entries(data.figs)) urls[src] = v.startsWith("data:") ? v : URL.createObjectURL(new Blob([v], { type: "image/svg+xml" }));
-  const point = o => {                                      // (each drawing at its object URL, as the site's loadPaper)
-    if (Array.isArray(o)) o.forEach(point);
-    else if (o && typeof o === "object") { if (o.t === "img" && urls[o.src]) o.src = urls[o.src]; for (const k in o) if (o[k] && typeof o[k] === "object") point(o[k]); }
-  };
-  for (const q of Object.values(data.questions)) {
-    point(q.pieces); point(q.ms); addMaths(q.maths);
-    for (const [k, v] of Object.entries(q.maths || {})) {
-      const m = /^([\d.]+)(?:\/([\d.]+))?\|([\s\S]*)$/.exec(k);
-      if (m) { if (!edMathsByTex.has(m[3])) edMathsByTex.set(m[3], []); edMathsByTex.get(m[3]).push({ sz: +m[1], ss: m[2] ? +m[2] : null, v }); }
-    }
+// ---------- opening ----------
+const { mathsBox, mathsKey } = CORE.maths;
+const edMathsByTex = new Map();                             // LaTeX -> [{sz, ss, v}]: every size the question has it at
+function edIndexMaths(q) {
+  edMathsByTex.clear();
+  for (const [k, v] of Object.entries(q.maths || {})) {
+    const m = /^([\d.]+)(?:\/([\d.]+))?\|([\s\S]*)$/.exec(k);
+    if (m) { if (!edMathsByTex.has(m[3])) edMathsByTex.set(m[3], []); edMathsByTex.get(m[3]).push({ sz: +m[1], ss: m[2] ? +m[2] : null, v }); }
   }
-  delete data.figs;
-  ED.data = data;
 }
 // A formula at a size it was not typeset at (its group scaled): its SVG at the nearest size, scaled (the editor will
 // typeset it again with MathJax)
@@ -99,16 +67,18 @@ function edEnsureMaths(q) {
   for (const p of Object.values(q.pieces)) each(p.objects, q.style);
   for (const p of Object.values(q.ms || {})) each(p.row?.body?.objects, q.ms_style);
 }
-const { mathsBox, mathsKey } = CORE.maths;
-const edSnap = (q = ED.q) => JSON.stringify({ pieces: q.pieces, ms: q.ms, parts: q.parts, answer: q.answer ?? null, meta: q.meta, marks: q.marks });
-function edOpen(q, orig) {                                  // a question to edit and the one it came from (bank.js says which)
-  ED.q = q; ED.orig = orig;
-  Object.assign(ED, { undo: [], redo: [], saved: edSnap(), sels: [], inside: null, hover: null, showOrig: false, tbSel: null });
+const edSnap = (q = ED.q) => bkSnapOf(q);                  // (what undo, saving and drafts keep: bank.js)
+function edOpen(id) {                                       // a question to edit: the bank's (a copy made when it is saved), or yours
+  const e = C.byId[id], base = e.local ? e.from && C.q[e.from] : C.q[id];   // (what it came from: the bank's question, when loaded)
+  const q = bkShort(structuredClone(e.local ? BK.recs.get(id).q : C.q[id]));  // (pictures by the same object URLs in the copy and
+  Object.assign(ED, { id, q, orig: base ? bkShort(structuredClone(base)) : structuredClone(q),   //  its original: bank.js)
+                      from: e.local ? e.from : id, isNew: e.local && !e.from,
+                      undo: [], redo: [], sels: [], inside: null, hover: null, showOrig: false, view: null, tbSel: null, zoom: null, lastFk: "q:stem" });
+  ED.saved = edSnap();
+  edIndexMaths(q);
+  edDraftBack();
 }
 const edDirty = () => edSnap() !== ED.saved;
-const edTitle = (q = ED.q) => { const s = q.source; if (!s) return "Your own question"; const sec = (s.section || "").replace(/^p/, ""), y = s.paper.match(/\d{4}/)?.[0] || "";
-  const era = s.paper.startsWith("old_") ? "Old Higher " : s.paper.startsWith("revised_") ? "Revised Higher " : "";
-  return `${era}${y}${sec ? ` Paper ${sec}` : ""} · Question ${s.q}`; };
 
 // ---------- changes, undo, saving ----------
 function edChange(fn, { merge = null } = {}) {              // merge: a key; a change with the last one's key joins its step
@@ -177,7 +147,7 @@ function edKind(o) {
     const runs = o.paras.flatMap(p => p.runs).filter(r => "s" in r || "tex" in r);
     return runs.length === 1 && "tex" in runs[0] ? "Formula" : o.rot ? "Turned text" : "Text";
   }
-  if (o.t === "img") return /\.(png|jpe?g)$|^data:image\/(png|jpe?g)/.test(o.src) ? "Picture" : "Drawing";
+  if (o.t === "img") return /\.(png|jpe?g)$|^data:image\/(png|jpe?g)/.test(BK.toData.get(o.src) || o.src) ? "Picture" : "Drawing";   // (by its file: bank.js)
   return o.t === "table" ? "Table" : o.t;
 }
 function edSnippet(o) {                                     // a few words of what a text holds
@@ -264,7 +234,7 @@ function edCanvas(box) {
   const q = edShown();
   edEnsureMaths(q);
   const parts = [];
-  const note = ED.showOrig ? bkViewNote() : bkBanner();     // (a version or the bank's shown; the bank's changed since: bank.js)
+  const note = ED.showOrig ? edViewNote() : edChangedNote();  // (a version or the bank's shown; the bank's changed since: edpage.js)
   if (note) parts.push(note);
   const avail = Math.max(240, box.clientWidth - 24);
   const pieces = orderedPieces(q);
@@ -285,15 +255,13 @@ function edCanvas(box) {
     stack.appendChild(edBlock(`<b>Marking</b><span>${keys.map(k => k === "q" ? "the question" : label(k)).join(", ")}</span>`, sh, "ed-msblock"));
   };
   for (const [key] of pieces) {
-    stack.appendChild(edBlock(dtBarHtml(key), edPieceSheet(q, key, left, qW, s), "", key));   // (the bar: its part's details, round 5's "page")
+    stack.appendChild(edBlock(edPieceLabel(key), edPieceSheet(q, key, left, qW, s), "", key));
     if (q.type === "mcq") { if (key === "stem") stack.appendChild(edBlock(`<b>Marking</b><span>the answer</span>`, edAnswerCard(q), "ed-msblock")); continue; }
     const keys = msKeys.filter(k => k === key || (key === "stem" && k === "q"));
     if (keys.length) marking(keys);
   }
   const rest = msKeys.filter(k => k !== "q" && !q.pieces[k]);   // (rows of parts with no piece of their own)
   if (rest.length) marking(rest);
-  const gap = dtAddGap();
-  if (gap) stack.appendChild(gap);
   box.replaceChildren(...parts);
   if (window.scrollY !== scroll) window.scrollTo(0, scroll);
   edOverlay();
@@ -398,7 +366,7 @@ function edOverlay() {
     if (bs.length > 1) for (const b of bs) parts.push(`<div class="ed-selone" style="${edPx(b, 2)}"></div>`);
     sf.over.innerHTML = parts.join("");
     if (ET) txOverlay(sf);
-    bkEmptyHints(sf);                                       // (where an empty text's words go: bank.js)
+    edEmptyHints(sf);
     if (!bs.length) continue;
     const u = bs.length > 1 ? edUnion(bs) : bs[0], one = bs.length === 1 ? bs[0] : null;
     const box = html(`<div class="ed-selbox${one?.o.t === "slot" ? " ed-slotsel" : ""}${bs.length > 1 ? " ed-multi" : ""}" style="${edPx(u, 3)}">
@@ -406,8 +374,17 @@ function edOverlay() {
       ${(one ? edHandles(one) : []).map(k => `<i class="ed-h ${k}" data-h="${k}"></i>`).join("")}</div>`).firstChild;
     sf.over.appendChild(box);
     tbOverlay(sf);                                          // (a picked table's lines, cells and bars, over its outline)
-    ED.frame?.overlay?.(sf, u, box);
   }
+}
+function edEmptyHints(sf) {                                 // an empty text: where its words go ("Type here", "Option C")
+  if (ED.showOrig) return;
+  const parts = [];
+  for (const b of edBoxes(sf)) {
+    if (b.o.t !== "text" || txHasText(b.o) || (ET && edSame(ET.ref, b))) continue;
+    const opt = b.parent && edBoxes(sf).find(x => x.fk === b.fk && x.id === b.parent)?.o;
+    parts.push(`<div class="ed-empty-text" style="${edPx(b)}"><span>${opt?.role === "option" ? `Option ${esc(opt.key)}` : "Type here"}</span></div>`);
+  }
+  if (parts.length) sf.over.insertAdjacentHTML("beforeend", parts.join(""));
 }
 function edSelect(refs, { keepInside = false } = {}) {
   refs = (Array.isArray(refs) ? refs : refs ? [refs] : []).filter(Boolean);
@@ -417,7 +394,7 @@ function edSelect(refs, { keepInside = false } = {}) {
   ED.sels = refs;
   if (refs[0]) ED.lastFk = refs[0].fk;
   if (!keepInside) ED.inside = null;
-  if (!same) { ED.lastMerge = null; ED.frame?.selected?.(); }
+  if (!same) { ED.lastMerge = null; edPageSelected(); }
   edOverlay();
   edPanels();
   edRefreshChrome();
@@ -521,7 +498,6 @@ let edPress = null, edLastTap = null, edLongTimer = null;
 const edTouches = new Map();                                // touch pointers down on the paper (pinch, two-finger tap)
 let edPinch = null;
 function edPointerDown(ev) {
-  if (ev.target.closest?.(".ed-plabel, .dt-addpart")) return;   // (a part's bar and its chips: their own controls)
   if (ev.pointerType === "touch") {
     edTouches.set(ev.pointerId, { x: ev.clientX, y: ev.clientY, t: Date.now(), x0: ev.clientX, y0: ev.clientY });
     if (edTouches.size >= 2) {                              // (a second finger: a pinch, or a two- or three-finger tap)
@@ -550,7 +526,7 @@ function edPointerDown(ev) {
   const base = { x: ev.clientX, y: ev.clientY, type, id: ev.pointerId, shift: ev.shiftKey || ED.mods.add, alt: ev.altKey, mod: ev.ctrlKey || ev.metaKey, t: Date.now() };
   if (!sheet) { edPress = { ...base, sf: null }; return; }
   const sf = sheet._sf, at = edAt(sf, ev);
-  const tb = tbPointerDown(ev, sf, at, base);               // (a picked table's lines, bars and cells first: tables.js)
+  const tb = tbPointerDown(ev, sf, at, base);               // (a picked table's lines, bars and cells first: edtables.js)
   if (tb === true || tb === "button") return;
   const handle = ev.target.closest(".ed-h");
   if (handle && edOne()) { ev.preventDefault(); return edResizeStart(sf, at, handle.dataset.h, base); }
@@ -679,7 +655,6 @@ function edDragStart(p) {
   ED.hover = null;
   sf.over.querySelector(".ed-hover")?.remove();
   document.body.classList.add("ed-dragging");
-  ED.frame?.dragging?.(p);
 }
 function edDragMove(p, ev, dx, dy) {
   const straight = ev.shiftKey || p.hold != null;           // (Shift, or a second finger held)
@@ -754,10 +729,12 @@ function edResizeMove(p, ev) {
     if (a) o.rot = a; else delete o.rot;
     if (o.rot === 0 || o.rot === -0) delete o.rot;
     p.angle = a;
-  } else if (o.t === "text") {                              // (its width: the lines are re-broken in round 3)
+  } else if (o.t === "text") {                              // (its width: its lines broken again to it, from as they were)
     const w = Math.max(8, h === "e" ? o0.w + dx : o0.w - dx);
     o.w = Math.round(w * 10) / 10;
     if (h === "w") o.x = Math.round((o0.x + o0.w - w) * 10) / 10;
+    o.paras = structuredClone(o0.paras);
+    txReflow(o, p.style);
   } else {                                                   // a corner: proportions kept (a picture freed by Shift)
     const sx = h.includes("e") ? 1 : -1, sy = h.includes("s") ? 1 : -1;
     let w = Math.max(6, o0.w + sx * dx), hh = Math.max(6, o0.h + sy * dy);
@@ -825,9 +802,11 @@ function edMenu(sf, at, cx, cy) {
 }
 
 // ---------- keys ----------
-function edKey(ev) {
-  if (!ED.q || $("#layer .scrim-layer") || !$("#ed-canvas")) return;
-  if (ET) { if (ev.key === "Escape" && !ev.target.closest?.(".ed-ce, .ed-poplayer")) txEnd(); return; }   // (typing: the text's own keys)
+function edKey(ev) {                                        // (in the capture phase: before the site's own Esc, which then never sees
+  if (state.page !== "edit" || !ED.q || $("#layer .scrim-layer") || !$("#ed-canvas") || FX) return;   //  one the editor took)
+  const esc = ev.key === "Escape" && !ev.target.closest?.(".ed-ce, .ed-poplayer");   // (Esc in the text typed in, or a popover: theirs)
+  if (esc) ev.stopPropagation();
+  if (ET) { if (esc) txEnd(); return; }                     // (typing: the text's own keys)
   const typing = ev.target.closest?.("input, select, textarea");
   const onPage = !document.activeElement || document.activeElement === document.body || !!document.activeElement.closest?.("#ed-canvas");   // (not a button with the focus)
   const mod = ev.ctrlKey || ev.metaKey, k = ev.key.toLowerCase();
@@ -934,7 +913,6 @@ function edTargetFrame() { return ED.sels[0]?.fk || ED.lastFk || "q:stem"; }
 function edAdd(kind) {
   if (ED.showOrig) return toast("Back to your copy first");
   if (kind === "maths") return txFormula({ fresh: true });
-  if (kind === "shape") return toast("Drawing lines, arrows and boxes: the shapes themselves come with the editor's build");
   if (kind === "table") return tbNew();
   if (kind === "picture") {
     const input = document.createElement("input");
@@ -945,13 +923,21 @@ function edAdd(kind) {
       const r = new FileReader();
       r.onload = () => { const img = new Image(); img.onload = () => {
         const w = Math.min(240, img.naturalWidth * 0.75), h = w * img.naturalHeight / img.naturalWidth;
-        edPlace({ t: "img", src: r.result, w: Math.round(w * 10) / 10, h: Math.round(h * 10) / 10 }, h);
+        edPlace({ t: "img", src: bkUrlOf(edPictureData(img, f.type, r.result)), w: Math.round(w * 10) / 10, h: Math.round(h * 10) / 10 }, h);
       }; img.src = r.result; };
       r.readAsDataURL(f);
     };
     return input.click();
   }
   edPlace({ t: "text", w: 220, paras: [{ runs: [{ s: "New text" }] }] }, 14);
+}
+function edPictureData(img, type, data) {                   // a photograph over 2000 px across: made smaller (kept as a JPEG)
+  const big = Math.max(img.naturalWidth, img.naturalHeight);
+  if (type === "image/svg+xml" || big <= 2000) return data;
+  const k = 2000 / big, c = document.createElement("canvas");
+  c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+  c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+  return c.toDataURL("image/jpeg", 0.85);
 }
 function edPlace(obj, h, { type = obj.t === "text" } = {}) { // a new object below what the piece holds, at its text's left edge
                                                             // (a new text: typed in at once, its words picked)
@@ -976,13 +962,13 @@ function edPlace(obj, h, { type = obj.t === "text" } = {}) { // a new object bel
 function edResetObj() {
   const ref = edOne(), theirs = ref && edFind(edObjects(ref.fk, ED.orig), ref.id);
   if (!ref) return;
-  if (!theirs) return toast("This was added in your copy: the original has nothing to go back to");
+  if (!theirs) return toast(ED.isNew ? "Your question was made new: it has no original to go back to" : "This was added in your copy: the original has nothing to go back to");
   edChange(q => { const t = edFind(edObjects(ref.fk, q), ref.id); for (const k of Object.keys(t)) delete t[k]; Object.assign(t, structuredClone(theirs)); });
 }
 const edChanged = ref => { const a = edObj(ref), b = ref && edFind(edObjects(ref.fk, ED.orig), ref.id); return !!a && (!b || JSON.stringify(a) !== JSON.stringify(b)); };
 function edResetAll() {
   dialog("Reset the whole question?", `<p>Every change in your copy goes, and it is as the bank has it again. Undo brings your changes back.</p>`,
-    [["Keep my changes", "", null], ["Reset the question", "danger", () => { ED.sels = []; ED.inside = null; ED.showOrig = false; edChange(q => Object.assign(q, JSON.parse(edSnap(ED.orig)))); }]]);
+    [["Keep my changes", "", null], ["Reset the question", "danger", () => edGoBackTo("bank")]]);
 }
 function edSetProp(prop, raw) {
   const ref = edOne(), o = edSelObj();
@@ -991,7 +977,7 @@ function edSetProp(prop, raw) {
   const set = fn => edChange(q => fn(edFind(edObjects(ref.fk, q), ref.id)), { merge: `${prop}:${ref.id}` });
   switch (prop) {
     case "x": case "y": case "size": case "lf": case "ps": if (Number.isFinite(v)) set(t => { t[prop] = v; }); return;
-    case "w": if (Number.isFinite(v) && v > 0) set(t => { t.w = v; }); return;
+    case "w": if (Number.isFinite(v) && v > 0) set(t => { t.w = v; if (t.t === "text") txReflow(t, edStyle(ref.fk)); }); return;
     case "rot": return set(t => { if (Number.isFinite(v) && v) t.rot = v; else delete t.rot; });
     case "align": return set(t => { for (const p of t.paras) { if (raw === "l") delete p.align; else p.align = raw; } });
   }
@@ -1057,12 +1043,12 @@ function edPropsHtml() {
   } else if (o.t === "table") {
     body += tbPanelHtml(o);
   }
-  const changed = edChanged(ref);
+  const changed = !ED.isNew && edChanged(ref);
   return `<div class="ed-props">${edPath()}<div class="ed-phead"><b>${esc(edKind(o))}</b><span class="dim">in ${esc(edFrameName(ref.fk))}</span></div>${body}
     <div class="ed-pacts">${changed ? btn("Reset to the original", "reset", { sm: true, attrs: 'data-ed="reset"' }) : ""}${o.t !== "slot" ? `${btn("Duplicate", "dup", { sm: true, attrs: 'data-ed="dup"' })}${btn("Delete", "trash", { sm: true, kind: "danger", attrs: 'data-ed="delete"' })}` : ""}</div></div>`;
 }
 function edPanelHtml(kind) {
-  if (ED.showOrig) return bkViewPanel();
+  if (ED.showOrig) return edViewPanel();
   if (kind === "question") return edDetailsHtml();
   if (kind === "item") return ED.sels.length ? edPropsHtml() : `<div class="empty ed-empty"><span class="empty-icon">${icon("select")}</span><p>Pick something on the question to see and change it.</p></div>`;
   return ED.sels.length ? edPropsHtml() : edDetailsHtml();
@@ -1071,10 +1057,9 @@ function edPanels() {                                       // every panel shown
   const f = document.activeElement?.dataset?.edProp;
   for (const el of $$("[data-ed-panel]")) el.innerHTML = edPanelHtml(el.dataset.edPanel);
   if (f) { const i = $(`[data-ed-prop="${f}"]`); if (i) { i.focus(); i.select?.(); } }
-  ED.frame?.panels?.();
 }
 function edRefreshChrome() {
-  bkTouch();                                                // (a draft written, or the change saved, soon: bank.js)
+  edDraftSoon();                                            // (what is not saved, kept as a draft: edpage.js)
   const [text, kind] = edStatus();
   for (const el of $$("[data-ed-status]")) { el.textContent = text; el.dataset.kind = kind; }
   const n = ED.sels.length, one = edSelObj();
@@ -1084,7 +1069,7 @@ function edRefreshChrome() {
   for (const el of $$('[data-ed="snap"]')) el.setAttribute("aria-pressed", String(ED.snap));
   for (const el of $$("[data-ed-mod]")) el.setAttribute("aria-pressed", String(!!ED.mods[el.dataset.edMod]));
   for (const el of $$("[data-ed-zoom]")) el.textContent = ED.zoom ? `${Math.round(ED.zoom * 100)}%` : `Fit ${Math.round(ED.scale / PRINT * 100)}%`;
-  ED.frame?.chrome?.();
+  edPageChrome();
 }
 function edRefresh() {                                      // after a change: the sheets, the panel, the page's state
   const box = $("#ed-canvas");
@@ -1102,10 +1087,10 @@ function edZoom(d) {
 }
 
 // ---------- popovers (anchored to a button, or at a point) ----------
-function edPopAt(x, y, content, cls = "") {
-  edPopClose();
+function edPopAt(x, y, content, cls = "", keep = false) {    // keep: not closed by a scroll (the formula editor, as a
+  edPopClose();                                             //  touch keyboard opening scrolls the page)
   const layer = document.createElement("div");
-  layer.className = "pop-layer ed-poplayer";
+  layer.className = `pop-layer ed-poplayer${keep ? " ed-keep" : ""}`;
   layer.innerHTML = `<div class="pop ${cls}" role="dialog">${content}</div>`;
   $("#app").appendChild(layer);
   const pop = layer.firstChild, pw = pop.offsetWidth, ph = pop.offsetHeight;
@@ -1147,7 +1132,10 @@ function edAction(t) {
     case "step": ED.step = +d.v; return edPanels();
     case "reset": return edResetObj();
     case "resetall": return edResetAll();
-    case "orig": if (ET) txEnd({ quiet: true }); ED.showOrig = !ED.showOrig; ED.view = null; ED.hover = null; ED.sels = []; ED.inside = null; ED.tbSel = null; return edRefresh();
+    case "versions": return edPop(t, edVersionsHtml(), "ed-vpop");
+    case "vshow": return edShowVersion(d.v);
+    case "vback": return edGoBackTo(d.v);
+    case "orig": return edShowOrig(!ED.showOrig);
     case "zoom": return edZoom(+d.d);
     case "snap": ED.snap = !ED.snap; store.set("ed-snap", ED.snap); return edRefreshChrome();
     case "mod": ED.mods[d.v] = !ED.mods[d.v]; return edRefreshChrome();
@@ -1158,7 +1146,9 @@ function edAction(t) {
       ED.inside = b?.parent ? { fk: d.fk, id: b.parent } : null; return edSelect(ref, { keepInside: true }); }
     case "answer": return edChange(q => { q.answer = d.v; });
     case "prop": return edSetProp(d.p, d.v);
-    case "todo": return toast(d.msg || "Not in this round");
+    case "leave": return edLeave();
+    case "sidetab": return edSideTab(d.v);
+    case "drawer": return edDrawer(d.v === "open" ? !ED.drawer : false);
   }
 }
 document.addEventListener("click", ev => { const t = ev.target.closest("[data-ed]"); if (t && !t.disabled) { ev.preventDefault(); edAction(t); } });
@@ -1169,7 +1159,7 @@ document.addEventListener("change", ev => {
   if (t.dataset.edCheck === "answer") return edChange(q => { if (t.checked) q.answer = t.dataset.v; });
 });
 document.addEventListener("keydown", ev => { if (ev.key === "Enter" && ev.target.dataset?.edProp) { ev.target.dispatchEvent(new Event("change", { bubbles: true })); ev.target.select(); } }, true);
-document.addEventListener("keydown", edKey);
+document.addEventListener("keydown", edKey, true);
 document.addEventListener("pointerdown", ev => { if (ev.target.closest?.("#ed-canvas")) edPointerDown(ev); });
 document.addEventListener("pointermove", edPointerMove);
 document.addEventListener("pointerup", edPointerUp);

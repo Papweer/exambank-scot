@@ -220,5 +220,8 @@ One page with both lists: Saved papers above as rows, My questions below as card
 an item in its ⋯ (a click opens it: a paper in the builder, a question on its page); Select in each list (a click
 ticks, shift-click a run; a bar with Select all, Download, Delete, Add to the paper for questions; Done or Esc). Your
 questions are found by a search box with type tabs and unit chips; Import by a button or a file dropped anywhere on the
-page; a question saved without something important (no marking for a part, say) carries a badge on its picture. Its
-saved papers are the builder's; the user's questions are samples until the editor exists. Each course keeps its own.
+page; a question still lacking something important (marks, a part's marking, an answer) carries a badge on its
+picture, and one whose bank question has changed since it was copied says so. A line says where your questions are
+kept (this browser only; Safari clears them after 7 days without a visit), with a backup to download. Your questions
+are the editor's (`docs/editor_design.md`), kept in the browser; the saved papers are the builder's. Each course keeps
+its own.

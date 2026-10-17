@@ -4,7 +4,8 @@
   "type": "module",
   "scripts": {
     "test": "node tests/site.test.mjs",
-    "test:layout": "node tests/layout.test.mjs"
+    "test:layout": "node tests/layout.test.mjs",
+    "test:editor": "node tests/editor.test.mjs"
   },
   "devDependencies": {
     "@mathjax/mathjax-termes-font": "4.1.3",

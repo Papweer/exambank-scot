@@ -9,15 +9,10 @@ and what was picked.
 snapping, handles and touch gestures; (3) text and maths; (4) tables and multiple-choice options; (5) the details
 panel and My questions.
 
-**The prototypes** live in `design/editor/`, never in `site/` (the final website): `build.py` (the page with the
-site's styles, `site/js/ui.js`, `themes.js`, the rendering core bundled as the site bundles it, and the test set's 30
-questions with their drawings, and MathJax copied from `node_modules`), `editor.js` (the editing basics every concept
-shares), `text.js` (typing in a text, formulas), `tables.js` (tables, multiple-choice options), `details.js` (the question's details, its parts), `bank.js` (your questions kept in the browser, saving, versions, My questions), `mathjax.js` (MathJax in the browser, tuned as the converter's),
-`frames.js` (the page as decided, and the pages the editor is opened from), `proto.js` and `proto.css` (the
-prototype's own bar: the round's concepts, options, question, light or dark), `editor.css`. Each round builds on the last, so what was not picked is
-removed (git keeps it). Run: `.venv/bin/python design/editor/build.py --serve`, then http://localhost:8101 (a tablet
-on the same network: this computer's address, port 8101; the firewall must let 8101 in). They are removed once the
-editor is built.
+**The prototypes** lived in `design/editor/`, never in `site/`: a page with the site's styles and helpers, the
+rendering core, the test set's questions, and a bar of its own switching each round's concepts; each round built on the
+last, so what was not picked was removed. With round 5 picked the design was complete: the editor was built into the
+website (2026-10-17; below, "Built") and the prototypes removed (git keeps them, up to the commit that removed them).
 
 **What round 1's concepts shared** (the editing basics, kept simple until their own rounds; round 2 replaced the
 picking and moving): a question opened as your
@@ -276,3 +271,31 @@ The same in both, what the round also shows:
   with where it came from). The first save asks the browser to keep the site's storage.
 - An empty text shows where its words go ("Type here", "Option C") and stays when left empty if it is an option's or
   a piece's only text; a text made by Add › Text and left empty still goes.
+
+**Picks** (the user, 2026-10-17): **the details in the panel** (the chips on the page removed), **the Save button**
+(saving as you go removed), and no "On the course" field (the user: not needed). With that the design was complete.
+
+## Built (2026-10-17)
+
+The editor is a page of the website, `#edit.<id>` (`site/js/editor.js`, `edmaths.js`, `edtext.js`, `edtables.js`,
+`eddetails.js`, `edpage.js`; `site/css/editor.css`), as the five rounds picked, and your own questions are kept in the
+browser (`site/js/bank.js`, IndexedDB). What building it settled:
+- **The way in**: a question's page and the question opened over Browse's results (Edit a copy, or Edit your copy and
+  Edit another copy when you have one), each question in the builder (its tools), My questions (Edit on each card, New
+  question); the way back names where it was opened from. A phone gets a word: editing needs a bigger screen.
+- **Your questions** are the course's questions as the bank's are: a question's page, Browse (its "Your own questions"
+  filter, in Yours: shown in place of the bank's), Practice and the builder take them. A copy holds its drawings itself
+  (data URLs), so it stays as it is whatever happens to the bank's question; each index entry carries its question's
+  version (`v`, site/build.py), from which a copy knows when the bank's question has changed.
+- **Saving**: the first save of a bank question makes the copy and the address names it (a reload opens it); a draft is
+  written as changes are made (leaving the page by any way keeps it; opening the question again puts it back, with a
+  word and Discard); Cancel discards it after asking. Opened from the builder, a copy saved takes the original's place
+  in the paper (its parts, space and page breaks); opened elsewhere while the paper has the original, the editor asks.
+- **My questions**: cards from the bank (a badge when something important is missing, a word when the bank's question
+  changed), with Open, Edit, Add to the paper, Duplicate, Download as a file, Delete (a question a paper uses: asked
+  first, then out of the paper too; Undo); Select for several; Import (questions and bank files); a backup to download.
+- **Not built**: drawing shapes (lines, arrows, boxes: no round designed them; the toolbar has no Shape), importing
+  paper files, saved papers kept in the browser (still the builder's samples).
+- **Tests**: `npm test` walks the editor briefly (a copy edited and saved); `npm run test:editor` walks the whole of it
+  (92 checks, Firefox and Chromium).
+

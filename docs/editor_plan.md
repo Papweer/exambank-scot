@@ -298,9 +298,11 @@ came from, in the piece's original frame; how re-extraction recognises the objec
 
 ### Local bank and papers
 
-- **Local bank** (IndexedDB): `questions` (local questions), `assets` (sha1 → file), `papers`, `drafts`. Exported and
-  imported as `{"format": 1, "kind": "bank", "course", "questions": […], "assets": {"<sha1>": "data:…"}}`; on import
-  a question whose id exists with different content is kept as a new copy.
+- **Local bank** (IndexedDB, as built: `site/js/bank.js`): `questions` (each local question with its last 10 saved
+  versions) and `drafts`; a local question holds its pictures and drawings itself (data URLs), so a copy stays as it is
+  whatever happens to the bank's question. Exported and imported as `{"format": 1, "kind": "bank", "course",
+  "questions": […], "assets": {}}`; on import a question whose id exists with different content is kept as a new
+  copy. (Saved papers are not in it yet.)
 - **Paper** (`paper.json` version 3): as now (`title`, `subtitle`, `layout`, `items` of `{id, parts, given, space,
   breaks, note}`) plus `course`, `questions` (the full data of every local question it uses, by id) and `assets`
   (the files those questions add). Official questions are references only. Saved papers in the browser point at
@@ -438,10 +440,12 @@ These are facts about the PDFs, learnt the hard way. The code that handled them 
    (the user wants much of the site redone, the builder above all: Browse, Practice, the builder (the paper view is
    dropped, 2026-10-15), My
    questions); then the editor's rounds (see "Editor"). *Pages done 2026-10-16*: the style and the pages decided and
-   consolidated into one app (`site/`, `docs/website_design.md`); the editor's rounds are next.
+   consolidated into one app (`site/`, `docs/website_design.md`). *The editor's five rounds done 2026-10-17*
+   (`docs/editor_design.md`).
 5. **Build the new site** in the chosen style on the rendering core: the data migration, the pages, the PDF export,
    then the editor. *Pages built 2026-10-17*: the design app is the site (`site/`), on the dataset, with URLs naming
-   the course; left: keeping papers and questions in the browser (the local bank), the PDF export, the editor.
+   the course. *The editor built 2026-10-17*, with your own questions kept in the browser (the local bank's questions
+   and drafts). Left: saved papers kept in the browser, the PDF export, drawing shapes in the editor.
 6. **Clean-up**: the old site code, crops and crop fonts deleted. *Done 2026-10-17* (git tag `old-site`).
 
 ## Test set and pilot
@@ -645,9 +649,9 @@ site/fonts/                          sqa-font and its metrics, for every course
   `export_site.py` has written the dataset (2026-10-14, as extracted: no maintainer fixes yet); the site switches to
   the new layout and renderer in one go, and the crop records (`questions.json`, `fonts.json`, `sheets.json`),
   `site/img/` and the crop fonts (`site/fonts/f_*`, `fonts.css`) go then.
-- **Browser storage**: one IndexedDB database, `question-bank`, with the stores `questions` (local questions by id),
-  `assets` (sha1 → file and its type) and `papers` (saved papers by id; the paper being built is the record `basket`)
-  and `drafts` (the editor's unsaved changes, by question id). Settings (zoom, the builder's numbers) stay in
+- **Browser storage**: one IndexedDB database, `question-bank`, with the stores `questions` (local questions by id,
+  each with its versions) and `drafts` (the editor's unsaved changes, by question id), as built; to come, `papers`
+  (saved papers by id; the paper being built the record `basket`). Settings (zoom, the builder's numbers) stay in
   localStorage, the variant seed in sessionStorage. The first time the user saves something (a question, a paper), the
   site asks for persistent storage (`navigator.storage.persist()`), so the browser does not clear the bank when space
   runs low; the bank's export file is the backup.
@@ -664,32 +668,34 @@ site/fonts/                          sqa-font and its metrics, for every course
 
 ## Editor
 
-**UX first.** The editor's UX matters most, so it is designed before it is built: a study of how existing tools handle
-the same jobs (Google Slides, PowerPoint and its equation editor, Canva, Figma, Acrobat's Edit PDF, MathLive and
-Desmos for maths input, GoodNotes or Notability for touch; done 2026-10-17, `docs/editor_research.md`), then rounds of
-concepts, 2-3 per round as clickable HTML prototypes run locally (`design/editor/`, port 8101, so they can be tried on
-a tablet; each round and its picks in `docs/editor_design.md`), from which the user picks. Each round covers
-one topic and builds on the picks before it: (1) page layout (where the question, toolbar, properties panel and
-marking-scheme tab go), (2) selecting, moving, snapping, handles and the touch gestures, (3) text and maths editing,
-(4) tables and multiple-choice options, (5) the details panel and My questions. The redesigned pages get topic rounds
-the same way. Devices: editing on desktops, laptops and tablets (current Chrome, Edge, Firefox, Safari); phones view
-and practise only. The plan below is the starting point those rounds refine.
+**UX first.** The editor's UX mattered most, so it was designed before it was built: a study of how existing tools
+handle the same jobs (Google Slides, PowerPoint and its equation editor, Canva, Figma, Acrobat's Edit PDF, MathLive and
+Desmos for maths input, GoodNotes or Notability for touch; `docs/editor_research.md`), then five rounds of clickable
+concepts the user picked from, one topic each: (1) the page, (2) selecting, moving, snapping, handles and touch, (3)
+text and maths, (4) tables and multiple-choice options, (5) the details panel, saving and My questions (each round and
+its picks: `docs/editor_design.md`). Built into the website on 2026-10-17 as they decided: `#edit.<id>`, the scripts
+`site/js/editor.js`, `edmaths.js`, `edtext.js`, `edtables.js`, `eddetails.js`, `edpage.js`, your questions in
+`site/js/bank.js`; `npm run test:editor` walks it. Devices: editing on desktops, laptops and tablets (current Chrome,
+Edge, Firefox, Safari); phones view and practise only (the page says so).
 
 **Where editing starts, and what a save does**
-- An "Edit" button on every question (the question view and modal in Browse, Practice's full question, each question
-  in the builder) opens `#edit.<id>` (the course in `?c=`), a page of its own. (Placeholders now: "Edit a copy" in
-  the question's page and the builder's tools, "Edit" and "New question" in My library open an "Editing comes later"
-  box, `site/js/app.js`.)
+- An Edit button on every question (its page, which Practice also opens; the question opened over Browse's results;
+  each question in the builder; each of yours in My questions) opens `#edit.<id>` (the course in `?c=`), a page of its
+  own: a bank question's says "Edit a copy" (or, when you have one, "Edit your copy" and "Edit another copy"), yours
+  "Edit". The way back names the page it was opened from.
 - An official question is edited as a copy: the first save stores it in the bank as a new local question (`local-…`,
-  with `derived_from`). Opened from the builder, that paper's item then points at the copy, keeping its parts,
-  givens, answer space and page breaks (a copy keeps its part labels).
+  with `derived_from`: the official question's id and version), and the address names the copy. Opened from the
+  builder, that paper's item then points at the copy, keeping its parts, givens, answer space and page breaks (a copy
+  keeps its part labels).
 - A local question is edited in place; a save overwrites it (`modified` updated) and the saved papers using it
   follow.
 - A new question from scratch: "New question" on the My questions page, choosing multiple choice or written; it starts
-  with an empty stem piece (and one part, for written).
-- Saving is explicit (Save, Ctrl+S); unsaved changes are kept in a `drafts` store in the bank as the user works, so a
-  reload loses nothing, and the page always says "Unsaved changes" or when it was last saved. Cancel discards the
-  draft, after asking. The first save asks for persistent storage.
+  in the course's newest style with a stem to type in (five options, A to E, or one part (a) with its marking row) and
+  is kept in My questions at once.
+- Saving is explicit (Save, Ctrl+S; round 5's pick); unsaved changes are kept in a `drafts` store in the bank as the
+  user works, so a reload or leaving the page loses nothing (opening the question again puts them back, with Discard),
+  and the page always says "Unsaved changes" or when it was last saved. Cancel discards the draft, after asking. The
+  first save asks for persistent storage.
 - A copy saved from Browse while the original is in the paper being built: the editor asks whether to swap it in.
 - Each local question keeps its last 10 saved versions, so an earlier one can be restored.
 - Deleting a local question that saved papers use is allowed after a warning naming them; their items are removed.
@@ -699,20 +705,25 @@ and practise only. The plan below is the starting point those rounds refine.
   say so, with a link to the official version; nothing is merged. ("Replace my copy with the official version" comes
   later, when official questions start being fixed after the site is public.)
 
-**My questions** (`#mine`, on My library's page): the bank's questions as a flat list with search and the usual filters (summary,
-the official question each came from, last change), with open, edit, duplicate and delete, and export or import of the
-whole bank or a selection of questions. Browse shows them with its "My questions" filter.
+**My questions** (`#mine`, on My library's page): your questions as cards (the picture, the question each came from or
+its summary or first words, topic, marks, last change; a badge when something important is missing, a word when the
+bank's question has changed), found by a search box, the type and the units; on each Open, Edit, Add to the paper,
+Duplicate, Download as a file and Delete; Select for several (add, download, delete); Import (question and bank
+files); a line saying where they are kept, with a backup to download (Safari clears a site's storage after 7 days
+without a visit). Your questions are the course's questions as the bank's are: their pages, Practice and the builder
+take them, and Browse shows them (in place of the bank's) with its "Your own questions" filter.
 
 **The page**
-- Centre: the question's pieces at print scale (zoomable), in order, each under a bar naming it (stem, (a), (a)(i)…);
-  a tab switches between the question and its marking scheme.
-- Toolbar: add text, maths, an image (upload or paste), a shape (line, arrow, rectangle, ellipse) or a table;
-  group and ungroup; undo and redo; zoom; "Show original"; Save and Cancel.
-- Right panel: the selection's properties (position and size in pt, rotation; for text its size, line spacing,
-  paragraph spacing and alignment; for shapes stroke, dash and fill; for tables rows, columns and drawn lines; for an
-  option its letter). With nothing selected, the question's details: type, answer (multiple choice), the parts (add,
-  remove, reorder; marks, topic, kind, relationships, what each depends on and its given), topics, difficulty,
-  summary.
+- Under the site's bar, the editor's own: the way back, the question's name and whether it is saved; Show original,
+  Versions, Cancel and Save; under it the toolbar (add a text, a formula, a picture or a table; Pick several; group,
+  ungroup, duplicate, delete; undo and redo; snapping; zoom), or while a text is typed in, the text's tools.
+- Centre: the question's pieces at print scale (zoomable, a pinch on touch), in order, each under a bar naming it
+  (stem, (a), (a)(i)…), each part's marking under it (round 1's pick).
+- Right panel (a drawer on narrower screens): Picked, the selection's properties (position and size in pt, rotation;
+  for text its size, line spacing, paragraph spacing and alignment; for tables sizes, lines, merge and split; for an
+  option the right answer and swapping its contents), and Question, the question's details (round 5: the summary, a
+  multiple-choice question's answer, then a card for each part: marks, topic and skills, kind, routine or not,
+  challenging, relationships, what it depends on and what a paper prints for it; moving, adding and removing parts).
 
 **Selecting, moving, snapping**
 - Click selects the topmost object; Shift-click adds to the selection; dragging on empty space selects by rectangle.
@@ -775,11 +786,11 @@ whole bank or a selection of questions. Browse shows them with its "My questions
 - Parts: labels are always automatic ((a), (b), (i)…, following the parts' order); adding a part adds an empty marking
   row in the course's scheme layout.
 
-**Original and reset**: "Show original" shows the official question as converted (drawn from its objects, never the
-PDF crop), either in a pop-up or by swapping it in for the edited version while the button is held or toggled (the UX
-concepts decide which); no half-transparent overlay. "Reset" puts the selected objects, a piece or the whole question
-back as the official version has it (for copies of official questions). The original PDF crops appear only on the
-maintainer's review pages.
+**Original, versions and reset**: "Show original" swaps the official question (drawn from its objects, never the PDF
+crop) in for the edited version until it is pressed again; no half-transparent overlay. "Versions" lists the last 10
+saved versions and the bank's question, each to show the same way or go back to (a change like any other). "Reset"
+puts the selected object, or the whole question, back as the official version has it (for copies of official
+questions). The original PDF crops appear only on the maintainer's review pages.
 
 **Maintainer mode** (development only): the same editor, opened on an official question, saves it through
 `tools/serve.py` into `courses/<course>/content/<id>.json` (changed objects marked `edited`) instead of copying it.
@@ -789,9 +800,10 @@ first concept: hit targets and handles sized for fingers, long press for the men
 pinch to zoom and two fingers to pan, one finger dragging the object it lands on (and scrolling elsewhere), the
 on-screen keyboard, selection handles and magnifier the browser's own (round 3), and MathLive's keyboard for formulas.
 
-**Not in the first version**: dragging objects from one piece to another (cut and paste instead), editing the paths of
-a drawing. Cover and instruction pages stay builder options, not edited with the editor. Pictures
-added are PNG, JPEG or SVG; photos over 2000 px are scaled down.
+**Not in the first version**: drawing shapes (lines, arrows, boxes: no design round covered them, so the toolbar has
+none yet), dragging objects from one piece to another (cut and paste instead), editing the paths of a drawing. Cover
+and instruction pages stay builder options, not edited with the editor. Pictures added are PNG, JPEG or SVG; photos
+over 2000 px are scaled down.
 
 ## Open decisions
 

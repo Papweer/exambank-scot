@@ -5,8 +5,8 @@
 // (or a list, a table, large previews), each with the whole question shrunk as its picture; a question opening over
 // the results; Add on each result and a Select mode for many (a click picks, shift-click a run, a press dragged across
 // the results the run it crosses, as in Photos); pages of 24; questions off the current course hidden until asked for;
-// the filters in use as chips. Practise these sends the results (or those selected) to Practice. Filters whose
-// metadata is not in the bank yet run on sample data (sample.js), marked so.
+// the filters in use as chips. Practise these sends the results (or those selected) to Practice. Your own questions
+// (bank.js) are shown when their filter asks for them, in place of the bank's.
 
 // ---------- what each question can be filtered by: made for each course from its data ----------
 const leaves = e => Math.max(1, e.parts.filter(p => p.marks != null).length);
@@ -32,11 +32,15 @@ function browseFilters() {
     { id: "practice", name: "Your practice", group: "yours", dynamic: true, opts: [["new", "Not tried"], ["full", "Full marks"], ["lost", "Lost marks"], ["unmarked", "Tried, no mark"]],
       get: e => recState(e.id) },
     { id: "starred", name: "Starred", group: "yours", dynamic: true, opts: [["yes", "Starred questions"]], get: e => B.starred.has(e.id) ? "yes" : "no" },
+    { id: "mine", name: "Your own questions", group: "yours", dynamic: true, opts: [["yes", "Your own questions"]], get: e => e.local ? "yes" : "no" },
   ];
   for (const f of FILTERS) f.ctl ||= "chips";
   FILTER = Object.fromEntries(FILTERS.map(f => [f.id, f]));
-  HAY = Object.fromEntries(C.entries.map(e => [e.id, `${haystack(e)} ${e.formulas.map(relText).join(" ").toLowerCase()}`]));
+  HAY = Object.fromEntries(C.entries.map(e => [e.id, hayOf(e)]));
 }
+const hayOf = e => `${haystack(e)} ${e.formulas.map(relText).join(" ").toLowerCase()}`;
+const hay = e => e.local ? hayOf(e) : HAY[e.id];           // (yours change as they are edited: never kept)
+const pool = () => B.sel.mine?.size ? C.mine || [] : C.entries;   // (the questions shown: the bank's, or yours when asked for)
 
 // ---------- the page's state ----------
 const PAGE_SIZE = 24;
@@ -51,7 +55,7 @@ perCourse(B, () => ({ q: "", sel: { spec: new Set(["yes", "partial"]) }, pageNo:
 const selOf = id => B.sel[id] ||= FILTER[id].ctl === "range" ? { lo: FILTER[id].lo, hi: FILTER[id].hi } : new Set();
 const isOn = f => f.ctl === "range" ? (B.sel[f.id] && (B.sel[f.id].lo > f.lo || B.sel[f.id].hi < f.hi)) : B.sel[f.id]?.size > 0;
 const asList = v => Array.isArray(v) ? v : [v];
-const values = (f, e) => f.dynamic ? asList(f.get(e)) : ((f.cache ||= {})[e.id] ||= asList(f.get(e)));   // (cached: they never change)
+const values = (f, e) => f.dynamic || e.local ? asList(f.get(e)) : ((f.cache ||= {})[e.id] ||= asList(f.get(e)));   // (cached: the bank's never change)
 function test(f, e) {
   const s = B.sel[f.id];
   if (f.ctl === "range") { const v = f.get(e); return v >= s.lo && v <= s.hi; }
@@ -62,7 +66,7 @@ let wordsOf = ["", []];
 const words = () => wordsOf[0] === B.q ? wordsOf[1] : (wordsOf = [B.q, findWords(B.q)])[1];
 function passes(e, skip = null) {
   const ws = words();
-  if (ws.length && !ws.every(w => HAY[e.id].includes(w))) return false;
+  if (ws.length && !ws.every(w => hay(e).includes(w))) return false;
   for (const f of FILTERS) if (f.id !== skip && isOn(f) && !test(f, e)) return false;
   return true;
 }
@@ -73,7 +77,7 @@ const clearable = () => !!B.q.trim() || FILTERS.some(f => !KEPT.includes(f.id) &
 const keptSel = () => Object.fromEntries(KEPT.filter(id => B.sel[id]).map(id => [id, B.sel[id]]));
 function sortList(list) {
   const ws = words(), scores = new Map();
-  if (B.sort === "match") for (const e of list) scores.set(e.id, ws.reduce((n, w) => n + HAY[e.id].split(w).length - 1, 0));   // (how often the words come)
+  if (B.sort === "match") for (const e of list) scores.set(e.id, ws.reduce((n, w) => n + hay(e).split(w).length - 1, 0));   // (how often the words come)
   const tOrder = Object.keys(C.tax.topics), newest = (a, b) => year(b) - year(a) || a.source.q - b.source.q;
   const by = { new: newest, old: (a, b) => year(a) - year(b) || a.source.q - b.source.q, marks: (a, b) => b.marks - a.marks || newest(a, b),
                fewest: (a, b) => a.marks - b.marks || newest(a, b), routine: (a, b) => nonMarks(a) - nonMarks(b) || newest(a, b),
@@ -83,11 +87,11 @@ function sortList(list) {
                shuffle: (a, b) => hashOf(`${B.seed}|${a.id}`) - hashOf(`${B.seed}|${b.id}`) }[B.sort === "match" && !ws.length ? "new" : B.sort];
   return [...list].sort(by);
 }
-const results = () => sortList(C.entries.filter(e => passes(e)));
+const results = () => sortList(pool().filter(e => passes(e)));
 
 // ---------- the filter controls ----------
 function counts(f) {                                       // choice -> how many questions it would give with the other filters as they are
-  const base = C.entries.filter(e => passes(e, f.id)), out = {};
+  const base = (f.id === "mine" ? C.mine || [] : pool()).filter(e => passes(e, f.id)), out = {};
   for (const e of base) for (const v of new Set(f.ctl === "topics" ? e.topics : f.ctl === "range" ? [f.get(e)] : values(f, e))) out[v] = (out[v] || 0) + 1;
   return out;
 }
@@ -253,7 +257,7 @@ function countText(n) {
   let out = `<b>${plural(n, "question")}</b>${n > PAGE_SIZE ? ` <span class="dim">· ${from + 1}–${Math.min(n, from + PAGE_SIZE)} shown</span>` : ""}`;
   if (words().length && clearable()) {                        // (matches the filters hide, but for the current course)
     const kept = FILTERS.filter(f => KEPT.includes(f.id) && isOn(f));
-    const all = C.entries.filter(e => words().every(w => HAY[e.id].includes(w)) && kept.every(f => test(f, e))).length - n;
+    const all = pool().filter(e => words().every(w => hay(e).includes(w)) && kept.every(f => test(f, e))).length - n;
     if (all > 0) out += ` · <button class="btn-text" data-act="b-search-all">${all} more outside your filters: search all</button>`;
   }
   return out;
@@ -285,7 +289,7 @@ function modalHtml() {                                     // a question opened 
     <div class="b-pv-tags">${metaTags(e)}<span class="tag">${esc(kindName(e.kind))}</span><span class="tag">${plural(e.marks, "mark")}</span>${recTag(e.id)}</div>${partsLine(e, false)}
     <div class="b-pv-bar">${tabs([["question", "Question"], ["scheme", e.type === "mcq" ? "Answer" : "Marking scheme"]], B.previewTab, "b-tab")}</div>
     <div class="desk b-desk" data-${B.previewTab === "scheme" ? "scheme" : "q"}="${e.id}"></div>
-    <div class="b-pv-actions">${addBtn(e.id, { kind: "primary" })}${btn("Open the page", "right", { kind: "ghost", attrs: `data-go="question" data-arg="${e.id}"` })}</div>`;
+    <div class="b-pv-actions">${addBtn(e.id, { kind: "primary" })}${editBtns(e, { kind: "ghost" })}${btn("Open the page", "right", { kind: "ghost", attrs: `data-go="question" data-arg="${e.id}"` })}</div>`;
 }
 function renderModal() {
   let m = $(".b-modal");
@@ -375,12 +379,20 @@ const wholeObs = new ResizeObserver(entries => {
   }
 });
 
+// a question's Edit: yours, Edit; the bank's, Edit a copy (or, when you have one, Edit your copy and another)
+function editBtns(e, { kind = "" } = {}) {
+  if (e.local) return btn("Edit", "edit", { kind, attrs: `data-act="edit" data-id="${e.id}"` });
+  const yours = bkCopiesOf(e.id)[0];
+  return yours ? `${btn("Edit your copy", "edit", { kind, attrs: `data-act="edit" data-id="${yours.id}"` })}${btn("Edit another copy", "", { kind: "ghost", attrs: `data-act="edit" data-id="${e.id}"` })}`
+    : btn("Edit a copy", "edit", { kind, attrs: `data-act="edit" data-id="${e.id}"` });
+}
+
 // ---------- a question's own page: the question or its scheme at a zoom, its details, parts and relationships ----------
 function renderQuestion(main, id) {
   const e = C.byId[id], q = C.q[id];
   if (!e) return go("browse");
   const parts = leafParts(q), tab = state.tab;
-  const actions = `${btn("Edit a copy", "edit", { attrs: 'data-act="edit"' })}${addBtn(id, { kind: "primary" })}`;
+  const actions = `${editBtns(e)}${addBtn(id, { kind: "primary" })}`;
   const details = `<dl class="details">
       <div><dt>Unit</dt><dd>${unitTag(e.unit, true)}</dd></div>
       <div><dt>Topic</dt><dd>${esc(shortTopic(e.topics[0]))}</dd></div>
@@ -392,7 +404,7 @@ function renderQuestion(main, id) {
   const partsBody = `<table class="dtable"><thead><tr><th>Part</th><th>Topic</th><th class="num">Marks</th></tr></thead><tbody>
       ${parts.map(p => `<tr><td>${label(p.label)}</td><td>${esc(shortTopic(p.meta?.topic || "") || "—")}${partTags(p.meta || {})}</td><td class="num">${p.marks}</td></tr>`).join("")}</tbody>
       <tfoot><tr><td colspan="2">Total</td><td class="num">${q.marks}</td></tr></tfoot></table>`;
-  main.innerHTML = `${pagehead(longLabel(e), `${esc(C.unit[e.unit]?.name || e.unit)} · ${esc(topicName(e.topics[0]))}`, actions, { crumb: state.back ? [null, state.back, 'data-act="back"'] : ["browse", "Browse"] })}
+  main.innerHTML = `${pagehead(longLabel(e), [C.unit[e.unit]?.name, topicName(e.topics[0])].filter(Boolean).map(esc).join(" · "), actions, { crumb: state.back ? [null, state.back, 'data-act="back"'] : ["browse", "Browse"] })}
     <div class="layout side-right">
       <section class="qmain">
         <div class="qbar">${tabs([["question", "Question"], ["scheme", q.type === "mcq" ? "Answer" : "Marking scheme"]], tab, "tab")}

@@ -1,12 +1,11 @@
-// MathJax in the editor (docs/editor_plan.md, "Renderer and PDF": the site shows formulas from each question's maths
-// cache and loads MathJax only to typeset LaTeX the user changes). Loaded the first time a formula is typed, from
-// build/mathjax/ (MathJax 4's loader, core, TeX input and SVG output, without its menu and speech, and the Termes font:
-// build.py), and tuned exactly as the converter's
-// tools/mathcheck.mjs tunes it (the papers' digits and operators, MathType's spacing and script sizes: PROTO.mathjax),
-// so a formula typeset here is drawn as the bank's are.
+// MathJax and MathLive in the editor (docs/editor_plan.md, "Renderer and PDF": the site shows formulas from each
+// question's maths cache, and loads MathJax only to typeset LaTeX the user changes). Both are loaded the first time a
+// formula is opened, from build/mathjax/ (MathJax 4's loader, core, TeX input and SVG output, without its menu and
+// speech, and the Termes font) and build/mathlive/ (site/build.py copies them from node_modules). MathJax is tuned
+// exactly as the converter's tools/mathcheck.mjs tunes it (the papers' digits and operators, MathType's spacing and
+// script sizes: SITE.mathjax), so a formula typeset here is drawn as the bank's are.
 //   edTypeset(tex, size, ss) -> Promise<{ok, error, svg, w, h, d}>   (w, h above the baseline, d below it: pt)
-//   edTypesetInto(run, size) -> the run's entry in the maths cache, typeset if it is not there yet
-"use strict";
+//   edMathLive() -> Promise<MathLive>                                (the visual formula editor, edtext.js)
 
 let edMJ = null;
 function edMathJax() {
@@ -26,7 +25,7 @@ function edMathJax() {
   });
 }
 function edTune() {                                         // (tools/mathcheck.mjs, line for line)
-  const { style, glyphs } = PROTO.mathjax, font = MathJax.startup.output.font;
+  const { style, glyphs } = SITE.mathjax, font = MathJax.startup.output.font;
   for (const [code, data] of Object.entries(glyphs.normal || {}))
     for (const v of ["normal", ...font.stretchVariants])
       if (v === "normal" || font.variant[v]?.chars[+code]) font.variant[v].chars[+code] = data;
@@ -43,7 +42,7 @@ let edTypesetting = Promise.resolve();                      // (one at a time: t
 function edTypeset(tex, size, ss = null) {
   const job = edTypesetting.then(async () => {
     const MJ = await edMathJax();
-    edScripts(ss || PROTO.mathjax.style.script || 1 / Math.SQRT2);
+    edScripts(ss || SITE.mathjax.style.script || 1 / Math.SQRT2);
     const node = await MJ.tex2svgPromise(tex, { display: false });
     const svg = node.querySelector("svg");
     const err = svg.getAttribute("data-mjx-error") || (node.outerHTML.includes("merror") ? "This LaTeX has a mistake" : null);
@@ -53,10 +52,11 @@ function edTypeset(tex, size, ss = null) {
   edTypesetting = job.catch(() => {});
   return job;
 }
-async function edTypesetInto(run, size) {
-  const have = mathsBox(run, size);
-  if (have) return have;
-  const r = await edTypeset(run.tex, size, run.ss);
-  if (r.ok) addMaths({ [mathsKey(run.tex, size, run.ss)]: { w: r.w, h: r.h, d: r.d, svg: r.svg } });
-  return r.ok ? mathsBox(run, size) : null;
+let edML = null;
+function edMathLive() {
+  return edML ||= import(new URL("mathlive/mathlive.min.mjs", location.href).href).then(ML => {
+    ML.MathfieldElement.fontsDirectory = new URL("mathlive/fonts/", location.href).href;
+    ML.MathfieldElement.soundsDirectory = null;
+    return ML;
+  }, e => { edML = null; throw e; });
 }

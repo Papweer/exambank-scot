@@ -1,7 +1,8 @@
 // End-to-end check of the website (site/build/, made by `.venv/bin/python site/build.py`) in a headless browser:
 //   npm test                          (Firefox; BROWSER=chromium npm test for Chromium)
 // Serves the build on a free local port, walks every page (Browse, a question's page, Practice in both modes, the
-// paper builder with its covers, marking instructions, export and a share link, My library, the theme menu) and fails
+// paper builder with its covers, marking instructions, export and a share link, the editor briefly (a copy saved), My
+// library, the theme menu) and fails
 // on any failed check, page error, console error, failed request or data file fetched without its version.
 import { chromium, firefox } from "playwright";
 import { spawn } from "node:child_process";
@@ -74,6 +75,19 @@ await page.keyboard.press("Escape");
 const qid = await page.evaluate(() => C.entries.find(e => e.type === "written").id);
 await go(`#question.${qid}`, () => document.querySelector(".ph-title") && document.querySelector(".main .sheet"));
 check(true, "a question's page draws the question");
+
+// ---------- the editor (briefly: npm run test:editor walks the whole of it): a copy edited and saved, in My questions ----------
+await page.click('.ph-actions [data-act="edit"]');
+await until(() => document.querySelectorAll(".ed-sheet").length > 1 && document.querySelector(".ed-status"));
+const text = await page.evaluate(() => { const sf = ED.surfaces[0], b = edBoxes(sf).find(x => x.o.t === "text"), r = sf.el.getBoundingClientRect(); return { x: r.left + b.x + 8, y: r.top + b.y + b.h / 2 }; });
+await page.mouse.click(text.x, text.y);
+await page.keyboard.press("ArrowRight");
+check((await page.textContent(".ed-status")).includes("Unsaved"), "the editor opens a copy; a move is a change not saved");
+await page.click('[data-ed="save"]');
+await until(() => location.hash.startsWith("#edit.local-") && C.mine.length === 1);
+check(true, "Save keeps the copy in My questions");
+await page.click('.ea-acts [data-ed="leave"]');
+await until(() => !location.hash.startsWith("#edit"));
 
 // ---------- Practice: one at a time, then as a paper with its clock and its marking ----------
 await go("#practice", () => document.querySelector(".pr-sum"));

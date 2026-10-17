@@ -1,16 +1,13 @@
-// The question's details (docs/editor_design.md, round 5): what is set for a question of your own, and its parts
-// added, removed and moved. Where they are is round 5's choice (DT.mode): "panel", the panel's Question tab with a card
-// for each marked part (one open at a time: the part last worked on); or "page", chips in each part's bar over its
-// sheet, the panel keeping what is the whole question's. The fields are the bank's classification's
-// (shared/classification/fields.md): for each marked part (a multiple-choice question is one) its marks, topic and
-// skills, kind, routine or not, challenging, the relationships used, the parts it depends on and what a paper prints
-// for them when they are left out; for the question its summary (its card, and search), whether it is on the course,
-// and a multiple-choice question's answer. The question's own topics, unit, kind, relationships, marks and demand
-// follow from its parts'. Labels are always as printed ((a), (i), (A)), following the parts' order. A question saved
-// without something important says so (dtWarnings): in the panel, when it is saved, and on its card.
-"use strict";
+// The question's details (docs/editor_design.md, round 5), in the panel's Question tab: what is the question's (its
+// summary, for its card and search; a multiple-choice question's answer), then a card for each marked part, the one last
+// worked on open: its marks, topic and skills, kind, routine or not, challenging, the relationships used, the parts it
+// depends on and what a paper prints for them when they are left out; and moving it, adding a part after it, removing
+// it. The fields are the bank's classification's (shared/classification/fields.md); a multiple-choice question is one
+// marked part. The question's own topics, unit, kind, relationships, marks and demand follow from its parts'. Labels
+// are always as printed ((a), (i), (A)), following the parts' order. What a question still lacks (dtWarnings: marks,
+// a part's marking, an answer) is listed here, said on saving, and badged on its card in My questions.
 
-const DT = { mode: "panel", open: null };                   // (the panel's open part: null, the one last worked on; "", none)
+const DT = { open: null };                                  // (the panel's open part: null, the one last worked on; "", none)
 
 // ---------- a marked part's labels (key: its label, or "q" for a multiple-choice question) ----------
 const dtLeaves = (q = ED.q) => q.type === "mcq" ? [] : (q.parts || []).filter(p => !q.parts.some(c => c.parent === p.label));
@@ -19,7 +16,7 @@ const dtPart = (q, key) => q.parts?.find(p => p.label === key);
 const dtIsSkill = t => t?.startsWith("SKILLS.");
 function dtGet(q, key, f) {
   const m = key === "q" ? q.meta || {} : dtPart(q, key)?.meta || {};
-  if (key === "q" && f === "topic") return (m.topics || []).find(t => !dtIsSkill(t)) ?? null;
+  if (key === "q" && f === "topic") return (m.topics || []).find(t => !dtIsSkill(t)) ?? null;   // (a multiple-choice question's: its own)
   if (key === "q" && f === "skills") return (m.topics || []).filter(dtIsSkill);
   return m[f] ?? (f === "skills" || f === "formulas" ? [] : null);
 }
@@ -183,14 +180,13 @@ const dtCanMove = (key, d) => { const at = dtFindNode(dtTree(ED.q), key); const 
 const DT_DEMAND = [["", "Routine or not?"], ["routine", "Routine"], ["non", "Non-routine"]];
 const dtDemand = (q, key) => { const r = dtGet(q, key, "routine"); return r == null ? "" : r ? "routine" : "non"; };
 function dtTopicOpts(cur) {
-  const tax = ED.data.taxonomy, by = {};
-  for (const [t, n] of Object.entries(tax.topics)) (by[t.split(".")[0]] ||= []).push([t, n]);
-  return `<option value="">No topic</option>${Object.entries(by).map(([u, ts]) => `<optgroup label="${esc(tax.units[u] || u)}">${ts.map(([t, n]) => `<option value="${t}" ${t === cur ? "selected" : ""}>${esc(n)}</option>`).join("")}</optgroup>`).join("")}`;
+  const by = {};
+  for (const [t, n] of Object.entries(C.tax.topics)) (by[unitOfTopic(t)] ||= []).push([t, n]);
+  return `<option value="">No topic</option>${Object.entries(by).map(([u, ts]) => `<optgroup label="${esc(C.tax.units[u] || u)}">${ts.map(([t, n]) => `<option value="${t}" ${t === cur ? "selected" : ""}>${esc(n)}</option>`).join("")}</optgroup>`).join("")}`;
 }
-const dtKindOpts = cur => `<option value="">No kind</option>${Object.entries(KINDS).map(([k, n]) => `<option value="${k}" ${k === cur ? "selected" : ""}>${esc(n)}</option>`).join("")}`;
+const dtKindOpts = cur => `<option value="">No kind</option>${(C.tax.kinds || []).map(k => `<option value="${k}" ${k === cur ? "selected" : ""}>${esc(kindName(k))}</option>`).join("")}`;
 const dtSelect = (f, key, opts, aria, cls = "") => `<span class="field select ${cls}"><select data-dt="${f}" data-k="${key}" aria-label="${esc(aria)}">${opts}</select>${icon("down", "caret")}</span>`;
-const dtShort = t => (ED.data.taxonomy.topics[t] || t || "").split(/[:;]/)[0];
-const dtSkillName = t => (ED.data.taxonomy.topics[t] || t).split(/ \/ | "| \(| design/)[0];   // ("Uncertainties", "Experimental", "Open-ended")
+const dtSkillName = t => topicName(t).split(/ \/ | "| \(| design/)[0];   // ("Uncertainties", "Experimental", "Open-ended")
 const dtWhose = key => key === "q" ? "the question" : label(key);
 function dtMarksHtml(key, chip = false) {
   const p = dtPart(ED.q, key);
@@ -198,7 +194,7 @@ function dtMarksHtml(key, chip = false) {
 }
 function dtSkillsHtml(key) {
   const on = dtGet(ED.q, key, "skills");
-  return `<div class="chips dt-skills">${Object.keys(ED.data.taxonomy.topics).filter(dtIsSkill).map(t => `<button class="chip" data-dt-act="skill" data-k="${key}" data-v="${t}" aria-pressed="${on.includes(t)}" title="${esc(ED.data.taxonomy.topics[t])}">${esc(dtSkillName(t))}</button>`).join("")}</div>`;
+  return `<div class="chips dt-skills">${Object.keys(C.tax.topics).filter(dtIsSkill).map(t => `<button class="chip" data-dt-act="skill" data-k="${key}" data-v="${t}" aria-pressed="${on.includes(t)}" title="${esc(topicName(t))}">${esc(dtSkillName(t))}</button>`).join("")}</div>`;
 }
 const dtChallengingHtml = key => checkbox(`data-dt="challenging" data-k="${key}" ${dtGet(ED.q, key, "challenging") ? "checked" : ""}`, "Challenging: fewer than half of candidates get it right");
 function dtRelsTags(key) {
@@ -206,8 +202,8 @@ function dtRelsTags(key) {
   return `<div class="chips dt-rels">${rels.map(r => `<span class="tag mono">${esc(r)}</span>`).join("")}${btn(rels.length ? "Change" : "Add", rels.length ? "edit" : "plus", { sm: true, kind: "ghost", attrs: `data-dt-act="rels" data-k="${key}"` })}</div>`;
 }
 function dtRelsPop(key) {                                   // the course's relationships, by unit, those used ticked; a search over them
-  const on = dtGet(ED.q, key, "formulas"), all = { ...(on.length ? { "Used here": on } : {}), ...Object.fromEntries(Object.entries(ED.data.taxonomy.formulas || {}).map(([u, rs]) => [u, rs.filter(r => !on.includes(r))])) };
-  return `<div class="dt-pop dt-relpop"><b class="dt-poph">Relationships used in ${esc(dtWhose(key))}</b>
+  const on = dtGet(ED.q, key, "formulas"), all = { ...(on.length ? { "Used here": on } : {}), ...Object.fromEntries(Object.entries(C.tax.formulas || {}).map(([u, rs]) => [u, rs.filter(r => !on.includes(r))])) };
+  return `<div class="dt-pop dt-relpop"><b class="ed-poph">Relationships used in ${esc(dtWhose(key))}</b>
     <label class="field search">${icon("search")}<input type="search" data-dt-find placeholder="Find one" aria-label="Find a relationship" autocomplete="off"></label>
     <div class="dt-rellist">${Object.entries(all).map(([u, rs]) => `<div class="dt-relgroup"><span class="dt-relunit">${esc(u)}</span>${rs.map(r =>
       `<label class="dt-rel" data-name="${esc(r.toLowerCase())}"><input type="checkbox" data-dt="rel" data-k="${key}" value="${esc(r)}" ${on.includes(r) ? "checked" : ""}><span class="mono">${esc(r)}</span></label>`).join("")}</div>`).join("")}</div>
@@ -245,17 +241,15 @@ function dtOpenKey() {                                      // the part open in 
 }
 function dtSummaryLine(key) {
   const q = ED.q, t = dtGet(q, key, "topic"), k = dtGet(q, key, "kind"), d = dtDemand(q, key), p = key === "q" ? null : dtPart(q, key);
-  return [p ? (p.marks ? plural(p.marks, "mark") : "no marks") : "", t ? dtShort(t) : "no topic", k ? KINDS[k] : "", d === "non" ? "non-routine" : d ? "routine" : ""].filter(Boolean).join(" · ");
+  return [p ? (p.marks ? plural(p.marks, "mark") : "no marks") : "", t ? shortTopic(t) : "no topic", k ? kindName(k) : "", d === "non" ? "non-routine" : d ? "routine" : ""].filter(Boolean).join(" · ");
 }
 function edDetailsHtml() {
-  const q = ED.q, tax = ED.data.taxonomy, mcq = q.type === "mcq", warn = dtWarnings(q), m = q.meta || {};
+  const q = ED.q, mcq = q.type === "mcq", warn = dtWarnings(q), m = q.meta || {};
   const warns = warn.length ? `<div class="dt-warn">${icon("info")}<div><b>${warn.length === 1 ? "One thing" : `${warn.length} things`} to finish</b>${warn.map(w => `<button class="dt-wl" data-dt-act="go" data-k="${w.key}">${esc(w.text)}</button>`).join("")}</div></div>` : "";
   const answer = mcq ? `<div class="ed-fld"><span>The right answer</span><div class="answer-opts">${edLetters(q).map(l => `<button class="answer-opt" data-ed="answer" data-v="${l}" aria-checked="${q.answer === l}">${l}</button>`).join("")}</div></div>` : "";
-  const spec = `<label class="ed-fld"><span>On the course</span><span class="field select"><select data-dt="spec">${[["yes", "On the current course"], ["partial", "Partly"], ["no", "Not on it"]].map(([v, l]) => `<option value="${v}" ${(m.in_spec || "yes") === v ? "selected" : ""}>${l}</option>`).join("")}</select>${icon("down", "caret")}</span></label>`;
-  const summary = `<label class="ed-fld"><span>Summary</span><textarea class="field dt-summary" data-dt="summary" rows="3" placeholder="What it asks, in a line">${esc(m.summary_clean ?? m.summary ?? "")}</textarea><small class="hint">On its card in My questions, and what a search finds.</small></label>`;
+  const summary = `<label class="ed-fld"><span>Summary</span><textarea class="field dt-summary" data-dt="summary" rows="3" placeholder="What it asks, in a line">${esc(m.summary ?? "")}</textarea><small class="hint">On its card in My questions, and what a search finds.</small></label>`;
   let parts;
-  if (DT.mode === "page") parts = `<p class="hint dt-where">${icon("info")}${mcq ? "The question's topic, kind and the rest are in its bar on the page." : "Each part's marks, topic, kind and the rest are in its bar on the page, over the part."}</p>`;
-  else if (mcq) parts = `<div class="dt-fields">${dtFieldsHtml("q")}</div>`;
+  if (mcq) parts = `<div class="dt-fields">${dtFieldsHtml("q")}</div>`;
   else {
     const open = dtOpenKey(), parents = new Set(q.parts.map(p => p.parent).filter(Boolean));
     parts = `<div class="ed-fld"><span>Parts</span></div><div class="dt-parts">${q.parts.filter(p => !parents.has(p.label)).map(p => {
@@ -265,38 +259,12 @@ function edDetailsHtml() {
     }).join("")}</div>${btn("Add a part", "plus", { sm: true, attrs: 'data-dt-act="add"' })}`;
   }
   return `<div class="ed-details">
-    <div class="ed-phead"><b>This question</b><span class="dim">${esc(bkWhat())}</span></div>${warns}
+    <div class="ed-phead"><b>This question</b><span class="dim">${esc(edWhat())}</span></div>${warns}
     <dl class="details"><div><dt>Type</dt><dd>${mcq ? "Multiple choice" : "Written"}</dd></div>
-      <div><dt>Marks</dt><dd>${plural(q.marks || 0, "mark")}</dd></div><div><dt>Unit</dt><dd>${esc(tax.units[m.unit] || "—")}</dd></div></dl>
-    ${answer}${summary}${spec}${parts}
+      <div><dt>Marks</dt><dd>${plural(q.marks || 0, "mark")}</dd></div><div><dt>Unit</dt><dd>${esc(C.tax.units[m.unit] || "—")}</dd></div></dl>
+    ${answer}${summary}${parts}
     ${ED.isNew ? "" : `<div class="ed-pacts">${btn("Show the original", "eye", { sm: true, attrs: 'data-ed="orig"' })}${edDirty() || ED.undo.length ? btn("Reset the whole question", "reset", { sm: true, attrs: 'data-ed="resetall"' }) : ""}</div>`}</div>`;
 }
-
-// ---------- the page: chips in each part's bar (round 5, "page") ----------
-function dtBarHtml(key) {
-  const plain = edPieceLabel(key), q = ED.q;
-  if (DT.mode !== "page" || ED.showOrig) return plain;
-  const k = key === "stem" ? (q.type === "mcq" ? "q" : null) : key, leaf = k === "q" || dtKeys(q).includes(k);
-  if (!k) return plain;
-  const name = `<b>${esc(key === "stem" ? "Question" : label(key))}</b>`;
-  if (!leaf) return `${name}${iconbtn("more", `More about ${label(key)}`, `data-dt-act="more" data-k="${key}"`, "dt-chip dt-more")}`;
-  const deps = k !== "q" && dtEarlier(q, k).length ? (dtPart(q, k).depends_on || []) : null;
-  const rels = dtGet(q, k, "formulas");
-  return `${name}${k === "q" ? "" : dtMarksHtml(k, true)}
-    ${dtSelect("topic", k, dtTopicOpts(dtGet(q, k, "topic")), `Topic of ${dtWhose(k)}`, `dt-chip${dtGet(q, k, "topic") ? "" : " dt-unset"}`)}
-    ${dtSelect("kind", k, dtKindOpts(dtGet(q, k, "kind")), `Kind of ${dtWhose(k)}`, `dt-chip${dtGet(q, k, "kind") ? "" : " dt-unset"}`)}
-    ${dtSelect("demand", k, DT_DEMAND.map(([v, l]) => `<option value="${v}" ${dtDemand(q, k) === v ? "selected" : ""}>${l}</option>`).join(""), `Demand of ${dtWhose(k)}`, `dt-chip${dtDemand(q, k) ? "" : " dt-unset"}`)}
-    <button class="dt-chip dt-btnchip${rels.length ? "" : " dt-unset"}" data-dt-act="rels" data-k="${k}" title="${esc(rels.join(", ") || "No relationships")}">${rels.length ? esc(rels.length > 2 ? `${rels.slice(0, 2).join(", ")} +${rels.length - 2}` : rels.join(", ")) : "Relationships"}</button>
-    ${deps ? `<button class="dt-chip dt-btnchip${deps.length ? "" : " dt-unset"}" data-dt-act="deps" data-k="${k}">${deps.length ? `Uses ${esc(deps.map(label).join(", "))}` : "Depends on"}</button>` : ""}
-    ${iconbtn("more", `More about ${dtWhose(k)}`, `data-dt-act="more" data-k="${k}"`, "dt-chip dt-more")}`;
-}
-function dtMorePop(key) {                                   // the bar's "more": skills, challenging, and (a part) moving it, adding after it, removing it
-  const leaf = key === "q" || dtKeys().includes(key);
-  return `<div class="dt-pop"><b class="dt-poph">${esc(key === "q" ? "The question" : label(key))}</b>
-    ${leaf ? `<div class="ed-fld"><span>Skills it also tests</span>${dtSkillsHtml(key)}</div>${dtChallengingHtml(key)}` : ""}
-    ${key === "q" ? "" : dtActsHtml(key)}</div>`;
-}
-const dtAddGap = () => DT.mode === "page" && ED.q.type !== "mcq" && !ED.showOrig ? html(`<button class="dt-addpart" data-dt-act="add">${icon("plus")}<span>Add a part</span></button>`).firstChild : null;
 
 // ---------- the controls ----------
 function dtPopAt(t, content) { const pop = edPop(t, content, "dt-popw"); pop.querySelector("input[data-dt-find]")?.focus(); }
@@ -319,8 +287,6 @@ document.addEventListener("click", ev => {
   if (a === "dep") return edChange(q => { const p = dtPart(q, k), s = p.depends_on || []; p.depends_on = s.includes(v) ? s.filter(x => x !== v) : [...s, v].sort((x, y) => dtKeys(q).indexOf(x) - dtKeys(q).indexOf(y));
     if (!p.depends_on.length) { delete p.depends_on; delete p.given; } });
   if (a === "rels") return dtPopAt(t, dtRelsPop(k));
-  if (a === "deps") return dtPopAt(t, `<div class="dt-pop"><b class="dt-poph">What ${esc(label(k))} depends on</b>${dtDepsHtml(k)}</div>`);
-  if (a === "more") return dtPopAt(t, dtMorePop(k));
   edPopClose();
   if (a === "move") return dtMove(k, +d);
   if (a === "add") return dtAdd(k || null);
@@ -333,8 +299,7 @@ document.addEventListener("change", ev => {
   if (f === "demand") return edChange(q => dtSet(q, k, "routine", t.value ? t.value === "routine" : null));
   if (f === "challenging") return edChange(q => dtSet(q, k, "challenging", t.checked || null));
   if (f === "rel") return edChange(q => { const s = dtGet(q, k, "formulas"); dtSet(q, k, "formulas", t.checked ? [...s, t.value] : s.filter(x => x !== t.value)); });
-  if (f === "summary") return edChange(q => { const v = t.value.trim(); q.meta.summary = v; q.meta.summary_clean = v; });
-  if (f === "spec") return edChange(q => { q.meta.in_spec = t.value; });
+  if (f === "summary") return edChange(q => { (q.meta ||= {}).summary = t.value.trim(); });
   if (f === "given") return edChange(q => { const p = dtPart(q, k), runs = dtGivenRuns(t.value.trim()); if (runs.length) p.given = runs; else delete p.given; });
 });
 document.addEventListener("input", ev => {                  // (the relationships' search: the list narrowed as it is typed)

@@ -2,11 +2,12 @@
 // (build.py) holds the list of courses (SITE), the rendering core (CORE) and these scripts, in order and in one scope:
 // ui.js (helpers, icons and buttons, drawing questions, page parts and overlays that know nothing of the course),
 // app.js (the course and its questions, sheets and thumbnails, the page parts that know the course, share links,
-// routing), profiles.js (what a course is beyond its data), sample.js (stand-ins for what the bank does not have yet),
-// nav.js (the bar and the course picker), themes.js (the colour schemes), browse.js (Browse and a question's page),
-// practice.js, booklet.js (a paper's pages as printed), builder.js (the paper builder), cover.js (the covers and their
-// editor), library.js (My library). A course's data is fetched when it is chosen (data/<course>/course.json), its
-// questions a paper at a time.
+// routing), profiles.js (what a course is beyond its data), bank.js (your own questions, kept in this browser),
+// sample.js (stand-ins for what the bank does not have yet), nav.js (the bar and the course picker), themes.js (the
+// colour schemes), browse.js (Browse and a question's page), practice.js, booklet.js (a paper's pages as printed),
+// builder.js (the paper builder), cover.js (the covers and their editor), library.js (My library), and the question
+// editor: editor.js, edmaths.js, edtext.js, edtables.js, eddetails.js, edpage.js (its page). A course's data is fetched
+// when it is chosen (data/<course>/course.json), its questions a paper at a time.
 const ZOOMS = [0.75, 0.875, 1, 1.125, 1.25, 1.5, 1.75, 2]; // of the printed size
 const PAGE = { w: 595.28, h: 841.89 };                     // A4, pt
 
@@ -59,20 +60,22 @@ async function readCourse(meta) {
 }
 const year = e => +e.source.paper.match(/\d{4}/)[0];
 const seriesOf = e => C.series.find(s => e.source.paper.startsWith(`${s.prefix}_`) && year(e) >= (s.from ?? 0) && year(e) <= (s.to ?? 9999)) || C.series[0];
-function shortLabel(e) {                                   // "2026 P1 Q20", "Old 2010 Q4"
+function shortLabel(e) {                                   // "2026 P1 Q20", "Old 2010 Q4" (yours: bank.js)
+  if (e.local) return bkLabel(e, false);
   const s = seriesOf(e), sec = (e.source.section || "").replace(/^p/, "");
   return s.tag ? `${s.tag} ${year(e)} Q${e.source.q}` : `${year(e)}${sec ? ` P${sec}` : ""} Q${e.source.q}`;
 }
 function longLabel(e) {                                    // "2026 Paper 1 · Question 20", "Old Higher 2010 · Question 4"
+  if (e.local) return bkLabel(e, true);
   const s = seriesOf(e), sec = (e.source.section || "").replace(/^p/, "");
   return s.tag ? `${s.long || s.tag} ${year(e)} · Question ${e.source.q}` : `${year(e)}${sec ? ` Paper ${sec}` : ""} · Question ${e.source.q}`;
 }
-const topicName = t => C.tax.topics[t] || t;
+const topicName = t => t ? C.tax.topics[t] || t : "No topic yet";   // (one of yours may have none yet)
 const shortTopic = t => topicName(t).split(/[:;]/)[0];
 const unitOfTopic = t => t.split(".")[0];
 const topicsOfUnit = u => Object.keys(C.tax.topics).filter(t => unitOfTopic(t) === u);
 const unitShort = u => C.unit[u]?.short || u;
-const kindName = k => C.profile.kinds[k] || KIND_NAMES[k] || k[0].toUpperCase() + k.slice(1);
+const kindName = k => !k ? "No kind yet" : C.profile.kinds[k] || KIND_NAMES[k] || k[0].toUpperCase() + k.slice(1);
 // routine or non-routine, challenging or not: labels of a marked part (a question that is one part carries its part's)
 const DEMAND_NAMES = { routine: "Routine", non: "Non-routine" };
 const demandOf = p => p.routine === false ? "non" : "routine";
@@ -138,7 +141,7 @@ const thumbObserver = new IntersectionObserver(entries => {
     thumbObserver.unobserve(box);
     need([id]).then(() => {
       if (!box.isConnected) return;
-      const key = `${C.id}/${id}|${box.dataset.whole ? "whole" : "top"}`;
+      const key = `${C.id}/${id}${C.byId[id]?.local ? `@${C.byId[id].modified}` : ""}|${box.dataset.whole ? "whole" : "top"}`;   // (yours: as last saved)
       let s = thumbs.get(key);
       if (!s || s.isConnected) {
         const d = drawQuestion(C.q[id], { marks: false });
@@ -174,7 +177,7 @@ function shell() {
 }
 
 // ---------- page parts ----------
-const unitTag = (u, long = false) => `<span class="tag unit" data-unit="${u}"><i class="dot"></i>${esc(long ? C.unit[u]?.name || u : unitShort(u))}</span>`;
+const unitTag = (u, long = false) => u ? `<span class="tag unit" data-unit="${u}"><i class="dot"></i>${esc(long ? C.unit[u]?.name || u : unitShort(u))}</span>` : "";
 const addBtn = (id, { kind = "", sm = false } = {}) => {
   const inPaper = state.basket.includes(id);
   return `<button class="btn ${kind}${sm ? " sm" : ""} add" data-add="${id}" aria-pressed="${inPaper}" title="${inPaper ? "In paper" : "Add to paper"}">${icon(inPaper ? "check" : "plus")}<span class="lbl">${inPaper ? "In paper" : "Add to paper"}</span></button>`;
@@ -261,7 +264,7 @@ function route() {
   if (changed) window.scrollTo(0, 0);
 }
 // what a page draws, loaded before it renders (Browse loads its own as cards come into view)
-const pageNeeds = () => ({ question: [state.arg], build: state.basket }[state.page] || []).filter(Boolean);
+const pageNeeds = () => ({ question: [state.arg], build: state.basket, edit: [state.arg, C.byId[state.arg]?.from] }[state.page] || []).filter(Boolean);
 function render() {
   const main = $("#main"), missing = pageNeeds().filter(id => C.byId[id] && !C.q[id]);
   if (missing.length) {
@@ -269,8 +272,9 @@ function render() {
     need(missing).then(() => render(), err => { main.innerHTML = `<p class="hint">Could not load the questions (${esc(err.message)}).</p>`; });
     return;
   }
+  main.classList.toggle("ea-main-page", state.page === "edit");   // (the editor's page: its own bars, edge to edge)
   ({ browse: renderBrowse, question: m => renderQuestion(m, state.arg), practice: renderPractice, build: renderBuild,
-     papers: renderPapers, mine: renderMine, library: renderLibrary }[state.page] || renderBrowse)(main);
+     papers: renderPapers, mine: renderMine, library: renderLibrary, edit: m => renderEdit(m, state.arg) }[state.page] || renderBrowse)(main);
   if (state.course.level !== C.levelId || state.course.subject !== C.subject)
     main.insertAdjacentHTML("afterbegin", `<div class="notice">${icon("info")}<span><b>${esc(courseName())}</b> has no questions yet, so the pages show ${esc(C.name)}.</span>${btn(`Back to ${courseName({ level: C.levelId, subject: C.subject }, true)}`, "", { sm: true, attrs: `data-act="cp-pick" data-level="${C.levelId}" data-subject="${esc(C.subject)}"` })}</div>`);
   setActiveNav();
@@ -297,7 +301,8 @@ document.addEventListener("click", ev => {
       if ($(".pop.settings-pop")) refillPop(settingsPop());
       return;
     }
-    case "edit": return dialog("Editing comes later", `<p>Editing a question makes your own copy, saved in this browser under My questions.</p>`);
+    case "edit": return editQuestion(d.id || state.arg);   // (a bank question: a copy; yours: itself; edpage.js)
+    case "new-question": return edNewQuestion();
     case "todo": return toast(d.msg || "Not built yet");
   }
 });
@@ -312,7 +317,7 @@ async function start() {
   setMetrics(SITE.metrics);
   shell();
   if (!SITE.courses.length) { $("#main").innerHTML = `<p class="hint">No course has questions yet.</p>`; return; }
-  await Promise.all(["normal", "bold"].flatMap(w => ["normal", "italic"].map(s => document.fonts.load(`${s} ${w} 11px "sqa-font"`))));
+  await Promise.all([bkLoad(), ...["normal", "bold"].flatMap(w => ["normal", "italic"].map(s => document.fonts.load(`${s} ${w} 11px "sqa-font"`)))]);   // (your own questions too)
   applyTheme();
   const has = id => SITE.courses.some(c => c.id === id);     // (the course the address names, else the one last chosen, else the first)
   await loadCourse([new URLSearchParams(location.search).get("c"), store.get("course")].find(has) || SITE.courses[0].id);
@@ -320,7 +325,7 @@ async function start() {
   state.mode = MODES.find(([min]) => $("#app").clientWidth >= min)[1];
   navbar();
   modeObs.observe($("#app"));                              // (the bar drawn again when the width changes its mode)
-  addEventListener("scroll", () => { if ($(".pop-layer:not(.as-sheet, .as-screen)")) closePop(); }, { passive: true });
+  addEventListener("scroll", () => { if ($(".pop-layer:not(.as-sheet, .as-screen, .ed-keep)")) closePop(); }, { passive: true });   // (the formula editor stays: a touch keyboard scrolls)
   addEventListener("hashchange", () => { closePop(); route(); });
   route();
 }

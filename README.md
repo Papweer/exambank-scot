@@ -48,18 +48,18 @@ python3 -m http.server 8100 -d site/build       # then open http://localhost:810
 ```
 Browse (filters, search, a question opened over the results), Practice (one question at a time, or a timed paper
 marked against the marking instructions), the paper builder (the paper as printed booklets: covers and their editor,
-answer space, parts chosen, marking instructions, export and sharing) and My library; how each page works is
+answer space, parts chosen, marking instructions, export and sharing), My library and the question editor (a copy of
+any question, or a new one, edited as printed and kept in the browser as your own: `docs/editor_plan.md`, "Editor";
+its design `docs/editor_design.md`); how each page works is
 `docs/website_design.md`, how the site is put together and how a course is added `docs/website_start.md`. The app is
 plain scripts sharing one scope (`site/js/`, in the order `build.py` lists them; `app.js` says what each holds) and
 stylesheets (`site/css/`); it draws the questions with the rendering core (`site/js/core/`) in sqa-font, from the
 dataset (`site/data/`). `build.py` puts it all into one page (`build/index.html`) and writes each course's data as
-files fetched when the course is chosen. Not built yet: papers and questions kept in the browser (sample ones live in
-memory), the PDF export. The old site, on page crops, is at the git tag `old-site`.
-
-**The question editor's design prototypes** (`design/editor/`, never part of the site; the rounds and their picks:
-`docs/editor_design.md`): `.venv/bin/python design/editor/build.py --serve` builds them and serves them on port 8101
-(http://localhost:8101; a tablet: this computer's address). They draw the test set's questions with the rendering core
-and the site's own helpers (`site/js/ui.js`) and styles.
+files fetched when the course is chosen, and copies MathJax and MathLive (from `node_modules`: `npm install` first)
+for the editor, which loads them the first time a formula is changed. Your own questions are kept in the browser
+(IndexedDB); not built yet: saved papers kept in the browser (sample ones live in memory), the PDF export. The old
+site, on page crops, is at the git tag `old-site`. Tests: `npm test` walks every page in about 20 s, `npm run
+test:editor` the whole editor in a few minutes.
 
 **Online.** `site/build/` is a static site that any static host serves as it is. For GitHub Pages, `publish.py`
 pushes the build to a branch as that branch's only commit: `gh-pages` of this repository's remote (`publish.py

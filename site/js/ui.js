@@ -67,6 +67,22 @@ const ICONS = {
   page1: '<rect x="7" y="3.5" width="10" height="17" rx="1.5"/>',
   page2: '<rect x="2.5" y="5" width="9" height="14" rx="1.5"/><rect x="12.5" y="5" width="9" height="14" rx="1.5"/>',
   share: '<circle cx="17.5" cy="5.5" r="2.5"/><circle cx="6.5" cy="12" r="2.5"/><circle cx="17.5" cy="18.5" r="2.5"/><path d="m8.7 10.8 6.6-4M8.7 13.2l6.6 4"/>',
+  // (the question editor's)
+  text: '<path d="M5 7V5h14v2M12 5v14M9 19h6"/>',
+  maths: '<path d="M3.5 13H6l3.5 6.5L14 4.5h6.5"/>',
+  picture: '<rect x="3.5" y="5" width="17" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m4.5 17.5 5-5 4 4 2.5-2.5 3.5 3.5"/>',
+  redo: '<path d="M15 14l4.5-4.5L15 5"/><path d="M19.5 9.5H9a5 5 0 0 0 0 10h3.5"/>',
+  group: '<rect x="3.5" y="3.5" width="17" height="17" rx="2.5" stroke-dasharray="2.5 2.5"/><rect x="7" y="7" width="5.5" height="5.5" rx="1"/><rect x="11.5" y="11.5" width="5.5" height="5.5" rx="1"/>',
+  ungroup: '<rect x="3.5" y="3.5" width="7.5" height="7.5" rx="1.2"/><rect x="13" y="13" width="7.5" height="7.5" rx="1.2"/>',
+  inside: '<path d="M9 4.5H4.5V9M15 4.5h4.5V9M9 19.5H4.5V15M15 19.5h4.5V15"/><circle cx="12" cy="12" r="2.2"/>',
+  reset: '<path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3L4.5 9"/><path d="M4.5 4.5V9H9"/>',
+  magnet: '<path d="M6 4.5v7a6 6 0 0 0 12 0v-7"/><path d="M6 8.5h3.5M14.5 8.5H18M9.5 4.5v7a2.5 2.5 0 0 0 5 0v-7"/>',
+  cut: '<circle cx="6.5" cy="17.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/><path d="M8.3 15.7 17 4.5M15.7 15.7 7 4.5"/>',
+  paste: '<rect x="5.5" y="5" width="13" height="15.5" rx="2"/><path d="M9 5V3.5h6V5M9 11h6M9 15h4"/>',
+  dup: '<rect x="8" y="8" width="11" height="11" rx="2"/><path d="M5 15V6a1 1 0 0 1 1-1h9M13.5 11v5M11 13.5h5"/>',
+  alignl: '<path d="M4.5 3.5v17M8 7.5h10M8 14.5h6"/>', alignr: '<path d="M19.5 3.5v17M6 7.5h10M10 14.5h6"/>',
+  alignc: '<path d="M12 3.5v17M6 7.5h12M8.5 14.5h7"/>', alignt: '<path d="M3.5 4.5h17M7.5 8v10M14.5 8v6"/>',
+  alignb: '<path d="M3.5 19.5h17M7.5 6v10M14.5 10v6"/>', alignm: '<path d="M3.5 12h17M7.5 6v12M14.5 8.5v7"/>',
 };
 const icon = (name, cls = "") => `<svg class="icon ${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[name] || ""}</svg>`;
 // a button: kind "" (other actions), "primary" (the page's main one), "ghost" (least), "danger"
@@ -102,7 +118,7 @@ function orderedPieces(q) {
   return Object.entries(q.pieces || {}).sort((a, b) => rank(a[0]) - rank(b[0]));
 }
 // a question's pieces stacked (no answer space), the number edges in line: {el, w, h}
-function drawQuestion(q, { num = q.source.q, gap = 9, marks = true } = {}) {
+function drawQuestion(q, { num = q.source?.q ?? 1, gap = 9, marks = true } = {}) {   // (a question of your own made new: no paper, number 1)
   addMaths(q.maths);
   const pieces = orderedPieces(q);
   const left = Math.min(0, ...pieces.map(([, p]) => p.x0 || 0));
@@ -167,8 +183,8 @@ const tabs = (items, current, act, cls = "") =>
 const checkbox = (attrs, labelHtml, extra = "", cls = "") => `<label class="check${cls ? ` ${cls}` : ""}"><input type="checkbox" ${attrs}><span class="box">${icon("check")}</span><span class="check-label">${labelHtml}</span>${extra}</label>`;
 
 // ---------- overlays ----------
-function toast(msg, undo) {
-  const t = html(`<div class="toast" role="status"><span>${esc(msg)}</span>${undo ? `<button class="btn ghost sm"><span class="lbl">Undo</span></button>` : ""}</div>`).firstChild;
+function toast(msg, undo, label = "Undo") {                // (undo: what its button does; label: its word)
+  const t = html(`<div class="toast" role="status"><span>${esc(msg)}</span>${undo ? `<button class="btn ghost sm"><span class="lbl">${esc(label)}</span></button>` : ""}</div>`).firstChild;
   if (undo) t.querySelector("button").onclick = () => { undo(); t.remove(); };
   $("#toasts").appendChild(t);
   setTimeout(() => t.classList.add("leaving"), 3200);
