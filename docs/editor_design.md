@@ -12,7 +12,7 @@ panel and My questions.
 **The prototypes** live in `design/editor/`, never in `site/` (the final website): `build.py` (the page with the
 site's styles, `site/js/ui.js`, `themes.js`, the rendering core bundled as the site bundles it, and the test set's 30
 questions with their drawings, and MathJax copied from `node_modules`), `editor.js` (the editing basics every concept
-shares), `text.js` (typing in a text, formulas), `tables.js` (tables, multiple-choice options), `mathjax.js` (MathJax in the browser, tuned as the converter's),
+shares), `text.js` (typing in a text, formulas), `tables.js` (tables, multiple-choice options), `details.js` (the question's details, its parts), `bank.js` (your questions kept in the browser, saving, versions, My questions), `mathjax.js` (MathJax in the browser, tuned as the converter's),
 `frames.js` (the page as decided, and the pages the editor is opened from), `proto.js` and `proto.css` (the
 prototype's own bar: the round's concepts, options, question, light or dark), `editor.css`. Each round builds on the last, so what was not picked is
 removed (git keeps it). Run: `.venv/bin/python design/editor/build.py --serve`, then http://localhost:8101 (a tablet
@@ -224,3 +224,55 @@ in the panel** (the marking under the question and the option's panel; the marks
 an option's contents** is the way to reorder options (the letters as printed). Still to try on a real tablet: lines
 tapped directly (their target is 12 px, so in a short row a tap meant for a cell can take a line away; undo puts it
 back).
+
+## Round 5: the details and My questions (2026-10-17)
+
+On the editor rounds 1 to 4 chose. The prototype now keeps your questions in the browser (localStorage; the site
+will use IndexedDB): copies of the bank's questions and new ones, each with its last 10 versions. The details' fields
+are the bank's classification's (`shared/classification/fields.md`): for each marked part (a multiple-choice
+question is one) its marks, topic, the skills it also tests, kind, routine or non-routine, challenging, the
+relationships used, the parts it depends on and what a paper prints for them when they are left out; for the
+question its summary (its card, and what search finds), whether it is on the course and (multiple choice) the
+answer. The question's own topics, unit, kind, relationships, marks and demand follow from its parts' (as the
+classification makes them). The concepts, two choices switched in the prototype's bar:
+
+- **The details**:
+  - **In the panel**: the Question tab holds what is the question's, then a card for each part, the one last worked
+    on open (a line under each closed one says its marks, topic, kind and demand); in the open card the fields, then
+    moving the part, adding a part after it, removing it. (Kahoot's and Learnosity's side panels; the plan's.)
+  - **On the page**: each part's bar over its sheet holds its details as chips: the marks as a stepper, topic, kind
+    and demand as small selects (the device's own picker on a touch screen), the relationships and what it uses as
+    buttons opening a small editor, and "more" (skills, challenging, moving, adding, removing); "Add a part" under
+    the last part. The panel keeps what is the question's. (Microsoft Forms' points on each item.)
+- **Saving**:
+  - **Save button** (the plan's): nothing is kept until Save, which makes your copy the first time; what is not saved
+    is kept as a draft, so a reload or a closed tab puts it back (said, with Discard; Undo takes it out too); Cancel
+    discards it after asking. Each save keeps a version.
+  - **As you go** (Docs, Canva, Figma): every change is kept a moment after it is made ("Saving…", then "Saved in My
+    questions"); the first change of a bank question makes your copy; Done leaves; how it was each time you came back
+    to change it is kept as a version; a copy made this time and left as the bank has it is not kept.
+
+The same in both, what the round also shows:
+- **Parts**: added (after a part, at its level; typed in at once, with an empty marking row in the course's columns),
+  moved up or down, removed (Undo on the toast). Labels are always as printed ((a), (i), (A)) and follow the order:
+  the others are lettered again, and their pieces, marking rows, slots and what depends on what follow; a part's
+  label goes with the first piece it heads ((a)'s with (a)(i)'s). Checked: (c) moved up is (b) with its marking, and
+  the old (b) with what it uses is (c); (a)(i) removed, (a)(ii) is (a)(i) and carries (a)'s label.
+- **What is missing** (the plan's: marks, a part's marking, an answer) is listed at the top of the Question tab (a
+  click shows the part), said when saving, and badged on the question's card.
+- **Given**: what a paper prints for the parts a part depends on is typed the typing aids' way ("^" raised to a
+  space, "x10^" a power of ten, "." the paper's decimal point) and shown as it prints.
+- **Versions** (in the editor's bar): now, the last 10 versions, and the bank's question; each can be shown
+  (read-only, as Show original) or gone back to (a change like any other: undone by Undo, kept by saving).
+- **The bank's question changed** since your copy was made (the prototype pretends, from its bar): said over your
+  copy in the editor and on its card, with "Show the bank's question"; nothing is merged.
+- **Browse and the builder**: a question you have a copy of offers "Edit your copy" and "Edit another copy"; from the
+  builder, a copy saved is the paper's (deleting it asks first, naming the paper).
+- **My questions** (From: My questions, or leaving the editor): yours as My library lists them (cards with the
+  picture, "your copy" or "your own", the topic, marks and when changed; Edit; Duplicate, Download as a file,
+  Delete with Undo), New question (multiple choice: five options A to E; written: a part (a) and its marking; in My
+  questions at once and typed in), and a line saying they are kept in this browser only (on Safari: cleared after 7
+  days without a visit, unless on the Home Screen) with **Download a backup** (the plan's bank file, every question
+  with where it came from). The first save asks the browser to keep the site's storage.
+- An empty text shows where its words go ("Type here", "Option C") and stays when left empty if it is an option's or
+  a piece's only text; a text made by Add › Text and left empty still goes.

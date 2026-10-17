@@ -44,7 +44,8 @@ const ED_DBL = 400;                                         // ms: a double clic
 const ED = {
   data: null,                                               // {questions, order: [{id, covers}], taxonomy}
   id: null, q: null, orig: null,                            // the question open: its working copy and the official one
-  undo: [], redo: [], saved: null, savedAt: null, copied: false,
+  undo: [], redo: [], saved: null, savedAt: null,
+  lid: null, from: null, isNew: false, view: null,         // (bank.js: yours being edited, the bank's it came from, a version shown)
   sels: [],                                                 // what is picked: [{fk, id}], one frame and one level
   inside: null,                                             // {fk, id}: the group gone into (its children are the level)
   hover: null,
@@ -100,21 +101,14 @@ function edEnsureMaths(q) {
 }
 const { mathsBox, mathsKey } = CORE.maths;
 const edSnap = (q = ED.q) => JSON.stringify({ pieces: q.pieces, ms: q.ms, parts: q.parts, answer: q.answer ?? null, meta: q.meta, marks: q.marks });
-function edOpen(id, { mine = false } = {}) {
-  ED.id = id;
-  ED.orig = ED.data.questions[id];
-  ED.q = structuredClone(ED.orig);
-  Object.assign(ED, { undo: [], redo: [], saved: edSnap(), savedAt: mine ? Date.now() - 86400000 : null, copied: mine, sels: [], inside: null, hover: null, showOrig: false });
+function edOpen(q, orig) {                                  // a question to edit and the one it came from (bank.js says which)
+  ED.q = q; ED.orig = orig;
+  Object.assign(ED, { undo: [], redo: [], saved: edSnap(), sels: [], inside: null, hover: null, showOrig: false, tbSel: null });
 }
 const edDirty = () => edSnap() !== ED.saved;
-const edTitle = (q = ED.q) => { const s = q.source, sec = (s.section || "").replace(/^p/, ""), y = s.paper.match(/\d{4}/)?.[0] || "";
+const edTitle = (q = ED.q) => { const s = q.source; if (!s) return "Your own question"; const sec = (s.section || "").replace(/^p/, ""), y = s.paper.match(/\d{4}/)?.[0] || "";
   const era = s.paper.startsWith("old_") ? "Old Higher " : s.paper.startsWith("revised_") ? "Revised Higher " : "";
   return `${era}${y}${sec ? ` Paper ${sec}` : ""} · Question ${s.q}`; };
-function edStatus() {                                       // [text, kind]: what the page says of saving
-  if (edDirty()) return [ED.copied ? "Unsaved changes" : "Unsaved changes · your copy is made when you save", "dirty"];
-  if (ED.copied) { const t = new Date(ED.savedAt); return [`Saved in My questions${Date.now() - ED.savedAt > 43200000 ? ` on ${t.toLocaleDateString("en-GB", { day: "numeric", month: "short" })}` : ` at ${t.toTimeString().slice(0, 5)}`}`, "saved"]; }
-  return ["No changes yet", "clean"];
-}
 
 // ---------- changes, undo, saving ----------
 function edChange(fn, { merge = null } = {}) {              // merge: a key; a change with the last one's key joins its step
@@ -137,17 +131,6 @@ function edCommit() {
 function edRestore(snap) { Object.assign(ED.q, JSON.parse(snap)); if (ED.q.answer === null) delete ED.q.answer; edCheckSel(); edRefresh(); }
 function edUndo() { if (!ED.undo.length) return; ED.redo.push(edSnap()); ED.lastMerge = null; edRestore(ED.undo.pop()); }
 function edRedo() { if (!ED.redo.length) return; ED.undo.push(edSnap()); ED.lastMerge = null; edRestore(ED.redo.pop()); }
-function edSave() {
-  const first = !ED.copied;
-  ED.saved = edSnap(); ED.savedAt = Date.now(); ED.copied = true;
-  edRefreshChrome();
-  toast(first ? "Saved: your copy is in My questions" : "Saved");
-}
-function edLeave(then) {                                    // (asks first when there are changes not saved)
-  if (!edDirty()) return then();
-  dialog("Discard your changes?", `<p>The changes you have not saved will go. (While you edit they are kept as a draft, so a reload or a closed tab loses nothing.)</p>`,
-    [["Keep editing", "", null], ["Discard changes", "danger", then]]);
-}
 
 // ---------- the question's frames and objects ----------
 const edSplit = fk => { const i = fk.indexOf(":"); return [fk.slice(0, i), fk.slice(i + 1)]; };
@@ -180,7 +163,7 @@ function edCheckSel() {                                     // (after an undo wh
   const t = ED.tbSel && edObj(ED.tbSel);
   if (ED.tbSel && (!t || ED.tbSel.r1 >= t.rows.length || ED.tbSel.c1 >= t.cols.length)) ED.tbSel = null;
 }
-const edShown = () => ED.showOrig ? ED.orig : ED.q;
+const edShown = () => ED.showOrig ? ED.view?.q || ED.orig : ED.q;   // (a version, or the bank's question)
 const edPartOf = key => ED.q.parts?.find(p => p.label === key);
 function edFrameName(fk) {
   const [kind, key] = edSplit(fk);
@@ -245,13 +228,13 @@ function edSheet(content, wPt, hPt, s, frames, make, cls = "") {
 }
 function edPieceSheet(q, key, left, wPt, s) {
   const piece = q.pieces[key];
-  const p = renderPiece(fillSlots(q, piece, q.source.q), q.style, { fill: true });
+  const p = renderPiece(fillSlots(q, piece, q.source?.q ?? 1), q.style, { fill: true });
   const x0 = Math.min(0, piece.x0 || 0);
   Object.assign(p.style, { width: `${Math.ceil(piece.w - x0)}px`, height: `${Math.ceil(piece.h)}px`, marginLeft: `${x0 - left}px` });
   return edSheet(p, wPt, Math.ceil(piece.h) + 2 * ED_PAD, s, [{ fk: `q:${key}`, el: p.frame }], () => edPieceSheet(q, key, left, wPt, s));
 }
 function edSchemeSheet(q, keys, s, first) {
-  const el = renderScheme(withScheme({ ...q }), { fill: true, keep: k => keys.includes(k), header: first, num: first ? `${q.source.q}.` : "" });
+  const el = renderScheme(withScheme({ ...q }), { fill: true, keep: k => keys.includes(k), header: first, num: first ? `${q.source?.q ?? 1}.` : "" });
   if (!el) return null;
   const w = parseFloat(el.style.width), h = parseFloat(el.style.height);
   const frames = $$(".piece[data-piece]", el).map(b => ({ fk: `ms:${b.dataset.piece}`, el: b.frame || b }));
@@ -261,9 +244,10 @@ function edAnswerCard(q) {                                  // a multiple-choice
   return html(`<div class="ed-answer"><span class="ed-answer-t">Answer</span><div class="answer-opts" role="radiogroup" aria-label="The right answer">${edLetters(q).map(l =>
     `<button class="answer-opt" role="radio" data-ed="answer" data-v="${l}" aria-checked="${q.answer === l}" ${ED.showOrig ? "disabled" : ""}>${l}</button>`).join("")}</div></div>`).firstChild;
 }
-const edBlock = (labelHtml, child, cls = "") => {           // a sheet (or a card) under the bar naming it
+const edBlock = (labelHtml, child, cls = "", key = "") => { // a sheet (or a card) under the bar naming it
   const b = document.createElement("div");
   b.className = `ed-block ${cls}`;
+  if (key) b.dataset.key = key;
   if (labelHtml) b.insertAdjacentHTML("beforeend", `<div class="ed-plabel">${labelHtml}</div>`);
   if (child) b.appendChild(child);
   return b;
@@ -280,7 +264,8 @@ function edCanvas(box) {
   const q = edShown();
   edEnsureMaths(q);
   const parts = [];
-  if (ED.showOrig) parts.push(html(`<div class="ed-orig-note">${icon("eye")}<span><b>The original question</b>, as the bank has it. Nothing here can be changed.</span>${btn("Back to your copy", "", { sm: true, attrs: 'data-ed="orig"' })}</div>`));
+  const note = ED.showOrig ? bkViewNote() : bkBanner();     // (a version or the bank's shown; the bank's changed since: bank.js)
+  if (note) parts.push(note);
   const avail = Math.max(240, box.clientWidth - 24);
   const pieces = orderedPieces(q);
   const left = Math.min(0, ...pieces.map(([, p]) => p.x0 || 0));
@@ -300,13 +285,15 @@ function edCanvas(box) {
     stack.appendChild(edBlock(`<b>Marking</b><span>${keys.map(k => k === "q" ? "the question" : label(k)).join(", ")}</span>`, sh, "ed-msblock"));
   };
   for (const [key] of pieces) {
-    stack.appendChild(edBlock(edPieceLabel(key), edPieceSheet(q, key, left, qW, s)));
+    stack.appendChild(edBlock(dtBarHtml(key), edPieceSheet(q, key, left, qW, s), "", key));   // (the bar: its part's details, round 5's "page")
     if (q.type === "mcq") { if (key === "stem") stack.appendChild(edBlock(`<b>Marking</b><span>the answer</span>`, edAnswerCard(q), "ed-msblock")); continue; }
     const keys = msKeys.filter(k => k === key || (key === "stem" && k === "q"));
     if (keys.length) marking(keys);
   }
   const rest = msKeys.filter(k => k !== "q" && !q.pieces[k]);   // (rows of parts with no piece of their own)
   if (rest.length) marking(rest);
+  const gap = dtAddGap();
+  if (gap) stack.appendChild(gap);
   box.replaceChildren(...parts);
   if (window.scrollY !== scroll) window.scrollTo(0, scroll);
   edOverlay();
@@ -343,6 +330,7 @@ function edBoxes(sf) {
         const pr = el.parentElement.getBoundingClientRect(), ox = pr.left - base.left, oy = pr.top - base.top;
         const b = { fk: fr.fk, id: o.id, parent, o, ox, oy, ...edRect(el, base) };
         if (o.t === "text" && !o.rot) b.bl = CORE.layout.place(o, style).map(l => oy + (o.y + l.baseline) * sf.s);
+        if (o.t === "text" && !txHasText(o)) Object.assign(b, { x: ox + o.x * sf.s, y: oy + o.y * sf.s, w: o.w * sf.s, h: (o.size || style.size) * (style.lf || 1.2) * sf.s });   // (an empty text: the line it waits on)
         out.push(b);
         const k = edKids(o);
         if (k) walk(k, o.id);
@@ -410,6 +398,7 @@ function edOverlay() {
     if (bs.length > 1) for (const b of bs) parts.push(`<div class="ed-selone" style="${edPx(b, 2)}"></div>`);
     sf.over.innerHTML = parts.join("");
     if (ET) txOverlay(sf);
+    bkEmptyHints(sf);                                       // (where an empty text's words go: bank.js)
     if (!bs.length) continue;
     const u = bs.length > 1 ? edUnion(bs) : bs[0], one = bs.length === 1 ? bs[0] : null;
     const box = html(`<div class="ed-selbox${one?.o.t === "slot" ? " ed-slotsel" : ""}${bs.length > 1 ? " ed-multi" : ""}" style="${edPx(u, 3)}">
@@ -532,6 +521,7 @@ let edPress = null, edLastTap = null, edLongTimer = null;
 const edTouches = new Map();                                // touch pointers down on the paper (pinch, two-finger tap)
 let edPinch = null;
 function edPointerDown(ev) {
+  if (ev.target.closest?.(".ed-plabel, .dt-addpart")) return;   // (a part's bar and its chips: their own controls)
   if (ev.pointerType === "touch") {
     edTouches.set(ev.pointerId, { x: ev.clientX, y: ev.clientY, t: Date.now(), x0: ev.clientX, y0: ev.clientY });
     if (edTouches.size >= 2) {                              // (a second finger: a pinch, or a two- or three-finger tap)
@@ -1071,30 +1061,8 @@ function edPropsHtml() {
   return `<div class="ed-props">${edPath()}<div class="ed-phead"><b>${esc(edKind(o))}</b><span class="dim">in ${esc(edFrameName(ref.fk))}</span></div>${body}
     <div class="ed-pacts">${changed ? btn("Reset to the original", "reset", { sm: true, attrs: 'data-ed="reset"' }) : ""}${o.t !== "slot" ? `${btn("Duplicate", "dup", { sm: true, attrs: 'data-ed="dup"' })}${btn("Delete", "trash", { sm: true, kind: "danger", attrs: 'data-ed="delete"' })}` : ""}</div></div>`;
 }
-function edDetailsHtml() {
-  const q = ED.q, tax = ED.data.taxonomy, mcq = q.type === "mcq";
-  const topicOpts = cur => `<option value="">No topic</option>${Object.entries(tax.topics).map(([k, n]) => `<option value="${k}" ${k === cur ? "selected" : ""}>${esc(n)}</option>`).join("")}`;
-  const kindOpts = cur => `<option value="">No kind</option>${Object.entries(KINDS).map(([k, n]) => `<option value="${k}" ${k === cur ? "selected" : ""}>${esc(n)}</option>`).join("")}`;
-  const parts = (q.parts || []).filter(p => p.marks != null);
-  const total = mcq ? 1 : parts.reduce((s, p) => s + (p.marks || 0), 0);
-  return `<div class="ed-details">
-    <div class="ed-phead"><b>This question</b><span class="dim">your copy of ${esc(edTitle(ED.orig))}</span></div>
-    <dl class="details"><div><dt>Type</dt><dd>${mcq ? "Multiple choice" : "Written"}</dd></div>
-      <div><dt>Marks</dt><dd>${plural(total, "mark")}</dd></div>
-      <div><dt>Unit</dt><dd>${esc(tax.units[q.meta?.unit] || "—")}</dd></div></dl>
-    ${mcq ? `<div class="ed-fld"><span>Answer</span><div class="answer-opts">${edLetters(q).map(l => `<button class="answer-opt" data-ed="answer" data-v="${l}" aria-checked="${q.answer === l}">${l}</button>`).join("")}</div></div>
-      <label class="ed-fld"><span>Topic</span><span class="field select"><select data-ed-q="topic">${topicOpts(q.meta?.topics?.[0])}</select>${icon("down", "caret")}</span></label>
-      <label class="ed-fld"><span>Kind</span><span class="field select"><select data-ed-q="kind">${kindOpts(q.meta?.kind)}</select>${icon("down", "caret")}</span></label>`
-    : `<div class="ed-fld"><span>Parts</span></div><div class="ed-parts">${parts.map(p => `<div class="ed-part">
-        <div class="ed-part-top"><b>${esc(label(p.label))}</b><span class="stepper">${iconbtn("minus", "One mark less", `data-ed="pmarks" data-v="${p.label}" data-d="-1" ${p.marks <= 0 ? "disabled" : ""}`)}<output>${p.marks}</output>${iconbtn("plus", "One mark more", `data-ed="pmarks" data-v="${p.label}" data-d="1"`)}</span></div>
-        <span class="field select"><select data-ed-part="topic" data-v="${p.label}" aria-label="Topic of ${esc(label(p.label))}">${topicOpts(p.meta?.topic)}</select>${icon("down", "caret")}</span>
-        <span class="field select"><select data-ed-part="kind" data-v="${p.label}" aria-label="Kind of ${esc(label(p.label))}">${kindOpts(p.meta?.kind)}</select>${icon("down", "caret")}</span></div>`).join("")}</div>
-      ${btn("Add a part", "plus", { sm: true, attrs: 'data-ed="todo" data-msg="Adding and removing parts is round 5 (the details)"' })}`}
-    <p class="hint ed-r5">The details get their own round (5).</p>
-    <div class="ed-pacts">${btn("Show the original", "eye", { sm: true, attrs: 'data-ed="orig"' })}${edDirty() || ED.undo.length ? btn("Reset the whole question", "reset", { sm: true, attrs: 'data-ed="resetall"' }) : ""}</div></div>`;
-}
 function edPanelHtml(kind) {
-  if (ED.showOrig) return `<div class="ed-details"><div class="ed-phead"><b>The original</b></div><p class="hint">This is the question as the bank has it. Go back to your copy to change it.</p>${btn("Back to your copy", "", { attrs: 'data-ed="orig"' })}${edDirty() || ED.undo.length ? btn("Reset my copy to this", "reset", { kind: "ghost", attrs: 'data-ed="resetall"' }) : ""}</div>`;
+  if (ED.showOrig) return bkViewPanel();
   if (kind === "question") return edDetailsHtml();
   if (kind === "item") return ED.sels.length ? edPropsHtml() : `<div class="empty ed-empty"><span class="empty-icon">${icon("select")}</span><p>Pick something on the question to see and change it.</p></div>`;
   return ED.sels.length ? edPropsHtml() : edDetailsHtml();
@@ -1106,6 +1074,7 @@ function edPanels() {                                       // every panel shown
   ED.frame?.panels?.();
 }
 function edRefreshChrome() {
+  bkTouch();                                                // (a draft written, or the change saved, soon: bank.js)
   const [text, kind] = edStatus();
   for (const el of $$("[data-ed-status]")) { el.textContent = text; el.dataset.kind = kind; }
   const n = ED.sels.length, one = edSelObj();
@@ -1178,7 +1147,7 @@ function edAction(t) {
     case "step": ED.step = +d.v; return edPanels();
     case "reset": return edResetObj();
     case "resetall": return edResetAll();
-    case "orig": ED.showOrig = !ED.showOrig; ED.hover = null; return edRefresh();
+    case "orig": if (ET) txEnd({ quiet: true }); ED.showOrig = !ED.showOrig; ED.view = null; ED.hover = null; ED.sels = []; ED.inside = null; ED.tbSel = null; return edRefresh();
     case "zoom": return edZoom(+d.d);
     case "snap": ED.snap = !ED.snap; store.set("ed-snap", ED.snap); return edRefreshChrome();
     case "mod": ED.mods[d.v] = !ED.mods[d.v]; return edRefreshChrome();
@@ -1188,7 +1157,6 @@ function edAction(t) {
     case "pickref": { const ref = { fk: d.fk, id: d.id }, sf = edSurfaceOf(ref), b = sf && edBoxOf(sf, ref);
       ED.inside = b?.parent ? { fk: d.fk, id: b.parent } : null; return edSelect(ref, { keepInside: true }); }
     case "answer": return edChange(q => { q.answer = d.v; });
-    case "pmarks": return edChange(q => { const p = q.parts.find(x => x.label === d.v); p.marks = Math.max(0, p.marks + +d.d); q.marks = q.parts.reduce((s, x) => s + (x.marks || 0), 0); }, { merge: `marks:${d.v}` });
     case "prop": return edSetProp(d.p, d.v);
     case "todo": return toast(d.msg || "Not in this round");
   }
@@ -1199,9 +1167,6 @@ document.addEventListener("change", ev => {
   if (t.dataset.edProp) { const p = t.dataset.edProp; return p === "imgw" ? edSetSize("w", t.value) : p === "imgh" ? edSetSize("h", t.value) : edSetProp(p, t.value); }
   if (t.dataset.edCheck === "keep") { ED.lock = t.checked; return; }
   if (t.dataset.edCheck === "answer") return edChange(q => { if (t.checked) q.answer = t.dataset.v; });
-  if (t.dataset.edQ === "topic") return edChange(q => { q.meta.topics = t.value ? [t.value] : []; });
-  if (t.dataset.edQ === "kind") return edChange(q => { q.meta.kind = t.value || null; });
-  if (t.dataset.edPart) return edChange(q => { const p = q.parts.find(x => x.label === t.dataset.v); (p.meta ||= {})[t.dataset.edPart] = t.value || null; });
 });
 document.addEventListener("keydown", ev => { if (ev.key === "Enter" && ev.target.dataset?.edProp) { ev.target.dispatchEvent(new Event("change", { bubbles: true })); ev.target.select(); } }, true);
 document.addEventListener("keydown", edKey);

@@ -22,12 +22,12 @@ OUT = HERE / "build"
 COURSE = "higher-physics"
 PORT = 8101
 SITE_SCRIPTS = ["ui.js", "themes.js"]                        # (from site/js, in this order, before the prototype's own)
-SCRIPTS = ["editor.js", "mathjax.js", "text.js", "tables.js", "frames.js", "proto.js"]
+SCRIPTS = ["editor.js", "mathjax.js", "text.js", "tables.js", "details.js", "bank.js", "frames.js", "proto.js"]
 MATHJAX = [("mathjax/startup.js", "startup.js"), ("mathjax/core.js", "core.js"), ("mathjax/input/tex.js", "input/tex.js"),   # (the loader,
            ("mathjax/input/tex/extensions", "input/tex/extensions"), ("mathjax/output/svg.js", "output/svg.js"),        #  TeX in, SVG
            ("@mathjax/mathjax-termes-font/svg.js", "termes/svg.js"), ("@mathjax/mathjax-termes-font/svg", "termes/svg")]  #  out: no menu or speech)
 MATHLIVE = [("mathlive/mathlive.min.mjs", "mathlive.min.mjs"), ("mathlive/fonts", "fonts")]   # (the visual formula editor)
-SITE_STYLES = ["structure.css", "nav.css", "themes.css"]
+SITE_STYLES = ["structure.css", "nav.css", "themes.css", "library.css"]   # (library.css: My questions as the site lists them)
 STYLES = ["editor.css", "proto.css"]
 
 spec = importlib.util.spec_from_file_location("site_build", ROOT / "site" / "build.py")   # (the site's own helpers:
@@ -47,7 +47,7 @@ def questions():
         site.drawings_of(q, srcs)
         qs[qid] = q
     taxonomy = json.loads((data / "taxonomy.json").read_text())
-    return {"questions": qs, "order": order, "taxonomy": {k: taxonomy[k] for k in ("units", "topics", "kinds") if k in taxonomy},
+    return {"questions": qs, "order": order, "taxonomy": {k: taxonomy[k] for k in ("units", "topics", "kinds", "formulas") if k in taxonomy},
             "figs": {s: site.drawing(data / s) for s in sorted(srcs)}}
 
 

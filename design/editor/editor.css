@@ -199,12 +199,7 @@ body.ed-dragging .ed-tag { display: none; }
 .ed-swap { min-width: var(--ctl-sm); }
 .ed-path { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; margin: -4px 0 -2px -6px; color: var(--subtext0); }
 .ed-path b { padding-left: 4px; color: var(--text); font-weight: 600; }
-.ed-parts { display: flex; flex-direction: column; gap: 8px; }
-.ed-part { display: grid; gap: 5px; padding: 8px; border-radius: var(--r-input); background: var(--base); }
-.ed-part-top { display: flex; align-items: center; justify-content: space-between; }
-.ed-part .field { height: var(--ctl-sm); }
 .ed-details .answer-opt { width: var(--ctl); height: var(--ctl); }
-.ed-r5 { font-size: .86em; }
 .ed-empty { padding: 28px 8px; }
 
 /* ---------- the page: the site's bar, the editor's bar and toolbar, the question, the panel ---------- */
@@ -245,7 +240,83 @@ body.ed-dragging .ed-tag { display: none; }
 .pr-outdesk { align-items: center; }
 .pr-btools { width: fit-content; margin: 0 auto 8px; }
 .pr-btools .btn.ghost { color: var(--text); }
-.pr-mine { max-width: 560px; }
-.pr-card { display: grid; grid-template-columns: 180px minmax(0, 1fr) auto; align-items: center; gap: 14px; padding: 10px; border-radius: var(--r-panel); background: var(--base); }
-.pr-thumb { height: 120px; overflow: hidden; border-radius: var(--r-sheet); }
-.pr-cardtext { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+
+/* ---------- the question's details (details.js): the panel's part cards, the page's chips, their small editors ---------- */
+.dt-warn { display: flex; gap: 10px; padding: 9px 11px; border-radius: var(--r-input); background: color-mix(in srgb, var(--warn) 14%, var(--base)); --icon: 17px; }
+.dt-warn > .icon { flex: none; margin-top: 1px; color: var(--warn); }
+.dt-warn > div { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0; }
+.dt-wl { padding: 0; border: 0; background: none; color: var(--text); font: inherit; font-size: .92em; text-align: left; text-decoration: underline; text-decoration-color: var(--overlay1); cursor: pointer; }
+.dt-summary { height: auto; min-height: 52px; padding-block: 6px; resize: vertical; font: inherit; line-height: 1.35; }
+.ed-fld > small.hint, .dt-given small.hint { font-size: .8em; }
+.dt-where { display: flex; gap: 8px; align-items: flex-start; --icon: 15px; }
+.dt-parts { display: flex; flex-direction: column; gap: 6px; }
+.dt-part { border-radius: var(--r-input); background: var(--base); }
+.dt-phead { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 8px; width: 100%; min-height: var(--ctl); padding: 6px 10px;
+            border: 0; border-radius: var(--r-input); background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.dt-phead .dim { font-size: .86em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dt-phead .chev { --icon: 15px; transition: transform .15s; }
+.dt-part[data-open="true"] .dt-phead .chev { transform: rotate(180deg); }
+.dt-pbody, .dt-fields { display: flex; flex-direction: column; gap: 10px; padding: 2px 10px 12px; }
+.dt-fields { padding: 0; }
+.dt-pbody .field, .dt-fields .field { height: var(--ctl-sm); }
+.dt-skills .chip, .dt-deps .chip { height: 26px; font-size: .88em; background: var(--base); border-color: var(--surface1); }
+.dt-skills .chip[aria-pressed="true"], .dt-deps .chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); }
+.dt-demand button { font-size: .9em; }
+.dt-rels { align-items: center; }
+.dt-rels .tag { font-size: .86em; }
+.dt-acts { padding-top: 8px; border-top: 1px solid var(--surface1); }
+.dt-given textarea { height: auto; min-height: 44px; padding-block: 5px; resize: vertical; font: inherit; }
+.dt-givenp { padding: 4px 8px; border-radius: var(--r-input); background: var(--surface0); font-size: .92em; }
+/* the page's chips: each a small control in the part's bar (a select drawn as a chip, the marks as a stepper) */
+.ed-plabel:has(.dt-chip) { flex-wrap: wrap; align-items: center; gap: 4px 6px; font-size: .84em; }
+.dt-chip.field.select { width: auto; max-width: 210px; height: 26px; padding: 0 24px 0 10px; border: 1px solid var(--surface1); border-radius: 13px; background: var(--base); }
+.dt-chip.field.select select { font-size: inherit; text-overflow: ellipsis; }
+.dt-chip.field .caret { right: 7px; --icon: 13px; }
+.dt-chip.dt-unset { border-style: dashed; color: var(--subtext0); }
+.dt-chip.dt-unset select { color: var(--subtext0); }
+.dt-btnchip { display: inline-flex; align-items: center; height: 26px; max-width: 220px; padding: 0 10px; border: 1px solid var(--surface1); border-radius: 13px; background: var(--base);
+              color: var(--text); font: inherit; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
+.dt-btnchip:hover, .dt-chip.field.select:hover { border-color: var(--overlay1); }
+.dt-chip.dt-marks { gap: 2px; height: 26px; padding: 0 2px; border: 1px solid var(--surface1); border-radius: 13px; background: var(--base); }
+.dt-chip.dt-marks .iconbtn { width: 22px; height: 22px; border-radius: 11px; background: none; --icon: 13px; }
+.dt-chip.dt-marks output { min-width: 0; padding: 0 2px; font-weight: 600; white-space: nowrap; }
+.iconbtn.dt-chip.dt-more { width: 26px; height: 26px; border-radius: 13px; --icon: 15px; }
+.dt-addpart { display: inline-flex; align-items: center; gap: 6px; align-self: center; height: var(--ctl-sm); padding: 0 14px; border: 1px dashed var(--overlay1); border-radius: var(--r-btn);
+              background: transparent; color: var(--subtext0); font: inherit; cursor: pointer; --icon: 15px; }
+.dt-addpart:hover { border-color: var(--accent); color: var(--text); }
+@media (pointer: coarse) {
+  .dt-chip.field.select, .dt-btnchip, .dt-chip.dt-marks { height: 34px; border-radius: 17px; }
+  .dt-chip.dt-marks .iconbtn { width: 30px; height: 30px; border-radius: 15px; }
+  .iconbtn.dt-chip.dt-more { width: 34px; height: 34px; border-radius: 17px; }
+}
+.dt-popw { width: min(340px, calc(100vw - 16px)); }
+.dt-pop { display: flex; flex-direction: column; gap: 10px; padding: 12px; }
+.dt-poph { font-weight: 600; }
+.dt-rellist { display: flex; flex-direction: column; gap: 8px; max-height: min(320px, 50vh); overflow: auto; }
+.dt-relgroup { display: flex; flex-direction: column; gap: 1px; }
+.dt-relunit { font-size: .8em; font-weight: 600; color: var(--subtext0); }
+.dt-rel { display: flex; align-items: center; gap: 8px; min-height: 28px; padding: 0 4px; border-radius: 5px; cursor: pointer; }
+.dt-rel:hover { background: var(--surface0); }
+.dt-rel[hidden], .dt-relgroup[hidden] { display: none; }
+.dt-popacts { display: flex; justify-content: flex-end; }
+
+/* ---------- your questions (bank.js): versions, the bank's changed, empty texts, My questions ---------- */
+.bk-vpop { width: min(380px, calc(100vw - 16px)); }
+.bk-versions { display: flex; flex-direction: column; gap: 2px; padding: 10px; }
+.bk-versions .dt-poph { padding: 0 4px 6px; }
+.bk-v { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 8px; padding: 6px 4px; border-top: 1px solid var(--surface1); }
+.bk-v.cur { border-top: 0; }
+.bk-vt { display: flex; flex-direction: column; min-width: 0; }
+.bk-vt .dim { font-size: .86em; }
+.bk-vacts { display: flex; gap: 2px; }
+.bk-vnone { padding: 4px 4px 6px; }
+.bk-changed { background: color-mix(in srgb, var(--warn) 12%, var(--base)); }
+.bk-empty { position: absolute; display: flex; align-items: center; border: 1px dashed color-mix(in srgb, var(--accent) 45%, transparent); border-radius: 2px; pointer-events: none; overflow: hidden; }
+.bk-empty span { padding: 0 4px; color: var(--subtext0); font: italic 400 11px/1 var(--font); white-space: nowrap; }
+.bk-keep { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: var(--gap); padding: 10px 12px; border-radius: var(--r-panel); background: var(--mantle); --icon: 17px; }
+.bk-keep > span { flex: 1 1 320px; }
+.bk-card .lb-meta b { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 6px; }
+.bk-card .lb-meta .tag { margin: 0; }
+.bk-tagchanged { display: inline-flex; align-items: center; gap: 5px; color: var(--text) !important; --icon: 13px; }
+.bk-tagchanged .icon { color: var(--warn); }
+[data-unit="ODU"] { --unit: var(--u-1); } [data-unit="PW"] { --unit: var(--u-2); } [data-unit="ELEC"] { --unit: var(--u-3); } [data-unit="SKILLS"] { --unit: var(--u-4); } [data-unit="OFF"] { --unit: var(--u-off); }

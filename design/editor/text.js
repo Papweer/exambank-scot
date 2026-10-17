@@ -386,7 +386,7 @@ function txEnd({ keepSel = true, quiet = false } = {}) {
   $(".ed-selbar")?.remove();
   ET = null;
   ED.lastMerge = null;
-  if (o && !o.paras.some(p => p.runs.some(r => ("s" in r && r.s.trim()) || "tex" in r))) {   // (a text left empty goes)
+  if (o && !txHasText(o) && !txKeepEmpty(ref)) {            // (a text left empty goes: not an option's, nor a piece's only one)
     edChange(q => { const list = edListOf(edObjects(ref.fk, q), ref.id); if (list) list.splice(list.findIndex(x => x.id === ref.id), 1); });
     ED.sels = [];
     if (!quiet && !cell) toast("The empty text went");   // (a cell left empty: as it was)
@@ -394,6 +394,13 @@ function txEnd({ keepSel = true, quiet = false } = {}) {
   if (!keepSel) ED.sels = [];
   else if (cell) { ED.sels = [cell.ref]; ED.tbSel = { ...cell.ref, ...cell.at }; }   // (a table's cell: back to the cell picked)
   edRefresh();
+}
+const txHasText = o => o.paras?.some(p => p.runs.some(r => ("s" in r && r.s.trim()) || "tex" in r));
+function txKeepEmpty(ref) {                                 // an option's text, and the only text of a piece (where its words go)
+  const list = edObjects(ref.fk, ED.q);
+  if (list.some(o => o.id === ref.id)) return list.filter(o => o.t === "text").length === 1;
+  const inOption = objs => objs.some(o => (o.t === "group" && o.role === "option" && o.children.some(c => c.id === ref.id)) || inOption(edKids(o) || []));
+  return inOption(list);
 }
 function txSelectWord() {
   const o = txObj(), at = ET.f, { atoms } = txAtoms(o.paras[at.p]);

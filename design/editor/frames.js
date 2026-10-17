@@ -8,7 +8,7 @@
 "use strict";
 
 const UI = { sideTab: "question", drawer: false };          // the panel's tab; the panel open over the page (narrow screens)
-const FROM = { browse: "Browse", build: "Paper builder", mine: "My library" };
+const FROM = { browse: "Browse", build: "Paper builder", mine: "My questions" };
 
 // ---------- the site around the editor (drawn, not working: the prototype has only the editor) ----------
 const notHere = 'data-ed="todo" data-msg="Only the editor works in this prototype"';
@@ -21,29 +21,28 @@ function siteBar() {
       <button class="nb-link nb-group" ${notHere} aria-current="${PR.from === "mine" ? "page" : "false"}">${icon("library")}<span class="lbl">${short ? "Library" : "My library"}</span>${icon("down", "chev")}</button></nav>`}
     <div class="nb-right">${iconbtn("palette", "Theme", 'data-ed="todo" data-msg="The theme is in the prototype bar"')}${iconbtn("settings", "Settings", notHere)}</div></div></header>`;
 }
-// The page the editor was opened from: the question as the site shows it, and the way in (Edit a copy, or your copy's Edit).
+// The page the editor was opened from: the bank's question as the site shows it, with the way in (Edit a copy, or,
+// when you have one, Edit your copy and Edit another copy); the builder's paper (it holds your copy once one is saved
+// from there); or My questions (bank.js).
 function outsidePage(app) {
-  const q = ED.copied ? ED.q : ED.orig, mine = ED.copied;
-  const editLbl = mine ? "Edit your copy" : "Edit a copy";
+  if (PR.from === "mine") return bkMinePage(app);
+  const orig = ED.data.questions[PR.qid], mine = bkCopiesOf(PR.qid), yours = mine[0];
+  const inPaper = PR.from === "build" && mine.find(r => r.paper);
+  const ways = (sm, kind) => yours ? `${btn("Edit your copy", "edit", { sm, kind, attrs: `data-pr="edit" data-v="${yours.id}"` })}${btn("Edit another copy", "", { sm, kind: "ghost", attrs: 'data-pr="edit" data-v=""' })}`
+    : btn("Edit a copy", "edit", { sm, kind, attrs: 'data-pr="edit" data-v=""' });
   let head, tools = "";
   if (PR.from === "build") {
-    head = pagehead("Paper builder", "Your paper: this question is in it", btn("Export PDF", "download", { attrs: notHere }));
-    tools = `<div class="pr-btools ed-float">${btn(`Q${ED.orig.source.q}`, "", { sm: true, kind: "ghost" })}${btn("Choose parts", "list", { sm: true, kind: "ghost", attrs: notHere })}${btn("Open", "eye", { sm: true, kind: "ghost", attrs: notHere })}${btn(editLbl, "edit", { sm: true, kind: "primary", attrs: 'data-pr="edit"' })}${btn("Remove", "trash", { sm: true, kind: "ghost", attrs: notHere })}</div>`;
-  } else if (PR.from === "mine") {
-    head = pagehead("My library", "Your saved papers and your own questions", btn("Import", "upload", { attrs: notHere }));
+    head = pagehead("Paper builder", inPaper ? "Your paper: your copy of this question is in it" : "Your paper: this question is in it", btn("Export PDF", "download", { attrs: notHere }));
+    tools = `<div class="pr-btools ed-float">${btn(`Q${orig.source.q}`, "", { sm: true, kind: "ghost" })}${btn("Choose parts", "list", { sm: true, kind: "ghost", attrs: notHere })}${btn("Open", "eye", { sm: true, kind: "ghost", attrs: notHere })}${ways(true, "primary")}${btn("Remove", "trash", { sm: true, kind: "ghost", attrs: notHere })}</div>`;
   } else {
-    head = pagehead(mine ? `Your copy of ${edTitle(ED.orig)}` : edTitle(ED.orig), mine ? "Saved in My questions, in this browser" : "",
-      `${btn(editLbl, "edit", { kind: "primary", attrs: 'data-pr="edit"' })}${btn("Add to paper", "plus", { attrs: notHere })}`, { crumb: [null, "Browse", notHere] });
+    head = pagehead(edTitle(orig), yours ? `You have ${mine.length > 1 ? `${mine.length} copies` : "a copy"} of it in My questions (changed ${bkWhen(yours.modified)})` : "",
+      `${ways(false, "primary")}${btn("Add to paper", "plus", { attrs: notHere })}`, { crumb: [null, "Browse", notHere] });
   }
-  app.innerHTML = `${siteBar()}<main class="main pr-outside">${head}${PR.from === "mine" ? `<section class="panel pr-mine"><div class="panel-head"><h2 class="panel-title">My questions</h2></div>
-      <div class="panel-body"><div class="pr-card"><div class="pr-thumb"></div><div class="pr-cardtext"><b>${esc(edTitle(ED.orig))}</b><span class="dim">${mine ? "Your copy · changed" : "Your copy"}</span></div>${btn("Edit", "edit", { kind: "primary", attrs: 'data-pr="edit"' })}</div></div></section>`
-    : `${tools}<div class="desk pr-outdesk"></div>`}</main><div class="toasts" id="toasts"></div><div id="layer"></div>`;
-  const d = drawQuestion(q, { marks: PR.from !== "mine" });
-  const sh = sheet(d, { pad: PR.from === "mine" ? 14 : 22 });
-  const box = $(PR.from === "mine" ? ".pr-thumb" : ".pr-outdesk", app);
+  app.innerHTML = `${siteBar()}<main class="main pr-outside">${head}${tools}<div class="desk pr-outdesk"></div></main><div class="toasts" id="toasts"></div><div id="layer"></div>`;
+  const sh = sheet(drawQuestion(inPaper ? bkQuestion(inPaper) : orig, { marks: true }), { pad: 22 });
+  const box = $(".pr-outdesk", app);
   box.appendChild(sh);
-  const avail = box.clientWidth - (PR.from === "mine" ? 0 : 24);
-  sh.firstChild.style.zoom = Math.max(0.2, Math.min(PRINT, avail / sh._fit.w));
+  sh.firstChild.style.zoom = Math.max(0.2, Math.min(PRINT, (box.clientWidth - 24) / sh._fit.w));
 }
 
 // ---------- the editor's page ----------
@@ -78,9 +77,11 @@ const EDITOR = {
     app.innerHTML = `${siteBar()}<div class="ea">
       <div class="ea-bar"><div class="ea-row">
           <a class="crumb ea-crumb" href="#" data-pr="leave">${icon("left")}<span>${FROM[PR.from]}</span></a>
-          <div class="ea-title"><h1>${esc(ED.copied ? `Your copy of ${edTitle(ED.orig)}` : edTitle(ED.orig))}</h1><span class="ed-status" data-ed-status></span></div>
-          <div class="ea-acts"><button class="btn ed-origbtn" data-ed="orig" aria-pressed="false" title="Show the question as the bank has it">${icon("eye")}<span class="lbl">Show original</span></button>
-            ${btn("Cancel", "", { attrs: 'data-pr="leave"' })}${btn("Save", "check", { kind: "primary", attrs: 'data-ed="save"' })}</div></div>
+          <div class="ea-title"><h1 data-ed-title>${esc(bkTitle())}</h1><span class="ed-status" data-ed-status></span></div>
+          <div class="ea-acts">${ED.isNew ? "" : `<button class="btn ed-origbtn" data-ed="orig" aria-pressed="false" title="Show the question as the bank has it">${icon("eye")}<span class="lbl">Show original</span></button>`}
+            <button class="btn" data-bk="versions" title="Earlier versions, and the bank's question">${icon("clock")}<span class="lbl">Versions</span></button>
+            ${BANK.mode === "auto" ? btn("Done", "check", { kind: "primary", attrs: 'data-pr="leave" title="Your changes are saved as you make them"' })
+              : `${btn("Cancel", "", { attrs: 'data-pr="leave"' })}${btn("Save", "check", { kind: "primary", attrs: 'data-ed="save"' })}`}</div></div>
         <div class="ea-tools" role="toolbar" aria-label="Tools"><span class="ea-group"><span class="ea-glabel">Add</span>${[["text", "Text"], ["maths", "Formula"], ["picture", "Picture"], ["shape", "Shape"], ["table", "Table"]]
             .map(([k, l]) => btn(l, k, { kind: "ghost", attrs: `data-ed="add" data-v="${k}"` })).join("")}</span>${sep()}
           <button class="btn ghost ed-severalbtn" data-ed="mod" data-v="add" data-ed-mod="add" aria-pressed="false" title="Pick several things: each tap or click adds one or takes it away (as Shift-click)">${icon("select")}<span class="lbl">Pick several</span></button>
@@ -102,6 +103,8 @@ const EDITOR = {
   chrome() {                                                // (picking several: the strip says how many; typing: the text tools)
     const strip = $(".ed-pickstrip"), bar = $(".ea-bar");
     if (!strip) return;
+    const h1 = $("[data-ed-title]");                       // (your copy made by a save, or a new question's summary)
+    if (h1 && h1.textContent !== bkTitle()) h1.textContent = bkTitle();
     const t = txToolsState();
     $(".ea-tools:not(.ea-ttools)").hidden = !!t;
     $(".ea-ttools").hidden = !t;
