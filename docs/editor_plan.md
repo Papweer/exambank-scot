@@ -188,7 +188,7 @@ is never content, only places where the builder puts it.
   "type": "written",
   "marks": 6,
   "meta": {"unit": "ODU", "topics": ["ODU.forces"], "kind": "calculation", "difficulty": 2, "in_spec": "yes",
-           "summary": "…", "formulas": ["F=ma"]},
+           "formulas": ["F=ma"]},
   "parts": [
     {"label": "a", "marks": null},
     {"label": "a.i", "parent": "a", "marks": 3, "space": 180.0, "meta": {"topic": "ODU.forces", "kind": "calculation"}},
@@ -617,7 +617,6 @@ the course, and the crop files are gone. What follows is the plan as written; th
 site/data/courses.json               [{id, name, level, subject}] (one course for now)
 site/data/<course>/index.json        one entry per question: what Browse, Practice and the builder need
 site/data/<course>/search.json       {id: plain text} for free-text search, fetched on the first search
-site/data/<course>/families.json     variant families (as now)
 site/data/<course>/taxonomy.json     the course's vocabulary for the filters (as now)
 site/data/<course>/q/<id>.json       the full question (see "Data format"), fetched when shown
 site/data/<course>/q/<id>/           its drawings (.svg, or .png for a vast one; .pdf snippets for the PDF later)
@@ -629,13 +628,14 @@ site/fonts/                          sqa-font and its metrics, for every course
   crops are today, for the maintainer's review pages (`courses/<course>/review/`, served by `tools/serve.py`).
 - **Index entry**: today's question record without its crops and geometry (`q_img`, `ms_img`, `stem_img`, `fs`,
   `fs_ms`, `num_font`, parts' `imgs`, `ms_imgs` and label boxes) and without `text` (moved to `search.json`): `{id,
-  source, also_in, type, marks, unit, topics, kind, difficulty, simple, in_spec, spec_notes, summary, summary_clean,
-  formulas, answer, family, parts: [{label, parent, marks, space, topic, kind, formulas, depends_on, given}]}`
+  source, also_in, type, marks, unit, topics, kind, difficulty, simple, in_spec, spec_notes, formulas, answer, parts:
+  [{label, parent, marks, space, topic, kind, formulas, depends_on, given}]}` (no variant families, no descriptions:
+  dropped 2026-10-17)
   (`given` as runs). Measured on the first export (2026-10-14): `index.json` 676 KB, `search.json` 428 KB, the 724
   question files 17 MB with their typeset formulas, their 1,213 drawing files 50 MB. A local question gets the same
   entry, computed in the browser from its own data (`indexEntry(question)`), so Browse, filters and the builder treat
   it like an official one.
-- **Loading**: at start, `courses.json`, then the course's index, families and taxonomy (as `loadData` does now) and
+- **Loading**: at start, `courses.json`, then the course's index and taxonomy (as `loadData` does now) and
   the local bank. `S.byId` holds index entries; a full question comes from `await question(id)` (fetched and
   cached; local questions from the bank). A view makes sure what it draws is loaded: Browse cards load as they come
   into view, the builder and the paper view load every item before paginating (a short "loading" state, then the

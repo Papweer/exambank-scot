@@ -3,12 +3,11 @@
   python tools/export_site.py
 
 reads the converter's development export (courses/<course>/review/site/q/: run `python tools/convert.py --all --stage
-all` first) and the course's classification (catalogue/, formulas/, parts_meta/, variants/), and writes
+all` first) and the course's classification (catalogue/, formulas/, parts_meta/), and writes
 
   site/data/courses.json                 [{id, name, level, subject}]
   site/data/<course>/index.json          one entry per question: what Browse, Practice and the builder filter by
   site/data/<course>/search.json         {id: plain text} for free-text search
-  site/data/<course>/families.json       variant families [{id, members, label}]
   site/data/<course>/taxonomy.json       the course's vocabulary for the filters
   site/data/<course>/q/<id>.json         the full question (format 1), its formulas typeset (`maths`)
   site/data/<course>/q/<id>/             its drawing files
@@ -76,8 +75,7 @@ def question(e, dev, meta):
     """the site's question: the converter's, with its source label, classification and parts' metadata"""
     q = public(dev)
     q["source"]["label"] = source_label(e["paper"], e["part"], e["q"])
-    q["meta"] = {k: e.get(k) for k in ("unit", "topics", "kind", "difficulty", "simple", "in_spec", "spec_notes",
-                                       "summary", "summary_clean", "formulas")}
+    q["meta"] = {k: e.get(k) for k in ("unit", "topics", "kind", "difficulty", "simple", "in_spec", "spec_notes", "formulas")}
     parts = []
     for p in q.get("parts", []):
         m = meta.get(p["label"], {})
@@ -92,7 +90,7 @@ def question(e, dev, meta):
 
 def index_entry(e, q):
     return {"id": e["id"], "source": q["source"], "also_in": e["also_in"], "type": q["type"], "marks": q["marks"],
-            **q["meta"], "answer": q.get("answer"), "family": e["family"],
+            **q["meta"], "answer": q.get("answer"),
             "parts": [{"label": p["label"], "parent": p.get("parent"), "marks": p["marks"], "space": p.get("space"),
                        **p["meta"], "depends_on": p.get("depends_on", []), "given": p.get("given")} for p in q["parts"]]}
 
@@ -130,7 +128,6 @@ def resources():
 def main():
     entries = catalogue.load(MIN_YEAR)
     kept, merged_into = catalogue.merge_identical(entries)
-    families = catalogue.attach_families(kept, merged_into)
     missing = [e["id"] for e in kept if not os.path.exists(os.path.join(DEV_DIR, "q", f"{e['id']}.json"))]
     if missing:
         sys.exit(f"{len(missing)} questions have no converter export (run tools/convert.py --all --stage all): {missing[:5]}")
@@ -150,14 +147,13 @@ def main():
         search[e["id"]] = plain(q)
     save_json(os.path.join(OUT, "index.json"), index, indent=None)
     save_json(os.path.join(OUT, "search.json"), search, indent=None)
-    save_json(os.path.join(OUT, "families.json"), families)
     save_json(os.path.join(OUT, "taxonomy.json"), taxonomy.load())
     res = resources()
     courses = load_json(os.path.join(SITE_DIR, "data", "courses.json"), [])
     courses = [c for c in courses if c["id"] != COURSE] + [{"id": COURSE, **COURSES[COURSE]}]
     save_json(os.path.join(SITE_DIR, "data", "courses.json"), sorted(courses, key=lambda c: c["id"]))
     print(f"{len(entries)} questions -> {len(kept)} distinct ({len(merged_into)} identical copies merged); "
-          f"{len(families)} variant families; {figures} drawing files; resources {', '.join(res)} -> {OUT}")
+          f"{figures} drawing files; resources {', '.join(res)} -> {OUT}")
 
 
 if __name__ == "__main__":

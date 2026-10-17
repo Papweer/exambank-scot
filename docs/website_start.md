@@ -11,7 +11,7 @@ the converted dataset. This is where to find what that work needs.
   multiple-choice option groups, and slots where the builder puts the question number, part labels, marks and option
   letters. Written by `tools/export_site.py` from the converter: `site/data/courses.json` and
   `site/data/higher-physics/` — `index.json` (what Browse, Practice and the builder filter by), `search.json`,
-  `families.json` (variant families), `taxonomy.json`, `q/<id>.json` (the full question with its typeset formulas,
+  `taxonomy.json`, `q/<id>.json` (the full question with its typeset formulas,
   `maths`) and `q/<id>/` (its drawing files), `res/` (the data sheet and the relationships sheet). It is the
   converter's output as extracted: no maintainer fixes yet; what is still wrong is in `docs/known_issues.md`.
 - **The rendering core** draws it, in `site/js/core/`: `fontmetrics.js`, `layout.js` (the layout model: lines are
@@ -44,7 +44,7 @@ the converted dataset. This is where to find what that work needs.
   papers and questions kept in the browser (they live in memory now, with sample ones), the PDF export (Export says
   what it would make), real metadata for the sample filters (`docs/metadata_needed.md`).
 - **No variants** (the user, 2026-10-14): the site has no families of near-identical questions (no grouping, versions
-  filter or "other versions"); `families.json` and the index's `family` can go from the export when the site is built.
+  filter or "other versions"); the export writes none.
 - **Page classes never reuse the renderer's names** (piece, text, run, maths, slot, rules, table, cell, group, figure,
   option, img, scheme): a page rule would restyle the questions (a `.option` rule once broke every multiple-choice
   option). A page's own classes, state classes too, carry its prefix (`bd-`, `pr-`, `b-`) so they never meet a

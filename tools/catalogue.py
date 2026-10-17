@@ -1,12 +1,11 @@
-"""The question catalogue: classification merged with relationships and part annotations, identical questions merged,
-variant families attached.
+"""The question catalogue: classification merged with relationships and part annotations, identical questions merged.
 
 A catalogue entry (from the course's catalogue/<paper>.json) has: paper, part, q, type, marks, unit, topics, kind, difficulty,
-simple, in_spec, spec_notes, summary, parts. load() adds: id, formulas, summary_clean (from tools/formulas) and
-the question text; merge_identical() and attach_families() add also_in and family.
+simple, in_spec, spec_notes, summary, parts. load() adds: id, formulas (from the course's formulas/) and the question
+text; merge_identical() adds also_in.
 """
 import difflib, glob, json, os, re
-from common import (CATALOGUE_DIR, FORMULAS_DIR, PARTS_META_DIR, VARIANTS_DIR, COURSE_DIR, MIN_YEAR,
+from common import (CATALOGUE_DIR, FORMULAS_DIR, PARTS_META_DIR, MIN_YEAR,
                     year_of, series_of, source_label, question_id, question_entry, load_json)
 
 SERIES_RANK = {"current": 0, "cfe": 1, "revised": 2, "old": 3}   # which copy of a repeated question to keep
@@ -32,7 +31,7 @@ def _same_text(a, b, threshold=0.95):
 
 
 def load(min_year=MIN_YEAR):
-    """all catalogue entries from papers of min_year onwards, with id / formulas / summary_clean / text attached"""
+    """all catalogue entries from papers of min_year onwards, with id / formulas / text attached"""
     out = []
     for path in sorted(glob.glob(os.path.join(CATALOGUE_DIR, "*.json"))):
         entries = json.load(open(path))
@@ -42,9 +41,7 @@ def load(min_year=MIN_YEAR):
         formulas = {(x["part"], x["q"]): x for x in load_json(os.path.join(FORMULAS_DIR, paper + ".json"), [])}
         for e in entries:
             e["id"] = question_id(paper, e["part"], e["q"])
-            f = formulas.get((e["part"], e["q"]), {})
-            e["formulas"] = f.get("formulas", [])
-            e["summary_clean"] = f.get("summary_clean", "")
+            e["formulas"] = formulas.get((e["part"], e["q"]), {}).get("formulas", [])
             e["text"] = question_entry(paper, e["part"], e["q"])["text"]
             e["marks"] = e.get("marks") or (1 if e["type"] == "mcq" else 0)
             out.append(e)
@@ -80,58 +77,3 @@ def merge_identical(entries, mcq_threshold=0.9, written_threshold=0.85):
             tokens[e["id"]] = t
     return kept, merged_into
 
-
-def attach_families(kept, merged_into):
-    """variant families from variants/<unit>.json plus family_overrides.json (in the course folder); sets e['family'] and
-    returns [{id, members, label}]"""
-    by_id = {e["id"]: e for e in kept}
-    fam_of, families = {}, []
-
-    def canonical(ids):
-        ids = [merged_into.get(i, i) for i in ids if i in by_id or i in merged_into]
-        return list(dict.fromkeys(ids))
-
-    for path in sorted(glob.glob(os.path.join(VARIANTS_DIR, "*.json"))):
-        for fam in json.load(open(path)):
-            members = [m for m in canonical(fam["members"]) if m not in fam_of]
-            if len(members) < 2:
-                continue
-            families.append({"members": members, "label": fam.get("label", "")})
-            for m in members:
-                fam_of[m] = len(families) - 1
-
-    overrides = load_json(os.path.join(COURSE_DIR, "family_overrides.json"), {})
-    for ids in overrides.get("split", []):
-        for i in ids:
-            f = fam_of.pop(i, None)
-            if f is not None:
-                families[f]["members"].remove(i)
-    for ids in overrides.get("merge", []):
-        ids = canonical(ids)
-        if len(ids) < 2:
-            continue
-        target = next((fam_of[i] for i in ids if i in fam_of), None)
-        if target is None:
-            families.append({"members": [], "label": ""})
-            target = len(families) - 1
-        for i in ids:
-            if fam_of.get(i) not in (None, target):
-                families[fam_of[i]]["members"].remove(i)
-            if i not in families[target]["members"]:
-                families[target]["members"].append(i)
-            fam_of[i] = target
-
-    out = []
-    for fam in families:
-        if len(fam["members"]) < 2:
-            continue
-        fid = f"fam_{len(out):04d}"
-        members = sorted(fam["members"], key=lambda i: (SERIES_RANK[series_of(by_id[i]["paper"])], -year_of(by_id[i]["paper"])))
-        first = by_id[members[0]]
-        label = overrides.get("label", {}).get(fid) or fam["label"] or first["summary_clean"] or first["summary"]
-        out.append({"id": fid, "members": members, "label": label})
-        for m in members:
-            by_id[m]["family"] = fid
-    for e in kept:
-        e.setdefault("family", None)
-    return out
