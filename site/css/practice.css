@@ -71,7 +71,7 @@
 .pr-answer .desk { align-self: stretch; }
 .pr-answer .answer-opts { flex-direction: column; align-self: stretch; gap: 6px; }
 .pr-ms-panel { flex: 1 1 auto; min-height: 140px; display: flex; flex-direction: column; overflow: hidden; }
-.pr-ms-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: calc(var(--pad) * .6) var(--pad) var(--pad); }
+.pr-ms-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: calc(var(--pad) * .6) var(--pad) 0; border-bottom: var(--pad) solid transparent; }   /* (its scrollbar off the panel's corners: .panel.scrolls) */
 .pr-marks-panel { flex: none; max-height: 45%; overflow-y: auto; }
 .pr-marks-panel .pr-pmark:first-child { padding-top: 0; border-top: 0; }
 .pr-answer .answer-opt { width: 100%; height: calc(var(--ctl) + 4px); }
@@ -181,7 +181,7 @@
 .pr-sheets { display: flex; flex-direction: column; height: 100%; overflow: hidden; border: 1px solid var(--surface1); border-radius: var(--r-panel); background: var(--base); box-shadow: var(--shadow-pop); }
 .pr-sheets-head { display: flex; align-items: center; gap: 8px; padding: 10px 10px 10px 12px; border-bottom: 1px solid var(--surface1); }
 .pr-sheets-head .iconbtn { margin-left: auto; }
-.pr-sheets-body { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding: 10px; background: var(--mantle); }
+.pr-sheets-body { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding: 10px 10px 0; border-bottom: 10px solid transparent; background: var(--mantle); }
 .pr-sheets-body img { display: block; width: 100%; height: auto; border-radius: var(--r-sheet); background: #fff; filter: var(--paper-filter); }
 .pr-sharefield { width: 100%; }
 .pr-qr { display: grid; place-items: center; min-height: 120px; margin: 4px 0 12px; }

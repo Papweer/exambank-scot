@@ -225,23 +225,28 @@ function bdApply(changes, resetSpaces = false) {
                   [["Keep them", "", bdRedraw], ["Reset", "primary", apply]]);   // (Keep: the controls back as they were)
   apply();
 }
-const bdSeg = (k, items) => `<div class="tabs choice full" role="radiogroup">${items.map(([v, l]) =>
-  `<button role="radio" data-act="bd-set" data-k="${k}" data-v="${v}" aria-checked="${String(BD.L[k]) === v}" aria-selected="${String(BD.L[k]) === v}">${l}</button>`).join("")}</div>`;
+const bdSeg = (k, items) => `<div class="tabs choice" role="radiogroup">${items.map(([v, l, title]) =>
+  `<button role="radio" data-act="bd-set" data-k="${k}" data-v="${v}" aria-checked="${String(BD.L[k]) === v}" aria-selected="${String(BD.L[k]) === v}"${title ? ` title="${title}"` : ""}>${l}</button>`).join("")}</div>`;
 const bdSwitch = (attrs, on, l) => `<label class="switch"><input type="checkbox" ${attrs} ${on ? "checked" : ""}><span class="track"><i></i></span><span>${l}</span></label>`;
 const bdStepper = (act, shown, step, [less, lessOk], [more, moreOk]) => `<span class="stepper">${iconbtn("minus", less, `data-act="${act}" data-d="-${step}" ${lessOk ? "" : "disabled"}`)}<output>${shown}</output>${iconbtn("plus", more, `data-act="${act}" data-d="${step}" ${moreOk ? "" : "disabled"}`)}</span>`;
+// compact, to fit beside the pages without scrolling: a setting with one control is a row (its name, the control at the
+// right), the switches in two groups (Pages, Questions)
 function bdLayout() {
-  const L = BD.L, hand = BD.space.size, field = (title, body) => `<div class="bd-field"><h3 class="fgroup-title">${title}</h3>${body}</div>`;
-  const time = bdTime();
+  const L = BD.L, hand = BD.space.size, time = bdTime();
+  const row = (name, control, note = "") => `<div class="bd-setrow"><span>${name}</span>${control}</div>${note ? `<div class="bd-setnote">${note}</div>` : ""}`;
+  const group = (title, body) => `<div class="bd-group">${title ? `<h3 class="fgroup-title">${title}</h3>` : ""}${body}</div>`;
   return `<div class="bd-lay">
-    ${field("Time allowed", `<div class="bd-setrow"><span>${L.time == null ? "From the marks" : `Set by hand · <button class="bd-link" data-act="bd-time" data-d="0" title="From the marks, at the exam's pace">Use the marks</button>`}</span>${bdStepper("bd-time", minutes(time * 60), 5, ["5 minutes less", time > 5], ["5 minutes more", true])}</div>`)}
-    ${field("Booklets", bdSeg("booklets", [["true", "2 separate papers"], ["false", "One paper"]]))}
-    ${field("Answer space", `${bdSeg("space", [["true", "As in the exam"], ["false", "None"]])}
-      ${L.space && hand ? `<div class="bd-setnote">${plural(hand, "part")} changed by hand · <button class="bd-link" data-act="bd-spaceall">Reset</button></div>` : ""}`)}
-    ${field("Pages", `${bdSwitch('data-bd-set="cover"', L.cover, "Covers")}${cvEditLink()}${C.sheets.map(s => bdSwitch(`data-bd-sheet="${s.id}"`, sheetOn(s.id), esc(s.title))).join("")}`)}
-    ${field("Blank pages", bdSwitch('data-bd-set="pad"', L.pad, "Fill each booklet to whole folded sheets"))}
-    ${field("Extra answer pages", `<div class="bd-setrow"><span>At the end</span>${bdStepper("bd-extra", L.extra, 1, ["Fewer", L.extra > 0], ["More", L.extra < 6])}</div>`)}
-    ${field("Numbering", bdSeg("numbering", [["sections", "Per section"], ["throughout", "Throughout"]]))}
-    ${field("Questions", `${bdSwitch('data-bd-set="relabel"', L.relabel, "Relabel parts")}${bdSwitch('data-bd-set="source"', L.source, "Show where each question is from")}`)}</div>`;
+    ${group("", `${row("Time allowed", bdStepper("bd-time", minutes(time * 60), 5, ["5 minutes less", time > 5], ["5 minutes more", true]),
+                      L.time == null ? "" : `Set by hand · <button class="bd-link" data-act="bd-time" data-d="0" title="From the marks, at the exam's pace">Use the marks</button>`)}
+      ${row("Booklets", bdSeg("booklets", [["true", "Two", "A question paper, and a question and answer booklet"], ["false", "One", "One question and answer booklet"]]))}
+      ${row("Answer space", bdSeg("space", [["true", "As in the exam"], ["false", "None"]]),
+            L.space && hand ? `${plural(hand, "part")} changed by hand · <button class="bd-link" data-act="bd-spaceall">Reset</button>` : "")}`)}
+    ${group("Pages", `<div class="bd-setrow">${bdSwitch('data-bd-set="cover"', L.cover, "Covers")}${cvEditLink()}</div>
+      ${C.sheets.map(s => bdSwitch(`data-bd-sheet="${s.id}"`, sheetOn(s.id), esc(s.title))).join("")}
+      ${bdSwitch('data-bd-set="pad"', L.pad, `Blank pages for booklet printing<small class="bd-setsub">Up to a multiple of 4 pages</small>`)}
+      ${row("Extra answer pages", bdStepper("bd-extra", L.extra, 1, ["Fewer", L.extra > 0], ["More", L.extra < 6]))}`)}
+    ${group("Questions", `${row("Numbering", bdSeg("numbering", [["sections", "Per section"], ["throughout", "Throughout"]]))}
+      ${bdSwitch('data-bd-set="relabel"', L.relabel, "Relabel parts")}${bdSwitch('data-bd-set="source"', L.source, "Show where each question is from")}`)}</div>`;
 }
 
 // ---------- keeping the paper: saved when you choose (Save, Ctrl+S; the panel says when changes are not saved), the

@@ -9,6 +9,8 @@ the pages need from the bank's metadata is in `docs/metadata_needed.md`.
 - **Structure** (`structure.css`): a top bar, pages opening with a title, tonal buttons, rounded corners, tinted
   panels, compact density, segmented tabs, filled inputs, icons with labels; touch from the start. British English
   throughout; N5 / H / AH wherever space is short. Pop-ups open above their button where there is more room above.
+  A scrollbar never runs over a panel's rounded corners: a panel that scrolls keeps it to the straight part of its
+  edge (`.panel.scrolls`), and a column of panels (the builder's) keeps it in the gap beside them.
   Page classes carry their page's prefix (`b-`, `pr-`, `bd-`, `cv-`, `lb-`) and never reuse the renderer's names.
 - **The navigation bar** (`nav.js`, `nav.css`): the logo, a line, the course as one menu, the page links in two
   groups (Browse, Practice | Paper builder with its count, My library: Saved papers and My questions) as grey buttons
@@ -112,10 +114,13 @@ marking scheme, export and sharing.
   from its answer space; a question that fits on a page is never split (when it no longer fits in what is left, it
   moves whole to the next page); a longer one breaks between parts; a space grows only to the foot of its page (more
   needs the question on a new page, which the full page offers).
-- **The layout settings**, one list with no starting points: time allowed (from the marks at the exam's pace,
-  changeable), booklets ("2 separate papers" or "One paper"), answer space (changing it, or choosing the exam's
-  again, with spaces changed by hand asks first; keeping them changes nothing), pages (covers, each of the course's
-  sheets), blank pages to whole folded sheets, extra answer pages, numbering, relabelling parts, showing sources.
+- **The layout settings**, one list with no starting points, compact so it fits beside the pages without scrolling on
+  most screens (2026-10-17: a setting with one control is a row, its name and the control at the right): time allowed
+  (from the marks at the exam's pace, changeable), booklets (two or one), answer space (as in the exam or none;
+  changing it, or choosing the exam's again, with spaces changed by hand asks first; keeping them changes nothing);
+  then Pages: covers (Edit beside them opens the cover editor), each of the course's sheets, blank pages for booklet
+  printing (each booklet made up to a multiple of 4 pages), extra answer pages; then Questions: numbering, relabelling
+  parts, showing sources.
 - **Adding questions and choosing parts**: Add questions goes to Browse, with a bar at its top back to the paper; a
   new question goes at the end of its section. Parts are chosen in a window (a list): a part left out is not drawn;
   the parts left are relabelled when Relabel parts is on; a kept part that uses one left out gets its result stated
@@ -171,7 +176,7 @@ page's number. Their general marking principles are not reproduced.
   corner marks), a small step at a time and only as far as it must: its spacing (three steps), then its type (11 pt to
   9.5, three steps), then its boxes' height.
 - **Opening the editor**: a cover in the booklets lights up on hover with a pencil in its centre (always shown on
-  touch screens; Enter opens it from the keyboard); clicking it (or Edit the covers under Pages) opens one window with
+  touch screens; Enter opens it from the keyboard); clicking it (or Edit beside Covers under Pages) opens one window with
   both covers. Nothing in it scrolls on laptops, landscape tablets and desktops (portrait tablets may); it fills the
   screen, its head holds the title, a hint, Reset to Exam and Done (no foot, no captions; a cover too full says so in
   red over its foot), and the covers fill the space beside the list at whatever size that is (larger than printed on

@@ -147,7 +147,7 @@ function chipsOf(list) {                                   // the choices in use
 // ---------- the sidebar, and the All filters window ----------
 function sidebarHtml() {
   const n = activeFilters().length, others = FILTERS.filter(f => !f.main && isOn(f)), more = others.length;
-  return `<aside class="panel filters${B.drawer ? " open" : ""}" aria-label="Filters">
+  return `<aside class="panel scrolls filters${B.drawer ? " open" : ""}" aria-label="Filters">
     <div class="panel-head"><h2 class="panel-title">Filters${n ? ` <b class="badge">${n}</b>` : ""}</h2>
       ${btn("Clear all", "", { kind: "ghost", sm: true, attrs: `data-act="b-clear" ${clearable() ? "" : "disabled"}` })}${iconbtn("x", "Close filters", 'data-act="b-drawer-close"', "narrow-only")}</div>
     <div class="panel-body"><button class="btn block b-all-btn" data-act="b-more" aria-haspopup="dialog">${icon("sliders")}<span class="lbl">All filters</span>${more ? `<b class="badge">${more}</b>` : ""}</button>

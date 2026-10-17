@@ -143,6 +143,11 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
 .panel-body { padding: calc(var(--pad) * .6) var(--pad) var(--pad); }
 .panel:not(:has(> .panel-head)) > .panel-body { padding-top: var(--pad); }
 .panel-body.flush, .panel:not(:has(> .panel-head)) > .panel-body.flush { padding: 2px 0; }
+/* a panel that scrolls keeps its scrollbar off its rounded corners: a transparent border at its top and foot, as tall as
+   the corners are round, holds the scrollbar to the straight part of its edge (in place of the head's and body's padding) */
+.panel.scrolls { border-block: var(--r-panel) solid transparent; }
+.panel.scrolls > .panel-head { min-height: var(--ctl-sm); padding-top: 0; }
+.panel.scrolls > .panel-body { padding-bottom: 0; }
 .fgroup-title { margin-bottom: 6px; font-size: .86em; font-weight: 600; color: var(--subtext0); }
 .fgroup-title.split { display: flex; justify-content: space-between; margin: 10px 0 2px; }
 .fgroup-title.split span { font-weight: 500; font-variant-numeric: tabular-nums; }

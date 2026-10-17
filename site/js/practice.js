@@ -321,7 +321,7 @@ function answerHtml() {                                    // the answer column'
   }
   if (!R.done[id]) return box("Marking scheme", `<div class="panel-body">${btn("Show the marking scheme", "eye", { kind: "primary", attrs: 'data-act="pr-reveal"' })}</div>`);
   return box("Marking scheme", `<div class="pr-ms-scroll"><div class="desk pr-desk pr-msdesk" data-draw="ms" data-i="${R.i}"></div></div>`, "pr-ms-panel")   // (the scheme scrolls on its own;
-    + box(`Your marks <span class="dim">(optional)</span>`, `<div class="panel-body">${partsMarkHtml(R.i)}</div>`, "pr-marks-panel",   // the marks stay in view under it)
+    + box(`Your marks <span class="dim">(optional)</span>`, `<div class="panel-body">${partsMarkHtml(R.i)}</div>`, "pr-marks-panel scrolls",   // the marks stay in view under it)
           btn("Full marks", "check", { kind: "ghost", sm: true, attrs: `data-act="pr-full" data-i="${R.i}"` }));
 }
 // A part's optional mark: one joined bar of numbers from 0 (pressed again, cleared), filled from the left up to your

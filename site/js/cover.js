@@ -3,7 +3,7 @@
 // beside it, a rule, the paper's title (where the SQA prints its code) and the subject with the booklet's name, the
 // date and time, a rule; then the question paper's directions, or the answer booklet's FOR OFFICIAL USE and Mark boxes,
 // the details a candidate fills in, the total marks, each section and the instructions, with the paper's own page
-// numbers. Clicking a cover (or Edit the covers under Pages) opens the cover editor: a window with both covers, whose
+// numbers. Clicking a cover (or Edit beside Covers under Pages) opens the cover editor: a window with both covers, whose
 // words are changed where they are printed (the title, the line beside the level, the date, the time, a booklet's
 // name), with a list in tabs beside them (Details, then each cover) to add or take away the details to fill in (name,
 // date of birth, candidate number and the rest, or a custom one; a detail's × on the cover takes it away too), to leave
@@ -151,7 +151,7 @@ function cvRefresh(keep) {                                 // (the covers drawn 
 
 // ---------- the cover editor: both covers, and the list of what is on them in tabs ----------
 const cvBooks = () => (bdTwo() ? bdFormat().two : bdFormat().one).map(d => d.key);
-const cvEditLink = () => BD.L.cover && paperItems().all.length ? `<button class="bd-link cv-editlink" data-act="cv-open">Edit the covers</button>` : "";
+const cvEditLink = () => BD.L.cover && paperItems().all.length ? `<button class="bd-link cv-editlink" data-act="cv-open" title="Edit the covers">Edit</button>` : "";
 const cvCheck = (act, v, on, l) => `<label class="check"><input type="checkbox" data-act="${act}" data-v="${esc(v)}" ${on ? "checked" : ""}><span class="box">${icon("check")}</span><span class="check-label">${l}</span></label>`;
 function cvSections() {                                    // (the list's tabs: the details, then each cover's paragraphs)
   const books = cvBooks(), out = [];
