@@ -15,7 +15,8 @@ SERIES_RANK = {"current": 0, "cfe": 1, "revised": 2, "old": 3}   # which copy of
 
 def labels(e):
     """a question's labels from its parts' (fields.md): its topics and skills, the content unit and the kind with
-    most marks, every relationship, non-routine if any part is, challenging if any part is ({} when unlabelled)"""
+    most marks, every relationship; routine and challenging only for a question that is one part, as its part's
+    ({} when unlabelled)"""
     parts = [p for p in e["parts"] if "topic" in p]
     if not parts:
         return {}
@@ -25,10 +26,11 @@ def labels(e):
         units[u] = units.get(u, 0) + p["marks"]
         kinds[p["kind"]] = kinds.get(p["kind"], 0) + p["marks"]
     content = {u: m for u, m in units.items() if u != "SKILLS"} or units
+    one = [p["label"] for p in e["parts"]] == ["q"]
     return {"unit": max(content, key=content.get), "kind": max(kinds, key=kinds.get),
             "topics": list(dict.fromkeys(t for p in parts for t in [p["topic"], *p["skills"]])),
             "relationships": list(dict.fromkeys(r for p in parts for r in p["relationships"])),
-            "routine": all(p["routine"] for p in parts), "challenging": any(p["challenging"] for p in parts)}
+            **({"routine": parts[0]["routine"], "challenging": parts[0]["challenging"]} if one else {})}
 
 
 def _body(text):

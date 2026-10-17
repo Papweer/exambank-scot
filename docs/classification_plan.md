@@ -16,10 +16,10 @@ opinion while Higher Physics changes over.
 | kind | part | model | the family's kinds | Browse, the booklets |
 | relationships | part | model | the course's Relationships | Browse |
 | depends on, and what is given | part | model | `fields.md` | Practice, the builder |
-| routine or non-routine | part | model | `fields.md` and the course's Routine | Browse, the builder |
-| challenging | part | model | `fields.md` and the course's Challenging | Browse |
+| routine or non-routine | part | model | `fields.md` and the course's Routine | Browse, Practice, the builder |
+| challenging | part | model | `fields.md` and the course's Challenging | Browse, Practice |
 | on the course, and a note | question | model | `fields.md` and the course's Topics | Browse ("Current course") |
-| unit, topics, kind, relationships, routine, challenging | question | derived from its parts (`fields.md`) | — | Browse |
+| unit, topics, kind, relationships | question | derived from its parts (`fields.md`) | — | Browse |
 
 Retired with this framework: `difficulty`, `simple`, the descriptions (`summary`, `summary_clean`), the variant
 families, the old extraction notes.
@@ -146,8 +146,10 @@ same 118, $1.06; the whole bank (724 questions, 1,494 parts, in two batches afte
   (86%); the reports' statements of intended demand, 9 of 14.
 - Non-routine marks: current Higher 9–18% a paper (about 12%: the test's 2024 paper had 18%), CfE Higher 12–19%, the
   old Higher 5–10%, the Revised Higher 22–29% (its schemes mark A-grade marks, and two open-ended questions a paper).
-  Challenging parts: 21–40% a current or CfE paper, 12–31% an old Higher one, 24–45% a Revised Higher one. A question's labels follow from any part (fields.md):
-  45% of written questions are non-routine and 82% challenging, against 2% and 12% of multiple-choice ones.
+  Challenging parts: 21–40% a current or CfE paper, 12–31% an old Higher one, 24–45% a Revised Higher one. The
+  user: about 12% is fine; routine and challenging stay the parts' (a question with any non-routine part would be 45%
+  of written questions, with any challenging part 82%): Browse finds a question by its parts and marks those that
+  match, Practice shows only those.
 - Next: the review page to show every field and by default only what the checks flag or the model was unsure of
   (unsure parts, the 25 given values and 14 relationships the checks do not clear, the parts that depend on a drawn
   graph); the 43 split sub-parts' marks (`docs/known_issues.md`).

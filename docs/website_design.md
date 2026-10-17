@@ -54,7 +54,8 @@ the pages need from the bank's metadata is in `docs/metadata_needed.md`.
 A sidebar with the main filters (unit and topic as a tree, type, kind, routine or non-routine, marks, years; chips
 with counts, and a bar with two handles for marks and years) and an All filters window with every one (fixed columns
 by group, each filter on a grey panel, the relationships typeset along the bottom by unit; Challenging among The
-question's). The search above the results; the results as cards (a list, a table and large previews on a switch)
+question's). Routine and challenging are a part's: they find a question by its parts, and while a part filter is on
+each result lists its parts with those that match marked. The search above the results; the results as cards (a list, a table and large previews on a switch)
 with the whole question as each picture (the marks and a star on its corner; no description of a question anywhere on the site); a question opening over the results; Add on each result
 and a Select mode (a click anywhere on a question picks it, shift-click a run, a drag across the results a run, mouse
 or touch, as in Photos); pages of 24; off-course questions hidden until asked for; the filters in use as chips;

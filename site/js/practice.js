@@ -56,17 +56,17 @@ const prMatch = () => PR.src ? PR.src.match || null : PR.f.topics.size ? { topic
 const shownMarks = (e, match) => { const ps = shownParts(e, match); return ps ? e.parts.filter(p => p.marks != null && ps.includes(p.label)).reduce((s, p) => s + p.marks, 0) : e.marks; };
 function matchText(m) {
   const bits = [m.topics?.length && m.topics.map(shortTopic).join(", "), m.kinds?.length && m.kinds.map(k => kindName(k).toLowerCase()).join(", "),
-                m.rels?.length && `using ${m.rels.map(relText).join(", ")}`].filter(Boolean);
+                m.rels?.length && `using ${m.rels.map(relText).join(", ")}`, m.demand?.length && m.demand.map(d => DEMAND_NAMES[d].toLowerCase()).join(" or "),
+                m.hard?.length && m.hard.map(h => h === "yes" ? "challenging" : "not challenging").join(" or ")].filter(Boolean);
   return bits.join("; ");
 }
-// The parts a question shows: those matching the filters (their topic, kind and relationships), with the parts they
-// build on and their lead-ins (null: all of it). A question matched by its overall classification alone shows whole.
+// The parts a question shows: those matching the filters (their topic, kind, relationships, routine or not,
+// challenging or not: partFits, browse.js), with the parts they build on and their lead-ins (null: all of it). A
+// question matched by its overall classification alone shows whole.
 function shownParts(e, match) {
-  const { topics, kinds, rels } = match || {};
-  if (!topics?.length && !kinds?.length && !rels?.length) return null;
+  if (!match || !Object.values(match).some(v => v?.length)) return null;
   const leaves = e.parts.filter(p => p.marks != null), byLabel = Object.fromEntries(e.parts.map(p => [p.label, p]));
-  const fits = p => (!topics?.length || topics.includes(p.topic)) && (!kinds?.length || kinds.includes(p.kind)) && (!rels?.length || p.formulas.some(f => rels.includes(f)));
-  const keep = new Set(leaves.filter(fits).map(p => p.label));
+  const keep = new Set(leaves.filter(p => partFits(p, match)).map(p => p.label));
   if (!keep.size || keep.size === leaves.length) return null;
   for (let grew = true; grew;) {
     grew = false;
@@ -525,18 +525,21 @@ function setSheet(id) {
   for (const b of $$("[data-act=pr-sheet]")) b.setAttribute("aria-pressed", String(PR.sheet === b.dataset.v));
 }
 
-// ---------- sharing: the questions as share codes (app.js), what the parts match as a character per topic, kind and
-// relationship (their places in the taxonomy), the mode as one letter; the address names the course (app.js) ----------
-const matchKeys = () => ({ topics: Object.keys(C.tax.topics), kinds: C.tax.kinds || [], rels: [...new Set(Object.values(C.tax.formulas || {}).flat())] });
+// ---------- sharing: the questions as share codes (app.js), what the parts match as a character per topic, kind,
+// relationship, routine or not and challenging or not (their places in the taxonomy), the mode as one letter; the
+// address names the course (app.js) ----------
+const MATCH_KEYS = ["topics", "kinds", "rels", "demand", "hard"];
+const matchKeys = () => ({ topics: Object.keys(C.tax.topics), kinds: C.tax.kinds || [], rels: [...new Set(Object.values(C.tax.formulas || {}).flat())],
+                           demand: Object.keys(DEMAND_NAMES), hard: ["yes", "no"] });
 function shareLink(ids, match, mode) {
-  const keys = matchKeys(), m = match ? ["topics", "kinds", "rels"].map(k => (match[k] || []).map(v => B64[keys[k].indexOf(v)] || "").join("")).join(".") : "";
+  const keys = matchKeys(), m = match ? MATCH_KEYS.map(k => (match[k] || []).map(v => B64[keys[k].indexOf(v)] || "").join("")).join(".") : "";
   return `${location.href.split("#")[0]}#practice.s-${packIds(ids)}!${m}!${mode === "paper" ? "p" : "1"}`;
 }
 function openLink(arg) {                                   // a shared set: its questions in the setup, its mode chosen
   const [codes = "", m = "", mode = "1"] = arg.split("!"), keys = matchKeys();
   const list = unpackIds(codes).filter(id => C.byId[id]);
   if (!list.length) return toast("This link has no questions we know");
-  const parts = m.split("."), match = Object.fromEntries(["topics", "kinds", "rels"].map((k, j) => [k, [...(parts[j] || "")].map(c => keys[k][B64.indexOf(c)]).filter(Boolean)]).filter(([, v]) => v.length));
+  const parts = m.split("."), match = Object.fromEntries(MATCH_KEYS.map((k, j) => [k, [...(parts[j] || "")].map(c => keys[k][B64.indexOf(c)]).filter(Boolean)]).filter(([, v]) => v.length));
   PR.mode = mode === "p" ? "paper" : "one";
   practiseFrom({ from: "link", ids: list, name: "A set shared with you", match: Object.keys(match).length ? match : null });
 }

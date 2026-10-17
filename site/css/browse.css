@@ -125,6 +125,7 @@ body.b-painting, body.b-painting * { cursor: grabbing !important; }
 .b-snip { margin: 0; color: var(--subtext0); font-size: .9em; line-height: 1.4; }
 .b-snip mark { padding: 0 1px; border-radius: 3px; background: color-mix(in srgb, var(--accent) 22%, transparent); color: var(--text); }
 .b-parts { margin: 0; color: var(--subtext0); font-size: .88em; font-variant-numeric: tabular-nums; }
+.b-parts mark { padding: 0 2px; border-radius: 3px; background: color-mix(in srgb, var(--accent) 22%, transparent); color: var(--text); }   /* (a part matching the filters) */
 /* list rows */
 .b-list { display: flex; flex-direction: column; gap: 8px; }
 .b-row { position: relative; display: flex; align-items: flex-start; gap: 14px; padding: 10px; border-radius: var(--r-panel); background: var(--mantle); }

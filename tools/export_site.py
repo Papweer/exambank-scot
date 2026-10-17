@@ -138,8 +138,9 @@ def question(e, dev):
                       **({"given": given_runs(m["given"])} if m.get("given") else {})})
     q["parts"] = parts
     asks = {c for p in parts for c in p["meta"]["commands"]} if parts else set(asked("stem"))
-    q["meta"] = {**{k: e.get(k) for k in ("unit", "topics", "kind", "routine", "challenging")}, "in_spec": e.get("on_course"),
-                 "spec_notes": e.get("course_note"), "formulas": e.get("relationships", []),
+    q["meta"] = {**{k: e.get(k) for k in ("unit", "topics", "kind")},
+                 **{k: e[k] for k in ("routine", "challenging") if k in e},    # (a question that is one part: its part's)
+                 "in_spec": e.get("on_course"), "spec_notes": e.get("course_note"), "formulas": e.get("relationships", []),
                  "commands": [c for c, _ in COMMANDS if c in asks]}
     return q
 

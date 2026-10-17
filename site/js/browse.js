@@ -20,8 +20,8 @@ function browseFilters() {
     { id: "topic", name: "Unit and topic", group: "content", main: true, ctl: "topics" },
     { id: "type", name: "Question type", group: "question", main: true, opts: [["mcq", "Multiple choice"], ["written", "Written"]], get: e => e.type },
     { id: "kind", name: "Kind of question", group: "question", main: true, opts: (C.tax.kinds || []).map(k => [k, kindName(k)]), get: e => e.kind },
-    { id: "demand", name: "Routine or non-routine", group: "question", main: true, opts: Object.entries(DEMAND_NAMES), get: demandOf },
-    { id: "hard", name: "Challenging", group: "question", opts: [["yes", "Challenging"], ["no", "Not challenging"]], get: e => e.challenging ? "yes" : "no" },
+    { id: "demand", name: "Routine or non-routine", group: "question", main: true, opts: Object.entries(DEMAND_NAMES), get: e => markedParts(e).map(demandOf) },
+    { id: "hard", name: "Challenging", group: "question", opts: [["yes", "Challenging"], ["no", "Not challenging"]], get: e => markedParts(e).map(hardOf) },
     { id: "marks", name: "Marks", group: "question", main: true, ctl: "range", lo: C.marks[0], hi: C.marks[1], unit: "marks", get: e => e.marks },
     { id: "year", name: "Years", group: "source", main: true, ctl: "range", lo: C.years[0], hi: C.years[1], unit: "", get: year },
     ...(hasRels ? [{ id: "rel", name: "Relationships used", group: "content", ctl: "rels", get: e => e.formulas }] : []),
@@ -76,8 +76,8 @@ function sortList(list) {
   if (B.sort === "match") for (const e of list) scores.set(e.id, ws.reduce((n, w) => n + HAY[e.id].split(w).length - 1, 0));   // (how often the words come)
   const tOrder = Object.keys(C.tax.topics), newest = (a, b) => year(b) - year(a) || a.source.q - b.source.q;
   const by = { new: newest, old: (a, b) => year(a) - year(b) || a.source.q - b.source.q, marks: (a, b) => b.marks - a.marks || newest(a, b),
-               fewest: (a, b) => a.marks - b.marks || newest(a, b), routine: (a, b) => (a.routine === false) - (b.routine === false) || newest(a, b),
-               nonroutine: (a, b) => (b.routine === false) - (a.routine === false) || newest(a, b),
+               fewest: (a, b) => a.marks - b.marks || newest(a, b), routine: (a, b) => nonMarks(a) - nonMarks(b) || newest(a, b),
+               nonroutine: (a, b) => nonMarks(b) - nonMarks(a) || newest(a, b),
                topic: (a, b) => tOrder.indexOf(a.topics[0]) - tOrder.indexOf(b.topics[0]) || newest(a, b),
                match: (a, b) => scores.get(b.id) - scores.get(a.id) || newest(a, b),
                shuffle: (a, b) => hashOf(`${B.seed}|${a.id}`) - hashOf(`${B.seed}|${b.id}`) }[B.sort === "match" && !ws.length ? "new" : B.sort];
@@ -193,7 +193,14 @@ function snippet(e) {                                      // (when searching: t
   const re = new RegExp(`(${ws.map(w => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")})`, "gi");
   return `<p class="b-snip">${a > 0 ? "…" : ""}${esc(text.slice(a, b)).replace(re, "<mark>$1</mark>")}${b < text.length ? "…" : ""}</p>`;
 }
-const partMarks = e => e.parts.filter(p => p.marks != null).map(p => `${label(p.label)} ${p.marks}`).join(" · ");
+const nonMarks = e => markedParts(e).reduce((n, p) => n + (p.routine === false ? p.marks : 0), 0);
+// a written question's marked parts with their marks, those matching the part filters in use marked (always on a list
+// row; on a card, a large preview and the question opened only while such a filter is on)
+function partsLine(e, always = true) {
+  const ps = leafParts(e), m = browseMatch();
+  if (!ps.length || !(always || m)) return "";
+  return `<p class="b-parts">${ps.map(p => { const t = `${label(p.label)} ${p.marks}`; return m && partFits(p, m) ? `<mark>${t}</mark>` : t; }).join(" · ")}</p>`;
+}
 const metaTags = e => `${unitTag(e.unit)}<span class="tag topic" title="${esc(topicName(e.topics[0]))}">${esc(shortTopic(e.topics[0]))}</span>`;
 const itemClass = e => `b-item${B.picked.has(e.id) ? " picked" : ""}${B.preview === e.id ? " current" : ""}`;
 const typeName = e => e.type === "mcq" ? "Multiple choice" : "Written";
@@ -203,7 +210,7 @@ function browseCard(e) {
   return `<article class="card ${itemClass(e)}" data-unit="${e.unit}" data-id="${e.id}">
     ${pickBox(e)}<div class="card-media">${thumbBox(e)}<div class="card-corner"><span class="card-marks">${plural(e.marks, "mark")}</span>${starBtn(e)}</div></div>
     <div class="card-body">
-      <div class="card-ref"><a href="#" data-act="b-open" data-id="${e.id}">${esc(shortLabel(e))}</a><span>${typeName(e)}</span>${recTag(e.id)}</div>${snippet(e)}
+      <div class="card-ref"><a href="#" data-act="b-open" data-id="${e.id}">${esc(shortLabel(e))}</a><span>${typeName(e)}</span>${recTag(e.id)}</div>${snippet(e)}${partsLine(e, false)}
       <div class="card-tags">${metaTags(e)}</div>
     </div>
     <div class="card-foot">${addBtn(e.id, { sm: true })}</div>
@@ -212,18 +219,18 @@ function browseCard(e) {
 const rowHtml = e => `<article class="b-row ${itemClass(e)}" data-unit="${e.unit}" data-id="${e.id}">
     ${pickBox(e)}${thumbBox(e, "b-row-thumb")}
     <div class="b-row-main"><div class="card-ref"><a href="#" data-act="b-open" data-id="${e.id}">${esc(shortLabel(e))}</a><span>${e.type === "mcq" ? "Multiple choice" : `Written · ${plural(leaves(e), "part")}`}</span>
-        <span>${plural(e.marks, "mark")}</span>${demandTag(e)}${recTag(e.id)}</div>
-      ${snippet(e)}${e.type === "written" && partMarks(e) ? `<p class="b-parts">${partMarks(e)}</p>` : ""}
+        <span>${plural(e.marks, "mark")}</span>${recTag(e.id)}</div>
+      ${snippet(e)}${partsLine(e)}
       <div class="card-tags">${metaTags(e)}<span class="tag">${esc(kindName(e.kind))}</span></div></div>
     <div class="b-row-actions">${actions(e)}</div></article>`;
-const tableHtml = items => `<div class="b-table-wrap"><table class="dtable b-table"><thead><tr>${B.selecting ? `<th class="b-tc"><span class="sr">Select</span></th>` : ""}<th>Question</th><th class="b-hide-s">Topic</th><th class="b-hide-s">Type</th><th class="num">Marks</th><th class="b-hide-s">Routine</th><th><span class="sr">Actions</span></th></tr></thead>
+const tableHtml = items => `<div class="b-table-wrap"><table class="dtable b-table"><thead><tr>${B.selecting ? `<th class="b-tc"><span class="sr">Select</span></th>` : ""}<th>Question</th><th class="b-hide-s">Topic</th><th class="b-hide-s">Type</th><th class="num">Marks</th><th><span class="sr">Actions</span></th></tr></thead>
   <tbody>${items.map(e => `<tr class="${itemClass(e)}" data-id="${e.id}">${B.selecting ? `<td class="b-tc">${pickBox(e)}</td>` : ""}<td class="b-tref"><a href="#" data-act="b-open" data-id="${e.id}">${esc(shortLabel(e))}</a></td><td class="b-hide-s">${unitTag(e.unit)} ${esc(shortTopic(e.topics[0]))}</td>
-    <td class="b-hide-s">${e.type === "mcq" ? "MC" : "Written"}</td><td class="num">${e.marks}</td><td class="b-hide-s">${DEMAND_NAMES[demandOf(e)]}</td><td class="b-tact">${addBtn(e.id, { sm: true })}</td></tr>`).join("")}</tbody></table></div>`;
+    <td class="b-hide-s">${e.type === "mcq" ? "MC" : "Written"}</td><td class="num">${e.marks}</td><td class="b-tact">${addBtn(e.id, { sm: true })}</td></tr>`).join("")}</tbody></table></div>`;
 function previewItemHtml(e) {                              // a large, readable preview of the question itself
   const full = B.full.has(e.id);
   return `<article class="b-big ${itemClass(e)}" data-unit="${e.unit}" data-id="${e.id}">
-    <div class="b-big-head">${pickBox(e)}<div class="b-big-text"><div class="card-ref"><a href="#" data-act="b-open" data-id="${e.id}">${esc(shortLabel(e))}</a><span>${typeName(e)}</span><span>${plural(e.marks, "mark")}</span>${demandTag(e)}</div>
-      <div class="card-tags">${metaTags(e)}</div></div><div class="b-big-actions">${actions(e)}</div></div>
+    <div class="b-big-head">${pickBox(e)}<div class="b-big-text"><div class="card-ref"><a href="#" data-act="b-open" data-id="${e.id}">${esc(shortLabel(e))}</a><span>${typeName(e)}</span><span>${plural(e.marks, "mark")}</span></div>
+      ${partsLine(e, false)}<div class="card-tags">${metaTags(e)}</div></div><div class="b-big-actions">${actions(e)}</div></div>
     <div class="b-big-paper${full ? " full" : ""}"><div class="desk b-desk" data-q="${e.id}"></div>
       <button class="btn sm b-big-more" data-act="b-full" data-id="${e.id}">${icon(full ? "up" : "down")}<span class="lbl">${full ? "Show less" : "Show the whole question"}</span></button></div></article>`;
 }
@@ -275,7 +282,7 @@ function modalHtml() {                                     // a question opened 
   const e = C.byId[B.preview], items = results(), i = items.findIndex(x => x.id === e.id);
   return `<div class="b-pv-head"><div class="b-pv-title"><b>${esc(longLabel(e))}</b></div>
       ${iconbtn("left", "Previous", `data-act="b-step" data-d="-1" ${i > 0 ? "" : "disabled"}`)}${iconbtn("right", "Next", `data-act="b-step" data-d="1" ${i >= 0 && i < items.length - 1 ? "" : "disabled"}`)}${iconbtn("x", "Close", 'data-act="b-close"')}</div>
-    <div class="b-pv-tags">${metaTags(e)}<span class="tag">${esc(kindName(e.kind))}</span><span class="tag">${plural(e.marks, "mark")}</span>${demandTag(e)}${recTag(e.id)}</div>
+    <div class="b-pv-tags">${metaTags(e)}<span class="tag">${esc(kindName(e.kind))}</span><span class="tag">${plural(e.marks, "mark")}</span>${recTag(e.id)}</div>${partsLine(e, false)}
     <div class="b-pv-bar">${tabs([["question", "Question"], ["scheme", e.type === "mcq" ? "Answer" : "Marking scheme"]], B.previewTab, "b-tab")}</div>
     <div class="desk b-desk" data-${B.previewTab === "scheme" ? "scheme" : "q"}="${e.id}"></div>
     <div class="b-pv-actions">${addBtn(e.id, { kind: "primary" })}${btn("Open the page", "right", { kind: "ghost", attrs: `data-go="question" data-arg="${e.id}"` })}</div>`;
@@ -380,10 +387,10 @@ function renderQuestion(main, id) {
       <div><dt>Marks</dt><dd>${e.marks}</dd></div>
       <div><dt>Type</dt><dd>${typeName(e)}</dd></div>
       <div><dt>Kind</dt><dd>${esc(kindName(e.kind))}</dd></div>
-      <div><dt>Routine</dt><dd>${DEMAND_NAMES[demandOf(e)]}</dd></div>
-      <div><dt>Challenging</dt><dd>${e.challenging ? "Yes" : "No"}</dd></div></dl>`;
+      ${parts.length ? "" : `<div><dt>Routine</dt><dd>${DEMAND_NAMES[demandOf(e)]}</dd></div>
+      <div><dt>Challenging</dt><dd>${e.challenging ? "Yes" : "No"}</dd></div>`}</dl>`;
   const partsBody = `<table class="dtable"><thead><tr><th>Part</th><th>Topic</th><th class="num">Marks</th></tr></thead><tbody>
-      ${parts.map(p => `<tr><td>${label(p.label)}</td><td>${esc(shortTopic(p.meta?.topic || "") || "—")}</td><td class="num">${p.marks}</td></tr>`).join("")}</tbody>
+      ${parts.map(p => `<tr><td>${label(p.label)}</td><td>${esc(shortTopic(p.meta?.topic || "") || "—")}${partTags(p.meta || {})}</td><td class="num">${p.marks}</td></tr>`).join("")}</tbody>
       <tfoot><tr><td colspan="2">Total</td><td class="num">${q.marks}</td></tr></tfoot></table>`;
   main.innerHTML = `${pagehead(longLabel(e), `${esc(C.unit[e.unit]?.name || e.unit)} · ${esc(topicName(e.topics[0]))}`, actions, { crumb: state.back ? [null, state.back, 'data-act="back"'] : ["browse", "Browse"] })}
     <div class="layout side-right">
@@ -405,10 +412,15 @@ function renderQuestion(main, id) {
 }
 
 // ---------- actions ----------
-const browseMatch = () => {                                // what Practice's parts must match: Browse's topic, kind and relationship filters
-  const m = Object.fromEntries([["topics", "topic"], ["kinds", "kind"], ["rels", "rel"]].filter(([, f]) => B.sel[f]?.size).map(([k, f]) => [k, [...B.sel[f]]]));
+const browseMatch = () => {                                // what Practice's parts must match: Browse's part filters
+  const m = Object.fromEntries([["topics", "topic"], ["kinds", "kind"], ["rels", "rel"], ["demand", "demand"], ["hard", "hard"]].filter(([, f]) => B.sel[f]?.size).map(([k, f]) => [k, [...B.sel[f]]]));
   return Object.keys(m).length ? m : null;
 };
+// a marked part matches (each list optional): its topic or a skill, its kind, a relationship, routine or not, challenging or not
+const partFits = (p, m) => (!m.topics?.length || [p.topic, ...(p.skills || [])].some(t => m.topics.includes(t)))
+  && (!m.kinds?.length || m.kinds.includes(p.kind)) && (!m.rels?.length || (p.formulas || []).some(f => m.rels.includes(f)))
+  && (!m.demand?.length || m.demand.includes(demandOf(p))) && (!m.hard?.length || m.hard.includes(hardOf(p)));
+const partTags = p => `${p.routine === false ? ` <span class="tag demand" data-g="non">Non-routine</span>` : ""}${p.challenging ? ` <span class="tag">Challenging</span>` : ""}`;
 // ---------- Select mode: a click (or tap) anywhere on a question picks it; shift-click picks the run from the last
 // one picked; a press dragged across the results, with a mouse or a finger, picks the run from where it started to
 // where it is, as in Photos (on touch a sideways swipe starts it, an up or down one scrolls; a mouse drag starts any

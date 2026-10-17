@@ -9,8 +9,8 @@ named in its `course.json`). `tools/classify.py` gives the model these sections 
 A multiple-choice question, or a written question not split into parts, is one marked part. Each marked part is
 judged on its own, given what the parts before it have set up. A question's labels follow from its parts' (its topics
 are its parts' topics and skills, its unit the content unit with most marks, its kind the kind with most marks, its
-relationships all its parts' relationships; it is non-routine if any part is, challenging if any part is), except
-whether it is on the course, which is judged for the whole question.
+relationships all its parts' relationships), except whether it is on the course, which is judged for the whole
+question. Routine and challenging stay the parts' own: the site finds a question by its parts and shows which match.
 
 ## Topic, and skills
 `topic`: the one topic of the course's list whose content the part's marks test. `skills`: the course's skills topics
