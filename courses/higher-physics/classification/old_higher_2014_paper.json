@@ -1,0 +1,856 @@
+[
+ {
+  "part": 1,
+  "q": 1,
+  "type": "mcq",
+  "marks": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 1,
+    "topic": "ODU.motion",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   }
+  ],
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "part": 1,
+  "q": 2,
+  "type": "mcq",
+  "marks": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 1
+   }
+  ]
+ },
+ {
+  "part": 1,
+  "q": 3,
+  "type": "mcq",
+  "marks": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 1
+   }
+  ]
+ },
+ {
+  "part": 1,
+  "q": 4,
+  "type": "mcq",
+  "marks": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 1
+   }
+  ]
+ },
+ {
+  "part": 1,
+  "q": 5,
+  "type": "mcq",
+  "marks": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 1,
+    "topic": "OFF.density_pressure",
+    "skills": [],
+    "kind": "formula",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   }
+  ],
+  "on_course": "no",
+  "course_note": "Pressure (P = F/A) is no longer on the current Higher course; it is now off the course (density and pressure)."
+ },
+ {
+  "part": 1,
+  "q": 6,
+  "type": "mcq",
+  "marks": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 1,
+    "topic": "OFF.density_pressure",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
+   }
+  ],
+  "on_course": "no",
+  "course_note": "The whole question tests pressure in fluids and buoyancy (upthrust), which the current Higher course no longer includes."
+ },
+ {
+  "part": 1,
+  "q": 7,
+  "type": "mcq",
+  "marks": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 1,
+    "topic": "OFF.gas_laws",
+    "skills": [],
+    "kind": "formula",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   }
+  ],
+  "on_course": "no",
+  "course_note": "Gas laws (pressure law with Kelvin temperatures) are no longer on the current Higher Physics course."
+ },
+ {
+  "part": 1,
+  "q": 8,
+  "type": "mcq",
+  "marks": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 1
+   }
+  ]
+ },
+ {
+  "part": 1,
+  "q": 9,
+  "type": "mcq",
+  "marks": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 1
+   }
+  ]
+ },
+ {
+  "part": 1,
+  "q": 10,
+  "type": "mcq",
+  "marks": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 1
+   }
+  ]
+ },
+ {
+  "part": 1,
+  "q": 11,
+  "type": "mcq",
+  "marks": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 1,
+    "topic": "ELEC.capacitors",
+    "skills": [],
+    "kind": "formula",
+    "relationships": [
+     "E=½QV"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   }
+  ],
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "part": 1,
+  "q": 12,
+  "type": "mcq",
+  "marks": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 1,
+    "topic": "OFF.ac_capacitor_frequency",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   }
+  ],
+  "on_course": "no",
+  "course_note": "The whole question tests how the current in a capacitive a.c. circuit varies with frequency, which is no longer on the current course."
+ },
+ {
+  "part": 1,
+  "q": 13,
+  "type": "mcq",
+  "marks": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 1,
+    "topic": "OFF.opamps",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   }
+  ],
+  "on_course": "no",
+  "course_note": "The whole question is on an operational amplifier in differential mode, which is no longer on the current Higher course."
+ },
+ {
+  "part": 1,
+  "q": 14,
+  "type": "mcq",
+  "marks": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 1
+   }
+  ]
+ },
+ {
+  "part": 1,
+  "q": 15,
+  "type": "mcq",
+  "marks": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 1
+   }
+  ]
+ },
+ {
+  "part": 1,
+  "q": 16,
+  "type": "mcq",
+  "marks": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 1
+   }
+  ]
+ },
+ {
+  "part": 1,
+  "q": 17,
+  "type": "mcq",
+  "marks": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 1,
+    "topic": "OFF.lasers",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   }
+  ],
+  "on_course": "no",
+  "course_note": "Lasers and the function of their mirrors (stimulated emission) are not on the current course."
+ },
+ {
+  "part": 1,
+  "q": 18,
+  "type": "mcq",
+  "marks": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 1,
+    "topic": "ELEC.semiconductors",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   }
+  ],
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "part": 1,
+  "q": 19,
+  "type": "mcq",
+  "marks": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 1
+   }
+  ]
+ },
+ {
+  "part": 1,
+  "q": 20,
+  "type": "mcq",
+  "marks": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 1,
+    "topic": "OFF.dosimetry",
+    "skills": [],
+    "kind": "formula",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   }
+  ],
+  "on_course": "no",
+  "course_note": "Equivalent dose from absorbed dose and radiation weighting factor (dosimetry) is not on the current course."
+ },
+ {
+  "part": 1,
+  "q": 21,
+  "type": "written",
+  "marks": 4,
+  "parts": [
+   {
+    "label": "a.i",
+    "marks": 1,
+    "topic": "SKILLS.uncertainty",
+    "skills": [
+     "SKILLS.uncertainty"
+    ],
+    "kind": "experimental",
+    "relationships": [
+     "mean"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "a.ii",
+    "marks": 1,
+    "topic": "SKILLS.uncertainty",
+    "skills": [
+     "SKILLS.uncertainty"
+    ],
+    "kind": "experimental",
+    "relationships": [
+     "random-uncertainty"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "b",
+    "marks": 2,
+    "topic": "ODU.motion",
+    "skills": [],
+    "kind": "formula",
+    "relationships": [
+     "s=ut+½at²"
+    ],
+    "depends_on": [
+     "a.i"
+    ],
+    "given": "The mean value of the distance fallen is 0·172 m.",
+    "routine": true,
+    "challenging": false
+   }
+  ],
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "part": 1,
+  "q": 22,
+  "type": "written",
+  "marks": 6,
+  "parts": [
+   {
+    "label": "a.i",
+    "marks": 1
+   },
+   {
+    "label": "a.ii",
+    "marks": 3
+   },
+   {
+    "label": "b",
+    "marks": 2
+   }
+  ]
+ },
+ {
+  "part": 1,
+  "q": 23,
+  "type": "written",
+  "marks": 7,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 2,
+    "topic": "ODU.collisions",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "p=mv",
+     "momentum-conservation"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "b.i",
+    "marks": 1,
+    "topic": "ODU.forces",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "Ek=½mv²",
+     "Ep=mgh",
+     "energy-conservation"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "b.ii",
+    "marks": 2,
+    "topic": "ODU.collisions",
+    "skills": [],
+    "kind": "formula",
+    "relationships": [
+     "momentum-conservation",
+     "p=mv"
+    ],
+    "depends_on": [
+     "b.i"
+    ],
+    "given": "The velocity of the dart and block just after the collision is 1·7 m s⁻¹.",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "b.iii",
+    "marks": 2,
+    "topic": "ODU.collisions",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": false,
+    "challenging": true
+   }
+  ],
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "part": 1,
+  "q": 24,
+  "type": "written",
+  "marks": 7,
+  "parts": [
+   {
+    "label": "a.i",
+    "marks": 2,
+    "topic": "OFF.gas_laws",
+    "skills": [],
+    "kind": "formula",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "a.ii",
+    "marks": 2,
+    "topic": "OFF.density_pressure",
+    "skills": [],
+    "kind": "formula",
+    "relationships": [
+     "density=m/V"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "a.iii",
+    "marks": 2,
+    "topic": "OFF.gas_laws",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
+   },
+   {
+    "label": "b",
+    "marks": 1,
+    "topic": "OFF.density_pressure",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [
+     "density=m/V"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": false,
+    "challenging": true
+   }
+  ],
+  "on_course": "no",
+  "course_note": "All parts test content no longer on the course: (a)(i) and (a)(iii) the gas laws and kinetic model, (a)(ii) and (b) density."
+ },
+ {
+  "part": 1,
+  "q": 25,
+  "type": "written",
+  "marks": 7,
+  "parts": [
+   {
+    "label": "a.i",
+    "marks": 1
+   },
+   {
+    "label": "a.ii",
+    "marks": 2
+   },
+   {
+    "label": "a.iii",
+    "marks": 2
+   },
+   {
+    "label": "b",
+    "marks": 2
+   }
+  ]
+ },
+ {
+  "part": 1,
+  "q": 26,
+  "type": "written",
+  "marks": 8,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 2,
+    "topic": "ELEC.capacitors",
+    "skills": [],
+    "kind": "graph",
+    "relationships": [
+     "V=IR"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
+   },
+   {
+    "label": "b",
+    "marks": 1,
+    "topic": "ELEC.capacitors",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
+   },
+   {
+    "label": "c",
+    "marks": 3,
+    "topic": "ELEC.capacitors",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "V=IR",
+     "C=Q/V"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "d.i",
+    "marks": 1,
+    "topic": "ELEC.capacitors",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
+   },
+   {
+    "label": "d.ii",
+    "marks": 1,
+    "topic": "ELEC.capacitors",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [
+     "V=IR"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
+   }
+  ],
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "part": 1,
+  "q": 27,
+  "type": "written",
+  "marks": 8,
+  "parts": [
+   {
+    "label": "a.i",
+    "marks": 1,
+    "topic": "ELEC.ac",
+    "skills": [],
+    "kind": "graph",
+    "relationships": [
+     "oscilloscope"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "a.ii",
+    "marks": 3,
+    "topic": "ELEC.ac",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "V=IR",
+     "Ipeak=√2Irms"
+    ],
+    "depends_on": [
+     "a.i"
+    ],
+    "given": "The peak voltage across the 1·0 kΩ resistor is 0·6 V.",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "a.iii",
+    "marks": 2,
+    "topic": "ELEC.circuits",
+    "skills": [],
+    "kind": "formula",
+    "relationships": [
+     "V=IR",
+     "Rs=R1+R2"
+    ],
+    "depends_on": [
+     "a.ii"
+    ],
+    "given": "The r.m.s. current in the 1·0 kΩ resistor is 4·2 × 10⁻⁴ A.",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "b",
+    "marks": 2,
+    "topic": "OFF.opamps",
+    "skills": [],
+    "kind": "graph",
+    "relationships": [],
+    "depends_on": [
+     "a.i"
+    ],
+    "given": "The peak voltage across the 1·0 kΩ resistor is 0·6 V.",
+    "routine": true,
+    "challenging": true
+   }
+  ],
+  "on_course": "partial",
+  "course_note": "Part (b) tests an inverting op-amp amplifier driven into saturation; operational amplifiers are no longer on the current course."
+ },
+ {
+  "part": 1,
+  "q": 28,
+  "type": "written",
+  "marks": 6,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 2
+   },
+   {
+    "label": "b.i",
+    "marks": 2
+   },
+   {
+    "label": "b.ii",
+    "marks": 2
+   }
+  ]
+ },
+ {
+  "part": 1,
+  "q": 29,
+  "type": "written",
+  "marks": 4,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 2
+   },
+   {
+    "label": "b",
+    "marks": 2
+   }
+  ]
+ },
+ {
+  "part": 1,
+  "q": 30,
+  "type": "written",
+  "marks": 6,
+  "parts": [
+   {
+    "label": "a.i",
+    "marks": 2
+   },
+   {
+    "label": "a.ii",
+    "marks": 2
+   },
+   {
+    "label": "b",
+    "marks": 2
+   }
+  ]
+ },
+ {
+  "part": 1,
+  "q": 31,
+  "type": "written",
+  "marks": 7,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 1,
+    "topic": "PW.spectra",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "b",
+    "marks": 1,
+    "topic": "PW.spectra",
+    "skills": [],
+    "kind": "graph",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
+   },
+   {
+    "label": "c",
+    "marks": 3,
+    "topic": "PW.spectra",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "E2-E1=hf",
+     "v=fλ"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "d.i",
+    "marks": 1,
+    "topic": "PW.spectra",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "d.ii",
+    "marks": 1,
+    "topic": "PW.spectra",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
+   }
+  ],
+  "on_course": "yes",
+  "course_note": ""
+ }
+]

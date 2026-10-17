@@ -169,7 +169,7 @@ is never content, only places where the builder puts it.
 - **Object id**: short, unique within its question (`o12`); new objects take the next free number.
 - **Repository** (source of truth): `courses/<course>/content/<id>.json` holds the extracted content, with any objects
   the maintainer fixed by hand marked `edited` (re-extraction replaces only unedited objects). Classification stays
-  where it is (the course's `catalogue/`, `formulas/`, `parts_meta/`).
+  where it is (the course's `classification/<paper>.json`, `docs/classification_plan.md`).
 - **Site** (built by `export_site.py`): `site/data/<course>/index.json` (metadata, summaries and search text of
   every question, what Browse filters), `site/data/<course>/q/<id>.json` (the full question, fetched when shown),
   `site/data/<course>/q/<id>/` (its drawing files), `site/data/<course>/res/<id>.json` (shared resources, below).
@@ -187,8 +187,8 @@ is never content, only places where the builder puts it.
              "label": "Higher 2015 Paper 2 Q4"},
   "type": "written",
   "marks": 6,
-  "meta": {"unit": "ODU", "topics": ["ODU.forces"], "kind": "calculation", "difficulty": 2, "in_spec": "yes",
-           "formulas": ["F=ma"]},
+  "meta": {"unit": "ODU", "topics": ["ODU.forces"], "kind": "calculation", "routine": true, "challenging": false,
+           "in_spec": "yes", "formulas": ["F=ma"]},
   "parts": [
     {"label": "a", "marks": null},
     {"label": "a.i", "parent": "a", "marks": 3, "space": 180.0, "meta": {"topic": "ODU.forces", "kind": "calculation"}},
@@ -328,9 +328,9 @@ came from, in the piece's original frame; how re-extraction recognises the objec
   (README "Running the pipeline"). It knows every question, its parts with label boxes, and its marking rows.
   `common.py` loads the indexes (`load_parts_index`, `load_ms_index`, `question_entry`). The regions of each piece
   (stem, parts, sub-parts, marking rows) come from the parts index and the ms index (`tools/converter/spec.py`).
-- **`courses/higher-physics/parts_meta/`**: per-part marks, topics, dependencies. The generator for split (A)-(D)
-  sub-parts (`parts_meta_split.py`) was removed with the conversion; its output is complete for every current paper. A
-  new paper's split sub-parts will need annotating again once the new extraction exists.
+- **`courses/higher-physics/classification/`**: each question's marked parts with their marks and labels, one file
+  per paper (`docs/classification_plan.md`). A new paper's parts and marks will need setting down once the new
+  extraction exists; its labels come from the model pass.
 - **The converter** (`tools/convert.py`, `tools/converter/`, `docs/converter_plan.md`): every question as objects in
   format 1, checked against the original; `tools/export_site.py` writes the site's dataset from it and the
   classification (`site/data/courses.json`, `site/data/<course>/`). The crop export (`crops.py`, the merged web fonts)
@@ -544,8 +544,8 @@ clusters that touch, bands without text, graphs with many labels.
 ## Courses
 
 - **Moved (decided)**: everything one course owns lives in `courses/<course>/`: its `papers/`, `taxonomy.md`, the
-  classification folders (`catalogue/`, `formulas/`, `parts_meta/`), the
-  `*_overrides.json` fixes, the generated `index/`, `dumps/` and `cache/` (not in git), `question_catalogue.csv`,
+  classification (`classification/`, `course.json`, `reports/`), the
+  `*_overrides.json` fixes, the generated `index/` and `cache/` (not in git),
   `testset.json`, and later `content/` and `review.json`. What serves every
   course lives in `shared/`: `font_sources/` (sqa-font's extra sources) and `booklet_reference/` (the 2025 N5 papers
   the booklet layout copies). `tools/` holds only code; `common.py` takes the course from `COURSE` (default

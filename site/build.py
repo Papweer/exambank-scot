@@ -32,8 +32,8 @@ SCRIPTS = ["app.js", "profiles.js", "sample.js", "nav.js", "themes.js", "browse.
            "cover.js", "library.js"]                             # (one scope: a file's top level may use only those before it)
 STYLES = ["structure.css", "nav.css", "themes.css", "browse.css", "practice.css", "builder.css", "cover.css", "library.css"]
 HEAVY = 150_000
-INDEX_KEYS = ["id", "source", "type", "marks", "unit", "topics", "kind", "difficulty", "in_spec", "formulas", "commands",
-              "answer", "parts"]
+INDEX_KEYS = ["id", "source", "type", "marks", "unit", "topics", "kind", "routine", "challenging", "in_spec", "formulas",
+              "commands", "answer", "parts"]
 
 
 def bundle_core():

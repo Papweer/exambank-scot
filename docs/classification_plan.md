@@ -54,8 +54,9 @@ run records a hash of what it was given.
   reasoned (about 180 tokens a question) and called too little non-routine; xhigh changed 3 of 238 routine labels and
   9 challenging ones, no closer to the user's labels or the reports, for 45% more output; an image of the printed
   question changed 3 labels in 162 for 40% more cost, so questions go as text.
-- The instructions (about 9,000 tokens) are cached for an hour, so a long batch reads them rather than writing them
-  again (a 5-minute cache cost the xhigh test most of its price).
+- The instructions (about 9,500 tokens) are cached for an hour. A batch's requests run side by side, so before each
+  batch one ordinary request (about $0.12) writes them to the cache: without it most of a test's requests wrote them
+  again (2026-10-17: $4.40 of a $5.37 run); with it the whole bank's batches read them every time.
 - Answers: `courses/<course>/classification/runs.json` (in git: paid for), each run's answers in its record. A
   question answered in part is listed with the command to ask it again (paid).
 
@@ -64,14 +65,17 @@ run records a hash of what it was given.
 All free, in `tools/classify.py report`:
 - a relationship tagged on a part is written in that part's marking instructions (they write the relationship first);
   one written in its main method but not tagged is counted too;
-- a given value is in the marking instructions' answer to the part it comes from; `depends_on` names earlier parts
-  only;
+- one of a given's numbers is in the marking instructions' answer to a part it comes from (a given with no number,
+  a conclusion or a graph, is left to the review); `depends_on` names earlier parts only;
 - each paper's shares: non-routine marks (Higher Physics: about a fifth), challenging parts (about a third on a
   modern paper, as the reports find), units;
 - challenging against the course reports' results, part by part (`course_reports.json`); routine against the parts
   the reports say were meant to be demanding (`STATED`);
-- the maintainer's labels (`review.json`) against the answers;
-- Higher Physics only, while it changes over: the old classification beside the new, field by field.
+- the maintainer's labels (`review.json`) against the answers.
+
+`tools/check.py` checks the classification files: every question of the index, in its order, with its type; the
+parts those of the parts index, their marks adding up to the question's; every code one the course has; `depends_on`
+earlier parts; no given without a part it depends on; every question the site keeps labelled.
 
 ## Review
 
@@ -80,18 +84,27 @@ labels and reasons, the course report's result for challenging, and the maintain
 "routine", "challenging"), which win over the model's. It is to show every field, and by default only what the
 checks flag or the model was unsure of.
 
-## Storage (with the full run)
+## Storage
 
-`courses/<course>/classification/<paper>.json`, one file per paper: each question's fields and its parts' fields,
-made by `tools/classify.py merge` from the rules (the index), the newest model answers and the maintainer's fixes
-(fixes always win; a rerun never undoes one). The export reads only these, and `catalogue/`, `parts_meta/` and
-`formulas/` go, with `tools/catalogue.py` reading the new files (the converter takes its marks from it).
+`courses/<course>/classification/<paper>.json`, one file per paper, its questions in the paper's order: each one's
+part, number, type and marks, whether it is on the course (`on_course`, `course_note`), and its marked parts (a
+multiple-choice question, or a written one not split into parts, is one part `q`; a part marked with another has no
+entry), each with its label, marks and the part fields (`topic`, `skills`, `kind`, `relationships`, `depends_on`,
+`given`, `routine`, `challenging`). A repeat of a question kept elsewhere (the export keeps one copy:
+`catalogue.merge_identical`) has its facts only. `tools/classify.py merge` writes the newest answers in, the
+maintainer's verdicts (`review.json`) over them, and leaves alone every field a question or a part lists in its
+`fixed` (a maintainer's edit, which a rerun never undoes) and the facts (type, marks, the parts). The reasons (`why`,
+`sure`) stay in `runs.json`, for the review. `tools/catalogue.py` reads the files for the converter (its marks) and
+the export, and works out a question's labels from its parts' (`labels()`); the dataset keeps its names for three of
+them (`in_spec`, `spec_notes`, `formulas`).
 
 ## Adding a course
 
 1. **Papers.** Its papers and marking instructions in `courses/<course>/papers/`; the index (`tools/words.py`,
    `questions.py`, `marking.py`, `parts.py`), the converter (`tools/convert.py`) and the export
-   (`tools/export_site.py`), as for Higher Physics (README, "Running the pipeline").
+   (`tools/export_site.py`), as for Higher Physics (README, "Running the pipeline"). The classification files' facts
+   (each question's type and marks, its marked parts and their marks) set down from the papers: Higher Physics' came
+   from its first classification, and a tool reading the printed marks is still to be written.
 2. **`course.json`**: its name, level, subject and family. A new family adds
    `shared/classification/kinds/<family>.md` (its kinds of task) and its command words.
 3. **Topics**, from the course specification on the subject's page at sqa.org.uk: its units and topics, each with a
@@ -115,18 +128,26 @@ made by `tools/classify.py merge` from the rules (the index), the newest model a
 8. **The full run** (paid), `merge`, the export, the site.
 
 Cost, measured on Higher Physics at high effort: two labels per part on 118 questions, $0.75; every field on the
-same 118, $1.06; the whole bank (724 questions, 1,494 parts) about $6.50.
+same 118, $1.06; the whole bank (724 questions, 1,494 parts, in two batches after a cache warm-up), $5.62.
 
 ## Higher Physics: where it stands
 
-- Routine and challenging defined and tested (2026-10-17; the review on 8770 with the user's labels).
-- The full reclassification test (2026-10-17: 118 questions, 241 parts, every field, $1.06) beside the old
-  classification: the same topic on 225 parts, kind 208, relationships 219, depends_on 232, on the course 117 of 118
-  questions. Where they differ the new is mostly right: the old copied a question's topic and kind to each of its
-  parts, and tagged fewer relationships (tagged and written in the marking instructions: new 51 of 82, none written
-  but untagged; old 47 of 72, 4 untagged). The new gave open-ended questions and skills parts their skill instead of
-  their content (7 units wrong), missed two "show that" values and a part asking about earlier working in
-  depends_on, and was inconsistent at the kinds' formula/calculation and experimental borders. The definitions were
-  changed for these (skills beside the topic, depends_on, the kinds' borders); not yet tested.
-- Next: the full run (724 questions, with the go-ahead), `merge`, the storage change, the site's switch (routine and
-  challenging filters for "Aimed at", `difficulty` gone).
+- Classified by the full run (2026-10-17: 724 questions, 1,494 parts, $5.62), after a test on 118 questions whose
+  faults were fixed in the definitions and tested again (skills beside the topic; `depends_on` with "show that"
+  values and parts asked about; the kinds' formula/calculation and experimental borders). Merged into
+  `classification/`; the site reads it, and the first classification is gone (in git before ad49f77a).
+- Beside the first classification, part by part: the same topic on 1,425 of 1,494 (and on 1,448 its topic among the
+  new topic and skills), kind 1,308, relationships 1,346, `depends_on` 1,436; on the course 719 of 724 questions,
+  unit 710. Where they differ the new is mostly right (on the test, judged part by part: the old had copied a
+  question's topic and kind to its parts and tagged fewer relationships). The free checks: relationships tagged and
+  written in the marking instructions 238 of 517 (multiple-choice schemes and old schemes write none), written there
+  but untagged 14 (the old: 29); given values found 185 of 210, the rest conclusions and graphs.
+- Against the maintainer: 12 of 13 routine labels. Against the course reports: challenging on 307 of 358 parts
+  (86%); the reports' statements of intended demand, 9 of 14.
+- Non-routine marks: current Higher 9–18% a paper (about 12%: the test's 2024 paper had 18%), CfE Higher 12–19%, the
+  old Higher 5–10%, the Revised Higher 22–29% (its schemes mark A-grade marks, and two open-ended questions a paper).
+  Challenging parts: 21–40% a current or CfE paper, 12–31% an old Higher one, 24–45% a Revised Higher one. A question's labels follow from any part (fields.md):
+  45% of written questions are non-routine and 82% challenging, against 2% and 12% of multiple-choice ones.
+- Next: the review page to show every field and by default only what the checks flag or the model was unsure of
+  (unsure parts, the 25 given values and 14 relationships the checks do not clear, the parts that depend on a drawn
+  graph); the 43 split sub-parts' marks (`docs/known_issues.md`).

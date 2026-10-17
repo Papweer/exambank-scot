@@ -10,11 +10,11 @@ courses/            one folder per course; the tools work on one at a time (COUR
   higher-physics/
     papers/             the PDFs (from https://jabchem.org.uk/physics/higher/): modern/, revised_higher/,
                         old_higher/; relationships_sheet.pdf is the SQA Higher relationships sheet
-    taxonomy.md         the classification vocabulary          catalogue/    per-question classification
-    *_overrides.json    manual fixes                           formulas/     relationships + spoiler-free summaries
-    index/              question / scheme / parts indexes      parts_meta/   per-part marks, topic, dependencies
-    dumps/              text dumps for classification         cache/        word boxes per page (not in git)
-    question_catalogue.csv   the classification as one table
+    course.json         the course: name, level, subject, family
+    taxonomy.md         the classification vocabulary          classification/  a file per paper (every question's
+    *_overrides.json    manual fixes                                         parts, marks, labels); runs.json the
+    index/              question / scheme / parts indexes                    model's answers
+    cache/              word boxes per page (not in git)       reports/      the course reports
     testset.json        the converter's test set (docs/editor_plan.md, "Test set and pilot")
 shared/             material for every course: booklet_reference/ (the 2025 N5 papers the generated papers are
                     modelled on), font_sources/ (other subjects' 2025 papers from scotpapers.com, only for sqa-font)
@@ -24,9 +24,10 @@ tools/              the pipeline (Python; needs the venv below); writes into the
   questions.py        2 question regions          -> index/
   marking.py          3 marking-scheme rows/answers   -> index/
   parts.py            4 parts of written questions    -> index/parts_*
-  dump.py             5 text dumps for classification -> dumps/
-  convert.py          6 the converter: every question as objects, checked -> review/ (docs/converter_plan.md)
-  export_site.py      7 the site's dataset (format 1) -> site/data/<course>/
+  convert.py          5 the converter: every question as objects, checked -> review/ (docs/converter_plan.md)
+  export_site.py      6 the site's dataset (format 1) -> site/data/<course>/
+  classify.py         the classification: the model pass, its checks, merge -> classification/
+  reports.py          the course reports' results, part by part -> course_reports.json
   check.py            consistency checks of the classification
   catalogue.py, fonts.py, taxonomy.py   libraries used by the steps above
   sqa_font.py         sqa-font, the one text font of the converted questions -> site/fonts/
@@ -66,24 +67,24 @@ old build with a new one; addresses are relative, so the site works under the re
 ## Classification
 Each marked part has a topic (and the skills it tests), a kind of task, the relationships it needs, the earlier parts
 it depends on (and what is given when they are left out), whether it is routine and whether it is challenging; each
-question whether it is on the current course, and labels that follow from its parts'. The fields are defined for every course in
-`shared/classification/`, each course's vocabulary in its `taxonomy.md`; one model pass (`tools/classify.py`) makes
-them, checked against the marking instructions and the course reports. How it works and how a course is added:
-`docs/classification_plan.md`. (Higher Physics is changing over: until its full run the site reads the classification
-made early in the project, `catalogue/`, `parts_meta/` and `formulas/`.)
+question whether it is on the current course, and labels that follow from its parts'. The fields are defined for
+every course in `shared/classification/`, each course's vocabulary in its `taxonomy.md`; one model pass
+(`tools/classify.py`) makes them, checked against the marking instructions and the course reports, and `merge` puts
+them in `classification/<paper>.json`, which the converter and the export read. How it works and how a course is
+added: `docs/classification_plan.md`.
 
 ## Running the pipeline
 ```
 python -m venv .venv && .venv/bin/pip install pymupdf fonttools numpy pytest   # (pyflakes, vulture: optional lint)
 .venv/bin/python tools/words.py && .venv/bin/python tools/questions.py && .venv/bin/python tools/marking.py
-.venv/bin/python tools/parts.py && .venv/bin/python tools/dump.py
-.venv/bin/python tools/check.py                 # validates catalogue / formulas / parts_meta
+.venv/bin/python tools/parts.py
+.venv/bin/python tools/check.py                 # validates the classification files
 .venv/bin/python tools/convert.py --all --stage all     # the converter, every question (a few minutes)
 .venv/bin/python tools/export_site.py           # the site's dataset from the converter and the classification
-.venv/bin/python tools/classify.py run --papers P  # the judged fields, by a model (paid: with the go-ahead)
+.venv/bin/python tools/classify.py run --papers P  # the judged fields, by a model (paid: with the go-ahead); then merge
 .venv/bin/python tools/sqa_font.py              # sqa-font and its metrics (only when its sources change)
 ```
-Steps 1-5 are only needed when papers are added; `check.py` checks the classification's consistency.
+Steps 1-4 are only needed when papers are added; `check.py` checks the classification's consistency.
 
 ## Editable questions
 Every question is converted into objects (text with inline LaTeX, display maths, drawings, tables, slots for the

@@ -16,7 +16,7 @@ than the index put it, and a boundary with no rule near it moves up above a line
 import glob, hashlib, os
 from converter.geometry import centre_in
 import catalogue
-from common import (CATALOGUE_DIR, INDEX_DIR, load_index, load_parts_index, load_ms_index, ms_of, is_mcq)
+from common import (CLASSIFICATION_DIR, INDEX_DIR, load_index, load_parts_index, load_ms_index, ms_of, is_mcq)
 
 
 def parse_id(qid):
@@ -34,7 +34,7 @@ def distinct_ids():
     global _distinct
     if _distinct is None:
         from converter.store import Store, module_stamp
-        files = sorted(glob.glob(os.path.join(CATALOGUE_DIR, "*.json")) + glob.glob(os.path.join(INDEX_DIR, "*.json")))
+        files = sorted(glob.glob(os.path.join(CLASSIFICATION_DIR, "*_paper.json")) + glob.glob(os.path.join(INDEX_DIR, "*.json")))
         stamp = module_stamp(catalogue.__file__) + hashlib.sha1(
             "".join(f"{f}:{os.path.getsize(f)}:{os.path.getmtime(f)}" for f in files).encode()).hexdigest()
         store = Store("distinct", stamp)

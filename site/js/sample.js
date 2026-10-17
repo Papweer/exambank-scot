@@ -1,13 +1,6 @@
-// Stand-ins for what the bank does not have yet, so the pages can be used: the grade a question is aimed at (to be
-// routine or non-routine, docs/metadata_needed.md; marked "sample" where it shows), and, until papers and questions
-// are kept for real, a starter paper, saved papers, questions of your own and starred questions, all made from the
-// course's questions. Everything here goes when the real data comes.
-
-const sampleOne = (id, key, values) => values[hashOf(`${id}|${key}`) % values.length];
-const GRADE_NAMES = { c: "Grade C", a: "Grade A" };      // the grade a question is aimed at (A if any part is)
-const gradeOf = e => sampleOne(e.id, "grade", { 1: ["c", "c", "c", "a"], 2: ["c", "c", "a"], 3: ["a", "a", "c"] }[e.difficulty] || ["c"]);
-const gradeTag = e => `<span class="tag grade" data-g="${gradeOf(e)}" title="Aimed at ${GRADE_NAMES[gradeOf(e)].toLowerCase()} (sample data)">${GRADE_NAMES[gradeOf(e)]}</span>`;
-const sampleBadge = `<span class="sample-badge" title="Sample data: this is not in the bank yet">sample</span>`;
+// Stand-ins for what the bank does not have yet, so the pages can be used: until papers and questions are kept for
+// real, a starter paper, saved papers, questions of your own and starred questions, all made from the course's
+// questions. Everything here goes when the real data comes.
 
 const sampleNewest = test => C.entries.filter(e => e.in_spec !== "no" && test(e)).sort((a, b) => year(b) - year(a) || a.source.paper.localeCompare(b.source.paper) || a.source.q - b.source.q);
 const sampleUnits = () => C.units.filter(u => !u.off);

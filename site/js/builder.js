@@ -180,32 +180,32 @@ function bdRowPreview(row) {
   Object.assign(box.style, { left: `${side.right + 12}px`, top: `${Math.max(8, Math.min(r.top - 12, innerHeight - box.offsetHeight - 8))}px` });
 }
 
-// ---------- the marks breakdown: by unit and topic (each part's own), by kind, by the grade aimed at ----------
+// ---------- the marks breakdown: by unit and topic, by kind, routine or non-routine (each part's own) ----------
 function bdTally() {
-  const units = {}, kinds = {}, grades = { c: 0, a: 0 };
+  const units = {}, kinds = {}, demand = { routine: 0, non: 0 };
   let total = 0;
   for (const id of paperItems().all) {
     const e = C.byId[id], leaves = bdLeaves(id).filter(p => bdKeeps(id, p.label));
-    for (const p of leaves.length ? leaves : [{ marks: e.marks, topic: e.topics[0], kind: e.kind }]) {
+    for (const p of leaves.length ? leaves : [{ marks: e.marks, topic: e.topics[0], kind: e.kind, routine: e.routine }]) {
       const t = p.topic || e.topics[0], u = unitOfTopic(t), k = p.kind || e.kind;
       (units[u] ||= { marks: 0, topics: {} }).marks += p.marks;
       units[u].topics[t] = (units[u].topics[t] || 0) + p.marks;
       kinds[k] = (kinds[k] || 0) + p.marks;
+      demand[demandOf(p)] += p.marks;
       total += p.marks;
     }
-    grades[gradeOf(e)] += bdMarks(id);
   }
-  return { units, kinds, grades, total };
+  return { units, kinds, demand, total };
 }
 function bdBalance() {
-  const { units, kinds, grades, total } = bdTally(), order = C.units.map(u => u.id).filter(u => units[u]);
+  const { units, kinds, demand, total } = bdTally(), order = C.units.map(u => u.id).filter(u => units[u]);
   const row = (l, n, cls = "bd-brow") => `<div class="${cls}"><span>${l}</span><b>${n}</b><small>${Math.round(100 * n / total)}%</small></div>`;
   return `<div class="bd-balbar" role="img" aria-label="Marks by unit">${order.map(u => `<i data-unit="${u}" style="flex:${units[u].marks}" title="${esc(C.unit[u]?.name || u)}: ${units[u].marks} marks"></i>`).join("")}</div>
     <div class="bd-bgroup">${order.map(u => `<details class="bd-bunit" data-unit="${u}"><summary>${row(`<i class="dot"></i>${esc(unitShort(u))}`, units[u].marks)}</summary>
       ${Object.entries(units[u].topics).sort((a, b) => b[1] - a[1]).map(([t, n]) => row(esc(shortTopic(t)), n, "bd-brow sub")).join("")}</details>`).join("")}</div>
     <h3 class="fgroup-title">Kind</h3><div class="bd-bgroup">${Object.entries(kinds).sort((a, b) => b[1] - a[1]).map(([k, n]) => row(esc(kindName(k)), n)).join("")}</div>
-    <h3 class="fgroup-title">Aimed at ${sampleBadge}</h3>
-    <div class="bd-bgroup">${row("Grade C", grades.c)}${row("Grade A", grades.a)}</div>`;
+    <h3 class="fgroup-title">Routine or non-routine</h3>
+    <div class="bd-bgroup">${row("Routine", demand.routine)}${row("Non-routine", demand.non)}</div>`;
 }
 
 // ---------- adding questions: Browse, with a bar at its top back to the paper ----------

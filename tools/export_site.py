@@ -3,7 +3,7 @@
   python tools/export_site.py
 
 reads the converter's development export (courses/<course>/review/site/q/: run `python tools/convert.py --all --stage
-all` first) and the course's classification (catalogue/, formulas/, parts_meta/), and writes
+all` first) and the course's classification (classification/<paper>.json, through tools/catalogue.py), and writes
 
   site/data/courses.json                 [{id, name, level, subject}]
   site/data/<course>/index.json          one entry per question: what Browse, Practice and the builder filter by
@@ -113,7 +113,7 @@ def commands(piece):
     return [c for c, _ in COMMANDS if c in found]
 
 
-def question(e, dev, meta):
+def question(e, dev):
     """the site's question: the converter's, with its source label, classification and parts' metadata (a marked
     part's command words its own, else its nearest ancestor's: the stem's last)"""
     q = public(dev)
@@ -126,19 +126,21 @@ def question(e, dev, meta):
             label = parent.get(label)
         return own.get(label, [])
 
-    parts = []
+    marked, parts = {p["label"]: p for p in e["parts"]}, []
     for p in q.get("parts", []):
-        m = meta.get(p["label"], {})
+        m = marked.get(p["label"], {})
         space = dev["pieces"].get(p["label"], {}).get("_space")
         parts.append({**p, "marks": m.get("marks"), **({"space": space} if space is not None else {}),
-                      "meta": {"topic": m.get("topic"), "kind": m.get("kind"), "formulas": m.get("formulas", []),
-                               "commands": asked(p["label"]) if m.get("marks") else []},
+                      "meta": {"topic": m.get("topic"), "skills": m.get("skills", []), "kind": m.get("kind"),
+                               "formulas": m.get("relationships", []), "routine": m.get("routine"),
+                               "challenging": m.get("challenging"), "commands": asked(p["label"]) if m.get("marks") else []},
                       **({"depends_on": m["depends_on"]} if m.get("depends_on") else {}),
                       **({"given": given_runs(m["given"])} if m.get("given") else {})})
     q["parts"] = parts
     asks = {c for p in parts for c in p["meta"]["commands"]} if parts else set(asked("stem"))
-    q["meta"] = {**{k: e.get(k) for k in ("unit", "topics", "kind", "difficulty", "simple", "in_spec", "spec_notes",
-                                          "formulas")}, "commands": [c for c, _ in COMMANDS if c in asks]}
+    q["meta"] = {**{k: e.get(k) for k in ("unit", "topics", "kind", "routine", "challenging")}, "in_spec": e.get("on_course"),
+                 "spec_notes": e.get("course_note"), "formulas": e.get("relationships", []),
+                 "commands": [c for c, _ in COMMANDS if c in asks]}
     return q
 
 
@@ -199,8 +201,7 @@ def main():
     index, search, figures = [], {}, 0
     for e in kept:
         dev = load_json(os.path.join(DEV_DIR, "q", f"{e['id']}.json"))
-        meta = catalogue.parts_meta(e["paper"]).get(f"{e['part']}_{e['q']}", {})
-        q = question(e, dev, meta)
+        q = question(e, dev)
         save_json(os.path.join(OUT, "q", f"{e['id']}.json"), q, indent=None)
         files = os.path.join(DEV_DIR, "q", e["id"])
         if os.path.isdir(files):

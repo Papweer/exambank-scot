@@ -1,0 +1,1091 @@
+[
+ {
+  "part": 1,
+  "q": 1,
+  "type": "mcq",
+  "marks": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 1,
+    "topic": "ODU.motion",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   }
+  ],
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "part": 1,
+  "q": 2,
+  "type": "mcq",
+  "marks": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 1,
+    "topic": "ODU.motion",
+    "skills": [],
+    "kind": "graph",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   }
+  ],
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "part": 1,
+  "q": 3,
+  "type": "mcq",
+  "marks": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 1,
+    "topic": "ODU.forces",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "Ek=½mv²"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   }
+  ],
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "part": 1,
+  "q": 4,
+  "type": "mcq",
+  "marks": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 1,
+    "topic": "OFF.density_pressure",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   }
+  ],
+  "on_course": "no",
+  "course_note": "The whole question tests the relative densities of solids, liquids and gases, which is no longer on the Higher course."
+ },
+ {
+  "part": 1,
+  "q": 5,
+  "type": "mcq",
+  "marks": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 1,
+    "topic": "OFF.density_pressure",
+    "skills": [],
+    "kind": "formula",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   }
+  ],
+  "on_course": "no",
+  "course_note": "Pressure in a fluid (p = ρgh) is no longer on the current Higher Physics course."
+ },
+ {
+  "part": 1,
+  "q": 6,
+  "type": "mcq",
+  "marks": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 1,
+    "topic": "OFF.gas_laws",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   }
+  ],
+  "on_course": "no",
+  "course_note": "The whole question tests a temperature change in kelvin, from the old course's gas laws and kinetic theory unit, which the current course no longer has."
+ },
+ {
+  "part": 1,
+  "q": 7,
+  "type": "mcq",
+  "marks": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 1,
+    "topic": "PW.charged_particles",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   }
+  ],
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "part": 1,
+  "q": 8,
+  "type": "mcq",
+  "marks": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 1,
+    "topic": "PW.charged_particles",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   }
+  ],
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "part": 1,
+  "q": 9,
+  "type": "mcq",
+  "marks": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 1,
+    "topic": "ELEC.circuits",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "Rs=R1+R2",
+     "1/Rp=1/R1+1/R2"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   }
+  ],
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "part": 1,
+  "q": 10,
+  "type": "mcq",
+  "marks": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 1,
+    "topic": "OFF.wheatstone",
+    "skills": [],
+    "kind": "graph",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   }
+  ],
+  "on_course": "no",
+  "course_note": "The whole question is on the Wheatstone bridge (an unbalanced bridge's out-of-balance voltage), which the current course no longer has."
+ },
+ {
+  "part": 1,
+  "q": 11,
+  "type": "mcq",
+  "marks": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 1,
+    "topic": "ELEC.capacitors",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   }
+  ],
+  "on_course": "partial",
+  "course_note": "Statement I (whether capacitors block a.c.) depends on how capacitors behave in a.c. circuits, which the current course no longer teaches; statements II and III (storing energy and charge) are on the course."
+ },
+ {
+  "part": 1,
+  "q": 12,
+  "type": "mcq",
+  "marks": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 1,
+    "topic": "ELEC.capacitors",
+    "skills": [],
+    "kind": "graph",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   }
+  ],
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "part": 1,
+  "q": 13,
+  "type": "mcq",
+  "marks": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 1,
+    "topic": "OFF.opamps",
+    "skills": [],
+    "kind": "formula",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   }
+  ],
+  "on_course": "no",
+  "course_note": "The whole question tests the inverting op-amp amplifier gain (Vo/V1 = −Rf/R1), which the current course no longer has."
+ },
+ {
+  "part": 1,
+  "q": 14,
+  "type": "mcq",
+  "marks": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 1,
+    "topic": "PW.photoelectric",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   }
+  ],
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "part": 1,
+  "q": 15,
+  "type": "mcq",
+  "marks": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 1,
+    "topic": "PW.spectra",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [
+     "E2-E1=hf"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
+   }
+  ],
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "part": 1,
+  "q": 16,
+  "type": "mcq",
+  "marks": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 1,
+    "topic": "ELEC.semiconductors",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   }
+  ],
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "part": 1,
+  "q": 17,
+  "type": "mcq",
+  "marks": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 1,
+    "topic": "OFF.mosfet_transistors",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   }
+  ],
+  "on_course": "no",
+  "course_note": "The whole question tests the structure of an n-channel enhancement MOSFET, which is not on the current Higher course."
+ },
+ {
+  "part": 1,
+  "q": 18,
+  "type": "mcq",
+  "marks": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 1
+   }
+  ]
+ },
+ {
+  "part": 1,
+  "q": 19,
+  "type": "mcq",
+  "marks": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 1,
+    "topic": "OFF.dosimetry",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   }
+  ],
+  "on_course": "no",
+  "course_note": "The whole question is on dosimetry (equivalent dose, radiation weighting factor and absorbed dose), which the current course no longer has."
+ },
+ {
+  "part": 1,
+  "q": 20,
+  "type": "mcq",
+  "marks": 1,
+  "parts": [
+   {
+    "label": "q",
+    "marks": 1,
+    "topic": "OFF.dosimetry",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   }
+  ],
+  "on_course": "no",
+  "course_note": "Equivalent dose rate and half-value thickness of lead (dosimetry/radiation shielding) are not on the current Higher course."
+ },
+ {
+  "part": 1,
+  "q": 21,
+  "type": "written",
+  "marks": 7,
+  "parts": [
+   {
+    "label": "a.i",
+    "marks": 2,
+    "topic": "ODU.motion",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "vectors"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
+   },
+   {
+    "label": "a.ii",
+    "marks": 2,
+    "topic": "ODU.motion",
+    "skills": [],
+    "kind": "formula",
+    "relationships": [
+     "d=vt"
+    ],
+    "depends_on": [
+     "a.i"
+    ],
+    "given": "The resultant displacement of the helicopter is 47 km on a bearing of 156.",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "b.i",
+    "marks": 1,
+    "topic": "ODU.forces",
+    "skills": [],
+    "kind": "formula",
+    "relationships": [
+     "W=mg"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "b.ii",
+    "marks": 2,
+    "topic": "ODU.forces",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [
+     "b.i"
+    ],
+    "given": "The helicopter produces a lift force of 119 kN.",
+    "routine": true,
+    "challenging": true
+   }
+  ],
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "part": 1,
+  "q": 22,
+  "type": "written",
+  "marks": 5,
+  "parts": [
+   {
+    "label": "a.i",
+    "marks": 1,
+    "topic": "ODU.collisions",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
+   },
+   {
+    "label": "a.ii",
+    "marks": 2,
+    "topic": "ODU.collisions",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "momentum-conservation",
+     "p=mv"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "b",
+    "marks": 2,
+    "topic": "ODU.collisions",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [
+     "momentum-conservation",
+     "p=mv"
+    ],
+    "depends_on": [
+     "a.ii"
+    ],
+    "given": "The velocity of vehicle B before the first collision is 0·13 m s⁻¹.",
+    "routine": true,
+    "challenging": true
+   }
+  ],
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "part": 1,
+  "q": 23,
+  "type": "written",
+  "marks": 7,
+  "parts": [
+   {
+    "label": "a.i",
+    "marks": 1,
+    "topic": "ODU.motion",
+    "skills": [],
+    "kind": "formula",
+    "relationships": [
+     "v²=u²+2as"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "a.ii",
+    "marks": 2,
+    "topic": "ODU.collisions",
+    "skills": [],
+    "kind": "formula",
+    "relationships": [
+     "p=mv"
+    ],
+    "depends_on": [
+     "a.i"
+    ],
+    "given": "The gymnast lands on the trampoline with a speed of 6·3 m s⁻¹.",
+    "routine": true,
+    "challenging": true
+   },
+   {
+    "label": "a.iii",
+    "marks": 2,
+    "topic": "ODU.collisions",
+    "skills": [],
+    "kind": "formula",
+    "relationships": [
+     "Ft=mv-mu"
+    ],
+    "depends_on": [
+     "a.ii"
+    ],
+    "given": "The change in momentum of the gymnast is 480 kg m s⁻¹.",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "b",
+    "marks": 2,
+    "topic": "ODU.forces",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
+   }
+  ],
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "part": 1,
+  "q": 24,
+  "type": "written",
+  "marks": 6,
+  "parts": [
+   {
+    "label": "a.i",
+    "marks": 1,
+    "topic": "SKILLS.uncertainty",
+    "skills": [
+     "SKILLS.uncertainty"
+    ],
+    "kind": "experimental",
+    "relationships": [
+     "mean"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "a.ii",
+    "marks": 1,
+    "topic": "SKILLS.uncertainty",
+    "skills": [
+     "SKILLS.uncertainty"
+    ],
+    "kind": "experimental",
+    "relationships": [
+     "random-uncertainty"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "b.i",
+    "marks": 2,
+    "topic": "ELEC.capacitors",
+    "skills": [],
+    "kind": "formula",
+    "relationships": [
+     "C=Q/V"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "b.ii",
+    "marks": 2,
+    "topic": "ELEC.capacitors",
+    "skills": [],
+    "kind": "graph",
+    "relationships": [
+     "V=IR"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
+   }
+  ],
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "part": 1,
+  "q": 25,
+  "type": "written",
+  "marks": 7,
+  "parts": [
+   {
+    "label": "a.i",
+    "marks": 2,
+    "topic": "OFF.wheatstone",
+    "skills": [],
+    "kind": "formula",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "a.ii",
+    "marks": 2,
+    "topic": "ELEC.circuits",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "V2=R2Vs/(R1+R2)"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "b",
+    "marks": 3,
+    "topic": "OFF.opamps",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
+   }
+  ],
+  "on_course": "partial",
+  "course_note": "(a)(i) tests the balanced Wheatstone bridge condition and (b) tests an op-amp in differential mode with saturation; neither is on the current course. (a)(ii) is a potential-divider calculation, which is still on the course."
+ },
+ {
+  "part": 1,
+  "q": 26,
+  "type": "written",
+  "marks": 7,
+  "parts": [
+   {
+    "label": "a.i",
+    "marks": 1,
+    "topic": "ELEC.ac",
+    "skills": [],
+    "kind": "formula",
+    "relationships": [
+     "oscilloscope"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "a.ii",
+    "marks": 2,
+    "topic": "ELEC.ac",
+    "skills": [],
+    "kind": "formula",
+    "relationships": [
+     "oscilloscope",
+     "T=1/f"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "b",
+    "marks": 1,
+    "topic": "OFF.ac_capacitor_frequency",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "c",
+    "marks": 1,
+    "topic": "OFF.ac_capacitor_frequency",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "d",
+    "marks": 2,
+    "topic": "ELEC.ac",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [
+     "Vpeak=√2Vrms"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   }
+  ],
+  "on_course": "partial",
+  "course_note": "Parts (b) and (c) test how the current in resistive and capacitive a.c. circuits varies with frequency, which is no longer on the course."
+ },
+ {
+  "part": 1,
+  "q": 27,
+  "type": "written",
+  "marks": 4,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 2,
+    "topic": "PW.interference",
+    "skills": [],
+    "kind": "formula",
+    "relationships": [
+     "path-difference=mλ"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "b",
+    "marks": 2,
+    "topic": "PW.interference",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": false,
+    "challenging": true
+   }
+  ],
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "part": 1,
+  "q": 28,
+  "type": "written",
+  "marks": 12,
+  "parts": [
+   {
+    "label": "a.i",
+    "marks": 2,
+    "topic": "OFF.density_pressure",
+    "skills": [],
+    "kind": "formula",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "a.ii",
+    "marks": 3,
+    "topic": "OFF.gas_laws",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": false,
+    "challenging": true
+   },
+   {
+    "label": "b.i",
+    "marks": 1,
+    "topic": "PW.refraction",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "b.ii",
+    "marks": 2,
+    "topic": "PW.refraction",
+    "skills": [],
+    "kind": "formula",
+    "relationships": [
+     "n=sinθ1/sinθ2"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "b.iii",
+    "marks": 2,
+    "topic": "PW.refraction",
+    "skills": [],
+    "kind": "formula",
+    "relationships": [
+     "sinθc=1/n"
+    ],
+    "depends_on": [
+     "b.ii"
+    ],
+    "given": "The refractive index of the water for light of wavelength 650 nm is 1·32.",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "b.iv",
+    "marks": 2,
+    "topic": "PW.refraction",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
+   }
+  ],
+  "on_course": "partial",
+  "course_note": "Part (a) is off the current course: (a)(i) pressure from force and area, and (a)(ii) Boyle's law (P1V1 = P2V2). Part (b) on refraction is on the course."
+ },
+ {
+  "part": 1,
+  "q": 29,
+  "type": "written",
+  "marks": 7,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 1,
+    "topic": "PW.inverse_square",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [
+     "I=P/A"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "b",
+    "marks": 2,
+    "topic": "PW.photoelectric",
+    "skills": [],
+    "kind": "formula",
+    "relationships": [
+     "E=hf"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "c",
+    "marks": 1,
+    "topic": "OFF.lasers",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "d",
+    "marks": 3,
+    "topic": "PW.interference",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "v=fλ",
+     "dsinθ=mλ"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   }
+  ],
+  "on_course": "partial",
+  "course_note": "Part (c) tests stimulated emission in a laser, which is no longer on the course; the laser context of (a) is old, but its irradiance answer is still on the course."
+ },
+ {
+  "part": 1,
+  "q": 30,
+  "type": "written",
+  "marks": 8,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 1,
+    "topic": "PW.nuclear",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "b.i",
+    "marks": 1,
+    "topic": "PW.nuclear",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [
+     "nuclear-equation"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "b.ii",
+    "marks": 1,
+    "topic": "PW.nuclear",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [
+     "b.i"
+    ],
+    "given": "In the decay, r = 93 and s = 237.",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "c",
+    "marks": 2,
+    "topic": "OFF.radioactivity_basic",
+    "skills": [],
+    "kind": "formula",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "d",
+    "marks": 3,
+    "topic": "ELEC.emf",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "V=IR",
+     "E=V+Ir",
+     "Rs=R1+R2"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   }
+  ],
+  "on_course": "partial",
+  "course_note": "Part (c) tests radioactive activity (decays per second), which is now National 5 content and no longer on the Higher course."
+ }
+]

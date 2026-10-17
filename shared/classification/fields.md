@@ -37,7 +37,8 @@ sentence a paper prints when those parts are left out, stating each result as th
 from the marking instructions' answer to that part or the value it showed, its unit, numbers written as the paper
 writes them), for example "The magnitude of the change in momentum of the ball during the bounce is 0·51 kg m s⁻¹.";
 for a part asking about an earlier part's working, what that part found and how, as far as this part needs it; empty
-when it depends on none.
+when it depends on none, and when what it needs is the candidate's own graph or drawing, which no sentence can give
+(the paper builder then asks the teacher for it, and Practice keeps that part).
 
 ## On the course
 Whether the question fits the current course specification: `yes`; `partial` when some of its parts test content the

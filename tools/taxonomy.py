@@ -1,11 +1,10 @@
 """The classification vocabulary, parsed from the course's taxonomy.md so the markdown stays the single source of truth."""
 import os, re
 from functools import lru_cache
-from common import COURSE_DIR
+from common import COURSE_DIR, SHARED_DIR, load_json
 
 UNITS = {"ODU": "Our Dynamic Universe", "PW": "Particles and Waves", "ELEC": "Electricity",
          "SKILLS": "Skills", "OFF": "Off-spec (old course)"}
-KINDS = ["recall", "formula", "graph", "calculation", "explanation", "experimental", "open"]
 SERIES = {"current": "Higher (2019-)", "cfe": "Higher CfE (2015-18)", "revised": "Revised Higher (2012-15)",
           "old": "Old Higher (2007-15)"}
 
@@ -32,7 +31,19 @@ def load():
                 formulas[group] = re.findall(r"`([^`]+)`", m.group(2))
             elif line.startswith("`") and group:
                 formulas[group] += re.findall(r"`([^`]+)`", line)
-    return {"units": UNITS, "topics": topics, "kinds": KINDS, "series": SERIES, "formulas": formulas}
+    return {"units": UNITS, "topics": topics, "kinds": kinds()[0], "series": SERIES, "formulas": formulas}
+
+
+def course():
+    """the course's course.json: its id, name, level, subject and family"""
+    return load_json(os.path.join(COURSE_DIR, "course.json"))
+
+
+@lru_cache(maxsize=None)
+def kinds():
+    """the subject family's kinds of task (shared/classification/kinds/<family>.md): (codes, the file's text)"""
+    text = open(os.path.join(SHARED_DIR, "classification", "kinds", course()["family"] + ".md")).read()
+    return re.findall(r"^- `([a-z_]+)`", text, re.M), text.split("\n", 1)[1].strip()
 
 
 def formula_codes():

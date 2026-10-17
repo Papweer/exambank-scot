@@ -1,14 +1,34 @@
-"""The question catalogue: classification merged with relationships and part annotations, identical questions merged.
+"""The question catalogue: every question of the course's papers as its classification file holds it, with the labels
+a question takes from its parts, identical questions merged.
 
-A catalogue entry (from the course's catalogue/<paper>.json) has: paper, part, q, type, marks, unit, topics, kind, difficulty,
-simple, in_spec, spec_notes, summary, parts. load() adds: id, formulas (from the course's formulas/) and the question
-text; merge_identical() adds also_in.
+A question in classification/<paper>.json has: part, q, type, marks, its marked parts (a multiple-choice question, or
+a written one not split into parts, is one part "q"), each with its label, marks and the fields of
+shared/classification/fields.md, and whether the question is on the course (on_course, course_note). A repeat of a
+question kept elsewhere has its facts only. load() adds: paper, id, the question's text and its labels from its parts'
+(labels()); merge_identical() adds also_in.
 """
 import difflib, glob, json, os, re
-from common import (CATALOGUE_DIR, FORMULAS_DIR, PARTS_META_DIR, MIN_YEAR,
-                    year_of, series_of, source_label, question_id, question_entry, load_json)
+from common import CLASSIFICATION_DIR, MIN_YEAR, year_of, series_of, source_label, question_id, question_entry
 
 SERIES_RANK = {"current": 0, "cfe": 1, "revised": 2, "old": 3}   # which copy of a repeated question to keep
+
+
+def labels(e):
+    """a question's labels from its parts' (fields.md): its topics and skills, the content unit and the kind with
+    most marks, every relationship, non-routine if any part is, challenging if any part is ({} when unlabelled)"""
+    parts = [p for p in e["parts"] if "topic" in p]
+    if not parts:
+        return {}
+    units, kinds = {}, {}
+    for p in parts:
+        u = p["topic"].split(".")[0]
+        units[u] = units.get(u, 0) + p["marks"]
+        kinds[p["kind"]] = kinds.get(p["kind"], 0) + p["marks"]
+    content = {u: m for u, m in units.items() if u != "SKILLS"} or units
+    return {"unit": max(content, key=content.get), "kind": max(kinds, key=kinds.get),
+            "topics": list(dict.fromkeys(t for p in parts for t in [p["topic"], *p["skills"]])),
+            "relationships": list(dict.fromkeys(r for p in parts for r in p["relationships"])),
+            "routine": all(p["routine"] for p in parts), "challenging": any(p["challenging"] for p in parts)}
 
 
 def _body(text):
@@ -31,26 +51,17 @@ def _same_text(a, b, threshold=0.95):
 
 
 def load(min_year=MIN_YEAR):
-    """all catalogue entries from papers of min_year onwards, with id / formulas / text attached"""
+    """every question of the papers from min_year on, with its paper, id, text and labels"""
     out = []
-    for path in sorted(glob.glob(os.path.join(CATALOGUE_DIR, "*.json"))):
-        entries = json.load(open(path))
-        if not entries or year_of(entries[0]["paper"]) < min_year:
+    for path in sorted(glob.glob(os.path.join(CLASSIFICATION_DIR, "*_paper.json"))):
+        paper = os.path.basename(path)[:-len(".json")]
+        if year_of(paper) < min_year:
             continue
-        paper = entries[0]["paper"]
-        formulas = {(x["part"], x["q"]): x for x in load_json(os.path.join(FORMULAS_DIR, paper + ".json"), [])}
-        for e in entries:
-            e["id"] = question_id(paper, e["part"], e["q"])
-            e["formulas"] = formulas.get((e["part"], e["q"]), {}).get("formulas", [])
-            e["text"] = question_entry(paper, e["part"], e["q"])["text"]
-            e["marks"] = e.get("marks") or (1 if e["type"] == "mcq" else 0)
+        for e in json.load(open(path)):
+            e.update(paper=paper, id=question_id(paper, e["part"], e["q"]),
+                     text=question_entry(paper, e["part"], e["q"])["text"], **labels(e))
             out.append(e)
     return out
-
-
-def parts_meta(paper):
-    """{'<part>_<q>': {label: {marks, topic, formulas, kind, depends_on, given}}} for one paper"""
-    return load_json(os.path.join(PARTS_META_DIR, paper[:-len("_paper")] + ".json"), {})
 
 
 def merge_identical(entries, mcq_threshold=0.9, written_threshold=0.85):
@@ -76,4 +87,3 @@ def merge_identical(entries, mcq_threshold=0.9, written_threshold=0.85):
             kept.append(e)
             tokens[e["id"]] = t
     return kept, merged_into
-

@@ -1,21 +1,22 @@
 """The classification's model pass: a model reads each question with its marking instructions and gives every judged
-field (docs/classification_plan.md): for each marked part its topic, kind, relationships, the earlier parts it depends
+field (docs/classification_plan.md): for each marked part its topic and skills, kind, relationships, the parts it depends
 on and what is given when they are left out, routine or not, challenging or not; for the question whether it is on
 the course. The definitions it is given: shared/classification/fields.md (every course), the subject family's kinds
 (shared/classification/kinds/<family>.md, the family in the course's course.json) and the course's own vocabulary
 (courses/<course>/taxonomy.md: Topics, Relationships, Routine, Challenging; the relationships as the sheet prints them
 from relationships.json). Paid: run only with the maintainer's go-ahead, reruns included.
 
-  python tools/classify.py run [ids…] [--papers P…] [--effort E] [--dry] [--force] [--wait S]
+  python tools/classify.py run [ids…] [--papers P…] [--all] [--effort E] [--dry] [--force] [--wait S]
                                   one Message Batches request per question (half price), the answers kept (--force:
-                                  asked again where answered); --dry shows the first request and the size of the run,
-                                  calling nothing
+                                  asked again where answered), after one ordinary request that puts the instructions in
+                                  the cache; --dry shows the first request and the size of the run, calling nothing
   python tools/classify.py collect BATCH   the answers of a batch submitted before (when run stopped waiting)
   python tools/classify.py report [--papers P…]   what the newest answers say: each paper's shares, the maintainer's
                                   labels (review.json) and the course reports they disagree with, the free checks
                                   (relationships in the marking instructions, given values in the answers they come
-                                  from), and how they compare with the old classification (catalogue/, parts_meta/)
+                                  from)
   python tools/classify.py compare [BATCH BATCH]   two runs' answers side by side (the last two by default)
+  python tools/classify.py merge   the newest answers and the maintainer's verdicts into classification/<paper>.json
 
 Each question goes as its text with its marking instructions (an image of it as printed as well changed 3 labels in
 162 on the test set, 2026-10-17, for 40% more cost). Answers: courses/<course>/classification/runs.json {"parts":
@@ -25,14 +26,14 @@ instructions it was given). The maintainer's verdicts: courses/<course>/review.j
 (tools/devsite/review/routine.html). A multiple-choice question, or a written one not split into parts, is one part
 labelled "q". The questions are read from the site's dataset (site/data/<course>/q/): run tools/export_site.py first.
 """
-import argparse, hashlib, json, os, re, sys, time, urllib.error, urllib.request
+import argparse, glob, hashlib, json, os, re, sys, time, urllib.error, urllib.request
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from common import COURSE, COURSE_DIR, ROOT, SITE_DIR, series_of, load_json, save_json
+from common import COURSE, COURSE_DIR, CLASSIFICATION_DIR, ROOT, SITE_DIR, series_of, question_id, load_json, save_json
 import taxonomy
 
 MODEL = os.environ.get("CLASSIFY_MODEL", "claude-opus-5-5")
 EFFORT = "high"                                        # (medium hardly reasoned; xhigh was no better, 2026-10-17)
-STORE = os.path.join(COURSE_DIR, "classification", "runs.json")
+STORE = os.path.join(CLASSIFICATION_DIR, "runs.json")
 SHARED = os.path.join(ROOT, "shared", "classification")
 DATA = os.path.join(SITE_DIR, "data", COURSE)
 API = "https://api.anthropic.com/v1/messages"
@@ -59,25 +60,15 @@ STATED = {
 }
 
 
-def course():
-    return load_json(os.path.join(COURSE_DIR, "course.json"))
-
-
 def section(text, heading):
     """a markdown file's section, from its "## <heading>" line to the next "## " ("" when it has none)"""
     m = re.search(r"^## " + re.escape(heading) + r".*?\n(.*?)(?=^## |\Z)", text, re.S | re.M)
     return m.group(1).strip() if m else ""
 
 
-def kinds():
-    """the subject family's kinds: (codes, their file's text)"""
-    text = open(os.path.join(SHARED, "kinds", course()["family"] + ".md")).read()
-    return re.findall(r"^- `([a-z_]+)`", text, re.M), text.split("\n", 1)[1].strip()
-
-
 def vocabulary():
     """the codes a part's answer may use: topics, kinds, relationships"""
-    return sorted(taxonomy.load()["topics"]), kinds()[0], sorted(taxonomy.formula_codes())
+    return sorted(taxonomy.load()["topics"]), taxonomy.kinds()[0], sorted(taxonomy.formula_codes())
 
 
 def schema():
@@ -101,7 +92,7 @@ PART_FIELDS = ["topic", "skills", "kind", "relationships", "depends_on", "given"
 
 
 def system():
-    c, fields = course(), open(os.path.join(SHARED, "fields.md")).read()
+    c, fields = taxonomy.course(), open(os.path.join(SHARED, "fields.md")).read()
     vocab = open(os.path.join(COURSE_DIR, "taxonomy.md")).read()
     shown = load_json(os.path.join(COURSE_DIR, "relationships.json"), {})
     printed_as = "\n".join(f"- `{k}`: " + (f"${v['tex']}$" if "tex" in v else v.get("text", ""))
@@ -120,7 +111,7 @@ THE FIELDS (every course of the bank)
 
 KINDS OF TASK ({c["family"]})
 
-{kinds()[1]}
+{taxonomy.kinds()[1]}
 
 THIS COURSE: {name}
 
@@ -359,6 +350,10 @@ def run(args):
         if reqs:
             print("\n----- system -----\n" + system() + "\n\n----- first question -----\n" + reqs[0]["params"]["messages"][0]["content"])
         return
+    # One request first, at the standard price, writes the instructions to the cache: a batch's requests run side by
+    # side, and without it most of them wrote the instructions again (2026-10-17: $4.40 of a $5.37 test).
+    warm = _http(API, {**reqs[0]["params"], "max_tokens": 2000})
+    print(f"cache warmed: {warm['usage']}")
     batch = _http(API + "/batches", {"requests": reqs})
     st = store()
     st["runs"].append({"batch": batch["id"], "when": time.strftime("%Y-%m-%d %H:%M"), "model": MODEL, "effort": args.effort,
@@ -422,7 +417,46 @@ def cost(usage):
             + usage.get("cache_read_input_tokens", 0) * 0.1 + usage.get("output_tokens", 0) * 10) / 1e6
 
 
-# ---------- the free checks, and the old classification ----------
+# ---------- the classification files ----------
+
+LABELS =["topic", "skills", "kind", "relationships", "depends_on", "given", "routine", "challenging"]
+
+
+def merge(args):
+    """the newest answers, and the maintainer's labels in review.json over them, into classification/<paper>.json: a
+    question's type and marks and its parts' labels and marks stay as the file has them, and so does every field a
+    question or a part lists in its "fixed" (a maintainer's edit); a repeat of a question kept elsewhere takes none"""
+    answers = store()["parts"]
+    review = load_json(os.path.join(COURSE_DIR, "review.json"), {})
+    verdicts = {f: {k: v["status"] == f for k, v in review.get(f, {}).items()} for f in ("routine", "challenging")}
+    kept = {e["id"] for e in json.load(open(os.path.join(DATA, "index.json")))}
+    labelled, missing = 0, []
+    for path in sorted(glob.glob(os.path.join(CLASSIFICATION_DIR, "*_paper.json"))):
+        paper = os.path.basename(path)[:-len(".json")]
+        entries = json.load(open(path))
+        for e in entries:
+            qid = question_id(paper, e["part"], e["q"])
+            if qid not in kept:
+                continue
+            if qid in answers:
+                e.update({k: v for k, v in answers[qid].items() if k not in e.get("fixed", [])})
+            for p in e["parts"]:
+                key = f"{qid}:{p['label']}"
+                if key in answers:
+                    p.update({f: answers[key][f] for f in LABELS if f not in p.get("fixed", [])})
+                for f, v in verdicts.items():
+                    if key in v:
+                        p[f] = v[key]
+            if qid in answers and all(f"{qid}:{p['label']}" in answers for p in e["parts"]):
+                labelled += 1
+            else:
+                missing.append(qid)
+        save_json(path, entries)
+    print(f"{labelled} questions labelled; {len(missing)} kept questions without every answer"
+          f"{': ' + ' '.join(missing[:10]) if missing else ''}")
+
+
+# ---------- the free checks ----------
 
 GREEK = {"alpha": "α", "beta": "β", "gamma": "γ", "Delta": "Δ", "delta": "δ", "epsilon": "ε", "theta": "θ",
          "lambda": "λ", "mu": "μ", "pi": "π", "rho": "ρ", "sigma": "σ", "phi": "φ", "omega": "ω", "Omega": "Ω"}
@@ -435,7 +469,7 @@ def _plain(text):
     text = text.replace("\\dfrac", "\\frac").replace("\\left", "").replace("\\right", "").replace("′", "'")
     text = text.replace("\\times", "×").replace("−", "-").replace("\\\\", "").replace("&", "")
     text = re.sub(r"\\(?:mathit|mathrm|text|textit)\{([^{}]*)\}", r"\1", text)
-    text = re.sub(r"\{\\cdot\}|[·∙]|\\cdot", ".", text)
+    text = re.sub(r"\{\\cdot\}|[·∙⋅]|\\cdot", ".", text)
     return re.sub(r"[{}\s]|\\(?= )", "", text)
 
 
@@ -463,33 +497,15 @@ def marking(q, label):
     return _plain("".join(out))
 
 
-def old_classification(index):
-    """the classification made before this pass (catalogue/, parts_meta/, formulas/), as answers are kept:
-    {"<id>:<label>": {topic, kind, relationships, depends_on, given}, "<id>": {on_course, unit}}"""
-    import catalogue
-    out = {}
-    for e in catalogue.load():
-        if e["id"] not in index:
-            continue
-        out[e["id"]] = {"on_course": e.get("in_spec"), "unit": e.get("unit")}
-        meta = catalogue.parts_meta(e["paper"]).get(f"{e['part']}_{e['q']}", {})
-        for label, _ in units(index[e["id"]]):
-            m = meta.get(label) if label != "q" else None
-            out[f"{e['id']}:{label}"] = {"topic": m.get("topic") if m else (e.get("topics") or [None])[0],
-                                         "topics": [m.get("topic")] if m else e.get("topics") or [],
-                                         "kind": (m or e).get("kind"), "relationships": (m or e).get("formulas") or [],
-                                         "depends_on": (m or {}).get("depends_on") or [], "given": (m or {}).get("given") or ""}
-    return out
+def _numbers(text):
+    """the numbers in a plain string, each as a float's text (4·0 and 4 alike); the sign of a power (10⁻⁴) dropped"""
+    return {str(float(n)) for n in re.findall(r"\d+(?:\.\d+)?", text)}
 
 
-def unit_of(e, answers):
-    """a question's unit from its parts' topics: the content unit with most marks (SKILLS when it has none)"""
-    marks = {}
-    for label, m in units(e):
-        topic = (answers.get(f"{e['id']}:{label}") or {}).get("topic") or ""
-        marks[topic.split(".")[0]] = marks.get(topic.split(".")[0], 0) + (m or 1)
-    content = {u: m for u, m in marks.items() if u not in ("SKILLS", "")}
-    return max(content or marks or {"": 0}, key=lambda u: (content or marks)[u])
+def given_in(given, sources):
+    """a given carries a value from the answers it comes from: one of its numbers is in them (a given with no
+    number, a conclusion or a graph, cannot be checked so)"""
+    return bool(_numbers(_plain(given)) & _numbers(sources))
 
 
 def checks(answers, index, label=""):
@@ -520,32 +536,10 @@ def checks(answers, index, label=""):
                 backwards += d in order[:i]
             if a["given"] and a["depends_on"]:
                 given += 1
-                values = re.findall(r"\d+(?:\.\d+)?", _plain(a["given"]))
-                sources = "".join(marking(q, d) for d in a["depends_on"])
-                given_found += bool(values) and values[0] in sources
+                given_found += given_in(a["given"], "".join(marking(q, d) for d in a["depends_on"]))
     print(f"  {label}: relationships tagged and written in the marking instructions {found}/{tagged}, written there but "
           f"not tagged {untagged}; depends_on on an earlier part {backwards}/{depends}; given's value in the answer it "
           f"comes from {given_found}/{given}")
-
-
-def against_old(new, old, index):
-    """the newest answers beside the old classification, field by field"""
-    keys = [k for k in new if ":" in k and k in old and "topic" in new[k]]
-    same = lambda f: sum(1 for k in keys if new[k][f] == old[k][f])
-    rel = sum(1 for k in keys if set(new[k]["relationships"]) == set(old[k]["relationships"]))
-    dep = sum(1 for k in keys if sorted(new[k]["depends_on"]) == sorted(old[k]["depends_on"]))
-    giv = sum(1 for k in keys if bool(new[k]["given"]) == bool(old[k]["given"]))
-    in_topics = sum(1 for k in keys if new[k]["topic"] in old[k]["topics"])
-    covered = sum(1 for k in keys if old[k]["topic"] in {new[k]["topic"], *new[k].get("skills", [])})
-    qs = [qid for qid in new if ":" not in qid and qid in old and "on_course" in new[qid]]
-    on = sum(1 for qid in qs if new[qid]["on_course"] == old[qid]["on_course"])
-    un = sum(1 for qid in qs if unit_of(index[qid], new) == old[qid]["unit"])
-    print(f"\nagainst the old classification ({len(keys)} parts, {len(qs)} questions): topic {same('topic')}/{len(keys)} "
-          f"(within the old question's topics {in_topics}; the old topic among the new topic and skills {covered}), "
-          f"kind {same('kind')}/{len(keys)}, relationships {rel}/{len(keys)}, depends_on {dep}/{len(keys)}, "
-          f"a given or not {giv}/{len(keys)}; on the course {on}/{len(qs)}, unit {un}/{len(qs)}")
-    checks(new, index, "new")
-    checks({k: old[k] for k in keys}, index, "old")
 
 
 # ---------- what the answers say ----------
@@ -595,10 +589,8 @@ def report(args):
                 results = ", ".join(r["band"] + " " + str(r["year"]) for r in found[k])
                 print(f"  {k}: reports {results}; answer {'challenging' if a['challenging'] else 'not'}"
                       f"{'' if a['challenging_sure'] else ' (unsure)'}: {a['challenging_why']}")
-    by_id = {e["id"]: e for e in index}
-    full = {k: v for k, v in st.items() if "topic" in v or "on_course" in v}
-    if full:
-        against_old(full, old_classification(by_id), by_id)
+    print()
+    checks({k: v for k, v in st.items() if "topic" in v}, {e["id"]: e for e in index}, "free checks")
 
 
 
@@ -644,7 +636,7 @@ def compare(args):
         print(f"  {name(r)}: non-routine marks {sh}; your labels {sum(1 for k in yours if (mine[k]['status'] == 'routine') == ans[k]['routine'])}"
               f"/{len(yours)}; reports' statements {sum(1 for k in said if ans[k]['routine'] == STATED[k])}/{len(said)}; "
               f"challenging as the reports {sum(1 for k in rep_ if under(found[k]) == ans[k]['challenging'])}/{len(rep_)}; "
-              f"unsure {sum(1 for v in ans.values() if not v['sure'])}; ~${cost(r.get('usage', {})):.2f} "
+              f"unsure {sum(1 for k, v in ans.items() if ':' in k and not v['sure'])}; ~${cost(r.get('usage', {})):.2f} "
               f"(output {r.get('usage', {}).get('output_tokens', 0)} tokens)")
     print()
     mark = lambda v: ("routine" if v["routine"] else "NON-ROUTINE") + ("" if v["sure"] else " (unsure)")
@@ -679,6 +671,7 @@ def main():
     p.add_argument("--papers", nargs="*")
     m = sub.add_parser("compare")
     m.add_argument("batches", nargs="*")
+    sub.add_parser("merge")
     args = ap.parse_args()
     if args.cmd == "run":
         run(args)
@@ -686,6 +679,8 @@ def main():
         collect(args.batch, args.wait)
     elif args.cmd == "compare":
         compare(args)
+    elif args.cmd == "merge":
+        merge(args)
     else:
         report(args)
 

@@ -35,7 +35,7 @@ Reviewed on 2026-10-12 against the real PDFs (about 30 probes); the facts below 
   never a "(continued)" header; every written question has an entry, 27 with no parts (`parts: []`, `ms: {}`); marking
   rows split over pages are rare (33 of 1,097) and their continuation regions are blank strips; 15 split sub-part
   rows have no label box.
-- The classification (`catalogue/`, `formulas/`, `parts_meta/`), for each question's metadata and parts.
+- The classification (`classification/<paper>.json`), for each question's marks and parts.
 - `sqa-font` and its metrics: `site/fonts/sqa-font-*.ttf` and `sqa-font-metrics.json`, which `tools/sqa_font.py` will
   also write (per style the units per em, ascent, descent, every character's advance and the kerning pairs).
   `sqa_font.py` also gains the papers' Symbol glyphs for the non-ASCII symbols the papers take from the Symbol font

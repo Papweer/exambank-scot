@@ -4,11 +4,12 @@ Problems found and left for later, so they are not forgotten. Remove an entry wh
 
 ## Classification data (courses/higher-physics/)
 
-- **43 split sub-part annotations were never reviewed.** The (A)-(D) split generator (removed with the conversion)
-  wrote annotations flagged `"review": "split"`, still in 15 papers (`grep '"review": "split"' parts_meta/*.json`).
-  The one checked so far (modern 2015 P2 Q1) had lost the dependencies its unsplit parts carried and had the wrong
-  kind and relationships for one part (fixed 2026-10-12). Each needs checking against its paper and scheme: marks,
-  topic, kind, relationships, `depends_on` and `given`.
+- **The marks of 43 split sub-parts were never checked.** The (A)-(D) split generator (removed with the conversion)
+  gave 43 sub-parts in 15 papers their marks, flagged `"review": "split"` in the old `parts_meta/` (`git show
+  ad49f77a:courses/higher-physics/parts_meta/<paper>.json`); `classification/<paper>.json` carries those marks on.
+  Their labels are the model pass's, made from each sub-part's marking instructions (2026-10-17). Each sub-part's
+  marks need checking against its scheme (the converter does not read the printed marks: its marks slots are filled
+  from the classification).
 
 ## Converter
 

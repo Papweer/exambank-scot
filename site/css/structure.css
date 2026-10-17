@@ -138,9 +138,8 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
 .tag .icon { --icon: 13px; }
 .tag.unit { color: var(--text); }
 .tag .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--unit); flex: none; }
-.sample-badge { padding: 0 5px; border: 1px dashed var(--surface0); border-radius: 5px; color: var(--overlay1); font-size: .9em; font-weight: 500; }   /* (sample data: sample.js) */
 .tag.mono { font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; font-size: .82em; }
-.tag.grade[data-g="a"] { color: var(--text); font-weight: 600; }
+.tag.demand[data-g="non"] { color: var(--text); font-weight: 600; }
 
 /* ---------- panels: tinted ---------- */
 .panel { min-width: 0; background: var(--mantle); border-radius: var(--r-panel); }
