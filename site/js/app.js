@@ -235,8 +235,15 @@ function drawScheme(q) {
 }
 const answerKey = e => html(`<div class="answer-key"><span>Answer</span><b>${esc(e.answer)}</b></div>`);
 
-// a white sheet holding drawn content at a zoom: `pref` px per pt, fitted down to its container's width
-function sheet({ el, w }, { pad = 22, pref = null, cls = "" } = {}) {
+// Drawn content (in pt, 1 px = 1 pt) shown at z px per pt: scaled by a transform, its margins giving it the scaled size
+// in the page (w, h: its size unscaled). Never CSS zoom: WebKit (Safari, and every browser on an iPad) draws no zoomed
+// text below its minimum font size, 9 px, so a question drawn small had text too large for its lines.
+function scaleBox(el, z, w = el.offsetWidth, h = el.offsetHeight) {
+  Object.assign(el.style, { transformOrigin: "0 0", transform: `scale(${z})`, marginRight: `${w * (z - 1)}px`, marginBottom: `${h * (z - 1)}px` });
+  el._z = z;
+}
+// a white sheet holding drawn content at a scale: `pref` px per pt, fitted down to its container's width
+function sheet({ el, w, h = null }, { pad = 22, pref = null, cls = "" } = {}) {
   const outer = document.createElement("div");
   outer.className = `sheet ${cls}`;
   const inner = document.createElement("div");
@@ -244,18 +251,21 @@ function sheet({ el, w }, { pad = 22, pref = null, cls = "" } = {}) {
   Object.assign(inner.style, { padding: `${pad}px`, width: `${w + 2 * pad}px` });
   inner.appendChild(el);
   outer.appendChild(inner);
-  outer._fit = { w: w + 2 * pad, pref };
+  outer._fit = { w: w + 2 * pad, h: h == null ? null : h + 2 * pad, pref };   // (h: measured when first fitted if not known)
   return outer;
 }
 function fit(root = document) {
+  const todo = [];                                         // (every size read, then every sheet scaled: no layout between)
   for (const s of $$(".sheet", root)) {
     const f = s._fit;
     if (!f || !s.parentElement) continue;
     const cs = getComputedStyle(s.parentElement);
     const avail = s.parentElement.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
     if (avail <= 0) continue;
-    s.firstChild.style.zoom = Math.max(0.2, Math.min(f.pref ?? state.zoom * PRINT, avail / f.w));
+    f.h ??= s.firstChild.offsetHeight;
+    todo.push([s, Math.max(0.2, Math.min(f.pref ?? state.zoom * PRINT, avail / f.w))]);
   }
+  for (const [s, z] of todo) scaleBox(s.firstChild, z, s._fit.w, s._fit.h);
 }
 // thumbnails drawn when they come into view (their paper loaded first), kept for the next render; a box fits its
 // question to its width (the top shows), or whole (data-whole: the question scaled to fit the box)
@@ -272,7 +282,6 @@ const thumbObserver = new IntersectionObserver(entries => {
       if (!s || s.isConnected) {
         const d = drawQuestion(C.q[id], { marks: false });
         s = sheet(d, { pad: 16, pref: 99, cls: "thumb-sheet" });
-        s._h = d.h + 32;
         thumbs.set(key, s);
       }
       box.appendChild(s);
@@ -286,11 +295,11 @@ function fitThumb(box) {
   if (!box.dataset.whole) return fit(box);
   const cs = getComputedStyle(box);
   const w = box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), h = box.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
-  s.firstChild.style.zoom = Math.max(0.1, Math.min(w / s._fit.w, h / s._h));
+  scaleBox(s.firstChild, Math.max(0.1, Math.min(w / s._fit.w, h / s._fit.h)), s._fit.w, s._fit.h);
 }
 const observeThumbs = root => { for (const box of $$("[data-thumb]", root)) thumbObserver.observe(box); };
 
-const resizeObs = new ResizeObserver(([en]) => {           // (refit on a width change only: a zoom changes the height)
+const resizeObs = new ResizeObserver(([en]) => {           // (refit on a width change only: a new scale changes the height)
   if (Math.abs(en.contentRect.width - resizeObs.width) > 1) { resizeObs.width = en.contentRect.width; fit($("#main")); }
 });
 const modeObs = new ResizeObserver(([en]) => {

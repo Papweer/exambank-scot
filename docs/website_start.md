@@ -16,11 +16,13 @@ the converted dataset. This is where to find what that work needs.
   converter's output as extracted: no maintainer fixes yet; what is still wrong is in `docs/known_issues.md`.
 - **The rendering core** draws it, in `site/js/core/`: `fontmetrics.js`, `layout.js` (the layout model: lines are
   data, the browser never wraps; its Python twin must agree, `node tests/layout.test.mjs`), `maths.js` (formulas from
-  a question's `maths` cache: no MathJax in the browser), `piece.js` (a piece's objects at print scale, in pt; from
+  a question's `maths` cache: no MathJax in the browser), `piece.js` (a piece's objects at print scale, in pt, from
   its left edge `x0` when something is printed left of the number edge), `scheme.js` (a question's marking rows as one
   SQA table). Every question is set in `sqa-font` (`site/fonts/sqa-font-*`, its metrics in
-  `sqa-font-metrics.json`). `tools/devsite/review/questions.html` (served by `tools/serve.py`, port 8770) shows how
-  questions are loaded and drawn.
+  `sqa-font-metrics.json`). Drawn questions and pages are scaled by a transform (`scaleBox` in `site/js/app.js`), never
+  CSS zoom: WebKit (Safari, every browser on an iPad) draws no zoomed text below 9 px, so small questions overlapped.
+  `tools/devsite/review/questions.html` (served by `tools/serve.py`, port 8770) shows how questions are loaded and
+  drawn.
 - **The website** (`site/`; the design rounds' pages, consolidated 2026-10-16 and made the site 2026-10-17; how each
   page works: `docs/website_design.md`). `.venv/bin/python site/build.py` writes `site/build/` (not committed):
   `index.html` (the scripts from `site/js/` and stylesheets from `site/css/`, the rendering core, `sqa-font`, the list

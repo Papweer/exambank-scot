@@ -1,5 +1,5 @@
 /* The paper builder (builder.js) and its pages (booklet.js). Its classes start bd- (never the renderer's names). The
-   pages are drawn in pt (1 px = 1 pt) and zoomed as a whole (bdFit); the tools over them are at the screen's size. */
+   pages are drawn in pt (1 px = 1 pt) and scaled as a whole (bdFit); the tools over them are at the screen's size. */
 .bd { --bd-side: 250px; --bd-lay: 290px; }
 .bd-panel .panel-title .count { font-weight: 500; }
 

@@ -233,7 +233,7 @@ function cvSize() {
   if (!box) return;
   const n = cvBooks().length, cs = getComputedStyle(box), padX = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight), padY = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
   const z = Math.max(.25, Math.min((box.clientWidth - padX - (n - 1) * 18) / (n * PAGE.w), (box.clientHeight - padY) / PAGE.h));
-  for (const p of $$(".cv-ppage", box)) { p.style.zoom = z; p.style.setProperty("--cv-unz", (1 / z).toFixed(3)); }   // (--cv-unz: the editor's marks on a cover at screen size)
+  for (const p of $$(".cv-ppage", box)) { scaleBox(p, z, PAGE.w, PAGE.h); p.style.setProperty("--cv-unz", (1 / z).toFixed(3)); }   // (--cv-unz: the editor's marks on a cover at screen size)
 }
 let cvSizer = null;                                        // (watches the covers' space while the window is open)
 function cvClose() {                                       // (the teacher's own paragraphs left empty go)
@@ -265,7 +265,7 @@ function cvTurn(key, on) {                                 // (a detail on or of
 // pointer and the rest slide to where they would be if it were let go, on the cover and in the list at once; letting
 // go keeps it there, Escape puts it back ----------
 let cvDragging = null;
-const cvZoomOf = el => parseFloat(el.closest(".cv-ppage")?.style.zoom) || 1;      // (the covers in the window are zoomed)
+const cvZoomOf = el => el.closest(".cv-ppage")?._z || 1;   // (the covers in the window are scaled)
 const cvItems = zone => [...zone.children].filter(el => el.dataset.drag != null);
 const cvZones = name => $$(`.cv-win [data-zone="${name}"]`);                       // (an order's places: the list's and a cover's)
 const cvOrderOf = name => name === "fields" ? cvFieldOrder() : cvPartOrder(name.split(":")[1]);

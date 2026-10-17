@@ -77,7 +77,7 @@ function bdFit() {
   const natural = BD.view === "spread" ? 2 * PAGE.w + 18 : PAGE.w, cs = getComputedStyle(scroll);
   const room = scroll.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
   BD.z = BD.zoom == null ? Math.max(0.2, Math.min(PRINT, (room - 8) / natural)) : BD.zoom * PRINT;
-  for (const s of $$(".bd-sheets")) s.style.zoom = BD.z;
+  for (const [s, w, h] of $$(".bd-sheets").map(s => [s, s.offsetWidth, s.offsetHeight])) scaleBox(s, BD.z, w, h);
   for (const v of $$(".bd-zoomval")) v.textContent = `${Math.round(BD.z / PRINT * 100)}%`;
   bdPlaceTools();
 }
@@ -173,7 +173,7 @@ function bdRowPreview(row) {
     box.dataset.id = key;
     box.innerHTML = "";
     let s = bdPreviews.get(key);
-    if (!s) { s = sheet(drawQuestion(C.q[id], { marks: false }), { pad: 14 }); s.firstChild.style.zoom = 0.6; bdPreviews.set(key, s); }
+    if (!s) { s = sheet(drawQuestion(C.q[id], { marks: false }), { pad: 14 }); scaleBox(s.firstChild, 0.6, s._fit.w, s._fit.h); bdPreviews.set(key, s); }
     box.appendChild(s);
   }
   const r = row.getBoundingClientRect(), side = row.closest(".bd-side").getBoundingClientRect();
