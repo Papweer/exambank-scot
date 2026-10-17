@@ -779,10 +779,10 @@ take them, and Browse shows them (in place of the bank's) with its "Your own que
 - A table (decided in round 4, `docs/editor_design.md`): picked, it shows its lines, the drawn ones and, dashed and
   faint, where it could draw one; a tap or click on a line draws it or takes it away, a drag resizes the columns or
   rows either side. Bars run over its columns and beside its rows: a bar picks its column or row, and a click anywhere
-  on it then opens its menu (insert either side, the same sizes, delete); a column's bar dragged moves the column (a
+  on it then opens its menu (insert either side, the same sizes, delete); a bar dragged moves its column or row (a
   copy of it with the pointer, a line where it goes; what its cells hold and the lines across it go with it, the outer
-  edges stay; not one a merged cell runs across). Strips with a plus along its right side and its bottom add a column
-  or a row at the end. A grip at the corner moves the table. Clicked again, it picks the cell under the pointer (a drag or Shift-click: several); a click on the picked cell types in it; Tab goes through
+  edges stay; not one a merged cell runs across; in a "which row" table the letters stay and the answer goes with its
+  row). Strips with a plus along its right side and its bottom add a column or a row at the end. A grip at the corner moves the table. Clicked again, it picks the cell under the pointer (a drag or Shift-click: several); a click on the picked cell types in it; Tab goes through
   the cells (never adding a row), Esc back to the cell, then the table; Delete empties the picked cells. The panel:
   sizes in pt, the lines of the picked cells (all, outside, inside, none), merge and split, the same widths; the
   right-click (or long-press) menu: insert, delete, merge, split. A new table: three by three, every line drawn.

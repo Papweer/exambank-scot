@@ -2,7 +2,7 @@
 // A table picked shows its lines: the drawn ones and, dashed and faint, the ones it does not draw; a tap or click on a
 // line draws it or takes it away, a drag on it moves it (a column or row resized). Bars run over its columns and
 // beside its rows: a bar picks its column or row, and a tap anywhere on it then opens its menu (insert, the same
-// sizes, delete); a column's bar dragged moves the column. Strips with a plus along its right side and its bottom add
+// sizes, delete); a bar dragged moves its column or row. Strips with a plus along its right side and its bottom add
 // a column or a row at the end; a grip at the corner moves the table. A click again on the picked table picks the cell
 // under it (a drag, or Shift, several), a click on the picked cell types in it; Tab goes to the next cell, Esc back to
 // the cell, then the table. Merge, split, the lines of the picked cells (all, outside, inside, none) and the sizes are
@@ -77,31 +77,53 @@ function tbDelete(t, axis, k) {                             // a row or column t
   tbSetGrids(t, g);
   return true;
 }
-// A column moved to a boundary (to: 0 … the count; before the column there). What its cells hold and the lines across
-// it go with it; the outer edges stay, and a line between two columns side by side before stays theirs. Between two
-// that the move puts side by side, a line is drawn where either had one on that side, or (both sides were the table's
-// edges) where the row has a line between columns. (Nothing merged runs across it, nor across the boundary: tbMovable.)
-function tbMoveCol(t, from, to) {
-  const C = t.cols.length, order = [...t.cols.keys()];      // (order[new] = old)
+// A column ("c") or row ("r") moved to a boundary (to: 0 … the count; before the one there); returns where each went
+// (where[old] = new). What its cells hold and the lines across it go with it; the outer edges stay, and a line between
+// two side by side before stays theirs. Between two that the move puts side by side, a line is drawn where either had
+// one on that side, or (both sides were the table's edges) where the others have one there. (Nothing merged runs
+// across it, nor across the boundary: tbMovable.)
+function tbMove(t, axis, from, to) {
+  const key = axis === "c" ? "cols" : "rows", N = t[key].length, order = [...t[key].keys()];   // (order[new] = old)
   order.splice(from, 1);
   order.splice(to > from ? to - 1 : to, 0, from);
   const where = [];
   order.forEach((old, i) => { where[old] = i; });
-  const g = tbGrids(t), V = g.V;
-  t.cols = order.map(o => t.cols[o]);
-  g.H = g.H.map(line => order.map(o => line[o]));
-  g.V = V.map((line, e) => {
-    if (e === 0 || e === C) return line;
+  const g = tbGrids(t), [along, across] = axis === "c" ? ["V", "H"] : ["H", "V"], L = g[along];   // (the lines between them; across them)
+  t[key] = order.map(o => t[key][o]);
+  g[across] = g[across].map(line => order.map(o => line[o]));
+  g[along] = L.map((line, e) => {
+    if (e === 0 || e === N) return line;
     const a = order[e - 1], b = order[e];
-    if (b === a + 1) return V[a + 1];
-    const sides = [a + 1 < C && V[a + 1], b > 0 && V[b]].filter(Boolean);
-    return line.map((_, r) => sides.length ? sides.some(s => s[r]) : V.some((l, k) => k > 0 && k < C && l[r]));
+    if (b === a + 1) return L[a + 1];
+    const sides = [a + 1 < N && L[a + 1], b > 0 && L[b]].filter(Boolean);
+    return line.map((_, j) => sides.length ? sides.some(s => s[j]) : L.some((l, k) => k > 0 && k < N && l[j]));
   });
-  for (const cell of t.cells) cell.c = where[cell.c];
+  for (const cell of t.cells) cell[axis] = where[cell[axis]];
   tbSetGrids(t, g);
+  return where;
 }
-const tbAcross = (t, e) => t.cells.some(c => c.c < e && tbEnd(c, "c") >= e);   // (a merged cell runs across boundary e)
-const tbMovable = (t, k) => t.cols.length > 1 && !tbAcross(t, k) && !tbAcross(t, k + 1);
+const tbAcross = (t, axis, e) => t.cells.some(c => c[axis] < e && tbEnd(c, axis) >= e);   // (a merged cell runs across boundary e)
+const tbMovable = (t, axis, k) => t[axis === "c" ? "cols" : "rows"].length > 1 && !tbAcross(t, axis, k) && !tbAcross(t, axis, k + 1);
+// A row of a "which row" table moved: the letters stay where they are (in their cells, or beside the table, each by its
+// row as before) and the right answer goes with its row, as when options swap what they hold. (list: the table's level)
+function tbMoveRow(q, list, t, from, to) {
+  if (!t.rowkeys) return tbMove(t, "r", from, to);
+  const y0 = tbOffsets(t.rows), h0 = [...t.rows], kept = [], ans = t.rowkeys.indexOf(q.answer);
+  for (const cell of t.cells) for (const o of [...(cell.children || [])]) if (o.t === "slot" && o.k === "key") { kept.push({ o, r: cell.r, c: cell.c }); cell.children.splice(cell.children.indexOf(o), 1); }
+  const where = tbMove(t, "r", from, to), y1 = tbOffsets(t.rows), mid = (y, h, r) => y[r] + h[r] / 2;
+  for (const { o, r, c } of kept) {                         // (back in the cell now there, as far down it as before)
+    let cell = t.cells.find(x => x.r <= r && tbEnd(x, "r") >= r && x.c <= c && tbEnd(x, "c") >= c);
+    if (!cell) t.cells.push(cell = { r, c, children: [] });
+    o.y = Math.round((o.y + (t.rows[r] - h0[r]) / 2) * 100) / 100;
+    (cell.children ||= []).push(o);
+  }
+  for (const o of list) {                                   // (beside the table: by the same row)
+    const r = o.t === "slot" && o.k === "key" ? t.rowkeys.indexOf(o.key) : -1;
+    if (r >= 0) o.y = Math.round((o.y + mid(y1, t.rows, r) - mid(y0, h0, r)) * 100) / 100;
+  }
+  if (ans >= 0 && t.rowkeys[where[ans]]) q.answer = t.rowkeys[where[ans]];
+  return where;
+}
 function tbMerge(t, sel) {                                  // the cells of a range made one (what they hold kept where it is)
   const { r0, c0, r1, c1 } = tbSpan(t, sel), cx = tbOffsets(t.cols), cy = tbOffsets(t.rows), kids = [];
   t.cells = t.cells.filter(cell => {
@@ -193,7 +215,7 @@ function tbOverlay(sf) {                                    // (edOverlay, after
   // (bars along its top and left: a tap picks the column or the row, and on it picked, opens its menu)
   const whole = (a, k) => sel && (a === "c" ? sel.c0 === k && sel.c1 === k && sel.r0 === 0 && sel.r1 === G.t.rows.length - 1 : sel.r0 === k && sel.r1 === k && sel.c0 === 0 && sel.c1 === G.t.cols.length - 1);
   G.t.cols.forEach((_, c) => parts.push(`<div class="ed-tbbar col${whole("c", c) ? " on" : ""}" data-bar="c" data-k="${c}" style="left:${G.cx[c]}px;top:${G.cy[0] - 26}px;width:${G.cx[c + 1] - G.cx[c]}px" title="${whole("c", c) ? "The column's menu" : "Pick this column"} (drag to move it)">${whole("c", c) ? `<span class="ed-tbmore">${icon("more")}</span>` : ""}</div>`));
-  G.t.rows.forEach((_, r) => parts.push(`<div class="ed-tbbar row${whole("r", r) ? " on" : ""}" data-bar="r" data-k="${r}" style="left:${G.cx[0] - 26}px;top:${G.cy[r]}px;height:${G.cy[r + 1] - G.cy[r]}px" title="${whole("r", r) ? "The row's menu" : "Pick this row"}">${whole("r", r) ? `<span class="ed-tbmore">${icon("more")}</span>` : ""}</div>`));
+  G.t.rows.forEach((_, r) => parts.push(`<div class="ed-tbbar row${whole("r", r) ? " on" : ""}" data-bar="r" data-k="${r}" style="left:${G.cx[0] - 26}px;top:${G.cy[r]}px;height:${G.cy[r + 1] - G.cy[r]}px" title="${whole("r", r) ? "The row's menu" : "Pick this row"} (drag to move it)">${whole("r", r) ? `<span class="ed-tbmore">${icon("more")}</span>` : ""}</div>`));
   parts.push(`<div class="ed-tbcorner" style="left:${G.cx[0] - 26}px;top:${G.cy[0] - 26}px" title="Drag to move the table"></div>`);
   const right = G.cx[G.cx.length - 1], bottom = G.cy[G.cy.length - 1];   // (along its right side and its bottom: a column or a row added at the end)
   parts.push(`<button class="ed-tbadd col" data-tb="addcol" style="left:${right + 6}px;top:${G.cy[0]}px;height:${bottom - G.cy[0]}px" title="Add a column" aria-label="Add a column">${icon("plus")}</button>`,
@@ -234,7 +256,7 @@ function tbPointerMove(ev) {
   if (!p.moved) {
     p.moved = true;
     if (p.tb === "line") { edBegin(); const t = edFind(edObjects(p.ref.fk, ED.q), p.ref.id); p.s0 = [...(p.axis === "v" ? t.cols : t.rows)]; p.pos0 = p.axis === "v" ? t.x : t.y; }
-    if (p.tb === "bar" && p.axis === "c") tbMoveStart(p);
+    if (p.tb === "bar") tbMoveStart(p);
   }
   if (p.mv) return tbMoveDraw(p, ev);
   if (p.tb === "line") {                                    // (a line dragged: its column's width, or its row's height)
@@ -254,15 +276,18 @@ function tbPointerUp(ev, p = edPress) {
     if (p.moved) return edCommit();
     return edChange(q => tbToggle(edFind(edObjects(p.ref.fk, q), p.ref.id), p.axis, p.e, p.k));   // (a tap: the line drawn, or taken away)
   }
-  if (p.mv) {                                               // (a column dragged: moved where the line showed)
+  if (p.mv) {                                               // (a column or row dragged: moved where the line showed)
     const { to } = p.mv, k = p.k;
     if (to == null || to === k || to === k + 1) return edOverlay();
-    edChange(q => tbMoveCol(edFind(edObjects(p.ref.fk, q), p.ref.id), k, to));
-    const n = to > k ? to - 1 : to, t = edObj(p.ref), col = { r0: 0, r1: t.rows.length - 1, c0: n, c1: n };
-    return tbPickRange(p.ref, col, col);
+    edChange(q => {
+      const list = edListOf(edObjects(p.ref.fk, q), p.ref.id), t = edFind(list, p.ref.id);
+      if (p.axis === "c") tbMove(t, "c", k, to); else tbMoveRow(q, list, t, k, to);
+    });
+    const n = to > k ? to - 1 : to, t = edObj(p.ref), one = tbLine(t, p.axis, n);
+    return tbPickRange(p.ref, one, one);
   }
   if (p.tb === "bar" && !p.moved) {
-    const t = edObj(p.ref), whole = p.axis === "c" ? { r0: 0, r1: t.rows.length - 1, c0: p.k, c1: p.k } : { r0: p.k, r1: p.k, c0: 0, c1: t.cols.length - 1 }, s = ED.tbSel;
+    const whole = tbLine(edObj(p.ref), p.axis, p.k), s = ED.tbSel;
     if (!(s && edSame(s, p.ref) && s.r0 === whole.r0 && s.r1 === whole.r1 && s.c0 === whole.c0 && s.c1 === whole.c1)) return tbPickRange(p.ref, whole, whole);
     const bar = p.sf.over.querySelector(`.ed-tbbar[data-bar="${p.axis}"][data-k="${p.k}"]`)?.getBoundingClientRect();   // (picked: its menu, by the tap)
     if (bar) tbMenu(p.axis === "c" ? { left: ev.clientX, width: 0, top: bar.top, bottom: bar.bottom } : bar, p.axis);
@@ -274,32 +299,35 @@ function tbPointerUp(ev, p = edPress) {
     if (p.type === "touch") tbPickRange(p.ref, p.anchor, cell);
   }
 }
-function tbMoveStart(p) {                                  // a column's bar dragged: the column picked, and moved if it can be
-  const t = edObj(p.ref);
-  if (t.cols.length < 2) return;
-  if (!tbMovable(t, p.k)) return toast("A merged cell runs across this column: split it first to move it");
-  const col = { r0: 0, r1: t.rows.length - 1, c0: p.k, c1: p.k };
-  tbPickRange(p.ref, col, col);
-  p.mv = { to: null, off: p.x - p.sf.el.getBoundingClientRect().left - p.G.cx[p.k] };   // (where in the column it was taken)
+const tbLine = (t, axis, k) => axis === "c" ? { r0: 0, r1: t.rows.length - 1, c0: k, c1: k } : { r0: k, r1: k, c0: 0, c1: t.cols.length - 1 };   // (a whole column or row)
+function tbMoveStart(p) {                                  // a bar dragged: its column or row picked, and moved if it can be
+  const t = edObj(p.ref), col = p.axis === "c";
+  if (t[col ? "cols" : "rows"].length < 2) return;
+  if (!tbMovable(t, p.axis, p.k)) return toast(`A merged cell runs across this ${col ? "column" : "row"}: split it first to move it`);
+  const one = tbLine(t, p.axis, p.k), r = p.sf.el.getBoundingClientRect();
+  tbPickRange(p.ref, one, one);
+  p.mv = { to: null, off: (col ? p.x - r.left : p.y - r.top) - (col ? p.G.cx : p.G.cy)[p.k] };   // (where in it it was taken)
   document.body.classList.add("ed-dragging");
 }
-function tbMoveDraw(p, ev) {                                // the column with the pointer, a line at the boundary nearest its middle
-  const G = p.G, t = edObj(p.ref), w = G.cx[p.k + 1] - G.cx[p.k], left = edAt(p.sf, ev).x - p.mv.off, mid = left + w / 2;
+function tbMoveDraw(p, ev) {                                // the column or row with the pointer, a line at the boundary nearest its middle
+  const G = p.G, t = edObj(p.ref), col = p.axis === "c", E = col ? G.cx : G.cy, F = col ? G.cy : G.cx;   // (along the move; across it)
+  const at = edAt(p.sf, ev), start = (col ? at.x : at.y) - p.mv.off, size = E[p.k + 1] - E[p.k], mid = start + size / 2;
   let to = null;
-  for (let e = 0; e < G.cx.length; e++) if (!tbAcross(t, e) && (to == null || Math.abs(G.cx[e] - mid) < Math.abs(G.cx[to] - mid))) to = e;
+  for (let e = 0; e < E.length; e++) if (!tbAcross(t, p.axis, e) && (to == null || Math.abs(E[e] - mid) < Math.abs(E[to] - mid))) to = e;
   p.mv.to = to;
-  if (!p.mv.el?.isConnected) {                              // (made once: the column as it prints, a copy of the table cut to it)
-    const top = G.cy[0], h = G.cy[G.cy.length - 1] - top;
-    p.sf.over.insertAdjacentHTML("beforeend", `<div class="ed-tbmove" style="top:${top}px;width:${w}px;height:${h}px"><div class="ed-tbmovein" style="transform:scale(${G.s})"></div></div>`
-      + `<div class="ed-tbmove at" style="top:${top - 6}px;height:${h + 12}px"></div>`);
-    const [el, at] = p.sf.over.querySelectorAll(".ed-tbmove"), copy = G.el.cloneNode(true);
-    Object.assign(copy.style, { left: `${-(G.cx[p.k] - G.cx[0]) / G.s}px`, top: "0px" });
+  if (!p.mv.el?.isConnected) {                              // (made once: it as it prints, a copy of the table cut to it)
+    const a = F[0], len = F[F.length - 1] - a;
+    p.sf.over.insertAdjacentHTML("beforeend", `<div class="ed-tbmove at ${col ? "v" : "h"}" style="${col ? `top:${a - 12}px;height:${len + 24}px` : `left:${a - 12}px;width:${len + 24}px`}"></div>`   // (the line under the copy, its ends out)
+      + `<div class="ed-tbmove" style="${col ? `top:${a}px;width:${size}px;height:${len}px` : `left:${a}px;width:${len}px;height:${size}px`}"><div class="ed-tbmovein" style="transform:scale(${G.s})"></div></div>`);
+    const [line, el] = p.sf.over.querySelectorAll(".ed-tbmove"), copy = G.el.cloneNode(true), off = `${-(E[p.k] - E[0]) / G.s}px`;
+    Object.assign(copy.style, { left: col ? off : "0px", top: col ? "0px" : off });
+    if (!col && t.rowkeys) for (const c of t.cells) for (const o of c.children || []) if (o.t === "slot" && o.k === "key") copy.querySelector(`[data-id="${o.id}"]`)?.style.setProperty("visibility", "hidden");   // (the letters stay)
     el.firstChild.appendChild(copy);
-    Object.assign(p.mv, { el, at });
+    Object.assign(p.mv, { el, line });
   }
-  p.mv.el.style.left = `${left}px`;
-  p.mv.at.hidden = to === p.k || to === p.k + 1;
-  p.mv.at.style.left = `${G.cx[to]}px`;
+  p.mv.el.style[col ? "left" : "top"] = `${start}px`;
+  p.mv.line.hidden = to === p.k || to === p.k + 1;
+  p.mv.line.style[col ? "left" : "top"] = `${E[to]}px`;
 }
 function tbPickCellAt(sf, at) {                             // a click again on a picked table: the cell under it
   const P = tbPicked(), G = P && tbGeom(sf, P.ref), cell = G && tbCellAt(G, at.x, at.y);

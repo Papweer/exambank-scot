@@ -351,4 +351,7 @@ able to drag columns to rearrange them." Built without a round (what and where w
   line shows the boundary it goes to (the one nearest the copy's middle). What its cells hold and the lines across it
   go with it; the outer edges stay; between two columns the move puts side by side, a line is drawn where either had
   one. A column a merged cell runs across says to split it first; a boundary inside a merged cell is not a place.
-  Rows are not dragged (a "which row" table's letters would need the options' swap; not asked).
+- Rows too ("Yes add row dragging too"), a row's bar dragged up or down, the same way. In a "which row" table the
+  letters stay where they are ("Don't move the row letters": 26 tables have them in their first column, 37 beside
+  the table) and the right answer goes with its row, as when options swap what they hold; the copy that moves shows
+  no letter.

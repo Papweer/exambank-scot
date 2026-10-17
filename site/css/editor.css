@@ -83,14 +83,13 @@ body.ed-dragging .ed-tag { display: none; }
 .ed-tbl.v:hover::after { border-left: 2px solid var(--accent); margin-left: -1px; }
 .ed-tbl.on.h:hover::after { border-top-style: dotted; } .ed-tbl.on.v:hover::after { border-left-style: dotted; }   /* (on a drawn line: taken away by a tap) */
 .ed-tbsel { position: absolute; border: 2px solid var(--accent); border-radius: 1px; background: color-mix(in srgb, var(--accent) 12%, transparent); pointer-events: none; }
-.ed-tbbar { position: absolute; display: flex; align-items: center; justify-content: center; box-sizing: border-box; pointer-events: auto; touch-action: none; cursor: pointer;
+.ed-tbbar { position: absolute; display: flex; align-items: center; justify-content: center; box-sizing: border-box; pointer-events: auto; touch-action: none; cursor: grab;
             border-radius: 4px; background: color-mix(in srgb, var(--subtext0) 28%, transparent); border: 1px solid transparent; background-clip: padding-box; }
 .ed-tbbar.col { height: 20px; } .ed-tbbar.row { width: 20px; }
 .ed-tbbar:hover { background-color: color-mix(in srgb, var(--accent) 45%, transparent); }
 .ed-tbbar.on { background: var(--accent) padding-box; color: var(--on-accent); }
 .ed-tbbar::before { content: ""; position: absolute; }              /* (a larger target, away from the table) */
 .ed-tbbar.col::before { left: 0; right: 0; top: -6px; bottom: 0; } .ed-tbbar.row::before { top: 0; bottom: 0; left: -6px; right: 0; }
-.ed-tbbar.col { cursor: grab; }
 .ed-tbmore { position: relative; display: grid; place-items: center; width: 18px; height: 18px; pointer-events: none; }
 .ed-tbadd { position: absolute; display: grid; place-items: center; box-sizing: border-box; padding: 0; pointer-events: auto; cursor: pointer; border-radius: 4px;
             border: 1px dashed color-mix(in srgb, var(--subtext0) 60%, transparent); background: transparent; color: var(--subtext0); }
@@ -100,7 +99,9 @@ body.ed-dragging .ed-tag { display: none; }
 .ed-tbmove { position: absolute; box-sizing: border-box; overflow: hidden; outline: 2px solid var(--accent); background: var(--paper); color: #000; filter: var(--paper-filter);
              pointer-events: none; box-shadow: var(--shadow-pop); }
 .ed-tbmovein { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
-.ed-tbmove.at { width: 0; margin-left: -1.5px; outline: 0; border-left: 3px solid var(--accent); background: none; filter: none; box-shadow: none; }
+.ed-tbmove.at { outline: 0; background: none; filter: none; box-shadow: none; }
+.ed-tbmove.at.v { width: 0; margin-left: -1.5px; border-left: 3px solid var(--accent); }
+.ed-tbmove.at.h { height: 0; margin-top: -1.5px; border-top: 3px solid var(--accent); }
 .ed-tbmove.at[hidden] { display: none; }
 .ed-tbmore .icon { width: 14px; height: 14px; }
 .ed-tbcorner { position: absolute; width: 20px; height: 20px; box-sizing: border-box; pointer-events: auto; touch-action: none; cursor: move; border-radius: 4px;

@@ -473,8 +473,8 @@ async function tables() {
   const lines = await page.evaluate(() => {                 // (a column moved past a merged cell: the lines)
     const t = { cols: [10, 20, 30], rows: [5, 5], cells: [{ r: 0, c: 0 }, { r: 0, c: 1, cs: 2 }, { r: 1, c: 0 }, { r: 1, c: 1 }, { r: 1, c: 2 }] }, g = tbGrids(t);
     g.V[2][0] = false; tbSetGrids(t, g);
-    const can = [tbMovable(t, 0), tbMovable(t, 1)];
-    tbMoveCol(t, 0, 3);
+    const can = [tbMovable(t, "c", 0), tbMovable(t, "c", 1)];
+    tbMove(t, "c", 0, 3);
     const n = tbGrids(t);
     return { can, cols: t.cols.join(), merged: t.cells.find(c => c.cs === 2).c, inside: n.V[1][0], edge: n.V[2][0], rest: n.V[1][1] && n.V[2][1] && n.V[0].every(Boolean) && n.V[3].every(Boolean) && n.H.every(l => l.every(Boolean)) };
   });
@@ -486,6 +486,52 @@ async function tables() {
   await pause(200);
   const made = await page.evaluate(() => { const o = edSelObj(); return o && { t: o.t, cols: o.cols.length, rows: o.rows.length, all: Object.values(tbGrids(o)).every(G => G.every(l => l.every(Boolean))) }; });
   check(made?.t === "table" && made.cols === 3 && made.rows === 3 && made.all, "tables: Add › Table makes three by three, every line drawn", JSON.stringify(made));
+  await ctx.close();
+}
+
+// rows dragged by their bars; in a "which row" table the letters stay (in its cells, or beside it) and the answer
+// goes with its row
+async function tableRows() {
+  const { ctx, page } = await fresh();
+  const pickTable = async () => {
+    const p = await page.evaluate(() => { for (const sf of ED.surfaces) { const b = edBoxes(sf).find(x => x.o.t === "table" && x.parent == null); if (b) { const r = sf.el.getBoundingClientRect(); window.scrollBy(0, r.top + b.y - 250); const r2 = sf.el.getBoundingClientRect(); return { id: b.id, fk: b.fk, x: r2.left + b.x + b.w / 2, y: r2.top + b.y + b.h / 2 }; } } return null; });
+    await page.mouse.click(p.x, p.y);
+    await pause(200);
+    return p;
+  };
+  const dragRow = async (k, onto) => {                      // (row k's bar taken by its middle, let go 90% down row onto's)
+    const a = await (await page.$(`.ed-tbbar.row[data-k="${k}"]`)).boundingBox(), b = await (await page.$(`.ed-tbbar.row[data-k="${onto}"]`)).boundingBox();
+    await page.mouse.move(a.x + a.width / 2, a.y + a.height / 2); await page.mouse.down();
+    await page.mouse.move(a.x + a.width / 2, b.y + b.height * 0.9, { steps: 8 });
+    const shown = await page.isVisible(".ed-tbmove:not(.at)") && await page.isVisible(".ed-tbmove.at.h");
+    await page.mouse.up();
+    await pause(200);
+    return shown;
+  };
+  const state = (fk, id) => page.evaluate(([fk, id]) => {
+    const list = edObjects(fk), t = edFind(list, id), y = tbOffsets(t.rows), mid = r => t.y + y[r] + t.rows[r] / 2;
+    const words = r => t.cells.filter(c => c.r === r).flatMap(c => (c.children || []).filter(o => o.t !== "slot")).map(o => edSnippet(o)).join("|");
+    const cellKeys = t.rows.map((_, r) => t.cells.filter(c => c.r === r).flatMap(c => (c.children || []).filter(o => o.t === "slot" && o.k === "key").map(o => o.key)).join(""));
+    const beside = list.filter(o => o.t === "slot" && o.k === "key").map(o => { const r = t.rowkeys.indexOf(o.key); return Math.round((o.y + (o._h || 10) / 2 - mid(r)) * 10) / 10; });
+    return { rows: t.rows.map((_, r) => words(r)), keys: t.rowkeys.join(""), cellKeys: cellKeys.join(","), beside: beside.join(","), answer: ED.q.answer };
+  }, [fk, id]);
+  // letters in the table's first column (answer A): A's row moved below C's
+  await open(page, "modern_2015_p1_q3");
+  let tb = await pickTable();
+  let s0 = await state(tb.fk, tb.id);
+  const shown = await dragRow(1, 3);
+  let s1 = await state(tb.fk, tb.id);
+  check(shown && s1.rows[3] === s0.rows[1] && s1.rows[1] === s0.rows[2] && s1.rows[2] === s0.rows[3] && s1.rows[4] === s0.rows[4], "table rows: a row's bar dragged moves the row (its copy with the pointer, a line where it goes)", `${JSON.stringify(s0.rows)} -> ${JSON.stringify(s1.rows)}`);
+  check(s1.keys === s0.keys && s0.cellKeys === ",A,B,C,D,E" && s1.cellKeys === s0.cellKeys && s0.answer === "A" && s1.answer === "C", "table rows: a \"which row\" table's letters stay in their cells, the answer goes with its row", `${s0.cellKeys} -> ${s1.cellKeys}, ${s0.answer} -> ${s1.answer}`);
+  await page.keyboard.press("Control+z");
+  check((await state(tb.fk, tb.id)).answer === "A", "table rows: one undo puts the row and the answer back");
+  // letters beside the table (answer E): E's row moved to the top, under the heading
+  await open(page, "modern_2017_p1_q12");
+  tb = await pickTable();
+  s0 = await state(tb.fk, tb.id);
+  await dragRow(5, 0);
+  s1 = await state(tb.fk, tb.id);
+  check(s1.rows[1] === s0.rows[5] && s1.keys === s0.keys && s1.beside === s0.beside && s0.answer === "E" && s1.answer === "A", "table rows: letters beside the table stay by their rows, the answer goes with its row", `${s0.beside} -> ${s1.beside}, ${s0.answer} -> ${s1.answer}`);
   await ctx.close();
 }
 
@@ -663,7 +709,7 @@ async function copies() {
 const ONLY = process.env.ONLY?.split(",");
 const run = async (name, f) => { if (!ONLY || ONLY.includes(name)) await f(); };
 process.on("uncaughtException", err => { check(false, "a step threw", err.message.split("\n")[0]); });
-for (const [name, f] of [["picking", picking], ["touch", touch], ["adding", adding], ["typing", typing], ["formulas", formulas], ["tables", tables], ["options", options], ["details", details], ["saving", saving], ["copies", copies]]) {
+for (const [name, f] of [["picking", picking], ["touch", touch], ["adding", adding], ["typing", typing], ["formulas", formulas], ["tables", tables], ["tablerows", tableRows], ["options", options], ["details", details], ["saving", saving], ["copies", copies]]) {
   try { await run(name, f); } catch (err) { check(false, `${name}: a step threw`, err.message.split("\n")[0]); }
 }
 for (const p of problems) check(false, p);
