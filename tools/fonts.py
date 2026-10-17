@@ -1,16 +1,13 @@
 """Fonts embedded in the papers' PDFs, read for sqa_font.py (which builds sqa-font from them) and the converter's
 names.py (which names glyphs a PDF cannot name).
 
-- PDF-embedded TrueType subsets lack the tables browsers and fontTools expect (OS/2, name, post) and only carry a
-  Mac/symbol cmap, so a Unicode cmap is rebuilt: glyph ids come from the page text trace, attributed to the right
-  subset by matching glyph positions against MuPDF's SVG output, which names the subset of every run (unicode_maps,
-  pos_key, pos_find). Bare CFF fonts are wrapped into OTF.
+- PDF-embedded TrueType subsets lack the tables fontTools expects (OS/2, name, post) and only carry a Mac/symbol cmap,
+  so a Unicode cmap is rebuilt: glyph ids come from the page text trace, attributed to the right subset by matching
+  glyph positions against MuPDF's SVG output, which names the subset of every run (unicode_maps, pos_key, pos_find).
 - Glyph outlines are read with their metrics (extract_tt) and keyed by their shape (glyph_key); a set of glyphs from
   several subsets is written as one font (write_merged).
 
-build_fonts(pdf_path, tag, out_dir) -> {pdf font name: {"family": css id, "file": filename, "fallback": generic},
-                                        "_aliases": {other name: [pdf font names]}, "_pages": {page: [pdf font names]},
-                                        "_traced": {pdf font name: [code points the text trace vouches for]}}
+subsets(pdf_path, out_dir) -> {pdf font name: (its TrueType file in out_dir, [code points the text trace vouches for])}
 """
 import copy, hashlib, os, re
 from io import BytesIO
@@ -18,39 +15,24 @@ import pymupdf
 from fontTools.ttLib import TTFont, newTable
 from fontTools.ttLib.tables import ttProgram
 from fontTools.fontBuilder import FontBuilder
-from fontTools.pens.recordingPen import RecordingPen, DecomposingRecordingPen
-from fontTools.misc.psCharStrings import T2CharString
-from fontTools.agl import toUnicode
+from fontTools.pens.recordingPen import DecomposingRecordingPen
 
-PUA = 0xE000                                   # private-use code points for unnamed glyphs
+PUA = 0xE000                                   # private-use code points: a glyph the PDF cannot name, by its id
 PUA_END = 0xF8FF
-SERIF = ("Times", "Imprint", "Goudy", "Rotis", "Georgia", "Book", "Garamond", "Cambria")
-# metric-compatible stand-ins for the standard fonts that PDFs leave non-embedded (Arial/Helvetica, Times, Courier)
+# where the installed copies of the papers' fonts are looked for (Trebuchet MS, Symbol, Times, Arial, Wingdings…)
+SYSTEM_DIRS = ["/usr/share/fonts/wps-fonts", "/usr/share/fonts/TTF", "/usr/share/fonts/truetype/msttcorefonts",
+               "/usr/share/fonts/msttcore", os.path.expanduser("~/.local/share/fonts"), os.path.expanduser("~/.fonts")]
 
 
-def std_family_for(name):
-    low = name.lower()
-    if "courier" in low or "mono" in low:
-        return "f_std_mono"
-    if any(k in low for k in ("times", "symbol", "georgia", "book", "garamond", "cambria", "imprint", "goudy")):
-        return "f_std_serif"
-    return "f_std_sans"
-
-
-def family_id(tag, name):
-    return "f_" + re.sub(r"[^A-Za-z0-9_-]", "_", f"{tag}_{name}")
-
-
-def fallback_for(name):
-    return "serif" if any(k in name for k in SERIF) else "sans-serif"
-
-
+def installed(file_name):
+    """the path of an installed font file (e.g. "symbol.ttf"), or None"""
+    return next((os.path.join(d, file_name) for d in SYSTEM_DIRS if os.path.exists(os.path.join(d, file_name))), None)
 TEXT = re.compile(r'<text[^>]*?transform="matrix\(([^)]*)\)"[^>]*?font-family="([^"]+)"[^>]*>(.*?)</text>', re.S)
 TSPAN = re.compile(r'<tspan y="([-\d.]+)" x="([^"]*)">(.*?)</tspan>', re.S)
 
 
 def unicode_maps(doc):
-    """{subset font name: {unicode: glyph id}}.
+    """{page: {subset font name: {unicode: glyph id}}}.
     MuPDF's SVG output names the exact subset used by each text run (with per-glyph positions) while the text trace
     gives glyph ids but only the face name; matching glyph origins between the two attributes every glyph id to its subset."""
     maps = {}
@@ -172,39 +154,9 @@ def repair_ttf(buf, name, umap):
     out = BytesIO(); t.save(out); return out.getvalue(), sorted(traced)
 
 
-def cff_to_otf(buf, name, umap):
-    """-> (font data, code points): glyph names (AGL) are as authoritative as the trace, so all of them"""
-    tbl = newTable("CFF "); tbl.decompile(buf, None)
-    f = tbl.cff[0]; order = list(f.charset)
-    fb = FontBuilder(1000, isTTF=False); fb.setupGlyphOrder(order); fb.font["CFF "] = tbl
-    widths = {}
-    for g in order:
-        cs = f.CharStrings[g]
-        try:
-            cs.draw(RecordingPen()); w = cs.width
-        except Exception:
-            w = None
-        widths[g] = (int(w) if w is not None else 500, 0)
-    fb.setupHorizontalMetrics(widths)
-    cmap = {}
-    for g in order:                       # glyph names (AGL) first, then the text trace for anything unnamed
-        u = toUnicode(g)
-        if len(u) == 1:
-            cmap.setdefault(ord(u), g)
-    for u, gid in umap.items():
-        if gid < len(order):
-            cmap.setdefault(u, order[gid])
-    fb.setupCharacterMap(cmap)
-    fb.setupHorizontalHeader(ascent=850, descent=-250)
-    fb.setupNameTable({"familyName": name, "styleName": "Regular"})
-    fb.setupOS2(); fb.setupPost()
-    out = BytesIO(); fb.save(out); return out.getvalue(), sorted(cmap)
-
-
-def build_fonts(pdf_path, tag, out_dir):
-    """returns {BaseFont name: info, ..., "_aliases": {other name: [BaseFont names]}, "_pages": {page: [BaseFont names]},
-    "_traced": {BaseFont name: [code points the text trace vouches for]}} (merge_faces consumes and drops "_traced")"""
-    os.makedirs(out_dir, exist_ok=True)
+def subsets(pdf_path, out_dir):
+    """the PDF's embedded TrueType subsets, each repaired into a file in out_dir: {pdf font name: (path, [code points
+    the text trace vouches for])} (fonts not embedded, or not TrueType, are left out)"""
     doc = pymupdf.open(pdf_path)
     umaps = unicode_maps(doc)                       # {page: {svg family: {unicode: gid}}}
     pages, xrefs = {}, {}
@@ -213,48 +165,30 @@ def build_fonts(pdf_path, tag, out_dir):
         for xref, ext, typ, name, *_ in page.get_fonts():
             names.append(name); xrefs.setdefault(name, xref)
         pages[page.number] = names
-    result, aliases, traced = {}, {}, {}
+    out = {}
     for name, xref in xrefs.items():
+        _, fext, _, buf = doc.extract_font(xref)
+        if fext != "ttf" or not buf:
+            continue
+        names = [name, name.split("+", 1)[-1]] + internal_names(buf, fext)
+        umap = {}
+        for pno, pnames in pages.items():           # glyph ids only from pages this font object is used on
+            if name in pnames:
+                for n in names:
+                    for u, g in umaps.get(pno, {}).get(n, {}).items():
+                        umap.setdefault(u, g)
         try:
-            _, fext, _, buf = doc.extract_font(xref)
-            if fext == "n/a" or not buf:               # not embedded: use the metric-compatible stand-in
-                result[name] = {"family": std_family_for(name), "file": None, "std": True, "fallback": fallback_for(name)}
-                continue
-            names = [name, name.split("+", 1)[-1]] + internal_names(buf, fext)
-            umap = {}
-            for pno, pnames in pages.items():       # glyph ids only from pages this font object is used on
-                if name in pnames:
-                    for n in names:
-                        for u, g in umaps.get(pno, {}).get(n, {}).items():
-                            umap.setdefault(u, g)
-            if fext == "ttf":
-                (data, codes), fext = repair_ttf(buf, name, umap), "ttf"
-            elif fext == "cff":
-                (data, codes), fext = cff_to_otf(buf, name, umap), "otf"
-            elif fext == "otf":
-                data, codes = buf, None
-            else:
-                continue
-            fid = family_id(tag, name)
-            fn = f"{fid}.{fext}"
-            open(os.path.join(out_dir, fn), "wb").write(data)
-            result[name] = {"family": fid, "file": fn, "fallback": fallback_for(name)}
-            if codes is not None:
-                traced[name] = codes
-            for n in names[1:]:
-                aliases.setdefault(n, []).append(name)
-        except Exception as ex:
-            result[name] = {"family": None, "file": None, "fallback": fallback_for(name), "error": str(ex)[:80]}
-    result["_aliases"] = aliases
-    result["_pages"] = {str(k): v for k, v in pages.items()}
-    result["_traced"] = traced
-    return result
+            data, codes = repair_ttf(buf, name, umap)
+        except Exception:                           # (a subset fontTools cannot read, or with nothing mapped)
+            continue
+        path = os.path.join(out_dir, f"{len(out)}.ttf")
+        with open(path, "wb") as fh:
+            fh.write(data)
+        out[name] = (path, codes)
+    return out
 
 
-# ---------------------------------------------------------------- merging the subsets of a face into one web font
-HINT_TABLES = ("cvt ", "fpgm", "prep")
-
-
+# ---------------------------------------------------------------- merging the subsets of a face into one font
 def face_of(name):
     """BaseFont name without the random 'ABCDEF+' subset prefix"""
     return re.sub(r"^[A-Z]{6}\+", "", name)
@@ -264,20 +198,6 @@ def glyph_key(outline, adv, lsb):
     """identity of a glyph as rendered: its flattened outline (font units) and metrics; two subsets of the same font
     give identical keys, another version of the face usually does not"""
     return hashlib.blake2b(repr((outline, adv, lsb)).encode(), digest_size=8).hexdigest()
-
-
-def split_cmap(cmap, traced, key_of):
-    """the subset's cmap as ({unicode: glyph key} the trace vouches for, {unicode: key} bonus entries from the font's
-    own tables, [(private-use code, key)]). Private-use codes are PUA+gid of this subset (or symbol-font codes) and
-    only mean something within it; U+FFFD itself is the trace's 'unnamed' marker."""
-    auth, bonus, pua = {}, {}, []
-    for u, name in cmap.items():
-        k = key_of(name)
-        if PUA <= u <= PUA_END:
-            pua.append((u, k))
-        elif u != 0xFFFD:
-            (auth if traced is None or u in traced else bonus)[u] = k
-    return auth, bonus, pua
 
 
 def strip_instructions(g):
@@ -290,7 +210,10 @@ def strip_instructions(g):
 
 
 def extract_tt(font, traced):
-    """glyph records of a TrueType subset; composites keep their structure, components are recorded recursively"""
+    """a TrueType font's glyphs: {"upem", "auth": {code point: glyph key} (those the trace vouches for, every one when
+    traced is None; never a private-use code or U+FFFD, the trace's 'unnamed'), "recs": {glyph key: {adv, lsb, glyph,
+    comps}} (every glyph its cmap reaches, composites keeping their structure and their components recorded too),
+    "notdef", "font"}"""
     glyf, hmtx, gs = font["glyf"], font["hmtx"], font.getGlyphSet()
     keys, recs = {}, {}
     def record(name):
@@ -304,19 +227,19 @@ def extract_tt(font, traced):
             keys[name], rec = record(name)
             recs.setdefault(keys[name], rec)
         return keys[name]
-    auth, bonus, pua = split_cmap(font.getBestCmap() or {}, traced, visit)
-    hints = tuple(font.getTableData(t) if t in font else None for t in HINT_TABLES)
-    return {"ext": "ttf", "upem": font["head"].unitsPerEm, "fm": None, "auth": auth, "bonus": bonus, "pua": pua, "recs": recs,
-            "notdef": record(font.getGlyphOrder()[0])[1], "hints": hints if any(hints) else None, "font": font}
-
-
-def copy_table(dst, src, tag):
-    if tag in src:
-        t = newTable(tag); t.decompile(src.getTableData(tag), src); dst[tag] = t
+    auth = {}
+    for u, name in (font.getBestCmap() or {}).items():
+        k = visit(name)
+        if not PUA <= u <= PUA_END and u != 0xFFFD and (traced is None or u in traced):
+            auth[u] = k
+    return {"upem": font["head"].unitsPerEm, "auth": auth, "recs": recs, "notdef": record(font.getGlyphOrder()[0])[1],
+            "font": font}
 
 
 def write_merged(var, family, path):
-    """build the merged font of one variant from its glyph records"""
+    """a TrueType font of chosen glyph records: var {upem, cmap: {code point: glyph key}, glyphs: {glyph key: record},
+    notdef, font (whose vertical metrics, head flags and OS/2 values it takes)}, named family (its other names are the
+    caller's to set)"""
     f0 = var["font"]
     names = {}
     for u, k in sorted(var["cmap"].items()):
@@ -324,30 +247,20 @@ def write_merged(var, family, path):
     for i, k in enumerate(var["glyphs"]):
         names.setdefault(k, f"g{i}")
     glyphs = {".notdef": var["notdef"], **{names[k]: rec for k, rec in var["glyphs"].items()}}
-    order = list(glyphs)
-    fb = FontBuilder(var["upem"], isTTF=var["ext"] == "ttf")
-    fb.setupGlyphOrder(order)
+    fb = FontBuilder(var["upem"], isTTF=True)
+    fb.setupGlyphOrder(list(glyphs))
     fb.setupCharacterMap({u: names[k] for u, k in var["cmap"].items()})
-    if var["ext"] == "ttf":
-        for rec in glyphs.values():
-            if rec["glyph"].isComposite():
-                for comp, k in zip(rec["glyph"].components, rec["comps"]):
-                    comp.glyphName = names[k]
-        fb.setupGlyf({n: rec["glyph"] for n, rec in glyphs.items()})
-        hf = var.get("hint_font")
-        for tag in HINT_TABLES + ("gasp",):
-            copy_table(fb.font, hf if hf is not None else f0, tag)
-    else:
-        css = {n: T2CharString(program=([rec["w"]] if rec["w"] else []) + list(rec["prog"])) for n, rec in glyphs.items()}
-        fb.setupCFF(family, {"FullName": family, "FamilyName": family, "FontMatrix": list(var["fm"])}, css,
-                    {"nominalWidthX": 0, "defaultWidthX": 0})
+    for rec in glyphs.values():
+        if rec["glyph"].isComposite():
+            for comp, k in zip(rec["glyph"].components, rec["comps"]):
+                comp.glyphName = names[k]
+    fb.setupGlyf({n: rec["glyph"] for n, rec in glyphs.items()})
     fb.setupHorizontalMetrics({n: (rec["adv"], rec["lsb"]) for n, rec in glyphs.items()})
     h0 = f0["hhea"]
     fb.setupHorizontalHeader(ascent=h0.ascent, descent=h0.descent, lineGap=h0.lineGap)
     head, head0 = fb.font["head"], f0["head"]
     head.flags, head.macStyle, head.lowestRecPPEM, head.fontRevision = head0.flags, head0.macStyle, head0.lowestRecPPEM, head0.fontRevision
-    weight, style = face_style(family)
-    fb.setupNameTable({"familyName": family, "styleName": " ".join(s for s in (weight.title() if weight != "normal" else "", style.title() if style != "normal" else "") if s) or "Regular"})
+    fb.setupNameTable({"familyName": family, "styleName": "Regular"})
     os2 = f0["OS/2"] if "OS/2" in f0 else None
     values = {k: getattr(os2, k) for k in ("version", "usWeightClass", "usWidthClass", "fsType", "fsSelection", "sTypoAscender", "sTypoDescender",
                                            "sTypoLineGap", "usWinAscent", "usWinDescent", "sxHeight", "sCapHeight") if os2 is not None and hasattr(os2, k)}
@@ -356,10 +269,3 @@ def write_merged(var, family, path):
     fb.setupOS2(**values)
     fb.setupPost()
     fb.save(path)
-
-
-def face_style(family):
-    """(weight, style) declared from the face name so browsers never synthesise bold or oblique"""
-    low = family.lower()
-    return "bold" if "bold" in low else "normal", "italic" if ("italic" in low or "oblique" in low) else "normal"
-

@@ -18,7 +18,8 @@ from fontTools.pens.svgPathPen import SVGPathPen
 from fontTools.pens.transformPen import TransformPen
 from fontTools.pens.boundsPen import BoundsPen
 from common import ROOT, SITE_DIR
-from sqa_font import SYSTEM_DIRS, SYMBOL_FILE
+import fonts
+from sqa_font import SYMBOL_FILE
 
 OUT = os.path.join(ROOT, "tools", "mathjax_glyphs.json")
 DIGITS = "0123456789"
@@ -49,8 +50,7 @@ def main():
     normal = {}
     for c in DIGITS:
         normal[ord(c)] = _glyph(sqa, cmap[ord(c)], NUMBER)
-    path = next(os.path.join(d, SYMBOL_FILE) for d in SYSTEM_DIRS if os.path.exists(os.path.join(d, SYMBOL_FILE)))
-    sym = TTFont(path)
+    sym = TTFont(fonts.installed(SYMBOL_FILE))
     scmap = next(t.cmap for t in sym["cmap"].tables if (t.platformID, t.platEncID) == (3, 0))
     for c, code in SYMBOL.items():
         normal[ord(c)] = _glyph(sym, scmap[0xF000 | code])

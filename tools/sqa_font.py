@@ -24,7 +24,7 @@ The metrics file is what the layout model (tools/converter/layout.py, site/js/co
 style the units per em, ascent and descent, every character's advance and the kerning pairs, in font units.
 
 Sources: every course's papers and schemes set in Trebuchet, and shared/font_sources/ (other subjects' question papers
-in the same font, used only for their characters and kerning). export_site.py rebuilds it with the other fonts.
+in the same font, used only for their characters and kerning). Run it again only when those sources change.
 """
 import glob, json, logging, os, statistics, sys, tempfile
 from collections import Counter, defaultdict
@@ -43,8 +43,6 @@ FAMILY = "sqa-font"
 STYLES = {"Regular": (400, False, False), "Bold": (700, True, False), "Italic": (400, False, True), "BoldItalic": (700, True, True)}
 SUBFAMILY = {"Regular": "Regular", "Bold": "Bold", "Italic": "Italic", "BoldItalic": "Bold Italic"}
 SOURCE_GLOBS = [os.path.join(ROOT, "courses", "*", "papers", "**", "*.pdf"), os.path.join(SHARED_DIR, "font_sources", "*.pdf")]
-SYSTEM_DIRS = ["/usr/share/fonts/wps-fonts", "/usr/share/fonts/TTF", "/usr/share/fonts/truetype/msttcorefonts",
-               "/usr/share/fonts/msttcore", os.path.expanduser("~/.local/share/fonts"), os.path.expanduser("~/.fonts")]
 SYMBOL_FILE = "symbol.ttf"
 FIXED_SPACES = {0x2002: 1 / 2, 0x2003: 1.0, 0x2004: 1 / 3, 0x2005: 1 / 4, 0x2006: 1 / 6, 0x2009: 1 / 8, 0x200A: 1 / 24}
 PIECES = set(range(0x2320, 0x2322)) | set(range(0x239B, 0x23B0))     # bracket, brace and integral pieces, arrow extender
@@ -77,15 +75,11 @@ def harvest(pdf):
     often each character is printed in Trebuchet 2010 and in Symbol {"2010" | "symbol": Counter}"""
     subs = []
     with tempfile.TemporaryDirectory() as tmp:
-        m = fonts.build_fonts(pdf, "s", tmp)
-        traced = m.pop("_traced", {})
-        for name, v in m.items():
-            vs = None if name.startswith("_") or not v.get("file") else trebuchet(name)
-            if not vs or v["file"].endswith(".otf"):        # the Trebuchet subsets are TrueType; never mix in CFF
-                continue
-            font = TTFont(BytesIO(open(os.path.join(tmp, v["file"]), "rb").read()))
-            codes = traced.get(name)
-            subs.append((*vs, fonts.extract_tt(font, set(codes) if codes is not None else None)))
+        for name, (path, codes) in fonts.subsets(pdf, tmp).items():
+            vs = trebuchet(name)
+            if vs:
+                font = TTFont(BytesIO(open(path, "rb").read()))
+                subs.append((*vs, fonts.extract_tt(font, set(codes))))
     gaps, spaces = defaultdict(lambda: defaultdict(list)), defaultdict(list)
     printed = defaultdict(Counter)                          # {"2010" | "symbol": {code point: glyphs printed}}
     for page in pymupdf.open(pdf):
@@ -128,16 +122,13 @@ def choose(subsets):
 
 def installed_trebuchet(style):
     """the installed Trebuchet MS of a style as glyph records, or None"""
-    for d in SYSTEM_DIRS:
-        path = os.path.join(d, SYSTEM_FILES[style])
-        if os.path.exists(path):
-            return fonts.extract_tt(TTFont(path), None)
-    return None
+    path = fonts.installed(SYSTEM_FILES[style])
+    return fonts.extract_tt(TTFont(path), None) if path else None
 
 
 def installed_symbol():
     """the installed Symbol as glyph records keyed by Unicode (its own cmap is a symbol-encoded (3,0) table), or None"""
-    path = next((os.path.join(d, SYMBOL_FILE) for d in SYSTEM_DIRS if os.path.exists(os.path.join(d, SYMBOL_FILE))), None)
+    path = fonts.installed(SYMBOL_FILE)
     if path is None:
         return None
     font = TTFont(path)
@@ -211,8 +202,7 @@ def build_style(style, subs10, subs_ms, gaps, spaces, path, symbol=None, printed
     keys = sorted(with_components(set(cmap.values()), recs))          # sorted: the same glyph order on every run
     for k in keys:
         fonts.strip_instructions(recs[k]["glyph"])                     # glyphs from different subsets: no hinting
-    var = {"ext": "ttf", "upem": upem, "fm": None, "font": base["font"], "notdef": base["notdef"],
-           "cmap": cmap, "glyphs": {k: recs[k] for k in keys}, "hint_font": TTFont()}
+    var = {"upem": upem, "font": base["font"], "notdef": base["notdef"], "cmap": cmap, "glyphs": {k: recs[k] for k in keys}}
     fonts.write_merged(var, f"{FAMILY}-{style}", path)
     font = TTFont(path)
     name_font(font, style, base["font"])

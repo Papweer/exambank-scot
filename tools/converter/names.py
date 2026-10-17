@@ -35,8 +35,6 @@ VERSION = 8
 CACHE = os.path.join(COURSE_DIR, "cache", "convert", "names.json")
 BY_HAND = os.path.join(COURSE_DIR, "glyph_names.json")
 AGREE = 0.8          # share of a key's votes its winner needs
-SYSTEM_DIRS = ["/usr/share/fonts/wps-fonts", "/usr/share/fonts/TTF", "/usr/share/fonts/truetype/msttcorefonts",
-               "/usr/share/fonts/msttcore", os.path.expanduser("~/.local/share/fonts")]
 REFERENCE_FONTS = ["symbol.ttf", "wingding.ttf", "wingdng2.ttf", "wingdng3.ttf", "times.ttf", "timesbd.ttf", "timesi.ttf",
                    "timesbi.ttf", "arial.ttf", "arialbd.ttf", "ariali.ttf", "arialbi.ttf", "trebuc.ttf", "trebucbd.ttf",
                    "trebucit.ttf", "trebucbi.ttf", "calibri.ttf", "calibrib.ttf", "calibrii.ttf", "cambriai.ttf", "cambriab.ttf",
@@ -180,12 +178,7 @@ def _cmap(font):
 
 def _reference_fonts():
     """[(file name, path)] of the installed reference fonts"""
-    out = []
-    for fn in REFERENCE_FONTS:
-        path = next((os.path.join(d, fn) for d in SYSTEM_DIRS if os.path.exists(os.path.join(d, fn))), None)
-        if path:
-            out.append((fn, path))
-    return out
+    return [(fn, fonts.installed(fn)) for fn in REFERENCE_FONTS if fonts.installed(fn)]
 
 
 def _family_files(font):
@@ -266,10 +259,7 @@ def _shape_match(font, value, upem):
 def reference_keys():
     """{outline key: character} from the installed copies of the papers' fonts (empty when none is installed)"""
     out = {}
-    for fn in REFERENCE_FONTS:
-        path = next((os.path.join(d, fn) for d in SYSTEM_DIRS if os.path.exists(os.path.join(d, fn))), None)
-        if path is None:
-            continue
+    for fn, path in _reference_fonts():
         try:
             font = TTFont(path); gs = font.getGlyphSet(); cmap = _cmap(font)
         except Exception:

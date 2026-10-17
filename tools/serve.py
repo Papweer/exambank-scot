@@ -1,23 +1,21 @@
-"""The development server (localhost only): the site, the development pages and the course data they read.
+"""The development server (localhost only): the development pages, the rendering core they draw with and the course
+data they read. Never part of the public site.
 
-  .venv/bin/python tools/serve.py [--port 8770]     then http://127.0.0.1:8770/tools/devsite/pieces.html?ids=…
+  .venv/bin/python tools/serve.py [--port 8770]     then http://127.0.0.1:8770/tools/devsite/review/questions.html
 
 Serves, read-only, site/, tools/devsite/ and courses/ from the repository (nothing else), and takes the review pages'
-verdicts: POST /api/review/<course> {"kind": "maths" | "question", "key", "status": "ok" | "wrong" | "", "note"}, or
-{"kind": "routine" | "challenging", "key": "<id>:<part>", "status": "routine" | "non-routine" | "challenging" |
-"not-challenging" | "", "note"} (the labels a part should have), records them in courses/<course>/review.json (in git: the maintainer's approvals). GET /api/original/<course>/<id>/<paper|ms>
-[?mark=<page>:<x0>,<y0>,<x1>,<y1>] renders the question's original, a formula outlined (converter/review.py; header
-X-Mark-Y: the outline's top in px). The
-maintainer editor's saves come later.
-Never part of the public site.
+verdicts: POST /api/review/<course> (JSON) {"kind": "maths" | "question", "key", "status": "ok" | "wrong" | "", "note"},
+or {"kind": "routine" | "challenging", "key": "<id>:<part>", "status": "routine" | "non-routine" | "challenging" |
+"not-challenging" | "", "note"} (the labels a part should have), recorded in courses/<course>/review.json (in git: the
+maintainer's verdicts). GET /api/original/<course>/<id>/<paper|ms>[?mark=<page>:<x0>,<y0>,<x1>,<y1>] renders the
+question's original, a formula outlined (converter/review.py; header X-Mark-Y: the outline's top in px).
 """
-import argparse, functools, json, os, re, threading, time
+import argparse, functools, json, os, re, sys, threading, time
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-ALLOWED = ("/site/", "/tools/devsite/", "/courses/")
-
-
+sys.path.insert(0, os.path.join(ROOT, "tools"))
+SERVED = tuple(os.path.join(os.path.realpath(ROOT), d) + os.sep for d in ("site", os.path.join("tools", "devsite"), "courses"))
 LOCK = threading.Lock()
 
 
@@ -26,6 +24,9 @@ class Handler(SimpleHTTPRequestHandler):
         m = re.fullmatch(r"/api/review/([a-z0-9-]+)", self.path)
         if not m or not os.path.isdir(os.path.join(ROOT, "courses", m.group(1))):
             self.send_error(404)
+            return
+        if self.headers.get("Content-Type", "").split(";")[0].strip() != "application/json":
+            self.send_error(415)                              # (another site's page cannot send JSON here without asking first)
             return
         try:
             body = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))))
@@ -57,22 +58,12 @@ class Handler(SimpleHTTPRequestHandler):
         if m:
             self.original(m, self.path.partition("?")[2])
             return
-        if not path.startswith(ALLOWED):
+        if not os.path.realpath(self.translate_path(path)).startswith(SERVED):   # (as the path resolves: no "..")
             self.send_error(404)
-            return
-        if re.fullmatch(r"/courses/[a-z0-9-]+/review\.json", path) and not os.path.exists(ROOT + path):
-            body = b"{}"                                      # no verdicts yet
-            self.send_response(200)
-            self.send_header("Content-Type", "application/json")
-            self.send_header("Content-Length", str(len(body)))
-            self.end_headers()
-            self.wfile.write(body)
             return
         super().do_GET()
 
     def original(self, m, query):
-        import sys
-        sys.path.insert(0, os.path.join(ROOT, "tools"))
         from common import COURSE
         from converter.review import question_png
         if m.group(1) != COURSE:
