@@ -124,7 +124,8 @@ async function bkSave(q, from) {                           // q: the editor's (o
   return kept.id;
 }
 async function bkNew(type) {                                // a new question, in the course's newest style, kept at once -> its id
-  const newest = [...C.entries].filter(e => e.type === "written").sort((a, b) => year(b) - year(a))[0];
+  const byYear = [...C.entries].filter(e => !e.local).sort((a, b) => year(b) - year(a));
+  const newest = byYear.find(e => e.type === "written") || byYear[0];   // (its style: a written one's has the scheme's too)
   await need([newest.id]);
   const base = C.q[newest.id], now = new Date().toISOString(), id = `local-${Date.now().toString(36)}`;
   let n = 0;

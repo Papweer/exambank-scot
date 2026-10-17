@@ -24,7 +24,6 @@
   --fs: 13.5px; --ctl: 30px; --ctl-sm: 26px; --pad: 12px; --gap: 12px; --gap-lg: 18px; --gutter: 20px; --icon: 16px;
   --side-w: 260px; --card-min: 240px; --thumb-h: 160px;
   --r-btn: 9px; --r-panel: 12px; --r-input: 9px; --r-chip: 9px; --r-sheet: 3px;
-  --desk: color-mix(in srgb, var(--text) 6%, var(--base));
   --sticky-top: var(--nav-h, 52px);                      /* (the navigation bar sets --nav-h) */
 }
 @media (pointer: coarse) { :root { --ctl: 40px; --ctl-sm: 36px; } }
@@ -102,7 +101,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .field.select { padding-right: calc(var(--ctl) * .3 + 22px); }
 .field.select select { appearance: none; -webkit-appearance: none; cursor: pointer; }
 .field .caret { position: absolute; right: calc(var(--ctl) * .3); pointer-events: none; --icon: 15px; }
-.field.text { width: 320px; max-width: 100%; }
+.field.wide { width: 320px; max-width: 100%; }
 .field:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); }
 .field :focus-visible { outline: none; }
 .check { display: flex; align-items: center; gap: 10px; min-height: var(--ctl-sm); cursor: pointer; }
@@ -114,7 +113,6 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .check input:checked + .box .icon { opacity: 1; }
 .check input:focus-visible + .box { outline: 2px solid var(--accent); outline-offset: 2px; }
 .check-label { flex: 1; min-width: 0; }
-.check[data-unit] .check-label::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 8px; border-radius: 50%; background: var(--unit); vertical-align: middle; }
 input[type="number"] { -moz-appearance: textfield; appearance: textfield; }      /* (no browser arrows: the site draws its own steppers) */
 input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
 .switch { display: inline-flex; align-items: center; gap: 10px; min-height: var(--ctl-sm); cursor: pointer; }
@@ -166,12 +164,6 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
 .details div { display: grid; grid-template-columns: 88px minmax(0, 1fr); gap: 10px; align-items: center; }
 .details dt { color: var(--subtext0); }
 .details dd { margin: 0; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-.lrow { display: flex; align-items: center; gap: 12px; padding: 10px var(--pad); }
-.lrow + .lrow { border-top: 1px solid var(--surface1); }
-.lrow-icon { display: grid; place-items: center; width: calc(var(--ctl) - 2px); height: calc(var(--ctl) - 2px); flex: none; border-radius: var(--r-input); background: var(--surface0); color: var(--subtext0); }
-.lrow-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
-.lrow-main .dim { font-size: .92em; }
-.lrow-actions { display: flex; align-items: center; gap: 4px; }
 .empty { grid-column: 1 / -1; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px; padding: 48px 16px; }
 .empty h2 { font-size: 1.15em; font-weight: 600; }
 .empty p { color: var(--subtext0); max-width: 46ch; }
@@ -269,3 +261,9 @@ body.sheet-open { overflow: hidden; }
 .dialog-body p { color: var(--subtext0); }
 .dialog-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
 .dialog .btn.danger { background: var(--bad); border-color: var(--bad); color: var(--base); }
+
+/* a question's last try in Practice (app.js recTag), on Browse's results and Practice's lists */
+.rec { margin-left: auto; padding: 0 6px; border-radius: 6px; font-size: .86em; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.rec[data-r="full"] { background: var(--ok-soft); color: var(--ok); }
+.rec[data-r="lost"] { background: var(--bad-soft); color: var(--bad); }
+.rec[data-r="unmarked"] { background: var(--surface0); color: var(--subtext0); }

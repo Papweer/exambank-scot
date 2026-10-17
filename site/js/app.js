@@ -14,9 +14,9 @@ const PAGE = { w: 595.28, h: 841.89 };                     // A4, pt
 
 // ---------- the course: its data (fetched when it is chosen) and its profile (profiles.js) ----------
 const LEVELS = [["n5", "National 5", "N5"], ["higher", "Higher", "H"], ["ah", "Advanced Higher", "AH"]];   // (the short forms wherever space is short)
-// The course shown: {id, name, level, subject, levelId, letter, profile, entries (the index), byId, q (questions in
-// full, as their papers load), tax (the taxonomy), search, rels, sheets, papers (each one's version), units, unit,
-// series, years, marks}
+// The course shown: {id, name, level, subject, levelId, letter, profile, entries (the index, yours among them),
+// byId, q (questions in full, as their papers load), loads (each paper's fetch), mine (your questions: bank.js), tax
+// (the taxonomy), search, rels, sheets, papers (each one's version), units, unit, series, years, marks}
 let C = null;
 const courseHooks = [];
 const onCourse = fn => courseHooks.push(fn);             // (a page's own course-derived data, made again for a new course)
@@ -83,6 +83,8 @@ const unitShort = u => C.unit[u]?.short || u;
 const kindName = k => !k ? "No kind yet" : C.profile.kinds[k] || KIND_NAMES[k] || k[0].toUpperCase() + k.slice(1);
 // routine or non-routine, challenging or not: labels of a marked part (a question that is one part carries its part's)
 const DEMAND_NAMES = { routine: "Routine", non: "Non-routine" };
+const TYPE_NAMES = { mcq: "Multiple choice", written: "Written" };
+const typeName = e => TYPE_NAMES[e.type] || e.type;
 const demandOf = p => p.routine === false ? "non" : "routine";
 const hardOf = p => p.challenging ? "yes" : "no";
 const leafParts = q => (q.parts || []).filter(p => p.marks != null);
@@ -316,6 +318,7 @@ function render() {
   setActiveNav();
   fit(main);
 }
+function redraw() { const y = scrollY; render(); window.scrollTo(0, y); }   // (the page drawn again where it is scrolled)
 
 const BACK_NAMES = { browse: "Browse", build: "Paper builder", papers: "Saved papers", mine: "My questions", library: "My library" };
 document.addEventListener("click", ev => { if (ev.target.closest?.('a[href="#"]')) ev.preventDefault(); }, true);   // (an action's link goes nowhere)

@@ -40,9 +40,6 @@ body.bd-dragging, body.bd-dragging * { cursor: grabbing !important; }
 @media (hover: none) { .bd-crow[data-picked="true"] .bd-cmore { visibility: visible; } .bd-crow[data-picked="true"] .bd-cmarks { visibility: hidden; } }
 .bd-crow:focus-visible .bd-cmore, .bd-cmore:focus-visible, .bd-cmore[aria-expanded="true"] { visibility: visible; }
 .bd-crow:is(:focus-visible, :has(.bd-cmore:focus-visible), :has(.bd-cmore[aria-expanded="true"])) .bd-cmarks { visibility: hidden; }
-.pop-item:disabled { opacity: .4; cursor: default; }
-.pop-item:disabled:hover { background: none; }
-.pop-item.danger, .pop-item.danger > .icon { color: var(--bad); }
 
 /* ---------- the marks breakdown ---------- */
 .bd-balbar { display: flex; gap: 2px; height: 10px; margin-bottom: 4px; overflow: hidden; border-radius: 5px; background: var(--surface0); }
@@ -60,7 +57,6 @@ body.bd-dragging, body.bd-dragging * { cursor: grabbing !important; }
 .bd-bunit summary:hover { background: var(--hover-row, var(--surface0)); }
 .bd-bunit summary .bd-brow > span::after { content: "▸"; color: var(--overlay1); font-size: .8em; }
 .bd-bunit[open] summary .bd-brow > span::after { content: "▾"; }
-.bd .fgroup-title .tag { margin-left: 4px; font-weight: 500; }
 
 /* ---------- the layout settings ---------- */
 .bd-lay { display: flex; flex-direction: column; gap: 12px; }
@@ -117,8 +113,6 @@ body.bd-dragging, body.bd-dragging * { cursor: grabbing !important; }
 .bd-qtools, .bd-stools { position: absolute; }
 .bd-qtools[hidden], .bd-stools[hidden] { display: none; }
 .bd-qtools { z-index: 7; display: flex; align-items: center; gap: 1px; padding: 3px; border: 1px solid var(--surface1); border-radius: var(--r-btn); background: var(--base); box-shadow: var(--shadow-pop); }
-.bd-qtools .iconbtn { width: var(--ctl-sm); height: var(--ctl-sm); }
-.bd-qtools .iconbtn.danger { color: var(--bad); }
 .bd-qlabel { min-width: 24px; padding: 0 6px; font-weight: 600; text-align: center; font-variant-numeric: tabular-nums; white-space: nowrap; }
 
 .bd-stools { z-index: 6; pointer-events: none; }

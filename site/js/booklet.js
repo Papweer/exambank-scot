@@ -7,7 +7,6 @@
 
 const bdFormat = () => C.profile.booklet;
 const BD_GIVEN_W = 400;                                    // a stated result's width (pt; it sits 30 pt from the question's number: builder.css)
-const ROMAN = ["i", "ii", "iii", "iv", "v", "vi", "vii", "viii", "ix", "x"];
 const bdMaxSpace = () => { const g = bdFormat().page.answers; return g.bottom - g.top - 40; };   // (the tallest a part's answer space can be, pt)
 const sheetOn = id => BD.L.sheets[id] !== false;           // (a course's sheet in the paper: all of them unless left out)
 
@@ -26,26 +25,26 @@ function bdNumbers() {                                     // each question's nu
 const bdTwo = () => { const { mcq, written } = paperItems(); return !!(BD.L.booklets && mcq.length && written.length); };
 const bdPart = (id, label) => (C.q[id]?.parts || []).find(p => p.label === label);
 const bdSpaceOf = (id, label) => BD.space.get(`${id}|${label}`) ?? bdPart(id, label)?.space ?? 0;
-const bdLeaves = id => (C.byId[id].parts || []).filter(p => p.marks != null);
+const bdLeaves = id => leafParts(C.byId[id]);
 const bdKeeps = (id, label) => { const k = BD.keep.get(id); return !k || k.some(l => l === label || l.startsWith(`${label}.`)); };   // (a parent: any part under it)
 const bdMarks = id => { const k = BD.keep.get(id); return k ? bdLeaves(id).filter(p => k.includes(p.label)).reduce((s, p) => s + p.marks, 0) : C.byId[id].marks; };
 const bdMarksOf = ids => ids.reduce((s, id) => s + bdMarks(id), 0);
 const bdMissing = (id, p) => (p.depends_on || []).filter(d => !bdKeeps(id, d));     // the parts it uses that are left out
 function bdLabels(id) {                                    // relabelled in order, (a), (b)… at each level, when parts are left out
   if (!BD.keep.has(id) || !BD.L.relabel) return null;
-  const map = {}, count = {}, seq = [n => String.fromCharCode(97 + n), n => ROMAN[n] || String(n + 1), n => String.fromCharCode(65 + n)];
+  const map = {}, count = {};
   for (const p of (C.byId[id].parts || []).filter(p => bdKeeps(id, p.label))) {
     const path = p.label.split("."), depth = path.length - 1, up = depth ? map[path.slice(0, -1).join(".")] : "";
     const n = count[`${up}|${depth}`] = (count[`${up}|${depth}`] ?? -1) + 1;
-    map[p.label] = (up ? `${up}.` : "") + (seq[depth] || seq[2])(n);
+    map[p.label] = (up ? `${up}.` : "") + partName(depth, n);
   }
   return map;
 }
 const bdShown = (id, l) => label((bdLabels(id) || {})[l] || l);   // a part's label as the paper shows it
-// the result of a part left out, stated before the part using it: the bank's words (runs) or as edited ("^" a power)
-const runsHtml = runs => (runs || []).map(r => { let h = esc(r.s); if (r.sup) h = `<sup>${h}</sup>`; if (r.sub) h = `<sub>${h}</sub>`; if (r.b) h = `<b>${h}</b>`; if (r.i) h = `<i>${h}</i>`; return h; }).join("");
-const bdGivenText = (id, p) => BD.given.get(`${id}|${p.label}`) ?? (p.given || []).map(r => r.sup ? `^${r.s}` : r.s).join("");
-const bdGivenHtml = (id, p) => BD.given.has(`${id}|${p.label}`) ? esc(BD.given.get(`${id}|${p.label}`)).replace(/\^(\S+)/g, "<sup>$1</sup>") : runsHtml(p.given);
+// the result of a part left out, stated before the part using it: the bank's words (runs) or as edited (ui.js's way:
+// "^" raised, "_" lowered)
+const bdGivenText = (id, p) => BD.given.get(`${id}|${p.label}`) ?? runsText(p.given);
+const bdGivenHtml = (id, p) => runsHtml(BD.given.has(`${id}|${p.label}`) ? textRuns(BD.given.get(`${id}|${p.label}`)) : p.given);
 let bdProbe = null;
 function bdGivenHeight(h) {                                // (measured once laid out in the paper's face, for the pages)
   if (!bdProbe) { bdProbe = document.createElement("div"); bdProbe.className = "bd-given bd-probe"; bdProbe.style.width = `${BD_GIVEN_W}px`; document.body.appendChild(bdProbe); }
@@ -249,9 +248,7 @@ function bdScheme(id, { header = true, rows = null, num = true } = {}) {
                                        keep: k => (k === "q" || bdKeeps(id, k)) && (!rows || rows.includes(k)) });
 }
 function bdSchemeRows(id) {                                // its rows in order, each with its height (to split it between pages)
-  const q = C.q[id], order = ["q", ...(q.parts || []).map(p => p.label)], rank = k => { const i = order.indexOf(k); return i < 0 ? order.length : i; };
-  return Object.keys(q.ms || {}).filter(k => { const r = q.ms[k].row; return r && (r.body.objects.length || r.marks) && (k === "q" || bdKeeps(id, k)); })
-    .sort((a, b) => rank(a) - rank(b) || (a < b ? -1 : 1))
+  return CORE.scheme.schemeRows(C.q[id], k => k === "q" || bdKeeps(id, k))
     .map(k => ({ k, h: parseFloat(bdScheme(id, { header: false, rows: [k] })?.style.height || 0) }));
 }
 const BD_MCH = 22.2, BD_MCR = 23.1;                         // Section 1's answers table: its header and its rows, pt (the SQA's)

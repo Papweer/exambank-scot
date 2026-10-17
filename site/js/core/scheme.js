@@ -10,7 +10,7 @@
 //     all); labels, part label -> the label shown (parts relabelled); header, the grey header row (default true))
 import { renderPiece, renderRules } from "./piece.js";
 
-const LABEL_W = 28.33;                                     // pt: each of the question column's three columns
+export const LABEL_W = 28.33;                                     // pt: each of the question column's three columns
 const FAMILY = "sqa-font";
 const RULE = 0.5;                                          // pt
 const HEADER_FILL = "#d9d9d9";
@@ -33,15 +33,17 @@ function box(x, y, w, h, css = {}) {
 // The table is laid out here (each row as tall as its body or its labels) and every line of it is one SVG path, the
 // header's and the frame's with the rows' printed column rules: lines drawn two ways (borders snapped to whole
 // pixels, rules where they fall) part by a pixel under a zoom.
+// a question's marking rows that print (something in them, or a mark), in its parts' order (keep: those kept)
+export function schemeRows(q, keep = null) {
+  const pieces = q.ms || {}, order = ["q", ...(q.parts || []).map(p => p.label)];
+  const rank = k => { const i = order.indexOf(k); return i < 0 ? order.length : i; };
+  return Object.keys(pieces).filter(k => { const r = pieces[k].row; return r && (r.body.objects.length || r.marks) && (!keep || keep(k)); })
+    .sort((a, b) => rank(a) - rank(b) || (a < b ? -1 : 1));
+}
 export function renderScheme(q, opts = {}) {
   const { num = `${q.source.q}.`, keep = null, labels = null, header = true, ...pieceOpts } = opts;
   const pieces = q.ms || {};
-  const order = ["q", ...(q.parts || []).map(p => p.label)];
-  const rank = k => { const i = order.indexOf(k); return i < 0 ? order.length : i; };
-  const keys = Object.keys(pieces).filter(k => {
-    const r = pieces[k].row;
-    return r && (r.body.objects.length || r.marks) && (!keep || keep(k));
-  }).sort((a, b) => rank(a) - rank(b) || (a < b ? -1 : 1));
+  const keys = schemeRows(q, keep);
   if (!keys.length) return null;
   const style = q.ms_style;
   const line = style.size * style.lf;

@@ -5,8 +5,15 @@
 .lb-sechead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; margin-bottom: var(--gap); }
 .lb-sechead h2 { font-size: 1.15em; font-weight: 600; }
 .lb-sechead h2 .count { margin-left: 4px; font-weight: 500; }
+/* a saved paper's row */
+.lb-row { display: flex; align-items: center; gap: 12px; padding: 10px var(--pad); }
+.lb-row + .lb-row { border-top: 1px solid var(--surface1); }
+.lb-row-icon { display: grid; place-items: center; width: calc(var(--ctl) - 2px); height: calc(var(--ctl) - 2px); flex: none; border-radius: var(--r-input); background: var(--surface0); color: var(--subtext0); }
+.lb-row-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.lb-row-main .dim { font-size: .92em; }
+.lb-row-actions { display: flex; align-items: center; gap: 4px; }
 .lb-item { position: relative; cursor: pointer; }
-.lb-item.lrow:hover { background: var(--hover-row, var(--surface0)); }
+.lb-item.lb-row:hover { background: var(--hover-row, var(--surface0)); }
 .lb-item .tag { margin-left: 6px; font-weight: 500; }
 .lb-topic { display: flex; align-items: center; gap: 6px; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .lb-topic .dot { width: 7px; height: 7px; flex: none; border-radius: 50%; background: var(--unit); }
@@ -37,7 +44,7 @@
 .lb-item[aria-selected="true"] .lb-tick { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
 .lb-selecting .lb-item { user-select: none; }
 .lb-card[aria-selected="true"] { box-shadow: inset 0 0 0 2px var(--accent); }
-.lrow[aria-selected="true"] { background: color-mix(in srgb, var(--accent) 8%, transparent); }
+.lb-row[aria-selected="true"] { background: color-mix(in srgb, var(--accent) 8%, transparent); }
 .lb-bar { position: sticky; bottom: calc(14px + var(--bottom-h, 0px)); z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px;
           padding: 8px 10px 8px 14px; border: 1px solid var(--surface1); border-radius: var(--r-panel); background: var(--base); box-shadow: var(--shadow-pop); }
 

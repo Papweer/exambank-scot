@@ -6,21 +6,10 @@
 // library, the theme menu) and fails on any failed check, page error, console error, failed request or data file
 // fetched without its version.
 import { chromium, firefox } from "playwright";
-import { spawn } from "node:child_process";
-import fs from "node:fs";
-import net from "node:net";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { serveBuild } from "./serve.mjs";
 
-const HERE = path.dirname(fileURLToPath(import.meta.url));
-const BUILD = path.resolve(HERE, "../site/build"), OUT = path.resolve(HERE, "out");
-if (!fs.existsSync(path.join(BUILD, "index.html"))) { console.error("No build: run .venv/bin/python site/build.py first"); process.exit(1); }
-fs.mkdirSync(OUT, { recursive: true });
-
-const port = await new Promise(ok => { const s = net.createServer().listen(0, () => { const p = s.address().port; s.close(() => ok(p)); }); });
-const server = spawn("python3", [path.resolve(HERE, "../site/serve.py"), "--port", String(port), "--bind", "127.0.0.1", "--dir", BUILD], { stdio: "ignore" });
-const base = `http://127.0.0.1:${port}/`;
-for (let k = 0; k < 50; k++) { try { await fetch(base); break; } catch { await new Promise(r => setTimeout(r, 100)); } }
+const { base, out: OUT, close } = await serveBuild();
 
 const browser = await (process.env.BROWSER === "chromium" ? chromium : firefox).launch();
 const page = await browser.newPage({ viewport: { width: 1400, height: 900 } });
@@ -38,7 +27,7 @@ const finish = async () => {
   for (const p of problems) check(false, p);
   if (failed) await page.screenshot({ path: path.join(OUT, "site-failure.png") }).catch(() => {});
   await browser.close();
-  server.kill();
+  close();
   console.log(failed ? `${failed} failed` : "all passed");
   process.exit(failed ? 1 : 0);
 };

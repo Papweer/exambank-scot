@@ -23,9 +23,9 @@ const lbMore = key => iconbtn("more", "More", `data-act="lb-menu" data-v="${key}
 function lbPaper(p) {
   const key = `paper:${p.id}`, sel = LB.selecting === "paper", picked = LB.picked.has(key);
   const here = p.id === BD.current ? `<span class="tag">In the builder</span>` : "";
-  return `<div class="lb-item lrow" data-lb-open="${key}" ${sel ? `aria-selected="${picked}"` : ""}>${sel ? lbTick() : ""}<span class="lrow-icon">${icon("build")}</span>
-    <div class="lrow-main"><b>${esc(p.title)} ${here}</b><span class="dim">${plural(p.snap.basket.length, "question")} · ${bdSnapMarks(p.snap)} marks · changed ${bdWhen(p.at)}</span></div>
-    <div class="lrow-actions">${sel ? "" : lbMore(key)}</div></div>`;
+  return `<div class="lb-item lb-row" data-lb-open="${key}" ${sel ? `aria-selected="${picked}"` : ""}>${sel ? lbTick() : ""}<span class="lb-row-icon">${icon("build")}</span>
+    <div class="lb-row-main"><b>${esc(p.title)} ${here}</b><span class="dim">${plural(p.snap.basket.length, "question")} · ${bdSnapMarks(p.snap)} marks · changed ${bdWhen(p.at)}</span></div>
+    <div class="lb-row-actions">${sel ? "" : lbMore(key)}</div></div>`;
 }
 function lbQuestion(e) {
   const key = `q:${e.id}`, sel = LB.selecting === "q", picked = LB.picked.has(key), warn = dtWarnings(C.q[e.id]).map(w => w.text).join("; ");
@@ -42,7 +42,7 @@ function lbQuestion(e) {
 // ---------- finding your questions: a search box, the type as a switch, the units as chips ----------
 function lbFind() {
   return `<div class="lb-tools"><label class="field search lb-search">${icon("search")}<input type="search" id="lb-q" placeholder="Search your questions" aria-label="Search your questions" value="${esc(LB.q)}" autocomplete="off"></label>
-    ${tabs([["", "All"], ["mcq", "Multiple choice"], ["written", "Written"]], LB.type, "lb-type", "choice")}
+    ${tabs([["", "All"], ...Object.entries(TYPE_NAMES)], LB.type, "lb-type", "choice")}
     <div class="chips">${C.units.filter(u => !u.off).map(u => `<button class="chip lb-unit" data-act="lb-unit" data-v="${u.id}" data-unit="${u.id}" aria-pressed="${LB.unit === u.id}">${esc(u.short)}</button>`).join("")}</div></div>`;
 }
 // where yours are kept, with a backup (Safari clears a site's storage after 7 days without a visit)
@@ -91,7 +91,7 @@ async function lbImported(files) {
   const { added, papers, other } = await bkImport(files);
   const said = [added ? `${plural(added, "question")} added to My questions` : "", papers ? "paper files can't be imported yet" : "", other ? `${plural(other, "file")} not a question file` : ""].filter(Boolean);
   toast(said.length ? `${said.join("; ")}.`.replace(/^./, c => c.toUpperCase()) : "Those questions are here already");
-  if (added) lbRedraw();
+  if (added) redraw();
 }
 function lbPick() {
   const input = document.createElement("input");
@@ -120,7 +120,6 @@ document.addEventListener("drop", ev => {
 });
 
 // ---------- actions ----------
-const lbRedraw = () => { const y = scrollY; render(); window.scrollTo(0, y); };
 const lbFileName = ids => ids.length === 1 ? `${shortLabel(C.byId[ids[0]])}.json` : `My questions (${C.name}, ${new Date().toISOString().slice(0, 10)}).json`;
 function lbDelete(keys) {                                  // (papers and questions, back with Undo; questions a paper uses: asked first)
   const ids = keys.filter(k => k.startsWith("q:")).map(k => k.slice(2));
@@ -144,18 +143,18 @@ function lbDeleteNow(keys) {
   state.basket = state.basket.filter(id => !ids.includes(id));
   const putBack = ids.length ? bkDelete(ids) : () => {};
   setActiveNav();
-  lbRedraw();
+  redraw();
   toast(`Deleted ${keys.length === 1 ? "it" : plural(keys.length, keys[0].startsWith("paper") ? "paper" : "question")}`, () => {
     putBack();
     papers.splice(0, papers.length, ...before.papers); BD.current = before.current; BD.savedSig = before.saved; state.basket = before.basket;
-    setActiveNav(); lbRedraw();
+    setActiveNav(); redraw();
   });
 }
 async function lbDuplicate(key) {
   const [kind, id] = key.split(":");
-  if (kind === "paper") { const p = bdPaperList().find(x => x.id === id), title = `${p.title} (copy)`; bdPaperList().push({ id: `paper-${Date.now()}`, title, at: Date.now(), snap: { ...p.snap, title } }); }
+  if (kind === "paper") { const p = bdPaperList().find(x => x.id === id); bdCopyOf(p.snap, p.title); }
   else await bkDuplicate(id);
-  lbRedraw();
+  redraw();
   toast("Duplicated");
 }
 function lbToggle(key, run) {                              // a tick, or (shift-click) the run from the last one ticked
@@ -165,7 +164,7 @@ function lbToggle(key, run) {                              // a tick, or (shift-
     for (const k of keys.slice(a, b + 1)) LB.picked.add(k);
   } else if (LB.picked.has(key)) LB.picked.delete(key); else LB.picked.add(key);
   LB.anchor = key;
-  lbRedraw();
+  redraw();
 }
 document.addEventListener("click", ev => {
   if (!["papers", "mine", "library"].includes(state.page)) return;
@@ -186,11 +185,11 @@ document.addEventListener("click", ev => {
   const qIds = () => [...LB.picked].filter(k => k.startsWith("q:")).map(k => k.slice(2));
   switch (d.act) {
     case "lb-new": return bdNewPaper();
-    case "lb-select": LB.selecting = d.v === "done" || LB.selecting === d.v ? null : d.v; LB.picked.clear(); LB.anchor = null; return lbRedraw();
+    case "lb-select": LB.selecting = d.v === "done" || LB.selecting === d.v ? null : d.v; LB.picked.clear(); LB.anchor = null; return redraw();
     case "lb-all": {
       const keys = $$(`[data-lb-open^="${d.v === "paper" ? "paper" : "q"}:"]`).map(el => el.dataset.lbOpen), all = keys.every(k => LB.picked.has(k));
       for (const k of keys) all ? LB.picked.delete(k) : LB.picked.add(k);
-      return lbRedraw();
+      return redraw();
     }
     case "lb-menu": {
       const [kind, id] = d.v.split(":");
@@ -211,18 +210,14 @@ document.addEventListener("click", ev => {
       if (!ids.length) return toast("Not built yet: papers download from the builder.");
       return bkDownload(lbFileName(ids), bkFile(ids));
     }
-    case "lb-badd": {
-      const add = qIds().filter(id => !state.basket.includes(id));
-      state.basket.push(...add); setActiveNav(); pulseCount();
-      return toast(`Added ${plural(add.length, "question")} to the paper`);
-    }
+    case "lb-badd": return addToPaper(qIds());
     case "lb-bdel": return lbDelete([...LB.picked]);
-    case "lb-unit": LB.unit = LB.unit === d.v ? "" : d.v; return lbRedraw();
-    case "lb-type": LB.type = d.v; return lbRedraw();
+    case "lb-unit": LB.unit = LB.unit === d.v ? "" : d.v; return redraw();
+    case "lb-type": LB.type = d.v; return redraw();
     case "lb-import": return lbPick();
   }
 });
-document.addEventListener("input", ev => { if (ev.target.id === "lb-q") { LB.q = ev.target.value; lbRedraw(); } });
+document.addEventListener("input", ev => { if (ev.target.id === "lb-q") { LB.q = ev.target.value; redraw(); } });
 document.addEventListener("keydown", ev => {
-  if (ev.key === "Escape" && LB.selecting && ["papers", "mine", "library"].includes(state.page) && !$(".pop-layer") && !$("#layer").innerHTML) { LB.selecting = null; LB.picked.clear(); lbRedraw(); }
+  if (ev.key === "Escape" && LB.selecting && ["papers", "mine", "library"].includes(state.page) && !$(".pop-layer") && !$("#layer").innerHTML) { LB.selecting = null; LB.picked.clear(); redraw(); }
 });

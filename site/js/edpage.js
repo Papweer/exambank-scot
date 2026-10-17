@@ -50,8 +50,8 @@ function renderEdit(main, id) {
     ED.back ||= e.local ? { page: "mine", name: "My questions" } : { page: "question", arg: id, name: "The question" };
   }
   edViewport(true);
+  ED.sideTab = ED.sels.length ? "item" : "question";        // (before the page: its panel is drawn for the tab)
   main.innerHTML = edPageHtml();
-  ED.sideTab = ED.sels.length ? "item" : "question";
   edRefresh();
   edDocking();
   if (ED.draftAt) {                                         // (a draft put back: said, with a way to throw it away)
@@ -174,8 +174,7 @@ onRoute(to => {                                             // (leaving the page
 addEventListener("pagehide", () => { if (state.page === "edit" && ED.q) edDraftFlush(); });   // (the tab closed: the draft written now)
 
 // ---------- keeping it: saving, the draft, Cancel ----------
-const edWhen = t => { const d = new Date(t), hm = d.toTimeString().slice(0, 5);
-  return d.toDateString() === new Date().toDateString() ? `today at ${hm}` : `${d.getDate()} ${BD_MONTHS[d.getMonth()]} at ${hm}`; };
+const edWhen = t => `${dayWord(t)} at ${new Date(t).toTimeString().slice(0, 5)}`;
 function edStatus() {                                       // [text, kind]: what the page says of saving
   const e = C.byId[ED.id];
   if (ED.saving) return ["Saving…", "saving"];

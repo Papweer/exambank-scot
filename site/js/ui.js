@@ -1,8 +1,7 @@
-// What the website's pages share and anything else drawing questions the site's way can use (the editor's design
-// prototypes, design/editor/, load it too): the rendering core's entry points, small helpers, the icons and buttons,
-// page parts that know nothing of the course, how a question is drawn (its slots filled with the paper's number,
-// labels, marks and option letters), toasts and dialogs. The first of the site's scripts (build.py), in their one
-// scope; it starts nothing.
+// What the website's pages share: the rendering core's entry points, small helpers, the icons and buttons, short rich
+// text (a stated result), page parts that know nothing of the course (a crumb links to a page of the course shown:
+// app.js's addressOf), how a question is drawn (its slots filled with the paper's number, labels, marks and option
+// letters), toasts and dialogs. The first of the site's scripts (build.py), in their one scope; it starts nothing.
 "use strict";
 const { setMetrics } = CORE.fontmetrics;
 const { addMaths } = CORE.maths;
@@ -90,6 +89,32 @@ const btn = (text, ic, { kind = "", attrs = "", sm = false } = {}) =>
   `<button class="btn ${kind}${sm ? " sm" : ""}" title="${esc(text)}" ${attrs}>${ic ? icon(ic) : ""}<span class="lbl">${esc(text)}</span></button>`;
 const iconbtn = (ic, text, attrs = "", cls = "") => `<button class="iconbtn ${cls}" aria-label="${esc(text)}" title="${esc(text)}" ${attrs}>${icon(ic)}</button>`;
 
+// a part's letter at its depth, as the papers number them: (a), (i), (A)
+const ROMAN = ["i", "ii", "iii", "iv", "v", "vi", "vii", "viii", "ix", "x", "xi", "xii"];
+const partName = (depth, k) => depth === 0 ? String.fromCharCode(97 + k) : depth === 1 ? ROMAN[k] || String(k + 1) : String.fromCharCode(65 + k);
+// a day as the pages say it: "today", "12 Oct"
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const dayWord = t => { const d = new Date(t); return d.toDateString() === new Date().toDateString() ? "today" : `${d.getDate()} ${MONTHS[d.getMonth()]}`; };
+
+// ---------- a short rich text (a part's stated result): runs, typed as text the typing aids' way ----------
+// "^" raises and "_" lowers what follows to a space ("m s^-2"), "x10^" is a power of ten; "." between digits becomes
+// the paper's "·" where it prints that (middleDot)
+const runsHtml = runs => (runs || []).map(r => { let h = esc(r.s); if (r.sup) h = `<sup>${h}</sup>`; if (r.sub) h = `<sub>${h}</sub>`; if (r.b) h = `<b>${h}</b>`; if (r.i) h = `<i>${h}</i>`; return h; }).join("");
+const runsText = runs => (runs || []).map(r => r.sup ? `^${r.s}` : r.sub ? `_${r.s}` : r.s).join("");
+function textRuns(text, middleDot = false) {
+  text = text.replace(/(\d) ?[x×] ?10 ?\^/g, "$1 × 10^");   // ("3 x10^" is "3 × 10" with a raised power)
+  if (middleDot) text = text.replace(/(\d)\.(?=\d)/g, "$1·");
+  const runs = [], re = /([\^_])(\S+)/g;
+  let k = 0, m;
+  while ((m = re.exec(text))) {
+    if (m.index > k) runs.push({ s: text.slice(k, m.index) });
+    runs.push({ s: m[1] === "^" ? m[2].replace(/-/g, "−") : m[2], [m[1] === "^" ? "sup" : "sub"]: 1 });
+    k = re.lastIndex;
+  }
+  if (k < text.length) runs.push({ s: text.slice(k) });
+  return runs.filter(r => r.s);
+}
+
 // ---------- questions drawn by the rendering core ----------
 // The paper's own marks go into the slots: the number, part labels, marks and option letters.
 function fillSlots(q, piece, num, { marks = true, labels = null, own = null } = {}) {   // labels: the parts relabelled (the builder); own: a scheme row's max mark
@@ -170,10 +195,10 @@ function sheet({ el, w, h = null }, { pad = 22, pref = null, cls = "" } = {}) {
 }
 
 // ---------- page parts ----------
-function pagehead(title, sub, actions = "", { crumb = null, titleHtml = null } = {}) {   // crumb: [page, label] or [null, label, its attributes]
+function pagehead(title, sub, actions = "", { crumb = null } = {}) {   // crumb: [page, label] or [null, label, its attributes]
   return `<header class="pagehead">
     ${crumb ? `<a class="crumb" href="${crumb[0] ? addressOf(crumb[0]) : "#"}" ${crumb[2] || `data-go="${crumb[0]}"`}>${icon("left")}<span>${esc(crumb[1])}</span></a>` : ""}
-    <div class="ph-text">${titleHtml || `<h1 class="ph-title">${esc(title)}</h1>`}${sub ? `<p class="ph-sub">${sub}</p>` : ""}</div>
+    <div class="ph-text"><h1 class="ph-title">${esc(title)}</h1>${sub ? `<p class="ph-sub">${sub}</p>` : ""}</div>
     <div class="ph-actions">${actions}</div></header>`;
 }
 const panel = (title, body, { actions = "", cls = "", flush = false } = {}) =>

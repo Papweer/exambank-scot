@@ -1,7 +1,7 @@
 // A piece drawn from its objects: every run absolutely placed at the layout model's position (layout.js), so the
 // browser never wraps or shapes across runs and the converter can predict every line. 1 CSS px = 1 pt; scale the
 // container by a transform to zoom (never CSS zoom: WebKit holds zoomed text at its minimum size, 9 px).
-//   renderPiece(piece, style, opts) -> HTMLElement   (opts.fill: draw slots with their `_fill` text; development)
+//   renderPiece(piece, style, opts) -> HTMLElement   (opts.fill: draw slots with their `_fill` text, as printed)
 // Draws text, formulas (from the maths cache, maths.js), tables, groups (figures, options), drawings and slots.
 import { getMetrics, face } from "./fontmetrics.js";
 import { place, size, first, scriptShift } from "./layout.js";
@@ -17,7 +17,7 @@ function setFace(st, run) {
   if (run.b) st.fontWeight = "bold";
   if (run.i) st.fontStyle = "italic";
 }
-function baselineOffset(run, sz, lineHeight) {
+export function baselineOffset(run, sz, lineHeight) {
   const key = `${face(run)}|${sz}|${lineHeight}`;           // (a scheme's line height differs from its paper's)
   if (!baselineCache.has(key)) {
     const probe = document.createElement("span");
@@ -146,7 +146,7 @@ function renderTable(obj, style, opts) {
   return el;
 }
 
-// a group (an option, later a figure): its children placed in it
+// a group (a figure, an option): its children placed in it
 function renderGroup(obj, style, opts) {
   const el = document.createElement("div");
   el.className = `group ${obj.role || ""}`;
@@ -171,7 +171,7 @@ function renderObject(obj, style, opts) {
     : obj.t === "group" ? renderGroup(obj, style, opts) : obj.t === "table" ? renderTable(obj, style, opts)
     : obj.t === "slot" && opts.fill ? renderSlot(obj, style) : null;
   if (!el) return document.createComment(obj.t);
-  if (obj.id) el.dataset.id = obj.id;                   // (what the review page outlines, what the editor will select)
+  if (obj.id) el.dataset.id = obj.id;                   // (what the review page outlines and the editor picks)
   return el;
 }
 

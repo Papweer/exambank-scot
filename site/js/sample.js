@@ -15,7 +15,7 @@ function samplePaper() {
 function sampleSaved() {
   const on = sampleUnits(), first = on[0], last = on[on.length - 1], day = 864e5;
   return [
-    { title: "Prelim practice, Section 1", days: 7, ids: sampleNewest(e => e.type === "mcq").slice(0, 25) },
+    { title: "Prelim, Section 1", days: 7, ids: sampleNewest(e => e.type === "mcq").slice(0, 25) },
     { title: `${first?.name || C.subject} homework`, days: 14, ids: sampleNewest(e => e.type === "written" && e.unit === first?.id).slice(0, 4) },
     { title: `${last?.short || C.subject} starter`, days: 18, ids: sampleNewest(e => e.unit === last?.id).slice(0, 3) },
   ].map(p => ({ title: p.title, at: Date.now() - p.days * day, ids: p.ids.map(e => e.id) }));

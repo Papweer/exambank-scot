@@ -22,7 +22,7 @@ const ED = {
   id: null, q: null, orig: null,                            // the question open (its id: the bank's, or yours), its working copy,
                                                             //  and what it came from (the bank's question; yours: as it was opened)
   from: null, isNew: false,                                 // the bank question it is a copy of; a question of your own made new
-  back: null,                                               // where Cancel goes: {hash, name}
+  back: null,                                               // where Cancel goes: {page, arg, name}
   undo: [], redo: [], saved: null, draftAt: null,           // the copy as last saved (a snapshot), a draft's time
   view: null,                                               // an earlier version shown in place of the copy: {i, name, q}
   sels: [],                                                 // what is picked: [{fk, id}], one frame and one level
@@ -176,10 +176,7 @@ function edLetters(q = ED.q) {                              // the options' lett
   walk(q.pieces.stem?.objects);
   return out.length ? [...new Set(out)] : optionKeys();
 }
-function edMsKeys(q) {                                      // the marking rows in part order
-  const order = ["q", ...(q.parts || []).map(p => p.label)], rank = k => { const i = order.indexOf(k); return i < 0 ? order.length : i; };
-  return Object.keys(q.ms || {}).filter(k => { const r = q.ms[k].row; return r && (r.body.objects.length || r.marks); }).sort((a, b) => rank(a) - rank(b));
-}
+const edMsKeys = q => CORE.scheme.schemeRows(q);            // the marking rows in part order
 
 // ---------- drawing: the question's sheets, each part's marking under it ----------
 function edSheet(content, wPt, hPt, s, frames, make, cls = "") {
@@ -243,7 +240,7 @@ function edCanvas(box) {
   const left = Math.min(0, ...pieces.map(([, p]) => p.x0 || 0));
   const qW = Math.max(...pieces.map(([, p]) => p.w)) - left + 8 + 2 * ED_PAD;
   const msKeys = edMsKeys(q);
-  const msW = msKeys.length ? 3 * 28.33 + q.ms[msKeys[0]].row.cols.reduce((s, c) => s + c.w, 0) + 2 * ED_PAD : 0;
+  const msW = msKeys.length ? 3 * CORE.scheme.LABEL_W + q.ms[msKeys[0]].row.cols.reduce((s, c) => s + c.w, 0) + 2 * ED_PAD : 0;
   const s = ED.zoom ? ED.zoom * PRINT : Math.min(1.25 * PRINT, avail / Math.max(qW, msW));
   ED.scale = s;
   const stack = document.createElement("div");
@@ -797,7 +794,7 @@ function edPinchEnd() {
   ED.zoom = Math.round(p.z0 * p.f * 100) / 100;
   edRefresh();
   const r = $("#ed-canvas .ed-stack")?.getBoundingClientRect();
-  if (r) (document.querySelector(".ed-scroll") || window).scrollBy(0, r.top + p.py * p.f - p.mid.y);
+  if (r) window.scrollBy(0, r.top + p.py * p.f - p.mid.y);
 }
 
 // the menu at a point (a right click, or a long press): what is under it, then the actions
@@ -1133,8 +1130,7 @@ function edPropsHtml() {
 function edPanelHtml(kind) {
   if (ED.showOrig) return edViewPanel();
   if (kind === "question") return edDetailsHtml();
-  if (kind === "item") return ED.sels.length ? edPropsHtml() : `<div class="empty ed-empty"><span class="empty-icon">${icon("select")}</span><p>Pick something on the question to see and change it.</p></div>`;
-  return ED.sels.length ? edPropsHtml() : edDetailsHtml();
+  return ED.sels.length ? edPropsHtml() : `<div class="empty ed-empty"><span class="empty-icon">${icon("select")}</span><p>Pick something on the question to see and change it.</p></div>`;
 }
 function edPanels() {                                       // every panel shown, filled again (the focused field kept)
   const f = document.activeElement?.dataset?.edProp;

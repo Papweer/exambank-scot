@@ -476,23 +476,9 @@ function txUndo() { if (!ED.undo.length) return; const pos = { a: ET.a, f: ET.f 
 function txRedo() { if (!ED.redo.length) return; edRedo(); if (ET) txDraw(true); }
 
 // ---------- the browser's own: an editable copy of the section's lines while it is typed in ----------
-const txBase = new Map();                                   // (the browser's baseline in a run's box, by face and size)
-function txBaselineIn(run, sz) {
-  const key = `${txFace(run)}|${sz}`;
-  if (!txBase.has(key)) {
-    const m = getMetrics()[txFace(run)], a = m.ascent / m.upem, d = -m.descent / m.upem;
-    const probe = document.createElement("span");
-    Object.assign(probe.style, { position: "absolute", visibility: "hidden", whiteSpace: "pre", fontFamily: "sqa-font", fontSize: `${sz}px`, lineHeight: String(a + d),
-                                 fontWeight: run.b ? "bold" : "normal", fontStyle: run.i ? "italic" : "normal" });
-    probe.textContent = "x";
-    const mark = document.createElement("span");
-    Object.assign(mark.style, { display: "inline-block", width: "0", height: "0", verticalAlign: "baseline" });
-    probe.appendChild(mark);
-    document.body.appendChild(probe);
-    txBase.set(key, mark.getBoundingClientRect().bottom - probe.getBoundingClientRect().top);
-    probe.remove();
-  }
-  return txBase.get(key);
+function txBaselineIn(run, sz) {                            // (the browser's baseline in a run's box: the core measures it)
+  const m = getMetrics()[txFace(run)];
+  return CORE.piece.baselineOffset(run, sz, (m.ascent - m.descent) / m.upem);
 }
 function txCeMount() {
   const sf = edSurfaceOf(ET.ref), fr = sf?.frames.find(f => f.fk === ET.ref.fk), el = fr?.el.querySelector(`[data-id="${ET.ref.id}"]`);

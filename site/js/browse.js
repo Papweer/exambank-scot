@@ -18,7 +18,7 @@ function browseFilters() {
   const hasRels = Object.keys(C.tax.formulas || {}).length > 0;
   FILTERS = [
     { id: "topic", name: "Unit and topic", group: "content", main: true, ctl: "topics" },
-    { id: "type", name: "Question type", group: "question", main: true, opts: [["mcq", "Multiple choice"], ["written", "Written"]], get: e => e.type },
+    { id: "type", name: "Question type", group: "question", main: true, opts: Object.entries(TYPE_NAMES), get: e => e.type },
     { id: "kind", name: "Kind of question", group: "question", main: true, opts: (C.tax.kinds || []).map(k => [k, kindName(k)]), get: e => e.kind },
     { id: "demand", name: "Routine or non-routine", group: "question", main: true, opts: Object.entries(DEMAND_NAMES), get: e => markedParts(e).map(demandOf) },
     { id: "hard", name: "Difficulty", group: "question", main: true, opts: [["yes", "Challenging"], ["no", "Normal"]], get: e => markedParts(e).map(hardOf) },
@@ -206,8 +206,7 @@ function partsLine(e, always = true) {
   return `<p class="b-parts">${ps.map(p => { const t = `${label(p.label)} ${p.marks}`; return m && partFits(p, m) ? `<mark>${t}</mark>` : t; }).join(" · ")}</p>`;
 }
 const metaTags = e => `${unitTag(e.unit)}<span class="tag topic" title="${esc(topicName(e.topics[0]))}">${esc(shortTopic(e.topics[0]))}</span>`;
-const itemClass = e => `b-item${B.picked.has(e.id) ? " picked" : ""}${B.preview === e.id ? " current" : ""}`;
-const typeName = e => e.type === "mcq" ? "Multiple choice" : "Written";
+const itemClass = e => `b-item${B.picked.has(e.id) ? " picked" : ""}`;
 
 // a result as a card: the marks and the star on the picture, the unit and topic a line each (every card the same height)
 function browseCard(e) {
@@ -513,9 +512,8 @@ function toggleTopics(ts, on) { const s = selOf("topic"); for (const t of ts) on
 function setDrawer(open) { B.drawer = open; document.body.classList.toggle("sheet-open", open); $("#b-filters .filters")?.classList.toggle("open", open); }
 function leaveOverlays() { B.preview = null; B.more = false; renderModal(); renderMore(); }
 function addPicked() {
-  const add = [...B.picked].filter(id => !state.basket.includes(id));
-  state.basket.push(...add); B.picked.clear(); setActiveNav(); bdAddingRefresh(); pulseCount();
-  toast(`Added ${plural(add.length, "question")} to the paper`);
+  addToPaper([...B.picked]);
+  B.picked.clear();
   updateResults();
 }
 document.addEventListener("click", ev => {

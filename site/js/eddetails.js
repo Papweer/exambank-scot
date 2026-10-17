@@ -48,23 +48,6 @@ function dtSetMarks(q, key, d) {                            // a part's marks, i
 }
 const dtEarlier = (q, key) => { const ks = dtKeys(q); return ks.slice(0, ks.indexOf(key)); };
 
-// what a paper prints for the parts a part depends on: typed as text, the typing aids' way ("^" raised and "_" lowered
-// to a space, "x10^" a power of ten, "." between digits the paper's decimal point)
-const dtGivenText = runs => (runs || []).map(r => r.sup ? `^${r.s}` : r.sub ? `_${r.s}` : r.s).join("");
-function dtGivenRuns(text) {
-  text = text.replace(/(\d) ?[x×] ?10 ?\^/g, "$1 × 10^");   // ("3 x10^" is "3 × 10" with a raised power)
-  if (txUsesMiddleDot()) text = text.replace(/(\d)\.(?=\d)/g, "$1·");
-  const runs = [], re = /([\^_])(\S+)/g;
-  let k = 0, m;
-  while ((m = re.exec(text))) {
-    if (m.index > k) runs.push({ s: text.slice(k, m.index) });
-    runs.push({ s: m[1] === "^" ? m[2].replace(/-/g, "−") : m[2], [m[1] === "^" ? "sup" : "sub"]: 1 });
-    k = re.lastIndex;
-  }
-  if (k < text.length) runs.push({ s: text.slice(k) });
-  return runs.filter(r => r.s);
-}
-const dtRunsHtml = runs => (runs || []).map(r => r.sup ? `<sup>${esc(r.s)}</sup>` : r.sub ? `<sub>${esc(r.s)}</sub>` : esc(r.s)).join("");
 
 // ---------- what is missing (the plan: marks, an answer, a part's marking) ----------
 function dtWarnings(q = ED.q) {
@@ -79,8 +62,6 @@ function dtWarnings(q = ED.q) {
 }
 
 // ---------- the parts' structure: added, removed, moved ----------
-const DT_ROMAN = ["i", "ii", "iii", "iv", "v", "vi", "vii", "viii", "ix", "x", "xi", "xii"];
-const dtName = (depth, k) => depth === 0 ? String.fromCharCode(97 + k) : depth === 1 ? DT_ROMAN[k] : String.fromCharCode(65 + k);
 function dtTree(q) {                                        // the parts as a tree, in printed order
   const nodes = new Map(q.parts.map(p => [p.label, { p, kids: [] }])), roots = [];
   for (const p of q.parts) (p.parent && nodes.has(p.parent) ? nodes.get(p.parent).kids : roots).push(nodes.get(p.label));
@@ -93,7 +74,7 @@ function dtFindNode(list, key) { for (const n of list) { if (n.p.label === key) 
 function dtApply(q, roots) {
   const map = new Map(), flat = [];
   const walk = (list, parent, depth) => list.forEach((n, k) => {
-    const lbl = parent ? `${parent}.${dtName(depth, k)}` : dtName(0, k);
+    const lbl = parent ? `${parent}.${partName(depth, k)}` : partName(0, k);
     map.set(n.p.label, lbl); flat.push([n.p, parent]); walk(n.kids, lbl, depth + 1);
   });
   walk(roots, null, 0);
@@ -176,8 +157,7 @@ function dtMove(key, d) {                                   // a part before or 
 }
 const dtCanMove = (key, d) => { const at = dtFindNode(dtTree(ED.q), key); const i = at ? at.list.indexOf(at.n) : -1; return i >= 0 && i + d >= 0 && i + d < at.list.length; };
 
-// ---------- the fields (the panel's cards and the page's chips share them) ----------
-const DT_DEMAND = [["", "Routine or not?"], ["routine", "Routine"], ["non", "Non-routine"]];
+// ---------- the fields (each part's card in the panel) ----------
 const dtDemand = (q, key) => { const r = dtGet(q, key, "routine"); return r == null ? "" : r ? "routine" : "non"; };
 function dtTopicOpts(cur) {
   const by = {};
@@ -185,12 +165,12 @@ function dtTopicOpts(cur) {
   return `<option value="">No topic</option>${Object.entries(by).map(([u, ts]) => `<optgroup label="${esc(C.tax.units[u] || u)}">${ts.map(([t, n]) => `<option value="${t}" ${t === cur ? "selected" : ""}>${esc(n)}</option>`).join("")}</optgroup>`).join("")}`;
 }
 const dtKindOpts = cur => `<option value="">No kind</option>${(C.tax.kinds || []).map(k => `<option value="${k}" ${k === cur ? "selected" : ""}>${esc(kindName(k))}</option>`).join("")}`;
-const dtSelect = (f, key, opts, aria, cls = "") => `<span class="field select ${cls}"><select data-dt="${f}" data-k="${key}" aria-label="${esc(aria)}">${opts}</select>${icon("down", "caret")}</span>`;
+const dtSelect = (f, key, opts, aria) => `<span class="field select"><select data-dt="${f}" data-k="${key}" aria-label="${esc(aria)}">${opts}</select>${icon("down", "caret")}</span>`;
 const dtSkillName = t => topicName(t).split(/ \/ | "| \(| design/)[0];   // ("Uncertainties", "Experimental", "Open-ended")
 const dtWhose = key => key === "q" ? "the question" : label(key);
-function dtMarksHtml(key, chip = false) {
+function dtMarksHtml(key) {
   const p = dtPart(ED.q, key);
-  return `<span class="stepper${chip ? " dt-chip dt-marks" : ""}">${iconbtn("minus", "One mark less", `data-dt-act="marks" data-k="${key}" data-d="-1" ${p.marks ? "" : "disabled"}`)}<output>${p.marks ? plural(p.marks, "mark") : "No marks"}</output>${iconbtn("plus", "One mark more", `data-dt-act="marks" data-k="${key}" data-d="1"`)}</span>`;
+  return `<span class="stepper">${iconbtn("minus", "One mark less", `data-dt-act="marks" data-k="${key}" data-d="-1" ${p.marks ? "" : "disabled"}`)}<output>${p.marks ? plural(p.marks, "mark") : "No marks"}</output>${iconbtn("plus", "One mark more", `data-dt-act="marks" data-k="${key}" data-d="1"`)}</span>`;
 }
 function dtSkillsHtml(key) {
   const on = dtGet(ED.q, key, "skills");
@@ -214,8 +194,8 @@ function dtDepsHtml(key) {                                  // the earlier parts
   if (!earlier.length) return `<p class="hint">The first part depends on no other.</p>`;
   return `<div class="chips dt-deps">${earlier.map(l => `<button class="chip" data-dt-act="dep" data-k="${key}" data-v="${l}" aria-pressed="${on.includes(l)}">${esc(label(l))}</button>`).join("")}</div>
     ${on.length ? `<label class="ed-fld dt-given"><span>When ${esc(on.map(label).join(" and "))} ${on.length > 1 ? "are" : "is"} left out of a paper, it prints</span>
-      <textarea class="field" data-dt="given" data-k="${key}" rows="2" placeholder="The value it uses, as the paper would give it">${esc(dtGivenText(p.given))}</textarea>
-      ${p.given?.length ? `<span class="dt-givenp">${dtRunsHtml(p.given)}</span>` : `<small class="hint">"^" raises to a space (m s^-2), "." between digits is the paper's decimal point.</small>`}</label>` : ""}`;
+      <textarea class="field" data-dt="given" data-k="${key}" rows="2" placeholder="The value it uses, as the paper would give it">${esc(runsText(p.given))}</textarea>
+      ${p.given?.length ? `<span class="dt-givenp">${runsHtml(p.given)}</span>` : `<small class="hint">"^" raises to a space (m s^-2), "." between digits is the paper's decimal point.</small>`}</label>` : ""}`;
 }
 function dtActsHtml(key) {                                  // move, add after, remove
   return `<div class="ed-btnrow dt-acts">${iconbtn("up", "Move it up", `data-dt-act="move" data-k="${key}" data-d="-1" ${dtCanMove(key, -1) ? "" : "disabled"}`)}${iconbtn("down", "Move it down", `data-dt-act="move" data-k="${key}" data-d="1" ${dtCanMove(key, 1) ? "" : "disabled"}`)}
@@ -227,7 +207,7 @@ function dtFieldsHtml(key) {                                // a marked part's f
     ${fld("Topic", dtSelect("topic", key, dtTopicOpts(dtGet(q, key, "topic")), `Topic of ${dtWhose(key)}`))}
     ${fld("Skills it also tests", dtSkillsHtml(key))}
     ${fld("Kind", dtSelect("kind", key, dtKindOpts(dtGet(q, key, "kind")), `Kind of ${dtWhose(key)}`))}
-    ${fld("Demand", `<div class="tabs ed-seg dt-demand" role="radiogroup">${DT_DEMAND.slice(1).map(([v, l]) => `<button role="radio" data-dt-act="demand" data-k="${key}" data-v="${v}" aria-checked="${dtDemand(q, key) === v}">${l}</button>`).join("")}</div>`)}
+    ${fld("Demand", `<div class="tabs ed-seg dt-demand" role="radiogroup">${Object.entries(DEMAND_NAMES).map(([v, l]) => `<button role="radio" data-dt-act="demand" data-k="${key}" data-v="${v}" aria-checked="${dtDemand(q, key) === v}">${l}</button>`).join("")}</div>`)}
     ${dtChallengingHtml(key)}
     ${fld("Relationships used", dtRelsTags(key))}
     ${key === "q" ? "" : fld("Depends on", dtDepsHtml(key))}`;
@@ -260,7 +240,7 @@ function edDetailsHtml() {
   }
   return `<div class="ed-details">
     <div class="ed-phead"><b>This question</b><span class="dim">${esc(edWhat())}</span></div>${warns}
-    <dl class="details"><div><dt>Type</dt><dd>${mcq ? "Multiple choice" : "Written"}</dd></div>
+    <dl class="details"><div><dt>Type</dt><dd>${typeName(q)}</dd></div>
       <div><dt>Marks</dt><dd>${plural(q.marks || 0, "mark")}</dd></div><div><dt>Unit</dt><dd>${esc(C.tax.units[m.unit] || "—")}</dd></div></dl>
     ${answer}${summary}${parts}
     ${ED.isNew ? "" : `<div class="ed-pacts">${btn("Show the original", "eye", { sm: true, attrs: 'data-ed="orig"' })}${edDirty() || ED.undo.length ? btn("Reset the whole question", "reset", { sm: true, attrs: 'data-ed="resetall"' }) : ""}</div>`}</div>`;
@@ -296,11 +276,10 @@ document.addEventListener("change", ev => {
   const t = ev.target, f = t.dataset?.dt, k = t.dataset?.k;
   if (!f) return;
   if (f === "topic" || f === "kind") return edChange(q => dtSet(q, k, f, t.value || null));
-  if (f === "demand") return edChange(q => dtSet(q, k, "routine", t.value ? t.value === "routine" : null));
   if (f === "challenging") return edChange(q => dtSet(q, k, "challenging", t.checked || null));
   if (f === "rel") return edChange(q => { const s = dtGet(q, k, "formulas"); dtSet(q, k, "formulas", t.checked ? [...s, t.value] : s.filter(x => x !== t.value)); });
   if (f === "summary") return edChange(q => { (q.meta ||= {}).summary = t.value.trim(); });
-  if (f === "given") return edChange(q => { const p = dtPart(q, k), runs = dtGivenRuns(t.value.trim()); if (runs.length) p.given = runs; else delete p.given; });
+  if (f === "given") return edChange(q => { const p = dtPart(q, k), runs = textRuns(t.value.trim(), txUsesMiddleDot()); if (runs.length) p.given = runs; else delete p.given; });
 });
 document.addEventListener("input", ev => {                  // (the relationships' search: the list narrowed as it is typed)
   const t = ev.target;

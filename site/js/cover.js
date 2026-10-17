@@ -241,7 +241,7 @@ function cvClose() {                                       // (the teacher's own
   Object.assign(CV, { open: false, adding: false, editing: null });
   cvSizer?.disconnect();
   $(".cv-layer")?.remove();
-  bdRedraw();
+  redraw();
 }
 function cvDropText(key) { delete CV.texts[key]; for (const b of Object.keys(CV.partOrder)) CV.partOrder[b] = CV.partOrder[b].filter(p => p !== key); }
 function cvNewText(book) {                                 // (a paragraph of the teacher's own, at the cover's end, ready to type)

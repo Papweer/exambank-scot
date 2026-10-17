@@ -153,19 +153,18 @@ function refillCourse() {
   if (b) { b.innerHTML = cpBody(b.dataset.level); setActiveNav(); }
 }
 async function pickCourse(level, subject) {                // (one with questions loads; one without shows the last with them, saying so)
-  state.course = { level, subject };
   closePop();
   const data = courseWithData(level, subject);
   if (data && data.id !== C.id) {
     $("#main").innerHTML = `<p class="hint loading">Loading ${esc(data.name)}…</p>`;
-    try { await loadCourse(data.id); } catch (err) { toast(`Could not load ${data.name} (${err.message})`); }
-    if (C.id === data.id) {                                 // (the same page of the course now shown; a question's page or the editor: Browse)
-      const page = ["question", "edit"].includes(state.page) ? "browse" : state.page;
-      history.pushState(null, "", addressOf(page, page === state.page ? state.arg : null));
-      navbar();
-      return moved();
-    }
+    try { await loadCourse(data.id); } catch (err) { toast(`Could not load ${data.name} (${err.message})`); return render(); }
+    state.course = { level, subject };                      // (the same page of the course now shown; a question's page or the editor: Browse)
+    const page = ["question", "edit"].includes(state.page) ? "browse" : state.page;
+    history.pushState(null, "", addressOf(page, page === state.page ? state.arg : null));
+    navbar();
+    return moved();
   }
+  state.course = { level, subject };
   navbar();
   render();
 }
