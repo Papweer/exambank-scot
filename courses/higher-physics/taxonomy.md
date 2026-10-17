@@ -70,47 +70,55 @@ The level of demand of the task a part sets, as the SQA designs its papers: a ro
 at grade C is expected to manage; a non-routine part asks for what marks out a grade A candidate. Non-routine parts
 come to roughly a fifth of a paper's marks: the SQA's grade A marks are about 30% ("the level of demand of a question
 rather than the difficulty candidates may have"), but those that ask for a demanding answer candidates learn stay
-routine here. Judge the demand of the task, not how many candidates get it right: a routine part can be one many get
-wrong (a definition, a sign convention, a unit), and a non-routine part can be short and worth one mark.
+routine here. Judge the demand of the task first: a routine part can be one many get wrong (a definition, a sign
+convention, a unit), and a non-routine part can be short and worth one mark. How candidates do settles only a part
+the rules below leave borderline (the last paragraph).
 
-Routine (`true`): the standard method, applied as the course practises it, with the question leading the candidate
-to it.
+Routine (`true`): the standard method, applied as the course practises it. Whatever a kind of question needs every
+time it is set is routine, even when the question does not point it out and many candidates miss it.
 - Recall: state, name or define a law, a definition, a unit, a particle or a classification the course teaches as a
   fact; identify a standard effect, mode or component.
-- A calculation whose relationships and steps follow directly from what the question gives and asks, in a situation
-  of a kind the papers use again and again: components and times of a projectile, Newton's second law on a slope or
-  for connected bodies, momentum and impulse in a collision, work, energy and power, gravitational force, time
-  dilation and length contraction, the Doppler effect, redshift and Hubble's law, photon energy, photoelectric
-  emission, energy levels and spectra, interference and gratings, refraction and critical angle, irradiance, resistor
-  networks, EMF and internal resistance, potential dividers, capacitors, peak and r.m.s. values, mean and
-  uncertainties. A calculation the question breaks into steps for the candidate ("Calculate: (i) … (ii) …") is
-  routine however long it is.
+- A calculation whose relationships and steps follow from what the question gives and asks, in a situation of a kind
+  the papers use again and again: components and times of a projectile, Newton's second law on a slope or for
+  connected bodies, momentum and impulse in a collision, work, energy and power, gravitational force, time dilation
+  and length contraction, the Doppler effect, redshift and Hubble's law, photon energy, photoelectric emission, energy
+  levels and spectra, interference and gratings, refraction and critical angle, irradiance, resistor networks, EMF and
+  internal resistance, potential dividers, capacitors, peak and r.m.s. values, mean and uncertainties. A calculation
+  the question breaks into steps for the candidate ("Calculate: (i) … (ii) …") is routine however long it is.
+- The steps such a calculation always takes, pointed out or not: a capacitor's voltage as the supply's less the
+  resistor's, the kinetic energy at the start added to the work done, a value taken from the data sheet, given
+  information the calculation does not need.
 - "Show that" a given value follows from such a calculation.
-- Reading a value, a gradient or an area from a graph; plotting results; sketching or choosing a graph whose shape
-  the course teaches.
+- A relationship given in the question (one not on the relationships sheet) used by substitution, with whatever
+  rearranging it needs: every paper sets one, and the course reports find most candidates manage it every year.
+- Reading a value, a gradient, an intercept or an area from a graph of a kind the course teaches, even when its axes
+  do not start at zero; plotting results; sketching or choosing a graph whose shape the course teaches.
 - An explanation, description or experimental method candidates learn as an answer: why there is a threshold
   frequency, how an LED emits light in terms of bands, how to measure the acceleration down a slope, how to reduce the
   uncertainty in a standard experiment; establishing a proportional or inverse-square relationship from a table of
   data.
-- The effect of a change, with its justification, when that answer is itself learnt (a larger grating spacing gives
-  smaller angles; a larger internal resistance gives more lost volts).
-- A relationship given in the question (one not on the relationships sheet) used by straight substitution and
-  rearrangement: every paper sets one.
+- The effect of a change, with its justification, when that answer is learnt or follows directly from a relationship
+  candidates know (a larger grating spacing gives smaller angles; a larger internal resistance gives more lost volts;
+  the work done on a charge, QV, does not depend on the plates' separation).
 - A multiple-choice question asking for any of these.
 
 Non-routine (`false`): the part asks for more than the standard method applied as practised.
 - An open-ended question ("Using your knowledge of physics, comment on …"): always non-routine.
-- A step or an insight the question does not lead the candidate to, before a standard calculation can start or
-  finish: a quantity to work out that the question neither gives nor names, a choice of which of several quantities a
-  relationship needs, results to combine that the question has not linked, a condition or an assumption to spot.
-- Several effects to combine: two quantities changed at once in a relationship, a result that depends on two
-  effects, or seeing that a quantity does not change and why.
+- A step or an insight particular to this question that it does not lead the candidate to, before a standard
+  calculation can start or finish: a quantity measured from somewhere other than where the standard relationship
+  measures it, a quantity to work out that the question neither gives nor names, a choice of which of several
+  quantities a relationship needs, results to combine that the question has not linked, a condition or an assumption
+  to spot.
+- Several effects to combine: two quantities changed at once in a relationship, a result that depends on two effects.
 - A justification or explanation the candidate must build from more than one idea rather than recall: the effect of a
-  change when it is not a learnt answer, how an observation supports a model when the link takes more than one step,
-  why a result comes out as it does.
+  change when it is neither learnt nor direct from a known relationship, how an observation supports a model when the
+  link takes more than one step, why a result comes out as it does.
+- Reasoning beyond the model the course teaches (what air resistance does to a projectile's velocity graphs).
 - An unfamiliar situation, apparatus, model or analogy, where the candidate must decide which physics applies; a
-  familiar relationship used in an unfamiliar way; a relationship given in the question that the candidate must work
-  out how to use (which quantity is which, a step before or after it).
+  familiar relationship used in an unfamiliar way.
+- A relationship given in the question that must be combined with another relationship or a further step, or matched
+  to a graph's gradient or intercept to find a constant; a graph with axes the course does not use whose gradient or
+  intercept must be interpreted.
 - Evaluating a claim, a conclusion or an experimental design; suggesting an improvement, an alteration or a further
   investigation for an experiment the course does not teach; interpreting unfamiliar data.
 - A multiple-choice question that needs any of these: options or statements that only a candidate who sees the
@@ -119,6 +127,13 @@ Non-routine (`false`): the part asks for more than the standard method applied a
 Each marked part is judged on its own, given what the parts before it have set up; a question is non-routine if any
 part is. A question from an older course (the Revised and old Highers, 2007–2015) is judged against the course it was
 set for: a task that course drilled is routine even if the current course no longer teaches it.
+
+A part the rules above leave borderline is decided by how candidates do on that kind of task, as the SQA's course
+reports (2019, 2022–2025) record it: a kind of task most candidates manage when it is set is routine; one only some
+or a few manage, year after year, is non-routine. Most manage one-step calculations with the sheet's relationships,
+"show that" calculations, a given relationship substituted or rearranged, and the standard graphs of EMF and internal
+resistance, axes not starting at zero included. Only some or a few manage a given relationship matched to a graph's
+gradient to find a constant, and suggesting an improvement or an alteration to an experiment.
 
 ## Relationships (`formulas`) — which relationships a question needs
 Codes are the relationships from the SQA Higher Physics relationships sheet (plus a few skills). Tag every relationship the

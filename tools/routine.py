@@ -8,7 +8,8 @@ maintainer's go-ahead, reruns included.
                                   calling nothing
   python tools/routine.py collect BATCH   the answers of a batch submitted before (when run stopped waiting)
   python tools/routine.py report [--papers P…]   what the answers say: each paper's share of non-routine marks, the
-                                  parts the course reports say were meant to be demanding (or not), the unsure ones
+                                  maintainer's labels (review.json) and the parts the course reports say were meant to
+                                  be demanding (or not) they disagree with, the unsure ones
   python tools/routine.py compare [BATCH BATCH]   two runs' answers side by side (the last two runs by default)
 
 Each question goes as its text with its marking instructions (an image of it as printed as well changed 3 labels in
@@ -88,10 +89,13 @@ How to judge a part:
 - Work out what a candidate actually has to do for its marks, step by step, using the marking instructions.
 - Ask whether a candidate working at grade C, who has learnt the course and practised its papers, would be \
 expected to do all of it as asked (routine), or whether some step needs what marks out a grade A candidate: a \
-step or insight the question does not lead to, effects to combine, reasoning to build rather than recall, an \
-unfamiliar situation (non-routine).
-- A familiar topic does not make a part routine: look for the step that goes beyond the standard method. A long \
-calculation the question leads the candidate through does not make it non-routine.
+step or insight particular to this question that it does not lead to, effects to combine, reasoning to build \
+rather than recall, an unfamiliar situation (non-routine).
+- Whatever this kind of question needs every time it is set is routine, pointed out or not, however often \
+candidates miss it. A familiar topic does not make a part routine either: look for a step beyond what the kind of \
+question always needs. A long calculation the question leads the candidate through is routine.
+- Only when the definition leaves a part borderline, decide by how candidates do on that kind of task (the \
+definition's last paragraph).
 - Judge each marked part given what the parts before it have set up; a later part can be routine when an \
 earlier one was not, and the other way round.
 
@@ -347,6 +351,13 @@ def report(args):
         unsure = sum(1 for e, l, _ in done if not st[e["id"] + ":" + l]["sure"])
         print(f"{paper}: {len(done)} parts{'' if whole else ' (not the whole paper)'}, {non}/{total} marks non-routine "
               f"({non / total:.0%}); {unsure} unsure")
+    verdicts = load_json(os.path.join(COURSE_DIR, "review.json"), {}).get("routine", {})
+    mine = [(k, v["status"] == "routine", st[k]) for k, v in sorted(verdicts.items()) if k in st]
+    print(f"\nthe maintainer's labels: {sum(1 for _, v, a in mine if a['routine'] == v)}/{len(mine)} agree")
+    for k, v, a in mine:
+        if a["routine"] != v:
+            print(f"  {k}: yours {'routine' if v else 'non-routine'}; answer {'routine' if a['routine'] else 'non-routine'}"
+                  f"{'' if a['sure'] else ' (unsure)'}: {a['why']}")
     said = [(k, v, st[k]) for k, v in STATED.items() if k in st]
     agree = sum(1 for _, v, a in said if a["routine"] == v)
     print(f"\nthe course reports' statements: {agree}/{len(said)} agree")
