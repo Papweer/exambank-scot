@@ -52,7 +52,7 @@ the pages need from the bank's metadata is in `docs/metadata_needed.md`.
 ## Browse (`browse.js`, `browse.css`)
 
 A sidebar with the main filters (unit and topic as a tree, type, kind, routine or non-routine, difficulty
-(challenging or not), marks, years; chips with counts, and a bar with two handles for marks and years) and an All
+(challenging or normal), marks, years; chips with counts, and a bar with two handles for marks and years) and an All
 filters window with every one (fixed columns by group, about as tall as each other so the relationships, typeset along
 the bottom by unit, sit high (2026-10-17): What it covers with Your paper and practice, The question, Where it comes
 from with Your questions; each filter on a grey panel). Routine and challenging are a part's: they find a question by its parts, and while a part filter is on

@@ -21,7 +21,7 @@ function browseFilters() {
     { id: "type", name: "Question type", group: "question", main: true, opts: [["mcq", "Multiple choice"], ["written", "Written"]], get: e => e.type },
     { id: "kind", name: "Kind of question", group: "question", main: true, opts: (C.tax.kinds || []).map(k => [k, kindName(k)]), get: e => e.kind },
     { id: "demand", name: "Routine or non-routine", group: "question", main: true, opts: Object.entries(DEMAND_NAMES), get: e => markedParts(e).map(demandOf) },
-    { id: "hard", name: "Difficulty", group: "question", main: true, opts: [["yes", "Challenging"], ["no", "Not challenging"]], get: e => markedParts(e).map(hardOf) },
+    { id: "hard", name: "Difficulty", group: "question", main: true, opts: [["yes", "Challenging"], ["no", "Normal"]], get: e => markedParts(e).map(hardOf) },
     { id: "marks", name: "Marks", group: "question", main: true, ctl: "range", lo: C.marks[0], hi: C.marks[1], unit: "marks", get: e => e.marks },
     { id: "year", name: "Years", group: "source", main: true, ctl: "range", lo: C.years[0], hi: C.years[1], unit: "", get: year },
     ...(hasRels ? [{ id: "rel", name: "Relationships used", group: "content", ctl: "rels", get: e => e.formulas }] : []),
