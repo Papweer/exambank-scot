@@ -64,10 +64,13 @@ served as they are) and fetches each data file by a hash of its contents, so Pag
 old build with a new one; addresses are relative, so the site works under the repository's path.
 
 ## Classification
-See `courses/higher-physics/taxonomy.md`. Each question has a `unit`, `topics`, a `kind` (recall, one-step formula, basic graph,
-multi-step calculation, explanation, experimental, open), `difficulty` 1-3, `in_spec` (yes/partial/no against the
-current course), the `formulas` (relationships) it needs and a spoiler-free `summary_clean`. Written questions are split
-into parts, each with its own marks, topic, kind, relationships and dependencies on earlier parts (`courses/higher-physics/parts_meta/`).
+Each marked part has a topic, a kind of task, the relationships it needs, the earlier parts it depends on (and what
+is given when they are left out), whether it is routine and whether it is challenging; each question whether it is
+on the current course, and labels that follow from its parts'. The fields are defined for every course in
+`shared/classification/`, each course's vocabulary in its `taxonomy.md`; one model pass (`tools/classify.py`) makes
+them, checked against the marking instructions and the course reports. How it works and how a course is added:
+`docs/classification_plan.md`. (Higher Physics is changing over: until its full run the site reads the classification
+made early in the project, `catalogue/`, `parts_meta/` and `formulas/`.)
 
 ## Running the pipeline
 ```
@@ -80,8 +83,7 @@ python -m venv .venv && .venv/bin/pip install pymupdf fonttools numpy pytest   #
 .venv/bin/python tools/classify.py run --papers P  # the judged fields, by a model (paid: with the go-ahead)
 .venv/bin/python tools/sqa_font.py              # sqa-font and its metrics (only when its sources change)
 ```
-Steps 1-5 are only needed when papers are added. The classification files were produced by model-assisted passes over
-the course's `dumps/` and are edited by hand; `check.py` catches inconsistencies.
+Steps 1-5 are only needed when papers are added; `check.py` checks the classification's consistency.
 
 ## Editable questions
 Every question is converted into objects (text with inline LaTeX, display maths, drawings, tables, slots for the
