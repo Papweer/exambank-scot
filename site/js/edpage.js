@@ -86,8 +86,8 @@ function edPageHtml() {
         <div class="ea-acts">${ED.isNew ? "" : `<button class="btn ed-origbtn" data-ed="orig" aria-pressed="false" title="Show the question as the bank has it">${icon("eye")}<span class="lbl">Show original</span></button>`}
           <button class="btn" data-ed="versions" aria-haspopup="true" title="Earlier versions, and the bank's question">${icon("clock")}<span class="lbl">Versions</span></button>
           ${btn("Cancel", "", { attrs: 'data-ed="leave"' })}${btn("Save", "check", { kind: "primary", attrs: 'data-ed="save" title="Save (Ctrl+S)"' })}</div></div>
-      <div class="ea-tools" role="toolbar" aria-label="Tools"><span class="ea-group ed-addgroup"><span class="ea-glabel">Add</span>${[["text", "Text"], ["maths", "Formula"], ["picture", "Picture"], ["table", "Table"]]
-          .map(([k, l]) => btn(l, k, { kind: "ghost", attrs: `data-ed="add" data-v="${k}" aria-pressed="false"` })).join("")}</span>${edSep()}
+      <div class="ea-tools" role="toolbar" aria-label="Tools"><span class="ea-group ed-addgroup">${[["text", "Text"], ["maths", "Formula"], ["picture", "Picture"], ["table", "Table"]]
+          .map(([k, l]) => btn(l, k, { kind: "ghost", attrs: `data-ed="add" data-v="${k}" aria-pressed="false" title="Add a ${l.toLowerCase()}, then click where it goes"` })).join("")}</span>${edSep()}
         <button class="btn ghost ed-severalbtn" data-ed="mod" data-v="add" data-ed-mod="add" aria-pressed="false" title="Pick several things: each tap or click adds one or takes it away (as Shift-click)">${icon("select")}<span class="lbl">Pick several</span></button>
         ${t("group", "Group (Ctrl+G)", "group")}${t("ungroup", "Ungroup (Ctrl+Shift+G)", "ungroup")}${t("dup", "Duplicate (Ctrl+D)", "dup")}${t("trash", "Delete", "delete")}${edSep()}
         ${t("undo", "Undo (Ctrl+Z)", "undo")}${t("redo", "Redo (Ctrl+Shift+Z)", "redo")}${edSep()}
@@ -121,7 +121,8 @@ function edPageChrome() {                                   // (the title; typin
   if (!strip) return;
   const arm = $(".ed-armstrip");
   for (const b of $$('.ea-tools [data-ed="add"]')) b.setAttribute("aria-pressed", String(ED.arming === b.dataset.v));
-  arm.hidden = !ED.arming;                                  // (its words: edAddGhost)
+  arm.hidden = !ED.arming;
+  if (ED.arming) $("[data-ed-armtext]", arm).textContent = `Click or tap where the ${ED_ADD[ED.arming].toLowerCase()} goes: before or after what is there · Esc to cancel`;
   const h1 = $("[data-ed-title]");
   if (h1 && h1.textContent !== edTitleText()) h1.textContent = edTitleText();
   const t = txToolsState();

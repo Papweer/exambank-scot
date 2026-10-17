@@ -188,7 +188,7 @@ async function adding() {
   let p = await inFrame(page, "q:b", 200, 50);
   await page.mouse.move(p.x, p.y); await page.mouse.move(p.x + 2, p.y);
   const ghost = await page.$(".ed-addghost") && await page.textContent("[data-ed-armtext]");
-  check(/^Text after “….*is shown\.”/.test(ghost || ""), "adding: over the page, a line shows the place, the strip names it", ghost);
+  check(/^Click or tap where the text goes/.test(ghost || ""), "adding: over the page, a line shows the place, the strip what to do", ghost);
   await page.mouse.click(p.x + 2, p.y);
   await pause(200);
   let m = await made(), now = await ys("q:b"), h = await lineOf("q:b");

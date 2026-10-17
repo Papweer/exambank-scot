@@ -152,10 +152,10 @@ function edKind(o) {
   if (o.t === "img") return /\.(png|jpe?g)$|^data:image\/(png|jpe?g)/.test(BK.toData.get(o.src) || o.src) ? "Picture" : "Drawing";   // (by its file: bank.js)
   return o.t === "table" ? "Table" : o.t;
 }
-function edSnippet(o, end = false) {                        // a few words of what a text holds (end: its last few)
+function edSnippet(o) {                                     // a few words of what a text holds
   if (o.t !== "text") return "";
   const s = o.paras.flatMap(p => p.runs).map(r => r.s ?? (r.tex ? `${r.tex}` : r.lb || r.br ? " " : "")).join("").replace(/\s+/g, " ").trim();
-  return s.length <= 28 ? s : end ? `…${s.slice(-27).replace(/^\S*\s+/, "")}` : `${s.slice(0, 27)}…`;
+  return s.length > 28 ? `${s.slice(0, 27)}…` : s;
 }
 const edNum = v => String(Math.round(v * 10) / 10);
 function edMaxId(q = ED.q) {
@@ -569,7 +569,7 @@ function edPointerMove(ev) {
   const p = edPress;
   if (ED.arming && ev.pointerType === "mouse") {            // (where the thing to add would go, shown as the mouse moves)
     const sheet = ev.target.closest?.(".ed-sheet");
-    return edAddGhost(sheet?._sf, sheet && edAddAt(sheet._sf, ev.clientX, ev.clientY), ED.arming);
+    return edAddGhost(sheet?._sf, sheet && edAddAt(sheet._sf, ev.clientX, ev.clientY));
   }
   if (p?.place) { if (Math.hypot(ev.clientX - p.x, ev.clientY - p.y) > (ED_DRAG[p.type] ?? 4)) edPress = null; return; }   // (moved: a scroll)
   if (!p) {                                                 // (a mouse over the paper: what a click would pick, outlined;
@@ -961,7 +961,7 @@ function edAdd(kind, at = null) {                           // at: where it goes
 }
 function edArm(kind) {                                      // the next click or tap on the page places it
   ED.arming = kind;
-  edAddGhost(null, null, kind);                             // (the strip: what to do)
+  edAddGhost(null);
   document.body.classList.toggle("ed-arming", !!kind);
   edRefreshChrome();
 }
@@ -979,15 +979,9 @@ function edRows(sf, fk, col) {
   }
   return rows;
 }
-function edRowName(row, after) {                            // a row, as the place after it (or before it) is named: what ends it
-  const its = row.items.filter(x => x.o.t !== "slot");       //  (or begins it), a text by its last (first) words
-  const b = (after ? its.sort((a, c) => c.y + c.h - (a.y + a.h) || a.x - c.x) : its.sort((a, c) => a.x - c.x))[0] || row.items[0], k = edKind(b.o);
-  if (k === "Text" || k === "Turned text") return `“${edSnippet(b.o, after)}”`;
-  return k.startsWith("Option") ? `option ${b.o.key || ""}`.trim() : `the ${k.toLowerCase()}`;
-}
 // Where a press on a sheet puts a new thing: {fk, x, y (its corner, pt), room (its width at most), line (where the place is
-// shown), where (named), move (the ids after it), below (the gap kept under it), next (the y of the row after it),
-// last and bottom (the column's lowest, and the piece's)}
+// shown), move (the ids after it), below (the gap kept under it), next (the y of the row after it), last and bottom
+// (the column's lowest, and the piece's)}
 function edAddAt(sf, cx, cy) {
   let best = null;
   for (const fr of sf.frames) {                             // (its height as the question has it: a frame may not be as tall)
@@ -996,7 +990,7 @@ function edAddAt(sf, cx, cy) {
   }
   if (!best) return null;
   const { fr, b } = best, fk = fr.fk, [kind, key] = edSplit(fk), s = sf.s, px = (cx - b.left) / s, py = (cy - b.top) / s;
-  let col = [0, edHolder(fk).w];                                         // (a marking row: the column clicked)
+  let col = [0, edHolder(fk).w];                            // (a marking row: the column clicked)
   if (kind === "ms") { const e = tbOffsets(ED.q.ms[key].row.cols.map(c => c.w)), c = Math.min(Math.max(0, e.findLastIndex(v => v <= px)), e.length - 2); col = [e[c], e[c + 1]]; }
   const all = edRows(sf, fk, [-Infinity, Infinity]), rows = kind === "q" ? all : edRows(sf, fk, col);
   let k = rows.findIndex(r => py < (r.vtop + r.bottom) / 2);
@@ -1007,16 +1001,11 @@ function edAddAt(sf, cx, cy) {
   const line = prev && next ? (prev.bottom + next.vtop) / 2 : next ? next.vtop - 3 : prev ? prev.bottom + 4 : y;
   const pinned = o => o.t === "slot" && (o.k === "num" || o.k === "label");   // (a question's number and a part's label stay at its start)
   return { fk, x, y: Math.round(y * 10) / 10, room: Math.max(30, col[1] - x - 4), line,
-           where: prev ? `after ${edRowName(prev, true)}` : next ? `before ${edRowName(next, false)}` : `in ${edFrameName(fk)}`,
            move: rows.slice(k).flatMap(r => r.items).filter(i => !pinned(i.o)).map(i => i.id), below: between ?? ED_GAP, next: next?.top ?? 0,
            last: rows.length ? rows[rows.length - 1].bottom : 0, bottom: all.length ? Math.max(...all.map(r => r.bottom)) : 0 };
 }
-// Where it would go: a line at the place on the page, and in the strip its name ("Text after “…is shown.”"), as the
-// mouse moves (a finger: the strip as it is)
-const edArmText = (kind, at) => at ? `${ED_ADD[kind]} ${at.where} · Esc to cancel` : `Click or tap where the ${ED_ADD[kind].toLowerCase()} goes: before or after what is there · Esc to cancel`;
-function edAddGhost(sf, at, kind) {
-  const key = at && `${at.fk}|${at.x}|${at.line}`, strip = kind && $("[data-ed-armtext]"), text = strip && edArmText(kind, at);
-  if (strip && strip.textContent !== text) strip.textContent = text;
+function edAddGhost(sf, at) {                               // where it would go, as the mouse moves: a line at the place
+  const key = at && `${at.fk}|${at.x}|${at.line}`;
   for (const other of ED.surfaces) if (other !== sf || !at) { other.over.querySelector(".ed-addghost")?.remove(); other.ghost = null; }
   const had = sf?.over.querySelector(".ed-addghost");
   if (!at || (had && sf.ghost === key)) return;             // (the same place: as it is)

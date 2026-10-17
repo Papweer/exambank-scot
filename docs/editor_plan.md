@@ -741,7 +741,7 @@ take them, and Browse shows them (in place of the bank's) with its "Your own que
 - Adding (round 6): Add › Text, Formula, Picture or Table, then a click or tap on the page. It goes to the nearest
   place between what that piece holds (before or after a row of it), at the piece's text edge (in a marking row, the
   column clicked), and what comes after it moves down, keeping its gap; the part's label stays. A line shows the place
-  and the strip under the toolbar names it; Esc or the same button again lets go.
+  and the strip under the toolbar says what to do; Esc or the same button again lets go.
 - Every action (a move, a resize, a run of typing, a property change) is one undo step; the stack holds snapshots of
   the question (questions are small). Ctrl+Z and Ctrl+Shift+Z.
 

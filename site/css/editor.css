@@ -213,7 +213,6 @@ body.ed-dragging .ed-tag { display: none; }
 .ea-acts { display: flex; gap: 6px; }
 .ea-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; }
 .ea-group { display: inline-flex; align-items: center; gap: 1px; }
-.ea-glabel { margin-right: 4px; font-size: .86em; font-weight: 600; color: var(--subtext0); }
 .ea-tools .btn.ghost { color: var(--text); }
 .ea-propsbtn, .ea-dhead { display: none !important; }
 .ea-dhead { align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
@@ -245,7 +244,7 @@ body.ed-arming .ed-sheet { cursor: crosshair; }
   .ea-side { position: fixed; top: 0; right: 0; bottom: 0; z-index: 60; width: min(340px, 92vw); max-height: none; border-radius: 0; box-shadow: var(--shadow-pop);
              transform: translateX(105%); transition: transform .2s ease; visibility: hidden; }
   .ea-side.open { transform: none; visibility: visible; }
-  .ea-tools .ea-group .btn .lbl, .ea-glabel, .ed-snapbtn .lbl { display: none; }
+  .ea-tools .ea-group .btn .lbl, .ed-snapbtn .lbl { display: none; }
   .ea-tools .ea-group .btn, .ed-snapbtn { width: var(--ctl); padding: 0; }
 }
 
