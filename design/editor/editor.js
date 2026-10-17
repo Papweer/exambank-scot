@@ -1,9 +1,9 @@
-// The editing basics the concepts share (docs/editor_design.md): a question opened as a working copy, its pieces drawn
-// by the rendering core on sheets of paper (each part's marking under it), what a click or tap picks, the selection
-// (one thing or several at one level) and its outline and handles, moving with snapping and guides, resizing and
-// turning, cut, copy, paste, grouping, undo and redo, saving, the original, the touch gestures, and what the panel
-// holds. frames.js puts it on the page; proto.js starts it and switches the round's concepts (ED.model: how a click
-// picks: "levels", "direct" or "again").
+// The editing basics as the rounds decided them (docs/editor_design.md): a question opened as a working copy, its pieces
+// drawn by the rendering core on sheets of paper (each part's marking under it), what a click or tap picks (the whole
+// thing first; a click again on it, its part under the pointer), the selection (one thing or several at one level) and
+// its outline and handles, moving with snapping and guides, resizing and turning, cut, copy, paste, grouping, undo and
+// redo, saving, the original, the touch gestures, and what the panel holds. frames.js puts it on the page; proto.js
+// starts it.
 // Drawing: each sheet holds its content at 1 px per pt (padded by ED_PAD), scaled (CSS transform) to the zoom; what the
 // editor draws over it (outlines, handles, guides) is in screen px, so it stays one size whatever the zoom.
 "use strict";
@@ -20,6 +20,7 @@ Object.assign(ICONS, {
   reset: '<path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3L4.5 9"/><path d="M4.5 4.5V9H9"/>',
   close: '<path d="M6 6l12 12M18 6 6 18"/>',
   magnet: '<path d="M6 4.5v7a6 6 0 0 0 12 0v-7"/><path d="M6 8.5h3.5M14.5 8.5H18M9.5 4.5v7a2.5 2.5 0 0 0 5 0v-7"/>',
+  nosnap: '<path d="M6 4.5v7a6 6 0 0 0 12 0v-7"/><path d="M6 8.5h3.5M14.5 8.5H18M9.5 4.5v7a2.5 2.5 0 0 0 5 0v-7M3.5 3.5l17 17"/>',
   cut: '<circle cx="6.5" cy="17.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/><path d="M8.3 15.7 17 4.5M15.7 15.7 7 4.5"/>',
   paste: '<rect x="5.5" y="5" width="13" height="15.5" rx="2"/><path d="M9 5V3.5h6V5M9 11h6M9 15h4"/>',
   dup: '<rect x="8" y="8" width="11" height="11" rx="2"/><path d="M5 15V6a1 1 0 0 1 1-1h9M13.5 11v5M11 13.5h5"/>',
@@ -51,7 +52,6 @@ const ED = {
   showOrig: false,
   surfaces: [],                                             // the sheets: [{el, s, frames: [{fk, el}], boxes, over, make}]
   frame: null,                                              // the page around the editor (frames.js)
-  model: "levels",                                          // how a click picks (the round's concepts)
   snap: true,                                               // snapping on (Alt, or Free on touch, turns it off for a drag)
   mods: { add: false, free: false, axis: false },           // the touch bar's keys: Shift (add), Alt (free), axis lock
   step: 0,                                                  // the nudge pad's step (ED_NUDGE)
@@ -269,12 +269,15 @@ const edPieceLabel = key => {
   const part = edPartOf(key), name = key === "stem" ? (ED.q.type === "mcq" ? "Question" : "Stem") : label(key);
   return `<b>${esc(name)}</b>${part?.marks != null ? `<span>${plural(part.marks, "mark")}</span>` : ""}`;
 };
+// The sheets are made aside and put in at once, so the page never empties under the scroll (which would put it back at
+// the top).
 function edCanvas(box) {
   ED.surfaces = [];
-  box.innerHTML = "";
+  const scroll = window.scrollY;
   const q = edShown();
   edEnsureMaths(q);
-  if (ED.showOrig) box.insertAdjacentHTML("beforeend", `<div class="ed-orig-note">${icon("eye")}<span><b>The original question</b>, as the bank has it. Nothing here can be changed.</span>${btn("Back to your copy", "", { sm: true, attrs: 'data-ed="orig"' })}</div>`);
+  const parts = [];
+  if (ED.showOrig) parts.push(html(`<div class="ed-orig-note">${icon("eye")}<span><b>The original question</b>, as the bank has it. Nothing here can be changed.</span>${btn("Back to your copy", "", { sm: true, attrs: 'data-ed="orig"' })}</div>`));
   const avail = Math.max(240, box.clientWidth - 24);
   const pieces = orderedPieces(q);
   const left = Math.min(0, ...pieces.map(([, p]) => p.x0 || 0));
@@ -285,7 +288,7 @@ function edCanvas(box) {
   ED.scale = s;
   const stack = document.createElement("div");
   stack.className = "ed-stack";
-  box.appendChild(stack);
+  parts.push(stack);
   let first = true;
   const marking = keys => {
     const sh = edSchemeSheet(q, keys, s, first);
@@ -301,6 +304,8 @@ function edCanvas(box) {
   }
   const rest = msKeys.filter(k => k !== "q" && !q.pieces[k]);   // (rows of parts with no piece of their own)
   if (rest.length) marking(rest);
+  box.replaceChildren(...parts);
+  if (window.scrollY !== scroll) window.scrollTo(0, scroll);
   edOverlay();
 }
 function edRebuild(sf) {                                    // one sheet drawn again (a resize as it goes)
@@ -353,25 +358,26 @@ function edCands(sf, at) {                                  // every box under t
     .map(b => ({ ...b, area: Math.max(b.w, 4) * Math.max(b.h, 4) * (b.o.t === "img" ? 4 : 1) })).sort((a, b) => a.area - b.area);
 }
 const edLevel = sf => ED.inside && sf.frames.some(f => f.fk === ED.inside.fk) ? ED.inside.id : null;
-// What stands for a thing picked directly: a figure's drawing for the figure, an option's letter for the option.
+// What stands for the deepest thing (Ctrl or Cmd with a click): a figure's drawing for the figure, an option's letter
+// for the option.
 function edStandFor(sf, b) {
   const p = b.parent && edBoxes(sf).find(x => x.fk === b.fk && x.id === b.parent);
   if (p && p.o.t === "group" && ((b.o.t === "img" && p.o.role === "figure") || (b.o.t === "slot" && p.o.role === "option"))) return p;
   return b;
 }
-// What a click picks, by the concept: "levels" the level gone into (the top first; Ctrl or Cmd: the deepest);
-// "direct" the deepest thing (or what stands for it); "again" as levels, but a click on the picked group picks its child.
+// What a click picks: at the level gone into (the top first), the smallest thing under it; Ctrl or Cmd: the deepest.
+// (A click on a picked group picks its part under the pointer: edPointerUp.)
 function edPick(sf, at, { deep = false } = {}) {
   const cands = edCands(sf, at);
   if (!cands.length) return null;
-  if (ED.model === "direct" || deep) return edStandFor(sf, cands[0]);
+  if (deep) return edStandFor(sf, cands[0]);
   const level = edLevel(sf);
   return cands.find(c => c.parent === level) || null;
 }
-function edNextUnder(sf, at, cur) {                         // a click again on the picked thing: the next one under it
-  const all = edCands(sf, at), level = ED.model === "direct" ? undefined : edLevel(sf);
-  const list = (ED.model === "direct" ? all.map(c => edStandFor(sf, c)) : all.filter(c => c.parent === level))
-    .filter((c, i, a) => a.findIndex(d => d.id === c.id) === i);
+const edPartUnder = (sf, at, b) => edKids(b.o)?.length ? edCands(sf, at).find(c => c.parent === b.id) || null : null;   // (a picked group's part)
+function edNextUnder(sf, at, cur) {                         // Alt with a click on the picked thing: the next one under it
+  const level = edLevel(sf);
+  const list = edCands(sf, at).filter(c => c.parent === level).filter((c, i, a) => a.findIndex(d => d.id === c.id) === i);
   if (list.length < 2) return null;
   const i = list.findIndex(c => c.id === cur.id);
   return list[(i + 1) % list.length];
@@ -393,8 +399,7 @@ function edOverlay() {
     sf.over.innerHTML = "";
     if (ED.showOrig) continue;
     const parts = [];
-    const ctx = ED.inside || (ED.model === "direct" && edOne() && edBoxOf(sf, edOne())?.parent ? { fk: edOne().fk, id: edBoxOf(sf, edOne()).parent } : null);
-    const g = edBoxOf(sf, ctx);
+    const g = edBoxOf(sf, ED.inside);
     if (g) parts.push(`<div class="ed-inbox" style="${edPx(g, 4)}"></div>`);
     const h = edBoxOf(sf, ED.hover);
     if (h && !edPicked(ED.hover)) parts.push(`<div class="ed-hover" style="${edPx(h, 2)}"></div>`);
@@ -415,7 +420,7 @@ function edSelect(refs, { keepInside = false } = {}) {
   const same = refs.length === ED.sels.length && refs.every((r, i) => edSame(r, ED.sels[i]));
   ED.sels = refs;
   if (refs[0]) ED.lastFk = refs[0].fk;
-  if (!keepInside && ED.model === "direct") ED.inside = null;
+  if (!keepInside) ED.inside = null;
   if (!same) { ED.lastMerge = null; ED.frame?.selected?.(); }
   edOverlay();
   edPanels();
@@ -425,7 +430,7 @@ function edToggle(b) {                                      // Shift: add to wha
   const ref = { fk: b.fk, id: b.id };
   if (edPicked(ref)) return edSelect(ED.sels.filter(r => !edSame(r, ref)), { keepInside: true });
   const sf = edSurfaceOf(ref), first = ED.sels[0] && edBoxOf(sf, ED.sels[0]);
-  if (first && (first.fk !== b.fk || first.parent !== b.parent)) return edSelect(ref);
+  if (first && (first.fk !== b.fk || first.parent !== b.parent)) { ED.inside = b.parent ? { fk: b.fk, id: b.parent } : null; return edSelect(ref, { keepInside: true }); }
   edSelect([...ED.sels, ref], { keepInside: true });
 }
 function edEnter(b, at) {                                   // into a group: its child under the point, or its first
@@ -476,27 +481,33 @@ function edTargets(sf, moving) {
   }
   return { xs, ys };
 }
+// Where the paper printed it snaps on each axis by itself (moved straight down, a thing stays in line with its printed
+// place) and wins a near tie; the other targets snap the box's edges, centre and (one text) its first baseline.
 function edSnapMove(G, dx, dy) {
   const T = ED_SNAP, U = G.u, out = { dx, dy, gx: null, gy: null };
-  const near = (lines, vals, d) => { let best = null; for (const t of lines) for (const v of vals) { const e = t.v - (v + d); if (Math.abs(e) <= T && (!best || Math.abs(e) < Math.abs(best.e))) best = { e, t, v }; } return best; };
-  if (G.orig) {                                             // (where the paper printed it, before anything else)
-    const ex = G.orig.dx - dx, ey = G.orig.dy - dy;
-    if (Math.abs(ex) <= T && Math.abs(ey) <= T) return { dx: G.orig.dx, dy: G.orig.dy, orig: true };
-  }
-  const bx = G.lockY ? null : near(G.t.xs, [U.x, U.x + U.w / 2, U.x + U.w], dx);
-  const by = G.lockX ? null : near(G.t.ys, [U.y, U.y + U.h / 2, U.y + U.h, ...G.bl], dy);
+  const near = (lines, vals, d) => { let best = null; for (const t of lines) for (const v of vals) { const e = t.v - (v + d), score = Math.abs(e) - (t.orig ? 2 : 0);
+    if (Math.abs(e) <= T && (!best || score < best.score)) best = { e, t, v, score }; } return best; };
+  const xs = G.orig ? [...G.t.xs, { v: U.x + G.orig.dx, orig: 1 }] : G.t.xs, ys = G.orig ? [...G.t.ys, { v: U.y + G.orig.dy, orig: 1 }] : G.t.ys;
+  const bx = G.lockY ? null : near(xs, [U.x, U.x + U.w / 2, U.x + U.w], dx);
+  const by = G.lockX ? null : near(ys, [U.y, U.y + U.h / 2, U.y + U.h, ...G.bl], dy);
   if (bx) { out.dx = dx + bx.e; out.gx = bx; }
   if (by) { out.dy = dy + by.e; out.gy = by; }
   return out;
 }
 function edGuides(sf, G, m) {                               // the guides a snap shows, while a box moves
   const U = { x: G.u.x + m.dx, y: G.u.y + m.dy, w: G.u.w, h: G.u.h };
+  const ox = m.gx?.t.orig, oy = m.gy?.t.orig, P = G.orig && { x: G.u.x + G.orig.dx, y: G.u.y + G.orig.dy, w: G.u.w, h: G.u.h };   // (P: the printed place)
   const parts = [];
-  if (m.orig) parts.push(`<div class="ed-ghost" style="${edPx(U, 3)}"><span>As printed</span></div>`);
-  if (m.gx) { const t = m.gx.t, y0 = t.col ? 0 : Math.min(U.y, t.b.y), y1 = t.col ? sf.el.offsetHeight : Math.max(U.y + U.h, t.b.y + t.b.h);
-    parts.push(`<div class="ed-guide v${t.col ? " col" : ""}" style="left:${t.v}px;top:${y0 - 6}px;height:${y1 - y0 + 12}px"></div>`); }
-  if (m.gy) { const t = m.gy.t, x0 = Math.min(U.x, t.b.x), x1 = Math.max(U.x + U.w, t.b.x + t.b.w);
-    parts.push(`<div class="ed-guide h${t.bl ? " bl" : ""}" style="top:${t.v}px;left:${x0 - 6}px;width:${x1 - x0 + 12}px"></div>`); }
+  if (ox || oy) parts.push(`<div class="ed-ghost${ox && oy ? " both" : ""}" style="${edPx(P, 3)}"><span>${ox && oy ? "As printed" : "In line with where it was printed"}</span></div>`);
+  const other = t => t.orig ? P : t.b;                      // (what a guide runs to: the printed place, or the thing snapped to)
+  if (m.gx) {
+    const t = m.gx.t, o = other(t), y0 = t.col ? 0 : Math.min(U.y, o.y), y1 = t.col ? sf.el.offsetHeight : Math.max(U.y + U.h, o.y + o.h);
+    parts.push(`<div class="ed-guide v${t.col || t.orig ? " col" : ""}" style="left:${t.v}px;top:${y0 - 6}px;height:${y1 - y0 + 12}px"></div>`);
+  }
+  if (m.gy) {
+    const t = m.gy.t, o = other(t), x0 = Math.min(U.x, o.x), x1 = Math.max(U.x + U.w, o.x + o.w);
+    parts.push(`<div class="ed-guide h${t.bl || t.orig ? " bl" : ""}" style="top:${t.v}px;left:${x0 - 6}px;width:${x1 - x0 + 12}px"></div>`);
+  }
   let layer = sf.over.querySelector(".ed-guides");
   if (!layer) { layer = document.createElement("div"); layer.className = "ed-guides"; sf.over.appendChild(layer); }
   layer.innerHTML = parts.join("");
@@ -511,6 +522,7 @@ function edPointerDown(ev) {
     edTouches.set(ev.pointerId, { x: ev.clientX, y: ev.clientY, t: Date.now(), x0: ev.clientX, y0: ev.clientY });
     if (edTouches.size >= 2) {                              // (a second finger: a pinch, or a two- or three-finger tap)
       if (edPinch) { edPinch.n = Math.max(edPinch.n, edTouches.size); return; }
+      if (edPress?.drag && !edPress.resize) { edPress.hold = ev.pointerId; return; }   // (held while dragging: a straight line)
       const p = edPress;
       edCancelPress();
       if (p?.resize) edCommit(); else if (p?.drag) edRefresh();
@@ -529,11 +541,11 @@ function edPointerDown(ev) {
   if (handle && edOne()) { ev.preventDefault(); return edResizeStart(sf, at, handle.dataset.h, base); }
   const onSel = !!ev.target.closest(".ed-selbox") && !base.shift;
   let hit = onSel ? null : edPick(sf, at, { deep: base.mod });
-  if (!onSel && !hit && ED.inside && ED.model !== "direct") { ED.inside = null; hit = edPick(sf, at, { deep: base.mod }); }   // (a click outside the group gone into)
+  if (!onSel && !hit && ED.inside) { ED.inside = null; hit = edPick(sf, at, { deep: base.mod }); }   // (a click outside the group gone into)
   edPress = { ...base, sf, at, hit, onSel, was: ED.sels.slice(), drag: false, band: false };
   if (type !== "touch") {                                   // (a mouse or pen picks at once; a finger on lifting, as a scroll may follow)
     if (hit && base.shift) edToggle(hit);
-    else if (hit && !edPicked(hit)) { if (hit.parent && ED.model !== "direct") ED.inside = { fk: hit.fk, id: hit.parent }; edSelect({ fk: hit.fk, id: hit.id }, { keepInside: true }); }
+    else if (hit && !edPicked(hit)) { ED.inside = hit.parent ? { fk: hit.fk, id: hit.parent } : null; edSelect({ fk: hit.fk, id: hit.id }, { keepInside: true }); }
     if (hit || onSel) ev.preventDefault();
   } else {
     edLongTimer = setTimeout(() => edLongPress(), ED_LONG);
@@ -552,14 +564,19 @@ function edLongPress() {                                    // a finger held sti
 function edPointerMove(ev) {
   if (ev.pointerType === "touch" && edTouches.has(ev.pointerId)) { const t = edTouches.get(ev.pointerId); t.x = ev.clientX; t.y = ev.clientY; if (edPinch) return edPinchMove(); }
   const p = edPress;
-  if (!p) {                                                 // (a mouse over the paper: what a click would pick, outlined)
-    if (ev.pointerType !== "mouse" || ED.showOrig) return;
+  if (!p) {                                                 // (a mouse over the paper: what a click would pick, outlined;
+    if (ev.pointerType !== "mouse" || ED.showOrig) return;  //  over a picked group, its part under the pointer)
     const sheet = ev.target.closest(".ed-sheet");
     let b = null;
-    if (sheet && !ev.target.closest(".ed-float, .ed-h")) { const at = edAt(sheet._sf, ev); b = ev.target.closest(".ed-selbox") ? null : edPick(sheet._sf, at, { deep: ev.ctrlKey || ev.metaKey }); }
+    if (sheet && !ev.target.closest(".ed-float, .ed-h")) {
+      const sf = sheet._sf, at = edAt(sf, ev), one = edOne();
+      if (ev.target.closest(".ed-selbox")) { const sb = one && edBoxOf(sf, one); b = sb && !ev.altKey ? edPartUnder(sf, at, sb) : null; }
+      else b = edPick(sf, at, { deep: ev.ctrlKey || ev.metaKey });
+    }
     if ((b?.id ?? null) !== (ED.hover?.id ?? null) || (b?.fk ?? null) !== (ED.hover?.fk ?? null)) { ED.hover = b && { fk: b.fk, id: b.id }; edOverlay(); }
     return;
   }
+  if (ev.pointerId !== p.id) return;                        // (another finger: only the one that pressed counts)
   if (p.resize) return edResizeMove(p, ev);
   const dx = ev.clientX - p.x, dy = ev.clientY - p.y;
   if (p.band) return edBandDraw(p, edAt(p.sf, ev));
@@ -581,6 +598,7 @@ function edPointerUp(ev) {
     edTouches.delete(ev.pointerId);
     if (edPinch) { if (!edTouches.size) edPinchEnd(); return; }
   }
+  if (edPress && ev.pointerId !== edPress.id) { if (edPress.hold === ev.pointerId) edPress.hold = null; return; }   // (the held finger lifted)
   clearTimeout(edLongTimer);
   const p = edPress;
   edPress = null;
@@ -597,19 +615,17 @@ function edPointerUp(ev) {
   if (p.onSel) {                                            // a click on what was already picked
     const one = edOne(), b = one && edBoxOf(p.sf, one);
     if (!b) return;
-    if (ED.model === "again" && edKids(b.o)?.length) {      // ("again": its child under the point)
-      const child = edCands(p.sf, p.at).find(c => c.parent === b.id);
-      if (child) { ED.inside = { fk: b.fk, id: b.id }; return edSelect({ fk: child.fk, id: child.id }, { keepInside: true }); }
-    }
-    if (ED.model === "direct" || p.alt) {                   // ("direct", or Alt: the next thing under it)
+    if (p.alt) {                                            // (Alt: the next thing under it, at its level)
       const next = edNextUnder(p.sf, p.at, b);
-      if (next) return edSelect({ fk: next.fk, id: next.id }, { keepInside: true });
+      return next && edSelect({ fk: next.fk, id: next.id }, { keepInside: true });
     }
+    const part = edPartUnder(p.sf, p.at, b);               // (a group: its part under the pointer)
+    if (part) { ED.inside = { fk: b.fk, id: b.id }; return edSelect({ fk: part.fk, id: part.id }, { keepInside: true }); }
     return;
   }
   if (p.type === "touch") {                                 // (a finger picks on lifting)
     if (p.hit && p.shift) return edToggle(p.hit);
-    if (p.hit) { if (p.hit.parent && ED.model !== "direct") ED.inside = { fk: p.hit.fk, id: p.hit.parent }; return edSelect({ fk: p.hit.fk, id: p.hit.id }, { keepInside: true }); }
+    if (p.hit) { ED.inside = p.hit.parent ? { fk: p.hit.fk, id: p.hit.parent } : null; return edSelect({ fk: p.hit.fk, id: p.hit.id }, { keepInside: true }); }
   } else if (p.hit && p.alt && p.was.length === 1) {        // (Alt-click: the next thing under the point at this level)
     const next = edNextUnder(p.sf, p.at, edBoxOf(p.sf, p.was[0]) || p.hit);
     if (next) return edSelect({ fk: next.fk, id: next.id }, { keepInside: true });
@@ -629,7 +645,7 @@ function edDragStart(p) {
   p.G = { u: p.u, t: edTargets(sf, bs), bl: bs.length === 1 ? (bs[0].bl || []).slice(0, 1) : [], orig: null };
   if (bs.length === 1) {                                    // (where the paper printed it, if it came from the paper)
     const was = edFind(edObjects(bs[0].fk, ED.orig), bs[0].id);
-    if (was && (Math.abs(was.x - bs[0].o.x) > 0.05 || Math.abs(was.y - bs[0].o.y) > 0.05)) p.G.orig = { dx: (was.x - bs[0].o.x) * sf.s, dy: (was.y - bs[0].o.y) * sf.s };
+    if (was) p.G.orig = { dx: (was.x - bs[0].o.x) * sf.s, dy: (was.y - bs[0].o.y) * sf.s };   // (there or not: moved straight, it holds)
   }
   p.box = sf.over.querySelector(".ed-selbox");
   p.ones = [...sf.over.querySelectorAll(".ed-selone")].map(el => ({ el, l: parseFloat(el.style.left), t: parseFloat(el.style.top) }));
@@ -640,9 +656,10 @@ function edDragStart(p) {
   ED.frame?.dragging?.(p);
 }
 function edDragMove(p, ev, dx, dy) {
-  if (ev.shiftKey || ED.mods.axis) { if (Math.abs(dx) > Math.abs(dy)) dy = 0; else dx = 0; }   // (Shift: straight)
+  const straight = ev.shiftKey || ED.mods.axis || p.hold != null;   // (Shift, Straight, or a second finger held)
+  if (straight) { if (Math.abs(dx) > Math.abs(dy)) dy = 0; else dx = 0; }
   const snapping = ED.snap !== (ev.altKey || ED.mods.free);
-  p.G.lockX = dy === 0 && (ev.shiftKey || ED.mods.axis); p.G.lockY = dx === 0 && (ev.shiftKey || ED.mods.axis);
+  p.G.lockX = dy === 0 && straight; p.G.lockY = dx === 0 && straight;
   const m = snapping ? edSnapMove(p.G, dx, dy) : { dx, dy };
   const s = p.sf.s;
   p.dx = m.dx / s; p.dy = m.dy / s;
@@ -766,7 +783,7 @@ function edPinchEnd() {
 function edMenu(sf, at, cx, cy) {
   const cands = edCands(sf, at).filter((c, i, a) => a.findIndex(d => d.id === c.id) === i);
   const pick = edPick(sf, at);                              // (what the click would pick is picked first)
-  if (pick && !edPicked(pick)) { if (ED.model !== "direct") ED.inside = pick.parent ? { fk: pick.fk, id: pick.parent } : null; edSelect({ fk: pick.fk, id: pick.id }, { keepInside: true }); }
+  if (pick && !edPicked(pick)) { ED.inside = pick.parent ? { fk: pick.fk, id: pick.parent } : null; edSelect({ fk: pick.fk, id: pick.id }, { keepInside: true }); }
   const item = (act, ic, l, extra = "", dis = false) => `<button class="pop-item" data-ed="${act}" ${extra} ${dis ? "disabled" : ""}>${icon(ic)}<span class="pi-main"><b>${l}</b></span></button>`;
   const here = cands.length > 1 ? `<div class="ed-menuh">What is here</div>${cands.map(c => `<button class="pop-item ed-hereitem" data-ed="pickref" data-fk="${c.fk}" data-id="${c.id}" aria-current="${edPicked(c)}">
       <span class="pi-main"><b>${esc(edKind(c.o))}</b>${edSnippet(c.o) ? `<small>${esc(edSnippet(c.o))}</small>` : ""}</span>${c.parent ? `<span class="dim ed-depth">in ${esc(edKind(edBoxes(sf).find(x => x.id === c.parent && x.fk === c.fk)?.o || {}))}</span>` : ""}</button>`).join("")}<div class="pop-sep"></div>` : "";
@@ -783,7 +800,7 @@ function edKey(ev) {
   const onPage = !document.activeElement || document.activeElement === document.body || !!document.activeElement.closest?.("#ed-canvas");   // (not a button with the focus)
   const mod = ev.ctrlKey || ev.metaKey, k = ev.key.toLowerCase();
   if (mod && k === "s") { ev.preventDefault(); return edSave(); }
-  if (ev.key === "Escape") { if (typing) return ev.target.blur(); if ($(".ed-poplayer")) return edPopClose(); return edUp(); }
+  if (ev.key === "Escape") { if (typing) return ev.target.blur(); if ($(".ed-poplayer")) return edPopClose(); if (ED.mods.add) { ED.mods.add = false; return edRefreshChrome(); } return edUp(); }
   if (typing || ED.showOrig) return;
   if (mod && k === "z") { ev.preventDefault(); return ev.shiftKey ? edRedo() : edUndo(); }
   if (mod && k === "y") { ev.preventDefault(); return edRedo(); }
@@ -1141,6 +1158,7 @@ document.addEventListener("pointerup", edPointerUp);
 document.addEventListener("pointercancel", ev => {          // (the browser took the touch to scroll: nothing moves)
   edTouches.delete(ev.pointerId);
   if (edPinch && edTouches.size < 1) edPinchEnd();
+  if (edPress && ev.pointerId !== edPress.id) { if (edPress.hold === ev.pointerId) edPress.hold = null; return; }
   const p = edPress;
   edCancelPress();
   if (p?.resize) edCommit(); else if (p?.drag) edRefresh(); else if (p?.band) p.sf.over.querySelector(".ed-band")?.remove();

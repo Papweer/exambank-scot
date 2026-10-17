@@ -100,7 +100,22 @@ The same in all three (what the round also shows, to be judged with them):
   fingers tapped undo, three redo; a bar at the foot gives the keys a finger lacks (Shift, Free for Alt, Straight).
 - **Undo**: one step per drag, resize, turn, paste or group; a run of arrow presses is one step.
 
-Questions for the user: which way of picking; whether snapping should be on by default; whether the printed place
-should snap; the handles (sizes, which ones, a text's width handles); the touch bar or other gestures.
+**Picks** (the user, 2026-10-17): **click again**, with one addition: while a group is picked, the part of it a click
+would now pick is outlined under the pointer; **snapping on by default**; **snapping to the printed place** (since
+then on each axis by itself, so a thing moved straight down stays in line with where it was printed, "In line with
+where it was printed"; both at once, "As printed"); **the handles as they are**. Levels and Direct are dropped (Ctrl
+or Cmd with a click still goes to the deepest thing, Alt with a click to the next one under it). A move no longer
+puts the page back at its top (the sheets are drawn again aside and put in at once).
 
-**Picks**: (waiting for the user)
+**Still open**: what stands in for the keys on a touch screen. The user found the key bar's names unclear and asked
+for better ways; two to compare (the prototype bar's "Touch"):
+- **Pick several in the toolbar** (recommended): one button, for mouse and finger alike, as the site's Select modes in
+  Browse and My library: on, each tap or click adds a thing or takes it away, a strip over the question says how
+  many and has Done (Esc too). No key for snapping off (the toolbar's Snap) or for straight lines: the snapping holds
+  a straight move (in line with the printed place, the column, the other things), and a second finger held on the
+  screen while dragging keeps it straight (Keynote's way); a picture's stretching is the panel's "keep its
+  proportions". Nothing floats over the question.
+- **A bar of keys** at the foot (Affinity's Command Controller), named for what they do: Pick several, No snapping,
+  Straight line.
+Others looked at and not offered: Illustrator's puck (one control held by the other hand: least discoverable),
+gestures alone (Affinity's finger holds, Procreate's taps: invisible).
