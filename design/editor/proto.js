@@ -2,12 +2,12 @@
 // and starting it all. The choices are kept in this browser.
 "use strict";
 
-const ROUND = { n: 4, title: "Round 4: tables and options", about: () => `<p>Tables and multiple-choice options, on the page and with the typing rounds 1 to 3 chose. The switches above change where a table's tools are and where the right answer is chosen.</p>
-  <p><b>A table picked</b> shows its lines: the drawn ones and, dashed and faint, the places it could draw one. A tap or click on a line draws it or takes it away; a drag on a line resizes the column or row beside it (its size shown as it moves). Clicked again, the table picks the cell under the pointer; a drag across cells (or Shift and a click) picks several, a click on the picked cell types in it, Tab goes to the next cell, Delete empties the picked cells, Esc goes back to the table.</p>
-  <p><b>Tables: bars round it</b> puts a bar over each column and beside each row: a bar picks its column or row and then holds its menu (insert, the same sizes, delete), and the corner moves the table. <b>In the panel</b> leaves the page as it is and puts rows and columns among the panel's buttons. Both have the lines for the picked cells (all, outside, inside, none), merge and split, the sizes in points, and the right-click (or long-press) menu.</p>
-  <p><b>The right answer: on the page</b> puts a mark beside each option's letter; a click on one makes it the answer. <b>In the panel</b> keeps it to the marking under the question and the picked option's panel. Either way, an option picked can swap what it holds with another option: the letters stay as printed and the right answer goes with its contents.</p>
-  <p>Add › Table makes a table of three columns and three rows with every line drawn.</p>` };
-const PR = Object.assign({ from: "browse", qid: null, inEditor: true, bar: true, theme: "system", tables: "bars", answer: "page" }, store.get("ed-proto4", {}));
+const ROUND = { n: 4, title: "Round 4: tables and options", about: () => `<p>Tables and multiple-choice options, as round 4 decided, on the page and with the typing rounds 1 to 3 chose.</p>
+  <p><b>A table picked</b> shows its lines: the drawn ones and, dashed and faint, the places it could draw one. A tap or click on a line draws it or takes it away; a drag on a line resizes the column or row beside it (its size shown as it moves).</p>
+  <p><b>Bars</b> run over its columns and beside its rows: a bar picks its column or row and then holds its menu (insert, the same sizes, delete); the grip at the corner moves the table.</p>
+  <p><b>Cells</b>: clicked again, the table picks the cell under the pointer; a drag across cells (or Shift and a click) picks several, a click on the picked cell types in it, Tab goes to the next cell (while typing too), Delete empties the picked cells, Esc goes back to the cell and then the table. The panel has the lines for the picked cells (all, outside, inside, none), merge and split, and the sizes in points; the right-click (or long-press) menu has insert, delete, merge and split. Add › Table makes three columns and three rows with every line drawn.</p>
+  <p><b>Options</b>: the right answer is chosen in the marking under the question or in the picked option's panel. An option picked can swap what it holds with another option: the letters stay as printed and the right answer goes with its contents.</p>` };
+const PR = Object.assign({ from: "browse", qid: null, inEditor: true, bar: true, theme: "system" }, store.get("ed-proto4", {}));
 const savePr = () => store.set("ed-proto4", PR);
 function navbar() {}                                       // (themes.js redraws the site's bar when the device's theme changes)
 function closePop() { edPopClose(); }
@@ -21,8 +21,6 @@ function protoBar() {
   bar.innerHTML = `<span class="proto-title">Editor · ${ROUND.title}</span>
     <span class="proto-lbl">From</span>${seg("from", [["browse", "Browse"], ["build", "Builder"], ["mine", "My questions"]])}
     <label class="proto-q"><select data-pr="q" aria-label="Question">${ED.data.order.map(({ id, covers }) => `<option value="${id}" ${id === ED.id ? "selected" : ""}>${esc(edTitle(ED.data.questions[id]))} · ${esc(covers)}</option>`).join("")}</select></label>
-    <span class="proto-lbl">Tables</span>${seg("tables", [["bars", "Bars round it", "A bar over each column and beside each row"], ["panel", "In the panel", "Rows and columns among the panel's buttons"]])}
-    <span class="proto-lbl">Right answer</span>${seg("answer", [["page", "On the page", "A mark beside each option's letter"], ["panel", "In the panel", "In the marking and the option's panel"]])}
     <span class="proto-gap"></span><span class="proto-w" id="proto-w"></span>
     ${seg("theme", [["system", "Device"], ["light", "Light"], ["dark", "Dark"]])}
     <button data-pr="about" title="What this round shows">${icon("help")}About</button><button data-pr="bar" title="Hide this bar">${icon("up")}</button>`;
@@ -34,7 +32,6 @@ function render() {
   UI.drawer = false;
   const app = $("#app");
   ED.frame = EDITOR;
-  TB.mode = PR.tables; OPT.answer = PR.answer;
   if (PR.inEditor && innerWidth < 600) {
     app.innerHTML = `${siteBar()}<main class="main"><div class="empty"><span class="empty-icon">${icon("edit")}</span><h2>Editing needs a bigger screen</h2>
       <p>Questions are edited on a tablet, a laptop or a desktop. On a phone they can be viewed and practised.</p>${btn("Back", "left", { attrs: 'data-pr="leave"' })}</div></main><div class="toasts" id="toasts"></div><div id="layer"></div>`;
@@ -80,7 +77,6 @@ document.addEventListener("click", ev => {
       if (d.v === "mine" && !ED.copied) { ED.copied = true; ED.savedAt = Date.now() - 86400000; }   // (My questions holds your copies)
       return render();
     case "theme": setTheme(d.v); return protoBar();
-    case "tables": case "answer": PR[d.pr] = d.v; savePr(); protoBar(); return render();
     case "bar": PR.bar = !PR.bar; savePr(); protoBar(); return render();
     case "about": return dialog(`The editor · ${ROUND.title}`, ROUND.about());
     case "edit": PR.inEditor = true; savePr(); return render();

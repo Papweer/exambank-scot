@@ -67,7 +67,7 @@ body { margin: 0; padding-top: var(--proto-h); }
 body.ed-dragging, body.ed-dragging * { cursor: grabbing !important; }
 body.ed-dragging .ed-tag { display: none; }
 
-/* ---------- a picked table (tables.js): its lines, picked cells, the bars round it; the right answer's marks ---------- */
+/* ---------- a picked table (tables.js): its lines, picked cells, the bars round it ---------- */
 .ed-tbl { position: absolute; z-index: 1; pointer-events: auto; touch-action: none; --hit: 8px; }
 .ed-tbl.h { height: var(--hit); margin-top: calc(var(--hit) / -2); cursor: row-resize; }
 .ed-tbl.v { width: var(--hit); margin-left: calc(var(--hit) / -2); cursor: col-resize; }
@@ -98,13 +98,6 @@ body.ed-dragging .ed-tag { display: none; }
   .ed-tbbar.col::before { top: -12px; } .ed-tbbar.row::before { left: -12px; }
   .ed-tbmore { width: 20px; height: 20px; }
 }
-.ed-ansmark { position: absolute; display: grid; place-items: center; width: 18px; height: 18px; padding: 0; transform: translate(-50%, -50%); box-sizing: border-box; pointer-events: auto;
-              border: 1.5px solid var(--subtext0); border-radius: 50%; background: var(--base); color: var(--on-accent); cursor: pointer; }
-.ed-ansmark::before { content: ""; position: absolute; inset: -6px; }
-.ed-ansmark:hover { border-color: var(--accent); }
-.ed-ansmark.on { border-color: var(--accent); background: var(--accent); }
-.ed-ansmark .icon { width: 12px; height: 12px; stroke-width: 2.6; }
-@media (pointer: coarse) { .ed-ansmark { width: 24px; height: 24px; } .ed-ansmark .icon { width: 15px; height: 15px; } .ed-ansmark::before { inset: -8px; } }
 
 /* ---------- floating bars, the menu ---------- */
 .ed-float { display: flex; align-items: center; gap: 1px; padding: 3px; border: 1px solid var(--surface1); border-radius: var(--r-btn); background: var(--base); box-shadow: var(--shadow-pop);

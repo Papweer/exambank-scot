@@ -716,8 +716,8 @@ whole bank or a selection of questions. Browse shows them with its "My questions
 
 **Selecting, moving, snapping**
 - Click selects the topmost object; Shift-click adds to the selection; dragging on empty space selects by rectangle.
-- A group (figure, option) or a table is selected whole; double click goes inside it, so its children are selected
-  and edited in place; Esc comes back out.
+- A group (figure, option) or a table is selected whole; clicked again (round 2's "click again"), the part under the
+  pointer is selected (a table's: the cell), its children edited in place; Esc comes back out.
 - Drag moves; the arrow keys move by 0.5 pt (with Shift 5 pt); Delete removes; Ctrl+C, X and V copy, cut and paste,
   also between pieces and between questions (how an object moves to another piece).
 - Handles: a text section's change its width (its lines are re-broken); pictures and shapes resize (pictures keep
@@ -760,11 +760,18 @@ whole bank or a selection of questions. Browse shows them with its "My questions
   it is saved.
 
 **Tables and options**
-- A table: drag its column and row lines to resize; add or remove rows and columns, merge and split cells, choose the
-  drawn lines (all, outer, none, or click one line to toggle it); double click a cell to edit what is in it.
-- Multiple choice: the options are groups with their letter slots; the answer is chosen in the panel (or "Mark as
-  answer" on an option). A new multiple-choice question starts from a template with five options, A-E. A question's
-  type never changes.
+- A table (decided in round 4, `docs/editor_design.md`): picked, it shows its lines, the drawn ones and, dashed and
+  faint, where it could draw one; a tap or click on a line draws it or takes it away, a drag resizes the columns or
+  rows either side. Bars run over its columns and beside its rows: a bar picks its column or row and then holds its
+  menu (insert either side, the same sizes, delete); a grip at the corner moves the table. Clicked again, it picks the
+  cell under the pointer (a drag or Shift-click: several); a click on the picked cell types in it; Tab goes through
+  the cells (never adding a row), Esc back to the cell, then the table; Delete empties the picked cells. The panel:
+  sizes in pt, the lines of the picked cells (all, outside, inside, none), merge and split, the same widths; the
+  right-click (or long-press) menu: insert, delete, merge, split. A new table: three by three, every line drawn.
+- Multiple choice: the options are groups with their letter slots; the answer is chosen in the panel (the marking
+  under the question, or "The right answer" on a picked option; decided in round 4). Options are reordered by swapping
+  what they hold: the letters stay as printed and the answer goes with its contents. A new multiple-choice question
+  starts from a template with five options, A-E. A question's type never changes.
 - Parts: labels are always automatic ((a), (b), (i)…, following the parts' order); adding a part adds an empty marking
   row in the course's scheme layout.
 
@@ -780,11 +787,10 @@ maintainer's review pages.
 **Touch from the start**: every interaction works with fingers as well as a mouse and keyboard, designed in from the
 first concept: hit targets and handles sized for fingers, long press for the menu (cut, copy, paste, delete, group),
 pinch to zoom and two fingers to pan, one finger dragging the object it lands on (and scrolling elsewhere), the
-on-screen keyboard through the same hidden textarea, native-style handles to extend a text selection, and the maths
-palette as an on-screen keyboard.
+on-screen keyboard, selection handles and magnifier the browser's own (round 3), and MathLive's keyboard for formulas.
 
 **Not in the first version**: dragging objects from one piece to another (cut and paste instead), editing the paths of
-a drawing, spell-checking. Cover and instruction pages stay builder options, not edited with the editor. Pictures
+a drawing. Cover and instruction pages stay builder options, not edited with the editor. Pictures
 added are PNG, JPEG or SVG; photos over 2000 px are scaled down.
 
 ## Open decisions

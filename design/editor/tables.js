@@ -1,18 +1,16 @@
-// Tables and multiple-choice options (docs/editor_design.md, round 4).
+// Tables and multiple-choice options (docs/editor_design.md, round 4, as decided).
 // A table picked shows its lines: the drawn ones and, dashed and faint, the ones it does not draw; a tap or click on a
-// line draws it or takes it away, a drag on it moves it (a column or row resized). A click again on the picked table
-// picks the cell under it (a drag, or Shift, several), a click on the picked cell types in it; Tab goes to the next
-// cell, Esc back to the table. Rows and columns are added, deleted, merged and split, and the lines set for the picked
-// cells (all, outside, inside, none), where round 4's concepts put it (TB.mode): "bars", bars round the picked table
-// (a bar picks its column or row and holds a menu), or "panel", the panel's buttons. Both have the right-click (or
-// long-press) menu.
-// Options: the right answer is chosen on the page by a mark beside each letter (OPT.answer "page"), or in the panel
-// and the marking under the question ("panel"); an option's contents swap with another's (the letters stay as
-// printed, the right answer goes with its contents).
+// line draws it or takes it away, a drag on it moves it (a column or row resized). Bars run over its columns and
+// beside its rows: a bar picks its column or row and then holds its menu (insert, the same sizes, delete); a grip at
+// the corner moves it. A click again on the picked table picks the cell under it (a drag, or Shift, several), a click
+// on the picked cell types in it; Tab goes to the next cell, Esc back to the cell, then the table. Merge, split, the
+// lines of the picked cells (all, outside, inside, none) and the sizes are in the panel, and the right-click (or
+// long-press) menu has insert, delete, merge and split.
+// Options: the right answer is chosen in the panel and the marking under the question (editor.js); an option's
+// contents swap with another's (the letters stay as printed, the right answer goes with its contents).
 "use strict";
 
-const TB = { mode: "bars" };
-const OPT = { answer: "page" };
+const TB = { barAt: 0 };                                     // (when a bar was last tapped)
 
 // ---------- a table's structure: its lines as grids, which cell is where ----------
 // H[e][c]: the line along the top of row e (e = the row count: the bottom) over column c is drawn; V[e][r]: the line down
@@ -169,13 +167,12 @@ function tbOverlay(sf) {                                    // (edOverlay, after
     if (e > 0 && e < g.V.length - 1 && cover[r][e - 1] >= 0 && cover[r][e - 1] === cover[r][e]) return;
     parts.push(`<div class="ed-tbl v ${on ? "on" : "off"}" data-axis="v" data-e="${e}" data-k="${r}" style="left:${G.cx[e]}px;top:${G.cy[r]}px;height:${G.cy[r + 1] - G.cy[r]}px" title="${on ? "Take this line away" : "Draw this line"} (drag: a column's width)"></div>`);
   }));
-  if (TB.mode === "bars") {                                 // (bars along its top and left: a column's or a row's, with its menu)
-    const whole = (a, k) => sel && (a === "c" ? sel.c0 === k && sel.c1 === k && sel.r0 === 0 && sel.r1 === G.t.rows.length - 1 : sel.r0 === k && sel.r1 === k && sel.c0 === 0 && sel.c1 === G.t.cols.length - 1);
-    G.t.cols.forEach((_, c) => parts.push(`<div class="ed-tbbar col${whole("c", c) ? " on" : ""}" data-bar="c" data-k="${c}" style="left:${G.cx[c]}px;top:${G.cy[0] - 26}px;width:${G.cx[c + 1] - G.cx[c]}px" title="Pick this column">${whole("c", c) ? `<button class="ed-tbmore" data-tbmenu="c" data-k="${c}" aria-label="The column's menu">${icon("more")}</button>` : ""}</div>`));
-    G.t.rows.forEach((_, r) => parts.push(`<div class="ed-tbbar row${whole("r", r) ? " on" : ""}" data-bar="r" data-k="${r}" style="left:${G.cx[0] - 26}px;top:${G.cy[r]}px;height:${G.cy[r + 1] - G.cy[r]}px" title="Pick this row">${whole("r", r) ? `<button class="ed-tbmore" data-tbmenu="r" data-k="${r}" aria-label="The row's menu">${icon("more")}</button>` : ""}</div>`));
-    parts.push(`<div class="ed-tbcorner" style="left:${G.cx[0] - 26}px;top:${G.cy[0] - 26}px" title="Drag to move the table"></div>`);
-    sf.over.querySelector(".ed-selbox")?.classList.add("ed-tbpicked");   // (its tag above the bars)
-  } else if (sel) parts.push(`<div class="ed-tbcorner" style="left:${G.cx[0] - 26}px;top:${G.cy[0] - 26}px" title="Drag to move the table"></div>`);
+  // (bars along its top and left: a column's or a row's, with its menu)
+  const whole = (a, k) => sel && (a === "c" ? sel.c0 === k && sel.c1 === k && sel.r0 === 0 && sel.r1 === G.t.rows.length - 1 : sel.r0 === k && sel.r1 === k && sel.c0 === 0 && sel.c1 === G.t.cols.length - 1);
+  G.t.cols.forEach((_, c) => parts.push(`<div class="ed-tbbar col${whole("c", c) ? " on" : ""}" data-bar="c" data-k="${c}" style="left:${G.cx[c]}px;top:${G.cy[0] - 26}px;width:${G.cx[c + 1] - G.cx[c]}px" title="Pick this column">${whole("c", c) ? `<button class="ed-tbmore" data-tbmenu="c" data-k="${c}" aria-label="The column's menu">${icon("more")}</button>` : ""}</div>`));
+  G.t.rows.forEach((_, r) => parts.push(`<div class="ed-tbbar row${whole("r", r) ? " on" : ""}" data-bar="r" data-k="${r}" style="left:${G.cx[0] - 26}px;top:${G.cy[r]}px;height:${G.cy[r + 1] - G.cy[r]}px" title="Pick this row">${whole("r", r) ? `<button class="ed-tbmore" data-tbmenu="r" data-k="${r}" aria-label="The row's menu">${icon("more")}</button>` : ""}</div>`));
+  parts.push(`<div class="ed-tbcorner" style="left:${G.cx[0] - 26}px;top:${G.cy[0] - 26}px" title="Drag to move the table"></div>`);
+  sf.over.querySelector(".ed-selbox")?.classList.add("ed-tbpicked");   // (its tag above the bars)
   sf.over.insertAdjacentHTML("beforeend", parts.join(""));
 }
 
@@ -326,17 +323,15 @@ function tbPanelHtml(o) {                                   // the panel for a p
   const lines = [["all", "All"], ["outer", "Outside"], ["inner", "Inside"], ["none", "None"]].map(([v, l]) => `<button class="btn sm" data-tb="lines-${v}">${l}</button>`).join("");
   const field = (lbl, axis, k, v) => `<label class="ed-fld"><span>${lbl}</span><span class="field ed-num"><input inputmode="decimal" data-tbsize="${axis}" data-k="${k}" value="${edNum(v)}"><i>pt</i></span></label>`;
   const sizes = s ? `<div class="ed-grid2">${field(s.c0 === s.c1 ? `Column ${s.c0 + 1} width` : "Width", "c", s.c0, o.cols[s.c0])}${field(s.r0 === s.r1 ? `Row ${s.r0 + 1} height` : "Height", "r", s.r0, o.rows[s.r0])}</div>` : "";
-  const panelOnly = TB.mode === "panel" ? `<div class="ed-fld"><span>Rows</span><div class="ed-btnrow">${btn("Above", "up", { sm: true, attrs: 'data-tb="above"' })}${btn("Below", "down", { sm: true, attrs: 'data-tb="below"' })}${btn("Delete", "trash", { sm: true, kind: "danger", attrs: `data-tb="delrow" ${s ? "" : "disabled"}` })}</div></div>
-    <div class="ed-fld"><span>Columns</span><div class="ed-btnrow">${btn("Left", "left", { sm: true, attrs: 'data-tb="left"' })}${btn("Right", "right", { sm: true, attrs: 'data-tb="right"' })}${btn("Delete", "trash", { sm: true, kind: "danger", attrs: `data-tb="delcol" ${s ? "" : "disabled"}` })}</div></div>` : "";
   return `<p class="hint">${plural(o.cols.length, "column")} and ${plural(o.rows.length, "row")}${o.rowkeys ? ", its rows the options A to E" : ""}. ${s ? `Picked: ${what}.` : "Click it again to pick a cell, drag across cells for several."} Tap a line on it to draw it or take it away; drag a line to resize.</p>
-    ${sizes}${panelOnly}
+    ${sizes}
     <div class="ed-fld"><span>Lines of ${what}</span><div class="ed-btnrow">${lines}</div></div>
     <div class="ed-fld"><span>Cells</span><div class="ed-btnrow">${btn("Merge", "group", { sm: true, attrs: `data-tb="merge" ${s && !(s.r0 === s.r1 && s.c0 === s.c1) ? "" : "disabled"}` })}${btn("Split", "ungroup", { sm: true, attrs: `data-tb="split" ${merged ? "" : "disabled"}` })}
       ${btn("Same widths", "", { sm: true, attrs: 'data-tb="evencols"' })}</div></div>`;
 }
 document.addEventListener("click", ev => {
   const m = ev.target.closest("[data-tbmenu]");
-  if (m) { ev.preventDefault(); if (Date.now() - (TB.barAt || 0) < 400) return; return tbMenu(m, m.dataset.tbmenu, +m.dataset.k); }
+  if (m) { ev.preventDefault(); if (Date.now() - TB.barAt < 400) return; return tbMenu(m, m.dataset.tbmenu, +m.dataset.k); }
   const t = ev.target.closest("[data-tb]");
   if (!t || t.disabled) return;
   ev.preventDefault();
@@ -354,18 +349,7 @@ function tbNew() {                                          // Add › Table: th
   edPlace({ t: "table", cols: [80, 80, 80], rows: [22, 22, 22], cells: [], rules: { h: [0, 1, 2, 3].map(e => [e, 0, 3]), v: [0, 1, 2, 3].map(e => [e, 0, 3]) } }, 66);
 }
 
-// ---------- options: the right answer on the page; contents swapped ----------
-function optOverlay(sf) {                                   // (a mark beside each option's letter, the right one filled)
-  if (OPT.answer !== "page" || ED.q.type !== "mcq" || ED.showOrig) return;
-  const boxes = edBoxes(sf).filter(b => b.o.t === "slot" && b.o.k === "key");
-  if (!boxes.length) return;
-  sf.over.insertAdjacentHTML("beforeend", boxes.map(b => {
-    const parent = b.parent && edBoxes(sf).find(x => x.fk === b.fk && x.id === b.parent), letter = b.o.key || parent?.o.key;
-    if (!letter) return "";
-    const on = ED.q.answer === letter;
-    return `<button class="ed-ansmark${on ? " on" : ""}" data-ed="answer" data-v="${letter}" aria-pressed="${on}" title="${on ? `${letter} is the right answer` : `Make ${letter} the right answer`}" style="left:${b.x - 14}px;top:${b.y + b.h / 2}px">${on ? icon("check") : ""}</button>`;
-  }).join(""));
-}
+// ---------- options: contents swapped ----------
 function optGroups(q = ED.q) { return (q.pieces.stem?.objects || []).filter(o => o.t === "group" && o.role === "option"); }
 function optSwap(letter) {                                  // the picked option's contents and another's, swapped (the letters stay)
   const one = edOne(), o = edSelObj();

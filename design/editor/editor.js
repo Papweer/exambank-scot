@@ -410,7 +410,6 @@ function edOverlay() {
     if (bs.length > 1) for (const b of bs) parts.push(`<div class="ed-selone" style="${edPx(b, 2)}"></div>`);
     sf.over.innerHTML = parts.join("");
     if (ET) txOverlay(sf);
-    optOverlay(sf);                                         // (the right answer's marks: tables.js)
     if (!bs.length) continue;
     const u = bs.length > 1 ? edUnion(bs) : bs[0], one = bs.length === 1 ? bs[0] : null;
     const box = html(`<div class="ed-selbox${one?.o.t === "slot" ? " ed-slotsel" : ""}${bs.length > 1 ? " ed-multi" : ""}" style="${edPx(u, 3)}">

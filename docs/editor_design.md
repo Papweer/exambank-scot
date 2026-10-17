@@ -218,3 +218,9 @@ The same in both, what the round also shows:
 - **Swap**: an option picked can swap what it holds with another option's ("Swap what it holds with" B, C...): the
   letters stay as printed, the right answer goes with its contents (undo on the toast).
 - Esc after typing in any text leaves it picked (it went up a level too, a round 3 slip).
+
+**Picks** (the user, 2026-10-17): **bars round the table** (the panel's rows and columns removed); **the right answer
+in the panel** (the marking under the question and the option's panel; the marks on the page removed); **swapping
+an option's contents** is the way to reorder options (the letters as printed). Still to try on a real tablet: lines
+tapped directly (their target is 12 px, so in a short row a tap meant for a cell can take a line away; undo puts it
+back).
