@@ -612,6 +612,6 @@ document.addEventListener("keydown", ev => {
   else if (B.drawer) setDrawer(false);
   else if (B.selecting) { B.selecting = false; B.picked.clear(); updateResults(true); }
 });
-addEventListener("hashchange", () => {                     // (leaving Browse by any way: its windows close)
-  if (!["", "#browse"].includes(location.hash)) { B.preview = null; B.more = false; $(".b-modal")?.remove(); $(".b-mw")?.remove(); setDrawer(false); }
+onRoute(to => {                                            // (leaving Browse by any way: its windows close)
+  if (to.page !== "browse") { B.preview = null; B.more = false; $(".b-modal")?.remove(); $(".b-mw")?.remove(); setDrawer(false); }
 });

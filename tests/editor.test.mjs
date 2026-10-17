@@ -17,7 +17,7 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const BUILD = path.resolve(HERE, "../site/build");
 if (!fs.existsSync(path.join(BUILD, "index.html"))) { console.error("No build: run .venv/bin/python site/build.py first"); process.exit(1); }
 const port = await new Promise(ok => { const s = net.createServer().listen(0, () => { const p = s.address().port; s.close(() => ok(p)); }); });
-const server = spawn("python3", ["-m", "http.server", String(port), "--bind", "127.0.0.1", "-d", BUILD], { stdio: "ignore" });
+const server = spawn("python3", [path.resolve(HERE, "../site/serve.py"), "--port", String(port), "--bind", "127.0.0.1", "--dir", BUILD], { stdio: "ignore" });
 const base = `http://127.0.0.1:${port}/`;
 for (let k = 0; k < 50; k++) { try { await fetch(base); break; } catch { await new Promise(r => setTimeout(r, 100)); } }
 const browser = await (process.env.BROWSER === "chromium" ? chromium : firefox).launch();
@@ -32,7 +32,7 @@ async function fresh({ touch = false, viewport = { width: 1400, height: 1000 } }
   const page = await ctx.newPage();
   page.on("pageerror", e => problems.push(`page error: ${e.message} (${e.stack?.split("\n")[0] || ""})`));
   page.on("console", m => { if (m.type() === "error" && !/downloadable font/.test(m.text())) problems.push(`console: ${m.text()}`); });
-  await page.goto(`${base}#browse`);
+  await page.goto(base);
   await page.waitForFunction(() => document.querySelectorAll(".card").length > 0, null, { timeout: 30000 });
   return { ctx, page };
 }
@@ -618,7 +618,7 @@ async function saving() {
   check(await page.evaluate(() => ED.q.answer) === "C" && (await status(page)).includes("Unsaved") && (await page.textContent("#toasts")).includes("are back"), "saving: the draft is back after a reload", await status(page));
   // Save: your copy (the address names it); again: a second version
   await page.keyboard.press("Control+s");
-  await page.waitForFunction(() => C.mine.length === 1 && location.hash.startsWith("#edit.local-"));
+  await page.waitForFunction(() => C.mine.length === 1 && location.pathname.includes("/edit/local-"));
   check((await status(page)).includes("Saved in My questions") && (await page.textContent("[data-ed-title]")).startsWith("Your copy of"), "saving: Save makes your copy, and the address names it", await status(page));
   await page.click('.ed-answer [data-v="D"]');
   await page.click('[data-ed="save"]');
@@ -633,7 +633,7 @@ async function saving() {
   // Cancel discards; the question's page offers your copy
   await page.click('.ea-acts [data-ed="leave"]');
   await page.click('.app [role="dialog"] .btn.danger');
-  await page.waitForFunction(() => location.hash === "#question.modern_2026_p1_q1");   // (opened by a reload: back to the question's page)
+  await page.waitForFunction(() => location.pathname.endsWith("/question/modern_2026_p1_q1"));   // (opened by a reload: back to the question's page)
   await page.waitForSelector(".sheet");
   check(!!(await page.$('[data-act="edit"][data-id^="local-"]')) && await page.evaluate(() => C.q[C.mine[0].id].answer) === "D", "saving: Cancel discards, the saved copy stays; the question's page offers Edit your copy");
   // the bank's question changed since: said over your copy and on its card
@@ -641,7 +641,7 @@ async function saving() {
   await page.click('[data-act="edit"][data-id^="local-"]');
   await page.waitForSelector(".ed-sheet");
   check(!!(await page.$(".ed-note.ed-changed")), "the bank's changed: said over your copy");
-  await page.evaluate(() => { location.hash = "#mine"; });
+  await page.evaluate(() => go("mine"));
   await page.waitForSelector(".lb-card");
   check(!!(await page.$(".lb-card .lb-changed")), "the bank's changed: said on its card");
   // My questions: a backup
@@ -662,14 +662,14 @@ async function saving() {
   check(await page.evaluate(() => document.querySelectorAll(".lb-card").length === 2 && document.querySelectorAll(".lb-card .lb-badge").length === 1 && [...document.querySelectorAll(".lb-card b")].some(b => b.textContent.includes("A ball is thrown"))),
         "My questions: two cards, the new one by its words, badged (no marks, no marking)");
   // Browse: yours only when their filter asks
-  await page.evaluate(() => { location.hash = "#browse"; });
+  await page.evaluate(() => go("browse"));
   await page.waitForSelector(".card");
   const bank = await page.evaluate(() => document.querySelectorAll(".card").length);
   await page.click('.b-f[data-f="mine"] .chip[data-v="yes"]').catch(async () => { await page.click('[data-act="b-more"]'); await page.click('.b-mw .b-f[data-f="mine"] .chip[data-v="yes"]'); await page.click('[data-act="b-more-close"]'); });
   await page.waitForFunction(() => document.querySelector("#b-count")?.textContent.startsWith("2 "));
   check(bank > 2 && await page.evaluate(() => [...document.querySelectorAll(".card")].every(c => c.dataset.id.startsWith("local-"))), "Browse: your own questions when their filter is on");
   // from the builder, your copy takes the original's place; deleting it says the paper uses it
-  await page.evaluate(() => { location.hash = "#build"; });
+  await page.evaluate(() => go("build"));
   await page.waitForSelector(".bd-page");
   const orig = await page.evaluate(() => state.basket[0]);
   await page.evaluate(id => editQuestion(id), orig);
@@ -679,7 +679,7 @@ async function saving() {
   await page.waitForFunction(o => !state.basket.includes(o), orig);
   const lid = await page.evaluate(() => state.basket[0]);
   check(lid.startsWith("local-") && await page.evaluate(id => C.byId[id].from, lid) === orig, "the builder: your copy saved takes the original's place in the paper");
-  await page.evaluate(() => { location.hash = "#mine"; });
+  await page.evaluate(() => go("mine"));
   await page.waitForSelector(".lb-card");
   await page.click(`[data-act="lb-menu"][data-v="q:${lid}"]`);
   await page.click('.pop [data-act="lb-del"]');
@@ -696,7 +696,7 @@ async function copies() {
   const img = await page.evaluate(() => { const walk = l => { for (const o of l) { if (o.t === "img") return o.id; const f = walk(o.children || []); if (f) return f; } return null; }; return walk(edObjects("q:stem")); });
   await page.evaluate(() => { ED.sels = [{ fk: "q:stem", id: "o2" }]; edNudge(1, 0, 0.5); });
   await page.click('[data-ed="save"]');
-  await page.waitForFunction(() => location.hash.startsWith("#edit.local-"));
+  await page.waitForFunction(() => location.pathname.includes("/edit/local-"));
   await pause(300);
   await page.reload();
   await page.waitForFunction(() => ED.q && document.querySelector(".ed-sheet"), null, { timeout: 30000 });

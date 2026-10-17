@@ -212,7 +212,7 @@ function bdBalance() {
 const bdAddingSum = () => `${plural(paperItems().all.length, "question")}, ${bdMarksOf(paperItems().all)} marks`;
 const bdAddingBar = () => state.adding ? `<div class="b-adding">${icon("build")}<span>Adding to <b>${esc(BD.title)}</b> · <span class="b-adding-n">${bdAddingSum()}</span></span>${btn("Back to the paper", "left", { sm: true, kind: "primary", attrs: 'data-go="build"' })}</div>` : "";
 function bdAddingRefresh() { const n = $(".b-adding-n"); if (n) n.textContent = bdAddingSum(); }
-addEventListener("hashchange", () => { if (!/^#(browse|question)\b/.test(location.hash)) state.adding = false; });
+onRoute(to => { if (!["browse", "question"].includes(to.page)) state.adding = false; });
 
 // ---------- the layout settings: one list, under the paper's summary, Export and ⋯ ----------
 // Changing the answer space (or choosing the exam's again) with spaces changed by hand asks first, and keeping them
@@ -327,7 +327,7 @@ function bdLink() {
   if (BD.breaks.size) data.b = [...BD.breaks].map(at);
   if (BD.pbreaks.size) data.p = [...BD.pbreaks].map(k => { const [id, part] = k.split("|"); return `${at(id)}|${part}`; });
   const bytes = new TextEncoder().encode(JSON.stringify(data));
-  return `${location.href.split("#")[0]}#build.p-${btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "")}`;
+  return `${location.origin}${addressOf("build")}#p-${btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "")}`;
 }
 function bdOpenLink(payload) {                             // a shared paper: a copy of it in the builder, not saved yet
   try {
@@ -527,10 +527,9 @@ document.addEventListener("pointermove", ev => {
 
 // ---------- the page ----------
 function renderBuild(main) {
-  if (state.arg?.startsWith("p-")) {                       // (a shared paper's link: opened once, then the address is the builder's)
-    const payload = state.arg.slice(2);
-    history.replaceState(null, "", "#build");
-    state.arg = null;
+  if (location.hash.startsWith("#p-")) {                   // (a shared paper's link: opened once, then the address is the builder's)
+    const payload = location.hash.slice(3);
+    history.replaceState(null, "", location.pathname);
     bdOpenLink(payload);
     return render();                                       // (its questions loaded first)
   }
@@ -803,7 +802,7 @@ document.addEventListener("click", ev => {
     case "bd-open": return bdOpenPaper(d.v);
     case "bd-papers": return openPop(t, `<div class="pop-list">${bdPaperList().filter(p => p.id !== BD.current).sort((a, b) => b.at - a.at).slice(0, 5).map(p =>
         `<button class="pop-item" data-act="bd-open" data-v="${p.id}"><span class="pi-main"><b>${esc(p.title)}</b><small>${plural(p.snap.basket.length, "question")} · ${bdSnapMarks(p.snap)} marks · ${bdWhen(p.at)}</small></span></button>`).join("")}
-        <div class="pop-sep">${bdItem('data-act="bd-new"', "Start a new paper", "plus")}<a class="pop-item" href="#" data-go="papers">${icon("papers")}<span class="pi-main"><b>All saved papers</b></span></a></div></div>`);
+        <div class="pop-sep">${bdItem('data-act="bd-new"', "Start a new paper", "plus")}<a class="pop-item" href="${addressOf("papers")}" data-go="papers">${icon("papers")}<span class="pi-main"><b>All saved papers</b></span></a></div></div>`);
     case "bd-cmenu": return openPop(t, `<div class="pop-list">${[["topic", "Arrange by topic", "list"], ["year", "Arrange by year", "clock"], ["marks", "Arrange by marks", "sliders"], ["shuffle", "Shuffle each section", "shuffle"]]
         .map(([v, l, ic]) => bdItem(`data-act="bd-arrange" data-v="${v}"`, l, ic)).join("")}<div class="pop-sep">${bdItem('data-act="bd-clear"', "Remove every question", "trash", { danger: true })}</div></div>`);
     case "bd-qmenu": BD.sel = d.id; bdTools(); return openPop(t, `<div class="pop-list">${bdActs(d.id).map(([act, l, ic, ok, danger]) => bdItem(bdActAttrs(d.id, act), l, ic, { ok, danger })).join("")}</div>`);

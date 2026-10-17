@@ -49,9 +49,9 @@ const NAV_PAGES = ["browse", "practice", "build", "library"];   // (the library:
 const LIB = ["library", "papers", "mine"];
 const pageLabel = p => PAGES.find(x => x[0] === p);
 const count = () => `<b class="badge paper-count">${state.basket.length}</b>`;
-const brand = (nameShown = true) => `<a class="brand" href="#" data-go="browse" aria-label="Question bank, home"><span class="brand-mark">${icon("wave")}</span>${nameShown ? `<span class="brand-name">Question bank</span>` : ""}</a>`;
+const brand = (nameShown = true) => `<a class="brand" href="${addressOf("browse")}" data-go="browse" aria-label="Question bank, home"><span class="brand-mark">${icon("wave")}</span>${nameShown ? `<span class="brand-name">Question bank</span>` : ""}</a>`;
 const link = (p, short = state.mode === "tablet") => { const [, l, s] = pageLabel(p);
-  return `<a class="nb-link" href="#" data-go="${p}" title="${l}">${icon(p)}<span class="lbl">${short ? s : l}</span>${p === "build" ? count() : ""}</a>`; };
+  return `<a class="nb-link" href="${addressOf(p)}" data-go="${p}" title="${l}">${icon(p)}<span class="lbl">${short ? s : l}</span>${p === "build" ? count() : ""}</a>`; };
 const pageLinks = () => `${link("browse")}${link("practice")}<span class="nb-divider" aria-hidden="true"></span>${link("build")}
   <button class="nb-link nb-group" data-act="library-menu" data-pages="papers mine library" aria-haspopup="true" aria-expanded="false" title="My library">${icon("library")}<span class="lbl">${state.mode === "tablet" ? "Library" : "My library"}</span>${icon("down", "chev")}</button>`;
 const courseCtl = phone => `<button class="nb-course" data-act="course-menu" aria-haspopup="true" aria-expanded="false" title="Change course"><span class="cname">${esc(phone
@@ -115,7 +115,7 @@ function closePop() {
   state.cpLevel = null; state.cpStarEdit = false;
 }
 const pageItem = p => { const [, l] = pageLabel(p);
-  return `<a class="pop-item" href="#" data-go="${p}">${icon(p)}<span class="pi-main"><b>${l}</b><small>${PAGE_NOTES[p]}</small></span></a>`; };
+  return `<a class="pop-item" href="${addressOf(p)}" data-go="${p}">${icon(p)}<span class="pi-main"><b>${l}</b><small>${PAGE_NOTES[p]}</small></span></a>`; };
 function settingsPop() {
   return `<div class="pop-pad stack"><span class="fgroup-title">Question size</span><div class="row between"><span>${Math.round(state.zoom * 100)}% of the printed size</span>
       <span class="stepper">${iconbtn("minus", "Smaller", 'data-act="zoom" data-d="-1"')}${iconbtn("plus", "Larger", 'data-act="zoom" data-d="1"')}</span></div></div>
@@ -159,6 +159,12 @@ async function pickCourse(level, subject) {                // (one with question
   if (data && data.id !== C.id) {
     $("#main").innerHTML = `<p class="hint loading">Loading ${esc(data.name)}…</p>`;
     try { await loadCourse(data.id); } catch (err) { toast(`Could not load ${data.name} (${err.message})`); }
+    if (C.id === data.id) {                                 // (the same page of the course now shown; a question's page or the editor: Browse)
+      const page = ["question", "edit"].includes(state.page) ? "browse" : state.page;
+      history.pushState(null, "", addressOf(page, page === state.page ? state.arg : null));
+      navbar();
+      return moved();
+    }
   }
   navbar();
   render();

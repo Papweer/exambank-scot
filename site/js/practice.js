@@ -96,10 +96,13 @@ function startRun(list, { match = null, mode = PR.mode, timer = PR.timer, name =
   go("practice", "do");
 }
 function practiseFrom(src) {                               // questions sent from Browse, the paper or results: to the setup
+  prSource(src);
+  go("practice");
+}
+function prSource(src) {
   PR.src = src;
   PR.count = src.ids.length <= 20 ? "0" : "20";
   PR.order = src.from === "paper" || src.from === "link" ? "listed" : "shuffle";
-  go("practice");
 }
 // Marks are entered part by part (a question without parts as one, "q"); a question's mark is its marked parts', out
 // of what those parts are worth
@@ -191,7 +194,11 @@ function placeGutter(desk) {                               // each part's mark a
 // ---------- the page ----------
 function renderPractice(main) {
   const R = PR.run;
-  if (state.arg?.startsWith("s-")) { openLink(state.arg.slice(2)); history.replaceState(null, "", "#practice"); state.arg = null; }
+  if (location.hash.startsWith("#s-")) {                   // (a shared set's link: opened once, then the address is Practice's)
+    const link = location.hash.slice(3);
+    history.replaceState(null, "", location.pathname);
+    openLink(link);
+  }
   clearInterval(prTick); prTick = 0;
   gutterObs.disconnect(); widthObs.disconnect();
   if (state.arg === "do" && R && !R.finished) R.mode === "one" ? renderOne(main) : renderPaper(main);
@@ -474,7 +481,7 @@ function renderResults(main) {
     `${btn("Do them again", "shuffle", { attrs: 'data-act="pr-again"' })}${btn("New set", "plus", { kind: "primary", attrs: 'data-act="pr-new"' })}`);
   const list = `<section class="panel"><div class="panel-head"><h2 class="panel-title">Each question</h2></div><div class="panel-body flush"><table class="dtable pr-qtable"><tbody>${rows.map(r => {
     const open = r.got == null ? 0 : markParts(r.it).filter(p => R.pgot[r.it.id]?.[p.label] == null).length, tops = lostTopics(bits.filter(x => x.r === r));
-    return `<tr><td class="num">${r.i + 1}</td><td><a href="#" data-go="question" data-arg="${r.e.id}">${esc(shortLabel(r.e))}</a>${r.it.parts ? ` <span class="dim">${itemLeaves(r.it).map(p => label(p.label)).join(" ")}</span>` : ""}</td>
+    return `<tr><td class="num">${r.i + 1}</td><td><a href="${addressOf("question", r.e.id)}" data-go="question" data-arg="${r.e.id}">${esc(shortLabel(r.e))}</a>${r.it.parts ? ` <span class="dim">${itemLeaves(r.it).map(p => label(p.label)).join(" ")}</span>` : ""}</td>
       <td class="pr-hide-s">${unitTag(r.e.unit)}</td><td class="pr-hide-s">${esc(shortTopic(r.topic))}</td><td class="num"><span class="pr-score" data-s="${r.got == null ? "none" : r.got >= r.of ? "full" : "lost"}">${r.got == null ? "Not marked" : `${r.got} / ${r.of}`}</span>${r.e.type === "written" && open > 0 ? `<span class="dim"> · ${plural(open, "part")} not marked</span>` : ""}</td>
       <td class="pr-tact">${tops ? btn("Similar", "practice", { kind: "ghost", sm: true, attrs: `data-act="pr-similar" data-topics="${tops}"` }) : ""}</td></tr>`;
   }).join("")}</tbody></table></div></section>`;
@@ -491,7 +498,7 @@ function renderResults(main) {
     `<div class="pr-topic"><div class="pr-topic-head"><b>${esc(shortTopic(t.topic))}</b><span class="dim">${t.got} / ${t.of}${t.of > t.got ? ` · lost ${t.of - t.got}` : " · full marks"}</span>
         ${t.lost.length ? btn("Practise this topic", "practice", { kind: "ghost", sm: true, attrs: `data-act="pr-similar" data-topics="${t.topic}"` }) : ""}</div>
       <div class="pr-bar-track"><i style="width:${t.got / t.of * 100}%"></i></div>
-      ${t.lost.length ? `<div class="chips">${t.lost.map(x => `<a class="tag" href="#" data-go="question" data-arg="${x.r.e.id}">Q${x.r.i + 1}${x.part && x.part !== "q" ? ` ${label(x.part)}` : ""} · ${x.got}/${x.of}</a>`).join("")}</div>` : ""}</div>`).join("")}</div></section>`;
+      ${t.lost.length ? `<div class="chips">${t.lost.map(x => `<a class="tag" href="${addressOf("question", x.r.e.id)}" data-go="question" data-arg="${x.r.e.id}">Q${x.r.i + 1}${x.part && x.part !== "q" ? ` ${label(x.part)}` : ""} · ${x.got}/${x.of}</a>`).join("")}</div>` : ""}</div>`).join("")}</div></section>`;
   const stats = `<div class="stats pr-stats">
       ${panel("", `<div class="stat"><span class="stat-label">Your marks</span><span class="stat-value">${got}<small> / ${of}</small></span><span class="dim">${Math.round(got / of * 100)}%${marked.length < rows.length ? ` · ${marked.length} of ${rows.length} questions marked` : ""}</span></div>`)}
       ${panel("", `<div class="stat"><span class="stat-label">Marks lost</span><span class="stat-value">${of - got}</span><span class="dim">in ${plural(lost.length, "question")}</span></div>
@@ -533,7 +540,7 @@ const matchKeys = () => ({ topics: Object.keys(C.tax.topics), kinds: C.tax.kinds
                            demand: Object.keys(DEMAND_NAMES), hard: ["yes", "no"] });
 function shareLink(ids, match, mode) {
   const keys = matchKeys(), m = match ? MATCH_KEYS.map(k => (match[k] || []).map(v => B64[keys[k].indexOf(v)] || "").join("")).join(".") : "";
-  return `${location.href.split("#")[0]}#practice.s-${packIds(ids)}!${m}!${mode === "paper" ? "p" : "1"}`;
+  return `${location.origin}${addressOf("practice")}#s-${packIds(ids)}!${m}!${mode === "paper" ? "p" : "1"}`;
 }
 function openLink(arg) {                                   // a shared set: its questions in the setup, its mode chosen
   const [codes = "", m = "", mode = "1"] = arg.split("!"), keys = matchKeys();
@@ -541,7 +548,7 @@ function openLink(arg) {                                   // a shared set: its 
   if (!list.length) return toast("This link has no questions we know");
   const parts = m.split("."), match = Object.fromEntries(MATCH_KEYS.map((k, j) => [k, [...(parts[j] || "")].map(c => keys[k][B64.indexOf(c)]).filter(Boolean)]).filter(([, v]) => v.length));
   PR.mode = mode === "p" ? "paper" : "one";
-  practiseFrom({ from: "link", ids: list, name: "A set shared with you", match: Object.keys(match).length ? match : null });
+  prSource({ from: "link", ids: list, name: "A set shared with you", match: Object.keys(match).length ? match : null });
 }
 function share(ids, match, mode) {                         // the link, and a QR code of it to scan from a board or a phone
   const link = shareLink(ids, match, mode);
@@ -666,6 +673,4 @@ document.addEventListener("keydown", ev => {
   if (state.arg !== "do" || !R || R.finished || k.length !== 1 || !"ABCDE".includes(k)) return;
   if (C.byId[R.items[R.i].id].type === "mcq" && R.mode === "one") $(`[data-act="pr-choose"][data-v="${k}"]`)?.click();
 });
-addEventListener("hashchange", () => {                     // (leaving Practice: its windows close)
-  if (!location.hash.startsWith("#practice")) { PR.sheet = null; PR.showQ = null; renderSheets(); }
-});
+onRoute(to => { if (to.page !== "practice") { PR.sheet = null; PR.showQ = null; renderSheets(); } });   // (leaving Practice: its windows close)

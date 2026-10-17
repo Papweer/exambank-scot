@@ -1,5 +1,6 @@
-// The website: a bank of past-paper questions, drawn as printed, to browse, practise and build papers from. One page
-// (build.py) holds the list of courses (SITE), the rendering core (CORE) and these scripts, in order and in one scope:
+// The website: a bank of past-paper questions, drawn as printed, to browse, practise and build papers from. One script
+// (build.py: build/app.js) holds the list of courses (SITE), the rendering core (CORE) and these scripts, in order and
+// in one scope:
 // ui.js (helpers, icons and buttons, drawing questions, page parts and overlays that know nothing of the course),
 // app.js (the course and its questions, sheets and thumbnails, the page parts that know the course, share links,
 // routing), profiles.js (what a course is beyond its data), bank.js (your own questions, kept in this browser),
@@ -38,9 +39,9 @@ async function loadCourse(id) {
   $("#unit-colours")?.remove();
   document.head.insertAdjacentHTML("beforeend", `<style id="unit-colours">${C.units.map(u => `[data-unit="${u.id}"] { --unit: var(--u-${u.colour}); }`).join("\n")}</style>`);
   store.set("course", C.id);
-  history.replaceState(history.state, "", `${location.pathname}?c=${C.id}${location.hash}`);   // (the address names the course: a link or a bookmark opens on it)
   for (const fn of courseHooks) fn();
 }
+const hasData = id => SITE.courses.some(c => c.id === id);
 async function readCourse(meta) {
   const data = await fetch(`data/${meta.id}/course.json?v=${meta.v}`).then(r => { if (!r.ok) throw new Error(`${meta.id}: ${r.status}`); return r.json(); });
   const profile = profileOf(meta.id), level = LEVELS.find(l => l[1] === meta.level) || [meta.level.toLowerCase(), meta.level, meta.level];
@@ -236,13 +237,27 @@ const packIds = ids => { const codes = ids.map(codeOf); return codes.every(Boole
 const unpackIds = s => s.startsWith("~") ? s.slice(1).split("~") : (s.match(/.{3}/g) || []).map(idOf);   // (every one: a link's other parts count by place)
 
 // ---------- routing and actions ----------
+// An address is <base><course>/<page>[/<arg>]: /higher-physics/browse, /higher-physics/question/<id>,
+// /higher-physics/practice/results. The base is where the site is served ("/", or "/<repository>/" on GitHub Pages:
+// the page's <base href>, build.py). A shared set or paper rides in the fragment (/higher-physics/practice#s-…,
+// /higher-physics/build#p-…), which never goes to the server. Moving between pages changes the address in place
+// (history.pushState); a reload or a link opens the same page (the host serves the site's page at every address).
 const PAGES = [["browse", "Browse", "Browse"], ["practice", "Practice", "Practice"], ["build", "Paper builder", "Paper"],
                ["papers", "Saved papers", "Saved"], ["mine", "My questions", "Mine"], ["library", "My library", "Library"]];
+const ROUTES = ["browse", "question", "practice", "build", "papers", "mine", "library", "edit"];
+const BASE_PATH = new URL(document.baseURI).pathname;
+const addressOf = (page, arg = null, course = C.id) => `${BASE_PATH}${course}/${page}${arg ? `/${encodeURIComponent(arg)}` : ""}`;
+function here() {                                          // what the address names: {course, page, arg}
+  const [course = null, page = null, ...rest] = location.pathname.slice(BASE_PATH.length).split("/").filter(Boolean).map(decodeURIComponent);
+  return { course, page, arg: rest.join("/") || null };
+}
+const routeHooks = [];
+const onRoute = fn => routeHooks.push(fn);                 // (a page's own, run with where the address now goes before it is drawn: its windows closed on leaving)
 const PAGE_NOTES = { browse: "Find questions by topic, type and paper", practice: "Work through questions, then check the scheme",
                      build: "Put questions together into a paper", papers: "Papers kept in this browser", mine: "Questions you have edited",
                      library: "Your saved papers and your own questions" };
 const state = {
-  page: "build", arg: null, mode: "desktop",
+  page: null, arg: null, mode: "desktop",                  // the page shown (ROUTES) and what it shows (a question's id…)
   course: null,                                            // the course chosen ({level, subject}); one without questions shows the last with them
   starred: new Set(store.get("starred-courses", ["higher|Physics", "n5|Physics"])), cpLevel: null, cpStarEdit: false,
   popAnchor: null,
@@ -250,15 +265,31 @@ const state = {
   adding: false,                                           // Browse opened from the builder's Add questions (its bar back to the paper)
   basket: [],                                              // the paper's questions (builder.js)
 };
-function go(page, arg = null) {
-  const h = "#" + [page, arg].filter(Boolean).join(".");
-  if (location.hash === h) route(); else location.hash = h;
+function go(page, arg = null) {                           // (to a page of the course shown; the same address: drawn again)
+  const url = addressOf(page, arg);
+  if (url === location.pathname) return route();
+  history.pushState(null, "", url);
+  moved();
+}
+function moved() {                                         // (the address changed: by go, Back or Forward)
+  const to = here();
+  for (const fn of routeHooks) fn(to);
+  closePop();
+  route();
 }
 function route() {
-  const h = location.hash.slice(1), dot = h.indexOf(".");
-  const page = dot < 0 ? h : h.slice(0, dot), arg = dot < 0 ? null : h.slice(dot + 1);
+  const at = here();
+  if (at.course !== C.id && hasData(at.course)) {          // (another course's address: Back or Forward over a change of course)
+    $("#main").innerHTML = `<p class="hint loading">Loading…</p>`;
+    loadCourse(at.course).then(() => { state.course = { level: C.levelId, subject: C.subject }; navbar(); route(); },
+                               err => toast(`Could not load that course (${err.message})`));
+    return;
+  }
+  const page = ROUTES.includes(at.page) ? at.page : "browse", arg = page === at.page ? at.arg : null;
+  const url = addressOf(page, arg);                        // (the address as the site writes it: an unknown course or page is Browse)
+  if (url !== location.pathname) history.replaceState(null, "", url + location.hash);
   const changed = page !== state.page || arg !== state.arg;
-  state.page = page || "build"; state.arg = arg;
+  state.page = page; state.arg = arg;
   if (changed && page !== "question") state.tab = "question";
   render();
   if (changed) window.scrollTo(0, 0);
@@ -274,7 +305,7 @@ function render() {
   }
   main.classList.toggle("ea-main-page", state.page === "edit");   // (the editor's page: its own bars, edge to edge)
   ({ browse: renderBrowse, question: m => renderQuestion(m, state.arg), practice: renderPractice, build: renderBuild,
-     papers: renderPapers, mine: renderMine, library: renderLibrary, edit: m => renderEdit(m, state.arg) }[state.page] || renderBrowse)(main);
+     papers: renderPapers, mine: renderMine, library: renderLibrary, edit: m => renderEdit(m, state.arg) })[state.page](main);
   if (state.course.level !== C.levelId || state.course.subject !== C.subject)
     main.insertAdjacentHTML("afterbegin", `<div class="notice">${icon("info")}<span><b>${esc(courseName())}</b> has no questions yet, so the pages show ${esc(C.name)}.</span>${btn(`Back to ${courseName({ level: C.levelId, subject: C.subject }, true)}`, "", { sm: true, attrs: `data-act="cp-pick" data-level="${C.levelId}" data-subject="${esc(C.subject)}"` })}</div>`);
   setActiveNav();
@@ -282,9 +313,11 @@ function render() {
 }
 
 const BACK_NAMES = { browse: "Browse", build: "Paper builder", papers: "Saved papers", mine: "My questions", library: "My library" };
+document.addEventListener("click", ev => { if (ev.target.closest?.('a[href="#"]')) ev.preventDefault(); }, true);   // (an action's link goes nowhere)
 document.addEventListener("click", ev => {
   const t = ev.target.closest("[data-go],[data-act],[data-add]");
   if (!t || t.disabled) return;
+  if (t.tagName === "A" && t.dataset.go && (ev.ctrlKey || ev.metaKey)) return;   // (a page's link: Ctrl or Cmd opens it in a new tab)
   if (t.tagName === "A") ev.preventDefault();
   const d = t.dataset;
   if (d.go === "question" && state.page !== "question")  // (its back link returns to the page it was opened from)
@@ -319,14 +352,13 @@ async function start() {
   if (!SITE.courses.length) { $("#main").innerHTML = `<p class="hint">No course has questions yet.</p>`; return; }
   await Promise.all([bkLoad(), ...["normal", "bold"].flatMap(w => ["normal", "italic"].map(s => document.fonts.load(`${s} ${w} 11px "sqa-font"`)))]);   // (your own questions too)
   applyTheme();
-  const has = id => SITE.courses.some(c => c.id === id);     // (the course the address names, else the one last chosen, else the first)
-  await loadCourse([new URLSearchParams(location.search).get("c"), store.get("course")].find(has) || SITE.courses[0].id);
+  await loadCourse([here().course, store.get("course")].find(hasData) || SITE.courses[0].id);   // (the course the address names, else the one last chosen, else the first)
   state.course = { level: C.levelId, subject: C.subject };
   state.mode = MODES.find(([min]) => $("#app").clientWidth >= min)[1];
   navbar();
   modeObs.observe($("#app"));                              // (the bar drawn again when the width changes its mode)
   addEventListener("scroll", () => { if ($(".pop-layer:not(.as-sheet, .as-screen, .ed-keep)")) closePop(); }, { passive: true });   // (the formula editor stays: a touch keyboard scrolls)
-  addEventListener("hashchange", () => { closePop(); route(); });
+  addEventListener("popstate", moved);
   route();
 }
 document.addEventListener("DOMContentLoaded", start);

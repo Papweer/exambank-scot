@@ -1,21 +1,24 @@
-"""Builds the website into site/build/, a static site to serve as it is (a local server, or a host such as GitHub
-Pages: README, "Website"): one page holding the app (its scripts, js/, and stylesheets, css/; the rendering core,
-js/core/; sqa-font; the list of courses), and a data folder for each course that has questions (data/courses.json,
-data/<course>/), fetched when the course is chosen:
-    build/index.html
-    build/data/<course>/course.json        the course's index, search text, taxonomy, typeset relationships (from the
+"""Builds the website into site/build/, a static site to serve as it is (site/serve.py here, or a host such as GitHub
+Pages: site/publish.py):
+    build/index.html, build/404.html       the page: the app's every address (/<course>/<page>/…) opens it, so a
+                                           host serves it for any address without a file (GitHub Pages: 404.html)
+    build/app.js                           the list of courses with sqa-font's metrics and the MathJax tuning (SITE),
+                                           the rendering core (js/core/, as CORE) and the app's scripts (js/, in order)
+    build/app.css, build/fonts/            the app's stylesheets (css/) and sqa-font
+    build/data/<course>/course.json        a course's index, search text, taxonomy, typeset relationships (from the
                                            dataset: tools/export_site.py), its sheets and papers
     build/data/<course>/papers/<paper>.json    a paper's questions in full, with their drawings
     build/data/<course>/res/<sheet>-<n>.png    the pages of its data and relationships sheets
     build/mathjax/, build/mathlive/        MathJax 4 (TeX in, SVG out, the Termes font) and MathLive, from node_modules:
                                            loaded by the question editor the first time a formula is changed
-Each data file is fetched with a hash of its contents (?v=), so a browser never mixes a new build with files it kept
-from an old one. The files are fetched, so the site needs a server (a tablet on the same network opens it at this
-computer's address):
-    .venv/bin/python site/build.py
-    python3 -m http.server 8100 -d site/build      then open http://localhost:8100
+Every file the page fetches carries a hash of its contents (?v=), so a browser never mixes a new build with files it
+kept from an old one. Addresses resolve against the page's <base href>: where the site is served (--base, "/" here;
+publish.py gives the host's).
+    .venv/bin/python site/build.py [--base /]
+    python3 site/serve.py                  then open http://localhost:8100 (a tablet: this computer's address)
 Drawings over HEAVY bytes (photographs and dense plots drawn as paths) go in as JPEG images, to keep the files small.
 """
+import argparse
 import base64
 import hashlib
 import json
@@ -149,10 +152,10 @@ def write_sheets(course, data, out):
     return sorted(sheets, key=lambda s: (order.index(s["id"]) if s["id"] in order else len(order), s["id"]))
 
 
-def build_course(course):
-    """A course's data folder; returns what the page lists of it."""
+def build_course(course, out):
+    """A course's data folder (in out/data/); returns what the page lists of it."""
     cid, data = course["id"], SITE / "data" / course["id"]
-    out = OUT / "data" / cid
+    out = out / "data" / cid
     index = json.loads((data / "index.json").read_text())
     taxonomy = json.loads((data / "taxonomy.json").read_text())
     search = json.loads((data / "search.json").read_text())
@@ -174,12 +177,12 @@ def build_course(course):
     return {**{k: course[k] for k in ("id", "name", "level", "subject")}, "v": version(text)}
 
 
-def copy_scripts():
+def copy_scripts(out):
     """MathJax's TeX-to-SVG components with the Termes font's SVG data, and MathLive with its fonts, as the packages lay
     them out (npm install puts them in node_modules)."""
     for folder, files in [("mathjax", MATHJAX), ("mathlive", MATHLIVE)]:
         for src, dst in files:
-            a, b = ROOT / "node_modules" / src, OUT / folder / dst
+            a, b = ROOT / "node_modules" / src, out / folder / dst
             if not a.exists():
                 raise SystemExit(f"{a.relative_to(ROOT)} is missing: run npm install")
             if a.is_dir():
@@ -189,30 +192,47 @@ def copy_scripts():
                 shutil.copyfile(a, b)
 
 
-def main():
-    if (OUT / "data").exists():
-        shutil.rmtree(OUT / "data")
-    courses = [build_course(c) for c in json.loads((SITE / "data" / "courses.json").read_text())
-               if (SITE / "data" / c["id"] / "index.json").exists()]
-    copy_scripts()
+def write_app(courses, out):
+    """app.js, app.css and sqa-font; returns the versions of app.js and app.css."""
     site = {"courses": courses, "metrics": json.loads((SITE / "fonts" / "sqa-font-metrics.json").read_text()),
             "mathjax": {"style": json.loads((ROOT / "tools" / "mathjax_style.json").read_text()),   # (tuned as the converter
                         "glyphs": json.loads((ROOT / "tools" / "mathjax_glyphs.json").read_text())}}  #  tunes it)
-    fonts = "\n".join(
-        f'@font-face {{ font-family: "sqa-font"; src: url("{data_uri((SITE / "fonts" / f"sqa-font-{face}.ttf").read_bytes(), "font/ttf")}"); '
-        f"font-weight: {w}; font-style: {s}; }}"
-        for face, w, s in [("Regular", "normal", "normal"), ("Bold", "bold", "normal"),
-                           ("Italic", "normal", "italic"), ("BoldItalic", "bold", "italic")])
-    js = lambda v: json.dumps(v, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
-    page = (SITE / "page.html").read_text()
-    for slot, text in [("/*FONTS*/", fonts), ("/*STYLES*/", "\n".join((SITE / "css" / f).read_text() for f in STYLES)),
-                       ("/*SITE*/", js(site)), ("/*CORE*/", bundle_core()),
-                       ("/*APP*/", "\n".join((SITE / "js" / f).read_text() for f in SCRIPTS))]:
-        page = page.replace(slot, text)
-    (OUT / "index.html").write_text(page)
-    (OUT / ".nojekyll").touch()                            # (GitHub Pages serves the files as they are)
-    print(f"{(OUT / 'index.html').relative_to(ROOT)}: {(OUT / 'index.html').stat().st_size / 1e6:.1f} MB, {len(courses)} course(s)")
+    js = "\n".join([f"const SITE = {json.dumps(site, ensure_ascii=False, separators=(',', ':'))};", bundle_core(),
+                    *((SITE / "js" / f).read_text() for f in SCRIPTS)]).encode()
+    (out / "fonts").mkdir()
+    faces = []
+    for face, weight, style in [("Regular", "normal", "normal"), ("Bold", "bold", "normal"),
+                                ("Italic", "normal", "italic"), ("BoldItalic", "bold", "italic")]:
+        font = (SITE / "fonts" / f"sqa-font-{face}.ttf").read_bytes()
+        (out / "fonts" / f"sqa-font-{face}.ttf").write_bytes(font)
+        faces.append(f'@font-face {{ font-family: "sqa-font"; src: url("fonts/sqa-font-{face}.ttf?v={version(font)}"); '
+                     f"font-weight: {weight}; font-style: {style}; }}")
+    css = "\n".join([*faces, *((SITE / "css" / f).read_text() for f in STYLES)]).encode()
+    (out / "app.js").write_bytes(js)
+    (out / "app.css").write_bytes(css)
+    return version(js), version(css)
+
+
+def main(base="/", out=OUT):
+    """The site, served at base (a path: "/", or "/<repository>/" on GitHub Pages), into out."""
+    out.mkdir(parents=True, exist_ok=True)
+    for old in out.iterdir():                              # (nothing kept from an earlier build)
+        shutil.rmtree(old) if old.is_dir() else old.unlink()
+    courses = [build_course(c, out) for c in json.loads((SITE / "data" / "courses.json").read_text())
+               if (SITE / "data" / c["id"] / "index.json").exists()]
+    copy_scripts(out)
+    v_js, v_css = write_app(courses, out)
+    page = (SITE / "page.html").read_text().replace("/*BASE*/", base).replace("/*JS*/", v_js).replace("/*CSS*/", v_css)
+    for name in ("index.html", "404.html"):
+        (out / name).write_text(page)
+    (out / ".nojekyll").touch()                            # (GitHub Pages serves the files as they are)
+    print(f"{out}: app.js {(out / 'app.js').stat().st_size / 1e6:.1f} MB, {len(courses)} course(s), served at {base}")
 
 
 if __name__ == "__main__":
-    main()
+    ap = argparse.ArgumentParser(description="Builds the website into site/build/.")
+    ap.add_argument("--base", default="/", help='the path the site is served at (default "/")')
+    args = ap.parse_args()
+    if not (args.base.startswith("/") and args.base.endswith("/")):
+        raise SystemExit('--base is a path starting and ending with "/"')
+    main(args.base)

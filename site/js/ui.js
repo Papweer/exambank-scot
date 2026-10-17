@@ -172,7 +172,7 @@ function sheet({ el, w, h = null }, { pad = 22, pref = null, cls = "" } = {}) {
 // ---------- page parts ----------
 function pagehead(title, sub, actions = "", { crumb = null, titleHtml = null } = {}) {   // crumb: [page, label] or [null, label, its attributes]
   return `<header class="pagehead">
-    ${crumb ? `<a class="crumb" href="#" ${crumb[2] || `data-go="${crumb[0]}"`}>${icon("left")}<span>${esc(crumb[1])}</span></a>` : ""}
+    ${crumb ? `<a class="crumb" href="${crumb[0] ? addressOf(crumb[0]) : "#"}" ${crumb[2] || `data-go="${crumb[0]}"`}>${icon("left")}<span>${esc(crumb[1])}</span></a>` : ""}
     <div class="ph-text">${titleHtml || `<h1 class="ph-title">${esc(title)}</h1>`}${sub ? `<p class="ph-sub">${sub}</p>` : ""}</div>
     <div class="ph-actions">${actions}</div></header>`;
 }

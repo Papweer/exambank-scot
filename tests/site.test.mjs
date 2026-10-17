@@ -1,9 +1,10 @@
 // End-to-end check of the website (site/build/, made by `.venv/bin/python site/build.py`) in a headless browser:
 //   npm test                          (Firefox; BROWSER=chromium npm test for Chromium)
-// Serves the build on a free local port, walks every page (Browse, a question's page, Practice in both modes, the
-// paper builder with its covers, marking instructions, export and a share link, the editor briefly (a copy saved), My
-// library, the theme menu) and fails
-// on any failed check, page error, console error, failed request or data file fetched without its version.
+// Serves the build on a free local port (site/serve.py: the page at every address, as a host serves it), walks every
+// page (Browse, a question's page by its address, Back and Forward, Practice in both modes and a shared set, the paper
+// builder with its covers, marking instructions, export and a share link, the editor briefly (a copy saved), My
+// library, the theme menu) and fails on any failed check, page error, console error, failed request or data file
+// fetched without its version.
 import { chromium, firefox } from "playwright";
 import { spawn } from "node:child_process";
 import fs from "node:fs";
@@ -17,7 +18,7 @@ if (!fs.existsSync(path.join(BUILD, "index.html"))) { console.error("No build: r
 fs.mkdirSync(OUT, { recursive: true });
 
 const port = await new Promise(ok => { const s = net.createServer().listen(0, () => { const p = s.address().port; s.close(() => ok(p)); }); });
-const server = spawn("python3", ["-m", "http.server", String(port), "--bind", "127.0.0.1", "-d", BUILD], { stdio: "ignore" });
+const server = spawn("python3", [path.resolve(HERE, "../site/serve.py"), "--port", String(port), "--bind", "127.0.0.1", "--dir", BUILD], { stdio: "ignore" });
 const base = `http://127.0.0.1:${port}/`;
 for (let k = 0; k < 50; k++) { try { await fetch(base); break; } catch { await new Promise(r => setTimeout(r, 100)); } }
 
@@ -43,16 +44,16 @@ const finish = async () => {
 };
 process.on("uncaughtException", async err => { check(false, "a step threw", err.message.split("\n")[0]); await finish(); });
 const until = (fn, arg) => page.waitForFunction(fn, arg, { timeout: 30000 });
-const go = async (hash, ready) => { await page.evaluate(h => { location.hash = h; }, hash); await until(ready); };
+const visit = async (where, ready) => { await page.evaluate(([p, a]) => go(p, a), where); await until(ready); };   // (the app's own move: what the page holds stays)
 const count = () => page.$eval("#b-count", el => parseInt(el.textContent.replace(/,/g, ""), 10));
 
 // ---------- Browse: the first course, named in the address; filters, search, a question opened over the results ----------
-await page.goto(base + "#browse");
+await page.goto(base);
 await until(() => document.querySelectorAll(".card").length > 0);
 await page.evaluate(() => localStorage.clear());
 await page.reload();
 await until(() => document.querySelectorAll(".card").length > 0);
-check(await page.evaluate(() => location.search === `?c=${SITE.courses[0].id}`), "the address names the course");
+check(await page.evaluate(() => location.pathname === `/${SITE.courses[0].id}/browse`), "the address names the course and the page", await page.evaluate(() => location.pathname));
 check(await page.evaluate(() => document.documentElement.dataset.scheme === "default-light" || document.documentElement.dataset.scheme === "default-dark"), "a default colour scheme");
 const all = await count();
 check(all > 100, "Browse counts the course's questions", String(all));
@@ -73,8 +74,16 @@ await page.keyboard.press("Escape");
 
 // ---------- a question's page ----------
 const qid = await page.evaluate(() => C.entries.find(e => e.type === "written").id);
-await go(`#question.${qid}`, () => document.querySelector(".ph-title") && document.querySelector(".main .sheet"));
+await visit(["question", qid], () => document.querySelector(".ph-title") && document.querySelector(".main .sheet"));
 check(true, "a question's page draws the question");
+await page.reload();
+await until(() => document.querySelector(".ph-title") && document.querySelector(".main .sheet"));
+check(await page.evaluate(id => location.pathname.endsWith(`/question/${id}`) && state.arg === id, qid), "its address opens it again on a reload");
+await page.goBack();
+await until(() => document.querySelectorAll(".card").length > 0);
+check(await page.evaluate(() => state.page === "browse"), "Back goes back to Browse");
+await page.goForward();
+await until(() => document.querySelector(".ph-title") && document.querySelector(".main .sheet"));
 
 // ---------- the editor (briefly: npm run test:editor walks the whole of it): a copy edited and saved, in My questions ----------
 await page.click('.ph-actions [data-act="edit"]');
@@ -84,13 +93,13 @@ await page.mouse.click(text.x, text.y);
 await page.keyboard.press("ArrowRight");
 check((await page.textContent(".ed-status")).includes("Unsaved"), "the editor opens a copy; a move is a change not saved");
 await page.click('[data-ed="save"]');
-await until(() => location.hash.startsWith("#edit.local-") && C.mine.length === 1);
+await until(() => location.pathname.includes("/edit/local-") && C.mine.length === 1);
 check(true, "Save keeps the copy in My questions");
 await page.click('.ea-acts [data-ed="leave"]');
-await until(() => !location.hash.startsWith("#edit"));
+await until(() => !location.pathname.includes("/edit/"));
 
 // ---------- Practice: one at a time, then as a paper with its clock and its marking ----------
-await go("#practice", () => document.querySelector(".pr-sum"));
+await visit(["practice"], () => document.querySelector(".pr-sum"));
 await page.click('[data-act="pr-start"]');
 await until(() => document.querySelectorAll(".pr-step").length > 0 && document.querySelector(".main .sheet"));
 check(true, "Practice one at a time");
@@ -104,9 +113,17 @@ await until(() => document.querySelectorAll(".pr-pq").length > 0 && document.que
 await page.evaluate(() => { PR.run.used = 60; PR.run.finished = true; go("practice", "mark"); });
 await until(() => document.querySelectorAll(".pr-section").length > 0);
 check(true, "Practice as a paper, timed, then marked");
+const set = await page.evaluate(() => { const ids = C.entries.slice(0, 3).map(e => e.id); return { ids: ids.join(), link: shareLink(ids, null, "paper") }; });
+const shared = await browser.newPage();
+watch(shared);
+await shared.goto(set.link);
+await shared.waitForFunction(() => typeof PR !== "undefined" && PR.src?.from === "link" && document.querySelector(".pr-sum"), null, { timeout: 30000 });
+check(await shared.evaluate(() => [PR.src.ids.join(), PR.mode, location.pathname + location.hash]).then(([ids, mode, at]) => ids === set.ids && mode === "paper" && at.endsWith("/practice")),
+      "a shared set's link opens it in Practice", set.link);
+await shared.close();
 
 // ---------- the paper builder: two booklets, covers with the notice, marking instructions, export, a share link ----------
-await go("#build", () => document.querySelectorAll(".bd-book .bd-page").length > 10);
+await visit(["build"], () => document.querySelectorAll(".bd-book .bd-page").length > 10);
 const books = await page.$$eval(".bd-book", els => els.map(b => b.querySelectorAll(".bd-page").length));
 check(books.length === 2 && books.every(n => n % 4 === 0), "two booklets of whole folded sheets", JSON.stringify(books));
 check(await page.$$eval(".bd-page[data-kind='cover'] .bd-notice", els => els.length === 2 && els.every(e => /Qualifications Scotland/.test(e.textContent) && !/practice/i.test(e.textContent))),
@@ -135,7 +152,7 @@ await other.close();
 await page.click('.bd-sharewin [data-act="bd-shareclose"]');
 
 // ---------- My library ----------
-await go("#library", () => document.querySelectorAll("#lb-papers .lb-item").length > 0 && document.querySelectorAll("#lb-mine .lb-item").length > 0);
+await visit(["library"], () => document.querySelectorAll("#lb-papers .lb-item").length > 0 && document.querySelectorAll("#lb-mine .lb-item").length > 0);
 check(true, "My library lists papers and questions");
 
 // ---------- the theme menu: a scheme chosen is kept ----------

@@ -11,7 +11,7 @@ let edMJ = null;
 function edMathJax() {
   if (edMJ) return edMJ;
   return edMJ = new Promise((ok, fail) => {
-    const base = new URL("mathjax/", location.href).href;
+    const base = new URL("mathjax/", document.baseURI).href;
     window.MathJax = {
       loader: { load: ["input/tex", "[tex]/mathtools", "output/svg"], paths: { mathjax: base.replace(/\/$/, ""), "mathjax-termes": `${base}termes` } },
       tex: { packages: { "[+]": ["mathtools"] } },        // (\prescript: a nuclide's numbers set right, as printed)
@@ -54,8 +54,8 @@ function edTypeset(tex, size, ss = null) {
 }
 let edML = null;
 function edMathLive() {
-  return edML ||= import(new URL("mathlive/mathlive.min.mjs", location.href).href).then(ML => {
-    ML.MathfieldElement.fontsDirectory = new URL("mathlive/fonts/", location.href).href;
+  return edML ||= import(new URL("mathlive/mathlive.min.mjs", document.baseURI).href).then(ML => {
+    ML.MathfieldElement.fontsDirectory = new URL("mathlive/fonts/", document.baseURI).href;
     ML.MathfieldElement.soundsDirectory = null;
     return ML;
   }, e => { edML = null; throw e; });

@@ -82,7 +82,7 @@ function lbRender(main, which) {
 function renderPapers(main) { lbRender(main, "papers"); }
 function renderMine(main) { lbRender(main, "mine"); }
 function renderLibrary(main) { lbRender(main, "library"); }
-addEventListener("hashchange", () => { LB.scrolled = false; LB.selecting = null; LB.picked.clear(); });
+onRoute(() => { LB.scrolled = false; LB.selecting = null; LB.picked.clear(); });
 
 // ---------- importing: Import picks files, or they are dropped anywhere on the page. Questions and banks of them come
 // into My questions; a paper file is not imported yet (it says so). ----------

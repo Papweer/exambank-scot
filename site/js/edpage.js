@@ -1,4 +1,4 @@
-// The editor's page (#edit.<id>; docs/editor_design.md): under the site's bar, the editor's own (where it was opened
+// The editor's page (/<course>/edit/<id>; docs/editor_design.md): under the site's bar, the editor's own (where it was opened
 // from, the question's name and whether it is saved; Show original, Versions, Cancel, Save) with the toolbar under it
 // (or, while a text is typed in, the text's tools); the question's sheets, each part's marking under it; at the right
 // the panel (Picked, or the Question's details), a drawer on narrower screens. Phones get a word instead: questions are
@@ -14,7 +14,7 @@ const edLinked = new Set();                                 // (the bank questio
 // ---------- the way in: a question's Edit (the bank's: Edit a copy; yours: Edit), New question ----------
 function editQuestion(id) {                                  // (the same question as before: where it was left, its undo too)
   if (!C.byId[id]) return;
-  ED.back = { hash: location.hash || "#browse", name: BACK_NAMES[state.page] || (state.page === "question" ? "The question" : state.page === "practice" ? "Practice" : "Back") };
+  ED.back = { page: state.page, arg: state.arg, name: BACK_NAMES[state.page] || (state.page === "question" ? "The question" : state.page === "practice" ? "Practice" : "Back") };
   go("edit", id);
 }
 function edNewQuestion() {
@@ -46,7 +46,7 @@ function renderEdit(main, id) {
     }
     if (ED.q) edDraftFlush();
     edOpen(id);
-    ED.back ||= { hash: e.local ? "#mine" : `#question.${id}`, name: e.local ? "My questions" : "The question" };
+    ED.back ||= e.local ? { page: "mine", name: "My questions" } : { page: "question", arg: id, name: "The question" };
   }
   edViewport(true);
   main.innerHTML = edPageHtml();
@@ -159,8 +159,8 @@ function edDocking() {
   const c = $("#ed-canvas");
   if (c) { edCanvasObs.width = c.clientWidth; edCanvasObs.observe(c); }
 }
-addEventListener("hashchange", () => {                      // (leaving the page by any way: typing ends; what is not saved stays a draft)
-  if (location.hash.startsWith("#edit.")) return;           // (this runs before the site's route: the hash says where it goes)
+onRoute(to => {                                             // (leaving the page by any way: typing ends; what is not saved stays a draft)
+  if (to.page === "edit") return;
   edViewport(false);
   edCanvasObs.disconnect();
   if (!ED.q) return;
@@ -219,7 +219,7 @@ async function edSave() {                                   // Save (Ctrl+S): yo
     Object.assign(ED.q, { id, origin: "local", created: BK.recs.get(id).q.created, derived_from: BK.recs.get(id).q.derived_from });
     ED.id = id;
     state.arg = id;
-    history.replaceState(history.state, "", `${location.pathname}${location.search}#edit.${id}`);
+    history.replaceState(null, "", addressOf("edit", id));
     bkDropDraft(was);
   }
   bkDropDraft(id);
@@ -230,7 +230,7 @@ async function edSave() {                                   // Save (Ctrl+S): yo
   if (first && state.basket.includes(from)) edIntoPaper(from, id);
 }
 function edIntoPaper(from, id) {                            // (the paper being built has the original: your copy in its place)
-  if (ED.back?.hash.startsWith("#build")) { bdSwapQuestion(from, id); return toast("Your copy is in the paper, in the original's place"); }
+  if (ED.back?.page === "build") { bdSwapQuestion(from, id); return toast("Your copy is in the paper, in the original's place"); }
   dialog("Use your copy in your paper?", `<p>The paper you are building has the original, ${esc(longLabel(C.byId[from]))}. Your copy can take its place, with the same parts, space and page breaks.</p>`,
     [["Keep the original", "", null], ["Use my copy", "primary", () => { bdSwapQuestion(from, id); toast("Your copy is in the paper, in the original's place"); }]]);
 }
@@ -238,9 +238,9 @@ function edLeave() {                                        // Cancel (or the wa
   const go_ = () => {
     clearTimeout(edDraftTimer);
     if (ED.id) bkDropDraft(ED.id);
-    const back = ED.back?.hash || "#browse";
+    const back = ED.back || { page: "browse" };
     Object.assign(ED, { id: null, q: null, back: null, sels: [], inside: null, showOrig: false, view: null });
-    location.hash = back;
+    go(back.page, back.arg);
   };
   if (ET) txEnd({ quiet: true });
   if (!ED.q || !edDirty()) return go_();
