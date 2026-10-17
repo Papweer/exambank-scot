@@ -1,37 +1,15 @@
-"""Review data (docs/converter_plan.md, "Review pages and the development server"); all of it under
-courses/<course>/review/, not in git.
+"""Review data for the review page (tools/devsite/review.html, served by tools/serve.py; docs/converter.md,
+"Review"); all of it under courses/<course>/review/, not in git.
 
-  images(spec) -> paths: each piece's original regions rendered by PyMuPDF to PNG at SCALE px per pt, in
-  review/img/<id>/<piece>-<n>.png (marking pieces: ms-<piece>-<n>.png)
   question_png(qid, side, mark) -> the original of a question, framed as the converted one is (the dev server's)
-  question_list(ids) -> review/site/questions.json, what the questions review page lists and filters by
+  question_list(ids) -> review/site/questions.json, what the review page lists and filters by
   save_report(qid, name, data) -> review/<id>.<name>.json, a stage's report
-  maths_list(ids) -> review/site/maths.json, every formula beside its original (the maths review page)
 """
 import json, os, re
 import pymupdf
 from common import COURSE_DIR, pdf_path
 
-SCALE = 3
 REVIEW_DIR = os.path.join(COURSE_DIR, "review")
-IMG_DIR = os.path.join(REVIEW_DIR, "img")
-
-
-def images(spec):
-    out_dir = os.path.join(IMG_DIR, spec["id"])
-    os.makedirs(out_dir, exist_ok=True)
-    paths = []
-    for prefix, src, pieces in (("", spec["paper"], spec["pieces"]), ("ms-", spec["ms"], spec["ms_pieces"])):
-        if not pieces:
-            continue
-        doc = pymupdf.open(pdf_path(src))
-        for p in pieces:
-            for i, r in enumerate(p["regions"]):
-                pix = doc[r["page"]].get_pixmap(matrix=pymupdf.Matrix(SCALE, SCALE), clip=pymupdf.Rect(r["rect"]), alpha=False)
-                path = os.path.join(out_dir, f"{prefix}{p['key']}-{i}.png")
-                pix.save(path)
-                paths.append(path)
-    return paths
 
 
 def question_png(qid, side, mark=None, scale=2):
@@ -264,7 +242,7 @@ class _Places:
 
 
 def question_list(ids):
-    """the questions the review page shows, with what it filters by (its exported files: export.dev), the sides each
+    """the questions the review page shows, with what it filters by (from the development export), the sides each
     has and why each still needs a look (todo), and the comparison's objects not cleared where it is current -> how
     many"""
     import glob
@@ -293,55 +271,3 @@ def save_report(qid, name, data):
     with open(path, "w") as fh:
         json.dump(data, fh, ensure_ascii=False, indent=1, sort_keys=True)
     return path
-
-
-MATHS_IMG = os.path.join(IMG_DIR, "maths")
-MATHS_SCALE = 8      # px per pt: the originals as sharp as MathJax's vector render (at 3 the browser's scaling made
-                     # them look heavier than they are: measured, the same ink to within the renders' differences)
-MATHS_LIST = os.path.join(REVIEW_DIR, "site", "maths.json")
-
-
-def maths_list(ids, progress=None):
-    """the review list of every formula of these questions: its original (a crop of the page, MATHS_IMG), its LaTeX
-    and how it was read (rules, model, hand), typeset as the site will draw it -> review/site/maths.json, which
-    tools/devsite/review/maths.html shows side by side"""
-    import hashlib
-    from converter import spec as spec_mod
-    from converter.sections import sections, style_of, each_formula
-    from converter import maths_model
-    os.makedirs(MATHS_IMG, exist_ok=True)
-    items, docs = [], {}
-    for qid in ids:
-        sp = spec_mod.spec(qid)
-        for side, piece, src, sec, ph in each_formula(sp, sections(sp)):
-            key = maths_model.key_of(src, sec["page"], ph)
-            t, how = maths_model.choose(src, sec["page"], ph, style_of(src)["size"])
-            name = hashlib.sha1(key.encode()).hexdigest()[:16] + f"-{MATHS_SCALE}.png"
-            path = os.path.join(MATHS_IMG, name)
-            b = ph["box"]
-            if not os.path.exists(path):
-                doc = docs.setdefault(src, pymupdf.open(pdf_path(src)))
-                pad = 2.0
-                doc[sec["page"]].get_pixmap(matrix=pymupdf.Matrix(MATHS_SCALE, MATHS_SCALE), alpha=False,
-                                            clip=pymupdf.Rect(b[0] - pad, b[1] - pad, b[2] + pad, b[3] + pad)).save(path)
-            items.append({"key": key, "qid": qid, "side": side, "piece": piece, "page": sec["page"],
-                          "size": round(ph["size"], 2), "tex": t, "how": how, "rotated": "rot" in sec,
-                          **({"ss": ph["ss"]} if ph.get("ss") else {}),
-                          "img": f"img/maths/{name}", "box": [round(b[2] - b[0] + 4, 2), round(b[3] - b[1] + 4, 2)]})
-        if progress:
-            progress(qid)                                     # (after it: a time limit names the question at work)
-    if progress and hasattr(progress, "hold"):
-        progress.hold()
-    from converter.mathjax import typeset
-    res = typeset([{"id": str(n), "tex": it["tex"], "size": it["size"], **({"script": it["ss"]} if it.get("ss") else {})}
-                          for n, it in enumerate(items) if it["tex"]])
-    for n, it in enumerate(items):
-        r = res.get(str(n))
-        if r and r["ok"]:
-            it.update(w=round(r["w"], 2), h=round(r["h"], 2), d=round(r["d"], 2), svg=r["svg"])
-    if progress:
-        progress("typeset")                                   # (the last step: every formula in one MathJax batch)
-    os.makedirs(os.path.dirname(MATHS_LIST), exist_ok=True)
-    with open(MATHS_LIST, "w") as fh:
-        json.dump(items, fh, ensure_ascii=False, separators=(",", ":"))
-    return items

@@ -22,9 +22,11 @@ Each question goes as its text with its marking instructions (an image of it as 
 162 on the test set, 2026-10-17, for 40% more cost). Answers: courses/<course>/classification/runs.json {"parts":
 {"<id>:<label>": part fields, "<id>": question fields}, "runs": [{batch, when, model, effort, prompt, questions, usage,
 answers}]} (in git: paid for): "parts" holds the latest answers, a run's record all of its own (`prompt`: a hash of the
-instructions it was given). The maintainer's verdicts: courses/<course>/review.json "routine", "challenging"
-(tools/devsite/review/routine.html). A multiple-choice question, or a written one not split into parts, is one part
-labelled "q". The questions are read from the site's dataset (site/data/<course>/q/): run tools/export_site.py first.
+instructions it was given). The maintainer's labels for parts: courses/<course>/review.json "routine", "challenging"
+(given while classifying Higher Physics; merge puts them over the answers); a question's labels judged wrong on the
+review page ("question": "<id>:labels", tools/devsite/review.html) are listed by report, to fix in the classification
+file (the fields listed in the question's or part's "fixed"). A multiple-choice question, or a written one not split
+into parts, is one part labelled "q". The questions are read from the site's dataset (site/data/<course>/q/): run tools/export_site.py first.
 The model is Opus 5.5 (CLASSIFY_MODEL in the environment names another; cost() counts at Opus 5.5's prices). What the
 course reports say parts were intended to be (courses/<course>/reports/intended.json) checks the answers, and is never
 shown to the model.
@@ -552,7 +554,14 @@ def report(args):
         hard = sum(1 for e, l, _ in done if st[e["id"] + ":" + l].get("challenging"))
         print(f"{paper}: {len(done)} parts{'' if whole else ' (not the whole paper)'}, {non}/{total} marks non-routine "
               f"({non / total:.0%}); {unsure} unsure; {hard}/{len(done)} parts challenging ({hard / len(done):.0%})")
-    verdicts = load_json(os.path.join(COURSE_DIR, "review.json"), {}).get("routine", {})
+    review = load_json(os.path.join(COURSE_DIR, "review.json"), {})
+    wrong = sorted((k[:-len(":labels")], v.get("note", "")) for k, v in review.get("question", {}).items()
+                   if k.endswith(":labels") and v["status"] == "wrong")
+    if wrong:
+        print(f"\nlabels judged wrong on the review page ({len(wrong)}; fix them in the classification files):")
+        for qid, note in wrong:
+            print(f"  {qid}: {note}")
+    verdicts = review.get("routine", {})
     mine = [(k, v["status"] == "routine", st[k]) for k, v in sorted(verdicts.items()) if k in st]
     print(f"\nthe maintainer's labels: {sum(1 for _, v, a in mine if a['routine'] == v)}/{len(mine)} agree")
     for k, v, a in mine:

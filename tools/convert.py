@@ -1,4 +1,4 @@
-"""The converter's command line (docs/converter_plan.md).
+"""The converter's command line (docs/converter.md).
 
   python tools/convert.py [ids…] [--testset] [--sample] [--all] [--failed] [--stage S[,S…]|all] [--force]
   --stage: one stage, several (layout,maths), or all six per-question stages in one process: each question is then
@@ -6,7 +6,7 @@
   --sample: every tenth question (the check for regressions before a full run: tools/regress.py)
   --failed: only the questions whose last saved report for that stage failed (rerun what failed, not everything)
   Progress (questions done, elapsed, about how long is left) goes to stderr and to courses/<course>/review/progress.txt:
-      watch -n 5 cat courses/higher-physics/review/progress.txt
+      watch -n 5 cat courses/<course>/review/progress.txt
   --limit S: a run fails when one question takes longer than this (QUESTION_LIMIT s): a stuck question is a bug
 
 The per-question stages, in the order a run takes them (reports in courses/<course>/review/<id>.<stage>.json):
@@ -15,13 +15,11 @@ The per-question stages, in the order a run takes them (reports in courses/<cour
   coverage   every glyph, drawing and picture of the question is furniture, a slot or in exactly one piece
   reset      the re-set documents' invariants (characters kept, no new overlaps)
   structure  options, tables, slots, parts and figure files as assembled
-  questions  the development export (review/site/q/) and the list tools/devsite/review/questions.html shows
+  questions  the development export (review/site/q/) and the list the review page shows (tools/devsite/review.html)
 Commands, run alone:
   names         build the course's glyph-name table (cached; --force rebuilds it)
-  images        render each piece's original regions for review (courses/<course>/review/img/)
   compare       draw the pieces in Chromium and compare them word by word with the original
   maths-model   formulas failing the maths check, sent to the model (costs tokens: only with the user's go-ahead)
-  maths-review  the formula review list for tools/devsite/review/maths.html (originals beside their renders)
 """
 import argparse, json, os, signal, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -245,7 +243,7 @@ class Questions(Stage):
     def finish(self, ids):
         export.write(self.qs, self.jobs)
         n = review.question_list(ids)
-        return (f"{n} questions listed; open http://127.0.0.1:8770/tools/devsite/review/questions.html "
+        return (f"{n} questions listed; open http://127.0.0.1:8770/tools/devsite/review.html "
                 f"(with .venv/bin/python tools/serve.py running)")
 
 
@@ -319,7 +317,7 @@ def run_compare(ids, force=False):
     return objs - ok
 
 
-COMMANDS = ("names", "images", "compare", "maths-model", "maths-review")    # stages of their own (not per-question checks)
+COMMANDS = ("names", "compare", "maths-model")    # stages of their own (not per-question checks)
 
 
 def main():
@@ -353,18 +351,9 @@ def main():
         ap.error("give question ids, --testset, --sample, --all or --failed (nothing failed last time)")
     if args.stage == "compare":
         bad = run_compare(ids, args.force)
-    elif args.stage == "maths-review":
-        items = review.maths_list(ids, Progress("maths-review", len(ids) + 1, ids))
-        print(f"{len(items)} formulas listed; open http://127.0.0.1:8770/tools/devsite/review/maths.html "
-              f"(with .venv/bin/python tools/serve.py running)")
-        bad = 0
     elif args.stage == "maths-model":
         from converter import maths_model
         bad = maths_model.run(ids)
-    elif args.stage == "images":
-        n = sum(len(review.images(spec.spec(q))) for q in ids)
-        print(f"{n} review images for {len(ids)} questions")
-        bad = 0
     else:
         bad = run(names_, ids)
     print(f"({time.time() - t:.1f} s)")

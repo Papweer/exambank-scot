@@ -1,32 +1,33 @@
 <!doctype html>
 <meta charset="utf-8">
-<title>Question review</title>
-<!-- Each whole question beside its original, to check by eye (docs/converter_plan.md, "Review pages").
+<title>Review</title>
+<!-- The review page (docs/converter.md, "Review"): each question as converted beside its original, side by side, to
+     check by eye before a course goes on the site: its paper side, its marking scheme and its labels.
      Build the list:  .venv/bin/python tools/convert.py --all --stage questions     (or --testset, or ids)
-     Serve:           .venv/bin/python tools/serve.py      then open /tools/devsite/review/questions.html
-     The original is the server's render of the question's regions (/api/original); the converted question is drawn
-     by the site's rendering core (site/js/core/piece.js), every piece stacked in order. Verdicts go to
-     courses/<course>/review.json ("question"). The list has a question per entry; under a filter by side (a verdict,
-     a check failing: a reason left to look at) it has a side per entry (each side of a question that matches,
-     opening on that side), and an entry given a verdict stays in it until you move on. Keys (shown on the page, ?
-     hides them): j / k next / previous entry, s paper / scheme, o OK and next, w wrong (type a note, Enter saves and
-     goes on, Esc leaves it), u clear, / search, n "to look at" only, f a check failing only, + / − zoom ("fit", the
-     default, fits both sides to their panes at one scale).
-     A 2016+ paper side is cleared when nothing is left to look at (review.todo: coverage, the layout check, maths,
-     structure and the comparison, convert.py --stage compare): its dot is a ring and it is not "to look at". A
-     re-set side (every scheme; the 2015, old and revised papers) cannot be compared with its original, so it is
-     always to look at (the user, 2026-10-13); the question still says what the checks found. Every reason with
-     a place is marked where it is drawn (hover for what was found): what the comparison did not clear (each word
-     or formula that does not match the original, each figure), a line the layout check measured off (a side the
-     comparison judges leaves its lines to it), a failing formula, an object a check names, a re-broken
-     paragraph, a figure with labels far off. A multiple-choice question has no scheme side. -->
+     Serve:           .venv/bin/python tools/serve.py      then open /tools/devsite/review.html (?course=<course>)
+     Paper and Scheme: the original is the server's render of the question's regions (/api/original); the converted
+     question is drawn by the site's rendering core (site/js/core/), every piece stacked in order. Every reason the
+     checks left is marked where it is drawn (hover for what was found): what the comparison did not clear (each word
+     or formula that does not match the original, each figure), a line the layout check measured off, a failing
+     formula, an object a check names, a re-broken paragraph, a figure with labels far off. A paper side in the house
+     font that the comparison cleared whole needs no look (its dot is a ring); a re-set side (every scheme, the
+     papers in another font) cannot be compared, so it is always to look at. A multiple-choice question has no
+     scheme side.
+     Labels: the question's labels as the site has them (site/data/<course>/index.json, after tools/classify.py merge
+     and tools/export_site.py) beside its original: its unit and whether it is on the course, and for each marked part
+     its topic and skills, kind, relationships, routine or not and challenging or not with the model's reasons and
+     doubts (classification/runs.json) and the course reports' results (course_reports.json), what it uses. A wrong
+     label is fixed in the paper's classification file (the field listed in its "fixed", so a rerun keeps it).
+     Verdicts go to courses/<course>/review.json ("question": "<id>:paper|ms|labels"). Under a filter by side (a
+     verdict, a check failing, the labels' doubts) the list has a side per entry, and an entry given a verdict stays
+     in it until you move on. Keys (shown on the page, ? hides them). -->
 <style>
   @font-face { font-family: "sqa-font"; src: url("/site/fonts/sqa-font-Regular.ttf"); font-weight: normal; font-style: normal; }
   @font-face { font-family: "sqa-font"; src: url("/site/fonts/sqa-font-Bold.ttf"); font-weight: bold; font-style: normal; }
   @font-face { font-family: "sqa-font"; src: url("/site/fonts/sqa-font-Italic.ttf"); font-weight: normal; font-style: italic; }
   @font-face { font-family: "sqa-font"; src: url("/site/fonts/sqa-font-BoldItalic.ttf"); font-weight: bold; font-style: italic; }
   :root { --ink: #1d1d1f; --muted: #6e6e73; --line: #d2d2d7; --bg: #f5f5f7; --card: #fff; --ok: #1f7a3f; --bad: #b3261e;
-          --focus: #0b63ce; color-scheme: light; }
+          --non: #8a4b00; --focus: #0b63ce; color-scheme: light; }
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.4 system-ui, sans-serif; }
   header { position: sticky; top: 0; z-index: 3; background: var(--card); border-bottom: 1px solid var(--line);
@@ -72,19 +73,37 @@
                 border-radius: 2px; }
   .note { color: var(--muted); }
   .saved { color: var(--muted); font-size: 12px; }
+  .labels { display: grid; gap: 10px; }
+  .labels .qrow { display: flex; flex-wrap: wrap; gap: 4px 16px; }
+  .labels .qrow b { font-weight: 600; }
+  .labels .part { border-top: 1px solid var(--line); padding-top: 8px; display: grid; grid-template-columns: 90px 1fr; gap: 3px 10px; }
+  .labels .part > .lab { grid-row: span 9; font-weight: 600; }
+  .labels .field { color: var(--muted); font-size: 12px; margin-right: 4px; }
+  .labels .why { color: var(--muted); font-size: 12px; margin: 1px 0 3px; }
+  .labels .tag { display: inline-block; padding: 0 6px; border-radius: 4px; font-size: 12px; font-weight: 600; }
+  .labels .tag.rou { background: #e3f1e7; color: var(--ok); }
+  .labels .tag.non { background: #fbeedd; color: var(--non); }
+  .labels .tag.hard { background: #fbe4e2; color: var(--bad); }
+  .labels .tag.easy { background: #eceff3; color: var(--muted); }
+  .labels .unsure { color: var(--bad); font-size: 12px; font-weight: 600; }
+  .labels .rel { display: inline-flex; align-items: center; padding: 0 6px; margin: 0 4px 2px 0; border: 1px solid var(--line); border-radius: 5px; }
+  .labels .rel svg { height: 1.25em; }
 </style>
 <header>
-  <h1>Question review</h1>
-  <label>Paper <select id="era"><option value="">all</option><option>modern</option><option>revised</option><option>old</option></select></label>
+  <h1>Review</h1>
+  <label>Series <select id="series"><option value="">all</option></select></label>
   <label>Re-set <select id="reset"><option value="">all</option><option value="yes">changed by re-setting</option></select></label>
   <label>Verdict <select id="state"><option value="">all</option><option value="look">to look at</option><option value="none">not yet</option><option value="ok">ok</option><option value="wrong">wrong</option></select></label>
   <label>Checks <select id="checks"><option value="">all</option><option value="fail">a check fails</option></select></label>
+  <label>Labels <select id="doubt"><option value="">all</option><option value="unsure">the model unsure</option><option value="reports">challenging, unlike the reports</option><option value="none">no labels yet</option></select></label>
   <label>Zoom <select id="zoom"><option value="fit" selected>fit</option><option>1</option><option>1.25</option><option>1.5</option><option>2</option></select></label>
   <input id="find" type="search" placeholder="question id…">
   <span class="counts" id="counts"></span>
   <div class="keys" id="keys">
     <span><kbd>j</kbd>/<kbd>k</kbd> next / previous</span>
-    <span><kbd>s</kbd> paper / scheme</span>
+    <span><kbd>p</kbd> paper</span>
+    <span><kbd>s</kbd> scheme</span>
+    <span><kbd>l</kbd> labels</span>
     <span><kbd>o</kbd> OK, next</span>
     <span><kbd>w</kbd> wrong, then note + <kbd>Enter</kbd></span>
     <span><kbd>Esc</kbd> leave the note</span>
@@ -109,39 +128,65 @@ const course = new URLSearchParams(location.search).get("course") || "higher-phy
 const base = `/courses/${course}/review/site/`;
 const $ = id => document.getElementById(id);
 let items = [], verdicts = {}, shown = [], cur = 0, side = "paper", data = null;   // shown: the list's entries, {it, s}
+let series = [], index = {}, tax = {}, answers = {}, reports = {};              // (the labels and what explains them)
 const SCALE = 2;                                         // px per pt of the server's originals
+const SIDES = { paper: "paper", ms: "scheme", labels: "labels" };
 
 const natural = id => id.replace(/\d+/g, d => d.padStart(4, "0"));
+const json = (url, empty = {}) => fetch(url).then(r => r.ok ? r.json() : empty, () => empty);
 
 async function load() {
   await loadMetrics("/site/fonts/sqa-font-metrics.json");
   for (const face of ["normal", "bold"]) for (const style of ["normal", "italic"]) await document.fonts.load(`${style} ${face} 11px "sqa-font"`);
-  items = (await (await fetch(base + "questions.json")).json()).sort((a, b) => natural(a.id) < natural(b.id) ? -1 : 1);
-  const r = await fetch(`/courses/${course}/review.json`);
-  verdicts = r.ok ? ((await r.json()).question || {}) : {};
+  let profile, entries, runs;
+  [items, profile, entries, tax, runs, reports, verdicts] = await Promise.all([json(base + "questions.json", []),
+    json(`/site/data/${course}/profile.json`), json(`/site/data/${course}/index.json`, []), json(`/site/data/${course}/taxonomy.json`),
+    json(`/courses/${course}/classification/runs.json`), json(`/courses/${course}/course_reports.json`),
+    json(`/courses/${course}/review.json`).then(r => r.question || {})]);
+  items.sort((a, b) => natural(a.id) < natural(b.id) ? -1 : 1);
+  series = profile.series || [];
+  index = Object.fromEntries(entries.map(e => [e.id, e]));
+  answers = runs.parts || {};
+  $("series").innerHTML += series.map(s => `<option value="${s.id}">${escape(s.name)}</option>`).join("");
   const [want, s] = location.hash.slice(1).split(":");
-  if (s === "ms") side = "ms";
+  if (SIDES[s]) side = s;
   filter(want); show();
 }
 
 const key = (it, s) => `${it.id}:${s}`;
-const sides = it => it.todo ? Object.keys(it.todo) : ["paper", "ms"];   // (multiple choice: the paper only)
+const year = it => +it.paper.match(/_(\d{4})_/)[1];
+const seriesOf = it => series.find(s => it.paper.startsWith(`${s.folder}_`) && year(it) >= (s.from ?? 0) && year(it) <= (s.to ?? 9999));
+const sides = it => [...(it.todo ? Object.keys(it.todo) : ["paper", "ms"]), ...(index[it.id] ? ["labels"] : [])];   // (multiple choice: no scheme)
 const cleared = (it, s) => it.todo?.[s]?.by === "comparison" && it.todo[s].why.length === 0;   // (matched the original)
 const look = (it, s) => sides(it).includes(s) && !verdicts[key(it, s)] && !cleared(it, s);
 const fails = (it, s) => it.todo?.[s]?.why.length > 0;   // (a reason the checks left: review.todo)
+
+// the labels: each marked part with its labels (a multiple-choice question, or a written one not split, is one part "q")
+function marked(e) {
+  if (e.type === "mcq" || !e.parts.length)
+    return [{ label: "q", marks: e.marks, topic: e.topics[0], skills: e.topics.slice(1), kind: e.kind, formulas: e.formulas,
+              routine: e.routine, challenging: e.challenging, depends_on: [], given: null }];
+  return e.parts.filter(p => p.marks != null);
+}
+const unlabelled = it => !index[it.id] || marked(index[it.id]).some(p => !p.topic);
+const unsure = it => index[it.id] && marked(index[it.id]).some(p => { const a = answers[`${it.id}:${p.label}`]; return a && (a.sure === false || a.challenging_sure === false); });
+const reportHard = rs => rs.filter(r => r.band === "some" || r.band === "a few").length * 2 > rs.length;   // (under half, in most)
+const unlikeReports = it => index[it.id] && marked(index[it.id]).some(p => { const rs = reports[`${it.id}:${p.label}`]; return rs && p.challenging != null && reportHard(rs) !== p.challenging; });
 
 // the list's entries: a question each (s null) or, filtered by side, each side of one that matches (s its side;
 // keep: the side on show stays listed, matching or not, a verdict given or a side switched on it), on the entry of
 // question id and the side on show
 function filter(id, keep = false) {
-  const era = $("era").value, reset = $("reset").value, state = $("state").value, failing = $("checks").value;
+  const sr = $("series").value, reset = $("reset").value, state = $("state").value, failing = $("checks").value, doubt = $("doubt").value;
   const q = $("find").value.trim().toLowerCase();
-  const wanted = (it, s) => (!failing || fails(it, s)) && (!state || (state === "look" ? look(it, s)
+  const doubted = it => doubt === "unsure" ? unsure(it) : doubt === "reports" ? unlikeReports(it) : unlabelled(it);
+  const wanted = (it, s) => (!failing || fails(it, s)) && (!doubt || (s === "labels" && doubted(it))) && (!state || (state === "look" ? look(it, s)
     : state === "none" ? !verdicts[key(it, s)] : verdicts[key(it, s)]?.status === state));
   shown = [];
   for (const it of items) {
-    if ((era && !it.id.startsWith(era + "_")) || (reset && !it.reset?.paper && !it.reset?.ms) || (q && !it.id.includes(q))) continue;
-    if (!state && !failing) shown.push({ it, s: null });
+    if ((sr && seriesOf(it)?.id !== sr) || (reset && !it.reset?.paper && !it.reset?.ms) || (q && !it.id.includes(q))) continue;
+    if (!state && !failing && !doubt) shown.push({ it, s: null });
+    else if (doubt === "none" && !index[it.id]) { if (!state && !failing) shown.push({ it, s: null }); }   // (not in the dataset: the question)
     else for (const s of sides(it)) if (wanted(it, s) || (keep && it.id === id && s === side)) shown.push({ it, s });
   }
   cur = shown.findIndex(e => e.it.id === id && (!e.s || e.s === side));
@@ -161,19 +206,16 @@ function list() {
   shown.forEach(({ it, s: one }, k) => {
     const b = document.createElement("button");
     const st = s => verdicts[key(it, s)]?.status || (cleared(it, s) ? "auto" : "");
-    const dot = s => sides(it).includes(s) && (!one || one === s) ? `<span class="st ${st(s)}" title="${s === "ms" ? "scheme" : "paper"}"></span>` : "";
-    b.innerHTML = `<span>${it.id.replace(/_/g, " ")}</span><span style="display:flex;gap:3px;min-width:23px">${one ? `<span class="side">${one === "ms" ? "scheme" : "paper"}</span>` : ""}${dot("paper")}${dot("ms")}</span>`;
+    const dot = s => sides(it).includes(s) && (!one || one === s) ? `<span class="st ${st(s)}" title="${SIDES[s]}"></span>` : "";
+    b.innerHTML = `<span>${it.id.replace(/_/g, " ")}</span><span style="display:flex;gap:3px;min-width:36px">${one ? `<span class="side">${SIDES[one]}</span>` : ""}${dot("paper")}${dot("ms")}${dot("labels")}</span>`;
     if (k === cur) b.className = "sel";
     b.onclick = () => go(k);
     el.appendChild(b);
   });
   el.querySelector(".sel")?.scrollIntoView({ block: "nearest" });
-  const all = items.reduce((n, it) => n + sides(it).length, 0);
-  const done = items.reduce((n, it) => n + sides(it).filter(s => verdicts[key(it, s)]).length, 0);
-  const wrong = items.reduce((n, it) => n + sides(it).filter(s => verdicts[key(it, s)]?.status === "wrong").length, 0);
-  const auto = items.reduce((n, it) => n + sides(it).filter(s => !verdicts[key(it, s)] && cleared(it, s)).length, 0);
-  const left = items.reduce((n, it) => n + sides(it).filter(s => look(it, s)).length, 0);
-  const failing = items.reduce((n, it) => n + sides(it).filter(s => fails(it, s)).length, 0);
+  const count = test => items.reduce((n, it) => n + sides(it).filter(s => test(it, s)).length, 0);
+  const all = count(() => true), done = count((it, s) => verdicts[key(it, s)]), wrong = count((it, s) => verdicts[key(it, s)]?.status === "wrong");
+  const auto = count((it, s) => !verdicts[key(it, s)] && cleared(it, s)), left = count(look), failing = count(fails);
   $("counts").innerHTML = `<b>${shown.length}</b> shown · ${done}/${all} sides checked · ${auto} cleared by the comparison · <b>${left}</b> to look at · ${failing} failing a check · <b>${wrong}</b> wrong`;
 }
 
@@ -184,32 +226,31 @@ async function show() {
   if (!it) { main.innerHTML = `<p class="note">No questions match.</p>`; return; }
   if (!sides(it).includes(side)) side = "paper";            // (a multiple-choice question has no scheme side)
   const t = it.todo?.[side];
-  const checksNote = !t ? "" : t.why.length ? ` · to look at: ${escape(t.why.join("; "))}`
+  const checksNote = side === "labels" ? "" : !t ? "" : t.why.length ? ` · to look at: ${escape(t.why.join("; "))}`
     : t.by === "comparison" ? " · cleared: matches the original" : " · re-set (not comparable): the checks pass";
   history.replaceState(null, "", "#" + key(it, side));
-  const v = verdicts[key(it, side)];
-  main.innerHTML = `<div class="bar"><span class="q">${it.id}</span>
-      <span class="meta">${it.type === "mcq" ? "multiple choice" : "written"}${it.marks ? ` · ${it.marks} marks` : ""}${it.reset?.[side] ? " · changed by re-setting" : ""}${checksNote}</span>
-      <button id="bp" aria-pressed="${side === "paper"}">Paper</button><button id="bm" aria-pressed="${side === "ms"}"${sides(it).includes("ms") ? "" : " disabled"}>Scheme</button>
+  const v = verdicts[key(it, side)], e = index[it.id];
+  main.innerHTML = `<div class="bar"><span class="q">${escape(e?.source?.label || it.id)}</span>
+      <span class="meta">${it.id} · ${it.type === "mcq" ? "multiple choice" : "written"}${it.marks ? ` · ${it.marks} marks` : ""}${it.reset?.[side] ? " · changed by re-setting" : ""}${checksNote}</span>
+      ${Object.entries(SIDES).map(([s, name]) => `<button data-side="${s}" aria-pressed="${side === s}"${sides(it).includes(s) ? "" : " disabled"}>${name[0].toUpperCase() + name.slice(1)}</button>`).join("")}
       <button class="okb" aria-pressed="${v?.status === "ok"}">OK</button><button class="badb" aria-pressed="${v?.status === "wrong"}">Wrong</button>
       <input id="note" placeholder="note (what is wrong)" value="${escape(v?.note || "")}"><span class="saved" id="saved"></span></div>
     <div class="pair"><div class="pane orig"><span>original</span><div id="o"><p class="note">loading…</p></div></div>
-      <div class="pane conv"><span>converted</span><div id="c"><p class="note">loading…</p></div></div></div>`;
-  $("bp").onclick = () => toSide("paper");
-  $("bm").onclick = () => toSide("ms");
+      <div class="pane conv"><span>${side === "labels" ? "labels" : "converted"}</span><div id="c"><p class="note">loading…</p></div></div></div>`;
+  for (const b of main.querySelectorAll("[data-side]")) b.onclick = () => toSide(b.dataset.side);
   main.querySelector(".okb").onclick = () => verdict(v?.status === "ok" ? "" : "ok");
   main.querySelector(".badb").onclick = () => verdict(v?.status === "wrong" ? "" : "wrong");
   const note = $("note");
-  note.onkeydown = e => {
-    if (e.key === "Enter") { verdict("wrong").then(() => move(1)); note.blur(); }
-    else if (e.key === "Escape") note.blur();
-    e.stopPropagation();
+  note.onkeydown = ev => {
+    if (ev.key === "Enter") { verdict("wrong").then(() => move(1)); note.blur(); }
+    else if (ev.key === "Escape") note.blur();
+    ev.stopPropagation();
   };
-  const want = it.id, wantSide = side;
-  const [res, json] = await Promise.all([fetch(`/api/original/${course}/${it.id}/${side}`),
-                                         data?.id === it.id ? data : fetch(`${base}q/${it.id}.json`).then(r => r.json())]);
+  const want = it.id, wantSide = side, original = side === "labels" ? "paper" : side;
+  const [res, q] = await Promise.all([fetch(`/api/original/${course}/${it.id}/${original}`),
+                                      data?.id === it.id ? data : fetch(`${base}q/${it.id}.json`).then(r => r.json())]);
   if (shown[cur]?.it.id !== want || side !== wantSide) return;
-  data = json;
+  data = q;
   const o = $("o");
   if (res.ok) {
     const img = new Image();
@@ -220,6 +261,7 @@ async function show() {
   } else o.innerHTML = `<p class="note">${side === "ms" ? "No marking pieces (multiple choice: the answer only)." : "Not found."}</p>`;
   const c = $("c");
   c.innerHTML = "";
+  if (side === "labels") { c.innerHTML = labelsHtml(it, e); scale(); return; }
   addMaths(data.maths);
   if (side === "ms") {                                   // the scheme: one table, drawn as the papers print it
     const table = renderScheme(data, { fill: true, base });
@@ -264,6 +306,39 @@ async function show() {
   c.appendChild(box);
   Object.assign(view, { stack, box, w, h });
   scale();
+}
+
+// a question's labels: its unit, topics and whether it is on the course; for each marked part its labels, the model's
+// reasons where it gave them (and its doubts) and the course reports' results
+function labelsHtml(it, e) {
+  if (!e) return `<p class="note">Not in the site's dataset yet: run tools/classify.py merge, then tools/export_site.py.</p>`;
+  const printed = l => l === "q" ? "whole question" : l.split(".").map(p => `(${p})`).join("");
+  const topic = t => t ? `${escape(tax.topics?.[t] || t)} <span class="note">${t}</span>` : `<span class="unsure">none</span>`;
+  const rel = c => { const r = tax.relationships?.[c]; return `<span class="rel" title="${escape(c)}">${r?.svg || escape(r?.text || c)}</span>`; };
+  const field = (name, html) => `<div><span class="field">${name}</span>${html}</div>`;
+  const doubt = sure => sure === false ? ` <span class="unsure">unsure</span>` : "";
+  const qa = answers[it.id] || {};
+  const course = { yes: "yes", partial: "partly", no: "no" }[e.in_spec] || e.in_spec;
+  const parts = marked(e).map(p => {
+    const a = answers[`${it.id}:${p.label}`] || {}, rs = reports[`${it.id}:${p.label}`];
+    const said = rs ? ` <span class="note">reports: ${rs.map(r => `${r.year} ${r.band}`).join(", ")}${reportHard(rs) ? " (under half)" : ""}</span>` : "";
+    const runsHtml = list => list.map(r => r.sup ? `<sup>${escape(r.s)}</sup>` : r.sub ? `<sub>${escape(r.s)}</sub>` : escape(r.s)).join("");
+    const uses = (p.depends_on || []).length ? `${p.depends_on.map(printed).join(", ")}${p.given?.length ? ` · given: ${runsHtml(p.given)}` : ""}` : "";
+    return `<div class="part"><span class="lab">${printed(p.label)}<br><span class="note">${p.marks} mark${p.marks === 1 ? "" : "s"}</span></span>
+      ${field("Topic", topic(p.topic))}
+      ${p.skills?.length ? field("Skills", p.skills.map(topic).join("; ")) : ""}
+      ${field("Kind", escape(p.kind || "–"))}
+      ${field("Relationships", (p.formulas || []).length ? p.formulas.map(rel).join("") : `<span class="note">none</span>`)}
+      ${field("Demand", p.routine == null ? `<span class="unsure">none</span>` : `<span class="tag ${p.routine ? "rou" : "non"}">${p.routine ? "Routine" : "Non-routine"}</span>${doubt(a.sure)}`)}
+      ${a.why ? `<div class="why">${escape(a.why)}</div>` : ""}
+      ${field("Challenging", p.challenging == null ? `<span class="unsure">none</span>` : `<span class="tag ${p.challenging ? "hard" : "easy"}">${p.challenging ? "Challenging" : "Not challenging"}</span>${doubt(a.challenging_sure)}${said}`)}
+      ${a.challenging_why ? `<div class="why">${escape(a.challenging_why)}</div>` : ""}
+      ${uses ? field("Uses", uses) : ""}</div>`;
+  }).join("");
+  return `<div class="labels"><div class="qrow">${field("Unit", escape(tax.units?.[e.unit] || e.unit || "–"))}
+      ${field("On the course", escape(course || "–") + (e.spec_notes ? ` <span class="note">${escape(e.spec_notes)}</span>` : ""))}
+      ${e.type === "mcq" ? field("Answer", escape(e.answer || "–")) : ""}</div>
+    ${qa.course_note && qa.course_note !== e.spec_notes ? `<div class="why">${escape(qa.course_note)}</div>` : ""}${parts}</div>`;
 }
 
 // a red box over something found, in its piece's frame (hover: what was found), at least MARK_MIN across (where two
@@ -329,7 +404,7 @@ async function verdict(status) {
   const it = shown[cur].it, k = key(it, side);
   const note = $("note")?.value || "";
   const res = await fetch(`/api/review/${course}`, { method: "POST", headers: { "content-type": "application/json" },
-    body: JSON.stringify({ kind: "question", key: k, status, note }) });
+    body: JSON.stringify({ key: k, status, note }) });
   if (!res.ok) { $("saved").textContent = "not saved: is tools/serve.py running?"; return; }
   if (status) verdicts[k] = { status, note }; else delete verdicts[k];
   filter(it.id, true);
@@ -344,7 +419,7 @@ function move(d) {
   if (k !== cur) { go(k); window.scrollTo(0, 0); }
 }
 
-function toSide(s) { side = s; if (shown[cur]) filter(shown[cur].it.id, true); show(); }
+function toSide(s) { if (!shown[cur] || !sides(shown[cur].it).includes(s)) return; side = s; filter(shown[cur].it.id, true); show(); }
 
 function setZoom(d) {
   const z = $("zoom"), k = Math.max(0, Math.min(z.options.length - 1, z.selectedIndex + d));
@@ -356,7 +431,9 @@ document.addEventListener("keydown", e => {
   if (e.target.tagName === "INPUT" || e.target.tagName === "SELECT" || e.ctrlKey || e.metaKey || e.altKey) return;
   if (e.key === "j" || e.key === "ArrowDown") { move(1); e.preventDefault(); }
   else if (e.key === "k" || e.key === "ArrowUp") { move(-1); e.preventDefault(); }
-  else if (e.key === "s" && sides(shown[cur]?.it || {}).includes("ms")) toSide(side === "paper" ? "ms" : "paper");
+  else if (e.key === "p") toSide("paper");
+  else if (e.key === "s") toSide("ms");
+  else if (e.key === "l") toSide("labels");
   else if (e.key === "o") verdict("ok").then(() => move(1));
   else if (e.key === "w") verdict("wrong").then(() => $("note")?.focus());
   else if (e.key === "u") verdict("");
@@ -367,7 +444,7 @@ document.addEventListener("keydown", e => {
   else if (e.key === "-") setZoom(-1);
   else if (e.key === "?") $("keys").hidden = !$("keys").hidden;
 });
-for (const id of ["era", "reset", "state", "checks"]) $(id).onchange = () => { filter(shown[cur]?.it.id); show(); };
+for (const id of ["series", "reset", "state", "checks", "doubt"]) $(id).onchange = () => { filter(shown[cur]?.it.id); show(); };
 $("zoom").onchange = scale;
 $("find").oninput = () => { filter(shown[cur]?.it.id); show(); };
 load();
