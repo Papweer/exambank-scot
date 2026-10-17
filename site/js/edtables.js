@@ -1,4 +1,4 @@
-// Tables and multiple-choice options in the editor (docs/editor_design.md, round 4).
+// Tables and multiple-choice options in the editor (docs/editor.md, "Tables and options").
 // A table picked shows its lines: the drawn ones and, dashed and faint, the ones it does not draw; a tap or click on a
 // line draws it or takes it away, a drag on it moves it (a column or row resized). Bars run over its columns and
 // beside its rows: a bar picks its column or row, and a tap anywhere on it then opens its menu (insert, the same

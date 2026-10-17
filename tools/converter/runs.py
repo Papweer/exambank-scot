@@ -1,4 +1,4 @@
-"""Chunks -> runs (docs/converter_plan.md, stage 4; the run format of editor_plan.md "Objects").
+"""Chunks -> runs (docs/converter.md, "Lines, runs and maths"; the run format: docs/data_format.md, "Objects").
 
   runs(chunk, ctx) -> [run]: {"s": text} with optional b, i, u, sup, sub, size, color, ls; a formula is {"tex": None, "ph":
   its placeholder}, its LaTeX given by assembly (maths_model.choose). Runs carry `_g` (their glyphs, for the checks

@@ -1,7 +1,7 @@
-// Typing in a text, and formulas (docs/editor_design.md, round 3). A paragraph is edited as a row of atoms (a
+// Typing in a text, and formulas (docs/editor.md, "Text and formulas"). A paragraph is edited as a row of atoms (a
 // character with its style, a formula, a forced line break, a tab) with its soft breaks (where a printed line
 // wrapped); an edit re-breaks the lines from the one edited, at the section's width, and stops where the breaks meet
-// the stored ones again (lines before the edited one never change: docs/editor_plan.md, "Text sections"). A run of
+// the stored ones again (lines before the edited one never change: docs/data_format.md, "Lines are data"). A run of
 // typing is one undo step. Typed with the browser's own caret (round 3's pick): while it is typed in, the section is
 // an editable copy of its own lines, each where the printed one is, so the browser's caret, selection handles,
 // magnifier, spelling, autocorrect and dictation work; the editor still makes every change (it re-breaks the lines and

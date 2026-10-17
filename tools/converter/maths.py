@@ -1,4 +1,4 @@
-"""Formulas: which glyphs and drawings form one (docs/converter_plan.md, stage 4; editor_plan.md "What counts as maths").
+"""Formulas: which glyphs and drawings form one (docs/converter.md, "Lines, runs and maths").
 
 Each is held as a placeholder glyph (character U+FFFC, key `maths`) with its printed box, so lines, runs and sections
 treat a formula as one wide character; tex.py writes its LaTeX.

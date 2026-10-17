@@ -1,4 +1,4 @@
-// A question's marking scheme drawn as the papers print it (docs/editor_plan.md, "Marking schemes are rows; the
+// A question's marking scheme drawn as the papers print it (docs/data_format.md: "Marking schemes are rows; the
 // table is drawn"): one table per question, the grey header row, then a row per marking piece in part order. The
 // question column has three narrow columns: the number on the question's first row, a part label on its part's
 // first row, a sub-part label on each of its rows with a sub-sub-part label under it ("(i)" over "(A)"). Each row's

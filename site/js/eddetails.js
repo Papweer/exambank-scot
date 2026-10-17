@@ -1,4 +1,4 @@
-// The question's details (docs/editor_design.md, round 5), in the panel's Question tab: what is the question's (its
+// The question's details (docs/editor.md, "The question's details"), in the panel's Question tab: what is the question's (its
 // summary, for its card and search; a multiple-choice question's answer), then a card for each marked part, the one last
 // worked on open: its marks, topic and skills, kind, routine or not, challenging, the relationships used, the parts it
 // depends on and what a paper prints for them when they are left out; and moving it, adding a part after it, removing

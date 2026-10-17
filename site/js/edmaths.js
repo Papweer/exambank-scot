@@ -1,4 +1,4 @@
-// MathJax and MathLive in the editor (docs/editor_plan.md, "Renderer and PDF": the site shows formulas from each
+// MathJax and MathLive in the editor (docs/editor.md, "Text and formulas": the site shows formulas from each
 // question's maths cache, and loads MathJax only to typeset LaTeX the user changes). Both are loaded the first time a
 // formula is opened, from build/mathjax/ (MathJax 4's loader, core, TeX input and SVG output, without its menu and
 // speech, and the Termes font) and build/mathlive/ (site/build.py copies them from node_modules). MathJax is tuned

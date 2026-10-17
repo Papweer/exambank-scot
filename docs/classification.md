@@ -1,0 +1,123 @@
+# The classification
+
+How every question gets its metadata, for Higher Physics and for any other SQA course: every judged field is made by
+one model pass from definitions kept in the repository, checked automatically, and reviewed where the checks or the
+model leave doubt (decided with the user, 2026-10-17).
+
+## What a question is labelled with
+
+| Field | For | Made by | Defined in | The site |
+|---|---|---|---|---|
+| type, marks, parts (labels, marks), answer, also in | question, part | the papers' indexes (`tools/questions.py`, `marking.py`, `parts.py`) and the classification file's facts | — | everywhere |
+| command words | part, question | rules (`tools/export_site.py`, `COMMANDS`) | the family's command words | Browse |
+| topic, and skills | part | model | the course's Topics (skills: its `SKILLS` topics) | Browse, Practice, the builder |
+| kind | part | model | the family's kinds | Browse, the booklets |
+| relationships | part | model | the course's Relationships | Browse |
+| depends on, and what is given | part | model | `fields.md` | Practice, the builder |
+| routine or non-routine | part | model | `fields.md` and the course's Routine | Browse, Practice, the builder |
+| challenging | part | model | `fields.md` and the course's Challenging | Browse, Practice |
+| on the course, and a note | question | model | `fields.md` and the course's Topics | Browse ("Current course") |
+| unit, topics, kind, relationships | question | derived from its parts' (`fields.md`) | — | Browse |
+
+Routine and challenging are labels of parts, never of questions: Browse finds a question by its parts and marks the
+parts that match, Practice shows only those. A question carries them only when it is one part.
+
+## Definitions, in two layers
+
+- `shared/classification/fields.md`: what each field means, for every course, and how a question's labels follow
+  from its parts'. `shared/classification/kinds/<family>.md`: a subject family's kinds of task (`sciences`: recall,
+  formula, graph, calculation, explanation, experimental, open). A family's command words are in
+  `tools/export_site.py` (`COMMANDS`) and the site's `profiles.js` (`commands`); they move beside the kinds when a
+  second family comes.
+- `courses/<course>/course.json`: the course's id, name, level, subject and family (and its series and other facts:
+  `docs/adding_a_course.md`).
+- `courses/<course>/taxonomy.md`: the course's own vocabulary, in four sections: **Topics** (its units, each a `###
+  CODE — Name` heading, and topics from the course specification; codes for an older course's content no longer on
+  it; a `SKILLS` unit for the skills a part tests beside its content), **Relationships** (the codes of its
+  relationships sheet; `relationships.json` holds each one's LaTeX or words), **Routine or non-routine** (what the
+  standard tasks and the steps beyond them look like in this course, with the reports' evidence) and **Challenging**
+  (what most candidates manage, what only some or a few do, and the traps, from the course reports). `tools/taxonomy.py`
+  reads it.
+- `courses/<course>/reports/`: the course reports (Qualifications Scotland's examiners' reports), read by hand for the
+  guide. `tools/reports.py` reads those that name each part (course.json `reports_by_part`) into
+  `course_reports.json`, part by part, the facts only; `reports/intended.json` holds what the reports say parts were
+  intended to be (demanding, a grade A mark), a check on the answers.
+
+The model is given all of it (`tools/classify.py`, `system()`), so changing a definition changes the next run; each
+run records a hash of what it was given.
+
+## The model pass (`tools/classify.py`; paid: only with the maintainer's go-ahead)
+
+- One request per question through the Message Batches API (half price): the question as text (formulas as LaTeX,
+  diagrams by their labels, tables row by row, options by letter) and its marking instructions part by part. The
+  answer's schema fixes the vocabulary, so an answer cannot use a code the course does not have.
+- Opus 5.5 at high effort (medium hardly reasoned; xhigh changed little for 45% more output; an image of the printed
+  question changed 3 labels in 162 for 40% more cost, so questions go as text).
+- The instructions (about 9,500 tokens) are cached for an hour. A batch's requests run side by side, so before each
+  batch one ordinary request writes them to the cache; without it most requests wrote them again ($4.40 of a $5.37
+  test).
+- Answers: `courses/<course>/classification/runs.json` (kept: paid for), each run's answers in its record. A question
+  answered in part is listed with the command to ask it again.
+
+```
+.venv/bin/python tools/classify.py run [ids…] [--papers P…] [--all] [--dry]   the pass (--dry: the first request and the size)
+.venv/bin/python tools/classify.py collect BATCH      a batch submitted before
+.venv/bin/python tools/classify.py report [--papers P…]   the answers' shares, checks and disagreements (free)
+.venv/bin/python tools/classify.py compare [BATCH BATCH]  two runs side by side
+.venv/bin/python tools/classify.py merge              the newest answers into classification/<paper>.json
+.venv/bin/python tools/check.py                       the classification files' consistency
+```
+
+## Checks, so that the review stays small
+
+All free, in `classify.py report`:
+- a relationship tagged on a part is written in that part's marking instructions (and one written in its main method
+  but not tagged is counted);
+- one of a given's numbers is in the marking instructions' answer to a part it comes from; `depends_on` names earlier
+  parts only;
+- each paper's shares: non-routine marks (Higher Physics: about a fifth at most), challenging parts, units;
+- challenging against the course reports' results, part by part; routine against what the reports say parts were
+  intended to be (`reports/intended.json`);
+- the maintainer's labels (`review.json`) against the answers, and the questions whose labels the review page marked
+  wrong.
+
+`tools/check.py` checks the classification files: every question of the index, in its order, with its type; the parts
+those of the parts index, their marks adding up to the question's; every code one the course has; `depends_on`
+earlier parts; no given without a part it depends on; every question the site keeps labelled.
+
+## Review
+
+The review page's **Labels** side (`tools/devsite/review.html`, `docs/converter.md`, "Review") shows each question's
+labels beside its original, with the model's reasons and doubts and the course reports' results; its Labels filter
+finds the parts the model was unsure of, those labelled unlike the reports, and questions not labelled yet. A wrong
+label is marked Wrong with a note (`report` lists them) and fixed in the question's classification file, the field
+named in the question's or part's `fixed` so no rerun undoes it. The routine and challenging labels given part by part
+while Higher Physics was classified stay in `review.json` ("routine", "challenging"), and `merge` still puts them over
+the answers.
+
+## Storage
+
+`courses/<course>/classification/<paper>.json`, one file per paper, its questions in the paper's order: each one's
+part, number, type and marks, whether it is on the course (`on_course`, `course_note`), and its marked parts (a
+multiple-choice question, or a written one not split into parts, is one part `q`; a part marked with another has no
+entry), each with its label, marks and the part fields (`topic`, `skills`, `kind`, `relationships`, `depends_on`,
+`given`, `routine`, `challenging`). A repeat of a question kept elsewhere (`catalogue.merge_identical` keeps the copy
+from the newest series) has its facts only. `merge` writes the newest answers in, the maintainer's labels over them,
+and leaves alone every field listed in `fixed` and the facts. The reasons (`why`, `sure`) stay in `runs.json`.
+`tools/catalogue.py` reads the files for the converter (its marks) and the export, and works out a question's labels
+from its parts' (`labels()`).
+
+## Cost
+
+Measured on Higher Physics at high effort: every field on 118 questions, $1.06; the whole bank (724 questions, 1,494
+parts, two batches after a cache warm-up), $5.62.
+
+## Higher Physics: where it stands
+
+- Classified by the full run (2026-10-17: 724 questions, 1,494 parts), after a test on 118 questions whose faults
+  were fixed in the definitions. Merged into `classification/`; the site reads it.
+- Against the maintainer: 12 of 13 routine labels. Against the course reports: challenging on 307 of 358 parts
+  (86%); the reports' statements of intended demand, 9 of 14.
+- Non-routine marks: current Higher 9-18% a paper (about 12%, which the user accepted), CfE Higher 12-19%, old Higher
+  5-10%, Revised Higher 22-29%. Challenging parts: 21-40% a current or CfE paper.
+- Open: the 43 split sub-parts' marks (`docs/known_issues.md`).

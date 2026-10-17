@@ -2,7 +2,7 @@
 
 The course's own vocabulary for the classification: its topics, its relationships, and what routine and challenging
 look like in it. The fields themselves are defined for every course in `shared/classification/fields.md`, and the
-kinds of task are the sciences' (`shared/classification/kinds/sciences.md`); `docs/classification_plan.md` says how a
+kinds of task are the sciences' (`shared/classification/kinds/sciences.md`); `docs/classification.md` says how a
 course is classified. Use the codes exactly.
 
 ## Topics

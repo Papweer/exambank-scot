@@ -1,4 +1,4 @@
-"""Marking pieces -> scheme rows (docs/editor_plan.md, "Marking schemes are rows; the table is drawn").
+"""Marking pieces -> scheme rows (docs/converter.md, "Marking rows").
 
   row(piece, layout, key) -> {"body": Frame, "cols": [{"role", "w"}], "marks": "2" | None}: a marking piece as
       printed (key: its part, whose own label it may print in its response column).

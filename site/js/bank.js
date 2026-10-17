@@ -1,5 +1,5 @@
 // Your own questions, kept in this browser (IndexedDB): copies of the bank's questions and questions made from
-// scratch, each course's its own (docs/editor_plan.md, "Editor"). One of yours is a question in the bank's format
+// scratch, each course's its own (docs/editor.md). One of yours is a question in the bank's format
 // (origin "local", created and modified; a copy's derived_from: the bank question's id and version), its drawings
 // and pictures inside it as data URLs, so it stays as it is whatever happens to the bank's; with it, its last 10
 // saved versions. What the editor has not saved yet is kept as a draft. Everything is read once, when the site

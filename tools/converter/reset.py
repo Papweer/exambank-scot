@@ -1,5 +1,5 @@
-"""Re-setting (docs/converter_plan.md, stage 10): the documents not set in Trebuchet 2010 (the Imprint papers, the 2015
-paper, the schemes) moved onto the modern look, deterministically.
+"""Re-setting (docs/converter.md, "Re-setting"): the documents not set in the house font (the Imprint papers, the
+papers and schemes in Trebuchet MS or Times) moved onto the modern look, deterministically.
 
   needed(src) -> bool
   target(src, style) -> (the re-set style, the scale of every printed size)

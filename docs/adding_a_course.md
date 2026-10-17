@@ -1,0 +1,136 @@
+# Adding a course
+
+Everything one course owns lives in `courses/<course>/` (`<level>-<subject>`: `higher-chemistry`, `n5-physics`). The
+tools work on one course at a time, named by `COURSE` in the environment (default `higher-physics`):
+
+```
+COURSE=higher-chemistry .venv/bin/python tools/words.py
+```
+
+What serves every course lives in `shared/` (the classification's fields and the families' kinds, the MathJax tuning,
+sqa-font's extra sources, the 2025 National 5 booklets the generated papers copy).
+
+## 1. The papers
+
+Put the question papers and marking instructions in `courses/<course>/papers/<folder>/<year>_paper.pdf` and
+`<year>_ms.pdf`, a folder per series (a version of the course: `modern` for the papers in the SQA's current layout,
+`old_higher`, `revised_higher`…). Scans without a text layer are skipped. The sciences' sheets go there too (the
+relationships sheet from the subject's page at sqa.org.uk).
+
+## 2. `course.json`
+
+```json
+{
+ "id": "higher-physics", "name": "Higher Physics", "level": "Higher", "subject": "Physics", "family": "sciences",
+ "series": [
+  {"id": "current", "folder": "modern", "from": 2019, "parts": 2, "mcq": 25, "label": "Higher {year} Paper {part} Q{q}",
+   "name": "Higher (2019 on)", "short": "H 2019–"},
+  {"id": "cfe", "folder": "modern", "to": 2018, "parts": 2, "mcq": 20, "label": "Higher (CfE) {year} Section {part} Q{q}",
+   "name": "Higher CfE (2015–18)", "short": "CfE H 2015–18", "tag": "CfE", "part_name": "Section"},
+  {"id": "old", "folder": "old_higher", "parts": 1, "mcq": 20, "label": "Higher (old) {year} Q{q}",
+   "name": "Old Higher (2007–15)", "short": "Old H", "tag": "Old", "long": "Old Higher"}
+ ],
+ "share_codes": ["modern", "old_higher", "revised_higher"],
+ "options": "ABCDE",
+ "units_short": {"ODU": "Dynamic Universe", "PW": "Particles & Waves"},
+ "sheets": [{"id": "datasheet", "title": "Data sheet", "pages": [2]},
+            {"id": "relationships", "title": "Relationships sheet", "file": "relationships_sheet.pdf"}],
+ "exam": {"mcq": {"marks": 25, "minutes": 45}, "written": {"marks": 130, "minutes": 135}},
+ "sample": {"q": "The energy unit measured by the electricity meter in your home is the",
+            "options": ["ampere", "kilowatt-hour", "watt", "coulomb", "volt."], "answer": "B", "changed": "D"},
+ "reports_by_part": ["modern_2019", "modern_2022"]
+}
+```
+
+- `level`: National 5, Higher or Advanced Higher (as the site's course picker names them); `family`: the subject
+  family whose kinds of task and command words it uses (`sciences`).
+- `series`, newest first (the order also decides which copy of a repeated question is kept): `folder` (its papers'
+  folder), the years it covers (`from`, `to`), `parts` (2: Paper 1 or Section 1 is multiple choice and the numbering
+  starts again in part 2, the SQA's current layout; 1: one paper, its first `mcq` questions multiple choice, the older
+  layout), `mcq` (how many multiple-choice questions), `label` (a source as people say it), and how the site names it:
+  `name`, `short`, `tag` and `long` (a word before the year in a question's label: "Old 2010 Q4"; none: "2026 P1
+  Q20"), `part_name` ("Paper" when absent).
+- `share_codes`: the folders in the order share links pack them (keep it once links are out).
+- `options`: the multiple-choice letters (Higher Physics A-E; check the subject's papers: several print A-D).
+- `units_short`: a unit's short name for tight places (else the taxonomy's).
+- `sheets`, in the order a paper prints them: pages of the newest question paper (`pages`), or every page with text
+  of a file in `papers/` (`file`).
+- `exam`: a full exam's sections and times (the pace a paper's time allowed is worked out from); `sample`: Section 1's
+  sample question as the SQA's answer booklet prints it (its instructions show answering, changing and changing back).
+- `reports_by_part`: the course reports that name parts one by one (`tools/reports.py`).
+
+## 3. The indexes
+
+```
+COURSE=<course> .venv/bin/python tools/words.py      # word boxes per page (cache/)
+COURSE=<course> .venv/bin/python tools/questions.py  # each question's regions (index/<paper>.json)
+COURSE=<course> .venv/bin/python tools/marking.py    # each scheme's answers and rows
+COURSE=<course> .venv/bin/python tools/parts.py      # each written question's parts and marking rows
+```
+
+Each prints a line per paper: check the question numbers run without gaps and the parts have marking rows. Where a
+number or a label cannot be read, add it by hand (`question_overrides.json`, `parts_overrides.json`: the formats are in
+`questions.py` and `parts.py`). The index steps' layout rules (where Paper 2 starts, the MARKS column, two-column
+multiple choice) were tuned on Higher Physics: expect to adjust them on the first papers of another subject.
+
+## 4. The classification files' facts
+
+`classification/<paper>.json` holds each question's facts before any label: part, number, type, marks and its marked
+parts with their marks (`docs/classification.md`, "Storage"). The converter takes marks from them. Higher Physics'
+were set down once from its first classification; **no tool writes them for a new course yet**. One is the next thing
+to build: it would take the questions and parts from the indexes, each part's marks from the paper's marks column (or
+the scheme's Max mark), and `tools/check.py` would check the result. Until then they are written by hand or by a
+one-off script.
+
+## 5. Conversion
+
+```
+COURSE=<course> .venv/bin/python tools/convert.py --stage names            # name the glyphs the PDFs cannot
+COURSE=<course> .venv/bin/python tools/convert.py --testset --stage all    # the test set first
+COURSE=<course> .venv/bin/python tools/convert.py --all --stage all        # then everything (background, timeout)
+COURSE=<course> .venv/bin/python tools/convert.py --all --stage compare    # house-font paper sides against the originals
+```
+
+- `testset.json`: choose questions so every hard case of the papers appears in every series (options as text, graphs
+  and tables, "which row" tables, display equations, nuclear notation, labelled figures, photographs, rotated text,
+  sub-parts, questions over several pages, the old papers' quirks, the schemes' layouts).
+- Glyphs nothing names fail coverage: name them by outline key in `glyph_names.json`.
+- Formulas the rules read wrongly: the maths fallback (`convert.py --stage maths-model`, paid: only with the
+  go-ahead) and `maths_hand.json`.
+- Fixes are general rules about the documents (`docs/converter.md`); check each change with `tools/regress.py`.
+
+## 6. The classification
+
+1. **Topics** in `taxonomy.md` from the course specification (sqa.org.uk): its units (`### CODE — Name`) and topics,
+   each with a short description; codes for an older course's content no longer on it; a `SKILLS` unit for skills.
+2. **Relationships** (the sciences): a code for each line of the relationships or data sheet, with its LaTeX in
+   `relationships.json`, checked against the sheet.
+3. **Course reports** into `reports/` (sqa.org.uk for the latest years, the Wayback Machine for older ones);
+   `tools/reports.py` reads those named in `reports_by_part` (check its reading with `--show`); what they say parts
+   were intended to be goes in `reports/intended.json`.
+4. **Routine and Challenging** sections of `taxonomy.md`, from every report's comments and advice to centres.
+5. **A test run** (paid: with the go-ahead and a token estimate): two or three papers, a recent and an old one, and
+   the questions the reports comment on; `classify.py report` and the review page's Labels; definitions adjusted
+   (general rules, never a fix for one question) and the test run again.
+6. **The full run** (paid), `classify.py merge`, `tools/check.py`.
+
+A new subject family adds `shared/classification/kinds/<family>.md` (its kinds of task), its command words
+(`tools/export_site.py` `COMMANDS`) and the site's names for them (`profiles.js`: `commands`, `kinds`).
+
+## 7. Review, export and the site
+
+- Look through the review page (`tools/serve.py`, then `/tools/devsite/review.html?course=<course>`): every
+  question's paper side, marking scheme and labels; fix what is wrong by rules, and labels in the classification files.
+- `COURSE=<course> .venv/bin/python tools/export_site.py` writes `site/data/<course>/` and lists the course in
+  `site/data/courses.json`; `site/build.py` builds it into the site, where the course picker loads it.
+- The site's `BASE` profile fits the SQA sciences (command words, kinds' names, the 2025 National 5 booklet layout);
+  a course of another family gives its own in `profiles.js`, and anything its booklets print differently.
+
+## What is still Higher Physics' or the sciences'
+
+- The command words (`export_site.py` `COMMANDS`, `profiles.js` `commands`), the kinds' names (`KIND_NAMES`) and the
+  site's word "Relationships" for the formulas filter: the sciences'.
+- The `SKILLS` unit as the skills topics (a convention every course's taxonomy should follow).
+- The MathJax tuning (`shared/mathjax/`), fitted on Higher Physics' MathType formulas; another subject's formulas may
+  want it checked (`tools/fit_mathjax.py`).
+- The booklets: the 2025 National 5 sciences' layout (`profiles.js`, `booklet`).

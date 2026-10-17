@@ -98,7 +98,7 @@ def todo(qid, q):
     Every side: coverage, maths and structure; a paper side in the house font also the comparison (current: compared), which
     judges what the eye sees of its lines, so the layout check's lines (the extraction against the original, to half a
     point) count only where nothing compares them; a re-set side the re-setting's invariants and no paragraph re-broken
-    (docs/converter_plan.md, "The comparison": re-set pieces); a figure with labels far off, always"""
+    (docs/converter.md, "Re-setting"); a figure with labels far off, always"""
     from converter.reset import needed
     from converter.assemble import objects
     reports = {n: _report(qid, n) for n in ("coverage", "layout", "maths", "structure", "reset")}

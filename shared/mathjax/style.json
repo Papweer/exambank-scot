@@ -1,5 +1,5 @@
 {
-  "_": "MathType's spacing and sizes for MathJax, fitted to the printed formulas (docs/converter_plan.md, 'MathJax'): script size, the papers' numbers' share of the maths size (MathType: 11 pt digits in 12 pt maths), TeX's operator spaces (em), font parameters (em)",
+  "_": "MathType's spacing and sizes for MathJax, fitted to the printed formulas (docs/converter.md, 'MathJax'): script size, the papers' numbers' share of the maths size (MathType: 11 pt digits in 12 pt maths), TeX's operator spaces (em), font parameters (em)",
   "script": 0.6621,
   "number": 0.9167,
   "space": {"mediummathspace": 0.1472, "thickmathspace": 0.2328},

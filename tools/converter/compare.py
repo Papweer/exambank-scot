@@ -1,4 +1,4 @@
-"""The comparison with the original (docs/converter_plan.md, "The comparison"): what clears items without the user.
+"""The comparison with the original (docs/converter.md, "The comparison"): what clears items without the user.
 
   comparable(ids) -> those whose paper is set in Trebuchet 2010 (the others are re-set: the re-setting's invariants
       check them); stale(ids) -> those whose paper side changed since it was last compared (export.paper_digest)

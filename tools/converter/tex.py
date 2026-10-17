@@ -1,4 +1,4 @@
-"""A formula's LaTeX (docs/converter_plan.md, stage 4: "LaTeX").
+"""A formula's LaTeX (docs/converter.md, "Lines, runs and maths").
 
   latex(formula, page, size) -> (tex, expect): the formula maths.py found (its glyphs and drawn rules on that page)
   as LaTeX, and what MathJax must typeset for it to be right: [(character, place, x, y)] with place its position in

@@ -1,4 +1,4 @@
-"""Lines -> text sections (docs/converter_plan.md, stage 8; editor_plan.md "Text sections").
+"""Lines -> text sections (docs/converter.md, "Text sections").
 
   piece_items(spec, side, piece) -> per region: (page, rect, glyphs, drawings) of the piece, furniture and slots
       left out (made once per question)

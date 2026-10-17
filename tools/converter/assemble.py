@@ -1,4 +1,4 @@
-"""Objects -> the question file (docs/converter_plan.md, stage 11; editor_plan.md "Data format").
+"""Objects -> the question file (docs/converter.md, "Assembly"; docs/data_format.md).
 
   question(qid, resetting=True, sp=None, secs=None) -> the question: each piece's objects in its frame (text
       sections with formulas as LaTeX, slots, tables, option groups, figures with their drawing files' sources), the

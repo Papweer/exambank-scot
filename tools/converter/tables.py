@@ -1,4 +1,4 @@
-"""Ruled grids -> table objects (docs/converter_plan.md, stage 5; editor_plan.md "Objects": table).
+"""Ruled grids -> table objects (docs/converter.md, "Tables").
 
   grids(drawings, exclude, words) -> [grid]: the tables a region's rules form: {"xs", "ys" (edges), "cells":
       [{"r", "c", "rs", "cs"}], "rules": {"h": [[edge, c0, c1]], "v": [[edge, r0, r1]]}, "stroke", "drawings"}

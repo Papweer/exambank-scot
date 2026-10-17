@@ -1,0 +1,178 @@
+# The question format (format 1) and the site's data
+
+Every question in the bank, every question a user makes or edits, and every shared paper uses one shape, the same
+for every SQA course. A question holds its content and its metadata. The paper's chrome (question number, part
+labels, marks column, answer space) is never content: the content only marks the places where a paper puts it.
+
+## The rules the format serves
+
+These were decided with the user and every part of the project keeps them.
+
+- **Near-identical, and an edit changes nothing else.** A converted question looks as the paper printed it: the
+  same lines, breaks and positions. Small differences in how text or maths is set are fine as long as the content is
+  the same. The site draws every question from its objects, the same way for display and for editing, so starting
+  to edit changes nothing: change a 1 to a 2 and save, and nothing else moves.
+- **Positioned objects, not reflowing text.** Anything with its own place is an object with its own `x`/`y`. Inside
+  an object only simple, visible rules apply (line spacing, paragraph spacing, alignment); anything those rules do
+  not place where the paper has it becomes its own object. Nothing reflows across objects.
+- **Lines are data.** A text section stores every printed line end: a soft break (the line wrapped there) or a hard
+  one. The browser never wraps text, so unedited text matches the paper line for line. An edit re-breaks lines from
+  the edited one at the section's width until the breaks meet the stored ones again.
+- **Maths is LaTeX, drawn by MathJax.** A formula is a maths run inside its text (or a section holding one maths
+  run, for a display equation), typeset in a Times-style font tuned to look like MathType. Text the papers set as
+  text stays text, symbols included ("8.5500 × 10⁻¹³ J"). Variables are maths everywhere (in the old papers' Imprint
+  too). Formulas are never drawn from the printed glyphs.
+- **One font, `sqa-font`.** All text in every question and marking scheme is the SQA's current text font (the
+  Trebuchet 2010 of the papers since 2016), merged from the papers' subsets by `tools/sqa_font.py`, with the
+  papers' Symbol glyphs and the kerning they print with. Papers in other fonts are re-set in it (`docs/converter.md`,
+  "Re-setting").
+- **Marking schemes are rows; the table is drawn.** A marking piece is a row: everything right of the question
+  column, as printed (crossing columns where the paper does), with its columns' widths and roles and its max mark.
+  The site draws a question's rows as one SQA table under the modern header. The printed layout is kept: the old
+  schemes keep their own columns under the modern titles.
+- **Groups.** A figure is a group of its drawing and the text on it; a multiple-choice option is a group of its
+  letter slot and what it holds; a table's cells place their children. Moving a group moves its children; resizing
+  it scales everything in it.
+- **No backwards compatibility** until the site is public: formats change and old data is not migrated.
+
+## Files and ids
+
+- **Course**: `<level>-<subject>`, e.g. `higher-physics`, `n5-chemistry`.
+- **Question id**: `<folder>_<year>_p<part>_q<n>` from its paper (`modern_2015_p1_q20`; the folder is the paper's
+  series folder, the part the paper or section). Unique within its course. Your own questions: `local-` and a
+  base-36 time.
+- **Object id**: `o1`, `o2`… unique within the question; a new object takes the next free number.
+
+## Question
+
+```json
+{
+  "format": 1, "course": "higher-physics", "id": "modern_2015_p2_q4", "origin": "official",
+  "source": {"paper": "modern_2015_paper", "ms": "modern_2015_ms", "section": "p2", "q": 4, "label": "Higher (CfE) 2015 Section 2 Q4"},
+  "type": "written", "marks": 6,
+  "meta": {"unit": "ODU", "topics": ["ODU.forces"], "kind": "calculation", "in_spec": "yes", "spec_notes": "",
+           "formulas": ["F=ma"], "commands": ["calculate"]},
+  "parts": [
+    {"label": "a", "marks": null},
+    {"label": "a.i", "parent": "a", "marks": 3, "space": 180.0,
+     "meta": {"topic": "ODU.forces", "skills": [], "kind": "calculation", "formulas": ["F=ma"], "routine": true,
+              "challenging": false, "commands": ["calculate"]}},
+    {"label": "a.ii", "parent": "a", "marks": 3, "space": 150.0, "depends_on": ["a.i"],
+     "given": [{"s": "a = 2.5 m s"}, {"s": "−2", "sup": 1}], "meta": {"…": "…"}}
+  ],
+  "style": {"size": 11, "lf": 1.2, "ps": 5.65, "sup": {"size": 0.6664, "up": 0.4}, "sub": {"size": 0.6664, "down": 0.25}},
+  "ms_style": {"…": "the scheme's"},
+  "pieces": {"stem": {"…": "Piece"}, "a.i": {"…": "Piece"}, "a.ii": {"…": "Piece"}},
+  "ms": {"a.i": {"row": {"body": {"…": "Frame"}, "cols": [{"role": "response", "w": 184.3}, {"role": "marks", "w": 35.5},
+                                                     {"role": "guidance", "w": 192.8}], "marks": "3"}}},
+  "maths": {"<size>|<LaTeX>": {"w": 0, "h": 0, "d": 0, "svg": "…"}}
+}
+```
+
+- `type`: `mcq` (with `answer`: the right option's letter) or `written`.
+- `meta`: the classification (`docs/classification.md`) as the site uses it. A question's unit, topics, kind and
+  relationships (`formulas`) follow from its parts'; routine and challenging belong to marked parts (a question
+  carries them only when it is one part). `in_spec`, `spec_notes` and `formulas` are the classification's
+  `on_course`, `course_note` and `relationships`.
+- `parts`: labels as paths (`a`, `a.i`, `b.ii.A`) in printed order; `marks` null on a part that only groups others;
+  `space` the answer space the part had on its paper (pt); `depends_on` the earlier parts it uses and `given` what a
+  paper prints for them when they are left out (runs, so powers and maths show as printed).
+- `style`: the measured typography of the question's document (body size, leading `lf`: a line's pitch is `lf` × the
+  largest size on it; paragraph spacing `ps`; scripts' size and offset); `ms_style` its scheme's. A copy keeps both,
+  so it renders exactly as the bank's.
+- `pieces`: `stem` (the text before the first part, or the whole of a multiple-choice question) and one per part
+  that prints text, in part order. `ms`: one marking row per marked part (`q` for a whole question), its columns'
+  roles `response`, `marks` and `guidance` (Expected response, Max mark, Additional guidance); multiple choice has
+  none, its `answer` is the scheme.
+- `maths`: every formula typeset, keyed by size and LaTeX (`<size>/<script share>|<LaTeX>` when its scripts have
+  their own share), so the site draws them without MathJax.
+- Your own questions add `"origin": "local"`, `created`, `modified` and, when copied, `"derived_from": {"id", "hash"}`
+  (the bank question and its version when copied, so the site can say when the bank's has changed).
+
+## Piece
+
+```json
+{"w": 482.0, "h": 120.0,
+ "source": [{"doc": "modern_2015_paper", "page": 10, "rect": [24.0, 320.6, 532.1, 400.2], "at": [63.2, 323.4], "dy": 0}],
+ "objects": [
+   {"id": "o1", "t": "slot", "k": "label", "part": "b", "x": 0, "y": 0},
+   {"id": "o2", "t": "text", "x": 22.7, "y": 0, "w": 388.3,
+    "paras": [{"runs": [{"s": "A positively charged particle is accelerated by an electric field between metal "}, {"lb": 1},
+                        {"s": "plates A and B, in a vacuum."}]},
+              {"runs": [{"s": "Part of the apparatus used is shown."}]}]},
+   {"id": "o3", "t": "group", "role": "figure", "x": 40.0, "y": 50.0, "w": 300.0, "h": 160.0, "children": []}
+ ]}
+```
+
+- Coordinates in PDF points, origin top-left, y down; every object is placed in its parent's frame (the piece, a
+  group or a table cell). x = 0 is the question-number edge; `x0` (0 or less) is the frame's left edge where
+  something is printed left of it.
+- `w` is the width of the column it was set in, `h` the piece's least height (it is as tall as its lowest object if
+  that is lower).
+- `source`: the page regions the piece came from (`rect`) and where its frame's origin sits on the page (`at`); a
+  piece split by a page break has two, `dy` being where the second starts in the piece. Content printed inside the answer area (a grid to draw on, a table to complete) is part of
+  the piece; the blank answer space is not.
+
+## Objects
+
+Every object has `id`, `t`, `x`, `y` (top-left) and optionally `rot` (degrees clockwise about `x`, `y`).
+
+- **`text`**: a section in `sqa-font`: `w` (wrap width), `paras`, optional `size`, `lf`, `ps` (defaults from
+  `style`). A paragraph: `runs`, optional `align` (`l`, `c`, `r`, `j`; `ja`: every line justified, the last too)
+  and `hang` (a hanging first line: a `tab` run jumps to the others' edge). A run: `{"s"}` with optional `b`, `i`,
+  `u`, `sup`, `sub`, `size`, `color`, `ls` (letter spacing, em); `{"tex"}` with optional `size` and `ss` (its
+  scripts' share); `{"lb": 1}` (a soft break), `{"br": 1}` (a forced one), `{"tab": 1}`. Lines end only at `lb`,
+  `br` or the paragraph's end.
+- **`img`**: `src`, `w`, `h`: a drawing from the paper (an SVG with its text left out; a PNG for a very dense one)
+  or a picture. `src` is a path in the course's data, or a data URL in your own questions.
+- **`shape`**: `k` (`line`, `arrow`, `rect`, `ellipse`), `w`, `h`, optional `stroke`, `fill`, `dash`. Drawn, not
+  converted (the editor cannot add one yet).
+- **`group`**: `w`, `h`, `children`, optional `role` (`figure`, `option`) and `key` (an option's letter).
+- **`table`**: `cols` and `rows` (sizes), `cells` (`{"r", "c", "rs", "cs", "children"}`), `rules` (the lines drawn:
+  `{"h": [[edge, c0, c1]], "v": [[edge, r0, r1]]}`; absent: a full grid), optional `stroke` and `rowkeys` (the
+  option each row is, for a "which row" multiple-choice table). A marking row's body is a frame of objects with its
+  inner column rules as printed.
+- **`slot`**: where a paper puts its chrome: `k` is `num` (the question number), `label` (`part`), `marks` (`part`;
+  only `y` counts) or `key` (the letter of the enclosing option or table row). The editor shows a slot as a chip
+  that moves but is never edited.
+
+## How it is drawn
+
+The site's rendering core (`site/js/core/`) and the converter's layout model (`tools/converter/layout.py`, its
+Python twin, sharing fixtures) place every line the same way: a section's first baseline at its `y` + half-leading +
+ascent; a line's pitch `lf` × the largest size on it, more where a formula is taller; a line's width the sum of its
+advances plus `sqa-font`'s kerning pairs within a run; a justified line's word spacing fitted to `w` (a paragraph's
+last line only when it would run over). So the converter can predict every line's position and width exactly, and
+the site draws what it predicted.
+
+## The site's dataset
+
+`tools/export_site.py` writes it from the converter's development export and the classification (in git):
+
+```
+site/data/courses.json               [{id, name, level, subject}]: every course exported
+site/data/<course>/index.json        one entry per question: what Browse, Practice and the builder filter by
+site/data/<course>/search.json       {id: its words} for free-text search
+site/data/<course>/taxonomy.json     units, topics, kinds, relationships (each typeset as its sheet prints it)
+site/data/<course>/profile.json      the course's facts the site shows (from course.json: docs/adding_a_course.md)
+site/data/<course>/q/<id>.json       the full question
+site/data/<course>/q/<id>/           its drawing files
+site/data/<course>/res/<id>.json     its sheets (data sheet, relationships sheet), a page image each
+```
+
+`site/build.py` turns each course's into what the site fetches (`docs/site.md`): `data/<course>/course.json` (the
+profile, index, search text, taxonomy, typeset relationships, sheets and every paper's version), one file per paper
+with its questions in full and their drawings (`data/<course>/papers/<paper>.json`), and the sheets' pages.
+
+## What the browser keeps
+
+- **Your questions** (IndexedDB `question-bank`, `site/js/bank.js`): each with its last 10 saved versions, and the
+  editor's drafts. A question of yours holds its drawings itself, as data URLs, so it stays as it is whatever happens
+  to the bank's. A bank file, `{"format": 1, "kind": "bank", "course", "questions": […], "assets": {}}`, downloads
+  them (a backup, or to share) and imports them (a question whose id is taken by a different one comes in as new).
+- **Settings and records** (localStorage): the colour scheme, starred courses, the course last shown, zoom, the
+  practice record (each question's last try, per course).
+- **Not kept yet**: saved papers and the paper being built live in memory (the builder starts from sample papers,
+  `site/js/sample.js`). A paper goes out as a link (`/<course>/build#p-…`: its questions as share codes, parts kept,
+  stated results, answer space, page breaks, layout and title, as base64url JSON) when it holds only bank questions;
+  the paper file that would carry your own questions is not built yet.

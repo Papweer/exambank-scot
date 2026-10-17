@@ -1,8 +1,11 @@
-# The website's pages as designed (2026-10-16)
+# The website's pages as designed
 
-What the design rounds decided, page by page, as the site (`site/`, `docs/website_start.md`) now does it. Each
-page was chosen by the user from clickable concepts drawing real questions; the dates are the user's decisions. What
-the pages need from the bank's metadata is in `docs/metadata_needed.md`.
+What the design rounds decided (2026-10-14 to 2026-10-17), page by page, as the site does it (`docs/site.md`). Each
+page was chosen by the user from clickable concepts drawing real questions; the dates are the user's decisions. Any
+change to how a page works goes through a round of concepts first. Turned down along the way, not to be offered
+again: a list shared between Practice and the builder; spaced repetition; Practise on each question; descriptions of
+questions anywhere; families of near-identical questions (variants); the paper view (the builder has it all); colour
+or style concepts while structure was being judged; palette-only and "by the guide" Catppuccin schemes.
 
 ## The whole site
 
@@ -61,7 +64,9 @@ with the whole question as each picture (the marks and a star on its corner; no 
 and a Select mode (a click anywhere on a question picks it, shift-click a run, a drag across the results a run, mouse
 or touch, as in Photos); pages of 24; off-course questions hidden until asked for; the filters in use as chips;
 Practise these (the results or a selection to Practice); the practice record as a filter and on each result; no
-Practise on each question. A question's own page leads back to where it was opened from.
+Practise on each question. A question's own page leads back to where it was opened from. Filters dropped from the
+designs (2026-10-17): used before, your practice, place in the paper, data sheet, reading, number of parts, context,
+kind of drawing, contains, maths needed, and how candidates did (the course reports' results are not shown).
 
 ## Practice (`practice.js`, `practice.css`)
 
@@ -93,7 +98,7 @@ Practise on each question. A question's own page leads back to where it was open
 ## The paper builder (`builder.js`, `booklet.js`, `builder.css`)
 
 The builder is hard to get right, so it was designed slowly, a section at a time (the user, 2026-10-15); the question
-editor is not part of it, and the paper view (today's site's `#/paper`) is dropped: the builder has the pages, the
+editor is not part of it, and there is no separate paper view: the builder has the pages, the
 marking scheme, export and sharing.
 
 - **The frame**: Contents at the left with the marks breakdown under it; at the right the paper's name (its recent
@@ -224,5 +229,5 @@ questions are found by a search box with type tabs and unit chips; Import by a b
 page; a question still lacking something important (marks, a part's marking, an answer) carries a badge on its
 picture, and one whose bank question has changed since it was copied says so. A line says where your questions are
 kept (this browser only; Safari clears them after 7 days without a visit), with a backup to download. Your questions
-are the editor's (`docs/editor_design.md`), kept in the browser; the saved papers are the builder's. Each course keeps
+are the editor's (`docs/editor.md`), kept in the browser; the saved papers are the builder's. Each course keeps
 its own.

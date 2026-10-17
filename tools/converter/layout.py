@@ -1,4 +1,4 @@
-"""The layout model: where the site's renderer puts each line of a text section (docs/converter_plan.md, stage 9).
+"""The layout model: where the site's renderer puts each line of a text section (docs/converter.md, "The layout model").
 This is the Python twin of site/js/core/layout.js; the two share fixtures (tools/tests/layout_fixtures.json), so they
 cannot drift.
 

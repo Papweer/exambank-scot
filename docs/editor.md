@@ -1,0 +1,150 @@
+# The question editor
+
+A page of the website (`/<course>/edit/<id>`: `site/js/editor.js`, `edmaths.js`, `edtext.js`, `edtables.js`,
+`eddetails.js`, `edpage.js`; `site/css/editor.css`) where a question is edited as printed and kept in the browser as
+your own (`site/js/bank.js`). It was designed in rounds of clickable concepts drawing real questions, the user picking
+from each (2026-10-17); the picks are below with what was turned down, so it is not offered again. Devices: desktops,
+laptops and tablets (current Chrome, Edge, Firefox, Safari); phones view and practise only (the page says so).
+
+## The way in, and what a save does
+
+- **Edit** on every question: its page (which Practice opens too), the question opened over Browse's results, each
+  question in the builder (its tools), each of yours in My questions. A bank question's says "Edit a copy" (or, when
+  you have one, "Edit your copy" and "Edit another copy"); yours "Edit". The way back names the page it was opened
+  from.
+- A bank question is edited as a copy: the first save stores it as your own (`local-…`, with `derived_from`: the bank
+  question and its version), and the address names the copy. Opened from the builder, the paper's item then points at
+  the copy, keeping its parts, stated results, answer space and page breaks; opened elsewhere while the paper being
+  built has the original, the editor asks whether to swap it in.
+- One of yours is edited in place: a save overwrites it and keeps a version (the last 10 are kept).
+- A new question: New question in My questions, multiple choice (an option for each of the course's letters) or
+  written (a part, (a), and its marking row); it is in My questions at once and typed in.
+- Saving is explicit: Save or Ctrl+S. What is not saved is kept as a draft as you work, so a reload or leaving the page
+  loses nothing (opening the question again puts it back, with Discard); Cancel discards it after asking. The page
+  says "Unsaved changes" or when it was last saved.
+- Nothing is required to save, but a question saved without something important (marks, an answer, a part's marking
+  row) shows a warning on its card and in the editor. When the bank's question has changed since it was copied, the
+  editor and the card say so, with the bank's version to look at; nothing is merged.
+
+## The page
+
+- Under the site's bar, the editor's own: the way back, the question's name and its saved state; Show original,
+  Versions, Cancel and Save. Under it the toolbar: Text, Formula, Picture, Table (each then a click where it goes);
+  Pick several; group, ungroup, duplicate, delete; undo and redo; snapping; zoom. While text is typed in, the text's
+  tools take the toolbar's row.
+- The question's pieces at print scale, in order, each under a bar naming it (stem, (a), (a)(i)…), each part's marking
+  row right under it (a multiple-choice question's answer under it).
+- At the right a panel (a drawer on narrower screens) with two tabs: Picked (the selection's properties: position and
+  size in pt, rotation; a text's size, spacing and alignment; a table's sizes, lines, merge and split; an option's
+  right answer and swapping its contents) and Question (the question's details: below).
+
+## Picking and moving
+
+- A click picks the whole thing (a figure, an option, a table); a second click on it picks its part under the pointer
+  (a label in a figure, a cell), and its other parts then take one click each until a click outside it. While a group
+  is picked, the part a click would pick is outlined under the pointer. Ctrl or Cmd with a click goes to the deepest
+  thing; Alt with a click to the next one under it; Esc goes back out.
+- Shift-click adds or takes away; a drag on the paper draws a rectangle (what it holds wholly is picked); on touch,
+  **Pick several** in the toolbar (each tap adds or takes away; a strip says how many, with Done). Picked together,
+  things move together, line up and group (Ctrl+G; Ctrl+Shift+G ungroups).
+- A drag moves (a finger picks first, then drags what is picked: a drag elsewhere scrolls); the arrow keys move by
+  0.5 pt (Shift: 5 pt); Delete; Ctrl+C, X and V, also between pieces and questions.
+- Snapping is on (Snap in the toolbar; Alt for one drag): to the other things' edges and centres, text baselines, the
+  piece's column, and to where the paper printed the thing, on each axis by itself; guides show what snapped.
+- Handles: small squares for a mouse, larger rounds for a finger. A text's sides change its width (its lines are
+  re-broken); its round handle turns it (15° steps, held at 90°); a picture's corners keep its proportions (unless
+  "keep its proportions" is off); a group's corners scale everything in it, text and formulas too.
+- The menu (right click or a long press): what is under the pointer, then cut, copy, paste, duplicate, group,
+  ungroup, delete. Undo: one step per drag, resize, turn, paste or group; a run of arrow presses is one step. Touch:
+  a pinch zooms; two fingers tapped undo, three redo.
+- **Adding** (round 6): Text, Formula, Picture or Table arms the button; a click or tap on the page puts the new thing
+  at the nearest place between the rows of that piece (never the exact point: before or after a row; things side by
+  side are one row), at the piece's text edge (in a marking row, the column clicked), as wide as the room there; what
+  comes after moves down keeping its gap; the part's label stays first. A line shows the place, the strip under the
+  toolbar says what to do; Esc or the same button lets go.
+
+## Text and formulas
+
+- A picked text clicked again (or double clicked, or Enter) is typed in. While typed in, it is an editable copy of its
+  own lines (contenteditable, each line where the printed one is), so the browser's caret, selection handles,
+  magnifier, spelling and dictation work; every change still goes through the layout model, which re-breaks the lines
+  from the edited one at the text's width until the breaks meet the stored ones (a line may run 1 pt past its width;
+  a paragraph typed back to what it was takes back its lines). A keystroke takes 5-9 ms on the largest pieces.
+- Keys: Enter a new paragraph, Shift+Enter a new line; Backspace at a paragraph's start joins it to the one before;
+  Ctrl+B, I, U; raised and lowered (Ctrl+. and Ctrl+,); Ctrl+M a formula at the caret. Words highlighted bring a
+  compact bar (bold, italic, underline, raised, lowered: above them with a mouse, below on a touch screen).
+- Typing aids (on): "." between digits is the paper's decimal point (the question's own text says which, else its
+  paper: "·" to 2020, "." from 2022); ^ raises and _ lowers to a space; "-" in a raised run is the papers' minus;
+  "3 x10^" is "3 × 10" with a raised power. Ctrl+Z after an aid puts back what was typed.
+- What a text now runs into that it did not as printed (a figure, another text) is outlined and named; nothing else
+  moves (a text that grows does not push what is below).
+- A formula is one chip in its line; a click opens **MathLive**, a visual formula editor: typed as it looks ("/" a
+  fraction, "^" a power), keys for shapes, signs and Greek letters, MathLive's keyboard on a touch screen; under it
+  what it prints as (MathJax); the LaTeX is a side option, folded away. MathLive gives back the LaTeX of what is not
+  changed, so a formula opened and closed is untouched; the bank's `\prescript` and "½" go in and out converted.
+  MathJax (tuned as the converter tunes it) and MathLive load the first time a formula is opened.
+
+## Tables and options
+
+- A picked table shows its lines (drawn, and dashed where it could draw one); a tap or click on a line draws it or
+  takes it away; a drag resizes the columns or rows either side. Bars run over its columns and beside its rows: a
+  bar picks its column or row, and a click anywhere on it then opens its menu (insert either side, the same sizes,
+  delete); a bar dragged moves its column or row (what its cells hold and the lines across it go with it; the outer
+  edges stay; not one a merged cell runs across). Strips with a plus along its right side and bottom add a column or a
+  row. A grip at the corner moves it.
+- Clicked again, it picks the cell under the pointer (a drag or Shift-click: several); a click on the picked cell
+  types in it; Tab goes through the cells (never adding a row); Delete empties them. A new table: three by three,
+  every line drawn.
+- Multiple choice: the right answer is chosen in the panel (the marking under the question, or "The right answer" on
+  a picked option). Options are reordered by swapping what they hold: the letters stay as printed and the answer goes
+  with its contents. In a "which row" table the letters stay where they are and the answer goes with its row.
+
+## The question's details (the panel's Question tab)
+
+What is the question's (its type, marks, unit, the answer of a multiple-choice question; what is missing, a click
+showing the part), then a card for each part, the one last worked on open: marks, topic and skills, kind, routine or
+not, challenging, relationships, the parts it uses and what a paper prints for them (typed the typing aids' way and
+shown as it prints); moving the part up or down, adding a part after it, removing it. Labels are always as printed and
+follow the order: the others are lettered again with their pieces, marking rows, slots and what depends on what.
+
+## Original and versions
+
+Show original swaps the bank's question (drawn from its objects) in until pressed again. Versions lists now, the last
+10 saved versions and the bank's question; each can be shown the same way or gone back to (a change like any other:
+Undo takes it back, Save keeps it).
+
+## The design rounds' picks, and what was turned down
+
+1. **The page**: a page of the site with the editor's bar and toolbar and the panel at the right; the marking under
+   each part. Turned down: floating tools with a drawer; a window over the page; the marking as a tab or beside each
+   part.
+2. **Picking and moving**: click again; snapping on by default, to the printed place on each axis; the handles as
+   they are; Pick several in the toolbar for touch. Turned down: levels (double click to go in), direct (the deepest
+   thing first); a bar of keys at the foot for touch; gestures alone.
+3. **Text and formulas**: the browser's own caret (it works much better on Safari, and Firefox spell-checks);
+   MathLive, LaTeX a side option ("I don't want users to have to know latex"); the typing aids; the text's tools in
+   the toolbar's row and a compact bar by highlighted words. Turned down: a drawn caret; LaTeX with keys; numbers
+   edited in place.
+4. **Tables and options**: bars round the table; the right answer in the panel; swapping an option's contents.
+   Turned down: rows and columns in the panel; marks beside the letters on the page.
+5. **Details and saving**: the details in the panel; the Save button with drafts; no "On the course" field. Turned
+   down: details as chips on each part's bar; saving as you go.
+6. **Where an added thing goes**: click where it goes, snapped to a place before or after a row; the toolbar starts
+   with the four Add buttons, without an "Add" label; a click anywhere on a picked column's or row's bar opens its
+   menu. Turned down: adding into a chosen part; dragging a button in.
+7. **Later, asked directly**: plus strips to add a column or row; columns and rows moved by their bars, the "which
+   row" letters staying put ("Don't move the row letters").
+
+Open: tapping a table's lines directly on a real tablet (12 px targets in short rows; undo puts a line back) is to be
+tried on one.
+
+## Not built
+
+Drawing shapes (no round designed them: no Shape button), dragging objects from one piece to another (cut and paste
+instead), editing a drawing's paths, importing paper files, and maintainer mode (editing a bank question in place and
+saving it into the course's content through `tools/serve.py`, planned for fixes before the site is public).
+
+## Tests
+
+`npm test` walks the editor briefly (a copy edited and saved); `npm run test:editor` walks the whole of it (112
+checks, Firefox and Chromium: `BROWSER=chromium`; `ONLY=picking,touch,…` for some parts).

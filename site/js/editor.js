@@ -1,4 +1,4 @@
-// The question editor (docs/editor_plan.md, "Editor"; its design: docs/editor_design.md), on its own page (/<course>/edit/<id>,
+// The question editor (docs/editor.md), on its own page (/<course>/edit/<id>,
 // edpage.js): a question opened as a working copy, its pieces drawn by the rendering core on sheets of paper (each
 // part's marking under it), what a click or tap picks (the whole thing first; a click again on it, its part under the
 // pointer), the selection (one thing or several at one level), its outline and handles, moving with snapping and

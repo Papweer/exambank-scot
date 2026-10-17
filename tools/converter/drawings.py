@@ -1,4 +1,4 @@
-"""A figure's drawing file (docs/converter_plan.md, "Drawing files"), made from the PDF.
+"""A figure's drawing file (docs/converter.md, "Drawing files"), made from the PDF.
 
   figure_file(o) -> drawing(…) for a figure object, from what assembly recorded in it (`_src`, `_draw`, `_others`)
   drawing(src, page, box, kind, others, own) -> (file content, check): svg() or, for a figure of more than RASTER_AT

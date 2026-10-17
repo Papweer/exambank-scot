@@ -1,4 +1,4 @@
-// The editor's page (/<course>/edit/<id>; docs/editor_design.md): under the site's bar, the editor's own (where it was opened
+// The editor's page (/<course>/edit/<id>; docs/editor.md): under the site's bar, the editor's own (where it was opened
 // from, the question's name and whether it is saved; Show original, Versions, Cancel, Save) with the toolbar under it
 // (or, while a text is typed in, the text's tools); the question's sheets, each part's marking under it; at the right
 // the panel (Picked, or the Question's details), a drawer on narrower screens. Phones get a word instead: questions are

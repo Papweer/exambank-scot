@@ -1,4 +1,4 @@
-"""Drawings and pictures -> figure groups with their labels (docs/converter_plan.md, stage 7; editor_plan.md "Figures").
+"""Drawings and pictures -> figure groups with their labels (docs/converter.md, "Figures").
 
   figures(objs, drawings, pictures, claimed, size) -> (objs, figs): a region's objects (page coordinates) with each
   figure made a group {"t": "group", "role": "figure", "x", "y", "w", "h", "children": [img, labels…], "_box", "_draw",

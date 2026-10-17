@@ -44,6 +44,12 @@ Problems found and left for later, so they are not forgotten. Remove an entry wh
 - **An exponent after a closing bracket sits lower than printed.** MathType raises it to the bracket's top ("(…)²"),
   TeX by its own rule, up to 0.4 em lower (2015 scheme Q3 (a)). No MathJax parameter moves it without moving the
   exponents of capitals too; the maths check allows 0.45 em for it.
+- **The text in a multiple-choice option is re-set without being reported.** `reset.py` re-sets an option's texts
+  through its group (`_group`) and keeps the option's printed height: a re-broken or shrunk option text is never in
+  the report (`rebroken`, `shrunk`, `fitted`, so the review list does not flag it), nothing under it moves down, and
+  the overlap check measures its old box (found by the 2026-10-17 code review, not seen in the output yet; `fitted`
+  is not set up for it, and `review.py` does not read `fitted`). A fix changes output: check it with the sample's
+  regress diff.
 - **Option letters merged into other text (2 questions).** Old Higher 2007 P1 Q12 and 2009 P1 Q3: an
   option letter is read together with a neighbouring label ("A +0·4") or lost inside a figure, so the options are not
   found (they still print as printed).

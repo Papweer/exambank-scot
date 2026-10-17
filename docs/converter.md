@@ -1,0 +1,458 @@
+# The converter
+
+How every question of a course's past papers becomes the format of `docs/data_format.md`: text, maths, drawings and
+tables placed where the paper prints them, checked against the original. `tools/convert.py` is its command line,
+`tools/converter/` the package.
+
+## Goals and limits
+
+- **Output**: a development export, `courses/<course>/review/site/q/<id>.json` with its drawing files, for each of
+  the course's distinct questions (the catalogue after `merge_identical`), laid out so the site's renderer reproduces
+  the original: positions exact; within a line, kerning only for pairs seen in the papers; maths in MathJax's
+  Times-style font. `tools/export_site.py` turns it into the site's dataset.
+- **Proof**: automatic checks and a comparison with the original clear whatever is certainly right; the review page
+  (`tools/devsite/review.html`) shows the rest.
+- **General rules only**: no code for one question. A wrong object no rule can fix is a fix by hand, not code.
+- **Deterministic**: the same inputs give byte-identical output, so a re-run shows only real changes.
+- **Fast enough to iterate**: the 1/10 sample in under a minute warm, every question of Higher Physics in about four
+  minutes from cold caches, any question on its own.
+- **Course-independent**: what is true of SQA documents in general is a rule; what is true of one course comes from
+  its folder (`course.json`: series, multiple-choice letters) or is measured per document (the profile).
+
+## Inputs
+
+- The papers and schemes: `courses/<course>/papers/<folder>/<year>_{paper,ms}.pdf`.
+- The indexes (`tools/questions.py`, `marking.py`, `parts.py`): each question's number box and regions; each part's
+  regions and printed label box; each scheme's multiple-choice answers and each written question's marking rows. A
+  part's regions include its trailing blank answer space; marking rows split over pages are rare and their
+  continuation regions are blank strips.
+- The classification (`classification/<paper>.json`, through `tools/catalogue.py`), for each question's marks and
+  parts.
+- `sqa-font` and its metrics (`site/fonts/`), written by `tools/sqa_font.py`.
+- The MathJax tuning (`shared/mathjax/`: `style.json` from `tools/fit_mathjax.py`, `glyphs.json` from
+  `tools/mathjax_glyphs.py`).
+
+## Code layout
+
+```
+tools/convert.py           python tools/convert.py [ids…|--testset|--sample|--all|--failed] [--stage S|S,T|all]
+                           [--limit s] [--force]; --stage names, compare or maths-model (paid: only with the go-ahead) alone
+tools/regress.py           snapshots of a run's output and the differences from one (below, "Checking a change")
+tools/converter/
+  spec.py        a question's pieces and frames, label boxes, number box, scheme rows (from the indexes)
+  page.py        a page's raw material, read once and cached: glyphs, drawings, pictures; `kept`, the per-document
+                 measures kept on disk
+  names.py       naming glyphs the PDF cannot name (U+FFFD, control and private-use codes), from their outlines
+  profile.py     a document's measured typography (body face and size, number edge, marks columns)
+  textprofile.py a document's measured text spacing (word space, widest space, line and paragraph steps, scripts,
+                 kerning, the column's right edge)
+  furniture.py   page furniture, fixed phrases, answer space, totals
+  slots.py       printed numbers, labels and marks -> slots
+  geometry.py    the box tests the stages share
+  symbols.py     the Symbol encoding, bracket pieces, the canonical forms the checks compare
+  faces.py       what each font is for (text, maths, Symbol, dingbats), by family; HOUSE, the house font
+  lines.py       glyphs -> baseline rows (scripts attached, rotated text by its own direction) -> chunks -> words
+  maths.py       formulas: which glyphs and rules form one (fractions, roots drawn or set as √, tall brackets)
+  tex.py         a formula's LaTeX, and where each of its glyphs must land in MathJax's structure
+  maths_model.py the maths fallback (answers by hand and by the model) and the one choice of a formula's LaTeX
+  mathjax.py     MathJax for the converter: one node process per run, results kept on disk at size 1
+  runs.py        chunks -> runs (style, scripts, sizes, colour, symbols, decimal points, ligatures)
+  tables.py      ruled grids -> table objects (marking rows included)
+  options.py     multiple-choice options -> option groups; "which row" tables
+  figures.py     drawings and pictures -> figure groups with their labels
+  sections.py    lines -> text sections, paragraphs, soft and hard breaks, alignment
+  layout.py      the layout model: the Python twin of site/js/core/layout.js
+  reset.py       re-setting documents not in the house font, as a transform checked by invariants
+  scheme.py      marking pieces -> scheme rows
+  assemble.py    objects -> the question file: pieces, ids, `from` boxes, style, metadata, givens as runs
+  drawings.py    a figure's drawing file (SVG, or PNG for a heavy figure) and its check, kept on disk
+  store.py       results kept on disk between runs (SQLite), each stamped by the code and files that make it
+  checks.py      the automatic checks
+  compare.py     the comparison with the original
+  export.py      a question -> the development export (maths cache, drawing files)
+  review.py      the review page's list and the originals it shows
+tools/mathcheck.mjs        MathJax 4 under Node: LaTeX -> SVG, box and glyph list (--serve: one process for a run)
+tools/shoot.mjs            the comparison's screenshots: pieces.html in Playwright's Chromium, one PNG per piece
+tools/serve.py             the development server (localhost): the review page, its originals and verdicts
+tools/devsite/pieces.html  draws development-export pieces (the comparison's page)
+tools/devsite/review.html  the review page
+tools/tests/               pytest units and the layout fixtures shared with Node
+```
+
+## Data inside the converter
+
+- **Glyph**: character, font, role (`body`, `maths`, `symbol`, `furniture`), bold and italic (from the font
+  descriptor flags, `flags & 2` for italic, never from the name alone: MathType's `F1` is upright in one paper and
+  italic in another), size, colour, direction, origin, advance end, box, content-stream order, page. Invisible text
+  is skipped; white text over pictures is content. Characters the PDF cannot name are named by `names.py`; Symbol
+  encodings and private-use codes mapped; a ligature split into its letters sharing its width. Characters are kept as
+  printed (· and ∙ both stay); the checks compare canonical forms.
+- **Glyph names** (`names.py`): a table from glyph outline key to character, built per course from every subset's
+  traced glyphs and cached. Fallbacks in order: the glyph name in the font program; an installed copy of the font
+  (Symbol, Wingdings, MT Extra, Times, Arial, Trebuchet, Calibri, Cambria) by outline key, then by drawn shape; then
+  `courses/<course>/glyph_names.json`, named by hand by outline key. A glyph still unnamed fails coverage.
+- **Drawing items**: rules (straight horizontal or vertical lines, thin boxes), shapes (curves, diagonals, filled
+  paths), pictures. White boxes dropped.
+- **Row**: the glyphs on one baseline along their direction (origins within 0.5 pt), scripts attached. Rotated
+  glyphs are grouped along their own direction first.
+- **Chunk**: a run of a row's glyphs with no gap wider than the document's widest word space and no vertical rule
+  between them. InDesign writes a tab as a space followed by a jump, so a jump after a space also cuts a chunk; after
+  a label ("•", "I", "1.") any jump beyond a word space does, and the label, a `tab` run and the text become one
+  hanging paragraph. A line whose spaces are all alike is justified and keeps them up to 1 em.
+- **Spaces**: InDesign's fixed spaces narrower than a word space (sixth, thin, hair: "m s⁻¹" has a sixth space) are
+  kept as those characters; `sqa-font` has them at InDesign's widths.
+- **Hidden content**: glyphs the text layer drops (clipped away), drawings their clips hide and white text on white
+  paper are not content.
+- **Object**: the format's objects in the piece's frame, each with `from`, its box before re-setting. Coordinates are
+  rounded to 0.01 pt.
+
+## Stages
+
+### Spec (`spec.py`)
+
+- **Pieces**: multiple choice -> one piece (`stem`) from the question's segments. Written -> `stem` plus one piece
+  per part that prints text; a written question without parts -> one `stem` and `parts: []`.
+- **Marking pieces**: one per scheme row with regions, keyed by its part (which may be a parent: old Higher 2015 Q26's
+  row belongs to (b)(ii)); a question without parts takes its row from the scheme index (`q`).
+- **Frames**: x = 0 at the document's question-number edge (marking pieces: the table's left rule); `w` to the
+  column's right edge (or the table's right rule); y = 0 at the top of the first line's box as the layout model
+  computes it. A second region (a page break) is stacked under the first at the paragraph step, its offset kept in
+  `source` as `dy`.
+
+### Pages, names and profile (`page.py`, `names.py`, `profile.py`, `textprofile.py`)
+
+`page.py` reads each page once and caches it; a document's derived measures (profile, text profile, furniture) are
+kept on disk too, made again when the PDF, its words or the code they import change. The profile measures each
+document from all its pages, so no later stage carries a fixed size or gap: body face and size and the faces in the
+maths role; the line step (InDesign leads each line by 1.2 × the largest size on it: 13.2 pt for 11 pt lines, 14.4
+for lines holding a 12 pt variable; Word schemes step 12.7-12.9), hence `lf` and `ps`; word gap and widest word
+space; script size and offset; the symbol-to-body size ratio (Symbol × at 12 pt in 11 pt text); per page the
+column's text edges, its right edge, the marks column and the totals beside it; the decimal point it prints; whether
+its text is justified.
+
+### Furniture and slots (`furniture.py`, `slots.py`)
+
+- **Removed**: text repeated at the same place on many pages (headers, page numbers, "[Turn over", barcodes, "DO NOT
+  WRITE IN THIS MARGIN", "MARKS"), fixed phrases ("Space for working and answer", "(continued)", "[BLANK PAGE]",
+  "[END OF …]"), the blank answer space and question totals (the old papers' bold "(8)" right of the part marks; the
+  old schemes' total in the outer margin), each total checked to equal its parts' marks.
+- **`space`**: each part's blank answer space (pt); about 0 where the paper had none (the old papers were answered in
+  a separate booklet).
+- **Slots**: the question number (`num`), each printed part label (`label`), each part mark in the marks column
+  (`marks`), the option letters (`key`); in marking rows the number and labels in their cells and a `marks` slot fed
+  by the Max mark column (modern) or the inner margin (old and revised).
+
+### Lines, runs and maths (`lines.py`, `runs.py`, `maths.py`, `tex.py`)
+
+- **Rows and scripts**: a smaller glyph on another baseline whose box overlaps a base glyph's is its superscript or
+  subscript (a sign or bracket piece is never a base; a script is smaller than its base). Nuclear prescripts are
+  written `\prescript{208}{82}{\mathrm{Pb}}` (mathtools: the numbers flush right against the symbol, as printed).
+  MathType writes a line's scripts in one run, so glyphs are ordered by x, never merged by content order across a gap.
+- **What is maths**: real formulas only (a cluster of glyphs in maths fonts with what binds them: fraction bars,
+  roots, tall brackets, stacked indices, and the body-font digits and operators inside it) and variables. Text set as
+  text stays text, Symbol characters included; a Symbol glyph joins a formula only between maths glyphs or inside a
+  construct.
+- **MathType's glyphs**: two or more glyphs of a maths face together are a formula ("3.00 × 10⁸"); one alone (a
+  unit's Ω, a ½) is text. A formula never starts or ends inside a number, nor leaves a bracket it opened.
+- **Italic**: a run is maths when it is a single letter (with its scripts) inside upright text, or a formula; longer
+  italic words are emphasis (the old schemes' "0 marks", "deduct ½ mark").
+- **Sizes**: maths and symbol runs keep their printed size (inline variables are Times italic at 12 pt in 11 pt
+  text); the old schemes' scaled MathType working keeps its scale.
+- **LaTeX**: glyphs in x order with their script levels; fractions from the bars (numerator on the bar, denominator
+  under it; narrower bars first); roots from a bar with a stroke, or a "√" glyph over what follows; tall brackets as
+  `\left( … \right)`; Greek and symbols by their Unicode names; italic letters as variables, upright multi-letter runs
+  as `\mathrm{}`; a drawn inline arrow as `\rightarrow`; function names as `\sin` and the like.
+- **Drawn characters**: the strokes at a vinculum's left end are its √; a narrow curved shape beside a formula is a
+  bracket; a stroke along a rising diagonal is a slash; a short rule just above a letter is an overline (`\bar`). A
+  filled or curved path inside a formula's box is a character drawn as an outline, missing from the text layer: the
+  formula fails ("outline character") and goes to the maths fallback.
+- **MathType's extent**: MathType writes no space glyphs, so digits, operators and brackets set against a formula
+  with no space between are the formula's; text typed with spaces stays text. A bracket a formula cannot close is the
+  text's.
+- **Runs**: style from the flags, underline from a rule under the text, scripts from the row model, size where it
+  differs from the body, colour where not black, letter spacing (`ls`) where a line was printed condensed or spread,
+  the decimal point as printed (a raised full stop between digits becomes "·"), bullets told from decimal points by
+  position.
+
+### Tables (`tables.py`)
+
+Long horizontal and vertical rules forming a grid become a `table` when text sits in its cells, or when it is an
+answer table to complete (text in its header row or first column, other cells empty). A grid under a curve, or with
+text only outside it, is a graph's and stays in its figure; a dashed line is no table rule. Rules that meet or
+continue each other form a grid; a grid needs two filled cells and rules that end at its frame. `cols` and `rows`
+come from the rule positions, cells span where an inner rule is missing, `rules` lists exactly the segments drawn.
+A table's rules are claimed before formulas are looked for, so a ruled grid of values never becomes a fraction. The
+rule finder buckets rules on a 6 pt grid and ignores rules under 2 pt, so heavy pages stay near linear.
+
+### Options (`options.py`)
+
+In a multiple-choice piece the option letters (the course's: A-E in Higher Physics) split the options area: each
+option becomes a `group` (`role: option`, its `key`, a `key` slot where the letter was, its content); a "which row"
+table gets `rowkeys`. The letters are single capitals set in one column or two (an ammeter's A is not one); an object
+belongs to the nearest row of letters above it, then the nearest letter to its left.
+
+### Figures (`figures.py`)
+
+Body text is found first: a section of two lines or more, or a wide one (120 pt) starting at such a section's edge or
+the region's left text edge. The remaining rules, shapes and pictures cluster by proximity (gaps under about 8 pt),
+excluding what tables, formulas, outline characters and underlines claimed. Each cluster's band runs up and down to
+the nearest body text, and all text in the band that is not body text is the figure's: labels, values, tick numbers,
+rotated axis titles, legends, "not to scale", white labels on pictures. A text that reads as a sentence is body text.
+The figure becomes a `group` (`role: figure`) of an `img` (its drawing file's box) and its text objects. A label far
+from its drawings (beyond 40 pt) is flagged for review.
+
+### Text sections (`sections.py`)
+
+The body lines left form text sections: a line joins the paragraph above when it shares its left edge (or a hanging
+indent), sits at the predicted step below and has nothing beside it; the paragraph step starts a new paragraph; any
+other gap, an object in between or a line split by a wide gap ends the section. A break is soft when the next line's
+first word would not have fitted before the column edge, hard when it would, hard when unsure. A paragraph whose
+lines end at the column edge is justified (`j`), as is one whose last line was squeezed to the edge; one whose last
+line is stretched to the edge carries on elsewhere (`ja`); a line centred in the column is `c`. Each section's `w`
+reaches the column edge or whatever sits beside it.
+
+### The layout model (`layout.py`, and `site/js/core/layout.js`)
+
+One model in two languages, so the converter predicts exactly what the site draws: a line's width is its characters'
+advances at their sizes plus kerning pairs within a run (the browser shapes each span on its own), formulas at their
+typeset width, word spaces as the font's; the step to a line is `lf` × the largest size on it, more where a formula is
+taller, plus `ps` at a paragraph's start; the first baseline at the frame's top + half-leading + ascent; a justified
+line's word spacing whatever fits it to `w`. Shared fixtures (`tools/tests/layout_fixtures.json`) run in pytest and in
+Node (`npm run test:layout`), so the two cannot drift.
+
+### Re-setting (`reset.py`)
+
+For documents not set in the house font (the Imprint papers; Trebuchet MS papers and the Word schemes in Trebuchet
+MS or Times): checked first under their own profile, then re-set deterministically:
+
+1. text in `sqa-font` at 11 pt (other sizes scaled with it); figure labels at the size that keeps their printed width,
+   anchored on the side they line up with;
+2. each paragraph keeps its printed breaks; a line that no longer fits its room (to the nearest object right of it,
+   or its cell's or frame's edge, never less than its printed width) is re-broken until the breaks meet the printed
+   ones again; justified paragraphs become ragged right (re-set lines come out about 9% shorter; the user's choice);
+   a one-line text of three words or fewer is a label, set smaller to its room rather than wrapped;
+3. the Imprint papers take the modern spacing (`lf`, `ps`, scripts) from the newest paper in the house font;
+4. compaction: each object keeps its printed gap to the nearest object above it that overlaps it horizontally, so
+   everything below shortened text moves up and nothing moves into a figure beside it; slots move with their line;
+   table rows shrink with their text;
+5. the Imprint papers move onto the modern grid: text after a number at 25 pt, after a part label 50, a sub-part label
+   79, a sub-sub-part label 101 (the modern papers' indents), each question's own columns shifted to them.
+
+Formulas are measured as the site draws them (typeset before re-setting); what a text printed is still measured with
+its printed widths. Invariants check the result (the `reset` stage); where they fail, the printed spacing stays and
+the piece is flagged.
+
+### Marking rows (`scheme.py`)
+
+Every marking piece becomes a row with its layout as printed: the body is everything right of the table's label
+columns at its printed place, crossing columns where the paper does; labels are taken out wherever printed. The
+columns get roles from what their cells hold (labels; the first column with a marks slot: Max mark; a second: the old
+outer margin's total, left out with its number; the first text column: Expected response; the next: Additional
+guidance). The response column's empty left margin (old schemes printed their labels inside it) is taken off, down to
+the modern 6 pt. A figure drawn only from straight rules is the table's own rules, dropped. Nothing is re-arranged to
+fit the modern widths: an attempt to split rows into the modern columns broke everything that spans columns.
+
+### Assembly (`assemble.py`)
+
+The question file: `format`, `course`, `id`, `origin`, `source`, `type`, `answer`, `marks`, `meta` and `parts` from
+the classification (givens as runs, the decimal point made the paper's), `style` from the profile, `pieces` and `ms`.
+Object ids are `o1`, `o2`… in reading order (pieces in order, then top to bottom, left to right, groups before their
+children).
+
+### Drawing files (`drawings.py`)
+
+A figure's `img` names its file (`fig-<n>`), made from the PDF whenever needed: the page copied into a scratch
+document; one whole-page redaction removing text only (drawings and pictures kept exactly); line art outside the
+figure's box removed, and pictures wholly outside it; other objects' line art crossing the box removed (an underline,
+a formula's bar); the cropbox set to the box; SVG written. A figure of more than 5,000 drawings is a PNG instead (2023
+P2 Q9's vending machine is 74,000 stroked dots). Checked: the drawings inside the box are the same before and after,
+none of the figure's own went with another object's lines ("lost"), none of the others is left in it ("kept"), no
+text remains. A file and its check are kept on disk by everything they are made from; the text-free page is made
+once per page.
+
+## Checks (`checks.py`)
+
+Each stage writes its report per question (`courses/<course>/review/<id>.<stage>.json`):
+
+- **Coverage**: every glyph, drawing item and picture of the question's regions is accounted for exactly once (an
+  object, a slot, or removed furniture); anything missing, doubled or unnamed is listed.
+- **Layout** (before re-setting, under the document's own profile): the layout model's line starts, baselines and
+  widths against the original glyphs; beyond 0.5 pt flagged. Documents in the house font are measured with
+  `sqa-font`; the others word by word with their own advances.
+- **Maths**: every `tex` run compiles, and its glyphs match the original formula's: the same characters in the same
+  order in each place (base, script, numerator, denominator, radicand), each at the original's height within its
+  place (0.4 em).
+- **Re-setting**: every object keeps its characters; no objects overlap that did not (by their boxes, and each text's
+  words against the others' words, slots and the figures' lines); re-broken paragraphs and labels set smaller are
+  listed.
+- **Structure**: options (one for each of the course's letters, the answer among them), tables (each cell's content
+  inside its cell), slots (a number, a label for every printed part label, marks for every leaf part matching the
+  classification, totals equal to their parts'), parts (a piece for every part with text, a marking row for every leaf
+  or an ancestor), the figures' drawing-file checks.
+
+## The comparison (`compare.py`)
+
+What clears items without anyone looking, for documents in the house font:
+
+- **Renders**: `tools/devsite/pieces.html` (through `tools/serve.py`) draws each piece with the rendering core, slots
+  filled with the printed numbers, labels and marks; Playwright's Chromium (hinting off: `sqa-font` is unhinted)
+  screenshots each at 3 px per pt. The original: the piece's regions rendered by PyMuPDF at the same scale, furniture
+  and answer space painted white, its line art left out of the words' ink.
+- **Baselines**: browsers round a font's ascent and descent and snap the baseline, so `piece.js` measures each face
+  and size's baseline once and places every run where the layout model puts it.
+- **Words**: compared word by word at the positions the layout model predicts, each on its own ink; a word ends at a
+  space, a formula, a tab, or where a script starts or ends. Ink matches within 2 px; a word is aligned up to 2 px down
+  and 6 px across; a short word ("." ",") needs 75% of its ink to match rather than 93%. A word may drift by the
+  width differences of the formulas before it on its line (MathJax's against the printed: median +0.22 pt); baselines
+  and breaks must be exact.
+- **Formulas**: compared by their marks (connected components, within one) as a backstop to the maths check.
+- **Figures**: cleared when their drawing files passed their check, no label is far off, and their ink matches the
+  original's.
+- **Re-set documents** cannot be compared with their originals: their invariants check them, and a person looks.
+- A report keeps the digest of the paper side it compared (`export.paper_digest`) and the stamp of the comparison's
+  own code and the rendering core (`compare.checker`); a run compares only questions whose paper side or that stamp
+  changed (`--force`: all). The review page takes a report's verdict only while both match. So editing
+  `compare.py`, `converter/layout.py`, `tools/shoot.mjs`, `tools/devsite/pieces.html` or the rendering core's
+  `fontmetrics.js`, `layout.js`, `maths.js` or `piece.js` means `--stage compare --all` again.
+
+## Review (`tools/devsite/review.html`)
+
+One page for a course's questions before they go on the site (`tools/serve.py`, then
+`http://127.0.0.1:8770/tools/devsite/review.html`, `?course=<course>`). Each question has three sides:
+
+- **Paper** and **Scheme**: the original (the server's render of the question's regions, framed as the converted
+  question is) beside the converted question drawn by the rendering core. Every reason a check left is marked where
+  it is drawn (hover says what was found): what the comparison did not clear, a line measured off, a failing formula,
+  an object a check names, a re-broken paragraph, a figure with labels far off. A paper side in the house font that the
+  comparison cleared whole needs no look; a re-set side is always looked at.
+- **Labels**: the question's metadata beside its original: unit, on the course or not, and for each marked part its
+  topic and skills, kind, relationships, routine or not and challenging or not with the model's reasons and doubts
+  and the course reports' results, and what it uses.
+
+Each side takes OK or Wrong with a note (`review.json`, "question": `<id>:paper|ms|labels`). Filters: series,
+re-set, verdict, a check failing, the labels' doubts. A wrong side is fixed by a general rule where one can be found;
+wrong labels are fixed in the classification file (`docs/classification.md`).
+
+## The development export (`export.py`)
+
+`--stage all` (or `questions`) writes each question's file and drawing files under `courses/<course>/review/site/q/`,
+all formulas typeset in one MathJax batch into each file's `maths`, and the list the review page shows
+(`review/site/questions.json`). The working keys (`_…`) a later tool reads stay in it (`export.READ`); the site's
+export leaves them all out.
+
+## MathJax (`tools/mathcheck.mjs`, `converter/mathjax.py`)
+
+MathJax 4.1.3 with `@mathjax/mathjax-termes-font` 4.1.3 (pinned), SVG output, inline maths never split across lines,
+run in batches (JSON in, JSON out; one process for a run). Each result: whether it compiled, the SVG, width, height
+and depth in pt, and the glyphs with their places for the maths check. Results are kept on disk at size 1 and scaled
+exactly as `mathcheck.mjs` scales them; the cache empties itself when `mathcheck.mjs`, the tuning files or MathJax
+change.
+
+**Looking like MathType.** The papers set variables and upright letters in Times New Roman (Termes is its clone),
+numbers in Trebuchet MS and = + − × ⋅ ± ( ) [ ] in Symbol, with scripts at 58-67% (TeX: 71%), tighter spaces round
+relations and operators and no null delimiter space beside a fraction. So:
+
+- `tools/mathjax_glyphs.py` writes `shared/mathjax/glyphs.json`: the digits from `sqa-font`, the operators and
+  brackets from the installed Symbol, in MathJax's font format; tall brackets are built from Symbol's pieces.
+- `tools/fit_mathjax.py` fits `shared/mathjax/style.json` (script size, operator spaces, font parameters) to the
+  printed glyph positions by coordinate search; MathType sets numbers at 11 pt in 12 pt maths (`number`: 0.9167).
+- A formula whose printed scripts differ from the fitted share carries its own (`ss`).
+
+The tuning serves every course; it was fitted on Higher Physics' MathType formulas.
+
+## Maths fallback (`maths_model.py`; paid: only with the maintainer's go-ahead)
+
+Formulas failing the maths check go, one image each, to a model (image -> LaTeX); an answer is kept only if it passes
+the same check. Answers are stored in `courses/<course>/maths_model.json` (kept: paid for) and reused; what neither
+the rules nor the model read is written by hand in `courses/<course>/maths_hand.json` (LaTeX, or "not a formula"),
+which wins. Stored answers are keyed by the formula's page and box and go with the formula whose box overlaps theirs
+by half or more. Higher Physics: 17 formulas sent, 13 answers kept, 2 read by hand, 5 clusters not formulas; all
+4,518 formulas pass.
+
+## Running
+
+- `convert.py --stage all` runs every stage on each question in turn, each question built once and each document
+  loaded once, then one MathJax batch and the question list. A stage list (`layout,maths`) runs just those.
+- `--sample` (every tenth question), `--testset` (`courses/<course>/testset.json`: every hard case), `--all`,
+  `--failed` (the questions whose last report for that stage failed), or ids.
+- Kept on disk (`courses/<course>/cache/convert/`), each stamped by what makes it so nothing kept is stale: a
+  document's pages, its measures, MathJax's results, figure files and their checks, the distinct questions, the names
+  table.
+- **Time limit**: each question has `--limit` seconds (60); past it the run fails, naming the question.
+- Measured on Higher Physics: every stage of all 724 questions in about 4 minutes from cold caches and under 2 warm;
+  the sample in under a minute; the comparison about 2 s a question.
+- Progress goes to stderr and `courses/<course>/review/progress.txt` (`watch -n 5 cat …`).
+
+## Checking a change
+
+- `python tools/regress.py save NAME --sample` before, the change, `python tools/convert.py --sample --stage all`,
+  then `python tools/regress.py diff NAME --sample`: stage reports, exported files and figure digests compared. A
+  refactor must come out identical; a fix that changes output goes in a commit of its own, its differences read one
+  by one, each an improvement; then a full run (`--all`, in the background, with a timeout), the full diff, and the
+  snapshot saved again.
+- `--stage compare` after anything that changes what the paper sides draw.
+- `pytest tools/tests` and `npm run test:layout` (seconds).
+- Every run has a timeout; a question that runs far past the others is a bug to find.
+
+## Tests
+
+- **Units** (`.venv/bin/python -m pytest tools/tests`; `--slow` adds the whole test set): rows and scripts, chunking
+  and tab jumps, the italic rule, soft and hard breaks, the layout model, LaTeX from synthetic glyphs and rules,
+  outline characters, table grids, option splitting, totals, scheme rows, the review list's marks.
+- **Layout fixtures** shared with Node (`npm run test:layout`).
+- **Determinism**: the code sorts wherever order matters; pymupdf, fonttools, MathJax and Playwright's Chromium are
+  pinned.
+
+## What is kept with the code
+
+The site's dataset (`site/data/`), the maintainer's verdicts (`courses/<course>/review.json`), the hand-named glyphs
+(`glyph_names.json`), the maths answers (`maths_model.json`, `maths_hand.json`) and the classification. Made again and
+not kept: the page cache, the names table, the stores, reports, the development export and comparison renders
+(`courses/*/cache/`, `courses/*/review/`).
+
+## Facts about the papers
+
+Learnt the hard way, and still true of SQA PDFs.
+
+**Reading glyphs**
+- `page.get_texttrace()` gives every glyph with origin, box, font, size and content-stream order. Skip invisible
+  text (`type == 3`, opacity 0).
+- Symbol-font text arrives either as Unicode or as private-use codes F020-F0FF in the Adobe Symbol encoding; tall
+  bracket pieces ⎛⎜⎝⎞⎟⎠ come as F8EB-F8FE (`symbols.py`).
+- Ligatures arrive as one glyph with zero-width followers.
+- The papers use ·, ∙, ⋅, • and ● for decimal points and bullets alike: a dot between two digits is a decimal point,
+  one starting a line or item with a space after it a bullet. Old papers print the decimal point as a raised full stop
+  that is its own chunk between two digits.
+
+**Fonts and documents**
+- Body face per document: Trebuchet 2010 (question papers from 2016), Trebuchet MS (2015 and the Word schemes),
+  Imprint (old and revised papers), Times New Roman (old schemes). Measure it (the most used family). Times is the
+  maths face everywhere; where it is also the body face, only its italics and the maths faces are maths.
+- Word gaps differ per document (some PDFs have no space glyphs at all): measure the word gap and widest word space.
+
+**What is not content**
+- Page furniture (text repeated at the same place on many pages), fixed phrases, the marks column (lone numbers at a
+  common right edge; some papers set marks ragged within about an em), question numbers and part labels (the index
+  has their boxes; some old schemes print the number without its full stop).
+
+**Lines, scripts and maths**
+- Glyphs on one baseline share their origin y to float precision; a script or numerator is shifted by at least a
+  tenth of the size.
+- Fraction bars, root vinculums, overlines and underlines are drawn rules: split a merged line's glyphs by which side
+  of a bar their baseline is; build inner fractions (narrower bars) first. An overline over a letter (a mean) sits
+  where a fraction bar would.
+- Some characters in MathType formulas are drawn as filled outlines, not text (the ρ of L = ½ρv²AC_L).
+- Tall brackets come as stacked pieces at one x: one bracket.
+
+**Drawings and tables**
+- Labels sit up to about 30 pt outside their drawing, so a drawing's outline alone does not find them; "not to scale"
+  is always its figure's.
+- Braces beside the schemes' working are sometimes filled outlines. Arrows inside text ("Pu → U") are a short shaft
+  with a head.
+- A "which row" table has its letters in a first column under an open top-left corner.
+- Marking schemes' columns are cut by vertical rules running the row's full height; the old schemes have answer,
+  notes, inner and outer margins, marks inside the answer column.
+
+**Models**
+- Models were unreliable at reconstructing a whole question's structure; they are useful for small, image-grounded
+  tasks with a check (one formula's image -> LaTeX).
