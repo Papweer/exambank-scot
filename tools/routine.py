@@ -32,18 +32,15 @@ DATA = os.path.join(SITE_DIR, "data", COURSE)
 API = "https://api.anthropic.com/v1/messages"
 
 # What the course reports (Qualifications Scotland) say a part was meant to be: a check on the answers, never shown to
-# the model. Non-routine: "intended to be demanding", "intended to be a grade A mark", "the unfamiliar relationship",
-# the open-ended questions; routine: the C-grade boundary adjusted for it.
+# the model. Non-routine: "intended to be demanding", "intended to be a grade A mark", the open-ended questions;
+# routine: the C-grade boundary adjusted for it. (Their "unfamiliar relationship" questions are not here: one used by
+# straight substitution is routine.) Some of the demanding ones ask for a learnt answer, which stays routine.
 STATED = {
-    "modern_2015_p1_q20:q": False,       # 2015: "using an unfamiliar equation"
-    "modern_2019_p1_q7:q": False,        # 2019: "given the unfamiliar relationship"
     "modern_2019_p2_q4:d": False,        # 2019: "intended to be a demanding question"
     "modern_2022_p1_q5:q": False,        # 2022: "intended to be a grade A mark"
     "modern_2022_p1_q16:q": False,
     "modern_2022_p1_q22:q": False,
-    "modern_2022_p1_q25:q": False,       # 2022: "the unfamiliar relationship"
     "modern_2022_p2_q7:c": False,        # 2022: "intended to be a grade A question"
-    "modern_2023_p1_q25:q": False,       # 2023: "the unfamiliar relationship"
     "modern_2024_p2_q1:a.iii": False,    # 2024: "intended to be demanding"
     "modern_2024_p2_q3:q": False,        # 2024: the open-ended questions "are intended to be demanding"
     "modern_2024_p2_q7:q": False,
@@ -71,7 +68,7 @@ def definition():
 def system():
     return f"""You label the parts of SQA Higher Physics exam questions (now set by Qualifications Scotland) as routine or \
 non-routine, for a question bank that teachers use to build papers and pupils use to practise. Teachers use the \
-label to balance a paper as the SQA balances its own (about 30% of the marks non-routine), and pupils to choose \
+label to balance a paper's routine and non-routine marks, and pupils to choose \
 between practising the standard tasks and the grade A ones, so each label must say what a part demands of a \
 candidate, as an experienced Higher Physics teacher and marker who knows the course and its past papers would \
 judge it.

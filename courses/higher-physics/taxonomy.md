@@ -67,10 +67,11 @@ Recorded for the whole question (dominant kind by marks) and for every sub-part 
 
 ## Routine or non-routine (`routine`) — for every marked part
 The level of demand of the task a part sets, as the SQA designs its papers: a routine part is one a candidate working
-at grade C is expected to manage; a non-routine part asks for what marks out a grade A candidate. About 30% of a
-paper's marks are non-routine (the SQA's grade A marks, "the level of demand of a question rather than the difficulty
-candidates may have"). Judge the demand of the task, not how many candidates get it right: a routine part can be one
-many get wrong (a definition, a sign convention, a unit), and a non-routine part can be short and worth one mark.
+at grade C is expected to manage; a non-routine part asks for what marks out a grade A candidate. Non-routine parts
+come to roughly a fifth of a paper's marks: the SQA's grade A marks are about 30% ("the level of demand of a question
+rather than the difficulty candidates may have"), but those that ask for a demanding answer candidates learn stay
+routine here. Judge the demand of the task, not how many candidates get it right: a routine part can be one many get
+wrong (a definition, a sign convention, a unit), and a non-routine part can be short and worth one mark.
 
 Routine (`true`): the standard method, applied as the course practises it, with the question leading the candidate
 to it.
@@ -93,6 +94,8 @@ to it.
   data.
 - The effect of a change, with its justification, when that answer is itself learnt (a larger grating spacing gives
   smaller angles; a larger internal resistance gives more lost volts).
+- A relationship given in the question (one not on the relationships sheet) used by straight substitution and
+  rearrangement: every paper sets one.
 - A multiple-choice question asking for any of these.
 
 Non-routine (`false`): the part asks for more than the standard method applied as practised.
@@ -105,9 +108,9 @@ Non-routine (`false`): the part asks for more than the standard method applied a
 - A justification or explanation the candidate must build from more than one idea rather than recall: the effect of a
   change when it is not a learnt answer, how an observation supports a model when the link takes more than one step,
   why a result comes out as it does.
-- An unfamiliar situation, apparatus, model, analogy or relationship (one given in the question that is not on the
-  relationships sheet), where the candidate must decide which physics applies, or a familiar relationship used in an
-  unfamiliar way.
+- An unfamiliar situation, apparatus, model or analogy, where the candidate must decide which physics applies; a
+  familiar relationship used in an unfamiliar way; a relationship given in the question that the candidate must work
+  out how to use (which quantity is which, a step before or after it).
 - Evaluating a claim, a conclusion or an experimental design; suggesting an improvement, an alteration or a further
   investigation for an experiment the course does not teach; interpreting unfamiliar data.
 - A multiple-choice question that needs any of these: options or statements that only a candidate who sees the
