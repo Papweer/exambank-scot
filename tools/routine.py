@@ -306,7 +306,7 @@ def collect(batch_id, wait=3600):
             sys.exit(f"still {b['processing_status']} ({b['request_counts']}): python tools/routine.py collect {batch_id}")
         time.sleep(30)
     index = {e["id"]: e for e in json.load(open(os.path.join(DATA, "index.json")))}
-    usage, problems, got = {}, [], {}
+    usage, problems, got, again = {}, [], {}, []
     for line in _http(b["results_url"], raw=True).decode().splitlines():
         r = json.loads(line)
         qid, res = r["custom_id"], r["result"]
@@ -325,6 +325,7 @@ def collect(batch_id, wait=3600):
         want = [l for l, _ in units(index[qid])]
         if set(answers) != set(want):
             problems.append(f"{qid}: labels {sorted(answers)} for {want}")
+            again.append(qid)
         for l in want:
             if l in answers:
                 a = answers[l]
@@ -337,6 +338,8 @@ def collect(batch_id, wait=3600):
     print(f"{len(got)} parts answered; usage {usage} (~${cost(usage):.2f} at batch prices)")
     for p in problems:
         print("  " + p)
+    if again:                                             # (a paid rerun: only with the maintainer's go-ahead)
+        print(f"answered in part, to ask again: python tools/routine.py run --force {' '.join(sorted(again))}")
 
 
 def cost(usage):
