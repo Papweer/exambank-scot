@@ -90,8 +90,7 @@ body.ed-dragging .ed-tag { display: none; }
 .ed-tbbar.on { background: var(--accent) padding-box; color: var(--on-accent); }
 .ed-tbbar::before { content: ""; position: absolute; }              /* (a larger target, away from the table) */
 .ed-tbbar.col::before { left: 0; right: 0; top: -6px; bottom: 0; } .ed-tbbar.row::before { top: 0; bottom: 0; left: -6px; right: 0; }
-.ed-tbmore { position: relative; display: grid; place-items: center; width: 18px; height: 18px; padding: 0; border: 0; border-radius: 3px; background: transparent; color: inherit; cursor: pointer; }
-.ed-tbmore:hover { background: color-mix(in srgb, var(--on-accent) 25%, transparent); }
+.ed-tbmore { position: relative; display: grid; place-items: center; width: 18px; height: 18px; pointer-events: none; }
 .ed-tbmore .icon { width: 14px; height: 14px; }
 .ed-tbcorner { position: absolute; width: 20px; height: 20px; box-sizing: border-box; pointer-events: auto; touch-action: none; cursor: move; border-radius: 4px;
                background: radial-gradient(circle, var(--subtext0) 1.2px, transparent 1.6px) 0 0 / 6px 6px var(--surface1); background-position: 1px 1px; }
@@ -99,7 +98,6 @@ body.ed-dragging .ed-tag { display: none; }
 @media (pointer: coarse) {
   .ed-tbl { --hit: 12px; }
   .ed-tbbar.col::before { top: -12px; } .ed-tbbar.row::before { left: -12px; }
-  .ed-tbmore { width: 20px; height: 20px; }
 }
 
 /* ---------- floating bars, the menu ---------- */
@@ -229,7 +227,7 @@ body.ed-dragging .ed-tag { display: none; }
 .ed-pickstrip > span { flex: 1; min-width: 0; }
 .ed-pickstrip .btn.primary { background: var(--on-accent); border-color: var(--on-accent); color: var(--accent); }
 .ed-severalbtn[aria-pressed="true"] { background: var(--accent) !important; color: var(--on-accent) !important; }
-/* adding (round 6's concepts): the thing armed, the strip, a ghost where it would go, the "into" choice, a dragged chip */
+/* adding: the thing waiting for a click (its button, the strip) and the place it would go, a line */
 .ed-addgroup .btn[aria-pressed="true"] { background: var(--accent) !important; color: var(--on-accent) !important; }
 .ed-armstrip { position: sticky; top: calc(var(--sticky-top) + var(--ea-bar-h, 96px) + 8px); z-index: 25; display: flex; align-items: center; gap: 10px;
                margin-bottom: 10px; padding: 7px 8px 7px 12px; border-radius: var(--r-panel); background: var(--accent); color: var(--on-accent); box-shadow: var(--shadow-pop); }
@@ -237,16 +235,9 @@ body.ed-dragging .ed-tag { display: none; }
 .ed-armstrip > span { flex: 1; min-width: 0; }
 .ed-armstrip .btn { background: var(--on-accent); border-color: var(--on-accent); color: var(--accent); }
 body.ed-arming .ed-sheet { cursor: crosshair; }
-.ed-addghost { position: absolute; border: 1.5px dashed var(--accent); border-radius: 3px; background: color-mix(in srgb, var(--accent) 8%, transparent); pointer-events: none; }
-.ed-addghost span { position: absolute; left: -1.5px; bottom: calc(100% + 4px); padding: 0 6px; border-radius: 5px; background: var(--accent); color: var(--on-accent);
-                    font: 600 11px/17px var(--font); white-space: nowrap; }
-.ed-addedge { position: absolute; left: -1.5px; top: -12px; border-left: 1px dashed var(--ed-guide); }
-.ed-addinto { display: inline-flex; align-items: center; gap: 2px; margin-right: 4px; }
-.ed-addinto .field.select { height: var(--ctl-sm); max-width: 170px; }
-.ed-add-drag [data-ed="add"] { touch-action: none; cursor: grab; }
-.ed-addchip { position: fixed; z-index: 80; display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: var(--r-btn); background: var(--accent);
-              color: var(--on-accent); font: 600 12px/18px var(--font); pointer-events: none; box-shadow: var(--shadow-pop); --icon: 14px; }
-body.ed-adddragging, body.ed-adddragging * { cursor: grabbing !important; }
+.ed-addghost { position: absolute; height: 0; margin-top: -1px; border-top: 2px solid var(--accent); pointer-events: none; }
+.ed-addghost::before, .ed-addghost::after { content: ""; position: absolute; top: -5px; height: 8px; border-left: 2px solid var(--accent); }
+.ed-addghost::before { left: 0; } .ed-addghost::after { right: 0; }
 @container app (max-width: 999px) {
   .ea-body { grid-template-columns: minmax(0, 1fr); }
   .ea-propsbtn { display: inline-flex !important; }

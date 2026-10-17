@@ -1,6 +1,7 @@
 // The question editor in the website (site/build/, made by `.venv/bin/python site/build.py`), walked in a headless
 // browser: picking (a click, a click again, Shift, a rectangle, Pick several), moving with snapping, resizing,
-// grouping, the menu, touch; typing (the typing aids, the compact bar) and formulas (MathLive, MathJax); tables and
+// grouping, the menu, touch; adding (where a click puts it); typing (the typing aids, the compact bar) and formulas
+// (MathLive, MathJax); tables and
 // options; the question's details and its parts; saving (a copy, a draft over a reload, versions, Cancel), My
 // questions, a new question, the bank's question changed, Browse's filter for your own, the builder taking your copy.
 //   npm run test:editor               (Firefox; BROWSER=chromium for Chromium; ONLY=tables,details for some)
@@ -40,6 +41,13 @@ const open = async (page, id) => { await page.evaluate(id => editQuestion(id), i
 const where = (page, id, fx = 0.5, fy = 0.5) => page.evaluate(([id, fx, fy]) => {
   for (const sf of ED.surfaces) { const b = edBoxes(sf).find(x => x.id === id); if (b) { const r = sf.el.getBoundingClientRect(); return { x: r.left + b.x + b.w * fx, y: r.top + b.y + b.h * fy }; } }
   return null; }, [id, fx, fy]);
+// the point on screen of a place in a piece (x and y: pt in its frame), scrolled to the middle first
+const inFrame = (page, fk, x, y) => page.evaluate(([fk, x, y]) => {
+  const sf = edSurfaceOf({ fk }), fr = sf?.frames.find(f => f.fk === fk);
+  if (!fr) return null;
+  const at = () => { const b = fr.el.getBoundingClientRect(); return { x: b.left + x * sf.s, y: b.top + y * sf.s }; };
+  window.scrollBy({ top: at().y - innerHeight / 2, behavior: "instant" });
+  return at(); }, [fk, x, y]);
 const picked = page => page.evaluate(() => ED.sels.map(r => r.id).join(","));
 const status = page => page.textContent(".ed-status");
 const mine = page => page.evaluate(() => C.mine.length);
@@ -164,6 +172,88 @@ async function touch() {
   await phone.ctx.close();
 }
 
+async function adding() {
+  const { ctx, page } = await fresh();
+  await open(page, "modern_2026_p2_q6");
+  const ys = fk => page.evaluate(fk => Object.fromEntries(edObjects(fk).map(o => [o.id, o.y])), fk);
+  const made = () => page.evaluate(() => { const r = ED.sels[0], o = r && edObj(r); return o && { fk: r.fk, id: r.id, t: o.t, x: o.x, y: o.y, w: o.w, idx: edObjects(r.fk).indexOf(o) }; });
+  const lineOf = fk => page.evaluate(fk => { const st = edStyle(fk); return st.size * (st.lf || 1.2); }, fk);
+  const moved = (was, now, ids) => ids.map(id => Math.round((now[id] - was[id]) * 10) / 10);
+  // between two rows: after the first, at the text edge; what comes after moves down, its gap kept
+  await page.click('[data-ed="add"][data-v="text"]');
+  check(await page.isVisible(".ed-armstrip") && await page.getAttribute('[data-ed="add"][data-v="text"]', "aria-pressed") === "true", "adding: Add › Text waits for a click, the strip says so");
+  let was = await ys("q:b");
+  const at21 = await page.evaluate(() => edObjects("q:b").findIndex(o => o.id === "o21"));
+  const edge = await page.evaluate(() => edTextEdge("q:b"));
+  let p = await inFrame(page, "q:b", 200, 50);
+  await page.mouse.move(p.x, p.y); await page.mouse.move(p.x + 2, p.y);
+  const ghost = await page.$(".ed-addghost") && await page.textContent("[data-ed-armtext]");
+  check(/^Text after “….*is shown\.”/.test(ghost || ""), "adding: over the page, a line shows the place, the strip names it", ghost);
+  await page.mouse.click(p.x + 2, p.y);
+  await pause(200);
+  let m = await made(), now = await ys("q:b"), h = await lineOf("q:b");
+  const d = moved(was, now, ["o19", "o20", "o21", "o29", "o30"]);
+  check(m?.fk === "q:b" && m.t === "text" && m.x === edge && Math.abs(m.y - 53) < 0.6 && m.idx === at21, "adding: a click between two rows puts it after the first, at the text edge", JSON.stringify(m));
+  check(d[0] === 0 && d[1] === 0 && Math.abs(d[2] - (h + 8)) < 0.6 && d[2] === d[3] && d[3] === d[4], "adding: what comes after moves down to make room", d.join());
+  await page.keyboard.type("Placed text.");
+  await page.keyboard.press("Escape"); await page.keyboard.press("Escape");
+  check((await page.evaluate(id => edSnippet(edObj({ fk: "q:b", id })), m.id)) === "Placed text.", "adding: the new text typed in at once");
+  // before a part's first row: its label stays; a table, undone in one step
+  await page.click('[data-ed="add"][data-v="table"]');
+  was = await ys("q:c");
+  p = await inFrame(page, "q:c", 200, 2);
+  await page.mouse.click(p.x, p.y);
+  await pause(200);
+  m = await made(); now = await ys("q:c");
+  const d2 = moved(was, now, ["o31", "o32", "o33", "o40"]);
+  check(m?.t === "table" && m.y === 0 && m.x === 50.28 && d2[0] === 0 && d2[1] === 74 && d2[2] === 74 && d2[3] === 74, "adding: before the first row, the part's label stays, the rest moves", `${JSON.stringify(m)} ${d2}`);
+  await page.keyboard.press("Escape");
+  await page.keyboard.press("Control+z");
+  now = await ys("q:c");
+  check(!now[m.id] && moved(was, now, ["o32", "o33"]).every(v => v === 0), "adding: one undo takes it away, the rest back");
+  // a marking row: the column clicked, at its text edge there; the other columns stay
+  await page.click('[data-ed="add"][data-v="text"]');
+  was = await ys("ms:c");
+  p = await inFrame(page, "ms:c", 300, 32);
+  await page.mouse.click(p.x, p.y);
+  await pause(200);
+  m = await made(); now = await ys("ms:c");
+  const d3 = moved(was, now, ["o95", "o96", "o97", "o98", "o99", "o105"]);
+  check(m?.fk === "ms:c" && m.x === 236.69 && m.w < 190 && Math.abs(m.y - 34) < 0.6 && d3.slice(0, 4).every(v => v === 0) && d3[4] > 10 && d3[4] === d3[5], "adding: in a marking row, into the column clicked, as wide as it", `${JSON.stringify(m)} ${d3}`);
+  await page.keyboard.press("Escape"); await page.keyboard.press("Escape");
+  // below everything: after the last row, nothing moves
+  await page.click('[data-ed="add"][data-v="text"]');
+  was = await ys("q:d");
+  const end = await page.evaluate(() => edHolder("q:d").h - 2);
+  p = await inFrame(page, "q:d", 200, end);
+  await page.mouse.click(p.x, p.y);
+  await pause(200);
+  m = await made(); now = await ys("q:d");
+  check(m?.fk === "q:d" && Math.abs(m.y - 20.9) < 0.6 && moved(was, now, ["o41", "o42", "o43"]).every(v => v === 0), "adding: below everything, after the last row, nothing moved", JSON.stringify(m));
+  await page.keyboard.press("Escape"); await page.keyboard.press("Escape");
+  // Esc lets go of it; its button again too
+  await page.click('[data-ed="add"][data-v="picture"]');
+  await page.keyboard.press("Escape");
+  await page.click('[data-ed="add"][data-v="maths"]'); await page.click('[data-ed="add"][data-v="maths"]');
+  check(await page.evaluate(() => ED.arming === null) && !(await page.isVisible(".ed-armstrip")), "adding: Esc lets go of it, its button again too");
+  await ctx.close();
+  // touch: a tap between two options puts it there
+  const t = await fresh({ touch: true, viewport: { width: 820, height: 1180 } });
+  await open(t.page, "modern_2026_p1_q1");
+  await t.page.tap('[data-ed="add"][data-v="text"]');
+  const ys2 = () => t.page.evaluate(() => Object.fromEntries(edObjects("q:stem").map(o => [o.id, o.y])));
+  was = await ys2();
+  const at9 = await t.page.evaluate(() => edObjects("q:stem").findIndex(o => o.id === "o9"));
+  p = await inFrame(t.page, "q:stem", 200, 100.5);
+  await t.page.touchscreen.tap(p.x, p.y);
+  await pause(300);
+  now = await ys2();
+  const tm = await t.page.evaluate(() => { const r = ED.sels[0]; return r && edObjects(r.fk).indexOf(edObj(r)); });
+  const d4 = moved(was, now, ["o3", "o6", "o9", "o15"]);
+  check(d4[0] === 0 && d4[1] === 0 && d4[2] > 10 && d4[2] === d4[3] && tm === at9, "touch: a tap between two options puts it between them", `${d4} at ${tm}`);
+  await t.ctx.close();
+}
+
 async function typing() {
   const { ctx, page } = await fresh();
   await open(page, "modern_2025_p1_q4");
@@ -235,6 +325,9 @@ async function formulas() {
   }
   await page.keyboard.press("Escape"); await page.keyboard.press("Escape");
   await page.click('[data-ed="add"][data-v="maths"]');
+  const below = await page.evaluate(() => { return edHolder("q:stem").h - 2; });
+  let p = await inFrame(page, "q:stem", 100, below);
+  await page.mouse.click(p.x, p.y);
   await page.waitForSelector(".ed-fx math-field", { timeout: 15000 });
   await page.focus(".ed-fx math-field");
   await page.keyboard.type("1/2");
@@ -243,8 +336,8 @@ async function formulas() {
   await pause(300);
   await page.click('[data-fx="done"]');
   await pause(500);
-  const made = await page.evaluate(() => edSelObj()?.paras?.[0]?.runs?.[0]?.tex);
-  check(/^\\frac(\{1\}\{2\}|12)mv\^2$/.test(made || ""), "formulas: a new one typed as it looks (1/2 a fraction)", made);
+  const made = await page.evaluate(() => { const o = edSelObj(), last = Math.max(...edObjects("q:stem").filter(x => x !== o).map(x => x.y)); return { tex: o?.paras?.[0]?.runs?.[0]?.tex, after: o.y > last }; });
+  check(/^\\frac(\{1\}\{2\}|12)mv\^2$/.test(made.tex || "") && made.after, "formulas: a new one typed as it looks (1/2 a fraction), where the click was", JSON.stringify(made));
   // a nuclide: its number changed in the field, \prescript kept
   await open(page, "modern_2026_p2_q6");
   const nu = await page.evaluate(() => { for (const sf of ED.surfaces) for (const b of edBoxes(sf)) if (b.o.t === "text") { const r = b.o.paras.flatMap(p => p.runs).find(x => x.tex?.includes("\\prescript")); if (r) return { fk: b.fk, id: b.id, tex: r.tex }; } return null; });
@@ -270,7 +363,7 @@ async function tables() {
   const tid = await page.evaluate(() => edObjects("q:stem").find(o => o.t === "table")?.id);
   const T = () => page.evaluate(id => { const t = edFind(edObjects("q:stem"), id); return JSON.parse(JSON.stringify({ cols: t.cols, rows: t.rows, cells: t.cells.map(c => ({ r: c.r, c: c.c, rs: c.rs, cs: c.cs })), g: tbGrids(t) })); }, tid);
   const sel = () => page.evaluate(() => ED.tbSel && [ED.tbSel.r0, ED.tbSel.c0, ED.tbSel.r1, ED.tbSel.c1].join(","));
-  const box = async s => { const b = await (await page.$(s)).boundingBox(); return { x: b.x + b.width / 2, y: b.y + b.height / 2 }; };
+  const box = async (s, f = 0.5) => { const b = await (await page.$(s)).boundingBox(); return { x: b.x + b.width * f, y: b.y + b.height * f }; };
   const sum = a => a.reduce((x, y) => x + y, 0);
   const t0 = await T();
   let p = await where(page, tid);
@@ -293,7 +386,9 @@ async function tables() {
   await page.mouse.click(p.x, p.y);
   check(await sel() === `0,0,${t0.rows.length - 1},0`, "tables: a column's bar picks the column", await sel());
   await pause(450);
-  await page.click(".ed-tbmore");
+  p = await box('.ed-tbbar.col[data-k="0"]', 0.15);
+  await page.mouse.click(p.x, p.y);
+  check(await page.isVisible('.ed-poplayer [data-tb="right"]'), "tables: a click anywhere on the picked column's bar opens its menu");
   await page.click('[data-tb="right"]');
   t1 = await T();
   check(t1.cols.length === t0.cols.length + 1 && await sel() === `0,1,${t0.rows.length - 1},1`, "tables: Insert a column right, the new column picked", `${t1.cols} ${await sel()}`);
@@ -350,10 +445,14 @@ async function tables() {
   p = await box('.ed-tbbar.row[data-k="1"]');
   await page.mouse.click(p.x, p.y);
   await pause(450);
-  await page.click(".ed-tbmore");
+  p = await box('.ed-tbbar.row[data-k="1"]', 0.8);
+  await page.mouse.click(p.x, p.y);
   await page.click('[data-tb="below"]');
   check((await T()).rows.length === rows0 + 1 && await sel() === `2,0,2,${t0.cols.length - 1}`, "tables: a row's menu inserts a row below, picked", await sel());
   await page.click('[data-ed="add"][data-v="table"]');
+  const below = await page.evaluate(() => { return edHolder("q:stem").h - 2; });
+  p = await inFrame(page, "q:stem", 100, below);
+  await page.mouse.click(p.x, p.y);
   await pause(200);
   const made = await page.evaluate(() => { const o = edSelObj(); return o && { t: o.t, cols: o.cols.length, rows: o.rows.length, all: Object.values(tbGrids(o)).every(G => G.every(l => l.every(Boolean))) }; });
   check(made?.t === "table" && made.cols === 3 && made.rows === 3 && made.all, "tables: Add › Table makes three by three, every line drawn", JSON.stringify(made));
@@ -534,7 +633,7 @@ async function copies() {
 const ONLY = process.env.ONLY?.split(",");
 const run = async (name, f) => { if (!ONLY || ONLY.includes(name)) await f(); };
 process.on("uncaughtException", err => { check(false, "a step threw", err.message.split("\n")[0]); });
-for (const [name, f] of [["picking", picking], ["touch", touch], ["typing", typing], ["formulas", formulas], ["tables", tables], ["options", options], ["details", details], ["saving", saving], ["copies", copies]]) {
+for (const [name, f] of [["picking", picking], ["touch", touch], ["adding", adding], ["typing", typing], ["formulas", formulas], ["tables", tables], ["options", options], ["details", details], ["saving", saving], ["copies", copies]]) {
   try { await run(name, f); } catch (err) { check(false, `${name}: a step threw`, err.message.split("\n")[0]); }
 }
 for (const p of problems) check(false, p);

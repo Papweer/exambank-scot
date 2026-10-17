@@ -718,7 +718,7 @@ function txFormula(target) {                                // target: null (a n
   const o = fresh ? null : target?.ref ? edFind(edObjects(target.ref.fk, ED.q), target.ref.id) : txObj();
   if (!o && !fresh) return;
   let tex = "", size = null, ss = null, at = null;
-  if (fresh) size = edStyle(target.at?.fk || edTargetFrame()).size;
+  if (fresh) size = edStyle(target.at.fk).size;
   else if (target?.ref) { const r = o.paras[0].runs.find(x => "tex" in x); tex = r.tex; size = r.size ?? o.size ?? edStyle(target.ref.fk).size; ss = r.ss ?? null; at = target; }
   else if (target) { const a = txAtoms(o.paras[target.p]).atoms[target.i]; tex = a.tex; size = a.size ?? o.size ?? edStyle(ET.ref.fk).size; ss = a.ss ?? null; at = target; }
   else size = o.size ?? edStyle(ET.ref.fk).size;
@@ -819,7 +819,7 @@ async function txFxDone() {
   addMaths({ [mathsKey(tex, FX.size, FX.ss)]: { w: r.w, h: r.h, d: r.d, svg: r.svg } });
   const t = FX.target, fresh = FX.fresh, place = FX.place;
   txFxClose();
-  if (fresh) return edPlace({ t: "text", w: Math.ceil(r.w + 2), paras: [{ runs: [{ tex }] }] }, r.h + r.d, { type: false, at: place });
+  if (fresh) return edPlace({ t: "text", w: Math.ceil(r.w + 2), paras: [{ runs: [{ tex }] }] }, r.h + r.d, place);
   if (t?.ref) return edChange(q => { const o = edFind(edObjects(t.ref.fk, q), t.ref.id); o.paras[0].runs.find(x => "tex" in x).tex = tex; });
   if (t) return txEdit((o, st) => { const { atoms, soft } = txAtoms(o.paras[t.p]); atoms[t.i] = { ...atoms[t.i], tex }; txWrite(o, t.p, atoms, soft, t.i, st); });
   txInsertAtoms([{ tex }], null);

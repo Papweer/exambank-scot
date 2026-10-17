@@ -22,6 +22,5 @@ tests/out/
 # API key (ANTHROPIC_API_KEY=...)
 .env
 
-# the built website (site/build.py) and the editor's design prototypes (design/editor/build.py)
+# the built website (site/build.py)
 site/build/
-design/editor/build/

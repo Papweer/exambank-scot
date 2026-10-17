@@ -13,6 +13,8 @@ panel and My questions.
 rendering core, the test set's questions, and a bar of its own switching each round's concepts; each round built on the
 last, so what was not picked was removed. With round 5 picked the design was complete: the editor was built into the
 website (2026-10-17; below, "Built") and the prototypes removed (git keeps them, up to the commit that removed them).
+Later rounds on the built editor (round 6) had a prototype of their own, the website with the bar on top, removed once
+picked in the same way.
 
 **What round 1's concepts shared** (the editing basics, kept simple until their own rounds; round 2 replaced the
 picking and moving): a question opened as your
@@ -304,7 +306,7 @@ browser (`site/js/bank.js`, IndexedDB). What building it settled:
 
 The user, on the built editor: "When you add something using the toolbar buttons, there should be an option for where
 you want to add it." Until then, Add put it at the end of the piece the user last picked something in (or the stem),
-which nothing on the page named. The prototype is the website itself with a bar of its own on top
+which nothing on the page named. The prototype was the website itself with a bar of its own on top
 (`design/editor/build.py --serve`, port 8101), switching three concepts:
 
 - **Click where it goes**: Add › Text (or Formula, Picture, Table) waits for a click or tap on the page; it goes
@@ -321,3 +323,16 @@ which nothing on the page named. The prototype is the website itself with a bar 
 
 The same in all three: a new text is as wide as the room left in its column (a marking row's: in its cell) and is typed
 in at once; a new formula opens its editor first, then goes where it was put; a picture asks for its file.
+
+**Picked** (the user): "Click where it goes but instead of clicking exact position, it should snap to after or before
+text (in logical positions). Also in tables when you select a table row or column clicking you should be able to click
+anywhere in the row to open options instead of just in the centre where the 3 dots are." Built so (2026-10-17):
+- A click or tap goes to the nearest place between what the piece holds, never the exact point: before or after a row
+  of it (things side by side, such as a text and a figure beside it, are one row). The new thing goes at the piece's
+  text edge (in a marking row, the text edge of the column clicked) and is as wide as the room there. What comes after
+  it moves down to make room and keeps its gap (the gap above the new thing is the gap that was there, 8 pt at most);
+  a question's number and a part's label stay at the start. With a mouse, a line on the page shows the place and the
+  strip under the toolbar names it ("Text after “…apparatus used is shown.”"; a text named by its last words after
+  it, its first before it). One undo takes it away and puts the rest back.
+- A picked column's or row's bar: a click anywhere on it opens its menu (the ⋯ stays as a hint).
+- Into a part and Drag it in were removed, and the prototype with them.

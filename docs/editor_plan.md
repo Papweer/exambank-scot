@@ -715,7 +715,8 @@ take them, and Browse shows them (in place of the bank's) with its "Your own que
 
 **The page**
 - Under the site's bar, the editor's own: the way back, the question's name and whether it is saved; Show original,
-  Versions, Cancel and Save; under it the toolbar (add a text, a formula, a picture or a table; Pick several; group,
+  Versions, Cancel and Save; under it the toolbar (add a text, a formula, a picture or a table, then a click where it
+  goes; Pick several; group,
   ungroup, duplicate, delete; undo and redo; snapping; zoom), or while a text is typed in, the text's tools.
 - Centre: the question's pieces at print scale (zoomable, a pinch on touch), in order, each under a bar naming it
   (stem, (a), (a)(i)…), each part's marking under it (round 1's pick).
@@ -737,6 +738,10 @@ take them, and Browse shows them (in place of the bank's) with its "Your own que
 - While moving or resizing, objects snap to the edges and centres of the others and to text baselines in the same
   piece or group, and to the piece's column edges; guides show what snapped; Alt turns snapping off.
 - Slots (number, label, marks, option letter) show as chips: moved like objects, never edited.
+- Adding (round 6): Add › Text, Formula, Picture or Table, then a click or tap on the page. It goes to the nearest
+  place between what that piece holds (before or after a row of it), at the piece's text edge (in a marking row, the
+  column clicked), and what comes after it moves down, keeping its gap; the part's label stays. A line shows the place
+  and the strip under the toolbar names it; Esc or the same button again lets go.
 - Every action (a move, a resize, a run of typing, a property change) is one undo step; the stack holds snapshots of
   the question (questions are small). Ctrl+Z and Ctrl+Shift+Z.
 
@@ -773,8 +778,8 @@ take them, and Browse shows them (in place of the bank's) with its "Your own que
 **Tables and options**
 - A table (decided in round 4, `docs/editor_design.md`): picked, it shows its lines, the drawn ones and, dashed and
   faint, where it could draw one; a tap or click on a line draws it or takes it away, a drag resizes the columns or
-  rows either side. Bars run over its columns and beside its rows: a bar picks its column or row and then holds its
-  menu (insert either side, the same sizes, delete); a grip at the corner moves the table. Clicked again, it picks the
+  rows either side. Bars run over its columns and beside its rows: a bar picks its column or row, and a click anywhere on
+  it then opens its menu (insert either side, the same sizes, delete); a grip at the corner moves the table. Clicked again, it picks the
   cell under the pointer (a drag or Shift-click: several); a click on the picked cell types in it; Tab goes through
   the cells (never adding a row), Esc back to the cell, then the table; Delete empties the picked cells. The panel:
   sizes in pt, the lines of the picked cells (all, outside, inside, none), merge and split, the same widths; the
