@@ -97,9 +97,8 @@ time it is set is routine, even when the question does not point it out and many
   frequency, how an LED emits light in terms of bands, how to measure the acceleration down a slope, how to reduce the
   uncertainty in a standard experiment; establishing a proportional or inverse-square relationship from a table of
   data.
-- The effect of a change, with its justification, when that answer is learnt or follows directly from a relationship
-  candidates know (a larger grating spacing gives smaller angles; a larger internal resistance gives more lost volts;
-  the work done on a charge, QV, does not depend on the plates' separation).
+- The effect of a change, with its justification, when that answer is itself learnt (a larger grating spacing gives
+  smaller angles; a larger internal resistance gives more lost volts).
 - A multiple-choice question asking for any of these.
 
 Non-routine (`false`): the part asks for more than the standard method applied as practised.
@@ -109,10 +108,12 @@ Non-routine (`false`): the part asks for more than the standard method applied a
   measures it, a quantity to work out that the question neither gives nor names, a choice of which of several
   quantities a relationship needs, results to combine that the question has not linked, a condition or an assumption
   to spot.
-- Several effects to combine: two quantities changed at once in a relationship, a result that depends on two effects.
+- Several effects to combine: two quantities changed at once in a relationship, a result that depends on two effects,
+  or seeing that a quantity does not change when something it seems to depend on does, and why (the work done on a
+  charge, QV, so its final speed, does not depend on the plates' separation).
 - A justification or explanation the candidate must build from more than one idea rather than recall: the effect of a
-  change when it is neither learnt nor direct from a known relationship, how an observation supports a model when the
-  link takes more than one step, why a result comes out as it does.
+  change when it is not a learnt answer, how an observation supports a model when the link takes more than one step,
+  why a result comes out as it does.
 - Reasoning beyond the model the course teaches (what air resistance does to a projectile's velocity graphs).
 - An unfamiliar situation, apparatus, model or analogy, where the candidate must decide which physics applies; a
   familiar relationship used in an unfamiliar way.
