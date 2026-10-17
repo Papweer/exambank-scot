@@ -208,7 +208,7 @@ function bdPage(pg, k, last, book) {
     a4.insertAdjacentHTML("beforeend", `<span class="bd-coveredit" aria-hidden="true">${icon("edit")}</span>`);
   }
   if (pg.kind !== "cover" && pg.kind !== "sheet") a4.appendChild(html(`<div class="bd-pnum">page ${String(n).padStart(2, "0")}</div>`));
-  if (last && pg.kind !== "cover") a4.appendChild(html(`<div class="bd-notice">${esc(bdFormat().notice)}</div>`));   // (the booklet's end says it too)
+  if (last && pg.kind !== "cover") a4.appendChild(html(`<div class="bd-notice bd-endnote">${esc(bdFormat().notice)}</div>`));   // (the booklet's end says it too)
   const ends = pg.kind === "questions" && pg.blocks.some(b => b.head === "end");
   if (!last && n % 2 && !ends && (pg.kind === "questions" || pg.kind === "grid")) {
     const room = g.bottom - foot, next = pg.kind === "questions" && room > 260;
@@ -274,7 +274,7 @@ function bdSchemePages() {
     const a4 = document.createElement("div");
     a4.className = "bd-page bd-mspage";
     if (pg.cover) a4.innerHTML = `<div class="bd-mscover"><div class="cv-badge">${C.letter}</div><div class="bd-msmast">${esc(CV.words.mast)}</div>
-        <div class="bd-mslines">${F.msCover({ title: BD.title, course: C.name }).map(l => `<b>${esc(l)}</b>`).join("")}</div><p class="bd-msnote">${esc(F.msNote)}</p></div>`;
+        <div class="bd-mslines">${F.msCover({ title: BD.title, course: C.name }).map(l => `<b>${esc(l)}</b>`).join("")}</div><div class="bd-msnote">${F.msNote.map(p => `<p>${esc(p)}</p>`).join("")}</div></div>`;
     for (const it of pg.items) {
       const wrap = document.createElement("div");
       wrap.className = "bd-msblock";
@@ -285,7 +285,7 @@ function bdSchemePages() {
       a4.appendChild(wrap);
     }
     if (!pg.cover) a4.appendChild(html(`<div class="bd-pnum">page ${String(k + 1).padStart(2, "0")}</div>`));
-    if (pg.cover || k === last) a4.appendChild(html(`<div class="bd-notice">${esc(F.notice)}</div>`));
+    if (k === last && !pg.cover) a4.appendChild(html(`<div class="bd-notice bd-endnote">${esc(F.notice)}</div>`));   // (the cover has its paragraphs)
     return a4;
   });
 }

@@ -33,8 +33,8 @@ const CTP = Object.fromEntries(Object.entries({
 // accent and the text on it reach 4.5:1.
 const THEMES = {
   light: [
+    ["default-light", "Default", "White, grey panels, black accent", "#ffffff", "#16181b", "#16181b", "#ffffff", { mantle: "#f2f3f5" }],
     ["latte", "Catppuccin Latte", "Catppuccin's light flavour, mauve", "#eff1f5", "#4c4f69", "#8839ef", "#eff1f5", { ctp: "latte" }],
-    ["paper", "Paper", "White, grey panels, black accent", "#ffffff", "#16181b", "#16181b", "#ffffff", { mantle: "#f2f3f5" }],
     ["mist", "Mist", "A blue-grey page, blue", "#f5f7fa", "#1b2433", "#2563eb", "#ffffff", { mantle: "#e9edf3" }],
     ["daylight", "Daylight", "Crisp white, blue", "#ffffff", "#1f2328", "#0969da", "#ffffff", { mantle: "#f6f8fa" }],
     ["sage", "Sage", "Soft green-grey, green", "#f8faf7", "#1c2a20", "#2f7d4f", "#ffffff", { mantle: "#ecf1e9" }],
@@ -46,10 +46,10 @@ const THEMES = {
       { mantle: "#f2e9e1", ok: "#286983", bad: "#b4637a", warn: "#c88521", units: ["#286983", "#b4637a", "#d7827e", "#56949f", "#907aa9", "#ea9d34"], off: "#9893a5" }],
   ],
   dark: [
+    ["default-dark", "Default", "Cool dark greys, indigo", "#111318", "#e4e7ee", "#818cf8", "#0e1020", { flip: true }],
     ["mocha", "Catppuccin Mocha", "Catppuccin's dark flavour, mauve", "#1e1e2e", "#cdd6f4", "#cba6f7", "#1e1e2e", { ctp: "mocha" }],
     ["mocha-flipped", "Catppuccin Mocha, flipped", "Mocha with its panels and cards in Surface 0", "#1e1e2e", "#cdd6f4", "#cba6f7", "#1e1e2e", { ctp: "mocha", flip: true }],
     ["midnight", "Midnight", "Deep navy, bright blue", "#0f172a", "#e2e8f0", "#60a5fa", "#0b1220", { flip: true }],
-    ["slate-dark", "Slate dark", "Cool dark greys, indigo", "#111318", "#e4e7ee", "#818cf8", "#0e1020", { flip: true }],
     ["espresso", "Espresso", "Dark brown, amber", "#18130f", "#f0e6dc", "#f59e0b", "#1f1300", { flip: true }],
     ["nord", "Nord", "Polar night greys, frost", "#2e3440", "#eceff4", "#88c0d0", "#2e3440",
       { flip: true, ok: "#a3be8c", bad: "#bf616a", warn: "#ebcb8b", units: ["#81a1c1", "#b48ead", "#d08770", "#a3be8c", "#8fbcbb", "#ebcb8b"], off: "#7b88a1" }],
@@ -100,20 +100,20 @@ function thRule([mode, id, , , , , , , more = {}]) {
 document.head.insertAdjacentHTML("beforeend", `<style id="themes">${TH_ALL.map(thRule).join("\n")}</style>`);
 
 // ---------- which scheme shows: the theme menu's mode (light, dark, as the device is set) and the scheme for each ----------
-const TH = { mode: "system", light: THEMES.light[0][0], dark: THEMES.dark[0][0], ...store.get("theme", {}) };
+const thChosen = store.get("scheme", {});                  // (only what was chosen in the menu, so a new default shows)
+const TH = { mode: "system", light: THEMES.light[0][0], dark: THEMES.dark[0][0], ...thChosen };   // (each list's first the default)
 const thDevice = matchMedia("(prefers-color-scheme: dark)");
 const thPick = mode => thOf(TH[mode]) ? TH[mode] : THEMES[mode][0][0];
 function applyTheme() {
   const dark = TH.mode === "dark" || (TH.mode === "system" && thDevice.matches);
   document.documentElement.dataset.scheme = thPick(dark ? "dark" : "light");
-  store.set("theme", { mode: TH.mode, light: TH.light, dark: TH.dark });
 }
+const thChoose = changes => { Object.assign(TH, changes); Object.assign(thChosen, changes); store.set("scheme", thChosen); };
 thDevice.addEventListener("change", () => { if (TH.mode === "system") { applyTheme(); navbar(); } });
-function setTheme(mode) { TH.mode = mode; applyTheme(); navbar(); }
+function setTheme(mode) { thChoose({ mode }); applyTheme(); navbar(); }
 function setScheme(id) {                                   // (the scheme for its mode, shown at once)
-  const mode = thOf(id)[0];
-  TH[mode] = id;
-  if (!(TH.mode === mode || (TH.mode === "system" && thDevice.matches === (mode === "dark")))) TH.mode = mode;
+  const mode = thOf(id)[0], shown = TH.mode === mode || (TH.mode === "system" && thDevice.matches === (mode === "dark"));
+  thChoose(shown ? { [mode]: id } : { [mode]: id, mode });
   closePop();
   applyTheme();
   navbar();

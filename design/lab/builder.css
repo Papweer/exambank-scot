@@ -158,7 +158,8 @@ body.bd-resizing :is(.bd-hov, .bd-pick, .bd-qtools) { visibility: hidden; }     
 .bd-mscover::after { content: ""; position: absolute; left: 41.2px; top: 150px; width: 513.2px; border-top: .5px solid #000; }
 .bd-msmast { position: absolute; left: 183px; top: 90px; width: 300px; font-size: 16px; line-height: 19.8px; white-space: pre-line; }
 .bd-mslines { position: absolute; left: 40px; right: 40px; top: 317px; display: flex; flex-direction: column; align-items: center; gap: 21.8px; font-size: 17px; line-height: 20px; text-align: center; }
-.bd-msnote { position: absolute; left: 42.6px; top: 599px; width: 510px; margin: 0; }
+.bd-msnote { position: absolute; left: 42.6px; top: 599px; width: 510px; }
+.bd-msnote p { margin: 0 0 12px; }
 
 /* ---------- export ---------- */
 .bd-expwin { width: min(440px, 100%); }
@@ -244,7 +245,8 @@ body.bd-resizing :is(.bd-hov, .bd-pick, .bd-qtools) { visibility: hidden; }     
 .bd-paperacts .btn.primary { flex: 1; }
 
 /* ---------- the booklets as printed (measured from the SQA's 2025 booklets, pt) ---------- */
-.bd-notice { position: absolute; left: 60px; top: 812px; font-size: 7px; line-height: 8px; }   /* (not an official paper: quiet, where the SQA prints its small code) */
+.bd-notice { position: absolute; left: 0; right: 0; top: 811px; font-size: 8px; line-height: 10px; text-align: center; }   /* (a cover's foot, where other pages have their number) */
+.bd-notice.bd-endnote { top: 795px; }                     /* (a booklet's last page: above its number) */
 .bd-pnum { position: absolute; top: 811px; left: 0; right: 0; text-align: center; font-size: 11px; font-style: italic; line-height: 13px; }
 .bd-turn { position: absolute; font-size: 11px; font-weight: bold; line-height: 13px; white-space: nowrap; }
 .bd-section { display: flex; flex-direction: column; align-items: center; gap: 5.5px; margin-top: -6px; font-size: 11px; line-height: 13.5px; }   /* (a piece's first line sits 6 pt below its top) */

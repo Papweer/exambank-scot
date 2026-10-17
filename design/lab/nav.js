@@ -191,6 +191,7 @@ document.addEventListener("click", ev => {
     case "set-theme": closePop(); return setTheme(d.v);
     case "set-scheme": return setScheme(d.v);
     case "help": closePop(); return toast("Help pages come later");
-    case "about": closePop(); return dialog("About this site", `<p>A bank of SQA past-paper questions, drawn as printed, to browse, practise and build papers from. Courses with questions so far: ${esc(SITE.courses.map(c => c.name).join(", "))}.</p>`);
+    case "about": closePop(); return dialog("About this site", `<p>A bank of past-paper questions, drawn as printed, to browse, practise and build papers from. Courses with questions so far: ${esc(SITE.courses.map(c => c.name).join(", "))}.</p>
+      <p>The questions and their marking instructions are from past papers, © Qualifications Scotland (formerly the Scottish Qualifications Authority). This site is not produced or endorsed by Qualifications Scotland.</p>`);
   }
 });

@@ -11,7 +11,7 @@
 // tab (the details' boxes to Details, a cover's paragraphs to its own): only the open tab's part is worked on there,
 // and any other lights up on hover with "Click to edit" over it, a click opening its tab. Classes start cv-.
 
-const CV_WORDS = { mast: "Practice paper", date: "", time: "" };
+const CV_WORDS = { mast: "", date: "", time: "" };       // (the line beside the level is the school's: a prelim, a class test)
 const CV = {
   words: { ...CV_WORDS },               // the covers' words, the same on both (the title is the paper's name, BD.title)
   names: {},                            // a booklet's name where it is not the format's
@@ -60,7 +60,7 @@ function cvPartLabel(book, part) {                         // (a format's part b
   if (named) return typeof named === "function" ? named() : named;
   return text ? `“${text.slice(0, 40)}${text.length > 40 ? "…" : ""}”` : "Custom text";
 }
-const CV_PH = { title: "The paper's title", mast: "Beside the level", date: "Date", time: "Time", name: "The booklet's name" };
+const CV_PH = { title: "The paper's title", mast: "Beside the level, e.g. Prelim examination", date: "Date", time: "Time", name: "The booklet's name" };
 const cvTabName = id => id === "fields" ? "Details" : id === "questions" ? "Question paper" : bdTwo() ? "Answer booklet" : "Cover";
 
 // ---------- a cover, as it prints ----------
@@ -107,7 +107,7 @@ function cvCover(pg, edit = false) {
     <div class="bd-notice">${esc(F.notice)}</div></div>`;
 }
 // A cover's text fits above its foot (796 pt: clear of the answer booklet's lower corner marks at 799, the notice at
-// 812): where more details or paragraphs would run past it, it is squeezed a step at a time, only as far as it must
+// 811): where more details or paragraphs would run past it, it is squeezed a step at a time, only as far as it must
 // (as a typesetter would): its spacing first, then its type (11 pt to 9.5), then its boxes' height; past that the
 // editor says it is full
 const CV_FOOT = 796;

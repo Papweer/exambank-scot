@@ -32,16 +32,19 @@ the pages need from the bank's metadata is in `docs/metadata_needed.md`.
   floating bars), buttons and links pointed at, progress steps; Overlay 1 faint text and outlines pointed at;
   Overlay 2 the selection (30%); Subtext 0 secondary text; Text text (also a toast's, a chip's, a tag's); the accent
   the main buttons, the current page, what is chosen, focus, badges, the star, with its own text colour. The list is
-  at the top of `structure.css`. The schemes are the ones the user starred: light Catppuccin Latte, Paper, Mist,
-  Daylight, Sage, Sand, Rose, Nord light, Rosé Pine Dawn; dark Catppuccin Mocha (also as "Mocha, flipped", the user
-  unsure which), Midnight, Slate dark, Espresso, Nord, Tokyo Night, Rosé Pine. Every dark one but Mocha is flipped
+  at the top of `structure.css`. The schemes are the ones the user starred: light Default (white, grey panels, a black
+  accent; once Paper), Catppuccin Latte, Mist, Daylight, Sage, Sand, Rose, Nord light, Rosé Pine Dawn; dark Default
+  (cool dark greys, indigo; once Slate dark), Catppuccin Mocha (also as "Mocha, flipped", the user unsure which),
+  Midnight, Espresso, Nord, Tokyo Night, Rosé Pine. The two Defaults are what a browser starts with (2026-10-17); only
+  a scheme chosen in the menu is kept, so a new default reaches everyone who has not chosen. Every dark one but Mocha is flipped
   (`flip`): on every Mantle background but the bar, Mantle and Surface 0 trade places, what takes Surface 0 there
   takes Base (a chosen tab Surface 0) and turns Mantle when pointed at. Latte and Mocha are their own palettes (Latte's
   secondary and faint text a step stronger, as its own read too faint on Mantle); the others give page, text and
   accent (light ones their panels as Mantle) and the rest is worked out as Catppuccin's: Mantle and Crust a step and
   two below the page (a dark page's Mantle at least as visible as Mocha's), the rest the text in the page at Mocha's
   shares (dark) or Latte's (light), secondary text at 4.5:1 and faint at 3:1 on Mantle at least. The theme menu (the
-  palette in the bar) offers Light, Dark or Match this device, then every scheme, light and dark side by side.
+  palette in the bar) offers Light, Dark or Match this device (the default), then every scheme, light and dark side
+  by side.
 
 ## Browse (`browse.js`, `browse.css`)
 
@@ -140,21 +143,25 @@ Section 2 starts on a left-hand page, Section 2 with the MARKS column and its "D
 "[END OF QUESTION PAPER]", additional space), each filled with "[BLANK PAGE] / DO NOT WRITE ON THIS PAGE" to whole
 folded sheets (a Layout switch); the answer booklet's corner marks and grey outer edge; "page NN" in italics; "[Turn
 over" (or "for next question") after the content of a right-hand page; questions placed where the SQA's are (number at
-67 pt, marks at 526). A small "This is not an official SQA paper." sits at the foot of each cover and of each
-booklet's last page. A course's layout is data (`profiles.js`, `booklet`: booklets as page recipes, where text sits,
+67 pt, marks at 526). Papers are fit for a prelim, so nothing on them says practice (the user, 2026-10-17): a small
+centred line, "Questions from past papers © Qualifications Scotland. Not an official Qualifications Scotland paper."
+(the SQA became Qualifications Scotland), sits at the foot of each cover, where other pages have their number, and
+above the number on each booklet's last page. A course's layout is data (`profiles.js`, `booklet`: booklets as page recipes, where text sits,
 the covers' paragraphs, the details to fill in, the instructions' words), so other subjects bring their own.
 
 The marking instructions follow the SQA's 2025 National 5 ones: a cover (the level's block, the line beside it, a
 rule, the title, the course, "Marking Instructions" centred, and a note that the questions and instructions are SQA
-past papers'), "Marking instructions for each question", Section 1's answers in one table (Question / Answer / Mark,
+past papers'), its copyright paragraphs where the real ones have theirs ("© Qualifications Scotland (formerly the
+Scottish Qualifications Authority)", the questions and instructions from past papers, the paper not produced or
+endorsed by Qualifications Scotland), "Marking instructions for each question", Section 1's answers in one table (Question / Answer / Mark,
 bold numbers and marks, a grey header), then Section 2, each question starting a page under its header row (repeated
-when a question carries on), "page NN" with the cover counted, the notice on the cover and the last page. Their
+when a question carries on), "page NN" with the cover counted, the notice above the last page's number. Their
 general marking principles are not reproduced.
 
 ## The covers and the cover editor (`cover.js`, `cover.css`)
 
 - **The covers**, drawn as the SQA's (without its logo, barcodes or "National Qualifications"): the level's block,
-  the line beside it, the paper's title where the SQA prints its code, the subject and booklet's name, the date and
+  the line beside it (empty until the school types its own, "e.g. Prelim examination"), the paper's title where the SQA prints its code, the subject and booklet's name, the date and
   the time (the time allowed while empty); the question paper's directions; the answer booklet's FOR OFFICIAL USE and
   Mark boxes, the details to fill in (the SQA's: centre, town, forename, surname, seat, date of birth, candidate
   number), total marks, sections and instructions. A detail's box starts at its width and grows with the others in
