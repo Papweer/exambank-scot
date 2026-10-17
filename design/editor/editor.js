@@ -1,9 +1,11 @@
-// The editing basics every concept shares (docs/editor_design.md): a question opened as a working copy, its pieces
-// drawn by the rendering core on sheets of paper at a zoom, what is under a click or tap, the selection and its
-// outline, moving by drag and arrow keys, undo and redo, saving, the original, and what the panels hold (the selected
-// thing's properties, the question's details). The concepts (frames.js) arrange it on the page; proto.js starts it.
-// Drawing: each sheet holds its content at 1 px per pt, scaled (CSS transform) to the zoom; what the editor draws over
-// it (outlines, handles, the floating tools) is in screen px, so it stays the same size whatever the zoom.
+// The editing basics the concepts share (docs/editor_design.md): a question opened as a working copy, its pieces drawn
+// by the rendering core on sheets of paper (each part's marking under it), what a click or tap picks, the selection
+// (one thing or several at one level) and its outline and handles, moving with snapping and guides, resizing and
+// turning, cut, copy, paste, grouping, undo and redo, saving, the original, the touch gestures, and what the panel
+// holds. frames.js puts it on the page; proto.js starts it and switches the round's concepts (ED.model: how a click
+// picks: "levels", "direct" or "again").
+// Drawing: each sheet holds its content at 1 px per pt (padded by ED_PAD), scaled (CSS transform) to the zoom; what the
+// editor draws over it (outlines, handles, guides) is in screen px, so it stays one size whatever the zoom.
 "use strict";
 
 Object.assign(ICONS, {
@@ -16,36 +18,49 @@ Object.assign(ICONS, {
   ungroup: '<rect x="3.5" y="3.5" width="7.5" height="7.5" rx="1.2"/><rect x="13" y="13" width="7.5" height="7.5" rx="1.2"/>',
   inside: '<path d="M9 4.5H4.5V9M15 4.5h4.5V9M9 19.5H4.5V15M15 19.5h4.5V15"/><circle cx="12" cy="12" r="2.2"/>',
   reset: '<path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3L4.5 9"/><path d="M4.5 4.5V9H9"/>',
-  scheme: '<rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M3.5 9h17M8.5 9v10.5M15.5 9v10.5"/>',
-  question: '<path d="M6 3.5h8l4 4v13H6z"/><path d="M14 3.5v4h4"/><path d="M9.5 12a2.5 2.5 0 1 1 3.4 2.3c-.6.3-.9.7-.9 1.3v.4M12 18.6v.2"/>',
-  side: '<rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M14.5 4.5v15"/>',
   close: '<path d="M6 6l12 12M18 6 6 18"/>',
+  magnet: '<path d="M6 4.5v7a6 6 0 0 0 12 0v-7"/><path d="M6 8.5h3.5M14.5 8.5H18M9.5 4.5v7a2.5 2.5 0 0 0 5 0v-7"/>',
+  cut: '<circle cx="6.5" cy="17.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/><path d="M8.3 15.7 17 4.5M15.7 15.7 7 4.5"/>',
+  paste: '<rect x="5.5" y="5" width="13" height="15.5" rx="2"/><path d="M9 5V3.5h6V5M9 11h6M9 15h4"/>',
+  dup: '<rect x="8" y="8" width="11" height="11" rx="2"/><path d="M5 15V6a1 1 0 0 1 1-1h9M13.5 11v5M11 13.5h5"/>',
+  alignl: '<path d="M4.5 3.5v17M8 7.5h10M8 14.5h6"/>', alignr: '<path d="M19.5 3.5v17M6 7.5h10M10 14.5h6"/>',
+  alignc: '<path d="M12 3.5v17M6 7.5h12M8.5 14.5h7"/>', alignt: '<path d="M3.5 4.5h17M7.5 8v10M14.5 8v6"/>',
+  alignb: '<path d="M3.5 19.5h17M7.5 6v10M14.5 10v6"/>', alignm: '<path d="M3.5 12h17M7.5 6v12M14.5 8.5v7"/>',
+  shift: '<path d="M12 4.5 4.5 12H8v6.5h8V12h3.5z"/>', straight: '<path d="M4 12h16M16.5 8.5 20 12l-3.5 3.5M7.5 8.5 4 12l3.5 3.5"/>',
+  hand: '<path d="M8 12V6.5a1.5 1.5 0 0 1 3 0V11V5a1.5 1.5 0 0 1 3 0v6V6.5a1.5 1.5 0 0 1 3 0v7c0 4-2.5 6.5-6 6.5-2.5 0-4-1.3-5.5-3.5L4 13a1.4 1.4 0 0 1 2.2-1.7L8 13.5"/>',
 });
 const KINDS = { recall: "Recall", formula: "Use a relationship", graph: "Graph", calculation: "Calculation", explanation: "Explanation",
                 experimental: "Experimental", open: "Open-ended" };
-const ED_ZOOMS = [0.5, 0.625, 0.75, 0.875, 1, 1.25, 1.5, 2];   // of the printed size
+const ED_ZOOMS = [0.5, 0.625, 0.75, 0.875, 1, 1.25, 1.5, 2, 2.5, 3];   // of the printed size
 const ED_PAD = 16;                                          // pt of paper round a piece
-const ED_GAP = 10;                                          // pt between the question's sheets
 const ED_SLOP = { mouse: 3, pen: 4, touch: 10 };            // px a click may miss by
 const ED_DRAG = { mouse: 4, pen: 4, touch: 8 };             // px a press moves before it is a drag
-const ED_NUDGE = [0.5, 5];                                  // pt an arrow key moves (with Shift)
+const ED_NUDGE = [0.5, 5];                                  // pt an arrow moves (Shift, or the larger step)
+const ED_SNAP = 8;                                          // px from a guide that snaps
+const ED_LONG = 500;                                        // ms: a long press
+const ED_DBL = 400;                                         // ms: a double click or tap
 
 const ED = {
   data: null,                                               // {questions, order: [{id, covers}], taxonomy}
   id: null, q: null, orig: null,                            // the question open: its working copy and the official one
-  undo: [], redo: [], saved: null, savedAt: null, copied: false,   // copied: saved once (the copy is in My questions)
-  sel: null,                                                // {fk, id}: the frame ("q:<piece>" or "ms:<row>") and the object
-  inside: null,                                             // {fk, id}: the group (figure, option, table) gone into
+  undo: [], redo: [], saved: null, savedAt: null, copied: false,
+  sels: [],                                                 // what is picked: [{fk, id}], one frame and one level
+  inside: null,                                             // {fk, id}: the group gone into (its children are the level)
   hover: null,
   zoom: null,                                               // of the printed size; null: fitted to the space
-  view: "question",                                         // with the scheme as a tab: "question" or "scheme"
   showOrig: false,
-  surfaces: [],                                             // the sheets drawn: [{el, s, frames: [{fk, el}], boxes, over}]
-  frame: null,                                              // the concept arranging the page (frames.js)
-  scheme: "tab",                                            // where the marking goes: "tab", "under" each part, "beside"
+  surfaces: [],                                             // the sheets: [{el, s, frames: [{fk, el}], boxes, over, make}]
+  frame: null,                                              // the page around the editor (frames.js)
+  model: "levels",                                          // how a click picks (the round's concepts)
+  snap: true,                                               // snapping on (Alt, or Free on touch, turns it off for a drag)
+  mods: { add: false, free: false, axis: false },           // the touch bar's keys: Shift (add), Alt (free), axis lock
+  step: 0,                                                  // the nudge pad's step (ED_NUDGE)
+  lock: true,                                               // a picture keeps its proportions (Shift the other way)
+  clip: null, lastFk: "q:stem",
 };
 
 // ---------- loading and opening ----------
+const edMathsByTex = new Map();                             // LaTeX -> [{sz, ss, v}]: every size it is typeset at
 async function edLoad() {
   const data = await fetch(PROTO.data).then(r => { if (!r.ok) throw new Error(`questions: ${r.status}`); return r.json(); });
   const urls = {};
@@ -54,16 +69,41 @@ async function edLoad() {
     if (Array.isArray(o)) o.forEach(point);
     else if (o && typeof o === "object") { if (o.t === "img" && urls[o.src]) o.src = urls[o.src]; for (const k in o) if (o[k] && typeof o[k] === "object") point(o[k]); }
   };
-  for (const q of Object.values(data.questions)) { point(q.pieces); point(q.ms); addMaths(q.maths); }
+  for (const q of Object.values(data.questions)) {
+    point(q.pieces); point(q.ms); addMaths(q.maths);
+    for (const [k, v] of Object.entries(q.maths || {})) {
+      const m = /^([\d.]+)(?:\/([\d.]+))?\|([\s\S]*)$/.exec(k);
+      if (m) { if (!edMathsByTex.has(m[3])) edMathsByTex.set(m[3], []); edMathsByTex.get(m[3]).push({ sz: +m[1], ss: m[2] ? +m[2] : null, v }); }
+    }
+  }
   delete data.figs;
   ED.data = data;
 }
+// A formula at a size it was not typeset at (its group scaled): its SVG at the nearest size, scaled (the editor will
+// typeset it again with MathJax)
+function edEnsureMaths(q) {
+  const each = (objs, style) => { for (const o of objs || []) {
+    if (o.t === "text") for (const p of o.paras) for (const r of p.runs) {
+      if (!("tex" in r)) continue;
+      const sz = r.size ?? o.size ?? style.size;
+      if (mathsBox(r, sz)) continue;
+      const have = (edMathsByTex.get(r.tex) || []).filter(e => (e.ss ?? null) === (r.ss ?? null));
+      if (!have.length) continue;
+      const near = have.reduce((a, b) => Math.abs(b.sz - sz) < Math.abs(a.sz - sz) ? b : a), f = sz / near.sz;
+      addMaths({ [mathsKey(r.tex, sz, r.ss)]: { ...near.v, w: near.v.w * f, h: near.v.h * f, d: near.v.d * f } });
+    }
+    each(edKids(o), style);
+  } };
+  for (const p of Object.values(q.pieces)) each(p.objects, q.style);
+  for (const p of Object.values(q.ms || {})) each(p.row?.body?.objects, q.ms_style);
+}
+const { mathsBox, mathsKey } = CORE.maths;
 const edSnap = (q = ED.q) => JSON.stringify({ pieces: q.pieces, ms: q.ms, parts: q.parts, answer: q.answer ?? null, meta: q.meta, marks: q.marks });
-function edOpen(id) {
+function edOpen(id, { mine = false } = {}) {
   ED.id = id;
   ED.orig = ED.data.questions[id];
   ED.q = structuredClone(ED.orig);
-  Object.assign(ED, { undo: [], redo: [], saved: edSnap(), savedAt: null, copied: false, sel: null, inside: null, hover: null, showOrig: false, view: "question" });
+  Object.assign(ED, { undo: [], redo: [], saved: edSnap(), savedAt: mine ? Date.now() - 86400000 : null, copied: mine, sels: [], inside: null, hover: null, showOrig: false });
 }
 const edDirty = () => edSnap() !== ED.saved;
 const edTitle = (q = ED.q) => { const s = q.source, sec = (s.section || "").replace(/^p/, ""), y = s.paper.match(/\d{4}/)?.[0] || "";
@@ -71,7 +111,7 @@ const edTitle = (q = ED.q) => { const s = q.source, sec = (s.section || "").repl
   return `${era}${y}${sec ? ` Paper ${sec}` : ""} · Question ${s.q}`; };
 function edStatus() {                                       // [text, kind]: what the page says of saving
   if (edDirty()) return [ED.copied ? "Unsaved changes" : "Unsaved changes · your copy is made when you save", "dirty"];
-  if (ED.copied) return [`Saved in My questions at ${new Date(ED.savedAt).toTimeString().slice(0, 5)}`, "saved"];
+  if (ED.copied) { const t = new Date(ED.savedAt); return [`Saved in My questions${Date.now() - ED.savedAt > 43200000 ? ` on ${t.toLocaleDateString("en-GB", { day: "numeric", month: "short" })}` : ` at ${t.toTimeString().slice(0, 5)}`}`, "saved"]; }
   return ["No changes yet", "clean"];
 }
 
@@ -84,6 +124,13 @@ function edChange(fn, { merge = null } = {}) {              // merge: a key; a c
   if (!(merge && ED.lastMerge === merge && now - ED.lastAt < 1200)) { ED.undo.push(before); ED.redo = []; }
   ED.lastMerge = merge; ED.lastAt = now;
   if (ED.undo.length > 200) ED.undo.shift();
+  edRefresh();
+}
+const edBegin = () => { ED.gestBefore = edSnap(); };        // a gesture changing the copy as it goes: one step at its end
+function edCommit() {
+  const before = ED.gestBefore;
+  ED.gestBefore = null;
+  if (before && edSnap() !== before) { ED.undo.push(before); ED.redo = []; ED.lastMerge = null; }
   edRefresh();
 }
 function edRestore(snap) { Object.assign(ED.q, JSON.parse(snap)); if (ED.q.answer === null) delete ED.q.answer; edCheckSel(); edRefresh(); }
@@ -107,20 +154,31 @@ function edObjects(fk, q = edShown()) {
   const [kind, key] = edSplit(fk);
   return kind === "q" ? q.pieces[key]?.objects || [] : q.ms?.[key]?.row?.body?.objects || [];
 }
+const edStyle = (fk, q = edShown()) => edSplit(fk)[0] === "ms" ? q.ms_style : q.style;
 const edKids = o => o.children || (o.cells ? o.cells.flatMap(c => c.children || []) : null);
 function edFind(list, id) {
   for (const o of list) { if (o.id === id) return o; const k = edKids(o), f = k && edFind(k, id); if (f) return f; }
   return null;
 }
+function edListOf(list, id) {                               // the array holding an object (its level)
+  if (list.some(o => o.id === id)) return list;
+  for (const o of list) {
+    if (o.children) { const f = edListOf(o.children, id); if (f) return f; }
+    if (o.cells) for (const c of o.cells) { const f = c.children && edListOf(c.children, id); if (f) return f; }
+  }
+  return null;
+}
 const edObj = ref => ref && edFind(edObjects(ref.fk), ref.id);
-const edSelObj = () => edObj(ED.sel);
-function edCheckSel() {                                     // (after an undo the selection may be gone)
-  if (ED.sel && !edSelObj()) ED.sel = null;
+const edSame = (a, b) => !!a && !!b && a.fk === b.fk && a.id === b.id;
+const edPicked = ref => ED.sels.some(r => edSame(r, ref));
+const edOne = () => ED.sels.length === 1 ? ED.sels[0] : null;
+const edSelObj = () => edObj(edOne());
+function edCheckSel() {                                     // (after an undo what was picked may be gone)
+  ED.sels = ED.sels.filter(r => edObj(r));
   if (ED.inside && !edObj(ED.inside)) ED.inside = null;
 }
 const edShown = () => ED.showOrig ? ED.orig : ED.q;
 const edPartOf = key => ED.q.parts?.find(p => p.label === key);
-const edMarksText = n => n == null ? "" : plural(n, "mark");
 function edFrameName(fk) {
   const [kind, key] = edSplit(fk);
   if (kind === "ms") return key === "q" ? "the marking" : `the marking for ${label(key)}`;
@@ -131,18 +189,28 @@ function edKind(o) {
   if (o.t === "group") return o.role === "option" ? `Option ${o.key || ""}`.trim() : o.role === "figure" ? "Figure" : "Group";
   if (o.t === "text") {
     const runs = o.paras.flatMap(p => p.runs).filter(r => "s" in r || "tex" in r);
-    return runs.length === 1 && "tex" in runs[0] ? "Formula" : o.rot ? "Rotated text" : "Text";
+    return runs.length === 1 && "tex" in runs[0] ? "Formula" : o.rot ? "Turned text" : "Text";
   }
   if (o.t === "img") return /\.(png|jpe?g)$|^data:image\/(png|jpe?g)/.test(o.src) ? "Picture" : "Drawing";
   return o.t === "table" ? "Table" : o.t;
 }
+function edSnippet(o) {                                     // a few words of what a text holds
+  if (o.t !== "text") return "";
+  const s = o.paras.flatMap(p => p.runs).map(r => r.s ?? (r.tex ? `${r.tex}` : r.lb || r.br ? " " : "")).join("").replace(/\s+/g, " ").trim();
+  return s.length > 28 ? `${s.slice(0, 27)}…` : s;
+}
 const edNum = v => String(Math.round(v * 10) / 10);
-function edNextId(q = ED.q) {
+function edMaxId(q = ED.q) {
   let n = 0;
   const walk = list => { for (const o of list || []) { const m = /^o(\d+)$/.exec(o.id || ""); if (m) n = Math.max(n, +m[1]); walk(edKids(o)); } };
   for (const p of Object.values(q.pieces)) walk(p.objects);
   for (const p of Object.values(q.ms || {})) walk(p.row?.body?.objects);
-  return `o${n + 1}`;
+  return n;
+}
+function edReId(o, next) {                                  // fresh ids for a pasted copy (and its children)
+  o.id = `o${next.n++}`;
+  for (const k of edKids(o) || []) edReId(k, next);
+  return o;
 }
 function edLetters(q = ED.q) {                              // the options' letters, as printed
   const out = [];
@@ -155,9 +223,8 @@ function edMsKeys(q) {                                      // the marking rows 
   return Object.keys(q.ms || {}).filter(k => { const r = q.ms[k].row; return r && (r.body.objects.length || r.marks); }).sort((a, b) => rank(a) - rank(b));
 }
 
-// ---------- drawing: the question's sheets ----------
-// A sheet: its content at 1 px per pt (padded by ED_PAD), scaled to s px per pt; `frames` the pieces drawn in it.
-function edSheet(content, wPt, hPt, s, frames, cls = "") {
+// ---------- drawing: the question's sheets, each part's marking under it ----------
+function edSheet(content, wPt, hPt, s, frames, make, cls = "") {
   const el = document.createElement("div");
   el.className = `ed-sheet ${cls}`;
   Object.assign(el.style, { width: `${wPt * s}px`, height: `${hPt * s}px` });
@@ -168,97 +235,81 @@ function edSheet(content, wPt, hPt, s, frames, cls = "") {
   const over = document.createElement("div");
   over.className = "ed-over";
   el.append(inner, over);
-  const sf = { el, s, frames, boxes: null, over };
+  const sf = { el, s, frames, boxes: null, over, make };
   el._sf = sf;
   ED.surfaces.push(sf);
   return el;
 }
-function edPieceSheet(q, key, piece, left, wPt, s) {
+function edPieceSheet(q, key, left, wPt, s) {
+  const piece = q.pieces[key];
   const p = renderPiece(fillSlots(q, piece, q.source.q), q.style, { fill: true });
   const x0 = Math.min(0, piece.x0 || 0);
   Object.assign(p.style, { width: `${Math.ceil(piece.w - x0)}px`, height: `${Math.ceil(piece.h)}px`, marginLeft: `${x0 - left}px` });
-  return edSheet(p, wPt, Math.ceil(piece.h) + 2 * ED_PAD, s, [{ fk: `q:${key}`, el: p.frame }]);
+  return edSheet(p, wPt, Math.ceil(piece.h) + 2 * ED_PAD, s, [{ fk: `q:${key}`, el: p.frame }], () => edPieceSheet(q, key, left, wPt, s));
 }
-function edSchemeSheet(q, keys, s, { header = true, first = true } = {}) {
-  const el = renderScheme(withScheme({ ...q }), { fill: true, keep: k => keys.includes(k), header, num: first ? `${q.source.q}.` : "" });
+function edSchemeSheet(q, keys, s, first) {
+  const el = renderScheme(withScheme({ ...q }), { fill: true, keep: k => keys.includes(k), header: first, num: first ? `${q.source.q}.` : "" });
   if (!el) return null;
   const w = parseFloat(el.style.width), h = parseFloat(el.style.height);
   const frames = $$(".piece[data-piece]", el).map(b => ({ fk: `ms:${b.dataset.piece}`, el: b.frame || b }));
-  return edSheet(el, w + 2 * ED_PAD, h + 2 * ED_PAD, s, frames, "ed-ms");
+  return edSheet(el, w + 2 * ED_PAD, h + 2 * ED_PAD, s, frames, () => edSchemeSheet(q, keys, s, first), "ed-ms");
 }
 function edAnswerCard(q) {                                  // a multiple-choice question's marking: its answer
-  const el = html(`<div class="ed-answer"><span class="ed-answer-t">Answer</span><div class="answer-opts" role="radiogroup" aria-label="The right answer">${edLetters(q).map(l =>
+  return html(`<div class="ed-answer"><span class="ed-answer-t">Answer</span><div class="answer-opts" role="radiogroup" aria-label="The right answer">${edLetters(q).map(l =>
     `<button class="answer-opt" role="radio" data-ed="answer" data-v="${l}" aria-checked="${q.answer === l}" ${ED.showOrig ? "disabled" : ""}>${l}</button>`).join("")}</div></div>`).firstChild;
-  return el;
 }
-const edBlock = (labelHtml, sheet, cls = "") => {           // a sheet under the bar naming it
+const edBlock = (labelHtml, child, cls = "") => {           // a sheet (or a card) under the bar naming it
   const b = document.createElement("div");
   b.className = `ed-block ${cls}`;
   if (labelHtml) b.insertAdjacentHTML("beforeend", `<div class="ed-plabel">${labelHtml}</div>`);
-  if (sheet) b.appendChild(sheet);
+  if (child) b.appendChild(child);
   return b;
 };
 const edPieceLabel = key => {
   const part = edPartOf(key), name = key === "stem" ? (ED.q.type === "mcq" ? "Question" : "Stem") : label(key);
-  return `<b>${esc(name)}</b>${part?.marks != null ? `<span>${edMarksText(part.marks)}</span>` : ""}`;
+  return `<b>${esc(name)}</b>${part?.marks != null ? `<span>${plural(part.marks, "mark")}</span>` : ""}`;
 };
-// The schemes's place: a tab, under each part or beside it (beside needs the width; under it otherwise).
-function edSchemeMode(width) {
-  if (ED.scheme !== "beside") return ED.scheme;
-  return width >= 900 ? "beside" : "under";
-}
 function edCanvas(box) {
-  const keepScroll = box.closest(".ed-scroll")?.scrollTop;
   ED.surfaces = [];
   box.innerHTML = "";
   const q = edShown();
+  edEnsureMaths(q);
   if (ED.showOrig) box.insertAdjacentHTML("beforeend", `<div class="ed-orig-note">${icon("eye")}<span><b>The original question</b>, as the bank has it. Nothing here can be changed.</span>${btn("Back to your copy", "", { sm: true, attrs: 'data-ed="orig"' })}</div>`);
-  const avail = Math.max(240, box.clientWidth - 2 * 12);
-  const mode = edSchemeMode(box.clientWidth);
+  const avail = Math.max(240, box.clientWidth - 24);
   const pieces = orderedPieces(q);
   const left = Math.min(0, ...pieces.map(([, p]) => p.x0 || 0));
   const qW = Math.max(...pieces.map(([, p]) => p.w)) - left + 8 + 2 * ED_PAD;
   const msKeys = edMsKeys(q);
   const msW = msKeys.length ? 3 * 28.33 + q.ms[msKeys[0]].row.cols.reduce((s, c) => s + c.w, 0) + 2 * ED_PAD : 0;
-  const showsScheme = mode === "tab" ? ED.view === "scheme" : true;
-  const wantW = mode === "beside" ? qW + ED_GAP * 2 + (msW || 160) : mode === "tab" ? (showsScheme ? msW || qW : qW) : Math.max(qW, msW);
-  const s = ED.zoom ? ED.zoom * PRINT : Math.min(1.25 * PRINT, avail / wantW);
+  const s = ED.zoom ? ED.zoom * PRINT : Math.min(1.25 * PRINT, avail / Math.max(qW, msW));
   ED.scale = s;
   const stack = document.createElement("div");
-  stack.className = `ed-stack mode-${mode}`;
+  stack.className = "ed-stack";
   box.appendChild(stack);
-  const rowOf = (key, firstRow) => {                        // the marking that goes with a piece (beside or under it)
-    const keys = msKeys.filter(k => k === key || (key === "stem" && k === "q"));
-    if (q.type === "mcq") { if (key !== "stem") return null; const b = edBlock(`<b>Marking</b>`, null, "ed-msblock"); b.appendChild(edAnswerCard(q)); return b; }
-    if (!keys.length) return null;
-    const sh = edSchemeSheet(q, keys, s, { header: firstRow, first: firstRow });
-    return sh && edBlock(`<b>Marking</b><span>${keys.map(k => k === "q" ? "the question" : label(k)).join(", ")}</span>`, sh, "ed-msblock");
+  let first = true;
+  const marking = keys => {
+    const sh = edSchemeSheet(q, keys, s, first);
+    if (!sh) return;
+    first = false;
+    stack.appendChild(edBlock(`<b>Marking</b><span>${keys.map(k => k === "q" ? "the question" : label(k)).join(", ")}</span>`, sh, "ed-msblock"));
   };
-  if (mode === "tab" && ED.view === "scheme") {
-    if (q.type === "mcq") { const b = edBlock(`<b>Marking</b><span>a multiple-choice question is marked by its answer</span>`, null, "ed-msblock"); b.appendChild(edAnswerCard(q)); stack.appendChild(b); }
-    else { const sh = edSchemeSheet(q, msKeys, s); stack.appendChild(edBlock(`<b>Marking instructions</b>`, sh, "ed-msblock")); }
-  } else {
-    let firstRow = true;
-    for (const [key, piece] of pieces) {
-      const pb = edBlock(edPieceLabel(key), edPieceSheet(q, key, piece, left, qW, s));
-      if (mode === "tab") { stack.appendChild(pb); continue; }
-      const mb = rowOf(key, firstRow);
-      if (mb && q.type !== "mcq") firstRow = false;
-      if (mode === "beside") {
-        const row = document.createElement("div");
-        row.className = "ed-pair";
-        row.append(pb, mb || edBlock("", null, "ed-msblock ed-none"));
-        stack.appendChild(row);
-      } else { stack.appendChild(pb); if (mb) stack.appendChild(mb); }
-    }
-    const rest = msKeys.filter(k => k !== "q" && !q.pieces[k]);   // (rows of parts with no piece of their own)
-    if (mode !== "tab" && rest.length) {
-      const sh = edSchemeSheet(q, rest, s, { header: firstRow, first: firstRow });
-      if (sh) stack.appendChild(edBlock(`<b>Marking</b><span>${rest.map(label).join(", ")}</span>`, sh, "ed-msblock"));
-    }
+  for (const [key] of pieces) {
+    stack.appendChild(edBlock(edPieceLabel(key), edPieceSheet(q, key, left, qW, s)));
+    if (q.type === "mcq") { if (key === "stem") stack.appendChild(edBlock(`<b>Marking</b><span>the answer</span>`, edAnswerCard(q), "ed-msblock")); continue; }
+    const keys = msKeys.filter(k => k === key || (key === "stem" && k === "q"));
+    if (keys.length) marking(keys);
   }
-  if (keepScroll != null) box.closest(".ed-scroll").scrollTop = keepScroll;
+  const rest = msKeys.filter(k => k !== "q" && !q.pieces[k]);   // (rows of parts with no piece of their own)
+  if (rest.length) marking(rest);
   edOverlay();
+}
+function edRebuild(sf) {                                    // one sheet drawn again (a resize as it goes)
+  const i = ED.surfaces.indexOf(sf);
+  const el = sf.make();
+  const nsf = ED.surfaces.pop();
+  sf.el.replaceWith(el);
+  if (i >= 0) ED.surfaces[i] = nsf;
+  return nsf;
 }
 
 // ---------- what is where: each object's box on its sheet, in screen px ----------
@@ -270,15 +321,21 @@ function edRect(el, base) {
   if (x0 === Infinity) { const r = el.getBoundingClientRect(); return { x: r.left - base.left - 5, y: r.top - base.top - 5, w: 10, h: 10 }; }
   return { x: x0 - base.left, y: y0 - base.top, w: x1 - x0, h: y1 - y0 };
 }
+// Each object's box with its level (parent: the group's id, or null at the top), the origin its x and y count from
+// (ox, oy: its parent's corner), and a text's baselines (bl), all in px on the sheet.
 function edBoxes(sf) {
   if (sf.boxes) return sf.boxes;
   const base = sf.el.getBoundingClientRect(), out = [];
   for (const fr of sf.frames) {
+    const style = edStyle(fr.fk);
     const walk = (list, parent) => {
       for (const o of list) {
         const el = fr.el.querySelector(`[data-id="${o.id}"]`);
         if (!el) continue;
-        out.push({ fk: fr.fk, id: o.id, parent, o, ...edRect(el, base) });
+        const pr = el.parentElement.getBoundingClientRect(), ox = pr.left - base.left, oy = pr.top - base.top;
+        const b = { fk: fr.fk, id: o.id, parent, o, ox, oy, ...edRect(el, base) };
+        if (o.t === "text" && !o.rot) b.bl = CORE.layout.place(o, style).map(l => oy + (o.y + l.baseline) * sf.s);
+        out.push(b);
         const k = edKids(o);
         if (k) walk(k, o.id);
       }
@@ -289,177 +346,544 @@ function edBoxes(sf) {
 }
 const edBoxOf = (sf, ref) => ref && edBoxes(sf).find(b => b.fk === ref.fk && b.id === ref.id);
 const edSurfaceOf = ref => ref && ED.surfaces.find(sf => sf.frames.some(f => f.fk === ref.fk));
-// What a click at (x, y) on a sheet picks: at the level gone into (a group's children) or the top level, the smallest
-// box it falls in (a label over a drawing before the drawing), within the pointer's slop.
-function edHit(sf, x, y, type) {
-  const slop = ED_SLOP[type] ?? 3, level = ED.inside && sf.frames.some(f => f.fk === ED.inside.fk) ? ED.inside.id : null;
-  let best = null;
-  for (const b of edBoxes(sf)) {
-    if (b.parent !== level) continue;
-    if (x < b.x - slop || x > b.x + b.w + slop || y < b.y - slop || y > b.y + b.h + slop) continue;
-    const area = Math.max(b.w, 4) * Math.max(b.h, 4) * (b.o.t === "img" ? 4 : 1);   // (a drawing loses to what is on it)
-    if (!best || area <= best.area) best = { ...b, area };
-  }
-  return best;
+const edAt = (sf, ev) => { const r = sf.el.getBoundingClientRect(); return { x: ev.clientX - r.left, y: ev.clientY - r.top, type: ev.pointerType || "mouse" }; };
+function edCands(sf, at) {                                  // every box under the point, smallest first (a drawing last)
+  const slop = ED_SLOP[at.type] ?? 3;
+  return edBoxes(sf).filter(b => at.x >= b.x - slop && at.x <= b.x + b.w + slop && at.y >= b.y - slop && at.y <= b.y + b.h + slop)
+    .map(b => ({ ...b, area: Math.max(b.w, 4) * Math.max(b.h, 4) * (b.o.t === "img" ? 4 : 1) })).sort((a, b) => a.area - b.area);
+}
+const edLevel = sf => ED.inside && sf.frames.some(f => f.fk === ED.inside.fk) ? ED.inside.id : null;
+// What stands for a thing picked directly: a figure's drawing for the figure, an option's letter for the option.
+function edStandFor(sf, b) {
+  const p = b.parent && edBoxes(sf).find(x => x.fk === b.fk && x.id === b.parent);
+  if (p && p.o.t === "group" && ((b.o.t === "img" && p.o.role === "figure") || (b.o.t === "slot" && p.o.role === "option"))) return p;
+  return b;
+}
+// What a click picks, by the concept: "levels" the level gone into (the top first; Ctrl or Cmd: the deepest);
+// "direct" the deepest thing (or what stands for it); "again" as levels, but a click on the picked group picks its child.
+function edPick(sf, at, { deep = false } = {}) {
+  const cands = edCands(sf, at);
+  if (!cands.length) return null;
+  if (ED.model === "direct" || deep) return edStandFor(sf, cands[0]);
+  const level = edLevel(sf);
+  return cands.find(c => c.parent === level) || null;
+}
+function edNextUnder(sf, at, cur) {                         // a click again on the picked thing: the next one under it
+  const all = edCands(sf, at), level = ED.model === "direct" ? undefined : edLevel(sf);
+  const list = (ED.model === "direct" ? all.map(c => edStandFor(sf, c)) : all.filter(c => c.parent === level))
+    .filter((c, i, a) => a.findIndex(d => d.id === c.id) === i);
+  if (list.length < 2) return null;
+  const i = list.findIndex(c => c.id === cur.id);
+  return list[(i + 1) % list.length];
 }
 
-// ---------- the outlines and handles over the sheets ----------
+// ---------- the outlines, handles and guides over the sheets ----------
+const edUnion = bs => { const x0 = Math.min(...bs.map(b => b.x)), y0 = Math.min(...bs.map(b => b.y)), x1 = Math.max(...bs.map(b => b.x + b.w)), y1 = Math.max(...bs.map(b => b.y + b.h));
+  return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 }; };
+const edPx = (b, pad = 0) => `left:${b.x - pad}px;top:${b.y - pad}px;width:${b.w + 2 * pad}px;height:${b.h + 2 * pad}px`;
+const edCoarse = () => matchMedia("(pointer: coarse)").matches;
+function edHandles(b) {                                     // the handles a picked thing has
+  const o = b.o, small = edCoarse() && b.w < 44 && b.h < 44;
+  if (o.t === "slot" || o.t === "table") return [];
+  if (o.t === "text") return o.rot ? ["rot"] : small ? ["e", "rot"] : ["w", "e", "rot"];
+  return small ? ["se"] : ["nw", "ne", "sw", "se"];
+}
 function edOverlay() {
   for (const sf of ED.surfaces) {
     sf.over.innerHTML = "";
     if (ED.showOrig) continue;
-    if (ED.inside) {
-      const g = edBoxOf(sf, ED.inside);
-      if (g) sf.over.insertAdjacentHTML("beforeend", `<div class="ed-inbox" style="left:${g.x - 3}px;top:${g.y - 3}px;width:${g.w + 6}px;height:${g.h + 6}px"></div>`);
-    }
+    const parts = [];
+    const ctx = ED.inside || (ED.model === "direct" && edOne() && edBoxOf(sf, edOne())?.parent ? { fk: edOne().fk, id: edBoxOf(sf, edOne()).parent } : null);
+    const g = edBoxOf(sf, ctx);
+    if (g) parts.push(`<div class="ed-inbox" style="${edPx(g, 4)}"></div>`);
     const h = edBoxOf(sf, ED.hover);
-    if (h && !(ED.sel && ED.sel.fk === h.fk && ED.sel.id === h.id))
-      sf.over.insertAdjacentHTML("beforeend", `<div class="ed-hover" style="left:${h.x - 2}px;top:${h.y - 2}px;width:${h.w + 4}px;height:${h.h + 4}px"></div>`);
-    const b = edBoxOf(sf, ED.sel);
-    if (!b) continue;
-    const slot = b.o.t === "slot";
-    const box = html(`<div class="ed-selbox${slot ? " ed-slotsel" : ""}" style="left:${b.x - 3}px;top:${b.y - 3}px;width:${b.w + 6}px;height:${b.h + 6}px">
-      <span class="ed-tag">${esc(edKind(b.o))}</span>${slot ? "" : '<i class="ed-h nw"></i><i class="ed-h ne"></i><i class="ed-h sw"></i><i class="ed-h se"></i>'}</div>`).firstChild;
+    if (h && !edPicked(ED.hover)) parts.push(`<div class="ed-hover" style="${edPx(h, 2)}"></div>`);
+    const bs = ED.sels.map(r => edBoxOf(sf, r)).filter(Boolean);
+    if (bs.length > 1) for (const b of bs) parts.push(`<div class="ed-selone" style="${edPx(b, 2)}"></div>`);
+    sf.over.innerHTML = parts.join("");
+    if (!bs.length) continue;
+    const u = bs.length > 1 ? edUnion(bs) : bs[0], one = bs.length === 1 ? bs[0] : null;
+    const box = html(`<div class="ed-selbox${one?.o.t === "slot" ? " ed-slotsel" : ""}${bs.length > 1 ? " ed-multi" : ""}" style="${edPx(u, 3)}">
+      <span class="ed-tag">${esc(one ? edKind(one.o) : `${bs.length} things`)}</span>
+      ${(one ? edHandles(one) : []).map(k => `<i class="ed-h ${k}" data-h="${k}"></i>`).join("")}</div>`).firstChild;
     sf.over.appendChild(box);
-    ED.frame?.overlay?.(sf, b, box);
+    ED.frame?.overlay?.(sf, u, box);
   }
 }
-function edSelect(ref) {
-  const same = ref && ED.sel && ref.fk === ED.sel.fk && ref.id === ED.sel.id;
-  ED.sel = ref;
+function edSelect(refs, { keepInside = false } = {}) {
+  refs = (Array.isArray(refs) ? refs : refs ? [refs] : []).filter(Boolean);
+  const same = refs.length === ED.sels.length && refs.every((r, i) => edSame(r, ED.sels[i]));
+  ED.sels = refs;
+  if (refs[0]) ED.lastFk = refs[0].fk;
+  if (!keepInside && ED.model === "direct") ED.inside = null;
   if (!same) { ED.lastMerge = null; ED.frame?.selected?.(); }
   edOverlay();
   edPanels();
-  for (const el of $$('[data-ed="delete"]')) el.disabled = !ref;
+  edRefreshChrome();
 }
-function edEnter(b, at) {                                   // into a group: its child under the point, or the group's first
+function edToggle(b) {                                      // Shift: add to what is picked, or take away (one level only)
+  const ref = { fk: b.fk, id: b.id };
+  if (edPicked(ref)) return edSelect(ED.sels.filter(r => !edSame(r, ref)), { keepInside: true });
+  const sf = edSurfaceOf(ref), first = ED.sels[0] && edBoxOf(sf, ED.sels[0]);
+  if (first && (first.fk !== b.fk || first.parent !== b.parent)) return edSelect(ref);
+  edSelect([...ED.sels, ref], { keepInside: true });
+}
+function edEnter(b, at) {                                   // into a group: its child under the point, or its first
   if (!edKids(b.o)?.length) return false;
   ED.inside = { fk: b.fk, id: b.id };
   const sf = edSurfaceOf(ED.inside);
-  const child = at && edHit(sf, at.x, at.y, at.type);
-  edSelect(child ? { fk: child.fk, id: child.id } : { fk: b.fk, id: edKids(b.o)[0].id });
+  const child = at && edCands(sf, at).find(c => c.parent === b.id);
+  edSelect(child ? { fk: child.fk, id: child.id } : { fk: b.fk, id: edKids(b.o)[0].id }, { keepInside: true });
   return true;
 }
-function edUp() {                                           // out of the group gone into (Esc, or the path in the panel)
-  if (ED.inside) { const g = ED.inside; ED.inside = null; edSelect(g); }
-  else if (ED.sel) edSelect(null);
+function edUp() {                                           // up a level: the group around what is picked, else nothing
+  const one = edOne(), sf = one && edSurfaceOf(one), b = sf && edBoxOf(sf, one);
+  if (b?.parent) {
+    const p = { fk: b.fk, id: b.parent }, pb = edBoxOf(sf, p);
+    ED.inside = pb?.parent ? { fk: b.fk, id: pb.parent } : null;
+    return edSelect(p, { keepInside: true });
+  }
+  if (ED.inside && !one) { const g = ED.inside; ED.inside = null; return edSelect(g); }
+  ED.inside = null;
+  edSelect([]);
 }
-function edOpenObj(b, at) {                                 // a double click or double tap: in, or what that edits
+function edOpenObj(b, at) {                                 // a double click or tap: in, or what that edits
   if (b.o.t === "group" || b.o.t === "table") { if (b.o.t === "table") toast("Editing a table's cells is round 4"); return edEnter(b, at); }
   if (b.o.t === "text") return toast(edKind(b.o) === "Formula" ? "Editing a formula is round 3 (text and maths)" : "Typing in a text is round 3 (text and maths)");
   if (b.o.t === "slot") return toast("The paper fills this in when the question is put in a paper: it moves, but is not typed");
 }
 
-// ---------- pointer: select, go in, drag ----------
-let edPress = null, edLastTap = null;
-function edLocal(sf, ev) { const r = sf.el.getBoundingClientRect(); return { x: ev.clientX - r.left, y: ev.clientY - r.top, type: ev.pointerType }; }
+// ---------- snapping: guides for a moving box ----------
+// Targets: the other things at the level (their edges and centres, a text's baselines), the piece's column (the
+// number edge, the text edge, the right edge) and, for one thing, where the paper printed it.
+function edTargets(sf, moving) {
+  const ids = new Set(moving.map(b => b.id)), fk = moving[0].fk, parent = moving[0].parent;
+  const xs = [], ys = [];
+  for (const b of edBoxes(sf)) {
+    if (b.fk !== fk || b.parent !== parent || ids.has(b.id)) continue;
+    xs.push({ v: b.x, b }, { v: b.x + b.w / 2, b, c: 1 }, { v: b.x + b.w, b });
+    ys.push({ v: b.y, b }, { v: b.y + b.h / 2, b, c: 1 }, { v: b.y + b.h, b });
+    for (const v of b.bl || []) ys.push({ v, b, bl: 1 });
+  }
+  if (parent == null) {                                     // (the column: in the piece's own frame)
+    const [kind, key] = edSplit(fk), fr = sf.frames.find(f => f.fk === fk), base = sf.el.getBoundingClientRect(), o0 = fr.el.getBoundingClientRect();
+    const fx = o0.left - base.left, w = kind === "q" ? edShown().pieces[key].w : edShown().ms[key].row.body.w;
+    const texts = edObjects(fk).filter(o => o.t === "text" && !o.rot && !ids.has(o.id)).map(o => o.x);
+    const edge = texts.length ? texts.sort((a, b) => texts.filter(v => Math.abs(v - b) < 0.5).length - texts.filter(v => Math.abs(v - a) < 0.5).length)[0] : null;
+    const col = v => ({ v: fx + v * sf.s, col: 1 });
+    xs.push(col(0), col(w));
+    if (edge != null && edge > 1) xs.push(col(edge));
+  }
+  return { xs, ys };
+}
+function edSnapMove(G, dx, dy) {
+  const T = ED_SNAP, U = G.u, out = { dx, dy, gx: null, gy: null };
+  const near = (lines, vals, d) => { let best = null; for (const t of lines) for (const v of vals) { const e = t.v - (v + d); if (Math.abs(e) <= T && (!best || Math.abs(e) < Math.abs(best.e))) best = { e, t, v }; } return best; };
+  if (G.orig) {                                             // (where the paper printed it, before anything else)
+    const ex = G.orig.dx - dx, ey = G.orig.dy - dy;
+    if (Math.abs(ex) <= T && Math.abs(ey) <= T) return { dx: G.orig.dx, dy: G.orig.dy, orig: true };
+  }
+  const bx = G.lockY ? null : near(G.t.xs, [U.x, U.x + U.w / 2, U.x + U.w], dx);
+  const by = G.lockX ? null : near(G.t.ys, [U.y, U.y + U.h / 2, U.y + U.h, ...G.bl], dy);
+  if (bx) { out.dx = dx + bx.e; out.gx = bx; }
+  if (by) { out.dy = dy + by.e; out.gy = by; }
+  return out;
+}
+function edGuides(sf, G, m) {                               // the guides a snap shows, while a box moves
+  const U = { x: G.u.x + m.dx, y: G.u.y + m.dy, w: G.u.w, h: G.u.h };
+  const parts = [];
+  if (m.orig) parts.push(`<div class="ed-ghost" style="${edPx(U, 3)}"><span>As printed</span></div>`);
+  if (m.gx) { const t = m.gx.t, y0 = t.col ? 0 : Math.min(U.y, t.b.y), y1 = t.col ? sf.el.offsetHeight : Math.max(U.y + U.h, t.b.y + t.b.h);
+    parts.push(`<div class="ed-guide v${t.col ? " col" : ""}" style="left:${t.v}px;top:${y0 - 6}px;height:${y1 - y0 + 12}px"></div>`); }
+  if (m.gy) { const t = m.gy.t, x0 = Math.min(U.x, t.b.x), x1 = Math.max(U.x + U.w, t.b.x + t.b.w);
+    parts.push(`<div class="ed-guide h${t.bl ? " bl" : ""}" style="top:${t.v}px;left:${x0 - 6}px;width:${x1 - x0 + 12}px"></div>`); }
+  let layer = sf.over.querySelector(".ed-guides");
+  if (!layer) { layer = document.createElement("div"); layer.className = "ed-guides"; sf.over.appendChild(layer); }
+  layer.innerHTML = parts.join("");
+}
+
+// ---------- pointer: pick, go in, drag, draw a rectangle, resize, turn ----------
+let edPress = null, edLastTap = null, edLongTimer = null;
+const edTouches = new Map();                                // touch pointers down on the paper (pinch, two-finger tap)
+let edPinch = null;
 function edPointerDown(ev) {
+  if (ev.pointerType === "touch") {
+    edTouches.set(ev.pointerId, { x: ev.clientX, y: ev.clientY, t: Date.now(), x0: ev.clientX, y0: ev.clientY });
+    if (edTouches.size >= 2) {                              // (a second finger: a pinch, or a two- or three-finger tap)
+      if (edPinch) { edPinch.n = Math.max(edPinch.n, edTouches.size); return; }
+      const p = edPress;
+      edCancelPress();
+      if (p?.resize) edCommit(); else if (p?.drag) edRefresh();
+      return edPinchStart();
+    }
+  }
   if (ev.button > 0 || ED.showOrig) return;
-  const sheet = ev.target.closest(".ed-sheet");
   if (ev.target.closest(".ed-float, .answer-opt, button, a, input, select")) return;
-  if (!sheet) { edPress = { ev, sf: null, x: ev.clientX, y: ev.clientY, type: ev.pointerType }; return; }
-  const sf = sheet._sf, at = edLocal(sf, ev);
-  const onSel = !!ev.target.closest(".ed-selbox");
-  let hit = edHit(sf, at.x, at.y, at.type);
-  if (onSel && ED.sel) hit = { ...edBoxOf(sf, ED.sel) };    // (a press on the selection moves the selection)
-  edPress = { sf, at, hit, x: ev.clientX, y: ev.clientY, type: ev.pointerType, id: ev.pointerId, drag: false,
-              canDrag: !!hit && (onSel || ev.pointerType !== "touch") };   // (touch: select first, then drag; a drag elsewhere scrolls)
-  if (ev.pointerType !== "touch" && hit && !onSel) edSelect({ fk: hit.fk, id: hit.id });
-  if (edPress.canDrag) ev.preventDefault();
+  const focused = document.activeElement;                   // (the canvas has the keys: a button or field lets go of them)
+  if (focused && focused !== document.body && !focused.closest("#ed-canvas")) focused.blur();
+  const sheet = ev.target.closest(".ed-sheet"), type = ev.pointerType || "mouse";
+  const base = { x: ev.clientX, y: ev.clientY, type, id: ev.pointerId, shift: ev.shiftKey || ED.mods.add, alt: ev.altKey, mod: ev.ctrlKey || ev.metaKey, t: Date.now() };
+  if (!sheet) { edPress = { ...base, sf: null }; return; }
+  const sf = sheet._sf, at = edAt(sf, ev);
+  const handle = ev.target.closest(".ed-h");
+  if (handle && edOne()) { ev.preventDefault(); return edResizeStart(sf, at, handle.dataset.h, base); }
+  const onSel = !!ev.target.closest(".ed-selbox") && !base.shift;
+  let hit = onSel ? null : edPick(sf, at, { deep: base.mod });
+  if (!onSel && !hit && ED.inside && ED.model !== "direct") { ED.inside = null; hit = edPick(sf, at, { deep: base.mod }); }   // (a click outside the group gone into)
+  edPress = { ...base, sf, at, hit, onSel, was: ED.sels.slice(), drag: false, band: false };
+  if (type !== "touch") {                                   // (a mouse or pen picks at once; a finger on lifting, as a scroll may follow)
+    if (hit && base.shift) edToggle(hit);
+    else if (hit && !edPicked(hit)) { if (hit.parent && ED.model !== "direct") ED.inside = { fk: hit.fk, id: hit.parent }; edSelect({ fk: hit.fk, id: hit.id }, { keepInside: true }); }
+    if (hit || onSel) ev.preventDefault();
+  } else {
+    edLongTimer = setTimeout(() => edLongPress(), ED_LONG);
+  }
+}
+function edCancelPress() { clearTimeout(edLongTimer); edPress = null; document.body.classList.remove("ed-dragging"); }
+function edLongPress() {                                    // a finger held still: the menu (on a thing), or a rectangle (on the paper)
+  const p = edPress;
+  if (!p || p.drag || !p.sf) return;
+  navigator.vibrate?.(8);
+  const cands = edCands(p.sf, p.at);
+  if (cands.length || p.onSel) { edPress = null; return edMenu(p.sf, p.at, p.x, p.y); }
+  p.band = true; p.bandAt = p.at;
+  edBandDraw(p, p.at);
 }
 function edPointerMove(ev) {
-  if (!edPress) {                                           // (a mouse over the paper: what a click would pick, outlined)
+  if (ev.pointerType === "touch" && edTouches.has(ev.pointerId)) { const t = edTouches.get(ev.pointerId); t.x = ev.clientX; t.y = ev.clientY; if (edPinch) return edPinchMove(); }
+  const p = edPress;
+  if (!p) {                                                 // (a mouse over the paper: what a click would pick, outlined)
     if (ev.pointerType !== "mouse" || ED.showOrig) return;
     const sheet = ev.target.closest(".ed-sheet");
     let b = null;
-    if (sheet && !ev.target.closest(".ed-float")) { const at = edLocal(sheet._sf, ev); b = edHit(sheet._sf, at.x, at.y, "mouse"); }
+    if (sheet && !ev.target.closest(".ed-float, .ed-h")) { const at = edAt(sheet._sf, ev); b = ev.target.closest(".ed-selbox") ? null : edPick(sheet._sf, at, { deep: ev.ctrlKey || ev.metaKey }); }
     if ((b?.id ?? null) !== (ED.hover?.id ?? null) || (b?.fk ?? null) !== (ED.hover?.fk ?? null)) { ED.hover = b && { fk: b.fk, id: b.id }; edOverlay(); }
     return;
   }
-  const p = edPress, dx = ev.clientX - p.x, dy = ev.clientY - p.y;
+  if (p.resize) return edResizeMove(p, ev);
+  const dx = ev.clientX - p.x, dy = ev.clientY - p.y;
+  if (p.band) return edBandDraw(p, edAt(p.sf, ev));
   if (!p.drag) {
     if (Math.hypot(dx, dy) < (ED_DRAG[p.type] ?? 4)) return;
-    if (!p.canDrag) { edPress = null; return; }
-    p.drag = true;
-    try { ev.target.setPointerCapture?.(p.id); } catch {}
-    const fr = p.sf.frames.find(f => f.fk === p.hit.fk);
-    p.el = fr.el.querySelector(`[data-id="${p.hit.id}"]`);
-    p.o = edFind(edObjects(p.hit.fk), p.hit.id);
-    p.box = p.sf.over.querySelector(".ed-selbox");
-    p.box0 = p.box && { left: parseFloat(p.box.style.left), top: parseFloat(p.box.style.top) };
-    document.body.classList.add("ed-dragging");
+    clearTimeout(edLongTimer);
+    if (!p.sf) { edPress = null; return; }
+    const canDrag = p.type === "touch" ? p.onSel : (p.onSel || (p.hit && edPicked(p.hit)));
+    if (!canDrag) {
+      if (p.type !== "touch" && !p.hit) { p.band = true; p.bandAt = p.at; return edBandDraw(p, edAt(p.sf, ev)); }   // (a mouse on the paper: a rectangle)
+      edPress = null; return;                               // (a finger: the page scrolls)
+    }
+    edDragStart(p);
   }
-  const s = p.sf.s;
-  p.dx = dx / s; p.dy = dy / s;
-  p.el.style.left = `${p.o.x + p.dx}px`;
-  p.el.style.top = `${p.o.y + p.dy}px`;
-  if (p.box) { p.box.style.left = `${p.box0.left + dx}px`; p.box.style.top = `${p.box0.top + dy}px`; }
-  ED.frame?.dragging?.(p);
+  edDragMove(p, ev, dx, dy);
 }
 function edPointerUp(ev) {
+  if (ev.pointerType === "touch") {
+    edTouches.delete(ev.pointerId);
+    if (edPinch) { if (!edTouches.size) edPinchEnd(); return; }
+  }
+  clearTimeout(edLongTimer);
   const p = edPress;
   edPress = null;
   document.body.classList.remove("ed-dragging");
   if (!p) return;
-  if (p.drag) {
-    const { fk, id } = p.hit, dx = p.dx, dy = p.dy;
-    edChange(q => { const o = edFind(edObjects(fk, q), id); o.x = Math.round((o.x + dx) * 100) / 100; o.y = Math.round((o.y + dy) * 100) / 100; });
+  if (p.resize) return edCommit();
+  if (p.band) return edBandEnd(p, edAt(p.sf, ev));
+  if (p.drag) return edDragEnd(p);
+  if (!p.sf) { if (ED.sels.length || ED.inside) { ED.inside = null; edSelect([]); } return; }
+  const now = Date.now(), target = p.onSel ? edOne() : p.hit;
+  const dbl = edLastTap && target && now - edLastTap.t < ED_DBL && Math.hypot(ev.clientX - edLastTap.x, ev.clientY - edLastTap.y) < 24 && edLastTap.id === target.id;
+  edLastTap = dbl ? null : { t: now, x: ev.clientX, y: ev.clientY, id: target?.id };
+  if (dbl) { const b = edBoxOf(p.sf, target); return b && edOpenObj(b, p.at); }
+  if (p.onSel) {                                            // a click on what was already picked
+    const one = edOne(), b = one && edBoxOf(p.sf, one);
+    if (!b) return;
+    if (ED.model === "again" && edKids(b.o)?.length) {      // ("again": its child under the point)
+      const child = edCands(p.sf, p.at).find(c => c.parent === b.id);
+      if (child) { ED.inside = { fk: b.fk, id: b.id }; return edSelect({ fk: child.fk, id: child.id }, { keepInside: true }); }
+    }
+    if (ED.model === "direct" || p.alt) {                   // ("direct", or Alt: the next thing under it)
+      const next = edNextUnder(p.sf, p.at, b);
+      if (next) return edSelect({ fk: next.fk, id: next.id }, { keepInside: true });
+    }
     return;
   }
-  const now = Date.now(), dbl = edLastTap && now - edLastTap.t < 400 && Math.hypot(ev.clientX - edLastTap.x, ev.clientY - edLastTap.y) < 24 && p.hit && edLastTap.id === p.hit.id;
-  edLastTap = dbl ? null : { t: now, x: ev.clientX, y: ev.clientY, id: p.hit?.id };
-  if (!p.sf) { if (ED.sel || ED.inside) { ED.inside = null; edSelect(null); } return; }
-  if (dbl) return edOpenObj(p.hit, p.at);
-  if (p.hit) edSelect({ fk: p.hit.fk, id: p.hit.id });
-  else if (ED.inside) { const g = edBoxOf(p.sf, ED.inside); if (!g || p.at.x < g.x || p.at.x > g.x + g.w || p.at.y < g.y || p.at.y > g.y + g.h) edUp(); }
-  else edSelect(null);
+  if (p.type === "touch") {                                 // (a finger picks on lifting)
+    if (p.hit && p.shift) return edToggle(p.hit);
+    if (p.hit) { if (p.hit.parent && ED.model !== "direct") ED.inside = { fk: p.hit.fk, id: p.hit.parent }; return edSelect({ fk: p.hit.fk, id: p.hit.id }, { keepInside: true }); }
+  } else if (p.hit && p.alt && p.was.length === 1) {        // (Alt-click: the next thing under the point at this level)
+    const next = edNextUnder(p.sf, p.at, edBoxOf(p.sf, p.was[0]) || p.hit);
+    if (next) return edSelect({ fk: next.fk, id: next.id }, { keepInside: true });
+  }
+  if (!p.hit && !p.shift) { ED.inside = null; edSelect([]); }  // (the paper: nothing picked, out of every group)
+}
+
+// moving what is picked
+function edDragStart(p) {
+  p.drag = true;
+  const sf = p.sf;
+  const bs = ED.sels.map(r => edBoxOf(sf, r)).filter(Boolean);
+  if (!bs.length) { p.drag = false; return; }
+  const fr = sf.frames.find(f => f.fk === bs[0].fk);
+  p.items = bs.map(b => ({ b, el: fr.el.querySelector(`[data-id="${b.id}"]`), o: b.o }));
+  p.u = edUnion(bs);
+  p.G = { u: p.u, t: edTargets(sf, bs), bl: bs.length === 1 ? (bs[0].bl || []).slice(0, 1) : [], orig: null };
+  if (bs.length === 1) {                                    // (where the paper printed it, if it came from the paper)
+    const was = edFind(edObjects(bs[0].fk, ED.orig), bs[0].id);
+    if (was && (Math.abs(was.x - bs[0].o.x) > 0.05 || Math.abs(was.y - bs[0].o.y) > 0.05)) p.G.orig = { dx: (was.x - bs[0].o.x) * sf.s, dy: (was.y - bs[0].o.y) * sf.s };
+  }
+  p.box = sf.over.querySelector(".ed-selbox");
+  p.ones = [...sf.over.querySelectorAll(".ed-selone")].map(el => ({ el, l: parseFloat(el.style.left), t: parseFloat(el.style.top) }));
+  p.box0 = p.box && { l: parseFloat(p.box.style.left), t: parseFloat(p.box.style.top) };
+  ED.hover = null;
+  sf.over.querySelector(".ed-hover")?.remove();
+  document.body.classList.add("ed-dragging");
+  ED.frame?.dragging?.(p);
+}
+function edDragMove(p, ev, dx, dy) {
+  if (ev.shiftKey || ED.mods.axis) { if (Math.abs(dx) > Math.abs(dy)) dy = 0; else dx = 0; }   // (Shift: straight)
+  const snapping = ED.snap !== (ev.altKey || ED.mods.free);
+  p.G.lockX = dy === 0 && (ev.shiftKey || ED.mods.axis); p.G.lockY = dx === 0 && (ev.shiftKey || ED.mods.axis);
+  const m = snapping ? edSnapMove(p.G, dx, dy) : { dx, dy };
+  const s = p.sf.s;
+  p.dx = m.dx / s; p.dy = m.dy / s;
+  for (const it of p.items) { it.el.style.left = `${it.o.x + p.dx}px`; it.el.style.top = `${it.o.y + p.dy}px`; }
+  if (p.box) { p.box.style.left = `${p.box0.l + m.dx}px`; p.box.style.top = `${p.box0.t + m.dy}px`; }
+  for (const o of p.ones) { o.el.style.left = `${o.l + m.dx}px`; o.el.style.top = `${o.t + m.dy}px`; }
+  edGuides(p.sf, p.G, snapping ? m : { dx: m.dx, dy: m.dy });
+}
+function edDragEnd(p) {
+  const refs = p.items.map(it => ({ fk: it.b.fk, id: it.b.id })), dx = p.dx || 0, dy = p.dy || 0;
+  if (!dx && !dy) return edRefresh();
+  edChange(q => { for (const r of refs) { const o = edFind(edObjects(r.fk, q), r.id); o.x = Math.round((o.x + dx) * 100) / 100; o.y = Math.round((o.y + dy) * 100) / 100; } });
+}
+
+// a rectangle drawn on the paper: what it holds wholly, at the level
+function edBandDraw(p, at) {
+  const r = { x: Math.min(p.bandAt.x, at.x), y: Math.min(p.bandAt.y, at.y), w: Math.abs(at.x - p.bandAt.x), h: Math.abs(at.y - p.bandAt.y) };
+  let el = p.sf.over.querySelector(".ed-band");
+  if (!el) { el = document.createElement("div"); el.className = "ed-band"; p.sf.over.appendChild(el); }
+  el.setAttribute("style", edPx(r));
+  p.rect = r;
+}
+function edBandEnd(p, at) {
+  p.sf.over.querySelector(".ed-band")?.remove();
+  const r = p.rect;
+  if (!r || (r.w < 3 && r.h < 3)) return;
+  const level = edLevel(p.sf);
+  const inBand = edBoxes(p.sf).filter(b => b.parent === level && b.x >= r.x && b.y >= r.y && b.x + b.w <= r.x + r.w && b.y + b.h <= r.y + r.h);
+  const byFrame = inBand.length ? inBand.filter(b => b.fk === inBand[0].fk) : [];
+  const refs = byFrame.map(b => ({ fk: b.fk, id: b.id }));
+  if (p.shift) { const keep = ED.sels.filter(s => s.fk === refs[0]?.fk && edBoxOf(p.sf, s)?.parent === level); return edSelect([...keep, ...refs.filter(x => !keep.some(k => edSame(k, x)))], { keepInside: true }); }
+  edSelect(refs, { keepInside: true });
+}
+
+// resizing and turning one picked thing (the copy changed as it goes: the sheet drawn again; one undo step)
+function edResizeStart(sf, at, h, base) {
+  const ref = edOne(), b = edBoxOf(sf, ref);
+  edBegin();
+  const o = edFind(edObjects(ref.fk, ED.q), ref.id);
+  edPress = { ...base, sf, resize: h, ref, start: structuredClone(o), b, at0: at, style: edStyle(ref.fk), drag: true };
+  if (h === "rot") { const px = b.ox + o.x * sf.s, py = b.oy + o.y * sf.s; edPress.pivot = { x: px, y: py }; edPress.a0 = Math.atan2(at.y - py, at.x - px) * 180 / Math.PI; }
+  document.body.classList.add("ed-dragging");
+}
+function edScaleInto(o, s0, f, style) {                     // a group's content scaled: positions, sizes, text sizes
+  o.x = s0.x * f; o.y = s0.y * f;
+  edScaleBody(o, s0, f, style);
+}
+function edScaleBody(o, s0, f, style) {
+  if ("w" in s0 && o.t !== "text") o.w = s0.w * f;
+  if ("h" in s0) o.h = s0.h * f;
+  if (o.t === "text") {
+    o.w = s0.w * f; o.size = (s0.size ?? style.size) * f; o.ps = (s0.ps ?? style.ps) * f;
+    o.paras.forEach((p, i) => p.runs.forEach((r, j) => { const r0 = s0.paras[i].runs[j]; if (r0.size) r.size = r0.size * f; }));
+  }
+  if (o.children) o.children.forEach((c, i) => edScaleInto(c, s0.children[i], f, style));
+  if (o.t === "table") { o.cols = s0.cols.map(w => w * f); o.rows = s0.rows.map(h => h * f); o.cells.forEach((c, i) => (c.children || []).forEach((k, j) => edScaleInto(k, s0.cells[i].children[j], f, style))); }
+}
+function edResizeMove(p, ev) {
+  const at = edAt(p.sf, ev), s = p.sf.s, h = p.resize, o0 = p.start;
+  const o = edFind(edObjects(p.ref.fk, ED.q), p.ref.id);
+  const dx = (at.x - p.at0.x) / s, dy = (at.y - p.at0.y) / s;
+  if (h === "rot") {
+    let a = (o0.rot || 0) + Math.atan2(at.y - p.pivot.y, at.x - p.pivot.x) * 180 / Math.PI - p.a0;
+    a = ((a % 360) + 540) % 360 - 180;
+    if (!(ev.altKey || ED.mods.free)) { const r90 = Math.round(a / 90) * 90; a = Math.abs(a - r90) < 8 ? r90 : Math.round(a / 15) * 15; }
+    if (a) o.rot = a; else delete o.rot;
+    if (o.rot === 0 || o.rot === -0) delete o.rot;
+    p.angle = a;
+  } else if (o.t === "text") {                              // (its width: the lines are re-broken in round 3)
+    const w = Math.max(8, h === "e" ? o0.w + dx : o0.w - dx);
+    o.w = Math.round(w * 10) / 10;
+    if (h === "w") o.x = Math.round((o0.x + o0.w - w) * 10) / 10;
+  } else {                                                   // a corner: proportions kept (a picture freed by Shift)
+    const sx = h.includes("e") ? 1 : -1, sy = h.includes("s") ? 1 : -1;
+    let w = Math.max(6, o0.w + sx * dx), hh = Math.max(6, o0.h + sy * dy);
+    const free = o.t === "img" && ED.lock === (ev.shiftKey || ED.mods.add);   // (Shift the other way from the panel's lock)
+    if (!free) { const f = Math.max(w / o0.w, hh / o0.h); w = o0.w * f; hh = o0.h * f; }
+    if (o.t === "group" || o.t === "table") edScaleBody(o, o0, w / o0.w, p.style);
+    else { o.w = w; o.h = hh; }
+    o.x = sx > 0 ? o0.x : o0.x + o0.w - w;
+    o.y = sy > 0 ? o0.y : o0.y + o0.h - hh;
+  }
+  edEnsureMaths(ED.q);                                      // (a formula in a scaled group, at its new size)
+  p.sf = edRebuild(p.sf);
+  edOverlay();
+  const box = p.sf.over.querySelector(".ed-selbox");
+  if (box) box.insertAdjacentHTML("beforeend", `<span class="ed-measure">${h === "rot" ? `${Math.round(p.angle || 0)}°` : o.t === "text" ? `${edNum(o.w)} pt wide` : `${edNum(o.w)} × ${edNum(o.h)} pt`}</span>`);
+}
+
+// two fingers: pinch to zoom; a two-finger tap undoes, a three-finger tap redoes
+function edPinchStart() {
+  const [a, b] = [...edTouches.values()];
+  const stack = $("#ed-canvas .ed-stack");
+  if (!stack || !b) return;
+  const r = stack.getBoundingClientRect(), mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+  edPinch = { d0: Math.hypot(a.x - b.x, a.y - b.y), z0: ED.scale / PRINT, mid, py: mid.y - r.top, t: Date.now(), n: edTouches.size, moved: false, stack };
+  stack.style.transformOrigin = `${mid.x - r.left}px ${mid.y - r.top}px`;
+}
+function edPinchMove() {
+  const ts = [...edTouches.values()];
+  if (ts.length < 2 || !edPinch) return;
+  edPinch.n = Math.max(edPinch.n, ts.length);
+  const d = Math.hypot(ts[0].x - ts[1].x, ts[0].y - ts[1].y), f = d / edPinch.d0;
+  if (Math.abs(f - 1) > 0.04 || ts.some(t => Math.hypot(t.x - t.x0, t.y - t.y0) > 12)) edPinch.moved = true;
+  edPinch.f = Math.max(0.4 / edPinch.z0, Math.min(3 / edPinch.z0, f));
+  if (edPinch.moved) edPinch.stack.style.transform = `scale(${edPinch.f})`;
+}
+function edPinchEnd() {
+  const p = edPinch;
+  edPinch = null;
+  if (!p) return;
+  if (!p.moved && Date.now() - p.t < 350) { p.stack.style.transform = ""; return p.n >= 3 ? edRedo() : edUndo(); }
+  if (!p.f || Math.abs(p.f - 1) < 0.04) { p.stack.style.transform = ""; return; }
+  ED.zoom = Math.round(p.z0 * p.f * 100) / 100;
+  edRefresh();
+  const r = $("#ed-canvas .ed-stack")?.getBoundingClientRect();
+  if (r) (document.querySelector(".ed-scroll") || window).scrollBy(0, r.top + p.py * p.f - p.mid.y);
+}
+
+// the menu at a point (a right click, or a long press): what is under it, then the actions
+function edMenu(sf, at, cx, cy) {
+  const cands = edCands(sf, at).filter((c, i, a) => a.findIndex(d => d.id === c.id) === i);
+  const pick = edPick(sf, at);                              // (what the click would pick is picked first)
+  if (pick && !edPicked(pick)) { if (ED.model !== "direct") ED.inside = pick.parent ? { fk: pick.fk, id: pick.parent } : null; edSelect({ fk: pick.fk, id: pick.id }, { keepInside: true }); }
+  const item = (act, ic, l, extra = "", dis = false) => `<button class="pop-item" data-ed="${act}" ${extra} ${dis ? "disabled" : ""}>${icon(ic)}<span class="pi-main"><b>${l}</b></span></button>`;
+  const here = cands.length > 1 ? `<div class="ed-menuh">What is here</div>${cands.map(c => `<button class="pop-item ed-hereitem" data-ed="pickref" data-fk="${c.fk}" data-id="${c.id}" aria-current="${edPicked(c)}">
+      <span class="pi-main"><b>${esc(edKind(c.o))}</b>${edSnippet(c.o) ? `<small>${esc(edSnippet(c.o))}</small>` : ""}</span>${c.parent ? `<span class="dim ed-depth">in ${esc(edKind(edBoxes(sf).find(x => x.id === c.parent && x.fk === c.fk)?.o || {}))}</span>` : ""}</button>`).join("")}<div class="pop-sep"></div>` : "";
+  const n = ED.sels.length, one = edSelObj();
+  edPopAt(cx, cy, `<div class="pop-list ed-menu">${here}${item("cut", "cut", "Cut", "", !n)}${item("copy", "copy", "Copy", "", !n)}${item("paste", "paste", "Paste", "", !ED.clip)}${item("dup", "dup", "Duplicate", "", !n)}
+    <div class="pop-sep"></div>${n > 1 ? item("group", "group", "Group") : ""}${one?.t === "group" && one.role !== "option" ? item("ungroup", "ungroup", "Ungroup") : ""}${one && edKids(one)?.length ? item("enter", "inside", "Go inside") : ""}
+    ${item("delete", "trash", "Delete", "", !n)}</div>`);
 }
 
 // ---------- keys ----------
 function edKey(ev) {
-  if (!ED.q || $("#layer .scrim-layer")) return;
+  if (!ED.q || $("#layer .scrim-layer") || !$("#ed-canvas")) return;
   const typing = ev.target.closest?.("input, select, textarea");
-  const mod = ev.ctrlKey || ev.metaKey;
-  if (mod && ev.key.toLowerCase() === "s") { ev.preventDefault(); return edSave(); }
-  if (ev.key === "Escape") { if (typing) return ev.target.blur(); if ($(".pop-layer")) return edPopClose(); if (ED.frame?.escape?.()) return; return edUp(); }
+  const onPage = !document.activeElement || document.activeElement === document.body || !!document.activeElement.closest?.("#ed-canvas");   // (not a button with the focus)
+  const mod = ev.ctrlKey || ev.metaKey, k = ev.key.toLowerCase();
+  if (mod && k === "s") { ev.preventDefault(); return edSave(); }
+  if (ev.key === "Escape") { if (typing) return ev.target.blur(); if ($(".ed-poplayer")) return edPopClose(); return edUp(); }
   if (typing || ED.showOrig) return;
-  if (mod && ev.key.toLowerCase() === "z") { ev.preventDefault(); return ev.shiftKey ? edRedo() : edUndo(); }
-  if (mod && ev.key.toLowerCase() === "y") { ev.preventDefault(); return edRedo(); }
-  const o = edSelObj();
-  if (!o) return;
+  if (mod && k === "z") { ev.preventDefault(); return ev.shiftKey ? edRedo() : edUndo(); }
+  if (mod && k === "y") { ev.preventDefault(); return edRedo(); }
+  if (mod && k === "c") { ev.preventDefault(); return edCopy(); }
+  if (mod && k === "x") { ev.preventDefault(); return edCut(); }
+  if (mod && k === "v") { ev.preventDefault(); return edPaste(); }
+  if (mod && k === "d") { ev.preventDefault(); return edDuplicate(); }
+  if (mod && k === "g") { ev.preventDefault(); return ev.shiftKey ? edUngroup() : edGroup(); }
+  if (mod && k === "a") { ev.preventDefault(); return edSelectAll(); }
+  if (ev.key === "Tab" && onPage) { ev.preventDefault(); return edTab(ev.shiftKey ? -1 : 1); }
+  if (!ED.sels.length) return;
   const arrows = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
-  if (arrows[ev.key]) {
-    ev.preventDefault();
-    const [ax, ay] = arrows[ev.key], step = ED_NUDGE[ev.shiftKey ? 1 : 0], { fk, id } = ED.sel;
-    return edChange(q => { const t = edFind(edObjects(fk, q), id); t.x = Math.round((t.x + ax * step) * 100) / 100; t.y = Math.round((t.y + ay * step) * 100) / 100; }, { merge: `nudge:${fk}:${id}` });
-  }
+  if (arrows[ev.key]) { ev.preventDefault(); return edNudge(...arrows[ev.key], ED_NUDGE[ev.shiftKey ? 1 : 0]); }
   if (ev.key === "Delete" || ev.key === "Backspace") { ev.preventDefault(); return edDelete(); }
-  if (ev.key === "Enter") { const sf = edSurfaceOf(ED.sel), b = sf && edBoxOf(sf, ED.sel); if (b) { ev.preventDefault(); edOpenObj(b, null); } }
+  if (ev.key === "Enter" && onPage) { const one = edOne(), sf = one && edSurfaceOf(one), b = sf && edBoxOf(sf, one); if (b) { ev.preventDefault(); edOpenObj(b, null); } }
 }
 
 // ---------- actions ----------
+function edNudge(ax, ay, step) {
+  const refs = ED.sels.slice();
+  edChange(q => { for (const r of refs) { const t = edFind(edObjects(r.fk, q), r.id); t.x = Math.round((t.x + ax * step) * 100) / 100; t.y = Math.round((t.y + ay * step) * 100) / 100; } },
+           { merge: `nudge:${refs.map(r => r.id).join(",")}` });
+}
+function edTab(d) {                                         // the next thing at the level (Tab), or the one before
+  const one = ED.sels[ED.sels.length - 1] || null, fk = one?.fk || ED.lastFk;
+  const list = (one ? edListOf(edObjects(fk), one.id) : null) || (ED.inside ? edKids(edObj(ED.inside)) : edObjects(fk));
+  if (!list?.length) return;
+  const i = one ? list.findIndex(o => o.id === one.id) : -1;
+  edSelect({ fk, id: list[(i + d + list.length) % list.length].id }, { keepInside: true });
+}
+function edSelectAll() {
+  const fk = ED.sels[0]?.fk || ED.lastFk, list = ED.sels[0] ? edListOf(edObjects(fk), ED.sels[0].id) : edObjects(fk);
+  edSelect(list.map(o => ({ fk, id: o.id })), { keepInside: true });
+}
 function edDelete() {
-  const o = edSelObj();
-  if (!o) return;
-  if (o.t === "slot") return toast("The paper fills this in: it can be moved, not removed");
-  const { fk, id } = ED.sel;
-  ED.sel = null;
+  const objs = ED.sels.map(r => edObj(r)).filter(Boolean);
+  if (!objs.length) return;
+  if (objs.some(o => o.t === "slot")) return toast("The paper fills in the number, labels, marks and letters: they can be moved, not removed");
+  const refs = ED.sels.slice();
+  ED.sels = [];
+  edChange(q => { for (const r of refs) { const list = edListOf(edObjects(r.fk, q), r.id); list.splice(list.findIndex(o => o.id === r.id), 1); } });
+  toast(objs.length > 1 ? `${objs.length} things deleted` : `${edKind(objs[0])} deleted`, () => edUndo());
+}
+function edCopy() {
+  const objs = ED.sels.map(r => edObj(r)).filter(Boolean);
+  if (!objs.length) return;
+  if (objs.some(o => o.t === "slot")) return toast("The paper fills in the number, labels, marks and letters: copy what is around them");
+  ED.clip = { objs: structuredClone(objs), fk: ED.sels[0].fk };
+  toast(objs.length > 1 ? `${objs.length} things copied` : `${edKind(objs[0])} copied`);
+}
+function edCut() { const before = ED.clip; edCopy(); if (ED.clip !== before) edDelete(); }
+function edPaste(offset = null) {
+  if (!ED.clip) return toast("Nothing copied yet");
+  const one = ED.sels[0], fk = one?.fk || ED.lastFk;
+  const off = offset ?? (fk === ED.clip.fk ? 8 : 0);
+  const next = { n: edMaxId() + 1 };
+  const objs = ED.clip.objs.map(o => { const c = edReId(structuredClone(o), next); c.x += off; c.y += off; return c; });
+  const ids = objs.map(o => o.id);
+  edChange(q => { const list = one ? edListOf(edObjects(fk, q), one.id) : edObjects(fk, q); list.push(...structuredClone(objs)); });
+  edSelect(ids.map(id => ({ fk, id })), { keepInside: true });
+}
+function edDuplicate() { const keep = ED.clip; edCopy(); if (ED.clip !== keep) { edPaste(8); ED.clip = keep; } }
+function edGroup() {
+  if (ED.sels.length < 2) return toast("Pick two things or more to group them (Shift-click, or draw a rectangle round them)");
+  const sf = edSurfaceOf(ED.sels[0]), bs = ED.sels.map(r => edBoxOf(sf, r)).filter(Boolean), s = sf.s;
+  const u = edUnion(bs), ox = bs[0].ox, oy = bs[0].oy;
+  const gx = Math.round((u.x - ox) / s * 100) / 100, gy = Math.round((u.y - oy) / s * 100) / 100;
+  const fk = ED.sels[0].fk, ids = bs.map(b => b.id), next = { n: edMaxId() + 1 }, gid = `o${next.n}`;
   edChange(q => {
-    const strip = list => { const i = list.findIndex(x => x.id === id); if (i >= 0) { list.splice(i, 1); return true; }
-      return list.some(x => (x.children && strip(x.children)) || (x.cells && x.cells.some(c => c.children && strip(c.children)))); };
-    strip(edObjects(fk, q));
+    const list = edListOf(edObjects(fk, q), ids[0]), at = Math.min(...ids.map(id => list.findIndex(o => o.id === id)));
+    const kids = list.filter(o => ids.includes(o.id)).map(o => ({ ...o, x: Math.round((o.x - gx) * 100) / 100, y: Math.round((o.y - gy) * 100) / 100 }));
+    for (const id of ids) list.splice(list.findIndex(o => o.id === id), 1);
+    list.splice(at, 0, { id: gid, t: "group", x: gx, y: gy, w: Math.round(u.w / s * 100) / 100, h: Math.round(u.h / s * 100) / 100, children: kids });
   });
-  toast(`${edKind(o)} deleted`, () => edUndo());
+  edSelect({ fk, id: gid }, { keepInside: true });
 }
-function edTargetFrame() {                                  // where a new object goes: the selection's piece, else the first
-  if (ED.sel) return ED.sel.fk;
-  if (ED.scheme === "tab" && ED.view === "scheme" && ED.q.type !== "mcq") { const k = edMsKeys(ED.q)[0]; if (k) return `ms:${k}`; }
-  return "q:stem";
+function edUngroup() {
+  const one = edOne(), g = edSelObj();
+  if (!g || g.t !== "group") return toast("Pick a group to ungroup it");
+  if (g.role === "option") return toast("An option stays a group: its letter goes with what it holds");
+  const ids = g.children.map(c => c.id);
+  edChange(q => {
+    const list = edListOf(edObjects(one.fk, q), g.id), i = list.findIndex(o => o.id === g.id), grp = list[i];
+    list.splice(i, 1, ...grp.children.map(c => ({ ...c, x: Math.round((c.x + grp.x) * 100) / 100, y: Math.round((c.y + grp.y) * 100) / 100 })));
+  });
+  edSelect(ids.map(id => ({ fk: one.fk, id })), { keepInside: true });
 }
+function edAlign(how) {                                     // several picked things lined up by their boxes
+  const sf = edSurfaceOf(ED.sels[0]), bs = ED.sels.map(r => edBoxOf(sf, r)).filter(Boolean), s = sf.s;
+  if (bs.length < 2) return;
+  const u = edUnion(bs);
+  const want = b => ({ l: [u.x - b.x, 0], c: [u.x + u.w / 2 - (b.x + b.w / 2), 0], r: [u.x + u.w - (b.x + b.w), 0],
+                       t: [0, u.y - b.y], m: [0, u.y + u.h / 2 - (b.y + b.h / 2)], b: [0, u.y + u.h - (b.y + b.h)] }[how]);
+  edChange(q => { for (const b of bs) { const [dx, dy] = want(b), o = edFind(edObjects(b.fk, q), b.id); o.x = Math.round((o.x + dx / s) * 100) / 100; o.y = Math.round((o.y + dy / s) * 100) / 100; } });
+}
+function edTargetFrame() { return ED.sels[0]?.fk || ED.lastFk || "q:stem"; }
 function edAdd(kind) {
   if (ED.showOrig) return toast("Back to your copy first");
   if (kind === "maths") return toast("Adding a formula comes with round 3 (text and maths)");
-  if (kind === "shape") return toast("Drawing lines, arrows and boxes comes with round 2");
+  if (kind === "shape") return toast("Drawing lines, arrows and boxes: the shapes themselves come with the editor's build");
   if (kind === "table") return toast("Adding a table comes with round 4 (tables and options)");
   if (kind === "picture") {
     const input = document.createElement("input");
@@ -482,10 +906,10 @@ function edPlace(obj, h) {                                  // a new object belo
   const fk = edTargetFrame(), [kind, key] = edSplit(fk);
   const objs = edObjects(fk, ED.q), sf = edSurfaceOf({ fk });
   const boxes = sf ? edBoxes(sf).filter(b => b.fk === fk && b.parent == null) : [];
-  const frEl = sf?.frames.find(f => f.fk === fk)?.el, base = sf?.el.getBoundingClientRect(), fr = frEl?.getBoundingClientRect();
-  const bottom = boxes.length && fr ? Math.max(...boxes.map(b => (b.y + b.h - (fr.top - base.top)) / sf.s)) : 0;
+  const fr = sf?.frames.find(f => f.fk === fk), base = sf?.el.getBoundingClientRect(), o0 = fr?.el.getBoundingClientRect();
+  const bottom = boxes.length && o0 ? Math.max(...boxes.map(b => (b.y + b.h - (o0.top - base.top)) / sf.s)) : 0;
   const texts = objs.filter(o => o.t === "text");
-  const id = edNextId();
+  const id = `o${edMaxId() + 1}`;
   const o = { id, ...obj, x: texts.length ? Math.min(...texts.map(t => t.x)) : 24.8, y: Math.round((bottom + 8) * 10) / 10 };
   edChange(q => {
     edObjects(fk, q).push(o);
@@ -493,72 +917,92 @@ function edPlace(obj, h) {                                  // a new object belo
     holder.h = Math.max(holder.h, o.y + h + 4);
     if (kind === "ms") q.ms[key].h = Math.max(q.ms[key].h || 0, holder.h);
   });
+  ED.inside = null;
   edSelect({ fk, id });
 }
 function edResetObj() {
-  const ref = ED.sel, mine = edSelObj(), theirs = ref && edFind(edObjects(ref.fk, ED.orig), ref.id);
-  if (!mine) return;
+  const ref = edOne(), theirs = ref && edFind(edObjects(ref.fk, ED.orig), ref.id);
+  if (!ref) return;
   if (!theirs) return toast("This was added in your copy: the original has nothing to go back to");
   edChange(q => { const t = edFind(edObjects(ref.fk, q), ref.id); for (const k of Object.keys(t)) delete t[k]; Object.assign(t, structuredClone(theirs)); });
 }
 const edChanged = ref => { const a = edObj(ref), b = ref && edFind(edObjects(ref.fk, ED.orig), ref.id); return !!a && (!b || JSON.stringify(a) !== JSON.stringify(b)); };
 function edResetAll() {
   dialog("Reset the whole question?", `<p>Every change in your copy goes, and it is as the bank has it again. Undo brings your changes back.</p>`,
-    [["Keep my changes", "", null], ["Reset the question", "danger", () => { ED.sel = null; ED.inside = null; edChange(q => Object.assign(q, JSON.parse(edSnap(ED.orig)))); ED.showOrig = false; edRefresh(); }]]);
+    [["Keep my changes", "", null], ["Reset the question", "danger", () => { ED.sels = []; ED.inside = null; ED.showOrig = false; edChange(q => Object.assign(q, JSON.parse(edSnap(ED.orig)))); }]]);
 }
 function edSetProp(prop, raw) {
-  const ref = ED.sel, o = edSelObj();
-  if (!o && !["answer", "kind", "partmarks", "parttopic", "partkind"].includes(prop)) return;
+  const ref = edOne(), o = edSelObj();
+  if (!o) return;
   const v = parseFloat(String(raw).replace(",", "."));
-  const num = k => { if (!Number.isFinite(v)) return; edChange(q => { edFind(edObjects(ref.fk, q), ref.id)[k] = v; }, { merge: `${prop}:${ref.id}` }); };
+  const set = fn => edChange(q => fn(edFind(edObjects(ref.fk, q), ref.id)), { merge: `${prop}:${ref.id}` });
   switch (prop) {
-    case "x": case "y": case "w": case "size": case "lf": case "ps": return num(prop);
-    case "rot": return edChange(q => { const t = edFind(edObjects(ref.fk, q), ref.id); if (Number.isFinite(v) && v) t.rot = v; else delete t.rot; });
-    case "h": return num("h");
-    case "align": return edChange(q => { for (const p of edFind(edObjects(ref.fk, q), ref.id).paras) { if (raw === "l") delete p.align; else p.align = raw; } });
-    case "keep": return edChange(q => { const t = edFind(edObjects(ref.fk, q), ref.id); if (raw) delete t.free; else t.free = 1; });
+    case "x": case "y": case "size": case "lf": case "ps": if (Number.isFinite(v)) set(t => { t[prop] = v; }); return;
+    case "w": if (Number.isFinite(v) && v > 0) set(t => { t.w = v; }); return;
+    case "rot": return set(t => { if (Number.isFinite(v) && v) t.rot = v; else delete t.rot; });
+    case "align": return set(t => { for (const p of t.paras) { if (raw === "l") delete p.align; else p.align = raw; } });
   }
 }
-function edSetSize(dim, raw) {                              // a picture's width or height, its proportions kept unless freed
-  const ref = ED.sel, o = edSelObj(), v = parseFloat(String(raw).replace(",", "."));
+function edSetSize(dim, raw) {                              // a picture's or a group's size (a group scales what it holds)
+  const ref = edOne(), o = edSelObj(), v = parseFloat(String(raw).replace(",", "."));
   if (!o || !Number.isFinite(v) || v <= 0) return;
-  edChange(q => { const t = edFind(edObjects(ref.fk, q), ref.id), r = t.h / t.w;
-    if (dim === "w") { t.w = v; if (!t.free) t.h = Math.round(v * r * 100) / 100; } else { t.h = v; if (!t.free) t.w = Math.round(v / r * 100) / 100; } }, { merge: `size:${ref.id}` });
+  const style = edStyle(ref.fk);
+  edChange(q => { const t = edFind(edObjects(ref.fk, q), ref.id), s0 = structuredClone(t), r = t.h / t.w;
+    if (t.t === "group") return edScaleBody(t, s0, dim === "w" ? v / s0.w : v / s0.h, style);
+    if (dim === "w") { t.w = v; if (ED.lock) t.h = Math.round(v * r * 100) / 100; } else { t.h = v; if (ED.lock) t.w = Math.round(v / r * 100) / 100; } }, { merge: `size:${ref.id}` });
 }
 
-// ---------- the panels: the selection's properties, or the question's details ----------
+// ---------- the panel: what is picked, or the question's details ----------
 const edField = (lbl, prop, value, unit = "pt", attrs = "") =>
   `<label class="ed-fld"><span>${lbl}</span><span class="field ed-num"><input inputmode="decimal" data-ed-prop="${prop}" value="${esc(value)}" ${attrs}>${unit ? `<i>${unit}</i>` : ""}</span></label>`;
 const edSeg = (prop, value, items) => `<div class="tabs ed-seg" role="radiogroup">${items.map(([v, l, t]) =>
   `<button role="radio" data-ed="prop" data-p="${prop}" data-v="${v}" aria-selected="${value === v}" title="${esc(t || l)}"><span class="lbl">${l}</span></button>`).join("")}</div>`;
+const edNudgePad = () => `<div class="ed-fld"><span>Move by</span><div class="ed-nudge">
+  ${iconbtn("left", "Left", 'data-ed="nudge" data-x="-1" data-y="0"')}${iconbtn("up", "Up", 'data-ed="nudge" data-x="0" data-y="-1"')}${iconbtn("down", "Down", 'data-ed="nudge" data-x="0" data-y="1"')}${iconbtn("right", "Right", 'data-ed="nudge" data-x="1" data-y="0"')}
+  <div class="tabs ed-step">${ED_NUDGE.map((v, i) => `<button data-ed="step" data-v="${i}" aria-selected="${ED.step === i}"><span class="lbl">${v} pt</span></button>`).join("")}</div></div></div>`;
+function edPath() {                                         // where the picked thing is: its groups, each a way back up
+  const one = edOne(), sf = one && edSurfaceOf(one);
+  if (!sf) return "";
+  const chain = [];
+  for (let b = edBoxOf(sf, one); b?.parent;) { b = edBoxes(sf).find(x => x.fk === b.fk && x.id === b.parent); if (b) chain.unshift(b); }
+  if (!chain.length) return "";
+  return `<nav class="ed-path">${chain.map(b => `<button class="btn ghost sm" data-ed="pickref" data-fk="${b.fk}" data-id="${b.id}">${esc(edKind(b.o))}</button><span>›</span>`).join("")}<b>${esc(edKind(edSelObj()))}</b></nav>`;
+}
 function edPropsHtml() {
-  const o = edSelObj(), ref = ED.sel;
+  if (ED.sels.length > 1) {
+    const n = ED.sels.length;
+    return `<div class="ed-props"><div class="ed-phead"><b>${n} things</b><span class="dim">in ${esc(edFrameName(ED.sels[0].fk))}</span></div>
+      <div class="ed-fld"><span>Line them up</span><div class="ed-align">${[["l", "alignl", "Left edges"], ["c", "alignc", "Centres, across"], ["r", "alignr", "Right edges"], ["t", "alignt", "Tops"], ["m", "alignm", "Middles"], ["b", "alignb", "Bottoms"]]
+        .map(([v, ic, t]) => iconbtn(ic, t, `data-ed="align" data-v="${v}"`)).join("")}</div></div>${edNudgePad()}
+      <div class="ed-pacts">${btn("Group", "group", { sm: true, attrs: 'data-ed="group"' })}${btn("Duplicate", "dup", { sm: true, attrs: 'data-ed="dup"' })}${btn("Delete", "trash", { sm: true, kind: "danger", attrs: 'data-ed="delete"' })}</div></div>`;
+  }
+  const o = edSelObj(), ref = edOne();
   if (!o) return "";
-  const path = ED.inside ? `<nav class="ed-path"><button class="btn ghost sm" data-ed="up">${icon("left")}<span class="lbl">${esc(edKind(edObj(ED.inside)))}</span></button><span>›</span><b>${esc(edKind(o))}</b></nav>` : "";
-  let body = `<div class="ed-grid2">${edField("X", "x", edNum(o.x))}${edField("Y", "y", edNum(o.y))}</div>`;
+  let body = `<div class="ed-grid2">${edField("X", "x", edNum(o.x))}${edField("Y", "y", edNum(o.y))}</div>${edNudgePad()}`;
   if (o.t === "slot") {
     const what = { num: "the question's number", label: "the part's label", marks: "the part's marks", key: "the option's letter" }[o.k];
     body += `<p class="hint">The paper fills in ${what} when the question goes into a paper. You can move it, not change it.</p>`;
   } else if (o.t === "text") {
-    const st = ED.q.style, p0 = o.paras[0] || {};
+    const st = edStyle(ref.fk), p0 = o.paras[0] || {};
     body += `<div class="ed-grid2">${edField("Width", "w", edNum(o.w))}${edField("Turned", "rot", edNum(o.rot || 0), "°")}</div>
       <div class="ed-grid3">${edField("Size", "size", edNum(o.size || st.size))}${edField("Lines", "lf", edNum(o.lf || st.lf), "×")}${edField("Paragraphs", "ps", edNum(o.ps ?? st.ps))}</div>
       <div class="ed-fld"><span>Alignment</span>${edSeg("align", p0.align || "l", [["l", "Left"], ["c", "Centre"], ["r", "Right"], ["j", "Justify"]])}</div>
-      ${btn(edKind(o) === "Formula" ? "Edit the formula" : "Edit the text", edKind(o) === "Formula" ? "maths" : "text", { attrs: 'data-ed="open"' })}`;
+      ${btn(edKind(o) === "Formula" ? "Edit the formula" : "Edit the text", edKind(o) === "Formula" ? "maths" : "text", { sm: true, attrs: 'data-ed="open"' })}`;
   } else if (o.t === "img") {
     body += `<div class="ed-grid2">${edField("Width", "imgw", edNum(o.w))}${edField("Height", "imgh", edNum(o.h))}</div>
-      ${checkbox(`data-ed-check="keep" ${o.free ? "" : "checked"}`, "Keep its proportions")}`;
+      ${checkbox(`data-ed-check="keep" ${ED.lock ? "checked" : ""}`, "Keep its proportions")}`;
   } else if (o.t === "group") {
     const kids = o.children || [];
-    body += `<p class="hint">${o.role === "option" ? `Option ${esc(o.key)}: its letter and what it holds (${plural(kids.length - kids.filter(k => k.t === "slot").length, "thing")}).` : `${plural(kids.length, "thing")} in it: the drawing and its labels.`} Double click (or double tap) to go in and change one.</p>
-      ${btn("Go inside", "inside", { attrs: 'data-ed="enter"' })}`;
+    body += `<div class="ed-grid2">${edField("Width", "imgw", edNum(o.w))}${edField("Height", "imgh", edNum(o.h))}</div>
+      <p class="hint">${o.role === "option" ? `Option ${esc(o.key)}: its letter and what it holds.` : `${plural(kids.length, "thing")} in it.`} A new size scales everything in it, its text too.</p>
+      ${btn("Go inside", "inside", { sm: true, attrs: 'data-ed="enter"' })}`;
     if (o.role === "option" && ED.q.type === "mcq") body += checkbox(`data-ed-check="answer" data-v="${esc(o.key)}" ${ED.q.answer === o.key ? "checked" : ""}`, "The right answer");
   } else if (o.t === "table") {
     body += `<p class="hint">${plural(o.cols.length, "column")} and ${plural(o.rows.length, "row")}. Its cells, lines and sizes are round 4.</p>`;
   }
   const changed = edChanged(ref);
-  return `<div class="ed-props">${path}<div class="ed-phead"><b>${esc(edKind(o))}</b><span class="dim">in ${esc(edFrameName(ref.fk))}</span></div>${body}
-    <div class="ed-pacts">${changed ? btn("Reset to the original", "reset", { sm: true, attrs: 'data-ed="reset"' }) : ""}${o.t !== "slot" ? btn("Delete", "trash", { sm: true, kind: "danger", attrs: 'data-ed="delete"' }) : ""}</div></div>`;
+  return `<div class="ed-props">${edPath()}<div class="ed-phead"><b>${esc(edKind(o))}</b><span class="dim">in ${esc(edFrameName(ref.fk))}</span></div>${body}
+    <div class="ed-pacts">${changed ? btn("Reset to the original", "reset", { sm: true, attrs: 'data-ed="reset"' }) : ""}${o.t !== "slot" ? `${btn("Duplicate", "dup", { sm: true, attrs: 'data-ed="dup"' })}${btn("Delete", "trash", { sm: true, kind: "danger", attrs: 'data-ed="delete"' })}` : ""}</div></div>`;
 }
 function edDetailsHtml() {
   const q = ED.q, tax = ED.data.taxonomy, mcq = q.type === "mcq";
@@ -579,19 +1023,14 @@ function edDetailsHtml() {
         <span class="field select"><select data-ed-part="topic" data-v="${p.label}" aria-label="Topic of ${esc(label(p.label))}">${topicOpts(p.meta?.topic)}</select>${icon("down", "caret")}</span>
         <span class="field select"><select data-ed-part="kind" data-v="${p.label}" aria-label="Kind of ${esc(label(p.label))}">${kindOpts(p.meta?.kind)}</select>${icon("down", "caret")}</span></div>`).join("")}</div>
       ${btn("Add a part", "plus", { sm: true, attrs: 'data-ed="todo" data-msg="Adding and removing parts is round 5 (the details)"' })}`}
-    <p class="hint ed-r5">The details get their own round (5): what is shown here is for judging where they go.</p>
+    <p class="hint ed-r5">The details get their own round (5).</p>
     <div class="ed-pacts">${btn("Show the original", "eye", { sm: true, attrs: 'data-ed="orig"' })}${edDirty() || ED.undo.length ? btn("Reset the whole question", "reset", { sm: true, attrs: 'data-ed="resetall"' }) : ""}</div></div>`;
 }
-const edAddHtml = () => `<div class="ed-addlist">${[["text", "Text", "A text box, typed where it goes"], ["maths", "Formula", "Maths, from LaTeX or a palette"],
-  ["picture", "Picture", "A photo or drawing from a file"], ["shape", "Line or shape", "Lines, arrows, boxes, circles"], ["table", "Table", "Rows and columns"]].map(([k, l, d]) =>
-  `<button class="ed-addtile" data-ed="add" data-v="${k}">${icon(k === "maths" ? "maths" : k === "table" ? "table" : k)}<span><b>${l}</b><small>${d}</small></span></button>`).join("")}
-  <p class="hint">A new thing goes below what the piece holds, in the piece you last picked from.</p></div>`;
 function edPanelHtml(kind) {
   if (ED.showOrig) return `<div class="ed-details"><div class="ed-phead"><b>The original</b></div><p class="hint">This is the question as the bank has it. Go back to your copy to change it.</p>${btn("Back to your copy", "", { attrs: 'data-ed="orig"' })}${edDirty() || ED.undo.length ? btn("Reset my copy to this", "reset", { kind: "ghost", attrs: 'data-ed="resetall"' }) : ""}</div>`;
-  if (kind === "add") return edAddHtml();
   if (kind === "question") return edDetailsHtml();
-  if (kind === "item") return edSelObj() ? edPropsHtml() : `<div class="empty ed-empty"><span class="empty-icon">${icon("select")}</span><p>Pick something on the question to see and change it.</p></div>`;
-  return edSelObj() ? edPropsHtml() : edDetailsHtml();
+  if (kind === "item") return ED.sels.length ? edPropsHtml() : `<div class="empty ed-empty"><span class="empty-icon">${icon("select")}</span><p>Pick something on the question to see and change it.</p></div>`;
+  return ED.sels.length ? edPropsHtml() : edDetailsHtml();
 }
 function edPanels() {                                       // every panel shown, filled again (the focused field kept)
   const f = document.activeElement?.dataset?.edProp;
@@ -602,15 +1041,16 @@ function edPanels() {                                       // every panel shown
 function edRefreshChrome() {
   const [text, kind] = edStatus();
   for (const el of $$("[data-ed-status]")) { el.textContent = text; el.dataset.kind = kind; }
-  for (const el of $$('[data-ed="undo"]')) el.disabled = !ED.undo.length || ED.showOrig;
-  for (const el of $$('[data-ed="redo"]')) el.disabled = !ED.redo.length || ED.showOrig;
-  for (const el of $$('[data-ed="delete"]')) el.disabled = !ED.sel || ED.showOrig;
+  const n = ED.sels.length, one = edSelObj();
+  const dis = { undo: !ED.undo.length, redo: !ED.redo.length, delete: !n, group: n < 2, ungroup: !(one?.t === "group" && one.role !== "option"), dup: !n };
+  for (const [k, v] of Object.entries(dis)) for (const el of $$(`[data-ed="${k}"]:not(.pop-item)`)) el.disabled = v || ED.showOrig;
   for (const el of $$('[data-ed="orig"]')) el.setAttribute("aria-pressed", String(ED.showOrig));
+  for (const el of $$('[data-ed="snap"]')) el.setAttribute("aria-pressed", String(ED.snap));
+  for (const el of $$("[data-ed-mod]")) el.setAttribute("aria-pressed", String(!!ED.mods[el.dataset.edMod]));
   for (const el of $$("[data-ed-zoom]")) el.textContent = ED.zoom ? `${Math.round(ED.zoom * 100)}%` : `Fit ${Math.round(ED.scale / PRINT * 100)}%`;
-  for (const el of $$('[data-ed="view"]')) el.setAttribute("aria-selected", String(el.dataset.v === ED.view));
   ED.frame?.chrome?.();
 }
-function edRefresh() {                                      // after a change: the sheets, the panels, the page's state
+function edRefresh() {                                      // after a change: the sheets, the panel, the page's state
   const box = $("#ed-canvas");
   if (box) edCanvas(box);
   edPanels();
@@ -619,48 +1059,67 @@ function edRefresh() {                                      // after a change: t
 function edZoom(d) {
   const cur = ED.zoom ?? ED.scale / PRINT;
   if (d === 0) ED.zoom = null;
-  else { const k = ED_ZOOMS.findIndex(z => z >= cur - 0.001); ED.zoom = ED_ZOOMS[Math.max(0, Math.min(ED_ZOOMS.length - 1, (k < 0 ? ED_ZOOMS.length : k) + (d > 0 ? (ED_ZOOMS[k] > cur + 0.001 ? 0 : 1) : -1)))]; }
+  else if (d > 0) ED.zoom = ED_ZOOMS.find(z => z > cur + 0.001) ?? ED_ZOOMS[ED_ZOOMS.length - 1];
+  else ED.zoom = [...ED_ZOOMS].reverse().find(z => z < cur - 0.001) ?? ED_ZOOMS[0];
   edRefresh();
 }
 
-// ---------- popovers (the concepts' own, anchored to a button) ----------
-function edPop(anchor, content, cls = "") {
+// ---------- popovers (anchored to a button, or at a point) ----------
+function edPopAt(x, y, content, cls = "") {
   edPopClose();
   const layer = document.createElement("div");
   layer.className = "pop-layer ed-poplayer";
   layer.innerHTML = `<div class="pop ${cls}" role="dialog">${content}</div>`;
   $("#app").appendChild(layer);
-  const pop = layer.firstChild, r = anchor.getBoundingClientRect(), pw = pop.offsetWidth, ph = pop.offsetHeight;
+  const pop = layer.firstChild, pw = pop.offsetWidth, ph = pop.offsetHeight;
+  pop.style.left = `${Math.max(8, Math.min(innerWidth - pw - 8, x))}px`;
+  pop.style.top = `${innerHeight - y >= ph + 12 ? y + 4 : Math.max(8, y - ph - 4)}px`;
+  layer.addEventListener("pointerdown", ev => { if (ev.target === layer) edPopClose(); });
+  layer.addEventListener("contextmenu", ev => { ev.preventDefault(); edPopClose(); });
+  return pop;
+}
+function edPop(anchor, content, cls = "") {
+  const r = anchor.getBoundingClientRect();
+  const pop = edPopAt(0, 0, content, cls), pw = pop.offsetWidth, ph = pop.offsetHeight;
   const below = innerHeight - r.bottom, above = r.top;
   pop.style.left = `${Math.max(8, Math.min(innerWidth - pw - 8, r.left + r.width / 2 - pw / 2))}px`;
   pop.style.top = `${below >= ph + 12 || below >= above ? Math.min(r.bottom + 6, innerHeight - ph - 8) : Math.max(8, r.top - ph - 6)}px`;
-  layer.addEventListener("pointerdown", ev => { if (ev.target === layer) edPopClose(); });
-  ED.popAnchor = anchor;
   return pop;
 }
-function edPopClose() { $(".ed-poplayer")?.remove(); ED.popAnchor = null; }
+function edPopClose() { $(".ed-poplayer")?.remove(); }
 
 // ---------- clicks on the editor's controls ----------
 function edAction(t) {
   const d = t.dataset;
+  if (t.closest(".ed-poplayer") && !["step"].includes(d.ed)) edPopClose();
   switch (d.ed) {
     case "undo": return edUndo();
     case "redo": return edRedo();
     case "save": return edSave();
-    case "add": edPopClose(); return edAdd(d.v);
+    case "add": return edAdd(d.v);
     case "delete": return edDelete();
+    case "cut": return edCut();
+    case "copy": return edCopy();
+    case "paste": return edPaste();
+    case "dup": return edDuplicate();
+    case "group": return edGroup();
+    case "ungroup": return edUngroup();
+    case "align": return edAlign(d.v);
+    case "nudge": return edNudge(+d.x, +d.y, ED_NUDGE[ED.step]);
+    case "step": ED.step = +d.v; return edPanels();
     case "reset": return edResetObj();
     case "resetall": return edResetAll();
     case "orig": ED.showOrig = !ED.showOrig; ED.hover = null; return edRefresh();
-    case "view": ED.view = d.v; ED.sel = null; ED.inside = null; return edRefresh();
     case "zoom": return edZoom(+d.d);
-    case "enter": { const sf = edSurfaceOf(ED.sel), b = sf && edBoxOf(sf, ED.sel); if (b) edEnter(b, null); return; }
-    case "open": { const sf = edSurfaceOf(ED.sel), b = sf && edBoxOf(sf, ED.sel); if (b) edOpenObj(b, null); return; }
-    case "up": return edUp();
+    case "snap": ED.snap = !ED.snap; store.set("ed-snap", ED.snap); return edRefreshChrome();
+    case "mod": ED.mods[d.v] = !ED.mods[d.v]; return edRefreshChrome();
+    case "enter": { const one = edOne(), sf = one && edSurfaceOf(one), b = sf && edBoxOf(sf, one); if (b) edEnter(b, null); return; }
+    case "open": { const one = edOne(), sf = one && edSurfaceOf(one), b = sf && edBoxOf(sf, one); if (b) edOpenObj(b, null); return; }
+    case "pickref": { const ref = { fk: d.fk, id: d.id }, sf = edSurfaceOf(ref), b = sf && edBoxOf(sf, ref);
+      ED.inside = b?.parent ? { fk: d.fk, id: b.parent } : null; return edSelect(ref, { keepInside: true }); }
     case "answer": return edChange(q => { q.answer = d.v; });
     case "pmarks": return edChange(q => { const p = q.parts.find(x => x.label === d.v); p.marks = Math.max(0, p.marks + +d.d); q.marks = q.parts.reduce((s, x) => s + (x.marks || 0), 0); }, { merge: `marks:${d.v}` });
     case "prop": return edSetProp(d.p, d.v);
-    case "group": case "ungroup": return toast("Grouping needs several things picked at once: round 2");
     case "todo": return toast(d.msg || "Not in this round");
   }
 }
@@ -668,7 +1127,7 @@ document.addEventListener("click", ev => { const t = ev.target.closest("[data-ed
 document.addEventListener("change", ev => {
   const t = ev.target;
   if (t.dataset.edProp) { const p = t.dataset.edProp; return p === "imgw" ? edSetSize("w", t.value) : p === "imgh" ? edSetSize("h", t.value) : edSetProp(p, t.value); }
-  if (t.dataset.edCheck === "keep") return edSetProp("keep", t.checked);
+  if (t.dataset.edCheck === "keep") { ED.lock = t.checked; return; }
   if (t.dataset.edCheck === "answer") return edChange(q => { if (t.checked) q.answer = t.dataset.v; });
   if (t.dataset.edQ === "topic") return edChange(q => { q.meta.topics = t.value ? [t.value] : []; });
   if (t.dataset.edQ === "kind") return edChange(q => { q.meta.kind = t.value || null; });
@@ -679,9 +1138,18 @@ document.addEventListener("keydown", edKey);
 document.addEventListener("pointerdown", ev => { if (ev.target.closest?.("#ed-canvas")) edPointerDown(ev); });
 document.addEventListener("pointermove", edPointerMove);
 document.addEventListener("pointerup", edPointerUp);
-document.addEventListener("pointercancel", () => {        // (the browser took the touch to scroll: nothing moves)
-  const dragged = edPress?.drag;
-  edPress = null;
-  document.body.classList.remove("ed-dragging");
-  if (dragged) edRefresh();
+document.addEventListener("pointercancel", ev => {          // (the browser took the touch to scroll: nothing moves)
+  edTouches.delete(ev.pointerId);
+  if (edPinch && edTouches.size < 1) edPinchEnd();
+  const p = edPress;
+  edCancelPress();
+  if (p?.resize) edCommit(); else if (p?.drag) edRefresh(); else if (p?.band) p.sf.over.querySelector(".ed-band")?.remove();
 });
+document.addEventListener("contextmenu", ev => {           // (a right click: the menu, with what is under the pointer)
+  const sheet = ev.target.closest?.("#ed-canvas .ed-sheet");
+  if (!sheet || ED.showOrig) return;
+  ev.preventDefault();
+  if (edPress?.type === "touch") return;                    // (a long press already opens it)
+  edMenu(sheet._sf, edAt(sheet._sf, ev), ev.clientX, ev.clientY);
+});
+document.addEventListener("touchmove", ev => { if (edPress?.band || edPress?.drag || edPinch) ev.preventDefault(); }, { passive: false });
