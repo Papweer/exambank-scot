@@ -299,3 +299,25 @@ browser (`site/js/bank.js`, IndexedDB). What building it settled:
 - **Tests**: `npm test` walks the editor briefly (a copy edited and saved); `npm run test:editor` walks the whole of it
   (92 checks, Firefox and Chromium).
 
+
+## Round 6: where an added thing goes (2026-10-17)
+
+The user, on the built editor: "When you add something using the toolbar buttons, there should be an option for where
+you want to add it." Until then, Add put it at the end of the piece the user last picked something in (or the stem),
+which nothing on the page named. The prototype is the website itself with a bar of its own on top
+(`design/editor/build.py --serve`, port 8101), switching three concepts:
+
+- **Click where it goes**: Add › Text (or Formula, Picture, Table) waits for a click or tap on the page; it goes
+  there, in whichever part or marking row that is. A strip under the toolbar says so (Esc or Cancel lets go; the same
+  button again too), the button stays pressed, and with a mouse an outline follows the pointer where it would go
+  ("Text here"), snapping to the part's text edge as a move does. (PowerPoint and Google Slides: a text box, then a
+  click on the slide.)
+- **Into a part**: the toolbar's Add group starts "Add into [part]": the part last picked in, or any other chosen there
+  (every part and marking row is listed, in order). It goes at the end of that part, at its text edge, and the page
+  scrolls to it. (Google Forms: a new item goes after the one picked.)
+- **Drag it in**: the toolbar names the part a click adds to ("Add to (a)(i)", at its end), and a button dragged onto
+  the page (a mouse or a finger) puts it where it is let go: a chip with the pointer, the outline where it would go.
+  (Canva: a click adds an element, a drag puts it where it is let go.)
+
+The same in all three: a new text is as wide as the room left in its column (a marking row's: in its cell) and is typed
+in at once; a new formula opens its editor first, then goes where it was put; a picture asks for its file.

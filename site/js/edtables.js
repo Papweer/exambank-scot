@@ -344,8 +344,8 @@ document.addEventListener("change", ev => {                 // a picked column's
   if (!P || !Number.isFinite(v) || v < 6) return;
   edChange(q => { const tt = edFind(edObjects(P.ref.fk, q), P.ref.id); (t.dataset.tbsize === "c" ? tt.cols : tt.rows)[+t.dataset.k] = v; });
 });
-function tbNew() {                                          // Add › Table: three columns and three rows, every line drawn
-  edPlace({ t: "table", cols: [80, 80, 80], rows: [22, 22, 22], cells: [], rules: { h: [0, 1, 2, 3].map(e => [e, 0, 3]), v: [0, 1, 2, 3].map(e => [e, 0, 3]) } }, 66);
+function tbNew(at = null) {                                 // Add › Table: three columns and three rows, every line drawn
+  edPlace({ t: "table", cols: [80, 80, 80], rows: [22, 22, 22], cells: [], rules: { h: [0, 1, 2, 3].map(e => [e, 0, 3]), v: [0, 1, 2, 3].map(e => [e, 0, 3]) } }, 66, { at });
 }
 
 // ---------- options: contents swapped ----------

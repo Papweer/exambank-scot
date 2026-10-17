@@ -86,8 +86,8 @@ function edPageHtml() {
         <div class="ea-acts">${ED.isNew ? "" : `<button class="btn ed-origbtn" data-ed="orig" aria-pressed="false" title="Show the question as the bank has it">${icon("eye")}<span class="lbl">Show original</span></button>`}
           <button class="btn" data-ed="versions" aria-haspopup="true" title="Earlier versions, and the bank's question">${icon("clock")}<span class="lbl">Versions</span></button>
           ${btn("Cancel", "", { attrs: 'data-ed="leave"' })}${btn("Save", "check", { kind: "primary", attrs: 'data-ed="save" title="Save (Ctrl+S)"' })}</div></div>
-      <div class="ea-tools" role="toolbar" aria-label="Tools"><span class="ea-group"><span class="ea-glabel">Add</span>${[["text", "Text"], ["maths", "Formula"], ["picture", "Picture"], ["table", "Table"]]
-          .map(([k, l]) => btn(l, k, { kind: "ghost", attrs: `data-ed="add" data-v="${k}"` })).join("")}</span>${edSep()}
+      <div class="ea-tools" role="toolbar" aria-label="Tools"><span class="ea-group ed-addgroup ed-add-${ED.addMode}">${edAddLabel()}${[["text", "Text"], ["maths", "Formula"], ["picture", "Picture"], ["table", "Table"]]
+          .map(([k, l]) => btn(l, k, { kind: "ghost", attrs: `data-ed="add" data-v="${k}" aria-pressed="false"` })).join("")}</span>${edSep()}
         <button class="btn ghost ed-severalbtn" data-ed="mod" data-v="add" data-ed-mod="add" aria-pressed="false" title="Pick several things: each tap or click adds one or takes it away (as Shift-click)">${icon("select")}<span class="lbl">Pick several</span></button>
         ${t("group", "Group (Ctrl+G)", "group")}${t("ungroup", "Ungroup (Ctrl+Shift+G)", "ungroup")}${t("dup", "Duplicate (Ctrl+D)", "dup")}${t("trash", "Delete", "delete")}${edSep()}
         ${t("undo", "Undo (Ctrl+Z)", "undo")}${t("redo", "Redo (Ctrl+Shift+Z)", "redo")}${edSep()}
@@ -95,7 +95,8 @@ function edPageHtml() {
         <span class="ed-zoom">${t("zoomout", "Smaller", "zoom", 'data-d="-1"')}<button class="zoomval" data-ed="zoom" data-d="0" title="Fit to the space" data-ed-zoom></button>${t("zoomin", "Larger", "zoom", 'data-d="1"')}</span>
         <span class="grow"></span><button class="btn ea-propsbtn" data-ed="drawer" data-v="open" aria-pressed="false">${icon("sliders")}<span class="lbl">Properties</span></button></div>
       <div class="ea-tools ea-ttools" role="toolbar" aria-label="Text" hidden>${edTextTools()}</div></div>
-    <div class="ea-body"><div class="ea-desk"><div class="ed-pickstrip" hidden>${icon("select")}<span>Tap or click things to add them or take them away · <b data-ed-count></b></span>
+    <div class="ea-body"><div class="ea-desk"><div class="ed-armstrip" hidden>${icon("plus")}<span data-ed-armtext></span>${btn("Cancel", "", { sm: true, attrs: 'data-ed="disarm"' })}</div>
+      <div class="ed-pickstrip" hidden>${icon("select")}<span>Tap or click things to add them or take them away · <b data-ed-count></b></span>
         ${btn("Done", "check", { sm: true, kind: "primary", attrs: 'data-ed="mod" data-v="add"' })}</div><div class="desk ed-desk"><div id="ed-canvas" class="ed-canvas"></div></div></div>
       <aside class="ea-side panel"><div class="ea-dhead"><b>Properties</b>${iconbtn("x", "Close", 'data-ed="drawer" data-v=""')}</div>
         <div class="tabs ed-sidetabs" role="tablist">${[["item", "Picked"], ["question", "Question"]].map(([v, l]) =>
@@ -103,6 +104,65 @@ function edPageHtml() {
         <div data-ed-panel="${ED.sideTab}"></div></aside></div>
     <div class="ed-scrim" data-ed="drawer" data-v=""></div></div>`;
 }
+// The Add group's start: "Add" ("point"); "Add into" with the piece it goes into, which can be changed ("into"); "Add to"
+// the piece a click adds to, the buttons also dragged onto the page ("drag")
+function edFrames() {                                       // every piece and marking row, in order: [fk, name]
+  const q = ED.q, mcq = q.type === "mcq";
+  return [...orderedPieces(q).map(([k]) => [`q:${k}`, k === "stem" ? (mcq ? "The question" : "The stem") : label(k)]),
+          ...edMsKeys(q).map(k => [`ms:${k}`, k === "q" ? "The marking" : `Marking for ${label(k)}`])];
+}
+const edFrameLabel = fk => edFrames().find(f => f[0] === fk)?.[1] || "The question";
+const edFrameIn = fk => edFrameLabel(fk).replace(/^The /, "the ").replace(/^Marking/, "the marking");   // ("Add to the stem")
+function edAddLabel() {
+  if (ED.addMode === "into") return `<label class="ed-addinto"><span class="ea-glabel">Add into</span><span class="field select"><select data-ed-into aria-label="The piece a new thing goes into">${edFrames().map(([fk, n]) =>
+    `<option value="${fk}" ${fk === edTargetFrame() ? "selected" : ""}>${esc(n)}</option>`).join("")}</select>${icon("down", "caret")}</span></label>`;
+  if (ED.addMode === "drag") return `<span class="ea-glabel" data-ed-addto title="A click adds to the end of this part; drag a button onto the page to place it">Add to ${esc(edFrameIn(edTargetFrame()))}</span>`;
+  return `<span class="ea-glabel">Add</span>`;
+}
+document.addEventListener("change", ev => {                 // ("into") another piece chosen: what is added goes there
+  if (!ev.target.matches?.("[data-ed-into]")) return;
+  ED.lastFk = ev.target.value;
+  edSelect([]);
+});
+// ("drag") an Add button dragged onto the page: it goes where it is let go (a ghost there, a chip with the pointer)
+let edAddDrag = null, edAddDragged = false;
+document.addEventListener("pointerdown", ev => {
+  const b = ev.target.closest?.('[data-ed="add"]');
+  if (!b || ED.addMode !== "drag" || ev.button > 0 || state.page !== "edit") return;
+  edAddDrag = { kind: b.dataset.v, x: ev.clientX, y: ev.clientY, id: ev.pointerId, on: false };
+});
+document.addEventListener("pointermove", ev => {
+  const d = edAddDrag;
+  if (!d || ev.pointerId !== d.id) return;
+  if (!d.on) {
+    if (Math.hypot(ev.clientX - d.x, ev.clientY - d.y) < 6) return;
+    d.on = true;
+    d.chip = html(`<div class="ed-addchip">${icon(d.kind)}<span>${ED_ADD[d.kind][0]}</span></div>`).firstChild;
+    document.body.append(d.chip);
+    document.body.classList.add("ed-adddragging");
+  }
+  Object.assign(d.chip.style, { left: `${ev.clientX + 12}px`, top: `${ev.clientY + 12}px` });
+  const sheet = document.elementsFromPoint(ev.clientX, ev.clientY).find(e => e.classList?.contains("ed-sheet"));
+  d.sf = sheet?._sf || null;
+  edAddGhost(d.sf, d.sf && edAddAt(d.sf, ev.clientX, ev.clientY), d.kind);
+  if (!d.sf) for (const sf of ED.surfaces) sf.over.querySelector(".ed-addghost")?.remove();
+});
+function edAddDrop(ev) {
+  const d = edAddDrag;
+  if (!d || ev.pointerId !== d.id) return;
+  edAddDrag = null;
+  if (!d.on) return;                                        // (no drag: a click, which adds to the piece named)
+  d.chip.remove();
+  document.body.classList.remove("ed-adddragging");
+  for (const sf of ED.surfaces) sf.over.querySelector(".ed-addghost")?.remove();
+  edAddDragged = true;                                      // (the click the release makes is not an add)
+  setTimeout(() => { edAddDragged = false; }, 400);
+  const at = ev.type === "pointerup" && d.sf && edAddAt(d.sf, ev.clientX, ev.clientY);
+  if (at) edAdd(d.kind, at);
+}
+document.addEventListener("pointerup", edAddDrop);
+document.addEventListener("pointercancel", edAddDrop);
+
 function edSideTab(v) {
   ED.sideTab = v;
   for (const b of $$('[data-ed="sidetab"]')) b.setAttribute("aria-selected", String(b.dataset.v === v));
@@ -115,9 +175,15 @@ function edDrawer(open) {                                   // (narrow screens: 
   for (const b of $$('[data-ed="drawer"][data-v="open"]')) b.setAttribute("aria-pressed", String(open));
 }
 const edPageSelected = () => edSideTab(ED.sels.length ? "item" : "question");
-function edPageChrome() {                                   // (the title; typing: the text's tools; picking several: the strip)
-  const strip = $(".ed-pickstrip"), bar = $(".ea-bar");
+function edPageChrome() {                                   // (the title; typing: the text's tools; picking several: the strip;
+  const strip = $(".ed-pickstrip"), bar = $(".ea-bar");     //  adding: where it goes)
   if (!strip) return;
+  const into = $("[data-ed-into]"), to = $("[data-ed-addto]"), arm = $(".ed-armstrip");
+  if (into && into.value !== edTargetFrame()) into.value = edTargetFrame();
+  if (to) to.textContent = `Add to ${edFrameIn(edTargetFrame())}`;
+  for (const b of $$('.ea-tools [data-ed="add"]')) b.setAttribute("aria-pressed", String(ED.arming === b.dataset.v));
+  arm.hidden = !ED.arming;
+  if (ED.arming) $("[data-ed-armtext]", arm).textContent = `Click or tap the page where the ${ED_ADD[ED.arming][0].toLowerCase()} goes · Esc to cancel`;
   const h1 = $("[data-ed-title]");
   if (h1 && h1.textContent !== edTitleText()) h1.textContent = edTitleText();
   const t = txToolsState();

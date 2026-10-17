@@ -718,7 +718,7 @@ function txFormula(target) {                                // target: null (a n
   const o = fresh ? null : target?.ref ? edFind(edObjects(target.ref.fk, ED.q), target.ref.id) : txObj();
   if (!o && !fresh) return;
   let tex = "", size = null, ss = null, at = null;
-  if (fresh) size = edStyle(edTargetFrame()).size;
+  if (fresh) size = edStyle(target.at?.fk || edTargetFrame()).size;
   else if (target?.ref) { const r = o.paras[0].runs.find(x => "tex" in x); tex = r.tex; size = r.size ?? o.size ?? edStyle(target.ref.fk).size; ss = r.ss ?? null; at = target; }
   else if (target) { const a = txAtoms(o.paras[target.p]).atoms[target.i]; tex = a.tex; size = a.size ?? o.size ?? edStyle(ET.ref.fk).size; ss = a.ss ?? null; at = target; }
   else size = o.size ?? edStyle(ET.ref.fk).size;
@@ -733,7 +733,7 @@ function txFormula(target) {                                // target: null (a n
     <div class="ed-fxpal">${keys(tab)}</div>
     <details class="ed-fxlatex"><summary>LaTeX</summary><textarea class="ed-fxsrc" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" rows="2" aria-label="The formula in LaTeX">${esc(tex)}</textarea></details>
     <div class="ed-fxacts">${at ? btn("Remove", "trash", { sm: true, kind: "ghost", attrs: 'data-fx="remove"' }) : ""}<span class="grow"></span>${btn("Cancel", "", { sm: true, attrs: 'data-fx="cancel"' })}${btn("Done", "check", { sm: true, kind: "primary", attrs: 'data-fx="done"' })}</div></div>`, "ed-fxpop", true);
-  FX = { target: at, fresh, tex, size, ss, pop, keys };
+  FX = { target: at, fresh, place: fresh ? target.at : null, tex, size, ss, pop, keys };   // (place: where a new one goes)
   txFxPlace(at);
   pop.addEventListener("keydown", ev => {                   // (Enter: done; Esc: as it was)
     if (ev.key === "Enter" && !ev.shiftKey && !ev.target.closest("textarea")) { ev.preventDefault(); txFxDone(); }
@@ -762,6 +762,8 @@ function txFxPlace(at) {                                    // (under the formul
   pop.style.top = `${top}px`;
 }
 function txAnchor(at) {                                     // where the formula editor opens: under the formula or the caret
+  const P = FX?.place, psf = P && edSurfaceOf(P), pfr = psf?.frames.find(f => f.fk === P.fk);   // (a new one placed: under its place)
+  if (pfr) { const b = pfr.el.getBoundingClientRect(); return { x: b.left + P.x * psf.s, y: b.top + P.y * psf.s + 24 }; }
   const F = ET ? txFrame() : null;
   if (at?.ref) { const sf = edSurfaceOf(at.ref), b = sf && edBoxOf(sf, at.ref), r = sf?.el.getBoundingClientRect(); return b ? { x: r.left + b.x, y: r.top + b.y + b.h } : { x: 100, y: 200 }; }
   if (F) { const G = txGeom(), pos = at || ET.f, L = txLineOf(G, pos), x = txX(L, pos.i, G.st), r = F.sf.el.getBoundingClientRect();
@@ -815,9 +817,9 @@ async function txFxDone() {
   const r = await edTypeset(tex, FX.size, FX.ss);
   if (!r.ok) { const err = $(".ed-fxerr", FX.pop); err.hidden = false; err.textContent = "The formula has a gap or a mistake: finish it, or Cancel"; return; }
   addMaths({ [mathsKey(tex, FX.size, FX.ss)]: { w: r.w, h: r.h, d: r.d, svg: r.svg } });
-  const t = FX.target, fresh = FX.fresh;
+  const t = FX.target, fresh = FX.fresh, place = FX.place;
   txFxClose();
-  if (fresh) return edPlace({ t: "text", w: Math.ceil(r.w + 2), paras: [{ runs: [{ tex }] }] }, r.h + r.d, { type: false });
+  if (fresh) return edPlace({ t: "text", w: Math.ceil(r.w + 2), paras: [{ runs: [{ tex }] }] }, r.h + r.d, { type: false, at: place });
   if (t?.ref) return edChange(q => { const o = edFind(edObjects(t.ref.fk, q), t.ref.id); o.paras[0].runs.find(x => "tex" in x).tex = tex; });
   if (t) return txEdit((o, st) => { const { atoms, soft } = txAtoms(o.paras[t.p]); atoms[t.i] = { ...atoms[t.i], tex }; txWrite(o, t.p, atoms, soft, t.i, st); });
   txInsertAtoms([{ tex }], null);
