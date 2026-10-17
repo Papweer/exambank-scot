@@ -136,17 +136,18 @@ or a few manage, year after year, is non-routine. Most manage one-step calculati
 resistance, axes not starting at zero included. Only some or a few manage a given relationship matched to a graph's
 gradient to find a constant, and suggesting an improvement or an alteration to an experiment.
 
-## Difficult (`difficult`) — for every marked part
+## Challenging (`challenging`) — for every marked part
 Whether fewer than half of candidates get the part right: the course reports' "some" (25–49%) or "a few" (under 25%).
 It is a judgement for a typical year's candidates, from the kind of task the part sets and what the reports find
 candidates get wrong year after year, not a question's own result: one year's candidates can do a little better or
-worse. A question is difficult if any part is. It is a label apart from routine: two thirds of the parts the reports
-find difficult are routine tasks (a definition, a standard experiment, a precise sketch), and many non-routine parts
-are not difficult. On the papers the reports cover part by part (2022–2025) about a third of the parts are difficult,
-multiple-choice questions a little less often (about a quarter). Built from the course reports for 2007, 2015–2019 and
-2022–2025 (courses/higher-physics/reports/; their part-by-part results: course_reports.json, tools/reports.py).
+worse. A question is challenging if any part is. It is a label apart from routine: two thirds of the parts the reports
+find challenging are routine tasks (a definition, a standard experiment, a precise sketch), and many non-routine parts
+are not challenging. On the papers the reports cover part by part (2022–2025) about a third of the parts are
+challenging, multiple-choice questions a little less often (about a quarter). Built from the course reports for 2007,
+2015–2019 and 2022–2025 (courses/higher-physics/reports/; their part-by-part results: course_reports.json,
+tools/reports.py).
 
-Not difficult (`false`): what most or many candidates manage, year after year.
+Not challenging (`false`): what most or many candidates manage, year after year.
 - A calculation with the relationships sheet in a standard situation: equations and graphs of motion, a projectile's
   components, range and times, weight and Newton's second law in a straight line, work, energy and power, momentum (a
   velocity after a collision, showing a collision inelastic), gravitational force, time dilation and length
@@ -169,7 +170,7 @@ Not difficult (`false`): what most or many candidates manage, year after year.
 - An explanation candidates practise as a set answer and most give: how cushioning reduces a force (a longer time of
   contact), why the observed frequency rises in terms of wavefronts.
 
-Difficult (`true`): the kinds of task the reports find only some or a few candidates manage, year after year.
+Challenging (`true`): the kinds of task the reports find only some or a few candidates manage, year after year.
 - An open-ended question: always (answers range from very good to very poor, most limited).
 - Practical work, the weakest area in every report:
   - describing a method, the course's mandatory experiments included (acceleration down a slope with light gates,
@@ -189,7 +190,7 @@ Difficult (`true`): the kinds of task the reports find only some or a few candid
   (often given in terms of total internal reflection), alternating current, an elastic or inelastic collision (total
   kinetic energy), the conservation of momentum (total momentum, no external forces), work function, the features of
   the Bohr model, what beta decay was evidence for. Some definitions are well known (EMF, acceleration, irradiance, a
-  fundamental particle) and are not difficult.
+  fundamental particle) and are not challenging.
 - An explanation in words, above all:
   - the photoelectric effect: why it is evidence for the particle model; irradiance as photons per second (more
     photoelectrons, not faster ones); photoelectrons completing a circuit; the supply reversed;
@@ -231,8 +232,8 @@ Difficult (`true`): the kinds of task the reports find only some or a few candid
   absorption spectrum answered as emission, a photodiode or solar cell as an LED, the force on one body where the
   other is usual, a photon's energy where the electron's kinetic energy is usual).
 
-A part is difficult when it is one of the difficult kinds or its marks turn on one of the traps; a calculation, a
-reading or a recall of a kind most manage stays not difficult, long or non-routine as it may be. A trap counts only
+A part is challenging when it is one of the challenging kinds or its marks turn on one of the traps; a calculation, a
+reading or a recall of a kind most manage stays not challenging, long or non-routine as it may be. A trap counts only
 where the part turns on it: a projectile's sign convention matters where the candidate must carry it through a change
 of direction or an offset height, not in every projectile part.
 

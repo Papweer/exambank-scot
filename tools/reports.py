@@ -1,5 +1,5 @@
 """How candidates did, part by part, from the course reports (Qualifications Scotland's examiners' reports): the facts
-the classification's "difficult" label is checked against (courses/<course>/taxonomy.md, "Difficult").
+the classification's "challenging" label is checked against (courses/<course>/taxonomy.md, "Challenging").
 
   python tools/reports.py           courses/<course>/reports/<paper prefix>.pdf -> courses/<course>/course_reports.json
   python tools/reports.py --show    every entry as read (its part, its band, how it was read, its comment's opening),

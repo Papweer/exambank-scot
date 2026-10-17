@@ -20,6 +20,11 @@ remove an entry when the export carries it.
   whose task recurs across papers did no better in the course reports than one that does not), and a difficulty
   predicted from the course reports' results would be wrong for 4 parts in 10 where no report covers them. Meanwhile:
   sample values shown as the grade aimed at (`gradeOf`, `site/js/sample.js`).
+- **Challenging** (the user, 2026-10-17): whether fewer than half of candidates get a marked part right; a question
+  is challenging if any part is. A separate filter beside routine or non-routine (two thirds of challenging parts are
+  routine tasks). The same model pass labels it from a guide built from the course reports
+  (`courses/higher-physics/taxonomy.md`, "Challenging"), checked against the reports' results part by part
+  (`course_reports.json`, `tools/reports.py`). Meanwhile: nothing (no stand-in on the site).
 - **Nothing for the filters dropped from Browse:** Used before, Your practice, Place in the paper, Data sheet,
   Reading, Number of parts, Context, Kind of drawing, Contains, Maths needed, How candidates did (the user,
   2026-10-17: the course reports' results are not shown).

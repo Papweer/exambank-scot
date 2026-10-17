@@ -1,5 +1,5 @@
-"""Routine or non-routine, and difficult or not: a model reads each question with its marking instructions and labels
-every marked part twice (courses/<course>/taxonomy.md, "Routine or non-routine" and "Difficult", are the definitions
+"""Routine or non-routine, and challenging or not: a model reads each question with its marking instructions and labels
+every marked part twice (courses/<course>/taxonomy.md, "Routine or non-routine" and "Challenging", are the definitions
 it is given; the second is built from the course reports, whose results per part, course_reports.json from
 tools/reports.py, check it). Paid: run only with the maintainer's go-ahead, reruns included.
 
@@ -54,7 +54,7 @@ STATED = {
     "modern_2024_p2_q2:a.i": True,       # 2024: "an adjustment was made to the C-grade boundary"
 }
 
-FIELDS = ["routine", "sure", "why", "difficult", "difficult_sure", "difficult_why"]
+FIELDS = ["routine", "sure", "why", "challenging", "challenging_sure", "challenging_why"]
 SCHEMA = {"type": "object", "additionalProperties": False, "required": ["parts"], "properties": {"parts": {
     "type": "array", "items": {"type": "object", "additionalProperties": False, "required": ["label"] + FIELDS,
                                "properties": {"label": {"type": "string"},
@@ -62,7 +62,7 @@ SCHEMA = {"type": "object", "additionalProperties": False, "required": ["parts"]
 
 
 def definition(heading):
-    """a section of taxonomy.md, as the model is given it ("Routine or non-routine", "Difficult")"""
+    """a section of taxonomy.md, as the model is given it ("Routine or non-routine", "Challenging")"""
     text = open(os.path.join(COURSE_DIR, "taxonomy.md")).read()
     m = re.search(r"^## " + re.escape(heading) + r".*?\n(.*?)(?=^## )", text, re.S | re.M)
     return m.group(1).strip()
@@ -70,7 +70,7 @@ def definition(heading):
 
 def system():
     return f"""You label the parts of SQA Higher Physics exam questions (now set by Qualifications Scotland) twice: \
-routine or non-routine, and difficult or not, for a question bank that teachers use to build papers and pupils use \
+routine or non-routine, and challenging or not, for a question bank that teachers use to build papers and pupils use \
 to practise. Teachers use the first to balance a paper's routine and non-routine marks, and the second to know \
 which parts most candidates get wrong; pupils use them to choose what to practise. Judge each as an experienced \
 Higher Physics teacher and marker who knows the course, its past papers and the SQA's course reports would.
@@ -79,9 +79,9 @@ Routine or non-routine, as the bank defines it:
 
 {definition("Routine or non-routine")}
 
-Difficult, as the bank defines it (from the SQA's course reports):
+Challenging, as the bank defines it (from the SQA's course reports):
 
-{definition("Difficult")}
+{definition("Challenging")}
 
 You are given one question as its paper prints it, in plain text: the stem, then each part with its label and \
 marks; formulas are LaTeX between $ signs, \
@@ -104,17 +104,17 @@ question always needs. A long calculation the question leads the candidate throu
 definition's last paragraph).
 - Judge each marked part given what the parts before it have set up; a later part can be routine when an \
 earlier one was not, and the other way round.
-- Difficult: find the part's kind of task in the definition's lists; it is difficult when it is one of the \
-difficult kinds or its marks turn on one of the traps named, otherwise not.
+- Challenging: find the part's kind of task in the definition's lists; it is challenging when it is one of the \
+challenging kinds or its marks turn on one of the traps named, otherwise not.
 
 Answer with one entry for every part listed under "Parts to label", using exactly those labels:
 - routine: true or false;
 - sure: false when an experienced teacher could reasonably call it either way, otherwise true;
 - why: one plain sentence of at most 25 words naming what makes it routine or non-routine here (the situation, \
 the method, the reasoning), not a summary of the topic;
-- difficult: true or false;
-- difficult_sure: false when the definition leaves it borderline, otherwise true;
-- difficult_why: one plain sentence of at most 25 words naming the kind of task or the trap that decides it."""
+- challenging: true or false;
+- challenging_sure: false when the definition leaves it borderline, otherwise true;
+- challenging_why: one plain sentence of at most 25 words naming the kind of task or the trap that decides it."""
 
 
 # ---------- the question as plain text ----------
@@ -360,9 +360,9 @@ def report(args):
         non = sum(m for e, l, m in done if not st[f"{e['id']}:{l}"]["routine"])
         whole = len(done) == sum(len(units(e)) for e in es)
         unsure = sum(1 for e, l, _ in done if not st[e["id"] + ":" + l]["sure"])
-        hard = sum(1 for e, l, _ in done if st[e["id"] + ":" + l].get("difficult"))
+        hard = sum(1 for e, l, _ in done if st[e["id"] + ":" + l].get("challenging"))
         print(f"{paper}: {len(done)} parts{'' if whole else ' (not the whole paper)'}, {non}/{total} marks non-routine "
-              f"({non / total:.0%}); {unsure} unsure; {hard}/{len(done)} parts difficult ({hard / len(done):.0%})")
+              f"({non / total:.0%}); {unsure} unsure; {hard}/{len(done)} parts challenging ({hard / len(done):.0%})")
     verdicts = load_json(os.path.join(COURSE_DIR, "review.json"), {}).get("routine", {})
     mine = [(k, v["status"] == "routine", st[k]) for k, v in sorted(verdicts.items()) if k in st]
     print(f"\nthe maintainer's labels: {sum(1 for _, v, a in mine if a['routine'] == v)}/{len(mine)} agree")
@@ -379,19 +379,19 @@ def report(args):
                   f"{'' if a['sure'] else ' (unsure)'}: {a['why']}")
     found = load_json(os.path.join(COURSE_DIR, "course_reports.json"), {})
     hard = lambda rs: sum(r["band"] in ("some", "a few") for r in rs) * 2 > len(rs)   # (under half, in most of its reports)
-    pairs = [(k, hard(found[k]), a) for k, a in st.items() if k in found and "difficult" in a]
+    pairs = [(k, hard(found[k]), a) for k, a in st.items() if k in found and "challenging" in a]
     if pairs:
-        both = sum(1 for _, h, a in pairs if h and a["difficult"])
-        said_hard, called_hard = sum(1 for _, h, _ in pairs if h), sum(1 for _, _, a in pairs if a["difficult"])
-        agree = sum(1 for _, h, a in pairs if h == a["difficult"])
-        print(f"\ndifficult, against the course reports' results ({len(pairs)} parts): {agree}/{len(pairs)} agree "
-              f"({agree / len(pairs):.0%}); of the {said_hard} the reports find difficult, {both} labelled so; of the "
-              f"{called_hard} labelled difficult, {both} are")
+        both = sum(1 for _, h, a in pairs if h and a["challenging"])
+        said_hard, called_hard = sum(1 for _, h, _ in pairs if h), sum(1 for _, _, a in pairs if a["challenging"])
+        agree = sum(1 for _, h, a in pairs if h == a["challenging"])
+        print(f"\nchallenging, against the course reports' results ({len(pairs)} parts): {agree}/{len(pairs)} agree "
+              f"({agree / len(pairs):.0%}); of the {said_hard} the reports find challenging, {both} labelled so; of the "
+              f"{called_hard} labelled challenging, {both} are")
         for k, h, a in pairs:
-            if h != a["difficult"]:
+            if h != a["challenging"]:
                 results = ", ".join(r["band"] + " " + str(r["year"]) for r in found[k])
-                print(f"  {k}: reports {results}; answer {'difficult' if a['difficult'] else 'not'}"
-                      f"{'' if a['difficult_sure'] else ' (unsure)'}: {a['difficult_why']}")
+                print(f"  {k}: reports {results}; answer {'challenging' if a['challenging'] else 'not'}"
+                      f"{'' if a['challenging_sure'] else ' (unsure)'}: {a['challenging_why']}")
 
 
 def shares(answers, index):
