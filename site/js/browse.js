@@ -1,18 +1,18 @@
 // Browse: finding questions to practise or to put in a paper, and a question's own page. The filters are in a sidebar,
-// the main ones there (unit and topic as a tree, type, kind, the grade aimed at, marks, years: chips with counts, ranges
-// as a bar with two handles) under All filters, a window with every filter in fixed columns by group and the
-// relationships (typeset as printed) along the bottom by unit; the search box above the results; the results as cards
-// (or a list, a table, large previews), each with the whole question shrunk as its picture; a question opening over
-// the results; Add on each result and a Select mode for many (a click picks, shift-click a run, a press dragged across
-// the results the run it crosses, as in Photos); pages of 24; questions off the current course hidden until asked for;
-// the filters in use as chips. Practise these sends the results (or those selected) to Practice. Your own questions
-// (bank.js) are shown when their filter asks for them, in place of the bank's.
+// the main ones there (unit and topic as a tree, type, kind, routine or not, difficulty, marks, years: chips with
+// counts, ranges as a bar with two handles) under All filters, a window with every filter in fixed columns by group and
+// the relationships (typeset as printed) along the bottom by unit; the search box above the results; the results as
+// cards (or a list, a table, large previews), each with the whole question shrunk as its picture; a question opening
+// over the results; Add on each result and a Select mode for many (a click picks, shift-click a run, a press dragged
+// across the results the run it crosses, as in Photos); pages of 24; questions off the current course hidden until
+// asked for; the filters in use as chips. Practise these sends the results (or those selected) to Practice. Your own
+// questions (bank.js) are shown when their filter asks for them, in place of the bank's.
 
 // ---------- what each question can be filtered by: made for each course from its data ----------
 const leaves = e => Math.max(1, e.parts.filter(p => p.marks != null).length);
 const relText = k => C.rels[k]?.text || k;
 const relHtml = k => C.rels[k]?.svg ? `<span class="b-math">${C.rels[k].svg}</span>` : esc(relText(k));
-const GROUP_NAMES = { content: "What it covers", question: "The question", source: "Where it comes from", yours: "Yours" };
+const GROUP_NAMES = { content: "What it covers", question: "The question", source: "Where it comes from", work: "Your paper and practice", saved: "Your questions" };
 let FILTERS = [], FILTER = {}, HAY = {};
 function browseFilters() {
   const hasRels = Object.keys(C.tax.formulas || {}).length > 0;
@@ -21,18 +21,18 @@ function browseFilters() {
     { id: "type", name: "Question type", group: "question", main: true, opts: [["mcq", "Multiple choice"], ["written", "Written"]], get: e => e.type },
     { id: "kind", name: "Kind of question", group: "question", main: true, opts: (C.tax.kinds || []).map(k => [k, kindName(k)]), get: e => e.kind },
     { id: "demand", name: "Routine or non-routine", group: "question", main: true, opts: Object.entries(DEMAND_NAMES), get: e => markedParts(e).map(demandOf) },
-    { id: "hard", name: "Challenging", group: "question", opts: [["yes", "Challenging"], ["no", "Not challenging"]], get: e => markedParts(e).map(hardOf) },
+    { id: "hard", name: "Difficulty", group: "question", main: true, opts: [["yes", "Challenging"], ["no", "Not challenging"]], get: e => markedParts(e).map(hardOf) },
     { id: "marks", name: "Marks", group: "question", main: true, ctl: "range", lo: C.marks[0], hi: C.marks[1], unit: "marks", get: e => e.marks },
     { id: "year", name: "Years", group: "source", main: true, ctl: "range", lo: C.years[0], hi: C.years[1], unit: "", get: year },
     ...(hasRels ? [{ id: "rel", name: "Relationships used", group: "content", ctl: "rels", get: e => e.formulas }] : []),
     ...(C.profile.commands.length ? [{ id: "cmd", name: "Command words", group: "content", opts: C.profile.commands, get: e => e.commands || [] }] : []),
     ...(C.series.length > 1 ? [{ id: "series", name: "Course version", group: "source", opts: C.series.map(s => [s.id, s.name]), get: e => seriesOf(e).id }] : []),
     { id: "spec", name: "Current course", group: "source", opts: [["yes", "On the course"], ["partial", "Partly"], ["no", "Not on it"]], get: e => e.in_spec },
-    { id: "inpaper", name: "Your paper", group: "yours", dynamic: true, opts: [["in", "In your paper"], ["out", "Not in it"]], get: e => state.basket.includes(e.id) ? "in" : "out" },
-    { id: "practice", name: "Your practice", group: "yours", dynamic: true, opts: [["new", "Not tried"], ["full", "Full marks"], ["lost", "Lost marks"], ["unmarked", "Tried, no mark"]],
+    { id: "inpaper", name: "Your paper", group: "work", dynamic: true, opts: [["in", "In your paper"], ["out", "Not in it"]], get: e => state.basket.includes(e.id) ? "in" : "out" },
+    { id: "practice", name: "Your practice", group: "work", dynamic: true, opts: [["new", "Not tried"], ["full", "Full marks"], ["lost", "Lost marks"], ["unmarked", "Tried, no mark"]],
       get: e => recState(e.id) },
-    { id: "starred", name: "Starred", group: "yours", dynamic: true, opts: [["yes", "Starred questions"]], get: e => B.starred.has(e.id) ? "yes" : "no" },
-    { id: "mine", name: "Your own questions", group: "yours", dynamic: true, opts: [["yes", "Your own questions"]], get: e => e.local ? "yes" : "no" },
+    { id: "starred", name: "Starred", group: "saved", dynamic: true, opts: [["yes", "Starred questions"]], get: e => B.starred.has(e.id) ? "yes" : "no" },
+    { id: "mine", name: "Your own questions", group: "saved", dynamic: true, opts: [["yes", "Your own questions"]], get: e => e.local ? "yes" : "no" },
   ];
   for (const f of FILTERS) f.ctl ||= "chips";
   FILTER = Object.fromEntries(FILTERS.map(f => [f.id, f]));
@@ -161,7 +161,7 @@ function sidebarHtml() {
 }
 // every filter: the groups in fixed columns (so nothing moves as the counts change), each filter on a grey panel, the
 // relationships along the bottom with a column per unit
-const MW_COLUMNS = [["content"], ["question"], ["source", "yours"]];
+const MW_COLUMNS = [["content", "work"], ["question"], ["source", "saved"]];   // (about as tall as each other, so the relationships sit high)
 function moreHtml() {
   const group = g => `<section class="b-group" data-g="${g}"><h2 class="b-group-title">${GROUP_NAMES[g]}</h2>${FILTERS.filter(f => f.group === g && f.id !== "rel").map(filterSection).join("")}</section>`;
   return `<div class="b-mw-head"><h2 class="dialog-title">All filters</h2>${btn("Clear all", "", { kind: "ghost", sm: true, attrs: `data-act="b-clear" ${clearable() ? "" : "disabled"}` })}${iconbtn("x", "Close", 'data-act="b-more-close"')}</div>
