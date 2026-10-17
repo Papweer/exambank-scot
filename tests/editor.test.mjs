@@ -449,6 +449,36 @@ async function tables() {
   await page.mouse.click(p.x, p.y);
   await page.click('[data-tb="below"]');
   check((await T()).rows.length === rows0 + 1 && await sel() === `2,0,2,${t0.cols.length - 1}`, "tables: a row's menu inserts a row below, picked", await sel());
+  // the plus strips at its side and below: a column, a row, at the end
+  const n0 = await T();
+  await page.click(".ed-tbadd.col");
+  let t2 = await T();
+  check(t2.cols.length === n0.cols.length + 1 && await sel() === `0,${n0.cols.length},${t2.rows.length - 1},${n0.cols.length}`, "tables: the plus at its side adds a column at the end, picked", `${t2.cols.length} ${await sel()}`);
+  await page.keyboard.press("Control+z");
+  await page.click(".ed-tbadd.row");
+  t2 = await T();
+  check(t2.rows.length === n0.rows.length + 1 && await sel() === `${n0.rows.length},0,${n0.rows.length},${t2.cols.length - 1}`, "tables: the plus below adds a row at the end, picked", `${t2.rows.length} ${await sel()}`);
+  await page.keyboard.press("Control+z");
+  // a column's bar dragged past the next one's middle: the column moved there, what its cells hold with it
+  const heads = () => page.evaluate(id => edFind(edObjects("q:stem"), id).cells.filter(c => c.r === 0).sort((a, b) => a.c - b.c).map(c => (c.children || []).map(o => edSnippet(o)).join("|")), tid);
+  const h0 = await heads();
+  const b0 = await (await page.$('.ed-tbbar.col[data-k="0"]')).boundingBox(), b1 = await (await page.$('.ed-tbbar.col[data-k="1"]')).boundingBox();
+  await page.mouse.move(b0.x + b0.width / 2, b0.y + b0.height / 2); await page.mouse.down();
+  await page.mouse.move(b1.x + b1.width * 0.9, b0.y + b0.height / 2, { steps: 8 });
+  const moving = await page.isVisible(".ed-tbmove:not(.at)") && await page.isVisible(".ed-tbmove.at");
+  await page.mouse.up();
+  const h1 = await heads();
+  check(moving && h0[0] && h1[0] === h0[1] && h1[1] === h0[0] && await sel() === `0,1,${n0.rows.length - 1},1`, "tables: a column's bar dragged moves the column (its copy with the pointer, a line where it goes)", `${h0} -> ${h1} ${await sel()}`);
+  await page.keyboard.press("Control+z");
+  const lines = await page.evaluate(() => {                 // (a column moved past a merged cell: the lines)
+    const t = { cols: [10, 20, 30], rows: [5, 5], cells: [{ r: 0, c: 0 }, { r: 0, c: 1, cs: 2 }, { r: 1, c: 0 }, { r: 1, c: 1 }, { r: 1, c: 2 }] }, g = tbGrids(t);
+    g.V[2][0] = false; tbSetGrids(t, g);
+    const can = [tbMovable(t, 0), tbMovable(t, 1)];
+    tbMoveCol(t, 0, 3);
+    const n = tbGrids(t);
+    return { can, cols: t.cols.join(), merged: t.cells.find(c => c.cs === 2).c, inside: n.V[1][0], edge: n.V[2][0], rest: n.V[1][1] && n.V[2][1] && n.V[0].every(Boolean) && n.V[3].every(Boolean) && n.H.every(l => l.every(Boolean)) };
+  });
+  check(lines.can[0] && !lines.can[1] && lines.cols === "20,30,10" && lines.merged === 0 && !lines.inside && lines.edge && lines.rest, "tables: a moved column takes its lines; a merged cell keeps its, the edges stay; one merged across can't move", JSON.stringify(lines));
   await page.click('[data-ed="add"][data-v="table"]');
   const below = await page.evaluate(() => { return edHolder("q:stem").h - 2; });
   p = await inFrame(page, "q:stem", 100, below);

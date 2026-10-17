@@ -339,3 +339,16 @@ anywhere in the row to open options instead of just in the centre where the 3 do
 - The toolbar starts with the four Add buttons, without the "Add" before them (it looked odd, the user said): their
   icons and names say what they add, as Keynote's toolbar does; each button's tip says "Add a text, then click where
   it goes".
+
+## Later: tables (2026-10-17)
+
+The user: "You should be able to click a plus button on the side of tables to add a row or column. Also should be
+able to drag columns to rearrange them." Built without a round (what and where were said):
+- A picked table has a strip with a plus along its right side and one along its bottom (beside the bars round it,
+  as Notion's tables have): a click adds a column at the right end, or a row at the bottom, as wide or high as the
+  last, and picks it.
+- A column's bar dragged sideways moves the column: a copy of the column as it prints goes with the pointer and a
+  line shows the boundary it goes to (the one nearest the copy's middle). What its cells hold and the lines across it
+  go with it; the outer edges stay; between two columns the move puts side by side, a line is drawn where either had
+  one. A column a merged cell runs across says to split it first; a boundary inside a merged cell is not a place.
+  Rows are not dragged (a "which row" table's letters would need the options' swap; not asked).

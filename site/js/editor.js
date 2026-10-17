@@ -1253,7 +1253,7 @@ document.addEventListener("pointercancel", ev => {          // (the browser took
   if (edPress && ev.pointerId !== edPress.id) { if (edPress.hold === ev.pointerId) edPress.hold = null; return; }
   const p = edPress;
   edCancelPress();
-  if (p?.resize) edCommit(); else if (p?.drag) edRefresh(); else if (p?.band) p.sf.over.querySelector(".ed-band")?.remove();
+  if (p?.resize) edCommit(); else if (p?.drag) edRefresh(); else if (p?.band) p.sf.over.querySelector(".ed-band")?.remove(); else if (p?.mv) edOverlay();
 });
 document.addEventListener("contextmenu", ev => {           // (a right click: the menu, with what is under the pointer)
   const sheet = ev.target.closest?.("#ed-canvas .ed-sheet");
