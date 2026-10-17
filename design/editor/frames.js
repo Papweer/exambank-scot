@@ -1,10 +1,10 @@
 // The editor's page as round 1 decided (docs/editor_design.md): a page of the site, its bar kept; the editor's bar
 // under it (back to where it was opened from, the question and its state, Show original, Cancel, Save) with the
 // toolbar; the question in the middle, each part's marking under it; the panel at the right with what is picked or the
-// question's details, over the page from Properties when there is no room for it. What a finger lacks of the keys
-// (still open: PR.touch): "toolbar", Pick several in the toolbar (a strip says how many and Done) with snapping and a
-// second finger for straight lines; or "keybar", a bar of keys at the foot (Pick several, No snapping, Straight line).
-// Also the pages the editor is opened from: Browse's question page, the paper builder and My questions.
+// question's details, over the page from Properties when there is no room for it; Pick several in the toolbar (a
+// strip says how many and Done), straight lines from the snapping or a second finger held (round 2). While a text is
+// typed in, its tools take the toolbar's row (round 3). Also the pages the editor is opened from: Browse's question
+// page, the paper builder and My questions.
 "use strict";
 
 const UI = { sideTab: "question", drawer: false };          // the panel's tab; the panel open over the page (narrow screens)
@@ -61,7 +61,17 @@ function openDrawer(open) {
   $(".ed-scrim")?.classList.toggle("open", open);
   for (const b of $$('[data-ui="drawer"][data-v="side"]')) b.setAttribute("aria-pressed", String(open));
 }
-const keyBar = () => PR.touch === "keybar-on" || (PR.touch === "keybar" && matchMedia("(pointer: coarse)").matches);
+// the text tools: the style at the caret pressed; a hint or what the text now runs into at the end of the row
+const TEXT_TOOLS = () => `${btn("Done", "check", { kind: "primary", sm: true, attrs: 'data-tx="done" title="Stop typing (Esc)"' })}<span class="ed-sep"></span>
+  ${[["b", "Bold (Ctrl+B)", "<b>B</b>"], ["i", "Italic (Ctrl+I)", "<i>I</i>"], ["u", "Underline (Ctrl+U)", "<u>U</u>"]].map(([k, t, l]) => `<button class="iconbtn ed-tb" data-tx="${k}" aria-pressed="false" title="${t}">${l}</button>`).join("")}
+  <button class="btn ghost ed-tb" data-tx="sup" aria-pressed="false" title="Raised (Ctrl+.)">x<sup>2</sup><span class="lbl">Raised</span></button>
+  <button class="btn ghost ed-tb" data-tx="sub" aria-pressed="false" title="Lowered (Ctrl+,)">x<sub>2</sub><span class="lbl">Lowered</span></button><span class="ed-sep"></span>
+  ${btn("Formula", "maths", { kind: "ghost", attrs: 'data-tx="maths" title="A formula at the caret (Ctrl+M)"' })}${btn("Symbols", "", { kind: "ghost", attrs: 'data-tx="sym" title="× · − ° Ω μ and the like, as the papers print them"' })}<span class="ed-sep"></span>
+  <div class="tabs ed-talign">${[["l", "alignl", "Left"], ["c", "alignc", "Centre"], ["r", "alignr", "Right"], ["j", "alignm", "Justified"]].map(([v, ic, t]) =>
+    `<button data-tx="align" data-v="${v}" aria-selected="false" title="${t}">${icon(ic)}</button>`).join("")}</div>
+  <button class="btn ghost ed-tb ed-aids" data-tx="aids" aria-pressed="false" title="· between digits, ^ raised, _ lowered, x10^ for × 10 with a power">${icon("check")}<span class="lbl">Typing aids</span></button><span class="ed-sep"></span>
+  ${iconbtn("undo", "Undo (Ctrl+Z)", 'data-tx="undo"')}${iconbtn("redo", "Redo (Ctrl+Shift+Z)", 'data-tx="redo"')}
+  <span class="ed-tnote" data-ed-tnote></span>`;
 const EDITOR = {
   render(app) {
     const t = (ic, l, act, extra = "") => iconbtn(ic, l, `data-ed="${act}" ${extra}`);
@@ -73,30 +83,40 @@ const EDITOR = {
             ${btn("Cancel", "", { attrs: 'data-pr="leave"' })}${btn("Save", "check", { kind: "primary", attrs: 'data-ed="save"' })}</div></div>
         <div class="ea-tools" role="toolbar" aria-label="Tools"><span class="ea-group"><span class="ea-glabel">Add</span>${[["text", "Text"], ["maths", "Formula"], ["picture", "Picture"], ["shape", "Shape"], ["table", "Table"]]
             .map(([k, l]) => btn(l, k, { kind: "ghost", attrs: `data-ed="add" data-v="${k}"` })).join("")}</span>${sep()}
-          ${PR.touch === "toolbar" ? `<button class="btn ghost ed-severalbtn" data-ed="mod" data-v="add" data-ed-mod="add" aria-pressed="false" title="Pick several things: each tap or click adds one or takes it away (as Shift-click)">${icon("select")}<span class="lbl">Pick several</span></button>` : ""}
+          <button class="btn ghost ed-severalbtn" data-ed="mod" data-v="add" data-ed-mod="add" aria-pressed="false" title="Pick several things: each tap or click adds one or takes it away (as Shift-click)">${icon("select")}<span class="lbl">Pick several</span></button>
           ${t("group", "Group (Ctrl+G)", "group")}${t("ungroup", "Ungroup (Ctrl+Shift+G)", "ungroup")}${t("dup", "Duplicate (Ctrl+D)", "dup")}${t("trash", "Delete", "delete")}${sep()}
           ${t("undo", "Undo (Ctrl+Z)", "undo")}${t("redo", "Redo (Ctrl+Shift+Z)", "redo")}${sep()}
           <button class="btn ghost ed-snapbtn" data-ed="snap" aria-pressed="true" title="Snap to edges, centres, baselines and the printed place (hold Alt to move freely)">${icon("magnet")}<span class="lbl">Snap</span></button>${sep()}
           <span class="ed-zoom">${t("zoomout", "Smaller", "zoom", 'data-d="-1"')}<button class="zoomval" data-ed="zoom" data-d="0" title="Fit to the space" data-ed-zoom></button>${t("zoomin", "Larger", "zoom", 'data-d="1"')}</span>
-          <span class="grow"></span><button class="btn ea-propsbtn" data-ui="drawer" data-v="side" aria-pressed="false">${icon("sliders")}<span class="lbl">Properties</span></button></div></div>
+          <span class="grow"></span><button class="btn ea-propsbtn" data-ui="drawer" data-v="side" aria-pressed="false">${icon("sliders")}<span class="lbl">Properties</span></button></div>
+        <div class="ea-tools ea-ttools" role="toolbar" aria-label="Text" hidden>${TEXT_TOOLS()}</div></div>
       <div class="ea-body"><main class="ea-main"><div class="ed-pickstrip" hidden>${icon("select")}<span>Tap or click things to add them or take them away · <b data-ed-count></b></span>
           ${btn("Done", "check", { sm: true, kind: "primary", attrs: 'data-ed="mod" data-v="add"' })}</div><div class="desk ed-desk"><div id="ed-canvas" class="ed-canvas"></div></div></main>
         <aside class="ea-side panel"><div class="ed-dhead ea-dhead"><b>Properties</b>${iconbtn("close", "Close", 'data-ui="drawer" data-v=""')}</div>
           ${sideTabs()}<div data-ed-panel="${UI.sideTab}" data-side></div></aside></div>
-      ${keyBar() ? `<div class="ed-touchbar ed-float" role="toolbar" aria-label="Keys for a finger">
-        <button class="btn ghost" data-ed="mod" data-v="add" data-ed-mod="add" aria-pressed="false" title="Each tap adds a thing to what is picked, or takes it away (Shift)">${icon("select")}<span class="lbl">Pick several</span></button>
-        <button class="btn ghost" data-ed="mod" data-v="free" data-ed-mod="free" aria-pressed="false" title="Moves go where the finger takes them, not to the guides (Alt)">${icon("nosnap")}<span class="lbl">No snapping</span></button>
-        <button class="btn ghost" data-ed="mod" data-v="axis" data-ed-mod="axis" aria-pressed="false" title="Moves only across or only up and down (Shift)">${icon("straight")}<span class="lbl">Straight line</span></button></div>` : ""}
       <div class="ed-scrim" data-ui="drawer" data-v=""></div></div><div class="toasts" id="toasts"></div><div id="layer"></div>`;
     document.documentElement.style.setProperty("--nav-h", `${$(".navbar", app).offsetHeight}px`);   // (the editor's bar sticks under
     document.documentElement.style.setProperty("--ea-bar-h", `${$(".ea-bar", app).offsetHeight}px`);  //  it, the panel under both)
   },
   selected() { setSideTab(ED.sels.length ? "item" : "question"); },
-  chrome() {                                                // (picking several: the strip says how many)
+  chrome() {                                                // (picking several: the strip says how many; typing: the text tools)
     const strip = $(".ed-pickstrip"), bar = $(".ea-bar");
     if (!strip) return;
+    const t = txToolsState();
+    $(".ea-tools:not(.ea-ttools)").hidden = !!t;
+    $(".ea-ttools").hidden = !t;
+    if (t) {
+      for (const b of $$(".ea-ttools [data-tx]")) {
+        const k = b.dataset.tx;
+        if (["b", "i", "u", "sup", "sub"].includes(k)) b.setAttribute("aria-pressed", String(!!t.st[k]));
+        if (k === "align") b.setAttribute("aria-selected", String(b.dataset.v === t.align));
+        if (k === "aids") b.setAttribute("aria-pressed", String(TX.aids));
+      }
+      const note = $("[data-ed-tnote]");
+      note.textContent = t.note; note.dataset.warn = String(!!ET.runsInto);
+    }
     document.documentElement.style.setProperty("--ea-bar-h", `${bar.offsetHeight}px`);   // (it wraps to more rows when narrow)
-    strip.hidden = !(ED.mods.add && PR.touch === "toolbar");
+    strip.hidden = !ED.mods.add;
     const c = $("[data-ed-count]", strip);
     if (c) c.textContent = ED.sels.length ? `${plural(ED.sels.length, "thing")} picked` : "nothing picked yet";
   },

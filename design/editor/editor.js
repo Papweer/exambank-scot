@@ -53,7 +53,7 @@ const ED = {
   surfaces: [],                                             // the sheets: [{el, s, frames: [{fk, el}], boxes, over, make}]
   frame: null,                                              // the page around the editor (frames.js)
   snap: true,                                               // snapping on (Alt, or Free on touch, turns it off for a drag)
-  mods: { add: false, free: false, axis: false },           // the touch bar's keys: Shift (add), Alt (free), axis lock
+  mods: { add: false },                                     // Pick several (in the toolbar): each tap adds or takes away, as Shift
   step: 0,                                                  // the nudge pad's step (ED_NUDGE)
   lock: true,                                               // a picture keeps its proportions (Shift the other way)
   clip: null, lastFk: "q:stem",
@@ -403,9 +403,10 @@ function edOverlay() {
     if (g) parts.push(`<div class="ed-inbox" style="${edPx(g, 4)}"></div>`);
     const h = edBoxOf(sf, ED.hover);
     if (h && !edPicked(ED.hover)) parts.push(`<div class="ed-hover" style="${edPx(h, 2)}"></div>`);
-    const bs = ED.sels.map(r => edBoxOf(sf, r)).filter(Boolean);
+    const bs = ED.sels.filter(r => !(ET && edSame(r, ET.ref))).map(r => edBoxOf(sf, r)).filter(Boolean);   // (a text typed in: its caret instead)
     if (bs.length > 1) for (const b of bs) parts.push(`<div class="ed-selone" style="${edPx(b, 2)}"></div>`);
     sf.over.innerHTML = parts.join("");
+    if (ET) txOverlay(sf);
     if (!bs.length) continue;
     const u = bs.length > 1 ? edUnion(bs) : bs[0], one = bs.length === 1 ? bs[0] : null;
     const box = html(`<div class="ed-selbox${one?.o.t === "slot" ? " ed-slotsel" : ""}${bs.length > 1 ? " ed-multi" : ""}" style="${edPx(u, 3)}">
@@ -417,6 +418,7 @@ function edOverlay() {
 }
 function edSelect(refs, { keepInside = false } = {}) {
   refs = (Array.isArray(refs) ? refs : refs ? [refs] : []).filter(Boolean);
+  if (ET && !(refs.length === 1 && edSame(refs[0], ET.ref))) txEnd({ quiet: true });   // (picking something else ends the typing)
   const same = refs.length === ED.sels.length && refs.every((r, i) => edSame(r, ED.sels[i]));
   ED.sels = refs;
   if (refs[0]) ED.lastFk = refs[0].fk;
@@ -452,9 +454,9 @@ function edUp() {                                           // up a level: the g
   ED.inside = null;
   edSelect([]);
 }
-function edOpenObj(b, at) {                                 // a double click or tap: in, or what that edits
+function edOpenObj(b, at, how = "point") {                  // a double click or tap: in, or what that edits
   if (b.o.t === "group" || b.o.t === "table") { if (b.o.t === "table") toast("Editing a table's cells is round 4"); return edEnter(b, at); }
-  if (b.o.t === "text") return toast(edKind(b.o) === "Formula" ? "Editing a formula is round 3 (text and maths)" : "Typing in a text is round 3 (text and maths)");
+  if (b.o.t === "text") return edKind(b.o) === "Formula" ? txFormula({ ref: { fk: b.fk, id: b.id } }) : txBegin({ fk: b.fk, id: b.id }, at, how);
   if (b.o.t === "slot") return toast("The paper fills this in when the question is put in a paper: it moves, but is not typed");
 }
 
@@ -532,7 +534,17 @@ function edPointerDown(ev) {
   if (ev.button > 0 || ED.showOrig) return;
   if (ev.target.closest(".ed-float, .answer-opt, button, a, input, select")) return;
   const focused = document.activeElement;                   // (the canvas has the keys: a button or field lets go of them)
-  if (focused && focused !== document.body && !focused.closest("#ed-canvas")) focused.blur();
+  if (focused && focused !== document.body && !focused.closest("#ed-canvas, #ed-ime")) focused.blur();
+  if (ET) {                                                 // typing: on the text, the caret; anywhere else, the typing ends
+    if (ev.target.closest(".ed-ce")) return;                // (the browser's own caret and selection)
+    const sh = ev.target.closest(".ed-sheet");
+    if (sh && txOnText(sh._sf, ev)) {
+      if (!ev.target.closest(".ed-txh") && txFormulaAt(ev.clientX, ev.clientY)) { ev.preventDefault(); return; }
+      if (ET.mode === "drawn") { txPointerDown(ev, sh._sf, edAt(sh._sf, ev)); edPress = { txt: true, id: ev.pointerId }; }
+      return;
+    }
+    txEnd({ quiet: true });
+  }
   const sheet = ev.target.closest(".ed-sheet"), type = ev.pointerType || "mouse";
   const base = { x: ev.clientX, y: ev.clientY, type, id: ev.pointerId, shift: ev.shiftKey || ED.mods.add, alt: ev.altKey, mod: ev.ctrlKey || ev.metaKey, t: Date.now() };
   if (!sheet) { edPress = { ...base, sf: null }; return; }
@@ -563,6 +575,7 @@ function edLongPress() {                                    // a finger held sti
 }
 function edPointerMove(ev) {
   if (ev.pointerType === "touch" && edTouches.has(ev.pointerId)) { const t = edTouches.get(ev.pointerId); t.x = ev.clientX; t.y = ev.clientY; if (edPinch) return edPinchMove(); }
+  if (edPress?.txt) { if (ev.pointerId === edPress.id) txPointerMove(ev); return; }   // (the caret, dragged)
   const p = edPress;
   if (!p) {                                                 // (a mouse over the paper: what a click would pick, outlined;
     if (ev.pointerType !== "mouse" || ED.showOrig) return;  //  over a picked group, its part under the pointer)
@@ -599,6 +612,7 @@ function edPointerUp(ev) {
     if (edPinch) { if (!edTouches.size) edPinchEnd(); return; }
   }
   if (edPress && ev.pointerId !== edPress.id) { if (edPress.hold === ev.pointerId) edPress.hold = null; return; }   // (the held finger lifted)
+  if (edPress?.txt) { txPointerUp(ev); edPress = null; return; }
   clearTimeout(edLongTimer);
   const p = edPress;
   edPress = null;
@@ -611,10 +625,18 @@ function edPointerUp(ev) {
   const now = Date.now(), target = p.onSel ? edOne() : p.hit;
   const dbl = edLastTap && target && now - edLastTap.t < ED_DBL && Math.hypot(ev.clientX - edLastTap.x, ev.clientY - edLastTap.y) < 24 && edLastTap.id === target.id;
   edLastTap = dbl ? null : { t: now, x: ev.clientX, y: ev.clientY, id: target?.id };
-  if (dbl) { const b = edBoxOf(p.sf, target); return b && edOpenObj(b, p.at); }
+  if (dbl) {
+    const b = edBoxOf(p.sf, target);
+    if (b?.o.t === "text" && txFormulaAt(ev.clientX, ev.clientY)) return;   // (a formula in it: the formula)
+    return b && edOpenObj(b, p.at, "word");
+  }
   if (p.onSel) {                                            // a click on what was already picked
     const one = edOne(), b = one && edBoxOf(p.sf, one);
     if (!b) return;
+    if (b.o.t === "text" && !p.alt) {                       // (a text: typing, where it was clicked; a formula in it: the formula)
+      if (txFormulaAt(ev.clientX, ev.clientY)) return;
+      return edKind(b.o) === "Formula" ? txFormula({ ref: one }) : txBegin(one, p.at);
+    }
     if (p.alt) {                                            // (Alt: the next thing under it, at its level)
       const next = edNextUnder(p.sf, p.at, b);
       return next && edSelect({ fk: next.fk, id: next.id }, { keepInside: true });
@@ -656,9 +678,9 @@ function edDragStart(p) {
   ED.frame?.dragging?.(p);
 }
 function edDragMove(p, ev, dx, dy) {
-  const straight = ev.shiftKey || ED.mods.axis || p.hold != null;   // (Shift, Straight, or a second finger held)
+  const straight = ev.shiftKey || p.hold != null;           // (Shift, or a second finger held)
   if (straight) { if (Math.abs(dx) > Math.abs(dy)) dy = 0; else dx = 0; }
-  const snapping = ED.snap !== (ev.altKey || ED.mods.free);
+  const snapping = ED.snap !== ev.altKey;
   p.G.lockX = dy === 0 && straight; p.G.lockY = dx === 0 && straight;
   const m = snapping ? edSnapMove(p.G, dx, dy) : { dx, dy };
   const s = p.sf.s;
@@ -724,7 +746,7 @@ function edResizeMove(p, ev) {
   if (h === "rot") {
     let a = (o0.rot || 0) + Math.atan2(at.y - p.pivot.y, at.x - p.pivot.x) * 180 / Math.PI - p.a0;
     a = ((a % 360) + 540) % 360 - 180;
-    if (!(ev.altKey || ED.mods.free)) { const r90 = Math.round(a / 90) * 90; a = Math.abs(a - r90) < 8 ? r90 : Math.round(a / 15) * 15; }
+    if (!ev.altKey) { const r90 = Math.round(a / 90) * 90; a = Math.abs(a - r90) < 8 ? r90 : Math.round(a / 15) * 15; }
     if (a) o.rot = a; else delete o.rot;
     if (o.rot === 0 || o.rot === -0) delete o.rot;
     p.angle = a;
@@ -796,6 +818,7 @@ function edMenu(sf, at, cx, cy) {
 // ---------- keys ----------
 function edKey(ev) {
   if (!ED.q || $("#layer .scrim-layer") || !$("#ed-canvas")) return;
+  if (ET) { if (ev.key === "Escape" && !ev.target.closest?.("#ed-ime, .ed-ce, .ed-poplayer")) txEnd(); return; }   // (typing: the text's own keys)
   const typing = ev.target.closest?.("input, select, textarea");
   const onPage = !document.activeElement || document.activeElement === document.body || !!document.activeElement.closest?.("#ed-canvas");   // (not a button with the focus)
   const mod = ev.ctrlKey || ev.metaKey, k = ev.key.toLowerCase();
@@ -899,7 +922,7 @@ function edAlign(how) {                                     // several picked th
 function edTargetFrame() { return ED.sels[0]?.fk || ED.lastFk || "q:stem"; }
 function edAdd(kind) {
   if (ED.showOrig) return toast("Back to your copy first");
-  if (kind === "maths") return toast("Adding a formula comes with round 3 (text and maths)");
+  if (kind === "maths") return txFormula({ fresh: true });
   if (kind === "shape") return toast("Drawing lines, arrows and boxes: the shapes themselves come with the editor's build");
   if (kind === "table") return toast("Adding a table comes with round 4 (tables and options)");
   if (kind === "picture") {
@@ -919,7 +942,8 @@ function edAdd(kind) {
   }
   edPlace({ t: "text", w: 220, paras: [{ runs: [{ s: "New text" }] }] }, 14);
 }
-function edPlace(obj, h) {                                  // a new object below what the piece holds, at its text's left edge
+function edPlace(obj, h, { type = obj.t === "text" } = {}) { // a new object below what the piece holds, at its text's left edge
+                                                            // (a new text: typed in at once, its words picked)
   const fk = edTargetFrame(), [kind, key] = edSplit(fk);
   const objs = edObjects(fk, ED.q), sf = edSurfaceOf({ fk });
   const boxes = sf ? edBoxes(sf).filter(b => b.fk === fk && b.parent == null) : [];
@@ -936,6 +960,7 @@ function edPlace(obj, h) {                                  // a new object belo
   });
   ED.inside = null;
   edSelect({ fk, id });
+  if (type) txBegin({ fk, id }, null, "all");
 }
 function edResetObj() {
   const ref = edOne(), theirs = ref && edFind(edObjects(ref.fk, ED.orig), ref.id);
@@ -1070,6 +1095,7 @@ function edRefreshChrome() {
 function edRefresh() {                                      // after a change: the sheets, the panel, the page's state
   const box = $("#ed-canvas");
   if (box) edCanvas(box);
+  if (ET?.mode === "native") { ET.ce = null; txCeMount(); }   // (the sheets drawn again: the text's editable copy again)
   edPanels();
   edRefreshChrome();
 }

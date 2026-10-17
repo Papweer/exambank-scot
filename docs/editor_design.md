@@ -11,9 +11,10 @@ panel and My questions.
 
 **The prototypes** live in `design/editor/`, never in `site/` (the final website): `build.py` (the page with the
 site's styles, `site/js/ui.js`, `themes.js`, the rendering core bundled as the site bundles it, and the test set's 30
-questions with their drawings), `editor.js` (the editing basics every concept shares), `frames.js` (the page as
-decided, and the pages the editor is opened from), `proto.js` and `proto.css` (the prototype's own bar: the round's
-concepts, options, question, light or dark), `editor.css`. Each round builds on the last, so what was not picked is
+questions with their drawings, and MathJax copied from `node_modules`), `editor.js` (the editing basics every concept
+shares), `text.js` (typing in a text, formulas), `mathjax.js` (MathJax in the browser, tuned as the converter's),
+`frames.js` (the page as decided, and the pages the editor is opened from), `proto.js` and `proto.css` (the
+prototype's own bar: the round's concepts, options, question, light or dark), `editor.css`. Each round builds on the last, so what was not picked is
 removed (git keeps it). Run: `.venv/bin/python design/editor/build.py --serve`, then http://localhost:8101 (a tablet
 on the same network: this computer's address, port 8101; the firewall must let 8101 in). They are removed once the
 editor is built.
@@ -107,8 +108,8 @@ where it was printed"; both at once, "As printed"); **the handles as they are**.
 or Cmd with a click still goes to the deepest thing, Alt with a click to the next one under it). A move no longer
 puts the page back at its top (the sheets are drawn again aside and put in at once).
 
-**Still open**: what stands in for the keys on a touch screen. The user found the key bar's names unclear and asked
-for better ways; two to compare (the prototype bar's "Touch"):
+**The touch keys** (picked by the user, 2026-10-17: **Pick several in the toolbar**; the key bar removed). The user
+found the key bar's names unclear and asked for better ways; the two compared:
 - **Pick several in the toolbar** (recommended): one button, for mouse and finger alike, as the site's Select modes in
   Browse and My library: on, each tap or click adds a thing or takes it away, a strip over the question says how
   many and has Done (Esc too). No key for snapping off (the toolbar's Snap) or for straight lines: the snapping holds
@@ -119,3 +120,57 @@ for better ways; two to compare (the prototype bar's "Touch"):
   Straight line.
 Others looked at and not offered: Illustrator's puck (one control held by the other hand: least discoverable),
 gestures alone (Affinity's finger holds, Procreate's taps: invisible).
+
+## Round 3: text and formulas (2026-10-17)
+
+On the page and the picking chosen. A picked text clicked again is typed in where it was clicked (a double click: the
+word picked); Done, Esc or a click anywhere else ends it; Add › Text makes a text and types in it at once, Add › Formula
+makes a formula. The concepts, two choices switched in the prototype's bar:
+
+- **Typing**:
+  - **Drawn caret** (the plan's way): a hidden field takes the keys and the on-screen keyboard; the editor draws the
+    caret, the selection and, on touch, its own handles (a long press takes a word) from the layout engine's positions,
+    so what shows while typing is exactly what prints. No autocorrect, word suggestions or dictation.
+  - **Browser's own**: while typed in, the text is an editable copy of its own lines, each where the printed one is,
+    so the browser's caret, selection handles, magnifier, spelling, autocorrect and dictation work; every change is
+    still the editor's (it re-breaks the lines and draws the copy again). The copy is the browser's drawing of the same
+    lines, so it may sit a fraction differently while typed in. (The research's question: which feels right on an iPad.)
+- **Formulas**:
+  - **LaTeX and keys**: a formula opens in a small editor: its LaTeX, a live preview typeset as it will print, a mistake
+    shown in place of the preview (the last good one kept), and keys drawn by MathJax for Greek letters, signs and
+    shapes (a fraction, a power, a root, a vector, a nuclide, upright letters, tall brackets), so LaTeX need not be
+    remembered.
+  - **Numbers in place**: the same, and a number inside a formula is changed where it is: a click or tap on it (the
+    formula picked) opens just the number (MathJax marks each number with its LaTeX; the k-th number with that LaTeX
+    is the k-th in the source).
+
+The same in both, what the round also shows:
+- **The text's tools** take the toolbar's row while typing: Done; bold, italic, underline; raised (Ctrl+.) and lowered
+  (Ctrl+,); a formula at the caret (Ctrl+M); symbols as the papers print them (× · − ± ° Ω μ λ θ Δ π ρ ≈ →, and ⁻¹ ² ³ as
+  raised digits); alignment; typing aids; undo and redo; and a note (an aid's hint, or what the text now runs into).
+- **Typing aids** (on by default): "." between digits is the paper's decimal point (each question's own text says
+  which; else its paper: every paper to 2020 prints "·", from 2022 "."); ^ starts a raised run and _ a lowered one, to
+  a space (typed twice: the character); "-" in a raised run is the papers' minus; "3 x10^" is "3 × 10" with a raised
+  power. Ctrl+Z after an aid puts back what was typed.
+- **Lines**: re-broken from the one typed on, at the text's width (its right edge dashed), stopping where they meet the
+  stored breaks; lines before it never change. Where the paragraph's lines fill the width as printed (the papers in
+  their own font), the edited line pushes and pulls words; where they do not (the papers re-set in sqa-font keep their
+  printed breaks), a line keeps its break while it fits and only one that no longer fits pushes words on. A line may
+  run 1 pt past its width (stored lines are up to a few tenths over: the browser's widths and the PDF's), and a
+  paragraph typed back to what it was takes back its lines. Checked on the test set: a digit changed moves nothing in
+  87 of 87 paragraphs; a word typed and taken out again leaves all 12 several-line paragraphs as stored. A printed line
+  that wrapped without a space before its break (the data often has none) keeps the words apart when lines join; a
+  re-broken line is written the way the text stores them (with or without that space).
+- **Enter** starts a paragraph, Shift+Enter a new line; Backspace at a paragraph's start joins it to the one before.
+- **What the text runs into** that it did not as printed (a figure, another text) is outlined and named in the toolbar;
+  nothing else moves.
+- **MathJax** loads the first time a formula is opened (MathJax 4's TeX input and SVG output with the Termes font, 3
+  MB, no menu or speech), tuned as the converter tunes it: a formula typeset in the editor is drawn as the bank's are
+  (34 of the test set's formulas typeset again: the same sizes, the same drawing).
+- **Speed**: a keystroke takes 5-9 ms on the test set's largest piece (Chromium and Firefox on a laptop), only the
+  edited text drawn again.
+
+Questions for the user: which way of typing (on the iPad above all); LaTeX and keys, or numbers in place too; the
+typing aids; where the text's tools are (the toolbar's row, or a bar above the on-screen keyboard); the lines' rules.
+
+**Picks**: (waiting for the user)

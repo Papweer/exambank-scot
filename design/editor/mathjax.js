@@ -1,0 +1,62 @@
+// MathJax in the editor (docs/editor_plan.md, "Renderer and PDF": the site shows formulas from each question's maths
+// cache and loads MathJax only to typeset LaTeX the user changes). Loaded the first time a formula is typed, from
+// build/mathjax/ (MathJax 4's loader, core, TeX input and SVG output, without its menu and speech, and the Termes font:
+// build.py), and tuned exactly as the converter's
+// tools/mathcheck.mjs tunes it (the papers' digits and operators, MathType's spacing and script sizes: PROTO.mathjax),
+// so a formula typeset here is drawn as the bank's are.
+//   edTypeset(tex, size, ss) -> Promise<{ok, error, svg, w, h, d}>   (w, h above the baseline, d below it: pt)
+//   edTypesetInto(run, size) -> the run's entry in the maths cache, typeset if it is not there yet
+"use strict";
+
+let edMJ = null;
+function edMathJax() {
+  if (edMJ) return edMJ;
+  return edMJ = new Promise((ok, fail) => {
+    const base = new URL("mathjax/", location.href).href;
+    window.MathJax = {
+      loader: { load: ["input/tex", "[tex]/mathtools", "output/svg"], paths: { mathjax: base.replace(/\/$/, ""), "mathjax-termes": `${base}termes` } },
+      tex: { packages: { "[+]": ["mathtools"] } },        // (\prescript: a nuclide's numbers set right, as printed)
+      output: { font: "mathjax-termes", fontCache: "none", linebreaks: { inline: false } },
+      startup: { typeset: false, ready() { MathJax.startup.defaultReady(); MathJax.startup.promise.then(() => { edTune(); ok(MathJax); }, fail); } },
+    };
+    const s = document.createElement("script");
+    s.src = `${base}startup.js`;
+    s.onerror = () => { edMJ = null; fail(new Error("MathJax could not load")); };
+    document.head.appendChild(s);
+  });
+}
+function edTune() {                                         // (tools/mathcheck.mjs, line for line)
+  const { style, glyphs } = PROTO.mathjax, font = MathJax.startup.output.font;
+  for (const [code, data] of Object.entries(glyphs.normal || {}))
+    for (const v of ["normal", ...font.stretchVariants])
+      if (v === "normal" || font.variant[v]?.chars[+code]) font.variant[v].chars[+code] = data;
+  for (const [code, d] of Object.entries(glyphs.delimiters || {})) Object.assign(font.delimiters[+code], d);
+  Object.assign(font.params, style.params || {});
+  Object.assign(MathJax._.util.lengths.MATHSPACE, style.space || {});
+}
+function edScripts(share) {
+  const N = MathJax._.core.MmlTree.MmlNodes;
+  N.math.MmlMath.defaults.scriptsizemultiplier = share;
+  N.mstyle.MmlMstyle.defaults.scriptsizemultiplier = share;
+}
+let edTypesetting = Promise.resolve();                      // (one at a time: the script share is MathJax-wide)
+function edTypeset(tex, size, ss = null) {
+  const job = edTypesetting.then(async () => {
+    const MJ = await edMathJax();
+    edScripts(ss || PROTO.mathjax.style.script || 1 / Math.SQRT2);
+    const node = await MJ.tex2svgPromise(tex, { display: false });
+    const svg = node.querySelector("svg");
+    const err = svg.getAttribute("data-mjx-error") || (node.outerHTML.includes("merror") ? "This LaTeX has a mistake" : null);
+    const vb = svg.getAttribute("viewBox").split(/\s+/).map(Number);
+    return { ok: !err, error: err ? String(err) : null, svg: svg.outerHTML, w: vb[2] / 1000 * size, h: -vb[1] / 1000 * size, d: (vb[3] + vb[1]) / 1000 * size };
+  });
+  edTypesetting = job.catch(() => {});
+  return job;
+}
+async function edTypesetInto(run, size) {
+  const have = mathsBox(run, size);
+  if (have) return have;
+  const r = await edTypeset(run.tex, size, run.ss);
+  if (r.ok) addMaths({ [mathsKey(run.tex, size, run.ss)]: { w: r.w, h: r.h, d: r.d, svg: r.svg } });
+  return r.ok ? mathsBox(run, size) : null;
+}

@@ -2,13 +2,16 @@
 site's look (site/css: structure, nav, themes; site/js: ui.js, themes.js), sqa-font, the rendering core bundled as the
 site bundles it, and the prototype's own scripts (the editing basics, the round's concepts, the bar that switches
 them); the test set's questions (courses/<course>/testset.json) in one data file with their drawings, fetched as the
-site fetches a paper. Never part of the site. It runs locally, on its own port, so a tablet on the same network can
-open it at this computer's address:
+site fetches a paper; and MathJax 4 with the Termes font (from node_modules, into build/mathjax/), loaded the first
+time a formula is changed and tuned as the converter tunes it (tools/mathjax_style.json, tools/mathjax_glyphs.json,
+put in the page), so a formula typeset in the editor is drawn as the bank's are. Never part of the site. It runs
+locally, on its own port, so a tablet on the same network can open it at this computer's address:
     .venv/bin/python design/editor/build.py [--serve]      (--serve: then serve it on port 8101)
     python3 -m http.server 8101 -d design/editor/build      then open http://localhost:8101
 """
 import importlib.util
 import json
+import shutil
 import sys
 from pathlib import Path
 
@@ -18,7 +21,10 @@ OUT = HERE / "build"
 COURSE = "higher-physics"
 PORT = 8101
 SITE_SCRIPTS = ["ui.js", "themes.js"]                        # (from site/js, in this order, before the prototype's own)
-SCRIPTS = ["editor.js", "frames.js", "proto.js"]
+SCRIPTS = ["editor.js", "mathjax.js", "text.js", "frames.js", "proto.js"]
+MATHJAX = [("mathjax/startup.js", "startup.js"), ("mathjax/core.js", "core.js"), ("mathjax/input/tex.js", "input/tex.js"),   # (the loader,
+           ("mathjax/input/tex/extensions", "input/tex/extensions"), ("mathjax/output/svg.js", "output/svg.js"),        #  TeX in, SVG
+           ("@mathjax/mathjax-termes-font/svg.js", "termes/svg.js"), ("@mathjax/mathjax-termes-font/svg", "termes/svg")]  #  out: no menu or speech)
 SITE_STYLES = ["structure.css", "nav.css", "themes.css"]
 STYLES = ["editor.css", "proto.css"]
 
@@ -43,12 +49,26 @@ def questions():
             "figs": {s: site.drawing(data / s) for s in sorted(srcs)}}
 
 
+def copy_mathjax():
+    """MathJax's TeX-to-SVG component, its TeX extensions and the Termes font's SVG data, as the packages lay them out."""
+    for src, dst in MATHJAX:
+        a, b = ROOT / "node_modules" / src, OUT / "mathjax" / dst
+        if a.is_dir():
+            shutil.copytree(a, b, dirs_exist_ok=True)
+        else:
+            b.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(a, b)
+
+
 def main():
     (OUT / "data").mkdir(parents=True, exist_ok=True)
     body = json.dumps(questions(), ensure_ascii=False, separators=(",", ":")).encode()
     (OUT / "data" / "questions.json").write_bytes(body)
+    copy_mathjax()
     meta = {"data": f"data/questions.json?v={site.version(body)}",
-            "metrics": json.loads((ROOT / "site" / "fonts" / "sqa-font-metrics.json").read_text())}
+            "metrics": json.loads((ROOT / "site" / "fonts" / "sqa-font-metrics.json").read_text()),
+            "mathjax": {"style": json.loads((ROOT / "tools" / "mathjax_style.json").read_text()),
+                        "glyphs": json.loads((ROOT / "tools" / "mathjax_glyphs.json").read_text())}}
     fonts = "\n".join(
         f'@font-face {{ font-family: "sqa-font"; src: url("{site.data_uri((ROOT / "site" / "fonts" / f"sqa-font-{face}.ttf").read_bytes(), "font/ttf")}"); '
         f"font-weight: {w}; font-style: {s}; }}"
