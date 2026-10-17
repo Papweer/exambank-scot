@@ -77,7 +77,7 @@ python -m venv .venv && .venv/bin/pip install pymupdf fonttools numpy pytest   #
 .venv/bin/python tools/check.py                 # validates catalogue / formulas / parts_meta
 .venv/bin/python tools/convert.py --all --stage all     # the converter, every question (a few minutes)
 .venv/bin/python tools/export_site.py           # the site's dataset from the converter and the classification
-.venv/bin/python tools/routine.py run --papers P # routine or non-routine per part, by a model (paid: maintainer's go-ahead)
+.venv/bin/python tools/classify.py run --papers P  # the judged fields, by a model (paid: with the go-ahead)
 .venv/bin/python tools/sqa_font.py              # sqa-font and its metrics (only when its sources change)
 ```
 Steps 1-5 are only needed when papers are added. The classification files were produced by model-assisted passes over

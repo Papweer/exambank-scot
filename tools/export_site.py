@@ -26,7 +26,6 @@ import catalogue, taxonomy
 from converter import mathjax
 from converter.export import DEV_DIR
 
-COURSES = {"higher-physics": {"name": "Higher Physics", "level": "Higher", "subject": "Physics"}}
 OUT = os.path.join(SITE_DIR, "data", COURSE)
 SUP = dict(zip("⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺", "0123456789−+"))
 
@@ -214,7 +213,8 @@ def main():
     save_json(os.path.join(OUT, "taxonomy.json"), {**taxonomy.load(), "relationships": relationships(taxonomy.formula_codes())})
     res = resources()
     courses = load_json(os.path.join(SITE_DIR, "data", "courses.json"), [])
-    courses = [c for c in courses if c["id"] != COURSE] + [{"id": COURSE, **COURSES[COURSE]}]
+    course = load_json(os.path.join(COURSE_DIR, "course.json"))           # (its name, level, subject and family)
+    courses = [c for c in courses if c["id"] != COURSE] + [{k: course[k] for k in ("id", "name", "level", "subject")}]
     save_json(os.path.join(SITE_DIR, "data", "courses.json"), sorted(courses, key=lambda c: c["id"]))
     print(f"{len(entries)} questions -> {len(kept)} distinct ({len(merged_into)} identical copies merged); "
           f"{figures} drawing files; resources {', '.join(res)} -> {OUT}")

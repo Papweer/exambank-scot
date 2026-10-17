@@ -58,8 +58,6 @@ def main():
                 for c in x.get("formulas", []):
                     if c not in codes:
                         problem(f"{paper} {x['part']}/{x['q']}: unknown relationship code {c}")
-                if not x.get("summary_clean"):
-                    problem(f"{paper} {x['part']}/{x['q']}: missing summary_clean")
 
         meta = load_json(os.path.join(PARTS_META_DIR, paper[:-len("_paper")] + ".json"), None)
         pindex = load_parts_index(paper)

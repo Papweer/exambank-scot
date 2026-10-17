@@ -1,35 +1,39 @@
-"""Routine or non-routine, and challenging or not: a model reads each question with its marking instructions and labels
-every marked part twice (courses/<course>/taxonomy.md, "Routine or non-routine" and "Challenging", are the definitions
-it is given; the second is built from the course reports, whose results per part, course_reports.json from
-tools/reports.py, check it). Paid: run only with the maintainer's go-ahead, reruns included.
+"""The classification's model pass: a model reads each question with its marking instructions and gives every judged
+field (docs/classification_plan.md): for each marked part its topic, kind, relationships, the earlier parts it depends
+on and what is given when they are left out, routine or not, challenging or not; for the question whether it is on
+the course. The definitions it is given: shared/classification/fields.md (every course), the subject family's kinds
+(shared/classification/kinds/<family>.md, the family in the course's course.json) and the course's own vocabulary
+(courses/<course>/taxonomy.md: Topics, Relationships, Routine, Challenging; the relationships as the sheet prints them
+from relationships.json). Paid: run only with the maintainer's go-ahead, reruns included.
 
-  python tools/routine.py run [ids…] [--papers P…] [--effort E] [--dry] [--force] [--wait S]
+  python tools/classify.py run [ids…] [--papers P…] [--effort E] [--dry] [--force] [--wait S]
                                   one Message Batches request per question (half price), the answers kept (--force:
                                   asked again where answered); --dry shows the first request and the size of the run,
                                   calling nothing
-  python tools/routine.py collect BATCH   the answers of a batch submitted before (when run stopped waiting)
-  python tools/routine.py report [--papers P…]   what the answers say: each paper's share of non-routine marks, the
-                                  maintainer's labels (review.json) and the parts the course reports say were meant to
-                                  be demanding (or not) they disagree with, the unsure ones
-  python tools/routine.py compare [BATCH BATCH]   two runs' answers side by side (the last two runs by default)
+  python tools/classify.py collect BATCH   the answers of a batch submitted before (when run stopped waiting)
+  python tools/classify.py report [--papers P…]   what the newest answers say: each paper's shares, the maintainer's
+                                  labels (review.json) and the course reports they disagree with, the free checks
+                                  (relationships in the marking instructions, given values in the answers they come
+                                  from), and how they compare with the old classification (catalogue/, parts_meta/)
+  python tools/classify.py compare [BATCH BATCH]   two runs' answers side by side (the last two by default)
 
 Each question goes as its text with its marking instructions (an image of it as printed as well changed 3 labels in
-162 on the test set, 2026-10-17, for 40% more cost). Answers: courses/<course>/routine_model.json {"parts":
-{"<id>:<label>": {routine, sure, why}}, "runs": [{batch, when, model, effort, prompt, questions, usage, answers}]} (in
-git: paid for): "parts" holds each part's latest answer, a run's record all of its own (`prompt`: a hash of the
-instructions it was given). The maintainer's verdicts on them: courses/<course>/review.json "routine"
+162 on the test set, 2026-10-17, for 40% more cost). Answers: courses/<course>/classification/runs.json {"parts":
+{"<id>:<label>": part fields, "<id>": question fields}, "runs": [{batch, when, model, effort, prompt, questions, usage,
+answers}]} (in git: paid for): "parts" holds the latest answers, a run's record all of its own (`prompt`: a hash of the
+instructions it was given). The maintainer's verdicts: courses/<course>/review.json "routine", "challenging"
 (tools/devsite/review/routine.html). A multiple-choice question, or a written one not split into parts, is one part
-labelled "q".
-The questions are read from the site's dataset (site/data/<course>/q/), so run tools/export_site.py first.
+labelled "q". The questions are read from the site's dataset (site/data/<course>/q/): run tools/export_site.py first.
 """
 import argparse, hashlib, json, os, re, sys, time, urllib.error, urllib.request
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import COURSE, COURSE_DIR, ROOT, SITE_DIR, series_of, load_json, save_json
 import taxonomy
 
-MODEL = os.environ.get("ROUTINE_MODEL", "claude-opus-5-5")
-EFFORT = "high"                                        # (at medium it hardly reasoned: 180 tokens a question)
-STORE = os.path.join(COURSE_DIR, "routine_model.json")
+MODEL = os.environ.get("CLASSIFY_MODEL", "claude-opus-5-5")
+EFFORT = "high"                                        # (medium hardly reasoned; xhigh was no better, 2026-10-17)
+STORE = os.path.join(COURSE_DIR, "classification", "runs.json")
+SHARED = os.path.join(ROOT, "shared", "classification")
 DATA = os.path.join(SITE_DIR, "data", COURSE)
 API = "https://api.anthropic.com/v1/messages"
 
@@ -54,67 +58,128 @@ STATED = {
     "modern_2024_p2_q2:a.i": True,       # 2024: "an adjustment was made to the C-grade boundary"
 }
 
-FIELDS = ["routine", "sure", "why", "challenging", "challenging_sure", "challenging_why"]
-SCHEMA = {"type": "object", "additionalProperties": False, "required": ["parts"], "properties": {"parts": {
-    "type": "array", "items": {"type": "object", "additionalProperties": False, "required": ["label"] + FIELDS,
-                               "properties": {"label": {"type": "string"},
-                                              **{f: {"type": "string" if f.endswith("why") else "boolean"} for f in FIELDS}}}}}}
+
+def course():
+    return load_json(os.path.join(COURSE_DIR, "course.json"))
 
 
-def definition(heading):
-    """a section of taxonomy.md, as the model is given it ("Routine or non-routine", "Challenging")"""
-    text = open(os.path.join(COURSE_DIR, "taxonomy.md")).read()
-    m = re.search(r"^## " + re.escape(heading) + r".*?\n(.*?)(?=^## )", text, re.S | re.M)
-    return m.group(1).strip()
+def section(text, heading):
+    """a markdown file's section, from its "## <heading>" line to the next "## " ("" when it has none)"""
+    m = re.search(r"^## " + re.escape(heading) + r".*?\n(.*?)(?=^## |\Z)", text, re.S | re.M)
+    return m.group(1).strip() if m else ""
+
+
+def kinds():
+    """the subject family's kinds: (codes, their file's text)"""
+    text = open(os.path.join(SHARED, "kinds", course()["family"] + ".md")).read()
+    return re.findall(r"^- `([a-z_]+)`", text, re.M), text.split("\n", 1)[1].strip()
+
+
+def vocabulary():
+    """the codes a part's answer may use: topics, kinds, relationships"""
+    return sorted(taxonomy.load()["topics"]), kinds()[0], sorted(taxonomy.formula_codes())
+
+
+def schema():
+    topics, kind_codes, codes = vocabulary()
+    part = {"label": {"type": "string"}, "topic": {"type": "string", "enum": topics},
+            "kind": {"type": "string", "enum": kind_codes},
+            "relationships": {"type": "array", "items": {"type": "string", "enum": codes}},
+            "depends_on": {"type": "array", "items": {"type": "string"}}, "given": {"type": "string"},
+            "routine": {"type": "boolean"}, "sure": {"type": "boolean"}, "why": {"type": "string"},
+            "challenging": {"type": "boolean"}, "challenging_sure": {"type": "boolean"}, "challenging_why": {"type": "string"}}
+    return {"type": "object", "additionalProperties": False, "required": ["on_course", "course_note", "parts"],
+            "properties": {"on_course": {"type": "string", "enum": ["yes", "partial", "no"]}, "course_note": {"type": "string"},
+                           "parts": {"type": "array", "items": {"type": "object", "additionalProperties": False,
+                                                                "required": list(part), "properties": part}}}}
+
+
+PART_FIELDS = ["topic", "kind", "relationships", "depends_on", "given", "routine", "sure", "why", "challenging",
+               "challenging_sure", "challenging_why"]
 
 
 def system():
-    return f"""You label the parts of SQA Higher Physics exam questions (now set by Qualifications Scotland) twice: \
-routine or non-routine, and challenging or not, for a question bank that teachers use to build papers and pupils use \
-to practise. Teachers use the first to balance a paper's routine and non-routine marks, and the second to know \
-which parts most candidates get wrong; pupils use them to choose what to practise. Judge each as an experienced \
-Higher Physics teacher and marker who knows the course, its past papers and the SQA's course reports would.
+    c, fields = course(), open(os.path.join(SHARED, "fields.md")).read()
+    vocab = open(os.path.join(COURSE_DIR, "taxonomy.md")).read()
+    shown = load_json(os.path.join(COURSE_DIR, "relationships.json"), {})
+    printed_as = "\n".join(f"- `{k}`: " + (f"${v['tex']}$" if "tex" in v else v.get("text", ""))
+                           for k, v in shown.items() if not k.startswith("_"))
+    name = c["name"]
+    return f"""You classify the questions of SQA {name} exam papers (now set by Qualifications Scotland) for a question \
+bank that teachers use to build papers and pupils use to practise: for each marked part its topic, its kind, the \
+relationships it needs, the earlier parts it depends on and what is given when they are left out, whether it is \
+routine and whether it is challenging; for the whole question whether it is on the current course. Teachers filter \
+by these to choose questions and balance a paper, so judge each as an experienced {name} teacher and marker who knows \
+the course, its past papers and the SQA's course reports would.
 
-Routine or non-routine, as the bank defines it:
+THE FIELDS (every course of the bank)
 
-{definition("Routine or non-routine")}
+{fields.split(chr(10), 1)[1].strip()}
 
-Challenging, as the bank defines it (from the SQA's course reports):
+KINDS OF TASK ({c["family"]})
 
-{definition("Challenging")}
+{kinds()[1]}
+
+THIS COURSE: {name}
+
+Topics:
+
+{section(vocab, "Topics")}
+
+Relationships:
+
+{section(vocab, "Relationships")}
+
+The relationships as the course's relationships sheet prints them:
+{printed_as}
+
+Routine or non-routine in {name}:
+
+{section(vocab, "Routine or non-routine")}
+
+Challenging in {name}:
+
+{section(vocab, "Challenging")}
+
+THE QUESTION
 
 You are given one question as its paper prints it, in plain text: the stem, then each part with its label and \
-marks; formulas are LaTeX between $ signs, \
-a diagram is shown by its labels in [brackets], a table row by row, and multiple-choice options by their letters. \
-Its marking instructions follow, part by part: the expected answer, the working that earns each mark and what else \
-is accepted. Read them to see what the task really requires (which relationships, how many steps, what \
-reasoning, what earns each mark). The question's paper and course version are given at the top.
+marks; formulas are LaTeX between $ signs, a diagram is shown by its labels in [brackets], a table row by row, and \
+multiple-choice options by their letters. Its marking instructions follow, part by part: the expected answer, the \
+working that earns each mark and what else is accepted. Read them to see what each part really requires (which \
+relationships, how many steps, what reasoning, what earns each mark). The question's paper and course version are \
+given at the top.
 
-How to judge a part:
-- Work out what a candidate actually has to do for its marks, step by step, using the marking instructions.
-- The two labels are separate: decide each on its own definition.
-- Ask whether a candidate working at grade C, who has learnt the course and practised its papers, would be \
-expected to do all of it as asked (routine), or whether some step needs what marks out a grade A candidate: a \
-step or insight particular to this question that it does not lead to, effects to combine, reasoning to build \
-rather than recall, an unfamiliar situation (non-routine).
-- Whatever this kind of question needs every time it is set is routine, pointed out or not, however often \
-candidates miss it. A familiar topic does not make a part routine either: look for a step beyond what the kind of \
-question always needs. A long calculation the question leads the candidate through is routine.
-- Only when the definition leaves a part borderline, decide by how candidates do on that kind of task (the \
-definition's last paragraph).
-- Judge each marked part given what the parts before it have set up; a later part can be routine when an \
-earlier one was not, and the other way round.
-- Challenging: find the part's kind of task in the definition's lists; it is challenging when it is one of the \
+How to judge:
+- Work out what a candidate actually has to do for each part's marks, step by step, using the marking instructions.
+- Topic, kind and relationships follow from what the marks are for; the marking instructions' working shows the \
+relationships used.
+- A part depends on an earlier one only when it needs that part's result; its given states that result as the \
+paper would, with the value from the marking instructions' answer to that part.
+- Each label is decided on its own definition: routine and challenging are separate.
+- Routine: ask whether a candidate working at grade C, who has learnt the course and practised its papers, would be \
+expected to do all of it as asked (routine), or whether some step needs what marks out a grade A candidate: a step \
+or insight particular to this question that it does not lead to, effects to combine, reasoning to build rather than \
+recall, an unfamiliar situation (non-routine). Whatever this kind of question needs every time it is set is routine, \
+pointed out or not, however often candidates miss it. A familiar topic does not make a part routine either: look for \
+a step beyond what the kind of question always needs. A long calculation the question leads the candidate through is \
+routine. Only when the definitions leave a part borderline, decide by how candidates do on that kind of task.
+- Challenging: find the part's kind of task in the course's lists; it is challenging when it is one of the \
 challenging kinds or its marks turn on one of the traps named, otherwise not.
+- Judge each marked part given what the parts before it have set up.
+- On the course: judge the whole question against the current course (the topics' off-the-course codes, and what is \
+still on the course).
 
-Answer with one entry for every part listed under "Parts to label", using exactly those labels:
-- routine: true or false;
-- sure: false when an experienced teacher could reasonably call it either way, otherwise true;
-- why: one plain sentence of at most 25 words naming what makes it routine or non-routine here (the situation, \
+Answer with on_course (yes, partial or no) and course_note (which parts and what content are off the course; empty \
+for yes), and one entry for every part listed under "Parts to label", using exactly those labels:
+- topic: one code; kind: one code; relationships: the codes the part uses (none: an empty list);
+- depends_on: the labels of the earlier parts whose results it needs (none: an empty list); given: the sentence \
+stating those results (empty when it depends on none);
+- routine: true or false; sure: false when an experienced teacher could reasonably call it either way, otherwise \
+true; why: one plain sentence of at most 25 words naming what makes it routine or non-routine here (the situation, \
 the method, the reasoning), not a summary of the topic;
-- challenging: true or false;
-- challenging_sure: false when the definition leaves it borderline, otherwise true;
-- challenging_why: one plain sentence of at most 25 words naming the kind of task or the trap that decides it."""
+- challenging: true or false; challenging_sure: false when the definitions leave it borderline, otherwise true; \
+challenging_why: one plain sentence of at most 25 words naming the kind of task or the trap that decides it."""
 
 
 # ---------- the question as plain text ----------
@@ -255,7 +320,7 @@ def _http(url, body=None, raw=False):
 
 def request(qid, text, effort=EFFORT):
     return {"custom_id": qid, "params": {
-        "model": MODEL, "max_tokens": 32000, "output_config": {"effort": effort, "format": {"type": "json_schema", "schema": SCHEMA}},
+        "model": MODEL, "max_tokens": 32000, "output_config": {"effort": effort, "format": {"type": "json_schema", "schema": schema()}},
         "system": [{"type": "text", "text": system(), "cache_control": {"type": "ephemeral", "ttl": "1h"}}],   # (batches run long)
         "messages": [{"role": "user", "content": text}]}}
 
@@ -304,7 +369,7 @@ def collect(batch_id, wait=3600):
         if b["processing_status"] == "ended":
             break
         if time.time() - t0 > wait:
-            sys.exit(f"still {b['processing_status']} ({b['request_counts']}): python tools/routine.py collect {batch_id}")
+            sys.exit(f"still {b['processing_status']} ({b['request_counts']}): python tools/classify.py collect {batch_id}")
         time.sleep(30)
     index = {e["id"]: e for e in json.load(open(os.path.join(DATA, "index.json")))}
     usage, problems, got, again = {}, [], {}, []
@@ -320,9 +385,11 @@ def collect(batch_id, wait=3600):
                 usage[k] = usage.get(k, 0) + v
         text = "".join(c.get("text", "") for c in msg["content"] if c["type"] == "text")
         try:
-            answers = {a["label"]: a for a in json.loads(text)["parts"]}
+            answer = json.loads(text)
+            answers = {a["label"]: a for a in answer["parts"]}
         except (ValueError, KeyError) as ex:
             problems.append(f"{qid}: unreadable answer ({ex}): {text[:200]}"); continue
+        got[qid] = {"on_course": answer["on_course"], "course_note": answer["course_note"].strip()}
         want = [l for l, _ in units(index[qid])]
         if set(answers) != set(want):
             problems.append(f"{qid}: labels {sorted(answers)} for {want}")
@@ -330,7 +397,7 @@ def collect(batch_id, wait=3600):
         for l in want:
             if l in answers:
                 a = answers[l]
-                got[f"{qid}:{l}"] = {f: a[f].strip() if f.endswith("why") else a[f] for f in FIELDS}
+                got[f"{qid}:{l}"] = {f: a[f].strip() if isinstance(a[f], str) else a[f] for f in PART_FIELDS}
     st = store()
     run_ = next((x for x in st["runs"] if x["batch"] == batch_id), {})
     run_.update({"usage": usage, "answers": dict(sorted(got.items()))})
@@ -340,13 +407,137 @@ def collect(batch_id, wait=3600):
     for p in problems:
         print("  " + p)
     if again:                                             # (a paid rerun: only with the maintainer's go-ahead)
-        print(f"answered in part, to ask again: python tools/routine.py run --force {' '.join(sorted(again))}")
+        print(f"answered in part, to ask again: python tools/classify.py run --force {' '.join(sorted(again))}")
 
 
 def cost(usage):
     """dollars at Opus 5.5's batch prices (half the standard $4 in, $20 out per million tokens)"""
     return (usage.get("input_tokens", 0) * 2 + usage.get("cache_creation_input_tokens", 0) * 4    # (1-hour cache writes)
             + usage.get("cache_read_input_tokens", 0) * 0.1 + usage.get("output_tokens", 0) * 10) / 1e6
+
+
+# ---------- the free checks, and the old classification ----------
+
+GREEK = {"alpha": "α", "beta": "β", "gamma": "γ", "Delta": "Δ", "delta": "δ", "epsilon": "ε", "theta": "θ",
+         "lambda": "λ", "mu": "μ", "pi": "π", "rho": "ρ", "sigma": "σ", "phi": "φ", "omega": "ω", "Omega": "Ω"}
+
+
+def _plain(text):
+    """LaTeX and words as one comparable string: Greek letters as characters, \\dfrac as \\frac, no \\left/\\right,
+    \\text{…} as its words, decimal points as ".", no braces, spaces or alignment marks"""
+    text = re.sub(r"\\(" + "|".join(GREEK) + r")(?![A-Za-z])", lambda m: GREEK[m.group(1)], text)
+    text = text.replace("\\dfrac", "\\frac").replace("\\left", "").replace("\\right", "").replace("′", "'")
+    text = text.replace("\\times", "×").replace("−", "-").replace("\\\\", "").replace("&", "")
+    text = re.sub(r"\\(?:mathit|mathrm|text|textit)\{([^{}]*)\}", r"\1", text)
+    text = re.sub(r"\{\\cdot\}|[·∙]|\\cdot", ".", text)
+    return re.sub(r"[{}\s]|\\(?= )", "", text)
+
+
+def _finder(tex):
+    """what finds a relationship in marking instructions: its first equation, before any "or", spacing or "+ ..." """
+    text = re.split(r"\\text\{|\\quad|\+\.\.\.|\+\\dots", tex)[0]
+    return _plain("=".join(text.split("=")[:2]))
+
+
+MAIN = re.compile(r"Alternative|OR|Accept")             # (marking instructions: the main method comes first)
+
+
+def marking(q, label):
+    """a part's marking instructions as one string (LaTeX and words)"""
+    out = []
+
+    def walk(objs):
+        for o in objs:
+            for para in o.get("paras", []):
+                out.extend(r.get("tex") or r.get("s") or " " for r in para["runs"])
+            walk(o.get("children", []))
+            for cell in o.get("cells", []):
+                walk(cell["children"])
+    walk(q.get("ms", {}).get(label, {}).get("row", {}).get("body", {}).get("objects", []))
+    return _plain("".join(out))
+
+
+def old_classification(index):
+    """the classification made before this pass (catalogue/, parts_meta/, formulas/), as answers are kept:
+    {"<id>:<label>": {topic, kind, relationships, depends_on, given}, "<id>": {on_course, unit}}"""
+    import catalogue
+    out = {}
+    for e in catalogue.load():
+        if e["id"] not in index:
+            continue
+        out[e["id"]] = {"on_course": e.get("in_spec"), "unit": e.get("unit")}
+        meta = catalogue.parts_meta(e["paper"]).get(f"{e['part']}_{e['q']}", {})
+        for label, _ in units(index[e["id"]]):
+            m = meta.get(label) if label != "q" else None
+            out[f"{e['id']}:{label}"] = {"topic": m.get("topic") if m else (e.get("topics") or [None])[0],
+                                         "topics": [m.get("topic")] if m else e.get("topics") or [],
+                                         "kind": (m or e).get("kind"), "relationships": (m or e).get("formulas") or [],
+                                         "depends_on": (m or {}).get("depends_on") or [], "given": (m or {}).get("given") or ""}
+    return out
+
+
+def unit_of(e, answers):
+    """a question's unit from its parts' topics: the content unit with most marks (SKILLS when it has none)"""
+    marks = {}
+    for label, m in units(e):
+        topic = (answers.get(f"{e['id']}:{label}") or {}).get("topic") or ""
+        marks[topic.split(".")[0]] = marks.get(topic.split(".")[0], 0) + (m or 1)
+    content = {u: m for u, m in marks.items() if u not in ("SKILLS", "")}
+    return max(content or marks or {"": 0}, key=lambda u: (content or marks)[u])
+
+
+def checks(answers, index, label=""):
+    """the free checks on a set of answers: relationships in the marking instructions, given values in the answers
+    they come from, depends_on pointing backwards"""
+    shown = load_json(os.path.join(COURSE_DIR, "relationships.json"), {})
+    tex = {k: _finder(v["tex"]) for k, v in shown.items() if isinstance(v, dict) and "tex" in v}
+    tagged = found = untagged = given = given_found = backwards = depends = 0
+    for e in index.values():
+        if e["type"] == "mcq" or not any("relationships" in answers.get(f"{e['id']}:{l}", {}) for l, _ in units(e)):
+            continue
+        q = json.load(open(os.path.join(DATA, "q", f"{e['id']}.json")))
+        order = [l for l, _ in units(e)]
+        for i, (l, _) in enumerate(units(e)):
+            a = answers.get(f"{e['id']}:{l}")
+            if not a or "relationships" not in a:
+                continue
+            ms = marking(q, l)
+            main = MAIN.split(ms)[0]
+            for code, t in tex.items():
+                if code in a["relationships"]:
+                    tagged += 1
+                    found += t in ms
+                elif t in main:
+                    untagged += 1
+            for d in a["depends_on"]:
+                depends += 1
+                backwards += d in order[:i]
+            if a["given"] and a["depends_on"]:
+                given += 1
+                values = re.findall(r"\d+(?:\.\d+)?", _plain(a["given"]))
+                sources = "".join(marking(q, d) for d in a["depends_on"])
+                given_found += bool(values) and values[0] in sources
+    print(f"  {label}: relationships tagged and written in the marking instructions {found}/{tagged}, written there but "
+          f"not tagged {untagged}; depends_on on an earlier part {backwards}/{depends}; given's value in the answer it "
+          f"comes from {given_found}/{given}")
+
+
+def against_old(new, old, index):
+    """the newest answers beside the old classification, field by field"""
+    keys = [k for k in new if ":" in k and k in old and "topic" in new[k]]
+    same = lambda f: sum(1 for k in keys if new[k][f] == old[k][f])
+    rel = sum(1 for k in keys if set(new[k]["relationships"]) == set(old[k]["relationships"]))
+    dep = sum(1 for k in keys if sorted(new[k]["depends_on"]) == sorted(old[k]["depends_on"]))
+    giv = sum(1 for k in keys if bool(new[k]["given"]) == bool(old[k]["given"]))
+    in_topics = sum(1 for k in keys if new[k]["topic"] in old[k]["topics"])
+    qs = [qid for qid in new if ":" not in qid and qid in old and "on_course" in new[qid]]
+    on = sum(1 for qid in qs if new[qid]["on_course"] == old[qid]["on_course"])
+    un = sum(1 for qid in qs if unit_of(index[qid], new) == old[qid]["unit"])
+    print(f"\nagainst the old classification ({len(keys)} parts, {len(qs)} questions): topic {same('topic')}/{len(keys)} "
+          f"(within the old question's topics {in_topics}), kind {same('kind')}/{len(keys)}, relationships {rel}/{len(keys)}, "
+          f"depends_on {dep}/{len(keys)}, a given or not {giv}/{len(keys)}; on the course {on}/{len(qs)}, unit {un}/{len(qs)}")
+    checks(new, index, "new")
+    checks({k: old[k] for k in keys}, index, "old")
 
 
 # ---------- what the answers say ----------
@@ -396,6 +587,11 @@ def report(args):
                 results = ", ".join(r["band"] + " " + str(r["year"]) for r in found[k])
                 print(f"  {k}: reports {results}; answer {'challenging' if a['challenging'] else 'not'}"
                       f"{'' if a['challenging_sure'] else ' (unsure)'}: {a['challenging_why']}")
+    by_id = {e["id"]: e for e in index}
+    full = {k: v for k, v in st.items() if "topic" in v or "on_course" in v}
+    if full:
+        against_old(full, old_classification(by_id), by_id)
+
 
 
 def shares(answers, index):
@@ -420,7 +616,7 @@ def compare(args):
     runs = {r["batch"]: r for r in store()["runs"] if r.get("answers")}
     a, b = [runs[x] for x in args.batches] if args.batches else list(runs.values())[-2:]
     name = run_name
-    both = sorted(set(a["answers"]) & set(b["answers"]))
+    both = sorted(k for k in set(a["answers"]) & set(b["answers"]) if ":" in k)        # (parts; a question's own: no colon)
     same = [k for k in both if a["answers"][k]["routine"] == b["answers"][k]["routine"]]
     mcq = {e["id"] for e in index if e["type"] == "mcq"}
     print(f"{name(a)} and {name(b)}: {len(same)}/{len(both)} parts labelled alike "

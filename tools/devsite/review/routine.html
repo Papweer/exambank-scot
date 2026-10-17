@@ -1,13 +1,13 @@
 <!doctype html>
 <meta charset="utf-8">
 <title>Routine review</title>
-<!-- The model's labels beside each question's original, to say which each part should have (tools/routine.py; the
+<!-- The model's labels beside each question's original, to say which each part should have (tools/classify.py; the
      definitions: courses/<course>/taxonomy.md, "Routine or non-routine" and "Challenging"). Under the routine table, a
      challenging one: the newest run's label, the course reports' result for the part where there is one
      (courses/<course>/course_reports.json, tools/reports.py: under half right is challenging) and your label
      (review.json "challenging": routine.html sets it as it sets "routine").
      Serve:  .venv/bin/python tools/serve.py      then open /tools/devsite/review/routine.html
-     A column for each of the newest two runs (courses/<course>/routine_model.json, "runs"), newest first: its label
+     A column for each of the newest two runs (courses/<course>/classification/runs.json, "runs"), newest first: its label
      for each part, why, and whether it was unsure. Your label for a part goes to courses/<course>/review.json ("routine": "<id>:<part>" ->
      routine | non-routine), and the header counts how often each run's label is the one you gave.
      A part's Routine / Non-routine buttons set its label (clicked again, clear it). Keys (? hides them): j / k next /
@@ -100,7 +100,7 @@ const dlabel = a => a.challenging ? "challenging" : "not-challenging";
 const reportHard = rs => rs.filter(r => r.band === "some" || r.band === "a few").length * 2 > rs.length;   // (under half, in most)
 
 async function load() {
-  const model = await (await fetch(`/courses/${course}/routine_model.json`)).json();
+  const model = await (await fetch(`/courses/${course}/classification/runs.json`)).json();
   runs = model.runs.filter(r => r.answers).reverse().slice(0, 2)             // (the newest two, newest first)
     .map(r => ({ ...r, name: `${r.when}, ${r.effort}${r.variant === "images" ? ", with images" : ""}` }));
   const index = await (await fetch(`/site/data/${course}/index.json`)).json();

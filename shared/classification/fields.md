@@ -1,0 +1,60 @@
+# Classification fields (every course)
+
+What each question and each marked part of it is labelled with, in every course of the bank. A course's own vocabulary
+(its topics, its relationships, what routine and challenging look like in it, from its papers and course reports) is
+its `courses/<course>/taxonomy.md`; its kinds of task are its subject family's (`kinds/<family>.md` here, the family
+named in its `course.json`). `tools/classify.py` gives the model these sections with the course's;
+`docs/classification_plan.md` says how a course is classified, a new one included.
+
+A multiple-choice question, or a written question not split into parts, is one marked part. Each marked part is
+judged on its own, given what the parts before it have set up. A question's labels follow from its parts' (its topics
+are its parts' topics, its unit the content unit with most marks, its kind the kind with most marks, its relationships
+all its parts' relationships; it is non-routine if any part is, challenging if any part is), except whether it is on
+the course, which is judged for the whole question.
+
+## Topic
+The one topic of the course's list that the part's marks test: the content it is about. A skills topic (uncertainties,
+experimental work, an open-ended question) only when the part tests that skill itself. A part on content the current
+course no longer has takes the list's off-the-course code for it.
+
+## Kind
+What the candidate has to do for the part's marks: one of the subject family's kinds.
+
+## Relationships
+Every relationship of the course's list that the candidate must use for the part's marks, as its marking instructions
+use them: none for a part answered without one. Not one merely mentioned in the question, and not a value the question
+gives.
+
+## Depends on, and what is given
+`depends_on`: the earlier parts whose result this part needs: a value or a conclusion one of them asked the candidate
+to find, never only information the stem or the question gives. `given`: for a part that depends on others, the
+sentence a paper prints when those parts are left out, stating each result as the paper would (its wording, the value
+from the marking instructions' answer to that part, its unit, numbers written as the paper writes them), for example
+"The magnitude of the change in momentum of the ball during the bounce is 0·51 kg m s⁻¹."; empty otherwise.
+
+## On the course
+Whether the question fits the current course specification: `yes`; `partial` when some of its parts test content the
+current course no longer has; `no` when none of it does. The note says which parts, and what content (empty for `yes`).
+
+## Routine or non-routine
+The level of demand of the task a part sets, as the SQA designs its papers: a routine part is one a candidate working
+at grade C is expected to manage; a non-routine part asks for what marks out a grade A candidate (the SQA's grade A
+marks: "the level of demand of a question rather than the difficulty candidates may have"). Judge the demand of the
+task, not how many candidates get it right: a routine part can be one many get wrong (a definition, a sign
+convention, a unit), and a non-routine part can be short and worth one mark. The course's section says what each
+looks like in it. Whatever a kind of question needs every time it is set is routine, pointed out or not; a learnt
+answer is routine however demanding it is to learn; an open-ended question is always non-routine. A question from an
+older course is judged against the course it was set for: a task that course drilled is routine even if the current
+course no longer teaches it. A part the course's section leaves borderline is decided by how candidates do on that
+kind of task in the course reports: a kind most candidates manage when it is set is routine; one only some or a few
+manage, year after year, is non-routine.
+
+## Challenging
+Whether fewer than half of candidates get the part right: the course reports' "some" (25–49%) or "a few" (under 25%).
+It is a judgement for a typical year's candidates, from the kind of task the part sets and what the course reports find
+candidates get wrong year after year, not one question's own result: one year's candidates can do a little better or
+worse. It is a label apart from routine: a routine part can be challenging (a definition, a standard experiment, a
+precise sketch) and a non-routine part not. The course's section, built from its reports, lists the kinds of task most
+candidates manage and the kinds and traps only some or a few do. A part is challenging when it is one of the
+challenging kinds or its marks turn on one of the traps; a calculation, a reading or a recall of a kind most manage
+stays not challenging, long or non-routine as it may be. A trap counts only where the part turns on it.
