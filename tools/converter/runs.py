@@ -16,6 +16,7 @@ from converter import lines, layout
 from converter.maths import PLACEHOLDER
 from converter.geometry import joins
 from converter.symbols import BINARY
+from converter.faces import HOUSE
 
 MISSING_SPACE = 0.5      # share of a word space: a wider gap without a space glyph is a space
 TRACK_MIN = 0.004        # em: a run's letters printed this much closer or further apart than the font sets them are
@@ -173,7 +174,7 @@ def _tracking(run):
     gs, gaps = run["_g"], []
     for a, b in zip(gs, gs[1:]):
         if a is None or b is None or a["c"].isspace() or b["c"].isspace() or a["dir"] != [1.0, 0.0] \
-                or not a["f"].startswith("Trebuchet2010") or b["f"] != a["f"] or abs(a["sz"] - b["sz"]) > 0.01 \
+                or not a["f"].startswith(HOUSE) or b["f"] != a["f"] or abs(a["sz"] - b["sz"]) > 0.01 \
                 or a["c"] not in m["adv"]:
             continue
         set_at = (m["adv"][a["c"]] + m["kern"].get(a["c"] + b["c"], 0)) * a["sz"] / m["upem"]

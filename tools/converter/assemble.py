@@ -76,7 +76,7 @@ def _section_object(sec, style, src):
     obj = {"t": "text", "x": sec["x"], "y": sec["y"], "w": sec["w"],
            "paras": [{**{k: v for k, v in p.items() if k != "runs"}, "runs": _clean_runs(p["runs"], src, sec["page"], style)}
                      for p in sec["paras"]]}
-    for k in ("rot", "ps", "lf", "size"):
+    for k in ("rot", "ps"):
         if k in sec:
             obj[k] = sec[k]
     places = layout.place(sec, style)
@@ -149,7 +149,7 @@ def _tables(side, src, piece, rno, items, secs, objs, style, qnum=None):
     margin = profile(src)["marks"].get(region["page"] % 2) if side == "ms" else None
     words = [g["bb"] for g in gs if not g["c"].isspace()]
     out = []
-    for grid in tables.grids(ds, rect, exclude, words):
+    for grid in tables.grids(ds, exclude, words):
         xs, ys = grid["xs"], grid["ys"]
         cells = []
         for cell in grid["cells"]:
@@ -484,7 +484,7 @@ def objects(piece):
         yield from walk(piece["objects"])
 
 
-def walk(objects, ox=0.0, oy=0.0, table=None):
+def walk(objects, ox=0.0, oy=0.0):
     """every object with its offset from the piece's frame (an object in a table's cell is placed in the cell)"""
     for o in objects:
         yield o, ox, oy
@@ -492,6 +492,6 @@ def walk(objects, ox=0.0, oy=0.0, table=None):
             cx = [sum(o["cols"][:c]) for c in range(len(o["cols"]) + 1)]
             cy = [sum(o["rows"][:r]) for r in range(len(o["rows"]) + 1)]
             for cell in o["cells"]:
-                yield from walk(cell["children"], ox + o["x"] + cx[cell["c"]], oy + o["y"] + cy[cell["r"]], o)
+                yield from walk(cell["children"], ox + o["x"] + cx[cell["c"]], oy + o["y"] + cy[cell["r"]])
         elif o["t"] == "group":
             yield from walk(o["children"], ox + o["x"], oy + o["y"])

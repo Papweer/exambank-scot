@@ -12,7 +12,7 @@ from common import CACHE_DIR, PAPERS_DIR, SOURCE_RE, save_json
 def extract(path):
     name = os.path.relpath(path, PAPERS_DIR).replace("/", "_")[:-len(".pdf")]
     out = os.path.join(CACHE_DIR, name + ".json")
-    if os.path.exists(out):
+    if os.path.exists(out) and os.path.getmtime(out) >= os.path.getmtime(path):      # (a PDF replaced since: read again)
         return name, "cached"
     pages = []
     for page in pymupdf.open(path):

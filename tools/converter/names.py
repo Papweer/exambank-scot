@@ -333,18 +333,6 @@ def _key_reader(doc, xref, ext):
     return None
 
 
-def _svg_families(page):
-    """{position key: subset font name} for every glyph of the page's SVG export"""
-    pos = {}
-    for m in fonts.TEXT.finditer(page.get_svg_image(text_as_path=False)):
-        a, b, c, d, e, f = [float(v) for v in m.group(1).split()]
-        for t in fonts.TSPAN.finditer(m.group(3)):
-            y0, xs, txt = float(t.group(1)), [float(v) for v in t.group(2).split()], fonts.unescape(t.group(3))
-            for ch, x0 in zip(txt, xs):
-                pos[fonts.pos_key(a * x0 + c * y0 + e, b * x0 + d * y0 + f, ch)] = m.group(2)
-    return pos
-
-
 def traced_glyphs(path):
     """every visible traced glyph of a PDF as (page, x, y, character as given, font name, outline key or None,
     the character its glyph name stands for or None)"""
@@ -363,7 +351,7 @@ def traced_glyphs(path):
                 names_of[xref] = (ns, ext)
             for n in names_of[xref][0]:
                 by_name.setdefault(n, xref)
-        pos = _svg_families(page)
+        pos = fonts.svg_families(page)
         for span in page.get_texttrace():
             if span.get("type") == 3 or span.get("opacity", 1) == 0:
                 continue
@@ -435,7 +423,8 @@ def build(force=False):
                 named.setdefault(src, {})[f"{pno}:{x:.2f}:{y:.2f}"] = gname
             elif k is not None and k[1] in ref:
                 named.setdefault(src, {})[f"{pno}:{x:.2f}:{y:.2f}"] = ref[k[1]]
-            elif k is not None and (shape := shapes.setdefault((font, k[1]), _shape_match(font, k[2], k[3]))):
+            elif k is not None and (shape := shapes[(font, k[1])] if (font, k[1]) in shapes
+                                    else shapes.setdefault((font, k[1]), _shape_match(font, k[2], k[3]))):
                 named.setdefault(src, {})[f"{pno}:{x:.2f}:{y:.2f}"] = shape
             elif k is not None and k[1] in by_hand:
                 named.setdefault(src, {})[f"{pno}:{x:.2f}:{y:.2f}"] = by_hand[k[1]]
@@ -456,10 +445,6 @@ _table = None
 def table():
     """the names table, built (or read) once a process: a run asks for it before its first question, so a rebuild
     (minutes, when a paper or the hand-named glyphs change) never counts against a question's time"""
-    return _get()
-
-
-def _get():
     global _table
     if _table is None:
         _table = build()
@@ -469,7 +454,7 @@ def _get():
 def names(src):
     """{(page, x, y): character} for the source's unnamed glyphs: the character each was named, U+FFFD where nothing
     could name it (so a glyph the PDF calls a space shows as unnamed, and the coverage check reports it)"""
-    t = _get()
+    t = table()
     out = {(p, x, y): "\ufffd" for p, x, y, *_ in t["unresolved"].get(src, [])}
     for k, c in t["named"].get(src, {}).items():
         p, x, y = k.split(":")

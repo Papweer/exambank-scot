@@ -1,4 +1,4 @@
-"""A question's pieces, from the indexes (archived convert_common.item_spec did the same for the reflowing draft).
+"""A question's pieces, from the indexes.
 
   spec(qid) -> {id, paper, ms, part, q, type, answer, number: {page, box}, segments, ms_segments,
                 parts: [{label, parent}], pieces: [Piece], ms_pieces: [Piece]}
@@ -16,7 +16,8 @@ than the index put it, and a boundary with no rule near it moves up above a line
 import glob, hashlib, os
 from converter.geometry import centre_in
 import catalogue
-from common import (CLASSIFICATION_DIR, INDEX_DIR, load_index, load_parts_index, load_ms_index, ms_of, is_mcq)
+from common import (CLASSIFICATION_DIR, INDEX_DIR, load_parts_index, load_ms_index, ms_of, is_mcq,
+                    question_entry)
 
 
 def parse_id(qid):
@@ -84,7 +85,7 @@ def _fill_gaps(pieces, segments, lead_key=None):
 
 def spec(qid):
     paper, part, q = parse_id(qid)
-    entry = next(e for e in load_index(paper) if e["part"] == part and e["q"] == q)
+    entry = question_entry(paper, part, q)
     msi = load_ms_index(paper)
     out = {"id": qid, "paper": paper, "ms": ms_of(paper), "part": part, "q": q,
            "number": {"page": entry["page"], "box": entry["box"]}, "segments": entry["segments"],
@@ -132,17 +133,16 @@ def _ms_bounds(paper):
     the line its number is on: a fraction's numerator) -> {q: [segment]} (copies: the index's are shared)"""
     if paper not in _bounds:
         segs = {x["q"]: [{**sg, "rect": list(sg["rect"])} for sg in x["segments"]] for x in load_ms_index(paper)["written"]}
+        from converter.page import pages
         ms = ms_of(paper)
-        if ms:
-            from converter.page import pages
-            order = sorted(((sg["page"], sg["rect"][1], q, sg) for q, ss in segs.items() for sg in ss), key=lambda t: t[:2])
-            for (pa, _, qa, a), (pb, _, qb, b) in zip(order, order[1:]):
-                if pa != pb or qa == qb or a["rect"][3] < b["rect"][1] - 1.0:
-                    continue
-                pg, y_b = pages(ms)[pb], b["rect"][1]
-                y = max((y for y in _row_rules(pg) if max(y_b - SNAP, a["rect"][1] + 2.0) < y < y_b), default=None)
-                if y is not None and any(y < g["bb"][1] < y_b for g in pg["glyphs"] if not g["c"].isspace()):
-                    a["rect"][3] = b["rect"][1] = round(y - 2.0, 2)
+        order = sorted(((sg["page"], sg["rect"][1], q, sg) for q, ss in segs.items() for sg in ss), key=lambda t: t[:2])
+        for (pa, _, qa, a), (pb, _, qb, b) in zip(order, order[1:]):
+            if pa != pb or qa == qb or a["rect"][3] < b["rect"][1] - 1.0:
+                continue
+            pg, y_b = pages(ms)[pb], b["rect"][1]
+            y = max((y for y in _row_rules(pg) if max(y_b - SNAP, a["rect"][1] + 2.0) < y < y_b), default=None)
+            if y is not None and any(y < g["bb"][1] < y_b for g in pg["glyphs"] if not g["c"].isspace()):
+                a["rect"][3] = b["rect"][1] = round(y - 2.0, 2)
         _bounds[paper] = segs
     return {q: [{**sg, "rect": list(sg["rect"])} for sg in ss] for q, ss in _bounds[paper].items()}
 
@@ -192,7 +192,7 @@ def _snap_rows(pieces, ms):
     stand above its label ("'s' or 'd' acceptable" over "(b)"; a guidance line and the mark set a little higher than
     the label, cut by the boundary) would lose them to the row before. A rule between the boundary and the lower
     row's label is the rows' border already (the label set just under it, the boundary a little above it)."""
-    if not pieces or not ms:
+    if not pieces:
         return pieces
     from converter.page import pages
     pgs = pages(ms)

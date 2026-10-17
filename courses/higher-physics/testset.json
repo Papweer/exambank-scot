@@ -1,5 +1,5 @@
 {
- "about": "The test set for the editable-questions converter: questions chosen so every hard case appears in every era. Their expected output is made by converting them and reviewing every one with the same checklist (docs/editor_plan.md, 'Test set'), then frozen as golden files in courses/higher-physics/testset/.",
+ "about": "The test set: questions chosen so every hard case of the papers appears in every era. Conversion work is tried on it first (tools/convert.py --testset, tools/regress.py --testset, tools/fit_mathjax.py, the slow unit tests: pytest --slow).",
  "questions": [
   {
    "id": "modern_2026_p1_q1",

@@ -1,4 +1,4 @@
-"""Glyphs -> rows -> lines (scripts attached) -> chunks -> words (archived typeset/lines.py).
+"""Glyphs -> rows -> lines (scripts attached) -> chunks -> words.
 
 A row is the glyphs on one baseline along their own direction (rotated text is grouped along its direction, so a
 sideways axis title is a row of its own); a word is a run of a row's glyphs between spaces or wide gaps.

@@ -1,25 +1,26 @@
-"""Fit MathJax's spacing and sizes to the printed formulas (docs/converter_plan.md, "MathJax"): tools/mathjax_style.json.
+"""Fit MathJax's spacing and sizes to the printed formulas (docs/converter.md, "MathJax"): shared/mathjax/style.json.
 
-  .venv/bin/python tools/fit_mathjax.py [--all] [--fit] [--only p1,p2] [--eval JSON]
+  .venv/bin/python tools/fit_mathjax.py [--all] [--recollect] [--fit] [--only p1,p2] [--eval JSON]
 
-The formulas (the test set's, or with --all the course's) are collected once into courses/<course>/review/fit.json
-(not in git): each glyph's character, place in the structure, origin x, baseline offset and size as printed. Each
-evaluation typesets them all with MATHJAX_TUNE set and pairs the glyphs by place and order; the error is the mean of
-|dx| (the advance between neighbours, em), |dy| (baseline offsets, em) and |size| (scripts' size share, a number
-counted at the papers' NUMBER share). --fit searches each parameter in turn (steps 0.06, 0.03, 0.015) from the
-current style and prints the best; --only limits the search to the named parameters.
+The formulas (the test set's, or with --all the course's) are collected once into the course's review folder
+(fit-testset.json, fit-all.json; --recollect: again): each glyph's character, place in the structure, origin x,
+baseline offset and size as printed. Each evaluation typesets them all with MATHJAX_TUNE set and pairs the glyphs by
+place and order; the error is the mean of |dx| (the advance between neighbours, em), |dy| (baseline offsets, em) and
+|size| (scripts' size share, a number counted at the papers' NUMBER share). --fit searches each parameter in turn
+(steps 0.06, 0.03, 0.015) from the current style and prints the best; --only limits the search to the named
+parameters. The style serves every course (fitted on Higher Physics' MathType formulas).
 """
 import collections, json, os, statistics, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from common import COURSE_DIR, ROOT
+from common import COURSE_DIR, MATHJAX_STYLE, testset_ids
 from converter import spec as SP, sections as SE, tex as T, mathjax as MJ
 from converter.page import pages
 from converter.maths import _number
 from converter.faces import family
 from converter.profile import profile
 
-STYLE = os.path.join(ROOT, "tools", "mathjax_style.json")
-CACHE = os.path.join(COURSE_DIR, "review", "fit.json")
+STYLE = MATHJAX_STYLE
+CACHE = os.path.join(COURSE_DIR, "review", "fit-{}.json")   # (the formulas collected: the test set's, or all)
 SPACES = ("mediummathspace", "thickmathspace")
 PARAMS = ("sup1", "sup2", "sub1", "sub2", "num1", "denom1", "num2", "denom2", "sup_drop", "sub_drop", "scriptspace",
           "nulldelimiterspace")
@@ -98,13 +99,12 @@ def evaluate(found, tune, number, detail=False):
 def main():
     args = sys.argv[1:]
     style = json.load(open(STYLE))
-    if os.path.exists(CACHE) and "--recollect" not in args:
-        found = json.load(open(CACHE))
+    cache = CACHE.format("all" if "--all" in args else "testset")
+    if os.path.exists(cache) and "--recollect" not in args:
+        found = json.load(open(cache))
     else:
-        ids = SP.distinct_ids() if "--all" in args else \
-            [q["id"] for q in json.load(open(os.path.join(COURSE_DIR, "testset.json")))["questions"]]
-        found = collect(ids)
-        json.dump(found, open(CACHE, "w"))
+        found = collect(SP.distinct_ids() if "--all" in args else testset_ids())
+        json.dump(found, open(cache, "w"))
     cur = json.loads(args[args.index("--eval") + 1]) if "--eval" in args else \
         {k: v for k, v in style.items() if k in ("script", "space", "params")}
     print("start", json.dumps(cur), evaluate(found, cur, style["number"], detail=True), flush=True)

@@ -1,5 +1,6 @@
 """The layout model: where the site's renderer puts each line of a text section (docs/converter_plan.md, stage 9).
-Its Python twin of site/js/core/layout.js (milestone 3) shares fixtures with it, so the two cannot drift.
+This is the Python twin of site/js/core/layout.js; the two share fixtures (tools/tests/layout_fixtures.json), so they
+cannot drift.
 
   width(runs, style, own=None) -> pt: a line's width. With sqa-font (what the site draws): each character's advance
       at its run's size, plus sqa-font's kerning pairs within a run (the browser shapes each span on its own) and the
@@ -19,6 +20,7 @@ Its Python twin of site/js/core/layout.js (milestone 3) shares fixtures with it,
 import functools, json, os
 from common import SITE_DIR
 from converter import lines
+from converter.faces import HOUSE
 
 METRICS = os.path.join(SITE_DIR, "fonts", "sqa-font-metrics.json")
 _metrics = None
@@ -86,7 +88,7 @@ def _units(s, style_name):
 
 
 def _sqa_glyph(g, own):
-    return g is not None and own.get("sqa") and (g["f"].startswith("Trebuchet2010") or g["f"].lower().startswith("symbol"))
+    return g is not None and own.get("sqa") and (g["f"].startswith(HOUSE) or g["f"].lower().startswith("symbol"))
 
 
 def run_width(run, style, own=None):

@@ -1,12 +1,11 @@
-"""Content -> the site's question files (docs/converter_plan.md, "The rendering core needed now").
+"""Assembled questions -> the development export, courses/<course>/review/site/q/<id>.json and its drawing files,
+which the development pages (tools/devsite/) draw as the site draws its own and tools/export_site.py turns into the
+site's dataset (docs/converter.md, "The development export").
 
-  dev(ids) -> paths: the development export, courses/<course>/review/site/q/<id>.json (not in git), which the
-              development pages (tools/devsite/) load exactly as the site will load its own export; a run of every
-              stage does the same with collect(q, …) per question and write(…) once (one MathJax batch)
+  collect(q, qs, jobs) per question, then write(qs, jobs) once: one MathJax batch for every formula
   maths_cache(q) -> its formulas typeset by MathJax ({key: w, h, d, svg}), shipped with the question file
   figures_out(q) -> its figures' drawing files (drawings.py) beside the question file
-What assembly gives, without its working keys (READ lists the private ones something reads); export_site.py will
-reuse this for the site once the converter is complete.
+What assembly gives, without its working keys (READ lists the private ones something reads).
 """
 import hashlib, json, os
 from common import COURSE_DIR
@@ -53,8 +52,8 @@ def maths_cache(q, typeset=True):
 def _typeset(jobs):
     res = mathjax.typeset([j for k, j in sorted(jobs.items()) if k not in layout.MATHS])
     for k, r in res.items():
-        layout.MATHS[k] = {"w": round(r["w"], 3), "h": round(r["h"], 3), "d": round(r["d"], 3), "svg": r.get("svg", ""),
-                           "ok": r["ok"]}
+        layout.MATHS[k] = {"w": round(r.get("w", 0), 3), "h": round(r.get("h", 0), 3), "d": round(r.get("d", 0), 3),
+                           "svg": r.get("svg", ""), "ok": r["ok"]}      # (LaTeX MathJax could not typeset: nothing drawn)
 
 
 def paper_digest(qid):
@@ -105,21 +104,6 @@ def figures_out(q):
 def _read(path):
     with open(path, "rb") as fh:
         return fh.read()
-
-
-def dev(ids, progress=None):
-    """every question assembled, then all their formulas typeset in one MathJax batch, then written"""
-    qs, jobs = [], {}
-    for qid in ids:
-        collect(assemble.question(qid), qs, jobs)
-        if progress:
-            progress(qid)
-    if progress and hasattr(progress, "hold"):
-        progress.hold()
-    paths = write(qs, jobs)
-    if progress:
-        progress("typeset")
-    return paths
 
 
 def collect(q, qs, jobs):

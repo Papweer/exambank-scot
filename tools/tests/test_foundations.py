@@ -1,15 +1,15 @@
-"""Converter milestone 1 (docs/converter_plan.md): glyph names, rows, furniture rules, ruled grids, coverage of the
+"""The converter's foundations (docs/converter.md): glyph names, rows, furniture rules, ruled grids, coverage of the
 test set.
 
   .venv/bin/python -m pytest tools/tests          (the coverage test reads the cached pages: a first run is slow)
 """
-import json, os
+import json
 import pytest
 from converter import symbols, names, lines, spec, checks
 from converter.page import _settle_case
 from converter.furniture import _segments, _header_bands, _rule_pieces
 from converter import tables, slots
-from common import COURSE_DIR
+from common import testset_ids
 
 
 def glyph(c, x, y=100.0, sz=10.0, w=5.0):
@@ -63,8 +63,8 @@ def test_dashed_lines_make_no_table():
                 [{"k": "v", "r": [x, 0, x, 40], "w": 0.5, **kw} for x in (0, 50, 100)]
         return list(enumerate(rules))
     words = [[10, 5, 20, 15], [60, 25, 70, 35]]
-    assert len(tables.grids(grid(), [0, 0, 100, 40], words=words)) == 1
-    assert tables.grids(grid(dash=1), [0, 0, 100, 40], words=words) == []
+    assert len(tables.grids(grid(), words=words)) == 1
+    assert tables.grids(grid(dash=1), words=words) == []
 
 
 def test_a_label_box_a_glyph_off_takes_the_printed_label(monkeypatch):
@@ -89,7 +89,7 @@ def test_parse_id():
 
 @pytest.mark.slow
 def test_testset_coverage():
-    ids = [q["id"] for q in json.load(open(os.path.join(COURSE_DIR, "testset.json")))["questions"]]
+    ids = testset_ids()
     bad = {}
     for qid in ids:
         r = checks.coverage(spec.spec(qid))

@@ -23,7 +23,7 @@ Commands, run alone:
 """
 import argparse, json, os, signal, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from common import COURSE_DIR
+from common import COURSE_DIR, testset_ids
 from converter import names as names_mod, spec, checks, review, compare, export
 
 
@@ -82,15 +82,18 @@ def failed_ids(stage):
 
 
 def question_ids(args):
-    if args.failed:
-        return failed_ids(args.stage)
-    if args.all:
+    return failed_ids(args.stage) if args.failed else pick_ids(args.ids, args.sample, args.testset, args.all)
+
+
+def pick_ids(ids, sample=False, testset=False, every=False):
+    """the questions a run takes: every one, every tenth (sample), the test set, or those named"""
+    if every:
         return spec.distinct_ids()
-    if getattr(args, "sample", False):
+    if sample:
         return spec.distinct_ids()[::10]
-    if args.testset:
-        return [q["id"] for q in json.load(open(os.path.join(COURSE_DIR, "testset.json")))["questions"]]
-    return args.ids
+    if testset:
+        return testset_ids()
+    return ids
 
 
 class Build:
@@ -297,6 +300,7 @@ def run_compare(ids, force=False):
     for qid in todo:
         reports[qid] = compare.question(qid, renders)
         progress(qid)
+    progress.hold()                                       # (the list below is no question's: nothing compared, no limit)
     for qid, rep in reports.items():
         review.save_report(qid, "compare", rep)
         objs = [o for ps in rep["pieces"].values() for o in ps]

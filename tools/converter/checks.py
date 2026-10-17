@@ -1,4 +1,4 @@
-"""The automatic checks (docs/converter_plan.md, "Checks"), each a report with "ok" (convert.py's stages).
+"""The automatic checks (docs/converter.md, "Checks"), each a report with "ok" (convert.py's stages).
 
   coverage(spec) -> report: every glyph, drawing and picture inside the question's area (its segments on the question
   paper, its marking rows' segments in the scheme) is accounted for exactly once: furniture, a slot, or content in
@@ -6,9 +6,9 @@
   drawing spread over two pieces), unnamed glyphs, totals that differ from the question's marks, and content on the
   question's pages that lies in no question at all (an index error).
   layout(spec) -> every text line placed by the layout model where the original printed it
-  maths(spec) -> every formula's LaTeX compiles and MathJax sets the original's characters in the same places
-  reset(spec) -> the re-setting's invariants: characters kept, no new overlaps
-  structure(spec) -> options, tables, slots, parts and figures (their drawing files' checks) as the question needs
+  maths(spec, secs) -> every formula's LaTeX compiles and MathJax sets the original's characters in the same places
+  reset(spec, before, q) -> the re-setting's invariants: characters kept, no new overlaps
+  structure(spec, q) -> options, tables, slots, parts and figures (their drawing files' checks) as the question needs
 """
 import re, statistics
 from collections import Counter
@@ -266,13 +266,13 @@ PLACE_TOL = 0.45       # em: a glyph's height over the baseline as MathJax sets 
                        # read on the wrong side of its base is 0.6 em or more off)
 
 
-def maths(spec, secs=None):
-    """every formula's LaTeX compiles and MathJax sets the original's characters in the same places of the structure:
-    {"formulas": n, "bad": [{side, piece, page, tex, text, why, key (maths_model.key_of)}], "ok"}"""
-    from converter.sections import sections, style_of, each_formula
+def maths(spec, secs):
+    """every formula's LaTeX compiles and MathJax sets the original's characters in the same places of the structure
+    (secs: the question's sections) -> {"formulas": n, "bad": [{side, piece, page, tex, text, why, key
+    (maths_model.key_of)}], "ok"}"""
+    from converter.sections import style_of, each_formula
     from converter.maths_model import override, key_of
     from converter import tex as texmod
-    secs = secs or sections(spec)
     found, jobs, n_model = [], [], 0
     for side, piece, src, sec, ph in each_formula(spec, secs):
         if override(src, sec["page"], ph):
@@ -325,14 +325,13 @@ def maths(spec, secs=None):
     return rep
 
 
-def structure(spec, q=None):
-    """the question's structure as assembled (docs/converter.md, "Checks": Structure): options (one for each of the
-    course's letters, the answer among them), tables (each cell's content inside its cell), slots (a number, a label for every printed
-    part label, marks for every leaf part on the paper and in the scheme), parts (a piece for every part that prints
-    text, a marking row for every leaf part or an ancestor of it) -> {"bad": [{"side": paper | ms, "why", "piece"?,
-    "ids"?: the objects it is about}], "ok"}"""
+def structure(spec, q):
+    """the assembled question's structure (docs/converter.md, "Checks": Structure): options (one for each of the
+    course's letters, the answer among them), tables (each cell's content inside its cell), slots (a number, a label
+    for every printed part label, marks for every leaf part on the paper and in the scheme), parts (a piece for every
+    part that prints text, a marking row for every leaf part or an ancestor of it) -> {"bad": [{"side": paper | ms,
+    "why", "piece"?, "ids"?: the objects it is about}], "ok"}"""
     from converter import assemble
-    q = q or assemble.question(spec["id"])
     bad = []
     if q["type"] == "mcq":
         rep = q.get("_options") or {}
@@ -406,16 +405,10 @@ def texts(q):
             for key in ("pieces", "ms") for name, piece in q[key].items()}
 
 
-def reset(spec, before=None, q=None):
-    """the re-setting's invariants (docs/converter_plan.md, "The comparison", re-set pieces): every object keeps its
-    characters, no objects overlap that did not -> {"ok", "bad": [{"side", "why", "piece"?, "ids"?, "at"?: [where they
-    overlap]}], "rebroken", "shrunk", "fitted"}. before, q: the question's texts before re-setting and the re-set
-    question, when a run already has them"""
-    from converter import assemble
-    if q is None:
-        q = assemble.question(spec["id"], resetting=False)
-        before = texts(q)
-        assemble.re_set(q)
+def reset(spec, before, q):
+    """the re-setting's invariants (docs/converter.md, "Re-setting"): every object keeps its characters, no objects
+    overlap that did not -> {"ok", "bad": [{"side", "why", "piece"?, "ids"?, "at"?: [where they overlap]}], "rebroken",
+    "shrunk", "fitted"}. before: the question's texts before re-setting (texts()); q: the re-set question"""
     after = texts(q)
     bad = []
     for (key, name), objs in before.items():

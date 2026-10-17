@@ -31,24 +31,27 @@ TEXT = re.compile(r'<text[^>]*?transform="matrix\(([^)]*)\)"[^>]*?font-family="(
 TSPAN = re.compile(r'<tspan y="([-\d.]+)" x="([^"]*)">(.*?)</tspan>', re.S)
 
 
+def svg_families(page):
+    """{position key: subset font name} for every glyph of the page's SVG export (MuPDF names the exact subset of each
+    text run there, with per-glyph positions)"""
+    pos = {}
+    for m in TEXT.finditer(page.get_svg_image(text_as_path=False)):
+        a, b, c, d, e, f = [float(v) for v in m.group(1).split()]
+        for t in TSPAN.finditer(m.group(3)):
+            y0, xs, txt = float(t.group(1)), [float(v) for v in t.group(2).split()], unescape(t.group(3))
+            for ch, x0 in zip(txt, xs):
+                pos[pos_key(a * x0 + c * y0 + e, b * x0 + d * y0 + f, ch)] = m.group(2)
+    return pos
+
+
 def unicode_maps(doc):
     """{page: {subset font name: {unicode: glyph id}}}.
-    MuPDF's SVG output names the exact subset used by each text run (with per-glyph positions) while the text trace
-    gives glyph ids but only the face name; matching glyph origins between the two attributes every glyph id to its subset."""
+    The text trace gives glyph ids but only the face name; matching glyph origins with the SVG export's (svg_families)
+    attributes every glyph id to its subset."""
     maps = {}
     for page in doc:
         pmaps = maps.setdefault(page.number, {})
-        svg = page.get_svg_image(text_as_path=False)
-        pos = {}
-        for m in TEXT.finditer(svg):
-            a, b, c, d, e, f = [float(v) for v in m.group(1).split()]
-            fam = m.group(2)
-            for t in TSPAN.finditer(m.group(3)):
-                y0 = float(t.group(1))
-                xs = [float(v) for v in t.group(2).split()]
-                txt = unescape(t.group(3))
-                for ch, x0 in zip(txt, xs):
-                    pos[pos_key(a * x0 + c * y0 + e, b * x0 + d * y0 + f, ch)] = fam
+        pos = svg_families(page)
         for span in page.get_texttrace():
             for ch in span["chars"]:
                 uni, gid, (ox, oy) = ch[0], ch[1], ch[2]

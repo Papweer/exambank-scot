@@ -1,6 +1,6 @@
 """Characters as the papers encode them: the Adobe Symbol encoding (Symbol fonts read as ASCII, or private-use codes
 F020-F0FF), the pieces of tall brackets, and the canonical forms the checks compare (characters the papers use
-interchangeably). Carried over from the archived conversion (tools/convert_common.py at conversion-archive)."""
+interchangeably)."""
 import re, unicodedata
 
 # Adobe Symbol encoding, for runs in Symbol fonts whose characters came through as private-use (F020-F0FF) or Latin-1
@@ -20,7 +20,7 @@ _SYMBOL = {
 for _c in range(0x20, 0x7F):          # ASCII punctuation and digits keep their meaning
     _SYMBOL.setdefault(_c, chr(_c))
 # the pieces of tall brackets (top, extension, bottom) in the Symbol encoding (E6-FE) and in the private-use range
-# the fonts also use for them (F8EB-F8FE): the draft merges a stack of pieces into one bracket
+# the fonts also use for them (F8EB-F8FE): a stack of pieces is one bracket (maths.stacks, tex)
 _PIECES = "⎛⎜⎝⎡⎢⎣⎧⎨⎩⎪"
 _SYMBOL.update({0xE6 + i: c for i, c in enumerate(_PIECES)})
 _SYMBOL.update({0xF6 + i: c for i, c in enumerate("⎞⎟⎠⎤⎥⎦⎫⎬⎭")})       # F3-F5 are the integral's pieces

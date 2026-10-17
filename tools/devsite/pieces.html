@@ -33,19 +33,17 @@ for (const id of ids) {
   const data = await (await fetch(`/courses/${course}/review/site/q/${id}.json`)).json();
   addMaths(data.maths);
   schemes.push(data);                                   // (drawn after every piece: a table's fractional height
-  for (const [side, key, style] of [["paper", "pieces", data.style]]) {   // would put the pieces off the pixel grid)
-    for (const [name, piece] of Object.entries(data[key] || {})) {
-      const block = document.createElement("div");
-      block.className = "block";
-      block.innerHTML = `<h2>${id} ${side} ${name}</h2>`;
-      const el = renderPiece(piece, style, { fill: true, base: `/courses/${course}/review/site/` });
-      el.id = `p--${id}--${side}--${name}`;
-      el.style.width = `${Math.ceil(piece.w - Math.min(0, piece.x0 || 0))}px`;   // whole pixels, so every piece starts
-                                                                                // on the pixel grid
-      el.style.height = `${Math.ceil(piece.h)}px`;
-      block.appendChild(el);
-      document.body.appendChild(block);
-    }
+  for (const [name, piece] of Object.entries(data.pieces || {})) {   // would put the pieces off the pixel grid)
+    const block = document.createElement("div");
+    block.className = "block";
+    block.innerHTML = `<h2>${id} paper ${name}</h2>`;
+    const el = renderPiece(piece, data.style, { fill: true, base: `/courses/${course}/review/site/` });
+    el.id = `p--${id}--paper--${name}`;
+    el.style.width = `${Math.ceil(piece.w - Math.min(0, piece.x0 || 0))}px`;   // whole pixels, so every piece starts
+                                                                              // on the pixel grid
+    el.style.height = `${Math.ceil(piece.h)}px`;
+    block.appendChild(el);
+    document.body.appendChild(block);
   }
 }
 for (const data of schemes) {                           // the schemes: one table each (their rows have no frame)

@@ -8,20 +8,20 @@ and script share. Another size scales what was kept exactly as mathcheck.mjs sca
 v / 1000 * size; v / 1000 is kept and the product is made here, the same two floating-point operations, so a kept
 result equals a fresh one bit for bit (the SVG does not depend on the size). What is not kept is typeset by one node
 process kept open for the run (mathcheck.mjs --serve). The cache empties itself when mathcheck.mjs, its tuning files
-or MathJax's version change; a tuning study (MATHJAX_TUNE or MATHJAX_GLYPHS set: fit_mathjax.py) bypasses it.
+(shared/mathjax/) or MathJax's version change; a tuning study (MATHJAX_TUNE set: fit_mathjax.py) bypasses it.
 """
 import atexit, json, os, subprocess, tempfile
-from common import ROOT
+from common import ROOT, MATHJAX_STYLE, MATHJAX_GLYPHS
 from converter.store import Store, code_stamp
 
 MATHCHECK = os.path.join(ROOT, "tools", "mathcheck.mjs")
-INPUTS = [MATHCHECK, os.path.join(ROOT, "tools", "mathjax_style.json"), os.path.join(ROOT, "tools", "mathjax_glyphs.json"),
+INPUTS = [MATHCHECK, MATHJAX_STYLE, MATHJAX_GLYPHS,
           os.path.join(ROOT, "node_modules", "mathjax", "package.json"),
           os.path.join(ROOT, "node_modules", "@mathjax", "mathjax-termes-font", "package.json")]
 
 
 def _tuning():
-    return bool(os.environ.get("MATHJAX_TUNE")) or os.environ.get("MATHJAX_GLYPHS") == "0"
+    return bool(os.environ.get("MATHJAX_TUNE"))
 
 
 _node = {}

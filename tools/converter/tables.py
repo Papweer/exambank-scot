@@ -1,6 +1,6 @@
 """Ruled grids -> table objects (docs/converter_plan.md, stage 5; editor_plan.md "Objects": table).
 
-  grids(drawings, rect, exclude) -> [grid]: the tables a region's rules form: {"xs", "ys" (edges), "cells":
+  grids(drawings, exclude, words) -> [grid]: the tables a region's rules form: {"xs", "ys" (edges), "cells":
       [{"r", "c", "rs", "cs"}], "rules": {"h": [[edge, c0, c1]], "v": [[edge, r0, r1]]}, "stroke", "drawings"}
 
 Horizontal and vertical rules that meet or continue each other form a grid; a grid with two column rules or more is a
@@ -34,7 +34,7 @@ def _cluster(values, tol=1.0):
     return [statistics.median(c) for c in out]
 
 
-def _rules(drawings, rect, exclude):
+def _rules(drawings, exclude):
     hs, vs = [], []
     for i, d in drawings:
         if i in exclude or d["k"] not in ("h", "v") or d.get("dash"):
@@ -105,9 +105,9 @@ def _covered(segs, at, lo, hi):
     return total / max(hi - lo, 1e-6)
 
 
-def grids(drawings, rect, exclude=(), words=()):
+def grids(drawings, exclude=(), words=()):
     """the tables of a region (`words`: the boxes of its text, to tell a graph's grid from a table)"""
-    hs, vs = _rules(drawings, rect, set(exclude))
+    hs, vs = _rules(drawings, set(exclude))
     out = []
     for comp in _components(hs, vs):
         H = [(p, s0, s1) for k, i, s0, s1, p, w in comp if k == "h"]

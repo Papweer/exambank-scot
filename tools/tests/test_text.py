@@ -1,9 +1,9 @@
-"""Converter milestone 2 (docs/converter_plan.md): lines and scripts, chunks, runs, formulas held as placeholders,
-the layout model, sections, and the layout check on the test set."""
+"""The converter's text (docs/converter.md): lines and scripts, chunks, runs, formulas held as placeholders, the
+layout model, sections, and the layout check on the test set."""
 import json, os
 import pytest
 from converter import lines, runs, maths, layout, sections, spec, checks
-from common import COURSE_DIR
+from common import testset_ids
 
 STYLE = {"size": 11.0, "lf": 1.2, "ps": 5.65, "sup": {"size": 0.6664, "up": 0.4}, "sub": {"size": 0.6664, "down": 0.25},
          "space": 0.28}
@@ -169,7 +169,7 @@ def test_lines_join_at_the_step_and_split_at_anything_else():
 
 @pytest.mark.slow
 def test_testset_layout():
-    ids = [q["id"] for q in json.load(open(os.path.join(COURSE_DIR, "testset.json")))["questions"]]
+    ids = testset_ids()
     bad = {}
     for qid in ids:
         r = checks.layout(spec.spec(qid))

@@ -25,7 +25,7 @@ paper, the schemes) moved onto the modern look, deterministically.
 import json, re
 from common import newest_paper
 from converter import layout, mathjax
-from converter.faces import family
+from converter.faces import family, HOUSE
 from converter.profile import profile
 from converter.sections import style_of
 from converter.geometry import object_box
@@ -35,14 +35,19 @@ ALIGN_TOL = 0.75               # pt: labels whose edges agree this well line up
 
 
 def needed(src):
-    return profile(src)["body"]["font"] != "Trebuchet2010"
+    return profile(src)["body"]["font"] != HOUSE
+
+
+def _imprint(src):
+    """set in Imprint (the old and revised papers): these take the modern papers' spacing and grid"""
+    return family(profile(src)["body"]["font"] or "").startswith("imprint")
 
 
 def target(src, style):
     """the re-set style (formulas measured as MathJax sets them: `typeset`) and the scale of every printed size"""
     scale = SIZE / style["size"]
     new = {**style, "size": SIZE, "ps": round(style["ps"] * scale, 2), "typeset": True}
-    if family(profile(src)["body"]["font"] or "").startswith("imprint"):
+    if _imprint(src):
         m = style_of(newest_paper())                       # (the modern papers' spacing: the newest paper's)
         new.update(lf=m["lf"], ps=m["ps"], sup=m["sup"], sub=m["sub"])
     return new, scale
@@ -763,7 +768,7 @@ def reset(q, side):
     new, scale = target(src, old)
     st = Setting(old, new, scale, report)
     _typeset(q[key])
-    if side == "paper" and family(profile(src)["body"]["font"] or "").startswith("imprint"):
+    if side == "paper" and _imprint(src):
         report["grid"] = _grid(q, key)                    # (before re-setting: the room to the right is measured after)
     for st.piece, piece in q[key].items():
         if "row" in piece:                                # a marking row: its body as printed, at its printed width

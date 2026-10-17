@@ -1,4 +1,4 @@
-"""What each font of the papers is for (archived typeset/fontroles.py).
+"""What each font of the papers is for.
 
   family(font) -> the family a PDF font name belongs to, or the name itself
   role(glyph, body) -> "text" | "maths" | "symbol" | "dingbat"   (body: the document's body family)
@@ -16,6 +16,8 @@ FAMILIES = [
     ("symbol", r"^symbol"), ("greek", r"porsongreek"), ("dingbats", r"wingdings|zapfdingbats"),
     ("barcode", r"bc39|3of9barcode|^ttf"), ("mathtype", r"^(cidfont\+)?f\d+$"),
 ]
+HOUSE = "Trebuchet2010"  # the house font: the SQA's text font since 2016, sqa-font's design (a document set in it is
+                         # compared with its original; one in another font is re-set)
 MATHS = {"times", "cambria-math", "mt-extra", "greek", "mathtype"}     # faces only formulas use (unless the body)
 MATHS_ONLY = {"cambria-math", "mt-extra", "greek", "mathtype"}           # a glyph in these is maths even upright
 

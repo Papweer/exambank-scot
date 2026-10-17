@@ -1,5 +1,5 @@
-// MathJax 4 (Termes font, SVG) under Node: LaTeX in, typeset formulas out (docs/converter_plan.md, "MathJax"), with
-// the papers' digits and operators (tools/mathjax_glyphs.json) and MathType's spacing (tools/mathjax_style.json).
+// MathJax 4 (Termes font, SVG) under Node: LaTeX in, typeset formulas out (docs/converter.md, "MathJax"), with the
+// papers' digits and operators (shared/mathjax/glyphs.json) and MathType's spacing (shared/mathjax/style.json).
 //   echo '[{"id": "f1", "tex": "r=\\frac{2GM}{c^{2}}", "size": 11}]' | node tools/mathcheck.mjs
 //   node tools/mathcheck.mjs --serve: one batch per line in, one line of results out, until stdin closes (the
 //   converter keeps one process for a run: tools/converter/mathjax.py)
@@ -17,12 +17,12 @@ await MathJax.init({
   output: { font: "mathjax-termes", fontCache: "none", linebreaks: { inline: false } },
 });
 const A = MathJax.startup.adaptor;
-// MathType's spacing and sizes (tools/mathjax_style.json, or MATHJAX_TUNE in its place when fitting): {"params": {font
+// MathType's spacing and sizes (shared/mathjax/style.json, or MATHJAX_TUNE in its place when fitting): {"params": {font
 // parameters: sub1, sup1, num1, denom1…}, "space": {thinmathspace…: em}, "script": the script size multiplier}
 const tune = process.env.MATHJAX_TUNE ? JSON.parse(process.env.MATHJAX_TUNE)
-  : JSON.parse(fs.readFileSync(new URL("./mathjax_style.json", import.meta.url), "utf8"));
-if (process.env.MATHJAX_GLYPHS !== "0") {                // the papers' digits and operators (tools/mathjax_glyphs.py)
-  const glyphs = JSON.parse(fs.readFileSync(new URL("./mathjax_glyphs.json", import.meta.url), "utf8"));
+  : JSON.parse(fs.readFileSync(new URL("../shared/mathjax/style.json", import.meta.url), "utf8"));
+{                                                        // the papers' digits and operators (tools/mathjax_glyphs.py)
+  const glyphs = JSON.parse(fs.readFileSync(new URL("../shared/mathjax/glyphs.json", import.meta.url), "utf8"));
   const font = MathJax.startup.output.font;
   for (const [code, data] of Object.entries(glyphs.normal || {}))
     for (const v of ["normal", ...font.stretchVariants])  // (stretched brackets take their pieces from these)

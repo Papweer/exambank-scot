@@ -13,7 +13,8 @@ A formula is real maths only: glyphs in a maths face (italic, or a face only for
 alone (a unit's Ω, a ½) is text. Body-face digits and operators, and Symbol-font
 characters, join a formula only between two of its glyphs: "where v = 3·0 m s⁻¹" makes only v maths.
 """
-import json, os, re, statistics
+import json, re, statistics
+from common import MATHJAX_STYLE
 from converter import lines
 from converter.faces import family, role, MATHS_ONLY
 from converter.geometry import centre_x, joins
@@ -36,7 +37,7 @@ SURD_WIDE = 1.0        # em of its radicand: a radical sign drawn as line art is
 BAR_LENGTH = (2.0, 250.0)   # pt: a bar is at least this long (shorter: a dot, a tick) and no longer (a rule across
                             # the column)
 PLACEHOLDER = "￼"
-_STYLE = json.load(open(os.path.join(os.path.dirname(__file__), "..", "mathjax_style.json")))
+_STYLE = json.load(open(MATHJAX_STYLE))
 SCRIPT = _STYLE["script"]   # MathJax's script share of a formula's size (fitted)
 NUMBER = _STYLE["number"]   # the papers' numbers are set at this share of the maths size (MathType: 11 pt in 12 pt)
 SCRIPT_KEEP = 0.015         # a formula whose scripts differ from SCRIPT by this much carries its own share (`ss`)

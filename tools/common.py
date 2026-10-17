@@ -26,6 +26,8 @@ INDEX_DIR = os.path.join(COURSE_DIR, "index")             # question / marking-s
 CLASSIFICATION_DIR = os.path.join(COURSE_DIR, "classification")   # <paper>.json per paper; runs.json the model's answers
 SHARED_DIR = os.path.join(ROOT, "shared")
 SITE_DIR = os.path.join(ROOT, "site")
+MATHJAX_STYLE = os.path.join(SHARED_DIR, "mathjax", "style.json")     # MathType's spacing and sizes (fit_mathjax.py)
+MATHJAX_GLYPHS = os.path.join(SHARED_DIR, "mathjax", "glyphs.json")   # the papers' digits and operators (mathjax_glyphs.py)
 
 with open(os.path.join(COURSE_DIR, "course.json")) as _fh:
     CONFIG = json.load(_fh)
@@ -106,6 +108,11 @@ def list_papers():
     """the question papers that have a word cache, newest first"""
     names = [f[:-5] for f in os.listdir(CACHE_DIR) if f.endswith("_paper.json") and SOURCE_RE.match(f[:-5])]
     return sorted(names, key=lambda n: (-year_of(n), n))
+
+
+def testset_ids():
+    """the course's test set (testset.json): questions chosen so every hard case of its papers appears"""
+    return [q["id"] for q in json.load(open(os.path.join(COURSE_DIR, "testset.json")))["questions"]]
 
 
 def newest_paper():

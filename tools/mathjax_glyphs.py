@@ -1,12 +1,12 @@
-"""The papers' glyphs for MathJax (docs/converter_plan.md, "MathJax"): the 2016+ papers set formulas with MathType,
+"""The papers' glyphs for MathJax (docs/converter.md, "MathJax"): the 2016+ papers set formulas with MathType,
 variables and upright letters in Times New Roman (MathJax's Termes is its clone, kept), numbers in Trebuchet MS and
 operators and brackets in Symbol. This writes those glyphs in MathJax's font format, which tools/mathcheck.mjs puts
 over Termes's in the normal variant:
 
-  .venv/bin/python tools/mathjax_glyphs.py   -> tools/mathjax_glyphs.json  {"normal": {code: [h, d, w, {"p": path}]}}
+  .venv/bin/python tools/mathjax_glyphs.py   -> shared/mathjax/glyphs.json  {"normal": {code: [h, d, w, {"p": path}]}}
 
 Digits come from sqa-font (the papers' Trebuchet 2010 digits), at NUMBER of the size (MathType sets numbers at 11 pt
-in 12 pt maths: mathjax_style.json "number"); = + − × ⋅ ± ( ) [ ] and the bracket pieces ⎛⎜⎝ ⎞⎟⎠ ⎡⎢⎣ ⎤⎥⎦ from the
+in 12 pt maths: shared/mathjax/style.json "number"); = + − × ⋅ ± ( ) [ ] and the bracket pieces ⎛⎜⎝ ⎞⎟⎠ ⎡⎢⎣ ⎤⎥⎦ from the
 installed Symbol (the papers' SymbolMT). Heights, depths and widths are in em, paths in thousandths of an em, y up
 (Termes's own form). "delimiters": each bracket taller than its plain glyph is built from the pieces (curved ends, a
 straight middle: MathType's), not from Termes's larger curved sizes.
@@ -17,17 +17,17 @@ from fontTools.ttLib import TTFont
 from fontTools.pens.svgPathPen import SVGPathPen
 from fontTools.pens.transformPen import TransformPen
 from fontTools.pens.boundsPen import BoundsPen
-from common import ROOT, SITE_DIR
+from common import MATHJAX_GLYPHS, MATHJAX_STYLE, SITE_DIR
 import fonts
 from sqa_font import SYMBOL_FILE
 
-OUT = os.path.join(ROOT, "tools", "mathjax_glyphs.json")
+OUT = MATHJAX_GLYPHS
 DIGITS = "0123456789"
 SYMBOL = {"=": 0x3D, "+": 0x2B, "−": 0x2D, "×": 0xB4, "⋅": 0xD7, "±": 0xB1, "(": 0x28, ")": 0x29, "[": 0x5B, "]": 0x5D,
           "⎛": 0xE6, "⎜": 0xE7, "⎝": 0xE8, "⎡": 0xE9, "⎢": 0xEA, "⎣": 0xEB,
           "⎞": 0xF6, "⎟": 0xF7, "⎠": 0xF8, "⎤": 0xF9, "⎥": 0xFA, "⎦": 0xFB}
 STRETCH = {"(": "⎛⎜⎝", ")": "⎞⎟⎠", "[": "⎡⎢⎣", "]": "⎤⎥⎦"}
-NUMBER = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "mathjax_style.json")))["number"]
+NUMBER = json.load(open(MATHJAX_STYLE))["number"]
 
 
 def _glyph(font, name, k=1.0):
@@ -57,7 +57,7 @@ def main():
     delimiters = {ord(c): {"sizes": [round(normal[ord(c)][0] + normal[ord(c)][1], 3)],      # beyond the plain glyph:
                            "stretch": [ord(p) for p in parts]} for c, parts in STRETCH.items()}  # the pieces
     json.dump({"normal": normal, "delimiters": delimiters}, open(OUT, "w"), separators=(",", ":"))
-    print(f"{len(normal)} glyphs -> {os.path.relpath(OUT, ROOT)}")
+    print(f"{len(normal)} glyphs -> {os.path.relpath(OUT)}")
 
 
 if __name__ == "__main__":

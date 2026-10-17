@@ -38,7 +38,7 @@ def question_png(qid, side, mark=None, scale=2):
         srcs = piece["source"]
         for k, s in enumerate(srcs):
             top, bottom = s["dy"], (srcs[k + 1]["dy"] if k + 1 < len(srcs) else piece["h"])
-            doc = docs.setdefault(s["doc"], pymupdf.open(pdf_path(s["doc"])))
+            doc = docs[s["doc"]] if s["doc"] in docs else docs.setdefault(s["doc"], pymupdf.open(pdf_path(s["doc"])))
             page = doc[s["page"]]
             clip = pymupdf.Rect(s["at"][0] + x0, s["at"][1], s["at"][0] + piece["w"], s["at"][1] + bottom - top)
             if mark is not None and mark[0] == s["page"] and pymupdf.Rect(mark[1]).intersects(clip):
@@ -95,7 +95,7 @@ def todo(qid, q):
     """why each side an exported question has still needs a look -> {side: {"why": [reason], "by": "comparison" |
     "checks", "marks": [{"piece", "box", "title"}]}} (no reason: cleared; by the comparison when it matched the
     original, else by the checks alone; marks: where each reason with a place is drawn, its box in the piece's frame).
-    Every side: coverage, maths and structure; a 2016+ paper side also the comparison (current: compared), which
+    Every side: coverage, maths and structure; a paper side in the house font also the comparison (current: compared), which
     judges what the eye sees of its lines, so the layout check's lines (the extraction against the original, to half a
     point) count only where nothing compares them; a re-set side the re-setting's invariants and no paragraph re-broken
     (docs/converter_plan.md, "The comparison": re-set pieces); a figure with labels far off, always"""

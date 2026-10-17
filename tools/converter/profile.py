@@ -1,4 +1,4 @@
-"""A document's measured typography (archived typeset/profile.py), so no later stage carries a fixed size or gap.
+"""A document's measured typography, so no later stage carries a fixed size or gap.
 
 What the furniture, the slots and the frames need: the body face and size, the question-number edge and the marks
 and totals columns (per page parity: left and right pages can sit 28 pt apart). The text's own spacing is measured

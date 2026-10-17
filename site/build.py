@@ -198,8 +198,8 @@ def copy_scripts(out):
 def write_app(courses, out):
     """app.js, app.css and sqa-font; returns the versions of app.js and app.css."""
     site = {"courses": courses, "metrics": json.loads((SITE / "fonts" / "sqa-font-metrics.json").read_text()),
-            "mathjax": {"style": json.loads((ROOT / "tools" / "mathjax_style.json").read_text()),   # (tuned as the converter
-                        "glyphs": json.loads((ROOT / "tools" / "mathjax_glyphs.json").read_text())}}  #  tunes it)
+            "mathjax": {"style": json.loads((ROOT / "shared" / "mathjax" / "style.json").read_text()),   # (tuned as the converter
+                        "glyphs": json.loads((ROOT / "shared" / "mathjax" / "glyphs.json").read_text())}}  #  tunes it)
     js = "\n".join([f"const SITE = {json.dumps(site, ensure_ascii=False, separators=(',', ':'))};", bundle_core(),
                     *((SITE / "js" / f).read_text() for f in SCRIPTS)]).encode()
     (out / "fonts").mkdir()

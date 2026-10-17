@@ -16,7 +16,7 @@
   upright box. Reports: courses/<course>/review/<id>.compare.json, with the digest of what was compared (the review
   list trusts a report only while it matches the export: review.compared); images in review/cmp/ (not in git).
 """
-import json, os, shutil, socket, subprocess, threading
+import functools, json, os, shutil, socket, subprocess, threading
 import numpy as np
 import pymupdf
 from common import COURSE, COURSE_DIR, ROOT, SITE_DIR, pdf_path
@@ -25,6 +25,8 @@ from converter.store import code_stamp
 from converter.page import pages
 from converter.furniture import furniture
 from converter.profile import profile
+from converter.faces import HOUSE
+from converter.spec import parse_id
 
 SCALE = 3
 SHIFT = 2               # px: the best alignment of a word is searched this far each way
@@ -59,9 +61,10 @@ CHECKER = [__file__, os.path.join(ROOT, "tools", "converter", "layout.py"), os.p
     + [os.path.join(SITE_DIR, "js", "core", f) for f in ("fontmetrics.js", "layout.js", "maths.js", "piece.js")]
 
 
+@functools.lru_cache(maxsize=None)
 def checker():
     """the stamp of what makes a comparison: this code, the layout model, the page that draws the pieces and the
-    rendering core (a report made by another is out of date)"""
+    rendering core (a report made by another is out of date); read once a process"""
     return code_stamp(*CHECKER)
 
 
@@ -226,8 +229,8 @@ def formulas_of(obj, style):
 
 def components(mask, inner=None):
     """the number of separate marks in an ink mask (8-connected), counting only marks whose centre lies inside `inner`
-    (a box in the mask's pixels) if given, and no thin horizontal rules (a fraction bar is line art, which the
-    original is drawn without until milestone 6)"""
+    (a box in the mask's pixels) if given, and no thin horizontal rules (a fraction bar or an overline: left out on
+    both sides, so only the characters are counted)"""
     seen = np.zeros_like(mask, dtype=bool)
     h, w = mask.shape
     n = 0
@@ -441,9 +444,9 @@ def _load_png(path):
 
 
 def comparable(ids):
-    """the questions whose paper is set in Trebuchet 2010 (the others are re-set: the re-setting's invariants check
+    """the questions whose paper is set in the house font (the others are re-set: the re-setting's invariants check
     them)"""
-    return [q for q in ids if profile(q.rsplit("_", 2)[0] + "_paper")["body"]["font"] == "Trebuchet2010"]
+    return [q for q in ids if profile(parse_id(q)[0])["body"]["font"] == HOUSE]
 
 
 def stale(ids):

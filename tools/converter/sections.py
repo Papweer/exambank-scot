@@ -26,7 +26,7 @@ from converter.furniture import furniture
 from converter.slots import slots
 from converter.profile import profile
 from converter.textprofile import text_profile
-from converter.faces import family
+from converter.faces import family, HOUSE
 from converter.maths import formulas
 from converter.runs import runs as make_runs, underline_rules
 from converter.geometry import centre_in
@@ -90,7 +90,7 @@ def style_of(src):
 def own_of(src):
     """the document's own measures, for the layout check"""
     prof, tp = profile(src), text_profile(src)
-    return {"sqa": prof["body"]["font"] == "Trebuchet2010", "space": tp["space"], "kern": tp["kern"]}
+    return {"sqa": prof["body"]["font"] == HOUSE, "space": tp["space"], "kern": tp["kern"]}
 
 
 def _line_records(src, page, rect, gs, ds):
@@ -98,7 +98,7 @@ def _line_records(src, page, rect, gs, ds):
     body = family(prof["body"]["font"] or "")
     size = prof["body"]["size"] or 11.0
     from converter import tables as tables_mod                # a table's rules are its own, never a fraction's
-    taken = {i for g in tables_mod.grids(ds, rect, words=[g["bb"] for g in gs if not g["c"].isspace()]) for i in g["drawings"]}
+    taken = {i for g in tables_mod.grids(ds, words=[g["bb"] for g in gs if not g["c"].isspace()]) for i in g["drawings"]}
     glyphs, _ = formulas(gs, [(i, d) for i, d in ds if i not in taken], body, tp["widest"], size,
                              has_char=layout.has_char, where=(src, page))
     vrules = [d["r"] for _, d in ds if d["k"] == "v"]
@@ -209,7 +209,7 @@ def _build(recs, ds, style, right):
         else:
             secs.append(_section(rec))
     for sec in secs:
-        _finish(sec, style, right, recs)
+        _finish(sec, style, right)
     return secs
 
 
@@ -288,7 +288,7 @@ def fit(sec, right, style):
         first += n + 1
 
 
-def _finish(sec, style, right, recs):
+def _finish(sec, style, right):
     first = sec["_lines"][0]
     if sec.pop("_ps", None) == 0.0 and style["ps"]:
         sec["ps"] = 0.0                                           # list items one line pitch apart
