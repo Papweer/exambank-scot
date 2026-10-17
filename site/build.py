@@ -28,7 +28,7 @@ SITE = Path(__file__).parent
 ROOT = SITE.parent
 OUT = SITE / "build"
 CORE = ["fontmetrics", "maths", "layout", "piece", "scheme"]     # in dependency order
-SCRIPTS = ["app.js", "profiles.js", "sample.js", "nav.js", "themes.js", "browse.js", "practice.js", "booklet.js", "builder.js",
+SCRIPTS = ["ui.js", "app.js", "profiles.js", "sample.js", "nav.js", "themes.js", "browse.js", "practice.js", "booklet.js", "builder.js",
            "cover.js", "library.js"]                             # (one scope: a file's top level may use only those before it)
 STYLES = ["structure.css", "nav.css", "themes.css", "browse.css", "practice.css", "builder.css", "cover.css", "library.css"]
 HEAVY = 150_000
