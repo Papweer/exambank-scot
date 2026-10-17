@@ -92,8 +92,11 @@ site into a temporary folder for the path Pages serves it at (`/<repository>/`, 
 branch's only commit. `REMOTE` is a remote of this repository or the URL of a public repository kept only for the
 site (Pages on the free plan serves public repositories only). Once, on GitHub: Settings > Pages > Deploy from a
 branch, that branch, / (root). The build has a `.nojekyll`, `404.html` (Pages serves it at every address without a
-file: the app's addresses) and hashed fetches (Pages caches for ten minutes). Before the site goes public: the
-photographs in some questions are third parties' (licensed to the exam body).
+file: the app's addresses) and hashed fetches (Pages caches for ten minutes). Before the site goes public:
+Qualifications Scotland's licence to reproduce its papers digitally (free while the revenue is under £1,000 a year, by
+self-certification; its acknowledgement on every reproduction), and the third parties' material in some questions,
+such as photographs, licensed to the exam body only (`docs/subjects.md`, "Permission"). GitHub Pages serves at most
+1 GB a site, which audio and colour maps would outgrow (`docs/subjects.md`, "Audio").
 
 ## Not built yet
 
