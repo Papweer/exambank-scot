@@ -3,8 +3,9 @@
   .venv/bin/python tools/serve.py [--port 8770]     then http://127.0.0.1:8770/tools/devsite/pieces.html?ids=…
 
 Serves, read-only, site/, tools/devsite/ and courses/ from the repository (nothing else), and takes the review pages'
-verdicts: POST /api/review/<course> {"kind": "maths" | "question", "key", "status": "ok" | "wrong" | "", "note"} records them in
-courses/<course>/review.json (in git: the maintainer's approvals). GET /api/original/<course>/<id>/<paper|ms>
+verdicts: POST /api/review/<course> {"kind": "maths" | "question", "key", "status": "ok" | "wrong" | "", "note"}, or
+{"kind": "routine", "key": "<id>:<part>", "status": "routine" | "non-routine" | "", "note"} (the label a part should
+have), records them in courses/<course>/review.json (in git: the maintainer's approvals). GET /api/original/<course>/<id>/<paper|ms>
 [?mark=<page>:<x0>,<y0>,<x1>,<y1>] renders the question's original, a formula outlined (converter/review.py; header
 X-Mark-Y: the outline's top in px). The
 maintainer editor's saves come later.
@@ -29,7 +30,8 @@ class Handler(SimpleHTTPRequestHandler):
         try:
             body = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))))
             kind, key, status = str(body["kind"]), str(body["key"]), str(body.get("status", ""))
-            if kind not in ("maths", "question") or status not in ("ok", "wrong", ""):
+            if status not in {"maths": ("ok", "wrong", ""), "question": ("ok", "wrong", ""),
+                              "routine": ("routine", "non-routine", "")}.get(kind, ()):
                 raise ValueError("bad verdict")
         except (ValueError, KeyError, TypeError) as ex:
             self.send_error(400, str(ex))

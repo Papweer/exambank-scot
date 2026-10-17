@@ -3,8 +3,8 @@ Pages: README, "Website"): one page holding the app (its scripts, js/, and style
 js/core/; sqa-font; the list of courses), and a data folder for each course that has questions (data/courses.json,
 data/<course>/), fetched when the course is chosen:
     build/index.html
-    build/data/<course>/course.json        the course's index, search text, taxonomy, typeset relationships, its
-                                           sheets and papers
+    build/data/<course>/course.json        the course's index, search text, taxonomy, typeset relationships (from the
+                                           dataset: tools/export_site.py), its sheets and papers
     build/data/<course>/papers/<paper>.json    a paper's questions in full, with their drawings
     build/data/<course>/res/<sheet>-<n>.png    the pages of its data and relationships sheets
 Each data file is fetched with a hash of its contents (?v=), so a browser never mixes a new build with files it kept
@@ -19,7 +19,6 @@ import hashlib
 import json
 import re
 import shutil
-import sys
 from pathlib import Path
 
 import numpy as np
@@ -33,7 +32,8 @@ SCRIPTS = ["app.js", "profiles.js", "sample.js", "nav.js", "themes.js", "browse.
            "cover.js", "library.js"]                             # (one scope: a file's top level may use only those before it)
 STYLES = ["structure.css", "nav.css", "themes.css", "browse.css", "practice.css", "builder.css", "cover.css", "library.css"]
 HEAVY = 150_000
-INDEX_KEYS = ["id", "source", "type", "marks", "unit", "topics", "kind", "difficulty", "in_spec", "formulas", "answer", "parts"]
+INDEX_KEYS = ["id", "source", "type", "marks", "unit", "topics", "kind", "difficulty", "in_spec", "formulas", "commands",
+              "answer", "parts"]
 
 
 def bundle_core():
@@ -78,22 +78,6 @@ def drawings_of(obj, out):
     elif isinstance(obj, list):
         for v in obj:
             drawings_of(v, out)
-
-
-def relationships(course, taxonomy):
-    """The relationships as Browse shows them: {key: {svg}} for a formula (typeset by the converter's MathJax, from the
-    course's courses/<course>/relationships.json), {key: {text}} for the rest (its words there, or the key itself)."""
-    keys = sorted({k for fs in taxonomy.get("formulas", {}).values() for k in fs})
-    src = ROOT / "courses" / course / "relationships.json"
-    words = json.loads(src.read_text()) if src.exists() else {}
-    tex = [{"id": k, "tex": words[k]["tex"], "size": 10} for k in keys if "tex" in words.get(k, {})]
-    done = {}
-    if tex:
-        sys.path.insert(0, str(ROOT / "tools"))
-        from converter import mathjax
-        done = mathjax.typeset(tex)
-    strip = lambda svg: re.sub(r' (data-[\w-]+|role|focusable)="[^"]*"', "", svg)
-    return {k: {"svg": strip(done[k]["svg"])} if k in done else {"text": words.get(k, {}).get("text", k)} for k in keys}
 
 
 def write_papers(data, index, out):
@@ -167,7 +151,7 @@ def build_course(course):
         "index": [{k: e[k] for k in INDEX_KEYS if k in e} for e in index],
         "search": search,
         "taxonomy": {k: taxonomy[k] for k in ("units", "topics", "kinds", "series", "formulas") if k in taxonomy},
-        "relationships": relationships(cid, taxonomy),
+        "relationships": taxonomy["relationships"],
         "sheets": write_sheets(cid, data, out / "res"),
         "papers": {paper: v for paper, (_, v) in sorted(papers.items())},
     }

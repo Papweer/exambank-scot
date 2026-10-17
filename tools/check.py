@@ -1,10 +1,10 @@
-"""Consistency checks across the pipeline data (run after editing catalogue / formulas / parts_meta / variants files).
+"""Consistency checks across the pipeline data (run after editing catalogue / formulas / parts_meta files).
 
   python tools/check.py        prints problems and exits non-zero if any are found
 """
 import glob, json, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from common import (CATALOGUE_DIR, FORMULAS_DIR, PARTS_META_DIR, VARIANTS_DIR, MIN_YEAR, year_of, question_id,
+from common import (COURSE_DIR, CATALOGUE_DIR, FORMULAS_DIR, PARTS_META_DIR, MIN_YEAR, year_of, question_id,
                     load_index, load_parts_index, is_mcq, load_json)
 import taxonomy
 
@@ -18,6 +18,11 @@ def problem(msg):
 def main():
     tax = taxonomy.load()
     topics, kinds, codes = set(tax["topics"]), set(tax["kinds"]), taxonomy.formula_codes()
+    shown = set(load_json(os.path.join(COURSE_DIR, "relationships.json"), {})) - {"_about"}
+    for c in sorted(codes - shown):
+        problem(f"relationships.json: no LaTeX or words for {c}")
+    for c in sorted(shown - codes):
+        problem(f"relationships.json: {c} is no taxonomy code")
     all_ids = set()
     for path in sorted(glob.glob(os.path.join(CATALOGUE_DIR, "*.json"))):
         entries = json.load(open(path))
@@ -87,16 +92,6 @@ def main():
                 total = sum(a.get("marks") or 0 for a in m.values())
                 if marks_of.get(key) and total != marks_of[key]:
                     problem(f"{paper} {key}: part marks sum to {total}, question has {marks_of[key]}")
-
-    seen = set()
-    for path in sorted(glob.glob(os.path.join(VARIANTS_DIR, "*.json"))):
-        for fam in json.load(open(path)):
-            for m in fam["members"]:
-                if m in seen:
-                    problem(f"{os.path.basename(path)}: {m} is in more than one family")
-                seen.add(m)
-                if m not in all_ids and year_of(m.split("_p")[0] + "_paper") >= MIN_YEAR:
-                    problem(f"{os.path.basename(path)}: unknown question {m}")
 
     for p in problems:
         print(p)

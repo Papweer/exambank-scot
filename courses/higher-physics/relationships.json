@@ -1,5 +1,5 @@
 {
- "_about": "The taxonomy's relationship keys (taxonomy.json `formulas`, the index's `formulas`) as the relationships sheet prints them: LaTeX for a formula, words for the rest. The site typesets them (site/build.py); they belong in the taxonomy in time (docs/metadata_needed.md).",
+ "_about": "The taxonomy's relationship codes as the relationships sheet (papers/relationships_sheet.pdf, 2025) prints them, in the shorter of its forms where it gives two (random uncertainty as ΔR): LaTeX for a formula, words for a code the sheet has no formula for. tools/export_site.py typesets them; tools/check.py checks every code has one.",
  "d=vt": {
   "tex": "d=\\bar{v}t"
  },
@@ -31,7 +31,7 @@
   "tex": "F=ma"
  },
  "Ew=Fd": {
-  "tex": "E_{W}=Fd"
+  "tex": "E_{w}=Fd\\text{, or }W=Fd"
  },
  "Ep=mgh": {
   "tex": "E_{p}=mgh"
@@ -40,7 +40,7 @@
   "tex": "E_{k}=\\frac{1}{2}mv^{2}"
  },
  "P=E/t": {
-  "tex": "P=\\frac{E}{t}"
+  "tex": "P=\\dfrac{E}{t}"
  },
  "energy-conservation": {
   "text": "Conservation of energy"
@@ -55,28 +55,28 @@
   "tex": "Ft=mv-mu"
  },
  "F=Gm1m2/r²": {
-  "tex": "F=G\\frac{Mm}{r^{2}}"
+  "tex": "F=G\\dfrac{m_{1}m_{2}}{r^{2}}"
  },
  "t'=t/√(1-v²/c²)": {
-  "tex": "t'=\\frac{t}{\\sqrt{1-\\left(\\frac{v}{c}\\right)^{2}}}"
+  "tex": "t'=\\dfrac{t}{\\sqrt{1-\\left(\\dfrac{v}{c}\\right)^{2}}}"
  },
  "l'=l√(1-v²/c²)": {
-  "tex": "l'=l\\sqrt{1-\\left(\\frac{v}{c}\\right)^{2}}"
+  "tex": "l'=l\\sqrt{1-\\left(\\dfrac{v}{c}\\right)^{2}}"
  },
  "fo=fs(v/(v±vs))": {
-  "tex": "f_{o}=f_{s}\\left(\\frac{v}{v\\pm v_{s}}\\right)"
+  "tex": "f_{o}=f_{s}\\left(\\dfrac{v}{v\\pm v_{s}}\\right)"
  },
  "z=Δλ/λ": {
-  "tex": "z=\\frac{\\lambda_{\\text{observed}}-\\lambda_{\\text{rest}}}{\\lambda_{\\text{rest}}}"
+  "tex": "z=\\dfrac{\\lambda_{\\mathit{observed}}-\\lambda_{\\mathit{rest}}}{\\lambda_{\\mathit{rest}}}"
  },
  "z=v/c": {
-  "tex": "z=\\frac{v}{c}"
+  "tex": "z=\\dfrac{v}{c}"
  },
  "v=H0d": {
   "tex": "v=H_{0}d"
  },
  "λmax-T": {
-  "tex": "\\lambda_{\\text{max}}\\propto\\frac{1}{T}"
+  "text": "Peak wavelength and temperature"
  },
  "E=mc²": {
   "tex": "E=mc^{2}"
@@ -97,28 +97,28 @@
   "tex": "v=f\\lambda"
  },
  "T=1/f": {
-  "tex": "T=\\frac{1}{f}"
+  "tex": "T=\\dfrac{1}{f}"
  },
  "dsinθ=mλ": {
   "tex": "d\\sin\\theta=m\\lambda"
  },
  "path-difference=mλ": {
-  "tex": "\\text{path difference}=m\\lambda\\text{ or }\\left(m+\\frac{1}{2}\\right)\\lambda"
+  "tex": "\\mathit{path\\ difference}=m\\lambda\\ \\text{or}\\ \\left(m+\\frac{1}{2}\\right)\\lambda"
  },
  "n=sinθ1/sinθ2": {
-  "tex": "n=\\frac{\\sin\\theta_{1}}{\\sin\\theta_{2}}"
+  "tex": "n=\\dfrac{\\sin\\theta_{1}}{\\sin\\theta_{2}}"
  },
  "sinθ1/sinθ2=λ1/λ2=v1/v2": {
-  "tex": "\\frac{\\sin\\theta_{1}}{\\sin\\theta_{2}}=\\frac{\\lambda_{1}}{\\lambda_{2}}=\\frac{v_{1}}{v_{2}}"
+  "tex": "\\dfrac{\\sin\\theta_{1}}{\\sin\\theta_{2}}=\\dfrac{\\lambda_{1}}{\\lambda_{2}}=\\dfrac{v_{1}}{v_{2}}"
  },
  "sinθc=1/n": {
-  "tex": "\\sin\\theta_{c}=\\frac{1}{n}"
+  "tex": "\\sin\\theta_{c}=\\dfrac{1}{n}"
  },
  "I=k/d²": {
-  "tex": "I=\\frac{k}{d^{2}}"
+  "tex": "I=\\dfrac{k}{d^{2}}"
  },
  "I=P/A": {
-  "tex": "I=\\frac{P}{A}"
+  "tex": "I=\\dfrac{P}{A}"
  },
  "nuclear-equation": {
   "text": "Nuclear equations"
@@ -133,34 +133,34 @@
   "tex": "P=I^{2}R"
  },
  "P=V²/R": {
-  "tex": "P=\\frac{V^{2}}{R}"
+  "tex": "P=\\dfrac{V^{2}}{R}"
  },
  "Rs=R1+R2": {
-  "tex": "R_{T}=R_{1}+R_{2}+\\dots"
+  "tex": "R_{T}=R_{1}+R_{2}+..."
  },
  "1/Rp=1/R1+1/R2": {
-  "tex": "\\frac{1}{R_{T}}=\\frac{1}{R_{1}}+\\frac{1}{R_{2}}+\\dots"
+  "tex": "\\dfrac{1}{R_{T}}=\\dfrac{1}{R_{1}}+\\dfrac{1}{R_{2}}+..."
  },
  "E=V+Ir": {
   "tex": "E=V+Ir"
  },
  "V2=R2Vs/(R1+R2)": {
-  "tex": "V_{2}=\\left(\\frac{R_{2}}{R_{1}+R_{2}}\\right)V_{S}"
+  "tex": "V_{1}=\\left(\\dfrac{R_{1}}{R_{1}+R_{2}}\\right)V_{S}"
  },
  "C=Q/V": {
-  "tex": "C=\\frac{Q}{V}"
+  "tex": "C=\\dfrac{Q}{V}"
  },
  "E=½QV": {
-  "tex": "E=\\frac{1}{2}QV"
+  "tex": "E=\\frac{1}{2}QV=\\frac{1}{2}CV^{2}=\\frac{1}{2}\\dfrac{Q^{2}}{C}"
  },
  "Q=It": {
   "tex": "Q=It"
  },
  "Vpeak=√2Vrms": {
-  "tex": "V_{\\text{peak}}=\\sqrt{2}V_{\\text{rms}}"
+  "tex": "V_{\\mathit{rms}}=\\dfrac{V_{\\mathit{peak}}}{\\sqrt{2}}"
  },
  "Ipeak=√2Irms": {
-  "tex": "I_{\\text{peak}}=\\sqrt{2}I_{\\text{rms}}"
+  "tex": "I_{\\mathit{rms}}=\\dfrac{I_{\\mathit{peak}}}{\\sqrt{2}}"
  },
  "oscilloscope": {
   "text": "Oscilloscope readings"
@@ -169,13 +169,13 @@
   "text": "Mean of repeated readings"
  },
  "random-uncertainty": {
-  "tex": "\\text{random uncertainty}=\\frac{\\text{max. value}-\\text{min. value}}{\\text{number of values}}"
+  "tex": "\\Delta R=\\dfrac{R_{\\mathrm{max}}-R_{\\mathrm{min}}}{n}"
  },
  "percentage-uncertainty": {
   "text": "Percentage uncertainty"
  },
  "density=m/V": {
-  "tex": "\\rho=\\frac{m}{V}"
+  "tex": "\\rho=\\dfrac{m}{V}"
  },
  "given-relationship": {
   "text": "A relationship given in the question"
