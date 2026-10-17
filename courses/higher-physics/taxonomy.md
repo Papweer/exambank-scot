@@ -136,6 +136,106 @@ or a few manage, year after year, is non-routine. Most manage one-step calculati
 resistance, axes not starting at zero included. Only some or a few manage a given relationship matched to a graph's
 gradient to find a constant, and suggesting an improvement or an alteration to an experiment.
 
+## Difficult (`difficult`) — for every marked part
+Whether fewer than half of candidates get the part right: the course reports' "some" (25–49%) or "a few" (under 25%).
+It is a judgement for a typical year's candidates, from the kind of task the part sets and what the reports find
+candidates get wrong year after year, not a question's own result: one year's candidates can do a little better or
+worse. A question is difficult if any part is. It is a label apart from routine: two thirds of the parts the reports
+find difficult are routine tasks (a definition, a standard experiment, a precise sketch), and many non-routine parts
+are not difficult. On the papers the reports cover part by part (2022–2025) about a third of the parts are difficult,
+multiple-choice questions a little less often (about a quarter). Built from the course reports for 2007, 2015–2019 and
+2022–2025 (courses/higher-physics/reports/; their part-by-part results: course_reports.json, tools/reports.py).
+
+Not difficult (`false`): what most or many candidates manage, year after year.
+- A calculation with the relationships sheet in a standard situation: equations and graphs of motion, a projectile's
+  components, range and times, weight and Newton's second law in a straight line, work, energy and power, momentum (a
+  velocity after a collision, showing a collision inelastic), gravitational force, time dilation and length
+  contraction, the Doppler effect, redshift and Hubble's law, orders of magnitude, the energy released in a nuclear
+  reaction, photon energy and frequency, energy levels (an energy difference, the number of lines), refraction (a
+  refractive index, a speed in a medium, a critical angle), path difference and gratings, irradiance by the
+  inverse-square law, resistor networks, EMF, lost volts and internal resistance, peak and r.m.s. values and
+  oscilloscope settings, capacitors (charge, energy, capacitance), a mean and its random uncertainty. A long chain
+  counts when its steps are the usual ones (a distance from a redshift in several stages).
+- "Show that" calculations.
+- A relationship given in the question, substituted or rearranged (Paper 1's question on one: most, every year).
+- A graph of a kind the course teaches, read or chosen (a velocity–time graph from an acceleration–time one, EMF and
+  internal resistance from V against I); plotting a graph from data; establishing a proportional or inverse-square
+  relationship from a table; adding a line for a changed condition to a given graph.
+- Naming or identifying: the Doppler effect, time dilation, fusion, a fermion, baryon or meson, the weak force, dark
+  energy, the photovoltaic effect, an element from its atomic number, a standard effect of temperature or of a
+  darkened room.
+- Multiple-choice statements on standard content (stellar objects, the expanding Universe, coherent waves,
+  wave–particle duality, metals, insulators and semiconductors).
+- An explanation candidates practise as a set answer and most give: how cushioning reduces a force (a longer time of
+  contact), why the observed frequency rises in terms of wavefronts.
+
+Difficult (`true`): the kinds of task the reports find only some or a few candidates manage, year after year.
+- An open-ended question: always (answers range from very good to very poor, most limited).
+- Practical work, the weakest area in every report:
+  - describing a method, the course's mandatory experiments included (acceleration down a slope with light gates,
+    verifying the inverse-square law, measuring EMF by opening the switch, the period of a pendulum by timing several
+    swings, a refractive index from a graph of sin i against sin r rather than averaged values of n);
+  - suggesting an improvement or an alteration (stock answers such as "repeat it more times"; accuracy, precision and
+    reliability confused);
+  - uncertainties beyond a mean and its random uncertainty: which percentage uncertainty matters, a percentage made
+    absolute, a systematic uncertainty and how it shows;
+  - drawing a line or curve of best fit (not forced through the origin, not first point to last, a curve where the
+    data curve);
+  - a gradient taken from the line, not from data points, with an axis's ×10ⁿ or millimetres allowed for, and a
+    constant found from it (g, Planck's constant, a spring constant, Young's modulus: some or a few every year);
+  - a graph the course does not use (R against 1/I, a transmission spectrum), or why a source is or is not a point
+    source.
+- A definition or statement that must be exact (every report: "learn the definitions"): coherence, critical angle
+  (often given in terms of total internal reflection), alternating current, an elastic or inelastic collision (total
+  kinetic energy), the conservation of momentum (total momentum, no external forces), work function, the features of
+  the Bohr model, what beta decay was evidence for. Some definitions are well known (EMF, acceleration, irradiance, a
+  fundamental particle) and are not difficult.
+- An explanation in words, above all:
+  - the photoelectric effect: why it is evidence for the particle model; irradiance as photons per second (more
+    photoelectrons, not faster ones); photoelectrons completing a circuit; the supply reversed;
+  - spectra: how emission and absorption spectra are produced (each answered as the other), absorption lines in the
+    Sun's spectrum, why some lines are brighter (more electrons making that transition per second, so more photons),
+    a transition given with its direction, a star's colour and peak wavelength (a hotter star peaks at a shorter
+    wavelength and emits more at every wavelength);
+  - band theory: an LED, a photodiode or a solar cell in terms of bands, conduction in a semiconductor at room
+    temperature, forward and reverse bias, which LEDs light in a circuit;
+  - interference and gratings: the central maximum (the zeroth order, white because the path difference is zero for
+    every wavelength), counting maxima, the effect of changing a grating, refraction kept apart from diffraction;
+  - the expanding Universe beyond redshift (Olbers' paradox, gravity against the expansion, a galaxy's mass from its
+    stars' orbits);
+  - charged particles: a field pattern between plates (from positive to negative), a magnetic field into or out of
+    the page, a cyclotron's alternating voltage, particle accelerators;
+  - mass changed into energy in a nuclear reaction; why irradiance falls with distance from a point source.
+- The effect of a change stated and justified ("State … Justify your answer"): the effect is often right, the
+  justification seldom (from 2022 to 2025 few or some justify it); seeing that something does not change is harder
+  still.
+- A calculation that turns on a trap the reports name:
+  - vectors: velocities that reverse in a collision or a rebound (a mean force, a change in momentum), components
+    added to give a resultant speed, a direction needed as well as a magnitude;
+  - a sign convention through a change of direction, or a height not measured from the launch point (the fall from
+    the top of a flight does not take the time of the rise);
+  - forces on a slope or in a system: the component of the weight (not the weight), friction added to it (not
+    subtracted), friction left out of a tension, the tensions in cables holding a load, a balance's reading in an
+    accelerating lift, a velocity relative to another moving observer;
+  - a squared factor through a change (double the speed, four times the height), or a square dropped at substitution;
+  - a ray's angle taken from the surface instead of the normal, the geometry inside a prism, a ray that reflects
+    inside a block even when its critical angle has just been found;
+  - a circuit where a change alters the current (a terminal p.d. after a resistor is added), opposing sources whose
+    p.d.s subtract, a supply's period from how often a lamp flashes;
+  - a conversion the question asks for (lines per millimetre to per metre, seconds to years, millimetres to metres, a
+    prefix on an axis).
+- A sketch or diagram marked for its precision: a velocity–time or force–time graph through a collision (the
+  directions, the time of the collision, a curved shape), a capacitor's charging or discharging curves with their
+  values, a dip in brightness during a transit, a field pattern, a ray's path through a prism or a block.
+- A question like a familiar one but asking something else, which candidates answer with the familiar answer (an
+  absorption spectrum answered as emission, a photodiode or solar cell as an LED, the force on one body where the
+  other is usual, a photon's energy where the electron's kinetic energy is usual).
+
+A part is difficult when it is one of the difficult kinds or its marks turn on one of the traps; a calculation, a
+reading or a recall of a kind most manage stays not difficult, long or non-routine as it may be. A trap counts only
+where the part turns on it: a projectile's sign convention matters where the candidate must carry it through a change
+of direction or an offset height, not in every projectile part.
+
 ## Relationships (`formulas`) — which relationships a question needs
 Codes are the relationships from the SQA Higher Physics relationships sheet (plus a few skills). Tag every relationship the
 candidate must *use* (not ones merely mentioned). Use the code strings exactly.

@@ -1,15 +1,19 @@
 <!doctype html>
 <meta charset="utf-8">
 <title>Routine review</title>
-<!-- The model's routine / non-routine labels beside each question's original, to say which label each part should
-     have (tools/routine.py; the definition: courses/<course>/taxonomy.md, "Routine or non-routine").
+<!-- The model's labels beside each question's original, to say which each part should have (tools/routine.py; the
+     definitions: courses/<course>/taxonomy.md, "Routine or non-routine" and "Difficult"). Under the routine table, a
+     difficult one: the newest run's label, the course reports' result for the part where there is one
+     (courses/<course>/course_reports.json, tools/reports.py: under half right is difficult) and your label
+     (review.json "difficult": routine.html sets it as it sets "routine").
      Serve:  .venv/bin/python tools/serve.py      then open /tools/devsite/review/routine.html
      A column for each of the newest two runs (courses/<course>/routine_model.json, "runs"), newest first: its label
      for each part, why, and whether it was unsure. Your label for a part goes to courses/<course>/review.json ("routine": "<id>:<part>" ->
      routine | non-routine), and the header counts how often each run's label is the one you gave.
      A part's Routine / Non-routine buttons set its label (clicked again, clear it). Keys (? hides them): j / k next /
      previous question, 1 / 2 take the first / second run's labels for the parts not labelled yet and go on, u clears
-     the question, s paper / scheme, d only questions the runs label differently, / search. -->
+     the question, s paper / scheme, d only questions the runs label differently, / search; 1 also takes the newest
+     run's difficult labels. -->
 <style>
   :root { --ink: #1d1d1f; --muted: #6e6e73; --line: #d2d2d7; --bg: #f5f5f7; --card: #fff; --ok: #1f7a3f; --bad: #b3261e;
           --non: #8a4b00; color-scheme: light; }
@@ -58,11 +62,14 @@
   .match { font-size: 11px; color: var(--muted); }
   .pane { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 10px; overflow-x: auto; }
   .pane img { display: block; max-width: 100%; }
+  h3.sub { margin: 4px 0 -4px; font-size: 13px; color: var(--muted); font-weight: 600; }
+  .lab.hard { color: var(--bad); }
+  .lab.easy { color: var(--muted); }
   .note { color: var(--muted); }
 </style>
 <header>
   <h1>Routine review</h1>
-  <label>Show <select id="show"><option value="">all</option><option value="diff">the runs differ</option><option value="unsure">a run is unsure</option><option value="todo">not labelled yet</option></select></label>
+  <label>Show <select id="show"><option value="">all</option><option value="diff">the runs differ</option><option value="unsure">a run is unsure</option><option value="todo">not labelled yet</option><option value="dreport">difficult: run and report differ</option></select></label>
   <input id="find" type="search" placeholder="question id…">
   <span class="counts" id="counts"></span>
   <div class="keys" id="keys">
@@ -82,13 +89,15 @@
 <script type="module">
 const course = new URLSearchParams(location.search).get("course") || "higher-physics";
 const $ = id => document.getElementById(id);
-let runs = [], items = [], verdicts = {}, shown = [], cur = 0, side = "paper";
+let runs = [], items = [], verdicts = {}, dverdicts = {}, reports = {}, shown = [], cur = 0, side = "paper";
 
 const natural = id => id.replace(/\d+/g, d => d.padStart(4, "0"));
 const printed = l => l === "q" ? "whole question" : l.split(".").map(p => `(${p})`).join("");
 const escape = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const key = (it, l) => `${it.id}:${l}`;
 const label = a => a.routine ? "routine" : "non-routine";
+const dlabel = a => a.difficult ? "difficult" : "not-difficult";
+const reportHard = rs => rs.filter(r => r.band === "some" || r.band === "a few").length * 2 > rs.length;   // (under half, in most)
 
 async function load() {
   const model = await (await fetch(`/courses/${course}/routine_model.json`)).json();
@@ -101,7 +110,10 @@ async function load() {
     parts: e.type === "mcq" || !e.parts.length ? [{ label: "q", marks: e.marks }] : e.parts.filter(p => p.marks).map(p => ({ label: p.label, marks: p.marks })),
   })).sort((a, b) => natural(a.id) < natural(b.id) ? -1 : 1);
   const r = await fetch(`/courses/${course}/review.json`);
-  verdicts = r.ok ? ((await r.json()).routine || {}) : {};
+  const review = r.ok ? await r.json() : {};
+  verdicts = review.routine || {}; dverdicts = review.difficult || {};
+  const cr = await fetch(`/courses/${course}/course_reports.json`);
+  reports = cr.ok ? await cr.json() : {};
   filter(location.hash.slice(1)); show();
 }
 
@@ -109,10 +121,12 @@ const answer = (run, it, l) => run.answers[key(it, l)];
 const differs = it => runs.length > 1 && it.parts.some(p => { const a = runs.map(r => answer(r, it, p.label)); return a.every(Boolean) && a.some(x => x.routine !== a[0].routine); });
 const unsure = it => it.parts.some(p => runs.some(r => answer(r, it, p.label)?.sure === false));
 const judged = it => it.parts.filter(p => verdicts[key(it, p.label)]).length;
+const dreport = it => it.parts.some(p => { const a = runs[0] && answer(runs[0], it, p.label), rs = reports[key(it, p.label)];
+  return a && "difficult" in a && rs && reportHard(rs) !== a.difficult; });
 
 function filter(id) {
   const show = $("show").value, q = $("find").value.trim().toLowerCase();
-  shown = items.filter(it => (!q || it.id.includes(q)) && (!show || (show === "diff" ? differs(it) : show === "unsure" ? unsure(it) : judged(it) < it.parts.length)));
+  shown = items.filter(it => (!q || it.id.includes(q)) && (!show || (show === "diff" ? differs(it) : show === "unsure" ? unsure(it) : show === "dreport" ? dreport(it) : judged(it) < it.parts.length)));
   cur = Math.max(0, shown.findIndex(it => it.id === id));
   list();
 }
@@ -133,8 +147,14 @@ function list() {
   const parts = items.flatMap(it => it.parts.map(p => key(it, p.label)));
   const done = parts.filter(k => verdicts[k]);
   const right = runs.map(r => done.filter(k => r.answers[k] && label(r.answers[k]) === verdicts[k].status).length);
+  const covered = parts.filter(k => reports[k] && runs[0]?.answers[k] && "difficult" in runs[0].answers[k]);
+  const dagree = covered.filter(k => reportHard(reports[k]) === runs[0].answers[k].difficult).length;
+  const ddone = parts.filter(k => dverdicts[k] && runs[0]?.answers[k] && "difficult" in runs[0].answers[k]);
+  const dright = ddone.filter(k => dlabel(runs[0].answers[k]) === dverdicts[k].status).length;
   $("counts").innerHTML = `<b>${shown.length}</b> questions shown · ${done.length}/${parts.length} parts labelled` +
-    runs.map((r, i) => ` · ${escape(r.name)}: <b>${right[i]}</b>/${done.length} as you`).join("");
+    runs.map((r, i) => ` · ${escape(r.name)}: <b>${right[i]}</b>/${done.length} as you`).join("") +
+    (covered.length ? ` · difficult: <b>${dagree}</b>/${covered.length} as the reports` : "") +
+    (ddone.length ? `, <b>${dright}</b>/${ddone.length} as you` : "");
 }
 
 async function show() {
@@ -152,11 +172,25 @@ async function show() {
         <td class="call"><button class="t r" data-l="${p.label}" data-s="routine" aria-pressed="${v === "routine"}">Routine</button>
           <button class="t n" data-l="${p.label}" data-s="non-routine" aria-pressed="${v === "non-routine"}">Non-routine</button></td></tr>`;
     }).join("")}</tbody></table>
+    ${runs[0] && it.parts.some(p => "difficult" in (answer(runs[0], it, p.label) || {})) ? `<h3 class="sub">Difficult</h3>
+    <table><thead><tr><th>Part</th><th>Marks</th><th>${escape(runs[0].name)}</th><th>Course report</th><th>Your label</th></tr></thead><tbody>
+    ${it.parts.map(p => {
+      const a = answer(runs[0], it, p.label) || {}, rs = reports[key(it, p.label)], v = dverdicts[key(it, p.label)]?.status;
+      const dis = rs && "difficult" in a && reportHard(rs) !== a.difficult;
+      const said = rs ? rs.map(r => `${r.year}: ${r.band}`).join(", ") + (reportHard(rs) ? " (under half)" : "") : `<span class="note">–</span>`;
+      return `<tr class="${dis ? "disagree" : ""}"><td class="part">${printed(p.label)}</td><td>${p.marks}</td>
+        <td>${"difficult" in a ? `<span class="lab ${a.difficult ? "hard" : "easy"}">${a.difficult ? "Difficult" : "Not difficult"}</span>${a.difficult_sure ? "" : ` <span class="unsure">unsure</span>`}<div class="why">${escape(a.difficult_why)}</div>` : `<span class="note">–</span>`}</td>
+        <td>${said}</td>
+        <td class="call"><button class="t n" data-d="${p.label}" data-s="difficult" aria-pressed="${v === "difficult"}">Difficult</button>
+          <button class="t r" data-d="${p.label}" data-s="not-difficult" aria-pressed="${v === "not-difficult"}">Not difficult</button></td></tr>`;
+    }).join("")}</tbody></table>` : ""}
     <div class="pane" id="o"><p class="note">loading…</p></div>`;
   $("bp").onclick = () => { side = "paper"; show(); };
   $("bm").onclick = () => { side = "ms"; show(); };
-  for (const b of main.querySelectorAll("button[data-s]"))
+  for (const b of main.querySelectorAll("button[data-l]"))
     b.onclick = () => setVerdict(it, b.dataset.l, verdicts[key(it, b.dataset.l)]?.status === b.dataset.s ? "" : b.dataset.s).then(show);
+  for (const b of main.querySelectorAll("button[data-d]"))
+    b.onclick = () => setVerdict(it, b.dataset.d, dverdicts[key(it, b.dataset.d)]?.status === b.dataset.s ? "" : b.dataset.s, "difficult").then(show);
   const want = it.id, wantSide = side;
   const res = await fetch(`/api/original/${course}/${it.id}/${side}`);
   if (shown[cur]?.id !== want || side !== wantSide) return;
@@ -170,12 +204,12 @@ async function show() {
   } else o.innerHTML = `<p class="note">Not found.</p>`;
 }
 
-async function setVerdict(it, l, status) {
-  const k = key(it, l);
+async function setVerdict(it, l, status, kind = "routine") {
+  const k = key(it, l), store = kind === "difficult" ? dverdicts : verdicts;
   const res = await fetch(`/api/review/${course}`, { method: "POST", headers: { "content-type": "application/json" },
-    body: JSON.stringify({ kind: "routine", key: k, status, note: "" }) });
-  if (!res.ok) { alert("Not saved: is tools/serve.py running (with the routine verdicts)?"); return; }
-  if (status) verdicts[k] = { status }; else delete verdicts[k];
+    body: JSON.stringify({ kind, key: k, status, note: "" }) });
+  if (!res.ok) { alert("Not saved: is tools/serve.py running (with the routine and difficult verdicts)?"); return; }
+  if (status) store[k] = { status }; else delete store[k];
   list();
 }
 
@@ -185,6 +219,7 @@ async function take(i) {                                   // a run's labels for
   for (const p of it.parts) {
     const a = answer(run, it, p.label);
     if (a && !verdicts[key(it, p.label)]) await setVerdict(it, p.label, label(a));
+    if (i === 0 && a && "difficult" in a && !dverdicts[key(it, p.label)]) await setVerdict(it, p.label, dlabel(a), "difficult");
   }
   move(1);
 }
@@ -200,7 +235,7 @@ document.addEventListener("keydown", e => {
   if (e.key === "j" || e.key === "ArrowDown") { move(1); e.preventDefault(); }
   else if (e.key === "k" || e.key === "ArrowUp") { move(-1); e.preventDefault(); }
   else if (e.key === "1" || e.key === "2") take(Number(e.key) - 1);
-  else if (e.key === "u") { const it = shown[cur]; Promise.all(it.parts.map(p => setVerdict(it, p.label, ""))).then(show); }
+  else if (e.key === "u") { const it = shown[cur]; Promise.all(it.parts.flatMap(p => [setVerdict(it, p.label, ""), setVerdict(it, p.label, "", "difficult")])).then(show); }
   else if (e.key === "s" && shown[cur]?.type !== "mcq") { side = side === "paper" ? "ms" : "paper"; show(); }
   else if (e.key === "d") { $("show").value = $("show").value === "diff" ? "" : "diff"; filter(shown[cur]?.id); show(); }
   else if (e.key === "/") { $("find").focus(); e.preventDefault(); }
