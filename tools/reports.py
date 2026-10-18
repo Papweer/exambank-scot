@@ -63,19 +63,22 @@ def read_band(comment):
 
 def marked(index, qid, label):
     """the marked parts a reference covers (a part with parts of its own: all of them; a part the paper does not have,
-    "5(a)(i)" where (a) has none: its nearest marked ancestor)"""
+    "5(a)(i)" where (a) has none: its nearest marked ancestor; one whose letter the question has not, a report's slip
+    such as N5 2023's "7(c)": none, so it is listed as not in the bank)"""
     e = index.get(qid)
     if not e:
         return []
     if e["type"] == "mcq" or not e["parts"]:
         return ["q"]
     labels = [p["label"] for p in e["parts"] if p["marks"]]
+    if not label:
+        return labels
     while label:
         covered = [l for l in labels if l == label or l.startswith(label + ".")]
         if covered:
             return covered
         label = label.rpartition(".")[0]
-    return labels
+    return []
 
 
 LISTED = re.compile(r"Questions ((?:\d+,\s*)*\d+ and \d+) were answered (?:particularly |very )?well \(with most candidates")
