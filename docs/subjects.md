@@ -353,6 +353,13 @@ subject" name the needs by their words in italics.
   published papers already leave some out: Media's posters (2024–26), Photography (2025), Art and Design (Higher
   2023). Geography's OS maps say "For educational use only": reproducing them needs Ordnance Survey's permission.
   Higher Physics has third parties' photographs too (`docs/site.md`, "Hosting").
+- In practice: the sites that mirror the papers (scotpapers.com, jabchem.org.uk, mrmackenzie.co.uk, maths.scot)
+  publish them whole, third parties' photographs and sources included, with no action against them that is known.
+  scotpapers.com prints Qualifications Scotland's wording and "for educational use only, and not for commercial gain";
+  maths.scot says "used by kind permission". The one thing taken down was scotpapers.com's Music audio ("due to
+  copyright"): commercial recordings. The likely worst case is an owner asking for an item to come down. Unlike those
+  sites, this one converts the questions and lets users edit and rearrange them, which the self-certification should
+  name.
 
 ### 14. Where the papers are — *sources*
 
@@ -495,8 +502,9 @@ Each new page or panel (sources beside a question, choosing one's options) goes 
 1. **The next subject.** The sciences and mathematics need least; the social subjects come next.
 2. **Permission.** When to send Qualifications Scotland's self-certification (free under £1,000 a year; needed
    before the site is public, 13) and print its wording, and what to do with third parties' material (sources, maps,
-   photographs, artworks): ask the owners, leave it out, or keep the site off the public web. It decides Geography,
-   Art and Design, Photography and Media most.
+   photographs, artworks): ask the owners, leave it out, or keep it as the papers publish it, as the other past-paper
+   sites do. Recommended: keep it as they do, with the wording, a contact address and a quick way to hide a
+   question's picture, or the question, if an owner asks.
 3. **Older papers**: whether new subjects take the pre-2014 papers (Standard Grade, Intermediate, old Higher: other
    courses in other formats, mostly scans before 2007), as Higher Physics took the old and Revised Higher.
 4. **Answers on screen**: extended answers typed on the site (kept in the browser), or on paper only.
