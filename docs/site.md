@@ -92,11 +92,13 @@ site into a temporary folder for the path Pages serves it at (`/<repository>/`, 
 branch's only commit. `REMOTE` is a remote of this repository or the URL of a public repository kept only for the
 site (Pages on the free plan serves public repositories only). Once, on GitHub: Settings > Pages > Deploy from a
 branch, that branch, / (root). The build has a `.nojekyll`, `404.html` (Pages serves it at every address without a
-file: the app's addresses) and hashed fetches (Pages caches for ten minutes). Before the site goes public:
-Qualifications Scotland's licence to reproduce its papers digitally (free while the revenue is under £1,000 a year, by
-self-certification; its acknowledgement on every reproduction), and the third parties' material in some questions,
-such as photographs, licensed to the exam body only (`docs/subjects.md`, "Permission"). GitHub Pages serves at most
-1 GB a site, which audio and colour maps would outgrow (`docs/subjects.md`, "Audio").
+file: the app's addresses) and hashed fetches (Pages caches for ten minutes). Before the site goes public
+(`docs/subjects.md`, "Permission"): the maintainer sends Qualifications Scotland's self-certification (a free licence
+while the revenue is under £1,000 a year); the site prints its wording in place of the notice ("This content is an
+original creation of Qualifications Scotland…") on every page showing questions, the printed papers' covers and last
+pages and the marking instructions; it gives a contact address and a quick way to hide a question's picture, or the
+question, if an owner asks. GitHub Pages serves at most 1 GB a site, and Higher Physics' data is about 40 MB
+(`docs/subjects.md`, "Decisions to make").
 
 ## Not built yet
 

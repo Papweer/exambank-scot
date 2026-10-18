@@ -65,7 +65,7 @@ only a small part left.
     Economics', Psychology's, Sociology's and Classical Studies' longer parts, Art and Design's answers.
   - Courses left with more than a third: Higher History (Paper 2, 36 of 80), AH History (its source questions, 40 of
     90), Higher Philosophy (Paper 2, 50 of 110), AH Classical Studies (its extract questions, 50 of 100), and more in
-    the rest.
+    the rest. They stay while N5 History does (the maintainer, 2026-10-18).
 - **What it takes off the list below**: audio; music notation; scripts beyond sqa-font's Latin, and accented typing;
   every passage beside its questions, with its line numbers and line references; set texts and genres; marking by
   bands and essays typed on screen; most of the answers the site could check (the listening and ESOL keys); the
@@ -325,7 +325,7 @@ subject" name the needs by their words in italics.
   Electronics). Chinese Languages is three courses (Cantonese, Mandarin Simplified, Mandarin Traditional), not
   Cantonese and Mandarin.
 - The 52 courses the site leaves out and those without an exam have nothing to practise: the picker says so, or
-  leaves them out (Decisions, 6). The three practical N5 courses' old papers (to 2025) could still be kept.
+  leaves them out (Decisions, 9). The three practical N5 courses' old papers (to 2025) could still be kept.
 - Gaelic-medium papers (Mathematics, Applications of Mathematics, Geography, History, Modern Studies; N5 RMPS from
   2027) translate the English ones: near-identical, so left out (the site keeps no variants).
 - The starred courses start as every course with questions (`app.js`): with dozens, a long list. A course's `subject`
@@ -360,6 +360,16 @@ subject" name the needs by their words in italics.
   copyright"): commercial recordings. The likely worst case is an owner asking for an item to come down. Unlike those
   sites, this one converts the questions and lets users edit and rearrange them, which the self-certification should
   name.
+- **Decided** (the maintainer, 2026-10-18): do as those sites do. The maintainer sends the self-certification before
+  the site is published. Third parties' material stays as the papers publish it. The site prints Qualifications
+  Scotland's wording in place of its notice wherever its questions appear: on every page that shows questions, at
+  the foot of each printed paper's cover and above its last page's number, and on the marking instructions' cover:
+
+  > This content is an original creation of Qualifications Scotland. Qualifications Scotland does not promote or
+  > endorse the use of any content associated with its reproduction. Copyright © Qualifications Scotland.
+
+  It gives a contact address, and the maintainer can hide a question's picture, or the question, quickly if an owner
+  asks.
 
 ### 14. Where the papers are — *sources*
 
@@ -485,10 +495,11 @@ Judged by what each step opens up (a recommendation; the next subject is the mai
    - subject families: their kinds, command words, the site's names and booklets, passed to the site; relationships
      optional (11);
    - the course picker's list put right (12), and Higher Physics' exam facts for 2027 (10).
-2. **The sciences and mathematics**, the least that is new: N5 Physics nearly as it is, AH Physics; Chemistry (mhchem
-   and its keys, the data booklet by edition, structures as drawings); Biology and Human Biology (either/or parts, the
-   first choices); Mathematics and Applications of Mathematics (two papers without multiple choice, bullet schemes in
-   their own columns, answer booklets, AH notation); AH Statistics (its tables); Environmental Science.
+2. **The sciences and mathematics**, next (the maintainer, 2026-10-18), the least that is new: N5 Physics nearly as
+   it is, AH Physics; Chemistry (mhchem and its keys, the data booklet by edition, structures as drawings); Biology
+   and Human Biology (either/or parts, the first choices); Mathematics and Applications of Mathematics (two papers
+   without multiple choice, bullet schemes in their own columns, answer booklets, AH notation); AH Statistics (its
+   tables); Environmental Science.
 3. **The social subjects and business**: sources beside their questions, the learner's options, answer booklets,
    marking principles; History and Geography have the most candidates.
 4. **Pictures and drawings**: Geography's maps, Art and Design, Photography, Graphic Communication, Design and
@@ -499,18 +510,38 @@ Each new page or panel (sources beside a question, choosing one's options) goes 
 
 ## Decisions to make
 
-1. **The next subject.** The sciences and mathematics need least; the social subjects come next.
-2. **Permission.** When to send Qualifications Scotland's self-certification (free under £1,000 a year; needed
-   before the site is public, 13) and print its wording, and what to do with third parties' material (sources, maps,
-   photographs, artworks): ask the owners, leave it out, or keep it as the papers publish it, as the other past-paper
-   sites do. Recommended: keep it as they do, with the wording, a contact address and a quick way to hide a
-   question's picture, or the question, if an owner asks.
-3. **Older papers**: whether new subjects take the pre-2014 papers (Standard Grade, Intermediate, old Higher: other
-   courses in other formats, mostly scans before 2007), as Higher Physics took the old and Revised Higher.
-4. **Answers on screen**: extended answers typed on the site (kept in the browser), or on paper only.
+For the sciences and mathematics, next (each with a recommendation):
+
+1. **The order.** N5 Physics first: it fits the site nearly as it is, so it proves the groundwork (papers and
+   sections as data, the classification files' facts, the course picker). Then Chemistry, Biology and Human Biology
+   (N5, Higher), then Mathematics (a family of its own: two papers, no multiple choice, bullet schemes), then the AH
+   courses, Applications of Mathematics, Statistics, Mechanics and Environmental Science.
+2. **How far back.** CfE papers only (N5 from 2014, Higher from 2015, AH from 2016), or the older Higher and AH too, as
+   Higher Physics took them (old and Revised Higher, old AH, from 2007, where the PDFs have text; jabchem.org.uk has
+   them for Chemistry, Biology, Human Biology, Mathematics and Physics); and 2020's unused and 2021's resource papers.
+   Intermediate 2 and Standard Grade are other courses. Recommended: as Higher Physics, with 2020 and 2021, without
+   Intermediate or Standard Grade.
+3. **The 2027 format as the target**: built papers and Practice's "A full exam" follow the 2027 papers (Section 1
+   twenty multiple-choice questions), and Higher Physics' exam facts move to 20 + 110. Recommended: yes.
+4. **Chemistry's data booklet editions** (values changed in June 2021): the paper's own edition beside a question and
+   the current one in a built paper (as an exam would print it), or the current one everywhere. Recommended: the
+   first.
 5. **Notation**: chemical structures and diagrams as drawings from the papers, or as data drawn by a typesetter (the
-   way maths is LaTeX drawn by MathJax).
-6. **Courses with nothing on the site** (left out, or no exam): listed in the course picker as such, or not listed.
-7. **The rule's judgement calls** ("What the site leaves out"): short sources with their question, scenarios,
-   Geography's map and the pictures are kept. Higher and AH History, Higher Philosophy and AH Classical Studies (under
-   half of the exam left) stay while N5 History does (the maintainer, 2026-10-18).
+   way maths is LaTeX drawn by MathJax). Recommended: drawings as printed; chemical equations as LaTeX with mhchem.
+6. **Labels**: Mathematics a family of its own (its kinds and command words drafted for the maintainer to approve);
+   the formulas filter (Physics' "Relationships") for Chemistry's data booklet relationships and Mathematics' formulae
+   list too, none for Biology. Recommended: both.
+7. **Paid runs**: each course's classification (Higher Physics' whole bank cost $5.62, under a cent a question; a
+   test run about $1) and the maths fallback, asked for one by one with an estimate as now, or within a budget a
+   course.
+8. **Review**: each course's paper sides, schemes and labels looked through on the review page before it is
+   published, as for Higher Physics (a side the comparison clears whole needs no look). Recommended: yes, without
+   holding up the next course.
+9. **Courses with nothing on the site** (left out, or no exam): listed in the course picker as such, or hidden.
+   Recommended: hidden; courses still to come shown as now.
+10. **Hosting size**, before the site is public: Higher Physics' built data is about 40 MB and its export in the
+    repository 69 MB. GitHub Pages serves 1 GB, so the 19 science and mathematics courses would come close and all
+    75 would not fit. Slimmer data, another host, or both. Recommended: decide by the third or fourth course, after
+    seeing what makes up the 40 MB.
+
+Later: answers typed on screen (not needed for the sciences and mathematics, whose answers stay on paper).
