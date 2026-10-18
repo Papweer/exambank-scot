@@ -10,6 +10,10 @@ COURSE=higher-chemistry .venv/bin/python tools/words.py
 What serves every course lives in `shared/` (the classification's fields and the families' kinds, the MathJax tuning,
 sqa-font's extra sources, the 2025 National 5 booklets the generated papers copy).
 
+Only papers whose questions can be practised one at a time come in: listening papers, papers that work through one
+long unseen text (English's RUAE), whole-passage translations and papers done on a computer stay out (`docs/subjects.md`,
+"What the site leaves out", with each subject's papers).
+
 ## 1. The papers
 
 Put the question papers and marking instructions in `courses/<course>/papers/<folder>/<year>_paper.pdf` and
