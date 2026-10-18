@@ -11,15 +11,15 @@ stands. Adding a course step by step: `docs/adding_a_course.md`.
 - In 2025–26, 46 National 5, 49 Higher and 32 Advanced Higher courses have an exam (Chinese Languages counted as its
   three courses). Without one: N5 Physical Education, Practical Cake Craft, Practical Metalworking and Practical
   Woodworking (no exam from 2025–26), AH Art and Design (both), Drama, Music Technology and Physical Education.
-- The site leaves out what can only be practised whole: listening papers, questions built on a passage, essays done
-  only whole, whole-passage translations and papers done on a computer. 44 of the 127 courses go: English, Latin,
-  every modern language, ESOL, Gàidhlig, Music, Music Technology and N5 Administration and IT. Whether the other
-  subjects' essays go too is open (Decisions, 1).
+- The site leaves out what can only be practised whole: listening papers, questions answered from a passage, essays,
+  whole-passage translations and papers done on a computer; and a course left with a third of its exam or less.
+  52 of the 127 courses go, 75 stay: the sciences, mathematics, business, computing, the technologies, most of the
+  social subjects and a few of the arts.
 - The site fits one kind of paper: numbered questions with lettered parts, each part marked point by point, multiple
   choice first, a sheet or two for the whole course. The sciences and mathematics need little beyond it.
 - The other courses need some of: sources, maps and scenarios shown beside their question; choices (one part of
-  several, either/or, topic options); extended answers, and essays if they stay, marked against criteria; colour
-  pictures; notation the site cannot set (chemical structures, code, financial statements).
+  several, either/or, topic options); extended answers marked point by point; colour pictures; notation the site
+  cannot set (chemical structures, code, financial statements).
 - What comes first, whatever the next subject (below, "Order of work"): a course's papers and sections as data, the
   question finder keeping what lies outside questions, the classification files' facts written by a tool, a subject
   family's own kinds, command words and booklets, and the licence to publish.
@@ -28,34 +28,48 @@ stands. Adding a course step by step: `docs/adding_a_course.md`.
 
 The maintainer's rule (2026-10-18): what can only be practised whole, because it cannot be split into questions, is
 not on the site. RUAE and the listening papers were its first examples; then the Scottish text ("based off a passage
-similar to RUAE") and the critical essay ("a thing you can only do fully").
+similar to RUAE") and the critical essay ("a thing you can only do fully"); then every essay, and every course with
+only a small part left.
 
 - **Left out**:
   - Every listening paper: one recording runs each.
   - Questions answered from a passage read before them (a page or more, or a stimulus the questions all build on):
-    English's RUAE, Scottish text and AH Textual Analysis;
-    the languages' reading papers; Latin's Literary Appreciation (passages of its prescribed texts); Business
-    Management's case study and its questions (N5's and Higher's Section 1, AH's Case Study booklet); Environmental
-    Science's case study (N5's Section 2, Higher's Paper 1); AH Economics' Section 1 (a line-numbered passage); AH
-    Biology's question on its supplementary sheet; N5 Drama's Section 2 (one stimulus, then all its questions).
-  - Essays done only whole: English's critical essay and AH Literary Study; the languages' writing tasks.
+    English's RUAE, Scottish text and AH Textual Analysis; the languages' reading papers; Latin's Literary
+    Appreciation (passages of its prescribed texts); Business Management's case study and its questions (N5's and
+    Higher's Section 1, AH's Case Study booklet); Environmental Science's case study (N5's Section 2, Higher's Paper
+    1); AH Economics' Section 1 (a line-numbered passage); AH Biology's question on its supplementary sheet; N5
+    Drama's Section 2 (one stimulus, then all its questions).
+  - Essays: one question answered as a single essay and marked as a whole, against a grid or bands. English's critical
+    essay and AH Literary Study; the languages' writing tasks; Higher History's Paper 1 and AH's essays; Higher Modern
+    Studies' Paper 1 and AH's essays; Politics' Paper 1 and Paper 2's 20-mark question on its sources; Higher
+    Philosophy's Paper 1; Higher RMPS's 20-mark questions and AH's essays; Higher Sociology's essay; Higher Classical
+    Studies' essay and AH's essays; all of Higher Media and Higher Drama.
   - Whole-passage translations: Latin's Translating and the languages'.
   - Papers done on a computer: N5 Administration and IT (tasks on given files) and Higher Applications of Mathematics'
     spreadsheet and R questions (the rest of its paper stays).
-- **Courses that go whole** (44 of 127; 83 stay): English (3); Latin (3); French, German, Spanish, Italian, the three
+  - A course left with a third of its exam or less: Higher Modern Studies (Paper 2, 28 of 80 marks), AH Modern
+    Studies (30 of 90), Higher RMPS (two 10-mark questions, 20 of 80), AH RMPS (its source questions, 30 of 90), N5
+    Drama (Section 1, 20 of 60, on the candidate's own performance), Politics (one 8-mark question).
+- **Courses that go whole** (52 of 127; 75 stay): English (3); Latin (3); French, German, Spanish, Italian, the three
   Chinese Languages and Gaelic (Learners) at N5, Higher and AH, and Urdu at N5 and Higher (26); ESOL (2); Gàidhlig
-  (3); Music (N5, Higher, AH, and AH Music: Portfolio); Music Technology (N5, Higher); N5 Administration and IT.
-- **Kept, as the rule was judged** (say if any should go): a short source with its question, even when several are
-  printed together (History's, Modern Studies', Politics', Classical Studies' sources and AH extracts, Economics'
-  charts, tables and short articles, Higher Administration and IT's messages and forms); a scenario or data inside a
-  question (Sociology, Care, PE); a map that many separate questions use (Geography's OS extract); a picture with its
-  question (Media's N5 poster, Photography, Art and Design). N5 Business Management's case study, about a page, went
-  with the longer ones.
+  (3); Music (N5, Higher, AH, and AH Music: Portfolio); Music Technology (N5, Higher); N5 Administration and IT;
+  Politics; Higher Media; Drama (N5, Higher); Modern Studies and RMPS at Higher and AH.
+- **Kept, as the rule was judged** (say if any should go):
+  - A short source with its question, even when several are printed together (History's, Modern Studies', Classical
+    Studies' sources and AH extracts, Economics' charts, tables and short articles, Higher Administration and IT's
+    messages and forms); a scenario or data inside a question (Sociology, Care, PE); a map that many separate
+    questions use (Geography's OS extract); a picture with its question (Media's N5 poster, Photography, Art and
+    Design). N5 Business Management's case study, about a page, went with the longer ones.
+  - Extended answers marked point by point, not as a whole: History N5's 9-mark short essays, Modern Studies N5's
+    8-mark answers, Biology's extended responses, Health and Food Technology's 10-mark items, Business Management's,
+    Economics', Psychology's, Sociology's and Classical Studies' longer parts, Art and Design's answers.
+  - Courses left with more than a third: Higher History (Paper 2, 36 of 80), AH History (its source questions, 40 of
+    90), Higher Philosophy (Paper 2, 50 of 110), AH Classical Studies (its extract questions, 50 of 100), and more in
+    the rest.
 - **What it takes off the list below**: audio; music notation; scripts beyond sqa-font's Latin, and accented typing;
-  every passage beside its questions, with its line numbers and line references (Scottish texts, RUAE's two booklets,
-  Latin's prescribed texts); English's set texts and genres; most of the answers the site could check (the listening
-  and ESOL keys); reading's and translation's marking (pegged marks, sense units); the permission for the passages,
-  poems and recordings.
+  every passage beside its questions, with its line numbers and line references; set texts and genres; marking by
+  bands and essays typed on screen; most of the answers the site could check (the listening and ESOL keys); the
+  permission for the passages, poems and recordings.
 
 ## What the site has to handle
 
@@ -64,11 +78,10 @@ subject" name the needs by their words in italics.
 
 ### 1. Papers and sections — *papers*
 
-- **Who**: every course. Mathematics has Paper 1 without a calculator and Paper 2 with one. Higher History has Paper
-  1 (British, European and World) and Paper 2 (Scottish), Modern Studies, Politics and Philosophy two papers of
-  different kinds. Computing Science has Section 1 and then a choice of Database or Web. From the 2027 exams the
-  Higher sciences are one paper of two sections (Section 1 twenty multiple-choice questions), as the N5 sciences
-  already are; AH Physics has no multiple choice.
+- **Who**: every course. Mathematics has Paper 1 without a calculator and Paper 2 with one. Computing Science has
+  Section 1 and then a choice of Database or Web. Some courses keep only one of their papers (Higher History's Paper
+  2, Higher Philosophy's Paper 2). From the 2027 exams the Higher sciences are one paper of two sections (Section 1
+  twenty multiple-choice questions), as the N5 sciences already are; AH Physics has no multiple choice.
 - **Now**: a series has `parts` and `mcq`, and `parts: 2` means four things at once: Paper 1 is multiple choice,
   numbering restarts, the paper is in the current layout and there are two papers (`tools/common.py` `is_mcq`,
   `newest_paper`; `tools/check.py`). A course with two written papers is mistyped, and one without a two-part series
@@ -82,27 +95,26 @@ subject" name the needs by their words in italics.
     leaves out, and the booklets it comes in (question paper, question and answer booklet, answer booklet, insert).
     Every tool reads these in place of `parts` and `mcq`.
   - The site goes by paper or section where a course's are different tasks (Practice and Browse choose one, the
-    builder builds a paper of one kind, the timer takes the section's pace).
+    builder builds a paper of one kind, the timer takes the section's pace); a paper of a course whose other paper is
+    left out is built as that paper alone.
   - Share codes for a third paper or section (or the long `~id` form).
 
 ### 2. Sources beside their question — *material*
 
 - **Who**:
   - History's sources: text with a line saying where it is from (N5: each boxed above its question; Higher Paper 2 and
-    AH: four printed together before the questions, each question using one or two). Modern Studies': three to a
-    question at N5 (a fact file, graphs or tables, named views; options in boxes), two to four at Higher, website and
-    newspaper screenshots for reliability. Politics' Paper 2: up to seven sources (tables, charts, election data) for
-    one question. Classical Studies': translated ancient texts, modern writers, pictures of sites and artefacts
-    paired with texts; AH's extracts, one to a question.
+    AH: four printed together before the questions, each question using one or two). Modern Studies' (N5): three to a
+    question (a fact file, graphs or tables, named views; options in boxes). Classical Studies': translated ancient
+    texts, modern writers, pictures of sites and artefacts paired with texts; AH's extracts, one to a question.
   - Geography's OS map extract, a colour insert with its key used by many questions (N5 1:50 000, usually two maps;
     Higher and AH 1:25 000; AH also a tracing overlay and data items), and its photographs, graphs, synoptic charts
     and sketches keyed to the map.
-  - Sociology's research scenario, Care's case studies, AH RMPS's quotations, PE's Section 3 scenario with its graph or
-    table, Higher Administration and IT's messages and forms, Media's posters, Graphic Communication's and
-    Photography's colour supplementary sheets.
-  - How the papers print it: Politics' and N5 Modern Studies' sources on an "[OPEN OUT]" spread; Graphic
-    Communication's questions say "shown opposite"; Geography's map and the supplementary sheets as inserts of their
-    own; the rest before their question.
+  - Economics' charts, tables and short articles; Sociology's research scenario; Care's case studies; PE's Section 3
+    scenario with its graph or table; Higher Administration and IT's messages and forms; Media's N5 poster; Graphic
+    Communication's and Photography's colour supplementary sheets.
+  - How the papers print it: N5 Modern Studies' sources on an "[OPEN OUT]" spread; Graphic Communication's questions
+    say "shown opposite"; Geography's map and the supplementary sheets as inserts of their own; the rest before their
+    question.
 - **Now**: a question is everything from its number to the next number (`tools/questions.py`), so text before Question
   1 is lost and text between questions (a part's heading, the next sources, "Attempt EITHER") sticks to the question
   before it. A question holds only its own pieces and scheme; all that is shared is the course's sheets, page images
@@ -124,18 +136,15 @@ subject" name the needs by their words in italics.
 - **Who**:
   - Biology and Human Biology: Higher's two extended responses, each "Attempt either A or B"; AH's "Discuss" pair.
     Environmental Science: one either/or extended response.
-  - Computing Science: Database or Web. AH Economics: Section 3, one of four. Higher Media: question 1 or 2.
-  - RMPS: one part in each section (six world religions, five moral issues, four religious and philosophical
-    questions), so an N5 candidate answers about 12 of 50 questions, numbered through all the parts. Psychology: one
-    topic of two in each N5 section, one of six at Higher. Politics: each Paper 1 section's essay, (a) or (b). Art and
-    Design: one or two image questions of five in each section. Higher Drama: two essays, of six and of two. The
-    2022–23 "modified" papers added choices to several courses (Health and Food Technology, AH Design and
-    Manufacture, Art and Design's "either section").
-  - History: one part in each section (N5 three of 20 parts, Higher three of 19, AH one of ten fields), so the 2025 N5
-    paper numbers 95 questions and a candidate answers about 15; Higher's essay one of three in the part. Modern
-    Studies: one part of two in each N5 section, its 8-mark question (a) or (b); Higher one essay of three or two in
-    each section; AH one section of three. Geography: N5 question 1 or 2 (landscapes), two global issues of six;
-    Higher two of four. Classical Studies: Higher one essay of two, five questions of seven; AH one section of four.
+  - Computing Science: Database or Web. AH Economics: Section 3, one of four.
+  - History: one part in each section (N5 three of 20 parts; Higher's Paper 2 one of five Scottish parts; AH one of
+    ten fields), so the 2025 N5 paper numbers 95 questions and a candidate answers about 15. N5 Modern Studies: one
+    part of two in each section, its 8-mark question (a) or (b). N5 RMPS: one part in each section (six world
+    religions, five moral issues), about 12 of 50 questions. Psychology: one topic of two in each N5 section, one of
+    six at Higher. Geography: N5 question 1 or 2 (landscapes), two global issues of six; Higher two of four. Classical
+    Studies: Higher five questions of seven; AH one section of four. Art and Design: one or two image questions of
+    five in each section. The 2022–23 "modified" papers added choices to several courses (Health and Food
+    Technology, AH Design and Manufacture, Art and Design's "either section").
   - Answers about the candidate's own choices, with no question to choose: Media's studied content, Dance's styles and
     works, PE's development plan, Philosophy's "other" moral theory.
 - **Now**: none. Every question is to be attempted (the booklets print "Attempt ALL questions"), a question's parts'
@@ -149,22 +158,18 @@ subject" name the needs by their words in italics.
   - The builder prints the rubric and totals a paper's marks by its rules; Practice's paper mode asks for one choice in
     each group.
 
-### 4. Extended answers and essays — *writing*
+### 4. Extended answers — *writing*
 
-- **Who**: extended answers marked point by point: History's 9-mark short essays (N5), Modern Studies' 8-mark
-  answers, Business Management's and Economics' longer parts, Biology's extended responses, Health and Food
-  Technology's 10-mark items, Art and Design's 8- and 10-mark answers. Essays done only whole, if they stay
-  (Decisions, 1): Higher and AH History, Modern Studies, Politics, Philosophy, RMPS, Sociology, Classical Studies,
-  Higher Media and Drama.
+- **Who**: answers of a paragraph or more, marked point by point: History's 9-mark short essays (N5), Modern Studies'
+  8-mark answers (N5), Business Management's and Economics' longer parts, Biology's extended responses, Health and
+  Food Technology's 10-mark items, Psychology's 10-mark parts, Classical Studies' 12-mark questions, Art and Design's
+  8- and 10-mark answers.
 - **Now**: answers are written on paper and Practice shows the scheme to mark them by. The builder gives a part the
   space it had in the exam, which is none where answers go in a separate answer booklet (most social subjects, Higher
   and AH Mathematics, Higher and AH Design and Manufacture, Health and Food Technology). Those answer booklets are
   mostly not published.
-- **To build**:
-  - The builder: the answer booklet as a booklet of its own (lined pages, the question's number in the margin) where
-    the exam has one, and no answer space in the question paper then.
-  - Practice, if essays stay: the answer typed on screen (kept in the browser; the section's time), then marked
-    against the criteria (5).
+- **To build**: the builder's answer booklet as a booklet of its own (lined pages, the question's number in the
+  margin) where the exam has one, and no answer space in the question paper then.
 
 ### 5. Marking by criteria — *criteria*
 
@@ -175,22 +180,18 @@ subject" name the needs by their words in italics.
     fixed titles misname, `site/js/core/scheme.js`).
   - Accounting: a tick a line, generic marks for layout, follow-through. Economics: identify, explain and develop
     codes; a diagram's marks item by item.
-  - History N5: capped point lists for each type of question (evaluating a source: 4 for where it is from, 2 for its
-    content, 2 for what it leaves out at most). Dance: level descriptors with an example answer for each mark. AH
-    Design and Manufacture's Section 1: best-fit bands. PE and Photography: "make N points" with example lists, to be
-    read as examples, not the answer.
-  - The essays, if they stay: History's by a grid (context 3, knowledge 6, analysis 6, evaluation 4, conclusion 3),
-    Modern Studies' by knowledge (8 at most) and analysis and evaluation (12), Higher RMPS's by skill caps (knowledge
-    10, analysis 5, evaluation 5), Sociology's by a fixed split, the AH essays, Philosophy's, Politics' and Higher
-    Media's by band grids with indicative content, Drama's (Higher, AH) by one six-band grid for every question.
+  - The social subjects: capped point lists for each type of question (History's evaluating a source: 4 for where it
+    is from, 2 for its content, 2 for what it leaves out at most), a mark a point and more for developing it (Modern
+    Studies, RMPS, Psychology, Care), general marking principles for each command word.
+  - Dance: level descriptors with an example answer for each mark. AH Design and Manufacture's Section 1: best-fit
+    bands. PE and Photography: "make N points" with example lists, to be read as examples, not the answer.
 - **Now**: one row a marked part (response, max mark, guidance) with a whole-number max mark; the general marking
   principles are not reproduced; self-marking is a bar from 0 to the max.
 - **To build**:
-  - Format: a paper's (or course's) marking principles and grids as pieces of their own, named by the questions and
-    parts they apply to (a part's marking: its grid and its own notes); a scheme's own column titles.
-  - Converter: grids and principles found and kept (now the most they can be is part of the last question's scheme).
-  - Site: the principles and grid beside the question while marking; marking by band (a band, then a mark in it) if
-    the essays stay; the marking instructions printed with their principles and grids once.
+  - Format: a paper's (or course's) marking principles as pieces of their own, named by the questions and parts they
+    apply to; a scheme's own column titles.
+  - Converter: the principles found and kept (now the most they can be is part of the last question's scheme).
+  - Site: the principles beside the question while marking; the marking instructions printed with them once.
 
 ### 6. Answers the site could check, and answers on paper — *answers*
 
@@ -211,11 +212,11 @@ subject" name the needs by their words in italics.
 ### 7. Pictures, maps and colour — *colour*
 
 - **Who**: Geography's OS map extracts (a colour insert of its own, pages of about 51–74 by 34–48 cm in the PDFs,
-  Higher 2025's 57 MB; read by grid reference, so zoom matters), Media's full-page posters, Art and Design (10–14
-  colour artworks in the paper, each with a caption: title, date, maker, medium, size), Photography (a colour
-  supplementary sheet; depth of field and noise must show), Graphic Communication (colour layouts and renders on
-  supplementary sheets, some across two pages or turned; colour carries meaning), Design and Manufacture's product
-  photographs, Environmental Science's photographs. History, Modern Studies and Classical Studies print in grey only.
+  Higher 2025's 57 MB; read by grid reference, so zoom matters), Media's N5 poster, Art and Design (10–14 colour
+  artworks in the paper, each with a caption: title, date, maker, medium, size), Photography (a colour supplementary
+  sheet; depth of field and noise must show), Graphic Communication (colour layouts and renders on supplementary
+  sheets, some across two pages or turned; colour carries meaning), Design and Manufacture's product photographs,
+  Environmental Science's photographs. History and Classical Studies print in grey only.
 - **Now**: a drawing becomes an SVG with its text taken out and re-set (every bit of text in a figure becomes a label),
   a dense one a PNG; the build turns any SVG over 150 KB into a JPEG at 144 dpi; the comparison is in grey. A map
   would become hundreds of re-set labels. Pictures removed from the published papers for copyright (Media's posters
@@ -247,7 +248,7 @@ subject" name the needs by their words in italics.
   (`site/js/edtext.js`).
 - **To build**:
   - Chemistry: mhchem loaded and tuned, the maths model reading ⇌, state symbols and charges, chemistry keys in the
-    formula editor; structures kept as drawings (or data, Decisions 6).
+    formula editor; structures kept as drawings (or data, Decisions 5).
   - Mathematics: the maths model reading matrices, vectors and stacked limits; the MathJax tuning checked on the
     course's own formulas.
   - Code: a monospace face beside sqa-font, with its metrics in the layout model, and code kept with its indents and
@@ -275,19 +276,17 @@ subject" name the needs by their words in italics.
 - **From the 2027 exams** (announced June 2026): Higher Biology, Human Biology, Chemistry and Physics become one paper
   in 2 h 30 (Section 1 twenty multiple-choice questions; then Physics 110 marks, the others 80); N5 Biology and
   Chemistry 80 marks and N5 Physics 110 in 2 h; the AH sciences shorter; Business Management and Economics (N5,
-  Higher) 90 marks down to 70; Environmental Science and Media shorter; Higher Politics' Paper 2 15 minutes longer;
-  Practical Cookery's paper 35 marks. Already in force: no exam in N5 Practical Cake Craft, Metalworking and
-  Woodworking from 2025–26; Practical Electronics renamed Electronics (2026–27); Higher Drama's new paper (2026), N5
-  Art and Design's (2025), Higher Psychology's (2024).
+  Higher) 90 marks down to 70; Environmental Science and N5 Media shorter; Practical Cookery's paper 35 marks.
+  Already in force: no exam in N5 Practical Cake Craft, Metalworking and Woodworking from 2025–26; Practical
+  Electronics renamed Electronics (2026–27); N5 Art and Design's new paper (2025), Higher Psychology's (2024).
 - **Higher Physics on the site**: `course.json`'s `exam` is the 2019–26 papers' (25 + 130 marks; Practice offers "A
   full exam: 25 + 130"), while the booklets copy the 2027 single sitting, whose paper is 20 + 110 in 2 h 30 (the same
   pace a mark).
 - **Yearly content**: AH Economics' topics (each October), Higher Applications of Mathematics' data booklet. Content
-  that dates: Modern Studies and Politics (current affairs, "recent examples"), Health and Food Technology (dietary
-  advice), Care (law). Options renamed or dropped: History's in 2024 ("The trade in enslaved African people"), AH
-  History's Renaissance field after 2019, Higher Geography's "Trade, aid and geopolitics" in 2018–19. Changes to N5
-  and Higher History and Geography and N5 Modern Studies from 2027–28 were consulted on in June 2026, not yet
-  published.
+  that dates: Health and Food Technology (dietary advice), Care (law), Modern Studies (current affairs). Options
+  renamed or dropped: History's in 2024 ("The trade in enslaved African people"), AH History's Renaissance field after
+  2019, Higher Geography's "Trade, aid and geopolitics" in 2018–19. Changes to N5 and Higher History and Geography and
+  N5 Modern Studies from 2027–28 were consulted on in June 2026, not yet published.
 - **Format eras**: most courses changed their papers' marks in 2018–19 and changed again in 2027; the 2022–23 papers
   are "modified" (some topics not assessed; the mathematics papers shortened); there were no exams in 2020 and 2021.
 - **Reform**: Qualifications Scotland replaced the SQA on 1 February 2026; reformed National Courses come from 2031
@@ -314,8 +313,8 @@ subject" name the needs by their words in italics.
   empty list in the answer's schema (untried).
 - **To build**: subject families (sciences, mathematics, social subjects, business, technologies, expressive arts),
   each with its kinds, command words (phrases), the site's names for them and its booklets, passed to the site; the
-  taxonomy's grammar widened; relationships optional; the model given sources and grids; the reports' reader per
-  subject.
+  taxonomy's grammar widened; relationships optional; the model given sources and marking principles; the reports'
+  reader per subject.
 
 ### 12. Many courses — *picker*
 
@@ -325,8 +324,8 @@ subject" name the needs by their words in italics.
   lacks ESOL (N5, Higher), Childcare and Development (Higher) and Electronics (N5 from 2026–27, replacing Practical
   Electronics). Chinese Languages is three courses (Cantonese, Mandarin Simplified, Mandarin Traditional), not
   Cantonese and Mandarin.
-- The 44 courses the site leaves out and those without an exam have nothing to practise: the picker says so, or
-  leaves them out (Decisions, 7). The three practical N5 courses' old papers (to 2025) could still be kept.
+- The 52 courses the site leaves out and those without an exam have nothing to practise: the picker says so, or
+  leaves them out (Decisions, 6). The three practical N5 courses' old papers (to 2025) could still be kept.
 - Gaelic-medium papers (Mathematics, Applications of Mathematics, Geography, History, Modern Studies; N5 RMPS from
   2027) translate the English ones: near-identical, so left out (the site keeps no variants).
 - The starred courses start as every course with questions (`app.js`): with dozens, a long list. A course's `subject`
@@ -343,9 +342,9 @@ subject" name the needs by their words in italics.
 - Third parties' material (sources, maps, photographs, artworks, posters) is not Qualifications Scotland's to
   license: past papers allow it only "on a non-commercial basis for the purposes of instruction in an educational
   establishment", so a public site needs the owners' permission or leaves it out. The published papers already leave
-  some out: Media's posters (2024–26), Photography (2025), Art and Design (Higher 2023), AH Modern Studies 2024's
-  source. Geography's OS maps say "For educational use only": reproducing them needs Ordnance Survey's permission.
-  Higher Physics has third parties' photographs too (`docs/site.md`, "Hosting").
+  some out: Media's posters (2024–26), Photography (2025), Art and Design (Higher 2023). Geography's OS maps say "For
+  educational use only": reproducing them needs Ordnance Survey's permission. Higher Physics has third parties'
+  photographs too (`docs/site.md`, "Hosting").
 
 ### 14. Where the papers are — *sources*
 
@@ -385,11 +384,16 @@ either.
 
 | Courses | Why |
 |---|---|
-| English (N5, Higher, AH) | RUAE and the Scottish text work through passages; the critical essay and AH Literary Study are essays done only whole; AH Textual Analysis is both |
-| Latin (N5, Higher, AH) | Literary Appreciation works through passages of the prescribed texts; Translating translates a whole passage |
-| French, German, Spanish, Italian, Chinese Languages (Cantonese, Mandarin Simplified, Mandarin Traditional), Urdu, Gaelic (Learners); ESOL; Gàidhlig | Listening papers, reading papers worked through texts, writing tasks and translations done only whole |
+| English (N5, Higher, AH) | RUAE and the Scottish text are answered from passages; the critical essay and AH Literary Study are essays; AH Textual Analysis is both |
+| Latin (N5, Higher, AH) | Literary Appreciation is answered from passages of the prescribed texts; Translating translates a whole passage |
+| French, German, Spanish, Italian, Chinese Languages (Cantonese, Mandarin Simplified, Mandarin Traditional), Urdu, Gaelic (Learners); ESOL; Gàidhlig | Listening papers, reading papers answered from texts, writing tasks and translations done only whole |
 | Music (N5, Higher, AH), Music Technology (N5, Higher) | Their only paper is listening (and Music's recordings are unpublished) |
 | Administration and IT (N5) | Tasks on a computer with given files (Higher's paper stays) |
+| Politics (Higher) | Paper 1 is essays and Paper 2's 20-mark question an essay on its sources, leaving one 8-mark question |
+| Media (Higher) | Every answer is an essay or marked as a whole by bands (N5 stays) |
+| Drama (N5, Higher) | Higher is two essays; N5's Section 2 is one stimulus with all its questions, leaving Section 1 (20 of 60 marks) |
+| Modern Studies (Higher, AH) | Higher's Paper 1 and AH's are essays, leaving a third (Higher's three source questions, 28 of 80; AH's 30 of 90). N5 stays |
+| RMPS (Higher, AH) | Higher's 20-mark questions and AH's essays, leaving two 10-mark questions (Higher) or the source questions (AH, 30 of 90). N5 stays |
 
 ### Sciences and mathematics
 
@@ -412,7 +416,7 @@ either.
 | Business Management | N5: 70 marks, 1 h 30. Higher: 70, 2 h 15 (both 90 until 2026). AH: 80, 2 h 45. Left out: the case study and its questions (N5 20 marks, Higher 30, AH's Section 1) | *writing*, *answers* | What stays is Section 2: a question for each area of study (N5 five of 10 marks, Higher five of 8, AH four with parts up to 10) |
 | Accounting | N5: 130 marks, 2 h. Higher: 120, 2 h 30. AH: 140, 2 h 30 | *notation*, *answers*, *criteria* | Whole statements as answers, on templates (N5: a separate workbook); a tick a line, layout marks, follow-through. May be sat on a spreadsheet. Older papers use pre-2014 terms |
 | Administration and IT | Higher only: 50 marks, 1 h 30, on paper (N5 left out) | *material* | Higher's Section 1 on messages and forms, then short prose questions |
-| Economics | N5: 70 marks, 1 h 30. Higher: 70, 2 h (both 90 until 2026). AH: 80, 2 h 30. Left out: AH's Section 1 (a line-numbered passage) | *material*, *answers*, *choice* | Diagrams drawn (supply and demand, costs, circular flow). N5 and Higher sources (charts, tables, articles) with their questions. AH Section 3 one of four; topics published each October |
+| Economics | N5: 70 marks, 1 h 30. Higher: 70, 2 h (both 90 until 2026). AH: 80, 2 h 30. Left out: AH's Section 1 (a line-numbered passage) | *material*, *answers*, *choice* | Diagrams drawn (supply and demand, costs, circular flow). N5 and Higher sources (charts, tables, short articles) with their questions. AH Section 3 one of four; topics published each October |
 | Computing Science | N5: 80 marks, 1 h 30. Higher: 80, 2 h. AH: 55, 2 h. Section 1, then Database or Web | *choice*, *notation*, *answers* | Code in Courier with "Line n" labels; trace tables, SQL, wireframes, UML to complete. Numbering runs through both choices |
 
 ### Technologies
@@ -430,30 +434,28 @@ either.
 
 ### Social subjects
 
-Every paper here is answered in a separate answer booklet, except N5 Philosophy's. "Essays" are those done only
-whole (Decisions, 1).
+Every paper here is answered in a separate answer booklet, except N5 Philosophy's.
 
 | Course | Exam | Needs | Notes |
 |---|---|---|---|
-| History | N5: 80 marks, 2 h 20. Higher: Paper 1 (British, European and World) 44, 1 h 30; Paper 2 (Scottish) 36, 1 h 30. AH: 90, 3 h | *choice*, *material*, *criteria* | One part a section: an N5 candidate answers about 15 of 95 questions. Sources are text with where they are from (N5 boxed above each question; Higher Paper 2 and AH four printed together). Essays: Higher Paper 1 (22 marks each), AH's two of five |
+| History | N5: 80 marks, 2 h 20. Higher: Paper 2 (Scottish), 36, 1 h 30. AH: its source questions, 40 of 90. Left out: Higher's Paper 1 and AH's essays | *choice*, *material*, *criteria* | One part a section: an N5 candidate answers about 15 of 95 questions. Sources are text with where they are from (N5 boxed above each question; Higher Paper 2 and AH four printed together) |
 | Geography | N5: 80 marks, 2 h 20. Higher: Paper 1 100 (scaled to 50), 1 h 50; Paper 2 60 (scaled to 30), 1 h 10. AH: 50, 2 h 30 | *material*, *colour*, *choice*, *answers* | The OS map extract, a colour insert with its key, serves many questions (zoom, grid references); Ordnance Survey's permission. A landscape pair and global issues to choose. AH: a tracing overlay and data items |
-| Modern Studies | N5: 80 marks, 2 h 20. Higher: Paper 1 52, 1 h 45; Paper 2 28, 1 h 15. AH: 90, 3 h | *choice*, *material*, *criteria* | One part of two in each section. Source questions (options, support and oppose, conclusions, reliability) on several sources across an "[OPEN OUT]" spread; self-contained, the best fit for practice. Current affairs: answers date. Essays: Higher Paper 1, AH's 30-mark essays |
-| Classical Studies | N5: 80 marks, 2 h. Higher: Paper 1 30, 1 h 10; Paper 2 50, 1 h 50. AH: 100, 3 h | *material*, *choice*, *criteria* | Translated ancient texts and pictures of sites and artefacts; AH's extracts, one to a question. Essays: Higher Paper 1's 20-mark essay, AH's 25-mark essays. Not on scotpapers.com |
-| RMPS | N5: 80 marks, 2 h 20. Higher: Paper 1 60, 2 h 15; Paper 2 20, 45 min. AH: 90, 3 h | *choice*, *criteria* | One part a section (six religions, five moral issues, four religious and philosophical questions): an N5 candidate answers about 12 of 50 questions. Essays: Higher's 20-mark questions (Paper 1's Evaluate, Paper 2), AH's 30-mark essays |
-| Philosophy | N5: 80 marks, 2 h 20 (a question and answer booklet). Higher: Paper 1 60, 2 h 15; Paper 2 50, 1 h 45 | *criteria*, *answers*, *notation* | Multiple choice (A–E), ticks and matching the site could check. Argument diagrams in questions and answers. Essays: Higher Paper 1 (30 marks each, Descartes or Hume as the examiners set) |
-| Politics | Higher only: Paper 1 52 marks, 1 h 45; Paper 2 28, 1 h 30 | *material*, *choice*, *criteria* | Paper 2: two questions on up to seven sources (tables, charts, election data) on a fold-out page. Dates quickly. Essays: Paper 1 |
-| Sociology | N5: 70 marks, 2 h. Higher: 80, 2 h 40 | *criteria*, *material* | A research scenario shared by parts at Higher. Essays: Higher's one 25-mark essay |
+| Modern Studies | N5 only: 80 marks, 2 h 20 (Higher and AH left out) | *choice*, *material*, *criteria* | One part of two in each section; each section's 10-mark source question on three sources across an "[OPEN OUT]" spread. Current affairs: answers date |
+| Classical Studies | N5: 80 marks, 2 h. Higher: Paper 1's comparison question and Paper 2, 60 of 80. AH: its extract questions, 50 of 100. Left out: the essays | *material*, *choice*, *criteria* | Translated ancient texts and pictures of sites and artefacts; AH's extracts, one to a question. Not on scotpapers.com |
+| RMPS | N5 only: 80 marks, 2 h 20 (Higher and AH left out) | *choice*, *criteria* | One part a section (six religions, five moral issues): a candidate answers about 12 of 50 questions, 4–8 marks each |
+| Philosophy | N5: 80 marks, 2 h 20 (a question and answer booklet). Higher: Paper 2, 50, 1 h 45. Left out: Higher's Paper 1 (essays) | *answers*, *notation* | Multiple choice (A–E), ticks and matching the site could check. Argument diagrams in questions and answers |
+| Sociology | N5: 70 marks, 2 h. Higher: 80, 2 h 40, less its 25-mark essay | *material* | A research scenario shared by parts at Higher |
 | Psychology | N5: 70 marks, 2 h. Higher: 60, 2 h | *choice*, *writing* | Topic options (N5 one of two in each section; Higher one of six); parts of 4, 6 and 10 marks |
 | Care | N5: 40 marks, 1 h 10. Higher: 40, 1 h 30 | *material* | Short case studies. Few candidates (N5 29, Higher 106 in 2026) |
+| Childcare and Development | Higher only | — | Has an exam; not looked at yet |
 
 ### Expressive arts and physical education
 
 | Course | Exam | Needs | Notes |
 |---|---|---|---|
-| Media | N5: 48 marks, 1 h 40 (60 until 2026). Higher: Paper 1 30, Paper 2 20 | *colour*, *writing*, *choice* | N5: questions on media the candidate studied, then one on a film poster. Essays: all of Higher (band-marked answers on studied media and a pair of posters, Paper 2's essay). Posters removed from some 2024–26 papers |
+| Media | N5 only: 48 marks, 1 h 40 (60 until 2026; Higher left out) | *colour*, *writing* | Questions on media the candidate studied, then one on a film poster; posters removed from some 2024–26 papers |
 | Art and Design | N5: 40 marks, 1 h 20. Higher: 60, 2 h | *colour*, *choice*, *writing* | Colour artworks in the paper (10–19 MB PDFs). Questions 1 and 7 on works the candidate studied. Higher 2023's question 3 image removed |
 | Photography | Higher only: 30 marks, 1 h (10 multiple choice, then two photographs) | *colour*, *material*, *answers* | A colour supplementary sheet with the two photographs; some options are photographs. 2025's question 4 image removed |
-| Drama | N5: 60 marks, 1 h 30. Higher: 40, 2 h. Left out: N5's Section 2 (one stimulus, then all its questions) | *criteria* | N5 Section 1 (20 marks) on the candidate's own performance and another's. Essays: all of Higher (two of six and two, on 15 prescribed plays and a production seen) |
 | Dance | N5: 30 marks, 1 h. Higher: 40, 2 h | *writing* | Answers about the candidate's own dancing and chosen works |
 | Physical Education | Higher only: 50 marks, 2 h 30 | *material*, *writing* | Section 3's scenario with a graph or table. Answers about the learner's own development plan |
 
@@ -473,34 +475,25 @@ Judged by what each step opens up (a recommendation; the next subject is the mai
    first choices); Mathematics and Applications of Mathematics (two papers without multiple choice, bullet schemes in
    their own columns, answer booklets, AH notation); AH Statistics (its tables); Environmental Science.
 3. **The social subjects and business**: sources beside their questions, the learner's options, answer booklets,
-   criteria marking (and the essays, if they stay); History, Modern Studies, Geography and RMPS have the most
-   candidates.
+   marking principles; History and Geography have the most candidates.
 4. **Pictures and drawings**: Geography's maps, Art and Design, Photography, Graphic Communication, Design and
    Manufacture (colour, resolution, permission); Computing Science's code and Accounting's statements.
 
-Each new page or panel (sources beside a question, choosing one's options, marking against criteria) goes through a
-round of concepts first (`docs/website_design.md`).
+Each new page or panel (sources beside a question, choosing one's options) goes through a round of concepts first
+(`docs/website_design.md`).
 
 ## Decisions to make
 
-1. **The other subjects' essays.** By the same test as the critical essay ("a thing you can only do fully"), these
-   are done only whole: one question answered as a single essay and marked as a whole against a grid. Higher History's
-   Paper 1 and AH's essays; Higher Modern Studies' Paper 1 and AH's essays; Higher Politics' Paper 1; Higher
-   Philosophy's Paper 1; Higher RMPS's 20-mark questions and AH's essays; Higher Sociology's essay; Higher Classical
-   Studies' essay and AH's essays; all of Higher Media and Higher Drama. Leaving them out takes Higher Media and Higher
-   Drama off the site (46 courses out, 81 in), leaves the other courses their source and short-answer papers, and
-   takes band marking and on-screen essays off the list (4, 5). Unlike the critical essay, which has no marking of its
-   own, these have each question's indicative content: the one reason to keep them. Recommended: leave them out, as
-   the critical essay is.
-2. **The next subject.** The sciences and mathematics need least; the social subjects come next.
-3. **Permission.** Whether to send Qualifications Scotland's self-certification for the free licence (and print its
+1. **The next subject.** The sciences and mathematics need least; the social subjects come next.
+2. **Permission.** Whether to send Qualifications Scotland's self-certification for the free licence (and print its
    wording), and what to do with third parties' material (sources, maps, photographs, artworks): ask the owners, leave
    it out, or keep the site off the public web. It decides Geography, Art and Design, Photography and Media most.
-4. **Older papers**: whether new subjects take the pre-2014 papers (Standard Grade, Intermediate, old Higher: other
+3. **Older papers**: whether new subjects take the pre-2014 papers (Standard Grade, Intermediate, old Higher: other
    courses in other formats, mostly scans before 2007), as Higher Physics took the old and Revised Higher.
-5. **Answers on screen**: extended answers typed on the site (kept in the browser), or on paper only.
-6. **Notation**: chemical structures and diagrams as drawings from the papers, or as data drawn by a typesetter (the
+4. **Answers on screen**: extended answers typed on the site (kept in the browser), or on paper only.
+5. **Notation**: chemical structures and diagrams as drawings from the papers, or as data drawn by a typesetter (the
    way maths is LaTeX drawn by MathJax).
-7. **Courses with nothing on the site** (left out, or no exam): listed in the course picker as such, or not listed.
-8. **The rule's judgement calls** ("What the site leaves out"): short sources with their one question, scenarios,
-   Geography's map and the pictures are kept. Say if any should change.
+6. **Courses with nothing on the site** (left out, or no exam): listed in the course picker as such, or not listed.
+7. **The rule's judgement calls** ("What the site leaves out"): short sources with their question, scenarios,
+   Geography's map and the pictures are kept; Higher and AH History (under half of the exam left) are kept. Say if
+   any should change.

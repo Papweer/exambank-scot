@@ -10,9 +10,9 @@ COURSE=higher-chemistry .venv/bin/python tools/words.py
 What serves every course lives in `shared/` (the classification's fields and the families' kinds, the MathJax tuning,
 sqa-font's extra sources, the 2025 National 5 booklets the generated papers copy).
 
-Only questions that can be practised one at a time come in: listening papers, questions answered from a passage (all
-of English, Latin), essays done only whole (English's; the other subjects' are undecided), whole-passage translations
-and papers done on a computer stay out (`docs/subjects.md`, "What the site leaves out", with each subject's papers).
+Only questions that can be practised one at a time come in: listening papers, questions answered from a passage,
+essays, whole-passage translations and papers done on a computer stay out, and so does a course left with a third of
+its exam or less (`docs/subjects.md`, "What the site leaves out", with each subject's papers).
 
 ## 1. The papers
 
