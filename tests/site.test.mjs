@@ -45,6 +45,7 @@ const pills = await page.evaluate(() => ({ levels: [...document.querySelectorAll
 check(pills.levels.join() === "29 subjects,29 subjects,17 subjects" && pills.on.length === 1 && pills.off > 0,
       "it lists the courses the site takes, those without questions greyed out", JSON.stringify(pills));
 const pillsAt = () => page.evaluate(() => [...document.querySelectorAll(".cp-pill")].map(p => { const r = p.getBoundingClientRect(); return [r.x, r.y, r.width].map(Math.round).join(","); }).join(" "));
+await page.evaluate(() => document.fonts.ready);              // (the page's font in: nothing moves under the measuring)
 const unstarring = await pillsAt();
 await page.click('[data-act="cp-star-edit"]');
 check(await pillsAt() === unstarring && !!(await page.$(".cp-pill .cp-star")), "Choose starred moves no subject");
