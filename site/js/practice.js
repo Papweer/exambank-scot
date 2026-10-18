@@ -10,8 +10,9 @@
 
 // ---------- the setup ----------
 const PR = {
-  src: null,                                               // questions sent here: {from, ids, name, match}; null: the filters below
+  src: null,                                               // questions sent here: {from, ids, name, match, onCourse}; null: the filters below
   f: { topics: new Set(), type: "", which: "any", spec: true }, units: new Set(),
+  more: false,                                             // More options open (the order)
   count: "10", customBy: "marks", custom: { marks: { mcq: 10, written: 40 }, questions: { mcq: 10, written: 5 } }, order: "shuffle", mode: "one", timer: "off", seed: 1,   // count: a number, "0" (all) or "custom" (marks of each type)
   run: null,                                               // the set being done (startRun)
   sheet: null, showQ: null, resultsY: 0,                   // the sheet open in the panel; a part's question shown while marking; the results' scroll
@@ -53,27 +54,15 @@ function prChosen() {                                      // the setup's questi
 }
 // what the parts shown must match ({topics, kinds, rels}: lists, each optional), from the setup or what sent the questions
 const prMatch = () => PR.src ? PR.src.match || null : PR.f.topics.size ? { topics: [...PR.f.topics] } : null;
-const shownMarks = (e, match) => { const ps = shownParts(e, match); return ps ? e.parts.filter(p => p.marks != null && ps.includes(p.label)).reduce((s, p) => s + p.marks, 0) : e.marks; };
+// whether parts off the current course are left out: as the setup's switch says, or as Browse's filters did for a set it
+// sent; a paper is practised as it was made
+const prOnCourse = () => PR.src ? PR.src.onCourse ?? PR.src.from !== "paper" : PR.f.spec;
+const shownMarks = (e, match) => keptMarks(e, partsShown(e, match, prOnCourse()));   // (the parts shown: partsShown, browse.js)
 function matchText(m) {
   const bits = [m.topics?.length && m.topics.map(shortTopic).join(", "), m.kinds?.length && m.kinds.map(k => kindName(k).toLowerCase()).join(", "),
                 m.rels?.length && `using ${m.rels.map(relText).join(", ")}`, m.demand?.length && m.demand.map(d => DEMAND_NAMES[d].toLowerCase()).join(" or "),
                 m.hard?.length && m.hard.map(h => h === "yes" ? "challenging" : "not challenging").join(" or ")].filter(Boolean);
   return bits.join("; ");
-}
-// The parts a question shows: those matching the filters (their topic, kind, relationships, routine or not,
-// challenging or not: partFits, browse.js), with the parts they build on and their lead-ins (null: all of it). A
-// question matched by its overall classification alone shows whole.
-function shownParts(e, match) {
-  if (!match || !Object.values(match).some(v => v?.length)) return null;
-  const leaves = e.parts.filter(p => p.marks != null), byLabel = Object.fromEntries(e.parts.map(p => [p.label, p]));
-  const keep = new Set(leaves.filter(p => partFits(p, match)).map(p => p.label));
-  if (!keep.size || keep.size === leaves.length) return null;
-  for (let grew = true; grew;) {
-    grew = false;
-    for (const l of [...keep]) for (const d of byLabel[l]?.depends_on || []) if (byLabel[d] && !keep.has(d)) { keep.add(d); grew = true; }
-  }
-  for (const l of [...keep]) for (let up = byLabel[l]?.parent; up; up = byLabel[up]?.parent) keep.add(up);
-  return leaves.every(p => keep.has(p.label)) ? null : [...keep];
 }
 
 // ---------- a set being done ----------
@@ -85,10 +74,10 @@ function mainTopic(it) {                                   // the topic carrying
   for (const p of itemLeaves(it)) if (p.topic) by[p.topic] = (by[p.topic] || 0) + p.marks;
   return Object.entries(by).sort((a, b) => b[1] - a[1])[0]?.[0] || C.byId[it.id].topics[0];
 }
-function startRun(list, { match = null, mode = PR.mode, timer = PR.timer, name = "Your set" } = {}) {
-  const items = list.filter(e => C.byId[e.id]).map(e => ({ id: e.id, parts: shownParts(e, match) }));
+function startRun(list, { match = null, onCourse = prOnCourse(), mode = PR.mode, timer = PR.timer, name = "Your set" } = {}) {
+  const items = list.filter(e => C.byId[e.id]).map(e => ({ id: e.id, parts: partsShown(e, match, onCourse) }));
   if (!items.length) return toast("No questions to practise");
-  PR.run = { items, match, mode, timer: mode === "paper" ? timer : "off", name, i: 0,
+  PR.run = { items, match, onCourse, mode, timer: mode === "paper" ? timer : "off", name, i: 0,
              chosen: {}, done: {}, pgot: {}, mcOk: {}, seen: new Set(), start: Date.now(), paused: 0, pausedAt: null, finished: false, used: 0 };
   const R = PR.run;
   R.limit = Math.round(items.reduce((s, it) => s + itemMarks(it) * pace(C.byId[it.id].type), 0) * PR_FACTOR[R.timer]);
@@ -168,7 +157,7 @@ function drawDesk(desk) {
     const q = C.q[id], ps = it.parts, n = +desk.dataset.i + 1;
     const answer = q.type === "mcq" && (PR.run.done[id] || PR.run.finished) ? C.byId[id].answer : null;   // (boxed once answered, or when marking)
     desk.innerHTML = "";
-    if (kind === "q") desk.appendChild(sheet(drawQuestion(trimmed(q, ps && new Set(ps), n), { answer })));
+    if (kind === "q") desk.appendChild(sheet(drawQuestion(trimmed(q, null, n), { answer, keep: withRevealed(id, ps), cut: partsCut(C.byId[id]) })));   // (parts left out cut, with Show)
     else if (kind === "part") desk.appendChild(sheet(drawQuestion(trimmed(q, desk.dataset.part === "q" ? null : partWithLeadIns(q, desk.dataset.part), n), { answer })));
     else { const s = drawScheme(trimmed(q, ps && new Set(ps), n)); if (s) desk.appendChild(sheet(s, { pad: 14, cls: "scheme-sheet" })); }
     fit(desk);
@@ -243,10 +232,11 @@ function howHtml() {
       ${modeHtml()}
       <div class="fgroup"><h3 class="fgroup-title">How many</h3>${PR.src?.from === "link" ? `<p class="hint">All ${plural(total, "question")}, as shared</p>`   // (a shared set: practised whole)
         : `${tabs(counts, String(PR.count), "pr-count", "choice")}${custom}`}</div>
-      <div class="fgroup"><h3 class="fgroup-title">Order</h3>${tabs([["shuffle", "Shuffled"], ["listed", PR.src ? "As sent" : "By paper"]], PR.order, "pr-order", "choice")}</div>
       ${PR.mode === "paper" ? `<div class="fgroup"><h3 class="fgroup-title">Timer</h3><div class="chips">${PR_TIMERS.map(([v, l]) =>
         `<button class="chip" data-act="pr-timer" data-v="${v}" aria-pressed="${PR.timer === v}">${l}</button>`).join("")}</div></div>` : ""}
-    </div></section>`;
+      ${PR.more ? `<div class="fgroup"><h3 class="fgroup-title">Order</h3>${tabs([["shuffle", "Shuffled"], ["listed", PR.src ? "As sent" : "By paper"]], PR.order, "pr-order", "choice")}</div>` : ""}
+      ${btn(PR.more ? "Fewer options" : "More options", PR.more ? "up" : "down", { kind: "ghost", sm: true, attrs: `data-act="pr-more" aria-expanded="${PR.more}"` })}
+    </div></section>`;   // (the order behind More options: fewer choices before Start)
 }
 function srcHtml() {                                       // the questions sent here, in place of the filters
   const S = PR.src, ids = S.ids.filter(id => C.byId[id]), shown = ids.slice(0, 12);
@@ -592,6 +582,7 @@ document.addEventListener("click", ev => {
       return redraw();
     }
     case "pr-order": PR.order = d.v; return redraw();
+    case "pr-more": PR.more = !PR.more; return redraw();
     case "pr-mode": PR.mode = d.v; return redraw();
     case "pr-timer": PR.timer = d.v; return redraw();
     case "pr-unsrc": PR.src = null; PR.count = "10"; PR.order = "shuffle"; return redraw();
@@ -646,7 +637,7 @@ document.addEventListener("click", ev => {
     case "pr-showq": return showQ(+d.i, d.part);
     case "pr-jump": return $(`#mi-${d.i}`)?.scrollIntoView({ behavior: smooth(), block: "start" });
     case "pr-showq-close": if (d.scrim && ev.target !== t) return; return closeQ();
-    case "pr-again": return startRun(R.items.map(it => C.byId[it.id]), { match: R.match, mode: R.mode, timer: R.timer, name: R.name });
+    case "pr-again": return startRun(R.items.map(it => C.byId[it.id]), { match: R.match, onCourse: R.onCourse, mode: R.mode, timer: R.timer, name: R.name });
     case "pr-new": PR.src = null; return go("practice");
     case "pr-similar": {
       const topics = d.topics.split(" "), ids = similarTo(topics);

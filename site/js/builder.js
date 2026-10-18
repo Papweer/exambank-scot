@@ -71,7 +71,7 @@ onCourse(() => {
   bdShelfOf = C.id;
   bdPapers = shelf?.papers || null;
   if (shelf) { bdLoad(shelf.snap, shelf.current, shelf.loadedAt); Object.assign(BD, { lastSig: shelf.lastSig, savedSig: shelf.savedSig, savedAt: shelf.savedAt }); }
-  else { const p = samplePaper(); bdLoad({ ...bdBlank(), title: p.title, basket: p.ids }, null, null); }
+  else bdLoad(bdBlank(), null, null);                     // (a course's first visit: an empty paper)
 });
 const bdBlank = () => ({ title: "Untitled paper", basket: [], keep: [], given: [], space: [], breaks: [], pbreaks: [], L: { ...BD_LAYOUT } });
 

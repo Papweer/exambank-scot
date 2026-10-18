@@ -163,15 +163,48 @@ function answerBoxes(objects, key, ox = 0, oy = 0, out = []) {
   return out;
 }
 // a question's pieces stacked (no answer space), the number edges in line: {el, w, h, answered}; answer: a multiple-choice
-// letter to box in green where it is printed (answered: how many boxes were drawn)
-function drawQuestion(q, { num = q.source?.q ?? 1, gap = 9, marks = true, answer = null } = {}) {   // (a question of your own made new: no paper, number 1)
+// letter to box in green where it is printed (answered: how many boxes were drawn). keep: the parts drawn (their labels,
+// lead-ins among them; null: all); a part kept that uses one left out has that one's result stated before it (its
+// `given`, set as a text of the paper's). cut(labels): where parts are left out, a line naming them (its words) with
+// Show (q-show: parts shown anyway); null: left out without a word (a thumbnail)
+const GIVEN_X = 30, CUT_H = 18;                            // pt: a stated result's left edge (as the builder sets it); a cut's line
+function drawQuestion(q, { num = q.source?.q ?? 1, gap = 9, marks = true, answer = null, keep = null, cut = null } = {}) {   // (a question of your own made new: no paper, number 1)
   addMaths(q.maths);
-  const pieces = orderedPieces(q);
-  const left = Math.min(0, ...pieces.map(([, p]) => p.x0 || 0));
+  const pieces = orderedPieces(q), kept = keep && new Set(keep), metas = C.byId[q.id]?.parts || q.parts || [];
+  const left = Math.min(0, ...pieces.map(([, p]) => p.x0 || 0)), colW = Math.max(...pieces.map(([, p]) => p.w));
   const el = document.createElement("div");
   el.className = "qdraw";
-  let w = 0, h = 0, answered = 0;
-  for (const [, piece] of pieces) {
+  let w = 0, h = 0, answered = 0, out = [];
+  const cutLine = () => {                                  // (the parts left out since the last one drawn)
+    if (cut && out.length) {
+      const c = document.createElement("div");
+      c.className = "q-cut";
+      c.innerHTML = `<span>${esc(cut(out))}</span><button type="button" class="q-cut-show" data-act="q-show" data-id="${esc(q.id)}" data-labels="${esc(out.join(" "))}">Show</button>`;
+      Object.assign(c.style, { width: `${Math.ceil(colW)}px`, height: `${CUT_H}px`, marginLeft: `${-left}px`, marginBottom: `${gap}px` });
+      el.appendChild(c);
+      h += CUT_H + gap;
+    }
+    out = [];
+  };
+  const keys = pieces.map(([k]) => k), up = l => l.includes(".") ? l.slice(0, l.lastIndexOf(".")) : null;
+  const carries = key => {                                 // (a piece printing the label of a part kept that has no piece of its
+    for (let p = up(key); p; p = up(p)) {                  //  own, "(a)" in "(a) (i) Calculate:": the first piece under it)
+      if (keys.includes(p)) return false;
+      if (kept.has(p) && keys.find(k => k.startsWith(`${p}.`)) === key) return true;
+    }
+    return false;
+  };
+  for (const [key, piece] of pieces) {
+    if (kept && key !== "stem" && !kept.has(key) && !carries(key)) { out.push(key); continue; }
+    cutLine();
+    const meta = kept && metas.find(m => m.label === key);
+    if (meta?.given && (meta.depends_on || []).some(d => !kept.has(d))) {
+      const g = renderPiece({ w: piece.w, h: 0, objects: [{ id: "given", t: "text", x: GIVEN_X, y: 0, w: Math.min(400, piece.w - GIVEN_X), paras: [{ runs: meta.given }] }] }, q.style);
+      g.classList.add("q-given");
+      Object.assign(g.style, { width: `${Math.ceil(piece.w)}px`, height: `${Math.ceil(g.frameHeight)}px`, marginLeft: `${-left}px`, marginBottom: `${gap}px` });
+      el.appendChild(g);
+      h += Math.ceil(g.frameHeight) + gap;
+    }
     const p = renderPiece(fillSlots(q, piece, num, { marks }), q.style, { fill: true });
     if (answer) for (const [x, y, bw, bh] of answerBoxes(piece.objects, answer)) {
       const box = document.createElement("div");
@@ -187,9 +220,21 @@ function drawQuestion(q, { num = q.source?.q ?? 1, gap = 9, marks = true, answer
     w = Math.max(w, piece.w - left + 8);                 // (the marks reach a little past the column)
     h += Math.ceil(p.frameHeight) + gap;
   }
+  cutLine();
   el.style.width = `${w}px`;
   return { el, w, h, answered };
 }
+// parts shown anyway (a cut's Show), over what the filters keep: question id -> their labels, for this visit
+const revealed = new Map();
+const withRevealed = (id, keep) => keep && revealed.has(id) ? [...new Set([...keep, ...revealed.get(id)])] : keep;
+document.addEventListener("click", ev => {
+  const t = ev.target.closest('[data-act="q-show"]');
+  if (!t) return;
+  const set = revealed.get(t.dataset.id) || new Set();
+  for (const l of t.dataset.labels.split(" ")) set.add(l);
+  revealed.set(t.dataset.id, set);
+  render();
+});
 // a multiple-choice question with its answer boxed in green, into a desk (where its options are not marked out in the
 // data, its letter under it)
 function answeredInto(desk, q, answer, opts = {}) {
@@ -204,9 +249,9 @@ function withScheme(q) {
     [k, p.row ? { ...p, row: { ...p.row, body: fillSlots(q, p.row.body, "", { own: p.row.marks }) } } : p])) });
   return schemesFilled.get(q);
 }
-function drawScheme(q) {
+function drawScheme(q, keep = null) {                       // (keep: the parts whose rows are drawn, as drawQuestion's)
   addMaths(q.maths);
-  const el = renderScheme(withScheme(q), { fill: true });
+  const el = renderScheme(withScheme(q), { fill: true, ...(keep ? { keep: k => k === "q" || keep.includes(k) } : {}) });
   return el ? { el, w: parseFloat(el.style.width) } : null;
 }
 // Drawn content (in pt, 1 px = 1 pt) shown at z px per pt: scaled by a transform, its margins giving it the scaled size

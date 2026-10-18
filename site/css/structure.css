@@ -198,6 +198,13 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
 /* a multiple-choice question's answer boxed where it is printed (drawQuestion's answer; on the paper, so one green in
    every scheme; under the text) */
 .answer-box { position: absolute; border: 1.75px solid #16a34a; border-radius: 3px; background: rgba(22, 163, 74, .1); pointer-events: none; }
+/* parts left out of a question drawn (drawQuestion's cut): a dashed line naming them, with Show; a part's result stated
+   in place of one left out (q-given): a faint bar beside it. On the paper: its own colours in every scheme */
+.q-cut { display: flex; align-items: center; gap: 8px; color: #6b7280; font: 500 9.5px/1 var(--font); white-space: nowrap; }
+.q-cut::before, .q-cut::after { content: ""; flex: 1; min-width: 12px; border-top: 1px dashed #c3c8cf; }
+.q-cut-show { padding: 2px 8px; border: 1px solid #c3c8cf; border-radius: 999px; background: #fff; color: #374151; font: inherit; font-weight: 600; cursor: pointer; }
+.q-cut-show:hover { background: #eef0f3; }
+.q-given::before { content: ""; position: absolute; left: 22px; top: 1px; bottom: 1px; width: 2px; border-radius: 1px; background: #d1d5db; }
 
 /* ---------- page header: a title ---------- */
 .main { width: 100%; min-width: 0; padding: var(--gap-lg) var(--gutter) 72px; }

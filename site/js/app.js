@@ -153,10 +153,11 @@ const thumbObserver = new IntersectionObserver(entries => {
     thumbObserver.unobserve(box);
     need([id]).then(() => {
       if (!box.isConnected) return;
-      const key = `${C.id}/${id}${C.byId[id]?.local ? `@${C.byId[id].modified}` : ""}|${box.dataset.whole ? "whole" : "top"}`;   // (yours: as last saved)
+      const keep = box.dataset.keep?.split(" ") || null;    // (data-keep: the parts drawn, as Browse's filters leave them)
+      const key = `${C.id}/${id}${C.byId[id]?.local ? `@${C.byId[id].modified}` : ""}|${box.dataset.whole ? "whole" : "top"}|${box.dataset.keep || ""}`;   // (yours: as last saved)
       let s = thumbs.get(key);
       if (!s || s.isConnected) {
-        const d = drawQuestion(C.q[id], { marks: false });
+        const d = drawQuestion(C.q[id], { marks: false, keep });
         s = sheet(d, { pad: 16, pref: 99, cls: "thumb-sheet" });
         thumbs.set(key, s);
       }

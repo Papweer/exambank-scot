@@ -17,7 +17,7 @@ or style concepts while structure was being judged; palette-only and "by the gui
   past its top or foot, and a box scrolled to its end leaves the page still (2026-10-17).
   Page classes carry their page's prefix (`b-`, `pr-`, `bd-`, `cv-`, `lb-`) and never reuse the renderer's names.
 - **The navigation bar** (`nav.js`, `nav.css`): the logo, a line, the course as one menu, the page links in two
-  groups (Browse, Practice | Paper builder with its count, My library: Saved papers and My questions) as grey buttons
+  groups (Browse, Practice | Paper builder with its count, My library, a plain link since 2026-10-18) as grey buttons
   with the current one solid, the theme menu and settings on the right; no search box (search is on Browse); short
   labels on tablets, tabs at the bottom on phones; it stays in view (no hiding on the way down, 2026-10-15). The
   course picker covers the page (a sheet from the foot on phones): level cards (N5 / H / AH), starred courses (Choose
@@ -69,12 +69,19 @@ results; the results as cards or a table on a switch (2026-10-18: the list and l
 on a table's row opens its question), each card with the whole question as its picture (the marks and a star on its
 corner; no description of a question anywhere on the site); a question opening over the results (Edit a copy at its
 top right, Open in new page at its foot's left, Add to paper at its right, 2026-10-18; a multiple-choice question's
-Answer: the question with its answer boxed in green where it is printed, 2026-10-18); Add on each result and a Select
-mode (a click anywhere on a question picks it, shift-click a run, a drag across the results a run, mouse or touch, as
+Answer: the question with its answer boxed in green where it is printed, 2026-10-18); Add on each result only while
+adding to a paper (the builder's Add questions, its bar back to the paper; 2026-10-18: a student browsing to practise
+is not pointed at the builder), else only in the question opened; a Select (a click anywhere on a question picks it, shift-click a run, a drag across the results a run, mouse or touch, as
 in Photos; Ctrl+A every result; the selection's bar floats at the screen's foot, 2026-10-18); pages of 24; off-course
 questions hidden until asked for; the filters in use as chips; Practise these (the results or a selection to
-Practice); the practice record as a filter and on each result; no Practise on each question. A question's own page
-leads back to where it was opened from. Filters dropped from the designs (2026-10-17): used before, your practice,
+Practice); the practice record as a filter and on each result; no Practise on each question. Parts are hidden
+(2026-10-18) where they are off the current course (while only it is asked for) or left out by a part filter (topic,
+kind, relationships, routine, difficulty): a card's picture leaves them out and gives the marks of what it shows ("9
+of 14 marks"); the question opened, and its page (off-course parts only), cut them where they were with a dashed line
+naming them and why, and Show to draw them; a part kept that builds on one left out has that one's result stated
+before it (its `given`, as the builder states it); a part another needs stays only where its result cannot be stated.
+Practice shows the same (`partsShown`, browse.js). A question's own page leads back to where it was opened from (no
+zoom of its own: Settings has the question size, 2026-10-18). Filters dropped from the designs (2026-10-17): used before, your practice,
 place in the paper, data sheet, reading, number of parts, context, kind of drawing, contains, maths needed, and how
 candidates did (the course reports' results are not shown).
 
@@ -83,8 +90,8 @@ candidates did (the course reports' results are not shown).
 - **The setup**: a few filters (unit and topic, type, which questions: not tried, lost marks, starred; current
   course) and More filters on Browse, or the questions Browse, the paper or a shared link sent; in two columns side by
   side and centred, the modes as cards; how many (a shared set: all of it, 2026-10-18; else a number, all, or a custom
-  set by questions or by marks of each type; the site's own steppers, no browser arrows on number boxes), the order, a
-  timer (exam pace, +25% or −20%). No practice list of its own and no spaced repetition.
+  set by questions or by marks of each type; the site's own steppers, no browser arrows on number boxes), a timer
+  (exam pace, +25% or −20%), the order behind More options (2026-10-18). No practice list of its own and no spaced repetition.
 - **One at a time**: each question with only its parts that match the filters and a narrow answer column beside it
   (multiple choice as a column of letters, marked on the click, and the answer then boxed in green on the question;
   boxed on the questions shown when a paper is marked too) that widens when the scheme shows; the scheme once the
@@ -112,14 +119,15 @@ The builder is hard to get right, so it was designed slowly, a section at a time
 editor is not part of it, and there is no separate paper view: the builder has the pages, the
 marking scheme, export and sharing.
 
-- **The frame**: Contents at the left with the marks breakdown under it; at the right the paper's name (its recent
-  papers), whether it is saved, its summary, Export PDF, Share and Start a new paper, with Practise this paper and Save
-  a copy in ⋯, then the layout settings (below 1280 px a panel opened from the tools; below 1024 px both sides open
-  over the pages, which then take the whole width). Both sides stay in view as the page scrolls, held where they start.
-  No heading: the title and subtitle are the cover's. The view tools float at the foot of the pages, centred: the Paper
-  1 / Paper 2 jump, one page or two pages across (page 1 on the left, pairs 1–2, 3–4; one by default, the user's to
-  switch; switching fits the pages to the width again, 2026-10-18), zoom, the marking scheme. The pages open as wide as
-  fits (never past the printed size).
+- **The frame**: a course's first visit opens an empty paper (2026-10-18; no sample paper). Contents at the left with
+  the marks breakdown under it; at the right the paper's name (its recent papers), whether it is saved, its summary,
+  Export PDF, Share and Start a new paper, with Practise this paper and Save a copy in ⋯, then the layout settings
+  (below 1280 px a panel opened from the tools; below 1024 px both sides open over the pages, which then take the
+  whole width). Both sides stay in view as the page scrolls, held where they start. No heading: the title and subtitle
+  are the cover's. The view tools float at the foot of the pages, centred: the Paper 1 / Paper 2 jump, one page or two
+  pages across (page 1 on the left, pairs 1–2, 3–4; one by default, the user's to switch; switching fits the pages to
+  the width again, 2026-10-18), zoom, the marking scheme. The pages open as wide as fits (never past the printed
+  size).
 - **The contents**: two lines a question (number, where it is from, marks; its topic with the unit's colour); a row
   dragged anywhere reorders its section, the rows sliding aside (on touch after a press and hold; the list scrolls
   near its edges; Alt with the arrows); the question in view on the pages marked in the list; a row's click finds and

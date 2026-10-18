@@ -87,6 +87,17 @@ await page.click('[data-act="b-selecting"]');
 await page.keyboard.press("Control+a");
 check(await page.evaluate(() => B.picked.size === results().length && results().length > 24), "Ctrl+A in Select picks every result");
 await page.click('[data-act="b-selecting"]');
+await page.evaluate(() => { B.sel.hard = new Set(["yes"]); update(); });   // (a part filter: the parts it leaves out are cut where they were, Show draws them)
+const cutOne = await page.evaluate(() => results().find(e => browseKeep(e))?.id);
+await page.evaluate(id => { B.preview = id; B.previewTab = "question"; renderModal(); }, cutOne);
+await until(() => document.querySelector(".b-modal .q-cut"));
+check(/left out by your filters/.test(await page.$eval(".b-modal .q-cut", el => el.textContent)), "parts a filter leaves out are cut, with a note");
+const cuts = await page.$$eval(".b-modal .q-cut", els => els.length);
+await page.click(".b-modal .q-cut-show");
+await until(n => document.querySelector(".b-modal .sheet") && document.querySelectorAll(".b-modal .q-cut").length < n, cuts);
+check(true, "Show draws them");
+await page.keyboard.press("Escape");
+await page.evaluate(() => { delete B.sel.hard; update(); });
 
 // ---------- a question's page ----------
 const qid = await page.evaluate(() => C.entries.find(e => e.type === "written").id);
@@ -138,8 +149,13 @@ check(await shared.evaluate(() => [PR.src.ids.join(), PR.mode, location.pathname
       "a shared set's link opens it in Practice", set.link);
 await shared.close();
 
-// ---------- the paper builder: two booklets, covers with the notice, marking instructions, export, a share link ----------
-await visit(["build"], () => document.querySelectorAll(".bd-book .bd-page").length > 10);
+// ---------- the paper builder: empty at first; then two booklets, covers with the notice, marking instructions, export, a
+// share link ----------
+await visit(["build"], () => document.querySelector(".bd-canvas .empty"));
+check(await page.evaluate(() => !state.basket.length), "the builder starts on an empty paper");
+await page.evaluate(() => { const on = C.entries.filter(e => e.in_spec !== "no");
+  state.basket = [...on.filter(e => e.type === "mcq").slice(0, 8), ...on.filter(e => e.type === "written" && e.marks <= 10).slice(0, 4)].map(e => e.id); go("build"); });
+await until(() => document.querySelectorAll(".bd-book .bd-page").length > 10);
 const books = await page.$$eval(".bd-book", els => els.map(b => b.querySelectorAll(".bd-page").length));
 check(books.length === 2 && books.every(n => n % 4 === 0), "two booklets of whole folded sheets", JSON.stringify(books));
 check(await page.$$eval(".bd-page[data-kind='cover'] .bd-notice", els => els.length === 2 && els.every(e => /Qualifications Scotland/.test(e.textContent) && !/practice/i.test(e.textContent))),

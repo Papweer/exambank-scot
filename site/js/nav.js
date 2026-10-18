@@ -1,9 +1,9 @@
 // The navigation bar and its course picker. The bar: the logo, a line, the course as one menu (written in full), the
-// page links in two groups (Browse, Practice | Paper builder with its count, My library as a menu of Saved papers and
-// My questions), the current page solid, a line under the bar, which stays in view; on the right a theme menu and a
-// settings gear; short labels on tablets, tabs at the bottom on phones. The course picker covers the page: level cards
-// (N5 / H / AH), starred courses, then nested boxes of subjects by curriculum area and group, with the short names
-// timetables use; a course with questions (SITE.courses) loads when picked, one the site will take later is greyed out.
+// page links in two groups (Browse, Practice | Paper builder with its count, My library), the current page solid, a
+// line under the bar, which stays in view; on the right a theme menu and a settings gear; short labels on tablets, tabs
+// at the bottom on phones. The course picker covers the page: level cards (N5 / H / AH), starred courses, then nested
+// boxes of subjects by curriculum area and group, with the short names timetables use; a course with questions
+// (SITE.courses) loads when picked, one the site will take later is greyed out.
 
 // ---------- the courses the site takes (docs/subjects.md: only questions practised one at a time; 75 courses): curriculum
 // areas, each with groups of subjects, and the subjects it does not take at a level (not offered there, no exam, or left out) ----------
@@ -49,7 +49,7 @@ const brand = (nameShown = true) => `<a class="brand" href="${addressOf("browse"
 const link = (p, short = state.mode === "tablet") => { const [, l, s] = pageLabel(p);
   return `<a class="nb-link" href="${addressOf(p)}" data-go="${p}" title="${l}">${icon(p)}<span class="lbl">${short ? s : l}</span>${p === "build" ? count() : ""}</a>`; };
 const pageLinks = () => `${link("browse")}${link("practice")}<span class="nb-divider" aria-hidden="true"></span>${link("build")}
-  <button class="nb-link nb-group" data-act="library-menu" data-pages="papers mine library" aria-haspopup="true" aria-expanded="false" title="My library">${icon("library")}<span class="lbl">${state.mode === "tablet" ? "Library" : "My library"}</span>${icon("down", "chev")}</button>`;
+  ${link("library")}`;
 const courseCtl = phone => `<button class="nb-course" data-act="course-menu" aria-haspopup="true" aria-expanded="false" title="Change course"><span class="cname">${esc(phone
   ? `${levelOf(state.course.level)[2]} ${subjectName(state.course.subject)}` : courseName())}</span>${icon("down", "chev")}</button>`;
 
@@ -74,7 +74,6 @@ function setActiveNav() {
   const p = state.page === "question" ? "browse" : state.page;
   const here = go => go === p || (go === "library" && LIB.includes(p));
   for (const a of $$(".app [data-go].nb-link, .pop [data-go].pop-item")) a.setAttribute("aria-current", here(a.dataset.go) ? "page" : "false");
-  for (const b of $$(".nb-group[data-pages]")) b.setAttribute("aria-current", b.dataset.pages.split(" ").some(here) ? "page" : "false");
   for (const b of $$(".paper-count")) { b.textContent = state.basket.length; b.hidden = !state.basket.length; }
 }
 
@@ -110,8 +109,6 @@ function closePop() {
   state.popAnchor = null;
   state.cpLevel = null; state.cpStarEdit = false;
 }
-const pageItem = p => { const [, l] = pageLabel(p);
-  return `<a class="pop-item" href="${addressOf(p)}" data-go="${p}">${icon(p)}<span class="pi-main"><b>${l}</b><small>${PAGE_NOTES[p]}</small></span></a>`; };
 function settingsPop() {
   return `<div class="pop-pad stack"><span class="fgroup-title">Question size</span><div class="row between"><span>${Math.round(state.zoom * 100)}% of the printed size</span>
       <span class="stepper">${iconbtn("minus", "Smaller", 'data-act="zoom" data-d="-1"')}${iconbtn("plus", "Larger", 'data-act="zoom" data-d="1"')}</span></div></div>
@@ -187,7 +184,6 @@ document.addEventListener("click", ev => {
     }
     case "cp-star-edit": state.cpStarEdit = !state.cpStarEdit; return refillCourse();
     case "cp-pick": return pickCourse(d.level, d.subject);
-    case "library-menu": return openPop(t, `<div class="pop-list">${pageItem("papers")}${pageItem("mine")}</div>`, "list-pop");
     case "settings": return openPop(t, settingsPop(), "settings-pop");
     case "theme-menu": return openPop(t, themePop(), "theme-pop");
     case "set-theme": closePop(); return setTheme(d.v);

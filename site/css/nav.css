@@ -25,7 +25,6 @@
 .nb-link:hover { color: var(--text); background: var(--surface0); }
 .nb-link .chev { --icon: 13px; margin-left: -3px; }
 .nb-link .badge { margin-left: 1px; }
-.nb-group[aria-expanded="true"] { color: var(--text); }
 .nb-divider { width: 1px; height: 18px; margin: 0 8px; background: var(--surface0); flex: none; }
 .nb-right .iconbtn[aria-expanded="true"] { background: var(--surface1); color: var(--text); }
 .navbar.mode-tablet .nb-course { max-width: 230px; }
