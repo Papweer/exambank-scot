@@ -233,12 +233,12 @@ function startHtml(list, match) {                          // the set in a line 
 function howHtml() {
   const total = PR.src ? PR.src.ids.length : prPool().length, exam = C.profile.exam;
   const counts = [...(PR.src && total <= 20 ? [] : [["5", "5"], ["10", "10"], ["20", "20"]]), ["0", `All ${total}`], ["custom", "Custom"]];
-  const by = PR.customBy, c = PR.custom[by], unit = by === "marks" ? "marks" : "questions";
+  const by = PR.customBy, c = PR.custom[by], unit = by === "marks" ? "marks" : "questions", full = courseTypes().filter(([k]) => exam?.[k]);
   const field = (k, name) => `<div class="pr-cfield"><span>${name}</span><span class="pr-cstep">${iconbtn("minus", "Fewer", `data-act="pr-cstep" data-k="${k}" data-d="-1" ${c[k] ? "" : "disabled"}`)}
       <span class="field wide"><input type="number" min="0" step="1" inputmode="numeric" value="${c[k]}" data-pr-custom="${k}" aria-label="${name} ${unit}"></span>${iconbtn("plus", "More", `data-act="pr-cstep" data-k="${k}" data-d="1"`)}</span><span class="dim">${unit}</span></div>`;
   const custom = PR.count === "custom" ? `<div class="pr-custom">${tabs([["marks", "By marks"], ["questions", "By questions"]], by, "pr-customby", "choice")}
-      ${Object.entries(TYPE_NAMES).map(([k, name]) => field(k, name)).join("")}
-      ${by === "marks" && exam?.mcq && exam?.written ? `<button class="chip" data-act="pr-fullexam" aria-pressed="${c.mcq === exam.mcq.marks && c.written === exam.written.marks}">A full exam: ${exam.mcq.marks} + ${exam.written.marks}</button>` : ""}</div>` : "";
+      ${courseTypes().map(([k, name]) => field(k, name)).join("")}
+      ${by === "marks" && full.length ? `<button class="chip" data-act="pr-fullexam" aria-pressed="${full.every(([k]) => c[k] === exam[k].marks)}">A full exam: ${full.map(([k]) => exam[k].marks).join(" + ")}${full.length > 1 ? "" : " marks"}</button>` : ""}</div>` : "";
   return `<section class="panel pr-how"><div class="panel-head"><h2 class="panel-title">How</h2></div><div class="panel-body">
       ${modeHtml()}
       <div class="fgroup"><h3 class="fgroup-title">How many</h3>${PR.src?.from === "link" ? `<p class="hint">All ${plural(total, "question")}, as shared</p>`   // (a shared set: practised whole)
@@ -263,11 +263,11 @@ function filtersHtml() {                                   // a few filters; the
                           acts: { unit: "pr-unit", open: "pr-unit-open", topic: "data-pr-topic" } });
   const counted = (key, opts, test) => { const pool = prPool(key); return opts.map(([v, l]) => [v, l, v === opts[0][0] ? pool.length : pool.filter(e => test(e, v)).length]); };
   const chip = (act, cur) => ([v, l, n]) => `<button class="chip" data-act="${act}" data-v="${v}" aria-pressed="${cur === v}">${esc(l)}<span class="count">${n}</span></button>`;
-  const types = counted("type", [["", "Any"], ...Object.entries(TYPE_NAMES)], (e, v) => e.type === v);
+  const types = counted("type", [["", "Any"], ...courseTypes()], (e, v) => e.type === v);
   const which = counted("which", PR_WHICH, (e, v) => v === "starred" ? B.starred.has(e.id) : recState(e.id) === v);
   const topics = `<div class="fgroup"><h3 class="fgroup-title b-ftitle">Unit and topic${f.topics.size ? `<button class="b-reset" data-act="pr-topics-clear">Clear</button>` : ""}</h3>${tree}</div>`;
   const rest = `<div class="pr-what-rest">
-      <div class="fgroup"><h3 class="fgroup-title">Question type</h3><div class="chips">${types.map(chip("pr-type", f.type)).join("")}</div></div>
+      ${courseTypes().length > 1 ? `<div class="fgroup"><h3 class="fgroup-title">Question type</h3><div class="chips">${types.map(chip("pr-type", f.type)).join("")}</div></div>` : ""}
       <div class="fgroup"><h3 class="fgroup-title">Which questions</h3><div class="chips">${which.map(chip("pr-which", f.which)).join("")}</div></div>
       <label class="switch"><input type="checkbox" data-pr-spec ${f.spec ? "checked" : ""}><span class="track"><i></i></span><span>Only questions on the current course</span></label></div>`;
   return `<section class="panel pr-what"><div class="panel-head"><h2 class="panel-title">What</h2>${btn("More filters on Browse", "right", { kind: "ghost", sm: true, attrs: 'data-act="pr-browse"' })}</div>
@@ -584,7 +584,7 @@ document.addEventListener("click", ev => {
     case "pr-type": PR.f.type = d.v; return redraw();
     case "pr-which": PR.f.which = d.v; return redraw();
     case "pr-count": PR.count = d.v; return redraw();
-    case "pr-fullexam": PR.custom.marks = { mcq: C.profile.exam.mcq.marks, written: C.profile.exam.written.marks }; return redraw();
+    case "pr-fullexam": PR.custom.marks = { mcq: C.profile.exam.mcq?.marks ?? 0, written: C.profile.exam.written?.marks ?? 0 }; return redraw();
     case "pr-customby": PR.customBy = d.v; return redraw();
     case "pr-cstep": {                                     // (written marks go in fives)
       const c = PR.custom[PR.customBy], step = PR.customBy === "marks" && d.k === "written" ? 5 : 1;

@@ -90,7 +90,8 @@ const BASE = {
         ["fields", "The boxes to fill in", () => `<b>Fill in these boxes and read what is printed below.</b>`],
         ["total", "Total marks", c => `<b>Total marks — ${c.mcq + c.written}</b>`],
         ["s1", "Section 1", c => c.mcq ? `<b>SECTION 1 — ${c.mcq} marks</b><br>Attempt ALL questions.${c.grid ? `<br>Instructions for completion of Section 1 are given on ${c.how}.` : ""}` : ""],
-        ["s2", "Section 2", c => c.written ? `<b>SECTION ${c.mcq ? 2 : 1} — ${c.written} marks</b><br>Attempt ALL questions.` : ""],
+        ["s2", () => sectioned() ? "Section 2" : "Attempt all questions", c => !c.written ? "" : sectioned() ? `<b>SECTION ${c.mcq ? 2 : 1} — ${c.written} marks</b><br>Attempt ALL questions.`
+                                                               : "Attempt ALL questions."],   // (one section: its total is the cover's)
         ["sheets", sheetsName, c => c.sheets(c.two ? "of the question paper" : "")],
         ["write", "Where to write", c => c.space ? `Write your answers clearly in the spaces provided in this booklet.${c.extra ? " Additional space for answers and rough work is provided at the end of this booklet. If you use this space you must clearly identify the question number you are attempting." : ""} Any rough work must be written in this booklet. Score through your rough work when you have written your final copy.` : "Write your answers clearly on separate paper, giving the question and part number beside each answer."],
         ["ink", "Blue or black ink", () => "Use <b>blue</b> or <b>black</b> ink."],

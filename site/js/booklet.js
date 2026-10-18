@@ -121,7 +121,8 @@ function bdBooklets() {
   const section = (ids, k, isWritten) => {
     if (!ids.length) return;
     newPage(isWritten);
-    put(html(`<div class="bd-section"><b>SECTION ${k} — ${isWritten ? bdMarksOf(ids) : ids.length} marks</b><b>Attempt ALL questions</b></div>`).firstChild, 48, isWritten, "section");
+    const marks = isWritten ? bdMarksOf(ids) : ids.length;   // (a course of one section: its total, no "SECTION 1")
+    put(html(`<div class="bd-section"><b>${sectioned() ? `SECTION ${k} — ${marks} marks` : `Total marks — ${marks} marks`}</b><b>Attempt ALL questions</b></div>`).firstChild, 48, isWritten, "section");
     ids.forEach(id => place(id, isWritten));
   };
   const grid = mcq.length && L.space;
@@ -131,7 +132,7 @@ function bdBooklets() {
     mcqHow: () => { if (grid) own("mcqhow"); },
     grid: () => { if (grid) own("grid", { ids: mcq }); },
     gridBack: () => { if (grid) own("blank"); },
-    startEven: () => { if (book.pages.length && (book.pages.length + 1) % 2) own("turnfor", { next: `SECTION ${mcq.length ? 2 : 1}` }); },   // (a section starts on a left-hand page)
+    startEven: () => { if (book.pages.length && (book.pages.length + 1) % 2) own("turnfor", { next: sectioned() ? `SECTION ${mcq.length ? 2 : 1}` : "QUESTION 1" }); },   // (a section starts on a left-hand page)
     "section:mcq": () => section(mcq, 1, false),
     "section:written": () => section(written, mcq.length ? 2 : 1, true),
     extra: () => { for (let k = 0; k < L.extra; k++) own("extra"); },
@@ -277,7 +278,7 @@ function bdSchemePages() {
   if (mcq.length) { heading("Section 1", 13); put(bdMcTable(mcq), BD_MCH + mcq.length * BD_MCR, BD_MSX.mcq); }
   written.forEach((id, q) => {
     if (q > 0 || mcq.length) newPage();
-    if (q === 0) heading(`Section ${mcq.length ? 2 : 1}`, 12);
+    if (q === 0 && sectioned()) heading(`Section ${mcq.length ? 2 : 1}`, 12);
     const rows = bdSchemeRows(id);
     let i = 0;
     while (i < rows.length) {

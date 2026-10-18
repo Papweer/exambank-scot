@@ -23,7 +23,7 @@ async function fresh({ touch = false, viewport = { width: 1400, height: 1000 } }
   const page = await ctx.newPage();
   page.on("pageerror", e => problems.push(`page error: ${e.message} (${e.stack?.split("\n")[0] || ""})`));
   page.on("console", m => { if (m.type() === "error" && !/downloadable font/.test(m.text())) problems.push(`console: ${m.text()}`); });
-  await page.goto(base);
+  await page.goto(`${base}higher-physics/browse`);           // (the checks below use Higher Physics' questions)
   await page.waitForFunction(() => document.querySelectorAll(".card").length > 0, null, { timeout: 30000 });
   return { ctx, page };
 }

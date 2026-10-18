@@ -17,7 +17,7 @@ function browseFilters() {
   const hasRels = Object.keys(C.tax.formulas || {}).length > 0;
   FILTERS = [
     { id: "topic", name: "Unit and topic", group: "content", main: true, ctl: "topics" },
-    { id: "type", name: "Question type", group: "question", main: true, opts: Object.entries(TYPE_NAMES), get: e => e.type },
+    ...(courseTypes().length > 1 ? [{ id: "type", name: "Question type", group: "question", main: true, opts: courseTypes(), get: e => e.type }] : []),
     { id: "kind", name: "Kind of question", group: "question", main: true, opts: (C.tax.kinds || []).map(k => [k, kindName(k)]), get: e => e.kind },
     { id: "demand", name: "Routine or non-routine", group: "question", main: true, get: e => markedParts(e).map(demandOf),
       opts: [["routine", DEMAND_NAMES.routine, "A standard task: one a candidate working at grade C is expected to manage"],

@@ -170,6 +170,24 @@ await page.click('.bd-sharewin [data-act="bd-shareclose"]');
 await visit(["library"], () => document.querySelectorAll("#lb-papers .lb-item").length > 0 && document.querySelectorAll("#lb-mine .lb-item").length > 0);
 check(true, "My library lists papers and questions");
 
+// ---------- a course whose exam is one written section (Advanced Higher Physics): no type to choose, a full exam of
+// its one section, papers that print their total and no "SECTION 1" ----------
+if (await page.evaluate(() => SITE.courses.some(c => c.id === "ah-physics"))) {
+  await page.evaluate(async () => { await loadCourse("ah-physics"); go("browse"); });
+  await until(() => C.id === "ah-physics" && document.querySelectorAll(".card").length > 0);
+  check(await page.evaluate(() => !document.querySelector('.b-f[data-f="type"]') && C.entries.every(e => e.type === "written")),
+        "a course without multiple choice: no question type to choose");
+  await page.evaluate(() => { PR.count = "custom"; PR.customBy = "marks"; go("practice"); });
+  await until(() => document.querySelector('[data-act="pr-fullexam"]'));
+  check(await page.evaluate(() => document.querySelectorAll(".pr-cfield").length === 1
+                                  && /A full exam: 130 marks/.test(document.querySelector('[data-act="pr-fullexam"]').textContent)),
+        "its Practice offers a full exam of one section");
+  await page.evaluate(() => { state.basket = C.entries.filter(e => e.in_spec !== "no").slice(0, 3).map(e => e.id); go("build"); });
+  await until(() => document.querySelectorAll(".bd-book .bd-page").length > 0);
+  check(await page.$$eval(".bd-section", els => els.length > 0 && els.every(e => /Total marks/.test(e.textContent) && !/SECTION/.test(e.textContent))),
+        "its papers print their total, no SECTION 1");
+}
+
 // ---------- the theme menu: a scheme chosen is kept ----------
 await page.click('[data-act="theme-menu"]');
 await page.click('.th-mitem[data-v="nord"]');

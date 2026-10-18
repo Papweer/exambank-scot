@@ -85,6 +85,11 @@ const kindName = k => !k ? "No kind yet" : C.profile.kinds[k] || KIND_NAMES[k] |
 const DEMAND_NAMES = { routine: "Routine", non: "Non-routine" };
 const TYPE_NAMES = { mcq: "Multiple choice", written: "Written" };
 const typeName = e => TYPE_NAMES[e.type] || e.type;
+const courseTypes = () => {                                 // the kinds of question the course's exam has (its sections:
+  const ex = C.profile.exam || {}, own = Object.entries(TYPE_NAMES).filter(([t]) => ex[t]);   // Advanced Higher Physics
+  return own.length ? own : Object.entries(TYPE_NAMES);     // has no multiple choice)
+};
+const sectioned = () => courseTypes().length > 1;           // (an exam of one section prints no "SECTION 1")
 const demandOf = p => p.routine === false ? "non" : "routine";
 const hardOf = p => p.challenging ? "yes" : "no";
 const leafParts = q => (q.parts || []).filter(p => p.marks != null);

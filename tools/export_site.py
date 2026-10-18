@@ -6,7 +6,7 @@ reads the converter's development export (courses/<course>/review/site/q/: run `
 all` first), the course's classification (classification/<paper>.json, through tools/catalogue.py) and its course.json,
 and writes
 
-  site/data/courses.json                 [{id, name, level, subject}], every course exported
+  site/data/courses.json                 [{id, name, level, subject}], every course exported, by level
   site/data/<course>/index.json          one entry per question: what Browse, Practice and the builder filter by
   site/data/<course>/search.json         {id: plain text} for free-text search
   site/data/<course>/taxonomy.json       the course's vocabulary for the filters, with its relationships typeset as
@@ -233,7 +233,9 @@ def main():
     save_json(os.path.join(OUT, "profile.json"), profile(res))
     courses = load_json(os.path.join(SITE_DIR, "data", "courses.json"), [])
     courses = [c for c in courses if c["id"] != COURSE] + [{k: CONFIG[k] for k in ("id", "name", "level", "subject")}]
-    save_json(os.path.join(SITE_DIR, "data", "courses.json"), sorted(courses, key=lambda c: c["id"]))
+    order = ["National 5", "Higher", "Advanced Higher"]          # (the first is the one a first visit opens)
+    save_json(os.path.join(SITE_DIR, "data", "courses.json"),
+              sorted(courses, key=lambda c: (order.index(c["level"]) if c["level"] in order else 3, c["subject"])))
     print(f"{len(entries)} questions -> {len(kept)} distinct ({len(merged_into)} identical copies merged); "
           f"{figures} drawing files; resources {', '.join(res)} -> {OUT}")
 
