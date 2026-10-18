@@ -750,9 +750,9 @@ def _typeset(pieces):
         for o, _, _ in objects(piece):
             for para in o.get("paras", []):
                 for r in para["runs"]:
-                    if "tex" in r and (r["tex"], r.get("ss")) not in layout.TYPESET:
-                        k = json.dumps([r["tex"], r.get("ss")], ensure_ascii=False)
-                        jobs[k] = {"id": k, "tex": r["tex"], "size": 1, **({"script": r["ss"]} if r.get("ss") else {})}
+                    if "tex" in r and mathjax.ident(r) not in layout.TYPESET:
+                        k = json.dumps(mathjax.ident(r), ensure_ascii=False)
+                        jobs[k] = {"id": k, "tex": r["tex"], "size": 1, **mathjax.own(r)}
     for k, r in mathjax.typeset([jobs[k] for k in sorted(jobs)]).items():
         if "w" in r:
             layout.TYPESET[tuple(json.loads(k))] = r["w"]

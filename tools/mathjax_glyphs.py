@@ -27,21 +27,24 @@ SYMBOL = {"=": 0x3D, "+": 0x2B, "−": 0x2D, "×": 0xB4, "⋅": 0xD7, "±": 0xB1
           "⎛": 0xE6, "⎜": 0xE7, "⎝": 0xE8, "⎡": 0xE9, "⎢": 0xEA, "⎣": 0xEB,
           "⎞": 0xF6, "⎟": 0xF7, "⎠": 0xF8, "⎤": 0xF9, "⎥": 0xFA, "⎦": 0xFB}
 STRETCH = {"(": "⎛⎜⎝", ")": "⎞⎟⎠", "[": "⎡⎢⎣", "]": "⎤⎥⎦"}
+PAD = {"⋅": 0.05}      # em either side of a glyph: the decimal point (\cdot), which the papers print as MathType's
+                       # Symbol dot with 0.1 em either side, or as Times' or Trebuchet's dot 0.33-0.37 em wide (Symbol's
+                       # is 0.25): halfway to each (the point's step to the next digit printed 0.09 em longer at median)
 NUMBER = json.load(open(MATHJAX_STYLE))["number"]
 
 
-def _glyph(font, name, k=1.0):
+def _glyph(font, name, k=1.0, pad=0.0):
     gs = font.getGlyphSet()
     scale = 1000 / font["head"].unitsPerEm * k
     pen = SVGPathPen(gs, ntos=lambda v: f"{round(v)}")
-    gs[name].draw(TransformPen(pen, (scale, 0, 0, scale, 0, 0)))
+    gs[name].draw(TransformPen(pen, (scale, 0, 0, scale, pad * 1000, 0)))
     bp = BoundsPen(gs)
     gs[name].draw(bp)
     x0, y0, x1, y1 = bp.bounds or (0, 0, 0, 0)
     upem = font["head"].unitsPerEm
     w = font["hmtx"][name][0] / upem
     p = pen.getCommands()                              # MathJax writes the leading M itself
-    return [round(k * y1 / upem, 3), round(-k * y0 / upem, 3), round(k * w, 3), {"p": p[1:] if p.startswith("M") else p}]
+    return [round(k * y1 / upem, 3), round(-k * y0 / upem, 3), round(k * w + 2 * pad, 3), {"p": p[1:] if p.startswith("M") else p}]
 
 
 def main():
@@ -53,7 +56,7 @@ def main():
     sym = TTFont(fonts.installed(SYMBOL_FILE))
     scmap = next(t.cmap for t in sym["cmap"].tables if (t.platformID, t.platEncID) == (3, 0))
     for c, code in SYMBOL.items():
-        normal[ord(c)] = _glyph(sym, scmap[0xF000 | code])
+        normal[ord(c)] = _glyph(sym, scmap[0xF000 | code], pad=PAD.get(c, 0.0))
     delimiters = {ord(c): {"sizes": [round(normal[ord(c)][0] + normal[ord(c)][1], 3)],      # beyond the plain glyph:
                            "stretch": [ord(p) for p in parts]} for c, parts in STRETCH.items()}  # the pieces
     json.dump({"normal": normal, "delimiters": delimiters}, open(OUT, "w"), separators=(",", ":"))

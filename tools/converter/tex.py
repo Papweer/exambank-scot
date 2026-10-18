@@ -24,7 +24,9 @@ SYMBOL_TEX = {"×": r"\times", "→": r"\rightarrow", "←": r"\leftarrow", "≈
               "÷": r"\div", "∴": r"\therefore", "′": "'", "%": r"\%", "{": r"\{", "}": r"\}", "&": r"\&", "#": r"\#",
               "_": r"\_", "~": r"\sim", "∼": r"\sim", "√": r"\surd", "∆": r"\Delta", "Δ": r"\Delta", "ℏ": r"\hbar",
               "∘": r"\circ", "⊗": r"\otimes", "⊙": r"\odot", "↑": r"\uparrow", "↓": r"\downarrow", "∠": r"\angle",
-              "…": r"\ldots", "≡": r"\equiv", "∂": r"\partial", "∇": r"\nabla", "|": r"\vert", "\\": r"\backslash"}
+              "…": r"\ldots", "≡": r"\equiv", "∂": r"\partial", "∇": r"\nabla", "|": r"\vert", "\\": r"\backslash",
+              "⟶": r"\longrightarrow", "⟹": r"\Longrightarrow"}
+LONG = {"→": "⟶", "⇒": "⟹"}   # an arrow printed long (its head after a shaft of extenders) and its long form
 LEFT, RIGHT = {"(": r"\left(", "[": r"\left[", "{": r"\left\{"}, {")": r"\right)", "]": r"\right]", "}": r"\right\}"}
 TIGHT = 0.08           # em: a dash closer than this to both its neighbours joins them ("s–t"): no binary spacing
 FULL = 0.85            # share of the formula's size: a glyph this big or bigger is set at full size (not a script's)
@@ -35,7 +37,7 @@ SPACE = 0.22           # em: a gap wider than this is a space (\ ), except by an
 def canon(c):
     """a character as both sides are compared: maths italic letters as letters, minus signs, dots and spaces alike"""
     c = unicodedata.normalize("NFKC", c)
-    return _canon(c).replace("-", "−").replace("–", "−")
+    return _canon(c).replace("-", "−").replace("–", "−").replace("⟶", "→").replace("⟹", "⇒")
 
 
 def _greek(c):
@@ -60,7 +62,7 @@ def latex(f, page, size):
     chars = f.get("chars", {})
     gs = [{**by_n[n], "c": chars.get(n, by_n[n]["c"])} for n in f["glyphs"] if n in by_n]
     gs += f.get("drawn", [])                                 # brackets drawn as shapes
-    gs = accents([g for g in gs if not g["c"].isspace()])
+    gs = _long_arrows(accents([g for g in gs if not g["c"].isspace()]))
     ds = [(i, s) for i in f["drawings"] for s in segments(page["drawings"][i])]
     for idx, bar, sign in radicals([(i, page["drawings"][i]) for i in f["drawings"]]):   # a root drawn with its vinculum:
         ds = [(i, d) for i, d in ds if i not in idx]                 # its drawings (every segment of them) make one bar
@@ -71,6 +73,26 @@ def latex(f, page, size):
     base = f["y"]
     expect = [(c, p, x, None if y is None else y - base) for c, p, x, y in expect]
     return prescripts(tex.strip()), expect
+
+
+def _long_arrows(gs):
+    """an arrow's head after a shaft of extenders "⎯" (Symbol draws a long arrow in pieces: old Higher 2010 P1's
+    "⎯⎯→") as one long arrow from the shaft's start, \\longrightarrow; its extenders left out"""
+    out, shaft = [], set()
+    for g in gs:
+        if g["c"] in LONG:
+            x0, grown = g["bb"][0], True
+            while grown:
+                grown = False
+                for h in gs:
+                    if h["c"] == "⎯" and id(h) not in shaft and abs(h["y"] - g["y"]) < 0.5 and h["bb"][0] < x0 and \
+                            abs(x0 - h["bb"][2]) < 0.3 * g["sz"]:
+                        x0, grown = h["bb"][0], True
+                        shaft.add(id(h))
+            if x0 < g["bb"][0]:
+                g = {**g, "c": LONG[g["c"]], "x": x0, "bb": [x0] + g["bb"][1:]}
+        out.append(g)
+    return [g for g in out if id(g) not in shaft]
 
 
 def _group(t, k):
@@ -273,8 +295,10 @@ def _levels(glyphs):
     for g in glyphs:
         d = base_y - g["y"]
         small = g["sz"] < 0.8 * top                            # a script, however little it is raised or lowered
-        levels[id(g)] = 0 if not small and abs(d) < 0.15 * g["sz"] else \
-            (0 if abs(d) < 0.02 * top else 1 if d > 0 else -1)          # (MathType raises a full-size − sometimes)
+        levels[id(g)] = 0 if not small and (abs(d) < 0.15 * g["sz"] or g["c"] in "()[]{}") else \
+            (0 if abs(d) < 0.02 * top else 1 if d > 0 else -1)          # (MathType raises a full-size − sometimes; a
+                                                                        # full-size bracket is never a script: N5 2026
+                                                                        # scheme Q12's "(" 0.16 em under its "E")
     return levels
 
 

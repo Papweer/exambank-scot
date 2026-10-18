@@ -83,6 +83,11 @@ laptops and tablets (current Chrome, Edge, Firefox, Safari); phones view and pra
   what it prints as (MathJax); the LaTeX is a side option, folded away. MathLive gives back the LaTeX of what is not
   changed, so a formula opened and closed is untouched; the bank's `\prescript` and "½" go in and out converted.
   MathJax (tuned as the converter tunes it) and MathLive load the first time a formula is opened.
+- A formula keeps its own spacing and number size where the paper set them otherwise (docs/data_format.md: `rel`,
+  `bin`, `num`). Picking an = (or ≈, <, →) in the field, or putting the caret by one, shows "Space around =": − and +
+  (0.05 em a step, for every relation in the formula) and Standard (the papers' spacing on the whole); a +, −, × or ±
+  the same for the binary operators; a digit, "Numbers": Smaller (MathType's 11 pt in 12 pt) or Full size. "Prints as"
+  shows the change at once; Done keeps it, Cancel leaves the formula as it was.
 
 ## Tables and options
 

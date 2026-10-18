@@ -6,8 +6,9 @@ model from their image. Run only with the user's go-ahead (each run costs tokens
   answers: courses/<course>/maths_model.json  {key: {"tex", "model", "ok", "why", "usage"}}   (in git: paid for)
   by hand: courses/<course>/maths_hand.json   {key: {"tex": …} or {"not_formula": "what it is"}, "note": …}: what a
            maintainer read where the model could not; it wins over the model's answer
-  choose(src, page, ph, size) -> (LaTeX, how): a hand fix, else the model's verified answer, else the rules' -- the
-      one choice the export, the maths check and the review lists make
+  choose(src, page, ph, size) -> (LaTeX, how, expect): a hand fix, else the model's verified answer, else the
+      rules' -- the one choice the export, the maths check and the review lists make (expect: the rules' printed
+      glyphs and their places, tex.latex's; None for the others)
   override(src, page, ph) -> the stored LaTeX for a formula, if its answer passed (or was given by hand)
   not_formula(src, page, ph) -> what it is, when the model or a maintainer said the glyphs are no formula
   failing(ids) -> the formulas the model would be asked about (free: no model call)
@@ -95,19 +96,20 @@ def override(src, page, ph):
 
 
 def choose(src, page, ph, size):
-    """a formula's LaTeX and how it was read: a hand fix ("hand"), the model's verified answer ("model"), else the
-    rules' (tex.latex, "rules"): the one choice the export, the maths check and the review lists all make (a hand
-    entry without LaTeX leaves the rules' in place, as override does)"""
+    """a formula's LaTeX, how it was read and what it printed: a hand fix ("hand"), the model's verified answer
+    ("model"), else the rules' (tex.latex, "rules", with its expected glyphs): the one choice the export, the maths
+    check and the review lists all make (a hand entry without LaTeX leaves the rules' in place, as override does)"""
     from converter import tex
     from converter.page import pages
     h = _find(_by_hand(), src, page, ph)
     if h is not None and h.get("tex"):
-        return tex.prescripts(h["tex"]), "hand"
+        return tex.prescripts(h["tex"]), "hand", None
     if h is None:
         a = _find(_store(), src, page, ph)
         if a and a.get("ok") and not a.get("not_formula"):
-            return tex.prescripts(a["tex"]), "model"
-    return tex.latex(ph, pages(src)[page], size)[0], "rules"
+            return tex.prescripts(a["tex"]), "model", None
+    t, expect = tex.latex(ph, pages(src)[page], size)
+    return t, "rules", expect
 
 
 def not_formula(src, page, ph):

@@ -3,8 +3,10 @@
 // formula is opened, from build/mathjax/ (MathJax 4's loader, core, TeX input and SVG output, without its menu and
 // speech, and the Termes font) and build/mathlive/ (site/build.py copies them from node_modules). MathJax is tuned
 // exactly as the converter's tools/mathcheck.mjs tunes it (the papers' digits and operators, MathType's spacing and
-// script sizes: SITE.mathjax), so a formula typeset here is drawn as the bank's are.
-//   edTypeset(tex, size, ss) -> Promise<{ok, error, svg, w, h, d}>   (w, h above the baseline, d below it: pt)
+// script sizes: SITE.mathjax), so a formula typeset here is drawn as the bank's are, its own settings too (its run's
+// ss, rel, bin and num: its scripts' share of its size, the space either side of its relations and of its binary
+// operators, its numbers' share; docs/data_format.md).
+//   edTypeset(tex, size, own) -> Promise<{ok, error, svg, w, h, d}>   (w, h above the baseline, d below it: pt)
 //   edMathLive() -> Promise<MathLive>                                (the visual formula editor, edtext.js)
 
 let edMJ = null;
@@ -24,6 +26,7 @@ function edMathJax() {
     document.head.appendChild(s);
   });
 }
+let edSpace = null, edNumbers = null;                       // the style's spaces; the numbers' size for the formula
 function edTune() {                                         // (tools/mathcheck.mjs, line for line)
   const { style, glyphs } = SITE.mathjax, font = MathJax.startup.output.font;
   for (const [code, data] of Object.entries(glyphs.normal || {}))
@@ -32,17 +35,25 @@ function edTune() {                                         // (tools/mathcheck.
   for (const [code, d] of Object.entries(glyphs.delimiters || {})) Object.assign(font.delimiters[+code], d);
   Object.assign(font.params, style.params || {});
   Object.assign(MathJax._.util.lengths.MATHSPACE, style.space || {});
+  edSpace = { ...MathJax._.util.lengths.MATHSPACE };
+  MathJax.startup.input[0].postFilters.add(({ data }) => {
+    if (edNumbers) data.root.walkTree(n => { if (n.isKind("mn")) n.attributes.set("mathsize", edNumbers); });
+  });
 }
-function edScripts(share) {
-  const N = MathJax._.core.MmlTree.MmlNodes;
+function edSettings(own) {                                  // a formula's own settings, else the style's
+  const { style } = SITE.mathjax, N = MathJax._.core.MmlTree.MmlNodes, S = MathJax._.util.lengths.MATHSPACE;
+  const share = own.ss || style.script || 1 / Math.SQRT2;
   N.math.MmlMath.defaults.scriptsizemultiplier = share;
   N.mstyle.MmlMstyle.defaults.scriptsizemultiplier = share;
+  S.thickmathspace = (own.rel ?? edSpace.thickmathspace) || 1e-4;       // (0 is no space to MathJax: none set)
+  S.mediummathspace = (own.bin ?? edSpace.mediummathspace) || 1e-4;
+  edNumbers = own.num ? `${(own.num / (style.number || 11 / 12) * 100).toFixed(3)}%` : null;
 }
-let edTypesetting = Promise.resolve();                      // (one at a time: the script share is MathJax-wide)
-function edTypeset(tex, size, ss = null) {
+let edTypesetting = Promise.resolve();                      // (one at a time: the settings are MathJax-wide)
+function edTypeset(tex, size, own = {}) {
   const job = edTypesetting.then(async () => {
     const MJ = await edMathJax();
-    edScripts(ss || SITE.mathjax.style.script || 1 / Math.SQRT2);
+    edSettings(own || {});
     const node = await MJ.tex2svgPromise(tex, { display: false });
     const svg = node.querySelector("svg");
     const err = svg.getAttribute("data-mjx-error") || (node.outerHTML.includes("merror") ? "This LaTeX has a mistake" : null);

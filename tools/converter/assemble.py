@@ -26,7 +26,7 @@ from converter.slots import slots
 from converter.profile import profile
 from converter.textprofile import text_profile
 from converter.sections import sections, style_of, fit, piece_items
-from converter import tables, options, figures, drawings, reset, scheme
+from converter import tables, options, figures, drawings, reset, scheme, spacing, mathjax
 from converter import runs as runs_mod
 from converter.spec import spec as make_spec
 from converter.geometry import centre_in, lines_of
@@ -36,18 +36,21 @@ R = lambda v: round(float(v), 2)
 SIZE_TOL = 0.05         # pt: a size this close to the style's is the style's
 
 
-def _clean_runs(rs, src, pno, style):
+def _clean_runs(rs, src, pno, style, turned=False):
     from converter.maths_model import choose
     out = []
     for r in rs:
         if r.get("ph"):                                   # a formula: its LaTeX (the model's where the rules failed),
             ph = r["ph"]                                  # and its printed box for the checks
-            t, _ = choose(src, pno, ph, style["size"])
+            t, _, expect = choose(src, pno, ph, style["size"])
             run = {"tex": t, "_ph": {"w": R(ph["w"]), "h": R(ph["h"]), "d": R(ph["d"])}}
             if abs(ph["size"] - style["size"]) > SIZE_TOL:
                 run["size"] = R(ph["size"])
-            if ph.get("ss"):                                  # its scripts at their printed share of its size
-                run["ss"] = ph["ss"]
+            for k in ("ss", "num"):                           # its scripts and numbers at their printed share of its
+                if ph.get(k):                                 # size
+                    run[k] = ph[k]
+            if expect and not turned:                         # its spacing as printed (the rules' reading: where its
+                run.update(spacing.fit(t, expect, ph["size"], mathjax.own(run)))   # glyphs were; not turned text)
             out.append(run)
         else:
             out.append({k: v for k, v in r.items() if not k.startswith("_")})
@@ -74,8 +77,8 @@ def _printed_words(sec):
 
 def _section_object(sec, style, src):
     obj = {"t": "text", "x": sec["x"], "y": sec["y"], "w": sec["w"],
-           "paras": [{**{k: v for k, v in p.items() if k != "runs"}, "runs": _clean_runs(p["runs"], src, sec["page"], style)}
-                     for p in sec["paras"]]}
+           "paras": [{**{k: v for k, v in p.items() if k != "runs"},
+                      "runs": _clean_runs(p["runs"], src, sec["page"], style, "rot" in sec)} for p in sec["paras"]]}
     for k in ("rot", "ps"):
         if k in sec:
             obj[k] = sec[k]

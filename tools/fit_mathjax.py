@@ -21,12 +21,12 @@ from converter.profile import profile
 
 STYLE = MATHJAX_STYLE
 CACHE = os.path.join(COURSE_DIR, "review", "fit-{}.json")   # (the formulas collected: the test set's, or all)
-SPACES = ("mediummathspace", "thickmathspace")
+SPACES = ("thinmathspace", "mediummathspace", "thickmathspace")
 PARAMS = ("sup1", "sup2", "sub1", "sub2", "num1", "denom1", "num2", "denom2", "sup_drop", "sub_drop", "scriptspace",
           "nulldelimiterspace")
 DEFAULTS = {"sup1": .413, "sup2": .363, "sub1": .15, "sub2": .247, "num1": .676, "denom1": .686, "num2": .394,
             "denom2": .345, "sup_drop": .386, "sub_drop": .05, "scriptspace": .05, "nulldelimiterspace": .12,
-            "mediummathspace": 4 / 18, "thickmathspace": 5 / 18}
+            "thinmathspace": 3 / 18, "mediummathspace": 4 / 18, "thickmathspace": 5 / 18}
 
 
 def collect(ids):
@@ -51,7 +51,8 @@ def collect(ids):
                                 g = by.get(round(x, 2))
                                 if g is not None and y is not None:
                                     ex.append([T.canon(c), p, g["x"], y, g["sz"], _number(g, body)])
-                            found.append({"src": src, "tex": t, "size": ph["size"], "ss": ph.get("ss"), "expect": ex})
+                            found.append({"src": src, "tex": t, "size": ph["size"], "ss": ph.get("ss"), "num": ph.get("num"),
+                                          "expect": ex})
     return found
 
 
@@ -60,7 +61,8 @@ def _matched(f, r):
     for e in sorted(f["expect"], key=lambda e: e[2]):
         W[e[1]].append(e)
     for g in sorted(r["glyphs"], key=lambda g: g["x"]):
-        G[g["path"]].append(g)
+        if g["c"] not in "\u2061\u2062":                 # (MathJax's invisible function application and times:
+            G[g["path"]].append(g)                        #  a function name's formula is paired as the check pairs it)
     out = []
     for p in W:
         if len(W[p]) != len(G.get(p, [])) or any(a[0] != T.canon(b["c"]) for a, b in zip(W[p], G[p])):
@@ -71,7 +73,7 @@ def _matched(f, r):
 
 def evaluate(found, tune, number, detail=False):
     os.environ["MATHJAX_TUNE"] = json.dumps(tune)
-    res = MJ.typeset([{"id": f"f{k}", "tex": f["tex"], "size": f["size"], **({"script": f["ss"]} if f.get("ss") else {})}
+    res = MJ.typeset([{"id": f"f{k}", "tex": f["tex"], "size": f["size"], **MJ.own(f)}
                      for k, f in enumerate(found)])
     dx, dy, ds, by = [], [], [], collections.defaultdict(list)
     for k, f in enumerate(found):
@@ -83,7 +85,7 @@ def evaluate(found, tune, number, detail=False):
         for a, b in m:
             dy.append(abs(a[3] - b["y"]) / em)
             if a[1].split("/")[-1] in ("sup", "sub"):
-                ds.append(abs(a[4] / em - b["s"] * (number if a[5] else 1.0)))
+                ds.append(abs(a[4] / em - b["s"] * ((f.get("num") or number) if a[5] else 1.0)))
         for (a1, b1), (a2, b2) in zip(m, m[1:]):
             e = ((a2[2] - a1[2]) - (b2["x"] - b1["x"])) / em
             dx.append(abs(e))

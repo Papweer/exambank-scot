@@ -21,17 +21,20 @@ import functools, json, os
 from common import SITE_DIR
 from converter import lines
 from converter.faces import HOUSE
+from converter.mathjax import ident
 
 METRICS = os.path.join(SITE_DIR, "fonts", "sqa-font-metrics.json")
 _metrics = None
 MATHS = {}      # maths_key -> {"w", "h", "d", "svg"}: the typeset formulas the site draws (export fills it; maths.js)
-TYPESET = {}    # (LaTeX, script share) -> MathJax's width at size 1 (the re-setting fills it before it measures)
+TYPESET = {}    # mathjax.ident (LaTeX, own settings) -> MathJax's width at size 1 (the re-setting fills it first)
+OWN_KEY = (("rel", "r"), ("bin", "b"), ("num", "n"))   # a formula's own settings in its key, after its script share
 
 
 def maths_key(run, style):
-    """a formula's key in the maths cache: its size, its script share when it has its own, and its LaTeX (maths.js
-    builds the same)"""
-    return f"{size(run, style):.2f}" + (f"/{run['ss']:.2f}" if run.get("ss") else "") + f"|{run['tex']}"
+    """a formula's key in the maths cache: its size, its own settings where it has them (its script share; r, b, n:
+    the space about its relations and binary operators, its numbers' share) and its LaTeX (maths.js builds the same)"""
+    return f"{size(run, style):.2f}" + (f"/{run['ss']:.2f}" if run.get("ss") else "") + \
+        "".join(f"{p}{run[k]:.2f}" for k, p in OWN_KEY if run.get(k) is not None) + f"|{run['tex']}"
 
 
 def metrics():
@@ -99,7 +102,7 @@ def run_width(run, style, own=None):
             m = MATHS.get(maths_key(run, style))
             if m:
                 return m["w"]
-            unit = TYPESET.get((run["tex"], run.get("ss"))) if style.get("typeset") else None
+            unit = TYPESET.get(ident(run)) if style.get("typeset") else None
             if unit is not None:                          # (the product and rounding the export's MATHS holds)
                 return round(unit * size(run, style), 3)
         return run["_ph"]["w"]

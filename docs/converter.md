@@ -56,6 +56,7 @@ tools/converter/
   tex.py         a formula's LaTeX, and where each of its glyphs must land in MathJax's structure
   maths_model.py the maths fallback (answers by hand and by the model) and the one choice of a formula's LaTeX
   mathjax.py     MathJax for the converter: one node process per run, results kept on disk at size 1
+  spacing.py     a formula's own spacing: the space about its relations and binary operators fitted to the print
   runs.py        chunks -> runs (style, scripts, sizes, colour, symbols, decimal points, ligatures)
   tables.py      ruled grids -> table objects (marking rows included)
   options.py     multiple-choice options -> option groups; "which row" tables
@@ -162,15 +163,19 @@ its text is justified.
   unit's Ω, a ½) is text. A formula never starts or ends inside a number, nor leaves a bracket it opened.
 - **Italic**: a run is maths when it is a single letter (with its scripts) inside upright text, or a formula; longer
   italic words are emphasis (the old schemes' "0 marks", "deduct ½ mark").
-- **Sizes**: a formula's size is its maths glyphs' (an arrow a scheme prints large does not count: N5 2014's
-  "88 → 44 → 22"); maths and symbol runs keep their printed size (inline variables are Times italic at 12 pt in 11 pt
-  text); the old schemes' scaled MathType working keeps its scale.
+- **Sizes**: a formula's size is its maths glyphs' on its line (an arrow a scheme prints large does not count: N5
+  2014's "88 → 44 → 22"), else its fractions' and roots' full-size glyphs' (never a fraction's own median: 1/36's is
+  its digits'); maths and symbol runs keep their printed size (inline variables are Times italic at 12 pt in 11 pt
+  text); the old schemes' scaled MathType working keeps its scale. Numbers nearer its letters' size than MathType's
+  11 pt in 12 pt (most schemes': the 2025 scheme's θ, = and digits all at 11.81 pt) give the formula `num`: 1.0.
 - **LaTeX**: glyphs in x order with their script levels; fractions from the bars (numerator on the bar, denominator
   under it; narrower bars first); roots from a bar with a stroke, or a "√" glyph over what follows; tall brackets as
   `\left( … \right)` (pieces stacked at one x, a new bracket starting at a top piece under a finished one: brackets
   set one under the other); MathType's accents (MT Extra's dot, hat, tilde, arrow) set over a glyph as `\dot{H}`,
   the glyph maths however it is set; Greek and symbols by their Unicode names; italic letters as variables, upright multi-letter runs
-  as `\mathrm{}`; a drawn inline arrow as `\rightarrow`; function names as `\sin` and the like.
+  as `\mathrm{}`; a drawn inline arrow as `\rightarrow`, one printed long (its head after Symbol's shaft pieces
+  "⎯") as `\longrightarrow`; function names as `\sin` and the like. A full-size bracket is never a script, however
+  low it sits (N5 2026 scheme Q12's "(" 0.16 em under its "E").
 - **Drawn characters**: the strokes at a vinculum's left end are its √; a narrow curved shape beside a formula is a
   bracket; a stroke along a rising diagonal is a slash; a short rule just above a letter is an overline (`\bar`). A
   filled or curved path inside a formula's box is a character drawn as an outline, missing from the text layer: the
@@ -372,9 +377,29 @@ relations and operators and no null delimiter space beside a fraction. So:
   brackets from the installed Symbol, in MathJax's font format; tall brackets are built from Symbol's pieces.
 - `tools/fit_mathjax.py` fits `shared/mathjax/style.json` (script size, operator spaces, font parameters) to the
   printed glyph positions by coordinate search; MathType sets numbers at 11 pt in 12 pt maths (`number`: 0.9167).
+  The space after a script is TeX's own 0.05 em: the fitted 0.11 matched the steps between glyphs no better (mean
+  0.051-0.052 em off either way, both courses) and set every formula ending in a script too wide. The thin space (a
+  function name's: "sin θ") is 0.08 em, not TeX's 0.167: Higher's formulas with sin, cos or log came out 3% too wide
+  (median; within 5% of their printed width: 79% then, 87% now).
 - A formula whose printed scripts differ from the fitted share carries its own (`ss`).
 
 The tuning serves every course; it was fitted on Higher Physics' MathType formulas.
+
+**Each formula as printed.** The papers space and size their formulas one way here and another there (MathType's
+spacing, a typed space or none about "="; numbers at 11 pt in 12 pt maths or as big as the letters), so with one
+style a formula's width differed from its printed one by up to a tenth (10th-90th percentile 0.90-1.09 of it; no
+part of that was the papers' stretched formulas: a MathType picture resized unevenly, half the schemes' formulas,
+is read at its horizontal scale, its width kept). A formula keeps its own settings where they differ (its run's
+`rel`, `bin`, `num`: docs/data_format.md), which `mathcheck.mjs` and the editor's MathJax apply to it alone and the
+editor changes: `num` from its glyphs' sizes (above); `rel` and `bin` by `spacing.py`, which typesets it with the
+style, pairs its glyphs with the printed ones place by place and finds the two spaces that best line them all up
+(least squares on each glyph's drift from where it was printed, held towards the style's), so the spaces also take
+up what MathJax sets wider elsewhere, a fraction with a subscripted denominator; 0.03 em or more from the style's,
+the formula keeps its own (0 to 0.6 em). On both courses a formula's width is now within 5% of its printed one for
+91% (N5) and 83% (Higher) of formulas, against 64% and 59% with the style alone. The decimal point `{\cdot}` is drawn
+0.35 em wide (Symbol's dot with 0.05 em either side: `mathjax_glyphs.py`), halfway between MathType's Symbol dot with
+0.1 em either side and Times' or Trebuchet's dot 0.33-0.37 em wide; a full stop stays Termes's 0.25 em (printed in
+Times, 0.25 em, as often as in Trebuchet, 0.34-0.37).
 
 ## Maths fallback (`maths_model.py`; paid: only with the maintainer's go-ahead)
 

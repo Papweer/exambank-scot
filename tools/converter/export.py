@@ -36,7 +36,7 @@ def _jobs(q, jobs):
                         if "tex" in r:
                             k = layout.maths_key(r, q[style_key])
                             jobs.setdefault(k, {"id": k, "tex": r["tex"], "size": layout.size(r, q[style_key]),
-                                                **({"script": r["ss"]} if r.get("ss") else {})})
+                                                **mathjax.own(r)})
     return jobs
 
 

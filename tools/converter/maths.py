@@ -43,8 +43,10 @@ BAR_LENGTH = (2.0, 250.0)   # pt: a bar is at least this long (shorter: a dot, a
 PLACEHOLDER = "￼"
 _STYLE = json.load(open(MATHJAX_STYLE))
 SCRIPT = _STYLE["script"]   # MathJax's script share of a formula's size (fitted)
-NUMBER = _STYLE["number"]   # the papers' numbers are set at this share of the maths size (MathType: 11 pt in 12 pt)
+NUMBER = _STYLE["number"]   # the papers' numbers are set at this share of the maths size (MathType: 11 pt in 12 pt);
+                            # a formula whose numbers are nearer its letters' size carries "num": 1.0 (most schemes')
 SCRIPT_KEEP = 0.015         # a formula whose scripts differ from SCRIPT by this much carries its own share (`ss`)
+FULL = 0.85                 # of a fraction's or root's largest glyph: its glyphs this big are full size (not scripts)
 
 
 def segments(d):
@@ -793,16 +795,26 @@ def _placeholder(members, k, body=""):
         shift = lines.along(first)[0] - a0                          # back along the line to the formula's start
         ox, oy = ox - c * shift, oy - s * shift
     y = statistics.median(g["y"] for g in base)
-    maths = [g["sz"] for g in base if not _number(g, body) and g["c"] not in ARROWS]   # its size: the maths
-    numbers = [g["sz"] for g in base if _number(g, body)]                              # faces' (variables,
+    # its size: its maths faces' (variables, operators) on its line, not an arrow a scheme prints large (N5 2014's
+    # "88 → 44 → 22"); none there, its fractions' and roots' full-size glyphs' (never a fraction's own median: 1/36's
+    # is its digits'); only numbers, theirs at NUMBER of it; an arrow alone, its own. Its numbers' share of it:
+    # MathType's NUMBER, or 1.0 where they are nearer its letters' size (most schemes')
+    plain = [g for g in base if not g.get("construct")]
+    inner = [h for g in base if g.get("construct") for h in g["construct"]["glyphs"]]
+    top = max((h["sz"] for h in inner), default=0.0)
+    full = [h for h in inner if h["sz"] >= FULL * top]
+    maths = [g["sz"] for g in plain if not _number(g, body) and g["c"] not in ARROWS] or \
+        [h["sz"] for h in full if not _number(h, body) and h["c"] not in ARROWS]
+    numbers = [g["sz"] for g in plain if _number(g, body)] or [h["sz"] for h in full if _number(h, body)]
     sz = statistics.median(maths) if maths else statistics.median(numbers) / NUMBER if numbers else \
-        statistics.median(g["sz"] for g in base)                  # operators; not an arrow a scheme prints large,
-                                                                  # N5 2014's "88 → 44 → 22"; an arrow alone its own)
-    own = [g["sz"] / (NUMBER if _number(g, body) else 1.0) for g in gs]                # each glyph at maths size
+        statistics.median(g["sz"] for g in base)
+    share = 1.0 if maths and numbers and statistics.median(numbers) / sz >= (NUMBER + 1) / 2 else NUMBER
+    own = [g["sz"] / (share if _number(g, body) else 1.0) for g in gs]                 # each glyph at maths size
     small = [s for s in own if 0.4 * sz <= s < 0.8 * sz]                         # (a script's size)
     ss = round(statistics.median(small) / sz, 2) if small else None              # its scripts' share of it
     f = {"glyphs": sorted(g["n"] for g in gs), "drawings": sorted(set(draws)), "box": box, "y": y,
-         "size": sz, **({"ss": ss} if ss and abs(ss - SCRIPT) >= SCRIPT_KEEP else {}), "w": round(a1 - a0, 2), "h": round(y - box[1], 2), "d": round(box[3] - y, 2), "k": k,
+         "size": sz, **({"ss": ss} if ss and abs(ss - SCRIPT) >= SCRIPT_KEEP else {}),
+         **({"num": share} if share != NUMBER else {}), "w": round(a1 - a0, 2), "h": round(y - box[1], 2), "d": round(box[3] - y, 2), "k": k,
          "text": "".join(g["c"] for g in sorted(gs, key=lambda g: lines.along(g)[0])),
          "chars": {g["n"]: g["c"] for g in gs},            # as read (a raised full stop is "·")
          "drawn": [{k: v for k, v in g.items() if k != "lv"} for g in gs if g.get("drawn") is not None]}

@@ -45,7 +45,7 @@ function renderEdit(main, id) {
       bkLink(C.q[orig]).then(() => { if (state.page === "edit" && state.arg === id) render(); });
       return;
     }
-    if (ED.q) edDraftFlush();
+    if (ED.q) { txEnd({ keepSel: false, quiet: true }); edDraftFlush(); }   // (a text being typed in ends with its question)
     edOpen(id);
     ED.back ||= e.local ? { page: "mine", name: "My questions" } : { page: "question", arg: id, name: "The question" };
   }

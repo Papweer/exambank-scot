@@ -177,6 +177,11 @@ body.ed-dragging .ed-tag { display: none; }
 .ed-fxlatex[open] summary { margin-bottom: 6px; }
 .ed-fxerr { padding: 6px 10px; border-radius: var(--r-input); background: var(--bad-soft); color: var(--bad); font-size: .9em; }
 .ed-fxerr[hidden] { display: none; }
+.ed-fxown { display: flex; flex-direction: column; gap: 6px; }
+.ed-fxown[hidden] { display: none; }
+.ed-fxset { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; }
+.ed-fxown .stepper output { min-width: 58px; }
+.ed-fxown .ed-seg { width: auto; flex: 1; }
 .ed-fxtabs { display: flex; }
 .ed-fxtabs button { flex: 1; }
 .ed-fxpal { display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: 4px; max-height: 168px; overflow-y: auto; }

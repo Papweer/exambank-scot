@@ -683,6 +683,9 @@ function txToolsState() {                                   // what the text too
 // was, so a formula opened and closed is untouched and an edit changes only what was edited (on the test set, 118 of
 // 119 formulas drawn as before but for the digit changed); \prescript (nuclides) and ½ are its macros, written back as
 // the bank has them. "Prints as" is MathJax's drawing (the field's own look is MathLive's); the LaTeX is a side option.
+// A sign or a digit picked in the field (or at its caret) shows the formula's own setting for it, as the converter
+// fitted it to the paper: the space either side of its relations (= ≈ < →) or of its binary operators (+ − ×), its
+// numbers' size (MathType's, smaller than its letters, or as big); a run's rel, bin and num (docs/data_format.md).
 const TX_PAL = {
   Shapes: [["\\frac{□}{□}", "A fraction"], ["□^{□}", "A power"], ["□_{□}", "A subscript"], ["\\sqrt{□}", "A root"], ["\\vec{□}", "A vector"], ["\\bar{□}", "A mean"],
            ["\\prescript{□}{□}{\\mathrm{X}}", "A nuclide"], ["\\Delta □", "A change in"], ["\\left(□\\right)", "Tall brackets"], ["\\mathrm{□}", "Upright letters"]],
@@ -698,15 +701,21 @@ const FX_NUC = new RegExp(`\\{\\}(?:\\^${FX_SCR}_${FX_SCR}|_${FX_SCR}\\^${FX_SCR
 const fxUnbrace = s => s.startsWith("{") ? s.slice(1, -1) : s;
 const fxInto = t => t.replace(/½/g, "\\half ").replace(FX_PRE, (m, a, z, x) => `{}^{${a}}_{${z}}${/^(\\mathrm\{[^{}]*\}|[A-Za-z])$/.test(x) ? x : `{${x}}`}`);
 const fxOutOf = t => t.replace(/\\half ?/g, "½").replace(FX_NUC, (m, a1, z1, z2, a2, x) => `\\prescript{${fxUnbrace(a1 ?? a2)}}{${fxUnbrace(z1 ?? z2)}}{${fxUnbrace(x)}}`);
-let FX = null;                                              // the formula open: {target, fresh, tex, size, ss, mf, initial, pop}
+let FX = null;                                              // the formula open: {target, fresh, tex, size, own, own0, mf, initial, pop}
+const FX_SETTINGS = ["ss", "rel", "bin", "num"];            // a formula's own settings (its scripts' share: the converter's alone)
+const fxOwnOf = r => Object.fromEntries(FX_SETTINGS.filter(k => r[k] != null).map(k => [k, r[k]]));
+const FX_REL = { "=": "=", "\\approx": "≈", "\\ne": "≠", "\\neq": "≠", "<": "<", ">": ">", "\\le": "≤", "\\leq": "≤", "\\ge": "≥",
+  "\\geq": "≥", "\\to": "→", "\\rightarrow": "→", "\\longrightarrow": "⟶", "\\leftarrow": "←", "\\Rightarrow": "⇒", "\\propto": "∝",
+  "\\equiv": "≡", "\\sim": "∼" };
+const FX_BIN = { "+": "+", "-": "−", "\\times": "×", "\\pm": "±", "\\mp": "∓", "\\div": "÷" };
 function txFormula(target) {                                // target: null (a new one at the caret), {p, i} (the edited text's),
   const fresh = target?.fresh;                              //  {ref} (a formula object), {fresh} (a new formula object)
   const o = fresh ? null : target?.ref ? edFind(edObjects(target.ref.fk, ED.q), target.ref.id) : txObj();
   if (!o && !fresh) return;
-  let tex = "", size = null, ss = null, at = null;
+  let tex = "", size = null, own = {}, at = null;
   if (fresh) size = edStyle(target.at.fk).size;
-  else if (target?.ref) { const r = o.paras[0].runs.find(x => "tex" in x); tex = r.tex; size = r.size ?? o.size ?? edStyle(target.ref.fk).size; ss = r.ss ?? null; at = target; }
-  else if (target) { const a = txAtoms(o.paras[target.p]).atoms[target.i]; tex = a.tex; size = a.size ?? o.size ?? edStyle(ET.ref.fk).size; ss = a.ss ?? null; at = target; }
+  else if (target?.ref) { const r = o.paras[0].runs.find(x => "tex" in x); tex = r.tex; size = r.size ?? o.size ?? edStyle(target.ref.fk).size; own = fxOwnOf(r); at = target; }
+  else if (target) { const a = txAtoms(o.paras[target.p]).atoms[target.i]; tex = a.tex; size = a.size ?? o.size ?? edStyle(ET.ref.fk).size; own = fxOwnOf(a); at = target; }
   else size = o.size ?? edStyle(ET.ref.fk).size;
   const tab = TX_PAL[store.get("ed-fxtab")] ? store.get("ed-fxtab") : "Shapes";
   const keys = name => TX_PAL[name].map(x => { const [t, d] = Array.isArray(x) ? x : [x, x];
@@ -715,11 +724,12 @@ function txFormula(target) {                                // target: null (a n
     <div class="ed-fxhead"><b>${at ? "Formula" : "New formula"}</b></div>
     <div class="ed-mfbox"><span class="hint">Loading…</span></div>
     <div class="ed-fxprints"><span class="ed-fxlbl">Prints as</span><div class="ed-fxpre" aria-live="polite"></div></div><div class="ed-fxerr" hidden></div>
+    <div class="ed-fxown" hidden></div>
     <div class="tabs ed-fxtabs">${Object.keys(TX_PAL).map(n => `<button data-fx="tab" data-v="${n}" aria-selected="${n === tab}"><span class="lbl">${n}</span></button>`).join("")}</div>
     <div class="ed-fxpal">${keys(tab)}</div>
     <details class="ed-fxlatex"><summary>LaTeX</summary><textarea class="ed-fxsrc" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" rows="2" aria-label="The formula in LaTeX">${esc(tex)}</textarea></details>
     <div class="ed-fxacts">${at ? btn("Remove", "trash", { sm: true, kind: "ghost", attrs: 'data-fx="remove"' }) : ""}<span class="grow"></span>${btn("Cancel", "", { sm: true, attrs: 'data-fx="cancel"' })}${btn("Done", "check", { sm: true, kind: "primary", attrs: 'data-fx="done"' })}</div></div>`, "ed-fxpop", true);
-  FX = { target: at, fresh, place: fresh ? target.at : null, tex, size, ss, pop, keys };   // (place: where a new one goes)
+  FX = { target: at, fresh, place: fresh ? target.at : null, tex, size, own, own0: { ...own }, pop, keys };   // (place: where a new one goes)
   txFxPlace(at);
   pop.addEventListener("keydown", ev => {                   // (Enter: done; Esc: as it was)
     if (ev.key === "Enter" && !ev.shiftKey && !ev.target.closest("textarea")) { ev.preventDefault(); txFxDone(); }
@@ -735,7 +745,8 @@ function txFormula(target) {                                // target: null (a n
     mf.smartMode = false;
     mf.value = fxInto(tex);
     FX.mf = mf; FX.initial = mf.getValue("latex");
-    mf.addEventListener("input", () => { const s = $(".ed-fxsrc", pop); if (document.activeElement !== s) s.value = fxOutOf(mf.getValue("latex")); txFxPreview(); });
+    mf.addEventListener("input", () => { const s = $(".ed-fxsrc", pop); if (document.activeElement !== s) s.value = fxOutOf(mf.getValue("latex")); txFxPreview(); txFxOwn(); });
+    mf.addEventListener("selection-change", () => txFxOwn());
     mf.focus();
     txFxPreview();
   }, () => { $(".ed-mfbox", pop).innerHTML = `<span class="hint">The formula editor could not load: change the LaTeX below.</span>`; $(".ed-fxlatex", pop).open = true; });
@@ -770,8 +781,8 @@ function txFxPreview() {                                    // what the formula 
     const tex = txFxTex(), pre = $(".ed-fxpre", FX.pop), err = $(".ed-fxerr", FX.pop);
     if (!tex) { pre.innerHTML = ""; err.hidden = true; return; }
     try {
-      const r = await edTypeset(tex, FX.size, FX.ss);
-      if (!FX || txFxTex() !== tex) return;
+      const own = { ...FX.own }, r = await edTypeset(tex, FX.size, own);
+      if (!FX || txFxTex() !== tex || JSON.stringify(own) !== JSON.stringify(FX.own)) return;
       if (r.ok) {
         pre.innerHTML = r.svg;
         const svg = pre.firstElementChild, k = 1.6;
@@ -797,18 +808,56 @@ function txFxInsLatex(t) {                                  // (the field not lo
 }
 async function txFxDone() {
   if (!FX) return;
-  if (FX.mf && FX.mf.getValue("latex") === FX.initial && FX.target) return txFxClose();   // (nothing changed: the formula as it was)
+  const sameOwn = JSON.stringify(FX.own) === JSON.stringify(FX.own0);
+  if (FX.mf && FX.mf.getValue("latex") === FX.initial && sameOwn && FX.target) return txFxClose();   // (nothing changed: the formula as it was)
   const tex = txFxTex();
   if (!tex) return FX.target ? txFxRemove() : txFxClose();
-  const r = await edTypeset(tex, FX.size, FX.ss);
+  const own = { ...FX.own }, r = await edTypeset(tex, FX.size, own);
   if (!r.ok) { const err = $(".ed-fxerr", FX.pop); err.hidden = false; err.textContent = "The formula has a gap or a mistake: finish it, or Cancel"; return; }
-  addMaths({ [mathsKey(tex, FX.size, FX.ss)]: { w: r.w, h: r.h, d: r.d, svg: r.svg } });
+  addMaths({ [mathsKey(tex, FX.size, own)]: { w: r.w, h: r.h, d: r.d, svg: r.svg } });
   const t = FX.target, fresh = FX.fresh, place = FX.place;
+  const set = run => { for (const k of FX_SETTINGS) { if (own[k] != null) run[k] = own[k]; else delete run[k]; } return run; };   // (its settings as left)
   txFxClose();
-  if (fresh) return edPlace({ t: "text", w: Math.ceil(r.w + 2), paras: [{ runs: [{ tex }] }] }, r.h + r.d, place);
-  if (t?.ref) return edChange(q => { const o = edFind(edObjects(t.ref.fk, q), t.ref.id); o.paras[0].runs.find(x => "tex" in x).tex = tex; });
-  if (t) return txEdit((o, st) => { const { atoms, soft } = txAtoms(o.paras[t.p]); atoms[t.i] = { ...atoms[t.i], tex }; txWrite(o, t.p, atoms, soft, t.i, st); });
-  txInsertAtoms([{ tex }], null);
+  if (fresh) return edPlace({ t: "text", w: Math.ceil(r.w + 2), paras: [{ runs: [set({ tex })] }] }, r.h + r.d, place);
+  if (t?.ref) return edChange(q => { const o = edFind(edObjects(t.ref.fk, q), t.ref.id); set(Object.assign(o.paras[0].runs.find(x => "tex" in x), { tex })); });
+  if (t) return txEdit((o, st) => { const { atoms, soft } = txAtoms(o.paras[t.p]); atoms[t.i] = set({ ...atoms[t.i], tex }); txWrite(o, t.p, atoms, soft, t.i, st); });
+  txInsertAtoms([set({ tex })], null);
+}
+function txFxAt() {                                        // the relations, binary operators and digits picked in the field, or either side of its caret
+  const mf = FX?.mf;
+  if (!mf) return [];
+  const near = mf.selectionIsCollapsed ? [mf.position, mf.position + 1].map(k => mf.getElementInfo(k)?.latex) : [mf.getValue(mf.selection, "latex")];
+  const out = [];
+  for (const t of near.map(x => (x || "").trim())) {
+    const at = FX_REL[t] ? { k: "rel", c: FX_REL[t] } : FX_BIN[t] ? { k: "bin", c: FX_BIN[t] } : /^\d+$/.test(t) ? { k: "num" } : null;
+    if (at && !out.some(x => x.k === at.k)) out.push(at);
+  }
+  return out;
+}
+const FX_SPACE = { rel: ["thickmathspace", "Every =, ≈, <, → in this formula"], bin: ["mediummathspace", "Every +, −, ×, ± in this formula"] };
+function txFxOwn() {                                        // the formula's own settings for what is picked: its spaces, its numbers' size
+  const box = FX && $(".ed-fxown", FX.pop);
+  if (!box) return;
+  const ats = txFxAt();
+  box.hidden = !ats.length;
+  box.innerHTML = ats.map(at => {
+    if (at.k === "num") {
+      const full = FX.own.num != null;
+      return `<div class="ed-fxset"><span class="ed-fxlbl">Numbers</span><div class="tabs ed-seg" role="radiogroup" aria-label="The numbers' size">
+        <button role="radio" data-fx="own" data-k="num" data-v="" aria-checked="${!full}" title="Smaller than its letters, as MathType sets them (11 pt in 12 pt)">Smaller</button>
+        <button role="radio" data-fx="own" data-k="num" data-v="1" aria-checked="${full}" title="As big as its letters">Full size</button></div></div>`;
+    }
+    const [name, every] = FX_SPACE[at.k], v = FX.own[at.k] ?? SITE.mathjax.style.space[name], mine = FX.own[at.k] != null;
+    return `<div class="ed-fxset"><span class="ed-fxlbl" title="${esc(every)}">Space around ${esc(at.c)}</span><span class="stepper">${iconbtn("minus", "Less space", `data-fx="own" data-k="${at.k}" data-d="-1"${v <= 0 ? " disabled" : ""}`)}<output>${v.toFixed(2)} em</output>${iconbtn("plus", "More space", `data-fx="own" data-k="${at.k}" data-d="1"${v >= 1 ? " disabled" : ""}`)}</span>${btn("Standard", "", { sm: true, kind: "ghost", attrs: `data-fx="own" data-k="${at.k}" data-d="0"${mine ? "" : " disabled"}` })}</div>`;
+  }).join("");
+}
+function txFxOwnSet(d) {                                    // a setting changed: the space a step (0.05 em) more or less, or standard; the numbers' size
+  const k = d.k;
+  if (k === "num") { if (d.v) FX.own.num = 1; else delete FX.own.num; }
+  else if (d.d === "0") delete FX.own[k];
+  else FX.own[k] = Math.round(Math.min(1, Math.max(0, (FX.own[k] ?? SITE.mathjax.style.space[FX_SPACE[k][0]]) + 0.05 * +d.d)) * 100) / 100;
+  txFxOwn();
+  txFxPreview();
 }
 function txFxRemove() {
   const t = FX?.target;
@@ -831,6 +880,7 @@ document.addEventListener("click", ev => {
   if (d.fx === "ins") return txFxIns(d.v);
   if (d.fx === "tab") { store.set("ed-fxtab", d.v); for (const b of $$('[data-fx="tab"]', FX.pop)) b.setAttribute("aria-selected", String(b.dataset.v === d.v));
     $(".ed-fxpal", FX.pop).innerHTML = FX.keys(d.v); return txFxKeys(FX.pop); }
+  if (d.fx === "own") return txFxOwnSet(d);
   if (d.fx === "done") return txFxDone();
   if (d.fx === "cancel") return txFxClose();
   if (d.fx === "remove") return txFxRemove();

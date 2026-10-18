@@ -109,7 +109,7 @@ _CANON = str.maketrans({
 })
 
 
-BINARY = set("=+−-×÷±∓≈→←≤≥∝⇒≠≡<>∼")   # binary operators and relations: MathJax spaces them, they take no
+BINARY = set("=+−-×÷±∓≈→←≤≥∝⇒≠≡<>∼⟶⟹")   # binary operators and relations: MathJax spaces them, they take no
                                         # scripts, a line is never cut just after one, a formula leaves more room by one
 
 

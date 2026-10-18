@@ -1,6 +1,8 @@
 // MathJax 4 (Termes font, SVG) under Node: LaTeX in, typeset formulas out (docs/converter.md, "MathJax"), with the
 // papers' digits and operators (shared/mathjax/glyphs.json) and MathType's spacing (shared/mathjax/style.json).
 //   echo '[{"id": "f1", "tex": "r=\\frac{2GM}{c^{2}}", "size": 11}]' | node tools/mathcheck.mjs
+// A job may carry a formula's own settings (docs/data_format.md): script (its scripts' share of its size), rel and bin
+// (the space either side of its relations and of its binary operators, em), num (its numbers' share of its size).
 //   node tools/mathcheck.mjs --serve: one batch per line in, one line of results out, until stdin closes (the
 //   converter keeps one process for a run: tools/converter/mathjax.py)
 // For each: {id, ok, error, svg, w, h, d (pt: width, height above the baseline, depth below it), glyphs: [{c, x, y,
@@ -33,11 +35,19 @@ const tune = process.env.MATHJAX_TUNE ? JSON.parse(process.env.MATHJAX_TUNE)
 Object.assign(MathJax.startup.output.font.params, tune.params || {});
 Object.assign(MathJax._.util.lengths.MATHSPACE, tune.space || {});
 const N = MathJax._.core.MmlTree.MmlNodes;
-function scripts(share) {                                // the script size multiplier, per formula when it has its own
-  N.math.MmlMath.defaults.scriptsizemultiplier = share;
-  N.mstyle.MmlMstyle.defaults.scriptsizemultiplier = share;
+const SPACE = MathJax._.util.lengths.MATHSPACE, STYLE_SPACE = { ...SPACE };
+const SCRIPT = tune.script || 1 / Math.sqrt(2), NUMBER = tune.number || 11 / 12;
+let numbers = null;                                       // the numbers' size against the style's, for this formula
+MathJax.startup.input[0].postFilters.add(({ data }) => {
+  if (numbers) data.root.walkTree(n => { if (n.isKind("mn")) n.attributes.set("mathsize", numbers); });
+});
+function settings(job) {                                  // a formula's own settings, else the style's (MathJax-wide:
+  N.math.MmlMath.defaults.scriptsizemultiplier = job.script || SCRIPT;                    //  one formula at a time)
+  N.mstyle.MmlMstyle.defaults.scriptsizemultiplier = job.script || SCRIPT;
+  SPACE.thickmathspace = (job.rel ?? STYLE_SPACE.thickmathspace) || 1e-4;     // (0 is no space to MathJax: none
+  SPACE.mediummathspace = (job.bin ?? STYLE_SPACE.mediummathspace) || 1e-4;   //  set, so a ten-thousandth of an em)
+  numbers = job.num ? `${(job.num / NUMBER * 100).toFixed(3)}%` : null;   // (the digits are drawn at NUMBER of the size)
 }
-const SCRIPT = tune.script || 1 / Math.sqrt(2);
 const ROLE = { mfrac: ["num", "den"], msup: ["", "sup"], msub: ["", "sub"], msubsup: ["", "sub", "sup"],
                msqrt: ["rad"], mroot: ["rad", "idx"], mover: ["", "over"], munder: ["", "under"],
                munderover: ["", "under", "over"] };
@@ -110,7 +120,7 @@ async function typeset(jobs) {
 async function one(job) {
   const r = { id: job.id, ok: false };
   try {
-    scripts(job.script || SCRIPT);
+    settings(job);
     const node = await MathJax.tex2svgPromise(job.tex, { display: false });
     const svg = A.firstChild(node);
     const err = A.getAttribute(svg, "data-mjx-error") || (A.outerHTML(node).includes("merror") ? "error" : null);

@@ -1,10 +1,12 @@
 """MathJax for the converter (tools/mathcheck.mjs): LaTeX in, typeset formulas out.
 
-  typeset(jobs) -> {id: result}   jobs: [{id, tex, size, script?}]; a result as mathcheck.mjs gives it (ok, error,
-                                  w, h, d, glyphs, rules, svg)
+  typeset(jobs) -> {id: result}   jobs: [{id, tex, size, script?, rel?, bin?, num?}]; a result as mathcheck.mjs
+                                  gives it (ok, error, w, h, d, glyphs, rules, svg)
+  own(run) -> the job's settings of a formula's run (what it has of its own: `ss`, `rel`, `bin`, `num`)
+  ident(run) -> (LaTeX, its settings): the formula as MathJax sets it, whatever its size
 
 Each formula is typeset once at size 1 and kept on disk (courses/<course>/cache/convert/mathjax.sqlite) by its LaTeX
-and script share. Another size scales what was kept exactly as mathcheck.mjs scales it: every length there is
+and its own settings. Another size scales what was kept exactly as mathcheck.mjs scales it: every length there is
 v / 1000 * size; v / 1000 is kept and the product is made here, the same two floating-point operations, so a kept
 result equals a fresh one bit for bit (the SVG does not depend on the size). What is not kept is typeset by one node
 process kept open for the run (mathcheck.mjs --serve). The cache empties itself when mathcheck.mjs, its tuning files
@@ -18,6 +20,19 @@ MATHCHECK = os.path.join(ROOT, "tools", "mathcheck.mjs")
 INPUTS = [MATHCHECK, MATHJAX_STYLE, MATHJAX_GLYPHS,
           os.path.join(ROOT, "node_modules", "mathjax", "package.json"),
           os.path.join(ROOT, "node_modules", "@mathjax", "mathjax-termes-font", "package.json")]
+
+
+OWN = {"ss": "script", "rel": "rel", "bin": "bin", "num": "num"}   # a run's own settings and a job's names for them:
+                    # its scripts' share of its size, the space either side of its relations and of its binary
+                    # operators (em), its numbers' share of its size (docs/data_format.md)
+
+
+def own(run):
+    return {j: run[k] for k, j in OWN.items() if run.get(k) is not None}
+
+
+def ident(run):
+    return (run["tex"],) + tuple(run.get(k) for k in OWN)
 
 
 def _tuning():
@@ -67,7 +82,7 @@ def _store():
 
 
 def _key(job):
-    return json.dumps([job["tex"], job.get("script")], ensure_ascii=False)
+    return json.dumps([job["tex"]] + [job.get(j) for j in OWN.values()], ensure_ascii=False)
 
 
 def _js(x):
@@ -99,8 +114,8 @@ def typeset(jobs):
     if missing:
         unit = []
         for key in missing:
-            tex, script = json.loads(key)
-            unit.append({"id": key, "tex": tex, "size": 1, **({"script": script} if script is not None else {})})
+            tex, *settings = json.loads(key)
+            unit.append({"id": key, "tex": tex, "size": 1, **{j: v for j, v in zip(OWN.values(), settings) if v is not None}})
         for r in _fresh(unit):
             kept[r.pop("id")] = r
         _store().put_many({key: kept[key] for key in missing})

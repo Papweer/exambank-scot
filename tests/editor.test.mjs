@@ -345,6 +345,49 @@ async function formulas() {
     const now = await page.evaluate(nu => txAtoms(edFind(edObjects(nu.fk), nu.id).paras[nu.at.p]).atoms[nu.at.i].tex, nu);
     check(/^\\prescript\{/.test(now) && now !== nu.tex && now.replace(/\d/g, "") === nu.tex.replace(/\d/g, ""), "nuclides: a number changed, \\prescript kept", `${nu.tex} -> ${now}`);
   }
+  // a formula's own spacing and numbers' size: an = or a digit picked in the field shows its setting, Done keeps it
+  await open(page, "modern_2026_p2_q12");
+  const eq = await page.evaluate(() => { for (const sf of ED.surfaces) for (const b of edBoxes(sf)) if (b.o.t === "text") { let hit = null;
+    b.o.paras.forEach((p, pi) => txAtoms(p).atoms.forEach((a, i) => { if (!hit && /^[A-Za-z]=\d/.test(a.tex || "")) hit = { fk: b.fk, id: b.id, p: pi, i, tex: a.tex }; }));
+    if (hit) return hit; } return null; });
+  check(!!eq, "spacing: a formula with = and digits");
+  if (eq) {
+    const atom = () => page.evaluate(eq => { const a = txAtoms(edFind(edObjects(eq.fk), eq.id).paras[eq.p]).atoms[eq.i]; return { tex: a.tex, rel: a.rel ?? null, num: a.num ?? null }; }, eq);
+    const reopen = async () => { await page.evaluate(eq => { const sf = edSurfaceOf({ fk: eq.fk }), b = edBoxes(sf).find(x => x.id === eq.id);   // (in view first,
+      window.scrollBy({ top: sf.el.getBoundingClientRect().top + b.y - innerHeight / 3, behavior: "instant" });              //  as a formula clicked is)
+      txOpenFormula({ ref: { fk: eq.fk, id: eq.id }, p: eq.p, i: eq.i }); }, eq);
+      await page.waitForFunction(() => FX?.mf && document.querySelector(".ed-fx .ed-fxpre svg"), null, { timeout: 15000 }); };
+    const clickOn = latex => page.evaluate(latex => { const mf = FX.mf; for (let k = 1; k <= mf.lastOffset; k++) { const e = mf.getElementInfo(k);
+      if (latex.test(e?.latex || "") && e.bounds) { const b = e.bounds; return { x: b.left + b.width / 2, y: b.top + b.height / 2 }; } } return null; }, latex);
+    const before = await atom();
+    await reopen();
+    let p = await clickOn(/^=$/);
+    await page.mouse.click(p.x, p.y);
+    await page.waitForSelector('.ed-fxown:not([hidden]) [data-k="rel"]', { timeout: 5000 }).catch(() => {});
+    const label = await page.evaluate(() => document.querySelector(".ed-fxown:not([hidden]) .ed-fxlbl")?.textContent);
+    check(label === "Space around =", "spacing: the = picked in the field shows its space", label);
+    const out = () => page.evaluate(() => parseFloat(document.querySelector(".ed-fxown output")?.textContent));
+    const wide = () => page.evaluate(() => parseFloat(document.querySelector(".ed-fxpre svg")?.getAttribute("width")));
+    const v0 = await out(), w0 = await wide();
+    await page.click('[data-fx="own"][data-k="rel"][data-d="1"]');
+    await page.waitForFunction(w0 => parseFloat(document.querySelector(".ed-fxpre svg")?.getAttribute("width")) > w0, w0, { timeout: 5000 }).catch(() => {});
+    check(Math.abs(await out() - (v0 + 0.05)) < 0.006 && await wide() > w0, "spacing: + widens it, what it prints as too", `${v0} -> ${await out()}`);
+    await page.click('[data-fx="done"]');
+    await pause(600);
+    const after = await atom();
+    check(after.tex === before.tex && Math.abs(after.rel - Math.round((v0 + 0.05) * 100) / 100) < 1e-9, "spacing: Done keeps it on the formula", JSON.stringify({ before, after }));
+    await reopen();
+    p = await clickOn(/^\d$/);
+    await page.mouse.click(p.x, p.y);
+    await page.waitForSelector('.ed-fxown:not([hidden]) [data-k="num"]', { timeout: 5000 }).catch(() => {});
+    await page.click(`[data-fx="own"][data-k="num"][data-v="${before.num ? "" : "1"}"]`);
+    await pause(300);
+    await page.click('[data-fx="done"]');
+    await pause(600);
+    check((await atom()).num === (before.num ? null : 1), "spacing: a digit picked shows the numbers' size, changed and kept", JSON.stringify(await atom()));
+    await page.keyboard.press("Control+z"); await page.keyboard.press("Control+z");
+    check(JSON.stringify(await atom()) === JSON.stringify(before), "spacing: undo puts both back", JSON.stringify(await atom()));
+  }
   await ctx.close();
 }
 

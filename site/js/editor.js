@@ -41,13 +41,13 @@ const ED = {
 };
 
 // ---------- opening ----------
-const { mathsBox, mathsKey } = CORE.maths;
-const edMathsByTex = new Map();                             // LaTeX -> [{sz, ss, v}]: every size the question has it at
+const { mathsBox, mathsKey, mathsOwn } = CORE.maths;
+const edMathsByTex = new Map();                             // its own settings and LaTeX -> [{sz, v}]: every size the question has it at
 function edIndexMaths(q) {
   edMathsByTex.clear();
   for (const [k, v] of Object.entries(q.maths || {})) {
-    const m = /^([\d.]+)(?:\/([\d.]+))?\|([\s\S]*)$/.exec(k);
-    if (m) { if (!edMathsByTex.has(m[3])) edMathsByTex.set(m[3], []); edMathsByTex.get(m[3]).push({ sz: +m[1], ss: m[2] ? +m[2] : null, v }); }
+    const m = /^([\d.]+)([^|]*)\|([\s\S]*)$/.exec(k);
+    if (m) { const id = `${m[2]}|${m[3]}`; if (!edMathsByTex.has(id)) edMathsByTex.set(id, []); edMathsByTex.get(id).push({ sz: +m[1], v }); }
   }
 }
 // A formula at a size it was not typeset at (its group scaled): its SVG at the nearest size, scaled (the editor will
@@ -58,10 +58,10 @@ function edEnsureMaths(q) {
       if (!("tex" in r)) continue;
       const sz = r.size ?? o.size ?? style.size;
       if (mathsBox(r, sz)) continue;
-      const have = (edMathsByTex.get(r.tex) || []).filter(e => (e.ss ?? null) === (r.ss ?? null));
+      const have = edMathsByTex.get(`${mathsOwn(r)}|${r.tex}`) || [];
       if (!have.length) continue;
       const near = have.reduce((a, b) => Math.abs(b.sz - sz) < Math.abs(a.sz - sz) ? b : a), f = sz / near.sz;
-      addMaths({ [mathsKey(r.tex, sz, r.ss)]: { ...near.v, w: near.v.w * f, h: near.v.h * f, d: near.v.d * f } });
+      addMaths({ [mathsKey(r.tex, sz, r)]: { ...near.v, w: near.v.w * f, h: near.v.h * f, d: near.v.d * f } });
     }
     each(edKids(o), style);
   } };

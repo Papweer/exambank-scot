@@ -239,8 +239,8 @@ PIECE_CHARS = {"⎛": "(", "⎜": "(", "⎝": "(", "⎞": ")", "⎟": ")", "⎠"
                "⁡": "", "⁢": ""}
 
 
-def _by_place(items):
-    """[(char, place, x, y)] -> {place: [(char, y)] in x order}; bracket pieces as one bracket, spaces left out, a
+def by_place(items):
+    """[(char, place, x, y)] -> {place: [(char, y, x)] in x order}; bracket pieces as one bracket, spaces left out, a
     prime counted on the baseline wherever it was set (MathJax raises it)"""
     from converter.tex import canon
     norm = []
@@ -258,12 +258,13 @@ def _by_place(items):
         if seq and c in "()[]{}" and seq[-1][0] == c and abs(seq[-1][2] - x) < 2.0:
             continue                                          # one tall bracket drawn in pieces
         seq.append((c, y, x))
-    return {p: [(c, y) for c, y, _ in v] for p, v in out.items()}
+    return out
 
 
-PLACE_TOL = 0.45       # em: a glyph's height over the baseline as MathJax sets it, against the original (MathType sets
-                       # an exponent after a closing bracket at the bracket's top, up to 0.4 em above TeX's; a script
-                       # read on the wrong side of its base is 0.6 em or more off)
+PLACE_TOL = 0.5        # em: a glyph's height over the baseline as MathJax sets it, against the original (MathType sets
+                       # an exponent after a closing bracket at the bracket's top, up to 0.46 em above TeX's: Higher
+                       # 2017 scheme Q5's "(3·14 × 10¹¹)²" at its printed script share; a script read on the wrong
+                       # side of its base is 0.6 em or more off)
 
 
 def maths(spec, secs):
@@ -272,6 +273,7 @@ def maths(spec, secs):
     (maths_model.key_of)}], "ok"}"""
     from converter.sections import style_of, each_formula
     from converter.maths_model import override, key_of
+    from converter.mathjax import typeset, own
     from converter import tex as texmod
     found, jobs, n_model = [], [], 0
     for side, piece, src, sec, ph in each_formula(spec, secs):
@@ -287,8 +289,7 @@ def maths(spec, secs):
         found.append({"side": side, "piece": piece, "page": sec["page"], "tex": t, "expect": expect, "text": ph["text"],
                       "outline": ph.get("outline"), "size": ph["size"], "missing": missing,
                       "key": key_of(src, sec["page"], ph)})
-        jobs.append({"id": fid, "tex": t, "size": ph["size"], **({"script": ph["ss"]} if ph.get("ss") else {})})
-    from converter.mathjax import typeset
+        jobs.append({"id": fid, "tex": t, "size": ph["size"], **own(ph)})
     results = typeset(jobs)
     rep = {"formulas": len(found) + n_model, "model": n_model, "bad": []}
     for k, f in enumerate(found):
@@ -301,9 +302,9 @@ def maths(spec, secs):
         elif f["missing"]:
             why = "glyphs left out of the LaTeX: " + "".join(f["missing"])[:40]
         else:
-            want = _by_place(f["expect"])
-            got = _by_place([(g["c"], g["path"], g["x"], g["y"]) for g in r["glyphs"]])
-            text = lambda d: {p: "".join(c for c, _ in v) for p, v in d.items()}
+            want = by_place(f["expect"])
+            got = by_place([(g["c"], g["path"], g["x"], g["y"]) for g in r["glyphs"]])
+            text = lambda d: {p: "".join(c for c, *_ in v) for p, v in d.items()}
             tw, tg = text(want), text(got)
             if tw != tg:
                 diff = {p: (tw.get(p, ""), tg.get(p, "")) for p in sorted(set(tw) | set(tg)) if tw.get(p) != tg.get(p)}
@@ -311,7 +312,7 @@ def maths(spec, secs):
             else:                                             # each glyph at the original's height within its part
                 off = []                                      # (a part's own baseline may sit higher or lower: MathType
                 for p in want:                                # stacks fractions taller than TeX)
-                    pairs = [(c, y0 - y1) for (c, y0), (_, y1) in zip(want[p], got[p]) if y0 is not None and y1 is not None]
+                    pairs = [(c, y0 - y1) for (c, y0, _), (_, y1, _) in zip(want[p], got[p]) if y0 is not None and y1 is not None]
                     if pairs:
                         shift = statistics.median(d for _, d in pairs)
                         off += [(c, abs(d - shift)) for c, d in pairs]
