@@ -120,7 +120,8 @@ parts, two batches after a cache warm-up), $5.62.
   parts (86%); the reports' statements of intended demand, 9 of 14.
 - Challenging set by hand (2026-10-18, as for National 5) on 64 parts where the reports say otherwise about that very
   part, each in its "fixed": 43 from the part-by-part reports (2019, 2022-2025), 21 from the prose reports (2007,
-  2015-2018, read part by part). Now 349 of 358 against the part-by-part reports and 142 of 143 against the prose
+  2015-2018, read part by part), and one more since (2023 P1 Q18, 2026-10-18, when the report reader took a later
+  "only some"). Now 357 of 367 against the part-by-part reports (as read since then) and 142 of 143 against the prose
   ones; the old and Revised Highers 2008-2014 have no report and keep the run's labels.
 - Non-routine marks: current Higher 9-18% a paper (about 12%, which the user accepted), CfE Higher 12-19%, old Higher
   5-10%, Revised Higher 22-29%. Challenging parts: 21-40% a current or CfE paper.
@@ -133,7 +134,24 @@ parts, two batches after a cache warm-up), $5.62.
 - Non-routine marks 6-15% a paper; the reports' four statements of intent all agree; one question partly off the
   course (2015 Q10).
 - Challenging: the run agreed with the part-by-part reports on 263 of 350 parts (75%: it calls too few parts
-  challenging); 116 parts were set by hand from what the reports say about that very part (each in its "fixed"),
-  69 from the part-by-part reports (2019, 2022-2025) and 47 from the prose reports' lists (2014-2018). Now 330 of
-  350, and 225 of 228 against the prose lists. 2020 and 2026 have no report: their labels are the run's (33% and
-  35% challenging, against 38-53% in the reported years), so likely too few.
+  challenging); 116 parts were set by hand from what the reports say about that very part (each in its "fixed"), 69 from
+  the part-by-part reports (2019, 2022-2025) and 47 from the prose reports' lists (2014-2018), and one more (2022 P2
+  Q1(b)(i), when the reader took a later "only some"). Now 340 of 356, and 225 of 228 against the prose lists. 2020 and
+  2026 have no report: their labels are the run's (33% and 35% challenging, against 38-53% in the reported years), so
+  likely too few.
+
+## Advanced Higher Physics: where it stands
+
+- Classified 2026-10-18 (286 questions, 1,240 parts): a test on 2024, 2016 and old AH 2011 ($0.89), the challenging
+  guidance refined (how candidates did, not what the setters meant: the model had carried 2016 Q3(b)'s "anticipated
+  to be challenging" over), then the other 19 papers ($4.55; $5.44 in all). Merged; `tools/check.py`: 0 problems.
+- Non-routine marks 7-17% a current or CfE paper, 11-14% a Revised AH, 0-13% an old AH (mostly 0-4%: few parts
+  needed a step of their own). The reports' 18 statements of intent all agree. Off the course: the old AH's
+  relativistic mass and energy, Doppler effect, conductors in fields and quarks, each question's note naming its parts.
+- Challenging: the run agreed with the part-by-part reports (2019, 2022-2025) on 247 of 269 parts (92%) and with the
+  prose reports (2016-2018 and 2019's comments on the assessment, read by hand: 119 statements) on 107; 33 parts set by
+  hand from what the reports say about that very part (each in its "fixed"), 21 and 12. Now 268 of 269 (2022 Q10(c)(iii)
+  left: "many" got one mark of its sketch) and 119 of 119. 2020 and 2026 have no report: their labels are the run's (26%
+  and 27% challenging, against 37-57% in the reported years), so likely too few; the old and Revised AH (17-32%) have
+  none either (the Internet Archive was down when they were looked for: an old AH 2007 report, as Higher has, may be
+  there).
