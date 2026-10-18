@@ -388,6 +388,31 @@ async function formulas() {
     await page.keyboard.press("Control+z"); await page.keyboard.press("Control+z");
     check(JSON.stringify(await atom()) === JSON.stringify(before), "spacing: undo puts both back", JSON.stringify(await atom()));
   }
+  // an arrow's length, as printed (Higher 2026 P2 Q6's nuclear equations: 1.08 em): picked, it shows and changes
+  await open(page, "modern_2026_p2_q6");
+  const ar = await page.evaluate(() => { for (const sf of ED.surfaces) for (const b of edBoxes(sf)) if (b.o.t === "text") { let hit = null;
+    b.o.paras.forEach((p, pi) => txAtoms(p).atoms.forEach((a, i) => { if (!hit && /\\rightarrow/.test(a.tex || "") && a.arrow) hit = { fk: b.fk, id: b.id, p: pi, i, arrow: a.arrow }; }));
+    if (hit) return hit; } return null; });
+  check(ar?.arrow > 1, "arrows: the printed length kept on the formula", JSON.stringify(ar));
+  if (ar) {
+    const arrowOf = () => page.evaluate(ar => txAtoms(edFind(edObjects(ar.fk), ar.id).paras[ar.p]).atoms[ar.i].arrow ?? null, ar);
+    await page.evaluate(ar => { const sf = edSurfaceOf({ fk: ar.fk }), b = edBoxes(sf).find(x => x.id === ar.id);
+      window.scrollBy({ top: sf.el.getBoundingClientRect().top + b.y - innerHeight / 3, behavior: "instant" });
+      txOpenFormula({ ref: { fk: ar.fk, id: ar.id }, p: ar.p, i: ar.i }); }, ar);
+    await page.waitForFunction(() => FX?.mf && document.querySelector(".ed-fx .ed-fxpre svg"), null, { timeout: 15000 });
+    await page.evaluate(() => { const mf = FX.mf; for (let k = 1; k <= mf.lastOffset; k++) if (/^\\(rightarrow|to)$/.test(mf.getElementInfo(k)?.latex || "")) { mf.position = k; break; } });
+    await page.waitForSelector('.ed-fxown:not([hidden]) [data-k="arrow"]', { timeout: 5000 }).catch(() => {});
+    const shown = await page.evaluate(() => [...document.querySelectorAll(".ed-fxown .ed-fxset")].map(e => e.textContent.replace(/\s+/g, " ").trim()));
+    check(shown.some(t => t.startsWith("Arrow length") && t.includes(`${ar.arrow.toFixed(2)} em`)), "arrows: an arrow picked shows its length", JSON.stringify(shown));
+    const w0 = await page.evaluate(() => parseFloat(document.querySelector(".ed-fxpre svg")?.getAttribute("width")));
+    await page.click('[data-fx="own"][data-k="arrow"][data-d="1"]');
+    await page.waitForFunction(w0 => parseFloat(document.querySelector(".ed-fxpre svg")?.getAttribute("width")) > w0, w0, { timeout: 5000 }).catch(() => {});
+    await page.click('[data-fx="done"]');
+    await pause(600);
+    check(await arrowOf() === Math.round((ar.arrow + 0.1) * 100) / 100, "arrows: longer, and Done keeps it", String(await arrowOf()));
+    await page.keyboard.press("Control+z");
+    check(await arrowOf() === ar.arrow, "arrows: undo puts it back", String(await arrowOf()));
+  }
   await ctx.close();
 }
 

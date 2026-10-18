@@ -1,8 +1,8 @@
 """MathJax for the converter (tools/mathcheck.mjs): LaTeX in, typeset formulas out.
 
-  typeset(jobs) -> {id: result}   jobs: [{id, tex, size, script?, rel?, bin?, num?}]; a result as mathcheck.mjs
+  typeset(jobs) -> {id: result}   jobs: [{id, tex, size, script?, rel?, bin?, num?, arrow?}]; a result as mathcheck.mjs
                                   gives it (ok, error, w, h, d, glyphs, rules, svg)
-  own(run) -> the job's settings of a formula's run (what it has of its own: `ss`, `rel`, `bin`, `num`)
+  own(run) -> the job's settings of a formula's run (what it has of its own: `ss`, `rel`, `bin`, `num`, `arrow`)
   ident(run) -> (LaTeX, its settings): the formula as MathJax sets it, whatever its size
 
 Each formula is typeset once at size 1 and kept on disk (courses/<course>/cache/convert/mathjax.sqlite) by its LaTeX
@@ -22,9 +22,10 @@ INPUTS = [MATHCHECK, MATHJAX_STYLE, MATHJAX_GLYPHS,
           os.path.join(ROOT, "node_modules", "@mathjax", "mathjax-termes-font", "package.json")]
 
 
-OWN = {"ss": "script", "rel": "rel", "bin": "bin", "num": "num"}   # a run's own settings and a job's names for them:
-                    # its scripts' share of its size, the space either side of its relations and of its binary
-                    # operators (em), its numbers' share of its size (docs/data_format.md)
+OWN = {"ss": "script", "rel": "rel", "bin": "bin", "num": "num", "arrow": "arrow"}   # a run's own settings and a
+                    # job's names for them: its scripts' share of its size, the space either side of its relations and
+                    # of its binary operators (em), its numbers' share of its size, its arrows' length (em)
+                    # (docs/data_format.md)
 
 
 def own(run):

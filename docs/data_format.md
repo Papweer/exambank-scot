@@ -85,8 +85,8 @@ These were decided with the user and every part of the project keeps them.
   roles `response`, `marks` and `guidance` (Expected response, Max mark, Additional guidance); multiple choice has
   none, its `answer` is the scheme.
 - `maths`: every formula typeset, keyed by size, its own settings and LaTeX (`<size>|<LaTeX>`, with what it has of
-  its own between: `/<script share>`, `r<rel>`, `b<bin>`, `n<num>`, each to two places: `12.04/0.61r0.09|…`), so the
-  site draws them without MathJax.
+  its own between: `/<script share>`, `r<rel>`, `b<bin>`, `n<num>`, `a<arrow>`, each to two places:
+  `12.04/0.61r0.09|…`), so the site draws them without MathJax.
 - Your own questions add `"origin": "local"`, `created`, `modified` and, when copied, `"derived_from": {"id", "hash"}`
   (the bank question and its version when copied, so the site can say when the bank's has changed).
 
@@ -125,7 +125,8 @@ Every object has `id`, `t`, `x`, `y` (top-left) and optionally `rot` (degrees cl
   settings where they differ from the papers' on the whole (`shared/mathjax/style.json`), as printed: `ss` (its
   scripts' share of its size), `rel` and `bin` (the space either side of its relations, = ≈ < →, and of its binary
   operators, + − × ±: em, 0 to 1), `num` (its numbers' share of its size: 1 where they are as big as its letters, else
-  MathType's 11 pt in 12 pt); the editor changes `rel`, `bin` and `num`. `{"lb": 1}` (a soft break), `{"br": 1}` (a
+  MathType's 11 pt in 12 pt), `arrow` (its arrows' length, em: each drawn that long, its head as it is; else Symbol's
+  arrow, 0.99 em, a long one 1.6); the editor changes `rel`, `bin`, `num` and `arrow`. `{"lb": 1}` (a soft break), `{"br": 1}` (a
   forced one), `{"tab": 1}`. Lines end only at `lb`, `br` or the paragraph's end.
 - **`img`**: `src`, `w`, `h`: a drawing from the paper (an SVG with its text left out; a PNG for a very dense one)
   or a picture. `src` is a path in the course's data, or a data URL in your own questions.

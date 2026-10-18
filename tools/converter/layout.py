@@ -27,12 +27,14 @@ METRICS = os.path.join(SITE_DIR, "fonts", "sqa-font-metrics.json")
 _metrics = None
 MATHS = {}      # maths_key -> {"w", "h", "d", "svg"}: the typeset formulas the site draws (export fills it; maths.js)
 TYPESET = {}    # mathjax.ident (LaTeX, own settings) -> MathJax's width at size 1 (the re-setting fills it first)
-OWN_KEY = (("rel", "r"), ("bin", "b"), ("num", "n"))   # a formula's own settings in its key, after its script share
+OWN_KEY = (("rel", "r"), ("bin", "b"), ("num", "n"), ("arrow", "a"))   # a formula's own settings in its key, after its
+                                                                        # script share
 
 
 def maths_key(run, style):
-    """a formula's key in the maths cache: its size, its own settings where it has them (its script share; r, b, n:
-    the space about its relations and binary operators, its numbers' share) and its LaTeX (maths.js builds the same)"""
+    """a formula's key in the maths cache: its size, its own settings where it has them (its script share; r, b, n, a:
+    the space about its relations and binary operators, its numbers' share, its arrows' length) and its LaTeX
+    (maths.js builds the same)"""
     return f"{size(run, style):.2f}" + (f"/{run['ss']:.2f}" if run.get("ss") else "") + \
         "".join(f"{p}{run[k]:.2f}" for k, p in OWN_KEY if run.get(k) is not None) + f"|{run['tex']}"
 

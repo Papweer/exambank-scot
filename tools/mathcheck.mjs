@@ -2,7 +2,8 @@
 // papers' digits and operators (shared/mathjax/glyphs.json) and MathType's spacing (shared/mathjax/style.json).
 //   echo '[{"id": "f1", "tex": "r=\\frac{2GM}{c^{2}}", "size": 11}]' | node tools/mathcheck.mjs
 // A job may carry a formula's own settings (docs/data_format.md): script (its scripts' share of its size), rel and bin
-// (the space either side of its relations and of its binary operators, em), num (its numbers' share of its size).
+// (the space either side of its relations and of its binary operators, em), num (its numbers' share of its size),
+// arrow (its arrows' length, em: each drawn that long, its shaft lengthened, as tools/mathjax_glyphs.py's lengthened).
 //   node tools/mathcheck.mjs --serve: one batch per line in, one line of results out, until stdin closes (the
 //   converter keeps one process for a run: tools/converter/mathjax.py)
 // For each: {id, ok, error, svg, w, h, d (pt: width, height above the baseline, depth below it), glyphs: [{c, x, y,
@@ -31,6 +32,8 @@ const tune = process.env.MATHJAX_TUNE ? JSON.parse(process.env.MATHJAX_TUNE)
       if (v === "normal" || font.variant[v]?.chars[+code]) font.variant[v].chars[+code] = data;
   for (const [code, d] of Object.entries(glyphs.delimiters || {}))   // tall brackets from the pieces
     Object.assign(font.delimiters[+code], d);
+  for (const [code, data] of Object.entries(glyphs.arrows || {}))     // (the normal variant's alone: a labelled arrow
+    font.variant.normal.chars[+code] = data;                          //  is stretched from Termes's own pieces)
 }
 Object.assign(MathJax.startup.output.font.params, tune.params || {});
 Object.assign(MathJax._.util.lengths.MATHSPACE, tune.space || {});
@@ -38,6 +41,19 @@ const N = MathJax._.core.MmlTree.MmlNodes;
 const SPACE = MathJax._.util.lengths.MATHSPACE, STYLE_SPACE = { ...SPACE };
 const SCRIPT = tune.script || 1 / Math.sqrt(2), NUMBER = tune.number || 11 / 12;
 let numbers = null;                                       // the numbers' size against the style's, for this formula
+const ARROWS = Object.fromEntries([0x2192, 0x2190, 0x2194, 0x21D2, 0x21D0, 0x21D4, 0x27F6, 0x27F5, 0x27F7, 0x27F9, 0x27F8, 0x27FA]
+  .filter(c => MathJax.startup.output.font.variant.normal.chars[c]).map(c => [c, MathJax.startup.output.font.variant.normal.chars[c]]));
+const PATH_ARGS = { M: "xy", L: "xy", T: "xy", H: "x", V: "y", Q: "xyxy", S: "xyxy", C: "xyxyxy", Z: "" };
+function lengthened([h, d, w, opts], len) {               // an arrow drawn len em long: its points right of its middle moved on
+  const dx = (len - w) * 1000, mid = w * 500;
+  let cmd = "M", k = 0;
+  const p = opts.p.replace(/([MLTHVQSCZ])|(-?[\d.]+)/g, (m, c, n) => {
+    if (c) { cmd = c; k = 0; return c; }
+    const axis = PATH_ARGS[cmd][k++ % PATH_ARGS[cmd].length];
+    return axis === "x" && +n > mid ? String(Math.round(+n + dx)) : n;
+  });
+  return [h, d, len, { ...opts, p }];
+}
 MathJax.startup.input[0].postFilters.add(({ data }) => {
   if (numbers) data.root.walkTree(n => { if (n.isKind("mn")) n.attributes.set("mathsize", numbers); });
 });
@@ -47,6 +63,8 @@ function settings(job) {                                  // a formula's own set
   SPACE.thickmathspace = (job.rel ?? STYLE_SPACE.thickmathspace) || 1e-4;     // (0 is no space to MathJax: none
   SPACE.mediummathspace = (job.bin ?? STYLE_SPACE.mediummathspace) || 1e-4;   //  set, so a ten-thousandth of an em)
   numbers = job.num ? `${(job.num / NUMBER * 100).toFixed(3)}%` : null;   // (the digits are drawn at NUMBER of the size)
+  for (const [c, glyph] of Object.entries(ARROWS))
+    MathJax.startup.output.font.variant.normal.chars[c] = job.arrow ? lengthened(glyph, job.arrow) : glyph;
 }
 const ROLE = { mfrac: ["num", "den"], msup: ["", "sup"], msub: ["", "sub"], msubsup: ["", "sub", "sup"],
                msqrt: ["rad"], mroot: ["rad", "idx"], mover: ["", "over"], munder: ["", "under"],

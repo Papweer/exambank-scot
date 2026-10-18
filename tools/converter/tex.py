@@ -86,7 +86,8 @@ def _long_arrows(gs):
                 grown = False
                 for h in gs:
                     if h["c"] == "⎯" and id(h) not in shaft and abs(h["y"] - g["y"]) < 0.5 and h["bb"][0] < x0 and \
-                            abs(x0 - h["bb"][2]) < 0.3 * g["sz"]:
+                            h["bb"][2] > x0 - 0.3 * g["sz"]:              # (set against it or under it: MathType
+                                                                          #  overlaps a head and its last piece)
                         x0, grown = h["bb"][0], True
                         shaft.add(id(h))
             if x0 < g["bb"][0]:

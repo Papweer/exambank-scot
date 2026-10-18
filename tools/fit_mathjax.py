@@ -52,7 +52,7 @@ def collect(ids):
                                 if g is not None and y is not None:
                                     ex.append([T.canon(c), p, g["x"], y, g["sz"], _number(g, body)])
                             found.append({"src": src, "tex": t, "size": ph["size"], "ss": ph.get("ss"), "num": ph.get("num"),
-                                          "expect": ex})
+                                          "arrow": ph.get("arrow"), "expect": ex})
     return found
 
 

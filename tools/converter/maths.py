@@ -14,7 +14,7 @@ alone (a unit's Ω, a ½) is text. Body-face digits and operators, and Symbol-fo
 characters, join a formula only between two of its glyphs: "where v = 3·0 m s⁻¹" makes only v maths.
 """
 import json, re, statistics
-from common import MATHJAX_STYLE
+from common import MATHJAX_STYLE, MATHJAX_GLYPHS
 from converter import lines
 from converter.faces import family, role, MATHS_ONLY
 from converter.geometry import centre_x, joins
@@ -47,6 +47,12 @@ NUMBER = _STYLE["number"]   # the papers' numbers are set at this share of the m
                             # a formula whose numbers are nearer its letters' size carries "num": 1.0 (most schemes')
 SCRIPT_KEEP = 0.015         # a formula whose scripts differ from SCRIPT by this much carries its own share (`ss`)
 FULL = 0.85                 # of a fraction's or root's largest glyph: its glyphs this big are full size (not scripts)
+HEADS = set("→←↔⇒⇐⇔")       # an arrow's head (with the extenders "⎯" set against it: a long one, tex.py's
+                            # \longrightarrow)
+_ARROWS = json.load(open(MATHJAX_GLYPHS))["arrows"]
+ARROW = _ARROWS[str(ord("→"))][2]          # em: MathJax's arrow (Symbol's, as the papers print it) and a long one's
+LONG_ARROW = _ARROWS[str(ord("⟶"))][2]
+ARROW_KEEP = 0.05           # em: a formula whose arrows were printed this much longer or shorter keeps their length
 
 
 def segments(d):
@@ -770,6 +776,30 @@ def _number(g, body):
     return (g["c"].isdigit() or g["c"] in ".,·") and role(g, body) == "text"
 
 
+def _arrow_length(gs, sz):
+    """its arrows' printed length (em of its size, their median: N5 2014 scheme's "88 → 44 → 22" set in 16 pt arrows,
+    1.33 em), where one differs from what MathJax draws by ARROW_KEEP or more (an arrow with extenders is a long one)
+    -> length or None"""
+    lengths, off = [], False
+    for g in gs:
+        if g["c"] not in HEADS:
+            continue
+        a0, a1 = lines.along(g)
+        grown = True
+        while grown:                                              # (the shaft's pieces either side, set against it)
+            grown = False
+            for h in gs:
+                if h["c"] == "⎯" and abs(h["y"] - g["y"]) < 0.5:
+                    b0, b1 = lines.along(h)
+                    if (b0 < a0 and b1 > a0 - 0.3 * g["sz"]) or (b1 > a1 and b0 < a1 + 0.3 * g["sz"]):   # (or under it)
+                        a0, a1, grown = min(a0, b0), max(a1, b1), True
+        length = (a1 - a0) / sz
+        long = (a1 - a0) - (lines.along(g)[1] - lines.along(g)[0]) > 0.5
+        lengths.append(length)
+        off |= abs(length - (LONG_ARROW if long else ARROW)) >= ARROW_KEEP
+    return round(statistics.median(lengths), 2) if off else None
+
+
 def _placeholder(members, k, body=""):
     gs, draws = [], []
     for g in members:
@@ -809,12 +839,13 @@ def _placeholder(members, k, body=""):
     sz = statistics.median(maths) if maths else statistics.median(numbers) / NUMBER if numbers else \
         statistics.median(g["sz"] for g in base)
     share = 1.0 if maths and numbers and statistics.median(numbers) / sz >= (NUMBER + 1) / 2 else NUMBER
+    arrow = _arrow_length(gs, sz)
     own = [g["sz"] / (share if _number(g, body) else 1.0) for g in gs]                 # each glyph at maths size
     small = [s for s in own if 0.4 * sz <= s < 0.8 * sz]                         # (a script's size)
     ss = round(statistics.median(small) / sz, 2) if small else None              # its scripts' share of it
     f = {"glyphs": sorted(g["n"] for g in gs), "drawings": sorted(set(draws)), "box": box, "y": y,
          "size": sz, **({"ss": ss} if ss and abs(ss - SCRIPT) >= SCRIPT_KEEP else {}),
-         **({"num": share} if share != NUMBER else {}), "w": round(a1 - a0, 2), "h": round(y - box[1], 2), "d": round(box[3] - y, 2), "k": k,
+         **({"num": share} if share != NUMBER else {}), **({"arrow": arrow} if arrow else {}), "w": round(a1 - a0, 2), "h": round(y - box[1], 2), "d": round(box[3] - y, 2), "k": k,
          "text": "".join(g["c"] for g in sorted(gs, key=lambda g: lines.along(g)[0])),
          "chars": {g["n"]: g["c"] for g in gs},            # as read (a raised full stop is "·")
          "drawn": [{k: v for k, v in g.items() if k != "lv"} for g in gs if g.get("drawn") is not None]}

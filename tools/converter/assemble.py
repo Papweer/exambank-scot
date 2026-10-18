@@ -17,7 +17,7 @@ source keeps `at`, the page point its frame origin sits on, so the original can 
 Object ids run o1, o2… in reading order over the pieces in order. Each extracted object keeps `from`, its box in the
 piece's frame. Coordinates are rounded to 0.01 pt.
 """
-import math
+import math, re
 from collections import Counter
 import catalogue
 from converter import layout
@@ -46,9 +46,11 @@ def _clean_runs(rs, src, pno, style, turned=False):
             run = {"tex": t, "_ph": {"w": R(ph["w"]), "h": R(ph["h"]), "d": R(ph["d"])}}
             if abs(ph["size"] - style["size"]) > SIZE_TOL:
                 run["size"] = R(ph["size"])
-            for k in ("ss", "num"):                           # its scripts and numbers at their printed share of its
-                if ph.get(k):                                 # size
-                    run[k] = ph[k]
+            for k in ("ss", "num", "arrow"):                  # its scripts and numbers at their printed share of its
+                if ph.get(k):                                 # size, its arrows at their printed length (not a
+                    run[k] = ph[k]                            # labelled arrow's: its label sets it)
+            if re.search(r"\\x(right|left)arrow", t):
+                run.pop("arrow", None)
             if expect and not turned:                         # its spacing as printed (the rules' reading: where its
                 run.update(spacing.fit(t, expect, ph["size"], mathjax.own(run)))   # glyphs were; not turned text)
             out.append(run)

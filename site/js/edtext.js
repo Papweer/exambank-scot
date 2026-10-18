@@ -685,7 +685,8 @@ function txToolsState() {                                   // what the text too
 // the bank has them. "Prints as" is MathJax's drawing (the field's own look is MathLive's); the LaTeX is a side option.
 // A sign or a digit picked in the field (or at its caret) shows the formula's own setting for it, as the converter
 // fitted it to the paper: the space either side of its relations (= ≈ < →) or of its binary operators (+ − ×), its
-// numbers' size (MathType's, smaller than its letters, or as big); a run's rel, bin and num (docs/data_format.md).
+// arrows' length, its numbers' size (MathType's, smaller than its letters, or as big); a run's rel, bin, arrow and num
+// (docs/data_format.md).
 const TX_PAL = {
   Shapes: [["\\frac{□}{□}", "A fraction"], ["□^{□}", "A power"], ["□_{□}", "A subscript"], ["\\sqrt{□}", "A root"], ["\\vec{□}", "A vector"], ["\\bar{□}", "A mean"],
            ["\\prescript{□}{□}{\\mathrm{X}}", "A nuclide"], ["\\Delta □", "A change in"], ["\\left(□\\right)", "Tall brackets"], ["\\mathrm{□}", "Upright letters"]],
@@ -702,12 +703,13 @@ const fxUnbrace = s => s.startsWith("{") ? s.slice(1, -1) : s;
 const fxInto = t => t.replace(/½/g, "\\half ").replace(FX_PRE, (m, a, z, x) => `{}^{${a}}_{${z}}${/^(\\mathrm\{[^{}]*\}|[A-Za-z])$/.test(x) ? x : `{${x}}`}`);
 const fxOutOf = t => t.replace(/\\half ?/g, "½").replace(FX_NUC, (m, a1, z1, z2, a2, x) => `\\prescript{${fxUnbrace(a1 ?? a2)}}{${fxUnbrace(z1 ?? z2)}}{${fxUnbrace(x)}}`);
 let FX = null;                                              // the formula open: {target, fresh, tex, size, own, own0, mf, initial, pop}
-const FX_SETTINGS = ["ss", "rel", "bin", "num"];            // a formula's own settings (its scripts' share: the converter's alone)
+const FX_SETTINGS = ["ss", "rel", "bin", "num", "arrow"];   // a formula's own settings (its scripts' share: the converter's alone)
 const fxOwnOf = r => Object.fromEntries(FX_SETTINGS.filter(k => r[k] != null).map(k => [k, r[k]]));
 const FX_REL = { "=": "=", "\\approx": "≈", "\\ne": "≠", "\\neq": "≠", "<": "<", ">": ">", "\\le": "≤", "\\leq": "≤", "\\ge": "≥",
   "\\geq": "≥", "\\to": "→", "\\rightarrow": "→", "\\longrightarrow": "⟶", "\\leftarrow": "←", "\\Rightarrow": "⇒", "\\propto": "∝",
   "\\equiv": "≡", "\\sim": "∼" };
 const FX_BIN = { "+": "+", "-": "−", "\\times": "×", "\\pm": "±", "\\mp": "∓", "\\div": "÷" };
+const FX_ARROW = new Set(["→", "⟶", "←", "⇒", "↔"]);       // (the relations that are arrows: theirs is a length too)
 function txFormula(target) {                                // target: null (a new one at the caret), {p, i} (the edited text's),
   const fresh = target?.fresh;                              //  {ref} (a formula object), {fresh} (a new formula object)
   const o = fresh ? null : target?.ref ? edFind(edObjects(target.ref.fk, ED.q), target.ref.id) : txObj();
@@ -827,18 +829,24 @@ function txFxAt() {                                        // the relations, bin
   const mf = FX?.mf;
   if (!mf) return [];
   const near = mf.selectionIsCollapsed ? [mf.position, mf.position + 1].map(k => mf.getElementInfo(k)?.latex) : [mf.getValue(mf.selection, "latex")];
-  const out = [];
+  const out = [], add = at => { if (!out.some(x => x.k === at.k)) out.push(at); };
   for (const t of near.map(x => (x || "").trim())) {
-    const at = FX_REL[t] ? { k: "rel", c: FX_REL[t] } : FX_BIN[t] ? { k: "bin", c: FX_BIN[t] } : /^\d+$/.test(t) ? { k: "num" } : null;
-    if (at && !out.some(x => x.k === at.k)) out.push(at);
+    if (FX_REL[t]) { add({ k: "rel", c: FX_REL[t] }); if (FX_ARROW.has(FX_REL[t])) add({ k: "arrow", c: FX_REL[t] }); }
+    else if (FX_BIN[t]) add({ k: "bin", c: FX_BIN[t] });
+    else if (/^\d+$/.test(t)) add({ k: "num" });
   }
   return out;
 }
-const FX_SPACE = { rel: ["thickmathspace", "Every =, ≈, <, → in this formula"], bin: ["mediummathspace", "Every +, −, ×, ± in this formula"] };
-function txFxOwn() {                                        // the formula's own settings for what is picked: its spaces, its numbers' size
+const FX_STEP = {                                           // a stepped setting: its step, bounds, what it is without one of its own
+  rel: { step: 0.05, min: 0, max: 1, std: () => SITE.mathjax.style.space.thickmathspace, label: c => `Space around ${c}`, every: "Every =, ≈, <, → in this formula" },
+  bin: { step: 0.05, min: 0, max: 1, std: () => SITE.mathjax.style.space.mediummathspace, label: c => `Space around ${c}`, every: "Every +, −, ×, ± in this formula" },
+  arrow: { step: 0.1, min: 0.5, max: 4, std: c => SITE.mathjax.glyphs.arrows?.[c.codePointAt(0)]?.[2] ?? 1, label: () => "Arrow length", every: "Every arrow in this formula" },
+};
+function txFxOwn() {                                        // the formula's own settings for what is picked: its spaces, arrows, numbers' size
   const box = FX && $(".ed-fxown", FX.pop);
   if (!box) return;
   const ats = txFxAt();
+  FX.at = ats;
   box.hidden = !ats.length;
   box.innerHTML = ats.map(at => {
     if (at.k === "num") {
@@ -847,15 +855,18 @@ function txFxOwn() {                                        // the formula's own
         <button role="radio" data-fx="own" data-k="num" data-v="" aria-checked="${!full}" title="Smaller than its letters, as MathType sets them (11 pt in 12 pt)">Smaller</button>
         <button role="radio" data-fx="own" data-k="num" data-v="1" aria-checked="${full}" title="As big as its letters">Full size</button></div></div>`;
     }
-    const [name, every] = FX_SPACE[at.k], v = FX.own[at.k] ?? SITE.mathjax.style.space[name], mine = FX.own[at.k] != null;
-    return `<div class="ed-fxset"><span class="ed-fxlbl" title="${esc(every)}">Space around ${esc(at.c)}</span><span class="stepper">${iconbtn("minus", "Less space", `data-fx="own" data-k="${at.k}" data-d="-1"${v <= 0 ? " disabled" : ""}`)}<output>${v.toFixed(2)} em</output>${iconbtn("plus", "More space", `data-fx="own" data-k="${at.k}" data-d="1"${v >= 1 ? " disabled" : ""}`)}</span>${btn("Standard", "", { sm: true, kind: "ghost", attrs: `data-fx="own" data-k="${at.k}" data-d="0"${mine ? "" : " disabled"}` })}</div>`;
+    const S = FX_STEP[at.k], v = FX.own[at.k] ?? S.std(at.c), mine = FX.own[at.k] != null;
+    return `<div class="ed-fxset"><span class="ed-fxlbl" title="${esc(S.every)}">${esc(S.label(at.c))}</span><span class="stepper">${iconbtn("minus", at.k === "arrow" ? "Shorter" : "Less space", `data-fx="own" data-k="${at.k}" data-d="-1"${v <= S.min ? " disabled" : ""}`)}<output>${v.toFixed(2)} em</output>${iconbtn("plus", at.k === "arrow" ? "Longer" : "More space", `data-fx="own" data-k="${at.k}" data-d="1"${v >= S.max ? " disabled" : ""}`)}</span>${btn("Standard", "", { sm: true, kind: "ghost", attrs: `data-fx="own" data-k="${at.k}" data-d="0"${mine ? "" : " disabled"}` })}</div>`;
   }).join("");
 }
-function txFxOwnSet(d) {                                    // a setting changed: the space a step (0.05 em) more or less, or standard; the numbers' size
+function txFxOwnSet(d) {                                    // a setting changed: a step more or less, or standard; the numbers' size
   const k = d.k;
   if (k === "num") { if (d.v) FX.own.num = 1; else delete FX.own.num; }
   else if (d.d === "0") delete FX.own[k];
-  else FX.own[k] = Math.round(Math.min(1, Math.max(0, (FX.own[k] ?? SITE.mathjax.style.space[FX_SPACE[k][0]]) + 0.05 * +d.d)) * 100) / 100;
+  else {
+    const S = FX_STEP[k], c = FX.at?.find(x => x.k === k)?.c ?? "→";
+    FX.own[k] = Math.round(Math.min(S.max, Math.max(S.min, (FX.own[k] ?? S.std(c)) + S.step * +d.d)) * 100) / 100;
+  }
   txFxOwn();
   txFxPreview();
 }

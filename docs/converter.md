@@ -373,8 +373,11 @@ change.
 numbers in Trebuchet MS and = + − × ⋅ ± ( ) [ ] in Symbol, with scripts at 58-67% (TeX: 71%), tighter spaces round
 relations and operators and no null delimiter space beside a fraction. So:
 
-- `tools/mathjax_glyphs.py` writes `shared/mathjax/glyphs.json`: the digits from `sqa-font`, the operators and
-  brackets from the installed Symbol, in MathJax's font format; tall brackets are built from Symbol's pieces.
+- `tools/mathjax_glyphs.py` writes `shared/mathjax/glyphs.json`: the digits from `sqa-font`, the operators,
+  brackets and arrows from the installed Symbol (its arrow 0.99 em, as printed; Termes's is 0.85), in MathJax's font
+  format; tall brackets are built from Symbol's pieces, long arrows (`\longrightarrow`) are Symbol's lengthened to
+  TeX's 1.6 em. The arrows replace the plain glyphs alone: a labelled arrow (`\xrightarrow`) is stretched from
+  Termes's own pieces (Symbol's whole arrows as pieces drew a head at its tail).
 - `tools/fit_mathjax.py` fits `shared/mathjax/style.json` (script size, operator spaces, font parameters) to the
   printed glyph positions by coordinate search; MathType sets numbers at 11 pt in 12 pt maths (`number`: 0.9167).
   The space after a script is TeX's own 0.05 em: the fitted 0.11 matched the steps between glyphs no better (mean
@@ -390,8 +393,12 @@ spacing, a typed space or none about "="; numbers at 11 pt in 12 pt maths or as 
 style a formula's width differed from its printed one by up to a tenth (10th-90th percentile 0.90-1.09 of it; no
 part of that was the papers' stretched formulas: a MathType picture resized unevenly, half the schemes' formulas,
 is read at its horizontal scale, its width kept). A formula keeps its own settings where they differ (its run's
-`rel`, `bin`, `num`: docs/data_format.md), which `mathcheck.mjs` and the editor's MathJax apply to it alone and the
-editor changes: `num` from its glyphs' sizes (above); `rel` and `bin` by `spacing.py`, which typesets it with the
+`rel`, `bin`, `num`, `arrow`: docs/data_format.md), which `mathcheck.mjs` and the editor's MathJax apply to it alone
+and the editor changes: `num` from its glyphs' sizes (above); `arrow` its arrows' printed length (a head with the
+extenders set against it or under it; the median), where 0.05 em or more from Symbol's (a long one's 1.6 em), not
+a labelled arrow's (its label sets it): each of its arrows drawn that long, every point right of the glyph's middle
+moved on, so the shaft grows and the head stays (N5's 2014 and 2026 schemes' "88 → 44 → 22", "½ → ¼ → ⅛" at
+1.33-1.36 em; Higher's long arrows up to 2.6 em); `rel` and `bin` by `spacing.py`, which typesets it with the
 style, pairs its glyphs with the printed ones place by place and finds the two spaces that best line them all up
 (least squares on each glyph's drift from where it was printed, held towards the style's), so the spaces also take
 up what MathJax sets wider elsewhere, a fraction with a subscripted denominator; 0.03 em or more from the style's,
