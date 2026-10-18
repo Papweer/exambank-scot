@@ -94,9 +94,9 @@ function bdBooklets() {
       }
       const el = renderPiece(fillSlots(q, piece, nums[id], { labels }), q.style, { fill: true });
       const x0 = Math.min(0, piece.x0 || 0);
-      Object.assign(el.style, { width: `${Math.ceil(piece.w - x0)}px`, height: `${Math.ceil(piece.h)}px`, marginLeft: `${x0 - left}px` });
+      Object.assign(el.style, { width: `${Math.ceil(piece.w - x0)}px`, height: `${Math.ceil(el.frameHeight)}px`, marginLeft: `${x0 - left}px` });
       if (k === 0 && L.source) el.dataset.src = shortLabel(C.byId[id]);
-      cur.push({ el, h: Math.ceil(piece.h) + 8, item: id, first: k === 0, part: key });
+      cur.push({ el, h: Math.ceil(el.frameHeight) + 8, item: id, first: k === 0, part: key });
       if (meta?.marks == null) return;
       if (isWritten && L.space) cur.push({ el: null, h: Math.min(bdSpaceOf(id, key), bdMaxSpace()), item: id, part: key });
       units.push({ blocks: cur, brk: BD.pbreaks.has(`${id}|${key}`) });

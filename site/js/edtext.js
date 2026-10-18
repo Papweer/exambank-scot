@@ -431,10 +431,15 @@ function txDraw(changed = false) {
   const o = txObj();
   if (!o) { ET = null; return edRefresh(); }
   ET.a = txClamp(o, ET.a); ET.f = txClamp(o, ET.f);
-  if (changed || !ET.ce?.isConnected) txCeRender(); else txCeSelect();
+  if (changed && txResized()) edRefresh();                  // (its piece taller or shorter to hold it: the sheets drawn again)
+  else if (changed || !ET.ce?.isConnected) txCeRender(); else txCeSelect();
   edOverlay();
   edRefreshChrome();                                        // (the panel: typing changes nothing it shows)
   txSelBar();
+}
+function txResized() {                                     // does the piece (or marking row) the text is in now need another
+  const fr = edSurfaceOf(ET.ref)?.frames.find(f => f.fk === ET.ref.fk), p = fr?.el.closest(".piece");   //  height (as tall as its
+  return !!p && Math.ceil(CORE.piece.frameHeight(edHolder(ET.ref.fk), edStyle(ET.ref.fk))) !== Math.ceil(p.frameHeight);   //  lowest object)?
 }
 function txOverlay(sf) {                                    // (edOverlay, for the sheet the edited text is on)
   const F = txFrame();

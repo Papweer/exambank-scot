@@ -77,7 +77,8 @@ laptops and tablets (current Chrome, Edge, Firefox, Safari); phones view and pra
   paper: "·" to 2020, "." from 2022); ^ raises and _ lowers to a space; "-" in a raised run is the papers' minus;
   "3 x10^" is "3 × 10" with a raised power. Ctrl+Z after an aid puts back what was typed.
 - What a text now runs into that it did not as printed (a figure, another text) is outlined and named; nothing else
-  moves (a text that grows does not push what is below).
+  moves (a text that grows does not push what is below). Its piece (or marking row) grows to hold it as it is typed and
+  shrinks back as far as its printed height: a piece is drawn as tall as its lowest object (2026-10-18).
 - A formula is one chip in its line; a click opens **MathLive**, a visual formula editor: typed as it looks ("/" a
   fraction, "^" a power), keys for shapes, signs and Greek letters, MathLive's keyboard on a touch screen; under it
   what it prints as (MathJax); the LaTeX is a side option, folded away. MathLive gives back the LaTeX of what is not

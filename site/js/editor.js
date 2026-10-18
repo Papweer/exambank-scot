@@ -199,8 +199,8 @@ function edPieceSheet(q, key, left, wPt, s) {
   const piece = q.pieces[key];
   const p = renderPiece(fillSlots(q, piece, q.source?.q ?? 1), q.style, { fill: true });
   const x0 = Math.min(0, piece.x0 || 0);
-  Object.assign(p.style, { width: `${Math.ceil(piece.w - x0)}px`, height: `${Math.ceil(piece.h)}px`, marginLeft: `${x0 - left}px` });
-  return edSheet(p, wPt, Math.ceil(piece.h) + 2 * ED_PAD, s, [{ fk: `q:${key}`, el: p.frame }], () => edPieceSheet(q, key, left, wPt, s));
+  Object.assign(p.style, { width: `${Math.ceil(piece.w - x0)}px`, height: `${Math.ceil(p.frameHeight)}px`, marginLeft: `${x0 - left}px` });
+  return edSheet(p, wPt, Math.ceil(p.frameHeight) + 2 * ED_PAD, s, [{ fk: `q:${key}`, el: p.frame }], () => edPieceSheet(q, key, left, wPt, s));
 }
 function edSchemeSheet(q, keys, s, first) {
   const el = renderScheme(withScheme({ ...q }), { fill: true, keep: k => keys.includes(k), header: first, num: first ? `${q.source?.q ?? 1}.` : "" });

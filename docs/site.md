@@ -61,7 +61,9 @@ ES modules, bundled by `build.py` and imported as they are by the development pa
 - `layout.js`: the layout model (lines are data, the browser never wraps), the twin of `tools/converter/layout.py`.
 - `maths.js`: a formula's SVG from the question's maths cache (no MathJax in the browser to display).
 - `piece.js`: a piece's objects at print scale (1 CSS px = 1 pt), every run placed at the model's position; the
-  browser's baseline in a run's box is measured once per face and size (browsers round ascent and descent).
+  browser's baseline in a run's box is measured once per face and size (browsers round ascent and descent). A piece
+  (and a marking row's body) is drawn as tall as its `h` or its lowest object, if lower (`frameHeight`): a text typed
+  longer in the editor stays inside its question everywhere it is drawn.
 - `scheme.js`: a question's marking rows as one SQA table (header, label columns, rules), the rows kept and labelled
   as a paper prints them.
 

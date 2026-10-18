@@ -286,6 +286,15 @@ async function typing() {
     const bold = await page.evaluate(t => { const r = edFind(edObjects(t.fk), t.id).paras[0].runs[0]; return { b: !!r.b, s: r.s, kept: !txCollapsed() }; }, t);
     check(bold.b && bold.s.length === 4 && bold.kept, "typing: its B makes them bold, still highlighted", JSON.stringify(bold));
   }
+  // lines typed past the piece's foot: the piece grows to hold them, and undo takes it back
+  const tall = () => page.evaluate(t => { const sf = edSurfaceOf(t), r = sf.el.getBoundingClientRect(), b = edBoxOf(sf, t); return { sheet: r.height, foot: b.y + b.h }; }, t);
+  const was = await tall();
+  await page.evaluate(() => { const o = txObj(); ET.a = ET.f = { p: o.paras.length - 1, i: txLen(o, o.paras.length - 1) }; txDraw(); });
+  for (let k = 0; k < 15; k++) { await page.keyboard.press("Enter"); await page.keyboard.type("x"); }
+  const grown = await tall();
+  check(grown.sheet > was.sheet && grown.foot <= grown.sheet, "typing: the piece grows to hold lines typed past its foot", JSON.stringify([was, grown]));
+  for (let k = 0; k < 40 && (await tall()).sheet > was.sheet; k++) await page.keyboard.press("Control+z");
+  check(Math.abs((await tall()).sheet - was.sheet) < 1, "typing: undone, the piece is as tall as it was");
   await ctx.close();
 }
 

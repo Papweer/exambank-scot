@@ -180,11 +180,11 @@ function drawQuestion(q, { num = q.source?.q ?? 1, gap = 9, marks = true, answer
       answered++;
     }
     const x0 = Math.min(0, piece.x0 || 0);
-    Object.assign(p.style, { width: `${Math.ceil(piece.w - x0)}px`, height: `${Math.ceil(piece.h)}px`,
+    Object.assign(p.style, { width: `${Math.ceil(piece.w - x0)}px`, height: `${Math.ceil(p.frameHeight)}px`,
                              marginLeft: `${x0 - left}px`, marginBottom: `${gap}px` });
     el.appendChild(p);
     w = Math.max(w, piece.w - left + 8);                 // (the marks reach a little past the column)
-    h += Math.ceil(piece.h) + gap;
+    h += Math.ceil(p.frameHeight) + gap;
   }
   el.style.width = `${w}px`;
   return { el, w, h, answered };

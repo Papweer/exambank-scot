@@ -8,7 +8,7 @@
 //   renderScheme(q, opts) -> HTMLElement | null   (q: a question file; opts as renderPiece's, and for a built paper:
 //     num, the number on its first row (default the paper's own; "" for none); keep(key), the rows drawn (default
 //     all); labels, part label -> the label shown (parts relabelled); header, the grey header row (default true))
-import { renderPiece, renderRules } from "./piece.js";
+import { renderPiece, renderRules, frameHeight } from "./piece.js";
 
 export const LABEL_W = 28.33;                                     // pt: each of the question column's three columns
 const FAMILY = "sqa-font";
@@ -74,8 +74,8 @@ export function renderScheme(q, opts = {}) {
   let y = top, lastPart = null;
   keys.forEach((key, n) => {
     const { part, sub, subsub } = labelsOf(labels?.[key] ?? key);
-    const row = pieces[key].row;
-    const h = Math.max(Math.ceil(row.body.h), LABEL_TOP + line * (subsub ? 2 : 1));
+    const row = pieces[key].row, bodyH = frameHeight(row.body, style);
+    const h = Math.max(Math.ceil(bodyH), LABEL_TOP + line * (subsub ? 2 : 1));
     const label = (k, text, css = {}) => {
       if (!text) return;
       const t = box(k * LABEL_W + LABEL_PAD, y + LABEL_TOP, LABEL_W - 2 * LABEL_PAD, h - LABEL_TOP, { ...font, ...css });

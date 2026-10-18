@@ -2,9 +2,10 @@
 // browser never wraps or shapes across runs and the converter can predict every line. 1 CSS px = 1 pt; scale the
 // container by a transform to zoom (never CSS zoom: WebKit holds zoomed text at its minimum size, 9 px).
 //   renderPiece(piece, style, opts) -> HTMLElement   (opts.fill: draw slots with their `_fill` text, as printed)
+//   frameHeight(frame, style)        how tall a piece (or a marking row's body) is drawn: its h, or its lowest object
 // Draws text, formulas (from the maths cache, maths.js), tables, groups (figures, options), drawings and slots.
 import { getMetrics, face } from "./fontmetrics.js";
-import { place, size, first, scriptShift } from "./layout.js";
+import { place, size, first, scriptShift, lineSize } from "./layout.js";
 import { mathsBox } from "./maths.js";
 
 const FAMILY = "sqa-font";
@@ -177,11 +178,35 @@ function renderObject(obj, style, opts) {
 
 // A piece drawn from its frame's left edge: x0 (0 or less) where something is printed left of the number edge (x = 0:
 // a figure's labels in the margin, a two-digit number); its objects go in `el.frame`, a layer whose origin is x = 0.
+// How tall a frame of objects (a piece, a marking row's body) is drawn: its h, its least height, or as far down as its
+// lowest object reaches if that is lower (docs/data_format.md), so a text typed longer stays inside it. A text reaches
+// its last line's descent; a turned one counts from its top only. (No question as converted reaches below its h.)
+export function frameHeight(frame, style) {
+  const d = -getMetrics().Regular.descent / getMetrics().Regular.upem;
+  const reach = (list, oy) => list.reduce((y, o) => {
+    const top = oy + (o.y || 0);
+    if (o.rot) return Math.max(y, top);
+    if (o.t === "text") {
+      const st = { ...style };
+      for (const k of ["size", "lf", "ps"]) if (k in o) st[k] = o[k];
+      const last = place(o, style).at(-1);
+      return last ? Math.max(y, top + last.baseline + d * lineSize(last.runs.map(p => p.run), st)) : y;
+    }
+    if (o.t === "group") return Math.max(y, top + (o.h || 0), reach(o.children || [], top));
+    if (o.t === "table") return Math.max(y, top + o.rows.reduce((a, b) => a + b, 0));
+    if (o.t === "slot") return y;
+    return Math.max(y, top + (o.h || 0));
+  }, 0);
+  return Math.max(frame.h || 0, reach(frame.objects || [], 0));
+}
+
+// el.frameHeight: how tall it is drawn (frameHeight)
 export function renderPiece(piece, style, opts = {}) {
   const el = document.createElement("div");
   el.className = "piece";
   const x0 = Math.min(0, piece.x0 || 0);
-  Object.assign(el.style, { position: "relative", width: `${piece.w - x0}px`, height: `${piece.h}px` });
+  el.frameHeight = frameHeight(piece, style);
+  Object.assign(el.style, { position: "relative", width: `${piece.w - x0}px`, height: `${el.frameHeight}px` });
   el.frame = el;
   if (x0) {
     el.frame = document.createElement("div");        // (no z-index: no layer of its own, as a group)
