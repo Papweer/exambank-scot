@@ -41,7 +41,10 @@
     "depends_on": [],
     "given": "",
     "routine": true,
-    "challenging": false
+    "challenging": true,
+    "fixed": [
+     "challenging"
+    ]
    }
   ],
   "on_course": "yes",
@@ -140,7 +143,10 @@
     "depends_on": [],
     "given": "",
     "routine": true,
-    "challenging": false
+    "challenging": true,
+    "fixed": [
+     "challenging"
+    ]
    }
   ],
   "on_course": "yes",
@@ -222,7 +228,10 @@
     "depends_on": [],
     "given": "",
     "routine": true,
-    "challenging": true
+    "challenging": false,
+    "fixed": [
+     "challenging"
+    ]
    }
   ],
   "on_course": "yes",
@@ -360,7 +369,10 @@
     "depends_on": [],
     "given": "",
     "routine": true,
-    "challenging": true
+    "challenging": false,
+    "fixed": [
+     "challenging"
+    ]
    }
   ],
   "on_course": "yes",
@@ -384,7 +396,10 @@
     "depends_on": [],
     "given": "",
     "routine": true,
-    "challenging": false
+    "challenging": true,
+    "fixed": [
+     "challenging"
+    ]
    }
   ],
   "on_course": "yes",
@@ -738,7 +753,10 @@
     "depends_on": [],
     "given": "",
     "routine": true,
-    "challenging": false
+    "challenging": true,
+    "fixed": [
+     "challenging"
+    ]
    },
    {
     "label": "d",
@@ -1452,7 +1470,10 @@
     "depends_on": [],
     "given": "",
     "routine": true,
-    "challenging": true
+    "challenging": false,
+    "fixed": [
+     "challenging"
+    ]
    },
    {
     "label": "b",

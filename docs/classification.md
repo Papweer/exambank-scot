@@ -116,8 +116,12 @@ parts, two batches after a cache warm-up), $5.62.
 
 - Classified by the full run (2026-10-17: 724 questions, 1,494 parts), after a test on 118 questions whose faults
   were fixed in the definitions. Merged into `classification/`; the site reads it.
-- Against the maintainer: 12 of 13 routine labels. Against the course reports: challenging on 307 of 358 parts
-  (86%); the reports' statements of intended demand, 9 of 14.
+- Against the maintainer: 12 of 13 routine labels. Against the course reports: the run's challenging on 307 of 358
+  parts (86%); the reports' statements of intended demand, 9 of 14.
+- Challenging set by hand (2026-10-18, as for National 5) on 64 parts where the reports say otherwise about that very
+  part, each in its "fixed": 43 from the part-by-part reports (2019, 2022-2025), 21 from the prose reports (2007,
+  2015-2018, read part by part). Now 349 of 358 against the part-by-part reports and 142 of 143 against the prose
+  ones; the old and Revised Highers 2008-2014 have no report and keep the run's labels.
 - Non-routine marks: current Higher 9-18% a paper (about 12%, which the user accepted), CfE Higher 12-19%, old Higher
   5-10%, Revised Higher 22-29%. Challenging parts: 21-40% a current or CfE paper.
 - Open: the 43 split sub-parts' marks (`docs/known_issues.md`).
