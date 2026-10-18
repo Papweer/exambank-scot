@@ -5,8 +5,8 @@
 
 /* ---------- the columns: the contents at the left, the pages, the layout settings at the right ---------- */
 .bd-body { display: grid; grid-template-columns: var(--bd-side) minmax(0, 1fr) var(--bd-lay); gap: var(--gap-lg); align-items: start; }
-.bd-side { position: sticky; top: calc(var(--sticky-top) + var(--gap)); display: flex; flex-direction: column; gap: var(--gap); min-width: 0;
-           max-height: calc(100vh - var(--sticky-top) - 2 * var(--gap)); overflow-y: auto; overscroll-behavior-y: none; scrollbar-width: thin;
+.bd-side { position: sticky; top: calc(var(--sticky-top) + var(--gap-lg)); display: flex; flex-direction: column; gap: var(--gap); min-width: 0;   /* (held where it */
+           max-height: calc(100vh - var(--sticky-top) - var(--gap-lg) - var(--gap)); overflow-y: auto;                                              /*  starts: no jump) */ overscroll-behavior-y: none; scrollbar-width: thin;
            margin-right: -10px; padding-right: 10px; }      /* (its scrollbar in the gap beside the panels, never over them) */
 .bd-side > .panel { flex: none; }
 .btn.bd-laybtn, .btn.bd-sidebtn, .bd-x { display: none; }

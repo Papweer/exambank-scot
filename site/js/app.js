@@ -191,14 +191,14 @@ const addBtn = (id, { kind = "", sm = false } = {}) => {
 };
 // The units with three-state boxes, each opened for its topics (Browse's filters, Practice's): the units and topics
 // counted; acts: what the unit's box, its opener and a topic's box do (data-act and the topic's data attribute)
-function unitTree({ chosen, open, count, unitCount, acts }) {
+function unitTree({ chosen, open, count, unitCount, acts }) {   // (a unit's box picks every topic; its name opens them)
   return `<div class="b-tree">${C.units.map(u => {
     const ts = topicsOfUnit(u.id);
     if (!ts.length) return "";
     const n = ts.filter(t => chosen.has(t)).length, st = n === 0 ? "false" : n === ts.length ? "true" : "mixed", shown = open.has(u.id) || st === "mixed";
     return `<div class="b-unit" data-unit="${u.id}"><div class="b-unit-row">
-        <button class="b-box" data-act="${acts.unit}" data-v="${u.id}" role="checkbox" aria-checked="${st}"><span class="box">${icon(st === "mixed" ? "minus" : "check")}</span><i class="dot"></i><span class="b-unit-name">${esc(u.name)}</span><span class="count">${unitCount(u.id)}</span></button>
-        <button class="iconbtn b-unit-open" data-act="${acts.open}" data-v="${u.id}" aria-expanded="${shown}" aria-label="${shown ? "Hide" : "Show"} its topics">${icon(shown ? "up" : "down")}</button></div>
+        <button class="b-box" data-act="${acts.unit}" data-v="${u.id}" role="checkbox" aria-checked="${st}" aria-label="${esc(u.name)}: every topic"><span class="box">${icon(st === "mixed" ? "minus" : "check")}</span></button>
+        <button class="b-unit-open" data-act="${acts.open}" data-v="${u.id}" aria-expanded="${shown}" title="${shown ? "Hide" : "Show"} its topics"><i class="dot"></i><span class="b-unit-name">${esc(u.name)}</span><span class="count">${unitCount(u.id)}</span>${icon(shown ? "up" : "down")}</button></div>
       ${shown ? `<div class="b-topics">${ts.map(t => checkbox(`${acts.topic}="${t}" ${chosen.has(t) ? "checked" : ""}`, esc(topicName(t)), `<span class="count">${count[t] || 0}</span>`)).join("")}</div>` : ""}</div>`;
   }).join("")}</div>`;
 }

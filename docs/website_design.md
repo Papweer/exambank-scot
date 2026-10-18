@@ -23,8 +23,8 @@ or style concepts while structure was being judged; palette-only and "by the gui
   course picker covers the page (a sheet from the foot on phones): level cards (N5 / H / AH), starred courses (Choose
   starred puts a star on each subject's corner, so nothing moves), nested boxes of subjects by curriculum area and group
   with the short names timetables use, laid out evenly (2026-10-18): the area with the most subjects (STEM) across the
-  whole width, its groups side by side each as wide as its subjects, the other areas in one row under it, as wide and
-  tall as each other (two columns, then one, on narrower screens). Only the courses the site takes are listed, one
+  whole width, its groups side by side each as wide as its subjects, the other areas in one row under it, as wide as
+  each other, each as tall as its own groups (two columns, then one, on narrower screens). Only the courses the site takes are listed, one
   without questions yet greyed out (2026-10-18); a first visit opens the picker to choose a course (2026-10-18).
 - **Colours** (`themes.js`, `themes.css`; settled 2026-10-16). Every scheme is a palette, Catppuccin's way: twelve
   neutrals (Base, Mantle, Crust, Surface 0-2, Overlay 0-2, Subtext 0-1, Text), an accent and the text on it, the
@@ -57,28 +57,34 @@ or style concepts while structure was being judged; palette-only and "by the gui
 
 ## Browse (`browse.js`, `browse.css`)
 
-A sidebar with the main filters (unit and topic as a tree, type, kind, routine or non-routine, difficulty
-(challenging or normal), marks, years; chips with counts, and a bar with two handles for marks and years) and an All
-filters window with every one (fixed columns by group, about as tall as each other so the relationships, typeset along
-the bottom by unit, sit high (2026-10-17): What it covers with Your paper and practice, The question, Where it comes
-from with Your questions; each filter on a grey panel). Routine and challenging are a part's: they find a question by its parts, and while a part filter is on
-each result lists its parts with those that match marked. The search above the results; the results as cards (a list, a table and large previews on a switch)
-with the whole question as each picture (the marks and a star on its corner; no description of a question anywhere on the site); a question opening over the results (a multiple-choice
-question's Answer: the question with its answer boxed in green where it is printed, 2026-10-18); Add on each result
-and a Select mode (a click anywhere on a question picks it, shift-click a run, a drag across the results a run, mouse
-or touch, as in Photos); pages of 24; off-course questions hidden until asked for; the filters in use as chips;
-Practise these (the results or a selection to Practice); the practice record as a filter and on each result; no
-Practise on each question. A question's own page leads back to where it was opened from. Filters dropped from the
-designs (2026-10-17): used before, your practice, place in the paper, data sheet, reading, number of parts, context,
-kind of drawing, contains, maths needed, and how candidates did (the course reports' results are not shown).
+A sidebar with the main filters, kept few (2026-10-18): unit and topic as a tree (a unit's box picks its topics, its
+name opens them), type, routine or non-routine and difficulty (challenging or normal; each with an info icon on its
+heading explaining it on hover or a tap, and each choice its own tip), kind of question last (the panel a little wider,
+its chips two or three to a line); chips with counts. An All filters window with every one, marks and years too (a bar
+with two handles each): fixed columns by group, about as tall as each other so the relationships, typeset along the
+bottom by unit, sit high (2026-10-17): What it covers with Your paper and practice, The question, Where it comes from
+with Your questions; each filter on a grey panel. Routine and challenging are a part's: they find a question by its
+parts, and while a part filter is on each result lists its parts with those that match marked. The search above the
+results; the results as cards or a table on a switch (2026-10-18: the list and large previews dropped; a click anywhere
+on a table's row opens its question), each card with the whole question as its picture (the marks and a star on its
+corner; no description of a question anywhere on the site); a question opening over the results (Edit a copy at its
+top right, Open in new page at its foot's left, Add to paper at its right, 2026-10-18; a multiple-choice question's
+Answer: the question with its answer boxed in green where it is printed, 2026-10-18); Add on each result and a Select
+mode (a click anywhere on a question picks it, shift-click a run, a drag across the results a run, mouse or touch, as
+in Photos; Ctrl+A every result; the selection's bar floats at the screen's foot, 2026-10-18); pages of 24; off-course
+questions hidden until asked for; the filters in use as chips; Practise these (the results or a selection to
+Practice); the practice record as a filter and on each result; no Practise on each question. A question's own page
+leads back to where it was opened from. Filters dropped from the designs (2026-10-17): used before, your practice,
+place in the paper, data sheet, reading, number of parts, context, kind of drawing, contains, maths needed, and how
+candidates did (the course reports' results are not shown).
 
 ## Practice (`practice.js`, `practice.css`)
 
 - **The setup**: a few filters (unit and topic, type, which questions: not tried, lost marks, starred; current
   course) and More filters on Browse, or the questions Browse, the paper or a shared link sent; in two columns side by
-  side and centred, the modes as cards; how many (a number, all, or a custom set by questions or by marks of each
-  type; the site's own steppers, no browser arrows on number boxes), the order, a timer (exam pace, +25% or −20%). No
-  practice list of its own and no spaced repetition.
+  side and centred, the modes as cards; how many (a shared set: all of it, 2026-10-18; else a number, all, or a custom
+  set by questions or by marks of each type; the site's own steppers, no browser arrows on number boxes), the order, a
+  timer (exam pace, +25% or −20%). No practice list of its own and no spaced repetition.
 - **One at a time**: each question with only its parts that match the filters and a narrow answer column beside it
   (multiple choice as a column of letters, marked on the click, and the answer then boxed in green on the question;
   boxed on the questions shown when a paper is marked too) that widens when the scheme shows; the scheme once the

@@ -73,6 +73,19 @@ await page.evaluate(() => { B.preview = C.entries.find(e => e.type === "mcq").id
 await until(() => document.querySelector(".b-modal .answer-box"));
 check(true, "a multiple-choice answer is boxed on its question");
 await page.keyboard.press("Escape");
+await page.click(".filters .b-unit .b-unit-open");
+check(await page.evaluate(() => document.querySelectorAll(".filters .b-topics").length === 1 && !B.sel.topic?.size), "a unit's name opens its topics, picking none");
+await page.click('[data-act="b-view"][data-v="table"]');
+await until(() => document.querySelector(".b-table"));
+await page.click(".b-table tbody tr td:nth-child(2)");
+await until(() => document.querySelector(".b-modal .sheet"));
+check(true, "a table row's click opens its question");
+await page.keyboard.press("Escape");
+await page.click('[data-act="b-view"][data-v="cards"]');
+await page.click('[data-act="b-selecting"]');
+await page.keyboard.press("Control+a");
+check(await page.evaluate(() => B.picked.size === results().length && results().length > 24), "Ctrl+A in Select picks every result");
+await page.click('[data-act="b-selecting"]');
 
 // ---------- a question's page ----------
 const qid = await page.evaluate(() => C.entries.find(e => e.type === "written").id);

@@ -124,9 +124,9 @@
 .cp-short .hint { font-size: .92em; }
 
 /* the nested boxes: areas, their groups, the subjects as compact pills. The area with the most subjects spans the
-   width, its groups side by side; the others (--cp-n of them) share the row under it, as tall as each other, their
-   groups stacked; two columns, then one, on narrower screens */
-.cp-boxes { display: grid; grid-template-columns: repeat(var(--cp-n), minmax(0, 1fr)); gap: 10px; }
+   width, its groups side by side; the others (--cp-n of them) share the row under it, each as tall as its own groups;
+   two columns, then one, on narrower screens */
+.cp-boxes { display: grid; grid-template-columns: repeat(var(--cp-n), minmax(0, 1fr)); align-items: start; gap: 10px; }
 .cp-box { display: flex; flex-direction: column; min-width: 0; padding: 10px; border-radius: var(--r-panel); background: var(--base); }
 .cp-box.cp-wide { grid-column: 1 / -1; }
 .cp-box-h { margin: 0 3px 9px; font-size: .95em; font-weight: 700; }   /* (even with the box's padding above) */

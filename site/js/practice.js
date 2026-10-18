@@ -101,7 +101,7 @@ function practiseFrom(src) {                               // questions sent fro
 }
 function prSource(src) {
   PR.src = src;
-  PR.count = src.ids.length <= 20 ? "0" : "20";
+  PR.count = src.from === "link" || src.ids.length <= 20 ? "0" : "20";   // (a shared set: all of it)
   PR.order = src.from === "paper" || src.from === "link" ? "listed" : "shuffle";
 }
 // Marks are entered part by part (a question without parts as one, "q"); a question's mark is its marked parts', out
@@ -241,7 +241,8 @@ function howHtml() {
       ${by === "marks" && exam?.mcq && exam?.written ? `<button class="chip" data-act="pr-fullexam" aria-pressed="${c.mcq === exam.mcq.marks && c.written === exam.written.marks}">A full exam: ${exam.mcq.marks} + ${exam.written.marks}</button>` : ""}</div>` : "";
   return `<section class="panel pr-how"><div class="panel-head"><h2 class="panel-title">How</h2></div><div class="panel-body">
       ${modeHtml()}
-      <div class="fgroup"><h3 class="fgroup-title">How many</h3>${tabs(counts, String(PR.count), "pr-count", "choice")}${custom}</div>
+      <div class="fgroup"><h3 class="fgroup-title">How many</h3>${PR.src?.from === "link" ? `<p class="hint">All ${plural(total, "question")}, as shared</p>`   // (a shared set: practised whole)
+        : `${tabs(counts, String(PR.count), "pr-count", "choice")}${custom}`}</div>
       <div class="fgroup"><h3 class="fgroup-title">Order</h3>${tabs([["shuffle", "Shuffled"], ["listed", PR.src ? "As sent" : "By paper"]], PR.order, "pr-order", "choice")}</div>
       ${PR.mode === "paper" ? `<div class="fgroup"><h3 class="fgroup-title">Timer</h3><div class="chips">${PR_TIMERS.map(([v, l]) =>
         `<button class="chip" data-act="pr-timer" data-v="${v}" aria-pressed="${PR.timer === v}">${l}</button>`).join("")}</div></div>` : ""}

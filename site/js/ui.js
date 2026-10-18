@@ -84,9 +84,10 @@ const ICONS = {
   alignb: '<path d="M3.5 19.5h17M7.5 6v10M14.5 10v6"/>', alignm: '<path d="M3.5 12h17M7.5 6v12M14.5 8.5v7"/>',
 };
 const icon = (name, cls = "") => `<svg class="icon ${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[name] || ""}</svg>`;
-// a button: kind "" (other actions), "primary" (the page's main one), "ghost" (least), "danger"
+// a button: kind "" (other actions), "primary" (the page's main one), "ghost" (least), "danger"; its text its tip, unless
+// attrs give a title
 const btn = (text, ic, { kind = "", attrs = "", sm = false } = {}) =>
-  `<button class="btn ${kind}${sm ? " sm" : ""}" title="${esc(text)}" ${attrs}>${ic ? icon(ic) : ""}<span class="lbl">${esc(text)}</span></button>`;
+  `<button class="btn ${kind}${sm ? " sm" : ""}" ${/\btitle=/.test(attrs) ? "" : `title="${esc(text)}"`} ${attrs}>${ic ? icon(ic) : ""}<span class="lbl">${esc(text)}</span></button>`;
 const iconbtn = (ic, text, attrs = "", cls = "") => `<button class="iconbtn ${cls}" aria-label="${esc(text)}" title="${esc(text)}" ${attrs}>${icon(ic)}</button>`;
 
 // a part's letter at its depth, as the papers number them: (a), (i), (A)
