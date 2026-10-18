@@ -149,7 +149,7 @@ def _tables(side, src, piece, rno, items, secs, objs, style, qnum=None):
     margin = profile(src)["marks"].get(region["page"] % 2) if side == "ms" else None
     words = [g["bb"] for g in gs if not g["c"].isspace()]
     out = []
-    for grid in tables.grids(ds, exclude, words):
+    for grid in tables.grids(ds, exclude, words, side == "ms"):
         xs, ys = grid["xs"], grid["ys"]
         cells = []
         for cell in grid["cells"]:

@@ -10,6 +10,8 @@ from converter.page import pages, by_height, band
 from converter.profile import profile, ALONE
 from converter.geometry import centre_in
 
+SCRIPT_MAX = 0.8       # of the body's size: a digit smaller than this is a script, never a mark (a subscript ending a
+                       # line at the marks column's edge: N5 2014 Q3's "A₂?", old 2008 Q12's)
 CLOSE = {(paper, qkey): v["marks"] for paper, qs in load_json(os.path.join(COURSE_DIR, "parts_overrides.json"), {}).items()
          for qkey, v in qs.items() if "marks" in v}   # marks set too close to their line's text: [[page, y]]
 
@@ -78,7 +80,8 @@ def _slots_of(spec):
     prof = profile(paper)                                   # marks: digits at the marks column, inside the question
     partless = not spec["parts"]                            # (its total, "(3)", is its mark: the old papers)
     close = CLOSE.get((paper_key(paper), f"{spec['part']}_{spec['q']}"), [])
-    for seg in spec["segments"]:
+    body = prof["body"]["size"] or 11.0
+    for seg in spec["segments"] if spec["type"] != "mcq" else []:     # (multiple choice prints no marks)
         pno, edge = seg["page"], prof["marks"].get(seg["page"] % 2)
         edges = [e for e in (edge, prof.get("totals", {}).get(pno % 2) if partless else None) if e is not None]
         if not edges:
@@ -92,7 +95,7 @@ def _slots_of(spec):
             w = ws[-1]
             b = lines.box(w)
             mark = re.match(r"^\(?\d{1,2}\)?$" if partless else r"^\d{1,2}$", lines.text(w))
-            if mark and any(abs(b[2] - e) <= w[0]["sz"] for e in edges) and \
+            if mark and w[0]["sz"] >= SCRIPT_MAX * body and any(abs(b[2] - e) <= w[0]["sz"] for e in edges) and \
                     (len(ws) == 1 or b[0] - lines.box(ws[-2])[2] >= ALONE * w[0]["sz"]
                      or any(pno == pg and abs(b[1] - y) <= 3 for pg, y in close)):
                 piece = _piece_of(spec["pieces"], pno, b)

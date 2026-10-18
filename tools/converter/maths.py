@@ -24,6 +24,7 @@ BRACKET = {"⎛": "(", "⎜": "(", "⎝": "(", "⎞": ")", "⎟": ")", "⎠": ")
            "⎥": "]", "⎦": "]", "⎧": "{", "⎨": "{", "⎩": "{", "⎫": "}", "⎬": "}", "⎭": "}", "⎪": None}
 PIECES = set(BRACKET)  # a tall bracket's pieces, each with the bracket it builds (a brace's extender ⎪: either side)
 TOPS, FEET = set("⎛⎞⎡⎤⎧⎫"), set("⎝⎠⎣⎦⎩⎭")      # the pieces a tall bracket starts and ends with
+ARROWS = set("→←↔⇒⇐⇔⎯")
 ACCENTS = {"˙": r"\dot", "^": r"\hat", "~": r"\tilde", "→": r"\vec"}   # MathType's accents (MT Extra's "nosp"
                                                                         # glyphs): set over a glyph, not beside it
 OPERATORS = set("=+−-×÷/()[]·∙⋅.,:<>≤≥≈±∝→←⇒")
@@ -792,8 +793,11 @@ def _placeholder(members, k, body=""):
         shift = lines.along(first)[0] - a0                          # back along the line to the formula's start
         ox, oy = ox - c * shift, oy - s * shift
     y = statistics.median(g["y"] for g in base)
-    maths = [g["sz"] for g in base if not _number(g, body)]          # its size: the maths faces' (variables,
-    sz = statistics.median(maths) if maths else statistics.median(g["sz"] for g in base) / NUMBER   # operators)
+    maths = [g["sz"] for g in base if not _number(g, body) and g["c"] not in ARROWS]   # its size: the maths
+    numbers = [g["sz"] for g in base if _number(g, body)]                              # faces' (variables,
+    sz = statistics.median(maths) if maths else statistics.median(numbers) / NUMBER if numbers else \
+        statistics.median(g["sz"] for g in base)                  # operators; not an arrow a scheme prints large,
+                                                                  # N5 2014's "88 → 44 → 22"; an arrow alone its own)
     own = [g["sz"] / (NUMBER if _number(g, body) else 1.0) for g in gs]                # each glyph at maths size
     small = [s for s in own if 0.4 * sz <= s < 0.8 * sz]                         # (a script's size)
     ss = round(statistics.median(small) / sz, 2) if small else None              # its scripts' share of it

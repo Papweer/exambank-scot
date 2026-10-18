@@ -22,6 +22,7 @@ CELL = 6.0            # pt: the grid rules are bucketed in to find the ones that
 STUB = 0.25          # a vertical rule shorter than this share of its grid's longest is a neighbouring row's stub
 EDGE = 0.05          # share of an inner edge that must be drawn for it to be an edge of the grid at all
 DIVIDES = 0.5        # share of a cell's side that must be drawn for it to divide the cell from the next one
+BORDER = 0.9         # share of a marking table's width its borders cover (a table or a graph inside a cell: far less)
 
 
 def _cluster(values, tol=1.0):
@@ -105,81 +106,137 @@ def _covered(segs, at, lo, hi):
     return total / max(hi - lo, 1e-6)
 
 
-def grids(drawings, exclude=(), words=()):
-    """the tables of a region (`words`: the boxes of its text, to tell a graph's grid from a table)"""
+def grids(drawings, exclude=(), words=(), scheme=False):
+    """the tables of a region (`words`: the boxes of its text, to tell a graph's grid from a table; `scheme`: a marking
+    row's region, whose table's own rules make a grid apart from what is drawn inside its cells even where that
+    touches them: a table set on a row's top border, a graph's axis running on to a column rule, N5 2014 Q5(b) and
+    2015 Q3(b); only where its own rules make a table by themselves)"""
     hs, vs = _rules(drawings, set(exclude))
-    out = []
-    for comp in _components(hs, vs):
-        H = [(p, s0, s1) for k, i, s0, s1, p, w in comp if k == "h"]
-        V = [(p, s0, s1) for k, i, s0, s1, p, w in comp if k == "v"]
-        if V:                                                # stubs: the ends of a neighbouring row's rules
-            longest = max(s1 - s0 for _, s0, s1 in V)
-            V = [v for v in V if v[2] - v[1] >= STUB * longest]
-        xs = _cluster([p for p, _, _ in V])
-        if len(xs) < 2:
-            continue
-        ys = _cluster([p for p, _, _ in H] + [s0 for _, s0, _ in V] + [s1 for _, _, s1 in V])
-        ys = [y for y in ys if min(s0 for _, s0, _ in V) - TOUCH <= y <= max(s1 for _, _, s1 in V) + TOUCH] or ys
-        if len(ys) < 2:
-            continue
-        # inner edges along which nothing is drawn divide nothing
-        xs = [x for k, x in enumerate(xs) if k in (0, len(xs) - 1) or _covered(V, x, ys[0], ys[-1]) > EDGE]
-        ys = [y for k, y in enumerate(ys) if k in (0, len(ys) - 1) or _covered(H, y, xs[0], xs[-1]) > EDGE]
-        x0, x1, y0, y1 = xs[0], xs[-1], ys[0], ys[-1]
-        if any(s0 < x0 - BEYOND or s1 > x1 + BEYOND for _, s0, s1 in H) or \
-                any(s0 < y0 - BEYOND or s1 > y1 + BEYOND for _, s0, s1 in V):
-            continue                                         # lines running on past the frame: a diagram's
-        inside = sum(1 for b in words if centre_in(b, [x0, y0, x1, y1]))
-        if (len(xs) > GRAPH or len(ys) > GRAPH) and inside < (len(xs) - 1) * (len(ys) - 1) / 4:
-            continue                                         # a graph's grid
-        nr, nc = len(ys) - 1, len(xs) - 1
-        right = [[_covered(V, xs[c + 1], ys[r], ys[r + 1]) >= DIVIDES for c in range(nc - 1)] for r in range(nr)]
-        below = [[_covered(H, ys[r + 1], xs[c], xs[c + 1]) >= DIVIDES for c in range(nc)] for r in range(nr - 1)]
-        owner = {}
-        for r in range(nr):                                  # spans: cells joined where no rule divides them
-            for c in range(nc):
-                if (r, c) in owner:
+    comps = _components(hs, vs)
+    if scheme:
+        frame = _frame(hs, vs)
+        cols = [v[3] for v in vs if v[0] in frame]
+        inner = {v[0] for v in vs if v[0] not in frame and all(abs(v[3] - x) > TOUCH for x in cols)}   # (columns
+        out = []                                                                               # inside a cell)
+        for c in comps:                                   # a group of rules holding both, split: its frame's and the rest
+            ids = {item[1] for item in c}
+            if ids & frame and ids & inner:
+                split = [cc for keep in (True, False) for cc in _components(
+                    [h for h in hs if h[0] in ids and (h[0] in frame) == keep], [v for v in vs if v[0] in ids and (v[0] in frame) == keep])]
+                if any(_grid(cc, words) for cc in split if all(item[1] in frame for item in cc)):
+                    out += split
                     continue
-                cs = 1
-                while c + cs < nc and not right[r][c + cs - 1]:
-                    cs += 1
-                rs = 1
-                while r + rs < nr and all(not below[r + rs - 1][cc] for cc in range(c, c + cs)):
-                    rs += 1
-                for rr in range(r, r + rs):
-                    for cc in range(c, c + cs):
-                        owner.setdefault((rr, cc), (r, c, rs, cs))
-        cells = sorted({v for v in owner.values()})
-        filled = sum(1 for r, c, rs, cs in cells if any(xs[c] <= (b[0] + b[2]) / 2 <= xs[c + cs]
-                                                         and ys[r] <= (b[1] + b[3]) / 2 <= ys[r + rs] for b in words))
-        if filled < 2:
-            continue                                         # boxes in a diagram (a resistor, a frame): no table
-        rules = {"h": [], "v": []}
-        for e, y in enumerate(ys):                            # the segments drawn, in cells
-            run = None
-            for c in range(nc):
-                drawn = _covered(H, y, xs[c], xs[c + 1]) >= DIVIDES
-                if drawn and run is None:
-                    run = c
-                if not drawn and run is not None:
-                    rules["h"].append([e, run, c]); run = None
-            if run is not None:
-                rules["h"].append([e, run, nc])
-        for e, x in enumerate(xs):
-            run = None
-            for r in range(nr):
-                drawn = _covered(V, x, ys[r], ys[r + 1]) >= DIVIDES
-                if drawn and run is None:
-                    run = r
-                if not drawn and run is not None:
-                    rules["v"].append([e, run, r]); run = None
-            if run is not None:
-                rules["v"].append([e, run, nr])
-        stroke = statistics.median(w for k, i, s0, s1, p, w in comp)
-        own = [i for k, i, s0, s1, p, w in comp if any(abs(p - e) <= TOUCH for e in (ys if k == "h" else xs))]
-        out.append({"xs": [round(x, 2) for x in xs], "ys": [round(y, 2) for y in ys],    # (its drawings: the rules on
-                    "cells": [{"r": r, "c": c, **({"rs": rs} if rs > 1 else {}), **({"cs": cs} if cs > 1 else {})}
-                              for r, c, rs, cs in cells],                                # its edges; a line crossing
-                    "rules": rules, "stroke": round(stroke, 2), "drawings": sorted(own)})  # one, a scheme's leader
-                                                                                         # line, is a figure's)
+            out.append(c)
+        comps = out
+    return [g for g in (_grid(c, words) for c in comps) if g is not None]
+
+
+def _frame(hs, vs):
+    """a marking table's own rules in a region: its borders (horizontal rules across all but a tenth of its width,
+    pieces at one height as one, or where vertical rules across it start or end: a border outside the region) and the
+    vertical rules at an x that reach two borders or more (pieces end to end as one, running on past a border or not;
+    a rule a figure interrupts reaches one in each piece)"""
+    if not hs or not vs:
+        return set()
+    x0, x1 = min(v[3] for v in vs), max(v[3] for v in vs)
+    if x1 - x0 < MIN_RULE:
+        return set()
+    H = [(h[3], h[1], h[2]) for h in hs]
+    across = [y for y in _cluster([h[3] for h in hs], TOUCH) if _covered(H, y, x0, x1) >= BORDER]
+    ends = [(y, v[3]) for v in vs for y in (v[1], v[2])]
+    joints = [y for y in _cluster([y for y, _ in ends], TOUCH)
+              if (lambda xs: len(xs) >= 3 and max(xs) - min(xs) >= BORDER * (x1 - x0))([x for e, x in ends if abs(e - y) <= TOUCH])]
+    borders = _cluster(across + joints, TOUCH)
+    near = lambda y, ys: any(abs(y - b) <= TOUCH for b in ys)
+    out = {h[0] for h in hs if near(h[3], across)}
+    chains, chain = [], []
+    for v in sorted(vs, key=lambda v: (round(v[3] / TOUCH), v[1])) + [None]:
+        if chain and (v is None or abs(v[3] - chain[0][3]) > TOUCH or v[1] > max(c[2] for c in chain) + TOUCH):
+            chains.append(chain)
+            chain = []
+        if v is not None:
+            chain.append(v)
+    by_x = {}
+    for c in chains:
+        lo, hi = min(p[1] for p in c) - TOUCH, max(p[2] for p in c) + TOUCH
+        by_x.setdefault(round(c[0][3] / TOUCH), []).append((c, {k for k, b in enumerate(borders) if lo <= b <= hi}))
+    for parts in by_x.values():                           # the borders its rules reach, together (a rule a figure
+        if len(set().union(*(reached for _, reached in parts))) >= 2:       # interrupts reaches one in each piece)
+            out |= {p[0] for c, _ in parts for p in c}
     return out
+
+
+def _grid(comp, words):
+    """one group of meeting rules made a table, or None (no table, a graph's grid, a diagram's lines)"""
+    H = [(p, s0, s1) for k, i, s0, s1, p, w in comp if k == "h"]
+    V = [(p, s0, s1) for k, i, s0, s1, p, w in comp if k == "v"]
+    if V:                                                # stubs: the ends of a neighbouring row's rules
+        longest = max(s1 - s0 for _, s0, s1 in V)
+        V = [v for v in V if v[2] - v[1] >= STUB * longest]
+    xs = _cluster([p for p, _, _ in V])
+    if len(xs) < 2:
+        return None
+    ys = _cluster([p for p, _, _ in H] + [s0 for _, s0, _ in V] + [s1 for _, _, s1 in V])
+    ys = [y for y in ys if min(s0 for _, s0, _ in V) - TOUCH <= y <= max(s1 for _, _, s1 in V) + TOUCH] or ys
+    if len(ys) < 2:
+        return None
+    # inner edges along which nothing is drawn divide nothing
+    xs = [x for k, x in enumerate(xs) if k in (0, len(xs) - 1) or _covered(V, x, ys[0], ys[-1]) > EDGE]
+    ys = [y for k, y in enumerate(ys) if k in (0, len(ys) - 1) or _covered(H, y, xs[0], xs[-1]) > EDGE]
+    x0, x1, y0, y1 = xs[0], xs[-1], ys[0], ys[-1]
+    if any(s0 < x0 - BEYOND or s1 > x1 + BEYOND for _, s0, s1 in H) or \
+            any(s0 < y0 - BEYOND or s1 > y1 + BEYOND for _, s0, s1 in V):
+        return None                                      # lines running on past the frame: a diagram's
+    inside = sum(1 for b in words if centre_in(b, [x0, y0, x1, y1]))
+    if (len(xs) > GRAPH or len(ys) > GRAPH) and inside < (len(xs) - 1) * (len(ys) - 1) / 4:
+        return None                                      # a graph's grid
+    nr, nc = len(ys) - 1, len(xs) - 1
+    right = [[_covered(V, xs[c + 1], ys[r], ys[r + 1]) >= DIVIDES for c in range(nc - 1)] for r in range(nr)]
+    below = [[_covered(H, ys[r + 1], xs[c], xs[c + 1]) >= DIVIDES for c in range(nc)] for r in range(nr - 1)]
+    owner = {}
+    for r in range(nr):                                  # spans: cells joined where no rule divides them
+        for c in range(nc):
+            if (r, c) in owner:
+                continue
+            cs = 1
+            while c + cs < nc and not right[r][c + cs - 1]:
+                cs += 1
+            rs = 1
+            while r + rs < nr and all(not below[r + rs - 1][cc] for cc in range(c, c + cs)):
+                rs += 1
+            for rr in range(r, r + rs):
+                for cc in range(c, c + cs):
+                    owner.setdefault((rr, cc), (r, c, rs, cs))
+    cells = sorted({v for v in owner.values()})
+    filled = sum(1 for r, c, rs, cs in cells if any(xs[c] <= (b[0] + b[2]) / 2 <= xs[c + cs]
+                                                     and ys[r] <= (b[1] + b[3]) / 2 <= ys[r + rs] for b in words))
+    if filled < 2:
+        return None                                      # boxes in a diagram (a resistor, a frame): no table
+    rules = {"h": [], "v": []}
+    for e, y in enumerate(ys):                            # the segments drawn, in cells
+        run = None
+        for c in range(nc):
+            drawn = _covered(H, y, xs[c], xs[c + 1]) >= DIVIDES
+            if drawn and run is None:
+                run = c
+            if not drawn and run is not None:
+                rules["h"].append([e, run, c]); run = None
+        if run is not None:
+            rules["h"].append([e, run, nc])
+    for e, x in enumerate(xs):
+        run = None
+        for r in range(nr):
+            drawn = _covered(V, x, ys[r], ys[r + 1]) >= DIVIDES
+            if drawn and run is None:
+                run = r
+            if not drawn and run is not None:
+                rules["v"].append([e, run, r]); run = None
+        if run is not None:
+            rules["v"].append([e, run, nr])
+    stroke = statistics.median(w for k, i, s0, s1, p, w in comp)
+    own = [i for k, i, s0, s1, p, w in comp if any(abs(p - e) <= TOUCH for e in (ys if k == "h" else xs))]
+    return {"xs": [round(x, 2) for x in xs], "ys": [round(y, 2) for y in ys],    # (its drawings: the rules on
+            "cells": [{"r": r, "c": c, **({"rs": rs} if rs > 1 else {}), **({"cs": cs} if cs > 1 else {})}
+                      for r, c, rs, cs in cells],                                    # its edges; a line crossing
+            "rules": rules, "stroke": round(stroke, 2), "drawings": sorted(own)}      # one, a scheme's leader line,
+                                                                                     # is a figure's)

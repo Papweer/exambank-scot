@@ -143,9 +143,10 @@ its text is justified.
   a separate booklet).
 - **Slots**: the question number (`num`), each printed part label (`label`), each part mark in the marks column
   (`marks`), the option letters (`key`); in marking rows the number and labels in their cells and a `marks` slot fed
-  by the Max mark column (modern) or the inner margin (old and revised). A part mark stands at least 1.5 em from the
-  text before it on its row; one set closer (National 5 2014 Q3(b)(ii)'s "3", as close as that paper's question
-  totals) is named in the course's `parts_overrides.json` (`"marks": [[page, y]]`).
+  by the Max mark column (modern) or the inner margin (old and revised). A multiple-choice question prints no marks,
+  and a digit smaller than the text is a script, never a mark (N5 2014 Q3's "A₂?" at the marks column's edge). A part
+  mark stands at least 1.5 em from the text before it on its row; one set closer (National 5 2014 Q3(b)(ii)'s "3", as
+  close as that paper's question totals) is named in the course's `parts_overrides.json` (`"marks": [[page, y]]`).
 
 ### Lines, runs and maths (`lines.py`, `runs.py`, `maths.py`, `tex.py`)
 
@@ -161,7 +162,8 @@ its text is justified.
   unit's Ω, a ½) is text. A formula never starts or ends inside a number, nor leaves a bracket it opened.
 - **Italic**: a run is maths when it is a single letter (with its scripts) inside upright text, or a formula; longer
   italic words are emphasis (the old schemes' "0 marks", "deduct ½ mark").
-- **Sizes**: maths and symbol runs keep their printed size (inline variables are Times italic at 12 pt in 11 pt
+- **Sizes**: a formula's size is its maths glyphs' (an arrow a scheme prints large does not count: N5 2014's
+  "88 → 44 → 22"); maths and symbol runs keep their printed size (inline variables are Times italic at 12 pt in 11 pt
   text); the old schemes' scaled MathType working keeps its scale.
 - **LaTeX**: glyphs in x order with their script levels; fractions from the bars (numerator on the bar, denominator
   under it; narrower bars first); roots from a bar with a stroke, or a "√" glyph over what follows; tall brackets as
@@ -189,7 +191,13 @@ text only outside it, is a graph's and stays in its figure; a dashed line is no 
 continue each other form a grid; a grid needs two filled cells and rules that end at its frame. `cols` and `rows`
 come from the rule positions, cells span where an inner rule is missing, `rules` lists exactly the segments drawn.
 A table's rules are claimed before formulas are looked for, so a ruled grid of values never becomes a fraction. The
-rule finder buckets rules on a 6 pt grid and ignores rules under 2 pt, so heavy pages stay near linear.
+rule finder buckets rules on a 6 pt grid and ignores rules under 2 pt, so heavy pages stay near linear. In a marking
+row, the scheme's own rules are its borders (horizontal rules across all but a tenth of its width, or a line where
+vertical rules across it start or end) and the vertical rules that reach two of them (a rule a figure interrupts
+reaches one in each piece). A group of meeting rules holding both those and columns drawn inside a cell is made two
+grids, the scheme's and the rest, when the scheme's make a table by themselves: a table set on the row's top border
+(N5 2014 Q5(b)) or a values table in a cell (Revised 2014 Q30) keeps its own rows and rules, a graph whose axis runs
+on to a column rule (N5 2015 Q3(b)) is a figure. Groups without such columns stay whole.
 
 ### Options (`options.py`)
 
