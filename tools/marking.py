@@ -1,10 +1,12 @@
 """Step 3: index each marking scheme: the multiple-choice answer key and the rows for each written question.
 
 Output <course>/index/<group>_<year>_ms.json: {"mcq": {"1": "B", ...}, "written": [{q, segments: [{page, rect}]}]}
-Written question numbers match the paper index (modern: Paper 2 Q1..N; older: Q21..N)."""
+Written question numbers match the paper index (two parts: Paper 2 Q1..N; one: from the last multiple-choice
+question's next, Q21..N, or Q1..N in a paper without multiple choice)."""
 import os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from common import INDEX_DIR, list_papers, load_words, load_index, is_modern, mcq_count, ms_of, footer_y, page_text, save_json
+from common import (INDEX_DIR, list_papers, load_words, load_index, two_parts, mcq_count, ms_of, footer_y, page_text,
+                    reading_order, save_json)
 
 NUM = re.compile(r"^(\d{1,2})[.,]?(?=\(|$)")
 TABLE_HEADER = ("Question", "Sample", "Answers", "Answer")
@@ -39,7 +41,7 @@ def content_top(pg):
 def written_rows(pages, first_q, last_q, start_page):
     """[{q, segments}] for Q first_q..last_q: each runs from its number to the next question's number"""
     W = pages[0]["w"]
-    anchors, expected = [], first_q
+    anchors, expected, column = [], first_q, None
     for pi in range(start_page, len(pages)):
         pg = pages[pi]
         found = []
@@ -49,11 +51,14 @@ def written_rows(pages, first_q, last_q, start_page):
                 continue
             if any(same_line(v, w) and v[2] <= w[0] for v in pg["words"] if v is not w):
                 continue
-            found.append((w[1], int(m.group(1))))
-        for y, n in sorted(found):
+            found.append((w[1], int(m.group(1)), w[0]))
+        for y, n, x in sorted(found):
+            if column is not None and x - column > 15:          # (never right of the first one's column: a formula's
+                continue                                        # "9·63 × 10⁶" in old AH 2008's answers; Revised AH
+                                                                # 2013's last pages set it further left)
             if expected <= n <= min(expected + 2, last_q):
                 anchors.append({"q": n, "page": pi, "y": y})
-                expected = n + 1
+                expected, column = n + 1, x if column is None else column
     out = []
     for i, a in enumerate(anchors):
         nxt = anchors[i + 1] if i + 1 < len(anchors) else None
@@ -79,18 +84,29 @@ def written_rows(pages, first_q, last_q, start_page):
     return out
 
 
+EACH = re.compile(r"Instructions for each question|Sample answer and mark allocation", re.I)
+
+
+def rows_begin(pg):
+    """the page heading the scheme's rows ("Part Two: Marking Instructions for each Question"; 2007-2009's table
+    header "Sample answer and mark allocation"): its general principles, numbered lists among them, come first and
+    speak of the "Marking Instructions for each question" in their text"""
+    return EACH.search(" ".join(w[4] for w in reading_order(pg["words"])[:15]))
+
+
 def build(paper):
     ms = ms_of(paper)
     pages = load_words(ms)
-    n = mcq_count(paper)
+    n, two = mcq_count(paper), two_parts(paper)
     key = mcq_key(pages, n)
-    key_page = next((pi for pi, pg in enumerate(pages) if len(mcq_key([pg], n)) >= 5), 0)
-    questions = load_index(paper)
-    if is_modern(paper):
-        last = max(q["q"] for q in questions if q["part"] == 2)
-        rows = written_rows(pages, 1, last, key_page + 1)
+    if n:                                                   # the written rows follow the answer key
+        key_page = next((pi for pi, pg in enumerate(pages) if len(mcq_key([pg], n)) >= 5), 0)
+        start = key_page + 1 if two else key_page
     else:
-        rows = written_rows(pages, n + 1, max(q["q"] for q in questions), key_page)
+        start = next((pi for pi, pg in enumerate(pages) if rows_begin(pg)), 0)
+    questions = load_index(paper)
+    last = max(q["q"] for q in questions if q["part"] == (2 if two else 1))
+    rows = written_rows(pages, 1 if two else n + 1, last, start)
     return ms, {"mcq": key, "written": rows}
 
 

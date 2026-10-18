@@ -5,9 +5,9 @@
  "subject": "Physics",
  "family": "sciences",
  "series": [
-  {"id": "current", "folder": "modern", "from": 2018, "parts": 2, "mcq": 25, "label": "N5 {year} Section {part} Q{q}",
+  {"id": "current", "folder": "modern", "from": 2018, "layout": "current", "parts": 2, "mcq": 25, "label": "N5 {year} Section {part} Q{q}",
    "name": "N5 (2018 on)", "short": "N5 2018–", "part_name": "Section"},
-  {"id": "first", "folder": "modern", "to": 2017, "parts": 2, "mcq": 20, "label": "N5 {year} Section {part} Q{q}",
+  {"id": "first", "folder": "modern", "to": 2017, "layout": "current", "parts": 2, "mcq": 20, "label": "N5 {year} Section {part} Q{q}",
    "name": "N5 (2014–17)", "short": "N5 2014–17", "part_name": "Section"}
  ],
  "share_codes": ["modern"],

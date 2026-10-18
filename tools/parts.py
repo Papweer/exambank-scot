@@ -6,7 +6,8 @@ Output <course>/index/parts_<group>_<year>.json:
                   "ms": { "a": [region...], "a.i": [...] } } }
 A parent part's own regions are its intro text (before its first child); a parent with no regions is just a heading.
 Part labels are found as '(a)', '(i)' tokens at the left of the text. Manual fixes go in the course's parts_overrides.json:
-{paper: {"<part>_<q>": {"inject": [[page, y, x, letter|null, roman|null], ...]}}}; "marks": [[page, y], ...] there
+{paper: {"<part>_<q>": {"inject": [[page, y, x, letter|null, roman|null], ...]}}} ("ms_inject" the same for a scheme's
+labels: a misprinted one); "marks": [[page, y], ...] there
 names a mark the converter cannot tell from a number ending the text (set closer to it than converter/slots.py wants).
 Each part also records "lab": {"page", "rect", "text"} - the printed label token - so the site can relabel parts
 when some are left out of a paper; "ms_lab" holds the same for the marking rows."""
@@ -24,9 +25,13 @@ BARE_ROMAN = re.compile(r"^(i{1,3}|iv|v|vi|vii|viii)$")
 OVERRIDES = load_json(os.path.join(COURSE_DIR, "parts_overrides.json"), {})
 
 
-def classify_label(token, x, W, in_ms):
-    """-> (letter, roman) or None for a part-label token; a capital (A)-(D) sub-item comes back as (None, "A")"""
+def classify_label(token, x, W, in_ms, column=None):
+    """-> (letter, roman) or None for a part-label token; a capital (A)-(D) sub-item comes back as (None, "A").
+    A scheme's bare 'a' / 'i' counts in its label columns: near the page's left, or under its "Question" header
+    (column: that header's x span; the 2013 AH schemes set their labels from 72 to 113 pt)"""
     t = re.sub(r"\s+", "", token).replace("\x0b", "(").replace("\x0c", ")")   # pages whose font maps ( ) to control codes
+    if in_ms and re.fullmatch(r"I(i{1,2}|v)", t):            # "Ii" for ii (old AH 2010's scheme)
+        t = t.lower()
     m = BOTH.match(t)
     if m:
         return m.group(1), m.group(2)
@@ -36,11 +41,18 @@ def classify_label(token, x, W, in_ms):
         return None, ROMAN.match(t).group(1)
     if CAP.match(t):
         return None, CAP.match(t).group(1)
-    if in_ms and x < W * 0.13 and BARE_LETTER.match(t):      # 2015 schemes print bare 'a' / 'i' in the label columns
+    under = column is not None and column[0] - 6 <= x <= column[1] + 2
+    if in_ms and (x < W * 0.13 or under) and BARE_LETTER.match(t):   # 2015 schemes print bare 'a' / 'i' in the label columns
         return t, None
-    if in_ms and x < W * 0.17 and BARE_ROMAN.match(t):
+    if in_ms and (x < W * 0.17 or under) and BARE_ROMAN.match(t):
         return None, t
     return None
+
+
+def question_column(pg):
+    """the x span of a scheme page's "Question" column header (its first row), or None"""
+    heads = [w for w in pg["words"] if w[4] == "Question" and w[1] < pg["h"] * 0.2 and w[0] < pg["w"] * 0.3]
+    return (heads[0][0], heads[0][2]) if heads else None
 
 
 def reading_order(labels):
@@ -59,14 +71,16 @@ ROMANS = ["i", "ii", "iii", "iv", "v", "vi", "vii", "viii"]
 def drop_stray_romans(found):
     """a bare 'v' in a scheme's label column is usually the velocity symbol: a bare roman label from 'v' up counts
     only when the previous roman label is its predecessor"""
-    out, last = [], None
+    out, last, cur = [], None, None
     for item in found:
         letter, roman, box = item[3], item[4], item[5]
         if roman and not letter and roman in ROMANS[4:] and box and not box[4].startswith("("):
             if last != ROMANS[ROMANS.index(roman) - 1]:
                 continue
         if letter:
-            last = roman
+            if letter != cur or roman:                 # (a scheme printing the letter on each of its rows, "6 a iv",
+                last = roman                           # "6 a v", keeps the sequence)
+            cur = letter
         elif roman and roman.islower():
             last = roman
         out.append(item)
@@ -78,18 +92,32 @@ def labels_in(pg, rect, in_ms=False):
     box = [x0, y0, x1, y1, text] of the printed token"""
     W = pg["w"]
     words = words_in(pg["words"], rect)
+    column = question_column(pg) if in_ms else None
     out = []
     for w in words:
-        lab = classify_label(w[4], w[0], W, in_ms)
+        lab = classify_label(w[4], w[0], W, in_ms, column)
         if lab is None or w[0] > W * (0.23 if in_ms else 0.24) and not (lab[1] and lab[1].isupper() and w[0] < W * 0.3):
             continue
         cy = (w[1] + w[3]) / 2
         line = [v for v in words if v[1] - 2 < cy < v[3] + 2]
-        if any(v[2] <= w[0] + 1 and classify_label(v[4], v[0], W, in_ms) is None and not re.match(r"^\d{1,2}\.?$", v[4].strip()) for v in line):
+        if any(v[2] <= w[0] + 1 and classify_label(v[4], v[0], W, in_ms, column) is None and not re.match(r"^\d{1,2}\.?$", v[4].strip()) for v in line):
             continue                                   # something other than labels sits to its left
         if any("continued" in v[4] for v in line):
             continue
         out.append((w[1], w[0], lab[0], lab[1], [w[0], w[1], w[2], w[3], re.sub(r"\s+", "", w[4])]))
+    return out
+
+
+def stacked(found):
+    """a scheme's sub-item label set on the line under its part's label, in the same cell ("(ii)" over "(A)": AH
+    2024's scheme): its row starts where that label's does"""
+    out = list(found)
+    for k in range(1, len(out)):
+        si, y, x, letter, roman, box = out[k]
+        psi, py, px, pletter, proman, pbox = out[k - 1]
+        if roman and roman.isupper() and not letter and psi == si and proman and proman.islower() and box and pbox \
+                and abs(box[0] - pbox[0]) < 12 and -2 < box[1] - pbox[3] < 4:
+            out[k] = (si, py, x, letter, roman, box)
     return out
 
 
@@ -188,10 +216,10 @@ def split(segs, pages, found):
     return tree, starts
 
 
-def sub_row_cuts(regions, pages, letters):
+def sub_row_cuts(regions, pages, letters, src):
     """a marking row holding sub-items (A), (B)... -> one list of regions per letter, cut at the letters printed at
-    the left of the answer column (the leftmost such letters of the row, in order), or None when they are not all
-    there"""
+    the left of the answer column (the leftmost such letters of the row, in order; a cut at the table rule over a
+    letter's line when there is one: AH 2019's "(ii)" printed over its "B"), or None when they are not all there"""
     found = []
     for ri, reg in enumerate(regions):
         for w in words_in(pages[reg["page"]]["words"], reg["rect"]):
@@ -201,13 +229,14 @@ def sub_row_cuts(regions, pages, letters):
     if not found:
         return None
     left = min(f[2] for f in found)
-    marks = sorted((f for f in found if f[2] - left <= 2), key=lambda f: (f[0], f[1]))
+    marks = sorted((f for f in found if f[2] - left <= 10), key=lambda f: (f[0], f[1]))   # (old AH 2011: 89, 97 pt)
     if [f[3] for f in marks] != letters:
         return None
     out = []
     for k, (ri, y, _, _) in enumerate(marks):
-        start = (ri, regions[ri]["rect"][1] if k == 0 else y - 3)
-        end = (marks[k + 1][0], marks[k + 1][1] - 3) if k + 1 < len(marks) else (len(regions) - 1, None)
+        cut = lambda ri, y: snap_to_rule(src, regions[ri]["page"], y - 3)
+        start = (ri, regions[ri]["rect"][1] if k == 0 else cut(ri, y))
+        end = (marks[k + 1][0], cut(marks[k + 1][0], marks[k + 1][1])) if k + 1 < len(marks) else (len(regions) - 1, None)
         part = []
         for rj in range(start[0], end[0] + 1):
             x0, y0, x1, y1 = regions[rj]["rect"]
@@ -230,13 +259,13 @@ def detect(paper):
         qkey = f"{e['part']}_{e['q']}"
         segs = e["segments"]
         found = []
-        for si, s in enumerate(segs):
-            for y, x, letter, roman, box in reading_order(labels_in(pages[s["page"]], s["rect"])):
+        for si, s in enumerate(segs):                  # (in reading order: AH revised 2014 sets an "(i)" 1 pt above
+            labs = labels_in(pages[s["page"]], s["rect"])   # the "(a)" it follows on the line)
+            labs += [(y, x, letter, roman, label_box_near(pages[page_no], y, x, letter, roman))
+                     for page_no, y, x, letter, roman in OVERRIDES.get(key, {}).get(qkey, {}).get("inject", [])
+                     if page_no == s["page"]]
+            for y, x, letter, roman, box in reading_order(labs):
                 found.append((si, y - 3, x, letter, roman, box))
-            for page_no, y, x, letter, roman in OVERRIDES.get(key, {}).get(qkey, {}).get("inject", []):
-                if page_no == s["page"]:
-                    found.append((si, y - 3, x, letter, roman, label_box_near(pages[s["page"]], y, x, letter, roman)))
-        found.sort(key=lambda t: (t[0], t[1], t[2]))
         result = split(segs, pages, found)
         if result is None:
             out[qkey] = {"stem": segs, "parts": [], "ms": {}}
@@ -248,16 +277,24 @@ def detect(paper):
         ms_found = []
         msrc = ms_of(paper)
         for si, s in enumerate(ms_segs):
-            for y, x, letter, roman, box in reading_order(labels_in(ms_pages[s["page"]], s["rect"], in_ms=True)):
+            labs = labels_in(ms_pages[s["page"]], s["rect"], in_ms=True)
+            labs += [(y, x, letter, roman, label_box_near(ms_pages[page_no], y, x, letter, roman))
+                     for page_no, y, x, letter, roman in OVERRIDES.get(key, {}).get(qkey, {}).get("ms_inject", [])
+                     if page_no == s["page"]]
+            for y, x, letter, roman, box in reading_order(labs):
                 ms_found.append((si, snap_to_rule(msrc, s["page"], y - 3), x, letter, roman, box))
-        ms_found = drop_stray_romans(ms_found)
+        ms_found = stacked(drop_stray_romans(ms_found))
         ms_result = split(ms_segs, ms_pages, ms_found)
         ms_rows = {p["label"]: p["regions"] for p in ms_result[0] if not p.get("intro_only")} if ms_result else {}
         ms_lab = {p["label"]: {"page": ms_segs[p["seg"]]["page"], "rect": p["box"][:4], "text": p["box"][4]}
                   for p in (ms_result[0] if ms_result else []) if p.get("box")}
-        # the scheme labels the first (A) sub-row with the part's own label: that row belongs to X.A
+        # the scheme labels a part's first sub-row with the part's own label (its first (A) sub-row; old AH 2014's
+        # "6 b" for 6(b)(i)): that row belongs to the first sub-part
+        first = {}
         for p in tree:
-            if p["label"].endswith(".A") and p["label"] not in ms_rows and p["parent"] in ms_rows and \
+            first.setdefault(p["parent"], p)
+        for p in tree:
+            if p["parent"] and first[p["parent"]] is p and p["label"] not in ms_rows and p["parent"] in ms_rows and \
                     any(q["label"].startswith(p["parent"] + ".") and q["label"] in ms_rows for q in tree if q is not p):
                 ms_rows[p["label"]] = ms_rows.pop(p["parent"])
                 if p["parent"] in ms_lab:
@@ -278,7 +315,7 @@ def detect(paper):
             group = [p for p in caps if p["parent"] == parent]
             if all(p["label"] in ms_rows for p in group) or parent not in ms_rows:
                 continue
-            cut = sub_row_cuts(ms_rows[parent], ms_pages, [p["label"][-1] for p in group])
+            cut = sub_row_cuts(ms_rows[parent], ms_pages, [p["label"][-1] for p in group], msrc)
             if cut:
                 for p, regions in zip(group, cut):
                     ms_rows[p["label"]] = regions

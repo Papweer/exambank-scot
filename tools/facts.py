@@ -10,8 +10,14 @@ those of its parts the scheme marks with it); in the marking instructions, the n
 within the part's rows. Where the two disagree, or either is missing, the part is listed and its paper not written
 until its marks are set by hand in facts_overrides.json ({"<paper>": {"<part>_<q>": {"<label>": marks}}}). A
 multiple-choice question is one part, "q", of one mark. A written question's marked parts are those with a row of
-their own in the scheme (the parts index), in the paper's order; one with none is one part, "q". Only papers in the
-SQA's current layout (a two-part series: the MARKS column, schemes with a "Max mark" heading) are read.
+their own in the scheme (the parts index), in the paper's order, less those for which neither prints a number (marked
+with another: the paper's totals check them); one with none is one part, "q".
+
+The older papers (the "old" layout) centre their marks in a margin column whose place changes from page to page, with
+each question's total under them ("(9)"): a page's column is where most of its lone numbers stand, and a question's
+parts must add up to its total. Their schemes have a "Max Mark" column from 2010 (2007-2009's give a question's
+total only, and the later ones leave some parts' cells empty): without one, a part's marks are the paper's alone,
+checked by the question's total.
 """
 import argparse, os, re, sys
 from collections import Counter, defaultdict
@@ -20,6 +26,7 @@ from common import (CLASSIFICATION_DIR, COURSE_DIR, is_mcq, is_modern, list_pape
                     load_ms_index, load_parts_index, load_words, ms_of, save_json)
 
 DIGITS = re.compile(r"^\d{1,2}$")
+TOTAL = re.compile(r"^\((\d{1,2})\)$")
 OVERRIDES = os.path.join(COURSE_DIR, "facts_overrides.json")
 
 
@@ -44,18 +51,41 @@ def marks_edges(paper):
     return {p: Counter(e for x in xs for e in (x - 1, x, x + 1)).most_common(1)[0][0] for p, xs in ends.items() if xs}
 
 
-def paper_numbers(paper, regions, edges):
+def marks_centres(paper):
+    """the old layout's marks column on each page: the 2 pt band most of the page's lone numbers in its margin (its
+    right 15%: a table's numbers stand left of it) are centred in"""
+    out = {}
+    for pno, pg in enumerate(load_words(paper)):
+        xs = [round((w[0] + w[2]) / 2) for w in pg["words"]
+              if DIGITS.match(w[4]) and w[0] > pg["w"] * 0.85 and _alone(w, pg["words"])]
+        if xs:
+            out[pno] = Counter(c for x in xs for c in (x - 1, x, x + 1)).most_common(1)[0][0]
+    return out
+
+
+def paper_numbers(paper, regions, column, total=False):
     """the MARKS column's numbers within the regions (a region repeating an earlier one word for word, a page the PDF
-    has twice, counted once)"""
+    has twice, counted once); column: (edges, None) for the current layout's right-aligned numbers, (None, centres)
+    for the old layout's centred ones; total: the old layout's question totals "(9)" there instead"""
     pages, out, seen = load_words(paper), [], set()
+    edges, centres = column
     for r in regions:
-        edge, (_, y0, _, y1) = edges.get(r["page"] % 2), r["rect"]
-        ws = [w for w in pages[r["page"]]["words"] if y0 <= _mid(w) <= y1]
+        (_, y0, _, y1) = r["rect"]                       # (a total at a page's foot: its top in the region)
+        ws = [w for w in pages[r["page"]]["words"] if y0 <= (w[1] if total else _mid(w)) <= y1]
         text = " ".join(w[4] for w in ws)
         if text in seen:
             continue
         seen.add(text)
-        out += [int(w[4]) for w in ws if edge is not None and DIGITS.match(w[4]) and abs(w[2] - edge) <= 2.5
+        if total:                                      # ("(12)" is not centred with the marks: its bracket)
+            in_column = lambda w: w[0] > pages[r["page"]]["w"] * 0.85
+        elif edges is not None:
+            edge = edges.get(r["page"] % 2)
+            in_column = lambda w: edge is not None and abs(w[2] - edge) <= 2.5
+        else:
+            centre = centres.get(r["page"])                # (old AH 2013 sets one question's 4 pt from another's)
+            in_column = lambda w: centre is not None and abs((w[0] + w[2]) / 2 - centre) <= 4.5
+        pattern = TOTAL if total else DIGITS
+        out += [int(pattern.match(w[4]).group(1) if total else w[4]) for w in ws if pattern.match(w[4]) and in_column(w)
                 and not any(o[4] == "Total" and abs(_mid(o) - _mid(w)) < 4 for o in ws)]   # (not "Total marks 7")
     return out
 
@@ -69,7 +99,7 @@ def max_columns(ms):
             mark = next((o for o in ws if w[4] == "Max" and o[4].lower() == "mark" and (
                 0 < o[1] - w[1] < 20 and abs(o[0] + o[2] - w[0] - w[2]) < 30 or abs(o[1] - w[1]) < 3 and 0 < o[0] - w[2] < 12)), None)
             if mark:
-                last = [min(w[0], mark[0]) - 12, max(w[2], mark[2]) + 12]
+                last = [min(w[0], mark[0]) - 6, max(w[2], mark[2]) + 6]     # (an AH scheme sets a line's "1" just left of it)
                 break
         cols.append(last)
     return cols
@@ -87,7 +117,8 @@ def scheme_numbers(ms, regions, cols):
 
 def facts(paper, fixes, problems):
     """the paper's facts, its problems listed"""
-    ms, edges, cols = ms_of(paper), marks_edges(paper), max_columns(ms_of(paper))
+    ms, cols, modern = ms_of(paper), max_columns(ms_of(paper)), is_modern(paper)
+    column = (marks_edges(paper), None) if modern else (None, marks_centres(paper))
     written = {w["q"]: w for w in load_ms_index(paper)["written"]}
     pindex, out = load_parts_index(paper), []
     for e in load_index(paper):
@@ -115,14 +146,22 @@ def facts(paper, fixes, problems):
                                and m.startswith(label + ".")))]
             return [r for k in kin for r in regions[k]]
 
+        totals = [] if modern else paper_numbers(paper, e["segments"], column, total=True)
         parts = []
         for label in marked:
             fixed = fixes.get(paper, {}).get(key, {}).get(label)
-            on_paper = paper_numbers(paper, own(label), edges)
+            on_paper = paper_numbers(paper, own(label), column)
             in_scheme = scheme_numbers(ms, written.get(q, {}).get("segments", []) if label == "q" else rows[label], cols)
+            if label == "q" and not on_paper:                # (the old layout prints a question without parts its
+                on_paper = totals                             # total alone, "(3)")
+            if fixed is None and not on_paper and not in_scheme:
+                continue                                      # (marked with another: (A) and (B) under one mark
+                                                              # printed at (B), old AH 2007; a scheme repeating a part's
+                                                              # introduction as a row of its own, old AH 2013)
             if fixed is not None:
                 marks = fixed
-            elif len(on_paper) == 1 and in_scheme and on_paper[0] in (in_scheme[0], sum(in_scheme)):
+            elif len(on_paper) == 1 and (in_scheme and on_paper[0] in (in_scheme[0], sum(in_scheme))
+                                         or not in_scheme and not modern):   # (checked by the question's total)
                 marks = on_paper[0]
             else:
                 problems.append(f"{paper} {key} {label}: paper {on_paper}, scheme {in_scheme}")
@@ -130,6 +169,9 @@ def facts(paper, fixes, problems):
             parts.append({"label": label, "marks": marks})
         out.append({"part": part, "q": q, "type": "written", "marks": sum(p["marks"] or 0 for p in parts),
                     "parts": parts})
+        if not modern:                                    # (the old layout's total under the question)
+            if totals != [out[-1]["marks"]]:
+                problems.append(f"{paper} {key}: {out[-1]['marks']} marks read, the paper prints {totals}")
     for part, total in printed_totals(paper).items():
         got = sum(e["marks"] for e in out if e["part"] == part)
         if got != total:
@@ -155,8 +197,6 @@ def main():
     args = ap.parse_args()
     fixes = load_json(OVERRIDES, {})
     for paper in sorted(list_papers()):
-        if not is_modern(paper):
-            continue
         path = os.path.join(CLASSIFICATION_DIR, paper + ".json")
         problems = []
         mine = facts(paper, fixes, problems)

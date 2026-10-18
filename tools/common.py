@@ -5,10 +5,11 @@ caches); the tools work on one course at a time, COURSE (environment variable, d
 every course lives in shared/ (the classification's definitions, sqa-font's extra sources, the booklet reference).
 
 The course's papers come in series (course.json "series": its versions of the course, newest first), each with the
-folder its PDFs are in, the years it covers, how many parts a paper has (2: Paper 1 or Section 1 is multiple choice
-and the numbering starts again in part 2; 1: one paper, its first `mcq` questions multiple choice), how many
-multiple-choice questions it has and how a question's source is labelled. A two-part series is in the SQA's current
-layout (the MARKS column, a question and answer booklet); a one-part one in the older layout.
+folder its PDFs are in, the years it covers, its layout ("current": the SQA's question and answer booklet with its
+MARKS column; "old": the older papers, marks in the margin and a question's total "(9)"), how many parts a paper has
+(2: Paper 1 or Section 1 is multiple choice and the numbering starts again in part 2; 1: one paper, its first `mcq`
+questions multiple choice, none in Advanced Higher Physics), how many multiple-choice questions it has and how a
+question's source is labelled.
 
 Naming: a *source* is one PDF, named "<folder>_<year>_<kind>" where kind is paper | ms (e.g. "modern_2024_paper",
 "old_higher_2010_ms"), from papers/<folder>/<year>_<kind>.pdf. A question is identified by its paper and (part, q),
@@ -80,7 +81,12 @@ def series_of(name):
 
 
 def is_modern(name):
-    """set in the SQA's current layout (a two-part paper)"""
+    """set in the SQA's current layout (a question and answer booklet)"""
+    return series(name)["layout"] == "current"
+
+
+def two_parts(name):
+    """Paper 1 (or Section 1) multiple choice, the numbering starting again in part 2"""
     return series(name)["parts"] == 2
 
 
@@ -118,7 +124,7 @@ def testset_ids():
 def newest_paper():
     """the newest question paper in the current layout: what re-setting takes the modern spacing from, and where the
     data sheet is printed"""
-    found = [f"{s['folder']}_{f[:4]}_paper" for s in SERIES if s["parts"] == 2
+    found = [f"{s['folder']}_{f[:4]}_paper" for s in SERIES if s["layout"] == "current"
              for f in os.listdir(os.path.join(PAPERS_DIR, s["folder"])) if re.fullmatch(r"\d{4}_paper\.pdf", f)]
     return max((n for n in found if is_modern(n)), key=year_of)
 

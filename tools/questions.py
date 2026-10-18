@@ -8,7 +8,8 @@ Question numbers are found as 'N.' tokens at the left of a column, in increasing
 where the number is unreadable go in the course's question_overrides.json: {paper: [[q, page, x, y], ...]}."""
 import os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from common import (INDEX_DIR, COURSE_DIR, list_papers, load_pdf, load_words, is_modern, is_mcq, footer_y,
+from common import (INDEX_DIR, COURSE_DIR, list_papers, load_pdf, load_words, is_modern, is_mcq, two_parts, mcq_count,
+                    footer_y,
                     page_text, words_in, reading_order, load_json, save_json)
 
 NUM = re.compile(r"^(\d{1,2})[.,]$")
@@ -44,7 +45,7 @@ def candidates(pg):
         same_line = [v for v in ws if v is not w and v[1] - 2 < cy < v[3] + 2]
         lefts = [v for v in same_line if v[2] <= w[0] + 1 and (not right_col or w[0] - v[2] < 20)]
         rights = [v for v in same_line if 0 <= v[0] - w[2] < 45]
-        if not lefts and rights:
+        if not lefts and (rights or not same_line and not right_col):   # (alone on its line: a photograph follows)
             out.append({"q": int(m.group(1)), "x": w[0], "y": w[1], "box": w[:4]})
     return out
 
@@ -59,8 +60,9 @@ def override_candidates(paper, page_no, cands):
 
 
 def two_column(paper, pg, cands):
-    """older papers print Section A in two columns: a right-column number (1-20) and no Section B numbers"""
-    if is_modern(paper):
+    """older papers print Section A in two columns: a right-column number (1-20) and no Section B numbers (a paper
+    without multiple choice never)"""
+    if is_modern(paper) or not mcq_count(paper):
         return False
     return any(c["x"] > pg["w"] * 0.42 and c["q"] <= 20 for c in cands) and not any(c["q"] >= 21 for c in cands)
 
@@ -139,11 +141,11 @@ def ends_paper(pages, p):
 # ---------------------------------------------------------------- build
 def find_anchors(paper, pages):
     """question numbers in reading order with their page, column and part"""
-    modern = is_modern(paper)
+    restarts = two_parts(paper)                             # (Paper 2's numbering starts again)
     anchors, expected, part = [], 1, 1
     for pi, pg in enumerate(pages):
         txt = page_text(pg)
-        if modern and "Paper 2" in txt and pi > 3 and expected > 20 and part == 1 and "Total marks" in txt:
+        if restarts and "Paper 2" in txt and pi > 3 and expected > 20 and part == 1 and "Total marks" in txt:
             part, expected = 2, 1
         cands = candidates(pg)
         cands += override_candidates(paper, pi, cands)
@@ -152,7 +154,7 @@ def find_anchors(paper, pages):
             c["col"] = 1 if (two and c["x"] > pg["w"] * 0.42) else 0
             c["two"] = two
         for c in sorted(cands, key=lambda c: (c["col"], c["y"])):
-            if modern and c["q"] == 1 and expected > 12 and part == 1 and anchors and pi > anchors[-1]["page"]:
+            if restarts and c["q"] == 1 and expected > 12 and part == 1 and anchors and pi > anchors[-1]["page"]:
                 part, expected = 2, 1          # Paper 2 restarts the numbering
             if expected <= c["q"] <= expected + 3:
                 anchors.append(dict(c, page=pi, part=part))

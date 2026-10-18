@@ -1,0 +1,27 @@
+{
+ "id": "ah-physics",
+ "name": "Advanced Higher Physics",
+ "level": "Advanced Higher",
+ "subject": "Physics",
+ "family": "sciences",
+ "series": [
+  {"id": "current", "folder": "modern", "from": 2020, "layout": "current", "parts": 1, "mcq": 0, "label": "AH {year} Q{q}",
+   "name": "AH (2020 on)", "short": "AH 2020–"},
+  {"id": "cfe", "folder": "modern", "to": 2019, "layout": "current", "parts": 1, "mcq": 0, "label": "AH (CfE) {year} Q{q}",
+   "name": "AH CfE (2016–19)", "short": "CfE AH 2016–19", "tag": "CfE"},
+  {"id": "revised", "folder": "revised_ah", "layout": "old", "parts": 1, "mcq": 0, "label": "Revised AH {year} Q{q}",
+   "name": "Revised AH (2013–15)", "short": "Revised AH", "tag": "Revised", "long": "Revised AH"},
+  {"id": "old", "folder": "old_ah", "layout": "old", "parts": 1, "mcq": 0, "label": "AH (old) {year} Q{q}",
+   "name": "Old AH (2007–15)", "short": "Old AH", "tag": "Old", "long": "Old AH"}
+ ],
+ "share_codes": ["modern", "old_ah", "revised_ah"],
+ "options": "ABCDE",
+ "units_short": {"ROT": "Rotation & astrophysics", "QW": "Quanta & waves", "EM": "Electromagnetism", "SKILLS": "Skills",
+                 "OFF": "Off-spec"},
+ "sheets": [
+  {"id": "datasheet", "title": "Data sheet", "pages": [2]},
+  {"id": "relationships", "title": "Relationships sheet", "file": "relationships_sheet.pdf"}
+ ],
+ "exam": {"written": {"marks": 130, "minutes": 150}},
+ "reports_by_part": ["modern_2019", "modern_2022", "modern_2023", "modern_2024", "modern_2025"]
+}
