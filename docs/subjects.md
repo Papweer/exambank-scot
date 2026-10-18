@@ -248,7 +248,7 @@ subject" name the needs by their words in italics.
   (`site/js/edtext.js`).
 - **To build**:
   - Chemistry: mhchem loaded and tuned, the maths model reading ⇌, state symbols and charges, chemistry keys in the
-    formula editor; structures kept as drawings (or data, Decisions 5).
+    formula editor; structures kept as drawings (Decided, 5).
   - Mathematics: the maths model reading matrices, vectors and stacked limits; the MathJax tuning checked on the
     course's own formulas.
   - Code: a monospace face beside sqa-font, with its metrics in the layout model, and code kept with its indents and
@@ -260,7 +260,7 @@ subject" name the needs by their words in italics.
 
 - **Who**:
   - Chemistry's data booklet: N5 11 pages; Higher and AH share one of 21. Editions 2007–08, 2014, June 2021 (values
-    changed) and January 2026 (a reprint): a paper takes its year's.
+    changed) and January 2026 (a reprint): a paper takes its year's, shown with a notice when it is an older one.
   - Physics: a data sheet in the paper and a relationships sheet with each year's (N5 4 pages, Higher 4, AH 8).
   - Mathematics: a formulae list on page 2 of each paper. AH Statistics: a Statistical Formulae and Tables booklet (17
     pages). AH Mathematics of Mechanics: a formulae list in the paper.
@@ -324,8 +324,8 @@ subject" name the needs by their words in italics.
   lacks ESOL (N5, Higher), Childcare and Development (Higher) and Electronics (N5 from 2026–27, replacing Practical
   Electronics). Chinese Languages is three courses (Cantonese, Mandarin Simplified, Mandarin Traditional), not
   Cantonese and Mandarin.
-- The 52 courses the site leaves out and those without an exam have nothing to practise: the picker says so, or
-  leaves them out (Decisions, 9). The three practical N5 courses' old papers (to 2025) could still be kept.
+- The 52 courses the site leaves out and those without an exam are hidden from the picker; the courses it plans to
+  take, until they have questions, are greyed out (Decided, 9).
 - Gaelic-medium papers (Mathematics, Applications of Mathematics, Geography, History, Modern Studies; N5 RMPS from
   2027) translate the English ones: near-identical, so left out (the site keeps no variants).
 - The starred courses start as every course with questions (`app.js`): with dozens, a long list. A course's `subject`
@@ -508,40 +508,31 @@ Judged by what each step opens up (a recommendation; the next subject is the mai
 Each new page or panel (sources beside a question, choosing one's options) goes through a round of concepts first
 (`docs/website_design.md`).
 
-## Decisions to make
+## Decided for the sciences and mathematics
 
-For the sciences and mathematics, next (each with a recommendation):
+The maintainer's answers (2026-10-18):
 
-1. **The order.** N5 Physics first: it fits the site nearly as it is, so it proves the groundwork (papers and
-   sections as data, the classification files' facts, the course picker). Then Chemistry, Biology and Human Biology
-   (N5, Higher), then Mathematics (a family of its own: two papers, no multiple choice, bullet schemes), then the AH
-   courses, Applications of Mathematics, Statistics, Mechanics and Environmental Science.
-2. **How far back.** CfE papers only (N5 from 2014, Higher from 2015, AH from 2016), or the older Higher and AH too, as
-   Higher Physics took them (old and Revised Higher, old AH, from 2007, where the PDFs have text; jabchem.org.uk has
-   them for Chemistry, Biology, Human Biology, Mathematics and Physics); and 2020's unused and 2021's resource papers.
-   Intermediate 2 and Standard Grade are other courses. Recommended: as Higher Physics, with 2020 and 2021, without
-   Intermediate or Standard Grade.
-3. **The 2027 format as the target**: built papers and Practice's "A full exam" follow the 2027 papers (Section 1
-   twenty multiple-choice questions), and Higher Physics' exam facts move to 20 + 110. Recommended: yes.
-4. **Chemistry's data booklet editions** (values changed in June 2021): the paper's own edition beside a question and
-   the current one in a built paper (as an exam would print it), or the current one everywhere. Recommended: the
-   first.
-5. **Notation**: chemical structures and diagrams as drawings from the papers, or as data drawn by a typesetter (the
-   way maths is LaTeX drawn by MathJax). Recommended: drawings as printed; chemical equations as LaTeX with mhchem.
+1. **The order**: N5 Physics first, to prove the groundwork (papers and sections as data, the classification files'
+   facts, the course picker); then Chemistry, Biology and Human Biology (N5, Higher); then Mathematics (a family of
+   its own); then the AH courses, Applications of Mathematics, Statistics, Mechanics and Environmental Science.
+2. **How far back**: the older papers too, as Higher Physics took them (old and Revised Higher, old AH, from 2007
+   where the PDFs have text), and 2020's unused and 2021's resource papers; the model pass labels each question on the
+   course or off it. Intermediate 2 and Standard Grade (other courses) stay out unless the maintainer says otherwise.
+3. **The 2027 format** is the target: built papers and Practice's "A full exam" follow the 2027 papers (Section 1
+   twenty multiple-choice questions); Higher Physics' exam facts move to 20 + 110.
+4. **Chemistry's data booklet**: a question shows its paper's own edition, with a clear notice when that edition is an
+   older one; a built paper prints the current one.
+5. **Notation**: chemical structures and diagrams as drawings from the papers; chemical equations as LaTeX (mhchem),
+   drawn by MathJax.
 6. **Labels**: Mathematics a family of its own (its kinds and command words drafted for the maintainer to approve);
-   the formulas filter (Physics' "Relationships") for Chemistry's data booklet relationships and Mathematics' formulae
-   list too, none for Biology. Recommended: both.
-7. **Paid runs**: each course's classification (Higher Physics' whole bank cost $5.62, under a cent a question; a
-   test run about $1) and the maths fallback, asked for one by one with an estimate as now, or within a budget a
-   course.
-8. **Review**: each course's paper sides, schemes and labels looked through on the review page before it is
-   published, as for Higher Physics (a side the comparison clears whole needs no look). Recommended: yes, without
-   holding up the next course.
-9. **Courses with nothing on the site** (left out, or no exam): listed in the course picker as such, or hidden.
-   Recommended: hidden; courses still to come shown as now.
-10. **Hosting size**, before the site is public: Higher Physics' built data is about 40 MB and its export in the
-    repository 69 MB. GitHub Pages serves 1 GB, so the 19 science and mathematics courses would come close and all
-    75 would not fit. Slimmer data, another host, or both. Recommended: decide by the third or fourth course, after
-    seeing what makes up the 40 MB.
+   the formulas filter for Chemistry's data booklet relationships and Mathematics' formulae list too, none for
+   Biology.
+7. **Paid runs**: about $150 of credit (perhaps $400 more). Full runs need no go-ahead, but everything is checked
+   before one; a run that goes wrong is never run again: the questions it got wrong are fixed by hand.
+8. **Review**: each course on the review page before it is published (a side the comparison clears whole needs no
+   look), not holding up the next course.
+9. **The course picker**: courses the site plans to take are shown greyed out; courses it leaves out, or without an
+   exam, are hidden.
+10. **Hosting**: another static host when GitHub Pages' 1 GB is outgrown (Higher Physics' built data is about 40 MB).
 
 Later: answers typed on screen (not needed for the sciences and mathematics, whose answers stay on paper).
