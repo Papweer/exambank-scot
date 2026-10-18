@@ -75,22 +75,39 @@ def marked(index, qid, label):
     return labels
 
 
+LISTED = re.compile(r"Questions ((?:\d+,\s*)*\d+ and \d+) were answered (?:particularly |very )?well \(with most candidates")
+
+
+def _listed_well(chunk):
+    """the questions a list says most candidates answered (N5 2019's multiple choice: "Questions 2, 5, 6 … and 25
+    were answered particularly well (with most candidates selecting the correct response)")"""
+    m = LISTED.search(re.sub(r"\s+", " ", chunk))
+    return [int(n) for n in re.findall(r"\d+", m.group(1))] if m else []
+
+
 def entries(paper, index, kept):
     """[(qid, label or None when not in the bank, reference, band, how, list, comment)] of one report (kept: a repeated
     question's source label -> the id of the copy the bank keeps)"""
     year = int(paper.split("_")[-1])
     text = "\n".join(p.get_text() for p in pymupdf.open(os.path.join(REPORTS, paper + ".pdf")))
-    if "Section 2" not in text:
+    start = re.search(r"Section\s*2\s*:\s*comments on candidate", text) or re.search(r"Section 2", text)
+    if not start:
         print(f"{paper}: no \"Section 2\" (the comments on the question papers): nothing read")
         return []
-    text = text[text.find("Section 2"):]
-    text = text[:text.find("Section 3")] if "Section 3" in text else text
+    text = text[start.start():]
+    end = re.search(r"Section\s*3\s*:\s*preparing", text) or re.search(r"Section 3", text)
+    text = text[:end.start()] if end else text           # (not at an assignment's "Section 3(b)" inside it: N5's)
     out, which, listed = [], None, "well"
-    for chunk in re.split(r"\n\s*(?=Question (?:paper\s*[12]|\d))", text):
+    for chunk in re.split(r"\n\s*(?=Question (?:paper\s*[12]|\d)|Section\s*[12]\s*:\s*(?:objective|restricted))", text):
         nxt = "demanding" if "found demanding" in chunk else "well" if "performed well in" in chunk else None
-        m = re.match(r"Question paper\s*([12])", chunk.strip())
-        if m:
-            which = m.group(1)
+        m = re.match(r"Question paper\s*([12])|Section\s*([12])\s*:\s*(?:objective|restricted)", chunk.strip())
+        if m:                                             # (a paper, or N5's paper's section: "Section 1: objective test")
+            which = m.group(1) or m.group(2)
+            for q in _listed_well(chunk):                 # N5 2019's "Questions 2, 5, … were answered particularly well"
+                qid = question_id(paper + "_paper", int(which), q)
+                qid = qid if qid in index else kept.get(source_label(paper + "_paper", int(which), q), qid)
+                for l in marked(index, qid, "") or [None]:
+                    out.append((qid, l, f"{year} P{which} Q{q}", "most", "list", listed, "answered particularly well"))
         m = re.match(r"Question (\d+)((?:\s?\([a-zA-Z]+\))*)\s*(.*)", chunk.strip(), re.S)
         if m and which:
             q, top = m.group(1), ".".join(re.findall(r"\(([a-zA-Z]+)\)", m.group(2)))

@@ -1,0 +1,6 @@
+{
+ "about": "Glyphs nothing else can name (a font no one has installed), named by hand. Keys are outline keys, listed with each unresolved glyph by names.py (tools/convert.py --stage names).",
+ "keys": {
+  "2041a165167afb0a": {"c": "ﬁ", "font": "RotisSemiSerif", "seen": "every booklet cover, \"Qualifications\" (a ligature the PDF calls a space)"}
+ }
+}
