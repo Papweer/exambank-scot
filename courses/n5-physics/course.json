@@ -12,7 +12,8 @@
  ],
  "share_codes": ["modern"],
  "options": "ABCDE",
- "units_short": {"SKILLS": "Skills", "OFF": "Off-spec"},
+ "units_short": {"DYN": "Dynamics", "SPACE": "Space", "ELEC": "Electricity", "MATTER": "Properties of matter", "WAVES": "Waves",
+                 "RAD": "Radiation", "SKILLS": "Skills", "OFF": "Off-spec"},
  "sheets": [
   {"id": "datasheet", "title": "Data sheet", "pages": [2]},
   {"id": "relationships", "title": "Relationships sheet", "file": "relationships_sheet.pdf"}
