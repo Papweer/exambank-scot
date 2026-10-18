@@ -29,7 +29,8 @@ laptops and tablets (current Chrome, Edge, Firefox, Safari); phones view and pra
 ## The page
 
 - Under the site's bar, the editor's own: the way back, the question's name and its saved state; Show original,
-  Versions, Cancel and Save. Under it the toolbar: Text, Formula, Picture, Table (each then a click where it goes);
+  Versions, Cancel and Save. Under it the toolbar: Text, Formula, Picture, Table (each icon with a plus on its corner, so they read as adding
+  something; each then a click where it goes);
   Pick several; group, ungroup, duplicate, delete; undo and redo; snapping; zoom. While text is typed in, the text's
   tools take the toolbar's row.
 - The question's pieces at print scale, in order, each under a bar naming it (stem, (a), (a)(i)…), each part's marking
@@ -138,7 +139,7 @@ Undo takes it back, Save keeps it).
 5. **Details and saving**: the details in the panel; the Save button with drafts; no "On the course" field. Turned
    down: details as chips on each part's bar; saving as you go.
 6. **Where an added thing goes**: click where it goes, snapped to a place before or after a row; the toolbar starts
-   with the four Add buttons, without an "Add" label; a click anywhere on a picked column's or row's bar opens its
+   with the four Add buttons, without an "Add" label (a plus on each icon instead, 2026-10-18); a click anywhere on a picked column's or row's bar opens its
    menu. Turned down: adding into a chosen part; dragging a button in.
 7. **Later, asked directly**: plus strips to add a column or row; columns and rows moved by their bars, the "which
    row" letters staying put ("Don't move the row letters").
