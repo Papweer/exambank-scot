@@ -187,9 +187,10 @@ Challenging (`true`): the kinds of task the reports find only some or a few cand
 - An open-ended question: always (many name a relevant point, few develop it).
 - A justification ("You must justify your answer", "Explain your answer"): the effect is often right, the
   justification seldom. Above all: a change in a circuit justified through its total resistance, the current and a
-  component's p.d. or power; what refraction changes (a shorter wavelength, the same frequency); a radioactive source
-  chosen and justified by its half-life, its radiation and the materials around it; a projectile's time of flight not
-  depending on its horizontal speed.
+  component's p.d. or power; a radioactive source chosen and justified by its half-life, its radiation and the
+  materials around it; a projectile's time of flight not depending on its horizontal speed.
+- What refraction changes and what it does not (a shorter wavelength, the same frequency, a lower speed), stated or
+  justified: some, from 2018 to 2024.
 - An explanation in words that must be precise, above all:
   - a switching circuit explained in p.d.s (the sensor's resistance, its p.d. or the variable resistor's, the
     transistor switching on), not in currents; why a resistor is in series with an LED;
@@ -204,8 +205,11 @@ Challenging (`true`): the kinds of task the reports find only some or a few cand
     ionisation;
   - a definition with its key words: a transverse or a longitudinal wave, gamma radiation, a beta particle, an
     activity, pressure;
-  - a suitable detector named (photographic film or a CCD; an infrared detector, not a device containing one), a
-    space telescope's advantage, a use of nuclear radiation other than power or weapons.
+  - a suitable detector named (photographic film or a CCD; an infrared detector, not a device containing one), a use
+    of nuclear radiation other than power or weapons;
+  - space travel in physics terms: a challenge or a risk (not life support or cost), why solar cells give less power
+    far from the Sun (less of the Sun's energy reaches each square metre, not "too far away"), how passing a planet
+    shortens a journey.
 - Practical work, the weakest area in the reports:
   - describing a method: what is measured, how a variable is changed, what is kept the same (light gates, the
     half-life experiment with a Geiger–Müller tube and the background count subtracted, a range of p.d. and current
@@ -217,17 +221,20 @@ Challenging (`true`): the kinds of task the reports find only some or a few cand
 - A calculation that turns on a trap the reports name:
   - a direction: a resultant's direction as a bearing, a velocity or displacement without its direction, an average
     velocity over a closed path;
+  - a detail of the situation that changes the calculation (the number of laps, a return journey printed in bold);
   - the unbalanced force not found before F = ma (thrust less weight, push less friction), or the mass that changes
     as propellant is used;
-  - degrees Celsius left in a gas law (kelvin needed); a graph against degrees Celsius taken for one against kelvin;
+  - a gas law with its temperatures given in degrees Celsius (they must be made kelvin: some or a few nearly every
+    year, 2014–2025); a graph against degrees Celsius taken for one against kelvin;
   - an echo's time not halved, or the speed of light used for sound;
-  - prefixes and times: milli-, micro-, nanometres, minutes and hours to seconds, MBq or mSv h⁻¹ over hours;
-  - the wrong relationship or value: latent heat for heating, or cmΔT for boiling; the mass boiled away, not the
-    whole; fusion's latent heat for vaporisation; a fuse's rating used as the current; the total current of parallel
-    branches;
+  - prefixes (milli-, micro-, nano-) and a rate per hour or per minute used over a time in other units (mSv h⁻¹
+    for minutes, MBq for hours); a plain conversion of minutes or hours to seconds most manage (Q = It: 2016–2024);
+  - the wrong relationship or value: latent heat for heating, or cmΔT for boiling; heating and boiling as two
+    stages added (or the energy left for boiling after heating); the mass boiled away, not the whole; fusion's latent
+    heat for vaporisation; a fuse's rating used as the current; the total current of parallel branches;
   - a projectile's vertical motion: the horizontal speed used as the vertical, the final instead of the average
     vertical velocity for a height;
-  - a pressure's catch: the largest face for the least pressure, weight not mass, the area of every foot or fin;
+  - a pressure's catch: the largest face for the least pressure, the area of every foot or fin;
   - a half-life from a graph that does not start at zero, or a count not corrected for background;
   - energy from many decays (activity times energy per decay), the number of electrons from a charge;
   - a "show that" needing a conversion or a less common relationship (f = N/t, a distance in light-years, kilometres
