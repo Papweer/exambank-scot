@@ -20,9 +20,12 @@ or style concepts while structure was being judged; palette-only and "by the gui
   groups (Browse, Practice | Paper builder with its count, My library: Saved papers and My questions) as grey buttons
   with the current one solid, the theme menu and settings on the right; no search box (search is on Browse); short
   labels on tablets, tabs at the bottom on phones; it stays in view (no hiding on the way down, 2026-10-15). The
-  course picker covers the page: level cards (N5 / H / AH), starred courses (Choose starred to change them), nested boxes of subjects by curriculum
-  area and group with the short names timetables use. Only the courses the site takes are listed, one without questions
-  yet greyed out (2026-10-18); a first visit opens the picker to choose a course (2026-10-18).
+  course picker covers the page (a sheet from the foot on phones): level cards (N5 / H / AH), starred courses (Choose
+  starred puts a star on each subject's corner, so nothing moves), nested boxes of subjects by curriculum area and group
+  with the short names timetables use, laid out evenly (2026-10-18): the area with the most subjects (STEM) across the
+  whole width, its groups side by side each as wide as its subjects, the other areas in one row under it, as wide and
+  tall as each other (two columns, then one, on narrower screens). Only the courses the site takes are listed, one
+  without questions yet greyed out (2026-10-18); a first visit opens the picker to choose a course (2026-10-18).
 - **Colours** (`themes.js`, `themes.css`; settled 2026-10-16). Every scheme is a palette, Catppuccin's way: twelve
   neutrals (Base, Mantle, Crust, Surface 0-2, Overlay 0-2, Subtext 0-1, Text), an accent and the text on it, the
   status colours, six colours for a course's units in order and a grey for one off the course, a text cursor. The

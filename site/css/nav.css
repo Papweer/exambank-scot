@@ -97,7 +97,7 @@
 .pop.cp { display: flex; flex-direction: column; overflow: hidden; padding: 12px 12px 0; background: var(--mantle); }
 .as-sheet .pop.cp { padding-bottom: 0; }
 .pop.cp.screen-pop { inset: 20px; width: auto; max-width: none; max-height: none; padding: 16px 20px 0; }
-.as-sheet .pop.cp.screen-pop { inset: auto; padding: 12px 12px 0; }
+.as-sheet .pop.cp.screen-pop { inset: auto; max-height: 86vh; padding: 12px 12px 0; }   /* (a sheet from the foot: its own height, the subjects scrolling) */
 .cp-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex: none; padding-bottom: 10px; font-size: 1.15em; }
 .cp-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior-y: none; padding-bottom: 12px; }
 
@@ -117,24 +117,37 @@
 
 /* starred subjects */
 .cp-short { padding-bottom: 8px; margin-bottom: 10px; border-bottom: 1px solid var(--surface1); }
-.cp-short-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+.cp-short-head { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+.cp-short-head .btn { margin-left: auto; }
+.cp-edithint { min-width: 0; overflow: hidden; color: var(--subtext0); font-size: .86em; white-space: nowrap; text-overflow: ellipsis; }   /* (one line: nothing moves) */
 .cp-sub-h { margin: 0; font-size: .8em; font-weight: 600; color: var(--subtext0); }
 .cp-short .hint { font-size: .92em; }
 
-/* the nested boxes: areas, their groups, the subjects as compact pills */
-.cp-boxes { columns: 3 240px; column-gap: 10px; }
-.cp-box { display: inline-block; width: 100%; margin: 0 0 10px; padding: 10px; break-inside: avoid; vertical-align: top; border-radius: var(--r-panel); background: var(--base); }
+/* the nested boxes: areas, their groups, the subjects as compact pills. The area with the most subjects spans the
+   width, its groups side by side; the others (--cp-n of them) share the row under it, as tall as each other, their
+   groups stacked; two columns, then one, on narrower screens */
+.cp-boxes { display: grid; grid-template-columns: repeat(var(--cp-n), minmax(0, 1fr)); gap: 10px; }
+.cp-box { display: flex; flex-direction: column; min-width: 0; padding: 10px; border-radius: var(--r-panel); background: var(--base); }
+.cp-box.cp-wide { grid-column: 1 / -1; }
 .cp-box-h { margin: 0 3px 9px; font-size: .95em; font-weight: 700; }   /* (even with the box's padding above) */
+.cp-subs { display: grid; align-content: start; gap: 5px; }
+/* the wide area's groups: each as wide as its subjects in a line, the line's room shared out; a group that does not fit
+   goes to the next line (a group wider than a line: its subjects wrap) */
+.cp-wide .cp-subs { display: flex; flex-wrap: wrap; }
+.cp-wide .cp-sub { flex: 1 1 auto; min-width: 0; }
 .cp-sub { padding: 6px 7px 7px; border-radius: var(--r-input); background: var(--mantle); }
-.cp-sub + .cp-sub { margin-top: 5px; }
 .cp-sub .cp-sub-h { margin: 0 1px 5px; }
-.cp-pills { display: flex; flex-wrap: wrap; gap: 4px; }
-.cp-pill { display: inline-flex; align-items: center; gap: 5px; min-height: 26px; padding: 3px 8px; border: 0; border-radius: 7px; background: var(--surface0); color: var(--text);
-           font-size: .92em; line-height: 1.25; text-align: left; cursor: pointer; }
+.cp-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+.cp-pill { position: relative; display: inline-flex; align-items: center; min-height: 26px; padding: 3px 8px; border: 0; border-radius: 7px; background: var(--surface0);
+           color: var(--text); font-size: .92em; line-height: 1.25; text-align: left; cursor: pointer; }
 .cp-pill:hover { background: var(--hover-btn, var(--surface1)); }
-.cp-pill:disabled { color: var(--overlay1); background: none; box-shadow: inset 0 0 0 1px var(--surface0); cursor: default; }   /* (a course still to come) */
+.cp-pill:disabled, .cp-pill.cp-later { color: var(--overlay1); background: none; box-shadow: inset 0 0 0 1px var(--surface0); }   /* (a course still to come) */
+.cp-pill:disabled { cursor: default; }
 .cp-pill[aria-current="true"] { background: var(--accent); color: var(--on-accent); }
-.cp-pill .icon { --icon: 14px; color: var(--overlay1); }
-.cp-pill[aria-pressed="true"] .icon { color: var(--text); }
+/* choosing starred courses: a star on each pill's corner, so no pill changes its size */
+.cp-pill .cp-star { position: absolute; top: -6px; right: -6px; width: 16px; height: 16px; padding: 2px; border-radius: 50%; background: var(--base);
+                    box-shadow: 0 0 0 1px var(--surface1); color: var(--overlay1); }
+.cp-pill[aria-pressed="true"] .cp-star { background: var(--accent); color: var(--on-accent); box-shadow: none; }
 @media (pointer: coarse) { .cp-pill { min-height: 34px; } }
-.screen-pop .cp-boxes { columns: 4 220px; }
+@media (max-width: 899px) { .cp-boxes { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 599px) { .cp-boxes { grid-template-columns: minmax(0, 1fr); } .cp-wide .cp-subs { flex-direction: column; } }

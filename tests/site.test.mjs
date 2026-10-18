@@ -44,6 +44,11 @@ const pills = await page.evaluate(() => ({ levels: [...document.querySelectorAll
   on: [...document.querySelectorAll(".cp-boxes .cp-pill:not(:disabled)")].map(b => b.title), off: document.querySelectorAll(".cp-boxes .cp-pill:disabled").length }));
 check(pills.levels.join() === "29 subjects,29 subjects,17 subjects" && pills.on.length === 1 && pills.off > 0,
       "it lists the courses the site takes, those without questions greyed out", JSON.stringify(pills));
+const pillsAt = () => page.evaluate(() => [...document.querySelectorAll(".cp-pill")].map(p => { const r = p.getBoundingClientRect(); return [r.x, r.y, r.width].map(Math.round).join(","); }).join(" "));
+const unstarring = await pillsAt();
+await page.click('[data-act="cp-star-edit"]');
+check(await pillsAt() === unstarring && !!(await page.$(".cp-pill .cp-star")), "Choose starred moves no subject");
+await page.click('[data-act="cp-star-edit"]');
 await page.evaluate(() => localStorage.clear());
 await page.reload();
 await until(() => document.querySelectorAll(".card").length > 0);
