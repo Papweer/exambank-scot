@@ -16,7 +16,7 @@ or style concepts while structure was being judged; palette-only and "by the gui
   edge (`.panel.scrolls`), and a column of panels (the builder's) keeps it in the gap beside them. Nothing bounces
   past its top or foot, and a box scrolled to its end leaves the page still (2026-10-17).
   Page classes carry their page's prefix (`b-`, `pr-`, `bd-`, `cv-`, `lb-`) and never reuse the renderer's names.
-- **The navigation bar** (`nav.js`, `nav.css`): the logo, a line, the course as one menu, the page links in two
+- **The navigation bar** (`nav.js`, `nav.css`): the logo (to the start page), a line, the course as one menu, the page links in two
   groups (Browse, Practice | Paper builder with its count, My library, a plain link since 2026-10-18) as grey buttons
   with the current one solid, the theme menu and settings on the right; no search box (search is on Browse); short
   labels on tablets, tabs at the bottom on phones; it stays in view (no hiding on the way down, 2026-10-15). The
@@ -54,6 +54,15 @@ or style concepts while structure was being judged; palette-only and "by the gui
   Mocha's shares (dark) or Latte's (light), secondary text at 4.5:1 and faint at 3:1 on Mantle at least. The theme
   menu (the palette in the bar) offers Light, Dark or Match this device (the default), then every scheme, light and
   dark side by side.
+
+## The start page (`home.js`, `home.css`; 2026-10-18)
+
+What `/` and the logo open, for the course shown (a first visit opens the course picker over it): the course's name, a
+line on what the site is (every past-paper question of the years it has, shown as printed with its marking
+instructions, to practise or to make papers from), then its pages as cards, each named as the bar names it with a line
+or two on what it is for and the way in: the two things people come for first, Practise questions (Practice, the main
+button) and Make a paper (Paper builder), then Find a question (Browse) and Your papers and questions (My library); the
+notice on whose the questions are at its foot. The bar keeps its order (Browse before Practice).
 
 ## Browse (`browse.js`, `browse.css`)
 

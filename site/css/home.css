@@ -1,0 +1,18 @@
+/* The start page (home.js): the course, a line on what the site is, then its pages as cards, the two main ones first.
+   Classes start hm-. */
+.hm { display: flex; flex-direction: column; gap: var(--gap-lg); max-width: 980px; margin: 0 auto; padding-top: 6px; }
+.hm-intro { display: flex; flex-direction: column; gap: 8px; }
+.hm-lead { max-width: 64ch; color: var(--subtext0); font-size: 1.08em; line-height: 1.5; }
+.hm-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap); }
+.hm-card { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding: calc(var(--pad) * 1.4); border-radius: var(--r-panel); background: var(--mantle); }
+.hm-card .btn { margin-top: auto; }
+.hm-head { display: flex; align-items: center; gap: 12px; }
+.hm-icon { display: grid; place-items: center; width: 40px; height: 40px; flex: none; border-radius: var(--r-panel); background: var(--base); color: var(--text); --icon: 20px; }
+.hm-main .hm-icon { background: var(--accent); color: var(--on-accent); }
+.hm-name { margin: 0; font-size: 1.15em; font-weight: 600; }
+.hm-page { color: var(--subtext0); font-size: .88em; }
+.hm-text { color: var(--subtext0); line-height: 1.5; }
+.hm-others .hm-card { padding: var(--pad); }
+.hm-others .hm-name { font-size: 1em; }
+.hm-notice { color: var(--overlay1); font-size: .86em; }
+@container app (max-width: 719px) { .hm-cards { grid-template-columns: minmax(0, 1fr); } }

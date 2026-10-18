@@ -1,14 +1,13 @@
 // The website: a bank of past-paper questions, drawn as printed, to browse, practise and build papers from. One script
 // (build.py: build/app.js) holds the list of courses (SITE), the rendering core (CORE) and these scripts, in order and
-// in one scope:
-// ui.js (helpers, icons and buttons, drawing questions, page parts and overlays that know nothing of the course),
-// app.js (the course and its questions, sheets and thumbnails, the page parts that know the course, share links,
-// routing), profiles.js (what a course is beyond its data), bank.js (your own questions, kept in this browser),
+// in one scope: ui.js (helpers, icons and buttons, drawing questions, page parts and overlays that know nothing of the
+// course), app.js (the course and its questions, sheets and thumbnails, the page parts that know the course, share
+// links, routing), profiles.js (what a course is beyond its data), bank.js (your own questions, kept in this browser),
 // sample.js (stand-ins for what the bank does not have yet), nav.js (the bar and the course picker), themes.js (the
 // colour schemes), browse.js (Browse and a question's page), practice.js, booklet.js (a paper's pages as printed),
-// builder.js (the paper builder), cover.js (the covers and their editor), library.js (My library), and the question
-// editor: editor.js, edmaths.js, edtext.js, edtables.js, eddetails.js, edpage.js (its page). A course's data is fetched
-// when it is chosen (data/<course>/course.json), its questions a paper at a time.
+// builder.js (the paper builder), cover.js (the covers and their editor), library.js (My library), home.js (the start
+// page), and the question editor: editor.js, edmaths.js, edtext.js, edtables.js, eddetails.js, edpage.js (its page). A
+// course's data is fetched when it is chosen (data/<course>/course.json), its questions a paper at a time.
 const ZOOMS = [0.75, 0.875, 1, 1.125, 1.25, 1.5, 1.75, 2]; // of the printed size
 const PAGE = { w: 595.28, h: 841.89 };                     // A4, pt
 
@@ -256,7 +255,7 @@ const unpackIds = s => s.startsWith("~") ? s.slice(1).split("~") : (s.match(/.{3
 // (history.pushState); a reload or a link opens the same page (the host serves the site's page at every address).
 const PAGES = [["browse", "Browse", "Browse"], ["practice", "Practice", "Practice"], ["build", "Paper builder", "Paper"],
                ["papers", "Saved papers", "Saved"], ["mine", "My questions", "Mine"], ["library", "My library", "Library"]];
-const ROUTES = ["browse", "question", "practice", "build", "papers", "mine", "library", "edit"];
+const ROUTES = ["home", "browse", "question", "practice", "build", "papers", "mine", "library", "edit"];
 const BASE_PATH = new URL(document.baseURI).pathname;
 const addressOf = (page, arg = null, course = C.id) => `${BASE_PATH}${course}/${page}${arg ? `/${encodeURIComponent(arg)}` : ""}`;
 function here() {                                          // what the address names: {course, page, arg}
@@ -298,8 +297,8 @@ function route() {
                                err => toast(`Could not load that course (${err.message})`));
     return;
   }
-  const page = ROUTES.includes(at.page) ? at.page : "browse", arg = page === at.page ? at.arg : null;
-  const url = addressOf(page, arg);                        // (the address as the site writes it: an unknown course or page is Browse)
+  const page = ROUTES.includes(at.page) ? at.page : "home", arg = page === at.page ? at.arg : null;
+  const url = addressOf(page, arg);                        // (the address as the site writes it: an unknown course or page, or none, the start page)
   if (url !== location.pathname) history.replaceState(null, "", url + location.hash);
   const changed = page !== state.page || arg !== state.arg;
   state.page = page; state.arg = arg;
@@ -317,7 +316,7 @@ function render() {
     return;
   }
   main.classList.toggle("ea-main-page", state.page === "edit");   // (the editor's page: its own bars, edge to edge)
-  ({ browse: renderBrowse, question: m => renderQuestion(m, state.arg), practice: renderPractice, build: renderBuild,
+  ({ home: renderHome, browse: renderBrowse, question: m => renderQuestion(m, state.arg), practice: renderPractice, build: renderBuild,
      papers: renderPapers, mine: renderMine, library: renderLibrary, edit: m => renderEdit(m, state.arg) })[state.page](main);
   setActiveNav();
   fit(main);

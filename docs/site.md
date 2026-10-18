@@ -24,11 +24,11 @@ same folder, cannot pull files from under a test.
 
 ## Addresses
 
-An address is `<base><course>/<page>[/<arg>]`: `/higher-physics/browse`, `/higher-physics/question/<id>`,
+An address is `<base><course>/<page>[/<arg>]`: `/higher-physics/home` (the start page), `/higher-physics/browse`, `/higher-physics/question/<id>`,
 `/higher-physics/practice`, `/higher-physics/practice/results`, `/higher-physics/build`, `/higher-physics/library`,
 `/higher-physics/edit/<id>`. The base is where the site is served (`/`, or `/<repository>/` on GitHub Pages), the
-page's `<base href>`; every relative address (data, MathJax, links) resolves against it. `/` opens the course last
-chosen on Browse; on a first visit (no course chosen before, none in the address) the course picker opens over it.
+page's `<base href>`; every relative address (data, MathJax, links) resolves against it. `/` (or an unknown page)
+opens the course last chosen on its start page; on a first visit (no course chosen before, none in the address) the course picker opens over it.
 Moving between pages changes the address in place (`go(page, arg)`, `history.pushState`); Back and Forward redraw (a different course's address loads that course); a link opened in a new
 tab or a reload opens the same page. A shared set or paper rides in the fragment, which never goes to the server:
 `/higher-physics/practice#s-…` (the questions as share codes, the filters, the mode) and `/higher-physics/build#p-…`
@@ -41,11 +41,11 @@ left).
   level may use only those before it. `app.js`'s header says what each holds: `ui.js` (helpers, icons, page parts,
   drawing questions), `app.js` (the course, loading, routing, share codes), `profiles.js` (what a course is beyond its
   data), `bank.js` (your questions), `sample.js` (stand-ins), `nav.js`, `themes.js`, `browse.js`, `practice.js`,
-  `booklet.js`, `builder.js`, `cover.js`, `library.js`, and the editor's `editor.js`, `edmaths.js`, `edtext.js`,
+  `booklet.js`, `builder.js`, `cover.js`, `library.js`, `home.js` (the start page), and the editor's `editor.js`, `edmaths.js`, `edtext.js`,
   `edtables.js`, `eddetails.js`, `edpage.js`.
 - `site/css/*.css` in the order `build.py` lists them (`STYLES`); `structure.css` holds the site's components and the
   colour roles every scheme fills (`docs/website_design.md`, "Colours").
-- Page classes carry their page's prefix (`b-`, `pr-`, `bd-`, `cv-`, `lb-`, the editor's `ed-`, `ea-`, `dt-`) and never reuse
+- Page classes carry their page's prefix (`b-`, `pr-`, `bd-`, `cv-`, `lb-`, `hm-`, the editor's `ed-`, `ea-`, `dt-`) and never reuse
   the renderer's class names (piece, text, run, maths, slot, rules, table, cell, group, figure, option, img, scheme): a
   page rule would restyle the questions.
 - `build.py` writes `build/index.html` and `build/404.html` (the same small page), `build/app.js` (the list of courses

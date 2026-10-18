@@ -36,10 +36,10 @@ const until = (fn, arg) => page.waitForFunction(fn, arg, { timeout: 30000 });
 const visit = async (where, ready) => { await page.evaluate(([p, a]) => go(p, a), where); await until(ready); };   // (the app's own move: what the page holds stays)
 const count = () => page.$eval("#b-count", el => parseInt(el.textContent.replace(/,/g, ""), 10));
 
-// ---------- Browse: the first course, named in the address; filters, search, a question opened over the results ----------
+// ---------- the start page; Browse: the first course, named in the address; filters, search, a question opened ----------
 await page.goto(base);
-await until(() => document.querySelectorAll(".card").length > 0);
-check(await page.evaluate(() => !!document.querySelector(".pop.cp")), "a first visit opens the course picker");
+await until(() => document.querySelector(".hm .hm-card") && document.querySelector(".pop.cp"));
+check(true, "a first visit opens the start page, the course picker over it");
 const pills = await page.evaluate(() => ({ levels: [...document.querySelectorAll(".cp-card small")].map(s => s.textContent),
   on: [...document.querySelectorAll(".cp-boxes .cp-pill:not(:disabled)")].map(b => b.title), off: document.querySelectorAll(".cp-boxes .cp-pill:disabled").length }));
 check(pills.levels.join() === "29 subjects,29 subjects,17 subjects" && pills.on.length === 1 && pills.off > 0,
@@ -52,8 +52,10 @@ check(await pillsAt() === unstarring && !!(await page.$(".cp-pill .cp-star")), "
 await page.click('[data-act="cp-star-edit"]');
 await page.evaluate(() => localStorage.clear());
 await page.reload();
+await until(() => document.querySelectorAll(".hm .hm-card").length === 4);
+check(await page.evaluate(() => location.pathname === `/${SITE.courses[0].id}/home`), "the address names the course and the page", await page.evaluate(() => location.pathname));
+await page.click('.hm [data-go="browse"]');
 await until(() => document.querySelectorAll(".card").length > 0);
-check(await page.evaluate(() => location.pathname === `/${SITE.courses[0].id}/browse`), "the address names the course and the page", await page.evaluate(() => location.pathname));
 check(await page.evaluate(() => document.documentElement.dataset.scheme === "default-light" || document.documentElement.dataset.scheme === "default-dark"), "a default colour scheme");
 const all = await count();
 check(all > 100, "Browse counts the course's questions", String(all));
