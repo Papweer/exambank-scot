@@ -7,13 +7,37 @@
   "parts": [
    {
     "label": "a",
-    "marks": 3
+    "marks": 3,
+    "topic": "ROT.kinematics",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "a=dv/dt",
+     "differentiation"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b",
-    "marks": 3
+    "marks": 3,
+    "topic": "ROT.kinematics",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "v=ds/dt",
+     "integration"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 1,
@@ -23,21 +47,65 @@
   "parts": [
    {
     "label": "a.i",
-    "marks": 3
+    "marks": 3,
+    "topic": "ROT.angular_motion",
+    "skills": [],
+    "kind": "formula",
+    "relationships": [
+     "v=rω"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "a.ii",
-    "marks": 4
+    "marks": 4,
+    "topic": "ROT.angular_motion",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "θ=ω0t+½αt²"
+    ],
+    "depends_on": [
+     "a.i"
+    ],
+    "given": "The angular velocity of the flywheel is 19 rad s⁻¹.",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "a.iii",
-    "marks": 2
+    "marks": 2,
+    "topic": "ROT.rotational_dynamics",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [
+     "a.ii"
+    ],
+    "given": "In (a)(ii), the flywheel, starting at 19 rad s⁻¹ with a constant angular acceleration of −2·4 rad s⁻², made 11 revolutions in 5·5 s.",
+    "routine": true,
+    "challenging": true
    },
    {
     "label": "b",
-    "marks": 2
+    "marks": 2,
+    "topic": "ROT.rotational_dynamics",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [
+     "τ=Fr"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 1,
@@ -47,21 +115,62 @@
   "parts": [
    {
     "label": "a",
-    "marks": 2
+    "marks": 2,
+    "topic": "ROT.rotational_dynamics",
+    "skills": [],
+    "kind": "formula",
+    "relationships": [
+     "τ=Iα"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b.i",
-    "marks": 1
+    "marks": 1,
+    "topic": "ROT.rotational_dynamics",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
    },
    {
     "label": "b.ii",
-    "marks": 3
+    "marks": 3,
+    "topic": "ROT.rotational_dynamics",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "L=Iω",
+     "angular-momentum-conservation"
+    ],
+    "depends_on": [
+     "a"
+    ],
+    "given": "The moment of inertia of the rotating disc is 1·02 × 10⁻² kg m².",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b.iii",
-    "marks": 2
+    "marks": 2,
+    "topic": "ROT.rotational_dynamics",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 1,
@@ -71,25 +180,69 @@
   "parts": [
    {
     "label": "a.i",
-    "marks": 1
+    "marks": 1,
+    "topic": "ROT.gravitation",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "a.ii",
-    "marks": 2
+    "marks": 2,
+    "topic": "ROT.gravitation",
+    "skills": [],
+    "kind": "graph",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
    },
    {
     "label": "a.iii",
-    "marks": 2
+    "marks": 2,
+    "topic": "ROT.gravitation",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b",
-    "marks": 2
+    "marks": 2,
+    "topic": "ROT.general_relativity",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
    },
    {
     "label": "c",
-    "marks": 4
+    "marks": 4,
+    "topic": "ROT.gravitation",
+    "skills": [],
+    "kind": "formula",
+    "relationships": [
+     "vesc=√(2GM/r)"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 1,
@@ -99,9 +252,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 3
+    "marks": 3,
+    "topic": "ROT.general_relativity",
+    "skills": [
+     "SKILLS.open"
+    ],
+    "kind": "open",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": false,
+    "challenging": true
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 1,
@@ -111,25 +276,80 @@
   "parts": [
    {
     "label": "a",
-    "marks": 1
+    "marks": 1,
+    "topic": "ROT.stellar_physics",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b.i",
-    "marks": 3
+    "marks": 3,
+    "topic": "ROT.stellar_physics",
+    "skills": [],
+    "kind": "formula",
+    "relationships": [
+     "L=4πr²σT⁴"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b.ii",
-    "marks": 4
+    "marks": 4,
+    "topic": "ROT.stellar_physics",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "d=vt",
+     "b=L/4πd²"
+    ],
+    "depends_on": [
+     "b.i"
+    ],
+    "given": "The luminosity of HD 209458 is 6·74 × 10²⁶ W.",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "c.i",
-    "marks": 4
+    "marks": 4,
+    "topic": "ROT.angular_motion",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "ω=2πf"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "c.ii",
-    "marks": 3
+    "marks": 3,
+    "topic": "ROT.gravitation",
+    "skills": [],
+    "kind": "formula",
+    "relationships": [
+     "GMm/r²=mv²/r"
+    ],
+    "depends_on": [
+     "c.i"
+    ],
+    "given": "The angular velocity of the planet is 2·1 × 10⁻⁵ rad s⁻¹.",
+    "routine": true,
+    "challenging": false
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 1,
@@ -139,21 +359,64 @@
   "parts": [
    {
     "label": "a",
-    "marks": 1
+    "marks": 1,
+    "topic": "QW.quantum",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b.i",
-    "marks": 2
+    "marks": 2,
+    "topic": "QW.quantum",
+    "skills": [],
+    "kind": "formula",
+    "relationships": [
+     "mvr=nh/2π"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b.ii",
-    "marks": 4
+    "marks": 4,
+    "topic": "QW.quantum",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "λ=h/p",
+     "p=mv"
+    ],
+    "depends_on": [
+     "b.i"
+    ],
+    "given": "The speed of an electron in the second orbit is 1·09 × 10⁶ m s⁻¹.",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "c",
-    "marks": 2
+    "marks": 2,
+    "topic": "QW.quantum",
+    "skills": [],
+    "kind": "formula",
+    "relationships": [
+     "given-relationship"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 1,
@@ -163,33 +426,109 @@
   "parts": [
    {
     "label": "a",
-    "marks": 1
+    "marks": 1,
+    "topic": "QW.quantum",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
    },
    {
     "label": "b",
-    "marks": 3
+    "marks": 3,
+    "topic": "QW.quantum",
+    "skills": [],
+    "kind": "formula",
+    "relationships": [
+     "ΔxΔp≥h/4π"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "c.i.A",
-    "marks": 4
+    "marks": 4,
+    "topic": "EM.electric_fields",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "W=QV",
+     "Ek=½mv²"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "c.i.B",
-    "marks": 2
+    "marks": 2,
+    "topic": "EM.magnetism",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [
+     "F=QE",
+     "F=qvB"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "c.i.C",
-    "marks": 3
+    "marks": 3,
+    "topic": "EM.magnetism",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "V=Ed",
+     "given-relationship"
+    ],
+    "depends_on": [
+     "c.i.A",
+     "c.i.B"
+    ],
+    "given": "The speed of an alpha particle with kinetic energy 8·8 MeV is 2·1 × 10⁷ m s⁻¹. The speed v of a particle travelling straight through the velocity selector is given by v = E/B.",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "c.ii",
-    "marks": 2
+    "marks": 2,
+    "topic": "EM.electric_fields",
+    "skills": [],
+    "kind": "formula",
+    "relationships": [
+     "given-relationship"
+    ],
+    "depends_on": [
+     "c.i.A"
+    ],
+    "given": "The speed of an alpha particle with kinetic energy 8·8 MeV is 2·1 × 10⁷ m s⁻¹.",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "d",
-    "marks": 1
+    "marks": 1,
+    "topic": "EM.magnetism",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": false,
+    "challenging": true
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 1,
@@ -199,33 +538,114 @@
   "parts": [
    {
     "label": "a",
-    "marks": 1
+    "marks": 1,
+    "topic": "QW.shm",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b",
-    "marks": 3
+    "marks": 3,
+    "topic": "QW.shm",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [
+     "differentiation",
+     "y=Acosωt",
+     "a=-ω²y",
+     "F=ma"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
    },
    {
     "label": "c.i",
-    "marks": 3
+    "marks": 3,
+    "topic": "QW.shm",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "F=-ky",
+     "a=-ω²y",
+     "F=ma"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
    },
    {
     "label": "c.ii",
-    "marks": 3
+    "marks": 3,
+    "topic": "QW.shm",
+    "skills": [],
+    "kind": "formula",
+    "relationships": [
+     "v=±ω√(A²-y²)"
+    ],
+    "depends_on": [
+     "c.i"
+    ],
+    "given": "The angular frequency of the bungee jumper is 1·4 rad s⁻¹.",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "c.iii",
-    "marks": 3
+    "marks": 3,
+    "topic": "QW.shm",
+    "skills": [],
+    "kind": "formula",
+    "relationships": [
+     "Ep=½mω²y²"
+    ],
+    "depends_on": [
+     "c.i",
+     "c.ii"
+    ],
+    "given": "The angular frequency of the bungee jumper is 1·4 rad s⁻¹ and the amplitude of the motion is 13 m.",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "d",
-    "marks": 2
+    "marks": 2,
+    "topic": "QW.shm",
+    "skills": [],
+    "kind": "graph",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "e",
-    "marks": 2
+    "marks": 2,
+    "topic": "QW.shm",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [
+     "F=-ky",
+     "a=-ω²y"
+    ],
+    "depends_on": [
+     "c.i"
+    ],
+    "given": "The angular frequency of the bungee jumper during the first jump is 1·4 rad s⁻¹.",
+    "routine": false,
+    "challenging": true
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 1,
@@ -235,33 +655,98 @@
   "parts": [
    {
     "label": "a",
-    "marks": 1
+    "marks": 1,
+    "topic": "QW.interference",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b.i",
-    "marks": 1
+    "marks": 1,
+    "topic": "QW.interference",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b.ii",
-    "marks": 1
+    "marks": 1,
+    "topic": "QW.interference",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "c.i",
-    "marks": 2
+    "marks": 2,
+    "topic": "QW.interference",
+    "skills": [],
+    "kind": "formula",
+    "relationships": [
+     "given-relationship"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "c.ii",
-    "marks": 2
+    "marks": 2,
+    "topic": "QW.interference",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
    },
    {
     "label": "d.i",
-    "marks": 3
+    "marks": 3,
+    "topic": "QW.waves",
+    "skills": [],
+    "kind": "formula",
+    "relationships": [
+     "y=Asin2π(ft-x/λ)",
+     "v=fλ"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "d.ii",
-    "marks": 3
+    "marks": 3,
+    "topic": "QW.waves",
+    "skills": [],
+    "kind": "formula",
+    "relationships": [
+     "E=kA²"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 1,
@@ -271,21 +756,57 @@
   "parts": [
    {
     "label": "a",
-    "marks": 1
+    "marks": 1,
+    "topic": "QW.polarisation",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
    },
    {
     "label": "b.i",
-    "marks": 1
+    "marks": 1,
+    "topic": "QW.polarisation",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b.ii",
-    "marks": 3
+    "marks": 3,
+    "topic": "QW.polarisation",
+    "skills": [],
+    "kind": "formula",
+    "relationships": [
+     "n=tanip"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "c",
-    "marks": 2
+    "marks": 2,
+    "topic": "QW.polarisation",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": false,
+    "challenging": true
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 1,
@@ -295,9 +816,22 @@
   "parts": [
    {
     "label": "q",
-    "marks": 3
+    "marks": 3,
+    "topic": "SKILLS.experimental",
+    "skills": [
+     "SKILLS.open",
+     "SKILLS.experimental"
+    ],
+    "kind": "open",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": false,
+    "challenging": true
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 1,
@@ -307,17 +841,53 @@
   "parts": [
    {
     "label": "a",
-    "marks": 3
+    "marks": 3,
+    "topic": "EM.electric_fields",
+    "skills": [],
+    "kind": "formula",
+    "relationships": [
+     "E=Q/4πε0r²"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b",
-    "marks": 3
+    "marks": 3,
+    "topic": "EM.electric_fields",
+    "skills": [],
+    "kind": "formula",
+    "relationships": [
+     "V=Q/4πε0r"
+    ],
+    "depends_on": [
+     "a"
+    ],
+    "given": "The charge Q₁ is +2·56 × 10⁻⁹ C.",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "c",
-    "marks": 4
+    "marks": 4,
+    "topic": "EM.electric_fields",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "W=QV"
+    ],
+    "depends_on": [
+     "b"
+    ],
+    "given": "The electrical potential at position Y is +57·5 V.",
+    "routine": true,
+    "challenging": false
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 1,
@@ -327,21 +897,62 @@
   "parts": [
    {
     "label": "a",
-    "marks": 1
+    "marks": 1,
+    "topic": "EM.magnetism",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b.i",
-    "marks": 2
+    "marks": 2,
+    "topic": "EM.magnetism",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [
+     "F=qvB",
+     "F=mv²/r"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b.ii",
-    "marks": 2
+    "marks": 2,
+    "topic": "EM.magnetism",
+    "skills": [],
+    "kind": "formula",
+    "relationships": [
+     "given-relationship"
+    ],
+    "depends_on": [
+     "b.i"
+    ],
+    "given": "The speed of a proton at point Y is given by $v=\\dfrac{qBr}{m}$ where the symbols have their usual meaning.",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "c",
-    "marks": 1
+    "marks": 1,
+    "topic": "EM.magnetism",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 1,
@@ -351,21 +962,63 @@
   "parts": [
    {
     "label": "a.i",
-    "marks": 1
+    "marks": 1,
+    "topic": "EM.circuits",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
    },
    {
     "label": "a.ii",
-    "marks": 4
+    "marks": 4,
+    "topic": "EM.circuits",
+    "skills": [],
+    "kind": "formula",
+    "relationships": [
+     "ε=-LdI/dt",
+     "graph-gradient"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "a.iii",
-    "marks": 4
+    "marks": 4,
+    "topic": "EM.circuits",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "V=IR",
+     "E=½LI²"
+    ],
+    "depends_on": [
+     "a.ii"
+    ],
+    "given": "The self-inductance of inductor L is 2·3 H.",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b",
-    "marks": 2
+    "marks": 2,
+    "topic": "EM.circuits",
+    "skills": [],
+    "kind": "graph",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 1,
@@ -375,24 +1028,83 @@
   "parts": [
    {
     "label": "a.i",
-    "marks": 3
+    "marks": 3,
+    "topic": "QW.shm",
+    "skills": [
+     "SKILLS.data"
+    ],
+    "kind": "experimental",
+    "relationships": [
+     "given-relationship",
+     "graph-gradient"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "a.ii",
-    "marks": 2
+    "marks": 2,
+    "topic": "SKILLS.uncertainty",
+    "skills": [
+     "SKILLS.uncertainty"
+    ],
+    "kind": "experimental",
+    "relationships": [
+     "percentage-uncertainty"
+    ],
+    "depends_on": [
+     "a.i"
+    ],
+    "given": "The value of the gravitational field strength obtained from the graph is 11·2 N kg⁻¹.",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "a.iii",
-    "marks": 1
+    "marks": 1,
+    "topic": "SKILLS.uncertainty",
+    "skills": [
+     "SKILLS.uncertainty"
+    ],
+    "kind": "experimental",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": false,
+    "challenging": true
    },
    {
     "label": "b",
-    "marks": 2
+    "marks": 2,
+    "topic": "SKILLS.experimental",
+    "skills": [
+     "SKILLS.experimental"
+    ],
+    "kind": "experimental",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
    },
    {
     "label": "c",
-    "marks": 1
+    "marks": 1,
+    "topic": "SKILLS.experimental",
+    "skills": [
+     "SKILLS.experimental"
+    ],
+    "kind": "experimental",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": false,
+    "challenging": true
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  }
 ]

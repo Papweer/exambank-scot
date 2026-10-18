@@ -7,25 +7,69 @@
   "parts": [
    {
     "label": "a.i",
-    "marks": 2
+    "marks": 2,
+    "topic": "OFF.relativistic",
+    "skills": [],
+    "kind": "formula",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "a.ii",
-    "marks": 2
+    "marks": 2,
+    "topic": "OFF.relativistic",
+    "skills": [],
+    "kind": "formula",
+    "relationships": [
+     "E=mc²"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "a.iii",
-    "marks": 1
+    "marks": 1,
+    "topic": "OFF.particles",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b.i",
-    "marks": 1
+    "marks": 1,
+    "topic": "QW.quantum",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b.ii",
-    "marks": 1
+    "marks": 1,
+    "topic": "QW.quantum",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
-  ]
+  ],
+  "on_course": "partial",
+  "course_note": "(a)(i) and (a)(ii) test relativistic mass and energy, and (a)(iii) the weak force's link with beta decay; neither is on the current course. (b) wave–particle duality is on the course."
  },
  {
   "part": 1,
@@ -35,29 +79,93 @@
   "parts": [
    {
     "label": "a.i",
-    "marks": 2
+    "marks": 2,
+    "topic": "ROT.kinematics",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [
+     "a=dv/dt",
+     "integration"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "a.ii",
-    "marks": 1
+    "marks": 1,
+    "topic": "ROT.kinematics",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [
+     "v=u+at",
+     "s=ut+½at²"
+    ],
+    "depends_on": [
+     "a.i"
+    ],
+    "given": "When a is constant, v = u + at.",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b.i",
-    "marks": 2
+    "marks": 2,
+    "topic": "ROT.kinematics",
+    "skills": [],
+    "kind": "formula",
+    "relationships": [
+     "v²=u²+2as"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b.ii",
-    "marks": 3
+    "marks": 3,
+    "topic": "ROT.angular_motion",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "geometry",
+     "v²=u²+2as",
+     "at=rα"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "c.i",
-    "marks": 2
+    "marks": 2,
+    "topic": "ROT.angular_motion",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
    },
    {
     "label": "c.ii",
-    "marks": 1
+    "marks": 1,
+    "topic": "ROT.angular_motion",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 1,
@@ -67,33 +175,111 @@
   "parts": [
    {
     "label": "a.i",
-    "marks": 2
+    "marks": 2,
+    "topic": "QW.shm",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "y=Acosωt",
+     "ω=2πf"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "a.ii",
-    "marks": 1
+    "marks": 1,
+    "topic": "QW.shm",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "a=-ω²y",
+     "ω=2πf"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": false,
+    "challenging": true
    },
    {
     "label": "b.i",
-    "marks": 3
+    "marks": 3,
+    "topic": "ROT.rotational_dynamics",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "I=ml²/3",
+     "I=Σmr²"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b.ii",
-    "marks": 1
+    "marks": 1,
+    "topic": "ROT.rotational_dynamics",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [
+     "b.i"
+    ],
+    "given": "The approximate moment of inertia of the diver, calculated by treating the body as two uniform rods, is 18·6 kg m².",
+    "routine": false,
+    "challenging": true
    },
    {
     "label": "b.iii",
-    "marks": 2
+    "marks": 2,
+    "topic": "ROT.rotational_dynamics",
+    "skills": [],
+    "kind": "formula",
+    "relationships": [
+     "L=Iω",
+     "angular-momentum-conservation"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "c.i",
-    "marks": 2
+    "marks": 2,
+    "topic": "ROT.rotational_dynamics",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "Ek=½Iω²"
+    ],
+    "depends_on": [
+     "b.iii"
+    ],
+    "given": "The angular velocity of the diver in the new position is 0·74 rad s⁻¹.",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "c.ii",
-    "marks": 1
+    "marks": 1,
+    "topic": "ROT.rotational_dynamics",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [
+     "c.i"
+    ],
+    "given": "The rotational kinetic energy of the diver increases by 0·54 J between the two positions.",
+    "routine": true,
+    "challenging": true
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 1,
@@ -103,21 +289,66 @@
   "parts": [
    {
     "label": "a",
-    "marks": 1
+    "marks": 1,
+    "topic": "ROT.gravitation",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [
+     "F=GMm/r²",
+     "W=mg"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b.i",
-    "marks": 2
+    "marks": 2,
+    "topic": "ROT.gravitation",
+    "skills": [],
+    "kind": "formula",
+    "relationships": [
+     "F=GMm/r²"
+    ],
+    "depends_on": [
+     "a"
+    ],
+    "given": "The gravitational field strength at the surface of Pluto, mass $M_{p}$, is given by $g=\\dfrac{GM_{p}}{r^{2}}$.",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b.ii",
-    "marks": 2
+    "marks": 2,
+    "topic": "ROT.gravitation",
+    "skills": [],
+    "kind": "formula",
+    "relationships": [
+     "Ep=-GMm/r"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "c",
-    "marks": 3
+    "marks": 3,
+    "topic": "ROT.gravitation",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "F=GMm/r²"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 1,
@@ -127,25 +358,78 @@
   "parts": [
    {
     "label": "a",
-    "marks": 1
+    "marks": 1,
+    "topic": "OFF.conductors",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b.i",
-    "marks": 2
+    "marks": 2,
+    "topic": "EM.electric_fields",
+    "skills": [],
+    "kind": "formula",
+    "relationships": [
+     "V=Ed"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b.ii",
-    "marks": 2
+    "marks": 2,
+    "topic": "EM.electric_fields",
+    "skills": [],
+    "kind": "formula",
+    "relationships": [
+     "F=QE"
+    ],
+    "depends_on": [
+     "b.i"
+    ],
+    "given": "The electric field strength between the plates is 1·2 × 10⁵ V m⁻¹.",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b.iii",
-    "marks": 3
+    "marks": 3,
+    "topic": "EM.electric_fields",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "W=mg",
+     "vectors"
+    ],
+    "depends_on": [
+     "b.ii"
+    ],
+    "given": "The electrostatic force acting on the sphere due to the electric field is 1·7 × 10⁻² N.",
+    "routine": true,
+    "challenging": true
    },
    {
     "label": "c",
-    "marks": 2
+    "marks": 2,
+    "topic": "EM.electric_fields",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": false,
+    "challenging": true
    }
-  ]
+  ],
+  "on_course": "partial",
+  "course_note": "Part (a), an uncharged conductor attracted to a charged plate by induced charge separation, is off the current course (conductors in electric fields). Parts (b) and (c), on uniform electric fields, are on the course."
  },
  {
   "part": 1,
@@ -155,33 +439,109 @@
   "parts": [
    {
     "label": "a.i",
-    "marks": 1
+    "marks": 1,
+    "topic": "EM.magnetism",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "a.ii",
-    "marks": 1
+    "marks": 1,
+    "topic": "EM.magnetism",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [
+     "F=qvB",
+     "F=mv²/r"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "a.iii",
-    "marks": 3
+    "marks": 3,
+    "topic": "EM.magnetism",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "given-relationship"
+    ],
+    "depends_on": [
+     "a.ii"
+    ],
+    "given": "The charge to mass ratio of the particle is given by q/m = v/rB, where the symbols have their usual meaning.",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "a.iv",
-    "marks": 2
+    "marks": 2,
+    "topic": "EM.magnetism",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "d=vt",
+     "geometry"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "a.v",
-    "marks": 2
+    "marks": 2,
+    "topic": "EM.magnetism",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [
+     "F=qvB",
+     "F=mv²/r",
+     "d=vt"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": false,
+    "challenging": true
    },
    {
     "label": "b.i",
-    "marks": 1
+    "marks": 1,
+    "topic": "EM.magnetism",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b.ii",
-    "marks": 1
+    "marks": 1,
+    "topic": "EM.magnetism",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [
+     "given-relationship"
+    ],
+    "depends_on": [
+     "a.ii"
+    ],
+    "given": "The charge to mass ratio of a particle is given by q/m = v/rB, where the symbols have their usual meaning.",
+    "routine": true,
+    "challenging": false
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 1,
@@ -191,33 +551,104 @@
   "parts": [
    {
     "label": "a.i",
-    "marks": 2
+    "marks": 2,
+    "topic": "QW.quantum",
+    "skills": [],
+    "kind": "formula",
+    "relationships": [
+     "λ=h/p"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "a.ii",
-    "marks": 1
+    "marks": 1,
+    "topic": "EM.circuits",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
    },
    {
     "label": "b.i",
-    "marks": 1
+    "marks": 1,
+    "topic": "EM.circuits",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b.ii",
-    "marks": 2
+    "marks": 2,
+    "topic": "EM.circuits",
+    "skills": [],
+    "kind": "formula",
+    "relationships": [
+     "ε=-LdI/dt"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b.iii",
-    "marks": 2
+    "marks": 2,
+    "topic": "EM.circuits",
+    "skills": [],
+    "kind": "graph",
+    "relationships": [
+     "V=IR",
+     "Rs=R1+R2"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
    },
    {
     "label": "b.iv",
-    "marks": 2
+    "marks": 2,
+    "topic": "EM.circuits",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "V=IR",
+     "Rs=R1+R2",
+     "E=½LI²"
+    ],
+    "depends_on": [
+     "b.ii"
+    ],
+    "given": "The inductance L is 3·0 H.",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "c",
-    "marks": 2
+    "marks": 2,
+    "topic": "EM.circuits",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 1,
@@ -227,21 +658,65 @@
   "parts": [
    {
     "label": "a",
-    "marks": 2
+    "marks": 2,
+    "topic": "EM.magnetism",
+    "skills": [],
+    "kind": "formula",
+    "relationships": [
+     "B=μ0I/2πr"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b.i",
-    "marks": 2
+    "marks": 2,
+    "topic": "EM.magnetism",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
    },
    {
     "label": "b.ii",
-    "marks": 1
+    "marks": 1,
+    "topic": "EM.magnetism",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "B=μ0I/2πr",
+     "F=IlBsinθ"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b.iii",
-    "marks": 3
+    "marks": 3,
+    "topic": "EM.magnetism",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "W=mg",
+     "given-relationship"
+    ],
+    "depends_on": [
+     "b.ii"
+    ],
+    "given": "The force per unit length acting on each conductor can be written as F/l = 5·0 × 10⁻⁶ I / r.",
+    "routine": true,
+    "challenging": false
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 1,
@@ -251,29 +726,97 @@
   "parts": [
    {
     "label": "a.i",
-    "marks": 1
+    "marks": 1,
+    "topic": "QW.waves",
+    "skills": [],
+    "kind": "graph",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "a.ii",
-    "marks": 1
+    "marks": 1,
+    "topic": "QW.waves",
+    "skills": [],
+    "kind": "graph",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "a.iii",
-    "marks": 1
+    "marks": 1,
+    "topic": "QW.waves",
+    "skills": [],
+    "kind": "formula",
+    "relationships": [
+     "v=fλ"
+    ],
+    "depends_on": [
+     "a.i"
+    ],
+    "given": "The wavelength of the wave is 0·25 m.",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "a.iv",
-    "marks": 2
+    "marks": 2,
+    "topic": "QW.waves",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "φ=2πx/λ"
+    ],
+    "depends_on": [
+     "a.i"
+    ],
+    "given": "The wavelength of the wave is 0·25 m.",
+    "routine": true,
+    "challenging": true
    },
    {
     "label": "b",
-    "marks": 2
+    "marks": 2,
+    "topic": "QW.waves",
+    "skills": [],
+    "kind": "formula",
+    "relationships": [
+     "y=Asin2π(ft-x/λ)"
+    ],
+    "depends_on": [
+     "a.i",
+     "a.ii",
+     "a.iii"
+    ],
+    "given": "The wavelength of the wave is 0·25 m, its amplitude is 0·58 m and its frequency is 5·0 Hz.",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "c",
-    "marks": 1
+    "marks": 1,
+    "topic": "QW.waves",
+    "skills": [],
+    "kind": "formula",
+    "relationships": [
+     "y=Asin2π(ft-x/λ)"
+    ],
+    "depends_on": [
+     "b"
+    ],
+    "given": "The equation for the wave is y = 0·58 sin 2π(5·0t − x/0·25).",
+    "routine": true,
+    "challenging": true
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 1,
@@ -283,17 +826,50 @@
   "parts": [
    {
     "label": "a.i",
-    "marks": 2
+    "marks": 2,
+    "topic": "ROT.kinematics",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "v=ds/dt",
+     "differentiation"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "a.ii",
-    "marks": 2
+    "marks": 2,
+    "topic": "OFF.doppler",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": false,
+    "challenging": true
    },
    {
     "label": "b",
-    "marks": 2
+    "marks": 2,
+    "topic": "OFF.doppler",
+    "skills": [],
+    "kind": "formula",
+    "relationships": [
+     "fo=fs(v/(v±vs))"
+    ],
+    "depends_on": [
+     "a.i"
+    ],
+    "given": "The velocity of the helicopter when t = 2·0 s is 16 m s⁻¹.",
+    "routine": true,
+    "challenging": false
    }
-  ]
+  ],
+  "on_course": "partial",
+  "course_note": "Parts (a)(ii) and (b) test the Doppler effect for sound from a moving source, which the current Advanced Higher course no longer has."
  },
  {
   "part": 1,
@@ -303,20 +879,65 @@
   "parts": [
    {
     "label": "a.i",
-    "marks": 2
+    "marks": 2,
+    "topic": "QW.interference",
+    "skills": [
+     "SKILLS.data"
+    ],
+    "kind": "calculation",
+    "relationships": [
+     "Δx=λD/d",
+     "graph-gradient"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "a.ii",
-    "marks": 1
+    "marks": 1,
+    "topic": "SKILLS.uncertainty",
+    "skills": [
+     "SKILLS.uncertainty"
+    ],
+    "kind": "experimental",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "a.iii",
-    "marks": 2
+    "marks": 2,
+    "topic": "QW.interference",
+    "skills": [
+     "SKILLS.experimental"
+    ],
+    "kind": "experimental",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
    },
    {
     "label": "b",
-    "marks": 2
+    "marks": 2,
+    "topic": "QW.interference",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [
+     "Δx=λD/d"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": false,
+    "challenging": true
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  }
 ]

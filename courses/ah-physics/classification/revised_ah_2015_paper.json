@@ -7,29 +7,96 @@
   "parts": [
    {
     "label": "a",
-    "marks": 2
+    "marks": 2,
+    "topic": "ROT.rotational_dynamics",
+    "skills": [],
+    "kind": "formula",
+    "relationships": [
+     "I=mr²/2"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b.i",
-    "marks": 3
+    "marks": 3,
+    "topic": "ROT.angular_motion",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "v=rω",
+     "ω²=ω0²+2αθ"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b.ii",
-    "marks": 2
+    "marks": 2,
+    "topic": "ROT.rotational_dynamics",
+    "skills": [],
+    "kind": "formula",
+    "relationships": [
+     "τ=Iα"
+    ],
+    "depends_on": [
+     "a",
+     "b.i"
+    ],
+    "given": "The moment of inertia of the flywheel is 0·72 kg m². The angular acceleration of the flywheel after the string leaves it is −1·6 rad s⁻².",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "c",
-    "marks": 2
+    "marks": 2,
+    "topic": "ROT.rotational_dynamics",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "d.i",
-    "marks": 1
+    "marks": 1,
+    "topic": "ROT.rotational_dynamics",
+    "skills": [],
+    "kind": "formula",
+    "relationships": [
+     "given-relationship"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "d.ii",
-    "marks": 3
+    "marks": 3,
+    "topic": "ROT.rotational_dynamics",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "ω=dθ/dt",
+     "Ek=½Iω²"
+    ],
+    "depends_on": [
+     "d.i"
+    ],
+    "given": "The moment of inertia of the KERS flywheel is 0·19 kg m².",
+    "routine": true,
+    "challenging": false
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 1,
@@ -39,21 +106,57 @@
   "parts": [
    {
     "label": "a",
-    "marks": 2
+    "marks": 2,
+    "topic": "ROT.general_relativity",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b.i",
-    "marks": 1
+    "marks": 1,
+    "topic": "ROT.general_relativity",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b.ii",
-    "marks": 1
+    "marks": 1,
+    "topic": "ROT.general_relativity",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [
+     "b.i"
+    ],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "c",
-    "marks": 2
+    "marks": 2,
+    "topic": "ROT.general_relativity",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 1,
@@ -63,13 +166,35 @@
   "parts": [
    {
     "label": "a",
-    "marks": 2
+    "marks": 2,
+    "topic": "ROT.stellar_physics",
+    "skills": [],
+    "kind": "formula",
+    "relationships": [
+     "b=L/4πd²"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b",
-    "marks": 3
+    "marks": 3,
+    "topic": "ROT.stellar_physics",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "given-relationship"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 1,
@@ -79,9 +204,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 3
+    "marks": 3,
+    "topic": "ROT.stellar_physics",
+    "skills": [
+     "SKILLS.open"
+    ],
+    "kind": "open",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": false,
+    "challenging": true
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 1,
@@ -91,29 +228,94 @@
   "parts": [
    {
     "label": "a.i",
-    "marks": 1
+    "marks": 1,
+    "topic": "ROT.stellar_physics",
+    "skills": [],
+    "kind": "graph",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "a.ii",
-    "marks": 2
+    "marks": 2,
+    "topic": "ROT.stellar_physics",
+    "skills": [],
+    "kind": "formula",
+    "relationships": [
+     "L=4πr²σT⁴"
+    ],
+    "depends_on": [
+     "a.i"
+    ],
+    "given": "The luminosity of Gliese 725 B is 3·9 × 10²⁴ W.",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "a.iii",
-    "marks": 1
+    "marks": 1,
+    "topic": "SKILLS.uncertainty",
+    "skills": [
+     "SKILLS.uncertainty"
+    ],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [
+     "a.ii"
+    ],
+    "given": "The radius of Gliese 725 B, 3 × 10⁸ m, was calculated from the luminosity and temperature read from the logarithmic scales of Figure 5A.",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b.i",
-    "marks": 2
+    "marks": 2,
+    "topic": "ROT.stellar_physics",
+    "skills": [],
+    "kind": "formula",
+    "relationships": [
+     "given-relationship"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b.ii",
-    "marks": 3
+    "marks": 3,
+    "topic": "ROT.stellar_physics",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "v=fλ",
+     "given-relationship"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "c",
-    "marks": 3
+    "marks": 3,
+    "topic": "ROT.general_relativity",
+    "skills": [],
+    "kind": "formula",
+    "relationships": [
+     "rs=2GM/c²"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 1,
@@ -123,29 +325,89 @@
   "parts": [
    {
     "label": "a.i",
-    "marks": 1
+    "marks": 1,
+    "topic": "QW.shm",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "a.ii",
-    "marks": 2
+    "marks": 2,
+    "topic": "QW.shm",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [
+     "differentiation",
+     "a=-ω²y"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
    },
    {
     "label": "a.iii",
-    "marks": 1
+    "marks": 1,
+    "topic": "QW.shm",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b.i",
-    "marks": 3
+    "marks": 3,
+    "topic": "QW.shm",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "ω=2πf",
+     "v=±ω√(A²-y²)"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b.ii",
-    "marks": 2
+    "marks": 2,
+    "topic": "QW.shm",
+    "skills": [],
+    "kind": "formula",
+    "relationships": [
+     "a=-ω²y"
+    ],
+    "depends_on": [
+     "b.i"
+    ],
+    "given": "The angular frequency of the oscillation is 12·6 rad s⁻¹.",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "c",
-    "marks": 1
+    "marks": 1,
+    "topic": "QW.shm",
+    "skills": [],
+    "kind": "graph",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 1,
@@ -155,17 +417,51 @@
   "parts": [
    {
     "label": "a.i",
-    "marks": 3
+    "marks": 3,
+    "topic": "QW.quantum",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "λ=h/p",
+     "p=mv",
+     "ΔxΔp≥h/4π"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "a.ii",
-    "marks": 2
+    "marks": 2,
+    "topic": "QW.quantum",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [
+     "ΔxΔp≥h/4π"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
    },
    {
     "label": "b",
-    "marks": 2
+    "marks": 2,
+    "topic": "QW.quantum",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [
+     "ΔEΔt≥h/4π"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 1,
@@ -175,21 +471,66 @@
   "parts": [
    {
     "label": "a.i",
-    "marks": 1
+    "marks": 1,
+    "topic": "QW.interference",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "a.ii",
-    "marks": 3
+    "marks": 3,
+    "topic": "QW.interference",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "Δx=λD/d"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
    },
    {
     "label": "a.iii",
-    "marks": 3
+    "marks": 3,
+    "topic": "SKILLS.uncertainty",
+    "skills": [
+     "SKILLS.uncertainty"
+    ],
+    "kind": "experimental",
+    "relationships": [
+     "percentage-uncertainty",
+     "uncertainty-product"
+    ],
+    "depends_on": [
+     "a.ii"
+    ],
+    "given": "The wavelength of the light from the source is 6·5 × 10⁻⁷ m.",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b",
-    "marks": 2
+    "marks": 2,
+    "topic": "QW.interference",
+    "skills": [
+     "SKILLS.uncertainty"
+    ],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": false,
+    "challenging": true
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 1,
@@ -199,29 +540,89 @@
   "parts": [
    {
     "label": "a.i",
-    "marks": 1
+    "marks": 1,
+    "topic": "EM.magnetism",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "a.ii",
-    "marks": 2
+    "marks": 2,
+    "topic": "EM.magnetism",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "F=qvB",
+     "F=mv²/r"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b",
-    "marks": 2
+    "marks": 2,
+    "topic": "EM.magnetism",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
    },
    {
     "label": "c.i",
-    "marks": 3
+    "marks": 3,
+    "topic": "QW.particles_from_space",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "T=1/f",
+     "d=vt"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": false,
+    "challenging": true
    },
    {
     "label": "c.ii",
-    "marks": 1
+    "marks": 1,
+    "topic": "QW.particles_from_space",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
    },
    {
     "label": "c.iii",
-    "marks": 2
+    "marks": 2,
+    "topic": "QW.particles_from_space",
+    "skills": [],
+    "kind": "formula",
+    "relationships": [
+     "given-relationship"
+    ],
+    "depends_on": [
+     "a.ii"
+    ],
+    "given": "The radius of the path of a proton moving with speed v in a magnetic field of induction B is given by r = 1·05 × 10⁻⁸ v/B.",
+    "routine": true,
+    "challenging": false
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 1,
@@ -231,25 +632,81 @@
   "parts": [
    {
     "label": "a.i",
-    "marks": 1
+    "marks": 1,
+    "topic": "EM.electric_fields",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
    },
    {
     "label": "a.ii",
-    "marks": 2
+    "marks": 2,
+    "topic": "EM.electric_fields",
+    "skills": [
+     "SKILLS.data"
+    ],
+    "kind": "graph",
+    "relationships": [
+     "graph-gradient",
+     "V=Ed"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "a.iii",
-    "marks": 2
+    "marks": 2,
+    "topic": "EM.electric_fields",
+    "skills": [],
+    "kind": "formula",
+    "relationships": [
+     "V=Ed"
+    ],
+    "depends_on": [
+     "a.ii"
+    ],
+    "given": "The electric field strength between the plates is 25 000 V m⁻¹.",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "a.iv",
-    "marks": 1
+    "marks": 1,
+    "topic": "SKILLS.experimental",
+    "skills": [
+     "SKILLS.experimental"
+    ],
+    "kind": "experimental",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": false,
+    "challenging": true
    },
    {
     "label": "b",
-    "marks": 2
+    "marks": 2,
+    "topic": "EM.electric_fields",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [
+     "V=Ed",
+     "F=QE"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 1,
@@ -259,9 +716,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 3
+    "marks": 3,
+    "topic": "QW.particles_from_space",
+    "skills": [
+     "SKILLS.open"
+    ],
+    "kind": "open",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": false,
+    "challenging": true
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 1,
@@ -271,36 +740,120 @@
   "parts": [
    {
     "label": "a.i",
-    "marks": 2
+    "marks": 2,
+    "topic": "EM.circuits",
+    "skills": [
+     "SKILLS.experimental"
+    ],
+    "kind": "experimental",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
    },
    {
     "label": "a.ii",
-    "marks": 2
+    "marks": 2,
+    "topic": "EM.circuits",
+    "skills": [
+     "SKILLS.data"
+    ],
+    "kind": "experimental",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b.i",
-    "marks": 2
+    "marks": 2,
+    "topic": "EM.circuits",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": false,
+    "challenging": true
    },
    {
     "label": "b.ii",
-    "marks": 2
+    "marks": 2,
+    "topic": "EM.circuits",
+    "skills": [],
+    "kind": "formula",
+    "relationships": [
+     "ε=-LdI/dt"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b.iii",
-    "marks": 1
+    "marks": 1,
+    "topic": "EM.circuits",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "c.i",
-    "marks": 1
+    "marks": 1,
+    "topic": "EM.circuits",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [
+     "XL=2πfL",
+     "XC=1/2πfC",
+     "given-relationship"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
    },
    {
     "label": "c.ii",
-    "marks": 2
+    "marks": 2,
+    "topic": "EM.circuits",
+    "skills": [],
+    "kind": "formula",
+    "relationships": [
+     "given-relationship"
+    ],
+    "depends_on": [
+     "c.i"
+    ],
+    "given": "At the frequency f0 at which the impedance of the circuit is a minimum, f0 = 1/(2π√(LC)).",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "c.iii",
-    "marks": 1
+    "marks": 1,
+    "topic": "EM.circuits",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [
+     "given-relationship"
+    ],
+    "depends_on": [
+     "c.i"
+    ],
+    "given": "At the frequency f0 at which the impedance of the circuit is a minimum, the inductive and capacitive reactances are equal.",
+    "routine": true,
+    "challenging": false
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  }
 ]

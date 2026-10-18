@@ -7,13 +7,35 @@
   "parts": [
    {
     "label": "a",
-    "marks": 2
+    "marks": 2,
+    "topic": "OFF.relativistic",
+    "skills": [],
+    "kind": "formula",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b",
-    "marks": 2
+    "marks": 2,
+    "topic": "OFF.relativistic",
+    "skills": [],
+    "kind": "formula",
+    "relationships": [
+     "E=mc²"
+    ],
+    "depends_on": [
+     "a"
+    ],
+    "given": "The relativistic mass of a proton when the LHC is operating at full capacity is 2·1 × 10⁻²⁶ kg.",
+    "routine": true,
+    "challenging": false
    }
-  ]
+  ],
+  "on_course": "no",
+  "course_note": "Both parts test relativistic mass and relativistic energy E = mc² at relativistic speed, which the current course no longer has."
  },
  {
   "part": 1,
@@ -55,25 +77,80 @@
   "parts": [
    {
     "label": "a.i",
-    "marks": 2
+    "marks": 2,
+    "topic": "ROT.gravitation",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [
+     "GMm/r²=mv²/r",
+     "ω=2πf"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "a.ii",
-    "marks": 2
+    "marks": 2,
+    "topic": "ROT.gravitation",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "GMm/r²=mv²/r",
+     "geometry"
+    ],
+    "depends_on": [
+     "a.i"
+    ],
+    "given": "The mass M of the parent star can be written as $M=\\dfrac{4\\pi^{2}r^{3}}{GT^{2}}$ where the other symbols have their usual meanings.",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b.i",
-    "marks": 3
+    "marks": 3,
+    "topic": "ROT.gravitation",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "F=GMm/r²",
+     "vectors"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
    },
    {
     "label": "b.ii",
-    "marks": 2
+    "marks": 2,
+    "topic": "ROT.gravitation",
+    "skills": [],
+    "kind": "formula",
+    "relationships": [
+     "V=-GM/r"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b.iii",
-    "marks": 2
+    "marks": 2,
+    "topic": "ROT.gravitation",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 1,
@@ -115,17 +192,49 @@
   "parts": [
    {
     "label": "a.i",
-    "marks": 2
+    "marks": 2,
+    "topic": "EM.electric_fields",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "V=Q/4πε0r"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "a.ii",
-    "marks": 2
+    "marks": 2,
+    "topic": "EM.electric_fields",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [
+     "V=Q/4πε0r"
+    ],
+    "depends_on": [
+     "a.i"
+    ],
+    "given": "The electrostatic potential at point Y is +300 V (−180 V from sphere P and +480 V from sphere Q).",
+    "routine": false,
+    "challenging": true
    },
    {
     "label": "b",
-    "marks": 2
+    "marks": 2,
+    "topic": "OFF.particles",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
-  ]
+  ],
+  "on_course": "partial",
+  "course_note": "Part (b), the quark make-up of nucleons and a quark changing in beta decay, is no longer on the course (now Higher's). Parts (a)(i) and (a)(ii) on point-charge potentials are on the course."
  },
  {
   "part": 1,
@@ -199,29 +308,85 @@
   "parts": [
    {
     "label": "a.i",
-    "marks": 2
+    "marks": 2,
+    "topic": "EM.circuits",
+    "skills": [
+     "SKILLS.experimental"
+    ],
+    "kind": "experimental",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
    },
    {
     "label": "a.ii",
-    "marks": 2
+    "marks": 2,
+    "topic": "EM.circuits",
+    "skills": [
+     "SKILLS.data"
+    ],
+    "kind": "experimental",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b.i",
-    "marks": 2
+    "marks": 2,
+    "topic": "EM.circuits",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": false,
+    "challenging": true
    },
    {
     "label": "b.ii",
-    "marks": 2
+    "marks": 2,
+    "topic": "EM.circuits",
+    "skills": [],
+    "kind": "formula",
+    "relationships": [
+     "ε=-LdI/dt"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b.iii",
-    "marks": 1
+    "marks": 1,
+    "topic": "EM.circuits",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "c",
-    "marks": 2
+    "marks": 2,
+    "topic": "EM.circuits",
+    "skills": [],
+    "kind": "graph",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 1,
@@ -231,17 +396,49 @@
   "parts": [
    {
     "label": "a",
-    "marks": 2
+    "marks": 2,
+    "topic": "EM.magnetism",
+    "skills": [],
+    "kind": "formula",
+    "relationships": [
+     "B=μ0I/2πr"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b.i",
-    "marks": 1
+    "marks": 1,
+    "topic": "EM.magnetism",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b.ii",
-    "marks": 2
+    "marks": 2,
+    "topic": "EM.magnetism",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "B=μ0I/2πr"
+    ],
+    "depends_on": [
+     "a"
+    ],
+    "given": "The magnitude of the magnetic induction at point P due to conductor AB is 4·0 × 10⁻⁷ T.",
+    "routine": true,
+    "challenging": false
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 1,
@@ -251,29 +448,83 @@
   "parts": [
    {
     "label": "a.i",
-    "marks": 1
+    "marks": 1,
+    "topic": "OFF.doppler",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "a.ii",
-    "marks": 2
+    "marks": 2,
+    "topic": "OFF.doppler",
+    "skills": [],
+    "kind": "formula",
+    "relationships": [
+     "fo=fs(v/(v±vs))"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "a.iii.A",
-    "marks": 1
+    "marks": 1,
+    "topic": "OFF.doppler",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": false,
+    "challenging": true
    },
    {
     "label": "a.iii.B",
-    "marks": 1
+    "marks": 1,
+    "topic": "OFF.doppler",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": false,
+    "challenging": true
    },
    {
     "label": "b.i",
-    "marks": 1
+    "marks": 1,
+    "topic": "OFF.doppler",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b.ii",
-    "marks": 2
+    "marks": 2,
+    "topic": "OFF.doppler",
+    "skills": [],
+    "kind": "formula",
+    "relationships": [
+     "given-relationship"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
-  ]
+  ],
+  "on_course": "no",
+  "course_note": "The whole question is on the Doppler effect (moving sound source, radar speed checks), which the current course dropped."
  },
  {
   "part": 1,

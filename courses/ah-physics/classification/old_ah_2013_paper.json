@@ -51,25 +51,80 @@
   "parts": [
    {
     "label": "a.i",
-    "marks": 2
+    "marks": 2,
+    "topic": "ROT.gravitation",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [
+     "GMm/r²=mv²/r",
+     "d=vt",
+     "geometry"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "a.ii",
-    "marks": 1
+    "marks": 1,
+    "topic": "ROT.gravitation",
+    "skills": [],
+    "kind": "formula",
+    "relationships": [
+     "given-relationship"
+    ],
+    "depends_on": [
+     "a.i"
+    ],
+    "given": "The radius of the orbit can be given by the relationship $r^{3}=\\dfrac{GM_{s}T^{2}}{4\\pi^{2}}$.",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b",
-    "marks": 2
+    "marks": 2,
+    "topic": "ROT.gravitation",
+    "skills": [],
+    "kind": "formula",
+    "relationships": [
+     "F=GMm/r²",
+     "W=mg"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "c.i",
-    "marks": 1
+    "marks": 1,
+    "topic": "ROT.general_relativity",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "c.ii",
-    "marks": 2
+    "marks": 2,
+    "topic": "ROT.general_relativity",
+    "skills": [],
+    "kind": "formula",
+    "relationships": [
+     "vesc=√(2GM/r)"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 1,
@@ -103,21 +158,65 @@
   "parts": [
    {
     "label": "a.i",
-    "marks": 2
+    "marks": 2,
+    "topic": "QW.quantum",
+    "skills": [],
+    "kind": "formula",
+    "relationships": [
+     "mvr=nh/2π"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "a.ii",
-    "marks": 2
+    "marks": 2,
+    "topic": "QW.quantum",
+    "skills": [],
+    "kind": "formula",
+    "relationships": [
+     "λ=h/p",
+     "p=mv"
+    ],
+    "depends_on": [
+     "a.i"
+    ],
+    "given": "The speed of the electron in orbit number 3 is 7·2 × 10⁵ m s⁻¹.",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "a.iii",
-    "marks": 1
+    "marks": 1,
+    "topic": "QW.quantum",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b",
-    "marks": 3
+    "marks": 3,
+    "topic": "EM.electric_fields",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "F=Q1Q2/4πε0r²",
+     "F=GMm/r²"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 1,
@@ -127,25 +226,80 @@
   "parts": [
    {
     "label": "a.i",
-    "marks": 2
+    "marks": 2,
+    "topic": "EM.electric_fields",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "W=QV",
+     "Ek=½mv²"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "a.ii",
-    "marks": 1
+    "marks": 1,
+    "topic": "EM.electric_fields",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [
+     "Ek=½mv²",
+     "V=Q/4πε0r",
+     "energy-conservation"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "a.iii",
-    "marks": 3
+    "marks": 3,
+    "topic": "EM.electric_fields",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "given-relationship"
+    ],
+    "depends_on": [
+     "a.i"
+    ],
+    "given": "The maximum speed of the protons as they hit the target is 2·8 × 10⁷ m s⁻¹.",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b",
-    "marks": 4
+    "marks": 4,
+    "topic": "OFF.relativistic",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "E=mc²"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "c",
-    "marks": 3
+    "marks": 3,
+    "topic": "EM.magnetism",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
-  ]
+  ],
+  "on_course": "partial",
+  "course_note": "Part (b) tests relativistic mass and energy at 0·8c, which the current course no longer has."
  },
  {
   "part": 1,
@@ -155,29 +309,88 @@
   "parts": [
    {
     "label": "a",
-    "marks": 1
+    "marks": 1,
+    "topic": "OFF.other",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
    },
    {
     "label": "b",
-    "marks": 2
+    "marks": 2,
+    "topic": "EM.magnetism",
+    "skills": [],
+    "kind": "formula",
+    "relationships": [
+     "F=IlBsinθ"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "c",
-    "marks": 2
+    "marks": 2,
+    "topic": "EM.magnetism",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [
+     "F=IlBsinθ"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "d",
-    "marks": 2
+    "marks": 2,
+    "topic": "EM.magnetism",
+    "skills": [],
+    "kind": "formula",
+    "relationships": [
+     "B=μ0I/2πr"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "e.i",
-    "marks": 2
+    "marks": 2,
+    "topic": "EM.magnetism",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "B=μ0I/2πr",
+     "F=IlBsinθ"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "e.ii",
-    "marks": 2
+    "marks": 2,
+    "topic": "EM.magnetism",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
-  ]
+  ],
+  "on_course": "partial",
+  "course_note": "Part (a), the definition of the tesla, is no longer on the current course; the rest (force on a wire, a wire's field, force between wires) is."
  },
  {
   "part": 1,
@@ -187,17 +400,47 @@
   "parts": [
    {
     "label": "a",
-    "marks": 1
+    "marks": 1,
+    "topic": "EM.electric_fields",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b",
-    "marks": 1
+    "marks": 1,
+    "topic": "EM.electric_fields",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "c",
-    "marks": 3
+    "marks": 3,
+    "topic": "EM.electric_fields",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "V=Ed",
+     "F=QE",
+     "W=mg"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 1,
@@ -207,17 +450,54 @@
   "parts": [
    {
     "label": "a",
-    "marks": 2
+    "marks": 2,
+    "topic": "EM.electric_fields",
+    "skills": [],
+    "kind": "formula",
+    "relationships": [
+     "V=Q/4πε0r"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b",
-    "marks": 2
+    "marks": 2,
+    "topic": "SKILLS.uncertainty",
+    "skills": [
+     "SKILLS.uncertainty"
+    ],
+    "kind": "experimental",
+    "relationships": [
+     "percentage-uncertainty",
+     "uncertainty-product"
+    ],
+    "depends_on": [
+     "a"
+    ],
+    "given": "The electrostatic potential at the surface of the metal sphere is −2·1 × 10⁵ V.",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "c",
-    "marks": 1
+    "marks": 1,
+    "topic": "OFF.conductors",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [
+     "a"
+    ],
+    "given": "The electrostatic potential at the surface of the metal sphere is −2·1 × 10⁵ V.",
+    "routine": true,
+    "challenging": true
    }
-  ]
+  ],
+  "on_course": "partial",
+  "course_note": "Part (c) asks for the potential inside a hollow conductor, the old course's conductors in electric fields, which the current course dropped."
  },
  {
   "part": 1,
@@ -291,20 +571,56 @@
   "parts": [
    {
     "label": "a",
-    "marks": 1
+    "marks": 1,
+    "topic": "QW.polarisation",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
    },
    {
     "label": "b",
-    "marks": 1
+    "marks": 1,
+    "topic": "QW.polarisation",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "c.i",
-    "marks": 2
+    "marks": 2,
+    "topic": "QW.polarisation",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
    },
    {
     "label": "c.ii",
-    "marks": 1
+    "marks": 1,
+    "topic": "QW.polarisation",
+    "skills": [],
+    "kind": "formula",
+    "relationships": [
+     "n=tanip"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  }
 ]

@@ -7,17 +7,51 @@
   "parts": [
    {
     "label": "a",
-    "marks": 3
+    "marks": 3,
+    "topic": "ROT.kinematics",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "v=ds/dt",
+     "integration"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b",
-    "marks": 3
+    "marks": 3,
+    "topic": "ROT.kinematics",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "a=dv/dt",
+     "differentiation"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "c",
-    "marks": 1
+    "marks": 1,
+    "topic": "ROT.kinematics",
+    "skills": [],
+    "kind": "graph",
+    "relationships": [],
+    "depends_on": [
+     "b"
+    ],
+    "given": "The acceleration of the vehicle is given by a = 16.26t + 15.4, where a is measured in m s⁻² and t in s.",
+    "routine": true,
+    "challenging": false
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 1,
@@ -27,25 +61,77 @@
   "parts": [
    {
     "label": "a.i",
-    "marks": 3
+    "marks": 3,
+    "topic": "ROT.angular_motion",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "W=mg",
+     "F=mv²/r"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "a.ii",
-    "marks": 4
+    "marks": 4,
+    "topic": "ROT.angular_motion",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "ω=dθ/dt"
+    ],
+    "depends_on": [
+     "a.i"
+    ],
+    "given": "The minimum constant angular velocity required for all of the water to remain in the bucket at its maximum height is 3.06 rad s⁻¹.",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b.i",
-    "marks": 2
+    "marks": 2,
+    "topic": "ROT.angular_motion",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
    },
    {
     "label": "b.ii",
-    "marks": 3
+    "marks": 3,
+    "topic": "ROT.angular_motion",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "W=mg",
+     "F=mv²/r"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b.iii",
-    "marks": 1
+    "marks": 1,
+    "topic": "ROT.angular_motion",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 1,
@@ -55,21 +141,69 @@
   "parts": [
    {
     "label": "a",
-    "marks": 3
+    "marks": 3,
+    "topic": "ROT.rotational_dynamics",
+    "skills": [],
+    "kind": "formula",
+    "relationships": [
+     "I=ml²/12"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b.i",
-    "marks": 3
+    "marks": 3,
+    "topic": "ROT.angular_motion",
+    "skills": [],
+    "kind": "formula",
+    "relationships": [
+     "ω=ω0+αt"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b.ii",
-    "marks": 3
+    "marks": 3,
+    "topic": "ROT.rotational_dynamics",
+    "skills": [],
+    "kind": "formula",
+    "relationships": [
+     "τ=Iα"
+    ],
+    "depends_on": [
+     "a",
+     "b.i"
+    ],
+    "given": "The total moment of inertia of the lawnmower cutting unit is 8·2 × 10⁻³ kg m². The average angular acceleration of the lawnmower cutting unit is 22 rad s⁻².",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "c",
-    "marks": 2
+    "marks": 2,
+    "topic": "ROT.rotational_dynamics",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [
+     "τ=Iα"
+    ],
+    "depends_on": [
+     "b.i",
+     "b.ii"
+    ],
+    "given": "The average angular acceleration of the lawnmower cutting unit is 22 rad s⁻², produced by an average unbalanced torque of 0·18 N m.",
+    "routine": true,
+    "challenging": false
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 1,
@@ -79,25 +213,78 @@
   "parts": [
    {
     "label": "a.i",
-    "marks": 2
+    "marks": 2,
+    "topic": "ROT.gravitation",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "GMm/r²=mv²/r"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "a.ii",
-    "marks": 2
+    "marks": 2,
+    "topic": "ROT.gravitation",
+    "skills": [],
+    "kind": "formula",
+    "relationships": [
+     "given-relationship"
+    ],
+    "depends_on": [
+     "a.i"
+    ],
+    "given": "The relationship between the mean radius of orbit and orbital period is T² = 3·12 × 10⁻¹⁶ × r³, where T is the orbital period in seconds and r is the mean radius of orbit.",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b.i",
-    "marks": 1
+    "marks": 1,
+    "topic": "ROT.gravitation",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
    },
    {
     "label": "b.ii",
-    "marks": 5
+    "marks": 5,
+    "topic": "ROT.gravitation",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "V=-GM/r",
+     "Ep=-GMm/r"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
    },
    {
     "label": "c",
-    "marks": 1
+    "marks": 1,
+    "topic": "ROT.gravitation",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [
+     "b.ii"
+    ],
+    "given": "The change in potential energy of Juice with respect to Jupiter when it travels from Callisto to Ganymede is −3·07 × 10¹¹ J.",
+    "routine": false,
+    "challenging": false
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 1,
@@ -107,21 +294,57 @@
   "parts": [
    {
     "label": "a",
-    "marks": 1
+    "marks": 1,
+    "topic": "ROT.general_relativity",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b",
-    "marks": 2
+    "marks": 2,
+    "topic": "ROT.general_relativity",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
    },
    {
     "label": "c.i",
-    "marks": 3
+    "marks": 3,
+    "topic": "ROT.general_relativity",
+    "skills": [],
+    "kind": "formula",
+    "relationships": [
+     "rs=2GM/c²"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "c.ii",
-    "marks": 2
+    "marks": 2,
+    "topic": "ROT.general_relativity",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 1,
@@ -131,21 +354,64 @@
   "parts": [
    {
     "label": "a.i",
-    "marks": 1
+    "marks": 1,
+    "topic": "ROT.stellar_physics",
+    "skills": [],
+    "kind": "formula",
+    "relationships": [
+     "given-relationship"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "a.ii",
-    "marks": 4
+    "marks": 4,
+    "topic": "ROT.stellar_physics",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "b=L/4πd²",
+     "d=vt"
+    ],
+    "depends_on": [
+     "a.i"
+    ],
+    "given": "The luminosity of Proxima Centauri is 6.01 × 10²³ W.",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b.i",
-    "marks": 1
+    "marks": 1,
+    "topic": "ROT.stellar_physics",
+    "skills": [],
+    "kind": "graph",
+    "relationships": [],
+    "depends_on": [
+     "a.i"
+    ],
+    "given": "The luminosity of Proxima Centauri is 6.01 × 10²³ W.",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b.ii",
-    "marks": 1
+    "marks": 1,
+    "topic": "ROT.stellar_physics",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 1,
@@ -155,25 +421,77 @@
   "parts": [
    {
     "label": "a.i",
-    "marks": 2
+    "marks": 2,
+    "topic": "QW.quantum",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [
+     "mvr=nh/2π",
+     "λ=h/p",
+     "p=mv"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "a.ii",
-    "marks": 1
+    "marks": 1,
+    "topic": "QW.quantum",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "a.iii",
-    "marks": 2
+    "marks": 2,
+    "topic": "QW.quantum",
+    "skills": [],
+    "kind": "formula",
+    "relationships": [
+     "given-relationship"
+    ],
+    "depends_on": [
+     "a.i"
+    ],
+    "given": "In the Bohr model of the hydrogen atom, 2πr = nλ, where the symbols have their usual meaning.",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b.i",
-    "marks": 2
+    "marks": 2,
+    "topic": "QW.quantum",
+    "skills": [],
+    "kind": "formula",
+    "relationships": [
+     "given-relationship"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b.ii",
-    "marks": 1
+    "marks": 1,
+    "topic": "QW.quantum",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 1,
@@ -183,17 +501,50 @@
   "parts": [
    {
     "label": "a.i",
-    "marks": 2
+    "marks": 2,
+    "topic": "QW.quantum",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "λ=h/p",
+     "given-relationship"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "a.ii",
-    "marks": 3
+    "marks": 3,
+    "topic": "QW.quantum",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [
+     "given-relationship"
+    ],
+    "depends_on": [
+     "a.i"
+    ],
+    "given": "The de Broglie wavelength for an electron accelerated through a potential difference V is given by the relationship λ = 1·228 × 10⁻⁹/√V.",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b",
-    "marks": 1
+    "marks": 1,
+    "topic": "QW.quantum",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 1,
@@ -203,25 +554,79 @@
   "parts": [
    {
     "label": "a.i",
-    "marks": 1
+    "marks": 1,
+    "topic": "QW.shm",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "a.ii",
-    "marks": 3
+    "marks": 3,
+    "topic": "QW.shm",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "differentiation",
+     "v=ds/dt",
+     "y=Acosωt"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "a.iii",
-    "marks": 2
+    "marks": 2,
+    "topic": "QW.shm",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [
+     "v=±ω√(A²-y²)"
+    ],
+    "depends_on": [
+     "a.ii"
+    ],
+    "given": "The velocity of the bungee jumper at t = 0.72 s is 4.5 m s⁻¹.",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b.i",
-    "marks": 3
+    "marks": 3,
+    "topic": "QW.shm",
+    "skills": [],
+    "kind": "formula",
+    "relationships": [
+     "Ep=½mω²y²"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b.ii",
-    "marks": 3
+    "marks": 3,
+    "topic": "QW.shm",
+    "skills": [],
+    "kind": "graph",
+    "relationships": [],
+    "depends_on": [
+     "b.i"
+    ],
+    "given": "The maximum potential energy in the bungee cord is 5.7 × 10³ J.",
+    "routine": true,
+    "challenging": true
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 1,
@@ -231,25 +636,74 @@
   "parts": [
    {
     "label": "a.i",
-    "marks": 1
+    "marks": 1,
+    "topic": "QW.interference",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "a.ii",
-    "marks": 2
+    "marks": 2,
+    "topic": "QW.interference",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
    },
    {
     "label": "a.iii",
-    "marks": 4
+    "marks": 4,
+    "topic": "QW.interference",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "Δx=λl/2d"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "a.iv",
-    "marks": 1
+    "marks": 1,
+    "topic": "QW.interference",
+    "skills": [
+     "SKILLS.experimental",
+     "SKILLS.uncertainty"
+    ],
+    "kind": "experimental",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
    },
    {
     "label": "b",
-    "marks": 2
+    "marks": 2,
+    "topic": "QW.interference",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [
+     "Δx=λl/2d"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 1,
@@ -259,9 +713,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 3
+    "marks": 3,
+    "topic": "QW.interference",
+    "skills": [
+     "SKILLS.open"
+    ],
+    "kind": "open",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": false,
+    "challenging": true
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 1,
@@ -271,21 +737,63 @@
   "parts": [
    {
     "label": "a.i",
-    "marks": 1
+    "marks": 1,
+    "topic": "QW.polarisation",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
    },
    {
     "label": "a.ii",
-    "marks": 2
+    "marks": 2,
+    "topic": "QW.polarisation",
+    "skills": [
+     "SKILLS.experimental"
+    ],
+    "kind": "experimental",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b.i",
-    "marks": 3
+    "marks": 3,
+    "topic": "QW.polarisation",
+    "skills": [],
+    "kind": "formula",
+    "relationships": [
+     "n=tanip"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b.ii",
-    "marks": 2
+    "marks": 2,
+    "topic": "QW.polarisation",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [
+     "geometry"
+    ],
+    "depends_on": [
+     "b.i"
+    ],
+    "given": "Brewster's angle for sea water is 53.3°.",
+    "routine": true,
+    "challenging": true
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 1,
@@ -295,25 +803,82 @@
   "parts": [
    {
     "label": "a",
-    "marks": 1
+    "marks": 1,
+    "topic": "EM.electric_fields",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
    },
    {
     "label": "b.i",
-    "marks": 3
+    "marks": 3,
+    "topic": "EM.electric_fields",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "V=Q/4πε0r",
+     "W=QV"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b.ii.A",
-    "marks": 3
+    "marks": 3,
+    "topic": "QW.quantum",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "E2-E1=hf",
+     "v=fλ"
+    ],
+    "depends_on": [
+     "b.i"
+    ],
+    "given": "The electrical potential energy for an electron at an orbital radius of 4.76 × 10⁻¹⁰ m is −4.84 × 10⁻¹⁹ J.",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b.ii.B",
-    "marks": 2
+    "marks": 2,
+    "topic": "QW.quantum",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "energy-conservation"
+    ],
+    "depends_on": [
+     "b.i"
+    ],
+    "given": "The electrical potential energy of the electron is −4.84 × 10⁻¹⁹ J at the higher orbital radius and −10.9 × 10⁻¹⁹ J at the lower orbital radius.",
+    "routine": false,
+    "challenging": true
    },
    {
     "label": "c",
-    "marks": 3
+    "marks": 3,
+    "topic": "QW.waves",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "y=Asin2π(ft-x/λ)",
+     "v=fλ"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 1,
@@ -323,29 +888,102 @@
   "parts": [
    {
     "label": "a.i",
-    "marks": 1
+    "marks": 1,
+    "topic": "SKILLS.uncertainty",
+    "skills": [
+     "SKILLS.uncertainty"
+    ],
+    "kind": "experimental",
+    "relationships": [
+     "random-uncertainty"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "a.ii",
-    "marks": 3
+    "marks": 3,
+    "topic": "SKILLS.uncertainty",
+    "skills": [
+     "SKILLS.uncertainty"
+    ],
+    "kind": "experimental",
+    "relationships": [
+     "uncertainty-product",
+     "mean"
+    ],
+    "depends_on": [
+     "a.i"
+    ],
+    "given": "The approximate random uncertainty in the mean value of time is 0.6 s.",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "a.iii",
-    "marks": 1
+    "marks": 1,
+    "topic": "SKILLS.experimental",
+    "skills": [
+     "SKILLS.experimental",
+     "SKILLS.uncertainty"
+    ],
+    "kind": "experimental",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
    },
    {
     "label": "b.i",
-    "marks": 3
+    "marks": 3,
+    "topic": "EM.electric_fields",
+    "skills": [],
+    "kind": "formula",
+    "relationships": [
+     "V=Ed"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b.ii",
-    "marks": 3
+    "marks": 3,
+    "topic": "EM.electric_fields",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "F=QE",
+     "W=mg"
+    ],
+    "depends_on": [
+     "b.i"
+    ],
+    "given": "The electric field strength between the plates is 1.17 × 10⁴ V m⁻¹.",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b.iii",
-    "marks": 1
+    "marks": 1,
+    "topic": "EM.electric_fields",
+    "skills": [],
+    "kind": "formula",
+    "relationships": [],
+    "depends_on": [
+     "b.ii"
+    ],
+    "given": "The magnitude of the charge on the drop is 8.0 × 10⁻¹⁹ C.",
+    "routine": true,
+    "challenging": false
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 1,
@@ -355,29 +993,85 @@
   "parts": [
    {
     "label": "a.i",
-    "marks": 3
+    "marks": 3,
+    "topic": "EM.magnetism",
+    "skills": [],
+    "kind": "formula",
+    "relationships": [
+     "F=IlBsinθ"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "a.ii",
-    "marks": 4
+    "marks": 4,
+    "topic": "EM.magnetism",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "τ=Fr"
+    ],
+    "depends_on": [
+     "a.i"
+    ],
+    "given": "The magnitude of the force experienced by one wire of the coil on the rotor side PQ is 1.1 × 10⁻³ N.",
+    "routine": false,
+    "challenging": true
    },
    {
     "label": "a.iii",
-    "marks": 1
+    "marks": 1,
+    "topic": "EM.magnetism",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b.i",
-    "marks": 1
+    "marks": 1,
+    "topic": "EM.magnetism",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b.ii",
-    "marks": 1
+    "marks": 1,
+    "topic": "EM.magnetism",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
    },
    {
     "label": "c",
-    "marks": 1
+    "marks": 1,
+    "topic": "EM.magnetism",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": false,
+    "challenging": true
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 1,
@@ -387,29 +1081,85 @@
   "parts": [
    {
     "label": "a.i",
-    "marks": 4
+    "marks": 4,
+    "topic": "EM.circuits",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "τ=RC"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "a.ii",
-    "marks": 1
+    "marks": 1,
+    "topic": "EM.circuits",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b",
-    "marks": 1
+    "marks": 1,
+    "topic": "EM.circuits",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "c.i",
-    "marks": 3
+    "marks": 3,
+    "topic": "EM.circuits",
+    "skills": [],
+    "kind": "formula",
+    "relationships": [
+     "E=½LI²"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "c.ii.A",
-    "marks": 3
+    "marks": 3,
+    "topic": "EM.circuits",
+    "skills": [],
+    "kind": "formula",
+    "relationships": [
+     "ε=-LdI/dt"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "c.ii.B",
-    "marks": 1
+    "marks": 1,
+    "topic": "EM.circuits",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 1,
@@ -419,8 +1169,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 3
+    "marks": 3,
+    "topic": "EM.circuits",
+    "skills": [
+     "SKILLS.open",
+     "SKILLS.experimental"
+    ],
+    "kind": "open",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": false,
+    "challenging": true
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  }
 ]
