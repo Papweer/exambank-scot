@@ -151,13 +151,15 @@ COURSE=<course> .venv/bin/python tools/convert.py --all --stage compare    # hou
 2. **Relationships** (the sciences): a code for each line of the relationships or data sheet, with its LaTeX in
    `relationships.json`, checked against the sheet.
 3. **Course reports** into `reports/` (sqa.org.uk for the latest years, the Wayback Machine for older ones);
-   `tools/reports.py` reads those named in `reports_by_part` (check its reading with `--show`); what they say parts
-   were intended to be goes in `reports/intended.json`.
+   `tools/reports.py` reads those named in `reports_by_part` (check its reading with `--show`); the older prose
+   reports' lists (done well, found demanding) are read by hand into `reports/prose.json`; what they say parts were
+   intended to be goes in `reports/intended.json`.
 4. **Routine and Challenging** sections of `taxonomy.md`, from every report's comments and advice to centres.
-5. **A test run** (paid: with the go-ahead and a token estimate): two or three papers, a recent and an old one, and
+5. **A test run** (paid, through the Batch API like every run): two or three papers, a recent and an old one, and
    the questions the reports comment on; `classify.py report` and the review page's Labels; definitions adjusted
-   (general rules, never a fix for one question) and the test run again.
-6. **The full run** (paid), `classify.py merge`, `tools/check.py`.
+   (general rules, never a fix for one question). The test papers keep their answers (no run is repeated).
+6. **The full run** (paid) on the rest, `classify.py merge`, `classify.py challenging` (`--apply`, then `--set` or
+   `--keep` for each doubtful part), `tools/check.py`.
 
 A new subject family adds `shared/classification/kinds/<family>.md` (its kinds of task), its command words
 (`tools/export_site.py` `COMMANDS`) and the site's names for them (`profiles.js`: `commands`, `kinds`).

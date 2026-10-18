@@ -108,7 +108,10 @@
     "depends_on": [],
     "given": "",
     "routine": true,
-    "challenging": true
+    "challenging": true,
+    "fixed": [
+     "challenging"
+    ]
    }
   ],
   "on_course": "yes",
@@ -998,7 +1001,10 @@
     "depends_on": [],
     "given": "",
     "routine": true,
-    "challenging": false
+    "challenging": true,
+    "fixed": [
+     "challenging"
+    ]
    }
   ],
   "on_course": "yes",

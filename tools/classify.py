@@ -17,6 +17,9 @@ from relationships.json). Paid: run only with the maintainer's go-ahead, reruns 
                                   from)
   python tools/classify.py compare [BATCH BATCH]   two runs' answers side by side (the last two by default)
   python tools/classify.py merge   the newest answers and the maintainer's verdicts into classification/<paper>.json
+  python tools/classify.py challenging [--apply] [--set KEY=yes|no …] [--keep KEY …]   the merged challenging labels
+                                  against what the course reports say of each part (below); --apply sets those the
+                                  reports settle, --set and --keep decide the doubtful ones
 
 Each question goes as its text with its marking instructions (an image of it as printed as well changed 3 labels in
 162 on the test set, 2026-10-17, for 40% more cost). Answers: courses/<course>/classification/runs.json {"parts":
@@ -30,6 +33,14 @@ into parts, is one part labelled "q". The questions are read from the site's dat
 The model is Opus 5.5 (CLASSIFY_MODEL in the environment names another; cost() counts at Opus 5.5's prices). What the
 course reports say parts were intended to be (courses/<course>/reports/intended.json) checks the answers, and is never
 shown to the model.
+
+Challenging is checked against how candidates did: the part-by-part reports' results (course_reports.json, by
+tools/reports.py: the part challenging when most of its years say "some" or "a few") and the prose reports read by hand
+(reports/prose.json). `challenging` lists every merged label they contradict: settled when the reports speak of the
+part by itself and agree with each other (--apply sets those, adding "challenging" to the part's "fixed"), doubtful
+when the comment's heading covered more than the part, its years split evenly, or the two kinds of report disagree
+(decided by hand: --set KEY=yes|no, or --keep KEY, which records the label as it stands in "fixed"). Labels already
+in "fixed", the maintainer's in review.json and the open-ended questions' (challenging always) are left as they are.
 """
 import argparse, glob, hashlib, json, os, re, sys, time, urllib.error, urllib.request
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -451,6 +462,88 @@ def merge():
           f"{': ' + ' '.join(missing[:10]) if missing else ''}")
 
 
+def reports_say():
+    """{key: (challenging, doubt or "")}: what the reports say of each part they name (doubt: why it is not settled)"""
+    found = load_json(os.path.join(COURSE_DIR, "course_reports.json"), {})
+    prose = {k: v for k, v in load_json(os.path.join(COURSE_DIR, "reports", "prose.json"), {}).items()
+             if not k.startswith("_")}
+    out = {}
+    for key in sorted(set(found) | set(prose)):
+        rs, doubt = found.get(key, []), []
+        hard = reported_hard(rs) if rs else prose[key]
+        if any(r.get("broad") for r in rs):
+            doubt.append("a heading over several parts")
+        if rs and sum(r["band"] in ("some", "a few") for r in rs) * 2 == len(rs):
+            doubt.append("its years split")
+        if rs and key in prose and prose[key] != hard:
+            doubt.append("the prose report says otherwise")
+        out[key] = (hard, "; ".join(doubt))
+    return out
+
+
+def challenging(args):
+    """the merged challenging labels against the reports (reports_say), set or listed (module docstring)"""
+    found = load_json(os.path.join(COURSE_DIR, "course_reports.json"), {})
+    said, mine = reports_say(), load_json(os.path.join(COURSE_DIR, "review.json"), {}).get("challenging", {})
+    decide = {k: v == "yes" for k, v in (x.rsplit("=", 1) for x in args.set or [])}
+    keep = set(args.keep or [])
+    if set(decide) - set(said) or keep - set(said):
+        sys.exit(f"not a part the reports name: {sorted((set(decide) | keep) - set(said))}")
+    files, agree, settled, doubtful, by_hand, changed = {}, 0, [], [], [], set()
+    for path in sorted(glob.glob(os.path.join(CLASSIFICATION_DIR, "*_paper.json"))):
+        paper = os.path.basename(path)[:-len(".json")]
+        files[path] = json.load(open(path))
+        for e in files[path]:
+            for p in e["parts"]:
+                key = f"{question_id(paper, e['part'], e['q'])}:{p['label']}"
+                if key not in said or "challenging" not in p:
+                    continue
+                hard, doubt = said[key]
+                if key in decide or key in keep:
+                    p["challenging"] = decide.get(key, p["challenging"])
+                    p["fixed"] = sorted(set(p.get("fixed", [])) | {"challenging"})
+                    changed.add(path)
+                    continue
+                if p.get("kind") == "open":                 # (an open-ended question: challenging, always, by
+                    continue                                 #  every course's guidance; most gain a mark)
+                if p["challenging"] == hard:
+                    agree += 1
+                elif "challenging" in p.get("fixed", []) or key in mine:
+                    by_hand.append(key)
+                elif doubt:
+                    doubtful.append((key, p["challenging"], doubt))
+                else:
+                    settled.append((key, hard))
+                    if args.apply:
+                        p["challenging"] = hard
+                        p["fixed"] = sorted(set(p.get("fixed", [])) | {"challenging"})
+                        changed.add(path)
+    for path in changed:
+        save_json(path, files[path])
+    n = agree + len(settled) + len(doubtful) + len(by_hand)
+    word = lambda h: "challenging" if h else "not"
+    print(f"challenging against the course reports: {agree}/{n} agree"
+          + (f", {len(decide) + len(keep)} decided now" if decide or keep else ""))
+    if settled:
+        print(f"\n{'set' if args.apply else 'to set (--apply)'}: {len(settled)}, the reports speaking of the part alone")
+        for key, hard in settled:
+            print(f"  {key}: {word(not hard)} -> {word(hard)}  [{_evidence(key, found)}]")
+    if doubtful:
+        print(f"\nto decide (--set KEY=yes|no, --keep KEY): {len(doubtful)}")
+        for key, now, doubt in doubtful:
+            print(f"  {key}: labelled {word(now)}; reports {word(said[key][0])} ({doubt})  [{_evidence(key, found)}]")
+    if by_hand:
+        print(f"\nlabelled by hand against the reports: {len(by_hand)} ({', '.join(by_hand[:8])}{', …' if len(by_hand) > 8 else ''})")
+
+
+def _evidence(key, found):
+    prose = load_json(os.path.join(COURSE_DIR, "reports", "prose.json"), {})
+    out = [f"{r['band']} {r['year']}{' (heading over more)' if r.get('broad') else ''}" for r in found.get(key, [])]
+    if key in prose:
+        out.append(f"prose: {'challenging' if prose[key] else 'not'}")
+    return ", ".join(out)
+
+
 # ---------- the free checks ----------
 
 GREEK = {"alpha": "α", "beta": "β", "gamma": "γ", "Delta": "Δ", "delta": "δ", "epsilon": "ε", "theta": "θ",
@@ -589,6 +682,15 @@ def report(args):
                 results = ", ".join(r["band"] + " " + str(r["year"]) for r in found[k])
                 print(f"  {k}: reports {results}; answer {'challenging' if a['challenging'] else 'not'}"
                       f"{'' if a['challenging_sure'] else ' (unsure)'}: {a['challenging_why']}")
+    prose = {k: v for k, v in load_json(os.path.join(COURSE_DIR, "reports", "prose.json"), {}).items()
+             if not k.startswith("_") and k in st and "challenging" in st[k]}
+    if prose:
+        agree = sum(1 for k, v in prose.items() if st[k]["challenging"] == v)
+        print(f"\nchallenging, against the prose reports read by hand ({len(prose)} parts): {agree}/{len(prose)} agree")
+        for k, v in prose.items():
+            if st[k]["challenging"] != v:
+                print(f"  {k}: report {'challenging' if v else 'not'}; answer "
+                      f"{'challenging' if st[k]['challenging'] else 'not'}: {st[k]['challenging_why']}")
     print()
     checks({k: v for k, v in st.items() if "topic" in v}, {e["id"]: e for e in index}, "free checks")
 
@@ -670,6 +772,10 @@ def main():
     m = sub.add_parser("compare")
     m.add_argument("batches", nargs="*")
     sub.add_parser("merge")
+    h = sub.add_parser("challenging")
+    h.add_argument("--apply", action="store_true")
+    h.add_argument("--set", nargs="*")
+    h.add_argument("--keep", nargs="*")
     args = ap.parse_args()
     if args.cmd == "run":
         run(args)
@@ -679,6 +785,8 @@ def main():
         compare(args)
     elif args.cmd == "merge":
         merge()
+    elif args.cmd == "challenging":
+        challenging(args)
     else:
         report(args)
 

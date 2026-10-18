@@ -632,7 +632,10 @@
     ],
     "given": "The resultant displacement of the quadcopter from point A to point E is 13 m at a bearing of 113.",
     "routine": true,
-    "challenging": true
+    "challenging": true,
+    "fixed": [
+     "challenging"
+    ]
    },
    {
     "label": "c",

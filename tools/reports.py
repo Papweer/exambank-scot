@@ -15,8 +15,10 @@ sentence or in a "However, …" after it, for what the part asks in full ("Many 
 correctly": some); a comment with no such word but "did well" is "most", one saying candidates "had difficulty" is "a
 few"; anything else stays unread (band null). A reference to a part with parts of its own ("Question 1(a)") covers its
 marked parts, except those the same report comments on by themselves. Kept: the facts only ({"<id>:<label>": [{year,
-band, list}]}, `list` the report's "performed well" or "found demanding"), never the reports' words. The 2015-2018 and
-2007 reports are prose: read by hand for the classification guide, not here.
+band, list, broad}]}, `list` the report's "performed well" or "found demanding", `broad` when the comment's heading
+named more than the part), never the reports' words. The prose reports (2015-2018, 2007; their lists of questions done
+well and found demanding) are read by hand: courses/<course>/reports/prose.json, {"<id>:<label>": challenging or not},
+beside these in `classify.py challenging`.
 """
 import json, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -33,12 +35,16 @@ BANDS = [("most", r"\b(vast majority|almost all|nearly all|most)\b"),
          ("a few", r"\b(a few|few|very few|only a few|a minority|a small number)\b")]
 ORDER = [band for band, _ in BANDS]
 TURNED = {"most": "a few", "many": "some", "some": "many", "a few": "most"}
-LATER = r"(?:,|\b(?:but|although|however|and|while|with)\b)[^.;]*?\b(?:only\s+)?{}\s+" \
-        r"(?:(?:of\s+)?(?:these\s+|those\s+|the\s+)?candidates\s+)?(?:were\s+able|could\b(?!\s*not)|able\b|managed)"
+DID = (r"(?:were\s+able|could\b(?!\s*not)|able\b|managed|went on to|justified|explained|showed|gave|stated|identified|"
+       r"described|completed|calculated|determined|derived|drew|sketched|suggested|took account|made it clear|"
+       r"included|obtained|gained)"
+       r"(?![^.,;]*?\b(?:incorrect|incorrectly|wrong|wrongly)\b)")       # (doing the task, not "stated incorrectly")
+LATER = (r"(?:,|\b(?:but|although|however|and|while|with)\b)[^.;]*?\b(?:only\s+)?{}\s+"
+         r"(?:(?:of\s+)?(?:these\s+|those\s+|the\s+)?candidates\s+)?" + DID)
                                             # a lower band later in the sentence, for what the part asks in full
 COULD_NOT = re.compile(r"did not|could not|couldn.t|cannot|were unable|unable to|not able|gave answers indicating|"
                        r"failed to|struggled|found it difficult|(?:were|seemed|appeared) not\b|were careless|incorrect|"
-                       r"\bpoor", re.I)    # ("Many candidates were not aware of …", "… seemed not to realise …",
+                       r"\bpoor|(?:were|appeared to be|seemed) unfamiliar|unaware|imprecise", re.I)    # ("Many candidates were not aware of …", "… seemed not to realise …",
                                             # "Most candidates gave surplus incorrect information", "… offered poor …")
 WELL = re.compile(r"did (particularly |very )?well|performed well|coped well|answered well|done well|were successful|"
                   r"responded well", re.I)
@@ -55,8 +61,24 @@ def read_band(comment):
     for text in dict.fromkeys([main, first]):          # ("Although most could …, many did not …": the main clause
         band, how = _band(text, then)                  # says it; the whole sentence when the main clause names no
         if band:                                       # band: "Although many …, when …, only some …")
+            after = _however(then)
+            if after and ORDER.index(after) > ORDER.index(band):    # ("Many could identify it. However, many could
+                return after, "later"                               # not explain …": some)
             return band, how
     return None, None
+
+
+def _however(text):
+    """the band a "However, …" sentence gives the part: the share doing the task ("few showed …"), or turned round
+    when they could not ("many could not explain …": some); none for a minority's slip ("a few used the wrong …")"""
+    found = [(m.start(), band, m) for band, rx in BANDS for m in [re.search(rx, text, re.I)] if m]
+    if not text or not found:
+        return None
+    _, band, m = min(found, key=lambda f: f[0])
+    if re.match(r"\s+(?:of\s+(?:the\s+|these\s+)?)?(?:candidates\s+)?(?:then\s+)?" + DID, text[m.end():], re.I):
+        return band
+    clause = re.split(r",? but |;", text[m.start():], maxsplit=1)[0]
+    return TURNED[band] if COULD_NOT.search(clause) else None
 
 
 def _band(text, then):
@@ -161,8 +183,9 @@ def heading(text):
 
 
 def entries(paper, index, kept):
-    """[(qid, label or None when not in the bank, reference, band, how, list, comment)] of one report (kept: a repeated
-    question's source label -> the id of the copy the bank keeps)"""
+    """[(qid, label or None when not in the bank, reference, band, how, list, comment, broad)] of one report (kept: a
+    repeated question's source label -> the id of the copy the bank keeps; broad: the comment's heading names more
+    than this part, the whole question or a part with parts of its own)"""
     year = int(paper.split("_")[-1])
     text = "\n".join(p.get_text() for p in pymupdf.open(os.path.join(REPORTS, paper + ".pdf")))
     start = re.search(r"Section\s*2\s*:\s*comments on candidate", text) or re.search(r"Section 2", text)
@@ -202,12 +225,12 @@ def entries(paper, index, kept):
                     qid = qid if qid in index else kept.get(source_label(paper + "_paper", int(which), q), qid)
                     ref = f"{year} P{which} Q{q}" + "".join(f"({x})" for x in label.split(".") if x)
                     for l in marked(index, qid, label) or [None]:
-                        broad = l is not None and l != label and (not label or l.startswith(label + "."))
+                        broad = l not in (None, "q") and l != label and (not label or l.startswith(label + "."))
                         out.append((qid, l, ref, band, how, listed, comment, broad))
         if nxt:
             listed = nxt
     exact = {(e[0], e[1]) for e in out if not e[7]}     # (a part's own comment over a broader heading's: 2022's
-    return [e[:7] for e in out if not (e[7] and (e[0], e[1]) in exact)]     # "Question 2(a),(b)" and "2(b)(ii)")
+    return [e for e in out if not (e[7] and (e[0], e[1]) in exact)]     # "Question 2(a),(b)" and "2(b)(ii)")
 
 
 def main():
@@ -215,15 +238,17 @@ def main():
     kept = {label: e["id"] for e in index.values() for label in e.get("also_in", [])}
     facts, unread, missing = {}, 0, []
     for paper in READ:
-        for qid, label, ref, band, how, listed, comment in entries(paper, index, kept):
+        for qid, label, ref, band, how, listed, comment, broad in entries(paper, index, kept):
             if "--show" in sys.argv:
-                print(f"{ref:22} {str(label):8} {str(band):6} {str(how):7} {listed:9} | {comment[:110]}")
+                print(f"{ref:22} {str(label):8} {str(band):6} {str(how):7} {listed:9} {'broad' if broad else '':5} | "
+                      f"{comment[:110]}")
             if label is None:
                 missing.append(ref)
             elif band is None:
                 unread += 1
             else:
-                facts.setdefault(f"{qid}:{label}", []).append({"year": int(paper[-4:]), "band": band, "list": listed})
+                facts.setdefault(f"{qid}:{label}", []).append({"year": int(paper[-4:]), "band": band, "list": listed,
+                                                               **({"broad": True} if broad else {})})
     save_json(OUT, dict(sorted(facts.items())))
     print(f"{len(facts)} parts with a band -> {OUT}; {unread} comments read no band; not in the bank: {missing}")
 

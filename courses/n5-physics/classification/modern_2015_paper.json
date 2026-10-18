@@ -880,7 +880,10 @@
     ],
     "given": "The size of the resultant force acting on the ship is 10 × 10³ N.",
     "routine": true,
-    "challenging": false
+    "challenging": true,
+    "fixed": [
+     "challenging"
+    ]
    },
    {
     "label": "b",

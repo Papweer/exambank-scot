@@ -1359,7 +1359,10 @@
     "depends_on": [],
     "given": "",
     "routine": false,
-    "challenging": true
+    "challenging": true,
+    "fixed": [
+     "challenging"
+    ]
    }
   ],
   "on_course": "yes",

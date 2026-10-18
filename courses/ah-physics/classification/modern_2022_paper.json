@@ -668,7 +668,10 @@
     ],
     "given": "The maximum acceleration of the mass is 1.2 m s⁻².",
     "routine": true,
-    "challenging": true
+    "challenging": true,
+    "fixed": [
+     "challenging"
+    ]
    }
   ],
   "on_course": "yes",

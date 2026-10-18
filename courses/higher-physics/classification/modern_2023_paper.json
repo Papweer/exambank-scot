@@ -1449,7 +1449,10 @@
     ],
     "given": "The capacitance of the capacitor is 24 × 10⁻³ F.",
     "routine": true,
-    "challenging": false
+    "challenging": true,
+    "fixed": [
+     "challenging"
+    ]
    }
   ],
   "on_course": "yes",

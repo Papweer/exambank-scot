@@ -40,8 +40,9 @@ parts that match, Practice shows only those. A question carries them only when i
   reads it.
 - `courses/<course>/reports/`: the course reports (Qualifications Scotland's examiners' reports), read by hand for the
   guide. `tools/reports.py` reads those that name each part (course.json `reports_by_part`) into
-  `course_reports.json`, part by part, the facts only; `reports/intended.json` holds what the reports say parts were
-  intended to be (demanding, a grade A mark), a check on the answers.
+  `course_reports.json`, part by part, the facts only; the older prose reports' lists of questions done well and found
+  demanding are read by hand into `reports/prose.json` (`{"<id>:<label>": challenging or not}`); `reports/intended.json`
+  holds what the reports say parts were intended to be (demanding, a grade A mark), a check on the answers.
 
 The model is given all of it (`tools/classify.py`, `system()`), so changing a definition changes the next run; each
 run records a hash of what it was given.
@@ -91,7 +92,11 @@ The review page's **Labels** side (`tools/devsite/review.html`, `docs/converter.
 labels beside its original, with the model's reasons and doubts and the course reports' results; its Labels filter
 finds the parts the model was unsure of, those labelled unlike the reports, and questions not labelled yet. A wrong
 label is marked Wrong with a note (`report` lists them) and fixed in the question's classification file, the field
-named in the question's or part's `fixed` so no rerun undoes it. The routine and challenging labels given part by part
+named in the question's or part's `fixed` so no rerun undoes it. After `merge`, `classify.py challenging` lists every
+challenging label the reports contradict about that very part (`course_reports.json` and `reports/prose.json`): those
+the reports settle (`--apply` sets them) and the doubtful ones (a heading over several parts, years split, the two kinds
+of report disagreeing), decided by hand with `--set KEY=yes|no` or `--keep KEY`; every decision goes in the part's
+`fixed`, so a course's list ends empty but for the parts named as labelled by hand. The routine and challenging labels given part by part
 while Higher Physics was classified stay in `review.json` ("routine", "challenging"), and `merge` still puts them over
 the answers.
 
@@ -126,6 +131,9 @@ parts, two batches after a cache warm-up), $5.62.
 - Non-routine marks: current Higher 9-18% a paper (about 12%, which the user accepted), CfE Higher 12-19%, old Higher
   5-10%, Revised Higher 22-29%. Challenging parts: 21-40% a current or CfE paper.
 - Open: the 43 split sub-parts' marks (`docs/known_issues.md`).
+- `classify.py challenging` (2026-10-18, with the report reader's later fixes): 3 more parts set from what the reports
+  say of them, 4 kept by hand against them (a heading over several parts; "of those who …, most"; "fewer drew …");
+  now 501 of 505 against both kinds of report, open-ended questions aside.
 
 ## National 5 Physics: where it stands
 
@@ -139,6 +147,9 @@ parts, two batches after a cache warm-up), $5.62.
   Q1(b)(i), when the reader took a later "only some"). Now 340 of 356, and 225 of 228 against the prose lists. 2020 and
   2026 have no report: their labels are the run's (33% and 35% challenging, against 38-53% in the reported years), so
   likely too few.
+- `classify.py challenging` (2026-10-18): 3 more parts set, 6 kept by hand against the reports ("many calculated the
+  speed rather than the velocity", a bearing some could not give, a multiple-choice option some added); now 559 of 565
+  against both kinds of report, open-ended questions aside.
 
 ## Advanced Higher Physics: where it stands
 
@@ -155,3 +166,5 @@ parts, two batches after a cache warm-up), $5.62.
   and 27% challenging, against 37-57% in the reported years), so likely too few; the old and Revised AH (17-32%) have
   none either (the Internet Archive was down when they were looked for: an old AH 2007 report, as Higher has, may be
   there).
+- `classify.py challenging`: 383 of 384 against both kinds of report, open-ended questions aside; 2022 Q10(c)(iii)
+  kept by hand.
