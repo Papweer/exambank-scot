@@ -490,8 +490,9 @@ Judged by what each step opens up (a recommendation; the next subject is the mai
    - subject families: their kinds, command words, the site's names and booklets, passed to the site; relationships
      optional (11);
    - done: the course picker (12) and Higher Physics' exam facts for 2027 (10).
-2. **The sciences and mathematics**, next (the maintainer, 2026-10-18), the least that is new: N5 Physics nearly as
-   it is, AH Physics; Chemistry (mhchem and its keys, the data booklet by edition, structures as drawings); Biology
+2. **The sciences and mathematics**, next (the maintainer, 2026-10-18), the least that is new: N5 Physics (done
+   2026-10-18: 2014-2026 converted, classified and on the site; open: its 2021 resource paper, 2024 Q14-15's figure
+   boxes, 2017 Q6(c)'s dot over the H, the 2026 course report when it is published), AH Physics; Chemistry (mhchem and its keys, the data booklet by edition, structures as drawings); Biology
    and Human Biology (either/or parts, the first choices); Mathematics and Applications of Mathematics (two papers
    without multiple choice, bullet schemes in their own columns, answer booklets, AH notation); AH Statistics (its
    tables); Environmental Science.

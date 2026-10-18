@@ -151,7 +151,8 @@ A new subject family adds `shared/classification/kinds/<family>.md` (its kinds o
 
 ## 7. Review, export and the site
 
-- Look through the review page (`tools/serve.py`, then `/tools/devsite/review.html?course=<course>`): every
+- Look through the review page (`COURSE=<course> .venv/bin/python tools/serve.py`: it renders that course's
+  originals; then `/tools/devsite/review.html?course=<course>`): every
   question's paper side, marking scheme and labels; fix what is wrong by rules, and labels in the classification files.
 - `COURSE=<course> .venv/bin/python tools/export_site.py` writes `site/data/<course>/` and lists the course in
   `site/data/courses.json`; `site/build.py` builds it into the site, where the course picker loads it.

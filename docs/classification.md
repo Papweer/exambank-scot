@@ -121,3 +121,15 @@ parts, two batches after a cache warm-up), $5.62.
 - Non-routine marks: current Higher 9-18% a paper (about 12%, which the user accepted), CfE Higher 12-19%, old Higher
   5-10%, Revised Higher 22-29%. Challenging parts: 21-40% a current or CfE paper.
 - Open: the 43 split sub-parts' marks (`docs/known_issues.md`).
+
+## National 5 Physics: where it stands
+
+- Classified 2026-10-18 (429 questions, 858 parts): a test on 2024 and 2016, the challenging guidance refined, then
+  the other ten papers ($3.82 in all). Merged; `tools/check.py`: 0 problems.
+- Non-routine marks 6-15% a paper; the reports' four statements of intent all agree; one question partly off the
+  course (2015 Q10).
+- Challenging: the run agreed with the part-by-part reports on 263 of 350 parts (75%: it calls too few parts
+  challenging); 116 parts were set by hand from what the reports say about that very part (each in its "fixed"),
+  69 from the part-by-part reports (2019, 2022-2025) and 47 from the prose reports' lists (2014-2018). Now 330 of
+  350, and 225 of 228 against the prose lists. 2020 and 2026 have no report: their labels are the run's (33% and
+  35% challenging, against 38-53% in the reported years), so likely too few.
