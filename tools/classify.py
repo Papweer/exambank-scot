@@ -42,8 +42,9 @@ when the comment's heading covered more than the part, its years split evenly, o
 (decided by hand: --set KEY=yes|no, or --keep KEY, which records the label as it stands in "fixed"). Labels already
 in "fixed", the maintainer's in review.json and the open-ended questions' (challenging always) are left as they are.
 """
-import argparse, glob, hashlib, json, os, re, sys, time, urllib.error, urllib.request
+import argparse, glob, hashlib, json, os, re, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import batches
 from common import COURSE, COURSE_DIR, CLASSIFICATION_DIR, CONFIG, ROOT, SITE_DIR, series, question_id, load_json, save_json
 import taxonomy
 
@@ -52,7 +53,6 @@ EFFORT = "high"                                        # (medium hardly reasoned
 STORE = os.path.join(CLASSIFICATION_DIR, "runs.json")
 SHARED = os.path.join(ROOT, "shared", "classification")
 DATA = os.path.join(SITE_DIR, "data", COURSE)
-API = "https://api.anthropic.com/v1/messages"
 
 # What the course reports say a part was meant to be: {"<id>:<label>": routine or not} (reports/intended.json)
 STATED = {k: v["routine"] for k, v in load_json(os.path.join(COURSE_DIR, "reports", "intended.json"), {}).items()
@@ -289,33 +289,6 @@ def question_text(e, q):
 
 # ---------- the run ----------
 
-def _key():
-    with open(os.path.join(ROOT, ".env")) as fh:
-        for line in fh:
-            if line.startswith("ANTHROPIC_API_KEY="):
-                return line.split("=", 1)[1].strip().strip('"').strip("'")
-    raise RuntimeError("no ANTHROPIC_API_KEY in .env")
-
-
-def _http(url, body=None, raw=False):
-    req = urllib.request.Request(url, data=None if body is None else json.dumps(body).encode(),
-                                 method="GET" if body is None else "POST",
-                                 headers={"x-api-key": _key(), "anthropic-version": "2023-06-01", "content-type": "application/json"})
-    for attempt in range(5):
-        try:
-            with urllib.request.urlopen(req, timeout=300) as r:
-                data = r.read()
-            return data if raw else json.loads(data)
-        except urllib.error.HTTPError as ex:
-            if ex.code in (429, 500, 502, 503, 529) and attempt < 4:
-                time.sleep(10 * (attempt + 1)); continue
-            raise RuntimeError(f"API error {ex.code}: {ex.read()[:400]!r}")
-        except (urllib.error.URLError, ConnectionError, TimeoutError):
-            if attempt < 4:
-                time.sleep(10 * (attempt + 1)); continue
-            raise
-
-
 def request(qid, text, effort=EFFORT):
     return {"custom_id": qid, "params": {
         "model": MODEL, "max_tokens": 32000, "output_config": {"effort": effort, "format": {"type": "json_schema", "schema": schema()}},
@@ -355,39 +328,30 @@ def run(args):
         return
     # One request first, at the standard price, writes the instructions to the cache: a batch's requests run side by
     # side, and without it most of them wrote the instructions again (2026-10-17: $4.40 of a $5.37 test).
-    warm = _http(API, {**reqs[0]["params"], "max_tokens": 2000})
+    warm = batches.http(batches.API, {**reqs[0]["params"], "max_tokens": 2000})
     print(f"cache warmed: {warm['usage']}")
-    batch = _http(API + "/batches", {"requests": reqs})
+    batch = batches.submit(reqs)
     st = store()
-    st["runs"].append({"batch": batch["id"], "when": time.strftime("%Y-%m-%d %H:%M"), "model": MODEL, "effort": args.effort,
+    st["runs"].append({"batch": batch, "when": time.strftime("%Y-%m-%d %H:%M"), "model": MODEL, "effort": args.effort,
                        "prompt": hashlib.sha1(system().encode()).hexdigest()[:10], "questions": [e["id"] for e in todo]})
     save_json(STORE, st)
-    print(f"batch {batch['id']} submitted")
-    collect(batch["id"], args.wait)
+    print(f"batch {batch} submitted")
+    collect(batch, args.wait)
 
 
 def collect(batch_id, wait=3600):
-    t0 = time.time()
-    while True:
-        b = _http(f"{API}/batches/{batch_id}")
-        if b["processing_status"] == "ended":
-            break
-        if time.time() - t0 > wait:
-            sys.exit(f"still {b['processing_status']} ({b['request_counts']}): python tools/classify.py collect {batch_id}")
-        time.sleep(30)
+    b = batches.wait(batch_id, wait)
+    if b is None:
+        sys.exit(f"still running: python tools/classify.py collect {batch_id}")
     index = {e["id"]: e for e in json.load(open(os.path.join(DATA, "index.json")))}
     usage, problems, got, again = {}, [], {}, []
-    for line in _http(b["results_url"], raw=True).decode().splitlines():
-        r = json.loads(line)
-        qid, res = r["custom_id"], r["result"]
-        if res["type"] != "succeeded":
-            problems.append(f"{qid}: {res['type']} {json.dumps(res.get('error', ''))[:200]}")
+    for qid, reply in batches.results(b).items():
+        if reply is None:
+            problems.append(f"{qid}: no answer")
             continue
-        msg = res["message"]
-        for k, v in msg.get("usage", {}).items():
-            if isinstance(v, int):
-                usage[k] = usage.get(k, 0) + v
-        text = "".join(c.get("text", "") for c in msg["content"] if c["type"] == "text")
+        text, used = reply
+        for k, v in used.items():
+            usage[k] = usage.get(k, 0) + v
         try:
             answer = json.loads(text)
             answers = {a["label"]: a for a in answer["parts"]}

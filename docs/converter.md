@@ -438,8 +438,9 @@ Times, 0.25 em, as often as in Trebuchet, 0.34-0.37).
 
 ## Maths fallback (`maths_model.py`; paid: only with the maintainer's go-ahead)
 
-Formulas failing the maths check go, one image each, to a model (image -> LaTeX); an answer is kept only if it passes
-the same check. Answers are stored in `courses/<course>/maths_model.json` (kept: paid for) and reused; what neither
+Formulas failing the maths check go, one image each, to a model (image -> LaTeX), all of them in one batch (the
+Message Batches API, `tools/batches.py`: half the price; a second batch for the answers that failed, with the reason);
+an answer is kept only if it passes the same check. Answers are stored in `courses/<course>/maths_model.json` (kept: paid for) and reused; what neither
 the rules nor the model read is written by hand in `courses/<course>/maths_hand.json` (LaTeX, or "not a formula"),
 which wins. Stored answers are keyed by the formula's page and box and go with the formula whose box overlaps theirs
 by half or more. Higher Physics: 17 formulas sent, 13 answers kept, 2 read by hand, 5 clusters not formulas; all

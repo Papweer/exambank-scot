@@ -22,7 +22,7 @@ seconds each took in review/<id>.times.json, "_peak" the most it has taken, whic
 Commands, run alone:
   names         build the course's glyph-name table (cached; --force rebuilds it)
   compare       draw the pieces in Chromium and compare them word by word with the original
-  maths-model   formulas failing the maths check, sent to the model (costs tokens: only with the user's go-ahead)
+  maths-model   formulas failing the maths check, sent to the model as a batch (paid)
 """
 import argparse, json, os, signal, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))

@@ -16,12 +16,16 @@ model from their image. Run only with the user's go-ahead (each run costs tokens
 Each formula is sent as a picture of its place on the page with its text layer and the rules' reading (and why that
 failed); the answer is kept only if MathJax compiles it, it holds the text layer's characters (more only where the
 formula has characters drawn as outlines) and its ink has as many separate marks as the original's (within one).
-A second try gets the reason the first failed. Model: CONVERT_MODEL, default claude-opus-5-5.
+A second try gets the reason the first failed. Each try goes as one batch (tools/batches.py: half the price, every paid
+request's way) and the stage waits for it (a day at most); a run stopped while waiting leaves the batch's id in
+cache/maths_model_batch.json, and the next run collects it rather than paying for it again. Model: CONVERT_MODEL,
+default claude-opus-5-5.
 """
-import base64, json, os, ssl, time, urllib.error, urllib.request
+import base64, hashlib, json, os, sys
 from collections import Counter
 import pymupdf
-from common import COURSE_DIR, CONFIG, ROOT, pdf_path
+import batches
+from common import COURSE_DIR, CONFIG, pdf_path
 
 MODEL = os.environ.get("CONVERT_MODEL", "claude-opus-5-5")
 STORE = os.path.join(COURSE_DIR, "maths_model.json")
@@ -130,33 +134,31 @@ def _store():
     return _cache
 
 
-def _api_key():
-    with open(os.path.join(ROOT, ".env")) as fh:
-        for line in fh:
-            if line.startswith("ANTHROPIC_API_KEY="):
-                return line.split("=", 1)[1].strip().strip('"').strip("'")
-    raise RuntimeError("no ANTHROPIC_API_KEY in .env")
+PENDING = os.path.join(COURSE_DIR, "cache", "maths_model_batch.json")   # a batch sent, not yet collected
+WAIT = 24 * 3600     # s: a batch ends within a day
 
 
-def _call(content):
-    body = {"model": MODEL, "max_tokens": 1024, "system": SYSTEM, "messages": [{"role": "user", "content": content}]}
-    req = urllib.request.Request("https://api.anthropic.com/v1/messages", data=json.dumps(body).encode(), method="POST",
-                                 headers={"x-api-key": _api_key(), "anthropic-version": "2023-06-01",
-                                          "content-type": "application/json"})
-    for attempt in range(4):
-        try:
-            with urllib.request.urlopen(req, timeout=300) as r:
-                data = json.loads(r.read())
-            text = "".join(c.get("text", "") for c in data["content"] if c["type"] == "text").strip()
-            return text.strip("$ \n"), data.get("usage", {})
-        except urllib.error.HTTPError as ex:
-            if ex.code in (429, 500, 502, 503, 529) and attempt < 3:
-                time.sleep(5 * (attempt + 1)); continue
-            raise RuntimeError(f"API error {ex.code}: {ex.read()[:300]!r}")
-        except (urllib.error.URLError, ssl.SSLError, ConnectionError, TimeoutError):
-            if attempt < 3:
-                time.sleep(5 * (attempt + 1)); continue
-            raise
+def _answers(asks, wait=WAIT):
+    """{custom_id: (text, usage) or None} for these requests ({custom_id: content}), sent as one batch; a batch sent
+    before and not collected is collected first, and its answers are not asked again"""
+    got = {}
+    if os.path.exists(PENDING):
+        batch = json.load(open(PENDING))["batch"]
+        b = batches.wait(batch, wait) or sys.exit(f"batch {batch} still running: run the stage again later")
+        got = {k: v for k, v in batches.results(b).items() if k in asks}
+        os.remove(PENDING)
+    todo = {cid: content for cid, content in asks.items() if cid not in got}
+    if todo:
+        batch = batches.submit([{"custom_id": cid, "params": {"model": MODEL, "max_tokens": 1024, "system": SYSTEM,
+                                                               "messages": [{"role": "user", "content": content}]}}
+                                for cid, content in todo.items()])
+        with open(PENDING, "w") as fh:
+            json.dump({"batch": batch}, fh)
+        print(f"batch {batch}: {len(todo)} formulas", flush=True)
+        b = batches.wait(batch, wait) or sys.exit(f"batch {batch} still running: run the stage again to collect it")
+        got.update(batches.results(b))
+        os.remove(PENDING)
+    return got
 
 
 def _image(src, page, box, pad=4.0):
@@ -228,39 +230,45 @@ def failing(ids):
 
 
 def run(ids):
-    store = _store()
-    todo = failing(ids)
-    spent = Counter()
+    store, todo, spent = _store(), failing(ids), Counter()
+    asked = {}                                            # key -> (formula, picture, note, its ink's marks)
     for f in todo:
         pix = _image(f["src"], f["page"], f["box"])
-        original_marks = _marks_of_pix(_image(f["src"], f["page"], f["box"], pad=0.5))
         img = {"type": "image", "source": {"type": "base64", "media_type": "image/png",
                                            "data": base64.b64encode(pix.tobytes("png")).decode()}}
         note = (f"The PDF's text layer has these characters, left to right: {f['text']}\n"
                 f"Our rules read it as: {f['tex']}\nThat failed the check: {f['why']}")
-        answer, why, ok, said = None, None, False, None
-        for attempt in range(TRIES):
-            content = [img, {"type": "text", "text": note + (f"\nYour last answer, {answer}, failed: {why}" if answer else "")}]
-            answer, usage = _call(content)
-            for k, v in usage.items():
-                if isinstance(v, int):
-                    spent[k] += v
-            if answer.upper().startswith("NOT A FORMULA"):
-                said = answer.split(":", 1)[-1].strip()           # what it is instead: its glyphs stay text
-                break
-            ok, why = verify(answer, f, original_marks)
-            if ok:
-                break
-        used = {k: v for k, v in usage.items() if isinstance(v, int)}
-        if said is not None:
-            store[f["key"]] = {"tex": "", "not_formula": said, "model": MODEL, "ok": False, "qid": f["qid"],
-                               "rules": f["tex"], "usage": used}
-        else:
-            store[f["key"]] = {"tex": answer, "model": MODEL, "ok": ok, "why": why, "qid": f["qid"], "rules": f["tex"],
-                               "usage": used}
+        asked[f["key"]] = (f, img, note, _marks_of_pix(_image(f["src"], f["page"], f["box"], pad=0.5)))
+    last, left = {}, list(asked)
+    for attempt in range(TRIES):
+        if not left:
+            break
+        cid = lambda k: hashlib.sha1(f"{k}|{attempt}".encode()).hexdigest()[:24]
+        got = _answers({cid(k): [asked[k][1], {"type": "text", "text": asked[k][2] + (
+            f"\nYour last answer, {last[k][0]}, failed: {last[k][1]}" if k in last else "")}] for k in left})
+        again = []
+        for k in left:
+            f, reply = asked[k][0], got.get(cid(k))
+            if reply is None:                             # (no answer: the formula stays failing, asked next run)
+                continue
+            answer, usage = reply[0].strip().strip("$ \n"), reply[1]
+            spent.update(usage)
+            if answer.upper().startswith("NOT A FORMULA"):     # (what it is instead: its glyphs stay text)
+                store[k] = {"tex": "", "not_formula": answer.split(":", 1)[-1].strip(), "model": MODEL, "ok": False,
+                            "qid": f["qid"], "rules": f["tex"], "usage": usage}
+            else:
+                ok, why = verify(answer, f, asked[k][3])
+                store[k] = {"tex": answer, "model": MODEL, "ok": ok, "why": why, "qid": f["qid"], "rules": f["tex"],
+                            "usage": usage}
+                if not ok:
+                    last[k] = (answer, why)
+                    again.append(k)
         _save(store)
-        print(f"{'not' if said is not None else 'ok ' if ok else 'BAD'} {f['qid']:28} {answer[:70]}"
-              + ("" if ok or said is not None else f"   ({why})"))
-    settled = [f for f in todo if store[f["key"]]["ok"] or store[f["key"]].get("not_formula")]
+        left = again
+    for f in todo:
+        a = store.get(f["key"], {})
+        print(f"{'not' if a.get('not_formula') else 'ok ' if a.get('ok') else 'BAD'} {f['qid']:28} {a.get('tex', '')[:70]}"
+              + ("" if a.get("ok") or a.get("not_formula") else f"   ({a.get('why', 'no answer')})"))
+    settled = [f for f in todo if store.get(f["key"], {}).get("ok") or store.get(f["key"], {}).get("not_formula")]
     print(f"\n{len(settled)}/{len(todo)} formulas answered (not formulas included); tokens: {dict(spent)}")
     return len(todo) - len(settled)

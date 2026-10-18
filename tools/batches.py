@@ -1,0 +1,70 @@
+"""The Message Batches API: every paid model request goes through it, at half the price, however long a batch takes
+(the maintainer, 2026-10-18); the classification (tools/classify.py) and the maths fallback (converter/maths_model.py)
+use it. The key is ANTHROPIC_API_KEY in .env, never printed.
+
+  http(url, body=None, raw=False)   one API request (GET, or POST with a JSON body), retried while the API is busy
+  submit(requests) -> batch id       a batch of [{"custom_id", "params": a Messages request}]
+  wait(batch_id, seconds) -> batch   the batch once it has ended, or None when it has not within the time
+  results(batch) -> {custom_id: (text, usage) or None}   each request's reply (None: it failed, its error printed)
+"""
+import json, os, time, urllib.error, urllib.request
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+API = "https://api.anthropic.com/v1/messages"
+
+
+def key():
+    with open(os.path.join(ROOT, ".env")) as fh:
+        for line in fh:
+            if line.startswith("ANTHROPIC_API_KEY="):
+                return line.split("=", 1)[1].strip().strip('"').strip("'")
+    raise RuntimeError("no ANTHROPIC_API_KEY in .env")
+
+
+def http(url, body=None, raw=False):
+    req = urllib.request.Request(url, data=None if body is None else json.dumps(body).encode(),
+                                 method="GET" if body is None else "POST",
+                                 headers={"x-api-key": key(), "anthropic-version": "2023-06-01", "content-type": "application/json"})
+    for attempt in range(5):
+        try:
+            with urllib.request.urlopen(req, timeout=300) as r:
+                data = r.read()
+            return data if raw else json.loads(data)
+        except urllib.error.HTTPError as ex:
+            if ex.code in (429, 500, 502, 503, 529) and attempt < 4:
+                time.sleep(10 * (attempt + 1)); continue
+            raise RuntimeError(f"API error {ex.code}: {ex.read()[:400]!r}")
+        except (urllib.error.URLError, ConnectionError, TimeoutError):
+            if attempt < 4:
+                time.sleep(10 * (attempt + 1)); continue
+            raise
+
+
+def submit(requests):
+    return http(API + "/batches", {"requests": requests})["id"]
+
+
+def wait(batch_id, seconds):
+    t0 = time.time()
+    while True:
+        b = http(f"{API}/batches/{batch_id}")
+        if b["processing_status"] == "ended":
+            return b
+        if time.time() - t0 > seconds:
+            return None
+        time.sleep(30)
+
+
+def results(batch):
+    out = {}
+    for line in http(batch["results_url"], raw=True).decode().splitlines():
+        r = json.loads(line)
+        res = r["result"]
+        if res["type"] != "succeeded":
+            print(f"  {r['custom_id']}: {res['type']} {json.dumps(res.get('error', ''))[:200]}")
+            out[r["custom_id"]] = None
+            continue
+        msg = res["message"]
+        out[r["custom_id"]] = ("".join(c.get("text", "") for c in msg["content"] if c["type"] == "text"),
+                               {k: v for k, v in msg.get("usage", {}).items() if isinstance(v, int)})
+    return out
