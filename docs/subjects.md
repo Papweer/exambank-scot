@@ -333,15 +333,23 @@ subject" name the needs by their words in italics.
 
 ### 13. Permission — *rights*
 
-- Qualifications Scotland's copyright guidance (sqa.org.uk/sqa/116107.html): reproducing its content digitally needs a
-  licence, free while the revenue from it is under £1,000 a year (a self-certification form to
-  permissions@qualifications.gov.scot), and every reproduction carries "This content is an original creation of
-  Qualifications Scotland. Qualifications Scotland does not promote or endorse the use of any content associated with
-  its reproduction. Copyright © Qualifications Scotland." The site's notice says "Questions from past papers ©
-  Qualifications Scotland. Not an official Qualifications Scotland paper."
+- Qualifications Scotland's copyright guidance (sqa.org.uk/sqa/116107.html, read 2026-10-18). No licence is needed for
+  non-commercial research and private study; for teaching in educational establishments (using the content to
+  instruct, displaying it to the establishment's teachers and learners, copies for the establishment); or for limited
+  commercial use under £1,000 gross revenue a year. Reproducing content "digitally (for example, on online
+  platforms)" needs a licence, its fee by annual gross revenue: none under £1,000. Whoever thinks their use is
+  excepted completes the self-certification form (to permissions@qualifications.gov.scot), and every reproduction
+  carries "This content is an original creation of Qualifications Scotland. Qualifications Scotland does not promote
+  or endorse the use of any content associated with its reproduction. Copyright © Qualifications Scotland." The
+  site's notice says "Questions from past papers © Qualifications Scotland. Not an official Qualifications Scotland
+  paper."
+- A public website is digital reproduction, not teaching in an establishment (that is a school using the papers with
+  its own teachers and learners): the site's way in is the self-certification, free while it earns under £1,000 a
+  year, with the required wording wherever its questions appear. The guidance also forbids content being "adapted"
+  without consent: the editor's changed copies and the builder's rearranged papers are worth naming on the form.
 - Third parties' material (sources, maps, photographs, artworks, posters) is not Qualifications Scotland's to
   license: past papers allow it only "on a non-commercial basis for the purposes of instruction in an educational
-  establishment", so a public site needs the owners' permission or leaves it out. The published papers already leave
+  establishment", and a public website is not one, so the site needs the owners' permission or leaves it out. The published papers already leave
   some out: Media's posters (2024–26), Photography (2025), Art and Design (Higher 2023). Geography's OS maps say "For
   educational use only": reproducing them needs Ordnance Survey's permission. Higher Physics has third parties'
   photographs too (`docs/site.md`, "Hosting").
@@ -485,9 +493,10 @@ Each new page or panel (sources beside a question, choosing one's options) goes 
 ## Decisions to make
 
 1. **The next subject.** The sciences and mathematics need least; the social subjects come next.
-2. **Permission.** Whether to send Qualifications Scotland's self-certification for the free licence (and print its
-   wording), and what to do with third parties' material (sources, maps, photographs, artworks): ask the owners, leave
-   it out, or keep the site off the public web. It decides Geography, Art and Design, Photography and Media most.
+2. **Permission.** When to send Qualifications Scotland's self-certification (free under £1,000 a year; needed
+   before the site is public, 13) and print its wording, and what to do with third parties' material (sources, maps,
+   photographs, artworks): ask the owners, leave it out, or keep the site off the public web. It decides Geography,
+   Art and Design, Photography and Media most.
 3. **Older papers**: whether new subjects take the pre-2014 papers (Standard Grade, Intermediate, old Higher: other
    courses in other formats, mostly scans before 2007), as Higher Physics took the old and Revised Higher.
 4. **Answers on screen**: extended answers typed on the site (kept in the browser), or on paper only.
@@ -495,5 +504,5 @@ Each new page or panel (sources beside a question, choosing one's options) goes 
    way maths is LaTeX drawn by MathJax).
 6. **Courses with nothing on the site** (left out, or no exam): listed in the course picker as such, or not listed.
 7. **The rule's judgement calls** ("What the site leaves out"): short sources with their question, scenarios,
-   Geography's map and the pictures are kept; Higher and AH History (under half of the exam left) are kept. Say if
-   any should change.
+   Geography's map and the pictures are kept. Higher and AH History, Higher Philosophy and AH Classical Studies (under
+   half of the exam left) stay while N5 History does (the maintainer, 2026-10-18).
