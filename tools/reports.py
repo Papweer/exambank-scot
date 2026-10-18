@@ -29,7 +29,8 @@ BANDS = [("most", r"\b(vast majority|almost all|nearly all|most)\b"),
          ("a few", r"\b(a few|few|very few|only a few|a minority|a small number)\b")]
 TURNED = {"most": "a few", "many": "some", "some": "many", "a few": "most"}
 COULD_NOT = re.compile(r"did not|could not|couldn.t|cannot|were unable|unable to|not able|gave answers indicating|"
-                       r"failed to|struggled|found it difficult", re.I)
+                       r"failed to|struggled|found it difficult|(?:were|seemed|appeared) not\b", re.I)
+                                            # ("Many candidates were not aware of …", "… seemed not to realise …")
 WELL = re.compile(r"did (particularly |very )?well|performed well|coped well|answered well|done well|were successful|"
                   r"responded well", re.I)
 HARD = re.compile(r"had difficulty|found (it|this|these) (difficult|challenging|demanding)|struggled|poorly", re.I)
@@ -37,7 +38,9 @@ HARD = re.compile(r"had difficulty|found (it|this|these) (difficult|challenging|
 
 def read_band(comment):
     """(band or None, how): how = "word", "turned", "well", "hard" or None"""
-    first = re.split(r"(?<=\.)\s", comment)[0]
+    said = re.split(r"(?<=\.)\s", comment)
+    first = said[1] if re.match(r"This question (required|asked)", said[0]) and len(said) > 1 else said[0]
+                                                       # (N5 2025: what the question asked, then how candidates did)
     if re.match(r"(although|while|despite)\b", first, re.I) and "," in first:   # ("Although most could …, many did
         first = first.split(",", 1)[1]                                         # not …": the main clause says it)
     if re.match(r"\s*candidates\b", first, re.I):          # ("Candidates had difficulty …, despite many …")
