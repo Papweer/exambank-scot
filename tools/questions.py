@@ -130,7 +130,7 @@ def cut_turn(pg, x0, x1, y0, y1):
 
 def ends_paper(pages, p):
     prev, this = page_text(pages[p - 1]), page_text(pages[p])
-    return ("[END" in prev or "END OF" in prev or "Total marks" in this or "BLANK PAGE" in this
+    return ("[END" in prev or "END OF" in prev or re.search(r"Total marks\s*[—–-]", this) or "BLANK PAGE" in this
             or "ADDITIONAL SPACE" in this.upper() or "Acknowledgement" in this or len(pages[p]["words"]) < 8)
 
 

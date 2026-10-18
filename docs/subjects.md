@@ -21,8 +21,8 @@ stands. Adding a course step by step: `docs/adding_a_course.md`.
   several, either/or, topic options); extended answers marked point by point; colour pictures; notation the site
   cannot set (chemical structures, code, financial statements).
 - What comes first, whatever the next subject (below, "Order of work"): a course's papers and sections as data, the
-  question finder keeping what lies outside questions, the classification files' facts written by a tool, a subject
-  family's own kinds, command words and booklets, and the licence to publish.
+  question finder keeping what lies outside questions, the classification files' facts written by a tool (done), a
+  subject family's own kinds, command words and booklets, and the licence to publish.
 
 ## What the site leaves out
 
@@ -486,7 +486,7 @@ Judged by what each step opens up (a recommendation; the next subject is the mai
 1. **Groundwork, whatever comes next**:
    - the papers and sections in `course.json`, read by every tool and page in place of `parts` and `mcq` (1);
    - the question finder keeping what lies outside questions: sources, section headings, choice instructions (2, 3);
-   - the classification files' facts written by a tool (`docs/adding_a_course.md`, step 4);
+   - done: the classification files' facts written by a tool (`tools/facts.py`, `docs/adding_a_course.md`, step 4);
    - subject families: their kinds, command words, the site's names and booklets, passed to the site; relationships
      optional (11);
    - done: the course picker (12) and Higher Physics' exam facts for 2027 (10).

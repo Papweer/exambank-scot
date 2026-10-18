@@ -1,0 +1,24 @@
+{
+ "id": "n5-physics",
+ "name": "National 5 Physics",
+ "level": "National 5",
+ "subject": "Physics",
+ "family": "sciences",
+ "series": [
+  {"id": "current", "folder": "modern", "from": 2018, "parts": 2, "mcq": 25, "label": "N5 {year} Section {part} Q{q}",
+   "name": "N5 (2018 on)", "short": "N5 2018–", "part_name": "Section"},
+  {"id": "first", "folder": "modern", "to": 2017, "parts": 2, "mcq": 20, "label": "N5 {year} Section {part} Q{q}",
+   "name": "N5 (2014–17)", "short": "N5 2014–17", "part_name": "Section"}
+ ],
+ "share_codes": ["modern"],
+ "options": "ABCDE",
+ "units_short": {"SKILLS": "Skills", "OFF": "Off-spec"},
+ "sheets": [
+  {"id": "datasheet", "title": "Data sheet", "pages": [2]},
+  {"id": "relationships", "title": "Relationships sheet", "file": "relationships_sheet.pdf"}
+ ],
+ "exam": {"mcq": {"marks": 20, "minutes": 22}, "written": {"marks": 90, "minutes": 98}},
+ "sample": {"q": "The energy unit measured by the electricity meter in your home is the",
+            "options": ["ampere", "kilowatt-hour", "watt", "coulomb", "volt."], "answer": "B", "changed": "D"},
+ "reports_by_part": ["modern_2022", "modern_2023", "modern_2024", "modern_2025"]
+}

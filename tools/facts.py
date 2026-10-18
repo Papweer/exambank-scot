@@ -1,0 +1,187 @@
+"""Each paper's classification facts for a course without them: every question's part, number, type and marks, and its
+marked parts with their marks (docs/classification.md, "Storage"), read from the papers so that a new course's
+classification files start from a tool (the converter takes its marks from them; tools/classify.py adds the labels).
+
+  COURSE=<course> .venv/bin/python tools/facts.py           # writes classification/<paper>.json for papers without one
+  COURSE=<course> .venv/bin/python tools/facts.py --check   # compares with the course's files and writes nothing
+
+A part's marks are read twice: in the question paper, the numbers in its MARKS column within the part's regions (and
+those of its parts the scheme marks with it); in the marking instructions, the numbers under the "Max mark" heading
+within the part's rows. Where the two disagree, or either is missing, the part is listed and its paper not written
+until its marks are set by hand in facts_overrides.json ({"<paper>": {"<part>_<q>": {"<label>": marks}}}). A
+multiple-choice question is one part, "q", of one mark. A written question's marked parts are those with a row of
+their own in the scheme (the parts index), in the paper's order; one with none is one part, "q". Only papers in the
+SQA's current layout (a two-part series: the MARKS column, schemes with a "Max mark" heading) are read.
+"""
+import argparse, os, re, sys
+from collections import Counter, defaultdict
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from common import (CLASSIFICATION_DIR, COURSE_DIR, is_mcq, is_modern, list_papers, load_index, load_json,
+                    load_ms_index, load_parts_index, load_words, ms_of, save_json)
+
+DIGITS = re.compile(r"^\d{1,2}$")
+OVERRIDES = os.path.join(COURSE_DIR, "facts_overrides.json")
+
+
+def _mid(w):
+    return (w[1] + w[3]) / 2
+
+
+def _alone(w, words):
+    """a number standing apart on its row: no word ends within one and a half of its heights before it"""
+    h = w[3] - w[1]
+    return not any(o is not w and abs(_mid(o) - _mid(w)) < h / 2 and w[0] - 1.5 * h < o[2] <= w[0] + 0.5 for o in words)
+
+
+def marks_edges(paper):
+    """the MARKS column's right edge on even and odd pages: the 2 pt band most lone numbers in a page's right quarter
+    end in"""
+    ends = defaultdict(list)
+    for pno, pg in enumerate(load_words(paper)):
+        for w in pg["words"]:
+            if DIGITS.match(w[4]) and w[0] > pg["w"] * 0.75 and _alone(w, pg["words"]):
+                ends[pno % 2].append(round(w[2]))
+    return {p: Counter(e for x in xs for e in (x - 1, x, x + 1)).most_common(1)[0][0] for p, xs in ends.items() if xs}
+
+
+def paper_numbers(paper, regions, edges):
+    """the MARKS column's numbers within the regions (a region repeating an earlier one word for word, a page the PDF
+    has twice, counted once)"""
+    pages, out, seen = load_words(paper), [], set()
+    for r in regions:
+        edge, (_, y0, _, y1) = edges.get(r["page"] % 2), r["rect"]
+        ws = [w for w in pages[r["page"]]["words"] if y0 <= _mid(w) <= y1]
+        text = " ".join(w[4] for w in ws)
+        if text in seen:
+            continue
+        seen.add(text)
+        out += [int(w[4]) for w in ws if edge is not None and DIGITS.match(w[4]) and abs(w[2] - edge) <= 2.5
+                and not any(o[4] == "Total" and abs(_mid(o) - _mid(w)) < 4 for o in ws)]   # (not "Total marks 7")
+    return out
+
+
+def max_columns(ms):
+    """each scheme page's "Max mark" column, [x0, x1] (a page without the heading: the page before's)"""
+    cols, last = [], None
+    for pg in load_words(ms):
+        ws = pg["words"]
+        for w in ws:                                    # ("Max" over "mark", or "Max Mark" on one line)
+            mark = next((o for o in ws if w[4] == "Max" and o[4].lower() == "mark" and (
+                0 < o[1] - w[1] < 20 and abs(o[0] + o[2] - w[0] - w[2]) < 30 or abs(o[1] - w[1]) < 3 and 0 < o[0] - w[2] < 12)), None)
+            if mark:
+                last = [min(w[0], mark[0]) - 12, max(w[2], mark[2]) + 12]
+                break
+        cols.append(last)
+    return cols
+
+
+def scheme_numbers(ms, regions, cols):
+    """the "Max mark" column's numbers within the scheme's regions"""
+    pages, out = load_words(ms), []
+    for r in regions:
+        col, (_, y0, _, y1) = cols[r["page"]], r["rect"]
+        out += [int(w[4]) for w in pages[r["page"]]["words"]
+                if col and DIGITS.match(w[4]) and col[0] <= (w[0] + w[2]) / 2 <= col[1] and y0 <= _mid(w) <= y1]
+    return out
+
+
+def facts(paper, fixes, problems):
+    """the paper's facts, its problems listed"""
+    ms, edges, cols = ms_of(paper), marks_edges(paper), max_columns(ms_of(paper))
+    written = {w["q"]: w for w in load_ms_index(paper)["written"]}
+    pindex, out = load_parts_index(paper), []
+    for e in load_index(paper):
+        part, q = e["part"], e["q"]
+        if is_mcq(paper, part, q):
+            out.append({"part": part, "q": q, "type": "mcq", "marks": 1, "parts": [{"label": "q", "marks": 1}]})
+            continue
+        key = f"{part}_{q}"
+        entry = pindex.get(key, {})
+        indexed = entry.get("parts", [])
+        labels, rows = [p["label"] for p in indexed], defaultdict(list)
+        for label, rs in entry.get("ms", {}).items():     # (a scheme row the paper prints no label for, its "(a)(i)"
+            while label and label not in labels:          # for the paper's "(a)": the nearest part it does print)
+                label = label.rpartition(".")[0]
+            if label and rs:
+                rows[label] += rs
+        marked = [label for label in labels if label in rows] or ["q"]
+        regions = {p["label"]: p["regions"] for p in indexed}
+
+        def own(label):                                   # (a marked part's regions and its unmarked parts')
+            if label == "q":
+                return e["segments"]
+            kin = [p["label"] for p in indexed if p["label"] == label or (p["label"].startswith(label + ".")
+                   and not any(p["label"] == m or p["label"].startswith(m + ".") for m in marked if m != label
+                               and m.startswith(label + ".")))]
+            return [r for k in kin for r in regions[k]]
+
+        parts = []
+        for label in marked:
+            fixed = fixes.get(paper, {}).get(key, {}).get(label)
+            on_paper = paper_numbers(paper, own(label), edges)
+            in_scheme = scheme_numbers(ms, written.get(q, {}).get("segments", []) if label == "q" else rows[label], cols)
+            if fixed is not None:
+                marks = fixed
+            elif len(on_paper) == 1 and in_scheme and on_paper[0] in (in_scheme[0], sum(in_scheme)):
+                marks = on_paper[0]
+            else:
+                problems.append(f"{paper} {key} {label}: paper {on_paper}, scheme {in_scheme}")
+                marks = None
+            parts.append({"label": label, "marks": marks})
+        out.append({"part": part, "q": q, "type": "written", "marks": sum(p["marks"] or 0 for p in parts),
+                    "parts": parts})
+    for part, total in printed_totals(paper).items():
+        got = sum(e["marks"] for e in out if e["part"] == part)
+        if got != total:
+            problems.append(f"{paper} part {part}: {got} marks read, the paper prints {total}")
+    return out
+
+
+def printed_totals(paper):
+    """the marks the paper prints for each part: its sections' headings ("SECTION 2 — 90 marks"), or its booklets'
+    covers in order ("Total marks — 25", then 130) where there is one a part"""
+    text = " ".join(w[4] for pg in load_words(paper) for w in pg["words"])
+    sections = {int(n): int(m) for n, m in re.findall(r"SECTION (\d)\s*[—–-]\s*(\d+)\s*marks", text)}
+    if sections:
+        return sections
+    covers = list(dict.fromkeys(int(m) for m in re.findall(r"Total marks\s*[—–-]\s*(\d+)", text)))
+    parts = sorted({e["part"] for e in load_index(paper)})
+    return dict(zip(parts, covers)) if len(covers) == len(parts) else {}
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--check", action="store_true", help="compare with the classification files, write nothing")
+    args = ap.parse_args()
+    fixes = load_json(OVERRIDES, {})
+    for paper in sorted(list_papers()):
+        if not is_modern(paper):
+            continue
+        path = os.path.join(CLASSIFICATION_DIR, paper + ".json")
+        problems = []
+        mine = facts(paper, fixes, problems)
+        if args.check:
+            have = load_json(path)
+            if have is None:
+                print(f"{paper}: no classification file")
+                continue
+            for a, b in zip(mine, have):
+                got = (a["type"], a["marks"], [(p["label"], p["marks"]) for p in a["parts"]])
+                was = (b["type"], b["marks"], [(p["label"], p["marks"]) for p in b["parts"]])
+                if got != was:
+                    problems.append(f"{paper} {a['part']}_{a['q']}: read {got}, file {was}")
+            print(f"{paper}: {len(mine)} questions, {len(problems)} differences")
+        elif os.path.exists(path):
+            print(f"{paper}: has a classification file (left as it is)")
+            continue
+        elif not problems:
+            save_json(path, mine)
+            print(f"{paper}: {len(mine)} questions, {sum(e['marks'] for e in mine)} marks written")
+        else:
+            print(f"{paper}: not written, {len(problems)} parts to settle in facts_overrides.json")
+        for p in problems:
+            print("   ", p)
+
+
+if __name__ == "__main__":
+    main()

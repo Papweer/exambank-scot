@@ -99,11 +99,20 @@ multiple choice) were tuned on Higher Physics: expect to adjust them on the firs
 ## 4. The classification files' facts
 
 `classification/<paper>.json` holds each question's facts before any label: part, number, type, marks and its marked
-parts with their marks (`docs/classification.md`, "Storage"). The converter takes marks from them. Higher Physics'
-were set down once from its first classification; **no tool writes them for a new course yet**. One is the next thing
-to build: it would take the questions and parts from the indexes, each part's marks from the paper's marks column (or
-the scheme's Max mark), and `tools/check.py` would check the result. Until then they are written by hand or by a
-one-off script.
+parts with their marks (`docs/classification.md`, "Storage"). The converter takes marks from them.
+
+```
+COURSE=<course> .venv/bin/python tools/facts.py           # writes classification/<paper>.json for papers without one
+COURSE=<course> .venv/bin/python tools/facts.py --check   # compares with the files there
+```
+
+A written question's marked parts are those with a row of their own in the scheme. Each part's marks are read twice,
+from the paper's MARKS column and from the scheme's "Max mark" column, and each part's total against what the paper
+prints ("SECTION 2 — 90 marks", or a booklet's "Total marks — 130"). A paper with a part the two disagree on, or a
+total that does not add up, is listed and not written. Usually a part label the indexes missed (a garbled font) is
+behind it: add it in `parts_overrides.json` and run `parts.py` again; otherwise set the part's marks in
+`facts_overrides.json`. Only papers in the current layout are read (`--check` reproduces Higher Physics' hand-set
+facts for all its 2015–2026 papers).
 
 ## 5. Conversion
 
