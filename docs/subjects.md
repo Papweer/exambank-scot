@@ -349,10 +349,10 @@ subject" name the needs by their words in italics.
   without consent: the editor's changed copies and the builder's rearranged papers are worth naming on the form.
 - Third parties' material (sources, maps, photographs, artworks, posters) is not Qualifications Scotland's to
   license: past papers allow it only "on a non-commercial basis for the purposes of instruction in an educational
-  establishment", and a public website is not one, so the site needs the owners' permission or leaves it out. The published papers already leave
-  some out: Media's posters (2024–26), Photography (2025), Art and Design (Higher 2023). Geography's OS maps say "For
-  educational use only": reproducing them needs Ordnance Survey's permission. Higher Physics has third parties'
-  photographs too (`docs/site.md`, "Hosting").
+  establishment", and a public website is not one, so the site needs the owners' permission or leaves it out. The
+  published papers already leave some out: Media's posters (2024–26), Photography (2025), Art and Design (Higher
+  2023). Geography's OS maps say "For educational use only": reproducing them needs Ordnance Survey's permission.
+  Higher Physics has third parties' photographs too (`docs/site.md`, "Hosting").
 
 ### 14. Where the papers are — *sources*
 
