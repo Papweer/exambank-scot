@@ -107,7 +107,10 @@ def _on_bars(horiz, drawings, size):
             continue                                                           # (what is above it is another's)
         under = overlined(inside, x0, x1, y, size)
         over_it = [g for g in inside if 0 < y - g["y"] <= 1.2 * max(g["sz"], size)]   # (an overline has nothing on it)
-        if under and not over_it and not before:
+        runs_on = any(j != i and e["k"] == "h" and abs((e["r"][1] + e["r"][3]) / 2 - y) < 0.5     # (nor runs on into
+                      and (abs(e["r"][2] - x0) < 1.0 or abs(e["r"][0] - x1) < 1.0) for j, e in drawings)  # another rule:
+        if under and not over_it and not before and not runs_on:                  # graph paper's lines, drawn a square
+                                                                                  # at a time over a label)
             out.append({"glyphs": under, "drawings": [i], "axis": None, "segs": {i: d["r"]}})     # an overline (v̄)
             continue
         ea, eb = (_extent(above, horiz) if above else None), (_extent(below, horiz) if below else None)
@@ -132,13 +135,16 @@ def overlined(glyphs, x0, x1, y, size):
              and g["sz"] >= OVER_SIZE * size]
     if not under or (x1 - x0) > max(g["bb"][2] for g in under) - min(g["bb"][0] for g in under) + 0.3 * size:
         return []
+    xs = sorted((g["bb"][0], g["bb"][2]) for g in under)
+    if any(b[0] - a[1] > size for a, b in zip(xs, xs[1:])):   # (what an overline covers is one run: an axis drawn over
+        return []                                              # "(0)" at one end and "f" at the other is none)
     return under
 
 
 def _drawn_roots(horiz, drawings):
     """roots drawn as one shape with their vinculum, hugging what they hold"""
     out = []
-    for idx, bar, sign in radicals(drawings):
+    for idx, bar, sign, _ in radicals(drawings):
         body = [g for g in horiz if bar[0] - 0.5 <= centre_x(g) <= bar[2] + 0.5 and bar[1] < (g["bb"][1] + g["bb"][3]) / 2 <= sign[3] + 1]
         em = max((g["sz"] for g in body), default=0.0)
         snug = bool(body) and min(g["y"] - bar[1] for g in body) <= 1.6 * em and sign[2] - sign[0] <= 1.5 * em \
@@ -282,10 +288,50 @@ def _drawn_n(i, k=0):
     return -5000 - 100 * i - k
 
 
+def _flat_at(e, y, x1):
+    """the drawing holds a level line at height y ending at x1: a vinculum there"""
+    return any(it[0] == "l" and abs(it[2] - it[4]) < LEVEL and abs((it[2] + it[4]) / 2 - y) < 1.0
+               and abs(max(it[1], it[3]) - x1) < 1.5 for it in e["items"])
+
+
+def _sign_strokes(drawings, foot, taken):
+    """the strokes a radical sign is drawn in before its up-stroke, each starting where the next one ends, from the
+    up-stroke's foot leftwards -> (their drawings' indices, their items' points, the level lines those drawings hold
+    besides: bars of their own)"""
+    idx, pts, bars, at = [], [], [], foot
+    for _ in range(4):
+        hit = None
+        for j, e in drawings:
+            if j in taken or j in idx or e["k"] != "shape":
+                continue
+            for it in e["items"]:
+                if it[0] == "l" and abs(it[2] - it[4]) >= LEVEL:
+                    ends = [(it[1], it[2]), (it[3], it[4])]
+                    near = [k for k, p in enumerate(ends) if abs(p[0] - at[0]) < 0.8 and abs(p[1] - at[1]) < 0.8]
+                    if near and ends[1 - near[0]][0] < at[0]:
+                        hit = (j, e, it, ends[1 - near[0]])
+                        break
+            if hit:
+                break
+        if not hit:
+            break
+        j, e, it, at = hit
+        idx.append(j)
+        pts += [(it[1], it[2]), (it[3], it[4])]
+        w = e.get("w") or 0.5
+        bars += [{"k": "h", "r": [min(o[1], o[3]), (o[2] + o[4]) / 2 - w / 2, max(o[1], o[3]), (o[2] + o[4]) / 2 + w / 2],
+                  "items": [o]} for o in e["items"] if o is not it and o[0] == "l" and abs(o[2] - o[4]) < LEVEL
+                 and abs(o[3] - o[1]) >= BAR_LENGTH[0]]
+    return idx, pts, bars
+
+
 def radicals(drawings):
-    """roots drawn as one shape with their vinculum (Word): [(indices, bar box, sign box)] -- a shape whose highest
-    stroke is a horizontal one at least 3 pt long, with slanted strokes left of it; its duplicates (the same box
-    stroked and filled, or its vinculum drawn again as a rule) go with it"""
+    """roots drawn as one shape with their vinculum (Word): [(indices, bar box, sign box, bars)] -- a shape whose
+    highest stroke is a horizontal one at least 3 pt long, with slanted strokes left of it; its duplicates (the same box
+    stroked and filled, the whole sign filled as one outline beside its strokes, or its vinculum drawn again as a rule)
+    go with it, and the strokes chained to its foot (the 2007-2009 AH schemes and the 2026 one draw the sign in three:
+    a tick, a down-stroke, the up-stroke with the vinculum). bars: the level lines those strokes' drawings hold
+    besides, rules of their own (one path holds the tick and the fraction bar under the vinculum)"""
     out, used = [], set()
     for i, d in drawings:
         if i in used or d["k"] != "shape":
@@ -303,9 +349,17 @@ def radicals(drawings):
         y = (top[2] + top[4]) / 2
         same = [j for j, e in drawings if (e["k"] == "shape" and all(abs(a - b) < 1.0 for a, b in zip(e["r"], d["r"])))
                 or (e["k"] == "h" and abs((e["r"][1] + e["r"][3]) / 2 - y) < 1.0          # the vinculum stroked again
-                    and bx0 - 1.0 <= e["r"][0] and e["r"][2] <= bx1 + 1.0)]
-        used.update(same)
-        out.append((sorted(same), [bx0, y, bx1, y], [d["r"][0], y, bx0, d["r"][3]]))
+                    and bx0 - 1.0 <= e["r"][0] and e["r"][2] <= bx1 + 1.0)
+                or (e["k"] == "shape" and j not in used and e["r"][0] >= d["r"][0] - 6.0 and _flat_at(e, y, bx1))]
+        foot = max(((it[k], it[k + 1]) for it in slant for k in (1, 3)), key=lambda p: p[1])
+        chain, pts, bars = _sign_strokes(drawings, foot, used | set(same))
+        sign_box = [d["r"][0] - 1.0, y - 1.0, bx0 + 1.0, d["r"][3] + 1.5]
+        chain += [j for j, e in drawings if e["k"] == "shape" and j not in used and j not in same and j not in chain
+                  and j != i and all(sign_box[k] <= e["r"][k] for k in (0, 1)) and all(e["r"][k] <= sign_box[k] for k in (2, 3))]
+                                                              # (strokes inside a sign filled as one outline: the 2025
+        used.update(same + chain)                             # and 2026 AH schemes draw it both ways)
+        x_sign = min([d["r"][0]] + [p[0] for p in pts])
+        out.append((sorted(same + chain), [bx0, y, bx1, y], [x_sign, y, bx0, d["r"][3]], bars))
     return out
 
 
@@ -540,6 +594,8 @@ def _kind(g, body, seeds, has_char):
     """"seed" (makes a formula), "maths" (joins at either end), "between" (joins only between), or None"""
     if g.get("construct") or g.get("acc"):
         return "seed"
+    if g["b"] and (g["c"].isdigit() or g["c"] in "()"):   # (a scheme's mark, "(1)" in bold, is never a formula's: AH
+        return None                                       # 2020 Q7 (b)(i)'s set 6 pt after an exponent)
     if g["c"].isspace() or g["c"] in ".,;:":              # (an italic full stop after an italic variable is the sentence's)
         return "between"
     if id(g) in seeds:                                    # a variable, a stacked script or its base (⁴₂α)
@@ -723,8 +779,9 @@ def _mark_outline(f, shapes):
     fb = f["maths"]["box"]
     for k, d in shapes:
         b = d["r"]
-        if k in f["maths"]["drawings"] or (b[2] - b[0]) * (b[3] - b[1]) <= 0:
-            continue
+        if k in f["maths"]["drawings"] or (b[2] - b[0]) * (b[3] - b[1]) <= 0 or all(it[0] == "re" for it in d["items"]):
+            continue                                       # (a rectangle is no character: a graph's grid square, a
+                                                           # shaded box behind a formula)
         ix = max(0.0, min(b[2], fb[2]) - max(b[0], fb[0])) * max(0.0, min(b[3], fb[3]) - max(b[1], fb[1]))
         if ix >= OUTLINE_INSIDE * (b[2] - b[0]) * (b[3] - b[1]):
             f["maths"]["outline"] = True

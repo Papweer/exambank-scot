@@ -15,8 +15,9 @@ function edMathJax() {
   return edMJ = new Promise((ok, fail) => {
     const base = new URL("mathjax/", document.baseURI).href;
     window.MathJax = {
-      loader: { load: ["input/tex", "[tex]/mathtools", "output/svg"], paths: { mathjax: base.replace(/\/$/, ""), "mathjax-termes": `${base}termes` } },
-      tex: { packages: { "[+]": ["mathtools"] } },        // (\prescript: a nuclide's numbers set right, as printed)
+      loader: { load: ["input/tex", "[tex]/mathtools", "[tex]/cancel", "output/svg"], paths: { mathjax: base.replace(/\/$/, ""), "mathjax-termes": `${base}termes` } },
+      tex: { packages: { "[+]": ["mathtools", "cancel"] } },   // (\prescript: a nuclide's numbers set right, as printed;
+                                                                //  \cancel: a scheme's working struck through)
       output: { font: "mathjax-termes", fontCache: "none", linebreaks: { inline: false } },
       startup: { typeset: false, ready() { MathJax.startup.defaultReady(); MathJax.startup.promise.then(() => { edTune(); ok(MathJax); }, fail); } },
     };

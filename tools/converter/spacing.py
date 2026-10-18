@@ -38,8 +38,8 @@ def fit(tex, expect, size, own):
     r = mathjax.typeset([{"id": "f", "tex": tex, "size": size, **own}])["f"]
     if not r.get("ok"):
         return {}
-    want = by_place(expect)
-    got = by_place([(g["c"], g["path"], g["x"], g["y"]) for g in r["glyphs"]])
+    want = by_place(expect, size)
+    got = by_place([(g["c"], g["path"], g["x"], g["y"]) for g in r["glyphs"]], size)
     if {p: [c for c, *_ in v] for p, v in want.items()} != {p: [c for c, *_ in v] for p, v in got.items()}:
         return {}                                         # (not set alike: the maths check names it)
     seq = sorted((x0, c, p, x1) for p in want for (c, _, x0), (_, _, x1) in zip(want[p], got[p]))

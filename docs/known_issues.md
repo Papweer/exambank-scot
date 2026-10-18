@@ -75,6 +75,27 @@ Problems found and left for later, so they are not forgotten. Remove an entry wh
   Detected: the figure's `_far` (the review page flags it). A fix: a far text joins only through other labels
   (chained), never a full sentence or an option's value; it moves texts between objects, so the figures' review
   verdicts reopen.
+- **Rows of working inside one tall bracket are read as one line (6 formulas, AH 2024-2025 schemes).** MathType's
+  "pile": two to four lines of working set one under another inside one bracket ("(W = QV / W = 1·60 × 10⁻¹⁹ × …)",
+  2025 Q7 (c)(i); 2024 Q8 (a)(ii), Q17 (a)(ii); 2025 Q11 (b)(ii); 2025 Q14 (b)'s three lines, no bracket). They are
+  in `courses/ah-physics/maths_hand.json` as `\begin{aligned}` rows (as one of Higher's 2024 scheme's is). A fix: a
+  construct for the rows between one bracket pair (each row's own baseline, the rows a line apart), written as
+  aligned rows; the maths check would then need MathJax's table rows as places of their own (`mathcheck.mjs`).
+- **Struck-through working and a slanted fraction drawn in strokes (old AH 2009 scheme Q1, 2 formulas).** "m̸v² =
+  GMm̸/r" (each m crossed by a drawn stroke) and "⁴⁄₃π" (its slash drawn): by hand, `\cancel{m}` (MathJax's cancel
+  package, loaded for this) and `{}^{4}\!/_{3}`. A fix: a stroke crossing a glyph inside a formula as `\cancel`.
+- **A text re-set into a figure beside it (6 questions, old and revised AH).** Imprint papers re-set in the house font:
+  stem text running into a figure whose box reaches up into it (old AH 2013 Q7: its hatching is long diagonal slivers
+  clipped to the slab's outline, and PyMuPDF gives a clip as its box, so each sliver's box reaches up into the
+  paragraph; a fix would cut each stroke to the clip path itself; Q8; revised 2013 Q11), a two-line label inside a
+  figure's box taken as a text of its own rather than the figure's ("top pan / Newton balance", old 2008 Q6), and in old
+  schemes "0·027" (old 2014 Q6) and "radius" (old 2013 Q3) against a figure's line. The re-setting check names each.
+- **Graph paper wider than the answer column (AH 2016 Q16 (b)(ii)).** A page of square-ruled paper runs 20 pt into
+  the MARKS column; the region stops at the column, so the crop cuts its right edge (answer space only).
+- **A table with header cells spanning two rows (revised AH 2014 Q15).** "Mass (kg)", "Force (N)" and "E" stand
+  beside "Wire extension (mm)" over "1 | 2 | Mean": the grid has the lower header row only, and those three texts
+  sit 6 pt above their cells (the structure check names them).
+- **A figure file missing 2 of its 97 drawings (revised AH 2013 Q13).** Its check reports it.
 - **The instruction closing Paper 1's multiple choice is kept in its last question (9 questions).** "Write your
   answers to questions 21 to 3x in the answer book." prints under question 20 in old Higher 2011–2015 and revised
   Higher 2012–2015 Paper 1, and comes out as the stem's last text of Q20 (in the question and its search text). Found

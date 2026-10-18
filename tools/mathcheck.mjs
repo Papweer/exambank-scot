@@ -15,8 +15,9 @@ import MathJax from "mathjax";
 import fs from "node:fs";
 
 await MathJax.init({
-  loader: { load: ["input/tex", "output/svg", "[tex]/mathtools"], paths: { "mathjax-termes": "@mathjax/mathjax-termes-font" } },
-  tex: { packages: { "[+]": ["mathtools"] } },              // (\prescript: a nuclide's numbers set right, as printed)
+  loader: { load: ["input/tex", "output/svg", "[tex]/mathtools", "[tex]/cancel"], paths: { "mathjax-termes": "@mathjax/mathjax-termes-font" } },
+  tex: { packages: { "[+]": ["mathtools", "cancel"] } },    // (\prescript: a nuclide's numbers set right, as printed;
+                                                            //  \cancel: a scheme's working struck through)
   output: { font: "mathjax-termes", fontCache: "none", linebreaks: { inline: false } },
 });
 const A = MathJax.startup.adaptor;

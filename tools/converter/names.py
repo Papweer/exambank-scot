@@ -15,7 +15,7 @@ cubic curves in one font and quadratic in another never match exactly).
   build() -> the table, cached in courses/<course>/cache/convert/names.json (rebuilt when a PDF changes); table()
       reads it once a process. Glyphs nothing could name are its "unresolved": [page, x, y, font, outline key] per
       source.
-Glyphs nothing names (a font no one has installed) are named by hand in courses/<course>/glyph_names.json, by outline
+Glyphs nothing names (a font no one has installed) are named by hand in shared/glyph_names.json (every course's), by outline
 key (the table lists the key with each unresolved glyph).
 """
 import glob, hashlib, json, logging, os, unicodedata
@@ -33,7 +33,7 @@ from converter.symbols import symbol_char, dingbat_char, font_char, is_unnamed, 
 
 VERSION = 9
 CACHE = os.path.join(COURSE_DIR, "cache", "convert", "names.json")
-BY_HAND = os.path.join(COURSE_DIR, "glyph_names.json")
+BY_HAND = os.path.join(SHARED_DIR, "glyph_names.json")   # (every course's: an outline key is a font's glyph)
 AGREE = 0.8          # share of a key's votes its winner needs
 REFERENCE_FONTS = ["symbol.ttf", "wingding.ttf", "wingdng2.ttf", "wingdng3.ttf", "times.ttf", "timesbd.ttf", "timesi.ttf",
                    "timesbi.ttf", "arial.ttf", "arialbd.ttf", "ariali.ttf", "arialbi.ttf", "trebuc.ttf", "trebucbd.ttf",

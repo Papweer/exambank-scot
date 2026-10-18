@@ -90,6 +90,8 @@ def symbol_char(ch, in_symbol_font):
         return "−"
     if in_symbol_font and (0x41 <= o <= 0x5A or 0x61 <= o <= 0x7A):      # a Symbol font read as ASCII: q is θ, l is λ
         return _SYMBOL.get(o, ch)
+    if in_symbol_font and 0xC0 <= o <= 0xFF and o not in (0xD7, 0xF7):  # or as Latin-1: Symbol has no accented letter,
+        return _SYMBOL.get(o, ch)                                       # so ê is a bracket's piece ⎢ (revised AH 2014)
     return ch
 
 

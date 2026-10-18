@@ -25,9 +25,13 @@ SYMBOL_TEX = {"×": r"\times", "→": r"\rightarrow", "←": r"\leftarrow", "≈
               "_": r"\_", "~": r"\sim", "∼": r"\sim", "√": r"\surd", "∆": r"\Delta", "Δ": r"\Delta", "ℏ": r"\hbar",
               "∘": r"\circ", "⊗": r"\otimes", "⊙": r"\odot", "↑": r"\uparrow", "↓": r"\downarrow", "∠": r"\angle",
               "…": r"\ldots", "≡": r"\equiv", "∂": r"\partial", "∇": r"\nabla", "|": r"\vert", "\\": r"\backslash",
-              "⟶": r"\longrightarrow", "⟹": r"\Longrightarrow"}
+              "⟶": r"\longrightarrow", "⟹": r"\Longrightarrow", '"': r'\text{"}'}   # (a quote: in maths a double prime)
 LONG = {"→": "⟶", "⇒": "⟹"}   # an arrow printed long (its head after a shaft of extenders) and its long form
 LEFT, RIGHT = {"(": r"\left(", "[": r"\left[", "{": r"\left\{"}, {")": r"\right)", "]": r"\right]", "}": r"\right\}"}
+BIG_OPS = {"∫": r"\int", "∑": r"\sum", "∏": r"\prod", "∮": r"\oint"}
+BIG = 1.2              # a big operator this much larger than its line's text has its limits over and under it
+                       # (MathType's ∫ in the AH schemes, "s = ∫₀⁸ v dt": the ∫ at 1.5 em, 31 pt from limit to limit;
+                       # MathJax's \int\limits 29 pt, in display style 35)
 TIGHT = 0.08           # em: a dash closer than this to both its neighbours joins them ("s–t"): no binary spacing
 FULL = 0.85            # share of the formula's size: a glyph this big or bigger is set at full size (not a script's)
 QUAD = 1.0             # em: a gap wider than this between two items is a quad (\quad)
@@ -64,9 +68,10 @@ def latex(f, page, size):
     gs += f.get("drawn", [])                                 # brackets drawn as shapes
     gs = _long_arrows(accents([g for g in gs if not g["c"].isspace()]))
     ds = [(i, s) for i in f["drawings"] for s in segments(page["drawings"][i])]
-    for idx, bar, sign in radicals([(i, page["drawings"][i]) for i in f["drawings"]]):   # a root drawn with its vinculum:
-        ds = [(i, d) for i, d in ds if i not in idx]                 # its drawings (every segment of them) make one bar
-        ds.append((None, {"k": "h", "r": bar, "items": [], "sign": sign}))
+    for idx, bar, sign, bars in radicals([(i, page["drawings"][i]) for i in f["drawings"]]):   # a root drawn with its
+        ds = [(i, d) for i, d in ds if i not in idx]           # vinculum: its drawings (every segment of them) make one
+        ds.append((None, {"k": "h", "r": bar, "items": [], "sign": sign}))   # bar, the rules they hold besides theirs
+        ds += [(None, b) for b in bars]
     ds = [d for _, d in ds]
     expect = []
     tex = _block(gs, ds, "", expect, size)
@@ -272,10 +277,51 @@ def _ch(g):
     return SYMBOL_TEX.get(c, c)
 
 
+def _limit(op, glyphs, side):
+    """the run of small glyphs set over (side -1) or under (+1) a big operator and reaching across it: its limit"""
+    near = [g for g in glyphs if (op["bb"][1] - g["bb"][3] if side < 0 else g["bb"][1] - op["bb"][3]) > -0.3 * op["sz"]
+            and (op["bb"][1] - g["bb"][1] if side < 0 else g["bb"][3] - op["bb"][3]) < op["sz"]]
+    seed = [g for g in near if g["bb"][0] < op["bb"][2] and g["bb"][2] > op["bb"][0]]
+    if not seed:
+        return []
+    row = sorted((g for g in near if abs(g["y"] - seed[0]["y"]) < 0.3 * g["sz"]), key=lambda g: g["bb"][0])
+    lo, hi, grown = min(g["bb"][0] for g in seed), max(g["bb"][2] for g in seed), True
+    while grown:                                           # (along its row: glyphs 0.4 em apart at most)
+        grown = False
+        for g in row:
+            if g["bb"][0] < lo <= g["bb"][2] + 0.4 * g["sz"] or g["bb"][2] > hi >= g["bb"][0] - 0.4 * g["sz"]:
+                lo, hi, grown = min(lo, g["bb"][0]), max(hi, g["bb"][2]), True
+    return [g for g in row if lo <= g["bb"][0] and g["bb"][2] <= hi]
+
+
+def _big_ops(items, path, expect):
+    """big operators (∫, ∑ larger than the line's text) as tokens with the limits set over and under them
+    (\\int\\limits_{0}^{8.0}): left as glyphs they would set the line's size, its text read as scripts"""
+    glyphs = [g for g in items if "tok" not in g and "tall" not in g]
+    text = [g["sz"] for g in glyphs if g["c"] not in BIG_OPS]
+    body = max(text) if text else 0
+    out = list(items)
+    for op in [g for g in glyphs if g["c"] in BIG_OPS and body and g["sz"] > BIG * body]:
+        small = [g for g in out if "tok" not in g and "tall" not in g and g is not op and g["sz"] < FULL * body]
+        over, under = _limit(op, small, -1), _limit(op, small, 1)
+        expect.append((op["c"], path, op["bb"][0], None))   # (its baseline MathJax's: not checked)
+        tex = BIG_OPS[op["c"]] + (r"\limits" if over or under else "")
+        if under:
+            tex += "_{" + _chars(under, (path + "/under").strip("/"), expect) + "}"
+        if over:
+            tex += "^{" + _chars(over, (path + "/over").strip("/"), expect) + "}"
+        used = {id(g) for g in over + under + [op]}
+        bs = [g["bb"] for g in over + under + [op]]
+        out = [g for g in out if id(g) not in used] + [{
+            "tok": tex, "x0": min(b[0] for b in bs), "x1": max(b[2] for b in bs), "sz": body,
+            "bb": [min(b[0] for b in bs), min(b[1] for b in bs), max(b[2] for b in bs), max(b[3] for b in bs)]}]
+    return out
+
+
 def _line(items, path, expect, size):
     """one line of a formula (glyphs, and tokens already made LaTeX: fractions, roots, tall brackets) -> its LaTeX;
     expect gets each character with its place, for the maths check"""
-    items = _tall(items)
+    items = _tall(_big_ops(items, path, expect))
     glyphs = [g for g in items if "tok" not in g and "tall" not in g]
     toks = [t for t in items if "tok" in t or "tall" in t]
     atoms = _atoms(sorted(glyphs + toks, key=lambda t: t["bb"][0] if "bb" in t else t["x0"]), _levels(glyphs))

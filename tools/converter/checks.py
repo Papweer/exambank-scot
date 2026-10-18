@@ -35,6 +35,7 @@ def _overlap(b, rect):
 
 
 _marks = None
+_units = None
 
 
 def question_marks(qid):
@@ -42,6 +43,15 @@ def question_marks(qid):
     if _marks is None:
         _marks = {e["id"]: (1 if e["type"] == "mcq" else e["marks"]) for e in catalogue.load()}
     return _marks.get(qid)
+
+
+def marked_parts(qid):
+    """the parts the classification gives marks of their own (a part marked with another has none: old AH 2007's
+    (A) and (B) under one mark printed at (B)), or None"""
+    global _units
+    if _units is None:
+        _units = {e["id"]: {p["label"] for p in e["parts"] if p.get("marks")} for e in catalogue.load()}
+    return _units.get(qid)
 
 
 def _side(src, segments, pieces, slot_glyphs):
@@ -123,7 +133,9 @@ def coverage(spec):
     report["slots"] = Counter(s["kind"] for s in sl)
     leaves = {p["label"] for p in spec["parts"]} - {p["parent"] for p in spec["parts"] if p["parent"]}
     with_marks = {s["part"] for s in sl if s["kind"] == "marks"}
-    report["missing_marks"] = sorted(leaves - with_marks) if spec["type"] == "written" else []
+    units = marked_parts(spec["id"])                     # (a part marked with another prints no mark)
+    report["missing_marks"] = sorted(l for l in leaves - with_marks if units is None or l in units) \
+        if spec["type"] == "written" else []
     report["ok"] = not (report["paper"]["lost"] or report["paper"]["doubled"] or report["paper"]["unnamed"]
                         or (report.get("ms") and (report["ms"]["lost"] or report["ms"]["doubled"] or report["ms"]["unnamed"]))
                         or report["outside"] or not report["totals"]["ok"] or report["missing_marks"])
@@ -235,13 +247,16 @@ def layout(spec, secs=None):
 
 PIECE_CHARS = {"⎛": "(", "⎜": "(", "⎝": "(", "⎞": ")", "⎟": ")", "⎠": ")", "⎡": "[", "⎢": "[", "⎣": "[", "⎤": "]",
                "⎥": "]", "⎦": "]", "⎧": "{", "⎨": "{", "⎩": "{", "⎫": "}", "⎬": "}", "⎭": "}", "⎪": "{", "∘": "°",
+               "⎷": "√",                                       # (a tall radical's foot: MathJax builds it in pieces)
                "⎯": "", "¯": "", "‾": "", "ˉ": "",            # an arrow's extender; an overline's bar (a rule)
                "⁡": "", "⁢": ""}
 
 
-def by_place(items):
-    """[(char, place, x, y)] -> {place: [(char, y, x)] in x order}; bracket pieces as one bracket, spaces left out, a
-    prime counted on the baseline wherever it was set (MathJax raises it)"""
+def by_place(items, size=None):
+    """[(char, place, x, y)] -> {place: [(char, y, x)] in x order}; bracket pieces as one bracket (within 2 pt, or
+    0.15 em of a formula of that size: MathJax's extender stands that far from its bracket's top and foot), spaces
+    left out, a prime counted on the baseline wherever it was set (MathJax raises it)"""
+    near = max(2.0, 0.15 * size) if size else 2.0
     from converter.tex import canon
     norm = []
     for c, place, x, y in items:
@@ -255,8 +270,8 @@ def by_place(items):
     out = {}
     for c, place, x, y in sorted(norm, key=lambda t: (t[1], t[2])):
         seq = out.setdefault(place, [])
-        if seq and c in "()[]{}" and seq[-1][0] == c and abs(seq[-1][2] - x) < 2.0:
-            continue                                          # one tall bracket drawn in pieces
+        if seq and c in "()[]{}√" and seq[-1][0] == c and abs(seq[-1][2] - x) < near:
+            continue                                          # one tall bracket (or radical) drawn in pieces
         seq.append((c, y, x))
     return out
 
@@ -302,8 +317,8 @@ def maths(spec, secs):
         elif f["missing"]:
             why = "glyphs left out of the LaTeX: " + "".join(f["missing"])[:40]
         else:
-            want = by_place(f["expect"])
-            got = by_place([(g["c"], g["path"], g["x"], g["y"]) for g in r["glyphs"]])
+            want = by_place(f["expect"], f["size"])
+            got = by_place([(g["c"], g["path"], g["x"], g["y"]) for g in r["glyphs"]], f["size"])
             text = lambda d: {p: "".join(c for c, *_ in v) for p, v in d.items()}
             tw, tg = text(want), text(got)
             if tw != tg:
@@ -379,6 +394,7 @@ def structure(spec, q):
     if not any(o["k"] == "num" for _, o in slots_of["paper"]):
         bad.append({"side": "paper", "why": "slots: no question number"})
     leaves = {p["label"] for p in spec["parts"]} - {p["parent"] for p in spec["parts"] if p["parent"]}
+    units = marked_parts(spec["id"])
     if q["type"] == "written":
         for side in ("paper", "ms"):
             marked = {o.get("part") or name for name, o in slots_of[side] if o["k"] == "marks"}
@@ -386,7 +402,8 @@ def structure(spec, q):
                 if not any(o["k"] == "marks" for _, o in slots_of[side]) and (side == "paper" or spec["ms_pieces"]):
                     bad.append({"side": side, "why": f"slots: no marks in the {'scheme' if side == 'ms' else 'paper'}"})
                 continue
-            missing = sorted(l for l in leaves if l not in marked and not any(l.startswith(m + ".") for m in marked))
+            missing = sorted(l for l in leaves if l not in marked and not any(l.startswith(m + ".") for m in marked)
+                             and (units is None or l in units))   # (one marked with another prints no mark)
             if missing and (side == "paper" or spec["ms_pieces"]):
                 bad.append({"side": side, "why": f"slots: no marks for {', '.join(missing)} in the "
                                                  f"{'scheme' if side == 'ms' else 'paper'}"})

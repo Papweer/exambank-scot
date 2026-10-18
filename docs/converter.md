@@ -92,7 +92,8 @@ tools/tests/               pytest units and the layout fixtures shared with Node
 - **Glyph names** (`names.py`): a table from glyph outline key to character, built per course from every subset's
   traced glyphs and cached. Fallbacks in order: the glyph name in the font program; an installed copy of the font
   (Symbol, Wingdings, MT Extra, Times, Arial, Trebuchet, Calibri, Cambria) by outline key, then by drawn shape; then
-  `courses/<course>/glyph_names.json`, named by hand by outline key. A glyph still unnamed fails coverage.
+  `shared/glyph_names.json` (every course's: an outline key is a font's glyph wherever it is used), named by hand by
+  outline key. A glyph still unnamed fails coverage.
 - **Drawing items**: rules (straight horizontal or vertical lines, thin boxes), shapes (curves, diagonals, filled
   paths), pictures. White boxes dropped.
 - **Row**: the glyphs on one baseline along their direction (origins within 0.5 pt), scripts attached. Rotated
@@ -120,6 +121,10 @@ tools/tests/               pytest units and the layout fixtures shared with Node
   column's right edge (or the table's right rule); y = 0 at the top of the first line's box as the layout model
   computes it. A second region (a page break) is stacked under the first at the paragraph step, its offset kept in
   `source` as `dy`.
+- **Bands no index region covers**: on a page a piece runs on to, the band under a "(continued)" heading goes to that
+  piece, joined to its region below when the piece has one there (a figure set beside the heading reaches into the
+  band: AH 2020 Q16's graph); a band under 10 pt above a scheme's first row is the top of that row's line (the old AH
+  schemes rule no rows: a fraction's numerator over the label's line).
 
 ### Pages, names and profile (`page.py`, `names.py`, `profile.py`, `textprofile.py`)
 
@@ -130,7 +135,10 @@ maths role; the line step (InDesign leads each line by 1.2 × the largest size o
 for lines holding a 12 pt variable; Word schemes step 12.7-12.9), hence `lf` and `ps`; word gap and widest word
 space; script size and offset; the symbol-to-body size ratio (Symbol × at 12 pt in 11 pt text); per page the
 column's text edges, its right edge, the marks column and the totals beside it; the decimal point it prints; whether
-its text is justified.
+its text is justified. A picture's box is what its clip shows (the tightest clip window in force between the drawings
+painted before and after it, when it shows a quarter of it or more: AH 2023 P1 Q2's photograph is placed whole and
+clipped to a band, its box starting above the page). A Symbol font's characters read as accented Latin letters are
+its own (Symbol has none: "ê" is the bracket piece ⎢, revised AH 2014's scheme).
 
 ### Furniture and slots (`furniture.py`, `slots.py`)
 
@@ -148,6 +156,8 @@ its text is justified.
   and a digit smaller than the text is a script, never a mark (N5 2014 Q3's "A₂?" at the marks column's edge). A part
   mark stands at least 1.5 em from the text before it on its row; one set closer (National 5 2014 Q3(b)(ii)'s "3", as
   close as that paper's question totals) is named in the course's `parts_overrides.json` (`"marks": [[page, y]]`).
+  A question with parts prints no mark for its stem: a mark at the stem's last line is the part's starting just below
+  it, when that part prints none (old AH 2013 Q7's "1" set a line above "(a)").
 
 ### Lines, runs and maths (`lines.py`, `runs.py`, `maths.py`, `tex.py`)
 
@@ -160,7 +170,8 @@ its text is justified.
   text stays text, Symbol characters included; a Symbol glyph joins a formula only between maths glyphs or inside a
   construct.
 - **MathType's glyphs**: two or more glyphs of a maths face together are a formula ("3.00 × 10⁸"); one alone (a
-  unit's Ω, a ½) is text. A formula never starts or ends inside a number, nor leaves a bracket it opened.
+  unit's Ω, a ½) is text. A formula never starts or ends inside a number, nor leaves a bracket it opened, and a bold
+  digit or bracket is never a formula's (a scheme's mark "(1)" set just after its working: AH 2020 Q7 (b)(i)).
 - **Italic**: a run is maths when it is a single letter (with its scripts) inside upright text, or a formula; longer
   italic words are emphasis (the old schemes' "0 marks", "deduct ½ mark").
 - **Sizes**: a formula's size is its maths glyphs' on its line (an arrow a scheme prints large does not count: N5
@@ -176,11 +187,19 @@ its text is justified.
   the glyph maths however it is set; Greek and symbols by their Unicode names; italic letters as variables, upright multi-letter runs
   as `\mathrm{}`; a drawn inline arrow as `\rightarrow`, one printed long (its head after Symbol's shaft pieces
   "⎯") as `\longrightarrow`; function names as `\sin` and the like. A full-size bracket is never a script, however
-  low it sits (N5 2026 scheme Q12's "(" 0.16 em under its "E").
-- **Drawn characters**: the strokes at a vinculum's left end are its √; a narrow curved shape beside a formula is a
-  bracket; a stroke along a rising diagonal is a slash; a short rule just above a letter is an overline (`\bar`). A
-  filled or curved path inside a formula's box is a character drawn as an outline, missing from the text layer: the
-  formula fails ("outline character") and goes to the maths fallback.
+  low it sits (N5 2026 scheme Q12's "(" 0.16 em under its "E"). A ∫ or ∑ larger than its line's text is a big
+  operator, its limits the small glyphs set over and under it (`\int\limits_{0}^{8.0}`, the text style's: the AH
+  schemes' "s = ∫₀⁸ v dt"; taken out of the line first, as a glyph it would have set the line's size and made its
+  text scripts). A straight quote is `\text{"}` (in maths " is a double prime: AH 2019's "Δy" in quotes).
+- **Drawn characters**: the strokes at a vinculum's left end are its √, with the strokes chained to its foot (the
+  old AH schemes draw a tick, a down-stroke and the up-stroke with the vinculum apart; a level line one of those paths
+  holds besides is a bar of its own: the fraction under the vinculum) and the strokes inside a sign also filled as one
+  outline (AH 2025-2026: one sign, not a root of a root); a narrow curved shape beside a formula is a bracket; a stroke
+  along a rising diagonal is a slash; a short rule just above a letter is an overline (`\bar`), never a rule running on
+  into another at its height (graph paper drawn a square at a time over a label) nor one over glyphs a gap apart (an
+  axis under "(0)" and "f"). A filled or curved path inside a formula's box is a character drawn as an outline,
+  missing from the text layer (a rectangle never is: a grid square, a shaded box): the formula fails ("outline
+  character") and goes to the maths fallback.
 - **MathType's extent**: MathType writes no space glyphs, so digits, operators and brackets set against a formula
   with no space between are the formula's; text typed with spaces stays text. A bracket a formula cannot close is the
   text's.
@@ -254,8 +273,9 @@ MS or Times): checked first under their own profile, then re-set deterministical
    a one-line text of three words or fewer is a label, set smaller to its room rather than wrapped;
 3. the Imprint papers take the modern spacing (`lf`, `ps`, scripts) from the newest paper in the house font;
 4. compaction: each object keeps its printed gap to the nearest object above it that overlaps it horizontally, so
-   everything below shortened text moves up and nothing moves into a figure beside it; slots move with their line;
-   table rows shrink with their text;
+   everything below shortened text moves up and nothing moves into a figure beside it; slots move with their line,
+   and so does a text printed beside a line of another (an old scheme's "(1)" by the short last line of its working,
+   judged by where that line ended, not by the text's widest line); table rows shrink with their text;
 5. the Imprint papers move onto the modern grid: text after a number at 25 pt, after a part label 50, a sub-part label
    79, a sub-sub-part label 101 (the modern papers' indents), each question's own columns shifted to them.
 
@@ -270,7 +290,10 @@ columns at its printed place, crossing columns where the paper does; labels are 
 columns get roles from what their cells hold (labels; the first column with a marks slot, or a column after the text
 no wider than 80 pt holding a lone number or nothing: Max mark; a second: the old outer margin's total, left out with
 its number; the first text column: Expected response; the next: Additional guidance). A row the scheme labels below a
-part the paper prints without parts of its own is that part's ("9 (a)(i)" for the paper's 9(a): `parts.py`). The response column's empty left margin (old schemes printed their labels inside it) is taken off, down to
+part the paper prints without parts of its own is that part's ("9 (a)(i)" for the paper's 9(a): `parts.py`). A row
+printing no max mark takes its part's from the paper, in the Max mark column (where the question's other rows have it
+when its own grid leaves the column out: revised AH 2015 Q2 (b)(i)); a question without parts takes the paper's total
+"(3)" (revised AH 2015's open questions print no other). The response column's empty left margin (old schemes printed their labels inside it) is taken off, down to
 the modern 6 pt. A figure drawn only from straight rules is the table's own rules, dropped. Nothing is re-arranged to
 fit the modern widths: an attempt to split rows into the modern columns broke everything that spans columns.
 
@@ -302,14 +325,17 @@ Each stage writes its report per question (`courses/<course>/review/<id>.<stage>
   widths against the original glyphs; beyond 0.5 pt flagged. Documents in the house font are measured with
   `sqa-font`; the others word by word with their own advances.
 - **Maths**: every `tex` run compiles, and its glyphs match the original formula's: the same characters in the same
-  order in each place (base, script, numerator, denominator, radicand), each at the original's height within its
-  place (0.4 em).
-- **Re-setting**: every object keeps its characters; no objects overlap that did not (by their boxes, and each text's
-  words against the others' words, slots and the figures' lines); re-broken paragraphs and labels set smaller are
-  listed.
+  order in each place (base, script, numerator, denominator, radicand, a big operator's limits under and over), each
+  at the original's height within its place (0.4 em). A tall bracket's pieces are one bracket (within 2 pt, or 0.15
+  em of a larger formula: MathJax sets its extender that far from the bracket's top and foot), and so are a tall
+  radical's.
+- **Re-setting**: every object keeps its characters; no objects overlap that did not (by their boxes, two texts by
+  their words alone, and each text's words against the others' words, slots and the figures' lines); re-broken
+  paragraphs and labels set smaller are listed.
 - **Structure**: options (one for each of the course's letters, the answer among them), tables (each cell's content
-  inside its cell), slots (a number, a label for every printed part label, marks for every leaf part matching the
-  classification, totals equal to their parts'), parts (a piece for every part with text, a marking row for every leaf
+  inside its cell), slots (a number, a label for every printed part label, marks for every leaf part the
+  classification gives marks of its own, matching it: one marked with another prints none, old AH 2007's (A) and (B)
+  under one mark; totals equal to their parts'), parts (a piece for every part with text, a marking row for every leaf
   or an ancestor), the figures' drawing-file checks.
 
 ## The comparison (`compare.py`)
@@ -364,7 +390,8 @@ export leaves them all out.
 
 ## MathJax (`tools/mathcheck.mjs`, `converter/mathjax.py`)
 
-MathJax 4.1.3 with `@mathjax/mathjax-termes-font` 4.1.3 (pinned), SVG output, inline maths never split across lines,
+MathJax 4.1.3 with `@mathjax/mathjax-termes-font` 4.1.3 (pinned), the `mathtools` and `cancel` packages (a scheme's
+working struck through: `\cancel{m}`, given by hand), SVG output, inline maths never split across lines,
 run in batches (JSON in, JSON out; one process for a run). Each result: whether it compiled, the SVG, width, height
 and depth in pt, and the glyphs with their places for the maths check. Results are kept on disk at size 1 and scaled
 exactly as `mathcheck.mjs` scales them; the cache empties itself when `mathcheck.mjs`, the tuning files or MathJax
@@ -455,7 +482,7 @@ by half or more. Higher Physics: 17 formulas sent, 13 answers kept, 2 read by ha
 ## What is kept with the code
 
 The site's dataset (`site/data/`), the maintainer's verdicts (`courses/<course>/review.json`), the hand-named glyphs
-(`glyph_names.json`), the maths answers (`maths_model.json`, `maths_hand.json`) and the classification. Made again and
+(`shared/glyph_names.json`), the maths answers (`maths_model.json`, `maths_hand.json`) and the classification. Made again and
 not kept: the page cache, the names table, the stores, reports, the development export and comparison renders
 (`courses/*/cache/`, `courses/*/review/`).
 

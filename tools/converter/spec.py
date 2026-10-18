@@ -56,9 +56,19 @@ def _attach(pieces, labels):
 
 
 GAP = 2.0      # pt: a band thinner than this between a segment's top and the first region is no gap
+LEAD_MIN = 10.0  # pt: a band above a scheme's first row thinner than this, holding words, is no row of its own but the
+                 # top of that row's line (a fraction's numerator over the old AH schemes' "1 a  v = ds/dt": they rule
+                 # no rows; an empty one is the gap above a modern scheme's table)
 
 
-def _fill_gaps(pieces, segments, lead_key=None):
+def _inked(src, band):
+    """some word of the document lies in the band"""
+    from common import load_words
+    x0, y0, x1, y1 = band["rect"]
+    return any(w[3] > y0 + 0.5 and w[1] < y1 - 0.5 and w[2] > x0 and w[0] < x1 for w in load_words(src)[band["page"]]["words"])
+
+
+def _fill_gaps(pieces, segments, lead_key=None, src=None):
     """give each band of the question's segments that no region covers (a row running on to the next page, above the
     index's first region there) to the piece running at the end of the page before; with lead_key, a band above the
     first region on the first page becomes a piece of its own (a marking row for the whole question)"""
@@ -74,8 +84,16 @@ def _fill_gaps(pieces, segments, lead_key=None):
         band = {"page": pno, "rect": [x0, top, x1, first_top]}
         before = sorted((((r["page"], r["rect"][1]), p) for p in pieces for r in p["regions"] if r["page"] < pno), key=lambda t: t[0])
         if pno == first_page or not before:
-            if lead_key and pno == first_page:
+            if lead_key and pno == first_page and on_page and first_top - top < LEAD_MIN and src and _inked(src, band):
+                r = next(r for r in on_page[0][1]["regions"] if r["page"] == pno and r["rect"][1] == first_top)
+                r["rect"] = [r["rect"][0], top, r["rect"][2], r["rect"][3]]
+            elif lead_key and pno == first_page:
                 pieces.insert(0, {"key": lead_key, "regions": [band], "labels": []})
+        elif not lead_key and on_page and on_page[0][1] is before[-1][1]:   # the same piece's region under it, on
+            r = next(r for r in on_page[0][1]["regions"]    # the paper: one region (a figure beside a "(continued)"
+                     if r["page"] == pno and r["rect"][1] == first_top)   # heading reaches into the band: AH 2020
+                                                            # Q16's graph; a scheme's band holds its table's header)
+            r["rect"] = [r["rect"][0], top, r["rect"][2], r["rect"][3]]
         else:
             before[-1][1]["regions"].append(band)
     for p in pieces:
@@ -115,7 +133,7 @@ def spec(qid):
                  for label, regions in pidx["ms"].items() if regions]
     _attach(ms_pieces, [{"part": label, "page": lab["page"], "box": lab["rect"], "text": lab["text"]}
                         for label, lab in (pidx.get("ms_lab") or {}).items() if lab])
-    out["ms_pieces"] = _snap_rows(_fill_gaps(ms_pieces, out["ms_segments"], lead_key="q"), out["ms"])
+    out["ms_pieces"] = _snap_rows(_fill_gaps(ms_pieces, out["ms_segments"], lead_key="q", src=out["ms"]), out["ms"])
     return out
 
 

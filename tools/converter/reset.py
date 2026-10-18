@@ -447,11 +447,18 @@ def _slot_lines(objs, st):
                 continue
             t = min(owner, key=lambda t: min(abs(object_box(t)[0] - sb[2]), abs(object_box(t)[2] - sb[0])))
         else:
-            left = [t for t in texts if t is not s and object_box(t)[2] <= sb[0] + 1.0
-                    and any(abs(object_box(t)[1] + top - sb[1]) <= LEVEL for top in st.printed_tops(t))]
+            def ends_before(t):                           # the line of t level with s printed before s starts (its
+                if t is s or object_box(t)[0] >= sb[0]:   # longest line may run on past s: an old scheme's "(1)" by
+                    return None                           # the short last line of its working)
+                for n, top in enumerate(st.printed_tops(t)):
+                    if abs(object_box(t)[1] + top - sb[1]) <= LEVEL:
+                        end = object_box(t)[2] if object_box(t)[2] <= sb[0] + 1.0 else st.line_end(t, n)
+                        return end if end is not None and end <= sb[0] + 1.0 else None
+                return None
+            left = [(t, e) for t in texts for e in [ends_before(t)] if e is not None]
             if not left:
                 continue
-            t = max(left, key=lambda t: object_box(t)[2])
+            t = max(left, key=lambda te: te[1])[0]
         tops = st.printed_tops(t)
         rel = sb[1] - object_box(t)[1]
         line = max((n for n, top in enumerate(tops) if top <= rel + 2.0), default=0)
@@ -468,7 +475,7 @@ class Setting:
 
     def __init__(self, old, new, scale, report):
         self.old, self.new, self.scale, self.report = old, new, scale, report
-        self.tops, self.reach, self.pitch = {}, {}, {}
+        self.tops, self.reach, self.pitch, self.ends = {}, {}, {}, {}
         self.piece, self.hits = None, {}                  # (the piece being re-set; the overlaps found, by pair)
 
     def note(self, o):
@@ -476,9 +483,18 @@ class Setting:
         self.tops[id(o)] = _lines_top(o, self.old)
         self.reach[id(o)] = max((w[1] for w in o.get("_words", [])), default=None) or _extent(o, self.old)
         self.pitch[id(o)] = _step(o, self.old)
+        ends = {}
+        for w in o.get("_words", []):
+            ends[w[4]] = max(ends.get(w[4], w[1]), w[1])
+        self.ends[id(o)] = ends
 
     def printed_tops(self, t):
         return self.tops.get(id(t)) or [0.0]
+
+    def line_end(self, t, n):
+        """where a text's printed line n ended, in the frame (None: its words were not kept)"""
+        x1 = self.ends.get(id(t), {}).get(n)
+        return None if x1 is None else object_box(t)[0] + x1
 
     def overlap(self, a, b, box, what):
         """a and b overlap at box (in the piece's frame) after re-setting, as they did not as printed: the report's
@@ -596,9 +612,12 @@ def _overlaps(objs, heights, st, was):
     depth = lambda a, b: max(0.0, min(a[3], b[3]) - max(a[1], b[1])) if a[0] < b[2] and b[0] < a[2] else 0.0
     hit = lambda a, b, t: a[0] < b[2] - t and b[0] < a[2] - t and a[1] < b[3] - t and b[1] < a[3] - t   # (printed contact
                                                                           # counts as before; after needs 1 pt more)
-    for i in range(len(boxes)):
-        for j in range(i + 1, len(boxes)):
+    worded = {id(o) for o in objs if o["t"] == "text" and _word_boxes(o, st)}   # (two texts by their words, below: a
+    for i in range(len(boxes)):                           # text's box holds its longest line's reach on every line, and
+        for j in range(i + 1, len(boxes)):                # a note printed beside a shorter line lies inside it)
             (a, a0, a1), (b, b0, b1) = boxes[i], boxes[j]
+            if id(a) in worded and id(b) in worded:
+                continue
             if a is not b and hit(a1, b1, 1.0) and depth(a1, b1) > depth(a0, b0) + 1.0:   # (new, or grown by more than 1 pt)
                 st.overlap(a, b, _meet(a1, b1), [_what(a), _what(b)])
     _word_overlaps(objs, boxes, st)

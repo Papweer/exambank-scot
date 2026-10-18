@@ -320,8 +320,8 @@ def _part_marks(q, pieces):
     its part's mark from the paper, in its Max mark column on its first line where the question's other rows have
     theirs: the modern schemes give every row its mark"""
     from converter.assemble import walk
-    printed = {o["part"]: o for p in q.get("pieces", {}).values() for o, _, _ in walk(p["objects"])
-               if o["t"] == "slot" and o["k"] == "marks" and o.get("part")}
+    printed = {o.get("part"): o for p in q.get("pieces", {}).values() for o, _, _ in walk(p["objects"])
+               if o["t"] == "slot" and o["k"] == "marks"}       # (None: the question's own, printed without parts)
     def marks_x(r):
         x = 0.0
         for c in r["cols"]:
@@ -335,9 +335,14 @@ def _part_marks(q, pieces):
     seen = [o["x"] - marks_x(p["row"]) for p in pieces.values() for o in p["row"]["body"]["objects"]
             if o["t"] == "slot" and o["k"] == "marks" and marks_x(p["row"]) is not None]
     dx = sorted(seen)[len(seen) // 2] if seen else INSET
+    xs = sorted(x for x in (marks_x(p["row"]) for p in pieces.values()) if x is not None)
+    if None in printed and "q" in pieces:                 # (a question without parts: the paper prints its total,
+        printed["q"] = printed[None]                      # "(3)", its mark: revised AH 2015 Q4's open question)
     for key, p in pieces.items():
         r = p["row"]
         x = marks_x(r)
+        if x is None and xs:                              # (a row whose Max mark cell the scheme left out of its
+            x = xs[len(xs) // 2]                          # grid: the column where the question's other rows have it)
         own = _marks(r["body"]["objects"])               # (a mark printed off the table's grid is its mark too)
         if own is not None:
             r["marks"] = r["marks"] or own
@@ -345,7 +350,7 @@ def _part_marks(q, pieces):
         if key not in printed or x is None or not r["body"]["objects"]:
             continue
         n += 1
-        text = printed[key].get("_fill", {}).get("s", "")
+        text = printed[key].get("_fill", {}).get("s", "").strip("()")
         r["body"]["objects"].append({"t": "slot", "k": "marks", "part": key, "id": f"o{n}", "x": round(x + dx, 2),
                                      "y": round(min(o["y"] for o in r["body"]["objects"]), 2),
                                      **({"_fill": {"s": text}} if text else {})})

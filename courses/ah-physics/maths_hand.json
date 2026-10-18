@@ -1,0 +1,49 @@
+{
+ "about": "Formulas read by hand where the rules and the model could not (tools/converter/maths_model.py). Keys: source:page:box as maths_model.key_of gives them. {\"tex\": …} gives the LaTeX; {\"not_formula\": …} keeps the glyphs as text (a table, a diagram's labels).",
+ "formulas": {
+  "modern_2024_ms:15:135,278,291,309": {
+   "tex": "B=\\dfrac{4π\\times10^{-7}\\times3.5\\times64\\times(120\\times10^{-3})^{2}}{2\\left((120\\times10^{-3})^{2}+0^{2}\\right)^{\\frac{3}{2}}}",
+   "note": "the exponent 3/2 a small fraction after a tall bracket"
+  },
+  "modern_2024_ms:18:134,92,309,140": {
+   "tex": "\\left(\\bar{t}=\\dfrac{(16.09+16.26+16.15+16.48+16.22)}{5}\\right)",
+   "note": "t̄ over its mean, in a tall bracket"
+  },
+  "modern_2024_ms:18:135,248,222,339": {
+   "tex": "\\left(\\begin{aligned}&Δt=0.078\\ \\ (\\mathrm{s})\\\\&\\dfrac{ΔT}{T}=\\dfrac{Δt}{t}\\\\&\\dfrac{ΔT}{1.624}=\\dfrac{0.078}{16.24}\\end{aligned}\\right)",
+   "note": "one tall bracket round three lines of working"
+  },
+  "modern_2024_ms:9:134,307,312,344": {
+   "tex": "\\left(\\begin{aligned}&1.60\\times10^{-19}\\times2.40\\times10^{6}\\times95.0\\times10^{-3}\\times\\sin55.0\\\\&\\qquad=\\dfrac{1.673\\times10^{-27}\\times\\left(2.40\\times10^{6}\\times\\sin55.0\\right)^{2}}{r}\\end{aligned}\\right)",
+   "note": "one tall bracket round two lines of working"
+  },
+  "modern_2025_ms:13:133,388,212,472": {
+   "tex": "\\left(\\begin{aligned}&opd=n\\times gpd\\\\&gpd=2d\\\\&opd=2nd\\\\&opd=\\left(m+\\dfrac{1}{2}\\right)λ\\end{aligned}\\right)",
+   "note": "one tall bracket round four lines of working"
+  },
+  "modern_2025_ms:16:133,389,305,450": {
+   "tex": "\\begin{aligned}&r_{2_{H}}=\\dfrac{3.34\\times10^{-27}\\times2.13\\times10^{6}}{1.60\\times10^{-19}\\times0.65}\\\\&r_{3_{H}}=\\dfrac{5.01\\times10^{-27}\\times2.13\\times10^{6}}{1.60\\times10^{-19}\\times0.65}\\\\&Δx=2\\times\\left(\\left(\\dfrac{5.01\\times10^{-27}\\times2.13\\times10^{6}}{1.60\\times10^{-19}\\times0.65}\\right)-\\left(\\dfrac{3.34\\times10^{-27}\\times2.13\\times10^{6}}{1.60\\times10^{-19}\\times0.65}\\right)\\right)\\end{aligned}",
+   "note": "three lines of working set as one formula"
+  },
+  "modern_2025_ms:5:134,320,265,345": {
+   "tex": "Δv=\\dfrac{2\\times1.7\\times10^{4}\\times9.8\\times(6.4\\times10^{6}+3.6\\times10^{5})}{9.8\\times(6.4\\times10^{6}+3.6\\times10^{5})+(1.7\\times10^{4})^{2}}",
+   "note": "the rules' reading; MathType raises the exponent after the bracket further than TeX"
+  },
+  "modern_2025_ms:5:133,354,297,387": {
+   "tex": "v=\\left(\\dfrac{2\\times1.7\\times10^{4}\\times9.8\\times(6.4\\times10^{6}+3.6\\times10^{5})}{9.8\\times(6.4\\times10^{6}+3.6\\times10^{5})+(1.7\\times10^{4})^{2}}\\right)+1.7\\times10^{4}",
+   "note": "the rules' reading; MathType raises the exponent after the bracket further than TeX"
+  },
+  "modern_2025_ms:8:134,247,283,282": {
+   "tex": "\\left(\\begin{aligned}&W=QV\\\\&W=1.60\\times10^{-19}\\times5.56\\times10^{9}\\end{aligned}\\right)",
+   "note": "one tall bracket round two lines of working"
+  },
+  "old_ah_2009_ms:7:133,632,189,658": {
+   "tex": "\\cancel{m}v^{2}=\\dfrac{GM\\cancel{m}}{r}",
+   "note": "the scheme strikes through each m (cancelled)"
+  },
+  "old_ah_2009_ms:8:125,284,224,317": {
+   "tex": "ρ=\\dfrac{4{\\cdot}58\\times10^{30}}{{}^{4}\\!/_{3}\\,π\\times\\left(6{\\cdot}8\\times10^{3}\\right)^{3}}",
+   "note": "⁴⁄₃ printed as a slanted fraction, its stroke drawn"
+  }
+ }
+}

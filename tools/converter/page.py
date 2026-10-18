@@ -18,8 +18,8 @@ box of a path leaves out the start of every subpath after the first): k ("h" or 
 vertical rule or thin box, "shape" otherwise), r (box), fill,
 stroke (colours or None), w (line width), items (["l", x0, y0, x1, y1], ["re", x0, y0, x1, y1], ["c", 8 numbers],
 ["qu", 8 numbers]), sq, dash (1 when its stroke is dashed).
-A picture: r (box), xref, digest, px ([width, height] in pixels), sq (where it is painted, as glyphs' and drawings'),
-mask (1 when it has transparency).
+A picture: r (box: what its clip shows of it), xref, digest, px ([width, height] in pixels), sq (where it is painted,
+as glyphs' and drawings'), mask (1 when it has transparency).
 Coordinates are PDF points rounded to 0.01.
 """
 import bisect, functools, gzip, hashlib, json, os, pickle
@@ -29,7 +29,7 @@ from common import COURSE_DIR, pdf_path
 from converter import names
 from converter.symbols import font_char, is_unnamed
 
-VERSION = 14
+VERSION = 16
 CACHE_DIR = os.path.join(COURSE_DIR, "cache", "convert", "pages")
 RULE = 2.5        # a box thinner than this is a rule
 STRAIGHT = 0.6    # a line whose ends differ by less than this in x (or y) is vertical (or horizontal)
@@ -311,12 +311,13 @@ def _parts(d):
     return out
 
 
-def drawings(page):
-    """a PyMuPDF page's drawings as the cache keeps them (drawings.py checks a figure's file by the same shapes)"""
+def drawings(page, ext=None):
+    """a PyMuPDF page's drawings as the cache keeps them (drawings.py checks a figure's file by the same shapes); ext:
+    the page's get_drawings(extended=True), when read already"""
     out = []
     stack, window = [], None
     shown = []
-    for d in page.get_drawings(extended=True):
+    for d in ext if ext is not None else page.get_drawings(extended=True):
         lv = d.get("level", 0)                                # a clip or group at level L governs what is drawn
         if d.get("type") in ("clip", "group"):                # below it, until the next one at level L or above
             stack = (stack + [None] * lv)[:lv] + [tuple(d["scissor"]) if d.get("type") == "clip" else None]
@@ -349,17 +350,58 @@ def drawings(page):
     return out
 
 
-def _pictures(page):
+def _clip_states(ext):
+    """the clip window in force at each step of the page's drawing list (ext: get_drawings(extended=True)), in order:
+    [(seqno, or None for a clip or group, window or None)] (as drawings() keeps them)"""
+    out, stack = [], []
+    for d in ext:
+        lv = d.get("level", 0)
+        if d.get("type") in ("clip", "group"):
+            stack = (stack + [None] * lv)[:lv] + [tuple(d["scissor"]) if d.get("type") == "clip" else None]
+        elif len(stack) > lv:
+            stack = stack[:lv]
+        window = None
+        for c in stack:
+            if c is not None:
+                window = c if window is None else _meet(window, c)
+        out.append((d.get("seqno"), window))
+    return out
+
+
+SHOWN = 0.25     # of a picture's box: a clip window set round it shows at least this much of it (a photograph placed
+                 # whole and clipped to a band of it: AH 2023 P1 Q2's microwave, its box starting above the page)
+
+
+def _clipped(b, sq, states, seqs):
+    """a picture's box as its clip shows it: the tightest window in force between the drawings painted before and after
+    it that shows SHOWN of it, or its box (seqs: the states' sequence numbers and places, sorted)"""
+    if sq is None:
+        return b
+    i = bisect.bisect_left(seqs, (sq, -1))
+    lo = seqs[i - 1][1] if i > 0 else 0                   # (the last drawing painted before it)
+    j = bisect.bisect_right(seqs, (sq, len(states)))
+    hi = seqs[j][1] if j < len(seqs) else len(states)     # (the first painted after)
+    area = (b[2] - b[0]) * (b[3] - b[1])
+    wins = [w for _, w in states[lo:hi] if w is not None and not _empty(_meet(w, b))
+            and (lambda m: (m[2] - m[0]) * (m[3] - m[1]))(_meet(w, b)) >= SHOWN * area]
+    return _meet(b, min(wins, key=lambda w: (w[2] - w[0]) * (w[3] - w[1]))) if wins else b
+
+
+def _pictures(page, ext):
     painted = {}                                          # when each is painted: by its box, in painting order
     for k, (kind, r) in enumerate(page.get_bboxlog()):
         if kind == "fill-image":
             painted.setdefault(tuple(round(v) for v in r), []).append(k)
-    out = []
+    out, states = [], None
     for im in page.get_image_info(xrefs=True, hashes=True):
         b = im["bbox"]
         dg = im.get("digest")
         seen = painted.get(tuple(round(v) for v in b))
         sq = seen.pop(0) if seen else None
+        if states is None:
+            states = _clip_states(ext)
+            seqs = sorted((q, k) for k, (q, _) in enumerate(states) if q is not None)
+        b = _clipped(b, sq, states, seqs)
         out.append({"r": [r2(v) for v in b], "xref": im.get("xref", 0),
                     "digest": dg.hex() if isinstance(dg, (bytes, bytearray)) else (dg or ""),
                     "px": [im.get("width", 0), im.get("height", 0)],
@@ -432,8 +474,9 @@ def pages(src):
     named = names.names(src)
     out = []
     for page in pymupdf.open(pdf_path(src)):
+        ext = page.get_drawings(extended=True)            # (read once: the drawings and the pictures' clips)
         out.append({"w": r2(page.rect.width), "h": r2(page.rect.height), "glyphs": _glyphs(page, named),
-                    "drawings": drawings(page), "pictures": _pictures(page)})
+                    "drawings": drawings(page, ext), "pictures": _pictures(page, ext)})
     out = json.loads(json.dumps(out, ensure_ascii=False))     # (plain lists and dicts throughout, as when read back)
     os.makedirs(folder, exist_ok=True)
     for i, pg in enumerate(out):

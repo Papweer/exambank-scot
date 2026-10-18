@@ -101,4 +101,15 @@ def _slots_of(spec):
                 piece = _piece_of(spec["pieces"], pno, b)
                 out.append({"kind": "marks", "part": piece["key"] if piece and piece["key"] != "stem" else None,
                             "page": pno, "box": b, "glyphs": [g["n"] for g in w], "text": lines.text(w), "doc": paper})
+    if spec["parts"]:                                       # a stem prints no mark of a question with parts: one set
+        own = {s["part"] for s in out if s["kind"] == "marks"}   # at its last line is the next part's, when that
+        for s in out:                                       # prints none (old AH 2013 Q7's "1" over "(a) Define…")
+            if s["kind"] != "marks" or s["part"] is not None:
+                continue
+            mid = (s["box"][1] + s["box"][3]) / 2
+            below = [(r["rect"][1] - mid, p["key"]) for p in spec["pieces"] if p["key"] != "stem"
+                     for r in p["regions"] if r["page"] == s["page"] and 0 <= r["rect"][1] - mid <= body]
+            if below and min(below)[1] not in own:
+                s["part"] = min(below)[1]
+                own.add(s["part"])
     return out
