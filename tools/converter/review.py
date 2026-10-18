@@ -1,25 +1,35 @@
 """Review data for the review page (tools/devsite/review.html, served by tools/serve.py; docs/converter.md,
 "Review"); all of it under courses/<course>/review/, not in git.
 
-  question_png(qid, side, mark) -> the original of a question, framed as the converted one is (the dev server's)
+  question_png(qid, side, mark, course) -> the original of a question, framed as the converted one is (the dev
+      server's, for any course: course names it, the course the tools run for by default)
   question_list(ids) -> review/site/questions.json, what the review page lists and filters by
   save_report(qid, name, data) -> review/<id>.<name>.json, a stage's report
 """
 import json, os, re
 import pymupdf
-from common import COURSE_DIR, pdf_path
+from common import COURSE_DIR, ROOT, pdf_path
 
 REVIEW_DIR = os.path.join(COURSE_DIR, "review")
 
 
-def question_png(qid, side, mark=None, scale=2):
+def _pdf(course, name):
+    """a source's PDF ("old_ah_2010_ms") in a course's papers"""
+    if course is None:
+        return pdf_path(name)
+    folder, year, kind = re.fullmatch(r"(.+)_(\d{4})_(paper|ms)", name).groups()
+    return os.path.join(ROOT, "courses", course, "papers", folder, f"{year}_{kind}.pdf")
+
+
+def question_png(qid, side, mark=None, scale=2, course=None):
     """the whole original of a question (side "paper") or its marking (side "ms"), cropped exactly as the converted
     question is framed: each piece's frame (its source regions from the frame's left edge, x0, to its width, from the
     development export) rendered, the pieces stacked in the question's order with a gap of GAP pt and their number
     edges in line, as the review page stacks the converted ones; the formula at `mark` (page, [x0, y0, x1, y1]) outlined -> (PNG bytes, the outline's top in px or
     None); None when the question has no such side"""
     import numpy as np
-    path = os.path.join(REVIEW_DIR, "site", "q", f"{qid}.json")
+    review = os.path.join(ROOT, "courses", course, "review") if course else REVIEW_DIR
+    path = os.path.join(review, "site", "q", f"{qid}.json")
     if not os.path.exists(path):
         return None
     q = json.load(open(path))
@@ -38,7 +48,7 @@ def question_png(qid, side, mark=None, scale=2):
         srcs = piece["source"]
         for k, s in enumerate(srcs):
             top, bottom = s["dy"], (srcs[k + 1]["dy"] if k + 1 < len(srcs) else piece["h"])
-            doc = docs[s["doc"]] if s["doc"] in docs else docs.setdefault(s["doc"], pymupdf.open(pdf_path(s["doc"])))
+            doc = docs[s["doc"]] if s["doc"] in docs else docs.setdefault(s["doc"], pymupdf.open(_pdf(course, s["doc"])))
             page = doc[s["page"]]
             clip = pymupdf.Rect(s["at"][0] + x0, s["at"][1], s["at"][0] + piece["w"], s["at"][1] + bottom - top)
             if mark is not None and mark[0] == s["page"] and pymupdf.Rect(mark[1]).intersects(clip):

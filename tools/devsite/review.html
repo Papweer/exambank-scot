@@ -4,7 +4,8 @@
 <!-- The review page (docs/converter.md, "Review"): each question as converted beside its original, side by side, to
      check by eye before a course goes on the site: its paper side, its marking scheme and its labels.
      Build the list:  .venv/bin/python tools/convert.py --all --stage questions     (or --testset, or ids)
-     Serve:           .venv/bin/python tools/serve.py      then open /tools/devsite/review.html (?course=<course>)
+     Serve:           .venv/bin/python tools/serve.py      then open /tools/devsite/review.html (the Course menu, or
+                      ?course=<course>, chooses the course: every course with a review list)
      Paper and Scheme: the original is the server's render of the question's regions (/api/original); the converted
      question is drawn by the site's rendering core (site/js/core/), every piece stacked in order. Every reason the
      checks left is marked where it is drawn (hover for what was found): what the comparison did not clear (each word
@@ -91,6 +92,7 @@
 </style>
 <header>
   <h1>Review</h1>
+  <label>Course <select id="course"></select></label>
   <label>Series <select id="series"><option value="">all</option></select></label>
   <label>Re-set <select id="reset"><option value="">all</option><option value="yes">changed by re-setting</option></select></label>
   <label>Verdict <select id="state"><option value="">all</option><option value="look">to look at</option><option value="none">not yet</option><option value="ok">ok</option><option value="wrong">wrong</option></select></label>
@@ -124,7 +126,9 @@ import { loadMetrics } from "/site/js/core/fontmetrics.js";
 import { renderPiece } from "/site/js/core/piece.js";
 import { renderScheme } from "/site/js/core/scheme.js";
 import { addMaths } from "/site/js/core/maths.js";
-const course = new URLSearchParams(location.search).get("course") || "higher-physics";
+const stored = (() => { try { return localStorage.getItem("review-course"); } catch { return null; } })();   // (the last one chosen)
+const course = new URLSearchParams(location.search).get("course") || stored || "higher-physics";
+try { localStorage.setItem("review-course", course); } catch {}
 const base = `/courses/${course}/review/site/`;
 const $ = id => document.getElementById(id);
 let items = [], verdicts = {}, shown = [], cur = 0, side = "paper", data = null;   // shown: the list's entries, {it, s}
@@ -148,6 +152,9 @@ async function load() {
   index = Object.fromEntries(entries.map(e => [e.id, e]));
   answers = runs.parts || {};
   $("series").innerHTML += series.map(s => `<option value="${s.id}">${escape(s.name)}</option>`).join("");
+  const courses = await json("/api/courses", []);              // (every course with a review list: another opens its own)
+  $("course").innerHTML = courses.map(c => `<option value="${c.id}" ${c.id === course ? "selected" : ""}>${escape(c.name)}</option>`).join("");
+  $("course").onchange = () => { location.href = `${location.pathname}?course=${$("course").value}`; };
   const [want, s] = location.hash.slice(1).split(":");
   if (SIDES[s]) side = s;
   filter(want); show();

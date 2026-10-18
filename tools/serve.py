@@ -7,7 +7,8 @@ Serves, read-only, site/, tools/devsite/ and courses/ from the repository (nothi
 verdicts: POST /api/review/<course> (JSON) {"key": "<id>:<side>" (paper, ms or labels), "status": "ok" | "wrong" | "",
 "note"}, recorded in courses/<course>/review.json under "question" (the maintainer's verdicts, kept with the code).
 GET /api/original/<course>/<id>/<paper|ms>[?mark=<page>:<x0>,<y0>,<x1>,<y1>] renders the question's original, a
-place outlined (converter/review.py; header X-Mark-Y: the outline's top in px).
+place outlined (converter/review.py; header X-Mark-Y: the outline's top in px), for any course; GET /api/courses lists
+the courses with a review list ([{id, name}]: the page's course menu).
 """
 import argparse, functools, json, os, re, sys, threading, time
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
@@ -55,15 +56,30 @@ class Handler(SimpleHTTPRequestHandler):
         if m:
             self.original(m, self.path.partition("?")[2])
             return
+        if path == "/api/courses":
+            self.courses()
+            return
         if not os.path.realpath(self.translate_path(path)).startswith(SERVED):   # (as the path resolves: no "..")
             self.send_error(404)
             return
         super().do_GET()
 
+    def courses(self):
+        out = []
+        for c in sorted(os.listdir(os.path.join(ROOT, "courses"))):
+            conf = os.path.join(ROOT, "courses", c, "course.json")
+            if os.path.exists(conf) and os.path.exists(os.path.join(ROOT, "courses", c, "review", "site", "questions.json")):
+                out.append({"id": c, "name": json.load(open(conf))["name"]})
+        body = json.dumps(out).encode()
+        self.send_response(200)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
     def original(self, m, query):
-        from common import COURSE
         from converter.review import question_png
-        if m.group(1) != COURSE:
+        if not os.path.isdir(os.path.join(ROOT, "courses", m.group(1), "papers")):
             self.send_error(404)
             return
         mark = None
@@ -71,7 +87,7 @@ class Handler(SimpleHTTPRequestHandler):
         if q:
             mark = (int(q.group(1)), [float(q.group(k)) for k in range(2, 6)])
         try:
-            got = question_png(m.group(2), m.group(3), mark)
+            got = question_png(m.group(2), m.group(3), mark, course=m.group(1))
         except (KeyError, FileNotFoundError, ValueError):
             got = None
         if got is None:
