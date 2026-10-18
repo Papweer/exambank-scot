@@ -143,6 +143,13 @@ const books = await page.$$eval(".bd-book", els => els.map(b => b.querySelectorA
 check(books.length === 2 && books.every(n => n % 4 === 0), "two booklets of whole folded sheets", JSON.stringify(books));
 check(await page.$$eval(".bd-page[data-kind='cover'] .bd-notice", els => els.length === 2 && els.every(e => /Qualifications Scotland/.test(e.textContent) && !/practice/i.test(e.textContent))),
       "each cover carries the notice");
+await page.evaluate(() => { BD.zoom = 1; bdFit(); });          // (two pages across, from a zoom set by hand: both in view)
+await page.click('[data-act="bd-view"][data-v="spread"]');
+await until(() => document.querySelector('.bd-sheets[data-view="spread"]'));
+check(await page.evaluate(() => { const [a, b] = $$(".bd-sheets .bd-page"), c = $(".bd-canvas").getBoundingClientRect(), ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect();
+  return Math.abs(ra.top - rb.top) < 1 && rb.left > ra.right && rb.right <= c.right; }), "two pages across: side by side, both in view");
+await page.click('[data-act="bd-view"][data-v="column"]');
+await until(() => document.querySelector('.bd-sheets[data-view="column"]'));
 await page.click('[data-act="bd-scheme"]');
 await until(() => document.querySelectorAll(".bd-mspage").length > 1);
 check(await page.$eval(".bd-msnote", el => /Qualifications Scotland/.test(el.textContent)), "the marking instructions, with their copyright note");

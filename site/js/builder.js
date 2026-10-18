@@ -781,7 +781,7 @@ document.addEventListener("click", ev => {
     case "bd-time": BD.L.time = +d.d ? Math.max(5, bdTime() + +d.d) : null; return redraw();
     case "bd-spaceall": { const before = new Map(BD.space); BD.space.clear(); redraw(); return toast("Answer space back to the exam's", () => { BD.space = before; redraw(); }); }
     case "bd-extra": BD.L.extra = Math.max(0, Math.min(6, BD.L.extra + +d.d)); return redraw();
-    case "bd-view": BD.view = d.v; store.set("bdview", d.v); return redraw();
+    case "bd-view": BD.view = d.v; BD.zoom = null; store.set("bdview", d.v); return redraw();   // (fitted to the width again: two pages at a zoom set by hand ran off the right)
     case "bd-zoom": {
       const p = BD.z / PRINT;
       BD.zoom = +d.d === 0 ? null : +d.d > 0 ? (BD_ZOOMS.find(z => z > p + 0.01) ?? BD.zoom) : ([...BD_ZOOMS].reverse().find(z => z < p - 0.01) ?? BD.zoom);

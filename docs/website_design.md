@@ -115,10 +115,11 @@ marking scheme, export and sharing.
 - **The frame**: Contents at the left with the marks breakdown under it; at the right the paper's name (its recent
   papers), whether it is saved, its summary, Export PDF, Share and Start a new paper, with Practise this paper and Save
   a copy in ⋯, then the layout settings (below 1280 px a panel opened from the tools; below 1024 px both sides open
-  over the pages). No heading: the title and subtitle are the cover's. The view tools float at the foot of the pages,
-  centred: the Paper 1 / Paper 2 jump, one page or two pages across (page 1 on the left, pairs 1–2, 3–4; one by
-  default, the user's to switch), zoom, the marking scheme. The pages open as wide as fits (never past the printed
-  size).
+  over the pages, which then take the whole width). Both sides stay in view as the page scrolls, held where they start.
+  No heading: the title and subtitle are the cover's. The view tools float at the foot of the pages, centred: the Paper
+  1 / Paper 2 jump, one page or two pages across (page 1 on the left, pairs 1–2, 3–4; one by default, the user's to
+  switch; switching fits the pages to the width again, 2026-10-18), zoom, the marking scheme. The pages open as wide as
+  fits (never past the printed size).
 - **The contents**: two lines a question (number, where it is from, marks; its topic with the unit's colour); a row
   dragged anywhere reorders its section, the rows sliding aside (on touch after a press and hold; the list scrolls
   near its edges; Alt with the arrows); the question in view on the pages marked in the list; a row's click finds and
