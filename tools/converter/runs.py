@@ -90,17 +90,18 @@ def underlines(r, glyphs):
 
 
 def underline_rules(glyphs, drawings):
-    """the indices of a region's rules that underline text: horizontal, UNDER_MIN long or more, with glyphs just above
-    them and no longer than what stands over them (underlines), and standing alone (a wire, an arrow's shaft or a
-    graph's line under a label joins other lines at its ends: 2012 P1 Q31's "12 V", 2008 P1 Q21's "30 m s⁻¹"); each
-    tried against the glyphs whose baselines lie within an em above it, found by bisection"""
+    """the indices of a region's rules that underline text: horizontal, solid (a dashed one is a diagram's: N5 2025 P2
+    Q14's layer line under "pipe being investigated"), UNDER_MIN long or more, with glyphs just above them and no
+    longer than what stands over them (underlines), and standing alone (a wire, an arrow's shaft or a graph's line
+    under a label joins other lines at its ends: 2012 P1 Q31's "12 V", 2008 P1 Q21's "30 m s⁻¹"); each tried against
+    the glyphs whose baselines lie within an em above it, found by bisection"""
     printed = sorted(((g["y"], k, g) for k, g in enumerate(glyphs) if not g["c"].isspace()), key=lambda t: (t[0], t[1]))
     ys = [t[0] for t in printed]
     big = max((g["sz"] for _, _, g in printed), default=0.0)
     out = set()
     for i, d in drawings:
         r = d["r"]
-        if d["k"] != "h" or r[2] - r[0] < UNDER_MIN:
+        if d["k"] != "h" or d.get("dash") or r[2] - r[0] < UNDER_MIN:
             continue
         mid = (r[1] + r[3]) / 2
         near = printed[bisect.bisect_left(ys, mid - big - 1e-6):bisect.bisect_left(ys, mid)]

@@ -76,7 +76,9 @@ def segments(d):
 
 
 def _bars(drawings):
-    return [(i, s) for i, d in drawings for s in segments(d)
+    """the rules that may be a fraction's bar or a root's vinculum: level, thin, solid (a dashed one is a diagram's:
+    N5 2025 P2 Q14's layer lines between its labels "pipe being investigated" and "earth layer")"""
+    return [(i, s) for i, d in drawings if not d.get("dash") for s in segments(d)
             if s["k"] == "h" and s["r"][3] - s["r"][1] <= BAR_MAX
             and BAR_LENGTH[0] <= s["r"][2] - s["r"][0] <= BAR_LENGTH[1]]
 

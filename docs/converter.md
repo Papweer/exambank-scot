@@ -168,8 +168,9 @@ its text is justified.
   its digits'); maths and symbol runs keep their printed size (inline variables are Times italic at 12 pt in 11 pt
   text); the old schemes' scaled MathType working keeps its scale. Numbers nearer its letters' size than MathType's
   11 pt in 12 pt (most schemes': the 2025 scheme's θ, = and digits all at 11.81 pt) give the formula `num`: 1.0.
-- **LaTeX**: glyphs in x order with their script levels; fractions from the bars (numerator on the bar, denominator
-  under it; narrower bars first); roots from a bar with a stroke, or a "√" glyph over what follows; tall brackets as
+- **LaTeX**: glyphs in x order with their script levels; fractions from the bars (solid rules: a dashed line is a
+  diagram's, N5 2025 P2 Q14's layer lines between its labels; numerator on the bar, denominator under it; narrower bars
+  first); roots from a bar with a stroke, or a "√" glyph over what follows; tall brackets as
   `\left( … \right)` (pieces stacked at one x, a new bracket starting at a top piece under a finished one: brackets
   set one under the other); MathType's accents (MT Extra's dot, hat, tilde, arrow) set over a glyph as `\dot{H}`,
   the glyph maths however it is set; Greek and symbols by their Unicode names; italic letters as variables, upright multi-letter runs
@@ -183,7 +184,7 @@ its text is justified.
 - **MathType's extent**: MathType writes no space glyphs, so digits, operators and brackets set against a formula
   with no space between are the formula's; text typed with spaces stays text. A bracket a formula cannot close is the
   text's.
-- **Runs**: style from the flags, underline from a rule under the text, scripts from the row model, size where it
+- **Runs**: style from the flags, underline from a solid rule under the text (a dashed one is a diagram's line), scripts from the row model, size where it
   differs from the body, colour where not black, letter spacing (`ls`) where a line was printed condensed or spread,
   the decimal point as printed (a raised full stop between digits becomes "·"), bullets told from decimal points by
   position.
