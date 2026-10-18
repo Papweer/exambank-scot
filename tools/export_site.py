@@ -6,7 +6,8 @@ reads the converter's development export (courses/<course>/review/site/q/: run `
 all` first), the course's classification (classification/<paper>.json, through tools/catalogue.py) and its course.json,
 and writes
 
-  site/data/courses.json                 [{id, name, level, subject}], every course exported, by level
+  site/data/courses.json                 [{id, name, level, subject}], every course exported and classified, by
+                                         level (a course exported for its classification to read stays out)
   site/data/<course>/index.json          one entry per question: what Browse, Practice and the builder filter by
   site/data/<course>/search.json         {id: plain text} for free-text search
   site/data/<course>/taxonomy.json       the course's vocabulary for the filters, with its relationships typeset as
@@ -231,8 +232,12 @@ def main():
     save_json(os.path.join(OUT, "taxonomy.json"), {**taxonomy.load(), "relationships": relationships(taxonomy.formula_codes())})
     res = resources()
     save_json(os.path.join(OUT, "profile.json"), profile(res))
-    courses = load_json(os.path.join(SITE_DIR, "data", "courses.json"), [])
-    courses = [c for c in courses if c["id"] != COURSE] + [{k: CONFIG[k] for k in ("id", "name", "level", "subject")}]
+    courses = [c for c in load_json(os.path.join(SITE_DIR, "data", "courses.json"), []) if c["id"] != COURSE]
+    unlabelled = sum(1 for e in index if e.get("topics") is None)
+    if unlabelled:              # (exported for its classification to read, a course stays off the site until labelled:
+        print(f"{unlabelled} questions not classified yet: the course stays out of site/data/courses.json")
+    else:                       #  a question without labels breaks Browse)
+        courses.append({k: CONFIG[k] for k in ("id", "name", "level", "subject")})
     order = ["National 5", "Higher", "Advanced Higher"]          # (the first is the one a first visit opens)
     save_json(os.path.join(SITE_DIR, "data", "courses.json"),
               sorted(courses, key=lambda c: (order.index(c["level"]) if c["level"] in order else 3, c["subject"])))

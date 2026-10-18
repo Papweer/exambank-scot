@@ -8,18 +8,52 @@ COURSE=higher-chemistry .venv/bin/python tools/words.py
 ```
 
 What serves every course lives in `shared/` (the classification's fields and the families' kinds, the MathJax tuning,
-sqa-font's extra sources, the 2025 National 5 booklets the generated papers copy).
+sqa-font's extra sources, the 2025 National 5 booklets the generated papers copy, the glyph names).
 
 Only questions that can be practised one at a time come in: listening papers, questions answered from a passage,
 essays, whole-passage translations and papers done on a computer stay out, and so does a course left with a third of
 its exam or less (`docs/subjects.md`, "What the site leaves out", with each subject's papers).
+
+Each step below ends with what to check before the next and the pitfalls earlier courses met (National 5 Physics and
+Advanced Higher Physics, 2026-10-18). Every step's output is looked at by hand; the guide says where to look.
+
+## How the work goes
+
+The order, and what runs while you do something else:
+
+1. Papers, course reports and the specification downloaded (step 1), `course.json` (2), indexes (3), facts (4).
+2. As soon as the papers and reports are in: a sub-agent drafts the classification vocabulary (step 6, 1-4: topics,
+   relationships, routine and challenging, `reports/intended.json`), about 35 minutes, while you do 3-5. Give it
+   Higher's or N5's `taxonomy.md` as the model to follow and ask it to list its doubts.
+3. Before the first converter change: `tools/regress.py save pre-<course> --all --every-course` (seconds), the
+   baseline every later check compares with.
+4. Conversion (step 5): the longest part, a loop of fixes checked on every course.
+5. The classification's test batch, then the full batch (step 6): 10-15 minutes each, waiting on the API; read the
+   prose reports by hand meanwhile.
+6. Export, the site and its tests (step 7); the docs and the commits (Finishing).
+
+Where AH Physics' 2 h 35 min went: 20 minutes on the indexes for a course without multiple choice, 50 on converter
+rules, 25 on checking them against Higher and N5 (six full runs where the sample sweep would have done, and a rule
+whose loop over every drawing timed out on Higher), 25 waiting on the two batches, 25 on the site and its tests.
+
+Rules that hold throughout:
+
+- A fix is a general rule about the documents, never a patch for one question; what no rule can do goes by hand
+  (`maths_hand.json`, the overrides files) and is listed in `docs/known_issues.md`.
+- Every paid model request goes through the Batch API (`tools/batches.py`), within the budget; a paid run is never
+  repeated: what it got wrong is fixed by hand.
+- `courses/<course>/review.json` is written by the review page while you work: never stashed, reset or committed by
+  you.
+- When another session works in the same folder, commit only your own changes (`git apply --cached` for your hunks
+  of a shared file); never push.
 
 ## 1. The papers
 
 Put the question papers and marking instructions in `courses/<course>/papers/<folder>/<year>_paper.pdf` and
 `<year>_ms.pdf`, a folder per series (a version of the course: `modern` for the papers in the SQA's current layout,
 `old_higher`, `revised_higher`…). Scans without a text layer are skipped. The sciences' sheets go there too (the
-relationships sheet from the subject's page at sqa.org.uk).
+relationships sheet from the subject's page at sqa.org.uk). The course reports go in `courses/<course>/reports/`
+(`modern_<year>.pdf`), the specification wherever the vocabulary's author reads it (not in git).
 
 Where they are (found 2026-10-17; more in `docs/subjects.md`, "Where the papers are"):
 
@@ -38,6 +72,18 @@ Where they are (found 2026-10-17; more in `docs/subjects.md`, "Where the papers 
   text.
 - For one subject's older papers: mrmackenzie.co.uk (Higher Physics 1992–1999), chemistry-teaching-resources.com
   (Higher Chemistry and CSYS 1973–1999), maths.scot (Higher Mathematics from 1995).
+- Course reports: sqa.org.uk for the latest years (2023–2025), the Wayback Machine for 2015–2022; the reports from
+  2019 on comment part by part, the earlier ones list questions done well and found demanding.
+
+Check: every year the course was sat has a paper and a scheme (none was sat in 2020; 2021 has resource papers only),
+each opens with a text layer, and the reports cover the years the site claims.
+
+Pitfalls:
+
+- The Wayback Machine is sometimes down: write down what is missing (`docs/classification.md`, the course's "where it
+  stands") and look again later rather than wait (AH's old reports, 2026-10-18).
+- 2013-2015 sat old, Revised and CfE papers side by side, sharing questions: they all come in; the export keeps one
+  copy of each identical question (the newest series').
 
 ## 2. `course.json`
 
@@ -87,6 +133,15 @@ Where they are (found 2026-10-17; more in `docs/subjects.md`, "Where the papers 
   changing back), for a course with multiple choice.
 - `reports_by_part`: the course reports that name parts one by one (`tools/reports.py`).
 
+Pitfalls:
+
+- `reports_by_part` lists only the reports that comment part by part (2019, 2022-2025). The earlier ones' lists read
+  wrongly by machine ("A small number of candidates confused …" is not "a few managed"): they are read by hand
+  (step 6).
+- A unit name longer than Higher's ("Rotational motion and astrophysics") needs its `units_short`, and a look at the
+  question page's details panel (step 7).
+- `exam` is the 2027 format: check its marks against the course specification's, not the last paper's.
+
 ## 3. The indexes
 
 ```
@@ -103,6 +158,20 @@ and (b)). Without multiple choice, a scheme's rows start at its "Marking Instruc
 2007-2009's "Sample answer and mark allocation"): its general principles come first, with numbered lists of their
 own. The index steps' layout rules (where Paper 2 starts, the MARKS column, two-column
 multiple choice) were tuned on Higher Physics: expect to adjust them on the first papers of another subject.
+
+Check: per paper, the number of questions the paper has, numbered without gaps; every written part with a marking row
+(`parts.py`'s line per paper); a few papers of each series opened beside their index (the regions on the right pages).
+
+Pitfalls:
+
+- Part labels in garbled fonts are not read (N5: ten labels, injected in `parts_overrides.json`); the facts (step 4)
+  find them, as a part whose marks do not add up.
+- A question's own "Total marks 14" is not a booklet cover's "Total marks —" (N5 2014 lost a question's last page).
+- A scheme's question column can move from page to page (Revised AH 2013): a column rule that only looks right of
+  the first number found keeps the rest.
+- Sorting labels by their rows' y misorders "(A)" printed level with "(i)": keep the reading order.
+- After changing an index tool, run it on the other courses too and read `git diff` of their `index/` files: each
+  change must be a correction (Higher 2015 Q1's row moved to its table's rule).
 
 ## 4. The classification files' facts
 
@@ -127,26 +196,61 @@ Physics' hand-set facts for all its 2015–2026 papers and for its older ones bu
 Higher 2012 and 2015: their schemes' marks are read from the wrong column or not at all; their files were set by
 hand), and N5's and AH's.
 
+Check: every paper written (none listed), each paper's total as printed (AH: 140 marks 2016-19, 155 from 2020, 100
+for the old and Revised papers), and `--check` still clean on the other courses after any change to the tool.
+
+Pitfalls:
+
+- A mark set closer to its text than usual is not read as a mark (N5 2014 Q3(b)(ii)): name its place in
+  `parts_overrides.json` (`"marks": [[page, y]]`).
+- Fix the cause (a label, a mark's place) before reaching for `facts_overrides.json`: the converter reads the same
+  indexes, and a wrong index shows again there.
+
 ## 5. Conversion
 
 ```
 COURSE=<course> .venv/bin/python tools/convert.py --stage names            # name the glyphs the PDFs cannot
-COURSE=<course> .venv/bin/python tools/convert.py --testset --stage all    # the test set first
-COURSE=<course> .venv/bin/python tools/convert.py --all --stage all        # then everything (background, timeout)
+COURSE=<course> .venv/bin/python tools/convert.py --all --stage all        # once, to see what fails (background)
+COURSE=<course> .venv/bin/python tools/convert.py --failed --stage S       # after each fix: only what failed
+.venv/bin/python tools/regress.py sweep pre-<course>                        # a block of fixes done: every course
+COURSE=<course> .venv/bin/python tools/convert.py --all --stage all        # then one full run per course
 COURSE=<course> .venv/bin/python tools/convert.py --all --stage compare    # house-font paper sides against the originals
 ```
+
+The loop: run the new course once in full and group what fails by stage and by cause; fix the commonest cause as a
+general rule; rerun that stage's failures (`--failed`) until they pass; when a block of fixes is done, sweep every
+course's sample (`regress.py sweep`, about a minute: every tenth question and each course's ten heaviest, compared
+with the baseline, with their times) and read each difference in the other courses (each must be an improvement);
+then one full run of every course, the full diff (`regress.py diff pre-<course> --all --every-course`), a commit,
+and the snapshot saved again.
 
 - `testset.json`: choose questions so every hard case of the papers appears in every series (options as text, graphs
   and tables, "which row" tables, display equations, nuclear notation, labelled figures, photographs, rotated text,
   sub-parts, questions over several pages, the old papers' quirks, the schemes' layouts).
 - Glyphs nothing names fail coverage: name them by outline key in `shared/glyph_names.json` (every course's).
-- Formulas the rules read wrongly: the maths fallback (`convert.py --stage maths-model`, paid: only with the
-  go-ahead) and `maths_hand.json`.
-- Fixes are general rules about the documents (`docs/converter.md`), checked against every course: before the first,
-  `tools/regress.py save NAME --sample --every-course`; after each fix, `convert.py --failed --stage S` (only what
-  failed, for the stage it failed); before a full run, `tools/regress.py sweep NAME` (every course's sample, about a
-  minute, its differences and any question much slower than before); one full run when a block of fixes is done.
-- The maths fallback, like every paid run, goes through the Batch API.
+- Formulas the rules read wrongly: the maths fallback (`convert.py --stage maths-model`, paid: a batch, within the
+  budget) and `maths_hand.json`.
+- Fixes are general rules about the documents (`docs/converter.md`), each in the code with the papers that showed it.
+
+Check: maths and coverage pass on every question; re-setting and structure on all but a handful, each named in
+`docs/known_issues.md` with its cause; the other courses' checks no worse than at the baseline; the compare stage run.
+
+Pitfalls:
+
+- Running every question again after each fix: AH ran whole courses six times. `--failed` while fixing, the sweep
+  before a full run, one full run per block.
+- Code over every drawing of a page (clip windows, overlaps) must not compare each drawing with every other: pages of
+  thousands of strokes (Higher 2023 P1 Q1, 2023 P2 Q9) then time out. A full run is quick from its caches (a minute or
+  two a course) and slow only after a change that makes them be rebuilt, which is when such code runs: the sweep
+  lists any question much slower than at the baseline.
+- A rule right for the new course can move another course's output: AH's band joining made a false table in N5 2022
+  P2 Q9 and an empty band shifted N5's scheme rows 4.75 pt; both were caught by reading the sweep's differences.
+- New papers bring new kerning pairs: rebuild sqa-font (`tools/sqa_font.py`), then the layout fixtures
+  (`tools/tests/make_layout_fixtures.py`) and `npm run test:layout`, or the layout tests fail on a few hundredths of a
+  point.
+- What no general rule reads is given by hand and listed, not chased: MathType's piles of working inside one bracket
+  (AH 2024-2025 schemes, `maths_hand.json` as `aligned` rows), struck-through working (`\cancel`), a figure's box
+  reaching into the text of an imprint paper.
 
 ## 6. The classification
 
@@ -168,6 +272,32 @@ COURSE=<course> .venv/bin/python tools/convert.py --all --stage compare    # hou
 A new subject family adds `shared/classification/kinds/<family>.md` (its kinds of task), its command words
 (`tools/export_site.py` `COMMANDS`) and the site's names for them (`profiles.js`: `commands`, `kinds`).
 
+Choosing the test papers: a year with a part-by-part report (2024), one with a prose report (2016) and one of the
+oldest series (its off-course content). `classify.py run --dry` first: the instructions and the run's size.
+
+Check: after the test, the report's agreement with the part-by-part reports (AH 96%), the reports' statements of
+intent, each paper's non-routine share (about a fifth of the marks at most) and the off-course notes on the old
+papers; after the full run, `classify.py challenging` empty but for the parts named as kept by hand, and
+`tools/check.py` with no problems.
+
+Pitfalls:
+
+- `reports.py --show` is read line by line before anything relies on it. Readings it has got wrong: a heading over
+  several parts outvoting a part's own comment (now dropped); "Many could sketch the graph, although only some
+  correctly"; "However, many could not explain …"; "a reason why the reading did not reach zero" (the reading, not
+  the candidates); "the unfamiliar relationship" (the setter's word). It still cannot read "of those who found the
+  point, most could justify it" or "many calculated the speed rather than the velocity": `challenging` lists such
+  parts to decide by hand.
+- The prose reports are read by hand while the batches run: the lists of questions done well and found demanding,
+  and the comments on the assessment before them ("marks lower than anticipated", "operated as an 'A' type"), into
+  `reports/prose.json`, one entry per part they speak of.
+- The model takes what the setters meant ("anticipated to be challenging") for how candidates did: the course's
+  Challenging section says they differ, with the reports' cases where they did (AH 2016 Q3(b)).
+- Open-ended questions are challenging always, whatever share gained a mark.
+- Years without a report (2020, 2026, most old papers) keep the model's labels, which run low on challenging (N5 33-35%
+  against 38-53%, AH 26-27% against 37-57%): say so in the course's "where it stands".
+- Cost so far: Higher $5.62, N5 $3.82, AH $5.44 (test and full run).
+
 ## 7. Review, export and the site
 
 - Look through the review page (`COURSE=<course> .venv/bin/python tools/serve.py`: it renders that course's
@@ -178,6 +308,31 @@ A new subject family adds `shared/classification/kinds/<family>.md` (its kinds o
 - The site's `BASE` profile fits the SQA sciences (command words, kinds' names, the 2025 National 5 booklet layout).
   A course of another family cannot give its own yet: `tools/export_site.py`'s `profile()` passes the site only the
   series, share codes, multiple-choice letters, units' short names, exam and sample (`docs/subjects.md`, "Labels").
+
+Check: `npm test`, `npm run test:layout`, `npm run test:editor` and `pytest tools/tests` pass; the course's Browse, a
+question page (its details panel), Practice (a custom set by marks, "A full exam") and the paper builder's booklet and
+scheme looked at in the browser.
+
+Pitfalls:
+
+- The course is exported before it is classified (the classification reads the export); until its questions have
+  labels the export keeps it out of `site/data/courses.json`, since an unlabelled question breaks Browse and so every
+  browser test run in the folder. Export it again after the classification to list it.
+- A converter change since the other courses were exported: export them again too, so the site shows the fixes.
+- A course whose exam has a new shape (no multiple choice, one section) meets the site's assumptions: the question
+  type filter, the full exam, the booklet's "SECTION 1", the scheme's section headings, a new question's kind
+  (`courseTypes()`, `sectioned()` in `app.js`); walk every page with it.
+- Courses are listed by level, then subject (`courses.json`): the first, which a first visit opens, is now N5
+  Physics; N5 Biology or Chemistry would come before it.
+
+## Finishing
+
+- Docs: `docs/subjects.md` (the course's line in the plan, its open items), `docs/classification.md` (the course's
+  "where it stands": runs, cost, agreement with the reports, what was set by hand), `docs/known_issues.md` (every
+  question left failing a check, with its cause), and this guide when the course taught something new.
+- Commits, one per block: the index tools with the course's data; the converter's rules with their docs; the report
+  reader; the classification; the site; the docs.
+- The report to the maintainer: the checks' numbers, the classification's agreement and cost, what is open.
 
 ## What is still Higher Physics' or the sciences'
 
