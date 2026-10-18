@@ -60,7 +60,8 @@ filters window with every one (fixed columns by group, about as tall as each oth
 the bottom by unit, sit high (2026-10-17): What it covers with Your paper and practice, The question, Where it comes
 from with Your questions; each filter on a grey panel). Routine and challenging are a part's: they find a question by its parts, and while a part filter is on
 each result lists its parts with those that match marked. The search above the results; the results as cards (a list, a table and large previews on a switch)
-with the whole question as each picture (the marks and a star on its corner; no description of a question anywhere on the site); a question opening over the results; Add on each result
+with the whole question as each picture (the marks and a star on its corner; no description of a question anywhere on the site); a question opening over the results (a multiple-choice
+question's Answer: the question with its answer boxed in green where it is printed, 2026-10-18); Add on each result
 and a Select mode (a click anywhere on a question picks it, shift-click a run, a drag across the results a run, mouse
 or touch, as in Photos); pages of 24; off-course questions hidden until asked for; the filters in use as chips;
 Practise these (the results or a selection to Practice); the practice record as a filter and on each result; no
@@ -76,7 +77,8 @@ kind of drawing, contains, maths needed, and how candidates did (the course repo
   type; the site's own steppers, no browser arrows on number boxes), the order, a timer (exam pace, +25% or −20%). No
   practice list of its own and no spaced repetition.
 - **One at a time**: each question with only its parts that match the filters and a narrow answer column beside it
-  (multiple choice as a column of letters, marked on the click) that widens when the scheme shows; the scheme once the
+  (multiple choice as a column of letters, marked on the click, and the answer then boxed in green on the question;
+  boxed on the questions shown when a paper is marked too) that widens when the scheme shows; the scheme once the
   whole question is done, in its own panel scrolling on its own with the marks in a panel under it; on wider sites the
   page fits the screen and never scrolls: the question in a panel of its own (its source and marks in its head),
   scrolling inside it as the scheme does, its top and foot in line with the answer column's (2026-10-17); Previous and Next

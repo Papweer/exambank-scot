@@ -64,6 +64,9 @@ await until(() => document.querySelector(".b-modal .sheet"));
 await page.click('.b-modal [data-act="b-tab"][data-v="scheme"]');
 await until(() => document.querySelector(".b-modal .sheet, .b-modal .answer-key"));
 check(true, "a question opens over the results, with its scheme");
+await page.evaluate(() => { B.preview = C.entries.find(e => e.type === "mcq").id; B.previewTab = "scheme"; renderModal(); });
+await until(() => document.querySelector(".b-modal .answer-box"));
+check(true, "a multiple-choice answer is boxed on its question");
 await page.keyboard.press("Escape");
 
 // ---------- a question's page ----------

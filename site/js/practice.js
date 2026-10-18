@@ -166,9 +166,10 @@ function drawDesk(desk) {
   need([id]).then(() => {
     if (!desk.isConnected) return;
     const q = C.q[id], ps = it.parts, n = +desk.dataset.i + 1;
+    const answer = q.type === "mcq" && (PR.run.done[id] || PR.run.finished) ? C.byId[id].answer : null;   // (boxed once answered, or when marking)
     desk.innerHTML = "";
-    if (kind === "q") desk.appendChild(sheet(drawQuestion(trimmed(q, ps && new Set(ps), n))));
-    else if (kind === "part") desk.appendChild(sheet(drawQuestion(trimmed(q, desk.dataset.part === "q" ? null : partWithLeadIns(q, desk.dataset.part), n))));
+    if (kind === "q") desk.appendChild(sheet(drawQuestion(trimmed(q, ps && new Set(ps), n), { answer })));
+    else if (kind === "part") desk.appendChild(sheet(drawQuestion(trimmed(q, desk.dataset.part === "q" ? null : partWithLeadIns(q, desk.dataset.part), n), { answer })));
     else { const s = drawScheme(trimmed(q, ps && new Set(ps), n)); if (s) desk.appendChild(sheet(s, { pad: 14, cls: "scheme-sheet" })); }
     fit(desk);
     widthObs.observe(desk);
@@ -610,6 +611,8 @@ document.addEventListener("click", ev => {
       R.chosen[it.id] = d.v; R.done[it.id] = true;
       noteTry(it.id, d.v === e.answer ? 1 : 0, 1);
       $("#pr-answer").innerHTML = answerHtml(); $("#pr-progress").innerHTML = progressHtml();
+      const desk = $('.pr-one .pr-desk[data-draw="q"]');   // (the question again, its answer boxed)
+      if (desk) { desk.classList.remove("drawn"); drawDesk(desk); }
       return;
     }
     case "pr-reveal": {

@@ -362,7 +362,7 @@ function fillDesks(root) {                                 // question and schem
       if (!desk.isConnected) return;
       desk.innerHTML = "";
       const q = C.q[id];
-      if (scheme && q.type === "mcq") desk.appendChild(answerKey(C.byId[id]));
+      if (scheme && q.type === "mcq") answeredInto(desk, q, C.byId[id].answer, { pad: 20 });   // (the question, its answer boxed)
       else { const d = scheme ? drawScheme(q) : drawQuestion(q); if (d) desk.appendChild(sheet(d, { pad: scheme ? 14 : 20, pref: desk.closest(".b-big") ? 1.15 : null })); }
       fit(desk.parentElement);
       if (desk.parentElement.classList.contains("b-big-paper")) wholeObs.observe(desk);
@@ -418,7 +418,7 @@ function renderQuestion(main, id) {
     </div>`;
   const desk = $("#desk", main);
   if (tab === "question") desk.appendChild(sheet(drawQuestion(q)));
-  else if (q.type === "mcq") desk.appendChild(answerKey(e));
+  else if (q.type === "mcq") answeredInto(desk, q, e.answer);
   else { const s = drawScheme(q); if (s) desk.appendChild(sheet(s, { pad: 14, cls: "scheme-sheet" })); }
 }
 

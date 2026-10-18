@@ -195,6 +195,9 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
               border-radius: var(--r-sheet); box-shadow: var(--shadow-paper); filter: var(--paper-filter); }
 .answer-key span { font-size: .86em; font-weight: 600; color: #5b616b; }
 .answer-key b { font-size: 40px; line-height: 1.1; font-weight: 600; }
+/* a multiple-choice question's answer boxed where it is printed (drawQuestion's answer; on the paper, so one green in
+   every scheme; under the text) */
+.answer-box { position: absolute; border: 1.75px solid #16a34a; border-radius: 3px; background: rgba(22, 163, 74, .1); pointer-events: none; }
 
 /* ---------- page header: a title ---------- */
 .main { width: 100%; min-width: 0; padding: var(--gap-lg) var(--gutter) 72px; }

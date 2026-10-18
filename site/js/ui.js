@@ -142,16 +142,43 @@ function orderedPieces(q) {
   const rank = k => { const i = order.indexOf(k); return i < 0 ? order.length : i; };
   return Object.entries(q.pieces || {}).sort((a, b) => rank(a[0]) - rank(b[0]));
 }
-// a question's pieces stacked (no answer space), the number edges in line: {el, w, h}
-function drawQuestion(q, { num = q.source?.q ?? 1, gap = 9, marks = true } = {}) {   // (a question of your own made new: no paper, number 1)
+// Where a multiple-choice question prints its answer: the option of that letter (a group), or its row of a table of
+// options, as boxes [x, y, w, h] in a piece's frame
+function answerBoxes(objects, key, ox = 0, oy = 0, out = []) {
+  for (const o of objects) {
+    const x = ox + (o.x || 0), y = oy + (o.y || 0);
+    if (o.t === "group") {
+      if (o.role === "option" && o.key === key) out.push([x, y, o.w, o.h]);
+      else answerBoxes(o.children || [], key, x, y, out);
+    } else if (o.t === "table") {
+      const cx = [0], cy = [0];
+      for (const w of o.cols) cx.push(cx.at(-1) + w);
+      for (const h of o.rows) cy.push(cy.at(-1) + h);
+      const r = o.rows.findIndex((_, k) => o.rowkeys?.[k] === key);
+      if (r >= 0) out.push([x, y + cy[r], cx.at(-1), o.rows[r]]);
+      else for (const c of o.cells) answerBoxes(c.children || [], key, x + cx[c.c], y + cy[c.r], out);
+    }
+  }
+  return out;
+}
+// a question's pieces stacked (no answer space), the number edges in line: {el, w, h, answered}; answer: a multiple-choice
+// letter to box in green where it is printed (answered: how many boxes were drawn)
+function drawQuestion(q, { num = q.source?.q ?? 1, gap = 9, marks = true, answer = null } = {}) {   // (a question of your own made new: no paper, number 1)
   addMaths(q.maths);
   const pieces = orderedPieces(q);
   const left = Math.min(0, ...pieces.map(([, p]) => p.x0 || 0));
   const el = document.createElement("div");
   el.className = "qdraw";
-  let w = 0, h = 0;
+  let w = 0, h = 0, answered = 0;
   for (const [, piece] of pieces) {
     const p = renderPiece(fillSlots(q, piece, num, { marks }), q.style, { fill: true });
+    if (answer) for (const [x, y, bw, bh] of answerBoxes(piece.objects, answer)) {
+      const box = document.createElement("div");
+      box.className = "answer-box";
+      Object.assign(box.style, { left: `${x - 4}px`, top: `${y - 2.5}px`, width: `${bw + 8}px`, height: `${bh + 5}px` });
+      p.frame.appendChild(box);
+      answered++;
+    }
     const x0 = Math.min(0, piece.x0 || 0);
     Object.assign(p.style, { width: `${Math.ceil(piece.w - x0)}px`, height: `${Math.ceil(piece.h)}px`,
                              marginLeft: `${x0 - left}px`, marginBottom: `${gap}px` });
@@ -160,7 +187,14 @@ function drawQuestion(q, { num = q.source?.q ?? 1, gap = 9, marks = true } = {})
     h += Math.ceil(piece.h) + gap;
   }
   el.style.width = `${w}px`;
-  return { el, w, h };
+  return { el, w, h, answered };
+}
+// a multiple-choice question with its answer boxed in green, into a desk (where its options are not marked out in the
+// data, its letter under it)
+function answeredInto(desk, q, answer, opts = {}) {
+  const d = drawQuestion(q, { answer });
+  desk.appendChild(sheet(d, opts));
+  if (!d.answered) desk.appendChild(answerKey({ answer }));
 }
 // a question with its scheme's slots filled: each row's max mark, as its scheme gives it (made once a question)
 const schemesFilled = new WeakMap();
