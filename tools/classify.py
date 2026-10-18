@@ -4,7 +4,7 @@ on and what is given when they are left out, routine or not, challenging or not;
 the course. The definitions it is given: shared/classification/fields.md (every course), the subject family's kinds
 (shared/classification/kinds/<family>.md, the family in the course's course.json) and the course's own vocabulary
 (courses/<course>/taxonomy.md: Topics, Relationships, Routine, Challenging; the relationships as the sheet prints them
-from relationships.json). Paid: run only with the maintainer's go-ahead, reruns included.
+from relationships.json). Paid: within the maintainer's budget, through the Batch API, never repeated.
 
   python tools/classify.py run [ids…] [--papers P…] [--all] [--effort E] [--dry] [--force] [--wait S]
                                   one Message Batches request per question (half price), the answers kept (--force:
@@ -377,7 +377,7 @@ def collect(batch_id, wait=3600):
     print(f"{len(got)} parts answered; usage {usage} (~${cost(usage):.2f} at batch prices)")
     for p in problems:
         print("  " + p)
-    if again:                                             # (a paid rerun: only with the maintainer's go-ahead)
+    if again:                                             # (asking again costs: only for what a run left unanswered)
         print(f"answered in part, to ask again: python tools/classify.py run --force {' '.join(sorted(again))}")
 
 

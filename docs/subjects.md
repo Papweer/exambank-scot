@@ -230,9 +230,11 @@ subject" name the needs by their words in italics.
 - **Chemistry**: equations with state symbols, ⇌, charges and e⁻ (MathJax's mhchem is copied into the build but not
   loaded; the maths model has no ⇌; MathLive has no chemistry keys). Structural, skeletal and electron-dot formulae
   and curly-arrow mechanisms are drawings as printed, and candidates draw theirs on paper.
-- **Mathematics**: AH matrices, vectors, sigma, Argand diagrams. The maths model reads fractions, roots, tall
-  brackets, scripts and overlines (`tools/converter/maths.py`), no matrices, column vectors, stacked limits or vector
-  arrows; the MathJax tuning was fitted on Higher Physics' MathType (`tools/fit_mathjax.py`).
+- **Mathematics**: AH matrices, vectors, sigma, Argand diagrams. The converter's maths reader takes fractions, roots
+  (drawn in strokes too), tall brackets, scripts, overlines and, since AH Physics, ∫ and ∑ with their limits stacked
+  (`tools/converter/maths.py`, `tex.py`); not matrices, column vectors, vector arrows, piles of working inside one
+  bracket (given by hand in AH Physics) or struck-through working; the MathJax tuning was fitted on Higher Physics'
+  MathType (`tools/fit_mathjax.py`).
 - **Computing Science**: code in Courier New with "Line n" labels and tab indents; SQL, HTML, CSS, JavaScript, PHP
   (AH); SQA's reference language. sqa-font has no monospace face, and text in another font is drawn in sqa-font but
   measured by its printed advances (`tools/converter/layout.py`).
@@ -495,7 +497,8 @@ Judged by what each step opens up (a recommendation; the next subject is the mai
    boxes, 2017 Q6(c)'s dot over the H, the 2026 course report when it is published), AH Physics (done 2026-10-18:
    2007-2026 converted, classified and on the site, the first course without multiple choice; open: the review, six
    piles of working given by hand, the items in `docs/known_issues.md`, the old AH course reports if they can be
-   found); Chemistry (mhchem and its keys, the data booklet by edition, structures as drawings); Biology
+   found); next AH Mathematics (the maintainer, 2026-10-18: its formulas test the maths reading hardest), then
+   Chemistry (mhchem and its keys, the data booklet by edition, structures as drawings); Biology
    and Human Biology (either/or parts, the first choices); Mathematics and Applications of Mathematics (two papers
    without multiple choice, bullet schemes in their own columns, answer booklets, AH notation); AH Statistics (its
    tables); Environmental Science.
@@ -514,6 +517,8 @@ The maintainer's answers (2026-10-18):
 1. **The order**: N5 Physics first, to prove the groundwork (papers and sections as data, the classification files'
    facts, the course picker); then Chemistry, Biology and Human Biology (N5, Higher); then Mathematics (a family of
    its own); then the AH courses, Applications of Mathematics, Statistics, Mechanics and Environmental Science.
+   Changed as the work went (2026-10-18): AH Physics after N5 Physics, then AH Mathematics, whose formulas test the
+   maths reading hardest, before Chemistry.
 2. **How far back**: the older papers too, as Higher Physics took them (old and Revised Higher, old AH, from 2007
    where the PDFs have text), and 2020's unused and 2021's resource papers; the model pass labels each question on the
    course or off it. Intermediate 2 and Standard Grade (other courses) stay out unless the maintainer says otherwise.
@@ -527,7 +532,9 @@ The maintainer's answers (2026-10-18):
    the formulas filter for Chemistry's data booklet relationships and Mathematics' formulae list too, none for
    Biology.
 7. **Paid runs**: about $150 of credit (perhaps $400 more). Full runs need no go-ahead, but everything is checked
-   before one; a run that goes wrong is never run again: the questions it got wrong are fixed by hand.
+   before one; a run that goes wrong is never run again: the questions it got wrong are fixed by hand. Every request
+   goes through the Batch API, at half the price, however long it takes (the maintainer, 2026-10-18). Spent so far:
+   Higher Physics $5.62, N5 Physics $3.82, AH Physics $5.44.
 8. **Review**: each course on the review page before it is published (a side the comparison clears whole needs no
    look), not holding up the next course.
 9. **The course picker**: courses the site plans to take are shown greyed out; courses it leaves out, or without an

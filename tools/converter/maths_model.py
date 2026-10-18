@@ -1,5 +1,5 @@
 """The maths fallback (docs/converter.md, "Maths fallback"): formulas the rules read wrongly, transcribed by a
-model from their image. Run only with the user's go-ahead (each run costs tokens); answers are stored and reused.
+model from their image. Paid: within the maintainer's budget, as batches; answers are stored and reused.
 
   .venv/bin/python tools/convert.py --stage maths-model [ids…|--all|--failed]   (only formulas failing the maths
                                                                                  check and without a stored answer)

@@ -2,9 +2,10 @@
 
 Past-paper questions from SQA exams, converted from the original PDFs into editable questions (text, maths and
 drawings placed as the paper prints them) with their marking schemes, classified, and served by a static website to
-browse, practise and build papers from. Higher Physics is in: every question from 2007 to 2026 (old Higher, Revised
-Higher, CfE Higher and the current Higher). More subjects come next (`docs/adding_a_course.md`; what each SQA subject
-needs of the site: `docs/subjects.md`).
+browse, practise and build papers from. Three courses are in: Higher Physics (2007-2026: old, Revised, CfE and
+current Higher), National 5 Physics (2014-2026) and Advanced Higher Physics (2007-2026: old, Revised, CfE and current
+AH). More subjects come next (`docs/adding_a_course.md`, step by step with each step's checks and pitfalls; what each
+SQA subject needs of the site, and the order of work: `docs/subjects.md`).
 
 ## Quick start
 
@@ -27,13 +28,14 @@ courses/<course>/     everything one course owns (the tools take COURSE from the
   relationships.json    each relationship as its sheet prints it
   classification/       a file per paper: every question's parts, marks and labels; runs.json the model's answers
   index/                the questions', schemes' and parts' regions on the pages (tools/questions.py, …)
-  reports/              the course reports; course_reports.json what they say part by part
-  review.json           the maintainer's verdicts from the review page
-  *_overrides.json, glyph_names.json, maths_*.json, testset.json     fixes by hand, named glyphs and formulas, the test set
+  reports/              the course reports; prose.json the older ones read by hand, intended.json what they meant
+  course_reports.json   what the part-by-part reports say of each part (tools/reports.py)
+  review.json           the maintainer's verdicts from the review page (written by it while you work)
+  *_overrides.json, maths_*.json, testset.json     fixes by hand, formulas by hand and by the model, the test set
   cache/, review/       made again by the tools (words, the converter's caches, reports, development export)
 shared/               what serves every course: classification/ (the fields, the families' kinds of task), mathjax/
                       (MathJax tuned to MathType), font_sources/ (sqa-font's extra sources), booklet_reference/ (the
-                      2025 National 5 papers the generated papers copy)
+                      2025 National 5 papers the generated papers copy), glyph_names.json (glyphs named by hand)
 tools/                the pipeline (Python, with the venv) and its development pages (devsite/: the review page)
 site/                 the website: js/ (the app; core/ the rendering core), css/, page.html, data/ (the dataset),
                       fonts/ (sqa-font); build.py, serve.py, publish.py
@@ -44,27 +46,34 @@ docs/                 how it all works (below)
 ## The pipeline
 
 ```
+COURSE=<course> before each (default higher-physics):
 .venv/bin/python tools/words.py && .venv/bin/python tools/questions.py     # 1-2 words, questions' regions
 .venv/bin/python tools/marking.py && .venv/bin/python tools/parts.py       # 3-4 schemes, parts
-.venv/bin/python tools/convert.py --all --stage all       # 5 the converter, every question (a few minutes)
-.venv/bin/python tools/classify.py run --papers P         # the labels, by a model (paid: only with the go-ahead), then merge
+.venv/bin/python tools/facts.py                           # each question's parts and marks (classification/)
+.venv/bin/python tools/convert.py --all --stage all       # 5 the converter, every question (a minute or two cached)
+.venv/bin/python tools/reports.py --show                  # the course reports read part by part
+.venv/bin/python tools/export_site.py                     # the site's dataset (the classification reads it)
+.venv/bin/python tools/classify.py run --papers P         # the labels, by a model (paid: a batch), then merge
+.venv/bin/python tools/classify.py challenging            # the labels against what the reports say of each part
 .venv/bin/python tools/check.py                           # the classification's consistency
-.venv/bin/python tools/export_site.py                     # 6 the site's dataset
+.venv/bin/python tools/export_site.py                     # 6 again, with the labels: the course joins the site
 .venv/bin/python tools/serve.py                           # the review page: http://127.0.0.1:8770/tools/devsite/review.html
-.venv/bin/python tools/sqa_font.py                        # sqa-font and its metrics (only when its sources change)
+.venv/bin/python tools/sqa_font.py                        # sqa-font and its metrics (when new papers bring new kerning)
 ```
 
 Steps 1-4 are needed only when papers are added. The converter's options (`--sample`, `--testset`, `--failed`, ids,
-`--stage`), its checks, the comparison and the review page: `docs/converter.md`.
+`--stage`), its checks, the comparison and the review page: `docs/converter.md`. Every paid request (the
+classification, the maths fallback) goes through the Message Batches API (`tools/batches.py`).
 
 ## Tests
 
 ```
 .venv/bin/python -m pytest tools/tests      # converter units, seconds (--slow adds the whole test set)
 npm run test:layout                         # the JavaScript layout model against the Python one, under a second
-npm test                                    # the website (its build), about 20 s
+npm test                                    # the website (its build, served from its own copy), about 20 s
 npm run test:editor                         # the whole question editor, a few minutes
-.venv/bin/python tools/regress.py save|diff NAME --sample    # a converter change before and after
+.venv/bin/python tools/regress.py save NAME --sample --every-course    # before a converter change
+.venv/bin/python tools/regress.py sweep NAME                           # after: every course's sample, about a minute
 ```
 
 ## Docs
@@ -87,7 +96,9 @@ npm run test:editor                         # the whole question editor, a few m
 - Converter fixes are general rules about the documents, never code for one question; a refactor's output must be
   identical (`tools/regress.py`).
 - Page designs are decided by the user from rounds of clickable concepts before anything is built or restyled.
-- Paid model runs (the classification, the maths fallback) only with the maintainer's go-ahead and a token estimate.
+- Paid model runs (the classification, the maths fallback) go ahead within the maintainer's budget once everything
+  they depend on is checked, always through the Batch API, never repeated (`docs/classification.md`).
+- `courses/<course>/review.json` is written by the review page while you work: never stash, reset or commit it.
 - The site is not public yet: no migrations or compatibility code. Printed papers must suit prelims: nothing says
   "practice", and the exam body is Qualifications Scotland.
 - `.env` holds the Anthropic API key: never print or commit it.

@@ -36,7 +36,7 @@ tables placed where the paper prints them, checked against the original. `tools/
 
 ```
 tools/convert.py           python tools/convert.py [ids…|--testset|--sample|--all|--failed] [--stage S|S,T|all]
-                           [--limit s] [--force]; --stage names, compare or maths-model (paid: only with the go-ahead) alone
+                           [--limit s] [--force]; --stage names, compare or maths-model (paid: a batch) alone
 tools/regress.py           snapshots of a run's output and the differences from one (below, "Checking a change")
 tools/converter/
   spec.py        a question's pieces and frames, label boxes, number box, scheme rows (from the indexes)
@@ -436,15 +436,15 @@ the formula keeps its own (0 to 0.6 em). On both courses a formula's width is no
 0.1 em either side and Times' or Trebuchet's dot 0.33-0.37 em wide; a full stop stays Termes's 0.25 em (printed in
 Times, 0.25 em, as often as in Trebuchet, 0.34-0.37).
 
-## Maths fallback (`maths_model.py`; paid: only with the maintainer's go-ahead)
+## Maths fallback (`maths_model.py`; paid: a batch, within the maintainer's budget)
 
-Formulas failing the maths check go, one image each, to a model (image -> LaTeX), all of them in one batch (the
-Message Batches API, `tools/batches.py`: half the price; a second batch for the answers that failed, with the reason);
-an answer is kept only if it passes the same check. Answers are stored in `courses/<course>/maths_model.json` (kept: paid for) and reused; what neither
-the rules nor the model read is written by hand in `courses/<course>/maths_hand.json` (LaTeX, or "not a formula"),
-which wins. Stored answers are keyed by the formula's page and box and go with the formula whose box overlaps theirs
-by half or more. Higher Physics: 17 formulas sent, 13 answers kept, 2 read by hand, 5 clusters not formulas; all
-4,518 formulas pass.
+Formulas failing the maths check go, one image each, to a model (image -> LaTeX), all of them in one batch (the Message
+Batches API, `tools/batches.py`: half the price; a second batch for the answers that failed, with the reason); an answer
+is kept only if it passes the same check. Answers are stored in `courses/<course>/maths_model.json` (kept: paid for) and
+reused; what neither the rules nor the model read is written by hand in `courses/<course>/maths_hand.json` (LaTeX, or
+"not a formula"), which wins. Stored answers are keyed by the formula's page and box and go with the formula whose box
+overlaps theirs by half or more. Higher Physics: 17 formulas sent, 13 answers kept, 2 read by hand, 5 clusters not
+formulas; all 4,518 formulas pass.
 
 ## Running
 

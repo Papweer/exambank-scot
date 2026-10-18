@@ -47,7 +47,13 @@ parts that match, Practice shows only those. A question carries them only when i
 The model is given all of it (`tools/classify.py`, `system()`), so changing a definition changes the next run; each
 run records a hash of what it was given.
 
-## The model pass (`tools/classify.py`; paid: only with the maintainer's go-ahead)
+## The model pass (`tools/classify.py`; paid: within the maintainer's budget)
+
+Paid runs go ahead without asking within the budget the maintainer set (about $150 from 2026-10-18,
+`docs/subjects.md`, decision 7), once everything they depend on is checked (the vocabulary, the facts, a `--dry`
+request, a test run's labels). Every request goes through the Batch API, however long it takes; a run is never
+repeated: what it got wrong is fixed by hand in the classification files. Each run's cost is reported.
+
 
 - One request per question through the Message Batches API (half price): the question as text (formulas as LaTeX,
   diagrams by their labels, tables row by row, options by letter) and its marking instructions part by part. The
@@ -66,6 +72,7 @@ run records a hash of what it was given.
 .venv/bin/python tools/classify.py report [--papers P…]   the answers' shares, checks and disagreements (free)
 .venv/bin/python tools/classify.py compare [BATCH BATCH]  two runs side by side
 .venv/bin/python tools/classify.py merge              the newest answers into classification/<paper>.json
+.venv/bin/python tools/classify.py challenging [--apply] [--set KEY=yes|no …] [--keep KEY …]   against the reports
 .venv/bin/python tools/check.py                       the classification files' consistency
 ```
 
@@ -77,8 +84,8 @@ All free, in `classify.py report`:
 - one of a given's numbers is in the marking instructions' answer to a part it comes from; `depends_on` names earlier
   parts only;
 - each paper's shares: non-routine marks (Higher Physics: about a fifth at most), challenging parts, units;
-- challenging against the course reports' results, part by part; routine against what the reports say parts were
-  intended to be (`reports/intended.json`);
+- challenging against the course reports' results, part by part, and against the prose reports read by hand
+  (`reports/prose.json`); routine against what the reports say parts were intended to be (`reports/intended.json`);
 - the maintainer's labels (`review.json`) against the answers, and the questions whose labels the review page marked
   wrong.
 
@@ -89,16 +96,16 @@ earlier parts; no given without a part it depends on; every question the site ke
 ## Review
 
 The review page's **Labels** side (`tools/devsite/review.html`, `docs/converter.md`, "Review") shows each question's
-labels beside its original, with the model's reasons and doubts and the course reports' results; its Labels filter
-finds the parts the model was unsure of, those labelled unlike the reports, and questions not labelled yet. A wrong
-label is marked Wrong with a note (`report` lists them) and fixed in the question's classification file, the field
-named in the question's or part's `fixed` so no rerun undoes it. After `merge`, `classify.py challenging` lists every
-challenging label the reports contradict about that very part (`course_reports.json` and `reports/prose.json`): those
-the reports settle (`--apply` sets them) and the doubtful ones (a heading over several parts, years split, the two kinds
-of report disagreeing), decided by hand with `--set KEY=yes|no` or `--keep KEY`; every decision goes in the part's
-`fixed`, so a course's list ends empty but for the parts named as labelled by hand. The routine and challenging labels given part by part
-while Higher Physics was classified stay in `review.json` ("routine", "challenging"), and `merge` still puts them over
-the answers.
+labels beside its original, with the model's reasons and doubts and the course reports' results; its Labels filter finds
+the parts the model was unsure of, those labelled unlike the reports, and questions not labelled yet. A wrong label is
+marked Wrong with a note (`report` lists them) and fixed in the question's classification file, the field named in the
+question's or part's `fixed` so no rerun undoes it. After `merge`, `classify.py challenging` lists every challenging
+label the reports contradict about that very part (`course_reports.json` and `reports/prose.json`): those the reports
+settle (`--apply` sets them) and the doubtful ones (a heading over several parts, years split, the two kinds of report
+disagreeing), decided by hand with `--set KEY=yes|no` or `--keep KEY`; every decision goes in the part's `fixed`, so a
+course's list ends empty but for the parts named as labelled by hand. The routine and challenging labels given part by
+part while Higher Physics was classified stay in `review.json` ("routine", "challenging"), and `merge` still puts them
+over the answers.
 
 ## Storage
 

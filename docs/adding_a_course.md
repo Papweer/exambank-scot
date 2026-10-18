@@ -336,9 +336,25 @@ Pitfalls:
 
 ## What is still Higher Physics' or the sciences'
 
+A course of another family, Mathematics first (AH Mathematics is next), meets these; each wants a decision or a
+general rule before its course goes on the site:
+
 - The command words (`export_site.py` `COMMANDS`, `profiles.js` `commands`), the kinds' names (`KIND_NAMES`) and the
   site's word "Relationships" for the formulas filter: the sciences'.
 - The `SKILLS` unit as the skills topics (a convention every course's taxonomy should follow).
 - The MathJax tuning (`shared/mathjax/`), fitted on Higher Physics' MathType formulas; another subject's formulas may
   want it checked (`tools/fit_mathjax.py`).
 - The booklets: the 2025 National 5 sciences' layout (`profiles.js`, `booklet`).
+- The kinds of task: `shared/classification/kinds/sciences.md` is the only family's. Mathematics is a family of its
+  own: its kinds and command words are drafted for the maintainer to approve before the classification
+  (`docs/subjects.md`, decision 6); its formulas filter is the formulae list's (decision 6), on page 2 of each paper.
+- The exam's shape: `course.json`'s `exam` names one section per kind of question (multiple choice, written), and
+  the site's full exam, booklets and "SECTION 1" follow it. Mathematics sits two written papers (Paper 1 without a
+  calculator, Paper 2 with one: `"parts": 2, "mcq": 0`, a pair no course has had), a shape the site has not met.
+- The marking instructions: a mark a bullet (●1, ●2 …) with a generic and an illustrative scheme in their own columns;
+  the site's scheme titles are the sciences' (`site/js/core/scheme.js`, "Expected response, Max mark, Additional
+  guidance").
+- Answer booklets: Higher and AH Mathematics are answered in a separate booklet, so the question paper has no answer
+  space (`docs/subjects.md`, "Extended answers").
+- The maths reading: matrices, column vectors, vector arrows, Argand diagrams and piles of working are not read by
+  rule yet (`docs/subjects.md`, "Notation"); the MathJax tuning was fitted on Physics' MathType.
