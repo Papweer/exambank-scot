@@ -318,14 +318,9 @@ subject" name the needs by their words in italics.
 
 ### 12. Many courses — *picker*
 
-- The course picker's list (`site/js/nav.js`, `CATALOGUE` and `NOT_OFFERED`) is wrong in places. It says these are
-  not offered, though they are: N5 Economics, Philosophy, Psychology, Sociology and Care; AH Gaelic (Learners), Health
-  and Food Technology and Music Technology (with no exam). It lists People and Society (National 4 and below only). It
-  lacks ESOL (N5, Higher), Childcare and Development (Higher) and Electronics (N5 from 2026–27, replacing Practical
-  Electronics). Chinese Languages is three courses (Cantonese, Mandarin Simplified, Mandarin Traditional), not
-  Cantonese and Mandarin.
-- The 52 courses the site leaves out and those without an exam are hidden from the picker; the courses it plans to
-  take, until they have questions, are greyed out (Decided, 9).
+- Done (2026-10-18): the course picker (`site/js/nav.js`, `CATALOGUE` and `NOT_TAKEN`) lists the 75 courses the site
+  takes, each by level, one without questions yet greyed out (Decided, 9); the 52 it leaves out and those without an
+  exam are not listed. A first visit opens it.
 - Gaelic-medium papers (Mathematics, Applications of Mathematics, Geography, History, Modern Studies; N5 RMPS from
   2027) translate the English ones: near-identical, so left out (the site keeps no variants).
 - The starred courses start as every course with questions (`app.js`): with dozens, a long list. A course's `subject`
@@ -494,7 +489,7 @@ Judged by what each step opens up (a recommendation; the next subject is the mai
    - the classification files' facts written by a tool (`docs/adding_a_course.md`, step 4);
    - subject families: their kinds, command words, the site's names and booklets, passed to the site; relationships
      optional (11);
-   - the course picker's list put right (12), and Higher Physics' exam facts for 2027 (10).
+   - done: the course picker (12) and Higher Physics' exam facts for 2027 (10).
 2. **The sciences and mathematics**, next (the maintainer, 2026-10-18), the least that is new: N5 Physics nearly as
    it is, AH Physics; Chemistry (mhchem and its keys, the data booklet by edition, structures as drawings); Biology
    and Human Biology (either/or parts, the first choices); Mathematics and Applications of Mathematics (two papers

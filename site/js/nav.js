@@ -3,40 +3,36 @@
 // My questions), the current page solid, a line under the bar, which stays in view; on the right a theme menu and a
 // settings gear; short labels on tablets, tabs at the bottom on phones. The course picker covers the page: level cards
 // (N5 / H / AH), starred courses, then nested boxes of subjects by curriculum area and group, with the short names
-// timetables use; a course with questions (SITE.courses) loads when picked.
+// timetables use; a course with questions (SITE.courses) loads when picked, one the site will take later is greyed out.
 
-// ---------- the SQA's courses: curriculum areas, each with groups of subjects, and the subjects a level does not offer ----------
+// ---------- the courses the site takes (docs/subjects.md: only questions practised one at a time; 75 courses): curriculum
+// areas, each with groups of subjects, and the subjects it does not take at a level (not offered there, no exam, or left out) ----------
 const CATALOGUE = [
   ["STEM", [["Sciences", ["Biology", "Chemistry", "Environmental Science", "Human Biology", "Physics"]],
             ["Mathematics", ["Applications of Mathematics", "Mathematics", "Mathematics of Mechanics", "Statistics"]],
-            ["Technologies", ["Computing Science", "Design and Manufacture", "Engineering Science", "Fashion and Textile Technology", "Graphic Communication",
-                              "Practical Electronics", "Practical Metalworking", "Practical Woodworking"]]]],
-  ["Languages", [["English and Gaelic", ["English", "Gaelic (Learners)", "Gàidhlig"]],
-                 ["Modern languages", ["Cantonese", "French", "German", "Italian", "Mandarin", "Spanish", "Urdu"]],
-                 ["Classical languages", ["Latin"]]]],
-  ["Social studies", [["People, past and place", ["Classical Studies", "Geography", "History", "Modern Studies", "People and Society"]],
-                      ["Ideas and beliefs", ["Philosophy", "Politics", "Psychology", "Religious, Moral and Philosophical Studies", "Sociology"]]]],
+            ["Technologies", ["Computing Science", "Design and Manufacture", "Electronics", "Engineering Science", "Fashion and Textile Technology",
+                              "Graphic Communication"]]]],
+  ["Social studies", [["People, past and place", ["Classical Studies", "Geography", "History", "Modern Studies"]],
+                      ["Ideas and beliefs", ["Philosophy", "Psychology", "Religious, Moral and Philosophical Studies", "Sociology"]]]],
   ["Business", [["Business and economics", ["Business Management", "Economics"]], ["Accounts and administration", ["Accounting", "Administration and IT"]]]],
-  ["Expressive arts", [["Art and design", ["Art and Design", "Photography"]], ["Performing arts", ["Dance", "Drama", "Music", "Music Technology"]], ["Media", ["Media"]]]],
-  ["Health and wellbeing", [["Physical education", ["Physical Education"]], ["Food and care", ["Care", "Health and Food Technology", "Practical Cake Craft", "Practical Cookery"]]]],
+  ["Expressive arts", [["Art and design", ["Art and Design", "Photography"]], ["Performing arts", ["Dance"]], ["Media", ["Media"]]]],
+  ["Health and wellbeing", [["Physical education", ["Physical Education"]],
+                            ["Food and care", ["Care", "Childcare and Development", "Health and Food Technology", "Practical Cookery"]]]],
 ];
-const NOT_OFFERED = {
-  n5: ["Human Biology", "Mathematics of Mechanics", "Statistics", "Philosophy", "Politics", "Psychology", "Sociology", "Economics", "Photography", "Care"],
-  higher: ["Mathematics of Mechanics", "Statistics", "Practical Electronics", "Practical Metalworking", "Practical Woodworking", "Practical Cake Craft",
-           "Practical Cookery", "People and Society"],
-  ah: ["Environmental Science", "Human Biology", "Applications of Mathematics", "Fashion and Textile Technology", "Practical Electronics", "Practical Metalworking",
-       "Practical Woodworking", "Gaelic (Learners)", "Cantonese", "Urdu", "People and Society", "Philosophy", "Politics", "Psychology", "Sociology",
-       "Administration and IT", "Photography", "Media", "Music Technology", "Care", "Health and Food Technology", "Practical Cake Craft", "Practical Cookery"],
+const NOT_TAKEN = {
+  n5: ["Human Biology", "Mathematics of Mechanics", "Statistics", "Administration and IT", "Photography", "Physical Education", "Childcare and Development"],
+  higher: ["Mathematics of Mechanics", "Statistics", "Electronics", "Modern Studies", "Religious, Moral and Philosophical Studies", "Media", "Practical Cookery"],
+  ah: ["Environmental Science", "Human Biology", "Applications of Mathematics", "Electronics", "Fashion and Textile Technology", "Modern Studies", "Philosophy",
+       "Psychology", "Religious, Moral and Philosophical Studies", "Sociology", "Administration and IT", "Art and Design", "Photography", "Dance", "Media",
+       "Physical Education", "Care", "Childcare and Development", "Practical Cookery"],
 };
 const SHORT_NAMES = {                                       // (the names timetables use)
   "Applications of Mathematics": "Apps of Maths", "Mathematics of Mechanics": "Maths of Mechanics",
   "Computing Science": "Computing", "Fashion and Textile Technology": "Fashion and Textiles", "Graphic Communication": "Graphic Comm",
-  "Practical Electronics": "Electronics", "Practical Metalworking": "Metalwork", "Practical Woodworking": "Woodwork", "Gaelic (Learners)": "Gaelic Learners",
   "Religious, Moral and Philosophical Studies": "RMPS", "Business Management": "Business", "Administration and IT": "Admin and IT",
-  "Music Technology": "Music Tech", "Physical Education": "PE", "Health and Food Technology": "Food Tech", "Practical Cake Craft": "Cake Craft",
-  "Practical Cookery": "Cookery",
+  "Physical Education": "PE", "Health and Food Technology": "Food Tech", "Practical Cookery": "Cookery", "Childcare and Development": "Childcare",
 };
-const offered = (s, lv) => !NOT_OFFERED[lv].includes(s);
+const offered = (s, lv) => !NOT_TAKEN[lv].includes(s);
 const SUBJECTS = Object.fromEntries(LEVELS.map(([id]) => [id, CATALOGUE.flatMap(([, groups]) => groups.flatMap(([, ss]) => ss)).filter(s => offered(s, id))]));
 const levelOf = id => LEVELS.find(l => l[0] === id);
 const courseName = (c = state.course, short = false) => `${levelOf(c.level)[short ? 2 : 1]} ${c.subject}`;
@@ -135,7 +131,8 @@ const courseKey = (lv, s) => `${lv}|${s}`;               // (a starred course)
 function cpPill(s, lv, short = false) {                    // a subject: a compact pill (or a star toggle while choosing starred courses)
   const c = state.course, starred = state.starred.has(courseKey(lv, s)), name = esc(`${short ? `${levelOf(lv)[2]} ` : ""}${subjectName(s)}`);
   if (state.cpStarEdit) return `<button class="cp-pill" data-act="cp-star" data-level="${lv}" data-subject="${esc(s)}" aria-pressed="${starred}" title="${starred ? "Unstar" : "Star"} ${esc(courseName({ level: lv, subject: s }))}">${icon(starred ? "starfill" : "star")}${name}</button>`;
-  return `<button class="cp-pill" data-act="cp-pick" data-level="${lv}" data-subject="${esc(s)}" aria-current="${c.level === lv && c.subject === s}" data-has="${!!courseWithData(lv, s)}" title="${esc(courseName({ level: lv, subject: s }))}">${name}</button>`;
+  const has = !!courseWithData(lv, s);                     // (one without questions yet: greyed out, not picked)
+  return `<button class="cp-pill" data-act="cp-pick" data-level="${lv}" data-subject="${esc(s)}" aria-current="${c.level === lv && c.subject === s}" ${has ? "" : "disabled"} title="${esc(courseName({ level: lv, subject: s }))}${has ? "" : ": coming later"}">${name}</button>`;
 }
 function cpBody(lv) {
   const tree = CATALOGUE.map(([area, groups]) => [area, groups.map(([g, ss]) => [g, ss.filter(s => offered(s, lv))]).filter(([, ss]) => ss.length)]).filter(([, gs]) => gs.length);
@@ -152,21 +149,17 @@ function refillCourse() {
   const b = $(".cp-body");
   if (b) { b.innerHTML = cpBody(b.dataset.level); setActiveNav(); }
 }
-async function pickCourse(level, subject) {                // (one with questions loads; one without shows the last with them, saying so)
+async function pickCourse(level, subject) {                // (only a course with questions can be picked)
   closePop();
   const data = courseWithData(level, subject);
-  if (data && data.id !== C.id) {
-    $("#main").innerHTML = `<p class="hint loading">Loading ${esc(data.name)}…</p>`;
-    try { await loadCourse(data.id); } catch (err) { toast(`Could not load ${data.name} (${err.message})`); return render(); }
-    state.course = { level, subject };                      // (the same page of the course now shown; a question's page or the editor: Browse)
-    const page = ["question", "edit"].includes(state.page) ? "browse" : state.page;
-    history.pushState(null, "", addressOf(page, page === state.page ? state.arg : null));
-    navbar();
-    return moved();
-  }
-  state.course = { level, subject };
+  if (!data || data.id === C.id) return;
+  $("#main").innerHTML = `<p class="hint loading">Loading ${esc(data.name)}…</p>`;
+  try { await loadCourse(data.id); } catch (err) { toast(`Could not load ${data.name} (${err.message})`); return render(); }
+  state.course = { level, subject };                        // (the same page of the course now shown; a question's page or the editor: Browse)
+  const page = ["question", "edit"].includes(state.page) ? "browse" : state.page;
+  history.pushState(null, "", addressOf(page, page === state.page ? state.arg : null));
   navbar();
-  render();
+  moved();
 }
 
 // ---------- actions ----------

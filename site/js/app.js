@@ -264,7 +264,7 @@ const PAGE_NOTES = { browse: "Find questions by topic, type and paper", practice
                      library: "Your saved papers and your own questions" };
 const state = {
   page: null, arg: null, mode: "desktop",                  // the page shown (ROUTES) and what it shows (a question's id…)
-  course: null,                                            // the course chosen ({level, subject}); one without questions shows the last with them
+  course: null,                                            // the course shown ({level, subject})
   starred: new Set(store.get("starred-courses", SITE.courses.map(c => `${(LEVELS.find(l => l[1] === c.level) || [c.level.toLowerCase()])[0]}|${c.subject}`))),   // (at first: those with questions)
   cpLevel: null, cpStarEdit: false,
   popAnchor: null,
@@ -313,8 +313,6 @@ function render() {
   main.classList.toggle("ea-main-page", state.page === "edit");   // (the editor's page: its own bars, edge to edge)
   ({ browse: renderBrowse, question: m => renderQuestion(m, state.arg), practice: renderPractice, build: renderBuild,
      papers: renderPapers, mine: renderMine, library: renderLibrary, edit: m => renderEdit(m, state.arg) })[state.page](main);
-  if (state.course.level !== C.levelId || state.course.subject !== C.subject)
-    main.insertAdjacentHTML("afterbegin", `<div class="notice">${icon("info")}<span><b>${esc(courseName())}</b> has no questions yet, so the pages show ${esc(C.name)}.</span>${btn(`Back to ${courseName({ level: C.levelId, subject: C.subject }, true)}`, "", { sm: true, attrs: `data-act="cp-pick" data-level="${C.levelId}" data-subject="${esc(C.subject)}"` })}</div>`);
   setActiveNav();
   fit(main);
 }
@@ -353,14 +351,16 @@ document.addEventListener("keydown", ev => {
   else if ($("#layer").innerHTML) $("#layer").innerHTML = "";
 });
 
-// ---------- start: the course the address names (or the one last chosen, or the first), then its page ----------
+// ---------- start: the course the address names (or the one last chosen, or the first), then its page; on a first
+// visit (no course named or chosen before) the course picker opens over it ----------
 async function start() {
   setMetrics(SITE.metrics);
   shell();
   if (!SITE.courses.length) { $("#main").innerHTML = `<p class="hint">No course has questions yet.</p>`; return; }
   await Promise.all([bkLoad(), ...["normal", "bold"].flatMap(w => ["normal", "italic"].map(s => document.fonts.load(`${s} ${w} 11px "sqa-font"`)))]);   // (your own questions too)
   applyTheme();
-  await loadCourse([here().course, store.get("course")].find(hasData) || SITE.courses[0].id);   // (the course the address names, else the one last chosen, else the first)
+  const named = [here().course, store.get("course")].find(hasData);
+  await loadCourse(named || SITE.courses[0].id);           // (the course the address names, else the one last chosen, else the first)
   state.course = { level: C.levelId, subject: C.subject };
   state.mode = MODES.find(([min]) => $("#app").clientWidth >= min)[1];
   navbar();
@@ -368,5 +368,6 @@ async function start() {
   addEventListener("scroll", () => { if ($(".pop-layer:not(.as-sheet, .as-screen, .ed-keep)")) closePop(); }, { passive: true });   // (the formula editor stays: a touch keyboard scrolls)
   addEventListener("popstate", moved);
   route();
+  if (!named) openPop($(".nb-course"), coursePop(), "cp screen-pop");
 }
 document.addEventListener("DOMContentLoaded", start);

@@ -24,8 +24,8 @@ An address is `<base><course>/<page>[/<arg>]`: `/higher-physics/browse`, `/highe
 `/higher-physics/practice`, `/higher-physics/practice/results`, `/higher-physics/build`, `/higher-physics/library`,
 `/higher-physics/edit/<id>`. The base is where the site is served (`/`, or `/<repository>/` on GitHub Pages), the
 page's `<base href>`; every relative address (data, MathJax, links) resolves against it. `/` opens the course last
-chosen (or the first) on Browse. Moving between pages changes the address in place (`go(page, arg)`,
-`history.pushState`); Back and Forward redraw (a different course's address loads that course); a link opened in a new
+chosen on Browse; on a first visit (no course chosen before, none in the address) the course picker opens over it.
+Moving between pages changes the address in place (`go(page, arg)`, `history.pushState`); Back and Forward redraw (a different course's address loads that course); a link opened in a new
 tab or a reload opens the same page. A shared set or paper rides in the fragment, which never goes to the server:
 `/higher-physics/practice#s-…` (the questions as share codes, the filters, the mode) and `/higher-physics/build#p-…`
 (the whole paper as base64url JSON). Pages hook a change of address with `onRoute(fn)` (their windows close when
@@ -75,8 +75,9 @@ command words, kinds' names, the booklets as page recipes with the covers' parag
 course's own over it (its data's `profile.json`, from `course.json`: series, share codes, multiple-choice letters,
 units' short names, the exam's sections, Section 1's sample question, sheets). Units take their colours in the
 taxonomy's order (a unit with no question on the course is grey). Each page keeps its state for each course
-(`perCourse`). The course picker lists every SQA subject by level; one without questions shows the last course with
-them, saying so. Adding a course: `docs/adding_a_course.md`.
+(`perCourse`). The course picker lists the courses the site takes (`nav.js`, `CATALOGUE`: those whose questions can
+be practised one at a time, `docs/subjects.md`), each by level; one without questions yet is greyed out and cannot be
+picked. Adding a course: `docs/adding_a_course.md`.
 
 ## What the browser keeps
 

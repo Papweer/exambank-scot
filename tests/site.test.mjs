@@ -39,6 +39,11 @@ const count = () => page.$eval("#b-count", el => parseInt(el.textContent.replace
 // ---------- Browse: the first course, named in the address; filters, search, a question opened over the results ----------
 await page.goto(base);
 await until(() => document.querySelectorAll(".card").length > 0);
+check(await page.evaluate(() => !!document.querySelector(".pop.cp")), "a first visit opens the course picker");
+const pills = await page.evaluate(() => ({ levels: [...document.querySelectorAll(".cp-card small")].map(s => s.textContent),
+  on: [...document.querySelectorAll(".cp-boxes .cp-pill:not(:disabled)")].map(b => b.title), off: document.querySelectorAll(".cp-boxes .cp-pill:disabled").length }));
+check(pills.levels.join() === "29 subjects,29 subjects,17 subjects" && pills.on.length === 1 && pills.off > 0,
+      "it lists the courses the site takes, those without questions greyed out", JSON.stringify(pills));
 await page.evaluate(() => localStorage.clear());
 await page.reload();
 await until(() => document.querySelectorAll(".card").length > 0);

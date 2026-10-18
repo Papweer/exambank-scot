@@ -56,7 +56,7 @@
 .paper-count.pulse { animation: badge-pulse .5s ease-out; }
 @keyframes badge-pulse { 40% { transform: scale(1.35); } }
 
-/* a notice for a course without questions yet (the pages show one that has them) */
+/* a notice above a page's content (Practice's set to carry on) */
 .notice { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: var(--gap-lg); padding: 10px 12px; border-radius: var(--r-panel); background: var(--mantle); }
 .notice > span { flex: 1 1 260px; }
 .notice > .icon { color: var(--subtext0); }
@@ -132,7 +132,7 @@
 .cp-pill { display: inline-flex; align-items: center; gap: 5px; min-height: 26px; padding: 3px 8px; border: 0; border-radius: 7px; background: var(--surface0); color: var(--text);
            font-size: .92em; line-height: 1.25; text-align: left; cursor: pointer; }
 .cp-pill:hover { background: var(--hover-btn, var(--surface1)); }
-.cp-pill[data-has="true"] { font-weight: 600; }
+.cp-pill:disabled { color: var(--overlay1); background: none; box-shadow: inset 0 0 0 1px var(--surface0); cursor: default; }   /* (a course still to come) */
 .cp-pill[aria-current="true"] { background: var(--accent); color: var(--on-accent); }
 .cp-pill .icon { --icon: 14px; color: var(--overlay1); }
 .cp-pill[aria-pressed="true"] .icon { color: var(--text); }

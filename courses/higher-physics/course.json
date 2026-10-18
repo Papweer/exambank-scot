@@ -22,7 +22,7 @@
   {"id": "datasheet", "title": "Data sheet", "pages": [2]},
   {"id": "relationships", "title": "Relationships sheet", "file": "relationships_sheet.pdf"}
  ],
- "exam": {"mcq": {"marks": 25, "minutes": 45}, "written": {"marks": 130, "minutes": 135}},
+ "exam": {"mcq": {"marks": 20, "minutes": 36}, "written": {"marks": 110, "minutes": 114}},
  "sample": {"q": "The energy unit measured by the electricity meter in your home is the",
             "options": ["ampere", "kilowatt-hour", "watt", "coulomb", "volt."], "answer": "B", "changed": "D"},
  "reports_by_part": ["modern_2019", "modern_2022", "modern_2023", "modern_2024", "modern_2025"]

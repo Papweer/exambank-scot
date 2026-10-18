@@ -57,7 +57,7 @@ Where they are (found 2026-10-17; more in `docs/subjects.md`, "Where the papers 
  "units_short": {"ODU": "Dynamic Universe", "PW": "Particles & Waves"},
  "sheets": [{"id": "datasheet", "title": "Data sheet", "pages": [2]},
             {"id": "relationships", "title": "Relationships sheet", "file": "relationships_sheet.pdf"}],
- "exam": {"mcq": {"marks": 25, "minutes": 45}, "written": {"marks": 130, "minutes": 135}},
+ "exam": {"mcq": {"marks": 20, "minutes": 36}, "written": {"marks": 110, "minutes": 114}},
  "sample": {"q": "The energy unit measured by the electricity meter in your home is the",
             "options": ["ampere", "kilowatt-hour", "watt", "coulomb", "volt."], "answer": "B", "changed": "D"},
  "reports_by_part": ["modern_2019", "modern_2022"]
@@ -77,7 +77,8 @@ Where they are (found 2026-10-17; more in `docs/subjects.md`, "Where the papers 
 - `units_short`: a unit's short name for tight places (else the taxonomy's).
 - `sheets`, in the order a paper prints them: pages of the newest question paper (`pages`), or every page with text
   of a file in `papers/` (`file`).
-- `exam`: a full exam's sections and times (the pace a paper's time allowed is worked out from); `sample`: Section 1's
+- `exam`: a full exam's sections and times as the 2027 papers set them (the pace a paper's time allowed is worked out
+  from; a single paper's time split between its sections at the earlier papers' pace); `sample`: Section 1's
   sample question as the SQA's answer booklet prints it (its instructions show answering, changing and changing back).
 - `reports_by_part`: the course reports that name parts one by one (`tools/reports.py`).
 
