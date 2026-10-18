@@ -85,7 +85,8 @@ tools/tests/               pytest units and the layout fixtures shared with Node
   descriptor flags, `flags & 2` for italic, never from the name alone: MathType's `F1` is upright in one paper and
   italic in another), size, colour, direction, origin, advance end, box, content-stream order, page. Invisible text
   is skipped; white text over pictures is content. Characters the PDF cannot name are named by `names.py`; Symbol
-  encodings and private-use codes mapped; a ligature split into its letters sharing its width. Characters are kept as
+  encodings and private-use codes mapped (MT Extra's in its own encoding: its 0x26 is the dot accent, not Symbol's
+  "&"; its 0x6F the ring old 2007 sets a degree sign with); a ligature split into its letters sharing its width. Characters are kept as
   printed (· and ∙ both stay); the checks compare canonical forms.
 - **Glyph names** (`names.py`): a table from glyph outline key to character, built per course from every subset's
   traced glyphs and cached. Fallbacks in order: the glyph name in the font program; an installed copy of the font
@@ -134,13 +135,17 @@ its text is justified.
 
 - **Removed**: text repeated at the same place on many pages (headers, page numbers, "[Turn over", barcodes, "DO NOT
   WRITE IN THIS MARGIN", "MARKS"), fixed phrases ("Space for working and answer", "(continued)", "[BLANK PAGE]",
-  "[END OF …]"), the blank answer space and question totals (the old papers' bold "(8)" right of the part marks; the
-  old schemes' total in the outer margin), each total checked to equal its parts' marks.
+  "[END OF …]", "(An additional diagram, if required, can be found on page 38.)", a section's heading and the bold
+  instructions under it, never a marking table's column titles), the blank answer space and question totals (the old
+  papers' bold "(8)" right of the part marks; National 5 2014's "Total marks 8" under a question's last part; the old
+  schemes' total in the outer margin), each total checked to equal its parts' marks.
 - **`space`**: each part's blank answer space (pt); about 0 where the paper had none (the old papers were answered in
   a separate booklet).
 - **Slots**: the question number (`num`), each printed part label (`label`), each part mark in the marks column
   (`marks`), the option letters (`key`); in marking rows the number and labels in their cells and a `marks` slot fed
-  by the Max mark column (modern) or the inner margin (old and revised).
+  by the Max mark column (modern) or the inner margin (old and revised). A part mark stands at least 1.5 em from the
+  text before it on its row; one set closer (National 5 2014 Q3(b)(ii)'s "3", as close as that paper's question
+  totals) is named in the course's `parts_overrides.json` (`"marks": [[page, y]]`).
 
 ### Lines, runs and maths (`lines.py`, `runs.py`, `maths.py`, `tex.py`)
 
@@ -160,7 +165,9 @@ its text is justified.
   text); the old schemes' scaled MathType working keeps its scale.
 - **LaTeX**: glyphs in x order with their script levels; fractions from the bars (numerator on the bar, denominator
   under it; narrower bars first); roots from a bar with a stroke, or a "√" glyph over what follows; tall brackets as
-  `\left( … \right)`; Greek and symbols by their Unicode names; italic letters as variables, upright multi-letter runs
+  `\left( … \right)` (pieces stacked at one x, a new bracket starting at a top piece under a finished one: brackets
+  set one under the other); MathType's accents (MT Extra's dot, hat, tilde, arrow) set over a glyph as `\dot{H}`,
+  the glyph maths however it is set; Greek and symbols by their Unicode names; italic letters as variables, upright multi-letter runs
   as `\mathrm{}`; a drawn inline arrow as `\rightarrow`; function names as `\sin` and the like.
 - **Drawn characters**: the strokes at a vinculum's left end are its √; a narrow curved shape beside a formula is a
   bracket; a stroke along a rising diagonal is a slash; a short rule just above a letter is an overline (`\bar`). A
@@ -246,9 +253,10 @@ the piece is flagged.
 
 Every marking piece becomes a row with its layout as printed: the body is everything right of the table's label
 columns at its printed place, crossing columns where the paper does; labels are taken out wherever printed. The
-columns get roles from what their cells hold (labels; the first column with a marks slot: Max mark; a second: the old
-outer margin's total, left out with its number; the first text column: Expected response; the next: Additional
-guidance). The response column's empty left margin (old schemes printed their labels inside it) is taken off, down to
+columns get roles from what their cells hold (labels; the first column with a marks slot, or a column after the text
+no wider than 80 pt holding a lone number or nothing: Max mark; a second: the old outer margin's total, left out with
+its number; the first text column: Expected response; the next: Additional guidance). A row the scheme labels below a
+part the paper prints without parts of its own is that part's ("9 (a)(i)" for the paper's 9(a): `parts.py`). The response column's empty left margin (old schemes printed their labels inside it) is taken off, down to
 the modern 6 pt. A figure drawn only from straight rules is the table's own rules, dropped. Nothing is re-arranged to
 fit the modern widths: an attempt to split rows into the modern columns broke everything that spans columns.
 

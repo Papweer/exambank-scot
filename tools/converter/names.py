@@ -29,9 +29,9 @@ from fontTools.pens.recordingPen import RecordingPen, DecomposingRecordingPen
 from fontTools.agl import toUnicode
 import fonts
 from common import COURSE_DIR, PAPERS_DIR, SHARED_DIR
-from converter.symbols import symbol_char, is_symbol_font, is_unnamed, dingbat_char
+from converter.symbols import symbol_char, dingbat_char, font_char, is_unnamed, MTEXTRA
 
-VERSION = 8
+VERSION = 9
 CACHE = os.path.join(COURSE_DIR, "cache", "convert", "names.json")
 BY_HAND = os.path.join(COURSE_DIR, "glyph_names.json")
 AGREE = 0.8          # share of a key's votes its winner needs
@@ -39,16 +39,6 @@ REFERENCE_FONTS = ["symbol.ttf", "wingding.ttf", "wingdng2.ttf", "wingdng3.ttf",
                    "timesbi.ttf", "arial.ttf", "arialbd.ttf", "ariali.ttf", "arialbi.ttf", "trebuc.ttf", "trebucbd.ttf",
                    "trebucit.ttf", "trebucbi.ttf", "calibri.ttf", "calibrib.ttf", "calibrii.ttf", "cambriai.ttf", "cambriab.ttf",
                    "mtextra.ttf"]
-# MathType's MT Extra names its glyphs descriptively, mostly outside the Adobe Glyph List
-MTEXTRA = {"circle": "°", "ringoperator": "∘", "planckover2pi": "ℏ", "lambdabar": "ƛ", "minusplus": "∓", "parallelto": "∥",
-           "because": "∵", "measuredangle": "∡", "sphericalangle": "∢", "triangle": "△", "box": "□", "follows": "≻",
-           "precedes": "≺", "ellipsis": "…", "midhorizellipsis": "⋯", "vertellipsis": "⋮", "upslopeellipsis": "⋰",
-           "downslopeellipsis": "⋱", "similar": "∼", "asymptequal": "≃", "lessmuch": "≪", "greatermuch": "≫",
-           "deltaequal": "≜", "estimates": "≙", "coproduct": "∐", "intersection": "∩", "union": "∪", "mho": "℧",
-           "lscript": "ℓ", "arrowrightnosp": "→", "arrowleftnosp": "←", "arrowrtltnosp": "↔", "harpoonrightnosp": "⇀",
-           "harpoonleftnosp": "↼", "combarrowextender": "⎯", "horizontalharpoonextender": "⎯", "circledot": "⊙",
-           "arrownortheast": "↗", "arrowsouthwest": "↙", "arrowsoutheast": "↘", "arrownorthwest": "↖", "tildenosp": "~",
-           "dotnosp": "˙", "circumflexnosp": "^", "primerev": "‵", "Rbb": "ℝ", "Zbb": "ℤ", "Cbb": "ℂ", "Qbb": "ℚ", "Nbb": "ℕ"}
 logging.getLogger("fontTools").setLevel(logging.ERROR)
 
 
@@ -383,7 +373,7 @@ def traced_glyphs(path):
 
 def _named(ch, font):
     """the character a traced glyph stands for, or None when the PDF did not name it"""
-    c = dingbat_char(ch, font) or symbol_char(ch, is_symbol_font(font))
+    c = font_char(ch, font)
     return None if c is None or is_unnamed(c) else c
 
 

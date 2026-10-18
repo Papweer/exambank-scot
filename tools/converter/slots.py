@@ -3,11 +3,15 @@ recognised and left out of the pieces' text).
 
   slots(spec) -> [{kind: num | label | marks, part, page, box, glyphs: [n], text, doc}]
 """
-import re
+import os, re
+from common import COURSE_DIR, load_json, paper_key
 from converter import lines
 from converter.page import pages, by_height, band
 from converter.profile import profile, ALONE
 from converter.geometry import centre_in
+
+CLOSE = {(paper, qkey): v["marks"] for paper, qs in load_json(os.path.join(COURSE_DIR, "parts_overrides.json"), {}).items()
+         for qkey, v in qs.items() if "marks" in v}   # marks set too close to their line's text: [[page, y]]
 
 
 def _glyphs_in(src, page, box, pad=0.5):
@@ -73,6 +77,7 @@ def _slots_of(spec):
                                 "glyphs": [g["n"] for g in gs], "text": lines.text(gs), "doc": src})
     prof = profile(paper)                                   # marks: digits at the marks column, inside the question
     partless = not spec["parts"]                            # (its total, "(3)", is its mark: the old papers)
+    close = CLOSE.get((paper_key(paper), f"{spec['part']}_{spec['q']}"), [])
     for seg in spec["segments"]:
         pno, edge = seg["page"], prof["marks"].get(seg["page"] % 2)
         edges = [e for e in (edge, prof.get("totals", {}).get(pno % 2) if partless else None) if e is not None]
@@ -88,7 +93,8 @@ def _slots_of(spec):
             b = lines.box(w)
             mark = re.match(r"^\(?\d{1,2}\)?$" if partless else r"^\d{1,2}$", lines.text(w))
             if mark and any(abs(b[2] - e) <= w[0]["sz"] for e in edges) and \
-                    (len(ws) == 1 or b[0] - lines.box(ws[-2])[2] >= ALONE * w[0]["sz"]):
+                    (len(ws) == 1 or b[0] - lines.box(ws[-2])[2] >= ALONE * w[0]["sz"]
+                     or any(pno == pg and abs(b[1] - y) <= 3 for pg, y in close)):
                 piece = _piece_of(spec["pieces"], pno, b)
                 out.append({"kind": "marks", "part": piece["key"] if piece and piece["key"] != "stem" else None,
                             "page": pno, "box": b, "glyphs": [g["n"] for g in w], "text": lines.text(w), "doc": paper})

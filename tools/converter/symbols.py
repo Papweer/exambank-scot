@@ -1,6 +1,6 @@
 """Characters as the papers encode them: the Adobe Symbol encoding (Symbol fonts read as ASCII, or private-use codes
-F020-F0FF), the pieces of tall brackets, and the canonical forms the checks compare (characters the papers use
-interchangeably)."""
+F020-F0FF), MathType's MT Extra and Wingdings in theirs, the pieces of tall brackets, and the canonical forms the
+checks compare (characters the papers use interchangeably)."""
 import re, unicodedata
 
 # Adobe Symbol encoding, for runs in Symbol fonts whose characters came through as private-use (F020-F0FF) or Latin-1
@@ -33,10 +33,38 @@ _WINGDINGS = {0x6C: "●", 0x6D: "❍", 0x6E: "■", 0x6F: "□", 0x70: "◻", 0
               0x9E: "·", 0x9F: "•", 0xA0: "▪", 0xA1: "○", 0xA7: "▪", 0xA8: "◻", 0xD8: "➢", 0xE0: "➔", 0xE8: "➔",
               0xFB: "✗", 0xFC: "✓", 0xFD: "☒", 0xFE: "☑"}
 _WINGDINGS2 = {0x4F: "✗", 0x50: "✓", 0x51: "☒", 0x52: "☑", 0x95: "·", 0x96: "•", 0x97: "•", 0x98: "•"}
+# MathType's MT Extra (private-use F0xx codes or the low code): its glyph names, descriptive and mostly outside the Adobe
+# Glyph List, and what they show; a code not here is no Symbol character either (0x26 is the dot accent, 0x6F the ring
+# old 2007's degree sign is set with)
+_MTEXTRA = {
+    0x24: ("circumflexnosp", "^"), 0x25: ("tildenosp", "~"), 0x26: ("dotnosp", "˙"), 0x3A: ("similar", "∼"),
+    0x3B: ("asymptequal", "≃"), 0x3D: ("lessmuch", "≪"), 0x3F: ("greatermuch", "≫"), 0x40: ("deltaequal", "≜"),
+    0x41: ("estimates", "≙"), 0x43: ("coproduct", "∐"), 0x44: ("lambdabar", "ƛ"), 0x49: ("intersection", "∩"),
+    0x4A: ("mho", "℧"), 0x4B: ("ellipsis", "…"), 0x4C: ("midhorizellipsis", "⋯"), 0x4D: ("vertellipsis", "⋮"),
+    0x4E: ("upslopeellipsis", "⋰"), 0x4F: ("downslopeellipsis", "⋱"), 0x50: ("parallelto", "∥"),
+    0x51: ("because", "∵"), 0x52: ("measuredangle", "∡"), 0x53: ("sphericalangle", "∢"), 0x55: ("union", "∪"),
+    0x56: ("triangle", "△"), 0x57: ("box", "□"), 0x5A: ("arrownortheast", "↗"), 0x5B: ("arrowsouthwest", "↙"),
+    0x5D: ("arrowsoutheast", "↘"), 0x5E: ("arrownorthwest", "↖"), 0x60: ("primerev", "‵"), 0x64: ("circle", "°"),
+    0x65: ("circledot", "⊙"), 0x66: ("follows", "≻"), 0x68: ("planckover2pi", "ℏ"), 0x6C: ("lscript", "ℓ"),
+    0x6D: ("minusplus", "∓"), 0x6F: ("ringoperator", "∘"), 0x70: ("precedes", "≺"), 0x72: ("arrowrightnosp", "→"),
+    0x73: ("arrowleftnosp", "←"), 0x74: ("arrowrtltnosp", "↔"), 0x75: ("combarrowextender", "⎯"),
+    0x76: ("harpoonrightnosp", "⇀"), 0x77: ("harpoonleftnosp", "↼"), 0x88: ("horizontalharpoonextender", "⎯"),
+    0xA1: ("Rbb", "ℝ"), 0xA2: ("Zbb", "ℤ"), 0xA3: ("Cbb", "ℂ"), 0xA4: ("Qbb", "ℚ"), 0xA5: ("Nbb", "ℕ"),
+}
+MTEXTRA = {name: c for name, c in _MTEXTRA.values()}          # (by glyph name: the reference font's, names.py)
 
 
 def is_symbol_font(name):
     return "symbol" in name.lower()
+
+
+def font_char(ch, font):
+    """a character as the PDF gave it, in its font -> the character it stands for (None when unknown)"""
+    o = ord(ch)
+    if "mtextra" in re.sub(r"[^a-z]", "", font.lower()) and (0xF020 <= o <= 0xF0FF or 0x20 <= o <= 0xFF):
+        hit = _MTEXTRA.get(o - 0xF000 if o >= 0xF000 else o)
+        return hit[1] if hit else None
+    return dingbat_char(ch, font) or symbol_char(ch, is_symbol_font(font))
 
 
 def dingbat_char(ch, font):

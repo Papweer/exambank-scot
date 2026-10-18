@@ -27,9 +27,9 @@ from collections.abc import Sequence
 import pymupdf
 from common import COURSE_DIR, pdf_path
 from converter import names
-from converter.symbols import symbol_char, is_symbol_font, is_unnamed, dingbat_char
+from converter.symbols import font_char, is_unnamed
 
-VERSION = 13
+VERSION = 14
 CACHE_DIR = os.path.join(COURSE_DIR, "cache", "convert", "pages")
 RULE = 2.5        # a box thinner than this is a rule
 STRAIGHT = 0.6    # a line whose ends differ by less than this in x (or y) is vertical (or horizontal)
@@ -84,7 +84,7 @@ def _glyphs(page, named):
             if (u != 32 or inked) and not shown(ox, oy):
                 continue
             ch = chr(u)
-            c = inked or dingbat_char(ch, font) or symbol_char(ch, is_symbol_font(font))
+            c = inked or font_char(ch, font)
             if c is None or is_unnamed(c):
                 c = named.get((page.number, r2(ox), r2(oy)), "�")
             if maths_font and c.isascii() and c.isalpha():

@@ -23,6 +23,9 @@ from converter.symbols import BINARY
 BRACKET = {"⎛": "(", "⎜": "(", "⎝": "(", "⎞": ")", "⎟": ")", "⎠": ")", "⎡": "[", "⎢": "[", "⎣": "[", "⎤": "]",
            "⎥": "]", "⎦": "]", "⎧": "{", "⎨": "{", "⎩": "{", "⎫": "}", "⎬": "}", "⎭": "}", "⎪": None}
 PIECES = set(BRACKET)  # a tall bracket's pieces, each with the bracket it builds (a brace's extender ⎪: either side)
+TOPS, FEET = set("⎛⎞⎡⎤⎧⎫"), set("⎝⎠⎣⎦⎩⎭")      # the pieces a tall bracket starts and ends with
+ACCENTS = {"˙": r"\dot", "^": r"\hat", "~": r"\tilde", "→": r"\vec"}   # MathType's accents (MT Extra's "nosp"
+                                                                        # glyphs): set over a glyph, not beside it
 OPERATORS = set("=+−-×÷/()[]·∙⋅.,:<>≤≥≈±∝→←⇒")
 FORMULA = re.compile(r"^[\wα-ωΑ-Ω]+([=+−\-×/()]+[\wα-ωΑ-Ω()]*)+$")
 BAR_MAX = 1.5          # pt: a fraction bar or vinculum is no thicker
@@ -369,11 +372,13 @@ def _extent(part, horiz):
 
 def stacks(pieces):
     """bracket pieces stacked into tall brackets, top down: a piece continues the stack whose first piece stands at
-    its x (1.5 pt) and whose foot it starts at (from 1.5 em above it to 0.5 em below) -> [[piece]]"""
+    its x (1.5 pt) and whose foot it starts at (from 1.5 em above it to 0.5 em below), unless that stack is ended (its
+    foot piece set) and the piece starts another (two brackets set one under the other: N5 2022's four) -> [[piece]]"""
     out = []
     for g in sorted(pieces, key=lambda g: (g["bb"][1], g["bb"][0])):
         st = next((s for s in out if abs(s[0]["bb"][0] - g["bb"][0]) < 1.5
-                   and -1.5 * g["sz"] < g["bb"][1] - max(h["bb"][3] for h in s) < 0.5 * g["sz"]), None)
+                   and -1.5 * g["sz"] < g["bb"][1] - max(h["bb"][3] for h in s) < 0.5 * g["sz"]
+                   and not (g["c"] in TOPS and any(h["c"] in FEET for h in s))), None)
         (st.append(g) if st is not None else out.append([g]))
     return out
 
@@ -522,7 +527,7 @@ def _set_apart_words(line, body, seeds):
 
 def _kind(g, body, seeds, has_char):
     """"seed" (makes a formula), "maths" (joins at either end), "between" (joins only between), or None"""
-    if g.get("construct"):
+    if g.get("construct") or g.get("acc"):
         return "seed"
     if g["c"].isspace() or g["c"] in ".,;:":              # (an italic full stop after an italic variable is the sentence's)
         return "between"
@@ -538,10 +543,27 @@ def _kind(g, body, seeds, has_char):
     return None
 
 
+def accents(glyphs):
+    """MathType's accents, each with the glyph it is set over: centred over its width, raised less than an em over its
+    baseline (N5 2023's Ḣ, a recurring decimal's dot) -> the glyphs without them, each base a copy holding its "acc\""""
+    acc = {}
+    for a in glyphs:
+        if a["c"] in ACCENTS and "mtextra" in re.sub(r"[^a-z]", "", a["f"].lower()):
+            under = [g for g in glyphs if g["c"] not in ACCENTS and not g["c"].isspace()
+                     and g["bb"][0] <= centre_x(a) <= g["bb"][2] and 0 < g["y"] - a["y"] < g["sz"]]
+            if under:
+                acc[id(min(under, key=lambda g: g["y"] - a["y"]))] = a
+    if not acc:
+        return glyphs
+    gone = {id(a) for a in acc.values()}
+    return [dict(g, acc=acc[id(g)]) if id(g) in acc else g for g in glyphs if id(g) not in gone]
+
+
 def formulas(glyphs, drawings, body, widest, size, has_char=lambda c: True, where=None):
     """glyphs (with lv) of one piece, its drawings [(index, drawing)] -> (glyphs with each formula replaced by a
     placeholder glyph, the formulas); where: (document, page), to ask whether a formula was said not to be one (by the
     model or by hand); has_char: whether sqa-font has a character (one it lacks, in Symbol, is maths)"""
+    glyphs = accents(glyphs)                                    # (an accented glyph is maths: _kind)
     glyphs = glyphs + drawn_brackets(glyphs, drawings)
     cons = constructs(glyphs, drawings, size)
     taken = {id(g) for c in cons for g in c["glyphs"]}
@@ -755,6 +777,8 @@ def _placeholder(members, k, body=""):
             gs.append(g)
         elif not g["c"].isspace():
             gs.append(g)
+            if g.get("acc"):
+                gs.append(g["acc"])                              # (its accent: tex.py pairs them again)
     on_line = [g for g in members if not g["c"].isspace()]
     a0 = min(lines.along(g)[0] for g in on_line)                  # its extent along the line
     a1 = max(lines.along(g)[1] for g in on_line)

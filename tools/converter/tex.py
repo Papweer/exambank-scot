@@ -13,8 +13,8 @@ Italic letters are variables; upright letters are \\mathrm (units, labels, funct
 font's) is \\mathrm{λ}; a gap of a word space between two operands keeps a space, a wider one \\quad.
 """
 import re, statistics, unicodedata
-from converter.maths import FUNCTIONS, BAR_MAX, BRACKET, drawn_surd, with_scripts, segments, radicals, stacks, \
-    bracket_of, surd_before, overlined
+from converter.maths import FUNCTIONS, BAR_MAX, BRACKET, ACCENTS, drawn_surd, with_scripts, segments, radicals, \
+    stacks, bracket_of, surd_before, overlined, accents
 from converter.symbols import BINARY, canon as _canon
 from converter.geometry import centre_x
 
@@ -60,7 +60,7 @@ def latex(f, page, size):
     chars = f.get("chars", {})
     gs = [{**by_n[n], "c": chars.get(n, by_n[n]["c"])} for n in f["glyphs"] if n in by_n]
     gs += f.get("drawn", [])                                 # brackets drawn as shapes
-    gs = [g for g in gs if not g["c"].isspace()]
+    gs = accents([g for g in gs if not g["c"].isspace()])
     ds = [(i, s) for i in f["drawings"] for s in segments(page["drawings"][i])]
     for idx, bar, sign in radicals([(i, page["drawings"][i]) for i in f["drawings"]]):   # a root drawn with its vinculum:
         ds = [(i, d) for i, d in ds if i not in idx]                 # its drawings (every segment of them) make one bar
@@ -232,7 +232,11 @@ def _tall(gs):
 
 
 def _ch(g):
-    """one glyph's LaTeX"""
+    """one glyph's LaTeX (with its accent: \\dot{H})"""
+    if g.get("acc"):
+        inner = _ch({k: v for k, v in g.items() if k != "acc"})
+        upright = g["c"].isascii() and g["c"].isalpha() and not _italic(g)
+        return ACCENTS[g["acc"]["c"]] + "{" + (r"\mathrm{" + inner + "}" if upright else inner) + "}"
     c = g["c"]
     if c == "⎯":                                             # an arrow's extender (Symbol draws long arrows in pieces)
         return ""
@@ -344,7 +348,8 @@ def _emit(atoms, toks, path, expect, size):
             expect.append((br, path, b["x0"], None))
         else:
             expect.append((canon(c), path, b["bb"][0], b["y"]))
-            upright = c.isascii() and c.isalpha() and not _italic(b)
+            _expect_accent(b, path, expect)
+            upright = c.isascii() and c.isalpha() and not _italic(b) and not b.get("acc")
             post = _scripts(a["post"][1], a["post"][-1], path, expect)
             if upright and not post:                         # (after its prescripts: ⁴₂He is {}^{4}_{2}\mathrm{He})
                 if pre:
@@ -367,6 +372,13 @@ def _emit(atoms, toks, path, expect, size):
         prev_end = max([b["bb"][2] if "bb" in b else b["x1"]] + [g["bb"][2] for g in a["post"][1] + a["post"][-1]])
     flush()
     return out
+
+
+def _expect_accent(g, path, expect):
+    """an accented glyph's accent, where MathJax sets it: over its base"""
+    if g.get("acc"):
+        a = g["acc"]
+        expect.append((canon(a["c"]), (path + "/over").strip("/"), a["bb"][0], a["y"]))
 
 
 def _join(parts):
@@ -399,11 +411,12 @@ def _chars(gs, path, expect):
         run, kind = [], None
     for g in sorted(gs, key=lambda g: g["bb"][0]):
         expect.append((canon(g["c"]), path, g["bb"][0], g["y"]))
+        _expect_accent(g, path, expect)
         if prev is not None and g["bb"][0] - prev["bb"][2] > 0.25 * g["sz"]:       # (a quarter em: a space)
             flush()
             out.append(r"\ ")
         letter = unicodedata.normalize("NFKC", g["c"])
-        if letter.isascii() and letter.isalpha():
+        if letter.isascii() and letter.isalpha() and not g.get("acc"):
             face = "it" if _italic(g) else "rm"
             if kind is not None and face != kind:
                 flush()

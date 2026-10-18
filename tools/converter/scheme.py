@@ -37,6 +37,7 @@ MARK_NOTE = re.compile(r"^\(\d{1,2}\s*[A-Z]\)$")       # a note under a max mark
 TINY = 4.0             # pt: a shape smaller than this both ways is a rule's corner, not content
 EDGE = 2.0             # pt: a straight line this close to a column's edge or a row's border is the table's rule
 LABEL_COL = 60.0       # pt: a label column is no wider
+MARKS_COL = 80.0       # pt: nor a max mark's column after the text (the 2014 scheme's "Max Mark": 67.8; guidance 150+)
 RUN_IN = 12.0          # pt: a row's own label printed at its response column's left starts within this of the rule
 RULE_X = 1.5           # pt: a printed vertical rule this close to a column's edge is that column's rule
 RULE_GAP = 1.5         # pt: stretches of a column's rule this close are one
@@ -71,13 +72,14 @@ def _roles(cols, contents):
         kind = _kind(objs)
         if kind in ("labels", "empty") and w <= LABEL_COL and not text_seen and not marks_seen:
             roles[c] = "labels"
-        elif kind == "marks":
-            roles[c] = "total" if marks_seen else "marks"
-            marks_seen = True
+        elif kind == "marks" or (kind == "labels" and text_seen >= 1 and not marks_seen and w <= MARKS_COL
+                                 and all(o["t"] == "text" and NUMBER.match(plain(o)) for o in objs)):
+            roles[c] = "total" if marks_seen else "marks"     # (or a narrow column after the text holding only a
+            marks_seen = True                                  # lone number: its row's mark inside the table's cell)
         elif text_seen == 0 and not marks_seen:
             roles[c] = "response"
             text_seen += 1
-        elif kind == "empty" and w <= LABEL_COL and text_seen >= 1:   # a narrow empty column after the text: the
+        elif kind == "empty" and w <= MARKS_COL and text_seen >= 1:   # a narrow empty column after the text: the
             roles[c] = "total" if marks_seen else "marks"          # marks (its mark printed just outside the
             marks_seen = True                                      # table's row, or in a figure across it)
         elif kind == "empty" and marks_seen and c == len(cols) - 1 and w <= LABEL_COL:

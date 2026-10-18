@@ -20,6 +20,10 @@ def test_dingbats_and_unnamed():
     assert symbols.dingbat_char("", "Wingdings2") == "✓"
     assert symbols.dingbat_char("", "Wingdings 2") == "·"           # the schemes' decimal point
     assert symbols.is_unnamed("�") and symbols.is_unnamed("\x07") and not symbols.is_unnamed("μ")
+    assert symbols.font_char("", "MT-Extra") == "˙"           # MT Extra's dot accent (Symbol's &)
+    assert symbols.font_char("o", "MTExtra") == "∘"                 # its ring, old 2007's degree sign
+    assert symbols.font_char("", "MT-Extra") is None          # a code it has no character for: unnamed
+    assert symbols.font_char("", "Symbol") == "&"
 
 
 def test_shape_candidates():

@@ -6,7 +6,8 @@ Output <course>/index/parts_<group>_<year>.json:
                   "ms": { "a": [region...], "a.i": [...] } } }
 A parent part's own regions are its intro text (before its first child); a parent with no regions is just a heading.
 Part labels are found as '(a)', '(i)' tokens at the left of the text. Manual fixes go in the course's parts_overrides.json:
-{paper: {"<part>_<q>": {"inject": [[page, y, x, letter|null, roman|null], ...]}}}.
+{paper: {"<part>_<q>": {"inject": [[page, y, x, letter|null, roman|null], ...]}}}; "marks": [[page, y], ...] there
+names a mark the converter cannot tell from a number ending the text (set closer to it than converter/slots.py wants).
 Each part also records "lab": {"page", "rect", "text"} - the printed label token - so the site can relabel parts
 when some are left out of a paper; "ms_lab" holds the same for the marking rows."""
 import os, re, sys
@@ -261,6 +262,14 @@ def detect(paper):
                 ms_rows[p["label"]] = ms_rows.pop(p["parent"])
                 if p["parent"] in ms_lab:
                     ms_lab[p["label"]] = ms_lab.pop(p["parent"])
+        # a row labelled below a part the paper prints without parts of its own is that part's row (the 2015 N5
+        # scheme's "9 (a)(i)" for the paper's 9(a))
+        labels = {p["label"] for p in tree}
+        for label in [l for l in ms_rows if l not in labels and ms_rows[l]]:
+            up = label.rpartition(".")[0]
+            if up in labels and not ms_rows.get(up) and not any(p["parent"] == up for p in tree):
+                ms_rows[up] = ms_rows.pop(label)
+                ms_lab.pop(label, None)
         # (A)-(D) sub-items are always parts of their own. A scheme that marks them inside the parent's row prints
         # their letters at the left of its answer column: the row is cut there. Without such letters the row stays
         # whole, under the parent.

@@ -23,8 +23,10 @@ BARCODE = re.compile(r"barcode|bc39|3of9", re.I)
 # fixed phrases, matched against a row's text without spaces (some PDFs set "[Turn over" without a space glyph)
 FIXED = [re.compile(p) for p in (r"^spaceforworkingandanswer", r"\(continued\)", r"^\[blankpage\]", r"^\[endof",
                                  r"^\[turnover", r"^totalmarks?[—–-]", r"^attemptallquestions", r"^section\d+[—–-]",
-                                 r"^section[a-z]$", r"^answerquestions\d+[–-]\d+", r"^donotwriteonthispage",
-                                 r"^\(anadditionalgraph", r"^additionalspaceforanswers", r"^\[additional")]
+                                 r"^section\d+$", r"^section[a-z]$", r"^answerquestions\d+[–-]\d+",
+                                 r"^donotwriteonthispage", r"^\(anadditional", r"^additionalspaceforanswers",
+                                 r"^\[additional", r"^totalmarks\d+$")]
+# (a heading set apart from "— 25 marks": "SECTION 1"; a question's total under its last part: N5 2014's "Total marks 8")
 SECTION = re.compile(r"^section(\d+|[a-z])")         # a section's heading: the bold lines set under it are its instructions
 MARGIN_WORDS = {"do", "not", "write", "in", "this", "margin"}          # "DO NOT WRITE IN THIS MARGIN", upper case only
 HEADER_WORDS = {"question", "expected", "response", "max", "mark", "marks", "additional", "guidance", "sample", "answer", "answers",
@@ -103,13 +105,15 @@ def furniture(src):
             elif any(p.search(c) for p in FIXED):
                 reason = "fixed phrase"
             elif prev is not None and SECTION.match(prev[1]) and all(g["b"] for g in row if not g["c"].isspace()) \
-                    and b[1] - prev[2] < 3 * row[0]["sz"]:
+                    and b[1] - prev[2] < 3 * row[0]["sz"] and not titles:
                 reason = "fixed phrase"                   # a section's instructions, bold under its heading ("Write
-                c = prev[1]                               # your answers to questions 21 to 30 in the answer book.")
-            elif c.endswith(("]", ")", ").")) and prev is not None and prev[0] == "fixed phrase" \
+                c = prev[1]                               # your answers to questions 21 to 30 in the answer book."; a
+                                                          # scheme's table titles under "Section 2" are its header's)
+            elif c.endswith(("]", ")", ").")) and prev is not None and prev[0] in ("fixed phrase", "footer") \
                     and prev[1][:1] in "[(" and not prev[1].rstrip(".").endswith(("]", ")")) \
                     and b[1] - prev[2] < 2 * row[0]["sz"]:
-                reason = "fixed phrase"                   # the second line of a bracketed phrase ("… Page 36).")
+                reason = "fixed phrase"                   # the second line of a bracketed phrase ("… Page 36)."), its
+                                                          # first one the footer's when low on the page ("[END OF …")
             elif seen_rows[_row_key(row)] >= REPEATS and _in_bands(b, pg):
                 reason = "repeated"
             elif b[1] < BANDS[0] * pg["h"] and seen_top[_compact(lines.text(row))] >= REPEATS and len(c) >= 6:

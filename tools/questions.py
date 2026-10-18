@@ -8,7 +8,7 @@ Question numbers are found as 'N.' tokens at the left of a column, in increasing
 where the number is unreadable go in the course's question_overrides.json: {paper: [[q, page, x, y], ...]}."""
 import os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from common import (INDEX_DIR, COURSE_DIR, list_papers, load_pdf, load_words, is_modern, footer_y,
+from common import (INDEX_DIR, COURSE_DIR, list_papers, load_pdf, load_words, is_modern, is_mcq, footer_y,
                     page_text, words_in, reading_order, load_json, save_json)
 
 NUM = re.compile(r"^(\d{1,2})[.,]$")
@@ -101,7 +101,7 @@ def divider(paper, page_no, pg):
     return d
 
 
-def column_range(paper, pages, page_no, col, two_col):
+def column_range(paper, pages, page_no, col, two_col, mcq=False):
     """(x0, x1) of a question's region on this page"""
     pg = pages[page_no]
     W = pg["w"]
@@ -112,6 +112,8 @@ def column_range(paper, pages, page_no, col, two_col):
         return (0, W)
     # modern answer booklets: stop at the MARKS column, but never clip body text that runs wider
     marks = [w[2] for w in pg["words"] if w[4].upper() == "MARKS" and w[0] > W * 0.7 and w[1] < pg["h"] * 0.1]
+    if not marks and mcq:                                  # a multiple-choice page has no MARKS column to stop at (a
+        return (24, W - 24)                                # table or drawing may run wider than the booklets' text)
     if not marks:
         every = sorted(w[2] for q in pages for w in q["words"] if w[4].upper() == "MARKS" and w[0] > W * 0.7 and w[1] < q["h"] * 0.1)
         marks = every[len(every) // 2: len(every) // 2 + 1]
@@ -164,7 +166,7 @@ def segments_for(paper, pages, a, nxt, default_top):
     while True:
         pg = pages[p]
         two = a["two"] if p == a["page"] else (two_column(paper, pg, candidates(pg)) or bool(nxt and nxt["page"] == p and nxt["two"]))
-        x0, x1 = column_range(paper, pages, p, col, two)
+        x0, x1 = column_range(paper, pages, p, col, two, is_mcq(paper, a["part"], a["q"]))
         if nxt and nxt["page"] == p and (not two or nxt["col"] == col):
             y1 = nxt["y"] - 6
             continuation = not (p == a["page"] and col == a["col"])
