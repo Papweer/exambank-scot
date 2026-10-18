@@ -18,6 +18,10 @@ npm run test:editor                       # the whole editor, a few minutes (ONL
 After a change, build again and reload. `site/serve.py` serves the site's page at every address without a file, as a
 host does (`python3 -m http.server` cannot: a reload on `/higher-physics/practice` would fail there).
 
+The browser tests serve a copy of the build of their own (`tests/serve.mjs`: `tests/out/build-<pid>/`, its files
+linked to the build's, taken when no build is under way), so a build run meanwhile, by another session working in the
+same folder, cannot pull files from under a test.
+
 ## Addresses
 
 An address is `<base><course>/<page>[/<arg>]`: `/higher-physics/browse`, `/higher-physics/question/<id>`,
