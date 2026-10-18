@@ -24,16 +24,17 @@ same folder, cannot pull files from under a test.
 
 ## Addresses
 
-An address is `<base><course>/<page>[/<arg>]`: `/higher-physics/home` (the start page), `/higher-physics/browse`, `/higher-physics/question/<id>`,
-`/higher-physics/practice`, `/higher-physics/practice/results`, `/higher-physics/build`, `/higher-physics/library`,
-`/higher-physics/edit/<id>`. The base is where the site is served (`/`, or `/<repository>/` on GitHub Pages), the
-page's `<base href>`; every relative address (data, MathJax, links) resolves against it. `/` (or an unknown page)
-opens the course last chosen on its start page; on a first visit (no course chosen before, none in the address) the course picker opens over it.
-Moving between pages changes the address in place (`go(page, arg)`, `history.pushState`); Back and Forward redraw (a different course's address loads that course); a link opened in a new
-tab or a reload opens the same page. A shared set or paper rides in the fragment, which never goes to the server:
-`/higher-physics/practice#s-…` (the questions as share codes, the filters, the mode) and `/higher-physics/build#p-…`
-(the whole paper as base64url JSON). Pages hook a change of address with `onRoute(fn)` (their windows close when
-left).
+An address is `<base><course>/<page>[/<arg>]`: `/higher-physics/home` (the start page), `/higher-physics/browse`,
+`/higher-physics/question/<id>`, `/higher-physics/practice`, `/higher-physics/practice/results`,
+`/higher-physics/build`, `/higher-physics/library`, `/higher-physics/edit/<id>`. The base is where the site is served
+(`/`, or `/<repository>/` on GitHub Pages), the page's `<base href>`; every relative address (data, MathJax, links)
+resolves against it. `/` (or an unknown page) opens the course last chosen on its start page; on a first visit (no
+course chosen before, none in the address) the course picker opens over it. Moving between pages changes the address
+in place (`go(page, arg)`, `history.pushState`); Back and Forward redraw (a different course's address loads that
+course); a link opened in a new tab or a reload opens the same page. A shared set or paper rides in the fragment,
+which never goes to the server: `/higher-physics/practice#s-…` (the questions as share codes, the filters, the mode)
+and `/higher-physics/build#p-…` (the whole paper as base64url JSON). Pages hook a change of address with `onRoute(fn)`
+(their windows close when left).
 
 ## How it is put together
 
