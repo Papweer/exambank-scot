@@ -83,7 +83,14 @@ units' short names, the exam's sections, Section 1's sample question, sheets). U
 taxonomy's order (a unit with no question on the course is grey). Each page keeps its state for each course
 (`perCourse`). The course picker lists the courses the site takes (`nav.js`, `CATALOGUE`: those whose questions can
 be practised one at a time, `docs/subjects.md`), each by level; one without questions yet is greyed out and cannot be
-picked. Adding a course: `docs/adding_a_course.md`.
+picked. `site/data/courses.json` lists the courses with questions by level, then subject (N5, Higher, AH): the first
+is the one a first visit opens; a course not classified yet stays out of it (`tools/export_site.py`).
+
+The exam's sections decide what the pages offer (`app.js`: `courseTypes()`, the kinds of question the exam has;
+`sectioned()`, more than one): a course whose exam is one written section (Advanced Higher Physics) has no question
+type to choose (Browse, Practice, My library), a full exam of its one section ("A full exam: 130 marks"), papers that
+print "Total marks" and no "SECTION 1", schemes without section headings, and a new question that starts written.
+Adding a course: `docs/adding_a_course.md`.
 
 ## What the browser keeps
 
