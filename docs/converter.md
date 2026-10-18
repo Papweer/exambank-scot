@@ -461,11 +461,15 @@ by half or more. Higher Physics: 17 formulas sent, 13 answers kept, 2 read by ha
 
 ## Checking a change
 
-- `python tools/regress.py save NAME --sample` before, the change, `python tools/convert.py --sample --stage all`,
-  then `python tools/regress.py diff NAME --sample`: stage reports, exported files and figure digests compared. A
-  refactor must come out identical; a fix that changes output goes in a commit of its own, its differences read one
-  by one, each an improvement; then a full run (`--all`, in the background, with a timeout), the full diff, and the
-  snapshot saved again.
+- `python tools/regress.py save NAME --sample --every-course` before, the change, then
+  `python tools/regress.py sweep NAME`: every course's sample (every tenth question and the ten heaviest,
+  `review/heavy.json`) converted and compared, stage reports, exported files and figure digests, with each question's
+  time (a question over twice as slow and 5 s more is listed: code made slow shows here, not in a full run). About a
+  minute for all the courses. While fixing, `convert.py --failed --stage S` reruns only what failed. A refactor must
+  come out identical; a fix that changes output goes in a commit of its own, its differences read one by one, each an
+  improvement; then one full run per block of fixes (`--all`, in the background, with a timeout: a minute or two a
+  course from the caches, far longer when a change makes them be rebuilt), the full diff, and the snapshot saved
+  again.
 - `--stage compare` after anything that changes what the paper sides draw.
 - `pytest tools/tests` and `npm run test:layout` (seconds).
 - Every run has a timeout; a question that runs far past the others is a bug to find.

@@ -3,13 +3,16 @@
   python tools/convert.py [ids…] [--testset] [--sample] [--all] [--failed] [--stage S[,S…]|all] [--force]
   --stage: one stage, several (layout,maths), or all six per-question stages in one process: each question is then
            built once and each document loaded once, for every stage
-  --sample: every tenth question (the check for regressions before a full run: tools/regress.py)
+  --sample: every tenth question and the heaviest (the ten with the longest peak time at the last full run,
+           review/heavy.json: where slow code shows first, when a change makes caches be rebuilt): the check for
+           regressions before a full run (tools/regress.py, "sweep" for every course)
   --failed: only the questions whose last saved report for that stage failed (rerun what failed, not everything)
   Progress (questions done, elapsed, about how long is left) goes to stderr and to courses/<course>/review/progress.txt:
       watch -n 5 cat courses/<course>/review/progress.txt
   --limit S: a run fails when one question takes longer than this (QUESTION_LIMIT s): a stuck question is a bug
 
-The per-question stages, in the order a run takes them (reports in courses/<course>/review/<id>.<stage>.json):
+The per-question stages, in the order a run takes them (reports in courses/<course>/review/<id>.<stage>.json; the
+seconds each took in review/<id>.times.json, "_peak" the most it has taken, which tools/regress.py compares):
   layout     every text line placed by the layout model against the original
   maths      every formula's LaTeX typeset by MathJax and checked against the original's glyphs
   coverage   every glyph, drawing and picture of the question is furniture, a slot or in exactly one piece
@@ -85,12 +88,16 @@ def question_ids(args):
     return failed_ids(args.stage) if args.failed else pick_ids(args.ids, args.sample, args.testset, args.all)
 
 
+HEAVY = os.path.join(review.REVIEW_DIR, "heavy.json")     # the ten questions with the longest peak times
+
+
 def pick_ids(ids, sample=False, testset=False, every=False):
-    """the questions a run takes: every one, every tenth (sample), the test set, or those named"""
+    """the questions a run takes: every one, every tenth and the heaviest (sample), the test set, or those named"""
     if every:
         return spec.distinct_ids()
     if sample:
-        return spec.distinct_ids()[::10]
+        every_id, heavy = spec.distinct_ids(), set(json.load(open(HEAVY)) if os.path.exists(HEAVY) else [])
+        return [q for n, q in enumerate(every_id) if n % 10 == 0 or q in heavy]
     if testset:
         return testset_ids()
     return ids
@@ -261,15 +268,26 @@ def run(names, ids):
     names_mod.table()                                     # (outside any question's time limit)
     batch = any(hasattr(st, "finish") for st in stages)
     tick = Progress(",".join(st.name for st in stages), len(ids) + batch, ids)
-    reports = {st.name: {} for st in stages}
+    reports, took = {st.name: {} for st in stages}, {}
     for qid in ids:
-        b = Build(qid)
+        b, secs = Build(qid), {}
         for st in stages:
+            t0 = time.perf_counter()
             r = st.check(b)
-            if r is not None:
+            secs[st.name] = round(time.perf_counter() - t0, 2)     # (a question's shared work in the first stage
+            if r is not None:                                       #  needing it: the spec in layout, assembly in reset)
                 review.save_report(qid, st.name, r)
                 reports[st.name][qid] = r
+        path = os.path.join(review.REVIEW_DIR, f"{qid}.times.json")
+        old = json.load(open(path)) if os.path.exists(path) else {}
+        now = {**old, **secs}
+        total = sum(v for k, v in now.items() if not k.startswith("_"))
+        took[qid] = now["_peak"] = round(max(old.get("_peak", 0), total), 2)    # (the most it has taken: a run that
+        review.save_report(qid, "times", now)                                  #  rebuilt its caches, not a cached one)
         tick(qid)
+    if len(stages) == len(STAGES) and set(ids) == set(spec.distinct_ids()):   # (a full run: the heaviest questions,
+        with open(HEAVY, "w") as fh:                                         #  by their peak, join every sample after it)
+            json.dump(sorted(took, key=took.get, reverse=True)[:10], fh)
     bad, out = 0, []
     for st in stages:
         if hasattr(st, "finish"):

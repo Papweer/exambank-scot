@@ -142,7 +142,11 @@ COURSE=<course> .venv/bin/python tools/convert.py --all --stage compare    # hou
 - Glyphs nothing names fail coverage: name them by outline key in `shared/glyph_names.json` (every course's).
 - Formulas the rules read wrongly: the maths fallback (`convert.py --stage maths-model`, paid: only with the
   go-ahead) and `maths_hand.json`.
-- Fixes are general rules about the documents (`docs/converter.md`); check each change with `tools/regress.py`.
+- Fixes are general rules about the documents (`docs/converter.md`), checked against every course: before the first,
+  `tools/regress.py save NAME --sample --every-course`; after each fix, `convert.py --failed --stage S` (only what
+  failed, for the stage it failed); before a full run, `tools/regress.py sweep NAME` (every course's sample, about a
+  minute, its differences and any question much slower than before); one full run when a block of fixes is done.
+- The maths fallback, like every paid run, goes through the Batch API.
 
 ## 6. The classification
 
