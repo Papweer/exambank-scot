@@ -9,7 +9,7 @@ from converter import symbols, names, lines, spec, checks
 from converter.page import _settle_case
 from converter.furniture import _segments, _header_bands, _rule_pieces
 from converter import tables, slots
-from common import testset_ids
+import common                 # (common.testset_ids: a name starting "test" pytest would collect)
 
 
 def glyph(c, x, y=100.0, sz=10.0, w=5.0):
@@ -93,7 +93,7 @@ def test_parse_id():
 
 @pytest.mark.slow
 def test_testset_coverage():
-    ids = testset_ids()
+    ids = common.testset_ids()
     bad = {}
     for qid in ids:
         r = checks.coverage(spec.spec(qid))

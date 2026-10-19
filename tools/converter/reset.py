@@ -24,6 +24,7 @@ papers and schemes in Trebuchet MS or Times) moved onto the modern look, determi
 """
 import json, re
 from common import newest_paper
+from vocabulary import LETTER, ROMAN, CAPITAL
 from converter import layout, mathjax
 from converter.faces import family, HOUSE
 from converter.profile import profile
@@ -715,7 +716,7 @@ def _word_boxes(o, st):
 
 GRID = {"num": 25.0, "part": 50.0, "sub": 79.0, "subsub": 101.0}   # pt in the frame: where the modern papers' text
                                                                     # starts after a question number, a part label…
-LEVELS = (("part", re.compile(r"^\([a-h]\)$")), ("sub", re.compile(r"^\([ivx]+\)$")), ("subsub", re.compile(r"^\([A-D]\)$")))
+LEVELS = (("part", re.compile(rf"^\({LETTER}\)$")), ("sub", re.compile(rf"^\({ROMAN}\)$")), ("subsub", re.compile(rf"^\({CAPITAL}\)$")))
 
 
 def _level(slot):

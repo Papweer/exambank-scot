@@ -13,15 +13,16 @@ Each part also records "lab": {"page", "rect", "text"} - the printed label token
 when some are left out of a paper; "ms_lab" holds the same for the marking rows."""
 import os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from common import (INDEX_DIR, COURSE_DIR, HEADER_WORDS, list_papers, load_words, load_index, load_ms_index, ms_segments, line_top,
+import vocabulary as V
+from common import (INDEX_DIR, COURSE_DIR, list_papers, load_words, load_index, load_ms_index, ms_segments, line_top,
                     is_mcq, ms_of, paper_key, words_in, load_json, save_json, load_pdf)
 
-LETTER = re.compile(r"^\(([a-h])\)$")
-CAP = re.compile(r"^\(([A-D])\)$")                           # (A), (B) sub-items inside a part
-ROMAN = re.compile(r"^\((i{1,3}|iv|v|vi|vii|viii)\)$")
-BOTH = re.compile(r"^\(([a-h])\)\((i{1,3}|iv|v|vi|vii|viii)\)$")
-BARE_LETTER = re.compile(r"^[a-h]$")
-BARE_ROMAN = re.compile(r"^(i{1,3}|iv|v|vi|vii|viii)$")
+LETTER = re.compile(rf"^\(({V.LETTER})\)$")                  # (the labels' ranges: vocabulary.py)
+CAP = re.compile(rf"^\(({V.CAPITAL})\)$")                      # (A), (B) sub-items inside a part
+ROMAN = re.compile(rf"^\(({V.ROMAN})\)$")
+BOTH = re.compile(rf"^\(({V.LETTER})\)\(({V.ROMAN})\)$")
+BARE_LETTER = re.compile(rf"^{V.LETTER}$")
+BARE_ROMAN = re.compile(rf"^({V.ROMAN})$")
 OVERRIDES = load_json(os.path.join(COURSE_DIR, "parts_overrides.json"), {})
 
 
@@ -209,7 +210,7 @@ def regions_between(segs, pages, start, end):
         top = y0 if si == s0 else sy0
         if si != s0:
             pg = pages[seg["page"]]
-            furniture = [w[3] for w in pg["words"] if sy0 - 2 <= w[1] <= sy0 + 45 and ("continued" in w[4] or w[4].strip().upper() in HEADER_WORDS)]
+            furniture = [w[3] for w in pg["words"] if sy0 - 2 <= w[1] <= sy0 + 45 and ("continued" in w[4] or w[4].strip().lower() in V.HEADER_WORDS | V.MARGIN_WORDS | {"marks."})]
             if furniture:
                 top = max(top, max(furniture) + 2)
         bottom = y1 if (si == s1 and y1 is not None) else sy1
@@ -341,7 +342,7 @@ def detect(paper):
         # their letters at the left of its answer column: the row is cut there. Without such letters the row stays
         # whole, under the parent.
         caps = [p for p in tree if re.search(r"\.[A-D]$", p["label"])]
-        for parent in {p["parent"] for p in caps}:
+        for parent in sorted({p["parent"] for p in caps}):          # (sorted: a set's order is the process's)
             group = [p for p in caps if p["parent"] == parent]
             if all(p["label"] in ms_rows for p in group) or parent not in ms_rows:
                 continue

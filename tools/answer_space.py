@@ -12,12 +12,13 @@ import json, os, re, statistics, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import pymupdf
 from common import COURSE_DIR, PAPERS_DIR, CLASSIFICATION_DIR, SERIES, question_id, save_json
+from vocabulary import ROMAN
 
 OUT = os.path.join(COURSE_DIR, "answer_space.json")
 MARGIN = 125          # pt: the QUESTION NUMBER column's right edge (its numbers start 60-70 pt in)
 TOP, FOOT = 70.0, 760.0    # pt: a page's writing area (its first number at 77, its rules down to 760)
 NUMBER = re.compile(r"^(\d{1,2})\.((?:\([a-z]+\))*)$")      # "13.(a)", "14."
-SUB = re.compile(r"^((?:\([ivx]+\))+)$")                    # "(i)" under it
+SUB = re.compile(rf"^((?:\({ROMAN}\))+)$")                    # "(i)" under it
 
 
 def marks_of(paper):
@@ -50,7 +51,7 @@ def read(path, paper):
             below = next((v[4] for v in words[k + 1:k + 3] if abs(v[0] - w[0]) < 14 and 0 < v[1] - w[1] < 18), "")
             if below == "(cont)":
                 continue
-            labels += re.findall(r"\(([ivx]+)\)", below) if SUB.match(below) else []
+            labels += re.findall(rf"\(({ROMAN})\)", below) if SUB.match(below) else []
             starts.append((part, q, ".".join(labels) or "q", pno, w[1]))
     out = {}
     order = sorted(starts, key=lambda s: (s[3], s[4]))

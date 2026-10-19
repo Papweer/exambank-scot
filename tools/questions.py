@@ -152,8 +152,9 @@ def find_anchors(paper, pages):
         txt = page_text(pg)
         if restarts and "Paper 2" in txt and pi > 3 and expected > cover_after and part == 1 and "Total marks" in txt:
             part, expected = 2, 1
-        if re.search(r"Read [Cc]arefully", txt):            # an old cover: its instructions are numbered "1." too
-            continue                                       # (old AH Mathematics 2007-2011)
+        if not anchors and re.search(r"Read [Cc]arefully", txt):   # an old cover, before the first question: its
+            continue                                       # instructions are numbered "1." too (old AH Mathematics
+                                                           # 2007-2011; a question may say "read carefully")
         cands = candidates(pg)
         cands += override_candidates(paper, pi, cands)
         two = two_column(paper, pg, cands)

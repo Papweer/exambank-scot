@@ -14,6 +14,7 @@ file), and the totals.
 import re
 from collections import Counter, defaultdict
 from common import FOOTER_RE, load_words, footer_y, parse_source
+from vocabulary import HEADER_WORDS, MARGIN_WORDS, LETTER, ROMAN, CAPITAL
 from converter import lines
 from converter.page import pages, kept
 from converter.profile import profile
@@ -30,14 +31,10 @@ FIXED = [re.compile(p) for p in (r"^spaceforworkingandanswer", r"\(continued\)",
 # (old AH Mathematics' heading over its first questions; scotpapers.com's stamp at the foot of every page of its files)
 # (a heading set apart from "— 25 marks": "SECTION 1"; a question's total under its last part: N5 2014's "Total marks 8")
 SECTION = re.compile(r"^section(\d+|[a-z])")         # a section's heading: the bold lines set under it are its instructions
-MARGIN_WORDS = {"do", "not", "write", "in", "this", "margin"}          # "DO NOT WRITE IN THIS MARGIN", upper case only
-HEADER_WORDS = {"question", "expected", "response", "max", "mark", "marks", "additional", "guidance", "sample", "answer", "answers",
-                "and", "allocation", "notes", "inner", "outer", "margin", "commentary", "generic", "illustrative",
-                "scheme", "answer/s", "awarded"}   # marking tables' column titles (Mathematics: "Generic scheme",
-                                                   # "Illustrative scheme", "Expected Answer/s", "Marks awarded for":
-                                                   # "for" after "awarded" only, N5 2022 scheme Q9's "Mark for p/T")
+# (marking tables' column titles, vocabulary.HEADER_WORDS: "for" counts only after "awarded", Mathematics' "Marks
+# awarded for", never N5 2022 scheme Q9's "Mark for p/T"; the margin words, MARGIN_WORDS, upper case only)
 CONNECTIVES = {"and"}                 # header words that make no header alone
-LABELISH = re.compile(r"^(\d{1,2}\.?|\((?:[a-z]|[ivx]+|[A-D])\)|[a-z]|[ivx]+)$")
+LABELISH = re.compile(rf"^(\d{{1,2}}\.?|\((?:{LETTER}|{ROMAN}|{CAPITAL})\)|{LETTER}|{ROMAN})$")
 TOTAL = re.compile(r"^\((\d{1,2})\)$")
 REPEATS = 3
 BANDS = (0.12, 0.90, 0.085, 0.85)   # repeated furniture lives above 12% / below 90% of the height, or in a side margin

@@ -29,8 +29,9 @@ import re
 from converter.page import pages
 from converter.geometry import object_box
 from converter.drawings import PAD          # (a figure's drawing file's margin round its drawings)
+from vocabulary import LETTER, ROMAN, CAPITAL
 
-LABEL = re.compile(r"^(\d{1,2}\.?|\((?:[a-h]|[ivx]+|[A-D])\)|[a-h]|[A-D]|[ivx]+)$")   # a label printed as text
+LABEL = re.compile(rf"^(\d{{1,2}}\.?|\((?:{LETTER}|{ROMAN}|{CAPITAL})\)|{LETTER}|{CAPITAL}|{ROMAN})$")   # a label printed as text
                                                                           # (the revised schemes print "a", "ii" bare)
 NUMBER = re.compile(r"^\d{1,2}\s*[•●+]?$")            # a max mark as printed ("2", the old schemes' "2•", "2+")
 MARK_NOTE = re.compile(r"^\(\d{1,2}\s*[A-Z]\)$")       # a note under a max mark ("(3A)": its marks of a kind)
