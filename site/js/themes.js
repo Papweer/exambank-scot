@@ -26,39 +26,39 @@ const CTP = Object.fromEntries(Object.entries({
   mocha: "f5e0dc f2cdcd f5c2e7 cba6f7 f38ba8 eba0ac fab387 f9e2af a6e3a1 94e2d5 89dceb 74c7ec 89b4fa b4befe cdd6f4 bac2de a6adc8 9399b2 7f849c 6c7086 585b70 45475a 313244 1e1e2e 181825 11111b",
 }).map(([fl, hs]) => [fl, Object.fromEntries(hs.split(" ").map((h, i) => [CTP_NAMES[i], `#${h}`]))]));
 
-// The schemes: [id, name, note, page, text, accent, on the accent, {more}]. more.ctp a Catppuccin flavour (the whole
+// The schemes: [id, name, page, text, accent, on the accent, {more}]. more.ctp a Catppuccin flavour (the whole
 // palette from it); more.flip Mantle and Surface 0 trading places on every Mantle background but the bar (below);
 // more.mantle and more.crust given outright (a dark scheme's Mantle otherwise as far below the page as Mocha's shows, at
 // least); more.steps other shares; ok, bad, warn, units, off and caret where the scheme has its own. Every scheme's
 // accent and the text on it reach 4.5:1.
 const THEMES = {
   light: [
-    ["default-light", "Default", "White, grey panels, black accent", "#ffffff", "#16181b", "#16181b", "#ffffff", { mantle: "#f2f3f5" }],
-    ["latte", "Catppuccin Latte", "Catppuccin's light flavour, mauve", "#eff1f5", "#4c4f69", "#8839ef", "#eff1f5", { ctp: "latte" }],
-    ["sage", "Sage", "Soft green-grey, green", "#f8faf7", "#1c2a20", "#2f7d4f", "#ffffff", { mantle: "#ecf1e9" }],
-    ["sand", "Sand", "Cream, brown ink, terracotta", "#fcf9f2", "#2a2118", "#b4541a", "#ffffff", { mantle: "#f2ebdd" }],
-    ["rose", "Rose", "Blush panels, rose", "#fffafa", "#2a1a1f", "#be185d", "#ffffff", { mantle: "#f7ebed" }],
-    ["nord-light", "Nord light", "Snow storm greys, frost blue", "#eceff4", "#2e3440", "#526d90", "#eceff4",
+    ["default-light", "Default", "#ffffff", "#16181b", "#16181b", "#ffffff", { mantle: "#f2f3f5" }],
+    ["latte", "Catppuccin Latte", "#eff1f5", "#4c4f69", "#8839ef", "#eff1f5", { ctp: "latte" }],
+    ["sage", "Sage", "#f8faf7", "#1c2a20", "#2f7d4f", "#ffffff", { mantle: "#ecf1e9" }],
+    ["sand", "Sand", "#fcf9f2", "#2a2118", "#b4541a", "#ffffff", { mantle: "#f2ebdd" }],
+    ["rose", "Rose", "#fffafa", "#2a1a1f", "#be185d", "#ffffff", { mantle: "#f7ebed" }],
+    ["nord-light", "Nord light", "#eceff4", "#2e3440", "#526d90", "#eceff4",
       { mantle: "#e3e7ee", ok: "#5a7f43", bad: "#bf616a", warn: "#b8812f", units: ["#5e81ac", "#b48ead", "#d08770", "#6f9c5a", "#4c8a89", "#a37a2c"], off: "#4c566a" }],
-    ["rose-pine-dawn", "Rosé Pine Dawn", "Parchment, iris", "#faf4ed", "#575279", "#766893", "#faf4ed",
+    ["rose-pine-dawn", "Rosé Pine Dawn", "#faf4ed", "#575279", "#766893", "#faf4ed",
       { mantle: "#f2e9e1", ok: "#286983", bad: "#b4637a", warn: "#c88521", units: ["#286983", "#b4637a", "#d7827e", "#56949f", "#907aa9", "#ea9d34"], off: "#9893a5" }],
   ],
   dark: [
-    ["default-dark", "Default", "Cool dark greys, indigo", "#111318", "#e4e7ee", "#818cf8", "#0e1020", { flip: true }],
-    ["mocha", "Catppuccin Mocha", "Catppuccin's dark flavour, mauve", "#1e1e2e", "#cdd6f4", "#cba6f7", "#1e1e2e", { ctp: "mocha", flip: true }],
-    ["midnight", "Midnight", "Deep navy, bright blue", "#0f172a", "#e2e8f0", "#60a5fa", "#0b1220", { flip: true }],
-    ["espresso", "Espresso", "Dark brown, amber", "#18130f", "#f0e6dc", "#f59e0b", "#1f1300", { flip: true }],
-    ["nord", "Nord", "Polar night greys, frost", "#2e3440", "#eceff4", "#88c0d0", "#2e3440",
+    ["default-dark", "Default", "#111318", "#e4e7ee", "#818cf8", "#0e1020", { flip: true }],
+    ["mocha", "Catppuccin Mocha", "#1e1e2e", "#cdd6f4", "#cba6f7", "#1e1e2e", { ctp: "mocha", flip: true }],
+    ["midnight", "Midnight", "#0f172a", "#e2e8f0", "#60a5fa", "#0b1220", { flip: true }],
+    ["espresso", "Espresso", "#18130f", "#f0e6dc", "#f59e0b", "#1f1300", { flip: true }],
+    ["nord", "Nord", "#2e3440", "#eceff4", "#88c0d0", "#2e3440",
       { flip: true, ok: "#a3be8c", bad: "#bf616a", warn: "#ebcb8b", units: ["#81a1c1", "#b48ead", "#d08770", "#a3be8c", "#8fbcbb", "#ebcb8b"], off: "#7b88a1" }],
-    ["tokyo-night", "Tokyo Night", "Night blue, soft blue", "#1a1b26", "#c0caf5", "#7aa2f7", "#1a1b26",
+    ["tokyo-night", "Tokyo Night", "#1a1b26", "#c0caf5", "#7aa2f7", "#1a1b26",
       { flip: true, ok: "#9ece6a", bad: "#f7768e", warn: "#e0af68", units: ["#7aa2f7", "#bb9af7", "#ff9e64", "#9ece6a", "#7dcfff", "#e0af68"], off: "#737aa2" }],
-    ["rose-pine", "Rosé Pine", "Dark violet base, iris", "#191724", "#e0def4", "#c4a7e7", "#191724",
+    ["rose-pine", "Rosé Pine", "#191724", "#e0def4", "#c4a7e7", "#191724",
       { flip: true, ok: "#9ccfd8", bad: "#eb6f92", warn: "#f6c177", units: ["#9ccfd8", "#eb6f92", "#ebbcba", "#5aa0b5", "#c4a7e7", "#f6c177"], off: "#908caa" }],
   ],
 };
 const TH_ALL = [...THEMES.light.map(t => ["light", ...t]), ...THEMES.dark.map(t => ["dark", ...t])];
 const thOf = id => TH_ALL.find(t => t[1] === id);
-function thPalette([mode, , , , page, ink, accent, onAccent, more = {}]) {
+function thPalette([mode, , , page, ink, accent, onAccent, more = {}]) {
   if (more.ctp) {                                         // (secondary and faint text a step stronger where the palette's read too faint on
     const P = CTP[more.ctp], ok = (a, n) => thContrast(P[a], P.mantle) >= n;   //  Mantle: Latte's Subtext 0 and Overlay 1)
     return { ...Object.fromEntries(TH_NEUTRALS.map(k => [k, P[k]])), subtext0: ok("subtext0", 4.5) ? P.subtext0 : P.subtext1,
@@ -79,7 +79,7 @@ const TH_PAL = Object.fromEntries(TH_ALL.map(t => [t[1], thPalette(t)]));
 // there Surface 0), and what is pointed at there Mantle.
 const TH_FLIPPED = `.panel, .bd-side, .card, .card-thumb, .lb-card, .b-table-wrap, .notice, .b-adding, .dialog, .pop.cp, .cp-sub,
   .desk, .pr-sheets-body, .bd-canvas, .bd-rowpv, .hm-card, .hm-course`;
-function thRule([mode, id, , , , , , , more = {}]) {
+function thRule([mode, id, , , , , , more = {}]) {
   const p = TH_PAL[id], light = mode === "light", a = (c, n) => `color-mix(in srgb, var(--${c}) ${n}%, transparent)`, sh = light ? "text" : "crust";
   return `[data-scheme="${id}"] { color-scheme: ${mode};
   ${TH_NEUTRALS.map(k => `--${k}: ${p[k]};`).join(" ")}

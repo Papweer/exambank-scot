@@ -17,21 +17,6 @@ compared against this version and carried into the site. This file is a working 
 - _…its tooltip_: Tap subjects below to star or unstar them at {National 5}; change the level above for others
 - _Settings menu, beside the question size_: {100}% of the printed size
 - _Theme menu, under Match this device_: Light or dark, as the device is set
-- _Theme menu, under Light and Dark: the scheme chosen, described_:
-  - Default (light): White, grey panels, black accent
-  - Catppuccin Latte: Catppuccin's light flavour, mauve
-  - Sage: Soft green-grey, green
-  - Sand: Cream, brown ink, terracotta
-  - Rose: Blush panels, rose
-  - Nord light: Snow storm greys, frost blue
-  - Rosé Pine Dawn: Parchment, iris
-  - Default (dark): Cool dark greys, indigo
-  - Catppuccin Mocha: Catppuccin's dark flavour, mauve
-  - Midnight: Deep navy, bright blue
-  - Espresso: Dark brown, amber
-  - Nord: Polar night greys, frost
-  - Tokyo Night: Night blue, soft blue
-  - Rosé Pine: Dark violet base, iris
 
 **About this site** _(Settings menu ▸ About this site, a window)_
 
