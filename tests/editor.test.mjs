@@ -652,29 +652,38 @@ async function details() {
   const b = (await Q()).parts.find(p => p.label === "b");
   check(b.depends_on?.join() === "a.ii" && b.given?.some(r => r.sup && r.s === "−25") && b.given.some(r => r.s.includes("3.9 × 10")), "details: (b) uses (a)(ii); what is printed for it, its power raised", JSON.stringify(b.given));
   const cText = await page.evaluate(() => ED.q.pieces.c.objects.find(o => o.t === "text").id);
-  await page.click('.dt-phead[data-k="c"]');
-  await page.click('.dt-pbody [data-dt-act="move"][data-d="-1"]');
+  await page.click('.ed-block[data-key="c"] [data-dt-act="partmenu"]');
+  await page.click('.pop [data-dt-act="move"][data-k="c"][data-d="-1"]');
   q1 = await Q();
   const moved = await page.evaluate(id => ({ text: ED.q.pieces.b.objects.some(o => o.id === id), slots: ED.q.pieces.b.objects.filter(o => o.t === "slot").map(o => o.part), ms: ED.q.ms.b.row.body.objects.filter(o => o.t === "slot").map(o => o.part) }), cText);
   check(moved.text && moved.slots.every(p => p === "b") && moved.ms.every(p => p === "b") && q1.parts.find(p => p.label === "c").depends_on?.join() === "a.ii", "details: (c) moved up is (b), and the old (b) (with what it uses) is (c)", JSON.stringify(moved));
   await page.keyboard.press("Control+z");
-  await page.click('.dt-phead[data-k="a.i"]');
-  await page.click('.dt-pbody [data-dt-act="remove"]');
+  await pause(300);
+  await page.click('.ed-block[data-key="a.i"] [data-dt-act="partmenu"]');
+  check(await page.evaluate(() => [...document.querySelectorAll('.pop [data-dt-act="remove"]')].map(b => b.dataset.k).join()) === "a.i,a",
+        "details: ⋯ on (a)(i)'s caption moves or removes it, or (a), whose label its piece prints");
+  await page.click('.pop [data-dt-act="remove"][data-k="a.i"]');
   const gone = await page.evaluate(() => ({ labels: ED.q.parts.map(p => p.label).join(), slots: ED.q.pieces["a.i"].objects.filter(o => o.t === "slot" && o.k === "label").map(o => o.part).sort().join() }));
   check(gone.labels === "a,a.i,b,c,d" && gone.slots === "a,a.i", "details: (a)(i) removed, (a)(ii) is (a)(i) and carries (a)'s label", JSON.stringify(gone));
   await page.keyboard.press("Control+z");
-  // dragged by its grip onto (b)'s upper half, (c) goes before it
-  const cGrip = await page.locator('.dt-part[data-k="c"] .dt-grip').boundingBox(), bRow = await page.locator('.dt-part[data-k="b"] .dt-prow').boundingBox();
+  // dragged by the grip on its caption onto (b)'s piece's upper half, (c) goes before it (the page zoomed out to show both)
+  for (let k = 0; k < 4; k++) await page.click('[data-ed="zoom"][data-d="-1"]');
+  await page.evaluate(() => document.querySelector('.ed-block[data-key="b"]').scrollIntoView({ block: "center" }));
+  await pause(200);
+  const cGrip = await page.locator('.ed-block[data-key="c"] .ed-pgrip').boundingBox(), bBlock = await page.locator('.ed-block[data-key="b"]').boundingBox();
   await page.mouse.move(cGrip.x + cGrip.width / 2, cGrip.y + cGrip.height / 2);
   await page.mouse.down();
-  await page.mouse.move(bRow.x + bRow.width / 2, bRow.y + bRow.height * 0.25, { steps: 6 });
+  await page.mouse.move(bBlock.x + bBlock.width / 2, bBlock.y + Math.min(40, bBlock.height * 0.25), { steps: 6 });
   await page.mouse.up();
   check(await page.evaluate(id => ED.q.pieces.b.objects.some(o => o.id === id), cText), "details: (c) dragged above (b) is (b)");
   await page.keyboard.press("Control+z");
+  await page.click('[data-ed="zoom"][data-d="0"]');
   // + under (b), a marked part: (b)(i) takes its marks, what it uses and its marking; (b) is a lead-in
   const bWas = (await Q()).parts.find(p => p.label === "b"), bRowMarks = (await Q()).ms.b;
-  await page.click('.dt-part[data-k="b"] [data-dt-act="addmenu"]');
-  check(/^\(b\)\(i\) under \(b\)$/.test(await page.textContent('.pop [data-dt-act="addunder"]')), "details: + names the sub-part it adds");
+  await pause(300);
+  await page.click('.ed-block[data-key="b"] [data-dt-act="addmenu"]');
+  check(/^\(b\)\(i\) under \(b\)$/.test(await page.textContent('.pop [data-dt-act="addunder"]')) && /^\(c\) after \(b\)$/.test(await page.textContent('.pop [data-dt-act="add"]')),
+        "details: + on (b)'s caption names what it adds: (c) after it, (b)(i) under it");
   await page.click('.pop [data-dt-act="addunder"]');
   await pause(200);
   const sub1 = await Q(), bi = sub1.parts.find(p => p.label === "b.i");
@@ -683,8 +692,8 @@ async function details() {
   await page.keyboard.press("Escape"); await page.keyboard.press("Escape");
   await page.keyboard.press("Control+z");
   await pause(300);
-  await page.click('.dt-part[data-k="d"] [data-dt-act="addmenu"]');
-  await page.click('.pop [data-dt-act="add"]');
+  await page.click('.ed-block[data-key="d"] [data-dt-act="addmenu"]');
+  await page.click('.pop [data-dt-act="add"][data-k="d"]');
   await pause(200);
   check(await page.evaluate(() => ET?.ref?.fk) === "q:e", "details: a part added after (d) is (e), typed in at once");
   await page.keyboard.type("Explain your answer.");

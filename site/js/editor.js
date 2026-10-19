@@ -223,7 +223,7 @@ const edBlock = (labelHtml, child, cls = "", key = "") => { // a sheet (or a car
 };
 const edPieceLabel = key => {
   const part = edPartOf(key), name = key === "stem" ? (ED.q.type === "mcq" ? "Question" : "Stem") : label(key);
-  return `<b>${esc(name)}</b>${part?.marks != null ? `<span>${plural(part.marks, "mark")}</span>` : ""}`;
+  return `${dtPieceGrip(key)}<b>${esc(name)}</b>${part?.marks != null ? `<span>${plural(part.marks, "mark")}</span>` : ""}${dtPieceTools(key)}`;   // (its tools: eddetails.js)
 };
 // The sheets are made aside and put in at once, so the page never empties under the scroll (which would put it back at
 // the top).

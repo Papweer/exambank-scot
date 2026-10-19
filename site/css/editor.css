@@ -9,7 +9,14 @@
 .ed-canvas { width: 100%; min-width: 0; touch-action: pan-x pan-y; }   /* (a pinch zooms the question, not the page) */
 .ed-stack { display: flex; flex-direction: column; align-items: center; gap: 16px; padding: 4px 0 24px; transform-origin: 50% 0; }
 .ed-block { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
-.ed-plabel { display: flex; align-items: baseline; gap: 8px; min-height: 18px; padding: 0 2px; font-size: .86em; color: var(--subtext0); }
+.ed-plabel { display: flex; align-items: center; gap: 8px; min-height: 18px; padding: 0 2px; font-size: .86em; color: var(--subtext0); }
+.ed-pgrip { display: grid; place-items: center; width: 18px; height: 24px; margin-right: -4px; padding: 0; border: 0; background: none; color: var(--overlay1); cursor: grab; touch-action: none; }
+.ed-pgrip:hover { color: var(--text); }
+.ed-pgrip .icon { --icon: 14px; }
+.ed-ptool { width: 26px; height: 26px; }   /* (a part's +, ⋯: at its caption's right, over its piece) */
+.ed-block.dragging { opacity: .4; }
+.ed-block.drop-before { box-shadow: 0 -3px 0 var(--accent); }
+.ed-block.drop-after { box-shadow: 0 3px 0 var(--accent); }
 .ed-plabel b { color: var(--text); font-weight: 600; }
 .ed-msblock { margin-top: -8px; }
 .ed-msblock .ed-plabel b { color: var(--subtext0); }
@@ -279,14 +286,6 @@ body.ed-arming .ed-sheet { cursor: crosshair; }
 .ed-fld > small.hint, .dt-given small.hint { font-size: .8em; }
 .dt-parts { display: flex; flex-direction: column; gap: 6px; }
 .dt-part { margin-left: calc(var(--depth, 0) * 14px); border-radius: var(--r-input); background: var(--base); }   /* (the outline: a sub-part a step in) */
-.dt-prow { display: flex; align-items: center; }
-.dt-prow .dt-phead { flex: 1; min-width: 0; padding-left: 2px; }
-.dt-grip { flex: none; display: grid; place-items: center; width: 22px; align-self: stretch; color: var(--overlay1); cursor: grab; touch-action: none; }
-.dt-grip .icon { --icon: 14px; }
-.dt-padd { flex: none; margin-right: 4px; }
-.dt-part.dragging { opacity: .45; }
-.dt-part.drop-before { box-shadow: 0 -2px 0 var(--accent); }
-.dt-part.drop-after { box-shadow: 0 2px 0 var(--accent); }
 .dt-phead { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 8px; width: 100%; min-height: var(--ctl); padding: 6px 10px;
             border: 0; border-radius: var(--r-input); background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
 .dt-phead .dim { font-size: .86em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -300,7 +299,6 @@ body.ed-arming .ed-sheet { cursor: crosshair; }
 .dt-demand button { font-size: .9em; }
 .dt-rels { align-items: center; }
 .dt-rels .tag { font-size: .86em; }
-.dt-acts { padding-top: 8px; border-top: 1px solid var(--surface1); }
 .dt-given textarea { height: auto; min-height: 44px; padding-block: 5px; resize: vertical; font: inherit; }
 .dt-givenp { padding: 4px 8px; border-radius: var(--r-input); background: var(--surface0); font-size: .92em; }
 .dt-popw { width: min(340px, calc(100vw - 16px)); }

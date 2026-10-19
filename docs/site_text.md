@@ -328,6 +328,13 @@ Found a mistake, or own something on this site and want it taken down? Write to 
 - _Reset to the original, when there is none_: Your question was made new: it has no original to go back to / This was
   added in your copy: the original has nothing to go back to
 
+**A part's caption on the page**
+- _Its grip, on hover_: Drag to move {(b)} (its sub-parts with it)
+- _Its +, on hover, and its menu_: Add a part after {(b)} or under it — {(c)} after {(b)} · {(b)(i)} under {(b)} · {(b)}
+  after {(a)} (for a part it is under)
+- _Its ⋯, on hover, and its menu_: {(b)}: move it, its details, remove it — Move {(b)} up · Move {(b)} down · {(b)}'s
+  details · Remove {(b)}
+
 **Tables**
 - _A table picked_: {3 columns} and {4 rows}{, its rows the options A to E}. {Picked: the cell in row 1, column 2. /
   Picked: 4 cells. / Click it again to pick a cell, drag across cells for several.} Tap a line on it to draw it or take
@@ -348,8 +355,7 @@ Found a mistake, or own something on this site and want it taken down? Write to 
 - _A part's fields_: Skills it also tests · Demand · Challenging: fewer than half of candidates get it right
 - _Its relationships_: {Relationships used} in {(a)} · Find one
 - _The parts' outline_: lead-in (in place of a part's summary) · A lead-in: its sub-parts carry the marks. (its card)
-- _A part's grip, on hover_: Drag to move it (its sub-parts with it)
-- _A part's +, on hover, and its menu_: Add a part after {(b)} or under it — {(c)} after {(b)} · {(b)(i)} under {(b)}
+- _Under the outline_: Add, move or remove a part from its caption on the page: + and ⋯, or drag it by its grip.
 - _What it depends on_: The first part depends on no other.
 - _…what prints when that is left out_: When {(a)} is left out of a paper, it prints — The value it uses, as the paper
   would give it — "^" raises to a space (m s^-2), "." between digits is the paper's decimal point.
