@@ -204,10 +204,17 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
 .q-cut::before, .q-cut::after { content: ""; flex: 1; min-width: 12px; border-top: 1px dashed #c3c8cf; }
 .q-cut-show { padding: 2px 8px; border: 1px solid #c3c8cf; border-radius: 999px; background: #fff; color: #374151; font: inherit; font-weight: 600; cursor: pointer; }
 .q-cut-show:hover { background: #eef0f3; }
+.q-adapted { color: #9ca3af; font: 6.5px/12px var(--font); white-space: nowrap; }   /* (a question of yours copied from the bank's: ui.js) */
 .q-given::before { content: ""; position: absolute; left: 22px; top: 1px; bottom: 1px; width: 2px; border-radius: 1px; background: #d1d5db; }
 
 /* ---------- page header: a title ---------- */
-.main { width: 100%; min-width: 0; padding: var(--gap-lg) var(--gutter) 72px; }
+.main { width: 100%; min-width: 0; padding: var(--gap-lg) var(--gutter); }
+/* the foot of every page (app.js): Qualifications Scotland's wording, the contact address; room under it for what
+   floats at the screen's foot (a selection's bar, the phone's tabs) */
+.site-foot { padding: 0 var(--gutter) calc(72px + var(--bottom-h, 0px)); color: var(--overlay1); font-size: 11.5px; line-height: 1.45; text-align: center; }
+.sf-in { display: flex; flex-direction: column; gap: 2px; max-width: 760px; margin: 0 auto; }
+.sf-in p { margin: 0; }
+.sf-in a { color: inherit; }
 .pagehead { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 20px; margin-bottom: var(--gap-lg); }
 .crumb { flex-basis: 100%; display: inline-flex; align-items: center; gap: 4px; width: fit-content; margin-bottom: -4px; color: var(--subtext0); font-weight: 500; }
 .crumb:hover { color: var(--text); }

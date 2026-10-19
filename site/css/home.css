@@ -22,7 +22,6 @@
 .hm-icon { display: grid; place-items: center; width: 40px; height: 40px; flex: none; border-radius: var(--r-panel); background: var(--base); color: var(--text); --icon: 20px; }
 .hm-name { margin: 0; font-size: 1.15em; font-weight: 600; }
 .hm-page { color: var(--subtext0); font-size: .88em; }
-.hm-notice { color: var(--overlay1); font-size: .86em; }
 @container app (max-width: 959px) { .hm-cards.hm-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @container app (max-width: 559px) { .hm-cards, .hm-cards.hm-row { grid-template-columns: minmax(0, 1fr); }
                                     .hm-figures > div { padding: 8px 10px; } .hm-figures dd { font-size: 1.2em; } }

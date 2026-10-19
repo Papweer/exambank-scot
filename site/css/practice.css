@@ -61,8 +61,9 @@
 .pr-bar-track i { display: block; height: 100%; border-radius: 3px; background: var(--accent); }
 /* the page fits the screen: under the bar the question and the answer column fill the room left, side by side, their
    tops and feet in line, each scrolling inside its panels (the page itself never scrolls) */
-.pr-onepage { display: flex; flex-direction: column; height: calc(100dvh - var(--sticky-top) - var(--gap-lg) - var(--gap)); min-height: 460px; }   /* (less the main's padding) */
-@container app (min-width: 1024px) { .main:has(> .pr-onepage) { padding-bottom: var(--gap); } }
+.pr-onepage { display: flex; flex-direction: column; height: calc(100dvh - var(--sticky-top) - var(--gap-lg) - 2 * var(--gap) - var(--foot-h, 0px));   /* (less the main's padding */
+               min-height: 460px; }                                                                                                   /*  and the page's foot) */
+@container app (min-width: 1024px) { .main:has(> .pr-onepage) { padding-bottom: var(--gap); } .app:has(.pr-onepage) .site-foot { padding-bottom: var(--gap); } }
 .pr-onepage > * { flex: none; }
 .pr-onepage > .pr-one { flex: 1 1 auto; min-height: 0; }
 .pr-one { display: grid; grid-template-columns: minmax(0, 1fr) 232px; grid-template-rows: minmax(0, 1fr); gap: var(--gap); transition: grid-template-columns .3s ease; }

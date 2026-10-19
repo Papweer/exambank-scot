@@ -146,15 +146,35 @@ What is left to do by hand, in order. Nothing is deployed until step 2; nothing 
    for). A second domain (a `.co.uk` beside a
    `.scot`): in the same account, a Redirect Rule sending every address to the same path on the main one.
 6. **A contact address.** Cloudflare Email Routing on the domain: `contact@<domain>` forwarded to the maintainer's
-   own inbox (the inbox confirmed once).
+   own inbox (the inbox confirmed once); then `CONTACT` in `site/build.py`, which every page's foot and About show
+   (`site/publish.py` says while it is empty).
 7. **Before going public** (`docs/subjects.md`, "Permission"). The maintainer sends Qualifications Scotland's
    self-certification form to permissions@qualifications.gov.scot (a free licence while the revenue is under £1,000 a
-   year; the form names the editor's changed copies and the builder's rearranged papers). The site prints its wording
-   in place of the notice ("This content is an original creation of Qualifications Scotland…") on every page showing
-   questions, the printed papers' covers and last pages and the marking instructions; it gives the contact address
-   and a quick way to hide a question's picture, or the question, if an owner asks (none of the three built yet).
+   year; the form names the editor's changed copies, marked as changed wherever they are shown, and the builder's
+   rearranged papers). The site already carries the wording ("This content is an original creation of Qualifications
+   Scotland…") at the foot of every page, on the printed papers' covers and last pages and on the marking
+   instructions; a question or a picture comes off it as below ("Taking something down").
 8. **Publishing again.** `.venv/bin/python site/publish.py` after any change; `npx wrangler deployments list -c
    site/wrangler.jsonc` lists the versions, `npx wrangler rollback -c site/wrangler.jsonc` goes back one.
+
+## Taking something down
+
+When an owner asks (a photograph's, a source's), `site/hide.py` takes the question, or only its pictures, off the
+site, and `site/publish.py` then publishes it:
+
+```
+.venv/bin/python site/hide.py COURSE ID --why "who asked"        # the question, off every page
+.venv/bin/python site/hide.py COURSE ID --pictures fig-1         # a picture of it (all of them with none named)
+.venv/bin/python site/hide.py COURSE ID --show                   # back: the question and its pictures
+.venv/bin/python site/hide.py                                    # what is hidden, when and why
+```
+
+The id is the last part of the question's address (`/higher-physics/question/<id>`); each command lists the
+question's pictures. The list is `site/hidden.json` (`{course: {questions: {id: why}, pictures: {src: why}}}`, kept
+in git), which `site/build.py` reads: a hidden question is left out of the course's index, search and papers as if it
+had never been in the data (a link or a paper holding it skips it); a hidden picture is drawn as a dashed grey box its
+size saying "Picture removed at its owner's request". The dataset (`site/data/`) is left as it is, so putting it back
+is one command. Copies of the question in people's own banks stay in their browsers.
 
 ## Not built yet
 
@@ -167,5 +187,3 @@ What is left to do by hand, in order. Nothing is deployed until step 2; nothing 
   own pages (covers, instructions, answer grid) from their recipes; the marking instructions as their pages.
 - Asking the browser to keep the site's storage (`navigator.storage.persist()`, planned for the first save).
 - Help pages, and drawing shapes in the editor.
-- What going public needs ("Going live", step 7): Qualifications Scotland's wording in place of the notice, the contact
-  address, and a quick way to hide a question's picture or the question.

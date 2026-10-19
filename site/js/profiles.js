@@ -64,14 +64,12 @@ const BASE = {
       answers: { x: 67, top: 74, bottom: 758, right: 499 },
     },
     fields: ["centre", "town", "forename", "surname", "seat", "dob", "scn"],     // (the answer booklet's, as the SQA's)
-    // whose the questions are, and that the paper is not an official one (fit for a prelim, so no word of practice):
-    // small and centred at the foot of each cover (where other pages have their number) and above the number on each
-    // booklet's last page
-    notice: "Questions from past papers © Qualifications Scotland. Not an official Qualifications Scotland paper.",
-    // the marking instructions' cover: three centred lines, then its copyright paragraphs where the real ones have theirs
+    // Qualifications Scotland's wording (ui.js), small and centred at the foot of each cover (where other pages have
+    // their number) and above the number on each booklet's last page, with the questions changed from the originals
+    notice: QS_WORDS,
+    // the marking instructions' cover: three centred lines, then the wording where the real ones have their copyright
     msCover: c => [c.title, c.course, "Marking Instructions"],
-    msNote: ["© Qualifications Scotland (formerly the Scottish Qualifications Authority)",
-             "The questions and their marking instructions are from past papers. This paper was put together from them; it is not produced or endorsed by Qualifications Scotland."],
+    msNote: [QS_WORDS],
     end: {
       questions: "[END OF SECTION 1. NOW ATTEMPT THE QUESTIONS IN SECTION 2 OF YOUR QUESTION AND ANSWER BOOKLET]",
       answers: "[END OF QUESTION PAPER]",

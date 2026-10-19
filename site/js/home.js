@@ -25,9 +25,7 @@ function renderHome(main) {
       <div><h2 class="hm-name">${p.name}</h2><span class="hm-page">${p.pageName}</span></div></div>
       <p class="hm-text">${p.text}</p>${btn(p.act, "right", { kind: "primary", attrs: `data-go="${p.page}"` })}</section>`;
   main.innerHTML = `<div class="hm">${hmCourse()}
-    <div class="hm-cards">${HM_PAGES.map(card).join("")}</div>
-    <p class="hm-notice">The questions and their marking instructions are from past papers, © Qualifications Scotland. This site is not
-      produced or endorsed by Qualifications Scotland.</p></div>`;
+    <div class="hm-cards">${HM_PAGES.map(card).join("")}</div></div>`;
   hmFit();
   document.fonts?.ready.then(hmFit);
 }

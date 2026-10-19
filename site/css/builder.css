@@ -247,8 +247,9 @@ body.bd-resizing :is(.bd-hov, .bd-pick, .bd-qtools) { visibility: hidden; }     
 .bd-paperacts .btn.primary { flex: 1; }
 
 /* ---------- the booklets as printed (measured from the SQA's 2025 booklets, pt) ---------- */
-.bd-notice { position: absolute; left: 0; right: 0; top: 811px; font-size: 8px; line-height: 10px; text-align: center; }   /* (a cover's foot, where other pages have their number) */
-.bd-notice.bd-endnote { top: 795px; }                     /* (a booklet's last page: above its number) */
+.bd-notice { position: absolute; left: 0; right: 0; top: 811px; padding: 0 72px; font-size: 8px; line-height: 10px; text-align: center; }   /* (a cover's foot, where */
+.bd-notice p { margin: 0; }                                                                                                                   /*  other pages have their number) */
+.bd-notice.bd-endnote { top: auto; bottom: 33px; }        /* (a booklet's last page: ending above its number, clear of the corner marks) */
 .bd-pnum { position: absolute; top: 811px; left: 0; right: 0; text-align: center; font-size: 11px; font-style: italic; line-height: 13px; }
 .bd-turn { position: absolute; font-size: 11px; font-weight: bold; line-height: 13px; white-space: nowrap; }
 .bd-section { display: flex; flex-direction: column; align-items: center; gap: 5.5px; margin-top: -6px; font-size: 11px; line-height: 13.5px; }   /* (a piece's first line sits 6 pt below its top) */

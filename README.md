@@ -38,7 +38,8 @@ shared/               what serves every course: classification/ (the fields, the
                       2025 National 5 papers the generated papers copy), glyph_names.json (glyphs named by hand)
 tools/                the pipeline (Python, with the venv) and its development pages (devsite/: the review page)
 site/                 the website: js/ (the app; core/ the rendering core), css/, page.html, data/ (the dataset),
-                      fonts/ (sqa-font); build.py, serve.py, publish.py and wrangler.jsonc (Cloudflare Workers)
+                      fonts/ (sqa-font); build.py, serve.py, publish.py and wrangler.jsonc (Cloudflare Workers),
+                      hide.py and hidden.json (what is taken off the site at its owners' request)
 tests/                the website's browser tests; the layout model's twins against each other
 docs/                 how it all works (below)
 ```

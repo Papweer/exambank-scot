@@ -16,6 +16,12 @@ or style concepts while structure was being judged; palette-only and "by the gui
   edge (`.panel.scrolls`), and a column of panels (the builder's) keeps it in the gap beside them. Nothing bounces
   past its top or foot, and a box scrolled to its end leaves the page still (2026-10-17).
   Page classes carry their page's prefix (`b-`, `pr-`, `bd-`, `cv-`, `lb-`) and never reuse the renderer's names.
+- **The foot of every page** (`app.js`, 2026-10-19, asked for by the user for going public): Qualifications
+  Scotland's wording ("This content is an original creation of Qualifications Scotland…", `docs/subjects.md`,
+  "Permission"), small, faint and centred, and the contact address once there is one; Practice's one-screen page
+  makes room for it. A question of yours copied from the bank's has a very small, faint line under it, and under its
+  scheme, wherever it is drawn: "Adapted from an original question © Qualifications Scotland. This version has been
+  changed and is not the original." (a paper built lists such questions at its end instead: below).
 - **The navigation bar** (`nav.js`, `nav.css`): the logo (to the start page), a line, the course as one menu, the page
   links in two groups (Browse, Practice | Paper builder with its count, My library, a plain link since 2026-10-18) as
   grey buttons with the current one solid, the theme menu and settings on the right; no search box (search is on
@@ -65,7 +71,7 @@ pages say enough, and no figures per unit), then its pages as four cards alike, 
 where two rows would run past the screen's foot and it is wide enough, measured; one to a row on a phone; 2026-10-19:
 no page put first, every button the accent's, each said in a line or two), in the bar's order: Find a question
 (Browse), Practise questions (Practice), Make a paper (Paper builder), Your papers and questions (My library), each
-named as the bar names it with the way in; the notice on whose the questions are at its foot.
+named as the bar names it with the way in; the site's foot under them (2026-10-19: its own notice gone).
 
 ## Browse (`browse.js`, `browse.css`)
 
@@ -196,21 +202,22 @@ Section 2 starts on a left-hand page, Section 2 with the MARKS column and its "D
 "[END OF QUESTION PAPER]", additional space), each filled with "[BLANK PAGE] / DO NOT WRITE ON THIS PAGE" to whole
 folded sheets (a Layout switch); the answer booklet's corner marks and grey outer edge; "page NN" in italics; "[Turn
 over" (or "for next question") after the content of a right-hand page; questions placed where the SQA's are (number at
-67 pt, marks at 526). Papers are fit for a prelim, so nothing on them says practice (the user, 2026-10-17): a small
-centred line, "Questions from past papers © Qualifications Scotland. Not an official Qualifications Scotland paper."
-(the SQA became Qualifications Scotland), sits at the foot of each cover, where other pages have their number, and
-above the number on each booklet's last page. A course's layout is data (`profiles.js`, `booklet`: booklets as page
-recipes, where text sits, the covers' paragraphs, the details to fill in, the instructions' words), so other subjects
-bring their own.
+67 pt, marks at 526). Papers are fit for a prelim, so nothing on them says practice (the user, 2026-10-17):
+Qualifications Scotland's wording (2026-10-19, in place of the paper's own notice), small and centred, sits at the foot
+of each cover, where other pages have their number, and above the number on each booklet's last page; there, above it,
+the questions of the booklet changed from the originals (your copies), by their numbers: "Changed from the
+Qualifications Scotland originals: questions 3 and 7." (each section named where each counts from 1), in place of the
+line under each such question elsewhere on the site (the user, 2026-10-19). A course's layout is data (`profiles.js`,
+`booklet`: booklets as page recipes, where text sits, the covers' paragraphs, the details to fill in, the instructions'
+words), so other subjects bring their own.
 
 The marking instructions follow the SQA's 2025 National 5 ones: a cover (the level's block, the line beside it, a
 rule, the title, the course, "Marking Instructions" centred, and a note that the questions and instructions are SQA
-past papers'), its copyright paragraphs where the real ones have theirs ("© Qualifications Scotland (formerly the
-Scottish Qualifications Authority)", the questions and instructions from past papers, the paper not produced or
-endorsed by Qualifications Scotland), "Marking instructions for each question", Section 1's answers in one table
+past papers'), Qualifications Scotland's wording where the real ones have their copyright paragraphs (2026-10-19),
+"Marking instructions for each question", Section 1's answers in one table
 (Question / Answer / Mark, bold numbers and marks, a grey header), then Section 2, each question starting a page under
-its header row (repeated when a question carries on), "page NN" with the cover counted, the notice above the last
-page's number. Their general marking principles are not reproduced.
+its header row (repeated when a question carries on), "page NN" with the cover counted, the wording (and the
+questions changed from the originals) above the last page's number. Their general marking principles are not reproduced.
 
 ## The covers and the cover editor (`cover.js`, `cover.css`)
 

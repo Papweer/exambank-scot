@@ -196,6 +196,22 @@ function bdOwnPage(pg) {
   }
   return "";
 }
+// The questions changed from the originals (yours copied from the bank's), by their numbers in the paper (a section's
+// named where each section counts from 1): listed at the end of each booklet holding any and of the marking
+// instructions, with the wording, in place of the line under each question elsewhere on the site (ui.js)
+function bdAdaptedLine(ids) {
+  const nums = bdNumbers(), { mcq } = paperItems(), by = new Map();
+  for (const id of new Set(ids)) {
+    if (!isAdapted(C.q[id])) continue;
+    const sec = BD.L.numbering === "sections" && sectioned() ? (mcq.includes(id) ? "Section 1" : `Section ${mcq.length ? 2 : 1}`) : "";
+    by.set(sec, [...(by.get(sec) || []), nums[id]]);
+  }
+  const n = [...by.values()].flat().length;
+  if (!n) return "";
+  const qs = l => { l.sort((a, b) => a - b); return `question${l.length > 1 ? `s ${l.slice(0, -1).join(", ")} and ${l.at(-1)}` : ` ${l[0]}`}`; };
+  return `Changed from the Qualifications Scotland original${n === 1 ? "" : "s"}: ${[...by].map(([sec, l]) => sec ? `${sec}, ${qs(l)}` : qs(l)).join("; ")}.`;
+}
+const bdEndnote = changed => html(`<div class="bd-notice bd-endnote">${changed ? `<p>${esc(changed)}</p>` : ""}<p>${esc(bdFormat().notice)}</p></div>`);
 // A page as printed: its blocks (or its own content), the number at its foot, [Turn over on a right-hand page that
 // goes on; in an answer booklet the corner marks, the grey edge on the outer side and, where answers are written, the
 // MARKS column with its margin; a cover opens the cover editor (on hover it lights up with a pencil)
@@ -231,7 +247,7 @@ function bdPage(pg, k, last, book) {
     a4.insertAdjacentHTML("beforeend", `<span class="bd-coveredit" aria-hidden="true">${icon("edit")}</span>`);
   }
   if (pg.kind !== "cover" && pg.kind !== "sheet") a4.appendChild(html(`<div class="bd-pnum">page ${String(n).padStart(2, "0")}</div>`));
-  if (last && pg.kind !== "cover") a4.appendChild(html(`<div class="bd-notice bd-endnote">${esc(bdFormat().notice)}</div>`));   // (the booklet's end says it too)
+  if (last && pg.kind !== "cover") a4.appendChild(bdEndnote(bdAdaptedLine(book.pages.flatMap(p => p.blocks || []).map(b => b.item).filter(Boolean))));   // (the booklet's end says it too)
   const ends = pg.kind === "questions" && pg.blocks.some(b => b.head === "end");
   if (!last && n % 2 && !ends && (pg.kind === "questions" || pg.kind === "grid")) {
     const room = g.bottom - foot, next = pg.kind === "questions" && room > 260;
@@ -306,7 +322,7 @@ function bdSchemePages() {
       a4.appendChild(wrap);
     }
     if (!pg.cover) a4.appendChild(html(`<div class="bd-pnum">page ${String(k + 1).padStart(2, "0")}</div>`));
-    if (k === last && !pg.cover) a4.appendChild(html(`<div class="bd-notice bd-endnote">${esc(F.notice)}</div>`));   // (the cover has its paragraphs)
+    if (k === last && !pg.cover) a4.appendChild(bdEndnote(bdAdaptedLine(paperItems().all)));   // (the cover has the wording too)
     return a4;
   });
 }

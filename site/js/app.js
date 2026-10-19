@@ -183,9 +183,12 @@ const modeObs = new ResizeObserver(([en]) => {
   const mode = MODES.find(([min]) => en.contentRect.width >= min)[1];
   if (mode !== state.mode) { state.mode = mode; closePop(); navbar(); } else measureNav();
 });
+// the foot of every page: Qualifications Scotland's wording and the site's contact address (build.py's CONTACT)
+const contactLink = () => `<a href="mailto:${esc(SITE.contact)}">${esc(SITE.contact)}</a>`;
 function shell() {
-  $("#app").innerHTML = `<header class="navbar" id="navbar"></header><main class="main" id="main"></main><nav class="bottomnav" id="bottomnav" aria-label="Main" hidden></nav>
-    <div class="toasts" id="toasts" aria-live="polite"></div><div id="layer"></div>`;
+  $("#app").innerHTML = `<header class="navbar" id="navbar"></header><main class="main" id="main"></main>
+    <footer class="site-foot"><div class="sf-in" id="sitefoot"><p>${esc(QS_WORDS)}</p>${SITE.contact ? `<p>Contact: ${contactLink()}</p>` : ""}</div></footer>
+    <nav class="bottomnav" id="bottomnav" aria-label="Main" hidden></nav><div class="toasts" id="toasts" aria-live="polite"></div><div id="layer"></div>`;
   resizeObs.observe($("#main"));
 }
 
@@ -362,6 +365,7 @@ document.addEventListener("keydown", ev => {
 async function start() {
   setMetrics(SITE.metrics);
   shell();
+  document.fonts?.ready.then(() => measureNav());          // (the bar and the page's foot measured again in the site's font)
   if (!SITE.courses.length) { $("#main").innerHTML = `<p class="hint">No course has questions yet.</p>`; return; }
   await Promise.all([bkLoad(), ...["normal", "bold"].flatMap(w => ["normal", "italic"].map(s => document.fonts.load(`${s} ${w} 11px "sqa-font"`)))]);   // (your own questions too)
   applyTheme();

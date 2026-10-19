@@ -19,6 +19,8 @@ Addresses resolve against the page's <base href>, the site's root.
     .venv/bin/python site/build.py
     python3 site/serve.py                  then open http://localhost:8100 (a tablet: this computer's address)
 Drawings over HEAVY bytes (photographs and dense plots drawn as paths) go in as JPEG images, to keep the files small.
+Questions and pictures taken off the site at their owners' request (site/hidden.json, kept by site/hide.py) are left
+out: a question as if it had never been in the data, a picture as a grey box its size saying it was removed.
 """
 import base64
 import hashlib
@@ -34,6 +36,8 @@ SITE = Path(__file__).parent
 ROOT = SITE.parent
 OUT = SITE / "build"
 NAME = "Question bank"                                           # the site's name (to be decided): the bar, the start page, the tab
+CONTACT = ""                                                     # its contact address (with the domain: contact@<domain>): every page's foot, About
+HIDDEN = SITE / "hidden.json"                                    # {course: {questions: {id: why}, pictures: {src: why}}} (site/hide.py)
 CORE = ["fontmetrics", "maths", "layout", "piece", "scheme"]     # in dependency order
 SCRIPTS = ["ui.js", "app.js", "profiles.js", "bank.js", "sample.js", "nav.js", "themes.js", "browse.js", "practice.js", "booklet.js",
            "builder.js", "cover.js", "library.js", "home.js", "editor.js", "edmaths.js", "edtext.js", "edtables.js", "eddetails.js", "edpage.js"]
@@ -64,6 +68,10 @@ def bundle_core():
     return "\n".join(out)
 
 
+def plural(n, word):
+    return f"{n} {word}{'' if n == 1 else 's'}"
+
+
 def data_uri(data, mime):
     return f"data:{mime};base64,{base64.b64encode(data).decode()}"
 
@@ -71,6 +79,16 @@ def data_uri(data, mime):
 def version(data):
     """What a data file is fetched with (?v=): a hash of its contents."""
     return hashlib.sha256(data).hexdigest()[:10]
+
+
+def removed(path):
+    """A picture taken off the site: a grey box its size (its own units, as the question scales it) saying so."""
+    with pymupdf.open(path) as doc:
+        w, h = doc[0].rect.width, doc[0].rect.height
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w:.1f} {h:.1f}" width="{w:.1f}" height="{h:.1f}">'
+            f'<rect x="0.5" y="0.5" width="{w - 1:.1f}" height="{h - 1:.1f}" fill="#f3f4f6" stroke="#9ca3af" stroke-dasharray="4 3"/>'
+            f'<text x="{w / 2:.1f}" y="{h / 2:.1f}" text-anchor="middle" dominant-baseline="middle" font-family="sans-serif" '
+            f'font-size="{min(w / 24, h / 3):.1f}" fill="#4b5563">Picture removed at its owner’s request</text></svg>')
 
 
 def drawing(path):
@@ -94,10 +112,10 @@ def drawings_of(obj, out):
             drawings_of(v, out)
 
 
-def write_papers(data, index, out):
-    """One file per paper: its questions in full and their drawings ({questions: {id: q}, figs: {src: drawing}});
-    returns {paper: (size, version)}. Each index entry gets its question's version (v): a copy of it in someone's bank
-    knows from it when the bank's question has changed."""
+def write_papers(data, index, out, gone=()):
+    """One file per paper: its questions in full and their drawings ({questions: {id: q}, figs: {src: drawing}}, a
+    picture in gone removed); returns {paper: (size, version)}. Each index entry gets its question's version (v): a
+    copy of it in someone's bank knows from it when the bank's question has changed."""
     out.mkdir(parents=True)
     by_paper, papers, entries = {}, {}, {e["id"]: e for e in index}
     for e in index:
@@ -110,7 +128,7 @@ def write_papers(data, index, out):
             entries[qid]["v"] = version(raw)
             drawings_of(q, srcs)
             questions[qid] = q
-        body = json.dumps({"questions": questions, "figs": {s: drawing(data / s) for s in sorted(srcs)}},
+        body = json.dumps({"questions": questions, "figs": {s: removed(data / s) if s in gone else drawing(data / s) for s in sorted(srcs)}},
                           ensure_ascii=False, separators=(",", ":")).encode()
         (out / f"{paper}.json").write_bytes(body)
         papers[paper] = (len(body), version(body))
@@ -158,11 +176,13 @@ def build_course(course, out):
     """A course's data folder (in out/data/); returns what the page lists of it."""
     cid, data = course["id"], SITE / "data" / course["id"]
     out = out / "data" / cid
-    index = json.loads((data / "index.json").read_text())
+    hidden = json.loads(HIDDEN.read_text()).get(cid, {}) if HIDDEN.exists() else {}
+    off = set(hidden.get("questions", {}))
+    index = [e for e in json.loads((data / "index.json").read_text()) if e["id"] not in off]
     taxonomy = json.loads((data / "taxonomy.json").read_text())
-    search = json.loads((data / "search.json").read_text())
+    search = {k: v for k, v in json.loads((data / "search.json").read_text()).items() if k not in off}
     profile = json.loads((data / "profile.json").read_text())
-    papers = write_papers(data, index, out / "papers")
+    papers = write_papers(data, index, out / "papers", set(hidden.get("pictures", {})))
     body = {
         "id": cid,
         "profile": profile,
@@ -179,7 +199,8 @@ def build_course(course, out):
     (out / "course.json").write_bytes(text)
     sizes = [size for size, _ in papers.values()]
     print(f"  {cid}: {len(index)} questions, {len(papers)} papers, {sum(sizes) / 1e6:.1f} MB "
-          f"(largest {max(sizes) / 1e6:.1f} MB), {len(body['sheets'])} sheets")
+          f"(largest {max(sizes) / 1e6:.1f} MB), {len(body['sheets'])} sheets"
+          + (f"; hidden: {plural(len(off), 'question')}, {plural(len(hidden.get('pictures', {})), 'picture')}" if hidden else ""))
     return {**{k: course[k] for k in ("id", "name", "level", "subject")}, "v": version(text)}
 
 
@@ -200,7 +221,7 @@ def copy_scripts(out):
 
 def write_app(courses, out):
     """app.js, app.css and sqa-font; returns the versions of app.js and app.css."""
-    site = {"name": NAME, "courses": courses, "metrics": json.loads((SITE / "fonts" / "sqa-font-metrics.json").read_text()),
+    site = {"name": NAME, "contact": CONTACT, "courses": courses, "metrics": json.loads((SITE / "fonts" / "sqa-font-metrics.json").read_text()),
             "mathjax": {"style": json.loads((ROOT / "shared" / "mathjax" / "style.json").read_text()),   # (tuned as the converter
                         "glyphs": json.loads((ROOT / "shared" / "mathjax" / "glyphs.json").read_text())}}  #  tunes it)
     js = "\n".join([f"const SITE = {json.dumps(site, ensure_ascii=False, separators=(',', ':'))};", bundle_core(),

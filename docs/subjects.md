@@ -366,7 +366,9 @@ subject" name the needs by their words in italics.
   > endorse the use of any content associated with its reproduction. Copyright © Qualifications Scotland.
 
   It gives a contact address, and the maintainer can hide a question's picture, or the question, quickly if an owner
-  asks.
+  asks. Built 2026-10-19 (`docs/site.md`, "Going live" and "Taking something down"): the wording at the foot of every
+  page and on the papers, covers and marking instructions; the contact address (`CONTACT`, set with the domain);
+  `site/hide.py`. The editor's changed copies say so under them, and a paper built lists them at its end.
 
 ### 14. Where the papers are — *sources*
 

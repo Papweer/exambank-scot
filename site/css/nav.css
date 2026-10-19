@@ -44,13 +44,13 @@
 .navbar.mode-phone .nb-course { max-width: none; flex: 0 1 auto; }
 .bottomnav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 45; display: flex; justify-content: space-around; padding: 6px 4px calc(6px + env(safe-area-inset-bottom, 0px));
              background: var(--mantle); border-top: 1px solid var(--surface1); }
+.bottomnav[hidden] { display: none; }                     /* (only on phones) */
 .bottomnav .nb-link { flex: 1; flex-direction: column; gap: 2px; height: auto; padding: 0; font-size: 11px; }
 .bottomnav .nb-link:hover { background: none; }
 .bottomnav .nb-link .icon { display: block; width: 52px; height: 30px; padding: 5px 15px; border-radius: 15px; }
 .bottomnav .nb-link[aria-current="page"] { color: var(--text); font-weight: 600; }
 .bottomnav .nb-link[aria-current="page"] .icon { background: var(--surface1); }
 .bottomnav .nb-link .badge { position: absolute; top: 0; left: calc(50% + 8px); }
-.main { padding-bottom: calc(72px + var(--bottom-h, 0px)); }
 .badge[hidden] { display: none; }
 .paper-count.pulse { animation: badge-pulse .5s ease-out; }
 @keyframes badge-pulse { 40% { transform: scale(1.35); } }

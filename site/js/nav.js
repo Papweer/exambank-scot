@@ -69,6 +69,7 @@ function measureNav() {
   const root = document.documentElement.style;
   root.setProperty("--nav-h", `${$("#navbar").offsetHeight}px`);
   root.setProperty("--bottom-h", `${$("#bottomnav").hidden ? 0 : $("#bottomnav").offsetHeight}px`);
+  root.setProperty("--foot-h", `${$("#sitefoot").offsetHeight}px`);   // (the page's foot: its words, without its padding)
 }
 function setActiveNav() {
   const p = state.page === "question" ? "browse" : state.page;
@@ -190,6 +191,8 @@ document.addEventListener("click", ev => {
     case "set-scheme": return setScheme(d.v);
     case "help": closePop(); return toast("Help pages come later");
     case "about": closePop(); return dialog("About this site", `<p>A bank of past-paper questions, drawn as printed, to browse, practise and build papers from. Courses with questions so far: ${esc(SITE.courses.map(c => c.name).join(", "))}.</p>
-      <p>The questions and their marking instructions are from past papers, © Qualifications Scotland (formerly the Scottish Qualifications Authority). This site is not produced or endorsed by Qualifications Scotland.</p>`);
+      <p>The questions and their marking instructions are from Qualifications Scotland's past papers (Qualifications Scotland was formerly the Scottish Qualifications Authority). ${esc(QS_WORDS)}</p>
+      <p>Questions you have changed in the editor are marked as changed from the original wherever they are shown, and a paper you build lists them at its end.</p>
+      ${SITE.contact ? `<p>Found a mistake, or own something on this site and want it taken down? Write to ${contactLink()}.</p>` : ""}`);
   }
 });

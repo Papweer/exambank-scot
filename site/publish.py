@@ -20,6 +20,8 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--dry-run", action="store_true", help="build and check, but upload nothing")
     args = ap.parse_args()
+    if not build.CONTACT:
+        print("No contact address yet (CONTACT in site/build.py): the site gives one before it goes public (docs/site.md, \"Going live\")")
     with tempfile.TemporaryDirectory() as tmp:
         out = Path(tmp) / "site"
         build.main(out)

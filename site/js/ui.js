@@ -9,6 +9,22 @@ const { renderPiece } = CORE.piece;
 const { renderScheme } = CORE.scheme;
 
 const PRINT = 4 / 3;                                       // CSS px per pt: a question at its printed size
+// Qualifications Scotland's wording, carried wherever its questions are reproduced (docs/subjects.md, "Permission"):
+// the foot of every page, the printed papers' covers and ends, the marking instructions
+const QS_WORDS = "This content is an original creation of Qualifications Scotland. Qualifications Scotland does not promote or endorse the use of any content associated with its reproduction. Copyright © Qualifications Scotland.";
+// A question of yours copied from the bank's (or from someone's bank file) is no longer the original: a faint line
+// under it and under its scheme says so; a paper built lists such questions at its end instead (booklet.js)
+const isAdapted = q => !!(q?.derived_from || C.byId[q?.id]?.from);
+const ADAPTED = { q: "Adapted from an original question © Qualifications Scotland. This version has been changed and is not the original.",
+                  ms: "Adapted from original marking instructions © Qualifications Scotland. This version has been changed and is not the original." };
+const ADAPTED_H = 12;                                      // pt: the line's height under a question
+function adaptedNote(kind, w, ml = 0) {
+  const n = document.createElement("div");
+  n.className = "q-adapted";
+  n.textContent = ADAPTED[kind];
+  Object.assign(n.style, { width: `${Math.ceil(w)}px`, height: `${ADAPTED_H}px`, marginLeft: `${ml}px` });
+  return n;
+}
 const store = {                                            // the browser's storage (quiet where there is none)
   get(key, fallback = null) { try { const v = localStorage.getItem(`qb-${key}`); return v == null ? fallback : JSON.parse(v); } catch { return fallback; } },
   set(key, value) { try { localStorage.setItem(`qb-${key}`, JSON.stringify(value)); } catch {} },
@@ -221,6 +237,7 @@ function drawQuestion(q, { num = q.source?.q ?? 1, gap = 9, marks = true, answer
     h += Math.ceil(p.frameHeight) + gap;
   }
   cutLine();
+  if (isAdapted(q)) { el.appendChild(adaptedNote("q", colW, -left)); h += ADAPTED_H; }
   el.style.width = `${w}px`;
   return { el, w, h, answered };
 }
@@ -252,7 +269,12 @@ function withScheme(q) {
 function drawScheme(q, keep = null) {                       // (keep: the parts whose rows are drawn, as drawQuestion's)
   addMaths(q.maths);
   const el = renderScheme(withScheme(q), { fill: true, ...(keep ? { keep: k => k === "q" || keep.includes(k) } : {}) });
-  return el ? { el, w: parseFloat(el.style.width) } : null;
+  if (!el) return null;
+  const w = parseFloat(el.style.width);
+  if (!isAdapted(q)) return { el, w };
+  const box = document.createElement("div");                // (the scheme, the line under it)
+  box.append(el, adaptedNote("ms", w));
+  return { el: box, w };
 }
 // Drawn content (in pt, 1 px = 1 pt) shown at z px per pt: scaled by a transform, its margins giving it the scaled size
 // in the page (w, h: its size unscaled). Never CSS zoom: WebKit (Safari, and every browser on an iPad) draws no zoomed
