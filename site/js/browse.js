@@ -340,8 +340,8 @@ function renderModal() {
 }
 
 // ---------- the page ----------
-function renderBrowse(main) {
-  main.innerHTML = `${bdAddingBar()}${pagehead("Browse questions", `${C.entries.length} questions from ${esc(C.name)} past papers, ${C.years[0]}–${C.years[1]}`)}
+function renderBrowse(main) {                             // (no heading shown: the search box says how many questions)
+  main.innerHTML = `${bdAddingBar()}<h1 class="sr">Browse questions</h1>
     <div class="browse" id="b-root"><div id="b-filters" class="b-filters-slot">${sidebarHtml()}</div>
       <div class="scrim b-scrim" data-act="b-drawer-close"></div><section class="results" id="b-results"></section></div>`;
   document.body.classList.toggle("sheet-open", B.drawer);
