@@ -884,9 +884,7 @@
     "label": "q",
     "marks": 3,
     "topic": "SPACE.cosmology",
-    "skills": [
-     "SKILLS.open"
-    ],
+    "skills": [],
     "kind": "open",
     "relationships": [],
     "depends_on": [],
@@ -1152,9 +1150,7 @@
     "label": "q",
     "marks": 3,
     "topic": "DYN.energy",
-    "skills": [
-     "SKILLS.open"
-    ],
+    "skills": [],
     "kind": "open",
     "relationships": [],
     "depends_on": [],

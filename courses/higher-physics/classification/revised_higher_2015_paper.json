@@ -510,9 +510,7 @@
     "label": "q",
     "marks": 3,
     "topic": "ODU.relativity",
-    "skills": [
-     "SKILLS.open"
-    ],
+    "skills": [],
     "kind": "open",
     "relationships": [],
     "depends_on": [],

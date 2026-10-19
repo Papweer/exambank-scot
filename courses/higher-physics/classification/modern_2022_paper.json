@@ -850,9 +850,7 @@
     "label": "q",
     "marks": 3,
     "topic": "ODU.forces",
-    "skills": [
-     "SKILLS.open"
-    ],
+    "skills": [],
     "kind": "open",
     "relationships": [],
     "depends_on": [],
@@ -1031,9 +1029,7 @@
     "label": "e",
     "marks": 3,
     "topic": "PW.standard_model",
-    "skills": [
-     "SKILLS.open"
-    ],
+    "skills": [],
     "kind": "open",
     "relationships": [],
     "depends_on": [],

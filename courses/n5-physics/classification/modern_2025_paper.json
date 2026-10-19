@@ -746,9 +746,7 @@
     "label": "q",
     "marks": 3,
     "topic": "DYN.projectiles",
-    "skills": [
-     "SKILLS.open"
-    ],
+    "skills": [],
     "kind": "open",
     "relationships": [],
     "depends_on": [],
@@ -1014,9 +1012,7 @@
     "label": "q",
     "marks": 3,
     "topic": "ELEC.charge",
-    "skills": [
-     "SKILLS.open"
-    ],
+    "skills": [],
     "kind": "open",
     "relationships": [],
     "depends_on": [],

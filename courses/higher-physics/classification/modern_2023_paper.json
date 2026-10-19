@@ -940,9 +940,7 @@
     "label": "q",
     "marks": 3,
     "topic": "ODU.universe",
-    "skills": [
-     "SKILLS.open"
-    ],
+    "skills": [],
     "kind": "open",
     "relationships": [],
     "depends_on": [],
@@ -1129,9 +1127,7 @@
     "label": "q",
     "marks": 3,
     "topic": "PW.photoelectric",
-    "skills": [
-     "SKILLS.open"
-    ],
+    "skills": [],
     "kind": "open",
     "relationships": [],
     "depends_on": [],

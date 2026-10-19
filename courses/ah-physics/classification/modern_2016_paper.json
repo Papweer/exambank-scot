@@ -322,9 +322,7 @@
     "label": "q",
     "marks": 3,
     "topic": "QW.quantum",
-    "skills": [
-     "SKILLS.open"
-    ],
+    "skills": [],
     "kind": "open",
     "relationships": [],
     "depends_on": [],
@@ -1050,10 +1048,8 @@
    {
     "label": "c",
     "marks": 3,
-    "topic": "SKILLS.open",
+    "topic": "SKILLS.experimental",
     "skills": [
-     "SKILLS.open",
-     "SKILLS.experimental",
      "SKILLS.uncertainty"
     ],
     "kind": "open",

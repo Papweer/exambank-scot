@@ -39,7 +39,6 @@ and its topic too only when it has no content of its own. A question's unit is t
 Cross-cutting: tested beside a content topic.
 - `SKILLS.uncertainty` — Uncertainties (random/scale-reading/systematic, mean, percentage uncertainty, combining)
 - `SKILLS.experimental` — Experimental design / evaluation / data analysis / graph-drawing
-- `SKILLS.open` — Open-ended "use your knowledge of physics" question
 
 ### OFF — Off-spec (old course)
 Not on the current course: its earlier courses' content.

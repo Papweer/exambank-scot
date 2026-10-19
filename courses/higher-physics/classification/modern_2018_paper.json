@@ -668,9 +668,7 @@
     "label": "q",
     "marks": 3,
     "topic": "ODU.gravitation",
-    "skills": [
-     "SKILLS.open"
-    ],
+    "skills": [],
     "kind": "open",
     "relationships": [],
     "depends_on": [],
@@ -817,9 +815,7 @@
     "label": "c",
     "marks": 3,
     "topic": "PW.charged_particles",
-    "skills": [
-     "SKILLS.open"
-    ],
+    "skills": [],
     "kind": "open",
     "relationships": [],
     "depends_on": [],

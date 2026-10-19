@@ -876,9 +876,7 @@
     "label": "q",
     "marks": 3,
     "topic": "SPACE.exploration",
-    "skills": [
-     "SKILLS.open"
-    ],
+    "skills": [],
     "kind": "open",
     "relationships": [],
     "depends_on": [],
@@ -965,9 +963,7 @@
     "label": "q",
     "marks": 3,
     "topic": "ELEC.power",
-    "skills": [
-     "SKILLS.open"
-    ],
+    "skills": [],
     "kind": "open",
     "relationships": [],
     "depends_on": [],

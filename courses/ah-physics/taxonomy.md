@@ -50,7 +50,6 @@ Cross-cutting: tested beside a content topic.
 - `SKILLS.uncertainty` — Uncertainties (scale-reading, random, calibration and systematic uncertainties; a mean of repeated readings and its random uncertainty; absolute and fractional or percentage uncertainties; combining uncertainties in one measurement and in a value calculated from several, a power's included, one under a third of another ignored; the uncertainty in a gradient or intercept; significant figures in a result and its uncertainty; the dominant uncertainty)
 - `SKILLS.data` — Data and graphs (what to plot to give a straight line, drawing a graph with a line of best fit and error bars, a gradient or intercept read and a constant found from it, graphing software's equation and uncertainties used, what an intercept means)
 - `SKILLS.experimental` — Experimental methods and evaluation (describing an experiment or a measurement and its circuit, a source of systematic uncertainty and why a line misses the origin, why many fringes or oscillations are measured, an improvement to accuracy or precision, accuracy and precision told apart, evaluating a procedure, a result or a claim)
-- `SKILLS.open` — Open-ended "use your knowledge of physics" question
 
 ### OFF — Off-spec (old course)
 Not on the current course: content the old AH course (the 2007–2015 papers; its arrangements, fourth edition, 2004)

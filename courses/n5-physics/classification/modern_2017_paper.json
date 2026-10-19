@@ -744,9 +744,7 @@
     "label": "q",
     "marks": 3,
     "topic": "RAD.properties",
-    "skills": [
-     "SKILLS.open"
-    ],
+    "skills": [],
     "kind": "open",
     "relationships": [],
     "depends_on": [],
@@ -1041,9 +1039,7 @@
     "label": "q",
     "marks": 3,
     "topic": "MATTER.gas_laws",
-    "skills": [
-     "SKILLS.open"
-    ],
+    "skills": [],
     "kind": "open",
     "relationships": [],
     "depends_on": [],

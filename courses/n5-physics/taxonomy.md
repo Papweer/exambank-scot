@@ -57,7 +57,6 @@ almost all in these topics.
 Cross-cutting: tested beside a content topic.
 - `SKILLS.experimental` — Experimental methods and evaluation (describing a method or a measurement, a variable to keep the same, safety, a source of uncertainty, improving a procedure's reliability or accuracy, evaluating a procedure, a conclusion or a claim)
 - `SKILLS.data` — Data and graphs (drawing a graph from data with a line of best fit, reading or predicting a value from a graph or table, establishing a relationship from data, a mean of repeated readings)
-- `SKILLS.open` — Open-ended "use your knowledge of physics" question
 
 ### OFF — Off-spec (first course)
 Not on the current course: content the first National 5 course (the 2014–2017 papers) had and the 2017 course

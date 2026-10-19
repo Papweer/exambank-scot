@@ -691,9 +691,7 @@
     "label": "q",
     "marks": 3,
     "topic": "WAVES.parameters",
-    "skills": [
-     "SKILLS.open"
-    ],
+    "skills": [],
     "kind": "open",
     "relationships": [],
     "depends_on": [],
@@ -1028,9 +1026,7 @@
     "label": "q",
     "marks": 3,
     "topic": "DYN.newton",
-    "skills": [
-     "SKILLS.open"
-    ],
+    "skills": [],
     "kind": "open",
     "relationships": [],
     "depends_on": [],

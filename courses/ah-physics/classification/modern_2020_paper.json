@@ -254,9 +254,7 @@
     "label": "q",
     "marks": 3,
     "topic": "ROT.general_relativity",
-    "skills": [
-     "SKILLS.open"
-    ],
+    "skills": [],
     "kind": "open",
     "relationships": [],
     "depends_on": [],
@@ -819,7 +817,6 @@
     "marks": 3,
     "topic": "SKILLS.experimental",
     "skills": [
-     "SKILLS.open",
      "SKILLS.experimental"
     ],
     "kind": "open",

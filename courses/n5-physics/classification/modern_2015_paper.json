@@ -672,9 +672,7 @@
     "label": "q",
     "marks": 3,
     "topic": "MATTER.heat_capacity",
-    "skills": [
-     "SKILLS.open"
-    ],
+    "skills": [],
     "kind": "open",
     "relationships": [],
     "depends_on": [],
@@ -1033,9 +1031,7 @@
     "label": "q",
     "marks": 3,
     "topic": "SPACE.exploration",
-    "skills": [
-     "SKILLS.open"
-    ],
+    "skills": [],
     "kind": "open",
     "relationships": [],
     "depends_on": [],

@@ -206,9 +206,7 @@
     "label": "q",
     "marks": 3,
     "topic": "ROT.stellar_physics",
-    "skills": [
-     "SKILLS.open"
-    ],
+    "skills": [],
     "kind": "open",
     "relationships": [],
     "depends_on": [],
@@ -718,9 +716,7 @@
     "label": "q",
     "marks": 3,
     "topic": "QW.particles_from_space",
-    "skills": [
-     "SKILLS.open"
-    ],
+    "skills": [],
     "kind": "open",
     "relationships": [],
     "depends_on": [],

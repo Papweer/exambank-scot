@@ -715,9 +715,7 @@
     "label": "q",
     "marks": 3,
     "topic": "QW.interference",
-    "skills": [
-     "SKILLS.open"
-    ],
+    "skills": [],
     "kind": "open",
     "relationships": [],
     "depends_on": [],
@@ -1172,7 +1170,6 @@
     "marks": 3,
     "topic": "EM.circuits",
     "skills": [
-     "SKILLS.open",
      "SKILLS.experimental"
     ],
     "kind": "open",

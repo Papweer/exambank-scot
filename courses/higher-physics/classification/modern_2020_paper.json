@@ -799,9 +799,7 @@
     "label": "q",
     "marks": 3,
     "topic": "PW.standard_model",
-    "skills": [
-     "SKILLS.open"
-    ],
+    "skills": [],
     "kind": "open",
     "relationships": [],
     "depends_on": [],
@@ -1294,9 +1292,7 @@
     "label": "q",
     "marks": 3,
     "topic": "PW.spectra",
-    "skills": [
-     "SKILLS.open"
-    ],
+    "skills": [],
     "kind": "open",
     "relationships": [],
     "depends_on": [],

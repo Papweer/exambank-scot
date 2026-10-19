@@ -652,10 +652,8 @@
    {
     "label": "q",
     "marks": 3,
-    "topic": "SKILLS.open",
-    "skills": [
-     "SKILLS.open"
-    ],
+    "topic": "PW.interference",
+    "skills": [],
     "kind": "open",
     "relationships": [
      "v=fλ"
@@ -1053,9 +1051,7 @@
     "label": "q",
     "marks": 3,
     "topic": "PW.refraction",
-    "skills": [
-     "SKILLS.open"
-    ],
+    "skills": [],
     "kind": "open",
     "relationships": [],
     "depends_on": [],

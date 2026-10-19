@@ -167,9 +167,7 @@
     "label": "q",
     "marks": 3,
     "topic": "ROT.angular_motion",
-    "skills": [
-     "SKILLS.open"
-    ],
+    "skills": [],
     "kind": "open",
     "relationships": [],
     "depends_on": [],
@@ -472,9 +470,7 @@
     "label": "q",
     "marks": 3,
     "topic": "QW.quantum",
-    "skills": [
-     "SKILLS.open"
-    ],
+    "skills": [],
     "kind": "open",
     "relationships": [],
     "depends_on": [],
