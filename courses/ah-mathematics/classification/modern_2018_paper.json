@@ -7,17 +7,47 @@
   "parts": [
    {
     "label": "a",
-    "marks": 2
+    "marks": 2,
+    "topic": "CALC.differentiation",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [
+     "d/dx(sin⁻¹x)"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b",
-    "marks": 2
+    "marks": 2,
+    "topic": "CALC.differentiation",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [
+     "d/dx(eˣ)"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "c",
-    "marks": 4
+    "marks": 4,
+    "topic": "CALC.implicit",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 1,
@@ -27,9 +57,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 4
+    "marks": 4,
+    "topic": "CALC.standard_integrals",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [
+     "∫(1/x)dx"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 1,
@@ -39,13 +81,37 @@
   "parts": [
    {
     "label": "a",
-    "marks": 3
+    "marks": 3,
+    "topic": "ALG.binomial",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [
+     "binomial-theorem"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
    },
    {
     "label": "b",
-    "marks": 2
+    "marks": 2,
+    "topic": "ALG.binomial",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [
+     "binomial-theorem"
+    ],
+    "depends_on": [
+     "a"
+    ],
+    "given": "The general term in the binomial expansion of $\\left(2x+\\dfrac{5}{x^{2}}\\right)^{9}$ is $\\begin{pmatrix}9 \\\\ r\\end{pmatrix}2^{9-r}5^{r}x^{9-3r}$.",
+    "routine": true,
+    "challenging": false
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 1,
@@ -55,13 +121,33 @@
   "parts": [
    {
     "label": "a",
-    "marks": 2
+    "marks": 2,
+    "topic": "MVC.complex_algebra",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b",
-    "marks": 1
+    "marks": 1,
+    "topic": "MVC.complex_algebra",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [],
+    "depends_on": [
+     "a"
+    ],
+    "given": "$z_{1}\\bar{z}_{2}=(2p-18)+(3p+12)i$.",
+    "routine": true,
+    "challenging": false
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 1,
@@ -71,9 +157,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 4
+    "marks": 4,
+    "topic": "ALG.number_theory",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 1,
@@ -83,9 +179,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 5
+    "marks": 5,
+    "topic": "CALC.parametric",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [
+     "d/dx(lnx)"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 1,
@@ -95,17 +203,45 @@
   "parts": [
    {
     "label": "a",
-    "marks": 2
+    "marks": 2,
+    "topic": "MVC.matrices",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b.i",
-    "marks": 2
+    "marks": 2,
+    "topic": "MVC.matrices",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b.ii",
-    "marks": 1
+    "marks": 1,
+    "topic": "MVC.matrices",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [],
+    "depends_on": [
+     "b.i"
+    ],
+    "given": "The determinant of D is k + 3.",
+    "routine": true,
+    "challenging": false
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 1,
@@ -115,9 +251,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 4
+    "marks": 4,
+    "topic": "CALC.substitution",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 1,
@@ -127,13 +273,31 @@
   "parts": [
    {
     "label": "a",
-    "marks": 2
+    "marks": 2,
+    "topic": "ALG.proof",
+    "skills": [],
+    "kind": "proof",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
    },
    {
     "label": "b",
-    "marks": 1
+    "marks": 1,
+    "topic": "ALG.proof",
+    "skills": [],
+    "kind": "proof",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 1,
@@ -143,9 +307,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 3
+    "marks": 3,
+    "topic": "MVC.loci",
+    "skills": [],
+    "kind": "graph",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 1,
@@ -155,21 +329,66 @@
   "parts": [
    {
     "label": "a",
-    "marks": 1
+    "marks": 1,
+    "topic": "MVC.transformations",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [
+     "rotation-matrix"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b",
-    "marks": 1
+    "marks": 1,
+    "topic": "MVC.transformations",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
    },
    {
     "label": "c",
-    "marks": 2
+    "marks": 2,
+    "topic": "MVC.transformations",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [],
+    "depends_on": [
+     "a",
+     "b"
+    ],
+    "given": "The matrix associated with an anticlockwise rotation of π/3 radians about the origin is $A=\\begin{pmatrix}\\frac{1}{2} & -\\frac{\\sqrt{3}}{2} \\\\ \\frac{\\sqrt{3}}{2} & \\frac{1}{2}\\end{pmatrix}$ and the matrix associated with a reflection in the x-axis is $B=\\begin{pmatrix}1 & 0 \\\\ 0 & -1\\end{pmatrix}$.",
+    "routine": true,
+    "challenging": true
    },
    {
     "label": "d",
-    "marks": 1
+    "marks": 1,
+    "topic": "MVC.transformations",
+    "skills": [
+     "SKILLS.justify"
+    ],
+    "kind": "explanation",
+    "relationships": [
+     "rotation-matrix"
+    ],
+    "depends_on": [
+     "c"
+    ],
+    "given": "The matrix associated with an anticlockwise rotation of π/3 radians about the origin followed by reflection in the x-axis is $P=\\begin{pmatrix}\\frac{1}{2} & -\\frac{\\sqrt{3}}{2} \\\\ -\\frac{\\sqrt{3}}{2} & -\\frac{1}{2}\\end{pmatrix}$.",
+    "routine": false,
+    "challenging": true
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 1,
@@ -191,13 +410,35 @@
   "parts": [
    {
     "label": "a",
-    "marks": 1
+    "marks": 1,
+    "topic": "CALC.diff_applications",
+    "skills": [
+     "SKILLS.modelling"
+    ],
+    "kind": "context",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b",
-    "marks": 5
+    "marks": 5,
+    "topic": "CALC.diff_applications",
+    "skills": [],
+    "kind": "context",
+    "relationships": [],
+    "depends_on": [
+     "a"
+    ],
+    "given": "The vertical height is given by $h=\\sqrt{2500-x^{2}}$.",
+    "routine": true,
+    "challenging": false
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 1,
@@ -207,25 +448,75 @@
   "parts": [
    {
     "label": "a.i",
-    "marks": 2
+    "marks": 2,
+    "topic": "ALG.sequences",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "a.ii",
-    "marks": 2
+    "marks": 2,
+    "topic": "ALG.sequences",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b.i",
-    "marks": 2
+    "marks": 2,
+    "topic": "ALG.sequences",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [
+     "Sn=½n[2a+(n-1)d]"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b.ii",
-    "marks": 1
+    "marks": 1,
+    "topic": "ALG.sequences",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [],
+    "depends_on": [
+     "b.i"
+    ],
+    "given": "The common difference of this arithmetic sequence is −16.",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "c",
-    "marks": 3
+    "marks": 3,
+    "topic": "ALG.sequences",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [
+     "Sn=½n[2a+(n-1)d]"
+    ],
+    "depends_on": [
+     "b.i"
+    ],
+    "given": "The common difference of this arithmetic sequence is −16.",
+    "routine": true,
+    "challenging": false
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 1,
@@ -235,13 +526,35 @@
   "parts": [
    {
     "label": "a",
-    "marks": 3
+    "marks": 3,
+    "topic": "CALC.by_parts",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b",
-    "marks": 7
+    "marks": 7,
+    "topic": "CALC.integrating_factor",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [
+     "∫(1/x)dx"
+    ],
+    "depends_on": [
+     "a"
+    ],
+    "given": "$\\int x\\sin3x\\,dx=-\\dfrac{x}{3}\\cos3x+\\dfrac{1}{9}\\sin3x+c$.",
+    "routine": true,
+    "challenging": true
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 1,
@@ -251,21 +564,59 @@
   "parts": [
    {
     "label": "a",
-    "marks": 4
+    "marks": 4,
+    "topic": "MVC.gaussian",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b",
-    "marks": 2
+    "marks": 2,
+    "topic": "MVC.planes",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [],
+    "depends_on": [
+     "a"
+    ],
+    "given": "When a = 8, Gaussian elimination reduces the augmented matrix to [1 −2 1 | −4; 0 1 −5 | 13; 0 0 0 | 0].",
+    "routine": true,
+    "challenging": true
    },
    {
     "label": "c",
-    "marks": 3
+    "marks": 3,
+    "topic": "MVC.planes",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "d",
-    "marks": 1
+    "marks": 1,
+    "topic": "MVC.planes",
+    "skills": [
+     "SKILLS.justify"
+    ],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 1,
@@ -275,24 +626,85 @@
   "parts": [
    {
     "label": "a",
-    "marks": 2
+    "marks": 2,
+    "topic": "ALG.maclaurin",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [
+     "Maclaurin",
+     "d/dx(eˣ)"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b.i",
-    "marks": 3
+    "marks": 3,
+    "topic": "CALC.differentiation",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [
+     "d/dx(tanx)",
+     "d/dx(secx)"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b.ii",
-    "marks": 2
+    "marks": 2,
+    "topic": "ALG.maclaurin",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [
+     "Maclaurin",
+     "d/dx(tanx)"
+    ],
+    "depends_on": [
+     "b.i"
+    ],
+    "given": "The third derivative of g(x) = tan x is given by g'''(x) = 2sec⁴x + 4tan²x sec²x.",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "c",
-    "marks": 2
+    "marks": 2,
+    "topic": "ALG.maclaurin",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [],
+    "depends_on": [
+     "a",
+     "b.ii"
+    ],
+    "given": "The Maclaurin expansion for e^{2x} up to and including the term in x³ is 1 + 2x + 2x² + (4/3)x³, and the Maclaurin expansion for tan x up to and including the term in x³ is x + (1/3)x³.",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "d",
-    "marks": 1
+    "marks": 1,
+    "topic": "ALG.maclaurin",
+    "skills": [],
+    "kind": "problem",
+    "relationships": [],
+    "depends_on": [
+     "c"
+    ],
+    "given": "The Maclaurin expansion for e^{2x} tan x up to and including the term in x³ is x + 2x² + (7/3)x³.",
+    "routine": false,
+    "challenging": false,
+    "fixed": [
+     "challenging"
+    ]
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  }
 ]

@@ -7,13 +7,34 @@
   "parts": [
    {
     "label": "a",
-    "marks": 3
+    "marks": 3,
+    "topic": "CALC.differentiation",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b",
-    "marks": 4
+    "marks": 4,
+    "topic": "CALC.differentiation",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [
+     "d/dx(tanx)",
+     "d/dx(eˣ)"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 1,
@@ -23,9 +44,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 5
+    "marks": 5,
+    "topic": "ALG.sequences",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [
+     "Sn=a(1-rⁿ)/(1-r)"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 1,
@@ -35,9 +68,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 6
+    "marks": 6,
+    "topic": "MVC.complex_algebra",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 1,
@@ -47,9 +90,22 @@
   "parts": [
    {
     "label": "q",
-    "marks": 5
+    "marks": 5,
+    "topic": "ALG.binomial",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [
+     "binomial-theorem",
+     "nCr=n!/(r!(n-r)!)"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 1,
@@ -59,9 +115,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 5
+    "marks": 5,
+    "topic": "MVC.planes",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [
+     "a×b(determinant)"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 1,
@@ -71,9 +139,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 5
+    "marks": 5,
+    "topic": "ALG.maclaurin",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [
+     "Maclaurin"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 1,
@@ -83,13 +163,31 @@
   "parts": [
    {
     "label": "a",
-    "marks": 2
+    "marks": 2,
+    "topic": "ALG.functions",
+    "skills": [],
+    "kind": "graph",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b",
-    "marks": 2
+    "marks": 2,
+    "topic": "ALG.functions",
+    "skills": [],
+    "kind": "graph",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 1,
@@ -99,9 +197,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 6
+    "marks": 6,
+    "topic": "CALC.substitution",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 1,
@@ -111,9 +219,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 4
+    "marks": 4,
+    "topic": "MVC.matrices",
+    "skills": [],
+    "kind": "problem",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 1,
@@ -123,9 +241,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 3
+    "marks": 3,
+    "topic": "ALG.number_theory",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 1,
@@ -135,13 +263,37 @@
   "parts": [
    {
     "label": "a",
-    "marks": 1
+    "marks": 1,
+    "topic": "CALC.differentiation",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [
+     "d/dx(sin⁻¹x)"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b",
-    "marks": 4
+    "marks": 4,
+    "topic": "CALC.by_parts",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [
+     "d/dx(sin⁻¹x)"
+    ],
+    "depends_on": [
+     "a"
+    ],
+    "given": "The derivative of sin⁻¹x is 1/√(1 − x²).",
+    "routine": true,
+    "challenging": false
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 1,
@@ -151,9 +303,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 5
+    "marks": 5,
+    "topic": "CALC.diff_applications",
+    "skills": [],
+    "kind": "context",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 1,
@@ -163,9 +325,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 10
+    "marks": 10,
+    "topic": "CALC.parametric",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 1,
@@ -175,17 +347,51 @@
   "parts": [
    {
     "label": "a",
-    "marks": 5
+    "marks": 5,
+    "topic": "MVC.gaussian",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b",
-    "marks": 1
+    "marks": 1,
+    "topic": "MVC.gaussian",
+    "skills": [
+     "SKILLS.justify"
+    ],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [
+     "a"
+    ],
+    "given": "The system reduces to the augmented matrix with rows (4 0 6 | 1), (0 4 −2 | 3) and (0 0 8 + 4λ | 6).",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "c",
-    "marks": 3
+    "marks": 3,
+    "topic": "MVC.gaussian",
+    "skills": [
+     "SKILLS.justify"
+    ],
+    "kind": "technique",
+    "relationships": [],
+    "depends_on": [
+     "a"
+    ],
+    "given": "The solution of the system is x = (λ − 7)/(4(2 + λ)), y = (3λ + 9)/(4(2 + λ)), z = 3/(2(2 + λ)).",
+    "routine": true,
+    "challenging": false
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 1,
@@ -195,13 +401,35 @@
   "parts": [
    {
     "label": "a",
-    "marks": 4
+    "marks": 4,
+    "topic": "ALG.partial_fractions",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b",
-    "marks": 7
+    "marks": 7,
+    "topic": "CALC.integrating_factor",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [
+     "∫(1/x)dx"
+    ],
+    "depends_on": [
+     "a"
+    ],
+    "given": "$\\dfrac{1}{(x-1)(x+2)^{2}}=\\dfrac{1}{9}\\left(\\dfrac{1}{x-1}-\\dfrac{1}{x+2}-\\dfrac{3}{(x+2)^{2}}\\right)$.",
+    "routine": true,
+    "challenging": false
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 1,
@@ -211,12 +439,32 @@
   "parts": [
    {
     "label": "a",
-    "marks": 6
+    "marks": 6,
+    "topic": "ALG.induction",
+    "skills": [],
+    "kind": "proof",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
    },
    {
     "label": "b",
-    "marks": 4
+    "marks": 4,
+    "topic": "MVC.de_moivre",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [
+     "de-Moivre"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  }
 ]

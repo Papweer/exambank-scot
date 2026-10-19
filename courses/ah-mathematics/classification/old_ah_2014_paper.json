@@ -7,13 +7,33 @@
   "parts": [
    {
     "label": "a",
-    "marks": 3
+    "marks": 3,
+    "topic": "CALC.differentiation",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b",
-    "marks": 3
+    "marks": 3,
+    "topic": "CALC.differentiation",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [
+     "d/dx(tan⁻¹x)"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 1,
@@ -23,9 +43,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 5
+    "marks": 5,
+    "topic": "ALG.binomial",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [
+     "binomial-theorem"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 1,
@@ -35,9 +67,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 6
+    "marks": 6,
+    "topic": "MVC.gaussian",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 1,
@@ -47,9 +89,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 3
+    "marks": 3,
+    "topic": "CALC.parametric",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [
+     "d/dx(lnx)"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 1,
@@ -59,9 +113,23 @@
   "parts": [
    {
     "label": "q",
-    "marks": 4
+    "marks": 4,
+    "topic": "MVC.vector_product",
+    "skills": [
+     "SKILLS.justify"
+    ],
+    "kind": "technique",
+    "relationships": [
+     "a×b(determinant)"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 1,
@@ -71,9 +139,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 3
+    "marks": 3,
+    "topic": "CALC.implicit",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [
+     "d/dx(lnx)"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 1,
@@ -83,9 +163,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 4
+    "marks": 4,
+    "topic": "ALG.induction",
+    "skills": [],
+    "kind": "proof",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 1,
@@ -95,9 +185,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 6
+    "marks": 6,
+    "topic": "CALC.second_order",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [
+     "d/dx(eˣ)"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 1,
@@ -107,9 +209,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 6
+    "marks": 6,
+    "topic": "ALG.maclaurin",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [
+     "Maclaurin"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 1,
@@ -119,9 +233,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 5
+    "marks": 5,
+    "topic": "CALC.int_applications",
+    "skills": [],
+    "kind": "problem",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 1,
@@ -131,17 +255,47 @@
   "parts": [
    {
     "label": "a",
-    "marks": 4
+    "marks": 4,
+    "topic": "ALG.functions",
+    "skills": [],
+    "kind": "graph",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
    },
    {
     "label": "b",
-    "marks": 1
+    "marks": 1,
+    "topic": "ALG.functions",
+    "skills": [],
+    "kind": "graph",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "c",
-    "marks": 1
+    "marks": 1,
+    "topic": "ALG.functions",
+    "skills": [
+     "SKILLS.justify"
+    ],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [
+     "a"
+    ],
+    "given": "",
+    "routine": false,
+    "challenging": true
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 1,
@@ -151,9 +305,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 6
+    "marks": 6,
+    "topic": "CALC.substitution",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [
+     "d/dx(tanx)"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 1,
@@ -163,9 +329,23 @@
   "parts": [
    {
     "label": "q",
-    "marks": 10
+    "marks": 10,
+    "topic": "CALC.diff_applications",
+    "skills": [
+     "SKILLS.modelling"
+    ],
+    "kind": "context",
+    "relationships": [
+     "d/dx(eˣ)"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": false,
+    "challenging": true
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 1,
@@ -175,13 +355,36 @@
   "parts": [
    {
     "label": "a",
-    "marks": 4
+    "marks": 4,
+    "topic": "ALG.sequences",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true,
+    "fixed": [
+     "challenging"
+    ]
    },
    {
     "label": "b",
-    "marks": 6
+    "marks": 6,
+    "topic": "ALG.sequences",
+    "skills": [],
+    "kind": "problem",
+    "relationships": [],
+    "depends_on": [
+     "a"
+    ],
+    "given": "The infinite series for $\\dfrac{1}{2-3r}$ is $\\dfrac{1}{2}\\left(1+\\dfrac{3r}{2}+\\dfrac{9r^{2}}{4}+\\dots\\right)$, valid for $|r|<\\dfrac{2}{3}$.",
+    "routine": true,
+    "challenging": true
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 1,
@@ -191,17 +394,49 @@
   "parts": [
    {
     "label": "a",
-    "marks": 4
+    "marks": 4,
+    "topic": "CALC.by_parts",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [
+     "∫eᵃˣdx"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b",
-    "marks": 4
+    "marks": 4,
+    "topic": "CALC.by_parts",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [
+     "∫eᵃˣdx"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": false,
+    "challenging": true
    },
    {
     "label": "c",
-    "marks": 2
+    "marks": 2,
+    "topic": "CALC.by_parts",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [],
+    "depends_on": [
+     "b"
+    ],
+    "given": "For n ≠ 0, $\\int e^{x}\\cos nx\\,dx = \\dfrac{e^{x}}{n^{2}+1}(n\\sin nx + \\cos nx) + c$.",
+    "routine": true,
+    "challenging": false
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 1,
@@ -211,24 +446,75 @@
   "parts": [
    {
     "label": "a",
-    "marks": 3
+    "marks": 3,
+    "topic": "MVC.de_moivre",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [
+     "de-Moivre"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
    },
    {
     "label": "b",
-    "marks": 2
+    "marks": 2,
+    "topic": "MVC.de_moivre",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "c",
-    "marks": 1
+    "marks": 1,
+    "topic": "MVC.complex_polar",
+    "skills": [],
+    "kind": "graph",
+    "relationships": [],
+    "depends_on": [
+     "a",
+     "b"
+    ],
+    "given": "The solutions of $z^{4}+1=0$ are $z=\\pm\\dfrac{1}{\\sqrt{2}}\\pm\\dfrac{1}{\\sqrt{2}}i$ and the solutions of $z^{4}-1=0$ are $z=\\pm1,\\ \\pm i$.",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "d",
-    "marks": 2
+    "marks": 2,
+    "topic": "MVC.complex_algebra",
+    "skills": [],
+    "kind": "technique",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "e",
-    "marks": 2
+    "marks": 2,
+    "topic": "MVC.complex_algebra",
+    "skills": [],
+    "kind": "problem",
+    "relationships": [],
+    "depends_on": [
+     "a",
+     "b",
+     "d"
+    ],
+    "given": "The solutions of $z^{4}+1=0$ are $z=\\pm\\dfrac{1}{\\sqrt{2}}\\pm\\dfrac{1}{\\sqrt{2}}i$ and the solutions of $z^{4}-1=0$ are $z=\\pm1,\\ \\pm i$; all eight are solutions of $z^{8}-1=0$.",
+    "routine": false,
+    "challenging": true
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  }
 ]

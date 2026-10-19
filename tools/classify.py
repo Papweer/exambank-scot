@@ -266,7 +266,8 @@ def units(e):
     """a question's marked parts: [(label, marks)]"""
     if e["type"] == "mcq" or not e["parts"]:
         return [("q", e["marks"])]
-    return [(p["label"], p["marks"]) for p in e["parts"] if p["marks"]]
+    return [(p["label"], p["marks"]) for p in e["parts"] if p["marks"]] or [("q", e["marks"])]   # (labelled items
+                                                                  # with no marks of their own: old AH Mathematics 2009 Q13)
 
 
 def question_text(e, q):
