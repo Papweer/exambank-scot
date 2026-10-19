@@ -162,7 +162,7 @@ function chipsOf(list, st = B) {                           // the choices in use
       const u = whole.has(unitOfTopic(v)) && unitOfTopic(v);
       if (u && done.has(u)) continue;
       if (u) { done.add(u); out.push([f.id, u, C.unit[u].name, esc(C.unit[u].name), " data-unit"]); continue; }
-      const text = f.main || f.ctl === "cycle" ? chipLabel(f, v) : `${f.name}: ${chipLabel(f, v)}`;
+      const text = f.main || f.ctl === "cycle" || f.opts?.length === 1 ? chipLabel(f, v) : `${f.name}: ${chipLabel(f, v)}`;   // (one choice: says it all)
       out.push([f.id, v, text, f.ctl === "rels" ? relHtml(v) : esc(text)]);
     }
   }
@@ -170,13 +170,17 @@ function chipsOf(list, st = B) {                           // the choices in use
 }
 
 // ---------- the sidebar, and the All filters window ----------
+// the sidebar's filters: the main ones, the kinds' wide chips last but for your own questions once you have some
+const inSidebar = f => f.main || (f.id === "mine" && C.mine?.length > 0);
+const SIDE_LAST = ["kind", "mine"];
+const sideFilters = () => FILTERS.filter(inSidebar).sort((a, b) => SIDE_LAST.indexOf(a.id) - SIDE_LAST.indexOf(b.id));
 function sidebarHtml() {
-  const n = activeFilters().length, others = FILTERS.filter(f => !f.main && f.id !== "spec" && isOn(f)), more = others.length;   // (the course's box shown)
+  const n = activeFilters().length, others = FILTERS.filter(f => !inSidebar(f) && f.id !== "spec" && isOn(f)), more = others.length;   // (the course's box shown)
   return `<aside class="panel scrolls filters${B.drawer ? " open" : ""}" aria-label="Filters" data-fx="b">
     <div class="panel-head"><h2 class="panel-title">Filters${n ? ` <b class="badge">${n}</b>` : ""}</h2>
       ${btn("Clear all", "", { kind: "ghost", sm: true, attrs: `data-act="f-clear" ${clearable() ? "" : "disabled"}` })}${iconbtn("x", "Close filters", 'data-act="b-drawer-close"', "narrow-only")}</div>
     <div class="panel-body"><button class="btn block b-all-btn" data-act="f-more" aria-haspopup="dialog">${icon("sliders")}<span class="lbl">All filters</span>${more ? `<b class="badge">${more}</b>` : ""}</button>
-      ${[...FILTERS.filter(f => f.main && f.id !== "kind"), ...FILTERS.filter(f => f.main && f.id === "kind")].map(f => filterSection(f)).join("")}
+      ${sideFilters().map(f => filterSection(f)).join("")}
       ${FILTER.spec ? controlHtml(FILTER.spec) : ""}
       ${others.length ? `<section class="fgroup b-f"><h3 class="fgroup-title b-ftitle">Other filters in use</h3><div class="chips">${chipsOf(others)}</div></section>` : ""}</div>
     <div class="b-foot narrow-only"><button class="btn primary block" data-act="b-drawer-close"><span class="lbl">Show ${plural(results().length, "question")}</span></button></div>

@@ -60,6 +60,7 @@ await until(() => document.querySelectorAll(".card").length > 0);
 check(await page.evaluate(() => document.documentElement.dataset.scheme === "default-light" || document.documentElement.dataset.scheme === "default-dark"), "a default colour scheme");
 const all = await count();
 check(all > 100, "Browse counts the course's questions", String(all));
+check(await page.evaluate(() => !C.mine?.length && !document.querySelector('.filters .b-f[data-f="mine"]')), "no filter for your own questions before there are any");
 await page.click('.b-f[data-f="type"] .chip[data-v="mcq"]');
 await until(n => parseInt(document.querySelector("#b-count").textContent.replace(/,/g, ""), 10) < n, all);
 const mcq = await count();
@@ -135,6 +136,9 @@ await page.click('.ea-acts [data-ed="leave"]');
 await until(() => !location.pathname.includes("/edit/"));
 await visit(["question", await page.evaluate(() => C.mine[0].id)], () => document.querySelector(".main .sheet"));
 check(await page.$eval(".main .sheet", el => /not the original/.test(el.querySelector(".q-adapted")?.textContent || "")), "the copy says under it that it is modified, not the original");
+await page.evaluate(() => go("browse"));
+await until(() => document.querySelector(".filters"));
+check(await page.evaluate(() => !!document.querySelector('.filters .b-f[data-f="mine"] .chip[data-v="yes"]')), "your own questions: a filter on the sidebar once there are some");
 
 // ---------- Practice: one at a time, then as a paper with its clock and its marking ----------
 await visit(["practice"], () => document.querySelector(".pr-sum"));
