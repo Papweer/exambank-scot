@@ -5,6 +5,14 @@
    "tex": "\\begin{pmatrix}\\cos^{-1}\\left(\\dfrac{1}{2}\\right) & -\\sin^{-1}\\left(-\\dfrac{\\sqrt{3}}{2}\\right)\\\\ \\sin^{-1}\\left(-\\dfrac{\\sqrt{3}}{2}\\right) & \\cos^{-1}\\left(-\\dfrac{1}{2}\\right)\\end{pmatrix},",
    "note": "a matrix of inverse trigonometric values, its comma after it (the model left the comma out)"
   },
+  "modern_2019_paper:3:247,212,280,244": {
+   "tex": "f'\\left(\\dfrac{\\sqrt{3}}{4}\\right)",
+   "note": "outlined (the model's reading, the check counting the outlines' marks apart)"
+  },
+  "modern_2019_paper:6:108,84,164,116": {
+   "tex": "\\left(2x^{2}-\\dfrac{d}{x^{3}}\\right)^{7}",
+   "note": "outlined (the model's reading, its comma the text's)"
+  },
   "modern_2026_ms:21:344,307,467,335": {
    "tex": "t=1\\ ,\\ \\cancel{t=-\\dfrac{1}{2}},\\ \\left(3\\ln3,\\dfrac{1}{2}\\right)",
    "note": "t = −1/2 struck through (the model's reading, the check counting the stroke apart)"
