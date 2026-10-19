@@ -153,6 +153,24 @@ function themePop() {                                      // (light, dark or as
   return `<div class="pop-list">${item("light", "Light", thOf(thPick("light"))[2], dot(thPick("light")))}${item("dark", "Dark", thOf(thPick("dark"))[2], dot(thPick("dark")))}
     ${item("system", "Match this device", "Light or dark, as the device is set", icon("monitor"))}
     <div class="th-mcols pop-sep">${column("light", "Light schemes")}${column("dark", "Dark schemes")}</div>
-    <div class="pop-sep"><h4 class="th-mh">Font</h4><div class="th-fonts">${TH_FONTS.map(f => { fontCss(f); const on = fontOf(TH.font)[0] === f[0];
-      return `<button class="pop-item th-fitem" data-act="set-font" data-v="${esc(f[0])}" aria-current="${on}" style="font-family:${esc(fontStack(f))}"><span class="pi-main">${esc(f[0])}</span>${on ? icon("check") : ""}</button>`; }).join("")}</div></div></div>`;
+    ${fontsHtml()}</div>`;
+}
+// the fonts in the menu: each with a star (the starred first) and Remove (out of the list till shown again), kept in this browser
+const thMarks = { starred: [], removed: [], ...store.get("font-marks", {}) };
+let thShowRemoved = false;
+function fontsHtml() {
+  const has = (k, f) => thMarks[k].includes(f[0]);
+  const shown = [...TH_FONTS.filter(f => has("starred", f)), ...TH_FONTS.filter(f => !has("starred", f))].filter(f => thShowRemoved || !has("removed", f));
+  const row = f => { fontCss(f); const on = fontOf(TH.font)[0] === f[0], star = has("starred", f), out = has("removed", f), v = esc(f[0]);
+    return `<div class="th-frow${out ? " out" : ""}${star ? " starred" : ""}"><button class="pop-item th-fitem" data-act="set-font" data-v="${v}" aria-current="${on}" style="font-family:${esc(fontStack(f))}"><span class="pi-main">${v}</span>${on ? icon("check") : ""}</button>
+      ${iconbtn(star ? "starfill" : "star", star ? "Unstar" : "Star", `data-act="font-mark" data-k="starred" data-v="${v}" aria-pressed="${star}"`, "th-fact th-fstar")}${iconbtn(out ? "undo" : "x", out ? "Bring back" : "Remove", `data-act="font-mark" data-k="removed" data-v="${v}"`, "th-fact")}</div>`; };
+  const n = thMarks.removed.length;
+  return `<div class="pop-sep"><div class="th-fhead"><h4 class="th-mh">Font</h4>${n ? `<button class="btn-text th-fshow" data-act="font-show-removed">${thShowRemoved ? "Hide" : "Show"} ${n} removed</button>` : ""}</div>
+    <div class="th-fonts">${shown.map(row).join("")}</div></div>`;
+}
+function markFont(k, family) {                             // (star or remove a font, or undo it; the menu drawn again)
+  thMarks[k] = thMarks[k].includes(family) ? thMarks[k].filter(x => x !== family) : [...thMarks[k], family];
+  if (!thMarks.removed.length) thShowRemoved = false;
+  store.set("font-marks", thMarks);
+  refillPop(themePop());
 }

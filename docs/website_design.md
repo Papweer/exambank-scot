@@ -65,8 +65,9 @@ or style concepts while structure was being judged; palette-only and "by the gui
   Mocha's shares (dark) or Latte's (light), secondary text at 4.5:1 and faint at 3:1 on Mantle at least. The theme
   menu (the palette in the bar) offers Light, Dark or Match this device (the default), then every scheme, light and
   dark side by side, then the font (2026-10-19, to try the site in others while its font is chosen: 26 of Google
-  Fonts' families, each name in itself, and the device's own; the menu stays open, the bar and the page measured again
-  once the font is in; IBM Plex Sans the default; the questions keep sqa-font).
+  Fonts' families, each name in itself, and the device's own; each with a star, the starred first, and Remove, a
+  removed one out of the list till Show removed, both kept in this browser; the menu stays open, the bar and the page
+  measured again once the font is in; IBM Plex Sans the default; the questions keep sqa-font).
 
 ## The start page (`home.js`, `home.css`; 2026-10-18)
 
