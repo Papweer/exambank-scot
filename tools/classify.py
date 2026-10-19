@@ -569,7 +569,8 @@ def given_in(given, sources):
 def checks(answers, index, label=""):
     """the free checks on a set of answers: relationships in the marking instructions, given values in the answers
     they come from, depends_on pointing backwards"""
-    tex = {k: _finder(v["tex"]) for k, v in taxonomy.relationships().items() if "tex" in v}
+    tex = {k: f for k, v in taxonomy.relationships().items()     # (none for a row that starts in words: AH
+           if "tex" in v and (f := _finder(v["tex"]))}             # Mathematics' rotation matrix)
     tagged = found = untagged = given = given_found = backwards = depends = 0
     for e in index.values():
         if e["type"] == "mcq" or not any("relationships" in answers.get(f"{e['id']}:{l}", {}) for l, _ in units(e)):
