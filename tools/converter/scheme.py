@@ -65,12 +65,13 @@ def _kind(objs):
     return "text"
 
 
-def _roles(cols, contents):
-    """column index -> role, from what each of the table's columns holds (contents: [[object]])"""
+def _roles(cols, contents, label_w=LABEL_COL):
+    """column index -> role, from what each of the table's columns holds (contents: [[object]]; label_w, a label
+    column's widest: a header's Question cell spans the three)"""
     roles, text_seen, marks_seen = {}, 0, False
     for c, (w, objs) in enumerate(zip(cols, contents)):
         kind = _kind(objs)
-        if kind in ("labels", "empty") and w <= LABEL_COL and not text_seen and not marks_seen:
+        if kind in ("labels", "empty") and w <= label_w and not text_seen and not marks_seen:
             roles[c] = "labels"
         elif kind == "marks" or (kind == "labels" and text_seen >= 1 and not marks_seen and w <= MARKS_COL
                                  and all(o["t"] == "text" and NUMBER.match(plain(o)) for o in objs)):
@@ -188,17 +189,72 @@ def layout_of(pieces):
     return None
 
 
+def _header(piece):
+    """the column edges of the header printed over the table on the page of the piece's first region (its ruled
+    title row, furniture's), in the piece's frame, or None (no header ruled into three columns or more)"""
+    from converter.furniture import furniture
+    src = (piece.get("source") or [None])[0]
+    if src is None:
+        return None
+    pg, furn = pages(src["doc"])[src["page"]], furniture(src["doc"])[src["page"]]["drawings"]
+    xs = []
+    for x in sorted((d["r"][0] + d["r"][2]) / 2 for i, d in enumerate(pg["drawings"]) if d["k"] == "v" and furn.get(i) == "header"):
+        if not xs or x - xs[-1] > RULE_X:
+            xs.append(x)
+    return [round(x - src["at"][0], 2) for x in xs] if len(xs) >= 4 else None
+
+
+def _by_column(objs, edges):
+    """objects by the column they start in (a text laid out to a frame's width starts where printed; one outside the
+    table: the nearest)"""
+    out = [[] for _ in edges[1:]]
+    for o in objs:
+        out[max(0, min(len(edges) - 2, sum(o["x"] + 0.5 >= e for e in edges[1:-1])))].append(o)
+    return out
+
+
+HEAD_ROLES = [("labels", r"^question"), ("marks", r"^(max\b|marks?$)"),
+              ("response", r"generic|expected|answer|response|sample"), ("guidance", r"illustrative|additional|guidance|notes|commentary")]
+
+
+def _head_roles(piece, head, contents):
+    """the header's columns' roles, by their printed titles ("Generic scheme": response, "Illustrative scheme":
+    guidance, "Max mark": marks), a column with none by what it holds; the narrow columns before the answer's are the
+    Question cell's, however its title is cut by its rules ("Q", "uesti", "on") or a row's notes start in it, printed
+    across the table -> roles, or None (a header read otherwise than as its scheme's columns)"""
+    cols = [b - a for a, b in zip(head, head[1:])]
+    titles = _titles(piece, head)
+    first = next((c for c in sorted(titles) if re.search(dict(HEAD_ROLES)["response"], titles[c], re.I)), 1)
+    labels = [c for c in range(first) if cols[c] <= 3 * LABEL_COL / 2]
+    roles = _roles(cols, [[] if c in labels else objs for c, objs in enumerate(contents)], 3 * LABEL_COL / 2)
+    for c, t in titles.items():
+        roles[c] = next((r for r, rx in HEAD_ROLES if re.search(rx, t, re.I)), roles[c])
+    roles.update({c: "labels" for c in labels})
+    content = [roles[c] for c in sorted(roles) if roles[c] != "labels"]
+    return roles if content[:1] == ["response"] and "marks" in content else None
+
+
 def row(piece, layout=None, key=None):
     objs = piece["objects"]
     table = next((o for o in objs if o["t"] == "table"), None)
     data = None
-    if table is not None:
-        table, data = _split(table)
+    head = _header(piece)                                 # (a row's columns are the header's where its own grid is
+    if table is not None:                                 # missing or plainly broken: AH Mathematics' rows, whose
+        table, data = _split(table)                       # notes cross the table under them, break its rules)
         objs = [table if o["t"] == "table" and o["id"] == table["id"] else o for o in objs]
         cols = table["cols"]
         edges = _edges(table["x"], cols)
         contents = _cells(table, edges)
         roles, top = _roles(cols, contents), table["y"]
+        content = [roles.get(c) for c in range(len(cols)) if roles.get(c) != "labels"]
+        lost = len(content) <= 1 or content.count("guidance") >= 2      # (a frame with its inner rules lost, or a
+        by_head = _by_column([o for c in contents for o in c], head) if head and lost and any(contents) else None   # table in the notes
+        head_roles = _head_roles(piece, head, by_head) if by_head is not None else None            # adding its columns)
+        if head_roles:
+            contents, edges, cols, roles = by_head, head, [round(b - a, 2) for a, b in zip(head, head[1:])], head_roles
+    elif head is not None and objs and (roles := _head_roles(piece, head, by := _by_column(objs, head))):
+        edges, cols, top = head, [round(b - a, 2) for a, b in zip(head, head[1:])], 0.0
+        contents, objs = by, []                           # (its objects in their columns, as a grid's cells')
     elif layout is not None:
         tx, cols, roles = layout
         edges, contents, top = _edges(tx, cols), [[] for _ in cols], 0.0
@@ -255,9 +311,11 @@ def row(piece, layout=None, key=None):
                                                                   # a number stays round it; content left of the
                                                                   # first column stays where printed)
     h = max([sum(table["rows"]) if table is not None else 0.0] + [object_box(o)[3] + reach(o)[1] for o in body])
-    rules = _printed(piece, [edges[c] for c in range(first + 1, end)], x0, top - over, h)
+    printed = _printed(piece, [edges[c] for c in range(first, end)], x0, top - over, h,   # (the left one with the rest:
+                       [object_box(o) for o in body])
+    rules = [r for r in printed if r[0] != 0.0]                                       # where the table's rules stop,
+    lrules = [[y0, y1] for x, y0, y1 in printed if x == 0.0]                           # a note crossing it)
     titles = _titles(piece, edges)
-    lrules = [[y0, y1] for _, y0, y1 in _printed(piece, [edges[first]], x0, top - over, h)]
     return {"body": {"w": round(edges[end] - x0, 2), "h": round(h, 2), "objects": body, "rules": rules,
                      **({"lrules": lrules} if lrules and lrules != [[0.0, round(h, 2)]] else {})},
             "cols": [{"role": roles.get(c, "guidance"), "w": round(cols[c], 2),
@@ -287,16 +345,17 @@ def _titles(piece, edges):
     return out
 
 
-def _printed(piece, xs, x0, top, h):
+def _printed(piece, xs, x0, top, h, boxes=()):
     """the column rules at xs (the piece's frame) as the page draws them in the piece's regions: [x, y0, y1] for each
-    stretch, in the body's frame (x from x0, y from top), within the row's height h"""
+    stretch, in the body's frame (x from x0, y from top), within the row's height h (boxes: the body's objects', in
+    its frame)"""
     found = {x: [] for x in xs}
     for s in piece.get("source", []):
         (ax, ay), y_lo, y_hi = s["at"], s["rect"][1], s["rect"][3]
         for d in pages(s["doc"])[s["page"]]["drawings"]:
             r = d["r"]
-            if d["k"] != "v" or r[3] <= y_lo or r[1] >= y_hi:
-                continue
+            if d["k"] != "v" or r[3] <= y_lo or r[1] >= y_hi or min(r[3], y_hi) - max(r[1], y_lo) < RULE_GAP:
+                continue                                  # (the next row's rule just showing at the region's foot)
             for x in xs:
                 if abs((r[0] + r[2]) / 2 - ax - x) <= RULE_X:
                     found[x].append((max(r[1], y_lo) - ay + s["dy"] - top, min(r[3], y_hi) - ay + s["dy"] - top))
@@ -314,10 +373,10 @@ def _printed(piece, xs, x0, top, h):
     every = [r for rs in runs.values() for r in rs]
     if every:                                             # the table's top and bottom: a rule reaching them reaches
         top, bottom = min(r[0] for r in every), max(r[1] for r in every)   # the row's borders (its box may run a
-        for rs in runs.values():                                            # little past the printed table)
-            if rs and rs[0][0] <= top + RULE_GAP:
-                rs[0][0] = 0.0
-            if rs and rs[-1][1] >= bottom - RULE_GAP:
+        for x, rs in runs.items():                                          # little past the printed table; never
+            if rs and rs[0][0] <= top + RULE_GAP:                           # through a note printed across the
+                rs[0][0] = 0.0                                              # table under it: AH Mathematics' rows)
+            if rs and rs[-1][1] >= bottom - RULE_GAP and not any(b[1] >= bottom - RULE_GAP and b[0] < x - x0 < b[2] for b in boxes):
                 rs[-1][1] = h
     return [[round(x - x0, 2), round(y0, 2), round(y1, 2)] for x in xs for y0, y1 in runs[x]]
 

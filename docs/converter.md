@@ -225,7 +225,23 @@ its own (Symbol has none: "ê" is the bracket piece ⎢, revised AH 2014's schem
   into another at its height (graph paper drawn a square at a time over a label) nor one over glyphs a gap apart (an
   axis under "(0)" and "f"). A filled or curved path inside a formula's box is a character drawn as an outline,
   missing from the text layer (a rectangle never is: a grid square, a shaded box): the formula fails ("outline
-  character") and goes to the maths fallback.
+  character") and goes to the maths fallback. A formula drawn wholly as outlines (AH Mathematics' 2018 and 2019
+  papers set some of their MathType as paths, no text) is found as three filled character shapes or more close
+  together beside a word of its line, of one colour, detailed (10 path segments a shape on average: a font's outlines
+  have 14-53, a diagram's parts beside a label 4-7) and with no text among them, and goes to the fallback the same way.
+- **Matrices and column vectors**: a tall bracket facing its pair round items on two lines or more is
+  `\begin{pmatrix}` (`bmatrix` for [ ]): items are its fractions (bar, the nearest line over and under, narrowest
+  first), roots (on their radicand's line: a fraction's, √(GM/R³)), bracket pairs inside it (each one item on its
+  line, and a fraction's part: "[2·99×10⁸]²/[3·0×10⁸]²") and other glyphs by baseline, full-size by the largest
+  letters inside (a raised minus is a script); rows are baselines more than half an em apart, columns where a gap of
+  0.45 em runs down every row, each cell read as a formula. Never a matrix: a pair under the bracket rather than
+  inside it (a fraction's denominator), or a bar or rule between its lines that no item holds (a fraction the reading
+  left out: Higher 2017 scheme Q1's "fₛ(v/(v − vₛ))"). The sizes are the bracket's own content's, not the formula's
+  smallest (AH Physics 2026 scheme Q4).
+- **MathType's pieces**: a tall integral printed as ⌠ over ⎮ over ⌡ (Symbol F3-F5, Adobe's private-use extension) is
+  one construct, read as ∫; prime-only rows (′ ″ ‴ raised 0.15 em) join the row whose glyphs span them ("l′", "t′").
+  A numerator's box may reach a font's descent under its bar (old AH Mathematics 2015 Q1's "2/x") where its baseline
+  stands clear of the bar: a graph's line through a label's "1" is no bar (Higher 2024 Q14's "1/I (A⁻¹)").
 - **MathType's extent**: MathType writes no space glyphs, so digits, operators and brackets set against a formula
   with no space between are the formula's; text typed with spaces stays text. A bracket a formula cannot close is the
   text's.
@@ -330,6 +346,18 @@ line and below their last (`_reach`: 2008 Q8 (a)(i)'s fraction set level with th
 the row's top). The response column's empty left margin (old schemes printed their labels inside it) is taken off, down to
 the modern 6 pt. A figure drawn only from straight rules is the table's own rules, dropped. Nothing is re-arranged to
 fit the modern widths: an attempt to split rows into the modern columns broke everything that spans columns.
+
+Where the page prints a ruled header over its table (furniture's header rules, four or more) and a row has no grid
+of its own, or a broken one (one content column: a frame whose inner rules were lost; two guidance columns: a table
+inside its notes adding its rules), the row takes the header's columns, with roles from their
+printed titles ("Question"; "Generic scheme", "Expected Answer/s": response; "Illustrative scheme", "Additional
+guidance": guidance; "Max mark", "Max": marks) and its objects in the column they start in: AH Mathematics prints
+each row's notes and commonly observed responses across the whole table under it, breaking its column rules, so its
+rows' own grids are a frame or a jumble. Each column keeps its printed `title` (the site shows them where course.json
+says `scheme_titles: printed`), and `lrules` record where the rule between the question column and the body is
+printed (it stops at a row's notes); a column's rule is carried on to the row's foot unless a note printed under
+the table crosses it, and a rule's sliver at a region's edge (the next row's) is left out. The old AH Physics schemes'
+rows whose grids came out as "Max Mark" read as guidance take the header's columns too.
 
 ### Assembly (`assemble.py`)
 
