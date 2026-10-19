@@ -312,7 +312,7 @@ function bdPage(pg, k, last, book) {
 function bdScheme(id, { header = true, rows = null, num = true } = {}) {
   const q = C.q[id];
   addMaths(q.maths);
-  return renderScheme(withScheme(q), { fill: true, num: num ? `${bdNumbers()[id]}.` : "", header, labels: bdLabels(id),
+  return renderScheme(q, { fill: true, num: num ? `${bdNumbers()[id]}.` : "", header, labels: bdLabels(id),
                                        keep: k => (k === "q" || bdKeeps(id, k)) && (!rows || rows.includes(k)) });
 }
 function bdSchemeRows(id) {                                // its rows in order, each with its height (to split it between pages)

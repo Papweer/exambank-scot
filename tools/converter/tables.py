@@ -18,6 +18,8 @@ THIN = 2.5           # pt: a rule is no thicker
 GRAPH = 14           # a grid with more column or row edges than this and few words is a graph's
 BEYOND = 3.0         # pt: a table's rules end at its frame; a diagram's lines run on past it
 MIN_RULE = 2.0        # pt: a table's rule is no shorter
+NARROW = 20.0         # pt: a table of one column is no narrower (2024 AH Mathematics scheme Q3's "|2/3|": bars 10 pt
+                      # apart with a fraction's bar between)
 CELL = 6.0            # pt: the grid rules are bucketed in to find the ones that meet
 STUB = 0.25          # a vertical rule shorter than this share of its grid's longest is a neighbouring row's stub
 EDGE = 0.05          # share of an inner edge that must be drawn for it to be an edge of the grid at all
@@ -166,13 +168,37 @@ def _frame(hs, vs):
     return out
 
 
+def _runs(V, H):
+    """vertical rules end to end at one x as one rule (a column rule drawn line by line in 12.7 pt pieces: revised 2012
+    scheme Q22 (c)(ii); a heading's rule ending against it does not part it: revised AH 2014 Q15's table), unless a
+    row rule passes through where they meet, or they meet on the grid's top or bottom border (a neighbouring row's
+    stub stays apart) -> [[(x, y0, y1)]]"""
+    rows = {}                                             # (row rules by height, looked up at each joint)
+    for p, h0, h1 in H:
+        rows.setdefault(round(p / TOUCH), []).append((p, h0, h1))
+    ends = (min(p for p, _, _ in H), max(p for p, _, _ in H)) if H else ()
+    def parted(x, y):
+        border = any(abs(y - e) <= TOUCH for e in ends)
+        return any(abs(p - y) <= TOUCH and (h0 < x - TOUCH and h1 > x + TOUCH or border and h0 - TOUCH <= x <= h1 + TOUCH)
+                   for k in (-1, 0, 1) for p, h0, h1 in rows.get(round(y / TOUCH) + k, ()))
+    out, end = [], None
+    for v in sorted(V, key=lambda v: (round(v[0] / TOUCH), v[1])):
+        if out and abs(v[0] - out[-1][0][0]) <= TOUCH and v[1] <= end + TOUCH and not parted(v[0], v[1]):
+            out[-1].append(v)
+            end = max(end, v[2])
+        else:
+            out.append([v])
+            end = v[2]
+    return out
+
+
 def _grid(comp, words):
     """one group of meeting rules made a table, or None (no table, a graph's grid, a diagram's lines)"""
     H = [(p, s0, s1) for k, i, s0, s1, p, w in comp if k == "h"]
     V = [(p, s0, s1) for k, i, s0, s1, p, w in comp if k == "v"]
     if V:                                                # stubs: the ends of a neighbouring row's rules
-        longest = max(s1 - s0 for _, s0, s1 in V)
-        V = [v for v in V if v[2] - v[1] >= STUB * longest]
+        longest = max(s1 - s0 for _, s0, s1 in V)       # (a rule's pieces, end to end, measured together)
+        V = [v for r in _runs(V, H) if max(v[2] for v in r) - r[0][1] >= STUB * longest for v in r]
     xs = _cluster([p for p, _, _ in V])
     if len(xs) < 2:
         return None
@@ -191,6 +217,8 @@ def _grid(comp, words):
     if (len(xs) > GRAPH or len(ys) > GRAPH) and inside < (len(xs) - 1) * (len(ys) - 1) / 4:
         return None                                      # a graph's grid
     nr, nc = len(ys) - 1, len(xs) - 1
+    if nc == 1 and x1 - x0 < NARROW:
+        return None                                      # bars round a character: an absolute value round a fraction
     right = [[_covered(V, xs[c + 1], ys[r], ys[r + 1]) >= DIVIDES for c in range(nc - 1)] for r in range(nr)]
     below = [[_covered(H, ys[r + 1], xs[c], xs[c + 1]) >= DIVIDES for c in range(nc)] for r in range(nr - 1)]
     owner = {}

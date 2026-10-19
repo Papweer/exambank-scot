@@ -42,23 +42,27 @@ function dtDerive(q) {                                      // the question's ow
   if (r.length) m.routine = r.every(Boolean); else delete m.routine;
   m.challenging = leaves.some(p => p.meta?.challenging);
 }
-function dtSetMarks(q, key, d) {                            // a part's marks, its marking row's with them
+function dtSetMarks(q, key, d) {                            // a part's marks, its marking piece's with them
   const p = dtPart(q, key);
   p.marks = Math.max(0, (p.marks || 0) + d) || null;
-  if (q.ms?.[key]?.row) q.ms[key].row.marks = p.marks == null ? "" : String(p.marks);
+  if (q.ms?.[key]) q.ms[key].marks = p.marks == null ? "" : String(p.marks);
   dtDerive(q);
 }
 const dtEarlier = (q, key) => { const ks = dtKeys(q); return ks.slice(0, ks.indexOf(key)); };
 
 
 // ---------- what is missing (the plan: marks, an answer, a part's marking) ----------
+// whether objects hold something to read: a text, a picture or a figure, in a table's cells too (its lines, slots and
+// empty cells are no marking: a new part's row)
+const dtHolds = list => list.some(o => o.t === "text" || o.t === "img" || o.t === "group" ||
+                                       o.t === "table" && o.cells.some(c => dtHolds(c.children || [])));
 function dtWarnings(q = ED.q) {
   const out = [];
   if (q.type === "mcq") { if (!q.answer) out.push({ key: "q", text: "No right answer is chosen" }); return out; }
   for (const p of dtLeaves(q)) {
     if (!p.marks) out.push({ key: p.label, text: `${label(p.label)} has no marks` });
-    const row = q.ms?.[p.label]?.row;
-    if (!row || !row.body.objects.some(o => o.t !== "slot")) out.push({ key: p.label, text: `${label(p.label)}'s marking is empty` });
+    const ms = q.ms?.[p.label];
+    if (!ms || !dtHolds(ms.objects)) out.push({ key: p.label, text: `${label(p.label)}'s marking is empty` });
   }
   return out;
 }
@@ -93,7 +97,7 @@ function dtApply(q, roots) {
   });
   const fix = list => { for (const o of list || []) { if (o.t === "slot" && o.part) o.part = map.get(o.part) ?? o.part; fix(edKids(o)); } };
   for (const pc of Object.values(q.pieces)) fix(pc.objects);
-  for (const r of Object.values(q.ms || {})) fix(r.row?.body?.objects);
+  for (const r of Object.values(q.ms || {})) fix(r.objects);
   for (const o of lost) o.part = map.get(o.part);
   const order = q.parts.map(p => p.label), home = lbl => q.pieces[lbl] ? lbl : order.find(l => l.startsWith(`${lbl}.`) && q.pieces[l]);
   for (const [k, pc] of Object.entries(q.pieces)) for (const o of [...pc.objects]) {
@@ -112,12 +116,16 @@ function dtNewPiece(q, ref, lbl, next) {                    // a part's piece: i
   return { w, h: 13.29, objects: [{ id: next(), t: "slot", k: "label", part: lbl, x: lx, y: 0 }, { id: next(), t: "text", x: tx, y: 0, w: Math.round((w - tx - 30) * 100) / 100, paras: [{ runs: [] }] },
     { id: next(), t: "slot", k: "marks", part: lbl, x: w, y: 0 }] };
 }
-function dtNewRow(q, ref, lbl, next) {                      // a part's marking row: the course's columns, empty, its marks
-  const tr = q.ms?.[ref]?.row || Object.values(q.ms || {}).find(m => m.row)?.row;
-  const cols = tr ? structuredClone(tr.cols) : [{ role: "response", w: 192.77 }, { role: "marks", w: 39.72 }, { role: "guidance", w: 192.77 }];
-  const xs = tbOffsets(cols.map(c => c.w)), h = 40, mi = cols.findIndex(c => c.role === "marks");
-  return { row: { cols, marks: "", body: { w: xs[xs.length - 1], h, rules: xs.slice(1, -1).map(x => [x, 0, h]),
-    objects: mi >= 0 ? [{ id: next(), t: "slot", k: "marks", part: lbl, x: Math.round((xs[mi] + cols[mi].w / 2 - 3.3) * 100) / 100, y: 0 }] : [] } } };
+function dtNewRow(q, ref, lbl, next) {                      // a part's marking piece: the grid the part before it is
+  const rp = q.ms?.[ref] || Object.values(q.ms || {}).find(m => m.objects?.some(o => o.t === "table"));   // marked in
+  const t = rp?.objects.find(o => o.t === "table"), h = 40;                                              // (its columns,
+  if (!t) return { w: rp?.w ?? 510, h, marks: "", objects: [{ id: next(), t: "text", x: 6, y: 4, w: (rp?.w ?? 510) - 12, paras: [{ runs: [] }] }] };
+  const col = k => t.cells.find(c => (c.children || []).some(o => o.t === "slot" && o.k === k));       // one empty row,
+  const lab = col("label"), mk = col("marks"), ms = mk?.children.find(o => o.t === "slot" && o.k === "marks");   // its label
+  const cells = t.cols.map((_, c) => ({ r: 0, c, children: [                                           // and marks)
+    ...(lab && c === lab.c ? [{ id: next(), t: "slot", k: "label", part: lbl, x: 4.2, y: 3 }] : []),
+    ...(mk && c === mk.c ? [{ id: next(), t: "slot", k: "marks", part: lbl, x: ms.x, y: 3 }] : []) ] }));
+  return { w: rp.w, h, marks: "", objects: [{ id: next(), t: "table", x: t.x, y: 0, w: t.cols.reduce((a, b) => a + b, 0), cols: [...t.cols], rows: [h], cells }] };
 }
 function dtAdd(after) {                                     // a part after another, at its level (none: after the last top-level part)
   const NEW = "+new";

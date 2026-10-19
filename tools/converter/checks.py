@@ -417,7 +417,7 @@ def structure(spec, q):
     slots_of = {"paper": [], "ms": []}
     for side, key in (("paper", "pieces"), ("ms", "ms")):
         for name, piece in q.get(key, {}).items():
-            if piece.get("row", {}).get("marks"):          # a marking row's max mark
+            if side == "ms" and piece.get("marks"):         # a marking piece's max mark
                 slots_of[side].append((name, {"t": "slot", "k": "marks", "part": name}))
             for o, ox, oy in assemble.objects(piece):
                 if o["t"] == "slot":
@@ -454,7 +454,7 @@ def structure(spec, q):
     leaves = {p["label"] for p in spec["parts"]} - {p["parent"] for p in spec["parts"] if p["parent"]}
     units = marked_parts(spec["id"])
     if q["type"] == "written":
-        column = any(c["role"] == "marks" for p in (q.get("ms") or {}).values() for c in p.get("row", {}).get("cols", []))
+        column = any(o["k"] == "marks" for _, o in slots_of["ms"] if "id" in o)   # (a mark printed in the scheme)
         for side in ("paper", "ms"):
             if side == "ms" and not column:                # (a scheme with no Max mark column prints no part's mark:
                 continue                                   # old AH Mathematics 2007-2012, a "1" by each line of working)

@@ -36,7 +36,7 @@ def question_png(qid, side, mark=None, scale=2, course=None):
     pieces = q["pieces"] if side == "paper" else q["ms"]
     if not pieces:
         return None
-    order = ["stem"] + [p["label"] for p in q.get("parts", [])]
+    order = ["stem", "q"] + [p["label"] for p in q.get("parts", [])]     # (a scheme's question row first)
     rank = lambda k: (order.index(k) if k in order else len(order), k)
     docs, parts, mark_y, y = {}, [], None, 0
     left = min([0.0] + [p.get("x0", 0.0) for p in pieces.values()])     # (the pieces' number edges in line)

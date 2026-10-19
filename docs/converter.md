@@ -39,7 +39,7 @@ tools/convert.py           python tools/convert.py [ids…|--testset|--sample|--
                            [--limit s] [--force]; --stage names, compare or maths-model (paid: a batch) alone
 tools/regress.py           snapshots of a run's output and the differences from one (below, "Checking a change")
 tools/explain.py           one question as the converter reads it, in text: pieces, texts with their formulas, each
-                           formula's reading, size, glyphs and verdict, the marking rows' columns (below, "Running")
+                           formula's reading, size, glyphs and verdict, the marking pieces' tables (below, "Running")
 tools/vocabulary.py        what the papers print that is structure, not content: part labels' ranges, tables' column
                            titles, the margin note (read by the index tools and the converter alike)
 tools/converter/
@@ -62,13 +62,13 @@ tools/converter/
   mathjax.py     MathJax for the converter: one node process per run, results kept on disk at size 1
   spacing.py     a formula's own spacing: the space about its relations and binary operators fitted to the print
   runs.py        chunks -> runs (style, scripts, sizes, colour, symbols, decimal points, ligatures)
-  tables.py      ruled grids -> table objects (marking rows included)
+  tables.py      ruled grids -> table objects (the schemes' included)
   options.py     multiple-choice options -> option groups; "which row" tables
   figures.py     drawings and pictures -> figure groups with their labels
   sections.py    lines -> text sections, paragraphs, soft and hard breaks, alignment
   layout.py      the layout model: the Python twin of site/js/core/layout.js
   reset.py       re-setting documents not in the house font, as a transform checked by invariants
-  scheme.py      marking pieces -> scheme rows
+  scheme.py      marking pieces -> the scheme as printed (each piece's max mark, old totals left out, the header)
   assemble.py    objects -> the question file: pieces, ids, `from` boxes, style, metadata, givens as runs
   drawings.py    a figure's drawing file (SVG, or PNG for a heavy figure) and its check, kept on disk
   store.py       results kept on disk between runs (SQLite), each stamped by the code and files that make it
@@ -160,17 +160,24 @@ its own (Symbol has none: "ê" is the bracket piece ⎢, revised AH 2014's schem
   "[END OF …]", "(An additional diagram, if required, can be found on page 38.)", a section's heading and the bold
   instructions under it, never a marking table's column titles), the blank answer space and question totals (the old
   papers' bold "(8)" right of the part marks; National 5 2014's "Total marks 8" under a question's last part; the old
-  schemes' total in the outer margin), each total checked to equal its parts' marks.
+  schemes' total in the outer margin), each total checked to equal its parts' marks. A scheme's column titles (a row
+  of header words) are its header where they stand side by side, at a page's top, or as a title's second line under
+  them; a lone one lower down is a row's heading and stays (old AH Mathematics 2019 Q17 (c)(iii)'s "Notes", printed
+  without its colon).
 - **`space`**: each part's blank answer space (pt); about 0 where the paper had none (the old papers were answered in
   a separate booklet).
 - **Slots**: the question number (`num`), each printed part label (`label`), each part mark in the marks column
-  (`marks`), the option letters (`key`); in marking rows the number and labels in their cells and a `marks` slot fed
-  by the Max mark column (modern) or the inner margin (old and revised). A multiple-choice question prints no marks,
+  (`marks`), the option letters (`key`); in a scheme the number and labels where printed (their cells) and a `marks`
+  slot fed by the Max mark column (modern) or the inner margin (old and revised). A multiple-choice question prints no marks,
   and a digit smaller than the text is a script, never a mark (N5 2014 Q3's "A₂?" at the marks column's edge). A part
   mark stands at least 1.5 em from the text before it on its row; one set closer (National 5 2014 Q3(b)(ii)'s "3", as
   close as that paper's question totals) is named in the course's `parts_overrides.json` (`"marks": [[page, y]]`).
+  A label printed for several parts at once ("(b)(i)" over a scheme's row b.i, "(b)(ii)" over b.ii) is a slot per
+  part, each on its own glyphs (the parts from the row's key).
   A question with parts prints no mark for its stem: a mark at the stem's last line is the part's starting just below
-  it, when that part prints none (old AH 2013 Q7's "1" set a line above "(a)").
+  it, when that part prints none (old AH 2013 Q7's "1" set a line above "(a)"). A part mark may print its steps'
+  marks ("2,2": old AH Mathematics 2008 Q15 (a)), summed for the part; the site shows them as printed while they add
+  up to the part's marks.
 
 ### Lines, runs and maths (`lines.py`, `runs.py`, `maths.py`, `tex.py`)
 
@@ -308,6 +315,11 @@ answer table to complete (text in its header row or first column, other cells em
 text only outside it, is a graph's and stays in its figure; a dashed line is no table rule. Rules that meet or
 continue each other form a grid; a grid needs two filled cells and rules that end at its frame. `cols` and `rows`
 come from the rule positions, cells span where an inner rule is missing, `rules` lists exactly the segments drawn.
+A vertical rule under a quarter of its grid's longest piece is a neighbouring row's stub; pieces end to end at one
+place are one rule, measured together (a column rule drawn line by line in 12.7 pt pieces: revised 2012 scheme Q22
+(c)(ii); a heading's rule ending against one: revised AH 2014 Q15's table), unless a row rule passes through where
+they meet or they meet on the grid's top or bottom border. A table printed inside another's cell is that cell's child (AH 2025 scheme Q5 (c)'s
+results table): the cell holds it, and its row grows with it when re-set.
 A table's rules are claimed before formulas are looked for, so a ruled grid of values never becomes a fraction. The
 rule finder buckets rules on a 6 pt grid and ignores rules under 2 pt, so heavy pages stay near linear. In a marking
 row, the scheme's own rules are its borders (horizontal rules across all but a tenth of its width, or a line where
@@ -361,14 +373,18 @@ MS or Times): checked first under their own profile, then re-set deterministical
 1. text in `sqa-font` at 11 pt (other sizes scaled with it); figure labels at the size that keeps their printed width,
    anchored on the side they line up with;
 2. each paragraph keeps its printed breaks; a line that no longer fits its room (to the nearest object right of it,
-   or its cell's or frame's edge, never less than its printed width) is re-broken until the breaks meet the printed
-   ones again; justified paragraphs become ragged right (re-set lines come out about 9% shorter; the user's choice);
-   a one-line text of three words or fewer is a label, set smaller to its room rather than wrapped;
+   a rule beside it, or its cell's or frame's edge, never less than its printed width; a text's box running on past a
+   rule counts only what it printed) is re-broken until the breaks meet the printed ones again, unless it is at most a
+   tenth too wide (a fifth where an object or a rule beside it ends its room: an old scheme header's "Inner Margin"),
+   when it is set that much smaller with its breaks kept; justified paragraphs become ragged right (re-set lines come
+   out about 9% shorter; the user's choice); a one-line text of three words or fewer is a label, set smaller to its
+   room rather than wrapped;
 3. the Imprint papers take the modern spacing (`lf`, `ps`, scripts) from the newest paper in the house font;
 4. compaction: each object keeps its printed gap to the nearest object above it that overlaps it horizontally, so
    everything below shortened text moves up and nothing moves into a figure beside it; slots move with their line,
    and so does a text printed beside a line of another (an old scheme's "(1)" by the short last line of its working,
-   judged by where that line ended, not by the text's widest line); table rows shrink with their text;
+   judged by where that line ended, not by the text's widest line); table rows grow or shrink with their text (and a
+   table in a cell with its own);
 5. the Imprint papers move onto the modern grid: text after a number at 25 pt, after a part label 50, a sub-part label
    79, a sub-sub-part label 101 (the modern papers' indents), each question's own columns shifted to them.
 
@@ -376,39 +392,40 @@ Formulas are measured as the site draws them (typeset before re-setting); what a
 its printed widths. Invariants check the result (the `reset` stage); where they fail, the printed spacing stays and
 the piece is flagged.
 
-### Marking rows (`scheme.py`)
+### Marking schemes (`scheme.py`, docs/schemes.md)
 
-Every marking piece becomes a row with its layout as printed: the body is everything right of the table's label
-columns at its printed place, crossing columns where the paper does; labels are taken out wherever printed. The
-columns get roles from what their cells hold (labels; the first column with a marks slot, or a column after the text
-no wider than 80 pt holding a lone number or nothing: Max mark; a second: the old outer margin's total, left out with
-its number; the first text column: Expected response; the next: Additional guidance). A row the scheme labels below a
-part the paper prints without parts of its own is that part's ("9 (a)(i)" for the paper's 9(a): `parts.py`); where
-that part has its row already, the label was no label (a line's first letter, old AH 2008 Q10 (b)'s "i_pviolet"; a
-graph's axis, old AH 2013 Q10's "Current (A)") and its row runs on: never a row the paper has no part for, sorted
-after the others. A row cut at its (A), (B) sub-items inside one table row (old 2007 Q10 (a)(i)) keeps to its region:
-a table whose rules run on a line or more past it begins and ends with it, a rule across the table on its edge is its
-border (never a figure), and without a table of its own its leftmost text, the question's number, is the number slot.
-A row
-printing no max mark takes its part's from the paper, in the Max mark column (where the question's other rows have it
-when its own grid leaves the column out: revised AH 2015 Q2 (b)(i)); a question without parts takes the paper's total
-"(3)" (revised AH 2015's open questions print no other). A row holds what its texts' formulas print above their first
-line and below their last (`_reach`: 2008 Q8 (a)(i)'s fraction set level with the row's label, its numerator over
-the row's top). The response column's empty left margin (old schemes printed their labels inside it) is taken off, down to
-the modern 6 pt. A figure drawn only from straight rules is the table's own rules, dropped. Nothing is re-arranged to
-fit the modern widths: an attempt to split rows into the modern columns broke everything that spans columns.
+A scheme is drawn as printed. Each marking piece is a frame like a question's piece, of everything its part's
+region prints at its printed place, the label columns included: the scheme's tables with their rules as drawn
+(`tables.py`), its texts and figures, its number, labels and max mark as slots in their cells, and the rules no
+table draws as line shapes (a rule a table claimed but does not draw, a box round Commonly Observed Responses the
+grid left out, the rule between an old scheme's questions), cut to the region (a column's rule running on into the
+next part is drawn by each). Nothing is moved into columns or given roles: every subject's columns and titles are
+its data. A piece's `marks` is its marks slot's; a piece holding several marks slots marks its lines of working (old
+AH Mathematics' "1" by each line, a question's part marks printed beside its text), and those show as printed text,
+its max mark its part's from the paper (a question without parts: its total); marks printed on one line each but
+set as one text ("1" over "1") are a slot each. An old scheme's outer margin, the question's total, is left out with
+its column from every piece and the header (each frame cut at the margin's left rule, as soon as one piece's table
+shows it: the user, 2026-10-14). The header row printed over the question's first piece (furniture's header drawings
+above it, grown to the rules and shading they overlap) is a frame of its own, `ms_head`: its shading as rects, its
+rules as lines, its titles as texts, each with its printed box, re-set like a piece; its drawings join when one is
+set under another within 4 pt, and it takes the pieces' origin (their leftmost rule). A rule printed on the line
+between two parts' regions is the upper part's (its bottom border); stacked, it is the lower part's top border. A
+column rule running into a region from another part's is drawn by each region for its own length (old AH 2010 Q8's
+"Marks awarded for" rule). x = 0 is a frame's leftmost rule, and a frame reaches left of it (`x0`) for what is printed
+there (the old AH schemes' working, left of their marks column). Column rules starting under all a region prints,
+or in a region printing nothing else, are the next question's (under its header, a page's repeated header) and are
+left out. The scheme's labels and number keep their printed look (`ms_style.label`: bold in the old physics
+schemes, bare in the revised ones' label columns; `ms_style.num`: regular, or without its stop).
 
-Where the page prints a ruled header over its table (furniture's header rules, four or more) and a row has no grid
-of its own, or a broken one (one content column: a frame whose inner rules were lost; two guidance columns: a table
-inside its notes adding its rules), the row takes the header's columns, with roles from their
-printed titles ("Question"; "Generic scheme", "Expected Answer/s": response; "Illustrative scheme", "Additional
-guidance": guidance; "Max mark", "Max": marks) and its objects in the column they start in: AH Mathematics prints
-each row's notes and commonly observed responses across the whole table under it, breaking its column rules, so its
-rows' own grids are a frame or a jumble. Each column keeps its printed `title` (the site shows them where course.json
-says `scheme_titles: printed`), and `lrules` record where the rule between the question column and the body is
-printed (it stops at a row's notes); a column's rule is carried on to the row's foot unless a note printed under
-the table crosses it, and a rule's sliver at a region's edge (the next row's) is left out. The old AH Physics schemes'
-rows whose grids came out as "Max Mark" read as guidance take the header's columns too.
+Which part a piece is: a row the scheme labels below a part the paper prints without parts of its own is that
+part's ("9 (a)(i)" for the paper's 9(a): `parts.py`); where that part has its row already, the label was no label (a
+line's first letter, old AH 2008 Q10 (b)'s "i_pviolet"; a graph's axis, old AH 2013 Q10's "Current (A)") and its row
+runs on: never a row the paper has no part for, sorted after the others. A row cut at its (A), (B) sub-items inside
+one table row (old 2007 Q10 (a)(i)) keeps to its region: a table whose rules run on a line or more past it begins and
+ends with it, a rule across the table on its edge is its border (never a figure), and without a table of its own
+its leftmost text, the question's number, is the number slot. A piece holds what its texts' formulas print above
+their first line and below their last (`_reach`: 2008 Q8 (a)(i)'s fraction set level with the row's label, its
+numerator over the row's top).
 
 ### Assembly (`assemble.py`)
 
@@ -455,8 +472,8 @@ Each stage writes its report per question (`courses/<course>/review/<id>.<stage>
 - **Structure**: options (one for each of the course's letters, the answer among them), tables (each cell's content
   inside its cell), slots (a number, a label for every printed part label, marks for every leaf part the
   classification gives marks of its own, matching it: one marked with another prints none, old AH 2007's (A) and (B)
-  under one mark; totals equal to their parts'), parts (a piece for every part with text, a marking row for every leaf
-  or an ancestor), the figures' drawing-file checks.
+  under one mark; totals equal to their parts'), parts (a piece for every part with text, a marking piece for every
+  leaf or an ancestor), the figures' drawing-file checks.
 
 ## The comparison (`compare.py`)
 
@@ -508,8 +525,8 @@ all formulas typeset in one MathJax batch into each file's `maths`, and the list
 (`review/site/questions.json`). The working keys (`_…`) a later tool reads stay in it (`export.READ`); the site's
 export leaves them all out. Words a printed paper lost, of which nothing is in the PDF (a cell's text cut off at its
 foot: Higher 2019's marking instructions, Q3), are put back by hand from the course's `text_overrides.json` (the
-format in `export.py`: the words a run ends with, the runs to put in after them, why), the piece or marking row
-growing a line for each line put in; an override whose words are no longer found is said and left out. The comparison
+format in `export.py`: the words a run ends with, the runs to put in after them, why), the piece growing a line for
+each line put in (in a table's cell, its row); an override whose words are no longer found is said and left out. The comparison
 then shows that question differing from its PDF there, as it should.
 
 ## MathJax (`tools/mathcheck.mjs`, `converter/mathjax.py`)

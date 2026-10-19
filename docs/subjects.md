@@ -180,8 +180,8 @@ subject" name the needs by their words in italics.
 - **Who and how**:
   - Chemistry and Physics: open-ended questions marked as a whole, 3, 2, 1 or 0. Biology's extended responses: capped
     point lists.
-  - Mathematics: a mark per bullet, each with a generic scheme and an illustrative scheme (AH Mathematics shows each
-    scheme's own column titles: course.json `scheme_titles`, `site/js/core/scheme.js`).
+  - Mathematics: a mark per bullet, each with a generic scheme and an illustrative scheme (every scheme is drawn as
+    printed, its own columns and titles: docs/schemes.md).
   - Accounting: a tick a line, generic marks for layout, follow-through. Economics: identify, explain and develop
     codes; a diagram's marks item by item.
   - The social subjects: capped point lists for each type of question (History's evaluating a source: 4 for where it

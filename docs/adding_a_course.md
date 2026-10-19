@@ -167,8 +167,8 @@ Pitfalls:
 - Two papers without multiple choice (Mathematics: Paper 1 without a calculator, Paper 2 with one): `calculator` per
   series (one value, or a list by paper: `[false, true]`), `exam` keyed `noncalc` and `calc` (the site's sections and
   their pace), `"mcq": 0`; a one-paper series' total in `marks` (the facts check the papers' totals against it);
-  `"answers": "booklet"` where answers go in a separate answer booklet (the builder makes one per paper), and
-  `"scheme_titles": "printed"` where the schemes' own column titles are shown.
+  `"answers": "booklet"` where answers go in a separate answer booklet (the builder makes one per paper). (A
+  scheme's columns and titles need nothing: every scheme is drawn as printed, docs/schemes.md.)
 
 ## 3. The indexes
 

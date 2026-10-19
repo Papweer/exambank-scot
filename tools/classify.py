@@ -240,28 +240,6 @@ def lines(objs):
     return out
 
 
-COLUMN = {"response": "expected response", "marks": "marks", "guidance": "additional guidance"}
-
-
-def scheme_row(row):
-    """a marking row's columns, each read top to bottom (a column's objects are those starting within it; a table
-    starting left of the first, the row's own grid, the first's), then its notes (a text starting left of the first
-    column: printed across the whole table, AH Mathematics' notes and commonly observed responses)"""
-    objs, edges, x = row.get("body", {}).get("objects", []), [], 0.0
-    for c in row.get("cols") or [{"role": "response", "w": 1e9}]:
-        edges.append((x, x + c["w"], c["role"]))
-        x += c["w"]
-    notes = [o for o in objs if o.get("x", 0) < -1 and o["t"] != "table"]
-    out = []
-    for k, (x0, x1, role) in enumerate(edges):
-        text = " ".join(lines([o for o in objs if o not in notes and (x0 - 1 <= o.get("x", 0) or k == 0) and o.get("x", 0) < x1 - 1]))
-        if text:
-            out.append(f"{COLUMN.get(role, role)}: {text}")
-    if notes:
-        out.append(f"notes: {' '.join(lines(notes))}")
-    return " / ".join(out)
-
-
 def units(e):
     """a question's marked parts: [(label, marks)]"""
     if e["type"] == "mcq" or not e["parts"]:
@@ -282,11 +260,12 @@ def question_text(e, q):
     out += ["", "MARKING INSTRUCTIONS"]
     if e["type"] == "mcq":
         out.append(f"Answer: {q.get('answer')}")
+    if q.get("ms_head"):                                  # (the scheme's column titles, as printed over it)
+        out.append("Scheme columns: " + " ".join(lines(q["ms_head"]["objects"])))
     for key, piece in q.get("ms", {}).items():
-        row = piece.get("row", {})
-        text = scheme_row(row)
+        text = " ".join(lines(piece.get("objects", [])))
         if text:
-            marks = f" [{row['marks']} mark{'s' if str(row['marks']) != '1' else ''}]" if row.get("marks") else ""
+            marks = f" [{piece['marks']} mark{'s' if str(piece['marks']) != '1' else ''}]" if piece.get("marks") else ""
             out.append(("" if key == "q" else printed(key)) + marks + " " + text)
     out += ["", "Parts to label: " + ", ".join(f"{l} (printed {printed(l) if l != 'q' else 'the whole question'}, "
                                                 f"{m} mark{'s' if m != 1 else ''})" for l, m in marked.items())]
@@ -551,7 +530,7 @@ def marking(q, label):
             walk(o.get("children", []))
             for cell in o.get("cells", []):
                 walk(cell["children"])
-    walk(q.get("ms", {}).get(label, {}).get("row", {}).get("body", {}).get("objects", []))
+    walk(q.get("ms", {}).get(label, {}).get("objects", []))
     return _plain("".join(out))
 
 

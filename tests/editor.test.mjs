@@ -136,7 +136,7 @@ async function picking() {
   // a move keeps the page where it was scrolled to
   await open(page, "modern_2026_p2_q6");
   await page.evaluate(() => window.scrollTo(0, 900));
-  const low = await page.evaluate(() => { for (const sf of ED.surfaces) { const r = sf.el.getBoundingClientRect(); if (r.top > 250 && r.top < 700) { const b = edBoxes(sf).find(x => x.parent == null && x.o.t === "text"); if (b) return { x: r.left + b.x + 8, y: r.top + b.y + b.h / 2 }; } } return null; });
+  const low = await page.evaluate(() => { for (const sf of ED.surfaces) { const r = sf.el.getBoundingClientRect(), b = edBoxes(sf).find(x => x.parent == null && x.o.t === "text" && r.top + x.y > 250 && r.top + x.y < innerHeight - 100); if (b) return { x: r.left + b.x + 8, y: r.top + b.y + b.h / 2 }; } return null; });
   const y0 = await page.evaluate(() => window.scrollY);
   if (low) { await page.mouse.click(low.x, low.y); await page.mouse.move(low.x, low.y); await page.mouse.down(); await page.mouse.move(low.x + 30, low.y + 4, { steps: 4 }); await page.mouse.up(); }
   const y1 = await page.evaluate(() => window.scrollY);
@@ -202,15 +202,20 @@ async function adding() {
   await page.keyboard.press("Control+z");
   now = await ys("q:c");
   check(!now[m.id] && moved(was, now, ["o32", "o33"]).every(v => v === 0), "adding: one undo takes it away, the rest back");
-  // a marking row: the column clicked, at its text edge there; the other columns stay
+  // a marking table: into the cell clicked, at its text edge there, as wide as it; what is under it in the cell moves
+  // down and its row grows, the other cells stay
   await page.click('[data-ed="add"][data-v="text"]');
-  was = await ys("ms:c");
-  p = await inFrame(page, "ms:c", 300, 32);
+  const cellYs = () => page.evaluate(() => { const out = {}, walk = l => { for (const o of l) { out[o.id] = o.y; for (const c of o.cells || []) walk(c.children || []); } }; walk(edObjects("ms:c")); return out; });
+  const rowOf = () => page.evaluate(() => edObjects("ms:c").find(o => o.t === "table").rows[0]);
+  was = await cellYs();
+  const row0 = await rowOf();
+  p = await inFrame(page, "ms:c", 400, 32);
   await page.mouse.click(p.x, p.y);
   await pause(200);
-  m = await made(); now = await ys("ms:c");
-  const d3 = moved(was, now, ["o95", "o96", "o97", "o98", "o99", "o105"]);
-  check(m?.fk === "ms:c" && m.x === 236.69 && m.w < 190 && Math.abs(m.y - 34) < 0.6 && d3.slice(0, 4).every(v => v === 0) && d3[4] > 10 && d3[4] === d3[5], "adding: in a marking row, into the column clicked, as wide as it", `${JSON.stringify(m)} ${d3}`);
+  m = await made(); now = await cellYs();
+  const d3 = moved(was, now, ["o95", "o96", "o97", "o98", "o99", "o105"]), row1 = await rowOf();
+  check(m?.fk === "ms:c" && m.x === 4.2 && Math.abs(m.w - 184.6) < 1 && m.y > 29 && m.y < 40 && d3.slice(0, 4).every(v => v === 0) && d3[4] > 10 && d3[4] === d3[5] && row1 > row0,
+        "adding: in a marking table, into the cell clicked, as wide as it", `${JSON.stringify(m)} ${d3} ${row0} -> ${row1}`);
   await page.keyboard.press("Escape"); await page.keyboard.press("Escape");
   // below everything: after the last row, nothing moves
   await page.click('[data-ed="add"][data-v="text"]');
@@ -624,7 +629,7 @@ async function options() {
 async function details() {
   const { ctx, page } = await fresh();
   await open(page, "modern_2026_p2_q6");
-  const Q = () => page.evaluate(() => JSON.parse(JSON.stringify({ parts: ED.q.parts, meta: ED.q.meta, marks: ED.q.marks, ms: Object.fromEntries(Object.entries(ED.q.ms).map(([k, v]) => [k, v.row.marks])) })));
+  const Q = () => page.evaluate(() => JSON.parse(JSON.stringify({ parts: ED.q.parts, meta: ED.q.meta, marks: ED.q.marks, ms: Object.fromEntries(Object.entries(ED.q.ms).map(([k, v]) => [k, v.marks])) })));
   const q0 = await Q();
   const cards = await page.evaluate(() => ({ n: document.querySelectorAll(".dt-part").length, lead: [...document.querySelectorAll(".dt-part .dim")].filter(e => e.textContent === "lead-in").length,
                                              open: document.querySelectorAll('.dt-part[data-open="true"]').length, spec: !!document.querySelector('[data-dt="spec"]') }));
@@ -655,7 +660,7 @@ async function details() {
   await page.click('.ed-block[data-key="c"] [data-dt-act="partmenu"]');
   await page.click('.pop [data-dt-act="move"][data-k="c"][data-d="-1"]');
   q1 = await Q();
-  const moved = await page.evaluate(id => ({ text: ED.q.pieces.b.objects.some(o => o.id === id), slots: ED.q.pieces.b.objects.filter(o => o.t === "slot").map(o => o.part), ms: ED.q.ms.b.row.body.objects.filter(o => o.t === "slot").map(o => o.part) }), cText);
+  const moved = await page.evaluate(id => ({ text: ED.q.pieces.b.objects.some(o => o.id === id), slots: ED.q.pieces.b.objects.filter(o => o.t === "slot").map(o => o.part), ms: (function slots(l) { return l.flatMap(o => o.t === "slot" ? [o] : [...slots(o.children || []), ...(o.cells || []).flatMap(c => slots(c.children || []))]); })(ED.q.ms.b.objects).map(o => o.part) }), cText);
   check(moved.text && moved.slots.every(p => p === "b") && moved.ms.every(p => p === "b") && q1.parts.find(p => p.label === "c").depends_on?.join() === "a.ii", "details: (c) moved up is (b), and the old (b) (with what it uses) is (c)", JSON.stringify(moved));
   await page.keyboard.press("Control+z");
   await pause(300);

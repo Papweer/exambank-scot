@@ -21,6 +21,5 @@
  ],
  "exam": {"noncalc": {"marks": 35, "minutes": 60}, "calc": {"marks": 80, "minutes": 150}},
  "answers": "booklet",
- "scheme_titles": "printed",
  "reports_by_part": ["modern_2022", "modern_2023", "modern_2024", "modern_2025"]
 }

@@ -129,14 +129,32 @@ def fixed(q, overrides=None):
         runs[k + 1:k + 1] = [dict(r) for r in fix["runs"]]
         style = q.get("ms_style" if where == "ms" else "style", {})
         grow = sum(1 for r in fix["runs"] if r.get("lb") or r.get("br")) * o.get("lf", style.get("lf", 1.2)) * o.get("size", style.get("size", 11.0))
-        frame = piece["row"]["body"] if "row" in piece else piece
-        for other in frame["objects"]:                     # (what starts under the text, across from it, moves down with it)
-            if other is not o and other.get("y", 0) > o["y"] and other["x"] < o["x"] + o["w"] and o["x"] < other["x"] + other.get("w", 0):
-                other["y"] = round(other["y"] + grow, 2)
-        foot, frame["h"] = frame["h"], round(frame["h"] + grow, 2)
-        if "rules" in frame:
-            frame["rules"] = [[x, y0, frame["h"] if y1 >= foot - 0.01 else y1] for x, y0, y1 in frame["rules"]]
+        _grow(piece, o, grow)
     return q
+
+
+def _grow(frame, o, grow):
+    """a frame grown by `grow` pt under its text o: a table holding o grows the row of o's cell, and what lies under
+    that row moves down; a text of the frame's own moves what starts under it, across from it; vertical rules running
+    across where it grew run on; the frame as much taller"""
+    holder = next((t for t in frame["objects"] if t["t"] == "table"
+                   and any(ch is o for cell in t["cells"] for ch in cell["children"])), None)
+    if holder is not None:
+        cell = next(c for c in holder["cells"] if any(ch is o for ch in c["children"]))
+        r = cell["r"] + cell.get("rs", 1) - 1
+        at = holder["y"] + sum(holder["rows"][:r + 1])     # (the row's foot, before it grows)
+        holder["rows"][r] = round(holder["rows"][r] + grow, 2)
+        under = lambda other: other is not holder and other.get("y", 0) >= at - 0.01
+    else:
+        at = o["y"]
+        under = lambda other: other is not o and other.get("y", 0) > o["y"] and other["x"] < o["x"] + o["w"] \
+            and o["x"] < other["x"] + other.get("w", 0)
+    for other in frame["objects"]:
+        if other["t"] == "shape" and other.get("w", 0) == 0 and other["y"] < at < other["y"] + other.get("h", 0):
+            other["h"] = round(other["h"] + grow, 2)       # (a column's rule across it: on to the new foot)
+        elif under(other):
+            other["y"] = round(other["y"] + grow, 2)
+    frame["h"] = round(frame["h"] + grow, 2)
 
 
 def collect(q, qs, jobs):

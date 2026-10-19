@@ -1,24 +1,10 @@
-"""Marking rows (converter/scheme.py) and the rules their regions are cut at (converter/spec.py), on made-up pages."""
+"""Marking schemes as printed (converter/scheme.py) and the rules their regions are cut at (converter/spec.py), on
+made-up pages."""
 from converter import scheme, spec
 
 
 def _text(oid, s, x, y):
     return {"t": "text", "id": oid, "x": x, "y": y, "w": 6.0 * len(s), "paras": [{"runs": [{"s": s}]}]}
-
-
-def test_a_rows_own_label_printed_before_its_working_is_taken_out():
-    piece = {"w": 400.0, "h": 40.0, "objects": [_text("o1", "A", 3.0, 1.0), _text("o2", "v = 11.6", 40.0, 0.0)]}
-    kept = lambda key: [o["id"] for o in scheme.row(piece, None, key)["body"]["objects"]]
-    assert kept("a.i.A") == ["o2"]
-    assert kept("a.i.B") == ["o1", "o2"]                  # (another row's letter is its text)
-
-
-def test_column_rules_are_kept_where_the_page_draws_them(monkeypatch):
-    rule = lambda y0, y1: {"k": "v", "r": [249.8, y0, 250.3, y1]}
-    page = {"drawings": [rule(100.0, 150.0), rule(260.0, 400.0), {"k": "v", "r": [400.0, 100.0, 400.5, 400.0]}]}
-    monkeypatch.setattr(scheme, "pages", lambda doc: [page])
-    piece = {"source": [{"doc": "d", "page": 0, "rect": [0.0, 100.0, 600.0, 400.0], "at": [50.0, 100.0], "dy": 0.0}]}
-    assert scheme._printed(piece, [200.0], 0.0, 0.0, 300.0) == [[200.0, 0.0, 50.0], [200.0, 160.0, 300.0]]
 
 
 def test_a_row_rule_drawn_column_by_column_is_one_rule():
@@ -54,63 +40,6 @@ def test_a_row_is_cut_where_its_question_now_ends():
         [r(59.8, 102.7), {**r(59.8, 125.8), "page": 10}]
 
 
-def test_column_rules_reaching_the_tables_bottom_reach_the_rows(monkeypatch):
-    rule = lambda x, y0, y1: {"k": "v", "r": [x - 0.25, y0, x + 0.25, y1]}
-    page = {"drawings": [rule(250.0, 100.0, 395.0), rule(300.0, 100.0, 180.0)]}     # (one stops beside a figure)
-    monkeypatch.setattr(scheme, "pages", lambda doc: [page])
-    piece = {"source": [{"doc": "d", "page": 0, "rect": [0.0, 100.0, 600.0, 404.0], "at": [50.0, 100.0], "dy": 0.0}]}
-    assert scheme._printed(piece, [200.0, 250.0], 0.0, 0.0, 304.0) == [[200.0, 0.0, 304.0], [250.0, 0.0, 80.0]]
-
-
-def test_a_table_of_data_in_a_rows_cell_is_split_from_the_rows_grid():
-    t = {"t": "table", "id": "o9", "x": 0.0, "y": 0.0, "cols": [100.0, 20.0, 20.0, 40.0, 190.0], "rows": [13.0, 19.0, 140.0],
-         "stroke": 0.5, "rules": {"h": [[1, 1, 3], [2, 1, 3], [3, 0, 5]],
-                                   "v": [[0, 0, 3], [1, 1, 2], [2, 1, 2], [3, 1, 2], [4, 0, 3], [5, 0, 3]]},
-         "cells": [{"r": 1, "c": 1, "children": [_text("o1", "347", 2.0, 3.0)]},
-                   {"r": 1, "c": 3, "rs": 2, "children": [_text("o2", "(1)", 5.0, 3.0)]},
-                   {"r": 0, "c": 4, "rs": 3, "children": [_text("o3", "notes", 3.0, 0.0)]}]}
-    row, data = scheme._split(t)
-    assert row["cols"] == [180.0, 190.0] and data["cols"] == [20.0, 20.0] and data["rows"] == [19.0]
-    assert (data["x"], data["y"]) == (100.0, 13.0) and [c["children"][0]["id"] for c in data["cells"]] == ["o1"]
-    assert data["rules"] == {"h": [[0, 0, 2], [1, 0, 2]], "v": [[0, 0, 1], [1, 0, 1], [2, 0, 1]]}
-    moved = {c["children"][0]["id"]: (c["c"], c["children"][0]["x"]) for c in row["cells"]}
-    assert moved == {"o2": (0, 145.0), "o3": (1, 3.0)}    # ("(1)" placed from its new column's edge)
-
-
-def test_an_old_schemes_question_total_column_is_left_out():
-    t = {"t": "table", "id": "o9", "x": 0.0, "y": 0.0, "cols": [170.0, 160.0, 34.0, 34.0], "rows": [40.0], "stroke": 0.5,
-         "rules": {"h": [], "v": [[e, 0, 1] for e in range(5)]},
-         "cells": [{"r": 0, "c": 0, "children": [_text("o1", "v = u + at", 5.0, 0.0)]},
-                   {"r": 0, "c": 1, "children": [_text("o2", "OR", 5.0, 0.0)]},
-                   {"r": 0, "c": 2, "children": [{"t": "slot", "k": "marks", "id": "o3", "x": 10.0, "y": 0.0}]},
-                   {"r": 0, "c": 3, "children": [{"t": "slot", "k": "marks", "id": "o4", "x": 10.0, "y": 0.0}]}]}
-    row = scheme.row({"w": 400.0, "h": 40.0, "objects": [t]}, None, "a.i")
-    assert [c["role"] for c in row["cols"]] == ["response", "guidance", "marks"] and row["body"]["w"] == 364.0
-    assert [o["id"] for o in row["body"]["objects"]] == ["o1", "o2", "o3"]
-
-
-def test_a_row_printing_no_max_mark_takes_its_parts_from_the_paper():
-    cols = [{"role": "response", "w": 300.0}, {"role": "guidance", "w": 150.0}, {"role": "marks", "w": 36.0}]
-    slot = lambda oid, x, y, s, part=None: {"t": "slot", "k": "marks", "id": oid, "x": x, "y": y, "_fill": {"s": s},
-                                            **({"part": part} if part else {})}
-    q = {"pieces": {"a": {"objects": [slot("o1", 400.0, 0.0, "1", "a")]}, "b": {"objects": [slot("o2", 400.0, 0.0, "1", "b")]}},
-         "ms": {"a": {"row": {"cols": cols, "marks": None, "body": {"objects": [_text("o3", "waves meet", 5.0, 4.0)]}}},
-                "b": {"row": {"cols": cols, "marks": "1", "body": {"objects": [slot("o4", 461.0, 13.0, "1 •")]}}}}}
-    scheme._part_marks(q, q["ms"])
-    a = q["ms"]["a"]["row"]
-    assert a["marks"] == "1" and a["body"]["objects"][-1] == {**slot("o5", 461.0, 4.0, "1"), "part": "a"}
-    assert len(q["ms"]["b"]["row"]["body"]["objects"]) == 1
-
-
-def test_a_rows_mark_printed_off_its_grid_is_its_mark():
-    cols = [{"role": "response", "w": 300.0}, {"role": "marks", "w": 36.0}]
-    mark = {"t": "slot", "k": "marks", "id": "o2", "x": 305.0, "y": 15.0, "_fill": {"s": "2"}}
-    q = {"pieces": {"b": {"objects": [{**mark, "id": "o1", "part": "b"}]}},
-         "ms": {"b": {"row": {"cols": cols, "marks": None, "body": {"objects": [mark]}}}}}
-    scheme._part_marks(q, q["ms"])
-    assert q["ms"]["b"]["row"]["marks"] == "2" and q["ms"]["b"]["row"]["body"]["objects"] == [mark]
-
-
 def test_how_far_a_line_or_a_box_reaches_into_a_word():
     from converter import reset
     word = [10.0, 0.0, 30.0, 10.0]
@@ -130,3 +59,48 @@ def test_an_overlap_is_named_and_kept_with_each_place_it_happens():
         st.overlap(a, b, box, what)
     assert st.report["overlaps"] == [{"piece": "a", "ids": ["o1", "o2"], "what": ['"drawn to scale"', "a mark"],
                                       "at": [[1.0, 1.0, 5.0, 5.0], [10.0, 1.0, 12.0, 5.0]]}]
+
+
+def _slot(oid, s, x=0.0, y=0.0, part=None):
+    return {"t": "slot", "k": "marks", "id": oid, "x": x, "y": y, "_fill": {"s": s}, **({"part": part} if part else {})}
+
+
+def test_an_old_schemes_question_total_column_is_left_out():
+    t = {"t": "table", "id": "o9", "x": 0.0, "y": 0.0, "w": 398.0, "cols": [170.0, 160.0, 34.0, 34.0], "rows": [40.0],
+         "stroke": 0.5, "rules": {"h": [[0, 0, 4], [1, 0, 4]], "v": [[e, 0, 1] for e in range(5)]},
+         "cells": [{"r": 0, "c": 0, "children": [_text("o1", "v = u + at", 5.0, 0.0)]},
+                   {"r": 0, "c": 1, "children": [_text("o2", "OR", 5.0, 0.0)]},
+                   {"r": 0, "c": 2, "children": [_slot("o3", "2", 10.0)]},
+                   {"r": 0, "c": 3, "children": [_slot("o4", "7", 10.0)]}]}
+    piece = {"w": 398.0, "h": 40.0, "objects": [t, _text("o5", "7", 380.0, 0.0)]}
+    head = {"w": 398.0, "h": 20.0, "objects": [_text("o6", "Inner", 334.0, 2.0), _text("o7", "Outer", 368.0, 2.0),
+                                               {"t": "shape", "k": "line", "x": 0.0, "y": 20.0, "w": 398.0, "h": 0.0},
+                                               {"t": "shape", "k": "line", "x": 364.0, "y": 0.0, "w": 0.0, "h": 20.0},
+                                               {"t": "shape", "k": "line", "x": 398.0, "y": 0.0, "w": 0.0, "h": 20.0}]}
+    scheme.schemes({"pieces": {}, "ms": {"q": piece}}, head)
+    assert t["cols"] == [170.0, 160.0, 34.0] and [c["c"] for c in t["cells"]] == [0, 1, 2] and piece["w"] == 364.0
+    assert t["rules"] == {"h": [[0, 0, 3], [1, 0, 3]], "v": [[e, 0, 1] for e in range(4)]}
+    assert [o["id"] for o in piece["objects"]] == ["o9"]   # (the total printed outside the grid goes with it)
+    assert head["w"] == 364.0 and [o.get("id") or (o["x"], o["w"]) for o in head["objects"]] == ["o6", (0.0, 364.0),
+                                                                                                    (364.0, 0.0)]
+
+
+def test_a_lone_mark_is_the_pieces_max_mark_and_a_piece_printing_none_takes_its_parts_from_the_paper():
+    q = {"pieces": {"a": {"objects": [_slot("o1", "1", part="a")]}, "b": {"objects": [_slot("o2", "2", part="b")]}},
+         "ms": {"a": {"w": 300.0, "h": 20.0, "objects": [_text("o3", "waves meet", 5.0, 4.0)]},
+                "b": {"w": 300.0, "h": 20.0, "objects": [_slot("o4", "2 •", 280.0, 3.0)]}}}
+    scheme.schemes(q)
+    assert q["ms"]["a"]["marks"] == "1" and q["ms"]["b"]["marks"] == "2"
+    assert [o["t"] for o in q["ms"]["a"]["objects"]] == ["text"]   # (nothing printed is added)
+
+
+def test_a_piece_marking_its_lines_shows_its_marks_as_printed():
+    lines = [_slot(f"o{k}", "1", 400.0, 14.0 * k) for k in range(1, 4)]
+    q = {"pieces": {"q": {"objects": [_slot("o9", "3")]}}, "ms": {"q": {"w": 450.0, "h": 50.0, "objects": lines}},
+         "ms_head": None}
+    scheme.schemes(q, {"w": 450.0, "h": 30.0, "objects": []})
+    texts = q["ms"]["q"]["objects"]
+    assert [o["t"] for o in texts] == ["text"] * 3 and texts[1]["paras"][0]["runs"] == [{"s": "1", "b": 1}]
+    assert (texts[1]["x"], texts[1]["y"]) == (400.0, 28.0) and q["ms"]["q"]["marks"] == "3"   # (the paper's)
+    assert q["ms_head"] == {"w": 450.0, "h": 30.0, "objects": []}
+

@@ -134,6 +134,8 @@ def _slot_object(sl, src, style):
     obj = {"t": "slot", "k": sl["kind"], "x": R(sl["box"][0]), "y": R(base - layout.first([run], style))}
     if sl["kind"] != "num":
         obj["part"] = sl["part"]
+    if "steps" in sl:
+        obj["steps"] = sl["steps"]
     obj["_fill"] = run                                    # the original's text, for the development page only
     obj["_h"] = (base - obj["y"]) + 0.25 * sz             # (to a quarter em under its baseline: its descent)
     return obj
@@ -198,10 +200,10 @@ def _tables(side, src, piece, rno, items, secs, objs, style, qnum=None):
                 o.update(_section_object(o["_sec"], style, src))
             if side == "ms" and o["t"] == "text" and cell["c"] == 0 and scheme.plain(o).rstrip(".") == str(qnum):
                 o = {"t": "slot", "k": "num", "x": o["x"], "y": o["y"], "_h": o["_h"], "_fill": o["paras"][0]["runs"][0]}
-            elif side == "ms" and o["t"] == "text" and scheme.NUMBER.match(scheme.plain(o)) and (
+            elif side == "ms" and o["t"] == "text" and (marks := _mark_slots(o, piece["key"])) and (
                     cell["box"][2] - cell["box"][0] <= MARKS_COL or (margin is not None and abs(o.get("_x1", 0) - margin) <= style["size"])):
-                o = {"t": "slot", "k": "marks", "part": piece["key"], "x": o["x"], "y": o["y"], "_h": o["_h"],
-                     "_fill": {"s": scheme.plain(o)}}
+                cell["children"] += marks
+                continue
             cell["children"].append(o)
         for cell in cells:
             x0, y0 = cell["box"][0], cell["box"][1]
@@ -216,6 +218,26 @@ def _tables(side, src, piece, rno, items, secs, objs, style, qnum=None):
     return out
 
 
+def _nest(objs):
+    """a table printed inside another's cell (a scheme's results table in its answer: AH 2025 Q5 (c)) made that
+    cell's child, placed in it: the cell holds it, its row growing with it when re-set -> the objects left"""
+    tables = sorted((o for o in objs if o["t"] == "table"), key=lambda t: t["w"] * t["_h"])
+    inner = set()
+    for k, t in enumerate(tables):
+        for u in tables[k + 1:]:
+            cx = [u["x"] + sum(u["cols"][:c]) for c in range(len(u["cols"]) + 1)]
+            cy = [u["y"] + sum(u["rows"][:r]) for r in range(len(u["rows"]) + 1)]
+            cell = next((c for c in u["cells"] if cx[c["c"]] - 1 <= t["x"] and t["x"] + t["w"] <= cx[c["c"] + c.get("cs", 1)] + 1
+                         and cy[c["r"]] - 1 <= t["y"] and t["y"] + t["_h"] <= cy[c["r"] + c.get("rs", 1)] + 1), None)
+            if cell is not None:
+                t["x"], t["y"] = R(t["x"] - cx[cell["c"]]), R(t["y"] - cy[cell["r"]])
+                t["from"] = [t["x"], t["y"], R(t["x"] + t["w"]), R(t["y"] + t["_h"])]
+                cell["children"].append(t)
+                inner.add(id(t))
+                break
+    return [o for o in objs if id(o) not in inner]
+
+
 def _number_slot(objs, qnum):
     """a marking region without a table of its own (a row cut at its (A), (B) sub-items, its rules the next region's:
     old 2007 scheme Q10 (a)(i)(A)): the question's number, its leftmost text, is the number slot, as in a table's first
@@ -226,16 +248,42 @@ def _number_slot(objs, qnum):
             objs[k] = {"t": "slot", "k": "num", "x": o["x"], "y": o["y"], "_h": o["_h"], "_fill": o["paras"][0]["runs"][0]}
 
 
+def _mark_slots(o, part):
+    """a text that is only max marks, one to a line ("1" over "1": old AH Mathematics 2008 Q15 (c)'s marks for its two
+    lines of working, set as one text) -> its marks slots, each at its line; or None"""
+    rows = [""]
+    for k, p in enumerate(o["paras"]):
+        rows += [""] if k else []
+        for r in p["runs"]:
+            if "tex" in r:
+                return None
+            if r.get("br") or r.get("lb"):
+                rows.append("")
+            rows[-1] += r.get("s", "")
+    rows = [s.strip() for s in rows]
+    if not all(scheme.NUMBER.match(s) for s in rows):
+        return None
+    lns = o.get("_sec", {}).get("_lines") or []
+    if len(lns) == len(rows):                             # (each at its printed line, as tall as one)
+        ys = [o["y"] + ln["base"] - lns[0]["base"] for ln in lns]
+        h = o["_h"] - (ys[-1] - o["y"])
+    else:
+        h = o["_h"] / len(rows)
+        ys = [o["y"] + k * h for k in range(len(rows))]
+    words = lambda k, y: [[w[0], w[1], R(w[2] - (y - o["y"])), w[3], 0] for w in o.get("_words", []) if w[4] == k]
+    return [{"t": "slot", "k": "marks", "part": part, "x": o["x"], "y": R(y), "_h": h, "_fill": {"s": s},
+             "_words": words(k, y)} for k, (y, s) in enumerate(zip(ys, rows))]   # (its line's printed words: a
+                                                                                  # mark made text keeps them)
+
+
 def _margin_marks(src, region, objs, part, style):
     """a marking row without a marks column in a table (old and revised schemes, set out without rules): the numbers
     standing at the scheme's inner margin are its marks"""
     edge = profile(src)["marks"].get(region["page"] % 2)
     if edge is None:
         return
-    for k, o in enumerate(objs):
-        if o["t"] == "text" and scheme.NUMBER.match(scheme.plain(o)) and abs(o.get("_x1", 0) - edge) <= style["size"]:
-            objs[k] = {"t": "slot", "k": "marks", "part": part, "x": o["x"], "y": o["y"], "_h": o["_h"],
-                       "_fill": {"s": scheme.plain(o)}}
+    objs[:] = [s for o in objs for s in ((o["t"] == "text" and abs(o.get("_x1", 0) - edge) <= style["size"]
+                                           and _mark_slots(o, part)) or [o])]
 
 
 WIDE = 120.0            # pt: a one-line section this wide, at a body text edge, is body text (not a label)
@@ -384,6 +432,70 @@ def _figure_files(figs, ds, rules, src, page, numbering):
         f["children"][0]["src"] = f"q/{numbering.qid}/{f['children'][0]['src']}.{kind}"
 
 
+def _drawn_by(d, tables_now, near=1.5):
+    """a rule (a drawing) that one of the tables' own rules draws: along one of its segments, within near pt"""
+    if d["k"] not in ("h", "v"):
+        return False
+    x0, y0, x1, y1 = d["r"]
+    for t in tables_now:
+        cx = [t["x"] + sum(t["cols"][:c]) for c in range(len(t["cols"]) + 1)]
+        cy = [t["y"] + sum(t["rows"][:r]) for r in range(len(t["rows"]) + 1)]
+        rules = t.get("rules") or {"h": [[e, 0, len(t["cols"])] for e in range(len(cy))],
+                                   "v": [[e, 0, len(t["rows"])] for e in range(len(cx))]}
+        if d["k"] == "h" and any(abs((y0 + y1) / 2 - cy[e]) <= near and x0 >= cx[c0] - near and x1 <= cx[c1] + near
+                                 for e, c0, c1 in rules["h"]):
+            return True
+        if d["k"] == "v" and any(abs((x0 + x1) / 2 - cx[e]) <= near and y0 >= cy[r0] - near and y1 <= cy[r1] + near
+                                 for e, r0, r1 in rules["v"]):
+            return True
+    return False
+
+
+_vrules = {}
+
+
+def _crossing(src, page, rect, ds, tables_now):
+    """the page's column rules running into a scheme's region from another part's (old AH 2010 scheme Q8's "Marks
+    awarded for" rule, from (a) on into (b)): each region draws its own length of them (`ds`: the drawings the region
+    holds, by their middles; furniture and what its tables draw left out) -> [(index, drawing)]"""
+    from converter.furniture import furniture
+    if (src, page) not in _vrules:                        # (a page's tall thin verticals, listed once: a page of
+        thin = lambda r: r[2] - r[0] <= tables.THIN and r[3] - r[1] > 2 * OUT       # graph paper has thousands)
+        _vrules[(src, page)] = [(i, d) for i, d in enumerate(pages(src)[page]["drawings"]) if d["k"] == "v" and thin(d["r"])]
+    own, fu = {i for i, _ in ds}, furniture(src)[page]["drawings"]
+    return [(i, d) for i, d in _vrules[(src, page)] if i not in own and i not in fu and rect[0] <= d["r"][0] <= rect[2]
+            and min(d["r"][3], rect[3]) - max(d["r"][1], rect[1]) > OUT and not _drawn_by(d, tables_now)]
+
+
+def _rule_shapes(ds, ids, rect=None):
+    """the drawings of a scheme's rules (ids) as line shapes where printed, page coordinates, cut to the region (rect:
+    a column's rule running on into the next part's region is drawn by that part too): a rule drawn as a thin box its
+    centre line, as thick as the box; a stroked one at its own width; its colour where not black"""
+    out = []
+    for i, d in ds:
+        if i not in ids or d["k"] not in ("h", "v"):
+            continue
+        x0, y0, x1, y1 = d["r"]
+        if rect is not None:
+            x0, x1 = (max(x0, rect[0]), min(x1, rect[2])) if d["k"] == "h" else (x0, x1)
+            y0, y1 = (max(y0, rect[1]), min(y1, rect[3])) if d["k"] == "v" else (y0, y1)
+            if x1 <= x0 and d["k"] == "h" or y1 <= y0 and d["k"] == "v":
+                continue
+        width = d["w"] if d.get("stroke") and d.get("w") else (y1 - y0 if d["k"] == "h" else x1 - x0)
+        colour = d.get("stroke") if d.get("stroke") else d.get("fill")
+        shape = {"t": "shape", "k": "line", "stroke": R(max(width, 0.25)), "_h": 0.0}
+        if d["k"] == "h":
+            shape.update({"x": R(x0), "y": R((y0 + y1) / 2), "w": R(x1 - x0), "h": 0.0})
+        else:
+            shape.update({"x": R((x0 + x1) / 2), "y": R(y0), "w": 0.0, "h": R(y1 - y0), "_h": R(y1 - y0)})
+        if colour and colour.lower() not in ("#000000", "#000"):
+            shape["color"] = colour
+        if d.get("dash"):
+            shape["dash"] = 1
+        out.append(shape)
+    return out
+
+
 def _drawn_record(page, ds, owners, figure_d):
     """a region's drawings: those assigned to nothing, and those assigned twice (the structure check reads it)"""
     every = {i for i, _ in ds}
@@ -415,6 +527,17 @@ def _piece(side, src, piece, items, secs, sls, style, numbering, qnum=None, mcq=
             _margin_marks(src, region, objs, piece["key"], style)
         page, rect, gs, ds = items[rno]
         claimed, formula_d, underlines, ruled = _claims(side, src, page, rect, gs, ds, objs, raw.get(rno, []))
+        if side == "ms":                                  # the scheme's rules its tables do not draw, where printed
+            tables_now = [o for o in objs if o["t"] == "table"]
+            objs += _rule_shapes(ds, {i for i in (ruled | {j for t in tables_now for j in t.get("_draw", [])}) - _junctions(ds)
+                                      if not _drawn_by(dict(ds)[i], tables_now)}, rect)
+            crossing = _crossing(src, page, rect, ds, tables_now)
+            objs += _rule_shapes(crossing, {i for i, _ in crossing}, rect)
+            end = max((o["y"] + o["_h"] for o in objs if o["t"] != "shape"), default=-math.inf)
+            objs = [o for o in objs if not (o["t"] == "shape" and o["w"] == 0 and o["y"] >= end - 0.5)]
+            # (column rules starting under all the region prints, or in a region printing nothing else: the next
+            # question's, under its header, or a page's repeated header over nothing of the part: old AH 2008 scheme
+            # Q7 (c))
         pics = [(i, p) for i, p in enumerate(pages(src)[page]["pictures"]) if centre_in(p["r"], rect, 1)]
         keep = set()
         if mcq and side == "paper":                      # a multiple-choice question's option letters are no labels
@@ -426,13 +549,14 @@ def _piece(side, src, piece, items, secs, sls, style, numbering, qnum=None, mcq=
         drawn.append(_drawn_record(page, ds, [tables_d | ruled, formula_d, underlines - tables_d - formula_d, set(figure_d)],
                                    figure_d))
         _figure_files(figs, ds, tables_d | ruled, src, page, numbering)
+        objs = _nest(objs)
         for o, _, _ in walk(objs):
             for key in ("_sec", "_x1", "_lines", "_wide", "_page_box", "_draw"):
                 if not (o["t"] == "group" and key == "_draw"):
                     o.pop(key, None)
         for o in objs:                                 # what reaches past the region: its crop cuts it (the structure
-            if _outside(o, rect):                     # check reports it)
-                o["_out"] = True
+            if _outside(o, rect) and not (side == "ms" and o["t"] in ("table", "shape")):   # check reports it; a scheme's
+                o["_out"] = True                                                            # grid and lines are its own
         space += max(0.0, rect[3] - max((o["y"] + o["_h"] for o in objs), default=rect[1]))   # (the blank under it)
         fx, fy, fw = _frame(side, src, region, objs)
         dy = 0.0 if rno == 0 else R(bottom + style["ps"] + style["lf"] * style["size"] - style["size"])
@@ -447,6 +571,61 @@ def _piece(side, src, piece, items, secs, sls, style, numbering, qnum=None, mcq=
             bottom = max(bottom, o["y"] + o["_h"] + o.get("_reach", (0.0, 0.0))[1])
             objects.append(o)
     return {"w": R(w or 0.0), "h": R(bottom), "source": source, "objects": objects, "_drawn": drawn, "_space": R(space)}
+
+
+HEAD_GAP = 3.0       # pt: a scheme's header row ends this close above its first row's region, or anywhere above it
+HEAD_JOIN = 4.0      # pt: a header's drawings this close one under another are one header (old AH 2010 scheme's rule
+                     # 3.5 pt under its "Marks awarded for" column rule)
+
+
+def _head(sp, style):
+    """the header row printed over the question's first marking piece, as a frame of its own from its left rule:
+    its shading as rects, its rules as lines, its titles as texts. Its band: furniture's header drawings nearest
+    above the piece's first region, grown to the rules and shading overlapping them (a cell's shading reaches past
+    the header's text rows) -> the frame, or None (a scheme printing none: old AH Mathematics)"""
+    from converter.furniture import furniture
+    from converter.sections import _line_records, _build
+    first = sp["ms_pieces"][0]["regions"][0]
+    src, page, top = sp["ms"], first["page"], first["rect"][1]
+    pg, fu = pages(src)[page], furniture(src)[page]
+    marked = sorted((d["r"] for i, d in enumerate(pg["drawings"]) if fu["drawings"].get(i) == "header"
+                     and d["r"][1] < top + HEAD_GAP), key=lambda r: r[1])
+    if not marked:
+        return None
+    bands = []                                            # (the header rows' drawings, clustered top to bottom: a
+    for r in marked:                                      # rule set a little under its titles' column rules joins them)
+        if bands and r[1] <= bands[-1][3] + HEAD_JOIN:
+            b = bands[-1]
+            bands[-1] = [min(b[0], r[0]), b[1], max(b[2], r[2]), max(b[3], r[3])]
+        else:
+            bands.append(list(r))
+    band = max(bands, key=lambda b: b[3])
+    ruled = lambda d: d["k"] in ("h", "v") or (d["k"] == "shape" and d.get("fill") and d["fill"].lower() not in ("#ffffff", "#fff"))
+    grown = True
+    while grown:                                          # (the rules and shading it overlaps, within its width)
+        grown = False
+        for d in pg["drawings"]:
+            r = d["r"]
+            if ruled(d) and r[0] >= band[0] - 1 and r[2] <= band[2] + 1 and r[1] < band[3] - 0.5 and r[3] > band[1] + 0.5 \
+                    and r[3] <= top + HEAD_GAP and (r[1] < band[1] or r[3] > band[3]):
+                band = [band[0], min(band[1], r[1]), band[2], max(band[3], r[3])]
+                grown = True
+    within = lambda r: r[0] >= band[0] - 1 and r[2] <= band[2] + 1 and r[1] >= band[1] - 0.5 and r[3] <= band[3] + 0.5
+    ds = [(i, d) for i, d in enumerate(pg["drawings"]) if ruled(d) and within(d["r"])]
+    gs = [g for g in pg["glyphs"] if centre_in(g["bb"], band) and not g["c"].isspace()]
+    fx = min((d["r"][0] for _, d in ds if d["k"] == "v"), default=band[0])
+    fy = band[1]
+    objs = [{"t": "shape", "k": "rect", "x": R(d["r"][0]), "y": R(d["r"][1]), "w": R(d["r"][2] - d["r"][0]),
+             "h": R(d["r"][3] - d["r"][1]), "fill": d["fill"]} for _, d in ds if d["k"] == "shape"]
+    objs += _rule_shapes(ds, {i for i, d in ds if d["k"] in ("h", "v")})
+    for sec in _build(_line_records(src, page, band, gs, ds), ds, style, None):
+        o = _section_object(sec, style, src)                  # (its printed words kept: the re-setting measures them)
+        objs.append({k: v for k, v in o.items() if not k.startswith("_") or k in ("_h", "_words")})
+    for o in objs:                                        # (each with its printed box, as a piece's objects)
+        o["x"], o["y"] = R(o["x"] - fx), R(o["y"] - fy)
+        o["from"] = [o["x"], o["y"], R(o["x"] + o.get("w", 0.0)), R(o["y"] + o.pop("_h", o.get("h", 0.0)))]
+    return {"w": R(band[2] - fx), "h": R(band[3] - fy), "objects": objs,
+            "source": [{"doc": src, "page": page, "rect": [R(v) for v in band], "dy": 0.0, "at": [R(fx), R(fy)]}]}
 
 
 _entries = {}
@@ -493,6 +672,27 @@ def question(qid, resetting=True, sp=None, secs=None):
         if sp["type"] == "mcq" and side == "paper" and "stem" in out[key]:
             stem = out[key]["stem"]
             stem["objects"], out["_options"] = options.options(stem["objects"])
+        fills = [o["_fill"] for p in out[key].values() for o, _, _ in walk(p["objects"]) if o["t"] == "slot" and o["k"] == "label"]
+        if side == "ms" and fills:                        # (a scheme's labels as printed: bold in the old physics
+            most = lambda f: 2 * sum(1 for x in fills if f(x)) > len(fills)          # schemes, bare in the revised
+            look = {k: 1 for k, f in (("b", lambda x: x.get("b")), ("bare", lambda x: "(" not in x.get("s", ""))) if most(f)}
+            if look:                                      # ones' columns, "e" | "ii"; a paper's take the modern look)
+                out["ms_style"]["label"] = look
+        nums = [o["_fill"] for p in out[key].values() for o, _, _ in walk(p["objects"]) if o["t"] == "slot" and o["k"] == "num"]
+        if side == "ms" and nums:                         # (its number as printed: without a stop, AH 2017's "12";
+            look = {**({"bare": 1} if not any(f.get("s", "").endswith(".") for f in nums) else {}),   # regular, old
+                    **({"b": 0} if not any(f.get("b") for f in nums) else {})}                         # 2007's "28.")
+            if look:
+                out["ms_style"]["num"] = look
+    head = _head(sp, style_of(sp["ms"])) if sp["ms_pieces"] else None
+    first = next((out["ms"][p["key"]] for p in sp["ms_pieces"] if p["key"] in out["ms"]), None)
+    if head is not None and first is not None and abs(head["source"][0]["at"][0] - first["source"][0]["at"][0]) > 0.01:
+        dx = R(head["source"][0]["at"][0] - first["source"][0]["at"][0])   # (on the pieces' origin: their leftmost
+        for o in head["objects"]:                                          # rule, which the header may not print)
+            o["x"] = R(o["x"] + dx)
+            o["from"] = [R(o["from"][0] + dx), o["from"][1], R(o["from"][2] + dx), o["from"][3]]
+        head["source"][0]["at"][0] = first["source"][0]["at"][0]
+        head["w"] = R(head["w"] + dx)
     n = 0
     def number(objs):
         nonlocal n
@@ -506,15 +706,18 @@ def question(qid, resetting=True, sp=None, secs=None):
     for key in ("pieces", "ms"):
         for piece in out[key].values():
             number(piece["objects"])
-    scheme.rows(out)                                      # marking pieces -> rows (the renderer draws the table)
+    if head is not None:
+        number(head["objects"])
+    scheme.schemes(out, head, {p["label"]: p["marks"] for p in entry.get("parts", []) if p.get("marks")})
     return re_set(out) if resetting else out
 
 
 def re_set(q):
-    """the question re-set (reset.py), in place: the documents not in Trebuchet 2010; then each question piece's frame
-    widened to hold what is printed left of its number edge (`x0`)"""
+    """the question re-set (reset.py), in place: the documents not in Trebuchet 2010; then each frame widened to hold
+    what is printed left of its origin (`x0`): a question piece's number edge, a scheme's leftmost rule (old AH 2010
+    scheme Q8's working, left of its "Marks awarded for" column)"""
     q["_reset"] = {side: reset.reset(q, side) for side in ("paper", "ms")}
-    for piece in q["pieces"].values():
+    for piece in [*q["pieces"].values(), *q["ms"].values(), *([q["ms_head"]] if q.get("ms_head") else [])]:
         x0 = min((o["x"] for o in piece["objects"]), default=0.0)
         if x0 < -X0_MIN:
             piece["x0"] = float(math.floor(x0))           # (whole points: the frame's origin stays on the pixel grid)
@@ -525,11 +728,8 @@ X0_MIN = 0.1         # pt: a piece's frame reaches left of its number edge (x0) 
 
 
 def objects(piece):
-    """every object of a piece with its offset from its frame: a marking row's body, or a piece's objects"""
-    if "row" in piece:
-        yield from walk(piece["row"]["body"]["objects"])
-    else:
-        yield from walk(piece["objects"])
+    """every object of a piece (a question's or its scheme's) with its offset from its frame"""
+    yield from walk(piece["objects"])
 
 
 def walk(objects, ox=0.0, oy=0.0):

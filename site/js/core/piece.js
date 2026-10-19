@@ -147,6 +147,29 @@ function renderTable(obj, style, opts) {
   return el;
 }
 
+// a shape (docs/data_format.md): a line from (x, y) to (x + w, y + h), `stroke` thick (pt), its `color`, dashed where
+// `dash`; a rect filled with `fill` (a header's shading), under the text
+function renderShape(obj) {
+  if (obj.k === "rect") {
+    const el = document.createElement("div");
+    el.className = "shape";
+    Object.assign(el.style, { position: "absolute", left: `${obj.x}px`, top: `${obj.y}px`, width: `${obj.w}px`,
+                              height: `${obj.h}px`, background: obj.fill || "transparent" });
+    return el;
+  }
+  if (obj.k !== "line") return null;
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("class", "rules");
+  Object.assign(svg.style, { position: "absolute", left: "0", top: "0", width: "1px", height: "1px", overflow: "visible" });
+  const line = document.createElementNS(svg.namespaceURI, "path");
+  line.setAttribute("d", `M${obj.x} ${obj.y}L${obj.x + (obj.w || 0)} ${obj.y + (obj.h || 0)}`);
+  for (const [k, v] of Object.entries({ fill: "none", stroke: obj.color || "#000", "stroke-width": obj.stroke || 0.5,
+                                         "stroke-linecap": "square", ...(obj.dash ? { "stroke-dasharray": "3 2" } : {}) }))
+    line.setAttribute(k, v);
+  svg.appendChild(line);
+  return svg;
+}
+
 // a group (a figure, an option): its children placed in it
 function renderGroup(obj, style, opts) {
   const el = document.createElement("div");
@@ -170,7 +193,7 @@ function renderImg(obj, opts) {
 function renderObject(obj, style, opts) {
   const el = obj.t === "text" ? renderText(obj, style) : obj.t === "img" ? renderImg(obj, opts)
     : obj.t === "group" ? renderGroup(obj, style, opts) : obj.t === "table" ? renderTable(obj, style, opts)
-    : obj.t === "slot" && opts.fill ? renderSlot(obj, style) : null;
+    : obj.t === "shape" ? renderShape(obj) : obj.t === "slot" && opts.fill ? renderSlot(obj, style) : null;
   if (!el) return document.createComment(obj.t);
   if (obj.id) el.dataset.id = obj.id;                   // (what the review page outlines and the editor picks)
   return el;

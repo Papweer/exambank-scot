@@ -64,7 +64,7 @@ function bkImages(q) {                                      // every picture and
   const out = [];
   const walk = list => { for (const o of list || []) { if (o.t === "img") out.push(o); walk(o.children); for (const c of o.cells || []) walk(c.children); } };
   for (const p of Object.values(q.pieces || {})) walk(p.objects);
-  for (const p of Object.values(q.ms || {})) walk(p.row?.body?.objects);
+  for (const p of Object.values(q.ms || {})) walk(p.objects);
   return out;
 }
 function bkShort(q) { for (const o of bkImages(q)) if (o.src.startsWith("data:")) o.src = bkUrlOf(o.src); return q; }

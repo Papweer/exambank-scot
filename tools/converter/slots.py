@@ -1,10 +1,13 @@
 """The slots of a question: where the builder puts its number, its part labels and its marks (the printed ones are
 recognised and left out of the pieces' text).
 
-  slots(spec) -> [{kind: num | label | marks, part, page, box, glyphs: [n], text, doc}]
+  slots(spec) -> [{kind: num | label | marks, part, page, box, glyphs: [n], text, doc, steps?: the marks printed by
+                  steps or paragraphs ("2,2": [2, 2])}]
 """
 import os, re
+from collections import Counter
 from common import COURSE_DIR, load_json, paper_key
+from vocabulary import LETTER, ROMAN, CAPITAL
 from converter import lines
 from converter.page import pages, by_height, band
 from converter.profile import profile, ALONE
@@ -14,6 +17,9 @@ SCRIPT_MAX = 0.8       # of the body's size: a digit smaller than this is a scri
                        # line at the marks column's edge: N5 2014 Q3's "A₂?", old 2008 Q12's)
 CLOSE = {(paper, qkey): v["marks"] for paper, qs in load_json(os.path.join(COURSE_DIR, "parts_overrides.json"), {}).items()
          for qkey, v in qs.items() if "marks" in v}   # marks set too close to their line's text: [[page, y]]
+MARK = re.compile(r"^\d{1,2}(?:,\d{1,2})*$")      # a part's mark, or its steps' ("2,2": old AH Mathematics 2008 Q15 (a))
+TOTAL = re.compile(r"^\(?\d{1,2}(?:,\d{1,2})*\)?$")   # a question's without parts: its total ("(3)", the old papers),
+                                                   # or a paragraph's mark (old AH Mathematics 2009 Q12's "1,1", "2")
 
 
 def _glyphs_in(src, page, box, pad=0.5):
@@ -35,6 +41,22 @@ def _label_glyphs(src, lab):
         if "".join(g["c"] for g in run) == want and run[0]["bb"][0] < b[2] and run[-1]["bb"][2] > b[0]:
             return run
     return gs
+
+
+TOKEN = re.compile(rf"\((?:{LETTER}|{ROMAN}|{CAPITAL})\)")   # one part's label in a label printed for several
+
+
+def _label_parts(lab, gs, key):
+    """a printed label as its parts' labels, each on its own glyphs: "(b)(i)" over row b.i is (b)'s and (b)(i)'s (old
+    2013 scheme Q30: both slots on the whole word drew "(b)" over "(i)"; its "(b)(ii)" showed "(ii)" alone); a label
+    of one part as it is -> [(part, glyphs)]"""
+    if not gs:
+        return []
+    text, keys = "".join(g["c"] for g in gs), key.split(".")
+    tokens = [m.span() for m in TOKEN.finditer(text)]
+    if len(tokens) < 2 or len(tokens) != len(keys) or "".join(text[a:b] for a, b in tokens) != text.replace(" ", ""):
+        return [(lab["part"], gs)]
+    return [(".".join(keys[:k + 1]), gs[a:b]) for k, (a, b) in enumerate(tokens)]
 
 
 def _piece_of(pieces, pno, box):
@@ -71,12 +93,14 @@ def _slots_of(spec):
     for side, src, pieces in (("paper", paper, spec["pieces"]), ("ms", ms, spec["ms_pieces"])):
         if not pieces:
             continue
+        seen = set()
         for p in pieces:
             for lab in p["labels"]:
-                gs = _label_glyphs(src, lab)
-                if gs:
-                    out.append({"kind": "label", "part": lab["part"], "page": lab["page"], "box": lines.box(gs),
-                                "glyphs": [g["n"] for g in gs], "text": lines.text(gs), "doc": src})
+                for part, gs in _label_parts(lab, _label_glyphs(src, lab), p["key"]):
+                    if (lab["page"], gs[0]["n"]) not in seen:
+                        seen.add((lab["page"], gs[0]["n"]))
+                        out.append({"kind": "label", "part": part, "page": lab["page"], "box": lines.box(gs),
+                                    "glyphs": [g["n"] for g in gs], "text": lines.text(gs), "doc": src})
     prof = profile(paper)                                   # marks: digits at the marks column, inside the question
     partless = not spec["parts"]                            # (its total, "(3)", is its mark: the old papers)
     close = CLOSE.get((paper_key(paper), f"{spec['part']}_{spec['q']}"), [])
@@ -94,7 +118,7 @@ def _slots_of(spec):
                 continue
             w = ws[-1]
             b = lines.box(w)
-            mark = re.match(r"^\(?\d{1,2}\)?$" if partless else r"^\d{1,2}$", lines.text(w))
+            mark = (TOTAL if partless else MARK).match(lines.text(w))
             if mark and w[0]["sz"] >= SCRIPT_MAX * body and any(abs(b[2] - e) <= w[0]["sz"] for e in edges) and \
                     (len(ws) == 1 or b[0] - lines.box(ws[-2])[2] >= ALONE * w[0]["sz"]
                      or any(pno == pg and abs(b[1] - y) <= 3 for pg, y in close)):
@@ -112,4 +136,8 @@ def _slots_of(spec):
             if below and min(below)[1] not in own:
                 s["part"] = min(below)[1]
                 own.add(s["part"])
+    marked = Counter(s["part"] for s in out if s["kind"] == "marks")   # a mark printed by steps ("2,2"), or one of a
+    for s in out:                                           # part's (a question's without parts) marking its paragraphs
+        if s["kind"] == "marks" and ("," in s["text"] or marked[s["part"]] > 1):   # (old AH Mathematics 2007 Q6's
+            s["steps"] = [int(n) for n in s["text"].strip("()").split(",")]       # "2", "2", "1"): its numbers kept
     return out

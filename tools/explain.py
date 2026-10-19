@@ -95,11 +95,14 @@ def rows(sp, args):
     for key, piece in (q.get("ms") or {}).items():
         if args.piece not in (None, key):
             continue
-        r = piece["row"]
-        cols = ", ".join(f"{c['role']} {c['w']:.0f}" + (f" {c['title']!r}" if c.get("title") else "") for c in r["cols"])
-        print(f"ms {key}: {cols}; marks {r['marks']}; body {r['body']['w']:.1f} x {r['body']['h']:.1f}, "
-              f"{len(r['body']['objects'])} objects; rules {r['body']['rules']}"
-              + (f"; question-column rule {r['body']['lrules']}" if r["body"].get("lrules") else ""))
+        tables = [o for o in piece["objects"] if o["t"] == "table"]
+        shapes = [o for o in piece["objects"] if o["t"] == "shape"]
+        print(f"ms {key}: marks {piece.get('marks')}; frame {piece['w']:.1f} x {piece['h']:.1f}, {len(piece['objects'])} objects; "
+              + "; ".join(f"table at {t['x']:.1f},{t['y']:.1f} cols {[round(c) for c in t['cols']]} rows {[round(r) for r in t['rows']]}"
+                          for t in tables) + (f"; {len(shapes)} lines" if shapes else ""))
+    head = q.get("ms_head")
+    if head and args.piece is None:
+        print(f"ms head: frame {head['w']:.1f} x {head['h']:.1f}, {len(head['objects'])} objects")
 
 
 def main():

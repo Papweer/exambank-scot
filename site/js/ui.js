@@ -128,9 +128,12 @@ function textRuns(text, middleDot = false) {
 // ---------- questions drawn by the rendering core ----------
 // The paper's own marks go into the slots: the number, part labels, marks and option letters. A number other than the
 // printed one keeps the printed one's right edge, as the papers set them (a wider one reaching further left, never into
-// the text after it).
-function fillSlots(q, piece, num, { marks = true, labels = null, own = null } = {}) {   // labels: the parts relabelled (the builder); own: a scheme row's max mark
+// the text after it). A mark is its part's (a question without parts: the question's), shown by the steps its slots
+// print ("2,2") while they add up to it.
+function fillSlots(q, piece, num, { marks = true, labels = null } = {}) {   // labels: the parts relabelled (the builder)
   const partMarks = Object.fromEntries((q.parts || []).map(p => [p.label, p.marks]));
+  const own = part => part != null ? partMarks[part] : q.parts?.length ? null : q.marks;
+  let steps = null;
   const st = q.style || {};
   const walk = (objs, key) => objs.map(o => {
     const k = o.t === "group" && o.key ? o.key : key;
@@ -142,7 +145,10 @@ function fillSlots(q, piece, num, { marks = true, labels = null, own = null } = 
         if (num !== "" && was != null && String(was) !== String(num)) x += CORE.layout.width([{ ...run, s: `${was}.` }], st) - CORE.layout.width([run], st);
       }
       else if (o.k === "label") run = { s: `(${String(labels?.[o.part] ?? o.part).split(".").pop()})`, ...(st.label?.b ? { b: 1 } : {}) };
-      else if (o.k === "marks" && marks && (own ?? partMarks[o.part]) != null) run = { s: String(own ?? partMarks[o.part]), b: 1 };
+      else if (o.k === "marks" && marks && own(o.part) != null) {
+        if (o.steps) steps ??= printedSteps(q);
+        run = { s: o.steps && steps[o.part ?? ""] === own(o.part) ? o.steps.join(",") : String(own(o.part)), b: 1 };
+      }
       else if (o.k === "key") run = { s: o.key || k || "", ...(st.key?.b ? { b: 1 } : {}) };
       return run ? { ...o, x, _fill: run } : o;
     }
@@ -152,6 +158,20 @@ function fillSlots(q, piece, num, { marks = true, labels = null, own = null } = 
     return out;
   });
   return { ...piece, objects: walk(piece.objects, null) };
+}
+// each part's marks as its slots print them by steps or paragraphs ("2,2"; old AH Mathematics 2009 Q12's "1,1", "2",
+// "1,1" beside its three paragraphs), summed: NaN where one of its slots prints a plain mark
+function printedSteps(q) {
+  const out = {};
+  const walk = objs => {
+    for (const o of objs || []) {
+      if (o.t === "slot" && o.k === "marks") out[o.part ?? ""] = (out[o.part ?? ""] ?? 0) + (o.steps ? o.steps.reduce((a, n) => a + n, 0) : NaN);
+      walk(o.children);
+      for (const c of o.cells || []) walk(c.children);
+    }
+  };
+  for (const p of Object.values(q.pieces || {})) walk(p.objects);
+  return out;
 }
 function orderedPieces(q) {
   const order = ["stem", ...(q.parts || []).map(p => p.label)];
@@ -266,16 +286,9 @@ function answeredInto(desk, q, answer, opts = {}) {
   desk.appendChild(sheet(d, opts));
   if (!d.answered) desk.appendChild(answerKey({ answer }));
 }
-// a question with its scheme's slots filled: each row's max mark, as its scheme gives it (made once a question)
-const schemesFilled = new WeakMap();
-function withScheme(q) {
-  if (!schemesFilled.has(q)) schemesFilled.set(q, { ...q, ms: Object.fromEntries(Object.entries(q.ms || {}).map(([k, p]) =>
-    [k, p.row ? { ...p, row: { ...p.row, body: fillSlots(q, p.row.body, "", { own: p.row.marks }) } } : p])) });
-  return schemesFilled.get(q);
-}
 function drawScheme(q, keep = null) {                       // (keep: the parts whose rows are drawn, as drawQuestion's)
   addMaths(q.maths);
-  const el = renderScheme(withScheme(q), { fill: true, ...(keep ? { keep: k => k === "q" || keep.includes(k) } : {}) });
+  const el = renderScheme(q, { fill: true, ...(keep ? { keep: k => k === "q" || keep.includes(k) } : {}) });
   return el ? { el, w: parseFloat(el.style.width), note: isAdapted(q) ? "ms" : null } : null;
 }
 // Drawn content (in pt, 1 px = 1 pt) shown at z px per pt: scaled by a transform, its margins giving it the scaled size

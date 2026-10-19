@@ -26,10 +26,11 @@ These were decided with the user and every part of the project keeps them.
   Trebuchet 2010 of the papers since 2016), merged from the papers' subsets by `tools/sqa_font.py`, with the
   papers' Symbol glyphs and the kerning they print with. Papers in other fonts are re-set in it (`docs/converter.md`,
   "Re-setting").
-- **Marking schemes are rows; the table is drawn.** A marking piece is a row: everything right of the question
-  column, as printed (crossing columns where the paper does), with its columns' widths and roles and its max mark.
-  The site draws a question's rows as one SQA table under the modern header. The printed layout is kept: the old
-  schemes keep their own columns under the modern titles.
+- **Marking schemes are drawn as printed.** A marking piece is a frame like a question's: everything its part's
+  region prints, the label columns included, at its printed place (the scheme's tables with their rules, the rules
+  no table draws, texts, figures), its labels and max mark as slots; the header printed over the question's first
+  piece is a frame of its own. Every subject's columns, titles and lines are data, the old schemes' too (their
+  outer-margin question totals left out: docs/schemes.md).
 - **Groups.** A figure is a group of its drawing and the text on it; a multiple-choice option is a group of its
   letter slot and what it holds; a table's cells place their children. Moving a group moves its children; resizing
   it scales everything in it.
@@ -63,8 +64,8 @@ These were decided with the user and every part of the project keeps them.
   "style": {"size": 11, "lf": 1.2, "ps": 5.65, "sup": {"size": 0.6664, "up": 0.4}, "sub": {"size": 0.6664, "down": 0.25}},
   "ms_style": {"…": "the scheme's"},
   "pieces": {"stem": {"…": "Piece"}, "a.i": {"…": "Piece"}, "a.ii": {"…": "Piece"}},
-  "ms": {"a.i": {"row": {"body": {"…": "Frame"}, "cols": [{"role": "response", "w": 184.3}, {"role": "marks", "w": 35.5},
-                                                     {"role": "guidance", "w": 192.8}], "marks": "3"}}},
+  "ms": {"a.i": {"w": 510.8, "h": 96.0, "marks": "3", "objects": [{"…": "a table, texts, slots, shapes"}]}},
+  "ms_head": {"w": 510.8, "h": 38.5, "objects": [{"…": "the header row as printed"}]},
   "maths": {"<size>|<LaTeX>": {"w": 0, "h": 0, "d": 0, "svg": "…"}}
 }
 ```
@@ -79,15 +80,16 @@ These were decided with the user and every part of the project keeps them.
   Mathematics: the part's space in that booklet, the SQA's where published, else from its marks); `depends_on` the earlier parts it uses and `given` what a
   paper prints for them when they are left out (runs, so powers and maths show as printed).
 - `style`: the measured typography of the question's document (body size, leading `lf`: a line's pitch is `lf` × the
-  largest size on it; paragraph spacing `ps`; scripts' size and offset); `ms_style` its scheme's. A copy keeps both,
-  so it renders exactly as the bank's.
+  largest size on it; paragraph spacing `ps`; scripts' size and offset); `ms_style` its scheme's (with `label: {"b":
+  1, "bare": 1}` where its part labels print bold, as the old physics schemes', or without brackets, as the revised
+  schemes' "e" | "ii"; `num: {"bare": 1, "b": 0}` where its number prints without a stop, or regular). A copy keeps both, so it renders exactly as the
+  bank's.
 - `pieces`: `stem` (the text before the first part, or the whole of a multiple-choice question) and one per part
-  that prints text, in part order. `ms`: one marking row per marked part (`q` for a whole question), its columns'
-  roles `response`, `marks` and `guidance` (Expected response, Max mark, Additional guidance), and a column's
-  `title` where the course shows its schemes' printed titles (course.json `scheme_titles`: AH Mathematics' "Generic
-  scheme", "Illustrative scheme", "Max mark"); a body's `lrules` ([y0, y1] each) are the stretches of the rule between
-  the question column and the body where the paper breaks it (a full-width note), drawn in full when absent; multiple
-  choice has none, its `answer` is the scheme.
+  that prints text, in part order. `ms`: one marking piece per marked part (`q` for a whole question), a frame from
+  the scheme's left rule as printed, with `marks`, its max mark (its marks slot's, or else its part's from the paper:
+  a scheme marking each line of working shows those marks as printed text); `ms_head`, the header row printed over
+  the first piece (its titles, shading and rules), absent where the scheme prints none; multiple choice has none,
+  its `answer` is the scheme.
 - `maths`: every formula typeset, keyed by size, its own settings and LaTeX (`<size>|<LaTeX>`, with what it has of
   its own between: `/<script share>`, `r<rel>`, `b<bin>`, `n<num>`, `a<arrow>`, each to two places:
   `12.04/0.61r0.09|…`), so the site draws them without MathJax.
@@ -110,8 +112,8 @@ These were decided with the user and every part of the project keeps them.
 ```
 
 - Coordinates in PDF points, origin top-left, y down; every object is placed in its parent's frame (the piece, a
-  group or a table cell). x = 0 is the question-number edge; `x0` (0 or less) is the frame's left edge where
-  something is printed left of it.
+  group or a table cell). x = 0 is the question-number edge (a scheme frame's: its leftmost rule, the same in all
+  of a question's scheme frames); `x0` (0 or less) is the frame's left edge where something is printed left of it.
 - `w` is the width of the column it was set in, `h` the piece's least height (it is as tall as its lowest object if
   that is lower).
 - `source`: the page regions the piece came from (`rect`) and where its frame's origin sits on the page (`at`); a
@@ -134,16 +136,17 @@ Every object has `id`, `t`, `x`, `y` (top-left) and optionally `rot` (degrees cl
   forced one), `{"tab": 1}`. Lines end only at `lb`, `br` or the paragraph's end.
 - **`img`**: `src`, `w`, `h`: a drawing from the paper (an SVG with its text left out; a PNG for a very dense one)
   or a picture. `src` is a path in the course's data, or a data URL in your own questions.
-- **`shape`**: `k` (`line`, `arrow`, `rect`, `ellipse`), `w`, `h`, optional `stroke`, `fill`, `dash`. Drawn, not
-  converted (the editor cannot add one yet).
+- **`shape`**: `k` (`line`: from `x`, `y` to `x` + `w`, `y` + `h`; `rect`), `w`, `h`, optional `stroke` (a line's
+  width, pt), `color` (a line's, where not black), `fill` (a rect's) and `dash`. The scheme's rules no table draws
+  and its header's shading; the editor cannot add one yet.
 - **`group`**: `w`, `h`, `children`, optional `role` (`figure`, `option`) and `key` (an option's letter).
-- **`table`**: `cols` and `rows` (sizes), `cells` (`{"r", "c", "rs", "cs", "children"}`), `rules` (the lines drawn:
-  `{"h": [[edge, c0, c1]], "v": [[edge, r0, r1]]}`; absent: a full grid), optional `stroke` and `rowkeys` (the
-  option each row is, for a "which row" multiple-choice table). A marking row's body is a frame of objects with its
-  inner column rules as printed.
-- **`slot`**: where a paper puts its chrome: `k` is `num` (the question number), `label` (`part`), `marks` (`part`;
-  only `y` counts) or `key` (the letter of the enclosing option or table row). The editor shows a slot as a chip
-  that moves but is never edited.
+- **`table`**: `cols` and `rows` (sizes), `cells` (`{"r", "c", "rs", "cs", "children"}`: any objects, a table
+  printed inside a cell too), `rules` (the lines drawn: `{"h": [[edge, c0, c1]], "v": [[edge, r0, r1]]}`; absent: a
+  full grid), optional `stroke` and `rowkeys` (the option each row is, for a "which row" multiple-choice table).
+- **`slot`**: where a paper puts its chrome: `k` is `num` (the question number), `label` (`part`), `marks` (`part`,
+  none in a question without parts: the question's mark; only `y` counts; optional `steps`, the marks it prints by
+  steps or paragraphs, "2,2" as `[2, 2]`, shown so while its part's slots add up to the part's marks) or `key` (the
+  letter of the enclosing option or table row). The editor shows a slot as a chip that moves but is never edited.
 
 ## How it is drawn
 

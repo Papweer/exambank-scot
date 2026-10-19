@@ -66,7 +66,7 @@ function edEnsureMaths(q) {
     each(edKids(o), style);
   } };
   for (const p of Object.values(q.pieces)) each(p.objects, q.style);
-  for (const p of Object.values(q.ms || {})) each(p.row?.body?.objects, q.ms_style);
+  for (const p of Object.values(q.ms || {})) each(p.objects, q.ms_style);
 }
 const edSnap = (q = ED.q) => bkSnapOf(q);                  // (what undo, saving and drafts keep: bank.js)
 function edOpen(id) {                                       // a question to edit: the bank's (a copy made when it is saved), or yours
@@ -107,10 +107,10 @@ function edRedo() { if (!ED.redo.length) return; ED.undo.push(edSnap()); ED.last
 const edSplit = fk => { const i = fk.indexOf(":"); return [fk.slice(0, i), fk.slice(i + 1)]; };
 function edObjects(fk, q = edShown()) {
   const [kind, key] = edSplit(fk);
-  return kind === "q" ? q.pieces[key]?.objects || [] : q.ms?.[key]?.row?.body?.objects || [];
+  return kind === "q" ? q.pieces[key]?.objects || [] : q.ms?.[key]?.objects || [];
 }
 const edStyle = (fk, q = edShown()) => edSplit(fk)[0] === "ms" ? q.ms_style : q.style;
-const edHolder = (fk, q = ED.q) => { const [kind, key] = edSplit(fk); return kind === "q" ? q.pieces[key] : q.ms[key].row.body; };   // (its w and h)
+const edHolder = (fk, q = ED.q) => { const [kind, key] = edSplit(fk); return kind === "q" ? q.pieces[key] : q.ms[key]; };   // (its w and h)
 const edKids = o => o.children || (o.cells ? o.cells.flatMap(c => c.children || []) : null);
 function edFind(list, id) {
   for (const o of list) { if (o.id === id) return o; const k = edKids(o), f = k && edFind(k, id); if (f) return f; }
@@ -162,7 +162,7 @@ function edMaxId(q = ED.q) {
   let n = 0;
   const walk = list => { for (const o of list || []) { const m = /^o(\d+)$/.exec(o.id || ""); if (m) n = Math.max(n, +m[1]); walk(edKids(o)); } };
   for (const p of Object.values(q.pieces)) walk(p.objects);
-  for (const p of Object.values(q.ms || {})) walk(p.row?.body?.objects);
+  for (const p of Object.values(q.ms || {})) walk(p.objects);
   return n;
 }
 function edReId(o, next) {                                  // fresh ids for a pasted copy (and its children)
@@ -203,10 +203,11 @@ function edPieceSheet(q, key, left, wPt, s) {
   return edSheet(p, wPt, Math.ceil(p.frameHeight) + 2 * ED_PAD, s, [{ fk: `q:${key}`, el: p.frame }], () => edPieceSheet(q, key, left, wPt, s));
 }
 function edSchemeSheet(q, keys, s, first) {
-  const el = renderScheme(withScheme({ ...q }), { fill: true, keep: k => keys.includes(k), header: first, num: first ? `${q.source?.q ?? 1}.` : "" });
+  const el = renderScheme(q, { fill: true, keep: k => keys.includes(k), header: first, num: first ? `${q.source?.q ?? 1}.` : "" });
   if (!el) return null;
   const w = parseFloat(el.style.width), h = parseFloat(el.style.height);
-  const frames = $$(".piece[data-piece]", el).map(b => ({ fk: `ms:${b.dataset.piece}`, el: b.frame || b }));
+  const frames = $$(".piece[data-piece]", el).filter(b => b.dataset.piece !== "head")   // (the header row is the scheme's,
+    .map(b => ({ fk: `ms:${b.dataset.piece}`, el: b.frame || b }));                    // not a part's: not edited)
   return edSheet(el, w + 2 * ED_PAD, h + 2 * ED_PAD, s, frames, () => edSchemeSheet(q, keys, s, first), "ed-ms");
 }
 function edAnswerCard(q) {                                  // a multiple-choice question's marking: its answer
@@ -240,7 +241,8 @@ function edCanvas(box) {
   const left = Math.min(0, ...pieces.map(([, p]) => p.x0 || 0));
   const qW = Math.max(...pieces.map(([, p]) => p.w)) - left + 8 + 2 * ED_PAD;
   const msKeys = edMsKeys(q);
-  const msW = msKeys.length ? 3 * CORE.scheme.LABEL_W + q.ms[msKeys[0]].row.cols.reduce((s, c) => s + c.w, 0) + 2 * ED_PAD : 0;
+  const msFrames = [...(q.ms_head ? [q.ms_head] : []), ...msKeys.map(k => q.ms[k])];
+  const msW = msKeys.length ? Math.max(...msFrames.map(f => f.w)) - Math.min(0, ...msFrames.map(f => f.x0 || 0)) + 2 * ED_PAD : 0;
   const s = ED.zoom ? ED.zoom * PRINT : Math.min(1.25 * PRINT, avail / Math.max(qW, msW));
   ED.scale = s;
   const stack = document.createElement("div");
@@ -962,12 +964,12 @@ function edArm(kind) {                                      // the next click or
   document.body.classList.toggle("ed-arming", !!kind);
   edRefreshChrome();
 }
-// The rows of what a piece holds at its top level, top to bottom, in its pt (in a marking row, one column's: [l, r)):
-// {top (the highest y), vtop and bottom (as drawn), items (boxes)}
-function edRows(sf, fk, col) {
+// The rows of what a piece holds at its top level (or what pick takes: a table cell's), top to bottom, in its pt (in a
+// column [l, r) only): {top (the highest y), vtop and bottom (as drawn), items (boxes)}
+function edRows(sf, fk, col, pick = b => b.parent == null) {
   const fr = sf.frames.find(f => f.fk === fk), base = sf.el.getBoundingClientRect(), o0 = fr.el.getBoundingClientRect(), s = sf.s;
   const fx = o0.left - base.left, fy = o0.top - base.top, rows = [];
-  const items = edBoxes(sf).filter(b => b.fk === fk && b.parent == null).map(b => ({ b, mid: (b.x - fx + b.w / 2) / s, vtop: (b.y - fy) / s, bottom: (b.y + b.h - fy) / s }))
+  const items = edBoxes(sf).filter(b => b.fk === fk && pick(b)).map(b => ({ b, mid: (b.x - fx + b.w / 2) / s, vtop: (b.y - fy) / s, bottom: (b.y + b.h - fy) / s }))
     .filter(r => r.mid >= col[0] && r.mid < col[1]).sort((a, b) => a.vtop - b.vtop);
   for (const r of items) {
     const row = rows[rows.length - 1];
@@ -987,9 +989,16 @@ function edAddAt(sf, cx, cy) {
   }
   if (!best) return null;
   const { fr, b } = best, fk = fr.fk, [kind, key] = edSplit(fk), s = sf.s, px = (cx - b.left) / s, py = (cy - b.top) / s;
-  let col = [0, edHolder(fk).w];                            // (a marking row: the column clicked)
-  if (kind === "ms") { const e = tbOffsets(ED.q.ms[key].row.cols.map(c => c.w)), c = Math.min(Math.max(0, e.findLastIndex(v => v <= px)), e.length - 2); col = [e[c], e[c + 1]]; }
-  const all = edRows(sf, fk, [-Infinity, Infinity]), rows = kind === "q" ? all : edRows(sf, fk, col);
+  const all = edRows(sf, fk, [-Infinity, Infinity]);
+  if (kind === "ms") for (const t of ED.q.ms[key].objects.filter(o => o.t === "table")) {   // (a marking piece: into
+    const ex = tbOffsets(t.cols).map(v => v + t.x), ey = tbOffsets(t.rows).map(v => v + t.y);   // the cell clicked)
+    if (px < ex[0] || px > ex[ex.length - 1] || py < ey[0] || py > ey[ey.length - 1]) continue;
+    const at = (e, v) => Math.min(Math.max(0, e.findLastIndex(x => x <= v)), e.length - 2);
+    const k = tbCover(t)[at(ey, py)][at(ex, px)], cell = t.cells[k];
+    if (!cell) break;
+    return edAddInCell(sf, fk, t, cell, [ex[cell.c], ey[cell.r], ex[cell.c + (cell.cs || 1)], ey[cell.r + (cell.rs || 1)]], py, all);
+  }
+  const col = [0, edHolder(fk).w], rows = all;
   let k = rows.findIndex(r => py < (r.vtop + r.bottom) / 2);
   if (k < 0) k = rows.length;
   const prev = rows[k - 1], next = rows[k], between = prev && next ? next.top - prev.bottom : null;   // (lines a text each: a little under 0)
@@ -1000,6 +1009,22 @@ function edAddAt(sf, cx, cy) {
   return { fk, x, y: Math.round(y * 10) / 10, room: Math.max(30, col[1] - x - 4), line,
            move: rows.slice(k).flatMap(r => r.items).filter(i => !pinned(i.o)).map(i => i.id), below: between ?? ED_GAP, next: next?.top ?? 0,
            last: rows.length ? rows[rows.length - 1].bottom : 0, bottom: all.length ? Math.max(...all.map(r => r.bottom)) : 0 };
+}
+// Where a press in a marking table's cell (box: its frame pt) puts a new thing: as edAddAt's, in the frame's pt, with
+// `cell` (the table, the cell and its box): at the cell's text edge, under what the cell holds above the press
+function edAddInCell(sf, fk, t, cell, box, py, all) {
+  const ids = new Set((cell.children || []).map(o => o.id));
+  const rows = edRows(sf, fk, [-Infinity, Infinity], b => ids.has(b.id));
+  let k = rows.findIndex(r => py < (r.vtop + r.bottom) / 2);
+  if (k < 0) k = rows.length;
+  const prev = rows[k - 1], next = rows[k], between = prev && next ? next.vtop - prev.bottom : null;
+  const texts = (cell.children || []).filter(o => o.t === "text"), x = box[0] + (texts.length ? Math.min(...texts.map(o => o.x)) : 4);
+  const y = prev ? prev.bottom + Math.min(ED_GAP, between ?? ED_GAP) : next ? next.vtop : box[1] + 4;
+  const line = prev && next ? (prev.bottom + next.vtop) / 2 : next ? next.vtop - 3 : prev ? prev.bottom + 4 : y;
+  return { fk, x, y: Math.round(y * 10) / 10, room: Math.max(30, box[2] - x - 4), line,
+           move: rows.slice(k).flatMap(r => r.items).map(i => i.id), below: between ?? ED_GAP, next: next?.vtop ?? 0,
+           last: rows.length ? rows[rows.length - 1].bottom : 0, bottom: all.length ? Math.max(...all.map(r => r.bottom)) : 0,
+           cell: { id: t.id, r: cell.r, c: cell.c, box } };
 }
 function edAddGhost(sf, at) {                               // where it would go, as the mouse moves: a line at the place
   const key = at && `${at.fk}|${at.x}|${at.line}`;
@@ -1023,7 +1048,20 @@ function edPlace(obj, h, at, type = false) {                 // a new object whe
   const { fk } = at, [kind, key] = edSplit(fk), id = `o${edMaxId() + 1}`;   //  (type: a new text, typed in at once, its words picked)
   const o = { id, ...obj, x: at.x, y: at.y };
   const shift = at.move.length ? Math.max(0, Math.round((at.y + h + at.below - at.next) * 10) / 10) : 0;
-  edChange(q => {
+  if (at.cell) edChange(q => {                              // (in a marking table's cell: its row grows to hold it, what
+    const { id: tid, r, c, box } = at.cell;                 // is under the table moving down with it)
+    const t = edFind(edObjects(fk, q), tid), cc = t.cells.find(x => x.r === r && x.c === c);
+    const list = cc.children ||= [], first = list.findIndex(m => at.move.includes(m.id));
+    if (shift) for (const m of list) if (at.move.includes(m.id)) m.y = Math.round((m.y + shift) * 100) / 100;
+    list.splice(first < 0 ? list.length : first, 0, { ...o, x: Math.round((at.x - box[0]) * 100) / 100, y: Math.round((at.y - box[1]) * 100) / 100 });
+    const grow = Math.max(0, Math.round((Math.max(at.last + shift, at.y + h) + 4 - box[3]) * 100) / 100);
+    if (!grow) return;
+    const bottom = t.y + t.rows.reduce((a, b) => a + b, 0);
+    t.rows[r + (cc.rs || 1) - 1] += grow;
+    for (const m of edObjects(fk, q)) if (m !== t && m.y >= bottom - 0.5) m.y = Math.round((m.y + grow) * 100) / 100;
+    q.ms[key].h = Math.round((q.ms[key].h + grow) * 100) / 100;
+  });
+  else edChange(q => {
     const list = edObjects(fk, q), first = list.findIndex(m => at.move.includes(m.id));
     if (shift) for (const m of list) if (at.move.includes(m.id)) m.y = Math.round((m.y + shift) * 100) / 100;
     list.splice(first < 0 ? list.length : first, 0, o);     // (in the order read: before what comes after it)

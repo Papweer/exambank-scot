@@ -155,10 +155,6 @@ def question(e, dev):
     part's command words its own, else its nearest ancestor's: the stem's last)"""
     q = public(dev)
     q["source"]["label"] = source_label(e["paper"], e["part"], e["q"])
-    if CONFIG.get("scheme_titles") != "printed":          # (the sciences' schemes show the modern titles: core/scheme.js)
-        for piece in q.get("ms", {}).values():
-            for c in (piece.get("row") or {}).get("cols", []):
-                c.pop("title", None)
     own = {key: commands(piece) for key, piece in q["pieces"].items()}
     parent = {p["label"]: p.get("parent") or "stem" for p in q.get("parts", [])}
 

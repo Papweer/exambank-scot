@@ -72,6 +72,18 @@ def _compact(t):
     return re.sub(r"\s+", "", t).lower()
 
 
+def _titled(seg, is_paper):
+    """a run of a scheme's column titles: header words only ("Notes:" heads a Mathematics scheme's notes). They are
+    its header where they stand side by side, at a page's top, as a title's second line under them, or anywhere the
+    document sets them so elsewhere; a lone one lower down heads a row (old AH Mathematics 2019 Q17 (c)(iii)'s
+    "Notes", printed without its colon)"""
+    ws = lines.words(seg)
+    said = [lines.text(w).lower().strip(".:") for w in ws]
+    said = [x for k, x in enumerate(said) if not (x == "for" and k and said[k - 1] == "awarded")]
+    return not is_paper and all(x in HEADER_WORDS for x in said) and any(x not in CONNECTIVES for x in said) \
+        and not lines.text(ws[-1]).rstrip().endswith(":")
+
+
 @kept("furniture")
 def furniture(src):
     pgs, prof = pages(src), profile(src)
@@ -79,10 +91,17 @@ def furniture(src):
     words_cache = load_words(src)
     out = {p: {"glyphs": {}, "drawings": {}} for p in range(len(pgs))}
     seen_rows, seen_draw, seen_top = Counter(), Counter(), Counter()
-    page_rows = []
+    page_rows, page_segs, known = [], [], set()
     for pno, pg in enumerate(pgs):
         rs = [r for r in lines.rows(pg["glyphs"]) if lines.text(r).strip()]
         page_rows.append(rs)
+        segs = []                                         # (each row's segments, whether a run of column titles and
+        for r in rs:                                      # whether others stand beside it)
+            ss = [(seg, _titled(seg, is_paper)) for seg in _segments(r)]
+            beside = sum(1 for _, t in ss if t) >= 2
+            segs += [(seg, t, beside) for seg, t in ss]
+            known |= {_compact(lines.text(seg)) for seg, t in ss if t and (beside or lines.box(seg)[1] < BANDS[0] * pg["h"])}
+        page_segs.append(segs)
         for k in {_row_key(r) for r in rs}:               # whole rows: a segment is repeated furniture only when it is
             seen_rows[k] += 1                             # all of its row (a mark "1" or "Accept:" recurs at one place
                                                           # on many pages and is content)
@@ -94,13 +113,11 @@ def furniture(src):
         mark = out[pno]["glyphs"]
         fy = footer_y(words_cache[pno] if pno < len(words_cache) else {"h": pg["h"], "words": []})
         header_rows, later, prev = [], [], None
-        for row in (seg for r in page_rows[pno] for seg in _segments(r)):
+        for row, titles, beside in page_segs[pno]:
             t, b = lines.text(row).strip(), lines.box(row)
             c, ws = _compact(t), lines.words(row)
-            said = [lines.text(w).lower().strip(".:") for w in ws]
-            said = [x for k, x in enumerate(said) if not (x == "for" and k and said[k - 1] == "awarded")]
-            titles = not is_paper and all(x in HEADER_WORDS for x in said) and any(x not in CONNECTIVES for x in said) \
-                and not lines.text(ws[-1]).rstrip().endswith(":")   # ("Notes:" heads a Mathematics scheme's notes)
+            lone = titles and not beside and b[1] >= BANDS[0] * pg["h"] and c not in known and not (
+                prev is not None and prev[0] in ("header", "repeated") and b[1] - prev[2] < 2 * row[0]["sz"])
             reason = None
             if all(BARCODE.search(g["f"]) for g in row if not g["c"].isspace()):
                 reason = "barcode"
@@ -122,7 +139,7 @@ def furniture(src):
                 reason = "repeated"
             elif b[1] < BANDS[0] * pg["h"] and seen_top[_compact(lines.text(row))] >= REPEATS and len(c) >= 6:
                 reason = "repeated"                       # a running heading ("2008 Physics − Higher")
-            elif titles and t[:1].isupper():
+            elif titles and not lone and t[:1].isupper():
                 reason = "header"                         # a marking table's column titles, repeated per table (a lone
                                                           # "AND" between two answers is no title)
             if reason:

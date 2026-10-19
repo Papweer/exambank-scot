@@ -71,6 +71,17 @@ def test_dashed_lines_make_no_table():
     assert tables.grids(grid(dash=1), words=words) == []
 
 
+def test_rules_end_to_end_are_one_rule_unless_a_row_rule_parts_them():
+    V = [(50.0, 0.0, 12.7), (50.0, 12.7, 25.4), (50.0, 25.4, 60.0), (50.0, 60.0, 90.0),   # (drawn line by line)
+         (0.0, -3.0, 0.0), (0.0, 0.0, 60.0), (0.0, 60.0, 90.0),         # (a stub over the top border's corner)
+         (100.0, 0.0, 20.0), (100.0, 20.0, 60.0), (100.0, 60.0, 90.0),  # (a heading's rule ending against it)
+         (150.0, 0.0, 90.0)]
+    H = [(0.0, 0.0, 150.0), (20.0, 100.0, 150.0), (60.0, 0.0, 150.0), (90.0, 0.0, 150.0)]   # (60: a row rule across)
+    assert [[v[1:] for v in r] for r in tables._runs(V, H)] == [
+        [(-3.0, 0.0)], [(0.0, 60.0), (60.0, 90.0)], [(0.0, 12.7), (12.7, 25.4), (25.4, 60.0)], [(60.0, 90.0)],
+        [(0.0, 20.0), (20.0, 60.0)], [(60.0, 90.0)], [(0.0, 90.0)]]
+
+
 def test_a_label_box_a_glyph_off_takes_the_printed_label(monkeypatch):
     printed = [glyph(c, 6 * i) for i, c in enumerate("(b)")] + [glyph("S", 30)]
     monkeypatch.setattr(slots, "_glyphs_in", lambda src, page, box, pad=0.5:

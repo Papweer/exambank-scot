@@ -152,7 +152,8 @@ LABEL_WORDS = 3      # a one-line text of this many words or fewer is a label: s
 SHRINK_MIN = 0.6     # a label is set no smaller than this share of its size
 FIT = 1.10           # a paragraph up to this much wider than its room is set smaller rather than re-broken
 FIT_BESIDE = 1.2     # ... up to this much where its room ends at something beside it (a brace round its lines: re-broken,
-                     # its lines would leave what the brace holds; old 2007 scheme Q28, Q29 (c) lists, 1.11 and 1.15)
+                     # its lines would leave what the brace holds; old 2007 scheme Q28, Q29 (c) lists, 1.11 and 1.15) or
+                     # at a rule (old 2011 scheme header's "Inner Margin", 1.10 in its column)
 
 
 def _step(o, style):
@@ -307,18 +308,35 @@ def _left_in(box, seg, top, bottom):
 
 def _room(o, st, obstacles, at, right, rules=()):
     """the room a text object has, in the piece's frame: to the nearest object right of it on its lines (in a table
-    cell or not), to the next column rule beside it (a marking row's), or to `right` (its cell's or the frame's
-    edge) -> (room, whether an object beside it ends it)"""
+    cell or not), to the next rule beside it (a scheme's column), or to `right` (its cell's or the frame's edge)
+    -> (room, whether an object or a rule beside it ends it)"""
     ox, oy = at.get(id(o), (0.0, 0.0))
     b0 = object_box(o)
     right_printed = min(b0[2], b0[0] + st.reach[id(o)]) if id(o) in st.reach else b0[2]   # (what it printed, not its box)
     b = [b0[0] + ox, b0[1] + oy, right_printed + ox, b0[3] + oy]
     starts = [_left_in(p, seg, b[1], b[3]) for q, p, seg in obstacles if q is not o]
     stops = [x for x in starts if x is not None and x >= b[2] - STOP_TOL and x > b[0] + 1.0]
-    edges = [x - 2.0 for x, y0, y1 in rules if x > b[0] + 1.0 and x >= b[2] - STOP_TOL   # (a line stays in its
-             and y0 < b[3] - 1.0 and b[1] < y1 - 1.0] + [right + ox]                     # column, beside its rule)
-    end = min(stops + edges)
-    return end - b[0] - 2.0, bool(stops) and min(stops) <= min(edges)
+    ruled = [x - 2.0 for x, y0, y1 in rules if x > b[0] + 1.0 and x >= b[2] - STOP_TOL   # (a line stays in its
+             and y0 < b[3] - 1.0 and b[1] < y1 - 1.0]                                    # column, beside its rule)
+    end = min(stops + ruled + [right + ox])
+    if ruled and min(ruled) == end and b0[2] + ox > end:  # (its box running on past the rule: only what it printed
+        o["w"] = round(max(right_printed - b0[0], end - 2.0 - b[0]), 2)   # counts, an old header's "Inner Margin")
+    return end - b[0] - 2.0, end < right + ox            # (beside: an object or a rule ends it, not its edge)
+
+
+def _rules(piece):
+    """the vertical rules a frame's texts stay beside, in its frame: its line shapes' and its tables' (a text printed
+    over a table, a formula reaching above its row) -> [(x, y0, y1)]"""
+    out = []
+    for o in piece["objects"]:
+        if o["t"] == "shape" and o.get("k") == "line" and o["w"] == 0 and o["h"] > 0:
+            out.append((o["x"], o["y"], o["y"] + o["h"]))
+        elif o["t"] == "table":
+            cx = [o["x"] + sum(o["cols"][:c]) for c in range(len(o["cols"]) + 1)]
+            cy = [o["y"] + sum(o["rows"][:r]) for r in range(len(o["rows"]) + 1)]
+            vs = (o.get("rules") or {}).get("v") or [[e, 0, len(o["rows"])] for e in range(len(cx))]
+            out += [(cx[e], cy[r0], cy[r1]) for e, r0, r1 in vs]
+    return out
 
 
 def _line_rooms(o, st, obstacles, at):
@@ -564,7 +582,8 @@ def _piece(piece, st):
             _group(o, st)
             return b[3] - b[1]
         return (b[3] - b[1]) * (st.scale if o["t"] == "slot" else 1.0)
-    heights, was, bottom0 = _frame(objs, st, lambda o: (*_room(o, st, obstacles, at, piece["w"], piece.get("rules", ())),
+    rules = _rules(piece)
+    heights, was, bottom0 = _frame(objs, st, lambda o: (*_room(o, st, obstacles, at, piece["w"], rules),
                                                         _line_rooms(o, st, obstacles, at)), other)
     bottom = max((o["y"] + heights[id(o)] for o in objs), default=0.0)
     piece["h"] = round(bottom + (piece["h"] - bottom0), 2)
@@ -578,7 +597,8 @@ def _table(t, st, obstacles, at):
         kids = cell["children"]
         w = sum(t["cols"][cell["c"]:cell["c"] + cell.get("cs", 1)])
         heights, _, before = _frame(kids, st, lambda o: (*_room(o, st, obstacles, at, w), _line_rooms(o, st, obstacles, at)),
-                                    lambda o: (object_box(o)[3] - object_box(o)[1]) * (st.scale if o["t"] == "slot" else 1.0))
+                                    lambda o: _table(o, st, obstacles, at) if o["t"] == "table" else   # (one in its cell)
+                                    (object_box(o)[3] - object_box(o)[1]) * (st.scale if o["t"] == "slot" else 1.0))
         after = max((o["y"] + heights[id(o)] for o in kids), default=0.0)
         r = cell["r"] + cell.get("rs", 1) - 1                 # a spanning cell's change goes to its last row
         grow[r] = max(grow[r], after - before) if kids else grow[r]
@@ -791,14 +811,9 @@ def reset(q, side):
     if side == "paper" and _imprint(src):
         report["grid"] = _grid(q, key)                    # (before re-setting: the room to the right is measured after)
     for st.piece, piece in q[key].items():
-        if "row" in piece:                                # a marking row: its body as printed, at its printed width
-            body = piece["row"]["body"]
-            if body["objects"]:
-                was = body["h"]
-                _piece(body, st)                          # (its column rules reaching its bottom reach it still)
-                body["rules"] = [[x, min(y0, body["h"]), body["h"] if y1 >= was - 0.01 else min(y1, body["h"])]
-                                 for x, y0, y1 in body["rules"]]
-        else:
-            _piece(piece, st)
-    q[skey] = {k: new[k] for k in ("size", "lf", "ps", "sup", "sub")}
+        _piece(piece, st)
+    if side == "ms" and q.get("ms_head"):                 # (the scheme's header row, its titles re-set alike)
+        st.piece = "head"
+        _piece(q["ms_head"], st)
+    q[skey] = {**old, **{k: new[k] for k in ("size", "lf", "ps", "sup", "sub")}}   # (its labels' weight kept)
     return report
