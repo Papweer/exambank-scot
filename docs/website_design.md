@@ -58,13 +58,14 @@ or style concepts while structure was being judged; palette-only and "by the gui
 
 ## The start page (`home.js`, `home.css`; 2026-10-18)
 
-What `/` and the logo open, for the course shown (a first visit opens the course picker over it), all on one screen:
-the course shown on a panel with Change course (2026-10-19: its papers and years, its versions, the questions off the
-course kept but hidden, its sheets; in figures the questions on the course, papers, years and each type; no
-description of the site above it, the panel and the pages say enough, and no figures per unit), then its pages as four
-cards alike (2026-10-19: no page put first, every button the accent's), in the bar's order: Find a question (Browse),
-Practise questions (Practice), Make a paper (Paper builder), Your papers and questions (My library), each named as the
-bar names it with a line or two on what it is for and the way in; the notice on whose the questions are at its foot.
+What `/` and the logo open, for the course shown (a first visit opens the course picker over it), all on one screen, a
+short one too (2026-10-19: 600 px tall on a laptop): the course shown on a panel with Change course, in figures (the
+questions on the course, papers, years and each type; no description of the site or of the course, the figures and the
+pages say enough, and no figures per unit), then its pages as four cards alike in a row (two to a row on a narrow
+screen, one on a phone; 2026-10-19: no page put first, every button the accent's, each said in a line or two), in the
+bar's order: Find a question (Browse), Practise questions (Practice), Make a paper (Paper builder), Your papers and
+questions (My library), each named as the bar names it with the way in; the notice on whose the questions are at its
+foot.
 
 ## Browse (`browse.js`, `browse.css`)
 

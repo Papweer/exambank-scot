@@ -3,18 +3,18 @@
 .hm { display: flex; flex-direction: column; gap: var(--gap-lg); max-width: 980px; margin: 0 auto; padding-top: 6px; }
 .hm-text { max-width: 76ch; color: var(--subtext0); line-height: 1.5; }
 
-/* the course shown: its name and Change course, a line on its papers, its figures */
+/* the course shown: its name and Change course, its figures */
 .hm-course { display: flex; flex-direction: column; gap: 16px; padding: calc(var(--pad) * 1.4); border-radius: var(--r-panel); background: var(--mantle); }
 .hm-chead { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
 .hm-eyebrow { display: block; margin: 0 0 4px; color: var(--overlay1); font-size: .78em; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
 .hm-cname { margin: 0; font-size: 1.4em; font-weight: 600; }
 .hm-figures { display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 8px; margin: 0; }
-.hm-figures > div { display: flex; flex-direction: column-reverse; gap: 2px; padding: 10px 14px; border-radius: var(--r-panel); background: var(--base); }
+.hm-figures > div { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 2px; padding: 10px 14px; border-radius: var(--r-panel); background: var(--base); }
 .hm-figures dt { color: var(--subtext0); font-size: .88em; }
-.hm-figures dd { margin: 0; font-size: 1.45em; font-weight: 600; font-variant-numeric: tabular-nums; }
+.hm-figures dd { margin: 0; font-size: 1.45em; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
 
 /* the pages */
-.hm-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap); }
+.hm-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--gap); }   /* (a row: a short screen holds them) */
 .hm-card { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding: calc(var(--pad) * 1.4); border-radius: var(--r-panel); background: var(--mantle); }
 .hm-card .btn { margin-top: auto; }
 .hm-head { display: flex; align-items: center; gap: 12px; }
@@ -22,4 +22,6 @@
 .hm-name { margin: 0; font-size: 1.15em; font-weight: 600; }
 .hm-page { color: var(--subtext0); font-size: .88em; }
 .hm-notice { color: var(--overlay1); font-size: .86em; }
-@container app (max-width: 719px) { .hm-cards { grid-template-columns: minmax(0, 1fr); } }
+@container app (max-width: 959px) { .hm-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@container app (max-width: 559px) { .hm-cards { grid-template-columns: minmax(0, 1fr); }
+                                    .hm-figures > div { padding: 8px 10px; } .hm-figures dd { font-size: 1.2em; } }
