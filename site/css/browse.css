@@ -117,9 +117,15 @@
               box-shadow: var(--shadow-paper); font-size: .88em; font-weight: 600; font-variant-numeric: tabular-nums; }
 .card-corner .b-star { background: var(--surface0); box-shadow: var(--shadow-paper); }
 .card .card-ref { flex-wrap: nowrap; overflow: hidden; white-space: nowrap; }
-.card .card-tags { flex-direction: column; align-items: flex-start; flex-wrap: nowrap; gap: 4px; }
-.card .card-tags .tag { max-width: 100%; }
-.card .tag.topic { display: block; overflow: hidden; text-overflow: ellipsis; }
+.card .card-tags { flex-direction: column; align-items: stretch; flex-wrap: nowrap; gap: 4px; }
+.card-body:last-child { padding-bottom: calc(var(--pad) * .8); }   /* (no Add under it) */
+.b-tagrow { display: flex; gap: 4px; min-width: 0; overflow: hidden; }   /* (a line of tags: those that fit, then +N: fitTags) */
+.b-tagrow > .tag { flex: none; }
+.b-tagrow > .tag:first-child { flex: 0 1 auto; min-width: 0; overflow: hidden; }   /* (a long first one cut short) */
+.b-tagrow.fitting > .tag { flex-shrink: 0; }
+.b-tagrow > .tag.topic { display: block; text-overflow: ellipsis; }
+.b-tagrow > .tag[hidden] { display: none; }
+.b-tagmore { color: var(--subtext0); }
 .details .tag { white-space: normal; }        /* (a long unit name wraps: AH's "Rotational motion and astrophysics") */
 .card .b-snip { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
 .card-foot { display: flex; align-items: center; gap: 6px; padding: calc(var(--pad) * .7) var(--pad) var(--pad); }

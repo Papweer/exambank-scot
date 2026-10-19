@@ -45,7 +45,7 @@ const NAV_PAGES = ["browse", "practice", "build", "library"];   // (the library:
 const LIB = ["library", "papers", "mine"];
 const pageLabel = p => PAGES.find(x => x[0] === p);
 const count = () => `<b class="badge paper-count">${state.basket.length}</b>`;
-const brand = (nameShown = true) => `<a class="brand" href="${addressOf("home")}" data-go="home" aria-label="Question bank, the start page"><span class="brand-mark">${icon("wave")}</span>${nameShown ? `<span class="brand-name">Question bank</span>` : ""}</a>`;
+const brand = (nameShown = true) => `<a class="brand" href="${addressOf("home")}" data-go="home" aria-label="${esc(SITE.name)}, the start page"><span class="brand-mark">${icon("wave")}</span>${nameShown ? `<span class="brand-name">${esc(SITE.name)}</span>` : ""}</a>`;
 const link = (p, short = state.mode === "tablet") => { const [, l, s] = pageLabel(p);
   return `<a class="nb-link" href="${addressOf(p)}" data-go="${p}" title="${l}">${icon(p)}<span class="lbl">${short ? s : l}</span>${p === "build" ? count() : ""}</a>`; };
 const pageLinks = () => `${link("browse")}${link("practice")}<span class="nb-divider" aria-hidden="true"></span>${link("build")}

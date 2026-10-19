@@ -32,6 +32,7 @@ import pymupdf
 SITE = Path(__file__).parent
 ROOT = SITE.parent
 OUT = SITE / "build"
+NAME = "Question bank"                                           # the site's name (to be decided): the bar, the start page, the tab
 CORE = ["fontmetrics", "maths", "layout", "piece", "scheme"]     # in dependency order
 SCRIPTS = ["ui.js", "app.js", "profiles.js", "bank.js", "sample.js", "nav.js", "themes.js", "browse.js", "practice.js", "booklet.js",
            "builder.js", "cover.js", "library.js", "home.js", "editor.js", "edmaths.js", "edtext.js", "edtables.js", "eddetails.js", "edpage.js"]
@@ -197,7 +198,7 @@ def copy_scripts(out):
 
 def write_app(courses, out):
     """app.js, app.css and sqa-font; returns the versions of app.js and app.css."""
-    site = {"courses": courses, "metrics": json.loads((SITE / "fonts" / "sqa-font-metrics.json").read_text()),
+    site = {"name": NAME, "courses": courses, "metrics": json.loads((SITE / "fonts" / "sqa-font-metrics.json").read_text()),
             "mathjax": {"style": json.loads((ROOT / "shared" / "mathjax" / "style.json").read_text()),   # (tuned as the converter
                         "glyphs": json.loads((ROOT / "shared" / "mathjax" / "glyphs.json").read_text())}}  #  tunes it)
     js = "\n".join([f"const SITE = {json.dumps(site, ensure_ascii=False, separators=(',', ':'))};", bundle_core(),
@@ -225,7 +226,7 @@ def main(base="/", out=OUT):
                if (SITE / "data" / c["id"] / "index.json").exists()]
     copy_scripts(out)
     v_js, v_css = write_app(courses, out)
-    page = (SITE / "page.html").read_text().replace("/*BASE*/", base).replace("/*JS*/", v_js).replace("/*CSS*/", v_css)
+    page = (SITE / "page.html").read_text().replace("/*BASE*/", base).replace("/*NAME*/", NAME).replace("/*JS*/", v_js).replace("/*CSS*/", v_css)
     for name in ("index.html", "404.html"):
         (out / name).write_text(page)
     (out / ".nojekyll").touch()                            # (GitHub Pages serves the files as they are)

@@ -142,17 +142,21 @@ function relsHtml(c, s, st = B) {                          // the relationships 
 const infoTip = text => `<button type="button" class="b-info" aria-label="${esc(text)}" data-tip="${esc(text)}">${icon("info")}</button>`;
 const filterSection = (f, st = B) => `<section class="fgroup b-f" data-f="${f.id}"><h3 class="fgroup-title b-ftitle">${esc(f.name)}${f.info ? infoTip(f.info) : ""}${isOn(f, st) ? `<button class="b-reset" data-act="f-reset" data-f="${f.id}">Clear</button>` : ""}</h3><div class="b-fbody">${controlHtml(f, st)}</div></section>`;
 const chipLabel = (f, v) => f.ctl === "topics" ? shortTopic(v) : f.ctl === "rels" ? relText(v) : f.opts.find(o => o[0] === v)?.[1] || v;
-function chipsOf(list, st = B) {                           // the choices in use, each a chip that removes it
+function chipsOf(list, st = B) {                           // the choices in use, each a chip that removes it (a unit's every topic: the unit)
   const out = [];
   for (const f of list) {
     const s = st.sel[f.id];
-    if (f.ctl === "range") out.push([f.id, "", `${f.name}: ${s.lo}–${s.hi}`]);
-    else for (const v of s) {
+    if (f.ctl === "range") { out.push([f.id, "", `${f.name}: ${s.lo}–${s.hi}`]); continue; }
+    const whole = new Set(f.ctl === "topics" ? C.units.map(u => u.id).filter(u => topicsOfUnit(u).every(t => s.has(t))) : []), done = new Set();
+    for (const v of s) {
+      const u = whole.has(unitOfTopic(v)) && unitOfTopic(v);
+      if (u && done.has(u)) continue;
+      if (u) { done.add(u); out.push([f.id, u, C.unit[u].name, esc(C.unit[u].name), " data-unit"]); continue; }
       const text = f.main ? chipLabel(f, v) : `${f.name}: ${chipLabel(f, v)}`;
       out.push([f.id, v, text, f.ctl === "rels" ? relHtml(v) : esc(text)]);
     }
   }
-  return out.map(([f, v, text, h = esc(text)]) => `<button class="chip removable${f === "rel" ? " b-rel" : ""}" data-act="f-remove" data-f="${f}" data-v="${esc(v)}" aria-label="Remove ${esc(text)}">${h}${icon("x")}</button>`).join("");
+  return out.map(([f, v, text, h = esc(text), unit = ""]) => `<button class="chip removable${f === "rel" ? " b-rel" : ""}" data-act="f-remove" data-f="${f}" data-v="${esc(v)}"${unit} aria-label="Remove ${esc(text)}">${h}${icon("x")}</button>`).join("");
 }
 
 // ---------- the sidebar, and the All filters window ----------
@@ -217,22 +221,56 @@ function partsLine(e) {
   if (!ps.length || !m) return "";
   return `<p class="b-parts">${ps.map(p => { const t = `${label(p.label)} ${p.marks}`; return m && partFits(p, m) ? `<mark>${t}</mark>` : t; }).join(" · ")}</p>`;
 }
-const metaTags = e => `${unitTag(e.unit)}<span class="tag topic" title="${esc(topicName(e.topics[0]))}">${esc(shortTopic(e.topics[0]))}</span>`;
+// a question's topics (its own, then its parts'), those in the unit off the current course left out unless every one is
+// (one of yours may have none yet); their units, the question's own first
+const allTopics = e => (e._topics ||= new Set([...e.topics, ...e.parts.map(p => p.topic).filter(Boolean)]));
+function topicsOf(e) {
+  const all = [...allTopics(e)], on = all.filter(t => unitOfTopic(t) !== "OFF");
+  return on.length ? on : all.length ? all : [null];
+}
+function unitsOf(e) {
+  const us = topicsOf(e).filter(Boolean).map(unitOfTopic);
+  return [...new Set([e.unit, ...us])].filter(u => u && (!us.length || us.includes(u)));
+}
+const topicTag = t => `<span class="tag topic" title="${esc(topicName(t))}">${esc(shortTopic(t))}</span>`;
+const metaTags = e => `${unitsOf(e).map(u => unitTag(u)).join("")}${topicsOf(e).map(topicTag).join("")}`;
+// on a card, the units on one line and the topics on the next: as many as fit, the rest as +N (named on hover), fitted
+// again as the card's width changes (one observer for the results shown)
+const tagRow = tags => `<div class="b-tagrow">${tags.join("")}<span class="tag b-tagmore" hidden></span></div>`;
+const tagRows = new ResizeObserver(es => fitTags(es.map(x => x.target)));
+function fitTags(rows) {                                   // (all written, then all measured, then all set: two layouts in all)
+  for (const r of rows) { r.classList.add("fitting"); for (const t of r.children) t.hidden = false; r.lastElementChild.textContent = "+9"; }
+  const gap = rows.length ? parseFloat(getComputedStyle(rows[0]).columnGap) || 0 : 0;
+  const sizes = rows.map(r => [r.clientWidth, [...r.children].map(t => t.offsetWidth)]);
+  rows.forEach((r, i) => {
+    const [w, ws] = sizes[i], more = ws.pop(), tags = [...r.children].slice(0, -1);
+    let k = ws.length;
+    if (ws.reduce((s, x) => s + x + gap, -gap) > w) {     // (too many: those that fit beside +N, the first at least, cut short if need be)
+      let used = 0;
+      for (k = 0; k < ws.length && used + ws[k] + gap + more <= w; k++) used += ws[k] + gap;
+      k = Math.max(k, 1);
+    }
+    tags.forEach((t, j) => { t.hidden = j >= k; });
+    Object.assign(r.lastElementChild, { hidden: k === ws.length, textContent: `+${ws.length - k}`, title: tags.slice(k).map(t => t.title || t.textContent).join(", ") });
+    r.classList.remove("fitting");
+  });
+}
 const itemClass = e => `b-item${B.picked.has(e.id) ? " picked" : ""}`;
 
-// a result as a card: the marks and the star on the picture, the unit and topic a line each (every card the same height)
+// a result as a card: the marks and the star on the picture, the units and the topics a line each (every card the same
+// height)
 function browseCard(e) {
   return `<article class="card ${itemClass(e)}" data-unit="${e.unit}" data-id="${e.id}">
     ${pickBox(e)}<div class="card-media">${thumbBox(e)}<div class="card-corner"><span class="card-marks">${marksText(e)}</span>${starBtn(e)}</div></div>
     <div class="card-body">
       <div class="card-ref"><a href="#" data-act="b-open" data-id="${e.id}">${esc(shortLabel(e))}</a><span>${typeName(e)}</span>${recTag(e.id)}</div>${snippet(e)}${partsLine(e)}
-      <div class="card-tags">${metaTags(e)}</div>
+      <div class="card-tags">${tagRow(unitsOf(e).map(u => unitTag(u)))}${tagRow(topicsOf(e).map(topicTag))}</div>
     </div>
     ${state.adding ? `<div class="card-foot">${addBtn(e.id, { sm: true })}</div>` : ""}
   </article>`;
 }
 const tableHtml = items => `<div class="b-table-wrap"><table class="dtable b-table"><thead><tr>${B.selecting ? `<th class="b-tc"><span class="sr">Select</span></th>` : ""}<th>Question</th><th class="b-hide-s">Topic</th><th class="b-hide-s">Type</th><th class="num">Marks</th>${state.adding ? `<th><span class="sr">Add</span></th>` : ""}</tr></thead>
-  <tbody>${items.map(e => `<tr class="${itemClass(e)}" data-act="b-open" data-id="${e.id}">${B.selecting ? `<td class="b-tc">${pickBox(e)}</td>` : ""}<td class="b-tref"><a href="#" data-act="b-open" data-id="${e.id}">${esc(shortLabel(e))}</a></td><td class="b-hide-s">${unitTag(e.unit)} ${esc(shortTopic(e.topics[0]))}</td>
+  <tbody>${items.map(e => `<tr class="${itemClass(e)}" data-act="b-open" data-id="${e.id}">${B.selecting ? `<td class="b-tc">${pickBox(e)}</td>` : ""}<td class="b-tref"><a href="#" data-act="b-open" data-id="${e.id}">${esc(shortLabel(e))}</a></td><td class="b-hide-s">${unitTag(unitsOf(e)[0])} ${esc(shortTopic(topicsOf(e)[0]))}${topicsOf(e).length > 1 ? ` <span class="dim" title="${esc(topicsOf(e).slice(1).map(topicName).join(", "))}">+${topicsOf(e).length - 1}</span>` : ""}</td>
     <td class="b-hide-s">${e.type === "mcq" ? "MC" : "Written"}</td><td class="num">${browseKeep(e) ? `${keptMarks(e, browseKeep(e))} of ${e.marks}` : e.marks}</td>${state.adding ? `<td class="b-tact">${addBtn(e.id, { sm: true })}</td>` : ""}</tr>`).join("")}</tbody></table></div>`;
 const listHtml = items => B.view === "table" ? tableHtml(items) : `<div class="cards">${items.map(browseCard).join("")}</div>`;
 function pagerHtml(n) {                                    // pages of 24
@@ -317,6 +355,8 @@ function updateResults(head = false) {                     // the results (and t
   $("#b-pager").innerHTML = pagerHtml(items.length);
   $("#b-bulkslot").innerHTML = bulkHtml(shown);
   observeThumbs(res);
+  tagRows.disconnect();
+  for (const r of $$(".b-tagrow", res)) tagRows.observe(r);
   fillDesks(res);
   renderModal();
 }
@@ -536,7 +576,8 @@ document.addEventListener("click", ev => {
     case "f-unit": { const ts = topicsOfUnit(d.v); return toggleTopics(ts, !ts.every(x => selOf("topic", st).has(x)), st); }
     case "f-unit-open": st.units.has(d.v) ? st.units.delete(d.v) : st.units.add(d.v); return fxRedraw(st);
     case "f-reset": delete st.sel[d.f]; return fxChanged(st);
-    case "f-remove": if (d.f === "q") { B.q = ""; const i = $("#b-q"); if (i) i.value = ""; } else if (FILTER[d.f].ctl === "range") delete st.sel[d.f]; else selOf(d.f, st).delete(d.v);
+    case "f-remove": if (d.f === "q") { B.q = ""; const i = $("#b-q"); if (i) i.value = ""; } else if (FILTER[d.f].ctl === "range") delete st.sel[d.f];
+      else if ("unit" in d) for (const x of topicsOfUnit(d.v)) selOf(d.f, st).delete(x); else selOf(d.f, st).delete(d.v);
       return fxChanged(st);
     case "f-clear": st.sel = keptSel(st); if (st === B) { B.q = ""; const i = $("#b-q"); if (i) i.value = ""; } return fxChanged(st);
     case "f-more": st.more = true; return renderMore();

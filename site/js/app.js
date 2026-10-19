@@ -1,13 +1,14 @@
 // The website: a bank of past-paper questions, drawn as printed, to browse, practise and build papers from. One script
-// (build.py: build/app.js) holds the list of courses (SITE), the rendering core (CORE) and these scripts, in order and
-// in one scope: ui.js (helpers, icons and buttons, drawing questions, page parts and overlays that know nothing of the
-// course), app.js (the course and its questions, sheets and thumbnails, the page parts that know the course, share
-// links, routing), profiles.js (what a course is beyond its data), bank.js (your own questions, kept in this browser),
-// sample.js (stand-ins for what the bank does not have yet), nav.js (the bar and the course picker), themes.js (the
-// colour schemes), browse.js (Browse and a question's page), practice.js, booklet.js (a paper's pages as printed),
-// builder.js (the paper builder), cover.js (the covers and their editor), library.js (My library), home.js (the start
-// page), and the question editor: editor.js, edmaths.js, edtext.js, edtables.js, eddetails.js, edpage.js (its page). A
-// course's data is fetched when it is chosen (data/<course>/course.json), its questions a paper at a time.
+// (build.py: build/app.js) holds the site's name and list of courses (SITE), the rendering core (CORE) and these
+// scripts, in order and in one scope: ui.js (helpers, icons and buttons, drawing questions, page parts and overlays
+// that know nothing of the course), app.js (the course and its questions, sheets and thumbnails, the page parts that
+// know the course, share links, routing), profiles.js (what a course is beyond its data), bank.js (your own questions,
+// kept in this browser), sample.js (stand-ins for what the bank does not have yet), nav.js (the bar and the course
+// picker), themes.js (the colour schemes), browse.js (Browse and a question's page), practice.js, booklet.js (a paper's
+// pages as printed), builder.js (the paper builder), cover.js (the covers and their editor), library.js (My library),
+// home.js (the start page), and the question editor: editor.js, edmaths.js, edtext.js, edtables.js, eddetails.js,
+// edpage.js (its page). A course's data is fetched when it is chosen (data/<course>/course.json), its questions a paper
+// at a time.
 const ZOOMS = [0.75, 0.875, 1, 1.125, 1.25, 1.5, 1.75, 2]; // of the printed size
 const PAGE = { w: 595.28, h: 841.89 };                     // A4, pt
 
