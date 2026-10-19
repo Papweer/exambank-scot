@@ -106,6 +106,12 @@ def labels_in(pg, rect, in_ms=False):
                                                        # bare labels stand 14 pt or more right of them)
         if lab is None or w[0] > W * (0.23 if in_ms else 0.24) and not (lab[1] and lab[1].isupper() and w[0] < W * 0.3):
             continue
+        if re.fullmatch(r"[a-hj-uwyz]", w[4].strip()) and any(0 <= v[0] - w[2] < 4 and abs((v[1] + v[3]) / 2 - (w[1] + w[3]) / 2) < 6
+                                                            and classify_label(v[4], v[0], W, in_ms, column) is None for v in words):
+            continue                                   # (a bare letter set close to what follows is a formula's: "f(x) =",
+                                                       # "f′(x)", "e²ˣ", "h = c" in a scheme, AH Mathematics 2018-2024; a
+                                                       # label stands apart, or beside the next label: AH Physics old
+                                                       # 2011's "b ii A", its "i" by a garbled glyph)
         cy = (w[1] + w[3]) / 2
         line = [v for v in words if v[1] - 2 < cy < v[3] + 2]
         if any(v[2] <= w[0] + 1 and classify_label(v[4], v[0], W, in_ms, column) is None and not re.match(r"^\d{1,2}\.?$", v[4].strip())
