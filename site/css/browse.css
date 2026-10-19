@@ -45,9 +45,9 @@
 .b-box .box .icon { stroke-width: 2.6; opacity: 0; }
 .b-box[aria-checked="true"] .box, .b-box[aria-checked="mixed"] .box { background: var(--accent); border-color: var(--accent); }
 .b-box[aria-checked="true"] .box .icon, .b-box[aria-checked="mixed"] .box .icon { opacity: 1; }
-.b-unit-open { flex: 1; display: flex; align-items: center; gap: 9px; min-width: 0; min-height: var(--ctl-sm); padding: 0 4px 0 1px; border: 0; border-radius: var(--r-input);
+.b-unit-open { flex: 1; display: flex; align-items: center; gap: 9px; min-width: 0; min-height: var(--ctl-sm); padding: 0 4px 0 7px; border: 0; border-radius: var(--r-input);
                background: none; color: var(--text); font-weight: 500; text-align: left; cursor: pointer; }
-.b-unit-open:hover { background: var(--hover-row, var(--surface0)); }
+.b-unit-open:hover { background: var(--hover-row, var(--surface0)); }   /* (room before the dot: the hover not tight on it) */
 .b-unit-open .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--unit); flex: none; }
 .b-unit-open .icon { flex: none; color: var(--subtext0); }
 .b-unit-name { flex: 1; min-width: 0; }
