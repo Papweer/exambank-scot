@@ -35,8 +35,6 @@ const THEMES = {
   light: [
     ["default-light", "Default", "White, grey panels, black accent", "#ffffff", "#16181b", "#16181b", "#ffffff", { mantle: "#f2f3f5" }],
     ["latte", "Catppuccin Latte", "Catppuccin's light flavour, mauve", "#eff1f5", "#4c4f69", "#8839ef", "#eff1f5", { ctp: "latte" }],
-    ["mist", "Mist", "A blue-grey page, blue", "#f5f7fa", "#1b2433", "#2563eb", "#ffffff", { mantle: "#e9edf3" }],
-    ["daylight", "Daylight", "Crisp white, blue", "#ffffff", "#1f2328", "#0969da", "#ffffff", { mantle: "#f6f8fa" }],
     ["sage", "Sage", "Soft green-grey, green", "#f8faf7", "#1c2a20", "#2f7d4f", "#ffffff", { mantle: "#ecf1e9" }],
     ["sand", "Sand", "Cream, brown ink, terracotta", "#fcf9f2", "#2a2118", "#b4541a", "#ffffff", { mantle: "#f2ebdd" }],
     ["rose", "Rose", "Blush panels, rose", "#fffafa", "#2a1a1f", "#be185d", "#ffffff", { mantle: "#f7ebed" }],
@@ -47,8 +45,7 @@ const THEMES = {
   ],
   dark: [
     ["default-dark", "Default", "Cool dark greys, indigo", "#111318", "#e4e7ee", "#818cf8", "#0e1020", { flip: true }],
-    ["mocha", "Catppuccin Mocha", "Catppuccin's dark flavour, mauve", "#1e1e2e", "#cdd6f4", "#cba6f7", "#1e1e2e", { ctp: "mocha" }],
-    ["mocha-flipped", "Catppuccin Mocha, flipped", "Mocha with its panels and cards in Surface 0", "#1e1e2e", "#cdd6f4", "#cba6f7", "#1e1e2e", { ctp: "mocha", flip: true }],
+    ["mocha", "Catppuccin Mocha", "Catppuccin's dark flavour, mauve", "#1e1e2e", "#cdd6f4", "#cba6f7", "#1e1e2e", { ctp: "mocha", flip: true }],
     ["midnight", "Midnight", "Deep navy, bright blue", "#0f172a", "#e2e8f0", "#60a5fa", "#0b1220", { flip: true }],
     ["espresso", "Espresso", "Dark brown, amber", "#18130f", "#f0e6dc", "#f59e0b", "#1f1300", { flip: true }],
     ["nord", "Nord", "Polar night greys, frost", "#2e3440", "#eceff4", "#88c0d0", "#2e3440",
@@ -118,25 +115,19 @@ function setScheme(id) {                                   // (the scheme for it
   applyTheme();
   navbar();
 }
-// ---------- the site's font, to try others (the theme menu): Google Fonts' families, each one's stylesheet loaded the
-// first time it is shown (the site's own by page.html); the questions keep sqa-font ----------
-const TH_FONTS = [   // [family, its weights there (none: the device's own font)]
-  ["IBM Plex Sans", "400;500;600;700"], ["Inter", "400;500;600;700"], ["Source Sans 3", "400;500;600;700"], ["Noto Sans", "400;500;600;700"],
-  ["Open Sans", "400;500;600;700"], ["Lato", "400;700"], ["Roboto", "400;500;600;700"], ["Work Sans", "400;500;600;700"], ["DM Sans", "400;500;600;700"],
-  ["Manrope", "400;500;600;700"], ["Plus Jakarta Sans", "400;500;600;700"], ["Figtree", "400;500;600;700"], ["Outfit", "400;500;600;700"],
-  ["Nunito Sans", "400;500;600;700"], ["Atkinson Hyperlegible Next", "400;500;600;700"], ["Lexend", "400;500;600;700"], ["Public Sans", "400;500;600;700"],
-  ["Red Hat Text", "400;500;600;700"], ["Rubik", "400;500;600;700"], ["Poppins", "400;500;600;700"], ["Fira Sans", "400;500;600;700"],
-  ["Merriweather Sans", "400;500;600;700"], ["Libre Franklin", "400;500;600;700"], ["Onest", "400;500;600;700"], ["Source Serif 4", "400;500;600;700"],
-  ["Literata", "400;500;600;700"], ["System font", null]];
+// ---------- the site's font (the theme menu): IBM Plex Sans, or one of the three others the user kept (2026-10-19), Google
+// Fonts' families, each one's stylesheet loaded the first time it is shown (the site's own by page.html); the questions
+// keep sqa-font ----------
+const TH_FONTS = ["IBM Plex Sans", "Noto Sans", "Red Hat Text", "Literata"];
 const thFontCss = new Map([["IBM Plex Sans", Promise.resolve()]]);
-const fontCss = ([family, weights]) => weights ? thFontCss.get(family) || thFontCss.set(family, new Promise(ok => document.head.appendChild(Object.assign(document.createElement("link"),
-  { rel: "stylesheet", href: `https://fonts.googleapis.com/css2?family=${family.replace(/ /g, "+")}:wght@${weights}&display=swap`, onload: ok, onerror: ok })))).get(family) : Promise.resolve();
-const fontOf = family => TH_FONTS.find(f => f[0] === family) || TH_FONTS[0];
-const fontStack = ([family, weights]) => `${weights ? `"${family}", ` : ""}system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`;
+const fontCss = family => thFontCss.get(family) || thFontCss.set(family, new Promise(ok => document.head.appendChild(Object.assign(document.createElement("link"),
+  { rel: "stylesheet", href: `https://fonts.googleapis.com/css2?family=${family.replace(/ /g, "+")}:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap`, onload: ok, onerror: ok })))).get(family);
+const fontOf = family => TH_FONTS.includes(family) ? family : TH_FONTS[0];
+const fontStack = family => `"${family}", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`;
 function applyFont() {                                     // (done once its faces are in: what is measured can be measured again)
   const f = fontOf(TH.font);
   document.documentElement.style.setProperty("--font", fontStack(f));
-  return fontCss(f).then(() => f[1] && Promise.all([400, 600, 700].map(w => document.fonts.load(`${w} 16px "${f[0]}"`)))).catch(() => {});
+  return fontCss(f).then(() => Promise.all([400, 600, 700].map(w => document.fonts.load(`${w} 16px "${f}"`)))).catch(() => {});
 }
 applyFont().then(() => { if ($("#navbar")?.childElementCount) measureNav(); });   // (at once, before the page is drawn)
 function setFont(family) {                                 // (the menu kept open to try the next)
@@ -155,22 +146,7 @@ function themePop() {                                      // (light, dark or as
     <div class="th-mcols pop-sep">${column("light", "Light schemes")}${column("dark", "Dark schemes")}</div>
     ${fontsHtml()}</div>`;
 }
-// the fonts in the menu: each with a star (the starred first) and Remove (out of the list till shown again), kept in this browser
-const thMarks = { starred: [], removed: [], ...store.get("font-marks", {}) };
-let thShowRemoved = false;
-function fontsHtml() {
-  const has = (k, f) => thMarks[k].includes(f[0]);
-  const shown = [...TH_FONTS.filter(f => has("starred", f)), ...TH_FONTS.filter(f => !has("starred", f))].filter(f => thShowRemoved || !has("removed", f));
-  const row = f => { fontCss(f); const on = fontOf(TH.font)[0] === f[0], star = has("starred", f), out = has("removed", f), v = esc(f[0]);
-    return `<div class="th-frow${out ? " out" : ""}${star ? " starred" : ""}"><button class="pop-item th-fitem" data-act="set-font" data-v="${v}" aria-current="${on}" style="font-family:${esc(fontStack(f))}"><span class="pi-main">${v}</span>${on ? icon("check") : ""}</button>
-      ${iconbtn(star ? "starfill" : "star", star ? "Unstar" : "Star", `data-act="font-mark" data-k="starred" data-v="${v}" aria-pressed="${star}"`, "th-fact th-fstar")}${iconbtn(out ? "undo" : "x", out ? "Bring back" : "Remove", `data-act="font-mark" data-k="removed" data-v="${v}"`, "th-fact")}</div>`; };
-  const n = thMarks.removed.length;
-  return `<div class="pop-sep"><div class="th-fhead"><h4 class="th-mh">Font</h4>${n ? `<button class="btn-text th-fshow" data-act="font-show-removed">${thShowRemoved ? "Hide" : "Show"} ${n} removed</button>` : ""}</div>
-    <div class="th-fonts">${shown.map(row).join("")}</div></div>`;
-}
-function markFont(k, family) {                             // (star or remove a font, or undo it; the menu drawn again)
-  thMarks[k] = thMarks[k].includes(family) ? thMarks[k].filter(x => x !== family) : [...thMarks[k], family];
-  if (!thMarks.removed.length) thShowRemoved = false;
-  store.set("font-marks", thMarks);
-  refillPop(themePop());
+function fontsHtml() {                                     // (each name in itself)
+  return `<div class="pop-sep"><h4 class="th-mh">Font</h4><div class="th-fonts">${TH_FONTS.map(f => { fontCss(f); const on = fontOf(TH.font) === f;
+    return `<button class="pop-item th-fitem" data-act="set-font" data-v="${esc(f)}" aria-current="${on}" style="font-family:${esc(fontStack(f))}"><span class="pi-main">${esc(f)}</span>${on ? icon("check") : ""}</button>`; }).join("")}</div></div>`;
 }

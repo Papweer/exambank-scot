@@ -53,21 +53,20 @@ or style concepts while structure was being judged; palette-only and "by the gui
   2 the selection (30%); Subtext 0 secondary text; Text text (also a toast's, a chip's, a tag's); the accent the main
   buttons, the current page, what is chosen, focus, badges, the star, with its own text colour. The list is at the top
   of `structure.css`. The schemes are the ones the user starred: light Default (white, grey panels, a black accent;
-  once Paper), Catppuccin Latte, Mist, Daylight, Sage, Sand, Rose, Nord light, Rosé Pine Dawn; dark Default (cool dark
-  greys, indigo; once Slate dark), Catppuccin Mocha (also as "Mocha, flipped", the user unsure which), Midnight,
-  Espresso, Nord, Tokyo Night, Rosé Pine. The two Defaults are what a browser starts with (2026-10-17); only a scheme
-  chosen in the menu is kept, so a new default reaches everyone who has not chosen. Every dark one but Mocha is
-  flipped (`flip`): on every Mantle background but the bar, Mantle and Surface 0 trade places, what takes Surface 0
-  there takes Base (a chosen tab Surface 0) and turns Mantle when pointed at. Latte and Mocha are their own palettes
-  (Latte's secondary and faint text a step stronger, as its own read too faint on Mantle); the others give page, text
-  and accent (light ones their panels as Mantle) and the rest is worked out as Catppuccin's: Mantle and Crust a step
-  and two below the page (a dark page's Mantle at least as visible as Mocha's), the rest the text in the page at
-  Mocha's shares (dark) or Latte's (light), secondary text at 4.5:1 and faint at 3:1 on Mantle at least. The theme
-  menu (the palette in the bar) offers Light, Dark or Match this device (the default), then every scheme, light and
-  dark side by side, then the font (2026-10-19, to try the site in others while its font is chosen: 26 of Google
-  Fonts' families, each name in itself, and the device's own; each with a star, the starred first, and Remove, a
-  removed one out of the list till Show removed, both kept in this browser; the menu stays open, the bar and the page
-  measured again once the font is in; IBM Plex Sans the default; the questions keep sqa-font).
+  once Paper), Catppuccin Latte, Sage, Sand, Rose, Nord light, Rosé Pine Dawn; dark Default (cool dark greys, indigo;
+  once Slate dark), Catppuccin Mocha (flipped: its panels and cards in Surface 0), Midnight, Espresso, Nord, Tokyo
+  Night, Rosé Pine. The two Defaults are what a browser starts with (2026-10-17); only a scheme chosen in the menu is
+  kept, so a new default reaches everyone who has not chosen. Every dark one is flipped (`flip`; 2026-10-19: Mocha
+  unflipped, Mist and Daylight dropped): on every Mantle background but the bar, Mantle and Surface 0 trade places,
+  what takes Surface 0 there takes Base (a chosen tab Surface 0) and turns Mantle when pointed at. Latte and Mocha are
+  their own palettes (Latte's secondary and faint text a step stronger, as its own read too faint on Mantle); the
+  others give page, text and accent (light ones their panels as Mantle) and the rest is worked out as Catppuccin's:
+  Mantle and Crust a step and two below the page (a dark page's Mantle at least as visible as Mocha's), the rest the
+  text in the page at Mocha's shares (dark) or Latte's (light), secondary text at 4.5:1 and faint at 3:1 on Mantle at
+  least. The theme menu (the palette in the bar) offers Light, Dark or Match this device (the default), then every
+  scheme, light and dark side by side, then the font (2026-10-19): IBM Plex Sans, the default, or the three others the
+  user kept from 26 tried (Noto Sans, Red Hat Text, Literata), each name in itself, the menu staying open, the bar and
+  the page measured again once the font is in; the questions keep sqa-font.
 
 ## The start page (`home.js`, `home.css`; 2026-10-18)
 

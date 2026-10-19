@@ -5,11 +5,4 @@
 .th-mitem { min-height: calc(var(--ctl) - 2px); padding-block: 4px; }
 .th-mitem .theme-dot { width: 16px; height: 16px; }
 .th-fonts { display: grid; grid-template-columns: 1fr 1fr; gap: 0 4px; }   /* (each font's name in itself) */
-.th-fhead { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-right: 10px; }
-.th-fshow { font-size: .86em; }
-.th-frow { display: flex; align-items: center; min-width: 0; }
-.th-frow .th-fitem { flex: 1; min-width: 0; min-height: calc(var(--ctl) - 2px); padding-block: 4px; font-size: 14px; }
-.th-fact { width: 24px; height: 24px; --icon: 14px; opacity: 0; }   /* (its star and Remove where pointed at, a star given always) */
-.th-frow:is(:hover, :focus-within) .th-fact, .th-frow.starred .th-fstar, .th-frow.out .th-fact { opacity: 1; }
-@media (pointer: coarse) { .th-fact { opacity: 1; } }
-.th-frow.out .th-fitem { opacity: .45; }
+.th-fitem { min-height: calc(var(--ctl) - 2px); padding-block: 4px; font-size: 14px; }
