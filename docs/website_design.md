@@ -23,17 +23,18 @@ or style concepts while structure was being judged; palette-only and "by the gui
   scheme, wherever it is drawn, in the sheet's lower corner, 9 pt from its side and its foot (the user, 2026-10-19:
   smaller margins than the question's): "Modified from an original question © Qualifications Scotland. This version is
   not the original." (a paper built lists such questions at its end instead: below; "modified", not "changed").
-- **The navigation bar** (`nav.js`, `nav.css`): the logo (to the start page), a line, the course as one menu, the page
-  links in two groups (Browse, Practice | Paper builder with its count, My library, a plain link since 2026-10-18) as
-  grey buttons with the current one solid, the theme menu and settings on the right; no search box (search is on
-  Browse); short labels on tablets, tabs at the bottom on phones; it stays in view (no hiding on the way down,
-  2026-10-15). The course picker covers the page (a sheet from the foot on phones): level cards (N5 / H / AH), starred
-  courses (Choose starred puts a star on each subject's corner, so nothing moves), nested boxes of subjects by
-  curriculum area and group with the short names timetables use, laid out evenly (2026-10-18): the area with the most
-  subjects (STEM) across the whole width, its groups side by side each as wide as its subjects, the other areas in one
-  row under it, as wide as each other, each as tall as its own groups (two columns, then one, on narrower screens).
-  Only the courses the site takes are listed, one without questions yet greyed out (2026-10-18); a first visit opens
-  the picker to choose a course (2026-10-18).
+- **The navigation bar** (`nav.js`, `nav.css`): the logo (to the start page) and the site's name, a line, the course
+  as one menu (in full, or short, "AH Physics", where it would be cut, and then without the site's name beside the
+  logo, 2026-10-19), the page links in two groups (Browse, Practice | Paper builder with its count, My library, a
+  plain link since 2026-10-18) as grey buttons with the current one solid, the theme menu and settings on the right;
+  no search box (search is on Browse); short labels on tablets, tabs at the bottom on phones; it stays in view (no
+  hiding on the way down, 2026-10-15). The course picker covers the page (a sheet from the foot on phones): level
+  cards (N5 / H / AH), starred courses (Choose starred puts a star on each subject's corner, so nothing moves), nested
+  boxes of subjects by curriculum area and group with the short names timetables use, laid out evenly (2026-10-18):
+  the area with the most subjects (STEM) across the whole width, its groups side by side each as wide as its subjects,
+  the other areas in one row under it, as wide as each other, each as tall as its own groups (two columns, then one,
+  on narrower screens). Only the courses the site takes are listed, one without questions yet greyed out (2026-10-18);
+  a first visit opens the picker to choose a course (2026-10-18).
 - **Colours** (`themes.js`, `themes.css`; settled 2026-10-16). Every scheme is a palette, Catppuccin's way: twelve
   neutrals (Base, Mantle, Crust, Surface 0-2, Overlay 0-2, Subtext 0-1, Text), an accent and the text on it, the
   status colours, six colours for a course's units in order and a grey for one off the course, a text cursor. The

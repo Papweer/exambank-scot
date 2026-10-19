@@ -1,9 +1,9 @@
-// The navigation bar and its course picker. The bar: the logo, a line, the course as one menu (written in full), the
-// page links in two groups (Browse, Practice | Paper builder with its count, My library), the current page solid, a
-// line under the bar, which stays in view; on the right a theme menu and a settings gear; short labels on tablets, tabs
-// at the bottom on phones. The course picker covers the page: level cards (N5 / H / AH), starred courses, then nested
-// boxes of subjects by curriculum area and group, with the short names timetables use; a course with questions
-// (SITE.courses) loads when picked, one the site will take later is greyed out.
+// The navigation bar and its course picker. The bar: the logo, a line, the course as one menu (in full; short where
+// cut: fitCourse), the page links in two groups (Browse, Practice | Paper builder with its count, My library), the
+// current page solid, a line under the bar, which stays in view; on the right a theme menu and a settings gear; short
+// labels on tablets, tabs at the bottom on phones. The course picker covers the page: level cards (N5 / H / AH),
+// starred courses, then nested boxes of subjects by curriculum area and group, with the short names timetables use; a
+// course with questions (SITE.courses) loads when picked, one the site will take later is greyed out.
 
 // ---------- the courses the site takes (docs/subjects.md: only questions practised one at a time; 75 courses): curriculum
 // areas, each with groups of subjects, and the subjects it does not take at a level (not offered there, no exam, or left out) ----------
@@ -50,8 +50,17 @@ const link = (p, short = state.mode === "tablet") => { const [, l, s] = pageLabe
   return `<a class="nb-link" href="${addressOf(p)}" data-go="${p}" title="${l}">${icon(p)}<span class="lbl">${short ? s : l}</span>${p === "build" ? count() : ""}</a>`; };
 const pageLinks = () => `${link("browse")}${link("practice")}<span class="nb-divider" aria-hidden="true"></span>${link("build")}
   ${link("library")}`;
+const shortCourse = () => `${levelOf(state.course.level)[2]} ${subjectName(state.course.subject)}`;   // ("H Physics", as timetables write it)
 const courseCtl = phone => `<button class="nb-course" data-act="course-menu" aria-haspopup="true" aria-expanded="false" title="Change course"><span class="cname">${esc(phone
-  ? `${levelOf(state.course.level)[2]} ${subjectName(state.course.subject)}` : courseName())}</span>${icon("down", "chev")}</button>`;
+  ? shortCourse() : courseName())}</span>${icon("down", "chev")}</button>`;
+function fitCourse() {                                     // the course in full; short where that would be cut; then, still cut,
+  const c = $(".nb-course .cname"), name = $(".brand-name");   // the site's name left to its mark (as on phones)
+  if (!c || state.mode === "phone") return;
+  c.textContent = courseName();
+  if (name) name.hidden = false;
+  if (c.scrollWidth > c.clientWidth) c.textContent = shortCourse();
+  if (c.scrollWidth > c.clientWidth && name) name.hidden = true;
+}
 
 function navbar() {
   const phone = state.mode === "phone", head = $("#navbar");
@@ -65,7 +74,8 @@ function navbar() {
   setActiveNav();
   requestAnimationFrame(measureNav);
 }
-function measureNav() {
+function measureNav() {                                   // (after the bar is drawn, and as the site's width changes)
+  fitCourse();
   const root = document.documentElement.style;
   root.setProperty("--nav-h", `${$("#navbar").offsetHeight}px`);
   root.setProperty("--bottom-h", `${$("#bottomnav").hidden ? 0 : $("#bottomnav").offsetHeight}px`);
