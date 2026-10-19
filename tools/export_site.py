@@ -18,8 +18,8 @@ and writes
   site/data/<course>/res/<id>.json       the course's sheets (data sheet, relationships sheet) as pages of images
   site/data/<course>/res/<id>/           their page images
 
-Questions are the converter's as extracted (no maintainer fixes yet). The fonts (site/fonts/sqa-font-*, its metrics)
-are tools/sqa_font.py's.
+Questions are the converter's as extracted, with the words a printed paper lost put back from the course's
+text_overrides.json (converter/export.py). The fonts (site/fonts/sqa-font-*, its metrics) are tools/sqa_font.py's.
 """
 import os, re, shutil, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))

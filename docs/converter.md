@@ -422,7 +422,11 @@ wrong labels are fixed in the classification file (`docs/classification.md`).
 `--stage all` (or `questions`) writes each question's file and drawing files under `courses/<course>/review/site/q/`,
 all formulas typeset in one MathJax batch into each file's `maths`, and the list the review page shows
 (`review/site/questions.json`). The working keys (`_…`) a later tool reads stay in it (`export.READ`); the site's
-export leaves them all out.
+export leaves them all out. Words a printed paper lost, of which nothing is in the PDF (a cell's text cut off at its
+foot: Higher 2019's marking instructions, Q3), are put back by hand from the course's `text_overrides.json` (the
+format in `export.py`: the words a run ends with, the runs to put in after them, why), the piece or marking row
+growing a line for each line put in; an override whose words are no longer found is said and left out. The comparison
+then shows that question differing from its PDF there, as it should.
 
 ## MathJax (`tools/mathcheck.mjs`, `converter/mathjax.py`)
 

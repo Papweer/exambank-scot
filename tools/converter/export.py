@@ -5,13 +5,18 @@ site's dataset (docs/converter.md, "The development export").
   collect(q, qs, jobs) per question, then write(qs, jobs) once: one MathJax batch for every formula
   maths_cache(q) -> its formulas typeset by MathJax ({key: w, h, d, svg}), shipped with the question file
   figures_out(q) -> its figures' drawing files (drawings.py) beside the question file
+  fixed(q) -> the words a printed paper lost put back by hand (the course's text_overrides.json)
 What assembly gives, without its working keys (READ lists the private ones something reads).
 """
 import hashlib, json, os
-from common import COURSE_DIR
+from common import COURSE_DIR, load_json
 from converter import assemble, layout, drawings, mathjax
 
 DEV_DIR = os.path.join(COURSE_DIR, "review", "site")
+# Words a printed paper lost (text cut off at a cell's foot, say: nothing of them is in the PDF, so no rule can read
+# them), put back by hand: {question id: [{piece ("stem", "a.i", or "ms.<key>" for a marking row), after (the words a
+# run ends with, once in the piece), runs (text runs and line breaks put in after it), why}]}
+TEXT_OVERRIDES = load_json(os.path.join(COURSE_DIR, "text_overrides.json"), {})
 READ = {"_fill", "_ph", "_check", "_far", "_long", "_reset", "_space"}   # the private keys something reads from an exported question (the
                                                       # pages: a slot's printed text, a formula's printed box; the
                                                       # review tools: figure checks, the re-setting report; the
@@ -106,6 +111,34 @@ def _read(path):
         return fh.read()
 
 
+def fixed(q, overrides=None):
+    """q with its text overrides put in (once: a run already followed by them is left), in place -> q: each line they
+    add grows the piece (or marking row) by a line, moves down what lies under the text and carries a row's column
+    rules that reached its foot to its new foot; one whose words are no longer found is said, not applied"""
+    for fix in (TEXT_OVERRIDES if overrides is None else overrides).get(q["id"], []):
+        where, key = ("ms", fix["piece"][3:]) if fix["piece"].startswith("ms.") else ("pieces", fix["piece"])
+        piece = q.get(where, {}).get(key)
+        spots = [(o, para["runs"], k) for o, _, _ in (assemble.objects(piece) if piece else []) for para in o.get("paras", [])
+                 for k, r in enumerate(para["runs"]) if r.get("s", "").endswith(fix["after"])]
+        if len(spots) != 1:
+            print(f"text_overrides.json: {q['id']} {fix['piece']}: \"{fix['after']}\" found {len(spots)} times, not 1: not applied")
+            continue
+        o, runs, k = spots[0]
+        if runs[k + 1:k + 1 + len(fix["runs"])] == fix["runs"]:
+            continue
+        runs[k + 1:k + 1] = [dict(r) for r in fix["runs"]]
+        style = q.get("ms_style" if where == "ms" else "style", {})
+        grow = sum(1 for r in fix["runs"] if r.get("lb") or r.get("br")) * o.get("lf", style.get("lf", 1.2)) * o.get("size", style.get("size", 11.0))
+        frame = piece["row"]["body"] if "row" in piece else piece
+        for other in frame["objects"]:                     # (what starts under the text, across from it, moves down with it)
+            if other is not o and other.get("y", 0) > o["y"] and other["x"] < o["x"] + o["w"] and o["x"] < other["x"] + other.get("w", 0):
+                other["y"] = round(other["y"] + grow, 2)
+        foot, frame["h"] = frame["h"], round(frame["h"] + grow, 2)
+        if "rules" in frame:
+            frame["rules"] = [[x, y0, frame["h"] if y1 >= foot - 0.01 else y1] for x, y0, y1 in frame["rules"]]
+    return q
+
+
 def collect(q, qs, jobs):
     """an assembled question taken for the export: its figure files written, its formulas listed for the batch"""
     figures_out(q)
@@ -122,6 +155,6 @@ def write(qs, jobs):
         q["maths"] = maths_cache(q, typeset=False)
         path = os.path.join(DEV_DIR, "q", f"{q['id']}.json")
         with open(path, "w") as fh:
-            json.dump(_public(q), fh, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+            json.dump(fixed(_public(q)), fh, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
         paths.append(path)
     return paths

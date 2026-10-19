@@ -154,10 +154,12 @@ COURSE=<course> .venv/bin/python tools/parts.py      # each written question's p
 Each prints a line per paper: check the question numbers run without gaps and the parts have marking rows. Where a
 number or a label cannot be read, add it by hand (`question_overrides.json`, `parts_overrides.json`: the formats are in
 `questions.py` and `parts.py`; `ms_inject` there names a label a scheme misprints, old AH 2013's "A" and "B" for 9(a)
-and (b)). Without multiple choice, a scheme's rows start at its "Marking Instructions for each Question" heading (or
-2007-2009's "Sample answer and mark allocation"): its general principles come first, with numbered lists of their
-own. The index steps' layout rules (where Paper 2 starts, the MARKS column, two-column
-multiple choice) were tuned on Higher Physics: expect to adjust them on the first papers of another subject.
+and (b)). Words a PDF itself lost (a table cell's text cut off at its foot) go in `text_overrides.json`, put in by the
+converter's export (`docs/converter.md`, "The development export"). Without multiple choice, a scheme's rows start at
+its "Marking Instructions for each Question" heading (or 2007-2009's "Sample answer and mark allocation"): its general
+principles come first, with numbered lists of their own. The index steps' layout rules (where Paper 2 starts, the MARKS
+column, two-column multiple choice) were tuned on Higher Physics: expect to adjust them on the first papers of another
+subject.
 
 Check: per paper, the number of questions the paper has, numbered without gaps; every written part with a marking row
 (`parts.py`'s line per paper); a few papers of each series opened beside their index (the regions on the right pages).
