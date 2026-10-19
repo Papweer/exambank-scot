@@ -244,16 +244,21 @@ COLUMN = {"response": "expected response", "marks": "marks", "guidance": "additi
 
 
 def scheme_row(row):
-    """a marking row's columns, each read top to bottom (a column's objects are those starting within it)"""
+    """a marking row's columns, each read top to bottom (a column's objects are those starting within it; a table
+    starting left of the first, the row's own grid, the first's), then its notes (a text starting left of the first
+    column: printed across the whole table, AH Mathematics' notes and commonly observed responses)"""
     objs, edges, x = row.get("body", {}).get("objects", []), [], 0.0
     for c in row.get("cols") or [{"role": "response", "w": 1e9}]:
         edges.append((x, x + c["w"], c["role"]))
         x += c["w"]
+    notes = [o for o in objs if o.get("x", 0) < -1 and o["t"] != "table"]
     out = []
-    for x0, x1, role in edges:
-        text = " ".join(lines([o for o in objs if x0 - 1 <= o.get("x", 0) < x1 - 1]))
+    for k, (x0, x1, role) in enumerate(edges):
+        text = " ".join(lines([o for o in objs if o not in notes and (x0 - 1 <= o.get("x", 0) or k == 0) and o.get("x", 0) < x1 - 1]))
         if text:
             out.append(f"{COLUMN.get(role, role)}: {text}")
+    if notes:
+        out.append(f"notes: {' '.join(lines(notes))}")
     return " / ".join(out)
 
 
