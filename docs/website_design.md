@@ -23,7 +23,9 @@ or style concepts while structure was being judged; palette-only and "by the gui
   scheme, wherever it is drawn, in the sheet's lower corner, 9 pt from its side and its foot (the user, 2026-10-19:
   smaller margins than the question's): "Modified from an original question © Qualifications Scotland. This version is
   not the original." (a paper built lists such questions at its end instead: below; "modified", not "changed").
-- **The navigation bar** (`nav.js`, `nav.css`): the logo (to the start page) and the site's name, a line, the course
+- **The navigation bar** (`nav.js`, `nav.css`): the logo (to the start page; 2026-10-19: a solid sheet, its corner
+  turned, with an italic e cut out of it, Playfair Display's, in the scheme's accent; `LOGO` in `build.py`, which also
+  makes the tab's icon and a phone's home-screen icon from it, white on black) and the site's name, a line, the course
   as one menu (in full, or short, "AH Physics", where it would be cut, and then without the site's name beside the
   logo, 2026-10-19), the page links in two groups (Browse, Practice | Paper builder with its count, My library, a
   plain link since 2026-10-18) as grey buttons with the current one solid, the theme menu and settings on the right;

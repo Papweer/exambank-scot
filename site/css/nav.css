@@ -10,7 +10,10 @@
 .nb-right { display: flex; align-items: center; justify-content: flex-end; gap: 6px; flex: none; margin-left: auto; }
 .brand { display: flex; align-items: center; gap: 9px; flex: none; font-weight: 600; white-space: nowrap; }
 .brand-mark { display: grid; place-items: center; width: 30px; height: 30px; flex: none; border-radius: 9px; background: var(--accent); color: var(--on-accent); --icon: 20px; }
-.brand-mark .icon { stroke-width: 2; }
+.brand-mark .logo { width: 20px; height: 20px; overflow: visible; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.logo-sheet { fill: currentColor; stroke: currentColor; }
+.logo-fold { fill: none; stroke: var(--accent); }   /* (the fold and the e cut out: the accent behind them) */
+.logo-e { fill: var(--accent); }
 .brand-name { font-size: 17px; font-weight: 700; letter-spacing: -.01em; }   /* (the site's name: larger than the bar's text) */
 
 /* the course */
