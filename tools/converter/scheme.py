@@ -162,8 +162,10 @@ def _split(t):
         return t, None                                    # (not one block inside one column)
     within = lambda c: (c["r"] >= r_lo and c["r"] + c.get("rs", 1) <= r_hi and c["c"] >= lo
                         and c["c"] + c.get("cs", 1) <= hi)
-    data = {"t": "table", "id": t["id"], "x": round(t["x"] + sum(cols[:lo]), 2), "y": round(t["y"] + sum(rows[:r_lo]), 2),
-            "cols": cols[lo:hi], "rows": rows[r_lo:r_hi], "stroke": t["stroke"],
+    x, y = round(t["x"] + sum(cols[:lo]), 2), round(t["y"] + sum(rows[:r_lo]), 2)
+    w, h = round(sum(cols[lo:hi]), 2), round(sum(rows[r_lo:r_hi]), 2)
+    data = {"t": "table", "id": t["id"], "x": x, "y": y, "w": w, "from": [x, y, round(x + w, 2), round(y + h, 2)],
+            "cols": cols[lo:hi], "rows": rows[r_lo:r_hi], "stroke": t["stroke"],   # (its box: what is under it keeps its gap)
             "cells": [{**c, "r": c["r"] - r_lo, "c": c["c"] - lo} for c in t["cells"] if within(c)],
             "rules": {"h": [[e - r_lo, max(c0, lo) - lo, min(c1, hi) - lo] for e, c0, c1 in t["rules"]["h"]
                             if r_lo <= e <= r_hi and c0 < hi and c1 > lo],
@@ -291,6 +293,12 @@ def row(piece, layout=None, key=None):
                 contents[c].append(slot)
     marks = next((_marks(contents[c]) for c, r in sorted(roles.items()) if r == "marks"), None)
     label_x = [(edges[c], edges[c + 1]) for c, r in roles.items() if r == "labels"]
+    if data:                                              # (a grid split out of the row, AH Mathematics' row over its
+        dx = [data["x"] + sum(data["cols"][:k]) for k in range(len(data["cols"]) + 1)]   # notes: the labels in its
+        for cell in data["cells"]:                                                         # question column go too)
+            mid = (dx[cell["c"]] + dx[cell["c"] + cell.get("cs", 1)]) / 2
+            if any(a - 1 <= mid <= b + 1 for a, b in label_x):
+                cell["children"] = [o for o in cell["children"] if not ((o["t"] == "slot" and o["k"] in ("num", "label")) or _label(o))]
     in_labels = {id(o) for c, r in roles.items() if r == "labels" for o in contents[c]} | \
         {id(o) for o in everything if any(a - 1 <= (object_box(o)[0] + object_box(o)[2]) / 2 <= b + 1 for a, b in label_x)}
     own = key.split(".")[-1] if key else None
