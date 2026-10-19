@@ -184,6 +184,11 @@ await page.evaluate(() => { const on = C.entries.filter(e => e.in_spec !== "no")
 await until(() => document.querySelectorAll(".bd-book .bd-page").length > 10);
 const books = await page.$$eval(".bd-book", els => els.map(b => b.querySelectorAll(".bd-page").length));
 check(books.length === 2 && books.every(n => n % 4 === 0), "two booklets of whole folded sheets", JSON.stringify(books));
+check(await page.evaluate(() => document.querySelector(".bd-scroll > .bd-addslot[data-act='bd-addq']") === document.querySelector(".bd-scroll").lastElementChild), "Add questions follows the last page");
+await page.click('[data-act="course-menu"]');
+await page.click('.pop [data-act="cp-level"]:not([aria-selected="true"])');
+check(await page.evaluate(() => !!document.querySelector(".pop.cp")), "the course picker stays open on the builder as a level is chosen");
+await page.keyboard.press("Escape");
 check(await page.$$eval(".bd-page[data-kind='cover'] .bd-notice", els => els.length === 2 && els.every(e => /Qualifications Scotland/.test(e.textContent) && !/practice/i.test(e.textContent))),
       "each cover carries the notice");
 const listed = await page.evaluate(async () => { const was = state.basket; state.basket = [...was, C.mine[0].id]; render(); await new Promise(r => setTimeout(r, 300));

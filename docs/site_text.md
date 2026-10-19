@@ -82,13 +82,13 @@ Found a mistake, or own something on this site and want it taken down? Write to 
 **The filters** _(the sidebar, Practice's What panel and the All filters window)_
 - _The All filters window's groups_: What it covers · The question · Where it comes from · Your paper and practice ·
   Your questions
-- _Filter names_: Unit and topic · Multiple choice or written (Calculator in Mathematics) · Type of question · Routine or non-routine
+- _Filter names_: Unit and topic · Question type (Calculator in Mathematics) · Kind of question · Routine or non-routine
   · Difficulty · Marks · Years · Relationships used (From the formulae list in Mathematics) · Command words · Course
   version · Current course · Your paper · Your practice · Starred · Your own questions
 - _A unit's name, on hover_: Show its topics / Hide its topics
-- _Routine or non-routine, its info icon_: Non-routine questions are very hard questions that ask for something extra, such as a step the question doesn't lead you to, an open-ended question or several ideas put together.
+- _Routine or non-routine, its info icon_: Non-routine questions ask for something extra, such as a step the question doesn't lead you to, an open-ended question or several ideas put together.
 - _Routine chip, on hover_: A question that is not non-routine.
-- _Non-routine chip, on hover_: Very hard questions that ask for something extra, such as a step the question doesn't lead you to, an open-ended question or several ideas put together.
+- _Non-routine chip, on hover_: Questions that ask for something extra, such as a step the question doesn't lead you to, an open-ended question or several ideas put together.
 - _Difficulty, its info icon_: How candidates do on a part. Challenging: fewer than half usually get it right. Normal:
   most do.
 - _Challenging chip, on hover_: Fewer than half of candidates usually get it right

@@ -93,6 +93,7 @@ function bdFit() {
   const natural = BD.view === "spread" ? 2 * PAGE.w + 18 : PAGE.w, cs = getComputedStyle(scroll);
   const room = scroll.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
   BD.z = BD.zoom == null ? Math.max(0.2, Math.min(PRINT, (room - 8) / natural)) : BD.zoom * PRINT;
+  scroll.style.setProperty("--bd-w", `${natural * BD.z}px`);   // (the pages' width: Add questions after them as wide)
   for (const [s, w, h] of $$(".bd-sheets").map(s => [s, s.offsetWidth, s.offsetHeight])) scaleBox(s, BD.z, w, h);
   for (const v of $$(".bd-zoomval")) v.textContent = `${Math.round(BD.z / PRINT * 100)}%`;
   bdPlaceTools();
@@ -579,7 +580,8 @@ function renderBuild(main) {
         ${all.length ? panel("Marks breakdown", bdBalance(), { cls: "bd-panel" }) : ""}</aside>
       <section class="bd-canvas" aria-label="The paper's pages">
         <div class="bd-scroll">${!all.length ? empty : ms ? `<section class="bd-book" data-n="ms"><h2 class="bd-booklabel">Marking instructions</h2><div class="bd-sheets" data-view="${BD.view}"></div></section>`
-          : books.map(b => `<section class="bd-book" id="bd-book-${b.n}" data-n="${b.n}">${books.length > 1 || BD.answers ? `<h2 class="bd-booklabel">${books.length > 1 ? `Paper ${b.n}` : "The paper"}${BD.answers ? "’s answer booklet" : ""}<span> · ${plural(b.pages.length, "page")}</span></h2>` : ""}<div class="bd-sheets" data-view="${BD.view}"></div></section>`).join("")}</div>
+          : books.map(b => `<section class="bd-book" id="bd-book-${b.n}" data-n="${b.n}">${books.length > 1 || BD.answers ? `<h2 class="bd-booklabel">${books.length > 1 ? `Paper ${b.n}` : "The paper"}${BD.answers ? "’s answer booklet" : ""}<span> · ${plural(b.pages.length, "page")}</span></h2>` : ""}<div class="bd-sheets" data-view="${BD.view}"></div></section>`).join("")
+          + `<button class="bd-addslot" data-act="bd-addq">${icon("plus")}<span>Add questions</span></button>`}</div>
         <div class="bd-qtools" role="toolbar" aria-label="The question's tools" hidden></div><div class="bd-stools" hidden></div>
         <div class="bd-float" role="toolbar" aria-label="View">${tools}</div></section>
       <aside class="bd-side bd-right" aria-label="The paper and its layout">${bdPaperPanel(summary)}${panel("Layout", bdLayout(), { actions: x("bd-x-lay"), cls: "bd-panel bd-layout" })}</aside>
@@ -783,7 +785,7 @@ document.addEventListener("click", ev => {
     return;
   }
   const t = ev.target.closest("[data-act], [data-go]");
-  if (t?.closest(".pop")) closePop();                      // (a menu's item done, or a window opened from it)
+  if (t?.closest(".pop") && $("#main").contains(state.popAnchor)) closePop();   // (a menu of the page's done, or a window opened from it; the bar's own stay open)
   if (!t?.dataset.act?.startsWith("bd-") || t.disabled) return;
   const d = t.dataset;
   if (d.scrim && ev.target !== t) return;                  // (a window's own clicks, not its backdrop's)

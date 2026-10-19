@@ -77,6 +77,10 @@ body.bd-dragging, body.bd-dragging * { cursor: grabbing !important; }
 .bd-booklabel { font-size: 1em; font-weight: 600; }
 .bd-booklabel span { color: var(--subtext0); font-weight: 500; }
 .bd-sheets { display: flex; flex-direction: column; gap: 18px; }
+.bd-addslot { align-self: safe center; flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; width: min(100%, var(--bd-w, 100%));
+              min-height: 140px; margin-top: -12px; border: 2px dashed var(--surface2); border-radius: var(--r-panel); background: none; color: var(--subtext0); font-weight: 600; cursor: pointer; }
+.bd-addslot:hover { border-color: var(--accent); color: var(--accent); }
+.bd-addslot .icon { --icon: 22px; }   /* (after the last page: Add questions where the paper ends) */
 .bd-sheets[data-view="spread"] { display: grid; grid-template-columns: repeat(2, auto); gap: 18px; }
 .bd-page { position: relative; width: 595.28px; height: 841.89px; flex: none; overflow: hidden; background: #fff; color: #000; font-family: "sqa-font", sans-serif;
            box-shadow: var(--shadow-paper); filter: var(--paper-filter); }

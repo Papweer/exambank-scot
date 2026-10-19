@@ -184,12 +184,12 @@ marking scheme, export and sharing.
   then Pages: covers (Edit beside them opens the cover editor), each of the course's sheets, blank pages for booklet
   printing (each booklet made up to a multiple of 4 pages), extra answer pages; then Questions: numbering, relabelling
   parts, showing sources.
-- **Adding questions and choosing parts**: Add questions goes to Browse, with a bar at its top back to the paper; a new
-  question goes at the end of its section, with the parts the page showed (2026-10-19: those Browse's filters or the
-  current course left out stay out, those brought back with Show stay in). Parts are chosen in a window (a list): a part
-  left out is not drawn; the parts left are relabelled when Relabel parts is on; a kept part that uses one left out gets
-  its result stated before it (the bank's `given`, editable on the page, marked on screen); a question keeps at least
-  one part.
+- **Adding questions and choosing parts**: Add questions (Contents' Add, or a dashed Add questions after the last page,
+  2026-10-19) goes to Browse, with a bar at its top back to the paper; a new question goes at the end of its section,
+  with the parts the page showed (2026-10-19: those Browse's filters or the current course left out stay out, those
+  brought back with Show stay in). Parts are chosen in a window (a list): a part left out is not drawn; the parts left
+  are relabelled when Relabel parts is on; a kept part that uses one left out gets its result stated before it (the
+  bank's `given`, editable on the page, marked on screen); a question keeps at least one part.
 - **The marking scheme**, from the floating tools: the marking instructions in place of the pages, as pages of their
   own as they will print (a header over every question, Section 1's answers in one table, a long scheme split
   between rows), showing only the parts kept, numbered and labelled as in the paper (`site/js/core/scheme.js` takes

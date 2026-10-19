@@ -202,7 +202,8 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
    in place of one left out (q-given): a faint bar beside it. On the paper: its own colours in every scheme */
 .q-cut { display: flex; align-items: center; gap: 8px; color: #6b7280; font: 500 9.5px/1 var(--font); white-space: nowrap; }
 .q-cut::before, .q-cut::after { content: ""; flex: 1; min-width: 12px; border-top: 1px dashed #c3c8cf; }
-.q-cut-show { padding: 2px 8px; border: 1px solid #c3c8cf; border-radius: 999px; background: #fff; color: #374151; font: inherit; font-weight: 600; cursor: pointer; }
+.q-cut-show { padding: 3px 9px; border: 0; border-radius: 999px; box-shadow: inset 0 0 0 1px #c3c8cf; background: #fff; color: #374151; font: inherit; font-weight: 600;
+               cursor: pointer; appearance: none; }   /* (its outline a shadow: Firefox drew a rounded border in pieces, seams showing at some scales) */
 .q-cut-show:hover { background: #eef0f3; }
 .q-adapted { position: absolute; left: 9px; bottom: 8px; color: #9ca3af; font: 6.5px/1 var(--font); white-space: nowrap; }   /* (a question of yours copied from
    the bank's, in its sheet's lower corner: ui.js's sheet; its baseline as far from the foot as its start from the side) */

@@ -18,12 +18,12 @@ function browseFilters() {
   const hasRels = Object.keys(C.tax.formulas || {}).length > 0;
   FILTERS = [
     { id: "topic", name: "Unit and topic", group: "content", main: true, ctl: "topics" },
-    ...(courseSections().length > 1 ? [{ id: "type", name: calcCourse() ? "Calculator" : "Multiple choice or written", group: "question", main: true, opts: courseSections(), get: sectionOf }] : []),
-    { id: "kind", name: "Type of question", group: "question", main: true, opts: (C.tax.kinds || []).map(k => [k, kindName(k)]), get: e => e.kind },
+    ...(courseSections().length > 1 ? [{ id: "type", name: calcCourse() ? "Calculator" : "Question type", group: "question", main: true, opts: courseSections(), get: sectionOf }] : []),
+    { id: "kind", name: "Kind of question", group: "question", main: true, opts: (C.tax.kinds || []).map(k => [k, kindName(k)]), get: e => e.kind },
     { id: "demand", name: "Routine or non-routine", group: "question", main: true, get: e => markedParts(e).map(demandOf),
       opts: [["routine", DEMAND_NAMES.routine, "A question that is not non-routine."],
-             ["non", DEMAND_NAMES.non, "Very hard questions that ask for something extra, such as a step the question doesn't lead you to, an open-ended question or several ideas put together."]],
-      info: "Non-routine questions are very hard questions that ask for something extra, such as a step the question doesn't lead you to, an open-ended question or several ideas put together." },
+             ["non", DEMAND_NAMES.non, "Questions that ask for something extra, such as a step the question doesn't lead you to, an open-ended question or several ideas put together."]],
+      info: "Non-routine questions ask for something extra, such as a step the question doesn't lead you to, an open-ended question or several ideas put together." },
     { id: "hard", name: "Difficulty", group: "question", main: true, get: e => markedParts(e).map(hardOf),
       opts: [["yes", "Challenging", "Fewer than half of candidates usually get it right"], ["no", "Normal", "Most candidates usually get it right"]],
       info: "How candidates do on a part. Challenging: fewer than half usually get it right. Normal: most do." },
