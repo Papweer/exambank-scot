@@ -60,10 +60,10 @@ or style concepts while structure was being judged; palette-only and "by the gui
 
 What `/` and the logo open, for the course shown (a first visit opens the course picker over it): the course's name, a
 line on what the site is (every past-paper question of the years it has, shown as printed with its marking
-instructions, to practise or to make papers from), then its pages as cards, each named as the bar names it with a line
-or two on what it is for and the way in: the two things people come for first, Practise questions (Practice, the main
-button) and Make a paper (Paper builder), then Find a question (Browse) and Your papers and questions (My library); the
-notice on whose the questions are at its foot. The bar keeps its order (Browse before Practice).
+instructions, to practise or to make papers from), then its pages as four cards alike (2026-10-19: no page put first, no
+button of another colour), in the bar's order: Find a question (Browse), Practise questions (Practice), Make a paper
+(Paper builder), Your papers and questions (My library), each named as the bar names it with a line or two on what it
+is for and the way in; the notice on whose the questions are at its foot.
 
 ## Browse (`browse.js`, `browse.css`)
 
