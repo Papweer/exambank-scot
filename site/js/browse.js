@@ -18,15 +18,15 @@ function browseFilters() {
   const hasRels = Object.keys(C.tax.formulas || {}).length > 0;
   FILTERS = [
     { id: "topic", name: "Unit and topic", group: "content", main: true, ctl: "topics" },
-    ...(courseSections().length > 1 ? [{ id: "type", name: calcCourse() ? "Calculator" : "Question type", group: "question", main: true, opts: courseSections(), get: sectionOf }] : []),
-    { id: "kind", name: "Kind of question", group: "question", main: true, opts: (C.tax.kinds || []).map(k => [k, kindName(k)]), get: e => e.kind },
+    ...(courseSections().length > 1 ? [{ id: "type", name: calcCourse() ? "Calculator" : "Multiple choice or written", group: "question", main: true, opts: courseSections(), get: sectionOf }] : []),
+    { id: "kind", name: "Type of question", group: "question", main: true, opts: (C.tax.kinds || []).map(k => [k, kindName(k)]), get: e => e.kind },
     { id: "demand", name: "Routine or non-routine", group: "question", main: true, get: e => markedParts(e).map(demandOf),
-      opts: [["routine", DEMAND_NAMES.routine, "A task the course practises, done by its usual method, however long or tricky"],
-             ["non", DEMAND_NAMES.non, "Asks for more than the course practises: a step of its own, an unfamiliar setting or an open-ended question"]],
-      info: "How a part's task compares with what the course practises. Routine: the course's usual method, used as it is practised, however long the part is or however often candidates slip up. Non-routine: asks for more, such as a step the question doesn't lead you to, several ideas put together, an unfamiliar situation or an open-ended question. A question is found by any of its parts." },
+      opts: [["routine", DEMAND_NAMES.routine, "A question that is not non-routine."],
+             ["non", DEMAND_NAMES.non, "Very hard questions that ask for something extra, such as a step the question doesn't lead you to, an open-ended question or several ideas put together."]],
+      info: "Non-routine questions are very hard questions that ask for something extra, such as a step the question doesn't lead you to, an open-ended question or several ideas put together." },
     { id: "hard", name: "Difficulty", group: "question", main: true, get: e => markedParts(e).map(hardOf),
       opts: [["yes", "Challenging", "Fewer than half of candidates usually get it right"], ["no", "Normal", "Most candidates usually get it right"]],
-      info: "How candidates do on a part, from what the exam's course reports find year after year. Challenging: fewer than half usually get it right. Normal: most do. A question is found by any of its parts." },
+      info: "How candidates do on a part. Challenging: fewer than half usually get it right. Normal: most do." },
     { id: "marks", name: "Marks", group: "question", ctl: "range", lo: C.marks[0], hi: C.marks[1], unit: "marks", get: e => e.marks },
     { id: "year", name: "Years", group: "source", ctl: "range", lo: C.years[0], hi: C.years[1], unit: "", get: year },
     ...(hasRels ? [{ id: "rel", name: C.profile.rels.used, group: "content", ctl: "rels", get: e => e.formulas }] : []),
@@ -123,7 +123,7 @@ const offMode = (st = B) => [...(st.sel.spec || [])][0] || "";
 const OFF_NEXT = { "": "with", with: "only", only: "" };
 function cycleHtml(f, c, s) {
   const m = [...s][0] || "", next = { "": "include them", with: "show only them", only: "leave them out" }[m];
-  return `<button class="check b-cycle" role="checkbox" aria-checked="${{ "": "false", with: "true", only: "mixed" }[m]}" data-act="f-cycle" data-f="${f.id}" title="Questions not on the current course: click to ${next}">
+  return `<button class="check b-cycle" role="checkbox" aria-checked="${{ "": "false", with: "true", only: "mixed" }[m]}" data-act="f-cycle" data-f="${f.id}" title="Questions no longer on the current course: click to ${next}">
     <span class="box">${icon(m === "only" ? "minus" : "check")}</span><span class="check-label">${m === "only" ? "Only" : "Include"} questions not on the current course</span><span class="count">${c.off || 0}</span></button>`;
 }
 // a range: a bar with a handle at each end, dragged (or moved with the arrow keys) to set the bounds
@@ -140,11 +140,14 @@ function paintRange(box, f, lo, hi) {                      // (while dragging: t
   for (const t of $$(".range2-thumb", box)) { const v = t.dataset.end === "lo" ? lo : hi; t.style.left = `${pctOf(f, v)}%`; t.setAttribute("aria-valuenow", v); }
   $("[data-out=lo]", box).textContent = lo; $("[data-out=hi]", box).textContent = hi;
 }
-function relsHtml(c, s, st = B) {                          // the relationships sheet's relationships, a column per unit, with a box to find one
+// the relationships sheet's relationships, a group per unit, with a box to find one; a group at least as wide as its widest
+// typeset relationship (from its picture's width, in ex), the groups wrapping onto as many rows as they need
+const relWidth = f => parseFloat(/width="([\d.]+)ex"/.exec(C.rels[f]?.svg || "")?.[1]) || 0;
+function relsHtml(c, s, st = B) {
   const q = st.relQ.trim().toLowerCase();
   const units = Object.entries(C.tax.formulas).map(([u, fs]) => [u, fs.filter(f => !q || `${f} ${relText(f)}`.toLowerCase().includes(q))]).filter(([, fs]) => fs.length);
   return `<label class="field search b-rel-find">${icon("search")}<span class="sr">Find a relationship</span><input id="f-rel-q" type="search" placeholder="Find a relationship" value="${esc(st.relQ)}" autocomplete="off"></label>
-    <div class="b-rel-cols">${units.map(([u, fs]) => `<div class="b-subchips"><span class="fgroup-title">${esc(u)}</span><div class="chips">${fs.map(f =>
+    <div class="b-rel-cols">${units.map(([u, fs]) => `<div class="b-subchips" style="--w: ${Math.max(...fs.map(relWidth)).toFixed(1)}ex"><span class="fgroup-title">${esc(u)}</span><div class="chips">${fs.map(f =>
       `<button class="chip b-rel${!c[f] && !s.has(f) ? " zero" : ""}" data-act="f-chip" data-f="rel" data-v="${esc(f)}" aria-pressed="${s.has(f)}" aria-label="${esc(relText(f))}">${relHtml(f)}<span class="count">${c[f] || 0}</span></button>`).join("")}</div></div>`).join("")
       || `<p class="hint">No relationship matches.</p>`}</div>`;
 }
@@ -331,7 +334,7 @@ function modalHtml() {                                     // a question opened 
     <div class="b-pv-tags">${metaTags(e)}<span class="tag">${esc(kindName(e.kind))}</span><span class="tag">${plural(e.marks, "mark")}</span>${calcCourse() ? `<span class="tag">${sectionName(e)}</span>` : ""}${recTag(e.id)}</div>${partsLine(e)}
     <div class="b-pv-bar">${tabs([["question", "Question"], ["scheme", e.type === "mcq" ? "Answer" : "Marking scheme"]], B.previewTab, "b-tab")}</div>
     <div class="desk b-desk" data-${B.previewTab === "scheme" ? "scheme" : "q"}="${e.id}"></div>
-    <div class="b-pv-actions"><a class="btn ghost" href="${addressOf("question", e.id)}" data-go="question" data-arg="${e.id}" title="The question on a page of its own, with its details">${icon("right")}<span class="lbl">Open in new page</span></a>
+    <div class="b-pv-actions"><a class="btn ghost" href="${addressOf("question", e.id)}" data-go="question" data-arg="${e.id}" title="The question on a separate page, with its details">${icon("right")}<span class="lbl">Open in new page</span></a>
       ${addBtn(e.id, { kind: "primary" })}</div>`;
 }
 function renderModal() {
@@ -491,7 +494,7 @@ function partsCut(e) {
   const byLabel = Object.fromEntries((e.parts || []).map(p => [p.label, p]));
   return labels => {
     const ls = labels.filter(l => byLabel[l]?.marks != null), names = (ls.length ? ls : labels).map(label);
-    const why = ls.length && ls.every(l => offPart(byLabel[l])) ? "not on the current course" : "left out by your filters";
+    const why = ls.length && ls.every(l => offPart(byLabel[l])) ? "not on the current course" : "hidden by your filters";
     return `${names.length > 1 ? `Parts ${names[0]} to ${names.at(-1)}` : `Part ${names[0]}`} ${why}`;
   };
 }

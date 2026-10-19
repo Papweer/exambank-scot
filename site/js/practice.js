@@ -20,7 +20,7 @@ const PR = {
   sheet: null, showQ: null, resultsY: 0,                   // the sheet open in the panel; a part's question shown while marking; the results' scroll
 };
 perCourse(PR, () => ({ src: null, sel: {}, units: new Set(), relQ: "", run: null, sheet: null, showQ: null, resultsY: 0 }));
-const PR_TIMERS = [["off", "No timer"], ["exam", "Exam pace"], ["extra", "Extra time (+25%)"], ["reduced", "Less time (−20%)"]];
+const PR_TIMERS = [["off", "No timer"], ["reduced", "Less time (−20%)"], ["exam", "Exam pace"], ["extra", "Extra time (+25%)"]];
 const PR_FACTOR = { off: 0, exam: 1, extra: 1.25, reduced: 0.8 };
 const pace = section => { const x = C.profile.exam?.[section]; return x ? x.minutes * 60 / x.marks : 0; };   // s a mark, as in the course's exam (none: no such section)
 const bySection = list => courseSections().flatMap(([k]) => list.filter(e => sectionOf(e) === k));   // (Section 1, then 2; Paper 1, then 2)
@@ -125,9 +125,10 @@ function tick() {
 }
 
 // ---------- drawing: a question with the parts shown, its scheme, one part's question ----------
-function trimmed(q, keep, n) {                             // the question with only the pieces kept (null: all), numbered n
-  if (!keep) return { ...q, source: { ...q.source, q: n } };
-  return { ...q, source: { ...q.source, q: n }, pieces: Object.fromEntries(Object.entries(q.pieces).filter(([k]) => k === "stem" || keep.has(k))),
+function trimmed(q, keep, n = null) {                      // the question with only the pieces kept (null: all); a scheme numbered n
+  const source = n == null ? q.source : { ...q.source, q: n };   // (a question's number is drawQuestion's num: the printed one's place kept)
+  if (!keep) return { ...q, source };
+  return { ...q, source, pieces: Object.fromEntries(Object.entries(q.pieces).filter(([k]) => k === "stem" || keep.has(k))),
            ms: Object.fromEntries(Object.entries(q.ms || {}).filter(([k]) => k === "q" || keep.has(k))) };
 }
 function partWithLeadIns(q, label) {
@@ -153,8 +154,8 @@ function drawDesk(desk) {
     const q = C.q[id], ps = it.parts, n = +desk.dataset.i + 1;
     const answer = q.type === "mcq" && (PR.run.done[id] || PR.run.finished) ? C.byId[id].answer : null;   // (boxed once answered, or when marking)
     desk.innerHTML = "";
-    if (kind === "q") desk.appendChild(sheet(drawQuestion(trimmed(q, null, n), { answer, keep: withRevealed(id, ps), cut: partsCut(C.byId[id]) })));   // (parts left out cut, with Show)
-    else if (kind === "part") desk.appendChild(sheet(drawQuestion(trimmed(q, desk.dataset.part === "q" ? null : partWithLeadIns(q, desk.dataset.part), n), { answer })));
+    if (kind === "q") desk.appendChild(sheet(drawQuestion(q, { num: n, answer, keep: withRevealed(id, ps), cut: partsCut(C.byId[id]) })));   // (parts left out cut, with Show)
+    else if (kind === "part") desk.appendChild(sheet(drawQuestion(trimmed(q, desk.dataset.part === "q" ? null : partWithLeadIns(q, desk.dataset.part)), { num: n, answer })));
     else { const s = drawScheme(trimmed(q, ps && new Set(ps), n)); if (s) desk.appendChild(sheet(s, { pad: 14, cls: "scheme-sheet" })); }
     fit(desk);
     widthObs.observe(desk);
@@ -253,8 +254,8 @@ function filtersHtml() {                                   // Browse's filters w
       ${others.length ? `<section class="fgroup b-f"><h3 class="fgroup-title b-ftitle">Other filters in use</h3><div class="chips">${chipsOf(others, PR)}</div></section>` : ""}</div></section>`;
 }
 function modeHtml() {
-  const modes = [["one", "One at a time", "Each question, then its marking scheme or answer straight away."],
-                 ["paper", "As a paper", "All of them first, like an exam, then mark them against the marking instructions."]];
+  const modes = [["one", "One at a time", "Questions one at a time, mark before moving on."],
+                 ["paper", "As a paper", "All questions at once, then mark after you finish."]];
   return `<div class="fgroup"><h3 class="fgroup-title">Mode</h3><div class="pr-modes" role="radiogroup">${modes.map(([v, l, d]) =>
     `<button class="pr-modecard" role="radio" data-act="pr-mode" data-v="${v}" aria-checked="${PR.mode === v}">${icon(v === "one" ? "practice" : "build")}<b>${l}</b><span>${d}</span></button>`).join("")}</div></div>`;
 }
@@ -548,10 +549,9 @@ function openLink(arg) {                                   // a shared set: its 
 function share(ids, match, mode) {                         // the link, and a QR code of it to scan from a board or a phone
   const link = shareLink(ids, match, mode);
   dialog("Share this set", `<p>Anyone with the link gets the same ${plural(ids.length, "question")} in Practice${mode === "paper" ? ", as a paper" : ""}. Their answers and marks stay in their own browser.</p>
-    <div class="pr-qr" id="pr-qr"><span class="hint">Making the QR code…</span></div>
-    <label class="field wide pr-sharefield"><span class="sr">Link</span><input id="pr-link" readonly value="${esc(link)}"></label>`,
-    [["Close", "", null], ["Copy the link", "primary", () => copyText(link)]]);
-  $("#pr-link")?.select();
+    <div class="pr-qr" id="pr-qr"><span class="hint">Creating the QR code…</span></div>${linkRowHtml(link)}`,
+    navigator.share ? [["Close", "", null], ["Share…", "primary", () => shareSheet(`${C.name}: ${plural(ids.length, "question")} to practise`, link)]] : [["Close", "primary", null]]);
+  $(".share-link input")?.select();
   qrInto("#pr-qr", link, 220);
 }
 

@@ -1,4 +1,4 @@
-# exambank.scot
+# ExamBank Scot
 
 Past-paper questions from SQA exams, converted from the original PDFs into editable questions (text, maths and
 drawings placed as the paper prints them) with their marking schemes, classified, and served by a static website to

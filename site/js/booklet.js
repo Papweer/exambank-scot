@@ -363,7 +363,7 @@ function bdSchemePages() {
   return pages.map((pg, k) => {
     const a4 = document.createElement("div");
     a4.className = "bd-page bd-mspage";
-    if (pg.cover) a4.innerHTML = `<div class="bd-mscover"><div class="cv-badge">${C.letter}</div><div class="bd-msmast">${esc(CV.words.mast)}</div>
+    if (pg.cover) a4.innerHTML = `<div class="bd-mscover"><div class="cv-badge" data-lv="${C.levelId}">${C.letter}</div><div class="bd-msmast">${esc(CV.words.mast)}</div>
         <div class="bd-mslines">${F.msCover({ title: BD.title, course: C.name }).map(l => `<b>${esc(l)}</b>`).join("")}</div><div class="bd-msnote">${F.msNote.map(p => `<p>${esc(p)}</p>`).join("")}</div></div>`;
     for (const it of pg.items) {
       const wrap = document.createElement("div");

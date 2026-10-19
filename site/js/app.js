@@ -207,11 +207,11 @@ const addBtn = (id, { kind = "", sm = false } = {}) => {
 };
 // The units with three-state boxes, each opened for its topics (Browse's filters, Practice's): the units and topics
 // counted; acts: what the unit's box, its opener and a topic's box do (data-act and the topic's data attribute)
-function unitTree({ chosen, open, count, unitCount, acts }) {   // (a unit's box picks every topic; its name opens them)
+function unitTree({ chosen, open, count, unitCount, acts }) {   // (a unit's box picks every topic; its name opens or closes them, some picked or not)
   return `<div class="b-tree">${C.units.map(u => {
     const ts = topicsOfUnit(u.id);
     if (!ts.length) return "";
-    const n = ts.filter(t => chosen.has(t)).length, st = n === 0 ? "false" : n === ts.length ? "true" : "mixed", shown = open.has(u.id) || st === "mixed";
+    const n = ts.filter(t => chosen.has(t)).length, st = n === 0 ? "false" : n === ts.length ? "true" : "mixed", shown = open.has(u.id);
     return `<div class="b-unit" data-unit="${u.id}"><div class="b-unit-row">
         <button class="b-box" data-act="${acts.unit}" data-v="${u.id}" role="checkbox" aria-checked="${st}" aria-label="${esc(u.name)}: every topic"><span class="box">${icon(st === "mixed" ? "minus" : "check")}</span></button>
         <button class="b-unit-open" data-act="${acts.open}" data-v="${u.id}" aria-expanded="${shown}" title="${shown ? "Hide" : "Show"} its topics"><i class="dot"></i><span class="b-unit-name">${esc(u.name)}</span><span class="count">${unitCount(u.id)}</span>${icon(shown ? "up" : "down")}</button></div>
@@ -234,9 +234,13 @@ function qrInto(sel, link, size) {
     const box = $(sel);
     if (!box) return;
     try { const qr = qrcode(0, "L"); qr.addData(link); qr.make(); box.innerHTML = qr.createSvgTag(Math.max(2, Math.floor(size / qr.getModuleCount())), 3); }
-    catch { box.innerHTML = `<span class="hint">Too much for a QR code: share the link.</span>`; }
-  }, () => { const box = $(sel); if (box) box.innerHTML = `<span class="hint">The QR code couldn't load.</span>`; });
+    catch { box.innerHTML = `<span class="hint">Too large for a QR code: share the link.</span>`; }
+  }, () => { const box = $(sel); if (box) box.innerHTML = `<span class="hint">The QR code failed to load.</span>`; });
 }
+// A share window's link: in a box, with a button beside it to copy it; and the device's own share sheet where it has
+// one (a phone's or a tablet's, on a secure address only: navigator.share)
+const linkRowHtml = link => `<div class="share-link"><label class="field wide"><span class="sr">Link</span><input readonly value="${esc(link)}"></label>${iconbtn("copy", "Copy the link", 'data-act="copy-link"')}</div>`;
+const shareSheet = (title, url) => navigator.share?.({ title, url }).catch(() => {});   // (cancelled: nothing)
 
 // ---------- share links: a list of questions in a few characters ----------
 // Each question as three characters: its version's place in the profile's codes, its year, paper and number packed into
@@ -356,6 +360,7 @@ document.addEventListener("click", ev => {
     case "edit": return editQuestion(d.id || state.arg);   // (a bank question: a copy; yours: itself; edpage.js)
     case "new-question": return edNewQuestion();
     case "todo": return toast(d.msg || "Not built yet");
+    case "copy-link": { const box = t.parentElement.querySelector("input"); box.select(); return copyText(box.value); }
   }
 });
 document.addEventListener("keydown", ev => {

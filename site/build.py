@@ -37,7 +37,7 @@ import pymupdf
 SITE = Path(__file__).parent
 ROOT = SITE.parent
 OUT = SITE / "build"
-NAME = "exambank.scot"                                           # the site's name, its domain: the bar, the start page, the tab
+NAME = "ExamBank Scot"                                           # the site's name (its domain exambank.scot): the bar, the start page, the tab
 CONTACT = ""                                                     # its contact address (contact@exambank.scot, once forwarded): every page's foot, About
 # The logo: a solid sheet, its corner turned, with the e of Playfair Display ExtraBold Italic cut out of it (the glyph's
 # outline, so no font is needed), on a 24-unit square: the sheet filled and outlined (2 units, round), the fold a line

@@ -122,7 +122,7 @@ function closePop() {
   state.cpLevel = null; state.cpStarEdit = false;
 }
 function settingsPop() {
-  return `<div class="pop-pad stack"><span class="fgroup-title">Question size</span><div class="row between"><span>${Math.round(state.zoom * 100)}% of the printed size</span>
+  return `<div class="pop-pad stack"><span class="fgroup-title">Question size</span><div class="row between"><span>${Math.round(state.zoom * 100)}% of printed size</span>
       <span class="stepper">${iconbtn("minus", "Smaller", 'data-act="zoom" data-d="-1"')}${iconbtn("plus", "Larger", 'data-act="zoom" data-d="1"')}</span></div></div>
     <div class="pop-list pop-sep"><button class="pop-item" data-act="help">${icon("help")}<span class="pi-main"><b>Help</b></span></button>
       <button class="pop-item" data-act="about">${icon("info")}<span class="pi-main"><b>About this site</b></span></button></div>`;
@@ -156,7 +156,7 @@ function cpStarred(lv) {                                   // starred courses fi
   const cs = [...state.starred].map(k => k.split("|"));
   return `<div class="cp-short"><div class="cp-short-head"><h4 class="cp-sub-h">Starred</h4>${state.cpStarEdit ? `<span class="cp-edithint" title="Tap subjects below to star or unstar them at ${esc(levelOf(lv)[1])}; change the level above for others">Tap a subject to star it at ${esc(levelOf(lv)[1])}</span>` : ""}
       ${btn(state.cpStarEdit ? "Done" : "Choose starred", state.cpStarEdit ? "check" : "star", { kind: "ghost", sm: true, attrs: 'data-act="cp-star-edit"' })}</div>
-    ${cs.length ? `<div class="cp-pills">${cs.map(([l, s]) => cpPill(s, l, true)).join("")}</div>` : `<p class="hint">Star the courses you teach or take to keep them here.</p>`}</div>`;   // (the same while choosing: nothing moves)
+    ${cs.length ? `<div class="cp-pills">${cs.map(([l, s]) => cpPill(s, l, true)).join("")}</div>` : `<p class="hint">Star courses to place them here.</p>`}</div>`;   // (the same while choosing: nothing moves)
 }
 function refillCourse() {
   const b = $(".cp-body");
@@ -202,7 +202,7 @@ document.addEventListener("click", ev => {
     case "set-scheme": return setScheme(d.v);
     case "set-font": return setFont(d.v);
     case "help": closePop(); return toast("Help pages come later");
-    case "about": closePop(); return dialog("About this site", `<p>A bank of past-paper questions, drawn as printed, to browse, practise and build papers from. Courses with questions so far: ${esc(SITE.courses.map(c => c.name).join(", "))}.</p>
+    case "about": closePop(); return dialog("About this site", `<p>A bank of past-paper questions with data about topic and difficulty to practise and build papers from.</p>
       <p>The questions and their marking instructions are from Qualifications Scotland's past papers (Qualifications Scotland was formerly the Scottish Qualifications Authority). ${esc(QS_WORDS)}</p>
       <p>Questions you have modified in the editor say so wherever they are shown, and a paper you build lists them at its end.</p>
       ${SITE.contact ? `<p>Found a mistake, or own something on this site and want it taken down? Write to ${contactLink()}.</p>` : ""}`);

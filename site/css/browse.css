@@ -35,9 +35,10 @@
 .b-subchips { display: flex; flex-direction: column; gap: 4px; margin-top: 6px; }
 .b-subchips .fgroup-title { margin: 0; }
 .b-rel-find { margin-bottom: 2px; }
-.chip.b-rel { height: auto; min-height: var(--ctl-sm); padding-block: 3px; }        /* (a typeset relationship: as tall as its fractions) */
-.b-math { display: inline-flex; align-items: center; }
-.b-math svg { display: block; overflow: visible; }
+.chip.b-rel { height: auto; min-height: var(--ctl-sm); padding-block: 3px; white-space: normal; text-align: left; }   /* (a typeset relationship: as tall as its fractions; one in words wraps) */
+.chip:has(.b-math) { max-width: 100%; }
+.b-math { display: inline-flex; align-items: center; min-width: 0; }
+.b-math svg { display: block; overflow: visible; max-width: 100%; height: auto; }   /* (smaller only where it would not fit: a phone, the sidebar) */
 .b-tree { display: flex; flex-direction: column; gap: 2px; }
 .b-unit-row { display: flex; align-items: center; gap: 0; }
 .b-box { display: grid; place-items: center; flex: none; min-width: var(--ctl-sm); min-height: var(--ctl-sm); margin-left: -4px; padding: 0; border: 0; background: none; cursor: pointer; }
@@ -76,8 +77,8 @@
 .b-mw-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; align-items: start; }   /* (fixed columns: nothing moves as counts change) */
 .b-mw-col { display: flex; flex-direction: column; gap: 22px; min-width: 0; }
 .b-mw-rels { margin-top: 24px; }
-.b-rel-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 20px; align-items: start; }
-.b-rel-cols .b-subchips { margin-top: 2px; }
+.b-rel-cols { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: flex-start; }
+.b-rel-cols .b-subchips { flex: 1 1 max(200px, calc(var(--w) + 50px)); max-width: 100%; margin-top: 2px; }   /* (--w: its widest relationship) */
 .b-mw-box .b-f { padding: 10px 12px 12px; border-radius: var(--r-panel); background: var(--base); }   /* (each filter on a grey panel) */
 .b-mw-head { display: flex; align-items: center; gap: 8px; padding: 14px 16px 10px; border-bottom: 1px solid var(--surface1); }
 .b-mw-head .dialog-title { margin-right: auto; }

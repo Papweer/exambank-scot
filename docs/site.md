@@ -124,8 +124,8 @@ What is left to do by hand, in order. Nothing is deployed until step 2; nothing 
    `exambank.<account>.workers.dev` (Wrangler asks for the account's workers.dev subdomain the first time). Check
    there: the start page, a reload on a page's address (`/higher-physics/practice`), a paper's questions, a formula
    changed in the editor (MathJax).
-3. **The name.** exambank.scot, its domain (decided 2026-10-19): `NAME` in `site/build.py` (the bar, the start page,
-   the tab), the Worker `exambank` in `site/wrangler.jsonc` (its name shows only in its workers.dev address; a new
+3. **The name.** ExamBank Scot, at exambank.scot (both decided 2026-10-19): `NAME` in `site/build.py` (the bar, the
+   start page, the tab), the Worker `exambank` in `site/wrangler.jsonc` (its name shows only in its workers.dev address; a new
    one deploys a new Worker, the old one deleted in the dashboard).
 4. **The domain**, exambank.scot. Cloudflare does not sell a `.scot`; Dynadot does, at one price every year (£22.96
    in 2026-10). At registration: the registry's statement of intended use ("an educational site of past exam

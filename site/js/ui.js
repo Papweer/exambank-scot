@@ -126,19 +126,25 @@ function textRuns(text, middleDot = false) {
 }
 
 // ---------- questions drawn by the rendering core ----------
-// The paper's own marks go into the slots: the number, part labels, marks and option letters.
+// The paper's own marks go into the slots: the number, part labels, marks and option letters. A number other than the
+// printed one keeps the printed one's right edge, as the papers set them (a wider one reaching further left, never into
+// the text after it).
 function fillSlots(q, piece, num, { marks = true, labels = null, own = null } = {}) {   // labels: the parts relabelled (the builder); own: a scheme row's max mark
   const partMarks = Object.fromEntries((q.parts || []).map(p => [p.label, p.marks]));
   const st = q.style || {};
   const walk = (objs, key) => objs.map(o => {
     const k = o.t === "group" && o.key ? o.key : key;
     if (o.t === "slot") {
-      let run = null;
-      if (o.k === "num") run = { s: `${num}.`, b: st.num?.b ?? 1 };
+      let run = null, x = o.x;
+      if (o.k === "num") {
+        run = { s: `${num}.`, b: st.num?.b ?? 1 };
+        const was = q.source?.q;
+        if (num !== "" && was != null && String(was) !== String(num)) x += CORE.layout.width([{ ...run, s: `${was}.` }], st) - CORE.layout.width([run], st);
+      }
       else if (o.k === "label") run = { s: `(${String(labels?.[o.part] ?? o.part).split(".").pop()})`, ...(st.label?.b ? { b: 1 } : {}) };
       else if (o.k === "marks" && marks && (own ?? partMarks[o.part]) != null) run = { s: String(own ?? partMarks[o.part]), b: 1 };
       else if (o.k === "key") run = { s: o.key || k || "", ...(st.key?.b ? { b: 1 } : {}) };
-      return run ? { ...o, _fill: run } : o;
+      return run ? { ...o, x, _fill: run } : o;
     }
     const out = { ...o };
     if (o.children) out.children = walk(o.children, k);

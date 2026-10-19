@@ -142,7 +142,7 @@ function themePop() {                                      // (light, dark or as
     return `<button class="pop-item th-mitem" data-act="set-scheme" data-v="${id}" aria-current="${on}">${dot(id)}<span class="pi-main"><b>${esc(name)}</b></span>${on ? icon("check") : ""}</button>`; };
   const column = (mode, title) => `<div class="th-mcol"><h4 class="th-mh">${title}</h4>${TH_ALL.filter(t => t[0] === mode).map(scheme).join("")}</div>`;
   return `<div class="pop-list">${item("light", "Light", thOf(thPick("light"))[2], dot(thPick("light")))}${item("dark", "Dark", thOf(thPick("dark"))[2], dot(thPick("dark")))}
-    ${item("system", "Match this device", "Light or dark, as the device is set", icon("monitor"))}
+    ${item("system", "Match this device", "Match the light or dark device theme", icon("monitor"))}
     <div class="th-mcols pop-sep">${column("light", "Light schemes")}${column("dark", "Dark schemes")}</div>
     ${fontsHtml()}</div>`;
 }

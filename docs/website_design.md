@@ -81,39 +81,39 @@ named as the bar names it with the way in; the site's foot under them (2026-10-1
 
 ## Browse (`browse.js`, `browse.css`)
 
-No heading (2026-10-19: the search box says how many questions). A sidebar with the main filters, kept few
-(2026-10-18): unit and topic as a tree (a unit's box picks its topics, its name opens them), type, routine or
-non-routine and difficulty (challenging or normal; each with an info icon on its heading explaining it on hover or a
-tap, and each choice its own tip), kind of question last (the panel a little wider, its chips two or three to a line)
-but for your own questions once you have some (2026-10-19); chips with counts. An All filters window with every one,
-marks and years too (a bar with two handles each): fixed columns by group, about as tall as each other so the
-relationships, typeset along the bottom by unit, sit high (2026-10-17): What it covers with Your paper and practice,
-The question, Where it comes from with Your questions; each filter on a grey panel. Routine and challenging are a
-part's: they find a question by its parts, and while a part filter is on each result lists its parts with those that
-match marked. The search above the results; the results as cards or a table on a switch (2026-10-18: the list and
-large previews dropped; a click anywhere on a table's row opens its question), each card with the whole question as
-its picture (the marks and a star on its corner; no description of a question anywhere on the site) and its units and
-topics a line each, as many as fit and +N for the rest (2026-10-19; a question's every topic, its parts' too, but
-those off the course); a question opening over the results (Edit a copy at its top right, Open in new page at its
-foot's left, Add to paper at its right, 2026-10-18; a multiple-choice question's Answer: the question with its answer
-boxed in green where it is printed, 2026-10-18); Add on each result only while adding to a paper (the builder's Add
-questions, its bar back to the paper; 2026-10-18: a student browsing to practise is not pointed at the builder), else
-only in the question opened; a Select (a click anywhere on a question picks it, shift-click a run, a drag across the
-results a run, mouse or touch, as in Photos; Ctrl+A every result; the selection's bar floats at the screen's foot,
-2026-10-18); pages of 24; the current course only unless asked for (2026-10-19: a box under the main filters, and in
-All filters, clicked round: questions not on the course added, only they, left out again; shown only where some
-questions are not on it); the filters in use as chips (a unit with every topic chosen as one, 2026-10-19); Practise
-these in Select mode (a selection to Practice; 2026-10-19: none for all the results, Practice has the filters itself);
-the practice record as a filter and on each result; no Practise on each question. Parts are hidden (2026-10-18) where
-they are off the current course (unless questions not on it are asked for) or left out by a part filter (topic, kind,
-relationships, routine, difficulty): a card's picture leaves them out and gives the marks of what it shows ("9 of 14
-marks"); the question opened, and its page (off-course parts only), cut them where they were with a dashed line naming
-them and why, and Show to draw them; a part kept that builds on one left out has that one's result stated before it
-(its `given`, as the builder states it); a part another needs stays only where its result cannot be stated. Practice
-shows the same (`partsShown`, browse.js). A question's own page leads back to where it was opened from (no zoom of its
-own: Settings has the question size, 2026-10-18). Filters dropped from the designs (2026-10-17): used before, your
-practice, place in the paper, data sheet, reading, number of parts, context, kind of drawing, contains, maths needed,
-and how candidates did (the course reports' results are not shown).
+No heading (2026-10-19: the search box says how many questions). A sidebar with the main filters, kept few (2026-10-18):
+unit and topic as a tree (a unit's box picks its topics, its name opens or closes them, some picked or not), type,
+routine or non-routine and difficulty (challenging or normal; each with an info icon on its heading explaining it on
+hover or a tap, and each choice its own tip), kind of question last (the panel a little wider, its chips two or three to
+a line) but for your own questions once you have some (2026-10-19); chips with counts. An All filters window with every
+one, marks and years too (a bar with two handles each): fixed columns by group, about as tall as each other so the
+relationships, typeset along the bottom by unit (each unit's group as wide as its widest, 2026-10-19), sit high
+(2026-10-17): What it covers with Your paper and practice, The question, Where it comes from with Your questions; each
+filter on a grey panel. Routine and challenging are a part's: they find a question by its parts, and while a part filter
+is on each result lists its parts with those that match marked. The search above the results; the results as cards or a
+table on a switch (2026-10-18: the list and large previews dropped; a click anywhere on a table's row opens its
+question), each card with the whole question as its picture (the marks and a star on its corner; no description of a
+question anywhere on the site) and its units and topics a line each, as many as fit and +N for the rest (2026-10-19; a
+question's every topic, its parts' too, but those off the course); a question opening over the results (Edit a copy at
+its top right, Open in new page at its foot's left, Add to paper at its right, 2026-10-18; a multiple-choice question's
+Answer: the question with its answer boxed in green where it is printed, 2026-10-18); Add on each result only while
+adding to a paper (the builder's Add questions, its bar back to the paper; 2026-10-18: a student browsing to practise is
+not pointed at the builder), else only in the question opened; a Select (a click anywhere on a question picks it,
+shift-click a run, a drag across the results a run, mouse or touch, as in Photos; Ctrl+A every result; the selection's
+bar floats at the screen's foot, 2026-10-18); pages of 24; the current course only unless asked for (2026-10-19: a box
+under the main filters, and in All filters, clicked round: questions not on the course added, only they, left out again;
+shown only where some questions are not on it); the filters in use as chips (a unit with every topic chosen as one,
+2026-10-19); Practise these in Select mode (a selection to Practice; 2026-10-19: none for all the results, Practice has
+the filters itself); the practice record as a filter and on each result; no Practise on each question. Parts are hidden
+(2026-10-18) where they are off the current course (unless questions not on it are asked for) or left out by a part
+filter (topic, kind, relationships, routine, difficulty): a card's picture leaves them out and gives the marks of what
+it shows ("9 of 14 marks"); the question opened, and its page (off-course parts only), cut them where they were with a
+dashed line naming them and why, and Show to draw them; a part kept that builds on one left out has that one's result
+stated before it (its `given`, as the builder states it); a part another needs stays only where its result cannot be
+stated. Practice shows the same (`partsShown`, browse.js). A question's own page leads back to where it was opened from
+(no zoom of its own: Settings has the question size, 2026-10-18). Filters dropped from the designs (2026-10-17): used
+before, your practice, place in the paper, data sheet, reading, number of parts, context, kind of drawing, contains,
+maths needed, and how candidates did (the course reports' results are not shown).
 
 ## Practice (`practice.js`, `practice.css`)
 
@@ -141,10 +141,10 @@ and how candidates did (the course reports' results are not shown).
 - **Marks** are optional, entered part by part in both modes as one joined bar of numbers (solid, a light line between
   the marks) filled from the left up to the mark (Full marks in one go), coloured by the mark. With marks, the results
   start with where marks were lost and offer similar questions; the results list each question's unit.
-- The course's sheets open in a side panel the page moves over for, each page with most of its margin cut away (to
-  what is printed, a sheet's pages at one size; `build.py` finds it, 2026-10-17). A set is shared as a link (three
-  characters a question) with a QR code. The practice record (each question's last try) is kept in the browser, each
-  course its own.
+- The course's sheets open in a side panel the page moves over for, each page with most of its margin cut away (to what
+  is printed, a sheet's pages at one size; `build.py` finds it, 2026-10-17). A set is shared as a link (three characters
+  a question) with a QR code, the link in a box with a copy button beside it, and the device's own share sheet where it
+  has one (2026-10-19). The practice record (each question's last try) is kept in the browser, each course its own.
 
 ## The paper builder (`builder.js`, `booklet.js`, `builder.css`)
 
@@ -184,10 +184,12 @@ marking scheme, export and sharing.
   then Pages: covers (Edit beside them opens the cover editor), each of the course's sheets, blank pages for booklet
   printing (each booklet made up to a multiple of 4 pages), extra answer pages; then Questions: numbering, relabelling
   parts, showing sources.
-- **Adding questions and choosing parts**: Add questions goes to Browse, with a bar at its top back to the paper; a
-  new question goes at the end of its section. Parts are chosen in a window (a list): a part left out is not drawn;
-  the parts left are relabelled when Relabel parts is on; a kept part that uses one left out gets its result stated
-  before it (the bank's `given`, editable on the page, marked on screen); a question keeps at least one part.
+- **Adding questions and choosing parts**: Add questions goes to Browse, with a bar at its top back to the paper; a new
+  question goes at the end of its section, with the parts the page showed (2026-10-19: those Browse's filters or the
+  current course left out stay out, those brought back with Show stay in). Parts are chosen in a window (a list): a part
+  left out is not drawn; the parts left are relabelled when Relabel parts is on; a kept part that uses one left out gets
+  its result stated before it (the bank's `given`, editable on the page, marked on screen); a question keeps at least
+  one part.
 - **The marking scheme**, from the floating tools: the marking instructions in place of the pages, as pages of their
   own as they will print (a header over every question, Section 1's answers in one table, a long scheme split
   between rows), showing only the parts kept, numbered and labelled as in the paper (`site/js/core/scheme.js` takes
@@ -211,14 +213,15 @@ Section 2 starts on a left-hand page, Section 2 with the MARKS column and its "D
 "[END OF QUESTION PAPER]", additional space), each filled with "[BLANK PAGE] / DO NOT WRITE ON THIS PAGE" to whole
 folded sheets (a Layout switch); the answer booklet's corner marks and grey outer edge; "page NN" in italics; "[Turn
 over" (or "for next question") after the content of a right-hand page; questions placed where the SQA's are (number at
-67 pt, marks at 526). Papers are fit for a prelim, so nothing on them says practice (the user, 2026-10-17):
-Qualifications Scotland's wording (2026-10-19, in place of the paper's own notice), small and centred, sits at the foot
-of each cover, where other pages have their number, and above the number on each booklet's last page; there, above it,
-the questions of the booklet modified from the originals (your copies), as the paper numbers them: "Section 1 Q3 and Q5,
-and Section 2 Q2, have been modified from the Qualifications Scotland originals." (a section named only where each
-counts from 1), in place of the line under each such question elsewhere on the site (the user, 2026-10-19). A course's
-layout is data (`profiles.js`, `booklet`: booklets as page recipes, where text sits, the covers' paragraphs, the details
-to fill in, the instructions' words), so other subjects bring their own.
+67 pt, marks at 526; a number other than the printed one keeps the printed one's right edge, 2026-10-19). Papers are fit
+for a prelim, so nothing on them says practice (the user, 2026-10-17): Qualifications Scotland's wording (2026-10-19, in
+place of the paper's own notice), small and centred, sits at the foot of each cover, where other pages have their
+number, and above the number on each booklet's last page; there, above it, the questions of the booklet modified from
+the originals (your copies), as the paper numbers them: "Section 1 Q3 and Q5, and Section 2 Q2, have been modified from
+the Qualifications Scotland originals." (a section named only where each counts from 1), in place of the line under each
+such question elsewhere on the site (the user, 2026-10-19). A course's layout is data (`profiles.js`, `booklet`:
+booklets as page recipes, where text sits, the covers' paragraphs, the details to fill in, the instructions' words), so
+other subjects bring their own.
 
 The marking instructions follow the SQA's 2025 National 5 ones: a cover (the level's block, the line beside it, a rule,
 the title, the course, "Marking Instructions" centred, and a note that the questions and instructions are SQA past
@@ -230,15 +233,16 @@ number. Their general marking principles are not reproduced.
 
 ## The covers and the cover editor (`cover.js`, `cover.css`)
 
-- **The covers**, drawn as the SQA's (without its logo, barcodes or "National Qualifications"): the level's block, the
-  line beside it (empty until the school types its own, "e.g. Prelim examination"), the paper's title where the SQA
-  prints its code, the subject and booklet's name, the date and the time (the time allowed while empty); the question
-  paper's directions; the answer booklet's FOR OFFICIAL USE and Mark boxes, the details to fill in (the SQA's: centre,
-  town, forename, surname, seat, date of birth, candidate number), total marks, sections and instructions. A detail's
-  box starts at its width and grows with the others in its line to fill it, in proportion to their widths; the date of
-  birth and the numbers keep their cells. A cover too full is squeezed to fit above its foot (796 pt, clear of the
-  corner marks), a small step at a time and only as far as it must: its spacing (three steps), then its type (11 pt to
-  9.5, three steps), then its boxes' height.
+- **The covers**, drawn as the SQA's (without its logo, barcodes or "National Qualifications"): the level's block (N5
+  set as the SQA's, its letters drawn together and the 5 cut by the edge; AH smaller to fit, 2026-10-19), the line
+  beside it (empty until the school types its own, "e.g. Prelim examination"), the paper's title where the SQA prints
+  its code, the subject and booklet's name, the date and the time (the time allowed while empty); the question paper's
+  directions; the answer booklet's FOR OFFICIAL USE and Mark boxes, the details to fill in (the SQA's: centre, town,
+  forename, surname, seat, date of birth, candidate number), total marks, sections and instructions. A detail's box
+  starts at its width and grows with the others in its line to fill it, in proportion to their widths; the date of birth
+  and the numbers keep their cells. A cover too full is squeezed to fit above its foot (796 pt, clear of the corner
+  marks), a small step at a time and only as far as it must: its spacing (three steps), then its type (11 pt to 9.5,
+  three steps), then its boxes' height.
 - **Opening the editor**: a cover in the booklets lights up on hover with a pencil in its centre (always shown on
   touch screens; Enter opens it from the keyboard); clicking it (or Edit beside Covers under Pages) opens one window with
   both covers. Nothing in it scrolls on laptops, landscape tablets and desktops (portrait tablets may); it fills the

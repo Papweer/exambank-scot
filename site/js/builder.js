@@ -44,9 +44,17 @@ const BD_SNAP = BD_LINE / 2;                              // a dragged space cha
 const bdLines = pt => { const n = Math.round(pt / BD_LINE * 2) / 2; return `${n} line${n === 1 ? "" : "s"}`; };
 
 // ---------- the paper's questions, from anywhere (Add on Browse, a question's page) ----------
+// A question goes in with the parts the page shows: Browse's left out by its filters or off the current course, a
+// question's page's off the course, those brought back with Show kept (elsewhere: all of it)
+function bdKeepShown(id) {
+  const e = C.byId[id], keep = withRevealed(id, state.page === "browse" ? browseKeep(e) : state.page === "question" ? partsShown(e, null, filterOnCourse()) : null);
+  if (keep) BD.keep.set(id, bdLeaves(id).map(p => p.label).filter(l => keep.includes(l))); else BD.keep.delete(id);
+}
+const bdAddedPart = id => BD.keep.has(id) ? `, ${bdMarks(id)} of ${C.byId[id].marks} marks` : "";
 function toggleBasket(id) {
   const had = state.basket.includes(id);
   state.basket = had ? state.basket.filter(x => x !== id) : [...state.basket, id];
+  if (had) BD.keep.delete(id); else bdKeepShown(id);
   for (const b of $$(`[data-add="${id}"]`)) {
     b.setAttribute("aria-pressed", String(!had));
     b.title = had ? "Add to paper" : "In paper";
@@ -55,10 +63,11 @@ function toggleBasket(id) {
   setActiveNav();
   bdAddingRefresh();
   if (!had) pulseCount();
-  toast(had ? `Removed ${shortLabel(C.byId[id])} from the paper` : `Added ${shortLabel(C.byId[id])} to the paper`, () => toggleBasket(id));
+  toast(had ? `Removed ${shortLabel(C.byId[id])} from the paper` : `Added ${shortLabel(C.byId[id])} to the paper${bdAddedPart(id)}`, () => toggleBasket(id));
 }
 function addToPaper(ids) {                                 // (several: those not in it yet, after the others)
   const add = ids.filter(id => !state.basket.includes(id));
+  add.forEach(bdKeepShown);
   state.basket.push(...add); setActiveNav(); bdAddingRefresh(); pulseCount();
   toast(`Added ${plural(add.length, "question")} to the paper`);
 }
@@ -353,10 +362,10 @@ function bdShareWindow() {
   $("#layer").innerHTML = `<div class="scrim-layer" data-act="bd-shareclose" data-scrim="1"><div class="dialog bd-sharewin" role="dialog" aria-modal="true" aria-labelledby="bd-share-t">
     <h2 class="dialog-title" id="bd-share-t">Share “${esc(BD.title)}”</h2>
     ${own ? `<p>It has questions of your own, so it goes as a file with them inside.</p><div class="row">${btn("Download the paper file", "download", { kind: "primary", attrs: 'data-act="bd-sharefile"' })}</div>`
-      : `<p>The link opens a copy of this paper in the builder.</p><div class="bd-qr" id="bd-qr"><span class="hint">Making the QR code…</span></div>
-        <div class="bd-linkrow"><label class="field wide"><span class="sr">Link</span><input id="bd-link" readonly value="${esc(link)}"></label>${btn("Copy", "copy", { kind: "primary", attrs: 'data-act="bd-copylink"' })}</div>
+      : `<p>The link opens a copy of this paper in the builder.</p><div class="bd-qr" id="bd-qr"><span class="hint">Creating the QR code…</span></div>
+        ${linkRowHtml(link)}
         <div class="bd-sharefile"><span>Or as a file</span>${btn("Download", "download", { sm: true, attrs: 'data-act="bd-sharefile"' })}</div>`}
-    <div class="dialog-actions">${btn("Close", "", { attrs: 'data-act="bd-shareclose"' })}</div></div></div>`;
+    <div class="dialog-actions">${btn("Close", "", { kind: own || !navigator.share ? "primary" : "", attrs: 'data-act="bd-shareclose"' })}${own || !navigator.share ? "" : btn("Share…", "share", { kind: "primary", attrs: 'data-act="bd-sheet"' })}</div></div></div>`;
   if (!own) qrInto("#bd-qr", link, 200);
 }
 function bdNewPaper() {                                    // (this one put aside: kept in the saved papers if saved, or back with Undo)
@@ -809,7 +818,7 @@ document.addEventListener("click", ev => {
     case "bd-save": return bdSave();
     case "bd-share": return bdShareWindow();
     case "bd-shareclose": return bdCloseLayer();
-    case "bd-copylink": $("#bd-link").select(); return copyText($("#bd-link").value);
+    case "bd-sheet": bdCloseLayer(); return shareSheet(BD.title, bdLink());
     case "bd-sharefile": bdCloseLayer(); return toast(`Not built yet: this would download “${BD.title}.paper.json”, which Saved papers can open.`);
     case "bd-dup": return bdCopy();
     case "bd-new": return bdNewPaper();

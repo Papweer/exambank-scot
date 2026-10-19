@@ -12,16 +12,15 @@ compared against this version and carried into the site. This file is a working 
 ## Every page
 
 **The bar and its menus**
-- _Course menu, the Starred row when nothing is starred_: Star the courses you teach or take to keep them here.
+- _Course menu, the Starred row when nothing is starred_: Star courses to place them here.
 - _Course menu, while choosing starred courses_: Tap a subject to star it at {National 5}
 - _…its tooltip_: Tap subjects below to star or unstar them at {National 5}; change the level above for others
-- _Settings menu, beside the question size_: {100}% of the printed size
-- _Theme menu, under Match this device_: Light or dark, as the device is set
+- _Settings menu, beside the question size_: {100}% of printed size
+- _Theme menu, under Match this device_: Match the light or dark device theme
 
 **About this site** _(Settings menu ▸ About this site, a window)_
 
-A bank of past-paper questions, drawn as printed, to browse, practise and build papers from. Courses with questions so
-far: {Higher Physics, National 5 Physics, …}.
+A bank of past-paper questions with data about topic and difficulty to practise and build papers from.
 
 The questions and their marking instructions are from Qualifications Scotland's past papers (Qualifications Scotland
 was formerly the Scottish Qualifications Authority). This content is an original creation of Qualifications Scotland.
@@ -43,7 +42,7 @@ Found a mistake, or own something on this site and want it taken down? Write to 
 
 **Messages that can show anywhere**
 - _A question with parts cut (Browse, Practice), on the line where they were_: Part {(b)} not on the current course /
-  Parts {(a)} to {(c)} not on the current course / Part {(b)} left out by your filters / Parts {(a)} to {(c)} left out
+  Parts {(a)} to {(c)} not on the current course / Part {(b)} hidden by your filters / Parts {(a)} to {(c)} hidden
   by your filters
 - _A course that fails to load (a message at the foot)_: Could not load {Higher Physics} ({the error})
 - _…when opened from its address_: Could not load that course ({the error})
@@ -52,21 +51,19 @@ Found a mistake, or own something on this site and want it taken down? Write to 
 - _No course at all_: No course has questions yet.
 - _Saving fails (the browser's storage full)_: This browser could not keep it: its storage may be full. Download a
   backup from My questions.
-- _A share window's QR code_: Making the QR code… / Too much for a QR code: share the link. / The QR code couldn't load.
-- _After Copy in a share window_: Link copied / Copy it from the box
+- _A share window's QR code_: Creating the QR code… / Too large for a QR code: share the link. / The QR code failed to load.
+- _After the copy button beside a share window's link (its tooltip: Copy the link)_: Link copied / Copy it from the box
 
 ## Start page
 
-- _Over the course's name_: The course shown
+- _Over the course's name_: The current course
 - _The course's figures_: questions on the course · past papers · years · {multiple choice} · {written}
 - _The page cards: name, the page's own name, a line, the button_:
-  - Find a question (Browse): Search every question, filter by topic, type and difficulty, and open any one with its
+  - Find a question (Browse): Search across all questions, filter by topic, type and difficulty, and open any one with its
     marking instructions. [Browse questions]
-  - Practise questions (Practice): Work through questions one at a time, each checked against its marking
-    instructions, or sit them as a timed paper. [Start practising]
-  - Make a paper (Paper builder): Put questions together into a class test or a prelim, set out as the exam's
-    booklets, with marking instructions. [Build a paper]
-  - Your papers and questions (My library): The papers you have saved and the questions you have edited, kept in this
+  - Practise questions (Practice): Work through questions one at a time, marking as you go, or sit them as a timed paper, marking at the end. [Start practising]
+  - Make a paper (Paper builder): Put questions together into a custom test or a prelim, laid out in the exam's format, and export it as a PDF. [Build a paper]
+  - Your papers and questions (My library): The papers you have saved and the questions you have edited, stored in this
     browser. [Open My library]
 
 ## Browse
@@ -85,24 +82,20 @@ Found a mistake, or own something on this site and want it taken down? Write to 
 **The filters** _(the sidebar, Practice's What panel and the All filters window)_
 - _The All filters window's groups_: What it covers · The question · Where it comes from · Your paper and practice ·
   Your questions
-- _Filter names_: Unit and topic · Question type (Calculator in Mathematics) · Kind of question · Routine or non-routine
+- _Filter names_: Unit and topic · Multiple choice or written (Calculator in Mathematics) · Type of question · Routine or non-routine
   · Difficulty · Marks · Years · Relationships used (From the formulae list in Mathematics) · Command words · Course
   version · Current course · Your paper · Your practice · Starred · Your own questions
 - _A unit's name, on hover_: Show its topics / Hide its topics
-- _Routine or non-routine, its info icon_: How a part's task compares with what the course practises. Routine: the
-  course's usual method, used as it is practised, however long the part is or however often candidates slip up.
-  Non-routine: asks for more, such as a step the question doesn't lead you to, several ideas put together, an
-  unfamiliar situation or an open-ended question. A question is found by any of its parts.
-- _Routine chip, on hover_: A task the course practises, done by its usual method, however long or tricky
-- _Non-routine chip, on hover_: Asks for more than the course practises: a step of its own, an unfamiliar setting or
-  an open-ended question
-- _Difficulty, its info icon_: How candidates do on a part, from what the exam's course reports find year after year.
-  Challenging: fewer than half usually get it right. Normal: most do. A question is found by any of its parts.
+- _Routine or non-routine, its info icon_: Non-routine questions are very hard questions that ask for something extra, such as a step the question doesn't lead you to, an open-ended question or several ideas put together.
+- _Routine chip, on hover_: A question that is not non-routine.
+- _Non-routine chip, on hover_: Very hard questions that ask for something extra, such as a step the question doesn't lead you to, an open-ended question or several ideas put together.
+- _Difficulty, its info icon_: How candidates do on a part. Challenging: fewer than half usually get it right. Normal:
+  most do.
 - _Challenging chip, on hover_: Fewer than half of candidates usually get it right
 - _Normal chip, on hover_: Most candidates usually get it right
 - _The current course box (where a course has questions off it), as it cycles_: Include questions not on the current
   course / Only questions not on the current course
-- _…its tooltip_: Questions not on the current course: click to include them / click to show only them / click to leave
+- _…its tooltip_: Questions no longer on the current course: click to include them / click to show only them / click to leave
   them out
 - _…its chip among the filters in use_: Including questions not on the course / Only questions not on the course
 - _Years, the quick choices_: Current course ({2014} on) · {2019} on · All years
@@ -111,7 +104,7 @@ Found a mistake, or own something on this site and want it taken down? Write to 
 - _The filters' button on a phone, and the All filters window's_: Show {12 questions}
 
 **A question opened over the results, and its own page**
-- _Open in new page, on hover_: The question on a page of its own, with its details
+- _Open in new page, on hover_: The question on a separate page, with its details
 - _The parts line on a card or the question opened (while a part filter is on)_: {(a) 3 · (b) 4 · (c) 2}, the parts
   matching highlighted
 
@@ -120,12 +113,12 @@ Found a mistake, or own something on this site and want it taken down? Write to 
 **Setting up**
 - _Under the title_: Pick what to practise and how, then start
 - _A set not finished_: Carry on with your set: question {3} of {10} / Carry on with your set: {Your paper}, as a paper
-- _Mode, One at a time_: Each question, then its marking scheme or answer straight away.
-- _Mode, As a paper_: All of them first, like an exam, then mark them against the marking instructions.
+- _Mode, One at a time_: Questions one at a time, mark before moving on.
+- _Mode, As a paper_: All questions at once, then mark after you finish.
 - _How many, for a shared set_: All {12 questions}, as shared
 - _How many, Custom, a full exam's chip_: A full exam: {25 + 130} / A full exam: {80} marks
 - _How many, Custom, per paper (Mathematics)_: Paper 1 (non-calculator) · Paper 2 (calculator)
-- _Timer_: No timer · Exam pace · Extra time (+25%) · Less time (−20%)
+- _Timer_: No timer · Less time (−20%) · Exam pace · Extra time (+25%)
 - _The summary beside Start_: {10 questions} · {45 marks} ({5 + 40}) · about {50 min} / no timer / {1 h 20 min} timer /
   {1 h 40 min} timer, extra time / {1 h 4 min} timer, less time
 - _Questions sent from elsewhere, in place of the filters: their name_: {3 questions} you picked on Browse / Your paper /
@@ -140,7 +133,7 @@ Found a mistake, or own something on this site and want it taken down? Write to 
 **Sharing a set** _(a window)_
 - Share this set
 - Anyone with the link gets the same {12 questions} in Practice{, as a paper}. Their answers and marks stay in their own
-  browser. [Copy the link]
+  browser. [Share…, where the device has a share sheet]
 
 **One at a time**
 - _A multiple-choice answer picked_: Correct: 1 mark. The answer is {B}. / Not quite: 0 marks. The answer is {B}.

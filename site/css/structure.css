@@ -98,8 +98,8 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
          border-radius: var(--r-input); background: var(--surface0); color: var(--overlay1); min-width: 0; }
 .field input, .field select { flex: 1; min-width: 0; height: 100%; padding: 0; border: 0; background: transparent; outline: none; color: var(--text); }
 .field input::placeholder { color: var(--overlay1); }
-.field.select { padding-right: calc(var(--ctl) * .3 + 22px); }
-.field.select select { appearance: none; -webkit-appearance: none; cursor: pointer; }
+.field.select { padding: 0; }   /* (the select across the whole field, the arrow over it: a click anywhere opens it) */
+.field.select select { padding: 0 calc(var(--ctl) * .3 + 22px) 0 calc(var(--ctl) * .3); appearance: none; -webkit-appearance: none; cursor: pointer; }
 .field .caret { position: absolute; right: calc(var(--ctl) * .3); pointer-events: none; --icon: 15px; }
 .field.wide { width: 320px; max-width: 100%; }
 .field:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); }
@@ -277,6 +277,9 @@ body.sheet-open { overflow: hidden; }
           background: var(--mantle); border-radius: var(--r-panel); box-shadow: 0 0 0 1px var(--surface1), var(--shadow-pop); }
 .dialog-title { font-size: 1.2em; font-weight: 600; }
 .dialog-body p { color: var(--subtext0); }
+.dialog-body p + p { margin-top: .75em; }
+.share-link { display: flex; align-items: center; gap: 4px; }   /* (a share window's link and its copy button) */
+.share-link .field { flex: 1; width: auto; min-width: 0; }
 .dialog-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
 .dialog .btn.danger { background: var(--bad); border-color: var(--bad); color: var(--base); }
 

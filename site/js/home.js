@@ -4,19 +4,19 @@
 // hmFit). Classes start hm-.
 const HM_PAGES = [                                         // (in the bar's order, each as the others: no page put first)
   { page: "browse", icon: "browse", name: "Find a question", pageName: "Browse", act: "Browse questions",
-    text: "Search every question, filter by topic, type and difficulty, and open any one with its marking instructions." },
+    text: "Search across all questions, filter by topic, type and difficulty, and open any one with its marking instructions." },
   { page: "practice", icon: "practice", name: "Practise questions", pageName: "Practice", act: "Start practising",
-    text: "Work through questions one at a time, each checked against its marking instructions, or sit them as a timed paper." },
+    text: "Work through questions one at a time, marking as you go, or sit them as a timed paper, marking at the end." },
   { page: "build", icon: "build", name: "Make a paper", pageName: "Paper builder", act: "Build a paper",
-    text: "Put questions together into a class test or a prelim, set out as the exam's booklets, with marking instructions." },
+    text: "Put questions together into a custom test or a prelim, laid out in the exam's format, and export it as a PDF." },
   { page: "library", icon: "library", name: "Your papers and questions", pageName: "My library", act: "Open My library",
-    text: "The papers you have saved and the questions you have edited, kept in this browser." },
+    text: "The papers you have saved and the questions you have edited, stored in this browser." },
 ];
 function hmCourse() {                                      // the course shown, in figures
   const on = C.entries.filter(e => e.in_spec !== "no"), papers = Object.keys(C.papers).length;
   const types = courseSections().length > 1 ? courseSections().map(([k, name]) => [on.filter(e => sectionOf(e) === k).length, name.toLowerCase()]) : [];
   const figures = [[on.length, "questions on the course"], [papers, "past papers"], [`${C.years[0]}–${C.years[1]}`, "years"], ...types];
-  return `<section class="hm-course" aria-labelledby="hm-cname"><div class="hm-chead"><div><span class="hm-eyebrow">The course shown</span><h1 class="hm-cname" id="hm-cname">${esc(C.name)}</h1></div>
+  return `<section class="hm-course" aria-labelledby="hm-cname"><div class="hm-chead"><div><span class="hm-eyebrow">The current course</span><h1 class="hm-cname" id="hm-cname">${esc(C.name)}</h1></div>
       ${btn("Change course", "", { kind: "ghost", sm: true, attrs: 'data-act="course-menu" aria-haspopup="true"' })}</div>
     <dl class="hm-figures">${figures.map(([n, label]) => `<div><dt>${label}</dt><dd>${n}</dd></div>`).join("")}</dl></section>`;
 }
