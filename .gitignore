@@ -17,5 +17,6 @@ tests/out/
 # API key (ANTHROPIC_API_KEY=...)
 .env
 
-# the built website (site/build.py)
+# the built website (site/build.py) and Wrangler's local state (npx wrangler dev)
 site/build/
+site/.wrangler/

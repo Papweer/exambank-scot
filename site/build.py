@@ -1,7 +1,9 @@
-"""Builds the website into site/build/, a static site to serve as it is (site/serve.py here, or a host such as GitHub
-Pages: site/publish.py):
-    build/index.html, build/404.html       the page: the app's every address (/<course>/<page>/…) opens it, so a
-                                           host serves it for any address without a file (GitHub Pages: 404.html)
+"""Builds the website into site/build/, a static site to serve as it is (site/serve.py here, Cloudflare Workers:
+site/publish.py):
+    build/index.html                       the page: the app's every address (/<course>/<page>/…) opens it, so a
+                                           host serves it at any address without a file
+    build/_headers                         how long browsers keep the files (Cloudflare Workers reads it): a year for
+                                           those fetched with ?v=, the rest checked again on every visit
     build/app.js                           the list of courses with sqa-font's metrics and the MathJax tuning (SITE),
                                            the rendering core (js/core/, as CORE) and the app's scripts (js/, in order)
     build/app.css, build/fonts/            the app's stylesheets (css/) and sqa-font
@@ -12,13 +14,12 @@ Pages: site/publish.py):
     build/mathjax/, build/mathlive/        MathJax 4 (TeX in, SVG out, the Termes font) and MathLive, from node_modules:
                                            loaded by the question editor the first time a formula is changed
 Every file the page fetches carries a hash of its contents (?v=), so a browser never mixes a new build with files it
-kept from an old one. Addresses resolve against the page's <base href>: where the site is served (--base, "/" here;
-publish.py gives the host's).
-    .venv/bin/python site/build.py [--base /]
+kept from an old one; MathJax and MathLive (loaded by MathJax's loader and the editor) do not, and are checked again.
+Addresses resolve against the page's <base href>, the site's root.
+    .venv/bin/python site/build.py
     python3 site/serve.py                  then open http://localhost:8100 (a tablet: this computer's address)
 Drawings over HEAVY bytes (photographs and dense plots drawn as paths) go in as JPEG images, to keep the files small.
 """
-import argparse
 import base64
 import hashlib
 import json
@@ -43,6 +44,7 @@ MATHJAX = [("mathjax/startup.js", "startup.js"), ("mathjax/core.js", "core.js"),
            ("mathjax/input/tex/extensions", "input/tex/extensions"), ("mathjax/output/svg.js", "output/svg.js"),        #  TeX in, SVG
            ("@mathjax/mathjax-termes-font/svg.js", "termes/svg.js"), ("@mathjax/mathjax-termes-font/svg", "termes/svg")]  #  out: no menu or speech)
 MATHLIVE = [("mathlive/mathlive.min.mjs", "mathlive.min.mjs"), ("mathlive/fonts", "fonts")]
+HASHED = ["app.js", "app.css", "fonts/*", "data/*"]               # what the page fetches with ?v=: kept a year (_headers)
 HEAVY = 150_000
 INDEX_KEYS = ["id", "v", "source", "type", "marks", "unit", "topics", "kind", "routine", "challenging", "in_spec", "formulas",
               "commands", "answer", "parts"]
@@ -217,8 +219,8 @@ def write_app(courses, out):
     return version(js), version(css)
 
 
-def main(base="/", out=OUT):
-    """The site, served at base (a path: "/", or "/<repository>/" on GitHub Pages), into out."""
+def main(out=OUT):
+    """The site, into out."""
     out.mkdir(parents=True, exist_ok=True)
     for old in out.iterdir():                              # (nothing kept from an earlier build)
         shutil.rmtree(old) if old.is_dir() else old.unlink()
@@ -226,17 +228,11 @@ def main(base="/", out=OUT):
                if (SITE / "data" / c["id"] / "index.json").exists()]
     copy_scripts(out)
     v_js, v_css = write_app(courses, out)
-    page = (SITE / "page.html").read_text().replace("/*BASE*/", base).replace("/*NAME*/", NAME).replace("/*JS*/", v_js).replace("/*CSS*/", v_css)
-    for name in ("index.html", "404.html"):
-        (out / name).write_text(page)
-    (out / ".nojekyll").touch()                            # (GitHub Pages serves the files as they are)
-    print(f"{out}: app.js {(out / 'app.js').stat().st_size / 1e6:.1f} MB, {len(courses)} course(s), served at {base}")
+    (out / "_headers").write_text("".join(f"/{path}\n  Cache-Control: public, max-age=31536000, immutable\n" for path in HASHED))
+    page = (SITE / "page.html").read_text().replace("/*NAME*/", NAME).replace("/*JS*/", v_js).replace("/*CSS*/", v_css)
+    (out / "index.html").write_text(page)                  # (the last file: tests/serve.mjs waits for it)
+    print(f"{out}: app.js {(out / 'app.js').stat().st_size / 1e6:.1f} MB, {len(courses)} course(s)")
 
 
 if __name__ == "__main__":
-    ap = argparse.ArgumentParser(description="Builds the website into site/build/.")
-    ap.add_argument("--base", default="/", help='the path the site is served at (default "/")')
-    args = ap.parse_args()
-    if not (args.base.startswith("/") and args.base.endswith("/")):
-        raise SystemExit('--base is a path starting and ending with "/"')
-    main(args.base)
+    main()

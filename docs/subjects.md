@@ -539,6 +539,7 @@ The maintainer's answers (2026-10-18):
    look), not holding up the next course.
 9. **The course picker**: courses the site plans to take are shown greyed out; courses it leaves out, or without an
    exam, are hidden.
-10. **Hosting**: another static host when GitHub Pages' 1 GB is outgrown (Higher Physics' built data is about 40 MB).
+10. **Hosting**: Cloudflare Workers, static assets only (2026-10-19, after GitHub Pages, then S3): free, at most
+    20,000 files of up to 25 MiB each (the build: about 60 files a course, its largest paper 4.2 MB; `docs/site.md`).
 
 Later: answers typed on screen (not needed for the sciences and mathematics, whose answers stay on paper).

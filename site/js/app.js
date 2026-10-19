@@ -250,8 +250,8 @@ const unpackIds = s => s.startsWith("~") ? s.slice(1).split("~") : (s.match(/.{3
 
 // ---------- routing and actions ----------
 // An address is <base><course>/<page>[/<arg>]: /higher-physics/browse, /higher-physics/question/<id>,
-// /higher-physics/practice/results. The base is where the site is served ("/", or "/<repository>/" on GitHub Pages:
-// the page's <base href>, build.py). A shared set or paper rides in the fragment (/higher-physics/practice#s-…,
+// /higher-physics/practice/results. The base is where the site is served (the page's <base href>, its root "/").
+// A shared set or paper rides in the fragment (/higher-physics/practice#s-…,
 // /higher-physics/build#p-…), which never goes to the server. Moving between pages changes the address in place
 // (history.pushState); a reload or a link opens the same page (the host serves the site's page at every address).
 const PAGES = [["browse", "Browse", "Browse"], ["practice", "Practice", "Practice"], ["build", "Paper builder", "Paper"],

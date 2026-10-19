@@ -1,0 +1,15 @@
+// The website on Cloudflare Workers as static assets only: no Worker script, so every request is a file's (free and
+// unlimited). site/publish.py builds the site and deploys it with this; `npx wrangler deploy -c site/wrangler.jsonc`
+// deploys site/build as it stands, `npx wrangler rollback -c site/wrangler.jsonc` goes back a version.
+{
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  "name": "question-bank",                              // (the Worker: at question-bank.<account>.workers.dev)
+  "compatibility_date": "2026-10-19",
+  "assets": {
+    "directory": "build",
+    "not_found_handling": "single-page-application"     // (the page, 200, at every address without a file: the app's)
+  },
+  "workers_dev": true
+  // The site's domain, once chosen (its zone in the same Cloudflare account; workers_dev false then, one address):
+  // "routes": [{ "pattern": "example.scot", "custom_domain": true }]
+}

@@ -11,7 +11,7 @@ SQA subject needs of the site, and the order of work: `docs/subjects.md`).
 
 ```
 python -m venv .venv && .venv/bin/pip install pymupdf fonttools numpy pytest   # the pipeline (pyflakes, vulture: lint)
-npm install && npx playwright install firefox chromium   # MathJax, MathLive and the browsers (pinned)
+npm install && npx playwright install firefox chromium   # MathJax, MathLive, Wrangler and the browsers (pinned)
 
 .venv/bin/python site/build.py      # the website, into site/build/ (about a minute)
 python3 site/serve.py               # http://localhost:8100 (a tablet on the same network: this computer's address)
@@ -38,7 +38,7 @@ shared/               what serves every course: classification/ (the fields, the
                       2025 National 5 papers the generated papers copy), glyph_names.json (glyphs named by hand)
 tools/                the pipeline (Python, with the venv) and its development pages (devsite/: the review page)
 site/                 the website: js/ (the app; core/ the rendering core), css/, page.html, data/ (the dataset),
-                      fonts/ (sqa-font); build.py, serve.py, publish.py
+                      fonts/ (sqa-font); build.py, serve.py, publish.py and wrangler.jsonc (Cloudflare Workers)
 tests/                the website's browser tests; the layout model's twins against each other
 docs/                 how it all works (below)
 ```

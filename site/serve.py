@@ -1,6 +1,6 @@
 """Serves the built website (site/build/) as a static host does: each file as it is, and the site's page at every
-other address without a dot in its last part (/higher-physics/practice), which the app then draws; GitHub Pages does
-the same with 404.html. A tablet on the same network opens it at this computer's address.
+other address without a dot in its last part (/higher-physics/practice), which the app then draws; Cloudflare Workers
+does the same (site/wrangler.jsonc). A tablet on the same network opens it at this computer's address.
     python3 site/serve.py [--port 8100] [--bind 127.0.0.1] [--dir site/build]
 """
 import argparse
