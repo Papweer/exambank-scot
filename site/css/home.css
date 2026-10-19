@@ -1,23 +1,17 @@
-/* The start page (home.js): what the site is, the course shown on a panel, then its pages as cards, all alike. Classes
-   start hm-. */
+/* The start page (home.js): the course shown on a panel, then the site's pages as cards, all alike. Classes start
+   hm-. */
 .hm { display: flex; flex-direction: column; gap: var(--gap-lg); max-width: 980px; margin: 0 auto; padding-top: 6px; }
-.hm-intro { display: flex; flex-direction: column; gap: 10px; }
-.hm-lead { max-width: 70ch; color: var(--text); font-size: 1.08em; line-height: 1.55; }
 .hm-text { max-width: 76ch; color: var(--subtext0); line-height: 1.5; }
 
-/* the course shown: its name and Change course, a line on its papers, its figures, its units */
+/* the course shown: its name and Change course, a line on its papers, its figures */
 .hm-course { display: flex; flex-direction: column; gap: 16px; padding: calc(var(--pad) * 1.4); border-radius: var(--r-panel); background: var(--mantle); }
 .hm-chead { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
-.hm-eyebrow, .hm-sub { display: block; margin: 0 0 4px; color: var(--overlay1); font-size: .78em; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+.hm-eyebrow { display: block; margin: 0 0 4px; color: var(--overlay1); font-size: .78em; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
 .hm-cname { margin: 0; font-size: 1.4em; font-weight: 600; }
 .hm-figures { display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 8px; margin: 0; }
 .hm-figures > div { display: flex; flex-direction: column-reverse; gap: 2px; padding: 10px 14px; border-radius: var(--r-panel); background: var(--base); }
 .hm-figures dt { color: var(--subtext0); font-size: .88em; }
 .hm-figures dd { margin: 0; font-size: 1.45em; font-weight: 600; font-variant-numeric: tabular-nums; }
-.hm-units { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 300px)); gap: 6px 24px; margin: 0; padding: 0; list-style: none; }
-.hm-units li { display: flex; align-items: center; gap: 8px; }
-.hm-units .dot { width: 8px; height: 8px; flex: none; border-radius: 50%; background: var(--unit); }
-.hm-units .dim { margin-left: auto; font-variant-numeric: tabular-nums; }
 
 /* the pages */
 .hm-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap); }

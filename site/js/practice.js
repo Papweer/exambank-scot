@@ -12,13 +12,13 @@
 // ---------- the setup ----------
 const PR = {
   src: null,                                               // questions sent here: {from, ids, name, match, onCourse}; null: the filters below
-  sel: { spec: new Set(["yes", "partial"]) }, units: new Set(), relQ: "", more: false,   // the filters' choices (Browse's filters: browse.js), All filters open
+  sel: {}, units: new Set(), relQ: "", more: false,   // the filters' choices (Browse's filters: browse.js), All filters open
   opts: false,                                             // More options open (the order)
   count: "10", customBy: "marks", custom: { marks: { mcq: 10, written: 40 }, questions: { mcq: 10, written: 5 } }, order: "shuffle", mode: "one", timer: "off", seed: 1,   // count: a number, "0" (all) or "custom" (marks of each type)
   run: null,                                               // the set being done (startRun)
   sheet: null, showQ: null, resultsY: 0,                   // the sheet open in the panel; a part's question shown while marking; the results' scroll
 };
-perCourse(PR, () => ({ src: null, sel: { spec: new Set(["yes", "partial"]) }, units: new Set(), relQ: "", run: null, sheet: null, showQ: null, resultsY: 0 }));
+perCourse(PR, () => ({ src: null, sel: {}, units: new Set(), relQ: "", run: null, sheet: null, showQ: null, resultsY: 0 }));
 const PR_TIMERS = [["off", "No timer"], ["exam", "Exam pace"], ["extra", "Extra time (+25%)"], ["reduced", "Less time (−20%)"]];
 const PR_FACTOR = { off: 0, exam: 1, extra: 1.25, reduced: 0.8 };
 const pace = type => { const x = C.profile.exam?.[type]; return x ? x.minutes * 60 / x.marks : 0; };   // s a mark, as in the course's exam (none: no such section)
@@ -48,8 +48,8 @@ function prChosen() {                                      // the setup's questi
 }
 // what the parts shown must match ({topics, kinds, rels}: lists, each optional), from the setup or what sent the questions
 const prMatch = () => PR.src ? PR.src.match || null : filterMatch(PR);
-// whether parts off the current course are left out: as the setup's switch says, or as Browse's filters did for a set it
-// sent; a paper is practised as it was made
+// whether parts off the current course are left out: as the setup's filters say, or as Browse's did for a set it sent; a
+// paper is practised as it was made
 const prOnCourse = () => PR.src ? PR.src.onCourse ?? PR.src.from !== "paper" : filterOnCourse(PR);
 const shownMarks = (e, match) => keptMarks(e, partsShown(e, match, prOnCourse()));   // (the parts shown: partsShown, browse.js)
 function matchText(m) {
@@ -242,13 +242,12 @@ function srcHtml() {                                       // the questions sent
 }
 const PR_MAIN = ["topic", "type", "practice", "starred"];   // (the filters on the setup; every one, these too, in All filters)
 function filtersHtml() {                                   // Browse's filters with Practice's own choices: a few, the rest behind All filters
-  const usual = PR.sel.spec?.size === 2 && !PR.sel.spec.has("no");   // (the course as the switch sets it: no chip for it)
-  const others = FILTERS.filter(f => !PR_MAIN.includes(f.id) && isOn(f, PR) && !(f.id === "spec" && usual));
+  const others = FILTERS.filter(f => !PR_MAIN.includes(f.id) && f.id !== "spec" && isOn(f, PR));   // (the course's box shown)
   return `<section class="panel pr-what" data-fx="pr"><div class="panel-head"><h2 class="panel-title">What</h2>${btn("Clear all", "", { kind: "ghost", sm: true, attrs: `data-act="f-clear" ${clearable(PR) ? "" : "disabled"}` })}</div>
     <div class="panel-body"><button class="btn block b-all-btn" data-act="f-more" aria-haspopup="dialog">${icon("sliders")}<span class="lbl">All filters</span>${others.length ? `<b class="badge">${others.length}</b>` : ""}</button>
       ${PR_MAIN.map(id => FILTER[id]).filter(Boolean).map(f => filterSection(f, PR)).join("")}
-      ${others.length ? `<section class="fgroup b-f"><h3 class="fgroup-title b-ftitle">Other filters in use</h3><div class="chips">${chipsOf(others, PR)}</div></section>` : ""}
-      <label class="switch"><input type="checkbox" data-pr-spec ${filterOnCourse(PR) ? "checked" : ""}><span class="track"><i></i></span><span>Only questions on the current course</span></label></div></section>`;
+      ${FILTER.spec ? controlHtml(FILTER.spec, PR) : ""}
+      ${others.length ? `<section class="fgroup b-f"><h3 class="fgroup-title b-ftitle">Other filters in use</h3><div class="chips">${chipsOf(others, PR)}</div></section>` : ""}</div></section>`;
 }
 function modeHtml() {
   const modes = [["one", "One at a time", "Each question, then its marking scheme or answer straight away."],
@@ -627,7 +626,6 @@ document.addEventListener("click", ev => {
 document.addEventListener("change", ev => {
   if (state.page !== "practice") return;
   const t = ev.target, R = PR.run;
-  if ("prSpec" in t.dataset) { if (t.checked) PR.sel.spec = new Set(["yes", "partial"]); else delete PR.sel.spec; return prFiltered(); }
   if (t.dataset.prCustom) { PR.custom[PR.customBy][t.dataset.prCustom] = Math.max(0, Math.round(+t.value || 0)); return redraw(); }
   if (t.dataset.prOk) { const it = R.items[+t.dataset.prOk]; R.mcOk[it.id] = t.checked; for (const x of R.items) if (C.byId[x.id].type === "mcq") noteScore(x); return updateLeft(); }
 });

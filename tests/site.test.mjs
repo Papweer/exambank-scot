@@ -83,6 +83,7 @@ check(await page.evaluate(() => document.querySelectorAll('#b-applied .chip[data
 await page.click('#b-applied .chip[data-unit]');
 await until(() => !B.sel.topic?.size);
 check(await page.evaluate(() => [...document.querySelectorAll(".card .b-tagrow")].every(r => r.scrollWidth <= r.clientWidth + 1)), "a card's units and topics fit their lines");
+check(await page.evaluate(() => !C.entries.some(e => e.in_spec === "no") === !document.querySelector('.filters [data-act="f-cycle"]')), "the current course's box only where some questions are not on it");
 await page.click('[data-act="b-view"][data-v="table"]');
 await until(() => document.querySelector(".b-table"));
 await page.click(".b-table tbody tr td:nth-child(2)");
@@ -216,6 +217,10 @@ if (await page.evaluate(() => SITE.courses.some(c => c.id === "ah-physics"))) {
   await until(() => C.id === "ah-physics" && document.querySelectorAll(".card").length > 0);
   check(await page.evaluate(() => !document.querySelector('.b-f[data-f="type"]') && C.entries.every(e => e.type === "written")),
         "a course without multiple choice: no question type to choose");
+  const onCourse = await page.evaluate(() => { B.sel = {}; update(); return results().length; }), seen = [];
+  for (let i = 0; i < 3; i++) { await page.click('.filters [data-act="f-cycle"]'); seen.push(await page.evaluate(() => [results().length, results().every(e => e.in_spec === "no")])); }
+  check(seen[0][0] > onCourse && seen[1][1] && seen[1][0] === seen[0][0] - onCourse && seen[2][0] === onCourse,
+    "the current course's box, clicked round: questions not on it added, only them, left out", JSON.stringify([onCourse, seen]));
   await page.evaluate(() => { PR.count = "custom"; PR.customBy = "marks"; go("practice"); });
   await until(() => document.querySelector('[data-act="pr-fullexam"]'));
   check(await page.evaluate(() => document.querySelectorAll(".pr-cfield").length === 1

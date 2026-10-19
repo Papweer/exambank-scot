@@ -32,7 +32,8 @@ function browseFilters() {
     ...(hasRels ? [{ id: "rel", name: "Relationships used", group: "content", ctl: "rels", get: e => e.formulas }] : []),
     ...(C.profile.commands.length ? [{ id: "cmd", name: "Command words", group: "content", opts: C.profile.commands, get: e => e.commands || [] }] : []),
     ...(C.series.length > 1 ? [{ id: "series", name: "Course version", group: "source", opts: C.series.map(s => [s.id, s.name]), get: e => seriesOf(e).id }] : []),
-    { id: "spec", name: "Current course", group: "source", opts: [["yes", "On the course"], ["partial", "Partly"], ["no", "Not on it"]], get: e => e.in_spec },
+    ...(C.entries.some(e => e.in_spec === "no") ? [{ id: "spec", name: "Current course", group: "source", ctl: "cycle", opts: [["with", "Including questions not on the course"], ["only", "Only questions not on the course"]],
+      get: e => e.in_spec === "no" ? "off" : "on" }] : []),   // (none chosen: those on the course only, passes; its box: cycleHtml)
     { id: "inpaper", name: "Your paper", group: "work", dynamic: true, opts: [["in", "In your paper"], ["out", "Not in it"]], get: e => state.basket.includes(e.id) ? "in" : "out" },
     { id: "practice", name: "Your practice", group: "work", dynamic: true, opts: [["new", "Not tried"], ["full", "Full marks"], ["lost", "Lost marks"], ["unmarked", "Tried, no mark"]],
       get: e => recState(e.id) },
@@ -57,8 +58,8 @@ const B = {
   starred: new Set(), seed: 1, scrollY: 0,
 };
 onCourse(browseFilters);
-perCourse(B, () => ({ q: "", sel: { spec: new Set(["yes", "partial"]) }, pageNo: 0, units: new Set(), relQ: "", picked: new Set(), anchor: null, preview: null,
-                      full: new Set(), starred: new Set(sampleStarred()), scrollY: 0 }));   // (a course's first time: nothing chosen but the current course)
+perCourse(B, () => ({ q: "", sel: {}, pageNo: 0, units: new Set(), relQ: "", picked: new Set(), anchor: null, preview: null,
+                      full: new Set(), starred: new Set(sampleStarred()), scrollY: 0 }));   // (a course's first time: nothing chosen)
 const selOf = (id, st = B) => st.sel[id] ||= FILTER[id].ctl === "range" ? { lo: FILTER[id].lo, hi: FILTER[id].hi } : new Set();
 const isOn = (f, st = B) => f.ctl === "range" ? (st.sel[f.id] && (st.sel[f.id].lo > f.lo || st.sel[f.id].hi < f.hi)) : st.sel[f.id]?.size > 0;
 const asList = v => Array.isArray(v) ? v : [v];
@@ -74,14 +75,14 @@ const words = () => wordsOf[0] === B.q ? wordsOf[1] : (wordsOf = [B.q, findWords
 function passes(e, skip = null, st = B) {
   const ws = st === B ? words() : [];                      // (the search: Browse's)
   if (ws.length && !ws.every(w => hay(e).includes(w))) return false;
-  for (const f of FILTERS) if (f.id !== skip && isOn(f, st) && !test(f, e, st)) return false;
+  const m = skip === "spec" ? "with" : offMode(st), off = e.in_spec === "no";   // (the current course: cycleHtml)
+  if (m === "" && off || m === "only" && !off) return false;
+  for (const f of FILTERS) if (f.id !== skip && f.id !== "spec" && isOn(f, st) && !test(f, e, st)) return false;
   return true;
 }
 const activeFilters = (st = B) => FILTERS.filter(f => isOn(f, st));
 const activeCount = () => activeFilters().length + (B.q.trim() ? 1 : 0);
-const KEPT = ["spec"];                                     // (Clear all leaves the current course as it is)
-const clearable = (st = B) => (st === B && !!B.q.trim()) || FILTERS.some(f => !KEPT.includes(f.id) && isOn(f, st));
-const keptSel = (st = B) => Object.fromEntries(KEPT.filter(id => st.sel[id]).map(id => [id, st.sel[id]]));
+const clearable = (st = B) => (st === B && !!B.q.trim()) || FILTERS.some(f => isOn(f, st));
 function sortList(list) {
   const ws = words(), scores = new Map();
   if (B.sort === "match") for (const e of list) scores.set(e.id, ws.reduce((n, w) => n + hay(e).split(w).length - 1, 0));   // (how often the words come)
@@ -114,7 +115,16 @@ function controlHtml(f, st = B) {
   if (f.ctl === "topics") return unitTree({ chosen: s, open: st.units, count: c, unitCount: u => pool(st).filter(e => e.unit === u && passes(e, "topic", st)).length,
                                             acts: { unit: "f-unit", open: "f-unit-open", topic: "data-topic" } });
   if (f.ctl === "rels") return relsHtml(c, s, st);
+  if (f.ctl === "cycle") return cycleHtml(f, c, s);
   return chipsHtml(f, c, s);
+}
+// the current course as a box clicked round: questions not on it left out (empty), added (ticked), or only they (a dash)
+const offMode = (st = B) => [...(st.sel.spec || [])][0] || "";
+const OFF_NEXT = { "": "with", with: "only", only: "" };
+function cycleHtml(f, c, s) {
+  const m = [...s][0] || "", next = { "": "include them", with: "show only them", only: "leave them out" }[m];
+  return `<button class="check b-cycle" role="checkbox" aria-checked="${{ "": "false", with: "true", only: "mixed" }[m]}" data-act="f-cycle" data-f="${f.id}" title="Questions not on the current course: click to ${next}">
+    <span class="box">${icon(m === "only" ? "minus" : "check")}</span><span class="check-label">${m === "only" ? "Only" : "Include"} questions not on the current course</span><span class="count">${c.off || 0}</span></button>`;
 }
 // a range: a bar with a handle at each end, dragged (or moved with the arrow keys) to set the bounds
 const pctOf = (f, v) => (v - f.lo) / (f.hi - f.lo || 1) * 100;
@@ -152,7 +162,7 @@ function chipsOf(list, st = B) {                           // the choices in use
       const u = whole.has(unitOfTopic(v)) && unitOfTopic(v);
       if (u && done.has(u)) continue;
       if (u) { done.add(u); out.push([f.id, u, C.unit[u].name, esc(C.unit[u].name), " data-unit"]); continue; }
-      const text = f.main ? chipLabel(f, v) : `${f.name}: ${chipLabel(f, v)}`;
+      const text = f.main || f.ctl === "cycle" ? chipLabel(f, v) : `${f.name}: ${chipLabel(f, v)}`;
       out.push([f.id, v, text, f.ctl === "rels" ? relHtml(v) : esc(text)]);
     }
   }
@@ -161,12 +171,13 @@ function chipsOf(list, st = B) {                           // the choices in use
 
 // ---------- the sidebar, and the All filters window ----------
 function sidebarHtml() {
-  const n = activeFilters().length, others = FILTERS.filter(f => !f.main && isOn(f)), more = others.length;
+  const n = activeFilters().length, others = FILTERS.filter(f => !f.main && f.id !== "spec" && isOn(f)), more = others.length;   // (the course's box shown)
   return `<aside class="panel scrolls filters${B.drawer ? " open" : ""}" aria-label="Filters" data-fx="b">
     <div class="panel-head"><h2 class="panel-title">Filters${n ? ` <b class="badge">${n}</b>` : ""}</h2>
       ${btn("Clear all", "", { kind: "ghost", sm: true, attrs: `data-act="f-clear" ${clearable() ? "" : "disabled"}` })}${iconbtn("x", "Close filters", 'data-act="b-drawer-close"', "narrow-only")}</div>
     <div class="panel-body"><button class="btn block b-all-btn" data-act="f-more" aria-haspopup="dialog">${icon("sliders")}<span class="lbl">All filters</span>${more ? `<b class="badge">${more}</b>` : ""}</button>
       ${[...FILTERS.filter(f => f.main && f.id !== "kind"), ...FILTERS.filter(f => f.main && f.id === "kind")].map(f => filterSection(f)).join("")}
+      ${FILTER.spec ? controlHtml(FILTER.spec) : ""}
       ${others.length ? `<section class="fgroup b-f"><h3 class="fgroup-title b-ftitle">Other filters in use</h3><div class="chips">${chipsOf(others)}</div></section>` : ""}</div>
     <div class="b-foot narrow-only"><button class="btn primary block" data-act="b-drawer-close"><span class="lbl">Show ${plural(results().length, "question")}</span></button></div>
   </aside>`;
@@ -284,9 +295,8 @@ function pagerHtml(n) {                                    // pages of 24
 function countText(n) {
   const from = B.pageNo * PAGE_SIZE;
   let out = `<b>${plural(n, "question")}</b>${n > PAGE_SIZE ? ` <span class="dim">· ${from + 1}–${Math.min(n, from + PAGE_SIZE)} shown</span>` : ""}`;
-  if (words().length && clearable()) {                        // (matches the filters hide, but for the current course)
-    const kept = FILTERS.filter(f => KEPT.includes(f.id) && isOn(f));
-    const all = pool().filter(e => words().every(w => hay(e).includes(w)) && kept.every(f => test(f, e))).length - n;
+  if (words().length && FILTERS.some(f => f.id !== "spec" && isOn(f))) {   // (matches the filters hide, the current course's aside)
+    const all = pool().filter(e => words().every(w => hay(e).includes(w)) && passes(e, null, { sel: { spec: B.sel.spec } })).length - n;
     if (all > 0) out += ` · <button class="btn-text" data-act="b-search-all">${all} more outside your filters: search all</button>`;
   }
   return out;
@@ -481,7 +491,7 @@ function partsCut(e) {
     return `${names.length > 1 ? `Parts ${names[0]} to ${names.at(-1)}` : `Part ${names[0]}`} ${why}`;
   };
 }
-const filterOnCourse = (st = B) => isOn(FILTER.spec, st) && !st.sel.spec.has("no");   // (off-course parts hidden while only the current course is asked for)
+const filterOnCourse = (st = B) => !offMode(st);   // (off-course parts hidden unless questions not on the course are asked for)
 const browseKeep = e => partsShown(e, filterMatch(), filterOnCourse());
 const partTags = p => `${p.routine === false ? ` <span class="tag demand" data-g="non">Non-routine</span>` : ""}${p.challenging ? ` <span class="tag">Challenging</span>` : ""}`;
 // ---------- Select mode: a click (or tap) anywhere on a question picks it; shift-click picks the run from the last
@@ -579,7 +589,8 @@ document.addEventListener("click", ev => {
     case "f-remove": if (d.f === "q") { B.q = ""; const i = $("#b-q"); if (i) i.value = ""; } else if (FILTER[d.f].ctl === "range") delete st.sel[d.f];
       else if ("unit" in d) for (const x of topicsOfUnit(d.v)) selOf(d.f, st).delete(x); else selOf(d.f, st).delete(d.v);
       return fxChanged(st);
-    case "f-clear": st.sel = keptSel(st); if (st === B) { B.q = ""; const i = $("#b-q"); if (i) i.value = ""; } return fxChanged(st);
+    case "f-clear": st.sel = {}; if (st === B) { B.q = ""; const i = $("#b-q"); if (i) i.value = ""; } return fxChanged(st);
+    case "f-cycle": { const m = OFF_NEXT[offMode(st)]; if (m) st.sel[d.f] = new Set([m]); else delete st.sel[d.f]; return fxChanged(st); }
     case "f-more": st.more = true; return renderMore();
     case "f-more-close": st.more = false; return renderMore();
     case "f-more-scrim": if (ev.target === t) { st.more = false; renderMore(); } return;
@@ -604,7 +615,7 @@ document.addEventListener("click", ev => {
   if (!t || t.disabled || !t.dataset.act) return;
   const d = t.dataset;
   switch (d.act) {
-    case "b-search-all": B.sel = keptSel(); return update();
+    case "b-search-all": B.sel = { spec: B.sel.spec }; return update();
     case "b-drawer": return setDrawer(true);
     case "b-drawer-close": return setDrawer(false);
     case "b-view": B.view = d.v; for (const b of t.parentElement.children) b.setAttribute("aria-selected", String(b === t)); return updateResults();
