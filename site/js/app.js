@@ -275,9 +275,6 @@ function here() {                                          // what the address n
 }
 const routeHooks = [];
 const onRoute = fn => routeHooks.push(fn);                 // (a page's own, run with where the address now goes before it is drawn: its windows closed on leaving)
-const PAGE_NOTES = { browse: "Find questions by topic, type and paper", practice: "Work through questions, then check the scheme",
-                     build: "Put questions together into a paper", papers: "Papers kept in this browser", mine: "Questions you have edited",
-                     library: "Your saved papers and your own questions" };
 const state = {
   page: null, arg: null, mode: "desktop",                  // the page shown (ROUTES) and what it shows (a question's id…)
   course: null,                                            // the course shown ({level, subject})
