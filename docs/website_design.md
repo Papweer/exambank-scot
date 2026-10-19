@@ -20,8 +20,9 @@ or style concepts while structure was being judged; palette-only and "by the gui
   Scotland's wording ("This content is an original creation of Qualifications Scotland…", `docs/subjects.md`,
   "Permission"), small, faint and centred, and the contact address once there is one; Practice's one-screen page
   makes room for it. A question of yours copied from the bank's has a very small, faint line under it, and under its
-  scheme, wherever it is drawn: "Adapted from an original question © Qualifications Scotland. This version has been
-  changed and is not the original." (a paper built lists such questions at its end instead: below).
+  scheme, wherever it is drawn, its baseline as far from the sheet's foot as its start from its side: "Modified from an
+  original question © Qualifications Scotland. This version is not the original." (a paper built lists such questions
+  at its end instead: below; "modified", not "changed": the user, 2026-10-19).
 - **The navigation bar** (`nav.js`, `nav.css`): the logo (to the start page), a line, the course as one menu, the page
   links in two groups (Browse, Practice | Paper builder with its count, My library, a plain link since 2026-10-18) as
   grey buttons with the current one solid, the theme menu and settings on the right; no search box (search is on
@@ -205,19 +206,19 @@ over" (or "for next question") after the content of a right-hand page; questions
 67 pt, marks at 526). Papers are fit for a prelim, so nothing on them says practice (the user, 2026-10-17):
 Qualifications Scotland's wording (2026-10-19, in place of the paper's own notice), small and centred, sits at the foot
 of each cover, where other pages have their number, and above the number on each booklet's last page; there, above it,
-the questions of the booklet changed from the originals (your copies), by their numbers: "Changed from the
-Qualifications Scotland originals: questions 3 and 7." (each section named where each counts from 1), in place of the
-line under each such question elsewhere on the site (the user, 2026-10-19). A course's layout is data (`profiles.js`,
-`booklet`: booklets as page recipes, where text sits, the covers' paragraphs, the details to fill in, the instructions'
-words), so other subjects bring their own.
+the questions of the booklet modified from the originals (your copies), as the paper numbers them: "Section 1 Q3 and Q5,
+and Section 2 Q2, have been modified from the Qualifications Scotland originals." (a section named only where each
+counts from 1), in place of the line under each such question elsewhere on the site (the user, 2026-10-19). A course's
+layout is data (`profiles.js`, `booklet`: booklets as page recipes, where text sits, the covers' paragraphs, the details
+to fill in, the instructions' words), so other subjects bring their own.
 
-The marking instructions follow the SQA's 2025 National 5 ones: a cover (the level's block, the line beside it, a
-rule, the title, the course, "Marking Instructions" centred, and a note that the questions and instructions are SQA
-past papers'), Qualifications Scotland's wording where the real ones have their copyright paragraphs (2026-10-19),
-"Marking instructions for each question", Section 1's answers in one table
-(Question / Answer / Mark, bold numbers and marks, a grey header), then Section 2, each question starting a page under
-its header row (repeated when a question carries on), "page NN" with the cover counted, the wording (and the
-questions changed from the originals) above the last page's number. Their general marking principles are not reproduced.
+The marking instructions follow the SQA's 2025 National 5 ones: a cover (the level's block, the line beside it, a rule,
+the title, the course, "Marking Instructions" centred, and a note that the questions and instructions are SQA past
+papers'), Qualifications Scotland's wording where the real ones have their copyright paragraphs (2026-10-19), "Marking
+instructions for each question", Section 1's answers in one table (Question / Answer / Mark, bold numbers and marks, a
+grey header), then Section 2, each question starting a page under its header row (repeated when a question carries on),
+"page NN" with the cover counted, the wording (and the questions modified from the originals) above the last page's
+number. Their general marking principles are not reproduced.
 
 ## The covers and the cover editor (`cover.js`, `cover.css`)
 

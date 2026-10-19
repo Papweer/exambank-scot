@@ -65,7 +65,7 @@ const BASE = {
     },
     fields: ["centre", "town", "forename", "surname", "seat", "dob", "scn"],     // (the answer booklet's, as the SQA's)
     // Qualifications Scotland's wording (ui.js), small and centred at the foot of each cover (where other pages have
-    // their number) and above the number on each booklet's last page, with the questions changed from the originals
+    // their number) and above the number on each booklet's last page, with the questions modified from the originals
     notice: QS_WORDS,
     // the marking instructions' cover: three centred lines, then the wording where the real ones have their copyright
     msCover: c => [c.title, c.course, "Marking Instructions"],

@@ -150,7 +150,7 @@ What is left to do by hand, in order. Nothing is deployed until step 2; nothing 
    (`site/publish.py` says while it is empty).
 7. **Before going public** (`docs/subjects.md`, "Permission"). The maintainer sends Qualifications Scotland's
    self-certification form to permissions@qualifications.gov.scot (a free licence while the revenue is under £1,000 a
-   year; the form names the editor's changed copies, marked as changed wherever they are shown, and the builder's
+   year; the form names the editor's modified copies, marked as modified wherever they are shown, and the builder's
    rearranged papers). The site already carries the wording ("This content is an original creation of Qualifications
    Scotland…") at the foot of every page, on the printed papers' covers and last pages and on the marking
    instructions; a question or a picture comes off it as below ("Taking something down").

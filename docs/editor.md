@@ -18,8 +18,8 @@ laptops and tablets (current Chrome, Edge, Firefox, Safari); phones view and pra
   built has the original, the editor asks whether to swap it in.
 - One of yours is edited in place: a save overwrites it and keeps a version (the last 10 are kept).
 - A copy is no longer the original: wherever it is drawn, a very small, faint line under it (and under its scheme)
-  says it is adapted from an original © Qualifications Scotland and changed; a paper built lists such questions at
-  its end instead (`docs/website_design.md`). A question made from scratch has no line.
+  says it is modified from an original © Qualifications Scotland; a paper built lists such questions at its end
+  instead (`docs/website_design.md`). A question made from scratch has no line.
 - A new question: New question in My questions, multiple choice (an option for each of the course's letters) or
   written (a part, (a), and its marking row); it is in My questions at once and typed in.
 - Saving is explicit: Save or Ctrl+S. What is not saved is kept as a draft as you work, so a reload or leaving the page

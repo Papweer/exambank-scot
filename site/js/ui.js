@@ -15,8 +15,8 @@ const QS_WORDS = "This content is an original creation of Qualifications Scotlan
 // A question of yours copied from the bank's (or from someone's bank file) is no longer the original: a faint line
 // under it and under its scheme says so; a paper built lists such questions at its end instead (booklet.js)
 const isAdapted = q => !!(q?.derived_from || C.byId[q?.id]?.from);
-const ADAPTED = { q: "Adapted from an original question © Qualifications Scotland. This version has been changed and is not the original.",
-                  ms: "Adapted from original marking instructions © Qualifications Scotland. This version has been changed and is not the original." };
+const ADAPTED = { q: "Modified from an original question © Qualifications Scotland. This version is not the original.",
+                  ms: "Modified from original marking instructions © Qualifications Scotland. This version is not the original." };
 const ADAPTED_H = 12;                                      // pt: the line's height under a question
 function adaptedNote(kind, w, ml = 0) {
   const n = document.createElement("div");

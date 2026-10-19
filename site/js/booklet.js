@@ -196,9 +196,10 @@ function bdOwnPage(pg) {
   }
   return "";
 }
-// The questions changed from the originals (yours copied from the bank's), by their numbers in the paper (a section's
-// named where each section counts from 1): listed at the end of each booklet holding any and of the marking
-// instructions, with the wording, in place of the line under each question elsewhere on the site (ui.js)
+// The questions modified from the originals (yours copied from the bank's), as the paper numbers them (with their
+// section where each section counts from 1): "Section 1 Q3 and Q5, and Section 2 Q2, have been modified from the
+// Qualifications Scotland originals." at the end of each booklet holding any and of the marking instructions, with the
+// wording, in place of the line under each question elsewhere on the site (ui.js)
 function bdAdaptedLine(ids) {
   const nums = bdNumbers(), { mcq } = paperItems(), by = new Map();
   for (const id of new Set(ids)) {
@@ -208,8 +209,9 @@ function bdAdaptedLine(ids) {
   }
   const n = [...by.values()].flat().length;
   if (!n) return "";
-  const qs = l => { l.sort((a, b) => a - b); return `question${l.length > 1 ? `s ${l.slice(0, -1).join(", ")} and ${l.at(-1)}` : ` ${l[0]}`}`; };
-  return `Changed from the Qualifications Scotland original${n === 1 ? "" : "s"}: ${[...by].map(([sec, l]) => sec ? `${sec}, ${qs(l)}` : qs(l)).join("; ")}.`;
+  const and = l => l.length > 1 ? `${l.slice(0, -1).join(", ")} and ${l.at(-1)}` : l[0];
+  const groups = [...by].map(([sec, l]) => `${sec ? `${sec} ` : ""}${and(l.sort((a, b) => a - b).map(k => `Q${k}`))}`);
+  return `${groups.length > 1 ? `${groups.slice(0, -1).join(", ")}, and ${groups.at(-1)},` : groups[0]} ${n === 1 ? "has" : "have"} been modified from the Qualifications Scotland original${n === 1 ? "" : "s"}.`;
 }
 const bdEndnote = changed => html(`<div class="bd-notice bd-endnote">${changed ? `<p>${esc(changed)}</p>` : ""}<p>${esc(bdFormat().notice)}</p></div>`);
 // A page as printed: its blocks (or its own content), the number at its foot, [Turn over on a right-hand page that

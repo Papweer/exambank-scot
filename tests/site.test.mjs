@@ -134,7 +134,7 @@ check(true, "Save keeps the copy in My questions");
 await page.click('.ea-acts [data-ed="leave"]');
 await until(() => !location.pathname.includes("/edit/"));
 await visit(["question", await page.evaluate(() => C.mine[0].id)], () => document.querySelector(".main .sheet"));
-check(await page.$eval(".main .sheet", el => /not the original/.test(el.querySelector(".q-adapted")?.textContent || "")), "the copy says under it that it is changed from the original");
+check(await page.$eval(".main .sheet", el => /not the original/.test(el.querySelector(".q-adapted")?.textContent || "")), "the copy says under it that it is modified, not the original");
 
 // ---------- Practice: one at a time, then as a paper with its clock and its marking ----------
 await visit(["practice"], () => document.querySelector(".pr-sum"));
@@ -182,8 +182,8 @@ check(await page.$$eval(".bd-page[data-kind='cover'] .bd-notice", els => els.len
 const listed = await page.evaluate(async () => { const was = state.basket; state.basket = [...was, C.mine[0].id]; render(); await new Promise(r => setTimeout(r, 300));
   const out = { line: !!document.querySelector(".bd-sheets .q-adapted"), ends: [...document.querySelectorAll(".bd-endnote")].map(e => e.textContent) };
   state.basket = was; render(); return out; });
-check(!listed.line && listed.ends.some(t => /^Changed from the Qualifications Scotland original: .*question \d+\./.test(t)),
-      "a copy in a paper is listed at its booklet's end as changed, with no line under it", JSON.stringify(listed));
+check(!listed.line && listed.ends.some(t => /^(Section \d )?Q\d+ has been modified from the Qualifications Scotland original\./.test(t)),
+      "a copy in a paper is listed at its booklet's end as modified, with no line under it", JSON.stringify(listed));
 await page.evaluate(() => { BD.zoom = 1; bdFit(); });          // (two pages across, from a zoom set by hand: both in view)
 await page.click('[data-act="bd-view"][data-v="spread"]');
 await until(() => document.querySelector('.bd-sheets[data-view="spread"]'));
