@@ -5,8 +5,9 @@
 // (or a table), each with the whole question shrunk as its picture; a question opening over the results; Add on each
 // result while adding to a paper (the builder's Add questions) and a Select mode for many (a click picks, shift-click a
 // run, a press dragged across the results the run it crosses, as in Photos); pages of 24; questions off the current
-// course hidden until asked for; the filters in use as chips. Practise these sends the results (or those selected) to
-// Practice. Your own questions (bank.js) are shown when their filter asks for them, in place of the bank's.
+// course hidden until asked for; the filters in use as chips. Practise these, in Select mode, sends those selected to
+// Practice, whose setup has these filters with its own choices. Your own questions (bank.js) are shown when their
+// filter asks for them, in place of the bank's.
 
 // ---------- what each question can be filtered by: made for each course from its data ----------
 const relText = k => C.rels[k]?.text || k;
@@ -44,7 +45,9 @@ function browseFilters() {
 }
 const hayOf = e => `${haystack(e)} ${e.formulas.map(relText).join(" ").toLowerCase()}`;
 const hay = e => e.local ? hayOf(e) : HAY[e.id];           // (yours change as they are edited: never kept)
-const pool = () => B.sel.mine?.size ? C.mine || [] : C.entries;   // (the questions shown: the bank's, or yours when asked for)
+// The filters work on a page's own choices (st: Browse's B, or Practice's PR: {sel, units, relQ, more}); a page's filter
+// controls sit in an element marked data-fx (fxOf) so a click, a key or a drag changes that page's choices
+const pool = (st = B) => st.sel.mine?.size ? C.mine || [] : C.entries;   // (the questions filtered: the bank's, or yours when asked for)
 
 // ---------- the page's state ----------
 const PAGE_SIZE = 24;
@@ -56,29 +59,29 @@ const B = {
 onCourse(browseFilters);
 perCourse(B, () => ({ q: "", sel: { spec: new Set(["yes", "partial"]) }, pageNo: 0, units: new Set(), relQ: "", picked: new Set(), anchor: null, preview: null,
                       full: new Set(), starred: new Set(sampleStarred()), scrollY: 0 }));   // (a course's first time: nothing chosen but the current course)
-const selOf = id => B.sel[id] ||= FILTER[id].ctl === "range" ? { lo: FILTER[id].lo, hi: FILTER[id].hi } : new Set();
-const isOn = f => f.ctl === "range" ? (B.sel[f.id] && (B.sel[f.id].lo > f.lo || B.sel[f.id].hi < f.hi)) : B.sel[f.id]?.size > 0;
+const selOf = (id, st = B) => st.sel[id] ||= FILTER[id].ctl === "range" ? { lo: FILTER[id].lo, hi: FILTER[id].hi } : new Set();
+const isOn = (f, st = B) => f.ctl === "range" ? (st.sel[f.id] && (st.sel[f.id].lo > f.lo || st.sel[f.id].hi < f.hi)) : st.sel[f.id]?.size > 0;
 const asList = v => Array.isArray(v) ? v : [v];
 const values = (f, e) => f.dynamic || e.local ? asList(f.get(e)) : ((f.cache ||= {})[e.id] ||= asList(f.get(e)));   // (cached: the bank's never change)
-function test(f, e) {
-  const s = B.sel[f.id];
+function test(f, e, st = B) {
+  const s = st.sel[f.id];
   if (f.ctl === "range") { const v = f.get(e); return v >= s.lo && v <= s.hi; }
   if (f.ctl === "topics") return e.topics.some(t => s.has(t));
   return values(f, e).some(v => s.has(v));
 }
 let wordsOf = ["", []];
 const words = () => wordsOf[0] === B.q ? wordsOf[1] : (wordsOf = [B.q, findWords(B.q)])[1];
-function passes(e, skip = null) {
-  const ws = words();
+function passes(e, skip = null, st = B) {
+  const ws = st === B ? words() : [];                      // (the search: Browse's)
   if (ws.length && !ws.every(w => hay(e).includes(w))) return false;
-  for (const f of FILTERS) if (f.id !== skip && isOn(f) && !test(f, e)) return false;
+  for (const f of FILTERS) if (f.id !== skip && isOn(f, st) && !test(f, e, st)) return false;
   return true;
 }
-const activeFilters = () => FILTERS.filter(isOn);
+const activeFilters = (st = B) => FILTERS.filter(f => isOn(f, st));
 const activeCount = () => activeFilters().length + (B.q.trim() ? 1 : 0);
 const KEPT = ["spec"];                                     // (Clear all leaves the current course as it is)
-const clearable = () => !!B.q.trim() || FILTERS.some(f => !KEPT.includes(f.id) && isOn(f));
-const keptSel = () => Object.fromEntries(KEPT.filter(id => B.sel[id]).map(id => [id, B.sel[id]]));
+const clearable = (st = B) => (st === B && !!B.q.trim()) || FILTERS.some(f => !KEPT.includes(f.id) && isOn(f, st));
+const keptSel = (st = B) => Object.fromEntries(KEPT.filter(id => st.sel[id]).map(id => [id, st.sel[id]]));
 function sortList(list) {
   const ws = words(), scores = new Map();
   if (B.sort === "match") for (const e of list) scores.set(e.id, ws.reduce((n, w) => n + hay(e).split(w).length - 1, 0));   // (how often the words come)
@@ -93,24 +96,24 @@ function sortList(list) {
 const results = () => sortList(pool().filter(e => passes(e)));
 
 // ---------- the filter controls ----------
-function counts(f) {                                       // choice -> how many questions it would give with the other filters as they are
-  const base = (f.id === "mine" ? C.mine || [] : pool()).filter(e => passes(e, f.id)), out = {};
+function counts(f, st = B) {                                // choice -> how many questions it would give with the other filters as they are
+  const base = (f.id === "mine" ? C.mine || [] : pool(st)).filter(e => passes(e, f.id, st)), out = {};
   for (const e of base) for (const v of new Set(f.ctl === "topics" ? e.topics : f.ctl === "range" ? [f.get(e)] : values(f, e))) out[v] = (out[v] || 0) + 1;
   return out;
 }
-const chipsHtml = (f, c, s) => `<div class="chips">${f.opts.map(([v, l, tip]) => `<button class="chip${!c[v] && !s.has(v) ? " zero" : ""}" data-act="b-chip" data-f="${f.id}" data-v="${esc(v)}" aria-pressed="${s.has(v)}"${tip ? ` title="${esc(tip)}"` : ""}>${esc(l)}<span class="count">${c[v] || 0}</span></button>`).join("")}</div>`;
+const chipsHtml = (f, c, s) => `<div class="chips">${f.opts.map(([v, l, tip]) => `<button class="chip${!c[v] && !s.has(v) ? " zero" : ""}" data-act="f-chip" data-f="${f.id}" data-v="${esc(v)}" aria-pressed="${s.has(v)}"${tip ? ` title="${esc(tip)}"` : ""}>${esc(l)}<span class="count">${c[v] || 0}</span></button>`).join("")}</div>`;
 function yearChips(f, s) {                                 // the newest course version, the two newest, all the years
   const firsts = C.series.slice(0, 2).map(sr => Math.min(...C.entries.filter(e => seriesOf(e) === sr).map(year))).filter(Number.isFinite);
   const chips = [...firsts.map((y, i) => [y, i === 0 && C.series.length > 1 ? `Current course (${y} on)` : `${y} on`]), [f.lo, "All years"]]
     .filter(([y], i, all) => all.findIndex(x => x[0] === y) === i);
-  return `<div class="chips b-quick">${chips.map(([lo, l]) => `<button class="chip" data-act="b-years" data-v="${lo}" aria-pressed="${s.lo === lo && s.hi === f.hi}">${l}</button>`).join("")}</div>`;
+  return `<div class="chips b-quick">${chips.map(([lo, l]) => `<button class="chip" data-act="f-years" data-v="${lo}" aria-pressed="${s.lo === lo && s.hi === f.hi}">${l}</button>`).join("")}</div>`;
 }
-function controlHtml(f) {
-  const c = counts(f), s = selOf(f.id);
+function controlHtml(f, st = B) {
+  const c = counts(f, st), s = selOf(f.id, st);
   if (f.ctl === "range") return sliderHtml(f, s) + (f.id === "year" ? yearChips(f, s) : "");
-  if (f.ctl === "topics") return unitTree({ chosen: s, open: B.units, count: c, unitCount: u => C.entries.filter(e => e.unit === u && passes(e, "topic")).length,
-                                            acts: { unit: "b-unit", open: "b-unit-open", topic: "data-topic" } });
-  if (f.ctl === "rels") return relsHtml(c, s);
+  if (f.ctl === "topics") return unitTree({ chosen: s, open: st.units, count: c, unitCount: u => pool(st).filter(e => e.unit === u && passes(e, "topic", st)).length,
+                                            acts: { unit: "f-unit", open: "f-unit-open", topic: "data-topic" } });
+  if (f.ctl === "rels") return relsHtml(c, s, st);
   return chipsHtml(f, c, s);
 }
 // a range: a bar with a handle at each end, dragged (or moved with the arrow keys) to set the bounds
@@ -127,39 +130,39 @@ function paintRange(box, f, lo, hi) {                      // (while dragging: t
   for (const t of $$(".range2-thumb", box)) { const v = t.dataset.end === "lo" ? lo : hi; t.style.left = `${pctOf(f, v)}%`; t.setAttribute("aria-valuenow", v); }
   $("[data-out=lo]", box).textContent = lo; $("[data-out=hi]", box).textContent = hi;
 }
-function relsHtml(c, s) {                                  // the relationships sheet's relationships, a column per unit, with a box to find one
-  const q = B.relQ.trim().toLowerCase();
+function relsHtml(c, s, st = B) {                          // the relationships sheet's relationships, a column per unit, with a box to find one
+  const q = st.relQ.trim().toLowerCase();
   const units = Object.entries(C.tax.formulas).map(([u, fs]) => [u, fs.filter(f => !q || `${f} ${relText(f)}`.toLowerCase().includes(q))]).filter(([, fs]) => fs.length);
-  return `<label class="field search b-rel-find">${icon("search")}<span class="sr">Find a relationship</span><input id="b-rel-q" type="search" placeholder="Find a relationship" value="${esc(B.relQ)}" autocomplete="off"></label>
+  return `<label class="field search b-rel-find">${icon("search")}<span class="sr">Find a relationship</span><input id="f-rel-q" type="search" placeholder="Find a relationship" value="${esc(st.relQ)}" autocomplete="off"></label>
     <div class="b-rel-cols">${units.map(([u, fs]) => `<div class="b-subchips"><span class="fgroup-title">${esc(u)}</span><div class="chips">${fs.map(f =>
-      `<button class="chip b-rel${!c[f] && !s.has(f) ? " zero" : ""}" data-act="b-chip" data-f="rel" data-v="${esc(f)}" aria-pressed="${s.has(f)}" aria-label="${esc(relText(f))}">${relHtml(f)}<span class="count">${c[f] || 0}</span></button>`).join("")}</div></div>`).join("")
+      `<button class="chip b-rel${!c[f] && !s.has(f) ? " zero" : ""}" data-act="f-chip" data-f="rel" data-v="${esc(f)}" aria-pressed="${s.has(f)}" aria-label="${esc(relText(f))}">${relHtml(f)}<span class="count">${c[f] || 0}</span></button>`).join("")}</div></div>`).join("")
       || `<p class="hint">No relationship matches.</p>`}</div>`;
 }
 // a filter's heading, with its explanation (info: an icon showing it on hover, or on a tap)
 const infoTip = text => `<button type="button" class="b-info" aria-label="${esc(text)}" data-tip="${esc(text)}">${icon("info")}</button>`;
-const filterSection = f => `<section class="fgroup b-f" data-f="${f.id}"><h3 class="fgroup-title b-ftitle">${esc(f.name)}${f.info ? infoTip(f.info) : ""}${isOn(f) ? `<button class="b-reset" data-act="b-reset" data-f="${f.id}">Clear</button>` : ""}</h3><div class="b-fbody">${controlHtml(f)}</div></section>`;
+const filterSection = (f, st = B) => `<section class="fgroup b-f" data-f="${f.id}"><h3 class="fgroup-title b-ftitle">${esc(f.name)}${f.info ? infoTip(f.info) : ""}${isOn(f, st) ? `<button class="b-reset" data-act="f-reset" data-f="${f.id}">Clear</button>` : ""}</h3><div class="b-fbody">${controlHtml(f, st)}</div></section>`;
 const chipLabel = (f, v) => f.ctl === "topics" ? shortTopic(v) : f.ctl === "rels" ? relText(v) : f.opts.find(o => o[0] === v)?.[1] || v;
-function chipsOf(list) {                                   // the choices in use, each a chip that removes it
+function chipsOf(list, st = B) {                           // the choices in use, each a chip that removes it
   const out = [];
   for (const f of list) {
-    const s = B.sel[f.id];
+    const s = st.sel[f.id];
     if (f.ctl === "range") out.push([f.id, "", `${f.name}: ${s.lo}–${s.hi}`]);
     else for (const v of s) {
       const text = f.main ? chipLabel(f, v) : `${f.name}: ${chipLabel(f, v)}`;
       out.push([f.id, v, text, f.ctl === "rels" ? relHtml(v) : esc(text)]);
     }
   }
-  return out.map(([f, v, text, h = esc(text)]) => `<button class="chip removable${f === "rel" ? " b-rel" : ""}" data-act="b-remove" data-f="${f}" data-v="${esc(v)}" aria-label="Remove ${esc(text)}">${h}${icon("x")}</button>`).join("");
+  return out.map(([f, v, text, h = esc(text)]) => `<button class="chip removable${f === "rel" ? " b-rel" : ""}" data-act="f-remove" data-f="${f}" data-v="${esc(v)}" aria-label="Remove ${esc(text)}">${h}${icon("x")}</button>`).join("");
 }
 
 // ---------- the sidebar, and the All filters window ----------
 function sidebarHtml() {
   const n = activeFilters().length, others = FILTERS.filter(f => !f.main && isOn(f)), more = others.length;
-  return `<aside class="panel scrolls filters${B.drawer ? " open" : ""}" aria-label="Filters">
+  return `<aside class="panel scrolls filters${B.drawer ? " open" : ""}" aria-label="Filters" data-fx="b">
     <div class="panel-head"><h2 class="panel-title">Filters${n ? ` <b class="badge">${n}</b>` : ""}</h2>
-      ${btn("Clear all", "", { kind: "ghost", sm: true, attrs: `data-act="b-clear" ${clearable() ? "" : "disabled"}` })}${iconbtn("x", "Close filters", 'data-act="b-drawer-close"', "narrow-only")}</div>
-    <div class="panel-body"><button class="btn block b-all-btn" data-act="b-more" aria-haspopup="dialog">${icon("sliders")}<span class="lbl">All filters</span>${more ? `<b class="badge">${more}</b>` : ""}</button>
-      ${[...FILTERS.filter(f => f.main && f.id !== "kind"), ...FILTERS.filter(f => f.main && f.id === "kind")].map(filterSection).join("")}
+      ${btn("Clear all", "", { kind: "ghost", sm: true, attrs: `data-act="f-clear" ${clearable() ? "" : "disabled"}` })}${iconbtn("x", "Close filters", 'data-act="b-drawer-close"', "narrow-only")}</div>
+    <div class="panel-body"><button class="btn block b-all-btn" data-act="f-more" aria-haspopup="dialog">${icon("sliders")}<span class="lbl">All filters</span>${more ? `<b class="badge">${more}</b>` : ""}</button>
+      ${[...FILTERS.filter(f => f.main && f.id !== "kind"), ...FILTERS.filter(f => f.main && f.id === "kind")].map(f => filterSection(f)).join("")}
       ${others.length ? `<section class="fgroup b-f"><h3 class="fgroup-title b-ftitle">Other filters in use</h3><div class="chips">${chipsOf(others)}</div></section>` : ""}</div>
     <div class="b-foot narrow-only"><button class="btn primary block" data-act="b-drawer-close"><span class="lbl">Show ${plural(results().length, "question")}</span></button></div>
   </aside>`;
@@ -167,28 +170,32 @@ function sidebarHtml() {
 // every filter: the groups in fixed columns (so nothing moves as the counts change), each filter on a grey panel, the
 // relationships along the bottom with a column per unit
 const MW_COLUMNS = [["content", "work"], ["question"], ["source", "saved"]];   // (about as tall as each other, so the relationships sit high)
-function moreHtml() {
-  const group = g => `<section class="b-group" data-g="${g}"><h2 class="b-group-title">${GROUP_NAMES[g]}</h2>${FILTERS.filter(f => f.group === g && f.id !== "rel").map(filterSection).join("")}</section>`;
-  return `<div class="b-mw-head"><h2 class="dialog-title">All filters</h2>${btn("Clear all", "", { kind: "ghost", sm: true, attrs: `data-act="b-clear" ${clearable() ? "" : "disabled"}` })}${iconbtn("x", "Close", 'data-act="b-more-close"')}</div>
+function moreHtml(st) {
+  const group = g => `<section class="b-group" data-g="${g}"><h2 class="b-group-title">${GROUP_NAMES[g]}</h2>${FILTERS.filter(f => f.group === g && f.id !== "rel").map(f => filterSection(f, st)).join("")}</section>`;
+  const n = st === B ? results().length : pool(st).filter(e => passes(e, null, st)).length;
+  return `<div class="b-mw-head"><h2 class="dialog-title">All filters</h2>${btn("Clear all", "", { kind: "ghost", sm: true, attrs: `data-act="f-clear" ${clearable(st) ? "" : "disabled"}` })}${iconbtn("x", "Close", 'data-act="f-more-close"')}</div>
     <div class="b-mw-body"><div class="b-mw-cols">${MW_COLUMNS.map(gs => `<div class="b-mw-col">${gs.map(group).join("")}</div>`).join("")}</div>
-      ${FILTER.rel ? `<div class="b-mw-rels b-group"><h2 class="b-group-title">Relationships</h2>${filterSection(FILTER.rel)}</div>` : ""}</div>
-    <div class="b-mw-foot"><div class="chips">${chipsOf(activeFilters())}</div><button class="btn primary" data-act="b-more-close"><span class="lbl">Show ${plural(results().length, "question")}</span></button></div>`;
+      ${FILTER.rel ? `<div class="b-mw-rels b-group"><h2 class="b-group-title">Relationships</h2>${filterSection(FILTER.rel, st)}</div>` : ""}</div>
+    <div class="b-mw-foot"><div class="chips">${chipsOf(activeFilters(st), st)}</div><button class="btn primary" data-act="f-more-close"><span class="lbl">Show ${plural(n, "question")}</span></button></div>`;
 }
+const fxPage = () => ({ browse: B, practice: PR })[state.page] || null;   // (the page whose filters are shown: its All filters window)
 function renderMore() {                                    // (kept open across updates: its scroll and focused field kept)
   let w = $(".b-mw");
-  if (!B.more || state.page !== "browse") { w?.remove(); return; }
-  if (!w) { w = html(`<div class="scrim-layer b-mw" data-act="b-more-scrim"><div class="dialog b-mw-box" role="dialog" aria-modal="true" aria-label="All filters"></div></div>`).firstChild; $("#app").appendChild(w); }
+  const st = fxPage();
+  if (!st?.more) { w?.remove(); return; }
+  if (!w) { w = html(`<div class="scrim-layer b-mw" data-act="f-more-scrim"><div class="dialog b-mw-box" role="dialog" aria-modal="true" aria-label="All filters"></div></div>`).firstChild; $("#app").appendChild(w); }
+  w.dataset.fx = st === B ? "b" : "pr";
   const box = $(".b-mw-box", w), scrolls = $$(".b-mw-body", box).map(el => el.scrollTop);
   const focus = document.activeElement?.id, caret = document.activeElement?.selectionStart;
-  box.innerHTML = moreHtml();
+  box.innerHTML = moreHtml(st);
   $$(".b-mw-body", box).forEach((el, k) => { el.scrollTop = scrolls[k] || 0; });
   if (focus && $(`#${focus}`, box)) { const f = $(`#${focus}`, box); f.focus(); try { f.setSelectionRange(caret, caret); } catch {} }
 }
 
 // ---------- the results ----------
 const searchField = () => `<label class="field search b-search">${icon("search")}<span class="sr">Search questions</span><input id="b-q" class="b-q" type="search" placeholder="Search ${C.entries.length} questions: words, topics${FILTER.rel ? ", relationships" : ""}" value="${esc(B.q)}" autocomplete="off"></label>`;
-const appliedHtml = () => activeCount() ? `<div class="active-filters">${B.q.trim() ? `<button class="chip removable" data-act="b-remove" data-f="q" data-v="" aria-label="Remove the search">“${esc(B.q.trim())}”${icon("x")}</button>` : ""}${chipsOf(activeFilters())}
-  ${clearable() ? btn("Clear all", "", { kind: "ghost", sm: true, attrs: 'data-act="b-clear"' }) : ""}</div>` : "";
+const appliedHtml = () => activeCount() ? `<div class="active-filters">${B.q.trim() ? `<button class="chip removable" data-act="f-remove" data-f="q" data-v="" aria-label="Remove the search">“${esc(B.q.trim())}”${icon("x")}</button>` : ""}${chipsOf(activeFilters())}
+  ${clearable() ? btn("Clear all", "", { kind: "ghost", sm: true, attrs: 'data-act="f-clear"' }) : ""}</div>` : "";
 const thumbBox = e => { const k = browseKeep(e);
   return `<button class="card-thumb" data-act="b-open" data-id="${e.id}" aria-label="Open ${esc(shortLabel(e))}"><div class="thumb-box" data-thumb="${e.id}" data-whole="1"${k ? ` data-keep="${k.join(" ")}"` : ""}></div></button>`; };
 const marksText = e => { const k = browseKeep(e); return k ? `${keptMarks(e, k)} of ${e.marks} marks` : plural(e.marks, "mark"); };   // (parts hidden: the marks of those shown)
@@ -206,7 +213,7 @@ function snippet(e) {                                      // (when searching: t
 // a written question's marked parts with their marks, those matching the part filters in use marked (on a card and the
 // question opened, only while such a filter is on)
 function partsLine(e) {
-  const ps = leafParts(e), m = browseMatch();
+  const ps = leafParts(e), m = filterMatch();
   if (!ps.length || !m) return "";
   return `<p class="b-parts">${ps.map(p => { const t = `${label(p.label)} ${p.marks}`; return m && partFits(p, m) ? `<mark>${t}</mark>` : t; }).join(" · ")}</p>`;
 }
@@ -255,7 +262,6 @@ function headHtml(n) {                                     // the search box; th
         <label class="field select"><span class="sr">Sort</span><select id="b-sort">${sortOpts.map(([v, l]) => `<option value="${v}" ${B.sort === v ? "selected" : ""}>${l}</option>`).join("")}</select>${icon("down", "caret")}</label>
         ${tabs([["cards", "Cards", "grid"], ["table", "Table", "table"]], B.view, "b-view", "choice icons-only")}
         ${btn(B.selecting ? "Done" : "Select", B.selecting ? "check" : "select", { attrs: `data-act="b-selecting" aria-pressed="${B.selecting}"` })}
-        ${btn("Practise these", "practice", { attrs: `data-act="b-practise-all" ${n ? "" : "disabled"}` })}
       </div></div>`;
 }
 function bulkHtml(items) {                                 // the selection's bar
@@ -307,7 +313,7 @@ function updateResults(head = false) {                     // the results (and t
   else $("#b-count").innerHTML = countText(items.length);
   $("#b-applied").innerHTML = appliedHtml();
   $("#b-list").innerHTML = items.length ? listHtml(shown) : `<div class="empty"><span class="empty-icon">${icon("search")}</span><h2>No questions match</h2>
-      <p>Remove a filter, or search for fewer words.</p>${clearable() ? btn("Clear all filters", "", { attrs: 'data-act="b-clear"' }) : ""}</div>`;
+      <p>Remove a filter, or search for fewer words.</p>${clearable() ? btn("Clear all filters", "", { attrs: 'data-act="f-clear"' }) : ""}</div>`;
   $("#b-pager").innerHTML = pagerHtml(items.length);
   $("#b-bulkslot").innerHTML = bulkHtml(shown);
   observeThumbs(res);
@@ -391,15 +397,15 @@ function renderQuestion(main, id) {
         ${e.formulas.length ? panel("Relationships used", `<div class="chips">${e.formulas.map(f => `<span class="tag mono">${esc(f)}</span>`).join("")}</div>`) : ""}
       </aside>
     </div>`;
-  const desk = $("#desk", main), keep = withRevealed(id, partsShown(e, null, browseOnCourse()));   // (its parts off the current course cut)
+  const desk = $("#desk", main), keep = withRevealed(id, partsShown(e, null, filterOnCourse()));   // (its parts off the current course cut)
   if (tab === "question") desk.appendChild(sheet(drawQuestion(q, { keep, cut: partsCut(e) })));
   else if (q.type === "mcq") answeredInto(desk, q, e.answer);
   else { const s = drawScheme(q, keep); if (s) desk.appendChild(sheet(s, { pad: 14, cls: "scheme-sheet" })); }
 }
 
 // ---------- actions ----------
-const browseMatch = () => {                                // what Practice's parts must match: Browse's part filters
-  const m = Object.fromEntries([["topics", "topic"], ["kinds", "kind"], ["rels", "rel"], ["demand", "demand"], ["hard", "hard"]].filter(([, f]) => B.sel[f]?.size).map(([k, f]) => [k, [...B.sel[f]]]));
+const filterMatch = (st = B) => {                          // what the parts shown must match: the part filters in use
+  const m = Object.fromEntries([["topics", "topic"], ["kinds", "kind"], ["rels", "rel"], ["demand", "demand"], ["hard", "hard"]].filter(([, f]) => st.sel[f]?.size).map(([k, f]) => [k, [...st.sel[f]]]));
   return Object.keys(m).length ? m : null;
 };
 // a marked part matches (each list optional): its topic or a skill, its kind, a relationship, routine or not, challenging or not
@@ -435,8 +441,8 @@ function partsCut(e) {
     return `${names.length > 1 ? `Parts ${names[0]} to ${names.at(-1)}` : `Part ${names[0]}`} ${why}`;
   };
 }
-const browseOnCourse = () => isOn(FILTER.spec) && !B.sel.spec.has("no");   // (off-course parts hidden while only the current course is asked for)
-const browseKeep = e => partsShown(e, browseMatch(), browseOnCourse());
+const filterOnCourse = (st = B) => isOn(FILTER.spec, st) && !st.sel.spec.has("no");   // (off-course parts hidden while only the current course is asked for)
+const browseKeep = e => partsShown(e, filterMatch(), filterOnCourse());
 const partTags = p => `${p.routine === false ? ` <span class="tag demand" data-g="non">Non-routine</span>` : ""}${p.challenging ? ` <span class="tag">Challenging</span>` : ""}`;
 // ---------- Select mode: a click (or tap) anywhere on a question picks it; shift-click picks the run from the last
 // one picked; a press dragged across the results, with a mouse or a finger, picks the run from where it started to
@@ -513,8 +519,34 @@ document.addEventListener("click", ev => {                 // (the click that en
   if (B.noClick) { B.noClick = false; ev.preventDefault(); ev.stopImmediatePropagation(); }
 }, true);
 
-function setRange(id, lo, hi) { const s = selOf(id); s.lo = Math.min(lo, hi); s.hi = Math.max(lo, hi); update(); }
-function toggleTopics(ts, on) { const s = selOf("topic"); for (const t of ts) on ? s.add(t) : s.delete(t); update(); }
+function setRange(id, lo, hi, st = B) { const s = selOf(id, st); s.lo = Math.min(lo, hi); s.hi = Math.max(lo, hi); fxChanged(st); }
+function toggleTopics(ts, on, st = B) { const s = selOf("topic", st); for (const t of ts) on ? s.add(t) : s.delete(t); fxChanged(st); }
+// The filters' own acts (f-), on any page that shows them: the choices of the page whose controls they are (fxOf); a
+// change redraws that page (fxChanged), a unit opened only its controls (fxRedraw)
+const fxOf = el => el.closest("[data-fx]")?.dataset.fx === "pr" ? PR : B;
+const fxChanged = st => st === B ? update() : prFiltered();
+const fxRedraw = st => { if (st === B) updateFilters(); else prFiltered(); renderMore(); };
+document.addEventListener("click", ev => {
+  const t = ev.target.closest("[data-act]");
+  if (!t || t.disabled || !t.dataset.act.startsWith("f-")) return;
+  const d = t.dataset, st = fxOf(t);
+  switch (d.act) {
+    case "f-chip": { const s = selOf(d.f, st); s.has(d.v) ? s.delete(d.v) : s.add(d.v); return fxChanged(st); }
+    case "f-years": return setRange("year", +d.v, FILTER.year.hi, st);
+    case "f-unit": { const ts = topicsOfUnit(d.v); return toggleTopics(ts, !ts.every(x => selOf("topic", st).has(x)), st); }
+    case "f-unit-open": st.units.has(d.v) ? st.units.delete(d.v) : st.units.add(d.v); return fxRedraw(st);
+    case "f-reset": delete st.sel[d.f]; return fxChanged(st);
+    case "f-remove": if (d.f === "q") { B.q = ""; const i = $("#b-q"); if (i) i.value = ""; } else if (FILTER[d.f].ctl === "range") delete st.sel[d.f]; else selOf(d.f, st).delete(d.v);
+      return fxChanged(st);
+    case "f-clear": st.sel = keptSel(st); if (st === B) { B.q = ""; const i = $("#b-q"); if (i) i.value = ""; } return fxChanged(st);
+    case "f-more": st.more = true; return renderMore();
+    case "f-more-close": st.more = false; return renderMore();
+    case "f-more-scrim": if (ev.target === t) { st.more = false; renderMore(); } return;
+  }
+});
+document.addEventListener("input", ev => { if (ev.target.id === "f-rel-q") { const st = fxOf(ev.target); st.relQ = ev.target.value; fxRedraw(st); } });
+document.addEventListener("change", ev => { if (ev.target.dataset?.topic) toggleTopics([ev.target.dataset.topic], ev.target.checked, fxOf(ev.target)); });
+document.addEventListener("keydown", ev => { if (ev.key === "Escape" && fxPage()?.more && !B.preview) { fxPage().more = false; renderMore(); ev.stopImmediatePropagation(); } }, true);
 function setDrawer(open) { B.drawer = open; document.body.classList.toggle("sheet-open", open); $("#b-filters .filters")?.classList.toggle("open", open); }
 function leaveOverlays() { B.preview = null; B.more = false; renderModal(); renderMore(); }
 function addPicked() {
@@ -531,27 +563,15 @@ document.addEventListener("click", ev => {
   if (!t || t.disabled || !t.dataset.act) return;
   const d = t.dataset;
   switch (d.act) {
-    case "b-chip": { const s = selOf(d.f); s.has(d.v) ? s.delete(d.v) : s.add(d.v); return update(); }
-    case "b-years": return setRange("year", +d.v, FILTER.year.hi);
-    case "b-unit": { const ts = topicsOfUnit(d.v); return toggleTopics(ts, !ts.every(x => selOf("topic").has(x))); }
-    case "b-unit-open": B.units.has(d.v) ? B.units.delete(d.v) : B.units.add(d.v); updateFilters(); return renderMore();
-    case "b-reset": delete B.sel[d.f]; return update();
-    case "b-remove": if (d.f === "q") { B.q = ""; const i = $("#b-q"); if (i) i.value = ""; } else if (FILTER[d.f].ctl === "range") delete B.sel[d.f]; else selOf(d.f).delete(d.v);
-      return update();
-    case "b-clear": { B.sel = keptSel(); B.q = ""; const i = $("#b-q"); if (i) i.value = ""; return update(); }
     case "b-search-all": B.sel = keptSel(); return update();
     case "b-drawer": return setDrawer(true);
     case "b-drawer-close": return setDrawer(false);
-    case "b-more": B.more = true; return renderMore();
-    case "b-more-close": B.more = false; return renderMore();
-    case "b-more-scrim": if (ev.target === t) { B.more = false; renderMore(); } return;
     case "b-view": B.view = d.v; for (const b of t.parentElement.children) b.setAttribute("aria-selected", String(b === t)); return updateResults();
     case "b-selecting": B.selecting = !B.selecting; B.anchor = null; if (!B.selecting) B.picked.clear(); return updateResults(true);
     case "b-all": for (const id of d.ids.split(" ")) B.picked.add(id); refreshPicks(); return picksDone();
     case "b-none": B.picked.clear(); B.anchor = null; refreshPicks(); return picksDone();
     case "b-bulk-add": return addPicked();
-    case "b-bulk-practise": { const ids = [...B.picked]; B.picked.clear(); B.selecting = false; return practiseFrom({ from: "browse", ids, name: `${plural(ids.length, "question")} you picked on Browse`, match: browseMatch(), onCourse: browseOnCourse() }); }
-    case "b-practise-all": { const ids = results().map(e => e.id); return practiseFrom({ from: "browse", ids, name: `${plural(ids.length, "question")} from Browse`, match: browseMatch(), onCourse: browseOnCourse() }); }
+    case "b-bulk-practise": { const ids = [...B.picked]; B.picked.clear(); B.selecting = false; return practiseFrom({ from: "browse", ids, name: `${plural(ids.length, "question")} you picked on Browse`, match: filterMatch(), onCourse: filterOnCourse() }); }
     case "b-open": ev.preventDefault(); B.preview = d.id; B.previewTab = "question"; return updateResults();
     case "b-close": B.preview = null; return updateResults();
     case "b-close-scrim": if (ev.target === t) { B.preview = null; updateResults(); } return;
@@ -568,19 +588,17 @@ document.addEventListener("click", ev => {
 document.addEventListener("input", ev => {
   if (state.page !== "browse") return;
   const t = ev.target;
-  if (t.id === "b-q") { B.q = t.value; B.pageNo = 0; updateFilters(); updateResults(); renderMore(); return; }
-  if (t.id === "b-rel-q") { B.relQ = t.value; updateFilters(); renderMore(); }
+  if (t.id === "b-q") { B.q = t.value; B.pageNo = 0; updateFilters(); updateResults(); renderMore(); }
 });
 document.addEventListener("change", ev => {
   if (state.page !== "browse") return;
   const t = ev.target;
-  if (t.dataset.topic) toggleTopics([t.dataset.topic], t.checked);
   if (t.id === "b-sort") { B.sort = t.value; if (B.sort === "shuffle") B.seed++; B.pageNo = 0; updateResults(); }
 });
 document.addEventListener("pointerdown", ev => {           // a range's handles: drag one (or press the bar: the nearer end moves there)
   const track = ev.target.closest(".range2-track");
   if (!track || ev.button > 0) return;
-  const box = track.closest(".range2"), f = FILTER[box.dataset.range], s = selOf(f.id);
+  const box = track.closest(".range2"), f = FILTER[box.dataset.range], st = fxOf(box), s = selOf(f.id, st);
   const valueAt = x => { const r = track.getBoundingClientRect(); return Math.round(f.lo + Math.min(1, Math.max(0, (x - r.left) / r.width)) * (f.hi - f.lo)); };
   const v0 = valueAt(ev.clientX);
   const end = ev.target.closest(".range2-thumb")?.dataset.end || (s.lo === s.hi ? (v0 < s.lo ? "lo" : "hi") : Math.abs(v0 - s.lo) <= Math.abs(v0 - s.hi) ? "lo" : "hi");
@@ -591,7 +609,7 @@ document.addEventListener("pointerdown", ev => {           // a range's handles:
   box.classList.add("dragging");
   move(ev.clientX);
   const onMove = e => move(e.clientX);
-  const done = () => { track.removeEventListener("pointermove", onMove); box.classList.remove("dragging"); setRange(f.id, drag.lo, drag.hi); };
+  const done = () => { track.removeEventListener("pointermove", onMove); box.classList.remove("dragging"); setRange(f.id, drag.lo, drag.hi, st); };
   track.addEventListener("pointermove", onMove);
   track.addEventListener("pointerup", done, { once: true });
   track.addEventListener("pointercancel", done, { once: true });
@@ -599,13 +617,13 @@ document.addEventListener("pointerdown", ev => {           // a range's handles:
 document.addEventListener("keydown", ev => {
   const t = ev.target.closest?.(".range2-thumb");
   if (t) {                                                 // (a handle with the keyboard)
-    const f = FILTER[t.closest(".range2").dataset.range], s = selOf(f.id), end = t.dataset.end;
+    const f = FILTER[t.closest(".range2").dataset.range], st = fxOf(t), s = selOf(f.id, st), end = t.dataset.end;
     const step = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1, PageDown: -5, PageUp: 5 }[ev.key];
     let v = ev.key === "Home" ? f.lo : ev.key === "End" ? f.hi : step ? s[end] + step : null;
     if (v == null) return;
     ev.preventDefault();
     v = Math.max(f.lo, Math.min(f.hi, v));
-    setRange(f.id, end === "lo" ? Math.min(v, s.hi) : s.lo, end === "hi" ? Math.max(v, s.lo) : s.hi);
+    setRange(f.id, end === "lo" ? Math.min(v, s.hi) : s.lo, end === "hi" ? Math.max(v, s.lo) : s.hi, st);
     $(`.range2[data-range=${f.id}] .range2-thumb[data-end=${end}]`)?.focus();
     return;
   }

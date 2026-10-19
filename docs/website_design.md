@@ -83,13 +83,14 @@ Answer: the question with its answer boxed in green where it is printed, 2026-10
 adding to a paper (the builder's Add questions, its bar back to the paper; 2026-10-18: a student browsing to practise
 is not pointed at the builder), else only in the question opened; a Select (a click anywhere on a question picks it, shift-click a run, a drag across the results a run, mouse or touch, as
 in Photos; Ctrl+A every result; the selection's bar floats at the screen's foot, 2026-10-18); pages of 24; off-course
-questions hidden until asked for; the filters in use as chips; Practise these (the results or a selection to
-Practice); the practice record as a filter and on each result; no Practise on each question. Parts are hidden
-(2026-10-18) where they are off the current course (while only it is asked for) or left out by a part filter (topic,
-kind, relationships, routine, difficulty): a card's picture leaves them out and gives the marks of what it shows ("9
-of 14 marks"); the question opened, and its page (off-course parts only), cut them where they were with a dashed line
-naming them and why, and Show to draw them; a part kept that builds on one left out has that one's result stated
-before it (its `given`, as the builder states it); a part another needs stays only where its result cannot be stated.
+questions hidden until asked for; the filters in use as chips; Practise these in Select mode (a selection to
+Practice; 2026-10-19: none for all the results, Practice has the filters itself); the practice record as a filter and
+on each result; no Practise on each question. Parts are hidden (2026-10-18) where they are off the current course
+(while only it is asked for) or left out by a part filter (topic, kind, relationships, routine, difficulty): a card's
+picture leaves them out and gives the marks of what it shows ("9 of 14 marks"); the question opened, and its page
+(off-course parts only), cut them where they were with a dashed line naming them and why, and Show to draw them; a part
+kept that builds on one left out has that one's result stated before it (its `given`, as the builder states it); a part
+another needs stays only where its result cannot be stated.
 Practice shows the same (`partsShown`, browse.js). A question's own page leads back to where it was opened from (no
 zoom of its own: Settings has the question size, 2026-10-18). Filters dropped from the designs (2026-10-17): used before, your practice,
 place in the paper, data sheet, reading, number of parts, context, kind of drawing, contains, maths needed, and how
@@ -97,9 +98,9 @@ candidates did (the course reports' results are not shown).
 
 ## Practice (`practice.js`, `practice.css`)
 
-- **The setup**: a few filters (unit and topic, type, which questions: not tried, lost marks, starred; current
-  course) and More filters on Browse, or the questions Browse, the paper or a shared link sent; in two columns side by
-  side and centred, the modes as cards; how many (a shared set: all of it, 2026-10-18; else a number, all, or a custom
+- **The setup**: Browse's filters with Practice's own choices (2026-10-19): a few on the setup (unit and topic, type,
+  your practice, starred; a switch for the current course) and the rest in All filters, the same window as Browse's;
+  or the questions Browse, the paper or a shared link sent; in two columns side by side and centred, the modes as cards; how many (a shared set: all of it, 2026-10-18; else a number, all, or a custom
   set by questions or by marks of each type; the site's own steppers, no browser arrows on number boxes), a timer
   (exam pace, +25% or −20%), the order behind More options (2026-10-18). No practice list of its own and no spaced repetition.
 - **One at a time**: each question with only its parts that match the filters and a narrow answer column beside it

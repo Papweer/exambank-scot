@@ -65,7 +65,7 @@ const mcq = await count();
 await page.fill("#b-q", "capacitor");
 await until(n => parseInt(document.querySelector("#b-count").textContent.replace(/,/g, ""), 10) < n, mcq);
 check(true, "the type filter and the search narrow the results");
-await page.click('[data-act="b-clear"]');
+await page.click('[data-act="f-clear"]');
 await until(n => parseInt(document.querySelector("#b-count").textContent.replace(/,/g, ""), 10) === n, all);
 await page.click(".card [data-act='b-open']");
 await until(() => document.querySelector(".b-modal .sheet"));
@@ -129,6 +129,14 @@ await until(() => !location.pathname.includes("/edit/"));
 
 // ---------- Practice: one at a time, then as a paper with its clock and its marking ----------
 await visit(["practice"], () => document.querySelector(".pr-sum"));
+const before = await page.evaluate(() => prPool().length);
+await page.click('.pr-what [data-act="f-more"]');
+await page.click('.b-mw .b-f[data-f="hard"] .chip[data-v="yes"]');
+await page.click('.b-mw-foot [data-act="f-more-close"]');
+check(await page.evaluate(n => prPool().length < n && PR.sel.hard?.has("yes") && !B.sel.hard?.size && !document.querySelector(".b-mw")
+  && !!document.querySelector('.pr-what [data-act="f-remove"][data-f="hard"]'), before), "Practice's All filters: its own choices, a chip for each on the setup");
+await page.click('.pr-what [data-act="f-clear"]');
+await until(n => prPool().length === n, before);
 await page.click('[data-act="pr-start"]');
 await until(() => document.querySelectorAll(".pr-step").length > 0 && document.querySelector(".main .sheet"));
 check(true, "Practice one at a time");

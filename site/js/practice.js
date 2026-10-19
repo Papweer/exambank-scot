@@ -1,24 +1,24 @@
-// Practice: doing questions on screen. A short setup (a few filters and More filters on Browse, or the questions
-// Browse, the paper, results or a shared link sent here), in two columns: what across the page; how (the mode as two
-// cards, how many, the order, a timer) and Start at the side. Two modes: one at a time (each question with the parts
-// that match the filters and the answer beside it, its marking scheme once the question is done, a multiple-choice
-// answer marked as it is clicked; a progress bar a step per question) and as a paper (one long page, an optional
-// timer from the marks in the corner, then marked against marking instructions set out as the papers' are, each part
-// with its mark and its question in a window). Marks are optional, entered part by part as a bar of numbers; with
-// marks, the results start with where marks were lost and offer similar questions. The course's sheets open in a panel
-// at the side; a set goes as a short link (and a QR code); each try goes into the practice record (app.js).
+// Practice: doing questions on screen. A short setup (a few of Browse's filters, with Practice's own choices, and the
+// rest in All filters; or the questions Browse, the paper, results or a shared link sent here), in two columns: what
+// across the page; how (the mode as two cards, how many, the order, a timer) and Start at the side. Two modes: one at a
+// time (each question with the parts that match the filters and the answer beside it, its marking scheme once the
+// question is done, a multiple-choice answer marked as it is clicked; a progress bar a step per question) and as a
+// paper (one long page, an optional timer from the marks in the corner, then marked against marking instructions set
+// out as the papers' are, each part with its mark and its question in a window). Marks are optional, entered part by
+// part as a bar of numbers; with marks, the results start with where marks were lost and offer similar questions. The
+// course's sheets open in a panel at the side; a set goes as a short link (and a QR code); each try goes into the
+// practice record (app.js).
 
 // ---------- the setup ----------
 const PR = {
   src: null,                                               // questions sent here: {from, ids, name, match, onCourse}; null: the filters below
-  f: { topics: new Set(), type: "", which: "any", spec: true }, units: new Set(),
-  more: false,                                             // More options open (the order)
+  sel: { spec: new Set(["yes", "partial"]) }, units: new Set(), relQ: "", more: false,   // the filters' choices (Browse's filters: browse.js), All filters open
+  opts: false,                                             // More options open (the order)
   count: "10", customBy: "marks", custom: { marks: { mcq: 10, written: 40 }, questions: { mcq: 10, written: 5 } }, order: "shuffle", mode: "one", timer: "off", seed: 1,   // count: a number, "0" (all) or "custom" (marks of each type)
   run: null,                                               // the set being done (startRun)
   sheet: null, showQ: null, resultsY: 0,                   // the sheet open in the panel; a part's question shown while marking; the results' scroll
 };
-perCourse(PR, () => ({ src: null, f: { topics: new Set(), type: "", which: "any", spec: true }, units: new Set(), run: null, sheet: null, showQ: null, resultsY: 0 }));
-const PR_WHICH = [["any", "Any"], ["new", "Not tried"], ["lost", "Lost marks last time"], ["starred", "Starred"]];
+perCourse(PR, () => ({ src: null, sel: { spec: new Set(["yes", "partial"]) }, units: new Set(), relQ: "", run: null, sheet: null, showQ: null, resultsY: 0 }));
 const PR_TIMERS = [["off", "No timer"], ["exam", "Exam pace"], ["extra", "Extra time (+25%)"], ["reduced", "Less time (−20%)"]];
 const PR_FACTOR = { off: 0, exam: 1, extra: 1.25, reduced: 0.8 };
 const pace = type => { const x = C.profile.exam?.[type]; return x ? x.minutes * 60 / x.marks : 0; };   // s a mark, as in the course's exam (none: no such section)
@@ -28,13 +28,8 @@ const allTopics = e => (e._topics ||= new Set([...e.topics, ...e.parts.map(p => 
 const prShuffled = (list, seed) => [...list].sort((a, b) => hashOf(`${seed}|${a.id}`) - hashOf(`${seed}|${b.id}`));
 const byPaper = (a, b) => year(b) - year(a) || a.source.paper.localeCompare(b.source.paper) || (a.source.section || "").localeCompare(b.source.section || "") || a.source.q - b.source.q;
 
-function prPool(skip = null) {                             // what the setup's filters give (skip: one left out, for its counts)
-  const f = PR.f;
-  return C.entries.filter(e => (skip === "topics" || !f.topics.size || [...allTopics(e)].some(t => f.topics.has(t)))
-    && (skip === "type" || !f.type || e.type === f.type)
-    && (skip === "which" || f.which === "any" || (f.which === "starred" ? B.starred.has(e.id) : recState(e.id) === f.which))
-    && (!f.spec || e.in_spec !== "no"));
-}
+const prPool = () => pool(PR).filter(e => passes(e, null, PR));   // what the setup's filters give (Browse's filters, Practice's own choices)
+const prFiltered = () => { redraw(); renderMore(); };       // (a filter changed: the setup and the All filters window again)
 function prChosen() {                                      // the setup's questions in order, as many as asked for
   let list = PR.src ? PR.src.ids.map(id => C.byId[id]).filter(Boolean) : prPool();
   if (PR.order === "shuffle") list = prShuffled(list, PR.seed);
@@ -53,10 +48,10 @@ function prChosen() {                                      // the setup's questi
   return list;
 }
 // what the parts shown must match ({topics, kinds, rels}: lists, each optional), from the setup or what sent the questions
-const prMatch = () => PR.src ? PR.src.match || null : PR.f.topics.size ? { topics: [...PR.f.topics] } : null;
+const prMatch = () => PR.src ? PR.src.match || null : filterMatch(PR);
 // whether parts off the current course are left out: as the setup's switch says, or as Browse's filters did for a set it
 // sent; a paper is practised as it was made
-const prOnCourse = () => PR.src ? PR.src.onCourse ?? PR.src.from !== "paper" : PR.f.spec;
+const prOnCourse = () => PR.src ? PR.src.onCourse ?? PR.src.from !== "paper" : filterOnCourse(PR);
 const shownMarks = (e, match) => keptMarks(e, partsShown(e, match, prOnCourse()));   // (the parts shown: partsShown, browse.js)
 function matchText(m) {
   const bits = [m.topics?.length && m.topics.map(shortTopic).join(", "), m.kinds?.length && m.kinds.map(k => kindName(k).toLowerCase()).join(", "),
@@ -234,8 +229,8 @@ function howHtml() {
         : `${tabs(counts, String(PR.count), "pr-count", "choice")}${custom}`}</div>
       ${PR.mode === "paper" ? `<div class="fgroup"><h3 class="fgroup-title">Timer</h3><div class="chips">${PR_TIMERS.map(([v, l]) =>
         `<button class="chip" data-act="pr-timer" data-v="${v}" aria-pressed="${PR.timer === v}">${l}</button>`).join("")}</div></div>` : ""}
-      ${PR.more ? `<div class="fgroup"><h3 class="fgroup-title">Order</h3>${tabs([["shuffle", "Shuffled"], ["listed", PR.src ? "As sent" : "By paper"]], PR.order, "pr-order", "choice")}</div>` : ""}
-      ${btn(PR.more ? "Fewer options" : "More options", PR.more ? "up" : "down", { kind: "ghost", sm: true, attrs: `data-act="pr-more" aria-expanded="${PR.more}"` })}
+      ${PR.opts ? `<div class="fgroup"><h3 class="fgroup-title">Order</h3>${tabs([["shuffle", "Shuffled"], ["listed", PR.src ? "As sent" : "By paper"]], PR.order, "pr-order", "choice")}</div>` : ""}
+      ${btn(PR.opts ? "Fewer options" : "More options", PR.opts ? "up" : "down", { kind: "ghost", sm: true, attrs: `data-act="pr-opts" aria-expanded="${PR.opts}"` })}
     </div></section>`;   // (the order behind More options: fewer choices before Start)
 }
 function srcHtml() {                                       // the questions sent here, in place of the filters
@@ -246,22 +241,15 @@ function srcHtml() {                                       // the questions sent
       ${S.match && matchText(S.match) ? `<p class="hint">Each question shows only its parts that match: ${esc(matchText(S.match))}.</p>` : ""}
       <div class="row">${back}${btn("Choose with filters instead", "sliders", { kind: "ghost", attrs: 'data-act="pr-unsrc"' })}</div></div></section>`;
 }
-function filtersHtml() {                                   // a few filters; the rest are on Browse
-  const f = PR.f, base = prPool("topics"), tcount = {};
-  for (const e of base) for (const t of allTopics(e)) tcount[t] = (tcount[t] || 0) + 1;
-  const tree = unitTree({ chosen: f.topics, open: PR.units, count: tcount, unitCount: u => base.filter(e => e.unit === u).length,
-                          acts: { unit: "pr-unit", open: "pr-unit-open", topic: "data-pr-topic" } });
-  const counted = (key, opts, test) => { const pool = prPool(key); return opts.map(([v, l]) => [v, l, v === opts[0][0] ? pool.length : pool.filter(e => test(e, v)).length]); };
-  const chip = (act, cur) => ([v, l, n]) => `<button class="chip" data-act="${act}" data-v="${v}" aria-pressed="${cur === v}">${esc(l)}<span class="count">${n}</span></button>`;
-  const types = counted("type", [["", "Any"], ...courseTypes()], (e, v) => e.type === v);
-  const which = counted("which", PR_WHICH, (e, v) => v === "starred" ? B.starred.has(e.id) : recState(e.id) === v);
-  const topics = `<div class="fgroup"><h3 class="fgroup-title b-ftitle">Unit and topic${f.topics.size ? `<button class="b-reset" data-act="pr-topics-clear">Clear</button>` : ""}</h3>${tree}</div>`;
-  const rest = `<div class="pr-what-rest">
-      ${courseTypes().length > 1 ? `<div class="fgroup"><h3 class="fgroup-title">Question type</h3><div class="chips">${types.map(chip("pr-type", f.type)).join("")}</div></div>` : ""}
-      <div class="fgroup"><h3 class="fgroup-title">Which questions</h3><div class="chips">${which.map(chip("pr-which", f.which)).join("")}</div></div>
-      <label class="switch"><input type="checkbox" data-pr-spec ${f.spec ? "checked" : ""}><span class="track"><i></i></span><span>Only questions on the current course</span></label></div>`;
-  return `<section class="panel pr-what"><div class="panel-head"><h2 class="panel-title">What</h2>${btn("More filters on Browse", "right", { kind: "ghost", sm: true, attrs: 'data-act="pr-browse"' })}</div>
-    <div class="panel-body">${topics}${rest}</div></section>`;
+const PR_MAIN = ["topic", "type", "practice", "starred"];   // (the filters on the setup; every one, these too, in All filters)
+function filtersHtml() {                                   // Browse's filters with Practice's own choices: a few, the rest behind All filters
+  const usual = PR.sel.spec?.size === 2 && !PR.sel.spec.has("no");   // (the course as the switch sets it: no chip for it)
+  const others = FILTERS.filter(f => !PR_MAIN.includes(f.id) && isOn(f, PR) && !(f.id === "spec" && usual));
+  return `<section class="panel pr-what" data-fx="pr"><div class="panel-head"><h2 class="panel-title">What</h2>${btn("Clear all", "", { kind: "ghost", sm: true, attrs: `data-act="f-clear" ${clearable(PR) ? "" : "disabled"}` })}</div>
+    <div class="panel-body"><button class="btn block b-all-btn" data-act="f-more" aria-haspopup="dialog">${icon("sliders")}<span class="lbl">All filters</span>${others.length ? `<b class="badge">${others.length}</b>` : ""}</button>
+      ${PR_MAIN.map(id => FILTER[id]).filter(Boolean).map(f => filterSection(f, PR)).join("")}
+      ${others.length ? `<section class="fgroup b-f"><h3 class="fgroup-title b-ftitle">Other filters in use</h3><div class="chips">${chipsOf(others, PR)}</div></section>` : ""}
+      <label class="switch"><input type="checkbox" data-pr-spec ${filterOnCourse(PR) ? "checked" : ""}><span class="track"><i></i></span><span>Only questions on the current course</span></label></div></section>`;
 }
 function modeHtml() {
   const modes = [["one", "One at a time", "Each question, then its marking scheme or answer straight away."],
@@ -568,11 +556,6 @@ document.addEventListener("click", ev => {
   if (d.act === "pr-paper") return practiseFrom({ from: "paper", ids: paperItems().all, name: "Your paper" });
   if (state.page !== "practice") return;
   switch (d.act) {
-    case "pr-unit": { const ts = topicsOfUnit(d.v), on = !ts.every(x => PR.f.topics.has(x)); for (const x of ts) on ? PR.f.topics.add(x) : PR.f.topics.delete(x); return redraw(); }
-    case "pr-unit-open": PR.units.has(d.v) ? PR.units.delete(d.v) : PR.units.add(d.v); return redraw();
-    case "pr-topics-clear": PR.f.topics.clear(); return redraw();
-    case "pr-type": PR.f.type = d.v; return redraw();
-    case "pr-which": PR.f.which = d.v; return redraw();
     case "pr-count": PR.count = d.v; return redraw();
     case "pr-fullexam": PR.custom.marks = { mcq: C.profile.exam.mcq?.marks ?? 0, written: C.profile.exam.written?.marks ?? 0 }; return redraw();
     case "pr-customby": PR.customBy = d.v; return redraw();
@@ -582,17 +565,10 @@ document.addEventListener("click", ev => {
       return redraw();
     }
     case "pr-order": PR.order = d.v; return redraw();
-    case "pr-more": PR.more = !PR.more; return redraw();
+    case "pr-opts": PR.opts = !PR.opts; return redraw();
     case "pr-mode": PR.mode = d.v; return redraw();
     case "pr-timer": PR.timer = d.v; return redraw();
     case "pr-unsrc": PR.src = null; PR.count = "10"; PR.order = "shuffle"; return redraw();
-    case "pr-browse": {                                    // the same choices on Browse, with all its filters
-      const f = PR.f;
-      B.sel = { ...(f.topics.size && { topic: new Set(f.topics) }), ...(f.type && { type: new Set([f.type]) }), ...(f.spec && { spec: new Set(["yes", "partial"]) }),
-                ...(f.which === "starred" && { starred: new Set(["yes"]) }), ...(["new", "lost"].includes(f.which) && { practice: new Set([f.which]) }) };
-      B.pageNo = 0;
-      return go("browse");
-    }
     case "pr-start": { const list = prChosen(); PR.seed++; return startRun(list, { match: prMatch(), name: PR.src ? PR.src.name : "Your set" }); }
     case "pr-share-setup": return share(prChosen().map(e => e.id), prMatch(), PR.mode);
     case "pr-share": return share(R.items.map(it => it.id), R.match, R.mode);
@@ -652,8 +628,7 @@ document.addEventListener("click", ev => {
 document.addEventListener("change", ev => {
   if (state.page !== "practice") return;
   const t = ev.target, R = PR.run;
-  if (t.dataset.prTopic) { t.checked ? PR.f.topics.add(t.dataset.prTopic) : PR.f.topics.delete(t.dataset.prTopic); return redraw(); }
-  if ("prSpec" in t.dataset) { PR.f.spec = t.checked; return redraw(); }
+  if ("prSpec" in t.dataset) { if (t.checked) PR.sel.spec = new Set(["yes", "partial"]); else delete PR.sel.spec; return prFiltered(); }
   if (t.dataset.prCustom) { PR.custom[PR.customBy][t.dataset.prCustom] = Math.max(0, Math.round(+t.value || 0)); return redraw(); }
   if (t.dataset.prOk) { const it = R.items[+t.dataset.prOk]; R.mcOk[it.id] = t.checked; for (const x of R.items) if (C.byId[x.id].type === "mcq") noteScore(x); return updateLeft(); }
 });
@@ -674,4 +649,4 @@ document.addEventListener("keydown", ev => {
   if (state.arg !== "do" || !R || R.finished || k.length !== 1 || !optionKeys().includes(k)) return;
   if (C.byId[R.items[R.i].id].type === "mcq" && R.mode === "one") $(`[data-act="pr-choose"][data-v="${k}"]`)?.click();
 });
-onRoute(to => { if (to.page !== "practice") { PR.sheet = null; PR.showQ = null; renderSheets(); } });   // (leaving Practice: its windows close)
+onRoute(to => { if (to.page !== "practice") { PR.sheet = null; PR.showQ = null; PR.more = false; renderSheets(); renderMore(); } });   // (leaving Practice: its windows close)

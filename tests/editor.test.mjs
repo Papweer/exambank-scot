@@ -733,11 +733,11 @@ async function saving() {
   await page.evaluate(() => go("browse"));
   await page.waitForSelector(".card");
   const bank = await page.evaluate(() => document.querySelectorAll(".card").length);
-  await page.click('.b-f[data-f="mine"] .chip[data-v="yes"]').catch(async () => { await page.click('[data-act="b-more"]'); await page.click('.b-mw .b-f[data-f="mine"] .chip[data-v="yes"]'); await page.click('[data-act="b-more-close"]'); });
+  await page.click('.b-f[data-f="mine"] .chip[data-v="yes"]').catch(async () => { await page.click('[data-act="f-more"]'); await page.click('.b-mw .b-f[data-f="mine"] .chip[data-v="yes"]'); await page.click('[data-act="f-more-close"]'); });
   await page.waitForFunction(() => document.querySelector("#b-count")?.textContent.startsWith("2 "));
   check(bank > 2 && await page.evaluate(() => [...document.querySelectorAll(".card")].every(c => c.dataset.id.startsWith("local-"))), "Browse: your own questions when their filter is on");
   // from the builder, your copy takes the original's place; deleting it says the paper uses it
-  await page.evaluate(() => go("build"));
+  await page.evaluate(() => { state.basket = C.entries.filter(e => e.in_spec !== "no").slice(0, 3).map(e => e.id); go("build"); });   // (the builder starts empty)
   await page.waitForSelector(".bd-page");
   const orig = await page.evaluate(() => state.basket[0]);
   await page.evaluate(id => editQuestion(id), orig);

@@ -9,8 +9,7 @@
 .pr-col { display: flex; flex-direction: column; gap: var(--gap); min-width: 0; }
 .pr-startrow { grid-column: 1 / -1; }
 .pr-setup .panel-body { display: flex; flex-direction: column; gap: 16px; }
-.pr-setup .fgroup-title { margin-bottom: 8px; }
-.pr-what-rest { display: flex; flex-direction: column; gap: 16px; }
+.pr-how .fgroup-title { margin-bottom: 8px; }   /* (the filters set out as Browse's) */
 .pr-modes { display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
 .pr-modecard { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 2px 10px; padding: 12px 14px; border: 1.5px solid transparent; border-radius: var(--r-panel);
                background: var(--base); color: var(--text); text-align: left; cursor: pointer; --icon: 20px; }
