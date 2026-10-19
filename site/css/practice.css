@@ -60,10 +60,12 @@
 .pr-bar-track { height: 6px; overflow: hidden; border-radius: 3px; background: var(--surface1); }
 .pr-bar-track i { display: block; height: 100%; border-radius: 3px; background: var(--accent); }
 /* the page fits the screen: under the bar the question and the answer column fill the room left, side by side, their
-   tops and feet in line, each scrolling inside its panels (the page itself never scrolls) */
-.pr-onepage { display: flex; flex-direction: column; height: calc(100dvh - var(--sticky-top) - var(--gap-lg) - 2 * var(--gap) - var(--foot-h, 0px));   /* (less the main's padding */
-               min-height: 460px; }                                                                                                   /*  and the page's foot) */
-@container app (min-width: 1024px) { .main:has(> .pr-onepage) { padding-bottom: var(--gap); } .app:has(.pr-onepage) .site-foot { padding-bottom: var(--gap); } }
+   tops and feet in line, each scrolling inside its panels (the page itself never scrolls); Qualifications Scotland's
+   words at the foot of the question's scroll, not the page's */
+.pr-onepage { display: flex; flex-direction: column; height: calc(100dvh - var(--sticky-top) - var(--gap-lg) - 2 * var(--gap));   /* (less the main's padding) */
+               min-height: 460px; }
+.app:has(.pr-onepage) .site-foot { display: none; }
+@container app (min-width: 1024px) { .main:has(> .pr-onepage) { padding-bottom: var(--gap); } }
 .pr-onepage > * { flex: none; }
 .pr-onepage > .pr-one { flex: 1 1 auto; min-height: 0; }
 .pr-one { display: grid; grid-template-columns: minmax(0, 1fr) 232px; grid-template-rows: minmax(0, 1fr); gap: var(--gap); transition: grid-template-columns .3s ease; }
@@ -77,7 +79,10 @@
 /* a panel whose body scrolls (the question's, the scheme's): its scrollbar off the panel's corners (.panel.scrolls),
    and its room kept for it, so the drawing inside never changes width */
 .pr-spanel { flex: 1 1 auto; min-height: 140px; display: flex; flex-direction: column; overflow: hidden; }
-.pr-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior-y: none; scrollbar-gutter: stable; padding: calc(var(--pad) * .6) var(--pad) 0; border-bottom: var(--pad) solid transparent; }
+.pr-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior-y: none; scrollbar-gutter: stable; padding: calc(var(--pad) * .6) var(--pad) 0; border-bottom: var(--pad) solid transparent;
+              display: flex; flex-direction: column; }
+.pr-scroll > * { flex: none; }
+.pr-qs { margin: auto 0 0; padding-top: 14px; color: var(--overlay1); font-size: 11.5px; line-height: 1.45; text-align: center; }   /* (at the scroll's foot: under a short question, the panel's foot) */
 .pr-marks-panel { flex: none; max-height: 45%; overflow-y: auto; overscroll-behavior-y: none; }
 .pr-marks-panel .pr-pmark:first-child { padding-top: 0; border-top: 0; }
 .pr-answer .answer-opt { width: 100%; height: calc(var(--ctl) + 4px); }

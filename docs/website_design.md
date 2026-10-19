@@ -123,9 +123,11 @@ and how candidates did (the course reports' results are not shown).
   boxed on the questions shown when a paper is marked too) that widens when the scheme shows; the scheme once the
   whole question is done, in its own panel scrolling on its own with the marks in a panel under it; on wider sites the
   page fits the screen and never scrolls: the question in a panel of its own (its source and marks in its head),
-  scrolling inside it as the scheme does, its top and foot in line with the answer column's (2026-10-17); Previous and Next
-  at the top in a bar that stays in view with the progress bar (a step per question, skipped ones striped, dashed over
-  a question with parts not marked, never wider than the page; the arrow keys too); the next question loaded ahead.
+  scrolling inside it as the scheme does, its top and foot in line with the answer column's (2026-10-17),
+  Qualifications Scotland's words at the foot of its scroll in place of the page's foot (2026-10-19); Previous and
+  Next at the top in a bar that stays in view with the progress bar (a step per question, skipped ones striped, dashed
+  over a question with parts not marked, never wider than the page; the arrow keys too); the next question loaded
+  ahead.
 - **As a paper**: one long page with an optional clock in the corner (from the marks at the exam's pace) and the
   sheet buttons in a bar that stays in view; marked at the end against marking instructions set out as printed, each
   part's mark and a way to see its question in a window, a rail of numbered dots at the left following the question
