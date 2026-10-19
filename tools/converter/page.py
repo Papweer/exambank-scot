@@ -47,6 +47,16 @@ def r2(v):
 def hexcol(c):
     if c is None:
         return None
+    key = c if isinstance(c, (int, float, tuple)) else tuple(c)
+    if key not in _hexcols:                           # (a page of 100,000 drawings has a handful of colours)
+        _hexcols[key] = _hexcol(c)
+    return _hexcols[key]
+
+
+_hexcols = {}
+
+
+def _hexcol(c):
     if isinstance(c, (int, float)):
         c = (c, c, c)
     if len(c) == 1:
@@ -283,6 +293,9 @@ def _parts(d):
     its points: PyMuPDF's box of the path (a curve's true bounds) within the part's control points, with the part's
     own ends (the starts PyMuPDF leaves out)"""
     rect = tuple(d["rect"])
+    if len(d["items"]) == 1:                              # (one item: one part; most drawings of a graph's grid)
+        pts = _ends(d["items"][0])
+        return [(d["items"], _join(rect, _box(pts)) if pts else rect)]
     subs = _subpaths(d["items"])
     if len(subs) < 2 or len(subs) > SPLIT_MAX:
         pts = [p for it in d["items"] for p in _ends(it)]
@@ -354,13 +367,16 @@ def drawings(page, ext=None):
 def _clip_states(ext):
     """the clip window in force at each step of the page's drawing list (ext: get_drawings(extended=True)), in order:
     [(seqno, or None for a clip or group, window or None)] (as drawings() keeps them)"""
-    out, stack = [], []
+    out, stack, window = [], [], None
     for d in ext:
         lv = d.get("level", 0)
         if d.get("type") in ("clip", "group"):
             stack = (stack + [None] * lv)[:lv] + [tuple(d["scissor"]) if d.get("type") == "clip" else None]
         elif len(stack) > lv:
             stack = stack[:lv]
+        else:                                             # (the stack as it was: so is its window)
+            out.append((d.get("seqno"), window))
+            continue
         window = None
         for c in stack:
             if c is not None:
@@ -389,12 +405,15 @@ def _clipped(b, sq, states, seqs):
 
 
 def _pictures(page, ext):
+    infos = page.get_image_info(xrefs=True, hashes=True)
+    if not infos:                                         # (no pictures: no pass over the page for their order)
+        return []
     painted = {}                                          # when each is painted: by its box, in painting order
     for k, (kind, r) in enumerate(page.get_bboxlog()):
         if kind == "fill-image":
             painted.setdefault(tuple(round(v) for v in r), []).append(k)
     out, states = [], None
-    for im in page.get_image_info(xrefs=True, hashes=True):
+    for im in infos:
         b = im["bbox"]
         dg = im.get("digest")
         seen = painted.get(tuple(round(v) for v in b))
@@ -497,7 +516,8 @@ def by_height(src, page):
         pg = pages(src)[page]
         out = []
         for items, box in ((pg["glyphs"], "bb"), (pg["drawings"], "r")):
-            placed = sorted((((it[box][1] + it[box][3]) / 2, k, it) for k, it in enumerate(items)), key=lambda t: (t[0], t[1]))
+            order = sorted(((it[box][1] + it[box][3]) / 2, k) for k, it in enumerate(items))   # (by height, then page
+            placed = [(y, k, items[k]) for y, k in order]                                       # order; tuples alone)
             out.append(([t[0] for t in placed], placed))
         _heights[(src, page)] = out
     return _heights[(src, page)]
@@ -507,7 +527,8 @@ def band(index, rect, pad):
     """the items whose centres can lie in rect (grown by pad) from by_height's index, in page order: [(index, item)]"""
     ys, placed = index
     lo, hi = bisect.bisect_left(ys, rect[1] - pad - 1e-6), bisect.bisect_right(ys, rect[3] + pad + 1e-6)
-    return sorted(((k, it) for _, k, it in placed[lo:hi]), key=lambda t: t[0])
+    got = {k: it for _, k, it in placed[lo:hi]}
+    return [(k, got[k]) for k in sorted(got)]
 
 
 def kept(kind):

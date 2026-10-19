@@ -244,10 +244,11 @@ Pitfalls:
 
 - Running every question again after each fix: AH ran whole courses six times. `--failed` while fixing, the sweep
   before a full run, one full run per block.
-- Code over every drawing of a page (clip windows, overlaps) must not compare each drawing with every other: pages of
-  thousands of strokes (Higher 2023 P1 Q1, 2023 P2 Q9) then time out. A full run is quick from its caches (a minute or
-  two a course) and slow only after a change that makes them be rebuilt, which is when such code runs: the sweep
-  lists any question much slower than at the baseline.
+- Code over every drawing of a page (clip windows, overlaps) must not compare each drawing with every other, nor
+  scan every glyph for each drawing: pages of thousands of strokes (Higher 2023 P1 Q1, 2023 P2 Q9) then take minutes.
+  Look items up through an index (a grid, `page.by_height`, `maths._Near`) and rule out by size first; a refactor for
+  speed must leave `regress.py diff` identical. A full run takes a minute or so a course from its caches and two or
+  three after a change that empties them; the sweep lists any question much slower than at the baseline.
 - A rule right for the new course can move another course's output: AH's band joining made a false table in N5 2022
   P2 Q9 and an empty band shifted N5's scheme rows 4.75 pt; both were caught by reading the sweep's differences.
 - A rule that reads more as maths reads more that is not: in the AH review's block, "=" ending a numerator made a

@@ -12,6 +12,7 @@
 """
 import re, statistics
 from collections import Counter
+import numpy as np
 import catalogue
 from common import load_index
 from converter import lines
@@ -82,26 +83,62 @@ def _side(src, segments, pieces, slot_glyphs):
                 rep["counted"]["glyph"] += 1
                 if g["c"] == "�":
                     rep["unnamed"].append({**where, "piece": own[0]})
-        for kind, items in (("drawing", pg["drawings"]), ("picture", pg["pictures"])):
-            for i, d in enumerate(items):
-                b = d["r"]
-                if not any(point_in(centre(b), a) for a in areas):
-                    continue
-                if kind == "drawing" and i in f["drawings"]:
-                    rep["counted"]["furniture"] += 1; continue
-                own = owners(b)
-                spread = sorted({k for k, r in regions if _overlap(b, r)})
-                where = {"page": pno, "kind": kind, "box": b}
-                if not own:
-                    rep["lost"].append(where)
-                elif len(own) > 1:
-                    rep["doubled"].append({**where, "pieces": own})
-                else:
-                    rep["counted"][kind] += 1
-                    if len(spread) > 1:
-                        rep["split"].append({**where, "pieces": spread})
+        _items_side(rep, pno, "drawing", pg["drawings"], areas, regions, f["drawings"])
+        _items_side(rep, pno, "picture", pg["pictures"], areas, regions, ())
     rep["counted"] = dict(rep["counted"])
     return rep
+
+
+def _items_side(rep, pno, kind, items, areas, regions, furniture_items):
+    """the drawings or pictures of a page in coverage's report, as the glyphs are (each in an area: furniture, or in
+    one piece, lost or doubled; one counted whose box lies across two pieces split), every test made on all the
+    items at once: a page of 100,000 drawings (Higher 2023 P2 Q9's graph grid) in a moment"""
+    if not items:
+        return
+    b = np.array([d["r"] for d in items], dtype=float)
+    cx, cy = (b[:, 0] + b[:, 2]) / 2, (b[:, 1] + b[:, 3]) / 2
+    def inside(r, pad=0.0):
+        return (r[0] - pad <= cx) & (cx <= r[2] + pad) & (r[1] - pad <= cy) & (cy <= r[3] + pad)
+    shown = np.zeros(len(items), bool)
+    for a in areas:
+        shown |= inside(a)
+    keys = sorted({k for k, _ in regions})
+    own = {k: np.zeros(len(items), bool) for k in keys}
+    near = {k: np.zeros(len(items), bool) for k in keys}
+    over = {k: np.zeros(len(items), bool) for k in keys}
+    for k, r in regions:
+        own[k] |= inside(r)
+        near[k] |= inside(r, EDGE)
+        over[k] |= ((np.minimum(b[:, 2], r[2]) - np.maximum(b[:, 0], r[0]) > SPLIT)
+                    & (np.minimum(b[:, 3], r[3]) - np.maximum(b[:, 1], r[1]) > SPLIT))
+    n_own = sum(own[k].astype(int) for k in keys) if keys else np.zeros(len(items), int)
+    n_near = sum(near[k].astype(int) for k in keys) if keys else np.zeros(len(items), int)
+    n_over = sum(over[k].astype(int) for k in keys) if keys else np.zeros(len(items), int)
+    furn = np.zeros(len(items), bool)
+    for i in furniture_items:
+        if i < len(items):
+            furn[i] = True
+    furn &= shown
+    owned = np.where(n_own > 0, n_own, n_near)                 # (in a piece, or else within EDGE of one)
+    rest = shown & ~furn
+    counted = rest & (owned == 1)
+    first = {}                                                  # (the report's counts in the order they first come)
+    for name, mask in (("furniture", furn), (kind, counted)):
+        hits = np.flatnonzero(mask)
+        if len(hits):
+            first[name] = (hits[0], len(hits))
+    for name, (_, n) in sorted(first.items(), key=lambda t: t[1][0]):
+        rep["counted"][name] += int(n)
+    def pieces(i, masks):
+        return [k for k in keys if masks[k][i]]
+    for i in np.flatnonzero(rest & (owned != 1)):
+        where = {"page": pno, "kind": kind, "box": items[i]["r"]}
+        if owned[i] == 0:
+            rep["lost"].append(where)
+        else:
+            rep["doubled"].append({**where, "pieces": pieces(i, own if n_own[i] else near)})
+    for i in np.flatnonzero(counted & (n_over > 1)):
+        rep["split"].append({"page": pno, "kind": kind, "box": items[i]["r"], "pieces": pieces(i, over)})
 
 
 def _outside(src, all_segments, pnos):

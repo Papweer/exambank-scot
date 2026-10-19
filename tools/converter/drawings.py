@@ -16,6 +16,7 @@
 """
 import hashlib, json, os
 from collections import Counter
+import numpy as np
 import pymupdf
 from common import pdf_path
 from converter.page import pages, drawings as shapes
@@ -28,9 +29,15 @@ RASTER = 4
 OTHER_PAD = 0.75   # pt round another object's line (its stroke)
 
 
-def _inside(rect, box):
-    """a drawing's rectangle inside the box: wholly, or by half its area or more"""
-    return box.contains(rect) or (rect & box).get_area() >= 0.5 * max(rect.get_area(), 1e-6)
+def _inside(r, b):
+    """a drawing's box grown by half a point, inside the box b: wholly, or by half its area or more (plain numbers:
+    PyMuPDF's Rect costs a hundred times more, over a figure's 100,000 drawings; the same answers)"""
+    r = (r[0] - 0.5, r[1] - 0.5, r[2] + 0.5, r[3] + 0.5)
+    if b[0] <= r[0] <= r[2] <= b[2] and b[1] <= r[1] <= r[3] <= b[3]:
+        return True
+    w, h = min(r[2], b[2]) - max(r[0], b[0]), min(r[3], b[3]) - max(r[1], b[1])
+    inter = w * h if w > 0 and h > 0 else 0.0
+    return inter >= 0.5 * max(max(r[2] - r[0], 0) * max(r[3] - r[1], 0), 1e-6)
 
 
 _PAGES = {}         # (src, page) -> (the page's drawing rects, the page without its text as a one-page PDF)
@@ -40,16 +47,26 @@ def _page(src, page):
     """the page's drawings and the page with all its text redacted, made once per page (a figure's page can hold
     100,000 drawings: 2023 P2 Q9)"""
     if (src, page) not in _PAGES:
-        doc = pymupdf.open(pdf_path(src))
-        out = pymupdf.open()
-        out.insert_pdf(doc, from_page=page, to_page=page)
-        pg = out[0]
         rects = [d["r"] for d in pages(src)[page]["drawings"]]      # (the cache's shapes: the text takes none away)
-        pg.add_redact_annot(pg.rect, fill=False)                     # the text, all of it
-        pg.apply_redactions(images=pymupdf.PDF_REDACT_IMAGE_NONE, graphics=pymupdf.PDF_REDACT_LINE_ART_NONE,
-                            text=pymupdf.PDF_REDACT_TEXT_REMOVE)
+        if "textless" not in _kept:                                  # (kept on disk: the redaction is MuPDF's whole
+            import inspect                                           # pass over the page, 40 s for 2023 P2 Q9's, and
+            _kept["textless"] = Store("textless", hashlib.sha1(      # the PDF alone decides it, not the code that
+                (inspect.getsource(_page) + pymupdf.VersionBind).encode()).hexdigest())   # empties the figures' store)
+        path = pdf_path(src)
+        key = json.dumps([src, os.path.getsize(path), int(os.path.getmtime(path)), page])
+        pdf = _kept["textless"].get_many([key]).get(key)
+        if pdf is None:
+            doc = pymupdf.open(path)
+            out = pymupdf.open()
+            out.insert_pdf(doc, from_page=page, to_page=page)
+            pg = out[0]
+            pg.add_redact_annot(pg.rect, fill=False)                 # the text, all of it
+            pg.apply_redactions(images=pymupdf.PDF_REDACT_IMAGE_NONE, graphics=pymupdf.PDF_REDACT_LINE_ART_NONE,
+                                text=pymupdf.PDF_REDACT_TEXT_REMOVE)
+            pdf = out.tobytes()
+            _kept["textless"].put_many({key: pdf})
         _PAGES.clear()                                               # (one page at a time is enough)
-        _PAGES[(src, page)] = (rects, out.tobytes())
+        _PAGES[(src, page)] = (rects, pdf)
     return _PAGES[(src, page)]
 
 
@@ -71,7 +88,8 @@ def drawing(src, page, box, kind, others=(), own=()):
         from converter import page as page_mod
         _kept["store"] = Store("figures", code_stamp(__file__, page_mod.__file__) + pymupdf.VersionBind)
     path = pdf_path(src)
-    digest = lambda rs: hashlib.sha1(json.dumps([list(r) for r in rs]).encode()).hexdigest()
+    digest = lambda rs: hashlib.sha1(np.asarray(list(rs), float).reshape(-1).tobytes()).hexdigest()   # (the boxes'
+                                                                         # numbers as bytes: 100,000 keyed in a moment)
     key = json.dumps([src, os.path.getsize(path), int(os.path.getmtime(path)), page, list(box), kind, digest(others),
                       digest(own)])
     got = _kept["store"].get_many([key]).get(key)
@@ -116,7 +134,8 @@ def _others_off(pg, rects, b, others, own):
     """other objects' line art taken off the page (_without) -> (the boxes of the drawings left in the box, _distinct;
     the file's faults: {"lost": the figure's own drawings taken with them, "kept": their lines left in it}); own: the
     figure's drawings' boxes, others: theirs, as the page cache keeps them"""
-    inside = lambda r: _inside(pymupdf.Rect(r) + (-0.5, -0.5, 0.5, 0.5), b)
+    bt = tuple(b)
+    inside = lambda r: _inside(r, bt)
     before = [r for r in rects if inside(r)]
     if not others:
         return _distinct(before), {}
@@ -157,7 +176,8 @@ def svg(src, page, box, others=(), own=()):
             pg.add_redact_annot(pymupdf.Rect(im["bbox"]), fill=False)
     pg.apply_redactions(images=pymupdf.PDF_REDACT_IMAGE_REMOVE_UNLESS_INVISIBLE,
                         graphics=pymupdf.PDF_REDACT_LINE_ART_REMOVE_IF_COVERED, text=pymupdf.PDF_REDACT_TEXT_NONE)
-    after = _distinct([d["r"] for d in shapes(pg) if _inside(pymupdf.Rect(d["r"]) + (-0.5, -0.5, 0.5, 0.5), b)])
+    bt = tuple(b)
+    after = _distinct([d["r"] for d in shapes(pg) if _inside(d["r"], bt)])
     same = len(before) == len(after) and len(_distinct(before + after)) == len(before)
     left = sum(len(sp["chars"]) for blk in pg.get_text("rawdict", flags=pymupdf.TEXTFLAGS_RAWDICT)["blocks"]
                if blk.get("type") == 0 for ln in blk["lines"] for sp in ln["spans"])

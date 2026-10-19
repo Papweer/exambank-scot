@@ -9,7 +9,7 @@ A chunk is a run of a line's glyphs with no gap wider than the document's widest
 between them (a tab is a space followed by a jump, so it cuts a chunk too; after a label such as "•", "I" or "1." any
 jump beyond a word space does).
 """
-import re, statistics
+import bisect, re, statistics
 from common import CONFIG
 from converter.symbols import BINARY
 from collections import defaultdict
@@ -29,18 +29,18 @@ def rows(glyphs):
     for g in glyphs:
         by_dir[tuple(g["dir"])].append(g)
     out = []
-    for d, gs in by_dir.items():                          # (each glyph's axes worked out once)
-        placed = sorted(((*reversed(axes(g)), g) for g in gs), key=lambda t: (t[0], t[1]))
+    for d, gs in by_dir.items():                          # (each glyph's axes worked out once; sorted as tuples
+        placed = sorted((*reversed(axes(g)), k) for k, g in enumerate(gs))   # with its place: a page's thousands)
         cur, base = [], None
-        for across, al, g in placed:
+        for across, al, k in placed:
             if cur and abs(across - base) > BASELINE:
                 out.append(cur); cur = []
             if not cur:
                 base = across
-            cur.append((across, al, g))
+            cur.append((al, len(cur), gs[k]))
         if cur:
             out.append(cur)
-    out = [_on_letters([g for _, _, g in sorted(r, key=lambda t: t[1])]) for r in out]
+    out = [_on_letters([g for _, _, g in sorted(r)]) for r in out]
     out.sort(key=lambda r: (min(g["bb"][1] for g in r), min(g["bb"][0] for g in r)))
     return out
 
@@ -59,10 +59,12 @@ def _on_letters(row):
             ink[-1][1] = max(ink[-1][1], e)
         else:
             ink.append([a, e])
-    def on(g):
-        a, e = along(g)
+    starts = [x0 for x0, _ in ink]
+    def on(g):                                            # (the ink is in order and apart: only the last run starting
+        a, e = along(g)                                   # before the space's middle can hold it)
         c = (a + e) / 2
-        return any(x0 + ON_LETTER < c < x1 - ON_LETTER for x0, x1 in ink)
+        k = bisect.bisect_left(starts, c - ON_LETTER) - 1
+        return k >= 0 and ink[k][0] + ON_LETTER < c < ink[k][1] - ON_LETTER
     return [g for g in row if not (g["c"].isspace() and on(g))]
 
 
@@ -91,8 +93,8 @@ def text(glyphs):
 
 def box(items):
     """the union box of glyphs (their bb) or drawings / pictures (their r)"""
-    bs = [i["bb"] if "bb" in i else i["r"] for i in items]
-    return [min(b[0] for b in bs), min(b[1] for b in bs), max(b[2] for b in bs), max(b[3] for b in bs)]
+    x0, y0, x1, y1 = zip(*(i["bb"] if "bb" in i else i["r"] for i in items))
+    return [min(x0), min(y0), max(x1), max(y1)]
 
 
 SCRIPT_SIZE = 0.88     # a script is set smaller than this share of its base's size

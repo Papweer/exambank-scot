@@ -490,10 +490,19 @@ formulas; all 4,518 formulas pass.
   `--failed` (the questions whose last report for that stage failed), or ids.
 - Kept on disk (`courses/<course>/cache/convert/`), each stamped by what makes it so nothing kept is stale: a
   document's pages, its measures, MathJax's results, figure files and their checks, the distinct questions, the names
-  table.
+  table and each PDF's glyph traces for it (a name given by hand reads no PDF again), and each figure page's text-free
+  copy (by its PDF alone: MuPDF's redaction of a page of 100,000 drawings, Higher 2023 P2 Q9's, took 40 s, and the
+  figures' store empties with every change to `drawings.py` or `page.py`).
 - **Time limit**: each question has `--limit` seconds (60); past it the run fails, naming the question.
-- Measured on Higher Physics: every stage of all 724 questions in about 4 minutes from cold caches and under 2 warm;
-  the sample in under a minute; the comparison about 2 s a question.
+- Measured 2026-10-19: every stage of a course warm in 41 s (N5), 61 s (AH), 78 s (Higher); after a change that
+  empties the measures' and figures' caches 72, 105 and 160 s; the sample sweep of all three about a minute warm, 3
+  cold; the comparison about 2 s a question. Give runs timeouts to match (600 s a course, 300 a sweep).
+- **Pages of thousands of drawings** (Higher 2023 P2 Q9: 107,773 drawings and 20,972 pictures on one page, 3 s
+  warm): every loop over a page's items finds what it needs through an index, never by testing every pair: drawings
+  cluster through a grid of GAP-wide cells (`figures.clusters`), a bar, stroke or curve finds its glyphs through a
+  height index after a size test that rules most out (`maths._Near`), a region's items come from `page.by_height`,
+  coverage tests all of a page's drawings at once (numpy), the page reader takes one-stroke drawings by a short path
+  and asks MuPDF for a picture's place only on pages with pictures.
 - Progress goes to stderr and `courses/<course>/review/progress.txt` (`watch -n 5 cat …`).
 
 ## Checking a change

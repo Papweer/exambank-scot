@@ -13,7 +13,7 @@ A formula is real maths only: glyphs in a maths face (italic, or a face only for
 alone (a unit's Ω, a ½) is text. Body-face digits and operators, and Symbol-font
 characters, join a formula only between two of its glyphs: "where v = 3·0 m s⁻¹" makes only v maths.
 """
-import json, re, statistics
+import bisect, json, re, statistics
 from common import MATHJAX_STYLE, MATHJAX_GLYPHS
 from converter import lines
 from converter.faces import family, role, MATHS_ONLY
@@ -85,6 +85,32 @@ def _bars(drawings):
             and BAR_LENGTH[0] <= s["r"][2] - s["r"][0] <= BAR_LENGTH[1]]
 
 
+class _Near:
+    """a region's glyphs by height, for the few a drawing or a bar can reach: a page of thousands of strokes (a graph's
+    grid drawn a square at a time) asks for each its own, not every glyph each time. Each answer is a superset, in the
+    glyphs' order, for the caller's own test"""
+
+    def __init__(self, glyphs):
+        self.glyphs = glyphs
+        by_top = sorted(range(len(glyphs)), key=lambda k: glyphs[k]["bb"][1])
+        self._tops, self._by_top = [glyphs[k]["bb"][1] for k in by_top], by_top
+        by_base = sorted(range(len(glyphs)), key=lambda k: glyphs[k]["y"])
+        self._bases, self._by_base = [glyphs[k]["y"] for k in by_base], by_base
+        self.tall = max((g["bb"][3] - g["bb"][1] for g in glyphs), default=0.0)
+        self.big = max((g["sz"] for g in glyphs), default=0.0)
+        self.small = min((g["sz"] for g in glyphs), default=0.0)
+
+    def boxes_in(self, y0, y1):
+        """the glyphs whose boxes can reach into the band y0..y1"""
+        lo, hi = bisect.bisect_left(self._tops, y0 - self.tall - 1.0), bisect.bisect_right(self._tops, y1 + 1.0)
+        return [self.glyphs[k] for k in sorted(self._by_top[lo:hi])]
+
+    def baselines_in(self, y0, y1):
+        """the glyphs whose baselines lie in y0..y1"""
+        lo, hi = bisect.bisect_left(self._bases, y0), bisect.bisect_right(self._bases, y1)
+        return [self.glyphs[k] for k in sorted(self._by_base[lo:hi])]
+
+
 def constructs(glyphs, drawings, size):
     """[{"glyphs": [glyph], "drawings": [index], "box": [x0, y0, x1, y1], "axis": y}] (glyphs and drawings unrowed):
     what stands on and under bars, roots drawn as one shape, tall brackets; overlapping ones merged"""
@@ -95,24 +121,28 @@ def constructs(glyphs, drawings, size):
 def _on_bars(horiz, drawings, size):
     """each bar's construct, narrowest first: a root whose sign is drawn as line art, an overline, a fraction, or a
     √ glyph with its vinculum"""
-    out, marks = [], _marks(horiz)
+    out, marks, near = [], _marks(horiz), _Near(horiz)
+    reach = max(near.big, size)                            # (what a bar can hold: NUM and 1.2 em over it, DEN under)
+    surds = [g for g in horiz if g["c"] == "√"]
+    shapes = _by_right(drawings)
     for i, d in sorted(_bars(drawings), key=lambda t: t[1]["r"][2] - t[1]["r"][0]):
         x0, y, x1 = d["r"][0], (d["r"][1] + d["r"][3]) / 2, d["r"][2]
-        inside = [g for g in horiz if x0 - 0.5 <= centre_x(g) <= x1 + 0.5 and id(g) not in marks]
+        inside = [g for g in near.baselines_in(y - 1.25 * reach, y + DEN * reach + 0.1)
+                  if x0 - 0.5 <= centre_x(g) <= x1 + 0.5 and id(g) not in marks]
         above = [g for g in inside if 0 < y - g["y"] <= NUM * max(g["sz"], size) and g["bb"][3] <= y + 1.0]
         below = _first_line([g for g in inside if 0 < g["y"] - y <= DEN * max(g["sz"], size) and g["bb"][1] >= y - 1.0])
-        before = surd_before(horiz, x0, y)
-        drawn = drawn_surd(drawings, d)
+        before = surd_before(surds, x0, y)
+        drawn = drawn_surd(drawings, d, shapes)
         if below and drawn and any(g["c"].isalnum() for g in below) \
                 and x0 - min(dict(drawings)[j]["r"][0] for j in drawn) <= SURD_WIDE * max(g["sz"] for g in below):
             out.append({"glyphs": below, "drawings": [i] + drawn, "axis": None})   # a radical sign drawn as line art
             continue                                                           # (what is above it is another's)
         under = overlined(inside, x0, x1, y, size)
         over_it = [g for g in inside if 0 < y - g["y"] <= 1.2 * max(g["sz"], size)]   # (an overline has nothing on it)
-        runs_on = any(j != i and e["k"] == "h" and abs((e["r"][1] + e["r"][3]) / 2 - y) < 0.5     # (nor runs on into
-                      and (abs(e["r"][2] - x0) < 1.0 or abs(e["r"][0] - x1) < 1.0) for j, e in drawings)  # another rule:
-        if under and not over_it and not before and not runs_on:                  # graph paper's lines, drawn a square
-                                                                                  # at a time over a label)
+        runs_on = lambda: any(j != i and e["k"] == "h" and abs((e["r"][1] + e["r"][3]) / 2 - y) < 0.5   # (nor runs on
+                              and (abs(e["r"][2] - x0) < 1.0 or abs(e["r"][0] - x1) < 1.0) for j, e in drawings)   # into
+        if under and not over_it and not before and not runs_on():   # another rule: graph paper's lines, drawn a
+                                                                     # square at a time over a label)
             out.append({"glyphs": under, "drawings": [i], "axis": None, "segs": {i: d["r"]}})     # an overline (v̄)
             continue
         ea, eb = (_extent(above, horiz, marks) if above else None), (_extent(below, horiz, marks) if below else None)
@@ -283,27 +313,35 @@ def drawn_brackets(glyphs, drawings):
     drawing's index; and slanted strokes drawn as slashes (Word's "½", "V²/R = 2·7²/3·6") -> "/" (_slash)"""
     out = []
     horiz = [g for g in glyphs if g["dir"] == [1.0, 0.0] and not g["c"].isspace()]
+    near = _Near(horiz)
     for i, d in drawings:
         r = d["r"]
         w, h = r[2] - r[0], r[3] - r[1]
         strokes = [it for it in d["items"] if it[0] == "l"]
         if d["k"] == "shape" and len(strokes) >= 2 and len(strokes) == len(d["items"]) and all(
                 (it[1] - it[3]) * (it[2] - it[4]) < 0 and abs(it[2] - it[4]) > 3.0 for it in strokes):   # rising, 3 pt+
-            found = [_slash(horiz, [min(it[1], it[3]), min(it[2], it[4]), max(it[1], it[3]), max(it[2], it[4])],
+            found = [_slash(near, [min(it[1], it[3]), min(it[2], it[4]), max(it[1], it[3]), max(it[2], it[4])],
                             [(it[1], it[2]), (it[3], it[4])], i, d, drawings) for it in strokes]
             if all(f is not False for f in found):           # several slashes drawn as one shape ("V²/R = 2·7²/3·6"):
                 for k_, f in enumerate(found):               # every stroke a slash's shape
                     if f:
                         out.append({**f, "n": _drawn_n(i, 1 + k_)})
             continue
+        slashy = not (h < 0.5 * near.small or h > 2.0 * near.big or w > 1.3 * near.big or w < 0.2 * h)
+        curvy = any(it[0] == "c" for it in d["items"]) and not (w > 0.45 * near.big or h < 0.8 * near.small or h < 2.0 * w)
+        if not near.glyphs or not slashy and not curvy:   # (neither a slash nor a bracket at any size here: a graph's
+            continue                                       # lines, a figure's outlines)
         if d["k"] == "shape" and h > 0 and w > 0 and _on_rising_diagonal(d):   # a slash, stroked or filled
-            f = _slash(horiz, list(r), [(r[0], r[3]), (r[2], r[1])], i, d, drawings)
+            f = _slash(near, list(r), [(r[0], r[3]), (r[2], r[1])], i, d, drawings)
             if f:
                 out.append({**f, "n": _drawn_n(i)})
             continue
         if d["k"] != "shape" or w <= 0 or h <= 0 or not any(it[0] == "c" for it in d["items"]):
             continue
-        beside = [g for g in horiz if g["bb"][1] < r[3] and g["bb"][3] > r[1] and _gap(g["bb"], r) < 0.5 * g["sz"]]
+        if w > 0.45 * near.big or h < 0.8 * near.small or h < 2.0 * w:   # (too wide or short for any size here: the
+            continue                                                      # test below fails for every glyph's)
+        beside = [g for g in near.boxes_in(r[1], r[3]) if g["bb"][1] < r[3] and g["bb"][3] > r[1]
+                  and _gap(g["bb"], r) < 0.5 * g["sz"]]
         if not any(g["c"].isalnum() for g in beside):
             continue
         sz = statistics.median(g["sz"] for g in beside)
@@ -319,14 +357,17 @@ def drawn_brackets(glyphs, drawings):
     return [g for g in out if g["c"] == "/" or _paired(g, out)]
 
 
-def _slash(horiz, bb, ends, i, d, drawings):
+def _slash(near, bb, ends, i, d, drawings):
     """a slanted stroke as a slash -> its pseudo-glyph; None when it is no slash where it stands; False when it has no
     slash's shape. A slash is the size of a character and leans (a fifth as far across as it rises, at least), stands
     beside a letter or digit along that glyph's height (either side: it may end a line), and stands alone: a line
     joined to another drawing at an end is the diagram's (an angle's ray, a wire: 2016 P2 Q10's line by "18°"), and a
     line meeting a label at its corner is a leader line (2011 P1 Q22's "new")"""
     w, h = bb[2] - bb[0], bb[3] - bb[1]
-    near = [g for g in horiz if g["bb"][1] < bb[3] and g["bb"][3] > bb[1] and _gap(g["bb"], bb) < 0.4 * g["sz"]]
+    if not near.glyphs or h < 0.5 * near.small or h > 2.0 * near.big or w > 1.3 * near.big or w < 0.2 * h:
+        return False                                      # (no slash's shape at any size here: the test below fails)
+    near = [g for g in near.boxes_in(bb[1], bb[3]) if g["bb"][1] < bb[3] and g["bb"][3] > bb[1]
+            and _gap(g["bb"], bb) < 0.4 * g["sz"]]
     sz = statistics.median(g["sz"] for g in near) if near else None
     if sz is None or not (0.5 * sz <= h <= 2.0 * sz and w <= 1.3 * sz and w >= 0.2 * h):
         return False
@@ -456,11 +497,23 @@ def _on_rising_diagonal(d, tol=1.0):
     return all(abs((y1 - y0) * (p[0] - x0) + (x1 - x0) * (p[1] - y1)) / length <= tol for p in pts)
 
 
-def drawn_surd(drawings, bar):
+def _by_right(drawings):
+    """the shapes by their right edges: ([right], [(index, drawing)]), for drawn_surd"""
+    placed = sorted(((d["r"][2], k) for k, (_, d) in enumerate(drawings) if d["k"] == "shape"))
+    return [r for r, _ in placed], [drawings[k] for _, k in placed]
+
+
+def drawn_surd(drawings, bar, shapes=None):
     """the indices of the line art forming a √ at the bar's left end (Word and MathType draw some roots): shapes
-    whose right edge meets the bar's left end and that reach down from it"""
+    whose right edge meets the bar's left end and that reach down from it (shapes: _by_right's, made once for many
+    bars)"""
     x0, y = bar["r"][0], (bar["r"][1] + bar["r"][3]) / 2
-    main = [(i, d) for i, d in drawings if d is not bar and d["k"] == "shape" and abs(d["r"][2] - x0) <= 2.0
+    if shapes is not None:
+        rights, items = shapes
+        cands = items[bisect.bisect_left(rights, x0 - 2.0 - 1e-9):bisect.bisect_right(rights, x0 + 2.0 + 1e-9)]
+    else:
+        cands = drawings
+    main = [(i, d) for i, d in cands if d is not bar and d["k"] == "shape" and abs(d["r"][2] - x0) <= 2.0
             and d["r"][1] - 2.0 <= y <= d["r"][1] + 2.0 and d["r"][3] - y > 3.0]
     if not main:
         return []
@@ -716,7 +769,7 @@ def cancels(glyphs, drawings):
     alone over it and joined to no other drawing (old 2007 scheme Q3's "½ m̸v² = GMm̸/r"; a diagram's line meets
     another: old Higher 2010 Q28's line through "30º") -> the glyphs, each struck one a copy holding "cancel": the
     stroke's drawing (tex.py sets it \\cancel)"""
-    struck, big = {}, max((g["sz"] for g in glyphs), default=0.0)
+    struck, big, near = {}, max((g["sz"] for g in glyphs), default=0.0), None
     for i, d in drawings:
         items = d.get("items") or []
         if d["k"] != "shape" or len(items) != 1 or items[0][0] != "l":
@@ -726,7 +779,8 @@ def cancels(glyphs, drawings):
         if abs(x1 - x0) < 1.0 or abs(y1 - y0) < 1.0 or length > CANCEL_LONG * big:
             continue
         cy = lambda g: (g["bb"][1] + g["bb"][3]) / 2
-        under = [g for g in glyphs if not g["c"].isspace() and b[0] - 1 <= centre_x(g) <= b[2] + 1
+        near = near or _Near(glyphs)
+        under = [g for g in near.boxes_in(b[1] - 1, b[3] + 1) if not g["c"].isspace() and b[0] - 1 <= centre_x(g) <= b[2] + 1
                  and b[1] - 1 <= cy(g) <= b[3] + 1]
         if len(under) != 1 or id(under[0]) in struck or not _cancellable(under[0]["c"]):
             continue

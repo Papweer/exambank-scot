@@ -66,23 +66,57 @@ def _dist(a, b):
     return (dx * dx + dy * dy) ** 0.5
 
 
+def _components(boxes):
+    """[[index]] of the boxes within GAP of each other, connected, each in index order and ordered by its first: found
+    through a grid of GAP-wide cells, where any two boxes in one cell are within GAP (a cell's boxes join at once) and
+    two boxes within GAP lie in one cell or in neighbouring ones (so only those pairs are tried): a page of 100,000
+    drawings (Higher 2023 P2 Q9's graph grid) in a second, not every pair over and over"""
+    parent = list(range(len(boxes)))
+    def find(i):
+        while parent[i] != i:
+            parent[i] = parent[parent[i]]
+            i = parent[i]
+        return i
+    cells = {}
+    for k, b in enumerate(boxes):
+        for cx in range(int(b[0] // GAP), int(b[2] // GAP) + 1):
+            for cy in range(int(b[1] // GAP), int(b[3] // GAP) + 1):
+                cells.setdefault((cx, cy), []).append(k)
+    for ks in cells.values():
+        r = find(ks[0])
+        for k in ks[1:]:
+            q = find(k)
+            if q != r:
+                parent[q] = r
+    for (cx, cy), ks in cells.items():
+        for dx, dy in ((1, 0), (0, 1), (1, 1), (1, -1)):
+            other = cells.get((cx + dx, cy + dy))
+            if other is not None and find(ks[0]) != find(other[0]) and \
+                    any(_near(boxes[a], boxes[b], GAP) for a in ks for b in other):
+                parent[find(other[0])] = find(ks[0])
+    groups = {}
+    for k in range(len(boxes)):
+        groups.setdefault(find(k), []).append(k)
+    return sorted(groups.values(), key=lambda g: g[0])
+
+
 def clusters(items):
-    """[(box, [item index])] of items' boxes within GAP of each other (merged until stable)"""
+    """[(box, [item index])] of items' boxes within GAP of each other, merged until stable: the connected items, then
+    the groups whose boxes come within GAP (a group's box reaches what none of its items does), in the order of their
+    first items"""
     groups = [[_box(b), [k]] for k, b in enumerate(items)]
-    merged = True
-    while merged:
-        merged = False
-        for a in range(len(groups)):
-            for b in range(a + 1, len(groups)):
-                if _near(groups[a][0], groups[b][0], GAP):
-                    groups[a][0] = _union(groups[a][0], groups[b][0])
-                    groups[a][1] += groups[b][1]
-                    del groups[b]
-                    merged = True
-                    break
-            if merged:
-                break
-    return groups
+    while True:
+        comps = _components([g[0] for g in groups])
+        if len(comps) == len(groups):
+            return groups
+        merged = []
+        for comp in comps:
+            box, members = groups[comp[0]][0], []
+            for c in comp:
+                box = _union(box, groups[c][0])
+                members += groups[c][1]
+            merged.append([box, members])
+        groups = merged
 
 
 def figures(objs, drawings, pictures, claimed, start=0, keep=()):

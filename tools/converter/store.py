@@ -18,9 +18,14 @@ CHUNK = 500          # keys per lookup (SQLite allows far more bound parameters)
 def code_stamp(*paths):
     h = hashlib.sha1()
     for path in paths:
-        with open(path, "rb") as fh:
-            h.update(fh.read())
+        if path not in _contents:
+            with open(path, "rb") as fh:
+                _contents[path] = fh.read()
+        h.update(_contents[path])
     return h.hexdigest()
+
+
+_contents = {}       # (a file read once a process: the closures share most of their files)
 
 
 def _local(name):
@@ -43,21 +48,33 @@ def module_stamp(path):
         seen, todo = set(), [path]
         while todo:
             p = todo.pop()
-            if p in seen:
-                continue
-            seen.add(p)
-            with open(p) as fh:
-                tree = ast.parse(fh.read())
-            for node in ast.walk(tree):
-                if isinstance(node, ast.Import):
-                    names = [a.name for a in node.names]
-                elif isinstance(node, ast.ImportFrom) and node.level == 0 and node.module:
-                    names = [node.module] + [f"{node.module}.{a.name}" for a in node.names]
-                else:
-                    continue
-                todo += [f for f in map(_local, names) if f]
+            if p not in seen:
+                seen.add(p)
+                todo += _imports(p)
         _closures[path] = code_stamp(*sorted(seen))
     return _closures[path]
+
+
+_imported = {}
+
+
+def _imports(path):
+    """the tools modules a file imports (inside functions too), each file read once a process (every stage asks for
+    the closures of a dozen modules, most of them shared)"""
+    if path not in _imported:
+        with open(path) as fh:
+            tree = ast.parse(fh.read())
+        out = []
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Import):
+                names = [a.name for a in node.names]
+            elif isinstance(node, ast.ImportFrom) and node.level == 0 and node.module:
+                names = [node.module] + [f"{node.module}.{a.name}" for a in node.names]
+            else:
+                continue
+            out += [f for f in map(_local, names) if f]
+        _imported[path] = out
+    return _imported[path]
 
 
 class Store:
@@ -68,6 +85,8 @@ class Store:
         if self._con is None:
             os.makedirs(DIR, exist_ok=True)
             con = sqlite3.connect(self.path)
+            con.execute("pragma journal_mode = wal")     # (a cache: a commit need not wait for the disk; a figure
+            con.execute("pragma synchronous = off")      # rebuilt is a commit, a thousand of them were 12 s)
             con.execute("create table if not exists kept (key text primary key, value blob)")
             con.execute("create table if not exists meta (name text primary key, value text)")
             row = con.execute("select value from meta where name = 'stamp'").fetchone()

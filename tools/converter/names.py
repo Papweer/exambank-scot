@@ -19,7 +19,7 @@ Glyphs nothing names (a font no one has installed) are named by hand in shared/g
 key (the table lists the key with each unresolved glyph), or, where the glyph's outline cannot be read (its subset not
 found: every such glyph has the same empty key), by its place ("positions": "<course>/<source>:<page>:<x>:<y>").
 """
-import glob, hashlib, json, logging, os, unicodedata
+import glob, gzip, hashlib, json, logging, os, pickle, unicodedata
 from collections import Counter, defaultdict
 from io import BytesIO
 import numpy as np
@@ -385,6 +385,29 @@ def _hash(paths):
     return h.hexdigest()
 
 
+TRACES = os.path.join(COURSE_DIR, "cache", "convert", "traces")
+
+
+def _traced(path, live):
+    """traced_glyphs(path), kept on disk under the PDF and this code (a name given by hand in glyph_names.json reads
+    no PDF again: each was seconds, a course's table minutes); live gets the file's name, the rest pruned"""
+    from converter.store import module_stamp
+    st = os.stat(path)
+    key = hashlib.sha1(f"{module_stamp(__file__)}:{os.path.abspath(path)}:{st.st_size}:{int(st.st_mtime)}".encode()).hexdigest()
+    name = os.path.join(TRACES, key + ".pkl.gz")
+    live.add(name)
+    if os.path.exists(name):
+        with gzip.open(name, "rb") as fh:
+            return pickle.load(fh)
+    out = list(traced_glyphs(path))
+    os.makedirs(TRACES, exist_ok=True)
+    tmp = f"{name}.{os.getpid()}"
+    with gzip.open(tmp, "wb", compresslevel=1) as fh:
+        pickle.dump(out, fh, protocol=5)
+    os.replace(tmp, name)
+    return out
+
+
 def build(force=False):
     course, voters = course_sources(), voting_sources()
     stamp = _hash(list(course.values()) + list(voters.values()) + ([BY_HAND] if os.path.exists(BY_HAND) else []))
@@ -392,15 +415,18 @@ def build(force=False):
         cached = json.load(open(CACHE))
         if cached.get("stamp") == stamp:
             return cached
-    votes, pending = defaultdict(Counter), defaultdict(list)
+    votes, pending, live = defaultdict(Counter), defaultdict(list), set()
     for src, path in list(course.items()) + list(voters.items()):
-        for pno, x, y, ch, font, k, gname in traced_glyphs(path):
+        for pno, x, y, ch, font, k, gname in _traced(path, live):
             c = _named(ch, font)
             if c is not None:
                 if k is not None:
                     votes[k[0]][c] += 1
             elif src in course:
                 pending[src].append((pno, x, y, font, k, gname))
+    for name in glob.glob(os.path.join(TRACES, "*.pkl.gz")):   # (a PDF's or the code's earlier traces)
+        if name not in live:
+            os.remove(name)
     named, unresolved = {}, {}
     hand = json.load(open(BY_HAND)) if os.path.exists(BY_HAND) else {}
     by_hand = {k: v["c"] for k, v in hand.get("keys", {}).items()}
