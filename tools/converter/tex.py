@@ -13,8 +13,8 @@ Italic letters are variables; upright letters are \\mathrm (units, labels, funct
 font's) is \\mathrm{λ}; a gap of a word space between two operands keeps a space, a wider one \\quad.
 """
 import re, statistics, unicodedata
-from converter.maths import FUNCTIONS, BAR_MAX, BRACKET, ACCENTS, drawn_surd, with_scripts, segments, radicals, \
-    stacks, bracket_of, surd_before, overlined, accents, level_subscripts, cancels
+from converter.maths import FUNCTIONS, BAR_MAX, BRACKET, ACCENTS, INTEGRAL_PIECES, drawn_surd, with_scripts, segments, \
+    radicals, stacks, bracket_of, surd_before, overlined, accents, level_subscripts, cancels
 from converter.symbols import BINARY, canon as _canon
 from converter.geometry import centre_x
 
@@ -35,6 +35,7 @@ BIG = 1.2              # a big operator this much larger than its line's text ha
 TIGHT = 0.08           # em: a dash closer than this to both its neighbours joins them ("s–t"): no binary spacing
 FULL = 0.85            # share of the formula's size: a glyph this big or bigger is set at full size (not a script's)
 QUAD = 1.0             # em: a gap wider than this between two items is a quad (\quad)
+RAISED = 0.45          # em: a small fraction's bar this far over its line's baseline or more: an exponent
 SPACE = 0.22           # em: a gap wider than this is a space (\ ), except by an operator (MathJax spaces those)
 
 
@@ -66,7 +67,7 @@ def latex(f, page, size):
     chars = f.get("chars", {})
     gs = [{**by_n[n], "c": chars.get(n, by_n[n]["c"])} for n in f["glyphs"] if n in by_n]
     gs += f.get("drawn", [])                                 # brackets drawn as shapes
-    gs = _long_arrows(accents([g for g in gs if not g["c"].isspace()]))
+    gs = _integrals(_long_arrows(accents([g for g in gs if not g["c"].isspace()])))
     gs = cancels(gs, [(i, page["drawings"][i]) for i in f["drawings"]])     # (struck through: \\cancel, its stroke
     struck = {g["cancel"] for g in gs if g.get("cancel") is not None}       # no rule of the formula's)
     ds = [(i, s) for i in f["drawings"] if i not in struck for s in segments(page["drawings"][i])]
@@ -75,11 +76,36 @@ def latex(f, page, size):
         ds.append((None, {"k": "h", "r": bar, "items": [], "sign": sign}))   # bar, the rules they hold besides theirs
         ds += [(None, b) for b in bars]
     ds = [d for _, d in ds]
+    if not gs:                                               # (a formula drawn in outlines alone: the model reads it)
+        return "", []
+    box = f.get("box")                                       # the page's other rules over the formula: never a bar
+    if box:                                                  # of it, but a matrix holds none between its rows
+        ds += [{"k": "rule", "r": d["r"]} for i, d in enumerate(page["drawings"]) if d["k"] == "h"
+               and i not in f["drawings"] and box[0] <= d["r"][0] and d["r"][2] <= box[2] and box[1] <= d["r"][1] <= box[3]]
     expect = []
     tex = _block(gs, ds, "", expect, size)
     base = f["y"]
     expect = [(c, p, x, None if y is None else y - base) for c, p, x, y in expect]
     return prescripts(tex.strip()), expect
+
+
+def _integrals(gs):
+    """a tall integral drawn in pieces, ⌠ over ⎮ over ⌡ at one x (AH Mathematics 2019, 2022 and 2025 schemes'
+    ∫ of a fraction), as one ∫ over their height, sized so that it is a big operator (_big_ops: its limits over and
+    under it)"""
+    pieces = sorted((g for g in gs if g["c"] in INTEGRAL_PIECES), key=lambda g: g["bb"][1])
+    if not pieces:
+        return gs
+    stacks_, out = [], [g for g in gs if g["c"] not in INTEGRAL_PIECES]
+    for g in pieces:
+        st = next((s for s in stacks_ if abs(s[0]["bb"][0] - g["bb"][0]) < 1.5 and s[-1]["c"] != "⌡"
+                   and g["bb"][1] - s[-1]["bb"][3] < 0.5 * g["sz"]), None)
+        (st.append(g) if st is not None else stacks_.append([g]))
+    for st in stacks_:
+        top, bot = min(g["bb"][1] for g in st), max(g["bb"][3] for g in st)
+        x0, x1 = min(g["bb"][0] for g in st), max(g["bb"][2] for g in st)
+        out.append({**st[0], "c": "∫", "bb": [x0, top, x1, bot], "y": st[-1]["y"], "sz": (bot - top) / 1.1})
+    return out
 
 
 def _long_arrows(gs):
@@ -167,13 +193,173 @@ def prescripts(t):
         i = end
 
 
+MATRIX_ROW = 0.5       # em: baselines further apart than this are a matrix's rows
+COLUMN_GAP = 0.45      # em: a gap this wide down every row of a matrix parts its columns (MathType: ~0.9 em)
+ENVIRONMENT = {"(": "pmatrix", "[": "bmatrix"}
+CLOSES = {"(": ")", "[": "]"}
+
+
+def _sides(gs):
+    """the tall brackets of a formula's part, each {k, x0, x1, top, bot, ids}: pieces stacked at one x (⎛⎜⎝), or one
+    bracket glyph two lines tall or more (drawn by MathType as a shape: drawn_brackets)"""
+    out = []
+    pieces = [g for g in gs if "tok" not in g and g["c"] in BRACKET]
+    for st in stacks(pieces):
+        kind = bracket_of(st)
+        if kind in ENVIRONMENT or kind in CLOSES.values():
+            out.append({"k": kind, "x0": min(g["bb"][0] for g in st), "x1": max(g["bb"][2] for g in st),
+                        "top": min(g["bb"][1] for g in st), "bot": max(g["bb"][3] for g in st), "ids": {id(g) for g in st}})
+    for g in gs:
+        if "tok" not in g and g["c"] in "()[]" and g["bb"][3] - g["bb"][1] >= 1.6 * g["sz"]:
+            out.append({"k": g["c"], "x0": g["bb"][0], "x1": g["bb"][2], "top": g["bb"][1], "bot": g["bb"][3], "ids": {id(g)}})
+    return sorted(out, key=lambda s: s["x0"])
+
+
+def _items(gs, ds, size, held=()):
+    """a matrix's content as items on its lines: each fraction (its bar, the nearest line over it and under it, the
+    fractions and bracket pairs inside it taken in: the narrowest first, so "1/√(1 − v²/c²)" is one item, and
+    "[2·99×10⁸]²/[3·0×10⁸]²") one item on the line its bar is the axis of; each root (its sign and bar, its radicand)
+    one on its radicand's line; each other glyph one, by its baseline, full-size by the largest of them all (a raised
+    minus is a small one) -> [{"gs", "ds", "y", "x0", "x1", "full"}]; held: the bracket pairs' items"""
+    found, taken = list(held), set()
+    centre_y = lambda it: (min(g["bb"][1] for g in it["gs"]) + max(g["bb"][3] for g in it["gs"])) / 2
+    for bar in sorted(_bars(ds), key=lambda d: d["r"][2] - d["r"][0]):
+        y = (bar["r"][1] + bar["r"][3]) / 2
+        x0, x1 = bar["r"][0], bar["r"][2]
+        near = lambda cx, cy: x0 - 0.5 <= cx <= x1 + 0.5 and y - NUM_REACH * size < cy < y + DEN_REACH * size
+        part = [g for g in gs if id(g) not in taken and near(centre_x(g), _cy(g))]
+        inner = [it for it in found if near((it["x0"] + it["x1"]) / 2, centre_y(it))]
+        surd = surd_before([g for g in gs if id(g) not in taken], x0, y)
+        if bar.get("sign") or surd:                       # a root: its radicand the first line under its bar
+            under = [g for g in part if _cy(g) > y and g not in surd]
+            under = [g for g in under if g["bb"][1] <= min(h["bb"][1] for h in under) + LINE * size] if under else []
+            below = [it for it in inner if centre_y(it) > y]
+            got = under + list(surd) + [g for it in below for g in it["gs"]]
+            if not got:
+                continue
+            taken |= {id(g) for g in got}
+            found = [it for it in found if not any(it is i for i in below)]
+            found.append({"gs": got, "ds": [bar] + [d for it in below for d in it["ds"]], "full": True,   # (on its
+                          "y": max(g["y"] for g in under) if under else max((it["y"] for it in below), default=y + 0.8 * size),   # radicand's line: a fraction's, √(GM/R³))
+                          "x0": min([x0] + [g["bb"][0] for g in got]), "x1": max([x1] + [g["bb"][2] for g in got])})
+            continue
+        over = [g for g in part if _cy(g) < y]            # (the nearest line on each side: a matrix's fractions
+        under = [g for g in part if _cy(g) > y]           # stand over one another, row on row)
+        over = [g for g in over if g["bb"][3] >= max(h["bb"][3] for h in over) - LINE * size]
+        under = [g for g in under if g["bb"][1] <= min(h["bb"][1] for h in under) + LINE * size]
+        inner = [it for it in inner if (centre_y(it) < y and (not over or it["gs"][0]["bb"][3] >= min(g["bb"][1] for g in over) - LINE * size))
+                 or (centre_y(it) > y and (not under or min(g["bb"][1] for g in it["gs"]) <= max(g["bb"][3] for g in under) + LINE * size))]
+        if (over or any(centre_y(it) < y for it in inner)) and (under or any(centre_y(it) > y for it in inner)):
+            got = over + under + [g for it in inner for g in it["gs"]]
+            taken |= {id(g) for g in over + under}
+            found = [it for it in found if not any(it is i for i in inner)]
+            found.append({"gs": got, "ds": [bar] + [d for it in inner for d in it["ds"]], "y": y + 0.3 * size, "full": True,
+                          "x0": min([x0] + [g["bb"][0] for g in got]), "x1": max([x1] + [g["bb"][2] for g in got])})
+    rest = [g for g in gs if id(g) not in taken]
+    top = max([g["sz"] for g in gs] + [g["sz"] for it in found for g in it["gs"]], default=size)
+    return found + [{"gs": [g], "ds": [], "y": g["y"], "full": g["sz"] >= 0.8 * top, "x0": g["bb"][0], "x1": g["bb"][2]}
+                    for g in rest]
+
+
+LINE = 0.6             # em: a fraction's or a root's part in a matrix is the line within this of its bar's side
+NUM_REACH, DEN_REACH = 1.1, 1.5     # em: a fraction's parts within a matrix (maths.NUM, maths.DEN)
+
+
+def _matrices(gs, ds, path, expect, size):
+    """matrices and column vectors: a tall bracket facing its pair round items on two lines or more (MathType's
+    rows: a fraction is one item on its bar's line, so "(1/x − 3x)" is one line) -> one token each,
+    \\begin{pmatrix} … \\end{pmatrix} ([ ]: bmatrix), its rows by their baselines, its columns where a gap runs down
+    every row, each cell read as a formula (_block); the glyphs and rules it holds taken out -> (gs, ds)"""
+    sides, pairs, open_ = _sides(gs), [], []
+    for s in sides:                                        # paired as they nest, each with the nearest open bracket
+        if s["k"] in ENVIRONMENT:                          # of its kind and height
+            open_.append(s)
+            continue
+        k = next((k for k in range(len(open_) - 1, -1, -1) if CLOSES[open_[k]["k"]] == s["k"]
+                  and abs(s["top"] - open_[k]["top"]) < 0.3 * size and abs(s["bot"] - open_[k]["bot"]) < 0.3 * size), None)
+        if k is not None:                                  # (only it: one opened later may be on another row,
+            pairs.append((open_.pop(k), s))                # 2018 scheme Q11's cells)
+    paired = {id(s) for pair in pairs for s in pair}
+    within = lambda a, b: b[0]["x1"] <= a[0]["x0"] and a[1]["x1"] <= b[1]["x0"] \
+        and b[0]["top"] < (a[0]["top"] + a[0]["bot"]) / 2 < b[0]["bot"]     # (inside it, not under it: a
+                                                                           # denominator's, 2019 scheme Q17)
+    for left, right in pairs:
+        if any(left["x1"] <= s["x0"] and s["x1"] <= right["x0"] and id(s) not in paired for s in sides):
+            continue                                       # (a lone tall bracket inside)
+        inner = [g for g in gs if id(g) not in left["ids"] | right["ids"] and "tok" not in g
+                 and left["x1"] - 0.5 <= centre_x(g) <= right["x0"] + 0.5 and left["top"] <= _cy(g) <= left["bot"]]
+        inner_d = [d for d in ds if _within(d, left["x1"], right["x0"], left["top"], left["bot"])]
+        if not inner:
+            continue
+        sz = max([g["sz"] for g in inner if g["c"].isalnum()] or [size])   # (its own type's size, its letters' largest:
+                                                           # a scheme's formula may be read at a smaller one, AH Physics
+                                                           # 2026 scheme Q4's; subscripts are smaller, Higher 2024's "L_lamp")
+        items, held, held_d = [], set(), set()             # a bracket pair inside is one item on its line, as a
+        inside = [p for p in pairs if within(p, (left, right))]   # fraction is ("r(cos(−π/3) + i sin(−π/3))" one
+        for l, r in inside:                                # line; 2018 scheme Q11's "cos⁻¹(½)" a cell)
+            if any(within((l, r), q) for q in inside):
+                continue
+            part = [g for g in inner if id(g) in l["ids"] | r["ids"] or (l["x1"] - 0.5 <= centre_x(g) <= r["x0"] + 0.5
+                                                                       and l["top"] - 1 <= _cy(g) <= l["bot"] + 1)]
+            part_d = [d for d in inner_d if _within(d, l["x1"], r["x0"], l["top"] + 1, l["bot"] - 1)]   # (a bar at its foot is not its own)
+            held |= {id(g) for g in part}; held_d |= {id(d) for d in part_d}
+            items.append({"gs": part, "ds": part_d, "y": (l["top"] + l["bot"]) / 2 + 0.3 * sz, "full": True,
+                          "x0": l["x0"], "x1": r["x1"]})
+        items = _items([g for g in inner if id(g) not in held], [d for d in inner_d if id(d) not in held_d], sz, items)
+        rows = []                                          # the rows' baselines, from their full-size items
+        for y in sorted(it["y"] for it in items if it["full"]):
+            if rows and y - rows[-1][-1] <= MATRIX_ROW * sz:
+                rows[-1].append(y)
+            else:
+                rows.append([y])
+        if len(rows) < 2:
+            continue
+        base = [statistics.median(r) for r in rows]
+        cut = [(a + b) / 2 for a, b in zip(base, base[1:])]
+        def row_of(it):
+            y = it["y"] if it["full"] else (it["gs"][0]["bb"][1] + it["gs"][0]["bb"][3]) / 2
+            return sum(y > c for c in cut)
+        spans = []                                         # the columns: x spans a gap runs down every row between
+        for x0, x1 in sorted((it["x0"], it["x1"]) for it in items):
+            if spans and x0 - spans[-1][1] < COLUMN_GAP * sz:
+                spans[-1][1] = max(spans[-1][1], x1)
+            else:
+                spans.append([x0, x1])
+        bars, kept = {id(d) for d in _bars(ds)}, {id(d) for it in items for d in it["ds"]}
+        if any((d["k"] == "rule" or id(d) in bars) and id(d) not in kept and left["x1"] < (d["r"][0] + d["r"][2]) / 2 < right["x0"]
+               and base[0] < (d["r"][1] + d["r"][3]) / 2 < base[-1] for d in ds):
+            continue                                       # (a rule or bar between its lines no item holds: a fraction
+                                                           # the reading left out, "1/√(1 − v²/c²)": AH Physics old
+                                                           # 2011 scheme Q1; Higher 2017 scheme Q1's "fₛ(v/(v − vₛ))")
+        cells = [[{"gs": [], "ds": []} for _ in spans] for _ in base]
+        for it in items:
+            col = next(k for k, (a, b) in enumerate(spans) if a <= it["x0"] <= b)
+            cell = cells[row_of(it)][col]
+            cell["gs"] += it["gs"]; cell["ds"] += it["ds"]
+        expect.append((left["k"], path, left["x0"], None))
+        body = r" \\ ".join(" & ".join(_block(c["gs"], c["ds"], f"{path}/row{i}/col{j}".strip("/"), expect, size)
+                                       if c["gs"] else "" for j, c in enumerate(row)) for i, row in enumerate(cells))
+        expect.append((right["k"], path, right["x0"], None))
+        env = ENVIRONMENT[left["k"]]
+        used = {id(g) for g in inner} | left["ids"] | right["ids"]
+        used_d = {id(d) for d in inner_d}
+        tok = {"tok": rf"\begin{{{env}}}{body}\end{{{env}}}", "c": "", "sz": size, "x0": left["x0"], "x1": right["x1"],
+               "y": (left["top"] + left["bot"]) / 2 + 0.3 * size, "bb": [left["x0"], left["top"], right["x1"], left["bot"]]}
+        rest = [g for g in gs if id(g) not in used] + [tok]
+        return _matrices(rest, [d for d in ds if id(d) not in used_d], path, expect, size)
+    return gs, ds
+
+
 def _block(gs, ds, path, expect, size):
-    """a formula's part (glyphs, and its rules as drawings) -> its LaTeX: the widest bar first made a token (a root
-    with its vinculum, an overline, a fraction), then the rest with that token, until no bar is left (_line)"""
+    """a formula's part (glyphs, and its rules as drawings) -> its LaTeX: its matrices first, then the widest bar made a
+    token (a root with its vinculum, an overline, a fraction), then the rest with that token, until no bar is left
+    (_line)"""
+    gs, ds = _matrices(gs, ds, path, expect, size)
     for bar in sorted(_bars(ds), key=lambda d: d["r"][0] - d["r"][2]):        # widest first
         y = (bar["r"][1] + bar["r"][3]) / 2
         inside = [g for g in gs if bar["r"][0] - 0.5 <= centre_x(g) <= bar["r"][2] + 0.5]
         rest_d = [d for d in ds if d is not bar]
+        start = len(expect)
         made = _root(bar, y, gs, ds, inside, rest_d, path, expect, size)
         if made is None:
             num, den = [g for g in inside if _cy(g) < y], [g for g in inside if _cy(g) > y]
@@ -187,6 +373,7 @@ def _block(gs, ds, path, expect, size):
         if made is None:
             continue
         tok, used, used_d = made
+        tok["span"] = (start, len(expect))                  # (its glyphs' places: under "sup" if it is raised)
         parts = [g for g in gs if id(g) in used]
         boxes = [g["bb"] for g in parts] + [bar["r"]]
         tok.update({"c": "", "sz": size, "y": y + 0.3 * size,           # (its baseline: 0.3 em under the bar)
@@ -246,7 +433,7 @@ def _fraction(bar, y, num, den, rest_d, path, expect, size):
     big = min(max(g["sz"] for g in num), max(g["sz"] for g in den)) >= FULL * size
     tn = _block(num, num_d, (path + "/num").strip("/"), expect, size)
     td = _block(den, den_d, (path + "/den").strip("/"), expect, size)
-    return {"tok": (r"\dfrac{" if big else r"\frac{") + tn + "}{" + td + "}", "x0": x0, "x1": x1}, \
+    return {"tok": (r"\dfrac{" if big else r"\frac{") + tn + "}{" + td + "}", "x0": x0, "x1": x1, "small": not big}, \
         {id(g) for g in num + den}, {id(d) for d in num_d + den_d}
 
 
@@ -330,7 +517,19 @@ def _line(items, path, expect, size):
     items = _tall(_big_ops(items, path, expect))
     glyphs = [g for g in items if "tok" not in g and "tall" not in g]
     toks = [t for t in items if "tok" in t or "tall" in t]
-    atoms = _atoms(sorted(glyphs + toks, key=lambda t: t["bb"][0] if "bb" in t else t["x0"]), _levels(glyphs))
+    levels = _levels(glyphs)
+    main = [g["y"] for g in glyphs if g["sz"] >= FULL * max(h["sz"] for h in glyphs)] if glyphs else []
+    for t in toks if main else []:                       # a small fraction set raised after its base is its exponent
+        if t.get("small"):                               # ("e^{½x}", "(t + 1)^{−½}", "8^{⅓}": its bar 0.45 em over the
+            bar = t["y"] - 0.3 * t["sz"]                 # baseline or more; on the axis, 0.25 em, it is a fraction)
+            base = statistics.median(main)
+            lv = 1 if bar < base - RAISED * t["sz"] else 0
+            if lv:
+                levels[id(t)] = lv
+                a, b = t["span"]
+                expect[a:b] = [(c, "/".join(q for q in (path, "sup", p[len(path):].strip("/")) if q), x, y)
+                               for c, p, x, y in expect[a:b]]
+    atoms = _atoms(sorted(glyphs + toks, key=lambda t: t["bb"][0] if "bb" in t else t["x0"]), levels)
     out = _emit(atoms, toks, path, expect, size)
     out = [t for k, t in enumerate(out) if not (t == r"\ " and any(                    # MathJax spaces a function name
         0 <= m < len(out) and out[m][1:] in FUNCTIONS for m in (k - 1, k + 1)))]      # itself
@@ -491,6 +690,11 @@ def _chars(gs, path, expect):
             out.append(word if kind == "it" and len(word) == 1 else (r"\mathit{" if kind == "it" else r"\mathrm{") + word + "}")
         run, kind = [], None
     for g in sorted(gs, key=lambda g: g["bb"][0]):
+        if "tok" in g:                                    # (a fraction raised as an exponent)
+            flush()
+            out.append("{" + g["tok"] + "}")
+            prev = g
+            continue
         expect.append((canon(g["c"]), path, g["bb"][0], g["y"]))
         _expect_accent(g, path, expect)
         if prev is not None and g["bb"][0] - prev["bb"][2] > 0.25 * g["sz"]:       # (a quarter em: a space)

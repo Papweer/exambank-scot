@@ -17,7 +17,8 @@ cubic curves in one font and quadratic in another never match exactly).
       source.
 Glyphs nothing names (a font no one has installed) are named by hand in shared/glyph_names.json (every course's), by outline
 key (the table lists the key with each unresolved glyph), or, where the glyph's outline cannot be read (its subset not
-found: every such glyph has the same empty key), by its place ("positions": "<course>/<source>:<page>:<x>:<y>").
+found: every such glyph has the same empty key) or is read from the wrong subset (subsets the SVG export names alike,
+"Symbol"), by its place ("positions": "<course>/<source>:<page>:<x>:<y>"). A name given by hand wins over any vote.
 """
 import glob, gzip, hashlib, json, logging, os, pickle, unicodedata
 from collections import Counter, defaultdict
@@ -32,10 +33,14 @@ import fonts
 from common import COURSE, COURSE_DIR, PAPERS_DIR, SHARED_DIR
 from converter.symbols import symbol_char, dingbat_char, font_char, is_unnamed, blank_code, MTEXTRA
 
-VERSION = 10           # (10: glyphs coded as zero-width or format characters with ink are unnamed)
+VERSION = 14           # (10: glyphs coded as zero-width or format characters with ink are unnamed; 11: a
+                       # name given by hand, by place or outline, over any vote; 12: and over the text layer's; 13: a
+                       # space in a font whose name subsets share unnamed only with ink on the page; 14: a named
+                       # glyph traced in the subset whose glyph is named for it)
 CACHE = os.path.join(COURSE_DIR, "cache", "convert", "names.json")
 BY_HAND = os.path.join(SHARED_DIR, "glyph_names.json")   # (every course's: an outline key is a font's glyph)
 AGREE = 0.8          # share of a key's votes its winner needs
+INK_DPI = 150        # the page rendered to tell a space from a glyph the PDF calls a space
 REFERENCE_FONTS = ["symbol.ttf", "wingding.ttf", "wingdng2.ttf", "wingdng3.ttf", "times.ttf", "timesbd.ttf", "timesi.ttf",
                    "timesbi.ttf", "arial.ttf", "arialbd.ttf", "ariali.ttf", "arialbi.ttf", "trebuc.ttf", "trebucbd.ttf",
                    "trebucit.ttf", "trebucbi.ttf", "calibri.ttf", "calibrib.ttf", "calibrii.ttf", "cambriai.ttf", "cambriab.ttf",
@@ -48,7 +53,7 @@ def course_sources():
     out = {}
     for path in sorted(glob.glob(os.path.join(PAPERS_DIR, "*", "*.pdf"))):
         group, fn = os.path.basename(os.path.dirname(path)), os.path.basename(path)[:-4]
-        if "_" in fn:
+        if fn.endswith(("_paper", "_ms")):                 # (not an answer booklet: the converter reads none)
             out[f"{group}_{fn}"] = path
     return out
 
@@ -271,6 +276,23 @@ def reference_keys():
     return out
 
 
+def _glyph_char(doc, xref, names_of, orders, gid):
+    """the character a subset's glyph gid is named for (its glyph name, Adobe Glyph List), or None"""
+    if xref not in orders:
+        try:
+            buf, ext = doc.extract_font(xref)[3], names_of[xref][1]
+            if ext == "ttf":
+                orders[xref] = TTFont(BytesIO(buf)).getGlyphOrder()
+            elif ext == "cff":
+                tbl = newTable("CFF "); tbl.decompile(buf, None); orders[xref] = list(tbl.cff[0].charset)
+            else:
+                orders[xref] = None
+        except Exception:
+            orders[xref] = None
+    order = orders[xref]
+    return toUnicode(order[gid]) if order and gid < len(order) else None
+
+
 def _glyph_namer(doc, xref, ext):
     """gid -> the character its glyph name stands for (Adobe Glyph List), or None"""
     try:
@@ -328,9 +350,9 @@ def traced_glyphs(path):
     """every visible traced glyph of a PDF as (page, x, y, character as given, font name, outline key or None,
     the character its glyph name stands for or None)"""
     doc = pymupdf.open(path)
-    names_of, readers, keys, namers = {}, {}, {}, {}
+    names_of, readers, keys, namers, shared, orders = {}, {}, {}, {}, {}, {}
     for page in doc:
-        by_name = {}
+        by_name, pix = {}, None
         for xref, ext, _typ, basefont, *_ in page.get_fonts():
             if xref not in names_of:
                 ns = {basefont, basefont.split("+", 1)[-1]}
@@ -342,7 +364,21 @@ def traced_glyphs(path):
                 names_of[xref] = (ns, ext)
             for n in names_of[xref][0]:
                 by_name.setdefault(n, xref)
+                shared[n] = shared.get(n, set()) | {xref}
         pos = fonts.svg_families(page)
+
+        def inked(bb):                                  # (some ink in the middle of a glyph's box on the page)
+            nonlocal pix
+            if pix is None:
+                pix = page.get_pixmap(dpi=INK_DPI, colorspace=pymupdf.csGRAY)
+            k = INK_DPI / 72
+            x0, x1 = (bb[0] + 0.4 * (bb[2] - bb[0])) * k, (bb[2] - 0.4 * (bb[2] - bb[0])) * k   # (its middle fifth:
+                                                                                                # a space's box
+                                                                                                # touches its
+                                                                                                # neighbours' ink)
+            y0, y1 = (bb[1] + 0.25 * (bb[3] - bb[1])) * k, (bb[3] - 0.25 * (bb[3] - bb[1])) * k
+            return any(pix.samples[y * pix.width + x] < 160 for y in range(max(0, int(y0)), min(pix.height, int(y1) + 1))
+                       for x in range(max(0, int(x0)), min(pix.width, int(x1) + 1)))
         for span in page.get_texttrace():
             if span.get("type") == 3 or span.get("opacity", 1) == 0:
                 continue
@@ -351,6 +387,12 @@ def traced_glyphs(path):
                     continue
                 fam = fonts.pos_find(pos, ox, oy, chr(u))
                 xref = by_name.get(fam) if fam else None
+                if xref is not None and not blank_code(u) and len(shared.get(fam, ())) > 1:
+                    xref = next((x for x in sorted(shared[fam]) if _glyph_char(doc, x, names_of, orders, gid) == chr(u)),
+                                xref)               # (subsets the SVG export names alike: the one whose glyph gid
+                                                    # is named for the character the text layer gives, never another
+                                                    # subset's outline voting for it: AH Mathematics 2017's Symbol "+",
+                                                    # gid 2, a ")" in its sibling)
                 k = gname = None
                 if xref is not None and gid > 0:
                     if xref not in namers:
@@ -368,7 +410,10 @@ def traced_glyphs(path):
                 if blank_code(u):                       # a space with ink is a glyph the PDF calls a space (Word's
                     if k is None or not k[2]:           # Cambria Math maps every digit of a formula to U+0020: old
                         continue                        # 2014 scheme Q31 (c); 2018 AH's points coded U+200B):
-                    u = 0xFFFD                          # unnamed, for the table to name
+                    if len(shared.get(fam, ())) > 1 and not inked(_bbox):   # unnamed, for the table to name; but
+                        continue                        # where several subsets share its name, its outline may be
+                    u = 0xFFFD                          # another's: only with ink on the page (old AH Mathematics
+                                                        # 2014's ImprintMT spaces, a "d" in a sibling subset)
                 yield page.number, round(ox, 2), round(oy, 2), chr(u), span["font"], k, gname
 
 
@@ -416,10 +461,16 @@ def build(force=False):
         if cached.get("stamp") == stamp:
             return cached
     votes, pending, live = defaultdict(Counter), defaultdict(list), set()
+    hand = json.load(open(BY_HAND)) if os.path.exists(BY_HAND) else {}
+    by_hand = {k: v["c"] for k, v in hand.get("keys", {}).items()}
     for src, path in list(course.items()) + list(voters.items()):
         for pno, x, y, ch, font, k, gname in _traced(path, live):
             c = _named(ch, font)
-            if c is not None:
+            if c is not None and k is not None and k[2] and k[1] in by_hand and by_hand[k[1]] != c:   # (an outline
+                                                                    # with ink: an unreadable one's key is everyone's)
+                if src in course:                         # (an outline named by hand is so named whatever the text
+                    pending[src].append((pno, x, y, font, k, gname))   # layer says, and never votes: MT Extra's ℝ
+            elif c is not None:                                         # coded as Symbol's ϒ, AH Mathematics 2022-25)
                 if k is not None:
                     votes[k[0]][c] += 1
             elif src in course:
@@ -428,15 +479,17 @@ def build(force=False):
         if name not in live:
             os.remove(name)
     named, unresolved = {}, {}
-    hand = json.load(open(BY_HAND)) if os.path.exists(BY_HAND) else {}
-    by_hand = {k: v["c"] for k, v in hand.get("keys", {}).items()}
     by_place = {k: v["c"] for k, v in hand.get("positions", {}).items()}   # "<course>/<source>:<page>:<x>:<y>"
     ref = reference_keys() if any(pending.values()) else {}
     shapes = {}
     for src, items in sorted(pending.items()):
         for pno, x, y, font, k, gname in items:
             top = votes[k[0]].most_common(1) if k is not None else []
-            if top and top[0][1] >= AGREE * sum(votes[k[0]].values()):
+            if f"{COURSE}/{src}:{pno}:{x:.2f}:{y:.2f}" in by_place:     # (named by hand by its place or its outline,
+                named.setdefault(src, {})[f"{pno}:{x:.2f}:{y:.2f}"] = by_place[f"{COURSE}/{src}:{pno}:{x:.2f}:{y:.2f}"]
+            elif k is not None and k[1] in by_hand:                     # over any vote: an outline read from another
+                named.setdefault(src, {})[f"{pno}:{x:.2f}:{y:.2f}"] = by_hand[k[1]]   # subset, or other papers' text
+            elif top and top[0][1] >= AGREE * sum(votes[k[0]].values()):   # layers calling MT Extra's ℝ "ϒ")
                 named.setdefault(src, {})[f"{pno}:{x:.2f}:{y:.2f}"] = top[0][0]
             elif gname:
                 named.setdefault(src, {})[f"{pno}:{x:.2f}:{y:.2f}"] = gname
@@ -445,10 +498,6 @@ def build(force=False):
             elif k is not None and (shape := shapes[(font, k[1])] if (font, k[1]) in shapes
                                     else shapes.setdefault((font, k[1]), _shape_match(font, k[2], k[3]))):
                 named.setdefault(src, {})[f"{pno}:{x:.2f}:{y:.2f}"] = shape
-            elif k is not None and k[1] in by_hand:
-                named.setdefault(src, {})[f"{pno}:{x:.2f}:{y:.2f}"] = by_hand[k[1]]
-            elif f"{COURSE}/{src}:{pno}:{x:.2f}:{y:.2f}" in by_place:   # (a glyph whose outline cannot be read: its
-                named.setdefault(src, {})[f"{pno}:{x:.2f}:{y:.2f}"] = by_place[f"{COURSE}/{src}:{pno}:{x:.2f}:{y:.2f}"]
             else:
                 unresolved.setdefault(src, []).append([pno, x, y, font, k[1] if k is not None else None])
     table = {"version": VERSION, "stamp": stamp, "named": named, "unresolved": unresolved,

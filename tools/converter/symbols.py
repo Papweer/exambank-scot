@@ -23,9 +23,12 @@ for _c in range(0x20, 0x7F):          # ASCII punctuation and digits keep their 
 # the fonts also use for them (F8EB-F8FE): a stack of pieces is one bracket (maths.stacks, tex)
 _PIECES = "⎛⎜⎝⎡⎢⎣⎧⎨⎩⎪"
 _SYMBOL.update({0xE6 + i: c for i, c in enumerate(_PIECES)})
-_SYMBOL.update({0xF6 + i: c for i, c in enumerate("⎞⎟⎠⎤⎥⎦⎫⎬⎭")})       # F3-F5 are the integral's pieces
+_SYMBOL.update({0xF6 + i: c for i, c in enumerate("⎞⎟⎠⎤⎥⎦⎫⎬⎭")})
+_SYMBOL.update({0xF3: "⌠", 0xF4: "⎮", 0xF5: "⌡"})        # a tall integral's pieces (top, extension, bottom)
 _PUA_PIECES = {0xF8EB + i: c for i, c in enumerate(_PIECES)}
 _PUA_PIECES.update({0xF8F6 + i: c for i, c in enumerate("⎞⎟⎠⎤⎥⎦⎫⎬⎭")})
+_PUA_PIECES.update({0xF8F5: "⎮", 0xF8E7: "⎯", 0xF8E6: "⏐"})   # Adobe's private-use integral extension and arrow
+                                                              # extensions (old AH Mathematics 2015 P1 Q16, 2012's scheme)
 
 
 # Wingdings (private-use F0xx codes): the bullets, ticks, crosses and boxes the schemes use

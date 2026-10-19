@@ -95,8 +95,8 @@ def _glyphs(page, named):
             if (u != 32 or inked) and not shown(ox, oy):
                 continue
             ch = chr(u)
-            c = inked or font_char(ch, font)
-            if c is None or is_unnamed(c):
+            c = inked or named.get((page.number, r2(ox), r2(oy))) or font_char(ch, font)    # (named by names.py: a
+            if c is None or is_unnamed(c):                                                   # glyph it renames too)
                 c = named.get((page.number, r2(ox), r2(oy)), "�")
             if maths_font and c.isascii() and c.isalpha():
                 c = _math_italic(c)                       # (Word's equations: their letters are variables, italic)

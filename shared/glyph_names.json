@@ -1,5 +1,5 @@
 {
- "about": "Glyphs nothing else can name (a font no one has installed), named by hand, for every course: an outline key is a font's glyph wherever it is used. Keys are listed with each unresolved glyph by names.py (tools/convert.py --stage names). Gen_Imprint-MT is Monotype Imprint, used by the 2007 and 2008 papers' diagrams; Cambria and Cambria Math, the equations of some 2011-2014 schemes (Word's). \"positions\" names by place (\"<course>/<source>:<page>:<x>:<y>\") glyphs whose outline cannot be read (Trebuchet 2010 subsets the 2018 and 2020 papers attribute wrongly: every such glyph has the same empty outline key, so no key can name one).",
+ "about": "Glyphs nothing else can name (a font no one has installed), named by hand, for every course: an outline key is a font's glyph wherever it is used. Keys are listed with each unresolved glyph by names.py (tools/convert.py --stage names). Gen_Imprint-MT is Monotype Imprint, used by the 2007 and 2008 papers' diagrams; Cambria and Cambria Math, the equations of some 2011-2014 schemes (Word's; old AH Mathematics 2013's codes its maths letters as spaces). \"positions\" names by place (\"<course>/<source>:<page>:<x>:<y>\") glyphs whose outline cannot be read (Trebuchet 2010 subsets the 2018 and 2020 papers attribute wrongly: every such glyph has the same empty outline key, so no key can name one).",
  "keys": {
   "41a5b4525c199361": {"c": "5", "font": "Gen_Imprint-MT", "seen": "old_higher_2007_paper p10, sloped label 50m"},
   "6294057c5f021118": {"c": "0", "font": "Gen_Imprint-MT", "seen": "old_higher_2007_paper p10, sloped label 50m"},
@@ -60,9 +60,26 @@
   "c48a53891d7d8404": {"c": "𝑎", "font": "Cambria", "seen": "old_ah_2011_ms p19, \"total\" (a subscript)"},
   "0f8c13e3d98585c2": {"c": "𝑙", "font": "Cambria", "seen": "old_ah_2011_ms p19, \"total\" (a subscript)"},
   "3e52a32e7959aa13": {"c": "𝑥", "font": "Cambria", "seen": "old_ah_2011_ms p20, \"dΔx\""},
-  "74d23d3d39a86d6d": {"c": "5", "font": "Cambria Math", "seen": "old_ah_2012_ms p14, \"10⁵\""}
+  "74d23d3d39a86d6d": {"c": "5", "font": "Cambria Math", "seen": "old_ah_2012_ms p14, \"10⁵\""},
+  "0dacc124da207660": {"c": "𝑥", "font": "Cambria Math", "seen": "old_ah_2013_ms p2, \"−2/x²\""},
+  "d11d1132b1013b5d": {"c": "𝑑", "font": "Cambria Math", "seen": "old_ah_2013_ms p6, \"⅓ du\""},
+  "af077272efd29414": {"c": "𝑢", "font": "Cambria Math", "seen": "old_ah_2013_ms p6, \"⅓ du\""},
+  "2e632c28dbef602f": {"c": "+", "font": "Cambria Math", "seen": "old_ah_2013_ms p6, \"1 + u\""},
+  "f82e35eeb74c1ed3": {"c": "𝑘", "font": "Cambria Math", "seen": "old_ah_2013_ms p9, \"C₁ᵏ\" (script)"},
+  "9b9bc4ffcfd2d369": {"c": "𝑦", "font": "Cambria Math", "seen": "old_ah_2013_ms p12, \"dy/dx\""},
+  "d504aa33b7ed17df": {"c": "′", "font": "Cambria Math", "seen": "old_ah_2013_ms p22, \"f′(x)\""},
+  "0cf626d17b601432": {"c": "5", "font": "Cambria Math", "seen": "old_ah_2013_ms p22, \"x⁵\" (script)"},
+  "5981d7515dbe7987": {"c": "ℝ", "font": "MTExtra", "seen": "modern_2017_paper p4, \"z ∈ ℝ\" (other papers' text layers call it ϒ)"}
  },
  "positions": {
+  "ah-mathematics/modern_2018_paper:0:235.55:127.43": {"c": "ﬁ", "seen": "the cover's \"National Qualifications\""},
+  "ah-mathematics/modern_2021_paper:0:235.55:127.43": {"c": "ﬁ", "seen": "the cover's \"National Qualifications\""},
+  "ah-mathematics/modern_2021_paper:5:235.55:127.43": {"c": "ﬁ", "seen": "the cover's \"National Qualifications\""},
+  "ah-mathematics/modern_2022_paper:5:235.55:127.43": {"c": "ﬁ", "seen": "the cover's \"National Qualifications\""},
+  "ah-mathematics/modern_2025_paper:0:235.55:127.43": {"c": "ﬁ", "seen": "the cover's \"National Qualifications\""},
+  "ah-mathematics/modern_2025_paper:5:235.55:127.43": {"c": "ﬁ", "seen": "the cover's \"National Qualifications\""},
+  "ah-mathematics/modern_2026_paper:0:235.55:127.43": {"c": "ﬁ", "seen": "the cover's \"National Qualifications\""},
+  "ah-mathematics/modern_2026_paper:5:235.55:127.43": {"c": "ﬁ", "seen": "the cover's \"National Qualifications\""},
   "ah-physics/modern_2018_paper:17:229.49:166.61": {"c": "·", "seen": "\"p = 1·6726 × 10⁻²⁷\""},
   "ah-physics/modern_2018_paper:19:253.65:479.52": {"c": "·", "seen": "\"x = −0·2 cos(3·8t)\""},
   "ah-physics/modern_2018_paper:22:259.56:419.47": {"c": "·", "seen": "\"1·31 × 10¹⁴\""},

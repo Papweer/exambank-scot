@@ -40,8 +40,32 @@ def rows(glyphs):
             cur.append((al, len(cur), gs[k]))
         if cur:
             out.append(cur)
-    out = [_on_letters([g for _, _, g in sorted(r)]) for r in out]
+    out = _primes([_on_letters([g for _, _, g in sorted(r)]) for r in out])
     out.sort(key=lambda r: (min(g["bb"][1] for g in r), min(g["bb"][0] for g in r)))
+    return out
+
+
+PRIMES = "′″‴"
+PRIME_RISE = 0.15     # em: MathType sets a prime this far above its letter's baseline at most (0.06 em)
+
+
+def _primes(rows):
+    """a row of primes alone, a little above another row's baseline and within its glyphs, joins it: MathType raises
+    its primes (AH Mathematics 2025 P1 Q2's "f′(x)", the ′ 0.7 pt up: a row of its own, lost from the formula)"""
+    lone = [r for r in rows if all(g["c"] in PRIMES for g in r) and r[0]["dir"] == [1.0, 0.0]]
+    if not lone:
+        return rows
+    flat = [r for r in rows if r not in lone and r[0]["dir"] == [1.0, 0.0]]
+    out = [r for r in rows if r not in lone]
+    for r in lone:
+        p = r[0]
+        home = next((t for t in flat if 0 < t[0]["y"] - p["y"] <= PRIME_RISE * p["sz"]
+                     and min(g["bb"][0] for g in t) < p["bb"][0] < max(g["bb"][2] for g in t) + 1.0), None)
+        if home is None:
+            out.append(r)
+        else:
+            home.extend(r)
+            home.sort(key=lambda g: g["bb"][0])
     return out
 
 

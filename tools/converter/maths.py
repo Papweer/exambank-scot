@@ -43,6 +43,7 @@ SURD_WIDE = 1.0        # em of its radicand: a radical sign drawn as line art is
 BAR_LENGTH = (2.0, 250.0)   # pt: a bar is at least this long (shorter: a dot, a tick) and no longer (a rule across
                             # the column)
 PLACEHOLDER = "￼"
+QUOTES = "“”‘"   # double quotation marks and an opening single one: the text's (a ’ may be a prime)
 _STYLE = json.load(open(MATHJAX_STYLE))
 SCRIPT = _STYLE["script"]   # MathJax's script share of a formula's size (fitted)
 NUMBER = _STYLE["number"]   # the papers' numbers are set at this share of the maths size (MathType: 11 pt in 12 pt);
@@ -115,7 +116,105 @@ def constructs(glyphs, drawings, size):
     """[{"glyphs": [glyph], "drawings": [index], "box": [x0, y0, x1, y1], "axis": y}] (glyphs and drawings unrowed):
     what stands on and under bars, roots drawn as one shape, tall brackets; overlapping ones merged"""
     horiz = [g for g in glyphs if g["dir"] == [1.0, 0.0] and not g["c"].isspace()]
-    return _merge(_on_bars(horiz, drawings, size) + _drawn_roots(horiz, drawings) + _tall_brackets(horiz), drawings)
+    return _merge(_on_bars(horiz, drawings, size) + _drawn_roots(horiz, drawings) + _tall_brackets(horiz)
+                  + _tall_integrals(horiz) + _outlined(drawings, size, horiz), drawings)
+
+
+def glyphlike(d, size):
+    """a character drawn as a filled outline: a filled shape no bigger than a character, with curves or a few corners
+    (a digit, a letter, a sign; never a rectangle or a stroke)"""
+    r, items = d["r"], d.get("items", [])
+    return d["k"] == "shape" and bool(d.get("fill")) and not d.get("stroke") and r[3] - r[1] <= 1.4 * size \
+        and r[2] - r[0] <= 1.4 * size and (r[3] - r[1]) * (r[2] - r[0]) > 0 and not all(it[0] == "re" for it in items) \
+        and len(items) >= 3
+
+
+OUTLINE_DETAIL = 10    # path segments a shape, on average: a font's outlines are detailed (14-53 in the 2018 and 2019
+                       # papers), a diagram's parts beside a label are not (4-7: a trolley's wheels, a satellite, a dot)
+
+
+def _outlined(drawings, size, horiz=()):
+    """formulas whose characters are all drawn as outlines inside a line of text (AH Mathematics 2018 and 2019: the
+    papers' MathType set as paths, no text: "Differentiate f(x) = x⁶ cot 5x."): three filled character shapes or more,
+    within a third of an em of one another across and half an em down, half an em tall or more, a curve among them,
+    with a word of the text on their line within an em and a half before or after them (a diagram's arrowheads and
+    dots stand apart from any line), all of one colour, detailed (OUTLINE_DETAIL), no text among them, and the rules
+    among them (fraction bars): one construct each, marked, for the model to read (tex.py reads no outline)"""
+    shapes = [(i, d) for i, d in drawings if glyphlike(d, size)]
+    text = [g for g in horiz if g["c"].isalnum() or g["c"] in ".,:;"]
+    if len(shapes) < 3 or not text:
+        return []
+    cell = max(size, 1.0)                                  # (a grid of an em: only near shapes are looked at)
+    grid = {}
+    for k, (_, d) in enumerate(shapes):
+        r = d["r"]
+        for gx in range(int(r[0] // cell), int(r[2] // cell) + 1):
+            for gy in range(int(r[1] // cell), int(r[3] // cell) + 1):
+                grid.setdefault((gx, gy), set()).add(k)
+
+    def near(r, dx, dy):
+        """the shapes not yet taken within dx across and dy down of the box r"""
+        out = set()
+        for gx in range(int((r[0] - dx) // cell), int((r[2] + dx) // cell) + 1):
+            for gy in range(int((r[1] - dy) // cell), int((r[3] + dy) // cell) + 1):
+                out |= grid.get((gx, gy), set())
+        return [k for k in out if r[0] - dx < shapes[k][1]["r"][2] and shapes[k][1]["r"][0] < r[2] + dx
+                and r[1] - dy < shapes[k][1]["r"][3] and shapes[k][1]["r"][1] < r[3] + dy]
+
+    def take(k):
+        r = shapes[k][1]["r"]
+        for gx in range(int(r[0] // cell), int(r[2] // cell) + 1):
+            for gy in range(int(r[1] // cell), int(r[3] // cell) + 1):
+                grid[(gx, gy)].discard(k)
+
+    out = []
+    for g in text:                                         # (grown from the shapes beside a word: a diagram's
+        seeds = near([g["bb"][0], g["y"] - 0.5 * size, g["bb"][2], g["y"]], 1.5 * size, 0)   # thousands of shapes
+        for seed in seeds:                                 # away from any text are never looked at; a cluster of
+            if seed not in grid.get((int(shapes[seed][1]["r"][0] // cell), int(shapes[seed][1]["r"][1] // cell)), ()):
+                continue                                   # more than a line's 60 is a picture's, given up)
+            ks, todo = [], [seed]
+            take(seed)
+            while todo and len(ks) <= 60:
+                k = todo.pop()
+                ks.append(k)
+                for n in near(shapes[k][1]["r"], 0.35 * size, 0.5 * size):
+                    take(n)
+                    todo.append(n)
+            if len(ks) > 60:
+                continue
+            ds = [shapes[k][1] for k in ks]
+            r = [min(d["r"][0] for d in ds), min(d["r"][1] for d in ds), max(d["r"][2] for d in ds), max(d["r"][3] for d in ds)]
+            if len(ks) < 3 or r[3] - r[1] < 0.5 * size or not any(it[0] == "c" for d in ds for it in d["items"]) \
+                    or len({d["fill"] for d in ds}) > 1 or sum(len(d["items"]) for d in ds) < OUTLINE_DETAIL * len(ds) \
+                    or any(r[0] < centre_x(h) < r[2] and r[1] < (h["bb"][1] + h["bb"][3]) / 2 < r[3] for h in horiz):
+                continue        # (a drawing's shading has several colours, its parts a few strokes each; a formula of
+                                # text with a drawn root sign or arrow, old AH Mathematics' schemes, holds text: an
+                                # outlined one holds none)
+            bars = [i for i, d in drawings if d["k"] == "h" and r[0] - 1 <= d["r"][0] and d["r"][2] <= r[2] + 1 and r[1] <= d["r"][1] <= r[3]]
+            out.append({"glyphs": [], "drawings": sorted([shapes[k][0] for k in ks] + bars), "axis": (r[1] + r[3]) / 2, "outline": True})
+    return out
+
+
+INTEGRAL_PIECES = "⌠⎮⌡"   # a tall integral's top, extension and foot (MathType sets them on their own baselines)
+
+
+def _tall_integrals(horiz):
+    """a tall integral drawn in pieces stacked at one x, ⌠ over ⎮ over ⌡ (AH Mathematics 2019, 2022 and 2025
+    schemes): one construct, so that its pieces stay in its formula (tex.py reads them as one ∫)"""
+    out = []
+    for g in sorted((g for g in horiz if g["c"] == "⌠"), key=lambda g: g["bb"][1]):
+        st, grown = [g], True
+        while grown:
+            grown = False
+            for h in horiz:
+                if h["c"] in INTEGRAL_PIECES[1:] and h not in st and abs(h["bb"][0] - g["bb"][0]) < 1.5 \
+                        and st[-1]["c"] != "⌡" and -0.6 * h["sz"] < h["bb"][1] - st[-1]["bb"][3] < 0.5 * h["sz"]:
+                    st.append(h); grown = True
+                    break
+        if len(st) > 1:
+            out.append({"glyphs": st, "drawings": [], "axis": (st[0]["bb"][1] + st[-1]["bb"][3]) / 2})
+    return out
 
 
 def _on_bars(horiz, drawings, size):
@@ -129,7 +228,11 @@ def _on_bars(horiz, drawings, size):
         x0, y, x1 = d["r"][0], (d["r"][1] + d["r"][3]) / 2, d["r"][2]
         inside = [g for g in near.baselines_in(y - 1.25 * reach, y + DEN * reach + 0.1)
                   if x0 - 0.5 <= centre_x(g) <= x1 + 0.5 and id(g) not in marks]
-        above = [g for g in inside if 0 < y - g["y"] <= NUM * max(g["sz"], size) and g["bb"][3] <= y + 1.0]
+        above = [g for g in inside if 0 < y - g["y"] <= NUM * max(g["sz"], size)    # (its box may reach a font's
+                 and (g["bb"][3] <= y + 1.0 or y - g["y"] > 0.1 * g["sz"]               # descent under the bar, old AH
+                      and g["bb"][3] <= y + 0.25 * g["sz"])]       # Mathematics 2015 Q1's "2/x", where its baseline is
+                                                                   # clear of it: a graph's line through a label's "1",
+                                                                   # Higher 2024 Q14's, is no bar)
         below = _first_line([g for g in inside if 0 < g["y"] - y <= DEN * max(g["sz"], size) and g["bb"][1] >= y - 1.0])
         before = surd_before(surds, x0, y)
         drawn = drawn_surd(drawings, d, shapes)
@@ -624,6 +727,7 @@ def _merge(cs, drawings):
                     keep["glyphs"] += [g for g in other["glyphs"] if id(g) not in ids]
                     keep["segs"] = _merged_segs(keep, other)
                     keep["drawings"] = sorted(set(keep["drawings"]) | set(other["drawings"]))
+                    keep["outline"] = keep.get("outline") or other.get("outline")
                     keep["box"] = _box(keep, drawings)
                     cs.remove(other)
                     merged = True
@@ -727,6 +831,8 @@ def _kind(g, body, seeds, has_char):
         return None                                       # 2020 Q7 (b)(i)'s set 6 pt after an exponent)
     if g["c"].isspace() or g["c"] in ".,;:":              # (an italic full stop after an italic variable is the sentence's)
         return "between"
+    if g["c"] in QUOTES:                                  # quotation marks are the text's, in whatever font (AH Mathematics
+        return None                                       # 2025 scheme Q14's “P(x) = −2/x”; a ’ may be a prime)
     if id(g) in seeds:                                    # a variable, a stacked script or its base (⁴₂α)
         return "seed"
     r = role(g, body)
@@ -805,6 +911,7 @@ def formulas(glyphs, drawings, body, widest, size, has_char=lambda c: True, wher
     glyphs = glyphs + drawn_brackets(glyphs, rest_d)
     cons = constructs(glyphs, rest_d, size)
     taken = {id(g) for c in cons for g in c["glyphs"]}
+    outlined = {k for c in cons if c.get("outline") for k in c["drawings"]}    # (characters drawn as outlines: _outlined)
     rest = [g for g in glyphs if id(g) not in taken]
     out, found = [], []
     shapes = [(i, d) for i, d in drawings if d["k"] == "shape"]
@@ -824,7 +931,7 @@ def formulas(glyphs, drawings, body, widest, size, has_char=lambda c: True, wher
                     for g in members:                        # said not to be one: back to its glyphs, constructs
                         out.extend(g["construct"]["glyphs"] if g.get("construct") else [g])          # taken apart
                 else:
-                    _mark_outline(f, shapes)
+                    _mark_outline(f, shapes, outlined)
                     found.append(f["maths"]); out.append(f)
             else:
                 out.extend(members)
@@ -870,7 +977,7 @@ def _span(ln, kinds, i, out, body, widest):
     """the formula a seed or maths glyph at ln[i] starts: grown right over formula glyphs and what lies between them,
     then back left over what is set against it; the glyphs it takes back are popped from `out`, and the text's
     brackets round a whole formula are left out of it -> (first, last, the closing bracket left out or None)"""
-    last = i                                             # grow over formula glyphs and what lies between them;
+    start = last = i                                     # grow over formula glyphs and what lies between them;
     k, spaced = i + 1, False                             # digits, operators and brackets set against it with
     while k < len(ln):                                   # no space glyph between are MathType's too
         g = ln[k]
@@ -883,7 +990,7 @@ def _span(ln, kinds, i, out, body, widest):
                                                          # space glyph of its own is inside: "+ ¹₀n")
         if g["c"].isspace():
             spaced = True
-        elif kinds[k] in ("seed", "maths") or (g["lv"] != 0 and k == last + 1):
+        elif kinds[k] in ("seed", "maths") or (g["lv"] != 0 and k == last + 1 and g["c"] not in QUOTES):
             last, spaced = k, False
         elif kinds[k] == "between":
             if not spaced:
@@ -922,6 +1029,10 @@ def _span(ln, kinds, i, out, body, widest):
                 opened.append(m)
             elif ln[m]["c"] == ")" and opened:
                 opened.pop()
+        if opened and opened[0] < start:                 # (taken going left: the formula starts after it, what
+            out.extend(ln[i:opened[0] + 1])              # lies before given back; never ending before its seed:
+            i = opened[0] + 1                            # 2017 AH Mathematics Q14's "+(9", read over and over)
+            opened = opened[1:]
         cut = opened[0] - 1 if opened else last
         while cut > i and ln[cut]["c"].isspace():
             cut -= 1
@@ -945,9 +1056,12 @@ def _not_formula(where, f):
     return not_formula(where[0], where[1], f["maths"])
 
 
-def _mark_outline(f, shapes):
-    """a character drawn as an outline inside the formula (not in the LaTeX): the formula is marked"""
+def _mark_outline(f, shapes, outlined=frozenset()):
+    """a character drawn as an outline inside the formula (not in the LaTeX): the formula is marked (its own drawings
+    taken as outlined characters, _outlined: the 2018 and 2019 papers' formulas; a drawn root sign or bracket is read)"""
     fb = f["maths"]["box"]
+    if outlined & set(f["maths"]["drawings"]):
+        f["maths"]["outline"] = True
     for k, d in shapes:
         b = d["r"]
         if k in f["maths"]["drawings"] or (b[2] - b[0]) * (b[3] - b[1]) <= 0 or all(it[0] == "re" for it in d["items"]):

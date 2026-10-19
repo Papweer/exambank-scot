@@ -25,12 +25,17 @@ FIXED = [re.compile(p) for p in (r"^spaceforworkingandanswer", r"\(continued\)",
                                  r"^\[turnover", r"^totalmarks?[—–-]", r"^attemptallquestions", r"^section\d+[—–-]",
                                  r"^section\d+$", r"^section[a-z]$", r"^answerquestions\d+[–-]\d+",
                                  r"^donotwriteonthispage", r"^\(anadditional", r"^additionalspaceforanswers",
-                                 r"^\[additional", r"^totalmarks\d+$")]
+                                 r"^\[additional", r"^totalmarks\d+$", r"^answerallthequestions",
+                                 r"lookingformoreresources\?visitscotpapers")]
+# (old AH Mathematics' heading over its first questions; scotpapers.com's stamp at the foot of every page of its files)
 # (a heading set apart from "— 25 marks": "SECTION 1"; a question's total under its last part: N5 2014's "Total marks 8")
 SECTION = re.compile(r"^section(\d+|[a-z])")         # a section's heading: the bold lines set under it are its instructions
 MARGIN_WORDS = {"do", "not", "write", "in", "this", "margin"}          # "DO NOT WRITE IN THIS MARGIN", upper case only
 HEADER_WORDS = {"question", "expected", "response", "max", "mark", "marks", "additional", "guidance", "sample", "answer", "answers",
-                "and", "allocation", "notes", "inner", "outer", "margin", "commentary"}   # marking tables' column titles
+                "and", "allocation", "notes", "inner", "outer", "margin", "commentary", "generic", "illustrative",
+                "scheme", "answer/s", "awarded"}   # marking tables' column titles (Mathematics: "Generic scheme",
+                                                   # "Illustrative scheme", "Expected Answer/s", "Marks awarded for":
+                                                   # "for" after "awarded" only, N5 2022 scheme Q9's "Mark for p/T")
 CONNECTIVES = {"and"}                 # header words that make no header alone
 LABELISH = re.compile(r"^(\d{1,2}\.?|\((?:[a-z]|[ivx]+|[A-D])\)|[a-z]|[ivx]+)$")
 TOTAL = re.compile(r"^\((\d{1,2})\)$")
@@ -96,7 +101,9 @@ def furniture(src):
             t, b = lines.text(row).strip(), lines.box(row)
             c, ws = _compact(t), lines.words(row)
             said = [lines.text(w).lower().strip(".:") for w in ws]
-            titles = not is_paper and all(x in HEADER_WORDS for x in said) and any(x not in CONNECTIVES for x in said)
+            said = [x for k, x in enumerate(said) if not (x == "for" and k and said[k - 1] == "awarded")]
+            titles = not is_paper and all(x in HEADER_WORDS for x in said) and any(x not in CONNECTIVES for x in said) \
+                and not lines.text(ws[-1]).rstrip().endswith(":")   # ("Notes:" heads a Mathematics scheme's notes)
             reason = None
             if all(BARCODE.search(g["f"]) for g in row if not g["c"].isspace()):
                 reason = "barcode"
@@ -221,7 +228,7 @@ def _header_bands(rows, shades=(), join=20.0, below=8.0, above=4.0, frame=1.0):
     the shading its titles are set on (a marking table's grey cells, ending within `join` of them) and the rules
     framing it"""
     bands = []
-    for b in sorted(lines.box(r) for r in rows):
+    for b in sorted((lines.box(r) for r in rows), key=lambda b: b[1]):     # (top down)
         if bands and b[1] - bands[-1][1] <= join:
             bands[-1][1] = max(bands[-1][1], b[3])
             bands[-1][2].append(b)

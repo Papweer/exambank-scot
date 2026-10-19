@@ -38,7 +38,7 @@ SOURCE_RE = re.compile(r"^(" + "|".join(sorted({s["folder"] for s in SERIES})) +
 # words that are page furniture rather than content (column headers of answer booklets and marking tables)
 HEADER_WORDS = {"MARKS", "MARKS.", "DO", "NOT", "WRITE", "IN", "THIS", "MARGIN", "QUESTION", "EXPECTED", "RESPONSE",
                 "MAX", "MARK", "ADDITIONAL", "GUIDANCE", "SAMPLE", "ANSWER", "ANSWERS", "AND", "ALLOCATION", "NOTES",
-                "INNER", "OUTER"}
+                "INNER", "OUTER", "GENERIC", "ILLUSTRATIVE", "SCHEME", "ANSWER/S", "AWARDED"}
 
 
 # ---------------------------------------------------------------- naming
@@ -194,6 +194,23 @@ def words_in(words, rect, pad=2):
     """words whose box lies inside rect (with a little tolerance)"""
     x0, y0, x1, y1 = rect
     return [w for w in words if x0 - pad <= w[0] and w[2] <= x1 + pad and y0 - pad <= w[1] and w[3] <= y1 + pad]
+
+
+MARGIN_WORDS = {"MARKS", "Marks", "DO", "NOT", "WRITE", "IN", "THIS", "MARGIN"}
+
+
+def line_top(words, x0, x1, y, reach=30.0):
+    """the top of the ink of the line a word at y starts (a question's number, a part's label): above y where that
+    line's formula rises over it (a fraction's numerator, an integral's limit, a tall bracket), its words found by
+    their boxes overlapping the line's by more than half a point, one from another (a line above only touches it),
+    never the page's MARKS header or margin note (a page's first line touches them: Higher 2012 Q29's "10⁵")"""
+    top = y
+    while True:
+        up = [w[1] for w in words if w[2] > x0 and w[0] < x1 and w[1] < top and w[3] > top + 0.5 and w[1] >= y - reach
+              and w[4] not in MARGIN_WORDS]
+        if not up:
+            return top
+        top = min(up)
 
 
 def page_text(pg):

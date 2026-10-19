@@ -285,6 +285,8 @@ def layout(spec, secs=None):
 PIECE_CHARS = {"⎛": "(", "⎜": "(", "⎝": "(", "⎞": ")", "⎟": ")", "⎠": ")", "⎡": "[", "⎢": "[", "⎣": "[", "⎤": "]",
                "⎥": "]", "⎦": "]", "⎧": "{", "⎨": "{", "⎩": "{", "⎫": "}", "⎬": "}", "⎭": "}", "⎪": "{", "∘": "°",
                "⎷": "√",                                       # (a tall radical's foot: MathJax builds it in pieces)
+               "⌠": "∫", "⎮": "", "⌡": "",                     # (a tall integral's pieces: one ∫)
+               "⃗": "→",                                       # (MathJax's \vec: a combining arrow over its letter)
                "⎯": "", "¯": "", "‾": "", "ˉ": "",            # an arrow's extender; an overline's bar (a rule)
                "⁡": "", "⁢": ""}
 
@@ -301,8 +303,10 @@ def by_place(items, size=None):
         c = canon(c) if c else c
         if not c or c.isspace():
             continue
-        if c in "'′°":                                        # MathJax raises these whatever the original did
-            c, place, y = ("'" if c != "°" else "°"), "", None
+        if c == "°" or all(ch in "'′" for ch in c):         # MathJax raises these whatever the original did, and
+            for k in range(len(c)):                             # sets a double prime as one ″ (canon: two primes)
+                norm.append(("'" if c != "°" else "°", "", x + k * 0.01, None))
+            continue
         norm.append((c, place, x, y))
     out = {}
     for c, place, x, y in sorted(norm, key=lambda t: (t[1], t[2])):
@@ -433,7 +437,10 @@ def structure(spec, q):
     leaves = {p["label"] for p in spec["parts"]} - {p["parent"] for p in spec["parts"] if p["parent"]}
     units = marked_parts(spec["id"])
     if q["type"] == "written":
+        column = any(c["role"] == "marks" for p in (q.get("ms") or {}).values() for c in p.get("row", {}).get("cols", []))
         for side in ("paper", "ms"):
+            if side == "ms" and not column:                # (a scheme with no Max mark column prints no part's mark:
+                continue                                   # old AH Mathematics 2007-2012, a "1" by each line of working)
             marked = {o.get("part") or name for name, o in slots_of[side] if o["k"] == "marks"}
             if not spec["parts"]:
                 if not any(o["k"] == "marks" for _, o in slots_of[side]) and (side == "paper" or spec["ms_pieces"]):

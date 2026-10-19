@@ -9,7 +9,7 @@ where the number is unreadable go in the course's question_overrides.json: {pape
 import os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import (INDEX_DIR, COURSE_DIR, list_papers, load_pdf, load_words, is_modern, is_mcq, two_parts, mcq_count,
-                    footer_y,
+                    footer_y, line_top,
                     page_text, words_in, reading_order, load_json, save_json)
 
 NUM = re.compile(r"^(\d{1,2})[.,]$")
@@ -169,15 +169,23 @@ def find_anchors(paper, pages):
     return anchors
 
 
+def start_y(pg, a, x0, x1):
+    """a question's top: 6 pt above its number, or above its first line's formula where that rises higher (a
+    fraction's numerator: AH Mathematics 2025 P1 Q2's "(2x³ + x)/…")"""
+    return min(a["y"] - 6, line_top(pg["words"], x0, x1, a["y"]) - 2)
+
+
 def segments_for(paper, pages, a, nxt, default_top):
     """the regions from anchor a up to the next anchor (or the end of the question)"""
-    segs, p, col, y0 = [], a["page"], a["col"], a["y"] - 6
+    segs, p, col, y0 = [], a["page"], a["col"], None
     while True:
         pg = pages[p]
         two = a["two"] if p == a["page"] else (two_column(paper, pg, candidates(pg)) or bool(nxt and nxt["page"] == p and nxt["two"]))
         x0, x1 = column_range(paper, pages, p, col, two, is_mcq(paper, a["part"], a["q"]))
+        if y0 is None:
+            y0 = start_y(pg, a, x0, x1)
         if nxt and nxt["page"] == p and (not two or nxt["col"] == col):
-            y1 = nxt["y"] - 6
+            y1 = start_y(pg, nxt, x0, x1)
             continuation = not (p == a["page"] and col == a["col"])
             if not (continuation and two and col == 1 and y1 - y0 < 70):
                 segs.append({"page": p, "rect": [x0, y0, x1, cut_turn(pg, x0, x1, y0, y1)]})

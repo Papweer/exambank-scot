@@ -16,7 +16,7 @@ than the index put it, and a boundary with no rule near it moves up above a line
 import glob, hashlib, os
 from converter.geometry import centre_in
 import catalogue
-from common import (CLASSIFICATION_DIR, INDEX_DIR, load_parts_index, load_ms_index, ms_of, is_mcq,
+from common import (CLASSIFICATION_DIR, INDEX_DIR, load_parts_index, load_ms_index, ms_segments, ms_of, is_mcq,
                     question_entry)
 
 
@@ -114,7 +114,7 @@ def spec(qid):
         out["pieces"] = [{"key": "stem", "regions": entry["segments"], "labels": []}]
         return out
     out["type"] = "written"
-    out["ms_segments"] = _ms_bounds(paper).get(q, [])
+    out["ms_segments"] = _ms_bounds(paper).get((part, q), [])
     pidx = load_parts_index(paper).get(f"{part}_{q}") or {"stem": [], "parts": [], "ms": {}, "ms_lab": {}}
     out["parts"] = [{"label": p["label"], "parent": p["parent"]} for p in pidx["parts"]]
     if not pidx["parts"]:
@@ -127,8 +127,8 @@ def spec(qid):
     _attach(pieces, [{"part": p["label"], "page": p["lab"]["page"], "box": p["lab"]["rect"], "text": p["lab"]["text"]}
                      for p in pidx["parts"] if p.get("lab")])
     out["pieces"] = _fill_gaps(pieces, entry["segments"])
-    moved = {sg["page"]: sg["rect"][3] for sg, was in zip(out["ms_segments"], next(
-        (x["segments"] for x in msi["written"] if x["q"] == q), [])) if sg["rect"][3] < was["rect"][3]}
+    moved = {sg["page"]: sg["rect"][3] for sg, was in zip(out["ms_segments"], ms_segments(msi, part, q))
+             if sg["rect"][3] < was["rect"][3]}
     ms_pieces = [{"key": label, "regions": _within(regions, moved), "labels": []}
                  for label, regions in pidx["ms"].items() if regions]
     _attach(ms_pieces, [{"part": label, "page": lab["page"], "box": lab["rect"], "text": lab["text"]}
@@ -150,7 +150,8 @@ def _ms_bounds(paper):
     moved up to the table's rule above the later one when text starts between them (its first line set higher than
     the line its number is on: a fraction's numerator) -> {q: [segment]} (copies: the index's are shared)"""
     if paper not in _bounds:
-        segs = {x["q"]: [{**sg, "rect": list(sg["rect"])} for sg in x["segments"]] for x in load_ms_index(paper)["written"]}
+        segs = {(x["part"], x["q"]): [{**sg, "rect": list(sg["rect"])} for sg in x["segments"]]
+                for x in load_ms_index(paper)["written"]}
         from converter.page import pages
         ms = ms_of(paper)
         order = sorted(((sg["page"], sg["rect"][1], q, sg) for q, ss in segs.items() for sg in ss), key=lambda t: t[:2])

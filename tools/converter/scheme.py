@@ -256,9 +256,35 @@ def row(piece, layout=None, key=None):
                                                                   # first column stays where printed)
     h = max([sum(table["rows"]) if table is not None else 0.0] + [object_box(o)[3] + reach(o)[1] for o in body])
     rules = _printed(piece, [edges[c] for c in range(first + 1, end)], x0, top - over, h)
-    return {"body": {"w": round(edges[end] - x0, 2), "h": round(h, 2), "objects": body, "rules": rules},
-            "cols": [{"role": roles.get(c, "guidance"), "w": round(cols[c], 2)} for c in range(first, end)],
+    titles = _titles(piece, edges)
+    lrules = [[y0, y1] for _, y0, y1 in _printed(piece, [edges[first]], x0, top - over, h)]
+    return {"body": {"w": round(edges[end] - x0, 2), "h": round(h, 2), "objects": body, "rules": rules,
+                     **({"lrules": lrules} if lrules and lrules != [[0.0, round(h, 2)]] else {})},
+            "cols": [{"role": roles.get(c, "guidance"), "w": round(cols[c], 2),
+                      **({"title": titles[c]} if titles.get(c) else {})} for c in range(first, end)],
             "marks": marks}
+
+
+def _titles(piece, edges):
+    """each column's title as the scheme prints it in the header over its table ("Generic scheme", "Illustrative
+    Scheme", "Max mark"): the header words (furniture's) on the page of the piece's first region, by column, top down
+    -> {column index: title}; the site shows them where the course asks (course.json "scheme_titles")"""
+    from converter.furniture import furniture
+    from converter import lines
+    src = (piece.get("source") or [None])[0]
+    if src is None:
+        return {}
+    pg, furn = pages(src["doc"])[src["page"]], furniture(src["doc"])[src["page"]]["glyphs"]
+    ax = src["at"][0]
+    head = [g for g in pg["glyphs"] if furn.get(g["n"]) == "header" and not g["c"].isspace()]
+    out = {}
+    for c in range(len(edges) - 1):
+        a, b = ax + edges[c], ax + edges[c + 1]
+        mine = [g for g in head if a <= (g["bb"][0] + g["bb"][2]) / 2 <= b]
+        words = " ".join(lines.text(w).strip() for r in lines.rows(mine) for w in lines.words(r))
+        if words:
+            out[c] = re.sub(r"\s+", " ", words)
+    return out
 
 
 def _printed(piece, xs, x0, top, h):

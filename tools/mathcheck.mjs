@@ -9,7 +9,8 @@
 // For each: {id, ok, error, svg, w, h, d (pt: width, height above the baseline, depth below it), glyphs: [{c, x, y,
 // s, path}], rules: [{x, y, w, h, path}]} with x, y in pt from the formula's origin (y down), s the glyph's scale
 // (1 at the formula's size), path its place in the structure ("" on the baseline; "sup", "sub", "num", "den", "rad",
-// "idx", "over", "under" joined by "/"; a prescript's "sup" or "sub" too). Inline maths is never split across lines
+// "idx", "over", "under" joined by "/"; a prescript's "sup" or "sub" too; a matrix's cell "row0/col1"). Inline maths
+// is never split across lines
 // (output.linebreaks.inline = false).
 import MathJax from "mathjax";
 import fs from "node:fs";
@@ -112,6 +113,12 @@ function walk(node, m, path, out, k) {
   if (mml === "msubsup" && elems.length === 3) {          // the higher script is the superscript, whatever the order
     const up = n => parseTransform(A.getAttribute(n, "transform"))[5];
     roles = up(elems[1]) > up(elems[2]) ? ["", "sup", "sub"] : ["", "sub", "sup"];
+  }
+  if (mml === "mtable" || mml === "mtr") {                 // a matrix's cells: places of their own, "row0/col1"
+    const inner = mml === "mtable" ? "mtr" : "mtd", word = mml === "mtable" ? "row" : "col";
+    const cells = kids.filter(n => A.getAttribute(n, "data-mml-node") === inner);
+    kids.forEach(child => walk(child, m, cells.includes(child) ? path.concat(word + cells.indexOf(child)) : path, out, k));
+    return;
   }
   if (mml === "mmultiscripts") {                           // (pre)scripts in unnamed wrappers: raised, a superscript
     kids.forEach(child => {

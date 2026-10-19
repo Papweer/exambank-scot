@@ -13,7 +13,7 @@ Each part also records "lab": {"page", "rect", "text"} - the printed label token
 when some are left out of a paper; "ms_lab" holds the same for the marking rows."""
 import os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from common import (INDEX_DIR, COURSE_DIR, HEADER_WORDS, list_papers, load_words, load_index, load_ms_index, ms_segments,
+from common import (INDEX_DIR, COURSE_DIR, HEADER_WORDS, list_papers, load_words, load_index, load_ms_index, ms_segments, line_top,
                     is_mcq, ms_of, paper_key, words_in, load_json, save_json, load_pdf)
 
 LETTER = re.compile(r"^\(([a-h])\)$")
@@ -285,8 +285,9 @@ def detect(paper):
             labs += [(y, x, letter, roman, label_box_near(pages[page_no], y, x, letter, roman))
                      for page_no, y, x, letter, roman in OVERRIDES.get(key, {}).get(qkey, {}).get("inject", [])
                      if page_no == s["page"]]
-            for y, x, letter, roman, box in reading_order(labs):
-                found.append((si, y - 3, x, letter, roman, box))
+            for y, x, letter, roman, box in reading_order(labs):    # (above its line's formula where that rises
+                top = line_top(pages[s["page"]]["words"], s["rect"][0], s["rect"][2], y) - 2    # higher: AH
+                found.append((si, min(y - 3, top), x, letter, roman, box))   # Mathematics 2019 Q16(a)'s ∫ limit)
         result = split(segs, pages, found)
         if result is None:
             out[qkey] = {"stem": segs, "parts": [], "ms": {}}
