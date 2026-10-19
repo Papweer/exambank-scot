@@ -27,7 +27,7 @@ from collections.abc import Sequence
 import pymupdf
 from common import COURSE_DIR, pdf_path
 from converter import names
-from converter.symbols import font_char, is_unnamed
+from converter.symbols import font_char, is_unnamed, blank_code
 
 VERSION = 16
 CACHE_DIR = os.path.join(COURSE_DIR, "cache", "convert", "pages")
@@ -80,7 +80,8 @@ def _glyphs(page, named):
         maths_font = "cambria math" in low
         d = [r2(span["dir"][0]), r2(span["dir"][1])]
         for u, _gid, (ox, oy), bb in span["chars"]:
-            inked = named.get((page.number, r2(ox), r2(oy))) if u == 32 else None   # (a glyph called a space: names.py)
+            inked = named.get((page.number, r2(ox), r2(oy))) if blank_code(u) else None   # (a glyph called a space
+                                                                                        # or a zero-width one: names.py)
             if (u != 32 or inked) and not shown(ox, oy):
                 continue
             ch = chr(u)

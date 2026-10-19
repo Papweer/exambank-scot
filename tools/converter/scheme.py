@@ -249,11 +249,12 @@ def row(piece, layout=None, key=None):
     while end - 1 > first and roles.get(end - 1) == "total":   # goes, with what it holds: the modern schemes have no
         end -= 1                                                # total column (the user, 2026-10-14)
     body = [o for o in body if (object_box(o)[0] + object_box(o)[2]) / 2 <= edges[end] - x0]
-    over = max([0.0] + [-o["y"] for o in body])          # content printed on the row's top rule: the row's content
-    body = [_at(o, 0.0, over) for o in body] if over else body   # moved down into it together (a box round a
-                                                                  # number stays round it; content left of the
+    reach = lambda o: o.get("_reach", (0.0, 0.0))        # (a text's formulas printed above or below its lines)
+    over = max([0.0] + [reach(o)[0] - o["y"] for o in body])   # content printed on the row's top rule: the row's
+    body = [_at(o, 0.0, over) for o in body] if over else body   # content moved down into it together (a box round
+                                                                  # a number stays round it; content left of the
                                                                   # first column stays where printed)
-    h = max([sum(table["rows"]) if table is not None else 0.0] + [object_box(o)[3] for o in body])
+    h = max([sum(table["rows"]) if table is not None else 0.0] + [object_box(o)[3] + reach(o)[1] for o in body])
     rules = _printed(piece, [edges[c] for c in range(first + 1, end)], x0, top - over, h)
     return {"body": {"w": round(edges[end] - x0, 2), "h": round(h, 2), "objects": body, "rules": rules},
             "cols": [{"role": roles.get(c, "guidance"), "w": round(cols[c], 2)} for c in range(first, end)],

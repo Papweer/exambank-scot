@@ -202,6 +202,17 @@ def regions_between(segs, pages, start, end):
     return out
 
 
+def joined(regions):
+    """regions with those meeting on a page made one"""
+    out = []
+    for r in regions:
+        if out and out[-1]["page"] == r["page"] and abs(out[-1]["rect"][3] - r["rect"][1]) <= 0.5:
+            out[-1] = {**out[-1], "rect": out[-1]["rect"][:3] + [r["rect"][3]]}
+        else:
+            out.append(r)
+    return out
+
+
 def split(segs, pages, found):
     """found labels -> (parts tree with regions, starts); None if no labels"""
     tree = build_tree(found)
@@ -300,12 +311,14 @@ def detect(paper):
                 if p["parent"] in ms_lab:
                     ms_lab[p["label"]] = ms_lab.pop(p["parent"])
         # a row labelled below a part the paper prints without parts of its own is that part's row (the 2015 N5
-        # scheme's "9 (a)(i)" for the paper's 9(a))
+        # scheme's "9 (a)(i)" for the paper's 9(a)); where that part has its row already, the label was no label
+        # and its row runs on (a line's first letter: old AH 2008 scheme Q10 (b)'s "i_pviolet = tan⁻¹ 0·745"; a
+        # graph's axis: old AH 2013 Q10's "Current (A)")
         labels = {p["label"] for p in tree}
         for label in [l for l in ms_rows if l not in labels and ms_rows[l]]:
             up = label.rpartition(".")[0]
-            if up in labels and not ms_rows.get(up) and not any(p["parent"] == up for p in tree):
-                ms_rows[up] = ms_rows.pop(label)
+            if up in labels and not any(p["parent"] == up for p in tree):
+                ms_rows[up] = joined(ms_rows.get(up, []) + ms_rows.pop(label))
                 ms_lab.pop(label, None)
         # (A)-(D) sub-items are always parts of their own. A scheme that marks them inside the parent's row prints
         # their letters at the left of its answer column: the row is cut there. Without such letters the row stays

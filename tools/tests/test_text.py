@@ -196,3 +196,90 @@ def test_a_symbol_drawn_in_another_font_is_judged_by_its_place():
     assert compare._placed(printed, drawn, 8) >= compare.SYMBOL_CLEAR
     high = np.roll(drawn, -13, axis=0)                               # (drawn 0.4 em off its place)
     assert compare._placed(printed, high, 8) < compare.SYMBOL_CLEAR
+
+
+def _latex(glyphs, drawings=()):
+    """the formulas found and their LaTeX"""
+    from converter import tex
+    out, found = maths.formulas(glyphs, list(drawings), "trebuchet", 0.38, 11.0)
+    page = {"glyphs": glyphs, "drawings": [d for _, d in sorted(drawings, key=lambda t: t[0])]}
+    return found, [tex.latex(f, page, 11.0)[0] for f in found]
+
+
+def test_small_letters_on_a_letters_baseline_are_its_subscript_and_not_the_formulas_size():
+    it, sym = "TimesNewRomanPS-ItalicMT", "SymbolMT"
+    glyphs = [g("T", 134.9, 128.8, 12.26, it, True, w=6.8)] + word("kelvin", 141.7, y=128.8, sz=7.1, f=it, i=True) + \
+        [g("=", 161.2, 128.8, 12.26, sym, w=6.7), g("x", 171.4, 128.8, 12.26, it, True, w=5.4)]
+    found, texs = _latex(glyphs)
+    assert found[0]["size"] == 12.26 and texs == [r"T_{\mathit{kelvin}}=x"]
+
+
+def test_a_big_operator_set_lower_on_its_own_baseline_joins_the_row_it_stands_against():
+    sym, up = "SymbolMT", "TimesNewRoman"
+    row = word("ds", 98.7, y=235.8, sz=11.04, f=up) + [g("=", 111.0, 235.8, 10.98, up, w=6.2)]
+    ints = [g("∫", 92.0, 240.1, 18.07, sym, w=4.9), g("∫", 121.9, 240.1, 18.07, sym, w=5.0)]
+    (ln,) = lines.lines(row + ints + [g("u", 128.6, 235.8, 11.04, up)])
+    assert lines.text(ln).replace(" ", "") == "∫ds=∫u" and all(h["y"] == 235.8 for h in ln)
+
+
+def test_an_underlined_letter_after_an_equals_sign_over_a_number_is_a_fraction():
+    up, sym = "TimesNewRoman", "SymbolMT"
+    lam = {**g("λ", 237.9, 225.2, 11.03, sym, w=6.1), "bb": [237.9, 216.2, 244.0, 227.2]}   # (as printed: its box
+    glyphs = word("path", 200.0, y=225.2, sz=11.03, f=up) + [g("=", 228.9, 225.2, 11.03, up, w=6.2), lam,  # above
+                                                             g("2", 237.8, 237.9, 11.03, up, w=5.5)]      # its rule)
+    bar = {"k": "h", "r": [237.9, 226.44, 243.9, 226.98], "items": [["re", 237.9, 226.44, 243.9, 226.98]]}
+    assert "2λ" in [f["text"] for f in maths.formulas(glyphs, [(0, bar)], "trebuchet", 0.38, 11.0)[1]]
+
+
+def test_a_mark_under_a_long_bar_is_no_part_of_the_fraction():
+    up = "TimesNewRoman"
+    num = word("6×10×7×10", 120.0, y=210.0, f=up)
+    den = word("(3×10)", 128.0, y=223.0, f=up) + word("(½)", 163.0, y=223.0, f=up)
+    bar = {"k": "h", "r": [120.0, 212.5, 173.0, 213.0], "items": [["re", 120.0, 212.5, 173.0, 213.0]]}
+    found = maths.formulas(num + den, [(0, bar)], "trebuchet", 0.38, 11.0)[1]
+    assert sorted(found[0]["text"]) == sorted("6×10×7×10(3×10)")          # (by x: its parts' glyphs interleave)
+
+
+def test_a_stroke_through_a_letter_cancels_it():
+    up = "TimesNewRoman"
+    m = g("m", 119.0, 191.7, 11.0, up, w=8.6)
+    stroke = {"k": "shape", "r": [118.5, 178.5, 127.5, 196.5], "items": [["l", 118.5, 196.5, 127.5, 178.5]]}
+    found, texs = _latex([m, g("v", 127.6, 191.7, 11.0, up)], [(0, stroke)])
+    assert texs[0].startswith(r"\cancel{\mathrm{m}}") and found[0]["drawings"] == [0]
+
+
+def _bar(x0, x1, y):
+    return {"k": "h", "r": [x0, y - 0.25, x1, y + 0.25], "items": [["re", x0, y - 0.25, x1, y + 0.25]]}
+
+
+def test_an_underline_broken_at_its_spaces_is_no_fraction_bar():
+    up = "TimesNewRoman"
+    num = word("1·00", 180.0, y=533.0, f=up) + [g("×", 203.0, 533.0, 11.0, up, w=5.5)] + word("10", 209.0, y=533.0, f=up)
+    den = word("3·14", 181.0, y=546.0, f=up) + word("×10", 209.0, y=546.0, f=up)
+    bars = [(0, _bar(179.1, 202.4, 536.85)), (1, _bar(208.6, 228.1, 536.85))]
+    assert maths.constructs(num + den, bars, 11.0) == []
+
+
+def test_fractions_side_by_side_keep_their_bars():
+    it = "TimesNewRomanPS-ItalicMT"
+    a, three = g("a", 101.0, 120.0, 11.0, it, True), g("3", 101.0, 134.0, 11.0)
+    plus = g("+", 111.0, 127.0, 11.0, w=6.0)
+    b, two = g("b", 121.0, 120.0, 11.0, it, True), g("2", 121.0, 134.0, 11.0)
+    bars = [(0, _bar(100.0, 108.0, 124.0)), (1, _bar(120.0, 128.0, 124.0))]
+    assert len(maths.constructs([a, three, plus, b, two], bars, 11.0)) == 2
+
+
+def test_a_denominator_is_its_first_line_not_the_line_under_it():
+    it = "TimesNewRomanPS-ItalicMT"
+    num = word("1.6", 116.0, y=96.0, sz=7.4)
+    den = word("4", 112.0, y=106.0, sz=7.4) + [g("·", 116.2, 105.0, 7.4, w=2.0)] + word("85", 118.2, y=106.0, sz=7.4)
+    under = [g("W", 100.0, 115.0, 7.4, it, True), g("=", 107.0, 115.0, 7.4, w=4.0), g("Q", 113.0, 115.0, 7.4, it, True),
+             g("V", 119.0, 115.0, 7.4, it, True)]
+    (c,) = maths.constructs(num + den + under, [(0, _bar(111.0, 133.0, 100.0))], 11.0)
+    assert sorted(h["c"] for h in c["glyphs"]) == sorted("1.6" + "4·85")
+
+
+def test_codes_that_print_nothing_are_blank():
+    from converter.symbols import blank_code
+    assert all(blank_code(u) for u in (0x20, 0x200B, 0x034F, 0xFEFF, 0x00AD))
+    assert not any(blank_code(ord(c)) for c in "·.−×1aλ")

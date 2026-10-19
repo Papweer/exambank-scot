@@ -75,15 +75,27 @@ Problems found and left for later, so they are not forgotten. Remove an entry wh
   Detected: the figure's `_far` (the review page flags it). A fix: a far text joins only through other labels
   (chained), never a full sentence or an option's value; it moves texts between objects, so the figures' review
   verdicts reopen.
-- **Rows of working inside one tall bracket are read as one line (6 formulas, AH 2024-2025 schemes).** MathType's
+- **Rows of working inside one tall bracket are read as one line (5 formulas, AH 2024-2025 schemes).** MathType's
   "pile": two to four lines of working set one under another inside one bracket ("(W = QV / W = 1·60 × 10⁻¹⁹ × …)",
-  2025 Q7 (c)(i); 2024 Q8 (a)(ii), Q17 (a)(ii); 2025 Q11 (b)(ii); 2025 Q14 (b)'s three lines, no bracket). They are
+  2025 Q7 (c)(i); 2024 Q8 (a)(ii), Q17 (a)(ii); 2025 Q11 (b)(ii)). They are
   in `courses/ah-physics/maths_hand.json` as `\begin{aligned}` rows (as one of Higher's 2024 scheme's is). A fix: a
   construct for the rows between one bracket pair (each row's own baseline, the rows a line apart), written as
   aligned rows; the maths check would then need MathJax's table rows as places of their own (`mathcheck.mjs`).
-- **Struck-through working and a slanted fraction drawn in strokes (old AH 2009 scheme Q1, 2 formulas).** "m̸v² =
-  GMm̸/r" (each m crossed by a drawn stroke) and "⁴⁄₃π" (its slash drawn): by hand, `\cancel{m}` (MathJax's cancel
-  package, loaded for this) and `{}^{4}\!/_{3}`. A fix: a stroke crossing a glyph inside a formula as `\cancel`.
+- **A subscript's own subscript is read as one subscript (AH 2025 scheme Q14, 2 formulas).** "r" with "2" under it and
+  "H" under the 2 is read r_{2H}; by hand r_{2_{H}}. A fix: within a run of scripts, a smaller glyph set lower than the
+  script before it is that script's subscript (`tex._levels` reads levels against the line's baseline only). Its three
+  lines of working, once one formula given by hand, are read as three since a denominator ends at its first line.
+- **Glyphs attributed to the wrong subset (AH 2018 and 2020 papers, Higher 2018 P1; 9 glyphs).** A page embedding
+  several subsets of Trebuchet 2010 has some glyphs traced to a subset where their glyph id is empty, so their outline
+  key is the empty outline's, shared by unrelated glyphs; the 2018 AH paper's decimal points, coded U+200B, and Higher
+  2018 Q11's "7" (coded U+FFFD) were named by installed fonts' zero-width glyphs and printed nothing. They are named
+  by place in `shared/glyph_names.json` ("positions"). A fix: find the subset whose glyph at that id has ink
+  (`names.traced_glyphs`; MuPDF's SVG export names its own subset prefixes, not the PDF's).
+- **A cold run can differ from a cached one.** After the names table changed every page was read again, and four
+  questions (N5 2024 Q15, Higher 2018 P1 Q1 and 2023 P2 Q9, old AH 2009 Q5) came out differently from the same code
+  run again from the caches, which matched the baseline. Not chased; the dataset is exported from a cached run.
+- **A slanted fraction drawn in strokes (old AH 2009 scheme Q1).** "⁴⁄₃π" (its slash drawn): by hand,
+  `{}^{4}\!/_{3}`. (Struck-through working, "m̸v² = GMm̸/r", is read now: a stroke through one letter is `\cancel`.)
 - **A text re-set into a figure beside it (6 questions, old and revised AH).** Imprint papers re-set in the house font:
   stem text running into a figure whose box reaches up into it (old AH 2013 Q7: its hatching is long diagonal slivers
   clipped to the slab's outline, and PyMuPDF gives a clip as its box, so each sliver's box reaches up into the

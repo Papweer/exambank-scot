@@ -1,5 +1,5 @@
 {
- "about": "Glyphs nothing else can name (a font no one has installed), named by hand, for every course: an outline key is a font's glyph wherever it is used. Keys are listed with each unresolved glyph by names.py (tools/convert.py --stage names). Gen_Imprint-MT is Monotype Imprint, used by the 2007 and 2008 papers' diagrams; Cambria and Cambria Math, the equations of some 2011-2014 schemes (Word's).",
+ "about": "Glyphs nothing else can name (a font no one has installed), named by hand, for every course: an outline key is a font's glyph wherever it is used. Keys are listed with each unresolved glyph by names.py (tools/convert.py --stage names). Gen_Imprint-MT is Monotype Imprint, used by the 2007 and 2008 papers' diagrams; Cambria and Cambria Math, the equations of some 2011-2014 schemes (Word's). \"positions\" names by place (\"<course>/<source>:<page>:<x>:<y>\") glyphs whose outline cannot be read (Trebuchet 2010 subsets the 2018 and 2020 papers attribute wrongly: every such glyph has the same empty outline key, so no key can name one).",
  "keys": {
   "41a5b4525c199361": {"c": "5", "font": "Gen_Imprint-MT", "seen": "old_higher_2007_paper p10, sloped label 50m"},
   "6294057c5f021118": {"c": "0", "font": "Gen_Imprint-MT", "seen": "old_higher_2007_paper p10, sloped label 50m"},
@@ -61,5 +61,16 @@
   "0f8c13e3d98585c2": {"c": "𝑙", "font": "Cambria", "seen": "old_ah_2011_ms p19, \"total\" (a subscript)"},
   "3e52a32e7959aa13": {"c": "𝑥", "font": "Cambria", "seen": "old_ah_2011_ms p20, \"dΔx\""},
   "74d23d3d39a86d6d": {"c": "5", "font": "Cambria Math", "seen": "old_ah_2012_ms p14, \"10⁵\""}
+ },
+ "positions": {
+  "ah-physics/modern_2018_paper:17:229.49:166.61": {"c": "·", "seen": "\"p = 1·6726 × 10⁻²⁷\""},
+  "ah-physics/modern_2018_paper:19:253.65:479.52": {"c": "·", "seen": "\"x = −0·2 cos(3·8t)\""},
+  "ah-physics/modern_2018_paper:22:259.56:419.47": {"c": "·", "seen": "\"1·31 × 10¹⁴\""},
+  "ah-physics/modern_2018_paper:22:320.94:428.83": {"c": "·", "seen": "\"1·55 × 10⁻⁶\""},
+  "ah-physics/modern_2018_paper:31:248.96:120.18": {"c": "·", "seen": "\"B = 4·20 × 10⁻³\""},
+  "ah-physics/modern_2020_paper:28:199.58:294.15": {"c": "·", "seen": "\"y = 1·60 × 10³\""},
+  "ah-physics/modern_2020_paper:28:283.57:294.15": {"c": "·", "seen": "\"4·55 × 10¹⁴\""},
+  "ah-physics/modern_2020_paper:28:350.23:303.51": {"c": "·", "seen": "\"4·37 × 10⁻⁷\""},
+  "higher-physics/modern_2018_paper:5:111.40:549.87": {"c": "7", "seen": "the mass number of option C, ⁹⁷₄₀Zr"}
  }
 }

@@ -232,8 +232,8 @@ subject" name the needs by their words in italics.
   and curly-arrow mechanisms are drawings as printed, and candidates draw theirs on paper.
 - **Mathematics**: AH matrices, vectors, sigma, Argand diagrams. The converter's maths reader takes fractions, roots
   (drawn in strokes too), tall brackets, scripts, overlines and, since AH Physics, ∫ and ∑ with their limits stacked
-  (`tools/converter/maths.py`, `tex.py`); not matrices, column vectors, vector arrows, piles of working inside one
-  bracket (given by hand in AH Physics) or struck-through working; the MathJax tuning was fitted on Higher Physics'
+  (`tools/converter/maths.py`, `tex.py`), and struck-through working (`\cancel`); not matrices, column vectors, vector
+  arrows or piles of working inside one bracket (given by hand in AH Physics); the MathJax tuning was fitted on Higher Physics'
   MathType (`tools/fit_mathjax.py`).
 - **Computing Science**: code in Courier New with "Line n" labels and tab indents; SQL, HTML, CSS, JavaScript, PHP
   (AH); SQA's reference language. sqa-font has no monospace face, and text in another font is drawn in sqa-font but

@@ -152,6 +152,7 @@ def lines(glyphs):
     segs = [[{**g, "lv": 0} for g in seg] for r in rows(glyphs) for seg in _apart(r)]
     segs = _raised_points(segs)
     segs = _loose_brackets(segs)
+    segs = _loose_operators(segs)
     info = [(baseline(sg), _size(sg), along(sg[0])[0], max(along(g)[1] for g in sg), tuple(sg[0]["dir"])) for sg in segs]
     base_ok = [any(g["c"].isalnum() for g in sg) for sg in segs]
     home = {}
@@ -229,7 +230,8 @@ def _raised_points(segs):
     return [sg for sg in segs if sg]
 
 
-BRACKET_DRIFT = 0.2    # em: a bracket set larger by MathType sits this far off the baseline of what it encloses
+BRACKET_DRIFT = 0.25   # em: a bracket set larger by MathType sits this far off the baseline of what it encloses
+                       # (0.2 round a 1.5 em ∫: the 2026 AH scheme's "s = (∫ v.dt)")
 
 
 def _loose_brackets(segs):
@@ -252,6 +254,38 @@ def _loose_brackets(segs):
             moved.add(k)
             break
     return [sg for k, sg in enumerate(segs) if k not in moved]
+
+
+BIG_OPS = "∫∑∏∮"
+BIG = 1.2              # a big operator is set this much larger than its row or more
+DROP = (-0.1, 0.45)    # em of the operator: how far under its row's baseline MathType sets it (centred on the axis)
+
+
+def _loose_operators(segs):
+    """big operators on a baseline of their own, set larger than the row they stand against and lower (MathType's ∫ at
+    1.5 em, its baseline 0.24 em under the text's: old 2007 scheme Q1's "∫ds = ∫(u + at)·dt", the modern schemes'
+    "s = ∫ v.dt") belong to that row, on its baseline: the one nearest their own, beside a glyph of it. (What else
+    shares their baseline stays: another column's "(½)" level with the guidance's ∫.)"""
+    def beside(op, g):
+        a0, a1 = along(op)
+        return abs(along(g)[0] - a1) <= NEAR * op["sz"] or abs(along(g)[1] - a0) <= NEAR * op["sz"]
+    def against(op, other):
+        drop = axes(op)[1] - baseline(other)
+        return op["sz"] >= BIG * _size(other) and DROP[0] * op["sz"] <= drop <= DROP[1] * op["sz"] and \
+            any(beside(op, g) for g in other if not g["c"].isspace())
+    for k, sg in enumerate(segs):
+        for op in [g for g in sg if g["c"] in BIG_OPS]:
+            if any(beside(op, g) for g in sg if g["c"] not in BIG_OPS and not g["c"].isspace()):
+                continue                                  # (it stands in its own row)
+            homes = [other for j, other in enumerate(segs) if j != k and other and tuple(other[0]["dir"]) == tuple(op["dir"])
+                     and any(g["c"].isalnum() for g in other) and against(op, other)]
+            if not homes:
+                continue
+            other = min(homes, key=lambda o: abs(axes(op)[1] - baseline(o)))
+            other.append({**op, "y": round(baseline(other), 2) if op["dir"] == [1.0, 0.0] else op["y"]})
+            other.sort(key=lambda g: axes(g)[0])
+            sg.remove(op)
+    return [sg for sg in segs if sg]
 
 
 def line_baseline(line):

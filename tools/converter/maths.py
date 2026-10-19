@@ -28,10 +28,12 @@ ARROWS = set("→←↔⇒⇐⇔⎯")
 ACCENTS = {"˙": r"\dot", "^": r"\hat", "~": r"\tilde", "→": r"\vec"}   # MathType's accents (MT Extra's "nosp"
                                                                         # glyphs): set over a glyph, not beside it
 OPERATORS = set("=+−-×÷/()[]·∙⋅.,:<>≤≥≈±∝→←⇒")
+ENDS = set("=<>≤≥≈≠≡∝→←⇒+−-×÷±")   # signs that end a fraction's part where it runs on past its bar (_extent)
 FORMULA = re.compile(r"^[\wα-ωΑ-Ω]+([=+−\-×/()]+[\wα-ωΑ-Ω()]*)+$")
 BAR_MAX = 1.5          # pt: a fraction bar or vinculum is no thicker
 NUM = 1.1              # em: a numerator's baseline sits within this above its bar; a denominator's within 1.5 em under
 DEN = 1.5
+OVERHANG = 0.25        # em: a fraction's part may stand this far past either end of its bar
 LEVEL = 0.6            # pt: a stroke whose ends differ this little in height is level (a bar, a vinculum)
 SURD_GAP = 0.4         # em: a √ glyph whose right edge is this close to a bar's start is the bar's radical sign
 OVER_SIZE = 0.5        # of the text's size: an overline's glyphs are no smaller (the papers' overlined formulas: 0.72
@@ -93,12 +95,12 @@ def constructs(glyphs, drawings, size):
 def _on_bars(horiz, drawings, size):
     """each bar's construct, narrowest first: a root whose sign is drawn as line art, an overline, a fraction, or a
     √ glyph with its vinculum"""
-    out = []
+    out, marks = [], _marks(horiz)
     for i, d in sorted(_bars(drawings), key=lambda t: t[1]["r"][2] - t[1]["r"][0]):
         x0, y, x1 = d["r"][0], (d["r"][1] + d["r"][3]) / 2, d["r"][2]
-        inside = [g for g in horiz if x0 - 0.5 <= centre_x(g) <= x1 + 0.5]
+        inside = [g for g in horiz if x0 - 0.5 <= centre_x(g) <= x1 + 0.5 and id(g) not in marks]
         above = [g for g in inside if 0 < y - g["y"] <= NUM * max(g["sz"], size) and g["bb"][3] <= y + 1.0]
-        below = [g for g in inside if 0 < g["y"] - y <= DEN * max(g["sz"], size) and g["bb"][1] >= y - 1.0]
+        below = _first_line([g for g in inside if 0 < g["y"] - y <= DEN * max(g["sz"], size) and g["bb"][1] >= y - 1.0])
         before = surd_before(horiz, x0, y)
         drawn = drawn_surd(drawings, d)
         if below and drawn and any(g["c"].isalnum() for g in below) \
@@ -113,14 +115,83 @@ def _on_bars(horiz, drawings, size):
                                                                                   # at a time over a label)
             out.append({"glyphs": under, "drawings": [i], "axis": None, "segs": {i: d["r"]}})     # an overline (v̄)
             continue
-        ea, eb = (_extent(above, horiz) if above else None), (_extent(below, horiz) if below else None)
-        if ea and eb and x0 - 1.0 <= min(ea[0], eb[0]) and max(ea[1], eb[1]) <= x1 + 1.0 \
-                and (x1 - x0) - max(ea[1] - ea[0], eb[1] - eb[0]) <= 1.5 * size:      # a fraction
+        ea, eb = (_extent(above, horiz, marks) if above else None), (_extent(below, horiz, marks) if below else None)
+        over = max(1.0, OVERHANG * size)                  # (a part typed with spaces may stand a little past its
+                                                          # bar: old 2007 scheme Q10's "λℓ" over "2d")
+        worded = lambda part: any(g["c"].isalnum() for g in part)   # (a bracket's piece over the next line's d̄ is no
+                                                                    # numerator: Higher 2024 scheme Q8 (c)(i))
+        if ea and eb and not _pieced(i, d, above, horiz, drawings, size) and worded(above) and worded(below) and x0 - over <= min(ea[0], eb[0]) \
+                and max(ea[1], eb[1]) <= x1 + over and (x1 - x0) - max(ea[1] - ea[0], eb[1] - eb[0]) <= 1.5 * size:
+                                                          # a fraction
             above, below = with_scripts(above, horiz, y, -1), with_scripts(below, horiz, y, 1)
             out.append({"glyphs": above + below, "drawings": [i], "axis": y, "segs": {i: d["r"]}})
         elif below and before:                                    # a radical: √ glyph and vinculum
             out.append({"glyphs": before + below, "drawings": [i], "axis": None})
     return out
+
+
+MARK_CHARS = set("0123456789½¼¾")
+
+
+def _marks(horiz):
+    """a scheme's marks among the glyphs, "(½)", "(1)", "(1½)": set apart, never a fraction's (old 2007 scheme Q3's
+    "(½)" on its denominator's line, under the long bar of a substitution) -> {id}"""
+    out, rows = set(), {}
+    for g in horiz:
+        rows.setdefault(round(g["y"], 1), []).append(g)
+    for row in rows.values():
+        row.sort(key=lambda g: g["bb"][0])
+        for k, g in enumerate(row):
+            j = k + 1
+            while j < len(row) and row[j]["c"] in MARK_CHARS:
+                j += 1
+            if g["c"] != "(" or not 1 < j - k <= 4 or j >= len(row) or row[j]["c"] != ")":
+                continue
+            run = row[k:j + 1]
+            if all(b["bb"][0] - a["bb"][2] <= 0.3 * a["sz"] for a, b in zip(run, run[1:])) and \
+                    (k == 0 or g["bb"][0] - row[k - 1]["bb"][2] >= 0.3 * g["sz"]):
+                out |= {id(h) for h in run}
+    return out
+
+
+def _first_line(below):
+    """what is under a bar: its first line (found by its letters and digits, not a raised point), what is set into it
+    (scripts) and what reaches well into what is taken (a tall bracket, the lines it holds: N5 2023 Q10's "1/((2.0 ×
+    10⁻⁴)/9)"); the line under it is no denominator's (2026 AH scheme Q13's working set at 7 pt, its "W = QV" a line
+    under a denominator, within DEN of the 11 pt body)"""
+    if not below:
+        return below
+    top = max(g["sz"] for g in below)
+    full = [g for g in below if g["c"].isalnum() and g["sz"] >= FULL * top] or below
+    first = min(g["y"] for g in full)
+    foot = max(g["bb"][3] for g in full if abs(g["y"] - first) <= 0.2 * g["sz"])
+    kept = {id(g) for g in below if (g["bb"][1] + g["bb"][3]) / 2 < foot}
+    grown = True
+    while grown:
+        bottom = max([foot] + [g["bb"][3] for g in below if id(g) in kept])
+        more = {id(g) for g in below if id(g) not in kept and g["bb"][1] < bottom - 0.25 * g["sz"]}
+        kept |= more
+        grown = bool(more)
+    return [g for g in below if id(g) in kept]
+
+
+def _pieced(i, d, above, horiz, drawings, size):
+    """bar d (drawing i, `above` what stands on it) is a piece of an underline broken at its spaces, no fraction's
+    bar: another rule at its height an em or less from an end, and the line it underlines running on over the gap
+    (old Higher 2013 Q30's "1·00 × 10⁻⁴" over "3·142 × 10⁻¹⁹", its "×" over the gap; fractions side by side have
+    nothing on their numerators' line between them: "a/3 + b/2", its "+" lower, "1/2π √(k/m)", its √ a sign)"""
+    x0, y, x1 = d["r"][0], (d["r"][1] + d["r"][3]) / 2, d["r"][2]
+    lines = [a["y"] for a in above]
+    for j, e in drawings:
+        if j == i or e["k"] != "h" or abs((e["r"][1] + e["r"][3]) / 2 - y) >= 0.6:
+            continue
+        gap = (e["r"][2], x0) if 0 <= x0 - e["r"][2] <= size else (x1, e["r"][0]) if 0 <= e["r"][0] - x1 <= size else None
+        if gap and any(gap[0] <= centre_x(g) <= gap[1] and g["bb"][3] <= y + 1.0
+                       and any(abs(g["y"] - b) <= 0.1 * g["sz"] for b in lines) for g in horiz
+                       if not g["c"].isspace() and g["c"] not in PIECES and g["c"] not in "()[]{}"):   # (a bracket
+                                                                     # between fractions: 2016 AH scheme Q16)
+            return True
+    return False
 
 
 def surd_before(glyphs, x0, y):
@@ -419,12 +490,16 @@ TOUCH = 0.15           # em: glyphs this close are set against each other
 OUTLINE_INSIDE = 0.8   # share of a shape's box inside a formula's box for it to be a character drawn as an outline
 
 
-def _extent(part, horiz):
+def _extent(part, horiz, marks=()):
     """(left, right) of a numerator or denominator with the text running on from it along its rows (glyphs 0.4 em
     apart at most: a word space): a fraction's parts end within its bar, and the bar is not much longer than the wider
-    of them (a table rule has longer text above and below it)"""
+    of them (a table rule has longer text above and below it). A relation or operator sign ends a part: what stands
+    beyond it is the equation's other side or another term (old 2007 scheme Q10's "if optical path difference = λ"
+    over "2", an underlined λ; Q3's "E = -GMm" over "r"), and so does a mark ("(½)": marks)"""
     rows = {round(g["y"], 1) for g in part}
-    row_glyphs = sorted((g for g in horiz if round(g["y"], 1) in rows and g["c"] not in PIECES), key=lambda g: g["bb"][0])
+    row_glyphs = sorted((g for g in horiz if round(g["y"], 1) in rows and g["c"] not in PIECES and g["c"] not in ENDS
+                         and id(g) not in marks),
+                        key=lambda g: g["bb"][0])
     lo, hi = min(g["bb"][0] for g in part), max(g["bb"][2] for g in part)
     grown = True
     while grown:
@@ -573,10 +648,11 @@ def _set_apart_words(line, body, seeds):
     out, k = [], 0
     while k < len(line):
         g = line[k]
-        if g["lv"] == 0 and g["c"].isalpha() and not g["i"] and role(g, body) == "maths" and id(g) not in seeds:
+        plain = lambda h: h["lv"] == 0 and h["c"].isalpha() and not h["i"] and role(h, body) == "maths" \
+            and id(h) not in seeds and h.get("cancel") is None                    # (a struck letter is maths)
+        if plain(g):
             j = k
-            while j < len(line) and line[j]["lv"] == 0 and line[j]["c"].isalpha() and not line[j]["i"] \
-                    and role(line[j], body) == "maths" and id(line[j]) not in seeds:
+            while j < len(line) and plain(line[j]):
                 j += 1
             before = line[k - 1] if k > 0 else None
             after = line[j] if j < len(line) else None
@@ -592,7 +668,7 @@ def _set_apart_words(line, body, seeds):
 
 def _kind(g, body, seeds, has_char):
     """"seed" (makes a formula), "maths" (joins at either end), "between" (joins only between), or None"""
-    if g.get("construct") or g.get("acc"):
+    if g.get("construct") or g.get("acc") or g.get("cancel") is not None:
         return "seed"
     if g["b"] and (g["c"].isdigit() or g["c"] in "()"):   # (a scheme's mark, "(1)" in bold, is never a formula's: AH
         return None                                       # 2020 Q7 (b)(i)'s set 6 pt after an exponent)
@@ -626,13 +702,54 @@ def accents(glyphs):
     return [dict(g, acc=acc[id(g)]) if id(g) in acc else g for g in glyphs if id(g) not in gone]
 
 
+CANCEL_LONG = 2.0    # em of its glyph: a stroke cancelling it is no longer
+CANCEL_OFF = 0.2     # em: and passes this close to its middle
+
+
+def _cancellable(c):
+    """a Latin or Greek letter or a digit ("º", a letter to Python, is no such)"""
+    return c.isascii() and c.isalnum() or "α" <= c <= "ω" or "Α" <= c <= "Ω"
+
+
+def cancels(glyphs, drawings):
+    """working struck through by hand: one straight slanting stroke across a letter or digit, through its middle,
+    alone over it and joined to no other drawing (old 2007 scheme Q3's "½ m̸v² = GMm̸/r"; a diagram's line meets
+    another: old Higher 2010 Q28's line through "30º") -> the glyphs, each struck one a copy holding "cancel": the
+    stroke's drawing (tex.py sets it \\cancel)"""
+    struck, big = {}, max((g["sz"] for g in glyphs), default=0.0)
+    for i, d in drawings:
+        items = d.get("items") or []
+        if d["k"] != "shape" or len(items) != 1 or items[0][0] != "l":
+            continue
+        _, x0, y0, x1, y1 = items[0]
+        b, length = d["r"], ((x1 - x0) ** 2 + (y1 - y0) ** 2) ** 0.5
+        if abs(x1 - x0) < 1.0 or abs(y1 - y0) < 1.0 or length > CANCEL_LONG * big:
+            continue
+        cy = lambda g: (g["bb"][1] + g["bb"][3]) / 2
+        under = [g for g in glyphs if not g["c"].isspace() and b[0] - 1 <= centre_x(g) <= b[2] + 1
+                 and b[1] - 1 <= cy(g) <= b[3] + 1]
+        if len(under) != 1 or id(under[0]) in struck or not _cancellable(under[0]["c"]):
+            continue
+        g = under[0]
+        off = abs((x1 - x0) * (y0 - cy(g)) - (x0 - centre_x(g)) * (y1 - y0)) / length
+        if length <= CANCEL_LONG * g["sz"] and off <= CANCEL_OFF * g["sz"] and \
+                not any(j != i and joins(x, y, e) for j, e in drawings for x, y in ((x0, y0), (x1, y1))):
+            struck[id(g)] = i
+    if not struck:
+        return glyphs
+    return [dict(g, cancel=struck[id(g)]) if id(g) in struck else g for g in glyphs]
+
+
 def formulas(glyphs, drawings, body, widest, size, has_char=lambda c: True, where=None):
     """glyphs (with lv) of one piece, its drawings [(index, drawing)] -> (glyphs with each formula replaced by a
     placeholder glyph, the formulas); where: (document, page), to ask whether a formula was said not to be one (by the
     model or by hand); has_char: whether sqa-font has a character (one it lacks, in Symbol, is maths)"""
     glyphs = accents(glyphs)                                    # (an accented glyph is maths: _kind)
-    glyphs = glyphs + drawn_brackets(glyphs, drawings)
-    cons = constructs(glyphs, drawings, size)
+    glyphs = cancels(glyphs, drawings)                          # (and a struck one)
+    struck = {g["cancel"] for g in glyphs if g.get("cancel") is not None}
+    rest_d = [(i, d) for i, d in drawings if i not in struck]   # (a cancel's stroke is no slash, no construct's)
+    glyphs = glyphs + drawn_brackets(glyphs, rest_d)
+    cons = constructs(glyphs, rest_d, size)
     taken = {id(g) for c in cons for g in c["glyphs"]}
     rest = [g for g in glyphs if id(g) not in taken]
     out, found = [], []
@@ -810,6 +927,23 @@ def _function_before(ln, i, out):
     return 0
 
 
+LEVEL_SUB = 0.75     # of its letter's size: a glyph this small or smaller, on its baseline right after it, is its subscript
+
+
+def level_subscripts(glyphs):
+    """small letters and digits set on a letter's own baseline right after it (0.6 em of their size apart at most),
+    not lowered: its subscript (2016 scheme Q7's "T_kelvin = b/λ_peak", the words at 0.58 of the letters) -> {id}"""
+    out, base, prev = set(), None, None
+    for g in sorted((g for g in glyphs if not g["c"].isspace() and g["dir"] == [1.0, 0.0]), key=lambda g: g["bb"][0]):
+        if base is not None and g["c"].isalnum() and g["sz"] <= LEVEL_SUB * base["sz"] \
+                and abs(g["y"] - base["y"]) <= 0.02 * base["sz"] and g["bb"][0] - prev["bb"][2] <= 0.6 * g["sz"]:
+            out.add(id(g))
+        else:
+            base = g if g["c"].isalpha() else None
+        prev = g
+    return out
+
+
 def _base_of(a, b):
     """a is the base of script b: on the baseline, touching it"""
     return a["lv"] == 0 and b["lv"] != 0 and not a["c"].isspace() \
@@ -864,11 +998,14 @@ def _placeholder(members, k, body=""):
     for g in members:
         if g.get("construct"):
             gs += g["construct"]["glyphs"]; draws += g["construct"]["drawings"]
+            draws += [h["cancel"] for h in g["construct"]["glyphs"] if h.get("cancel") is not None]
         elif g.get("drawn") is not None:
             draws.append(g["drawn"])                             # a bracket drawn as a shape
             gs.append(g)
         elif not g["c"].isspace():
             gs.append(g)
+            if g.get("cancel") is not None:
+                draws.append(g["cancel"])                        # (the stroke cancelling it)
             if g.get("acc"):
                 gs.append(g["acc"])                              # (its accent: tex.py pairs them again)
     on_line = [g for g in members if not g["c"].isspace()]
@@ -888,7 +1025,8 @@ def _placeholder(members, k, body=""):
     # "88 → 44 → 22"); none there, its fractions' and roots' full-size glyphs' (never a fraction's own median: 1/36's
     # is its digits'); only numbers, theirs at NUMBER of it; an arrow alone, its own. Its numbers' share of it:
     # MathType's NUMBER, or 1.0 where they are nearer its letters' size (most schemes')
-    plain = [g for g in base if not g.get("construct")]
+    subs = level_subscripts(base)                                  # (subscripts on the line: never its size)
+    plain = [g for g in base if not g.get("construct") and id(g) not in subs]
     inner = [h for g in base if g.get("construct") for h in g["construct"]["glyphs"]]
     top = max((h["sz"] for h in inner), default=0.0)
     full = [h for h in inner if h["sz"] >= FULL * top]

@@ -16,7 +16,8 @@ cubic curves in one font and quadratic in another never match exactly).
       reads it once a process. Glyphs nothing could name are its "unresolved": [page, x, y, font, outline key] per
       source.
 Glyphs nothing names (a font no one has installed) are named by hand in shared/glyph_names.json (every course's), by outline
-key (the table lists the key with each unresolved glyph).
+key (the table lists the key with each unresolved glyph), or, where the glyph's outline cannot be read (its subset not
+found: every such glyph has the same empty key), by its place ("positions": "<course>/<source>:<page>:<x>:<y>").
 """
 import glob, hashlib, json, logging, os, unicodedata
 from collections import Counter, defaultdict
@@ -28,10 +29,10 @@ from fontTools.pens.boundsPen import BoundsPen
 from fontTools.pens.recordingPen import RecordingPen, DecomposingRecordingPen
 from fontTools.agl import toUnicode
 import fonts
-from common import COURSE_DIR, PAPERS_DIR, SHARED_DIR
-from converter.symbols import symbol_char, dingbat_char, font_char, is_unnamed, MTEXTRA
+from common import COURSE, COURSE_DIR, PAPERS_DIR, SHARED_DIR
+from converter.symbols import symbol_char, dingbat_char, font_char, is_unnamed, blank_code, MTEXTRA
 
-VERSION = 9
+VERSION = 10           # (10: glyphs coded as zero-width or format characters with ink are unnamed)
 CACHE = os.path.join(COURSE_DIR, "cache", "convert", "names.json")
 BY_HAND = os.path.join(SHARED_DIR, "glyph_names.json")   # (every course's: an outline key is a font's glyph)
 AGREE = 0.8          # share of a key's votes its winner needs
@@ -203,7 +204,7 @@ def _reference_shapes(fn, path):
             c = MTEXTRA.get(gname) if fn.startswith("mtextra") else \
                 dingbat_char(ch, "wingdings2" if "wingdng2" in fn else "wingdings" if "wingd" in fn else "") \
                 or symbol_char(ch, fn.startswith("symbol"))
-            if c is None or is_unnamed(c) or c.isspace() or not _candidate(c):
+            if c is None or is_unnamed(c) or c.isspace() or blank_code(ord(c[0])) or not _candidate(c):
                 continue
             try:
                 pen = DecomposingRecordingPen(gs); gs[gname].draw(pen)
@@ -260,8 +261,8 @@ def reference_keys():
             c = MTEXTRA.get(gname) if "mtextra" in family else \
                 dingbat_char(ch, "wingdings2" if "wingdng2" in family else "wingdings" if "wingd" in family else "") \
                 or symbol_char(ch, "symbol" in family)
-            if c is None or is_unnamed(c) or c.isspace():
-                continue
+            if c is None or is_unnamed(c) or c.isspace() or blank_code(ord(c[0])):   # (a font mapping U+200B to its
+                continue                                                               # middle dot's outline)
             try:
                 pen = DecomposingRecordingPen(gs); gs[gname].draw(pen)
             except Exception:
@@ -286,7 +287,7 @@ def _glyph_namer(doc, xref, ext):
         if gid >= len(order):
             return None
         u = toUnicode(order[gid])
-        return u if len(u) == 1 and not is_unnamed(u) else None
+        return u if len(u) == 1 and not is_unnamed(u) and not blank_code(ord(u)) else None   # ("uni200B" on a point)
     return name
 
 
@@ -364,10 +365,10 @@ def traced_glyphs(path):
                             except Exception:
                                 keys[(xref, gid)] = None
                         k = keys[(xref, gid)]           # (outline with metrics, outline alone)
-                if u == 32:                             # a space with ink is a glyph the PDF calls a space (Word's
+                if blank_code(u):                       # a space with ink is a glyph the PDF calls a space (Word's
                     if k is None or not k[2]:           # Cambria Math maps every digit of a formula to U+0020: old
-                        continue                        # 2014 scheme Q31 (c)): unnamed, for the table to name
-                    u = 0xFFFD
+                        continue                        # 2014 scheme Q31 (c); 2018 AH's points coded U+200B):
+                    u = 0xFFFD                          # unnamed, for the table to name
                 yield page.number, round(ox, 2), round(oy, 2), chr(u), span["font"], k, gname
 
 
@@ -401,7 +402,9 @@ def build(force=False):
             elif src in course:
                 pending[src].append((pno, x, y, font, k, gname))
     named, unresolved = {}, {}
-    by_hand = {k: v["c"] for k, v in json.load(open(BY_HAND))["keys"].items()} if os.path.exists(BY_HAND) else {}
+    hand = json.load(open(BY_HAND)) if os.path.exists(BY_HAND) else {}
+    by_hand = {k: v["c"] for k, v in hand.get("keys", {}).items()}
+    by_place = {k: v["c"] for k, v in hand.get("positions", {}).items()}   # "<course>/<source>:<page>:<x>:<y>"
     ref = reference_keys() if any(pending.values()) else {}
     shapes = {}
     for src, items in sorted(pending.items()):
@@ -418,6 +421,8 @@ def build(force=False):
                 named.setdefault(src, {})[f"{pno}:{x:.2f}:{y:.2f}"] = shape
             elif k is not None and k[1] in by_hand:
                 named.setdefault(src, {})[f"{pno}:{x:.2f}:{y:.2f}"] = by_hand[k[1]]
+            elif f"{COURSE}/{src}:{pno}:{x:.2f}:{y:.2f}" in by_place:   # (a glyph whose outline cannot be read: its
+                named.setdefault(src, {})[f"{pno}:{x:.2f}:{y:.2f}"] = by_place[f"{COURSE}/{src}:{pno}:{x:.2f}:{y:.2f}"]
             else:
                 unresolved.setdefault(src, []).append([pno, x, y, font, k[1] if k is not None else None])
     table = {"version": VERSION, "stamp": stamp, "named": named, "unresolved": unresolved,

@@ -93,7 +93,13 @@ tools/tests/               pytest units and the layout fixtures shared with Node
   traced glyphs and cached. Fallbacks in order: the glyph name in the font program; an installed copy of the font
   (Symbol, Wingdings, MT Extra, Times, Arial, Trebuchet, Calibri, Cambria) by outline key, then by drawn shape; then
   `shared/glyph_names.json` (every course's: an outline key is a font's glyph wherever it is used), named by hand by
-  outline key. A glyph still unnamed fails coverage.
+  outline key. A glyph still unnamed fails coverage. A glyph with ink that the PDF codes as what prints nothing (a
+  space, a format or other default-ignorable code: the 2018 and 2020 AH papers' decimal points coded U+200B, a
+  zero-width space, so "1·31" showed as "131") is unnamed too, and nothing is named so: a font program's glyph name
+  or an installed font's code for an outline never names a glyph with a code that prints nothing
+  (`symbols.blank_code`). Those points' outlines cannot be read (their subset is not found: every such glyph gets
+  the same empty outline key, which an installed font's zero-width glyphs match), so `shared/glyph_names.json` names
+  them by place ("positions"), as it does Higher 2018 Q11's "7" (option C's ⁹⁷₄₀Zr, read "⁹₄₀Zr" before).
 - **Drawing items**: rules (straight horizontal or vertical lines, thin boxes), shapes (curves, diagonals, filled
   paths), pictures. White boxes dropped.
 - **Row**: the glyphs on one baseline along their direction (origins within 0.5 pt), scripts attached. Rotated
@@ -165,6 +171,13 @@ its own (Symbol has none: "ê" is the bracket piece ⎢, revised AH 2014's schem
   subscript (a sign or bracket piece is never a base; a script is smaller than its base). Nuclear prescripts are
   written `\prescript{208}{82}{\mathrm{Pb}}` (mathtools: the numbers flush right against the symbol, as printed).
   MathType writes a line's scripts in one run, so glyphs are ordered by x, never merged by content order across a gap.
+  Small letters or digits on a letter's own baseline right after it, not lowered, are its subscript too (the 2016 AH
+  scheme's "T_kelvin = b/λ_peak", the words at 0.58 of the letters); they never set the formula's size. A big operator
+  (∫ ∑ ∏ ∮) on a baseline of its own, 1.2 times its row's size or more and up to 0.45 em lower (MathType centres its
+  1.5 em ∫ on the axis), with nothing of its own row beside it, joins the row it stands against, on its baseline (old
+  2007 scheme Q1's "∫ds = ∫(u + at)·dt", the modern schemes' "s = ∫ v.dt"): left on its own line it was an object of
+  its own, which the re-set text ran over. Brackets alone on a baseline of their own, up to 0.25 em off a row and
+  beside it (MathType sets them larger and lower: 0.2 em round 2026's "(∫ v.dt)"), join that row the same way.
 - **What is maths**: real formulas only (a cluster of glyphs in maths fonts with what binds them: fraction bars,
   roots, tall brackets, stacked indices, and the body-font digits and operators inside it) and variables. Text set as
   text stays text, Symbol characters included; a Symbol glyph joins a formula only between maths glyphs or inside a
@@ -181,7 +194,18 @@ its own (Symbol has none: "ê" is the bracket piece ⎢, revised AH 2014's schem
   11 pt in 12 pt (most schemes': the 2025 scheme's θ, = and digits all at 11.81 pt) give the formula `num`: 1.0.
 - **LaTeX**: glyphs in x order with their script levels; fractions from the bars (solid rules: a dashed line is a
   diagram's, N5 2025 P2 Q14's layer lines between its labels; numerator on the bar, denominator under it; narrower bars
-  first); roots from a bar with a stroke, or a "√" glyph over what follows; tall brackets as
+  first; each part ends within its bar, a quarter em past it at most (a part typed with spaces: old 2007 Q10's "λℓ"
+  over "2d"), its run along its row ending at a relation or operator sign and never taking a mark: so an old scheme's
+  underlined numerator over a line of its own is a fraction, "= λ" over "2", "E = -GMm" over "r", and the "(½)" on a
+  denominator's line under a long bar is not the denominator's; each part holds a letter or digit (a bracket's piece
+  over the next line's d̄ is no numerator: Higher 2024 scheme Q8); a rule with another at its height an em or less
+  from an end, the line above it running on over the gap, is an underline broken at its spaces, no bar: old Higher
+  2013 Q30's "1·00 × 10⁻⁴" over "3·142 × 10⁻¹⁹" stays as printed rather than become a fraction of its first pieces,
+  while fractions side by side, "a/3 + b/2", "1/2π √(k/m)", have nothing on their numerators' line between them; a
+  denominator is its first line under the bar, found by its full-size letters and digits, with what is set into that
+  line or reaches well into it (a tall bracket and the lines it holds: N5 2023 Q10's "1/((2.0 × 10⁻⁴)/9)"): the line
+  under it is never the denominator's, though within DEN of the body size (2026 AH scheme Q13's working set at 7 pt,
+  its "W = QV" under a denominator)); roots from a bar with a stroke, or a "√" glyph over what follows; tall brackets as
   `\left( … \right)` (pieces stacked at one x, a new bracket starting at a top piece under a finished one: brackets
   set one under the other); MathType's accents (MT Extra's dot, hat, tilde, arrow) set over a glyph as `\dot{H}`,
   the glyph maths however it is set; Greek and symbols by their Unicode names; italic letters as variables, upright multi-letter runs
@@ -195,7 +219,9 @@ its own (Symbol has none: "ê" is the bracket piece ⎢, revised AH 2014's schem
   old AH schemes draw a tick, a down-stroke and the up-stroke with the vinculum apart; a level line one of those paths
   holds besides is a bar of its own: the fraction under the vinculum) and the strokes inside a sign also filled as one
   outline (AH 2025-2026: one sign, not a root of a root); a narrow curved shape beside a formula is a bracket; a stroke
-  along a rising diagonal is a slash; a short rule just above a letter is an overline (`\bar`), never a rule running on
+  along a rising diagonal is a slash, one through a single letter's or digit's middle (2 em long at most) cancels it,
+  `\cancel{m}` (old 2007 scheme Q3's "½ m̸v² = GMm̸/r"; a struck letter is always maths); a short rule just above
+  a letter is an overline (`\bar`), never a rule running on
   into another at its height (graph paper drawn a square at a time over a label) nor one over glyphs a gap apart (an
   axis under "(0)" and "f"). A filled or curved path inside a formula's box is a character drawn as an outline,
   missing from the text layer (a rectangle never is: a grid square, a shaded box): the formula fails ("outline
@@ -290,10 +316,18 @@ columns at its printed place, crossing columns where the paper does; labels are 
 columns get roles from what their cells hold (labels; the first column with a marks slot, or a column after the text
 no wider than 80 pt holding a lone number or nothing: Max mark; a second: the old outer margin's total, left out with
 its number; the first text column: Expected response; the next: Additional guidance). A row the scheme labels below a
-part the paper prints without parts of its own is that part's ("9 (a)(i)" for the paper's 9(a): `parts.py`). A row
+part the paper prints without parts of its own is that part's ("9 (a)(i)" for the paper's 9(a): `parts.py`); where
+that part has its row already, the label was no label (a line's first letter, old AH 2008 Q10 (b)'s "i_pviolet"; a
+graph's axis, old AH 2013 Q10's "Current (A)") and its row runs on: never a row the paper has no part for, sorted
+after the others. A row cut at its (A), (B) sub-items inside one table row (old 2007 Q10 (a)(i)) keeps to its region:
+a table whose rules run on a line or more past it begins and ends with it, a rule across the table on its edge is its
+border (never a figure), and without a table of its own its leftmost text, the question's number, is the number slot.
+A row
 printing no max mark takes its part's from the paper, in the Max mark column (where the question's other rows have it
 when its own grid leaves the column out: revised AH 2015 Q2 (b)(i)); a question without parts takes the paper's total
-"(3)" (revised AH 2015's open questions print no other). The response column's empty left margin (old schemes printed their labels inside it) is taken off, down to
+"(3)" (revised AH 2015's open questions print no other). A row holds what its texts' formulas print above their first
+line and below their last (`_reach`: 2008 Q8 (a)(i)'s fraction set level with the row's label, its numerator over
+the row's top). The response column's empty left margin (old schemes printed their labels inside it) is taken off, down to
 the modern 6 pt. A figure drawn only from straight rules is the table's own rules, dropped. Nothing is re-arranged to
 fit the modern widths: an attempt to split rows into the modern columns broke everything that spans columns.
 
@@ -302,7 +336,9 @@ fit the modern widths: an attempt to split rows into the modern columns broke ev
 The question file: `format`, `course`, `id`, `origin`, `source`, `type`, `answer`, `marks`, `meta` and `parts` from
 the classification (givens as runs, the decimal point made the paper's), `style` from the profile, `pieces` and `ms`.
 Object ids are `o1`, `o2`… in reading order (pieces in order, then top to bottom, left to right, groups before their
-children).
+children). A piece's frame holds what its texts' formulas print above and below their lines (a fraction's numerator
+over a text's first line, its denominator under its last: 2016 AH Q8's stem ending "Δx Δp ≥ h/4π" lost its "4π" to
+the crop), so the original's crop and the site's piece both show it.
 
 ### Drawing files (`drawings.py`)
 

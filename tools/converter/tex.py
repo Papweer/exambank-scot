@@ -14,7 +14,7 @@ font's) is \\mathrm{λ}; a gap of a word space between two operands keeps a spac
 """
 import re, statistics, unicodedata
 from converter.maths import FUNCTIONS, BAR_MAX, BRACKET, ACCENTS, drawn_surd, with_scripts, segments, radicals, \
-    stacks, bracket_of, surd_before, overlined, accents
+    stacks, bracket_of, surd_before, overlined, accents, level_subscripts, cancels
 from converter.symbols import BINARY, canon as _canon
 from converter.geometry import centre_x
 
@@ -67,8 +67,10 @@ def latex(f, page, size):
     gs = [{**by_n[n], "c": chars.get(n, by_n[n]["c"])} for n in f["glyphs"] if n in by_n]
     gs += f.get("drawn", [])                                 # brackets drawn as shapes
     gs = _long_arrows(accents([g for g in gs if not g["c"].isspace()]))
-    ds = [(i, s) for i in f["drawings"] for s in segments(page["drawings"][i])]
-    for idx, bar, sign, bars in radicals([(i, page["drawings"][i]) for i in f["drawings"]]):   # a root drawn with its
+    gs = cancels(gs, [(i, page["drawings"][i]) for i in f["drawings"]])     # (struck through: \\cancel, its stroke
+    struck = {g["cancel"] for g in gs if g.get("cancel") is not None}       # no rule of the formula's)
+    ds = [(i, s) for i in f["drawings"] if i not in struck for s in segments(page["drawings"][i])]
+    for idx, bar, sign, bars in radicals([(i, page["drawings"][i]) for i in f["drawings"] if i not in struck]):   # a root drawn with its
         ds = [(i, d) for i, d in ds if i not in idx]           # vinculum: its drawings (every segment of them) make one
         ds.append((None, {"k": "h", "r": bar, "items": [], "sign": sign}))   # bar, the rules they hold besides theirs
         ds += [(None, b) for b in bars]
@@ -260,7 +262,11 @@ def _tall(gs):
 
 
 def _ch(g):
-    """one glyph's LaTeX (with its accent: \\dot{H})"""
+    """one glyph's LaTeX (with its accent: \\dot{H}; struck through: \\cancel{m})"""
+    if g.get("cancel") is not None:
+        inner = _ch({k: v for k, v in g.items() if k != "cancel"})
+        upright = g["c"].isascii() and g["c"].isalpha() and not _italic(g) and not g.get("acc")
+        return r"\cancel{" + (r"\mathrm{" + inner + "}" if upright else inner) + "}"
     if g.get("acc"):
         inner = _ch({k: v for k, v in g.items() if k != "acc"})
         upright = g["c"].isascii() and g["c"].isalpha() and not _italic(g)
@@ -339,7 +345,11 @@ def _levels(glyphs):
     top = max(g["sz"] for g in glyphs)
     main = [g for g in glyphs if g["sz"] >= FULL * top]
     base_y = statistics.median(g["y"] for g in main)
+    subs = level_subscripts(glyphs)                            # (a subscript set on its letter's baseline: T_kelvin)
     for g in glyphs:
+        if id(g) in subs:
+            levels[id(g)] = -1
+            continue
         d = base_y - g["y"]
         small = g["sz"] < 0.8 * top                            # a script, however little it is raised or lowered
         levels[id(g)] = 0 if not small and (abs(d) < 0.15 * g["sz"] or g["c"] in "()[]{}") else \
@@ -420,7 +430,7 @@ def _emit(atoms, toks, path, expect, size):
         else:
             expect.append((canon(c), path, b["bb"][0], b["y"]))
             _expect_accent(b, path, expect)
-            upright = c.isascii() and c.isalpha() and not _italic(b) and not b.get("acc")
+            upright = c.isascii() and c.isalpha() and not _italic(b) and not b.get("acc") and b.get("cancel") is None
             post = _scripts(a["post"][1], a["post"][-1], path, expect)
             if upright and not post:                         # (after its prescripts: ⁴₂He is {}^{4}_{2}\mathrm{He})
                 if pre:

@@ -97,7 +97,24 @@ def _section_object(sec, style, src):
                             max(g["bb"][2] for g in gs), max(g["bb"][3] for g in gs)]
     m = layout.metrics()["Regular"]
     obj["_h"] = last + (-m["descent"] / m["upem"]) * style["size"]
+    if "rot" not in sec:                                  # its formulas' reach past its lines' (a fraction's
+        reach = _reach(sec, style, obj["_h"])              # numerator over its first line, its denominator under
+        if reach != (0.0, 0.0):                            # its last: what frames and rows must hold, 2016 Q8's
+            obj["_reach"] = reach                          # "Δx Δp ≥ h/4π" ending its stem)
     return obj
+
+
+def _reach(sec, style, h):
+    """how far a text's formulas print above its top and below its bottom (h), by where the layout model sets their
+    lines -> (above, below), in pt"""
+    above = below = 0.0
+    for ln in layout.place_runs(sec, style):
+        for p in ln["runs"]:
+            ph = p["run"].get("ph")
+            if ph:
+                above = max(above, ph["h"] - ln["baseline"])
+                below = max(below, ln["baseline"] + ph["d"] - h)
+    return (R(above), R(below)) if above > 0.5 or below > 0.5 else (0.0, 0.0)
 
 
 def _slot_object(sl, src, style):
@@ -128,7 +145,7 @@ def _frame(side, src, region, objs):
     else:
         fx = min((v[0] for v in vrules), default=rect[0])
         right = max((v[2] for v in vrules), default=rect[2])
-    fy = min((o["y"] for o in objs), default=rect[1])
+    fy = min((o["y"] - o.get("_reach", (0.0, 0.0))[0] for o in objs), default=rect[1])
     widest = max((o["x"] + o.get("w", 0.0) for o in objs), default=right)
     return fx, fy, max(right, widest) - fx                 # never narrower than what it holds (Paper 1's wider column)
 
@@ -155,7 +172,11 @@ def _tables(side, src, piece, rno, items, secs, objs, style, qnum=None):
     words = [g["bb"] for g in gs if not g["c"].isspace()]
     out = []
     for grid in tables.grids(ds, exclude, words, side == "ms"):
-        xs, ys = grid["xs"], grid["ys"]
+        xs, ys, past = grid["xs"], list(grid["ys"]), style["size"]
+        if ys[0] < rect[1] - past and ys[1] > rect[1] + 1.0:         # a table whose rules run on a line or more past
+            ys[0] = rect[1]                                          # the region (a row cut at its (A), (B)
+        if ys[-1] > rect[3] + past and ys[-2] < rect[3] - 1.0:       # sub-items: old 2007 scheme Q10 (a)(i)) begins
+            ys[-1] = rect[3]                                         # and ends with it
         cells = []
         for cell in grid["cells"]:
             r, c, rs, cs = cell["r"], cell["c"], cell.get("rs", 1), cell.get("cs", 1)
@@ -188,6 +209,16 @@ def _tables(side, src, piece, rno, items, secs, objs, style, qnum=None):
                     "cols": [R(b - a) for a, b in zip(xs, xs[1:])], "rows": [R(b - a) for a, b in zip(ys, ys[1:])],
                     "cells": [c for c in cells], "rules": grid["rules"], "stroke": grid["stroke"]})
     return out
+
+
+def _number_slot(objs, qnum):
+    """a marking region without a table of its own (a row cut at its (A), (B) sub-items, its rules the next region's:
+    old 2007 scheme Q10 (a)(i)(A)): the question's number, its leftmost text, is the number slot, as in a table's first
+    column"""
+    texts = [o for o in objs if o["t"] == "text"]
+    for k, o in enumerate(objs):
+        if o["t"] == "text" and scheme.plain(o).rstrip(".") == str(qnum) and o["x"] <= min(t["x"] for t in texts) + 0.5:
+            objs[k] = {"t": "slot", "k": "num", "x": o["x"], "y": o["y"], "_h": o["_h"], "_fill": o["paras"][0]["runs"][0]}
 
 
 def _margin_marks(src, region, objs, part, style):
@@ -256,6 +287,10 @@ def _table_rules(ds, rect, page_w):
     ends = {y for _, r in claimed for y in (r[1], r[3])}
     out = set(table)
     out |= {i for i, d in ds if d["k"] == "h" and any(abs((d["r"][1] + d["r"][3]) / 2 - y) <= 1.5 for y in ends)}
+    out |= {i for i, d in ds if d["k"] == "h" and d["r"][2] - d["r"][0] >= BORDER * page_w    # a rule across the table
+            and min(abs(d["r"][1] - rect[1]), abs(d["r"][3] - rect[3])) <= 1.5}          # on the region's edge: its
+                                                                                          # border (a row cut at its
+                                                                                          # (A): old 2007 Q10 (a)(i))
     on = lambda x, y: any(abs(x - (r[0] + r[2]) / 2) <= 1.5 and r[1] - 1.5 <= y <= r[3] + 1.5 for _, r in claimed)
     out |= {i for i, d in ds if d["k"] == "h" and on(d["r"][0], (d["r"][1] + d["r"][3]) / 2)
             and on(d["r"][2], (d["r"][1] + d["r"][3]) / 2)}
@@ -275,6 +310,7 @@ def _table_rules(ds, rect, page_w):
     return out
 
 
+BORDER = 0.6         # of the page's width: a scheme's rule this long on a row's edge is the row's border
 RULE_JOIN = 2.0      # pt: vertical rule pieces at one x this close end to end are one rule (a crossing rule between)
 
 
@@ -368,6 +404,8 @@ def _piece(side, src, piece, items, secs, sls, style, numbering, qnum=None, mcq=
     for rno, region in enumerate(piece["regions"]):
         objs = by_region.get(rno, [])
         objs += _tables(side, src, piece, rno, items[rno], raw.get(rno, []), objs, style, qnum)
+        if side == "ms" and not any(o["t"] == "table" for o in objs):
+            _number_slot(objs, qnum)
         if side == "ms" and not any(o.get("k") == "marks" for o, _, _ in walk(objs)):
             _margin_marks(src, region, objs, piece["key"], style)
         page, rect, gs, ds = items[rno]
@@ -401,7 +439,7 @@ def _piece(side, src, piece, items, secs, sls, style, numbering, qnum=None, mcq=
             o["from"] = [o["x"], o["y"], R(o["x"] + o.get("w", 0.0)), R(o["y"] + o["_h"])]
             if o["t"] == "text":
                 o["w"] = R(o["w"])
-            bottom = max(bottom, o["y"] + o["_h"])
+            bottom = max(bottom, o["y"] + o["_h"] + o.get("_reach", (0.0, 0.0))[1])
             objects.append(o)
     return {"w": R(w or 0.0), "h": R(bottom), "source": source, "objects": objects, "_drawn": drawn, "_space": R(space)}
 

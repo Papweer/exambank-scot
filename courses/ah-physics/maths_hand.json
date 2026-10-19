@@ -21,9 +21,13 @@
    "tex": "\\left(\\begin{aligned}&opd=n\\times gpd\\\\&gpd=2d\\\\&opd=2nd\\\\&opd=\\left(m+\\dfrac{1}{2}\\right)λ\\end{aligned}\\right)",
    "note": "one tall bracket round four lines of working"
   },
-  "modern_2025_ms:16:133,389,305,450": {
-   "tex": "\\begin{aligned}&r_{2_{H}}=\\dfrac{3.34\\times10^{-27}\\times2.13\\times10^{6}}{1.60\\times10^{-19}\\times0.65}\\\\&r_{3_{H}}=\\dfrac{5.01\\times10^{-27}\\times2.13\\times10^{6}}{1.60\\times10^{-19}\\times0.65}\\\\&Δx=2\\times\\left(\\left(\\dfrac{5.01\\times10^{-27}\\times2.13\\times10^{6}}{1.60\\times10^{-19}\\times0.65}\\right)-\\left(\\dfrac{3.34\\times10^{-27}\\times2.13\\times10^{6}}{1.60\\times10^{-19}\\times0.65}\\right)\\right)\\end{aligned}",
-   "note": "three lines of working set as one formula"
+  "modern_2025_ms:16:133,389,212,407": {
+   "tex": "r_{2_{H}}=\\dfrac{3.34\\times10^{-27}\\times2.13\\times10^{6}}{1.60\\times10^{-19}\\times0.65}",
+   "note": "H a subscript of the subscript 2 (the rules read r_{2H})"
+  },
+  "modern_2025_ms:16:133,409,210,427": {
+   "tex": "r_{3_{H}}=\\dfrac{5.01\\times10^{-27}\\times2.13\\times10^{6}}{1.60\\times10^{-19}\\times0.65}",
+   "note": "H a subscript of the subscript 3 (the rules read r_{3H})"
   },
   "modern_2025_ms:5:134,320,265,345": {
    "tex": "Δv=\\dfrac{2\\times1.7\\times10^{4}\\times9.8\\times(6.4\\times10^{6}+3.6\\times10^{5})}{9.8\\times(6.4\\times10^{6}+3.6\\times10^{5})+(1.7\\times10^{4})^{2}}",
@@ -36,10 +40,6 @@
   "modern_2025_ms:8:134,247,283,282": {
    "tex": "\\left(\\begin{aligned}&W=QV\\\\&W=1.60\\times10^{-19}\\times5.56\\times10^{9}\\end{aligned}\\right)",
    "note": "one tall bracket round two lines of working"
-  },
-  "old_ah_2009_ms:7:133,632,189,658": {
-   "tex": "\\cancel{m}v^{2}=\\dfrac{GM\\cancel{m}}{r}",
-   "note": "the scheme strikes through each m (cancelled)"
   },
   "old_ah_2009_ms:8:125,284,224,317": {
    "tex": "ρ=\\dfrac{4{\\cdot}58\\times10^{30}}{{}^{4}\\!/_{3}\\,π\\times\\left(6{\\cdot}8\\times10^{3}\\right)^{3}}",

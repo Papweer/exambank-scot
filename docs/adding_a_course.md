@@ -172,6 +172,11 @@ Pitfalls:
 - Sorting labels by their rows' y misorders "(A)" printed level with "(i)": keep the reading order.
 - After changing an index tool, run it on the other courses too and read `git diff` of their `index/` files: each
   change must be a correction (Higher 2015 Q1's row moved to its table's rule).
+- A scheme's "label" naming a part the paper does not have, under a part that has its row already, is no label: a
+  variable starting a line (old AH 2008 Q10 (b)'s "i_pviolet") or a graph's axis "(A)" (old AH 2013 Q10). Its row
+  was sorted after the others, so the review showed (b), (c), (b)(i); the review's crop of the original follows the
+  converted pieces, so an order that looks wrong there is an index error, not the paper's. `parts.py` now joins such
+  a row to its part's.
 
 ## 4. The classification files' facts
 
@@ -245,12 +250,28 @@ Pitfalls:
   lists any question much slower than at the baseline.
 - A rule right for the new course can move another course's output: AH's band joining made a false table in N5 2022
   P2 Q9 and an empty band shifted N5's scheme rows 4.75 pt; both were caught by reading the sweep's differences.
+- A rule that reads more as maths reads more that is not: in the AH review's block, "=" ending a numerator made a
+  bracket's piece over the next line's d̄ a numerator (Higher 2024 Q8) and an underline broken at its spaces a
+  fraction of its first pieces (old Higher 2013 Q30), and the \cancel rule struck a diagram's "30º" (old Higher 2010
+  Q28). The sweep showed each; read every formula a sweep adds or changes, not only the checks' totals. The first
+  guard against broken underlines also broke fractions side by side ("a/3 + b/2"), which no sampled question held:
+  only the full run showed it (AH 2016-2026 Q1, 2020 Q7). Read the full run's check totals against the baseline's
+  before the commit, never the sweep's alone. And read the LaTeX the full diff adds and removes: the maths check
+  compares each formula with itself, so a glyph moved into the wrong formula passes it (2026 AH Q13's "W = QV" taken
+  into the denominator above, then its π and points cut out by a raised point taken for the denominator's line).
+- A printed character can reach the output as one that prints nothing: AH 2018's decimal points, coded U+200B in a
+  subset whose outlines are not found, showed "1·31" as "131", and Higher 2018 Q11's option ⁹⁷₄₀Zr as ⁹₄₀Zr; every
+  check passed. `names.py` now never names a glyph with ink by a code that prints nothing, so such a glyph is listed
+  unresolved; name it in `shared/glyph_names.json` (by place when its outline cannot be read). Search a new course's
+  export for U+200B and the like.
 - New papers bring new kerning pairs: rebuild sqa-font (`tools/sqa_font.py`), then the layout fixtures
   (`tools/tests/make_layout_fixtures.py`) and `npm run test:layout`, or the layout tests fail on a few hundredths of a
   point.
 - What no general rule reads is given by hand and listed, not chased: MathType's piles of working inside one bracket
-  (AH 2024-2025 schemes, `maths_hand.json` as `aligned` rows), struck-through working (`\cancel`), a figure's box
-  reaching into the text of an imprint paper.
+  (AH 2024-2025 schemes, `maths_hand.json` as `aligned` rows), a figure's box reaching into the text of an imprint
+  paper. When a rule comes to read what was given by hand (struck-through working, `\cancel`, after the AH review),
+  remove the hand entry: a stored answer goes with a formula overlapping its box by half, and a line the rules now read
+  as two formulas can take the old whole-line answer twice.
 
 ## 6. The classification
 
