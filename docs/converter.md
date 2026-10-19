@@ -514,8 +514,9 @@ Batches API, `tools/batches.py`: half the price; a second batch for the answers 
 is kept only if it passes the same check. Answers are stored in `courses/<course>/maths_model.json` (kept: paid for) and
 reused; what neither the rules nor the model read is written by hand in `courses/<course>/maths_hand.json` (LaTeX, or
 "not a formula"), which wins. Stored answers are keyed by the formula's page and box and go with the formula whose box
-overlaps theirs by half or more. Higher Physics: 17 formulas sent, 13 answers kept, 2 read by hand, 5 clusters not
-formulas; all 4,518 formulas pass.
+overlaps theirs by half or more. An answer ending in the stop or comma the text prints straight after the formula
+loses it (the image can hold it: AH Mathematics 2019 Q5's "y = t², t > 0, find"). Higher Physics: 17 formulas sent,
+13 answers kept, 2 read by hand, 5 clusters not formulas; all 4,518 formulas pass.
 
 ## Running
 

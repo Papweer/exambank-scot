@@ -39,10 +39,15 @@ SIZE_TOL = 0.05         # pt: a size this close to the style's is the style's
 def _clean_runs(rs, src, pno, style, turned=False):
     from converter.maths_model import choose
     out = []
-    for r in rs:
+    for i, r in enumerate(rs):
         if r.get("ph"):                                   # a formula: its LaTeX (the model's where the rules failed),
             ph = r["ph"]                                  # and its printed box for the checks
-            t, _, expect = choose(src, pno, ph, style["size"])
+            t, how, expect = choose(src, pno, ph, style["size"])
+            if how == "model":                            # the model reads a crop, which can hold the stop or comma
+                after = rs[i + 1].get("s", "") if i + 1 < len(rs) else ""     # printed after it as text (2019
+                m = re.search(r"([.,])\s*$", t)                                 # Q5's "t > 0, find")
+                if m and after.lstrip()[:1] == m.group(1):
+                    t = t[:m.start()].rstrip()
             run = {"tex": t, "_ph": {"w": R(ph["w"]), "h": R(ph["h"]), "d": R(ph["d"])}}
             if abs(ph["size"] - style["size"]) > SIZE_TOL:
                 run["size"] = R(ph["size"])
