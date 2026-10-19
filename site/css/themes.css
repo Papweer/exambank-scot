@@ -4,3 +4,5 @@
 .th-mh { margin: 6px 10px 2px; font-size: .78em; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--subtext0); }
 .th-mitem { min-height: calc(var(--ctl) - 2px); padding-block: 4px; }
 .th-mitem .theme-dot { width: 16px; height: 16px; }
+.th-fonts { display: grid; grid-template-columns: 1fr 1fr; gap: 0 4px; }   /* (each font's name in itself) */
+.th-fitem { min-height: calc(var(--ctl) - 2px); padding-block: 4px; font-size: 14px; }

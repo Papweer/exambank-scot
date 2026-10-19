@@ -101,7 +101,7 @@ document.head.insertAdjacentHTML("beforeend", `<style id="themes">${TH_ALL.map(t
 
 // ---------- which scheme shows: the theme menu's mode (light, dark, as the device is set) and the scheme for each ----------
 const thChosen = store.get("scheme", {});                  // (only what was chosen in the menu, so a new default shows)
-const TH = { mode: "system", light: THEMES.light[0][0], dark: THEMES.dark[0][0], ...thChosen };   // (each list's first the default)
+const TH = { mode: "system", light: THEMES.light[0][0], dark: THEMES.dark[0][0], font: "IBM Plex Sans", ...thChosen };   // (each list's first the default)
 const thDevice = matchMedia("(prefers-color-scheme: dark)");
 const thPick = mode => thOf(TH[mode]) ? TH[mode] : THEMES[mode][0][0];
 function applyTheme() {
@@ -118,6 +118,32 @@ function setScheme(id) {                                   // (the scheme for it
   applyTheme();
   navbar();
 }
+// ---------- the site's font, to try others (the theme menu): Google Fonts' families, each one's stylesheet loaded the
+// first time it is shown (the site's own by page.html); the questions keep sqa-font ----------
+const TH_FONTS = [   // [family, its weights there (none: the device's own font)]
+  ["IBM Plex Sans", "400;500;600;700"], ["Inter", "400;500;600;700"], ["Source Sans 3", "400;500;600;700"], ["Noto Sans", "400;500;600;700"],
+  ["Open Sans", "400;500;600;700"], ["Lato", "400;700"], ["Roboto", "400;500;600;700"], ["Work Sans", "400;500;600;700"], ["DM Sans", "400;500;600;700"],
+  ["Manrope", "400;500;600;700"], ["Plus Jakarta Sans", "400;500;600;700"], ["Figtree", "400;500;600;700"], ["Outfit", "400;500;600;700"],
+  ["Nunito Sans", "400;500;600;700"], ["Atkinson Hyperlegible Next", "400;500;600;700"], ["Lexend", "400;500;600;700"], ["Public Sans", "400;500;600;700"],
+  ["Red Hat Text", "400;500;600;700"], ["Rubik", "400;500;600;700"], ["Poppins", "400;500;600;700"], ["Fira Sans", "400;500;600;700"],
+  ["Merriweather Sans", "400;500;600;700"], ["Libre Franklin", "400;500;600;700"], ["Onest", "400;500;600;700"], ["Source Serif 4", "400;500;600;700"],
+  ["Literata", "400;500;600;700"], ["System font", null]];
+const thFontCss = new Map([["IBM Plex Sans", Promise.resolve()]]);
+const fontCss = ([family, weights]) => weights ? thFontCss.get(family) || thFontCss.set(family, new Promise(ok => document.head.appendChild(Object.assign(document.createElement("link"),
+  { rel: "stylesheet", href: `https://fonts.googleapis.com/css2?family=${family.replace(/ /g, "+")}:wght@${weights}&display=swap`, onload: ok, onerror: ok })))).get(family) : Promise.resolve();
+const fontOf = family => TH_FONTS.find(f => f[0] === family) || TH_FONTS[0];
+const fontStack = ([family, weights]) => `${weights ? `"${family}", ` : ""}system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`;
+function applyFont() {                                     // (done once its faces are in: what is measured can be measured again)
+  const f = fontOf(TH.font);
+  document.documentElement.style.setProperty("--font", fontStack(f));
+  return fontCss(f).then(() => f[1] && Promise.all([400, 600, 700].map(w => document.fonts.load(`${w} 16px "${f[0]}"`)))).catch(() => {});
+}
+applyFont().then(() => { if ($("#navbar")?.childElementCount) measureNav(); });   // (at once, before the page is drawn)
+function setFont(family) {                                 // (the menu kept open to try the next)
+  thChoose({ font: family });
+  refillPop(themePop());
+  applyFont().then(() => { measureNav(); if (state.page !== "edit") redraw(); });
+}
 function themePop() {                                      // (light, dark or as the device is set; then every scheme, light and dark side by side)
   const dot = id => `<span class="theme-dot" style="background:${TH_PAL[id].accent};box-shadow:inset 0 0 0 5px ${TH_PAL[id].base}"></span>`;
   const item = (v, l, small, lead) => `<button class="pop-item" data-act="set-theme" data-v="${v}" aria-current="${TH.mode === v}">${lead}<span class="pi-main"><b>${l}</b><small>${small}</small></span>${TH.mode === v ? icon("check") : ""}</button>`;
@@ -126,5 +152,7 @@ function themePop() {                                      // (light, dark or as
   const column = (mode, title) => `<div class="th-mcol"><h4 class="th-mh">${title}</h4>${TH_ALL.filter(t => t[0] === mode).map(scheme).join("")}</div>`;
   return `<div class="pop-list">${item("light", "Light", thOf(thPick("light"))[2], dot(thPick("light")))}${item("dark", "Dark", thOf(thPick("dark"))[2], dot(thPick("dark")))}
     ${item("system", "Match this device", "Light or dark, as the device is set", icon("monitor"))}
-    <div class="th-mcols pop-sep">${column("light", "Light schemes")}${column("dark", "Dark schemes")}</div></div>`;
+    <div class="th-mcols pop-sep">${column("light", "Light schemes")}${column("dark", "Dark schemes")}</div>
+    <div class="pop-sep"><h4 class="th-mh">Font</h4><div class="th-fonts">${TH_FONTS.map(f => { fontCss(f); const on = fontOf(TH.font)[0] === f[0];
+      return `<button class="pop-item th-fitem" data-act="set-font" data-v="${esc(f[0])}" aria-current="${on}" style="font-family:${esc(fontStack(f))}"><span class="pi-main">${esc(f[0])}</span>${on ? icon("check") : ""}</button>`; }).join("")}</div></div></div>`;
 }

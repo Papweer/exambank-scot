@@ -200,6 +200,7 @@ document.addEventListener("click", ev => {
     case "theme-menu": return openPop(t, themePop(), "theme-pop");
     case "set-theme": closePop(); return setTheme(d.v);
     case "set-scheme": return setScheme(d.v);
+    case "set-font": return setFont(d.v);
     case "help": closePop(); return toast("Help pages come later");
     case "about": closePop(); return dialog("About this site", `<p>A bank of past-paper questions, drawn as printed, to browse, practise and build papers from. Courses with questions so far: ${esc(SITE.courses.map(c => c.name).join(", "))}.</p>
       <p>The questions and their marking instructions are from Qualifications Scotland's past papers (Qualifications Scotland was formerly the Scottish Qualifications Authority). ${esc(QS_WORDS)}</p>
