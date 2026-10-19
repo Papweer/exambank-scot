@@ -1,6 +1,7 @@
 // The start page (/<course>/home, and the address / opens it; the logo leads to it): the course shown (its questions,
 // papers and years in figures) with Change course, then the site's pages in the bar's order, each said in a line or two
-// with the way in, all alike, in a row where the screen is wide; all on one screen, a short one too. Classes start hm-.
+// with the way in, all alike, two to a row (one row where they would not fit the screen's height and it is wide enough:
+// hmFit). Classes start hm-.
 const HM_PAGES = [                                         // (in the bar's order, each as the others: no page put first)
   { page: "browse", icon: "browse", name: "Find a question", pageName: "Browse", act: "Browse questions",
     text: "Search every question, filter by topic, type and difficulty, and open any one with its marking instructions." },
@@ -27,4 +28,13 @@ function renderHome(main) {
     <div class="hm-cards">${HM_PAGES.map(card).join("")}</div>
     <p class="hm-notice">The questions and their marking instructions are from past papers, © Qualifications Scotland. This site is not
       produced or endorsed by Qualifications Scotland.</p></div>`;
+  hmFit();
+  document.fonts?.ready.then(hmFit);
 }
+function hmFit() {                                         // the pages in one row where two rows run past the screen's foot
+  const cards = $(".hm-cards");
+  if (!cards) return;
+  cards.classList.remove("hm-row");
+  cards.classList.toggle("hm-row", cards.getBoundingClientRect().bottom + scrollY > innerHeight);
+}
+addEventListener("resize", () => { if (state.page === "home") hmFit(); });

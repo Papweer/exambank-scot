@@ -14,7 +14,8 @@
 .hm-figures dd { margin: 0; font-size: 1.45em; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
 
 /* the pages */
-.hm-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--gap); }   /* (a row: a short screen holds them) */
+.hm-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap); }
+.hm-cards.hm-row { grid-template-columns: repeat(4, minmax(0, 1fr)); }   /* (a short screen: hmFit) */
 .hm-card { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding: calc(var(--pad) * 1.4); border-radius: var(--r-panel); background: var(--mantle); }
 .hm-card .btn { margin-top: auto; }
 .hm-head { display: flex; align-items: center; gap: 12px; }
@@ -22,6 +23,6 @@
 .hm-name { margin: 0; font-size: 1.15em; font-weight: 600; }
 .hm-page { color: var(--subtext0); font-size: .88em; }
 .hm-notice { color: var(--overlay1); font-size: .86em; }
-@container app (max-width: 959px) { .hm-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@container app (max-width: 559px) { .hm-cards { grid-template-columns: minmax(0, 1fr); }
+@container app (max-width: 959px) { .hm-cards.hm-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@container app (max-width: 559px) { .hm-cards, .hm-cards.hm-row { grid-template-columns: minmax(0, 1fr); }
                                     .hm-figures > div { padding: 8px 10px; } .hm-figures dd { font-size: 1.2em; } }
