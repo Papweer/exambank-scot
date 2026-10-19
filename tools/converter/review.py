@@ -254,8 +254,9 @@ class _Places:
 def question_list(ids):
     """the questions the review page shows, with what it filters by (from the development export), the sides each
     has and why each still needs a look (todo), and the comparison's objects not cleared where it is current -> how
-    many"""
+    many (a run of some questions keeps the others' entries; a question no longer in the course leaves the list)"""
     import glob
+    from converter import spec
     have = {os.path.basename(p)[:-5] for p in glob.glob(os.path.join(REVIEW_DIR, "site", "q", "*.json"))}
     old = {q["id"]: q for q in json.load(open(QUESTION_LIST))} if os.path.exists(QUESTION_LIST) else {}
     for qid in ids:
@@ -268,7 +269,8 @@ def question_list(ids):
             if verdict:
                 old[qid]["compare"] = verdict
             old[qid]["todo"] = todo(qid, q)
-    items = sorted(old.values(), key=lambda q: q["id"])
+    live = set(spec.distinct_ids())
+    items = sorted((q for q in old.values() if q["id"] in live), key=lambda q: q["id"])
     os.makedirs(os.path.dirname(QUESTION_LIST), exist_ok=True)
     with open(QUESTION_LIST, "w") as fh:
         json.dump(items, fh, separators=(",", ":"))

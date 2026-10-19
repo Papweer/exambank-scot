@@ -24,7 +24,8 @@ Commands, run alone:
   compare       draw the pieces in Chromium and compare them word by word with the original
   maths-model   formulas failing the maths check, sent to the model as a batch (paid)
 """
-import argparse, json, os, signal, sys, time
+import argparse, json, os, re, signal, sys, time
+from collections import Counter
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import COURSE_DIR, testset_ids
 from converter import names as names_mod, spec, checks, review, compare, export
@@ -135,6 +136,26 @@ class Build:
             self.before = checks.texts(q)
             self._q = assemble.re_set(q)
         return self._q
+
+
+def cause(why):
+    """a failure's reason with its particulars left out (where, which object, numbers, quoted characters): what
+    failures of one kind share, to fix the commonest first ("sized differently", "table: leaves its cell")"""
+    w = re.sub(r"\{.*\}", "{…}", why)
+    w = re.sub(r"'[^']*'|\"[^\"]*\"", "…", w)
+    w = re.sub(r"\b(in )?(paper|ms)\b\s+[\w.]+", "", w)
+    w = re.sub(r"\bo\d+\b|\bp\d+\b|-?\d+(\.\d+)?|\b[A-Z](-[A-Z]|[A-Z]+)\b", "", w)   # (option letters: "BCDE")
+    head, _, rest = re.sub(r"\s+", " ", w).strip(" :;,.()…").partition(":")
+    words = [x for x in (x.strip("(),;.") for x in rest.split()) if x and x not in ("…", "{…}")]
+    return (head.strip() + (": " + " ".join(words[:4]) if len(head.split()) <= 1 and words else ""))[:60] \
+        if head.strip() else " ".join(words)[:60]
+
+
+def causes(reports):
+    """the failures' reasons by cause, the commonest first: "sized differently 72, crop 29…" (a stage's reports with
+    "bad": [{"why"}])"""
+    c = Counter(cause(b["why"]) for r in reports.values() for b in r.get("bad", []) if isinstance(b, dict) and "why" in b)
+    return ", ".join(f"{k} {n}" for k, n in c.most_common(8))
 
 
 class Stage:
@@ -299,7 +320,8 @@ def run(names, ids):
             for line in st.lines(qid, r):
                 print(line)
         text, n_bad = st.summary(reports[st.name])
-        print(f"\n{text}" + ("\n" if len(stages) > 1 else ""))
+        by = causes(reports[st.name]) if n_bad else ""
+        print(f"\n{text}" + (f"\n  failing by cause: {by}" if by else "") + ("\n" if len(stages) > 1 else ""))
         bad += n_bad
     for line in out:
         print(line)

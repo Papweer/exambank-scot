@@ -3,7 +3,8 @@
   latex(formula, page, size) -> (tex, expect): the formula maths.py found (its glyphs and drawn rules on that page)
   as LaTeX, and what MathJax must typeset for it to be right: [(character, place, x, y)] with place its position in
   the structure, as tools/mathcheck.mjs reports it ("" on the baseline, "sup", "sub", "num", "den", "rad" joined by
-  "/") and y its baseline's offset from the formula's (pt, down; None for a tall bracket).
+  "/"), y its baseline's offset from the formula's (pt, down; None for a tall bracket) and size the glyph's printed
+  size as a share of the formula's (None where MathJax sets its own: brackets, radicals, big operators, accents).
 
 Read outside in: the widest rule is a fraction bar (glyphs above and below it within its width) or a root's vinculum
 (a √ at its left end; what sits under it is the radicand); what is left beside it is a line. A line's baseline is
@@ -13,9 +14,10 @@ Italic letters are variables; upright letters are \\mathrm (units, labels, funct
 font's) is \\mathrm{λ}; a gap of a word space between two operands keeps a space, a wider one \\quad.
 """
 import re, statistics, unicodedata
-from converter.maths import FUNCTIONS, BAR_MAX, BRACKET, ACCENTS, INTEGRAL_PIECES, drawn_surd, with_scripts, segments, \
-    radicals, stacks, bracket_of, surd_before, overlined, accents, level_subscripts, cancels
-from converter.symbols import BINARY, canon as _canon
+from converter.maths import NUMBER, stepped, FUNCTIONS, BAR_MAX, BRACKET, ACCENTS, INTEGRAL_PIECES, OVER_HEADS, drawn_surd, with_scripts, \
+    segments, radicals, stacks, bracket_of, surd_before, overlined, accents, level_subscripts, cancels, over_arrows, \
+    limits_of, sized
+from converter.symbols import BINARY, RELATIONS, canon as _canon
 from converter.geometry import centre_x
 
 SYMBOL_TEX = {"×": r"\times", "→": r"\rightarrow", "←": r"\leftarrow", "≈": r"\approx", "≤": r"\le", "≥": r"\ge",
@@ -36,6 +38,7 @@ TIGHT = 0.08           # em: a dash closer than this to both its neighbours join
 FULL = 0.85            # share of the formula's size: a glyph this big or bigger is set at full size (not a script's)
 QUAD = 1.0             # em: a gap wider than this between two items is a quad (\quad)
 RAISED = 0.45          # em: a small fraction's bar this far over its line's baseline or more: an exponent
+LOWERED = 0.1          # em: and this far under it or more: a subscript
 SPACE = 0.22           # em: a gap wider than this is a space (\ ), except by an operator (MathJax spaces those)
 
 
@@ -43,6 +46,43 @@ def canon(c):
     """a character as both sides are compared: maths italic letters as letters, minus signs, dots and spaces alike"""
     c = unicodedata.normalize("NFKC", c)
     return _canon(c).replace("-", "−").replace("–", "−").replace("⟶", "→").replace("⟹", "⇒")
+
+
+TEX_FUNCTIONS = {"sin", "cos", "tan", "sec", "cot", "csc", "sinh", "cosh", "tanh", "arcsin", "arccos", "arctan", "log",
+                 "ln", "lg", "exp", "lim", "max", "min", "det", "arg"}    # MathJax's own; others as \\operatorname (cosec)
+_BY_LENGTH = sorted(FUNCTIONS, key=lambda n: (-len(n), n))
+
+
+def _upright(word, text=True):
+    """an upright word's LaTeX: function names as operators (\\cos, \\operatorname{cosec}; the longest first, and run
+    together as MathType sets them, "lnsin", or after one letter, "isin" in r(cos θ + i sin θ)), any other word
+    \\text{} (three letters or more, where text) or \\mathrm{} ("sine", "since": a name with letters after it is a word)"""
+    parts, k = [], 0
+    while k < len(word):
+        name = next((n for n in _BY_LENGTH if word.startswith(n, k)), None)
+        if name:
+            parts.append(name)
+            k += len(name)
+        elif parts and parts[-1] not in FUNCTIONS:
+            parts[-1] += word[k]
+            k += 1
+        else:
+            parts.append(word[k])
+            k += 1
+    names = [n in FUNCTIONS for n in parts]
+    if any(names) and names[-1] and all(n or len(t) == 1 for n, t in zip(names, parts)):
+        return "".join((("\\" + t) if t in TEX_FUNCTIONS else r"\operatorname{" + t + "}") if n else r"\mathrm{" + t + "}"
+                       for n, t in zip(names, parts))
+    return (r"\text{" if text and len(word) >= 3 else r"\mathrm{") + word + "}"
+
+
+_FUNCTION = re.compile(r"(?:\\mathrm\{[A-Za-z]\})*(?:\\([a-z]+)|\\operatorname\{([a-z]+)\})(?:[\^_]\{.*\})*")
+
+
+def _is_function(piece):
+    """a piece of a line that is a function name (with its scripts): MathJax spaces it itself"""
+    m = _FUNCTION.fullmatch(piece)
+    return bool(m) and (m.group(1) or m.group(2)) in FUNCTIONS
 
 
 def _greek(c):
@@ -58,7 +98,17 @@ def _cy(g):
 
 
 def _bars(ds):
-    return [d for d in ds if d["k"] == "h" and d["r"][3] - d["r"][1] <= BAR_MAX]
+    """a formula's bars: a rule drawn in steps is one bar (maths.stepped), its pieces kept in it ("pieces")"""
+    out = []
+    for ids, d in stepped([(k, d) for k, d in enumerate(ds) if d["k"] == "h" and d["r"][3] - d["r"][1] <= BAR_MAX]):
+        out.append(d if len(ids) == 1 else {**d, "pieces": [ds[k] for k in ids]})
+    return out
+
+
+def _without(ds, bar):
+    """the drawings but a bar (and its pieces, a stepped bar's)"""
+    pieces = {id(p) for p in bar.get("pieces", [])}
+    return [d for d in ds if d is not bar and id(d) not in pieces]
 
 
 def latex(f, page, size):
@@ -67,7 +117,9 @@ def latex(f, page, size):
     chars = f.get("chars", {})
     gs = [{**by_n[n], "c": chars.get(n, by_n[n]["c"])} for n in f["glyphs"] if n in by_n]
     gs += f.get("drawn", [])                                 # brackets drawn as shapes
-    gs = _integrals(_long_arrows(accents([g for g in gs if not g["c"].isspace()])))
+    gs = [g for g in gs if not g["c"].isspace()]
+    over = {id(g) for run, _ in over_arrows(gs) for g in run}   # (an arrow over several glyphs: _line makes it a token)
+    gs = _integrals(_long_arrows(accents(gs), skip=over))
     gs = cancels(gs, [(i, page["drawings"][i]) for i in f["drawings"]])     # (struck through: \\cancel, its stroke
     struck = {g["cancel"] for g in gs if g.get("cancel") is not None}       # no rule of the formula's)
     ds = [(i, s) for i in f["drawings"] if i not in struck for s in segments(page["drawings"][i])]
@@ -85,7 +137,7 @@ def latex(f, page, size):
     expect = []
     tex = _block(gs, ds, "", expect, size)
     base = f["y"]
-    expect = [(c, p, x, None if y is None else y - base) for c, p, x, y in expect]
+    expect = [(c, p, x, None if y is None else y - base, None if s is None else s / size) for c, p, x, y, s in expect]
     return prescripts(tex.strip()), expect
 
 
@@ -108,17 +160,18 @@ def _integrals(gs):
     return out
 
 
-def _long_arrows(gs):
+def _long_arrows(gs, skip=()):
     """an arrow's head after a shaft of extenders "⎯" (Symbol draws a long arrow in pieces: old Higher 2010 P1's
-    "⎯⎯→") as one long arrow from the shaft's start, \\longrightarrow; its extenders left out"""
+    "⎯⎯→") as one long arrow from the shaft's start, \\longrightarrow; its extenders left out (skip: an arrow set
+    over glyphs)"""
     out, shaft = [], set()
     for g in gs:
-        if g["c"] in LONG:
+        if g["c"] in LONG and id(g) not in skip:
             x0, grown = g["bb"][0], True
             while grown:
                 grown = False
                 for h in gs:
-                    if h["c"] == "⎯" and id(h) not in shaft and abs(h["y"] - g["y"]) < 0.5 and h["bb"][0] < x0 and \
+                    if h["c"] == "⎯" and id(h) not in shaft and id(h) not in skip and abs(h["y"] - g["y"]) < 0.5 and h["bb"][0] < x0 and \
                             h["bb"][2] > x0 - 0.3 * g["sz"]:              # (set against it or under it: MathType
                                                                           #  overlaps a head and its last piece)
                         x0, grown = h["bb"][0], True
@@ -239,7 +292,7 @@ def _items(gs, ds, size, held=()):
                 continue
             taken |= {id(g) for g in got}
             found = [it for it in found if not any(it is i for i in below)]
-            found.append({"gs": got, "ds": [bar] + [d for it in below for d in it["ds"]], "full": True,   # (on its
+            found.append({"gs": got, "ds": [bar] + [d for it in below for d in it["ds"]], "full": None,   # (on its
                           "y": max(g["y"] for g in under) if under else max((it["y"] for it in below), default=y + 0.8 * size),   # radicand's line: a fraction's, √(GM/R³))
                           "x0": min([x0] + [g["bb"][0] for g in got]), "x1": max([x1] + [g["bb"][2] for g in got])})
             continue
@@ -253,10 +306,13 @@ def _items(gs, ds, size, held=()):
             got = over + under + [g for it in inner for g in it["gs"]]
             taken |= {id(g) for g in over + under}
             found = [it for it in found if not any(it is i for i in inner)]
-            found.append({"gs": got, "ds": [bar] + [d for it in inner for d in it["ds"]], "y": y + 0.3 * size, "full": True,
+            found.append({"gs": got, "ds": [bar] + [d for it in inner for d in it["ds"]], "y": y + 0.3 * size, "full": None,
                           "x0": min([x0] + [g["bb"][0] for g in got]), "x1": max([x1] + [g["bb"][2] for g in got])})
     rest = [g for g in gs if id(g) not in taken]
     top = max([g["sz"] for g in gs] + [g["sz"] for it in found for g in it["gs"]], default=size)
+    for it in found:                                      # (a fraction set small, an exponent's ½, is no line of its
+        if it["full"] is None:                            # own: 2017 AH Mathematics scheme Q6's "(1 − u²)^½")
+            it["full"] = max(g["sz"] for g in it["gs"]) >= 0.8 * top
     return found + [{"gs": [g], "ds": [], "y": g["y"], "full": g["sz"] >= 0.8 * top, "x0": g["bb"][0], "x1": g["bb"][2]}
                     for g in rest]
 
@@ -336,10 +392,10 @@ def _matrices(gs, ds, path, expect, size):
             col = next(k for k, (a, b) in enumerate(spans) if a <= it["x0"] <= b)
             cell = cells[row_of(it)][col]
             cell["gs"] += it["gs"]; cell["ds"] += it["ds"]
-        expect.append((left["k"], path, left["x0"], None))
+        expect.append((left["k"], path, left["x0"], None, None))
         body = r" \\ ".join(" & ".join(_block(c["gs"], c["ds"], f"{path}/row{i}/col{j}".strip("/"), expect, size)
                                        if c["gs"] else "" for j, c in enumerate(row)) for i, row in enumerate(cells))
-        expect.append((right["k"], path, right["x0"], None))
+        expect.append((right["k"], path, right["x0"], None, None))
         env = ENVIRONMENT[left["k"]]
         used = {id(g) for g in inner} | left["ids"] | right["ids"]
         used_d = {id(d) for d in inner_d}
@@ -355,10 +411,18 @@ def _block(gs, ds, path, expect, size):
     token (a root with its vinculum, an overline, a fraction), then the rest with that token, until no bar is left
     (_line)"""
     gs, ds = _matrices(gs, ds, path, expect, size)
+    gs, ds = _limited(gs, ds, path, expect, size)
     for bar in sorted(_bars(ds), key=lambda d: d["r"][0] - d["r"][2]):        # widest first
         y = (bar["r"][1] + bar["r"][3]) / 2
-        inside = [g for g in gs if bar["r"][0] - 0.5 <= centre_x(g) <= bar["r"][2] + 0.5]
-        rest_d = [d for d in ds if d is not bar]
+        rooted = lambda d: d.get("sign") or surd_before(gs, d["r"][0], (d["r"][1] + d["r"][3]) / 2)   # (a root's bar
+        stack = [] if rooted(bar) else [v for d in _bars(ds) if d is not bar and not rooted(d)        # holds the rest)
+                 and abs(d["r"][0] - bar["r"][0]) <= 1.0 and abs(d["r"][2] - bar["r"][2]) <= 1.0
+                 and _apart(gs, bar, v := (d["r"][1] + d["r"][3]) / 2)]   # (two lines between: a nested fraction's one)
+        lo = max([(v + y) / 2 for v in stack if v < y], default=-1e9)        # stacked, an evaluation's limits ("[sin⁵θ]"
+        hi = min([(v + y) / 2 for v in stack if v > y], default=1e9)         # from π/6 to π/2: 2018 AH scheme Q8), each
+        inside = [g for g in gs if bar["r"][0] - 0.5 <= centre_x(g) <= bar["r"][2] + 0.5   # part ending halfway to
+                  and lo < _cy(g) < hi]                                                    # theirs
+        rest_d = _without(ds, bar)
         start = len(expect)
         made = _root(bar, y, gs, ds, inside, rest_d, path, expect, size)
         if made is None:
@@ -369,7 +433,7 @@ def _block(gs, ds, path, expect, size):
             if not num and den:
                 made = _overline(bar, y, den, path, expect, size)
             elif num and den:
-                made = _fraction(bar, y, num, den, rest_d, path, expect, size)
+                made = _fraction(bar, y, num, den, rest_d, path, expect, size, lo, hi)
         if made is None:
             continue
         tok, used, used_d = made
@@ -382,6 +446,59 @@ def _block(gs, ds, path, expect, size):
         rest_ds = [d for d in rest_d if id(d) not in used_d]
         return _block(rest + [tok], rest_ds, path, expect, size) if rest else tok["tok"]
     return _line(gs, path, expect, size)
+
+
+TFRAC = 0.54           # of a formula's size: a fraction set as a script (an exponent, a limit) with letters or digits this
+                       # big or bigger is \tfrac (MathJax sets them at a script's size, 0.66; MathType's exponents in the
+                       # AH papers 0.61), smaller \frac (a script's script's, 0.44: the 2018 AH scheme's limits, 0.38)
+
+
+def _script_fraction(tex, glyphs, size):
+    """a fraction set as a script (tex: \\frac{…}{…} alone) as \\tfrac where its glyphs are a script's size"""
+    if not tex.startswith(r"\frac{"):
+        return tex
+    end = _group(tex, _group(tex, len(r"\frac"))[1])[1]
+    big = max((g["sz"] for g in glyphs if "sz" in g and g.get("c", "").isalnum()), default=0.0) >= TFRAC * size
+    return r"\tfrac" + tex[len(r"\frac"):] if end == len(tex) and big else tex
+
+
+def _apart(gs, bar, v):
+    """two fractions, not one inside the other: between their bars (bar's, and the one at height v) two lines, the
+    upper one's denominator and the lower one's numerator, over its width"""
+    y = (bar["r"][1] + bar["r"][3]) / 2
+    lo, hi = min(y, v), max(y, v)
+    between = [g for g in gs if "tok" not in g and "tall" not in g and lo < _cy(g) < hi
+               and bar["r"][0] - 0.5 <= centre_x(g) <= bar["r"][2] + 0.5]
+    return bool(between) and max(g["y"] for g in between) - min(g["y"] for g in between) > \
+        0.5 * max(g["sz"] for g in between)
+
+
+def _limited(gs, ds, path, expect, size):
+    """big operators (∫ ∑ ∏ ∮ larger than BIG times the line's text) with fractions among their limits, read before
+    any fraction (the bar under ∫ would take it for a numerator): \\int\\limits_{\\tfrac{π}{6}}^{\\tfrac{π}{2}} (2018 AH
+    paper Q8), each limit a formula's part of its own; glyph limits alone are _big_ops' -> (gs, ds)"""
+    glyphs = [g for g in gs if "tok" not in g and "tall" not in g]
+    body = max((g["sz"] for g in glyphs if g["c"] not in BIG_OPS), default=0.0)
+    bars = [(id(d), d) for d in _bars(ds)]
+    for op in [g for g in glyphs if g["c"] in BIG_OPS and body and g["sz"] > BIG * body]:
+        lim = limits_of(op, glyphs, bars)
+        if not any(lim[side][1] for side in lim):
+            continue
+        expect.append((op["c"], path, op["bb"][0], None, None))   # (its baseline and size MathJax's: not checked)
+        tex, used, used_d = BIG_OPS[op["c"]] + r"\limits", {id(op)}, set()
+        for side, script, place in ((1, "_", "under"), (-1, "^", "over")):
+            parts, part_d = lim[side]
+            if parts:
+                inner = _block(parts, [d for _, d in part_d], (path + "/" + place).strip("/"), expect, size)
+                tex += script + "{" + _script_fraction(inner, parts, size) + "}"
+                used |= {id(g) for g in parts}
+                used_d |= {k for k, _ in part_d}
+        bs = [g["bb"] for g in glyphs if id(g) in used] + [d["r"] for k, d in bars if k in used_d]
+        tok = {"tok": tex, "c": "", "sz": body, "y": op["y"], "x0": min(b[0] for b in bs), "x1": max(b[2] for b in bs),
+               "bb": [min(b[0] for b in bs), min(b[1] for b in bs), max(b[2] for b in bs), max(b[3] for b in bs)]}
+        return _limited([g for g in gs if id(g) not in used] + [tok], [d for d in ds if id(d) not in used_d],
+                        path, expect, size)
+    return gs, ds
 
 
 def _within(d, x0, x1, lo, hi):
@@ -406,7 +523,7 @@ def _root(bar, y, gs, ds, inside, rest_d, path, expect, size):
     body = [g for g in inside if y < _cy(g) <= bottom + 1]
     body_d = [d for d in rest_d if _within(d, x0, x1, y, bottom + 1)]
     for g in surd:
-        expect.append(("√", (path + "/rad").strip("/"), g["bb"][0], g["y"]))
+        expect.append(("√", (path + "/rad").strip("/"), g["bb"][0], g["y"], None))
     tok = {"tok": r"\sqrt{" + _block(body, body_d, (path + "/rad").strip("/"), expect, size) + "}",
            "x0": min(g["bb"][0] for g in surd), "x1": x1}
     return tok, {id(g) for g in body + surd}, {id(d) for d in body_d + drawn}
@@ -424,16 +541,21 @@ def _overline(bar, y, den, path, expect, size):
         {id(g) for g in under}, set()
 
 
-def _fraction(bar, y, num, den, rest_d, path, expect, size):
+def _fraction(bar, y, num, den, rest_d, path, expect, size, lo=-1e9, hi=1e9):
     """a fraction: \\dfrac when both parts are at full size (each part's largest glyph: subscripts say nothing),
-    else \\frac -> (token, glyphs used, drawings used)"""
+    else \\frac -> (token, glyphs used, drawings used); its parts' rules between lo and hi (a fraction stacked over or
+    under it keeps its own)"""
     x0, x1 = bar["r"][0], bar["r"][2]
-    num_d = [d for d in rest_d if _within(d, x0, x1, -1e9, y)]
-    den_d = [d for d in rest_d if _within(d, x0, x1, y, 1e9)]
-    big = min(max(g["sz"] for g in num), max(g["sz"] for g in den)) >= FULL * size
+    num_d = [d for d in rest_d if _within(d, x0, x1, lo, y)]
+    den_d = [d for d in rest_d if _within(d, x0, x1, y, hi)]
+    full = lambda part: max(g["sz"] / (NUMBER if g["c"].isdigit() or g["c"] in ".,·" else 1.0) for g in part)
+    big = min(full(num), full(den)) >= FULL * size                 # (digits by the numbers' share: MathType's 11 pt in
+                                                                   # 12 pt, N5 2026 scheme's 11.6 in 13.9)
     tn = _block(num, num_d, (path + "/num").strip("/"), expect, size)
     td = _block(den, den_d, (path + "/den").strip("/"), expect, size)
-    return {"tok": (r"\dfrac{" if big else r"\frac{") + tn + "}{" + td + "}", "x0": x0, "x1": x1, "small": not big}, \
+    share = max(g["sz"] for g in num + den if g["c"].isalnum()) / size if any(g["c"].isalnum() for g in num + den) else 1.0
+    return {"tok": (r"\dfrac{" if big else r"\frac{") + tn + "}{" + td + "}", "x0": x0, "x1": x1, "small": not big,
+            "share": share}, \
         {id(g) for g in num + den}, {id(d) for d in num_d + den_d}
 
 
@@ -497,7 +619,7 @@ def _big_ops(items, path, expect):
     for op in [g for g in glyphs if g["c"] in BIG_OPS and body and g["sz"] > BIG * body]:
         small = [g for g in out if "tok" not in g and "tall" not in g and g is not op and g["sz"] < FULL * body]
         over, under = _limit(op, small, -1), _limit(op, small, 1)
-        expect.append((op["c"], path, op["bb"][0], None))   # (its baseline MathJax's: not checked)
+        expect.append((op["c"], path, op["bb"][0], None, None))   # (its baseline and size MathJax's: not checked)
         tex = BIG_OPS[op["c"]] + (r"\limits" if over or under else "")
         if under:
             tex += "_{" + _chars(under, (path + "/under").strip("/"), expect) + "}"
@@ -511,29 +633,131 @@ def _big_ops(items, path, expect):
     return out
 
 
+def _over(items, path, expect, size):
+    """arrows set over glyphs (maths.over_arrows: a vector's AB→) as tokens, \\overrightarrow{AB}"""
+    glyphs = [g for g in items if "tok" not in g and "tall" not in g]
+    for run, under in over_arrows(glyphs):
+        used = {id(g) for g in run + under}
+        head = next(g for g in run if g["c"] in OVER_HEADS)
+        inner = _line(sorted(under, key=lambda g: g["bb"][0]), path, expect, size)
+        expect.append((canon(head["c"]), (path + "/over").strip("/"), run[0]["bb"][0], None, None))
+        bs = [g["bb"] for g in run + under]
+        items = [g for g in items if id(g) not in used] + [{
+            "tok": OVER_HEADS[head["c"]] + "{" + inner + "}", "c": "", "sz": max(g["sz"] for g in under),
+            "y": statistics.median(g["y"] for g in under), "x0": min(b[0] for b in bs), "x1": max(b[2] for b in bs),
+            "bb": [min(b[0] for b in bs), min(b[1] for b in bs), max(b[2] for b in bs), max(b[3] for b in bs)]}]
+    return items
+
+
+LABELLED = {"→": r"\xrightarrow", "⟶": r"\xrightarrow", "←": r"\xleftarrow", "⟵": r"\xleftarrow"}
+LABEL = 1.5            # em of its arrow: a label's baseline is no further over the arrow's (or under it)
+
+
+def _labelled(items, path, expect):
+    """an arrow with a label set over it or under it, within its length (a decay's "→" with its β over it: Higher 2020
+    P1 Q16; a reaction's conditions) -> \\xrightarrow[under]{over}; MathType sizes a label as it will (its size not
+    checked)"""
+    glyphs = [g for g in items if "tok" not in g and "tall" not in g]
+    for a in [g for g in glyphs if g["c"] in LABELLED]:
+        x0, x1 = a["bb"][0] - 0.1 * a["sz"], a["bb"][2] + 0.1 * a["sz"]
+        within = [g for g in glyphs if g is not a and g["c"] not in LABELLED and x0 <= centre_x(g) <= x1]
+        over = [g for g in within if a["y"] - LABEL * a["sz"] < g["y"] < a["y"] - 0.3 * a["sz"] and g["bb"][3] <= _cy(a)]
+        under = [g for g in within if a["y"] + 0.3 * a["sz"] < g["y"] < a["y"] + LABEL * a["sz"] and g["bb"][1] >= _cy(a)]
+        if not over and not under:
+            continue
+        expect.append((canon(a["c"]), path, a["bb"][0], None, None))
+        parts = {}
+        for name, gs in (("over", over), ("under", under)):
+            if gs:
+                start = len(expect)
+                parts[name] = _chars(gs, (path + "/" + name).strip("/"), expect)
+                expect[start:] = [(c, p, x, y, None) for c, p, x, y, _ in expect[start:]]
+        used = {id(g) for g in [a] + over + under}
+        bs = [g["bb"] for g in [a] + over + under]
+        tok = {"tok": LABELLED[a["c"]] + (f"[{parts['under']}]" if "under" in parts else "") + "{" + parts.get("over", "") + "}",
+               "c": a["c"], "sz": a["sz"], "y": a["y"], "x0": min(b[0] for b in bs), "x1": max(b[2] for b in bs),
+               "bb": [min(b[0] for b in bs), min(b[1] for b in bs), max(b[2] for b in bs), max(b[3] for b in bs)]}
+        return _labelled([g for g in items if id(g) not in used] + [tok], path, expect)
+    return items
+
+
+def _case(items, path, expect):
+    """a case fraction, "½" set as a smaller digit raised at a slash's upper left and one lowered at its lower right
+    (the slash a glyph or drawn: Higher 2014-2015 schemes' "E = ½ × 0·16 × 5000") -> {}^{1}/_{2}"""
+    glyphs = [g for g in items if "tok" not in g and "tall" not in g]
+    top = max((g["sz"] for g in _main(glyphs)), default=0.0)
+    for sl in [g for g in glyphs if g["c"] in "/⁄"]:
+        cx, cy = centre_x(sl), _cy(sl)
+        meets = lambda g: g["bb"][0] < sl["bb"][2] + 0.5 and sl["bb"][0] - 0.5 < g["bb"][2] and g["bb"][1] < sl["bb"][3] \
+            and sl["bb"][1] < g["bb"][3]
+        small = [g for g in glyphs if g["c"].isalnum() and g["sz"] < 0.8 * top and meets(g)]
+        up = [g for g in small if centre_x(g) < cx and _cy(g) < cy]
+        down = [g for g in small if centre_x(g) > cx and _cy(g) > cy]
+        if not up or not down:
+            continue
+        tex = "{}^{" + _chars(up, (path + "/sup").strip("/"), expect) + "}/_{" + _chars(down, (path + "/sub").strip("/"), expect) + "}"
+        expect.append(("/", path, sl["bb"][0], None, None))
+        used = {id(g) for g in [sl] + up + down}
+        bs = [g["bb"] for g in [sl] + up + down]
+        tok = {"tok": tex, "c": "", "sz": top, "y": max(g["y"] for g in up), "x0": min(b[0] for b in bs),
+               "x1": max(b[2] for b in bs),
+               "bb": [min(b[0] for b in bs), min(b[1] for b in bs), max(b[2] for b in bs), max(b[3] for b in bs)]}
+        return _case([g for g in items if id(g) not in used] + [tok], path, expect)
+    return items
+
+
 def _line(items, path, expect, size):
     """one line of a formula (glyphs, and tokens already made LaTeX: fractions, roots, tall brackets) -> its LaTeX;
     expect gets each character with its place, for the maths check"""
-    items = _tall(_big_ops(items, path, expect))
+    items = _tall(_big_ops(_case(_labelled(_over(items, path, expect, size), path, expect), path, expect), path, expect))
     glyphs = [g for g in items if "tok" not in g and "tall" not in g]
     toks = [t for t in items if "tok" in t or "tall" in t]
     levels = _levels(glyphs)
-    main = [g["y"] for g in glyphs if g["sz"] >= FULL * max(h["sz"] for h in glyphs)] if glyphs else []
+    main = [g["y"] for g in _main(glyphs)]
+    order = sorted(glyphs + toks, key=lambda t: t["bb"][0] if "bb" in t else t["x0"])
+    before = {id(b): a for a, b in zip(order, order[1:])}
     for t in toks if main else []:                       # a small fraction set raised after its base is its exponent
         if t.get("small"):                               # ("e^{½x}", "(t + 1)^{−½}", "8^{⅓}": its bar 0.45 em over the
-            bar = t["y"] - 0.3 * t["sz"]                 # baseline or more; on the axis, 0.25 em, it is a fraction)
-            base = statistics.median(main)
-            lv = 1 if bar < base - RAISED * t["sz"] else 0
+            bar = t["y"] - 0.3 * t["sz"]                 # baseline or more; on the axis, 0.25 em, it is a fraction),
+            base = statistics.median(main)               # one set under the baseline its subscript (an evaluation's
+            lv = 1 if bar < base - RAISED * t["sz"] else -1 if bar > base + LOWERED * t["sz"] else 0   # lower limit)
+            if lv < 0 and not _closes(before.get(id(t))):   # (after an opening bracket, a fraction set low is the
+                lv = 0                                     # bracket's content: "t(½)")
             if lv:
                 levels[id(t)] = lv
                 a, b = t["span"]
-                expect[a:b] = [(c, "/".join(q for q in (path, "sup", p[len(path):].strip("/")) if q), x, y)
-                               for c, p, x, y in expect[a:b]]
+                expect[a:b] = [(c, "/".join(q for q in (path, "sup" if lv > 0 else "sub", p[len(path):].strip("/")) if q),
+                                x, y, s) for c, p, x, y, s in expect[a:b]]
     atoms = _atoms(sorted(glyphs + toks, key=lambda t: t["bb"][0] if "bb" in t else t["x0"]), levels)
     out = _emit(atoms, toks, path, expect, size)
     out = [t for k, t in enumerate(out) if not (t == r"\ " and any(                    # MathJax spaces a function name
-        0 <= m < len(out) and out[m][1:] in FUNCTIONS for m in (k - 1, k + 1)))]      # itself
+        0 <= m < len(out) and _is_function(out[m]) for m in (k - 1, k + 1)))]          # itself
     return _join(out)
+
+
+RISE = 0.25            # em: a script set as large as its base still rises this much (2025 AH P2 Q11's x², 0.39 em); a
+                       # font's own baselines differ less (Imprint's "d" 0.16 em under its "y" in old AH 2014 Q8's d²y)
+MAIN = 0.9             # of a line's largest glyph: its glyphs this big set its baseline (a script of a script is 0.86 of
+                       # the script in Word's equations: old AH Mathematics 2013 scheme's x³ in "x³/3")
+
+
+def _main(glyphs):
+    """a line's largest glyphs, which set its baseline: never what MathType scales to what it holds (a bracket, a big
+    operator, centred on the axis on a baseline of its own: "e^{∫P(x)dx}"'s ∫ as large as its e), unless the line has
+    nothing else"""
+    plain = sized(glyphs)
+    top = max((g["sz"] for g in plain), default=0.0)
+    return [g for g in plain if g["sz"] >= MAIN * top]
+
+
+def _closes(item):
+    """an item a subscript can follow: a closing bracket (an evaluation's "]"), a letter or digit, a token"""
+    if item is None:
+        return False
+    if "tall" in item:
+        return item["tall"] in ")]}"
+    c = item.get("c", "")
+    return "tok" in item and not c or c in ")]}" or c.isalnum()
 
 
 def _levels(glyphs):
@@ -541,9 +765,15 @@ def _levels(glyphs):
     levels = {}
     if not glyphs:
         return levels
-    top = max(g["sz"] for g in glyphs)
-    main = [g for g in glyphs if g["sz"] >= FULL * top]
+    main = _main(glyphs)
+    top = max(g["sz"] for g in main)
     base_y = statistics.median(g["y"] for g in main)
+    if max(g["y"] for g in main) - min(g["y"] for g in main) > RISE * top and not any(   # (its largest glyphs on two
+            a["bb"][0] < b["bb"][2] and b["bb"][0] < a["bb"][2] and abs(a["y"] - b["y"]) > RISE * top   # baselines, a
+            for a in main for b in main):                      # script's script MathType set as large as the script:
+        base_y = min(main, key=lambda g: g["bb"][0])["y"]      # its first one's, "e^{x²}", AH Mathematics 2025 P2 Q11;
+                                                               # never glyphs set one over the other: a script follows
+                                                               # its base, and "2" over "0" are an ∫'s limits)
     subs = level_subscripts(glyphs)                            # (a subscript set on its letter's baseline: T_kelvin)
     for g in glyphs:
         if id(g) in subs:
@@ -551,10 +781,19 @@ def _levels(glyphs):
             continue
         d = base_y - g["y"]
         small = g["sz"] < 0.8 * top                            # a script, however little it is raised or lowered
-        levels[id(g)] = 0 if not small and (abs(d) < 0.15 * g["sz"] or g["c"] in "()[]{}") else \
+        levels[id(g)] = 0 if not small and (abs(d) < 0.15 * g["sz"] or g["c"] in "()[]{}·" or g["c"] in BIG_OPS
+                                            or g["c"] in RELATIONS) else \
             (0 if abs(d) < 0.02 * top else 1 if d > 0 else -1)          # (MathType raises a full-size − sometimes; a
-                                                                        # full-size bracket is never a script: N5 2026
-                                                                        # scheme Q12's "(" 0.16 em under its "E")
+                                                                        # full-size bracket or relation is never a
+                                                                        # script: N5 2026 scheme Q12's "(" 0.16 em under
+                                                                        # its "E", old AH Physics 2011 scheme Q6's "="
+                                                                        # set on its "f_obs"'s subscript's baseline)
+    for g in glyphs:                                           # a big operator is at its operand's level, raised or
+        if g["c"] in BIG_OPS and levels[id(g)] == 0:           # lowered with it ("e^{∫P(x)dx}": its ∫ the size of e)
+            nxt = min((h for h in glyphs if h["bb"][0] >= g["bb"][2] - 0.5 and h is not g), key=lambda h: h["bb"][0],
+                      default=None)
+            if nxt is not None and levels[id(nxt)] and (base_y - g["y"]) * levels[id(nxt)] > 0.15 * nxt["sz"]:
+                levels[id(g)] = levels[id(nxt)]
     return levels
 
 
@@ -588,10 +827,9 @@ def _emit(atoms, toks, path, expect, size):
     has_left = any("tall" in t and t["tall"] in LEFT for t in toks)
     has_right = any("tall" in t and t["tall"] in RIGHT for t in toks)
     upright_run = []
-    def flush():                                           # a word of three letters or more is text ("Accept")
-        if upright_run:
-            word = "".join(upright_run)
-            out.append("\\" + word if word in FUNCTIONS else (r"\text{" if len(word) >= 3 else r"\mathrm{") + word + "}")
+    def flush(post=""):                                    # a word of three letters or more is text ("Accept"); the
+        if upright_run:                                    # scripts of its last letter are the word's ("cos³θ": \cos^{3})
+            out.append(_upright("".join(upright_run)) + post)
             upright_run.clear()
     ends = [None if a["base"] is None else (a["base"]["bb"][0] if "bb" in a["base"] else a["base"]["x0"],
                                             a["base"]["bb"][2] if "bb" in a["base"] else a["base"]["x1"]) for a in atoms]
@@ -625,18 +863,21 @@ def _emit(atoms, toks, path, expect, size):
             br = b["tall"]
             out.append(pre + ((LEFT if br in LEFT else RIGHT)[br] if has_left and has_right else
                               (r"\{" if br == "{" else r"\}" if br == "}" else br)) + post)
-            expect.append((br, path, b["x0"], None))
+            expect.append((br, path, b["x0"], None, None))
         else:
-            expect.append((canon(c), path, b["bb"][0], b["y"]))
+            expect.append((canon(c), path, b["bb"][0], b["y"], b.get("sz")))
             _expect_accent(b, path, expect)
             upright = c.isascii() and c.isalpha() and not _italic(b) and not b.get("acc") and b.get("cancel") is None
             post = _scripts(a["post"][1], a["post"][-1], path, expect)
-            if upright and not post:                         # (after its prescripts: ⁴₂He is {}^{4}_{2}\mathrm{He})
+            if upright:                                      # (after its prescripts: ⁴₂He is {}^{4}_{2}\mathrm{He})
                 if pre:
                     flush(); out.append(pre)
-                upright_run.append(c)
-            elif upright:
-                flush(); out.append(pre + r"\mathrm{" + c + "}" + post)
+                if post and not _is_function(_upright("".join(upright_run) + c)):
+                    flush(); out.append(r"\mathrm{" + c + "}" + post)   # (a unit's letter: "m s⁻¹" as printed)
+                else:
+                    upright_run.append(c)
+                    if post:
+                        flush(post)
             elif c in "·∙⋅" and not pre and not post:                 # a product's dot, spaced as MathType spaces it;
                 decimal = tight(n, b["sz"]) or (str(prev_c).isdigit() and n + 1 < len(atoms) and atoms[n + 1]["base"] is not None
                                                 and str(atoms[n + 1]["base"].get("c", "")).isdigit())  # a decimal point:
@@ -658,7 +899,7 @@ def _expect_accent(g, path, expect):
     """an accented glyph's accent, where MathJax sets it: over its base"""
     if g.get("acc"):
         a = g["acc"]
-        expect.append((canon(a["c"]), (path + "/over").strip("/"), a["bb"][0], a["y"]))
+        expect.append((canon(a["c"]), (path + "/over").strip("/"), a["bb"][0], a["y"], None))
 
 
 def _join(parts):
@@ -681,34 +922,45 @@ def _scripts(sup, sub, path, expect):
 
 
 def _chars(gs, path, expect):
-    """a script's glyphs (one level) -> LaTeX: words of letters as one \\mathrm{} or \\mathit{} ("rest")"""
+    """a script's glyphs -> LaTeX: words of letters as one \\mathrm{} or \\mathit{} ("rest"); a script with scripts of
+    its own (smaller glyphs raised or lowered in it: "x^{5x²}", "Δp_{x_{min}}") read as a line of its own (_line); a
+    function name an operator only with an operand after it ("e^{cot x ln x}"), else a label ("v_{(max)}", "R_min")"""
+    glyphs = [g for g in gs if "tok" not in g]
+    if len(glyphs) > 1 and any(_levels(glyphs).values()):
+        return _line(gs, path, expect, max(g["sz"] for g in _main(glyphs)))
     out, run, kind, prev = [], [], None, None
-    def flush():
+    def flush(nxt=None):
         nonlocal run, kind
         if run:
             word = "".join(run)
-            out.append(word if kind == "it" and len(word) == 1 else (r"\mathit{" if kind == "it" else r"\mathrm{") + word + "}")
+            operand = nxt is not None and (nxt.isalnum() or nxt in "([{")
+            out.append(_upright(word, text=False) if kind == "rm" and operand else r"\mathrm{" + word + "}" if kind == "rm"
+                       else word if len(word) == 1 else r"\mathit{" + word + "}")
         run, kind = [], None
     for g in sorted(gs, key=lambda g: g["bb"][0]):
-        if "tok" in g:                                    # (a fraction raised as an exponent)
-            flush()
-            out.append("{" + g["tok"] + "}")
+        c = unicodedata.normalize("NFKC", g.get("c", "") or "x")[:1]
+        if "tok" in g:                                    # (a fraction raised as an exponent: its digits at the
+            flush(c)                                      # script's size, as MathType sets them, not a script's script's)
+            out.append("{" + (_script_fraction(g["tok"], [{"sz": g["share"] * g["sz"], "c": "x"}], g["sz"])
+                              if g.get("small") else g["tok"]) + "}")
             prev = g
             continue
-        expect.append((canon(g["c"]), path, g["bb"][0], g["y"]))
+        expect.append((canon(g["c"]), path, g["bb"][0], g["y"], g.get("sz")))
         _expect_accent(g, path, expect)
         if prev is not None and g["bb"][0] - prev["bb"][2] > 0.25 * g["sz"]:       # (a quarter em: a space)
-            flush()
+            flush(c)
             out.append(r"\ ")
         letter = unicodedata.normalize("NFKC", g["c"])
         if letter.isascii() and letter.isalpha() and not g.get("acc"):
             face = "it" if _italic(g) else "rm"
             if kind is not None and face != kind:
-                flush()
+                flush(letter[:1])
             run.append(letter); kind = face
         else:
-            flush()
+            flush(c)
             out.append(_ch(g))
         prev = g
     flush()
     return _join(out)
+
+

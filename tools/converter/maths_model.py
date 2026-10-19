@@ -49,6 +49,7 @@ def _load():
 
 
 def _save(store):
+    _pages.clear()                                        # (answers added: their pages looked up afresh)
     with open(STORE, "w") as fh:
         json.dump(store, fh, ensure_ascii=False, indent=1, sort_keys=True)
 
@@ -73,17 +74,21 @@ MATCH = 0.5      # a stored answer goes with the formula on its page whose box o
                  # rules' formula boxes move a little as they improve)
 
 
+_pages = {}             # id(table) -> {(src, page): [(box, answer)]}: a formula's answer looked up on its own page
+
+
 def _find(table, src, page, ph):
     key = key_of(src, page, ph)
     if key in table:
         return table[key]
+    if id(table) not in _pages:
+        by = _pages[id(table)] = {}
+        for other, v in table.items():
+            s, p, box = other.rsplit(":", 2)
+            by.setdefault((s, int(p)), []).append(([float(x) for x in box.split(",")], v))
     b = ph["box"]
     best, score = None, 0.0
-    for other, v in table.items():
-        s, p, box = other.rsplit(":", 2)
-        if s != src or int(p) != page:
-            continue
-        o = [float(x) for x in box.split(",")]
+    for o, v in _pages[id(table)].get((src, page), ()):
         ix = max(0.0, min(o[2], b[2]) - max(o[0], b[0])) * max(0.0, min(o[3], b[3]) - max(o[1], b[1]))
         union = (o[2] - o[0]) * (o[3] - o[1]) + (b[2] - b[0]) * (b[3] - b[1]) - ix
         if union > 0 and ix / union > score:

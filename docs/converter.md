@@ -38,6 +38,10 @@ tables placed where the paper prints them, checked against the original. `tools/
 tools/convert.py           python tools/convert.py [ids…|--testset|--sample|--all|--failed] [--stage S|S,T|all]
                            [--limit s] [--force]; --stage names, compare or maths-model (paid: a batch) alone
 tools/regress.py           snapshots of a run's output and the differences from one (below, "Checking a change")
+tools/explain.py           one question as the converter reads it, in text: pieces, texts with their formulas, each
+                           formula's reading, size, glyphs and verdict, the marking rows' columns (below, "Running")
+tools/vocabulary.py        what the papers print that is structure, not content: part labels' ranges, tables' column
+                           titles, the margin note (read by the index tools and the converter alike)
 tools/converter/
   spec.py        a question's pieces and frames, label boxes, number box, scheme rows (from the indexes)
   page.py        a page's raw material, read once and cached: glyphs, drawings, pictures; `kept`, the per-document
@@ -93,7 +97,10 @@ tools/tests/               pytest units and the layout fixtures shared with Node
   traced glyphs and cached. Fallbacks in order: the glyph name in the font program; an installed copy of the font
   (Symbol, Wingdings, MT Extra, Times, Arial, Trebuchet, Calibri, Cambria) by outline key, then by drawn shape; then
   `shared/glyph_names.json` (every course's: an outline key is a font's glyph wherever it is used), named by hand by
-  outline key. A glyph still unnamed fails coverage. A glyph with ink that the PDF codes as what prints nothing (a
+  outline key. A glyph whose outline is one of MT Extra's (the installed copy, by its glyph names) is that character
+  whatever its code says: MathType's anonymous subsets ("CIDFont+F2") code MT Extra's glyphs as Symbol's, so AH
+  Mathematics 2024 P2 Q14's vector arrow over "AB", MT Extra's extender and head, read "υυρ", and its ℝ "ϒ". A glyph
+  still unnamed fails coverage. A glyph with ink that the PDF codes as what prints nothing (a
   space, a format or other default-ignorable code: the 2018 and 2020 AH papers' decimal points coded U+200B, a
   zero-width space, so "1·31" showed as "131") is unnamed too, and nothing is named so: a font program's glyph name
   or an installed font's code for an outline never names a glyph with a code that prints nothing
@@ -248,6 +255,47 @@ its own (Symbol has none: "ê" is the bracket piece ⎢, revised AH 2014's schem
 - **MathType's extent**: MathType writes no space glyphs, so digits, operators and brackets set against a formula
   with no space between are the formula's; text typed with spaces stays text. A bracket a formula cannot close is the
   text's.
+- **A formula's size** is that of its largest glyphs, not the median of all: never what MathType scales to what it
+  holds (brackets, ∑ and ∫, a radical sign: "∑(r² + ⅓r)"'s 18 pt ∑, "(−3x)⁴"'s 10.9 pt brackets round 8.3 pt letters),
+  nor letters set smaller on its line ("Imax"'s "max", lowered too little to be a script), and a construct's letters
+  count with the line's ("[u⁵]₁/₂", its limit "1/2" on the line). Its base is its largest glyph's level (levels are its
+  line's: "e^{∫P(x)dx}" stands in a line of text set as the formula's script). A row of three words or more is never
+  another row's script (text beside a formula MathType set larger and 0.7 pt lower). Its script share (`ss`) is its
+  letters' and digits' first-level scripts', not their scripts' ("E_k before"). A line's baseline is set by its
+  glyphs within 0.9 of its largest (Word's equations set a script's script at 0.86 of the script: "x³/3").
+- **Function names**: upright runs of letters spelling sin, cos, cosec, ln… are operators with their scripts
+  (`\cos^{3}θ`, `\tan^{-1}`, `\operatorname{cosec}^{2}`), run together as MathType sets them ("lnsin": `\ln\sin`;
+  "isin": `\mathrm{i}\sin`), in scripts too (`e^{\cot x\ln x}`); a name with letters after it is a word ("sine").
+- **Scripts of scripts**: a script holding smaller glyphs raised or lowered in it is read as a line of its own
+  (`x^{5x^{2}}`, `Δp_{x_{min}}`). A fraction set as an exponent or a limit is `\tfrac` where its digits are a script's
+  size (MathType's 0.61 of the formula: `e^{\tfrac{1}{2}x}`), `\frac` where smaller. A small fraction set under the
+  baseline after a closing bracket is its subscript (an evaluation's lower limit).
+- **Big operators**: one with a fraction among its limits takes them before any fraction is read
+  (`\int\limits_{\tfrac{π}{6}}^{\tfrac{π}{2}}`: the bar under ∫ would take it for a numerator; 2018 AH paper Q8), and
+  keeps them in its formula (a construct). A limit is centred on it and set against its top or foot (within 0.3
+  em): the row nearest it and, where a bar stands against that row, the bar and the row beyond (the next line's
+  "π/8" under its "0" is the next ∫'s; limits beside its top and foot are its scripts). A big operator never sets a
+  line's baseline and stands at its operand's level (`e^{\int P(x)dx}`); alone with its limits it sizes its formula,
+  as does an evaluation's "]" with "t" over "0" after it. A construct with no text beside it (MathType's ∫ in pieces before a
+  fraction) is on the line of the construct it is set against.
+- **Stacked fractions**: fractions of one width set one over the other, two lines between their bars, are two
+  (an evaluation's limits, "[sin⁵θ]" from π/6 to π/2): each part ends halfway to the other's bar; one line between them
+  is a fraction inside a fraction (1/((30 × 60)/500)), and a root's bar holds what is under it.
+- **Bars drawn in steps**: rules end to end at two heights 0.3 to 1.5 pt apart, one of them as long as a bar (2 pt),
+  are one bar judged whole (Word's fraction bar under "R_f", an underline stepping down under a subscript). Rules end
+  to end at one height are a rule drawn in pieces and short strokes climbing through many heights a curve: each piece
+  is judged alone (graph paper drawn a square at a time: Higher 2023 P2 Q9's page holds 106,407 drawings).
+- **Case fractions**: "½" set as a smaller digit raised at a slash's upper left and one lowered at its lower right
+  (the slash a glyph or drawn) is `{}^{1}/_{2}`.
+- **Scripts**: a script belongs to the base nearest it in height, a tie (within 0.1 em) to the nearer across. A
+  letter's scripts are its own unless the letters before it spell a function (in "m s⁻¹" the s's alone,
+  `\mathrm{s}^{-1}`; "cos²θ" is `\cos^{2}θ`). A full-size bracket or relation is never a script (old AH Physics 2011
+  scheme Q6's "=", printed at its "f_obs"'s subscript's baseline).
+- **Arrows**: a label set over an arrow (or under it) within its length is `\xrightarrow{β}` (a decay's β, a
+  reaction's conditions; MathType sizes the label as it will; a row nearer than 0.8 em is a label whatever else is on
+  it, a further one only if it stands alone over the line's arrows, and never another formula's scripts); arrows
+  over glyphs are `\overrightarrow{AB}`: MathType's (MT Extra's extenders and head end to end over "AB") and one
+  arrow scaled to the two or three italic letters under it (old AH Mathematics 2008 Q14's "AC").
 - **Runs**: style from the flags, underline from a solid rule under the text (a dashed one is a diagram's line), scripts from the row model, size where it
   differs from the body, colour where not black, letter spacing (`ls`) where a line was printed condensed or spread,
   the decimal point as printed (a raised full stop between digits becomes "·"), bullets told from decimal points by
@@ -393,7 +441,12 @@ Each stage writes its report per question (`courses/<course>/review/<id>.<stage>
   `sqa-font`; the others word by word with their own advances.
 - **Maths**: every `tex` run compiles, and its glyphs match the original formula's: the same characters in the same
   order in each place (base, script, numerator, denominator, radicand, a big operator's limits under and over), each
-  at the original's height within its place (0.4 em). A tall bracket's pieces are one bracket (within 2 pt, or 0.15
+  at the original's height within its place (0.4 em), and at its size: a glyph printed 1.3 times larger or smaller
+  than MathJax sets it is in the wrong place of the structure (a script's script read as its base's, a numerator read
+  as a prescript, a limit read as a fraction's part) or the formula's size is wrong (taken from its scripts or its
+  brackets); correct readings stay within 1.12. Big operators, arrows and the signs of scripts are left out of the
+  size test (MathType sizes them as it will). The places come from the rules' own reading, so a test of positions
+  alone passed misreads whose glyphs kept their order: the size test is what catches a wrong structure. A tall bracket's pieces are one bracket (within 2 pt, or 0.15
   em of a larger formula: MathJax sets its extender that far from the bracket's top and foot), and so are a tall
   radical's.
 - **Re-setting**: every object keeps its characters; no objects overlap that did not (by their boxes, two texts by
@@ -540,6 +593,9 @@ loses it (the image can hold it: AH Mathematics 2019 Q5's "y = t², t > 0, find"
   coverage tests all of a page's drawings at once (numpy), the page reader takes one-stroke drawings by a short path
   and asks MuPDF for a picture's place only on pages with pictures.
 - Progress goes to stderr and `courses/<course>/review/progress.txt` (`watch -n 5 cat …`).
+- Each stage's summary counts its failures by cause ("sized differently 68, crop 28"): fix the commonest first.
+- `tools/explain.py <id>` shows a question as the converter reads it (`--formulas`, `--glyphs`, `--match`, `--rows`):
+  look there before writing a script that reaches into the converter, and add to it what it lacks.
 
 ## Checking a change
 

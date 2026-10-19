@@ -125,11 +125,17 @@ SCRIPT_SIZE = 0.88     # a script is set smaller than this share of its base's s
 SUP = (0.12, 0.8)      # a superscript's baseline sits this far above its base's, in base sizes
 SUB = (0.04, 0.55)     # a subscript's this far below
 NEAR = 0.6             # em: a script starts (or, before its base, ends) within this of a base glyph
+TIE = 0.1              # em: two bases whose baselines a script stands this alike from are as near
 APART = 3.0            # em: a row splits into segments at gaps wider than this before scripts are attached
+WORDS = 3              # words: a segment of this many is text, never a script (it joins a line on its level)
 
 
 def along(g):
-    """(start, end) of a glyph along its line"""
+    """(start, end) of a glyph along its line (a level glyph's at once: called a million times a run)"""
+    d = g["dir"]
+    if d[1] == 0.0 and d[0] == 1.0 and "adv" not in g:
+        b = g["bb"]
+        return g["x"], g["x"] + (b[2] - b[0])
     a = axes(g)[0]
     return a, a + advance(g)
 
@@ -173,14 +179,37 @@ def _apart(row):
     return out
 
 
+def _between_bases(segs):
+    """a row's segment of scripts split where a letter or digit it could be a script of (larger, its baseline a
+    script's rise or drop away) stands between two of its glyphs: scripts either side of a base are two (a mark's "•¹"
+    and the "²" of "ar²" after it, on one baseline: 2024 AH Mathematics scheme Q3), each to find its own base"""
+    big = sorted((g for sg in segs for g in sg if g["c"].isalnum()), key=lambda g: along(g)[0])
+    starts = [along(g)[0] for g in big]
+    out = []
+    for sg in segs:
+        sz, cut = max(g["sz"] for g in sg), [0]
+        y, d = baseline(sg), tuple(sg[0]["dir"])
+        scripted = lambda h: SUP[0] * h["sz"] <= axes(h)[1] - y <= SUP[1] * h["sz"] or \
+            SUB[0] * h["sz"] <= y - axes(h)[1] <= SUB[1] * h["sz"]
+        for k in range(1, len(sg)):
+            a1, b0 = along(sg[k - 1])[1], along(sg[k])[0]
+            if b0 - a1 >= 0.3 * sz and any(SCRIPT_SIZE * h["sz"] > sz and tuple(h["dir"]) == d and along(h)[1] <= b0 + 0.5
+                                           and scripted(h)
+                                           for h in big[bisect.bisect_left(starts, a1 - 0.5):bisect.bisect_left(starts, b0)]):
+                cut.append(k)
+        out += [sg[a:b] for a, b in zip(cut, cut[1:] + [len(sg)])]
+    return out
+
+
 def lines(glyphs):
     """[[glyph, …]] in reading order: rows with their scripts attached, each glyph a copy carrying `lv`"""
-    segs = [[{**g, "lv": 0} for g in seg] for r in rows(glyphs) for seg in _apart(r)]
+    segs = _between_bases([[{**g, "lv": 0} for g in seg] for r in rows(glyphs) for seg in _apart(r)])
     segs = _raised_points(segs)
     segs = _loose_brackets(segs)
     segs = _loose_operators(segs)
     info = [(baseline(sg), _size(sg), along(sg[0])[0], max(along(g)[1] for g in sg), tuple(sg[0]["dir"])) for sg in segs]
     base_ok = [any(g["c"].isalnum() for g in sg) for sg in segs]
+    worded = [len(text(sg).split()) >= WORDS for sg in segs]
     home = {}
     for i, (b, sz, a0, a1, d) in enumerate(info):
         best = None
@@ -199,10 +228,13 @@ def lines(glyphs):
             if sz > SCRIPT_SIZE * min(touching, key=gap)["sz"]:
                 continue                                  # (and is smaller than it: 2007 Q21's ")" set as small as
                                                           # its "(", a little higher, round a slanting arrow)
-            if best is None or abs(up) < abs(best[2]):
-                best = (j, lv, up)
-        if best is not None:
-            home[i] = best
+            near = min(gap(h) for h in touching)           # the nearest in height, or where two are as near (TIE
+            tie = abs(abs(up) - abs(best[2])) <= TIE * bsz if best else False   # em), the one it is set against
+            if best is None or (abs(up) < abs(best[2]) and not tie) or (tie and near < best[3]):   # ("I₁d₁² = I₂d₂²
+                best = (j, lv, up, near)                   # is…": its subscripts under the formula, not the text)
+        if best is not None:                              # (words are no one's script: text beside a formula set
+            home[i] = (best[0], 0 if worded[i] else best[1], best[2])   # larger and lower, AH Mathematics 2025 scheme
+                                                                         # Q14's, is the formula's line, on its level)
     def root(i):
         seen = set()
         while i in home and i not in seen:

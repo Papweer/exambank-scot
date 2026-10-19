@@ -37,6 +37,19 @@ Where AH Physics' 2 h 35 min went: 20 minutes on the indexes for a course withou
 rules, 25 on checking them against Higher and N5 (six full runs where the sample sweep would have done, and a rule
 whose loop over every drawing timed out on Higher), 25 waiting on the two batches, 25 on the site and its tests.
 
+Where AH Mathematics' 4 h 20 min of work went (its 16 hours apart, the rest paused): 1,195 commands, two thirds of them
+one-off scripts reaching into the converter to see why a formula or a scheme row came out as it did, about 13 seconds
+a cycle of looking, changing and checking; the runs themselves 1.6 hours. The time is in diagnosis, not in waiting:
+
+- Look with `tools/explain.py <id>` before writing a probe: the question's pieces and regions, its text with its
+  formulas inline, every formula's reading, size and verdict (`--formulas`), its glyphs with sizes, baselines and fonts
+  (`--glyphs`, `--match` to pick one), the marking rows' columns (`--rows`). Where it lacks what you need, add it there
+  rather than to a script you throw away.
+- Fix by cause, not by question: the stage summaries count the failures by cause (`convert.py`); take the commonest,
+  find one example with `explain.py`, write the rule, rerun that stage's failures (`--failed`).
+- Never edit the converter while a run is going: each course's run in a loop imports the code as it is when it
+  starts, and a half-made edit fails it or mixes its results.
+
 Rules that hold throughout:
 
 - A fix is a general rule about the documents, never a patch for one question; what no rule can do goes by hand
@@ -169,7 +182,9 @@ COURSE=<course> .venv/bin/python tools/parts.py      # each written question's p
 Each prints a line per paper: check the question numbers run without gaps and the parts have marking rows. Where a
 number or a label cannot be read, add it by hand (`question_overrides.json`, `parts_overrides.json`: the formats are in
 `questions.py` and `parts.py`; `ms_inject` there names a label a scheme misprints, old AH 2013's "A" and "B" for 9(a)
-and (b)). Words a PDF itself lost (a table cell's text cut off at its foot) go in `text_overrides.json`, put in by the
+and (b)). Part labels are (a)-(h), (i)-(viii) and (A)-(D), and tables' column titles and the margin note are listed,
+in `tools/vocabulary.py`: a subject that labels or heads otherwise changes them there. Words a PDF itself lost (a
+table cell's text cut off at its foot) go in `text_overrides.json`, put in by the
 converter's export (`docs/converter.md`, "The development export"). Without multiple choice, a scheme's rows start at
 its "Marking Instructions for each Question" heading (or 2007-2009's "Sample answer and mark allocation"): its general
 principles come first, with numbered lists of their own. The index steps' layout rules (where Paper 2 starts, the MARKS
@@ -248,8 +263,10 @@ COURSE=<course> .venv/bin/python tools/convert.py --all --stage all        # the
 COURSE=<course> .venv/bin/python tools/convert.py --all --stage compare    # house-font paper sides against the originals
 ```
 
-The loop: run the new course once in full and group what fails by stage and by cause; fix the commonest cause as a
-general rule; rerun that stage's failures (`--failed`) until they pass; when a block of fixes is done, sweep every
+The loop: run the new course once in full and group what fails by stage and by cause (each stage's summary counts
+its failures by cause); take the commonest, look at one example with `tools/explain.py <id>` (`--formulas --glyphs
+--match …` for a formula, `--rows` for a marking row), fix it as a general rule; rerun that stage's failures
+(`--failed`) until they pass; when a block of fixes is done, sweep every
 course's sample (`regress.py sweep`, about a minute: every tenth question and each course's ten heaviest, compared
 with the baseline, with their times) and read each difference in the other courses (each must be an improvement);
 then one full run of every course, the full diff (`regress.py diff pre-<course> --all --every-course`), a commit,
@@ -268,13 +285,23 @@ Check: maths and coverage pass on every question; re-setting and structure on al
 
 Pitfalls:
 
+- A formula the check passes can still be misread: the check's places come from the rules' own reading, so a wrong
+  structure whose glyphs kept their order passed until the check compared each glyph's printed size with the size
+  MathJax gives it (2026-10-19: 269 formulas of the four courses, scripts of scripts flattened, limits read as
+  fractions, case fractions as prescripts, formulas sized by their brackets). Read a sample of a new course's LaTeX
+  anyway (`explain.py --formulas`): function names, scripts, limits, arrows, anything the check cannot see (a word read
+  as a formula, a glyph decoded in the wrong font: MathType's anonymous subsets "CIDFont+F2" coding MT Extra's arrow
+  pieces as Symbol's "υυρ").
 - Running every question again after each fix: AH ran whole courses six times. `--failed` while fixing, the sweep
   before a full run, one full run per block.
 - Code over every drawing of a page (clip windows, overlaps) must not compare each drawing with every other, nor
   scan every glyph for each drawing: pages of thousands of strokes (Higher 2023 P1 Q1, 2023 P2 Q9) then take minutes.
   Look items up through an index (a grid, `page.by_height`, `maths._Near`) and rule out by size first; a refactor for
   speed must leave `regress.py diff` identical. A full run takes a minute or so a course from its caches and two or
-  three after a change that empties them; the sweep lists any question much slower than at the baseline.
+  three after a change that empties them; the sweep lists any question much slower than at the baseline. A rule
+  joining drawings (pieces of a bar, an arrow's shaft) meets those pages too: joining rules end to end took graph
+  paper's 34,451 pieces and a curve's strokes as bars, and Higher 2023 P2 Q9 went from 1.5 s to over a minute (the
+  sweep's time limit stopped it); say what the joined pieces look like (two heights a step apart), not only how close.
 - A rule right for the new course can move another course's output: AH's band joining made a false table in N5 2022
   P2 Q9 and an empty band shifted N5's scheme rows 4.75 pt; both were caught by reading the sweep's differences.
 - A rule that reads more as maths reads more that is not: in the AH review's block, "=" ending a numerator made a
@@ -420,3 +447,22 @@ Still the sciences' or Higher Physics':
 - Answer booklets for the other courses answered in one (Higher Mathematics, the social subjects): `"answers":
   "booklet"` and their booklets' space (`tools/answer_space.py`), lined pages where theirs have lines.
 - Piles of working inside one bracket are given by hand (`maths_hand.json`).
+
+What the converter takes for granted about a paper, and where a subject unlike these four would break it first (read
+its first full run with these in mind):
+
+- **Fonts**: a face of `converter/faces.py`'s maths faces (Times, MathType's) that is not the document's body face is
+  maths. A paper setting text in Times beside a Trebuchet body (a source, an extract) would have its numbers read as
+  formulas (words set apart stay text): look for formulas that are years or words. MathType's anonymous subsets
+  ("CIDFont+F1"…) are told apart only by their glyphs' outlines (MT Extra's) or their characters.
+- **Labels**: parts (a)-(h), sub-parts (i)-(viii), sub-items (A)-(D), questions numbered "1." at the left of the
+  column (`tools/vocabulary.py`, `questions.py`): another range or numbering is changed there.
+- **Page layout**: the index tools find question numbers in the left sixth of the page (two-column multiple choice in
+  the right column too), the MARKS column in the right third, Paper 2 by its cover ("Paper 2", "Total marks"); the old
+  layout's marks centred in a margin column.
+- **Marking instructions**: a table per question, a row per part, its columns told by what they hold (labels, a max
+  mark, response and guidance) or by the header printed over them (`converter/scheme.py`, its titles in
+  `vocabulary.HEADER_WORDS`). Schemes written as prose ("Candidates can be credited in a number of ways…", the social
+  subjects') have no such rows: expect a new row model, not a tweak.
+- **Multiple choice**: one letter per option from `course.json` `options`, in one or two columns or beside a table's
+  rows.

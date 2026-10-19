@@ -20,13 +20,6 @@ Problems found and left for later, so they are not forgotten. Remove an entry wh
   Q5; "flight", revised 2012 P1 Q6), so
   something about these lines (re-setting, the chunking's gaps) reads a word space after the ligature. A fix: a
   zero-width glyph at the end of the glyph before it joins that glyph's word.
-- **Long arrows with a label over them read as a short arrow (4 formulas).** Symbol draws a long arrow as shaft
-  pieces ("⎯", or "¾" in a font not named Symbol: read as "⎯" since 2026-10-14) up to a head, with the decay's α or β
-  set over it at full size; the label is a formula of its own on the line above and the shaft pieces are dropped, so
-  the arrow comes out short and the label no longer stands over it (2022 P1 Q13, 2020 P1 Q16; 2016 P1 Q10 is right by
-  the model's answer). A fix: a construct for a run of "⎯" ending in an arrowhead with what stands over and under it,
-  written \xrightarrow[under]{over}; MathJax draws the stretched arrow in pieces ("⟶", or "←" and "→") and sets the
-  labels at script size, so the maths check needs the arrow's pieces as one character.
 - **A fraction whose denominator is a drawn root is read in pieces (1 formula).** The bar's denominator is looked for
   within 1.5 em under it; a tall root drawn as line art starts lower, so "t′ = t/√(1 − (v/c)²)" is read as "t′ =",
   "t" and the root, with the bar drawn as a figure of its own (2019 scheme Q7 (c)(ii)). It looks as printed. A fix:
@@ -81,10 +74,29 @@ Problems found and left for later, so they are not forgotten. Remove an entry wh
   in `courses/ah-physics/maths_hand.json` as `\begin{aligned}` rows (as one of Higher's 2024 scheme's is). A fix: a
   construct for the rows between one bracket pair (each row's own baseline, the rows a line apart), written as
   aligned rows; the maths check would then need MathJax's table rows as places of their own (`mathcheck.mjs`).
-- **A subscript's own subscript is read as one subscript (AH 2025 scheme Q14, 2 formulas).** "r" with "2" under it and
-  "H" under the 2 is read r_{2H}; by hand r_{2_{H}}. A fix: within a run of scripts, a smaller glyph set lower than the
-  script before it is that script's subscript (`tex._levels` reads levels against the line's baseline only). Its three
-  lines of working, once one formula given by hand, are read as three since a denominator ends at its first line.
+- **Formulas printed at sizes MathJax does not set (89 formulas: Higher 5, N5 3, AH Physics 23, AH Mathematics 58).**
+  The maths check compares each glyph's printed size with MathJax's since 2026-10-19 (a glyph 1.3 times larger or
+  smaller is in the wrong place of the structure); these are read right and printed otherwise: a script's script set
+  as large as the script (MathType's setting in AH Mathematics 2016-26: "e^{x²}", 2025 P2 Q11), scripts set at full
+  size (old AH 2011's "3ⁿ", Higher's "ᴬ_Z X"), an exponent's fraction smaller than \tfrac (2024 AH scheme Q8's
+  "(tan 2x)^{3/2}"). They print at TeX's sizes. A fix: a formula's own size for second-level scripts, as `ss` is for
+  the first.
+- **Rotated formulas are read in the page's frame (1 formula).** A formula on a line turned 90° (revised AH Physics
+  2014 Q4's axis title "L/L_sun") is read with its glyphs' page positions: `L^{/}`. A fix: read a turned line's glyphs
+  in its own frame (8 other turned formulas are single letters and read right).
+- **A denominator's brackets left out (AH Physics 2024 scheme Q5).** "(3.00 × 10⁸)²" under a bar shorter than it: the
+  brackets print as texts of their own beside the formula. A fix: a part's brackets set against it, past the bar's
+  end, are the part's.
+- **An exponent fraction after a bracketed group in a sentence (AH Mathematics 2022 scheme Q4).** "differentiate
+  (2x + 7)^{1/2} and process": "(2x + 7" stays text and ")½" is a formula of its own.
+- **Revised Higher 2013 scheme Q30's table of values read as a fraction.** "V I R" over "0·20 0·5 0·40", ruled
+  between: `\dfrac{V\quad I\quad R}{0{\cdot}20\ 0{\cdot}5\quad 0{\cdot}40}`; its "r = −(V₂ − V₁)/(I₂ − I₁)"
+  beside it stays text with its bar drawn (as printed).
+- **A fraction's second term printed at its subscript's size (revised Higher 2014 scheme Q25).** Word set the "−" and
+  the second λ of "λ_observed − λ_rest" at the subscript's size and baseline, so the rules read them into the first
+  λ's subscript; given by hand (`maths_hand.json`).
+- **An evaluation's limits standing apart (2018 AH Mathematics P1 Q8 scheme, 1 formula).** "π/6" under "π/2" right of
+  a closing bracket, on a line of their own, read as two fractions side by side.
 - **Glyphs attributed to the wrong subset (AH 2018 and 2020 papers, Higher 2018 P1; 9 glyphs).** A page embedding
   several subsets of Trebuchet 2010 has some glyphs traced to a subset where their glyph id is empty, so their outline
   key is the empty outline's, shared by unrelated glyphs; the 2018 AH paper's decimal points, coded U+200B, and Higher
@@ -134,11 +146,12 @@ Problems found and left for later, so they are not forgotten. Remove an entry wh
   its Commonly Observed Responses is not drawn.** The row keeps the vertical rules the paper prints (`rules`,
   `lrules`); the horizontal ones inside a marking row are not stored. Five rows keep odd column roles (2017 Q15 (c),
   2019 Q17 (c)(i), 2021 P2 Q13 (e), 2026 P1 Q5 (c), old 2013 Q10 (b)).
-- **The old schemes' stacked working read in pieces (11 formulas: old AH 2008 Q5, 2009 Q1 (b), 2011 Q3, Q7, Q9,
-  Q11, Q13, Q16, 2012 Q14 (two), Q16).** Lines of working set one under another with their fractions (old AH 2008-2012
-  schemes) are read as several formulas, one of them taking pieces of two or three lines; neither the rules nor the
-  model can give that one alone (its glyphs are part of a pile). They fail the maths check and print as the rules read
-  them. A fix: a pile read as one formula (`aligned` rows, as AH Physics' piles inside one bracket are by hand).
+- **The old schemes' stacked working read in pieces (15 formulas: old AH 2008 Q5, 2009 Q1 (b), 2011 Q3, Q7, Q9,
+  Q11 (a) and (b), Q13, Q14, Q16 (two), 2012 Q2, Q14 (two), Q16).** Lines of working set one under another with
+  their fractions (old AH 2008-2012 schemes) are read as several formulas, one of them taking pieces of two or three
+  lines; neither the rules nor the model can give that one alone (its glyphs are part of a pile). They fail the
+  maths check and print as the rules read them. A fix: a pile read as one formula (`aligned` rows, as AH Physics'
+  piles inside one bracket are by hand).
 - **The 2019 paper's display formulas drawn as outlines stay pictures.** Formulas on a line of their own (its
   matrices, equations set apart) are drawn as paths with no text; with no word on their line they are not found as
   formulas, so they print as the paper's drawing (exact, but neither text nor editable, and the classification reads

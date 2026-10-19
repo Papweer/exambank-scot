@@ -47,7 +47,7 @@ def collect(ids):
                             t, expect = T.latex(ph, pg, ph["size"])
                             by = {round(g["bb"][0], 2): g for g in pg["glyphs"] if g["n"] in set(ph["glyphs"])}
                             ex = []
-                            for c, p, x, y in expect:
+                            for c, p, x, y, _ in expect:
                                 g = by.get(round(x, 2))
                                 if g is not None and y is not None:
                                     ex.append([T.canon(c), p, g["x"], y, g["sz"], _number(g, body)])

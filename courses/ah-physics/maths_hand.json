@@ -5,10 +5,6 @@
    "tex": "B=\\dfrac{4π\\times10^{-7}\\times3.5\\times64\\times(120\\times10^{-3})^{2}}{2\\left((120\\times10^{-3})^{2}+0^{2}\\right)^{\\frac{3}{2}}}",
    "note": "the exponent 3/2 a small fraction after a tall bracket"
   },
-  "modern_2024_ms:18:134,92,309,140": {
-   "tex": "\\left(\\bar{t}=\\dfrac{(16.09+16.26+16.15+16.48+16.22)}{5}\\right)",
-   "note": "t̄ over its mean, in a tall bracket"
-  },
   "modern_2024_ms:18:135,248,222,339": {
    "tex": "\\left(\\begin{aligned}&Δt=0.078\\ \\ (\\mathrm{s})\\\\&\\dfrac{ΔT}{T}=\\dfrac{Δt}{t}\\\\&\\dfrac{ΔT}{1.624}=\\dfrac{0.078}{16.24}\\end{aligned}\\right)",
    "note": "one tall bracket round three lines of working"
@@ -20,18 +16,6 @@
   "modern_2025_ms:13:133,388,212,472": {
    "tex": "\\left(\\begin{aligned}&opd=n\\times gpd\\\\&gpd=2d\\\\&opd=2nd\\\\&opd=\\left(m+\\dfrac{1}{2}\\right)λ\\end{aligned}\\right)",
    "note": "one tall bracket round four lines of working"
-  },
-  "modern_2025_ms:16:133,389,212,407": {
-   "tex": "r_{2_{H}}=\\dfrac{3.34\\times10^{-27}\\times2.13\\times10^{6}}{1.60\\times10^{-19}\\times0.65}",
-   "note": "H a subscript of the subscript 2 (the rules read r_{2H})"
-  },
-  "modern_2025_ms:16:133,409,210,427": {
-   "tex": "r_{3_{H}}=\\dfrac{5.01\\times10^{-27}\\times2.13\\times10^{6}}{1.60\\times10^{-19}\\times0.65}",
-   "note": "H a subscript of the subscript 3 (the rules read r_{3H})"
-  },
-  "modern_2025_ms:5:134,320,265,345": {
-   "tex": "Δv=\\dfrac{2\\times1.7\\times10^{4}\\times9.8\\times(6.4\\times10^{6}+3.6\\times10^{5})}{9.8\\times(6.4\\times10^{6}+3.6\\times10^{5})+(1.7\\times10^{4})^{2}}",
-   "note": "the rules' reading; MathType raises the exponent after the bracket further than TeX"
   },
   "modern_2025_ms:5:133,354,297,387": {
    "tex": "v=\\left(\\dfrac{2\\times1.7\\times10^{4}\\times9.8\\times(6.4\\times10^{6}+3.6\\times10^{5})}{9.8\\times(6.4\\times10^{6}+3.6\\times10^{5})+(1.7\\times10^{4})^{2}}\\right)+1.7\\times10^{4}",

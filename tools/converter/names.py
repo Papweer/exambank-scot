@@ -33,10 +33,11 @@ import fonts
 from common import COURSE, COURSE_DIR, PAPERS_DIR, SHARED_DIR
 from converter.symbols import symbol_char, dingbat_char, font_char, is_unnamed, blank_code, MTEXTRA
 
-VERSION = 14           # (10: glyphs coded as zero-width or format characters with ink are unnamed; 11: a
+VERSION = 15           # (10: glyphs coded as zero-width or format characters with ink are unnamed; 11: a
                        # name given by hand, by place or outline, over any vote; 12: and over the text layer's; 13: a
                        # space in a font whose name subsets share unnamed only with ink on the page; 14: a named
-                       # glyph traced in the subset whose glyph is named for it)
+                       # glyph traced in the subset whose glyph is named for it; 15: MT Extra's outlines named as
+                       # MT Extra's, whatever the text layer says)
 CACHE = os.path.join(COURSE_DIR, "cache", "convert", "names.json")
 BY_HAND = os.path.join(SHARED_DIR, "glyph_names.json")   # (every course's: an outline key is a font's glyph)
 AGREE = 0.8          # share of a key's votes its winner needs
@@ -252,10 +253,13 @@ def _shape_match(font, value, upem):
     return None
 
 
-def reference_keys():
-    """{outline key: character} from the installed copies of the papers' fonts (empty when none is installed)"""
+def reference_keys(only=None):
+    """{outline key: character} from the installed copies of the papers' fonts (empty when none is installed); only:
+    one of them ("mtextra.ttf")"""
     out = {}
     for fn, path in _reference_fonts():
+        if only is not None and fn != only:
+            continue
         try:
             font = TTFont(path); gs = font.getGlyphSet(); cmap = _cmap(font)
         except Exception:
@@ -462,7 +466,10 @@ def build(force=False):
             return cached
     votes, pending, live = defaultdict(Counter), defaultdict(list), set()
     hand = json.load(open(BY_HAND)) if os.path.exists(BY_HAND) else {}
-    by_hand = {k: v["c"] for k, v in hand.get("keys", {}).items()}
+    # an outline named by hand is so named whatever the text layer says, and so is one of MT Extra's: MathType's
+    # anonymous subsets ("CIDFont+F2") code its glyphs as Symbol's (its vector arrow's extender and head, F075 and
+    # F072, read "υ" and "ρ": AH Mathematics 2024 P2 Q14's AB→; its ℝ read "ϒ", 2017-2025)
+    by_hand = {**reference_keys("mtextra.ttf"), **{k: v["c"] for k, v in hand.get("keys", {}).items()}}
     for src, path in list(course.items()) + list(voters.items()):
         for pno, x, y, ch, font, k, gname in _traced(path, live):
             c = _named(ch, font)

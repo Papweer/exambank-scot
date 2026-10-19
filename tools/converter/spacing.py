@@ -19,10 +19,10 @@ changes. (So a formula set tight, its fractions against its "=", gets tight spac
 import json
 from common import MATHJAX_STYLE
 from converter import mathjax
+from converter.symbols import RELATIONS
 
 _SPACE = json.load(open(MATHJAX_STYLE))["space"]
 STYLE = {"rel": _SPACE["thickmathspace"], "bin": _SPACE["mediummathspace"]}
-RELATIONS = set("=≈≠<>≤≥→←↔⇒⇐⇔∝≡∼")      # (as checks.by_place reads them: a long arrow is its head)
 BINARIES = set("+−×±∓÷")
 OPENING, CLOSING = set("([{"), set(")]}")
 KEEP = 0.03        # em: a formula set this much wider or narrower about its operators than the style keeps its own
@@ -39,10 +39,10 @@ def fit(tex, expect, size, own):
     if not r.get("ok"):
         return {}
     want = by_place(expect, size)
-    got = by_place([(g["c"], g["path"], g["x"], g["y"]) for g in r["glyphs"]], size)
+    got = by_place([(g["c"], g["path"], g["x"], g["y"], g["s"]) for g in r["glyphs"]], size)
     if {p: [c for c, *_ in v] for p, v in want.items()} != {p: [c for c, *_ in v] for p, v in got.items()}:
         return {}                                         # (not set alike: the maths check names it)
-    seq = sorted((x0, c, p, x1) for p in want for (c, _, x0), (_, _, x1) in zip(want[p], got[p]))
+    seq = sorted((x0, c, p, x1) for p in want for (c, _, x0, _), (_, _, x1, _) in zip(want[p], got[p]))
     spaced = {"rel": [], "bin": []}                       # where TeX spaces one: before the glyph each space precedes
     for k, (_, c, place, _) in enumerate(seq):
         a, b = seq[k - 1][1] if k else None, seq[k + 1][1] if k + 1 < len(seq) else None

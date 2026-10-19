@@ -16,10 +16,6 @@
   "modern_2020_paper:10:306,144,331,177": {
    "not_formula": "a meter's scale labels in a diagram (80, 60…)"
   },
-  "modern_2019_ms:11:144,208,255,222": {
-   "tex": "{}^{2}\\!/_{3}e+{}^{2}\\!/_{3}e-{}^{1}\\!/_{3}e+{}^{2}\\!/_{3}e-{}^{2}\\!/_{3}e",
-   "note": "quark charges, slanted fractions drawn as outlines"
-  },
   "modern_2024_ms:8:134,85,183,149": {
    "tex": "\\left(\\begin{aligned}T&=\\dfrac{1}{f}\\\\3.5&=\\dfrac{1}{f}\\end{aligned}\\right)",
    "note": "one tall bracket round two lines of working"
@@ -27,6 +23,10 @@
   "revised_higher_2013_paper:12:199,275,256,306": {
    "tex": "\\sqrt{1-\\left({}^{v}\\!/_{c}\\right)^{2}}",
    "note": "the Lorentz factor's root, its v/c slanted with a drawn slash"
+  },
+  "revised_higher_2014_ms:9:99,162,200,190": {
+   "tex": "z=\\frac{λ_{\\mathit{observed}}-λ_{\\mathit{rest}}}{λ_{\\mathit{rest}}}",
+   "note": "Word set the numerator's − and second λ at its subscript's size and baseline"
   }
  }
 }

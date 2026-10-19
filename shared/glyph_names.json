@@ -68,8 +68,7 @@
   "f82e35eeb74c1ed3": {"c": "𝑘", "font": "Cambria Math", "seen": "old_ah_2013_ms p9, \"C₁ᵏ\" (script)"},
   "9b9bc4ffcfd2d369": {"c": "𝑦", "font": "Cambria Math", "seen": "old_ah_2013_ms p12, \"dy/dx\""},
   "d504aa33b7ed17df": {"c": "′", "font": "Cambria Math", "seen": "old_ah_2013_ms p22, \"f′(x)\""},
-  "0cf626d17b601432": {"c": "5", "font": "Cambria Math", "seen": "old_ah_2013_ms p22, \"x⁵\" (script)"},
-  "5981d7515dbe7987": {"c": "ℝ", "font": "MTExtra", "seen": "modern_2017_paper p4, \"z ∈ ℝ\" (other papers' text layers call it ϒ)"}
+  "0cf626d17b601432": {"c": "5", "font": "Cambria Math", "seen": "old_ah_2013_ms p22, \"x⁵\" (script)"}
  },
  "positions": {
   "ah-mathematics/modern_2018_paper:0:235.55:127.43": {"c": "ﬁ", "seen": "the cover's \"National Qualifications\""},

@@ -292,31 +292,42 @@ PIECE_CHARS = {"⎛": "(", "⎜": "(", "⎝": "(", "⎞": ")", "⎟": ")", "⎠"
 
 
 def by_place(items, size=None):
-    """[(char, place, x, y)] -> {place: [(char, y, x)] in x order}; bracket pieces as one bracket (within 2 pt, or
-    0.15 em of a formula of that size: MathJax's extender stands that far from its bracket's top and foot), spaces
-    left out, a prime counted on the baseline wherever it was set (MathJax raises it)"""
+    """[(char, place, x, y, size)] -> {place: [(char, y, x, size)] in x order} (size: the glyph's share of the
+    formula's size, or None); bracket pieces as one bracket (within 2 pt, or 0.15 em of a formula of that size:
+    MathJax's extender stands that far from its bracket's top and foot), spaces left out, a prime counted on the
+    baseline wherever it was set (MathJax raises it)"""
     near = max(2.0, 0.15 * size) if size else 2.0
     from converter.tex import canon
     norm = []
-    for c, place, x, y in items:
+    for c, place, x, y, s in items:
         c = PIECE_CHARS.get(c, c)
         c = canon(c) if c else c
         if not c or c.isspace():
             continue
         if c == "°" or all(ch in "'′" for ch in c):         # MathJax raises these whatever the original did, and
             for k in range(len(c)):                             # sets a double prime as one ″ (canon: two primes)
-                norm.append(("'" if c != "°" else "°", "", x + k * 0.01, None))
+                norm.append(("'" if c != "°" else "°", "", x + k * 0.01, None, None))
             continue
-        norm.append((c, place, x, y))
+        norm.append((c, place, x, y, s))
     out = {}
-    for c, place, x, y in sorted(norm, key=lambda t: (t[1], t[2])):
+    for c, place, x, y, s in sorted(norm, key=lambda t: (t[1], t[2])):
         seq = out.setdefault(place, [])
         if seq and c in "()[]{}√" and seq[-1][0] == c and abs(seq[-1][2] - x) < near:
             continue                                          # one tall bracket (or radical) drawn in pieces
-        seq.append((c, y, x))
+        seq.append((c, y, x, None if c in "()[]{}√" else s))
+    for p, seq in out.items():                                # (an arrow longer than MathJax's ⟶ is drawn from its two
+        if p.rsplit("/", 1)[-1] == "over" and sorted(c for c, *_ in seq) == ["←", "→"]:   # ends: over glyphs, and a
+            out[p] = [max(seq, key=lambda t: t[2])]                                       # labelled one on its line)
+        else:
+            out[p] = [t for k, t in enumerate(seq) if not (t[0] == "←" and k + 1 < len(seq) and seq[k + 1][0] == "→")]
     return out
 
 
+SIZE_TOL = 1.3         # a glyph printed this many times larger or smaller than MathJax sets it is in the wrong place of
+                       # the structure (a script of a script read as its base's: "x^{5x2}"; a numerator read as a
+                       # prescript; a line of working read as a fraction's part); correct readings stay within 1.12
+SIZED_APART = set("∫∑∏∮→←↔⇒⟶⟹")   # MathType sizes these as it will (big operators, arrows: their own length)
+SCRIPT_SIGNS = set("−+±=")          # and the signs of its scripts (old schemes' exponents: a full-size minus)
 PLACE_TOL = 0.5        # em: a glyph's height over the baseline as MathJax sets it, against the original (MathType sets
                        # an exponent after a closing bracket at the bracket's top, up to 0.46 em above TeX's: Higher
                        # 2017 scheme Q5's "(3·14 × 10¹¹)²" at its printed script share; a script read on the wrong
@@ -359,22 +370,28 @@ def maths(spec, secs):
             why = "glyphs left out of the LaTeX: " + "".join(f["missing"])[:40]
         else:
             want = by_place(f["expect"], f["size"])
-            got = by_place([(g["c"], g["path"], g["x"], g["y"]) for g in r["glyphs"]], f["size"])
+            got = by_place([(g["c"], g["path"], g["x"], g["y"], g["s"]) for g in r["glyphs"]], f["size"])
             text = lambda d: {p: "".join(c for c, *_ in v) for p, v in d.items()}
             tw, tg = text(want), text(got)
             if tw != tg:
                 diff = {p: (tw.get(p, ""), tg.get(p, "")) for p in sorted(set(tw) | set(tg)) if tw.get(p) != tg.get(p)}
                 why = "differs: " + "; ".join(f"{p or 'base'} {a!r} vs {b!r}" for p, (a, b) in diff.items())[:160]
             else:                                             # each glyph at the original's height within its part
-                off = []                                      # (a part's own baseline may sit higher or lower: MathType
-                for p in want:                                # stacks fractions taller than TeX)
-                    pairs = [(c, y0 - y1) for (c, y0, _), (_, y1, _) in zip(want[p], got[p]) if y0 is not None and y1 is not None]
+                off, sized = [], []                           # (a part's own baseline may sit higher or lower: MathType
+                for p in want:                                # stacks fractions taller than TeX), and at its size
+                    pairs = [(c, y0 - y1) for (c, y0, *_), (_, y1, *_) in zip(want[p], got[p]) if y0 is not None and y1 is not None]
                     if pairs:
                         shift = statistics.median(d for _, d in pairs)
                         off += [(c, abs(d - shift)) for c, d in pairs]
+                    sized += [(c, p, s0, s1) for (c, _, _, s0), (_, _, _, s1) in zip(want[p], got[p]) if s0 and s1
+                              and max(s0 / s1, s1 / s0) > SIZE_TOL and c not in SIZED_APART
+                              and not (c in SCRIPT_SIGNS and p.rsplit("/", 1)[-1] in ("sup", "sub"))]
                 worst = max(off, key=lambda t: t[1], default=(None, 0.0))
                 if worst[1] > PLACE_TOL * f["size"]:
                     why = f"placed differently: {worst[0]!r} {worst[1]:.1f} pt off"
+                elif sized:
+                    c, p, s0, s1 = max(sized, key=lambda t: max(t[2] / t[3], t[3] / t[2]))
+                    why = f"sized differently: {c!r} ({p or 'base'}) printed at {s0:.2f} of the formula, set at {s1:.2f}"
         if why:
             rep["bad"].append({"side": f["side"], "piece": f["piece"], "page": f["page"], "tex": f["tex"],
                                "text": f["text"], "why": why, "key": f["key"]})

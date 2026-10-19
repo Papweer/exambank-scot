@@ -3,7 +3,7 @@ layout model, sections, and the layout check on the test set."""
 import json, os
 import pytest
 from converter import lines, runs, maths, layout, sections, spec, checks
-from common import testset_ids
+import common                 # (common.testset_ids: a name starting "test" pytest would collect)
 
 STYLE = {"size": 11.0, "lf": 1.2, "ps": 5.65, "sup": {"size": 0.6664, "up": 0.4}, "sub": {"size": 0.6664, "down": 0.25},
          "space": 0.28}
@@ -169,7 +169,7 @@ def test_lines_join_at_the_step_and_split_at_anything_else():
 
 @pytest.mark.slow
 def test_testset_layout():
-    ids = testset_ids()
+    ids = common.testset_ids()
     bad = {}
     for qid in ids:
         r = checks.layout(spec.spec(qid))
@@ -283,3 +283,54 @@ def test_codes_that_print_nothing_are_blank():
     from converter.symbols import blank_code
     assert all(blank_code(u) for u in (0x20, 0x200B, 0x034F, 0xFEFF, 0x00AD))
     assert not any(blank_code(ord(c)) for c in "·.−×1aλ")
+
+
+def test_a_rule_stepping_once_is_one_bar_but_a_grid_line_or_a_curve_stays_in_pieces():
+    step = [(0, {"r": [211.4, 572.4, 218.1, 572.8]}), (1, {"r": [218.1, 573.4, 219.9, 573.8]})]   # (R_f's bar, Word's)
+    assert [ids for ids, _ in maths.stepped(step)] == [[0, 1]]
+    grid = [(k, {"r": [50.0 + 5 * k, 300.0, 55.0 + 5 * k, 300.2]}) for k in range(20)]       # (squares end to end)
+    assert all(len(ids) == 1 for ids, _ in maths.stepped(grid))
+    curve = [(k, {"r": [80.0 + 0.4 * k, 200.0 - 0.15 * k, 80.4 + 0.4 * k, 200.1 - 0.15 * k]}) for k in range(30)]
+    assert all(len(ids) == 1 for ids, _ in maths.stepped(curve))
+
+
+def test_a_lone_bracket_with_its_limits_after_it_is_sized_by_the_bracket():
+    up = "TimesNewRoman"
+    close = {**g("]", 458.9, 194.4, 12.46, up, w=4.2), "bb": [458.9, 187.2, 463.1, 199.7]}
+    t, z = g("t", 463.1, 191.2, 7.26, up, True, w=2.0), g("0", 463.2, 199.6, 7.26, up, w=3.7)
+    assert maths.sized([close, t, z]) == [close, t, z]                     # (an evaluation's "]₀ᵗ")
+    o, c = g("(", 100.0, 120.0, 10.9, up, w=3.6), g(")", 125.0, 120.0, 10.9, up, w=3.6)
+    inner = word("3x", 104.0, y=120.0, sz=8.3, f=up)
+    assert maths.sized([o] + inner + [c]) == inner                         # (brackets scaled round "(3x)")
+
+
+def test_limits_beside_an_integral_are_its_scripts_and_the_next_lines_limit_is_not_its():
+    sym = "SymbolMT"
+    op = {**g("∫", 193.1, 445.0, 18.0, sym, w=4.9), "bb": [193.1, 429.7, 198.0, 447.7]}
+    beside = [{**g("π", 200.2, 427.0, 8.0, sym, w=4.4), "bb": [200.2, 420.9, 204.6, 428.9]}]
+    assert maths.limits_of(op, [op] + beside, [])[-1] == ([], [])          # (π/2 across its top, at its right)
+    op2 = {**g("∫", 63.6, 300.0, 18.51, sym, w=5.1), "bb": [63.6, 284.1, 68.7, 302.6]}
+    zero = {**g("0", 64.1, 308.0, 7.52, w=3.9), "bb": [64.1, 302.2, 68.0, 309.7]}
+    pi = {**g("π", 65.3, 318.0, 6.98, sym, w=4.2), "bb": [65.3, 312.7, 69.5, 319.7]}
+    eight = {**g("8", 65.6, 328.0, 6.98, w=3.7), "bb": [65.6, 322.6, 69.3, 329.5]}
+    under, bars = maths.limits_of(op2, [op2, zero, pi, eight], [(0, _bar(65.0, 69.6, 321.2))])[1]
+    assert under == [zero] and bars == []                                  # (the π/8 under it is the next ∫'s)
+
+
+def test_scripts_either_side_of_a_base_on_one_baseline_find_their_own_bases():
+    it, up = "TimesNewRomanPS-ItalicMT", "TrebuchetMS"
+    bullet, one = g("•", 324.5, 99.1, 9.7, up, w=5.1), g("1", 329.5, 94.2, 6.9, up, w=3.6)
+    ar, two = word("ar", 340.5, y=99.08, sz=12.0, f=it, i=True), g("2", 352.1, 94.18, 7.31, up, w=3.8)
+    (ln,) = lines.lines([bullet, one] + ar + [two])
+    assert [h["c"] for h in ln] == ["•", "1", "a", "r", "2"] and [h["lv"] for h in ln] == [0, 1, 0, 0, 1]
+
+
+def test_a_full_size_relation_set_low_is_on_the_baseline_and_a_vectors_arrow_is_over_its_letters():
+    it, sym = "TimesNewRomanPS-ItalicMT", "SymbolMT"
+    glyphs = [g("f", 222.8, 361.4, 10.39, it, True, w=2.9)] + word("obs", 226.3, y=363.98, sz=6.64, f=it, i=True) + \
+        [g("=", 237.7, 364.22, 10.34, sym, w=5.8)]
+    assert _latex(glyphs)[1] == [r"f_{\mathit{obs}}="]
+    arrow = {**g("→", 308.2, 92.0, 14.94, "RO_MathPhys_EBase", w=14.8), "bb": [308.2, 81.8, 323.0, 96.8]}
+    a, c = g("A", 308.2, 102.2, 12.0, it, True, w=7.4), g("C", 315.0, 102.2, 12.0, it, True, w=8.0)
+    assert maths.over_arrows([arrow, a, c]) == [([arrow], [a, c])]
+    assert maths.over_arrows([arrow] + word("we", 308.2, y=102.2, sz=12.0)) == []    # (words of the next line)

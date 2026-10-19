@@ -129,6 +129,7 @@ _CANON = str.maketrans({
 
 BINARY = set("=+−-×÷±∓≈→←≤≥∝⇒≠≡<>∼⟶⟹")   # binary operators and relations: MathJax spaces them, they take no
                                         # scripts, a line is never cut just after one, a formula leaves more room by one
+RELATIONS = set("=≈≠<>≤≥→←↔⇒⇐⇔∝≡∼")      # relations alone (as checks.by_place reads them: a long arrow is its head)
 
 
 def canon(text):
