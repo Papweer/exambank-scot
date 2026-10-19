@@ -13,7 +13,7 @@ Each part also records "lab": {"page", "rect", "text"} - the printed label token
 when some are left out of a paper; "ms_lab" holds the same for the marking rows."""
 import os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from common import (INDEX_DIR, COURSE_DIR, HEADER_WORDS, list_papers, load_words, load_index, load_ms_index,
+from common import (INDEX_DIR, COURSE_DIR, HEADER_WORDS, list_papers, load_words, load_index, load_ms_index, ms_segments,
                     is_mcq, ms_of, paper_key, words_in, load_json, save_json, load_pdf)
 
 LETTER = re.compile(r"^\(([a-h])\)$")
@@ -87,21 +87,31 @@ def drop_stray_romans(found):
     return out
 
 
+TOTALS = re.compile(r"^\(?\d{1,2}(?:,\s*\d{1,2})*,?\)?$")    # a question's marks as an old scheme prints them by part
+
+
 def labels_in(pg, rect, in_ms=False):
     """part labels inside rect that start a line in the label column -> [(y, x, letter, roman, box)];
     box = [x0, y0, x1, y1, text] of the printed token"""
     W = pg["w"]
     words = words_in(pg["words"], rect)
     column = question_column(pg) if in_ms else None
+    numbers = [w[0] for w in pg["words"] if re.match(r"^\d{1,2}\.$", w[4]) and w[0] < W * 0.16] if in_ms else []
     out = []
     for w in words:
         lab = classify_label(w[4], w[0], W, in_ms, column)
+        if lab and numbers and not w[4].startswith("(") and abs(w[0] - min(numbers)) < 5:
+            continue                                   # (a bare letter where the question numbers stand: a formula's,
+                                                       # a Mathematics row across the table, "c = −28"; the schemes'
+                                                       # bare labels stand 14 pt or more right of them)
         if lab is None or w[0] > W * (0.23 if in_ms else 0.24) and not (lab[1] and lab[1].isupper() and w[0] < W * 0.3):
             continue
         cy = (w[1] + w[3]) / 2
         line = [v for v in words if v[1] - 2 < cy < v[3] + 2]
-        if any(v[2] <= w[0] + 1 and classify_label(v[4], v[0], W, in_ms, column) is None and not re.match(r"^\d{1,2}\.?$", v[4].strip()) for v in line):
-            continue                                   # something other than labels sits to its left
+        if any(v[2] <= w[0] + 1 and classify_label(v[4], v[0], W, in_ms, column) is None and not re.match(r"^\d{1,2}\.?$", v[4].strip())
+               and not (in_ms and TOTALS.match(v[4].strip())) for v in line):
+            continue                                   # something other than labels sits to its left (but for an old
+                                                       # scheme's marks by part, "1. (3,4) (a)": old AH Maths 2012)
         if any("continued" in v[4] for v in line):
             continue
         out.append((w[1], w[0], lab[0], lab[1], [w[0], w[1], w[2], w[3], re.sub(r"\s+", "", w[4])]))
@@ -284,7 +294,7 @@ def detect(paper):
         tree, starts = result
         stem = regions_between(segs, pages, (0, segs[0]["rect"][1]), starts[0])
         # marking rows
-        ms_segs = next((x["segments"] for x in ms_index["written"] if x["q"] == e["q"]), [])
+        ms_segs = ms_segments(ms_index, e["part"], e["q"])
         ms_found = []
         msrc = ms_of(paper)
         for si, s in enumerate(ms_segs):

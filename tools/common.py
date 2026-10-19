@@ -7,9 +7,9 @@ every course lives in shared/ (the classification's definitions, sqa-font's extr
 The course's papers come in series (course.json "series": its versions of the course, newest first), each with the
 folder its PDFs are in, the years it covers, its layout ("current": the SQA's question and answer booklet with its
 MARKS column; "old": the older papers, marks in the margin and a question's total "(9)"), how many parts a paper has
-(2: Paper 1 or Section 1 is multiple choice and the numbering starts again in part 2; 1: one paper, its first `mcq`
-questions multiple choice, none in Advanced Higher Physics), how many multiple-choice questions it has and how a
-question's source is labelled.
+(2: the numbering starts again in part 2, Paper 1 or Section 1 multiple choice when the series has any (Mathematics:
+two written papers); 1: one paper, its first `mcq` questions multiple choice, none in Advanced Higher), how many
+multiple-choice questions it has, whether each part allows a calculator and how a question's source is labelled.
 
 Naming: a *source* is one PDF, named "<folder>_<year>_<kind>" where kind is paper | ms (e.g. "modern_2024_paper",
 "old_higher_2010_ms"), from papers/<folder>/<year>_<kind>.pdf. A question is identified by its paper and (part, q),
@@ -86,7 +86,7 @@ def is_modern(name):
 
 
 def two_parts(name):
-    """Paper 1 (or Section 1) multiple choice, the numbering starting again in part 2"""
+    """two papers (or sections), the numbering starting again in part 2"""
     return series(name)["parts"] == 2
 
 
@@ -97,7 +97,14 @@ def mcq_count(paper):
 
 def is_mcq(paper, part, q):
     s = series(paper)
-    return part == 1 if s["parts"] == 2 else q <= s["mcq"]
+    return part == 1 and s["mcq"] > 0 if s["parts"] == 2 else q <= s["mcq"]   # (two written papers: none)
+
+
+def calculator(paper, part):
+    """a calculator allowed in the question's paper (course.json "calculator": one for every part, or a list by part;
+    absent: allowed)"""
+    c = series(paper).get("calculator", True)
+    return c[part - 1] if isinstance(c, list) else c
 
 
 def source_label(paper, part, q):
@@ -150,8 +157,13 @@ def load_index(name):
 
 @lru_cache(maxsize=None)
 def load_ms_index(paper):
-    """{mcq: {q: letter}, written: [{q, segments}]} for the paper's marking scheme"""
+    """{mcq: {q: letter}, written: [{part, q, segments}]} for the paper's marking scheme"""
     return json.load(open(os.path.join(INDEX_DIR, ms_of(paper) + ".json")))
+
+
+def ms_segments(msi, part, q):
+    """a written question's marking segments in the scheme index (its paper's rows: Mathematics marks two papers)"""
+    return next((x["segments"] for x in msi["written"] if x["q"] == q and x.get("part", part) == part), [])
 
 
 @lru_cache(maxsize=None)

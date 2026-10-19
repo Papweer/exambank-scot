@@ -22,10 +22,11 @@ checked by the question's total.
 import argparse, os, re, sys
 from collections import Counter, defaultdict
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from common import (CLASSIFICATION_DIR, COURSE_DIR, is_mcq, is_modern, list_papers, load_index, load_json,
-                    load_ms_index, load_parts_index, load_words, ms_of, save_json)
+from common import (CLASSIFICATION_DIR, COURSE_DIR, is_mcq, is_modern, list_papers, load_index, load_json, series,
+                    load_ms_index, ms_segments, load_parts_index, load_words, ms_of, save_json)
 
 DIGITS = re.compile(r"^\d{1,2}$")
+MARKS = re.compile(r"^\d{1,2}(?:,\d{1,2})*$")       # a part's marks, or its steps' ("2,2": old AH Mathematics 2008)
 TOTAL = re.compile(r"^\((\d{1,2})\)$")
 OVERRIDES = os.path.join(COURSE_DIR, "facts_overrides.json")
 
@@ -84,8 +85,9 @@ def paper_numbers(paper, regions, column, total=False):
         else:
             centre = centres.get(r["page"])                # (old AH 2013 sets one question's 4 pt from another's)
             in_column = lambda w: centre is not None and abs((w[0] + w[2]) / 2 - centre) <= 4.5
-        pattern = TOTAL if total else DIGITS
-        out += [int(pattern.match(w[4]).group(1) if total else w[4]) for w in ws if pattern.match(w[4]) and in_column(w)
+        pattern = TOTAL if total else MARKS
+        out += [int(pattern.match(w[4]).group(1)) if total else sum(int(n) for n in w[4].split(","))
+                for w in ws if pattern.match(w[4]) and in_column(w)
                 and not any(o[4] == "Total" and abs(_mid(o) - _mid(w)) < 4 for o in ws)]   # (not "Total marks 7")
     return out
 
@@ -119,8 +121,9 @@ def facts(paper, fixes, problems):
     """the paper's facts, its problems listed"""
     ms, cols, modern = ms_of(paper), max_columns(ms_of(paper)), is_modern(paper)
     column = (marks_edges(paper), None) if modern else (None, marks_centres(paper))
-    written = {w["q"]: w for w in load_ms_index(paper)["written"]}
+    msi = load_ms_index(paper)
     pindex, out = load_parts_index(paper), []
+    prints_totals = modern or any(paper_numbers(paper, e["segments"], column, total=True) for e in load_index(paper))
     for e in load_index(paper):
         part, q = e["part"], e["q"]
         if is_mcq(paper, part, q):
@@ -136,6 +139,11 @@ def facts(paper, fixes, problems):
             if label and rs:
                 rows[label] += rs
         marked = [label for label in labels if label in rows] or ["q"]
+        if indexed and not fixes.get(paper, {}).get(key) and paper_numbers(paper, entry.get("stem") or [], column):
+            marked = ["q"]                                # (a stem with marks of its own, steps before its parts:
+                                                          # the question marked whole, old AH Mathematics 2010 Q16;
+                                                          # not a part's mark printed high, set by hand: old AH
+                                                          # Physics 2013 Q7 (a))
         regions = {p["label"]: p["regions"] for p in indexed}
 
         def own(label):                                   # (a marked part's regions and its unmarked parts')
@@ -147,11 +155,14 @@ def facts(paper, fixes, problems):
             return [r for k in kin for r in regions[k]]
 
         totals = [] if modern else paper_numbers(paper, e["segments"], column, total=True)
+        if not modern and not prints_totals:              # (old AH Mathematics: the scheme's "(7)", "(3,4)", or
+            by_part = scheme_totals(ms, ms_segments(msi, part, q))     # none: its parts checked by its Max Mark
+            totals = [sum(by_part)] if by_part else None               # column or not at all, the paper by its total)
         parts = []
         for label in marked:
             fixed = fixes.get(paper, {}).get(key, {}).get(label)
             on_paper = paper_numbers(paper, own(label), column)
-            in_scheme = scheme_numbers(ms, written.get(q, {}).get("segments", []) if label == "q" else rows[label], cols)
+            in_scheme = scheme_numbers(ms, ms_segments(msi, part, q) if label == "q" else rows[label], cols)
             if label == "q" and not on_paper:                # (the old layout prints a question without parts its
                 on_paper = totals                             # total alone, "(3)")
             if fixed is None and not on_paper and not in_scheme:
@@ -163,13 +174,16 @@ def facts(paper, fixes, problems):
             elif len(on_paper) == 1 and (in_scheme and on_paper[0] in (in_scheme[0], sum(in_scheme))
                                          or not in_scheme and not modern):   # (checked by the question's total)
                 marks = on_paper[0]
+            elif len(on_paper) > 1 and not modern and (not in_scheme or sum(on_paper) in (sum(in_scheme), in_scheme[0])):
+                marks = sum(on_paper)                     # (an old AH Mathematics part's steps, "Hence …", each its
+                                                          # own mark: checked by the question's total)
             else:
                 problems.append(f"{paper} {key} {label}: paper {on_paper}, scheme {in_scheme}")
                 marks = None
             parts.append({"label": label, "marks": marks})
         out.append({"part": part, "q": q, "type": "written", "marks": sum(p["marks"] or 0 for p in parts),
                     "parts": parts})
-        if not modern:                                    # (the old layout's total under the question)
+        if not modern and totals is not None:             # (the old layout's total under the question)
             if totals != [out[-1]["marks"]]:
                 problems.append(f"{paper} {key}: {out[-1]['marks']} marks read, the paper prints {totals}")
     for part, total in printed_totals(paper).items():
@@ -180,15 +194,47 @@ def facts(paper, fixes, problems):
 
 
 def printed_totals(paper):
-    """the marks the paper prints for each part: its sections' headings ("SECTION 2 — 90 marks"), or its booklets'
-    covers in order ("Total marks — 25", then 130) where there is one a part"""
-    text = " ".join(w[4] for pg in load_words(paper) for w in pg["words"])
-    sections = {int(n): int(m) for n, m in re.findall(r"SECTION (\d)\s*[—–-]\s*(\d+)\s*marks", text)}
+    """the marks the paper prints for each part: its booklets' covers in order ("Total marks — 25", then 130; a
+    booklet's first page repeats its cover's) where there is one a part, else its sections' headings ("SECTION 2 — 90
+    marks"), else the series' own (a paper printing none: old AH Mathematics' 100). A section the candidate answers
+    one part of ("SECTION 2 — 15 marks Attempt EITHER Part A OR Part B": Mathematics 2021's Paper 2) holds both
+    parts' marks"""
+    pages = [" ".join(w[4] for w in pg["words"]) for pg in load_words(paper)]
+    parts = sorted({e["part"] for e in load_index(paper)})
+    covers = []                                           # [(page, marks)], a repeat on the next pages dropped
+    for pi, text in enumerate(pages):
+        for m in re.findall(r"Total marks\s*[—–-]\s*(\d+)", text):
+            if not covers or covers[-1][1] != int(m):
+                covers.append((pi, int(m)))
+    if len(covers) == len(parts):
+        ends = [pi for pi, _ in covers[1:]] + [len(pages)]
+        either = lambda text: sum(int(n) for n in dict(re.findall(r"SECTION (\d)\s*[—–-]\s*(\d+)\s*marks\s*Attempt "
+                                                                  r"EITHER", text)).values())   # (each section once)
+        return {part: marks + either(" ".join(pages[pi:end])) for part, (pi, marks), end in zip(parts, covers, ends)}
+    sections = {int(n): int(m) for n, m in re.findall(r"SECTION (\d)\s*[—–-]\s*(\d+)\s*marks", " ".join(pages))}
     if sections:
         return sections
-    covers = list(dict.fromkeys(int(m) for m in re.findall(r"Total marks\s*[—–-]\s*(\d+)", text)))
-    parts = sorted({e["part"] for e in load_index(paper)})
-    return dict(zip(parts, covers)) if len(covers) == len(parts) else {}
+    marks = series(paper).get("marks")
+    return {parts[0]: marks} if marks and len(parts) == 1 else {}
+
+
+def scheme_totals(ms, regions):
+    """a question's total as an old AH Mathematics scheme (2010-2012) prints it under its number, "(7)", or by part,
+    "(3,4)", "(5, 1,3)": the numbers, or none"""
+    pages = load_words(ms)
+    for r in regions[:1]:
+        pg = pages[r["page"]]
+        (_, y0, _, y1) = r["rect"]
+        num = next((w for w in sorted(pg["words"], key=lambda w: w[1]) if y0 <= _mid(w) <= y1
+                    and re.match(r"^\d{1,2}\.$", w[4]) and w[0] < pg["w"] * 0.2), None)
+        if num is None:
+            return []
+        under = " ".join(w[4] for w in sorted(pg["words"], key=lambda w: (round(w[1]), w[0]))
+                         if abs(w[0] - num[0]) < 8 and num[3] - 2 < w[1] < num[3] + 40)
+        m = re.match(r"\((\d{1,2}(?:\s*,\s*\d{1,2})*)\)", under)
+        if m:
+            return [int(n) for n in re.split(r"\s*,\s*", m.group(1))]
+    return []
 
 
 def main():

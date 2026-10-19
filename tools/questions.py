@@ -45,7 +45,8 @@ def candidates(pg):
         same_line = [v for v in ws if v is not w and v[1] - 2 < cy < v[3] + 2]
         lefts = [v for v in same_line if v[2] <= w[0] + 1 and (not right_col or w[0] - v[2] < 20)]
         rights = [v for v in same_line if 0 <= v[0] - w[2] < 45]
-        if not lefts and (rights or not same_line and not right_col):   # (alone on its line: a photograph follows)
+        alone = all(v[0] - w[2] > 100 for v in same_line)   # (alone on its line but for a figure's labels: a
+        if not lefts and (rights or alone and not right_col):   # photograph or a graph follows, old AH Maths 2007 Q16)
             out.append({"q": int(m.group(1)), "x": w[0], "y": w[1], "box": w[:4]})
     return out
 
@@ -142,11 +143,17 @@ def ends_paper(pages, p):
 def find_anchors(paper, pages):
     """question numbers in reading order with their page, column and part"""
     restarts = two_parts(paper)                             # (Paper 2's numbering starts again)
+    # Paper 2 starts at its cover ("Paper 2" with its "Total marks") or where the numbering restarts, once Paper 1 has
+    # had its questions: a multiple-choice Paper 1 has 20 or more (a restart after 12 is Paper 2's); a written one
+    # (Mathematics' 7-9) any
+    cover_after, restart_after = (20, 12) if mcq_count(paper) else (1, 1)
     anchors, expected, part = [], 1, 1
     for pi, pg in enumerate(pages):
         txt = page_text(pg)
-        if restarts and "Paper 2" in txt and pi > 3 and expected > 20 and part == 1 and "Total marks" in txt:
+        if restarts and "Paper 2" in txt and pi > 3 and expected > cover_after and part == 1 and "Total marks" in txt:
             part, expected = 2, 1
+        if re.search(r"Read [Cc]arefully", txt):            # an old cover: its instructions are numbered "1." too
+            continue                                       # (old AH Mathematics 2007-2011)
         cands = candidates(pg)
         cands += override_candidates(paper, pi, cands)
         two = two_column(paper, pg, cands)
@@ -154,7 +161,7 @@ def find_anchors(paper, pages):
             c["col"] = 1 if (two and c["x"] > pg["w"] * 0.42) else 0
             c["two"] = two
         for c in sorted(cands, key=lambda c: (c["col"], c["y"])):
-            if restarts and c["q"] == 1 and expected > 12 and part == 1 and anchors and pi > anchors[-1]["page"]:
+            if restarts and c["q"] == 1 and expected > restart_after and part == 1 and anchors and pi > anchors[-1]["page"]:
                 part, expected = 2, 1          # Paper 2 restarts the numbering
             if expected <= c["q"] <= expected + 3:
                 anchors.append(dict(c, page=pi, part=part))

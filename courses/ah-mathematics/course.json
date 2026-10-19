@@ -1,0 +1,24 @@
+{
+ "id": "ah-mathematics",
+ "name": "Advanced Higher Mathematics",
+ "level": "Advanced Higher",
+ "subject": "Mathematics",
+ "family": "mathematics",
+ "series": [
+  {"id": "current", "folder": "modern", "from": 2021, "layout": "current", "parts": 2, "mcq": 0, "calculator": [false, true],
+   "label": "AH {year} Paper {part} Q{q}", "name": "AH (2021 on)", "short": "AH 2021–"},
+  {"id": "cfe", "folder": "modern", "to": 2019, "layout": "current", "parts": 1, "mcq": 0, "calculator": true, "marks": 100,
+   "label": "AH (CfE) {year} Q{q}", "name": "AH CfE (2016–19)", "short": "CfE AH 2016–19", "tag": "CfE"},
+  {"id": "old", "folder": "old_ah", "layout": "old", "parts": 1, "mcq": 0, "calculator": true, "marks": 100,
+   "label": "AH (old) {year} Q{q}", "name": "Old AH (2007–15)", "short": "Old AH", "tag": "Old", "long": "Old AH"}
+ ],
+ "share_codes": ["modern", "old_ah"],
+ "options": "ABCD",
+ "units_short": {"CALC": "Calculus", "ALG": "Algebra & proof", "MVC": "Matrices, vectors & complex", "SKILLS": "Skills",
+                 "OFF": "Off-spec"},
+ "sheets": [
+  {"id": "formulae", "title": "Formulae list", "pages": [2, 3]}
+ ],
+ "exam": {"noncalc": {"marks": 35, "minutes": 60}, "calc": {"marks": 80, "minutes": 150}},
+ "reports_by_part": ["modern_2022", "modern_2023", "modern_2024", "modern_2025"]
+}

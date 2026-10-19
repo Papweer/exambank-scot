@@ -1,15 +1,17 @@
 """Step 3: index each marking scheme: the multiple-choice answer key and the rows for each written question.
 
-Output <course>/index/<group>_<year>_ms.json: {"mcq": {"1": "B", ...}, "written": [{q, segments: [{page, rect}]}]}
-Written question numbers match the paper index (two parts: Paper 2 Q1..N; one: from the last multiple-choice
-question's next, Q21..N, or Q1..N in a paper without multiple choice)."""
+Output <course>/index/<group>_<year>_ms.json: {"mcq": {"1": "B", ...}, "written": [{part, q, segments: [{page, rect}]}]}
+Written questions match the paper index's part and number (two parts: Paper 2 Q1..N after a multiple-choice Paper 1,
+or both papers' Q1..N when both are written (Mathematics); one: from the last multiple-choice question's next, Q21..N,
+or Q1..N in a paper without multiple choice)."""
 import os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from common import (INDEX_DIR, list_papers, load_words, load_index, two_parts, mcq_count, ms_of, footer_y, page_text,
+from common import (INDEX_DIR, list_papers, load_pdf, load_words, load_index, two_parts, mcq_count, ms_of, footer_y, page_text,
                     reading_order, save_json)
 
 NUM = re.compile(r"^(\d{1,2})[.,]?(?=\(|$)")
 TABLE_HEADER = ("Question", "Sample", "Answers", "Answer")
+
 
 
 def same_line(a, b):
@@ -38,10 +40,25 @@ def content_top(pg):
     return max(pg["h"] * 0.03, min(ys) - 5) if ys else pg["h"] * 0.03
 
 
-def written_rows(pages, first_q, last_q, start_page):
-    """[{q, segments}] for Q first_q..last_q: each runs from its number to the next question's number"""
+_spans = {}
+
+
+def bold(name, page, box):
+    """the word at box on the page set in bold (its span's font)"""
+    if (name, page) not in _spans:
+        _spans[name, page] = [(s["bbox"], bool(s["flags"] & 16) or "bold" in s["font"].lower())
+                              for b in load_pdf(name)[page].get_text("dict")["blocks"] for l in b.get("lines", [])
+                              for s in l["spans"]]
+    cx, cy = (box[0] + box[2]) / 2, (box[1] + box[3]) / 2
+    return next((b for (x0, y0, x1, y1), b in _spans[name, page] if x0 <= cx <= x1 and y0 <= cy <= y1), None)
+
+
+def written_rows(pages, first_q, last_q, start_page, part, name):
+    """[{part, q, segments}] for Q first_q..last_q: each runs from its number to the next question's number. Every
+    question number of a scheme is set alike, bold or not, as its first is: a number set otherwise is a note's
+    (Mathematics numbers the notes under a row "1.", "2." in the question column, on through the question)"""
     W = pages[0]["w"]
-    anchors, expected, column = [], first_q, None
+    anchors, expected, column, weight = [], first_q, None, None
     for pi in range(start_page, len(pages)):
         pg = pages[pi]
         found = []
@@ -51,14 +68,18 @@ def written_rows(pages, first_q, last_q, start_page):
                 continue
             if any(same_line(v, w) and v[2] <= w[0] for v in pg["words"] if v is not w):
                 continue
-            found.append((w[1], int(m.group(1)), w[0]))
-        for y, n, x in sorted(found):
+            found.append((w[1], int(m.group(1)), w[0], w[:4]))
+        for y, n, x, box in sorted(found):
             if column is not None and x - column > 15:          # (never right of the first one's column: a formula's
                 continue                                        # "9·63 × 10⁶" in old AH 2008's answers; Revised AH
                                                                 # 2013's last pages set it further left)
             if expected <= n <= min(expected + 2, last_q):
+                b = bold(name, pi, box)
+                if weight is not None and b is not None and b != weight:
+                    continue
                 anchors.append({"q": n, "page": pi, "y": y})
                 expected, column = n + 1, x if column is None else column
+                weight = b if weight is None else weight
     out = []
     for i, a in enumerate(anchors):
         nxt = anchors[i + 1] if i + 1 < len(anchors) else None
@@ -80,11 +101,12 @@ def written_rows(pages, first_q, last_q, start_page):
                 if nxt is None and ("[END" in prev or "END OF" in prev or len(pages[p]["words"]) < 10 or ("Paper 2" in this and "Marking" in this)):
                     break
                 y0 = content_top(pages[p])
-        out.append({"q": a["q"], "segments": segs})
+        out.append({"part": part, "q": a["q"], "segments": segs})
     return out
 
 
 EACH = re.compile(r"Instructions for each question|Sample answer and mark allocation", re.I)
+PRINCIPLES = re.compile(r"General Marking Principles")
 
 
 def rows_begin(pg):
@@ -99,14 +121,23 @@ def build(paper):
     pages = load_words(ms)
     n, two = mcq_count(paper), two_parts(paper)
     key = mcq_key(pages, n)
+    questions = load_index(paper)
+    last = {p: max(q["q"] for q in questions if q["part"] == p) for p in {q["part"] for q in questions}}
     if n:                                                   # the written rows follow the answer key
         key_page = next((pi for pi, pg in enumerate(pages) if len(mcq_key([pg], n)) >= 5), 0)
         start = key_page + 1 if two else key_page
-    else:
-        start = next((pi for pi, pg in enumerate(pages) if rows_begin(pg)), 0)
-    questions = load_index(paper)
-    last = max(q["q"] for q in questions if q["part"] == (2 if two else 1))
-    rows = written_rows(pages, 1 if two else n + 1, last, start)
+        rows = written_rows(pages, 1 if two else n + 1, last[2 if two else 1], start, 2 if two else 1, ms)
+    else:                                                   # each paper's rows from its own heading: two written
+        begins = [pi for pi, pg in enumerate(pages) if rows_begin(pg)]          # papers, Paper 2's after its cover
+        principles = [pi for pi, pg in enumerate(pages) if PRINCIPLES.search(" ".join(w[4] for w in reading_order(pg["words"])[:15]))]
+        start = begins[0] if begins else principles[-1] + 1 if principles else 0   # (old AH Mathematics 2007-2011:
+                                                                                # no heading, the rows after the
+                                                                                # principles' numbered page)
+        rows = written_rows(pages, 1, last[1], start, 1, ms)
+        if two:
+            cover = next(pi for pi, pg in enumerate(pages) if pi > start and "Paper 2" in page_text(pg)
+                         and "Marking" in page_text(pg))
+            rows += written_rows(pages, 1, last[2], next(pi for pi in begins if pi > cover), 2, ms)
     return ms, {"mcq": key, "written": rows}
 
 
@@ -115,7 +146,10 @@ def main():
         name, result = build(paper)
         save_json(os.path.join(INDEX_DIR, name + ".json"), result)
         answers = "".join(result["mcq"].get(str(i), "?") for i in range(1, mcq_count(paper) + 1))
-        print(f"{name}: mcq {answers}  written Q{result['written'][0]['q']}-{result['written'][-1]['q']} ({len(result['written'])})")
+        by = {}
+        for w in result["written"]:
+            by.setdefault(w["part"], []).append(w["q"])
+        print(f"{name}: mcq {answers}  written " + ", ".join(f"part {p} Q{v[0]}-{v[-1]} ({len(v)})" for p, v in by.items()))
 
 
 if __name__ == "__main__":
