@@ -105,8 +105,8 @@ after 7 days without a visit: My library says so and offers the backup (a bank f
 The site is on Cloudflare Workers as static assets only (decided 2026-10-19): no Worker script, so every request is
 a file's, free and unlimited, with no charge for bandwidth. The free plan takes at most 20,000 files of up to 25 MiB
 each a version (the build: under 200 files, about 60 a course, the largest paper 4.2 MB). `site/wrangler.jsonc` says
-what Workers does with it: the Worker's name (its address, `question-bank.<account>.workers.dev`), the page at every
-address without a file (`not_found_handling`: the app's addresses), and the site's domain once it is chosen (a custom
+what Workers does with it: the Worker's name (its address, `exambank.<account>.workers.dev`), the page at every
+address without a file (`not_found_handling`: the app's addresses), and the site's domain, exambank.scot (a custom
 domain, its zone in the same Cloudflare account). `site/publish.py` builds the site into a temporary folder (site/build
 and a build under way there left alone) and deploys it with Wrangler (`npm install` brings it, pinned); the new
 version takes over at once, never half uploaded. `--dry-run` builds and checks, uploading nothing. Once, before the
@@ -121,31 +121,28 @@ What is left to do by hand, in order. Nothing is deployed until step 2; nothing 
 1. **Cloudflare and Wrangler.** A free Cloudflare account; then `npx wrangler login` once (it opens the browser), or
    an API token from the dashboard (the "Edit Cloudflare Workers" template) as `CLOUDFLARE_API_TOKEN`.
 2. **The first deploy.** `.venv/bin/python site/publish.py` (`--dry-run` first to check): the site is then at
-   `question-bank.<account>.workers.dev` (Wrangler asks for the account's workers.dev subdomain the first time). Check
+   `exambank.<account>.workers.dev` (Wrangler asks for the account's workers.dev subdomain the first time). Check
    there: the start page, a reload on a page's address (`/higher-physics/practice`), a paper's questions, a formula
    changed in the editor (MathJax).
-3. **The name.** `NAME` in `site/build.py` (the bar, the start page, the tab). The Worker's name in
-   `site/wrangler.jsonc` shows only in its workers.dev address; a new one deploys a new Worker (delete the old one in
-   the dashboard).
-4. **The domain.**
-   - A `.co.uk` or `.uk`: bought on Cloudflare (Domain Registration > Register), at cost; it is on Cloudflare's DNS
-     from the start. Auto-renew on.
-   - A `.scot`: Cloudflare does not sell it; Dynadot does, at one price every year (£22.96 in 2026-10). At
-     registration: the registry's statement of intended use ("an educational site of past exam questions for Scottish
-     N5, Higher and Advanced Higher students and teachers"); pay in pounds (the currency menu at the page's foot); no
-     extras. Then: confirm the contact email (ICANN rules suspend a domain not confirmed within about 15 days);
-     two-factor login, the Secret Key and the domain lock; WHOIS privacy (free); auto-renew on (an expired `.scot`
-     renews at the normal price for 30 days, can only be restored for £331.62 for 30 more, then is deleted). On
-     Cloudflare: add the domain (the free plan), then put the two nameservers it gives in place of Dynadot's, and wait
-     until Cloudflare says it is active. DNSSEC: on in Cloudflare, then its DS record pasted into Dynadot's DNSSEC
-     section (before ever moving nameservers again, the DS record comes off first, or the domain stops resolving). A
-     new domain cannot move to another registrar for 60 days.
-5. **The domain on the site.** In `site/wrangler.jsonc`, the `routes` line uncommented with the domain and
+3. **The name.** exambank.scot, its domain (decided 2026-10-19): `NAME` in `site/build.py` (the bar, the start page,
+   the tab), the Worker `exambank` in `site/wrangler.jsonc` (its name shows only in its workers.dev address; a new
+   one deploys a new Worker, the old one deleted in the dashboard).
+4. **The domain**, exambank.scot. Cloudflare does not sell a `.scot`; Dynadot does, at one price every year (£22.96
+   in 2026-10). At registration: the registry's statement of intended use ("an educational site of past exam
+   questions for Scottish N5, Higher and Advanced Higher students and teachers"); pay in pounds (the currency menu at
+   the page's foot); no extras. Then: confirm the contact email (ICANN rules suspend a domain not confirmed within
+   about 15 days); two-factor login, the Secret Key and the domain lock; WHOIS privacy (free); auto-renew on (an
+   expired `.scot` renews at the normal price for 30 days, can only be restored for £331.62 for 30 more, then is
+   deleted). On Cloudflare: add the domain (the free plan), then put the two nameservers it gives in place of
+   Dynadot's, and wait until Cloudflare says it is active. DNSSEC: on in Cloudflare, then its DS record pasted into
+   Dynadot's DNSSEC section (before ever moving nameservers again, the DS record comes off first, or the domain stops
+   resolving). A new domain cannot move to another registrar for 60 days.
+5. **The domain on the site.** In `site/wrangler.jsonc`, the `routes` line (exambank.scot) uncommented and
    `workers_dev` false; publish again. Workers makes the domain's DNS record and certificate. `www.` to the domain: a
    Redirect Rule from the dashboard's "Redirect from WWW to root" template (with the proxied `www` DNS record it asks
    for). A second domain (a `.co.uk` beside a
    `.scot`): in the same account, a Redirect Rule sending every address to the same path on the main one.
-6. **A contact address.** Cloudflare Email Routing on the domain: `contact@<domain>` forwarded to the maintainer's
+6. **A contact address.** Cloudflare Email Routing on the domain: `contact@exambank.scot` forwarded to the maintainer's
    own inbox (the inbox confirmed once); then `CONTACT` in `site/build.py`, which every page's foot and About show
    (`site/publish.py` says while it is empty).
 7. **Before going public** (`docs/subjects.md`, "Permission"). The maintainer sends Qualifications Scotland's

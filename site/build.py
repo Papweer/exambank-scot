@@ -35,8 +35,8 @@ import pymupdf
 SITE = Path(__file__).parent
 ROOT = SITE.parent
 OUT = SITE / "build"
-NAME = "Question bank"                                           # the site's name (to be decided): the bar, the start page, the tab
-CONTACT = ""                                                     # its contact address (with the domain: contact@<domain>): every page's foot, About
+NAME = "exambank.scot"                                           # the site's name, its domain: the bar, the start page, the tab
+CONTACT = ""                                                     # its contact address (contact@exambank.scot, once forwarded): every page's foot, About
 HIDDEN = SITE / "hidden.json"                                    # {course: {questions: {id: why}, pictures: {src: why}}} (site/hide.py)
 CORE = ["fontmetrics", "maths", "layout", "piece", "scheme"]     # in dependency order
 SCRIPTS = ["ui.js", "app.js", "profiles.js", "bank.js", "sample.js", "nav.js", "themes.js", "browse.js", "practice.js", "booklet.js",
