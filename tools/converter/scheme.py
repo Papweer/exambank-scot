@@ -265,7 +265,8 @@ def row(piece, layout=None, key=None):
     ys = [y for s in piece.get("source", ()) for y in (s["rect"][1] - s["at"][1] + s["dy"], s["rect"][3] - s["at"][1] + s["dy"])]
     if table is not None:
         ys += [table["y"] + sum(table["rows"][:k]) for k in range(len(table["rows"]) + 1)]
-    tiny = lambda o: _tiny(o, edges, ys)
+    grid = edges + (head or []) + (_edges(layout[0], layout[1]) if layout else [])   # (the header's rules and the
+    tiny = lambda o: _tiny(o, grid, ys)                                                # question's table's are the table's too)
     everything = [o for c in contents for o in c if not tiny(o)] + [o for o in objs if o is not table and not tiny(o)] \
         + ([data] if data else [])
     first = next((c for c in range(len(cols)) if roles.get(c) != "labels"), 0)
