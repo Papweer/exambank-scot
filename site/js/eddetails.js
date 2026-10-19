@@ -1,8 +1,9 @@
 // The question's details (docs/editor.md, "The question's details"), in the panel's Question tab: what is the question's (its
 // summary, for its card and search; a multiple-choice question's answer), then a card for each marked part, the one last
 // worked on open: its marks, topic and skills, kind, routine or not, challenging, the relationships used, the parts it
-// depends on and what a paper prints for them when they are left out; and moving it, adding a part after it, removing
-// it. The fields are the bank's classification's (shared/classification/fields.md); a multiple-choice question is one
+// depends on and what a paper prints for them when they are left out; and moving it, removing it. The parts are an
+// outline (a lead-in among them, its sub-parts under it), each row with + (a part after it or a sub-part under it, each
+// named by the label it will have) and a grip to drag it elsewhere, its sub-parts going with it. The fields are the bank's classification's (shared/classification/fields.md); a multiple-choice question is one
 // marked part. The question's own topics, unit, kind, relationships, marks and demand follow from its parts'. Labels
 // are always as printed ((a), (i), (A)), following the parts' order. What a question still lacks (dtWarnings: marks,
 // a part's marking, an answer) is listed here, said on saving, and badged on its card in My questions.
@@ -139,8 +140,8 @@ function dtAdd(after) {                                     // a part after anot
   $(`.ed-block[data-key="${lbl}"]`)?.scrollIntoView({ block: "center", behavior: smooth() });
   toast(`${label(lbl)} added: type what it asks`);
 }
-function dtRemove(key) {
-  if (dtLeaves().length < 2 && dtLeaves().some(p => p.label === key)) return toast("A written question keeps one part at least");
+function dtRemove(key) {                                   // (a lead-in: its sub-parts with it)
+  if (!dtLeaves().some(p => p.label !== key && !p.label.startsWith(`${key}.`))) return toast("A written question keeps one part at least");
   const was = label(key);
   ED.sels = []; ED.inside = null; ED.tbSel = null;
   edChange(q => { const roots = dtTree(q), at = dtFindNode(roots, key); at.list.splice(at.list.indexOf(at.n), 1); dtApply(q, roots); });
@@ -156,6 +157,75 @@ function dtMove(key, d) {                                   // a part before or 
   toast(`Moved: it is ${label(map.get(key))} now`, () => edUndo());
 }
 const dtCanMove = (key, d) => { const at = dtFindNode(dtTree(ED.q), key); const i = at ? at.list.indexOf(at.n) : -1; return i >= 0 && i + d >= 0 && i + d < at.list.length; };
+const dtDepth = key => key.split(".").length - 1;
+const dtUp = key => key.includes(".") ? key.slice(0, key.lastIndexOf(".")) : null;
+function dtNewLabels(key) {                                 // what + adds: [a part after it, a sub-part under it], as labelled
+  const at = dtFindNode(dtTree(ED.q), key), d = dtDepth(key), up = dtUp(key), pre = up ? `${up}.` : "";
+  return [`${pre}${partName(d, at.list.indexOf(at.n) + 1)}`, `${key}.${partName(d + 1, at.n.kids.length)}`];
+}
+function dtDropMarks(list, part) {                          // a part's marks slots taken out of a piece (its sub-part prints them now)
+  for (let i = list.length - 1; i >= 0; i--) {
+    const o = list[i];
+    if (o.t === "slot" && o.k === "marks" && o.part === part) list.splice(i, 1);
+    else for (const kids of o.children ? [o.children] : o.cells ? o.cells.map(c => c.children || []) : []) dtDropMarks(kids, part);
+  }
+}
+function dtRetarget(x, from, to) {                          // every slot of one part's, anywhere in a marking, made another's
+  if (Array.isArray(x)) return x.forEach(y => dtRetarget(y, from, to));
+  if (!x || typeof x !== "object") return;
+  if (x.t === "slot" && x.part === from) x.part = to;
+  for (const v of Object.values(x)) if (v && typeof v === "object") dtRetarget(v, from, to);
+}
+// A sub-part at the end of a part's own, set where the question's parts at that depth are (else indented a step from
+// it). A marked part getting its first becomes a lead-in: its marks, classification, answer space, what it depends on
+// (and what depends on it) and its marking go to the sub-part, whose label and marks print in a piece of its own.
+function dtAddUnder(key) {
+  const NEW = "+new";
+  let text = null, map = null;
+  edChange(q => {
+    const roots = dtTree(q), at = dtFindNode(roots, key), was = at.n.p, first = !at.n.kids.length, d = dtDepth(key);
+    const p = { label: NEW, marks: null, space: 150, meta: {} };
+    let n = edMaxId(q); const next = () => `o${++n}`;
+    const like = q.parts.find(o => dtDepth(o.label) === d + 1 && q.pieces[o.label])?.label;
+    q.pieces[NEW] = dtNewPiece(q, like || (first ? key : at.n.kids.at(-1).p.label), NEW, next);
+    if (!like) {                                            // (none at its depth yet: a step in from the part's own)
+      const [lb, tx] = q.pieces[NEW].objects, step = tx.x - lb.x;
+      lb.x = tx.x; tx.x += step; tx.w = Math.round((tx.w - step) * 100) / 100;
+    }
+    q.ms ||= {};
+    if (first) {
+      for (const f of ["marks", "space", "meta", "depends_on", "given"]) if (was[f] != null) { p[f] = was[f]; delete was[f]; }
+      was.marks = null;
+      if (q.ms[key]) { q.ms[NEW] = q.ms[key]; delete q.ms[key]; dtRetarget(q.ms[NEW], key, NEW); }
+      for (const o of q.parts) if (o.depends_on?.includes(key)) o.depends_on = o.depends_on.map(l => l === key ? NEW : l);
+      if (q.pieces[key]) dtDropMarks(q.pieces[key].objects, key);
+    }
+    if (!q.ms[NEW]) q.ms[NEW] = dtNewRow(q, key, NEW, next);
+    at.n.kids.push({ p, kids: [] });
+    q.parts.push(p);
+    text = q.pieces[NEW].objects[1].id;
+    map = dtApply(q, roots);
+  });
+  const lbl = map.get(NEW);
+  DT.open = lbl;
+  ED.sels = []; ED.inside = null;
+  txBegin({ fk: `q:${lbl}`, id: text }, null);
+  $(`.ed-block[data-key="${lbl}"]`)?.scrollIntoView({ block: "center", behavior: smooth() });
+  toast(`${label(lbl)} added: type what it asks`);
+}
+function dtMoveTo(key, to, where) {                         // a part (its sub-parts with it) dropped before or after another, or first under it
+  ED.sels = []; ED.inside = null; ED.tbSel = null;
+  let map;
+  edChange(q => {
+    const r = dtTree(q), a = dtFindNode(r, key);
+    a.list.splice(a.list.indexOf(a.n), 1);
+    const b = dtFindNode(r, to);
+    if (where === "into") b.n.kids.unshift(a.n); else b.list.splice(b.list.indexOf(b.n) + (where === "after" ? 1 : 0), 0, a.n);
+    map = dtApply(q, r);
+  });
+  DT.open = map.get(key);
+  toast(`Moved: it is ${label(map.get(key))} now`, () => edUndo());
+}
 
 // ---------- the fields (each part's card in the panel) ----------
 const dtDemand = (q, key) => { const r = dtGet(q, key, "routine"); return r == null ? "" : r ? "routine" : "non"; };
@@ -197,9 +267,13 @@ function dtDepsHtml(key) {                                  // the earlier parts
       <textarea class="field" data-dt="given" data-k="${key}" rows="2" placeholder="The value it uses, as the paper would give it">${esc(runsText(p.given))}</textarea>
       ${p.given?.length ? `<span class="dt-givenp">${runsHtml(p.given)}</span>` : `<small class="hint">"^" raises to a space (m s^-2), "." between digits is the paper's decimal point.</small>`}</label>` : ""}`;
 }
-function dtActsHtml(key) {                                  // move, add after, remove
+function dtActsHtml(key) {                                  // move (also by its grip), remove
   return `<div class="ed-btnrow dt-acts">${iconbtn("up", "Move it up", `data-dt-act="move" data-k="${key}" data-d="-1" ${dtCanMove(key, -1) ? "" : "disabled"}`)}${iconbtn("down", "Move it down", `data-dt-act="move" data-k="${key}" data-d="1" ${dtCanMove(key, 1) ? "" : "disabled"}`)}
-    ${btn("Add a part after it", "plus", { sm: true, attrs: `data-dt-act="add" data-k="${key}"` })}${btn("Remove", "trash", { sm: true, kind: "danger", attrs: `data-dt-act="remove" data-k="${key}"` })}</div>`;
+    ${btn("Remove", "trash", { sm: true, kind: "danger", attrs: `data-dt-act="remove" data-k="${key}"` })}</div>`;
+}
+function dtAddPop(key) {                                    // + on a part's row
+  const [after, under] = dtNewLabels(key), item = (act, l) => `<button class="pop-item" data-dt-act="${act}" data-k="${key}">${icon("plus")}<span class="pi-main"><b>${l}</b></span></button>`;
+  return `<div class="pop-list">${item("add", `${label(after)} after ${label(key)}`)}${item("addunder", `${label(under)} under ${label(key)}`)}</div>`;
 }
 function dtFieldsHtml(key) {                                // a marked part's fields, one under another (the panel)
   const q = ED.q, fld = (l, body) => `<div class="ed-fld"><span>${l}</span>${body}</div>`;
@@ -217,7 +291,7 @@ function dtFieldsHtml(key) {                                // a marked part's f
 function dtOpenKey() {                                      // the part open in the panel: chosen, else the one last worked on, else the first
   const keys = dtKeys(), last = edSplit(ED.lastFk || "q:stem")[1];
   if (DT.open === "") return null;                          // (the open one closed)
-  return keys.includes(DT.open) ? DT.open : keys.includes(last) ? last : keys[0];
+  return ED.q.parts?.some(p => p.label === DT.open) ? DT.open : keys.includes(last) ? last : keys[0];   // (a lead-in too, chosen)
 }
 function dtSummaryLine(key) {
   const q = ED.q, t = dtGet(q, key, "topic"), k = dtGet(q, key, "kind"), d = dtDemand(q, key), p = key === "q" ? null : dtPart(q, key);
@@ -232,15 +306,18 @@ function edDetailsHtml() {
   if (mcq) parts = `<div class="dt-fields">${dtFieldsHtml("q")}</div>`;
   else {
     const open = dtOpenKey(), parents = new Set(q.parts.map(p => p.parent).filter(Boolean));
-    parts = `<div class="ed-fld"><span>Parts</span></div><div class="dt-parts">${q.parts.filter(p => !parents.has(p.label)).map(p => {
-      const on = p.label === open;
-      return `<div class="dt-part" data-open="${on}"><button class="dt-phead" data-dt-act="open" data-k="${p.label}" aria-expanded="${on}"><b>${esc(label(p.label))}</b><span class="dim">${esc(dtSummaryLine(p.label))}</span>${icon("down", "chev")}</button>
-        ${on ? `<div class="dt-pbody">${dtFieldsHtml(p.label)}${dtActsHtml(p.label)}</div>` : ""}</div>`;
+    parts = `<div class="ed-fld"><span>Parts</span></div><div class="dt-parts">${q.parts.map(p => {
+      const on = p.label === open, lead = parents.has(p.label);
+      return `<div class="dt-part" data-k="${p.label}" data-open="${on}" style="--depth: ${dtDepth(p.label)}"><div class="dt-prow">
+          <span class="dt-grip" data-k="${p.label}" title="Drag to move it (its sub-parts with it)">${icon("grip")}</span>
+          <button class="dt-phead" data-dt-act="open" data-k="${p.label}" aria-expanded="${on}"><b>${esc(label(p.label))}</b><span class="dim">${lead ? "lead-in" : esc(dtSummaryLine(p.label))}</span>${icon("down", "chev")}</button>
+          ${iconbtn("plus", `Add a part after ${label(p.label)} or under it`, `data-dt-act="addmenu" data-k="${p.label}" aria-haspopup="true"`, "dt-padd")}</div>
+        ${on ? `<div class="dt-pbody">${lead ? `<p class="hint">A lead-in: its sub-parts carry the marks.</p>` : dtFieldsHtml(p.label)}${dtActsHtml(p.label)}</div>` : ""}</div>`;
     }).join("")}</div>${btn("Add a part", "plus", { sm: true, attrs: 'data-dt-act="add"' })}`;
   }
   return `<div class="ed-details">
     <div class="ed-phead"><b>This question</b><span class="dim">${esc(edWhat())}</span></div>${warns}
-    <dl class="details"><div><dt>${calcCourse() ? "Calculator" : "Type"}</dt><dd>${sectionName(C.byId[q.id] || q)}</dd></div>
+    <dl class="details">${oneSection() ? "" : `<div><dt>${calcCourse() ? "Calculator" : "Type"}</dt><dd>${sectionName(C.byId[q.id] || q)}</dd></div>`}
       <div><dt>Marks</dt><dd>${plural(q.marks || 0, "mark")}</dd></div><div><dt>Unit</dt><dd>${esc(C.tax.units[m.unit] || "—")}</dd></div></dl>
     ${answer}${summary}${parts}
     ${ED.isNew ? "" : `<div class="ed-pacts">${btn("Show the original", "eye", { sm: true, attrs: 'data-ed="orig"' })}${edDirty() || ED.undo.length ? btn("Reset the whole question", "reset", { sm: true, attrs: 'data-ed="resetall"' }) : ""}</div>`}</div>`;
@@ -267,9 +344,11 @@ document.addEventListener("click", ev => {
   if (a === "dep") return edChange(q => { const p = dtPart(q, k), s = p.depends_on || []; p.depends_on = s.includes(v) ? s.filter(x => x !== v) : [...s, v].sort((x, y) => dtKeys(q).indexOf(x) - dtKeys(q).indexOf(y));
     if (!p.depends_on.length) { delete p.depends_on; delete p.given; } });
   if (a === "rels") return dtPopAt(t, dtRelsPop(k));
+  if (a === "addmenu") return dtPopAt(t, dtAddPop(k));
   edPopClose();
   if (a === "move") return dtMove(k, +d);
   if (a === "add") return dtAdd(k || null);
+  if (a === "addunder") return dtAddUnder(k);
   if (a === "remove") return dtRemove(k);
 });
 document.addEventListener("change", ev => {
@@ -288,3 +367,37 @@ document.addEventListener("input", ev => {                  // (the relationship
   for (const el of $$(".dt-rel", t.closest(".dt-pop"))) el.hidden = !!w && !el.dataset.name.includes(w);
   for (const g of $$(".dt-relgroup", t.closest(".dt-pop"))) g.hidden = !$$(".dt-rel:not([hidden])", g).length;
 });
+
+// ---------- a part dragged by its grip (mouse, pen or touch): a line shows where it goes. On a lead-in's lower half it
+// goes first under it; elsewhere before or after the part pointed at; never into itself ----------
+let dtDrag = null;
+const dtDropShown = () => { for (const r of $$(".dt-part.drop-before, .dt-part.drop-after")) r.classList.remove("drop-before", "drop-after"); };
+document.addEventListener("pointerdown", ev => {
+  const g = ev.target.closest?.(".dt-grip");
+  if (!g || ev.button > 0) return;
+  ev.preventDefault();
+  edPopClose();
+  dtDrag = { key: g.dataset.k, row: g.closest(".dt-part"), to: null };
+  dtDrag.row.classList.add("dragging");
+  g.setPointerCapture?.(ev.pointerId);
+});
+document.addEventListener("pointermove", ev => {
+  if (!dtDrag) return;
+  dtDropShown();
+  const row = document.elementFromPoint(ev.clientX, ev.clientY)?.closest(".dt-part"), k = row?.dataset.k;
+  if (!row || k === dtDrag.key || k.startsWith(`${dtDrag.key}.`)) { dtDrag.to = null; return; }
+  const r = $(".dt-prow", row).getBoundingClientRect(), low = ev.clientY > r.top + r.height / 2;
+  const lead = ED.q.parts.some(p => p.parent === k);
+  row.classList.add(low ? "drop-after" : "drop-before");
+  dtDrag.to = { k, where: !low ? "before" : lead ? "into" : "after" };
+});
+const dtDragEnd = ev => {
+  if (!dtDrag) return;
+  const { key, to, row } = dtDrag;
+  dtDrag = null;
+  row.classList.remove("dragging");
+  dtDropShown();
+  if (to && ev.type === "pointerup") dtMoveTo(key, to.k, to.where);
+};
+document.addEventListener("pointerup", dtDragEnd);
+document.addEventListener("pointercancel", dtDragEnd);

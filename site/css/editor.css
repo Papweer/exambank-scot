@@ -278,7 +278,15 @@ body.ed-arming .ed-sheet { cursor: crosshair; }
 .dt-summary { height: auto; min-height: 52px; padding-block: 6px; resize: vertical; font: inherit; line-height: 1.35; }
 .ed-fld > small.hint, .dt-given small.hint { font-size: .8em; }
 .dt-parts { display: flex; flex-direction: column; gap: 6px; }
-.dt-part { border-radius: var(--r-input); background: var(--base); }
+.dt-part { margin-left: calc(var(--depth, 0) * 14px); border-radius: var(--r-input); background: var(--base); }   /* (the outline: a sub-part a step in) */
+.dt-prow { display: flex; align-items: center; }
+.dt-prow .dt-phead { flex: 1; min-width: 0; padding-left: 2px; }
+.dt-grip { flex: none; display: grid; place-items: center; width: 22px; align-self: stretch; color: var(--overlay1); cursor: grab; touch-action: none; }
+.dt-grip .icon { --icon: 14px; }
+.dt-padd { flex: none; margin-right: 4px; }
+.dt-part.dragging { opacity: .45; }
+.dt-part.drop-before { box-shadow: 0 -2px 0 var(--accent); }
+.dt-part.drop-after { box-shadow: 0 2px 0 var(--accent); }
 .dt-phead { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 8px; width: 100%; min-height: var(--ctl); padding: 6px 10px;
             border: 0; border-radius: var(--r-input); background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
 .dt-phead .dim { font-size: .86em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

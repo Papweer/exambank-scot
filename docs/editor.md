@@ -114,10 +114,16 @@ laptops and tablets (current Chrome, Edge, Firefox, Safari); phones view and pra
 ## The question's details (the panel's Question tab)
 
 What is the question's (its type, marks, unit, the answer of a multiple-choice question; what is missing, a click
-showing the part), then a card for each part, the one last worked on open: marks, topic and skills, kind, routine or
-not, challenging, relationships, the parts it uses and what a paper prints for them (typed the typing aids' way and
-shown as it prints); moving the part up or down, adding a part after it, removing it. Labels are always as printed and
-follow the order: the others are lettered again with their pieces, marking rows, slots and what depends on what.
+showing the part), then the parts as an outline (2026-10-19: a lead-in among them, its sub-parts a step in), each row a
+card, the one last worked on open: marks, topic and skills, kind, routine or not, challenging, relationships, the parts
+it uses and what a paper prints for them (typed the typing aids' way and shown as it prints); moving the part up or
+down, removing it (a lead-in: its sub-parts with it). Each row has + (a menu naming what it adds by the label it will
+have: "(c) after (b)", "(b)(i) under (b)") and a grip to drag it (mouse, pen or touch; a line shows where: before or
+after the part pointed at, or first under a lead-in on its lower half; its sub-parts go with it). A marked part's first
+sub-part takes its marks, classification, answer space, what it uses (and what uses it) and its marking row, the part
+becoming a lead-in; a new sub-part is set where the question's others at its depth are, else a step in. Labels are
+always as printed and follow the order: the others are lettered again with their pieces, marking rows, slots and what
+depends on what.
 
 ## Original and versions
 

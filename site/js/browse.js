@@ -281,15 +281,15 @@ function browseCard(e) {
   return `<article class="card ${itemClass(e)}" data-unit="${e.unit}" data-id="${e.id}">
     ${pickBox(e)}<div class="card-media">${thumbBox(e)}<div class="card-corner"><span class="card-marks">${marksText(e)}</span>${starBtn(e)}</div></div>
     <div class="card-body">
-      <div class="card-ref"><a href="#" data-act="b-open" data-id="${e.id}">${esc(shortLabel(e))}</a><span>${sectionName(e)}</span>${recTag(e.id)}</div>${snippet(e)}${partsLine(e)}
+      <div class="card-ref"><a href="#" data-act="b-open" data-id="${e.id}">${esc(shortLabel(e))}</a>${oneSection() ? "" : `<span>${sectionName(e)}</span>`}${recTag(e.id)}</div>${snippet(e)}${partsLine(e)}
       <div class="card-tags">${tagRow(unitsOf(e).map(u => unitTag(u)))}${tagRow(topicsOf(e).map(topicTag))}</div>
     </div>
     ${state.adding ? `<div class="card-foot">${addBtn(e.id, { sm: true })}</div>` : ""}
   </article>`;
 }
-const tableHtml = items => `<div class="b-table-wrap"><table class="dtable b-table"><thead><tr>${B.selecting ? `<th class="b-tc"><span class="sr">Select</span></th>` : ""}<th>Question</th><th class="b-hide-s">Topic</th><th class="b-hide-s">${calcCourse() ? "Calculator" : "Type"}</th><th class="num">Marks</th>${state.adding ? `<th><span class="sr">Add</span></th>` : ""}</tr></thead>
+const tableHtml = items => `<div class="b-table-wrap"><table class="dtable b-table"><thead><tr>${B.selecting ? `<th class="b-tc"><span class="sr">Select</span></th>` : ""}<th>Question</th><th class="b-hide-s">Topic</th>${oneSection() ? "" : `<th class="b-hide-s">${calcCourse() ? "Calculator" : "Type"}</th>`}<th class="num">Marks</th>${state.adding ? `<th><span class="sr">Add</span></th>` : ""}</tr></thead>
   <tbody>${items.map(e => `<tr class="${itemClass(e)}" data-act="b-open" data-id="${e.id}">${B.selecting ? `<td class="b-tc">${pickBox(e)}</td>` : ""}<td class="b-tref"><a href="#" data-act="b-open" data-id="${e.id}">${esc(shortLabel(e))}</a></td><td class="b-hide-s">${unitTag(unitsOf(e)[0])} ${esc(shortTopic(topicsOf(e)[0]))}${topicsOf(e).length > 1 ? ` <span class="dim" title="${esc(topicsOf(e).slice(1).map(topicName).join(", "))}">+${topicsOf(e).length - 1}</span>` : ""}</td>
-    <td class="b-hide-s">${SECTION_SHORT[sectionOf(e)]}</td><td class="num">${browseKeep(e) ? `${keptMarks(e, browseKeep(e))} of ${e.marks}` : e.marks}</td>${state.adding ? `<td class="b-tact">${addBtn(e.id, { sm: true })}</td>` : ""}</tr>`).join("")}</tbody></table></div>`;
+    ${oneSection() ? "" : `<td class="b-hide-s">${SECTION_SHORT[sectionOf(e)]}</td>`}<td class="num">${browseKeep(e) ? `${keptMarks(e, browseKeep(e))} of ${e.marks}` : e.marks}</td>${state.adding ? `<td class="b-tact">${addBtn(e.id, { sm: true })}</td>` : ""}</tr>`).join("")}</tbody></table></div>`;
 const listHtml = items => B.view === "table" ? tableHtml(items) : `<div class="cards">${items.map(browseCard).join("")}</div>`;
 function pagerHtml(n) {                                    // pages of 24
   const pages = Math.ceil(n / PAGE_SIZE);
@@ -410,9 +410,9 @@ function fillDesks(root) {                                 // question and schem
       if (!desk.isConnected) return;
       desk.innerHTML = "";
       const q = C.q[id];
-      const e = C.byId[id], keep = withRevealed(id, browseKeep(e));
+      const e = C.byId[id], base = browseKeep(e), keep = withRevealed(id, base);
       if (scheme && q.type === "mcq") answeredInto(desk, q, e.answer, { pad: 20 });   // (the question, its answer boxed)
-      else { const d = scheme ? drawScheme(q, keep) : drawQuestion(q, { keep, cut: partsCut(e) }); if (d) desk.appendChild(sheet(d, { pad: scheme ? 14 : 20 })); }
+      else { const d = scheme ? drawScheme(q, keep) : drawQuestion(q, { keep, cut: partsCut(e), shown: shownAnyway(id, base) }); if (d) desk.appendChild(sheet(d, { pad: scheme ? 14 : 20 })); }
       fit(desk.parentElement);
     }, () => { desk.innerHTML = `<p class="hint">Could not load this question.</p>`; });
   }
@@ -435,7 +435,7 @@ function renderQuestion(main, id) {
       <div><dt>Unit</dt><dd>${unitTag(e.unit, true)}</dd></div>
       <div><dt>Topic</dt><dd>${esc(shortTopic(e.topics[0]))}</dd></div>
       <div><dt>Marks</dt><dd>${e.marks}</dd></div>
-      <div><dt>${calcCourse() ? "Calculator" : "Type"}</dt><dd>${sectionName(e)}</dd></div>
+      ${oneSection() ? "" : `<div><dt>${calcCourse() ? "Calculator" : "Type"}</dt><dd>${sectionName(e)}</dd></div>`}
       <div><dt>Kind</dt><dd>${esc(kindName(e.kind))}</dd></div>
       ${parts.length ? "" : `<div><dt>Routine</dt><dd>${DEMAND_NAMES[demandOf(e)]}</dd></div>
       <div><dt>Challenging</dt><dd>${e.challenging ? "Yes" : "No"}</dd></div>`}</dl>`;
@@ -454,8 +454,8 @@ function renderQuestion(main, id) {
         ${e.formulas.length ? panel(C.profile.rels.used, `<div class="chips">${e.formulas.map(f => `<span class="tag mono">${esc(f)}</span>`).join("")}</div>`) : ""}
       </aside>
     </div>`;
-  const desk = $("#desk", main), keep = withRevealed(id, partsShown(e, null, filterOnCourse()));   // (its parts off the current course cut)
-  if (tab === "question") desk.appendChild(sheet(drawQuestion(q, { keep, cut: partsCut(e) })));
+  const desk = $("#desk", main), base = partsShown(e, null, filterOnCourse()), keep = withRevealed(id, base);   // (its parts off the current course cut)
+  if (tab === "question") desk.appendChild(sheet(drawQuestion(q, { keep, cut: partsCut(e), shown: shownAnyway(id, base) })));
   else if (q.type === "mcq") answeredInto(desk, q, e.answer);
   else { const s = drawScheme(q, keep); if (s) desk.appendChild(sheet(s, { pad: 14, cls: "scheme-sheet" })); }
 }

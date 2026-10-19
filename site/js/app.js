@@ -90,6 +90,7 @@ const SECTION_NAMES = { mcq: "Multiple choice", written: "Written", noncalc: "No
 const SECTION_SHORT = { mcq: "MC", written: "Written", noncalc: "Non-calc", calc: "Calc" };
 const sectionOf = e => e.section || (C.profile.exam?.[e.type] || !C.profile.exam ? e.type : Object.keys(C.profile.exam).at(-1));
 const sectionName = e => SECTION_NAMES[sectionOf(e)] || sectionOf(e);
+const oneSection = () => courseSections().length < 2;      // (every question written, as Advanced Higher Physics': no type said anywhere)
 const courseSections = () => {                              // the sections of the course's exam, in its order (Advanced
   const own = Object.keys(C.profile.exam || {}).filter(k => SECTION_NAMES[k]);   // Higher Physics has no multiple choice)
   return (own.length ? own : ["mcq", "written"]).map(k => [k, SECTION_NAMES[k]]);

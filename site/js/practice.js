@@ -154,7 +154,7 @@ function drawDesk(desk) {
     const q = C.q[id], ps = it.parts, n = +desk.dataset.i + 1;
     const answer = q.type === "mcq" && (PR.run.done[id] || PR.run.finished) ? C.byId[id].answer : null;   // (boxed once answered, or when marking)
     desk.innerHTML = "";
-    if (kind === "q") desk.appendChild(sheet(drawQuestion(q, { num: n, answer, keep: withRevealed(id, ps), cut: partsCut(C.byId[id]) })));   // (parts left out cut, with Show)
+    if (kind === "q") desk.appendChild(sheet(drawQuestion(q, { num: n, answer, keep: withRevealed(id, ps), cut: partsCut(C.byId[id]), shown: shownAnyway(id, ps) })));   // (parts left out cut, with Show)
     else if (kind === "part") desk.appendChild(sheet(drawQuestion(trimmed(q, desk.dataset.part === "q" ? null : partWithLeadIns(q, desk.dataset.part)), { num: n, answer })));
     else { const s = drawScheme(trimmed(q, ps && new Set(ps), n)); if (s) desk.appendChild(sheet(s, { pad: 14, cls: "scheme-sheet" })); }
     fit(desk);

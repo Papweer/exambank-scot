@@ -105,10 +105,13 @@ check(/hidden by your filters/.test(await page.$eval(".b-modal .q-cut", el => el
 await page.evaluate(id => toggleBasket(id), cutOne);
 check(await page.evaluate(id => BD.keep.get(id)?.length < bdLeaves(id).length, cutOne), "a question added from Browse leaves out the parts its filters do");
 await page.evaluate(id => toggleBasket(id), cutOne);
-const cuts = await page.$$eval(".b-modal .q-cut", els => els.length);
-await page.click(".b-modal .q-cut-show");
-await until(n => document.querySelector(".b-modal .sheet") && document.querySelectorAll(".b-modal .q-cut").length < n, cuts);
-check(true, "Show draws them");
+const cuts = await page.$$eval(".b-modal .q-cut:not(.q-shown)", els => els.length);
+await page.click(".b-modal .q-cut:not(.q-shown) .q-cut-show");
+await until(n => document.querySelector(".b-modal .sheet") && document.querySelectorAll(".b-modal .q-cut:not(.q-shown)").length < n && document.querySelector(".b-modal .q-shown"), cuts);
+check(true, "Show draws them, under a line with Hide");
+await page.click(".b-modal .q-shown .q-cut-show");
+await until(n => document.querySelector(".b-modal .sheet") && document.querySelectorAll(".b-modal .q-cut:not(.q-shown)").length === n && !document.querySelector(".b-modal .q-shown"), cuts);
+check(true, "Hide leaves them out again");
 await page.keyboard.press("Escape");
 await page.evaluate(() => { delete B.sel.hard; update(); });
 
@@ -235,8 +238,9 @@ check(true, "My library lists papers and questions");
 if (await page.evaluate(() => SITE.courses.some(c => c.id === "ah-physics"))) {
   await page.evaluate(async () => { await loadCourse("ah-physics"); go("browse"); });
   await until(() => C.id === "ah-physics" && document.querySelectorAll(".card").length > 0);
-  check(await page.evaluate(() => !document.querySelector('.b-f[data-f="type"]') && C.entries.every(e => e.type === "written")),
-        "a course without multiple choice: no question type to choose");
+  check(await page.evaluate(() => !document.querySelector('.b-f[data-f="type"]') && C.entries.every(e => e.type === "written")
+                                  && !document.querySelector(".card .card-ref > span:not(.rec)")),
+        "a course without multiple choice: no question type to choose, none named on its cards");
   const onCourse = await page.evaluate(() => { B.sel = {}; update(); return results().length; }), seen = [];
   for (let i = 0; i < 3; i++) { await page.click('.filters [data-act="f-cycle"]'); seen.push(await page.evaluate(() => [results().length, results().every(e => e.in_spec === "no")])); }
   check(seen[0][0] > onCourse && seen[1][1] && seen[1][0] === seen[0][0] - onCourse && seen[2][0] === onCourse,

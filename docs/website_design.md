@@ -108,12 +108,13 @@ the filters itself); the practice record as a filter and on each result; no Prac
 (2026-10-18) where they are off the current course (unless questions not on it are asked for) or left out by a part
 filter (topic, kind, relationships, routine, difficulty): a card's picture leaves them out and gives the marks of what
 it shows ("9 of 14 marks"); the question opened, and its page (off-course parts only), cut them where they were with a
-dashed line naming them and why, and Show to draw them; a part kept that builds on one left out has that one's result
-stated before it (its `given`, as the builder states it); a part another needs stays only where its result cannot be
-stated. Practice shows the same (`partsShown`, browse.js). A question's own page leads back to where it was opened from
-(no zoom of its own: Settings has the question size, 2026-10-18). Filters dropped from the designs (2026-10-17): used
-before, your practice, place in the paper, data sheet, reading, number of parts, context, kind of drawing, contains,
-maths needed, and how candidates did (the course reports' results are not shown).
+dashed line naming them and why, and Show to draw them (2026-10-19: those drawn so under a like line with Hide, which
+cuts them again); a part kept that builds on one left out has that one's result stated before it (its `given`, as the
+builder states it); a part another needs stays only where its result cannot be stated. Practice shows the same
+(`partsShown`, browse.js). A question's own page leads back to where it was opened from (no zoom of its own: Settings
+has the question size, 2026-10-18). Filters dropped from the designs (2026-10-17): used before, your practice, place in
+the paper, data sheet, reading, number of parts, context, kind of drawing, contains, maths needed, and how candidates
+did (the course reports' results are not shown).
 
 ## Practice (`practice.js`, `practice.css`)
 

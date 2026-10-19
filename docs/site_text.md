@@ -41,6 +41,8 @@ Found a mistake, or own something on this site and want it taken down? Write to 
   Scotland. This version is not the original.
 
 **Messages that can show anywhere**
+- _Parts brought back with Show, on a line over them with Hide_: Part {(b)} hidden by your filters, shown anyway /
+  Part {(b)} not on the current course, shown anyway
 - _A question with parts cut (Browse, Practice), on the line where they were_: Part {(b)} not on the current course /
   Parts {(a)} to {(c)} not on the current course / Part {(b)} hidden by your filters / Parts {(a)} to {(c)} hidden
   by your filters
@@ -345,6 +347,9 @@ Found a mistake, or own something on this site and want it taken down? Write to 
 - _Summary_: What it asks, in a line — On its card in My questions, and what a search finds.
 - _A part's fields_: Skills it also tests · Demand · Challenging: fewer than half of candidates get it right
 - _Its relationships_: {Relationships used} in {(a)} · Find one
+- _The parts' outline_: lead-in (in place of a part's summary) · A lead-in: its sub-parts carry the marks. (its card)
+- _A part's grip, on hover_: Drag to move it (its sub-parts with it)
+- _A part's +, on hover, and its menu_: Add a part after {(b)} or under it — {(c)} after {(b)} · {(b)(i)} under {(b)}
 - _What it depends on_: The first part depends on no other.
 - _…what prints when that is left out_: When {(a)} is left out of a paper, it prints — The value it uses, as the paper
   would give it — "^" raises to a space (m s^-2), "." between digits is the paper's decimal point.

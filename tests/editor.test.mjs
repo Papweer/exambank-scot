@@ -626,8 +626,9 @@ async function details() {
   await open(page, "modern_2026_p2_q6");
   const Q = () => page.evaluate(() => JSON.parse(JSON.stringify({ parts: ED.q.parts, meta: ED.q.meta, marks: ED.q.marks, ms: Object.fromEntries(Object.entries(ED.q.ms).map(([k, v]) => [k, v.row.marks])) })));
   const q0 = await Q();
-  const cards = await page.evaluate(() => ({ n: document.querySelectorAll(".dt-part").length, open: document.querySelectorAll('.dt-part[data-open="true"]').length, spec: !!document.querySelector('[data-dt="spec"]') }));
-  check(cards.n === 5 && cards.open === 1 && !cards.spec, "details: a card for each of the five parts, one open (no \"on the course\")", JSON.stringify(cards));
+  const cards = await page.evaluate(() => ({ n: document.querySelectorAll(".dt-part").length, lead: [...document.querySelectorAll(".dt-part .dim")].filter(e => e.textContent === "lead-in").length,
+                                             open: document.querySelectorAll('.dt-part[data-open="true"]').length, spec: !!document.querySelector('[data-dt="spec"]') }));
+  check(cards.n === 6 && cards.lead === 1 && cards.open === 1 && !cards.spec, "details: a row for each part, (a) a lead-in, one open (no \"on the course\")", JSON.stringify(cards));
   await page.click('.dt-pbody [data-dt-act="marks"][data-d="1"]');
   let q1 = await Q();
   check(q1.parts.find(p => p.label === "a.i").marks === 2 && q1.marks === q0.marks + 1 && q1.ms["a.i"] === "2", "details: a mark more, the total and the marking row follow", `${q1.marks} ${q1.ms["a.i"]}`);
@@ -662,8 +663,28 @@ async function details() {
   const gone = await page.evaluate(() => ({ labels: ED.q.parts.map(p => p.label).join(), slots: ED.q.pieces["a.i"].objects.filter(o => o.t === "slot" && o.k === "label").map(o => o.part).sort().join() }));
   check(gone.labels === "a,a.i,b,c,d" && gone.slots === "a,a.i", "details: (a)(i) removed, (a)(ii) is (a)(i) and carries (a)'s label", JSON.stringify(gone));
   await page.keyboard.press("Control+z");
-  await page.click('.dt-phead[data-k="d"]');
-  await page.click('.dt-pbody [data-dt-act="add"]');
+  // dragged by its grip onto (b)'s upper half, (c) goes before it
+  const cGrip = await page.locator('.dt-part[data-k="c"] .dt-grip').boundingBox(), bRow = await page.locator('.dt-part[data-k="b"] .dt-prow').boundingBox();
+  await page.mouse.move(cGrip.x + cGrip.width / 2, cGrip.y + cGrip.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(bRow.x + bRow.width / 2, bRow.y + bRow.height * 0.25, { steps: 6 });
+  await page.mouse.up();
+  check(await page.evaluate(id => ED.q.pieces.b.objects.some(o => o.id === id), cText), "details: (c) dragged above (b) is (b)");
+  await page.keyboard.press("Control+z");
+  // + under (b), a marked part: (b)(i) takes its marks, what it uses and its marking; (b) is a lead-in
+  const bWas = (await Q()).parts.find(p => p.label === "b"), bRowMarks = (await Q()).ms.b;
+  await page.click('.dt-part[data-k="b"] [data-dt-act="addmenu"]');
+  check(/^\(b\)\(i\) under \(b\)$/.test(await page.textContent('.pop [data-dt-act="addunder"]')), "details: + names the sub-part it adds");
+  await page.click('.pop [data-dt-act="addunder"]');
+  await pause(200);
+  const sub1 = await Q(), bi = sub1.parts.find(p => p.label === "b.i");
+  check(await page.evaluate(() => ET?.ref?.fk) === "q:b.i" && sub1.parts.find(p => p.label === "b").marks == null && bi?.marks === bWas.marks && bi.depends_on?.join() === "a.ii" && sub1.ms["b.i"] === bRowMarks && !("b" in sub1.ms),
+        "details: a sub-part under (b) takes its marks, what it uses and its marking, typed in at once", JSON.stringify(bi));
+  await page.keyboard.press("Escape"); await page.keyboard.press("Escape");
+  await page.keyboard.press("Control+z");
+  await pause(300);
+  await page.click('.dt-part[data-k="d"] [data-dt-act="addmenu"]');
+  await page.click('.pop [data-dt-act="add"]');
   await pause(200);
   check(await page.evaluate(() => ET?.ref?.fk) === "q:e", "details: a part added after (d) is (e), typed in at once");
   await page.keyboard.type("Explain your answer.");

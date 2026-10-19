@@ -181,24 +181,26 @@ function answerBoxes(objects, key, ox = 0, oy = 0, out = []) {
 // letter to box in green where it is printed (answered: how many boxes were drawn). keep: the parts drawn (their labels,
 // lead-ins among them; null: all); a part kept that uses one left out has that one's result stated before it (its
 // `given`, set as a text of the paper's). cut(labels): where parts are left out, a line naming them (its words) with
-// Show (q-show: parts shown anyway); null: left out without a word (a thumbnail)
+// Show (q-show: parts shown anyway); null: left out without a word (a thumbnail). shown: the parts drawn only because
+// Show brought them back, a like line over them with Hide (q-hide: left out again)
 const GIVEN_X = 30, CUT_H = 18;                            // pt: a stated result's left edge (as the builder sets it); a cut's line
-function drawQuestion(q, { num = q.source?.q ?? 1, gap = 9, marks = true, answer = null, keep = null, cut = null } = {}) {   // (a question of your own made new: no paper, number 1)
+function drawQuestion(q, { num = q.source?.q ?? 1, gap = 9, marks = true, answer = null, keep = null, cut = null, shown = [] } = {}) {   // (a question of your own made new: no paper, number 1)
   addMaths(q.maths);
   const pieces = orderedPieces(q), kept = keep && new Set(keep), metas = C.byId[q.id]?.parts || q.parts || [];
   const left = Math.min(0, ...pieces.map(([, p]) => p.x0 || 0)), colW = Math.max(...pieces.map(([, p]) => p.w));
   const el = document.createElement("div");
   el.className = "qdraw";
-  let w = 0, h = 0, answered = 0, out = [];
+  let w = 0, h = 0, answered = 0, out = [], back = null;
+  const line = (labels, words, act, word) => {
+    const c = document.createElement("div");
+    c.className = `q-cut${act === "q-hide" ? " q-shown" : ""}`;
+    c.innerHTML = `<span>${esc(words)}</span><button type="button" class="q-cut-show" data-act="${act}" data-id="${esc(q.id)}" data-labels="${esc(labels.join(" "))}">${word}</button>`;
+    Object.assign(c.style, { width: `${Math.ceil(colW)}px`, height: `${CUT_H}px`, marginLeft: `${-left}px`, marginBottom: `${gap}px` });
+    el.appendChild(c);
+    h += CUT_H + gap;
+  };
   const cutLine = () => {                                  // (the parts left out since the last one drawn)
-    if (cut && out.length) {
-      const c = document.createElement("div");
-      c.className = "q-cut";
-      c.innerHTML = `<span>${esc(cut(out))}</span><button type="button" class="q-cut-show" data-act="q-show" data-id="${esc(q.id)}" data-labels="${esc(out.join(" "))}">Show</button>`;
-      Object.assign(c.style, { width: `${Math.ceil(colW)}px`, height: `${CUT_H}px`, marginLeft: `${-left}px`, marginBottom: `${gap}px` });
-      el.appendChild(c);
-      h += CUT_H + gap;
-    }
+    if (cut && out.length) line(out, cut(out), "q-show", "Show");
     out = [];
   };
   const keys = pieces.map(([k]) => k), up = l => l.includes(".") ? l.slice(0, l.lastIndexOf(".")) : null;
@@ -209,9 +211,14 @@ function drawQuestion(q, { num = q.source?.q ?? 1, gap = 9, marks = true, answer
     }
     return false;
   };
-  for (const [key, piece] of pieces) {
-    if (kept && key !== "stem" && !kept.has(key) && !carries(key)) { out.push(key); continue; }
+  pieces.forEach(([key, piece], i) => {
+    if (kept && key !== "stem" && !kept.has(key) && !carries(key)) { out.push(key); return; }
     cutLine();
+    if (cut && shown.includes(key) && !back?.includes(key)) {   // (a run of parts shown anyway: one line over them all)
+      back = [];
+      for (let j = i; j < pieces.length && shown.includes(pieces[j][0]); j++) back.push(pieces[j][0]);
+      line(back, `${cut(back)}, shown anyway`, "q-hide", "Hide");
+    }
     const meta = kept && metas.find(m => m.label === key);
     if (meta?.given && (meta.depends_on || []).some(d => !kept.has(d))) {
       const g = renderPiece({ w: piece.w, h: 0, objects: [{ id: "given", t: "text", x: GIVEN_X, y: 0, w: Math.min(400, piece.w - GIVEN_X), paras: [{ runs: meta.given }] }] }, q.style);
@@ -234,19 +241,21 @@ function drawQuestion(q, { num = q.source?.q ?? 1, gap = 9, marks = true, answer
     el.appendChild(p);
     w = Math.max(w, piece.w - left + 8);                 // (the marks reach a little past the column)
     h += Math.ceil(p.frameHeight) + gap;
-  }
+  });
   cutLine();
   el.style.width = `${w}px`;
   return { el, w, h, answered, note: isAdapted(q) ? "q" : null };
 }
-// parts shown anyway (a cut's Show), over what the filters keep: question id -> their labels, for this visit
+// parts shown anyway (a cut's Show, until its Hide), over what the filters keep: question id -> their labels, for this
+// visit; shownAnyway, those of them the filters would leave out (drawQuestion's shown)
 const revealed = new Map();
 const withRevealed = (id, keep) => keep && revealed.has(id) ? [...new Set([...keep, ...revealed.get(id)])] : keep;
+const shownAnyway = (id, keep) => keep && revealed.has(id) ? [...revealed.get(id)].filter(l => !keep.includes(l)) : [];
 document.addEventListener("click", ev => {
-  const t = ev.target.closest('[data-act="q-show"]');
+  const t = ev.target.closest('[data-act="q-show"], [data-act="q-hide"]');
   if (!t) return;
   const set = revealed.get(t.dataset.id) || new Set();
-  for (const l of t.dataset.labels.split(" ")) set.add(l);
+  for (const l of t.dataset.labels.split(" ")) set[t.dataset.act === "q-show" ? "add" : "delete"](l);
   revealed.set(t.dataset.id, set);
   render();
 });
