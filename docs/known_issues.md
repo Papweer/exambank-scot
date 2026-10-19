@@ -112,3 +112,34 @@ Problems found and left for later, so they are not forgotten. Remove an entry wh
   answers to questions 21 to 3x in the answer book." prints under question 20 in old Higher 2011–2015 and revised
   Higher 2012–2015 Paper 1, and comes out as the stem's last text of Q20 (in the question and its search text). Found
   2026-10-14 while counting command words. A fix: furniture recognises a section's closing instruction.
+
+## AH Mathematics (courses/ah-mathematics/, 2026-10-19)
+
+- **MathType's padding before each inline formula is not re-set (139 questions fail the layout check).** MathType
+  leaves about 2 pt before a formula set in a line of text; the layout model sets the formula at its MathJax width,
+  so each such line comes out about 1.9 pt short ("Differentiate ⟨maths⟩." in most questions). It looks as printed;
+  the layout check is no gate for it. A fix: the printed gap before a formula kept in its run (and editable).
+- **The 2019 paper's outlined formulas are cut by their parts' regions (2019 P1 Q1, Q3, Q4, Q5: structure).** A
+  part starts above its first line's formula only where the formula has words (`common.line_top`); the 2019 paper
+  draws some formulas as outlines with no text, so a part's region can cut one that rises above its label. A fix:
+  line_top looking at a page's filled shapes too.
+- **The old schemes' piles of working reach past their regions (2007-2012: 13 questions' crops).** Working set in
+  columns of fractions under one another (2007 Q13 and Q15, 2008 Q2 and Q6, 2010 Q3, 2012 Q1 and Q7, 2013 Q17, 2014
+  Q13) runs a line past the row's region; the crop cuts it.
+- **Figure files keeping other objects' lines (9 questions, mostly the 2010-2012 schemes).** As Higher's "formula's
+  stroke drawn twice" above: a scheme's drawn root or bracket strokes stay in a figure's file.
+- **2018 P1 Q10's table: a cell's text leaves its cell; old AH 2008 Q15 (a): its marks "2,2" beside one line for two
+  parts has no slot.**
+- **A scheme row's rule under its main row stops before the Max mark column, and the line between a row's Notes and
+  its Commonly Observed Responses is not drawn.** The row keeps the vertical rules the paper prints (`rules`,
+  `lrules`); the horizontal ones inside a marking row are not stored. Five rows keep odd column roles (2017 Q15 (c),
+  2019 Q17 (c)(i), 2021 P2 Q13 (e), 2026 P1 Q5 (c), old 2013 Q10 (b)).
+- **The old schemes' stacked working read in pieces (11 formulas: old AH 2008 Q5, 2009 Q1 (b), 2011 Q3, Q7, Q9,
+  Q11, Q13, Q16, 2012 Q14 (two), Q16).** Lines of working set one under another with their fractions (old AH 2008-2012
+  schemes) are read as several formulas, one of them taking pieces of two or three lines; neither the rules nor the
+  model can give that one alone (its glyphs are part of a pile). They fail the maths check and print as the rules read
+  them. A fix: a pile read as one formula (`aligned` rows, as AH Physics' piles inside one bracket are by hand).
+- **The 2019 paper's display formulas drawn as outlines stay pictures.** Formulas on a line of their own (its
+  matrices, equations set apart) are drawn as paths with no text; with no word on their line they are not found as
+  formulas, so they print as the paper's drawing (exact, but neither text nor editable, and the classification reads
+  them as figures). Inline ones are found and read by the model.

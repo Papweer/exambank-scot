@@ -15,7 +15,8 @@ essays, whole-passage translations and papers done on a computer stay out, and s
 its exam or less (`docs/subjects.md`, "What the site leaves out", with each subject's papers).
 
 Each step below ends with what to check before the next and the pitfalls earlier courses met (National 5 Physics and
-Advanced Higher Physics, 2026-10-18). Every step's output is looked at by hand; the guide says where to look.
+Advanced Higher Physics, 2026-10-18; Advanced Higher Mathematics, the first of another subject family,
+2026-10-19). Every step's output is looked at by hand; the guide says where to look.
 
 ## How the work goes
 
@@ -84,6 +85,15 @@ Pitfalls:
   stands") and look again later rather than wait (AH's old reports, 2026-10-18).
 - 2013-2015 sat old, Revised and CfE papers side by side, sharing questions: they all come in; the export keeps one
   copy of each identical question (the newest series').
+- A copy can be garbled where the original is clean (jabchem's AH Mathematics formulae lists, its 2018 paper): open
+  each source's copy and keep the clean one; and the SQA's own file can be the broken one (AH Mathematics 2016 and
+  2019 in MuPDF). Two papers and two schemes a year (AH Mathematics from 2022) are joined into one `<year>_paper.pdf`
+  and one `<year>_ms.pdf` as the merged files of other courses are laid out (Paper 1 then Paper 2, Paper 2's own
+  formulae list and blank pages left out; each scheme's cover and rows, then the general marking principles once). A
+  course answered in separate answer booklets keeps them too (`<year>_booklet.pdf`: `tools/answer_space.py` reads
+  each part's space from them).
+- A year published twice (AH Mathematics' 2020 papers, never sat, are 2021's resource papers word for word) comes in
+  once, under the later year.
 
 ## 2. `course.json`
 
@@ -141,6 +151,11 @@ Pitfalls:
 - A unit name longer than Higher's ("Rotational motion and astrophysics") needs its `units_short`, and a look at the
   question page's details panel (step 7).
 - `exam` is the 2027 format: check its marks against the course specification's, not the last paper's.
+- Two papers without multiple choice (Mathematics: Paper 1 without a calculator, Paper 2 with one): `calculator` per
+  series (one value, or a list by paper: `[false, true]`), `exam` keyed `noncalc` and `calc` (the site's sections and
+  their pace), `"mcq": 0`; a one-paper series' total in `marks` (the facts check the papers' totals against it);
+  `"answers": "booklet"` where answers go in a separate answer booklet (the builder makes one per paper), and
+  `"scheme_titles": "printed"` where the schemes' own column titles are shown.
 
 ## 3. The indexes
 
@@ -174,6 +189,12 @@ Pitfalls:
 - Sorting labels by their rows' y misorders "(A)" printed level with "(i)": keep the reading order.
 - After changing an index tool, run it on the other courses too and read `git diff` of their `index/` files: each
   change must be a correction (Higher 2015 Q1's row moved to its table's rule).
+- A cover's instructions numbered "1.", "2." are no questions (old AH Mathematics' "Read carefully" page); a
+  scheme's numbered notes are no question numbers either (their weight differs from the question numbers'); a bare
+  letter set close to what follows is a formula's ("f(x) =" in a note: AH Mathematics 2024's row "(f)").
+- A question or part starts above its first line where a formula rises over it (a fraction's numerator, an
+  integral's limit), but never into the page's MARKS header: a first index change made Higher's and AH Physics'
+  page-top questions take in the header, caught in their `git diff`.
 - A scheme's "label" naming a part the paper does not have, under a part that has its row already, is no label: a
   variable starting a line (old AH 2008 Q10 (b)'s "i_pviolet") or a graph's axis "(A)" (old AH 2013 Q10). Its row
   was sorted after the others, so the review showed (b), (c), (b)(i); the review's crop of the original follows the
@@ -212,6 +233,9 @@ Pitfalls:
   `parts_overrides.json` (`"marks": [[page, y]]`).
 - Fix the cause (a label, a mark's place) before reaching for `facts_overrides.json`: the converter reads the same
   indexes, and a wrong index shows again there.
+- Marks printed as a list ("2,2" beside one line for two parts: old AH Mathematics) and a paper's "EITHER … OR"
+  section (AH Mathematics 2020-21 Paper 2: each option's marks counted once in the total) need reading as such; a
+  stem with marks of its own makes its question whole unless an override names its parts.
 
 ## 5. Conversion
 
@@ -270,6 +294,18 @@ Pitfalls:
 - New papers bring new kerning pairs: rebuild sqa-font (`tools/sqa_font.py`), then the layout fixtures
   (`tools/tests/make_layout_fixtures.py`) and `npm run test:layout`, or the layout tests fail on a few hundredths of a
   point.
+- A word list that grows for one course can swallow another's content: adding "for" to the scheme header words
+  (AH Mathematics' "Marks awarded for") made N5 2022 Q9's "Mark for p/T = constant" a header row, its fraction bars
+  furniture. Words that only make a header together go in as a pair.
+- Mathematics' formulas bring matrices and column vectors, tall integrals in pieces, primes, exponent fractions and
+  piles of working; the 2018 and 2019 AH papers draw some formulas as outlines with no text (found as such and sent
+  to the fallback). A rule found on the new course's formulas then goes over every course's: the outline rule first
+  took a satellite, a trolley's wheels and a drawn student beside their labels for outlined text (physics' diagrams,
+  told apart by their few path segments), and the matrix rule took "fₛ(v/(v − vₛ))" and a fraction under its root
+  for matrices until a free bar between the rows and the bracket's own type size ruled them out.
+- A scheme whose notes run across the whole table under each row (AH Mathematics) breaks the row's grid: its columns
+  come from the header printed over the table (`scheme.py`), its rules stopping where a note crosses them. Check the
+  roles the rows' columns get (one "response" column the table's width means the grid was lost).
 - What no general rule reads is given by hand and listed, not chased: MathType's piles of working inside one bracket
   (AH 2024-2025 schemes, `maths_hand.json` as `aligned` rows), a figure's box reaching into the text of an imprint
   paper. When a rule comes to read what was given by hand (struck-through working, `\cancel`, after the AH review),
@@ -300,8 +336,8 @@ Choosing the test papers: a year with a part-by-part report (2024), one with a p
 oldest series (its off-course content). `classify.py run --dry` first: the instructions and the run's size.
 
 Check: after the test, the report's agreement with the part-by-part reports (AH 96%), the reports' statements of
-intent, each paper's non-routine share (about a fifth of the marks at most) and the off-course notes on the old
-papers; after the full run, `classify.py challenging` empty but for the parts named as kept by hand, and
+intent, each paper's non-routine share (about a fifth of the marks at most; a mathematics course: Dynamic Maths'
+share by parts, `reports/dynamicmaths.json`, compared paper by paper) and the off-course notes on the old papers; after the full run, `classify.py challenging` empty but for the parts named as kept by hand, and
 `tools/check.py` with no problems.
 
 Pitfalls:
@@ -320,7 +356,16 @@ Pitfalls:
 - Open-ended questions are challenging always, whatever share gained a mark.
 - Years without a report (2020, 2026, most old papers) keep the model's labels, which run low on challenging (N5 33-35%
   against 38-53%, AH 26-27% against 37-57%): say so in the course's "where it stands".
-- Cost so far: Higher $5.62, N5 $3.82, AH $5.44 (test and full run).
+- Cost so far: Higher $5.62, N5 $3.82, AH $5.44 (test and full run); AH Mathematics $3.43.
+- A mathematics course's non-routine share is aimed at Dynamic Maths' (dynamicmaths.co.uk's question bank, its own
+  routine or non-routine label per question, read into `reports/dynamicmaths.json` and never shown to the model),
+  compared by parts: AH Mathematics 14% of parts (Paper 1 5%, Paper 2 19%, CfE 12%, old AH 15%), ours 13%. Say the
+  shares in the taxonomy's Routine section, never the per-question labels.
+- The classifier reads each marking row's columns by position: a scheme whose notes cross the table (AH
+  Mathematics) needs its grid and notes read apart (`classify.scheme_row`); check a `--dry` request's MARKING
+  INSTRUCTIONS before paying.
+- Batches can take an hour or more (2026-10-19: a 58-question test 45 minutes, a 32-image maths fallback over two
+  hours): submit with `--wait 30` and `collect` later rather than hold a run open.
 
 ## 7. Review, export and the site
 
@@ -329,9 +374,10 @@ Pitfalls:
   question's paper side, marking scheme and labels; fix what is wrong by rules, and labels in the classification files.
 - `COURSE=<course> .venv/bin/python tools/export_site.py` writes `site/data/<course>/` and lists the course in
   `site/data/courses.json`; `site/build.py` builds it into the site, where the course picker loads it.
-- The site's `BASE` profile fits the SQA sciences (command words, kinds' names, the 2025 National 5 booklet layout).
-  A course of another family cannot give its own yet: `tools/export_site.py`'s `profile()` passes the site only the
-  series, share codes, multiple-choice letters, units' short names, exam and sample (`docs/subjects.md`, "Labels").
+- The site's `BASE` profile fits the SQA sciences (command words, kinds' names, the 2025 National 5 booklet layout);
+  a subject family's goes over it (`profiles.js` `FAMILIES`: Mathematics' command words, kinds, "Formulae list",
+  Paper 1 and Paper 2 booklets and answer booklets), the course's own facts (`profile()`: family, series, share
+  codes, letters, units' short names, exam, sample, answers) over that.
 
 Check: `npm test`, `npm run test:layout`, `npm run test:editor` and `pytest tools/tests` pass; the course's Browse, a
 question page (its details panel), Practice (a custom set by marks, "A full exam") and the paper builder's booklet and
@@ -343,9 +389,13 @@ Pitfalls:
   labels the export keeps it out of `site/data/courses.json`, since an unlabelled question breaks Browse and so every
   browser test run in the folder. Export it again after the classification to list it.
 - A converter change since the other courses were exported: export them again too, so the site shows the fixes.
-- A course whose exam has a new shape (no multiple choice, one section) meets the site's assumptions: the question
-  type filter, the full exam, the booklet's "SECTION 1", the scheme's section headings, a new question's kind
-  (`courseTypes()`, `sectioned()` in `app.js`); walk every page with it.
+- A course whose exam has a new shape (no multiple choice, one section; two written papers) meets the site's
+  assumptions: the question type filter, the full exam, the booklet's "SECTION 1", the scheme's section headings, a
+  new question's kind (`courseSections()`, `sectioned()`, `calcCourse()` in `app.js`); walk every page with it. A
+  question's section is the index's `section` (`site/build.py` keeps it in the course's data: a field the build's
+  `INDEX_KEYS` leaves out never reaches the pages).
+- Before the classification is in, a scratch build with placeholder labels (a copy of `site/data` in the
+  scratchpad, `build.main(<dir>)`, `site/serve.py --dir`) lets the new course's pages be walked and screenshot.
 - Courses are listed by level, then subject (`courses.json`): the first, which a first visit opens, is now N5
   Physics; N5 Biology or Chemistry would come before it.
 
@@ -360,25 +410,13 @@ Pitfalls:
 
 ## What is still Higher Physics' or the sciences'
 
-A course of another family, Mathematics first (AH Mathematics is next), meets these; each wants a decision or a
-general rule before its course goes on the site:
+AH Mathematics (2026-10-19) made the site take a subject family's profile, two written papers as the exam's sections,
+answer booklets and printed scheme titles, and the converter read matrices, tall integrals and outlined formulas.
+Still the sciences' or Higher Physics':
 
-- The command words (`export_site.py` `COMMANDS`, `profiles.js` `commands`), the kinds' names (`KIND_NAMES`) and the
-  site's word "Relationships" for the formulas filter: the sciences'.
 - The `SKILLS` unit as the skills topics (a convention every course's taxonomy should follow).
 - The MathJax tuning (`shared/mathjax/`), fitted on Higher Physics' MathType formulas; another subject's formulas may
-  want it checked (`tools/fit_mathjax.py`).
-- The booklets: the 2025 National 5 sciences' layout (`profiles.js`, `booklet`).
-- The kinds of task: `shared/classification/kinds/sciences.md` is the only family's. Mathematics is a family of its
-  own: its kinds and command words are drafted for the maintainer to approve before the classification
-  (`docs/subjects.md`, decision 6); its formulas filter is the formulae list's (decision 6), on page 2 of each paper.
-- The exam's shape: `course.json`'s `exam` names one section per kind of question (multiple choice, written), and
-  the site's full exam, booklets and "SECTION 1" follow it. Mathematics sits two written papers (Paper 1 without a
-  calculator, Paper 2 with one: `"parts": 2, "mcq": 0`, a pair no course has had), a shape the site has not met.
-- The marking instructions: a mark a bullet (●1, ●2 …) with a generic and an illustrative scheme in their own columns;
-  the site's scheme titles are the sciences' (`site/js/core/scheme.js`, "Expected response, Max mark, Additional
-  guidance").
-- Answer booklets: Higher and AH Mathematics are answered in a separate booklet, so the question paper has no answer
-  space (`docs/subjects.md`, "Extended answers").
-- The maths reading: matrices, column vectors, vector arrows, Argand diagrams and piles of working are not read by
-  rule yet (`docs/subjects.md`, "Notation"); the MathJax tuning was fitted on Physics' MathType.
+  want it checked (`tools/fit_mathjax.py`); MathType's padding before inline formulas is not re-set.
+- Answer booklets for the other courses answered in one (Higher Mathematics, the social subjects): `"answers":
+  "booklet"` and their booklets' space (`tools/answer_space.py`), lined pages where theirs have lines.
+- Piles of working inside one bracket are given by hand (`maths_hand.json`).

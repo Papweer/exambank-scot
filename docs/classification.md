@@ -175,3 +175,27 @@ parts, two batches after a cache warm-up), $5.62.
   there).
 - `classify.py challenging`: 383 of 384 against both kinds of report, open-ended questions aside; 2022 Q10(c)(iii)
   kept by hand.
+
+## Advanced Higher Mathematics: where it stands
+
+- Classified 2026-10-19 (346 questions, 609 parts; 7 identical copies labelled once): a test on 2024, CfE 2017 and
+  old AH 2015 (161 parts, $0.64), the routine and challenging guidance refined, then the other papers ($2.56), 2019
+  again after its formulas were read ($0.21) and two questions re-asked ($0.02): $3.43 in all. Merged;
+  `tools/check.py`: 0 problems.
+- Non-routine: aimed at Dynamic Maths' share by parts (`reports/dynamicmaths.json`, its own label per question, never
+  shown to the model). Over the 626 parts it labels: ours 13%, Dynamic Maths' 14% (current Paper 1 10% against 5%,
+  Paper 2 19% against 19%, CfE 14% against 12%, old AH 8% against 15%); on its own units (whole questions, now and
+  then a group of parts) 301 of 358 agree. Marks a paper: 3-17% current, 2-9% CfE, 0-17% old AH. The reports'
+  statements of intent: 31 of 36 (2022 P2 Q12(c)(ii) said routine, the model non-routine; 2023 P2 Q7(b), Q13 and
+  Q14 and 2024 P2 Q15(b) said non-routine, the model routine, each a practised method: the model's labels kept).
+- Challenging: the run agreed with the part-by-part reports (2022-2025) on 78 of 87 parts and with the prose reports
+  (2017-2019, 2023-2025's comments and old AH 2014, read by hand) on 123 of 126. 6 parts set from the reports
+  (`--apply`) and 6 by hand: 2023 P2 Q11(b) (few converted the rate's units), 2024 P2 Q7(b) (few composed the
+  expansions) and Q11 (few gave a source set), 2025 P2 Q10 (few factorised fully) and Q11(b) (few kept the exact
+  volume) challenging, where the reports say most or many did well yet name the part's own trap; 2025 P2 Q7(b) not
+  (the report says it went better). Now 196 of 201 against both kinds of report, open-ended questions aside, the 5
+  kept by hand. 2020 is not in the bank (its papers are 2021's); 2016, 2021, 2026 and the old AH but 2014 have no
+  report: their labels are the run's (12-22% challenging on the current and CfE papers, 13-42% on the old AH, against
+  23-45% in the reported years), so likely too few on the newer ones.
+- The formulae list's rows (`relationships.json`) are never written whole in the schemes, so the free check on
+  relationships finds none of the 248 tagged; tagging is checked in the review only.

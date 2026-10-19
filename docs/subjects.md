@@ -504,11 +504,12 @@ Judged by what each step opens up (a recommendation; the next subject is the mai
    boxes, 2017 Q6(c)'s dot over the H, the 2026 course report when it is published), AH Physics (done 2026-10-18:
    2007-2026 converted, classified and on the site, the first course without multiple choice; open: the review, six
    piles of working given by hand, the items in `docs/known_issues.md`, the old AH course reports if they can be
-   found); next AH Mathematics (the maintainer, 2026-10-18: its formulas test the maths reading hardest), then
-   Chemistry (mhchem and its keys, the data booklet by edition, structures as drawings); Biology
-   and Human Biology (either/or parts, the first choices); Mathematics and Applications of Mathematics (two papers
-   without multiple choice, bullet schemes in their own columns, answer booklets, AH notation); AH Statistics (its
-   tables); Environmental Science.
+   found), AH Mathematics (done 2026-10-19: 2007-2026 but 2020 converted, classified and on the site, the first
+   Mathematics course: its family's profile, Paper 1 and Paper 2, answer booklets, printed scheme titles; open: the
+   review, the items in `docs/known_issues.md`); next Chemistry (mhchem and its keys, the data booklet by edition,
+   structures as drawings); Biology and Human Biology (either/or parts, the first choices); N5 and Higher Mathematics
+   and Applications of Mathematics (Mathematics' profile and answer booklets as AH's); AH Statistics (its tables);
+   Environmental Science.
 3. **The social subjects and business**: sources beside their questions, the learner's options, answer booklets,
    marking principles; History and Geography have the most candidates.
 4. **Pictures and drawings**: Geography's maps, Art and Design, Photography, Graphic Communication, Design and
