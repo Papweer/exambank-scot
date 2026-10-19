@@ -266,7 +266,7 @@ function renderOne(main) {
       ${last ? btn("Finish", "check", { kind: "primary", attrs: 'data-act="pr-end"' }) : `<button class="btn primary" data-act="pr-go" data-i="${R.i + 1}" title="Next question (→)"><span class="lbl">Next</span>${icon("right")}</button>`}</div>
     <div class="pr-one${schemeShown() ? " wide" : ""}">
       <section class="panel pr-spanel"><div class="panel-head"><h2 class="panel-title">${esc(longLabel(e))}</h2><span class="dim">${plural(itemMarks(it), "mark")}</span></div>
-        <div class="pr-scroll"><div class="desk pr-desk" data-draw="q" data-i="${R.i}"></div></div></section>
+        <div class="pr-scroll"><div class="desk pr-desk" data-draw="q" data-i="${R.i}"></div><p class="pr-qs">${esc(QS_WORDS)}</p></div></section>
       <div class="pr-answer" id="pr-answer">${answerHtml()}</div>
     </div></div>`;
   drawDesks(main);
