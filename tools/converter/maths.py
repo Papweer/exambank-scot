@@ -136,7 +136,8 @@ OUTLINE_DETAIL = 10    # path segments a shape, on average: a font's outlines ar
 def _outlined(drawings, size, horiz=()):
     """formulas whose characters are all drawn as outlines inside a line of text (AH Mathematics 2018 and 2019: the
     papers' MathType set as paths, no text: "Differentiate f(x) = x⁶ cot 5x."): three filled character shapes or more,
-    within a third of an em of one another across and half an em down, half an em tall or more, a curve among them,
+    within half an em of one another (short rules, its "=" and "−", linking them), half an em tall or more, a curve
+    among them,
     with a word of the text on their line within an em and a half before or after them (a diagram's arrowheads and
     dots stand apart from any line), all of one colour, detailed (OUTLINE_DETAIL), no text among them, and the rules
     among them (fraction bars): one construct each, marked, for the model to read (tex.py reads no outline)"""
@@ -144,6 +145,9 @@ def _outlined(drawings, size, horiz=()):
     text = [g for g in horiz if g["c"].isalnum() or g["c"] in ".,:;"]
     if len(shapes) < 3 or not text:
         return []
+    first_link = len(shapes)                               # (MathType's "=" and "−" are short rules: they link the
+    shapes += [(i, d) for i, d in drawings if d["k"] == "h" and d["r"][2] - d["r"][0] <= size   # shapes either side,
+               and d["r"][3] - d["r"][1] <= 0.25 * size]                                        # counted as none)
     cell = max(size, 1.0)                                  # (a grid of an em: only near shapes are looked at)
     grid = {}
     for k, (_, d) in enumerate(shapes):
@@ -161,38 +165,56 @@ def _outlined(drawings, size, horiz=()):
         return [k for k in out if r[0] - dx < shapes[k][1]["r"][2] and shapes[k][1]["r"][0] < r[2] + dx
                 and r[1] - dy < shapes[k][1]["r"][3] and shapes[k][1]["r"][1] < r[3] + dy]
 
-    def take(k):
+    def take(k, back=False):
         r = shapes[k][1]["r"]
         for gx in range(int(r[0] // cell), int(r[2] // cell) + 1):
             for gy in range(int(r[1] // cell), int(r[3] // cell) + 1):
-                grid[(gx, gy)].discard(k)
+                (grid[(gx, gy)].add if back else grid[(gx, gy)].discard)(k)
 
-    out = []
-    for g in text:                                         # (grown from the shapes beside a word: a diagram's
-        seeds = near([g["bb"][0], g["y"] - 0.5 * size, g["bb"][2], g["y"]], 1.5 * size, 0)   # thousands of shapes
-        for seed in seeds:                                 # away from any text are never looked at; a cluster of
+    found = []                                             # [(shape keys, box)] of the formulas taken
+    anchors = [([g["bb"][0], g["y"] - 0.5 * size, g["bb"][2], g["y"]], 3) for g in text]
+    while anchors:                                         # (grown from the shapes beside a word, then beside a
+        a, least = anchors.pop(0)                          # formula taken: its other half, "(2x² −" before "d/x³)⁷"
+        for seed in near(a, 1.5 * size, 0):                # past a minus drawn as a rule: 2019 Q9; a diagram's
             if seed not in grid.get((int(shapes[seed][1]["r"][0] // cell), int(shapes[seed][1]["r"][1] // cell)), ()):
-                continue                                   # more than a line's 60 is a picture's, given up)
-            ks, todo = [], [seed]
-            take(seed)
+                continue                                   # thousands of shapes away from any text are never looked
+            ks, todo = [], [seed]                          # at; a cluster of more than a line's 60 is a picture's,
+            take(seed)                                     # given up)
             while todo and len(ks) <= 60:
                 k = todo.pop()
                 ks.append(k)
-                for n in near(shapes[k][1]["r"], 0.35 * size, 0.5 * size):
+                for n in near(shapes[k][1]["r"], 0.5 * size, 0.5 * size):
                     take(n)
                     todo.append(n)
             if len(ks) > 60:
-                continue
-            ds = [shapes[k][1] for k in ks]
-            r = [min(d["r"][0] for d in ds), min(d["r"][1] for d in ds), max(d["r"][2] for d in ds), max(d["r"][3] for d in ds)]
-            if len(ks) < 3 or r[3] - r[1] < 0.5 * size or not any(it[0] == "c" for d in ds for it in d["items"]) \
+                continue                                   # (a picture's: its shapes stay taken)
+            r = [min(shapes[k][1]["r"][0] for k in ks), min(shapes[k][1]["r"][1] for k in ks),
+                 max(shapes[k][1]["r"][2] for k in ks), max(shapes[k][1]["r"][3] for k in ks)]
+            ds = [shapes[k][1] for k in ks if k < first_link]
+            if len(ds) < least or r[3] - r[1] < (0.5 * size if least > 1 else 0) or not any(it[0] == "c" for d in ds for it in d["items"]) \
                     or len({d["fill"] for d in ds}) > 1 or sum(len(d["items"]) for d in ds) < OUTLINE_DETAIL * len(ds) \
                     or any(r[0] < centre_x(h) < r[2] and r[1] < (h["bb"][1] + h["bb"][3]) / 2 < r[3] for h in horiz):
-                continue        # (a drawing's shading has several colours, its parts a few strokes each; a formula of
-                                # text with a drawn root sign or arrow, old AH Mathematics' schemes, holds text: an
-                                # outlined one holds none)
-            bars = [i for i, d in drawings if d["k"] == "h" and r[0] - 1 <= d["r"][0] and d["r"][2] <= r[2] + 1 and r[1] <= d["r"][1] <= r[3]]
-            out.append({"glyphs": [], "drawings": sorted([shapes[k][0] for k in ks] + bars), "axis": (r[1] + r[3]) / 2, "outline": True})
+                for k in ks:    # (a drawing's shading has several colours, its parts a few strokes each; a formula of
+                    take(k, back=True)   # text with a drawn root sign or arrow, old AH Mathematics' schemes, holds
+                continue                 # text: an outlined one holds none; its shapes are there for a formula
+                                         # found later to take: 2019 Q5's "+ 7)" two shapes beside "and")
+            found.append((ks, r))
+            anchors.append((r, 1))                         # (a piece beside a formula taken is its, however small: the
+                                                           # "x" of 2019 Q5's "x = ln(2t + 7)")
+    groups = []                                            # (the halves of one formula, an em and a half apart on one
+    for ks, r in found:                                    # line: one formula)
+        g = next((g for g in groups if g[1][0] - 1.5 * size < r[2] and r[0] < g[1][2] + 1.5 * size
+                  and g[1][1] < r[3] and r[1] < g[1][3]), None)
+        if g:
+            g[0].extend(ks)
+            g[1][:] = [min(g[1][0], r[0]), min(g[1][1], r[1]), max(g[1][2], r[2]), max(g[1][3], r[3])]
+        else:
+            groups.append((list(ks), list(r)))
+    out = []
+    for ks, r in groups:                                   # (with the rules among them: fraction bars, a minus, a
+        rules = [i for i, d in drawings if d["k"] in ("h", "v") and r[0] - 1 <= d["r"][0] and d["r"][2] <= r[2] + 1   # tall
+                 and r[1] - 1 <= d["r"][1] and d["r"][3] <= r[3] + 1]                                                # bracket's middle)
+        out.append({"glyphs": [], "drawings": sorted([shapes[k][0] for k in ks] + rules), "axis": (r[1] + r[3]) / 2, "outline": True})
     return out
 
 

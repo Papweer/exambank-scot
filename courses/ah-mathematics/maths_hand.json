@@ -1,0 +1,13 @@
+{
+ "about": "Formulas read by hand where the rules and the model could not (tools/converter/maths_model.py). Keys: source:page:box as maths_model.key_of gives them. {\"tex\": …} gives the LaTeX; {\"not_formula\": …} keeps the glyphs as text (a table, a diagram's labels).",
+ "formulas": {
+  "modern_2018_ms:18:72,485,227,563": {
+   "tex": "\\begin{pmatrix}\\cos^{-1}\\left(\\dfrac{1}{2}\\right) & -\\sin^{-1}\\left(-\\dfrac{\\sqrt{3}}{2}\\right)\\\\ \\sin^{-1}\\left(-\\dfrac{\\sqrt{3}}{2}\\right) & \\cos^{-1}\\left(-\\dfrac{1}{2}\\right)\\end{pmatrix},",
+   "note": "a matrix of inverse trigonometric values, its comma after it (the model left the comma out)"
+  },
+  "modern_2026_ms:21:344,307,467,335": {
+   "tex": "t=1\\ ,\\ \\cancel{t=-\\dfrac{1}{2}},\\ \\left(3\\ln3,\\dfrac{1}{2}\\right)",
+   "note": "t = −1/2 struck through (the model's reading, the check counting the stroke apart)"
+  }
+ }
+}

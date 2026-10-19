@@ -226,9 +226,12 @@ its own (Symbol has none: "ê" is the bracket piece ⎢, revised AH 2014's schem
   axis under "(0)" and "f"). A filled or curved path inside a formula's box is a character drawn as an outline,
   missing from the text layer (a rectangle never is: a grid square, a shaded box): the formula fails ("outline
   character") and goes to the maths fallback. A formula drawn wholly as outlines (AH Mathematics' 2018 and 2019
-  papers set some of their MathType as paths, no text) is found as three filled character shapes or more close
-  together beside a word of its line, of one colour, detailed (10 path segments a shape on average: a font's outlines
-  have 14-53, a diagram's parts beside a label 4-7) and with no text among them, and goes to the fallback the same way.
+  papers set some of their MathType as paths, no text) is found as three filled character shapes or more within half
+  an em of one another (its "=" and "−", drawn as short rules, linking them) beside a word of its line, of one colour,
+  detailed (10 path segments a shape on average: a font's outlines have 14-53, a diagram's parts beside a label 4-7)
+  and with no text among them; a piece beside a formula found is its, however small ("x" before "= ln(2t + 7)"; the
+  "(2x² −" half before "d/x³)⁷"), and a cluster turned down leaves its shapes for one found later. It goes to the
+  fallback the same way. A display formula on a line of its own has no word to be found by and stays a picture.
 - **Matrices and column vectors**: a tall bracket facing its pair round items on two lines or more is
   `\begin{pmatrix}` (`bmatrix` for [ ]): items are its fractions (bar, the nearest line over and under, narrowest
   first), roots (on their radicand's line: a fraction's, √(GM/R³)), bracket pairs inside it (each one item on its
