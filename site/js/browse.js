@@ -18,7 +18,7 @@ function browseFilters() {
   const hasRels = Object.keys(C.tax.formulas || {}).length > 0;
   FILTERS = [
     { id: "topic", name: "Unit and topic", group: "content", main: true, ctl: "topics" },
-    ...(courseTypes().length > 1 ? [{ id: "type", name: "Question type", group: "question", main: true, opts: courseTypes(), get: e => e.type }] : []),
+    ...(courseSections().length > 1 ? [{ id: "type", name: calcCourse() ? "Calculator" : "Question type", group: "question", main: true, opts: courseSections(), get: sectionOf }] : []),
     { id: "kind", name: "Kind of question", group: "question", main: true, opts: (C.tax.kinds || []).map(k => [k, kindName(k)]), get: e => e.kind },
     { id: "demand", name: "Routine or non-routine", group: "question", main: true, get: e => markedParts(e).map(demandOf),
       opts: [["routine", DEMAND_NAMES.routine, "A standard task: one a candidate working at grade C is expected to manage"],
@@ -29,7 +29,7 @@ function browseFilters() {
       info: "How candidates do on a part, from what the exam's course reports find year after year. Challenging: fewer than half usually get it right. Normal: most do. A question is found by any of its parts." },
     { id: "marks", name: "Marks", group: "question", ctl: "range", lo: C.marks[0], hi: C.marks[1], unit: "marks", get: e => e.marks },
     { id: "year", name: "Years", group: "source", ctl: "range", lo: C.years[0], hi: C.years[1], unit: "", get: year },
-    ...(hasRels ? [{ id: "rel", name: "Relationships used", group: "content", ctl: "rels", get: e => e.formulas }] : []),
+    ...(hasRels ? [{ id: "rel", name: C.profile.rels.used, group: "content", ctl: "rels", get: e => e.formulas }] : []),
     ...(C.profile.commands.length ? [{ id: "cmd", name: "Command words", group: "content", opts: C.profile.commands, get: e => e.commands || [] }] : []),
     ...(C.series.length > 1 ? [{ id: "series", name: "Course version", group: "source", opts: C.series.map(s => [s.id, s.name]), get: e => seriesOf(e).id }] : []),
     ...(C.entries.some(e => e.in_spec === "no") ? [{ id: "spec", name: "Current course", group: "source", ctl: "cycle", opts: [["with", "Including questions not on the course"], ["only", "Only questions not on the course"]],
@@ -194,7 +194,7 @@ function moreHtml(st) {
   const n = st === B ? results().length : pool(st).filter(e => passes(e, null, st)).length;
   return `<div class="b-mw-head"><h2 class="dialog-title">All filters</h2>${btn("Clear all", "", { kind: "ghost", sm: true, attrs: `data-act="f-clear" ${clearable(st) ? "" : "disabled"}` })}${iconbtn("x", "Close", 'data-act="f-more-close"')}</div>
     <div class="b-mw-body"><div class="b-mw-cols">${MW_COLUMNS.map(gs => `<div class="b-mw-col">${gs.map(group).join("")}</div>`).join("")}</div>
-      ${FILTER.rel ? `<div class="b-mw-rels b-group"><h2 class="b-group-title">Relationships</h2>${filterSection(FILTER.rel, st)}</div>` : ""}</div>
+      ${FILTER.rel ? `<div class="b-mw-rels b-group"><h2 class="b-group-title">${C.profile.rels.group}</h2>${filterSection(FILTER.rel, st)}</div>` : ""}</div>
     <div class="b-mw-foot"><div class="chips">${chipsOf(activeFilters(st), st)}</div><button class="btn primary" data-act="f-more-close"><span class="lbl">Show ${plural(n, "question")}</span></button></div>`;
 }
 const fxPage = () => ({ browse: B, practice: PR })[state.page] || null;   // (the page whose filters are shown: its All filters window)
@@ -278,15 +278,15 @@ function browseCard(e) {
   return `<article class="card ${itemClass(e)}" data-unit="${e.unit}" data-id="${e.id}">
     ${pickBox(e)}<div class="card-media">${thumbBox(e)}<div class="card-corner"><span class="card-marks">${marksText(e)}</span>${starBtn(e)}</div></div>
     <div class="card-body">
-      <div class="card-ref"><a href="#" data-act="b-open" data-id="${e.id}">${esc(shortLabel(e))}</a><span>${typeName(e)}</span>${recTag(e.id)}</div>${snippet(e)}${partsLine(e)}
+      <div class="card-ref"><a href="#" data-act="b-open" data-id="${e.id}">${esc(shortLabel(e))}</a><span>${sectionName(e)}</span>${recTag(e.id)}</div>${snippet(e)}${partsLine(e)}
       <div class="card-tags">${tagRow(unitsOf(e).map(u => unitTag(u)))}${tagRow(topicsOf(e).map(topicTag))}</div>
     </div>
     ${state.adding ? `<div class="card-foot">${addBtn(e.id, { sm: true })}</div>` : ""}
   </article>`;
 }
-const tableHtml = items => `<div class="b-table-wrap"><table class="dtable b-table"><thead><tr>${B.selecting ? `<th class="b-tc"><span class="sr">Select</span></th>` : ""}<th>Question</th><th class="b-hide-s">Topic</th><th class="b-hide-s">Type</th><th class="num">Marks</th>${state.adding ? `<th><span class="sr">Add</span></th>` : ""}</tr></thead>
+const tableHtml = items => `<div class="b-table-wrap"><table class="dtable b-table"><thead><tr>${B.selecting ? `<th class="b-tc"><span class="sr">Select</span></th>` : ""}<th>Question</th><th class="b-hide-s">Topic</th><th class="b-hide-s">${calcCourse() ? "Calculator" : "Type"}</th><th class="num">Marks</th>${state.adding ? `<th><span class="sr">Add</span></th>` : ""}</tr></thead>
   <tbody>${items.map(e => `<tr class="${itemClass(e)}" data-act="b-open" data-id="${e.id}">${B.selecting ? `<td class="b-tc">${pickBox(e)}</td>` : ""}<td class="b-tref"><a href="#" data-act="b-open" data-id="${e.id}">${esc(shortLabel(e))}</a></td><td class="b-hide-s">${unitTag(unitsOf(e)[0])} ${esc(shortTopic(topicsOf(e)[0]))}${topicsOf(e).length > 1 ? ` <span class="dim" title="${esc(topicsOf(e).slice(1).map(topicName).join(", "))}">+${topicsOf(e).length - 1}</span>` : ""}</td>
-    <td class="b-hide-s">${e.type === "mcq" ? "MC" : "Written"}</td><td class="num">${browseKeep(e) ? `${keptMarks(e, browseKeep(e))} of ${e.marks}` : e.marks}</td>${state.adding ? `<td class="b-tact">${addBtn(e.id, { sm: true })}</td>` : ""}</tr>`).join("")}</tbody></table></div>`;
+    <td class="b-hide-s">${SECTION_SHORT[sectionOf(e)]}</td><td class="num">${browseKeep(e) ? `${keptMarks(e, browseKeep(e))} of ${e.marks}` : e.marks}</td>${state.adding ? `<td class="b-tact">${addBtn(e.id, { sm: true })}</td>` : ""}</tr>`).join("")}</tbody></table></div>`;
 const listHtml = items => B.view === "table" ? tableHtml(items) : `<div class="cards">${items.map(browseCard).join("")}</div>`;
 function pagerHtml(n) {                                    // pages of 24
   const pages = Math.ceil(n / PAGE_SIZE);
@@ -328,7 +328,7 @@ function modalHtml() {                                     // a question opened 
   const e = C.byId[B.preview], items = results(), i = items.findIndex(x => x.id === e.id);
   return `<div class="b-pv-head"><div class="b-pv-title"><b>${esc(longLabel(e))}</b></div><span class="b-pv-edit">${editBtns(e, { kind: "ghost", sm: true })}</span>
       ${iconbtn("left", "Previous", `data-act="b-step" data-d="-1" ${i > 0 ? "" : "disabled"}`)}${iconbtn("right", "Next", `data-act="b-step" data-d="1" ${i >= 0 && i < items.length - 1 ? "" : "disabled"}`)}${iconbtn("x", "Close", 'data-act="b-close"')}</div>
-    <div class="b-pv-tags">${metaTags(e)}<span class="tag">${esc(kindName(e.kind))}</span><span class="tag">${plural(e.marks, "mark")}</span>${recTag(e.id)}</div>${partsLine(e)}
+    <div class="b-pv-tags">${metaTags(e)}<span class="tag">${esc(kindName(e.kind))}</span><span class="tag">${plural(e.marks, "mark")}</span>${calcCourse() ? `<span class="tag">${sectionName(e)}</span>` : ""}${recTag(e.id)}</div>${partsLine(e)}
     <div class="b-pv-bar">${tabs([["question", "Question"], ["scheme", e.type === "mcq" ? "Answer" : "Marking scheme"]], B.previewTab, "b-tab")}</div>
     <div class="desk b-desk" data-${B.previewTab === "scheme" ? "scheme" : "q"}="${e.id}"></div>
     <div class="b-pv-actions"><a class="btn ghost" href="${addressOf("question", e.id)}" data-go="question" data-arg="${e.id}" title="The question on a page of its own, with its details">${icon("right")}<span class="lbl">Open in new page</span></a>
@@ -432,7 +432,7 @@ function renderQuestion(main, id) {
       <div><dt>Unit</dt><dd>${unitTag(e.unit, true)}</dd></div>
       <div><dt>Topic</dt><dd>${esc(shortTopic(e.topics[0]))}</dd></div>
       <div><dt>Marks</dt><dd>${e.marks}</dd></div>
-      <div><dt>Type</dt><dd>${typeName(e)}</dd></div>
+      <div><dt>${calcCourse() ? "Calculator" : "Type"}</dt><dd>${sectionName(e)}</dd></div>
       <div><dt>Kind</dt><dd>${esc(kindName(e.kind))}</dd></div>
       ${parts.length ? "" : `<div><dt>Routine</dt><dd>${DEMAND_NAMES[demandOf(e)]}</dd></div>
       <div><dt>Challenging</dt><dd>${e.challenging ? "Yes" : "No"}</dd></div>`}</dl>`;
@@ -448,7 +448,7 @@ function renderQuestion(main, id) {
       <aside class="side">
         ${panel("Details", details)}
         ${parts.length ? panel("Parts", partsBody, { flush: true }) : ""}
-        ${e.formulas.length ? panel("Relationships used", `<div class="chips">${e.formulas.map(f => `<span class="tag mono">${esc(f)}</span>`).join("")}</div>`) : ""}
+        ${e.formulas.length ? panel(C.profile.rels.used, `<div class="chips">${e.formulas.map(f => `<span class="tag mono">${esc(f)}</span>`).join("")}</div>`) : ""}
       </aside>
     </div>`;
   const desk = $("#desk", main), keep = withRevealed(id, partsShown(e, null, filterOnCourse()));   // (its parts off the current course cut)

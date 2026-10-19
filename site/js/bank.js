@@ -84,6 +84,7 @@ function bkEntry(q) {                                       // an index entry, a
     depends_on: p.depends_on || [], given: p.given ?? null }));
   return { id: q.id, local: true, from: q.derived_from?.id ?? null, modified: q.modified,
            source: q.source || { paper: `local_${created.getFullYear()}`, section: "", q: 1, label: "" }, type: q.type, marks: q.marks || 0,
+           section: q.section ?? C?.byId[q.derived_from?.id]?.section ?? null,
            unit: m.unit ?? null, topics: m.topics || [], kind: m.kind ?? null, routine: m.routine ?? null, challenging: m.challenging ?? null,
            in_spec: m.in_spec || "yes", formulas: m.formulas || [], commands: m.commands || [], answer: q.answer ?? null, parts };
 }

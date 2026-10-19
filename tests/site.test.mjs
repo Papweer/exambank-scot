@@ -244,6 +244,36 @@ if (await page.evaluate(() => SITE.courses.some(c => c.id === "ah-physics"))) {
         "its papers print their total, no SECTION 1");
 }
 
+// ---------- a course of two papers, without and with a calculator (Advanced Higher Mathematics): the calculator as
+// the question type, each question saying which; a full exam of both; Paper 1 and Paper 2 as booklets, their answer
+// booklets behind a button ----------
+if (await page.evaluate(() => SITE.courses.some(c => c.id === "ah-mathematics"))) {
+  await page.evaluate(async () => { await loadCourse("ah-mathematics"); go("browse"); });
+  await until(() => C.id === "ah-mathematics" && document.querySelectorAll(".card").length > 0);
+  check(await page.evaluate(() => FILTER.type?.name === "Calculator" && C.entries.some(e => e.section === "noncalc") && C.entries.some(e => e.section === "calc")),
+        "a course of two papers: the calculator is its question type");
+  check(await page.$$eval(".card .card-ref", els => els.length > 0 && els.every(e => /(Non-c|C)alculator/.test(e.textContent))),
+        "each question says whether a calculator is allowed");
+  await page.evaluate(() => { PR.count = "custom"; PR.customBy = "marks"; go("practice"); });
+  await until(() => document.querySelector('[data-act="pr-fullexam"]'));
+  check(await page.evaluate(() => /A full exam: 35 \+ 80/.test(document.querySelector('[data-act="pr-fullexam"]').textContent)),
+        "its Practice offers a full exam of both papers");
+  await page.evaluate(() => {
+    const on = C.entries.filter(e => e.in_spec !== "no");
+    state.basket = [...on.filter(e => e.section === "noncalc").slice(0, 2), ...on.filter(e => e.section === "calc").slice(0, 2)].map(e => e.id);
+    BD.L.booklets = true; BD.L.space = true; go("build");
+  });
+  await until(() => document.querySelectorAll(".bd-book .bd-page").length > 0);
+  check(await page.$$eval(".bd-book", els => els.length === 2) && await page.$$eval(".bd-contents .fgroup-title", els => els.map(e => e.textContent).join("|").includes("Paper 1 · Non-calculator")),
+        "Paper 1 and Paper 2 are booklets of their own");
+  check(await page.$$eval(".bd-book .bd-space", els => els.length === 0), "the question papers print no answer space");
+  await page.click('[data-act="bd-answers"]');
+  await until(() => document.querySelectorAll(".bd-abspace").length > 0);
+  check(await page.$$eval(".bd-abnum", els => els.length > 0 && els.every(e => /^\d+\./.test(e.textContent))) && await page.$$eval(".bd-marker", els => els.length === 2),
+        "the Answer booklet button shows each paper's answer booklet: spaces under their numbers, the marker's grid");
+  await page.click('[data-act="bd-answers"]');
+}
+
 // ---------- the theme menu: a scheme chosen is kept ----------
 await page.click('[data-act="theme-menu"]');
 await page.click('.th-mitem[data-v="nord"]');

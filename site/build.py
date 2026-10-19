@@ -58,7 +58,7 @@ MATHJAX = [("mathjax/startup.js", "startup.js"), ("mathjax/core.js", "core.js"),
 MATHLIVE = [("mathlive/mathlive.min.mjs", "mathlive.min.mjs"), ("mathlive/fonts", "fonts")]
 HASHED = ["app.js", "app.css", "fonts/*", "data/*"]               # what the page fetches with ?v=: kept a year (_headers)
 HEAVY = 150_000
-INDEX_KEYS = ["id", "v", "source", "type", "marks", "unit", "topics", "kind", "routine", "challenging", "in_spec", "formulas",
+INDEX_KEYS = ["id", "v", "source", "type", "section", "marks", "unit", "topics", "kind", "routine", "challenging", "in_spec", "formulas",
               "commands", "answer", "parts"]
 
 

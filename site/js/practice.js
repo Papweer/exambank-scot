@@ -14,14 +14,16 @@ const PR = {
   src: null,                                               // questions sent here: {from, ids, name, match, onCourse}; null: the filters below
   sel: {}, units: new Set(), relQ: "", more: false,   // the filters' choices (Browse's filters: browse.js), All filters open
   opts: false,                                             // More options open (the order)
-  count: "10", customBy: "marks", custom: { marks: { mcq: 10, written: 40 }, questions: { mcq: 10, written: 5 } }, order: "shuffle", mode: "one", timer: "off", seed: 1,   // count: a number, "0" (all) or "custom" (marks of each type)
+  count: "10", customBy: "marks", order: "shuffle", mode: "one", timer: "off", seed: 1,   // count: a number, "0" (all) or "custom" (so many of each section)
+  custom: { marks: { mcq: 10, written: 40, noncalc: 15, calc: 30 }, questions: { mcq: 10, written: 5, noncalc: 3, calc: 4 } },
   run: null,                                               // the set being done (startRun)
   sheet: null, showQ: null, resultsY: 0,                   // the sheet open in the panel; a part's question shown while marking; the results' scroll
 };
 perCourse(PR, () => ({ src: null, sel: {}, units: new Set(), relQ: "", run: null, sheet: null, showQ: null, resultsY: 0 }));
 const PR_TIMERS = [["off", "No timer"], ["exam", "Exam pace"], ["extra", "Extra time (+25%)"], ["reduced", "Less time (−20%)"]];
 const PR_FACTOR = { off: 0, exam: 1, extra: 1.25, reduced: 0.8 };
-const pace = type => { const x = C.profile.exam?.[type]; return x ? x.minutes * 60 / x.marks : 0; };   // s a mark, as in the course's exam (none: no such section)
+const pace = section => { const x = C.profile.exam?.[section]; return x ? x.minutes * 60 / x.marks : 0; };   // s a mark, as in the course's exam (none: no such section)
+const bySection = list => courseSections().flatMap(([k]) => list.filter(e => sectionOf(e) === k));   // (Section 1, then 2; Paper 1, then 2)
 const sheetOf = id => C.sheets.find(s => s.id === id);
 
 const prShuffled = (list, seed) => [...list].sort((a, b) => hashOf(`${seed}|${a.id}`) - hashOf(`${seed}|${b.id}`));
@@ -33,17 +35,17 @@ function prChosen() {                                      // the setup's questi
   let list = PR.src ? PR.src.ids.map(id => C.byId[id]).filter(Boolean) : prPool();
   if (PR.order === "shuffle") list = prShuffled(list, PR.seed);
   else if (!PR.src) list = [...list].sort(byPaper);
-  if (PR.count === "custom") {                             // so many of each type: questions, or marks (written ones up to that many)
-    const c = PR.custom[PR.customBy], keep = new Set(list.filter(e => e.type === "mcq").slice(0, c.mcq));
-    if (PR.customBy === "questions") for (const e of list.filter(e => e.type === "written").slice(0, c.written)) keep.add(e);
-    else {
-      const match = prMatch();
-      let left = c.written;
-      for (const e of list) if (e.type === "written" && left > 0) { const m = shownMarks(e, match); if (m <= left) { keep.add(e); left -= m; } }
+  if (PR.count === "custom") {                             // so many of each section: questions, or marks (a written
+    const c = PR.custom[PR.customBy], keep = new Set(), match = prMatch();   // section's questions up to that many)
+    for (const [k] of courseSections()) {
+      const of = list.filter(e => sectionOf(e) === k);
+      if (PR.customBy === "questions" || k === "mcq") { of.slice(0, c[k]).forEach(e => keep.add(e)); continue; }
+      let left = c[k];
+      for (const e of of) if (left > 0) { const m = shownMarks(e, match); if (m <= left) { keep.add(e); left -= m; } }
     }
     list = list.filter(e => keep.has(e));
   } else if (+PR.count) list = list.slice(0, +PR.count);
-  if (PR.mode === "paper") list = [...list.filter(e => e.type === "mcq"), ...list.filter(e => e.type === "written")];   // (Section 1, then 2)
+  if (PR.mode === "paper") list = bySection(list);
   return list;
 }
 // what the parts shown must match ({topics, kinds, rels}: lists, each optional), from the setup or what sent the questions
@@ -69,12 +71,12 @@ function mainTopic(it) {                                   // the topic carrying
   return Object.entries(by).sort((a, b) => b[1] - a[1])[0]?.[0] || C.byId[it.id].topics[0];
 }
 function startRun(list, { match = null, onCourse = prOnCourse(), mode = PR.mode, timer = PR.timer, name = "Your set" } = {}) {
-  const items = list.filter(e => C.byId[e.id]).map(e => ({ id: e.id, parts: partsShown(e, match, onCourse) }));
+  const items = (mode === "paper" ? bySection(list) : list).filter(e => C.byId[e.id]).map(e => ({ id: e.id, parts: partsShown(e, match, onCourse) }));
   if (!items.length) return toast("No questions to practise");
   PR.run = { items, match, onCourse, mode, timer: mode === "paper" ? timer : "off", name, i: 0,
              chosen: {}, done: {}, pgot: {}, mcOk: {}, seen: new Set(), start: Date.now(), paused: 0, pausedAt: null, finished: false, used: 0 };
   const R = PR.run;
-  R.limit = Math.round(items.reduce((s, it) => s + itemMarks(it) * pace(C.byId[it.id].type), 0) * PR_FACTOR[R.timer]);
+  R.limit = Math.round(items.reduce((s, it) => s + itemMarks(it) * pace(sectionOf(C.byId[it.id])), 0) * PR_FACTOR[R.timer]);
   PR.showQ = null;
   go("practice", "do");
 }
@@ -204,23 +206,24 @@ function renderSetup(main) {
       <div class="pr-startrow">${startHtml(list, match)}</div></div></div>`;
 }
 function startHtml(list, match) {                          // the set in a line (what the timer gives, when there is one), Share, Start
-  const marks = list.reduce((s, e) => s + shownMarks(e, match), 0), mcq = list.filter(e => e.type === "mcq").length;
-  const secs = list.reduce((s, e) => s + shownMarks(e, match) * pace(e.type), 0);
+  const marks = list.reduce((s, e) => s + shownMarks(e, match), 0);
+  const split = courseSections().map(([k]) => list.filter(e => sectionOf(e) === k).reduce((s, e) => s + shownMarks(e, match), 0));
+  const secs = list.reduce((s, e) => s + shownMarks(e, match) * pace(sectionOf(e)), 0);
   const time = PR.mode === "one" ? `about ${minutes(secs)}` : PR.timer === "off" ? "no timer"
     : `${minutes(secs * PR_FACTOR[PR.timer])} timer${{ exam: "", extra: ", extra time", reduced: ", less time" }[PR.timer]}`;
   return `<div class="pr-start">
-      <p class="pr-sum"><b>${plural(list.length, "question")}</b> · ${plural(marks, "mark")}${mcq && mcq < list.length ? ` <span class="dim">(${mcq} + ${marks - mcq})</span>` : ""}${list.length ? ` · <span class="pr-time-sum">${time}</span>` : ""}</p>
+      <p class="pr-sum"><b>${plural(list.length, "question")}</b> · ${plural(marks, "mark")}${split.filter(Boolean).length > 1 ? ` <span class="dim">(${split.join(" + ")})</span>` : ""}${list.length ? ` · <span class="pr-time-sum">${time}</span>` : ""}</p>
       <div class="pr-start-actions">${btn("Share", "share", { kind: "ghost", attrs: `data-act="pr-share-setup" ${list.length ? "" : "disabled"}` })}
         ${btn(PR.mode === "one" ? "Start" : "Start the paper", "right", { kind: "primary", attrs: `data-act="pr-start" ${list.length ? "" : "disabled"}` })}</div></div>`;
 }
 function howHtml() {
   const total = PR.src ? PR.src.ids.length : prPool().length, exam = C.profile.exam;
   const counts = [...(PR.src && total <= 20 ? [] : [["5", "5"], ["10", "10"], ["20", "20"]]), ["0", `All ${total}`], ["custom", "Custom"]];
-  const by = PR.customBy, c = PR.custom[by], unit = by === "marks" ? "marks" : "questions", full = courseTypes().filter(([k]) => exam?.[k]);
+  const by = PR.customBy, c = PR.custom[by], unit = by === "marks" ? "marks" : "questions", full = courseSections().filter(([k]) => exam?.[k]);
   const field = (k, name) => `<div class="pr-cfield"><span>${name}</span><span class="pr-cstep">${iconbtn("minus", "Fewer", `data-act="pr-cstep" data-k="${k}" data-d="-1" ${c[k] ? "" : "disabled"}`)}
       <span class="field wide"><input type="number" min="0" step="1" inputmode="numeric" value="${c[k]}" data-pr-custom="${k}" aria-label="${name} ${unit}"></span>${iconbtn("plus", "More", `data-act="pr-cstep" data-k="${k}" data-d="1"`)}</span><span class="dim">${unit}</span></div>`;
   const custom = PR.count === "custom" ? `<div class="pr-custom">${tabs([["marks", "By marks"], ["questions", "By questions"]], by, "pr-customby", "choice")}
-      ${courseTypes().map(([k, name]) => field(k, name)).join("")}
+      ${courseSections().map(([k, name]) => field(k, calcCourse() ? `Paper ${k === "calc" ? 2 : 1} (${name.toLowerCase()})` : name)).join("")}
       ${by === "marks" && full.length ? `<button class="chip" data-act="pr-fullexam" aria-pressed="${full.every(([k]) => c[k] === exam[k].marks)}">A full exam: ${full.map(([k]) => exam[k].marks).join(" + ")}${full.length > 1 ? "" : " marks"}</button>` : ""}</div>` : "";
   return `<section class="panel pr-how"><div class="panel-head"><h2 class="panel-title">How</h2></div><div class="panel-body">
       ${modeHtml()}
@@ -265,7 +268,7 @@ function renderOne(main) {
       <div id="pr-progress">${progressHtml()}</div>
       ${last ? btn("Finish", "check", { kind: "primary", attrs: 'data-act="pr-end"' }) : `<button class="btn primary" data-act="pr-go" data-i="${R.i + 1}" title="Next question (→)"><span class="lbl">Next</span>${icon("right")}</button>`}</div>
     <div class="pr-one${schemeShown() ? " wide" : ""}">
-      <section class="panel pr-spanel"><div class="panel-head"><h2 class="panel-title">${esc(longLabel(e))}</h2><span class="dim">${plural(itemMarks(it), "mark")}</span></div>
+      <section class="panel pr-spanel"><div class="panel-head"><h2 class="panel-title">${esc(longLabel(e))}</h2><span class="dim">${plural(itemMarks(it), "mark")}${calcNote(e)}</span></div>
         <div class="pr-scroll"><div class="desk pr-desk" data-draw="q" data-i="${R.i}"></div><p class="pr-qs">${esc(QS_WORDS)}</p></div></section>
       <div class="pr-answer" id="pr-answer">${answerHtml()}</div>
     </div></div>`;
@@ -338,20 +341,29 @@ function setPartMark(i, part, v) {
 }
 
 // ---------- as a paper ----------
-function renderPaper(main) {                               // one long page, Section 1 then 2; the clock in the corner
-  const R = PR.run, mcq = R.items.filter(it => C.byId[it.id].type === "mcq");
+// A paper's sections in the exam's order, each {k, title, items: [[item, its place in the set]]}: Section 1 (multiple
+// choice) and Section 2, or Mathematics' Paper 1 (non-calculator) and Paper 2 (calculator)
+function runSections() {
+  const R = PR.run, keys = courseSections().map(([k]) => k), out = keys.map(k => ({ k, items: [] }));
+  R.items.forEach((it, i) => out[Math.max(0, keys.indexOf(sectionOf(C.byId[it.id])))].items.push([it, i]));
+  const own = out.filter(g => g.items.length);
+  return own.map(g => ({ ...g, title: calcCourse() ? `Paper ${keys.indexOf(g.k) + 1} · ${SECTION_NAMES[g.k].toLowerCase()}`
+    : g.k === "mcq" ? "Section 1" : own.length > 1 ? "Section 2" : "" }));
+}
+function renderPaper(main) {                               // one long page, a section after another; the clock in the corner
+  const R = PR.run;
   const qHtml = (it, k) => {
     const e = C.byId[it.id];
     return `<article class="pr-pq" id="pq-${k}"><div class="pr-qhead"><b>Question ${k + 1}</b><span class="dim">${esc(shortLabel(e))} · ${plural(itemMarks(it), "mark")}</span></div>
       <div class="pr-pq-body"><div class="desk pr-desk" data-draw="q" data-i="${k}"></div>${e.type === "mcq" ? `<div class="pr-mc" id="pr-mc-${k}">${mcPickHtml(k)}</div>` : ""}</div></article>`;
   };
-  const sec = (title, list, from) => list.length ? `<h2 class="pr-section">${title} <span class="dim">${plural(list.reduce((s, it) => s + itemMarks(it), 0), "mark")}</span></h2>${list.map((it, j) => qHtml(it, from + j)).join("")}` : "";
+  const sec = g => `<h2 class="pr-section">${g.title ? `${g.title}${g.k === "mcq" ? " · multiple choice" : ""}` : "Questions"} <span class="dim">${plural(g.items.reduce((s, [it]) => s + itemMarks(it), 0), "mark")}</span></h2>${g.items.map(([it, k]) => qHtml(it, k)).join("")}`;
   main.innerHTML = `${pagehead(R.name === "Your set" ? "Practice paper" : esc(R.name), `As a paper · ${plural(R.items.length, "question")} · ${plural(runMarks(), "mark")}${R.limit ? ` · ${minutes(R.limit)}` : ""}`,
       btn("Share", "share", { kind: "ghost", attrs: 'data-act="pr-share"' }))}
     <div class="pr-runbar">${sheetBtns()}<span class="grow"></span>
       ${btn("Finish and mark", "check", { kind: "primary", attrs: 'data-act="pr-finish"' })}</div>
     ${R.limit ? `<div class="pr-timer" id="pr-timer" role="timer" aria-live="off">${timerHtml()}</div>` : ""}
-    <div class="pr-paper">${sec("Section 1 · multiple choice", mcq, 0)}${sec(mcq.length ? "Section 2" : "Questions", R.items.slice(mcq.length), mcq.length)}
+    <div class="pr-paper">${runSections().map(sec).join("")}
       <div class="pr-paperend">${btn("Finish and mark", "check", { kind: "primary", attrs: 'data-act="pr-finish"' })}</div></div>`;
   drawDesks(main);
   if (R.limit) prTick = setInterval(tick, 1000);
@@ -364,19 +376,19 @@ function mcPickHtml(k) {                                   // a multiple-choice 
 
 // ---------- marking a paper: the marking instructions as the papers set them out ----------
 function renderMarking(main) {
-  const R = PR.run, numbered = R.items.map((it, k) => [it, k]), mcq = numbered.filter(([it]) => C.byId[it.id].type === "mcq"), written = numbered.filter(([it]) => C.byId[it.id].type === "written");
+  const R = PR.run, groups = runSections();
   const qbtn = (k, part, text) => `<button class="btn sm ghost pr-qbtn" data-act="pr-showq" data-i="${k}" data-part="${part}" title="Show the question${part === "q" ? "" : ` (${text})`}">${icon("eye")}<span class="lbl">${text}</span></button>`;
-  const mcRows = mcq.map(([it, k]) => `<tr id="mi-${k}" class="pr-mi-mc"><td class="pr-mi-c">${k + 1}</td><td class="pr-mi-c">${esc(C.byId[it.id].answer)}</td><td class="pr-mi-c">1</td>
+  const mcRows = list => list.map(([it, k]) => `<tr id="mi-${k}" class="pr-mi-mc"><td class="pr-mi-c">${k + 1}</td><td class="pr-mi-c">${esc(C.byId[it.id].answer)}</td><td class="pr-mi-c">1</td>
       <td class="pr-mi-side" id="pr-row-${k}">${markedState(it)}</td><td class="pr-mi-side">${qbtn(k, "q", "Question")}</td></tr>`).join("");
-  const section1 = mcq.length ? `<h2 class="pr-section">Section 1</h2>
-      <table class="pr-mi-table"><thead><tr><th>Question</th><th>Answer</th><th>Max<br>mark</th><th class="pr-mi-side"><span class="sr">Your mark</span></th><th class="pr-mi-side"></th></tr></thead><tbody>${mcRows}</tbody></table>` : "";
-  const section2 = written.length ? `<h2 class="pr-section">${mcq.length ? "Section 2" : "Marking instructions"}</h2>${written.map(([it, k]) =>
+  const mcTable = g => `<h2 class="pr-section">${g.title}</h2>
+      <table class="pr-mi-table"><thead><tr><th>Question</th><th>Answer</th><th>Max<br>mark</th><th class="pr-mi-side"><span class="sr">Your mark</span></th><th class="pr-mi-side"></th></tr></thead><tbody>${mcRows(g.items)}</tbody></table>`;
+  const schemes = g => `<h2 class="pr-section">${g.title || "Marking instructions"}</h2>${g.items.map(([it, k]) =>
     `<section class="pr-mi-q" id="mi-${k}"><div class="pr-mi-row"><div class="desk pr-desk pr-msdesk" data-draw="ms" data-i="${k}"></div>
         <div class="pr-gutter" style="--n:${Math.max(...markParts(it).map(p => p.marks)) + 1}">${markParts(it).map(p => `<div class="pr-gitem" data-part="${p.label}">${numsHtml(k, p.label, p.marks)}${qbtn(k, p.label, p.label === "q" ? "Question" : label(p.label))}</div>`).join("")}</div></div>
-      <div class="pr-mark pr-total" id="pr-total-${k}">${totalHtml(k)}</div></section>`).join("")}` : "";
+      <div class="pr-mark pr-total" id="pr-total-${k}">${totalHtml(k)}</div></section>`).join("")}`;
   main.innerHTML = `${pagehead("Marking", `${esc(R.name)} · ${plural(R.items.length, "question")} · ${plural(runMarks(), "mark")}${R.used ? ` · done in ${minutes(R.used)}` : ""}`)}
     <div class="pr-runbar">${leftHtml()}<span class="grow"></span>${btn("See the results", "right", { kind: "primary", attrs: 'data-go="practice" data-arg="results"' })}</div>
-    <div class="pr-marking">${markNavHtml()}<div class="pr-mi">${section1}${section2}</div></div>`;
+    <div class="pr-marking">${markNavHtml()}<div class="pr-mi">${groups.map(g => g.k === "mcq" ? mcTable(g) : schemes(g)).join("")}</div></div>`;
   drawDesks(main);
   spy();
 }
@@ -384,13 +396,11 @@ function renderMarking(main) {
 // none; dashed when some parts have no mark), a click to go to it; the question being marked lit, the rail scrolling
 // to keep it in view
 function markNavHtml() {
-  const R = PR.run, mcq = R.items.filter(it => C.byId[it.id].type === "mcq").length;
   const item = (it, k) => {
     const m = markState(it), name = `Question ${k + 1}: ${PR_STEP[m.s]}${m.partial ? ", some parts not marked" : ""}`;
     return `<button class="pr-navitem" data-act="pr-jump" data-i="${k}" data-s="${m.s}" data-partial="${m.partial}" aria-label="${name}" title="${name}">${k + 1}</button>`;
   };
-  const group = (from, to) => from < to ? `<div class="pr-navgroup">${R.items.slice(from, to).map((it, j) => item(it, from + j)).join("")}</div>` : "";
-  return `<nav class="pr-mnav" id="pr-mnav" aria-label="Questions">${group(0, mcq)}${group(mcq, R.items.length)}</nav>`;
+  return `<nav class="pr-mnav" id="pr-mnav" aria-label="Questions">${runSections().map(g => `<div class="pr-navgroup">${g.items.map(([it, k]) => item(it, k)).join("")}</div>`).join("")}</nav>`;
 }
 function updateNav() {
   PR.run.items.forEach((it, k) => {
@@ -555,10 +565,10 @@ document.addEventListener("click", ev => {
   if (state.page !== "practice") return;
   switch (d.act) {
     case "pr-count": PR.count = d.v; return redraw();
-    case "pr-fullexam": PR.custom.marks = { mcq: C.profile.exam.mcq?.marks ?? 0, written: C.profile.exam.written?.marks ?? 0 }; return redraw();
+    case "pr-fullexam": for (const [k] of courseSections()) PR.custom.marks[k] = C.profile.exam[k]?.marks ?? 0; return redraw();
     case "pr-customby": PR.customBy = d.v; return redraw();
-    case "pr-cstep": {                                     // (written marks go in fives)
-      const c = PR.custom[PR.customBy], step = PR.customBy === "marks" && d.k === "written" ? 5 : 1;
+    case "pr-cstep": {                                     // (a written section's marks go in fives)
+      const c = PR.custom[PR.customBy], step = PR.customBy === "marks" && d.k !== "mcq" ? 5 : 1;
       c[d.k] = Math.max(0, c[d.k] + +d.d * step);
       return redraw();
     }

@@ -18,7 +18,7 @@ function editQuestion(id) {                                  // (the same questi
   go("edit", id);
 }
 function edNewQuestion() {
-  if (!courseTypes().some(([t]) => t === "mcq")) return edStartNew("written");   // (a course without multiple choice)
+  if (!courseSections().some(([t]) => t === "mcq")) return edStartNew("written");   // (a course without multiple choice)
   const keys = optionKeys(), n = ["", "one", "two", "three", "four", "five", "six"][keys.length] || keys.length;
   dialog("A new question", `<p>Which kind? A multiple-choice question starts with ${n} options, ${keys[0]} to ${keys.at(-1)}; a written one with a part, (a), and its marking. It is in My questions at once.</p>`,
     [["Cancel", "", null], ["Written", "", () => edStartNew("written")], ["Multiple choice", "primary", () => edStartNew("mcq")]]);

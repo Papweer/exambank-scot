@@ -53,7 +53,8 @@ const cvFieldChanged = key => CV.widths[key] != null || (!!CV_FIELDS[key] && CV.
 const cvFields = () => cvFieldOrder().filter(cvFieldOn).map(cvFieldOf);
 const cvPartOrder = book => CV.partOrder[book] || bdFormat().cover[book].map(p => p[0]);
 const cvOn = (book, part) => !CV.off[`${book}|${part}`];
-const cvDef = key => [...bdFormat().two, ...bdFormat().one].find(d => d.key === key);
+const cvDef = key => [...bdRecipes(), ...bdFormat().two, ...bdFormat().one, ...(bdFormat().answerBooks ? [...bdFormat().answerBooks.two, ...bdFormat().answerBooks.one] : [])]
+  .find(d => d.key === key);                               // (the booklet in view first: BASE's two and one share "answers")
 const cvOwnText = part => part.startsWith("text-");
 function cvPartLabel(book, part) {                         // (a format's part by its name, a function of the course for some; a custom one by its words)
   const named = bdFormat().cover[book].find(p => p[0] === part)?.[1], text = CV.texts[part]?.trim().replace(/\s+/g, " ");
@@ -61,7 +62,7 @@ function cvPartLabel(book, part) {                         // (a format's part b
   return text ? `“${text.slice(0, 40)}${text.length > 40 ? "…" : ""}”` : "Custom text";
 }
 const CV_PH = { title: "The paper's title", mast: "Beside the level, e.g. Prelim examination", date: "Date", time: "Time", name: "The booklet's name" };
-const cvTabName = id => id === "fields" ? "Details" : id === "questions" ? "Question paper" : bdTwo() ? "Answer booklet" : "Cover";
+const cvTabName = id => id === "fields" ? "Details" : cvDef(id)?.tab || "Cover";
 
 // ---------- a cover, as it prints ----------
 // A detail's box starts at its width and grows with the others in its line to fill it, in proportion to their widths;
@@ -74,15 +75,16 @@ function cvField({ key, label, kind, n, w }, edit) {
   return `<div class="cv-fld" style="flex: ${w} 0 ${w}px"${drag}>${x}<span class="cv-flabel">${esc(label)}</span><i class="cv-box"></i></div>`;
 }
 function cvFacts() {                                      // (what a cover's words are made from: the paper's marks, its pages, its layout)
-  const L = BD.L, { mcq, written } = paperItems(), where = bdWhere(BD.pagesNow || []), sheets = C.sheets.filter(s => sheetOn(s.id));
+  const L = BD.L, { groups, mcq, written } = paperItems(), where = bdWhere(BD.pagesNow || []), sheets = C.sheets.filter(s => sheetOn(s.id));
   return { mcq: mcq.length, written: bdMarksOf(written), two: bdTwo(), space: L.space, extra: L.extra, grid: L.space && mcq.length ? where.grid : "", how: where.how,
+           marks: Object.fromEntries(groups.map(g => [g.k, g.k === "mcq" ? g.ids.length : bdMarksOf(g.ids)])),   // (each section's)
            sheets: of => sheets.length ? `Reference may be made to ${sheets.map(s => `the ${s.title.toLowerCase()} on ${where.sheets[s.id]}`).join(" and to ")}${of ? ` ${of}` : ""}.` : "" };
 }
 const cvMade = (book, part, c = cvFacts()) => bdFormat().cover[book].find(p => p[0] === part)?.[2]?.(c) || "";    // (a paragraph's words as the format makes them)
 const cvWords = (book, part, c) => CV.edits[`${book}|${part}`] ?? cvMade(book, part, c);                          // (as printed: changed, or as made)
 function cvCover(pg, edit = false) {
   const book = pg.cover, F = bdFormat(), def = cvDef(book), c = cvFacts();
-  const auto = { time: `Time allowed — ${bdDuration(bdTime())}` };   // (printed while no time is given)
+  const auto = { time: `Time allowed — ${bdDuration(bdTime(def.of))}` };   // (printed while no time is given; a paper's own)
   const w = (k, multi = false) => { const v = k === "name" ? CV.names[book] ?? def.name : k === "title" ? BD.title : CV.words[k];
     return `<span class="cv-w${multi ? " cv-multi" : ""}" data-cv="${k}" data-ph="${esc(auto[k] || CV_PH[k])}"${edit ? ` contenteditable="plaintext-only" spellcheck="true"` : ""}>${esc(v || (edit ? "" : auto[k] || ""))}</span>`; };
   const drag = part => edit ? ` data-drag="${part}"` : "";
@@ -150,7 +152,7 @@ function cvRefresh(keep) {                                 // (the covers drawn 
 }
 
 // ---------- the cover editor: both covers, and the list of what is on them in tabs ----------
-const cvBooks = () => (bdTwo() ? bdFormat().two : bdFormat().one).map(d => d.key);
+const cvBooks = () => bdRecipes().map(d => d.key);         // (the covers of the booklets in view: the papers, or their answer booklets)
 const cvEditLink = () => BD.L.cover && paperItems().all.length ? `<button class="bd-link cv-editlink" data-act="cv-open" title="Edit the covers">Edit</button>` : "";
 const cvCheck = (act, v, on, l) => `<label class="check"><input type="checkbox" data-act="${act}" data-v="${esc(v)}" ${on ? "checked" : ""}><span class="box">${icon("check")}</span><span class="check-label">${l}</span></label>`;
 function cvSections() {                                    // (the list's tabs: the details, then each cover's paragraphs)
@@ -158,11 +160,11 @@ function cvSections() {                                    // (the list's tabs: 
   const row = (key, ed, inner, extra = "", cls = "") => `<div class="cv-row${cls}${CV.editing === ed ? " cv-editing" : ""}" data-drag="${esc(key)}"><span class="cv-grip" title="Drag to move it">${icon("grip")}</span>${inner}${
     iconbtn("edit", "Change its words", `data-act="cv-edit" data-v="${esc(ed)}" aria-pressed="${CV.editing === ed}"`, "cv-ed")}${extra}${CV.editing === ed ? cvEditor(ed) : ""}</div>`;
   const add = (act, v, l) => `<button class="bd-link" data-act="${act}"${v ? ` data-v="${v}"` : ""}>${icon("plus")}${l}</button>`;
-  if (books.includes("answers")) out.push({ id: "fields", title: "Details to fill in", short: cvTabName("fields"), add: CV.adding ? "" : add("cv-newfield", "", "Custom"),
+  if (books.some(b => cvDef(b).answers)) out.push({ id: "fields", title: "Details to fill in", short: cvTabName("fields"), add: CV.adding ? "" : add("cv-newfield", "", "Custom"),
     html: `<div data-zone="fields">${cvFieldOrder().map(k => row(k, `fields:${k}`, cvCheck("cv-field", k, cvFieldOn(k), esc(cvFieldOf(k).label)),
       CV_FIELDS[k] ? "" : iconbtn("trash", "Delete this field", `data-act="cv-delfield" data-v="${esc(k)}"`, "cv-del"))).join("")}</div>
       ${CV.adding ? `<label class="field cv-newf"><input data-cvnew placeholder="Its name, then Enter" aria-label="The new field's name"></label>` : ""}` });
-  for (const b of books) out.push({ id: b, title: b === "questions" ? "The question paper's cover" : books.length > 1 ? "The answer booklet's cover" : "On the cover",
+  for (const b of books) out.push({ id: b, title: cvDef(b).title,
     short: cvTabName(b), add: add("cv-newtext", b, "Custom text"),
     html: `<div data-zone="parts:${b}">${cvPartOrder(b).map(p => p === "fields"   // (the boxes: no box to tick, they go with their last detail; its words open Details)
       ? row(p, `${b}:${p}`, `<span class="check cv-nocheck" data-act="cv-tab" data-v="fields" title="Their details are in the Details tab"><span class="box"></span><span class="check-label">${esc(cvPartLabel(b, p))}</span></span>`, "", " cv-tolink")
@@ -219,7 +221,7 @@ function cvDraw() {                                        // (the window's cove
   CV.tab = sec.id;
   side.innerHTML = `${official ? `<div class="cv-opts">${cvCheck("cv-part", `${official}|official`, cvOn(official, "official"), "FOR OFFICIAL USE and Mark boxes")}</div>` : ""}<div class="tabs full cv-tabs" role="tablist">${secs.map(s => `<button role="tab" aria-selected="${s === sec}" data-act="cv-tab" data-v="${s.id}">${s.short}</button>`).join("")}</div>
     <section class="cv-sec"><h3 class="fgroup-title cv-sechead">${sec.title}${sec.add}</h3>${sec.html}</section>`;
-  box.innerHTML = cvBooks().map(b => `<figure class="cv-fig" aria-label="${b === "questions" ? "The question paper" : bdTwo() ? "The question and answer booklet" : "The booklet"}">
+  box.innerHTML = cvBooks().map(b => `<figure class="cv-fig" aria-label="${esc(cvDef(b).title)}">
     <div class="bd-page cv-ppage${cvDef(b).answers ? " bd-ab" : ""}">${cvCover({ cover: b }, true)}${cvDef(b).answers ? `<i class="bd-crop tl"></i><i class="bd-crop tr"></i><i class="bd-crop bl"></i><i class="bd-crop br"></i>` : ""}</div></figure>`).join("");
   cvSize();
   cvFit();

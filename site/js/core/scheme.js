@@ -4,7 +4,10 @@
 // first row, a sub-part label on each of its rows with a sub-sub-part label under it ("(i)" over "(A)"). Each row's
 // body is drawn as printed, crossing its column rules where the paper does; the columns keep their printed widths
 // and order, under the modern titles (Expected response, Max mark, Additional guidance; an old scheme's question
-// total is not in the data). Labels, rules and the header are drawn here, never stored.
+// total is not in the data), or under the titles the scheme prints where the data gives them (a column's title:
+// Mathematics' "Generic scheme", "Illustrative scheme", "Max mark"); the rule between the question column and the
+// body runs where the paper draws it (lrules: a Mathematics scheme's notes cross it). Labels, rules and the header are
+// drawn here, never stored.
 //   renderScheme(q, opts) -> HTMLElement | null   (q: a question file; opts as renderPiece's, and for a built paper:
 //     num, the number on its first row (default the paper's own; "" for none); keep(key), the rows drawn (default
 //     all); labels, part label -> the label shown (parts relabelled); header, the grey header row (default true))
@@ -67,7 +70,7 @@ export function renderScheme(q, opts = {}) {
   };
   if (header) {
     title(0, x0, "Question");
-    cols.forEach((c, k) => title(xs[k], c.w, TITLES[c.role] ?? ""));
+    cols.forEach((c, k) => title(xs[k], c.w, c.title ? c.title.replace(/[&<>]/g, ch => `&#${ch.charCodeAt(0)};`) : TITLES[c.role] ?? ""));
   }
   const segs = header ? [[0, 0, width, 0], [0, HEADER_H, width, HEADER_H], ...xs.map(x => [x, 0, x, HEADER_H]), [0, 0, 0, HEADER_H]] : [[0, 0, width, 0]];
 
@@ -94,7 +97,12 @@ export function renderScheme(q, opts = {}) {
     }
     for (const [x, y0, y1] of row.body.rules)               // its column rules where the paper draws them (one
       segs.push([x0 + x, y + y0, x0 + x, y + (y1 >= row.body.h - 0.01 ? h : y1)]);   // reaching its body's
-    for (let k = 0; k <= 3; k++) segs.push([k * LABEL_W, y, k * LABEL_W, y + h]);    // bottom reaches the row's)
+    segs.push([0, y, 0, y + h]);                            // bottom reaches the row's)
+    for (const [y0, y1] of row.body.lrules || [[0, h]]) {   // (the question column's rules where the paper draws the
+      const end = y + (y1 >= row.body.h - 0.01 ? h : y1);  // body's left one: a note across the table stops them, the
+      for (let k = 1; k <= 3; k++) segs.push([k * LABEL_W, y + y0, k * LABEL_W, end]);   // row above it ruled off)
+      if (end < y + h) segs.push([0, end, x0, end]);
+    }
     segs.push([width, y, width, y + h]);
     y += h;
     segs.push([0, y, width, y]);

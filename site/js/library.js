@@ -13,7 +13,7 @@ const lbPapers = () => [...bdPaperList()].sort((a, b) => b.at - a.at);
 function lbFound() {                                       // your questions as the search and filters leave them
   const words = findWords(LB.q);
   return lbMine().filter(e => { const text = haystack(e);
-    return (!LB.unit || e.unit === LB.unit) && (!LB.type || e.type === LB.type) && words.every(w => text.includes(w)); });
+    return (!LB.unit || e.unit === LB.unit) && (!LB.type || sectionOf(e) === LB.type) && words.every(w => text.includes(w)); });
 }
 const lbSafari = () => /^((?!chrome|chromium|android|crios|fxios|edg).)*safari/i.test(navigator.userAgent);
 
@@ -42,7 +42,7 @@ function lbQuestion(e) {
 // ---------- finding your questions: a search box, the type as a switch, the units as chips ----------
 function lbFind() {
   return `<div class="lb-tools"><label class="field search lb-search">${icon("search")}<input type="search" id="lb-q" placeholder="Search your questions" aria-label="Search your questions" value="${esc(LB.q)}" autocomplete="off"></label>
-    ${courseTypes().length > 1 ? tabs([["", "All"], ...courseTypes()], LB.type, "lb-type", "choice") : ""}
+    ${courseSections().length > 1 ? tabs([["", "All"], ...courseSections()], LB.type, "lb-type", "choice") : ""}
     <div class="chips">${C.units.filter(u => !u.off).map(u => `<button class="chip lb-unit" data-act="lb-unit" data-v="${u.id}" data-unit="${u.id}" aria-pressed="${LB.unit === u.id}">${esc(u.short)}</button>`).join("")}</div></div>`;
 }
 // where yours are kept, with a backup (Safari clears a site's storage after 7 days without a visit)

@@ -24,7 +24,7 @@ text_overrides.json (converter/export.py). The fonts (site/fonts/sqa-font-*, its
 import os, re, shutil, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import pymupdf
-from common import COURSE, CONFIG, SITE_DIR, PAPERS_DIR, source_label, newest_paper, load_pdf, load_json, save_json
+from common import COURSE, CONFIG, COURSE_DIR, SITE_DIR, PAPERS_DIR, source_label, calculator, newest_paper, load_pdf, load_json, save_json
 import catalogue, taxonomy
 from converter import mathjax
 from converter.export import DEV_DIR
@@ -75,20 +75,40 @@ def plain(q):
     return re.sub(r"\s+", " ", " ".join(out)).strip()
 
 
-# The command words a part asks with (the SQA's in the sciences), those asking for the same thing as one (the site's
-# profile names them: site/js/profiles.js, `commands`). A task verb counts at a sentence's start or after a lead-in: a
-# clause ending in a comma ("Using the graph, determine"), "and" ("State … and explain"), "must" / "should" / "also"
-# ("You must justify"), "Use … to" ("Use the graph to calculate"), or a phrase with no comma ("Using your graph state",
-# "For this signal calculate:").
-COMMANDS = [("calculate", r"calculate|determine|estimate|find|establish|give (?:an )?estimate"),
-            ("state", r"state|name|identify|give(?! (?:an )?estimate)(?! (?:a |an |one |two )?(?:reasons?|explanations?)\b)"),
-            ("explain", r"explain|justify|give (?:a |an |one |two )?(?:reasons?|explanations?)"),
-            ("show", r"show(?:,? by calculation,?)? that|show by calculation|show (?:whether|the \w+ (?:on|of|in) )"),
-            ("describe", r"describe"), ("suggest", r"suggest|predict"),
-            ("draw", r"sketch|draw|redraw|plot|complete the (?:\w+ ){0,3}(?:diagram|sketch|graph|drawing)|add (?:a|another) line|mark on|label"),
-            ("compare", r"compare")]
+# The command words a part asks with, its subject family's (the SQA's in the sciences; mathematics' as the maintainer
+# approved them, 2026-10-19), those asking for the same thing as one (the site's profile names them: site/js/
+# profiles.js, `commands`). A task verb counts at a sentence's start or after a lead-in: a clause ending in a comma
+# ("Using the graph, determine"), "and" ("State … and explain"), "must" / "should" / "also" ("You must justify"),
+# "Use … to" ("Use the graph to calculate"), or a phrase with no comma ("Using your graph state", "For this signal
+# calculate:"); in mathematics after "to" and "hence" too ("Use the Euclidean algorithm to find", "Hence find"), a
+# method the question names being a command of its own.
+FAMILY_COMMANDS = {
+    "sciences": [
+        ("calculate", r"calculate|determine|estimate|find|establish|give (?:an )?estimate"),
+        ("state", r"state|name|identify|give(?! (?:an )?estimate)(?! (?:a |an |one |two )?(?:reasons?|explanations?)\b)"),
+        ("explain", r"explain|justify|give (?:a |an |one |two )?(?:reasons?|explanations?)"),
+        ("show", r"show(?:,? by calculation,?)? that|show by calculation|show (?:whether|the \w+ (?:on|of|in) )"),
+        ("describe", r"describe"), ("suggest", r"suggest|predict"),
+        ("draw", r"sketch|draw|redraw|plot|complete the (?:\w+ ){0,3}(?:diagram|sketch|graph|drawing)|add (?:a|another) line|mark on|label"),
+        ("compare", r"compare")],
+    "mathematics": [
+        ("find", r"find|calculate|determine|evaluate|obtain|work out|estimate"),
+        ("express", r"express|simplify|expand|factorise|factorize|rewrite|write (?!down)(?:\w+ ){0,5}in (?:the )?form"),
+        ("solve", r"solve"),
+        ("calculus", r"differentiate|integrate"),
+        ("show", r"show(?:,? by \w+,?)? that|verify"),
+        ("prove", r"prove|disprove|(?:give|find|provide) a counter-?example|decide whether"),
+        ("state", r"state|write down|give(?! (?:a |an |one )?reasons?)|identify|name"),
+        ("sketch", r"sketch|draw|plot|show (?:\w+ ){0,5}on (?:an? )?(?:argand )?diagram|illustrate|mark on"),
+        ("explain", r"explain|justify|give (?:a |an |one )?reasons?|comment|interpret|describe"),
+        ("use", r"(?:use|using) (?:the |a |an |your )?(?:\w+(?:-\w+)? ){0,4}(?:algorithm|theorem|rule|method|substitution|"
+                r"formula|integration|differentiation|elimination|expansion|series|induction)|by (?:\w+ ){0,2}"
+                r"(?:induction|contradiction|contrapositive|parts)")],
+}
+COMMANDS = FAMILY_COMMANDS[CONFIG.get("family", "sciences")]
 _VERB = "|".join(f"(?P<{c}>{w})" for c, w in COMMANDS)
-_AT = re.compile(r"(?:^|(?<=, )|(?<=\band )|(?<=\bmust )|(?<=\bshould )|(?<=\balso ))(?:" + _VERB + r")\b", re.I)
+_LEADS = r"|(?<=\bto )|(?<=\bhence )" if CONFIG.get("family") == "mathematics" else ""
+_AT = re.compile(r"(?:^|(?<=, )|(?<=\band )|(?<=\bmust )|(?<=\bshould )|(?<=\balso )" + _LEADS + r")(?:" + _VERB + r")\b", re.I)
 _USE = re.compile(r"^(?:use|using)\b[^.,]*?\bto (?:" + _VERB + r")\b", re.I)
 _LED = re.compile(r"^(?:using|by|on|for)\b[^,]*?\b(?:" + _VERB + r")\b", re.I)
 
@@ -116,11 +136,29 @@ def commands(piece):
     return [c for c, _ in COMMANDS if c in found]
 
 
+# A course answered in a separate answer booklet (course.json "answers": "booklet": AH Mathematics) has each marked
+# part's space in it: the SQA's booklet's where it is published, else its marks at the booklets' space a mark, never
+# more than a page's writing area (tools/answer_space.py)
+ANSWER_SPACE = load_json(os.path.join(COURSE_DIR, "answer_space.json"), None) if CONFIG.get("answers") == "booklet" else None
+PAGE_SPACE = 690.0
+
+
+def booklet_space(e, label, marks):
+    got = ANSWER_SPACE["spaces"].get(e["id"], {}).get(label)
+    if got is None and marks:
+        got = min(PAGE_SPACE, round(marks * ANSWER_SPACE["per_mark"], 1))
+    return got
+
+
 def question(e, dev):
     """the site's question: the converter's, with its source label, classification and parts' metadata (a marked
     part's command words its own, else its nearest ancestor's: the stem's last)"""
     q = public(dev)
     q["source"]["label"] = source_label(e["paper"], e["part"], e["q"])
+    if CONFIG.get("scheme_titles") != "printed":          # (the sciences' schemes show the modern titles: core/scheme.js)
+        for piece in q.get("ms", {}).values():
+            for c in (piece.get("row") or {}).get("cols", []):
+                c.pop("title", None)
     own = {key: commands(piece) for key, piece in q["pieces"].items()}
     parent = {p["label"]: p.get("parent") or "stem" for p in q.get("parts", [])}
 
@@ -132,7 +170,7 @@ def question(e, dev):
     marked, parts = {p["label"]: p for p in e["parts"]}, []
     for p in q.get("parts", []):
         m = marked.get(p["label"], {})
-        space = dev["pieces"].get(p["label"], {}).get("_space")
+        space = booklet_space(e, p["label"], m.get("marks")) if ANSWER_SPACE else dev["pieces"].get(p["label"], {}).get("_space")
         parts.append({**p, "marks": m.get("marks"), **({"space": space} if space is not None else {}),
                       "meta": {"topic": m.get("topic"), "skills": m.get("skills", []), "kind": m.get("kind"),
                                "formulas": m.get("relationships", []), "routine": m.get("routine"),
@@ -148,8 +186,16 @@ def question(e, dev):
     return q
 
 
+def section(e, q):
+    """the exam's section a question is from, the course.json "exam"'s key: a calculator paper's ("calc", "noncalc":
+    Mathematics' Paper 1 and Paper 2) or its type's (the sciences' "mcq", "written")"""
+    if "calc" in CONFIG.get("exam", {}):
+        return "calc" if calculator(e["paper"], e["part"]) else "noncalc"
+    return q["type"]
+
+
 def index_entry(e, q):
-    return {"id": e["id"], "source": q["source"], "also_in": e["also_in"], "type": q["type"], "marks": q["marks"],
+    return {"id": e["id"], "source": q["source"], "also_in": e["also_in"], "type": q["type"], "section": section(e, q), "marks": q["marks"],
             **q["meta"], "answer": q.get("answer"),
             "parts": [{"label": p["label"], "parent": p.get("parent"), "marks": p["marks"], "space": p.get("space"),
                        **p["meta"], "depends_on": p.get("depends_on", []), "given": p.get("given")} for p in q["parts"]]}
@@ -202,9 +248,10 @@ def resources():
 
 def profile(sheets):
     """what the site needs of the course beyond its questions (site/js/profiles.js puts it over its family's defaults):
-    its series, the share codes' order, the multiple-choice letters, its units' short names, the exam's sections
-    (marks, minutes), Section 1's sample question and its sheets in the order a paper prints them"""
-    return {**{k: CONFIG[k] for k in ("series", "share_codes", "options", "units_short", "exam", "sample") if k in CONFIG},
+    its subject family, its series, the share codes' order, the multiple-choice letters, its units' short names, the exam's sections
+    (marks, minutes), Section 1's sample question, where answers are written ("booklet": a separate answer booklet)
+    and its sheets in the order a paper prints them"""
+    return {**{k: CONFIG[k] for k in ("family", "series", "share_codes", "options", "units_short", "exam", "sample", "answers") if k in CONFIG},
             "sheets": sheets}
 
 

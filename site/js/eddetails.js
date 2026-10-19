@@ -183,7 +183,7 @@ function dtRelsTags(key) {
 }
 function dtRelsPop(key) {                                   // the course's relationships, by unit, those used ticked; a search over them
   const on = dtGet(ED.q, key, "formulas"), all = { ...(on.length ? { "Used here": on } : {}), ...Object.fromEntries(Object.entries(C.tax.formulas || {}).map(([u, rs]) => [u, rs.filter(r => !on.includes(r))])) };
-  return `<div class="dt-pop dt-relpop"><b class="ed-poph">Relationships used in ${esc(dtWhose(key))}</b>
+  return `<div class="dt-pop dt-relpop"><b class="ed-poph">${C.profile.rels.used} in ${esc(dtWhose(key))}</b>
     <label class="field search">${icon("search")}<input type="search" data-dt-find placeholder="Find one" aria-label="Find a relationship" autocomplete="off"></label>
     <div class="dt-rellist">${Object.entries(all).map(([u, rs]) => `<div class="dt-relgroup"><span class="dt-relunit">${esc(u)}</span>${rs.map(r =>
       `<label class="dt-rel" data-name="${esc(r.toLowerCase())}"><input type="checkbox" data-dt="rel" data-k="${key}" value="${esc(r)}" ${on.includes(r) ? "checked" : ""}><span class="mono">${esc(r)}</span></label>`).join("")}</div>`).join("")}</div>
@@ -209,7 +209,7 @@ function dtFieldsHtml(key) {                                // a marked part's f
     ${fld("Kind", dtSelect("kind", key, dtKindOpts(dtGet(q, key, "kind")), `Kind of ${dtWhose(key)}`))}
     ${fld("Demand", `<div class="tabs ed-seg dt-demand" role="radiogroup">${Object.entries(DEMAND_NAMES).map(([v, l]) => `<button role="radio" data-dt-act="demand" data-k="${key}" data-v="${v}" aria-checked="${dtDemand(q, key) === v}">${l}</button>`).join("")}</div>`)}
     ${dtChallengingHtml(key)}
-    ${fld("Relationships used", dtRelsTags(key))}
+    ${fld(C.profile.rels.used, dtRelsTags(key))}
     ${key === "q" ? "" : fld("Depends on", dtDepsHtml(key))}`;
 }
 
@@ -240,7 +240,7 @@ function edDetailsHtml() {
   }
   return `<div class="ed-details">
     <div class="ed-phead"><b>This question</b><span class="dim">${esc(edWhat())}</span></div>${warns}
-    <dl class="details"><div><dt>Type</dt><dd>${typeName(q)}</dd></div>
+    <dl class="details"><div><dt>${calcCourse() ? "Calculator" : "Type"}</dt><dd>${sectionName(C.byId[q.id] || q)}</dd></div>
       <div><dt>Marks</dt><dd>${plural(q.marks || 0, "mark")}</dd></div><div><dt>Unit</dt><dd>${esc(C.tax.units[m.unit] || "—")}</dd></div></dl>
     ${answer}${summary}${parts}
     ${ED.isNew ? "" : `<div class="ed-pacts">${btn("Show the original", "eye", { sm: true, attrs: 'data-ed="orig"' })}${edDirty() || ED.undo.length ? btn("Reset the whole question", "reset", { sm: true, attrs: 'data-ed="resetall"' }) : ""}</div>`}</div>`;

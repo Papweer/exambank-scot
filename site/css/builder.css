@@ -265,6 +265,18 @@ body.bd-resizing :is(.bd-hov, .bd-pick, .bd-qtools) { visibility: hidden; }     
 .bd-margin { position: absolute; left: 536px; top: 48.2px; width: 28.3px; height: 711.5px; border: 0 solid #000; border-width: 0 .5px; }
 .bd-margin b { position: absolute; right: calc(100% + 4px); top: -2px; font-size: 10px; line-height: 12px; }
 .bd-margin span { display: grid; place-items: center; height: 28.3px; border-bottom: .5px solid #000; font-size: 6px; line-height: 7px; text-align: center; }
+/* a separate answer booklet (Mathematics'): the QUESTION NUMBER column at the left, each part's space ruled off under
+   its number (but the first on a page), the margin at the right without MARKS; the marker's grid on its last page */
+.bd-abcol { position: absolute; left: 59.8px; top: 48.2px; width: 31.2px; height: 711.5px; border: 0 solid #000; border-width: 0 .5px; }
+.bd-abcol span, .bd-abmargin span { display: block; height: auto; margin-top: -1.5px; border: 0; font-size: 6px; line-height: 7.2px; text-align: center; }
+.bd-abspace.bd-abrule { border-top: .5px solid #000; }
+.bd-abnum { position: absolute; left: 3.3px; font-size: 11px; line-height: 13.6px; white-space: nowrap; }
+.bd-extra.bd-abextra { top: 54px; left: 0; width: 100%; }
+.bd-markshead { position: absolute; top: 30px; font-size: 10px; line-height: 12px; }
+.bd-marker { position: absolute; left: 163.2px; top: 168.6px; width: 268.9px; border-collapse: collapse; font-size: 10px; letter-spacing: .1em; }
+.bd-marker th, .bd-marker td { height: 22.2px; padding: 0; border: .5px solid #000; font-weight: normal; text-align: center; }
+.bd-marker tr:first-child th { height: 28.7px; }
+.bd-marker td:first-child, .bd-marker th:first-child:not([colspan]) { width: 109.1px; }
 /* Section 1's instructions, the answer grid and its bubbles */
 .bd-o { position: relative; display: inline-block; width: 9.1px; height: 9.1px; flex: none; border: .75px solid #000; border-radius: 50%; background: #fff; box-sizing: border-box; }
 .bd-o.on, .bd-o.x { background: #4d4d4f; }

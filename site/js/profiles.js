@@ -1,9 +1,10 @@
 // What the app knows of a course beyond its questions: its profile, the course's own facts (its data's profile.json,
 // from courses/<course>/course.json: its series, the share codes' order, its multiple-choice letters, its units' short
-// names, the exam's sections, Section 1's sample question, its sheets) over BASE, what every course of the SQA sciences
-// shares: the command words, the kinds' names and how the booklets print. BASE's booklets follow the SQA's 2025
-// National 5 booklets (the 2027 single sitting: a question paper, and a question and answer booklet holding the answer
-// grid and Section 2), measured from shared/booklet_reference/ (pt, on A4).
+// names, the exam's sections, Section 1's sample question, its sheets, where answers are written) over its subject
+// family's (FAMILIES: Mathematics) over BASE, what every course of the SQA sciences shares: the command words, the
+// kinds' names and how the booklets print. BASE's booklets follow the SQA's 2025 National 5 booklets (the 2027 single
+// sitting: a question paper, and a question and answer booklet holding the answer grid and Section 2), measured from
+// shared/booklet_reference/ (pt, on A4).
 
 // The details a candidate can be asked to fill in on a cover: a label and its box's width, or boxes for digits. Their
 // order is where one goes when it is added among a booklet's own: the school, the candidate's name, the class's, then
@@ -41,24 +42,27 @@ const BASE = {
   commands: [["calculate", "Calculate or determine"], ["state", "State, name or identify"], ["explain", "Explain or justify"],
              ["show", "Show that"], ["describe", "Describe"], ["suggest", "Suggest or predict"], ["draw", "Sketch or draw"],
              ["compare", "Compare"]],
+  rels: { group: "Relationships", used: "Relationships used" },   // what the formulas a part uses are called (its sheet's name)
   // the course's own (course.json): exam, a full exam's sections, {mcq, written: {marks, minutes}} (its pace); sample,
   // Section 1's sample question {q, options, answer, changed}, on which its instructions show how to answer, change and
   // change back an answer; sheets, its sheets' ids in the order a paper prints them
   booklet: {
     // a booklet's pages as a recipe of the builder's steps (booklet.js): cover, sheets, mcqHow (Section 1's
     // instructions), grid, gridBack (the grid's blank back), startEven (a "turn over" page so the next section starts on
-    // a left-hand page), section:mcq, section:written, end:<marker>, extra (additional space), pad (blank pages to a
-    // whole number of folded sheets)
+    // a left-hand page), section:<a section of the exam> (its questions: mcq, written), spaces:<section> (an answer
+    // booklet's: each part's space under its number), end:<marker>, extra (additional space), marker (the marker's
+    // grid), pad (blank pages to a whole number of folded sheets); tab and title, what the cover editor calls it
     two: [
-      { key: "questions", name: "Section 1 — Questions", answers: false,
+      { key: "questions", name: "Section 1 — Questions", answers: false, tab: "Question paper", title: "The question paper's cover",
         pages: ["cover", "sheets", "section:mcq", "end:questions", "pad"] },
-      { key: "answers", name: "Section 1 — Answer grid\nand Section 2", answers: true,
+      { key: "answers", name: "Section 1 — Answer grid\nand Section 2", answers: true, tab: "Answer booklet", title: "The answer booklet's cover",
         pages: ["cover", "mcqHow", "grid", "gridBack", "startEven", "section:written", "end:answers", "extra", "pad"] },
     ],
     one: [
-      { key: "answers", name: "Question and answer booklet", answers: true,
+      { key: "answers", name: "Question and answer booklet", answers: true, tab: "Cover", title: "On the cover",
         pages: ["cover", "sheets", "mcqHow", "grid", "gridBack", "section:mcq", "startEven", "section:written", "end:answers", "extra", "pad"] },
     ],
+    answerBooks: null,                                     // (a course answered in separate answer booklets: their recipes, as two and one)
     page: {                                                // (where text sits: a question's number at x; a page's text from top to bottom; [Turn over's right edge)
       questions: { x: 67, top: 54, bottom: 778, right: 538 },
       answers: { x: 67, top: 74, bottom: 758, right: 499 },
@@ -74,6 +78,7 @@ const BASE = {
       questions: "[END OF SECTION 1. NOW ATTEMPT THE QUESTIONS IN SECTION 2 OF YOUR QUESTION AND ANSWER BOOKLET]",
       answers: "[END OF QUESTION PAPER]",
     },
+    extra: "ADDITIONAL SPACE FOR ANSWERS AND ROUGH WORK",   // (an additional space page's heading)
     // A cover's paragraphs, each a part the cover editor can leave out or change: [key, what the editor calls it (or a
     // function of the course), its words given what the paper holds (c: mcq, written marks, two booklets or one, the
     // page a sheet or the grid is on; cover.js)]. The details' words go over their boxes.
@@ -99,8 +104,87 @@ const BASE = {
   },
 };
 
-// A course's profile: its own (its data's profile.json) over BASE, the booklet's parts merged one level down
-const profileOf = (own = {}) => ({ ...BASE, ...own, booklet: { ...BASE.booklet, ...own.booklet } });
+// Mathematics (AH Mathematics' papers from 2022): two papers, Paper 1 without a calculator and Paper 2 with one, each a
+// question paper (the questions with their marks, no space) whose answers go in an answer booklet of its own: the
+// question paper's number of each part in the QUESTION NUMBER margin where its space starts, then two pages of
+// additional space and the marker's grid (the builder shows them by a button of their own); the commands are its
+// family's (tools/export_site.py), the kinds' names shared/classification/kinds/mathematics.md's, the formulas the
+// formulae list's
+const MATHS_WRITE = c => c.space ? `Write your answers clearly in the spaces provided in the answer booklet. The size of the space provided for an answer is not an indication of how much to write. You do not need to use all the space.`
+                                 : "Write your answers clearly on separate paper, giving the question and part number beside each answer.";
+const MATHS_EXTRA = c => c.space && c.extra ? "Additional space for answers is provided at the end of the answer booklet. If you use this space you must clearly identify the question number you are attempting." : "";
+const MATHS_LEAVE = c => `Before leaving the examination room you must give your ${c.space ? "answer booklet" : "answers"} to the Invigilator; if you do not, you may lose all the marks for this paper.`;
+const MATHS_CALC = { noncalc: "You must NOT use a calculator.", calc: "You may use a calculator." };
+const mathsPaper = of => [                                 // (a question paper's cover: of, the sections it holds)
+  ["total", "Total marks", c => `<b>Total marks — ${of.reduce((s, k) => s + (c.marks[k] || 0), 0)}</b>`],
+  ["attempt", "Attempt all questions", () => "Attempt ALL questions."],
+  ["calc", "Calculator", c => of.length > 1 ? (c.marks.noncalc && c.marks.calc ? `Section 1: ${MATHS_CALC.noncalc.toLowerCase()} Section 2: ${MATHS_CALC.calc.toLowerCase()}` : MATHS_CALC[c.marks.noncalc ? "noncalc" : "calc"]) : MATHS_CALC[of[0]]],
+  ["working", "Show your working", () => "To earn full marks you must show your working in your answers."],
+  ["units", "Units", () => "State the units for your answer where appropriate."],
+  ["scale", "Scale drawings", () => "You will not earn marks for answers obtained by readings from scale drawings."],
+  ["write", "Where to write", MATHS_WRITE],
+  ["extra", "Additional space", MATHS_EXTRA],
+  ["ink", "Blue or black ink", () => "Use <b>blue</b> or <b>black</b> ink."],
+  ["leave", "Handing in", MATHS_LEAVE],
+];
+const mathsAnswers = of => [                               // (an answer booklet's cover)
+  ["fields", "The boxes to fill in", () => `<b>Fill in these boxes and read what is printed below.</b>`],
+  ["calc", "Calculator", () => of.includes("calc") ? "" : MATHS_CALC.noncalc],
+  ["write", "Where to write", MATHS_WRITE],
+  ["extra", "Additional space", MATHS_EXTRA],
+  ["ink", "Blue or black ink", () => "Use <b>blue</b> or <b>black</b> ink."],
+  ["leave", "Handing in", MATHS_LEAVE],
+];
+const FAMILIES = {
+  mathematics: {
+    commands: [["find", "Find, calculate or evaluate"], ["express", "Express, simplify or expand"], ["solve", "Solve"],
+               ["calculus", "Differentiate or integrate"], ["show", "Show that"], ["prove", "Prove or disprove"],
+               ["state", "State or write down"], ["sketch", "Sketch or plot"], ["explain", "Explain or justify"],
+               ["use", "Use a given method"]],
+    kinds: { recall: "Recall", technique: "Standard technique", problem: "Problem solving", context: "In context", proof: "Proof",
+             graph: "Graphs and diagrams", explanation: "Explanation" },
+    rels: { group: "Formulae list", used: "From the formulae list" },
+    booklet: {
+      two: [
+        { key: "paper1", of: ["noncalc"], name: "Paper 1 (Non-calculator)", answers: false, tab: "Paper 1", title: "Paper 1's cover",
+          pages: ["cover", "sheets", "section:noncalc", "end:paper", "pad"] },
+        { key: "paper2", of: ["calc"], name: "Paper 2", answers: false, tab: "Paper 2", title: "Paper 2's cover",
+          pages: ["cover", "sheets", "section:calc", "end:paper", "pad"] },
+      ],
+      one: [
+        { key: "paper", of: ["noncalc", "calc"], name: "Question paper", answers: false, tab: "Question paper", title: "The question paper's cover",
+          pages: ["cover", "sheets", "section:noncalc", "section:calc", "end:paper", "pad"] },
+      ],
+      answerBooks: {
+        two: [
+          { key: "answers1", of: ["noncalc"], name: "Paper 1 (Non-calculator)\nAnswer booklet", answers: true, tab: "Paper 1 answers", title: "Paper 1's answer booklet",
+            pages: ["cover", "spaces:noncalc", "extra", "marker", "pad"] },
+          { key: "answers2", of: ["calc"], name: "Paper 2\nAnswer booklet", answers: true, tab: "Paper 2 answers", title: "Paper 2's answer booklet",
+            pages: ["cover", "spaces:calc", "extra", "marker", "pad"] },
+        ],
+        one: [
+          { key: "answers", of: ["noncalc", "calc"], name: "Answer booklet", answers: true, tab: "Answer booklet", title: "The answer booklet's cover",
+            pages: ["cover", "spaces:noncalc", "spaces:calc", "extra", "marker", "pad"] },
+        ],
+      },
+      end: { paper: "[END OF QUESTION PAPER]" },
+      extra: "ADDITIONAL SPACE FOR ANSWERS",
+      page: {                                              // (an answer booklet's writing area: within its columns' rules)
+        questions: { x: 67, top: 54, bottom: 778, right: 538 },
+        answers: { x: 60, top: 48.2, bottom: 759.7, right: 536 },
+      },
+      cover: { paper1: mathsPaper(["noncalc"]), paper2: mathsPaper(["calc"]), paper: mathsPaper(["noncalc", "calc"]),
+               answers1: mathsAnswers(["noncalc"]), answers2: mathsAnswers(["calc"]), answers: mathsAnswers(["noncalc", "calc"]) },
+    },
+  },
+};
+
+// A course's profile: its own (its data's profile.json) over its family's over BASE, the booklet's parts merged one
+// level down
+const profileOf = (own = {}) => {
+  const fam = FAMILIES[own.family] || {};
+  return { ...BASE, ...fam, ...own, booklet: { ...BASE.booklet, ...fam.booklet, ...own.booklet } };
+};
 // A multiple-choice question's letters, as the course's papers print them: ["A", "B", "C", "D", "E"]
 const optionKeys = () => [...C.profile.options];
 // The cover's sheets paragraph named after the course's sheets ("Data & Relationships Sheets")

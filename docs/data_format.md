@@ -75,15 +75,19 @@ These were decided with the user and every part of the project keeps them.
   carries them only when it is one part). `in_spec`, `spec_notes` and `formulas` are the classification's
   `on_course`, `course_note` and `relationships`.
 - `parts`: labels as paths (`a`, `a.i`, `b.ii.A`) in printed order; `marks` null on a part that only groups others;
-  `space` the answer space the part had on its paper (pt); `depends_on` the earlier parts it uses and `given` what a
+  `space` the answer space the part had on its paper (pt; a course answered in a separate answer booklet, AH
+  Mathematics: the part's space in that booklet, the SQA's where published, else from its marks); `depends_on` the earlier parts it uses and `given` what a
   paper prints for them when they are left out (runs, so powers and maths show as printed).
 - `style`: the measured typography of the question's document (body size, leading `lf`: a line's pitch is `lf` × the
   largest size on it; paragraph spacing `ps`; scripts' size and offset); `ms_style` its scheme's. A copy keeps both,
   so it renders exactly as the bank's.
 - `pieces`: `stem` (the text before the first part, or the whole of a multiple-choice question) and one per part
   that prints text, in part order. `ms`: one marking row per marked part (`q` for a whole question), its columns'
-  roles `response`, `marks` and `guidance` (Expected response, Max mark, Additional guidance); multiple choice has
-  none, its `answer` is the scheme.
+  roles `response`, `marks` and `guidance` (Expected response, Max mark, Additional guidance), and a column's
+  `title` where the course shows its schemes' printed titles (course.json `scheme_titles`: AH Mathematics' "Generic
+  scheme", "Illustrative scheme", "Max mark"); a body's `lrules` ([y0, y1] each) are the stretches of the rule between
+  the question column and the body where the paper breaks it (a full-width note), drawn in full when absent; multiple
+  choice has none, its `answer` is the scheme.
 - `maths`: every formula typeset, keyed by size, its own settings and LaTeX (`<size>|<LaTeX>`, with what it has of
   its own between: `/<script share>`, `r<rel>`, `b<bin>`, `n<num>`, `a<arrow>`, each to two places:
   `12.04/0.61r0.09|…`), so the site draws them without MathJax.
@@ -156,10 +160,12 @@ the site draws what it predicted.
 
 ```
 site/data/courses.json               [{id, name, level, subject}]: every course exported
-site/data/<course>/index.json        one entry per question: what Browse, Practice and the builder filter by
+site/data/<course>/index.json        one entry per question: what Browse, Practice and the builder filter by (its
+                                     section of the exam, `section`: mcq or written; noncalc or calc in Mathematics)
 site/data/<course>/search.json       {id: its words} for free-text search
 site/data/<course>/taxonomy.json     units, topics, kinds, relationships (each typeset as its sheet prints it)
-site/data/<course>/profile.json      the course's facts the site shows (from course.json: docs/adding_a_course.md)
+site/data/<course>/profile.json      the course's facts the site shows (from course.json: docs/adding_a_course.md;
+                                     its family's, profiles.js FAMILIES, under them)
 site/data/<course>/q/<id>.json       the full question
 site/data/<course>/q/<id>/           its drawing files
 site/data/<course>/res/<id>.json     its sheets (data sheet, relationships sheet), a page image each

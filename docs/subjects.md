@@ -168,16 +168,20 @@ subject" name the needs by their words in italics.
   space it had in the exam, which is none where answers go in a separate answer booklet (most social subjects, Higher
   and AH Mathematics, Higher and AH Design and Manufacture, Health and Food Technology). Those answer booklets are
   mostly not published.
-- **To build**: the builder's answer booklet as a booklet of its own (lined pages, the question's number in the
-  margin) where the exam has one, and no answer space in the question paper then.
+- **Built for AH Mathematics** (2026-10-19): a course answered in a separate booklet (course.json `"answers":
+  "booklet"`) gets an answer booklet per paper behind the builder's Answer booklet button, as the SQA's (the QUESTION
+  NUMBER margin, each part's space ruled off under its number, additional space, the marker's grid), its question
+  papers printing no space; each part's space read from the SQA's published booklets (2021-26) or sized from its
+  marks (`tools/answer_space.py`).
+- **To build**: the same for the other courses answered in a booklet (lined pages where their booklets have lines).
 
 ### 5. Marking by criteria — *criteria*
 
 - **Who and how**:
   - Chemistry and Physics: open-ended questions marked as a whole, 3, 2, 1 or 0. Biology's extended responses: capped
     point lists.
-  - Mathematics: a mark per bullet, each with a generic scheme and an illustrative scheme (two columns the site's
-    fixed titles misname, `site/js/core/scheme.js`).
+  - Mathematics: a mark per bullet, each with a generic scheme and an illustrative scheme (AH Mathematics shows each
+    scheme's own column titles: course.json `scheme_titles`, `site/js/core/scheme.js`).
   - Accounting: a tick a line, generic marks for layout, follow-through. Economics: identify, explain and develop
     codes; a diagram's marks item by item.
   - The social subjects: capped point lists for each type of question (History's evaluating a source: 4 for where it
@@ -232,9 +236,10 @@ subject" name the needs by their words in italics.
   and curly-arrow mechanisms are drawings as printed, and candidates draw theirs on paper.
 - **Mathematics**: AH matrices, vectors, sigma, Argand diagrams. The converter's maths reader takes fractions, roots
   (drawn in strokes too), tall brackets, scripts, overlines and, since AH Physics, ∫ and ∑ with their limits stacked
-  (`tools/converter/maths.py`, `tex.py`), and struck-through working (`\cancel`); not matrices, column vectors, vector
-  arrows or piles of working inside one bracket (given by hand in AH Physics); the MathJax tuning was fitted on Higher Physics'
-  MathType (`tools/fit_mathjax.py`).
+  (`tools/converter/maths.py`, `tex.py`), and struck-through working (`\cancel`); since AH Mathematics, matrices and
+  column vectors, tall integrals in pieces, primes and exponent fractions, and formulas drawn as outlines found and
+  sent to the model; not piles of working inside one bracket (by hand); the MathJax tuning was fitted on Higher
+  Physics' MathType (`tools/fit_mathjax.py`).
 - **Computing Science**: code in Courier New with "Line n" labels and tab indents; SQL, HTML, CSS, JavaScript, PHP
   (AH); SQA's reference language. sqa-font has no monospace face, and text in another font is drawn in sqa-font but
   measured by its printed advances (`tools/converter/layout.py`).
@@ -251,8 +256,8 @@ subject" name the needs by their words in italics.
 - **To build**:
   - Chemistry: mhchem loaded and tuned, the maths model reading ⇌, state symbols and charges, chemistry keys in the
     formula editor; structures kept as drawings (Decided, 5).
-  - Mathematics: the maths model reading matrices, vectors and stacked limits; the MathJax tuning checked on the
-    course's own formulas.
+  - Mathematics: the MathJax tuning checked on the course's own formulas (MathType's padding before each inline
+    formula, about 2 pt, is not re-set: AH Mathematics' layout check).
   - Code: a monospace face beside sqa-font, with its metrics in the layout model, and code kept with its indents and
     line labels.
   - Tables: cell alignment, shading and double rules (Accounting).
