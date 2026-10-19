@@ -12,19 +12,13 @@ const PRINT = 4 / 3;                                       // CSS px per pt: a q
 // Qualifications Scotland's wording, carried wherever its questions are reproduced (docs/subjects.md, "Permission"):
 // the foot of every page, the printed papers' covers and ends, the marking instructions
 const QS_WORDS = "This content is an original creation of Qualifications Scotland. Qualifications Scotland does not promote or endorse the use of any content associated with its reproduction. Copyright © Qualifications Scotland.";
-// A question of yours copied from the bank's (or from someone's bank file) is no longer the original: a faint line
-// under it and under its scheme says so; a paper built lists such questions at its end instead (booklet.js)
+// A question of yours copied from the bank's (or from someone's bank file) is no longer the original: a faint line in
+// the corner of its sheet, and of its scheme's, says so (drawQuestion and drawScheme give it, sheet places it); a
+// paper built lists such questions at its end instead (booklet.js)
 const isAdapted = q => !!(q?.derived_from || C.byId[q?.id]?.from);
 const ADAPTED = { q: "Modified from an original question © Qualifications Scotland. This version is not the original.",
                   ms: "Modified from original marking instructions © Qualifications Scotland. This version is not the original." };
-const ADAPTED_H = 12;                                      // pt: the line's height under a question
-function adaptedNote(kind, w, ml = 0) {
-  const n = document.createElement("div");
-  n.className = "q-adapted";
-  n.textContent = ADAPTED[kind];
-  Object.assign(n.style, { width: `${Math.ceil(w)}px`, height: `${ADAPTED_H}px`, marginLeft: `${ml}px` });
-  return n;
-}
+const NOTE_ROOM = 20;                                      // pt: the sheet's margin under a question with the line in it
 const store = {                                            // the browser's storage (quiet where there is none)
   get(key, fallback = null) { try { const v = localStorage.getItem(`qb-${key}`); return v == null ? fallback : JSON.parse(v); } catch { return fallback; } },
   set(key, value) { try { localStorage.setItem(`qb-${key}`, JSON.stringify(value)); } catch {} },
@@ -237,9 +231,8 @@ function drawQuestion(q, { num = q.source?.q ?? 1, gap = 9, marks = true, answer
     h += Math.ceil(p.frameHeight) + gap;
   }
   cutLine();
-  if (isAdapted(q)) { el.appendChild(adaptedNote("q", colW, -left)); h += ADAPTED_H; }
   el.style.width = `${w}px`;
-  return { el, w, h, answered };
+  return { el, w, h, answered, note: isAdapted(q) ? "q" : null };
 }
 // parts shown anyway (a cut's Show), over what the filters keep: question id -> their labels, for this visit
 const revealed = new Map();
@@ -269,12 +262,7 @@ function withScheme(q) {
 function drawScheme(q, keep = null) {                       // (keep: the parts whose rows are drawn, as drawQuestion's)
   addMaths(q.maths);
   const el = renderScheme(withScheme(q), { fill: true, ...(keep ? { keep: k => k === "q" || keep.includes(k) } : {}) });
-  if (!el) return null;
-  const w = parseFloat(el.style.width);
-  if (!isAdapted(q)) return { el, w };
-  const box = document.createElement("div");                // (the scheme, the line under it)
-  box.append(el, adaptedNote("ms", w));
-  return { el: box, w };
+  return el ? { el, w: parseFloat(el.style.width), note: isAdapted(q) ? "ms" : null } : null;
 }
 // Drawn content (in pt, 1 px = 1 pt) shown at z px per pt: scaled by a transform, its margins giving it the scaled size
 // in the page (w, h: its size unscaled). Never CSS zoom: WebKit (Safari, and every browser on an iPad) draws no zoomed
@@ -283,16 +271,19 @@ function scaleBox(el, z, w = el.offsetWidth, h = el.offsetHeight) {
   Object.assign(el.style, { transformOrigin: "0 0", transform: `scale(${z})`, marginRight: `${w * (z - 1)}px`, marginBottom: `${h * (z - 1)}px` });
   el._z = z;
 }
-// a white sheet holding drawn content at a scale: `pref` px per pt, fitted down to its container's width (app.js's fit)
-function sheet({ el, w, h = null }, { pad = 22, pref = null, cls = "" } = {}) {
+// a white sheet holding drawn content at a scale: `pref` px per pt, fitted down to its container's width (app.js's fit);
+// note: a modified question's line (ADAPTED's kind), in the sheet's lower corner, the margin under the content enough for it
+function sheet({ el, w, h = null, note = null }, { pad = 22, pref = null, cls = "" } = {}) {
   const outer = document.createElement("div");
   outer.className = `sheet ${cls}`;
   const inner = document.createElement("div");
   inner.className = "sheet-inner";
-  Object.assign(inner.style, { padding: `${pad}px`, width: `${w + 2 * pad}px` });
+  const under = note ? Math.max(pad, NOTE_ROOM) : pad;
+  Object.assign(inner.style, { padding: `${pad}px ${pad}px ${under}px`, width: `${w + 2 * pad}px` });
   inner.appendChild(el);
+  if (note) inner.insertAdjacentHTML("beforeend", `<div class="q-adapted">${esc(ADAPTED[note])}</div>`);
   outer.appendChild(inner);
-  outer._fit = { w: w + 2 * pad, h: h == null ? null : h + 2 * pad, pref };   // (h: measured when first fitted if not known)
+  outer._fit = { w: w + 2 * pad, h: h == null ? null : h + pad + under, pref };   // (h: measured when first fitted if not known)
   return outer;
 }
 

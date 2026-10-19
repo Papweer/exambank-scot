@@ -20,9 +20,9 @@ or style concepts while structure was being judged; palette-only and "by the gui
   Scotland's wording ("This content is an original creation of Qualifications Scotland…", `docs/subjects.md`,
   "Permission"), small, faint and centred, and the contact address once there is one; Practice's one-screen page
   makes room for it. A question of yours copied from the bank's has a very small, faint line under it, and under its
-  scheme, wherever it is drawn, its baseline as far from the sheet's foot as its start from its side: "Modified from an
-  original question © Qualifications Scotland. This version is not the original." (a paper built lists such questions
-  at its end instead: below; "modified", not "changed": the user, 2026-10-19).
+  scheme, wherever it is drawn, in the sheet's lower corner, 9 pt from its side and its foot (the user, 2026-10-19:
+  smaller margins than the question's): "Modified from an original question © Qualifications Scotland. This version is
+  not the original." (a paper built lists such questions at its end instead: below; "modified", not "changed").
 - **The navigation bar** (`nav.js`, `nav.css`): the logo (to the start page), a line, the course as one menu, the page
   links in two groups (Browse, Practice | Paper builder with its count, My library, a plain link since 2026-10-18) as
   grey buttons with the current one solid, the theme menu and settings on the right; no search box (search is on
