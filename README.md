@@ -82,7 +82,8 @@ npm run test:editor                         # the whole question editor, a few m
 - `docs/converter.md`: the converter's stages, checks, comparison, review page, running and checking it; what is known
   about the PDFs.
 - `docs/classification.md`: the labels, their definitions, the model pass, its checks and review.
-- `docs/site.md`: the website: building, serving, addresses, how it is put together, hosting, what is not built yet.
+- `docs/site.md`: the website: building, serving, addresses, how it is put together, hosting, going live step by
+  step, what is not built yet.
 - `docs/website_design.md`: each page as its design rounds decided.
 - `docs/editor.md`: the question editor as built, and its design rounds' picks.
 - `docs/adding_a_course.md`: a new subject, step by step, and where its papers are.

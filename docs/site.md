@@ -112,12 +112,49 @@ and a build under way there left alone) and deploys it with Wrangler (`npm insta
 version takes over at once, never half uploaded. `--dry-run` builds and checks, uploading nothing. Once, before the
 first: `npx wrangler login` (or `CLOUDFLARE_API_TOKEN` in the environment). `npx wrangler rollback -c
 site/wrangler.jsonc` goes back a version; `npx wrangler dev -c site/wrangler.jsonc` serves site/build as Workers does,
-`_headers` and all. Before the site goes public
-(`docs/subjects.md`, "Permission"): the maintainer sends Qualifications Scotland's self-certification (a free licence
-while the revenue is under £1,000 a year); the site prints its wording in place of the notice ("This content is an
-original creation of Qualifications Scotland…") on every page showing questions, the printed papers' covers and last
-pages and the marking instructions; it gives a contact address and a quick way to hide a question's picture, or the
-question, if an owner asks.
+`_headers` and all. Going live, step by step: below.
+
+## Going live
+
+What is left to do by hand, in order. Nothing is deployed until step 2; nothing is public until step 7's are done.
+
+1. **Cloudflare and Wrangler.** A free Cloudflare account; then `npx wrangler login` once (it opens the browser), or
+   an API token from the dashboard (the "Edit Cloudflare Workers" template) as `CLOUDFLARE_API_TOKEN`.
+2. **The first deploy.** `.venv/bin/python site/publish.py` (`--dry-run` first to check): the site is then at
+   `question-bank.<account>.workers.dev` (Wrangler asks for the account's workers.dev subdomain the first time). Check
+   there: the start page, a reload on a page's address (`/higher-physics/practice`), a paper's questions, a formula
+   changed in the editor (MathJax).
+3. **The name.** `NAME` in `site/build.py` (the bar, the start page, the tab). The Worker's name in
+   `site/wrangler.jsonc` shows only in its workers.dev address; a new one deploys a new Worker (delete the old one in
+   the dashboard).
+4. **The domain.**
+   - A `.co.uk` or `.uk`: bought on Cloudflare (Domain Registration > Register), at cost; it is on Cloudflare's DNS
+     from the start. Auto-renew on.
+   - A `.scot`: Cloudflare does not sell it; Dynadot does, at one price every year (£22.96 in 2026-10). At
+     registration: the registry's statement of intended use ("an educational site of past exam questions for Scottish
+     N5, Higher and Advanced Higher students and teachers"); pay in pounds (the currency menu at the page's foot); no
+     extras. Then: confirm the contact email (ICANN rules suspend a domain not confirmed within about 15 days);
+     two-factor login, the Secret Key and the domain lock; WHOIS privacy (free); auto-renew on (an expired `.scot`
+     renews at the normal price for 30 days, can only be restored for £331.62 for 30 more, then is deleted). On
+     Cloudflare: add the domain (the free plan), then put the two nameservers it gives in place of Dynadot's, and wait
+     until Cloudflare says it is active. DNSSEC: on in Cloudflare, then its DS record pasted into Dynadot's DNSSEC
+     section (before ever moving nameservers again, the DS record comes off first, or the domain stops resolving). A
+     new domain cannot move to another registrar for 60 days.
+5. **The domain on the site.** In `site/wrangler.jsonc`, the `routes` line uncommented with the domain and
+   `workers_dev` false; publish again. Workers makes the domain's DNS record and certificate. `www.` to the domain: a
+   Redirect Rule from the dashboard's "Redirect from WWW to root" template (with the proxied `www` DNS record it asks
+   for). A second domain (a `.co.uk` beside a
+   `.scot`): in the same account, a Redirect Rule sending every address to the same path on the main one.
+6. **A contact address.** Cloudflare Email Routing on the domain: `contact@<domain>` forwarded to the maintainer's
+   own inbox (the inbox confirmed once).
+7. **Before going public** (`docs/subjects.md`, "Permission"). The maintainer sends Qualifications Scotland's
+   self-certification form to permissions@qualifications.gov.scot (a free licence while the revenue is under £1,000 a
+   year; the form names the editor's changed copies and the builder's rearranged papers). The site prints its wording
+   in place of the notice ("This content is an original creation of Qualifications Scotland…") on every page showing
+   questions, the printed papers' covers and last pages and the marking instructions; it gives the contact address
+   and a quick way to hide a question's picture, or the question, if an owner asks (none of the three built yet).
+8. **Publishing again.** `.venv/bin/python site/publish.py` after any change; `npx wrangler deployments list -c
+   site/wrangler.jsonc` lists the versions, `npx wrangler rollback -c site/wrangler.jsonc` goes back one.
 
 ## Not built yet
 
@@ -130,3 +167,5 @@ question, if an owner asks.
   own pages (covers, instructions, answer grid) from their recipes; the marking instructions as their pages.
 - Asking the browser to keep the site's storage (`navigator.storage.persist()`, planned for the first save).
 - Help pages, and drawing shapes in the editor.
+- What going public needs ("Going live", step 7): Qualifications Scotland's wording in place of the notice, the contact
+  address, and a quick way to hide a question's picture or the question.
