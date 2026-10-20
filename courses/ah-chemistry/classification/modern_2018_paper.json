@@ -7,9 +7,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 1
+    "marks": 1,
+    "topic": "INORG.spectra",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 1,
@@ -19,9 +29,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 1
+    "marks": 1,
+    "topic": "INORG.orbitals",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 1,
@@ -31,9 +51,22 @@
   "parts": [
    {
     "label": "q",
-    "marks": 1
+    "marks": 1,
+    "topic": "INORG.orbitals",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true,
+    "fixed": [
+     "challenging"
+    ]
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 1,
@@ -43,9 +76,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 1
+    "marks": 1,
+    "topic": "INORG.shapes",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 1,
@@ -55,9 +98,22 @@
   "parts": [
    {
     "label": "q",
-    "marks": 1
+    "marks": 1,
+    "topic": "INORG.colour",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true,
+    "fixed": [
+     "challenging"
+    ]
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 1,
@@ -67,9 +123,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 1
+    "marks": 1,
+    "topic": "INORG.transition_metals",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 1,
@@ -79,9 +145,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 1
+    "marks": 1,
+    "topic": "PHYS.equilibrium",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 1,
@@ -91,9 +167,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 1
+    "marks": 1,
+    "topic": "PHYS.acids_bases",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 1,
@@ -103,9 +189,22 @@
   "parts": [
    {
     "label": "q",
-    "marks": 1
+    "marks": 1,
+    "topic": "PHYS.acids_bases",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "pH+pOH=14",
+     "pOH=-log[OH-]"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 1,
@@ -115,9 +214,22 @@
   "parts": [
    {
     "label": "q",
-    "marks": 1
+    "marks": 1,
+    "topic": "PHYS.acids_bases",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false,
+    "fixed": [
+     "challenging"
+    ]
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 1,
@@ -127,9 +239,22 @@
   "parts": [
    {
     "label": "q",
-    "marks": 1
+    "marks": 1,
+    "topic": "PHYS.acids_bases",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true,
+    "fixed": [
+     "challenging"
+    ]
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 1,
@@ -139,9 +264,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 1
+    "marks": 1,
+    "topic": "PHYS.buffers_indicators",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 1,
@@ -151,9 +286,24 @@
   "parts": [
    {
     "label": "q",
-    "marks": 1
+    "marks": 1,
+    "topic": "PHYS.feasibility",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [
+     "ΔG°=ΔH°-TΔS°"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false,
+    "fixed": [
+     "challenging"
+    ]
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 1,
@@ -163,9 +313,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 1
+    "marks": 1,
+    "topic": "PHYS.kinetics",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 1,
@@ -175,9 +335,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 1
+    "marks": 1,
+    "topic": "ORG.molecular_orbitals",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 1,
@@ -187,9 +357,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 1
+    "marks": 1,
+    "topic": "ORG.formulae",
+    "skills": [
+     "SKILLS.stoichiometry"
+    ],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 1,
@@ -211,9 +393,22 @@
   "parts": [
    {
     "label": "q",
-    "marks": 1
+    "marks": 1,
+    "topic": "ORG.alcohols_ethers",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true,
+    "fixed": [
+     "challenging"
+    ]
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 1,
@@ -223,9 +418,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 1
+    "marks": 1,
+    "topic": "ORG.reactions",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 1,
@@ -235,9 +440,22 @@
   "parts": [
    {
     "label": "q",
-    "marks": 1
+    "marks": 1,
+    "topic": "SKILLS.stoichiometry",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "empirical-formula",
+     "n=m/GFM"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 1,
@@ -247,9 +465,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 1
+    "marks": 1,
+    "topic": "ORG.composition",
+    "skills": [],
+    "kind": "graph",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 1,
@@ -259,9 +487,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 1
+    "marks": 1,
+    "topic": "ORG.infrared",
+    "skills": [],
+    "kind": "graph",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 1,
@@ -271,9 +509,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 1
+    "marks": 1,
+    "topic": "ORG.pharmaceutical",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 1,
@@ -283,9 +531,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 1
+    "marks": 1,
+    "topic": "SKILLS.stoichiometry",
+    "skills": [],
+    "kind": "formula",
+    "relationships": [
+     "c1V1/n1=c2V2/n2"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 1,
@@ -295,9 +555,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 1
+    "marks": 1,
+    "topic": "ORG.alcohols_ethers",
+    "skills": [
+     "SKILLS.preparative"
+    ],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 1,
@@ -307,9 +579,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 1
+    "marks": 1,
+    "topic": "SKILLS.preparative",
+    "skills": [
+     "SKILLS.preparative"
+    ],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 1,
@@ -319,9 +603,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 1
+    "marks": 1,
+    "topic": "SKILLS.purity",
+    "skills": [
+     "SKILLS.purity"
+    ],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 1,
@@ -331,9 +627,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 1
+    "marks": 1,
+    "topic": "SKILLS.gravimetric",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 1,
@@ -343,9 +649,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 1
+    "marks": 1,
+    "topic": "SKILLS.purity",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 1,
@@ -355,9 +671,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 1
+    "marks": 1,
+    "topic": "SKILLS.preparative",
+    "skills": [
+     "SKILLS.apparatus"
+    ],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 2,
@@ -367,25 +695,71 @@
   "parts": [
    {
     "label": "a.i",
-    "marks": 1
+    "marks": 1,
+    "topic": "INORG.spectra",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "a.ii",
-    "marks": 2
+    "marks": 2,
+    "topic": "INORG.spectra",
+    "skills": [],
+    "kind": "formula",
+    "relationships": [
+     "E=Lhc/λ"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "a.iii",
-    "marks": 1
+    "marks": 1,
+    "topic": "INORG.spectra",
+    "skills": [
+     "SKILLS.numeracy"
+    ],
+    "kind": "formula",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b.i",
-    "marks": 1
+    "marks": 1,
+    "topic": "INORG.orbitals",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
    },
    {
     "label": "b.ii",
-    "marks": 1
+    "marks": 1,
+    "topic": "INORG.orbitals",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 2,
@@ -395,21 +769,58 @@
   "parts": [
    {
     "label": "a.i",
-    "marks": 1
+    "marks": 1,
+    "topic": "PHYS.acids_bases",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "a.ii",
-    "marks": 1
+    "marks": 1,
+    "topic": "PHYS.acids_bases",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b.i",
-    "marks": 3
+    "marks": 3,
+    "topic": "PHYS.acids_bases",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "pKa=-logKa",
+     "pH=½pKa-½logc"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b.ii",
-    "marks": 1
+    "marks": 1,
+    "topic": "ORG.alcohols_ethers",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 2,
@@ -419,21 +830,68 @@
   "parts": [
    {
     "label": "a",
-    "marks": 2
+    "marks": 2,
+    "topic": "SKILLS.volumetric",
+    "skills": [],
+    "kind": "experimental",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b.i",
-    "marks": 2
+    "marks": 2,
+    "topic": "SKILLS.volumetric",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "mean",
+     "n=cV",
+     "mole-ratio"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b.ii",
-    "marks": 2
+    "marks": 2,
+    "topic": "SKILLS.stoichiometry",
+    "skills": [
+     "SKILLS.volumetric"
+    ],
+    "kind": "calculation",
+    "relationships": [
+     "n=m/GFM",
+     "empirical-formula"
+    ],
+    "depends_on": [
+     "b.i"
+    ],
+    "given": "The 250 cm³ solution contains 0·0348 mol of sodium carbonate.",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "c",
-    "marks": 3
+    "marks": 3,
+    "topic": "SKILLS.volumetric",
+    "skills": [
+     "SKILLS.volumetric"
+    ],
+    "kind": "open",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": false,
+    "challenging": true
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 2,
@@ -443,29 +901,91 @@
   "parts": [
    {
     "label": "a",
-    "marks": 1
+    "marks": 1,
+    "topic": "INORG.catalysis",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b",
-    "marks": 1
+    "marks": 1,
+    "topic": "ORG.isomerism",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "c",
-    "marks": 1
+    "marks": 1,
+    "topic": "ORG.isomerism",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
    },
    {
     "label": "d.i.A",
-    "marks": 1
+    "marks": 1,
+    "topic": "PHYS.feasibility",
+    "skills": [],
+    "kind": "formula",
+    "relationships": [
+     "ΔH°=ΣΔHf°"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "d.i.B",
-    "marks": 3
+    "marks": 3,
+    "topic": "PHYS.feasibility",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "ΔG°=ΣΔGf°",
+     "ΔG°=ΔH°-TΔS°"
+    ],
+    "depends_on": [
+     "d.i.A"
+    ],
+    "given": "The standard enthalpy change, ΔH°, for the hydrogenation of but-2-yne is −126 kJ mol⁻¹.",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "d.ii",
-    "marks": 2
+    "marks": 2,
+    "topic": "PHYS.feasibility",
+    "skills": [],
+    "kind": "formula",
+    "relationships": [
+     "ΔG°=ΔH°-TΔS°"
+    ],
+    "depends_on": [
+     "d.i.A",
+     "d.i.B"
+    ],
+    "given": "For the hydrogenation of but-2-yne, ΔH° is −126 kJ mol⁻¹ and ΔS° is −0·0232 kJ K⁻¹ mol⁻¹.",
+    "routine": true,
+    "challenging": false
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 2,
@@ -475,17 +995,43 @@
   "parts": [
    {
     "label": "a",
-    "marks": 1
+    "marks": 1,
+    "topic": "ORG.colour",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b",
-    "marks": 2
+    "marks": 2,
+    "topic": "ORG.colour",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
    },
    {
     "label": "c",
-    "marks": 2
+    "marks": 2,
+    "topic": "ORG.colour",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 2,
@@ -495,29 +1041,88 @@
   "parts": [
    {
     "label": "a",
-    "marks": 1
+    "marks": 1,
+    "topic": "INORG.complexes",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b.i",
-    "marks": 1
+    "marks": 1,
+    "topic": "ORG.formulae",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b.ii.A",
-    "marks": 1
+    "marks": 1,
+    "topic": "INORG.complexes",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b.ii.B",
-    "marks": 1
+    "marks": 1,
+    "topic": "INORG.complexes",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "c.i",
-    "marks": 1
+    "marks": 1,
+    "topic": "SKILLS.gravimetric",
+    "skills": [
+     "SKILLS.gravimetric"
+    ],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "c.ii",
-    "marks": 2
+    "marks": 2,
+    "topic": "SKILLS.gravimetric",
+    "skills": [
+     "SKILLS.gravimetric",
+     "SKILLS.stoichiometry"
+    ],
+    "kind": "calculation",
+    "relationships": [
+     "n=m/GFM",
+     "mole-ratio",
+     "%by-mass"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 2,
@@ -527,29 +1132,86 @@
   "parts": [
    {
     "label": "a.i",
-    "marks": 1
+    "marks": 1,
+    "topic": "ORG.aromatics",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
    },
    {
     "label": "a.ii",
-    "marks": 1
+    "marks": 1,
+    "topic": "ORG.amines",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "a.iii",
-    "marks": 1
+    "marks": 1,
+    "topic": "ORG.carbonyls",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "a.iv",
-    "marks": 1
+    "marks": 1,
+    "topic": "ORG.isomerism",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b",
-    "marks": 1
+    "marks": 1,
+    "topic": "SKILLS.stoichiometry",
+    "skills": [
+     "SKILLS.stoichiometry"
+    ],
+    "kind": "formula",
+    "relationships": [
+     "ppm"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
    },
    {
     "label": "c",
-    "marks": 1
+    "marks": 1,
+    "topic": "SKILLS.purity",
+    "skills": [
+     "SKILLS.purity",
+     "SKILLS.apparatus"
+    ],
+    "kind": "experimental",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 2,
@@ -559,21 +1221,57 @@
   "parts": [
    {
     "label": "a",
-    "marks": 2
+    "marks": 2,
+    "topic": "SKILLS.numeracy",
+    "skills": [],
+    "kind": "formula",
+    "relationships": [
+     "given-relationship"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b",
-    "marks": 1
+    "marks": 1,
+    "topic": "SKILLS.preparative",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": false,
+    "challenging": true
    },
    {
     "label": "c",
-    "marks": 1
+    "marks": 1,
+    "topic": "SKILLS.data",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "d",
-    "marks": 3
+    "marks": 3,
+    "topic": "ORG.haloalkanes",
+    "skills": [],
+    "kind": "open",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": false,
+    "challenging": true
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 2,
@@ -583,25 +1281,71 @@
   "parts": [
    {
     "label": "a",
-    "marks": 1
+    "marks": 1,
+    "topic": "ORG.haloalkanes",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b",
-    "marks": 3
+    "marks": 3,
+    "topic": "ORG.alkenes",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
    },
    {
     "label": "c",
-    "marks": 1
+    "marks": 1,
+    "topic": "ORG.nmr",
+    "skills": [],
+    "kind": "graph",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
    },
    {
     "label": "d.i",
-    "marks": 1
+    "marks": 1,
+    "topic": "PHYS.kinetics",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "d.ii",
-    "marks": 2
+    "marks": 2,
+    "topic": "PHYS.kinetics",
+    "skills": [],
+    "kind": "formula",
+    "relationships": [
+     "rate-equation"
+    ],
+    "depends_on": [
+     "d.i"
+    ],
+    "given": "The rate equation for the reaction is rate = k[C₄H₉Br][OH⁻].",
+    "routine": true,
+    "challenging": false
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 2,
@@ -611,28 +1355,78 @@
   "parts": [
    {
     "label": "a",
-    "marks": 1
+    "marks": 1,
+    "topic": "ORG.aromatics",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b",
-    "marks": 1
+    "marks": 1,
+    "topic": "INORG.transition_metals",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "c.i.A",
-    "marks": 2
+    "marks": 2,
+    "topic": "SKILLS.colorimetry",
+    "skills": [],
+    "kind": "experimental",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
    },
    {
     "label": "c.i.B",
-    "marks": 1
+    "marks": 1,
+    "topic": "SKILLS.colorimetry",
+    "skills": [],
+    "kind": "experimental",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "c.ii",
-    "marks": 1
+    "marks": 1,
+    "topic": "ORG.carbonyls",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "d",
-    "marks": 1
+    "marks": 1,
+    "topic": "ORG.nmr",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  }
 ]

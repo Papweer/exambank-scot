@@ -2,9 +2,11 @@
 
 Past-paper questions from SQA exams, converted from the original PDFs into editable questions (text, maths and
 drawings placed as the paper prints them) with their marking schemes, classified, and served by a static website to
-browse, practise and build papers from. Five courses are in: Higher Physics (2007-2026: old, Revised, CfE and
+browse, practise and build papers from. Six courses are in: Higher Physics (2007-2026: old, Revised, CfE and
 current Higher), National 5 Physics (2014-2026), Advanced Higher Physics (2007-2026: old, Revised, CfE and current
-AH), Advanced Higher Mathematics (2007-2026) and Higher Chemistry (2007-2026: old, Revised, CfE and current Higher).
+AH), Advanced Higher Mathematics (2007-2026), Higher Chemistry (2007-2026: old, Revised, CfE and current Higher) and
+Advanced Higher Chemistry (2007-2026: old, Revised, CfE and current AH); National 5 Chemistry (2014-2026) is converted,
+its classification under way.
 More subjects come next (`docs/adding_a_course.md`, step by step with each step's checks and pitfalls; what each
 SQA subject needs of the site, and the order of work: `docs/subjects.md`).
 
@@ -54,6 +56,7 @@ COURSE=<course> before each (default higher-physics):
 .venv/bin/python tools/facts.py                           # each question's parts and marks (classification/)
 .venv/bin/python tools/convert.py --all --stage all       # 5 the converter, every question (a minute or two cached)
 .venv/bin/python tools/reports.py --show                  # the course reports read part by part
+.venv/bin/python tools/itemstats.py                       # the schemes' item statistics, part by part
 .venv/bin/python tools/export_site.py                     # the site's dataset (the classification reads it)
 .venv/bin/python tools/classify.py run --papers P         # the labels, by a model (paid: a batch), then merge
 .venv/bin/python tools/classify.py challenging            # the labels against what the reports say of each part

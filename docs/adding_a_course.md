@@ -16,8 +16,8 @@ its exam or less (`docs/subjects.md`, "What the site leaves out", with each subj
 
 Each step below ends with what to check before the next and the pitfalls earlier courses met (National 5 Physics and
 Advanced Higher Physics, 2026-10-18; Advanced Higher Mathematics, the first of another subject family,
-2026-10-19; Higher Chemistry, the first of another science, 2026-10-20). Every step's output is looked at by hand; the
-guide says where to look.
+2026-10-19; Higher Chemistry, the first of another science, 2026-10-20; N5 and AH Chemistry, the same day). Every
+step's output is looked at by hand; the guide says where to look.
 
 ## How the work goes
 
@@ -56,6 +56,13 @@ papers' two-column bands, landscape and turned schemes, labels to a fourth level
 checking them on the other four courses (three sweeps, one full run of every course, a cold-versus-cached difference
 traced in a clean worktree), half an hour on sqa-font's ⇌, and the waits on the batches. The first full run of a new
 course takes a few minutes cold; the sweep and every course's full run about fifteen.
+
+N5 and AH Chemistry together (2026-10-20, 34 papers, 1,315 questions) took about two hours of work beside the
+batches, then as long again on the known issues the maintainer asked to fix rather than list: the converter needed
+six rules and 47 glyph names, the index tools eight; the two vocabularies were drafted by two sub-agents in parallel
+while the indexes were done (about 25 minutes each). A course of a subject already in the bank is mostly indexes,
+glyph names and its report reader. Each full run of all seven courses takes about an hour: batch the rules that touch
+every course (a sliver rule, a spacing rule) into one.
 
 Rules that hold throughout:
 
@@ -123,6 +130,8 @@ Pitfalls:
 - A page turned for display (/Rotate: old Higher Chemistry's 2007-2010 schemes, portrait pages showing landscape
   tables) reads sideways to every tool: `words.py` refuses it and `tools/derotate.py` writes the turn into the page's
   content, pixel for pixel the same.
+- A merged file can lack a page (jabchem's N5 Chemistry 2022 scheme, its Q13): compare `marking.py`'s question count
+  with `questions.py`'s for every paper, and take the missing page from the SQA's own file into the merged one.
 - The SQA's own file can be damaged (the January 2026 Chemistry data booklet: its cover pages and page 4's maths
   font unreadable in MuPDF and Ghostscript): take another edition with the same content (the June 2021 one).
 
@@ -235,6 +244,16 @@ Pitfalls:
 - The general instructions before an answer key can read as one ("2 A right answer …"): the key comes from the page
   holding most of it (old Higher Chemistry 2007-2009's keys were wrong before). Check the keys against the printed
   page once.
+- A rule between two columns 0.5 pt wide can fall between the 72 dpi pixels the column finder reads, a table's border
+  on a pixel then taken for it (Revised AH Chemistry 2014): the page's vector lines are read first now.
+- Chemistry's multiple choice has preambles ("Questions 24 and 25 refer to the equation shown."): each question they
+  name takes them (`questions.preambles`); check a new subject's papers for other shared openings.
+- Numbered steps inside a question ("1. Dry 5 g …", indented) and a number set against its first word ("31.The") are
+  told apart by place: a question number never stands more than about 7 pt right of the one before it.
+- Shifted fonts (a line's codes 29 off: "(D)" for "(a)", ")RU WKH" for "For the": AH Chemistry 2016-2019, N5 2020):
+  the converter reads them through the glyphs' names, but the index tools read the text layer, so their labels are
+  injected (`parts_overrides.json`). Search the word cache for "WKH" and labels like "(D)", "(E)", "(LL)".
+- A ninth part, letter (i) after (h) (AH Chemistry 2020 Q12): the labels' vocabulary stops at (h), so it is injected.
 - A question's own "Total marks 14" is not a booklet cover's "Total marks —" (N5 2014 lost a question's last page).
 - A scheme's question column can move from page to page (Revised AH 2013): a column rule that only looks right of
   the first number found keeps the rest.
@@ -291,6 +310,11 @@ Pitfalls:
 - Old Higher Chemistry's marks column stands at 0.85 of the page, where the reader looked beyond (it now goes by its
   "Marks" heading there), its question totals level with the page's footer, and a word "Page" in a sentence low on
   the page ("… can be found on Page thirty-five") read as the footer had cut off a question's last mark.
+- A mark's number can carry a Unicode space in the same word ("1" and U+202F: N5 Chemistry 2024's scheme), and a
+  scheme can leave a Max mark cell empty or print the mark outside its column (N5 Chemistry 2016, 2017, 2023:
+  `facts_overrides.json`).
+- AH Chemistry's schemes stack a row's labels in one cell ("(ii)" over "(A)" over "(I)"), the mark level with the top
+  one: `parts.stacked` starts the row at the top label.
 - A sub-item whose own items carry marks ("(I)", "(II)", "(III)" under (B): Higher Chemistry 2022 Q8(d)(i)) is a
   fourth level of parts, `d.i.B.I`.
 
@@ -441,6 +465,15 @@ Pitfalls:
   starts later writes the instructions per request (Higher Chemistry's test: $4.92 of $5.69). `run --wait` and
   `collect --wait` keep it warm while they wait (a cent an hour), so wait with them rather than leave a batch alone;
   cancelling a queued batch is free (`docs/classification.md`).
+- AH Chemistry's reports head their sections "Section 1 (multiple-choice)" and "Section 2 (extended-response)":
+  without them every comment was filed under Section 1. Check `--show`'s first column after Section 1's last question.
+- The schemes' last pages carry the SQA's item statistics (each multiple-choice option's share from 2014-2017 on, each
+  part's average mark 2022-2026): `tools/itemstats.py` reads them into `item_stats.json`, and `classify.py challenging`
+  takes them before the reports' words (`--apply --stats`). Run it once the classification files exist; check its line
+  per paper (Section 1's count, Section 2's items) against the tables.
+- AH Chemistry's test run called too few parts challenging against the measured shares (81%): the statistics put the
+  line lower than the reports' words. Its Challenging section now says so with the measured kinds; compare a course's
+  test with `classify.py report`'s line against the item statistics, not only the reports.
 - A report from 2026 on is Qualifications Scotland's, with other headings ("How candidates performed", "Preparing
   candidates for…", "did not perform well"): `reports.py` reads both.
 

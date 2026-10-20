@@ -282,6 +282,19 @@ papers (Section 2 more demanding than intended or expected every year, boundarie
 more challenging than intended" (2022): how candidates did. There are no reports before 2022 (2007–2020's labels rest
 on the kinds below).
 
+The measured shares put the line lower than the reports' words suggest: a part that looks standard is often under
+half at Advanced Higher. In Section 2 a part not named in the lists below is challenging unless it is one of the kinds
+most candidates manage; in Section 1 a quarter of the questions are challenging, most often a statement about standard
+content set against close distractors (measured under half: an indicator chosen for a titration, CfE 2017 P1 Q6;
+feasibility judged from the signs of ΔG°, ΔH° and ΔS°, 2017 P1 Q8; an order read from a rate graph, 2024 P1 Q13; a weak
+acid's equilibrium shifted, 2024 P1 Q7; a mechanism's intermediates, 2024 P1 Q18; configurations and blocks, 2017 P1
+Q1). Also measured under half though they look routine: an NMR shift read from the correlation chart and environments
+counted (2024 Q6(b)(i), (iii)), an indicator chosen from a titration curve (2024 Q11(a)(ii)), a product drawn by analogy
+with a reaction shown (2024 Q2(d)(iii), Q12(b)(ii)), sigma and pi bonds explained by their overlap (2024 Q4(b)), and a
+two-step mass and percentage calculation with every value given (2024 Q2(c)(ii)). Practical steps asked "in full" are
+less often missed than the reports' words suggest when the scheme credits the main step (2024 Q3(d)(ii), Q9(b)(i)(A):
+over half).
+
 Challenging is how candidates did, not what the setters meant (that is routine's question): a part meant to be easy can
 be done badly (2022 Q8(a), "not intended to be challenging but it was"; 2026 Q3(a)(i)(B), "one of the less-demanding
 questions", few; the specification's statements, "low demand", missed every year), and "expected to be challenging"

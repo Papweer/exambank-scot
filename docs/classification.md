@@ -89,8 +89,12 @@ All free, in `classify.py report`:
 - one of a given's numbers is in the marking instructions' answer to a part it comes from; `depends_on` names earlier
   parts only;
 - each paper's shares: non-routine marks (Higher Physics: about a fifth at most), challenging parts, units;
-- challenging against the course reports' results, part by part, and against the prose reports read by hand
-  (`reports/prose.json`); routine against what the reports say parts were intended to be (`reports/intended.json`);
+- challenging against the item statistics the SQA prints after each marking scheme (`item_stats.json`, by
+  `tools/itemstats.py`: Section 1's multiple-choice analysis, each option's share, from 2014-2017 on; Section 2's marks
+  data, each part's average mark as a share of its marks, 2022-2026), a part challenging when its share is under 50%;
+  against the course reports' results, part by part, where there are no statistics; and against the prose reports
+  read by hand (`reports/prose.json`); routine against what the reports say parts were intended to be
+  (`reports/intended.json`);
 - the maintainer's labels (`review.json`) against the answers, and the questions whose labels the review page marked
   wrong.
 
@@ -205,6 +209,17 @@ parts, two batches after a cache warm-up), $5.62.
 - The formulae list's rows (`relationships.json`) are never written whole in the schemes, so the free check on
   relationships finds none of the 248 tagged; tagging is checked in the review only.
 
+## Challenging from the item statistics (2026-10-20)
+
+The schemes' item statistics measure what the challenging label means: the share of candidates right (a multiple-
+choice question) or of the marks gained (a written part). Where they and the part-by-part reports both speak of a part
+they agree on 92-98% of parts, their bands within 5 points on about 90% (the differences: the reports describing
+partial marks, "some gained 2 marks" on a 3-mark part averaging 60%). So `classify.py challenging` takes them first:
+`--apply --stats` set Higher Physics' labels on 37 parts, N5 Physics' on 47, AH Physics' on 46 and Higher Chemistry's
+on 66 to what was measured, labels set by hand from the reports' words included (none of the maintainer's own). The
+multiple choice of 2014-2019, which has no part-by-part report, is measured for the first time. AH Mathematics' schemes
+print no statistics. AH Chemistry's run took them from the start (78 parts set, below).
+
 ## Higher Chemistry: where it stands
 
 - Classified 2026-10-20 (923 questions; 1,055 in the 24 papers, 132 of them identical copies labelled once: the 2015
@@ -226,3 +241,16 @@ parts, two batches after a cache warm-up), $5.62.
   against 26-33% in the reported years, so likely too few.
 - The data booklet's relationships are seldom written whole in the schemes: the free check on relationships finds 1
   of the 197 tagged; tagging is checked in the review only.
+
+## AH Chemistry: where it stands
+
+- Classified 2026-10-20 (877 questions; 986 in the 22 papers, 109 identical copies labelled once). A test on 2024,
+  CfE 2017 and old AH 2011 (124 questions, $1.21) changed the Challenging section: the item statistics put the line
+  lower than the reports' words (a standard-looking part is often under half at Advanced Higher). The other 19 papers
+  (763 questions) ran on the changed instructions, queued about five hours behind a busy day and kept warm meanwhile:
+  $8.09, $9.30 in all with the warm-ups. Merged; `tools/check.py`: 0 problems.
+- Non-routine marks: current AH 7-12% a paper, Revised AH 6-8%, old AH 0-5%. The reports' statements of intent: 23 of
+  23 agree. Off the course: 76 old AH questions wholly, each with its note.
+- Challenging: `--apply --stats` set 78 parts to what was measured or reported (48 to challenging, 30 not); now 553 of
+  553 agree, open-ended questions aside. Challenging shares: 32-42% of parts on the 2022-2026 papers (measured), 22-28%
+  on 2016-2020 (the multiple choice measured), 4-21% on the Revised and old papers (the run's alone).

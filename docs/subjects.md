@@ -512,8 +512,11 @@ Judged by what each step opens up (a recommendation; the next subject is the mai
    review, the items in `docs/known_issues.md`), Higher Chemistry (done 2026-10-20: 2007-2026 but 2021, old, Revised,
    CfE and current Higher, converted, classified and on the site, equations as text, the data booklet's edition noted
    beside older papers; open: the review, the items in `docs/known_issues.md`, the data booklet's older editions,
-   reports before 2022); next N5 and AH Chemistry (the same notation; AH the same data booklet); Biology and Human
-   Biology (either/or parts, the first choices); N5 and Higher Mathematics and Applications of Mathematics
+   reports before 2022), AH Chemistry (done 2026-10-20: 2007-2026 with its old, Revised and CfE papers, converted,
+   classified and on the site, its challenging labels from the schemes' item statistics where printed; open: the
+   review, the items in `docs/known_issues.md`), N5 Chemistry (2014-2026 converted; its classification batch queued);
+   next Biology and Human Biology (either/or parts,
+   the first choices); N5 and Higher Mathematics and Applications of Mathematics
    (Mathematics' profile and answer booklets as AH's); AH Statistics (its tables); Environmental Science.
 3. **The social subjects and business**: sources beside their questions, the learner's options, answer booklets,
    marking principles; History and Geography have the most candidates.
