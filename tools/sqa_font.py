@@ -28,7 +28,7 @@ style the units per em, ascent and descent, every character's advance and the ke
 Sources: every course's papers and schemes set in Trebuchet, and shared/font_sources/ (other subjects' question papers
 in the same font, used only for their characters and kerning). Run it again only when those sources change.
 """
-import glob, json, logging, os, statistics, sys, tempfile
+import copy, glob, json, logging, os, statistics, sys, tempfile
 from collections import Counter, defaultdict
 from io import BytesIO
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -170,8 +170,11 @@ def paper_glyphs(pdfs, upem):
                     name, scale = font.getGlyphOrder()[gid], upem / font["head"].unitsPerEm
                     pen = TTGlyphPen(None)
                     font.getGlyphSet()[name].draw(TransformPen(pen, (scale, 0, 0, scale, 0, 0)))
+                    glyph = pen.glyph()
+                    if not glyph.numberOfContours:       # (an id its embedded font maps elsewhere: the data
+                        continue                         # booklet's; the next occurrence then)
                     adv, lsb = font["hmtx"][name]
-                    out[ord(c)] = {"adv": round(adv * scale), "lsb": round(lsb * scale), "glyph": pen.glyph(), "comps": []}
+                    out[ord(c)] = {"adv": round(adv * scale), "lsb": round(lsb * scale), "glyph": glyph, "comps": []}
             if len(out) == len(PAPER_CHARS):
                 return out
     return out
@@ -223,7 +226,7 @@ def build_style(style, subs10, subs_ms, gaps, spaces, path, symbol=None, printed
     made = []
     for u, rec in (papers or {}).items():   # (in every style: the papers print them in one weight)
         if u not in cmap:
-            cmap[u] = f"paper{u:04X}"; recs[cmap[u]] = rec; made.append(u)
+            cmap[u] = f"paper{u:04X}"; recs[cmap[u]] = {**rec, "glyph": copy.deepcopy(rec["glyph"])}; made.append(u)
     if 0x20 not in cmap and spaces:         # a space the trace never named: an empty glyph of the measured width
         cmap[0x20] = "space"; made.append(0x20)
         recs["space"] = {"adv": round(statistics.median(spaces) * upem), "lsb": 0, "glyph": Glyph(), "comps": []}
