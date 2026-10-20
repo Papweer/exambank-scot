@@ -35,7 +35,9 @@ Physics, old AH Mathematics):
   Outer Margin", labels inside the answer cell, marks ½ at the right of each line, a double rule under the header);
   2013-15 (Times, "Expected Answer/s | Max Mark | Additional Guidance", the question's text in the answer cell, merged
   number and total columns); old AH Mathematics 2007-12 (no table: number at the left margin, working line by line,
-  marks at the right margin, a rule between questions; 2010-12 a "Marks awarded for" column).
+  marks at the right margin, a rule between questions; 2010-12 a "Marks awarded for" column); old AH Mathematics
+  2013 (the question printed again over its answers, its labels bracketed, "(a) Find A².", the answers' rows labelled
+  bare in the label column, "a": the bare ones mark the rows, `parts.py` `reprinted`, the reprint the lead row).
 - **Accounting**: printed spreadsheet ranges, no table header, hairline grids, red marks and ticks, double rules
   under totals, a scale of its own on each page.
 

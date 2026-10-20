@@ -126,6 +126,21 @@ def labels_in(pg, rect, in_ms=False):
     return out
 
 
+def reprinted(found):
+    """a scheme that prints the question again before its answers (old AH Mathematics 2013: "(a) Find A².", "(b)…",
+    then the answers' table, its rows labelled "a", "b" in the label column): the bracketed labels before the first
+    bare one, each with a bare twin after it, are the question's, and the bare ones mark the rows (the first of each
+    label would take the reprinted line, and every answer go to the last part's row)"""
+    bare = [k for k, f in enumerate(found) if f[5] and not f[5][4].startswith("(")]
+    if not bare:
+        return found
+    early = [f for f in found[:bare[0]] if f[5] and f[5][4].startswith("(")]
+    twins = {(f[3], f[4]) for f in found[bare[0]:] if f[5] and not f[5][4].startswith("(")}
+    if early and len(early) == bare[0] and all((f[3], f[4]) in twins for f in early):
+        return found[bare[0]:]
+    return found
+
+
 def stacked(found):
     """a scheme's sub-item label set on the line under its part's label, in the same cell ("(ii)" over "(A)": AH
     2024's scheme): its row starts where that label's does"""
@@ -319,6 +334,7 @@ def detect(paper):
                      if page_no == s["page"]]
             for y, x, letter, roman, box in reading_order(labs):
                 ms_found.append((si, snap_to_rule(msrc, s["page"], y - 3), x, letter, roman, box))
+        ms_found = reprinted(ms_found)
         letters = {p["label"].split(".")[0] for p in tree}   # a letter naming no part of the question is no label
         ms_found = [f if not f[3] or f[3] in letters else f[:3] + (None,) + f[4:]   # (a state symbol or a unit
                     for f in ms_found if not f[3] or f[3] in letters or f[4]]       # starting a line: "(g)",
