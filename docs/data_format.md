@@ -31,6 +31,11 @@ These were decided with the user and every part of the project keeps them.
   no table draws, texts, figures), its labels and max mark as slots; the header printed over the question's first
   piece is a frame of its own. Every subject's columns, titles and lines are data, the old schemes' too (their
   outer-margin question totals left out: docs/schemes.md).
+- **Shown as printed where conversion falls short.** A course whose questions no conversion gets right everywhere
+  (AH Mathematics: its formulas and its schemes' working; `"originals": true` in its `course.json`) keeps the
+  converted question for the editor and gives each frame its original, which every other page draws: the frame's
+  ink as printed, its slots filled as the converted frame's ("Originals", below). Opening one in the editor says so
+  and points to Show original, which shows the printed version.
 - **Groups.** A figure is a group of its drawing and the text on it; a multiple-choice option is a group of its
   letter slot and what it holds; a table's cells place their children. Moving a group moves its children; resizing
   it scales everything in it.
@@ -120,6 +125,19 @@ These were decided with the user and every part of the project keeps them.
 - `source`: the page regions the piece came from (`rect`) and where its frame's origin sits on the page (`at`); a
   piece split by a page break has two, `dy` being where the second starts in the piece. Content printed inside the answer area (a grid to draw on, a table to complete) is part of
   the piece; the blank answer space is not.
+- `orig` (a course shown as printed; on a marking row and the header row too): the frame as printed, `{"h", "x0"?,
+  "objects"}`, drawn in place of the frame's own `h`, `x0` and `objects`.
+
+### Originals
+
+A frame's `orig` holds an `img` per page region, `q/<id>/orig-<side>-<frame>-<region>.svg` (`q`, `ms` or `head`):
+exactly the ink the converted frame was made from, its glyphs as outlines, placed in the frame where the page
+printed it (`docs/converter.md`, "Originals"); then the frame's slots, each a copy of the converted slot (its `id`,
+`k`, `part`, `steps`; an option's letter its `key`) at its printed place, the printed glyphs left out of the ink, so
+a page fills them as it fills the converted frame's (renumbered, relabelled, marks shown or not); then the options,
+as empty `option` groups at their printed boxes (where a page boxes the answer). The pages draw a bank question so
+(`ui.js` `printed`); the editor edits the converted frames and shows these with Show original. A frame with no
+original (one showing a picture taken off the site: its grey box) is drawn converted.
 
 ## Objects
 
@@ -175,13 +193,17 @@ site/data/<course>/taxonomy.json     units, topics, kinds, relationships (each t
 site/data/<course>/profile.json      the course's facts the site shows (from course.json: docs/adding_a_course.md;
                                      its family's, profiles.js FAMILIES, under them)
 site/data/<course>/q/<id>.json       the full question
-site/data/<course>/q/<id>/           its drawing files
+site/data/<course>/q/<id>/           its drawing files (and its originals' SVGs, a course shown as printed)
 site/data/<course>/res/<id>.json     its sheets (data sheet, relationships sheet), a page image each
 ```
 
 `site/build.py` turns each course's into what the site fetches (`docs/site.md`): `data/<course>/course.json` (the
 profile, index, search text, taxonomy, typeset relationships, sheets and every paper's version), one file per paper
-with its questions in full and their drawings (`data/<course>/papers/<paper>.json`), and the sheets' pages.
+with its questions in full and their drawings (`data/<course>/papers/<paper>.json`), and the sheets' pages. A course
+shown as printed puts what only the editor needs, its questions' formulas (`maths`) and the converted frames'
+drawings, in a file of its own (`papers/<paper>.edit.json`, `{maths: {id: …}, figs}`; course.json's `edits` its
+versions), fetched when the editor first opens one of the paper's questions (`app.js` `loadEdit`): the pages draw the
+originals and never need them.
 
 ## What the browser keeps
 

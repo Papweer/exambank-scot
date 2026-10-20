@@ -48,6 +48,7 @@ async function readCourse(meta) {
   const entries = data.index, years = entries.map(year);
   const course = { ...meta, levelId: level[0], letter: level[2], profile, entries, byId: Object.fromEntries(entries.map(e => [e.id, e])), q: {}, loads: new Map(),
                    tax: data.taxonomy, search: data.search, rels: data.relationships || {}, sheets: data.sheets || [], papers: data.papers,
+                   edits: data.edits || {}, editLoads: new Map(),
                    years: [Math.min(...years), Math.max(...years)], marks: [Math.min(...entries.map(e => e.marks)), Math.max(...entries.map(e => e.marks))] };
   // the units in the taxonomy's order, a colour each (one with no question on the course a grey)
   let slot = 0;
@@ -118,19 +119,38 @@ const recState = id => { const r = recOf(id); return !r ? "new" : r.got == null 
 const recTag = id => { const r = recOf(id); return r ? `<span class="rec" data-r="${recState(id)}" title="Your last try">${r.got == null ? "Tried" : `${r.got}/${r.of}`}</span>` : ""; };
 
 // ---------- loading: a paper's file holds its questions in full and their drawings ----------
+// (a course shown as printed: its questions' originals, `orig`, and in a file of its own what only the editor
+// draws, their formulas and drawings: loadEdit, when the editor first opens one of the paper's questions)
+const figUrls = figs => Object.fromEntries(Object.entries(figs).map(([src, v]) => [src, v.startsWith("data:") ? v : URL.createObjectURL(new Blob([v], { type: "image/svg+xml" }))]));
+function pointAt(q, urls) {                                 // each of a question's drawings at its object URL
+  const point = o => {
+    if (Array.isArray(o)) o.forEach(point);
+    else if (o && typeof o === "object") { if (o.t === "img" && urls[o.src]) o.src = urls[o.src]; for (const k in o) if (o[k] && typeof o[k] === "object") point(o[k]); }
+  };
+  point(q.pieces); point(q.ms); point(q.ms_head);
+}
 function loadPaper(paper) {
   const course = C;
   if (!course.loads.has(paper)) course.loads.set(paper, fetch(`data/${course.id}/papers/${paper}.json?v=${course.papers[paper]}`).then(r => { if (!r.ok) throw new Error(`${paper}: ${r.status}`); return r.json(); })
     .then(({ questions, figs }) => {
-      const urls = {};
-      for (const [src, v] of Object.entries(figs)) urls[src] = v.startsWith("data:") ? v : URL.createObjectURL(new Blob([v], { type: "image/svg+xml" }));
-      const point = o => {                              // (each drawing at its object URL)
-        if (Array.isArray(o)) o.forEach(point);
-        else if (o && typeof o === "object") { if (o.t === "img" && urls[o.src]) o.src = urls[o.src]; for (const k in o) if (o[k] && typeof o[k] === "object") point(o[k]); }
-      };
-      for (const [id, q] of Object.entries(questions)) { point(q.pieces); point(q.ms); course.q[id] = q; }
+      const urls = figUrls(figs);
+      for (const [id, q] of Object.entries(questions)) { pointAt(q, urls); course.q[id] = q; }
     }).catch(err => { course.loads.delete(paper); throw err; }));
   return course.loads.get(paper);
+}
+function loadEdit(paper) {                                  // (a paper with no edit file: its questions are whole)
+  const course = C, v = course.edits[paper];
+  if (!v) return loadPaper(paper);
+  if (!course.editLoads.has(paper)) course.editLoads.set(paper, Promise.all([loadPaper(paper),
+    fetch(`data/${course.id}/papers/${paper}.edit.json?v=${v}`).then(r => { if (!r.ok) throw new Error(`${paper}: ${r.status}`); return r.json(); })])
+    .then(([, { maths, figs }]) => {
+      const urls = figUrls(figs);
+      for (const [id, q] of Object.entries(course.q)) if (!course.byId[id]?.local && course.byId[id]?.source.paper === paper) {
+        if (maths[id]) q.maths = { ...q.maths, ...maths[id] };
+        pointAt(q, urls);
+      }
+    }).catch(err => { course.editLoads.delete(paper); throw err; }));
+  return course.editLoads.get(paper);
 }
 const need = ids => Promise.all([...new Set(ids.filter(id => C.byId[id] && !C.q[id]).map(id => C.byId[id].source.paper))].map(loadPaper));
 

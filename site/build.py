@@ -12,6 +12,9 @@ site/publish.py):
     build/data/<course>/course.json        a course's index, search text, taxonomy, typeset relationships (from the
                                            dataset: tools/export_site.py), its sheets and papers
     build/data/<course>/papers/<paper>.json    a paper's questions in full, with their drawings
+    build/data/<course>/papers/<paper>.edit.json   a course shown as printed (course.json "originals"): what only the
+                                           question editor needs, its questions' formulas and drawings, its pages
+                                           drawing each frame's original (docs/data_format.md, "Originals")
     build/data/<course>/res/<sheet>-<n>.png    the pages of its data and relationships sheets
     build/mathjax/, build/mathlive/        MathJax 4 (TeX in, SVG out, the Termes font) and MathLive, from node_modules:
                                            loaded by the question editor the first time a formula is changed
@@ -100,10 +103,11 @@ def removed(path):
 
 
 def drawing(path):
-    """A drawing for a paper file: the SVG's text, or a JPEG (as a data URI) for a heavy one."""
+    """A drawing for a paper file: the SVG's text, or a JPEG (as a data URI) for a heavy one (never a frame's original:
+    a page of text, kept sharp at any size)."""
     if path.suffix != ".svg":
         return data_uri(path.read_bytes(), "image/png")
-    if path.stat().st_size <= HEAVY:
+    if path.stat().st_size <= HEAVY or path.name.startswith("orig-"):
         return path.read_text()
     page = pymupdf.open(path)[0]
     return data_uri(page.get_pixmap(matrix=pymupdf.Matrix(2, 2), alpha=False).tobytes("jpeg", jpg_quality=82), "image/jpeg")
@@ -120,26 +124,69 @@ def drawings_of(obj, out):
             drawings_of(v, out)
 
 
+def frames_of(q):
+    """a question's frames: its pieces, its marking rows and its scheme's header row"""
+    return [*q.get("pieces", {}).values(), *q.get("ms", {}).values(), *([q["ms_head"]] if q.get("ms_head") else [])]
+
+
+def printed(q, gone):
+    """A question shown as printed (its frames' originals, `orig`): its drawings split into those its pages draw
+    (the originals, and a frame's own where it has none) and those only the editor draws (the converted frames'),
+    and its formulas the editor's alone when every frame with anything in it has its original -> (shown, edited,
+    formulas for the edit file or None). A frame showing a picture taken off the site is drawn converted (its grey
+    box), not as printed."""
+    shown, edited = set(), set()
+    for f in frames_of(q):
+        if "orig" in f:
+            own = set()
+            drawings_of({k: v for k, v in f.items() if k != "orig"}, own)
+            if own & gone:
+                del f["orig"]
+        if "orig" in f:
+            drawings_of(f["orig"], shown)
+            drawings_of({k: v for k, v in f.items() if k != "orig"}, edited)
+        else:
+            drawings_of(f, shown)
+    whole = all("orig" in f or all(o["t"] == "slot" for o in f.get("objects", [])) for f in frames_of(q))
+    return shown, edited - shown, q.pop("maths", None) if whole else None
+
+
 def write_papers(data, index, out, gone=()):
     """One file per paper: its questions in full and their drawings ({questions: {id: q}, figs: {src: drawing}}, a
-    picture in gone removed); returns {paper: (size, version)}. Each index entry gets its question's version (v): a
-    copy of it in someone's bank knows from it when the bank's question has changed."""
+    picture in gone removed); a question shown as printed (printed()) with its originals' drawings, what only the
+    editor draws in the paper's edit file ({maths: {id: formulas}, figs}); returns {paper: (size, version, edit
+    file's size and version or None)}. Each index entry gets its question's version (v): a copy of it in someone's
+    bank knows from it when the bank's question has changed."""
     out.mkdir(parents=True)
     by_paper, papers, entries = {}, {}, {e["id"]: e for e in index}
     for e in index:
         by_paper.setdefault(e["source"]["paper"], []).append(e["id"])
+    fig = lambda s: removed(data / s) if s in gone else drawing(data / s)
     for paper, ids in by_paper.items():
-        questions, srcs = {}, set()
+        questions, srcs, edit_srcs, maths = {}, set(), set(), {}
         for qid in ids:
             raw = (data / "q" / f"{qid}.json").read_bytes()
             q = json.loads(raw)
             entries[qid]["v"] = version(raw)
-            drawings_of(q, srcs)
+            if any("orig" in f for f in frames_of(q)):
+                shown, edited, formulas = printed(q, gone)
+                srcs |= shown
+                edit_srcs |= edited
+                if formulas:
+                    maths[qid] = formulas
+            else:
+                drawings_of(q, srcs)
             questions[qid] = q
-        body = json.dumps({"questions": questions, "figs": {s: removed(data / s) if s in gone else drawing(data / s) for s in sorted(srcs)}},
+        body = json.dumps({"questions": questions, "figs": {s: fig(s) for s in sorted(srcs)}},
                           ensure_ascii=False, separators=(",", ":")).encode()
         (out / f"{paper}.json").write_bytes(body)
-        papers[paper] = (len(body), version(body))
+        edit = None
+        if maths or edit_srcs:
+            text = json.dumps({"maths": maths, "figs": {s: fig(s) for s in sorted(edit_srcs - srcs)}},
+                              ensure_ascii=False, separators=(",", ":")).encode()
+            (out / f"{paper}.edit.json").write_bytes(text)
+            edit = (len(text), version(text))
+        papers[paper] = (len(body), version(body), edit)
     return papers
 
 
@@ -201,13 +248,16 @@ def build_course(course, out):
         "taxonomy": {k: taxonomy[k] for k in ("units", "topics", "kinds", "formulas") if k in taxonomy},
         "relationships": taxonomy.get("relationships", {}),
         "sheets": write_sheets(cid, data, profile.get("sheets", []), out / "res"),
-        "papers": {paper: v for paper, (_, v) in sorted(papers.items())},
+        "papers": {paper: v for paper, (_, v, _) in sorted(papers.items())},
+        **({"edits": {paper: e[1] for paper, (_, _, e) in sorted(papers.items()) if e}}
+           if any(e for _, _, e in papers.values()) else {}),
     }
     text = json.dumps(body, ensure_ascii=False, separators=(",", ":")).encode()
     (out / "course.json").write_bytes(text)
-    sizes = [size for size, _ in papers.values()]
+    sizes, edits = [size for size, _, _ in papers.values()], [e[0] for _, _, e in papers.values() if e]
     print(f"  {cid}: {len(index)} questions, {len(papers)} papers, {sum(sizes) / 1e6:.1f} MB "
-          f"(largest {max(sizes) / 1e6:.1f} MB), {len(body['sheets'])} sheets"
+          f"(largest {max(sizes) / 1e6:.1f} MB)" + (f", edit files {sum(edits) / 1e6:.1f} MB" if edits else "")
+          + f", {len(body['sheets'])} sheets"
           + (f"; hidden: {plural(len(off), 'question')}, {plural(len(hidden.get('pictures', {})), 'picture')}" if hidden else ""))
     return {**{k: course[k] for k in ("id", "name", "level", "subject")}, "v": version(text)}
 

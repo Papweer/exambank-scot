@@ -98,7 +98,7 @@ function bdBooklets(answers = BD.answers && bdAnswerBooks()) {
   // split: when it does not fit in what is left, it starts the next page; a longer one breaks between units. Parts
   // left out are not drawn. A question paper whose answers go in an answer booklet has no space.
   const place = (id, isWritten) => {
-    const q = C.q[id], labels = bdLabels(id);
+    const q = printed(C.q[id]), labels = bdLabels(id);
     addMaths(q.maths);
     const pieces = orderedPieces(q).filter(([key]) => key === "stem" || bdKeeps(id, key));
     const left = Math.min(0, ...pieces.map(([, p]) => p.x0 || 0));
@@ -310,7 +310,7 @@ function bdPage(pg, k, last, book) {
 
 // ---------- the marking instructions: a question's rows as kept, numbered and labelled as in the paper ----------
 function bdScheme(id, { header = true, rows = null, num = true } = {}) {
-  const q = C.q[id];
+  const q = printed(C.q[id]);
   addMaths(q.maths);
   return renderScheme(q, { fill: true, num: num ? `${bdNumbers()[id]}.` : "", header, labels: bdLabels(id),
                                        keep: k => (k === "q" || bdKeeps(id, k)) && (!rows || rows.includes(k)) });

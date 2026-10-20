@@ -131,7 +131,12 @@ rows, slots and what depends on what.
 
 ## Original and versions
 
-Show original swaps the bank's question (drawn from its objects) in until pressed again. Versions lists now, the last
+Show original swaps the bank's question (drawn from its objects) in until pressed again. In a course shown as printed
+(AH Mathematics: `docs/data_format.md`, "Originals") it shows the question as the paper prints it, the original every
+other page draws, and opening a question there (or a copy of one) says first, in a window, that the editor works on a
+version a program read from the paper, which with this much maths can have mistakes, and to compare it with the
+original (Show the original, or Edit); the editor fetches the paper's formulas and drawings then (its edit file). A
+copy saved is the converted question as edited, without the originals. Versions lists now, the last
 10 saved versions and the bank's question; each can be shown the same way or gone back to (a change like any other:
 Undo takes it back, Save keeps it).
 

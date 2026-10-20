@@ -57,7 +57,10 @@ change of address with `onRoute(fn)` (their windows close when left).
   checked again).
 - A course's data is fetched when it is chosen (`data/<course>/course.json`: its profile, index, search text,
   taxonomy, typeset relationships, sheets and papers' versions) and its questions a paper at a time
-  (`data/<course>/papers/<paper>.json`, with their drawings), as the pages need them.
+  (`data/<course>/papers/<paper>.json`, with their drawings), as the pages need them. A course shown as printed
+  (`docs/data_format.md`, "Originals") has its questions' originals there, which every page draws (`ui.js`
+  `printed`), and what only the editor needs, their formulas and converted drawings, in the paper's edit file,
+  fetched when the editor first opens one of its questions.
 
 ## The rendering core (`site/js/core/`)
 
@@ -170,7 +173,8 @@ The id is the last part of the question's address (`/higher-physics/question/<id
 question's pictures. The list is `site/hidden.json` (`{course: {questions: {id: why}, pictures: {src: why}}}`, kept
 in git), which `site/build.py` reads: a hidden question is left out of the course's index, search and papers as if it
 had never been in the data (a link or a paper holding it skips it); a hidden picture is drawn as a dashed grey box its
-size saying "Picture removed at its owner's request". The dataset (`site/data/`) is left as it is, so putting it back
+size saying "Picture removed at its owner's request" (in a course shown as printed, the frame holding it is drawn
+converted, not from its original). The dataset (`site/data/`) is left as it is, so putting it back
 is one command. Copies of the question in people's own banks stay in their browsers.
 
 ## Not built yet

@@ -126,6 +126,22 @@ function textRuns(text, middleDot = false) {
 }
 
 // ---------- questions drawn by the rendering core ----------
+// A bank question as printed: each frame (a piece, a marking row, the scheme's header) that has its original (`orig`,
+// a course shown as printed: docs/data_format.md, "Originals") drawn from it, its ink as the paper prints it and its
+// slots where they print, so the numbers, labels and marks are filled as the converted frame's are. Every page draws
+// questions so but the question editor, which edits the converted frames; yours have no originals.
+const printedOf = new WeakMap();
+function printed(q) {
+  if (!q || q.origin === "local") return q;
+  if (!printedOf.has(q)) {
+    const frame = f => f?.orig ? { ...f, h: f.orig.h, x0: f.orig.x0 || 0, objects: f.orig.objects, orig: undefined } : f;
+    const each = fs => fs && Object.fromEntries(Object.entries(fs).map(([k, f]) => [k, frame(f)]));
+    const has = [...Object.values(q.pieces || {}), ...Object.values(q.ms || {}), q.ms_head].some(f => f?.orig);
+    printedOf.set(q, has ? { ...q, pieces: each(q.pieces), ms: each(q.ms), ms_head: frame(q.ms_head) } : q);
+  }
+  return printedOf.get(q);
+}
+const hasOriginal = q => !!q && q !== printed(q);
 // The paper's own marks go into the slots: the number, part labels, marks and option letters. A number other than the
 // printed one keeps the printed one's right edge, as the papers set them (a wider one reaching further left, never into
 // the text after it). A mark is its part's (a question without parts: the question's), shown by the steps its slots
@@ -205,6 +221,7 @@ function answerBoxes(objects, key, ox = 0, oy = 0, out = []) {
 // Show brought them back, a like line over them with Hide (q-hide: left out again)
 const GIVEN_X = 30, CUT_H = 18;                            // pt: a stated result's left edge (as the builder sets it); a cut's line
 function drawQuestion(q, { num = q.source?.q ?? 1, gap = 9, marks = true, answer = null, keep = null, cut = null, shown = [] } = {}) {   // (a question of your own made new: no paper, number 1)
+  q = printed(q);
   addMaths(q.maths);
   const pieces = orderedPieces(q), kept = keep && new Set(keep), metas = C.byId[q.id]?.parts || q.parts || [];
   const left = Math.min(0, ...pieces.map(([, p]) => p.x0 || 0)), colW = Math.max(...pieces.map(([, p]) => p.w));
@@ -287,6 +304,7 @@ function answeredInto(desk, q, answer, opts = {}) {
   if (!d.answered) desk.appendChild(answerKey({ answer }));
 }
 function drawScheme(q, keep = null) {                       // (keep: the parts whose rows are drawn, as drawQuestion's)
+  q = printed(q);
   addMaths(q.maths);
   const el = renderScheme(q, { fill: true, ...(keep ? { keep: k => k === "q" || keep.includes(k) } : {}) });
   return el ? { el, w: parseFloat(el.style.width), note: isAdapted(q) ? "ms" : null } : null;

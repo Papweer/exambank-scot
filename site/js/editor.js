@@ -30,6 +30,8 @@ const ED = {
   hover: null,
   zoom: null,                                               // of the printed size; null: fitted to the space
   showOrig: false,
+  printed: null,                                            // the bank question as printed, where it is shown so (a course shown as
+                                                            //  printed: its originals, ui.js printed): what Show original shows
   surfaces: [],                                             // the sheets: [{el, s, frames: [{fk, el}], boxes, over, make}]
   snap: store.get("ed-snap", true),                         // snapping on (Alt turns it off for a drag)
   mods: { add: false },                                     // Pick several (in the toolbar): each tap adds or takes away, as Shift
@@ -69,10 +71,15 @@ function edEnsureMaths(q) {
   for (const p of Object.values(q.ms || {})) each(p.objects, q.ms_style);
 }
 const edSnap = (q = ED.q) => bkSnapOf(q);                  // (what undo, saving and drafts keep: bank.js)
+const edConverted = q => {                                  // (the frames as converted: their originals are the bank's alone)
+  for (const f of [...Object.values(q.pieces || {}), ...Object.values(q.ms || {}), q.ms_head]) if (f) delete f.orig;
+  return q;
+};
 function edOpen(id) {                                       // a question to edit: the bank's (a copy made when it is saved), or yours
   const e = C.byId[id], base = e.local ? e.from && C.q[e.from] : C.q[id];   // (what it came from: the bank's question, when loaded)
-  const q = bkShort(structuredClone(e.local ? BK.recs.get(id).q : C.q[id]));  // (pictures by the same object URLs in the copy and
-  Object.assign(ED, { id, q, orig: base ? bkShort(structuredClone(base)) : structuredClone(q),   //  its original: bank.js)
+  const q = edConverted(bkShort(structuredClone(e.local ? BK.recs.get(id).q : C.q[id])));  // (pictures by the same object URLs in the
+  Object.assign(ED, { id, q, orig: base ? edConverted(bkShort(structuredClone(base))) : structuredClone(q),   //  copy and its original: bank.js)
+                      printed: hasOriginal(base) ? printed(base) : null,
                       from: e.local ? e.from : id, isNew: e.local && !e.from,
                       undo: [], redo: [], sels: [], inside: null, hover: null, showOrig: false, view: null, tbSel: null, zoom: null, lastFk: "q:stem" });
   ED.saved = edSnap();
@@ -135,7 +142,8 @@ function edCheckSel() {                                     // (after an undo wh
   const t = ED.tbSel && edObj(ED.tbSel);
   if (ED.tbSel && (!t || ED.tbSel.r1 >= t.rows.length || ED.tbSel.c1 >= t.cols.length)) ED.tbSel = null;
 }
-const edShown = () => ED.showOrig ? ED.view?.q || ED.orig : ED.q;   // (a version, or the bank's question)
+const edShown = () => ED.showOrig ? ED.view?.q || ED.printed || ED.orig : ED.q;   // (a version, or the bank's question: as printed,
+                                                                                  //  where the site shows it so)
 const edPartOf = key => ED.q.parts?.find(p => p.label === key);
 function edFrameName(fk) {
   const [kind, key] = edSplit(fk);
