@@ -29,7 +29,7 @@ from common import COURSE_DIR, pdf_path
 from converter import names
 from converter.symbols import font_char, is_unnamed, blank_code
 
-VERSION = 16
+VERSION = 18
 CACHE_DIR = os.path.join(COURSE_DIR, "cache", "convert", "pages")
 RULE = 2.5        # a box thinner than this is a rule
 STRAIGHT = 0.6    # a line whose ends differ by less than this in x (or y) is vertical (or horizontal)
@@ -98,7 +98,7 @@ def _glyphs(page, named):
             c = inked or named.get((page.number, r2(ox), r2(oy))) or font_char(ch, font)    # (named by names.py: a
             if c is None or is_unnamed(c):                                                   # glyph it renames too)
                 c = named.get((page.number, r2(ox), r2(oy)), "�")
-            if maths_font and c.isascii() and c.isalpha():
+            if maths_font and len(c) == 1 and c.isascii() and c.isalpha():
                 c = _math_italic(c)                       # (Word's equations: their letters are variables, italic)
             out.append({"c": c, "f": font, "sz": r2(span["size"]), "b": bold, "i": italic, "col": col, "dir": d,
                         "x": r2(ox), "y": r2(oy), "bb": [r2(v) for v in bb], "sq": span["seqno"], "n": n})
@@ -234,11 +234,15 @@ def _empty(r):
 
 
 def _shown(rect, items, window):
-    """some of a drawing lies inside the window its clips leave (None: no clip; a clip that hides it all hides it)"""
+    """some of a drawing lies inside the window its clips leave (None: no clip; a clip that hides it all hides it; a
+    window of no width or height, a clip along a line, shows a stroke lying along it, at its height or its x: MuPDF
+    and browsers draw it, AH 2013 P1 Q13's grid lines each clipped to themselves; one crossing it, nothing)"""
     if window is None:
         return True
     r = _meet((rect[0] - 0.5, rect[1] - 0.5, rect[2] + 0.5, rect[3] + 0.5), window)   # (a straight line's box has
-    if _empty(r):                                                                       # no height or width)
+    along = ((window[0] >= window[2] and window[0] - 0.5 <= rect[0] and rect[2] <= window[2] + 0.5)   # no height or
+             or (window[1] >= window[3] and window[1] - 0.5 <= rect[1] and rect[3] <= window[3] + 0.5))   # width)
+    if _empty(r) and not (along and r[0] <= r[2] and r[1] <= r[3]):
         return False
     pts = [p for it in items for p in _ends(it)]
     if not pts or (r[0] <= rect[0] and r[1] <= rect[1] and rect[2] <= r[2] and rect[3] <= r[3]):

@@ -23,7 +23,9 @@ export function baselineOffset(run, sz, lineHeight) {
   if (!baselineCache.has(key)) {
     const probe = document.createElement("span");
     Object.assign(probe.style, { position: "absolute", left: "0", top: "0", visibility: "hidden", whiteSpace: "pre",
-                                 fontSize: `${sz}px`, lineHeight: String(lineHeight) });
+                                 fontSize: `${sz}px`, lineHeight: String(lineHeight), textRendering: "geometricPrecision" });
+                                                         // (as its runs are drawn: Chromium places the baseline
+                                                         // otherwise, a point off at 11 pt)
     setFace(probe.style, run);
     probe.textContent = "x";
     const mark = document.createElement("span");
@@ -53,6 +55,8 @@ function runSpan(run, x, baseline, sz, style, spacing) {
   st.whiteSpace = "pre";
   st.fontKerning = "normal";
   st.fontVariantLigatures = "none";
+  st.textRendering = "geometricPrecision";               // (the font's own advances: Chromium on Linux otherwise rounds
+                                                         // each to whole pixels, a line 4.5% wider than layout.js sets it)
   if (run.u) st.textDecoration = "underline";
   if (run.color) st.color = run.color;
   if (spacing) st.wordSpacing = `${spacing}px`;

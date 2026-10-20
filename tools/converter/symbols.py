@@ -112,7 +112,10 @@ def blank_code(u):
 
 
 def is_unnamed(ch):
-    """a character the PDF could not name: U+FFFD, a control code, or a private-use code no table explains"""
+    """a character the PDF could not name: U+FFFD, a control code, or a private-use code no table explains (a name of
+    several characters, a ligature named by place, is a name)"""
+    if len(ch) != 1:
+        return False
     o = ord(ch)
     return ch == "�" or o < 32 or 0x7F <= o < 0xA0 or (0xE000 <= o <= 0xF8FF and o not in _PUA_PIECES)
 
@@ -123,6 +126,7 @@ _CANON = str.maketrans({
     "\u2212": "−", "\u2013": "−", "\uf02d": "−",                           # minus (en dash is used as minus in old papers)
     "\u00a0": " ", "\u202f": " ", "\u2009": " ", "\u200a": " ", "\u2002": " ", "\u2003": " ", "\u2006": " ",
     "\u2018": "'", "\u2019": "'", "\u201c": '"', "\u201d": '"', "\ufb01": "fi", "\ufb02": "fl",
+    "\u2223": "|",                                                         # a sized bar (MathJax's \big|): a bar
     "\u00d7": "×", "\u2a2f": "×", "\u2206": "Δ", "\u00b5": "μ",
 })
 

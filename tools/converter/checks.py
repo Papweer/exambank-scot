@@ -10,7 +10,7 @@
   reset(spec, before, q) -> the re-setting's invariants: characters kept, no new overlaps
   structure(spec, q) -> options, tables, slots, parts and figures (their drawing files' checks) as the question needs
 """
-import re, statistics
+import re, statistics, unicodedata
 from collections import Counter
 import numpy as np
 import catalogue
@@ -295,13 +295,17 @@ def by_place(items, size=None):
     """[(char, place, x, y, size)] -> {place: [(char, y, x, size)] in x order} (size: the glyph's share of the
     formula's size, or None); bracket pieces as one bracket (within 2 pt, or 0.15 em of a formula of that size:
     MathJax's extender stands that far from its bracket's top and foot), spaces left out, a prime counted on the
-    baseline wherever it was set (MathJax raises it)"""
+    baseline wherever it was set (MathJax raises it), a bold letter as its bold form (tex.bold_form: printed bold, set
+    bold)"""
     near = max(2.0, 0.15 * size) if size else 2.0
-    from converter.tex import canon
+    from converter.tex import canon, bold_form
     norm = []
     for c, place, x, y, s in items:
         c = PIECE_CHARS.get(c, c)
+        bold = bool(c) and unicodedata.name(c[0], "").startswith("MATHEMATICAL BOLD")
         c = canon(c) if c else c
+        if bold and len(c) == 1 and c.isalpha():          # (a bold letter: its weight compared with it)
+            c = bold_form(c)
         if not c or c.isspace():
             continue
         if c == "°" or all(ch in "'′" for ch in c):         # MathJax raises these whatever the original did, and
@@ -312,9 +316,10 @@ def by_place(items, size=None):
     out = {}
     for c, place, x, y, s in sorted(norm, key=lambda t: (t[1], t[2])):
         seq = out.setdefault(place, [])
-        if seq and c in "()[]{}√" and seq[-1][0] == c and abs(seq[-1][2] - x) < near:
-            continue                                          # one tall bracket (or radical) drawn in pieces
-        seq.append((c, y, x, None if c in "()[]{}√" else s))
+        if seq and c in "()[]{}√|" and (seq[-1][0] == c or c + seq[-1][0] in ("{}", "}{")) and abs(seq[-1][2] - x) < near:
+            continue                                          # one tall bracket (or radical) drawn in pieces (Termes
+                                                              # extends a right brace with a left one's piece)
+        seq.append((c, y, x, None if c in "()[]{}√|" else s))
     for p, seq in out.items():                                # (an arrow longer than MathJax's ⟶ is drawn from its two
         if p.rsplit("/", 1)[-1] == "over" and sorted(c for c, *_ in seq) == ["←", "→"]:   # ends: over glyphs, and a
             out[p] = [max(seq, key=lambda t: t[2])]                                       # labelled one on its line)
@@ -334,31 +339,53 @@ PLACE_TOL = 0.5        # em: a glyph's height over the baseline as MathJax sets 
                        # side of its base is 0.6 em or more off)
 
 
+_looked = []            # (look.Originals: the printed pages a process's maths checks crop formulas from)
+
+
+def _look(f, r):
+    """a formula drawn as the export draws it (MathJax's SVG, rasterised) against its printed ink, both at its printed
+    size (look.py) -> report {"ok", "why", "measure", "marks"}"""
+    from converter import look
+    if not _looked:
+        _looked.append(look.Originals())
+    ph = f["ph"]
+    src = {"doc": f["src"], "page": f["page"], "glyphs": ph["glyphs"], "drawings": ph["drawings"], "box": ph["box"],
+           "y": ph["y"], "size": ph["size"]}
+    O, bo, _ = look.printed_formula(src, look.SCALE, _looked[0])
+    R, br = look.svg_ink(r["svg"], ph["size"], look.SCALE)
+    return look.compare_formula(O, bo, R, br, ph["size"] * look.SCALE)
+
+
 def maths(spec, secs):
-    """every formula's LaTeX compiles and MathJax sets the original's characters in the same places of the structure
-    (secs: the question's sections) -> {"formulas": n, "bad": [{side, piece, page, tex, text, why, key
-    (maths_model.key_of)}], "ok"}"""
+    """every formula as the export draws it (assemble.formula_run: a hand fix, the model's verified reading or the
+    rules', with its own settings and its spacing fitted): its LaTeX compiles; read by the rules, MathJax sets the
+    original's characters in the same places of the structure (the places tell what is wrong); and drawn (MathJax's
+    SVG, rasterised at its printed size) it looks like the printed formula (look.py: a glyph missing, extra, out of
+    place, of another size or weight; turned formulas aside) -> {"formulas": n, "model": n read by hand or the model,
+    "looked": n compared by their ink, "bad": [{side, piece, page, tex, text, why, key (maths_model.key_of), looks?:
+    {why, measure}}], "ok"} (secs: the question's sections)"""
     from converter.sections import style_of, each_formula
-    from converter.maths_model import override, key_of
+    from converter.assemble import formula_run
+    from converter.maths_model import key_of
     from converter.mathjax import typeset, own
     from converter import tex as texmod
-    found, jobs, n_model = [], [], 0
-    for side, piece, src, sec, ph in each_formula(spec, secs):
-        if override(src, sec["page"], ph):
-            n_model += 1
-            continue                                          # the model's answer, checked when it was stored
-        t, expect = texmod.latex(ph, pages(src)[sec["page"]], style_of(src)["size"])
-        fid = f"f{len(found)}"
-        shown = sorted(texmod.canon(PIECE_CHARS.get(c, c)) for c, *_ in expect if PIECE_CHARS.get(c, c) not in "()[]{}")
-        printed = sorted(texmod.canon(PIECE_CHARS.get(c, c)) for c in ph["chars"].values()
-                         if not c.isspace() and PIECE_CHARS.get(c, c) not in "()[]{}")
-        missing = list((Counter(printed) - Counter(shown)).elements())
-        found.append({"side": side, "piece": piece, "page": sec["page"], "tex": t, "expect": expect, "text": ph["text"],
-                      "outline": ph.get("outline"), "size": ph["size"], "missing": missing,
-                      "key": key_of(src, sec["page"], ph)})
-        jobs.append({"id": fid, "tex": t, "size": ph["size"], **own(ph)})
+    found, jobs = [], []
+    for side, piece, src, sec, ph, after in each_formula(spec, secs):
+        turned = "rot" in sec
+        run, how, expect = formula_run(src, sec["page"], ph, style_of(src), turned, after)
+        missing = []
+        if how == "rules":                                    # (a hand fix or the model's: no reading to check)
+            shown = sorted(texmod.canon(PIECE_CHARS.get(c, c)) for c, *_ in expect if PIECE_CHARS.get(c, c) not in "()[]{}")
+            printed = sorted(texmod.canon(PIECE_CHARS.get(c, c)) for c in ph["chars"].values()
+                             if not c.isspace() and PIECE_CHARS.get(c, c) not in "()[]{}")
+            missing = list((Counter(printed) - Counter(shown)).elements())
+        found.append({"side": side, "piece": piece, "page": sec["page"], "tex": run["tex"], "expect": expect, "how": how,
+                      "text": ph["text"], "outline": ph.get("outline"), "size": ph["size"], "missing": missing,
+                      "key": key_of(src, sec["page"], ph), "ph": ph, "src": src, "turned": turned})
+        jobs.append({"id": f"f{len(found) - 1}", "tex": run["tex"], "size": ph["size"], **own(run)})
     results = typeset(jobs)
-    rep = {"formulas": len(found) + n_model, "model": n_model, "bad": []}
+    rep = {"formulas": len(found), "model": sum(f["how"] != "rules" for f in found), "looked": 0, "bad": []}
+    claimed = {(f["src"], f["page"], i) for f in found for i in f["ph"]["drawings"]}
     for k, f in enumerate(found):
         r = results[f"f{k}"]
         why = None
@@ -368,35 +395,70 @@ def maths(spec, secs):
             why = "does not compile: " + str(r.get("error"))[:80]
         elif f["missing"]:
             why = "glyphs left out of the LaTeX: " + "".join(f["missing"])[:40]
-        else:
-            want = by_place(f["expect"], f["size"])
-            got = by_place([(g["c"], g["path"], g["x"], g["y"], g["s"]) for g in r["glyphs"]], f["size"])
-            text = lambda d: {p: "".join(c for c, *_ in v) for p, v in d.items()}
-            tw, tg = text(want), text(got)
-            if tw != tg:
-                diff = {p: (tw.get(p, ""), tg.get(p, "")) for p in sorted(set(tw) | set(tg)) if tw.get(p) != tg.get(p)}
-                why = "differs: " + "; ".join(f"{p or 'base'} {a!r} vs {b!r}" for p, (a, b) in diff.items())[:160]
-            else:                                             # each glyph at the original's height within its part
-                off, sized = [], []                           # (a part's own baseline may sit higher or lower: MathType
-                for p in want:                                # stacks fractions taller than TeX), and at its size
-                    pairs = [(c, y0 - y1) for (c, y0, *_), (_, y1, *_) in zip(want[p], got[p]) if y0 is not None and y1 is not None]
-                    if pairs:
-                        shift = statistics.median(d for _, d in pairs)
-                        off += [(c, abs(d - shift)) for c, d in pairs]
-                    sized += [(c, p, s0, s1) for (c, _, _, s0), (_, _, _, s1) in zip(want[p], got[p]) if s0 and s1
-                              and max(s0 / s1, s1 / s0) > SIZE_TOL and c not in SIZED_APART
-                              and not (c in SCRIPT_SIGNS and p.rsplit("/", 1)[-1] in ("sup", "sub"))]
-                worst = max(off, key=lambda t: t[1], default=(None, 0.0))
-                if worst[1] > PLACE_TOL * f["size"]:
-                    why = f"placed differently: {worst[0]!r} {worst[1]:.1f} pt off"
-                elif sized:
-                    c, p, s0, s1 = max(sized, key=lambda t: max(t[2] / t[3], t[3] / t[2]))
-                    why = f"sized differently: {c!r} ({p or 'base'}) printed at {s0:.2f} of the formula, set at {s1:.2f}"
-        if why:
+        elif _unread(f, claimed):
+            why = f"a line inside it not read ({_unread(f, claimed)})"
+        elif f["how"] == "rules":
+            why = _places(f, r)
+        looks = None
+        if r["ok"] and r.get("svg") and not f["turned"] and not f["outline"]:
+            rep["looked"] += 1
+            res = _look(f, r)
+            if not res["ok"]:
+                looks = {"why": res["why"], "measure": res["measure"]}
+        if why or looks:
             rep["bad"].append({"side": f["side"], "piece": f["piece"], "page": f["page"], "tex": f["tex"],
-                               "text": f["text"], "why": why, "key": f["key"]})
+                               "text": f["text"], "why": why or f"looks: {looks['why']}", "key": f["key"],
+                               **({"looks": looks} if looks else {})})
     rep["ok"] = not rep["bad"]
     return rep
+
+
+_underlines = {}
+
+
+def _unread(f, claimed):
+    """the lines inside a formula's printed box (0.5 pt round it) that no formula of its question takes and that
+    underline nothing: a bar the reading missed (old AH 2011 scheme Q2's ½, its 4 pt bar under a 1 set tight on it,
+    read as a bracket's scripts) -> how many (the look cannot see them: it compares the formula's own ink)"""
+    from converter.page import pages
+    from converter.runs import underline_rules
+    pg = pages(f["src"])[f["page"]]
+    key = (f["src"], f["page"])
+    if key not in _underlines:
+        _underlines.clear()
+        _underlines[key] = underline_rules(pg["glyphs"], list(enumerate(pg["drawings"])))
+    b = f["ph"]["box"]
+    return sum(1 for i, d in enumerate(pg["drawings"])
+               if b[0] - 0.5 <= d["r"][0] and d["r"][2] <= b[2] + 0.5 and b[1] - 0.5 <= d["r"][1] and d["r"][3] <= b[3] + 0.5
+               and (f["src"], f["page"], i) not in claimed and i not in _underlines[key])
+
+
+def _places(f, r):
+    """the rules' reading against MathJax's: the same characters in each place of the structure, each at the printed
+    height within its place and at its printed size -> why not, or None"""
+    want = by_place(f["expect"], f["size"])
+    got = by_place([(g["c"], g["path"], g["x"], g["y"], g["s"]) for g in r["glyphs"]], f["size"])
+    text = lambda d: {p: "".join(c for c, *_ in v) for p, v in d.items()}
+    tw, tg = text(want), text(got)
+    if tw != tg:
+        diff = {p: (tw.get(p, ""), tg.get(p, "")) for p in sorted(set(tw) | set(tg)) if tw.get(p) != tg.get(p)}
+        return "differs: " + "; ".join(f"{p or 'base'} {a!r} vs {b!r}" for p, (a, b) in diff.items())[:160]
+    off, sized = [], []                                       # (a part's own baseline may sit higher or lower: MathType
+    for p in want:                                            # stacks fractions taller than TeX), and at its size
+        pairs = [(c, y0 - y1) for (c, y0, *_), (_, y1, *_) in zip(want[p], got[p]) if y0 is not None and y1 is not None]
+        if pairs:
+            shift = statistics.median(d for _, d in pairs)
+            off += [(c, abs(d - shift)) for c, d in pairs]
+        sized += [(c, p, s0, s1) for (c, _, _, s0), (_, _, _, s1) in zip(want[p], got[p]) if s0 and s1
+                  and max(s0 / s1, s1 / s0) > SIZE_TOL and c not in SIZED_APART
+                  and not (c in SCRIPT_SIGNS and p.rsplit("/", 1)[-1] in ("sup", "sub"))]
+    worst = max(off, key=lambda t: t[1], default=(None, 0.0))
+    if worst[1] > PLACE_TOL * f["size"]:
+        return f"placed differently: {worst[0]!r} {worst[1]:.1f} pt off"
+    if sized:
+        c, p, s0, s1 = max(sized, key=lambda t: max(t[2] / t[3], t[3] / t[2]))
+        return f"sized differently: {c!r} ({p or 'base'}) printed at {s0:.2f} of the formula, set at {s1:.2f}"
+    return None
 
 
 def structure(spec, q):

@@ -84,7 +84,7 @@ class Store:
     def _db(self):
         if self._con is None:
             os.makedirs(DIR, exist_ok=True)
-            con = sqlite3.connect(self.path)
+            con = sqlite3.connect(self.path, timeout=120)    # (a run's workers share it: one waits for another's commit)
             con.execute("pragma journal_mode = wal")     # (a cache: a commit need not wait for the disk; a figure
             con.execute("pragma synchronous = off")      # rebuilt is a commit, a thousand of them were 12 s)
             con.execute("create table if not exists kept (key text primary key, value blob)")

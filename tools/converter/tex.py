@@ -31,6 +31,13 @@ SYMBOL_TEX = {"×": r"\times", "→": r"\rightarrow", "←": r"\leftarrow", "≈
 LONG = {"→": "⟶", "⇒": "⟹"}   # an arrow printed long (its head after a shaft of extenders) and its long form
 LEFT, RIGHT = {"(": r"\left(", "[": r"\left[", "{": r"\left\{"}, {")": r"\right)", "]": r"\right]", "}": r"\right\}"}
 BIG_OPS = {"∫": r"\int", "∑": r"\sum", "∏": r"\prod", "∮": r"\oint"}
+
+
+def _large(c):
+    """a big operator printed large (BIG times its line or more: MathType's 1.5 em) in display style, the rest of its
+    formula as it was: \\mathop{\\displaystyle\\int} (MathJax draws it in Symbol's shape at 1.5 em: mathjax_glyphs.py)"""
+    return r"\mathop{\displaystyle" + BIG_OPS[c] + "}"
+
 BIG = 1.2              # a big operator this much larger than its line's text has its limits over and under it
                        # (MathType's ∫ in the AH schemes, "s = ∫₀⁸ v dt": the ∫ at 1.5 em, 31 pt from limit to limit;
                        # MathJax's \int\limits 29 pt, in display style 35)
@@ -91,6 +98,27 @@ def _greek(c):
 
 def _italic(g):
     return g["i"] or "\U0001d400" <= g["c"] <= "\U0001d7ff"
+
+
+def _bold(g):
+    """a letter printed bold (a vector's i, j, k: AH Mathematics 2016 Q14): \\mathbf, \\boldsymbol where italic"""
+    return bool(g.get("b")) and unicodedata.normalize("NFKC", g["c"])[:1].isalpha()
+
+
+def bold_form(c):
+    """a letter as its mathematical bold character (i -> 𝐢), as MathJax names a bold glyph: the maths check compares
+    letters so, their weight with them (checks.by_place)"""
+    m = re.fullmatch(r"(?:LATIN|GREEK) (SMALL|CAPITAL) LETTER (\w+)", unicodedata.name(c, ""))
+    try:
+        return unicodedata.lookup(f"MATHEMATICAL BOLD {m.group(1)} {m.group(2)}") if m else c
+    except KeyError:
+        return c
+
+
+def _want(g):
+    """a glyph as the maths check expects MathJax to set it (canon; a bold letter as its bold form)"""
+    c = canon(g["c"])
+    return bold_form(c) if _bold(g) and len(c) == 1 else c
 
 
 def _cy(g):
@@ -309,12 +337,13 @@ def _items(gs, ds, size, held=()):
             found.append({"gs": got, "ds": [bar] + [d for it in inner for d in it["ds"]], "y": y + 0.3 * size, "full": None,
                           "x0": min([x0] + [g["bb"][0] for g in got]), "x1": max([x1] + [g["bb"][2] for g in got])})
     rest = [g for g in gs if id(g) not in taken]
-    top = max([g["sz"] for g in gs] + [g["sz"] for it in found for g in it["gs"]], default=size)
+    top = max([g["sz"] for g in gs if g["c"] not in BIG_OPS] + [g["sz"] for it in found for g in it["gs"]], default=size)
     for it in found:                                      # (a fraction set small, an exponent's ½, is no line of its
         if it["full"] is None:                            # own: 2017 AH Mathematics scheme Q6's "(1 − u²)^½")
             it["full"] = max(g["sz"] for g in it["gs"]) >= 0.8 * top
-    return found + [{"gs": [g], "ds": [], "y": g["y"], "full": g["sz"] >= 0.8 * top, "x0": g["bb"][0], "x1": g["bb"][2]}
-                    for g in rest]
+    return found + [{"gs": [g], "ds": [], "y": g["y"], "full": g["sz"] >= 0.8 * top and g["c"] not in BIG_OPS,
+                     "x0": g["bb"][0], "x1": g["bb"][2]} for g in rest]     # (a big operator, set large and low, is no
+                                                                            # line of its own: 2016 scheme Q9's ∫)
 
 
 LINE = 0.6             # em: a fraction's or a root's part in a matrix is the line within this of its bar's side
@@ -399,11 +428,28 @@ def _matrices(gs, ds, path, expect, size):
         env = ENVIRONMENT[left["k"]]
         used = {id(g) for g in inner} | left["ids"] | right["ids"]
         used_d = {id(d) for d in inner_d}
-        tok = {"tok": rf"\begin{{{env}}}{body}\end{{{env}}}", "c": "", "sz": size, "x0": left["x0"], "x1": right["x1"],
+        seps = _separators(spans, inner_d, left["bot"] - left["top"])
+        if seps:                                           # an augmented matrix: a rule down between two columns
+            cols = "".join("c" + ("|" if k + 1 in seps else "") for k in range(len(spans)))
+            tex = rf"\left{left['k']}\begin{{array}}{{{cols}}}{body}\end{{array}}\right{right['k']}"
+        else:
+            tex = rf"\begin{{{env}}}{body}\end{{{env}}}"
+        tok = {"tok": tex, "c": "", "sz": size, "x0": left["x0"], "x1": right["x1"],
                "y": (left["top"] + left["bot"]) / 2 + 0.3 * size, "bb": [left["x0"], left["top"], right["x1"], left["bot"]]}
         rest = [g for g in gs if id(g) not in used] + [tok]
         return _matrices(rest, [d for d in ds if id(d) not in used_d], path, expect, size)
     return gs, ds
+
+
+def _separators(spans, ds, height):
+    """an augmented matrix's separators: the gaps between its columns (k: between spans k - 1 and k) that upright rules
+    run down, over half its height in all (one stroke, or one a row: 2016 AH scheme Q4's) -> {k}"""
+    out = set()
+    for k in range(1, len(spans)):
+        rules = [d for d in ds if d["k"] == "v" and spans[k - 1][1] - 0.5 <= (d["r"][0] + d["r"][2]) / 2 <= spans[k][0] + 0.5]
+        if sum(d["r"][3] - d["r"][1] for d in rules) >= 0.5 * height:
+            out.add(k)
+    return out
 
 
 def _block(gs, ds, path, expect, size):
@@ -485,7 +531,7 @@ def _limited(gs, ds, path, expect, size):
         if not any(lim[side][1] for side in lim):
             continue
         expect.append((op["c"], path, op["bb"][0], None, None))   # (its baseline and size MathJax's: not checked)
-        tex, used, used_d = BIG_OPS[op["c"]] + r"\limits", {id(op)}, set()
+        tex, used, used_d = _large(op["c"]) + r"\limits", {id(op)}, set()
         for side, script, place in ((1, "_", "under"), (-1, "^", "over")):
             parts, part_d = lim[side]
             if parts:
@@ -560,14 +606,34 @@ def _fraction(bar, y, num, den, rest_d, path, expect, size, lo=-1e9, hi=1e9):
 
 
 def _tall(gs):
-    """bracket pieces stacked at one x -> one bracket pseudo-glyph each"""
+    """bracket pieces stacked at one x -> one bracket pseudo-glyph each; a modulus's bars drawn as strokes (maths.py's
+    drawn_brackets: MathType sizes them to what they hold) -> one each, sized by their printed height"""
     pieces = [g for g in gs if "tok" not in g and g["c"] in BRACKET]
-    rest = [g for g in gs if "tok" in g or g["c"] not in BRACKET]
+    bars = [g for g in gs if "tok" not in g and g["c"] == "|" and g.get("drawn") is not None]
+    rest = [g for g in gs if "tok" in g or g["c"] not in BRACKET and not any(g is b for b in bars)]
+    for b in bars:
+        rest.append({"tall": "|", "x0": b["bb"][0], "x1": b["bb"][2], "h": b["bb"][3] - b["bb"][1]})
     for st in stacks(pieces):
         kind = bracket_of(st)
         if kind:
-            rest.append({"tall": kind, "x0": st[0]["bb"][0], "x1": st[0]["bb"][2]})
+            rest.append({"tall": kind, "x0": st[0]["bb"][0], "x1": st[0]["bb"][2],
+                         "h": max(g["bb"][3] for g in st) - min(g["bb"][1] for g in st)})
     return rest
+
+
+SIZED = (r"\big", r"\Big", r"\bigg", r"\Bigg")    # TeX's fixed bracket sizes, and the height MathJax draws each
+DRAWN = {"[": (0.88, 1.20, 1.63, 2.05, 2.47),          # (em of ink: plain, then each size; a bracket's, a bar's)
+         "|": (0.80, 1.39, 1.66, 2.39, 3.07)}
+
+
+def _sized(br, h, size, opening):
+    """a tall bracket with no partner in its formula (an evaluation's "[" whose "]" ends the next line's, a brace by
+    two lines: old AH 2011 scheme Q2) or a drawn bar (2016 AH scheme Q12's |f(x) − c|) at TeX's fixed size nearest
+    its printed height h (pt), or plain"""
+    tex = {"{": r"\{", "}": r"\}"}.get(br, br)
+    heights = DRAWN["|" if br == "|" else "["]
+    k = min(range(len(heights)), key=lambda j: abs(heights[j] - h / size))
+    return tex if k == 0 else SIZED[k - 1] + ("l" if opening else "r") + tex
 
 
 def _ch(g):
@@ -580,6 +646,10 @@ def _ch(g):
         inner = _ch({k: v for k, v in g.items() if k != "acc"})
         upright = g["c"].isascii() and g["c"].isalpha() and not _italic(g)
         return ACCENTS[g["acc"]["c"]] + "{" + (r"\mathrm{" + inner + "}" if upright else inner) + "}"
+    if _bold(g):                                          # (bold: upright \mathbf, italic \boldsymbol)
+        inner = _ch({**g, "b": False})
+        inner = inner[len(r"\mathrm{"):-1] if inner.startswith(r"\mathrm{") else inner
+        return (r"\boldsymbol{" if _italic(g) else r"\mathbf{") + inner + "}"
     c = g["c"]
     if c == "⎯":                                             # an arrow's extender (Symbol draws long arrows in pieces)
         return ""
@@ -620,7 +690,7 @@ def _big_ops(items, path, expect):
         small = [g for g in out if "tok" not in g and "tall" not in g and g is not op and g["sz"] < FULL * body]
         over, under = _limit(op, small, -1), _limit(op, small, 1)
         expect.append((op["c"], path, op["bb"][0], None, None))   # (its baseline and size MathJax's: not checked)
-        tex = BIG_OPS[op["c"]] + (r"\limits" if over or under else "")
+        tex = _large(op["c"]) + (r"\limits" if over or under else "")
         if under:
             tex += "_{" + _chars(under, (path + "/under").strip("/"), expect) + "}"
         if over:
@@ -651,12 +721,14 @@ def _over(items, path, expect, size):
 
 LABELLED = {"→": r"\xrightarrow", "⟶": r"\xrightarrow", "←": r"\xleftarrow", "⟵": r"\xleftarrow"}
 LABEL = 1.5            # em of its arrow: a label's baseline is no further over the arrow's (or under it)
+FULL_LABEL = 0.8       # of its arrow's size: a label printed this big or bigger is set at the formula's size
 
 
 def _labelled(items, path, expect):
     """an arrow with a label set over it or under it, within its length (a decay's "→" with its β over it: Higher 2020
-    P1 Q16; a reaction's conditions) -> \\xrightarrow[under]{over}; MathType sizes a label as it will (its size not
-    checked)"""
+    P1 Q16; a reaction's conditions) -> \\xrightarrow[under]{over}; a label printed at about its arrow's size (2022
+    P1 Q13's α and β) \\textstyle, else a script's, as \\xrightarrow sets it (MathType sizes a label as it will: its
+    size not checked)"""
     glyphs = [g for g in items if "tok" not in g and "tall" not in g]
     for a in [g for g in glyphs if g["c"] in LABELLED]:
         x0, x1 = a["bb"][0] - 0.1 * a["sz"], a["bb"][2] + 0.1 * a["sz"]
@@ -670,7 +742,8 @@ def _labelled(items, path, expect):
         for name, gs in (("over", over), ("under", under)):
             if gs:
                 start = len(expect)
-                parts[name] = _chars(gs, (path + "/" + name).strip("/"), expect)
+                parts[name] = ("\\textstyle " if statistics.median(g["sz"] for g in gs) >= FULL_LABEL * a["sz"] else "") + \
+                    _chars(gs, (path + "/" + name).strip("/"), expect)
                 expect[start:] = [(c, p, x, y, None) for c, p, x, y, _ in expect[start:]]
         used = {id(g) for g in [a] + over + under}
         bs = [g["bb"] for g in [a] + over + under]
@@ -823,7 +896,7 @@ def _atoms(seq, levels):
 def _emit(atoms, toks, path, expect, size):
     """the atoms as LaTeX pieces: spaces from the gaps between them, upright letters as words, scripts after and
     before their bases, a product's dot told from a decimal point, a dash joining two names"""
-    out, prev_end, prev_c = [], None, None
+    out, prev_end, prev_c, bars = [], None, None, 0
     has_left = any("tall" in t and t["tall"] in LEFT for t in toks)
     has_right = any("tall" in t and t["tall"] in RIGHT for t in toks)
     upright_run = []
@@ -861,13 +934,16 @@ def _emit(atoms, toks, path, expect, size):
         elif "tall" in b:
             flush()
             br = b["tall"]
-            out.append(pre + ((LEFT if br in LEFT else RIGHT)[br] if has_left and has_right else
-                              (r"\{" if br == "{" else r"\}" if br == "}" else br)) + post)
+            opening = br in "([{" or br == "|" and bars % 2 == 0
+            bars += br == "|"
+            out.append(pre + ((LEFT if br in LEFT else RIGHT)[br] if has_left and has_right and br != "|" else
+                              _sized(br, b.get("h", 0.0), size, opening)) + post)
             expect.append((br, path, b["x0"], None, None))
         else:
-            expect.append((canon(c), path, b["bb"][0], b["y"], b.get("sz")))
+            expect.append((_want(b), path, b["bb"][0], b["y"], b.get("sz")))
             _expect_accent(b, path, expect)
-            upright = c.isascii() and c.isalpha() and not _italic(b) and not b.get("acc") and b.get("cancel") is None
+            upright = c.isascii() and c.isalpha() and not _italic(b) and not b.get("acc") and b.get("cancel") is None \
+                and not _bold(b)
             post = _scripts(a["post"][1], a["post"][-1], path, expect)
             if upright:                                      # (after its prescripts: ⁴₂He is {}^{4}_{2}\mathrm{He})
                 if pre:
@@ -934,8 +1010,11 @@ def _chars(gs, path, expect):
         if run:
             word = "".join(run)
             operand = nxt is not None and (nxt.isalnum() or nxt in "([{")
-            out.append(_upright(word, text=False) if kind == "rm" and operand else r"\mathrm{" + word + "}" if kind == "rm"
-                       else word if len(word) == 1 else r"\mathit{" + word + "}")
+            if kind.startswith("bf"):                     # (bold: upright \mathbf, italic \boldsymbol)
+                out.append((r"\boldsymbol{" if kind == "bfit" else r"\mathbf{") + word + "}")
+            else:
+                out.append(_upright(word, text=False) if kind == "rm" and operand else r"\mathrm{" + word + "}"
+                           if kind == "rm" else word if len(word) == 1 else r"\mathit{" + word + "}")
         run, kind = [], None
     for g in sorted(gs, key=lambda g: g["bb"][0]):
         c = unicodedata.normalize("NFKC", g.get("c", "") or "x")[:1]
@@ -945,14 +1024,14 @@ def _chars(gs, path, expect):
                               if g.get("small") else g["tok"]) + "}")
             prev = g
             continue
-        expect.append((canon(g["c"]), path, g["bb"][0], g["y"], g.get("sz")))
+        expect.append((_want(g), path, g["bb"][0], g["y"], g.get("sz")))
         _expect_accent(g, path, expect)
         if prev is not None and g["bb"][0] - prev["bb"][2] > 0.25 * g["sz"]:       # (a quarter em: a space)
             flush(c)
             out.append(r"\ ")
         letter = unicodedata.normalize("NFKC", g["c"])
         if letter.isascii() and letter.isalpha() and not g.get("acc"):
-            face = "it" if _italic(g) else "rm"
+            face = ("bf" if _bold(g) else "") + ("it" if _italic(g) else "rm")
             if kind is not None and face != kind:
                 flush(letter[:1])
             run.append(letter); kind = face

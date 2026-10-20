@@ -265,6 +265,8 @@ def _overlap_x(a, b, tol=0.5):
 
 ABOVE_TOL = 2.0      # pt: an object starting above another is above it though their printed boxes overlap this much
 STOP_TOL = 4.0       # pt: an object starting this far inside a text's printed box still stops it (a brace beside it)
+CLEAR = 1.5          # pt: a line stays at least this far from what stands beside it (old 2007 scheme Q28 (a): printed
+                     # against its brace, the site's face drawn there met it)
 
 
 def _obstacles(piece):
@@ -367,7 +369,7 @@ def _line_rooms(o, st, obstacles, at):
             start, end = x + p["x"] * f, x + (p["x"] + p["width"]) * f
         starts = [_left_in(q, seg, top, bottom) for obj, q, seg in obstacles if obj is not o]
         stops = [x for x in starts if x is not None and x >= end - STOP_TOL and x > start + 1.0]
-        out.append(min(stops) - x - min(2.0, max(0.0, min(stops) - end)) if stops else None)
+        out.append(min(stops) - x - min(2.0, max(CLEAR, min(stops) - end)) if stops else None)
     return out
 
 

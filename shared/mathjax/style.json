@@ -1,7 +1,9 @@
 {
-  "_": "MathType's spacing and sizes for MathJax, fitted to the printed formulas (docs/converter.md, 'MathJax'): script size, the papers' numbers' share of the maths size (MathType: 11 pt digits in 12 pt maths), TeX's operator spaces (em), font parameters (em)",
+  "_": "MathType's spacing and sizes for MathJax, fitted to the printed formulas (docs/converter.md, 'MathJax'): script size, the papers' numbers' share of the maths size (MathType: 11 pt digits in 12 pt maths), a tall bracket's reach over and under its content (fence, em each way: MathType's, where TeX's meets it; fitted by the brackets' height, median printed over drawn 1.0 in AH Mathematics and AH Physics), a power on a closing bracket raised at least so far (close_sup, em: MathType's 0.59-0.72 at the median where TeX's is a letter's 0.42; fitted by the look, formulas with one passing 27 to 40 of 55 in Higher, 64 to 77 of 121 in AH Physics), TeX's operator spaces (em), font parameters (em)",
   "script": 0.6621,
   "number": 0.9167,
+  "fence": 0.08,
+  "close_sup": 0.56,
   "space": {"mediummathspace": 0.1472, "thickmathspace": 0.2328, "thinmathspace": 0.08},
   "params": {"sup2": 0.423, "sub1": 0.255, "sub2": 0.262, "num1": 0.616, "denom1": 0.776, "sup_drop": 0.431,
              "scriptspace": 0.05, "nulldelimiterspace": 0}

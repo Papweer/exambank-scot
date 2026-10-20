@@ -108,7 +108,7 @@ def main():
         found = collect(SP.distinct_ids() if "--all" in args else testset_ids())
         json.dump(found, open(cache, "w"))
     cur = json.loads(args[args.index("--eval") + 1]) if "--eval" in args else \
-        {k: v for k, v in style.items() if k in ("script", "space", "params")}
+        {k: v for k, v in style.items() if k in ("script", "space", "params", "fence", "close_sup")}
     print("start", json.dumps(cur), evaluate(found, cur, style["number"], detail=True), flush=True)
     if "--fit" not in args:
         return

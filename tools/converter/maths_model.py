@@ -15,7 +15,10 @@ model from their image. Paid: within the maintainer's budget, as batches; answer
 
 Each formula is sent as a picture of its place on the page with its text layer and the rules' reading (and why that
 failed); the answer is kept only if MathJax compiles it, it holds the text layer's characters (more only where the
-formula has characters drawn as outlines) and its ink has as many separate marks as the original's (within one).
+formula has characters drawn as outlines) and, drawn with the formula's own settings, it looks like the printed
+formula as the maths check judges every formula (look.compare_formula). Only formulas the rules may have misread
+are asked: a failure of the reading, or a look differing by ASK em² in one place or more, or drawn 1.25 times
+taller or shorter (a look's smaller differences are MathType's spacing, which an answer would only repeat).
 A second try gets the reason the first failed. Each try goes as one batch (tools/batches.py: half the price, every paid
 request's way) and the stage waits for it (a day at most); a run stopped while waiting leaves the batch's id in
 cache/maths_model_batch.json, and the next run collects it rather than paying for it again. Model: CONVERT_MODEL,
@@ -31,6 +34,7 @@ MODEL = os.environ.get("CONVERT_MODEL", "claude-opus-5-5")
 STORE = os.path.join(COURSE_DIR, "maths_model.json")
 SCALE = 4
 TRIES = 2
+ASK = 0.05         # em²: a look's difference in one place this big or more may be a misreading (asked)
 SYSTEM = f"You transcribe one formula from an SQA {CONFIG['name']} exam paper or marking scheme into LaTeX for MathJax 4.\n" + """\
 Write exactly what is printed, in the order printed, nothing added or left out:
 - italic letters as plain letters (x, v, E); upright letters in units, labels and element symbols as \\mathrm{} (\\mathrm{m\\,s^{-1}}, \\mathrm{He}); words as \\text{}
@@ -173,24 +177,16 @@ def _image(src, page, box, pad=4.0):
     return pix
 
 
-def _marks_of_pix(pix):
-    from converter.compare import components, MARK_INK, _gray
-    return components(_gray(pix) < MARK_INK)
+_originals = []
 
 
-def _svg_marks(svg):
-    """the separate marks of a typeset formula, drawn at the comparison's scale"""
-    page = pymupdf.open(stream=svg.encode(), filetype="svg")[0]
-    pix = page.get_pixmap(matrix=pymupdf.Matrix(SCALE, SCALE), alpha=False)
-    return _marks_of_pix(pix)
-
-
-def verify(tex, f, original_marks):
-    """(ok, why) for an answer: it compiles, holds the text layer's characters, and has the original's marks (± 1)"""
+def verify(tex, f):
+    """(ok, why) for an answer: it compiles, holds the text layer's characters, and looks like the printed formula"""
     from converter.checks import PIECE_CHARS
     from converter.mathjax import typeset
     from converter.tex import canon
-    r = typeset([{"id": "a", "tex": tex, "size": f["size"]}])["a"]
+    from converter import look
+    r = typeset([{"id": "a", "tex": tex, "size": f["size"], **f["own"]}])["a"]
     if not r["ok"]:
         return False, "does not compile: " + str(r.get("error"))[:100]
     norm = lambda c: canon(PIECE_CHARS.get(c, c))
@@ -202,11 +198,29 @@ def verify(tex, f, original_marks):
             return False, "leaves out " + "".join((want - got).elements())
     elif got != want:
         return False, "characters differ: missing " + "".join((want - got).elements()) + ", extra " + "".join((got - want).elements())
-    svg = r["svg"].replace("currentColor", "#000")
-    marks = _svg_marks(svg)
-    if abs(marks - original_marks) > 1:
-        return False, f"{marks} separate marks against the original's {original_marks}"
-    return True, None
+    if not _originals:
+        _originals.append(look.Originals())
+    O, bo, _ = look.printed_formula(f["look"], look.SCALE, _originals[0])
+    R, br = look.svg_ink(r["svg"], f["size"], look.SCALE)
+    res = look.compare_formula(O, bo, R, br, f["size"] * look.SCALE)
+    return (True, None) if res["ok"] else (False, "it does not look like the printed one: " + res["why"])
+
+
+def _own(run):
+    """a formula's own settings as an answer of the model's is drawn with them (not the spacing fitted to the rules'
+    reading: formula_run fits none for it)"""
+    from converter.mathjax import own
+    return {k: v for k, v in own(run).items() if k not in ("rel", "bin")}
+
+
+def _worth(bad):
+    """a failing formula the model may read better: its reading failed, or its look differs by ASK in one place or
+    its height by 1.25"""
+    looks = bad.get("looks")
+    if not bad["why"].startswith("looks:") or not looks or not looks.get("measure"):
+        return True
+    m = looks["measure"]
+    return max([a for side in m["far"] for a, _ in side] + [0.0]) >= ASK or not 0.8 <= m["tall"] <= 1.25
 
 
 def failing(ids):
@@ -215,35 +229,66 @@ def failing(ids):
     from converter.sections import sections, style_of, each_formula
     from converter import tex as texmod
     from converter.page import pages
+    from converter.assemble import formula_run
     out = []
     for qid in ids:
         sp = spec_mod.spec(qid)
         secs = sections(sp)
-        bad = {b["key"]: b["why"] for b in checks.maths(sp, secs)["bad"]}
+        bad = {b["key"]: b for b in checks.maths(sp, secs)["bad"] if _worth(b)}
         if not bad:
             continue
-        for side, piece, src, sec, ph in each_formula(sp, secs):
+        for side, piece, src, sec, ph, _ in each_formula(sp, secs):
             key = key_of(src, sec["page"], ph)
             if key not in bad or _find(_store(), src, sec["page"], ph) or _find(_by_hand(), src, sec["page"], ph):
                 continue
             t, _ = texmod.latex(ph, pages(src)[sec["page"]], style_of(src)["size"])
-            out.append({"qid": qid, "src": src, "page": sec["page"], "box": ph["box"], "tex": t, "why": bad[key],
-                        "size": ph["size"], "outline": ph.get("outline"),
+            out.append({"qid": qid, "src": src, "page": sec["page"], "box": ph["box"], "tex": t, "why": bad[key]["why"],
+                        "size": ph["size"], "outline": ph.get("outline"), "own": _own(formula_run(src, sec["page"], ph,
+                                                                                                style_of(src))[0]),
+                        "look": {"doc": src, "page": sec["page"], "glyphs": ph["glyphs"], "drawings": ph["drawings"],
+                                 "box": ph["box"], "y": ph["y"], "size": ph["size"]},
                         "chars": [ph["chars"][n] for n in sorted(ph["chars"], key=lambda n: n)],
                         "text": ph["text"], "key": key})
     return out
 
 
+def recheck(ids):
+    """the stored answers of these questions judged again as an answer is judged now (verify: free, no model call):
+    those that no longer pass are kept, not used (the rules' reading is), and not asked again"""
+    from converter import spec as spec_mod
+    from converter.sections import sections, style_of, each_formula
+    from converter.assemble import formula_run
+    store, changed = _store(), 0
+    for qid in ids:
+        sp = spec_mod.spec(qid)
+        for side, piece, src, sec, ph, _ in each_formula(sp, sections(sp)):
+            a = _find(store, src, sec["page"], ph)
+            if not a or a.get("not_formula") or not a.get("tex"):
+                continue
+            f = {"size": ph["size"], "outline": ph.get("outline"), "chars": [ph["chars"][n] for n in sorted(ph["chars"])],
+                 "own": _own(formula_run(src, sec["page"], ph, style_of(src))[0]),
+                 "look": {"doc": src, "page": sec["page"], "glyphs": ph["glyphs"], "drawings": ph["drawings"],
+                          "box": ph["box"], "y": ph["y"], "size": ph["size"]}}
+            ok, why = verify(a["tex"], f)
+            if ok != a.get("ok") or why != a.get("why"):
+                a["ok"], a["why"] = ok, why
+                changed += 1
+    if changed:
+        _save(store)
+    print(f"{changed} stored answers judged anew")
+
+
 def run(ids):
+    recheck(ids)
     store, todo, spent = _store(), failing(ids), Counter()
-    asked = {}                                            # key -> (formula, picture, note, its ink's marks)
+    asked = {}                                            # key -> (formula, picture, note)
     for f in todo:
         pix = _image(f["src"], f["page"], f["box"])
         img = {"type": "image", "source": {"type": "base64", "media_type": "image/png",
                                            "data": base64.b64encode(pix.tobytes("png")).decode()}}
         note = (f"The PDF's text layer has these characters, left to right: {f['text']}\n"
                 f"Our rules read it as: {f['tex']}\nThat failed the check: {f['why']}")
-        asked[f["key"]] = (f, img, note, _marks_of_pix(_image(f["src"], f["page"], f["box"], pad=0.5)))
+        asked[f["key"]] = (f, img, note)
     last, left = {}, list(asked)
     for attempt in range(TRIES):
         if not left:
@@ -262,7 +307,7 @@ def run(ids):
                 store[k] = {"tex": "", "not_formula": answer.split(":", 1)[-1].strip(), "model": MODEL, "ok": False,
                             "qid": f["qid"], "rules": f["tex"], "usage": usage}
             else:
-                ok, why = verify(answer, f, asked[k][3])
+                ok, why = verify(answer, f)
                 store[k] = {"tex": answer, "model": MODEL, "ok": ok, "why": why, "qid": f["qid"], "rules": f["tex"],
                             "usage": usage}
                 if not ok:

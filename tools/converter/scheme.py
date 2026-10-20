@@ -140,7 +140,7 @@ def _line_marks(objs, keep):
             objs[k] = {"t": "text", **({"id": o["id"]} if "id" in o else {}), "x": o["x"], "y": o["y"],
                        "w": round(0.62 * size * max(1, len(fill.get("s", ""))) + 1.0, 2),
                        "paras": [{"runs": [{"s": fill.get("s", ""), "b": 1, **({"size": fill["size"]} if "size" in fill else {})}]}],
-                       **({k: o[k] for k in ("from", "_words") if o.get(k)})}
+                       **({k: o[k] for k in ("from", "_words", "_at") if o.get(k)})}
         _line_marks(o.get("children", []), keep)
         for cell in o.get("cells", []):
             _line_marks(cell["children"], keep)

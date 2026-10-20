@@ -3,7 +3,8 @@
   piece_items(spec, side, piece) -> per region: (page, rect, glyphs, drawings) of the piece, furniture and slots
       left out (made once per question)
   sections(spec) -> {"paper" | "ms": {piece key: [section]}}
-  each_formula(spec, secs) -> every formula of the sections: (side, piece key, document, section, its placeholder)
+  each_formula(spec, secs) -> every formula of the sections: (side, piece key, document, section, its placeholder,
+      the text printed straight after it)
   fit(sec, right, style) -> a section's breaks judged again for a column edge found later (a table's cell)
   style_of(src) / own_of(src) -> a document's text style / its own measures (for the layout check)
 
@@ -333,15 +334,17 @@ def _spacing(rec, space):
 
 
 def each_formula(spec, secs):
-    """every formula of a question's sections, in order: (side, piece key, document, section, its placeholder `ph`)"""
+    """every formula of a question's sections, in order: (side, piece key, document, section, its placeholder `ph`,
+    the text printed straight after it)"""
     for side, pieces in secs.items():
         src = spec["paper"] if side == "paper" else spec["ms"]
         for key, ss in pieces.items():
             for sec in ss:
                 for para in sec["paras"]:
-                    for r in para["runs"]:
+                    rs = para["runs"]
+                    for i, r in enumerate(rs):
                         if r.get("ph"):
-                            yield side, key, src, sec, r["ph"]
+                            yield side, key, src, sec, r["ph"], rs[i + 1].get("s", "") if i + 1 < len(rs) else ""
 
 
 def sections(spec):

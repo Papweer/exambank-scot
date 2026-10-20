@@ -32,6 +32,8 @@ from converter import names as names_mod, spec, checks, review, compare, export
 
 
 QUESTION_LIMIT = 60     # s: no question takes this long (the slowest, 2023 P2 Q9's 74,000 strokes, ~15 s)
+WORKERS = max(1, min(12, (os.cpu_count() or 4) - 2))    # processes a run spreads questions over
+SHOOTERS = 10           # browser pages drawing pieces side by side for the comparison
 
 
 class QuestionTimeout(BaseException):
@@ -271,8 +273,17 @@ class Questions(Stage):
     def check(self, b):
         export.collect(b.question, self.qs, self.jobs)
 
-    def finish(self, ids):
+    def flush(self):
+        """the questions collected so far written, their formulas in one MathJax batch (a worker's, at its end)"""
         export.write(self.qs, self.jobs)
+        self.qs, self.jobs = [], {}
+
+    def finish(self, ids):
+        self.flush()
+        return self.listed(ids)
+
+    def listed(self, ids):
+        """the list the review page shows (the questions written by the workers)"""
         n = review.question_list(ids)
         return (f"{n} questions listed; open http://127.0.0.1:8770/tools/devsite/review.html "
                 f"(with .venv/bin/python tools/serve.py running)")
@@ -282,30 +293,94 @@ STAGES = (Layout, Maths, Coverage, Reset, Structure, Questions)   # the order a 
                                                                   # a question's sections before its assembly
 
 
-def run(names, ids):
-    """the named stages over the questions in one process: each question built once (Build), its reports saved, then
-    each stage's lines and summary; a batch step (the export's MathJax) after the last question -> how many failed"""
+def by_paper(ids):
+    """the questions by paper, the papers with most questions first (a worker takes a paper at a time: its documents
+    are loaded once; the longest go first, so the run ends together)"""
+    papers = {}
+    for qid in ids:
+        papers.setdefault(qid.rsplit("_", 2)[0], []).append(qid)
+    return sorted(papers.values(), key=len, reverse=True)
+
+
+def pool_of(tasks):
+    """the process pool a run spreads its papers over: WORKERS at most, each process ending after one paper (what
+    it loaded leaves memory with it), its numerical libraries on one thread (the processes are the parallelism)"""
+    import multiprocessing
+    for var in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
+        os.environ[var] = "1"
+    return multiprocessing.get_context("forkserver").Pool(max(1, min(WORKERS, tasks)), maxtasksperchild=1)
+
+
+def _one(stages, qid):
+    """one question's stages (Build: built once for them all), its reports and times saved -> ({stage: report},
+    seconds it took, its peak)"""
+    b, secs, reps = Build(qid), {}, {}
+    for st in stages:
+        t0 = time.perf_counter()
+        r = st.check(b)
+        secs[st.name] = round(time.perf_counter() - t0, 2)       # (a question's shared work in the first stage
+        if r is not None:                                         #  needing it: the spec in layout, assembly in reset)
+            review.save_report(qid, st.name, r)
+            reps[st.name] = r
+    path = os.path.join(review.REVIEW_DIR, f"{qid}.times.json")
+    old = json.load(open(path)) if os.path.exists(path) else {}
+    now = {**old, **secs}
+    total = sum(v for k, v in now.items() if not k.startswith("_"))
+    now["_peak"] = round(max(old.get("_peak", 0), total), 2)    # (the most it has taken: a run that rebuilt its
+    review.save_report(qid, "times", now)                        #  caches, not a cached one)
+    return reps, now["_peak"]
+
+
+def _chunk(args):
+    """a worker's share of a run: a paper's questions (its documents loaded once), each within `limit` seconds; the
+    export's questions written at the end -> [(qid, {stage: report}, peak)]"""
+    names, qids, limit = args
     stages = [S() for S in STAGES if S.name in names]
+    def late(*_):
+        raise QuestionTimeout(f"{qid} took over {limit} s (the run stops: find what is slow)")
+    signal.signal(signal.SIGALRM, late)
+    out = []
+    for qid in qids:
+        signal.alarm(limit)
+        reps, peak = _one(stages, qid)
+        signal.alarm(0)
+        out.append((qid, reps, peak))
+    for st in stages:
+        if hasattr(st, "flush"):
+            st.flush()                                    # (no question's: the export's MathJax batch)
+    return out
+
+
+def run(names, ids):
+    """the named stages over the questions, WORKERS processes side by side, each taking a paper's questions at a time
+    (its documents loaded once; the largest papers first), each question built once (Build) and its reports saved;
+    then each stage's lines and summary; the export's list after the last -> how many failed. A run of one paper's
+    questions stays in this process"""
     names_mod.table()                                     # (outside any question's time limit)
+    stages = [S() for S in STAGES if S.name in names]
     batch = any(hasattr(st, "finish") for st in stages)
     tick = Progress(",".join(st.name for st in stages), len(ids) + batch, ids)
     reports, took = {st.name: {} for st in stages}, {}
-    for qid in ids:
-        b, secs = Build(qid), {}
-        for st in stages:
-            t0 = time.perf_counter()
-            r = st.check(b)
-            secs[st.name] = round(time.perf_counter() - t0, 2)     # (a question's shared work in the first stage
-            if r is not None:                                       #  needing it: the spec in layout, assembly in reset)
-                review.save_report(qid, st.name, r)
-                reports[st.name][qid] = r
-        path = os.path.join(review.REVIEW_DIR, f"{qid}.times.json")
-        old = json.load(open(path)) if os.path.exists(path) else {}
-        now = {**old, **secs}
-        total = sum(v for k, v in now.items() if not k.startswith("_"))
-        took[qid] = now["_peak"] = round(max(old.get("_peak", 0), total), 2)    # (the most it has taken: a run that
-        review.save_report(qid, "times", now)                                  #  rebuilt its caches, not a cached one)
-        tick(qid)
+    chunks = by_paper(ids)
+    if len(chunks) == 1:
+        results = (r for qid in ids for r in [(qid, *_one(stages, qid))])
+        pool = None
+    else:
+        tick.hold()                                       # (each worker holds its own questions to the limit)
+        pool = pool_of(len(chunks))
+        results = (r for part in pool.imap_unordered(_chunk, [(names, c, QUESTION_LIMIT) for c in chunks]) for r in part)
+    try:
+        for qid, reps, peak in results:
+            for name, r in reps.items():
+                reports[name][qid] = r
+            took[qid] = peak
+            tick(qid)
+            if pool is not None:
+                tick.hold()
+    finally:
+        if pool is not None:
+            pool.close()
+            pool.join()
     if len(stages) == len(STAGES) and set(ids) == set(spec.distinct_ids()):   # (a full run: the heaviest questions,
         with open(HEAVY, "w") as fh:                                         #  by their peak, join every sample after it)
             json.dump(sorted(took, key=took.get, reverse=True)[:10], fh)
@@ -313,12 +388,13 @@ def run(names, ids):
     for st in stages:
         if hasattr(st, "finish"):
             tick.hold()
-            out.append(st.finish(ids))
+            out.append(st.finish(ids) if pool is None else st.listed(ids))
             tick("batch")
             continue
-        for qid, r in reports[st.name].items():
-            for line in st.lines(qid, r):
-                print(line)
+        for qid in ids:
+            if qid in reports[st.name]:
+                for line in st.lines(qid, reports[st.name][qid]):
+                    print(line)
         text, n_bad = st.summary(reports[st.name])
         by = causes(reports[st.name]) if n_bad else ""
         print(f"\n{text}" + (f"\n  failing by cause: {by}" if by else "") + ("\n" if len(stages) > 1 else ""))
@@ -329,36 +405,38 @@ def run(names, ids):
 
 
 def run_compare(ids, force=False):
-    """the comparison of the questions' development export (written by --stage all or questions) with the originals:
-    only the questions whose paper side changed since their last comparison, unless forced"""
+    """the comparison of the questions' development export (written by --stage all or questions) with the originals,
+    both sides: only the questions whose export changed since their last comparison, unless forced. The pieces are
+    drawn by SHOOTERS browser pages, the questions compared by WORKERS processes"""
     have = [q for q in compare.comparable(ids) if os.path.exists(os.path.join(export.DEV_DIR, "q", f"{q}.json"))]
     todo = have if force else compare.stale(have)
     print(f"{len(todo)} of {len(have)} questions to compare (the rest compared as exported now)", file=sys.stderr)
-    renders = compare.render(todo) if todo else {}          # (one Chromium batch: no question's limit)
+    if todo:
+        t = time.time()
+        compare.render(todo, workers=SHOOTERS)            # (Chromium: no question's limit)
+        print(f"drawn in {time.time() - t:.0f} s", file=sys.stderr)
     progress = Progress("compare", len(todo), todo)
-    reports = {}
-    for qid in todo:
-        reports[qid] = compare.question(qid, renders)
-        progress(qid)
+    progress.hold()                                       # (each worker holds its own questions to the limit)
+    with pool_of(len(by_paper(todo))) as pool:
+        for part in pool.imap_unordered(compare.compare_paper, [(c, QUESTION_LIMIT) for c in by_paper(todo)]):
+            for qid, rep, why in part:
+                if why:
+                    raise QuestionTimeout(why)
+                review.save_report(qid, "compare", rep)
+                progress(qid)
+                progress.hold()
+                said = review.look_said(rep)
+                if said:
+                    print(f"{qid:28} {said}")
     progress.hold()                                       # (the list below is no question's: nothing compared, no limit)
-    for qid, rep in reports.items():
-        review.save_report(qid, "compare", rep)
-        objs = [o for ps in rep["pieces"].values() for o in ps]
-        ws = [w for o in objs for w in o["words"]]
-        figs = [o for o in objs if o.get("figure")]
-        print(f"{qid:28} objects {sum(o['cleared'] for o in objs)}/{len(objs)} cleared, words "
-              f"{sum(w['ok'] for w in ws)}/{len(ws)}"
-              + (f", figures {sum(o['cleared'] for o in figs)}/{len(figs)}" if figs else ""))
-        for o in objs:
-            if not o["cleared"]:
-                bad = [f"{w['text']}({w['score']})" for w in o["words"] if not w["ok"]][:6]
-                print(f"      {o['id']:5} {o.get('why', '')} {' '.join(bad)}")
     review.question_list(have)                            # (the review page shows what is cleared)
-    tot = [review.compared(qid) for qid in have]          # (every current comparison, this run's or before)
-    objs, ok = sum(t["objects"] for t in tot if t), sum(t["cleared"] for t in tot if t)
-    sides = sum(1 for t in tot if t and t["objects"] and t["cleared"] == t["objects"])
-    print(f"\n{len(have)} questions: objects cleared {ok}/{objs}; {sides} paper sides cleared whole")
-    return objs - ok
+    tot = [t for t in (review.compared(qid) for qid in have) if t]   # (every current comparison, this run's or before)
+    sum_of = lambda k: (sum(t["look"][k][0] for t in tot), sum(t["look"][k][1] for t in tot))
+    objs, ok = sum(t["objects"] for t in tot), sum(t["cleared"] for t in tot)
+    print(f"\n{len(tot)} of {len(have)} questions compared as exported now: "
+          + "; ".join(f"{name} {a}/{b} differ" for name, (a, b) in ((k, sum_of(k)) for k in compare.KINDS))
+          + f"; words: objects cleared {ok}/{objs} (paper sides in the house font)")
+    return sum(sum_of(k)[0] for k in compare.KINDS) + objs - ok
 
 
 COMMANDS = ("names", "compare", "maths-model")    # stages of their own (not per-question checks)

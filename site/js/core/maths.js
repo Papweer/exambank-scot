@@ -1,8 +1,8 @@
 // Formulas, typeset ahead of time: each question file carries a maths cache (the export runs MathJax 4 with the
 // Termes font over its LaTeX), keyed by size, the formula's own settings where it has them (its scripts' share; r, b,
 // n, a: the space either side of its relations and of its binary operators, em, its numbers' share of its size and
-// its arrows' length, em) and LaTeX, giving each formula's SVG and its width, height above the baseline and depth
-// below it in pt. The layout model measures formulas from it; piece.js draws them. (tools/converter/layout.py's
+// its arrows' length, em; t: its digits in Times's face; l: its upright letters in the house font's) and LaTeX,
+// giving each formula's SVG and its width, height above the baseline and depth below it in pt. The layout model measures formulas from it; piece.js draws them. (tools/converter/layout.py's
 // maths_key builds the same key.)
 const cache = new Map();
 
@@ -10,9 +10,10 @@ export function addMaths(entries) {
   for (const [key, v] of Object.entries(entries || {})) cache.set(key, v);
 }
 
-export function mathsOwn(own = {}) {                    // own: a formula's run (or {ss, rel, bin, num, arrow})
+export function mathsOwn(own = {}) {                    // own: a formula's run (or {ss, rel, bin, num, arrow, digits, letters})
   const f = (p, v) => v != null ? p + v.toFixed(2) : "";
-  return `${own.ss ? "/" + own.ss.toFixed(2) : ""}${f("r", own.rel)}${f("b", own.bin)}${f("n", own.num)}${f("a", own.arrow)}`;
+  return `${own.ss ? "/" + own.ss.toFixed(2) : ""}${f("r", own.rel)}${f("b", own.bin)}${f("n", own.num)}${f("a", own.arrow)}` +
+    (own.digits === "serif" ? "t" : "") + (own.letters === "sans" ? "l" : "");
 }
 
 export function mathsKey(tex, sz, own) {

@@ -7,7 +7,12 @@ over Termes's in the normal variant:
                                                                             "arrows": {…}, "delimiters": {…}}
 
 Digits come from sqa-font (the papers' Trebuchet 2010 digits), at NUMBER of the size (MathType sets numbers at 11 pt
-in 12 pt maths: shared/mathjax/style.json "number"); = + − × ⋅ ± ( ) [ ] and the bracket pieces ⎛⎜⎝ ⎞⎟⎠ ⎡⎢⎣ ⎤⎥⎦ from the
+in 12 pt maths: shared/mathjax/style.json "number"); "letters": its upright Latin and Greek letters at full size, which
+a formula printed with its upright letters in a sans face draws in place of Termes's (its `letters`: "sans"; the 2022
+Higher paper's decay series, the units and nuclides typed in Trebuchet); "largeop": ∫ ∑ ∏ from Symbol at 1.5 em, as
+MathType sets them large, which a display-style operator (\\mathop{\\displaystyle\\int}: tex.py) draws in place of
+Termes's; = + − × ⋅ ± ( ) [ ] and the bracket pieces
+⎛⎜⎝ ⎞⎟⎠ ⎡⎢⎣ ⎤⎥⎦ from the
 installed Symbol (the papers' SymbolMT). "arrows": → ← ↔ ⇒ ⇐ ⇔ from Symbol (0.99 em, as the papers print them:
 Termes's are 0.85), their long forms ⟶ ⟵ ⟷ ⟹ ⟸ ⟺ the same lengthened to TeX's 1.6 em (lengthened: a formula's own arrow
 length draws its arrows the same way, tools/mathcheck.mjs), put over the normal variant's alone (a labelled arrow,
@@ -27,10 +32,14 @@ from sqa_font import SYMBOL_FILE
 
 OUT = MATHJAX_GLYPHS
 DIGITS = "0123456789"
+LETTERS = [chr(c) for c in [*range(0x41, 0x5B), *range(0x61, 0x7B), *range(0x391, 0x3AA), *range(0x3B1, 0x3CA)]
+           if c != 0x3A2]
 SYMBOL = {"=": 0x3D, "+": 0x2B, "−": 0x2D, "×": 0xB4, "⋅": 0xD7, "±": 0xB1, "(": 0x28, ")": 0x29, "[": 0x5B, "]": 0x5D,
           "⎛": 0xE6, "⎜": 0xE7, "⎝": 0xE8, "⎡": 0xE9, "⎢": 0xEA, "⎣": 0xEB,
           "⎞": 0xF6, "⎟": 0xF7, "⎠": 0xF8, "⎤": 0xF9, "⎥": 0xFA, "⎦": 0xFB}
 ARROWS = {"→": 0xAE, "←": 0xAC, "↔": 0xAB, "⇒": 0xDE, "⇐": 0xDC, "⇔": 0xDB}
+LARGEOP = {"∫": 0xF2, "∑": 0xE5, "∏": 0xD5}   # MathType's big operators: Symbol's at LARGEOP_EM
+LARGEOP_EM = 1.5
 LONG = {"⟶": "→", "⟵": "←", "⟷": "↔", "⟹": "⇒", "⟸": "⇐", "⟺": "⇔"}   # a long arrow: its arrow at LONG_EM
 LONG_EM = 1.6
 STRETCH = {"(": "⎛⎜⎝", ")": "⎞⎟⎠", "[": "⎡⎢⎣", "]": "⎤⎥⎦"}
@@ -92,8 +101,12 @@ def main():
         arrows[ord(c)] = lengthened(arrows[ord(arrow)], LONG_EM)
     delimiters = {ord(c): {"sizes": [round(normal[ord(c)][0] + normal[ord(c)][1], 3)],      # beyond the plain glyph:
                            "stretch": [ord(p) for p in parts]} for c, parts in STRETCH.items()}  # the pieces
-    json.dump({"normal": normal, "arrows": arrows, "delimiters": delimiters}, open(OUT, "w"), separators=(",", ":"))
-    print(f"{len(normal)} glyphs and {len(arrows)} arrows -> {os.path.relpath(OUT)}")
+    letters = {ord(c): _glyph(sqa, cmap[ord(c)]) for c in LETTERS if ord(c) in cmap}
+    largeop = {ord(c): _glyph(sym, scmap[0xF000 | code], LARGEOP_EM) for c, code in LARGEOP.items()}
+    json.dump({"normal": normal, "arrows": arrows, "delimiters": delimiters, "letters": letters, "largeop": largeop},
+              open(OUT, "w"), separators=(",", ":"))
+    print(f"{len(normal)} glyphs, {len(arrows)} arrows, {len(letters)} letters and {len(largeop)} large operators -> "
+          f"{os.path.relpath(OUT)}")
 
 
 if __name__ == "__main__":

@@ -20,6 +20,7 @@ BEYOND = 3.0         # pt: a table's rules end at its frame; a diagram's lines r
 MIN_RULE = 2.0        # pt: a table's rule is no shorter
 NARROW = 20.0         # pt: a table of one column is no narrower (2024 AH Mathematics scheme Q3's "|2/3|": bars 10 pt
                       # apart with a fraction's bar between)
+ONE_LINE = 20.0       # pt: rules no taller than a line of text, with none across them, hold no table
 CELL = 6.0            # pt: the grid rules are bucketed in to find the ones that meet
 STUB = 0.25          # a vertical rule shorter than this share of its grid's longest is a neighbouring row's stub
 EDGE = 0.05          # share of an inner edge that must be drawn for it to be an edge of the grid at all
@@ -219,6 +220,9 @@ def _grid(comp, words):
     nr, nc = len(ys) - 1, len(xs) - 1
     if nc == 1 and x1 - x0 < NARROW:
         return None                                      # bars round a character: an absolute value round a fraction
+    if not H and y1 - y0 < ONE_LINE:
+        return None                                      # upright strokes a line tall and nothing across them: a line's
+                                                         # bars (2016 AH scheme Q14's "|d₁| = √74, |d₂| = √14")
     right = [[_covered(V, xs[c + 1], ys[r], ys[r + 1]) >= DIVIDES for c in range(nc - 1)] for r in range(nr)]
     below = [[_covered(H, ys[r + 1], xs[c], xs[c + 1]) >= DIVIDES for c in range(nc)] for r in range(nr - 1)]
     owner = {}

@@ -36,29 +36,40 @@ R = lambda v: round(float(v), 2)
 SIZE_TOL = 0.05         # pt: a size this close to the style's is the style's
 
 
-def _clean_runs(rs, src, pno, style, turned=False):
+def formula_run(src, pno, ph, style, turned=False, after=""):
+    """a formula as its run keeps it -> (run, how it was read, what MathJax must set for it: the rules' expected glyphs
+    or None). The run: its LaTeX (maths_model.choose: a hand fix, the model's verified reading, else the rules'), its
+    printed box and where it was printed (the comparison crops it from there), its size where not the text's, its own
+    settings (its scripts' and numbers' share of its size, its arrows' length, its digits' and upright letters'
+    faces) and its spacing fitted to where its glyphs were printed (the rules' reading, not turned text). after: the text
+    printed straight after it (the model reads a crop, which can hold the stop or comma printed after it as text:
+    2019 Q5's "t > 0, find"). The export and the maths check both take formulas from here: the check judges what is
+    drawn"""
     from converter.maths_model import choose
+    t, how, expect = choose(src, pno, ph, style["size"])
+    if how == "model":
+        m = re.search(r"([.,])\s*$", t)
+        if m and after.lstrip()[:1] == m.group(1):
+            t = t[:m.start()].rstrip()
+    run = {"tex": t, "_ph": {"w": R(ph["w"]), "h": R(ph["h"]), "d": R(ph["d"])},
+           "_src": {"doc": src, "page": pno, "glyphs": ph["glyphs"], "drawings": ph["drawings"],
+                    "box": [R(v) for v in ph["box"]], "y": R(ph["y"]), "size": R(ph["size"])}}
+    if abs(ph["size"] - style["size"]) > SIZE_TOL:
+        run["size"] = R(ph["size"])
+    for k in ("ss", "num", "arrow", "digits", "letters"):
+        if ph.get(k):
+            run[k] = ph[k]
+    if expect and not turned:
+        run.update(spacing.fit(t, expect, ph["size"], mathjax.own(run)))
+    return run, how, expect
+
+
+def _clean_runs(rs, src, pno, style, turned=False):
     out = []
     for i, r in enumerate(rs):
-        if r.get("ph"):                                   # a formula: its LaTeX (the model's where the rules failed),
-            ph = r["ph"]                                  # and its printed box for the checks
-            t, how, expect = choose(src, pno, ph, style["size"])
-            if how == "model":                            # the model reads a crop, which can hold the stop or comma
-                after = rs[i + 1].get("s", "") if i + 1 < len(rs) else ""     # printed after it as text (2019
-                m = re.search(r"([.,])\s*$", t)                                 # Q5's "t > 0, find")
-                if m and after.lstrip()[:1] == m.group(1):
-                    t = t[:m.start()].rstrip()
-            run = {"tex": t, "_ph": {"w": R(ph["w"]), "h": R(ph["h"]), "d": R(ph["d"])}}
-            if abs(ph["size"] - style["size"]) > SIZE_TOL:
-                run["size"] = R(ph["size"])
-            for k in ("ss", "num", "arrow"):                  # its scripts and numbers at their printed share of its
-                if ph.get(k):                                 # size, its arrows at their printed length (not a
-                    run[k] = ph[k]                            # labelled arrow's: its label sets it)
-            if re.search(r"\\x(right|left)arrow", t):
-                run.pop("arrow", None)
-            if expect and not turned:                         # its spacing as printed (the rules' reading: where its
-                run.update(spacing.fit(t, expect, ph["size"], mathjax.own(run)))   # glyphs were; not turned text)
-            out.append(run)
+        if r.get("ph"):                                   # a formula (formula_run)
+            after = rs[i + 1].get("s", "") if i + 1 < len(rs) else ""
+            out.append(formula_run(src, pno, r["ph"], style, turned, after)[0])
         else:
             out.append({k: v for k, v in r.items() if not k.startswith("_")})
     return out
@@ -693,7 +704,11 @@ def question(qid, resetting=True, sp=None, secs=None):
             o["from"] = [R(o["from"][0] + dx), o["from"][1], R(o["from"][2] + dx), o["from"][3]]
         head["source"][0]["at"][0] = first["source"][0]["at"][0]
         head["w"] = R(head["w"] + dx)
-    n = 0
+    for frame in [*out["pieces"].values(), *out["ms"].values(), *([head] if head is not None else [])]:
+        for o, ox, oy in walk(frame["objects"]):           # each object's printed box in its frame, while each has its
+            f = o.get("from") or [o["x"], o["y"], o["x"] + o.get("w", 0.0), o["y"] + o.get("_h", o.get("h", 0.0))]
+            o["_at"] = [R(ox + o["x"]), R(oy + o["y"]), R(ox + o["x"] + f[2] - f[0]), R(oy + o["y"] + f[3] - f[1])]
+    n = 0                                                  # height (the comparison finds it there: re-setting moves it)
     def number(objs):
         nonlocal n
         for o in objs:

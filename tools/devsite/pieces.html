@@ -1,9 +1,15 @@
 <!doctype html>
 <meta charset="utf-8">
 <title>Pieces</title>
-<!-- The development page the comparison screenshots (docs/converter.md, "The comparison"): each piece of the
-     given questions drawn by the rendering core from the development export, slots filled with the original text.
-     /tools/devsite/pieces.html?course=higher-physics&ids=modern_2026_p1_q1,modern_2019_p1_q15 -->
+<!-- The development page the comparison screenshots (docs/converter.md, "The comparison"): each paper piece and each
+     frame of each scheme (its header row too) of the given questions, drawn by the rendering core from the
+     development export, slots filled with the original text.
+     /tools/devsite/pieces.html?course=higher-physics&ids=modern_2026_p1_q1,modern_2019_p1_q15[&layer=text|graphics]
+     layer: the text alone (texts and slots: words, formulas, labels), or the drawings alone (rules, shapes, pictures,
+     figures' drawings): where the two meet after re-setting and did not as printed, something runs into a line.
+     window.pieceMeta: for each piece (by its element id) its shot's box on the page, snapped to device pixels, and
+     where its frame's origin and its objects were drawn from that box's corner (CSS px = pt): {clip: [x, y, width,
+     height], origin: [x, y], objects: {id: box}, formulas: [{text, k, box, missing}], slots: {id: text}} -->
 <style>
   @font-face { font-family: "sqa-font"; src: url("/site/fonts/sqa-font-Regular.ttf"); font-weight: normal; font-style: normal; }
   @font-face { font-family: "sqa-font"; src: url("/site/fonts/sqa-font-Bold.ttf"); font-weight: bold; font-style: normal; }
@@ -13,8 +19,11 @@
   .block { margin: 0 0 24px; }
   .block h2 { font-size: 12px; font-weight: normal; margin: 0 0 4px; }
   .piece { background: #fff; overflow: visible; }
+  .scheme .piece { background: #fff; }
   .maths.missing { background: rgba(255, 80, 80, 0.25); }
   body.compare .block h2 { display: none; }
+  body.layer-text .rules, body.layer-text .img, body.layer-text div.shape { visibility: hidden; }
+  body.layer-graphics .text, body.layer-graphics .slot { visibility: hidden; }
 </style>
 <body>
 <script type="module">
@@ -26,18 +35,20 @@ const q = new URLSearchParams(location.search);
 const course = q.get("course") || "higher-physics";
 const ids = (q.get("ids") || "").split(",").filter(Boolean);
 if (q.get("compare")) document.body.classList.add("compare");
+if (q.get("layer")) document.body.classList.add(`layer-${q.get("layer")}`);
 await loadMetrics("/site/fonts/sqa-font-metrics.json");
 for (const face of ["normal", "bold"]) for (const style of ["normal", "italic"]) await document.fonts.load(`${style} ${face} 11px "sqa-font"`);
+const base = `/courses/${course}/review/site/`;
 const schemes = [];
 for (const id of ids) {
-  const data = await (await fetch(`/courses/${course}/review/site/q/${id}.json`)).json();
+  const data = await (await fetch(`${base}q/${id}.json`)).json();
   addMaths(data.maths);
   schemes.push(data);                                   // (drawn after every piece: a table's fractional height
   for (const [name, piece] of Object.entries(data.pieces || {})) {   // would put the pieces off the pixel grid)
     const block = document.createElement("div");
     block.className = "block";
     block.innerHTML = `<h2>${id} paper ${name}</h2>`;
-    const el = renderPiece(piece, data.style, { fill: true, base: `/courses/${course}/review/site/` });
+    const el = renderPiece(piece, data.style, { fill: true, base });
     el.id = `p--${id}--paper--${name}`;
     el.style.width = `${Math.ceil(piece.w - Math.min(0, piece.x0 || 0))}px`;   // whole pixels, so every piece starts
                                                                               // on the pixel grid
@@ -46,15 +57,39 @@ for (const id of ids) {
     document.body.appendChild(block);
   }
 }
-for (const data of schemes) {                           // the schemes: one table each (their rows have no frame)
-  const scheme = renderScheme(data, { fill: true, base: `/courses/${course}/review/site/` });
+for (const data of schemes) {                           // the schemes: one each, its frames stacked as the site draws
+  const scheme = renderScheme(data, { fill: true, base });   // them (the header row, then the parts' frames)
   if (!scheme) continue;
   const block = document.createElement("div");
   block.className = "block";
   block.innerHTML = `<h2>${data.id} ms</h2>`;
   block.appendChild(scheme);
   document.body.appendChild(block);
+  for (const el of scheme.querySelectorAll(".piece[data-piece]")) el.id = `p--${data.id}--ms--${el.dataset.piece}`;
 }
 await document.fonts.ready;
+const meta = {}, DPR = window.devicePixelRatio || 1;    // where each piece's objects were drawn, from the corner of
+for (const el of document.querySelectorAll(".piece[id]")) {   // its shot (its box on the page snapped out to whole
+  const p = el.getBoundingClientRect();                       // device pixels: clip, [x, y, width, height])
+  const x0 = Math.floor((p.left + scrollX) * DPR) / DPR, y0 = Math.floor((p.top + scrollY) * DPR) / DPR;
+  const x1 = Math.ceil((p.right + scrollX) * DPR) / DPR, y1 = Math.ceil((p.bottom + scrollY) * DPR) / DPR;
+  const r = { left: x0 - scrollX, top: y0 - scrollY };
+  const box = e => { const b = e.getBoundingClientRect(); return [b.left - r.left, b.top - r.top, b.right - r.left, b.bottom - r.top]; };
+  const origin = box(el.frame || el);
+  const objects = {}, slots = {}, formulas = [];
+  const union = bs => bs.length ? [Math.min(...bs.map(b => b[0])), Math.min(...bs.map(b => b[1])),
+                                   Math.max(...bs.map(b => b[2])), Math.max(...bs.map(b => b[3]))] : null;
+  // (a text's box is its runs' and formulas', a slot's its run's: their own elements have no height)
+  for (const o of el.querySelectorAll("[data-id]")) {
+    const kids = o.classList.contains("text") || o.classList.contains("slot") ? [...o.children].map(box) : [];
+    objects[o.dataset.id] = union(kids) || box(o);
+    if (o.classList.contains("slot")) slots[o.dataset.id] = o.textContent;
+  }
+  for (const t of el.querySelectorAll(".text[data-id]"))
+    [...t.children].filter(c => c.classList.contains("maths")).forEach((m, k) =>
+      formulas.push({ text: t.dataset.id, k, box: box(m), missing: m.classList.contains("missing") }));
+  meta[el.id] = { clip: [x0, y0, x1 - x0, y1 - y0], origin: origin.slice(0, 2), objects, formulas, slots };
+}
+window.pieceMeta = meta;
 document.body.dataset.ready = "1";
 </script>

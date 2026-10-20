@@ -1,8 +1,9 @@
 """MathJax for the converter (tools/mathcheck.mjs): LaTeX in, typeset formulas out.
 
-  typeset(jobs) -> {id: result}   jobs: [{id, tex, size, script?, rel?, bin?, num?, arrow?}]; a result as mathcheck.mjs
-                                  gives it (ok, error, w, h, d, glyphs, rules, svg)
-  own(run) -> the job's settings of a formula's run (what it has of its own: `ss`, `rel`, `bin`, `num`, `arrow`)
+  typeset(jobs) -> {id: result}   jobs: [{id, tex, size, script?, rel?, bin?, num?, arrow?, digits?, letters?}]; a result
+                                  as mathcheck.mjs gives it (ok, error, w, h, d, glyphs, rules, svg)
+  own(run) -> the job's settings of a formula's run (what it has of its own: `ss`, `rel`, `bin`, `num`, `arrow`,
+      `digits`, `letters`)
   ident(run) -> (LaTeX, its settings): the formula as MathJax sets it, whatever its size
 
 Each formula is typeset once at size 1 and kept on disk (courses/<course>/cache/convert/mathjax.sqlite) by its LaTeX
@@ -22,9 +23,11 @@ INPUTS = [MATHCHECK, MATHJAX_STYLE, MATHJAX_GLYPHS,
           os.path.join(ROOT, "node_modules", "@mathjax", "mathjax-termes-font", "package.json")]
 
 
-OWN = {"ss": "script", "rel": "rel", "bin": "bin", "num": "num", "arrow": "arrow"}   # a run's own settings and a
-                    # job's names for them: its scripts' share of its size, the space either side of its relations and
-                    # of its binary operators (em), its numbers' share of its size, its arrows' length (em)
+OWN = {"ss": "script", "rel": "rel", "bin": "bin", "num": "num", "arrow": "arrow", "digits": "digits",   # a run's own
+       "letters": "letters"}
+                    # settings and a job's names for them: its scripts' share of its size, the space either side of its
+                    # relations and of its binary operators (em), its numbers' share of its size, its arrows' length
+                    # (em), its digits' face ("serif": Times's), its upright letters' ("sans": the house font's)
                     # (docs/data_format.md)
 
 

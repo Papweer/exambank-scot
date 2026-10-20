@@ -63,7 +63,7 @@ def overview(sp, secs, args):
 
 def formulas(sp, secs, args):
     verdict = {b["key"]: b["why"] for b in checks.maths(sp, secs)["bad"]}
-    for side, key, src, sec, ph in each_formula(sp, secs):
+    for side, key, src, sec, ph, _ in each_formula(sp, secs):
         if args.side not in (None, side) or args.piece not in (None, key):
             continue
         style = style_of(src)

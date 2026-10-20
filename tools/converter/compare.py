@@ -1,26 +1,32 @@
-"""The comparison with the original (docs/converter.md, "The comparison"): what clears items without the user.
+"""The comparison with the original (docs/converter.md, "The comparison"): what clears items without the user, and
+where the reviewer should look.
 
-  comparable(ids) -> those whose paper is set in Trebuchet 2010 (the others are re-set: the re-setting's invariants
-      check them); stale(ids) -> those whose paper side changed since it was last compared (export.paper_digest)
-  render(ids) -> {name: PNG}: each paper piece of the development export drawn by the rendering core
-      (tools/devsite/pieces.html, Chromium at SCALE px per pt, tools/shoot.mjs)
+  comparable(ids) -> all of them, both sides (a re-set side by what does not hang on its face: look.py; a paper side
+      in the house font word by word too); stale(ids) -> those whose export changed since they were last compared
+      (export.digest, both sides) or whose comparison code did (checker)
+  render(ids) -> each piece and scheme frame of the development export drawn by the rendering core
+      (tools/devsite/pieces.html, Chromium at SCALE px per pt, tools/shoot.mjs): whole, its text alone and its
+      drawings alone, with where each object and formula was drawn
   question(qid, renders) -> report: the original's regions drawn by PyMuPDF at the same scale, the removed
-      furniture and everything outside the piece's regions painted white, compared with the render word by word at
-      the places the layout model gives (layout.place_runs), with the question's own maths cache. A word is cleared when its ink matches the original's within TOL px of position (each
-  side's ink lies within TOL of the other's, after the best shift of at most SHIFT px; a word of symbols alone, whose
-  shape is its font's, by its place: SYMBOL_DRIFT); a text object is cleared when
-  all its words are and its formulas match by their ink (the same number of separate marks). Words are cut from the
-  original where it printed them and from the render where the model put them, so text after a formula may move by
-  the difference between MathJax's width and the printed one (a line may run past its box by DRIFT at most; moved
-  back, nothing is wrong); a superscript or subscript is compared apart from its base; a rotated word is compared over its
-  upright box. Reports: courses/<course>/review/<id>.compare.json, with the digest of what was compared (the review
-  list trusts a report only while it matches the export: review.compared); images in review/cmp/ (not in git).
+      furniture and everything outside the piece's regions painted white; a paper side in the house font compared
+      with the render word by word at the places the layout model gives (layout.place_runs), with the question's own
+      maths cache. A word is cleared when its ink matches the original's within TOL px of position (each side's ink
+      lies within TOL of the other's, after the best shift of at most SHIFT px; a word of symbols alone, whose shape
+      is its font's, by its place: SYMBOL_DRIFT); a text object is cleared when all its words are and its formulas
+      match by their ink (the same number of separate marks). Words are cut from the original where it printed them
+      and from the render where the model put them, so text after a formula may move by the difference between
+      MathJax's width and the printed one (a line may run past its box by DRIFT at most; moved back, nothing is
+      wrong); a superscript or subscript is compared apart from its base; a rotated word is compared over its
+      upright box. Every piece and frame, either side, also by what the eye sees (look.py: formulas, pictures,
+      collisions, slots). Reports: courses/<course>/review/<id>.compare.json, with the digest of what was compared
+      (the review list trusts a report only while it matches the export: review.compared); images in review/cmp/
+      (not in git).
 """
 import functools, json, os, shutil, socket, subprocess, threading
 import numpy as np
 import pymupdf
 from common import COURSE, COURSE_DIR, ROOT, SITE_DIR, pdf_path
-from converter import export, layout
+from converter import export, layout, look
 from converter.store import code_stamp
 from converter.page import pages
 from converter.furniture import furniture
@@ -51,6 +57,13 @@ MARKS_TOL = 1           # marks a formula's ink may differ by (antialiasing, a h
 INK = 140               # grey level below which a pixel is ink
 FIG_INK = 220           # ... in a figure (hairlines, a graph's grid, come out lighter or darker in each renderer)
 CMP_DIR = os.path.join(COURSE_DIR, "review", "cmp")
+_kept = []              # (look.Originals: the original pages rendered once a process, made when first wanted)
+
+
+def _pages():
+    if not _kept:
+        _kept.append(look.Originals())
+    return _kept[0]
 LINE_PAD = 2            # px: the original's line art, grown by this, is left out of the words' ink (a label beside a
                         # line: the best shift of the label must not be spoilt by the line); figures are compared whole
 MATHS_PAD = 1           # px: and so are formulas, each side's own grown by this (compared by their marks instead: a
@@ -73,11 +86,12 @@ def _free_port():
     return port
 
 
-def _shoot(ids):
+def _shoot(ids, workers):
     import serve
     port = _free_port()
     threading.Thread(target=serve.serve, args=(port,), daemon=True).start()
-    job = {"base": f"http://127.0.0.1:{port}", "course": COURSE, "ids": ids, "out": os.path.join(CMP_DIR, "render")}
+    job = {"base": f"http://127.0.0.1:{port}", "course": COURSE, "ids": ids, "out": os.path.join(CMP_DIR, "render"),
+           "workers": workers}
     res = subprocess.run(["node", os.path.join(ROOT, "tools", "shoot.mjs")], input=json.dumps(job), capture_output=True,
                          text=True, cwd=ROOT, timeout=3600)
     if res.returncode != 0:
@@ -89,52 +103,46 @@ def _shoot(ids):
 
 
 def _gray(pix):
-    a = np.frombuffer(pix.samples, dtype=np.uint8).reshape(pix.height, pix.width, pix.n)
-    return a[..., :3].mean(axis=2) if pix.n >= 3 else a[..., 0].astype(float)
+    """a pixmap as a grey image (uint8; converted in PyMuPDF: a colour image's channels averaged in Python took a
+    comparison's time)"""
+    if pix.colorspace is None or pix.colorspace.n != 1 or pix.alpha:
+        pix = pymupdf.Pixmap(pymupdf.csGRAY, pix) if pix.colorspace and pix.colorspace.n != 1 else pix
+        if pix.alpha:
+            pix = pymupdf.Pixmap(pix, 0)
+    return np.frombuffer(pix.samples_mv, np.uint8).reshape(pix.height, pix.stride)[:, :pix.width].copy()   # (its own:
+                                                                               # the pixmap's memory goes with it)
 
 
-def original(q, side, key, lines_only=False):
-    """the piece's original as a grey image of its frame (from its left edge, x0, to w, by h, at SCALE), furniture and
-    the outside painted white (lines_only: its text removed, the drawings and pictures alone)"""
-    piece = (q["pieces"] if side == "paper" else q["ms"])[key]
+def original(q, side, key, layer=None):
+    """the piece's original as a grey image (uint8) of its frame (from its left edge, x0, to w, by h, at SCALE),
+    furniture and the outside painted white (layer "lines": its text removed, the drawings and pictures alone;
+    "text": its text alone); key "head" on the scheme's side is its header row. Built from whole pages rendered once
+    (look.Originals)"""
+    piece = q["pieces"][key] if side == "paper" else q["ms_head"] if key == "head" else q["ms"][key]
     x0 = min(0.0, piece.get("x0", 0.0))
     W, H = int(np.ceil((piece["w"] - x0) * SCALE)), int(np.ceil(piece["h"] * SCALE))
-    img = np.full((H, W), 255.0)
+    img = np.full((H, W), 255, np.uint8)
     srcs = piece["source"]
     for k, s in enumerate(srcs):
-        src_doc = pymupdf.open(pdf_path(s["doc"]))
-        doc = pymupdf.open()
-        doc.insert_pdf(src_doc, from_page=s["page"], to_page=s["page"])
-        page = doc[0]
-        if lines_only:
-            page.add_redact_annot(page.rect, fill=False)
-            page.apply_redactions(images=pymupdf.PDF_REDACT_IMAGE_NONE, text=pymupdf.PDF_REDACT_TEXT_REMOVE,
-                                  graphics=pymupdf.PDF_REDACT_LINE_ART_NONE)
+        full = _pages().page(s["doc"], s["page"], SCALE)[layer or "whole"]
         fx, fy = s["at"]
         top = s["dy"]
         bottom = srcs[k + 1]["dy"] if k + 1 < len(srcs) else piece["h"]
-        clip = pymupdf.Rect(fx + x0, fy, fx + piece["w"], fy + bottom - top)
-        shape = page.new_shape()                           # paint out the furniture and what lies outside the region
-        fu = furniture(s["doc"])[s["page"]]
-        pg = pages(s["doc"])[s["page"]]
-        for g in pg["glyphs"]:
-            if g["n"] in fu["glyphs"]:
-                shape.draw_rect(pymupdf.Rect(g["bb"]))
-        # furniture drawings are not painted out: painting their boxes would wipe text inside
-        r = pymupdf.Rect(s["rect"])
-        for out in (pymupdf.Rect(clip.x0, clip.y0, clip.x1, r.y0), pymupdf.Rect(clip.x0, r.y1, clip.x1, clip.y1),
-                    pymupdf.Rect(clip.x0, clip.y0, r.x0, clip.y1), pymupdf.Rect(r.x1, clip.y0, clip.x1, clip.y1)):
-            if not out.is_empty:
-                shape.draw_rect(out)
-        shape.finish(color=None, fill=(1, 1, 1))
-        shape.commit()
-        pix = page.get_pixmap(matrix=pymupdf.Matrix(SCALE, SCALE), clip=clip, alpha=False)
-        g = _gray(pix)
+        clip = [fx + x0, fy, fx + piece["w"], fy + bottom - top]
+        sub, r0, c0 = look._clip(full, clip, SCALE)
+        sub = sub.copy()
+        white = []                                         # the furniture (a header row's titles are what it holds;
+        if key != "head":                                  # furniture drawings are not painted out: painting their
+            fu = furniture(s["doc"])[s["page"]]            # boxes would wipe text inside) and what lies outside
+            white += [g["bb"] for g in pages(s["doc"])[s["page"]]["glyphs"] if g["n"] in fu["glyphs"]]   # the region
+        r = s["rect"]
+        white += [[clip[0], clip[1], clip[2], r[1]], [clip[0], r[3], clip[2], clip[3]],
+                  [clip[0], clip[1], r[0], clip[3]], [r[2], clip[1], clip[2], clip[3]]]
+        sub[look._mask(sub.shape, [b for b in white if b[2] > b[0] and b[3] > b[1]], SCALE, r0, c0, grow=0)] = 255
         y0 = int(round(top * SCALE))
-        h = min(g.shape[0], H - y0); w = min(g.shape[1], W)
+        h = min(sub.shape[0], H - y0); w = min(sub.shape[1], W)
         if h > 0:
-            img[y0:y0 + h, :w] = g[:h, :w]
-        doc.close(); src_doc.close()
+            img[y0:y0 + h, :w] = sub[:h, :w]
     return img
 
 
@@ -444,47 +452,135 @@ def _load_png(path):
 
 
 def comparable(ids):
-    """the questions whose paper is set in the house font (the others are re-set: the re-setting's invariants check
-    them)"""
-    return [q for q in ids if profile(parse_id(q)[0])["body"]["font"] == HOUSE]
+    """the questions the comparison takes: all of them, both sides (a re-set side by what does not hang on its face:
+    look.py; a paper side in the house font word by word too)"""
+    return list(ids)
 
 
 def stale(ids):
-    """the questions whose paper side has no comparison of what is exported now"""
+    """the questions with no comparison of what is exported now"""
     out = []
     for qid in ids:
         path = os.path.join(COURSE_DIR, "review", f"{qid}.compare.json")
         old = json.load(open(path)) if os.path.exists(path) else {}
-        if old.get("checker") != checker() or old.get("export") != export.paper_digest(qid):
+        if old.get("checker") != checker() or old.get("export") != export.digest(qid):
             out.append(qid)
     return out
 
 
-def render(ids):
-    """every paper piece of the questions (as the development export has them) drawn by the rendering core ->
-    {name: PNG path}"""
-    shutil.rmtree(os.path.join(CMP_DIR, "render"), ignore_errors=True)     # (no piece of an older run is read)
-    return {os.path.basename(f)[:-4]: f for f in _shoot(ids)}
+RENDER_DIR = os.path.join(CMP_DIR, "render")
+KINDS = ("formulas", "pictures", "collisions", "slots")     # what look.py checks in each piece
 
 
-def question(qid, renders):
-    """one question's paper pieces compared with the original -> {"pieces": {"paper/<piece>": [object report]}}"""
+def render(ids, workers=6):
+    """every paper piece and scheme frame of the questions (as the development export has them) drawn by the
+    rendering core, `workers` browser pages side by side, into RENDER_DIR (each piece's shots and where its objects
+    were drawn: tools/shoot.mjs) -> the pieces drawn"""
+    shutil.rmtree(RENDER_DIR, ignore_errors=True)          # (no piece of an older run is read)
+    return _shoot(ids, workers)
+
+
+_index = {}             # (the last render's pieces by question: the folder listed once a process)
+
+
+def _rendered(qid):
+    """a question's pieces drawn by the last render -> {name: the path of its files, without their endings}"""
+    if not _index and os.path.isdir(RENDER_DIR):
+        for f in os.listdir(RENDER_DIR):
+            if f.endswith(".json"):
+                _index.setdefault(f.split("--")[0], {})[f[:-5]] = os.path.join(RENDER_DIR, f[:-5])
+    return _index.get(qid, {})
+
+
+def question(qid, renders=None):
+    """one question compared with its original (its pieces as the last render drew them, or as `renders` names them)
+    -> {"pieces": {"paper/<piece>": [object report]} (a paper side in the house font, word by word), "look":
+    {"<side>/<piece>": {"formulas", "pictures", "collisions", "slots"}} (every piece and scheme frame: look.py)}"""
+    renders = renders if renders is not None else _rendered(qid)
     q = json.load(open(os.path.join(export.DEV_DIR, "q", f"{qid}.json")))
     layout.MATHS.update(q.get("maths", {}))                # its formulas as the site draws them (whatever ran before)
-    rep = {"pieces": {}, "export": export.paper_digest(qid), "checker": checker()}
+    rep = {"pieces": {}, "look": {}, "export": export.digest(qid), "checker": checker()}
     os.makedirs(os.path.join(CMP_DIR, "orig"), exist_ok=True)
-    for name, piece in q["pieces"].items():
-        f = renders.get(f"{qid}--paper--{name}")
-        if f is None:
+    frames = [("paper", name, piece, q["style"]) for name, piece in q["pieces"].items()] + \
+        [("ms", name, piece, q["ms_style"]) for name, piece in (q.get("ms") or {}).items()] + \
+        ([("ms", "head", q["ms_head"], q["ms_style"])] if q.get("ms_head") else [])
+    for side, name, frame, style in frames:
+        base = renders.get(f"{qid}--{side}--{name}")
+        if base is None:
             continue
-        img_o = original(q, "paper", name)
-        pymupdf.Pixmap(pymupdf.csGRAY, img_o.shape[1], img_o.shape[0], img_o.astype(np.uint8).tobytes(),
-                       0).save(os.path.join(CMP_DIR, "orig", f"{qid}--paper--{name}.png"))
-        lines_o = original(q, "paper", name, lines_only=True)
-        x0 = min(0.0, piece.get("x0", 0.0))                # (the images start at the frame's left edge: compared
-        framed = {**piece, "objects": [{**o, "x": o["x"] - x0} for o in piece["objects"]]}   # there, reported in
-        rep["pieces"][f"paper/{name}"] = _moved(compare_piece(_load_png(f), img_o, framed, q["style"], lines_o), x0)
-    return rep                                                                             # the piece's frame)
+        meta = json.load(open(base + ".json"))
+        whole_r, text_r, graphics_r = (_load_png(base + end) for end in (".png", "--text.png", "--graphics.png"))
+        src = q["source"]["paper" if side == "paper" else "ms"]
+        lines_o, text_o = original(q, side, name, "lines"), original(q, side, name, "text")
+        if side == "paper" and profile(src)["body"]["font"] == HOUSE:
+            img_o = original(q, side, name)
+            pymupdf.Pixmap(pymupdf.csGRAY, img_o.shape[1], img_o.shape[0], img_o.astype(np.uint8).tobytes(),
+                           0).save(os.path.join(CMP_DIR, "orig", f"{qid}--paper--{name}.png"))
+            # (the images start at the frame's left edge: compared there, reported in the frame)
+            x0 = min(0.0, frame.get("x0", 0.0))
+            framed = {**frame, "objects": [{**o, "x": o["x"] - x0} for o in frame["objects"]]}
+            rep["pieces"][f"paper/{name}"] = _moved(compare_piece(whole_r, img_o, framed, style, lines_o), x0)
+        k = look.doc_scale(src)
+        fs = formulas_look(frame, meta, text_r, style, k, q.get("maths", {}))
+        rep["look"][f"{side}/{name}"] = {
+            "formulas": {"items": fs, "n": len(fs)},
+            "pictures": look.pictures(frame, meta, graphics_r, lines_o),
+            "collisions": look.collisions(frame, meta, text_r, graphics_r, text_o, lines_o, k, style["size"]),
+            "slots": look.slots(frame, meta, style) if side == "ms" else {"items": [], "n": 0}}
+    return rep
+
+
+class _Late(Exception):
+    pass
+
+
+def compare_paper(args):
+    """a paper's questions compared in a worker process of a run (convert.py run_compare; the worker ends after it:
+    the paper's documents and pages leave memory with it), each within `limit` seconds -> [(qid, report or None, why
+    it failed or None)]"""
+    import signal
+    qids, limit = args
+    out = []
+    for qid in qids:
+        def late(*_):
+            raise _Late(f"compare: {qid} took over {limit} s (find what is slow)")
+        signal.signal(signal.SIGALRM, late)
+        signal.alarm(limit)
+        try:
+            out.append((qid, question(qid), None))
+        except _Late as e:
+            out.append((qid, None, str(e)))
+        finally:
+            signal.alarm(0)
+    return out
+
+
+def formulas_look(frame, meta, text_r, style, k, maths):
+    """each formula of a frame as drawn (where the page put it) against its printed ink (look.compare_formula) ->
+    [{"text", "k", "tex", "ok", "why", "unexplained", "box", "marks"}] (boxes in the frame's coordinates)"""
+    from converter.assemble import walk
+    texts = {o["id"]: o for o, _, _ in walk(frame["objects"]) if o["t"] == "text"}
+    out = []
+    for f in meta["formulas"]:
+        o = texts.get(f["text"])
+        runs = [r for p in (o or {}).get("paras", []) for r in p["runs"] if "tex" in r]
+        if f["k"] >= len(runs) or not runs[f["k"]].get("_src"):
+            continue
+        run, box = runs[f["k"]], look._pt(f["box"], meta)
+        item = {"text": f["text"], "k": f["k"], "tex": run["tex"], "box": box}
+        st = {**style, **({"size": o["size"]} if "size" in o else {})}
+        m = maths.get(layout.maths_key(run, st))
+        if f["missing"] or not m or not m.get("svg"):
+            out.append({**item, "ok": False, "why": "not typeset", "unexplained": [1.0, 1.0], "marks": [box]})
+            continue
+        src = run["_src"]
+        O, bo, _ = look.printed_formula(src, SCALE * k, _pages())
+        R, br, (cx, cy) = look.drawn_formula(text_r, f["box"], m["h"], 0.25, layout.size(run, st))
+        res = look.compare_formula(O, bo, R, br, src["size"] * k * SCALE)
+        marks = [look._pt([cx + b[0] / SCALE, cy + b[1] / SCALE, cx + b[2] / SCALE, cy + b[3] / SCALE], meta)
+                 for b in res.pop("marks")]
+        out.append({**item, **res, "marks": marks})
+    return out
 
 
 def _moved(objs, dx):

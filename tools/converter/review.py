@@ -23,9 +23,11 @@ def _pdf(course, name):
 
 def question_png(qid, side, mark=None, scale=2, course=None):
     """the whole original of a question (side "paper") or its marking (side "ms"), cropped exactly as the converted
-    question is framed: each piece's frame (its source regions from the frame's left edge, x0, to its width, from the
-    development export) rendered, the pieces stacked in the question's order with a gap of GAP pt and their number
-    edges in line, as the review page stacks the converted ones; the formula at `mark` (page, [x0, y0, x1, y1]) outlined -> (PNG bytes, the outline's top in px or
+    question is framed and stacked as the review page stacks the converted one: each frame (its source regions from
+    the frame's left edge, x0, to its width, from the development export) rendered, in the question's order, their
+    number edges in line; a paper side's pieces GAP pt apart, a scheme's frames one under the next with its header
+    first (as printed: one table, its rules unbroken; each widened by EDGE either side, so a rule on a frame's edge
+    shows whole); the formula at `mark` (page, [x0, y0, x1, y1]) outlined -> (PNG bytes, the outline's top in px or
     None); None when the question has no such side"""
     import numpy as np
     review = os.path.join(ROOT, "courses", course, "review") if course else REVIEW_DIR
@@ -38,62 +40,87 @@ def question_png(qid, side, mark=None, scale=2, course=None):
         return None
     order = ["stem", "q"] + [p["label"] for p in q.get("parts", [])]     # (a scheme's question row first)
     rank = lambda k: (order.index(k) if k in order else len(order), k)
-    docs, parts, mark_y, y = {}, [], None, 0
-    left = min([0.0] + [p.get("x0", 0.0) for p in pieces.values()])     # (the pieces' number edges in line)
-    for key in sorted(pieces, key=rank):
-        piece = pieces[key]
-        x0 = min(0.0, piece.get("x0", 0.0))                           # (its frame's left edge: content printed left
-        W, H = int(np.ceil(piece["w"] - x0)) * scale, int(np.ceil(piece["h"])) * scale   # of the number edge)
+    frames = [pieces[k] for k in sorted(pieces, key=rank)]
+    if side == "ms" and q.get("ms_head"):
+        frames.insert(0, q["ms_head"])
+    gap, edge = (0.0, EDGE) if side == "ms" else (GAP, 0.0)
+    left = min([0.0] + [f.get("x0", 0.0) for f in frames]) - edge     # (the frames' number edges in line)
+    docs, blocks, mark_y, y = {}, [], None, 0.0
+    for piece in frames:
+        x0 = min(0.0, piece.get("x0", 0.0)) - edge                     # (its frame's left edge: content printed left
+        W, H = int(np.ceil((piece["w"] + edge - x0) * scale)), int(np.ceil(piece["h"] * scale))   # of the number edge)
         canvas = np.full((H, W, 3), 255, np.uint8)
         srcs = piece["source"]
         for k, s in enumerate(srcs):
             top, bottom = s["dy"], (srcs[k + 1]["dy"] if k + 1 < len(srcs) else piece["h"])
             doc = docs[s["doc"]] if s["doc"] in docs else docs.setdefault(s["doc"], pymupdf.open(_pdf(course, s["doc"])))
             page = doc[s["page"]]
-            clip = pymupdf.Rect(s["at"][0] + x0, s["at"][1], s["at"][0] + piece["w"], s["at"][1] + bottom - top)
+            clip = pymupdf.Rect(s["at"][0] + x0, s["at"][1], s["at"][0] + piece["w"] + edge, s["at"][1] + bottom - top)
             if mark is not None and mark[0] == s["page"] and pymupdf.Rect(mark[1]).intersects(clip):
                 shape = page.new_shape()
                 shape.draw_rect(pymupdf.Rect(mark[1]) + (-2.5, -2.5, 2.5, 2.5))
                 shape.finish(color=(0.85, 0.1, 0.1), width=1.2)
                 shape.commit()
-                mark_y = y + (top + mark[1][1] - clip.y0) * scale
+                mark_y = (y + top + mark[1][1] - clip.y0) * scale
             pix = page.get_pixmap(matrix=pymupdf.Matrix(scale, scale), clip=clip, alpha=False)
             a = np.frombuffer(pix.samples, np.uint8).reshape(pix.height, pix.width, pix.n)[..., :3]
             y0 = int(round(top * scale))
             h, w = min(a.shape[0], H - y0), min(a.shape[1], W)
             if h > 0:
                 canvas[y0:y0 + h, :w] = a[:h, :w]
-        parts.append((canvas, int(round((x0 - left) * scale))))
-        y += H + GAP * scale
-    w = max(off + a.shape[1] for a, off in parts)
-    out = np.full((sum(a.shape[0] for a, _ in parts) + GAP * scale * (len(parts) - 1), w, 3), 255, np.uint8)
-    y = 0
-    for a, off in parts:
-        out[y:y + a.shape[0], off:off + a.shape[1]] = a
-        y += a.shape[0] + GAP * scale
+        blocks.append((canvas, int(round((x0 - left) * scale)), int(round(y * scale))))
+        y += piece["h"] + gap
+    w = max(off + a.shape[1] for a, off, _ in blocks)
+    out = np.full((max(top + a.shape[0] for a, _, top in blocks), w, 3), 255, np.uint8)
+    for a, off, top in blocks:                            # (the darker where frames meet: neither's rule rubbed out)
+        region = out[top:top + a.shape[0], off:off + a.shape[1]]
+        np.minimum(region, a, out=region)
     return pymupdf.Pixmap(pymupdf.csRGB, w, out.shape[0], out.tobytes(), 0).tobytes("png"), mark_y
 
 
 GAP = 6              # pt between pieces (the review page's converted stack)
+EDGE = 1.0           # pt either side of a scheme's frames (its outer rules, a header frame of no width round its rule)
 
 
 QUESTION_LIST = os.path.join(REVIEW_DIR, "site", "questions.json")
 
 
 def compared(qid):
-    """the comparison's verdict on a question's paper side, if it compared what is exported now: {"objects",
-    "cleared", "uncleared": [object ids]}"""
-    from converter.export import paper_digest
+    """the comparison's verdict on a question, if it compared what is exported now: {"objects", "cleared",
+    "uncleared": [object ids] (a paper side in the house font, word by word), "look": {kind: [differing, checked]}
+    (compare.KINDS, both sides), "bad": {side: [(piece, kind, report)]}}"""
+    from converter.export import digest
+    from converter.compare import checker, KINDS
     path = os.path.join(REVIEW_DIR, f"{qid}.compare.json")
     if not os.path.exists(path):
         return None
     rep = json.load(open(path))
-    from converter.compare import checker
-    if rep.get("checker") != checker() or rep.get("export") is None or rep["export"] != paper_digest(qid):
+    if rep.get("checker") != checker() or rep.get("export") is None or rep["export"] != digest(qid):
         return None
     objs = [o for ps in rep["pieces"].values() for o in ps]
+    look, bad = {k: [0, 0] for k in KINDS}, {"paper": [], "ms": []}
+    for name, kinds in rep.get("look", {}).items():
+        side, piece = name.split("/", 1)
+        for k in KINDS:
+            c = kinds.get(k) or {"items": [], "n": 0}
+            items = [i for i in c["items"] if not i["ok"]]
+            look[k][0] += len(items)
+            look[k][1] += c["n"]
+            bad[side] += [(piece, k, i) for i in items]
     return {"objects": len(objs), "cleared": sum(o["cleared"] for o in objs),
-            "uncleared": [o["id"] for o in objs if not o["cleared"]]}
+            "uncleared": [o["id"] for o in objs if not o["cleared"]], "look": look, "bad": bad}
+
+
+LOOK = {"formulas": "formula{s} drawn unlike the original", "pictures": "picture{s} not drawn as printed",
+        "collisions": "text{s} running into a line", "slots": "label{s} not as printed"}
+
+
+def look_said(rep):
+    """a comparison report's differences in a few words ("" none)"""
+    from converter.compare import KINDS
+    n = {k: sum(1 for kinds in rep.get("look", {}).values() for i in (kinds.get(k) or {}).get("items", []) if not i["ok"])
+         for k in KINDS}
+    return ", ".join(f"{v} {LOOK[k].format(s='s' * (v > 1))}" for k, v in n.items() if v)
 
 
 def _report(qid, name):
@@ -119,7 +146,8 @@ def todo(qid, q):
         why, marks = [], []
         at = _Places(q, side)
         reset = needed(q["source"][side])
-        c = compared(qid) if side == "paper" and not reset else None
+        cmp = compared(qid)
+        c = cmp if side == "paper" and not reset else None
         if any(r is None for r in reports.values()):
             why.append("not checked")
         else:
@@ -151,6 +179,17 @@ def todo(qid, q):
                 why.append("not compared")
             elif c["cleared"] < c["objects"]:
                 why.append(f"comparison: {c['objects'] - c['cleared']} objects not cleared")
+        if cmp is None:
+            if reset or side == "ms":                     # (a paper side in the house font said so above)
+                why.append("not compared")
+        else:                                             # (look.py: what the eye sees, any face)
+            from converter.compare import KINDS
+            for k in KINDS:
+                items = [(piece, i) for piece, kind, i in cmp["bad"][side] if kind == k]
+                if items:
+                    why.append(f"look: {len(items)} {LOOK[k].format(s='s' * (len(items) > 1))}")
+                    marks += [m for piece, i in items for b in (i.get("marks") or [i["box"]])
+                              for m in at.box(piece, b, f"look: {i['why']}")]
         far = [(name, o["id"]) for name, piece in q[key].items() for o, _, _ in objects(piece)
                if o.get("role") == "figure" and o.get("_far")]
         if far:
@@ -184,7 +223,7 @@ class _Places:
     lines and formula runs placed by the layout model (the typeset formulas' widths), boxes in the piece's frame"""
 
     def __init__(self, q, side):
-        self.pieces = q["pieces"] if side == "paper" else q["ms"]
+        self.pieces = q["pieces"] if side == "paper" else {**q["ms"], **({"head": q["ms_head"]} if q.get("ms_head") else {})}
         self.style = q["style"] if side == "paper" else q["ms_style"]
         self.maths, self.placed, self.used = q.get("maths", {}), {}, set()
 

@@ -166,6 +166,20 @@ Drawing shapes (no round designed them: no Shape button), dragging objects from 
 instead), editing a drawing's paths, importing paper files, and maintainer mode (editing a bank question in place and
 saving it into the course's content through `tools/serve.py`, planned for fixes before the site is public).
 
+**Rendering settings still to be made editable** (the user, 2026-10-19: every per-formula or per-character rendering
+setting the converter sets must be changeable here; listed as they are added, built later). Each is kept through an
+edit already (`FX_SETTINGS` in edtext.js), only without a control:
+
+- `digits` (a formula's digits' face: "serif" for Times's, as the Word schemes print them; else the house font's,
+  MathType's Trebuchet). A toggle by "Numbers", beside its size.
+- `letters` (its upright letters' face: "sans" for the house font's, as a formula typed in Trebuchet prints them;
+  else Termes's). A toggle beside `digits`'.
+- `ss` (its scripts' share of its size): set by the converter from the printed scripts; no control yet.
+
+(Choices written in the LaTeX itself, a bracket's size `\big`, an operator's `\mathop{\displaystyle\int}`, a
+letter's `\mathbf`, a label's `\textstyle`, an augmented matrix's `array{ccc|c}`, are changed with the formula's
+LaTeX and need nothing more. A labelled arrow's length is `arrow`, which the editor already changes.)
+
 ## Tests
 
 `npm test` walks the editor briefly (a copy edited and saved); `npm run test:editor` walks the whole of it (112

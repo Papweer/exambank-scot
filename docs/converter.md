@@ -221,21 +221,34 @@ its own (Symbol has none: "ê" is the bracket piece ⎢, revised AH 2014's schem
   under it is never the denominator's, though within DEN of the body size (2026 AH scheme Q13's working set at 7 pt,
   its "W = QV" under a denominator)); roots from a bar with a stroke, or a "√" glyph over what follows; tall brackets as
   `\left( … \right)` (pieces stacked at one x, a new bracket starting at a top piece under a finished one: brackets
-  set one under the other); MathType's accents (MT Extra's dot, hat, tilde, arrow) set over a glyph as `\dot{H}`,
+  set one under the other), one with no partner in its formula (an evaluation's "[" whose "]" ends the next line's, a
+  brace by two lines: old AH 2011 scheme Q2) and a drawn bar at TeX's fixed size nearest its printed height
+  (`\Bigl[`, `\Biggr\}`, `\bigl|`: the heights MathJax draws them, `tex.DRAWN`), else plain; a letter printed bold
+  as `\mathbf{}`, `\boldsymbol{}` where italic (vectors' i, j, k: 2016 AH scheme Q14); MathType's accents (MT Extra's dot, hat, tilde, arrow) set over a glyph as `\dot{H}`,
   the glyph maths however it is set; Greek and symbols by their Unicode names; italic letters as variables, upright multi-letter runs
   as `\mathrm{}`; a drawn inline arrow as `\rightarrow`, one printed long (its head after Symbol's shaft pieces
   "⎯") as `\longrightarrow`; function names as `\sin` and the like. A full-size bracket is never a script, however
   low it sits (N5 2026 scheme Q12's "(" 0.16 em under its "E"). A ∫ or ∑ larger than its line's text is a big
-  operator, its limits the small glyphs set over and under it (`\int\limits_{0}^{8.0}`, the text style's: the AH
-  schemes' "s = ∫₀⁸ v dt"; taken out of the line first, as a glyph it would have set the line's size and made its
-  text scripts). A straight quote is `\text{"}` (in maths " is a double prime: AH 2019's "Δy" in quotes).
+  operator, its limits the small glyphs set over and under it (`\mathop{\displaystyle\int}\limits_{0}^{8.0}`: the
+  AH schemes' "s = ∫₀⁸ v dt"; taken out of the line first, as a glyph it would have set the line's size and made its
+  text scripts). MathType sets ∑ and ∫ at 1.5 em of their line (every one in Symbol, all four courses); in display
+  style, the rest of the formula as it was, MathJax draws Symbol's own shape at that size (`mathjax_glyphs.py`'s
+  "largeop"), where its text style's were 0.65 of the height. A straight quote is `\text{"}` (in maths " is a double prime: AH 2019's "Δy" in quotes).
 - **Drawn characters**: the strokes at a vinculum's left end are its √, with the strokes chained to its foot (the
   old AH schemes draw a tick, a down-stroke and the up-stroke with the vinculum apart; a level line one of those paths
   holds besides is a bar of its own: the fraction under the vinculum) and the strokes inside a sign also filled as one
-  outline (AH 2025-2026: one sign, not a root of a root); a narrow curved shape beside a formula is a bracket; a stroke
+  outline (AH 2025-2026: one sign, not a root of a root); a narrow curved shape beside a formula is a bracket; an
+upright stroke a character tall (0.8 to 3 em of the glyphs beside it) beside a letter or digit, meeting no other
+drawing (a graph's grid lines stand by its labels: N5 2024 P2 Q1) and paired with another on its line, is a
+modulus's bar (2016 AH scheme Q13's "ln|x + 4|"; MathType draws them), seeding a formula, sized by its printed height
+(below); upright strokes a line tall with nothing across them are no table's rules (2016 scheme Q14's "|d₁| = √74,
+|d₂| = √14" made a four-column table); a stroke
   along a rising diagonal is a slash, one through a single letter's or digit's middle (2 em long at most) cancels it,
   `\cancel{m}` (old 2007 scheme Q3's "½ m̸v² = GMm̸/r"; a struck letter is always maths); a short rule just above
-  a letter is an overline (`\bar`), never a rule running on
+  a letter is an overline (`\bar`), unless something stands on it: text sitting on it (an underlined word), or a row
+  just over it (its font's box within half an em) and within its length (a numerator); a line above running on past
+  it stands on nothing of its (N5 2018 scheme Q2's "s = v̄t" under the working's last line; 2023 Q1's v̄ under another
+  line's v̄), never a rule running on
   into another at its height (graph paper drawn a square at a time over a label) nor one over glyphs a gap apart (an
   axis under "(0)" and "f"). A filled or curved path inside a formula's box is a character drawn as an outline,
   missing from the text layer (a rectangle never is: a grid square, a shaded box): the formula fails ("outline
@@ -254,11 +267,17 @@ its own (Symbol has none: "ê" is the bracket piece ⎢, revised AH 2014's schem
   0.45 em runs down every row, each cell read as a formula. Never a matrix: a pair under the bracket rather than
   inside it (a fraction's denominator), or a bar or rule between its lines that no item holds (a fraction the reading
   left out: Higher 2017 scheme Q1's "fₛ(v/(v − vₛ))"). The sizes are the bracket's own content's, not the formula's
-  smallest (AH Physics 2026 scheme Q4).
+  smallest (AH Physics 2026 scheme Q4). An upright rule down between two of its columns, over half its height in all
+  (one stroke, or one a row), makes it an augmented matrix, `\left(\begin{array}{ccc|c} … \end{array}\right)`
+  (2016 AH scheme Q4's Gaussian elimination; the rule taken with the brackets' construct).
 - **MathType's pieces**: a tall integral printed as ⌠ over ⎮ over ⌡ (Symbol F3-F5, Adobe's private-use extension) is
   one construct, read as ∫; prime-only rows (′ ″ ‴ raised 0.15 em) join the row whose glyphs span them ("l′", "t′").
   A numerator's box may reach a font's descent under its bar (old AH Mathematics 2015 Q1's "2/x") where its baseline
-  stands clear of the bar: a graph's line through a label's "1" is no bar (Higher 2024 Q14's "1/I (A⁻¹)").
+  stands clear of the bar, 0.05 em (old 2011 scheme Q2's ½ set tight on its 4 pt bar): a graph's line through a
+  label's "1" is no bar (Higher 2024 Q14's "1/I (A⁻¹)"); a denominator's box may reach over it by 0.3 em of its size.
+  A numerator's reach is measured by the fraction's own full-size glyphs, not the text's (MathType's 12 pt in an
+  11 pt scheme), and takes the scripts of its scripts (2017 AH scheme Q3's e^{x²−1}, its ² raised past the reach:
+  it was a formula of its own, drawn apart from its e).
 - **MathType's extent**: MathType writes no space glyphs, so digits, operators and brackets set against a formula
   with no space between are the formula's; text typed with spaces stays text. A bracket a formula cannot close is the
   text's.
@@ -277,12 +296,15 @@ its own (Symbol has none: "ê" is the bracket piece ⎢, revised AH 2014's schem
   (`x^{5x^{2}}`, `Δp_{x_{min}}`). A fraction set as an exponent or a limit is `\tfrac` where its digits are a script's
   size (MathType's 0.61 of the formula: `e^{\tfrac{1}{2}x}`), `\frac` where smaller. A small fraction set under the
   baseline after a closing bracket is its subscript (an evaluation's lower limit).
-- **Big operators**: one with a fraction among its limits takes them before any fraction is read
+- **Big operators**: limits on lines of their own, smaller than the operator's line, join its formula (a construct:
+  2017 AH paper Q10's ∑ from r = 1 to n, each limit a formula of its own before); one with a fraction among its
+  limits takes them before any fraction is read
   (`\int\limits_{\tfrac{π}{6}}^{\tfrac{π}{2}}`: the bar under ∫ would take it for a numerator; 2018 AH paper Q8), and
   keeps them in its formula (a construct). A limit is centred on it and set against its top or foot (within 0.3
   em): the row nearest it and, where a bar stands against that row, the bar and the row beyond (the next line's
   "π/8" under its "0" is the next ∫'s; limits beside its top and foot are its scripts). A big operator never sets a
-  line's baseline and stands at its operand's level (`e^{\int P(x)dx}`); alone with its limits it sizes its formula,
+  line's baseline nor its formula's size (but where it has nothing else), nor makes a matrix's row (2016 scheme Q9's
+  ∫, set 0.24 em low inside a tall bracket), and stands at its operand's level (`e^{\int P(x)dx}`); alone with its limits it sizes its formula,
   as does an evaluation's "]" with "t" over "0" after it. A construct with no text beside it (MathType's ∫ in pieces before a
   fraction) is on the line of the construct it is set against.
 - **Stacked fractions**: fractions of one width set one over the other, two lines between their bars, are two
@@ -299,7 +321,8 @@ its own (Symbol has none: "ê" is the bracket piece ⎢, revised AH 2014's schem
   `\mathrm{s}^{-1}`; "cos²θ" is `\cos^{2}θ`). A full-size bracket or relation is never a script (old AH Physics 2011
   scheme Q6's "=", printed at its "f_obs"'s subscript's baseline).
 - **Arrows**: a label set over an arrow (or under it) within its length is `\xrightarrow{β}` (a decay's β, a
-  reaction's conditions; MathType sizes the label as it will; a row nearer than 0.8 em is a label whatever else is on
+  reaction's conditions; a label printed at about its arrow's size, 0.8 or more, `\textstyle`, else a script's:
+  2022 Higher P1 Q13's α and β; the arrow keeps its printed length, `arrow`, MathJax stretching it to that at least; a row nearer than 0.8 em is a label whatever else is on
   it, a further one only if it stands alone over the line's arrows, and never another formula's scripts); arrows
   over glyphs are `\overrightarrow{AB}`: MathType's (MT Extra's extenders and head end to end over "AB") and one
   arrow scaled to the two or three italic letters under it (old AH Mathematics 2008 Q14's "AC").
@@ -363,7 +386,11 @@ advances at their sizes plus kerning pairs within a run (the browser shapes each
 typeset width, word spaces as the font's; the step to a line is `lf` × the largest size on it, more where a formula is
 taller, plus `ps` at a paragraph's start; the first baseline at the frame's top + half-leading + ascent; a justified
 line's word spacing whatever fits it to `w`. Shared fixtures (`tools/tests/layout_fixtures.json`) run in pytest and in
-Node (`npm run test:layout`), so the two cannot drift.
+Node (`npm run test:layout`), so the two cannot drift. The browser draws to the model: `piece.js` sets every run with
+`text-rendering: geometricPrecision` (the font's own advances: Chromium on Linux otherwise rounds each to whole
+pixels, an 11 pt line 4.5% wider than the model, so a re-set line met the brace printed beside it: old Higher 2007
+scheme Q28; Firefox draws the model's widths either way) and measures each face and size's baseline once, the same
+way (browsers round a font's ascent and descent and snap the baseline), placing every run where the model puts it.
 
 ### Re-setting (`reset.py`)
 
@@ -440,12 +467,20 @@ the crop), so the original's crop and the site's piece both show it.
 
 A figure's `img` names its file (`fig-<n>`), made from the PDF whenever needed: the page copied into a scratch
 document; one whole-page redaction removing text only (drawings and pictures kept exactly); line art outside the
-figure's box removed, and pictures wholly outside it; other objects' line art crossing the box removed (an underline,
-a formula's bar); the cropbox set to the box; SVG written. A figure of more than 5,000 drawings is a PNG instead (2023
-P2 Q9's vending machine is 74,000 stroked dots). Checked: the drawings inside the box are the same before and after,
-none of the figure's own went with another object's lines ("lost"), none of the others is left in it ("kept"), no
-text remains. A file and its check are kept on disk by everything they are made from; the text-free page is made
-once per page.
+figure's box removed, and pictures wholly outside it (a picture reaching past the box stays: 2016 AH scheme Q10's ℕ,
+a mask clipped to its letter, went with the cropping); the cropbox set to the box; SVG written; other objects' line
+art in the box (an underline, a formula's bar or radical: they draw it themselves) taken out of the SVG: each part
+of a path (its subpaths within 10 pt of each other, as `page.py` parts the page's paths) whose box is one of theirs,
+each edge within 0.1 pt (a fill and its stroke both go). MuPDF's redaction could not: it keeps a path unless its box
+with the stroke is covered, and a mitred stroke's box grows by its width times the miter limit, so the old AH
+Mathematics schemes' hairline radicals, filled and stroked, stayed in the figure the scheme's working was cut from
+and were drawn twice (thick, doubled roots; a stray black bar). A figure of more than 5,000 drawings is a PNG
+instead (2023 P2 Q9's vending machine is 74,000 stroked dots; its other lines go by the redaction). Checked: the
+drawings and pictures inside the box are the same before and after the cropping, none of the figure's own went with
+another object's lines ("lost"), none of the others is left in it ("kept"), no text remains. A file and its check
+are kept on disk by everything they are made from, and so is the text-free page (`drawings.layer`: MuPDF's
+whole-page redaction, 40 s on 2023 P2 Q9's page, made once; the comparison and `faces.py` take its text-only twin
+from there too).
 
 ## Checks (`checks.py`)
 
@@ -464,8 +499,20 @@ Each stage writes its report per question (`courses/<course>/review/<id>.<stage>
   brackets); correct readings stay within 1.12. Big operators, arrows and the signs of scripts are left out of the
   size test (MathType sizes them as it will). The places come from the rules' own reading, so a test of positions
   alone passed misreads whose glyphs kept their order: the size test is what catches a wrong structure. A tall bracket's pieces are one bracket (within 2 pt, or 0.15
-  em of a larger formula: MathJax sets its extender that far from the bracket's top and foot), and so are a tall
-  radical's.
+  em of a larger formula: MathJax sets its extender that far from the bracket's top and foot; a "{" and a "}" at one
+  place are one brace: Termes extends a right brace with a left one's piece), and so are a tall radical's and a
+  sized bar's. A bold letter is compared with its weight (each side's as its mathematical bold character: printed
+  bold, set bold). Then every formula, however it was read (a hand fix, the model's, the rules'), is drawn as the
+  export draws it and looked at (`look.py`): MathJax's SVG rasterised by MuPDF at its printed size (nested viewports,
+  MathJax's stretched pieces, flattened to clip paths: MuPDF draws them unclipped), its ink against the printed
+  formula's (its glyphs' and its drawings' ink within their boxes, at the same scale), columns aligned elastically
+  (each printed column matched to a drawn one, stretching and squeezing paid by the ink they leave unmatched):
+  ink of either side the other cannot explain within 0.15 em, 0.025 em² of it in one place (a script or limit out of
+  place, a bracket's missing length, a letter missing or extra; nearer, a face's own shapes, Termes against Times),
+  or drawn 1.3 times taller or shorter, fails it ("looks: …"). No weight: at 3 px a point a stroke is a pixel or two.
+  The look sees only the formula's own ink, so a line inside its printed box that no formula takes and that underlines
+  nothing fails it too ("a line inside it not read": a bar the reading missed, old AH 2011 scheme Q2's ½ read as a
+  bracket's scripts; an augmented matrix's rule).
 - **Re-setting**: every object keeps its characters; no objects overlap that did not (by their boxes, two texts by
   their words alone, and each text's words against the others' words, slots and the figures' lines); re-broken
   paragraphs and labels set smaller are listed.
@@ -477,28 +524,34 @@ Each stage writes its report per question (`courses/<course>/review/<id>.<stage>
 
 ## The comparison (`compare.py`)
 
-What clears items without anyone looking, for documents in the house font:
+What clears items without anyone looking, and what tells the reviewer where to look:
 
-- **Renders**: `tools/devsite/pieces.html` (through `tools/serve.py`) draws each piece with the rendering core, slots
-  filled with the printed numbers, labels and marks; Playwright's Chromium (hinting off: `sqa-font` is unhinted)
-  screenshots each at 3 px per pt. The original: the piece's regions rendered by PyMuPDF at the same scale, furniture
-  and answer space painted white, its line art left out of the words' ink.
-- **Baselines**: browsers round a font's ascent and descent and snap the baseline, so `piece.js` measures each face
-  and size's baseline once and places every run where the layout model puts it.
-- **Words**: compared word by word at the positions the layout model predicts, each on its own ink; a word ends at a
-  space, a formula, a tab, or where a script starts or ends. Ink matches within 2 px; a word is aligned up to 2 px down
-  and 6 px across; a short word ("." ",") needs 75% of its ink to match rather than 93%. A word may drift by the
-  width differences of the formulas before it on its line (MathJax's against the printed: median +0.22 pt); baselines
-  and breaks must be exact.
-- **Formulas**: compared by their marks (connected components, within one) as a backstop to the maths check.
+- **Renders**: `tools/devsite/pieces.html` (through `tools/serve.py`) draws each piece and scheme frame with the
+  rendering core, slots filled with the printed numbers, labels and marks; `tools/shoot.mjs` drives Chromium (hinting
+  off: `sqa-font` is unhinted; ten pages at once) and captures each at 3 px per pt three times: whole, its text alone
+  and its drawings alone (the layers hidden by class), with each object's and formula's box. The original: the
+  piece's regions rendered by PyMuPDF at the same scale, furniture and answer space painted white, as a whole and as
+  its text and its line art apart (`drawings.layer`'s pages, kept on disk); pages rendered once a process.
+- **Words** (a paper side in the house font): compared word by word at the positions the layout model predicts, each
+  on its own ink; a word ends at a space, a formula, a tab, or where a script starts or ends. Ink matches within 2 px;
+  a word is aligned up to 2 px down and 6 px across; a short word ("." ",") needs 75% of its ink to match rather than
+  93%. A word may drift by the width differences of the formulas before it on its line; baselines and breaks must be
+  exact.
+- **What the eye sees** (`look.py`, every side, re-set or not): each **formula** as the browser drew it against its
+  printed ink, as the maths check judges it (the browser's glyph edges are darker than MuPDF's: no weight is judged);
+  each **picture** drawn as printed (a quarter of its printed ink drawn at least, and four fifths of either side's
+  ink matching the other's: an empty drawing file, a picture lost); **collisions**, a text's or slot's ink over a
+  drawing's, by more than 0.02 em² beyond what the original has there (a re-set word running into a brace; a mid-grey
+  fill under a label is no line: Higher 2022 P2 Q1's pitch); a scheme's **slots**, each number, label and mark
+  showing what was printed. Each difference is marked where it is on the review page.
 - **Figures**: cleared when their drawing files passed their check, no label is far off, and their ink matches the
   original's.
-- **Re-set documents** cannot be compared with their originals: their invariants check them, and a person looks.
-- A report keeps the digest of the paper side it compared (`export.paper_digest`) and the stamp of the comparison's
-  own code and the rendering core (`compare.checker`); a run compares only questions whose paper side or that stamp
-  changed (`--force`: all). The review page takes a report's verdict only while both match. So editing
-  `compare.py`, `converter/layout.py`, `tools/shoot.mjs`, `tools/devsite/pieces.html` or the rendering core's
-  `fontmetrics.js`, `layout.js`, `maths.js` or `piece.js` means `--stage compare --all` again.
+- A report keeps the digest of both sides it compared (`export.digest`) and the stamp of the comparison's own code
+  and the rendering core (`compare.checker`); a run compares only questions whose export or that stamp changed
+  (`--force`: all), a paper's questions at a time in parallel. The review page takes a report's verdict only while
+  both match. So editing `compare.py`, `look.py`, `converter/layout.py`, `tools/shoot.mjs`,
+  `tools/devsite/pieces.html` or the rendering core's `fontmetrics.js`, `layout.js`, `maths.js` or `piece.js` means
+  `--stage compare --all` again.
 
 ## Review (`tools/devsite/review.html`)
 
@@ -554,6 +607,25 @@ relations and operators and no null delimiter space beside a fraction. So:
   function name's: "sin θ") is 0.08 em, not TeX's 0.167: Higher's formulas with sin, cos or log came out 3% too wide
   (median; within 5% of their printed width: 79% then, 87% now).
 - A formula whose printed scripts differ from the fitted share carries its own (`ss`).
+- A tall bracket reaches 0.08 em over and under what it holds (`style.json` "fence"; TeX's meets it): fitted by the
+  brackets' printed height, median printed over drawn 1.0 in AH Mathematics and AH Physics (0.95 and 0.92 with TeX's;
+  formulas with tall brackets passing the maths check's look 176 to 197 of 300 in AH Physics). A radical's height is
+  TeX's: raised, the same formulas looked worse (`surd_height` 0.12: 179 to 131 of 261).
+- A power on a closing bracket rises 0.56 em at least (`style.json` "close_sup": MathType's 0.59-0.72 at the median
+  after ")" or "]", where TeX sets it as on a letter, 0.42; formulas with one passing the look 27 to 40 of 55 in
+  Higher, 64 to 77 of 121 in AH Physics), set as MathML's `superscriptshift` on it.
+- Big operators in display style are Symbol's ∫ ∑ ∏ at 1.5 em (`glyphs.json` "largeop", MathJax's `-largeop`
+  variant): MathType's, every one in all four courses.
+- A table's rules (an augmented matrix's separator) are stroked in the SVG itself, a fraction bar's thickness:
+  MathJax leaves them to its stylesheet, which the site does not load.
+- **Faces**: a formula's digits are Trebuchet's (`sqa-font`'s, MathType's numbers) unless printed in a serif face
+  (`digits`: "serif", Termes's: the Word schemes), its upright letters Termes's unless printed in a sans face
+  (`letters`: "sans", `sqa-font`'s Latin and Greek: the units, nuclides and decay series typed in Trebuchet, Higher
+  2022 P1 Q13). The face by the font's family where its name says it; else (MathType's anonymous exports, "CIDFont+F1",
+  Times in one formula and Trebuchet in the next though the text trace names them alike) by the formula's own printed
+  glyphs, each drawn from the page's text alone at 8 px a point against Times's and Trebuchet's at its size, their
+  inks overlapped at their centres (upright or italic as fits best), the mean overlaps 0.04 apart (`faces.py`; about
+  50 ms a formula).
 
 The tuning serves every course; it was fitted on Higher Physics' MathType formulas.
 
@@ -564,8 +636,8 @@ part of that was the papers' stretched formulas: a MathType picture resized unev
 is read at its horizontal scale, its width kept). A formula keeps its own settings where they differ (its run's
 `rel`, `bin`, `num`, `arrow`: docs/data_format.md), which `mathcheck.mjs` and the editor's MathJax apply to it alone
 and the editor changes: `num` from its glyphs' sizes (above); `arrow` its arrows' printed length (a head with the
-extenders set against it or under it; the median), where 0.05 em or more from Symbol's (a long one's 1.6 em), not
-a labelled arrow's (its label sets it): each of its arrows drawn that long, every point right of the glyph's middle
+extenders set against it or under it; the median), where 0.05 em or more from Symbol's (a long one's 1.6 em), a
+labelled arrow's too (stretched to it at least: its label may ask more): each of its arrows drawn that long, every point right of the glyph's middle
 moved on, so the shaft grows and the head stays (N5's 2014 and 2026 schemes' "88 → 44 → 22", "½ → ¼ → ⅛" at
 1.33-1.36 em; Higher's long arrows up to 2.6 em); `rel` and `bin` by `spacing.py`, which typesets it with the
 style, pairs its glyphs with the printed ones place by place and finds the two spaces that best line them all up
@@ -579,9 +651,13 @@ Times, 0.25 em, as often as in Trebuchet, 0.34-0.37).
 
 ## Maths fallback (`maths_model.py`; paid: a batch, within the maintainer's budget)
 
-Formulas failing the maths check go, one image each, to a model (image -> LaTeX), all of them in one batch (the Message
-Batches API, `tools/batches.py`: half the price; a second batch for the answers that failed, with the reason); an answer
-is kept only if it passes the same check. Answers are stored in `courses/<course>/maths_model.json` (kept: paid for) and
+Formulas failing the maths check where the rules may have misread them go, one image each, to a model (image ->
+LaTeX), all of them in one batch (the Message Batches API, `tools/batches.py`: half the price; a second batch for the
+answers that failed, with the reason): a failure of the reading itself, or a look differing by 0.05 em² in one place
+or more, or drawn 1.25 times taller or shorter (a look's smaller differences are MathType's spacing, which an answer
+would only repeat). An answer is kept only if it compiles, holds the text layer's characters and, drawn with the
+formula's own settings, looks like the printed formula as the maths check judges every formula; the stored answers
+are judged that way again (free) each time the stage runs, and one that no longer passes is not used. Answers are stored in `courses/<course>/maths_model.json` (kept: paid for) and
 reused; what neither the rules nor the model read is written by hand in `courses/<course>/maths_hand.json` (LaTeX, or
 "not a formula"), which wins. Stored answers are keyed by the formula's page and box and go with the formula whose box
 overlaps theirs by half or more. An answer ending in the stop or comma the text prints straight after the formula

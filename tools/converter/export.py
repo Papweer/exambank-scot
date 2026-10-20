@@ -17,8 +17,9 @@ DEV_DIR = os.path.join(COURSE_DIR, "review", "site")
 # them), put back by hand: {question id: [{piece ("stem", "a.i", or "ms.<key>" for a marking row), after (the words a
 # run ends with, once in the piece), runs (text runs and line breaks put in after it), why}]}
 TEXT_OVERRIDES = load_json(os.path.join(COURSE_DIR, "text_overrides.json"), {})
-READ = {"_fill", "_ph", "_check", "_far", "_long", "_reset", "_space"}   # the private keys something reads from an exported question (the
+READ = {"_fill", "_ph", "_src", "_at", "_check", "_far", "_long", "_reset", "_space"}   # the private keys something reads from an exported question (the
                                                       # pages: a slot's printed text, a formula's printed box; the
+                                                      # comparison: where a formula and an object were printed; the
                                                       # review tools: figure checks, the re-setting report; the
                                                       # site's export: a piece's answer space)
 
@@ -61,22 +62,26 @@ def _typeset(jobs):
                            "svg": r.get("svg", ""), "ok": r["ok"]}      # (LaTeX MathJax could not typeset: nothing drawn)
 
 
-def paper_digest(qid):
-    """a digest of what the development export's paper side draws from: its pieces, style, the formulas they hold and
-    their figure files (the comparison keeps the digest of what it compared: one of an older export is out of date)"""
+def digest(qid):
+    """a digest of what the development export draws a question from, both sides: its pieces and scheme frames (the
+    header row too), their styles, the formulas they hold and their figure files (the comparison keeps the digest of
+    what it compared: one of an older export is out of date)"""
     path = os.path.join(DEV_DIR, "q", f"{qid}.json")
     if not os.path.exists(path):
         return None
     q = json.load(open(path))
-    h = hashlib.sha1(json.dumps([q["pieces"], q["style"]], sort_keys=True, ensure_ascii=False).encode())
+    frames = [(p, q["style"]) for p in q["pieces"].values()] + \
+        [(p, q.get("ms_style")) for p in [*q.get("ms", {}).values(), *([q["ms_head"]] if q.get("ms_head") else [])]]
+    h = hashlib.sha1(json.dumps([q["pieces"], q.get("ms"), q.get("ms_head"), q["style"], q.get("ms_style")],
+                                sort_keys=True, ensure_ascii=False).encode())
     keys, files = set(), []
-    for piece in q["pieces"].values():
+    for piece, style in frames:
         for o, _, _ in assemble.objects(piece):
-            keys |= {layout.maths_key(r, q["style"]) for p in o.get("paras", []) for r in p["runs"] if "tex" in r}
+            keys |= {layout.maths_key(r, style) for p in o.get("paras", []) for r in p["runs"] if "tex" in r}
             if o["t"] == "img":
                 files.append(o["src"])
     h.update(json.dumps([q.get("maths", {}).get(k) for k in sorted(keys)], sort_keys=True, ensure_ascii=False).encode())
-    for src in sorted(files):
+    for src in sorted(set(files)):
         with open(os.path.join(DEV_DIR, src), "rb") as fh:
             h.update(fh.read())
     return h.hexdigest()

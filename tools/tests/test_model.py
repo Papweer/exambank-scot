@@ -16,7 +16,7 @@ def _stub(monkeypatch, answers):
     monkeypatch.setattr(maths_model, "_save", lambda s: None)
     monkeypatch.setattr(maths_model, "failing", lambda ids: [item])
     monkeypatch.setattr(maths_model, "_image", lambda *a, **k: _Pix())
-    monkeypatch.setattr(maths_model, "_marks_of_pix", lambda pix: 1)
+    monkeypatch.setattr(maths_model, "recheck", lambda ids: None)
     sent = []                                             # (each batch's requests: their content)
     def answers(asks):
         sent.append(list(asks.values()))
@@ -33,14 +33,14 @@ def test_a_not_a_formula_answer_is_kept_and_settles_the_formula(monkeypatch):
 
 def test_a_failing_answer_is_kept_as_failing(monkeypatch):
     store, key, _ = _stub(monkeypatch, ["y"] * maths_model.TRIES)
-    monkeypatch.setattr(maths_model, "verify", lambda tex, f, marks: (False, "does not compile"))
+    monkeypatch.setattr(maths_model, "verify", lambda tex, f: (False, "does not compile"))
     assert maths_model.run(["q"]) == 1
     assert store[key]["ok"] is False and store[key]["why"] == "does not compile"
 
 
 def test_a_second_try_is_a_batch_of_the_answers_that_failed_with_their_reason(monkeypatch):
     store, key, sent = _stub(monkeypatch, ["y", "x"])
-    monkeypatch.setattr(maths_model, "verify", lambda tex, f, marks: (tex == "x", "" if tex == "x" else "glyphs differ"))
+    monkeypatch.setattr(maths_model, "verify", lambda tex, f: (tex == "x", "" if tex == "x" else "glyphs differ"))
     assert maths_model.run(["q"]) == 0
     assert len(sent) == 2 and "Your last answer, y, failed: glyphs differ" in sent[1][0][1]["text"]
     assert store[key]["tex"] == "x" and store[key]["ok"]

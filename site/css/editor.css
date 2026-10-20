@@ -142,7 +142,7 @@ body.ed-dragging .ed-tag { display: none; }
 .ed-txbox { position: absolute; left: -3px; top: -3px; margin: 0; padding: 0 3px 0 3px; box-sizing: content-box; border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
             border-right: 1.5px dashed var(--accent); border-radius: 2px; }
 .ed-runinto { position: absolute; border: 1.5px dashed var(--warn); border-radius: 4px; background: color-mix(in srgb, var(--warn) 10%, transparent); }
-.ed-ce { position: absolute; z-index: 3; outline: none; caret-color: var(--accent, #3050ff); color: #000; font-family: sqa-font; font-kerning: normal; font-variant-ligatures: none;
+.ed-ce { position: absolute; z-index: 3; outline: none; caret-color: var(--accent, #3050ff); color: #000; font-family: sqa-font; font-kerning: normal; font-variant-ligatures: none; text-rendering: geometricPrecision;
          -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; white-space: pre; }
 .ed-cel { position: absolute; white-space: pre; }
 .ed-selbar { position: fixed; z-index: 70; }                /* (words highlighted: the compact text tools by them) */
