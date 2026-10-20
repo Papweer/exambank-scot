@@ -143,6 +143,23 @@ def reprinted(found):
     return found
 
 
+_outlines = {}
+
+
+def outlines(name, pno):
+    """a page's characters drawn as filled outlines, as word boxes with no text (the 2019 AH Mathematics paper draws
+    some formulas so: their lines' tops are where line_top looks): small filled shapes with curves"""
+    if (name, pno) not in _outlines:
+        if len(_outlines) > 64:
+            _outlines.clear()
+        page = load_pdf(name)[pno]
+        _outlines[(name, pno)] = [(d["rect"].x0, d["rect"].y0, d["rect"].x1, d["rect"].y1, "")
+                                  for d in page.get_drawings() if d.get("fill") is not None and d.get("color") is None
+                                  and d["rect"].height < 40 and d["rect"].width < 60
+                                  and any(it[0] == "c" for it in d["items"])]
+    return _outlines[(name, pno)]
+
+
 def stacked(found):
     """a scheme's sub-item label set on the line under its part's label, in the same cell ("(ii)" over "(A)": AH
     2024's scheme; and "(I)" under that "(A)": AH Chemistry 2019-2026): its row starts where that label's does"""
@@ -341,8 +358,9 @@ def detect(paper):
             labs = injected(labels_in(pages[s["page"]], s["rect"]), pages, s["page"],   # the "(a)" it follows on the
                             OVERRIDES.get(key, {}).get(qkey, {}).get("inject", []))       # line)
             for y, x, letter, roman, box in reading_order(labs):    # (above its line's formula where that rises
-                top = line_top(pages[s["page"]]["words"], s["rect"][0], s["rect"][2], y) - 2    # higher: AH
-                found.append((si, min(y - 3, top), x, letter, roman, box))   # Mathematics 2019 Q16(a)'s ∫ limit)
+                ink = pages[s["page"]]["words"] + outlines(paper, s["page"])   # higher: AH Mathematics 2019 Q16(a)'s
+                top = line_top(ink, s["rect"][0], s["rect"][2], y) - 2       # ∫ limit, and Q1's drawn as outlines)
+                found.append((si, min(y - 3, top), x, letter, roman, box))
         result = split(segs, pages, figure_letters_dropped(found, segs))
         if result is None:
             out[qkey] = {"stem": segs, "parts": [], "ms": {}}

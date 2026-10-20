@@ -112,10 +112,9 @@ Problems found and left for later, so they are not forgotten. Remove an entry wh
   left is mostly formulas MathJax sets a little wider or narrower than printed ("Find an expression for Sₙ,", 0.8 pt
   short; three lines ending "⟨maths⟩." 0.5-0.8 pt long, their stop's padding read as two hair spaces). It looks as
   printed; the layout check is no gate for it.
-- **The 2019 paper's outlined formulas are cut by their parts' regions (2019 P1 Q1, Q3, Q4, Q5: structure).** A
-  part starts above its first line's formula only where the formula has words (`common.line_top`); the 2019 paper
-  draws some formulas as outlines with no text, so a part's region can cut one that rises above its label. A fix:
-  line_top looking at a page's filled shapes too.
+- **The 2019 paper's outlined formulas cut by a part's region (2019 P1 Q3 (b): structure).** A part starts above its
+  first line's formula, words and filled outlines alike (`parts.outlines`, since 2026-10-20: Q1, Q4 and Q5 whole);
+  Q3 (b)'s crop still cuts one.
 - **The old schemes' piles of working reach past their regions (2007-2012: 13 questions' crops).** Working set in
   columns of fractions under one another (2007 Q13 and Q15, 2008 Q2 and Q6, 2010 Q3, 2012 Q1 and Q7, 2013 Q17, 2014
   Q13) runs a line past the row's region; the crop cuts it.
@@ -162,7 +161,7 @@ Problems found and left for later, so they are not forgotten. Remove an entry wh
 
 ## National 5 Chemistry (courses/n5-chemistry/, 2026-10-20)
 
-Checks (full run): layout 396/438, maths 423/438, coverage 438/438, re-setting 438/438, structure 431/438.
+Checks (full run): layout 397/438, maths 423/438, coverage 438/438, re-setting 438/438, structure 431/438.
 
 - **Lines a few points narrower than printed (44 questions, 98 lines):** options set in tab columns two ems apart
   (2016 Q1's "NaCl(s) + H₂O(ℓ)", 13 pt short, its letters not found as options either; 2019 Q16), a structural formula's
@@ -179,7 +178,7 @@ Checks (full run): layout 396/438, maths 423/438, coverage 438/438, re-setting 4
 
 ## Advanced Higher Chemistry (courses/ah-chemistry/, 2026-10-20)
 
-Checks (full run): layout 820/877, maths 842/877, coverage 871/877, re-setting 866/877, structure 869/877.
+Checks (full run): layout 823/877, maths 843/877, coverage 877/877, re-setting 866/877, structure 869/877.
 
 - **Lines a few points narrower than printed (59 questions, 101 lines):** as in N5 Chemistry, most 2-14 pt.
 - **Multiple choice whose options are drawn structures in a grid** (2017 Q28, 2019 Q29, 2024 Q25, old 2010 Q22 and
