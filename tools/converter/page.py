@@ -29,7 +29,7 @@ from common import COURSE_DIR, pdf_path
 from converter import names
 from converter.symbols import font_char, is_unnamed, blank_code
 
-VERSION = 19
+VERSION = 20         # (20: a Black weight is bold)
 CACHE_DIR = os.path.join(COURSE_DIR, "cache", "convert", "pages")
 RULE = 2.5        # a box thinner than this is a rule
 STRAIGHT = 0.6    # a line whose ends differ by less than this in x (or y) is vertical (or horizontal)
@@ -84,7 +84,8 @@ def _glyphs(page, named):
             continue
         font, flags = span["font"], span.get("flags", 0)
         low = font.lower()
-        bold = bool(flags & FLAG_BOLD) or "bold" in low
+        bold = bool(flags & FLAG_BOLD) or "bold" in low or "black" in low     # (Trebuchet 2010 Black: Higher
+                                                                              # Chemistry's highlighted labels)
         italic = bool(flags & FLAG_ITALIC) or "italic" in low or "oblique" in low
         col = hexcol(span.get("color"))
         maths_font = "cambria math" in low

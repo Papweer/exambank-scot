@@ -64,8 +64,8 @@ def trebuchet(name):
     on, 'MS' the older Trebuchet MS (Word documents, the 2015 paper); the names vary ('TrebuchetMS,Bold',
     'Trebuchet MS Regular', 'Trebuchet-BoldItalic')"""
     face = fonts.face_of(name).lower()
-    if "trebuchet" not in face:
-        return None
+    if "trebuchet" not in face or "black" in face:      # (the Black weight is none of the four styles: Higher
+        return None                                     # Chemistry's highlighted labels)
     bold, italic = "bold" in face, "italic" in face or "oblique" in face
     return ("2010" if "2010" in face else "MS"), ("BoldItalic" if bold and italic else "Bold" if bold else "Italic" if italic else "Regular")
 
