@@ -14,7 +14,7 @@ alone (a unit's Ω, a ½) is text. Body-face digits and operators, and Symbol-fo
 characters, join a formula only between two of its glyphs: "where v = 3·0 m s⁻¹" makes only v maths.
 """
 import bisect, json, math, re, statistics
-from common import MATHJAX_STYLE, MATHJAX_GLYPHS
+from common import CONFIG, MATHJAX_STYLE, MATHJAX_GLYPHS
 from converter import lines
 from converter.faces import family, role, formula_face, MATHS, MATHS_ONLY
 from converter.geometry import centre_x, joins
@@ -1322,7 +1322,11 @@ def cancels(glyphs, drawings):
 def formulas(glyphs, drawings, body, widest, size, has_char=lambda c: True, where=None):
     """glyphs (with lv) of one piece, its drawings [(index, drawing)] -> (glyphs with each formula replaced by a
     placeholder glyph, the formulas); where: (document, page), to ask whether a formula was said not to be one (by the
-    model or by hand); has_char: whether sqa-font has a character (one it lacks, in Symbol, is maths)"""
+    model or by hand); has_char: whether sqa-font has a character (one it lacks, in Symbol, is maths). A course whose
+    papers set no formulas (course.json "formulas": false: Computing Science, where text over a rule over text is a
+    box of a diagram, a UML class or an entity, never a fraction) has none"""
+    if not CONFIG.get("formulas", True):
+        return glyphs, []
     glyphs = accents(glyphs)                                    # (an accented glyph is maths: _kind)
     glyphs = cancels(glyphs, drawings)                          # (and a struck one)
     struck = {g["cancel"] for g in glyphs if g.get("cancel") is not None}

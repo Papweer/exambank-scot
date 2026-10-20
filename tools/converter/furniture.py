@@ -40,6 +40,8 @@ FIXED = [re.compile(p) for p in (r"^spaceforworkingandanswer", r"\(continued\)",
 # (a heading set apart from "— 25 marks": "SECTION 1"; a question's total under its last part: N5 2014's "Total marks 8")
 RUNS_ON = re.compile(r"^candidatesareremindedthattheanswer|^writeyouranswerstoquestions")   # running on to its stop
 SECTION = re.compile(r"^section(\d+|[a-z])")         # a section's heading: the bold lines set under it are its instructions
+HEADING_END = re.compile(r"^[—–-]\d+marks$")         # (its second line, "— 55 marks" alone: Computing Science's long
+                                                     #  section names, the page's margin words set between the two)
 # (marking tables' column titles, vocabulary.HEADER_WORDS: "for" counts only after "awarded", Mathematics' "Marks
 # awarded for", never N5 2022 scheme Q9's "Mark for p/T"; the margin words, MARGIN_WORDS, upper case only)
 CONNECTIVES = {"and"}                 # header words that make no header alone
@@ -167,6 +169,9 @@ def furniture(src):
             elif runs_on is not None and b[1] - runs_on < 2 * row[0]["sz"]:
                 reason = "fixed phrase"                   # its next line, to its full stop (old Higher Chemistry's
                 runs_on = None if t.endswith(".") else b[3]   # "… INSIDE / the front cover of this answer book.")
+            elif is_paper and HEADING_END.match(c):
+                reason = "fixed phrase"                   # (a section heading's second line: on a question paper only,
+                                                          #  a scheme's "– 0 marks" being content: Higher 2022 P2 Q3)
             elif prev is not None and SECTION.match(prev[1]) and all(g["b"] for g in row if not g["c"].isspace()) \
                     and b[1] - prev[2] < 3 * row[0]["sz"] and not titles:
                 reason = "fixed phrase"                   # a section's instructions, bold under its heading ("Write

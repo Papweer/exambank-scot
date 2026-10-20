@@ -16,7 +16,7 @@ from converter import lines, layout
 from converter.maths import PLACEHOLDER
 from converter.geometry import joins
 from converter.symbols import BINARY
-from converter.faces import HOUSE
+from converter.faces import CODE, HOUSE, family
 
 MISSING_SPACE = 0.5      # share of a word space: a wider gap without a space glyph is a space
 TRACK_MIN = 0.004        # em: a run's letters printed this much closer or further apart than the font sets them are
@@ -64,6 +64,8 @@ def _attrs(g, ctx):
         a["b"] = 1
     if g["i"]:
         a["i"] = 1
+    if family(g["f"]) in ctx.get("code", CODE):
+        a["font"] = "code"
     if g["lv"] > 0:
         a["sup"] = 1
     elif g["lv"] < 0:
@@ -81,8 +83,8 @@ def _attrs(g, ctx):
 def _space_char(chunk, k, ctx):
     """the space a lone space glyph stands for, from the gap it leaves: InDesign's sixth space (1/6 em, "m s⁻¹"), an
     em space…, or a word space (also when the line is justified: its spaces are all stretched alike)"""
-    if not ctx.get("spaces"):
-        return " "
+    if not ctx.get("spaces") or family(chunk[k]["f"]) in ctx.get("code", CODE):   # (a code face's space is one:
+        return " "                                                                # sqa-code's, 0.6 em, Courier's)
     before = next((g for g in reversed(chunk[:k]) if not g["c"].isspace()), None)
     after = next((g for g in chunk[k + 1:] if not g["c"].isspace()), None)
     if before is None or after is None or chunk[k - 1]["c"].isspace() or chunk[k + 1]["c"].isspace():
@@ -210,6 +212,10 @@ def runs(chunk, ctx):
                 a["sup" if g["lv"] > 0 else "sub"] = 1
             if underlined({**g, "c": "x"}, ctx["rules"]):
                 a["u"] = 1
+            if family(g["f"]) in ctx.get("code", CODE):   # (a space in its own face: a word space after a name set
+                a["font"] = "code"                        #  in code is the text's, AH Computing Science 2025 Q3's
+            else:                                         #  "the Order class", never 0.6 em wide)
+                a.pop("font", None)
             for c in _space_char(chunk, k, ctx):            # (several spaces for one gap: each with the glyph)
                 _add(out, c, a, g)
             spaced = True

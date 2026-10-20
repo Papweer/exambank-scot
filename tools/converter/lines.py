@@ -12,6 +12,7 @@ jump beyond a word space does).
 import bisect, re, statistics
 from common import CONFIG
 from converter.symbols import BINARY
+from converter.faces import CODE, family
 from collections import defaultdict
 
 BASELINE = 0.5        # pt: glyphs whose baselines differ by less than this share a row
@@ -359,11 +360,12 @@ UNIFORM_MAX = 1.0      # em: no justified line stretches its spaces wider than t
 
 
 def space_gaps(line):
-    """the gaps (em) across the line's spaces, from one printed glyph to the next"""
+    """the gaps (em) across the line's spaces, from one printed glyph to the next; never a code face's space, as wide
+    as its letters (0.6 em: a program's line is no justified line stretched)"""
     out, prev, spaced = [], None, False
     for g in line:
         if g["c"].isspace():
-            spaced = prev is not None
+            spaced = prev is not None and family(g["f"]) not in CODE
             continue
         if spaced and prev["lv"] == g["lv"] == 0:
             out.append((along(g)[0] - along(prev)[1]) / g["sz"])
@@ -384,9 +386,21 @@ def rule_between(vrules, x0, x1, base, size):
     return any(x0 - 0.3 <= (v[0] + v[2]) / 2 <= x1 + 0.3 and v[1] <= base and v[3] >= base - 0.5 * size for v in vrules)
 
 
+def _tabbed(cur):
+    """a tab character (U+0009) printed after the chunk's last glyph: a jump to a tab stop however short (a code
+    listing's "Line 24" before its statement, the stop 0.36 em on: N5 Computing Science 2025 Q12)"""
+    for h in reversed(cur):
+        if not h["c"].isspace():
+            return False
+        if h["c"] == "\t":
+            return True
+    return False
+
+
 def chunks(line, widest, vrules=(), space=None, starts=None, strokes=()):
     """a line cut where its glyphs leave a gap wider than `widest` em (the document's widest word space, measured from
-    the end of one printed glyph to the start of the next, so a space followed by a tab's jump cuts too) or a vertical
+    the end of one printed glyph to the start of the next, so a space followed by a tab's jump cuts too; a printed tab
+    character always does) or a vertical
     rule [x0, y0, x1, y1] stands between them. A line whose spaces are all alike (three or more) is justified text
     stretched further than usual, and keeps them up to UNIFORM_MAX em (any width when the line is words). starts, in a
     multiple-choice question's piece only: where the region's lines start (an option's letter followed past a word space
@@ -420,7 +434,7 @@ def chunks(line, widest, vrules=(), space=None, starts=None, strokes=()):
             continue
         a, e = along(g)
         if cur and end is not None:
-            cut = a - end > widest * g["sz"]
+            cut = a - end > widest * g["sz"] or _tabbed(cur)
             last = next((h for h in reversed(cur) if not h["c"].isspace()), None)
             if cut and last is not None and last["c"] in BINARY and a - end <= 1.0 * g["sz"]:
                 cut = False                               # (an operator binds what follows it: "… + energy")

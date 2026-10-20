@@ -1,7 +1,8 @@
 """A document's measured typography, so no later stage carries a fixed size or gap.
 
 What the furniture, the slots and the frames need: the body face and size, the question-number edge and the marks
-and totals columns (per page parity: left and right pages can sit 28 pt apart). The text's own spacing is measured
+and totals columns (per page parity: left and right pages can sit 28 pt apart), and the faces it prints code in
+(Courier New; else a course's older code face, Times in Computing Science 2014-2017). The text's own spacing is measured
 in textprofile.py.
 """
 import re, statistics
@@ -9,6 +10,7 @@ from collections import Counter, defaultdict
 from common import load_index, parse_source
 from converter import lines
 from converter.page import pages, kept
+from converter.faces import CODE, OLD_CODE, family
 
 DIGITS = re.compile(r"^\d{1,2}$")
 TOTAL = re.compile(r"^\(\d{1,2}\)$")
@@ -81,7 +83,9 @@ def profile(src):
                 marks[p] = [cols[0][0]] * 3
                 if len(cols) > 1:
                     totals[p] = [cols[-1][0]] * 2
-    out = {"body": {"font": font, "size": size}, "number_x": number_x,
+    printed = {family(f) for f, _ in faces}
+    code = sorted(printed & CODE) or sorted(printed & OLD_CODE)   # (Times where a paper prints no Courier: AH
+    out = {"body": {"font": font, "size": size}, "number_x": number_x, "code": code,   # Computing Science 2016-17)
            "marks": {p: _cluster_edge(v) for p, v in marks.items() if len(v) >= 3},
            "totals": {p: _cluster_edge(v) for p, v in totals.items() if len(v) >= 2}}
     return out

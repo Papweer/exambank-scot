@@ -97,7 +97,11 @@ tools/tests/               pytest units and the layout fixtures shared with Node
   "&"; its 0x6F the ring old 2007 sets a degree sign with; the Royal Society of Chemistry's font, Higher Chemistry's
   equation arrows from 2015, its "Ý" and "∏" the equilibrium arrow ⇌ and its "↓" the arrow →: `symbols._RSC`); a
   ligature split into its letters sharing its width (where MuPDF gives a ligature's later letters no width at its
-  start, as in the Imprint papers' "fl" and "fi", they are placed at its end: no gap opens before the next letter).
+  start, as in the Imprint papers' "fl" and "fi", they are placed at its end: no gap opens before the next letter);
+  a ligature with no character of its own, named by hand as Adobe names one ("t_i", Calibri's: `shared/glyph_names.json`),
+  set apart into its letters, their shares of its width as sqa-font's widths have them (Higher Computing Science 2023's
+  wireframe notes). A tab character (U+0009) stays a tab, from the text layer where the trace gives it as a space (a
+  code listing's "Line 24" before its statement: N5 Computing Science 2025 Q12).
   Characters are kept as printed (· and ∙ both stay); the checks compare canonical forms. A few glyphs are read for
   what they print: an en dash half as large again as the text either side is a minus at the text's size (the 2015
   papers' "X – Y"; between digits, a range, an en dash at that size); Symbol's arrow extender "⏐" standing alone is a bar "|" on its neighbours' baseline (old AH
@@ -132,9 +136,11 @@ tools/tests/               pytest units and the layout fixtures shared with Node
 - **Chunk**: a run of a row's glyphs with no gap wider than the document's widest word space and no vertical rule
   between them, nor a slanted stroke in a gap of a third of an em or more (a structural formula's bond: Higher
   Chemistry 2016 Q6's "CH₂" and "CH" either side of one; never a slash read as a character, a stroke inside a formula
-  or a root sign drawn in text, found by its stroke rising to a vinculum's start). InDesign writes a tab as a space followed by a jump, so a jump after a space also cuts a chunk; after
+  or a root sign drawn in text, found by its stroke rising to a vinculum's start). InDesign writes a tab as a space followed by a jump, so a jump after a space also cuts a chunk, and a
+  printed tab character always does, however short its jump (a code listing's "Line 24", its statement 0.36 em on); after
   a label ("•", "I", "1.") any jump beyond a word space does, and the label, a `tab` run and the text become one
-  hanging paragraph. A line whose spaces are all alike is justified and keeps them up to 1 em. In a multiple-choice
+  hanging paragraph. A line whose spaces are all alike is justified and keeps them up to 1 em; a code face's spaces
+  (0.6 em, Courier's) never count, nor make a line of code a justified one. In a multiple-choice
   question, an option's letter at a line's start is its own chunk after a jump with no space glyph where the line's
   words have theirs, or before text starting where another line of the region starts: the old papers' options are
   justified lines whose word spaces stretch as wide as the tab after their letter (old Higher Chemistry 2010 Q4's "D
@@ -147,7 +153,16 @@ tools/tests/               pytest units and the layout fixtures shared with Node
   that gap (`+\ \tfrac{7}{2}`: MathJax spaces a leading sign by nothing; Higher Chemistry 2016 Q16's "+ ⁷⁄₂O₂").
   In a paper printed in the house font, MathType's padding beside an inline formula (a word space and 0.08-0.6 em
   more, or a gap against a stop) is kept as the fixed spaces that fit (`runs.PADDING`: AH Mathematics' "Find dy/dx in
-  terms of t.", 0.24 em before its fraction), so its lines keep their printed width; a re-set paper's are not.
+  terms of t.", 0.24 em before its fraction), so its lines keep their printed width; a re-set paper's are not. A
+  space takes its own glyph's face: one in a code face is one space (sqa-code's is Courier's), a word space after a
+  name set in code is the text's ("the `Order` class": AH Computing Science 2025 Q3).
+- **Code**: text in a monospaced face (Courier New, Consolas: `faces.CODE`) is code, a run `{"font": "code"}` the
+  site sets in `sqa-code` (Computing Science's programs, SQL, HTML and CSS, its "Line n" listings, names in a
+  sentence). A course's older papers may print code in another face (course.json `code_faces`: Computing Science
+  2014-2017's Times): in a document printing no Courier, a line in that face that reads as code (a "Line n", an HTML
+  tag, a CSS rule, two keywords of the reference language or SQL: `vocabulary.code_line`) is code, its other lines
+  text (a quicksort's steps in words, a form drawn as a browser shows it: AH 2017 Q2); such a face is never maths, and
+  a document printing code in it is re-set (`reset.needed`), its code lines changing width.
 - **Hidden content**: glyphs the text layer drops (clipped away), drawings their clips hide and white text on white
   paper are not content.
 - **Object**: the format's objects in the piece's frame, each with `from`, its box before re-setting. Coordinates are
@@ -194,7 +209,8 @@ its own (Symbol has none: "ê" is the bracket piece ⎢, revised AH 2014's schem
 - **Removed**: text repeated at the same place on many pages (headers, page numbers, "[Turn over", barcodes, "DO NOT
   WRITE IN THIS MARGIN", "MARKS"), fixed phrases ("Space for working and answer", "(continued)", "[BLANK PAGE]",
   "[END OF …]", "(An additional diagram, if required, can be found on page 38.)", a section's heading and the bold
-  instructions under it, never a marking table's column titles), the blank answer space and question totals (the old
+  instructions under it, the heading's second line "— 55 marks" too (Computing Science's long section names), never a
+  marking table's column titles), the blank answer space and question totals (the old
   papers' bold "(8)" right of the part marks; National 5 2014's "Total marks 8" under a question's last part; the old
   schemes' total in the outer margin), each total checked to equal its parts' marks. A scheme's column titles (a row
   of header words) are its header where they stand side by side, at a page's top, or as a title's second line under
@@ -235,7 +251,8 @@ its own (Symbol has none: "ê" is the bracket piece ⎢, revised AH 2014's schem
 - **What is maths**: real formulas only (a cluster of glyphs in maths fonts with what binds them: fraction bars,
   roots, tall brackets, stacked indices, and the body-font digits and operators inside it) and variables. Text set as
   text stays text, Symbol characters included; a Symbol glyph joins a formula only between maths glyphs or inside a
-  construct.
+  construct. A course whose papers set no formulas (course.json `"formulas": false`: Computing Science, whose text over
+  a rule over text is a box of a UML class, an entity or a structure diagram, never a fraction) has none.
 - **MathType's glyphs**: two or more glyphs of a maths face together are a formula ("3.00 × 10⁸"); one alone (a
   unit's Ω, a ½) is text. A formula never starts or ends inside a number, nor leaves a bracket it opened, and a bold
   digit or bracket is never a formula's (a scheme's mark "(1)" set just after its working: AH 2020 Q7 (b)(i)).
@@ -461,7 +478,8 @@ baseline), placing every run where the model puts it.
 ### Re-setting (`reset.py`)
 
 For documents not set in the house font (the Imprint papers; Trebuchet MS papers and the Word schemes in Trebuchet
-MS or Times): checked first under their own profile, then re-set deterministically:
+MS or Times), and those printing their code in a face sqa-code is not (Computing Science 2014-2017's Times): checked
+first under their own profile, then re-set deterministically:
 
 1. text in `sqa-font` at 11 pt (other sizes scaled with it); figure labels at the size that keeps their printed width,
    anchored on the side they line up with;

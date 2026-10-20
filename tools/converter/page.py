@@ -26,12 +26,12 @@ Coordinates are PDF points rounded to 0.01.
 import bisect, functools, gzip, hashlib, json, os, pickle
 from collections.abc import Sequence
 import pymupdf
-from common import COURSE_DIR, pdf_path
+from common import COURSE_DIR, SITE_DIR, pdf_path
 from converter import names
 from converter.symbols import font_char, is_unnamed, blank_code
 
-VERSION = 28         # (22: superior signs named by hand as scripts; 26: ligatures, an enlarged dash, a lone extender;
-                     #  27: a long ⇌ in pieces; 28: circled numbers)
+VERSION = 31         # (22: superior signs named by hand as scripts; 26: ligatures, an enlarged dash, a lone extender;
+                     #  27: a long ⇌ in pieces; 28: circled numbers; 29: ligatures named by hand; 30: tabs; 31: halos)
 CACHE_DIR = os.path.join(COURSE_DIR, "cache", "convert", "pages")
 RULE = 2.5        # a box thinner than this is a rule
 STRAIGHT = 0.6    # a line whose ends differ by less than this in x (or y) is vertical (or horizontal)
@@ -71,15 +71,18 @@ def _hexcol(c):
 
 def _visible(page):
     """the origins (0.1 pt grid) of the characters MuPDF's text layer keeps: it drops text that a clip hides, which the
-    trace still reports (a formula left clipped under a sentence in revised 2013, text above the page)"""
+    trace still reports (a formula left clipped under a sentence in revised 2013, text above the page); and those of
+    its tab characters, which the trace gives as spaces (a code listing's "Line 24", then a tab: N5 Computing Science
+    2025 Q12)"""
     d = page.get_text("rawdict", flags=pymupdf.TEXTFLAGS_RAWDICT | pymupdf.TEXT_PRESERVE_WHITESPACE)
-    return {(round(c["origin"][0] * 10), round(c["origin"][1] * 10))
-            for b in d["blocks"] for ln in b.get("lines", []) for s in ln["spans"] for c in s["chars"]}
+    chars = [c for b in d["blocks"] for ln in b.get("lines", []) for s in ln["spans"] for c in s["chars"]]
+    at = lambda c: (round(c["origin"][0] * 10), round(c["origin"][1] * 10))
+    return {at(c) for c in chars}, {at(c) for c in chars if c["c"] == "\t"}
 
 
 def _glyphs(page, named):
     out, n = [], 0
-    seen = _visible(page)
+    seen, tabs = _visible(page)
     shown = lambda x, y: any((round(x * 10) + i, round(y * 10) + j) in seen for i in (-1, 0, 1) for j in (-1, 0, 1))
     for span in page.get_texttrace():
         if span.get("type") == 3 or span.get("opacity", 1) == 0:
@@ -100,7 +103,9 @@ def _glyphs(page, named):
             ch = chr(u)
             given = inked or named.get((page.number, r2(ox), r2(oy)))
             c = given or font_char(ch, font)                    # (named by names.py: a glyph it renames too)
-            if c is None or is_unnamed(c):
+            if ch == "\t" or u == 32 and (round(ox * 10), round(oy * 10)) in tabs:   # (a tab is a tab, whatever
+                c = "\t"                                      #  names.py or the trace made of it: lines.chunks cuts at it)
+            elif c is None or is_unnamed(c):
                 c = given = named.get((page.number, r2(ox), r2(oy)), "�")
             if maths_font and len(c) == 1 and c.isascii() and c.isalpha():
                 c = _math_italic(c)                       # (Word's equations: their letters are variables, italic)
@@ -111,10 +116,23 @@ def _glyphs(page, named):
                                                           # raised, as the lines read
                 sz *= SUPERIOR_SIZE                       # scripts (Higher Chemistry 2016's "F⁻" in a table)
                 bb = (bb[0], y - 0.75 * sz, bb[0] + (bb[2] - bb[0]) * SUPERIOR_SIZE, y + 0.2 * sz)
-            out.append({"c": c, "f": font, "sz": r2(sz), "b": bold, "i": italic, "col": col, "dir": d,
-                        "x": r2(ox), "y": r2(y), "bb": [r2(v) for v in bb], "sq": span["seqno"], "n": n, **moved})
-            n += 1
-    return _undouble(_shafts(_unflip(page, _settle_case(_harpoons(_minus(_lone_extenders(_ligatures(_printed_circled(out)))))))))
+            parts = c.split("_") if len(c) > 2 and "_" in c else [c]      # (a ligature named as Adobe names one:
+            ws = [_advance(l) for l in parts]                             #  its letters set apart, sharing its
+            at = 0.0                                                      #  advance as sqa-font's widths do:
+            for l, w in zip(parts, ws):                                   #  Calibri's "t_i", Higher Computing
+                share = (bb[2] - bb[0]) * w / sum(ws)                     #  Science 2023's wireframe notes)
+                box = [bb[0] + at, bb[1], bb[0] + at + share, bb[3]] if len(parts) > 1 else bb
+                out.append({"c": l, "f": font, "sz": r2(sz), "b": bold, "i": italic, "col": col, "dir": d,
+                            "x": r2(ox + at), "y": r2(y), "bb": [r2(v) for v in box], "sq": span["seqno"], "n": n, **moved})
+                at += share
+                n += 1
+    return _halos(_undouble(_shafts(_unflip(page, _settle_case(_harpoons(_minus(_lone_extenders(_ligatures(_printed_circled(out))))))))))
+
+
+@functools.lru_cache(maxsize=None)
+def _advance(c):
+    """a letter's advance in sqa-font (its upright face), 500 units for one it lacks"""
+    return json.load(open(os.path.join(SITE_DIR, "fonts", "metrics.json")))["Regular"]["adv"].get(c, 500) if len(c) == 1 else 500
 
 
 def _harpoons(glyphs):
@@ -370,6 +388,26 @@ def _settle_case(glyphs):
                     and min(abs(h["bb"][0] - g["bb"][2]), abs(g["bb"][0] - h["bb"][2])) < 0.5 * g["sz"]]
             g["c"] = g["c"][1] if any(c.islower() for c in near) else g["c"][0]
     return glyphs
+
+
+HALO = (0.5, 0.3)     # em: a white letter this close (along, across) under the same letter in another colour is its halo
+
+
+def _halos(glyphs):
+    """a white letter printed under the same letter in another colour, a fraction of a point off, is the halo round a
+    picture's text, not content (N5 Computing Science 2024 Q20's "Coming 16th October 2024", AH 2023 Q4's "Speed" over
+    "speed": read twice before, "CCoommiinngg")"""
+    grid = {}
+    for g in glyphs:
+        if g.get("col") != "#ffffff" and not g["c"].isspace():
+            grid.setdefault((round(g["x"] / 4), round(g["y"] / 4)), []).append(g)
+    def halo(g):
+        if g.get("col") != "#ffffff" or g["c"].isspace():
+            return False
+        kx, ky = round(g["x"] / 4), round(g["y"] / 4)
+        return any(h["c"].lower() == g["c"].lower() and abs(h["sz"] - g["sz"]) < 0.5 and abs(h["x"] - g["x"]) < HALO[0] * g["sz"]
+                   and abs(h["y"] - g["y"]) < HALO[1] * g["sz"] for dx in (-1, 0, 1) for dy in (-1, 0, 1) for h in grid.get((kx + dx, ky + dy), []))
+    return [g for g in glyphs if not halo(g)]
 
 
 def _undouble(glyphs):

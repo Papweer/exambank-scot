@@ -26,7 +26,7 @@ import json, re
 from common import newest_paper
 from vocabulary import LETTER, ROMAN, CAPITAL
 from converter import layout, mathjax
-from converter.faces import family, HOUSE
+from converter.faces import family, CODE, HOUSE
 from converter.profile import profile
 from converter.sections import style_of
 from converter.geometry import object_box
@@ -36,7 +36,10 @@ ALIGN_TOL = 0.75               # pt: labels whose edges agree this well line up
 
 
 def needed(src):
-    return profile(src)["body"]["font"] != HOUSE
+    """a document not in the house font, or printing its code in a face sqa-code is not (Computing Science's 2014-2017
+    papers, Times: its code lines change width)"""
+    prof = profile(src)
+    return prof["body"]["font"] != HOUSE or any(f not in CODE for f in prof.get("code", []))
 
 
 def _imprint(src):

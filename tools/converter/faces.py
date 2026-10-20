@@ -11,11 +11,12 @@ import functools, re
 from collections import Counter
 import numpy as np
 import pymupdf
+from common import CONFIG
 
 FAMILIES = [
     ("trebuchet", r"trebuchet"), ("imprint", r"imprint"), ("times", r"times"), ("helvetica", r"helvetica"),
     ("arial", r"arial"), ("calibri", r"calibri"), ("aptos", r"aptos"), ("goudy", r"goudy"), ("rotis", r"rotis"),
-    ("courier", r"courier"), ("malgun", r"malgun"), ("cambria-math", r"cambria ?math"), ("mt-extra", r"mt-?extra"),
+    ("courier", r"courier"), ("consolas", r"consolas"), ("malgun", r"malgun"), ("cambria-math", r"cambria ?math"), ("mt-extra", r"mt-?extra"),
     ("symbol", r"^symbol"), ("greek", r"porsongreek"), ("dingbats", r"wingdings|zapfdingbats"),
     ("barcode", r"bc39|3of9barcode|^ttf"), ("mathtype", r"^(cidfont\+)?f\d+$"),
 ]
@@ -45,14 +46,19 @@ def role(g, body):
         return "dingbat"
     if fam == "symbol":
         return "symbol"
-    if fam in MATHS and fam != body:
+    if fam in MATHS and fam != body and fam not in OLD_CODE:
         return "maths"
     return "text"
 
 
 SERIF = {"times", "cambria-math", "imprint", "goudy"}     # faces a formula draws in Termes's glyphs (Times's clone)
 SANS = {"trebuchet", "helvetica", "arial", "calibri", "aptos", "rotis"}   # faces it draws in the house font's
-NO_LETTERS = {"symbol", "dingbats", "mt-extra", "greek", "barcode", "courier"}
+NO_LETTERS = {"symbol", "dingbats", "mt-extra", "greek", "barcode", "courier", "consolas"}
+CODE = {"courier", "consolas"}   # monospaced faces: what they print is code, set in sqa-code (Computing Science's
+                                 # programs, SQL, HTML and CSS in Courier New; AH 2017's scheme in Consolas)
+OLD_CODE = set(CONFIG.get("code_faces", []))   # the faces a course's older papers print code in (course.json
+                                               # "code_faces": Computing Science's 2014-2017 papers, Times): code where
+                                               # a document prints none in CODE (profile.py), and never maths
 REFERENCE = {"serif": ("times.ttf", "timesi.ttf"), "sans": ("trebuc.ttf", "trebucit.ttf")}   # (upright, italic)
 ZOOM = 8           # px per pt, the printed glyphs and the references drawn
 CLEAR = 0.04       # the nearer face's mean overlap beats the other's by this, else the glyphs' face is unknown
