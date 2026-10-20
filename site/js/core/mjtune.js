@@ -12,20 +12,43 @@
 //       formula (they are MathJax-wide: one formula at a time)
 //   strokedRules(svg, MathJax) -> the SVG with a table's rules (an augmented matrix's separator) stroked on them, a
 //       fraction bar's thickness, so it draws them with no stylesheet (the site's)
+// A radical's sign is as tall as its radicand needs, as MathType draws it: Termes has it in seven sizes 0.38 em apart,
+// and MathJax centres the radicand in the first tall enough, its vinculum riding up to 0.19 em above where MathType's
+// hugs it; so the sign comes in steps of SURD_STEP em to SURD_MAX, each Termes's size below it lengthened (its upper
+// half moved up: the long stroke steeper, its check as it was).
 
 const ARROWS = [0x2192, 0x2190, 0x2194, 0x21D2, 0x21D0, 0x21D4, 0x27F6, 0x27F5, 0x27F7, 0x27F9, 0x27F8, 0x27FA];
 const PATH_ARGS = { M: "xy", L: "xy", T: "xy", H: "x", V: "y", Q: "xyxy", S: "xyxy", C: "xyxyxy", Z: "" };
+const SQRT = 0x221A, SURD_STEP = 0.04, SURD_MAX = 6;
 
-// an arrow drawn len em long: its points right of its middle moved on
-function lengthened([h, d, w, opts], len) {
-  const dx = (len - w) * 1000, mid = w * 500;
+// a path's points beyond `at` along x or y (font units) moved on by `by`
+function moved(p, axisOf, at, by) {
   let cmd = "M", k = 0;
-  const p = opts.p.replace(/([MLTHVQSCZ])|(-?[\d.]+)/g, (m, c, n) => {
+  return p.replace(/([MLTHVQSCZ])|(-?[\d.]+)/g, (m, c, n) => {
     if (c) { cmd = c; k = 0; return c; }
     const axis = PATH_ARGS[cmd][k++ % PATH_ARGS[cmd].length];
-    return axis === "x" && +n > mid ? String(Math.round(+n + dx)) : n;
+    return axis === axisOf && +n > at ? String(Math.round(+n + by)) : n;
   });
-  return [h, d, len, { ...opts, p }];
+}
+
+// an arrow drawn len em long: its points right of its middle moved on
+const lengthened = ([h, d, w, opts], len) => [h, d, len, { ...opts, p: moved(opts.p, "x", w * 500, (len - w) * 1000) }];
+
+// a radical's sign `add` em taller: its points above its middle moved up
+const taller = ([h, d, w, opts], add) => [h + add, d, w, { ...opts, p: moved(opts.p, "y", (h - d) * 500, add * 1000) }];
+
+function surdSizes(font) {
+  const delim = font.delimiters[SQRT];
+  const own = delim.sizes.map((s, i) => ({ s, glyph: font.variant[font.sizeVariants[i]].chars[SQRT] }));
+  const sizes = [own[0].s], variants = [0];
+  for (let k = 1; own[0].s + k * SURD_STEP <= SURD_MAX; k++) {
+    const H = own[0].s + k * SURD_STEP, from = own.filter(o => o.s <= H + 1e-9).pop(), name = `-surd${k}`;
+    font.createVariant(name);
+    font.variant[name].chars[SQRT] = taller(from.glyph, H - from.s);
+    font.sizeVariants.push(name);
+    sizes.push(Math.round(H * 1000) / 1000); variants.push(font.sizeVariants.length - 1);
+  }
+  Object.assign(delim, { sizes, variants });
 }
 
 export function tuneMathJax(MathJax, style, glyphs) {
@@ -46,12 +69,29 @@ export function tuneMathJax(MathJax, style, glyphs) {
   for (const [code, data] of Object.entries(glyphs.largeop || {}))    // MathType's large ∫ ∑ ∏ (display style's)
     font.variant["-largeop"].chars[+code] = data;
   const sans = Object.fromEntries(digits.map(c => [c, chars[c]]));
+  surdSizes(font);
   Object.assign(font.params, style.params || {});
   const Mo = MathJax.startup.output.factory.getNodeClass("mo"), getWH = Mo.prototype.getWH;   // a tall bracket over
   Mo.prototype.getWH = function (WH) {                                // and under its content by MathType's margin
     const s = getWH.call(this, WH);                                   // (style.fence, em each way; TeX's meet it)
     return WH.length === 2 && s > 0 ? s + 2 * (style.fence || 0) : s;
   };
+  if (style.surd_gap) {                                   // a radical's vinculum over its radicand by MathType's gap:
+    const Msqrt = MathJax.startup.output.factory.getNodeClass("msqrt");   // TeX's clearance and style.surd_gap more,
+    const clearance = node => {                                           // the sign as much taller (a root's index
+      const t = node.font.params.rule_thickness;                          // the same: mroot is an msqrt)
+      return node.font.params.surd_height + (node.node.attributes.get("displaystyle") ? node.font.params.x_height : t) / 4;
+    };
+    Msqrt.prototype.getStretchedSurd = function () {
+      const { h, d } = this.childNodes[this.base].getOuterBBox();
+      this.surdH = h + d + this.font.params.rule_thickness + clearance(this) + style.surd_gap;
+      this.surd.getStretchedVariant([this.surdH - d, d], true);
+    };
+    Msqrt.prototype.getPQ = function (sbox) {             // (a sign taller than asked: the radicand centred in it)
+      const p = this.node.attributes.get("displaystyle") ? this.font.params.x_height : this.font.params.rule_thickness;
+      return [p, clearance(this) + style.surd_gap + Math.max(0, sbox.h + sbox.d - this.surdH) / 2];
+    };
+  }
   const SPACE = MathJax._.util.lengths.MATHSPACE;
   Object.assign(SPACE, style.space || {});
   const styleSpace = { ...SPACE }, N = MathJax._.core.MmlTree.MmlNodes;

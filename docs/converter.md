@@ -362,7 +362,11 @@ modulus's bar (2016 AH scheme Q13's "ln|x + 4|"; MathType draws them), seeding a
   line's baseline nor its formula's size (but where it has nothing else), nor makes a matrix's row (2016 scheme Q9's
   ∫, set 0.24 em low inside a tall bracket), and stands at its operand's level (`e^{\int P(x)dx}`); alone with its limits it sizes its formula,
   as does an evaluation's "]" with "t" over "0" after it. A construct with no text beside it (MathType's ∫ in pieces before a
-  fraction) is on the line of the construct it is set against.
+  fraction) is on the line of the construct it is set against; one with nothing beside it at all (a whole formula in
+  tall brackets, "(m = (y₂ − y₁)/(x₂ − x₁))", a radical alone) on its own full-size line inside it, by its axis (within
+  0.45 em under a bar: `maths.OWN_ROW`) and reaching beside its bars (a small "½" alone is no line of its own: its
+  denominator is within that reach), not 0.3 em under its axis, which set such formulas 0.15 em low on the page (and
+  in the look: their bars marked).
 - **Stacked fractions**: fractions of one width set one over the other, two lines between their bars, are two
   (an evaluation's limits, "[sin⁵θ]" from π/6 to π/2): each part ends halfway to the other's bar; one line between them
   is a fraction inside a fraction (1/((30 × 60)/500)), and a root's bar holds what is under it.
@@ -715,8 +719,14 @@ relations and operators and no null delimiter space beside a fraction. So:
 - A formula whose printed scripts differ from the fitted share carries its own (`ss`).
 - A tall bracket reaches 0.08 em over and under what it holds (`style.json` "fence"; TeX's meets it): fitted by the
   brackets' printed height, median printed over drawn 1.0 in AH Mathematics and AH Physics (0.95 and 0.92 with TeX's;
-  formulas with tall brackets passing the maths check's look 176 to 197 of 300 in AH Physics). A radical's height is
-  TeX's: raised, the same formulas looked worse (`surd_height` 0.12: 179 to 131 of 261).
+  formulas with tall brackets passing the maths check's look 176 to 197 of 300 in AH Physics).
+- A radical's sign is as tall as its radicand needs, as MathType's: Termes has seven sizes 0.38 em apart, and MathJax
+  centres the radicand in the first tall enough, its vinculum riding up to 0.19 em above; `mjtune.js` gives the sign
+  steps of 0.04 em up to 6 em (Termes's size below each, its upper half lengthened). Its vinculum stands 0.11 em
+  further over the radicand than TeX's clearance (`style.json` "surd_gap": MathType's gap to the radicand's ink 0.24 em
+  at the median, TeX's 0.15; 0.08-0.14 tried, 0.11 best), a patch of MathJax's radical that adds the gap under the
+  vinculum alone: TeX's `surd_height` adds room above it too, and raised (0.12) the same formulas looked worse, 179 to
+  131 of 261.
 - A power on a closing bracket rises 0.56 em at least (`style.json` "close_sup": MathType's 0.59-0.72 at the median
   after ")" or "]", where TeX sets it as on a letter, 0.42; formulas with one passing the look 27 to 40 of 55 in
   Higher, 64 to 77 of 121 in AH Physics), set as MathML's `superscriptshift` on it.

@@ -6,7 +6,8 @@ vertical scale the look measured (`sy`) and keeps it where it then looks like th
   get(key, tex) -> the formula's repair ({"sy": v}) or None
   put(key, tex, fix)
 Kept on disk by the formula's key (maths_model.key_of) and its LaTeX: a reading changed is tried again; the store
-empties itself when this code or look.py changes. The maths stage finds them (checks.maths), the export applies them
+empties itself when this code, look.py or MathJax's tuning changes (a scale fitted to MathJax's old drawing of a
+formula is no fit for its new one: the radicals of 2026-10-20 drawn with a scale fitted to the old signs). The maths stage finds them (checks.maths), the export applies them
 (assemble.formula_run): a run's maths stage comes before its export."""
 import json, os
 from converter.store import Store, code_stamp
@@ -17,7 +18,8 @@ _kept = []
 def _store():
     if not _kept:
         here = os.path.dirname(os.path.abspath(__file__))
-        _kept.append(Store("repairs", code_stamp(__file__, os.path.join(here, "look.py"))))
+        from converter.mathjax import INPUTS
+        _kept.append(Store("repairs", code_stamp(__file__, os.path.join(here, "look.py"), *INPUTS)))
     return _kept[0]
 
 

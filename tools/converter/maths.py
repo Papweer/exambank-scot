@@ -1360,6 +1360,10 @@ def formulas(glyphs, drawings, body, widest, size, has_char=lambda c: True, wher
     return out, found
 
 
+OWN_ROW = 0.45   # em under a construct's bar: its own line's baseline lies within this (MathType's 0.22-0.31 em under
+                 # the bar, Higher Physics; a denominator's 0.6 em and more)
+
+
 def _construct_glyphs(cons, rest, widest, size):
     """a placeholder glyph for each construct (a fraction, a root, a tall bracket), on the baseline of the row it
     stands in (the nearest whose baseline lies by its axis), so lines() puts it in its line"""
@@ -1376,6 +1380,15 @@ def _construct_glyphs(cons, rest, widest, size):
         # only where no row of its size is (old AH Mathematics 2015 scheme Q1's "⁵C₂(x²/3)³": the bracket on C's
         # row, not its subscript's); none: there
         home = [r for r in rows if axis - 0.1 * sz <= lines.baseline(r) <= axis + 0.7 * sz and near(r)]
+        if not home:                                      # none beside it: its own line, inside it (a tall
+            inner = [g for g in c["glyphs"] if g["dir"] == [1.0, 0.0] and not g["c"].isspace()   # bracket's, a root's:
+                     and g["c"] not in PIECES and g["c"] not in INTEGRAL_PIECES and g["c"] not in "()[]{}|"]   # "(m = …)"),
+            reach = 0.7 if c["axis"] is None else OWN_ROW     # nearer a bar than a denominator ever is
+            bars = list(c.get("segs", {}).values())
+            beside = lambda g: all(not b[0] <= (g["bb"][0] + g["bb"][2]) / 2 <= b[2] for b in bars)
+            home = [r for r in lines.rows(inner) if axis - 0.1 * sz <= lines.baseline(r) <= axis + reach * sz
+                    and max(g["sz"] for g in r) >= lines.SCRIPT_SIZE * sz             # (never a part's subscripts,
+                    and any(beside(g) for g in r)]                                    #  nor a part: "½" alone)
         base = lines.baseline(min(home, key=lambda r: (all(g["c"] in "()[]{}" for g in r),
                                                        max(g["sz"] for g in r) < lines.SCRIPT_SIZE * sz,
                                                        abs(lines.baseline(r) - axis - 0.3 * sz)))) if home else axis + 0.3 * sz
