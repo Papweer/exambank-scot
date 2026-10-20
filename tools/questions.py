@@ -92,7 +92,8 @@ def two_column(paper, pg, cands):
     return any(c["x"] > pg["w"] * 0.42 and c["q"] <= n for c in cands) and not any(c["q"] > n for c in cands)
 
 
-_dividers, _spans = {}, {}     # (paper, page): the rule's x; the stretches it is drawn over (the columns' bands)
+_dividers, _spans, _zones = {}, {}, {}   # (paper, page): the rule's x; the stretches it is drawn over (the columns'
+                                         # bands); the zones the page's questions start in
 
 
 def divider(paper, page_no, pg):
@@ -237,6 +238,7 @@ def find_anchors(paper, pages):
             if expected <= c["q"] <= expected + 3:
                 anchors.append(dict(c, page=pi, part=part))
                 expected = c["q"] + 1
+                _zones.setdefault((paper, pi), set()).add(c["zone"])
     return anchors
 
 
@@ -262,10 +264,11 @@ def segments_for(paper, pages, a, nxt, default_top):
             if not (continuation and two and col == 1 and y1 - y0 < 70):
                 segs.append({"page": p, "rect": [x0, y0, x1, cut_turn(pg, x0, x1, y0, y1)]})
             break
-        bottom = footer_y(pg)
+        bottom = footer_y(pg, turn=not two)
         here = band_at(paper, p, pg, y0) if two else None
-        if here:                                           # a column ends with its band's rule
-            bottom = min(bottom, here[1])
+        if here and any(z > here[0] for z in _zones.get((paper, p), ())):   # a column ends with its band's rule
+            bottom = min(bottom, here[1])                  # where a question follows under it (the rule may stop
+                                                           # short of the column's last line: old 2007 Q4's "D")
         if later:
             bottom = min(bottom, start_y(pg, nxt, x0, x1) if nxt.get("wide") else nxt["zone"] - 2)
         segs.append({"page": p, "rect": [x0, y0, x1, cut_turn(pg, x0, x1, y0, bottom)]})
