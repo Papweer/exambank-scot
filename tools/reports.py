@@ -205,17 +205,20 @@ def entries(paper, index, kept):
     than this part, the whole question or a part with parts of its own)"""
     year = int(paper.split("_")[-1])
     text = "\n".join(p.get_text() for p in pymupdf.open(os.path.join(REPORTS, paper + ".pdf")))
-    start = re.search(r"Section\s*2\s*:\s*comments on candidate", text) or re.search(r"Section 2", text)
+    start = re.search(r"Section\s*2\s*:\s*comments on candidate", text) or re.search(r"\nHow candidates performed", text) \
+        or re.search(r"Section 2", text)                  # (2026 on, Qualifications Scotland's: "How candidates performed")
     if not start:
         print(f"{paper}: no \"Section 2\" (the comments on the question papers): nothing read")
         return []
     text = text[start.start():]
-    end = re.search(r"Section\s*3\s*:\s*preparing", text) or re.search(r"Section 3", text)
+    end = re.search(r"Section\s*3\s*:\s*preparing", text) or re.search(r"\nPreparing candidates for", text) \
+        or re.search(r"Section 3", text)
     text = text[:end.start()] if end else text           # (not at an assignment's "Section 3(b)" inside it: N5's)
     out, which, listed = [], None, None                 # (a report without the two lists: AH Mathematics 2022-2025)
     for chunk in re.split(r"\n\s*(?=Question paper|Questions?\s*\d|Questions\s*\n|Q\d|Component\s*1|"
                           r"Section\s*[12]\s*:\s*(?:objective|restricted)|Paper\s*[12]\s*\()", text):
-        nxt = "demanding" if "found demanding" in chunk else "well" if "performed well" in chunk else None
+        nxt = "demanding" if "found demanding" in chunk or "did not perform well" in chunk else \
+            "well" if "performed well" in chunk else None
         m = re.match(r"Question paper\s*([12])?|Component\s*([12])|Section\s*([12])\s*:\s*(?:objective|restricted)|"
                      r"Paper\s*([12])\s*\(", chunk.strip())
         if m:                                             # (a paper, N5's paper's section: "Section 1: objective test",

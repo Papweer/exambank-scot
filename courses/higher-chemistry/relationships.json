@@ -1,0 +1,21 @@
+{
+ "_about": "The taxonomy's relationship codes as the data booklet (papers/data_booklet.pdf, the June 2021 edition; January 2026's reprint is the same) prints them on page 4, 'Relationships for Higher and Advanced Higher Chemistry': its first block, the nine relationships Higher uses (Eh = cmΔT, % yield, % atom economy, n = cV, c1V1/n1 = c2V2/n2, n = m/GFM, % by mass, average rate, reaction rate = 1/t). Left out, as Advanced Higher's: c = fλ, E = Lhf, E = Lhc/λ, the equilibrium constant K, pH = −log[H3O+], pOH = −log[OH−], pKa = −log Ka, pH = pKa − log([acid]/[salt]), pH = ½pKa − ½log c, Kw = [H3O+][OH−], pH + pOH = 14, KIn and pH = pKIn ± 1, ΔH° and ΔG° from formation values, ΔS°, ΔG = ΔH − TΔS and ΔG° = ΔH° − TΔS°. (The January 2026 reprint's file is damaged: its page 4 matches the 2021 page line for line, its glyphs decoded.) Words for a code the booklet has no formula for (the methods a calculation of a kind always uses). tools/export_site.py typesets them; tools/check.py checks every code has one.",
+ "ionisation-energies": {"text": "Successive ionisation energies added"},
+ "n=m/GFM": {"tex": "n=\\dfrac{m}{\\mathit{GFM}}"},
+ "n=cV": {"tex": "n=cV"},
+ "c1V1/n1=c2V2/n2": {"tex": "\\dfrac{c_{1}V_{1}}{n_{1}}=\\dfrac{c_{2}V_{2}}{n_{2}}"},
+ "mole-ratio": {"text": "Mole ratio from a balanced equation"},
+ "molar-volume": {"text": "Molar volume (moles and a gas's volume)"},
+ "excess": {"text": "Limiting reactant and reactant in excess"},
+ "%yield": {"tex": "\\%\\ \\text{yield}=\\dfrac{\\text{Actual yield}}{\\text{Theoretical yield}}\\times100"},
+ "%atom-economy": {"tex": "\\%\\ \\text{atom economy}=\\dfrac{\\text{Mass of desired product(s)}}{\\text{Total mass of reactants}}\\times100"},
+ "%by-mass": {"tex": "\\%\\ \\text{by mass}=\\dfrac{m}{\\mathit{GFM}}\\times100"},
+ "Eh=cmΔT": {"tex": "E_{h}=cm\\Delta T"},
+ "hess-law": {"text": "Hess's law"},
+ "bond-enthalpies": {"text": "Bond enthalpies (bonds broken and made)"},
+ "pe-diagram": {"text": "Potential energy diagram (ΔH and activation energy)"},
+ "rate=1/t": {"tex": "\\mathit{reaction\\ rate}=\\dfrac{1}{t}"},
+ "average-rate": {"tex": "\\mathit{average\\ rate}=\\dfrac{\\Delta\\mathit{quantity}}{\\Delta t}"},
+ "mean": {"text": "Mean of concordant titres or repeated results"},
+ "given-relationship": {"text": "A relationship given in the question"}
+}
