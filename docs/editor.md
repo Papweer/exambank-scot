@@ -175,6 +175,8 @@ edit already (`FX_SETTINGS` in edtext.js), only without a control:
 - `letters` (its upright letters' face: "sans" for the house font's, as a formula typed in Trebuchet prints them;
   else Termes's). A toggle beside `digits`'.
 - `ss` (its scripts' share of its size): set by the converter from the printed scripts; no control yet.
+- `sy` (its vertical scale: a formula printed squashed or stretched, drawn so): set by the converter where its look
+  passes only so; a "Height" control, or reset to 1, is still to come.
 
 (Choices written in the LaTeX itself, a bracket's size `\big`, an operator's `\mathop{\displaystyle\int}`, a
 letter's `\mathbf`, a label's `\textstyle`, an augmented matrix's `array{ccc|c}`, are changed with the formula's

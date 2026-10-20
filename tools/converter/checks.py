@@ -337,6 +337,10 @@ PLACE_TOL = 0.5        # em: a glyph's height over the baseline as MathJax sets 
                        # an exponent after a closing bracket at the bracket's top, up to 0.46 em above TeX's: Higher
                        # 2017 scheme Q5's "(3·14 × 10¹¹)²" at its printed script share; a script read on the wrong
                        # side of its base is 0.6 em or more off)
+TALL = 1.05          # a formula's look failing with its height this much off is tried at the printed height (repair.py)
+WIDE = 1.1           # ... where it is drawn as wide as printed, within this (a letter drawn taller and wider is at the
+                     # wrong size, not squashed: old Higher 2010 scheme Q14's "v", stretched twice as tall, passed)
+SY = (0.6, 1.5)      # ... and the height printed is within these of its own
 
 
 _looked = []            # (look.Originals: the printed pages a process's maths checks crop formulas from)
@@ -352,7 +356,7 @@ def _look(f, r):
     src = {"doc": f["src"], "page": f["page"], "glyphs": ph["glyphs"], "drawings": ph["drawings"], "box": ph["box"],
            "y": ph["y"], "size": ph["size"]}
     O, bo, _ = look.printed_formula(src, look.SCALE, _looked[0])
-    R, br = look.svg_ink(r["svg"], ph["size"], look.SCALE)
+    R, br = look.svg_ink(r["svg"], ph["size"], look.SCALE, f.get("sy", 1.0))
     return look.compare_formula(O, bo, R, br, ph["size"] * look.SCALE)
 
 
@@ -368,7 +372,7 @@ def maths(spec, secs):
     from converter.assemble import formula_run
     from converter.maths_model import key_of
     from converter.mathjax import typeset, own
-    from converter import tex as texmod
+    from converter import tex as texmod, repair
     found, jobs = [], []
     for side, piece, src, sec, ph, after in each_formula(spec, secs):
         turned = "rot" in sec
@@ -381,7 +385,8 @@ def maths(spec, secs):
             missing = list((Counter(printed) - Counter(shown)).elements())
         found.append({"side": side, "piece": piece, "page": sec["page"], "tex": run["tex"], "expect": expect, "how": how,
                       "text": ph["text"], "outline": ph.get("outline"), "size": ph["size"], "missing": missing,
-                      "key": key_of(src, sec["page"], ph), "ph": ph, "src": src, "turned": turned})
+                      "key": key_of(src, sec["page"], ph), "ph": ph, "src": src, "turned": turned, "sy": run.get("sy") or 1.0,
+                      "own": own(run)})
         jobs.append({"id": f"f{len(found) - 1}", "tex": run["tex"], "size": ph["size"], **own(run)})
     results = typeset(jobs)
     rep = {"formulas": len(found), "model": sum(f["how"] != "rules" for f in found), "looked": 0, "bad": []}
@@ -403,6 +408,15 @@ def maths(spec, secs):
         if r["ok"] and r.get("svg") and not f["turned"] and not f["outline"]:
             rep["looked"] += 1
             res = _look(f, r)
+            m, wide = res.get("measure"), r["w"] / max(f["ph"]["w"], 1e-6)
+            sy = round(f["sy"] / m["tall"], 2) if m else 1.0
+            if not res["ok"] and m and not 1 / TALL <= m["tall"] <= TALL and 1 / WIDE <= wide <= WIDE \
+                    and SY[0] <= sy <= SY[1]:                                # drawn taller or shorter as wide as printed:
+                again = typeset([{"id": "a", "tex": f["tex"], "size": f["size"], **{**f["own"], "sy": sy}}])["a"]   # tried
+                fixed = _look({**f, "sy": sy}, again)                        # at the height printed (a picture resized
+                if fixed["ok"]:                                              # unevenly: repair.py), kept where it passes
+                    repair.put(f["key"], f["tex"], {"sy": sy})
+                    res = fixed
             if not res["ok"]:
                 looks = {"why": res["why"], "measure": res["measure"]}
         if why or looks:

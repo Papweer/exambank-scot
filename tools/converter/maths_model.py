@@ -201,7 +201,7 @@ def verify(tex, f):
     if not _originals:
         _originals.append(look.Originals())
     O, bo, _ = look.printed_formula(f["look"], look.SCALE, _originals[0])
-    R, br = look.svg_ink(r["svg"], f["size"], look.SCALE)
+    R, br = look.svg_ink(r["svg"], f["size"], look.SCALE, f["own"].get("sy", 1.0))
     res = look.compare_formula(O, bo, R, br, f["size"] * look.SCALE)
     return (True, None) if res["ok"] else (False, "it does not look like the printed one: " + res["why"])
 

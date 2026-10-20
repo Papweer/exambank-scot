@@ -45,7 +45,8 @@ def formula_run(src, pno, ph, style, turned=False, after=""):
     printed straight after it (the model reads a crop, which can hold the stop or comma printed after it as text:
     2019 Q5's "t > 0, find"). The export and the maths check both take formulas from here: the check judges what is
     drawn"""
-    from converter.maths_model import choose
+    from converter.maths_model import choose, key_of
+    from converter import repair
     t, how, expect = choose(src, pno, ph, style["size"])
     if how == "model":
         m = re.search(r"([.,])\s*$", t)
@@ -59,6 +60,7 @@ def formula_run(src, pno, ph, style, turned=False, after=""):
     for k in ("ss", "num", "arrow", "digits", "letters"):
         if ph.get(k):
             run[k] = ph[k]
+    run.update(repair.get(key_of(src, pno, ph), t) or {})   # (drawn at the height printed, where the look found it so)
     if expect and not turned:
         run.update(spacing.fit(t, expect, ph["size"], mathjax.own(run)))
     return run, how, expect

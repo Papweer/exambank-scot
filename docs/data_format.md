@@ -92,7 +92,8 @@ These were decided with the user and every part of the project keeps them.
   its `answer` is the scheme.
 - `maths`: every formula typeset, keyed by size, its own settings and LaTeX (`<size>|<LaTeX>`, with what it has of
   its own between: `/<script share>`, `r<rel>`, `b<bin>`, `n<num>`, `a<arrow>`, each to two places, then `t` for
-  serif digits and `l` for sans upright letters: `12.04/0.61r0.09|…`), so the site draws them without MathJax.
+  serif digits, `l` for sans upright letters and `y<sy>` for its vertical scale: `12.04/0.61r0.09|…`), so the site
+  draws them without MathJax.
 - Your own questions add `"origin": "local"`, `created`, `modified` and, when copied, `"derived_from": {"id", "hash"}`
   (the bank question and its version when copied, so the site can say when the bank's has changed).
 
@@ -134,8 +135,9 @@ Every object has `id`, `t`, `x`, `y` (top-left) and optionally `rot` (degrees cl
   MathType's 11 pt in 12 pt), `arrow` (its arrows' length, em: each drawn that long, its head as it is, a labelled
   one stretched to it at least; else Symbol's arrow, 0.99 em, a long one 1.6), `digits` ("serif": its digits in
   Termes's face, Times's clone, where printed in a serif face; else the house font's) and `letters` ("sans": its
-  upright Latin and Greek letters in the house font's face, where printed in a sans one; else Termes's); the editor
-  changes `rel`, `bin`, `num` and `arrow`. `{"lb": 1}` (a soft break), `{"br": 1}` (a
+  upright Latin and Greek letters in the house font's face, where printed in a sans one; else Termes's) and `sy`
+  (its vertical scale, where printed squashed or stretched: drawn to that height at its width); the editor changes
+  `rel`, `bin`, `num` and `arrow`. `{"lb": 1}` (a soft break), `{"br": 1}` (a
   forced one), `{"tab": 1}`. Lines end only at `lb`, `br` or the paragraph's end.
 - **`img`**: `src`, `w`, `h`: a drawing from the paper (an SVG with its text left out; a PNG for a very dense one)
   or a picture. `src` is a path in the course's data, or a data URL in your own questions.

@@ -32,7 +32,12 @@ OWN = {"ss": "script", "rel": "rel", "bin": "bin", "num": "num", "arrow": "arrow
 
 
 def own(run):
-    return {j: run[k] for k, j in OWN.items() if run.get(k) is not None}
+    """a formula's run's settings for its job: what MathJax sets it with (OWN) and its vertical scale (`sy`: applied to
+    MathJax's result, not part of what is kept: _sized)"""
+    out = {j: run[k] for k, j in OWN.items() if run.get(k) is not None}
+    if run.get("sy"):
+        out["sy"] = run["sy"]
+    return out
 
 
 def ident(run):
@@ -103,6 +108,12 @@ def _sized(r, job):
         out["glyphs"] = [{**g, "x": _js(g["x"] * size), "y": _js(g["y"] * size)} for g in r["glyphs"]]
         out["rules"] = [{**x, "x": _js(x["x"] * size), "y": _js(x["y"] * size), "w": _js(x["w"] * size), "h": _js(x["h"] * size)}
                         for x in r["rules"]]
+        sy = job.get("sy")
+        if sy:                                            # (drawn squashed or stretched to its box: its height and
+            out["h"], out["d"] = round(out["h"] * sy, 4), round(out["d"] * sy, 4)    # depth, its glyphs' places)
+            out["glyphs"] = [{**g, "y": round(g["y"] * sy, 4)} for g in out["glyphs"]]
+            out["rules"] = [{**x, "y": round(x["y"] * sy, 4), "h": round(x["h"] * sy, 4)} for x in out["rules"]]
+            out["svg"] = r["svg"].replace("<svg ", '<svg preserveAspectRatio="none" ', 1)
     return out
 
 

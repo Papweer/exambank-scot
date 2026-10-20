@@ -103,10 +103,12 @@ function edTypeset(tex, size, own = {}) {
     const svg = node.querySelector("svg");
     const err = svg.getAttribute("data-mjx-error") || (node.outerHTML.includes("merror") ? "This LaTeX has a mistake" : null);
     const vb = svg.getAttribute("viewBox").split(/\s+/).map(Number);
+    if (own && own.sy) svg.setAttribute("preserveAspectRatio", "none");   // (its vertical scale: drawn to its box)
     const out = svg.outerHTML.replace(/<line data-line="([^"]*)" class="mjx-(solid|dashed|dotted)"/g, (m, k, style) =>   // (a table's rules
       `<line data-line="${k}" stroke="currentColor" stroke-width="${Math.round(MathJax.startup.output.font.params.rule_thickness * 1000)}"` +   // stroked, as
       (style === "dashed" ? ' stroke-dasharray="140"' : style === "dotted" ? ' stroke-dasharray="0,140" stroke-linecap="round"' : ""));   // mathcheck.mjs's)
-    return { ok: !err, error: err ? String(err) : null, svg: out, w: vb[2] / 1000 * size, h: -vb[1] / 1000 * size, d: (vb[3] + vb[1]) / 1000 * size };
+    const sy = (own && own.sy) || 1;
+    return { ok: !err, error: err ? String(err) : null, svg: out, w: vb[2] / 1000 * size, h: -vb[1] / 1000 * size * sy, d: (vb[3] + vb[1]) / 1000 * size * sy };
   });
   edTypesetting = job.catch(() => {});
   return job;

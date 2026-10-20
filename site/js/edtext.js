@@ -708,7 +708,7 @@ const fxUnbrace = s => s.startsWith("{") ? s.slice(1, -1) : s;
 const fxInto = t => t.replace(/½/g, "\\half ").replace(FX_PRE, (m, a, z, x) => `{}^{${a}}_{${z}}${/^(\\mathrm\{[^{}]*\}|[A-Za-z])$/.test(x) ? x : `{${x}}`}`);
 const fxOutOf = t => t.replace(/\\half ?/g, "½").replace(FX_NUC, (m, a1, z1, z2, a2, x) => `\\prescript{${fxUnbrace(a1 ?? a2)}}{${fxUnbrace(z1 ?? z2)}}{${fxUnbrace(x)}}`);
 let FX = null;                                              // the formula open: {target, fresh, tex, size, own, own0, mf, initial, pop}
-const FX_SETTINGS = ["ss", "rel", "bin", "num", "arrow", "digits", "letters"];   // a formula's own settings (its scripts' share, its digits' face: the converter's alone)
+const FX_SETTINGS = ["ss", "rel", "bin", "num", "arrow", "digits", "letters", "sy"];   // a formula's own settings (its scripts' share, its digits' face: the converter's alone)
 const fxOwnOf = r => Object.fromEntries(FX_SETTINGS.filter(k => r[k] != null).map(k => [k, r[k]]));
 const FX_REL = { "=": "=", "\\approx": "≈", "\\ne": "≠", "\\neq": "≠", "<": "<", ">": ">", "\\le": "≤", "\\leq": "≤", "\\ge": "≥",
   "\\geq": "≥", "\\to": "→", "\\rightarrow": "→", "\\longrightarrow": "⟶", "\\leftarrow": "←", "\\Rightarrow": "⇒", "\\propto": "∝",

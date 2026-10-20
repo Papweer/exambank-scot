@@ -146,22 +146,24 @@ def _flat(svg):
         body = body2
 
 
-def svg_ink(svg, size, zoom):
+def svg_ink(svg, size, zoom, sy=1.0):
     """a formula's ink as MathJax draws it: its SVG (the maths cache's, as the site draws it) rasterised by MuPDF at
-    zoom px per pt, the formula at size pt -> (ink, baseline row)"""
+    zoom px per pt, the formula at size pt, its height times sy (its vertical scale) -> (ink, baseline row)"""
     m = re.search(r'viewBox="([-\d.]+) ([-\d.]+) ([-\d.]+) ([-\d.]+)"', svg)
     x, y, w, h = (float(v) for v in m.groups())
     x, y, w, h = x - SVG_PAD, y - SVG_PAD, w + 2 * SVG_PAD, h + 2 * SVG_PAD
     unit = size / 1000.0
     head = re.sub(r'\swidth="[^"]*"', f' width="{w * unit:.3f}pt"', svg.split(">", 1)[0], count=1)
-    head = re.sub(r'\sheight="[^"]*"', f' height="{h * unit:.3f}pt"', head, count=1)
+    head = re.sub(r'\sheight="[^"]*"', f' height="{h * unit * sy:.3f}pt"', head, count=1)
+    if sy != 1.0 and "preserveAspectRatio" not in head:
+        head = head.replace("<svg ", '<svg preserveAspectRatio="none" ', 1)
     head = head.replace(m.group(0), f'viewBox="{x:.1f} {y:.1f} {w:.1f} {h:.1f}"')
     doc = pymupdf.open(stream=_flat(head + ">" + svg.split(">", 1)[1]).encode(), filetype="svg")
     pix = doc[0].get_pixmap(matrix=pymupdf.Matrix(zoom, zoom), colorspace=pymupdf.csGRAY, alpha=False)
     img = np.frombuffer(pix.samples_mv, np.uint8).reshape(pix.height, pix.stride)[:, :pix.width]
     ink = img < INK
     doc.close()
-    return ink, -y * unit * zoom
+    return ink, -y * unit * zoom * sy
 
 
 # ---- comparing two formulas --------------------------------------------------------------------------------

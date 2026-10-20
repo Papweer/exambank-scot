@@ -498,21 +498,28 @@ Each stage writes its report per question (`courses/<course>/review/<id>.<stage>
   as a prescript, a limit read as a fraction's part) or the formula's size is wrong (taken from its scripts or its
   brackets); correct readings stay within 1.12. Big operators, arrows and the signs of scripts are left out of the
   size test (MathType sizes them as it will). The places come from the rules' own reading, so a test of positions
-  alone passed misreads whose glyphs kept their order: the size test is what catches a wrong structure. A tall bracket's pieces are one bracket (within 2 pt, or 0.15
-  em of a larger formula: MathJax sets its extender that far from the bracket's top and foot; a "{" and a "}" at one
-  place are one brace: Termes extends a right brace with a left one's piece), and so are a tall radical's and a
-  sized bar's. A bold letter is compared with its weight (each side's as its mathematical bold character: printed
-  bold, set bold). Then every formula, however it was read (a hand fix, the model's, the rules'), is drawn as the
-  export draws it and looked at (`look.py`): MathJax's SVG rasterised by MuPDF at its printed size (nested viewports,
-  MathJax's stretched pieces, flattened to clip paths: MuPDF draws them unclipped), its ink against the printed
-  formula's (its glyphs' and its drawings' ink within their boxes, at the same scale), columns aligned elastically
-  (each printed column matched to a drawn one, stretching and squeezing paid by the ink they leave unmatched):
-  ink of either side the other cannot explain within 0.15 em, 0.025 em² of it in one place (a script or limit out of
-  place, a bracket's missing length, a letter missing or extra; nearer, a face's own shapes, Termes against Times),
-  or drawn 1.3 times taller or shorter, fails it ("looks: …"). No weight: at 3 px a point a stroke is a pixel or two.
-  The look sees only the formula's own ink, so a line inside its printed box that no formula takes and that underlines
-  nothing fails it too ("a line inside it not read": a bar the reading missed, old AH 2011 scheme Q2's ½ read as a
-  bracket's scripts; an augmented matrix's rule).
+  alone passed misreads whose glyphs kept their order: the size test is what catches a wrong structure. A tall
+  bracket's pieces are one bracket (within 2 pt, or 0.15 em of a larger formula: MathJax sets its extender that far
+  from the bracket's top and foot; a "{" and a "}" at one place are one brace: Termes extends a right brace with a
+  left one's piece), and so are a tall radical's and a sized bar's. A bold letter is compared with its weight (each
+  side's as its mathematical bold character: printed bold, set bold). Then every formula, however it was read (a hand
+  fix, the model's, the rules'), is drawn as the export draws it and looked at (`look.py`): MathJax's SVG rasterised
+  by MuPDF at its printed size (nested viewports, MathJax's stretched pieces, flattened to clip paths: MuPDF draws
+  them unclipped), its ink against the printed formula's (its glyphs' and its drawings' ink within their boxes, at the
+  same scale), columns aligned elastically (each printed column matched to a drawn one, stretching and squeezing paid
+  by the ink they leave unmatched): ink of either side the other cannot explain within 0.15 em, 0.025 em² of it in one
+  place (a script or limit out of place, a bracket's missing length, a letter missing or extra; nearer, a face's own
+  shapes, Termes against Times), or drawn 1.3 times taller or shorter, fails it ("looks: …"). No weight: at 3 px a
+  point a stroke is a pixel or two. A formula failing the look drawn taller or shorter than printed (1.05 or more) but
+  as wide (within 1.1) is tried at the height printed (`repair.py`: a MathType picture resized unevenly, as the
+  schemes' formulas often are, read at its horizontal scale, its glyphs squashed: Higher 2026 scheme Q10's "v = fλ" at
+  0.74 of its height), its vertical scale (`sy`, 0.6 to 1.5) kept where it then passes and drawn so by the export
+  (MathJax's result squashed to that height, `mathjax._sized`; the SVG drawn to its box); width as well as height off
+  is a wrong size, not a squash (a single letter passed stretched twice as tall before the width condition). In the
+  four courses 0.8 to 0.9 mostly; 199 formulas pass so (N5 5, Higher 26, AH Physics 80, AH Mathematics 88). The look
+  sees only the formula's own ink, so a line inside its printed box that no formula takes and that underlines nothing
+  fails it too ("a line inside it not read": a bar the reading missed, old AH 2011 scheme Q2's ½ read as a bracket's
+  scripts; an augmented matrix's rule).
 - **Re-setting**: every object keeps its characters; no objects overlap that did not (by their boxes, two texts by
   their words alone, and each text's words against the others' words, slots and the figures' lines); re-broken
   paragraphs and labels set smaller are listed.

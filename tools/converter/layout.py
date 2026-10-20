@@ -34,10 +34,12 @@ OWN_KEY = (("rel", "r"), ("bin", "b"), ("num", "n"), ("arrow", "a"))   # a formu
 def maths_key(run, style):
     """a formula's key in the maths cache: its size, its own settings where it has them (its script share; r, b, n, a:
     the space about its relations and binary operators, its numbers' share, its arrows' length; t: its digits in
-    Times's face; l: its upright letters in the house font's) and its LaTeX (maths.js builds the same)"""
+    Times's face; l: its upright letters in the house font's; y: its vertical scale) and its LaTeX (maths.js builds the
+    same)"""
     return f"{size(run, style):.2f}" + (f"/{run['ss']:.2f}" if run.get("ss") else "") + \
         "".join(f"{p}{run[k]:.2f}" for k, p in OWN_KEY if run.get(k) is not None) + \
-        ("t" if run.get("digits") == "serif" else "") + ("l" if run.get("letters") == "sans" else "") + f"|{run['tex']}"
+        ("t" if run.get("digits") == "serif" else "") + ("l" if run.get("letters") == "sans" else "") + \
+        (f"y{run['sy']:.2f}" if run.get("sy") else "") + f"|{run['tex']}"
 
 
 def metrics():
