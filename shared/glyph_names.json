@@ -1,6 +1,10 @@
 {
  "about": "Glyphs nothing else can name (a font no one has installed), named by hand, for every course: an outline key is a font's glyph wherever it is used. Keys are listed with each unresolved glyph by names.py (tools/convert.py --stage names). Gen_Imprint-MT is Monotype Imprint, used by the 2007 and 2008 papers' diagrams; Cambria and Cambria Math, the equations of some 2011-2014 schemes (Word's; old AH Mathematics 2013's codes its maths letters as spaces). \"positions\" names by place (\"<course>/<source>:<page>:<x>:<y>\") glyphs whose outline cannot be read (Trebuchet 2010 subsets the 2018 and 2020 papers attribute wrongly: every such glyph has the same empty outline key, so no key can name one).",
  "keys": {
+  "a124ed71440f276b": {"c": " ", "font": "SymbolMT", "seen": "higher-chemistry modern_2019_paper p22, p51-52: glyph 3 after a 12 pt \"+\" in equations, no ink (a space)"},
+  "dcbb32a3ffc01ee9": {"c": "−", "font": "Trebuchet2010", "seen": "higher-chemistry modern_2016_paper p15: the charge of \"F⁻\", \"Cl⁻\" in a table of ions"},
+  "df9610dec503c642": {"c": "H", "font": "Gen_Imprint-MT", "seen": "higher-chemistry old_higher_2008_paper p13: a structural formula's H"},
+  "bd35111aa6a22321": {"c": "C", "font": "Gen_Imprint-MT", "seen": "higher-chemistry old_higher_2008_paper p13: a structural formula's C"},
   "41a5b4525c199361": {"c": "5", "font": "Gen_Imprint-MT", "seen": "old_higher_2007_paper p10, sloped label 50m"},
   "6294057c5f021118": {"c": "0", "font": "Gen_Imprint-MT", "seen": "old_higher_2007_paper p10, sloped label 50m"},
   "fa13fbdf3fb35162": {"c": "m", "font": "Gen_Imprint-MT", "seen": "old_higher_2007_paper p10, sloped label 50m"},
@@ -71,6 +75,9 @@
   "0cf626d17b601432": {"c": "5", "font": "Cambria Math", "seen": "old_ah_2013_ms p22, \"x⁵\" (script)"}
  },
  "positions": {
+  "higher-chemistry/modern_2017_paper:26:298.08:619.13": {"c": " ", "seen": "glyph 3 of the Royal Society of Chemistry font after its arrow: a space's width, no ink, its outline unreadable"},
+  "higher-chemistry/modern_2017_paper:27:298.08:528.75": {"c": " ", "seen": "glyph 3 of the Royal Society of Chemistry font after its arrow: a space's width, no ink, its outline unreadable"},
+  "higher-chemistry/modern_2020_paper:28:305.57:328.48": {"c": " ", "seen": "glyph 3 of the Royal Society of Chemistry font after its arrow: a space's width, no ink, its outline unreadable"},
   "ah-mathematics/modern_2018_paper:0:235.55:127.43": {"c": "ﬁ", "seen": "the cover's \"National Qualifications\""},
   "ah-mathematics/modern_2021_paper:0:235.55:127.43": {"c": "ﬁ", "seen": "the cover's \"National Qualifications\""},
   "ah-mathematics/modern_2021_paper:5:235.55:127.43": {"c": "ﬁ", "seen": "the cover's \"National Qualifications\""},

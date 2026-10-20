@@ -57,6 +57,11 @@ _MTEXTRA = {
 MTEXTRA = {name: c for name, c in _MTEXTRA.values()}          # (by glyph name: the reference font's, names.py)
 
 
+# the Royal Society of Chemistry's font (Higher Chemistry 2015 on: equations' arrows): its text layer names its
+# arrows by other characters' codes, the same in every subset (the outlines checked by eye, 2026-10-20)
+_RSC = {"Ý": "⇌", "∏": "⇌", "↓": "→"}
+
+
 def is_symbol_font(name):
     return "symbol" in name.lower()
 
@@ -67,6 +72,8 @@ def font_char(ch, font):
     if "mtextra" in re.sub(r"[^a-z]", "", font.lower()) and (0xF020 <= o <= 0xF0FF or 0x20 <= o <= 0xFF):
         hit = _MTEXTRA.get(o - 0xF000 if o >= 0xF000 else o)
         return hit[1] if hit else None
+    if "royalsocietyofchemistry" in re.sub(r"[^a-z]", "", font.lower()):
+        return _RSC.get(ch, ch)
     return dingbat_char(ch, font) or symbol_char(ch, is_symbol_font(font))
 
 

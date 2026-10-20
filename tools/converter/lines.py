@@ -384,11 +384,14 @@ def rule_between(vrules, x0, x1, base, size):
     return any(x0 - 0.3 <= (v[0] + v[2]) / 2 <= x1 + 0.3 and v[1] <= base and v[3] >= base - 0.5 * size for v in vrules)
 
 
-def chunks(line, widest, vrules=(), space=None):
+def chunks(line, widest, vrules=(), space=None, starts=None):
     """a line cut where its glyphs leave a gap wider than `widest` em (the document's widest word space, measured from
     the end of one printed glyph to the start of the next, so a space followed by a tab's jump cuts too) or a vertical
     rule [x0, y0, x1, y1] stands between them. A line whose spaces are all alike (three or more) is justified text
-    stretched further than usual, and keeps them up to UNIFORM_MAX em (any width when the line is words)."""
+    stretched further than usual, and keeps them up to UNIFORM_MAX em (any width when the line is words). starts, in a
+    multiple-choice question's piece only: where the region's lines start (an option's letter followed past a word space
+    by text starting where an option's next line does, or by a jump with no space glyph where the line's words have
+    theirs, is its own chunk, however a justified line stretches its spaces)."""
     gaps = space_gaps(line)
     printed = [g["c"] for g in line if not g["c"].isspace()]
     prose = len(printed) >= 12 and sum(c.isalpha() for c in printed) >= 0.6 * len(printed)
@@ -420,6 +423,14 @@ def chunks(line, widest, vrules=(), space=None):
                 if LABEL.match(t) or (OPTION.match(t) and (a - end) / g["sz"] > (statistics.median(gaps) if gaps
                                                                                   else space) + OPTION_JUMP):
                     cut = True                            # a label and a tab: the text after it is its own chunk
+                elif starts is not None and OPTION.match(t) and (
+                        not cur[-1]["c"].isspace() and sum(h["c"].isspace() for h in line) >= 2
+                        or len(cur) <= 2 and any(abs(a - s) <= 0.3 for s in starts)):
+                    cut = True                            # (a jump with no space glyph where the line's words have
+                                                          # theirs is a tab, however far a justified line's spaces
+                                                          # stretch: old Higher Chemistry 2010 Q4's "D the minimum …";
+                                                          # or one landing where the option's next line starts: old
+                                                          # 2012 Q24's "D Benzene undergoes …")
             if not cut and vrules and g["dir"] == [1.0, 0.0]:
                 cut = rule_between(vrules, end, a, g["y"], g["sz"])
             if cut:

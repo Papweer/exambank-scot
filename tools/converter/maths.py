@@ -43,6 +43,7 @@ SURD_WIDE = 1.0        # em of its radicand: a radical sign drawn as line art is
 BAR_LENGTH = (2.0, 250.0)   # pt: a bar is at least this long (shorter: a dot, a tick) and no longer (a rule across
                             # the column)
 PLACEHOLDER = "￼"
+CASE = 0.75            # of the text's size: a fraction of numbers set no larger is a case fraction
 QUOTES = "“”‘"   # double quotation marks and an opening single one: the text's (a ’ may be a prime)
 _STYLE = json.load(open(MATHJAX_STYLE))
 SCRIPT = _STYLE["script"]   # MathJax's script share of a formula's size (fitted)
@@ -1263,7 +1264,7 @@ def formulas(glyphs, drawings, body, widest, size, has_char=lambda c: True, wher
             members = ln[i:last + 1]
             mathsy = sum(1 for m in range(i, last + 1) if kinds[m] in ("seed", "maths") and not ln[m]["c"].isspace())
             if any(kinds[m] == "seed" for m in range(i, last + 1)) or mathsy >= 2:     # MathType: two glyphs or more
-                f = _placeholder(members, len(found), body, where)
+                f = _placeholder(members, len(found), body, where, size)
                 if where is not None and _not_formula(where, f):
                     for g in members:                        # said not to be one: back to its glyphs, constructs
                         out.extend(g["construct"]["glyphs"] if g.get("construct") else [g])          # taken apart
@@ -1536,7 +1537,7 @@ def _arrow_length(gs, sz):
     return round(statistics.median(lengths), 2) if off else None
 
 
-def _placeholder(members, k, body="", where=None):
+def _placeholder(members, k, body="", where=None, text_size=None):
     gs, draws = [], []
     for g in members:
         if g.get("construct"):
@@ -1589,6 +1590,13 @@ def _placeholder(members, k, body="", where=None):
     sz = statistics.median(maths) if maths else statistics.median(numbers) / NUMBER if numbers else \
         statistics.median(g["sz"] for g in base)
     share = 1.0 if maths and numbers and statistics.median(numbers) / sz >= (NUMBER + 1) / 2 else NUMBER
+    if text_size and not plain and inner and all(_number(h, body) for h in inner) \
+            and max(h["sz"] for h in inner) <= CASE * text_size \
+            and formula_face(where, [g for g in gs if g["c"].isdigit()]) != "serif":
+        sz = text_size / NUMBER                   # a case fraction: numbers set small in a line of text ("½N₂(g)":
+                                                  # Higher Chemistry's equations) are its scripts, a text-style
+                                                  # fraction at its size, as the "½" of "1½" is (never a serif
+                                                  # scheme's fraction set tight on its bar: old AH Mathematics')
     arrow = _arrow_length(gs, sz)
     own = [g["sz"] / (share if _number(g, body) else 1.0) for g in gs if g["c"].isalnum()]   # each letter and digit
                                                                                                 # at maths size

@@ -26,6 +26,8 @@ POINTS = set("·⋅∙.")     # a decimal point between two digits takes no spac
 SPACE_KIND = 0.02        # em: a space whose gap is this close to a special space's width is that space
 UNDER = (0.3, 0.35)      # an underline lies between 0.3 pt and 0.35 em under the baseline
 UNDER_MIN = 2.0          # pt: and is no shorter (a dot is no underline)
+TWINS = dict(zip("ΑΒΕΖΗΙΚΜΝΟΡΤΥΧ", "ABEZHIKMNOPTYX"))   # Greek capitals drawn as Latin ones: in a word of Latin
+                       # letters or digits, typed for them (Higher Chemistry 2022's "7Η₂Ο", "Μg(s)")
 LOOKALIKES = {"\u0245": "Λ", "\u01a9": "Σ", "\u2794": "→"}   # Latin letters typed for Greek ones (the Λb and Σ
                                                              # baryons), a Wingdings arrow: when
                                                # sqa-font lacks them
@@ -39,9 +41,22 @@ def underlined(g, rules):
                for r in rules)
 
 
+def _latin_word(chunk, k):
+    """the glyph at k stands in a word of Latin letters or digits (its neighbours, scripts included), no Greek letter
+    in it but the twins"""
+    word = []
+    for step in (-1, 1):
+        j = k + step
+        while 0 <= j < len(chunk) and not chunk[j]["c"].isspace():
+            word.append(chunk[j]["c"])
+            j += step
+    return any(c.isascii() and c.isalnum() for c in word) and not any("\u0370" <= c <= "\u03ff" and c not in TWINS
+                                                                      for c in word)
+
+
 def _attrs(g, ctx):
     a = {}
-    if g["c"] == PLACEHOLDER:
+    if g["c"] == PLACEHOLDER and "maths" in g:          # (a formula's place; never a printed U+FFFC)
         return {"maths": 1}
     if g["b"]:
         a["b"] = 1
@@ -71,8 +86,14 @@ def _space_char(chunk, k, ctx):
     if before is None or after is None or chunk[k - 1]["c"].isspace() or chunk[k + 1]["c"].isspace():
         return " "
     gap = (lines.along(after)[0] - lines.along(before)[1]) / chunk[k]["sz"]
-    best = min(ctx["spaces"], key=lambda c: abs(ctx["spaces"][c] - gap))
-    return best if abs(ctx["spaces"][best] - gap) <= SPACE_KIND else " "
+    spaces = {**ctx["spaces"], **(ctx.get("wide", {}) if before["c"] in WIDE_AFTER and before["lv"] == 0 else {})}
+    best = min(spaces, key=lambda c: abs(spaces[c] - gap))
+    return best if abs(spaces[best] - gap) <= SPACE_KIND else " "
+
+
+WIDE_AFTER = "→⇌+"     # an equation's arrow or plus on the line (never a raised charge's): InDesign's en or em
+                       # space after it (Higher Chemistry's "2AlCl₃(aq) + 3K₂CO₃(aq) → Al₂(CO₃)₃(s)"), never a
+                       # justified line's stretched word space
 
 
 def underlines(r, glyphs):
@@ -153,6 +174,8 @@ def runs(chunk, ctx):
             c = g["c"]
             if c in LOOKALIKES and not ctx.get("has_char", lambda c: True)(c):
                 c = LOOKALIKES[c]
+            if c in TWINS and _latin_word(chunk, k):
+                c = TWINS[c]
             _add(out, c, a, g)
         prev, spaced = (g, a), False
         if g["lv"] == 0:

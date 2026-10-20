@@ -43,9 +43,6 @@ Problems found and left for later, so they are not forgotten. Remove an entry wh
   the overlap check measures its old box (found by the 2026-10-17 code review, not seen in the output yet; `fitted`
   is not set up for it, and `review.py` does not read `fitted`). A fix changes output: check it with the sample's
   regress diff.
-- **Option letters merged into other text (2 questions).** Old Higher 2007 P1 Q12 and 2009 P1 Q3: an
-  option letter is read together with a neighbouring label ("A +0·4") or lost inside a figure, so the options are not
-  found (they still print as printed).
 - **Paper tables whose content leaves its cells (2).** Old 2012 P1 Q24, old 2008 P1 Q15: a cell's text reaches past its
   cell's edge (as printed or by a mis-read column). (Modern 2020 P2 Q14 (b) and 2017 P2 Q12 (c) were circuits whose
   cells' dashed boxes were read as tables, fixed 2026-10-13: a dashed line is no table rule.)

@@ -28,10 +28,12 @@ FIXED = [re.compile(p) for p in (r"^spaceforworkingandanswer", r"\(continued\)",
                                  r"^section\d+$", r"^section[a-z]$", r"^answerquestions\d+[–-]\d+",
                                  r"^donotwriteonthispage", r"^\(anadditional", r"^additionalspaceforanswers",
                                  r"^\[additional", r"^totalmarks\d+$", r"^answerallthequestions",
-                                 r"lookingformoreresources\?visitscotpapers")]
+                                 r"lookingformoreresources\?visitscotpapers", r"^candidatesareremindedthattheanswer")]
 # (old AH Mathematics' heading over its first questions and its schemes' "END OF SOLUTIONS", unbracketed;
-# scotpapers.com's stamp at the foot of every page of its files)
+# scotpapers.com's stamp at the foot of every page of its files; old Higher Chemistry's "Candidates are reminded that
+# the answer sheet must be placed inside the front cover of this answer book." closing Section A)
 # (a heading set apart from "— 25 marks": "SECTION 1"; a question's total under its last part: N5 2014's "Total marks 8")
+RUNS_ON = re.compile(r"^candidatesareremindedthattheanswer")   # a fixed phrase running on to its full stop
 SECTION = re.compile(r"^section(\d+|[a-z])")         # a section's heading: the bold lines set under it are its instructions
 # (marking tables' column titles, vocabulary.HEADER_WORDS: "for" counts only after "awarded", Mathematics' "Marks
 # awarded for", never N5 2022 scheme Q9's "Mark for p/T"; the margin words, MARGIN_WORDS, upper case only)
@@ -42,6 +44,15 @@ REPEATS = 3
 BANDS = (0.12, 0.90, 0.085, 0.85)   # repeated furniture lives above 12% / below 90% of the height, or in a side margin
 HEADER_TOP = 0.09                   # the "MARKS" header sits in the top 9% of a page
 JOIN = 2.0                          # pt: two pieces of a rule this close end to end are one (a crossing rule between)
+
+
+def _margin_key(d, pg):
+    """a long upright rule in the side margin by its place across the page (old Higher Chemistry's marks column: its
+    rules start and end a little higher or lower from page to page), else None"""
+    r = d["r"]
+    if d["k"] == "v" and r[3] - r[1] >= 0.5 * pg["h"] and (r[2] < pg["w"] * BANDS[2] or r[0] > pg["w"] * BANDS[3]):
+        return round(r[0]), round(r[2])
+    return None
 
 
 def _in_bands(b, pg):
@@ -92,7 +103,7 @@ def furniture(src):
     is_paper = parse_source(src)[2] == "paper"
     words_cache = load_words(src)
     out = {p: {"glyphs": {}, "drawings": {}} for p in range(len(pgs))}
-    seen_rows, seen_draw, seen_top = Counter(), Counter(), Counter()
+    seen_rows, seen_draw, seen_top, seen_margin = Counter(), Counter(), Counter(), Counter()
     page_rows, page_segs, known = [], [], set()
     for pno, pg in enumerate(pgs):
         rs = [r for r in lines.rows(pg["glyphs"]) if lines.text(r).strip()]
@@ -111,10 +122,15 @@ def furniture(src):
             seen_top[t] += 1                              # a running heading may sit a line higher or lower
         for k in {(round(d["r"][0]), round(d["r"][1]), round(d["r"][2]), round(d["r"][3])) for d in pg["drawings"]}:
             seen_draw[k] += 1
+        for k in {_margin_key(d, pg) for d in pg["drawings"] if is_paper} - {None}:
+            seen_margin[k] += 1                           # (a question paper's: a scheme's table borders are content)
     for pno, pg in enumerate(pgs):
         mark = out[pno]["glyphs"]
+        for g in pg["glyphs"]:                            # (Word's object mark printed where an object was: an "OBJ"
+            if g["c"] == "\ufffc":                        # box in Higher Chemistry 2024's scheme, Q2(d))
+                mark[g["n"]] = "object mark"
         fy = footer_y(words_cache[pno] if pno < len(words_cache) else {"h": pg["h"], "words": []})
-        header_rows, later, prev = [], [], None
+        header_rows, later, prev, runs_on = [], [], None, None
         for row, titles, beside in page_segs[pno]:
             t, b = lines.text(row).strip(), lines.box(row)
             c, ws = _compact(t), lines.words(row)
@@ -127,6 +143,10 @@ def furniture(src):
                 reason = "footer"
             elif any(p.search(c) for p in FIXED):
                 reason = "fixed phrase"
+                runs_on = b[3] if RUNS_ON.search(c) and not t.endswith(".") else None
+            elif runs_on is not None and b[1] - runs_on < 2 * row[0]["sz"]:
+                reason = "fixed phrase"                   # its next line, to its full stop (old Higher Chemistry's
+                runs_on = None if t.endswith(".") else b[3]   # "… INSIDE / the front cover of this answer book.")
             elif prev is not None and SECTION.match(prev[1]) and all(g["b"] for g in row if not g["c"].isspace()) \
                     and b[1] - prev[2] < 3 * row[0]["sz"] and not titles:
                 reason = "fixed phrase"                   # a section's instructions, bold under its heading ("Write
@@ -201,6 +221,8 @@ def furniture(src):
                 continue
             if seen_draw[(round(d["r"][0]), round(d["r"][1]), round(d["r"][2]), round(d["r"][3]))] >= REPEATS and _in_bands(d["r"], pg):
                 out[pno]["drawings"][i] = "repeated"
+            elif is_paper and seen_margin[_margin_key(d, pg)] >= REPEATS and _margin_key(d, pg) is not None:
+                out[pno]["drawings"][i] = "repeated"      # a margin column's rule, run lower on a page whose marks do
             elif is_paper and d["k"] == "v" and d["r"][3] - d["r"][1] >= 0.5 * pg["h"] \
                     and pg["w"] / 3 <= (d["r"][0] + d["r"][2]) / 2 <= 2 * pg["w"] / 3:
                 out[pno]["drawings"][i] = "column rule"   # the rule between a page's two columns (old 2013 P1 Q20's

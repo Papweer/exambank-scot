@@ -30,10 +30,12 @@ from converter.textprofile import text_profile
 from converter.faces import family, HOUSE
 from converter.maths import formulas
 from converter.runs import runs as make_runs, underline_rules
+from converter.options import KEYS
 from converter.geometry import centre_in
 
 STEP_TOL = 0.4          # pt: a line sits at the predicted baseline within this (the layout check allows 0.5)
 SPECIAL_SPACES = {"\u2006": 1 / 6, "\u2009": 1 / 8, "\u200a": 1 / 24}
+WIDE_SPACES = {"\u2002": 1 / 2, "\u2003": 1.0}         # (after an equation's arrow or sign only: runs.WIDE_AFTER)
 # InDesign's fixed spaces narrower than a word space (em), when sqa-font has them at that width: a gap that narrow is
 # one of them (a word space only ever stretches; wider fixed spaces cannot be told from stretched word spaces)
 EDGE_TOL = 0.6          # pt: a justified line ends at the edge within this
@@ -94,7 +96,7 @@ def own_of(src):
     return {"sqa": prof["body"]["font"] == HOUSE, "space": tp["space"], "kern": tp["kern"]}
 
 
-def _line_records(src, page, rect, gs, ds):
+def _line_records(src, page, rect, gs, ds, options=False):
     prof, tp = profile(src), text_profile(src)
     body = family(prof["body"]["font"] or "")
     size = prof["body"]["size"] or 11.0
@@ -108,12 +110,17 @@ def _line_records(src, page, rect, gs, ds):
     m = layout.metrics()["Regular"]
     ctx = {"size": size, "space": tp["space"], "sup": tp["sup"]["size"] or 0.67, "sub": tp["sub"]["size"] or 0.67,
            "rules": hrules, "has_char": layout.has_char, "spaces": {c: m["adv"][c] / m["upem"] for c, nominal in SPECIAL_SPACES.items()
-                                       if c in m["adv"] and abs(m["adv"][c] / m["upem"] - nominal) < 0.01}}
-    recs = []
-    for k, ln in enumerate(lines.lines(glyphs)):
+                                       if c in m["adv"] and abs(m["adv"][c] / m["upem"] - nominal) < 0.01},
+           "wide": {c: m["adv"][c] / m["upem"] for c, nominal in WIDE_SPACES.items()
+                    if c in m["adv"] and abs(m["adv"][c] / m["upem"] - nominal) < 0.01}}
+    recs, lns = [], lines.lines(glyphs)
+    starts = {round(lines.along(next(g for g in ln if not g["c"].isspace()))[0], 1) for ln in lns
+              if not all(g["c"].isspace() for g in ln)} if options else None   # (where the region's lines start:
+                                                                              # an option's text)
+    for k, ln in enumerate(lns):
         if all(g["c"].isspace() for g in ln):
             continue
-        cs = lines.chunks(ln, tp["widest"], vrules, tp["space"])
+        cs = lines.chunks(ln, tp["widest"], vrules, tp["space"], starts)
         base = lines.line_baseline(ln)
         for c in cs:
             printed = [g for g in c if not g["c"].isspace()]
@@ -193,7 +200,7 @@ def _between(a, b, recs, ds):
     return False
 
 
-def _build(recs, ds, style, right):
+def _build(recs, ds, style, right, options=False):
     """a region's lines, top to bottom -> its text sections: a line continues the latest section whose model carries
     on to it (_step), any other line starts one"""
     secs = []
@@ -201,7 +208,7 @@ def _build(recs, ds, style, right):
         if rec["alone"] and rec["dir"] == (1.0, 0.0):
             pred = layout.step(rec["runs"], style)
             for sec in reversed(secs):
-                kind = _step(sec, rec, pred, recs, ds, style)
+                kind = _step(sec, rec, pred, recs, ds, style, options)
                 if kind:
                     _add(sec, rec, kind, pred, style, right)
                     break
@@ -223,13 +230,22 @@ def _section(rec):
             "_model": rec["base"]}
 
 
-def _step(sec, rec, pred, recs, ds, style):
+def _letter(rec):
+    """a line that is one multiple-choice letter alone"""
+    t = "".join(r.get("s", "") for r in rec["runs"]).strip()
+    return len(t) == 1 and t in KEYS
+
+
+def _step(sec, rec, pred, recs, ds, style, options=False):
     """how the section's model carries on to line rec (pred: its predicted line step): "line" (a line step below its
     last line), "para" (a paragraph step), or None: another step, another edge, something printed between, or a
     paragraph step other than the one the section already keeps"""
     last = sec["_lines"][-1]
     if not last["alone"] or last["dir"] != rec["dir"]:
         return None
+    if options and _letter(rec) != all(_letter(ln) for ln in sec["_lines"]):   # an option's letter alone joins no
+        return None                                               # other text (old Higher Chemistry 2008 Q19's A-D under
+                                                                  # their stem, at its edge and paragraph step)
     st = rec["base"] - sec["_model"]                              # from where the model put the line above
     kind = "line" if abs(st - pred) <= STEP_TOL else "para" if abs(st - pred - sec.get("_ps", style["ps"])) <= STEP_TOL \
         else None
@@ -357,9 +373,10 @@ def sections(spec):
         for p in pieces:
             secs = []
             for rno, (page, rect, gs, ds) in enumerate(piece_items(spec, side, p)):
-                recs = _line_records(src, page, rect, gs, ds)
+                options = side == "paper" and spec["type"] == "mcq"     # (a multiple-choice question's piece)
+                recs = _line_records(src, page, rect, gs, ds, options)
                 right = tp["right"].get(page % 2) if side == "paper" else None
-                for sec in _build(recs, ds, style, right):
+                for sec in _build(recs, ds, style, right, options):
                     sec["region"] = rno
                     secs.append(sec)
             out[side][p["key"]] = secs

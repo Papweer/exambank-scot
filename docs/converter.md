@@ -92,8 +92,11 @@ tools/tests/               pytest units and the layout fixtures shared with Node
   italic in another), size, colour, direction, origin, advance end, box, content-stream order, page. Invisible text
   is skipped; white text over pictures is content. Characters the PDF cannot name are named by `names.py`; Symbol
   encodings and private-use codes mapped (MT Extra's in its own encoding: its 0x26 is the dot accent, not Symbol's
-  "&"; its 0x6F the ring old 2007 sets a degree sign with); a ligature split into its letters sharing its width. Characters are kept as
-  printed (· and ∙ both stay); the checks compare canonical forms.
+  "&"; its 0x6F the ring old 2007 sets a degree sign with; the Royal Society of Chemistry's font, Higher Chemistry's
+  equation arrows from 2015, its "Ý" and "∏" the equilibrium arrow ⇌ and its "↓" the arrow →: `symbols._RSC`); a
+  ligature split into its letters sharing its width. Characters are kept as printed (· and ∙ both stay); the checks
+  compare canonical forms. A Greek capital drawn as a Latin one (Η, Ο, Μ…) in a word of Latin letters or digits is
+  the Latin letter it was typed for (Higher Chemistry 2022's "7Η₂Ο", "Μg(s)"; a Symbol "Ε" for an energy E).
 - **Glyph names** (`names.py`): a table from glyph outline key to character, built per course from every subset's
   traced glyphs and cached. Fallbacks in order: the glyph name in the font program; an installed copy of the font
   (Symbol, Wingdings, MT Extra, Times, Arial, Trebuchet, Calibri, Cambria) by outline key, then by drawn shape; then
@@ -115,9 +118,15 @@ tools/tests/               pytest units and the layout fixtures shared with Node
 - **Chunk**: a run of a row's glyphs with no gap wider than the document's widest word space and no vertical rule
   between them. InDesign writes a tab as a space followed by a jump, so a jump after a space also cuts a chunk; after
   a label ("•", "I", "1.") any jump beyond a word space does, and the label, a `tab` run and the text become one
-  hanging paragraph. A line whose spaces are all alike is justified and keeps them up to 1 em.
+  hanging paragraph. A line whose spaces are all alike is justified and keeps them up to 1 em. In a multiple-choice
+  question, an option's letter at a line's start is its own chunk after a jump with no space glyph where the line's
+  words have theirs, or before text starting where another line of the region starts: the old papers' options are
+  justified lines whose word spaces stretch as wide as the tab after their letter (old Higher Chemistry 2010 Q4's "D
+  the minimum kinetic energy …"; old Higher Physics 2007 Q12 and 2009 Q3, whose letters were lost before).
 - **Spaces**: InDesign's fixed spaces narrower than a word space (sixth, thin, hair: "m s⁻¹" has a sixth space) are
-  kept as those characters; `sqa-font` has them at InDesign's widths.
+  kept as those characters; `sqa-font` has them at InDesign's widths. So are an en or em space after an equation's
+  arrow or its plus on the line (never a raised charge's): Higher Chemistry sets its equations so, "2AlCl₃(aq) +
+  3K₂CO₃(aq) → Al₂(CO₃)₃(s)".
 - **Hidden content**: glyphs the text layer drops (clipped away), drawings their clips hide and white text on white
   paper are not content.
 - **Object**: the format's objects in the piece's frame, each with `from`, its box before re-setting. Coordinates are
@@ -169,7 +178,10 @@ its own (Symbol has none: "ê" is the bracket piece ⎢, revised AH 2014's schem
   schemes' total in the outer margin), each total checked to equal its parts' marks. A scheme's column titles (a row
   of header words) are its header where they stand side by side, at a page's top, or as a title's second line under
   them; a lone one lower down is a row's heading and stays (old AH Mathematics 2019 Q17 (c)(iii)'s "Notes", printed
-  without its colon).
+  without its colon). Also Word's object mark (U+FFFC, an "OBJ" box printed in Higher Chemistry 2024's scheme), old
+  Higher Chemistry's "Candidates are reminded that the answer sheet MUST be returned INSIDE / the front cover of this
+  answer book." to its full stop, and a question paper's margin-column rules (long upright rules in a side margin at
+  one place across the page on three pages or more, however far each runs: old Higher Chemistry's marks column).
 - **`space`**: each part's blank answer space (pt); about 0 where the paper had none (the old papers were answered in
   a separate booklet).
 - **Slots**: the question number (`num`), each printed part label (`label`), each part mark in the marks column
@@ -327,7 +339,9 @@ modulus's bar (2016 AH scheme Q13's "ln|x + 4|"; MathType draws them), seeding a
   to end at one height are a rule drawn in pieces and short strokes climbing through many heights a curve: each piece
   is judged alone (graph paper drawn a square at a time: Higher 2023 P2 Q9's page holds 106,407 drawings).
 - **Case fractions**: "½" set as a smaller digit raised at a slash's upper left and one lowered at its lower right
-  (the slash a glyph or drawn) is `{}^{1}/_{2}`.
+  (the slash a glyph or drawn) is `{}^{1}/_{2}`. A fraction of numbers alone, set at 0.75 of the text's size or
+  smaller ("½N₂(g)": Higher Chemistry's equations), is the line's: a text-style `\frac` at the text's size, its
+  digits its scripts, as the "½" of "1½" is.
 - **Scripts**: a script belongs to the base nearest it in height, a tie (within 0.1 em) to the nearer across. A
   letter's scripts are its own unless the letters before it spell a function (in "m s⁻¹" the s's alone,
   `\mathrm{s}^{-1}`; "cos²θ" is `\cos^{2}θ`). A full-size bracket or relation is never a script (old AH Physics 2011
@@ -384,7 +398,9 @@ from its drawings (beyond 40 pt) is flagged for review.
 ### Text sections (`sections.py`)
 
 The body lines left form text sections: a line joins the paragraph above when it shares its left edge (or a hanging
-indent), sits at the predicted step below and has nothing beside it; the paragraph step starts a new paragraph; any
+indent), sits at the predicted step below and has nothing beside it (in a multiple-choice question, never a line that
+is one option letter alone, nor one joining such lines: old Higher Chemistry 2008 Q19's A-D under their stem); the
+paragraph step starts a new paragraph; any
 other gap, an object in between or a line split by a wide gap ends the section. A break is soft when the next line's
 first word would not have fitted before the column edge, hard when it would, hard when unsure. A paragraph whose
 lines end at the column edge is justified (`j`), as is one whose last line was squeezed to the edge; one whose last
