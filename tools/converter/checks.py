@@ -423,6 +423,19 @@ def maths(spec, secs):
             rep["bad"].append({"side": f["side"], "piece": f["piece"], "page": f["page"], "tex": f["tex"],
                                "text": f["text"], "why": why or f"looks: {looks['why']}", "key": f["key"],
                                **({"looks": looks} if looks else {})})
+    from converter.maths import tall_glyph
+    for side, pieces in secs.items():                     # maths left in the text: a bracket or bar MathType drew (a
+        src = spec["paper"] if side == "paper" else spec["ms"]   # shape, a tall bracket's glyph) that no formula took
+        for key, ss in pieces.items():                    # (old AH 2010 scheme Q14's column vectors, read as text and
+            for sec in ss:                                # drawn with brackets a line tall: no formula to look at)
+                left = [g for rec in sec.get("_lines", []) for g in rec.get("glyphs", [])
+                        if "maths" not in g and (g.get("drawn") is not None and g["c"] in "()|" or tall_glyph(g))]
+                                                          # (a slash drawn is a slash, text or not)
+                if left:
+                    rep["bad"].append({"side": side, "piece": key, "page": sec["page"], "tex": "",
+                                       "text": "".join(g["c"] for g in left), "key": f"{src}:{sec['page']}:text",
+                                       "why": f"maths left as text: {len(left)} bracket{'s' * (len(left) > 1)} or bar "
+                                              f"MathType drew, in no formula"})
     rep["ok"] = not rep["bad"]
     return rep
 

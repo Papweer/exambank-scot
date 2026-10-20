@@ -14,7 +14,7 @@ Italic letters are variables; upright letters are \\mathrm (units, labels, funct
 font's) is \\mathrm{λ}; a gap of a word space between two operands keeps a space, a wider one \\quad.
 """
 import re, statistics, unicodedata
-from converter.maths import NUMBER, stepped, FUNCTIONS, BAR_MAX, BRACKET, ACCENTS, INTEGRAL_PIECES, OVER_HEADS, drawn_surd, with_scripts, \
+from converter.maths import NUMBER, stepped, FUNCTIONS, BAR_MAX, BRACKET, ACCENTS, INTEGRAL_PIECES, OVER_HEADS, drawn_surd, with_scripts, tall_glyph, \
     segments, radicals, stacks, bracket_of, surd_before, overlined, accents, level_subscripts, cancels, over_arrows, \
     limits_of, sized
 from converter.symbols import BINARY, RELATIONS, canon as _canon
@@ -609,10 +609,10 @@ def _tall(gs):
     """bracket pieces stacked at one x -> one bracket pseudo-glyph each; a modulus's bars drawn as strokes (maths.py's
     drawn_brackets: MathType sizes them to what they hold) -> one each, sized by their printed height"""
     pieces = [g for g in gs if "tok" not in g and g["c"] in BRACKET]
-    bars = [g for g in gs if "tok" not in g and g["c"] == "|" and g.get("drawn") is not None]
+    bars = [g for g in gs if "tok" not in g and (g["c"] == "|" and g.get("drawn") is not None or tall_glyph(g))]
     rest = [g for g in gs if "tok" in g or g["c"] not in BRACKET and not any(g is b for b in bars)]
-    for b in bars:
-        rest.append({"tall": "|", "x0": b["bb"][0], "x1": b["bb"][2], "h": b["bb"][3] - b["bb"][1]})
+    for b in bars:                                        # (and a tall bracket's glyph: page.py's _inked)
+        rest.append({"tall": b["c"], "x0": b["bb"][0], "x1": b["bb"][2], "h": b["bb"][3] - b["bb"][1]})
     for st in stacks(pieces):
         kind = bracket_of(st)
         if kind:

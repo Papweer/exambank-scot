@@ -621,7 +621,8 @@ def _tall_brackets(horiz, drawings=()):
     enclose: glyphs, and the upright rules between them down half their height or more (an augmented matrix's
     separator, one stroke or one a row: 2016 AH scheme Q4's, tex.py's _separators)"""
     out = []
-    sts = sorted(stacks([g for g in horiz if g["c"] in PIECES]), key=lambda st: st[0]["bb"][0])
+    sts = sorted(stacks([g for g in horiz if g["c"] in PIECES]) + [[g] for g in horiz if tall_glyph(g)],
+                 key=lambda st: st[0]["bb"][0])
     lefts = [st for st in sts if _opens(st)]
     rights = [st for st in sts if not _opens(st)]
     used = set()
@@ -633,7 +634,7 @@ def _tall_brackets(horiz, drawings=()):
             used.add(id(right))
         xr = right[0]["bb"][2] if right else left[0]["bb"][2]
         mid = [g for g in horiz if left[0]["bb"][2] - 0.5 <= centre_x(g) <= xr and top - 1 <= (g["bb"][1] + g["bb"][3]) / 2 <= bot + 1
-               and g["c"] not in PIECES]
+               and g["c"] not in PIECES and not any(g is h for h in left + (right or []))]   # (a tall glyph: its own)
         rules = [i for i, d in drawings if right and d["k"] == "v" and left[0]["bb"][2] < d["r"][0] and d["r"][2] < right[0]["bb"][0]
                  and top - 1 <= d["r"][1] and d["r"][3] <= bot + 1]
         down = {}                                          # (their length at each x: one stroke, or one a row)
@@ -1003,8 +1004,17 @@ def stacks(pieces):
 
 
 def bracket_of(stack):
-    """the bracket a stack of pieces builds ("(", "]", "{"…), or None (extenders alone)"""
-    return next((BRACKET[g["c"]] for g in stack if BRACKET[g["c"]]), None)
+    """the bracket a stack of pieces builds ("(", "]", "{"…), or None (extenders alone); a tall bracket glyph alone,
+    its own"""
+    return next((BRACKET.get(g["c"], g["c"]) for g in stack if BRACKET.get(g["c"], g["c"])), None)
+
+
+TALL_GLYPH = 1.3       # of its size: a bracket glyph whose ink is this tall is a tall bracket (page.py's _inked: the old
+                       # AH Mathematics schemes' RO_MathPhys "(" round a column vector)
+
+
+def tall_glyph(g):
+    return g.get("c") in "()[]{}" and len(g["c"]) == 1 and g["bb"][3] - g["bb"][1] >= TALL_GLYPH * g["sz"]
 
 
 def _opens(stack):
@@ -1151,8 +1161,9 @@ def _set_apart_words(line, body, seeds):
 
 def _kind(g, body, seeds, has_char):
     """"seed" (makes a formula), "maths" (joins at either end), "between" (joins only between), or None"""
-    if g.get("construct") or g.get("acc") or g.get("cancel") is not None or g.get("drawn") is not None and g["c"] == "|":
-        return "seed"                                     # (a modulus's bars drawn: MathType's)
+    if g.get("construct") or g.get("acc") or g.get("cancel") is not None or g.get("drawn") is not None and g["c"] in "|()" \
+            or tall_glyph(g):                             # (brackets and a modulus's bars drawn as shapes, a tall
+        return "seed"                                     # bracket's glyph: MathType's)
     if g["b"] and (g["c"].isdigit() or g["c"] in "()"):   # (a scheme's mark, "(1)" in bold, is never a formula's: AH
         return None                                       # 2020 Q7 (b)(i)'s set 6 pt after an exponent)
     if g["c"].isspace() or g["c"] in ".,;:":              # (an italic full stop after an italic variable is the sentence's)

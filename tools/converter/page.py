@@ -29,7 +29,7 @@ from common import COURSE_DIR, pdf_path
 from converter import names
 from converter.symbols import font_char, is_unnamed, blank_code
 
-VERSION = 18
+VERSION = 19
 CACHE_DIR = os.path.join(COURSE_DIR, "cache", "convert", "pages")
 RULE = 2.5        # a box thinner than this is a rule
 STRAIGHT = 0.6    # a line whose ends differ by less than this in x (or y) is vertical (or horizontal)
@@ -104,6 +104,42 @@ def _glyphs(page, named):
                         "x": r2(ox), "y": r2(oy), "bb": [r2(v) for v in bb], "sq": span["seqno"], "n": n})
             n += 1
     return _undouble(_shafts(_unflip(page, _settle_case(out))))
+
+
+INKED = "()[]{}|"          # a bracket in a font whose brackets are drawn to many sizes under one code
+INK_FONTS = ("mathphys",)  # (old AH Mathematics schemes' RO_MathPhys: a column vector's "(" three rows tall)
+INK_ZOOM = 4               # px per pt
+
+
+def _inked(page, glyphs):
+    """the glyphs, each bracket of INK_FONTS with its ink's box where its ink runs past its font's box by a third or
+    more (a tall variant under the plain bracket's code: its box says one line, its ink three): the rows of ink in
+    the middle of its width, followed up and down from its middle without a gap, on the page drawn once"""
+    todo = [g for g in glyphs if g["c"] in INKED and any(f in g["f"].lower() for f in INK_FONTS)]
+    if not todo:
+        return glyphs
+    import numpy as np
+    pix = page.get_pixmap(matrix=pymupdf.Matrix(INK_ZOOM, INK_ZOOM), colorspace=pymupdf.csGRAY, alpha=False)
+    ink = np.frombuffer(pix.samples, np.uint8).reshape(pix.height, pix.stride)[:, :pix.width] < 128
+    H, W = ink.shape
+    for g in todo:
+        x0, y0, x1, y1 = g["bb"]
+        c0, c1 = int((x0 + 0.3 * (x1 - x0)) * INK_ZOOM), max(int((x1 - 0.3 * (x1 - x0)) * INK_ZOOM), int((x0 + 0.3 * (x1 - x0)) * INK_ZOOM) + 1)
+        if c0 < 0 or c1 > W:
+            continue
+        rows = ink[:, c0:c1].any(1)
+        mid = int((g["y"] - 0.3 * g["sz"]) * INK_ZOOM)
+        if not 0 <= mid < H or not rows[mid]:
+            continue
+        top = bottom = mid
+        while top > 0 and rows[top - 1]:
+            top -= 1
+        while bottom < H - 1 and rows[bottom + 1]:
+            bottom += 1
+        t, b = top / INK_ZOOM, (bottom + 1) / INK_ZOOM
+        if b - t >= (4 / 3) * (y1 - y0):
+            g["bb"] = [x0, r2(t), x1, r2(b)]
+    return glyphs
 
 
 def _math_italic(c):
@@ -499,7 +535,7 @@ def pages(src):
     out = []
     for page in pymupdf.open(pdf_path(src)):
         ext = page.get_drawings(extended=True)            # (read once: the drawings and the pictures' clips)
-        out.append({"w": r2(page.rect.width), "h": r2(page.rect.height), "glyphs": _glyphs(page, named),
+        out.append({"w": r2(page.rect.width), "h": r2(page.rect.height), "glyphs": _inked(page, _glyphs(page, named)),
                     "drawings": drawings(page, ext), "pictures": _pictures(page, ext)})
     out = json.loads(json.dumps(out, ensure_ascii=False))     # (plain lists and dicts throughout, as when read back)
     os.makedirs(folder, exist_ok=True)

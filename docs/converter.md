@@ -270,6 +270,12 @@ modulus's bar (2016 AH scheme Q13's "ln|x + 4|"; MathType draws them), seeding a
   smallest (AH Physics 2026 scheme Q4). An upright rule down between two of its columns, over half its height in all
   (one stroke, or one a row), makes it an augmented matrix, `\left(\begin{array}{ccc|c} … \end{array}\right)`
   (2016 AH scheme Q4's Gaussian elimination; the rule taken with the brackets' construct).
+- **Tall bracket glyphs**: the old AH Mathematics schemes (2007-2012) print a column vector's or a matrix's brackets
+  in RO_MathPhys under the plain bracket's code, its glyph three rows tall in a box one line tall; page extraction
+  measures such a bracket's ink (the page drawn once at 4 px a point, the rows of ink in the middle of its width
+  followed up and down from its middle) and gives it its ink's box where that is a third taller or more. A bracket
+  glyph 1.3 times its size or taller is a tall bracket: it starts a formula, stacks as pieces do (a matrix, `\left(
+  … \right)`) or takes TeX's fixed size alone (old AH 2010 scheme Q14's "AB = (…)(…) = (…)", text before).
 - **MathType's pieces**: a tall integral printed as ⌠ over ⎮ over ⌡ (Symbol F3-F5, Adobe's private-use extension) is
   one construct, read as ∫; prime-only rows (′ ″ ‴ raised 0.15 em) join the row whose glyphs span them ("l′", "t′").
   A numerator's box may reach a font's descent under its bar (old AH Mathematics 2015 Q1's "2/x") where its baseline
@@ -519,7 +525,9 @@ Each stage writes its report per question (`courses/<course>/review/<id>.<stage>
   four courses 0.8 to 0.9 mostly; 199 formulas pass so (N5 5, Higher 26, AH Physics 80, AH Mathematics 88). The look
   sees only the formula's own ink, so a line inside its printed box that no formula takes and that underlines nothing
   fails it too ("a line inside it not read": a bar the reading missed, old AH 2011 scheme Q2's ½ read as a bracket's
-  scripts; an augmented matrix's rule).
+  scripts; an augmented matrix's rule). Maths no formula took has no look at all, so a bracket or bar MathType drew
+  (a shape, a tall bracket's glyph) left in a section's text is reported too ("maths left as text": old AH 2010
+  scheme Q14's column vectors read as text, their brackets a line tall; none now).
 - **Re-setting**: every object keeps its characters; no objects overlap that did not (by their boxes, two texts by
   their words alone, and each text's words against the others' words, slots and the figures' lines); re-broken
   paragraphs and labels set smaller are listed.
