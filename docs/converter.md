@@ -136,6 +136,9 @@ tools/tests/               pytest units and the layout fixtures shared with Node
   3K₂CO₃(aq) → Al₂(CO₃)₃(s)". Words placed apart with no space glyph between them get a space back, after a script too
   (at its base's size: "cm³ of", "1s² 2s² 2p⁶"). In a formula, a sign opening it and set apart from what follows keeps
   that gap (`+\ \tfrac{7}{2}`: MathJax spaces a leading sign by nothing; Higher Chemistry 2016 Q16's "+ ⁷⁄₂O₂").
+  In a paper printed in the house font, MathType's padding beside an inline formula (a word space and 0.08-0.6 em
+  more, or a gap against a stop) is kept as the fixed spaces that fit (`runs.PADDING`: AH Mathematics' "Find dy/dx in
+  terms of t.", 0.24 em before its fraction), so its lines keep their printed width; a re-set paper's are not.
 - **Hidden content**: glyphs the text layer drops (clipped away), drawings their clips hide and white text on white
   paper are not content.
 - **Object**: the format's objects in the piece's frame, each with `from`, its box before re-setting. Coordinates are

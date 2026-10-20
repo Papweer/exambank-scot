@@ -92,7 +92,16 @@ def _space_char(chunk, k, ctx):
     best = min(spaces, key=lambda c: abs(spaces[c] - gap))
     if abs(spaces[best] - gap) <= SPACE_KIND:
         return best
+    if ctx.get("house") and (before.get("maths") or after.get("maths")):   # MathType's padding beside a formula,
+        word = (chunk[k]["bb"][2] - chunk[k]["bb"][0]) / chunk[k]["sz"]   # over the word space (AH Mathematics'
+                                                                           # "Find dy/dx in": 0.24 em; a paper in
+                                                                           # the house font: others are re-set)
+        if PADDING[0] <= gap - word <= PADDING[1]:
+            return " " + (_spaces_for(gap - word, ctx["spaces"]) or "")
     return _sign_spaces(before, after, gap, ctx) or " "
+
+
+PADDING = (0.08, 0.6)    # em past a word space beside a formula: MathType's padding, kept as fixed spaces
 
 
 def _sign(before, after):
@@ -206,13 +215,20 @@ def runs(chunk, ctx):
             spaced = True
             continue
         a = _attrs(g, ctx)
-        if prev is not None and not spaced and g["lv"] == 0 and _apart(chunk, k, ctx):
+        if prev is not None and not spaced and g["lv"] == 0:
             # words placed apart without a space glyph (after a script too: a structure's "CH₂ CH"): by an equation's
             # sign, its en, em or more; clearly narrower than a word space (NARROW), the fixed spaces that fit ("Ni²⁺
-            # (aq)", 0.14 em); after a script, at its base's size
+            # (aq)", 0.14 em); after a script, at its base's size. A formula set against a word or a stop keeps
+            # MathType's padding as the fixed spaces that fit ("⟨t⟩.", 0.05 em)
             gap = (lines.along(g)[0] - lines.along(prev[0])[1]) / g["sz"]
-            narrow = _spaces_for(gap, ctx["spaces"]) if ctx.get("spaces") and gap < NARROW * ctx["space"] else None
-            for c in _sign_spaces(prev[0], g, gap, ctx) or narrow or " ":
+            put = ""
+            if _apart(chunk, k, ctx):
+                narrow = _spaces_for(gap, ctx["spaces"]) if ctx.get("spaces") and gap < NARROW * ctx["space"] else None
+                put = _sign_spaces(prev[0], g, gap, ctx) or narrow or " "
+            elif ctx.get("house") and (prev[1].get("maths") or a.get("maths")) and ctx.get("spaces") \
+                    and gap >= PADDING[0] / 2:
+                put = _spaces_for(gap, ctx["spaces"]) or ""
+            for c in put:
                 _add(out, c, inherit(base if prev[0]["lv"] else None), None)
         if a.get("maths"):
             out.append({"tex": None, "ph": g["maths"], "_g": [g]})

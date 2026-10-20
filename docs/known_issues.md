@@ -107,10 +107,11 @@ Problems found and left for later, so they are not forgotten. Remove an entry wh
 
 ## AH Mathematics (courses/ah-mathematics/, 2026-10-19)
 
-- **MathType's padding before each inline formula is not re-set (139 questions fail the layout check).** MathType
-  leaves about 2 pt before a formula set in a line of text; the layout model sets the formula at its MathJax width,
-  so each such line comes out about 1.9 pt short ("Differentiate ⟨maths⟩." in most questions). It looks as printed;
-  the layout check is no gate for it. A fix: the printed gap before a formula kept in its run (and editable).
+- **Lines a point or two off their printed width (75 questions fail the layout check).** MathType's padding beside an
+  inline formula is kept as fixed spaces since 2026-10-20 (`runs.PADDING`: 224 questions passed, 271 now); what is
+  left is mostly formulas MathJax sets a little wider or narrower than printed ("Find an expression for Sₙ,", 0.8 pt
+  short; three lines ending "⟨maths⟩." 0.5-0.8 pt long, their stop's padding read as two hair spaces). It looks as
+  printed; the layout check is no gate for it.
 - **The 2019 paper's outlined formulas are cut by their parts' regions (2019 P1 Q1, Q3, Q4, Q5: structure).** A
   part starts above its first line's formula only where the formula has words (`common.line_top`); the 2019 paper
   draws some formulas as outlines with no text, so a part's region can cut one that rises above its label. A fix:

@@ -138,6 +138,7 @@ def _line_records(src, page, rect, gs, ds, options=False):
     ctx = {"size": size, "space": tp["space"], "sup": tp["sup"]["size"] or 0.67, "sub": tp["sub"]["size"] or 0.67,
            "rules": hrules, "has_char": layout.has_char, "spaces": {c: m["adv"][c] / m["upem"] for c, nominal in SPECIAL_SPACES.items()
                                        if c in m["adv"] and abs(m["adv"][c] / m["upem"] - nominal) < 0.01},
+           "house": body == family(HOUSE),               # (printed in the house font, not re-set)
            "wide": {c: m["adv"][c] / m["upem"] for c, nominal in WIDE_SPACES.items()
                     if c in m["adv"] and abs(m["adv"][c] / m["upem"] - nominal) < 0.01}}
     recs, lns = [], lines.lines(glyphs)
