@@ -54,8 +54,10 @@ Rules that hold throughout:
 
 - A fix is a general rule about the documents, never a patch for one question; what no rule can do goes by hand
   (`maths_hand.json`, the overrides files) and is listed in `docs/known_issues.md`.
-- Every paid model request goes through the Batch API (`tools/batches.py`), within the budget; a paid run is never
-  repeated: what it got wrong is fixed by hand.
+- The only paid model run is classification (`classify.py`), and each question is classified once: the test run's
+  papers keep their answers, the full run takes the rest, and nothing is ever run again; what a run got wrong is
+  fixed by hand. Every request goes through the Batch API (`tools/batches.py`). No other paid run (the maths
+  fallback included) until the maintainer says so: API credit is kept for classifying every course (2026-10-20).
 - `courses/<course>/review.json` is written by the review page while you work: never stashed, reset or committed by
   you.
 - When another session works in the same folder, commit only your own changes (`git apply --cached` for your hunks
@@ -276,8 +278,8 @@ and the snapshot saved again.
   and tables, "which row" tables, display equations, nuclear notation, labelled figures, photographs, rotated text,
   sub-parts, questions over several pages, the old papers' quirks, the schemes' layouts).
 - Glyphs nothing names fail coverage: name them by outline key in `shared/glyph_names.json` (every course's).
-- Formulas the rules read wrongly: the maths fallback (`convert.py --stage maths-model`, paid: a batch, within the
-  budget) and `maths_hand.json`.
+- Formulas the rules read wrongly: general rules first, then `maths_hand.json`; the maths fallback (`convert.py
+  --stage maths-model`, paid) is not run for now (see the rules above): the formulas it would take stay flagged.
 - Fixes are general rules about the documents (`docs/converter.md`), each in the code with the papers that showed it.
 
 Check: maths and coverage pass on every question; re-setting and structure on all but a handful, each named in
