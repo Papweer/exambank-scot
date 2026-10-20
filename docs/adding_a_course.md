@@ -64,6 +64,13 @@ while the indexes were done (about 25 minutes each). A course of a subject alrea
 glyph names and its report reader. Each full run of all seven courses takes about an hour: batch the rules that touch
 every course (a sliver rule, a spacing rule) into one.
 
+Computing Science's three courses together (2026-10-21, overnight, 32 papers, 500 questions), the first of another
+family: the papers, the indexes (five rules, every other course's indexes unchanged) and the three vocabularies (three
+sub-agents in parallel, then a fourth making them agree) in about two hours; the converter's code rules, tabs and the
+re-set of the Times-coded papers in another two, checked by a sweep and a full run of every course; the site's named
+sections and choice in one; the batches, about 15 minutes each at night. Most of what was new was the subject's: code,
+its fonts, diagrams in boxes, sections chosen between.
+
 Rules that hold throughout:
 
 - A fix is a general rule about the documents, never a patch for one question; what no rule can do goes by hand
@@ -134,6 +141,12 @@ Pitfalls:
   with `questions.py`'s for every paper, and take the missing page from the SQA's own file into the merged one.
 - The SQA's own file can be damaged (the January 2026 Chemistry data booklet: its cover pages and page 4's maths
   font unreadable in MuPDF and Ghostscript): take another edition with the same content (the June 2021 one).
+- The past paper finder's page lists its files in a script (`papersAr`, `misAr`: each file's name, year and kind):
+  read them there (Computing Science 2022-2026's question papers and marking instructions, its "COURSEWORK" and
+  assignment files left out). scotpapers.com's copies for the years before.
+- A paper kept only as its A3 enlargement (scotpapers' AH Computing Science 2018: 841.89 x 1190.55 pt pages, its 11 pt
+  text at 15.6) is scaled back to A4 by `tools/to_a4.py` before anything reads it: every tool's sizes and places are
+  in points tuned on A4.
 
 ## 2. `course.json`
 
@@ -189,6 +202,17 @@ Pitfalls:
   or 1-30, Section B 1-18) is `"parts": 2` as the current papers are, its label naming the section.
 - A sheet sat in editions (Chemistry's data booklet): `"edition"`, and `"older": {"to": year, "note": …}` for the papers
   sat with an earlier one, which Practice's sheets panel then notes beside them (a built paper prints the current one).
+- Sections the candidate chooses between (Computing Science from 2021: Section 1, then EITHER Section 2, Database
+  design and development, OR Section 3, Web design and development), its questions numbered on through them: `"parts":
+  1`, `"mcq": 0`, the series' `"sections": ["core", "database", "web"]` (what each printed "SECTION n" heading is, by
+  its number: `questions.py` records each question's), and `exam` keyed by them, each with its `name` (the heading's),
+  `short` (the filters'), `marks` and `minutes` (a full exam's: Section 1 and one of the two), `or` (the other choice)
+  and `units` (the taxonomy units an older paper's questions take that section by, where they were printed among the
+  rest). The site then names the sections, offers a full exam with either choice, and builds one question and answer
+  booklet with "Attempt EITHER Section 2 OR Section 3" on its cover (the family's profile).
+- A course whose papers set no formulas (Computing Science: text over a rule over text is a UML class's, an entity's
+  or a structure diagram's box): `"formulas": false`. The faces its older papers print code in, where not Courier
+  (Computing Science 2014-2017's Times): `"code_faces"` (`docs/converter.md`, "Code").
 - `reports_by_part` lists only the reports that comment part by part (2019, 2022-2025). The earlier ones' lists read
   wrongly by machine ("A small number of candidates confused …" is not "a few managed"): they are read by hand
   (step 6).
@@ -271,6 +295,15 @@ Pitfalls:
   was sorted after the others, so the review showed (b), (c), (b)(i); the review's crop of the original follows the
   converted pieces, so an order that looks wrong there is an index error, not the paper's. `parts.py` now joins such
   a row to its part's.
+- A numbered list in a question set as the questions are ("1." to "4." in a box: AH Computing Science 2017 Q2(d)'s
+  quicksort) is told from the questions by its face: a question number is set in the paper's first question number's
+  face family (Trebuchet 2010 and Trebuchet MS alike), the list in Times.
+- A scheme's table set further right from a page on (AH Computing Science 2017, 16 pt from page 5): a number under
+  the page's "Question" heading is still the question column's. A one-line row under the table's header (N5 2022 Q1)
+  keeps its region: a header counts as the next question's only below this one's number.
+- A stray mark in a scheme's question column ("`" before Higher Computing Science 2021 Q17's "(c)") is no text before
+  the label; items printed "A" and "B" without brackets (N5 2016 Q19(b)(iii)) are injected, in the paper and in the
+  scheme (`ms_inject`).
 
 ## 4. The classification files' facts
 
@@ -317,6 +350,8 @@ Pitfalls:
   one: `parts.stacked` starts the row at the top label.
 - A sub-item whose own items carry marks ("(I)", "(II)", "(III)" under (B): Higher Chemistry 2022 Q8(d)(i)) is a
   fourth level of parts, `d.i.B.I`.
+- A cover's total counts one of two sections the candidate chooses between ("Total marks — 80", "Attempt EITHER
+  Section 2 OR Section 3", each 25): the questions add up to 105, which `facts.either` reads from the cover.
 
 ## 5. Conversion
 
@@ -476,6 +511,18 @@ Pitfalls:
   test with `classify.py report`'s line against the item statistics, not only the reports.
 - A report from 2026 on is Qualifications Scotland's, with other headings ("How candidates performed", "Preparing
   candidates for…", "did not perform well"): `reports.py` reads both.
+- A family without relationships or skills topics (computing): `classify.py` asks for neither; its kinds file is the
+  family's own (`shared/classification/kinds/computing.md`), its command words `export_site.py`'s and `profiles.js`'s.
+  When three courses of a family are drafted by three writers, one more pass makes their kinds paragraphs and routine
+  principle the same before any run.
+- Check each course's non-routine share on the test against the other courses' (10-14% of written marks): Computing
+  Science's first principle gave N5 0%, and its definitions were calibrated before the full run (the parts the test had
+  labelled set by hand by the new rule, never asked again).
+- `classify.py challenging` lists what the reader got wrong as well as what the run did: Computing Science's reports
+  lower a first sentence's band in the next one ("Most accessed some marks. Only some accessed the maximum"), say "Few
+  candidates were able …" or describe a common error ("Many described the code to change instead of …"). Read each
+  listed comment and decide it with `--set` and `--keep` rather than `--apply` all.
+- Cost so far besides: Computing Science (N5, Higher, AH together) $7.6.
 
 ## 7. Review, export and the site
 

@@ -196,3 +196,26 @@ Checks (full run): layout 823/877, maths 843/877, coverage 877/877, re-setting 8
 - **Overlaps after re-setting (11 questions)**: a figure's line or a formula a re-set text runs into.
 - **Reports before 2022 are not in the bank**; the item statistics cover the multiple choice of 2016-2019 and everything
   of 2022-2026: 2020's papers and the old and Revised AH (2007-2015) keep the model's challenging labels.
+
+## Computing Science (courses/{n5,higher,ah}-computing-science/, 2026-10-21)
+
+Checks (full run): National 5 layout 209/247, maths 247/247, coverage 247/247, re-setting 247/247, structure 240/247;
+Higher 168/187, 187/187, 187/187, 187/187, 184/187; Advanced Higher 50/65, 65/65, 65/65, 63/65, 63/65. No formulas
+are read (course.json `"formulas": false`).
+
+- **Text a picture prints in its own face, drawn in sqa-font** (mock web pages, apps, forms and flowcharts in Comic Sans,
+  Segoe UI, Calibri, Myriad, Times, Arial; AH's linked lists and UML classes in Trebuchet MS): at its printed place, a
+  few points wider or narrower than printed (most of the layout check's failures: N5 about 50 lines, Higher 30, AH
+  40). Re-setting those documents would fit them, but lose their comparison with the originals.
+- **Small text in a picture read with a gap** ("d ays": Higher 2022 Q13's 6 pt delivery notes) and **rotated text's
+  spacing** ("16th  October": N5 2024 Q20).
+- **Tables whose text leaves its cells** (N5 2014 Q11, 2019 Q5, 2023 Q14; Higher 2022 Q12; AH 2022 Q8, 2026 Q4), and
+  **crops cutting an object** (N5 2015 Q18 and Q20, 2017 Q1's scheme, 2018 Q20; Higher 2017 Q12, 2025 Q11's scheme): a
+  mock web page or a table printed wider than its part's region.
+- **Overlaps after re-setting** (AH 2: a table and a figure's line a re-set text runs into, in the 2016-2017 papers whose
+  code was printed in Times).
+- **The 2014-2017 schemes' code** (Word, in Trebuchet MS like their text) is not told from their text: shown in
+  sqa-font, not sqa-code.
+- **Reports**: N5's 2016-2019 (prose: not read by hand into `reports/prose.json`) and 2022-2025, Higher's and AH's
+  2022-2025 only (2015-2021 not found: the Wayback Machine was offline); none yet for 2026; the schemes print no item
+  statistics. Papers without a part-by-part report keep the model's challenging labels.

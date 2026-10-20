@@ -147,9 +147,14 @@ subject" name the needs by their words in italics.
     Technology, AH Design and Manufacture, Art and Design's "either section").
   - Answers about the candidate's own choices, with no question to choose: Media's studied content, Dance's styles and
     works, PE's development plan, Philosophy's "other" moral theory.
-- **Now**: none. Every question is to be attempted (the booklets print "Attempt ALL questions"), a question's parts'
-  marks must add up to its own (`tools/check.py`), and choice instructions are dropped as page furniture
-  (`tools/converter/furniture.py`).
+- **Now**: a choice of whole sections (Computing Science, 2026-10-21): course.json's `exam` names each section, and
+  two that a candidate chooses between name each other (`or`); questions take their section from the "SECTION n"
+  heading they are printed under (`questions.py`; an older paper's, from their unit). The site names the sections in
+  Browse's filters and a question's details, Practice offers a full exam with either choice, the builder makes one
+  question and answer booklet whose cover says "Attempt EITHER Section 2 OR Section 3" and counts one of them in its
+  total and its time, and the facts count both in the paper's questions (`facts.either`). Otherwise every question is
+  to be attempted (the booklets print "Attempt ALL questions"), a question's parts' marks must add up to its own
+  (`tools/check.py`), and choice instructions are dropped as page furniture (`tools/converter/furniture.py`).
 - **To build**:
   - Choice rules in the papers' data: one of a group, either/or parts (a part with alternatives), any n of m.
   - A question's option (topic option, part, section) as a label.
@@ -242,10 +247,11 @@ subject" name the needs by their words in italics.
   sent to the model; not piles of working inside one bracket (by hand); the MathJax tuning was fitted on Higher
   Physics' MathType (`tools/fit_mathjax.py`).
 - **Computing Science**: code in Courier New with "Line n" labels and tab indents; SQL, HTML, CSS, JavaScript, PHP
-  (AH); SQA's reference language. Its face is ready: `sqa-code` (Liberation Mono, cut and renamed by
-  `tools/sqa_font.py`: Courier New's widths, sqa-font's baselines), in which a run `{"font": "code"}` is drawn,
-  measured and edited. Left for the first papers: the converter reading a run printed in a monospace face as code
-  (its tab indents and "Line n" labels), and the editor's button setting a run as code.
+  (AH); SQA's reference language. Done (2026-10-21): text printed in Courier New or Consolas is code, a run `{"font":
+  "code"}` drawn, measured and edited in `sqa-code` (Liberation Mono, cut and renamed by `tools/sqa_font.py`: Courier
+  New's widths, sqa-font's baselines); a listing's tab after "Line n" cuts its line, its indents kept by place; the
+  2014-2017 papers' code, set in Times, is code on the lines that read as code (`docs/converter.md`, "Code"); the
+  editor's Code button sets a selection as code. No formulas are read in the course (its stacked boxes are diagrams').
 - **Accounting**: multi-column £ statements with staggered subtotals and double rules. Tables have no cell alignment,
   shading or double rules (`tools/converter/tables.py`, `site/js/core/piece.js`).
 - **Technical drawings and diagrams**: Graphic Communication's orthographic, sectional and exploded views with British
@@ -449,7 +455,7 @@ either.
 | Accounting | N5: 130 marks, 2 h. Higher: 120, 2 h 30. AH: 140, 2 h 30 | *notation*, *answers*, *criteria* | Whole statements as answers, on templates (N5: a separate workbook); a tick a line, layout marks, follow-through. May be sat on a spreadsheet. Older papers use pre-2014 terms |
 | Administration and IT | Higher only: 50 marks, 1 h 30, on paper (N5 left out) | *material* | Higher's Section 1 on messages and forms, then short prose questions |
 | Economics | N5: 70 marks, 1 h 30. Higher: 70, 2 h (both 90 until 2026). AH: 80, 2 h 30. Left out: AH's Section 1 (a line-numbered passage) | *material*, *answers*, *choice* | Diagrams drawn (supply and demand, costs, circular flow). N5 and Higher sources (charts, tables, short articles) with their questions. AH Section 3 one of four; topics published each October |
-| Computing Science | N5: 80 marks, 1 h 30. Higher: 80, 2 h. AH: 55, 2 h. Section 1, then Database or Web | *choice*, *notation*, *answers* | Code in Courier with "Line n" labels; trace tables, SQL, wireframes, UML to complete. Numbering runs through both choices |
+| Computing Science | N5: 80 marks, 1 h 30. Higher: 80, 2 h. AH: 55, 2 h. Section 1, then Database or Web | *choice*, *notation*, *answers* | Code in Courier with "Line n" labels; trace tables, SQL, wireframes, UML to complete. Numbering runs through both choices. On the site (2026-10-21): N5 2014-2026, Higher 2015-2026, AH 2016-2026 |
 
 ### Technologies
 
