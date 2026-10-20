@@ -340,11 +340,15 @@ def _chunk(args):
         raise QuestionTimeout(f"{qid} took over {limit} s (the run stops: find what is slow)")
     signal.signal(signal.SIGALRM, late)
     out = []
-    for qid in qids:
-        signal.alarm(limit)
-        reps, peak = _one(stages, qid)
-        signal.alarm(0)
-        out.append((qid, reps, peak))
+    try:
+        for qid in qids:
+            signal.alarm(limit)
+            reps, peak = _one(stages, qid)
+            signal.alarm(0)
+            out.append((qid, reps, peak))
+    except QuestionTimeout as ex:                         # (passed on as an Exception: a pool reports only those; a
+        raise RuntimeError(str(ex)) from None             # BaseException ends its worker unreported, the run waiting
+                                                          # for it for ever, 2026-10-20)
     for st in stages:
         if hasattr(st, "flush"):
             st.flush()                                    # (no question's: the export's MathJax batch)
@@ -377,6 +381,10 @@ def run(names, ids):
             tick(qid)
             if pool is not None:
                 tick.hold()
+    except BaseException:
+        if pool is not None:                              # (the other workers stopped, not waited for)
+            pool.terminate()
+        raise
     finally:
         if pool is not None:
             pool.close()
