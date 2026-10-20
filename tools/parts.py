@@ -116,10 +116,12 @@ def labels_in(pg, rect, in_ms=False):
                                                        # 2011's "b ii A", its "i" by a garbled glyph)
         cy = (w[1] + w[3]) / 2
         line = [v for v in words if v[1] - 2 < cy < v[3] + 2]
-        if any(v[2] <= w[0] + 1 and classify_label(v[4], v[0], W, in_ms, column) is None and not re.match(r"^\d{1,2}\.?$", v[4].strip())
+        if any(v[2] <= w[0] + 1 and v[4].strip() and classify_label(v[4], v[0], W, in_ms, column) is None
+               and not re.match(r"^\d{1,2}\.?$", v[4].strip())
                and not (in_ms and TOTALS.match(v[4].strip())) for v in line):
             continue                                   # something other than labels sits to its left (but for an old
-                                                       # scheme's marks by part, "1. (3,4) (a)": old AH Maths 2012)
+                                                       # scheme's marks by part, "1. (3,4) (a)": old AH Maths 2012; a
+                                                       # word of a space alone, U+2003: AH Chemistry 2019 Q9(b)(ii))
         if any("continued" in v[4] for v in line):
             continue
         out.append((w[1], w[0], lab[0], lab[1], [w[0], w[1], w[2], w[3], re.sub(r"\s+", "", w[4])]))
@@ -143,12 +145,13 @@ def reprinted(found):
 
 def stacked(found):
     """a scheme's sub-item label set on the line under its part's label, in the same cell ("(ii)" over "(A)": AH
-    2024's scheme): its row starts where that label's does"""
+    2024's scheme; and "(I)" under that "(A)": AH Chemistry 2019-2026): its row starts where that label's does"""
     out = list(found)
     for k in range(1, len(out)):
         si, y, x, letter, roman, box = out[k]
         psi, py, px, pletter, proman, pbox = out[k - 1]
-        if roman and roman.isupper() and not letter and psi == si and proman and proman.islower() and box and pbox \
+        under = proman and (proman.islower() or CAP.match(f"({proman})") and SUBCAP.match(f"({roman})"))
+        if roman and roman.isupper() and not letter and psi == si and under and box and pbox \
                 and abs(box[0] - pbox[0]) < 12 and -2 < box[1] - pbox[3] < 4:
             out[k] = (si, py, x, letter, roman, box)
     return out
@@ -298,6 +301,24 @@ def sub_row_cuts(regions, pages, letters, src):
     return out
 
 
+def injected(labs, pages, page, inject):
+    """a region's labels with those parts_overrides.json injects on its page, each in place of a label read where it
+    stands (a garbled one that still reads as a label: AH Chemistry 2020 Q4's "(E)" for "(b)")"""
+    add = [(y, x, letter, roman, label_box_near(pages[p], y, x, letter, roman)) for p, y, x, letter, roman in inject if p == page]
+    return [l for l in labs if not any(abs(l[0] - a[0]) < 4 and abs(l[1] - a[1]) < 8 for a in add)] + add
+
+
+def figure_letters_dropped(found, segs):
+    """a question's letter labels without the figure's: a letter more than 12 pt right of the question's leftmost letter
+    on its page labels a diagram's atom or point (old AH Chemistry 2010 Q5's "(c)"); a page's labels line up within 6
+    pt, while the next page's may stand 22 pt further right (Revised AH Physics 2015 Q12)"""
+    left = {}
+    for si, _, x, letter, roman, _ in found:
+        if letter and not roman:
+            left[segs[si]["page"]] = min(left.get(segs[si]["page"], x), x)
+    return [f for f in found if not (f[3] and not f[4] and f[2] - left[segs[f[0]]["page"]] > 12)]
+
+
 def detect(paper):
     pages, ms_pages = load_words(paper), load_words(ms_of(paper))
     ms_index = load_ms_index(paper)
@@ -310,14 +331,12 @@ def detect(paper):
         segs = e["segments"]
         found = []
         for si, s in enumerate(segs):                  # (in reading order: AH revised 2014 sets an "(i)" 1 pt above
-            labs = labels_in(pages[s["page"]], s["rect"])   # the "(a)" it follows on the line)
-            labs += [(y, x, letter, roman, label_box_near(pages[page_no], y, x, letter, roman))
-                     for page_no, y, x, letter, roman in OVERRIDES.get(key, {}).get(qkey, {}).get("inject", [])
-                     if page_no == s["page"]]
+            labs = injected(labels_in(pages[s["page"]], s["rect"]), pages, s["page"],   # the "(a)" it follows on the
+                            OVERRIDES.get(key, {}).get(qkey, {}).get("inject", []))       # line)
             for y, x, letter, roman, box in reading_order(labs):    # (above its line's formula where that rises
                 top = line_top(pages[s["page"]]["words"], s["rect"][0], s["rect"][2], y) - 2    # higher: AH
                 found.append((si, min(y - 3, top), x, letter, roman, box))   # Mathematics 2019 Q16(a)'s ∫ limit)
-        result = split(segs, pages, found)
+        result = split(segs, pages, figure_letters_dropped(found, segs))
         if result is None:
             out[qkey] = {"stem": segs, "parts": [], "ms": {}}
             continue
@@ -328,10 +347,8 @@ def detect(paper):
         ms_found = []
         msrc = ms_of(paper)
         for si, s in enumerate(ms_segs):
-            labs = labels_in(ms_pages[s["page"]], s["rect"], in_ms=True)
-            labs += [(y, x, letter, roman, label_box_near(ms_pages[page_no], y, x, letter, roman))
-                     for page_no, y, x, letter, roman in OVERRIDES.get(key, {}).get(qkey, {}).get("ms_inject", [])
-                     if page_no == s["page"]]
+            labs = injected(labels_in(ms_pages[s["page"]], s["rect"], in_ms=True), ms_pages, s["page"],
+                            OVERRIDES.get(key, {}).get(qkey, {}).get("ms_inject", []))
             for y, x, letter, roman, box in reading_order(labs):
                 ms_found.append((si, snap_to_rule(msrc, s["page"], y - 3), x, letter, roman, box))
         ms_found = reprinted(ms_found)

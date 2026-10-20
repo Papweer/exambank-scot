@@ -70,7 +70,8 @@ def bold(name, page, box):
 def written_rows(pages, first_q, last_q, start_page, part, name):
     """[{part, q, segments}] for Q first_q..last_q: each runs from its number to the next question's number. Every
     question number of a scheme is set alike, bold or not, as its first is: a number set otherwise is a note's
-    (Mathematics numbers the notes under a row "1.", "2." in the question column, on through the question)"""
+    (Mathematics numbers the notes under a row "1.", "2." in the question column, on through the question), unless
+    it is the next question's and a part "(a)" follows it on its line (AH Chemistry 2016's Q9, set regular)"""
     wide = lambda pg: max(pages[0]["w"], pg["w"])          # (a page wider than the cover: old Higher Chemistry's
     anchors, expected, column, weight = [], first_q, None, None          # landscape tables)
     for pi in range(start_page, len(pages)):
@@ -82,14 +83,15 @@ def written_rows(pages, first_q, last_q, start_page, part, name):
                 continue
             if any(same_line(v, w) and v[2] <= w[0] for v in pg["words"] if v is not w):
                 continue
-            found.append((w[1], int(m.group(1)), w[0], w[:4]))
-        for y, n, x, box in sorted(found):
+            parted = any(same_line(v, w) and 0 <= v[0] - w[2] < 30 and v[4].startswith("(a)") for v in pg["words"])
+            found.append((w[1], int(m.group(1)), w[0], w[:4], parted))
+        for y, n, x, box, parted in sorted(found):
             if column is not None and x - column > 15:          # (never right of the first one's column: a formula's
                 continue                                        # "9·63 × 10⁶" in old AH 2008's answers; Revised AH
                                                                 # 2013's last pages set it further left)
             if expected <= n <= min(expected + 2, last_q):
                 b = bold(name, pi, box)
-                if weight is not None and b is not None and b != weight:
+                if weight is not None and b is not None and b != weight and not (parted and n == expected):
                     continue
                 anchors.append({"q": n, "page": pi, "y": y})
                 expected, column = n + 1, x if column is None else column

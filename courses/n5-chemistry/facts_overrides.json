@@ -1,0 +1,6 @@
+{
+ "_about": "Marks the schemes do not give in their Max mark column, from the question paper: 2016 Q10(c)(ii)'s 1 printed at the row's right edge, 2017 Q13(b)(i)'s and 2023 Q1(c)'s cells empty.",
+ "modern_2016_paper": {"2_10": {"c.ii": 1}},
+ "modern_2017_paper": {"2_13": {"b.i": 1}},
+ "modern_2023_paper": {"2_1": {"c": 1}}
+}

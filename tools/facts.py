@@ -28,11 +28,18 @@ from common import (CLASSIFICATION_DIR, COURSE_DIR, is_mcq, is_modern, list_pape
 DIGITS = re.compile(r"^\d{1,2}$")
 MARKS = re.compile(r"^\d{1,2}(?:,\d{1,2})*$")       # a part's marks, or its steps' ("2,2": old AH Mathematics 2008)
 TOTAL = re.compile(r"^\((\d{1,2})\)$")
+SPACES = "\u00a0\u2000\u2001\u2002\u2003\u2004\u2005\u2006\u2007\u2008\u2009\u200a\u200b\u202f\u205f\u3000"
 OVERRIDES = os.path.join(COURSE_DIR, "facts_overrides.json")
 
 
 def _mid(w):
     return (w[1] + w[3]) / 2
+
+
+def _text(w):
+    """a word's text without the Unicode spaces a PDF can set at its ends (N5 Chemistry 2024's scheme: "1" and a
+    narrow no-break space, U+202F, one word to MuPDF)"""
+    return w[4].strip(SPACES)
 
 
 def _alone(w, words):
@@ -47,7 +54,7 @@ def marks_edges(paper):
     ends = defaultdict(list)
     for pno, pg in enumerate(load_words(paper)):
         for w in pg["words"]:
-            if DIGITS.match(w[4]) and w[0] > pg["w"] * 0.75 and _alone(w, pg["words"]):
+            if DIGITS.match(_text(w)) and w[0] > pg["w"] * 0.75 and _alone(w, pg["words"]):
                 ends[pno % 2].append(round(w[2]))
     return {p: Counter(e for x in xs for e in (x - 1, x, x + 1)).most_common(1)[0][0] for p, xs in ends.items() if xs}
 
@@ -58,7 +65,7 @@ def marks_centres(paper):
     out = {}
     for pno, pg in enumerate(load_words(paper)):
         xs = [round((w[0] + w[2]) / 2) for w in pg["words"]
-              if DIGITS.match(w[4]) and w[0] > pg["w"] * 0.85 and _alone(w, pg["words"])]
+              if DIGITS.match(_text(w)) and w[0] > pg["w"] * 0.85 and _alone(w, pg["words"])]
         head = [w for w in pg["words"] if w[4] == "Marks" and w[0] > pg["w"] * 0.75 and w[1] < pg["h"] * 0.15]
         if xs:
             out[pno] = Counter(c for x in xs for c in (x - 1, x, x + 1)).most_common(1)[0][0]
@@ -91,8 +98,8 @@ def paper_numbers(paper, regions, column, total=False):
             centre = centres.get(r["page"])                # (old AH 2013 sets one question's 4 pt from another's)
             in_column = lambda w: centre is not None and abs((w[0] + w[2]) / 2 - centre) <= 4.5
         pattern = TOTAL if total else MARKS
-        out += [int(pattern.match(w[4]).group(1)) if total else sum(int(n) for n in w[4].split(","))
-                for w in ws if pattern.match(w[4]) and in_column(w)
+        out += [int(pattern.match(_text(w)).group(1)) if total else sum(int(n) for n in _text(w).split(","))
+                for w in ws if pattern.match(_text(w)) and in_column(w)
                 and not any(o[4] == "Total" and abs(_mid(o) - _mid(w)) < 4 for o in ws)]   # (not "Total marks 7")
     return out
 
@@ -117,8 +124,8 @@ def scheme_numbers(ms, regions, cols):
     pages, out = load_words(ms), []
     for r in regions:
         col, (_, y0, _, y1) = cols[r["page"]], r["rect"]
-        out += [int(w[4]) for w in pages[r["page"]]["words"]
-                if col and DIGITS.match(w[4]) and col[0] <= (w[0] + w[2]) / 2 <= col[1] and y0 <= _mid(w) <= y1]
+        out += [int(_text(w)) for w in pages[r["page"]]["words"]
+                if col and DIGITS.match(_text(w)) and col[0] <= (w[0] + w[2]) / 2 <= col[1] and y0 <= _mid(w) <= y1]
     return out
 
 

@@ -1,0 +1,30 @@
+{
+ "id": "ah-chemistry",
+ "name": "Advanced Higher Chemistry",
+ "level": "Advanced Higher",
+ "subject": "Chemistry",
+ "family": "sciences",
+ "series": [
+  {"id": "current", "folder": "modern", "from": 2020, "layout": "current", "parts": 2, "mcq": 25, "label": "AH {year} Section {part} Q{q}",
+   "name": "AH (2020 on)", "short": "AH 2020–", "part_name": "Section"},
+  {"id": "cfe", "folder": "modern", "to": 2019, "layout": "current", "parts": 2, "mcq": 30, "label": "AH (CfE) {year} Section {part} Q{q}",
+   "name": "AH CfE (2016–19)", "short": "CfE AH 2016–19", "tag": "CfE", "part_name": "Section"},
+  {"id": "revised", "folder": "revised_ah", "layout": "old", "parts": 2, "mcq": 30, "label": "Revised AH {year} Section {part} Q{q}",
+   "name": "Revised AH (2013–15)", "short": "Revised AH", "tag": "Revised", "long": "Revised AH", "part_name": "Section"},
+  {"id": "old", "folder": "old_ah", "layout": "old", "parts": 2, "mcq": 40, "label": "AH (old) {year} Section {part} Q{q}",
+   "name": "Old AH (2007–15)", "short": "Old AH", "tag": "Old", "long": "Old AH", "part_name": "Section"}
+ ],
+ "share_codes": ["modern", "old_ah", "revised_ah"],
+ "options": "ABCD",
+ "units_short": {"INORG": "Inorganic", "PHYS": "Physical", "ORG": "Organic & instrumental", "SKILLS": "Researching chemistry",
+                 "OFF": "Off-spec"},
+ "sheets": [
+  {"id": "databooklet", "title": "Data booklet", "file": "data_booklet.pdf", "edition": "June 2021",
+   "older": {"to": 2020, "note": "Papers up to 2020 were sat with an earlier edition of the data booklet. Some of its values have changed since."}}
+ ],
+ "exam": {"mcq": {"marks": 25, "minutes": 38}, "written": {"marks": 75, "minutes": 112}},
+ "sample": {"q": "To show that the ink in a ball-pen consists of a mixture of dyes, the method of separation would be",
+            "options": ["fractional distillation", "chromatography", "fractional crystallisation", "filtration."],
+            "answer": "B", "changed": "D"},
+ "reports_by_part": ["modern_2022", "modern_2023", "modern_2024", "modern_2025", "modern_2026"]
+}

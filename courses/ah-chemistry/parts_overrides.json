@@ -1,0 +1,16 @@
+{
+ "modern_2016": {
+  "2_4": {"inject": [[17, 206.4, 87.9, "a", null]], "note": "the paper's shifted font: '(a)' reads as '(D)'"}
+ },
+ "modern_2018": {
+  "2_6": {"inject": [[29, 480.0, 116.7, null, "ii"]], "note": "the paper's shifted font: '(ii)' reads as '(LL)'"}
+ },
+ "modern_2020": {
+  "2_4": {"inject": [[18, 215.2, 87.9, "b", null]], "note": "the paper's shifted font: '(b)' reads as '(E)'"},
+  "2_12": {"inject": [[37, 470.0, 87.9, "i", null]], "ms_inject": [[21, 227.6, 75.4, "i", null]],
+           "note": "a ninth part, letter (i) after (h), at the letters' x (the labels' vocabulary stops at (h))"}
+ },
+ "old_ah_2015": {
+  "2_1": {"ms_inject": [[6, 593.8, 79.8, null, "ii"]], "note": "the scheme misprints (b)(ii) as a second 'b i'"}
+ }
+}

@@ -13,6 +13,7 @@ from common import (INDEX_DIR, COURSE_DIR, list_papers, load_pdf, load_words, is
                     page_text, words_in, reading_order, load_json, save_json)
 
 NUM = re.compile(r"^(\d{1,2})[.,]$")
+JOINED = re.compile(r"^(\d{1,2})\.(?=[A-Z][a-z])")   # a number set against its first word ("31.The": old AH Chemistry 2011)
 OVERRIDES = load_json(os.path.join(COURSE_DIR, "question_overrides.json"), {})
 
 
@@ -60,13 +61,15 @@ def candidates(pg, bold=()):
         if stop:                                           # its stop set apart ("17 .": revised Higher Chemistry 2012)
             same_line.remove(stop)
             w = [w[0], min(w[1], stop[1]), stop[2], max(w[3], stop[3]), w[4] + "."]
-        m = NUM.match(w[4].strip())
+        m, joined = NUM.match(w[4].strip()), False
+        if not m and JOINED.match(w[4]):
+            m, joined = JOINED.match(w[4]), True
         if not m or not (w[0] < W * 0.16 or W * 0.45 < w[0] < W * 0.58):
             continue
         right_col = w[0] > W * 0.45
-        strong = any(b[0] - 3 < w[0] and w[2] < b[2] + 3 and b[1] < cy < b[3] for b in bold)
+        strong = any(b[0] - 3 < w[0] and (joined or w[2] < b[2] + 3) and b[1] < cy < b[3] for b in bold)
         lefts = [v for v in same_line if v[2] <= w[0] + 1 and (not right_col or w[0] - v[2] < (5 if strong else 20))]
-        rights = [v for v in same_line if 0 <= v[0] - w[2] < 45]
+        rights = [w] if joined else [v for v in same_line if 0 <= v[0] - w[2] < 45]
         alone = all(v[0] - w[2] > 100 for v in same_line)   # (alone on its line but for a figure's labels: a
         if not lefts and (rights or alone and not right_col or strong):  # photograph or a graph follows, old AH Maths 2007 Q16)
             out.append({"q": int(m.group(1)), "x": w[0], "y": w[1], "box": w[:4]})
@@ -139,7 +142,11 @@ def divider(paper, page_no, pg):
 
     best = next(((x, rs) for x in sorted(range(w), key=lambda x: -ink[x]) if ink[x] > h * 0.1 for rs in [rule(x)] if rs),
                 None)
-    if best is not None:
+    vector = _vector_rule(page, pg, clip)                 # (a rule the pixels miss: 0.5 pt between two pixel columns,
+    if vector and (best is None or abs(vector[0] - (clip.x0 + (best[0] + 0.5) * sx)) > 2   # where a table's border
+                   and vector[2] > sum(b - t for t, b in best[1]) * sy):                    # on one was taken)
+        d, _spans[key] = vector[0], vector[1]
+    elif best is not None:
         d = clip.x0 + (best[0] + 0.5) * sx
         _spans[key] = [(0 if t == 0 else clip.y0 + t * sy, H if b >= h else clip.y0 + b * sy) for t, b in best[1]]
     else:
@@ -152,6 +159,36 @@ def divider(paper, page_no, pg):
             d = clip.x0 + ((min(free, key=lambda x: abs(x - mid)) if free else mid) + 0.5) * sx
     _dividers[key] = d
     return d
+
+
+def _vector_rule(page, pg, clip):
+    """the rule between the columns as the page draws it: the vertical lines inside the clip at one x, joined where
+    under 6 pt apart, a sixth of the page long in all and crossed by no word -> (x, [(top, bottom)], length) or None
+    (old AH Chemistry 2013, Revised AH 2014: a 0.5 pt rule the 72 dpi pixels lose)"""
+    lines = []
+    for dr in page.get_drawings():
+        for it in dr["items"]:
+            if it[0] == "l" and abs(it[1].x - it[2].x) < 0.6 and abs(it[1].y - it[2].y) > 20:
+                x, y0, y1 = (it[1].x + it[2].x) / 2, min(it[1].y, it[2].y), max(it[1].y, it[2].y)
+            elif it[0] == "re" and it[1].width < 1.5 and it[1].height > 20:
+                x, y0, y1 = (it[1].x0 + it[1].x1) / 2, it[1].y0, it[1].y1
+            else:
+                continue
+            if clip.x0 < x < clip.x1:
+                lines.append((x, y0, y1))
+    found = None
+    for x in sorted({round(l[0]) for l in lines}):
+        spans = []
+        for _, y0, y1 in sorted((l for l in lines if abs(l[0] - x) <= 1), key=lambda l: l[1]):
+            if spans and y0 - spans[-1][1] < 6:
+                spans[-1] = (spans[-1][0], max(spans[-1][1], y1))
+            else:
+                spans.append((y0, y1))
+        length = sum(b - t for t, b in spans)
+        crossed = any(v[0] < x - 1 and v[2] > x + 1 and t < v[1] < b for v in pg["words"] for t, b in spans)
+        if length >= page.rect.height / 6 and not crossed and (found is None or length > found[2]):
+            found = (x, spans, length)
+    return found
 
 
 def bands(paper, page_no, pg):
@@ -235,6 +272,10 @@ def find_anchors(paper, pages):
         for c in sorted(cands, key=lambda c: (c["zone"], c["col"], c["y"])):
             if restarts and c["q"] == 1 and expected > restart_after and part == 1 and anchors and pi > anchors[-1]["page"]:
                 part, expected = 2, 1          # Paper 2 restarts the numbering
+            last = anchors[-1] if anchors else None
+            if last and last["part"] == part and not (c["col"] or c["two"] or last["col"] or last["two"]) \
+                    and c["x"] - last["x"] > 12:   # (a numbered step inside a question, indented: old AH Chemistry
+                continue                           # 2011 Q5's procedure, "6. Stopper the flask"; numbers drift 7 pt)
             if expected <= c["q"] <= expected + 3:
                 anchors.append(dict(c, page=pi, part=part))
                 expected = c["q"] + 1
@@ -289,6 +330,52 @@ def segments_for(paper, pages, a, nxt, default_top):
     return segs
 
 
+def preambles(pages):
+    """the lines that set up several questions ("Questions 24 and 25 refer to the equation shown.", "Questions 3 to 5
+    relate to …": Chemistry's multiple choice) -> [(page, x, y, [question numbers])]"""
+    out = []
+    for pi, pg in enumerate(pages):
+        ws = reading_order(pg["words"])
+        for k, w in enumerate(ws):
+            if w[4] != "Questions":
+                continue
+            nums, rng, j = [], False, k + 1
+            while j < len(ws) and abs(ws[j][1] - w[1]) < 3 and re.fullmatch(r"and|to|,|\d{1,2},?", ws[j][4]):
+                t = ws[j][4].rstrip(",")
+                if t == "to":
+                    rng = True
+                elif t.isdigit():
+                    nums += list(range(nums[-1] + 1, int(t) + 1)) if rng and nums else [int(t)]
+                    rng = False
+                j += 1
+            if len(nums) > 1 and j < len(ws) and ws[j][4] in ("refer", "relate"):
+                out.append((pi, w[0], w[1], nums))
+    return out
+
+
+def shared(out, pages, part_of):
+    """each preamble given to the questions it sets up: the first's region starts at it (the question before ends
+    above it), and each of the others has it, down to the first's number, as its first region"""
+    for pi, x, y, nums in preambles(pages):
+        qs = {q["q"]: q for q in out if q["part"] == part_of(pi, y) and q["q"] in nums}
+        first = qs.get(nums[0])
+        if not first or first["segments"][0]["page"] != pi or first["segments"][0]["rect"][1] < y:
+            continue
+        x0, top, x1, _ = first["segments"][0]["rect"]
+        if not x0 - 2 <= x <= x1:
+            continue
+        for q in out:                                    # (the question before: it ends above the preamble)
+            q["segments"] = [dict(s, rect=[s["rect"][0], s["rect"][1], s["rect"][2], y - 4])
+                             if s["page"] == pi and s["rect"][0] - 2 <= x <= s["rect"][2] and s["rect"][1] < y < s["rect"][3]
+                             else s for s in q["segments"]]
+            q["segments"] = [s for s in q["segments"] if s["rect"][3] - s["rect"][1] > 6]
+        block = {"page": pi, "rect": [x0, y - 4, x1, top]}
+        first["segments"][0]["rect"][1] = y - 4
+        for n in nums[1:]:
+            if n in qs:
+                qs[n]["segments"] = [dict(block, rect=list(block["rect"]))] + qs[n]["segments"]
+
+
 def build(paper):
     pages = load_words(paper)
     default_top = marks_header_top(pages) if is_modern(paper) else None
@@ -297,8 +384,14 @@ def build(paper):
     for i, a in enumerate(anchors):
         nxt = anchors[i + 1] if i + 1 < len(anchors) else None
         segs = segments_for(paper, pages, a, nxt, default_top)
-        text = " | ".join(" ".join(w[4] for w in reading_order(words_in(pages[s["page"]]["words"], s["rect"]))) for s in segs)
-        out.append({"part": a["part"], "q": a["q"], "page": a["page"], "box": a["box"], "segments": segs, "text": text})
+        out.append({"part": a["part"], "q": a["q"], "page": a["page"], "box": a["box"], "segments": segs})
+    def part_of(pi, y):                                  # (the part a place on the paper is in: its next question's)
+        later = [a for a in anchors if (a["page"], a["y"]) >= (pi, y)]
+        return later[0]["part"] if later else anchors[-1]["part"]
+    shared(out, pages, part_of)
+    for q in out:
+        q["text"] = " | ".join(" ".join(w[4] for w in reading_order(words_in(pages[s["page"]]["words"], s["rect"])))
+                               for s in q["segments"])
     return out
 
 
