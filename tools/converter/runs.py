@@ -86,14 +86,16 @@ def _space_char(chunk, k, ctx):
     if before is None or after is None or chunk[k - 1]["c"].isspace() or chunk[k + 1]["c"].isspace():
         return " "
     gap = (lines.along(after)[0] - lines.along(before)[1]) / chunk[k]["sz"]
-    spaces = {**ctx["spaces"], **(ctx.get("wide", {}) if before["c"] in WIDE_AFTER and before["lv"] == 0 else {})}
+    sign = before["c"] in WIDE_AFTER and before["lv"] == 0 or after["c"] in WIDE_AFTER and after["lv"] == 0
+    spaces = {**ctx["spaces"], **(ctx.get("wide", {}) if sign else {})}
     best = min(spaces, key=lambda c: abs(spaces[c] - gap))
     return best if abs(spaces[best] - gap) <= SPACE_KIND else " "
 
 
 WIDE_AFTER = "→⇌+"     # an equation's arrow or plus on the line (never a raised charge's): InDesign's en or em
-                       # space after it (Higher Chemistry's "2AlCl₃(aq) + 3K₂CO₃(aq) → Al₂(CO₃)₃(s)"), never a
-                       # justified line's stretched word space
+                       # space after it (Higher Chemistry's "2AlCl₃(aq) + 3K₂CO₃(aq) → Al₂(CO₃)₃(s)") or before it
+                       # (N5 Chemistry's "Al³⁺ + 3e⁻ → Al", an em on each side of every sign), never a justified
+                       # line's stretched word space
 
 
 def underlines(r, glyphs):

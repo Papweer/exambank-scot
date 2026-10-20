@@ -27,7 +27,9 @@ SYMBOL_TEX = {"×": r"\times", "→": r"\rightarrow", "←": r"\leftarrow", "≈
               "_": r"\_", "~": r"\sim", "∼": r"\sim", "√": r"\surd", "∆": r"\Delta", "Δ": r"\Delta", "ℏ": r"\hbar",
               "∘": r"\circ", "⊗": r"\otimes", "⊙": r"\odot", "↑": r"\uparrow", "↓": r"\downarrow", "∠": r"\angle",
               "…": r"\ldots", "≡": r"\equiv", "∂": r"\partial", "∇": r"\nabla", "|": r"\vert", "\\": r"\backslash",
-              "⟶": r"\longrightarrow", "⟹": r"\Longrightarrow", '"': r'\text{"}'}   # (a quote: in maths a double prime)
+              "⟶": r"\longrightarrow", "⟹": r"\Longrightarrow", '"': r'\text{"}',   # (a quote: in maths a double prime)
+              "↿": r"\upharpoonleft", "⇂": r"\downharpoonright", "⥮": r"\upharpoonleft\!\downharpoonright"}   # (an
+              # orbital box's electrons, one or a pair: old AH Chemistry's, set in Cambria Math)
 LONG = {"→": "⟶", "⇒": "⟹"}   # an arrow printed long (its head after a shaft of extenders) and its long form
 LEFT, RIGHT = {"(": r"\left(", "[": r"\left[", "{": r"\left\{"}, {")": r"\right)", "]": r"\right]", "}": r"\right\}"}
 BIG_OPS = {"∫": r"\int", "∑": r"\sum", "∏": r"\prod", "∮": r"\oint"}
@@ -52,7 +54,7 @@ SPACE = 0.22           # em: a gap wider than this is a space (\ ), except by an
 def canon(c):
     """a character as both sides are compared: maths italic letters as letters, minus signs, dots and spaces alike"""
     c = unicodedata.normalize("NFKC", c)
-    return _canon(c).replace("-", "−").replace("–", "−").replace("⟶", "→").replace("⟹", "⇒")
+    return _canon(c).replace("-", "−").replace("–", "−").replace("⟶", "→").replace("⟹", "⇒").replace("⥮", "↿⇂")
 
 
 TEX_FUNCTIONS = {"sin", "cos", "tan", "sec", "cot", "csc", "sinh", "cosh", "tanh", "arcsin", "arccos", "arctan", "log",
