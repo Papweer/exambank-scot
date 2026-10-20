@@ -121,9 +121,9 @@ def run_width(run, style, own=None):
         if g is not None and prev_g is not None and not _sqa_glyph(g, own) and prev_g["f"] == g["f"]:
             w += own.get("kern", {}).get(g["f"], {}).get(prev_g["c"] + c, 0.0) * g["sz"]     # the document's own kerning
         prev_g = g if g is not None and not c.isspace() else None
-        if g is None:
-            w += own["space"] * sz
-            prev = None
+        if g is None:                                     # (a space put back: a word space, or a fixed one by an
+            w += (m["adv"].get(c, m["adv"][" "]) / m["upem"] if c != " " and c.isspace() else own["space"]) * sz
+            prev = None                                   #  equation's sign, runs._sign_spaces)
         elif c != " " and c.isspace():                       # a fixed space: its own width wherever it was printed
             w += m["adv"].get(c, m["adv"][" "]) * g["sz"] / m["upem"]
             prev = None

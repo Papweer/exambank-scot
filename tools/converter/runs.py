@@ -86,10 +86,45 @@ def _space_char(chunk, k, ctx):
     if before is None or after is None or chunk[k - 1]["c"].isspace() or chunk[k + 1]["c"].isspace():
         return " "
     gap = (lines.along(after)[0] - lines.along(before)[1]) / chunk[k]["sz"]
-    sign = before["c"] in WIDE_AFTER and before["lv"] == 0 or after["c"] in WIDE_AFTER and after["lv"] == 0
-    spaces = {**ctx["spaces"], **(ctx.get("wide", {}) if sign else {})}
+    spaces = {**ctx["spaces"], **(ctx.get("wide", {}) if _sign(before, after) else {})}
     best = min(spaces, key=lambda c: abs(spaces[c] - gap))
-    return best if abs(spaces[best] - gap) <= SPACE_KIND else " "
+    if abs(spaces[best] - gap) <= SPACE_KIND:
+        return best
+    return _sign_spaces(before, after, gap, ctx) or " "
+
+
+def _sign(before, after):
+    """the gap between two glyphs is beside an equation's sign (WIDE_AFTER, on the baseline)"""
+    return before["c"] in WIDE_AFTER and before["lv"] == 0 or after["c"] in WIDE_AFTER and after["lv"] == 0
+
+
+def _sign_spaces(before, after, gap, ctx):
+    """the spaces a gap of gap em beside an equation's sign is set with, when it is WIDE_GAP or wider: one en or em
+    space, or several adding up to it; else None"""
+    if not ctx.get("wide") or not ctx.get("spaces") or gap < WIDE_GAP or not _sign(before, after):
+        return None
+    return _spaces_for(gap, {**ctx["spaces"], **ctx["wide"]})
+
+
+WIDE_GAP = 0.45        # em: a gap beside an equation's sign this wide that no one space matches is set as several
+                       # (N5 Chemistry's "+ 2e⁻", 0.75 em; options in columns two ems apart, "NaCl(s)  +  H₂O(ℓ)";
+                       # AH Chemistry's "(aq) →", 0.57 em), with or without a space glyph in it
+_combos = {}
+
+
+def _spaces_for(gap, spaces):
+    """the fewest spaces (at most five) whose widths add up to gap, within SPACE_KIND, or None"""
+    key = tuple(sorted(spaces.items()))
+    if key not in _combos:
+        import itertools
+        found = {}
+        chars = sorted(spaces, key=lambda c: -spaces[c])
+        for n in range(1, 6):
+            for combo in itertools.combinations_with_replacement(chars, n):
+                found.setdefault(round(sum(spaces[c] for c in combo), 3), "".join(combo))
+        _combos[key] = sorted(found.items())
+    width, text = min(_combos[key], key=lambda t: (abs(t[0] - gap), len(t[1])))
+    return text if abs(width - gap) <= SPACE_KIND else None
 
 
 WIDE_AFTER = "→⇌+"     # an equation's arrow or plus on the line (never a raised charge's): InDesign's en or em
@@ -164,12 +199,15 @@ def runs(chunk, ctx):
                 a["sup" if g["lv"] > 0 else "sub"] = 1
             if underlined({**g, "c": "x"}, ctx["rules"]):
                 a["u"] = 1
-            _add(out, _space_char(chunk, k, ctx), a, g)
+            for c in _space_char(chunk, k, ctx):            # (several spaces for one gap: each with the glyph)
+                _add(out, c, a, g)
             spaced = True
             continue
         a = _attrs(g, ctx)
         if prev is not None and not spaced and g["lv"] == prev[0]["lv"] == 0 and _apart(chunk, k, ctx):
-            _add(out, " ", inherit(), None)                       # words placed apart without a space glyph
+            wide = _sign_spaces(prev[0], g, (lines.along(g)[0] - lines.along(prev[0])[1]) / g["sz"], ctx)
+            for c in wide or " ":                                 # words placed apart without a space glyph (by
+                _add(out, c, inherit(), None)                     # an equation's sign: its en, em or more)
         if a.get("maths"):
             out.append({"tex": None, "ph": g["maths"], "_g": [g]})
         else:

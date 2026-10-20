@@ -338,6 +338,12 @@ def _finish(sec, style, right):
             para["align"] = "ja" if last > 0 else "j"             # its own column's edge (two-column pages too)
             sec["w"] = round(max(fitted) - sec["x"], 2)
             para["runs"] = [{"lb": 1} if r.get("br") else r for r in para["runs"]]     # a justified line wrapped
+        elif len(sec["paras"]) == 1 and n == 1 and len(lines.space_gaps(lns[0]["glyphs"])) >= 3 \
+                and _spacing(lns[0], style["space"]) > 0:
+            para["align"] = "ja"                                  # a line alone whose spaces are all stretched: a
+            sec["w"] = round(ends[0] - sec["x"], 2)               # justified paragraph's first line, cut from the rest
+                                                                  # (beside another column: N5 Chemistry 2016's two
+                                                                  # procedures side by side, a two-column option)
     del sec["_x"], sec["_model"]
 
 
