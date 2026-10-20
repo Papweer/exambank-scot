@@ -288,6 +288,35 @@ if (await page.evaluate(() => SITE.courses.some(c => c.id === "ah-mathematics"))
   await page.click('[data-act="bd-answers"]');
 }
 
+// ---------- a course whose candidates choose one of two sections (National 5 Computing Science: Section 1, then
+// Database or Web): the sections by name, a full exam with either, one booklet whose cover gives the choice and counts
+// one of them ----------
+if (await page.evaluate(() => SITE.courses.some(c => c.id === "n5-computing-science"))) {
+  await page.evaluate(async () => { await loadCourse("n5-computing-science"); go("browse"); });
+  await until(() => C.id === "n5-computing-science" && document.querySelectorAll(".card").length > 0);
+  check(await page.evaluate(() => FILTER.type?.name === "Section" && ["core", "database", "web"].every(k => C.entries.some(e => e.section === k))),
+        "a course of named sections: Section is its question type, every question in one");
+  check(await page.$$eval(".card .card-ref", els => els.length > 0 && els.every(e => /Software and systems|Database|Web/.test(e.textContent))),
+        "each question names its section, shortly");
+  await page.evaluate(() => { PR.count = "custom"; PR.customBy = "marks"; go("practice"); });
+  await until(() => document.querySelector('[data-act="pr-fullexam"]'));
+  check(await page.$$eval('[data-act="pr-fullexam"]', els => els.map(e => e.textContent).join("|") === "A full exam with Database: 55 + 25|A full exam with Web: 55 + 25"),
+        "its Practice offers a full exam with either choice");
+  await page.click('[data-act="pr-fullexam"][data-pick="web"]');
+  check(await page.evaluate(() => PR.custom.marks.core === 55 && PR.custom.marks.web === 25 && PR.custom.marks.database === 0),
+        "a full exam with Web: Section 1 and Web, no Database");
+  await page.evaluate(() => {
+    const on = C.entries.filter(e => e.in_spec !== "no" && e.source.paper === "modern_2024_paper");
+    state.basket = ["core", "database", "web"].flatMap(k => on.filter(e => e.section === k).slice(0, 2)).map(e => e.id);
+    go("build");
+  });
+  await until(() => document.querySelectorAll(".bd-book .bd-page").length > 0);
+  const cover = await page.$eval(".bd-book .bd-page", el => el.textContent);
+  check(await page.$$eval(".bd-book", els => els.length === 1) && /Attempt EITHER Section 2 OR Section 3/.test(cover)
+        && /SECTION 3 — Web design and development/.test(cover),
+        "one question and answer booklet, its cover giving the choice of Section 2 or 3");
+}
+
 // ---------- the theme menu: a scheme chosen is kept ----------
 await page.click('[data-act="theme-menu"]');
 await page.click('.th-mitem[data-v="nord"]');

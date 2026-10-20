@@ -96,6 +96,11 @@ The exam's sections decide what the pages offer (`app.js`: `courseTypes()`, the 
 `sectioned()`, more than one): a course whose exam is one written section (Advanced Higher Physics) has no question
 type to choose (Browse, Practice, My library), a full exam of its one section ("A full exam: 130 marks"), papers that
 print "Total marks" and no "SECTION 1", schemes without section headings, and a new question that starts written.
+A course may name its own sections (course.json's exam, each with `name` and `short`: Computing Science's Section 1,
+then Database or Web, two the candidate chooses between naming each other with `or`; `namedSections()`): Section is
+then its question type, named shortly on cards and in filters; Practice offers a full exam with either choice
+(`examSections(pick)`), the builder one question and answer booklet numbered throughout (the family's `single` and
+`numbering`), its cover giving the choice and counting one of the two in its total and its time.
 Adding a course: `docs/adding_a_course.md`.
 
 ## What the browser keeps

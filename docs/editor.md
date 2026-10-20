@@ -75,8 +75,10 @@ laptops and tablets (current Chrome, Edge, Firefox, Safari); phones view and pra
   from the edited one at the text's width until the breaks meet the stored ones (a line may run 1 pt past its width;
   a paragraph typed back to what it was takes back its lines). A keystroke takes 5-9 ms on the largest pieces.
 - Keys: Enter a new paragraph, Shift+Enter a new line; Backspace at a paragraph's start joins it to the one before;
-  Ctrl+B, I, U; raised and lowered (Ctrl+. and Ctrl+,); Ctrl+M a formula at the caret. Words highlighted bring a
-  compact bar (bold, italic, underline, raised, lowered: above them with a mouse, below on a touch screen).
+  Ctrl+B, I, U; raised and lowered (Ctrl+. and Ctrl+,); Ctrl+M a formula at the caret; in a computing course, Code sets
+  the words in `sqa-code` (a run's `font: "code"`). Words highlighted bring a compact bar (bold, italic, underline,
+  raised, lowered: above them with a mouse, below on a touch screen). A course without skills topics or relationships
+  (Computing Science) shows neither among a part's fields.
 - Typing aids (on): "." between digits is the paper's decimal point (the question's own text says which, else its
   paper: "·" to 2020, "." from 2022); ^ raises and _ lowers to a space; "-" in a raised run is the papers' minus;
   "3 x10^" is "3 × 10" with a raised power. Ctrl+Z after an aid puts back what was typed.

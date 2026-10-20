@@ -26,12 +26,13 @@ function bdNumbers() {                                     // each question's nu
   const out = {};
   let n = 0;
   for (const g of paperItems().groups) {
-    if (BD.L.numbering === "sections") n = 0;
+    if (bdNumbering() === "sections") n = 0;
     for (const id of g.ids) out[id] = ++n;
   }
   return out;
 }
-const bdTwo = () => !!(BD.L.booklets && paperItems().groups.length > 1);
+const bdTwo = () => !!(BD.L.booklets && !bdFormat().single && paperItems().groups.length > 1);   // (Computing Science: one booklet)
+const bdNumbering = () => bdFormat().numbering || BD.L.numbering;    // (a course's own: Computing Science numbers throughout)
 // what a section is called: "Section 1"; in Mathematics, "Paper 1" in two booklets (each a paper), a section of one
 const bdSecName = (g, two = bdTwo()) => calcCourse() && two ? `Paper ${courseSections().findIndex(([k]) => k === g.k) + 1}` : `Section ${g.n}`;
 const bdSecOf = id => paperItems().groups.find(g => g.ids.includes(id));
@@ -64,9 +65,18 @@ function bdGivenHeight(h) {                                // (measured once lai
   return Math.ceil(bdProbe.offsetHeight) + 8;
 }
 // The time allowed: as set, or from the marks at the exam's pace (practice.js), in 5 minutes; of: the sections a
-// booklet holds (Mathematics' papers each have their own)
-const bdTime = (of = null) => BD.L.time ?? Math.max(5, Math.round(paperItems().groups.filter(g => !of || of.includes(g.k))
-  .reduce((s, g) => s + (g.k === "mcq" ? g.ids.length : bdMarksOf(g.ids)) * pace(g.k), 0) / 300) * 5);
+// booklet holds (Mathematics' papers each have their own); of two sections the candidate chooses between (Computing
+// Science's Database or Web), the longer
+const bdTime = (of = null) => {
+  if (BD.L.time != null) return BD.L.time;
+  const gs = paperItems().groups.filter(g => !of || of.includes(g.k));
+  const secs = Object.fromEntries(gs.map(g => [g.k, (g.k === "mcq" ? g.ids.length : bdMarksOf(g.ids)) * pace(g.k)]));
+  const total = Object.entries(secs).reduce((s, [k, v]) => {
+    const alt = C.profile.exam?.[k]?.or;
+    return alt in secs ? (k < alt ? s + Math.max(v, secs[alt]) : s) : s + v;
+  }, 0);
+  return Math.max(5, Math.round(total / 300) * 5);
+};
 const bdDuration = m => [Math.floor(m / 60) && plural(Math.floor(m / 60), "hour"), m % 60 && plural(m % 60, "minute")].filter(Boolean).join(" ");
 
 // ---------- the booklets ----------
@@ -146,7 +156,8 @@ function bdBooklets(answers = BD.answers && bdAnswerBooks()) {
     const isWritten = g.k !== "mcq", marks = isWritten ? bdMarksOf(g.ids) : g.ids.length;
     const many = calcCourse() ? (book.def.of || []).filter(groupOf).length > 1 : sectioned();
     newPage(isWritten);
-    put(html(`<div class="bd-section"><b>${many ? `SECTION ${g.n}${calcCourse() ? ` (${SECTION_NAMES[g.k].toUpperCase()})` : ""} — ${marks} marks` : `Total marks — ${marks} marks`}</b><b>Attempt ALL questions</b></div>`).firstChild, 48, isWritten, "section");
+    const named = namedSections() ? ` — ${nameOfSection(g.k).toUpperCase()}` : calcCourse() ? ` (${SECTION_NAMES[g.k].toUpperCase()})` : "";
+    put(html(`<div class="bd-section"><b>${many ? `SECTION ${g.n}${named} — ${marks} marks` : `Total marks — ${marks} marks`}</b><b>Attempt ALL questions</b></div>`).firstChild, 48, isWritten, "section");
     g.ids.forEach(id => place(id, isWritten));
   };
   // An answer booklet's spaces: each marked part kept, under its number in the margin ("3.(a)"), as tall as set
@@ -244,7 +255,7 @@ function bdAdaptedLine(ids) {
   const nums = bdNumbers(), by = new Map();
   for (const id of new Set(ids)) {
     if (!isAdapted(C.q[id])) continue;
-    const sec = BD.L.numbering === "sections" && sectioned() ? bdSecName(bdSecOf(id)) : "";
+    const sec = bdNumbering() === "sections" && sectioned() ? bdSecName(bdSecOf(id)) : "";
     by.set(sec, [...(by.get(sec) || []), nums[id]]);
   }
   const n = [...by.values()].flat().length;

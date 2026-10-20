@@ -225,7 +225,10 @@ function howHtml() {
       <span class="field wide"><input type="number" min="0" step="1" inputmode="numeric" value="${c[k]}" data-pr-custom="${k}" aria-label="${name} ${unit}"></span>${iconbtn("plus", "More", `data-act="pr-cstep" data-k="${k}" data-d="1"`)}</span><span class="dim">${unit}</span></div>`;
   const custom = PR.count === "custom" ? `<div class="pr-custom">${tabs([["marks", "By marks"], ["questions", "By questions"]], by, "pr-customby", "choice")}
       ${courseSections().map(([k, name]) => field(k, calcCourse() ? `Paper ${k === "calc" ? 2 : 1} (${name.toLowerCase()})` : name)).join("")}
-      ${by === "marks" && full.length ? `<button class="chip" data-act="pr-fullexam" aria-pressed="${full.every(([k]) => c[k] === exam[k].marks)}">A full exam: ${full.map(([k]) => exam[k].marks).join(" + ")}${full.length > 1 ? "" : " marks"}</button>` : ""}</div>` : "";
+      ${by === "marks" && full.length ? (choiceSections().length ? choiceSections() : [""]).map(pick => {   // (one a choice: Computing Science's with Database, with Web)
+        const ks = examSections(pick || null).filter(k => exam[k]);
+        return `<button class="chip" data-act="pr-fullexam" data-pick="${pick}" aria-pressed="${full.every(([k]) => c[k] === (ks.includes(k) ? exam[k].marks : 0))}">A full exam${pick ? ` with ${shortOfSection(pick)}` : ""}: ${ks.map(k => exam[k].marks).join(" + ")}${ks.length > 1 ? "" : " marks"}</button>`;
+      }).join("") : ""}</div>` : "";
   return `<section class="panel pr-how"><div class="panel-head"><h2 class="panel-title">How</h2></div><div class="panel-body">
       ${modeHtml()}
       <div class="fgroup"><h3 class="fgroup-title">How many</h3>${PR.src?.from === "link" ? `<p class="hint">All ${plural(total, "question")}, as shared</p>`   // (a shared set: practised whole)
@@ -348,8 +351,8 @@ function runSections() {
   const R = PR.run, keys = courseSections().map(([k]) => k), out = keys.map(k => ({ k, items: [] }));
   R.items.forEach((it, i) => out[Math.max(0, keys.indexOf(sectionOf(C.byId[it.id])))].items.push([it, i]));
   const own = out.filter(g => g.items.length);
-  return own.map(g => ({ ...g, title: calcCourse() ? `Paper ${keys.indexOf(g.k) + 1} · ${SECTION_NAMES[g.k].toLowerCase()}`
-    : g.k === "mcq" ? "Section 1" : own.length > 1 ? "Section 2" : "" }));
+  return own.map((g, i) => ({ ...g, title: calcCourse() ? `Paper ${keys.indexOf(g.k) + 1} · ${SECTION_NAMES[g.k].toLowerCase()}`
+    : namedSections() ? `Section ${i + 1} · ${nameOfSection(g.k)}` : g.k === "mcq" ? "Section 1" : own.length > 1 ? "Section 2" : "" }));
 }
 function renderPaper(main) {                               // one long page, a section after another; the clock in the corner
   const R = PR.run;
@@ -573,7 +576,11 @@ document.addEventListener("click", ev => {
   if (state.page !== "practice") return;
   switch (d.act) {
     case "pr-count": PR.count = d.v; return redraw();
-    case "pr-fullexam": for (const [k] of courseSections()) PR.custom.marks[k] = C.profile.exam[k]?.marks ?? 0; return redraw();
+    case "pr-fullexam": {
+      const ks = examSections(d.pick || null);
+      for (const [k] of courseSections()) PR.custom.marks[k] = ks.includes(k) ? C.profile.exam[k]?.marks ?? 0 : 0;
+      return redraw();
+    }
     case "pr-customby": PR.customBy = d.v; return redraw();
     case "pr-cstep": {                                     // (a written section's marks go in fives)
       const c = PR.custom[PR.customBy], step = PR.customBy === "marks" && d.k !== "mcq" ? 5 : 1;

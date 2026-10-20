@@ -176,7 +176,8 @@ function bdContents() {
   const { groups, all } = paperItems(), nums = bdNumbers(), two = bdTwo();
   if (!all.length) return `<p class="hint">No questions yet.</p>`;
   // a section's title: "Paper 1 · Section 1" in two booklets; Mathematics' "Paper 1 · Non-calculator"
-  const title = (g, i) => calcCourse() ? `${bdSecName(g, true)} · ${SECTION_NAMES[g.k]}` : `${two ? `Paper ${i + 1} · ` : ""}${bdSecName(g)}`;
+  const title = (g, i) => calcCourse() ? `${bdSecName(g, true)} · ${SECTION_NAMES[g.k]}` : namedSections() ? `${bdSecName(g)} · ${nameOfSection(g.k)}`
+    : `${two ? `Paper ${i + 1} · ` : ""}${bdSecName(g)}`;   // (Computing Science's "Section 2 · Database design and development")
   return groups.map((g, i) => `<div class="bd-cgroup"><h3 class="fgroup-title split">${title(g, i)}<span>${plural(g.k === "mcq" ? g.ids.length : bdMarksOf(g.ids), "mark")}</span></h3>
     <div class="bd-clist" role="list" data-type="${g.k}">${g.ids.map(id => bdRow(id, nums[id])).join("")}</div></div>`).join("");
 }
@@ -256,7 +257,7 @@ function bdLayout() {
   return `<div class="bd-lay">
     ${group("", `${row("Time allowed", bdStepper("bd-time", minutes(time * 60), 5, ["5 minutes less", time > 5], ["5 minutes more", true]),
                       L.time == null ? "" : `Set by hand · <button class="bd-link" data-act="bd-time" data-d="0" title="From the marks, at the exam's pace">Use the marks</button>`)}
-      ${row("Booklets", bdSeg("booklets", calcCourse() ? [["true", "Two", "Paper 1 and Paper 2, each its own booklet"], ["false", "One", "Both papers in one booklet"]]
+      ${bdFormat().single ? "" : row("Booklets", bdSeg("booklets", calcCourse() ? [["true", "Two", "Paper 1 and Paper 2, each its own booklet"], ["false", "One", "Both papers in one booklet"]]
                                                        : [["true", "Two", "A question paper, and a question and answer booklet"], ["false", "One", "One question and answer booklet"]]))}
       ${row("Answer space", bdSeg("space", [["true", "As in the exam"], ["false", "None"]]),
             L.space && hand ? `${plural(hand, "part")} changed by hand · <button class="bd-link" data-act="bd-spaceall">Reset</button>` : "")}`)}
@@ -264,7 +265,7 @@ function bdLayout() {
       ${C.sheets.map(s => bdSwitch(`data-bd-sheet="${s.id}"`, sheetOn(s.id), esc(s.title))).join("")}
       ${bdSwitch('data-bd-set="pad"', L.pad, `Blank pages for booklet printing<small class="bd-setsub">Up to a multiple of 4 pages</small>`)}
       ${row("Extra answer pages", bdStepper("bd-extra", L.extra, 1, ["Fewer", L.extra > 0], ["More", L.extra < 6]))}`)}
-    ${group("Questions", `${row("Numbering", bdSeg("numbering", [["sections", "Per section"], ["throughout", "Throughout"]]))}
+    ${group("Questions", `${bdFormat().numbering ? "" : row("Numbering", bdSeg("numbering", [["sections", "Per section"], ["throughout", "Throughout"]]))}
       ${bdSwitch('data-bd-set="relabel"', L.relabel, "Relabel parts")}${bdSwitch('data-bd-set="source"', L.source, "Show where each question is from")}`)}</div>`;
 }
 

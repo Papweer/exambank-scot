@@ -9,6 +9,7 @@ function sampleSaved() {
   const on = sampleUnits(), first = on[0], last = on[on.length - 1], day = 864e5;
   return [
     calcCourse() ? { title: "Prelim, Paper 1", days: 7, ids: sampleNewest(e => sectionOf(e) === "noncalc").slice(0, 6) }
+      : namedSections() ? { title: "Prelim, Section 1", days: 7, ids: sampleNewest(e => sectionOf(e) === courseSections()[0][0]).slice(0, 6) }
       : sectioned() ? { title: "Prelim, Section 1", days: 7, ids: sampleNewest(e => e.type === "mcq").slice(0, 25) }
       : { title: "Prelim", days: 7, ids: sampleNewest(e => e.type === "written").slice(0, 6) },
     { title: `${first?.name || C.subject} homework`, days: 14, ids: sampleNewest(e => e.type === "written" && e.unit === first?.id).slice(0, 4) },

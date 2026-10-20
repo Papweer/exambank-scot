@@ -135,7 +135,50 @@ const mathsAnswers = of => [                               // (an answer booklet
   ["ink", "Blue or black ink", () => "Use <b>blue</b> or <b>black</b> ink."],
   ["leave", "Handing in", MATHS_LEAVE],
 ];
+// Computing Science (its papers from 2021): one question and answer booklet, Section 1 and then a choice of Section 2
+// (Database design and development) or Section 3 (Web design and development), each section's name in its heading
+// (course.json's exam); the commands its family's (tools/export_site.py), the kinds' names
+// shared/classification/kinds/computing.md's
+const csTotal = c => Object.entries(c.marks).reduce((s, [k, m]) => {      // (a choice counted once: its larger option)
+  const alt = C.profile.exam?.[k]?.or;
+  return alt && alt in c.marks ? (Object.keys(c.marks).indexOf(k) < Object.keys(c.marks).indexOf(alt) ? s + Math.max(m, c.marks[alt]) : s) : s + m;
+}, 0);
+const csSections = c => {                                  // (each section's line, with its choice where both are in it)
+  const ks = Object.keys(c.marks), line = (k, i) => `<b>SECTION ${i + 1} — ${nameOfSection(k)} — ${c.marks[k]} marks</b>`;
+  const alt = k => C.profile.exam?.[k]?.or;
+  return ks.map((k, i) => alt(k) && ks.includes(alt(k)) ? (ks.indexOf(alt(k)) > i ? `<b>Attempt EITHER Section ${i + 1} OR Section ${ks.indexOf(alt(k)) + 1}</b><br>${line(k, i)}` : line(k, i))
+    : `${line(k, i)}<br>Attempt ALL questions.`).join("<br>");
+};
 const FAMILIES = {
+  computing: {
+    commands: [["write", "Write or correct code"], ["design", "Design or refine"], ["complete", "Complete"],
+               ["calculate", "Calculate or convert"], ["state", "State, name or identify"], ["describe", "Describe"],
+               ["explain", "Explain or justify"], ["compare", "Compare"]],
+    kinds: { code: "Write code", design: "Design", testing: "Test and evaluate", trace: "Read code", analysis: "Analysis",
+             calculation: "Calculation", explanation: "Explanation", recall: "Recall" },
+    booklet: {
+      single: true, numbering: "throughout",               // (one booklet, its questions numbered on through the sections)
+      two: [
+        { key: "answers", name: "Question and answer booklet", answers: true, tab: "Cover", title: "On the cover",
+          pages: ["cover", "section:core", "section:database", "section:web", "end:answers", "extra", "pad"] },
+      ],
+      one: [
+        { key: "answers", name: "Question and answer booklet", answers: true, tab: "Cover", title: "On the cover",
+          pages: ["cover", "section:core", "section:database", "section:web", "end:answers", "extra", "pad"] },
+      ],
+      cover: {
+        answers: [
+          ["fields", "The boxes to fill in", () => `<b>Fill in these boxes and read what is printed below.</b>`],
+          ["total", "Total marks", c => `<b>Total marks — ${csTotal(c)}</b>`],
+          ["sections", "The sections", csSections],
+          ["working", "Show all workings", () => "Show all workings."],
+          ["write", "Where to write", c => c.space ? `Write your answers clearly in the spaces provided in this booklet.${c.extra ? " Additional space for answers is provided at the end of this booklet. If you use this space you must clearly identify the question number you are attempting." : ""}` : "Write your answers clearly on separate paper, giving the question and part number beside each answer."],
+          ["ink", "Blue or black ink", () => "Use <b>blue</b> or <b>black</b> ink."],
+          ["leave", "Handing in", () => "Before leaving the examination room you must give this booklet to the Invigilator; if you do not, you may lose all the marks for this paper."],
+        ],
+      },
+    },
+  },
   mathematics: {
     commands: [["find", "Find, calculate or evaluate"], ["express", "Express, simplify or expand"], ["solve", "Solve"],
                ["calculus", "Differentiate or integrate"], ["show", "Show that"], ["prove", "Prove or disprove"],

@@ -322,3 +322,4 @@ body.ed-arming .ed-sheet { cursor: crosshair; }
 .ed-vt .dim { font-size: .86em; }
 .ed-vacts { display: flex; gap: 2px; }
 .ed-vnone { padding: 4px 4px 6px; }
+.ed-code { font-family: sqa-code, monospace; font-weight: bold; }   /* (the Code tool: set as code, Computing Science) */

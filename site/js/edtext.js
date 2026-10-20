@@ -290,12 +290,12 @@ function txForwardDelete(word = false) {
   const to = at.i === n ? { p: at.p + 1, i: 0 } : { p: at.p, i: word ? txWordEnd(o, at) : at.i + 1 };
   txEdit((o2, st) => { ET.a = ET.f = txDelete(o2, st, at, to); }, "type");
 }
-function txToggle(k) {                                      // bold, italic, underline, raised, lowered: on the selection, or what is typed next
+function txToggle(k, v = 1) {                               // bold, italic, underline, raised, lowered, code (font: "code"): on the selection, or what is typed next
   const o = txObj();
   if (!o) return;
   if (txCollapsed()) {
     const st = { ...txStyleAt(o, ET.f) };
-    if (st[k]) delete st[k]; else { st[k] = 1; if (k === "sup") delete st.sub; if (k === "sub") delete st.sup; }
+    if (st[k]) delete st[k]; else { st[k] = v; if (k === "sup") delete st.sub; if (k === "sub") delete st.sup; }
     if (k === "sup" || k === "sub") delete st.size;
     ET.style = st;
     return txDraw();
@@ -308,7 +308,7 @@ function txToggle(k) {                                      // bold, italic, und
       const { atoms, soft } = txAtoms(o2.paras[p]), a = p === A.p ? A.i : 0, b = p === B.p ? B.i : atoms.length;
       for (let i = a; i < b; i++) if (atoms[i].c) {
         const st = { ...atoms[i].st };
-        if (all) delete st[k]; else { st[k] = 1; if (k === "sup") delete st.sub; if (k === "sub") delete st.sup; }
+        if (all) delete st[k]; else { st[k] = v; if (k === "sup") delete st.sub; if (k === "sub") delete st.sup; }
         if (k === "sup" || k === "sub") delete st.size;
         atoms[i] = { c: atoms[i].c, st };
       }
@@ -632,6 +632,7 @@ document.addEventListener("click", ev => {
   switch (d.tx) {
     case "done": return txEnd();
     case "b": case "i": case "u": case "sup": case "sub": return txToggle(d.tx);
+    case "font": return txToggle("font", "code");             // (code: set in sqa-code)
     case "maths": return txFormula(null);
     case "undo": return txUndo();
     case "redo": return txRedo();

@@ -24,7 +24,8 @@ text_overrides.json (converter/export.py). The fonts (site/fonts/sqa-font-*, its
 import os, re, shutil, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import pymupdf
-from common import COURSE, CONFIG, COURSE_DIR, SITE_DIR, PAPERS_DIR, source_label, calculator, newest_paper, load_pdf, load_json, save_json
+from common import COURSE, CONFIG, COURSE_DIR, SITE_DIR, PAPERS_DIR, source_label, calculator, newest_paper, load_pdf, load_json, save_json, \
+    series, question_entry
 import catalogue, taxonomy
 from converter import mathjax
 from converter.export import DEV_DIR
@@ -105,6 +106,17 @@ FAMILY_COMMANDS = {
         ("use", r"(?:use|using) (?:the |a |an |your )?(?:\w+(?:-\w+)? ){0,4}(?:algorithm|theorem|rule|method|substitution|"
                 r"formula|integration|differentiation|elimination|expansion|series|induction)|by (?:\w+ ){0,2}"
                 r"(?:induction|contradiction|contrapositive|parts)")],
+    "computing": [
+        ("write", r"write(?! your answers?\b)(?! down)|implement|amend|edit (?:the|this)|correct (?:the|this|line)|"
+                  r"(?:using|in) (?:a|an|the) (?:programming|mark-?up|scripting|query) language"),
+        ("design", r"design|refine|using a design (?:technique|notation)|draw (?:a |an |the )?(?:\w+ ){0,2}(?:wireframe|"
+                   r"diagram|flowchart|chart)|create (?:a |an )?(?:wireframe|query design)"),
+        ("complete", r"complete"),
+        ("calculate", r"calculate|convert|determine|work out|show (?:all )?(?:your )?working"),
+        ("state", r"state|name|identify|give(?! (?:a |an |one |two )?(?:reasons?|explanations?)\b)"),
+        ("describe", r"describe"),
+        ("explain", r"explain|justify|give (?:a |an |one |two )?(?:reasons?|explanations?)"),
+        ("compare", r"compare")],
 }
 COMMANDS = FAMILY_COMMANDS[CONFIG.get("family", "sciences")]
 _VERB = "|".join(f"(?P<{c}>{w})" for c, w in COMMANDS)
@@ -185,10 +197,21 @@ def question(e, dev):
 
 def section(e, q):
     """the exam's section a question is from, the course.json "exam"'s key: a calculator paper's ("calc", "noncalc":
-    Mathematics' Paper 1 and Paper 2) or its type's (the sciences' "mcq", "written")"""
-    if "calc" in CONFIG.get("exam", {}):
+    Mathematics' Paper 1 and Paper 2), the section it is printed in where its series names them ("sections", by the
+    number printed: Computing Science's "core", then "database" or "web"), the section taking its unit where one does
+    (the exam's "units": an older paper's database questions, printed among the rest), or its type's (the sciences'
+    "mcq", "written"; a course of named sections, its first)"""
+    exam = CONFIG.get("exam", {})
+    if "calc" in exam:
         return "calc" if calculator(e["paper"], e["part"]) else "noncalc"
-    return q["type"]
+    named = series(e["paper"]).get("sections")
+    printed = question_entry(e["paper"], e["part"], e["q"]).get("section") if named else None
+    if printed:
+        return named[printed - 1]
+    by_unit = next((k for k, x in exam.items() if e.get("unit") in x.get("units", [])), None)
+    if by_unit:
+        return by_unit
+    return q["type"] if q["type"] in exam or not exam else next(iter(exam))
 
 
 def index_entry(e, q):

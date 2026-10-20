@@ -301,15 +301,16 @@ function dtPartPop(key) {                                   // ⋯ : the part (a
     <div class="pop-sep">${bdItem(`data-dt-act="details" data-k="${key}"`, `${label(key)}'s details`, "sliders")}</div>
     <div class="pop-sep">${whose.map(k => bdItem(`data-dt-act="remove" data-k="${k}"`, `Remove ${label(k)}`, "trash", { danger: true })).join("")}</div></div>`;
 }
-function dtFieldsHtml(key) {                                // a marked part's fields, one under another (the panel)
+function dtFieldsHtml(key) {                                // a marked part's fields, one under another (the panel; skills and
+                                                           // relationships where the course has them: none in Computing Science)
   const q = ED.q, fld = (l, body) => `<div class="ed-fld"><span>${l}</span>${body}</div>`;
   return `${key === "q" ? "" : fld("Marks", dtMarksHtml(key))}
     ${fld("Topic", dtSelect("topic", key, dtTopicOpts(dtGet(q, key, "topic")), `Topic of ${dtWhose(key)}`))}
-    ${fld("Skills it also tests", dtSkillsHtml(key))}
+    ${Object.keys(C.tax.topics).some(t => t.startsWith("SKILLS.")) ? fld("Skills it also tests", dtSkillsHtml(key)) : ""}
     ${fld("Kind", dtSelect("kind", key, dtKindOpts(dtGet(q, key, "kind")), `Kind of ${dtWhose(key)}`))}
     ${fld("Demand", `<div class="tabs ed-seg dt-demand" role="radiogroup">${Object.entries(DEMAND_NAMES).map(([v, l]) => `<button role="radio" data-dt-act="demand" data-k="${key}" data-v="${v}" aria-checked="${dtDemand(q, key) === v}">${l}</button>`).join("")}</div>`)}
     ${dtChallengingHtml(key)}
-    ${fld(C.profile.rels.used, dtRelsTags(key))}
+    ${Object.keys(C.tax.formulas || {}).length ? fld(C.profile.rels.used, dtRelsTags(key)) : ""}
     ${key === "q" ? "" : fld("Depends on", dtDepsHtml(key))}`;
 }
 
@@ -341,7 +342,7 @@ function edDetailsHtml() {
   }
   return `<div class="ed-details">
     <div class="ed-phead"><b>This question</b><span class="dim">${esc(edWhat())}</span></div>${warns}
-    <dl class="details">${oneSection() ? "" : `<div><dt>${calcCourse() ? "Calculator" : "Type"}</dt><dd>${sectionName(C.byId[q.id] || q)}</dd></div>`}
+    <dl class="details">${oneSection() ? "" : `<div><dt>${sectionHead()}</dt><dd>${sectionName(C.byId[q.id] || q)}</dd></div>`}
       <div><dt>Marks</dt><dd>${plural(q.marks || 0, "mark")}</dd></div><div><dt>Unit</dt><dd>${esc(C.tax.units[m.unit] || "—")}</dd></div></dl>
     ${answer}${summary}${parts}
     ${ED.isNew ? "" : `<div class="ed-pacts">${btn("Show the original", "eye", { sm: true, attrs: 'data-ed="orig"' })}${edDirty() || ED.undo.length ? btn("Reset the whole question", "reset", { sm: true, attrs: 'data-ed="resetall"' }) : ""}</div>`}</div>`;
