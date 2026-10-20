@@ -29,7 +29,8 @@ from common import COURSE_DIR, pdf_path
 from converter import names
 from converter.symbols import font_char, is_unnamed, blank_code
 
-VERSION = 26         # (22: superior signs named by hand as scripts; 26: ligatures, an enlarged dash, a lone extender)
+VERSION = 27         # (22: superior signs named by hand as scripts; 26: ligatures, an enlarged dash, a lone extender;
+                     #  27: a long ⇌ in pieces)
 CACHE_DIR = os.path.join(COURSE_DIR, "cache", "convert", "pages")
 RULE = 2.5        # a box thinner than this is a rule
 STRAIGHT = 0.6    # a line whose ends differ by less than this in x (or y) is vertical (or horizontal)
@@ -112,7 +113,34 @@ def _glyphs(page, named):
             out.append({"c": c, "f": font, "sz": r2(sz), "b": bold, "i": italic, "col": col, "dir": d,
                         "x": r2(ox), "y": r2(y), "bb": [r2(v) for v in bb], "sq": span["seqno"], "n": n, **moved})
             n += 1
-    return _undouble(_shafts(_unflip(page, _settle_case(_minus(_lone_extenders(_ligatures(out)))))))
+    return _undouble(_shafts(_unflip(page, _settle_case(_harpoons(_minus(_lone_extenders(_ligatures(out))))))))
+
+
+def _harpoons(glyphs):
+    """an equilibrium arrow drawn as two rows of pieces, "⎯⎯⇀" over "↽⎯⎯" (MT Extra's long ⇌: old AH Chemistry 2009
+    Q14), is one ⇌ across them, in the text beside it"""
+    heads = [g for g in glyphs if g["c"] in "⇀↽"]
+    if not heads:
+        return glyphs
+    drop = set()
+    for up in (g for g in heads if g["c"] == "⇀"):
+        low = next((g for g in heads if g["c"] == "↽" and 0 < g["y"] - up["y"] < 0.6 * up["sz"]
+                    and g["bb"][0] < up["bb"][2] and up["bb"][0] - 2 * up["sz"] < g["bb"][0]), None)
+        if low is None:
+            continue
+        row = lambda h: [e for e in glyphs if e["c"] == "⎯" and abs(e["y"] - h["y"]) < 0.5
+                         and min(low["bb"][0], up["bb"][0]) - 0.5 * up["sz"] <= e["bb"][0] <= max(low["bb"][2], up["bb"][2])]
+        parts = [up, low] + row(up) + row(low)
+        drop |= {id(e) for e in parts}
+        x0, x1 = min(e["bb"][0] for e in parts), max(e["bb"][2] for e in parts)
+        y = (up["y"] + low["y"]) / 2
+        text = min((e for e in glyphs if id(e) not in drop and e["c"] not in "⎯⇀↽" and not e["c"].isspace()
+                    and abs(e["y"] - y) < 0.5 * up["sz"]), key=lambda e: min(abs(e["bb"][0] - x1), abs(x0 - e["bb"][2])),
+                   default=up)                          # (in the text's font and size, beside it: a text-set equation)
+        glyphs.append({**up, "c": "⇌", "f": text["f"], "sz": text["sz"], "i": text["i"], "b": text["b"], "x": r2(x0),
+                       "y": r2(text["y"]), "bb": [r2(x0), r2(text["y"] - 0.75 * text["sz"]), r2(x1), r2(text["y"] + 0.25 * text["sz"])],
+                       "px": up["x"], "py": up["y"]})
+    return [g for g in glyphs if id(g) not in drop]
 
 
 def _lone_extenders(glyphs):

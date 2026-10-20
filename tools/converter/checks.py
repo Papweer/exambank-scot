@@ -162,9 +162,12 @@ def coverage(spec):
         report["ms"] = _side(ms, spec["ms_segments"], spec["ms_pieces"], slot_glyphs)
     all_q = [s for e in load_index(paper) for s in e["segments"]]
     report["outside"] = _outside(paper, all_q, sorted({s["page"] for s in spec["segments"]}))
-    # totals printed for the question (old and revised papers) must equal its marks
+    # totals printed for the question (old and revised papers) must equal its marks; one inside another question's
+    # region is that one's (the question before's, printed just over this one's top: old AH Chemistry 2007 P2 Q1's (4))
+    others = [s for e in load_index(paper) if (e["part"], e["q"]) != (spec["part"], spec["q"]) for s in e["segments"]]
     found = [v for pno, ts in totals(paper).items() for v, b in ts
-             if any(s["page"] == pno and point_in(centre(b), s["rect"], pad=20) for s in spec["segments"])]
+             if any(s["page"] == pno and point_in(centre(b), s["rect"], pad=20) for s in spec["segments"])
+             and not any(s["page"] == pno and point_in(centre(b), s["rect"]) for s in others)]
     marks = question_marks(spec["id"])
     report["totals"] = {"printed": found, "marks": marks, "ok": all(v == marks for v in found)}
     report["slots"] = Counter(s["kind"] for s in sl)

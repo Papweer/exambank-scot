@@ -4,6 +4,8 @@
   "a124ed71440f276b": {"c": " ", "font": "SymbolMT", "seen": "higher-chemistry modern_2019_paper p22, p51-52: glyph 3 after a 12 pt \"+\" in equations, no ink (a space)"},
   "dcbb32a3ffc01ee9": {"c": "⁻", "font": "Trebuchet2010", "seen": "higher-chemistry modern_2016_paper p15: the charge of \"F⁻\", \"Cl⁻\" in a table of ions, a superior minus drawn raised on the baseline (page.SUPERIOR)"},
   "8033e4e21613b327": {"c": "⁻", "font": "Trebuchet2010-Bold", "seen": "higher-chemistry modern_2016_paper p15: the bold superior minus of the same table's heading row"},
+  "3d9e6b7030e74ed1": {"c": "⇀", "font": "MTExtra", "seen": "ah-chemistry old_ah_2009_paper p5: the upper head of a long equilibrium arrow drawn in two rows of pieces (⎯⎯⇀ over ↽⎯⎯)"},
+  "ba0615fb0eb926b2": {"c": "↽", "font": "MTExtra", "seen": "ah-chemistry old_ah_2009_paper p5: the lower head of the same arrow"},
   "df9610dec503c642": {"c": "H", "font": "Gen_Imprint-MT", "seen": "higher-chemistry old_higher_2008_paper p13: a structural formula's H"},
   "bd35111aa6a22321": {"c": "C", "font": "Gen_Imprint-MT", "seen": "higher-chemistry old_higher_2008_paper p13: a structural formula's C"},
   "41a5b4525c199361": {"c": "5", "font": "Gen_Imprint-MT", "seen": "old_higher_2007_paper p10, sloped label 50m"},

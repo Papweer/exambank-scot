@@ -100,7 +100,8 @@ tools/tests/               pytest units and the layout fixtures shared with Node
   what they print: an en dash half as large again as the text either side is a minus at the text's size (the 2015
   papers' "X – Y"; between digits, a range, an en dash at that size); Symbol's arrow extender "⏐" standing alone is a bar "|" on its neighbours' baseline (old AH
   Chemistry's cell notation, old AH Mathematics' "⏐f(x + h)⏐"); a superior sign named by hand ("⁻", "⁺") is the sign
-  as a superscript (Higher Chemistry 2016's "F⁻" in a table: `page.SUPERIOR`). A Greek capital drawn as a Latin one (Η, Ο, Μ…) in a word of Latin letters or digits is
+  as a superscript (Higher Chemistry 2016's "F⁻" in a table: `page.SUPERIOR`); an equilibrium arrow drawn in two rows
+  of MT Extra's pieces ("⎯⎯⇀" over "↽⎯⎯") is one ⇌ in the text beside it (old AH Chemistry 2009 Q14). A Greek capital drawn as a Latin one (Η, Ο, Μ…) in a word of Latin letters or digits is
   the Latin letter it was typed for (Higher Chemistry 2022's "7Η₂Ο", "Μg(s)"; a Symbol "Ε" for an energy E).
 - **Glyph names** (`names.py`): a table from glyph outline key to character, built per course from every subset's
   traced glyphs and cached. Fallbacks in order: the glyph name in the font program; an installed copy of the font
@@ -560,7 +561,9 @@ PDF, the page, what the region keeps, its rectangle and the code.
 Each stage writes its report per question (`courses/<course>/review/<id>.<stage>.json`):
 
 - **Coverage**: every glyph, drawing item and picture of the question's regions is accounted for exactly once (an
-  object, a slot, or removed furniture); anything missing, doubled or unnamed is listed.
+  object, a slot, or removed furniture); anything missing, doubled or unnamed is listed. The question totals printed
+  in an old paper's margin must equal its marks (a total inside another question's region is that one's: the question
+  before's, printed just over this one's top).
 - **Layout** (before re-setting, under the document's own profile): the layout model's line starts, baselines and
   widths against the original glyphs; beyond 0.5 pt flagged. Documents in the house font are measured with
   `sqa-font`; the others word by word with their own advances.

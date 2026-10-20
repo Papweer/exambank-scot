@@ -184,7 +184,6 @@ Checks (full run): layout 820/877, maths 842/877, coverage 871/877, re-setting 8
 - **Lines a few points narrower than printed (59 questions, 101 lines):** as in N5 Chemistry, most 2-14 pt.
 - **Multiple choice whose options are drawn structures in a grid** (2017 Q28, 2019 Q29, 2024 Q25, old 2010 Q22 and
   Q30): shown as printed, the options not grouped.
-- **Two halves of one long ⇌** (old AH 2009 Q14, MT Extra): unnamed.
 - **Shifted-font lines** (2016 p18 and p20, 2018 p30, 2019 p32; N5 2020 p28): read right through the glyphs' names;
   their labels injected by hand (`parts_overrides.json`).
 - **Overlaps after re-setting (11 questions)**: a figure's line or a formula a re-set text runs into.
