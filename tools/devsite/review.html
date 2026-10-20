@@ -72,6 +72,8 @@
   .conv .uncleared { outline: 2px solid rgba(179, 38, 30, 0.6); outline-offset: 1px; }
   .conv .miss { position: absolute; z-index: 2; border: 1.5px solid rgba(179, 38, 30, 0.75); background: rgba(179, 38, 30, 0.08);
                 border-radius: 2px; }
+  body.no-marks .conv .miss { display: none; }            /* (the marks hidden: the text under them seen whole) */
+  body.no-marks .conv .uncleared { outline: none; }
   .note { color: var(--muted); }
   .saved { color: var(--muted); font-size: 12px; }
   .labels { display: grid; gap: 10px; }
@@ -99,6 +101,7 @@
   <label>Checks <select id="checks"><option value="">all</option><option value="fail">a check fails</option></select></label>
   <label>Labels <select id="doubt"><option value="">all</option><option value="unsure">the model unsure</option><option value="reports">challenging, unlike the reports</option><option value="none">no labels yet</option></select></label>
   <label>Zoom <select id="zoom"><option value="fit" selected>fit</option><option>1</option><option>1.25</option><option>1.5</option><option>2</option></select></label>
+  <label><input id="marks" type="checkbox" checked> Marks</label>
   <input id="find" type="search" placeholder="question id…">
   <span class="counts" id="counts"></span>
   <div class="keys" id="keys">
@@ -114,6 +117,7 @@
     <span><kbd>n</kbd> to look at only</span>
     <span><kbd>f</kbd> a check failing only</span>
     <span><kbd>+</kbd>/<kbd>−</kbd> zoom</span>
+    <span><kbd>m</kbd> marks shown / hidden</span>
     <span><kbd>?</kbd> hide these</span>
   </div>
 </header>
@@ -435,7 +439,8 @@ function setZoom(d) {
 
 document.addEventListener("keydown", e => {
   if (e.key === "Escape" && (e.target.tagName === "INPUT" || e.target.tagName === "SELECT")) { e.target.blur(); return; }
-  if (e.target.tagName === "INPUT" || e.target.tagName === "SELECT" || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.target.tagName === "INPUT" && e.target.type !== "checkbox" || e.target.tagName === "SELECT" || e.ctrlKey || e.metaKey
+      || e.altKey) return;                                 // (typing in a field; the Marks box keeps the keys working)
   if (e.key === "j" || e.key === "ArrowDown") { move(1); e.preventDefault(); }
   else if (e.key === "k" || e.key === "ArrowUp") { move(-1); e.preventDefault(); }
   else if (e.key === "p") toSide("paper");
@@ -450,9 +455,18 @@ document.addEventListener("keydown", e => {
   else if (e.key === "+" || e.key === "=") setZoom(1);
   else if (e.key === "-") setZoom(-1);
   else if (e.key === "?") $("keys").hidden = !$("keys").hidden;
+  else if (e.key === "m") { $("marks").checked = !$("marks").checked; showMarks(); }
 });
 for (const id of ["series", "reset", "state", "checks", "doubt"]) $(id).onchange = () => { filter(shown[cur]?.it.id); show(); };
 $("zoom").onchange = scale;
+// the red marks over the converted side, shown or hidden (they can cover the text they point at); remembered
+function showMarks() {
+  document.body.classList.toggle("no-marks", !$("marks").checked);
+  try { localStorage.setItem("review-marks", $("marks").checked ? "" : "hidden"); } catch {}
+}
+try { $("marks").checked = localStorage.getItem("review-marks") !== "hidden"; } catch {}
+$("marks").onchange = showMarks;
+showMarks();
 $("find").oninput = () => { filter(shown[cur]?.it.id); show(); };
 load();
 </script>
