@@ -145,6 +145,9 @@ Found a mistake, or own something on this site and want it taken down? Write to 
 - _The steps along the top, on hover_: Question {3}: this one / full marks / some marks / no marks / skipped: no mark /
   not done yet / not marked{, some parts not marked}
 - _Next, on hover_: Next question (→)
+- _The sheets panel, over a sheet whose question (as a paper: any question) was sat with an older edition of it (the
+  course's own words, course.json `older`)_: Papers up to 2020 were sat with an earlier edition of the data booklet.
+  Some of its values have changed since. [Higher Chemistry]
 
 **As a paper**
 - _Title and line under it_: Practice paper — As a paper · {12 questions} · {60 marks} · {1 h 10 min}

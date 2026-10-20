@@ -513,7 +513,15 @@ function renderSheets() {
   document.body.classList.add("pr-sheets-open");             // (the page moves over for it, where there is room)
   box.innerHTML = `<div class="pr-sheets" role="complementary" aria-label="${esc(s.title)}">
       <div class="pr-sheets-head">${tabs(C.sheets.map(x => [x.id, esc(x.title)]), PR.sheet, "pr-sheet-tab")}${iconbtn("x", "Close", 'data-act="pr-sheet-close"')}</div>
-      <div class="pr-sheets-body">${s.pages.map(sheetPage(s)).join("")}</div></div>`;
+      ${sheetNote(s)}<div class="pr-sheets-body">${s.pages.map(sheetPage(s)).join("")}</div></div>`;
+}
+// a sheet's own note where the question shown (a whole paper: any of its questions) was sat with an older edition of it
+// than the one shown (Chemistry's data booklet: course.json "older")
+function sheetNote(s) {
+  const R = PR.run, o = s.older;
+  if (!o || !R || state.arg !== "do") return "";
+  const ids = R.mode === "one" ? [R.items[R.i]?.id] : R.items.map(it => it.id);
+  return ids.some(id => C.byId[id] && year(C.byId[id]) <= o.to) ? `<p class="pr-sheets-note">${esc(o.note)}</p>` : "";
 }
 function setSheet(id) {
   PR.sheet = id;

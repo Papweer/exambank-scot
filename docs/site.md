@@ -84,7 +84,8 @@ draws no zoomed text below 9 px.
 What the site knows of a course: its data, and its profile, `profiles.js`'s `BASE` (what the SQA sciences share:
 command words, kinds' names, the booklets as page recipes with the covers' paragraphs and the notice) with the
 course's own over it (its data's `profile.json`, from `course.json`: series, share codes, multiple-choice letters,
-units' short names, the exam's sections, Section 1's sample question, sheets). Units take their colours in the
+units' short names, the exam's sections, Section 1's sample question, sheets: a sheet sat in editions names its own
+and the papers sat with an older one, `older`, which Practice's sheets panel notes beside them). Units take their colours in the
 taxonomy's order (a unit with no question on the course is grey). Each page keeps its state for each course
 (`perCourse`). The course picker lists the courses the site takes (`nav.js`, `CATALOGUE`: those whose questions can
 be practised one at a time, `docs/subjects.md`), each by level; one without questions yet is greyed out and cannot be

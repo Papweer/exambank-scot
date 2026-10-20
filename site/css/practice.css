@@ -192,6 +192,7 @@
 .pr-sheets { display: flex; flex-direction: column; height: 100%; overflow: hidden; border: 1px solid var(--surface1); border-radius: var(--r-panel); background: var(--base); box-shadow: var(--shadow-pop); }
 .pr-sheets-head { display: flex; align-items: center; gap: 8px; padding: 10px 10px 10px 12px; border-bottom: 1px solid var(--surface1); }
 .pr-sheets-head .iconbtn { margin-left: auto; }
+.pr-sheets-note { margin: 0; padding: 8px 12px; border-bottom: 1px solid var(--surface1); font-size: 0.875rem; color: var(--subtext0); }
 .pr-sheets-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior-y: none; display: flex; flex-direction: column; gap: 10px; padding: 10px 10px 0; border-bottom: 10px solid transparent; background: var(--mantle); }
 .pr-sheetpage { position: relative; flex: none; overflow: hidden; border-radius: var(--r-sheet); background: #fff; filter: var(--paper-filter); }
 .pr-sheetpage img { position: absolute; display: block; max-width: none; height: auto; }

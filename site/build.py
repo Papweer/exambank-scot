@@ -223,7 +223,7 @@ def write_sheets(course, data, order, out):
             box = [max(0, x0 - pad), max(0, y0 - pad), min(w, x1 + pad), min(h, y1 + pad)]
             crops.append({"src": url, "crop": [round(box[0] / w, 4), round(box[1] / h, 4), round(box[2] / w, 4), round(box[3] / h, 4)],
                           "aspect": round((box[2] - box[0]) / (box[3] - box[1]), 4)})
-        sheets.append({"id": m["id"], "title": m["title"], "pages": crops})
+        sheets.append({"id": m["id"], "title": m["title"], "pages": crops, **{k: m[k] for k in ("edition", "older") if k in m}})
     return sheets
 
 

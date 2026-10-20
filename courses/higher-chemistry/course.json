@@ -17,7 +17,8 @@
  "share_codes": ["modern", "old_higher", "revised_higher"],
  "options": "ABCD",
  "sheets": [
-  {"id": "databooklet", "title": "Data booklet", "file": "data_booklet.pdf"}
+  {"id": "databooklet", "title": "Data booklet", "file": "data_booklet.pdf", "edition": "June 2021",
+   "older": {"to": 2020, "note": "Papers up to 2020 were sat with an earlier edition of the data booklet. Some of its values have changed since."}}
  ],
  "exam": {"mcq": {"marks": 20, "minutes": 32}, "written": {"marks": 80, "minutes": 118}},
  "sample": {"q": "To show that the ink in a ball-pen consists of a mixture of dyes, the method of separation would be",

@@ -218,7 +218,9 @@ def sheet_png(page, path):
 def resources():
     """the course's sheets (course.json "sheets": a data sheet, a relationships sheet…) as resources, a page each, an
     image of it: given pages of the newest question paper ("pages"), or every page with text of a file in the course's
-    papers folder ("file": the relationships sheet from sqa.org.uk, its cover left out); returns their ids"""
+    papers folder ("file": the relationships sheet from sqa.org.uk, its cover left out), with its edition and the papers
+    sat with an older one where course.json names them ("edition", "older": {"to": year, "note"}: Chemistry's data
+    booklet); returns their ids"""
     done = []
     for sheet in CONFIG.get("sheets", []):
         rid = sheet["id"]
@@ -238,7 +240,8 @@ def resources():
             w, h = sheet_png(page, os.path.join(OUT, src))
             out.append({"w": w, "h": h, "objects": [{"id": "o1", "t": "img", "src": src, "x": 0, "y": 0, "w": w, "h": h}]})
         save_json(os.path.join(OUT, "res", f"{rid}.json"), {"format": 1, "course": COURSE, "id": rid,
-                                                             "title": sheet["title"], "pages": out})
+                                                             "title": sheet["title"], "pages": out,
+                                                             **{k: sheet[k] for k in ("edition", "older") if k in sheet}})
         done.append(rid)
     return done
 
