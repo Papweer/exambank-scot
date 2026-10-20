@@ -163,21 +163,28 @@ def _page(src, page):
     return _pages[(src, page)]
 
 
+def _origin(g):
+    """where a glyph printed (page.py moves a few to where they are read: a lone extender to its line's baseline)"""
+    return g.get("px", g["x"]), g.get("py", g["y"])
+
+
 def _grid(glyphs):
     out = {}
     for g in glyphs:
-        out.setdefault((round(g["x"]), round(g["y"])), []).append(g)
+        gx, gy = _origin(g)
+        out.setdefault((round(gx), round(gy)), []).append(g)
     return out
 
 
 def _glyph_at(grid, x, y, c):
     """the page glyph drawn at (x, y): its origin there (or a fake bold's second copy beside it)"""
     near = [g for dx in (-1, 0, 1) for dy in (-1, 0, 1) for g in grid.get((round(x) + dx, round(y) + dy), ())]
-    exact = [g for g in near if abs(g["x"] - x) <= NEAR and abs(g["y"] - y) <= NEAR]
+    off = lambda g: (abs(_origin(g)[0] - x), abs(_origin(g)[1] - y))
+    exact = [g for g in near if max(off(g)) <= NEAR]
     if exact:
-        return min(exact, key=lambda g: (g["c"] != c, abs(g["x"] - x) + abs(g["y"] - y)))
-    bold = [g for g in near if g["c"] == c and abs(g["x"] - x) <= BOLD and abs(g["y"] - y) <= BOLD]
-    return min(bold, key=lambda g: abs(g["x"] - x) + abs(g["y"] - y)) if bold else None
+        return min(exact, key=lambda g: (g["c"] != c, sum(off(g))))
+    bold = [g for g in near if g["c"] == c and max(off(g)) <= BOLD]
+    return min(bold, key=lambda g: sum(off(g))) if bold else None
 
 
 class _Boxes:

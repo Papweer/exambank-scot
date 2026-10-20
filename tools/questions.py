@@ -283,10 +283,23 @@ def find_anchors(paper, pages):
     return anchors
 
 
+OPEN, CLOSE = "([{", ")]}"
+
+
 def start_y(pg, a, x0, x1):
     """a question's top: 6 pt above its number, or above its first line's formula where that rises higher (a
-    fraction's numerator: AH Mathematics 2025 P1 Q2's "(2x³ + x)/…")"""
-    return min(a["y"] - 6, line_top(pg["words"], x0, x1, a["y"]) - 2)
+    fraction's numerator: AH Mathematics 2025 P1 Q2's "(2x³ + x)/…"), or a matrix's rows over the line, between a
+    bracket pair on it (old AH Mathematics 2011 Q4's first row, a line above its "4.")"""
+    top = min(a["y"] - 6, line_top(pg["words"], x0, x1, a["y"]) - 2)
+    line = sorted((w for w in pg["words"] if w[1] < a["box"][3] and w[3] > a["box"][1] and x0 <= w[0] <= x1),
+                  key=lambda w: w[0])                     # (what stands on its line, reaching above or below it)
+    for k, w in enumerate(line):
+        if w[4] in OPEN and w[3] - w[1] > 1.5 * (a["box"][3] - a["box"][1]):     # (a tall bracket, rows inside it)
+            shut = next((v for v in line[k + 1:] if v[4] == CLOSE[OPEN.index(w[4])]), None)
+            if shut:
+                rows = [v[1] for v in pg["words"] if w[2] <= v[0] and v[2] <= shut[0] and a["y"] - 25 < v[1] < a["y"] - 2]
+                top = min([top] + [y - 2 for y in rows])
+    return top
 
 
 def segments_for(paper, pages, a, nxt, default_top):

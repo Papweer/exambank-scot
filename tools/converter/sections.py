@@ -22,13 +22,13 @@ piece's frame. Each section keeps `_lines` (its chunks' glyphs and measured posi
 """
 import math, re, statistics
 from converter import lines, layout
-from converter.page import by_height, band
+from converter.page import by_height, band, pages
 from converter.furniture import furniture
 from converter.slots import slots
 from converter.profile import profile
 from converter.textprofile import text_profile
 from converter.faces import family, HOUSE
-from converter.maths import formulas
+from converter.maths import formulas, on_diagonal
 from converter.runs import runs as make_runs, underline_rules
 from converter.options import KEYS
 from converter.geometry import centre_in
@@ -96,6 +96,32 @@ def own_of(src):
     return {"sqa": prof["body"]["font"] == HOUSE, "space": tp["space"], "kern": tp["kern"]}
 
 
+def _strokes(glyphs, ds, src, page):
+    """the slanted lines that cut a line of text (lines.chunks): a structural formula's bonds, as their boxes; not a
+    stroke read as a character (a slash), one inside a formula (a cancel), nor a root sign drawn in text (old AH
+    Mathematics 2013 scheme Q7's "1 − √3 i": its stroke rises to its vinculum, on the page, which can be outside the
+    region, and the short stroke falling to its foot)"""
+    read = {g["drawn"] for g in glyphs if "drawn" in g}
+    boxes = [g["bb"] for g in glyphs if g.get("maths")]
+    inside = lambda r: any(b[0] - 1 <= (r[0] + r[2]) / 2 <= b[2] + 1 and b[1] - 1 <= (r[1] + r[3]) / 2 <= b[3] + 1
+                           for b in boxes)
+    cands = [(d, on_diagonal(d, 1.5)) for i, d in ds if i not in read and d["k"] == "shape"
+             and 3.0 <= d["r"][3] - d["r"][1] <= 40.0 and 1.0 <= d["r"][2] - d["r"][0] <= 40.0 and not inside(d["r"])]
+    cands = [(d, up) for d, up in cands if up or on_diagonal(d, 1.5, rising=False)]
+    if not cands:
+        return []
+    starts = {}                                           # the left ends of the page's level lines, by 2 pt cells
+    for d in pages(src)[page]["drawings"]:
+        if d["k"] == "h":
+            starts.setdefault((round(d["r"][0] / 2), round(d["r"][1] / 2)), []).append((d["r"][0], d["r"][1]))
+    meets = lambda x, y: any(abs(a - x) <= 2.0 and abs(b - y) <= 2.0 for cx in (-1, 0, 1) for cy in (-1, 0, 1)
+                             for a, b in starts.get((round(x / 2) + cx, round(y / 2) + cy), ()))
+    roots = [d["r"] for d, up in cands if up and meets(d["r"][2], d["r"][1])]   # (rising to a vinculum)
+    foot = lambda r: any(abs(r[2] - q[0]) <= 1.5 and abs(r[3] - q[3]) <= 1.5 and r[3] - r[1] <= 0.6 * (q[3] - q[1])
+                         for q in roots)              # (falling to the foot of one: the root's tick)
+    return [d["r"] for d, up in cands if not (up and d["r"] in roots) and not (not up and foot(d["r"]))]
+
+
 def _line_records(src, page, rect, gs, ds, options=False):
     prof, tp = profile(src), text_profile(src)
     body = family(prof["body"]["font"] or "")
@@ -105,6 +131,7 @@ def _line_records(src, page, rect, gs, ds, options=False):
     glyphs, _ = formulas(gs, [(i, d) for i, d in ds if i not in taken], body, tp["widest"], size,
                              has_char=layout.has_char, where=(src, page))
     vrules = [d["r"] for _, d in ds if d["k"] == "v"]
+    strokes = _strokes(glyphs, ds, src, page)
     under = underline_rules(gs, ds)
     hrules = [d["r"] for i, d in ds if i in under]
     m = layout.metrics()["Regular"]
@@ -120,7 +147,7 @@ def _line_records(src, page, rect, gs, ds, options=False):
     for k, ln in enumerate(lns):
         if all(g["c"].isspace() for g in ln):
             continue
-        cs = lines.chunks(ln, tp["widest"], vrules, tp["space"], starts)
+        cs = lines.chunks(ln, tp["widest"], vrules, tp["space"], starts, strokes)
         base = lines.line_baseline(ln)
         for c in cs:
             printed = [g for g in c if not g["c"].isspace()]

@@ -25,14 +25,13 @@ where the reviewer should look.
 import functools, json, os, shutil, socket, subprocess, threading
 import numpy as np
 import pymupdf
-from common import COURSE, COURSE_DIR, ROOT, SITE_DIR, pdf_path
+from common import COURSE, COURSE_DIR, ROOT, SITE_DIR
 from converter import export, layout, look
 from converter.store import code_stamp
 from converter.page import pages
 from converter.furniture import furniture
 from converter.profile import profile
 from converter.faces import HOUSE
-from converter.spec import parse_id
 
 SCALE = 3
 SHIFT = 2               # px: the best alignment of a word is searched this far each way

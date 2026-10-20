@@ -29,14 +29,16 @@ FIXED = [re.compile(p) for p in (r"^spaceforworkingandanswer", r"\(continued\)",
                                  r"^donotwriteonthispage", r"^\(anadditional", r"^additionalspaceforanswers",
                                  r"^\[additional", r"^totalmarks\d+$", r"^answerallthequestions",
                                  r"lookingformoreresources\?visitscotpapers", r"^candidatesareremindedthattheanswer",
-                                 r"^\d+marksareavailableinthissection", r"^allanswersmustbewrittenclearlyandlegibly")]
+                                 r"^\d+marksareavailableinthissection", r"^allanswersmustbewrittenclearlyandlegibly",
+                                 r"^writeyouranswerstoquestions\d+to\d+")]
 # (old AH Mathematics' heading over its first questions and its schemes' "END OF SOLUTIONS", unbracketed;
 # scotpapers.com's stamp at the foot of every page of its files; old Higher Chemistry's "Candidates are reminded that
 # the answer sheet must be placed inside the front cover of this answer book." closing Section A; old AH Chemistry's
 # Section B opening "60 marks are available in this section of the paper. All answers must be written clearly and
-# legibly in ink.", set in roman)
+# legibly in ink.", set in roman; old and Revised Higher Physics 2011-2015's "Write your answers to questions 21 to
+# 31 in the answer book." closing the multiple choice under its last question, no heading over it)
 # (a heading set apart from "— 25 marks": "SECTION 1"; a question's total under its last part: N5 2014's "Total marks 8")
-RUNS_ON = re.compile(r"^candidatesareremindedthattheanswer")   # a fixed phrase running on to its full stop
+RUNS_ON = re.compile(r"^candidatesareremindedthattheanswer|^writeyouranswerstoquestions")   # running on to its stop
 SECTION = re.compile(r"^section(\d+|[a-z])")         # a section's heading: the bold lines set under it are its instructions
 # (marking tables' column titles, vocabulary.HEADER_WORDS: "for" counts only after "awarded", Mathematics' "Marks
 # awarded for", never N5 2022 scheme Q9's "Mark for p/T"; the margin words, MARGIN_WORDS, upper case only)

@@ -94,8 +94,13 @@ tools/tests/               pytest units and the layout fixtures shared with Node
   encodings and private-use codes mapped (MT Extra's in its own encoding: its 0x26 is the dot accent, not Symbol's
   "&"; its 0x6F the ring old 2007 sets a degree sign with; the Royal Society of Chemistry's font, Higher Chemistry's
   equation arrows from 2015, its "Ý" and "∏" the equilibrium arrow ⇌ and its "↓" the arrow →: `symbols._RSC`); a
-  ligature split into its letters sharing its width. Characters are kept as printed (· and ∙ both stay); the checks
-  compare canonical forms. A Greek capital drawn as a Latin one (Η, Ο, Μ…) in a word of Latin letters or digits is
+  ligature split into its letters sharing its width (where MuPDF gives a ligature's later letters no width at its
+  start, as in the Imprint papers' "fl" and "fi", they are placed at its end: no gap opens before the next letter).
+  Characters are kept as printed (· and ∙ both stay); the checks compare canonical forms. A few glyphs are read for
+  what they print: an en dash half as large again as the text either side is a minus at the text's size (the 2015
+  papers' "X – Y"; between digits, a range, an en dash at that size); Symbol's arrow extender "⏐" standing alone is a bar "|" on its neighbours' baseline (old AH
+  Chemistry's cell notation, old AH Mathematics' "⏐f(x + h)⏐"); a superior sign named by hand ("⁻", "⁺") is the sign
+  as a superscript (Higher Chemistry 2016's "F⁻" in a table: `page.SUPERIOR`). A Greek capital drawn as a Latin one (Η, Ο, Μ…) in a word of Latin letters or digits is
   the Latin letter it was typed for (Higher Chemistry 2022's "7Η₂Ο", "Μg(s)"; a Symbol "Ε" for an energy E).
 - **Glyph names** (`names.py`): a table from glyph outline key to character, built per course from every subset's
   traced glyphs and cached. Fallbacks in order: the glyph name in the font program; an installed copy of the font
@@ -116,7 +121,9 @@ tools/tests/               pytest units and the layout fixtures shared with Node
 - **Row**: the glyphs on one baseline along their direction (origins within 0.5 pt), scripts attached. Rotated
   glyphs are grouped along their own direction first.
 - **Chunk**: a run of a row's glyphs with no gap wider than the document's widest word space and no vertical rule
-  between them. InDesign writes a tab as a space followed by a jump, so a jump after a space also cuts a chunk; after
+  between them, nor a slanted stroke in a gap of a third of an em or more (a structural formula's bond: Higher
+  Chemistry 2016 Q6's "CH₂" and "CH" either side of one; never a slash read as a character, a stroke inside a formula
+  or a root sign drawn in text, found by its stroke rising to a vinculum's start). InDesign writes a tab as a space followed by a jump, so a jump after a space also cuts a chunk; after
   a label ("•", "I", "1.") any jump beyond a word space does, and the label, a `tab` run and the text become one
   hanging paragraph. A line whose spaces are all alike is justified and keeps them up to 1 em. In a multiple-choice
   question, an option's letter at a line's start is its own chunk after a jump with no space glyph where the line's
@@ -126,7 +133,9 @@ tools/tests/               pytest units and the layout fixtures shared with Node
 - **Spaces**: InDesign's fixed spaces narrower than a word space (sixth, thin, hair: "m s⁻¹" has a sixth space) are
   kept as those characters; `sqa-font` has them at InDesign's widths. So are an en or em space after an equation's
   arrow or its plus on the line (never a raised charge's): Higher Chemistry sets its equations so, "2AlCl₃(aq) +
-  3K₂CO₃(aq) → Al₂(CO₃)₃(s)".
+  3K₂CO₃(aq) → Al₂(CO₃)₃(s)". Words placed apart with no space glyph between them get a space back, after a script too
+  (at its base's size: "cm³ of", "1s² 2s² 2p⁶"). In a formula, a sign opening it and set apart from what follows keeps
+  that gap (`+\ \tfrac{7}{2}`: MathJax spaces a leading sign by nothing; Higher Chemistry 2016 Q16's "+ ⁷⁄₂O₂").
 - **Hidden content**: glyphs the text layer drops (clipped away), drawings their clips hide and white text on white
   paper are not content.
 - **Object**: the format's objects in the piece's frame, each with `from`, its box before re-setting. Coordinates are
@@ -238,7 +247,14 @@ its own (Symbol has none: "ê" is the bracket piece ⎢, revised AH 2014's schem
   denominator is its first line under the bar, found by its full-size letters and digits, with what is set into that
   line or reaches well into it (a tall bracket and the lines it holds: N5 2023 Q10's "1/((2.0 × 10⁻⁴)/9)"): the line
   under it is never the denominator's, though within DEN of the body size (2026 AH scheme Q13's working set at 7 pt,
-  its "W = QV" under a denominator)); roots from a bar with a stroke, or a "√" glyph over what follows; tall brackets as
+  its "W = QV" under a denominator); a part's own row is the one nearest the bar not set as scripts after a larger
+  glyph, and a row further off joins it only within 0.75 em of the last joined (`maths.LINKED`: a script, what stands
+  beside a fraction in it) or with another bar between it and the own row (a fraction in the part): a line of working
+  above a numerator or an evaluation's limit under a denominator stays out (old AH 2010 scheme Q12's "x = p/q − 2"
+  over "= (p − 2q)/q", 0.88 em apart; 2017 AH scheme Q6's ½ over its 0); a glyph hanging from another bar is never a
+  part's script (old AH 2011 scheme Q3's small "dy/dx" over the next line's "2x")); constructs that share a glyph or
+  drawing, or whose boxes overlap by a quarter of the lower's height, are one formula (a fraction in a bracket), never
+  two lines of working whose glyphs' em boxes touch; roots from a bar with a stroke, or a "√" glyph over what follows; tall brackets as
   `\left( … \right)` (pieces stacked at one x, a new bracket starting at a top piece under a finished one: brackets
   set one under the other), one with no partner in its formula (an evaluation's "[" whose "]" ends the next line's, a
   brace by two lines: old AH 2011 scheme Q2) and a drawn bar at TeX's fixed size nearest its printed height
@@ -296,7 +312,8 @@ modulus's bar (2016 AH scheme Q13's "ln|x + 4|"; MathType draws them), seeding a
   glyph 1.3 times its size or taller is a tall bracket: it starts a formula, stacks as pieces do (a matrix, `\left(
   … \right)`) or takes TeX's fixed size alone (old AH 2010 scheme Q14's "AB = (…)(…) = (…)", text before).
 - **MathType's pieces**: a tall integral printed as ⌠ over ⎮ over ⌡ (Symbol F3-F5, Adobe's private-use extension) is
-  one construct, read as ∫; prime-only rows (′ ″ ‴ raised 0.15 em) join the row whose glyphs span them ("l′", "t′").
+  one construct with the limits set against its top and foot, read as ∫ at the size switch nearest its printed height
+  (`\mathop{\huge\displaystyle\int}\limits_{3}^{4}`: 2016 AH scheme Q13's, 2.9 em; `tex._large`); prime-only rows (′ ″ ‴ raised 0.15 em) join the row whose glyphs span them ("l′", "t′").
   A numerator's box may reach a font's descent under its bar (old AH Mathematics 2015 Q1's "2/x") where its baseline
   stands clear of the bar, 0.05 em (old 2011 scheme Q2's ½ set tight on its 4 pt bar): a graph's line through a
   label's "1" is no bar (Higher 2024 Q14's "1/I (A⁻¹)"); a denominator's box may reach over it by 0.3 em of its size.
@@ -434,7 +451,9 @@ MS or Times): checked first under their own profile, then re-set deterministical
    tenth too wide (a fifth where an object or a rule beside it ends its room: an old scheme header's "Inner Margin"),
    when it is set that much smaller with its breaks kept; justified paragraphs become ragged right (re-set lines come
    out about 9% shorter; the user's choice); a one-line text of three words or fewer is a label, set smaller to its
-   room rather than wrapped;
+   room rather than wrapped; a multiple-choice option's texts have the room their option has in the piece (to what
+   stands beside it, not only their printed width), and one re-broken all the same is reported and pushes what is
+   under it in the option, and the options under it, down (old AH Chemistry 2007 Q23's option B ran into option C);
 3. the Imprint papers take the modern spacing (`lf`, `ps`, scripts) from the newest paper in the house font;
 4. compaction: each object keeps its printed gap to the nearest object above it that overlaps it horizontally, so
    everything below shortened text moves up and nothing moves into a figure beside it; slots move with their line,

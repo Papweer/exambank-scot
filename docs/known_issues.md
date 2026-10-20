@@ -13,13 +13,6 @@ Problems found and left for later, so they are not forgotten. Remove an entry wh
 
 ## Converter
 
-- **A space after an fi or fl ligature in the Imprint papers (16 words, 9 questions).** "fl ash", "fi nd", "modifi ed",
-  "specifi c" in old Higher 2012–2015 and revised Higher 2012 (found 2026-10-17 in the search text; scheme sides not
-  counted). MuPDF reports the ligature as "f" at the ligature's full width and a zero-width "l" or "i" at its end, the
-  next letter starting there: nothing is printed between them. Most such words come out whole ("fixed", old 2012 P1
-  Q5; "flight", revised 2012 P1 Q6), so
-  something about these lines (re-setting, the chunking's gaps) reads a word space after the ligature. A fix: a
-  zero-width glyph at the end of the glyph before it joins that glyph's word.
 - **A fraction whose denominator is a drawn root is read in pieces (1 formula).** The bar's denominator is looked for
   within 1.5 em under it; a tall root drawn as line art starts lower, so "t′ = t/√(1 − (v/c)²)" is read as "t′ =",
   "t" and the root, with the bar drawn as a figure of its own (2019 scheme Q7 (c)(ii)). It looks as printed. A fix:
@@ -37,12 +30,6 @@ Problems found and left for later, so they are not forgotten. Remove an entry wh
 - **An exponent after a closing bracket sits lower than printed.** MathType raises it to the bracket's top ("(…)²"),
   TeX by its own rule, up to 0.4 em lower (2015 scheme Q3 (a)). No MathJax parameter moves it without moving the
   exponents of capitals too; the maths check allows 0.45 em for it.
-- **The text in a multiple-choice option is re-set without being reported.** `reset.py` re-sets an option's texts
-  through its group (`_group`) and keeps the option's printed height: a re-broken or shrunk option text is never in
-  the report (`rebroken`, `shrunk`, `fitted`, so the review list does not flag it), nothing under it moves down, and
-  the overlap check measures its old box (found by the 2026-10-17 code review, not seen in the output yet; `fitted`
-  is not set up for it, and `review.py` does not read `fitted`). A fix changes output: check it with the sample's
-  regress diff.
 - **Paper tables whose content leaves its cells (2).** Old 2012 P1 Q24, old 2008 P1 Q15: a cell's text reaches past its
   cell's edge (as printed or by a mis-read column). (Modern 2020 P2 Q14 (b) and 2017 P2 Q12 (c) were circuits whose
   cells' dashed boxes were read as tables, fixed 2026-10-13: a dashed line is no table rule.)
@@ -117,10 +104,6 @@ Problems found and left for later, so they are not forgotten. Remove an entry wh
   beside "Wire extension (mm)" over "1 | 2 | Mean": the grid has the lower header row only, and those three texts
   sit 6 pt above their cells (the structure check names them).
 - **A figure file missing 2 of its 97 drawings (revised AH 2013 Q13).** Its check reports it.
-- **The instruction closing Paper 1's multiple choice is kept in its last question (9 questions).** "Write your
-  answers to questions 21 to 3x in the answer book." prints under question 20 in old Higher 2011–2015 and revised
-  Higher 2012–2015 Paper 1, and comes out as the stem's last text of Q20 (in the question and its search text). Found
-  2026-10-14 while counting command words. A fix: furniture recognises a section's closing instruction.
 
 ## AH Mathematics (courses/ah-mathematics/, 2026-10-19)
 
@@ -143,12 +126,13 @@ Problems found and left for later, so they are not forgotten. Remove an entry wh
   its Commonly Observed Responses is not drawn.** The row keeps the vertical rules the paper prints (`rules`,
   `lrules`); the horizontal ones inside a marking row are not stored. Five rows keep odd column roles (2017 Q15 (c),
   2019 Q17 (c)(i), 2021 P2 Q13 (e), 2026 P1 Q5 (c), old 2013 Q10 (b)).
-- **The old schemes' stacked working read in pieces (15 formulas: old AH 2008 Q5, 2009 Q1 (b), 2011 Q3, Q7, Q9,
-  Q11 (a) and (b), Q13, Q14, Q16 (two), 2012 Q2, Q14 (two), Q16).** Lines of working set one under another with
-  their fractions (old AH 2008-2012 schemes) are read as several formulas, one of them taking pieces of two or three
-  lines; neither the rules nor the model can give that one alone (its glyphs are part of a pile). They fail the
-  maths check and print as the rules read them. A fix: a pile read as one formula (`aligned` rows, as AH Physics'
-  piles inside one bracket are by hand).
+- **The old schemes' stacked working read in pieces (19 formulas: old AH 2011 Q7, Q11, Q16, 2012 Q16).** Lines of
+  working set one under another with their fractions (old AH 2008-2012 schemes) are read as several formulas, one of
+  them taking pieces of two or three lines; they fail the maths check and print as the rules read them. Since
+  2026-10-20 a fraction's part takes only the rows joined to its own (`maths.joined_rows`) and two constructs merge
+  only where they overlap by a quarter of their height, which read 2008 Q5, 2009 Q1 (b), 2011 Q3, Q9, Q13, Q14, 2012
+  Q2 and Q14 whole. A fix for the rest: a pile read as one formula (`aligned` rows, as AH Physics' piles inside one
+  bracket are by hand).
 - **The 2019 paper's display formulas drawn as outlines stay pictures.** Formulas on a line of their own (its
   matrices, equations set apart) are drawn as paths with no text; with no word on their line they are not found as
   formulas, so they print as the paper's drawing (exact, but neither text nor editable, and the classification reads
@@ -160,11 +144,9 @@ Problems found and left for later, so they are not forgotten. Remove an entry wh
   Revised Higher) or 2014 (CfE) editions; only the June 2021 one (reprinted January 2026) was found, the SQA's older
   files being on the Wayback Machine only. Practice notes the difference beside those papers (course.json `older`).
   A fix: the older editions as sheets of their own, each paper naming its own.
-- **No course reports before 2022.** The CfE and old papers' challenging labels are the model's alone. The SQA's
-  item statistics (each multiple-choice option's share, each part's average mark) printed in jabchem's schemes for
-  2019 and 2022-2026, and jabchem's scanned multiple-choice data for older years, could check them.
-- **The 2015 paper's ½ set larger (4 formulas).** Its case fractions' digits stand at 0.82 of the text (the other
-  papers' 0.63), so they are not read as case fractions and draw 1.3 times too tall.
+- **No course reports before 2022.** The schemes' item statistics now measure the multiple choice of 2015-2019 and
+  every part of 2022-2026 (`tools/itemstats.py`); the CfE and current written parts of 2015-2020 and every old and
+  Revised Higher label are the model's alone.
 - **Old and Revised Higher's scheme working (about 25 formulas).** Word's fractions in the 2007-2013 schemes ("65 ×
   5·9 / 100") draw a mark or two the print does not have (MathJax's spacing about × and the decimal point); old 2010
   Q40's nuclear symbols read as scripts ("20₈7₂"); old 2014's and Revised 2014's bold italic c and a (a capacity's
@@ -176,3 +158,34 @@ Problems found and left for later, so they are not forgotten. Remove an entry wh
   over "GFM = 79.9 g"): it prints as printed, but its text reaches the classifier as a figure's labels in another
   order.
 - **⇌ and → cannot be typed in the editor** without a character palette.
+
+## National 5 Chemistry (courses/n5-chemistry/, 2026-10-20)
+
+Checks (full run): layout 396/438, maths 423/438, coverage 438/438, re-setting 438/438, structure 431/438.
+
+- **Lines a few points narrower than printed (44 questions, 98 lines):** options set in tab columns two ems apart
+  (2016 Q1's "NaCl(s) + H₂O(ℓ)", 13 pt short, its letters not found as options either; 2019 Q16), a structural formula's
+  label with a space set at subscript level ("CH₃ H", 6 pt), and odd gaps the rules match only near. Equations with an
+  em, an en or any wider gap beside their signs, and lines whose spaces print stretched, are kept.
+- **"Circle the correct word" choices stacked in one bracket** ("(hydroxide / hydrogen)", 2015 Q4, 2016 Q5 and Q11,
+  2018 Q4 and Q12): read right, as a matrix of words, but their brackets are outlines, so the maths check fails them.
+- **A table whose middle column's text leaves its cells** (2024 P2 Q8's titres; 2016 P2 Q3, 2018 P2 Q1, 2026 P2 Q3 and
+  Q11 alike: 12 objects).
+- **Reports before 2022 are not in the bank**; the schemes' item statistics cover the multiple choice of 2014-2019 and
+  everything of 2022-2026, so only 2014-2020's written parts keep the model's challenging labels.
+- **The data booklet's older editions** (before June 2021) are not to be found: Practice notes the difference beside
+  papers up to 2020 (scotpapers' copy is January 2026's).
+
+## Advanced Higher Chemistry (courses/ah-chemistry/, 2026-10-20)
+
+Checks (full run): layout 820/877, maths 842/877, coverage 871/877, re-setting 866/877, structure 869/877.
+
+- **Lines a few points narrower than printed (59 questions, 101 lines):** as in N5 Chemistry, most 2-14 pt.
+- **Multiple choice whose options are drawn structures in a grid** (2017 Q28, 2019 Q29, 2024 Q25, old 2010 Q22 and
+  Q30): shown as printed, the options not grouped.
+- **Two halves of one long ⇌** (old AH 2009 Q14, MT Extra): unnamed.
+- **Shifted-font lines** (2016 p18 and p20, 2018 p30, 2019 p32; N5 2020 p28): read right through the glyphs' names;
+  their labels injected by hand (`parts_overrides.json`).
+- **Overlaps after re-setting (14 questions)**: a figure's line or a formula a re-set text runs into.
+- **Reports before 2022 are not in the bank**; the item statistics cover the multiple choice of 2016-2019 and everything
+  of 2022-2026: 2020's papers and the old and Revised AH (2007-2015) keep the model's challenging labels.

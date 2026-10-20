@@ -384,15 +384,21 @@ def rule_between(vrules, x0, x1, base, size):
     return any(x0 - 0.3 <= (v[0] + v[2]) / 2 <= x1 + 0.3 and v[1] <= base and v[3] >= base - 0.5 * size for v in vrules)
 
 
-def chunks(line, widest, vrules=(), space=None, starts=None):
+def chunks(line, widest, vrules=(), space=None, starts=None, strokes=()):
     """a line cut where its glyphs leave a gap wider than `widest` em (the document's widest word space, measured from
     the end of one printed glyph to the start of the next, so a space followed by a tab's jump cuts too) or a vertical
     rule [x0, y0, x1, y1] stands between them. A line whose spaces are all alike (three or more) is justified text
     stretched further than usual, and keeps them up to UNIFORM_MAX em (any width when the line is words). starts, in a
     multiple-choice question's piece only: where the region's lines start (an option's letter followed past a word space
     by text starting where an option's next line does, or by a jump with no space glyph where the line's words have
-    theirs, is its own chunk, however a justified line stretches its spaces)."""
+    theirs, is its own chunk, however a justified line stretches its spaces). strokes: slanted lines (a structural
+    formula's bonds, as their boxes) that cut a line as a vertical rule does where one stands in a gap of a third of an
+    em or more between its glyphs (Higher Chemistry 2016 Q6's "CH₂" and "CH" either side of a bond)."""
     gaps = space_gaps(line)
+    if strokes:                                           # (those crossing the line: a graph page has thousands)
+        level = [g for g in line if not g["c"].isspace()]
+        ys, big = [g["y"] for g in level] or [0.0], max((g["sz"] for g in level), default=0.0)
+        strokes = [v for v in strokes if v[1] <= max(ys) and v[3] >= min(ys) - 0.5 * big - 1.0]
     printed = [g["c"] for g in line if not g["c"].isspace()]
     prose = len(printed) >= 12 and sum(c.isalpha() for c in printed) >= 0.6 * len(printed)
     if len(gaps) >= 3 and max(gaps) - min(gaps) <= UNIFORM and max(gaps) <= UNIFORM_MAX:
@@ -433,6 +439,8 @@ def chunks(line, widest, vrules=(), space=None, starts=None):
                                                           # 2012 Q24's "D Benzene undergoes …")
             if not cut and vrules and g["dir"] == [1.0, 0.0]:
                 cut = rule_between(vrules, end, a, g["y"], g["sz"])
+            if not cut and strokes and g["dir"] == [1.0, 0.0] and a - end >= 0.33 * g["sz"]:
+                cut = rule_between(strokes, end, a, g["y"], g["sz"])
             if cut:
                 while cur and cur[-1]["c"].isspace():
                     cur.pop()

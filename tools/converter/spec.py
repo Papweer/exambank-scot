@@ -89,6 +89,11 @@ def _fill_gaps(pieces, segments, lead_key=None, src=None):
                 r["rect"] = [r["rect"][0], top, r["rect"][2], r["rect"][3]]
             elif lead_key and pno == first_page:
                 pieces.insert(0, {"key": lead_key, "regions": [band], "labels": []})
+            elif not lead_key and pno == first_page and on_page and src and _inked(src, band):
+                r = next(r for r in on_page[0][1]["regions"] if r["page"] == pno and r["rect"][1] == first_top)
+                r["rect"] = [r["rect"][0], top, r["rect"][2], r["rect"][3]]   # (a paper's: what its index region
+                                                            # starts above the first part's line for, the first part's:
+                                                            # old AH Mathematics 2011 Q4's matrix row over "4. (a)")
         elif not lead_key and on_page and on_page[0][1] is before[-1][1]:   # the same piece's region under it, on
             r = next(r for r in on_page[0][1]["regions"]    # the paper: one region (a figure beside a "(continued)"
                      if r["page"] == pno and r["rect"][1] == first_top)   # heading reaches into the band: AH 2020
@@ -126,7 +131,7 @@ def spec(qid):
     pieces += [{"key": p["label"], "regions": list(p["regions"]), "labels": []} for p in pidx["parts"] if p["regions"]]
     _attach(pieces, [{"part": p["label"], "page": p["lab"]["page"], "box": p["lab"]["rect"], "text": p["lab"]["text"]}
                      for p in pidx["parts"] if p.get("lab")])
-    out["pieces"] = _snap_parts(_fill_gaps(pieces, entry["segments"]), paper)
+    out["pieces"] = _snap_parts(_fill_gaps(pieces, entry["segments"], src=paper), paper)
     moved = {sg["page"]: sg["rect"][3] for sg, was in zip(out["ms_segments"], ms_segments(msi, part, q))
              if sg["rect"][3] < was["rect"][3]}
     ms_pieces = [{"key": label, "regions": _within(regions, moved), "labels": []}

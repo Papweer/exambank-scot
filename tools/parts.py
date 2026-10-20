@@ -149,7 +149,7 @@ def stacked(found):
     out = list(found)
     for k in range(1, len(out)):
         si, y, x, letter, roman, box = out[k]
-        psi, py, px, pletter, proman, pbox = out[k - 1]
+        psi, py, _px, _pletter, proman, pbox = out[k - 1]
         under = proman and (proman.islower() or CAP.match(f"({proman})") and SUBCAP.match(f"({roman})"))
         if roman and roman.isupper() and not letter and psi == si and under and box and pbox \
                 and abs(box[0] - pbox[0]) < 12 and -2 < box[1] - pbox[3] < 4:

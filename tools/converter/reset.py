@@ -397,18 +397,38 @@ def _labels(group, st):
         c["w"] = round(w1, 2)
 
 
-def _group(o, st):
+def _group(o, st, room=None):
     """a group's contents re-set: a figure's labels, or an option's texts and the figures inside it (a "which row"
-    table drawn as a figure in an option)"""
+    table drawn as a figure in an option) -> how much taller it grew. An option's text has the room it has in its
+    piece (room(text): _room's, to what stands beside it), not only its printed width; one that is re-broken all the
+    same pushes what is under it in the option down, and the option grows (old AH Chemistry 2007 Q23's option B,
+    "… decreases in / mass.", ran into option C)"""
     if o.get("role") == "figure":
         _labels(o, st)
-        return
+        return 0.0
+    grown = 0.0
     for c in o["children"]:
         if c["t"] == "text":
             st.note(c)
-            _set_text(c, st, max(c.get("w", 0.0), o.get("w", 0.0) - c["x"]))
+            r = max(c.get("w", 0.0), o.get("w", 0.0) - c["x"])
+            if room is not None:
+                r = max(r, room(c)[0])
+            b = object_box(c)
+            if _set_text(c, st, r, st.report):
+                st.report["rebroken"].append(c.get("id"))
+                more = _height(c, st.new) - (b[3] - b[1])
+                if more > 0.5:
+                    for d in o["children"]:
+                        if d is not c and d["y"] >= c["y"] + 1.0:
+                            d["y"] = round(d["y"] + more, 2)
+                            if d.get("from"):
+                                d["from"] = [d["from"][0], d["from"][1] + more, d["from"][2], d["from"][3] + more]
+                    grown += more
         elif c["t"] == "group":
-            _group(c, st)
+            grown += _group(c, st)
+    if grown:
+        o["h"] = round(o.get("h", 0.0) + grown, 2)
+    return grown
 
 
 def _compact(objs, heights, was, style, anchors):
@@ -581,8 +601,7 @@ def _piece(piece, st):
         if o["t"] == "table":
             return _table(o, st, obstacles, at)
         if o["t"] == "group":
-            _group(o, st)
-            return b[3] - b[1]
+            return b[3] - b[1] + _group(o, st, lambda c: _room(c, st, obstacles, at, piece["w"], rules))
         return (b[3] - b[1]) * (st.scale if o["t"] == "slot" else 1.0)
     rules = _rules(piece)
     heights, was, bottom0 = _frame(objs, st, lambda o: (*_room(o, st, obstacles, at, piece["w"], rules),

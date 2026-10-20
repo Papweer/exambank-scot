@@ -29,7 +29,7 @@ from common import COURSE_DIR, pdf_path
 from converter import names
 from converter.symbols import font_char, is_unnamed, blank_code
 
-VERSION = 20         # (20: a Black weight is bold)
+VERSION = 26         # (22: superior signs named by hand as scripts; 26: ligatures, an enlarged dash, a lone extender)
 CACHE_DIR = os.path.join(COURSE_DIR, "cache", "convert", "pages")
 RULE = 2.5        # a box thinner than this is a rule
 STRAIGHT = 0.6    # a line whose ends differ by less than this in x (or y) is vertical (or horizontal)
@@ -96,17 +96,72 @@ def _glyphs(page, named):
             if (u != 32 or inked) and not shown(ox, oy):
                 continue
             ch = chr(u)
-            c = inked or named.get((page.number, r2(ox), r2(oy))) or font_char(ch, font)    # (named by names.py: a
-            if c is None or is_unnamed(c):                                                   # glyph it renames too)
-                c = named.get((page.number, r2(ox), r2(oy)), "�")
+            given = inked or named.get((page.number, r2(ox), r2(oy)))
+            c = given or font_char(ch, font)                    # (named by names.py: a glyph it renames too)
+            if c is None or is_unnamed(c):
+                c = given = named.get((page.number, r2(ox), r2(oy)), "�")
             if maths_font and len(c) == 1 and c.isascii() and c.isalpha():
                 c = _math_italic(c)                       # (Word's equations: their letters are variables, italic)
-            out.append({"c": c, "f": font, "sz": r2(span["size"]), "b": bold, "i": italic, "col": col, "dir": d,
-                        "x": r2(ox), "y": r2(oy), "bb": [r2(v) for v in bb], "sq": span["seqno"], "n": n})
+            sz, y, moved = span["size"], oy, {}
+            if c in SUPERIOR and c == given:              # a superior sign named by hand, drawn raised on the
+                                                          # baseline (a font's own is drawn raised already): the sign as
+                c, y, moved = SUPERIOR[c], oy - SUPERIOR_RISE * sz, {"py": r2(oy)}   # a superscript, smaller and
+                                                          # raised, as the lines read
+                sz *= SUPERIOR_SIZE                       # scripts (Higher Chemistry 2016's "F⁻" in a table)
+                bb = (bb[0], y - 0.75 * sz, bb[0] + (bb[2] - bb[0]) * SUPERIOR_SIZE, y + 0.2 * sz)
+            out.append({"c": c, "f": font, "sz": r2(sz), "b": bold, "i": italic, "col": col, "dir": d,
+                        "x": r2(ox), "y": r2(y), "bb": [r2(v) for v in bb], "sq": span["seqno"], "n": n, **moved})
             n += 1
-    return _undouble(_shafts(_unflip(page, _settle_case(out))))
+    return _undouble(_shafts(_unflip(page, _settle_case(_minus(_lone_extenders(_ligatures(out)))))))
 
 
+def _lone_extenders(glyphs):
+    """Symbol's arrow extender "⏐" standing alone (no piece of a tall arrow over or under it) is a vertical bar (old AH
+    Chemistry's cell notation "Cr(s)⏐Cr³⁺(aq)⏐⏐Ag⁺(aq)⏐Ag(s)", old AH Mathematics' "⏐f(x + h)⏐": MathJax drew the
+    extender half as tall)"""
+    pieces = [g for g in glyphs if g["c"] in "⏐↑↓⇑⇓"]
+    for g in pieces:
+        if g["c"] == "⏐" and not any(h is not g and abs(h["bb"][0] - g["bb"][0]) < 1.5 and abs(h["y"] - g["y"]) < 1.2 * g["sz"]
+                                    for h in pieces):
+            g["c"] = "|"
+            by = next((h for h in glyphs if h["c"] not in " ⏐|" and h["sz"] >= 0.8 * g["sz"] and abs(h["y"] - g["y"]) < 0.3 * g["sz"]
+                       and min(abs(h["bb"][2] - g["bb"][0]), abs(g["bb"][2] - h["bb"][0])) < 0.5 * g["sz"]), None)
+            if by is not None:                            # (on the line of the text beside it: Symbol sets it 0.2 em
+                dy = by["y"] - g["y"]                     # lower; py: where it printed, originals.py's)
+                g["py"], g["y"], g["bb"] = g["y"], by["y"], [g["bb"][0], g["bb"][1] + dy, g["bb"][2], g["bb"][3] + dy]
+    return glyphs
+
+
+def _minus(glyphs):
+    """an en dash printed half as large again as the text either side of it on its baseline is a minus at the text's
+    size (the 2015 papers' "X – Y", in Trebuchet MS: its dash as wide as a minus, sqa-font's a third wider; Higher
+    Chemistry 2015 P1 Q19's options), between digits an en dash at the text's size (a range: "1 – 3 ppm")"""
+    printed = [g for g in glyphs if not g["c"].isspace()]
+    for a, b, c in zip(printed, printed[1:], printed[2:]):
+        if b["c"] == "–" and b["dir"] == [1.0, 0.0] and a["y"] == b["y"] == c["y"] and a["sz"] == c["sz"] \
+                and b["sz"] >= 1.3 * a["sz"]:
+            b["c"], b["sz"] = ("–" if a["c"].isdigit() and c["c"].isdigit() else "−"), a["sz"]
+            b["bb"] = [b["bb"][0], a["bb"][1], b["bb"][2], a["bb"][3]]
+    return glyphs
+
+
+def _ligatures(glyphs):
+    """a ligature's later letters, which MuPDF gives no width at the ligature's start (Imprint's "fl" and "fi": an "f"
+    the ligature's width, then a zero-width "l" at its origin, the next letter at its end), placed at its end, so that
+    no gap opens before the next letter (old Higher Physics 2012-2015's "fl ash", "fi nd")"""
+    lig = None                                            # (the "f" a ligature starts with: "ffi" has two letters)
+    for g in glyphs:
+        if lig is not None and g["c"] in "fil" and g["bb"][0] == g["bb"][2] == lig["bb"][0] and g["sq"] == lig["sq"] \
+                and g["y"] == lig["y"]:
+            g["px"] = g["x"]                              # (its origin too: lines.along starts there; px: where it
+            g["x"] = g["bb"][0] = g["bb"][2] = lig["bb"][2]   # printed)
+            continue
+        lig = g if g["c"] == "f" and g["bb"][2] > g["bb"][0] else None
+    return glyphs
+
+
+SUPERIOR = {"⁻": "−", "⁺": "+"}   # superior signs (named so by hand, glyph_names.json: no font has them as text)
+SUPERIOR_SIZE, SUPERIOR_RISE = 0.67, 0.4   # their size, and their baseline's rise, as shares of the text's size
 INKED = "()[]{}|"          # a bracket in a font whose brackets are drawn to many sizes under one code
 INK_FONTS = ("mathphys",)  # (old AH Mathematics schemes' RO_MathPhys: a column vector's "(" three rows tall)
 INK_ZOOM = 4               # px per pt

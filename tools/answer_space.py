@@ -32,12 +32,12 @@ def marks_of(paper):
 def read(path, paper):
     """{(part, q, label): pt} from one year's booklets, joined in paper order"""
     doc = pymupdf.open(path)
-    starts, part, last_q = [], 0, None                    # [(part, q, label or "q", page, y)]
+    starts, part = [], 0                                  # [(part, q, label or "q", page, y)]
     for pno, page in enumerate(doc):
         words = sorted((w for w in page.get_text("words") if w[0] < MARGIN), key=lambda w: (round(w[1]), w[0]))
         text = " ".join(w[4] for w in page.get_text("words"))
         if "Answer booklet" in text and "Fill in these boxes" in text:     # a booklet's cover: the next paper's
-            part, last_q = part + 1, None
+            part += 1
             continue
         if "ADDITIONAL SPACE" in text.upper() or "QUESTION NUMBER" not in text:
             if starts and starts[-1][3] >= 0:

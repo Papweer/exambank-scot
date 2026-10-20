@@ -24,6 +24,8 @@ TRACK_PAIRS = 3          # spaced so (a line condensed to fit: 2019 P2 Q4), meas
 TOGETHER = 0.3           # of the limit: an operator's two gaps this alike are judged together
 POINTS = set("·⋅∙.")     # a decimal point between two digits takes no space either side (old 2008 scheme Q26's "7 ⋅5")
 SPACE_KIND = 0.02        # em: a space whose gap is this close to a special space's width is that space
+NARROW = 0.75            # of a word space: words placed apart this much or less without a space glyph are set with
+                         # the fixed spaces that fit, not a word space (a gap nearly a word wide is one stretched)
 UNDER = (0.3, 0.35)      # an underline lies between 0.3 pt and 0.35 em under the baseline
 UNDER_MIN = 2.0          # pt: and is no shorter (a dot is no underline)
 TWINS = dict(zip("ΑΒΕΖΗΙΚΜΝΟΡΤΥΧ", "ABEZHIKMNOPTYX"))   # Greek capitals drawn as Latin ones: in a word of Latin
@@ -123,8 +125,8 @@ def _spaces_for(gap, spaces):
             for combo in itertools.combinations_with_replacement(chars, n):
                 found.setdefault(round(sum(spaces[c] for c in combo), 3), "".join(combo))
         _combos[key] = sorted(found.items())
-    width, text = min(_combos[key], key=lambda t: (abs(t[0] - gap), len(t[1])))
-    return text if abs(width - gap) <= SPACE_KIND else None
+    fits = [(width, text) for width, text in _combos[key] if abs(width - gap) <= SPACE_KIND]
+    return min(fits, key=lambda t: (len(t[1]), abs(t[0] - gap)))[1] if fits else None
 
 
 WIDE_AFTER = "→⇌+"     # an equation's arrow or plus on the line (never a raised charge's): InDesign's en or em
@@ -204,10 +206,14 @@ def runs(chunk, ctx):
             spaced = True
             continue
         a = _attrs(g, ctx)
-        if prev is not None and not spaced and g["lv"] == prev[0]["lv"] == 0 and _apart(chunk, k, ctx):
-            wide = _sign_spaces(prev[0], g, (lines.along(g)[0] - lines.along(prev[0])[1]) / g["sz"], ctx)
-            for c in wide or " ":                                 # words placed apart without a space glyph (by
-                _add(out, c, inherit(), None)                     # an equation's sign: its en, em or more)
+        if prev is not None and not spaced and g["lv"] == 0 and _apart(chunk, k, ctx):
+            # words placed apart without a space glyph (after a script too: a structure's "CH₂ CH"): by an equation's
+            # sign, its en, em or more; clearly narrower than a word space (NARROW), the fixed spaces that fit ("Ni²⁺
+            # (aq)", 0.14 em); after a script, at its base's size
+            gap = (lines.along(g)[0] - lines.along(prev[0])[1]) / g["sz"]
+            narrow = _spaces_for(gap, ctx["spaces"]) if ctx.get("spaces") and gap < NARROW * ctx["space"] else None
+            for c in _sign_spaces(prev[0], g, gap, ctx) or narrow or " ":
+                _add(out, c, inherit(base if prev[0]["lv"] else None), None)
         if a.get("maths"):
             out.append({"tex": None, "ph": g["maths"], "_g": [g]})
         else:

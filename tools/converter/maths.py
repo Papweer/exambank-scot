@@ -43,7 +43,8 @@ SURD_WIDE = 1.0        # em of its radicand: a radical sign drawn as line art is
 BAR_LENGTH = (2.0, 250.0)   # pt: a bar is at least this long (shorter: a dot, a tick) and no longer (a rule across
                             # the column)
 PLACEHOLDER = "￼"
-CASE = 0.75            # of the text's size: a fraction of numbers set no larger is a case fraction
+CASE = 0.85            # of the text's size: a fraction of numbers set no larger is a case fraction (Higher
+                       # Chemistry 2015's ½ at 0.82, the other papers' at 0.63)
 QUOTES = "“”‘"   # double quotation marks and an opening single one: the text's (a ’ may be a prime)
 _STYLE = json.load(open(MATHJAX_STYLE))
 SCRIPT = _STYLE["script"]   # MathJax's script share of a formula's size (fitted)
@@ -51,6 +52,8 @@ NUMBER = _STYLE["number"]   # the papers' numbers are set at this share of the m
                             # a formula whose numbers are nearer its letters' size carries "num": 1.0 (most schemes')
 SCRIPT_KEEP = 0.015         # a formula whose scripts differ from SCRIPT by this much carries its own share (`ss`)
 FULL = 0.85                 # of a fraction's or root's largest glyph: its glyphs this big are full size (not scripts)
+LINKED = 0.75               # em: a fraction part's row this far from the last row joined or less is the part's
+                            # (with no bar between: a line of working over a numerator stands 0.86 em up and more)
 HEADS = set("→←↔⇒⇐⇔")       # an arrow's head (with the extenders "⎯" set against it: a long one, tex.py's
                             # \longrightarrow)
 _ARROWS = json.load(open(MATHJAX_GLYPHS))["arrows"]
@@ -166,9 +169,9 @@ def constructs(glyphs, drawings, size):
     horiz = [g for g in glyphs if g["dir"] == [1.0, 0.0] and not g["c"].isspace()]
     bars = _bars(drawings)
     return _merge(_on_bars(horiz, drawings, bars, size) + _drawn_roots(horiz, drawings) + _tall_brackets(horiz, drawings)
-                  + _tall_integrals(horiz) + _outlined(drawings, size, horiz)
+                  + _tall_integrals(horiz, bars) + _outlined(drawings, size, horiz)
                   + [{"glyphs": run + over, "drawings": [], "axis": None} for run, over in over_arrows(horiz)]
-                  + _limited(horiz, bars) + _labelled_arrows(horiz), drawings)
+                  + _limited(horiz, bars) + _labelled_arrows(horiz), drawings, size)
 
 
 ARROW_HEADS = "→←⟶⟵"
@@ -414,9 +417,10 @@ def _outlined(drawings, size, horiz=()):
 INTEGRAL_PIECES = "⌠⎮⌡"   # a tall integral's top, extension and foot (MathType sets them on their own baselines)
 
 
-def _tall_integrals(horiz):
+def _tall_integrals(horiz, bars):
     """a tall integral drawn in pieces stacked at one x, ⌠ over ⎮ over ⌡ (AH Mathematics 2019, 2022 and 2025
-    schemes): one construct, so that its pieces stay in its formula (tex.py reads them as one ∫)"""
+    schemes): one construct with its limits (as _limited's: 2016 AH scheme Q13's 3 and 4 against its foot and top),
+    so that its pieces stay in its formula (tex.py reads them as one ∫); bars: _bars'"""
     out = []
     for g in sorted((g for g in horiz if g["c"] == "⌠"), key=lambda g: g["bb"][1]):
         st, grown = [g], True
@@ -428,7 +432,14 @@ def _tall_integrals(horiz):
                     st.append(h); grown = True
                     break
         if len(st) > 1:
-            out.append({"glyphs": st, "drawings": [], "axis": (st[0]["bb"][1] + st[-1]["bb"][3]) / 2})
+            op = {"c": "∫", "sz": 1.5 * g["sz"], "y": st[-1]["y"],     # (as one ∫ at MathType's 1.5 em: limits_of)
+                  "bb": [min(h["bb"][0] for h in st), st[0]["bb"][1], max(h["bb"][2] for h in st), st[-1]["bb"][3]]}
+            lim = limits_of(op, horiz, bars)
+            if not any(lim[side][1] for side in lim) and any(h["sz"] >= FULL * g["sz"] for side in lim for h in lim[side][0]):
+                lim = {}                                  # (a line's text over it is no limit)
+            out.append({"glyphs": st + [h for side in lim for h in lim[side][0]],
+                        "drawings": sorted(i for side in lim for i, _ in lim[side][1]),
+                        "axis": (st[0]["bb"][1] + st[-1]["bb"][3]) / 2})
     return out
 
 
@@ -488,15 +499,25 @@ def _on_bars(horiz, drawings, bars, size):
             own = max((y_ for y_, row in rows.items() if not scripts(row)), default=max(rows))   # kept, whatever runs
                                                                   # on from it (the nearest row not set as scripts
                                                                   # after others: "V₂ – V₁"'s line, not its "₂ ₁")
-            above = [g for y_, row in rows.items() if y_ == own or (lambda e: x0 - over <= e[0] and e[1] <= x1 + over)(_extent(row, horiz, marks))
-                     for g in row] if len(rows) > 1 else above
-        above = _raised(above, horiz)                     # (the scripts of its scripts: e^{x²−1}'s ²)
+            if len(rows) > 1:
+                within = lambda row: (lambda e: x0 - over <= e[0] and e[1] <= x1 + over)(_extent(row, horiz, marks))
+                keep = joined_rows(rows, own, lambda lo, hi: any(j != i and e["r"][0] < x1 and e["r"][2] > x0
+                                                                and lo < (e["r"][1] + e["r"][3]) / 2 < hi for j, e in bars),
+                                   within)
+                above = [g for y_, row in rows.items() if y_ in keep or y_ > own and within(row) for g in row]
+        above = _raised(above, horiz, [e for j, e in bars if j != i])   # (the scripts of its scripts: e^{x²−1}'s ²)
         ea, eb = (_extent(above, horiz, marks) if above else None), (_extent(below, horiz, marks) if below else None)
         worded = lambda part: any(g["c"].isalnum() for g in part)   # (a bracket's piece over the next line's d̄ is no
                                                                     # numerator: Higher 2024 scheme Q8 (c)(i))
         if ea and eb and not _pieced(set(d.get("steps", [i])), d, above, horiz, drawings, size) and worded(above) and worded(below) and x0 - over <= min(ea[0], eb[0]) \
-                and max(ea[1], eb[1]) <= x1 + over and (x1 - x0) - max(ea[1] - ea[0], eb[1] - eb[0]) <= 1.5 * size:
-                                                          # a fraction
+                and max(ea[1], eb[1]) <= x1 + over and (x1 - x0) - (wide := max(ea[1] - ea[0], eb[1] - eb[0])) <= \
+                (min(1.5 * size, max(0.6 * size, 1.5 * wide)) if all(g["sz"] <= 0.8 * size for g in above + below)
+                 else 1.5 * size):
+                                                          # a fraction (one of small type no wider than its widest
+                                                          # part by much: two small labels over and under a long line
+                                                          # are a structural formula's carbon numbers by its bond,
+                                                          # Higher Chemistry 2015 Q13's "HO²₃C"; a part's drawn root
+                                                          # sign is not in its extent: AH Mathematics' 1/√2)
             above, below = with_scripts(above, horiz, y, -1), with_scripts(below, horiz, y, 1)
             steps = d.get("steps", [i])                   # (a bar drawn in steps: every piece its)
             out.append({"glyphs": above + below, "drawings": list(steps), "axis": y,
@@ -506,15 +527,39 @@ def _on_bars(horiz, drawings, bars, size):
     return out
 
 
-def _raised(part, horiz):
+def joined_rows(rows, own, bar_between, ok=lambda row: True, down=False):
+    """the rows of a fraction's part ({baseline: [glyph]}, its own row nearest the bar at baseline own) that are its:
+    going away from the bar (up from a numerator's own row; down from a denominator's), each within LINKED of the last
+    joined (a script) or with a bar between it and the own row (bar_between(upper, lower): a fraction's in the part,
+    "√(1/9 − x²)") or at its axis (what stands beside such a fraction: 2024 AH scheme Q6's "2/t · t − …" over t²), and
+    ok; a line further off is another's (old AH Mathematics 2010 scheme Q12's "x = p/q − 2" over "= (p − 2q)/q", its q
+    0.88 em up; 2017 AH scheme Q6's "[…]₀^½", its 0 under the ½) -> {baseline}"""
+    keep, last = {own}, own
+    for y_ in sorted((y_ for y_ in rows if (y_ > own if down else y_ < own)), reverse=not down):
+        near = (y_ - last) if down else (last - y_)
+        across = (own, y_) if down else (y_, own)
+        top = min(g["bb"][1] + 0.2 * g["sz"] for g in rows[y_] if "bb" in g) if any("bb" in g for g in rows[y_]) else y_
+        if not ok(rows[y_]) or near > LINKED * max(g["sz"] for g in rows[last]) and not bar_between(*across) \
+                and not bar_between(top, y_):
+            break
+        keep.add(y_)
+        last = y_
+    return keep
+
+
+def _raised(part, horiz, others=()):
     """a part with the scripts set on its glyphs, and theirs: smaller, raised under an em, starting at a glyph's right
-    edge (2017 AH scheme Q3's e^{x²−1}, its ² raised past its numerator's reach)"""
+    edge (2017 AH scheme Q3's e^{x²−1}, its ² raised past its numerator's reach); never a glyph hanging from another
+    bar (others: a denominator's, old AH Mathematics 2011 scheme Q3's small "dy/dx" over the next line's "2x")"""
     have, part, grown = {id(g) for g in part}, list(part), True
+    hangs = lambda g: any(e["r"][0] - 0.5 <= centre_x(g) <= e["r"][2] + 0.5
+                          and abs(g["bb"][1] - (e["r"][1] + e["r"][3]) / 2) <= 0.3 * g["sz"] for e in others)
     while grown:
         grown = False
         for g in horiz:
             if id(g) not in have and any(g["sz"] < 0.85 * h["sz"] and h["y"] - 0.9 * h["sz"] <= g["y"] < h["y"] - 0.2 * h["sz"]
-                                         and h["bb"][2] - 0.2 * h["sz"] <= g["bb"][0] <= h["bb"][2] + 0.3 * h["sz"] for h in part):
+                                         and h["bb"][2] - 0.2 * h["sz"] <= g["bb"][0] <= h["bb"][2] + 0.3 * h["sz"] for h in part) \
+                    and not hangs(g):
                 part.append(g)
                 have.add(id(g))
                 grown = True
@@ -690,6 +735,12 @@ def drawn_brackets(glyphs, drawings):
     horiz = [g for g in glyphs if g["dir"] == [1.0, 0.0] and not g["c"].isspace()]
     near = _Near(horiz)
     touching = None
+    falling = []                                          # (a structural formula's bonds leaning the other way, found
+    def bonds():                                          #  once a slash is in question: graph pages hold thousands)
+        if not falling:
+            falling.append([d["r"] for _, d in drawings if d["k"] == "shape" and d["r"][3] - d["r"][1] >= 3.0
+                            and d["r"][2] - d["r"][0] >= 1.0 and on_diagonal(d, rising=False)])
+        return falling[0]
     for i, d in drawings:
         r = d["r"]
         w, h = r[2] - r[0], r[3] - r[1]
@@ -704,7 +755,7 @@ def drawn_brackets(glyphs, drawings):
         if d["k"] == "shape" and len(strokes) >= 2 and len(strokes) == len(d["items"]) and all(
                 (it[1] - it[3]) * (it[2] - it[4]) < 0 and abs(it[2] - it[4]) > 3.0 for it in strokes):   # rising, 3 pt+
             found = [_slash(near, [min(it[1], it[3]), min(it[2], it[4]), max(it[1], it[3]), max(it[2], it[4])],
-                            [(it[1], it[2]), (it[3], it[4])], i, d, drawings) for it in strokes]
+                            [(it[1], it[2]), (it[3], it[4])], i, d, drawings, bonds) for it in strokes]
             if all(f is not False for f in found):           # several slashes drawn as one shape ("V²/R = 2·7²/3·6"):
                 for k_, f in enumerate(found):               # every stroke a slash's shape
                     if f:
@@ -714,8 +765,8 @@ def drawn_brackets(glyphs, drawings):
         curvy = any(it[0] == "c" for it in d["items"]) and not (w > 0.45 * near.big or h < 0.8 * near.small or h < 2.0 * w)
         if not near.glyphs or not slashy and not curvy:   # (neither a slash nor a bracket at any size here: a graph's
             continue                                       # lines, a figure's outlines)
-        if d["k"] == "shape" and h > 0 and w > 0 and _on_rising_diagonal(d):   # a slash, stroked or filled
-            f = _slash(near, list(r), [(r[0], r[3]), (r[2], r[1])], i, d, drawings)
+        if d["k"] == "shape" and h > 0 and w > 0 and on_diagonal(d):   # a slash, stroked or filled
+            f = _slash(near, list(r), [(r[0], r[3]), (r[2], r[1])], i, d, drawings, bonds)
             if f:
                 out.append({**f, "n": _drawn_n(i)})
             continue
@@ -740,7 +791,7 @@ def drawn_brackets(glyphs, drawings):
     return [g for g in out if g["c"] == "/" or _paired(g, out)]
 
 
-def _slash(near, bb, ends, i, d, drawings):
+def _slash(near, bb, ends, i, d, drawings, bonds=lambda: []):
     """a slanted stroke as a slash -> its pseudo-glyph; None when it is no slash where it stands; False when it has no
     slash's shape. A slash is the size of a character and leans (a fifth as far across as it rises, at least), stands
     beside a letter or digit along that glyph's height (either side: it may end a line), and stands alone: a line
@@ -758,6 +809,15 @@ def _slash(near, bb, ends, i, d, drawings):
               and min(g["bb"][3], bb[3]) - max(g["bb"][1], bb[1]) >= 0.5 * (g["bb"][3] - g["bb"][1])]
     if not beside:
         return None
+    if any(g["bb"][0] + 0.15 * (g["bb"][2] - g["bb"][0]) <= x <= g["bb"][2] - 0.15 * (g["bb"][2] - g["bb"][0])
+           and g["bb"][1] <= y <= g["bb"][3] for g in near if g["c"].isalnum() for x, y in ends):
+        return None                                       # (an end inside a glyph: a structural formula's bond into
+                                                          # its atom, Higher Chemistry 2015 Q13's ring, its O-C bond a
+                                                          # thin filled band; a slash's ends stand beside its letters,
+                                                          # revised Higher 2013 P1 Q24's "v/c")
+    if any(max(_gap(r, bb), r[1] - bb[3], bb[1] - r[3]) < 1.5 * sz for r in bonds()):   # (a stroke leaning the other
+                                                          # way near it, across or up: a structural
+        return None                                       # formula's bonds, Higher Chemistry 2016 Q6's zigzag)
     if any(j != i and not all(abs(a - b) < 0.5 for a, b in zip(e["r"], d["r"])) and joins(x, y, e)
            for j, e in drawings for x, y in ends):           # (its own stroke and fill aside)
         return None
@@ -907,9 +967,12 @@ def _gap(a, b):
     return max(0.0, b[0] - a[2], a[0] - b[2])
 
 
-def _on_rising_diagonal(d, tol=1.0):
-    """every point of the drawing lies along its box's rising diagonal (a slash: a stroke, or a thin filled band)"""
+def on_diagonal(d, tol=1.0, rising=True):
+    """every point of the drawing lies along its box's rising diagonal (a slash: a stroke, or a thin filled band), or
+    its falling one (rising=False)"""
     x0, y0, x1, y1 = d["r"]
+    if not rising:
+        y0, y1 = y1, y0
     pts = []
     for it in d["items"]:
         if it[0] == "l":
@@ -1044,17 +1107,32 @@ def _merged_segs(a, b):
     return out
 
 
-def _merge(cs, drawings):
-    """constructs whose boxes overlap are one (a fraction inside a bracket, a fraction in a numerator)"""
+MERGE = 0.25           # of the shorter construct's height: two constructs whose boxes overlap by this much are one
+
+
+def _merge(cs, drawings, size):
+    """constructs that share a glyph or drawing, or whose boxes overlap by MERGE or more, are one (a fraction inside a
+    bracket, a fraction in a numerator; never two lines of working, whose glyphs' em boxes overlap a little: old AH
+    Mathematics 2010 scheme Q12's "x = p/q − 2" over "= (p − 2q)/q"); so are two of script size stacked at one x, half
+    their height apart or less, against a construct that spans them both (an evaluation's limits by its tall bracket,
+    "[2 sin⁵θ]" from π/6 to π/2: 2018 AH scheme Q8; never case fractions on lines one under another, "½mv²")"""
     for c in cs:
         c["box"] = _box(c, drawings)
+    shared = lambda c, d: bool({id(g) for g in c["glyphs"]} & {id(g) for g in d["glyphs"]} or set(c["drawings"]) & set(d["drawings"]))
+    small = lambda c: c["glyphs"] and all(g["sz"] <= 0.7 * size for g in c["glyphs"])
+    stacked = lambda A, B: abs(A[0] - B[0]) <= 1.0 and abs(A[2] - B[2]) <= 1.0 and \
+        max(A[1], B[1]) - min(A[3], B[3]) <= 0.5 * min(A[3] - A[1], B[3] - B[1]) and any(
+            min(A[0], B[0]) - 2.0 <= c["box"][2] <= min(A[0], B[0]) + 0.5 and c["box"][1] < min(A[3], B[3])
+            and c["box"][3] > max(A[1], B[1]) for c in cs if c["box"] is not A and c["box"] is not B)
     merged = True
     while merged:
         merged = False
         for a in range(len(cs)):
             for b in range(a + 1, len(cs)):
                 A, B = cs[a]["box"], cs[b]["box"]
-                if A[0] < B[2] and B[0] < A[2] and A[1] < B[3] and B[1] < A[3]:
+                if A[0] < B[2] and B[0] < A[2] and A[1] < B[3] and B[1] < A[3] and (
+                        min(A[3], B[3]) - max(A[1], B[1]) >= MERGE * min(A[3] - A[1], B[3] - B[1]) or shared(cs[a], cs[b])) \
+                        or stacked(A, B) and small(cs[a]) and small(cs[b]):
                     keep = cs[a] if (A[2] - A[0]) >= (B[2] - B[0]) else cs[b]
                     other = cs[b] if keep is cs[a] else cs[a]
                     ids = {id(g) for g in keep["glyphs"]}
@@ -1543,6 +1621,8 @@ def _placeholder(members, k, body="", where=None, text_size=None):
         if g.get("construct"):
             gs += g["construct"]["glyphs"]; draws += g["construct"]["drawings"]
             draws += [h["cancel"] for h in g["construct"]["glyphs"] if h.get("cancel") is not None]
+            draws += [h["drawn"] for h in g["construct"]["glyphs"] if h.get("drawn") is not None]   # (a slash or
+                                                                 # bracket drawn in a part: "324/(1 − ⅓)", 2016 AH)
         elif g.get("drawn") is not None:
             draws.append(g["drawn"])                             # a bracket drawn as a shape
             gs.append(g)

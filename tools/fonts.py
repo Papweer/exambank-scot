@@ -165,7 +165,7 @@ def subsets(pdf_path, out_dir):
     pages, xrefs = {}, {}
     for page in doc:
         names = []
-        for xref, ext, typ, name, *_ in page.get_fonts():
+        for xref, _ext, _typ, name, *_ in page.get_fonts():
             names.append(name); xrefs.setdefault(name, xref)
         pages[page.number] = names
     out = {}

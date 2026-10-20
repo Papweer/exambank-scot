@@ -13,10 +13,10 @@ their base and stacked, prescripts: ²³⁸₉₂U). Bracket pieces stacked at o
 Italic letters are variables; upright letters are \\mathrm (units, labels, function names); upright Greek (the Symbol
 font's) is \\mathrm{λ}; a gap of a word space between two operands keeps a space, a wider one \\quad.
 """
-import re, statistics, unicodedata
+import math, re, statistics, unicodedata
 from converter.maths import NUMBER, stepped, FUNCTIONS, BAR_MAX, BRACKET, ACCENTS, INTEGRAL_PIECES, OVER_HEADS, drawn_surd, with_scripts, tall_glyph, \
     segments, radicals, stacks, bracket_of, surd_before, overlined, accents, level_subscripts, cancels, over_arrows, \
-    limits_of, sized
+    limits_of, sized, joined_rows
 from converter.symbols import BINARY, RELATIONS, canon as _canon
 from converter.geometry import centre_x
 
@@ -35,10 +35,19 @@ LEFT, RIGHT = {"(": r"\left(", "[": r"\left[", "{": r"\left\{"}, {")": r"\right)
 BIG_OPS = {"∫": r"\int", "∑": r"\sum", "∏": r"\prod", "∮": r"\oint"}
 
 
-def _large(c):
+def _large(op, body):
     """a big operator printed large (BIG times its line or more: MathType's 1.5 em) in display style, the rest of its
-    formula as it was: \\mathop{\\displaystyle\\int} (MathJax draws it in Symbol's shape at 1.5 em: mathjax_glyphs.py)"""
-    return r"\mathop{\displaystyle" + BIG_OPS[c] + "}"
+    formula as it was: \\mathop{\\displaystyle\\int} (MathJax draws it in Symbol's shape at 1.5 em: mathjax_glyphs.py);
+    one stacked from pieces (_integrals: MathType's around a fraction, 2.9 em in 2016 AH scheme Q13), as tall as its
+    pieces' boxes, at the size switch nearest its height, \\mathop{\\huge\\displaystyle\\int} (its limits as they were;
+    a glyph's box is no measure of its ink)"""
+    tall = (op["bb"][3] - op["bb"][1]) / (LARGE_OP * body) if body and op.get("stacked") else 1.0
+    switch = min(SIZE_SWITCHES, key=lambda s: abs(math.log(s[1] / tall)))[0] if tall >= SIZE_SWITCHES[0][1] - 0.1 else ""
+    return r"\mathop{" + switch + r"\displaystyle" + BIG_OPS[op["c"]] + "}"
+
+
+LARGE_OP = 1.53        # em: a display operator's height (Symbol's ∫ at 1.5 em: shared/mathjax/glyphs.json "largeop")
+SIZE_SWITCHES = ((r"\large", 1.2), (r"\Large", 1.44), (r"\LARGE", 1.728), (r"\huge", 2.074), (r"\Huge", 2.488))
 
 BIG = 1.2              # a big operator this much larger than its line's text has its limits over and under it
                        # (MathType's ∫ in the AH schemes, "s = ∫₀⁸ v dt": the ∫ at 1.5 em, 31 pt from limit to limit;
@@ -49,6 +58,7 @@ QUAD = 1.0             # em: a gap wider than this between two items is a quad (
 RAISED = 0.45          # em: a small fraction's bar this far over its line's baseline or more: an exponent
 LOWERED = 0.1          # em: and this far under it or more: a subscript
 SPACE = 0.22           # em: a gap wider than this is a space (\ ), except by an operator (MathJax spaces those)
+SIGNS = "+−-±∓"        # operators MathJax takes for a sign, spacing nothing, when they open a formula
 
 
 def canon(c):
@@ -186,7 +196,7 @@ def _integrals(gs):
     for st in stacks_:
         top, bot = min(g["bb"][1] for g in st), max(g["bb"][3] for g in st)
         x0, x1 = min(g["bb"][0] for g in st), max(g["bb"][2] for g in st)
-        out.append({**st[0], "c": "∫", "bb": [x0, top, x1, bot], "y": st[-1]["y"], "sz": (bot - top) / 1.1})
+        out.append({**st[0], "c": "∫", "bb": [x0, top, x1, bot], "y": st[-1]["y"], "sz": (bot - top) / 1.1, "stacked": True})
     return out
 
 
@@ -474,14 +484,15 @@ def _block(gs, ds, path, expect, size):
         start = len(expect)
         made = _root(bar, y, gs, ds, inside, rest_d, path, expect, size)
         if made is None:
-            num, den = [g for g in inside if _cy(g) < y], [g for g in inside if _cy(g) > y]
+            over, under = [g for g in inside if _cy(g) < y], [g for g in inside if _cy(g) > y]
+            (num, top), (den, foot) = _joined(over, bar, ds, under), _joined(under, bar, ds, over, down=True)
             if num and den:                                    # with the scripts of their last glyphs ("× 10³")
                 num = [g for g in with_scripts(num, gs, y, -1) if "tok" not in g and "tall" not in g]
                 den = [g for g in with_scripts(den, gs, y, 1) if "tok" not in g and "tall" not in g]
             if not num and den:
                 made = _overline(bar, y, den, path, expect, size)
             elif num and den:
-                made = _fraction(bar, y, num, den, rest_d, path, expect, size, lo, hi)
+                made = _fraction(bar, y, num, den, rest_d, path, expect, size, max(lo, top), min(hi, foot))
         if made is None:
             continue
         tok, used, used_d = made
@@ -510,6 +521,39 @@ def _script_fraction(tex, glyphs, size):
     return r"\tfrac" + tex[len(r"\frac"):] if end == len(tex) and big else tex
 
 
+def _joined(part, bar, ds, other, down=False):
+    """what stands over a bar (under it: down) that is its numerator (denominator): its own row, nearest the bar, and
+    the rows joined to it (maths.joined_rows: never a line of working over it, an evaluation's limit under it) ->
+    (glyphs, where its region ends away from the bar: halfway to the first row left out, whose rules are not its).
+    Its own row is the nearest holding a glyph as large as the other part's (a fraction's parts are set alike: not the
+    "²" of "(3.00 × 10⁸)²" over its line, nor the 0 under a ½ set small), else the nearest not set as scripts"""
+    far = 1e9 if down else -1e9
+    rows = {}
+    for g in part:
+        if "y" in g and "sz" in g:
+            rows.setdefault(round(g["y"], 1), []).append(g)
+    if len(rows) < 2:
+        return part, far
+    glyphs = [g for row in rows.values() for g in row if "bb" in g]
+    def scripts(row):                                     # a row set after a larger glyph ("10⁻²⁴"'s exponent, nearer
+        first = min((g for g in row if "bb" in g), key=lambda g: g["bb"][0], default=None)   # a denominator's bar
+        return first is not None and any(                                                     # than its line)
+            h["sz"] * 0.8 > first["sz"] and h["bb"][2] - 0.2 * h["sz"] <= first["bb"][0] <= h["bb"][2] + 0.3 * h["sz"]
+            for h in glyphs)
+    big = max((g["sz"] for g in other if "sz" in g), default=0.0)
+    alike = [y_ for y_, row in rows.items() if any(abs(g["sz"] - big) <= 0.2 * big for g in row)]
+    plain = alike or [y_ for y_, row in rows.items() if not scripts(row)] or list(rows)
+    own = min(plain) if down else max(plain)
+    beyond = (lambda y_: y_ > own) if down else (lambda y_: y_ < own)
+    others = [(d["r"][1] + d["r"][3]) / 2 for d in _bars(ds) if d is not bar and d["r"][0] < bar["r"][2] and d["r"][2] > bar["r"][0]]
+    keep = joined_rows(rows, own, lambda lo, hi: any(lo < v < hi for v in others), down=down)
+    out = [g for g in part if "y" not in g or "sz" not in g or round(g["y"], 1) in keep or not beyond(round(g["y"], 1))]
+    left = [y_ for y_ in rows if beyond(y_) and y_ not in keep]
+    if not left:
+        return out, far
+    return out, ((min(left) + max(keep)) / 2 if down else (max(left) + min(keep)) / 2)
+
+
 def _apart(gs, bar, v):
     """two fractions, not one inside the other: between their bars (bar's, and the one at height v) two lines, the
     upper one's denominator and the lower one's numerator, over its width"""
@@ -533,7 +577,7 @@ def _limited(gs, ds, path, expect, size):
         if not any(lim[side][1] for side in lim):
             continue
         expect.append((op["c"], path, op["bb"][0], None, None))   # (its baseline and size MathJax's: not checked)
-        tex, used, used_d = _large(op["c"]) + r"\limits", {id(op)}, set()
+        tex, used, used_d = _large(op, body) + r"\limits", {id(op)}, set()
         for side, script, place in ((1, "_", "under"), (-1, "^", "over")):
             parts, part_d = lim[side]
             if parts:
@@ -692,7 +736,7 @@ def _big_ops(items, path, expect):
         small = [g for g in out if "tok" not in g and "tall" not in g and g is not op and g["sz"] < FULL * body]
         over, under = _limit(op, small, -1), _limit(op, small, 1)
         expect.append((op["c"], path, op["bb"][0], None, None))   # (its baseline and size MathJax's: not checked)
-        tex = _large(op["c"]) + (r"\limits" if over or under else "")
+        tex = _large(op, body) + (r"\limits" if over or under else "")
         if under:
             tex += "_{" + _chars(under, (path + "/under").strip("/"), expect) + "}"
         if over:
@@ -924,6 +968,10 @@ def _emit(atoms, toks, path, expect, size):
                 flush(); out.append(r"\quad ")
             elif gap > SPACE * em and c not in BINARY and prev_c not in BINARY and c is not None and prev_c is not None:
                 flush(); out.append(r"\ ")
+            elif gap > SPACE * em and n == 1 and prev_c and prev_c in SIGNS and not path:   # a sign opening the formula,
+                flush(); out.append(r"\ ")                          # spaced by none in MathJax: its printed gap
+                                                                     # (Higher Chemistry 2016 Q16's "+ ⁷⁄₂O₂"; a
+                                                                     # relation is spaced anyway, "= ½")
         pre = ""
         if a["pre"] and (a["sup"] or a["sub"]):
             pre = "{}" + _scripts(a["sup"], a["sub"], path, expect)
