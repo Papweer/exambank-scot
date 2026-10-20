@@ -3,7 +3,7 @@ model from their image. Paid: within the maintainer's budget, as batches; answer
 
   .venv/bin/python tools/convert.py --stage maths-model [ids…|--all|--failed]   (only formulas failing the maths
                                                                                  check and without a stored answer)
-  answers: courses/<course>/maths_model.json  {key: {"tex", "model", "ok", "why", "usage"}}   (in git: paid for)
+  answers: courses/<course>/maths_model.json  {key: {"tex", "model", "ok", "why", "usage", "tries"}}   (in git: paid for)
   by hand: courses/<course>/maths_hand.json   {key: {"tex": …} or {"not_formula": "what it is"}, "note": …}: what a
            maintainer read where the model could not; it wins over the model's answer
   choose(src, page, ph, size) -> (LaTeX, how, expect): a hand fix, else the model's verified answer, else the
@@ -224,7 +224,9 @@ def _worth(bad):
 
 
 def failing(ids):
-    """the formulas of these questions that fail the maths check and have no stored answer"""
+    """the formulas of these questions that fail the maths check, worth asking (_worth), and have no stored answer or
+    one that failed with tries left (a run stopped while its second try's batch ran: that batch is collected, not sent
+    again); each with its tries so far and its last answer"""
     from converter import spec as spec_mod, checks
     from converter.sections import sections, style_of, each_formula
     from converter import tex as texmod
@@ -239,7 +241,9 @@ def failing(ids):
             continue
         for side, piece, src, sec, ph, _ in each_formula(sp, secs):
             key = key_of(src, sec["page"], ph)
-            if key not in bad or _find(_store(), src, sec["page"], ph) or _find(_by_hand(), src, sec["page"], ph):
+            a = _find(_store(), src, sec["page"], ph)
+            if key not in bad or _find(_by_hand(), src, sec["page"], ph) or a and (
+                    a.get("ok") or a.get("not_formula") or a.get("tries", TRIES) >= TRIES):
                 continue
             t, _ = texmod.latex(ph, pages(src)[sec["page"]], style_of(src)["size"])
             out.append({"qid": qid, "src": src, "page": sec["page"], "box": ph["box"], "tex": t, "why": bad[key]["why"],
@@ -248,7 +252,8 @@ def failing(ids):
                         "look": {"doc": src, "page": sec["page"], "glyphs": ph["glyphs"], "drawings": ph["drawings"],
                                  "box": ph["box"], "y": ph["y"], "size": ph["size"]},
                         "chars": [ph["chars"][n] for n in sorted(ph["chars"], key=lambda n: n)],
-                        "text": ph["text"], "key": key})
+                        "text": ph["text"], "key": key, "tries": a.get("tries", TRIES) if a else 0,
+                        "last": (a["tex"], a.get("why")) if a else None})
     return out
 
 
@@ -289,28 +294,29 @@ def run(ids):
         note = (f"The PDF's text layer has these characters, left to right: {f['text']}\n"
                 f"Our rules read it as: {f['tex']}\nThat failed the check: {f['why']}")
         asked[f["key"]] = (f, img, note)
-    last, left = {}, list(asked)
-    for attempt in range(TRIES):
-        if not left:
-            break
-        cid = lambda k: hashlib.sha1(f"{k}|{attempt}".encode()).hexdigest()[:24]
-        got = _answers({cid(k): [asked[k][1], {"type": "text", "text": asked[k][2] + (
+    last = {f["key"]: f["last"] for f in todo if f.get("last")}
+    tries = {f["key"]: f.get("tries", 0) for f in todo}          # (a try's request is named by it: a batch sent and
+    left = list(asked)                                            # not collected is the same requests, collected)
+    while left:
+        cid = {k: hashlib.sha1(f"{k}|{tries[k]}".encode()).hexdigest()[:24] for k in left}
+        got = _answers({cid[k]: [asked[k][1], {"type": "text", "text": asked[k][2] + (
             f"\nYour last answer, {last[k][0]}, failed: {last[k][1]}" if k in last else "")}] for k in left})
         again = []
         for k in left:
-            f, reply = asked[k][0], got.get(cid(k))
+            f, reply = asked[k][0], got.get(cid[k])
             if reply is None:                             # (no answer: the formula stays failing, asked next run)
                 continue
             answer, usage = reply[0].strip().strip("$ \n"), reply[1]
             spent.update(usage)
+            tries[k] += 1
             if answer.upper().startswith("NOT A FORMULA"):     # (what it is instead: its glyphs stay text)
                 store[k] = {"tex": "", "not_formula": answer.split(":", 1)[-1].strip(), "model": MODEL, "ok": False,
-                            "qid": f["qid"], "rules": f["tex"], "usage": usage}
+                            "qid": f["qid"], "rules": f["tex"], "usage": usage, "tries": tries[k]}
             else:
                 ok, why = verify(answer, f)
                 store[k] = {"tex": answer, "model": MODEL, "ok": ok, "why": why, "qid": f["qid"], "rules": f["tex"],
-                            "usage": usage}
-                if not ok:
+                            "usage": usage, "tries": tries[k]}
+                if not ok and tries[k] < TRIES:
                     last[k] = (answer, why)
                     again.append(k)
         _save(store)

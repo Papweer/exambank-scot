@@ -657,12 +657,16 @@ answers that failed, with the reason): a failure of the reading itself, or a loo
 or more, or drawn 1.25 times taller or shorter (a look's smaller differences are MathType's spacing, which an answer
 would only repeat). An answer is kept only if it compiles, holds the text layer's characters and, drawn with the
 formula's own settings, looks like the printed formula as the maths check judges every formula; the stored answers
-are judged that way again (free) each time the stage runs, and one that no longer passes is not used. Answers are stored in `courses/<course>/maths_model.json` (kept: paid for) and
-reused; what neither the rules nor the model read is written by hand in `courses/<course>/maths_hand.json` (LaTeX, or
-"not a formula"), which wins. Stored answers are keyed by the formula's page and box and go with the formula whose box
-overlaps theirs by half or more. An answer ending in the stop or comma the text prints straight after the formula
-loses it (the image can hold it: AH Mathematics 2019 Q5's "y = t², t > 0, find"). Higher Physics: 17 formulas sent,
-13 answers kept, 2 read by hand, 5 clusters not formulas; all 4,518 formulas pass.
+are judged that way again (free) each time the stage runs, and one that no longer passes is not used. Each answer
+keeps its try; a run stopped while a batch ran (a timeout) is resumed by the next, which asks the same requests and
+so collects that batch rather than paying again, a second try's included. Answers are stored in
+`courses/<course>/maths_model.json` (kept: paid for) and reused; what neither the rules nor the model read is written
+by hand in `courses/<course>/maths_hand.json` (LaTeX, or "not a formula"), which wins. Stored answers are keyed by
+the formula's page and box and go with the formula whose box overlaps theirs by half or more. An answer ending in the
+stop or comma the text prints straight after the formula loses it (the image can hold it: AH Mathematics 2019 Q5's
+"y = t², t > 0, find"). The run of 2026-10-20 (all four courses, after the rules' fixes): 625 formulas asked, 222
+answers kept (AH Mathematics 122, AH Physics 59, Higher 32, N5 9), 25 clusters not formulas; most answers turned down
+repeat the rules' reading and its MathType spacing.
 
 ## Running
 

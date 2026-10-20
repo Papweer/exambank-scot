@@ -23,12 +23,14 @@ from converter.geometry import centre_in
 BARCODE = re.compile(r"barcode|bc39|3of9", re.I)
 # fixed phrases, matched against a row's text without spaces (some PDFs set "[Turn over" without a space glyph)
 FIXED = [re.compile(p) for p in (r"^spaceforworkingandanswer", r"\(continued\)", r"^\[blankpage\]", r"^\[endof",
+                                 r"^endof(solutions|markinginstructions|questionpaper)$",
                                  r"^\[turnover", r"^totalmarks?[—–-]", r"^attemptallquestions", r"^section\d+[—–-]",
                                  r"^section\d+$", r"^section[a-z]$", r"^answerquestions\d+[–-]\d+",
                                  r"^donotwriteonthispage", r"^\(anadditional", r"^additionalspaceforanswers",
                                  r"^\[additional", r"^totalmarks\d+$", r"^answerallthequestions",
                                  r"lookingformoreresources\?visitscotpapers")]
-# (old AH Mathematics' heading over its first questions; scotpapers.com's stamp at the foot of every page of its files)
+# (old AH Mathematics' heading over its first questions and its schemes' "END OF SOLUTIONS", unbracketed;
+# scotpapers.com's stamp at the foot of every page of its files)
 # (a heading set apart from "— 25 marks": "SECTION 1"; a question's total under its last part: N5 2014's "Total marks 8")
 SECTION = re.compile(r"^section(\d+|[a-z])")         # a section's heading: the bold lines set under it are its instructions
 # (marking tables' column titles, vocabulary.HEADER_WORDS: "for" counts only after "awarded", Mathematics' "Marks
