@@ -330,7 +330,7 @@ def run(args):
                        "prompt": hashlib.sha1(system().encode()).hexdigest()[:10], "questions": [e["id"] for e in todo]})
     save_json(STORE, st)
     print(f"batch {batch} submitted")
-    collect(batch, args.wait, reqs[0])
+    collect(batch, args.wait, reqs[0], keep_now=False)        # (just warmed up)
 
 
 def keeper(req):
@@ -357,9 +357,10 @@ def first_request(batch_id):
     return request(qid, question_text(e, json.load(open(os.path.join(DATA, "q", f"{qid}.json")))), run_.get("effort", EFFORT))
 
 
-def collect(batch_id, wait=3600, req=None):
-    req = req or first_request(batch_id)
-    b = batches.wait(batch_id, wait, keeper(req) if req else None)
+def collect(batch_id, wait=3600, req=None, keep_now=True):
+    req = req or first_request(batch_id)                # (a wait taken up again, after a restart: the warm-up's hour
+    b = batches.wait(batch_id, wait, keeper(req) if req else None, keep_now=keep_now)   # may be nearly over: keep
+                                                                                        #  at once)
     if b is None:
         sys.exit(f"still running: python tools/classify.py collect {batch_id}")
     index = {e["id"]: e for e in json.load(open(os.path.join(DATA, "index.json")))}
