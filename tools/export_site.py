@@ -85,11 +85,12 @@ def plain(q):
 FAMILY_COMMANDS = {
     "sciences": [
         ("calculate", r"calculate|determine|estimate|find|establish|give (?:an )?estimate"),
-        ("state", r"state|name|identify|give(?! (?:an )?estimate)(?! (?:a |an |one |two )?(?:reasons?|explanations?)\b)"),
+        ("state", r"state|name|identify|write(?! your answers?\b)|balance (?:the|this|each)\b|"
+                  r"give(?! (?:an )?estimate)(?! (?:a |an |one |two )?(?:reasons?|explanations?)\b)"),
         ("explain", r"explain|justify|give (?:a |an |one |two )?(?:reasons?|explanations?)"),
         ("show", r"show(?:,? by calculation,?)? that|show by calculation|show (?:whether|the \w+ (?:on|of|in) )"),
         ("describe", r"describe"), ("suggest", r"suggest|predict"),
-        ("draw", r"sketch|draw|redraw|plot|complete the (?:\w+ ){0,3}(?:diagram|sketch|graph|drawing)|add (?:a|another) line|mark on|label"),
+        ("draw", r"sketch|draw|redraw|plot|complete the (?:\w+ ){0,3}(?:diagram|sketch|graph|drawing)|add (?:a|another) line|mark on|label|circle"),
         ("compare", r"compare")],
     "mathematics": [
         ("find", r"find|calculate|determine|evaluate|obtain|work out|estimate"),
