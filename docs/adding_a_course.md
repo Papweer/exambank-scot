@@ -16,7 +16,8 @@ its exam or less (`docs/subjects.md`, "What the site leaves out", with each subj
 
 Each step below ends with what to check before the next and the pitfalls earlier courses met (National 5 Physics and
 Advanced Higher Physics, 2026-10-18; Advanced Higher Mathematics, the first of another subject family,
-2026-10-19). Every step's output is looked at by hand; the guide says where to look.
+2026-10-19; Higher Chemistry, the first of another science, 2026-10-20). Every step's output is looked at by hand; the
+guide says where to look.
 
 ## How the work goes
 
@@ -48,7 +49,13 @@ a cycle of looking, changing and checking; the runs themselves 1.6 hours. The ti
 - Fix by cause, not by question: the stage summaries count the failures by cause (`convert.py`); take the commonest,
   find one example with `explain.py`, write the rule, rerun that stage's failures (`--failed`).
 - Never edit the converter while a run is going: each course's run in a loop imports the code as it is when it
-  starts, and a half-made edit fails it or mixes its results.
+  starts, and a half-made edit fails it or mixes its results. Nor rebuild sqa-font while the comparison renders.
+
+Where Higher Chemistry's day went (2026-10-20, 24 papers, 1,055 questions): about an hour on the indexes (the old
+papers' two-column bands, landscape and turned schemes, labels to a fourth level), two on the converter's rules and
+checking them on the other four courses (three sweeps, one full run of every course, a cold-versus-cached difference
+traced in a clean worktree), half an hour on sqa-font's ⇌, and the waits on the batches. The first full run of a new
+course takes a few minutes cold; the sweep and every course's full run about fifteen.
 
 Rules that hold throughout:
 
@@ -109,6 +116,15 @@ Pitfalls:
   each part's space from them).
 - A year published twice (AH Mathematics' 2020 papers, never sat, are 2021's resource papers word for word) comes in
   once, under the later year.
+- jabchem.org.uk's merged papers and schemes are the files Higher Physics' modern papers are too (its macOS merges of
+  the SQA's): take them for every year, the pipeline is tuned on them (Higher Chemistry 2007-2026).
+- Without the Wayback Machine (some networks block it): the course page at sqa.org.uk keeps the latest three reports
+  (Higher Chemistry's 2024-2026), scotpapers.com's repository a `reports/` folder of the years before (2022-2023).
+- A page turned for display (/Rotate: old Higher Chemistry's 2007-2010 schemes, portrait pages showing landscape
+  tables) reads sideways to every tool: `words.py` refuses it and `tools/derotate.py` writes the turn into the page's
+  content, pixel for pixel the same.
+- The SQA's own file can be damaged (the January 2026 Chemistry data booklet: its cover pages and page 4's maths
+  font unreadable in MuPDF and Ghostscript): take another edition with the same content (the June 2021 one).
 
 ## 2. `course.json`
 
@@ -160,6 +176,10 @@ Pitfalls:
 
 Pitfalls:
 
+- An old series whose Section B numbers its questions from 1 again (old and Revised Higher Chemistry: Section A 1-40
+  or 1-30, Section B 1-18) is `"parts": 2` as the current papers are, its label naming the section.
+- A sheet sat in editions (Chemistry's data booklet): `"edition"`, and `"older": {"to": year, "note": …}` for the papers
+  sat with an earlier one, which Practice's sheets panel then notes beside them (a built paper prints the current one).
 - `reports_by_part` lists only the reports that comment part by part (2019, 2022-2025). The earlier ones' lists read
   wrongly by machine ("A small number of candidates confused …" is not "a few managed"): they are read by hand
   (step 6).
@@ -189,7 +209,7 @@ COURSE=<course> .venv/bin/python tools/parts.py      # each written question's p
 Each prints a line per paper: check the question numbers run without gaps and the parts have marking rows. Where a
 number or a label cannot be read, add it by hand (`question_overrides.json`, `parts_overrides.json`: the formats are in
 `questions.py` and `parts.py`; `ms_inject` there names a label a scheme misprints, old AH 2013's "A" and "B" for 9(a)
-and (b)). Part labels are (a)-(h), (i)-(viii) and (A)-(D), and tables' column titles and the margin note are listed,
+and (b)). Part labels are (a)-(h), (i)-(viii), (A)-(F) and (I)-(IV), and tables' column titles and the margin note are listed,
 in `tools/vocabulary.py`: a subject that labels or heads otherwise changes them there. Words a PDF itself lost (a
 table cell's text cut off at its foot) go in `text_overrides.json`, put in by the
 converter's export (`docs/converter.md`, "The development export"). Without multiple choice, a scheme's rows start at
@@ -203,8 +223,18 @@ Check: per paper, the number of questions the paper has, numbered without gaps; 
 
 Pitfalls:
 
-- Part labels in garbled fonts are not read (N5: ten labels, injected in `parts_overrides.json`); the facts (step 4)
-  find them, as a part whose marks do not add up.
+- Part labels in garbled fonts are not read (N5: ten labels, injected in `parts_overrides.json`; Higher Chemistry
+  2023's scheme "E)" for "(b)"); the facts (step 4) find them, as a part whose marks do not add up.
+- Old Higher Chemistry's multiple choice: two columns of up to 40 questions in bands, a question set across the page
+  above or under them, the columns ended by the stretches of the rule between them, "[Turn over" at the foot of the
+  right column only; question numbers are bold in every series (a number whose line starts with a structure far to
+  its right still counts). `questions.py` reads all of it now: check its line per paper for MISSING.
+- A scheme's "(g)" can be a unit or a state symbol starting a line (Higher Chemistry 2024 Q1(d)): a letter naming no
+  part of the question is no label. A scheme may misprint a sub-item's label ("(c)" for (C), 2026 Q11): `ms_inject`.
+- Scheme pages wider than their cover (old Higher Chemistry's landscape tables): regions take each page's width.
+- The general instructions before an answer key can read as one ("2 A right answer …"): the key comes from the page
+  holding most of it (old Higher Chemistry 2007-2009's keys were wrong before). Check the keys against the printed
+  page once.
 - A question's own "Total marks 14" is not a booklet cover's "Total marks —" (N5 2014 lost a question's last page).
 - A scheme's question column can move from page to page (Revised AH 2013): a column rule that only looks right of
   the first number found keeps the rest.
@@ -242,9 +272,9 @@ part their schemes give no number (2007-2009's have no Max Mark column) takes th
 disagree on, or a total that does not add up, is listed and not written. Usually a part label the indexes missed (a
 garbled font) is behind it: add it in `parts_overrides.json` and run `parts.py` again; otherwise set the part's marks
 in `facts_overrides.json` (old AH 2013 Q7 (a), its mark printed a line above it). `--check` reproduces Higher
-Physics' hand-set facts for all its 2015–2026 papers and for its older ones but three (old Higher 2015, revised
-Higher 2012 and 2015: their schemes' marks are read from the wrong column or not at all; their files were set by
-hand), and N5's and AH's.
+Physics' hand-set facts for all its 2015–2026 papers and for its older ones but two (old Higher 2015 and revised
+Higher 2015: their schemes' marks are read from the wrong column or not at all; their files were set by hand; revised
+2012 reproduces since its totals by the footer are read, 2026-10-20), and N5's and AH's.
 
 Check: every paper written (none listed), each paper's total as printed (AH: 140 marks 2016-19, 155 from 2020, 100
 for the old and Revised papers), and `--check` still clean on the other courses after any change to the tool.
@@ -258,6 +288,11 @@ Pitfalls:
 - Marks printed as a list ("2,2" beside one line for two parts: old AH Mathematics) and a paper's "EITHER … OR"
   section (AH Mathematics 2020-21 Paper 2: each option's marks counted once in the total) need reading as such; a
   stem with marks of its own makes its question whole unless an override names its parts.
+- Old Higher Chemistry's marks column stands at 0.85 of the page, where the reader looked beyond (it now goes by its
+  "Marks" heading there), its question totals level with the page's footer, and a word "Page" in a sentence low on
+  the page ("… can be found on Page thirty-five") read as the footer had cut off a question's last mark.
+- A sub-item whose own items carry marks ("(I)", "(II)", "(III)" under (B): Higher Chemistry 2022 Q8(d)(i)) is a
+  fourth level of parts, `d.i.B.I`.
 
 ## 5. Conversion
 
@@ -390,7 +425,8 @@ Pitfalls:
 - Open-ended questions are challenging always, whatever share gained a mark.
 - Years without a report (2020, 2026, most old papers) keep the model's labels, which run low on challenging (N5 33-35%
   against 38-53%, AH 26-27% against 37-57%): say so in the course's "where it stands".
-- Cost so far: Higher $5.62, N5 $3.82, AH $5.44 (test and full run); AH Mathematics $3.43.
+- Cost so far: Higher $5.62, N5 $3.82, AH $5.44 (test and full run); AH Mathematics $3.43; Higher Chemistry $13.42
+  ($4.92 of it a test batch's cache writes, before the keep-warm).
 - A mathematics course's non-routine share is aimed at Dynamic Maths' (dynamicmaths.co.uk's question bank, its own
   routine or non-routine label per question, read into `reports/dynamicmaths.json` and never shown to the model),
   compared by parts: AH Mathematics 14% of parts (Paper 1 5%, Paper 2 19%, CfE 12%, old AH 15%), ours 13%. Say the
@@ -399,7 +435,12 @@ Pitfalls:
   Mathematics) needs its grid and notes read apart (`classify.scheme_row`); check a `--dry` request's MARKING
   INSTRUCTIONS before paying.
 - Batches can take an hour or more (2026-10-19: a 58-question test 45 minutes, a 32-image maths fallback over two
-  hours): submit with `--wait 30` and `collect` later rather than hold a run open.
+  hours; 2026-10-20: Higher Chemistry's test queued over an hour). The warm-up's cache lasts an hour: a batch that
+  starts later writes the instructions per request (Higher Chemistry's test: $4.92 of $5.69). `run --wait` and
+  `collect --wait` keep it warm while they wait (a cent an hour), so wait with them rather than leave a batch alone;
+  cancelling a queued batch is free (`docs/classification.md`).
+- A report from 2026 on is Qualifications Scotland's, with other headings ("How candidates performed", "Preparing
+  candidates for…", "did not perform well"): `reports.py` reads both.
 
 ## 7. Review, export and the site
 
@@ -432,6 +473,12 @@ Pitfalls:
   scratchpad, `build.main(<dir>)`, `site/serve.py --dir`) lets the new course's pages be walked and screenshot.
 - Courses are listed by level, then subject (`courses.json`): the first, which a first visit opens, is now N5
   Physics; N5 Biology or Chemistry would come before it.
+- A question set again years later (Chemistry's multiple choice: 132 of Higher Chemistry's 1,055) is one question on
+  the site, the newest copy, the others in its `also_in`; a question page asked for by an older copy's id opens
+  Browse. The classification labels it once.
+- New command words (Chemistry's "write", "balance the", "circle") change the other courses' labels too: list the
+  sentences they match on every course before exporting (old Higher Physics' "Write your answers to questions 21 to
+  32 in the answer book" and an AH Physics label "balance" did).
 
 ## Finishing
 

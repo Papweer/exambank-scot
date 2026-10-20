@@ -231,9 +231,10 @@ subject" name the needs by their words in italics.
 
 ### 8. Notation — *notation*
 
-- **Chemistry**: equations with state symbols, ⇌, charges and e⁻ (MathJax's mhchem is copied into the build but not
-  loaded; the maths model has no ⇌; MathLive has no chemistry keys). Structural, skeletal and electron-dot formulae
-  and curly-arrow mechanisms are drawings as printed, and candidates draw theirs on paper.
+- **Chemistry**: equations with state symbols, ⇌, charges and e⁻, which the papers set as text (Trebuchet with its
+  subscripts and superscripts, the arrows in the Royal Society of Chemistry's font, ½ as small stacked digits): since
+  Higher Chemistry (2026-10-20) they stay text as printed (Decided, 5), ⇌ in sqa-font. Structural, skeletal and
+  electron-dot formulae and curly-arrow mechanisms are drawings as printed, and candidates draw theirs on paper.
 - **Mathematics**: AH matrices, vectors, sigma, Argand diagrams. The converter's maths reader takes fractions, roots
   (drawn in strokes too), tall brackets, scripts, overlines and, since AH Physics, ∫ and ∑ with their limits stacked
   (`tools/converter/maths.py`, `tex.py`), and struck-through working (`\cancel`); since AH Mathematics, matrices and
@@ -254,8 +255,8 @@ subject" name the needs by their words in italics.
   words would become formulas, `tools/converter/faces.py`); the editor's decimal point turning "." into "·" by year
   (`site/js/edtext.js`).
 - **To build**:
-  - Chemistry: mhchem loaded and tuned, the maths model reading ⇌, state symbols and charges, chemistry keys in the
-    formula editor; structures kept as drawings (Decided, 5).
+  - Chemistry: a way to type ⇌ and → in the editor's text (no keyboard has them); structures kept as drawings
+    (Decided, 5).
   - Mathematics: the MathJax tuning checked on the course's own formulas (MathType's padding before each inline
     formula, about 2 pt, is not re-set: AH Mathematics' layout check).
   - Code: a monospace face beside sqa-font, with its metrics in the layout model, and code kept with its indents and
@@ -506,10 +507,12 @@ Judged by what each step opens up (a recommendation; the next subject is the mai
    piles of working given by hand, the items in `docs/known_issues.md`, the old AH course reports if they can be
    found), AH Mathematics (done 2026-10-19: 2007-2026 but 2020 converted, classified and on the site, the first
    Mathematics course: its family's profile, Paper 1 and Paper 2, answer booklets, printed scheme titles; open: the
-   review, the items in `docs/known_issues.md`); next Chemistry (mhchem and its keys, the data booklet by edition,
-   structures as drawings); Biology and Human Biology (either/or parts, the first choices); N5 and Higher Mathematics
-   and Applications of Mathematics (Mathematics' profile and answer booklets as AH's); AH Statistics (its tables);
-   Environmental Science.
+   review, the items in `docs/known_issues.md`), Higher Chemistry (done 2026-10-20: 2007-2026 but 2021, old, Revised,
+   CfE and current Higher, converted, classified and on the site, equations as text, the data booklet's edition noted
+   beside older papers; open: the review, the items in `docs/known_issues.md`, the data booklet's older editions,
+   reports before 2022); next N5 and AH Chemistry (the same notation; AH the same data booklet); Biology and Human
+   Biology (either/or parts, the first choices); N5 and Higher Mathematics and Applications of Mathematics
+   (Mathematics' profile and answer booklets as AH's); AH Statistics (its tables); Environmental Science.
 3. **The social subjects and business**: sources beside their questions, the learner's options, answer booklets,
    marking principles; History and Geography have the most candidates.
 4. **Pictures and drawings**: Geography's maps, Art and Design, Photography, Graphic Communication, Design and
@@ -533,16 +536,21 @@ The maintainer's answers (2026-10-18):
 3. **The 2027 format** is the target: built papers and Practice's "A full exam" follow the 2027 papers (Section 1
    twenty multiple-choice questions); Higher Physics' exam facts move to 20 + 110.
 4. **Chemistry's data booklet**: a question shows its paper's own edition, with a clear notice when that edition is an
-   older one; a built paper prints the current one.
-5. **Notation**: chemical structures and diagrams as drawings from the papers; chemical equations as LaTeX (mhchem),
-   drawn by MathJax.
+   older one; a built paper prints the current one. As built (2026-10-20): the June 2021 edition (January 2026's is a
+   reprint, its file damaged) for every paper, Practice noting beside a paper up to 2020 that it was sat with an
+   earlier edition (course.json `older`); the earlier editions (2008, 2014) are not to be found without the Wayback
+   Machine.
+5. **Notation**: chemical structures and diagrams as drawings from the papers. Chemical equations: the maintainer
+   first chose LaTeX (mhchem), then, seeing the papers set them as text, text as printed (2026-10-20): the same face as
+   the question, edited as text; mhchem only where a paper sets an equation as a formula.
 6. **Labels**: Mathematics a family of its own (its kinds and command words drafted for the maintainer to approve);
    the formulas filter for Chemistry's data booklet relationships and Mathematics' formulae list too, none for
    Biology.
 7. **Paid runs**: about $150 of credit (perhaps $400 more). Full runs need no go-ahead, but everything is checked
    before one; a run that goes wrong is never run again: the questions it got wrong are fixed by hand. Every request
    goes through the Batch API, at half the price, however long it takes (the maintainer, 2026-10-18). Spent so far:
-   Higher Physics $5.62, N5 Physics $3.82, AH Physics $5.44.
+   Higher Physics $5.62, N5 Physics $3.82, AH Physics $5.44, AH Mathematics $3.43, Higher Chemistry $13.42 (a test batch
+   that waited past its cache's hour cost $4.92 of it, `docs/classification.md`).
 8. **Review**: each course on the review page before it is published (a side the comparison clears whole needs no
    look), not holding up the next course.
 9. **The course picker**: courses the site plans to take are shown greyed out; courses it leaves out, or without an

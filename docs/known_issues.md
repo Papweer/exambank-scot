@@ -153,3 +153,26 @@ Problems found and left for later, so they are not forgotten. Remove an entry wh
   matrices, equations set apart) are drawn as paths with no text; with no word on their line they are not found as
   formulas, so they print as the paper's drawing (exact, but neither text nor editable, and the classification reads
   them as figures). Inline ones are found and read by the model.
+
+## Higher Chemistry (courses/higher-chemistry/, 2026-10-20)
+
+- **The data booklet's older editions are not in the bank.** Papers up to 2020 were sat with the 2008 (old and
+  Revised Higher) or 2014 (CfE) editions; only the June 2021 one (reprinted January 2026) was found, the SQA's older
+  files being on the Wayback Machine only. Practice notes the difference beside those papers (course.json `older`).
+  A fix: the older editions as sheets of their own, each paper naming its own.
+- **No course reports before 2022.** The CfE and old papers' challenging labels are the model's alone. The SQA's
+  item statistics (each multiple-choice option's share, each part's average mark) printed in jabchem's schemes for
+  2019 and 2022-2026, and jabchem's scanned multiple-choice data for older years, could check them.
+- **The 2015 paper's ½ set larger (4 formulas).** Its case fractions' digits stand at 0.82 of the text (the other
+  papers' 0.63), so they are not read as case fractions and draw 1.3 times too tall.
+- **Old and Revised Higher's scheme working (about 25 formulas).** Word's fractions in the 2007-2013 schemes ("65 ×
+  5·9 / 100") draw a mark or two the print does not have (MathJax's spacing about × and the decimal point); old 2010
+  Q40's nuclear symbols read as scripts ("20₈7₂"); old 2014's and Revised 2014's bold italic c and a (a capacity's
+  symbol) draw 0.7 times as tall as printed.
+- **Tables whose text leaves its cells (5 questions):** 2017 P2 Q6, 2023 P2 Q5, old 2008 P1 Q5, Revised 2013 P2 Q9,
+  Revised 2015 P2 Q7 (as printed or a column misread); **options printed as a graph's labels (Revised 2014 P1 Q22
+  and Q27)**: the letters label curves, no option groups; **two crops** (2017 P2 Q5, old 2009 P1 Q39).
+- **An equation laid out with formula masses under its species is a figure** (2024 P2 Q9 (a): "TiO₂ + 2Cl₂ + C → …"
+  over "GFM = 79.9 g"): it prints as printed, but its text reaches the classifier as a figure's labels in another
+  order.
+- **⇌ and → cannot be typed in the editor** without a character palette.
