@@ -806,7 +806,9 @@ repeat the rules' reading and its MathType spacing.
   `python tools/regress.py sweep NAME`: every course's sample (every tenth question and the ten heaviest,
   `review/heavy.json`) converted and compared, stage reports, exported files and figure digests, with each question's
   time (a question over twice as slow and 5 s more is listed: code made slow shows here, not in a full run). About a
-  minute for all the courses. While fixing, `convert.py --failed --stage S` reruns only what failed. A refactor must
+  minute for all the courses. `diff` reads as a change log: each check a question now passes or fails, its text
+  paragraph by paragraph where it changed (changes in spaces alone counted apart), the stage reports' first differing
+  paths, and per check how many questions pass now and fail now (`--paths` adds the question file's raw paths). While fixing, `convert.py --failed --stage S` reruns only what failed. A refactor must
   come out identical; a fix that changes output goes in a commit of its own, its differences read one by one, each an
   improvement; then one full run per block of fixes (`--all`, in the background, with a timeout: a minute or two a
   course from the caches, far longer when a change makes them be rebuilt), the full diff, and the snapshot saved

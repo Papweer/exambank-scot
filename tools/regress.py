@@ -9,13 +9,17 @@ produced for some questions, and the differences from it after a change.
 
 A snapshot holds, per question, its stage reports (review/<id>.<stage>.json), its exported question file
 (review/site/q/<id>.json), a digest of each of its figure files and the seconds its stages took
-(review/<id>.times.json), in courses/<course>/cache/regress/NAME/ (not in git). `diff` prints, per question and file,
-the first differing JSON paths, and the questions now much slower (over twice as long and SLOWER s more: code made
-slow shows here, on the sample's heaviest questions, before a full run meets it), and exits 1 when anything differs
-or is slower. It only reads what the stages wrote: run them first (python tools/convert.py … --stage …). The course
-is COURSE's; --every-course does the same for each course in turn.
+(review/<id>.times.json), in courses/<course>/cache/regress/NAME/ (not in git). `diff` prints, per question: each
+check it now passes or fails that it did not; each stage report's first differing JSON paths; its text, paragraph by
+paragraph, where it changed (a paragraph changed only in its spaces counted, not shown: fixed spaces show as ⁶ ⁸ ⁿ ᵐ
+for a sixth, an eighth, a thin and an en space); how many other paths of the question file differ (ids renumbered,
+places moved: shown with --paths); its figure files changed; then the questions now much slower (over twice as long
+and SLOWER s more: code made slow shows here, on the sample's heaviest questions, before a full run meets it), and
+per check how many questions pass now that failed and fail now that passed. It exits 1 when anything differs or is
+slower. It only reads what the stages wrote: run them first (python tools/convert.py … --stage …). The course is
+COURSE's; --every-course does the same for each course in turn.
 """
-import argparse, glob, hashlib, json, os, subprocess, sys
+import argparse, difflib, glob, hashlib, json, os, re, subprocess, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import CACHE_DIR
 from convert import STAGES as RUN_STAGES, pick_ids
@@ -78,6 +82,52 @@ def differences(a, b, path=""):
         yield path or "/", a, b
 
 
+SPACES = {"\u2006": "⁶", "\u2009": "ⁿ", "\u2002": "ᵐ"}   # fixed spaces as the text diff shows them (an eighth space:
+SPACES["\u2008"] = "⁸"                                        # U+2008, InDesign's punctuation space at an eighth)
+SPACE_MARKS = re.compile(r"[\s⁶⁸ⁿᵐ]|\\ ")
+
+
+def texts(question):
+    """the question's paragraphs as text lines, "where: text" (a formula as $LaTeX$, a script marked ^ or _ after it)"""
+    out = []
+    def walk(x, where):
+        if isinstance(x, dict):
+            for p in x.get("paras", []):
+                out.append(where + ": " + "".join(
+                    "".join(SPACES.get(c, c) for c in r["s"]) + ("^" if r.get("sup") else "") + ("_" if r.get("sub") else "")
+                    if "s" in r else f"${r['tex']}$" if "tex" in r else "" for r in p["runs"]))
+            for k, v in x.items():
+                if k != "paras":
+                    walk(v, where)
+        elif isinstance(x, list):
+            for v in x:
+                walk(v, where)
+    for side in ("pieces", "ms"):
+        for key, piece in ((question or {}).get(side) or {}).items():
+            walk(piece, f"{side}/{key}")
+    return out
+
+
+def text_changes(a, b):
+    """the paragraphs that differ -> (how many hunks differ only in their spaces, [(removed, added)] the others)"""
+    spaces, other = 0, []
+    sm = difflib.SequenceMatcher(None, a, b, autojunk=False)
+    for op, i1, i2, j1, j2 in sm.get_opcodes():
+        if op == "equal":
+            continue
+        gone, came = a[i1:i2], b[j1:j2]
+        bare = lambda lines: "".join(SPACE_MARKS.sub("", l.split(": ", 1)[-1]) for l in lines)
+        if bare(gone) == bare(came):
+            spaces += 1
+        else:
+            other.append((gone, came))
+    return spaces, other
+
+
+def verdict(report):
+    return None if not report else report.get("ok")
+
+
 def _short(v):
     s = json.dumps(v, ensure_ascii=False) if not isinstance(v, str) else v
     return s if len(s) <= 70 else s[:67] + "…"
@@ -127,6 +177,7 @@ def main():
     ap.add_argument("--all", action="store_true")
     ap.add_argument("--every-course", action="store_true")
     ap.add_argument("--limit", type=int, default=60, help="sweep: a question's time limit (s)")
+    ap.add_argument("--paths", action="store_true", help="diff: the question file's differing paths too")
     args = ap.parse_args()
     if args.action == "sweep":
         sys.exit(1 if sweep(args.name, args.limit) else 0)
@@ -150,6 +201,7 @@ def main():
         print(f"saved {len(ids)} questions as {args.name}")
         return
     changed, slower, was, now_s = 0, [], 0.0, 0.0
+    flips = {st: {True: [], False: []} for st in STAGES}     # (passes now, fails now)
     for qid in ids:
         before = _load(os.path.join(folder, f"{qid}.json"))
         if before is None:
@@ -162,15 +214,37 @@ def main():
             was, now_s = was + t0, now_s + t1
             if t1 > max(2 * t0, t0 + SLOWER):
                 slower.append((qid, t0, t1))
+        for st in STAGES:
+            v0, v1 = verdict(before.get(st)), verdict(now.get(st))
+            if v0 is not None and v1 is not None and v0 != v1:
+                flips[st][v1].append(qid)
+                print(f"{qid} {st}: {'passes now' if v1 else 'FAILS NOW'}")
         for part in (*STAGES, "question", "figures"):        # (times compared above, never as differences)
             diffs = list(differences(before.get(part), now.get(part)))
-            if diffs:
-                changed += 1
-                print(f"{qid} {part}: {len(diffs)} difference{'s' * (len(diffs) > 1)}")
-                for p, x, y in diffs[:SHOWN]:
-                    print(f"    {p}: {_short(x)} -> {_short(y)}")
+            if not diffs:
+                continue
+            changed += 1
+            if part == "question":
+                spaces, other = text_changes(texts(before.get(part)), texts(now.get(part)))
+                if spaces or other:
+                    print(f"{qid} text: {len(other)} paragraph change{'s' * (len(other) != 1)}"
+                          + (f", {spaces} in spaces alone" if spaces else ""))
+                    for gone, came in other[:SHOWN]:
+                        print("\n".join([f"    - {l[:200]}" for l in gone] + [f"    + {l[:200]}" for l in came]))
+                if not args.paths:
+                    print(f"{qid} question: {len(diffs)} path{'s' * (len(diffs) > 1)} differ (--paths shows them)")
+                    continue
+            print(f"{qid} {part}: {len(diffs)} difference{'s' * (len(diffs) > 1)}")
+            for p, x, y in diffs[:SHOWN]:
+                print(f"    {p}: {_short(x)} -> {_short(y)}")
     for qid, t0, t1 in slower:
         print(f"{qid} slower: {t0:.1f} s -> {t1:.1f} s")
+    tally = [f"{st} +{len(f[True])} -{len(f[False])}" for st, f in flips.items() if f[True] or f[False]]
+    if tally:                                               # (passes now / fails now, per check)
+        print("\nchecks (passing now +, failing now -): " + ", ".join(tally))
+        for st, f in flips.items():
+            if f[False]:
+                print(f"  {st} fails now: {' '.join(f[False])}")
     timing = f"; {was:.0f} s in the snapshot, {now_s:.0f} s now" if was else ""
     print(f"\n{len(ids)} questions compared with {args.name}{timing}: "
           + ", ".join([f"{changed} files differ"] * bool(changed) + [f"{len(slower)} slower"] * bool(slower))
