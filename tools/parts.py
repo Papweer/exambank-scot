@@ -308,6 +308,13 @@ def injected(labs, pages, page, inject):
     return [l for l in labs if not any(abs(l[0] - a[0]) < 4 and abs(l[1] - a[1]) < 8 for a in add)] + add
 
 
+def slivers_dropped(regions, pages):
+    """a row's regions without a sliver after its first that holds no word (under 20 pt: what lies between a page's
+    repeated table header and the next row when the row ended on the page before: old AH Chemistry 2013's schemes)"""
+    return regions[:1] + [r for r in regions[1:] if r["rect"][3] - r["rect"][1] >= 20
+                          or words_in(pages[r["page"]]["words"], r["rect"])]
+
+
 def figure_letters_dropped(found, segs):
     """a question's letter labels without the figure's: a letter more than 12 pt right of the question's leftmost letter
     on its page labels a diagram's atom or point (old AH Chemistry 2010 Q5's "(c)"); a page's labels line up within 6
@@ -357,7 +364,8 @@ def detect(paper):
                     for f in ms_found if not f[3] or f[3] in letters or f[4]]       # starting a line: "(g)",
         ms_found = stacked(drop_stray_romans(ms_found))                            # Higher Chemistry 2024 Q1(d))
         ms_result = split(ms_segs, ms_pages, ms_found)
-        ms_rows = {p["label"]: p["regions"] for p in ms_result[0] if not p.get("intro_only")} if ms_result else {}
+        ms_rows = {p["label"]: slivers_dropped(p["regions"], ms_pages) for p in ms_result[0] if not p.get("intro_only")} \
+            if ms_result else {}
         ms_lab = {p["label"]: {"page": ms_segs[p["seg"]]["page"], "rect": p["box"][:4], "text": p["box"][4]}
                   for p in (ms_result[0] if ms_result else []) if p.get("box")}
         # the scheme labels a part's first sub-row with the part's own label (its first (A) sub-row; old AH 2014's
