@@ -1,0 +1,13 @@
+{
+ "_about": "The taxonomy's relationship codes as the data booklet (papers/data_booklet.pdf, the June 2021 edition, BB8395) prints them on page 3, 'Relationships for National 5 Chemistry': all six of them (Eh = cmΔT, n = cV, n = m/GFM, c1V1/n1 = c2V2/n2, average rate = Δquantity/Δt, % by mass = m/GFM × 100). The page's other entry, 'Specific Heat Capacity of Liquid Water' (c = 4.18 kJ kg−1 °C−1), is a value, not a relationship. Words for a code the booklet has no formula for (the methods a calculation of a kind always uses). tools/export_site.py typesets them; tools/check.py checks every code has one.",
+ "average-rate": {"tex": "\\mathit{average\\ rate}=\\dfrac{\\Delta\\mathit{quantity}}{\\Delta t}"},
+ "n=m/GFM": {"tex": "n=\\dfrac{m}{\\mathit{GFM}}"},
+ "n=cV": {"tex": "n=cV"},
+ "c1V1/n1=c2V2/n2": {"tex": "\\dfrac{c_{1}V_{1}}{n_{1}}=\\dfrac{c_{2}V_{2}}{n_{2}}"},
+ "mole-ratio": {"text": "Mole ratio from a balanced equation"},
+ "%by-mass": {"tex": "\\%\\ \\text{by mass}=\\dfrac{m}{\\mathit{GFM}}\\times100"},
+ "Eh=cmΔT": {"tex": "E_{h}=cm\\Delta T"},
+ "half-life": {"text": "Half-life (half-lives, time and the fraction remaining)"},
+ "mean": {"text": "Mean of concordant titres or repeated results"},
+ "given-relationship": {"text": "A relationship given in the question"}
+}

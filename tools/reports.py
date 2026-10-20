@@ -40,12 +40,14 @@ DID = (r"(?:(?:correctly|successfully|then|also|fully)\s+)?"
        r"described|completed|calculated|determined|derived|drew|sketched|suggested|took account|made it clear|"
        r"included|obtained|gained|processed|equated|factorised|differentiated|integrated|simplified|solved|"
        r"expressed|evaluated|interpreted|proved|communicated|reached|arrived)"
-       r"(?![^.,;]*?\b(?:incorrect|incorrectly|wrong|wrongly)\b)")       # (doing the task, not "stated incorrectly")
+       r"(?![^.,;]*?\b(?:incorrect(?! statement)|incorrectly|wrong|wrongly)\b)")   # (doing the task, not "stated
+                                            # incorrectly"; "could choose an incorrect statement" is the task, the
+                                            # multiple choice asking for it: AH Chemistry 2022 Q4)
 LATER = (r"(?:,|\b(?:but|although|however|and|while|with)\b)[^.;]*?\b(?:only\s+)?{}\s+"
          r"(?:(?:of\s+)?(?:these\s+|those\s+|the\s+)?candidates\s+)?" + DID)
                                             # a lower band later in the sentence, for what the part asks in full
 COULD_NOT = re.compile(r"did not|could not|couldn.t|cannot|were unable|unable to|not able|gave answers indicating|"
-                       r"failed to|struggled|found it difficult|(?:were|seemed|appeared) not\b|were careless|incorrect|"
+                       r"failed to|struggled|found it difficult|(?:were|seemed|appeared) not\b|were careless|incorrect(?! statement)|"
                        r"\bpoor|(?:were|appeared to be|seemed) unfamiliar|unaware|imprecise|made (?:an? |basic |\w+ )?errors?\b|"
                        r"\berred\b|\bomitted\b|lost (?:the |a )?marks?|\bas if\b|\brather than\b|\bretained\b|"
                        r"\bin the wrong\b|found [^.,;]{0,40}?\bdifficult\b", re.I)
@@ -216,12 +218,14 @@ def entries(paper, index, kept):
     text = text[:end.start()] if end else text           # (not at an assignment's "Section 3(b)" inside it: N5's)
     out, which, listed = [], None, None                 # (a report without the two lists: AH Mathematics 2022-2025)
     for chunk in re.split(r"\n\s*(?=Question paper|Questions?\s*\d|Questions\s*\n|Q\d|Component\s*1|"
-                          r"Section\s*[12]\s*:\s*(?:objective|restricted)|Paper\s*[12]\s*\()", text):
+                          r"Section\s*[12]\s*(?::\s*(?:objective|restricted)|\((?:multiple|extended|restricted))|Paper\s*[12]\s*\()", text):
         nxt = "demanding" if "found demanding" in chunk or "did not perform well" in chunk else \
             "well" if "performed well" in chunk else None
-        m = re.match(r"Question paper\s*([12])?|Component\s*([12])|Section\s*([12])\s*:\s*(?:objective|restricted)|"
+        m = re.match(r"Question paper\s*([12])?|Component\s*([12])|"
+                     r"Section\s*([12])\s*(?::\s*(?:objective|restricted)|\((?:multiple|extended|restricted))|"
                      r"Paper\s*([12])\s*\(", chunk.strip())
         if m:                                             # (a paper, N5's paper's section: "Section 1: objective test",
+                                                          # AH Chemistry's "Section 2 (extended-response)",
             which = next((g for g in m.groups() if g), "1")   # AH's one paper: "Question paper"; AH Mathematics 2022's
                                                               # "Paper 1 (non-calculator)")
             for q in _listed_well(chunk):                 # N5 2019's "Questions 2, 5, … were answered particularly well"
