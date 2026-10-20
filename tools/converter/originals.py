@@ -101,8 +101,8 @@ class _Page:
         ET.register_namespace("", SVG_NS)
         ET.register_namespace("xlink", XLINK)
         self.root = ET.fromstring(svg)
-        self.defs, self.glyph_box = {}, {}               # (every element with an id, a picture drawn again by a
-        for el in self.root.iter():                      #  <use> of the first among them)
+        self.defs, self.glyph_box, self.def_text = {}, {}, {}   # (every element with an id, a picture drawn again
+        for el in self.root.iter():                             #  by a <use> of the first among them)
             if el.get("id"):
                 self.defs[el.get("id")] = el
         self.leaves = []                                  # (element, kind, box, extra)
@@ -409,18 +409,15 @@ def _clip_box(pg, ref, m):
     return _bounds(items)
 
 
-_defs_text = {}
-
-
 def _def_text(pg, ref):
-    key = (id(pg), ref)
-    if key not in _defs_text:
+    """a def's SVG text, kept with its page (its ids are the page's own: font_11_71 is another glyph on another page)"""
+    if ref not in pg.def_text:
         el = pg.defs[ref]
         if ref.startswith("font_"):                       # (a glyph's outline, in ems: three places is a hundredth
-            _defs_text[key] = f'<path id="{ref}" d="{_round(el.get("d", ""), 3)}"/>'   # of a point at 11 pt)
+            pg.def_text[ref] = f'<path id="{ref}" d="{_round(el.get("d", ""), 3)}"/>'   # of a point at 11 pt)
         else:
-            _defs_text[key] = _plain(el)
-    return _defs_text[key]
+            pg.def_text[ref] = _plain(el)
+    return pg.def_text[ref]
 
 
 def _plain(el):
