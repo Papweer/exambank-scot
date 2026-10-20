@@ -227,6 +227,13 @@ def furniture(src):
                     and pg["w"] / 3 <= (d["r"][0] + d["r"][2]) / 2 <= 2 * pg["w"] / 3:
                 out[pno]["drawings"][i] = "column rule"   # the rule between a page's two columns (old 2013 P1 Q20's
                                                           # region, the page's width, held it)
+        margin = [(d["r"][0] + d["r"][2]) / 2 for i, d in enumerate(pg["drawings"])
+                  if out[pno]["drawings"].get(i) == "repeated" and _margin_key(d, pg) is not None]
+        for i, d in enumerate(pg["drawings"]):            # the margin column's boxes: a short rule from one of its rules
+            r = d["r"]                                    # to another (old Higher Chemistry's line under each mark)
+            if margin and i not in out[pno]["drawings"] and d["k"] == "h" and r[2] - r[0] < 0.1 * pg["w"] \
+                    and any(abs(r[0] - x) < 1.5 for x in margin) and any(abs(r[2] - x) < 1.5 for x in margin):
+                out[pno]["drawings"][i] = "margin"
         _rule_pieces(pg, out[pno]["drawings"])
     return out
 

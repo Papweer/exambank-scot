@@ -181,7 +181,8 @@ its own (Symbol has none: "ê" is the bracket piece ⎢, revised AH 2014's schem
   without its colon). Also Word's object mark (U+FFFC, an "OBJ" box printed in Higher Chemistry 2024's scheme), old
   Higher Chemistry's "Candidates are reminded that the answer sheet MUST be returned INSIDE / the front cover of this
   answer book." to its full stop, and a question paper's margin-column rules (long upright rules in a side margin at
-  one place across the page on three pages or more, however far each runs: old Higher Chemistry's marks column).
+  one place across the page on three pages or more, however far each runs: old Higher Chemistry's marks column) with
+  the short rules from one to another that box its marks.
 - **`space`**: each part's blank answer space (pt); about 0 where the paper had none (the old papers were answered in
   a separate booklet).
 - **Slots**: the question number (`num`), each printed part label (`label`), each part mark in the marks column

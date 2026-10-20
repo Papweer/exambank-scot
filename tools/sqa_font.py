@@ -11,6 +11,8 @@ question papers from 2016 on), merged from the subsets embedded in the papers, o
   integral parts) stay out: they belong to maths.
 - InDesign's fixed spaces (en, em, third, quarter, sixth, thin, hair: the papers set "m s⁻¹" with a sixth space) are
   empty glyphs of InDesign's widths.
+- Characters no Trebuchet and no installed Symbol has come from the font the papers print them in, by glyph id, scaled
+  to sqa-font's em (PAPER_CHARS: Higher Chemistry's equilibrium arrow ⇌, the Royal Society of Chemistry's font).
 - Kerning is measured from the letter positions in the 2010 papers: the gap between a letter's advance and the next
   letter's origin, kept for pairs whose occurrences agree (InDesign applies the font's own pair values exactly).
 - Every name says sqa-font: the files, the family inside them (four styles of one family) and the PostScript names.
@@ -37,7 +39,9 @@ from fontTools.ttLib.tables._g_l_y_f import Glyph
 from fontTools.feaLib.builder import addOpenTypeFeaturesFromString
 import fonts
 from common import ROOT, SHARED_DIR, SITE_DIR
-from converter.symbols import symbol_char, is_unnamed
+from converter.symbols import symbol_char, is_unnamed, font_char
+from fontTools.pens.ttGlyphPen import TTGlyphPen
+from fontTools.pens.transformPen import TransformPen
 
 FAMILY = "sqa-font"
 STYLES = {"Regular": (400, False, False), "Bold": (700, True, False), "Italic": (400, False, True), "BoldItalic": (700, True, True)}
@@ -47,6 +51,7 @@ SYMBOL_FILE = "symbol.ttf"
 FIXED_SPACES = {0x2002: 1 / 2, 0x2003: 1.0, 0x2004: 1 / 3, 0x2005: 1 / 4, 0x2006: 1 / 6, 0x2009: 1 / 8, 0x200A: 1 / 24}
 PIECES = set(range(0x2320, 0x2322)) | set(range(0x239B, 0x23B0))     # bracket, brace and integral pieces, arrow extender
 SYSTEM_FILES = {"Regular": "trebuc.ttf", "Bold": "trebucbd.ttf", "Italic": "trebucit.ttf", "BoldItalic": "trebucbi.ttf"}
+PAPER_CHARS = "⇌"     # taken from the papers' own fonts (paper_glyphs)
 KERN_MIN = 5        # thousandths of an em: smaller offsets are rounding, not kerning
 KERN_AGREE = 0.8    # share of a pair's occurrences within KERN_MIN of its median
 KERN_SEEN = 2       # occurrences needed before a pair's value is trusted
@@ -146,6 +151,32 @@ def installed_symbol():
     return fonts.extract_tt(font, None)
 
 
+def paper_glyphs(pdfs, upem):
+    """{code point: glyph record} for PAPER_CHARS: the glyph a paper prints each in (its embedded font's glyph by the
+    id its text trace gives, the character read through symbols.font_char), scaled to upem"""
+    out = {}
+    for pdf in pdfs:
+        doc = pymupdf.open(pdf)
+        for page in doc:
+            for sp in page.get_texttrace():
+                for u, gid, *_ in sp["chars"]:
+                    c = font_char(chr(u), sp["font"])
+                    if not c or c not in PAPER_CHARS or ord(c) in out:
+                        continue
+                    xref = next((f[0] for f in page.get_fonts() if f[3].split("+")[-1].startswith(sp["font"])), None)
+                    if xref is None:
+                        continue
+                    font = TTFont(BytesIO(doc.extract_font(xref)[3]))
+                    name, scale = font.getGlyphOrder()[gid], upem / font["head"].unitsPerEm
+                    pen = TTGlyphPen(None)
+                    font.getGlyphSet()[name].draw(TransformPen(pen, (scale, 0, 0, scale, 0, 0)))
+                    adv, lsb = font["hmtx"][name]
+                    out[ord(c)] = {"adv": round(adv * scale), "lsb": round(lsb * scale), "glyph": pen.glyph(), "comps": []}
+            if len(out) == len(PAPER_CHARS):
+                return out
+    return out
+
+
 def kerning(gaps, upem):
     """{(code, code): font units} for the pairs whose occurrences agree"""
     out = {}
@@ -168,7 +199,7 @@ def with_components(keys, recs):
     return out
 
 
-def build_style(style, subs10, subs_ms, gaps, spaces, path, symbol=None, printed=None):
+def build_style(style, subs10, subs_ms, gaps, spaces, path, symbol=None, printed=None, papers=None):
     """write one style; returns its stats and its metrics"""
     if not subs10 and not subs_ms:
         return None
@@ -190,6 +221,9 @@ def build_style(style, subs10, subs_ms, gaps, spaces, path, symbol=None, printed
                 cmap[u] = k; from_symbol.add(u); from10.discard(u)
         recs.update(symbol["recs"])
     made = []
+    for u, rec in (papers or {}).items():   # (in every style: the papers print them in one weight)
+        if u not in cmap:
+            cmap[u] = f"paper{u:04X}"; recs[cmap[u]] = rec; made.append(u)
     if 0x20 not in cmap and spaces:         # a space the trace never named: an empty glyph of the measured width
         cmap[0x20] = "space"; made.append(0x20)
         recs["space"] = {"adv": round(statistics.median(spaces) * upem), "lsb": 0, "glyph": Glyph(), "comps": []}
@@ -271,11 +305,13 @@ def build(out_dir):
     if symbol is None:
         print(f"warning: no {SYMBOL_FILE} installed; the Symbol characters come from Trebuchet MS where it has them")
     out, metrics = {}, {}
+    upem = max((s for v in subs.values() for s in v), key=lambda s: len(s["auth"]))["upem"]   # (the fonts' em: Trebuchet's)
+    papers = paper_glyphs(sorted(glob.glob(SOURCE_GLOBS[0], recursive=True)), upem)
     for style in STYLES:
         installed = installed_trebuchet(style)
         ms = [installed] if installed is not None else subs[("MS", style)]
         built = build_style(style, subs[("2010", style)], ms, gaps[style], spaces[style] or spaces["Regular"],
-                            os.path.join(out_dir, f"{FAMILY}-{style}.ttf"), symbol, printed)
+                            os.path.join(out_dir, f"{FAMILY}-{style}.ttf"), symbol, printed, papers)
         if built is not None:
             st, metrics[style] = built
             st["ms_source"] = "installed Trebuchet MS" if installed is not None else "papers' Trebuchet MS subsets"
