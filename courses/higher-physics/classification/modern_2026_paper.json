@@ -160,7 +160,10 @@
     "depends_on": [],
     "given": "",
     "routine": true,
-    "challenging": false
+    "challenging": true,
+    "fixed": [
+     "challenging"
+    ]
    }
   ],
   "on_course": "yes",
@@ -250,7 +253,10 @@
     "depends_on": [],
     "given": "",
     "routine": true,
-    "challenging": false
+    "challenging": true,
+    "fixed": [
+     "challenging"
+    ]
    }
   ],
   "on_course": "yes",
@@ -340,7 +346,10 @@
     "depends_on": [],
     "given": "",
     "routine": true,
-    "challenging": false
+    "challenging": true,
+    "fixed": [
+     "challenging"
+    ]
    }
   ],
   "on_course": "yes",
@@ -411,7 +420,10 @@
     "depends_on": [],
     "given": "",
     "routine": true,
-    "challenging": true
+    "challenging": false,
+    "fixed": [
+     "challenging"
+    ]
    }
   ],
   "on_course": "yes",
@@ -435,7 +447,10 @@
     "depends_on": [],
     "given": "",
     "routine": true,
-    "challenging": true
+    "challenging": false,
+    "fixed": [
+     "challenging"
+    ]
    }
   ],
   "on_course": "yes",
@@ -636,7 +651,10 @@
     ],
     "given": "The vertical component of the initial velocity of the shot is 6·2 m s⁻¹.",
     "routine": true,
-    "challenging": true
+    "challenging": false,
+    "fixed": [
+     "challenging"
+    ]
    },
    {
     "label": "a.iii",
@@ -680,7 +698,10 @@
     "depends_on": [],
     "given": "",
     "routine": true,
-    "challenging": true
+    "challenging": false,
+    "fixed": [
+     "challenging"
+    ]
    }
   ],
   "on_course": "yes",
@@ -753,7 +774,10 @@
     "depends_on": [],
     "given": "",
     "routine": true,
-    "challenging": false
+    "challenging": true,
+    "fixed": [
+     "challenging"
+    ]
    },
    {
     "label": "c",
@@ -822,7 +846,10 @@
     ],
     "given": "The redshift of the radiation from the quasar is 0.159.",
     "routine": true,
-    "challenging": false
+    "challenging": true,
+    "fixed": [
+     "challenging"
+    ]
    },
    {
     "label": "c",
@@ -987,7 +1014,10 @@
     "depends_on": [],
     "given": "",
     "routine": true,
-    "challenging": true
+    "challenging": false,
+    "fixed": [
+     "challenging"
+    ]
    },
    {
     "label": "d",
@@ -1051,7 +1081,10 @@
     ],
     "given": "The energy of a photon of this UV radiation is 7.62 × 10⁻¹⁹ J.",
     "routine": true,
-    "challenging": false
+    "challenging": true,
+    "fixed": [
+     "challenging"
+    ]
    },
    {
     "label": "a.iv",
@@ -1091,7 +1124,10 @@
     "depends_on": [],
     "given": "",
     "routine": true,
-    "challenging": false
+    "challenging": true,
+    "fixed": [
+     "challenging"
+    ]
    },
    {
     "label": "c.ii",
@@ -1214,7 +1250,10 @@
     "depends_on": [],
     "given": "",
     "routine": true,
-    "challenging": false
+    "challenging": true,
+    "fixed": [
+     "challenging"
+    ]
    },
    {
     "label": "b.ii",
@@ -1250,7 +1289,10 @@
     "depends_on": [],
     "given": "",
     "routine": true,
-    "challenging": false
+    "challenging": true,
+    "fixed": [
+     "challenging"
+    ]
    },
    {
     "label": "a.ii",
@@ -1278,7 +1320,10 @@
     "depends_on": [],
     "given": "",
     "routine": true,
-    "challenging": true
+    "challenging": false,
+    "fixed": [
+     "challenging"
+    ]
    },
    {
     "label": "b",
@@ -1334,7 +1379,10 @@
     "depends_on": [],
     "given": "",
     "routine": true,
-    "challenging": false
+    "challenging": true,
+    "fixed": [
+     "challenging"
+    ]
    },
    {
     "label": "b.i",
@@ -1363,7 +1411,10 @@
     ],
     "given": "The EMF of the power supply is 1.47 V.",
     "routine": true,
-    "challenging": false
+    "challenging": true,
+    "fixed": [
+     "challenging"
+    ]
    },
    {
     "label": "c",
@@ -1416,7 +1467,10 @@
     "depends_on": [],
     "given": "",
     "routine": true,
-    "challenging": false
+    "challenging": true,
+    "fixed": [
+     "challenging"
+    ]
    },
    {
     "label": "b",
@@ -1466,7 +1520,10 @@
     "depends_on": [],
     "given": "",
     "routine": true,
-    "challenging": true
+    "challenging": false,
+    "fixed": [
+     "challenging"
+    ]
    },
    {
     "label": "a.ii",

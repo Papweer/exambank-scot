@@ -63,7 +63,10 @@
     "depends_on": [],
     "given": "",
     "routine": true,
-    "challenging": false
+    "challenging": true,
+    "fixed": [
+     "challenging"
+    ]
    }
   ],
   "on_course": "yes",
@@ -276,7 +279,10 @@
     "depends_on": [],
     "given": "",
     "routine": true,
-    "challenging": false
+    "challenging": true,
+    "fixed": [
+     "challenging"
+    ]
    }
   ],
   "on_course": "yes",
@@ -631,7 +637,10 @@
     ],
     "given": "The resultant displacement of the student is 89 m at a bearing of 116.",
     "routine": true,
-    "challenging": true
+    "challenging": false,
+    "fixed": [
+     "challenging"
+    ]
    },
    {
     "label": "b",
@@ -697,7 +706,10 @@
     ],
     "given": "The volleyball is in the air for 0.70 s.",
     "routine": true,
-    "challenging": false
+    "challenging": true,
+    "fixed": [
+     "challenging"
+    ]
    },
    {
     "label": "c",
@@ -755,7 +767,10 @@
     "depends_on": [],
     "given": "",
     "routine": true,
-    "challenging": true
+    "challenging": false,
+    "fixed": [
+     "challenging"
+    ]
    },
    {
     "label": "b.i",
@@ -912,7 +927,10 @@
     "depends_on": [],
     "given": "",
     "routine": true,
-    "challenging": false
+    "challenging": true,
+    "fixed": [
+     "challenging"
+    ]
    },
    {
     "label": "b.ii",
@@ -970,7 +988,10 @@
     ],
     "given": "The minimum time taken to heat the water from 12 °C to 65 °C, calculated using P = E/t with the dishwasher's power, is 1400 s.",
     "routine": true,
-    "challenging": true
+    "challenging": false,
+    "fixed": [
+     "challenging"
+    ]
    },
    {
     "label": "d",
@@ -1032,7 +1053,10 @@
     "depends_on": [],
     "given": "",
     "routine": true,
-    "challenging": false
+    "challenging": true,
+    "fixed": [
+     "challenging"
+    ]
    },
    {
     "label": "d",
@@ -1068,7 +1092,10 @@
     "depends_on": [],
     "given": "",
     "routine": true,
-    "challenging": false
+    "challenging": true,
+    "fixed": [
+     "challenging"
+    ]
    },
    {
     "label": "b.i",
@@ -1185,7 +1212,10 @@
     "depends_on": [],
     "given": "",
     "routine": true,
-    "challenging": true
+    "challenging": false,
+    "fixed": [
+     "challenging"
+    ]
    },
    {
     "label": "b",
@@ -1209,7 +1239,10 @@
     "depends_on": [],
     "given": "",
     "routine": true,
-    "challenging": false
+    "challenging": true,
+    "fixed": [
+     "challenging"
+    ]
    },
    {
     "label": "c.ii",
@@ -1261,7 +1294,10 @@
     "depends_on": [],
     "given": "",
     "routine": true,
-    "challenging": false
+    "challenging": true,
+    "fixed": [
+     "challenging"
+    ]
    },
    {
     "label": "b.ii.A",

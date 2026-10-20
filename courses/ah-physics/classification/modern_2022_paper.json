@@ -169,7 +169,10 @@
     ],
     "given": "The moment of inertia of the wheel is 9.7 × 10⁻³ kg m². The torque exerted on the wheel by the 1.2 N force is 0.17 N m.",
     "routine": true,
-    "challenging": true
+    "challenging": false,
+    "fixed": [
+     "challenging"
+    ]
    },
    {
     "label": "c",
@@ -220,7 +223,10 @@
     "depends_on": [],
     "given": "",
     "routine": true,
-    "challenging": true
+    "challenging": false,
+    "fixed": [
+     "challenging"
+    ]
    },
    {
     "label": "c",
@@ -315,7 +321,10 @@
     "depends_on": [],
     "given": "",
     "routine": true,
-    "challenging": true
+    "challenging": false,
+    "fixed": [
+     "challenging"
+    ]
    },
    {
     "label": "d",
@@ -571,7 +580,10 @@
     ],
     "given": "The component of the velocity of the proton parallel to the magnetic field is 1.38 × 10⁷ m s⁻¹. The period of the circular motion is 2.9 × 10⁻³ s.",
     "routine": true,
-    "challenging": true
+    "challenging": false,
+    "fixed": [
+     "challenging"
+    ]
    },
    {
     "label": "c",
@@ -664,7 +676,7 @@
     ],
     "given": "The maximum acceleration of the mass is 1.2 m s⁻².",
     "routine": true,
-    "challenging": true,
+    "challenging": false,
     "fixed": [
      "challenging"
     ]
@@ -705,7 +717,10 @@
     "depends_on": [],
     "given": "",
     "routine": true,
-    "challenging": true
+    "challenging": false,
+    "fixed": [
+     "challenging"
+    ]
    },
    {
     "label": "b",
@@ -719,7 +734,10 @@
     "depends_on": [],
     "given": "",
     "routine": true,
-    "challenging": true
+    "challenging": false,
+    "fixed": [
+     "challenging"
+    ]
    }
   ],
   "on_course": "yes",
@@ -797,7 +815,10 @@
     ],
     "given": "The fringe separation calculated from the student's measurements in (a) is (4.0 ± 0.11) × 10⁻³ m. The fringe separation determined in (b) is (3.90 ± 0.03) mm.",
     "routine": true,
-    "challenging": true
+    "challenging": false,
+    "fixed": [
+     "challenging"
+    ]
    },
    {
     "label": "d",
@@ -811,7 +832,7 @@
     "depends_on": [],
     "given": "",
     "routine": true,
-    "challenging": true,
+    "challenging": false,
     "fixed": [
      "challenging"
     ]
@@ -866,7 +887,10 @@
     ],
     "given": "The values of cos²θ for θ = 30·0°, 40·0°, 45·0°, 60·0° and 80·0° are 0·75, 0·59, 0·50, 0·25 and 0·03.",
     "routine": true,
-    "challenging": true
+    "challenging": false,
+    "fixed": [
+     "challenging"
+    ]
    },
    {
     "label": "b.iii",
@@ -1081,7 +1105,7 @@
     ],
     "given": "The magnetic induction at cable 2 due to the current in cable 1 is 1.2 × 10⁻⁵ T.",
     "routine": true,
-    "challenging": true,
+    "challenging": false,
     "fixed": [
      "challenging"
     ]
@@ -1098,7 +1122,7 @@
     "depends_on": [],
     "given": "",
     "routine": true,
-    "challenging": true,
+    "challenging": false,
     "fixed": [
      "challenging"
     ]
@@ -1154,7 +1178,7 @@
     ],
     "given": "The resonant frequency of the LC circuit is given by $f_{0}=\\dfrac{1}{2\\pi\\sqrt{LC}}$.",
     "routine": true,
-    "challenging": true,
+    "challenging": false,
     "fixed": [
      "challenging"
     ]

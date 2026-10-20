@@ -108,7 +108,7 @@
     "depends_on": [],
     "given": "",
     "routine": true,
-    "challenging": true,
+    "challenging": false,
     "fixed": [
      "challenging"
     ]
@@ -667,7 +667,7 @@
     "depends_on": [],
     "given": "",
     "routine": true,
-    "challenging": true,
+    "challenging": false,
     "fixed": [
      "challenging"
     ]
@@ -701,7 +701,10 @@
     ],
     "given": "The resultant of these forces is 28 N at a bearing of 116.",
     "routine": true,
-    "challenging": true
+    "challenging": false,
+    "fixed": [
+     "challenging"
+    ]
    },
    {
     "label": "b",
@@ -727,7 +730,7 @@
     "depends_on": [],
     "given": "",
     "routine": true,
-    "challenging": true,
+    "challenging": false,
     "fixed": [
      "challenging"
     ]
@@ -999,7 +1002,7 @@
     "depends_on": [],
     "given": "",
     "routine": true,
-    "challenging": true,
+    "challenging": false,
     "fixed": [
      "challenging"
     ]
@@ -1178,7 +1181,7 @@
     "depends_on": [],
     "given": "",
     "routine": true,
-    "challenging": true,
+    "challenging": false,
     "fixed": [
      "challenging"
     ]
@@ -1193,7 +1196,10 @@
     "depends_on": [],
     "given": "",
     "routine": true,
-    "challenging": true
+    "challenging": false,
+    "fixed": [
+     "challenging"
+    ]
    },
    {
     "label": "b",

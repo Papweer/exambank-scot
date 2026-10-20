@@ -694,7 +694,10 @@
     ],
     "given": "The weight of the rocket and satellite at launch is 1.4 × 10⁷ N.",
     "routine": true,
-    "challenging": true
+    "challenging": false,
+    "fixed": [
+     "challenging"
+    ]
    },
    {
     "label": "b.i",
@@ -706,7 +709,10 @@
     "depends_on": [],
     "given": "",
     "routine": true,
-    "challenging": true
+    "challenging": false,
+    "fixed": [
+     "challenging"
+    ]
    },
    {
     "label": "b.ii",
@@ -864,7 +870,7 @@
     "depends_on": [],
     "given": "",
     "routine": true,
-    "challenging": true,
+    "challenging": false,
     "fixed": [
      "challenging"
     ]
@@ -972,7 +978,10 @@
     "depends_on": [],
     "given": "",
     "routine": true,
-    "challenging": true
+    "challenging": false,
+    "fixed": [
+     "challenging"
+    ]
    },
    {
     "label": "c.i",
@@ -1042,7 +1051,7 @@
     "depends_on": [],
     "given": "",
     "routine": true,
-    "challenging": true,
+    "challenging": false,
     "fixed": [
      "challenging"
     ]
@@ -1217,7 +1226,10 @@
     "depends_on": [],
     "given": "",
     "routine": true,
-    "challenging": true
+    "challenging": false,
+    "fixed": [
+     "challenging"
+    ]
    },
    {
     "label": "b.ii",
@@ -1272,7 +1284,10 @@
     "depends_on": [],
     "given": "",
     "routine": true,
-    "challenging": true
+    "challenging": false,
+    "fixed": [
+     "challenging"
+    ]
    },
    {
     "label": "a.ii",
@@ -1310,7 +1325,7 @@
     "depends_on": [],
     "given": "",
     "routine": true,
-    "challenging": true,
+    "challenging": false,
     "fixed": [
      "challenging"
     ]
@@ -1327,7 +1342,10 @@
     "depends_on": [],
     "given": "",
     "routine": true,
-    "challenging": true
+    "challenging": false,
+    "fixed": [
+     "challenging"
+    ]
    }
   ],
   "on_course": "yes",
@@ -1500,7 +1518,7 @@
     ],
     "given": "The absorbed dose received by the passenger is 2.5 × 10⁻⁷ Gy.",
     "routine": true,
-    "challenging": true,
+    "challenging": false,
     "fixed": [
      "challenging"
     ]

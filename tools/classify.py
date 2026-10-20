@@ -34,9 +34,10 @@ The model is Opus 5.5 (CLASSIFY_MODEL in the environment names another; cost() c
 course reports say parts were intended to be (courses/<course>/reports/intended.json) checks the answers, and is never
 shown to the model.
 
-Challenging is checked against how candidates did: the part-by-part reports' results (course_reports.json, by
-tools/reports.py: the part challenging when most of its years say "some" or "a few") and the prose reports read by hand
-(reports/prose.json). `challenging` lists every merged label they contradict: settled when the reports speak of the
+Challenging is checked against how candidates did: first the item statistics after the schemes (item_stats.json, by
+tools/itemstats.py: the share of candidates right, or of the marks gained, the part challenging under 50%), then the
+part-by-part reports' results (course_reports.json, by tools/reports.py: the part challenging when most of its years
+say "some" or "a few") and the prose reports read by hand (reports/prose.json). `challenging` lists every merged label they contradict: settled when the reports speak of the
 part by itself and agree with each other (--apply sets those, adding "challenging" to the part's "fixed"), doubtful
 when the comment's heading covered more than the part, its years split evenly, or the two kinds of report disagree
 (decided by hand: --set KEY=yes|no, or --keep KEY, which records the label as it stands in "fixed"). Labels already
@@ -62,6 +63,14 @@ STATED = {k: v["routine"] for k, v in load_json(os.path.join(COURSE_DIR, "report
 def reported_hard(results):
     """the course reports found a part challenging: under half of candidates got it right, in most of its reports"""
     return sum(r["band"] in ("some", "a few") for r in results) * 2 > len(results)
+
+
+HARD_PCT = 50.0        # %: a part whose item statistics show fewer right (or less of its marks gained) is challenging
+
+
+def item_stats():
+    """{key: {"year", "pct"}}: the item statistics after the schemes (tools/itemstats.py)"""
+    return {k: v for k, v in load_json(os.path.join(COURSE_DIR, "item_stats.json"), {}).items() if not k.startswith("_")}
 
 
 def section(text, heading):
@@ -441,8 +450,9 @@ def reports_say():
     found = load_json(os.path.join(COURSE_DIR, "course_reports.json"), {})
     prose = {k: v for k, v in load_json(os.path.join(COURSE_DIR, "reports", "prose.json"), {}).items()
              if not k.startswith("_")}
-    out = {}
-    for key in sorted(set(found) | set(prose)):
+    stats = item_stats()
+    out = {key: (v["pct"] < HARD_PCT, "") for key, v in stats.items()}    # (measured: before any report's words)
+    for key in sorted((set(found) | set(prose)) - set(stats)):
         rs, doubt = found.get(key, []), []
         hard = reported_hard(rs) if rs else prose[key]
         if any(r.get("broad") for r in rs):
@@ -459,6 +469,7 @@ def challenging(args):
     """the merged challenging labels against the reports (reports_say), set or listed (module docstring)"""
     found = load_json(os.path.join(COURSE_DIR, "course_reports.json"), {})
     said, mine = reports_say(), load_json(os.path.join(COURSE_DIR, "review.json"), {}).get("challenging", {})
+    stats = item_stats()
     decide = {k: v == "yes" for k, v in (x.rsplit("=", 1) for x in args.set or [])}
     keep = set(args.keep or [])
     if set(decide) - set(said) or keep - set(said):
@@ -482,8 +493,9 @@ def challenging(args):
                     continue                                 #  every course's guidance; most gain a mark)
                 if p["challenging"] == hard:
                     agree += 1
-                elif "challenging" in p.get("fixed", []) or key in mine:
-                    by_hand.append(key)
+                elif key in mine or "challenging" in p.get("fixed", []) and not (args.stats and key in stats):
+                    by_hand.append(key)                      # (--stats: a label set by hand from the reports' words
+                                                             #  gives way to the measured statistics, never yours)
                 elif doubt:
                     doubtful.append((key, p["challenging"], doubt))
                 else:
@@ -496,10 +508,10 @@ def challenging(args):
         save_json(path, files[path])
     n = agree + len(settled) + len(doubtful) + len(by_hand)
     word = lambda h: "challenging" if h else "not"
-    print(f"challenging against the course reports: {agree}/{n} agree"
+    print(f"challenging against the item statistics and the course reports: {agree}/{n} agree"
           + (f", {len(decide) + len(keep)} decided now" if decide or keep else ""))
     if settled:
-        print(f"\n{'set' if args.apply else 'to set (--apply)'}: {len(settled)}, the reports speaking of the part alone")
+        print(f"\n{'set' if args.apply else 'to set (--apply)'}: {len(settled)}, the statistics or the reports speaking of the part alone")
         for key, hard in settled:
             print(f"  {key}: {word(not hard)} -> {word(hard)}  [{_evidence(key, found)}]")
     if doubtful:
@@ -507,12 +519,14 @@ def challenging(args):
         for key, now, doubt in doubtful:
             print(f"  {key}: labelled {word(now)}; reports {word(said[key][0])} ({doubt})  [{_evidence(key, found)}]")
     if by_hand:
-        print(f"\nlabelled by hand against the reports: {len(by_hand)} ({', '.join(by_hand[:8])}{', …' if len(by_hand) > 8 else ''})")
+        print(f"\nlabelled by hand against them: {len(by_hand)} ({', '.join(by_hand[:8])}{', …' if len(by_hand) > 8 else ''})")
 
 
 def _evidence(key, found):
     prose = load_json(os.path.join(COURSE_DIR, "reports", "prose.json"), {})
-    out = [f"{r['band']} {r['year']}{' (heading over more)' if r.get('broad') else ''}" for r in found.get(key, [])]
+    stats = item_stats()
+    out = [f"{stats[key]['pct']:g}% {stats[key]['year']}"] if key in stats else []
+    out += [f"{r['band']} {r['year']}{' (heading over more)' if r.get('broad') else ''}" for r in found.get(key, [])]
     if key in prose:
         out.append(f"prose: {'challenging' if prose[key] else 'not'}")
     return ", ".join(out)
@@ -657,6 +671,13 @@ def report(args):
                 results = ", ".join(r["band"] + " " + str(r["year"]) for r in found[k])
                 print(f"  {k}: reports {results}; answer {'challenging' if a['challenging'] else 'not'}"
                       f"{'' if a['challenging_sure'] else ' (unsure)'}: {a['challenging_why']}")
+    stats = item_stats()
+    pairs = [(k, stats[k]["pct"], a) for k, a in st.items() if k in stats and "challenging" in a and a.get("kind") != "open"]
+    if pairs:
+        agree = sum(1 for _, pct, a in pairs if (pct < HARD_PCT) == a["challenging"])
+        print(f"\nchallenging, against the item statistics ({len(pairs)} parts, open-ended aside): {agree}/{len(pairs)} "
+              f"agree ({agree / len(pairs):.0%}); {sum(1 for _, pct, _ in pairs if pct < HARD_PCT)} under {HARD_PCT:g}%, "
+              f"{sum(1 for _, _, a in pairs if a['challenging'])} labelled challenging")
     prose = {k: v for k, v in load_json(os.path.join(COURSE_DIR, "reports", "prose.json"), {}).items()
              if not k.startswith("_") and k in st and "challenging" in st[k]}
     if prose:
@@ -749,6 +770,7 @@ def main():
     sub.add_parser("merge")
     h = sub.add_parser("challenging")
     h.add_argument("--apply", action="store_true")
+    h.add_argument("--stats", action="store_true", help="labels set by hand from the reports give way to the item statistics")
     h.add_argument("--set", nargs="*")
     h.add_argument("--keep", nargs="*")
     args = ap.parse_args()

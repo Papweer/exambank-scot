@@ -39,7 +39,10 @@
     "depends_on": [],
     "given": "",
     "routine": true,
-    "challenging": false
+    "challenging": true,
+    "fixed": [
+     "challenging"
+    ]
    }
   ],
   "on_course": "yes",
@@ -478,7 +481,10 @@
     "depends_on": [],
     "given": "",
     "routine": true,
-    "challenging": false
+    "challenging": true,
+    "fixed": [
+     "challenging"
+    ]
    }
   ],
   "on_course": "yes",
@@ -653,7 +659,10 @@
     ],
     "given": "The resultant displacement of the seagull from point A to point E is 67 m at a bearing of 291.",
     "routine": true,
-    "challenging": true
+    "challenging": false,
+    "fixed": [
+     "challenging"
+    ]
    },
    {
     "label": "b.ii",
@@ -747,7 +756,10 @@
     "depends_on": [],
     "given": "",
     "routine": true,
-    "challenging": false
+    "challenging": true,
+    "fixed": [
+     "challenging"
+    ]
    },
    {
     "label": "b.ii",
@@ -897,7 +909,10 @@
     "depends_on": [],
     "given": "",
     "routine": true,
-    "challenging": false
+    "challenging": true,
+    "fixed": [
+     "challenging"
+    ]
    },
    {
     "label": "b",
@@ -1002,7 +1017,7 @@
     "depends_on": [],
     "given": "",
     "routine": true,
-    "challenging": true,
+    "challenging": false,
     "fixed": [
      "challenging"
     ]
@@ -1021,7 +1036,7 @@
     ],
     "given": "",
     "routine": true,
-    "challenging": true,
+    "challenging": false,
     "fixed": [
      "challenging"
     ]
@@ -1153,7 +1168,10 @@
     "depends_on": [],
     "given": "",
     "routine": true,
-    "challenging": false
+    "challenging": true,
+    "fixed": [
+     "challenging"
+    ]
    }
   ],
   "on_course": "yes",
@@ -1447,7 +1465,10 @@
     ],
     "given": "The half-life of iodine-125 is 60 days.",
     "routine": true,
-    "challenging": false
+    "challenging": true,
+    "fixed": [
+     "challenging"
+    ]
    },
    {
     "label": "a.iv",

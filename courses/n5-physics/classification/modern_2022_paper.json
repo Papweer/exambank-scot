@@ -657,7 +657,7 @@
     ],
     "given": "The magnitude of the displacement from Aberdeen to Glasgow is 190 km.",
     "routine": true,
-    "challenging": true,
+    "challenging": false,
     "fixed": [
      "challenging"
     ]
@@ -699,7 +699,10 @@
     "depends_on": [],
     "given": "",
     "routine": true,
-    "challenging": false
+    "challenging": true,
+    "fixed": [
+     "challenging"
+    ]
    },
    {
     "label": "a.ii",
@@ -829,7 +832,10 @@
     "depends_on": [],
     "given": "",
     "routine": true,
-    "challenging": true
+    "challenging": false,
+    "fixed": [
+     "challenging"
+    ]
    }
   ],
   "on_course": "yes",
@@ -946,7 +952,7 @@
     "depends_on": [],
     "given": "",
     "routine": true,
-    "challenging": true,
+    "challenging": false,
     "fixed": [
      "challenging"
     ]
@@ -1219,7 +1225,10 @@
     "depends_on": [],
     "given": "",
     "routine": true,
-    "challenging": true
+    "challenging": false,
+    "fixed": [
+     "challenging"
+    ]
    }
   ],
   "on_course": "yes",
@@ -1385,7 +1394,7 @@
     "depends_on": [],
     "given": "",
     "routine": true,
-    "challenging": true,
+    "challenging": false,
     "fixed": [
      "challenging"
     ]

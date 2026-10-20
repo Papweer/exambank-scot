@@ -577,7 +577,10 @@
     ],
     "given": "The period of the motion of the child is 2.9 s. The maximum vertical velocity of the child is 0.73 m s⁻¹.",
     "routine": true,
-    "challenging": true
+    "challenging": false,
+    "fixed": [
+     "challenging"
+    ]
    },
    {
     "label": "c",
