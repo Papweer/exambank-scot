@@ -46,6 +46,19 @@ HEADER_TOP = 0.09                   # the "MARKS" header sits in the top 9% of a
 JOIN = 2.0                          # pt: two pieces of a rule this close end to end are one (a crossing rule between)
 
 
+def _column_key(d, pg):
+    """an upright rule in a page's middle third, a sixth of its height or more, that no level rule crosses between its
+    ends (a table's would be), by its place across the page (the rule between two columns: old Higher Chemistry's
+    stops where a question set across the page starts), else None"""
+    r = d["r"]
+    x = (r[0] + r[2]) / 2
+    if d["k"] != "v" or r[3] - r[1] < pg["h"] / 6 or not pg["w"] / 3 <= x <= 2 * pg["w"] / 3:
+        return None
+    if any(e["k"] == "h" and e["r"][0] - 1 <= x <= e["r"][2] + 1 and r[1] + 3 < e["r"][1] < r[3] - 3 for e in pg["drawings"]):
+        return None
+    return round(x)
+
+
 def _margin_key(d, pg):
     """a long upright rule in the side margin by its place across the page (old Higher Chemistry's marks column: its
     rules start and end a little higher or lower from page to page), else None"""
@@ -103,7 +116,7 @@ def furniture(src):
     is_paper = parse_source(src)[2] == "paper"
     words_cache = load_words(src)
     out = {p: {"glyphs": {}, "drawings": {}} for p in range(len(pgs))}
-    seen_rows, seen_draw, seen_top, seen_margin = Counter(), Counter(), Counter(), Counter()
+    seen_rows, seen_draw, seen_top, seen_margin, seen_column = Counter(), Counter(), Counter(), Counter(), Counter()
     page_rows, page_segs, known = [], [], set()
     for pno, pg in enumerate(pgs):
         rs = [r for r in lines.rows(pg["glyphs"]) if lines.text(r).strip()]
@@ -124,6 +137,8 @@ def furniture(src):
             seen_draw[k] += 1
         for k in {_margin_key(d, pg) for d in pg["drawings"] if is_paper} - {None}:
             seen_margin[k] += 1                           # (a question paper's: a scheme's table borders are content)
+        for k in {_column_key(d, pg) for d in pg["drawings"] if is_paper} - {None}:
+            seen_column[k] += 1
     for pno, pg in enumerate(pgs):
         mark = out[pno]["glyphs"]
         for g in pg["glyphs"]:                            # (Word's object mark printed where an object was: an "OBJ"
@@ -223,10 +238,17 @@ def furniture(src):
                 out[pno]["drawings"][i] = "repeated"
             elif is_paper and seen_margin[_margin_key(d, pg)] >= REPEATS and _margin_key(d, pg) is not None:
                 out[pno]["drawings"][i] = "repeated"      # a margin column's rule, run lower on a page whose marks do
-            elif is_paper and d["k"] == "v" and d["r"][3] - d["r"][1] >= 0.5 * pg["h"] \
+            elif is_paper and d["k"] == "v" and (d["r"][3] - d["r"][1] >= 0.5 * pg["h"] or seen_column[_column_key(d, pg)] >= REPEATS) \
                     and pg["w"] / 3 <= (d["r"][0] + d["r"][2]) / 2 <= 2 * pg["w"] / 3:
                 out[pno]["drawings"][i] = "column rule"   # the rule between a page's two columns (old 2013 P1 Q20's
-                                                          # region, the page's width, held it)
+                                                          # region, the page's width, held it), however short where it
+                                                          # stands where other pages' do (old Higher Chemistry's bands)
+        ends = [d["r"] for i, d in enumerate(pg["drawings"]) if out[pno]["drawings"].get(i) == "column rule"]
+        for i, d in enumerate(pg["drawings"]):            # and the rule across the page its band ends on
+            r = d["r"]
+            if ends and i not in out[pno]["drawings"] and d["k"] == "h" and r[2] - r[0] >= 0.6 * pg["w"] \
+                    and any(r[0] < e[0] < r[2] and min(abs(r[1] - e[1]), abs(r[1] - e[3])) < 3 for e in ends):
+                out[pno]["drawings"][i] = "column rule"
         margin = [(d["r"][0] + d["r"][2]) / 2 for i, d in enumerate(pg["drawings"])
                   if out[pno]["drawings"].get(i) == "repeated" and _margin_key(d, pg) is not None]
         for i, d in enumerate(pg["drawings"]):            # the margin column's boxes: a short rule from one of its rules
