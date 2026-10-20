@@ -118,3 +118,28 @@ def test_a_space_lying_on_a_word_is_no_word_break():
     stray = glyph(" ", 121.5, y=100.3, w=2.8)                 # (another span's, over "w|h")
     gap = [glyph(" ", 148.8, w=2.8), glyph("c", 151.6)]
     assert [lines.text(r) for r in lines.rows(word + [stray] + gap)] == ["Anywhere c"]
+
+
+def test_a_ligatures_later_letters_stand_at_its_end():
+    from converter.page import _ligatures
+    f, l, a = glyph("f", 175.34, w=6.87), glyph("l", 175.34, w=0.0), glyph("a", 182.21)
+    for x in (f, l, a):
+        x["sq"] = 3
+    _ligatures([f, l, a])
+    assert l["x"] == l["bb"][0] == l["bb"][2] == f["bb"][2] and l["px"] == 175.34
+
+
+def test_an_enlarged_dash_is_a_minus_and_a_range_an_en_dash():
+    from converter.page import _minus
+    x, d, y = glyph("X", 100, sz=11.0), glyph("–", 108, sz=16.5), glyph("Y", 116, sz=11.0)
+    one, d2, three = glyph("1", 100, sz=11.0), glyph("–", 108, sz=16.5), glyph("3", 116, sz=11.0)
+    _minus([x, d, y]); _minus([one, d2, three])
+    assert (d["c"], d["sz"]) == ("−", 11.0) and (d2["c"], d2["sz"]) == ("–", 11.0)
+
+
+def test_a_lone_extender_is_a_bar_on_its_line():
+    from converter.page import _lone_extenders
+    s, bar, c = glyph(")", 100), glyph("⏐", 104, y=102.0), glyph("C", 108)
+    up, down = glyph("⏐", 200, y=100.0), glyph("⏐", 200, y=108.0)            # (a tall arrow's pieces stay)
+    _lone_extenders([s, bar, c, up, down])
+    assert bar["c"] == "|" and bar["y"] == 100.0 and bar["py"] == 102.0 and up["c"] == down["c"] == "⏐"

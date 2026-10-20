@@ -334,3 +334,22 @@ def test_a_full_size_relation_set_low_is_on_the_baseline_and_a_vectors_arrow_is_
     a, c = g("A", 308.2, 102.2, 12.0, it, True, w=7.4), g("C", 315.0, 102.2, 12.0, it, True, w=8.0)
     assert maths.over_arrows([arrow, a, c]) == [([arrow], [a, c])]
     assert maths.over_arrows([arrow] + word("we", 308.2, y=102.2, sz=12.0)) == []    # (words of the next line)
+
+
+def test_the_fewest_fixed_spaces_that_fit_a_gap():
+    spaces = {" ": 1 / 6, " ": 1 / 8, " ": 1 / 24}
+    assert runs._spaces_for(1 / 6 + 0.001, spaces) == " "          # one sixth, not four hair spaces
+    assert runs._spaces_for(0.143, spaces) == " "                   # "Ni²⁺ (aq)": a thin space
+    assert runs._spaces_for(0.6, spaces) is None or len(runs._spaces_for(0.6, spaces)) <= 5
+
+
+def test_a_numerators_rows_stop_at_a_line_of_working_over_it():
+    row = lambda y, sz=12.0: [{"c": "x", "sz": sz, "y": y, "bb": [0, y - 9, 6, y + 3]}]
+    rows = {409.0: row(409.0), 398.4: row(398.4), 381.8: row(381.8)}   # old AH 2010 Q12: "p − 2q" under "q" under "p"
+    assert maths.joined_rows(rows, 409.0, lambda lo, hi: False) == {409.0}
+    assert maths.joined_rows(rows, 409.0, lambda lo, hi: lo < 386.3 < hi) == {409.0}      # (a bar above q: not between)
+    nested = {366.0: row(366.0), 356.7: row(356.7), 349.2: row(349.2)}  # 2024 AH Q6: "2/t · t − …" over t²
+    bar = lambda lo, hi: lo < 353.6 < hi
+    assert maths.joined_rows(nested, 366.0, bar) == {366.0, 356.7, 349.2}
+    scripts = {100.0: row(100.0), 95.5: row(95.5, 7.0)}                 # an exponent's row, 0.38 em up
+    assert maths.joined_rows(scripts, 100.0, lambda lo, hi: False) == {100.0, 95.5}
