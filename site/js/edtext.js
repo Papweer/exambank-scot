@@ -619,7 +619,8 @@ function txCeReconcile() {                                  // an input method's
 }
 
 // ---------- the text tools (edpage.js shows them in the toolbar's row while a text is typed in) ----------
-const TX_SYMBOLS = ["×", "·", "−", "±", "°", "Ω", "μ", "λ", "θ", "Δ", "π", "ρ", "≈", "→", "⁻¹", "²", "³"];
+const TX_SYMBOLS = ["×", "·", "−", "±", "°", "Ω", "μ", "λ", "θ", "Δ", "π", "ρ", "≈", "→", "⇌", "⁻¹", "²", "³",
+                    "①", "②", "③", "④", "⑤", "⑥"];   // (a step's number: sqa-font draws ① to ⑳)
 function txRefocus() { ET?.ce?.focus({ preventScroll: true }); }
 document.addEventListener("pointerdown", ev => { if (ev.target.closest?.("[data-tx]") && ev.pointerType === "mouse") ev.preventDefault(); });   // (the caret keeps the keys)
 document.addEventListener("click", ev => {

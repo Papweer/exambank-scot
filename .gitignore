@@ -4,8 +4,9 @@ node_modules
 __pycache__/
 
 # made again by the pipeline: words per page and the converter's caches (courses/<course>/cache/), its reports,
-# development export and comparison renders (courses/<course>/review/)
+# development export and comparison renders (courses/<course>/review/); the font builder's harvests (cache/fonts/)
 courses/*/cache/
+/cache/
 courses/*/review/
 
 # test output

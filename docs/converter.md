@@ -101,7 +101,13 @@ tools/tests/               pytest units and the layout fixtures shared with Node
   papers' "X – Y"; between digits, a range, an en dash at that size); Symbol's arrow extender "⏐" standing alone is a bar "|" on its neighbours' baseline (old AH
   Chemistry's cell notation, old AH Mathematics' "⏐f(x + h)⏐"); a superior sign named by hand ("⁻", "⁺") is the sign
   as a superscript (Higher Chemistry 2016's "F⁻" in a table: `page.SUPERIOR`); an equilibrium arrow drawn in two rows
-  of MT Extra's pieces ("⎯⎯⇀" over "↽⎯⎯") is one ⇌ in the text beside it (old AH Chemistry 2009 Q14). A Greek capital drawn as a Latin one (Η, Ο, Μ…) in a word of Latin letters or digits is
+  of MT Extra's pieces ("⎯⎯⇀" over "↽⎯⎯") is one ⇌ in the text beside it (old AH Chemistry 2009 Q14); one or two
+  digits centred in a circle drawn round them (0.9-1.75 em across: a step's number, AH Chemistry's "bring about step
+  ③" and its reaction schemes) are one circled number ① to ⑳, which `sqa-font` draws circle and all, centred where
+  the circle printed, the circle its drawing (`ring`: the text claims it, never a figure, and a formula holding the
+  number takes it); one printed as a character (ZapfDingbats, Wingdings: larger than its text and lower) is set at
+  the size and on the baseline of the text beside it, or alone at the size that keeps its width (`page._circled`,
+  `page._printed_circled`). A Greek capital drawn as a Latin one (Η, Ο, Μ…) in a word of Latin letters or digits is
   the Latin letter it was typed for (Higher Chemistry 2022's "7Η₂Ο", "Μg(s)"; a Symbol "Ε" for an energy E).
 - **Glyph names** (`names.py`): a table from glyph outline key to character, built per course from every subset's
   traced glyphs and cached. Fallbacks in order: the glyph name in the font program; an installed copy of the font
@@ -240,39 +246,41 @@ its own (Symbol has none: "ê" is the bracket piece ⎢, revised AH 2014's schem
   11 pt in 12 pt (most schemes': the 2025 scheme's θ, = and digits all at 11.81 pt) give the formula `num`: 1.0.
 - **LaTeX**: glyphs in x order with their script levels; fractions from the bars (solid rules: a dashed line is a
   diagram's, N5 2025 P2 Q14's layer lines between its labels; numerator on the bar, denominator under it; narrower bars
-  first; each part ends within its bar, a quarter em past it at most (a part typed with spaces: old 2007 Q10's "λℓ"
-  over "2d"), its run along its row ending at a relation or operator sign and never taking a mark: so an old scheme's
+  first; each part ends within its bar, a quarter em past it at most (a part typed with spaces: old 2007 Q10's "λℓ" over
+  "2d"), its run along its row ending at a relation or operator sign and never taking a mark: so an old scheme's
   underlined numerator over a line of its own is a fraction, "= λ" over "2", "E = -GMm" over "r", and the "(½)" on a
   denominator's line under a long bar is not the denominator's; each part holds a letter or digit (a bracket's piece
-  over the next line's d̄ is no numerator: Higher 2024 scheme Q8); a rule with another at its height an em or less
-  from an end, the line above it running on over the gap, is an underline broken at its spaces, no bar: old Higher
-  2013 Q30's "1·00 × 10⁻⁴" over "3·142 × 10⁻¹⁹" stays as printed rather than become a fraction of its first pieces,
-  while fractions side by side, "a/3 + b/2", "1/2π √(k/m)", have nothing on their numerators' line between them; a
-  denominator is its first line under the bar, found by its full-size letters and digits, with what is set into that
+  over the next line's d̄ is no numerator: Higher 2024 scheme Q8; nor is a step's circled number over or under a line: a
+  reaction's arrow and its conditions, AH Chemistry 2016 Q8's "Step ①" over "AlCl₃"); a rule with another at its height
+  an em or less from an end, the line above it running on over the gap, is an underline broken at its spaces, no bar:
+  old Higher 2013 Q30's "1·00 × 10⁻⁴" over "3·142 × 10⁻¹⁹" stays as printed rather than become a fraction of its first
+  pieces, while fractions side by side, "a/3 + b/2", "1/2π √(k/m)", have nothing on their numerators' line between them;
+  a denominator is its first line under the bar, found by its full-size letters and digits, with what is set into that
   line or reaches well into it (a tall bracket and the lines it holds: N5 2023 Q10's "1/((2.0 × 10⁻⁴)/9)"): the line
-  under it is never the denominator's, though within DEN of the body size (2026 AH scheme Q13's working set at 7 pt,
-  its "W = QV" under a denominator); a part's own row is the one nearest the bar not set as scripts after a larger
-  glyph, and a row further off joins it only within 0.75 em of the last joined (`maths.LINKED`: a script, what stands
-  beside a fraction in it) or with another bar between it and the own row (a fraction in the part): a line of working
-  above a numerator or an evaluation's limit under a denominator stays out (old AH 2010 scheme Q12's "x = p/q − 2"
-  over "= (p − 2q)/q", 0.88 em apart; 2017 AH scheme Q6's ½ over its 0); a glyph hanging from another bar is never a
-  part's script (old AH 2011 scheme Q3's small "dy/dx" over the next line's "2x")); constructs that share a glyph or
-  drawing, or whose boxes overlap by a quarter of the lower's height, are one formula (a fraction in a bracket), never
-  two lines of working whose glyphs' em boxes touch; roots from a bar with a stroke, or a "√" glyph over what follows; tall brackets as
-  `\left( … \right)` (pieces stacked at one x, a new bracket starting at a top piece under a finished one: brackets
+  under it is never the denominator's, though within DEN of the body size (2026 AH scheme Q13's working set at 7 pt, its
+  "W = QV" under a denominator); a part's own row is the one nearest the bar not set as scripts after a larger glyph,
+  and a row further off joins it only within 0.75 em of the last joined (`maths.LINKED`: a script, what stands beside a
+  fraction in it) or with another bar between it and the own row (a fraction in the part): a line of working above a
+  numerator or an evaluation's limit under a denominator stays out (old AH 2010 scheme Q12's "x = p/q − 2" over "= (p −
+  2q)/q", 0.88 em apart; 2017 AH scheme Q6's ½ over its 0); a glyph hanging from another bar is never a part's script
+  (old AH 2011 scheme Q3's small "dy/dx" over the next line's "2x")); constructs that share a glyph or drawing, or whose
+  boxes overlap by a quarter of the lower's height, are one formula (a fraction in a bracket), never two lines of
+  working whose glyphs' em boxes touch; roots from a bar with a stroke, or a "√" glyph over what follows; tall brackets
+  as `\left( … \right)` (pieces stacked at one x, a new bracket starting at a top piece under a finished one: brackets
   set one under the other), one with no partner in its formula (an evaluation's "[" whose "]" ends the next line's, a
-  brace by two lines: old AH 2011 scheme Q2) and a drawn bar at TeX's fixed size nearest its printed height
-  (`\Bigl[`, `\Biggr\}`, `\bigl|`: the heights MathJax draws them, `tex.DRAWN`), else plain; a letter printed bold
-  as `\mathbf{}`, `\boldsymbol{}` where italic (vectors' i, j, k: 2016 AH scheme Q14); MathType's accents (MT Extra's dot, hat, tilde, arrow) set over a glyph as `\dot{H}`,
-  the glyph maths however it is set; Greek and symbols by their Unicode names; italic letters as variables, upright multi-letter runs
-  as `\mathrm{}`; a drawn inline arrow as `\rightarrow`, one printed long (its head after Symbol's shaft pieces
-  "⎯") as `\longrightarrow`; function names as `\sin` and the like. A full-size bracket is never a script, however
-  low it sits (N5 2026 scheme Q12's "(" 0.16 em under its "E"). A ∫ or ∑ larger than its line's text is a big
-  operator, its limits the small glyphs set over and under it (`\mathop{\displaystyle\int}\limits_{0}^{8.0}`: the
-  AH schemes' "s = ∫₀⁸ v dt"; taken out of the line first, as a glyph it would have set the line's size and made its
-  text scripts). MathType sets ∑ and ∫ at 1.5 em of their line (every one in Symbol, all four courses); in display
-  style, the rest of the formula as it was, MathJax draws Symbol's own shape at that size (`mathjax_glyphs.py`'s
-  "largeop"), where its text style's were 0.65 of the height. A straight quote is `\text{"}` (in maths " is a double prime: AH 2019's "Δy" in quotes).
+  brace by two lines: old AH 2011 scheme Q2) and a drawn bar at TeX's fixed size nearest its printed height (`\Bigl[`,
+  `\Biggr\}`, `\bigl|`: the heights MathJax draws them, `tex.DRAWN`), else plain; a letter printed bold as `\mathbf{}`,
+  `\boldsymbol{}` where italic (vectors' i, j, k: 2016 AH scheme Q14); MathType's accents (MT Extra's dot, hat, tilde,
+  arrow) set over a glyph as `\dot{H}`, the glyph maths however it is set; Greek and symbols by their Unicode names;
+  italic letters as variables, upright multi-letter runs as `\mathrm{}`; a drawn inline arrow as `\rightarrow`, one
+  printed long (its head after Symbol's shaft pieces "⎯") as `\longrightarrow`; function names as `\sin` and the like. A
+  full-size bracket is never a script, however low it sits (N5 2026 scheme Q12's "(" 0.16 em under its "E"). A ∫ or ∑
+  larger than its line's text is a big operator, its limits the small glyphs set over and under it
+  (`\mathop{\displaystyle\int}\limits_{0}^{8.0}`: the AH schemes' "s = ∫₀⁸ v dt"; taken out of the line first, as a
+  glyph it would have set the line's size and made its text scripts). MathType sets ∑ and ∫ at 1.5 em of their line
+  (every one in Symbol, all four courses); in display style, the rest of the formula as it was, MathJax draws Symbol's
+  own shape at that size (`mathjax_glyphs.py`'s "largeop"), where its text style's were 0.65 of the height. A straight
+  quote is `\text{"}` (in maths " is a double prime: AH 2019's "Δy" in quotes).
 - **Drawn characters**: the strokes at a vinculum's left end are its √, with the strokes chained to its foot (the
   old AH schemes draw a tick, a down-stroke and the up-stroke with the vinculum apart; a level line one of those paths
   holds besides is a bar of its own: the fraction under the vinculum) and the strokes inside a sign also filled as one
@@ -411,9 +419,10 @@ belongs to the nearest row of letters above it, then the nearest letter to its l
 
 Body text is found first: a section of two lines or more, or a wide one (120 pt) starting at such a section's edge or
 the region's left text edge. The remaining rules, shapes and pictures cluster by proximity (gaps under about 8 pt),
-excluding what tables, formulas, outline characters and underlines claimed. Each cluster's band runs up and down to
-the nearest body text, and all text in the band that is not body text is the figure's: labels, values, tick numbers,
-rotated axis titles, legends, "not to scale", white labels on pictures. A text that reads as a sentence is body text.
+excluding what tables, formulas, outline characters, underlines and circled numbers claimed. Each cluster's band
+runs up and down to the nearest body text, and all text in the band that is not body text is the figure's: labels,
+values, tick numbers, rotated axis titles, legends, "not to scale", white labels on pictures. A text that reads as a
+sentence is body text.
 The figure becomes a `group` (`role: figure`) of an `img` (its drawing file's box) and its text objects. A label far
 from its drawings (beyond 40 pt) is flagged for review.
 
@@ -566,7 +575,8 @@ Each stage writes its report per question (`courses/<course>/review/<id>.<stage>
   before's, printed just over this one's top).
 - **Layout** (before re-setting, under the document's own profile): the layout model's line starts, baselines and
   widths against the original glyphs; beyond 0.5 pt flagged. Documents in the house font are measured with
-  `sqa-font`; the others word by word with their own advances.
+  `sqa-font`; the others word by word with their own advances. A line holding a circled number keeps its start and
+  baseline checked, not its width (sqa-font's ① is wider than the digit the circle was drawn round, by design).
 - **Maths**: every `tex` run compiles, and its glyphs match the original formula's: the same characters in the same
   order in each place (base, script, numerator, denominator, radicand, a big operator's limits under and over), each
   at the original's height within its place (0.4 em), and at its size: a glyph printed 1.3 times larger or smaller
@@ -684,11 +694,12 @@ change.
 numbers in Trebuchet MS and = + − × ⋅ ± ( ) [ ] in Symbol, with scripts at 58-67% (TeX: 71%), tighter spaces round
 relations and operators and no null delimiter space beside a fraction. So:
 
-- `tools/mathjax_glyphs.py` writes `shared/mathjax/glyphs.json`: the digits from `sqa-font`, the operators,
-  brackets and arrows from the installed Symbol (its arrow 0.99 em, as printed; Termes's is 0.85), in MathJax's font
-  format; tall brackets are built from Symbol's pieces, long arrows (`\longrightarrow`) are Symbol's lengthened to
-  TeX's 1.6 em. The arrows replace the plain glyphs alone: a labelled arrow (`\xrightarrow`) is stretched from
-  Termes's own pieces (Symbol's whole arrows as pieces drew a head at its tail).
+- `tools/mathjax_glyphs.py` writes `shared/mathjax/glyphs.json`: the digits and the circled numbers ① to ⑳ (Termes has
+  none) from `sqa-font`, the operators, brackets and arrows from the installed Symbol (its arrow 0.99 em, as printed;
+  Termes's is 0.85), in MathJax's font format; tall brackets are built from Symbol's pieces, long arrows
+  (`\longrightarrow`) are Symbol's lengthened to TeX's 1.6 em. The arrows replace the plain glyphs alone: a labelled
+  arrow (`\xrightarrow`) is stretched from Termes's own pieces (Symbol's whole arrows as pieces drew a head at its
+  tail).
 - `tools/fit_mathjax.py` fits `shared/mathjax/style.json` (script size, operator spaces, font parameters) to the
   printed glyph positions by coordinate search; MathType sets numbers at 11 pt in 12 pt maths (`number`: 0.9167).
   The space after a script is TeX's own 0.05 em: the fitted 0.11 matched the steps between glyphs no better (mean

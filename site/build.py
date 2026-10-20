@@ -288,9 +288,9 @@ def write_app(courses, out):
     faces = []
     for face, weight, style in [("Regular", "normal", "normal"), ("Bold", "bold", "normal"),
                                 ("Italic", "normal", "italic"), ("BoldItalic", "bold", "italic")]:
-        font = (SITE / "fonts" / f"sqa-font-{face}.ttf").read_bytes()
-        (out / "fonts" / f"sqa-font-{face}.ttf").write_bytes(font)
-        faces.append(f'@font-face {{ font-family: "sqa-font"; src: url("fonts/sqa-font-{face}.ttf?v={version(font)}"); '
+        font = (SITE / "fonts" / f"sqa-font-{face}.woff2").read_bytes()   # (every browser the site runs in reads WOFF2)
+        (out / "fonts" / f"sqa-font-{face}.woff2").write_bytes(font)
+        faces.append(f'@font-face {{ font-family: "sqa-font"; src: url("fonts/sqa-font-{face}.woff2?v={version(font)}") format("woff2"); '
                      f"font-weight: {weight}; font-style: {style}; }}")
     css = "\n".join([*faces, *((SITE / "css" / f).read_text() for f in STYLES)]).encode()
     (out / "app.js").write_bytes(js)

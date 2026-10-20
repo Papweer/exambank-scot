@@ -277,6 +277,10 @@ def layout(spec, secs=None):
                             rep["condensed"] = rep.get("condensed", 0) + 1
                         dw = max((m - a for m, a, c in words if not c), key=abs, default=0.0)
                     tol = WIDTH_TOL if own["sqa"] else WORD_TOL + DRIFT * actual_w
+                    if any("\u2460" <= c <= "\u2473" for r in rec["runs"] for c in r.get("s", "")):
+                        dw = 0.0                                 # (a circled number: a digit printed in a circle drawn
+                                                                 # round it, or a dingbat at its own size; sqa-font's
+                                                                 # is wider, and so is its line, by design)
                     if abs(dx) > POS_TOL or abs(dy) > POS_TOL or abs(dw) > tol:
                         rep["bad"].append({"side": side, "piece": key, "page": rec["page"], "dx": round(dx, 2),
                                            "dy": round(dy, 2), "dw": round(dw, 2),

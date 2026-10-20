@@ -186,8 +186,5 @@ Checks (full run): layout 823/877, maths 843/877, coverage 877/877, re-setting 8
 - **Shifted-font lines** (2016 p18 and p20, 2018 p30, 2019 p32; N5 2020 p28): read right through the glyphs' names;
   their labels injected by hand (`parts_overrides.json`).
 - **Overlaps after re-setting (11 questions)**: a figure's line or a formula a re-set text runs into.
-- **Circled step numbers drawn as a circle round a digit (68 in AH Chemistry on 13 pages; 10 in Higher, 9 in N5
-  Chemistry).** In a re-set line the digit moves with the text and its circle stays where it printed (old AH 2009 P2
-  Q10's "bring about step ①?"). A fix: read the pair as ①…⑨, with sqa-font given those characters (it has none).
 - **Reports before 2022 are not in the bank**; the item statistics cover the multiple choice of 2016-2019 and everything
   of 2022-2026: 2020's papers and the old and Revised AH (2007-2015) keep the model's challenging labels.

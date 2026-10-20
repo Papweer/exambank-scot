@@ -11,7 +11,7 @@ SQA subject needs of the site, and the order of work: `docs/subjects.md`).
 ## Quick start
 
 ```
-python -m venv .venv && .venv/bin/pip install pymupdf fonttools numpy pytest   # the pipeline (pyflakes, vulture: lint)
+python -m venv .venv && .venv/bin/pip install pymupdf fonttools brotli numpy pytest   # the pipeline (pyflakes, vulture: lint)
 npm install && npx playwright install firefox chromium   # MathJax, MathLive, Wrangler and the browsers (pinned)
 
 .venv/bin/python site/build.py      # the website, into site/build/ (about a minute)
@@ -60,7 +60,7 @@ COURSE=<course> before each (default higher-physics):
 .venv/bin/python tools/check.py                           # the classification's consistency
 .venv/bin/python tools/export_site.py                     # 6 again, with the labels: the course joins the site
 .venv/bin/python tools/serve.py                           # the review page: http://127.0.0.1:8770/tools/devsite/review.html
-.venv/bin/python tools/sqa_font.py                        # sqa-font and its metrics (when new papers bring new kerning)
+.venv/bin/python tools/sqa_font.py                        # sqa-font and its metrics, what changed (new papers: kerning)
 ```
 
 Steps 1-4 are needed only when papers are added. The converter's options (`--sample`, `--testset`, `--failed`, ids,

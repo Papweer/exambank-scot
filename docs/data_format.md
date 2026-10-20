@@ -24,9 +24,9 @@ These were decided with the user and every part of the project keeps them.
   too). Formulas are never drawn from the printed glyphs.
 - **One font, `sqa-font`.** All text in every question and marking scheme is the SQA's current text font (the
   Trebuchet 2010 of the papers since 2016), merged from the papers' subsets by `tools/sqa_font.py`, with the
-  papers' Symbol glyphs, Chemistry's equilibrium arrow ⇌ from the font its papers print it in, and the kerning they
-  print with. Papers in other fonts are re-set in it (`docs/converter.md`,
-  "Re-setting").
+  papers' Symbol glyphs, Chemistry's equilibrium arrow ⇌ from the font its papers print it in, the circled numbers
+  ① to ⑳ drawn from its own digits (a step's number), and the kerning they print with. Papers in other fonts are
+  re-set in it (`docs/converter.md`, "Re-setting").
 - **Marking schemes are drawn as printed.** A marking piece is a frame like a question's: everything its part's
   region prints, the label columns included, at its printed place (the scheme's tables with their rules, the rules
   no table draws, texts, figures), its labels and max mark as slots; the header printed over the question's first

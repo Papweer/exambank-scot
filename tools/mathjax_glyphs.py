@@ -7,7 +7,8 @@ over Termes's in the normal variant:
                                                                             "arrows": {…}, "delimiters": {…}}
 
 Digits come from sqa-font (the papers' Trebuchet 2010 digits), at NUMBER of the size (MathType sets numbers at 11 pt
-in 12 pt maths: shared/mathjax/style.json "number"); "letters": its upright Latin and Greek letters at full size, which
+in 12 pt maths: shared/mathjax/style.json "number"), and so do the circled numbers ① to ⑳ at full size (a step's number
+over a reaction's arrow read into a formula: Termes has none); "letters": its upright Latin and Greek letters at full size, which
 a formula printed with its upright letters in a sans face draws in place of Termes's (its `letters`: "sans"; the 2022
 Higher paper's decay series, the units and nuclides typed in Trebuchet); "largeop": ∫ ∑ ∏ from Symbol at 1.5 em, as
 MathType sets them large, which a display-style operator (\\mathop{\\displaystyle\\int}: tex.py) draws in place of
@@ -32,6 +33,7 @@ from sqa_font import SYMBOL_FILE
 
 OUT = MATHJAX_GLYPHS
 DIGITS = "0123456789"
+CIRCLED = [chr(c) for c in range(0x2460, 0x2474)]
 LETTERS = [chr(c) for c in [*range(0x41, 0x5B), *range(0x61, 0x7B), *range(0x391, 0x3AA), *range(0x3B1, 0x3CA)]
            if c != 0x3A2]
 SYMBOL = {"=": 0x3D, "+": 0x2B, "−": 0x2D, "×": 0xB4, "⋅": 0xD7, "±": 0xB1, "(": 0x28, ")": 0x29, "[": 0x5B, "]": 0x5D,
@@ -92,6 +94,8 @@ def main():
     normal = {}
     for c in DIGITS:
         normal[ord(c)] = _glyph(sqa, cmap[ord(c)], NUMBER)
+    for c in CIRCLED:
+        normal[ord(c)] = _glyph(sqa, cmap[ord(c)])
     sym = TTFont(fonts.installed(SYMBOL_FILE))
     scmap = next(t.cmap for t in sym["cmap"].tables if (t.platformID, t.platEncID) == (3, 0))
     for c, code in SYMBOL.items():

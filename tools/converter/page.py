@@ -11,7 +11,8 @@ upside down (a flipped text box) is placed as the upright glyph that prints the 
 A glyph is a dict: c (the character: Symbol encodings mapped, unnamed glyphs named by names.py, U+FFFD when nothing
 could name it), f (font name), sz (size), b, i (bold, italic: from the font flags, or a name that says so), col (colour
 as "#rrggbb", None for black), dir ([cos, sin] of its direction), x, y (origin), bb (box), sq (the span's place in the
-content stream), n (the glyph's order on the page).
+content stream), n (the glyph's order on the page); px, py where it printed, when it is read elsewhere; ring (a circled
+number's circle: the index of the drawing that prints it).
 A drawing is one shape (a PDF path's subpaths further than SPLIT apart are drawings of their own: a scheme draws a
 leader line in one row and an ellipse in the next as one path), boxed by its own points within its clips (PyMuPDF's
 box of a path leaves out the start of every subpath after the first): k ("h" or "v" for a straight horizontal or
@@ -29,8 +30,8 @@ from common import COURSE_DIR, pdf_path
 from converter import names
 from converter.symbols import font_char, is_unnamed, blank_code
 
-VERSION = 27         # (22: superior signs named by hand as scripts; 26: ligatures, an enlarged dash, a lone extender;
-                     #  27: a long ⇌ in pieces)
+VERSION = 28         # (22: superior signs named by hand as scripts; 26: ligatures, an enlarged dash, a lone extender;
+                     #  27: a long ⇌ in pieces; 28: circled numbers)
 CACHE_DIR = os.path.join(COURSE_DIR, "cache", "convert", "pages")
 RULE = 2.5        # a box thinner than this is a rule
 STRAIGHT = 0.6    # a line whose ends differ by less than this in x (or y) is vertical (or horizontal)
@@ -113,7 +114,7 @@ def _glyphs(page, named):
             out.append({"c": c, "f": font, "sz": r2(sz), "b": bold, "i": italic, "col": col, "dir": d,
                         "x": r2(ox), "y": r2(y), "bb": [r2(v) for v in bb], "sq": span["seqno"], "n": n, **moved})
             n += 1
-    return _undouble(_shafts(_unflip(page, _settle_case(_harpoons(_minus(_lone_extenders(_ligatures(out))))))))
+    return _undouble(_shafts(_unflip(page, _settle_case(_harpoons(_minus(_lone_extenders(_ligatures(_printed_circled(out)))))))))
 
 
 def _harpoons(glyphs):
@@ -186,6 +187,84 @@ def _ligatures(glyphs):
             continue
         lig = g if g["c"] == "f" and g["bb"][2] > g["bb"][0] else None
     return glyphs
+
+
+CIRCLED_SIZE = (0.9, 1.75)   # em of its digits: how wide a circle round a step's number prints (house font 1.0-1.25,
+                             # old Imprint papers 1.1-1.65; a diagram's circle round a label is twice that and more)
+CIRCLED_ADVANCE = 1.24       # em: sqa-font's ① to ⑳, their circle centred in it (tools/sqa_font.py's CIRCLE),
+CIRCLED_CENTRE = 0.35        # its centre this far over the baseline (the dingbat fonts' near enough)
+
+
+def _printed_circled(glyphs):
+    """a circled number printed as a character (ZapfDingbats, Wingdings: AH Chemistry 2016's "Step ③", old AH 2013's
+    reaction schemes), larger than its text and set lower (the dingbats' circles are 0.8-0.9 em of their size), is set
+    as sqa-font's: at the size and on the baseline of the text beside it, its box across as printed (the gaps either
+    side read as printed: "at ①, ② and"), or alone (a scheme's label) at the size that keeps its width and its
+    circle's centre (px, py: where it printed)"""
+    printed = [g for g in glyphs if not g["c"].isspace()]
+    for k, g in enumerate(printed):
+        if not "\u2460" <= g["c"] <= "\u2473":
+            continue
+        sz, cx = g["sz"], (g["bb"][0] + g["bb"][2]) / 2
+        before, after = printed[k - 1] if k else None, printed[k + 1] if k + 1 < len(printed) else None
+        text = next((h for h, gap in ((before, g["bb"][0] - (before or g)["bb"][2]), (after, (after or g)["bb"][0] - g["bb"][2]))
+                     if h is not None and not "\u2460" <= h["c"] <= "\u2473" and abs(h["y"] - g["y"]) <= 0.3 * sz
+                     and -0.1 * sz <= gap <= 0.5 * sz), None)
+        if text is not None:
+            new, y, x0, x1 = text["sz"], text["y"], g["bb"][0], g["bb"][2]
+        else:
+            new = (g["bb"][2] - g["bb"][0]) / CIRCLED_ADVANCE
+            y, x0, x1 = g["y"] - CIRCLED_CENTRE * (sz - new), cx - CIRCLED_ADVANCE * new / 2, cx + CIRCLED_ADVANCE * new / 2
+        half, cy = CIRCLED_ADVANCE * new / 2, y - CIRCLED_CENTRE * new
+        g.update({"sz": r2(new), "px": g["x"], "py": g["y"], "x": r2(x0), "y": r2(y),
+                  "bb": [r2(x0), r2(cy - half), r2(x1), r2(cy + half)]})
+    return glyphs
+
+
+def _circled(glyphs, ds):
+    """one or two digits centred in a circle drawn round them (CIRCLED_SIZE: a step's number in a reaction scheme or
+    in the text, AH Chemistry's "bring about step ③") are one circled number ① to ⑳, which sqa-font draws circle and
+    all: in place of the digits, centred where the circle printed, the circle its own (ring: the drawing's index;
+    the assembly gives the drawing to the number's text, never to a figure)"""
+    digits = [g for g in glyphs if g["c"] in "0123456789" and g["dir"] == [1.0, 0.0] and g["col"] is None]
+    if not digits:
+        return glyphs
+    small = 4 * max(g["sz"] for g in digits)
+    drop = set()
+    for i, d in enumerate(ds):
+        x0, y0, x1, y1 = d["r"]
+        if d["k"] != "shape" or not 0 < x1 - x0 < small or not 0.75 < (x1 - x0) / max(y1 - y0, 0.01) < 1.34 or not _ring(d):
+            continue
+        cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+        inside = sorted((g for g in digits if x0 < (g["bb"][0] + g["bb"][2]) / 2 < x1 and y0 < (g["bb"][1] + g["bb"][3]) / 2 < y1
+                         and id(g) not in drop), key=lambda g: g["x"])
+        if not 1 <= len(inside) <= 2:
+            continue
+        first, sz = inside[0], inside[0]["sz"]
+        number = int("".join(g["c"] for g in inside))
+        if not (1 <= number <= 20 and CIRCLED_SIZE[0] * sz <= max(x1 - x0, y1 - y0) <= CIRCLED_SIZE[1] * sz
+                and abs((first["bb"][0] + inside[-1]["bb"][2]) / 2 - cx) <= 0.2 * sz and 0.2 * sz <= first["y"] - cy <= 0.6 * sz
+                and all(g["y"] == first["y"] and g["sz"] == sz for g in inside)):
+            continue
+        if any(not g["c"].isspace() and all(g is not e for e in inside) and x0 < (g["bb"][0] + g["bb"][2]) / 2 < x1
+               and y0 < (g["bb"][1] + g["bb"][3]) / 2 < y1 for g in glyphs):
+            continue                                      # (anything else printed in it: no step's number)
+        x, half = cx - CIRCLED_ADVANCE * sz / 2, CIRCLED_ADVANCE * sz / 2
+        first.update({"c": chr(0x2460 + number - 1), "px": first["x"], "x": r2(x), "ring": i,
+                      "bb": [r2(x), r2(min(y0, cy - half)), r2(x + 2 * half), r2(max(y1, cy + half))]})
+        drop |= {id(g) for g in inside[1:]}
+    return [g for g in glyphs if id(g) not in drop] if drop else glyphs
+
+
+def _ring(d):
+    """a drawing that is a circle's line: a stroked path of curves (a white fill under it), or a filled ring (two
+    contours of curves, Higher Chemistry 2016's)"""
+    curves = sum(it[0] == "c" for it in d["items"])
+    if d.get("dash") or curves < 4:
+        return False
+    if d["stroke"] is not None:
+        return d["fill"] in (None, "#ffffff")
+    return curves >= 8
 
 
 SUPERIOR = {"⁻": "−", "⁺": "+"}   # superior signs (named so by hand, glyph_names.json: no font has them as text)
@@ -619,8 +698,9 @@ def pages(src):
     out = []
     for page in pymupdf.open(pdf_path(src)):
         ext = page.get_drawings(extended=True)            # (read once: the drawings and the pictures' clips)
-        out.append({"w": r2(page.rect.width), "h": r2(page.rect.height), "glyphs": _inked(page, _glyphs(page, named)),
-                    "drawings": drawings(page, ext), "pictures": _pictures(page, ext)})
+        ds = drawings(page, ext)
+        out.append({"w": r2(page.rect.width), "h": r2(page.rect.height), "glyphs": _circled(_inked(page, _glyphs(page, named)), ds),
+                    "drawings": ds, "pictures": _pictures(page, ext)})
     out = json.loads(json.dumps(out, ensure_ascii=False))     # (plain lists and dicts throughout, as when read back)
     os.makedirs(folder, exist_ok=True)
     for i, pg in enumerate(out):

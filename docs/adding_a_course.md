@@ -360,9 +360,11 @@ Pitfalls:
   check passed. `names.py` now never names a glyph with ink by a code that prints nothing, so such a glyph is listed
   unresolved; name it in `shared/glyph_names.json` (by place when its outline cannot be read). Search a new course's
   export for U+200B and the like.
-- New papers bring new kerning pairs: rebuild sqa-font (`tools/sqa_font.py`), then the layout fixtures
-  (`tools/tests/make_layout_fixtures.py`) and `npm run test:layout`, or the layout tests fail on a few hundredths of a
-  point.
+- New papers bring new kerning pairs, and their votes can change a glyph: rebuild sqa-font (`tools/sqa_font.py`; it
+  reads only the new PDFs, the others' harvests are cached, and lists what changed: look at every changed width
+  before keeping it), then `tools/mathjax_glyphs.py` (MathJax's digits and circled numbers come from sqa-font), the
+  layout fixtures (`tools/tests/make_layout_fixtures.py`) and `npm run test:layout`, or the layout tests fail on a
+  few hundredths of a point. `--check` shows the changes without writing.
 - A word list that grows for one course can swallow another's content: adding "for" to the scheme header words
   (AH Mathematics' "Marks awarded for") made N5 2022 Q9's "Mark for p/T = constant" a header row, its fraction bars
   furniture. Words that only make a header together go in as a pair.

@@ -414,14 +414,14 @@ def _junctions(ds):
 
 def _claims(side, src, page, rect, gs, ds, objs, secs):
     """a region's drawings that are no figure's: its tables' rules, its formulas' (bars, roots, drawn brackets), the
-    rules that underline text, and in a scheme the table's own rules and their junctions -> (claimed, formulas',
-    underlines, the scheme's rules)"""
+    text's own (rules that underline it, the circles of its circled numbers: sqa-font draws them), and in a scheme
+    the table's own rules and their junctions -> (claimed, formulas', the text's, the scheme's rules)"""
     claimed = {i for o in objs if o["t"] == "table" for i in o.get("_draw", [])}
-    underlines = runs_mod.underline_rules(gs, ds)
+    texts = runs_mod.underline_rules(gs, ds) | {g["ring"] for g in gs if "ring" in g}
     formula_d = {i for s in secs for p in s["paras"] for r in p["runs"] if r.get("ph") for i in r["ph"]["drawings"]}
-    claimed |= formula_d | underlines
+    claimed |= formula_d | texts
     ruled = (_table_rules(ds, rect, pages(src)[page]["w"]) | _junctions(ds)) - claimed if side == "ms" else set()
-    return claimed | ruled, formula_d, underlines, ruled
+    return claimed | ruled, formula_d, texts, ruled
 
 
 def _figure_files(figs, ds, rules, src, page, numbering):
@@ -539,7 +539,7 @@ def _piece(side, src, piece, items, secs, sls, style, numbering, qnum=None, mcq=
         if side == "ms" and not any(o.get("k") == "marks" for o, _, _ in walk(objs)):
             _margin_marks(src, region, objs, piece["key"], style)
         page, rect, gs, ds = items[rno]
-        claimed, formula_d, underlines, ruled = _claims(side, src, page, rect, gs, ds, objs, raw.get(rno, []))
+        claimed, formula_d, texts, ruled = _claims(side, src, page, rect, gs, ds, objs, raw.get(rno, []))
         if side == "ms":                                  # the scheme's rules its tables do not draw, where printed
             tables_now = [o for o in objs if o["t"] == "table"]
             objs += _rule_shapes(ds, {i for i in (ruled | {j for t in tables_now for j in t.get("_draw", [])}) - _junctions(ds)
@@ -559,7 +559,7 @@ def _piece(side, src, piece, items, secs, sls, style, numbering, qnum=None, mcq=
         objs, figs = figures.figures(objs, ds, pics, claimed, start=numbering.n, keep=keep)
         tables_d = {i for o in objs if o["t"] == "table" for i in o.get("_draw", [])}
         figure_d = [i for f in figs for i in f["_draw"]]
-        drawn.append(_drawn_record(page, ds, [tables_d | ruled, formula_d, underlines - tables_d - formula_d, set(figure_d)],
+        drawn.append(_drawn_record(page, ds, [tables_d | ruled, formula_d, texts - tables_d - formula_d, set(figure_d)],
                                    figure_d))
         _figure_files(figs, ds, tables_d | ruled, src, page, numbering)
         objs = _nest(objs)

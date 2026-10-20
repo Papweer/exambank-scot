@@ -4,8 +4,8 @@ names.py (which names glyphs a PDF cannot name).
 - PDF-embedded TrueType subsets lack the tables fontTools expects (OS/2, name, post) and only carry a Mac/symbol cmap,
   so a Unicode cmap is rebuilt: glyph ids come from the page text trace, attributed to the right subset by matching
   glyph positions against MuPDF's SVG output, which names the subset of every run (unicode_maps, pos_key, pos_find).
-- Glyph outlines are read with their metrics (extract_tt) and keyed by their shape (glyph_key); a set of glyphs from
-  several subsets is written as one font (write_merged).
+- Glyph outlines are read with their metrics (extract_tt) and keyed by their shape (glyph_key); sqa_font.py writes a
+  set of them, from several subsets, as one font.
 
 subsets(pdf_path, out_dir) -> {pdf font name: (its TrueType file in out_dir, [code points the text trace vouches for])}
 """
@@ -213,10 +213,11 @@ def strip_instructions(g):
 
 
 def extract_tt(font, traced):
-    """a TrueType font's glyphs: {"upem", "auth": {code point: glyph key} (those the trace vouches for, every one when
-    traced is None; never a private-use code or U+FFFD, the trace's 'unnamed'), "recs": {glyph key: {adv, lsb, glyph,
-    comps}} (every glyph its cmap reaches, composites keeping their structure and their components recorded too),
-    "notdef", "font"}"""
+    """a TrueType font's glyphs, as plain data (so a harvest can be kept on disk): {"upem", "auth": {code point: glyph
+    key} (those the trace vouches for, every one when traced is None; never a private-use code or U+FFFD, the trace's
+    'unnamed'), "recs": {glyph key: {adv, lsb, glyph, comps}} (every glyph its cmap reaches, composites keeping their
+    structure and their components recorded too), "notdef", "meta": the font-wide values a font built from it takes
+    (meta)}"""
     glyf, hmtx, gs = font["glyf"], font["hmtx"], font.getGlyphSet()
     keys, recs = {}, {}
     def record(name):
@@ -236,39 +237,18 @@ def extract_tt(font, traced):
         if not PUA <= u <= PUA_END and u != 0xFFFD and (traced is None or u in traced):
             auth[u] = k
     return {"upem": font["head"].unitsPerEm, "auth": auth, "recs": recs, "notdef": record(font.getGlyphOrder()[0])[1],
-            "font": font}
+            "meta": meta(font)}
 
 
-def write_merged(var, family, path):
-    """a TrueType font of chosen glyph records: var {upem, cmap: {code point: glyph key}, glyphs: {glyph key: record},
-    notdef, font (whose vertical metrics, head flags and OS/2 values it takes)}, named family (its other names are the
-    caller's to set)"""
-    f0 = var["font"]
-    names = {}
-    for u, k in sorted(var["cmap"].items()):
-        names.setdefault(k, f"uni{u:04X}" if u <= 0xFFFF else f"u{u:X}")
-    for i, k in enumerate(var["glyphs"]):
-        names.setdefault(k, f"g{i}")
-    glyphs = {".notdef": var["notdef"], **{names[k]: rec for k, rec in var["glyphs"].items()}}
-    fb = FontBuilder(var["upem"], isTTF=True)
-    fb.setupGlyphOrder(list(glyphs))
-    fb.setupCharacterMap({u: names[k] for u, k in var["cmap"].items()})
-    for rec in glyphs.values():
-        if rec["glyph"].isComposite():
-            for comp, k in zip(rec["glyph"].components, rec["comps"]):
-                comp.glyphName = names[k]
-    fb.setupGlyf({n: rec["glyph"] for n, rec in glyphs.items()})
-    fb.setupHorizontalMetrics({n: (rec["adv"], rec["lsb"]) for n, rec in glyphs.items()})
-    h0 = f0["hhea"]
-    fb.setupHorizontalHeader(ascent=h0.ascent, descent=h0.descent, lineGap=h0.lineGap)
-    head, head0 = fb.font["head"], f0["head"]
-    head.flags, head.macStyle, head.lowestRecPPEM, head.fontRevision = head0.flags, head0.macStyle, head0.lowestRecPPEM, head0.fontRevision
-    fb.setupNameTable({"familyName": family, "styleName": "Regular"})
-    os2 = f0["OS/2"] if "OS/2" in f0 else None
-    values = {k: getattr(os2, k) for k in ("version", "usWeightClass", "usWidthClass", "fsType", "fsSelection", "sTypoAscender", "sTypoDescender",
-                                           "sTypoLineGap", "usWinAscent", "usWinDescent", "sxHeight", "sCapHeight") if os2 is not None and hasattr(os2, k)}
-    if values.get("version", 4) < 4:
-        values["fsSelection"] = values.get("fsSelection", 0) & 0x7F     # bits 7-9 only exist from version 4
-    fb.setupOS2(**values)
-    fb.setupPost()
-    fb.save(path)
+OS2_FIELDS = ("version", "usWeightClass", "usWidthClass", "fsType", "fsSelection", "sTypoAscender", "sTypoDescender",
+              "sTypoLineGap", "usWinAscent", "usWinDescent", "sxHeight", "sCapHeight")
+
+
+def meta(font):
+    """a font's font-wide values: its vertical metrics, head flags, OS/2 values and italic angle"""
+    h, head = font["hhea"], font["head"]
+    os2 = font["OS/2"] if "OS/2" in font else None
+    return {"hhea": (h.ascent, h.descent, h.lineGap),
+            "head": {k: getattr(head, k) for k in ("flags", "macStyle", "lowestRecPPEM", "fontRevision")},
+            "os2": {k: getattr(os2, k) for k in OS2_FIELDS if os2 is not None and hasattr(os2, k)},
+            "italic_angle": font["post"].italicAngle if "post" in font else 0}

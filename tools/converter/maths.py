@@ -509,7 +509,10 @@ def _on_bars(horiz, drawings, bars, size):
         ea, eb = (_extent(above, horiz, marks) if above else None), (_extent(below, horiz, marks) if below else None)
         worded = lambda part: any(g["c"].isalnum() for g in part)   # (a bracket's piece over the next line's d̄ is no
                                                                     # numerator: Higher 2024 scheme Q8 (c)(i))
-        if ea and eb and not _pieced(set(d.get("steps", [i])), d, above, horiz, drawings, size) and worded(above) and worded(below) and x0 - over <= min(ea[0], eb[0]) \
+        stepped = any("\u2460" <= g["c"] <= "\u2473" for g in above + below)   # (a step's circled number over or
+                                                                    # under it: a reaction's arrow with its
+                                                                    # conditions, AH Chemistry 2016 Q8's "Step ①" / "AlCl₃")
+        if ea and eb and not stepped and not _pieced(set(d.get("steps", [i])), d, above, horiz, drawings, size) and worded(above) and worded(below) and x0 - over <= min(ea[0], eb[0]) \
                 and max(ea[1], eb[1]) <= x1 + over and (x1 - x0) - (wide := max(ea[1] - ea[0], eb[1] - eb[0])) <= \
                 (min(1.5 * size, max(0.6 * size, 1.5 * wide)) if all(g["sz"] <= 0.8 * size for g in above + below)
                  else 1.5 * size):
@@ -1623,6 +1626,7 @@ def _placeholder(members, k, body="", where=None, text_size=None):
             draws += [h["cancel"] for h in g["construct"]["glyphs"] if h.get("cancel") is not None]
             draws += [h["drawn"] for h in g["construct"]["glyphs"] if h.get("drawn") is not None]   # (a slash or
                                                                  # bracket drawn in a part: "324/(1 − ⅓)", 2016 AH)
+            draws += [h["ring"] for h in g["construct"]["glyphs"] if "ring" in h]
         elif g.get("drawn") is not None:
             draws.append(g["drawn"])                             # a bracket drawn as a shape
             gs.append(g)
@@ -1630,6 +1634,8 @@ def _placeholder(members, k, body="", where=None, text_size=None):
             gs.append(g)
             if g.get("cancel") is not None:
                 draws.append(g["cancel"])                        # (the stroke cancelling it)
+            if "ring" in g:
+                draws.append(g["ring"])                          # (a circled number's circle: page._circled)
             if g.get("acc"):
                 gs.append(g["acc"])                              # (its accent: tex.py pairs them again)
     on_line = [g for g in members if not g["c"].isspace()]
