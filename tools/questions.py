@@ -376,6 +376,37 @@ def shared(out, pages, part_of):
                 qs[n]["segments"] = [dict(block, rect=list(block["rect"]))] + qs[n]["segments"]
 
 
+_edge_ink = {}
+
+
+def edge_chars(paper, page_no, W):
+    """the boxes of the characters a page prints in its outer margins (x under 4% or over 97% of its width), those a
+    word list leaves out too (Imprint's glyphs coded as control characters: old AH Chemistry 2010)"""
+    key = (paper, page_no)
+    if key not in _edge_ink:
+        _edge_ink[key] = [c["bbox"] for b in load_pdf(paper)[page_no].get_text("rawdict")["blocks"]
+                          for l in b.get("lines", []) for s in l["spans"] for c in s["chars"]
+                          if not c["c"].isspace() and (c["bbox"][0] < W * 0.04 or c["bbox"][2] > W * 0.97)]
+    return _edge_ink[key]
+
+
+def widened(paper, pages, segs):
+    """a two-column page's segments reaching out to what is printed beyond their outer edge, within their own height
+    (a diagram's labels past the column's margin: old AH Chemistry 2010's "R" at x 17, 2015's at x 581)"""
+    for s in segs:
+        pg, (x0, y0, x1, y1) = pages[s["page"]], s["rect"]
+        W = pg["w"]
+        if abs(x0 - W * 0.04) >= 0.5 and abs(x1 - W * 0.97) >= 0.5:
+            continue
+        inside = [w for w in pg["words"] + [list(b) for b in edge_chars(paper, s["page"], W)]
+                  if y0 <= (w[1] + w[3]) / 2 <= y1]
+        if abs(x0 - W * 0.04) < 0.5:
+            s["rect"][0] = min([x0] + [w[0] - 1 for w in inside if w[0] < x0 and w[2] > x0 - 30])
+        if abs(x1 - W * 0.97) < 0.5:
+            s["rect"][2] = max([x1] + [w[2] + 1 for w in inside if w[2] > x1 and w[0] < x1 + 30])
+    return segs
+
+
 def build(paper):
     pages = load_words(paper)
     default_top = marks_header_top(pages) if is_modern(paper) else None
@@ -390,6 +421,7 @@ def build(paper):
         return later[0]["part"] if later else anchors[-1]["part"]
     shared(out, pages, part_of)
     for q in out:
+        q["segments"] = widened(paper, pages, q["segments"])     # (a preamble's diagram too)
         q["text"] = " | ".join(" ".join(w[4] for w in reading_order(words_in(pages[s["page"]]["words"], s["rect"])))
                                for s in q["segments"])
     return out
