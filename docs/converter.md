@@ -28,7 +28,8 @@ tables placed where the paper prints them, checked against the original. `tools/
   continuation regions are blank strips.
 - The classification (`classification/<paper>.json`, through `tools/catalogue.py`), for each question's marks and
   parts.
-- `sqa-font` and its metrics (`site/fonts/`), written by `tools/sqa_font.py`.
+- `sqa-font`, `sqa-code` (the code family: Liberation Mono cut and renamed, Courier New's widths, sqa-font's
+  baselines) and their metrics (`site/fonts/metrics.json`), written by `tools/sqa_font.py`.
 - The MathJax tuning (`shared/mathjax/`: `style.json` from `tools/fit_mathjax.py`, `glyphs.json` from
   `tools/mathjax_glyphs.py`).
 
@@ -441,15 +442,16 @@ reaches the column edge or whatever sits beside it.
 ### The layout model (`layout.py`, and `site/js/core/layout.js`)
 
 One model in two languages, so the converter predicts exactly what the site draws: a line's width is its characters'
-advances at their sizes plus kerning pairs within a run (the browser shapes each span on its own), formulas at their
-typeset width, word spaces as the font's; the step to a line is `lf` × the largest size on it, more where a formula is
-taller, plus `ps` at a paragraph's start; the first baseline at the frame's top + half-leading + ascent; a justified
-line's word spacing whatever fits it to `w`. Shared fixtures (`tools/tests/layout_fixtures.json`) run in pytest and in
-Node (`npm run test:layout`), so the two cannot drift. The browser draws to the model: `piece.js` sets every run with
-`text-rendering: geometricPrecision` (the font's own advances: Chromium on Linux otherwise rounds each to whole
-pixels, an 11 pt line 4.5% wider than the model, so a re-set line met the brace printed beside it: old Higher 2007
-scheme Q28; Firefox draws the model's widths either way) and measures each face and size's baseline once, the same
-way (browsers round a font's ascent and descent and snap the baseline), placing every run where the model puts it.
+advances at their sizes (a run of code, `font: "code"`, in sqa-code's) plus kerning pairs within a run (the browser
+shapes each span on its own), formulas at their typeset width, word spaces as the font's; the step to a line is `lf` ×
+the largest size on it, more where a formula is taller, plus `ps` at a paragraph's start; the first baseline at the
+frame's top + half-leading + ascent; a justified line's word spacing whatever fits it to `w`. Shared fixtures
+(`tools/tests/layout_fixtures.json`) run in pytest and in Node (`npm run test:layout`), so the two cannot drift. The
+browser draws to the model: `piece.js` sets every run with `text-rendering: geometricPrecision` (the font's own
+advances: Chromium on Linux otherwise rounds each to whole pixels, an 11 pt line 4.5% wider than the model, so a re-set
+line met the brace printed beside it: old Higher 2007 scheme Q28; Firefox draws the model's widths either way) and
+measures each face and size's baseline once, the same way (browsers round a font's ascent and descent and snap the
+baseline), placing every run where the model puts it.
 
 ### Re-setting (`reset.py`)
 

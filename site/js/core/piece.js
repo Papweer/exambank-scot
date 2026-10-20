@@ -4,21 +4,21 @@
 //   renderPiece(piece, style, opts) -> HTMLElement   (opts.fill: draw slots with their `_fill` text, as printed)
 //   frameHeight(frame, style)        how tall a piece (or a marking row's body) is drawn: its h, or its lowest object
 // Draws text, formulas (from the maths cache, maths.js), tables, groups (figures, options), drawings and slots.
-import { getMetrics, face } from "./fontmetrics.js";
+import { getMetrics, face, family } from "./fontmetrics.js";
 import { place, size, first, scriptShift, lineSize } from "./layout.js";
 import { mathsBox } from "./maths.js";
-
-const FAMILY = "sqa-font";
 
 // How far below a run's top the browser puts its baseline. Browsers round the font's ascent and descent to whole
 // pixels and snap the baseline, so it is measured (once per face and size) rather than taken from the metrics.
 const baselineCache = new Map();
 function setFace(st, run) {
-  st.fontFamily = FAMILY;
+  st.fontFamily = family(run);
   if (run.b) st.fontWeight = "bold";
   if (run.i) st.fontStyle = "italic";
 }
 export function baselineOffset(run, sz, lineHeight) {
+  run = { b: run.b, i: run.i };                            // (measured in sqa-font, loaded before anything is drawn:
+                                                           // sqa-code has its vertical metrics, and loads when used)
   const key = `${face(run)}|${sz}|${lineHeight}`;           // (a scheme's line height differs from its paper's)
   if (!baselineCache.has(key)) {
     const probe = document.createElement("span");

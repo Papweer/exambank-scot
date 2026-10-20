@@ -1,6 +1,7 @@
-"""sqa-font as written into site/fonts/ (tools/sqa_font.py): the metrics the layout model measures with are the fonts'
-own, the four styles and their WOFF2 copies hold the same characters, and the made circled numbers enclose their
-digits."""
+"""sqa-font and sqa-code as written into site/fonts/ (tools/sqa_font.py): the metrics the layout model measures with
+are the fonts' own, each family's four styles and their WOFF2 copies hold the same characters, the made circled
+numbers enclose their digits, and sqa-code is a fixed-width face on sqa-font's baselines, renamed as its licence
+asks."""
 import json, os
 import pytest
 from fontTools.ttLib import TTFont
@@ -9,11 +10,12 @@ from common import SITE_DIR
 
 FONTS = os.path.join(SITE_DIR, "fonts")
 STYLES = ["Regular", "Bold", "Italic", "BoldItalic"]
-METRICS = json.load(open(os.path.join(FONTS, "sqa-font-metrics.json")))
+FACES = [("sqa-font", s, s) for s in STYLES] + [("sqa-code", s, "Code" + s) for s in STYLES]   # (family, style, key)
+METRICS = json.load(open(os.path.join(FONTS, "metrics.json")))
 
 
-def _font(style, ext="ttf"):
-    return TTFont(os.path.join(FONTS, f"sqa-font-{style}.{ext}"))
+def _font(style, ext="ttf", family="sqa-font"):
+    return TTFont(os.path.join(FONTS, f"{family}-{style}.{ext}"))
 
 
 def _kerning(font):
@@ -32,17 +34,31 @@ def _kerning(font):
     return out
 
 
-@pytest.mark.parametrize("style", STYLES)
-def test_the_metrics_are_the_fonts_own(style):
-    font, m = _font(style), METRICS[style]
+@pytest.mark.parametrize("family, style, key", FACES)
+def test_the_metrics_are_the_fonts_own(family, style, key):
+    font, m = _font(style, family=family), METRICS[key]
     assert (m["upem"], m["ascent"], m["descent"]) == (font["head"].unitsPerEm, font["hhea"].ascent, font["hhea"].descent)
     assert m["adv"] == {chr(u): font["hmtx"][g][0] for u, g in font.getBestCmap().items()}
-    assert m["kern"] == _kerning(font)
+    assert m["kern"] == (_kerning(font) if "GPOS" in font else {})
 
 
-def test_every_style_and_its_woff2_hold_the_same_characters():
-    chars = {(style, ext): set(_font(style, ext).getBestCmap()) for style in STYLES for ext in ["ttf", "woff2"]}
+@pytest.mark.parametrize("family", ["sqa-font", "sqa-code"])
+def test_every_style_and_its_woff2_hold_the_same_characters(family):
+    chars = {(style, ext): set(_font(style, ext, family).getBestCmap()) for style in STYLES for ext in ["ttf", "woff2"]}
     assert len({frozenset(c) for c in chars.values()}) == 1
+
+
+def test_sqa_code_is_fixed_width_on_sqa_fonts_baselines_and_renamed():
+    text, chars = METRICS["Regular"], set(_font("Regular").getBestCmap())
+    for style in STYLES:
+        m, font = METRICS["Code" + style], _font(style, family="sqa-code")
+        assert set(m["adv"].values()) == {round(0.6 * m["upem"])}            # (Courier New's widths)
+        assert (m["ascent"], m["descent"], m["upem"]) == (text["ascent"], text["descent"], text["upem"])
+        assert set(font.getBestCmap()) <= chars and {ord(c) for c in "{}[]<>;=+-*/_#\\"} <= set(font.getBestCmap())
+        names = {n.nameID: n.toUnicode() for n in font["name"].names}
+        assert names[1] == names[16] == "sqa-code" and "Open Font License" in names[13]
+        assert not any(r in names[k] for k in (1, 3, 4, 6, 16) for r in ("Liberation", "Arimo", "Tinos", "Cousine"))
+    assert os.path.exists(os.path.join(FONTS, "sqa-code-LICENSE.txt"))
 
 
 @pytest.mark.parametrize("style", STYLES)

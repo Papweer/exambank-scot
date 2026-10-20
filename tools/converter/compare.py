@@ -69,7 +69,7 @@ MATHS_PAD = 1           # px: and so are formulas, each side's own grown by this
                         # word beside one would otherwise be judged on MathJax's glyphs against MathType's)
 MATHS_OVERHANG = 0.2    # em: and no word is judged on ink this close beside a formula outside its own box
 CHECKER = [__file__, os.path.join(ROOT, "tools", "converter", "layout.py"), os.path.join(ROOT, "tools", "shoot.mjs"),
-           os.path.join(ROOT, "tools", "devsite", "pieces.html"), os.path.join(SITE_DIR, "fonts", "sqa-font-metrics.json")] \
+           os.path.join(ROOT, "tools", "devsite", "pieces.html"), os.path.join(SITE_DIR, "fonts", "metrics.json")] \
     + [os.path.join(SITE_DIR, "js", "core", f) for f in ("fontmetrics.js", "layout.js", "maths.js", "piece.js")]
 
 

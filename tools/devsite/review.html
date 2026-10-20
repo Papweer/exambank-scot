@@ -27,6 +27,10 @@
   @font-face { font-family: "sqa-font"; src: url("/site/fonts/sqa-font-Bold.ttf"); font-weight: bold; font-style: normal; }
   @font-face { font-family: "sqa-font"; src: url("/site/fonts/sqa-font-Italic.ttf"); font-weight: normal; font-style: italic; }
   @font-face { font-family: "sqa-font"; src: url("/site/fonts/sqa-font-BoldItalic.ttf"); font-weight: bold; font-style: italic; }
+  @font-face { font-family: "sqa-code"; src: url("/site/fonts/sqa-code-Regular.ttf"); font-weight: normal; font-style: normal; }
+  @font-face { font-family: "sqa-code"; src: url("/site/fonts/sqa-code-Bold.ttf"); font-weight: bold; font-style: normal; }
+  @font-face { font-family: "sqa-code"; src: url("/site/fonts/sqa-code-Italic.ttf"); font-weight: normal; font-style: italic; }
+  @font-face { font-family: "sqa-code"; src: url("/site/fonts/sqa-code-BoldItalic.ttf"); font-weight: bold; font-style: italic; }
   :root { --ink: #1d1d1f; --muted: #6e6e73; --line: #d2d2d7; --bg: #f5f5f7; --card: #fff; --ok: #1f7a3f; --bad: #b3261e;
           --non: #8a4b00; --focus: #0b63ce; color-scheme: light; }
   * { box-sizing: border-box; }
@@ -144,7 +148,7 @@ const natural = id => id.replace(/\d+/g, d => d.padStart(4, "0"));
 const json = (url, empty = {}) => fetch(url).then(r => r.ok ? r.json() : empty, () => empty);
 
 async function load() {
-  await loadMetrics("/site/fonts/sqa-font-metrics.json");
+  await loadMetrics("/site/fonts/metrics.json");
   for (const face of ["normal", "bold"]) for (const style of ["normal", "italic"]) await document.fonts.load(`${style} ${face} 11px "sqa-font"`);
   let profile, entries, runs;
   [items, profile, entries, tax, runs, reports, verdicts] = await Promise.all([json(base + "questions.json", []),

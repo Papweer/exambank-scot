@@ -278,21 +278,23 @@ def copy_scripts(out):
 
 
 def write_app(courses, out):
-    """app.js, app.css and sqa-font; returns the versions of app.js and app.css."""
-    site = {"name": NAME, "contact": CONTACT, "logo": LOGO, "courses": courses, "metrics": json.loads((SITE / "fonts" / "sqa-font-metrics.json").read_text()),
+    """app.js, app.css and the fonts (sqa-font, sqa-code and its licence); returns the versions of app.js and app.css."""
+    site = {"name": NAME, "contact": CONTACT, "logo": LOGO, "courses": courses, "metrics": json.loads((SITE / "fonts" / "metrics.json").read_text()),
             "mathjax": {"style": json.loads((ROOT / "shared" / "mathjax" / "style.json").read_text()),   # (tuned as the converter
                         "glyphs": json.loads((ROOT / "shared" / "mathjax" / "glyphs.json").read_text())}}  #  tunes it)
     js = "\n".join([f"const SITE = {json.dumps(site, ensure_ascii=False, separators=(',', ':'))};", bundle_core(),
                     *((SITE / "js" / f).read_text() for f in SCRIPTS)]).encode()
     (out / "fonts").mkdir()
     faces = []
-    for face, weight, style in [("Regular", "normal", "normal"), ("Bold", "bold", "normal"),
-                                ("Italic", "normal", "italic"), ("BoldItalic", "bold", "italic")]:
-        font = (SITE / "fonts" / f"sqa-font-{face}.woff2").read_bytes()   # (every browser the site runs in reads WOFF2)
-        (out / "fonts" / f"sqa-font-{face}.woff2").write_bytes(font)
-        faces.append(f'@font-face {{ font-family: "sqa-font"; src: url("fonts/sqa-font-{face}.woff2?v={version(font)}") format("woff2"); '
+    for family, (face, weight, style) in [(f, s) for f in ("sqa-font", "sqa-code") for s in
+                                          [("Regular", "normal", "normal"), ("Bold", "bold", "normal"),
+                                           ("Italic", "normal", "italic"), ("BoldItalic", "bold", "italic")]]:
+        font = (SITE / "fonts" / f"{family}-{face}.woff2").read_bytes()   # (every browser the site runs in reads WOFF2)
+        (out / "fonts" / f"{family}-{face}.woff2").write_bytes(font)
+        faces.append(f'@font-face {{ font-family: "{family}"; src: url("fonts/{family}-{face}.woff2?v={version(font)}") format("woff2"); '
                      f"font-weight: {weight}; font-style: {style}; }}")
-    css = "\n".join([*faces, *((SITE / "css" / f).read_text() for f in STYLES)]).encode()
+    (out / "fonts" / "sqa-code-LICENSE.txt").write_bytes((SITE / "fonts" / "sqa-code-LICENSE.txt").read_bytes())   # (the
+    css = "\n".join([*faces, *((SITE / "css" / f).read_text() for f in STYLES)]).encode()       # OFL goes with its font)
     (out / "app.js").write_bytes(js)
     (out / "app.css").write_bytes(css)
     return version(js), version(css)

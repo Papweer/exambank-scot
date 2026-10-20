@@ -242,8 +242,10 @@ subject" name the needs by their words in italics.
   sent to the model; not piles of working inside one bracket (by hand); the MathJax tuning was fitted on Higher
   Physics' MathType (`tools/fit_mathjax.py`).
 - **Computing Science**: code in Courier New with "Line n" labels and tab indents; SQL, HTML, CSS, JavaScript, PHP
-  (AH); SQA's reference language. sqa-font has no monospace face, and text in another font is drawn in sqa-font but
-  measured by its printed advances (`tools/converter/layout.py`).
+  (AH); SQA's reference language. Its face is ready: `sqa-code` (Liberation Mono, cut and renamed by
+  `tools/sqa_font.py`: Courier New's widths, sqa-font's baselines), in which a run `{"font": "code"}` is drawn,
+  measured and edited. Left for the first papers: the converter reading a run printed in a monospace face as code
+  (its tab indents and "Line n" labels), and the editor's button setting a run as code.
 - **Accounting**: multi-column £ statements with staggered subtotals and double rules. Tables have no cell alignment,
   shading or double rules (`tools/converter/tables.py`, `site/js/core/piece.js`).
 - **Technical drawings and diagrams**: Graphic Communication's orthographic, sectional and exploded views with British

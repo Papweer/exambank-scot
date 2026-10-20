@@ -15,6 +15,10 @@
   @font-face { font-family: "sqa-font"; src: url("/site/fonts/sqa-font-Bold.ttf"); font-weight: bold; font-style: normal; }
   @font-face { font-family: "sqa-font"; src: url("/site/fonts/sqa-font-Italic.ttf"); font-weight: normal; font-style: italic; }
   @font-face { font-family: "sqa-font"; src: url("/site/fonts/sqa-font-BoldItalic.ttf"); font-weight: bold; font-style: italic; }
+  @font-face { font-family: "sqa-code"; src: url("/site/fonts/sqa-code-Regular.ttf"); font-weight: normal; font-style: normal; }
+  @font-face { font-family: "sqa-code"; src: url("/site/fonts/sqa-code-Bold.ttf"); font-weight: bold; font-style: normal; }
+  @font-face { font-family: "sqa-code"; src: url("/site/fonts/sqa-code-Italic.ttf"); font-weight: normal; font-style: italic; }
+  @font-face { font-family: "sqa-code"; src: url("/site/fonts/sqa-code-BoldItalic.ttf"); font-weight: bold; font-style: italic; }
   body { margin: 0; padding: 20px; background: #ddd; color: #000; font-family: system-ui, sans-serif; }
   .block { margin: 0 0 24px; }
   .block h2 { font-size: 12px; font-weight: normal; margin: 0 0 4px; }
@@ -36,7 +40,7 @@ const course = q.get("course") || "higher-physics";
 const ids = (q.get("ids") || "").split(",").filter(Boolean);
 if (q.get("compare")) document.body.classList.add("compare");
 if (q.get("layer")) document.body.classList.add(`layer-${q.get("layer")}`);
-await loadMetrics("/site/fonts/sqa-font-metrics.json");
+await loadMetrics("/site/fonts/metrics.json");
 for (const face of ["normal", "bold"]) for (const style of ["normal", "italic"]) await document.fonts.load(`${style} ${face} 11px "sqa-font"`);
 const base = `/courses/${course}/review/site/`;
 const schemes = [];

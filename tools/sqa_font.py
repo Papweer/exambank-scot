@@ -1,5 +1,6 @@
 """Build sqa-font, the one text font of the converted questions: SQA's current text font (the Trebuchet 2010 of the
-question papers from 2016 on), merged from the subsets embedded in the papers, one file per style.
+question papers from 2016 on), merged from the subsets embedded in the papers, one file per style; and sqa-code, its
+code family (a program's listing, for Computing Science), cut from the installed Liberation Mono (build_code).
 
 Where each character comes from (its source, kept per style in shared/fonts/sqa-font-sources.json):
 - "2010": the glyph most of the Trebuchet 2010 subsets give it (only glyphs the papers' text trace vouches for);
@@ -23,15 +24,16 @@ pair values exactly). Every name says sqa-font (the files, the family inside the
 PostScript names); vertical metrics are consistent across platforms (typo = hhea = win), so a baseline sits at the
 same place in every browser; the embedding flags are Trebuchet MS's own in every style.
 
-  .venv/bin/python tools/sqa_font.py          -> site/fonts/sqa-font-{Regular,Bold,Italic,BoldItalic}.ttf (and
-                                                 .woff2, for the site), site/fonts/sqa-font-metrics.json and
-                                                 shared/fonts/sqa-font-sources.json, then what changed from the
+  .venv/bin/python tools/sqa_font.py          -> site/fonts/sqa-font-{Regular,Bold,Italic,BoldItalic}.ttf and
+                                                 sqa-code-*.ttf (and .woff2, for the site), site/fonts/metrics.json
+                                                 and shared/fonts/sqa-font-sources.json, then what changed from the
                                                  fonts before (characters added or dropped, widths, outlines,
                                                  kerning)
   .venv/bin/python tools/sqa_font.py --check  what would change, nothing written
 
 The metrics file is what the layout model (tools/converter/layout.py, site/js/core/layout.js) measures text with: per
-style the units per em, ascent and descent, every character's advance and the kerning pairs, in font units.
+face (Regular, Bold, Italic, BoldItalic: sqa-font's; CodeRegular … CodeBoldItalic: sqa-code's) the units per em,
+ascent and descent, every character's advance and the kerning pairs, in font units.
 
 Sources: every course's papers and schemes set in Trebuchet, and shared/font_sources/ (other subjects' question papers
 in the same font, used only for their characters and kerning). Each PDF is read once (harvest: its subsets, letter
@@ -43,6 +45,7 @@ from collections import Counter, defaultdict
 from io import BytesIO
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import pymupdf
+from fontTools import subset
 from fontTools.ttLib import TTFont
 from fontTools.ttLib.tables._c_m_a_p import CmapSubtable
 from fontTools.ttLib.tables._g_l_y_f import Glyph
@@ -57,6 +60,11 @@ from common import ROOT, SHARED_DIR, SITE_DIR
 from converter.symbols import symbol_char, is_unnamed, font_char
 
 FAMILY = "sqa-font"
+CODE_FAMILY = "sqa-code"
+CODE_FILES = {"Regular": "LiberationMono-Regular.ttf", "Bold": "LiberationMono-Bold.ttf",
+              "Italic": "LiberationMono-Italic.ttf", "BoldItalic": "LiberationMono-BoldItalic.ttf"}
+CODE_KEEP_NAMES = (0, 13, 14)   # its copyright, licence and licence URL (the SIL Open Font License asks for them)
+METRICS_FILE = "metrics.json"
 STYLES = {"Regular": (400, False, False), "Bold": (700, True, False), "Italic": (400, False, True), "BoldItalic": (700, True, True)}
 SUBFAMILY = {"Regular": "Regular", "Bold": "Bold", "Italic": "Italic", "BoldItalic": "Bold Italic"}
 SOURCE_GLOBS = [os.path.join(ROOT, "courses", "*", "papers", "**", "*.pdf"), os.path.join(SHARED_DIR, "font_sources", "*.pdf")]
@@ -376,13 +384,14 @@ def write(style, cmap, recs, meta, upem, notdef, path):
     font.save(path)
 
 
-def _name(font, style, meta):
-    """one family of four styles, named sqa-font everywhere; consistent vertical metrics"""
+def _name(font, style, meta, family=FAMILY, keep=()):
+    """one family of four styles, named `family` everywhere (the name records `keep` kept); consistent vertical
+    metrics"""
     weight, bold, italic = STYLES[style]
     sub = SUBFAMILY[style]
-    names = font["name"]; names.names = []
-    for nid, val in {1: FAMILY, 2: sub, 3: f"{FAMILY}-{style};1.0", 4: f"{FAMILY} {sub}", 5: "Version 1.0",
-                     6: f"{FAMILY}-{style}", 16: FAMILY, 17: sub}.items():
+    names = font["name"]; names.names = [n for n in names.names if n.nameID in keep]
+    for nid, val in {1: family, 2: sub, 3: f"{family}-{style};1.0", 4: f"{family} {sub}", 5: "Version 1.0",
+                     6: f"{family}-{style}", 16: family, 17: sub}.items():
         names.setName(val, nid, 3, 1, 0x409)
         names.setName(val, nid, 1, 0, 0)
     os2, hhea, head = font["OS/2"], font["hhea"], font["head"]
@@ -549,7 +558,11 @@ def build(out_dir, pdfs=None):
         counts = Counter(source.values())
         out[style] = {"chars": len(source), **{s: counts.get(s, 0) for s in ("2010", "ms", "symbol", "paper", "derived", "made")},
                       "kern_pairs": len(pairs), "subsets_2010": len(subs[("2010", style)])}
-    with open(os.path.join(out_dir, f"{FAMILY}-metrics.json"), "w") as fh:
+    regular = TTFont(os.path.join(out_dir, f"{FAMILY}-Regular.ttf"))
+    for style, (font, n) in build_code(out_dir, everywhere - set(CIRCLED), regular).items():
+        all_metrics["Code" + style] = metrics(font, {})
+        out["Code" + style] = {"chars": n}
+    with open(os.path.join(out_dir, METRICS_FILE), "w") as fh:
         json.dump(all_metrics, fh, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
     with open(os.path.join(out_dir, "sources.json"), "w") as fh:
         json.dump({"about": "Where each character of sqa-font comes from, per style (tools/sqa_font.py's docstring)",
@@ -558,12 +571,43 @@ def build(out_dir, pdfs=None):
     return out
 
 
+def build_code(out_dir, chars, text):
+    """sqa-code, the code family (a program's listing): the installed Liberation Mono (Courier New's widths, every
+    character 0.6 em; SIL Open Font License: renamed, as the licence asks of a changed font, its copyright and licence
+    kept) cut to the characters sqa-font has, with sqa-font's vertical metrics (text: its Regular), so that a line of
+    code sits on the same baselines as text -> {style: (font, characters)}"""
+    out = {}
+    for style in STYLES:
+        path = fonts.installed(CODE_FILES[style])
+        if path is None:
+            raise SystemExit(f"{CODE_FILES[style]} (Liberation Mono) is not installed: sqa-code is made from it")
+        font = TTFont(path)
+        opts = subset.Options()
+        opts.layout_features, opts.hinting, opts.name_IDs, opts.notdef_outline = [], False, list(CODE_KEEP_NAMES), True
+        opts.drop_tables += ["DSIG"]
+        cut = subset.Subsetter(opts)
+        cut.populate(unicodes=sorted(chars & set(font.getBestCmap())))
+        cut.subset(font)
+        hhea, upem = font["hhea"], font["head"].unitsPerEm
+        k = upem / text["head"].unitsPerEm
+        hhea.ascent, hhea.descent, hhea.lineGap = (round(v * k) for v in (text["hhea"].ascent, text["hhea"].descent,
+                                                                           text["hhea"].lineGap))
+        _name(font, style, {"italic_angle": font["post"].italicAngle}, CODE_FAMILY, CODE_KEEP_NAMES)
+        font["head"].created = font["head"].modified = STAMP
+        font.recalcTimestamp = False
+        dest = os.path.join(out_dir, f"{CODE_FAMILY}-{style}.ttf")
+        font.save(dest)
+        _woff2(dest)
+        out[style] = (TTFont(dest), len(font.getBestCmap()))
+    return out
+
+
 def _woff2(path):
     """the font as WOFF2 beside it (the site's copy: half the bytes), when the brotli module is installed"""
     import importlib.util
     if importlib.util.find_spec("brotli") is None:
         return
-    font = TTFont(path)
+    font = TTFont(path, recalcTimestamp=False)      # (its fixed time kept: the same bytes every build)
     font.flavor = "woff2"
     font.save(path[:-4] + ".woff2")
 
@@ -574,17 +618,18 @@ def changes(old_dir, new_dir):
     """what the new fonts change from the old, per style: lines of characters added and dropped, advances, outlines
     and kerning changed"""
     lines = []
-    old_m = json.load(open(os.path.join(old_dir, f"{FAMILY}-metrics.json"))) if os.path.exists(os.path.join(old_dir, f"{FAMILY}-metrics.json")) else {}
-    new_m = json.load(open(os.path.join(new_dir, f"{FAMILY}-metrics.json")))
-    for style in STYLES:
-        if style not in new_m:
+    old_path = os.path.join(old_dir, METRICS_FILE)
+    old_m = json.load(open(old_path)) if os.path.exists(old_path) else {}
+    new_m = json.load(open(os.path.join(new_dir, METRICS_FILE)))
+    for key, family, style in [(s, FAMILY, s) for s in STYLES] + [("Code" + s, CODE_FAMILY, s) for s in STYLES]:
+        if key not in new_m:
             continue
-        o, n = old_m.get(style, {"adv": {}, "kern": {}}), new_m[style]
+        o, n = old_m.get(key, {"adv": {}, "kern": {}}), new_m[key]
         added = sorted(set(n["adv"]) - set(o["adv"]))
         dropped = sorted(set(o["adv"]) - set(n["adv"]))
         wider = [(c, o["adv"][c], n["adv"][c]) for c in sorted(set(o["adv"]) & set(n["adv"])) if o["adv"][c] != n["adv"][c]]
         kern = sorted(p for p in set(o["kern"]) | set(n["kern"]) if o["kern"].get(p) != n["kern"].get(p))
-        drawn = _outlines_changed(os.path.join(old_dir, f"{FAMILY}-{style}.ttf"), os.path.join(new_dir, f"{FAMILY}-{style}.ttf"))
+        drawn = _outlines_changed(os.path.join(old_dir, f"{family}-{style}.ttf"), os.path.join(new_dir, f"{family}-{style}.ttf"))
         parts = []
         if added:
             parts.append(f"{len(added)} added ({''.join(added[:30])})")
@@ -596,7 +641,7 @@ def changes(old_dir, new_dir):
             parts.append(f"{len(drawn)} outlines changed ({''.join(drawn[:30])})")
         if kern:
             parts.append(f"{len(kern)} kerning pairs changed ({' '.join(kern[:10])})")
-        lines.append(f"{style}: " + ("; ".join(parts) if parts else "unchanged"))
+        lines.append(f"{family} {style}: " + ("; ".join(parts) if parts else "unchanged"))
     return lines
 
 
@@ -620,6 +665,9 @@ def main():
     with tempfile.TemporaryDirectory() as tmp:
         stats = build(tmp)
         for style, st in stats.items():
+            if style.startswith("Code"):
+                print(f"{CODE_FAMILY}-{style[4:]}: {st['chars']} characters (Liberation Mono)")
+                continue
             print(f"{FAMILY}-{style}: {st['chars']} characters ({st['2010']} from Trebuchet 2010, {st['ms']} from "
                   f"Trebuchet MS, {st['symbol']} from Symbol, {st['paper']} from a paper's font, {st['derived']} derived, "
                   f"{st['made']} made), {st['kern_pairs']} kerned pairs")

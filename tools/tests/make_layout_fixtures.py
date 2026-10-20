@@ -11,6 +11,18 @@ IDS = ["modern_2026_p1_q1", "modern_2025_p2_q10", "modern_2016_p2_q3", "modern_2
        "old_higher_2010_p1_q10", "revised_higher_2013_p1_q24", "modern_2016_p2_q14", "modern_2019_p2_q4"]   # (a tracked line)
 
 
+CODE = [   # runs in sqa-code, the code family (no question has one yet): alone, and beside text on one line
+    [{"s": "Line 1  SET total TO 0", "font": "code"}],
+    [{"s": "Line "}, {"s": "2", "b": 1}, {"s": "  "}, {"s": "FOR counter FROM 1 TO 10 DO", "font": "code"}, {"lb": 1},
+     {"s": "    SET total TO total + counter", "font": "code", "i": 1}],
+]
+
+
+def code_cases(style):
+    return [{"id": f"code/{k}", "style": style, "section": {"t": "text", "id": f"c{k}", "x": 0.0, "y": 0.0, "w": 300.0,
+                                                          "paras": [{"runs": runs}]}} for k, runs in enumerate(CODE)]
+
+
 def cases():
     qs = [assemble.question(qid) for qid in IDS]
     for q in qs:
@@ -21,7 +33,7 @@ def cases():
             for piece in q.get(key, {}).values():
                 for o in _texts(piece["row"]["body"]["objects"] if "row" in piece else piece["objects"]):
                     out.append({"id": f"{q['id']}/{o['id']}", "style": q[style_key], "section": o})
-    return out
+    return out + code_cases(qs[0]["style"])
 
 
 def _texts(objects):

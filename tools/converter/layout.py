@@ -23,7 +23,7 @@ from converter import lines
 from converter.faces import HOUSE
 from converter.mathjax import ident
 
-METRICS = os.path.join(SITE_DIR, "fonts", "sqa-font-metrics.json")
+METRICS = os.path.join(SITE_DIR, "fonts", "metrics.json")   # sqa-font's faces and sqa-code's (tools/sqa_font.py)
 _metrics = None
 MATHS = {}      # maths_key -> {"w", "h", "d", "svg"}: the typeset formulas the site draws (export fills it; maths.js)
 TYPESET = {}    # mathjax.ident (LaTeX, own settings) -> MathJax's width at size 1 (the re-setting fills it first)
@@ -50,8 +50,9 @@ def metrics():
 
 
 def face(run):
+    """a run's face in the metrics: sqa-font's style, or sqa-code's ("Code" before it) for a run of code"""
     b, i = bool(run.get("b")), bool(run.get("i"))
-    return "BoldItalic" if b and i else "Bold" if b else "Italic" if i else "Regular"
+    return ("Code" if run.get("font") == "code" else "") + ("BoldItalic" if b and i else "Bold" if b else "Italic" if i else "Regular")
 
 
 def has_char(c, style_name="Regular"):

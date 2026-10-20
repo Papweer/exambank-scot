@@ -147,7 +147,8 @@ Every object has `id`, `t`, `x`, `y` (top-left) and optionally `rot` (degrees cl
 - **`text`**: a section in `sqa-font`: `w` (wrap width), `paras`, optional `size`, `lf`, `ps` (defaults from
   `style`). A paragraph: `runs`, optional `align` (`l`, `c`, `r`, `j`; `ja`: every line justified, the last too)
   and `hang` (a hanging first line: a `tab` run jumps to the others' edge). A run: `{"s"}` with optional `b`, `i`,
-  `u`, `sup`, `sub`, `size`, `color`, `ls` (letter spacing, em); `{"tex"}` with optional `size` and its own
+  `u`, `sup`, `sub`, `size`, `color`, `ls` (letter spacing, em), `font` (`"code"`: set in `sqa-code`, the code
+  family, a program's listing); `{"tex"}` with optional `size` and its own
   settings where they differ from the papers' on the whole (`shared/mathjax/style.json`), as printed: `ss` (its
   scripts' share of its size), `rel` and `bin` (the space either side of its relations, = ≈ < →, and of its binary
   operators, + − × ±: em, 0 to 1), `num` (its numbers' share of its size: 1 where they are as big as its letters, else

@@ -5,7 +5,7 @@ import { setMetrics } from "../site/js/core/fontmetrics.js";
 import { place } from "../site/js/core/layout.js";
 import { addMaths } from "../site/js/core/maths.js";
 
-setMetrics(JSON.parse(fs.readFileSync(new URL("../site/fonts/sqa-font-metrics.json", import.meta.url))));
+setMetrics(JSON.parse(fs.readFileSync(new URL("../site/fonts/metrics.json", import.meta.url))));
 const fixtures = JSON.parse(fs.readFileSync(new URL("../tools/tests/layout_fixtures.json", import.meta.url)));
 addMaths(fixtures.maths);
 const cases = fixtures.cases;
