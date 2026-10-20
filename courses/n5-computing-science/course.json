@@ -1,0 +1,25 @@
+{
+ "id": "n5-computing-science",
+ "name": "National 5 Computing Science",
+ "level": "National 5",
+ "subject": "Computing Science",
+ "family": "computing",
+ "code_faces": ["times"],
+ "formulas": false,
+ "series": [
+  {"id": "current", "folder": "modern", "from": 2021, "layout": "current", "parts": 1, "mcq": 0, "label": "N5 {year} Q{q}",
+   "name": "N5 (2021 on)", "short": "N5 2021–", "sections": ["core", "database", "web"]},
+  {"id": "revised", "folder": "modern", "from": 2018, "to": 2019, "layout": "current", "parts": 1, "mcq": 0, "label": "N5 {year} Q{q}",
+   "name": "N5 (2018–19)", "short": "N5 2018–19"},
+  {"id": "first", "folder": "modern", "to": 2017, "layout": "current", "parts": 1, "mcq": 0, "label": "N5 {year} Q{q}",
+   "name": "N5 (2014–17)", "short": "N5 2014–17"}
+ ],
+ "share_codes": ["modern"],
+ "options": "ABCD",
+ "exam": {"core": {"name": "Software design and development, and Computer systems", "short": "Software and systems", "marks": 55, "minutes": 62},
+          "database": {"name": "Database design and development", "short": "Database", "marks": 25, "minutes": 28,
+                       "or": "web", "units": ["DDD"]},
+          "web": {"name": "Web design and development", "short": "Web", "marks": 25, "minutes": 28,
+                  "or": "database", "units": ["WDD"]}},
+ "reports_by_part": ["modern_2022", "modern_2023", "modern_2024", "modern_2025"]
+}

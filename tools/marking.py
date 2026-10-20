@@ -77,6 +77,10 @@ def written_rows(pages, first_q, last_q, start_page, part, name):
     for pi in range(start_page, len(pages)):
         pg = pages[pi]
         found = []
+        head = [w for w in pg["words"] if w[4] == "Question" and w[0] < wide(pg) * 0.16]
+        under = lambda x: any(h[0] - 2 <= x <= h[2] for h in head)   # (under the page's "Question" heading: the table
+                                                                      #  set further right from a page on, AH Computing
+                                                                      #  Science 2017's from page 5)
         for w in pg["words"]:
             m = NUM.match(w[4].strip())
             if not m or w[0] > wide(pg) * 0.16:
@@ -86,7 +90,7 @@ def written_rows(pages, first_q, last_q, start_page, part, name):
             parted = any(same_line(v, w) and 0 <= v[0] - w[2] < 30 and v[4].startswith("(a)") for v in pg["words"])
             found.append((w[1], int(m.group(1)), w[0], w[:4], parted))
         for y, n, x, box, parted in sorted(found):
-            if column is not None and x - column > 15:          # (never right of the first one's column: a formula's
+            if column is not None and x - column > 15 and not under(x):   # (never right of the first one's column: a formula's
                 continue                                        # "9·63 × 10⁶" in old AH 2008's answers; Revised AH
                                                                 # 2013's last pages set it further left)
             if expected <= n <= min(expected + 2, last_q):
@@ -104,8 +108,11 @@ def written_rows(pages, first_q, last_q, start_page, part, name):
             pg = pages[p]
             if nxt and nxt["page"] == p:
                 end = nxt["y"] - 5
-                header = [w[1] for w in pg["words"] if w[4] in TABLE_HEADER and nxt["y"] - 50 < w[1] < nxt["y"] - 2 and w[0] < wide(pg) * 0.5]
-                if header:                      # a table header row just above the next question belongs to it
+                header = [w[1] for w in pg["words"] if w[4] in TABLE_HEADER and max(nxt["y"] - 50, a["y"] if a["page"] == p else 0) < w[1] < nxt["y"] - 2
+                          and w[0] < wide(pg) * 0.5]
+                if header:                      # a table header row just above the next question belongs to it (one
+                                                # under this question's number: N5 Computing Science 2022's one-line Q1
+                                                # under the table's header, cut to nothing before)
                     end = min(header) - 4
                 if end - y0 > 15:
                     segs.append({"page": p, "rect": [0, y0, wide(pg), end]})

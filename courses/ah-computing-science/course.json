@@ -1,0 +1,23 @@
+{
+ "id": "ah-computing-science",
+ "name": "Advanced Higher Computing Science",
+ "level": "Advanced Higher",
+ "subject": "Computing Science",
+ "family": "computing",
+ "code_faces": ["times"],
+ "formulas": false,
+ "series": [
+  {"id": "current", "folder": "modern", "from": 2022, "layout": "current", "parts": 1, "mcq": 0, "label": "AH {year} Q{q}",
+   "name": "AH (2022 on)", "short": "AH 2022–", "sections": ["core", "database", "web"]},
+  {"id": "cfe", "folder": "modern", "to": 2019, "layout": "current", "parts": 1, "mcq": 0, "label": "AH (CfE) {year} Q{q}",
+   "name": "AH CfE (2016–19)", "short": "CfE AH 2016–19", "tag": "CfE"}
+ ],
+ "share_codes": ["modern"],
+ "options": "ABCD",
+ "exam": {"core": {"name": "Software design and development", "short": "Software design", "marks": 35, "minutes": 76},
+          "database": {"name": "Database design and development", "short": "Database", "marks": 20, "minutes": 44,
+                       "or": "web", "units": ["DDD"]},
+          "web": {"name": "Web design and development", "short": "Web", "marks": 20, "minutes": 44,
+                  "or": "database", "units": ["WDD"]}},
+ "reports_by_part": ["modern_2022", "modern_2023", "modern_2024", "modern_2025"]
+}

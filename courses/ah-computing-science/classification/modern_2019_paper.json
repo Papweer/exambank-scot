@@ -1,0 +1,150 @@
+[
+ {
+  "part": 1,
+  "q": 1,
+  "type": "written",
+  "marks": 15,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 2
+   },
+   {
+    "label": "b",
+    "marks": 1
+   },
+   {
+    "label": "c.i",
+    "marks": 2
+   },
+   {
+    "label": "c.ii",
+    "marks": 2
+   },
+   {
+    "label": "c.iii",
+    "marks": 2
+   },
+   {
+    "label": "d.i",
+    "marks": 1
+   },
+   {
+    "label": "d.ii",
+    "marks": 3
+   },
+   {
+    "label": "e",
+    "marks": 2
+   }
+  ]
+ },
+ {
+  "part": 1,
+  "q": 2,
+  "type": "written",
+  "marks": 15,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 2
+   },
+   {
+    "label": "b",
+    "marks": 3
+   },
+   {
+    "label": "c.i",
+    "marks": 2
+   },
+   {
+    "label": "c.ii",
+    "marks": 2
+   },
+   {
+    "label": "d.i",
+    "marks": 2
+   },
+   {
+    "label": "d.ii",
+    "marks": 3
+   },
+   {
+    "label": "e",
+    "marks": 1
+   }
+  ]
+ },
+ {
+  "part": 1,
+  "q": 3,
+  "type": "written",
+  "marks": 15,
+  "parts": [
+   {
+    "label": "a.i",
+    "marks": 3
+   },
+   {
+    "label": "a.ii",
+    "marks": 3
+   },
+   {
+    "label": "a.iii.A",
+    "marks": 1
+   },
+   {
+    "label": "a.iii.B",
+    "marks": 2
+   },
+   {
+    "label": "b",
+    "marks": 3
+   },
+   {
+    "label": "c",
+    "marks": 2
+   },
+   {
+    "label": "d",
+    "marks": 1
+   }
+  ]
+ },
+ {
+  "part": 1,
+  "q": 4,
+  "type": "written",
+  "marks": 15,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 3
+   },
+   {
+    "label": "b.i",
+    "marks": 1
+   },
+   {
+    "label": "b.ii",
+    "marks": 1
+   },
+   {
+    "label": "c",
+    "marks": 3
+   },
+   {
+    "label": "d",
+    "marks": 5
+   },
+   {
+    "label": "e",
+    "marks": 1
+   },
+   {
+    "label": "f",
+    "marks": 1
+   }
+  ]
+ }
+]

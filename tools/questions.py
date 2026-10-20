@@ -1,16 +1,21 @@
 """Step 2: find every question in each paper and the page regions it occupies.
 
-Output <course>/index/<paper>.json: [{part, q, page, box, segments: [{page, rect}], text}]
+Output <course>/index/<paper>.json: [{part, q, page, box, segments: [{page, rect}], text, section}]
   box      the printed question number's word box (the converter's number slot)
   segments the page regions in reading order; two-column pages (older multiple choice) give column-wide regions
+  section  the "SECTION n" the question is printed under, where its series names its sections (course.json
+           "sections": Computing Science's Section 1, then Database or Web)
 
-Question numbers are found as 'N.' tokens at the left of a column, in increasing order. Manual fixes for papers
+Question numbers are found as 'N.' tokens at the left of a column, in increasing order, set in the face their first
+is (a numbered list in a box, in Times, is no question: AH Computing Science 2017 Q2(d)). Manual fixes for papers
 where the number is unreadable go in the course's question_overrides.json: {paper: [[q, page, x, y], ...]}."""
 import os, re, sys
+from functools import lru_cache
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from common import (INDEX_DIR, COURSE_DIR, list_papers, load_pdf, load_words, is_modern, is_mcq, two_parts, mcq_count,
+from common import (INDEX_DIR, COURSE_DIR, list_papers, load_pdf, load_words, is_modern, is_mcq, two_parts, mcq_count, series,
                     footer_y, line_top,
                     page_text, words_in, reading_order, load_json, save_json)
+from converter.faces import family
 
 NUM = re.compile(r"^(\d{1,2})[.,]$")
 JOINED = re.compile(r"^(\d{1,2})\.(?=[A-Z][a-z])")   # a number set against its first word ("31.The": old AH Chemistry 2011)
@@ -37,16 +42,22 @@ def header_y(pg, default_top=None):
     return pg["h"] * 0.03
 
 
-_bolds = {}
+@lru_cache(maxsize=64)
+def spans(paper, page_no):
+    """a page's text spans, read once: [(box, text, bold, the family of its face)]"""
+    return [(s["bbox"], s["text"], bool(s["flags"] & 16 or "Bold" in s["font"]), family(s["font"]))
+            for b in load_pdf(paper)[page_no].get_text("dict")["blocks"] for l in b.get("lines", []) for s in l["spans"]]
 
 
 def bold_numbers(paper, page_no):
     """the boxes of the numbers a page prints bold (every series prints its question numbers bold)"""
-    key = (paper, page_no)
-    if key not in _bolds:
-        _bolds[key] = [s["bbox"] for b in load_pdf(paper)[page_no].get_text("dict")["blocks"] for l in b.get("lines", [])
-                       for s in l["spans"] if NUM.match(s["text"].strip()) and (s["flags"] & 16 or "Bold" in s["font"])]
-    return _bolds[key]
+    return [box for box, text, bold, _ in spans(paper, page_no) if bold and NUM.match(text.strip())]
+
+
+def face_at(paper, page_no, box):
+    """the family of the typeface a word at box is set in ("trebuchet": Trebuchet2010-Bold, TrebuchetMS)"""
+    cx, cy = (box[0] + box[2]) / 2, (box[1] + box[3]) / 2
+    return next((f for (x0, y0, x1, y1), _, _, f in spans(paper, page_no) if x0 <= cx <= x1 and y0 <= cy <= y1), None)
 
 
 def candidates(pg, bold=()):
@@ -276,6 +287,10 @@ def find_anchors(paper, pages):
             if last and last["part"] == part and not (c["col"] or c["two"] or last["col"] or last["two"]) \
                     and c["x"] - last["x"] > 12:   # (a numbered step inside a question, indented: old AH Chemistry
                 continue                           # 2011 Q5's procedure, "6. Stopper the flask"; numbers drift 7 pt)
+            c["face"] = face_at(paper, pi, c["box"])
+            if anchors and None not in (anchors[0]["face"], c["face"]) and c["face"] != anchors[0]["face"]:
+                continue                       # (set in another face than the paper's first question number: a
+                                               # numbered algorithm in a box, AH Computing Science 2017 Q2(d)'s "3.")
             if expected <= c["q"] <= expected + 3:
                 anchors.append(dict(c, page=pi, part=part))
                 expected = c["q"] + 1
@@ -420,15 +435,41 @@ def widened(paper, pages, segs):
     return segs
 
 
+SECTION = re.compile(r"^SECTION (\d)\b")
+
+
+def printed_sections(pages):
+    """where the paper's sections start: [(page, y, n)] for each "SECTION n — …" heading after the cover (never its
+    "[END OF SECTION n]")"""
+    out = []
+    for pi, pg in enumerate(pages[1:], 1):
+        for line in lines_of(pg):
+            m = SECTION.match(line[1])
+            if m and not out or m and int(m.group(1)) == out[-1][2] + 1:
+                out.append((pi, line[0], int(m.group(1))))
+    return out
+
+
+def lines_of(pg):
+    """a page's lines of words, top to bottom: [(y, text)]"""
+    rows = {}
+    for w in sorted(pg["words"], key=lambda w: (round(w[1]), w[0])):
+        rows.setdefault(round(w[1]), []).append(w[4])
+    return [(y, " ".join(ws)) for y, ws in sorted(rows.items())]
+
+
 def build(paper):
     pages = load_words(paper)
     default_top = marks_header_top(pages) if is_modern(paper) else None
     anchors = find_anchors(paper, pages)
-    out = []
+    starts = printed_sections(pages) if series(paper).get("sections") else []   # (a series naming its sections: the
+    out = []                                                                    #  section each question is printed in)
     for i, a in enumerate(anchors):
         nxt = anchors[i + 1] if i + 1 < len(anchors) else None
         segs = segments_for(paper, pages, a, nxt, default_top)
         out.append({"part": a["part"], "q": a["q"], "page": a["page"], "box": a["box"], "segments": segs})
+        if starts:
+            out[-1]["section"] = max([n for pi, y, n in starts if (pi, y) <= (a["page"], a["y"])], default=1)
     def part_of(pi, y):                                  # (the part a place on the paper is in: its next question's)
         later = [a for a in anchors if (a["page"], a["y"]) >= (pi, y)]
         return later[0]["part"] if later else anchors[-1]["part"]

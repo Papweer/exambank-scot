@@ -206,6 +206,17 @@ def facts(paper, fixes, problems):
     return out
 
 
+def either(text):
+    """the marks a cover's total leaves out because the candidate answers one of two: a section's own choice ("SECTION 2
+    — 15 marks Attempt EITHER Part A OR Part B": each section counted once), or a choice of sections ("Attempt EITHER
+    Section 2 OR Section 3", each "SECTION 2 — Database design and development — 25 marks": the other one's marks,
+    Computing Science from 2021)"""
+    own = sum(int(n) for n in dict(re.findall(r"SECTION (\d)\s*[—–-]\s*(\d+)\s*marks\s*Attempt EITHER", text)).values())
+    marks = dict(re.findall(r"SECTION (\d)\s*[—–-]\s*(?:[^—–]{1,80}?[—–-]\s*)?(\d+)\s*marks", text))
+    pairs = set(re.findall(r"Attempt EITHER Section (\d) OR Section (\d)", text, re.I))
+    return own + sum(int(marks.get(b, 0)) for a, b in pairs)
+
+
 def printed_totals(paper):
     """the marks the paper prints for each part: its booklets' covers in order ("Total marks — 25", then 130; a
     booklet's first page repeats its cover's) where there is one a part, else its sections' headings ("SECTION 2 — 90
@@ -221,8 +232,6 @@ def printed_totals(paper):
                 covers.append((pi, int(m)))
     if len(covers) == len(parts):
         ends = [pi for pi, _ in covers[1:]] + [len(pages)]
-        either = lambda text: sum(int(n) for n in dict(re.findall(r"SECTION (\d)\s*[—–-]\s*(\d+)\s*marks\s*Attempt "
-                                                                  r"EITHER", text)).values())   # (each section once)
         return {part: marks + either(" ".join(pages[pi:end])) for part, (pi, marks), end in zip(parts, covers, ends)}
     sections = {int(n): int(m) for n, m in re.findall(r"SECTION (\d)\s*[—–-]\s*(\d+)\s*marks", " ".join(pages))}
     if sections:

@@ -1,0 +1,25 @@
+{
+ "id": "higher-computing-science",
+ "name": "Higher Computing Science",
+ "level": "Higher",
+ "subject": "Computing Science",
+ "family": "computing",
+ "code_faces": ["times"],
+ "formulas": false,
+ "series": [
+  {"id": "current", "folder": "modern", "from": 2021, "layout": "current", "parts": 1, "mcq": 0, "label": "Higher {year} Q{q}",
+   "name": "Higher (2021 on)", "short": "H 2021–", "sections": ["core", "database", "web"]},
+  {"id": "h2019", "folder": "modern", "from": 2019, "to": 2019, "layout": "current", "parts": 1, "mcq": 0, "label": "Higher {year} Q{q}",
+   "name": "Higher (2019)", "short": "H 2019"},
+  {"id": "cfe", "folder": "modern", "to": 2018, "layout": "current", "parts": 1, "mcq": 0, "label": "Higher (CfE) {year} Q{q}",
+   "name": "Higher CfE (2015–18)", "short": "CfE H 2015–18", "tag": "CfE"}
+ ],
+ "share_codes": ["modern"],
+ "options": "ABCD",
+ "exam": {"core": {"name": "Software design and development, and Computer systems", "short": "Software and systems", "marks": 55, "minutes": 83},
+          "database": {"name": "Database design and development", "short": "Database", "marks": 25, "minutes": 37,
+                       "or": "web", "units": ["DDD"]},
+          "web": {"name": "Web design and development", "short": "Web", "marks": 25, "minutes": 37,
+                  "or": "database", "units": ["WDD"]}},
+ "reports_by_part": ["modern_2022", "modern_2023", "modern_2024", "modern_2025"]
+}

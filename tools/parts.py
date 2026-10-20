@@ -89,6 +89,7 @@ def drop_stray_romans(found):
     return out
 
 
+STRAY = {"`", "'", "\u2018", "\u2019", "\u00b4"}            # stray marks a scheme's question column can hold
 TOTALS = re.compile(r"^\(?\d{1,2}(?:,\s*\d{1,2})*,?\)?$")    # a question's marks as an old scheme prints them by part
 
 
@@ -117,11 +118,12 @@ def labels_in(pg, rect, in_ms=False):
         cy = (w[1] + w[3]) / 2
         line = [v for v in words if v[1] - 2 < cy < v[3] + 2]
         if any(v[2] <= w[0] + 1 and v[4].strip() and classify_label(v[4], v[0], W, in_ms, column) is None
-               and not re.match(r"^\d{1,2}\.?$", v[4].strip())
+               and not re.match(r"^\d{1,2}\.?$", v[4].strip()) and v[4].strip() not in STRAY
                and not (in_ms and TOTALS.match(v[4].strip())) for v in line):
             continue                                   # something other than labels sits to its left (but for an old
                                                        # scheme's marks by part, "1. (3,4) (a)": old AH Maths 2012; a
-                                                       # word of a space alone, U+2003: AH Chemistry 2019 Q9(b)(ii))
+                                                       # word of a space alone, U+2003: AH Chemistry 2019 Q9(b)(ii); a
+                                                       # stray mark, Higher Computing Science 2021 Q17's "`" by (c))
         if any("continued" in v[4] for v in line):
             continue
         out.append((w[1], w[0], lab[0], lab[1], [w[0], w[1], w[2], w[3], re.sub(r"\s+", "", w[4])]))
