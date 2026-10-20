@@ -31,9 +31,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 1
+    "marks": 1,
+    "topic": "CCS.periodicity",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 1,
@@ -43,9 +53,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 1
+    "marks": 1,
+    "topic": "NC.carboxylic_acids",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 1,
@@ -67,9 +87,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 1
+    "marks": 1,
+    "topic": "CIS.pathways",
+    "skills": [],
+    "kind": "graph",
+    "relationships": [
+     "pe-diagram"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 1,
@@ -79,9 +111,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 1
+    "marks": 1,
+    "topic": "CIS.rates",
+    "skills": [],
+    "kind": "formula",
+    "relationships": [
+     "average-rate"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 1,
@@ -91,9 +135,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 1
+    "marks": 1,
+    "topic": "CIS.rates",
+    "skills": [],
+    "kind": "graph",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 1,
@@ -139,9 +193,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 1
+    "marks": 1,
+    "topic": "CCS.periodicity",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 1,
@@ -151,9 +215,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 1
+    "marks": 1,
+    "topic": "CCS.periodicity",
+    "skills": [
+     "SKILLS.data"
+    ],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 1,
@@ -175,9 +251,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 1
+    "marks": 1,
+    "topic": "CCS.intermolecular",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 1,
@@ -187,9 +273,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 1
+    "marks": 1,
+    "topic": "CCS.intermolecular",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 1,
@@ -199,9 +295,22 @@
   "parts": [
    {
     "label": "q",
-    "marks": 1
+    "marks": 1,
+    "topic": "OFF.avogadro",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "n=m/GFM",
+     "n=cV"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
    }
-  ]
+  ],
+  "on_course": "no",
+  "course_note": "The whole question tests the Avogadro constant (numbers of atoms, molecules, electrons and ions in given amounts), which the current course no longer has."
  },
  {
   "part": 1,
@@ -211,9 +320,22 @@
   "parts": [
    {
     "label": "q",
-    "marks": 1
+    "marks": 1,
+    "topic": "CIS.moles",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "n=m/GFM",
+     "molar-volume"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 1,
@@ -223,9 +345,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 1
+    "marks": 1,
+    "topic": "OFF.fuels",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
-  ]
+  ],
+  "on_course": "no",
+  "course_note": "The whole question tests the old course's fuels content: cracking and reforming naphtha, petrol and aromatic compounds (OFF.fuels)."
  },
  {
   "part": 1,
@@ -235,9 +367,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 1
+    "marks": 1,
+    "topic": "OFF.fuels",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
-  ]
+  ],
+  "on_course": "no",
+  "course_note": "The whole question tests petrol knocking (straight-chain alkanes auto-ignite most readily), old Higher fuels content the current course does not teach."
  },
  {
   "part": 1,
@@ -247,9 +389,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 1
+    "marks": 1,
+    "topic": "SKILLS.data",
+    "skills": [
+     "SKILLS.data"
+    ],
+    "kind": "experimental",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 1,
@@ -259,9 +413,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 1
+    "marks": 1,
+    "topic": "SKILLS.data",
+    "skills": [
+     "SKILLS.data"
+    ],
+    "kind": "experimental",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 1,
@@ -283,9 +449,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 1
+    "marks": 1,
+    "topic": "OFF.polymers",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
-  ]
+  ],
+  "on_course": "no",
+  "course_note": "The whole question is on synthetic polymers (cured polyester resins and their cross-linked structure), old Higher content the current course no longer has."
  },
  {
   "part": 1,
@@ -295,9 +471,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 1
+    "marks": 1,
+    "topic": "OFF.polymers",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
-  ]
+  ],
+  "on_course": "no",
+  "course_note": "Addition polymerisation and identifying a polymer's monomers belong to the old Higher. The current course does not have synthetic polymers."
  },
  {
   "part": 1,
@@ -307,9 +493,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 1
+    "marks": 1,
+    "topic": "OFF.polymers",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
-  ]
+  ],
+  "on_course": "no",
+  "course_note": "The whole question tests addition against condensation polymerisation (natural rubber from isoprene), synthetic polymers content the current course no longer has."
  },
  {
   "part": 1,
@@ -319,9 +515,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 1
+    "marks": 1,
+    "topic": "NC.fats_oils",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 1,
@@ -331,9 +537,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 1
+    "marks": 1,
+    "topic": "NC.oxidation",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 1,
@@ -343,9 +559,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 1
+    "marks": 1,
+    "topic": "OFF.industry",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
-  ]
+  ],
+  "on_course": "no",
+  "course_note": "The whole question tests the old course's distinction between raw materials and feedstocks in the chemical industry, which the current course does not have."
  },
  {
   "part": 1,
@@ -355,9 +581,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 1
+    "marks": 1,
+    "topic": "OFF.industry",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
-  ]
+  ],
+  "on_course": "no",
+  "course_note": "Batch and continuous processes belong to the old Higher's chemical industry content, which the current course does not have."
  },
  {
   "part": 1,
@@ -379,9 +615,21 @@
   "parts": [
    {
     "label": "q",
-    "marks": 1
+    "marks": 1,
+    "topic": "CIS.hess",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "hess-law"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 1,
@@ -415,9 +663,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 1
+    "marks": 1,
+    "topic": "OFF.acids_bases",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
-  ]
+  ],
+  "on_course": "no",
+  "course_note": "The whole question compares a strong and a weak base (pH, conductivity, neutralisation): old Higher acids and bases content, not on the current course."
  },
  {
   "part": 1,
@@ -451,9 +709,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 1
+    "marks": 1,
+    "topic": "OFF.acids_bases",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
-  ]
+  ],
+  "on_course": "no",
+  "course_note": "The ionisation of water and its equilibrium (old Higher acids and bases) are not on the current course."
  },
  {
   "part": 1,
@@ -463,9 +731,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 1
+    "marks": 1,
+    "topic": "OFF.acids_bases",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
-  ]
+  ],
+  "on_course": "no",
+  "course_note": "The whole question tests pH and hydrogen ion concentration (acids and bases as equilibria), which the old Higher had and the current course does not."
  },
  {
   "part": 1,
@@ -475,9 +753,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 1
+    "marks": 1,
+    "topic": "OFF.nuclear",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
-  ]
+  ],
+  "on_course": "no",
+  "course_note": "Nuclear chemistry (the deflection of alpha, beta and gamma radiation in an electric field) is not on the current course."
  },
  {
   "part": 2,
@@ -487,17 +775,43 @@
   "parts": [
    {
     "label": "a",
-    "marks": 2
+    "marks": 2,
+    "topic": "CCS.periodicity",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b",
-    "marks": 1
+    "marks": 1,
+    "topic": "CCS.periodicity",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "c",
-    "marks": 1
+    "marks": 1,
+    "topic": "CCS.periodicity",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 2,
@@ -507,29 +821,83 @@
   "parts": [
    {
     "label": "a",
-    "marks": 1
+    "marks": 1,
+    "topic": "OFF.fuels",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b.i",
-    "marks": 1
+    "marks": 1,
+    "topic": "NC.carbon_chemistry",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b.ii",
-    "marks": 1
+    "marks": 1,
+    "topic": "OFF.fuels",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "c.i",
-    "marks": 1
+    "marks": 1,
+    "topic": "NC.proteins",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "c.ii",
-    "marks": 1
+    "marks": 1,
+    "topic": "NC.oxidation",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "c.iii",
-    "marks": 2
+    "marks": 2,
+    "topic": "CIS.yield",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "n=m/GFM",
+     "mole-ratio",
+     "%yield"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
-  ]
+  ],
+  "on_course": "partial",
+  "course_note": "Parts (a) and (b)(ii) test the old course's petrol content (the naphtha fraction, and aromatic or cyclic hydrocarbons added to petrol), which is off the current course; the rest is on it."
  },
  {
   "part": 2,
@@ -539,17 +907,47 @@
   "parts": [
    {
     "label": "a.i",
-    "marks": 1
+    "marks": 1,
+    "topic": "CIS.rates",
+    "skills": [
+     "SKILLS.experimental"
+    ],
+    "kind": "experimental",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
    },
    {
     "label": "a.ii",
-    "marks": 1
+    "marks": 1,
+    "topic": "CIS.rates",
+    "skills": [
+     "SKILLS.experimental"
+    ],
+    "kind": "experimental",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
    },
    {
     "label": "b",
-    "marks": 1
+    "marks": 1,
+    "topic": "CIS.rates",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 2,
@@ -559,13 +957,31 @@
   "parts": [
    {
     "label": "a",
-    "marks": 2
+    "marks": 2,
+    "topic": "CCS.intermolecular",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
    },
    {
     "label": "b",
-    "marks": 1
+    "marks": 1,
+    "topic": "OFF.acids_bases",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
-  ]
+  ],
+  "on_course": "partial",
+  "course_note": "Part (b) tests the pH of a salt of a weak acid and a strong alkali, which is old Higher acids and bases as equilibria and not on the current course."
  },
  {
   "part": 2,
@@ -575,17 +991,43 @@
   "parts": [
    {
     "label": "a.i",
-    "marks": 1
+    "marks": 1,
+    "topic": "OFF.polymers",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "a.ii",
-    "marks": 1
+    "marks": 1,
+    "topic": "OFF.polymers",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b",
-    "marks": 1
+    "marks": 1,
+    "topic": "OFF.polymers",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
-  ]
+  ],
+  "on_course": "no",
+  "course_note": "All parts test synthetic polymers (condensation polymerisation of nylon, chain length control, conducting poly(ethyne)), old Higher content not on the current course."
  },
  {
   "part": 2,
@@ -595,9 +1037,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 2
+    "marks": 2,
+    "topic": "CIS.equilibria",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 2,
@@ -607,21 +1059,57 @@
   "parts": [
    {
     "label": "a",
-    "marks": 1
+    "marks": 1,
+    "topic": "OFF.nuclear",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b",
-    "marks": 1
+    "marks": 1,
+    "topic": "OFF.nuclear",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "c.i",
-    "marks": 1
+    "marks": 1,
+    "topic": "OFF.nuclear",
+    "skills": [
+     "SKILLS.data"
+    ],
+    "kind": "formula",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "c.ii",
-    "marks": 1
+    "marks": 1,
+    "topic": "OFF.nuclear",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
-  ]
+  ],
+  "on_course": "no",
+  "course_note": "All parts test nuclear chemistry (nuclear equations, beta decay, half-life and carbon dating), which the current course does not have."
  },
  {
   "part": 2,
@@ -631,13 +1119,36 @@
   "parts": [
    {
     "label": "a",
-    "marks": 2
+    "marks": 2,
+    "topic": "CIS.enthalpy",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "Eh=cmΔT",
+     "n=m/GFM"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b",
-    "marks": 2
+    "marks": 2,
+    "topic": "CIS.hess",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "hess-law"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 2,
@@ -647,21 +1158,59 @@
   "parts": [
    {
     "label": "a.i",
-    "marks": 1
+    "marks": 1,
+    "topic": "NC.esters",
+    "skills": [
+     "SKILLS.techniques"
+    ],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "a.ii",
-    "marks": 1
+    "marks": 1,
+    "topic": "SKILLS.techniques",
+    "skills": [
+     "SKILLS.techniques"
+    ],
+    "kind": "experimental",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "a.iii",
-    "marks": 1
+    "marks": 1,
+    "topic": "NC.esters",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b",
-    "marks": 1
+    "marks": 1,
+    "topic": "CIS.moles",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 2,
@@ -671,21 +1220,58 @@
   "parts": [
    {
     "label": "a",
-    "marks": 1
+    "marks": 1,
+    "topic": "OFF.catalysts",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b",
-    "marks": 1
+    "marks": 1,
+    "topic": "CIS.moles",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "c.i",
-    "marks": 2
+    "marks": 2,
+    "topic": "OFF.electrolysis",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "mole-ratio",
+     "molar-volume"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "c.ii",
-    "marks": 1
+    "marks": 1,
+    "topic": "CIS.industry",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
-  ]
+  ],
+  "on_course": "partial",
+  "course_note": "(a) asks for heterogeneous catalysis, a kind of catalyst the current course dropped. (c)(i) is a quantitative electrolysis calculation (Q = It and the faraday), also off the current course."
  },
  {
   "part": 2,
@@ -695,25 +1281,67 @@
   "parts": [
    {
     "label": "a",
-    "marks": 1
+    "marks": 1,
+    "topic": "NC.carbon_chemistry",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b",
-    "marks": 1
+    "marks": 1,
+    "topic": "NC.oxidation",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "c",
-    "marks": 1
+    "marks": 1,
+    "topic": "OFF.ozone",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "d.i",
-    "marks": 1
+    "marks": 1,
+    "topic": "NC.carbon_chemistry",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "d.ii",
-    "marks": 1
+    "marks": 1,
+    "topic": "NC.carbon_chemistry",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": false,
+    "challenging": true
    }
-  ]
+  ],
+  "on_course": "partial",
+  "course_note": "Part (c) asks why CFCs were discontinued (ozone depletion), old-course ozone content (OFF.ozone). The other parts are on the current course."
  },
  {
   "part": 2,
@@ -723,25 +1351,67 @@
   "parts": [
    {
     "label": "a",
-    "marks": 1
+    "marks": 1,
+    "topic": "OFF.other",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b",
-    "marks": 1
+    "marks": 1,
+    "topic": "NC.proteins",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "c",
-    "marks": 1
+    "marks": 1,
+    "topic": "NC.carbon_chemistry",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "d.i",
-    "marks": 1
+    "marks": 1,
+    "topic": "NC.fats_oils",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "d.ii",
-    "marks": 1
+    "marks": 1,
+    "topic": "CCS.intermolecular",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
    }
-  ]
+  ],
+  "on_course": "partial",
+  "course_note": "(a) asks for keratin's type as a fibrous protein; fibrous and globular proteins were old Higher content that the current course dropped."
  },
  {
   "part": 2,
@@ -751,21 +1421,65 @@
   "parts": [
    {
     "label": "a",
-    "marks": 1
+    "marks": 1,
+    "topic": "SKILLS.techniques",
+    "skills": [
+     "SKILLS.techniques"
+    ],
+    "kind": "experimental",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
    },
    {
     "label": "b",
-    "marks": 1
+    "marks": 1,
+    "topic": "CIS.volumetric",
+    "skills": [
+     "SKILLS.techniques"
+    ],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "c",
-    "marks": 1
+    "marks": 1,
+    "topic": "CIS.volumetric",
+    "skills": [
+     "SKILLS.data"
+    ],
+    "kind": "experimental",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "d",
-    "marks": 2
+    "marks": 2,
+    "topic": "CIS.volumetric",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [
+     "n=cV",
+     "mole-ratio",
+     "n=m/GFM"
+    ],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 2,
@@ -791,12 +1505,32 @@
   "parts": [
    {
     "label": "a",
-    "marks": 1
+    "marks": 1,
+    "topic": "NC.proteins",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": false,
+    "challenging": false
    },
    {
     "label": "b",
-    "marks": 2
+    "marks": 2,
+    "topic": "OFF.acids_bases",
+    "skills": [
+     "SKILLS.data"
+    ],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": false,
+    "challenging": true
    }
-  ]
+  ],
+  "on_course": "partial",
+  "course_note": "Part (b) needs the pH of a sodium hydroxide solution from its concentration through the ionic product of water, which is old-course acids and bases content. Part (a) is on the course: the question explains the zwitterion it asks for."
  }
 ]

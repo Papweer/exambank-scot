@@ -60,9 +60,14 @@ repeated: what it got wrong is fixed by hand in the classification files. Each r
   answer's schema fixes the vocabulary, so an answer cannot use a code the course does not have.
 - Opus 5.5 at high effort (medium hardly reasoned; xhigh changed little for 45% more output; an image of the printed
   question changed 3 labels in 162 for 40% more cost, so questions go as text).
-- The instructions (about 9,500 tokens) are cached for an hour. A batch's requests run side by side, so before each
-  batch one ordinary request writes them to the cache; without it most requests wrote them again ($4.40 of a $5.37
-  test).
+- The instructions (about 9,500 tokens; Higher Chemistry's 14,800) are cached for an hour. A batch's requests run
+  side by side, so before each batch one ordinary request writes them to the cache; without it most requests wrote
+  them again ($4.40 of a $5.37 test). The warm-up lasts an hour only: a batch the queue holds longer writes them again
+  per request (Higher Chemistry's test, 2026-10-20: queued over an hour, 87 questions $5.69, $4.92 of it cache
+  writes). A batch's counts stay at "processing" until it ends, so whether it has started cannot be told; cancelling
+  is free for what has not run and returns what has. So while `run` or `collect` waits, it keeps the cache warm: the
+  batch's first request again, cut at 16 output tokens, every 45 minutes (a cache read, $0.0093, about a cent an hour;
+  the maintainer's go-ahead, 2026-10-20).
 - Answers: `courses/<course>/classification/runs.json` (kept: paid for), each run's answers in its record. A question
   answered in part is listed with the command to ask it again.
 
@@ -199,3 +204,25 @@ parts, two batches after a cache warm-up), $5.62.
   23-45% in the reported years), so likely too few on the newer ones.
 - The formulae list's rows (`relationships.json`) are never written whole in the schemes, so the free check on
   relationships finds none of the 248 tagged; tagging is checked in the review only.
+
+## Higher Chemistry: where it stands
+
+- Classified 2026-10-20 (923 questions; 1,055 in the 24 papers, 132 of them identical copies labelled once: the 2015
+  papers share questions, and Chemistry sets a multiple-choice question again years later, old Higher 2008 Q30 as
+  2025 P1 Q23). A test on 2024, CfE 2016 and
+  old Higher 2011 (120 questions): its batch queued over an hour after the warm-up, so 87 questions wrote the
+  instructions again ($5.69, $4.92 of it cache writes); cancelled, the other 33 sent again ($0.27). The test needed no
+  change to the definitions, so the same instructions ran on the other 21 papers (803 questions, $7.46, kept warm:
+  no cache writes): $13.42 in all, and about 5 cents of warm-ups. Merged; `tools/check.py`: 0 problems.
+- Non-routine marks: current Higher 8-12% a paper, CfE 8-14%, Revised Higher 8-15%, old Higher 2-10%. The reports'
+  statements of intent (the open-ended questions they name, `reports/intended.json`): 10 of 10 agree. Off the course:
+  135 old Higher questions wholly (nuclear chemistry, electrolysis, polymers, fuels, the Avogadro constant, acids and
+  bases as equilibria…), 50 partly, each with its note; one Revised Higher question partly.
+- Challenging: the run agreed with the part-by-part reports (2022-2026; Qualifications Scotland's 2026 one too) on
+  226 of 233 parts (97%); 7 set from what the reports say about that very part (`--apply`: 2022 P1 Q16 not, "many
+  could describe how to fill a burette"; six "some candidates could …" challenging). Now 232 of 232, open-ended
+  questions aside. Before 2022 there is no report to be had without the Wayback Machine (`docs/known_issues.md`): the
+  labels are the run's, 14-25% challenging on the current and CfE papers and 10-24% on the old and Revised Highers,
+  against 26-33% in the reported years, so likely too few.
+- The data booklet's relationships are seldom written whole in the schemes: the free check on relationships finds 1
+  of the 197 tagged; tagging is checked in the review only.
