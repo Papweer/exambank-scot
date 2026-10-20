@@ -1,6 +1,6 @@
 """MathJax for the converter (tools/mathcheck.mjs): LaTeX in, typeset formulas out.
 
-  typeset(jobs) -> {id: result}   jobs: [{id, tex, size, script?, rel?, bin?, num?, arrow?, digits?, letters?}]; a result
+  typeset(jobs) -> {id: result}   jobs: [{id, tex, size, ss?, rel?, bin?, num?, arrow?, digits?, letters?}]; a result
                                   as mathcheck.mjs gives it (ok, error, w, h, d, glyphs, rules, svg)
   own(run) -> the job's settings of a formula's run (what it has of its own: `ss`, `rel`, `bin`, `num`, `arrow`,
       `digits`, `letters`)
@@ -10,31 +10,30 @@ Each formula is typeset once at size 1 and kept on disk (courses/<course>/cache/
 and its own settings. Another size scales what was kept exactly as mathcheck.mjs scales it: every length there is
 v / 1000 * size; v / 1000 is kept and the product is made here, the same two floating-point operations, so a kept
 result equals a fresh one bit for bit (the SVG does not depend on the size). What is not kept is typeset by one node
-process kept open for the run (mathcheck.mjs --serve). The cache empties itself when mathcheck.mjs, its tuning files
-(shared/mathjax/) or MathJax's version change; a tuning study (MATHJAX_TUNE set: fit_mathjax.py) bypasses it.
+process kept open for the run (mathcheck.mjs --serve). The cache empties itself when mathcheck.mjs, the tuning
+(site/js/core/mjtune.js, shared/mathjax/) or MathJax's version change; a tuning study (MATHJAX_TUNE set: fit_mathjax.py) bypasses it.
 """
 import atexit, json, os, subprocess, tempfile
 from common import ROOT, MATHJAX_STYLE, MATHJAX_GLYPHS
 from converter.store import Store, code_stamp
 
 MATHCHECK = os.path.join(ROOT, "tools", "mathcheck.mjs")
-INPUTS = [MATHCHECK, MATHJAX_STYLE, MATHJAX_GLYPHS,
+INPUTS = [MATHCHECK, os.path.join(ROOT, "site", "js", "core", "mjtune.js"), MATHJAX_STYLE, MATHJAX_GLYPHS,
           os.path.join(ROOT, "node_modules", "mathjax", "package.json"),
           os.path.join(ROOT, "node_modules", "@mathjax", "mathjax-termes-font", "package.json")]
 
 
-OWN = {"ss": "script", "rel": "rel", "bin": "bin", "num": "num", "arrow": "arrow", "digits": "digits",   # a run's own
-       "letters": "letters"}
-                    # settings and a job's names for them: its scripts' share of its size, the space either side of its
-                    # relations and of its binary operators (em), its numbers' share of its size, its arrows' length
-                    # (em), its digits' face ("serif": Times's), its upright letters' ("sans": the house font's)
-                    # (docs/data_format.md)
+OWN = ("ss", "rel", "bin", "num", "arrow", "digits", "letters")
+                    # a run's own settings, a job's by the same names: its scripts' share of its size, the space either
+                    # side of its relations and of its binary operators (em), its numbers' share of its size, its
+                    # arrows' length (em), its digits' face ("serif": Times's), its upright letters' ("sans": the
+                    # house font's) (docs/data_format.md)
 
 
 def own(run):
     """a formula's run's settings for its job: what MathJax sets it with (OWN) and its vertical scale (`sy`: applied to
     MathJax's result, not part of what is kept: _sized)"""
-    out = {j: run[k] for k, j in OWN.items() if run.get(k) is not None}
+    out = {k: run[k] for k in OWN if run.get(k) is not None}
     if run.get("sy"):
         out["sy"] = run["sy"]
     return out
@@ -91,7 +90,7 @@ def _store():
 
 
 def _key(job):
-    return json.dumps([job["tex"]] + [job.get(j) for j in OWN.values()], ensure_ascii=False)
+    return json.dumps([job["tex"]] + [job.get(k) for k in OWN], ensure_ascii=False)
 
 
 def _js(x):
@@ -130,7 +129,7 @@ def typeset(jobs):
         unit = []
         for key in missing:
             tex, *settings = json.loads(key)
-            unit.append({"id": key, "tex": tex, "size": 1, **{j: v for j, v in zip(OWN.values(), settings) if v is not None}})
+            unit.append({"id": key, "tex": tex, "size": 1, **{k: v for k, v in zip(OWN, settings) if v is not None}})
         for r in _fresh(unit):
             kept[r.pop("id")] = r
         _store().put_many({key: kept[key] for key in missing})

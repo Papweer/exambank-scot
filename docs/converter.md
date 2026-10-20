@@ -78,7 +78,8 @@ tools/converter/
   compare.py     the comparison with the original
   export.py      a question -> the development export (maths cache, drawing files, originals)
   review.py      the review page's list and the originals it shows
-tools/mathcheck.mjs        MathJax 4 under Node: LaTeX -> SVG, box and glyph list (--serve: one process for a run)
+tools/mathcheck.mjs        MathJax 4 under Node: LaTeX -> SVG, box and glyph list (--serve: one process for a run),
+                           tuned by site/js/core/mjtune.js (the editor's MathJax is tuned by the same module)
 tools/shoot.mjs            the comparison's screenshots: pieces.html in Playwright's Chromium, one PNG per piece
 tools/serve.py             the development server (localhost): the review page, its originals and verdicts
 tools/devsite/pieces.html  draws development-export pieces (the comparison's page)
@@ -683,14 +684,17 @@ format in `export.py`: the words a run ends with, the runs to put in after them,
 each line put in (in a table's cell, its row); an override whose words are no longer found is said and left out. The comparison
 then shows that question differing from its PDF there, as it should.
 
-## MathJax (`tools/mathcheck.mjs`, `converter/mathjax.py`)
+## MathJax (`tools/mathcheck.mjs`, `site/js/core/mjtune.js`, `converter/mathjax.py`)
 
 MathJax 4.1.3 with `@mathjax/mathjax-termes-font` 4.1.3 (pinned), the `mathtools` and `cancel` packages (a scheme's
 working struck through: `\cancel{m}`, given by hand), SVG output, inline maths never split across lines,
 run in batches (JSON in, JSON out; one process for a run). Each result: whether it compiled, the SVG, width, height
 and depth in pt, and the glyphs with their places for the maths check. Results are kept on disk at size 1 and scaled
-exactly as `mathcheck.mjs` scales them; the cache empties itself when `mathcheck.mjs`, the tuning files or MathJax
-change.
+exactly as `mathcheck.mjs` scales them; the cache empties itself when `mathcheck.mjs`, the tuning (`mjtune.js`, the
+files it reads) or MathJax change. The tuning below is one module, `site/js/core/mjtune.js`, which `mathcheck.mjs`
+imports under Node and the editor takes from the site's core: a formula typed in the editor is drawn exactly as the
+bank's (checked formula for formula when the module was made: all 16,948 then cached, and the editor's against the
+bank's).
 
 **Looking like MathType.** The papers set variables and upright letters in Times New Roman (Termes is its clone),
 numbers in Trebuchet MS and = + − × ⋅ ± ( ) [ ] in Symbol, with scripts at 58-67% (TeX: 71%), tighter spaces round

@@ -50,7 +50,7 @@ change of address with `onRoute(fn)` (their windows close when left).
   page rule would restyle the questions.
 - `build.py` writes `build/index.html` (a small page), `build/_headers` (how long browsers keep the files: a year for
   those fetched with `?v=`, the rest checked again on every visit; Cloudflare Workers reads it), `build/app.js` (the
-  list of courses with sqa-font's metrics and the MathJax tuning as `SITE`, the rendering core as `CORE`, the scripts),
+  list of courses with the fonts' metrics and the MathJax tuning's data as `SITE`, the rendering core as `CORE`, the scripts),
   `build/app.css` and `build/fonts/` (sqa-font), each course's data (`build/data/<course>/`) and MathJax and MathLive
   (for the editor, loaded the first time a formula is changed). Every file the page fetches carries a hash of its
   contents (`?v=`), so a browser never mixes files from two builds (MathJax's and MathLive's own loads do not, and are
