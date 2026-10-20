@@ -19,6 +19,7 @@ from common import (INDEX_DIR, COURSE_DIR, list_papers, load_words, load_index, 
 
 LETTER = re.compile(rf"^\(({V.LETTER})\)$")                  # (the labels' ranges: vocabulary.py)
 CAP = re.compile(rf"^\(({V.CAPITAL})\)$")                      # (A), (B) sub-items inside a part
+SUBCAP = re.compile(rf"^\(({V.SUBROMAN})\)$")                 # (I), (II) items inside a sub-item
 ROMAN = re.compile(rf"^\(({V.ROMAN})\)$")
 BOTH = re.compile(rf"^\(({V.LETTER})\)\(({V.ROMAN})\)$")
 BARE_LETTER = re.compile(rf"^{V.LETTER}$")
@@ -40,8 +41,8 @@ def classify_label(token, x, W, in_ms, column=None):
         return LETTER.match(t).group(1), None
     if ROMAN.match(t):
         return None, ROMAN.match(t).group(1)
-    if CAP.match(t):
-        return None, CAP.match(t).group(1)
+    if CAP.match(t) or SUBCAP.match(t):
+        return None, (CAP.match(t) or SUBCAP.match(t)).group(1)
     under = column is not None and column[0] - 6 <= x <= column[1] + 2
     if in_ms and (x < W * 0.13 or under) and BARE_LETTER.match(t):   # 2015 schemes print bare 'a' / 'i' in the label columns
         return t, None
@@ -149,14 +150,20 @@ def label_box_near(pg, y, x, letter, roman):
 
 def build_tree(found):
     """[(seg, y, x, letter, roman, box)] in reading order -> [{label, parent, seg, y, box, intro_only?}].
-    A capital (A)-(D) sub-item hangs under the latest leaf (the part or roman sub-part it is printed in)."""
-    parts, current, leaf = [], None, None
+    A capital (A)-(D) sub-item hangs under the latest leaf (the part or roman sub-part it is printed in), a capital
+    roman (I)-(IV) item under the latest sub-item."""
+    parts, current, leaf, item = [], None, None, None
     for seg, y, x, letter, roman, box in found:
         if roman and roman.isupper():
-            if leaf is None:
+            sub = SUBCAP.match(f"({roman})")
+            parent = item if sub else leaf
+            if parent is None:
                 continue
-            parts.append({"label": f"{leaf}.{roman}", "parent": leaf, "seg": seg, "y": y, "box": box})
+            parts.append({"label": f"{parent}.{roman}", "parent": parent, "seg": seg, "y": y, "box": box})
+            if not sub:
+                item = f"{leaf}.{roman}"
             continue
+        item = None
         if letter and roman:
             parts.append({"label": letter, "parent": None, "seg": seg, "y": y, "box": box, "intro_only": True})
             parts.append({"label": f"{letter}.{roman}", "parent": letter, "seg": seg, "y": y, "box": box})
@@ -251,7 +258,7 @@ def sub_row_cuts(regions, pages, letters, src):
     found = []
     for ri, reg in enumerate(regions):
         for w in words_in(pages[reg["page"]]["words"], reg["rect"]):
-            t = re.sub(r"\s+", "", w[4]).strip("()")
+            t = re.sub(r"\s+", "", w[4]).strip("()").rstrip(".")       # ("A." in revised Higher Chemistry 2015)
             if t in letters and len(re.sub(r"\s+", "", w[4])) <= 3:
                 found.append((ri, w[1], w[0], t))
     if not found:
@@ -312,7 +319,10 @@ def detect(paper):
                      if page_no == s["page"]]
             for y, x, letter, roman, box in reading_order(labs):
                 ms_found.append((si, snap_to_rule(msrc, s["page"], y - 3), x, letter, roman, box))
-        ms_found = stacked(drop_stray_romans(ms_found))
+        letters = {p["label"].split(".")[0] for p in tree}   # a letter naming no part of the question is no label
+        ms_found = [f if not f[3] or f[3] in letters else f[:3] + (None,) + f[4:]   # (a state symbol or a unit
+                    for f in ms_found if not f[3] or f[3] in letters or f[4]]       # starting a line: "(g)",
+        ms_found = stacked(drop_stray_romans(ms_found))                            # Higher Chemistry 2024 Q1(d))
         ms_result = split(ms_segs, ms_pages, ms_found)
         ms_rows = {p["label"]: p["regions"] for p in ms_result[0] if not p.get("intro_only")} if ms_result else {}
         ms_lab = {p["label"]: {"page": ms_segs[p["seg"]]["page"], "rect": p["box"][:4], "text": p["box"][4]}

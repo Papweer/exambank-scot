@@ -7,7 +7,7 @@ recognised and left out of the pieces' text).
 import os, re
 from collections import Counter
 from common import COURSE_DIR, load_json, paper_key
-from vocabulary import LETTER, ROMAN, CAPITAL
+from vocabulary import LETTER, ROMAN, CAPITAL, SUBROMAN
 from converter import lines
 from converter.page import pages, by_height, band
 from converter.profile import profile, ALONE
@@ -43,7 +43,7 @@ def _label_glyphs(src, lab):
     return gs
 
 
-TOKEN = re.compile(rf"\((?:{LETTER}|{ROMAN}|{CAPITAL})\)")   # one part's label in a label printed for several
+TOKEN = re.compile(rf"\((?:{LETTER}|{ROMAN}|{CAPITAL}|{SUBROMAN})\)")   # one part's label in a label printed for several
 
 
 def _label_parts(lab, gs, key):

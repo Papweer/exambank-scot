@@ -16,6 +16,8 @@ def extract(path):
         return name, "cached"
     pages = []
     for page in pymupdf.open(path):
+        if page.rotation:                                 # (its text would read sideways to every tool)
+            return name, f"skipped: page {page.number + 1} is turned for display; run tools/derotate.py on it"
         words = [list(w[:8]) for w in page.get_text("words")]
         pages.append({"w": page.rect.width, "h": page.rect.height, "words": words})
     if not any(p["words"] for p in pages):

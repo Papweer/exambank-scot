@@ -1,0 +1,8 @@
+{
+ "modern_2023": {
+  "2_1": {"ms_inject": [[4, 82, 79, "b", null]], "note": "the scheme's shifted font: '(b)' reads as 'E)'"}
+ },
+ "modern_2026": {
+  "2_11": {"ms_inject": [[19, 617, 75, null, "C"]], "note": "the scheme misprints (b)(iii)(C) as '(c)' in the letter column"}
+ }
+}

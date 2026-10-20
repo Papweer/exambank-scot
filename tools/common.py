@@ -225,7 +225,10 @@ FOOTER_RE = re.compile(r"^(page|Page|\[Turn|\[X\d|\[END|\[BLANK|\*X\d)")
 
 
 def footer_y(pg):
-    """top of the page footer (page number, '[Turn over', paper code); default 97% of the page"""
-    h = pg["h"]
-    ys = [w[1] for w in pg["words"] if w[1] > h * 0.88 and FOOTER_RE.match(w[4])]
+    """top of the page footer (page number, '[Turn over', paper code); default 97% of the page. A footer word starts
+    its text: one a sentence runs into is the sentence's ("… can be found on Page thirty-five": old Higher Chemistry
+    2011 Q1, whose last mark and total stand beside it)"""
+    h, ws = pg["h"], pg["words"]
+    ys = [w[1] for w in ws if w[1] > h * 0.88 and FOOTER_RE.match(w[4])
+          and not any(o is not w and abs(o[1] - w[1]) < 3 and 0 <= w[0] - o[2] < 12 for o in ws)]
     return min(ys + [h * 0.97]) - 4

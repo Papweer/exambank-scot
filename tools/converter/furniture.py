@@ -14,7 +14,7 @@ file), and the totals.
 import re
 from collections import Counter, defaultdict
 from common import FOOTER_RE, load_words, footer_y, parse_source
-from vocabulary import HEADER_WORDS, MARGIN_WORDS, LETTER, ROMAN, CAPITAL
+from vocabulary import HEADER_WORDS, MARGIN_WORDS, LETTER, ROMAN, CAPITAL, SUBROMAN
 from converter import lines
 from converter.page import pages, kept
 from converter.profile import profile
@@ -36,7 +36,7 @@ SECTION = re.compile(r"^section(\d+|[a-z])")         # a section's heading: the 
 # (marking tables' column titles, vocabulary.HEADER_WORDS: "for" counts only after "awarded", Mathematics' "Marks
 # awarded for", never N5 2022 scheme Q9's "Mark for p/T"; the margin words, MARGIN_WORDS, upper case only)
 CONNECTIVES = {"and"}                 # header words that make no header alone
-LABELISH = re.compile(rf"^(\d{{1,2}}\.?|\((?:{LETTER}|{ROMAN}|{CAPITAL})\)|{LETTER}|{ROMAN})$")
+LABELISH = re.compile(rf"^(\d{{1,2}}\.?|\((?:{LETTER}|{ROMAN}|{CAPITAL}|{SUBROMAN})\)|{LETTER}|{ROMAN})$")
 TOTAL = re.compile(r"^\((\d{1,2})\)$")
 REPEATS = 3
 BANDS = (0.12, 0.90, 0.085, 0.85)   # repeated furniture lives above 12% / below 90% of the height, or in a side margin

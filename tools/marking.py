@@ -18,21 +18,35 @@ def same_line(a, b):
     return abs((a[1] + a[3]) / 2 - (b[1] + b[3]) / 2) < 5
 
 
-def mcq_key(pages, n):
-    """'N.' followed on the same line by a lone letter A-E"""
-    key = {}
-    for pg in pages:
-        ws = pg["words"]
-        for w in ws:
-            m = NUM.match(w[4].strip())
-            if not m or not 1 <= int(m.group(1)) <= n or str(int(m.group(1))) in key:
-                continue
-            right = sorted([v for v in ws if same_line(v, w) and 0 < v[0] - w[2] < 160], key=lambda v: v[0])
-            if right and re.fullmatch(r"[A-E]", right[0][4].strip()):
-                key[str(int(m.group(1)))] = right[0][4].strip()
-        if len(key) == n:
-            break
+def page_key(pg, n):
+    """a page's 'N.' followed on the same line by a lone letter A-E"""
+    key, ws = {}, pg["words"]
+    for w in ws:
+        m = NUM.match(w[4].strip())
+        if not m or not 1 <= int(m.group(1)) <= n or str(int(m.group(1))) in key:
+            continue
+        right = sorted([v for v in ws if same_line(v, w) and 0 < v[0] - w[2] < 160], key=lambda v: v[0])
+        if right and re.fullmatch(r"[A-E]", right[0][4].strip()):
+            key[str(int(m.group(1)))] = right[0][4].strip()
     return key
+
+
+def mcq_key(pages, n):
+    """the answer key and the pages it is on: the page holding most of it, and the pages after it while it is
+    incomplete (the general instructions before it can read as a key: old Higher Chemistry 2007's "2 A right answer
+    followed by a wrong answer…")"""
+    keys = [page_key(pg, n) for pg in pages]
+    if not keys:
+        return {}, []
+    best = max(range(len(keys)), key=lambda i: len(keys[i]))
+    key, on = dict(keys[best]), [best]
+    for i in range(best + 1, len(keys)):
+        if len(key) >= n or len(keys[i]) < 5:
+            break
+        for q, letter in keys[i].items():
+            key.setdefault(q, letter)
+        on.append(i)
+    return key, on
 
 
 def content_top(pg):
@@ -57,14 +71,14 @@ def written_rows(pages, first_q, last_q, start_page, part, name):
     """[{part, q, segments}] for Q first_q..last_q: each runs from its number to the next question's number. Every
     question number of a scheme is set alike, bold or not, as its first is: a number set otherwise is a note's
     (Mathematics numbers the notes under a row "1.", "2." in the question column, on through the question)"""
-    W = pages[0]["w"]
-    anchors, expected, column, weight = [], first_q, None, None
+    wide = lambda pg: max(pages[0]["w"], pg["w"])          # (a page wider than the cover: old Higher Chemistry's
+    anchors, expected, column, weight = [], first_q, None, None          # landscape tables)
     for pi in range(start_page, len(pages)):
         pg = pages[pi]
         found = []
         for w in pg["words"]:
             m = NUM.match(w[4].strip())
-            if not m or w[0] > W * 0.16:
+            if not m or w[0] > wide(pg) * 0.16:
                 continue
             if any(same_line(v, w) and v[2] <= w[0] for v in pg["words"] if v is not w):
                 continue
@@ -88,13 +102,13 @@ def written_rows(pages, first_q, last_q, start_page, part, name):
             pg = pages[p]
             if nxt and nxt["page"] == p:
                 end = nxt["y"] - 5
-                header = [w[1] for w in pg["words"] if w[4] in TABLE_HEADER and nxt["y"] - 50 < w[1] < nxt["y"] - 2 and w[0] < W * 0.5]
+                header = [w[1] for w in pg["words"] if w[4] in TABLE_HEADER and nxt["y"] - 50 < w[1] < nxt["y"] - 2 and w[0] < wide(pg) * 0.5]
                 if header:                      # a table header row just above the next question belongs to it
                     end = min(header) - 4
                 if end - y0 > 15:
-                    segs.append({"page": p, "rect": [0, y0, W, end]})
+                    segs.append({"page": p, "rect": [0, y0, wide(pg), end]})
                 break
-            segs.append({"page": p, "rect": [0, y0, W, footer_y(pg)]})
+            segs.append({"page": p, "rect": [0, y0, wide(pg), footer_y(pg)]})
             p += 1
             if p < len(pages):
                 this, prev = page_text(pages[p]), page_text(pages[p - 1])
@@ -120,12 +134,11 @@ def build(paper):
     ms = ms_of(paper)
     pages = load_words(ms)
     n, two = mcq_count(paper), two_parts(paper)
-    key = mcq_key(pages, n)
+    key, on = mcq_key(pages, n) if n else ({}, [])
     questions = load_index(paper)
     last = {p: max(q["q"] for q in questions if q["part"] == p) for p in {q["part"] for q in questions}}
     if n:                                                   # the written rows follow the answer key
-        key_page = next((pi for pi, pg in enumerate(pages) if len(mcq_key([pg], n)) >= 5), 0)
-        start = key_page + 1 if two else key_page
+        start = on[-1] + 1 if two else on[0]
         rows = written_rows(pages, 1 if two else n + 1, last[2 if two else 1], start, 2 if two else 1, ms)
     else:                                                   # each paper's rows from its own heading: two written
         begins = [pi for pi, pg in enumerate(pages) if rows_begin(pg)]          # papers, Paper 2's after its cover

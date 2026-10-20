@@ -26,27 +26,49 @@ def marks_header_top(pages):
 def header_y(pg, default_top=None):
     """top of the usable page area: the 'MARKS' header if present, else the paper's usual header, else 3%"""
     ys = [w[1] for w in pg["words"] if w[4].upper() == "MARKS" and w[1] < pg["h"] * 0.1 and w[0] > pg["w"] * 0.7]
-    if ys:
+    if ys:                                                 # (the old layout's "Marks" heads its margin column only:
+        if any(w[4] == "Marks" for w in pg["words"] if w[1] == min(ys)):    # text left of it may start higher,
+            ys += [w[1] for w in pg["words"] if w[1] < min(ys) - 2 and w[0] < pg["w"] * 0.6   # revised Higher
+                   and pg["h"] * 0.03 < w[1] and "continued" not in w[4]]                   # Chemistry 2015 Q10(b)(iii))
         return min(ys) - 2
     if default_top is not None:
         return default_top - 2
     return pg["h"] * 0.03
 
 
-def candidates(pg):
-    """question-number tokens that start a line at the left of a column"""
+_bolds = {}
+
+
+def bold_numbers(paper, page_no):
+    """the boxes of the numbers a page prints bold (every series prints its question numbers bold)"""
+    key = (paper, page_no)
+    if key not in _bolds:
+        _bolds[key] = [s["bbox"] for b in load_pdf(paper)[page_no].get_text("dict")["blocks"] for l in b.get("lines", [])
+                       for s in l["spans"] if NUM.match(s["text"].strip()) and (s["flags"] & 16 or "Bold" in s["font"])]
+    return _bolds[key]
+
+
+def candidates(pg, bold=()):
+    """question-number tokens that start a line at the left of a column: followed on their line by a word near them,
+    alone on it, or printed bold (a structure or an equation set well along the line follows: old Higher Chemistry
+    2015 Q23, Higher 2020 P1 Q22)"""
     W, ws, out = pg["w"], pg["words"], []
     for w in ws:
+        cy = (w[1] + w[3]) / 2
+        same_line = [v for v in ws if v is not w and v[1] - 2 < cy < v[3] + 2]
+        stop = next((v for v in same_line if v[4] == "." and 0 <= v[0] - w[2] < 3), None) if w[4].isdigit() else None
+        if stop:                                           # its stop set apart ("17 .": revised Higher Chemistry 2012)
+            same_line.remove(stop)
+            w = [w[0], min(w[1], stop[1]), stop[2], max(w[3], stop[3]), w[4] + "."]
         m = NUM.match(w[4].strip())
         if not m or not (w[0] < W * 0.16 or W * 0.45 < w[0] < W * 0.58):
             continue
         right_col = w[0] > W * 0.45
-        cy = (w[1] + w[3]) / 2
-        same_line = [v for v in ws if v is not w and v[1] - 2 < cy < v[3] + 2]
-        lefts = [v for v in same_line if v[2] <= w[0] + 1 and (not right_col or w[0] - v[2] < 20)]
+        strong = any(b[0] - 3 < w[0] and w[2] < b[2] + 3 and b[1] < cy < b[3] for b in bold)
+        lefts = [v for v in same_line if v[2] <= w[0] + 1 and (not right_col or w[0] - v[2] < (5 if strong else 20))]
         rights = [v for v in same_line if 0 <= v[0] - w[2] < 45]
         alone = all(v[0] - w[2] > 100 for v in same_line)   # (alone on its line but for a figure's labels: a
-        if not lefts and (rights or alone and not right_col):   # photograph or a graph follows, old AH Maths 2007 Q16)
+        if not lefts and (rights or alone and not right_col or strong):  # photograph or a graph follows, old AH Maths 2007 Q16)
             out.append({"q": int(m.group(1)), "x": w[0], "y": w[1], "box": w[:4]})
     return out
 
@@ -61,14 +83,16 @@ def override_candidates(paper, page_no, cands):
 
 
 def two_column(paper, pg, cands):
-    """older papers print Section A in two columns: a right-column number (1-20) and no Section B numbers (a paper
-    without multiple choice never)"""
-    if is_modern(paper) or not mcq_count(paper):
+    """older papers print Section A in two columns: a right-column number of a multiple-choice question and none past
+    them (Section B's, where its numbering runs on: old Higher Physics' 21-30; old Higher Chemistry's Section A runs
+    to 40, its Section B starting again at 1 in one column); a paper without multiple choice never"""
+    n = mcq_count(paper)
+    if is_modern(paper) or not n:
         return False
-    return any(c["x"] > pg["w"] * 0.42 and c["q"] <= 20 for c in cands) and not any(c["q"] >= 21 for c in cands)
+    return any(c["x"] > pg["w"] * 0.42 and c["q"] <= n for c in cands) and not any(c["q"] > n for c in cands)
 
 
-_dividers = {}
+_dividers, _spans = {}, {}     # (paper, page): the rule's x; the stretches it is drawn over (the columns' bands)
 
 
 def divider(paper, page_no, pg):
@@ -76,6 +100,7 @@ def divider(paper, page_no, pg):
     key = (paper, page_no)
     if key in _dividers:
         return _dividers[key]
+    _spans[key] = None
     import pymupdf
     page = load_pdf(paper)[page_no]
     W, H = pg["w"], page.rect.height
@@ -83,15 +108,39 @@ def divider(paper, page_no, pg):
     pix = page.get_pixmap(dpi=72, clip=clip, colorspace=pymupdf.csGRAY)
     w, h, sm = pix.width, pix.height, pix.samples
     ink = [sum(1 for y in range(h) if sm[y * w + x] < 170) for x in range(w)]
-    sx = clip.width / w
+    sx, sy = clip.width / w, clip.height / h
 
-    def crossed(x):   # words straddling this x (a rule is never crossed by text)
-        X = clip.x0 + (x + 0.5) * sx
-        return sum(1 for v in pg["words"] if v[0] < X - 1 and v[2] > X + 1 and H * 0.16 < v[1] < H * 0.9)
+    def runs(x):      # the stretches of ink down this column of pixels a tenth of it long or more: [(top, bottom)]
+        out, start, last = [], None, None
+        for y in range(h):
+            if sm[y * w + x] < 170:
+                if start is not None and y - last > 4:
+                    out.append((start, last + 1))
+                    start = None
+                if start is None:
+                    start = y
+                last = y
+        if start is not None:
+            out.append((start, last + 1))
+        return [r for r in out if r[1] - r[0] >= h * 0.1]
 
-    best = next((x for x in sorted(range(w), key=lambda x: -ink[x]) if ink[x] > h * 0.3 and crossed(x) == 0), None)
+    def crossed(x, top=0, bottom=h):   # words straddling this x beside the rule (a rule is never crossed by text;
+        X = clip.x0 + (x + 0.5) * sx   # a question set across the page above or under the columns crosses its x)
+        y0, y1 = max(H * 0.16, clip.y0 + top * sy), min(H * 0.9, clip.y0 + bottom * sy)
+        return sum(1 for v in pg["words"] if v[0] < X - 1 and v[2] > X + 1 and y0 < v[1] < y1)
+
+    def rule(x):      # the column's stretches if it is the rule: a long one, nothing crossing it (a dashed rule: its ink)
+        rs = runs(x)
+        if not rs and ink[x] > h * 0.3:
+            rs = [(0, h)]
+        if rs and (ink[x] > h * 0.3 or max(b - t for t, b in rs) >= h * 0.15) and not any(crossed(x, *r) for r in rs):
+            return rs
+
+    best = next(((x, rs) for x in sorted(range(w), key=lambda x: -ink[x]) if ink[x] > h * 0.1 for rs in [rule(x)] if rs),
+                None)
     if best is not None:
-        d = clip.x0 + (best + 0.5) * sx
+        d = clip.x0 + (best[0] + 0.5) * sx
+        _spans[key] = [(0 if t == 0 else clip.y0 + t * sy, H if b >= h else clip.y0 + b * sy) for t, b in best[1]]
     else:
         right = [c["x"] for c in candidates(pg) if c["x"] > W * 0.45]
         if right:
@@ -102,6 +151,18 @@ def divider(paper, page_no, pg):
             d = clip.x0 + ((min(free, key=lambda x: abs(x - mid)) if free else mid) + 0.5) * sx
     _dividers[key] = d
     return d
+
+
+def bands(paper, page_no, pg):
+    """[(top, bottom)] of a two-column page's columns: the stretches of the rule between them (old Higher Chemistry
+    sets a question across the page above or under them: old 2012 Q7, revised 2015 Q11 and Q14); None without a rule"""
+    divider(paper, page_no, pg)
+    return _spans[(paper, page_no)]
+
+
+def band_at(paper, page_no, pg, y):
+    """the band of a two-column page that y is in: (top, bottom), or None"""
+    return next(((t, b) for t, b in bands(paper, page_no, pg) or [] if t - 10 < y < b), None)
 
 
 def column_range(paper, pages, page_no, col, two_col, mcq=False):
@@ -155,13 +216,22 @@ def find_anchors(paper, pages):
         if not anchors and re.search(r"Read [Cc]arefully", txt):   # an old cover, before the first question: its
             continue                                       # instructions are numbered "1." too (old AH Mathematics
                                                            # 2007-2011; a question may say "read carefully")
-        cands = candidates(pg)
+        cands = candidates(pg, bold_numbers(paper, pi))
         cands += override_candidates(paper, pi, cands)
         two = two_column(paper, pg, cands)
-        for c in cands:
-            c["col"] = 1 if (two and c["x"] > pg["w"] * 0.42) else 0
-            c["two"] = two
-        for c in sorted(cands, key=lambda c: (c["col"], c["y"])):
+        spans = bands(paper, pi, pg) if two else None
+        for c in cands:                       # each in its zone of the page: a band of columns (by its top) or, set
+            c["col"] = 1 if (two and c["x"] > pg["w"] * 0.42) else 0              # across the page outside them,
+            c["two"], c["zone"] = two, 0                                         # its own
+            if spans:
+                inside = band_at(paper, pi, pg, c["y"])
+                if inside:
+                    c["zone"] = inside[0]
+                elif c["col"] == 1:
+                    c["zone"] = max([t for t, b in spans if t <= c["y"]], default=0)
+                else:
+                    c["two"], c["wide"], c["zone"] = False, True, c["y"]
+        for c in sorted(cands, key=lambda c: (c["zone"], c["col"], c["y"])):
             if restarts and c["q"] == 1 and expected > restart_after and part == 1 and anchors and pi > anchors[-1]["page"]:
                 part, expected = 2, 1          # Paper 2 restarts the numbering
             if expected <= c["q"] <= expected + 3:
@@ -178,25 +248,34 @@ def start_y(pg, a, x0, x1):
 
 def segments_for(paper, pages, a, nxt, default_top):
     """the regions from anchor a up to the next anchor (or the end of the question)"""
-    segs, p, col, y0 = [], a["page"], a["col"], None
+    segs, p, col, y0, zone = [], a["page"], a["col"], None, a.get("zone", 0)
     while True:
         pg = pages[p]
         two = a["two"] if p == a["page"] else (two_column(paper, pg, candidates(pg)) or bool(nxt and nxt["page"] == p and nxt["two"]))
         x0, x1 = column_range(paper, pages, p, col, two, is_mcq(paper, a["part"], a["q"]))
         if y0 is None:
             y0 = start_y(pg, a, x0, x1)
-        if nxt and nxt["page"] == p and (not two or nxt["col"] == col):
+        later = two and nxt and nxt["page"] == p and nxt.get("zone", 0) > zone    # the next starts lower down, in
+        if nxt and nxt["page"] == p and (not two or nxt["col"] == col) and not later:   # columns or across the page
             y1 = start_y(pg, nxt, x0, x1)
             continuation = not (p == a["page"] and col == a["col"])
             if not (continuation and two and col == 1 and y1 - y0 < 70):
                 segs.append({"page": p, "rect": [x0, y0, x1, cut_turn(pg, x0, x1, y0, y1)]})
             break
-        segs.append({"page": p, "rect": [x0, y0, x1, cut_turn(pg, x0, x1, y0, footer_y(pg))]})
+        bottom = footer_y(pg)
+        here = band_at(paper, p, pg, y0) if two else None
+        if here:                                           # a column ends with its band's rule
+            bottom = min(bottom, here[1])
+        if later:
+            bottom = min(bottom, start_y(pg, nxt, x0, x1) if nxt.get("wide") else nxt["zone"] - 2)
+        segs.append({"page": p, "rect": [x0, y0, x1, cut_turn(pg, x0, x1, y0, bottom)]})
         if two and col == 0:
-            col, y0 = 1, header_y(pg, default_top)
+            col, y0 = 1, max(header_y(pg, default_top), here[0] if here else 0)
             continue
+        if later:
+            break
         p += 1
-        col = 0
+        col, zone = 0, 0
         if p >= len(pages) or len(segs) > 8:
             break
         if (nxt is None or nxt["part"] != a["part"]) and ends_paper(pages, p):

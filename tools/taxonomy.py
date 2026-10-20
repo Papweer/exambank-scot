@@ -8,7 +8,7 @@ from common import COURSE_DIR, SHARED_DIR, CONFIG, load_json
 
 _UNIT_LINE = re.compile(r"### ([A-Z]+) — (.+)")
 _TOPIC_LINE = re.compile(r"- `([A-Z]+\.[a-z_]+)` — ([^(]+)")
-_FORMULA_GROUP = re.compile(r"^([A-Za-z ]+?): (`.*)")
+_FORMULA_GROUP = re.compile(r"^([A-Za-z][A-Za-z '&-]*?): (`.*)")     # (Chemistry's "Nature's chemistry")
 
 
 @lru_cache(maxsize=None)

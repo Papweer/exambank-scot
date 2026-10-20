@@ -1,0 +1,27 @@
+{
+ "id": "higher-chemistry",
+ "name": "Higher Chemistry",
+ "level": "Higher",
+ "subject": "Chemistry",
+ "family": "sciences",
+ "series": [
+  {"id": "current", "folder": "modern", "from": 2019, "layout": "current", "parts": 2, "mcq": 25, "label": "Higher {year} Paper {part} Q{q}",
+   "name": "Higher (2019 on)", "short": "H 2019–"},
+  {"id": "cfe", "folder": "modern", "to": 2018, "layout": "current", "parts": 2, "mcq": 20, "label": "Higher (CfE) {year} Section {part} Q{q}",
+   "name": "Higher CfE (2015–18)", "short": "CfE H 2015–18", "tag": "CfE", "part_name": "Section"},
+  {"id": "revised", "folder": "revised_higher", "layout": "old", "parts": 2, "mcq": 30, "label": "Revised Higher {year} Section {part} Q{q}",
+   "name": "Revised Higher (2012–15)", "short": "Revised H", "tag": "Revised", "long": "Revised Higher"},
+  {"id": "old", "folder": "old_higher", "layout": "old", "parts": 2, "mcq": 40, "label": "Higher (old) {year} Section {part} Q{q}",
+   "name": "Old Higher (2007–15)", "short": "Old H", "tag": "Old", "long": "Old Higher"}
+ ],
+ "share_codes": ["modern", "old_higher", "revised_higher"],
+ "options": "ABCD",
+ "sheets": [
+  {"id": "databooklet", "title": "Data booklet", "file": "data_booklet.pdf"}
+ ],
+ "exam": {"mcq": {"marks": 20, "minutes": 32}, "written": {"marks": 80, "minutes": 118}},
+ "sample": {"q": "To show that the ink in a ball-pen consists of a mixture of dyes, the method of separation would be",
+            "options": ["fractional distillation", "chromatography", "fractional crystallisation", "filtration."],
+            "answer": "B", "changed": "D"},
+ "reports_by_part": ["modern_2022", "modern_2023", "modern_2024", "modern_2025", "modern_2026"]
+}

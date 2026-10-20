@@ -11,10 +11,10 @@
   plain(o) -> an object's text as plain characters
 """
 import re
-from vocabulary import LETTER, ROMAN, CAPITAL
+from vocabulary import LETTER, ROMAN, CAPITAL, SUBROMAN
 
-LABEL = re.compile(rf"^(\d{{1,2}}\.?|\((?:{LETTER}|{ROMAN}|{CAPITAL})\)|{LETTER}|{CAPITAL}|{ROMAN})$")   # a label printed as text
-                                                                          # (the revised schemes print "a", "ii" bare)
+LABEL = re.compile(rf"^(\d{{1,2}}\.?|\((?:{LETTER}|{ROMAN}|{CAPITAL}|{SUBROMAN})\)|{LETTER}|[A-D]|{ROMAN})$")   # a label printed as
+                                          # text (the revised schemes print "a", "ii", "A" bare; a bare "E" or "F" is a field's, a force's)
 NUMBER = re.compile(r"^\d{1,2}\s*[•●+]?$")            # a max mark as printed ("2", the old schemes' "2•", "2+")
 MARK_NOTE = re.compile(r"^\(\d{1,2}\s*[A-Z]\)$")       # a note under a max mark ("(3A)": its marks of a kind)
 LABEL_COL = 60.0       # pt: a label column is no wider

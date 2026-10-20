@@ -59,8 +59,11 @@ def marks_centres(paper):
     for pno, pg in enumerate(load_words(paper)):
         xs = [round((w[0] + w[2]) / 2) for w in pg["words"]
               if DIGITS.match(w[4]) and w[0] > pg["w"] * 0.85 and _alone(w, pg["words"])]
+        head = [w for w in pg["words"] if w[4] == "Marks" and w[0] > pg["w"] * 0.75 and w[1] < pg["h"] * 0.15]
         if xs:
             out[pno] = Counter(c for x in xs for c in (x - 1, x, x + 1)).most_common(1)[0][0]
+        elif head:                                       # (else the column its "Marks" heading tops: old Higher
+            out[pno] = round((head[0][0] + head[0][2]) / 2)   # Chemistry's, at 0.85 of the page)
     return out
 
 
@@ -71,14 +74,16 @@ def paper_numbers(paper, regions, column, total=False):
     pages, out, seen = load_words(paper), [], set()
     edges, centres = column
     for r in regions:
-        (_, y0, _, y1) = r["rect"]                       # (a total at a page's foot: its top in the region)
-        ws = [w for w in pages[r["page"]]["words"] if y0 <= (w[1] if total else _mid(w)) <= y1]
+        (_, y0, _, y1) = r["rect"]                       # (a total at a page's foot: its top in the region, or
+        ws = [w for w in pages[r["page"]]["words"]       # level with the footer under it: old Higher Chemistry)
+              if y0 <= (w[1] if total else _mid(w)) <= y1 + (10 if total else 0)]
         text = " ".join(w[4] for w in ws)
         if text in seen:
             continue
         seen.add(text)
         if total:                                      # ("(12)" is not centred with the marks: its bracket)
-            in_column = lambda w: w[0] > pages[r["page"]]["w"] * 0.85
+            centre = (centres or {}).get(r["page"])
+            in_column = lambda w: w[0] > pages[r["page"]]["w"] * 0.85 or centre is not None and abs((w[0] + w[2]) / 2 - centre) <= 4.5
         elif edges is not None:
             edge = edges.get(r["page"] % 2)
             in_column = lambda w: edge is not None and abs(w[2] - edge) <= 2.5
@@ -183,8 +188,9 @@ def facts(paper, fixes, problems):
             parts.append({"label": label, "marks": marks})
         out.append({"part": part, "q": q, "type": "written", "marks": sum(p["marks"] or 0 for p in parts),
                     "parts": parts})
-        if not modern and totals is not None:             # (the old layout's total under the question)
-            if totals != [out[-1]["marks"]]:
+        if not modern and totals is not None and (totals or marked != ["q"]):   # (the old layout's total under the
+            if totals != [out[-1]["marks"]]:              # question; one part alone may print its mark only: old
+                                                          # Higher Chemistry 2014 Q6)
                 problems.append(f"{paper} {key}: {out[-1]['marks']} marks read, the paper prints {totals}")
     for part, total in printed_totals(paper).items():
         got = sum(e["marks"] for e in out if e["part"] == part)
