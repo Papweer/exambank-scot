@@ -7,9 +7,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 2
+    "marks": 2,
+    "topic": "SDD.linked_lists",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 1,
@@ -19,13 +29,31 @@
   "parts": [
    {
     "label": "a",
-    "marks": 2
+    "marks": 2,
+    "topic": "SDD.binary_search",
+    "skills": [],
+    "kind": "design",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b",
-    "marks": 1
+    "marks": 1,
+    "topic": "SDD.binary_search",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 1,
@@ -35,13 +63,31 @@
   "parts": [
    {
     "label": "a",
-    "marks": 1
+    "marks": 1,
+    "topic": "SDD.insertion_sort",
+    "skills": [],
+    "kind": "trace",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b",
-    "marks": 1
+    "marks": 1,
+    "topic": "SDD.bubble_sort",
+    "skills": [],
+    "kind": "trace",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 1,
@@ -51,33 +97,97 @@
   "parts": [
    {
     "label": "a",
-    "marks": 2
+    "marks": 2,
+    "topic": "SDD.inheritance",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b.i",
-    "marks": 1
+    "marks": 1,
+    "topic": "SDD.classes",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b.ii",
-    "marks": 2
+    "marks": 2,
+    "topic": "SDD.inheritance",
+    "skills": [],
+    "kind": "code",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true,
+    "fixed": [
+     "challenging"
+    ]
    },
    {
     "label": "c",
-    "marks": 2
+    "marks": 2,
+    "topic": "SDD.inheritance",
+    "skills": [],
+    "kind": "trace",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "d.i",
-    "marks": 2
+    "marks": 2,
+    "topic": "SDD.classes",
+    "skills": [],
+    "kind": "trace",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true,
+    "fixed": [
+     "challenging"
+    ]
    },
    {
     "label": "d.ii",
-    "marks": 2
+    "marks": 2,
+    "topic": "SDD.arrays_of_objects",
+    "skills": [],
+    "kind": "trace",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "d.iii",
-    "marks": 3
+    "marks": 3,
+    "topic": "SDD.arrays_of_objects",
+    "skills": [],
+    "kind": "code",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 1,
@@ -87,25 +197,80 @@
   "parts": [
    {
     "label": "a.i",
-    "marks": 2
+    "marks": 2,
+    "topic": "SKILLS.requirements",
+    "skills": [
+     "SKILLS.requirements"
+    ],
+    "kind": "analysis",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
    },
    {
     "label": "a.ii",
-    "marks": 1
+    "marks": 1,
+    "topic": "SDD.two_d_arrays",
+    "skills": [],
+    "kind": "code",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
    },
    {
     "label": "a.iii",
-    "marks": 3
+    "marks": 3,
+    "topic": "SDD.two_d_arrays",
+    "skills": [],
+    "kind": "code",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": false,
+    "challenging": true,
+    "fixed": [
+     "challenging"
+    ]
    },
    {
     "label": "b",
-    "marks": 3
+    "marks": 3,
+    "topic": "SDD.two_d_arrays",
+    "skills": [],
+    "kind": "code",
+    "relationships": [],
+    "depends_on": [
+     "a.ii"
+    ],
+    "given": "The game board is stored in a 10 by 10 2-D array of strings called board.",
+    "routine": false,
+    "challenging": true,
+    "fixed": [
+     "challenging"
+    ]
    },
    {
     "label": "c",
-    "marks": 5
+    "marks": 5,
+    "topic": "SDD.two_d_arrays",
+    "skills": [],
+    "kind": "design",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": false,
+    "challenging": true,
+    "fixed": [
+     "challenging"
+    ]
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 1,
@@ -115,9 +280,22 @@
   "parts": [
    {
     "label": "q",
-    "marks": 3
+    "marks": 3,
+    "topic": "DDD.create_tables",
+    "skills": [],
+    "kind": "code",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true,
+    "fixed": [
+     "challenging"
+    ]
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 1,
@@ -127,9 +305,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 2
+    "marks": 2,
+    "topic": "DDD.keys",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 1,
@@ -139,41 +327,120 @@
   "parts": [
    {
     "label": "a.i",
-    "marks": 1
+    "marks": 1,
+    "topic": "SKILLS.feasibility",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
    },
    {
     "label": "a.ii",
-    "marks": 1
+    "marks": 1,
+    "topic": "SKILLS.use_case",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b",
-    "marks": 4
+    "marks": 4,
+    "topic": "DDD.er_diagrams",
+    "skills": [],
+    "kind": "design",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true,
+    "fixed": [
+     "challenging"
+    ]
    },
    {
     "label": "c",
-    "marks": 2
+    "marks": 2,
+    "topic": "DDD.select",
+    "skills": [],
+    "kind": "code",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
    },
    {
     "label": "d.i",
-    "marks": 1
+    "marks": 1,
+    "topic": "DDD.query_design",
+    "skills": [],
+    "kind": "design",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
    },
    {
     "label": "d.ii",
-    "marks": 1
+    "marks": 1,
+    "topic": "DDD.query_design",
+    "skills": [],
+    "kind": "design",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "e",
-    "marks": 2
+    "marks": 2,
+    "topic": "DDD.select",
+    "skills": [
+     "SKILLS.testing"
+    ],
+    "kind": "trace",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "f.i",
-    "marks": 2
+    "marks": 2,
+    "topic": "SKILLS.testing",
+    "skills": [],
+    "kind": "testing",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
    },
    {
     "label": "f.ii",
-    "marks": 1
+    "marks": 1,
+    "topic": "SKILLS.evaluation",
+    "skills": [],
+    "kind": "testing",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 1,
@@ -183,9 +450,19 @@
   "parts": [
    {
     "label": "q",
-    "marks": 2
+    "marks": 2,
+    "topic": "WDD.tables",
+    "skills": [],
+    "kind": "code",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 1,
@@ -195,9 +472,22 @@
   "parts": [
    {
     "label": "q",
-    "marks": 3
+    "marks": 3,
+    "topic": "WDD.sessions",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true,
+    "fixed": [
+     "challenging"
+    ]
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  },
  {
   "part": 1,
@@ -207,36 +497,113 @@
   "parts": [
    {
     "label": "a.i",
-    "marks": 1
+    "marks": 1,
+    "topic": "SKILLS.feasibility",
+    "skills": [
+     "SKILLS.feasibility"
+    ],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
    },
    {
     "label": "a.ii",
-    "marks": 1
+    "marks": 1,
+    "topic": "SKILLS.use_case",
+    "skills": [
+     "SKILLS.use_case"
+    ],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b",
-    "marks": 2
+    "marks": 2,
+    "topic": "WDD.forms",
+    "skills": [],
+    "kind": "code",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "c",
-    "marks": 2
+    "marks": 2,
+    "topic": "WDD.php_database",
+    "skills": [],
+    "kind": "code",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "d",
-    "marks": 4
+    "marks": 4,
+    "topic": "WDD.php_database",
+    "skills": [],
+    "kind": "code",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
    },
    {
     "label": "e",
-    "marks": 2
+    "marks": 2,
+    "topic": "WDD.media_queries",
+    "skills": [],
+    "kind": "code",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true,
+    "fixed": [
+     "challenging"
+    ]
    },
    {
     "label": "f.i",
-    "marks": 2
+    "marks": 2,
+    "topic": "SKILLS.testing",
+    "skills": [
+     "SKILLS.testing"
+    ],
+    "kind": "testing",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
    },
    {
     "label": "f.ii",
-    "marks": 1
+    "marks": 1,
+    "topic": "SKILLS.evaluation",
+    "skills": [
+     "SKILLS.evaluation"
+    ],
+    "kind": "testing",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
    }
-  ]
+  ],
+  "on_course": "yes",
+  "course_note": ""
  }
 ]

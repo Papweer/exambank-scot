@@ -7,37 +7,105 @@
   "parts": [
    {
     "label": "a",
-    "marks": 2
+    "marks": 2,
+    "topic": "SKILLS.planning",
+    "skills": [
+     "SKILLS.planning"
+    ],
+    "kind": "design",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b",
-    "marks": 2
+    "marks": 2,
+    "topic": "SDD.records",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "c.i",
-    "marks": 1
+    "marks": 1,
+    "topic": "OFF.recursion",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "c.ii",
-    "marks": 2
+    "marks": 2,
+    "topic": "OFF.recursion",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "c.iii",
-    "marks": 2
+    "marks": 2,
+    "topic": "OFF.recursion",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "d",
-    "marks": 2
+    "marks": 2,
+    "topic": "SDD.bubble_sort",
+    "skills": [],
+    "kind": "code",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "e",
-    "marks": 2
+    "marks": 2,
+    "topic": "OFF.stacks_queues",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "f",
-    "marks": 2
+    "marks": 2,
+    "topic": "OFF.implications",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
-  ]
+  ],
+  "on_course": "partial",
+  "course_note": "Parts (c)(i)–(iii) test recursion and the call stack, (e) tests queues, and (f) tests the environmental implications of cloud services. None of this is on the current course."
  },
  {
   "part": 1,
@@ -47,29 +115,82 @@
   "parts": [
    {
     "label": "a",
-    "marks": 3
+    "marks": 3,
+    "topic": "DDD.data_dictionary",
+    "skills": [],
+    "kind": "design",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b.i",
-    "marks": 1
+    "marks": 1,
+    "topic": "WDD.forms",
+    "skills": [],
+    "kind": "code",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b.ii",
-    "marks": 2
+    "marks": 2,
+    "topic": "WDD.php_database",
+    "skills": [],
+    "kind": "code",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b.iii",
-    "marks": 3
+    "marks": 3,
+    "topic": "DDD.dml",
+    "skills": [],
+    "kind": "code",
+    "relationships": [],
+    "depends_on": [
+     "b.i",
+     "b.ii"
+    ],
+    "given": "The registration details have been assigned to the server-side variables $title, $firstname, $lastname, $phone and $password, and the connection to the database server is held in $conn.",
+    "routine": true,
+    "challenging": true
    },
    {
     "label": "c",
-    "marks": 3
+    "marks": 3,
+    "topic": "DDD.select",
+    "skills": [],
+    "kind": "code",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "d",
-    "marks": 3
+    "marks": 3,
+    "topic": "OFF.quicksort",
+    "skills": [],
+    "kind": "trace",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
-  ]
+  ],
+  "on_course": "partial",
+  "course_note": "Part (d) traces a quicksort, which the current course no longer has; parts (a) to (c) are on the current course."
  },
  {
   "part": 1,
@@ -79,29 +200,81 @@
   "parts": [
    {
     "label": "a.i",
-    "marks": 2
+    "marks": 2,
+    "topic": "SDD.inheritance",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "a.ii",
-    "marks": 3
+    "marks": 3,
+    "topic": "SDD.inheritance",
+    "skills": [],
+    "kind": "code",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "a.iii",
-    "marks": 1
+    "marks": 1,
+    "topic": "SDD.classes",
+    "skills": [],
+    "kind": "code",
+    "relationships": [],
+    "depends_on": [
+     "a.ii"
+    ],
+    "given": "A class RemoteSensorValve has been defined, inheriting from SensorValve, with a constructor RemoteSensorValve() that sets currentValue to 0 and a method getCurrentValue() that returns currentValue.",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b",
-    "marks": 5
+    "marks": 5,
+    "topic": "SDD.insertion_sort",
+    "skills": [],
+    "kind": "design",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
    },
    {
     "label": "c",
-    "marks": 2
+    "marks": 2,
+    "topic": "SKILLS.testing",
+    "skills": [],
+    "kind": "testing",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "d",
-    "marks": 2
+    "marks": 2,
+    "topic": "OFF.big_data",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
-  ]
+  ],
+  "on_course": "partial",
+  "course_note": "Part (d) asks for an implication of big data analytics, which the current course no longer has."
  },
  {
   "part": 1,
@@ -111,24 +284,68 @@
   "parts": [
    {
     "label": "a",
-    "marks": 2
+    "marks": 2,
+    "topic": "SKILLS.feasibility",
+    "skills": [
+     "SKILLS.feasibility"
+    ],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "b",
-    "marks": 5
+    "marks": 5,
+    "topic": "SDD.two_d_arrays",
+    "skills": [],
+    "kind": "design",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": false,
+    "challenging": true
    },
    {
     "label": "c",
-    "marks": 4
+    "marks": 4,
+    "topic": "SDD.linked_lists",
+    "skills": [],
+    "kind": "code",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
    },
    {
     "label": "d",
-    "marks": 2
+    "marks": 2,
+    "topic": "OFF.concurrency",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    },
    {
     "label": "e",
-    "marks": 2
+    "marks": 2,
+    "topic": "OFF.implications",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
    }
-  ]
+  ],
+  "on_course": "partial",
+  "course_note": "Parts (d) and (e) are off the current course: (d) concurrent programming with multiple threads, and (e) intellectual property rights and copyright or design right."
  }
 ]

@@ -266,3 +266,32 @@ print no statistics. AH Chemistry's run took them from the start (78 parts set, 
 - Challenging: `--apply --stats` set 46 parts to what was measured or reported (23 each way); the run had agreed with
   the part-by-part reports on 97% of parts. Now 529 of 529 agree, open-ended questions aside. Challenging shares 8-33%
   of parts a paper, the most on 2024-2026.
+
+## Computing Science: where it stands
+
+- Classified 2026-10-21, the first course of the computing family (`shared/classification/kinds/computing.md`: code,
+  design, testing, trace, analysis, calculation, explanation, recall). No relationships and no skills topics:
+  `classify.py` asks for neither and leaves the relationship sentences out of the instructions. N5 247 questions (248,
+  one identical copy labelled once), Higher 187, AH 65 (66). Tests on 2024 and an older paper of each (N5 2016, Higher
+  and AH 2017: 89 questions, $1.31), then the rest (410 questions, $5.03): $7.6 in all with the six cache warm-ups.
+  Merged; `tools/check.py`: 0 problems in each.
+- The three vocabularies were drafted from the specifications, the papers and the 2022-2025 reports (N5's 2016-2019
+  too, found through the Internet Archive's lookup), then given one routine principle: a standard algorithm the
+  question names or describes, or rules it states, written or designed in context, is routine however many marks it
+  carries; a design or program of 4 marks or more worked out from the scenario's own rules, two algorithms combined, an
+  unseen task or reasoning beyond a trace is non-routine. The papers spell most tasks out, so non-routine marks run
+  low: N5 0-8% a paper (16% in 2025, whose report names three problem-solving parts), Higher 0-13%, AH 0-17% (10-17%
+  on 2022-2025), against 10-14% in the other courses. Four parts set by hand by that rule on the test papers (N5 2024
+  Q10(d)(i), 2022 Q8(b); Higher 2024 Q7(b), Q9(c)). The reports' statements of intent: N5 12 of 15, Higher 10 of 10,
+  AH 9 of 9.
+- Challenging: the reports read part by part (`tools/reports.py`; no item statistics in these schemes) agreed with the
+  run on 94% (N5), 95% (Higher) and 81% (AH) of the parts they name. The reader misread several comments ("Most
+  accessed some marks. Only some accessed the maximum", "Few candidates were able to …" read as most, "Many candidates
+  described the code to change instead of …" read as a success): each disagreement was decided by hand from its comment
+  (N5 3 set and 8 kept, Higher 1 and 4, AH 8 and 18), so now all agree. Shares: N5 5-28% of parts, Higher 4-33%, AH
+  10-61% (the 2022-2023 papers, whose reports found most parts demanding, the highest).
+- Off the course: N5 22 questions wholly and 18 in part (the first course's information systems, hardware, networks,
+  security and law), Higher 16 and 20 (the CfE course's media, paradigms, RAD, web technologies), AH 13 in part.
+- Open: reports before 2022 for Higher and AH (the Wayback Machine was offline), N5's 2016-2019 prose reports not read
+  into `reports/prose.json`, no 2026 reports yet; whether the non-routine share should follow the SQA's A-type marks
+  (the reports' higher-tariff parts) instead, which would be a relabelling by hand, not a run.

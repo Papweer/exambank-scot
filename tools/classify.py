@@ -85,12 +85,14 @@ def vocabulary():
 
 
 def schema():
+    """the answer's form; a course without skills topics or relationships (Computing Science has no relationships
+    sheet) is asked for neither, and its answers take them empty (collect)"""
     topics, kind_codes, codes = vocabulary()
     skills = [t for t in topics if t.startswith("SKILLS.")]
     part = {"label": {"type": "string"}, "topic": {"type": "string", "enum": topics},
-            "skills": {"type": "array", "items": {"type": "string", "enum": skills}},
+            **({"skills": {"type": "array", "items": {"type": "string", "enum": skills}}} if skills else {}),
             "kind": {"type": "string", "enum": kind_codes},
-            "relationships": {"type": "array", "items": {"type": "string", "enum": codes}},
+            **({"relationships": {"type": "array", "items": {"type": "string", "enum": codes}}} if codes else {}),
             "depends_on": {"type": "array", "items": {"type": "string"}}, "given": {"type": "string"},
             "routine": {"type": "boolean"}, "sure": {"type": "boolean"}, "why": {"type": "string"},
             "challenging": {"type": "boolean"}, "challenging_sure": {"type": "boolean"}, "challenging_why": {"type": "string"}}
@@ -110,9 +112,24 @@ def system():
     printed_as = "\n".join(f"- `{k}`: " + (f"${v['tex']}$" if "tex" in v else v.get("text", ""))
                            for k, v in taxonomy.relationships().items())
     name = CONFIG["name"]
+    _, _, codes = vocabulary()
+    skills = any(t.startswith("SKILLS.") for t in taxonomy.load()["topics"])
+    rels = f"""Relationships:
+
+{section(vocab, "Relationships")}
+
+The relationships as the course's relationships sheet prints them:
+{printed_as}
+
+""" if codes else ""                                    # (none: Computing Science)
+    answer = ("topic: one code; skills: the skills codes it also tests (none: an empty list); kind: one code; "
+              if skills else "topic: one code; kind: one code;" + (" " if codes else "")) \
+        + ("relationships: the codes the part uses (none: an empty list);" if codes else "")
+    if not codes:                                        # (the fields' section on relationships, which it has none of)
+        fields = re.sub(r"\n## Relationships\n.*?(?=\n## )", "", fields, flags=re.S)
     return f"""You classify the questions of SQA {name} exam papers (now set by Qualifications Scotland) for a question \
 bank that teachers use to build papers and pupils use to practise: for each marked part its topic and skills, its kind, \
-the relationships it needs, the earlier parts it depends on and what is given when they are left out, whether it is \
+{"the relationships it needs, " if codes else ""}the earlier parts it depends on and what is given when they are left out, whether it is \
 routine and whether it is challenging; for the whole question whether it is on the current course. Teachers filter \
 by these to choose questions and balance a paper, so judge each as an experienced {name} teacher and marker who knows \
 the course, its past papers and the SQA's course reports would.
@@ -131,14 +148,7 @@ Topics:
 
 {section(vocab, "Topics")}
 
-Relationships:
-
-{section(vocab, "Relationships")}
-
-The relationships as the course's relationships sheet prints them:
-{printed_as}
-
-Routine or non-routine in {name}:
+{rels}Routine or non-routine in {name}:
 
 {section(vocab, "Routine or non-routine")}
 
@@ -151,14 +161,12 @@ THE QUESTION
 You are given one question as its paper prints it, in plain text: the stem, then each part with its label and \
 marks; formulas are LaTeX between $ signs, a diagram is shown by its labels in [brackets], a table row by row, and \
 multiple-choice options by their letters. Its marking instructions follow, part by part: the expected answer, the \
-working that earns each mark and what else is accepted. Read them to see what each part really requires (which \
-relationships, how many steps, what reasoning, what earns each mark). The question's paper and course version are \
+working that earns each mark and what else is accepted. Read them to see what each part really requires ({"which relationships, " if codes else ""}how many steps, what reasoning, what earns each mark). The question's paper and course version are \
 given at the top.
 
 How to judge:
 - Work out what a candidate actually has to do for each part's marks, step by step, using the marking instructions.
-- Topic, kind and relationships follow from what the marks are for; the marking instructions' working shows the \
-relationships used.
+- {"Topic, kind and relationships follow from what the marks are for; the marking instructions' working shows the relationships used." if codes else "Topic and kind follow from what the marks are for."}
 - A part depends on an earlier one when it needs that part's result (a "show that" part's value included) or asks \
 about that part's working; its given states what it needs as the paper would, with the value from the marking \
 instructions' answer to that part.
@@ -178,8 +186,7 @@ still on the course).
 
 Answer with on_course (yes, partial or no) and course_note (which parts and what content are off the course; empty \
 for yes), and one entry for every part listed under "Parts to label", using exactly those labels:
-- topic: one code; skills: the skills codes it also tests (none: an empty list); kind: one code; relationships: \
-the codes the part uses (none: an empty list);
+- {answer}
 - depends_on: the labels of the earlier parts it needs (none: an empty list); given: the sentence \
 stating those results (empty when it depends on none);
 - routine: true or false; sure: false when an experienced teacher could reasonably call it either way, otherwise \
@@ -385,7 +392,7 @@ def collect(batch_id, wait=3600, req=None, keep_now=True):
         for l in want:
             if l in answers:
                 a = answers[l]
-                got[f"{qid}:{l}"] = {f: a[f].strip() if isinstance(a[f], str) else a[f] for f in PART_FIELDS}
+                got[f"{qid}:{l}"] = {f: (lambda v: v.strip() if isinstance(v, str) else v)(a.get(f, [])) for f in PART_FIELDS}
     st = store()
     run_ = next((x for x in st["runs"] if x["batch"] == batch_id), None)
     if run_ is None:                                      # (a batch this file has no record of: one made for it)
