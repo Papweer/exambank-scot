@@ -321,11 +321,36 @@ def run(args):
                        "prompt": hashlib.sha1(system().encode()).hexdigest()[:10], "questions": [e["id"] for e in todo]})
     save_json(STORE, st)
     print(f"batch {batch} submitted")
-    collect(batch, args.wait)
+    collect(batch, args.wait, reqs[0])
 
 
-def collect(batch_id, wait=3600):
-    b = batches.wait(batch_id, wait)
+def keeper(req):
+    """keep the instructions' cache warm while a batch waits: its first request again, cut at 16 tokens (a cache read:
+    $0.0093, 2026-10-20), every 45 minutes; the warm-up's hour alone let Higher Chemistry's queued test write the
+    instructions per request ($4.92 of $5.69)"""
+    def keep():
+        u = batches.http(batches.API, {**req["params"], "max_tokens": 16})["usage"]
+        dollars = (u.get("input_tokens", 0) * 4 + u.get("cache_creation_input_tokens", 0) * 8
+                   + u.get("cache_read_input_tokens", 0) * 0.4 + u.get("output_tokens", 0) * 20) / 1e6
+        print(f"  cache kept warm ({time.strftime('%H:%M')}): {u.get('cache_read_input_tokens', 0)} read, "
+              f"{u.get('cache_creation_input_tokens', 0)} written, ${dollars:.4f}", flush=True)
+    return keep
+
+
+def first_request(batch_id):
+    """the first request of a batch this file recorded (to keep its cache warm), or None"""
+    run_ = next((x for x in store()["runs"] if x["batch"] == batch_id), None)
+    if not run_ or not run_.get("questions"):
+        return None
+    index = {e["id"]: e for e in json.load(open(os.path.join(DATA, "index.json")))}
+    qid = run_["questions"][0]
+    e = index[qid]
+    return request(qid, question_text(e, json.load(open(os.path.join(DATA, "q", f"{qid}.json")))), run_.get("effort", EFFORT))
+
+
+def collect(batch_id, wait=3600, req=None):
+    req = req or first_request(batch_id)
+    b = batches.wait(batch_id, wait, keeper(req) if req else None)
     if b is None:
         sys.exit(f"still running: python tools/classify.py collect {batch_id}")
     index = {e["id"]: e for e in json.load(open(os.path.join(DATA, "index.json")))}

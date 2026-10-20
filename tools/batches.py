@@ -44,14 +44,20 @@ def submit(requests):
     return http(API + "/batches", {"requests": requests})["id"]
 
 
-def wait(batch_id, seconds):
-    t0 = time.time()
+def wait(batch_id, seconds, keep=None, every=45 * 60):
+    """the batch once it has ended, None after `seconds`; keep(), if given, is called every `every` seconds meanwhile
+    (classify.py keeps its instructions' cache warm so: a batch's counts say nothing until it ends, and the queue can
+    hold it past the cache's hour)"""
+    t0 = last = time.time()
     while True:
         b = http(f"{API}/batches/{batch_id}")
         if b["processing_status"] == "ended":
             return b
         if time.time() - t0 > seconds:
             return None
+        if keep is not None and time.time() - last >= every:
+            keep()
+            last = time.time()
         time.sleep(30)
 
 
