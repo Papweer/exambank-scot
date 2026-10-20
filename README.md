@@ -2,11 +2,10 @@
 
 Past-paper questions from SQA exams, converted from the original PDFs into editable questions (text, maths and
 drawings placed as the paper prints them) with their marking schemes, classified, and served by a static website to
-browse, practise and build papers from. Six courses are in: Higher Physics (2007-2026: old, Revised, CfE and
+browse, practise and build papers from. Seven courses are in: Higher Physics (2007-2026: old, Revised, CfE and
 current Higher), National 5 Physics (2014-2026), Advanced Higher Physics (2007-2026: old, Revised, CfE and current
-AH), Advanced Higher Mathematics (2007-2026), Higher Chemistry (2007-2026: old, Revised, CfE and current Higher) and
-Advanced Higher Chemistry (2007-2026: old, Revised, CfE and current AH); National 5 Chemistry (2014-2026) is converted,
-its classification under way.
+AH), Advanced Higher Mathematics (2007-2026), Higher Chemistry (2007-2026: old, Revised, CfE and current Higher),
+National 5 Chemistry (2014-2026) and Advanced Higher Chemistry (2007-2026: old, Revised, CfE and current AH).
 More subjects come next (`docs/adding_a_course.md`, step by step with each step's checks and pitfalls; what each
 SQA subject needs of the site, and the order of work: `docs/subjects.md`).
 

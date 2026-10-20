@@ -41,8 +41,9 @@ await page.goto(base);
 await until(() => document.querySelector(".hm .hm-card") && document.querySelector(".pop.cp"));
 check(true, "a first visit opens the start page, the course picker over it");
 const pills = await page.evaluate(() => ({ levels: [...document.querySelectorAll(".cp-card small")].map(s => s.textContent),
-  on: [...document.querySelectorAll(".cp-boxes .cp-pill:not(:disabled)")].map(b => b.title), off: document.querySelectorAll(".cp-boxes .cp-pill:disabled").length }));
-check(pills.levels.join() === "29 subjects,29 subjects,17 subjects" && pills.on.length === 1 && pills.off > 0,
+  on: [...document.querySelectorAll(".cp-boxes .cp-pill:not(:disabled)")].map(b => b.title), off: document.querySelectorAll(".cp-boxes .cp-pill:disabled").length,
+  n5: SITE.courses.filter(c => c.id.startsWith("n5-")).length }));   // (the first level's: National 5's courses on the site)
+check(pills.levels.join() === "29 subjects,29 subjects,17 subjects" && pills.on.length === pills.n5 && pills.off > 0,
       "it lists the courses the site takes, those without questions greyed out", JSON.stringify(pills));
 const pillsAt = () => page.evaluate(() => [...document.querySelectorAll(".cp-pill")].map(p => { const r = p.getBoundingClientRect(); return [r.x, r.y, r.width].map(Math.round).join(","); }).join(" "));
 await page.evaluate(() => document.fonts.ready);              // (the page's font in, and the picker's opening slide over:

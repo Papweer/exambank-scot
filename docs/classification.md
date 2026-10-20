@@ -254,3 +254,15 @@ print no statistics. AH Chemistry's run took them from the start (78 parts set, 
 - Challenging: `--apply --stats` set 78 parts to what was measured or reported (48 to challenging, 30 not); now 553 of
   553 agree, open-ended questions aside. Challenging shares: 32-42% of parts on the 2022-2026 papers (measured), 22-28%
   on 2016-2020 (the multiple choice measured), 4-21% on the Revised and old papers (the run's alone).
+
+## N5 Chemistry: where it stands
+
+- Classified 2026-10-20 (438 questions; 441 in the 12 papers, 3 identical copies labelled once). A test on 2024 and
+  2016 (69 questions, $1.35) needed no change to the definitions; the other 10 papers (373 questions) ran with the same
+  instructions, queued about five hours and kept warm: $3.34, $4.69 in all with the test. Merged; `tools/check.py`: 0
+  problems.
+- Non-routine marks 6-12% a paper. The reports' statements of intent: 11 of 11 agree. Off the course: 3 questions
+  (condensation polymers and esters, no longer on it), each with its note.
+- Challenging: `--apply --stats` set 46 parts to what was measured or reported (23 each way); the run had agreed with
+  the part-by-part reports on 97% of parts. Now 529 of 529 agree, open-ended questions aside. Challenging shares 8-33%
+  of parts a paper, the most on 2024-2026.

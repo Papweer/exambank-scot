@@ -514,7 +514,8 @@ Judged by what each step opens up (a recommendation; the next subject is the mai
    beside older papers; open: the review, the items in `docs/known_issues.md`, the data booklet's older editions,
    reports before 2022), AH Chemistry (done 2026-10-20: 2007-2026 with its old, Revised and CfE papers, converted,
    classified and on the site, its challenging labels from the schemes' item statistics where printed; open: the
-   review, the items in `docs/known_issues.md`), N5 Chemistry (2014-2026 converted; its classification batch queued);
+   review, the items in `docs/known_issues.md`), N5 Chemistry (done 2026-10-20: 2014-2026, converted, classified and
+   on the site, the same way; open: the review);
    next Biology and Human Biology (either/or parts,
    the first choices); N5 and Higher Mathematics and Applications of Mathematics
    (Mathematics' profile and answer booklets as AH's); AH Statistics (its tables); Environmental Science.
