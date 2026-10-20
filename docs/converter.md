@@ -71,10 +71,11 @@ tools/converter/
   scheme.py      marking pieces -> the scheme as printed (each piece's max mark, old totals left out, the header)
   assemble.py    objects -> the question file: pieces, ids, `from` boxes, style, metadata, givens as runs
   drawings.py    a figure's drawing file (SVG, or PNG for a heavy figure) and its check, kept on disk
+  originals.py   a course shown as printed: each frame's original (its ink as an SVG, its slots where printed)
   store.py       results kept on disk between runs (SQLite), each stamped by the code and files that make it
   checks.py      the automatic checks
   compare.py     the comparison with the original
-  export.py      a question -> the development export (maths cache, drawing files)
+  export.py      a question -> the development export (maths cache, drawing files, originals)
   review.py      the review page's list and the originals it shows
 tools/mathcheck.mjs        MathJax 4 under Node: LaTeX -> SVG, box and glyph list (--serve: one process for a run)
 tools/shoot.mjs            the comparison's screenshots: pieces.html in Playwright's Chromium, one PNG per piece
@@ -488,6 +489,28 @@ are kept on disk by everything they are made from, and so is the text-free page 
 whole-page redaction, 40 s on 2023 P2 Q9's page, made once; the comparison and `faces.py` take its text-only twin
 from there too).
 
+### Originals (`originals.py`)
+
+A course whose questions no conversion gets right everywhere is shown as printed: `"originals": true` in its
+`course.json` (AH Mathematics: its formulas and its schemes' working). The site then draws every frame (a piece, a
+marking row, the scheme's header row) from its original, and only the question editor uses the converted frame
+(`docs/data_format.md`, "Originals"). The original is exactly what the converted frame was made from, nothing of the
+frames round it even where their ink reaches into its box: the glyphs, drawings and pictures `sections.piece_items`
+gives the frame (furniture and the paper's slots left out; the header row: what its band holds). The page is written as
+SVG once (MuPDF, text as outlines) and each region keeps the elements that print its ink: a glyph by its origin (a
+fake bold's second copy beside it), a path's parts (its subpaths grouped as `page.py` groups a path's) by their
+points' box (clipped on the page, a hatching's lines all have one box: the points tell them apart) or else their box,
+a picture by its box (one painted again is a `<use>` of the first). The file is cut to the ink's box, a drawing's part
+of it to the region's rectangle (a rule running on into the next row), and made small: a run of glyphs of one size
+and colour in one group of that scale, each glyph at its x and y; clips that cut nothing left out; numbers to
+hundredths of a point (a glyph's outline to thousandths of an em); short names. AH Mathematics' 346 questions take
+about 50 MB of SVG, a paper's file about 300 KB over the wire with brotli (the glyph outlines each file repeats
+compress away). The slots' printed glyphs (the paper's are left out already; a scheme's number and marks, an option's
+letter, printed as text, are found where the slot was printed, `_at`, spelling its printed text) are taken out of the
+ink, and each slot is kept where it printed, on its printed baseline in the house font's leading, so the site fills
+it as it fills the converted frame's (a built paper's numbers and labels, the marks it shows). Kept on disk by the
+PDF, the page, what the region keeps, its rectangle and the code.
+
 ## Checks (`checks.py`)
 
 Each stage writes its report per question (`courses/<course>/review/<id>.<stage>.json`):
@@ -535,7 +558,10 @@ Each stage writes its report per question (`courses/<course>/review/<id>.<stage>
   inside its cell), slots (a number, a label for every printed part label, marks for every leaf part the
   classification gives marks of its own, matching it: one marked with another prints none, old AH 2007's (A) and (B)
   under one mark; totals equal to their parts'), parts (a piece for every part with text, a marking piece for every
-  leaf or an ancestor), the figures' drawing-file checks.
+  leaf or an ancestor), the figures' drawing-file checks. A course shown as printed: each frame's original whole
+  (every glyph, drawing and picture the frame was made from found in the page's SVG, every slot's printed glyphs
+  found, ink for every frame with content: "original of …"), and no glyph that prints nothing read as a character
+  ("glyphs that print nothing read as 'dd'": old AH 2012 Q13's "½t²", read "½ ddt 2", the only one).
 
 ## The comparison (`compare.py`)
 
@@ -588,7 +614,8 @@ wrong labels are fixed in the classification file (`docs/classification.md`).
 
 ## The development export (`export.py`)
 
-`--stage all` (or `questions`) writes each question's file and drawing files under `courses/<course>/review/site/q/`,
+`--stage all` (or `questions`) writes each question's file and drawing files under `courses/<course>/review/site/q/`
+(a course shown as printed: its frames' originals too, `orig-<side>-<frame>-<region>.svg`, and each frame's `orig`),
 all formulas typeset in one MathJax batch into each file's `maths`, and the list the review page shows
 (`review/site/questions.json`). The working keys (`_…`) a later tool reads stay in it (`export.READ`); the site's
 export leaves them all out. Words a printed paper lost, of which nothing is in the PDF (a cell's text cut off at its

@@ -14,7 +14,7 @@ import re, statistics, unicodedata
 from collections import Counter
 import numpy as np
 import catalogue
-from common import load_index
+from common import CONFIG, load_index
 from converter import lines
 from converter.page import pages
 from converter.furniture import furniture, totals
@@ -561,7 +561,32 @@ def structure(spec, q):
         no_row = sorted(l for l in leaves if not any(l == r or l.startswith(r + ".") for r in rows) and "q" not in rows)
         if no_row and spec["ms_pieces"]:
             bad.append({"side": "ms", "why": "parts: no marking row for " + ", ".join(no_row)})
+    if CONFIG.get("originals"):                          # a course shown as printed: each frame's original whole
+        bad += _originals(spec, q)
     return {"bad": bad, "ok": not bad}
+
+
+def _originals(spec, q):
+    """the frames whose original (originals.py) misses something of what the frame was made from: a glyph, drawing
+    or picture the page's SVG did not give, a slot whose printed glyphs were not found (the site would draw its own
+    over them), a frame with content and no ink"""
+    from converter import originals
+    out = []
+    for (where, key), (orig, _, c) in originals.frames(q, spec).items():
+        side, name = ("paper" if where == "pieces" else "ms"), key or "header"
+        frame = q[where] if key is None else q[where][key]
+        lost = [f"{k} {c[k][1]} of {c[k][0]}" for k in ("glyphs", "drawings", "pictures") if c[k][0] != c[k][1]]
+        if lost:
+            out.append({"side": side, "piece": name, "why": f"original of {side} {name}: " + ", ".join(lost) + " found"})
+        if c["blank"]:
+            out.append({"side": side, "piece": name, "why": f"original of {side} {name}: {len(c['blank'])} glyphs that "
+                                                            f"print nothing read as {c['blank']!r}"})
+        if c["slots"]:
+            out.append({"side": side, "piece": name, "ids": c["slots"],
+                        "why": f"original of {side} {name}: slot {', '.join(c['slots'])} not found printed"})
+        if orig is None and any(o["t"] != "slot" for o in frame.get("objects", [])):
+            out.append({"side": side, "piece": name, "why": f"original of {side} {name}: no ink"})
+    return out
 
 
 def texts(q):

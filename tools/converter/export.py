@@ -2,14 +2,15 @@
 which the development pages (tools/devsite/) draw as the site draws its own and tools/export_site.py turns into the
 site's dataset (docs/converter.md, "The development export").
 
-  collect(q, qs, jobs) per question, then write(qs, jobs) once: one MathJax batch for every formula
+  collect(q, qs, jobs, sp) per question, then write(qs, jobs) once: one MathJax batch for every formula
   maths_cache(q) -> its formulas typeset by MathJax ({key: w, h, d, svg}), shipped with the question file
   figures_out(q) -> its figures' drawing files (drawings.py) beside the question file
+  originals_out(q, sp) -> a course shown as printed: each frame's original (originals.py) and its files
   fixed(q) -> the words a printed paper lost put back by hand (the course's text_overrides.json)
 What assembly gives, without its working keys (READ lists the private ones something reads).
 """
 import hashlib, json, os
-from common import COURSE_DIR, load_json
+from common import COURSE_DIR, CONFIG, load_json
 from converter import assemble, layout, drawings, mathjax
 
 DEV_DIR = os.path.join(COURSE_DIR, "review", "site")
@@ -162,9 +163,36 @@ def _grow(frame, o, grow):
     frame["h"] = round(frame["h"] + grow, 2)
 
 
-def collect(q, qs, jobs):
-    """an assembled question taken for the export: its figure files written, its formulas listed for the batch"""
+def originals_out(q, sp):
+    """a course shown as printed (course.json "originals"): each frame's original (originals.py) in its `orig`, its
+    files written beside the question file (only when their bytes change); files of frames it no longer has removed"""
+    from converter import originals
+    folder = os.path.join(DEV_DIR, "q", q["id"])
+    os.makedirs(folder, exist_ok=True)
+    written = set()
+    for (where, key), (orig, files, _) in originals.frames(q, sp).items():
+        frame = q[where] if key is None else q[where][key]
+        if orig is None:
+            frame.pop("orig", None)
+            continue
+        frame["orig"] = orig
+        for name, text in files.items():
+            data, path = text.encode(), os.path.join(folder, name)
+            if not (os.path.exists(path) and os.path.getsize(path) == len(data) and _read(path) == data):
+                with open(path, "wb") as fh:
+                    fh.write(data)
+            written.add(name)
+    for name in os.listdir(folder):
+        if name.startswith("orig-") and name not in written:
+            os.remove(os.path.join(folder, name))
+
+
+def collect(q, qs, jobs, sp=None):
+    """an assembled question taken for the export: its figure files written (and its originals, for a course shown
+    as printed: sp, its spec), its formulas listed for the batch"""
     figures_out(q)
+    if CONFIG.get("originals") and sp is not None:
+        originals_out(q, sp)
     _jobs(q, jobs)
     qs.append(q)
 

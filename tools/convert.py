@@ -271,7 +271,7 @@ class Questions(Stage):
         self.qs, self.jobs = [], {}
 
     def check(self, b):
-        export.collect(b.question, self.qs, self.jobs)
+        export.collect(b.question, self.qs, self.jobs, b.spec)
 
     def flush(self):
         """the questions collected so far written, their formulas in one MathJax batch (a worker's, at its end)"""

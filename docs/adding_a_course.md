@@ -171,6 +171,11 @@ Pitfalls:
   their pace), `"mcq": 0`; a one-paper series' total in `marks` (the facts check the papers' totals against it);
   `"answers": "booklet"` where answers go in a separate answer booklet (the builder makes one per paper). (A
   scheme's columns and titles need nothing: every scheme is drawn as printed, docs/schemes.md.)
+- `"originals": true` for a course whose questions no conversion gets right everywhere (maths that dense, schemes
+  of long working: AH Mathematics; likely Higher and N5 Mathematics): the site then shows every question and scheme
+  as printed and only the editor uses the conversion, warning that it may have mistakes (`docs/data_format.md`,
+  "Originals"). The structure check then also checks each frame's original ("original of …": none should fail). The
+  conversion is still made and checked as for any course: it is what the editor and search use.
 
 ## 3. The indexes
 
