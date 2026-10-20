@@ -126,7 +126,7 @@ def spec(qid):
     pieces += [{"key": p["label"], "regions": list(p["regions"]), "labels": []} for p in pidx["parts"] if p["regions"]]
     _attach(pieces, [{"part": p["label"], "page": p["lab"]["page"], "box": p["lab"]["rect"], "text": p["lab"]["text"]}
                      for p in pidx["parts"] if p.get("lab")])
-    out["pieces"] = _fill_gaps(pieces, entry["segments"])
+    out["pieces"] = _snap_parts(_fill_gaps(pieces, entry["segments"]), paper)
     moved = {sg["page"]: sg["rect"][3] for sg, was in zip(out["ms_segments"], ms_segments(msi, part, q))
              if sg["rect"][3] < was["rect"][3]}
     ms_pieces = [{"key": label, "regions": _within(regions, moved), "labels": []}
@@ -138,6 +138,9 @@ def spec(qid):
 
 
 SNAP = 40.0          # pt: a marking row's boundary moves up to a table rule at most this far above it
+LONE = 14.0          # pt: an item alone on its line this close above a part's boundary may be the next part's
+TOUCH = 6.0          # pt: ... when the next part's ink reaches within this of its foot, under or beside it
+TALL = 20.0          # pt: an item taller than this is no glyph (a rule, a figure)
 FRAME = 6.0          # pt: the rule opening the table may lie this far above the band before a question's first part
 CUT = 1.5            # pt: a glyph reaching this far across a boundary both ways is a line it cuts
 
@@ -203,6 +206,39 @@ def _row_rules(pg):
         if x1 - x0 >= ROW_RULE * pg["w"] and drawn >= JOINTS * (x1 - x0):
             out.append(y)
     return out
+
+
+def _snap_parts(pieces, paper):
+    """a boundary between two parts on a page moved up above what the part below prints over it: an item (a glyph,
+    or a drawing no taller than a glyph) just above the boundary, alone on its line in the part above and touching
+    the part below's ink (2019's formulas, drawn as outlines: a power's "2" over d²y/dx², set higher than the index's
+    boundary under (a)'s dy/dx, went with (a), and stood alone between the parts once they were drawn apart)"""
+    from converter.page import pages
+    from converter.furniture import furniture
+    pgs, fu = pages(paper), furniture(paper)
+    for p in pieces:                                      # (the index's regions are shared: copies changed)
+        p["regions"] = [{**r, "rect": list(r["rect"])} for r in p["regions"]]
+    regions = [(p, r) for p in pieces for r in p["regions"]]
+    for p1, r1 in regions:
+        for p2, r2 in regions:
+            if p1 is p2 or r1["page"] != r2["page"] or abs(r1["rect"][3] - r2["rect"][1]) > 0.5:
+                continue
+            pg, f, y_b = pgs[r1["page"]], fu[r1["page"]], r2["rect"][1]
+            items = [g["bb"] for g in pg["glyphs"] if not g["c"].isspace() and g["n"] not in f["glyphs"]] + \
+                    [d["r"] for i, d in enumerate(pg["drawings"]) if d["k"] == "shape" and i not in f["drawings"]]
+            upper = [b for b in items if centre_in(b, r1["rect"])]
+            lower = [b for b in items if centre_in(b, r2["rect"])]
+            lone = [b for b in upper if y_b - LONE <= (b[1] + b[3]) / 2 and b[3] - b[1] <= TALL
+                    and not any(o is not b and min(o[3], b[3]) - max(o[1], b[1]) > 0.3 * (b[3] - b[1]) for o in upper)
+                    and any(o[0] < b[2] + 2.0 and o[2] > b[0] - 2.0 and o[1] < b[3] + TOUCH and o[3] > b[1] for o in lower)]
+            if not lone:
+                continue
+            new = round(min(b[1] for b in lone) - 0.5, 2)
+            moving = [b for b in upper if (b[1] + b[3]) / 2 >= new]
+            if new > r1["rect"][1] + 2.0 and all(any(b is m for m in lone) for b in moving):
+                r1["rect"] = [r1["rect"][0], r1["rect"][1], r1["rect"][2], new]
+                r2["rect"] = [r2["rect"][0], new, r2["rect"][2], r2["rect"][3]]
+    return pieces
 
 
 def _snap_rows(pieces, ms):

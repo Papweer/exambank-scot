@@ -139,6 +139,11 @@ tools/tests/               pytest units and the layout fixtures shared with Node
   piece, joined to its region below when the piece has one there (a figure set beside the heading reaches into the
   band: AH 2020 Q16's graph); a band under 10 pt above a scheme's first row is the top of that row's line (the old AH
   schemes rule no rows: a fraction's numerator over the label's line).
+- **A part's boundary over what the next part prints**: an item just above a boundary between two parts (within 14 pt;
+  a glyph, or a drawing no taller than one), alone on its line in the part above and touching the ink of the part
+  below, takes the boundary up above it (AH 2019's formulas drawn as outlines: the "2" of Q5 (b)'s d²y/dx², set higher
+  than the index's boundary, went with (a) and stood alone between the parts once drawn apart; Q1 and Q4 too, nothing
+  in the other courses).
 
 ### Pages, names and profile (`page.py`, `names.py`, `profile.py`, `textprofile.py`)
 
