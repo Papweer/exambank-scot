@@ -13,7 +13,8 @@ The letters (KEYS: the course's, course.json "options"; A-E in Higher Physics) a
 one of them, one of each, set in one column or two (a letter elsewhere is a diagram's); an object belongs to the
 option whose letter is above it and to its left, the nearest such (options set in a list, in a row, or in a grid of
 graphs), by its middle; one set on a row of letters' line (covering most of a letter's height) and on no other goes
-with that row (a structural formula reaching up beside the option before).
+with that row (a structural formula reaching up beside the option before), and so do drawings that touch, set on one
+row as a whole (a structural formula drawn in pieces, its "O" over the option's line).
 """
 from common import CONFIG
 
@@ -43,6 +44,48 @@ def _reaches(o, l):
 
 
 REACH = 0.6        # of a letter's height
+JOIN = 4.0         # pt: drawings this close touch (a bond and the atom label beside it, each a figure of its own)
+
+
+def _row_on(o, letters):
+    """the row of letters whose line o is set on, where it is one row (on more: a figure the options share) -> its y,
+    or None"""
+    onto = [l["y"] for l in letters.values() if _reaches(o, l)]
+    return max(onto) if onto and max(onto) - min(onto) <= ROW else None
+
+
+def _cluster_rows(objs, letters):
+    """drawings that touch, as one (a structural formula drawn in pieces, its "O" and double bond above the option's
+    line and its ring on it: old Higher Chemistry 2007 Q19): each one's row, where the whole is set on one row of
+    letters' line -> {id(drawing): the row's y}"""
+    figs = [o for o in objs if o["t"] in ("group", "img", "shape")]
+    box = lambda o: (o["x"], o["y"], o["x"] + o.get("w", 0.0), o["y"] + _height(o))
+    parent = list(range(len(figs)))
+    def find(i):
+        while parent[i] != i:
+            parent[i] = parent[parent[i]]
+            i = parent[i]
+        return i
+    for i, a in enumerate(figs):
+        ba = box(a)
+        for j in range(i + 1, len(figs)):
+            bb = box(figs[j])
+            if ba[0] - JOIN <= bb[2] and bb[0] - JOIN <= ba[2] and ba[1] - JOIN <= bb[3] and bb[1] - JOIN <= ba[3]:
+                parent[find(j)] = find(i)
+    clusters = {}
+    for i, o in enumerate(figs):
+        clusters.setdefault(find(i), []).append(o)
+    out = {}
+    for members in clusters.values():
+        if len(members) < 2:
+            continue
+        x0, y0, x1, y1 = (f(box(m)[k] for m in members) for f, k in ((min, 0), (min, 1), (max, 2), (max, 3)))
+        row = _row_on({"t": "group", "x": x0, "y": y0, "w": x1 - x0, "_h": y1 - y0}, letters)
+        if row is not None:                               # (one starting on another row's line is that row's: old
+            out.update({id(m): row for m in members       #  Higher Physics 2010 Q12, graph A's foot by graph B's top)
+                        if not any(abs(l["y"] - row) > ROW and l["y"] - TOL <= m["y"] <= l["y"] + _height(l)
+                                   for l in letters.values())})
+    return out
 
 
 def _rowkeys(table, letters):
@@ -169,14 +212,14 @@ def options(objects):
             return [_key_slot(o) if id(o) in keyed else o for o in objects], {"keys": list(KEYS), "kind": "rowkeys"}
     groups = {k: [] for k in KEYS}
     rest = []
+    cluster_row = _cluster_rows([o for o in objects if o not in letters.values()], letters)
     for o in objects:
         if o in letters.values():
             continue
         cy = o["y"] + _height(o) / 2
-        onto = [l["y"] for l in letters.values() if _reaches(o, l)]   # (set on one row of letters' line: that
-        one = bool(onto) and max(onto) - min(onto) <= ROW               #  row's; on more, a figure the options
-        owners = [(k, l) for k, l in letters.items() if l["x"] - TOL <= o["x"] and   #  share: by its middle)
-                  (abs(l["y"] - max(onto)) <= ROW if one else l["y"] - TOL <= cy)]
+        row = cluster_row.get(id(o), _row_on(o, letters))  # (set on one row of letters' line, or in drawings that
+        owners = [(k, l) for k, l in letters.items() if l["x"] - TOL <= o["x"] and   #  are: that row's; else by its
+                  (abs(l["y"] - row) <= ROW if row is not None else l["y"] - TOL <= cy)]   #  middle)
         if not owners:
             rest.append(o)
             continue

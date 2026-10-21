@@ -246,6 +246,9 @@ its own (Symbol has none: "ê" is the bracket piece ⎢, revised AH 2014's schem
   and a digit smaller than the text is a script, never a mark (N5 2014 Q3's "A₂?" at the marks column's edge). A part
   mark stands at least 1.5 em from the text before it on its row; one set closer (National 5 2014 Q3(b)(ii)'s "3", as
   close as that paper's question totals) is named in the course's `parts_overrides.json` (`"marks": [[page, y]]`).
+  A part's mark printed at the foot of its answer space, over 20 pt under everything else in its region (old and
+  Revised Higher Chemistry), is set beside the part's last content, so the blank between is its answer space
+  (`space`), not its content (`assemble._marks_up`).
   A label printed for several parts at once ("(b)(i)" over a scheme's row b.i, "(b)(ii)" over b.ii) is a slot per
   part, each on its own glyphs (the parts from the row's key).
   A question with parts prints no mark for its stem: a mark at the stem's last line is the part's starting just below
@@ -457,7 +460,9 @@ option becomes a `group` (`role: option`, its `key`, a `key` slot where the lett
 table gets `rowkeys`. The letters are single capitals set in one column or two (an ammeter's A is not one); an object
 belongs to the nearest row of letters above its middle, then the nearest letter to its left; one set on a row's line
 (covering most of a letter's height) and on no other to that row (a structural formula's "C" on option B's line, its
-"O" over the "=" reaching up beside A: old Higher Chemistry 2009 Q22, 2011 Q24).
+"O" over the "=" reaching up beside A: old Higher Chemistry 2009 Q22, 2011 Q24), and so do drawings that touch (4 pt),
+as one, set on one row as a whole (a structural formula drawn in pieces, its "O" and double bond above the option's
+line: old Higher Chemistry 2007 Q19), each with the letter on its left.
 
 ### Figures (`figures.py`)
 

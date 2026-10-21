@@ -574,6 +574,8 @@ def _piece(side, src, piece, items, secs, sls, style, numbering, qnum=None, mcq=
         for o in objs:                                 # what reaches past the region: its crop cuts it (the structure
             if _outside(o, rect) and not (side == "ms" and o["t"] in ("table", "shape")):   # check reports it; a scheme's
                 o["_out"] = True                                                            # grid and lines are its own
+        if side == "paper":
+            _marks_up(objs)
         lowest = max((o["y"] + o["_h"] for o in objs), default=rect[1])
         found = _answer_spaces(objs, printed, answers.notes(src, page, rect), rect, any(texts_after[rno + 1:]),
                                style["size"]) if side == "paper" else []
@@ -642,6 +644,22 @@ def _answer_spaces(objs, printed, notes, rect, more, gap):
         out.append({"run": run, "y": above + lead, "h": foot - above - lead,     #  paragraphs, where it is closed)
                     "note": r.get("note"), "trailing": False, "at_end": below is None})
     return out
+
+
+def _marks_up(objs):
+    """a region's mark printed at the foot of its part's answer space, blank between it and the part's last content
+    (old and Revised Higher Chemistry; Higher Physics 2015 P2 Q11 (c)(iii)), set beside that content's last line, as
+    the papers print it elsewhere: the blank under it is the part's answer space, not its content"""
+    marks = [o for o in objs if o["t"] == "slot" and o.get("k") == "marks"]
+    content = [o for o in objs if not (o["t"] == "slot" and o.get("k") == "marks")]
+    if len(marks) != 1 or not content:
+        return
+    s, end = marks[0], max(o["y"] + o["_h"] for o in content)
+    if s["y"] - end > MARK_FOOT:
+        s["y"] = R(end - s["_h"])
+
+
+MARK_FOOT = 20.0     # pt: a mark this far under everything else in its region was printed at the foot of its space
 
 
 def _working_apart(secs, style):
