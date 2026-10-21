@@ -4,8 +4,8 @@
 // pointer), the selection (one thing or several at one level), its outline and handles, moving with snapping and
 // guides, resizing and turning, cut, copy, paste, grouping, undo and redo, the original, the touch gestures (pinch to
 // zoom, a two-finger tap to undo, three to redo, a long press for the menu), and what the panel holds. Typing and
-// formulas: edtext.js and edmaths.js; tables and options: edtables.js; the question's details: eddetails.js; keeping
-// it: bank.js.
+// formulas: edtext.js and edmaths.js; tables and options: edtables.js; the question's details: eddetails.js; its parts: edparts.js;
+// keeping it: bank.js.
 // Drawing: each sheet holds its content at 1 px per pt (padded by ED_PAD), scaled (a CSS transform) to the zoom; what
 // the editor draws over it (outlines, handles, guides) is in screen px, so it stays one size whatever the zoom.
 
@@ -40,6 +40,9 @@ const ED = {
   clip: null, lastFk: "q:stem",
   tbSel: null,                                              // a picked table's cells: {fk, id, r0, c0, r1, c1} (edtables.js)
   arming: null,                                             // the thing to add (Add › Text, …), waiting for a click or tap on the page
+  part: null,                                               // the part worked on (the part of what is picked, or a part picked by its name;
+                                                            //  "q", the question): its details in the panel, lit on the page and in the sidebar
+  placing: false,                                           // the toolbar's Part: every place a part can go shown, for a click (edparts.js)
 };
 
 // ---------- opening ----------
@@ -144,7 +147,6 @@ function edCheckSel() {                                     // (after an undo wh
 }
 const edShown = () => ED.showOrig ? ED.view?.q || ED.printed || ED.orig : ED.q;   // (a version, or the bank's question: as printed,
                                                                                   //  where the site shows it so)
-const edPartOf = key => ED.q.parts?.find(p => p.label === key);
 function edFrameName(fk) {
   const [kind, key] = edSplit(fk);
   if (kind === "ms") return key === "q" ? "the marking" : `the marking for ${label(key)}`;
@@ -230,10 +232,7 @@ const edBlock = (labelHtml, child, cls = "", key = "") => { // a sheet (or a car
   if (child) b.appendChild(child);
   return b;
 };
-const edPieceLabel = key => {
-  const part = edPartOf(key), name = key === "stem" ? (ED.q.type === "mcq" ? "Question" : "Stem") : label(key);
-  return `${dtPieceGrip(key)}<b>${esc(name)}</b>${part?.marks != null ? `<span>${plural(part.marks, "mark")}</span>` : ""}${dtPieceTools(key)}`;   // (its tools: eddetails.js)
-};
+const edPieceLabel = key => ptCaption(key);                 // (its name, a click on it picking the part: edparts.js)
 // The sheets are made aside and put in at once, so the page never empties under the scroll (which would put it back at
 // the top).
 function edCanvas(box) {
@@ -261,9 +260,17 @@ function edCanvas(box) {
     const sh = edSchemeSheet(q, keys, s, first);
     if (!sh) return;
     first = false;
-    stack.appendChild(edBlock(`<b>Marking</b><span>${keys.map(k => k === "q" ? "the question" : label(k)).join(", ")}</span>`, sh, "ed-msblock"));
+    const b = edBlock(`<b>Marking</b><span>${keys.map(k => k === "q" ? "the question" : label(k)).join(", ")}</span>`, sh, "ed-msblock");
+    b.dataset.ms = keys[0];
+    stack.appendChild(b);
   };
+  const order = (q.parts || []).map(p => p.label), placing = ED.placing && q.type !== "mcq" && !ED.showOrig;   // (Part: the places between the parts)
+  const places = (after, before) => { const h = ptSlotsHtml(after, before, "ed-pslots"); if (h) stack.insertAdjacentHTML("beforeend", h); };
   for (const [key] of pieces) {
+    if (placing && key !== "stem") {                        // (the place before a part: before the lead-ins whose label it prints)
+      const b = ptCarried(key)[0] || key;
+      places(order[order.indexOf(b) - 1] || null, b);
+    }
     stack.appendChild(edBlock(edPieceLabel(key), edPieceSheet(q, key, left, qW, s), "", key));
     if (q.type === "mcq") { if (key === "stem") stack.appendChild(edBlock(`<b>Marking</b><span>the answer</span>`, edAnswerCard(q), "ed-msblock")); continue; }
     const keys = msKeys.filter(k => k === key || (key === "stem" && k === "q"));
@@ -271,9 +278,11 @@ function edCanvas(box) {
   }
   const rest = msKeys.filter(k => k !== "q" && !q.pieces[k]);   // (rows of parts with no piece of their own)
   if (rest.length) marking(rest);
+  if (placing) places(order.at(-1) || null, null);
   box.replaceChildren(...parts);
   if (window.scrollY !== scroll) window.scrollTo(0, scroll);
   edOverlay();
+  ptMark();
 }
 function edRebuild(sf) {                                    // one sheet drawn again (a resize as it goes)
   const i = ED.surfaces.indexOf(sf);
@@ -403,7 +412,7 @@ function edSelect(refs, { keepInside = false } = {}) {
   ED.sels = refs;
   if (refs[0]) ED.lastFk = refs[0].fk;
   if (!keepInside) ED.inside = null;
-  if (!same) { ED.lastMerge = null; edPageSelected(); }
+  if (!same) { ED.lastMerge = null; if (refs[0]) ED.part = ptPartOfFk(refs[0].fk); }   // (the part worked on: the part of what is picked)
   edOverlay();
   edPanels();
   edRefreshChrome();
@@ -967,6 +976,7 @@ function edAdd(kind, at = null) {                           // at: where it goes
   edPlace({ t: "text", w: Math.round(at.room), paras: [{ runs: [{ s: "New text" }] }] }, st.size * (st.lf || 1.2), at, true);   // (a line high)
 }
 function edArm(kind) {                                      // the next click or tap on the page places it
+  if (kind && ED.placing) ptPlacing(false);                 // (Part's places let go)
   ED.arming = kind;
   edAddGhost(null);
   document.body.classList.toggle("ed-arming", !!kind);
@@ -1173,15 +1183,23 @@ function edPropsHtml() {
   return `<div class="ed-props">${edPath()}<div class="ed-phead"><b>${esc(edKind(o))}</b><span class="dim">in ${esc(edFrameName(ref.fk))}</span></div>${body}
     <div class="ed-pacts">${changed ? btn("Reset to the original", "reset", { sm: true, attrs: 'data-ed="reset"' }) : ""}${o.t !== "slot" ? `${btn("Duplicate", "dup", { sm: true, attrs: 'data-ed="dup"' })}${btn("Delete", "trash", { sm: true, kind: "danger", attrs: 'data-ed="delete"' })}` : ""}</div></div>`;
 }
+// The panels: the sidebar (the parts: edparts.js), the details over the question (eddetails.js), and the right panel,
+// what is picked: a thing's properties (and the way to its part's details), or a part's details, a part picked by its
+// name; nothing picked, a word on what to do
 function edPanelHtml(kind) {
+  if (kind === "parts") return ptSideHtml();
+  if (kind === "top") return dtTopHtml();
   if (ED.showOrig) return edViewPanel();
-  if (kind === "question") return edDetailsHtml();
-  return ED.sels.length ? edPropsHtml() : `<div class="empty ed-empty"><span class="empty-icon">${icon("select")}</span><p>Pick something on the question to see and change it.</p></div>`;
+  const cur = ptCur();
+  if (ED.sels.length) return `${cur && cur !== "q" ? `<button class="ed-inpart" data-pt="pick" data-k="${cur}">${icon("sliders")}<span>In ${esc(label(cur))}: its details</span>${icon("right")}</button>` : ""}${edPropsHtml()}`;
+  if (ED.part && ED.part !== "q" && ED.q.parts?.some(p => p.label === ED.part)) return dtPartHtml(ED.part);
+  return `<div class="empty ed-empty"><span class="empty-icon">${icon("select")}</span><p>Pick something on the question to see and change it${ptMcq() ? "" : ", or a part in the sidebar for its details"}.</p></div>`;
 }
 function edPanels() {                                       // every panel shown, filled again (the focused field kept)
   const f = document.activeElement?.dataset?.edProp;
   for (const el of $$("[data-ed-panel]")) el.innerHTML = edPanelHtml(el.dataset.edPanel);
   if (f) { const i = $(`[data-ed-prop="${f}"]`); if (i) { i.focus(); i.select?.(); } }
+  ptMark(); ptSpy();
 }
 function edRefreshChrome() {
   edDraftSoon();                                            // (what is not saved, kept as a draft: edpage.js)
@@ -1273,8 +1291,7 @@ function edAction(t) {
     case "answer": return edChange(q => { q.answer = d.v; });
     case "prop": return edSetProp(d.p, d.v);
     case "leave": return edLeave();
-    case "sidetab": return edSideTab(d.v);
-    case "drawer": return edDrawer(d.v === "open" ? !ED.drawer : false);
+    case "drawer": return edDrawer(d.v && ED.drawer !== d.v ? d.v : null);
   }
 }
 document.addEventListener("click", ev => { const t = ev.target.closest("[data-ed]"); if (t && !t.disabled) { ev.preventDefault(); edAction(t); } });

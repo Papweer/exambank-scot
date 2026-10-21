@@ -278,8 +278,8 @@ Found a mistake, or own something on this site and want it taken down? Write to 
 - _Changes not saved last time, brought back_: Your changes not saved, from {today at 14:05}, are back [Discard them]
 - _Beside the title_: Unsaved changes / Unsaved changes · your copy is made when you save / Saved in My questions
   {today at 14:05} / No changes yet
-- _Saving_: Saved: your copy is in My questions / Saved{, with one thing to finish (the Question tab says what)} /
-  {…, with 2 things to finish (the Question tab says what)}
+- _Saving_: Saved: your copy is in My questions / Saved{, with one thing to finish (This question, over it, says
+  what)} / {…, with 2 things to finish (This question, over it, says what)}
 - _Saving a copy of a question in your paper, the window_: Use your copy in your paper? — The paper you are building
   has the original, {2019 Q5}. Your copy can take its place, with the same parts, space and page breaks. [Keep the
   original] [Use my copy]
@@ -290,8 +290,15 @@ Found a mistake, or own something on this site and want it taken down? Write to 
 **The bar**
 - _Show original, on hover_: Show the question as the bank has it
 - _Versions, on hover_: Earlier versions, and the bank's question
-- _Text, Formula, Picture, Table, on hover_: Add a {text}, then click where it goes
+- _The tools' groups_: Add · Edit · Arrange · View
+- _Text, Formula, Picture, Table, Part, on hover_: Add a {text}, then click where it goes
 - _…then, along the top_: Click or tap where the {text} goes: before or after what is there · Esc to cancel
+- _…Part's_: Click where the part goes: between the parts on the page, or point at a gap in the list of parts · Esc to
+  cancel [Cancel]
+- _Undo, Redo, Duplicate, Group, Ungroup, on hover_: Undo (Ctrl+Z) · Redo (Ctrl+Shift+Z) · Duplicate (Ctrl+D) · Group
+  (Ctrl+G) · Ungroup (Ctrl+Shift+G)
+- _On a narrower screen_: [Parts] [Properties] (each opening its panel over the page)
+- _While typing, the second row_: Typing in {(a)(ii)}
 - _Pick several, on hover_: Pick several things: each tap or click adds one or takes it away (as Shift-click)
 - _…its strip_: Tap or click things to add them or take them away · {2 things} picked / nothing picked yet
 - _Snap, on hover_: Snap to edges, centres, baselines and the printed place (hold Alt to move freely)
@@ -316,7 +323,8 @@ Found a mistake, or own something on this site and want it taken down? Write to 
 - _The palette's pieces, on hover_: A nuclide · A change in · Tall brackets · Upright letters
 
 **Properties: something picked**
-- _Nothing picked_: Pick something on the question to see and change it.
+- _Nothing picked_: Pick something on the question to see and change it{, or a part in the sidebar for its details}.
+- _Over what is picked_: In {(a)(ii)}: its details
 - _A number, label, mark or letter the paper fills in_: The paper fills in {the question's number / the part's label /
   the part's marks / the option's letter} when the question goes into a paper. You can move it, not change it.
 - _…typing into it_: The paper fills this in when the question is put in a paper: it moves, but is not typed
@@ -332,12 +340,27 @@ Found a mistake, or own something on this site and want it taken down? Write to 
 - _Reset to the original, when there is none_: Your question was made new: it has no original to go back to / This was
   added in your copy: the original has nothing to go back to
 
-**A part's caption on the page**
-- _Its grip, on hover_: Drag to move {(b)} (its sub-parts with it)
-- _Its +, on hover, and its menu_: Add a part after {(b)} or under it — {(c)} after {(b)} · {(b)(i)} under {(b)} · {(b)}
-  after {(a)} (for a part it is under)
-- _Its ⋯, on hover, and its menu_: {(b)}: move it, its details, remove it — Move {(b)} up · Move {(b)} down · {(b)}'s
-  details · Remove {(b)}
+**Parts: the sidebar**
+- _Its head_: Parts {12 marks} · its ?, on hover: Point at a row for its tools. Drag a row: up or down for its place,
+  left or right for its level. Keys on a row: Alt+↑ ↓ move it, Tab and Shift+Tab change its level. Right click for its
+  menu. · Fold the sidebar away · folded: Parts (Show the parts)
+- _Its rows_: Question / Question text · {(a)}: a lead-in · Its marks / Its sub-parts' marks · Show / Fold its
+  sub-parts · its grip: Drag to move it
+- _A row's tools, on hover_: Move up · Move down · Out a level · In a level: it becomes {(a)(iii)} / …: not possible
+  here; Add a part after it: the new part is {(c)} · Add a sub-part under it: the new part is {(b)(ii)}{, and (b)
+  becomes (b)(i)} · {(b)}: duplicate, delete…
+- _A row's menu (⋯, a right click, a long press)_: Add a part after {(b)} → {(c)} · Add a sub-part of {(b)} → {(b)(ii)}
+  · Move up → {(a)} · Move down · In a level · Out a level · Duplicate · Delete {(b)}{ and its sub-parts}
+- _A multiple-choice question's_: A multiple-choice question has no parts: its options are on the question.
+- _Its last row_: Add a part at the end (A new part at the end)
+- _Part's places, on the page and in a gap (Parts it can add here)_: {(a)(v)} after {(a)(iv)} · {(b)} before {(b)}: it
+  becomes {(c)} · {(a)(ii)(A)} under {(a)(ii)}: it becomes {(a)(ii)(A)} · {(a)} the first part; on hover: A new part
+  {(c)} here
+- _Messages_: {(c)} added: type what it asks / Moved: it is {(c)} now / In a level: it is {(b)(iii)} now / Out a level:
+  it is {(c)} now / Copied: the copy is {(d)} / {(b)} deleted, its marking with it / A written question keeps one part
+  at least / Three levels at most: (a), (i), (A) / It needs a part before it to go under / It is a part of its own
+  already / It is the first at its level / It is the last at its level / A part cannot go inside itself
+- _A piece's name on the page_: {(a)}: a lead-in, its label printed here (a lead-in's name before its sub-part's)
 
 **Tables**
 - _A table picked_: {3 columns} and {4 rows}{, its rows the options A to E}. {Picked: the cell in row 1, column 2. /
@@ -351,20 +374,25 @@ Found a mistake, or own something on this site and want it taken down? Write to 
   table keeps one {row} at least: delete the table instead / Pick two cells or more to merge them (a drag across them,
   or Shift-click) / {A} and {C} swapped
 
-**Properties: the Question tab**
-- _At its top_: This question — your copy of {2019 Q5} / a question of your own / the bank's question: your copy is
-  made when you save
-- _What is left to do_: No right answer is chosen / {(a)} has no marks / {(a)}'s marking is empty
+**This question, over it**
+- _Folded, a line_: This question · {6 marks} · {Waves} · “{summary}” / no summary yet · answer {B} / no answer chosen ·
+  {2 things} to finish · Details; on hover: The question's details, and every part's
+- _Open, at its top_: This question — your copy of {2019 Q5} / a question of your own / the bank's question: your copy
+  is made when you save [Fold]
+- _What is left to do_: {One thing / 2 things} to finish: No right answer is chosen / {(a)} has no marks / {(a)}'s
+  marking is empty (each picking its part)
 - _Summary_: What it asks, in a line — On its card in My questions, and what a search finds.
+- _Every part's table_: Part · Marks · Topic · Kind · Demand · Chall. (Challenging: fewer than half of candidates get
+  it right) · ⌄ {(a)}: relationships, what it depends on; a lead-in's row: lead-in · {5 marks}
 - _A part's fields_: Skills it also tests · Demand · Challenging: fewer than half of candidates get it right
 - _Its relationships_: {Relationships used} in {(a)} · Find one
-- _The parts' outline_: lead-in (in place of a part's summary) · A lead-in: its sub-parts carry the marks. (its card)
-- _Under the outline_: Add, move or remove a part from its caption on the page: + and ⋯, or drag it by its grip.
 - _What it depends on_: The first part depends on no other.
 - _…what prints when that is left out_: When {(a)} is left out of a paper, it prints — The value it uses, as the paper
   would give it — "^" raises to a space (m s^-2), "." between digits is the paper's decimal point.
-- _Messages_: {(c)} added: type what it asks / A written question keeps one part at least / {(b)} removed, its
-  marking with it / Moved: it is {(c)} now
+
+**Properties: a part picked**
+- _Its head_: Part {(a)(ii)} · {3 marks · Waves · numerical · routine} / a lead-in · {5 marks}
+- _A lead-in's_: A lead-in: its sub-parts carry the marks. (then its sub-parts, each picking it)
 
 **Versions and the original**
 - _Versions menu_: Now — with changes not saved yet / as saved / nothing saved yet · {Saved today at 14:05} [Show] [Go back to it] · The bank's question — as the bank

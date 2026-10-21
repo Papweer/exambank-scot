@@ -1,7 +1,7 @@
 # The question editor
 
 A page of the website (`/<course>/edit/<id>`: `site/js/editor.js`, `edmaths.js`, `edtext.js`, `edtables.js`,
-`eddetails.js`, `edpage.js`; `site/css/editor.css`) where a question is edited as printed and kept in the browser as
+`eddetails.js`, `edparts.js`, `edpage.js`; `site/css/editor.css`) where a question is edited as printed and kept in the browser as
 your own (`site/js/bank.js`). It was designed in rounds of clickable concepts drawing real questions, the user picking
 from each (2026-10-17); the picks are below with what was turned down, so it is not offered again. Devices: desktops,
 laptops and tablets (current Chrome, Edge, Firefox, Safari); phones view and practise only (the page says so).
@@ -31,16 +31,20 @@ laptops and tablets (current Chrome, Edge, Firefox, Safari); phones view and pra
 
 ## The page
 
-- Under the site's bar, the editor's own: the way back, the question's name and its saved state; Show original,
-  Versions, Cancel and Save. Under it the toolbar: Text, Formula, Picture, Table (each icon with a plus on its corner, so they read as adding
-  something; each then a click where it goes);
-  Pick several; group, ungroup, duplicate, delete; undo and redo; snapping; zoom. While text is typed in, the text's
-  tools take the toolbar's row.
-- The question's pieces at print scale, in order, each under a bar naming it (stem, (a), (a)(i)…), each part's marking
-  row right under it (a multiple-choice question's answer under it).
-- At the right a panel (a drawer on narrower screens) with two tabs: Picked (the selection's properties: position and
-  size in pt, rotation; a text's size, spacing and alignment; a table's sizes, lines, merge and split; an option's
-  right answer and swapping its contents) and Question (the question's details: below).
+- Under the site's bar, the editor's own in two rows (round 7): the way back, the question's name and its saved state,
+  Show original, Versions, Cancel and Save; then the tools in named groups: **Add** (Text, Formula, Picture, Table,
+  each icon with a plus on its corner and then a click where it goes; Part, below), **Edit** (undo, redo, duplicate,
+  delete), **Arrange** (Pick several, group, ungroup), **View** (snapping, zoom). While text is typed in, the text's
+  tools take the second row, saying what is typed in ("Typing in (a)(ii)").
+- At the left the sidebar, the question's parts (below, "Parts"); ‹ folds it away to a strip.
+- In the middle, over the question, its details folded to a line (below), then the pieces at print scale, in order,
+  each under its name (a click on it picks the part; "(a) ›" before a piece that prints a lead-in's label too), each
+  part's marking row right under it (a multiple-choice question's answer under it). The part worked on is outlined.
+- At the right the panel, only what is picked: the selection's properties (position and size in pt, rotation; a
+  text's size, spacing and alignment; a table's sizes, lines, merge and split; an option's right answer and swapping
+  its contents), with "In (a)(ii): its details" over them; or a part's details, a part picked by its name or its row;
+  with nothing picked, a word on what to do.
+- Below 1200 px wide the panel opens over the page from Properties; below 900 px the sidebar too, from Parts.
 
 ## Picking and moving
 
@@ -114,23 +118,45 @@ laptops and tablets (current Chrome, Edge, Firefox, Safari); phones view and pra
   a picked option). Options are reordered by swapping what they hold: the letters stay as printed and the answer goes
   with its contents. In a "which row" table the letters stay where they are and the answer goes with its row.
 
-## The question's details (the panel's Question tab)
+## Parts
 
-What is the question's (its type, marks, unit, the answer of a multiple-choice question; what is missing, a click
-showing the part), then the parts as an outline (2026-10-19: a lead-in among them, its sub-parts a step in), each row a
-card, the one last worked on open: marks, topic and skills, kind, routine or not, challenging, relationships, the parts
-it uses and what a paper prints for them (typed the typing aids' way and shown as it prints).
+The sidebar (`edparts.js`, round 7) lists the parts as a tree: a compact row a part, its label at its level ("(a)",
+"(i)", "(A)") in that level's colour, tree lines joining it to the part it is under, its marks (a lead-in's fainter:
+its sub-parts'); a lead-in folds; the row of the part in view is marked as the page scrolls; Question at the top picks
+the question. Pointing at a row shows its tools (on a touch screen the picked row shows them, and its grip): move up,
+move down, out a level, in a level, + a part after it, ↳ a sub-part under it, ⋯ (the same, duplicate, delete); each
+says what it makes of the part ("In a level: it becomes (a)(iii)"). A right click or a long press opens the menu.
+A row dragged (anywhere on it with a mouse; by its grip with a finger) moves up or down for its place and a step left
+or right for its level, at most one deeper than the part above it and never past (A): the rows open a gap where it will
+go, the gap names the label it will have, and the other rows show the labels they will have, those that change
+marked. Keys on a row: Alt+↑ ↓ move it, Tab and Shift+Tab change its level, Enter picks it. Add a part at the end is
+the list's last row.
 
-The parts' structure is changed on the page, from each part's caption over its piece (2026-10-19: the user found the
-Question tab no place for it): a grip to drag the part (mouse, pen or touch; a line shows where: before or after the
-part pointed at, after a part when over its marking, first under a lead-in on its lower half; its sub-parts go with it;
-the page scrolls near the window's top or foot); + (a menu naming what it adds by the label it will have: "(c) after
-(b)", "(b)(i) under (b)", "(b) after (a)" for a part it is under; three levels at most); ⋯ (move it up or down, its
-details in the Question tab, remove it; the same for a lead-in with no piece of its own whose label the piece prints).
-A marked part's first sub-part takes its marks, classification, answer space, what it uses (and what uses it) and its
-marking row, the part becoming a lead-in; a new sub-part is set where the question's others at its depth are, else a
-step in. Labels are always as printed and follow the order: the others are lettered again with their pieces, marking
-rows, slots and what depends on what.
+The toolbar's **Part** shows every place a part can go: on the page between the parts, the part in view kept where it
+is on the screen, and in the sidebar, each gap a dashed line opening on hover (a tap) to its places; each place at its
+level names the label the new part will have and what the part it pushes on becomes ("(a)(v) after (a)(iv)", "(a)
+before (a): it becomes (b)", "(a)(ii)(B) under (a)(ii): it becomes (a)(ii)(A)"). A click puts it there, typed in at
+once; Esc, Cancel or Part again lets go.
+
+Every change follows the same rules: the labels are lettered again from the tree; a part moved to another level takes
+that level's indent (its text and drawings; the question's own indents, else the house grid's), its label and those
+of the lead-ins it prints are placed again at their level's place, and its marking row's labels go to their level's
+cell (two in one cell one under the other; the question's number in the first row); a label printed as before keeps
+its exact place. A marked part getting its first sub-part is split: its text, marks, classification, answer space,
+what it uses (and what uses it) and marking become the (i), the part a lead-in whose label the (i)'s piece prints. A
+new part has no marks yet (one of the things to finish). After any change the rows slide to their new places, the part
+changed flashes (its sheet on the page too) and each row whose label changed says for a moment what it was ("was
+(ii)"); one undo step takes it back.
+
+## The question's details
+
+Over the question, a line saying what it has (its marks, unit, summary, what is left to do; a multiple-choice
+question's answer) opens in place (round 7) into its details: type, marks and unit; the right answer of a multiple-choice
+question (and its labels); the summary; what is missing, a click picking the part; Show the original, Reset; then every
+part's details in a table: marks, topic, kind, routine or not, challenging, and a row's ⌄ for the relationships used,
+the skills and the parts it uses. A part picked (its name on the page, its row) shows its details in the right panel:
+marks, topic and skills, kind, routine or not, challenging, relationships, the parts it uses and what a paper prints
+for them (typed the typing aids' way and shown as it prints); a lead-in's lists its sub-parts.
 
 ## Original and versions
 
@@ -165,7 +191,7 @@ Undo takes it back, Save keeps it).
 7. **Later, asked directly**: plus strips to add a column or row; columns and rows moved by their bars, the "which
    row" letters staying put ("Don't move the row letters").
 
-8. **Round 7 (2026-10-21)**: the user found adding and rearranging parts "a complete mess", the panel's two tabs
+8. **Round 7 (2026-10-21, built the same day)**: the user found adding and rearranging parts "a complete mess", the panel's two tabs
    unwanted (it should hold only what is picked, the question's details going elsewhere) and the bars hard to
    follow. Picked: the parts in an **outline** at the left, and the bars as **two rows** (the question's row, then the
    tools in named groups: Add, Edit, Arrange, View). Turned down: the parts on the page (a part's bar, + between
@@ -188,11 +214,9 @@ Undo takes it back, Save keeps it).
    **Round 7e**: the toolbar's Part says where the new part goes (the user's ask): picked **click a place** (every
    place a part can go, each at its level and named by the label it will have, "(a)(v) after (a)(iv)", "(a) before (a):
    it becomes (b)", "(a)(ii)(B) under (a)(ii): it becomes (a)(ii)(A)"; Esc lets go); turned down: a list of the places.
-   **Round 7f, open**: in the sidebar each gap is a dashed line opening to its places on hover (a tap on a touch
-   screen); on the page the places show between the parts and the part in view stays where it is on the screen as
-   they come and go.
-   The prototype: the website with a bar on top (`design/editor/build.py --serve`, port 8101; "Current
-   editor" there shows the site's).
+   **Round 7f**: in the sidebar each gap is a dashed line opening to its places on hover (a tap on a touch screen); on
+   the page the places show between the parts and the part in view stays where it is on the screen as they come and
+   go. Built into the site (2026-10-21); the prototype (`design/editor/`) removed, git keeps it.
 
 Open: tapping a table's lines directly on a real tablet (12 px targets in short rows; undo puts a line back) is to be
 tried on one.
@@ -221,5 +245,5 @@ LaTeX and need nothing more. A labelled arrow's length is `arrow`, which the edi
 
 ## Tests
 
-`npm test` walks the editor briefly (a copy edited and saved); `npm run test:editor` walks the whole of it (112
-checks, Firefox and Chromium: `BROWSER=chromium`; `ONLY=picking,touch,…` for some parts).
+`npm test` walks the editor briefly (a copy edited and saved); `npm run test:editor` walks the whole of it (134
+checks, Firefox and Chromium: `BROWSER=chromium`; `ONLY=picking,touch,details,…` for some parts).

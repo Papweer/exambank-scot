@@ -54,7 +54,7 @@ LOGO = {"sheet": "M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z", "
 HIDDEN = SITE / "hidden.json"                                    # {course: {questions: {id: why}, pictures: {src: why}}} (site/hide.py)
 CORE = ["fontmetrics", "maths", "mjtune", "layout", "piece", "scheme"]     # in dependency order
 SCRIPTS = ["ui.js", "app.js", "profiles.js", "bank.js", "sample.js", "nav.js", "themes.js", "browse.js", "practice.js", "booklet.js",
-           "builder.js", "cover.js", "library.js", "home.js", "editor.js", "edmaths.js", "edtext.js", "edtables.js", "eddetails.js", "edpage.js"]
+           "builder.js", "cover.js", "library.js", "home.js", "editor.js", "edmaths.js", "edtext.js", "edtables.js", "eddetails.js", "edparts.js", "edpage.js"]
                                                                  # (one scope: a file's top level may use only those before it)
 STYLES = ["structure.css", "nav.css", "themes.css", "browse.css", "practice.css", "builder.css", "cover.css", "library.css",
           "home.css", "editor.css"]

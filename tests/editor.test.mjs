@@ -153,8 +153,11 @@ async function touch() {
   await pause(450);
   await page.touchscreen.tap(p.x, p.y);
   check(await picked(page) === "o7", "touch: a second tap picks its label", await picked(page));
-  await page.click('[data-ed="drawer"][data-v="open"]');
+  await page.click('[data-ed="drawer"][data-v="item"]');
   check(await page.$(".ea-side.open") !== null, "touch: the panel opens over the page");
+  await page.click(".ed-scrim");
+  await page.click('[data-ed="drawer"][data-v="parts"]');
+  check(await page.$(".ea-parts.open .ed-orow") !== null, "touch: the parts open over the page");
   await ctx.close();
   const phone = await fresh({ viewport: { width: 390, height: 800 } });
   await phone.page.evaluate(() => editQuestion("modern_2025_p1_q4"));
@@ -631,76 +634,93 @@ async function details() {
   await open(page, "modern_2026_p2_q6");
   const Q = () => page.evaluate(() => JSON.parse(JSON.stringify({ parts: ED.q.parts, meta: ED.q.meta, marks: ED.q.marks, ms: Object.fromEntries(Object.entries(ED.q.ms).map(([k, v]) => [k, v.marks])) })));
   const q0 = await Q();
-  const cards = await page.evaluate(() => ({ n: document.querySelectorAll(".dt-part").length, lead: [...document.querySelectorAll(".dt-part .dim")].filter(e => e.textContent === "lead-in").length,
-                                             open: document.querySelectorAll('.dt-part[data-open="true"]').length, spec: !!document.querySelector('[data-dt="spec"]') }));
-  check(cards.n === 6 && cards.lead === 1 && cards.open === 1 && !cards.spec, "details: a row for each part, (a) a lead-in, one open (no \"on the course\")", JSON.stringify(cards));
-  await page.click('.dt-pbody [data-dt-act="marks"][data-d="1"]');
+  const rows = await page.evaluate(() => ({ n: document.querySelectorAll(".ed-orow[data-k]").length, lead: document.querySelectorAll(".ed-orow.lead").length, labels: [...document.querySelectorAll(".ed-orow[data-k] .ed-olbl")].map(e => e.textContent).join(" ") }));
+  check(rows.n === 6 && rows.lead === 1 && rows.labels === "(a) (i) (ii) (b) (c) (d)", "parts: a row a part in the sidebar, its label at its level, (a) a lead-in", JSON.stringify(rows));
+  // the details over the question: a line, opening with every part's in a table
+  check((await page.textContent(".dt-topline")).includes("This question"), "details: a line over the question says what it has");
+  await page.click(".dt-topline");
+  check(await page.evaluate(() => document.querySelectorAll(".ed-dt tbody tr[data-k]").length) === 6, "details: opened, every part's in its table");
+  await page.click('.ed-dt tr[data-k="a.i"] [data-dt-act="marks"][data-d="1"]');
   let q1 = await Q();
-  check(q1.parts.find(p => p.label === "a.i").marks === 2 && q1.marks === q0.marks + 1 && q1.ms["a.i"] === "2", "details: a mark more, the total and the marking row follow", `${q1.marks} ${q1.ms["a.i"]}`);
-  await page.selectOption('.dt-pbody select[data-dt="topic"]', "PW.standard_model");
+  check(q1.parts.find(p => p.label === "a.i").marks === 2 && q1.marks === q0.marks + 1 && q1.ms["a.i"] === "2", "details: a mark more in the table, the total and the marking row follow", `${q1.marks} ${q1.ms["a.i"]}`);
+  await page.selectOption('.ed-dt tr[data-k="a.i"] select[data-dt="topic"]', "PW.standard_model");
   q1 = await Q();
   check(q1.parts.find(p => p.label === "a.i").meta.topic === "PW.standard_model" && q1.meta.topics.includes("PW.standard_model"), "details: the topic set, the question's topics follow");
-  await page.click('.dt-pbody [data-dt-act="demand"][data-v="non"]');
+  await page.click('.ed-dt tr[data-k="a.i"] [data-dt-act="demand"][data-v="non"]');
   q1 = await Q();
   check(q1.parts.find(p => p.label === "a.i").meta.routine === false && q1.meta.routine === false, "details: non-routine, so is the question");
-  await page.click('.dt-pbody [data-dt-act="rels"]');
+  // a part picked in the sidebar: its details in the panel
+  await page.click('.ed-orow[data-k="a.i"] .ed-olbl');
+  await pause(600);                                          // (the page scrolling to the part: a menu opened meanwhile closes)
+  check((await page.textContent(".ea-side .ed-phead b")) === "Part (a)(i)", "details: a part picked in the sidebar, its details in the panel");
+  await page.click('.ea-side [data-dt-act="rels"]');
   await page.fill(".dt-relpop [data-dt-find]", "hf");
   const shown = await page.evaluate(() => [...document.querySelectorAll(".dt-rel")].filter(e => !e.hidden).map(e => e.textContent.trim()));
   check(shown.length >= 2 && shown.every(s => s.toLowerCase().includes("hf")), "details: a search narrows the relationships", shown.join(" "));
   await page.check('.dt-relpop input[value="E=hf"]');
   await page.click('.dt-relpop [data-dt-act="close"]');
   check((await Q()).parts.find(p => p.label === "a.i").meta.formulas.includes("E=hf"), "details: a relationship ticked");
-  await page.click('.dt-phead[data-k="b"]');
-  await page.click('.dt-pbody [data-dt-act="dep"][data-v="a.ii"]');
-  await page.fill('.dt-pbody textarea[data-dt="given"]', "The mass of nucleus X is 3.9 x 10^-25 kg.");
-  await page.locator('.dt-pbody textarea[data-dt="given"]').blur();
+  await page.click('.ed-orow[data-k="b"] .ed-olbl');
+  await pause(600);
+  await page.click('.ea-side [data-dt-act="dep"][data-v="a.ii"]');
+  await page.fill('.ea-side textarea[data-dt="given"]', "The mass of nucleus X is 3.9 x 10^-25 kg.");
+  await page.locator('.ea-side textarea[data-dt="given"]').blur();
   const b = (await Q()).parts.find(p => p.label === "b");
   check(b.depends_on?.join() === "a.ii" && b.given?.some(r => r.sup && r.s === "−25") && b.given.some(r => r.s.includes("3.9 × 10")), "details: (b) uses (a)(ii); what is printed for it, its power raised", JSON.stringify(b.given));
+  // the parts: (c) up a place by its tool on hover, the rows saying what they were
   const cText = await page.evaluate(() => ED.q.pieces.c.objects.find(o => o.t === "text").id);
-  await page.click('.ed-block[data-key="c"] [data-dt-act="partmenu"]');
-  await page.click('.pop [data-dt-act="move"][data-k="c"][data-d="-1"]');
+  await page.hover('.ed-orow[data-k="c"]');
+  await page.click('.ed-orow[data-k="c"] .ed-oacts [data-op="up"]');
   q1 = await Q();
-  const moved = await page.evaluate(id => ({ text: ED.q.pieces.b.objects.some(o => o.id === id), slots: ED.q.pieces.b.objects.filter(o => o.t === "slot").map(o => o.part), ms: (function slots(l) { return l.flatMap(o => o.t === "slot" ? [o] : [...slots(o.children || []), ...(o.cells || []).flatMap(c => slots(c.children || []))]); })(ED.q.ms.b.objects).map(o => o.part) }), cText);
-  check(moved.text && moved.slots.every(p => p === "b") && moved.ms.every(p => p === "b") && q1.parts.find(p => p.label === "c").depends_on?.join() === "a.ii", "details: (c) moved up is (b), and the old (b) (with what it uses) is (c)", JSON.stringify(moved));
+  const moved = await page.evaluate(id => ({ text: ED.q.pieces.b.objects.some(o => o.id === id), slots: ED.q.pieces.b.objects.filter(o => o.t === "slot").map(o => o.part), ms: (function slots(l) { return l.flatMap(o => o.t === "slot" ? [o] : [...slots(o.children || []), ...(o.cells || []).flatMap(c => slots(c.children || []))]); })(ED.q.ms.b.objects).filter(o => o.k !== "num").map(o => o.part),
+    was: [...document.querySelectorAll(".ed-was")].map(e => e.textContent).join() }), cText);
+  check(moved.text && moved.slots.every(p => p === "b") && moved.ms.every(p => p === "b") && q1.parts.find(p => p.label === "c").depends_on?.join() === "a.ii", "parts: (c) moved up by its tool is (b), and the old (b) (with what it uses) is (c)", JSON.stringify(moved));
+  check(moved.was.includes("was (c)") && moved.was.includes("was (b)"), "parts: after the move each relabelled row says what it was", moved.was);
   await page.keyboard.press("Control+z");
   await pause(300);
-  await page.click('.ed-block[data-key="a.i"] [data-dt-act="partmenu"]');
-  check(await page.evaluate(() => [...document.querySelectorAll('.pop [data-dt-act="remove"]')].map(b => b.dataset.k).join()) === "a.i,a",
-        "details: ⋯ on (a)(i)'s caption moves or removes it, or (a), whose label its piece prints");
-  await page.click('.pop [data-dt-act="remove"][data-k="a.i"]');
+  // (a)(i) deleted from its menu: (a)(ii) is (a)(i), and carries (a)'s label
+  await page.click('.ed-orow[data-k="a.i"]', { button: "right" });
+  await page.click('.pop [data-op="remove"][data-k="a.i"]');
   const gone = await page.evaluate(() => ({ labels: ED.q.parts.map(p => p.label).join(), slots: ED.q.pieces["a.i"].objects.filter(o => o.t === "slot" && o.k === "label").map(o => o.part).sort().join() }));
-  check(gone.labels === "a,a.i,b,c,d" && gone.slots === "a,a.i", "details: (a)(i) removed, (a)(ii) is (a)(i) and carries (a)'s label", JSON.stringify(gone));
+  check(gone.labels === "a,a.i,b,c,d" && gone.slots === "a,a.i", "parts: (a)(i) deleted, (a)(ii) is (a)(i) and carries (a)'s label", JSON.stringify(gone));
   await page.keyboard.press("Control+z");
-  // dragged by the grip on its caption onto (b)'s piece's upper half, (c) goes before it (the page zoomed out to show both)
-  for (let k = 0; k < 4; k++) await page.click('[data-ed="zoom"][data-d="-1"]');
-  await page.evaluate(() => document.querySelector('.ed-block[data-key="b"]').scrollIntoView({ block: "center" }));
-  await pause(200);
-  const cGrip = await page.locator('.ed-block[data-key="c"] .ed-pgrip').boundingBox(), bBlock = await page.locator('.ed-block[data-key="b"]').boundingBox();
-  await page.mouse.move(cGrip.x + cGrip.width / 2, cGrip.y + cGrip.height / 2);
-  await page.mouse.down();
-  await page.mouse.move(bBlock.x + bBlock.width / 2, bBlock.y + Math.min(40, bBlock.height * 0.25), { steps: 6 });
-  await page.mouse.up();
-  check(await page.evaluate(id => ED.q.pieces.b.objects.some(o => o.id === id), cText), "details: (c) dragged above (b) is (b)");
-  await page.keyboard.press("Control+z");
-  await page.click('[data-ed="zoom"][data-d="0"]');
-  // + under (b), a marked part: (b)(i) takes its marks, what it uses and its marking; (b) is a lead-in
-  const bWas = (await Q()).parts.find(p => p.label === "b"), bRowMarks = (await Q()).ms.b;
   await pause(300);
-  await page.click('.ed-block[data-key="b"] [data-dt-act="addmenu"]');
-  check(/^\(b\)\(i\) under \(b\)$/.test(await page.textContent('.pop [data-dt-act="addunder"]')) && /^\(c\) after \(b\)$/.test(await page.textContent('.pop [data-dt-act="add"]')),
-        "details: + on (b)'s caption names what it adds: (c) after it, (b)(i) under it");
-  await page.click('.pop [data-dt-act="addunder"]');
+  // (c) dragged above (b) in the sidebar: the gap names what it will be
+  const cr = await page.locator('.ed-orow[data-k="c"]').boundingBox(), br = await page.locator('.ed-orow[data-k="b"]').boundingBox();
+  await page.mouse.move(cr.x + 60, cr.y + cr.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(cr.x + 60, br.y + 4, { steps: 8 });
+  const gap = await page.evaluate(() => document.querySelector(".ed-place .ed-placelbl")?.textContent);
+  await page.mouse.up();
+  check(gap === "(b)" && await page.evaluate(id => ED.q.pieces.b.objects.some(o => o.id === id), cText), "parts: (c) dragged above (b) is (b), its gap saying so", gap);
+  await page.keyboard.press("Control+z");
+  await pause(300);
+  // (b) in a level: under (a), it is (a)(iii), its text at the (a)(ii)'s indent
+  await page.hover('.ed-orow[data-k="b"]');
+  await page.click('.ed-orow[data-k="b"] .ed-oacts [data-op="indent"]');
+  const ind = await page.evaluate(() => { const p = ED.q.pieces["a.iii"], t = p?.objects.find(o => o.t === "text"), t2 = ED.q.pieces["a.ii"].objects.find(o => o.t === "text");
+    return { label: p?.objects.find(o => o.t === "slot" && o.k === "label")?.part, x: t && Math.round(t.x * 10) / 10, at: Math.round(t2.x * 10) / 10 }; });
+  check(ind.label === "a.iii" && ind.x === ind.at, "parts: (b) in a level is (a)(iii), its text at its level's indent", JSON.stringify(ind));
+  await page.keyboard.press("Control+z");
+  await pause(300);
+  // a sub-part under (b), a marked part: (b)(i) takes its marks, what it uses and its marking; (b) is a lead-in
+  const bWas = (await Q()).parts.find(p => p.label === "b"), bRowMarks = (await Q()).ms.b;
+  await page.hover('.ed-orow[data-k="b"]');
+  check((await page.getAttribute('.ed-orow[data-k="b"] .ed-oacts [data-op="sub"]', "title")).includes("the new part is (b)(ii), and (b) becomes (b)(i)"), "parts: a row's ↳ names what it adds and what the part becomes");
+  await page.click('.ed-orow[data-k="b"] .ed-oacts [data-op="sub"]');
   await pause(200);
   const sub1 = await Q(), bi = sub1.parts.find(p => p.label === "b.i");
-  check(await page.evaluate(() => ET?.ref?.fk) === "q:b.i" && sub1.parts.find(p => p.label === "b").marks == null && bi?.marks === bWas.marks && bi.depends_on?.join() === "a.ii" && sub1.ms["b.i"] === bRowMarks && !("b" in sub1.ms),
-        "details: a sub-part under (b) takes its marks, what it uses and its marking, typed in at once", JSON.stringify(bi));
+  check(await page.evaluate(() => ET?.ref?.fk) === "q:b.ii" && sub1.parts.find(p => p.label === "b").marks == null && bi?.marks === bWas.marks && bi.depends_on?.join() === "a.ii" && sub1.ms["b.i"] === bRowMarks && !("b" in sub1.ms),
+        "parts: a sub-part under (b): (b)(i) takes its marks, what it uses and its marking; the new (b)(ii) typed in at once", JSON.stringify(bi));
   await page.keyboard.press("Escape"); await page.keyboard.press("Escape");
   await page.keyboard.press("Control+z");
   await pause(300);
-  await page.click('.ed-block[data-key="d"] [data-dt-act="addmenu"]');
-  await page.click('.pop [data-dt-act="add"][data-k="d"]');
+  // the toolbar's Part: the places shown on the page; the one after (d) adds (e), typed in at once
+  await page.click('[data-pt="addpart"]');
+  check(await page.$$eval(".ed-pslots .ed-slot", n => n.length) > 3 && await page.$$eval(".ed-gapz", n => n.length) > 3, "parts: Part shows the places, on the page and in the sidebar");
+  await page.click('.ed-pslots .ed-slot[data-op="after"][data-k="d"]');
   await pause(200);
-  check(await page.evaluate(() => ET?.ref?.fk) === "q:e", "details: a part added after (d) is (e), typed in at once");
+  check(await page.evaluate(() => ET?.ref?.fk) === "q:e" && !(await page.$(".ed-pslots")), "parts: the place after (d) adds (e), typed in at once, the places gone");
   await page.keyboard.type("Explain your answer.");
   await page.keyboard.press("Escape"); await page.keyboard.press("Escape");
   const warns = await page.evaluate(() => [...document.querySelectorAll(".dt-wl")].map(e => e.textContent));

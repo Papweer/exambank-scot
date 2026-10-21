@@ -7,8 +7,8 @@
 // picker), themes.js (the colour schemes), browse.js (Browse and a question's page), practice.js, booklet.js (a paper's
 // pages as printed), builder.js (the paper builder), cover.js (the covers and their editor), library.js (My library),
 // home.js (the start page), and the question editor: editor.js, edmaths.js, edtext.js, edtables.js, eddetails.js,
-// edpage.js (its page). A course's data is fetched when it is chosen (data/<course>/course.json), its questions a paper
-// at a time.
+// edparts.js, edpage.js (its page). A course's data is fetched when it is chosen (data/<course>/course.json), its
+// questions a paper at a time.
 const ZOOMS = [0.75, 0.875, 1, 1.125, 1.25, 1.5, 1.75, 2]; // of the printed size
 const PAGE = { w: 595.28, h: 841.89 };                     // A4, pt
 

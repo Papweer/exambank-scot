@@ -142,7 +142,11 @@ async function bkNew(type) {                                // a new question, i
     q.ms_style = structuredClone(base.ms_style);
     q.parts = [{ label: "a", marks: null, space: 150, meta: {} }];
     q.pieces.a = { w: 457.9, h: 13.29, objects: [{ id: next(), t: "slot", k: "label", part: "a", x: 27.6, y: 0 }, text(50.28, 380), { id: next(), t: "slot", k: "marks", part: "a", x: 457.9, y: 0 }] };
-    q.ms.a = dtNewRow(base, null, "a", next);
+    q.ms.a = ptNewRow(base, next);                         // (an empty row of the scheme's grid: its marks, (a) in the label column)
+    const mine = list => { for (const o of list) { if (o.t === "slot" && o.part === "+") o.part = "a"; mine(edKids(o) || []); } };
+    mine(q.ms.a.objects);
+    const at = ptGrid(base).ms[0], cell = at && q.ms.a.objects.find(o => o.t === "table")?.cells.find(c => c.c === at.c);
+    if (cell) cell.children.push({ id: next(), t: "slot", k: "label", part: "a", x: at.x, y: at.y });
   }
   await bkPutRec({ q, versions: [] });
   bkKeep();

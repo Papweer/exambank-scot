@@ -42,7 +42,7 @@ change of address with `onRoute(fn)` (their windows close when left).
   drawing questions), `app.js` (the course, loading, routing, share codes), `profiles.js` (what a course is beyond its
   data), `bank.js` (your questions), `sample.js` (stand-ins), `nav.js`, `themes.js`, `browse.js`, `practice.js`,
   `booklet.js`, `builder.js`, `cover.js`, `library.js`, `home.js` (the start page), and the editor's `editor.js`, `edmaths.js`, `edtext.js`,
-  `edtables.js`, `eddetails.js`, `edpage.js`.
+  `edtables.js`, `eddetails.js`, `edparts.js`, `edpage.js`.
 - `site/css/*.css` in the order `build.py` lists them (`STYLES`); `structure.css` holds the site's components and the
   colour roles every scheme fills (`docs/website_design.md`, "Colours").
 - Page classes carry their page's prefix (`b-`, `pr-`, `bd-`, `cv-`, `lb-`, `hm-`, the editor's `ed-`, `ea-`, `dt-`) and never reuse
