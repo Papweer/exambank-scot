@@ -1,0 +1,96 @@
+# The fonts
+
+Two families, written into `site/fonts/` by `tools/sqa_font.py`: `sqa-font`, the text of every question and marking
+scheme, and `sqa-code`, its code family (a program's listing, a run `{"font": "code"}`). Both are traced from images
+of the designs the papers print, so no font program of anyone else's is in them; their widths and kerning are
+measured from the papers. The layout model measures text with their metrics (`site/fonts/metrics.json`), MathJax
+draws a formula's digits from sqa-font and its operators from the traced Symbol (`shared/mathjax/glyphs.json`).
+
+## Why traced
+
+A font file is a program, protected wherever the site is read; a typeface's design is protected in the US not at
+all, and in the UK until 25 years after fonts of it were first sold (CDPA s.55). So the fonts copy designs, never
+files: every source is a design first sold before 2001, rendered as an image and traced into new outlines. The papers'
+own face since 2016, Trebuchet 2010, is a redrawing first sold in 2010, protected in the UK until 2036: nothing is
+traced from it, and sqa-font draws Trebuchet MS's shapes on its widths and kerning (measured facts). No name in the
+fonts is another's (no Microsoft, Monotype, Trebuchet or Courier), their embedding is unrestricted
+(`tools/tests/test_fonts.py`). Going live: `docs/site.md`.
+
+## The sources (`tools/trace_font.py`, `FAMILIES`)
+
+| family      | source                                                         | for                                                |
+|-------------|----------------------------------------------------------------|----------------------------------------------------|
+| `trebuchet` | Trebuchet MS 1.22, Microsoft's Core fonts for the Web (1998)  | sqa-font's letters, digits and punctuation         |
+| `courier`   | Courier New 2.82, the Core fonts for the Web (1998)            | sqa-code                                           |
+| `symbol`    | Symbol (Monotype, 1989)                                        | ×, −, ±, Greek, arrows in text; MathJax's operators |
+| `wingdings` | Wingdings (1990)                                               | ticks, crosses, boxes, bullets                     |
+| `mtextra`   | MathType's MT Extra                                            | ℝ ℤ ℚ ℕ ℂ, ⋯ ⋮, ∓, ∘, ≪ ≫, ⇄ …                     |
+| `arial`     | Arial                                                          | ►                                                  |
+
+The Core fonts' files go in `cache/font_sources/corefonts/trebuc/` and `…/courie/` (not in git): trebuc32.exe and
+courie32.exe from the Core fonts for the Web, unpacked with `cabextract -d <folder> <file>.exe`. The others are the
+installed copies (`fonts.SYSTEM_DIRS`). A symbol-encoded font's characters are read through its code table
+(`converter/symbols.py`'s, and `MTEXTRA_MORE`). Each family is traced for every character its source has in `KEEP`'s
+blocks: Latin, Greek, punctuation, letterlike and number forms, arrows, maths, shapes and dingbats; no Cyrillic,
+Armenian, Hebrew or Arabic.
+
+## Tracing (`tools/trace_font.py`)
+
+FreeType renders each character, unhinted, at 2 pixels a font unit of a 2048-unit em (4096 px an em; a glyph FreeType
+cannot rasterise that large at half or a quarter of it); its ink (coverage over half) goes to potrace, whose cubic
+curves fontTools turns into TrueType's quadratic ones within 0.25 units, placed where the image was, on the source's
+advance. Nothing of the source's outline data is read. The traces are `shared/fonts/traced/<family>-<Style>.ttf` (in
+git), a few minutes for every family:
+
+```
+.venv/bin/python tools/trace_font.py                    every family
+.venv/bin/python tools/trace_font.py symbol mtextra     those named
+```
+
+A glyph changed by hand: open its family's traced file in FontForge, change it, save it as TrueType to the same file,
+and list the character in `shared/fonts/traced/edited.json` (`{family: {style: "characters"}}`), which a new trace
+keeps as it is. Drawing a letter to look like Trebuchet 2010's would copy that protected design: change it to your own
+eye, not to the papers'.
+
+## Building (`tools/sqa_font.py`)
+
+Each character of sqa-font has a source (recorded per style in `shared/fonts/sqa-font-sources.json`):
+
+- `2010`: printed in Trebuchet 2010 in the 2016+ papers: Trebuchet MS's trace on Trebuchet 2010's advance (the most
+  common of its letter boxes on the papers' pages), the width it gains or loses shared between its side bearings in
+  their proportion;
+- `ms`: Trebuchet MS's trace on its own advance, for what the 2010 papers never print;
+- `symbol`: Symbol's, for the symbols the papers take from it in text, unless the 2010 papers print the character in
+  Trebuchet 2010 more often; its construct pieces stay out (they belong to maths);
+- `mtextra`, `wingdings`, `arial`: what neither has;
+- `derived`: drawn as another (a no-break space, a non-breaking hyphen) or an empty fixed space of InDesign's width;
+- `made`: drawn from the style's own glyphs: ① to ⑳, the superscript and subscript digits (the 1998 font's ¹ scale),
+  the vulgar fractions (laid out as its ½), ﬀ ﬃ ﬄ, ‟, the lines ─ │ ‖, the equilibrium arrows ⇌ ⇋ (Symbol's
+  harpoon, its barb lowered, where Higher Chemistry prints ⇌), ⇆, ↿ ⇂.
+
+Every style has the same characters. A made glyph's width is Trebuchet 2010's where the papers print it, else its
+construction's. Kerning is the papers' letter gaps in Trebuchet 2010, kept for pairs whose occurrences agree; a pair
+reaches every character drawn with the same glyph (characters drawn alike share one). Vertical metrics are the
+layout's (`ASCENT`, `DESCENT`), the same for typo, hhea and win. sqa-code is the traced Courier New cut to sqa-font's
+characters, on sqa-font's vertical metrics, so code sits on text's baselines.
+
+The papers are read once each for their letters' widths and gaps, their spaces and what they print in Symbol (kept in
+`cache/fonts/` by the PDF's size and time; a Symbol glyph the text trace cannot name is recognised by its shape against
+the installed Symbol, only to count it). `--check` shows what would change: characters added and dropped, widths,
+outlines and kerning. After a rebuild: `tools/mathjax_glyphs.py`, the layout fixtures
+(`tools/tests/make_layout_fixtures.py`) and `npm run test:layout` (`docs/adding_a_course.md`), then the sample sweep
+(`tools/regress.py sweep`): the converter's layout and look checks measure with these fonts.
+
+## Checking
+
+- `tools/glyph_compare.py` renders each traced family and its source at one origin and measures them (how far the
+  outlines get apart, the share of ink only one draws, the advances), flags what passes the limits and writes the
+  review page's Glyphs tab (`tools/devsite/glyphs/`, not in git): each family's characters, the source filled and
+  the trace outlined over it, with how often the questions use each. Every glyph is within 3 font units of its
+  source.
+- `tools/tests/test_fonts.py`: the metrics are the fonts' own, every style and its WOFF2 hold the same characters,
+  sqa-code is fixed-width on sqa-font's baselines, no name is another's, embedding is unrestricted, a circled number
+  encloses its digits.
+
+Figures and the printed originals (AH Mathematics) are drawn from the papers' own pages, their text as outlines: a
+reproduction of the papers, not a font (`docs/site.md`, "Going live").

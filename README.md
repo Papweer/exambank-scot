@@ -64,7 +64,7 @@ COURSE=<course> before each (default higher-physics):
 .venv/bin/python tools/export_site.py                     # 6 again, with the labels: the course joins the site
 .venv/bin/python tools/serve.py                           # the review page: http://127.0.0.1:8770/tools/devsite/review.html
 .venv/bin/python tools/sqa_font.py                        # sqa-font and its metrics, what changed (new papers: kerning)
-.venv/bin/python tools/trace_font.py                      # the traced fonts (rarely: docs/site.md, "Going live")
+.venv/bin/python tools/trace_font.py                      # the traced fonts sqa-font is built from (rarely: docs/fonts.md)
 .venv/bin/python tools/glyph_compare.py                   # traces against their sources (the review page's Glyphs tab)
 ```
 
@@ -95,6 +95,7 @@ npm run test:editor                         # the whole question editor, a few m
 - `docs/editor.md`: the question editor as built, and its design rounds' picks.
 - `docs/adding_a_course.md`: a new subject, step by step, and where its papers are.
 - `docs/subjects.md`: every SQA subject's exams, what the site must handle for them and what to build.
+- `docs/fonts.md`: sqa-font and sqa-code: traced from the designs the papers print, built, checked.
 - `docs/known_issues.md`: what is wrong and left for later.
 
 ## Working on it

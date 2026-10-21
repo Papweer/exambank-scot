@@ -1,7 +1,7 @@
 """The fonts the papers print, traced: each character rendered as an image and the image traced into new outlines, so
-the site's fonts carry the designs but none of the font programs (docs/site.md, "Going live": the US protects a
-font's program, not its design; the UK protects a design until 25 years after it was first sold, CDPA s.55, so
-every source here is from before 2001).
+the site's fonts carry the designs but none of the font programs (docs/fonts.md: the US protects a font's program,
+not its design; the UK protects a design until 25 years after it was first sold, CDPA s.55, so every source here is
+from before 2001).
 
 How: FreeType renders the character from the source font, unhinted, at PX_PER_UNIT pixels a font unit of a 2048-unit
 em (an image: nothing of the font's outline data is read here); potrace traces the image (its ink: coverage over
