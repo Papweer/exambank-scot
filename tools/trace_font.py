@@ -1,22 +1,33 @@
-"""Trebuchet MS traced: each character rendered as an image and the image traced into new outlines, so sqa-font
-carries Trebuchet MS's design but none of its font program (docs/site.md, "Going live"; the US protects a font's
-program, not its design; in the UK the design of 1996 is free to copy since 2022, CDPA s.55).
+"""The fonts the papers print, traced: each character rendered as an image and the image traced into new outlines, so
+the site's fonts carry the designs but none of the font programs (docs/site.md, "Going live": the US protects a
+font's program, not its design; the UK protects a design until 25 years after it was first sold, CDPA s.55, so
+every source here is from before 2001).
 
-How: FreeType renders the character from the source font, unhinted, at PX_PER_UNIT pixels a font unit (an image:
-nothing of the font's outline data is read here); potrace traces the image (its ink: coverage over half) into cubic
-curves; fontTools turns them into TrueType's quadratic ones (within MAX_ERR font units) and the outline is placed
-where the image was, on its own advance (the source's advance width, a measured fact). The traced fonts are checked
-against their source by tools/glyph_compare.py ("traced": the review page's Glyphs tab).
+How: FreeType renders the character from the source font, unhinted, at PX_PER_UNIT pixels a font unit of a 2048-unit
+em (an image: nothing of the font's outline data is read here); potrace traces the image (its ink: coverage over
+half) into cubic curves; fontTools turns them into TrueType's quadratic ones (within MAX_ERR units) and the outline is
+placed where the image was, on the source's advance (a measured fact). Every traced font has a 2048-unit em.
 
-  .venv/bin/python tools/trace_font.py --pilot      PILOT's characters only, for a first look
-  .venv/bin/python tools/trace_font.py              every character (chars()), every style
+Families (FAMILIES), what sqa_font.py builds the site's fonts from:
+- "trebuchet": Trebuchet MS (sqa-font's text), from the Core fonts for the Web (1.22, 1998), which Microsoft gave
+  away with a licence to use them: the design of 1996;
+- "courier": Courier New (sqa-code), the Core fonts' (2.82, 1998);
+- "symbol": Symbol (Monotype, 1989): the papers' ×, −, ±, Greek and arrows, MathJax's operators and brackets;
+- "wingdings" (1990), "mtextra" (MathType's MT Extra), "arial" (Arial's ►): what the papers print in them that the
+  others lack (ticks, crosses and boxes; ℝ, ℤ, ⋯, ∓…), each from the font the papers print it in.
+The Core fonts' files go in CORE (cache/font_sources/corefonts/<trebuc|courie>/, unpacked from trebuc32.exe and
+courie32.exe with cabextract); the others are the installed copies. A family's characters: everything its source has
+in KEEP's blocks (no Cyrillic, Armenian, Hebrew or Arabic), a symbol-encoded font's through its code table.
 
-Sources (source()): the installed Trebuchet MS (5.15, 2016) or the Core fonts for the Web's (1.22, 1998), which
-Microsoft gave away with a licence to use them: SOURCE says which (the two compared first: glyph_compare.py
-trebuchet-1998). The Core fonts' file go in CORE (cache/font_sources/corefonts/trebuc/, from trebuc32.exe, unpacked
-with cabextract). Written to cache/traced/traced-<Style>.ttf.
+  .venv/bin/python tools/trace_font.py                    every family
+  .venv/bin/python tools/trace_font.py trebuchet symbol   those named
+  .venv/bin/python tools/trace_font.py --pilot            PILOT's characters of Trebuchet MS, for a first look
+
+Writes shared/fonts/traced/<family>-<Style>.ttf (FontForge opens them). A glyph changed there by hand is listed in
+shared/fonts/traced/edited.json ({family: {style: "characters"}}) and kept as it is when the family is traced again.
+The traced fonts are checked against their sources by tools/glyph_compare.py (the review page's Glyphs tab).
 """
-import argparse, ctypes, os, re, subprocess, sys
+import argparse, ctypes, json, os, re, subprocess, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import freetype
 import numpy as np
@@ -31,40 +42,80 @@ from fontTools.pens.cu2quPen import Cu2QuPen
 from fontTools.svgLib.path import parse_path
 from fontTools.ttLib.tables._g_l_y_f import Glyph
 import fonts
-from common import ROOT
+from common import ROOT, SHARED_DIR
+from converter.symbols import symbol_char, is_unnamed, _WINGDINGS, _MTEXTRA
 
-SYSTEM_FILES = {"Regular": "trebuc.ttf", "Bold": "trebucbd.ttf", "Italic": "trebucit.ttf", "BoldItalic": "trebucbi.ttf"}
-CORE = os.path.join(ROOT, "cache", "font_sources", "corefonts", "trebuc")
-SOURCE = "installed"            # or "1998": the Core fonts' copy
-OUT = os.path.join(ROOT, "cache", "traced")
-PX_PER_UNIT = 2                 # the images' pixels a font unit (2048 units an em: 4096 px)
+STYLES = ("Regular", "Bold", "Italic", "BoldItalic")
+CORE = os.path.join(ROOT, "cache", "font_sources", "corefonts")
+OUT = os.path.join(SHARED_DIR, "fonts", "traced")
+EDITED = os.path.join(OUT, "edited.json")
+UPEM = 2048                     # every traced font's em
+PX_PER_UNIT = 2                 # the images' pixels a font unit (4096 px an em)
 MAX_ERR = 0.25                  # font units: a quadratic curve's furthest from potrace's cubic
 POTRACE = ["potrace", "-b", "svg", "--flat", "-u", "100", "-a", "1.0", "-O", "0.2", "-t", "2", "-o", "-", "-"]
-LEFT_OUT = [(0x0000, 0x001F), (0x007F, 0x009F), (0x0400, 0x052F), (0x0530, 0x058F)]   # controls, Cyrillic, Armenian
+KEEP = [(0x20, 0x7E), (0xA0, 0x2FF), (0x370, 0x3FF), (0x1E00, 0x1EFF), (0x2000, 0x2BFF), (0xFB00, 0xFB06)]
+
+
+def _symbol(low):
+    c = symbol_char(chr(0xF000 | low), True)
+    return c if c and not is_unnamed(c) else None
+
+
+# family: ({style: file}, the Core fonts' folder or None (the installed copy), a symbol-encoded font's {low code:
+# character} reader or None (a Unicode font), the characters it is traced for or None (all KEEP's))
+FAMILIES = {
+    "trebuchet": ({"Regular": "trebuc.ttf", "Bold": "trebucbd.ttf", "Italic": "trebucit.ttf", "BoldItalic": "trebucbi.ttf"},
+                  "trebuc", None, None),
+    "courier": ({"Regular": "cour.ttf", "Bold": "courbd.ttf", "Italic": "couri.ttf", "BoldItalic": "courbi.ttf"},
+                "courie", None, None),
+    "symbol": ({"Regular": "symbol.ttf"}, None, _symbol, None),
+    "wingdings": ({"Regular": "wingding.ttf"}, None, _WINGDINGS.get, None),
+    "mtextra": ({"Regular": "mtextra.ttf"}, None, lambda low: _MTEXTRA.get(low, (None, None))[1], None),
+    "arial": ({"Regular": "arial.ttf"}, None, None, "►"),
+}
 PILOT = {"Regular": "aegsR&@0123456789Qfj%", "Bold": "agR", "Italic": "afg", "BoldItalic": "ag"}
-STYLES = tuple(SYSTEM_FILES)
 
 
-def core_file(style):
-    return os.path.join(CORE, SYSTEM_FILES[style])
+def source(family, style):
+    """a family's source file for a style (a file name matched in any case: the Core fonts' Trebucbd.ttf), or None"""
+    files, core, *_ = FAMILIES[family]
+    if style not in files:
+        return None
+    if core is None:
+        return fonts.installed(files[style])
+    folder = os.path.join(CORE, core)
+    names = os.listdir(folder) if os.path.isdir(folder) else []
+    return next((os.path.join(folder, n) for n in names if n.lower() == files[style]), None)
 
 
-def source(style):
-    """the source font's file for a style"""
-    return core_file(style) if SOURCE == "1998" else fonts.installed(SYSTEM_FILES[style])
+def traced_file(family, style):
+    return os.path.join(OUT, f"{family}-{style}.ttf")
 
 
-def traced_file(style):
-    return os.path.join(OUT, f"traced-{style}.ttf")
+def glyph_ids(font, codes=None):
+    """{character: glyph id} of a font: its Unicode cmap, or a symbol-encoded font's (3, 0) codes read by codes"""
+    order = {n: i for i, n in enumerate(font.getGlyphOrder())}
+    if codes is None:
+        return {chr(u): order[n] for u, n in font.getBestCmap().items()}
+    out = {}
+    for t in font["cmap"].tables:
+        if (t.platformID, t.platEncID) == (3, 0):
+            for code, n in sorted(t.cmap.items()):
+                c = codes(code & 0xFF)
+                if c and c not in out:
+                    out[c] = order[n]
+    return out
 
 
-def chars(style):
-    """the characters traced: everything the source has, but for LEFT_OUT and spaces"""
-    path = source(style)
+def chars(family, style):
+    """{character: glyph id} a family is traced for in a style"""
+    path = source(family, style)
     if not path:
-        return set()
-    return {chr(u) for u in TTFont(path, lazy=True).getBestCmap()
-            if not any(a <= u <= b for a, b in LEFT_OUT) and not chr(u).isspace()}
+        return {}
+    _, _, codes, only = FAMILIES[family]
+    ids = glyph_ids(TTFont(path, lazy=True), codes)
+    return {c: g for c, g in ids.items() if (c in only if only else any(a <= ord(c) <= b for a, b in KEEP))
+            and not c.isspace() or c == " "}
 
 
 def ink(slot):
@@ -83,18 +134,31 @@ def pbm(a):
     return f"P4\n{w} {h}\n".encode() + np.packbits(a, axis=1).tobytes()
 
 
-def trace(face, ch):
-    """a character's outline in font units (a RecordingPen's, cubic) and its advance, or (None, advance) when it draws
-    nothing (the face set at PX_PER_UNIT pixels a font unit)"""
-    face.load_char(ch, freetype.FT_LOAD_RENDER | freetype.FT_LOAD_NO_HINTING)
+def trace(face, gid):
+    """a glyph's outline in font units of UPEM (a RecordingPen's, cubic) and its advance, or (None, advance) when it
+    draws nothing (the face set at PX_PER_UNIT pixels a unit; a glyph FreeType cannot rasterise that large, its
+    "raster overflow", at half that, or a quarter: Trebuchet MS's italic Ω)"""
+    ppu = PX_PER_UNIT
+    while True:
+        try:
+            face.load_glyph(gid, freetype.FT_LOAD_RENDER | freetype.FT_LOAD_NO_HINTING)
+            break
+        except freetype.FT_Exception:
+            if ppu <= PX_PER_UNIT / 4:
+                raise
+            ppu /= 2
+            face.set_pixel_sizes(round(UPEM * ppu), round(UPEM * ppu))
+    if ppu != PX_PER_UNIT:
+        face.set_pixel_sizes(UPEM * PX_PER_UNIT, UPEM * PX_PER_UNIT)
+        print(f"  glyph {gid}: traced at {ppu} px a unit")
     g = face.glyph
-    adv = round(g.advance.x / 64 / PX_PER_UNIT)
+    adv = round(g.advance.x / 64 / ppu)
     a = ink(g)
     if not a.any():
         return None, adv
     svg = subprocess.run(POTRACE, input=pbm(a), capture_output=True, check=True).stdout.decode()
     tx, ty, sx, sy = map(float, re.search(r'translate\(([-\d.]+),([-\d.]+)\) scale\(([-\d.]+),([-\d.]+)\)', svg).groups())
-    k = 1 / PX_PER_UNIT                          # (image px -> font units; the image's top-left at (left, top))
+    k = 1 / ppu                                  # (image px -> font units; the image's top-left at (left, top))
     rec = RecordingPen()
     for d in re.findall(r'<path d="([^"]+)"', svg):
         parse_path(d, TransformPen(rec, (k * sx, 0, 0, -k * sy, k * (g.bitmap_left + tx), k * (g.bitmap_top - ty))))
@@ -111,19 +175,23 @@ def glyph(rec):
     return pen.glyph()
 
 
-def build(style, wanted, ascent, descent):
-    """one style traced into cache/traced/ -> (characters, path)"""
-    path = source(style)
-    face = freetype.Face(path)
-    upem = face.units_per_EM
-    face.set_pixel_sizes(upem * PX_PER_UNIT, upem * PX_PER_UNIT)
-    order, glyphs, hmtx, cmap = [".notdef"], {".notdef": Glyph()}, {".notdef": (upem // 2, 0)}, {}
-    for ch in sorted(wanted):
-        rec, adv = trace(face, ch)
+def build(family, style, wanted, edited):
+    """one family's style traced into OUT, the glyphs edited by hand kept from the file there -> characters traced"""
+    face = freetype.Face(source(family, style))
+    face.set_pixel_sizes(UPEM * PX_PER_UNIT, UPEM * PX_PER_UNIT)
+    old = TTFont(traced_file(family, style)) if edited and os.path.exists(traced_file(family, style)) else None
+    order, glyphs, hmtx, cmap = [".notdef"], {".notdef": Glyph()}, {".notdef": (UPEM // 2, 0)}, {}
+    for ch, gid in sorted(wanted.items()):
         name = f"uni{ord(ch):04X}" if ord(ch) <= 0xFFFF else f"u{ord(ch):X}"
+        if old is not None and ch in edited and ord(ch) in old.getBestCmap():
+            kept = old.getBestCmap()[ord(ch)]
+            glyphs[name], hmtx[name] = old["glyf"][kept], old["hmtx"][kept]
+        else:
+            rec, adv = trace(face, gid)
+            glyphs[name], hmtx[name] = glyph(rec) if rec else Glyph(), (adv, 0)
         order.append(name)
-        glyphs[name], hmtx[name], cmap[ord(ch)] = glyph(rec) if rec else Glyph(), (adv, 0), name
-    fb = FontBuilder(upem, isTTF=True)
+        cmap[ord(ch)] = name
+    fb = FontBuilder(UPEM, isTTF=True)
     fb.setupGlyphOrder(order)
     fb.setupCharacterMap(cmap)
     fb.setupGlyf(glyphs)
@@ -133,25 +201,33 @@ def build(style, wanted, ascent, descent):
         g.recalcBounds(glyf)
         hmtx[n] = (hmtx[n][0], g.xMin if g.numberOfContours else 0)
     fb.setupHorizontalMetrics(hmtx)
-    fb.setupHorizontalHeader(ascent=ascent, descent=descent)
-    fb.setupNameTable({"familyName": "sqa-traced", "styleName": style})
-    fb.setupOS2(sTypoAscender=ascent, sTypoDescender=descent, usWinAscent=ascent, usWinDescent=-descent, fsType=0)
+    fb.setupHorizontalHeader(ascent=round(UPEM * 0.94), descent=-round(UPEM * 0.22))
+    fb.setupNameTable({"familyName": f"traced-{family}", "styleName": style})
+    fb.setupOS2(fsType=0)
     fb.setupPost()
     os.makedirs(OUT, exist_ok=True)
-    fb.save(traced_file(style))
-    return len(cmap), traced_file(style)
+    fb.save(traced_file(family, style))
+    return len(cmap)
 
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--pilot", action="store_true", help="PILOT's characters only")
+    ap.add_argument("families", nargs="*", help=f"families ({', '.join(FAMILIES)}; default all)")
+    ap.add_argument("--pilot", action="store_true", help="PILOT's characters of Trebuchet MS only")
     args = ap.parse_args()
-    for style in STYLES:
-        if not source(style):
-            print(f"{style}: no source ({SOURCE})")
-            continue
-        n, path = build(style, set(PILOT[style]) if args.pilot else chars(style), 1923, -455)
-        print(f"{style}: {n} characters traced from {SOURCE} Trebuchet MS -> {os.path.relpath(path, ROOT)}")
+    edited = json.load(open(EDITED)) if os.path.exists(EDITED) else {}
+    for family in (["trebuchet"] if args.pilot else args.families or FAMILIES):
+        for style in STYLES:
+            if not source(family, style):
+                if style in FAMILIES[family][0]:
+                    print(f"{family} {style}: no source ({FAMILIES[family][0][style]} not found)")
+                continue
+            wanted = chars(family, style)
+            if args.pilot:
+                wanted = {c: g for c, g in wanted.items() if c in PILOT[style]}
+            n = build(family, style, wanted, set(edited.get(family, {}).get(style, "")))
+            print(f"{family} {style}: {n} characters traced from {os.path.relpath(source(family, style), ROOT)}")
+    print(f"-> {os.path.relpath(OUT, ROOT)}/")
 
 
 if __name__ == "__main__":

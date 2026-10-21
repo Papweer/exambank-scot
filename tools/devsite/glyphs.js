@@ -1,5 +1,5 @@
 // The review page's Glyphs tab: the glyph comparisons tools/glyph_compare.py writes (tools/devsite/glyphs/). For a
-// comparison and a style, every character both fonts draw, flagged ones first and the furthest apart first: the
+// comparison and a style, every character both fonts draw (their outlines, as the comparison exported them): the
 // reference filled (blue), the candidate's outline over it (red), the two side by side, how far apart they are, the
 // share of ink only one draws and how often the questions use the character; one past the comparison's limits is
 // framed in red. A click, or j / k, shows one large. What the candidate lacks is listed under the grid.
@@ -36,27 +36,16 @@ const CSS = `
   #glyphs .g-missing { font-size: 13px; color: var(--muted); }
   #glyphs .g-missing span { font: 20px serif; color: var(--ink); letter-spacing: 4px; }
 `;
-let index = [], report = null, shown = [], sel = 0, root = null;
-
-const fam = (who, id, style) => `gc-${who}-${id}-${style}`;
-function faces(id, rep) {                                 // (each style's two files, a family each: drawn as they are)
-  if ($(`gc-faces-${id}`)) return;
-  const st = document.createElement("style");
-  st.id = `gc-faces-${id}`;
-  st.textContent = Object.entries(rep.styles).flatMap(([style, s]) => ["ref", "cand"].map(who =>
-    `@font-face { font-family: "${fam(who, id, style)}"; src: url("${DIR}${id}/${s[who]}"); }`)).join("\n");
-  document.head.appendChild(st);
-}
+let index = [], report = null, rows = {}, shown = [], sel = 0, root = null;   // (rows: a style's, as fetched)
 
 // a character drawn at 100 user units an em, its origin at (0, 0): overlaid (the reference filled, the candidate's
 // outline, the baseline and both advances), or one font alone ("ref" | "cand")
 function drawn(r, px, only) {
-  const id = $("g-set").value, style = $("g-style").value, c = esc(r.c);
-  const text = who => `<text x="0" y="0" font-size="100" font-family="${fam(who, id, style)}" class="${only ? "solid" : who}">${c}</text>`;
+  const shape = who => `<path d="${who === "ref" ? r.rp : r.cp}" class="${only ? "solid" : who}"/>`;
   const marks = only ? "" : `<line class="base" x1="-30" x2="150" y1="0" y2="0"/>
     <line class="adv r" x1="0" x2="0" y1="-105" y2="40"/><line class="adv r" x1="${r.adv[0] * 100}" x2="${r.adv[0] * 100}" y1="-105" y2="40"/>
     ${r.adv[1] !== r.adv[0] ? `<line class="adv c" x1="${r.adv[1] * 100}" x2="${r.adv[1] * 100}" y1="-105" y2="40"/>` : ""}`;
-  return `<svg viewBox="-30 -110 180 160" width="${px}" height="${px * 160 / 180}">${marks}${only ? text(only) : text("ref") + text("cand")}</svg>`;
+  return `<svg viewBox="-30 -110 180 160" width="${px}" height="${px * 160 / 180}">${marks}${only ? shape(only) : shape("ref") + shape("cand")}</svg>`;
 }
 
 const pct = v => `${(v * 100).toFixed(v < 0.1 ? 1 : 0)}%`;
@@ -83,16 +72,18 @@ function detail() {
       <span${bad("adv")}>advance ${r.adv[0]} em / ${r.adv[1]} em</span><span>${uses(r)}</span></div>`;
 }
 
-function grid() {
-  const show = $("g-show").value, order = $("g-order").value, s = report.styles[$("g-style").value];
-  const rows = s ? s.chars : [];
-  shown = rows.filter(r => show === "all" || (show === "used" ? r.used : r.flag.length && (show === "flag" || r.used)));
+async function grid() {
+  const id = $("g-set").value, style = $("g-style").value, key = `${id}/${style}`;
+  rows[key] ??= await fetch(`${DIR}${key}.json`).then(r => r.json());
+  if (id !== $("g-set").value || style !== $("g-style").value) return;      // (another chosen meanwhile)
+  const show = $("g-show").value, order = $("g-order").value, s = rows[key], all = s.chars;
+  shown = all.filter(r => show === "all" || (show === "used" ? r.used : r.flag.length && (show === "flag" || r.used)));
   if (order === "used") shown = [...shown].sort((a, b) => b.used - a.used || (b.dist ?? 9) - (a.dist ?? 9));
   sel = Math.min(sel, Math.max(0, shown.length - 1));
-  const flagged = rows.filter(r => r.flag.length);
-  $("g-counts").textContent = `${rows.length} compared · ${flagged.length} flagged (${flagged.filter(r => r.used).length} used in the questions) · ${shown.length} shown`;
+  const flagged = all.filter(r => r.flag.length);
+  $("g-counts").textContent = `${all.length} compared · ${flagged.length} flagged (${flagged.filter(r => r.used).length} used in the questions) · ${shown.length} shown`;
   $("g-grid").innerHTML = shown.map(card).join("") || `<p class="note">Nothing to show.</p>`;
-  $("g-missing").innerHTML = s && s.missing ? `${[...s.missing].length} characters the candidate lacks (${s.missing_used.toLocaleString()} uses in the questions): <span>${esc(s.missing)}</span>` : "";
+  $("g-missing").innerHTML = s.missing ? `${[...s.missing].length} characters the candidate lacks (${s.missing_used.toLocaleString()} uses in the questions): <span>${esc(s.missing)}</span>` : "";
   detail();
 }
 
@@ -108,14 +99,13 @@ async function loadSet() {
   const id = $("g-set").value;
   pref("glyphs-set", id);
   report = await fetch(`${DIR}${id}/report.json`).then(r => r.json());
-  faces(id, report);
   const styles = STYLES.filter(s => report.styles[s]), want = pref("glyphs-style");
   $("g-style").innerHTML = styles.map(s => `<option${s === want ? " selected" : ""}>${s}</option>`).join("");
   $("g-legend").innerHTML = `${esc(report.title)}: <i style="background:rgba(11,99,206,.35)"></i>${esc(report.ref)} filled
     <i style="border:1.5px solid #c4170c"></i>${esc(report.cand)} outlined; the lines: the baseline and each advance
-    (${esc(report.cand)}'s dashed where it differs). Drawn by your browser from the two font files; measured at ${report.px} px an em.`;
+    (${esc(report.cand)}'s dashed where it differs). Drawn from the two fonts' outlines; measured at ${report.px} px an em.`;
   sel = 0;
-  grid();
+  await grid();
 }
 
 export async function showGlyphs(el) {
