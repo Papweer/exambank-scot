@@ -16,7 +16,7 @@ from converter import lines, layout
 from converter.maths import PLACEHOLDER
 from converter.geometry import joins
 from converter.symbols import BINARY
-from converter.faces import CODE, HOUSE, family
+from converter.faces import CODE, HOUSE, family, code_font
 
 MISSING_SPACE = 0.5      # share of a word space: a wider gap without a space glyph is a space
 TRACK_MIN = 0.004        # em: a run's letters printed this much closer or further apart than the font sets them are
@@ -75,7 +75,7 @@ def _attrs(g, ctx):
     if g["i"]:
         a["i"] = 1
     if is_code(g, ctx):
-        a["font"] = "code"
+        a["font"] = code_font(family(g["f"]))
     if g["lv"] > 0:
         a["sup"] = 1
     elif g["lv"] < 0:
@@ -223,7 +223,7 @@ def runs(chunk, ctx):
             if underlined({**g, "c": "x"}, ctx["rules"]):
                 a["u"] = 1
             if is_code(g, ctx):                           # (a space in its own face: a word space after a name set
-                a["font"] = "code"                        #  in code is the text's, AH Computing Science 2025 Q3's
+                a["font"] = code_font(family(g["f"]))     #  in code is the text's, AH Computing Science 2025 Q3's
             else:                                         #  "the Order class", never 0.6 em wide)
                 a.pop("font", None)
             for c in _space_char(chunk, k, ctx):            # (several spaces for one gap: each with the glyph)

@@ -15,10 +15,12 @@ export function getMetrics() {
   return metrics;
 }
 
-// a run's face: sqa-font's style, or sqa-code's ("Code" before it) for a run of code ({"font": "code"})
+// a run's face: sqa-font's style, or sqa-code's ("Code" before it) for a run of code ({"font": "code"}), sqa-serif's
+// ("Serif") for one in the older papers' Times ({"font": "serif"})
+const PREFIX = { code: "Code", serif: "Serif" }, FAMILY = { code: "sqa-code", serif: "sqa-serif" };
 export function face(run) {
   const b = !!run.b, i = !!run.i;
-  return (run.font === "code" ? "Code" : "") + (b && i ? "BoldItalic" : b ? "Bold" : i ? "Italic" : "Regular");
+  return (PREFIX[run.font] || "") + (b && i ? "BoldItalic" : b ? "Bold" : i ? "Italic" : "Regular");
 }
 
-export const family = run => run.font === "code" ? "sqa-code" : "sqa-font";
+export const family = run => FAMILY[run.font] || "sqa-font";

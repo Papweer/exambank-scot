@@ -1,5 +1,5 @@
-"""Build sqa-font, the one text font of the converted questions, and sqa-code, its code family (a program's listing,
-for Computing Science), from the traced fonts (tools/trace_font.py: shared/fonts/traced/), one file per style. No
+"""Build sqa-font, the one text font of the converted questions, sqa-code, its code family (a program's listing,
+for Computing Science), and sqa-serif (the older papers' code, printed in Times), from the traced fonts (tools/trace_font.py: shared/fonts/traced/), one file per style. No
 font program of anyone else's goes into them: their outlines are traced from images of the designs, their widths and
 kerning measured from the papers.
 
@@ -34,18 +34,21 @@ layout's (ASCENT, DESCENT) and consistent across platforms (typo = hhea = win), 
 in every browser; embedding is unrestricted.
 
 sqa-code is Courier New's design (the papers' code face), traced, cut to the characters sqa-font has, on sqa-font's
-vertical metrics, so that a line of code sits on the same baselines as text.
+vertical metrics, so that a line of code sits on the same baselines as text; sqa-serif is Times New Roman's (the face
+Computing Science's 2014-2017 papers print their code in) made alike.
 
-  .venv/bin/python tools/sqa_font.py          -> site/fonts/sqa-font-{Regular,Bold,Italic,BoldItalic}.ttf and
-                                                 sqa-code-*.ttf (and .woff2, for the site), site/fonts/metrics.json
+  .venv/bin/python tools/sqa_font.py          -> site/fonts/sqa-font-{Regular,Bold,Italic,BoldItalic}.ttf,
+                                                 sqa-code-*.ttf and sqa-serif-*.ttf (and .woff2, for the site),
+                                                 site/fonts/metrics.json
                                                  and shared/fonts/sqa-font-sources.json, then what changed from the
                                                  fonts before (characters added or dropped, widths, outlines,
                                                  kerning)
   .venv/bin/python tools/sqa_font.py --check  what would change, nothing written
 
 The metrics file is what the layout model (tools/converter/layout.py, site/js/core/layout.js) measures text with: per
-face (Regular, Bold, Italic, BoldItalic: sqa-font's; CodeRegular … CodeBoldItalic: sqa-code's) the units per em,
-ascent and descent, every character's advance and the kerning pairs, in font units.
+face (Regular, Bold, Italic, BoldItalic: sqa-font's; CodeRegular … CodeBoldItalic: sqa-code's; SerifRegular …
+SerifBoldItalic: sqa-serif's) the units per em, ascent and descent, every character's advance and the kerning pairs,
+in font units.
 
 Sources: every course's papers and schemes set in Trebuchet, and shared/font_sources/ (other subjects' question papers
 in the same font, used only for their characters' widths and kerning). Each PDF is read once (harvest: its letters'
@@ -77,6 +80,9 @@ from converter.symbols import symbol_char, is_unnamed
 
 FAMILY = "sqa-font"
 CODE_FAMILY = "sqa-code"
+SERIF_FAMILY = "sqa-serif"
+CUTS = [("Code", CODE_FAMILY, "courier"), ("Serif", SERIF_FAMILY, "times")]   # (the metrics' prefix, the family, the
+                                                                              #  trace it is cut from)
 METRICS_FILE = "metrics.json"
 STYLES = {"Regular": (400, False, False), "Bold": (700, True, False), "Italic": (400, False, True), "BoldItalic": (700, True, True)}
 SUBFAMILY = {"Regular": "Regular", "Bold": "Bold", "Italic": "Italic", "BoldItalic": "Bold Italic"}
@@ -669,9 +675,11 @@ def build(out_dir, pdfs=None):
         out[style] = {"chars": len(source), **{s: counts.get(s, 0) for s in ("2010", "ms", "symbol", *EXTRAS, "derived", "made")},
                       "kern_pairs": len(pairs)}
     regular = TTFont(os.path.join(out_dir, f"{FAMILY}-Regular.ttf"))
-    for style, (font, n) in build_code(out_dir, {ord(c) for c in everywhere} - set(CIRCLED), regular).items():
-        all_metrics["Code" + style] = metrics(font, {})
-        out["Code" + style] = {"chars": n}
+    for prefix, family, traced_family in CUTS:
+        for style, (font, n) in build_cut(out_dir, {ord(c) for c in everywhere} - set(CIRCLED), regular, traced_family,
+                                          family).items():
+            all_metrics[prefix + style] = metrics(font, {})
+            out[prefix + style] = {"chars": n}
     with open(os.path.join(out_dir, METRICS_FILE), "w") as fh:
         json.dump(all_metrics, fh, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
     with open(os.path.join(out_dir, "sources.json"), "w") as fh:
@@ -681,14 +689,15 @@ def build(out_dir, pdfs=None):
     return out
 
 
-def build_code(out_dir, chars, text):
-    """sqa-code, the code family (a program's listing): the traced Courier New, the face the papers print code in
-    (every character 0.6 em), cut to the characters sqa-font has, with sqa-font's vertical metrics (text: its
-    Regular), so that a line of code sits on the same baselines as text -> {style: (font, characters)}"""
+def build_cut(out_dir, chars, text, traced_family, family):
+    """a family cut from a trace: sqa-code (a program's listing) from the traced Courier New, the face the papers print
+    code in (every character 0.6 em), or sqa-serif from the traced Times New Roman, the face Computing Science's
+    2014-2017 papers print it in; cut to the characters sqa-font has, with sqa-font's vertical metrics (text: its
+    Regular), so that its lines sit on the same baselines as text -> {style: (font, characters)}"""
     out = {}
     for style in STYLES:
-        font = TTFont(trace_font.traced_file("courier", style))
-        italic = slant(traced("courier", style)["l"]) if STYLES[style][2] else 0.0
+        font = TTFont(trace_font.traced_file(traced_family, style))
+        italic = slant(traced(traced_family, style)["l"]) if STYLES[style][2] else 0.0
         opts = subset.Options()
         opts.layout_features, opts.hinting, opts.name_IDs, opts.notdef_outline = [], False, [], True
         cut = subset.Subsetter(opts)
@@ -700,10 +709,10 @@ def build_code(out_dir, chars, text):
         hhea, k = font["hhea"], font["head"].unitsPerEm / text["head"].unitsPerEm
         hhea.ascent, hhea.descent, hhea.lineGap = (round(v * k) for v in (text["hhea"].ascent, text["hhea"].descent,
                                                                            text["hhea"].lineGap))
-        _name(font, style, {"italic_angle": italic}, CODE_FAMILY)
+        _name(font, style, {"italic_angle": italic}, family)
         font["head"].created = font["head"].modified = STAMP
         font.recalcTimestamp = False
-        dest = os.path.join(out_dir, f"{CODE_FAMILY}-{style}.ttf")
+        dest = os.path.join(out_dir, f"{family}-{style}.ttf")
         font.save(dest)
         _woff2(dest)
         out[style] = (TTFont(dest), len(font.getBestCmap()))
@@ -729,7 +738,7 @@ def changes(old_dir, new_dir):
     old_path = os.path.join(old_dir, METRICS_FILE)
     old_m = json.load(open(old_path)) if os.path.exists(old_path) else {}
     new_m = json.load(open(os.path.join(new_dir, METRICS_FILE)))
-    for key, family, style in [(s, FAMILY, s) for s in STYLES] + [("Code" + s, CODE_FAMILY, s) for s in STYLES]:
+    for key, family, style in [(s, FAMILY, s) for s in STYLES] + [(p + s, f, s) for p, f, _ in CUTS for s in STYLES]:
         if key not in new_m:
             continue
         o, n = old_m.get(key, {"adv": {}, "kern": {}}), new_m[key]
@@ -773,8 +782,9 @@ def main():
     with tempfile.TemporaryDirectory() as tmp:
         stats = build(tmp)
         for style, st in stats.items():
-            if style.startswith("Code"):
-                print(f"{CODE_FAMILY}-{style[4:]}: {st['chars']} characters (Courier New, traced)")
+            cut = next(((p, f, t) for p, f, t in CUTS if style.startswith(p)), None)
+            if cut:
+                print(f"{cut[1]}-{style[len(cut[0]):]}: {st['chars']} characters ({cut[2]}, traced)")
                 continue
             print(f"{FAMILY}-{style}: {st['chars']} characters ({st['2010']} on Trebuchet 2010's widths, {st['ms']} on "
                   f"Trebuchet MS's, {st['symbol']} from Symbol, " + ", ".join(f"{st[f]} from {f}" for f in EXTRAS)

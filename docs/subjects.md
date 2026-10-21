@@ -250,8 +250,9 @@ subject" name the needs by their words in italics.
   (AH); SQA's reference language. Done (2026-10-21): text printed in Courier New or Consolas is code, a run `{"font":
   "code"}` drawn, measured and edited in `sqa-code` (Courier New's design, the papers' own code face, traced, on
   sqa-font's baselines: `docs/fonts.md`); a listing's tab after "Line n" cuts its line, its indents kept by place; the
-  2014-2017 papers' code, set in Times, is code on the lines that read as code (`docs/converter.md`, "Code"); the
-  editor's Code button sets a selection as code. No formulas are read in the course (its stacked boxes are diagrams').
+  2014-2017 papers' code, set in Times, is Times at the size those papers print code in, drawn in `sqa-serif` (Times
+  New Roman's design, traced) as printed (`{"font": "serif"}`; `docs/converter.md`, "Code"); the editor's Code button
+  sets a selection as code (on Times code: back to text). No formulas are read in the course (its stacked boxes are diagrams').
 - **Accounting**: multi-column £ statements with staggered subtotals and double rules. Tables have no cell alignment,
   shading or double rules (`tools/converter/tables.py`, `site/js/core/piece.js`).
 - **Technical drawings and diagrams**: Graphic Communication's orthographic, sectional and exploded views with British

@@ -9,7 +9,7 @@ papers and schemes in Trebuchet MS or Times) moved onto the modern look, determi
     2. each paragraph keeps its printed breaks; a line that no longer fits its width (the widest of its printed width
        and the room to its right) is re-broken from there until the breaks meet the printed ones again; justified
        paragraphs become ragged right; code (a text printing only code) keeps its lines, a side's code all at one
-       size, the largest at which each fits its room (sqa-code is wider than the Times it replaces);
+       size, the largest at which each fits its room (a scheme's code in a face narrower than its font: Consolas);
     3. figure labels keep their printed width (set smaller if they no longer fit it), anchored at the side they line
        up with (a column of tick numbers on their right, left, or centre);
     4. compaction: each object keeps its printed gap to the nearest object above it that overlaps it horizontally,
@@ -28,7 +28,7 @@ import json, re
 from common import newest_paper
 from vocabulary import LETTER, ROMAN, CAPITAL
 from converter import layout, mathjax
-from converter.faces import family, CODE, HOUSE
+from converter.faces import family, HOUSE
 from converter.profile import profile
 from converter.sections import style_of
 from converter.geometry import object_box
@@ -38,10 +38,9 @@ ALIGN_TOL = 0.75               # pt: labels whose edges agree this well line up
 
 
 def needed(src):
-    """a document not in the house font, or printing its code in a face sqa-code is not (Computing Science's 2014-2017
-    papers, Times: its code lines change width)"""
-    prof = profile(src)
-    return prof["body"]["font"] != HOUSE or any(f not in CODE for f in prof.get("code", []))
+    """a document not in the house font (its code, printed in Courier or Times, is drawn in sqa-code or sqa-serif at
+    the widths it printed at)"""
+    return profile(src)["body"]["font"] != HOUSE
 
 
 def _imprint(src):
@@ -195,11 +194,11 @@ def _ragged(o):
 def _code(o):
     """a text that prints only code (a listing's lines, its "Line n" labels): set at one size, its lines as printed"""
     runs = [r for p in o.get("paras", []) for r in p["runs"] if r.get("s", "").strip() or "tex" in r]
-    return bool(runs) and all(r.get("font") == "code" for r in runs)
+    return bool(runs) and all(r.get("font") in ("code", "serif") for r in runs)
 
 
-CODE_MIN = 0.7       # a question's code is set no smaller than this share of its printed size (Times to sqa-code: its
-                     # lines 1.2-1.5 times as wide; one that still does not fit runs on past its room)
+CODE_MIN = 0.7       # a question's code is set no smaller than this share of its printed size (one that still does not
+                     # fit runs on past its room)
 
 
 def _code_scale(pieces, st):

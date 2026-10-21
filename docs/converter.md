@@ -163,8 +163,10 @@ tools/tests/               pytest units and the layout fixtures shared with Node
   2014-2017's Times): where a document prints at least `profile.OLD_CODE_MIN` letters of it at one size, more than it
   prints in Courier, that face at that size is code (`profile`'s `code_size`: its listings, their "Line n", names in a
   sentence, a quicksort's steps), at other sizes text (a form drawn as a browser shows it: AH 2017 Q2's, N5 2017-19's
-  mock pages beside their Courier listings). Every page sets code in sqa-code, whatever face printed it. Such a face is
-  never maths, and a document printing code in it is re-set (`reset.needed`): see "Re-setting" for its code's size.
+  mock pages beside their Courier listings). Code printed in Times is a run `{"font": "serif"}` the site sets in
+  `sqa-serif` (Times New Roman's design, traced: docs/fonts.md), at the widths it printed at (`faces.code_font`; the
+  user's choice over sqa-code, whose wider lines had to be set smaller), so these papers are not re-set. Such a face
+  is never maths.
 - **Hidden content**: glyphs the text layer drops (clipped away), drawings their clips hide and white text on white
   paper are not content.
 - **Object**: the format's objects in the piece's frame, each with `from`, its box before re-setting. Coordinates are
@@ -491,10 +493,11 @@ reaches the column edge or whatever sits beside it.
 ### The layout model (`layout.py`, and `site/js/core/layout.js`)
 
 One model in two languages, so the converter predicts exactly what the site draws: a line's width is its characters'
-advances at their sizes (a run of code, `font: "code"`, in sqa-code's) plus kerning pairs within a run (the browser
-shapes each span on its own), formulas at their typeset width, word spaces as the font's; the step to a line is `lf` ×
-the largest size on it, more where a formula is taller, plus `ps` at a paragraph's start; the first baseline at the
-frame's top + half-leading + ascent; a justified line's word spacing whatever fits it to `w`. Shared fixtures
+advances at their sizes (a run of code, `font: "code"`, in sqa-code's; `font: "serif"` in sqa-serif's) plus kerning
+pairs within a run (the browser shapes each span on its own), formulas at their typeset width, word spaces as the
+font's; the step to a line is `lf` × the largest size on it, more where a formula is taller, plus `ps` at a
+paragraph's start; the first baseline at the frame's top + half-leading + ascent; a justified line's word spacing
+whatever fits it to `w`. Shared fixtures
 (`tools/tests/layout_fixtures.json`) run in pytest and in Node (`npm run test:layout`), so the two cannot drift. The
 browser draws to the model: `piece.js` sets every run with `text-rendering: geometricPrecision` (the font's own
 advances: Chromium on Linux otherwise rounds each to whole pixels, an 11 pt line 4.5% wider than the model, so a re-set
@@ -522,8 +525,8 @@ first under their own profile, then re-set deterministically:
    code (a text printing only code: a listing's lines, its "Line n") is never re-broken nor set smaller alone: all
    of a side's code takes one size, the largest at which each code text fits its room on its printed lines (a code
    label in a figure: to the figure's strokes or the label beside it, a listing's box), no smaller than `CODE_MIN`
-   (0.7) of its printed size (sqa-code is 1.2-1.5 times as wide as the Times it replaces; AH 2016-17 and Higher 2015-17
-   come out at 0.7-0.9, the report's `code`); a name in code within a sentence keeps its size;
+   (0.7) of its printed size (a scheme's code in a face narrower than sqa-code: the report's `code`); a name in code
+   within a sentence keeps its size;
 3. the Imprint papers take the modern spacing (`lf`, `ps`, scripts) from the newest paper in the house font;
 4. compaction: each object keeps its printed gap to the nearest object above it that overlaps it horizontally, so
    everything below shortened text moves up and nothing moves into a figure beside it; slots move with their line,

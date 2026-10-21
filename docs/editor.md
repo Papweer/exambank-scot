@@ -76,7 +76,8 @@ laptops and tablets (current Chrome, Edge, Firefox, Safari); phones view and pra
   a paragraph typed back to what it was takes back its lines). A keystroke takes 5-9 ms on the largest pieces.
 - Keys: Enter a new paragraph, Shift+Enter a new line; Backspace at a paragraph's start joins it to the one before;
   Ctrl+B, I, U; raised and lowered (Ctrl+. and Ctrl+,); Ctrl+M a formula at the caret; in a computing course, Code sets
-  the words in `sqa-code` (a run's `font: "code"`). Words highlighted bring a compact bar (bold, italic, underline,
+  the words in `sqa-code` (a run's `font: "code"`; on words in the older papers' Times, `font: "serif"`, it sets them
+  as text). Words highlighted bring a compact bar (bold, italic, underline,
   raised, lowered: above them with a mouse, below on a touch screen). A course without skills topics or relationships
   (Computing Science) shows neither among a part's fields.
 - Typing aids (on): "." between digits is the paper's decimal point (the question's own text says which, else its

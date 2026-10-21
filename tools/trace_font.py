@@ -12,11 +12,13 @@ Families (FAMILIES), what sqa_font.py builds the site's fonts from:
 - "trebuchet": Trebuchet MS (sqa-font's text), from the Core fonts for the Web (1.22, 1998), which Microsoft gave
   away with a licence to use them: the design of 1996;
 - "courier": Courier New (sqa-code), the Core fonts' (2.82, 1998);
+- "times": Times New Roman (sqa-serif: the code Computing Science's 2014-2017 papers print in Times), the Core fonts'
+  (1998: the design of 1932);
 - "symbol": Symbol (Monotype, 1989): the papers' ×, −, ±, Greek and arrows, MathJax's operators and brackets;
 - "wingdings" (1990), "mtextra" (MathType's MT Extra), "arial" (Arial's ►): what the papers print in them that the
   others lack (ticks, crosses and boxes; ℝ, ℤ, ⋯, ∓…), each from the font the papers print it in.
-The Core fonts' files go in CORE (cache/font_sources/corefonts/<trebuc|courie>/, unpacked from trebuc32.exe and
-courie32.exe with cabextract); the others are the installed copies. A family's characters: everything its source has
+The Core fonts' files go in CORE (cache/font_sources/corefonts/<trebuc|courie|times>/, unpacked from trebuc32.exe,
+courie32.exe and times32.exe with cabextract); the others are the installed copies. A family's characters: everything its source has
 in KEEP's blocks (no Cyrillic, Armenian, Hebrew or Arabic), a symbol-encoded font's through its code table.
 
   .venv/bin/python tools/trace_font.py                    every family
@@ -72,6 +74,8 @@ FAMILIES = {
                   "trebuc", None, None),
     "courier": ({"Regular": "cour.ttf", "Bold": "courbd.ttf", "Italic": "couri.ttf", "BoldItalic": "courbi.ttf"},
                 "courie", None, None),
+    "times": ({"Regular": "times.ttf", "Bold": "timesbd.ttf", "Italic": "timesi.ttf", "BoldItalic": "timesbi.ttf"},
+              "times", None, None),
     "symbol": ({"Regular": "symbol.ttf"}, None, symbol_code, None),
     "wingdings": ({"Regular": "wingding.ttf"}, None, _WINGDINGS.get, None),
     "mtextra": ({"Regular": "mtextra.ttf"}, None, lambda low: MTEXTRA_MORE.get(low) or _MTEXTRA.get(low, (None, None))[1], None),
@@ -141,14 +145,15 @@ def pbm(a):
 def trace(face, gid):
     """a glyph's outline in font units of UPEM (a RecordingPen's, cubic) and its advance, or (None, advance) when it
     draws nothing (the face set at PX_PER_UNIT pixels a unit; a glyph FreeType cannot rasterise that large, its
-    "raster overflow", at half that, or a quarter: Trebuchet MS's italic Ω)"""
+    "raster overflow", at half that, a quarter, down to a sixteenth: Trebuchet MS's italic Ω, Times New Roman's
+    widest)"""
     ppu = PX_PER_UNIT
     while True:
         try:
             face.load_glyph(gid, freetype.FT_LOAD_RENDER | freetype.FT_LOAD_NO_HINTING)
             break
         except freetype.FT_Exception:
-            if ppu <= PX_PER_UNIT / 4:
+            if ppu <= PX_PER_UNIT / 16:
                 raise
             ppu /= 2
             face.set_pixel_sizes(round(UPEM * ppu), round(UPEM * ppu))

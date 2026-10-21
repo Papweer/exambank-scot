@@ -523,7 +523,7 @@ function txCeRender() {                                     // the lines as the 
       if ("tex" in r) { const mb = mathsBox(r, sz); return `<span class="ed-cem" contenteditable="false" data-a="${s0}" style="width:${pr.width}px;height:${mb ? mb.h + mb.d : sz}px;vertical-align:${-(mb?.d || 0)}px">${mb?.svg || ""}</span>`; }
       if (!("s" in r)) return "";
       const shift = CORE.layout.scriptShift(r, st);
-      return `<span data-a="${s0}" style="font-size:${sz}px;line-height:${a + d};${r.font === "code" ? "font-family:sqa-code;" : ""}${r.b ? "font-weight:bold;" : ""}${r.i ? "font-style:italic;" : ""}${r.u ? "text-decoration:underline;" : ""}${shift ? `position:relative;top:${shift}px;` : ""}${pr.spacing ? `word-spacing:${pr.spacing}px;` : ""}${r.ls ? `letter-spacing:${r.ls}em;` : ""}">${esc(r.s)}</span>`;
+      return `<span data-a="${s0}" style="font-size:${sz}px;line-height:${a + d};${r.font ? `font-family:${CORE.fontmetrics.family(r)};` : ""}${r.b ? "font-weight:bold;" : ""}${r.i ? "font-style:italic;" : ""}${r.u ? "text-decoration:underline;" : ""}${shift ? `position:relative;top:${shift}px;` : ""}${pr.spacing ? `word-spacing:${pr.spacing}px;` : ""}${r.ls ? `letter-spacing:${r.ls}em;` : ""}">${esc(r.s)}</span>`;
     }).join("");
     const top = L.baseline - txBaselineIn({}, st.size);
     return `<div class="ed-cel" data-p="${L.p}" data-s="${L.s}" data-e="${L.e}" style="left:${L.x}px;top:${top}px;font-size:${st.size}px;line-height:${a + d}">${spans || "<br>"}</div>`;

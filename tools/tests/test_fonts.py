@@ -1,7 +1,8 @@
-"""sqa-font and sqa-code as written into site/fonts/ (tools/sqa_font.py): the metrics the layout model measures with
-are the fonts' own, each family's four styles and their WOFF2 copies hold the same characters, the made circled
-numbers enclose their digits, sqa-code is a fixed-width face on sqa-font's baselines (Courier New's design, traced),
-and no name in them is another's (the fonts are traced: tools/trace_font.py), their embedding unrestricted."""
+"""sqa-font, sqa-code and sqa-serif as written into site/fonts/ (tools/sqa_font.py): the metrics the layout model
+measures with are the fonts' own, each family's four styles and their WOFF2 copies hold the same characters, the made
+circled numbers enclose their digits, sqa-code is a fixed-width face on sqa-font's baselines (Courier New's design,
+traced), sqa-serif sits on them too (Times New Roman's), and no name in them is another's (the fonts are traced:
+tools/trace_font.py), their embedding unrestricted."""
 import json, os
 import pytest
 from fontTools.ttLib import TTFont
@@ -10,7 +11,8 @@ from common import SITE_DIR
 
 FONTS = os.path.join(SITE_DIR, "fonts")
 STYLES = ["Regular", "Bold", "Italic", "BoldItalic"]
-FACES = [("sqa-font", s, s) for s in STYLES] + [("sqa-code", s, "Code" + s) for s in STYLES]   # (family, style, key)
+FACES = [("sqa-font", s, s) for s in STYLES] + [(f, s, p + s) for f, p in [("sqa-code", "Code"), ("sqa-serif", "Serif")]
+                                                for s in STYLES]   # (family, style, key)
 METRICS = json.load(open(os.path.join(FONTS, "metrics.json")))
 
 
@@ -42,7 +44,7 @@ def test_the_metrics_are_the_fonts_own(family, style, key):
     assert m["kern"] == (_kerning(font) if "GPOS" in font else {})
 
 
-@pytest.mark.parametrize("family", ["sqa-font", "sqa-code"])
+@pytest.mark.parametrize("family", ["sqa-font", "sqa-code", "sqa-serif"])
 def test_every_style_and_its_woff2_hold_the_same_characters(family):
     chars = {(style, ext): set(_font(style, ext, family).getBestCmap()) for style in STYLES for ext in ["ttf", "woff2"]}
     assert len({frozenset(c) for c in chars.values()}) == 1
@@ -57,12 +59,21 @@ def test_sqa_code_is_fixed_width_on_sqa_fonts_baselines():
         assert set(font.getBestCmap()) <= chars and {ord(c) for c in "{}[]<>;=+-*/_#\\"} <= set(font.getBestCmap())
 
 
+def test_sqa_serif_sits_on_sqa_fonts_baselines():
+    text, chars = METRICS["Regular"], set(_font("Regular").getBestCmap())
+    for style in STYLES:
+        m, font = METRICS["Serif" + style], _font(style, family="sqa-serif")
+        assert (m["ascent"], m["descent"], m["upem"]) == (text["ascent"], text["descent"], text["upem"])
+        assert set(font.getBestCmap()) <= chars and {ord(c) for c in "{}[]<>;=+-*/_#\\"} <= set(font.getBestCmap())
+        assert m["adv"][" "] == m["upem"] // 4                                  # (Times New Roman's widths)
+
+
 @pytest.mark.parametrize("family, style, key", FACES)
 def test_no_name_is_anothers_and_embedding_is_unrestricted(family, style, key):
     font = _font(style, family=family)
     names = {n.nameID: n.toUnicode() for n in font["name"].names}
     assert names[1] == names[16] == family
-    assert not any(w in v for v in names.values() for w in ("Microsoft", "Monotype", "Trebuchet", "Courier", "Symbol"))
+    assert not any(w in v for v in names.values() for w in ("Microsoft", "Monotype", "Trebuchet", "Courier", "Symbol", "Times"))
     assert font["OS/2"].fsType == 0
 
 

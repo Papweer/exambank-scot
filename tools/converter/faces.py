@@ -56,6 +56,12 @@ SANS = {"trebuchet", "helvetica", "arial", "calibri", "aptos", "rotis"}   # face
 NO_LETTERS = {"symbol", "dingbats", "mt-extra", "greek", "barcode", "courier", "consolas"}
 CODE = {"courier", "consolas"}   # monospaced faces: what they print is code, set in sqa-code (Computing Science's
                                  # programs, SQL, HTML and CSS in Courier New; AH 2017's scheme in Consolas)
+def code_font(fam):
+    """the site's font for code a face prints: sqa-serif for code in a serif face (Computing Science 2014-2017's
+    Times: as printed, the user's choice), sqa-code for the rest"""
+    return "serif" if fam in SERIF else "code"
+
+
 OLD_CODE = set(CONFIG.get("code_faces", []))   # the faces a course's older papers print code in (course.json
                                                # "code_faces": Computing Science's 2014-2017 papers, Times): code where
                                                # a document prints none in CODE (profile.py), and never maths

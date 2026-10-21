@@ -44,19 +44,19 @@ def comparisons():
     for family, (_, _, codes, _) in trace_font.FAMILIES.items():
         out[f"traced-{family}"] = {"title": f"Traced {family} against its source", "ref": "source", "cand": "traced",
                                    "files": lambda s, f=family, c=codes: (trace_font.source(f, s), trace_font.traced_file(f, s), c),
-                                   "chars": lambda s, f=family: set(trace_font.chars(f, s)), "used": "code" if family == "courier" else "text", **TRACED}
+                                   "chars": lambda s, f=family: set(trace_font.chars(f, s)), "used": {"courier": "code", "times": "serif"}.get(family, "text"), **TRACED}
     return out
 
 
 def usage():
-    """{"code" | "text": {style: Counter of characters}} over every course's questions"""
-    out = {"code": defaultdict(Counter), "text": defaultdict(Counter)}
+    """{"code" | "serif" | "text": {style: Counter of characters}} over every course's questions"""
+    out = {"code": defaultdict(Counter), "serif": defaultdict(Counter), "text": defaultdict(Counter)}
     def walk(o):
         if isinstance(o, dict):
             s = o.get("s")
             if isinstance(s, str) and "tex" not in o:
                 style = ("Bold" if o.get("b") else "") + ("Italic" if o.get("i") else "") or "Regular"
-                out["code" if o.get("font") == "code" else "text"][style].update(s)
+                out[o.get("font") if o.get("font") in ("code", "serif") else "text"][style].update(s)
             for v in o.values():
                 walk(v)
         elif isinstance(o, list):
