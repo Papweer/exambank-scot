@@ -172,12 +172,15 @@ Undo takes it back, Save keeps it).
    with it: labels lettered from the tree, a part moved to another level taking that level's indent, its labels
    placed again in the pieces and in the marking rows' cells (a label printed as before keeps its place), a part's
    first sub-part splitting it (its text, marks and marking becoming the (i)), drags at most one level deeper than
-   the part above. **Round 7b, open**: the question's details (the user asked for more choices, one "in the middle on
-   the page at the top before the parts"): a card at the top, a line there opening into it, the card with every
-   part's details in a table, or the sidebar's top (a part's details then open under its row; else in the right
-   panel when the part is picked); and the sidebar's layout (compact rows, rows with the parts' first words, rows
-   with their pictures) and use (a handle and a menu on each row, a toolbar acting on the picked row, + between
-   rows). The prototype: the website with a bar on top (`design/editor/build.py --serve`, port 8101; "Current
+   the part above. **Round 7b**: picked for the question's details the card over the question with every part's in a table,
+   **folded** to a line that opens in place (a part's details show in the right panel when the part is picked); for
+   the sidebar **compact** rows, a row's tools showing **on hover** (the user's idea; on a touch screen, on the picked
+   row), dragged anywhere on the row. Turned down: the card always open, the details in the sidebar's top; rows with
+   first words or pictures; a handle and a menu on each row, a toolbar, + between rows. **Round 7c, open**: the user
+   found the sidebar "very ugly": short labels at their levels, marks as plain numbers at the right, the picked row
+   tinted, the part in view a small mark, Add a part as a dashed row; three looks to choose from: plain (faint guides
+   down the levels), tree lines (each sub-part joined to its part) or grouped (each part with its sub-parts in a box).
+   The prototype: the website with a bar on top (`design/editor/build.py --serve`, port 8101; "Current
    editor" there shows the site's).
 
 Open: tapping a table's lines directly on a real tablet (12 px targets in short rows; undo puts a line back) is to be

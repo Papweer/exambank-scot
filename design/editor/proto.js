@@ -1,41 +1,30 @@
-// The editor's design prototype, round 7 (not part of the site: design/editor/build.py). Picked so far (2026-10-21): the
-// parts in an outline at the left, the bars as two rows with named groups. Now, in the prototype's bar, any with any:
-//   Details  where the question's details go: the top of the page (open, folded to a line, or with every part's
-//            details too), or the sidebar's top; a part's details where the part is picked
-//   Sidebar  how it is laid out (compact rows, rows with the parts' first words, rows with their pictures) and how
-//            it is used (a handle and a menu on each row, a toolbar acting on the picked row, + between rows)
+// The editor's design prototype, round 7 (not part of the site: design/editor/build.py). Picked (2026-10-21): the parts in
+// an outline at the left, compact, each row's tools on hover (on the picked row with a finger); the bars as two rows
+// with named groups; the question's details over the question, folded to a line that opens into them with every
+// part's in a table. Now, in the prototype's bar: how the sidebar looks (plain, tree lines, grouped).
 // Everything else is the editor as it is on the site; "Current editor" in the bar shows it as it is.
 
 // ---------- the prototype's bar ----------
-const P7_ABOUT = `<p>Picked so far: the parts in an <b>outline</b> at the left, and the bars as <b>two rows</b>. Now two more choices, in the bar above, any with any. Everything works on the real editor.</p>
-<p><b>Details</b>: where the question's own details go (its summary, what is left to do, a multiple-choice answer). A part's details show where the part is picked: in the right panel, or under its row in the sidebar.</p>
-<ul><li><b>Top of the page</b>: a card over the question, in the middle, always open.</li>
-<li><b>Top, folded</b>: one line over the question saying what it has (marks, unit, summary, what is left to do), opening in place.</li>
-<li><b>Top, every part</b>: the card over the question with every part's details too, in a table (a row's ⌄ for the rest).</li>
-<li><b>In the sidebar</b>: the question's details at the sidebar's top; a picked part's open under its row.</li></ul>
-<p><b>Sidebar</b>, its layout:</p>
-<ul><li><b>Compact</b>: a line a part, its label and marks.</li><li><b>First words</b>: each part's label, its first words, its marks.</li><li><b>Pictures</b>: each part's label and marks over a small picture of it.</li></ul>
-<p>and how you use it:</p>
-<ul><li><b>Handles</b>: each row has a grip to drag it (up or down for its place, left or right for its level) and a ⋯ menu; Part and Sub-part under the list.</li>
-<li><b>Toolbar</b>: tools at the sidebar's top act on the picked row (add, move, change level, duplicate, delete), each saying what it makes of it; drag a row anywhere on it; lead-ins fold.</li>
-<li><b>+ between rows</b>: a + between two rows adds a part there, naming the label it will have; drag a row anywhere on it; right click (or a long press) for its menu.</li></ul>
-<p>In each, the row of the part in view is marked as you scroll, the keys work on a row (Alt+↑ ↓ move it, Tab and Shift+Tab change its level), and ‹ folds the sidebar away.</p>`;
-const P7 = Object.assign({ on: true, details: "top", layout: "words", use: "menus", show: true, sideOpen: true }, store.get("ed-proto7b", {}),
-  { part: null, drag: null, topOpen: false, qOpen: false, folded: new Set(), inview: null });
+const P7_ABOUT = `<p>Picked so far: the parts in an <b>outline</b> at the left, <b>compact</b>, a row's tools showing <b>on hover</b>; the bars as <b>two rows</b>; the question's details at the <b>top of the page, folded</b> to a line that opens with <b>every part's</b> details in a table.</p>
+<p>Now, how the sidebar looks (the bar above). In each, a row is a part's label at its level and its marks; pointing at a row shows its tools (move up, move down, out a level, in a level, add a part after it, and ⋯ for the rest: a sub-part, duplicate, delete), each saying what it makes of the part. On a touch screen the picked row shows them. Drag a row anywhere on it (a finger: by the grip on the picked row): up or down for its place, left or right for its level. The part in view is marked as the page scrolls.</p>
+<ul><li><b>Plain</b>: a clean list, each level a step in, faint guides down the levels.</li>
+<li><b>Tree lines</b>: lines joining each sub-part to the part it is under, as a file tree draws them.</li>
+<li><b>Grouped</b>: each part with its sub-parts in a box of its own, its total on the box's first line.</li></ul>
+<p>Keys on a row: Alt+↑ ↓ move it, Tab and Shift+Tab change its level, Enter picks it; right click for its menu.</p>`;
+const P7 = Object.assign({ on: true, look: "plain", show: true, sideOpen: true }, store.get("ed-proto7c", {}),
+  { part: null, drag: null, topOpen: false, folded: new Set(), inview: null, rowOpen: null });
 const P7_QS = [["higher-physics", "modern_2026_p2_q1", "2026 P2 Q1", "three levels of parts"], ["higher-physics", "modern_2026_p2_q6", "2026 P2 Q6", "parts, figures, a table"],
                ["higher-physics", "old_higher_2009_p1_q22", "Old 2009 Q22", "an old paper and scheme"], ["higher-physics", "modern_2026_p1_q1", "2026 P1 Q1", "multiple choice"]];
-const P7_SAVE = () => store.set("ed-proto7b", { on: P7.on, details: P7.details, layout: P7.layout, use: P7.use, show: P7.show, sideOpen: P7.sideOpen });
+const P7_SAVE = () => store.set("ed-proto7c", { on: P7.on, look: P7.look, show: P7.show, sideOpen: P7.sideOpen });
 function p7Bar() {
   let bar = $("#proto");
   if (!bar) { bar = document.createElement("header"); bar.id = "proto"; document.body.prepend(bar); }
   document.documentElement.style.setProperty("--proto-h", P7.show ? "44px" : "0px");
   if (!P7.show) { bar.className = "proto hidden"; bar.innerHTML = `<button class="proto-show" data-proto="show" title="Show the prototype's bar">${icon("down")}Prototype</button>`; return; }
   bar.className = "proto";
-  const seg = (key, items) => `<span class="proto-seg">${items.map(([v, l, t]) => `<button data-proto="${key}" data-v="${v}" aria-pressed="${P7.on && P7[key] === v}" ${P7.on ? "" : "disabled"} title="${esc(t || l)}">${l}</button>`).join("")}</span>`;
-  bar.innerHTML = `<span class="proto-title">Editor · round 7b</span>
-    <span class="proto-lbl">Details</span>${seg("details", [["top", "Top of the page"], ["fold", "Top, folded"], ["every", "Top, every part"], ["outline", "In the sidebar"]])}
-    <span class="proto-lbl">Sidebar</span>${seg("layout", [["compact", "Compact"], ["words", "First words"], ["pictures", "Pictures"]])}
-    ${seg("use", [["menus", "Handles", "A grip and a menu on each row"], ["toolbar", "Toolbar", "Tools at the top act on the picked row"], ["inline", "+ between rows", "A + between rows adds a part there"]])}
+  const seg = (key, items) => `<span class="proto-seg">${items.map(([v, l]) => `<button data-proto="${key}" data-v="${v}" aria-pressed="${P7.on && P7[key] === v}" ${P7.on ? "" : "disabled"}>${l}</button>`).join("")}</span>`;
+  bar.innerHTML = `<span class="proto-title">Editor · round 7c</span>
+    <span class="proto-lbl">Sidebar</span>${seg("look", [["plain", "Plain"], ["tree", "Tree lines"], ["grouped", "Grouped"]])}
     <span class="proto-lbl">Open</span><span class="proto-seg">${P7_QS.map(([c, id, l, t]) => `<button data-proto="open" data-c="${c}" data-v="${id}" title="${esc(`${l}: ${t}`)}">${esc(l)}</button>`).join("")}</span>
     <span class="proto-gap"></span><button data-proto="on" aria-pressed="${!P7.on}" title="The editor as it is on the site, to compare">Current editor</button>
     <button data-proto="about" title="What this round shows">${icon("help")}About</button><button data-proto="show" title="Hide this bar">${icon("up")}</button>`;
@@ -45,10 +34,10 @@ document.addEventListener("click", ev => {
   if (!t) return;
   ev.preventDefault();
   const d = t.dataset;
-  if (["details", "layout", "use"].includes(d.proto)) P7[d.proto] = d.v;
+  if (d.proto === "look") P7.look = d.v;
   else if (d.proto === "on") P7.on = !P7.on;
   else if (d.proto === "show") { P7.show = !P7.show; P7_SAVE(); return p7Bar(); }
-  else if (d.proto === "about") return dialog("The editor · round 7b", P7_ABOUT);
+  else if (d.proto === "about") return dialog("The editor · round 7c", P7_ABOUT);
   else if (d.proto === "open") {
     if (d.c !== C.id) { location.href = addressOf("edit", d.v, d.c); return; }
     P7.part = null;
@@ -369,7 +358,7 @@ function p7Show(key) {                                       // a part's sheets 
 }
 // what a change would make of a part (its label after it): for the buttons that say so
 function p7Would(op) {
-  const q = JSON.parse(edSnap()), roots = p7Tree(q), r = op(q, roots);
+  const q = { ...ED.q, parts: (ED.q.parts || []).map(p => ({ ...p })) }, roots = p7Tree(q), r = op(q, roots);
   if (typeof r === "string" || !r) return null;
   return p7Labels(roots).get(r.p) ?? null;
 }
@@ -401,8 +390,8 @@ function p7BarHtml() {                                       // the two rows: th
     </div><div class="ea-tools ea-ttools" role="toolbar" aria-label="Text" hidden><span class="p7-typing" data-p7-typing></span>${edTextTools()}</div></div>`;
 }
 function p7PageHtml() {
-  const top = P7.details !== "outline";
-  return `<div class="ea p7" data-details="${P7.details}" data-layout="${P7.layout}" data-use="${P7.use}" data-side="${P7.sideOpen ? "open" : "folded"}">
+  const top = true;
+  return `<div class="ea p7" data-look="${P7.look}" data-side="${P7.sideOpen ? "open" : "folded"}">
     ${p7BarHtml()}
     <div class="ea-body">
       <aside class="p7-leftp panel" data-ed-panel="p7side"></aside>
@@ -416,7 +405,7 @@ edSideTab = v => { if (!P7.on) return P7_ORIG.edSideTab(v); edPanels(); };
 edSelect = function (refs, opts) {                           // (what is picked: its part is the one being worked on)
   P7_ORIG.edSelect(refs, opts);
   if (!P7.on) return;
-  if (ED.sels.length) { const was = P7.part; P7.part = p7PartOfFk(ED.sels[0].fk); if (P7.part !== was && P7.details === "outline") edPanels(); }
+  if (ED.sels.length) P7.part = p7PartOfFk(ED.sels[0].fk);
   p7Mark();
 };
 edPageChrome = function () {
@@ -480,8 +469,9 @@ function p7Mark() {                                          // the part being w
   const cur = p7Cur(), on = k => cur && cur !== "q" && (k === cur || k.startsWith(`${cur}.`));
   for (const b of $$(".ed-block[data-key], .ed-block[data-ms]")) b.classList.toggle("p7-on", !!on(b.dataset.key || b.dataset.ms));
   for (const r of $$(".p7-orow[data-k]")) r.setAttribute("aria-selected", String(r.dataset.k === cur));
+  $(".p7-orow[data-stem]")?.setAttribute("aria-selected", String(cur === "q"));
   for (const r of $$(".p7-dt tr[data-k]")) r.classList.toggle("on", r.dataset.k === cur);
-  for (const b of $$(".p7-otools [data-p7-need]")) p7ToolState(b, cur);
+  const sel = $(`.p7-orow[data-k="${cur}"]`); if (sel) p7Acts(sel);
 }
 
 // ---------- the question's own details: a card over the question, a line over it, or the sidebar's top ----------
@@ -505,14 +495,13 @@ function p7QLine() {                                         // the question in 
   return [plural(q.marks || 0, "mark"), C.tax.units[m.unit], m.summary ? `“${m.summary.length > 60 ? `${m.summary.slice(0, 58)}…` : m.summary}”` : "no summary yet",
           q.type === "mcq" ? (q.answer ? `answer ${q.answer}` : "no answer chosen") : "", warn.length ? `${plural(warn.length, "thing")} to finish` : ""].filter(Boolean).map(esc).join(" · ");
 }
-function p7TopHtml() {
-  const head = (open, fold) => `<div class="p7-thead"><b>This question</b><span class="dim">${esc(edWhat())}</span>${fold ? `<span class="grow"></span>${btn(open ? "Fold" : "Details", open ? "up" : "down", { sm: true, kind: "ghost", attrs: 'data-p7="toptoggle"' })}` : ""}</div>`;
-  if (P7.details === "fold" && !P7.topOpen)
-    return `<button class="p7-topline" data-p7="toptoggle" title="The question's details">${icon("sliders")}<b>This question</b><span>${p7QLine()}</span>${icon("down")}</button>`;
-  return `<section class="p7-tcard">${head(true, P7.details === "fold")}${p7QuestionHtml({ wide: true })}${P7.details === "every" && !p7Mcq() ? p7EveryHtml() : ""}</section>`;
+function p7TopHtml() {                                       // over the question: a line, opening into its details and every part's
+  if (!P7.topOpen) return `<button class="p7-topline" data-p7="toptoggle" title="The question's details, and every part's">${icon("sliders")}<b>This question</b><span>${p7QLine()}</span><span class="p7-tmore">Details</span>${icon("down")}</button>`;
+  return `<section class="p7-tcard"><div class="p7-thead"><b>This question</b><span class="dim">${esc(edWhat())}</span><span class="grow"></span>${btn("Fold", "up", { sm: true, kind: "ghost", attrs: 'data-p7="toptoggle"' })}</div>
+    ${p7QuestionHtml({ wide: true })}${p7Mcq() ? "" : p7EveryHtml()}</section>`;
 }
 function p7EveryHtml() {                                     // Top, every part: each part's details in one table, a row's ⌄ for the rest
-  const q = ED.q, rels = Object.keys(C.tax.formulas || {}).length, open = P7.rowOpen || null;
+  const q = ED.q, rels = Object.keys(C.tax.formulas || {}).length, open = P7.rowOpen;
   const rows = (q.parts || []).map(p => {
     const k = p.label;
     if (p7Lead(k)) return `<tr class="lead" data-k="${k}" style="--d: ${p7Depth(k)}"><th><button class="p7-cname" data-p7="pick" data-k="${k}"><b>${esc(label(k))}</b></button></th><td colspan="6" class="dim">lead-in · ${plural(p7Sum(k), "mark")}</td></tr>`;
@@ -535,78 +524,65 @@ function p7PartHtml(key, { head = true } = {}) {            // a part's details:
   return `<div class="ed-details">${top}<div class="dt-fields">${dtFieldsHtml(key)}</div></div>`;
 }
 
-// ---------- the sidebar: the outline, laid out and used as chosen ----------
+// ---------- the sidebar: the outline, a compact row a part (its label at its level, its marks), its tools on hover ----------
 function p7SideHtml() {
   const q = ED.q;
   if (!P7.sideOpen) return `<button class="p7-rail" data-p7="sidefold" title="Show the parts">${icon("right")}<span>Parts</span></button>`;
-  const qsec = P7.details === "outline" ? `<section class="p7-oq"><button class="p7-oqhead" data-p7="qtoggle" aria-expanded="${P7.qOpen}">${icon(P7.qOpen ? "up" : "down")}<b>This question</b><span class="dim">${p7QLine()}</span></button>${P7.qOpen ? p7QuestionHtml() : ""}</section>` : "";
-  const head = `<div class="p7-ohead"><b>Parts</b><span class="dim">${p7Mcq() ? "" : plural((q.parts || []).filter(p => p.marks != null).reduce((a, p) => a + p.marks, 0), "mark")}</span><span class="grow"></span>${iconbtn("left", "Fold the sidebar away", 'data-p7="sidefold"')}</div>`;
-  if (p7Mcq()) return `${head}${qsec}<p class="hint">A multiple-choice question has no parts: its options are on the question.</p>`;
+  const total = (q.parts || []).filter(p => p.marks != null).reduce((a, p) => a + p.marks, 0);
+  const head = `<div class="p7-ohead"><span class="p7-otitle">Parts</span>${p7Mcq() ? "" : `<span class="p7-ototal">${plural(total, "mark")}</span>`}<span class="grow"></span>
+    <span class="p7-ohelp" title="Point at a row for its tools. Drag a row: up or down for its place, left or right for its level. Keys on a row: Alt+↑ ↓ move it, Tab and Shift+Tab change its level. Right click for its menu.">${icon("help")}</span>${iconbtn("left", "Fold the sidebar away", 'data-p7="sidefold"')}</div>`;
+  const qrow = `<div class="p7-orow p7-oq" data-stem="1" aria-selected="${p7Cur() === "q"}" tabindex="0"><span class="p7-olbl">Question</span><span class="p7-omarks">${p7Mcq() ? "1" : ""}</span></div>`;
+  if (p7Mcq()) return `${head}<div class="p7-orows">${qrow}</div><p class="hint p7-onote">A multiple-choice question has no parts: its options are on the question.</p>`;
   const cur = p7Cur(), parts = q.parts || [], hidden = k => [...P7.folded].some(f => k.startsWith(`${f}.`));
-  const shown = parts.filter(p => !hidden(p.label));
-  let rows = `<div class="p7-orow stem" data-stem="1" aria-selected="${cur === "q"}"><button class="p7-opick" data-p7="pick" data-k="q"><b>Question text</b>${P7.layout === "compact" ? "" : `<span class="p7-osnip">${esc(p7Snip("stem"))}</span>`}</button></div>`;
-  shown.forEach((p, i) => {
-    if (P7.use === "inline") rows += p7Ins(shown[i - 1]?.label || null, p.label);
-    rows += p7RowHtml(p, cur);
-    if (P7.details === "outline" && cur === p.label) rows += `<div class="p7-odet">${p7PartHtml(p.label, { head: false })}</div>`;
-  });
-  if (P7.use === "inline") rows += p7Ins(shown.at(-1)?.label || null, null);
-  const tools = P7.use === "toolbar" ? p7ToolsHtml(cur) : "";
-  const under = P7.use === "menus" ? `<div class="p7-oadd">${btn("Part", "plus", { sm: true, attrs: `data-p7="op" data-op="${cur && cur !== "q" ? "after" : "end"}" data-k="${cur && cur !== "q" ? cur : ""}" title="A new part after ${cur && cur !== "q" ? label(cur) : "the last"}"` })}${cur && cur !== "q" && p7Depth(cur) < P7_MAX ? btn(`Sub-part of ${label(cur)}`, "plus", { sm: true, attrs: `data-p7="op" data-op="sub" data-k="${cur}"` }) : ""}</div>` : "";
-  const hint = { menus: "Drag a row by its grip: up or down for its place, left or right for its level.", toolbar: "Pick a row, then use the tools above. Drag a row to move it: up or down for its place, left or right for its level.",
-    inline: "+ between two rows adds a part there. Drag a row to move it; right click (or a long press) for its menu." }[P7.use];
-  return `${head}${qsec}${tools}<div class="p7-orows" role="tree">${rows}</div>${under}<p class="hint p7-okeys">${hint} Keys on a row: Alt+↑ ↓ move it, Tab and Shift+Tab change its level.</p>`;
+  const kids = new Map(); for (const p of parts) { const u = p7Up(p.label); kids.set(u, [...(kids.get(u) || []), p.label]); }
+  const lastOf = k => { const sib = kids.get(p7Up(k)) || []; return sib.at(-1) === k; };
+  let rows = "", group = null;
+  for (const p of parts) {
+    if (hidden(p.label)) continue;
+    const top = p7Depth(p.label) === 0;
+    if (P7.look === "grouped" && top) { if (group) rows += "</div>"; rows += `<div class="p7-ogroup">`; group = p.label; }
+    rows += p7RowHtml(p, cur, lastOf);
+  }
+  if (group) rows += "</div>";
+  return `${head}<div class="p7-orows" role="tree">${qrow}${rows}</div>
+    <button class="p7-oaddrow" data-p7="op" data-op="end" title="A new part at the end">${icon("plus")}<span>Add a part</span></button>`;
 }
-function p7Snip(k) {                                         // a part's first words
-  const q = ED.q, pc = q.pieces[k] || q.pieces[p7Parts().find(l => l.startsWith(`${k}.`) && q.pieces[l])], t = pc?.objects.find(o => o.t === "text");
-  return t ? edSnippet(t) : "";
-}
-function p7RowHtml(p, cur) {
-  const k = p.label, lead = p7Lead(k), m = lead ? p7Sum(k) : p.marks, grip = P7.use === "menus" ? "" : " p7-coarse";
+function p7RowHtml(p, cur, lastOf) {
+  const k = p.label, lead = p7Lead(k), d = p7Depth(k), m = lead ? p7Sum(k) : p.marks;
+  const guides = [];                                         // (a step a level: a line down it, and a tree's joint)
+  for (let a = 1; a <= d; a++) {
+    const anc = k.split(".").slice(0, a + 1).join(".");      // (the part at this level of the path)
+    guides.push(a === d ? `<span class="p7-g ${lastOf(k) ? "end" : "mid"}"></span>` : `<span class="p7-g ${lastOf(anc) ? "" : "run"}"></span>`);
+  }
   const fold = lead ? `<button class="p7-ofold" data-p7="fold" data-k="${k}" aria-expanded="${!P7.folded.has(k)}" title="${P7.folded.has(k) ? "Show" : "Fold"} its sub-parts">${icon(P7.folded.has(k) ? "right" : "down")}</button>` : `<span class="p7-ofold"></span>`;
-  const words = P7.layout === "compact" ? "" : `<span class="p7-osnip">${esc(lead && !ED.q.pieces[k] ? "lead-in" : p7Snip(k) || "…")}</span>`;
-  const more = P7.use === "menus" ? iconbtn("more", `${label(k)}: move it, add after it, delete it`, `data-p7="rowmenu" data-k="${k}" aria-haspopup="true"`, "p7-omore") : "";
-  return `<div class="p7-orow" data-k="${k}" style="--d: ${p7Depth(k)}" aria-selected="${cur === k}" tabindex="0">
-    <button class="p7-ogrip${grip}" data-p7-grip="${k}" title="Drag to move it: up or down for its place, left or right for its level" aria-label="Move ${label(k)}">${icon("grip")}</button>${fold}
-    <button class="p7-opick" data-p7="pick" data-k="${k}"><b>${esc(label(k))}</b>${words}</button>
-    <span class="p7-omarks${lead ? " lead" : ""}" title="${lead ? "Its sub-parts' marks" : "Its marks"}">${m ?? "–"}</span>${more}
-    ${P7.layout === "pictures" && ED.q.pieces[k] ? `<div class="p7-opic" data-pic="${k}"></div>` : ""}</div>`;
+  return `<div class="p7-orow${lead ? " lead" : ""}" data-k="${k}" style="--d: ${d}" aria-selected="${cur === k}" tabindex="0" title="${esc(label(k))}${lead ? ": a lead-in" : ""}">
+    <span class="p7-ogs">${guides.join("")}</span><button class="p7-ogrip" data-p7-grip="${k}" title="Drag to move it" aria-label="Move ${label(k)}">${icon("grip")}</button>${fold}
+    <span class="p7-olbl">(${esc(k.split(".").pop())})</span><span class="p7-omarks" title="${lead ? "Its sub-parts' marks" : "Its marks"}">${m ?? "–"}</span>
+    <span class="p7-oacts" data-k="${k}"></span></div>`;
 }
-const p7Ins = (after, before) => `<div class="p7-ins"><button class="p7-insbtn" data-p7="gap" data-after="${after || ""}" data-before="${before || ""}" title="Add a part here">${icon("plus")}</button></div>`;
-function p7ToolsHtml(cur) {                                  // Toolbar: the tools acting on the picked row
-  const b = (need, ic, l, attrs) => `<button class="btn sm ghost" data-p7-need="${need}" ${attrs} title="${esc(l)}">${icon(ic)}<span class="lbl">${l}</span></button>`;
-  const i = (need, ic, l) => `<button class="iconbtn" data-p7-need="${need}" data-p7="op" data-op="${need}" aria-label="${esc(l)}" title="${esc(l)}">${icon(ic)}</button>`;
-  return `<div class="p7-otools"><div class="p7-otrow">${b("after", "plus", "Part", 'data-p7="op" data-op="after"')}${b("sub", "plus", "Sub-part", 'data-p7="op" data-op="sub"')}</div>
-    <div class="p7-otrow">${i("up", "up", "Move up")}${i("down", "down", "Move down")}${i("outdent", "left", "Out a level")}${i("indent", "right", "In a level")}${i("duplicate", "dup", "Duplicate")}${i("remove", "trash", "Delete")}</div></div>`;
+const P7_ACTS = [["up", "up", "Move up"], ["down", "down", "Move down"], ["outdent", "left", "Out a level"], ["indent", "right", "In a level"], ["after", "plus", "Add a part after it"]];
+function p7Acts(row) {                                       // a row's tools, made when it is pointed at (or picked): each saying what it makes
+  const box = row.querySelector(".p7-oacts");
+  if (!box || box.dataset.made === ED.undo.length + ":" + box.dataset.k) return;
+  const k = box.dataset.k;
+  box.innerHTML = P7_ACTS.map(([d, ic, l]) => {
+    const r = p7Would(P7_OPNAMES[d](k));
+    const say = r ? (d === "after" ? `${l}: the new part is ${label(r)}` : `${l}: it becomes ${label(r)}`) : `${l}: not possible here`;
+    return `<button class="iconbtn" data-p7="op" data-op="${d}" data-k="${k}" ${r ? "" : "disabled"} aria-label="${esc(say)}" title="${esc(say)}">${icon(ic)}</button>`;
+  }).join("") + iconbtn("more", `${label(k)}: a sub-part, duplicate, delete…`, `data-p7="rowmenu" data-k="${k}" aria-haspopup="true"`);
+  box.dataset.made = ED.undo.length + ":" + k;
 }
-function p7ToolState(b, cur) {                               // (a tool: what it makes of the picked part, or why it cannot)
-  const d = b.dataset.p7Need, part = cur && cur !== "q" ? cur : null;
-  const names = { after: "Add a part after", sub: "Add a sub-part of", up: "Move up", down: "Move down", outdent: "Out a level", indent: "In a level", duplicate: "Duplicate", remove: "Delete" };
-  if (!part) { b.disabled = d !== "after"; b.dataset.k = ""; b.dataset.op = d === "after" ? "end" : d; b.title = d === "after" ? "Add a part at the end" : `${names[d]}: pick a part first`; return; }
-  b.dataset.k = part; b.dataset.op = d;
-  if (d === "remove") { b.disabled = false; b.title = `Delete ${label(part)}${p7Lead(part) ? " and its sub-parts" : ""}`; return; }
-  const r = p7Would(P7_OPNAMES[d](part));
-  b.disabled = !r; b.title = r ? `${names[d]}${["after", "sub"].includes(d) ? ` ${label(part)}` : ""}: ${["after", "sub"].includes(d) ? `the new part is ${label(r)}` : `it becomes ${label(r)}`}` : `${names[d]}: not possible here`;
-}
+document.addEventListener("pointerover", ev => {
+  if (!P7.on || P7.drag) return;
+  const row = ev.target.closest?.(".p7-orow[data-k]");
+  if (row) p7Acts(row);
+});
 function p7RowMenu(key) {                                    // a row's menu, each item naming what it makes
   const item = (op, d, ic, l, { danger = false } = {}) => { const r = op ? p7Would(op) : true; return bdItem(`data-p7="op" data-op="${d}" data-k="${key}"`, r && r !== true ? `${l} → ${label(r)}` : l, ic, { ok: !!r, danger }); };
   return `<div class="pop-list">${item(P7_OPS.addAfter(key), "after", "plus", `Add a part after ${label(key)}`)}${p7Depth(key) < P7_MAX ? item(P7_OPS.addSub(key), "sub", "plus", `Add a sub-part of ${label(key)}`) : ""}
     <div class="pop-sep">${item(P7_OPS.move(key, -1), "up", "up", "Move up")}${item(P7_OPS.move(key, 1), "down", "down", "Move down")}${item(P7_OPS.indent(key), "indent", "right", "In a level")}${item(P7_OPS.outdent(key), "outdent", "left", "Out a level")}</div>
     <div class="pop-sep">${item(P7_OPS.duplicate(key), "duplicate", "dup", "Duplicate")}${item(null, "remove", "trash", `Delete ${label(key)}${p7Lead(key) ? " and its sub-parts" : ""}`, { danger: true })}</div></div>`;
 }
-function p7GapMenu(t) {                                      // + between rows: the parts it can add there, each by the label it will have
-  const after = t.dataset.after || null, before = t.dataset.before || null, rows = [];
-  const add = (op, d, k, l) => { const r = p7Would(op); if (r) rows.push(bdItem(`data-p7="op" data-op="${d}" data-k="${k}"`, l(r), "plus")); };
-  const order = p7Parts(), last = a => order.filter(l => l === a || l.startsWith(`${a}.`)).pop(), firstOf = a => order.find(l => l === a || l.startsWith(`${a}.`));
-  const levels = new Map();
-  if (after) for (let a = after; a; a = p7Up(a)) { if (last(a) !== after) break; levels.set(p7Depth(a), ["after", a]); }
-  if (before) for (let b = before; b; b = p7Up(b)) { if (firstOf(b) !== before && b !== before) break; if (!levels.has(p7Depth(b))) levels.set(p7Depth(b), ["before", b]); }
-  for (const [, [d, k]] of [...levels].sort((x, y) => y[0] - x[0])) add(d === "after" ? P7_OPS.addAfter(k) : P7_OPS.addBefore(k), d, k, r => `${label(r)}, ${d} ${label(k)}`);
-  if (after && p7Depth(after) < P7_MAX && !p7Lead(after)) add(P7_OPS.addSub(after), "sub", after, r => `${label(r)}: ${label(after)} split into sub-parts`);
-  if (!after && !before) add(P7_OPS.addEnd(), "end", "", r => label(r));
-  edPop(t, `<div class="pop-list"><b class="ed-poph">Add a part here</b>${rows.join("")}</div>`, "dt-popw");
-}
-
 // ---------- the panels: the sidebar, the card over the question, the right panel (what is picked) ----------
 edPanelHtml = function (kind) {
   if (!P7.on) return P7_ORIG.edPanelHtml(kind);
@@ -615,26 +591,13 @@ edPanelHtml = function (kind) {
   if (ED.showOrig) return edViewPanel();
   const cur = p7Cur();
   if (ED.sels.length) {
-    const to = cur && cur !== "q" && P7.details !== "outline" ? `<button class="p7-inpart" data-p7="pick" data-k="${cur}">${icon("sliders")}<span>In ${esc(label(cur))}: its details</span>${icon("right")}</button>` : "";
+    const to = cur && cur !== "q" ? `<button class="p7-inpart" data-p7="pick" data-k="${cur}">${icon("sliders")}<span>In ${esc(label(cur))}: its details</span>${icon("right")}</button>` : "";
     return `${to}${edPropsHtml()}`;
   }
-  if (P7.part && P7.part !== "q" && P7.details !== "outline") return p7PartHtml(P7.part);
-  return `<div class="empty ed-empty"><span class="empty-icon">${icon("select")}</span><p>Pick something on the question to see and change it${P7.details === "outline" ? "" : ", or a part in the sidebar for its details"}.</p></div>`;
+  if (P7.part && P7.part !== "q") return p7PartHtml(P7.part);
+  return `<div class="empty ed-empty"><span class="empty-icon">${icon("select")}</span><p>Pick something on the question to see and change it, or a part in the sidebar for its details.</p></div>`;
 };
-edPanels = (orig => function () { orig(); if (P7.on) { p7Pictures(); p7Mark(); p7FitTop(); p7Spy(); } })(edPanels);
-function p7Pictures() {                                      // Pictures: each part's piece drawn small in its row
-  const q = ED.q;
-  for (const el of $$(".p7-opic[data-pic]")) {
-    if (el.firstChild) continue;
-    const pc = q.pieces[el.dataset.pic];
-    if (!pc) continue;
-    const p = renderPiece(fillSlots(q, closeSpaces(pc), q.source?.q ?? 1), q.style, { fill: true }), s = (el.clientWidth || 260) / (pc.w + 8);
-    Object.assign(p.style, { width: `${Math.ceil(pc.w)}px`, height: `${Math.ceil(p.frameHeight)}px`, transform: `scale(${s})`, transformOrigin: "0 0" });
-    el.style.height = `${Math.ceil(Math.min(p.frameHeight, 200) * s) + 4}px`;
-    el.appendChild(p);
-  }
-}
-
+edPanels = (orig => function () { orig(); if (P7.on) { p7Mark(); p7FitTop(); p7Spy(); } })(edPanels);
 // ---------- the part in view, marked in the sidebar as the page scrolls ----------
 let p7SpyAt = 0;
 function p7Spy() {
@@ -654,14 +617,9 @@ function p7Pick(key) {                                       // a part picked (i
   if (ET) txEnd({ quiet: true });
   P7.part = key;
   P7_ORIG.edSelect([]);
-  if (key === "q") {                                         // (the question's: its details opened where they are)
-    if (P7.details === "fold") P7.topOpen = true;
-    if (P7.details === "outline") P7.qOpen = true;
-    if (P7.details !== "outline") window.scrollTo({ top: 0, behavior: smooth() });
-  }
+  if (key === "q") { P7.topOpen = true; window.scrollTo({ top: 0, behavior: smooth() }); }   // (the question's: its details opened over it)
   edPanels();
   if (key !== "q") p7Show(key);
-  if (P7.details === "outline" && key !== "q") requestAnimationFrame(() => $(`.p7-orow[data-k="${key}"]`)?.scrollIntoView({ block: "nearest", behavior: smooth() }));
 }
 const P7_OPNAMES = { end: () => P7_OPS.addEnd(), after: k => P7_OPS.addAfter(k), before: k => P7_OPS.addBefore(k), sub: k => P7_OPS.addSub(k), up: k => P7_OPS.move(k, -1), down: k => P7_OPS.move(k, 1),
   indent: k => P7_OPS.indent(k), outdent: k => P7_OPS.outdent(k), duplicate: k => P7_OPS.duplicate(k), remove: k => P7_OPS.remove(k) };
@@ -689,16 +647,14 @@ document.addEventListener("click", ev => {
     case "pick": return p7Pick(d.k);
     case "op": return p7Do(d.op, d.k || null);
     case "addpart": { const cur = p7Cur(); return cur && cur !== "q" ? p7Do("after", cur) : p7Do("end", null); }
-    case "gap": return p7GapMenu(t);
     case "rowmenu": return edPop(t, p7RowMenu(d.k), "dt-popw");
     case "fold": P7.folded.has(d.k) ? P7.folded.delete(d.k) : P7.folded.add(d.k); return edPanels();
     case "sidefold": P7.sideOpen = !P7.sideOpen; P7_SAVE(); return render();
     case "toptoggle": P7.topOpen = !P7.topOpen; return edPanels();
-    case "qtoggle": P7.qOpen = !P7.qOpen; return edPanels();
     case "rowmore": P7.rowOpen = P7.rowOpen === d.k ? null : d.k; return edPanels();
   }
 }, true);
-document.addEventListener("contextmenu", ev => {             // (+ between rows: a row's menu by right click or a long press)
+document.addEventListener("contextmenu", ev => {             // (a row's menu by right click or a long press)
   if (!P7.on || state.page !== "edit") return;
   const row = ev.target.closest?.(".p7-orow[data-k]");
   if (!row) return;
@@ -738,7 +694,7 @@ function p7DragAt(x, y) {
   const same = parent === p7Up(D.key) && before === D.next;
   const r = same ? null : p7Would(P7_OPS.moveTo(D.key, parent, before));
   const yLine = prev && next ? (prev.r.bottom + next.r.top) / 2 : prev ? prev.r.bottom + 2 : next.r.top - 2;
-  const ref = next || prev, left = ref.r.left + 24 + d * 16;
+  const ref = next || prev, left = ref.r.left + 22 + d * 16;
   Object.assign(D.line.style, { top: `${yLine}px`, left: `${left}px`, width: `${Math.max(80, ref.r.right - left)}px` });
   D.line.querySelector("span").textContent = same ? "where it is" : r ? `→ ${label(r)}` : "not here";
   D.ok = !same && !!r;
@@ -768,7 +724,7 @@ document.addEventListener("pointerdown", ev => {
   const g = ev.target.closest?.("[data-p7-grip]");
   if (g) { ev.preventDefault(); ev.stopPropagation(); g.setPointerCapture?.(ev.pointerId); return p7DragStart(g.dataset.p7Grip, ev); }
   const row = ev.target.closest?.(".p7-orow[data-k]");       // (a row pressed anywhere, with a mouse: a drag once it moves)
-  if (row && P7.use !== "menus" && ev.pointerType === "mouse" && !ev.target.closest(".p7-ofold, .p7-omore")) P7.press = { key: row.dataset.k, x: ev.clientX, y: ev.clientY };
+  if (row && ev.pointerType === "mouse" && !ev.target.closest("button")) P7.press = { key: row.dataset.k, x: ev.clientX, y: ev.clientY };
 }, true);
 document.addEventListener("pointermove", ev => {
   const P = P7.press;
