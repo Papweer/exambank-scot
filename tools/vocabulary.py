@@ -18,6 +18,6 @@ CAPITAL = r"[A-F]"
 SUBROMAN = r"(?:IV|I{1,3})"
 
 HEADER_WORDS = {"question", "expected", "response", "max", "mark", "marks", "additional", "guidance", "sample",
-                "answer", "answers", "answer/s", "and", "allocation", "notes", "inner", "outer", "margin", "commentary",
-                "generic", "illustrative", "scheme", "awarded"}
+                "answer", "answers", "answer/s", "answer(s)", "and", "allocation", "notes", "inner", "outer", "margin",
+                "commentary", "generic", "illustrative", "scheme", "awarded"}
 MARGIN_WORDS = {"do", "not", "write", "in", "this", "margin"}

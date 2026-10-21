@@ -7,6 +7,7 @@
  "code_faces": ["times"],
  "formulas": false,
  "answer_space": "ruled",
+ "unknown_faces": "drawn",
  "series": [
   {"id": "current", "folder": "modern", "from": 2022, "layout": "current", "parts": 1, "mcq": 0, "label": "AH {year} Q{q}",
    "name": "AH (2022 on)", "short": "AH 2022–", "sections": ["core", "database", "web"]},

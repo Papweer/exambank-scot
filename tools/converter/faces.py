@@ -20,6 +20,7 @@ FAMILIES = [
     ("symbol", r"^symbol"), ("greek", r"porsongreek"), ("dingbats", r"wingdings|zapfdingbats"),
     ("barcode", r"bc39|3of9barcode|^ttf"), ("mathtype", r"^(cidfont\+)?f\d+$"),
 ]
+KNOWN = {fam for fam, _ in FAMILIES}   # (a face in none of these: the site has nothing like it, a logo's script)
 HOUSE = "Trebuchet2010"  # the house font: the SQA's text font since 2016, whose widths and kerning sqa-font has (a
                          # document set in it is compared with its original; one in another font is re-set)
 MATHS = {"times", "cambria-math", "mt-extra", "greek", "mathtype"}     # faces only formulas use (unless the body)

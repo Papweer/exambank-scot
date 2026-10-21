@@ -6,19 +6,22 @@
 Furniture: barcodes, the footer (page numbers, "[Turn over", paper codes), header words in header places (a question
 paper's "MARKS", "DO NOT WRITE IN THIS MARGIN", a marking table's column titles with their second lines, "Max" over
 "mark", and the shading and rules of their header), the sciences' "Space for working and answer" (reason "working
-note": answers.notes), fixed phrases ("(continued)" with its repeated number, "[BLANK PAGE]", "[END OF …]", a section's heading with the bold instructions
-set under it), a question paper's rule between its two columns, text and drawings repeated at the same place on
+note": answers.notes), text in a face the site has nothing like where course.json's "unknown_faces" is "drawn"
+("drawn text": figures.py draws it), fixed phrases ("(continued)" with its repeated number, "[BLANK PAGE]",
+"[END OF …]", a section's heading with the bold instructions set under it), a question paper's rule between its two
+columns, text and drawings repeated at the same place on
 three or more pages, white text on white paper and text an opaque picture is painted over (hidden text left in the
 file), and the totals.
 """
 import re
 from collections import Counter, defaultdict
-from common import FOOTER_RE, load_words, footer_y, parse_source
+from common import CONFIG, FOOTER_RE, load_words, footer_y, parse_source
 from vocabulary import HEADER_WORDS, MARGIN_WORDS, LETTER, ROMAN, CAPITAL, SUBROMAN
 from converter import lines
 from converter.page import pages, kept
 from converter.profile import profile
 from converter.geometry import centre_in
+from converter.faces import family, KNOWN
 
 BARCODE = re.compile(r"barcode|bc39|3of9", re.I)
 # fixed phrases, matched against a row's text without spaces (some PDFs set "[Turn over" without a space glyph)
@@ -50,6 +53,9 @@ CONNECTIVES = {"and"}                 # header words that make no header alone
 LABELISH = re.compile(rf"^(\d{{1,2}}\.?|\((?:{LETTER}|{ROMAN}|{CAPITAL}|{SUBROMAN})\)|{LETTER}|{ROMAN})$")
 TOTAL = re.compile(r"^\((\d{1,2})\)$")
 REPEATS = 3
+DRAWN = CONFIG.get("unknown_faces") == "drawn"   # course.json: text a paper prints in a face none of faces.FAMILIES is
+                                                 # drawn, not text (Computing Science's mock pages and logos; a science's
+                                                 # unknown faces are maths and symbol fonts)
 BANDS = (0.12, 0.90, 0.085, 0.85)   # repeated furniture lives above 12% / below 90% of the height, or in a side margin
 HEADER_TOP = 0.09                   # the "MARKS" header sits in the top 9% of a page
 JOIN = 2.0                          # pt: two pieces of a rule this close end to end are one (a crossing rule between)
@@ -238,6 +244,10 @@ def furniture(src):
                     mark[g["n"]] = "hidden"
             elif any(r[0] <= cx <= r[2] and r[1] <= cy <= r[3] and sq > g["sq"] for r, sq in covers):
                 mark[g["n"]] = "hidden"
+        if is_paper and DRAWN:                            # text in a face the site has nothing like (a logo's script,
+            for g in pg["glyphs"]:                        # a mock page's Myriad): drawn as its figure's (figures.py)
+                if g["n"] not in mark and not g["c"].isspace() and family(g["f"]) not in KNOWN:
+                    mark[g["n"]] = "drawn text"
         bands = _header_bands(header_rows, [d["r"] for d in pg["drawings"] if d["fill"] and d["fill"] != "#ffffff"])
         for row in later:
             b = lines.box(row)

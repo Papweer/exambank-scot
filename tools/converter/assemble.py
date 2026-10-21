@@ -560,7 +560,8 @@ def _piece(side, src, piece, items, secs, sls, style, numbering, qnum=None, mcq=
         if mcq and side == "paper":                      # a multiple-choice question's option letters are no labels
             objs = options.split_letters(objs, style)
             keep = options.letter_ids(objs)
-        objs, figs = figures.figures(objs, ds, pics, claimed, start=numbering.n, keep=keep)
+        objs, figs = figures.figures(objs, ds, pics, claimed, start=numbering.n, keep=keep,
+                                     glyphs=_drawn_text(src, page, rect) if side == "paper" else ())
         tables_d = {i for o in objs if o["t"] == "table" for i in o.get("_draw", [])}
         figure_d = [i for f in figs for i in f["_draw"]]
         drawn.append(_drawn_record(page, ds, [tables_d | ruled | answer_d, formula_d, texts - tables_d - formula_d,
@@ -644,6 +645,14 @@ def _answer_spaces(objs, printed, notes, rect, more, gap):
         out.append({"run": run, "y": above + lead, "h": foot - above - lead,     #  paragraphs, where it is closed)
                     "note": r.get("note"), "trailing": False, "at_end": below is None})
     return out
+
+
+def _drawn_text(src, page, rect):
+    """the region's drawn text (furniture's "drawn text"), each glyph's box"""
+    from converter.furniture import furniture
+    marked = furniture(src)[page]["glyphs"]
+    return [g["bb"] for g in pages(src)[page]["glyphs"] if marked.get(g["n"]) == "drawn text"
+            and centre_in(g["bb"], rect, 1)]
 
 
 def _marks_up(objs):

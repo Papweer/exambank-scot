@@ -127,15 +127,19 @@ def _inked(d):
     return [r[0] - g, r[1] - g, r[2] + g, r[3] + g] if g else r
 
 
-def figures(objs, drawings, pictures, claimed, start=0, keep=()):
+def figures(objs, drawings, pictures, claimed, start=0, keep=(), glyphs=()):
     """objs: a region's objects (page coordinates, `_lines` and `_wide` on sections); drawings [(index, drawing)];
-    pictures [(index, picture)]; claimed: drawing indices tables, formulas, underlines and furniture took"""
+    pictures [(index, picture)]; claimed: drawing indices tables, formulas, underlines and furniture took; glyphs:
+    [box] the region's drawn text (furniture's "drawn text": a logo in a face the site has nothing like), drawn by the
+    figure it falls in (`_glyphs`), or a figure of its own"""
     items, refs = [], []
     for i, d in drawings:
         if i not in claimed:
             items.append(_inked(d)); refs.append(("d", i))
     for i, p in pictures:
         items.append(p["r"]); refs.append(("p", i))
+    for i, b in enumerate(glyphs):
+        items.append(list(b)); refs.append(("g", i))
     if not items:
         return objs, []
     body = _body(objs)
@@ -168,7 +172,8 @@ def figures(objs, drawings, pictures, claimed, start=0, keep=()):
                 o["_long"] = True
         far = [o for o in labels if not _near(_obj_box(o), box, LABEL_FAR)]
         figs.append({"box": box, "gbox": gbox, "labels": labels, "draw": sorted(i for k, i in (refs[m] for m in members) if k == "d"),
-                     "pics": sorted(i for k, i in (refs[m] for m in members) if k == "p"), "far": len(far)})
+                     "pics": sorted(i for k, i in (refs[m] for m in members) if k == "p"), "far": len(far),
+                     "glyphs": [list(glyphs[i]) for k, i in (refs[m] for m in members) if k == "g"]})
     rest = [o for o in objs if id(o) not in taken]
     out = list(rest)
     made = []
@@ -182,7 +187,8 @@ def figures(objs, drawings, pictures, claimed, start=0, keep=()):
             children.append({**o, "x": round(o["x"] - x0, 2), "y": round(o["y"] - y0, 2)})
         group = {"t": "group", "role": "figure", "x": round(x0, 2), "y": round(y0, 2), "w": round(f["gbox"][2] - x0, 2),
                  "h": round(f["gbox"][3] - y0, 2), "_h": f["gbox"][3] - y0, "children": children,
-                 "_box": f["box"], "_draw": f["draw"], "_pics": f["pics"], "_far": f["far"]}
+                 "_box": f["box"], "_draw": f["draw"], "_pics": f["pics"], "_far": f["far"],
+                 **({"_glyphs": f["glyphs"]} if f["glyphs"] else {})}
         out.append(group)
         made.append(group)
     return out, made

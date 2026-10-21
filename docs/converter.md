@@ -225,7 +225,9 @@ its own (Symbol has none: "ê" is the bracket piece ⎢, revised AH 2014's schem
   Higher Chemistry's "Candidates are reminded that the answer sheet MUST be returned INSIDE / the front cover of this
   answer book." to its full stop, and a question paper's margin-column rules (long upright rules in a side margin at
   one place across the page on three pages or more, however far each runs: old Higher Chemistry's marks column) with
-  the short rules from one to another that box its marks.
+  the short rules from one to another that box its marks. A scheme's column titles repeated at a page's top ("Question
+  | Expected Answer(s) | Max Mark | Additional Guidance", Computing Science 2016-2017) are its header: their words are
+  `vocabulary.HEADER_WORDS`.
 - **`space`**: each part's blank answer space (pt); about 0 where the paper had none (the old papers were answered in
   a separate booklet).
 - **Ruled answer space** (`answers.py`, course.json `"answer_space": "ruled"`: Computing Science; the sciences leave
@@ -476,7 +478,13 @@ values, tick numbers, rotated axis titles, legends, "not to scale", white labels
 sentence is body text.
 The figure becomes a `group` (`role: figure`) of an `img` (its drawing file's box: its drawings' with a 1 pt margin,
 and with half a stroke where that is wider, so no line on its edge is cut in two: AH Computing Science 2018 Q1's
-maze) and its text objects. A label far from its drawings (beyond 40 pt) is flagged for review.
+maze) and its text objects. A label far from its drawings (beyond 40 pt) is flagged for review. Text a Computing
+Science paper prints in a face the site has nothing like (course.json `"unknown_faces": "drawn"`: furniture's "drawn
+text", a logo's script, a mock page's Myriad or Comic Sans) is drawn by the figure it falls in, or a figure of its own:
+its glyphs join the figure's drawings and the drawing file draws them over the figure as outlines, from the paper's
+own text (`drawings._page_glyphs`: the page's text with every other character redacted, written as SVG with its text
+as paths, of which only the glyphs are kept; the check counts them). AH 2022 Q11's "Hair by Harvey" was set in
+sqa-font over its own outlined shadow.
 
 ### Text sections (`sections.py`)
 

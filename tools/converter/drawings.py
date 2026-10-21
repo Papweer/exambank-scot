@@ -17,8 +17,10 @@
   after] it (those showing in the box: one reaching past it stays), "text": glyphs left, "lost": the figure's own
   drawings taken with other objects' lines, "kept": other objects' lines left in it}; ok when the cropping keeps
   everything in the box, nothing is lost or kept, and no text remains (so the file never needs the papers' fonts). png() takes the other objects' lines off the page (a redaction, as above).
+  A figure's drawn text (glyphs: in a face the site has nothing like) is drawn over it as outlines, from the page's own
+  text with every other character redacted (`glyphs`: [asked, drawn] in the check).
 """
-import hashlib, json, os, re
+import functools, hashlib, json, os, re
 from collections import Counter
 import numpy as np
 import pymupdf
@@ -32,6 +34,8 @@ RASTER_AT = 5000   # drawings: a figure drawn with more is a picture instead (20
 RASTER = 4
 OTHER_PAD = 0.75   # pt round another object's line (its stroke), for the PNG's redaction
 SAME_BOX = 0.1     # pt: a part of the SVG's paths with another object's line's box, each edge this close, is that line
+HELD = 1.0         # pt: a character whose middle lies this near a drawn glyph's box is that glyph (MuPDF's box for a
+                   # 2 pt letter is its font's, 6.5 pt tall: Higher Computing Science 2019 Q9's card)
 
 
 def _inside(r, b):
@@ -97,11 +101,12 @@ def figure_file(o):
     src, page = o["_src"]["doc"], o["_src"]["page"]
     drawn = pages(src)[page]["drawings"]
     return drawing(src, page, o["_box"], o["children"][0]["src"].rsplit(".", 1)[1], o.get("_others", ()),
-                   [drawn[i]["r"] for i in o.get("_draw", ())])
+                   [drawn[i]["r"] for i in o.get("_draw", ())], o.get("_glyphs", ()))
 
 
-def drawing(src, page, box, kind, others=(), own=()):
-    """the figure's drawing file: (SVG text, check) or, for kind "png", (PNG bytes, check)"""
+def drawing(src, page, box, kind, others=(), own=(), glyphs=()):
+    """the figure's drawing file: (SVG text, check) or, for kind "png", (PNG bytes, check); glyphs: the boxes of the
+    text it draws (in a face the site has nothing like: furniture's "drawn text"), drawn from the page as outlines"""
     if "store" not in _kept:
         from converter import page as page_mod
         _kept["store"] = Store("figures", code_stamp(__file__, page_mod.__file__) + pymupdf.VersionBind)
@@ -109,10 +114,10 @@ def drawing(src, page, box, kind, others=(), own=()):
     digest = lambda rs: hashlib.sha1(np.asarray(list(rs), float).reshape(-1).tobytes()).hexdigest()   # (the boxes'
                                                                          # numbers as bytes: 100,000 keyed in a moment)
     key = json.dumps([src, os.path.getsize(path), int(os.path.getmtime(path)), page, list(box), kind, digest(others),
-                      digest(own)])
+                      digest(own), digest(glyphs)])
     got = _kept["store"].get_many([key]).get(key)
     if got is None:
-        got = png(src, page, box, others, own) if kind == "png" else svg(src, page, box, others, own)
+        got = png(src, page, box, others, own, glyphs) if kind == "png" else svg(src, page, box, others, own, glyphs)
         _kept["store"].put_many({key: got})
     return got
 
@@ -165,8 +170,72 @@ def _others_off(pg, rects, b, others, own):
     return _distinct(mid), {k: v for k, v in (("lost", lost), ("kept", kept)) if v}
 
 
-def png(src, page, box, others=(), own=()):
-    """the figure as a picture: the text-free page rendered within the box (nothing outside it can show)"""
+def _glyphs_only(src, page, glyphs):
+    """a page holding only these glyphs (their boxes): its text alone (layer "textonly"), every other character
+    redacted: a span holding none of them by its middle band, one holding some (or whose band runs through one)
+    character by character (a redaction a character: seconds a page) -> (the one-page document, how many characters it
+    holds)"""
+    doc = pymupdf.open("pdf", layer(src, page, "textonly"))
+    pg, keep = doc[0], [pymupdf.Rect(b) + (-HELD, -HELD, HELD, HELD) for b in glyphs]
+    spans = lambda: [sp for blk in pg.get_text("rawdict", flags=pymupdf.TEXTFLAGS_RAWDICT)["blocks"] if blk.get("type") == 0
+                     for ln in blk["lines"] for sp in ln["spans"]]
+    middle = lambda r: (r.tl + r.br) / 2
+    for sp in spans():
+        chars = [ch for ch in sp["chars"] if ch["c"].strip()]
+        held = [any(k.contains(middle(pymupdf.Rect(ch["bbox"]))) for k in keep) for ch in chars]
+        r = pymupdf.Rect(sp["bbox"])
+        band = pymupdf.Rect(r.x0, middle(r).y - 0.05, r.x1, middle(r).y + 0.05)
+        if not any(held) and chars and not any(band.intersects(k) for k in keep):   # (unless it runs through one:
+            pg.add_redact_annot(band, fill=False)                                      #  Higher 2019 Q9's 2 pt card
+            continue                                                                   #  text in a 7 pt line)
+        for ch, h in zip(chars, held):
+            if not h:
+                c = middle(pymupdf.Rect(ch["bbox"]))
+                pg.add_redact_annot(pymupdf.Rect(c.x - 0.05, c.y - 0.05, c.x + 0.05, c.y + 0.05), fill=False)
+    pg.apply_redactions(images=pymupdf.PDF_REDACT_IMAGE_NONE, graphics=pymupdf.PDF_REDACT_LINE_ART_NONE,
+                        text=pymupdf.PDF_REDACT_TEXT_REMOVE)
+    return doc, sum(1 for sp in spans() for ch in sp["chars"] if ch["c"].strip())
+
+
+_GLYPH_DEF = re.compile(r'<path id="font_[^"]*" d="[^"]*"/>')
+_GLYPH_USE = re.compile(r'<use data-text="([^"]*)" xlink:href="#font_[^"]*" transform="matrix\(([^)]*)\)"[^>]*/>')
+
+
+@functools.lru_cache(maxsize=4)
+def _page_glyphs(src, page):
+    """a page's drawn text (furniture's "drawn text") as outlines, once for its figures: the page holding only it
+    (_glyphs_only) written as SVG with its text as paths, of which only the glyphs' outlines and places are kept (the
+    page keeps what a redaction cannot take, a masked picture's soft mask: drawn over the figure, a tablet's glare
+    came out twice, AH Computing Science 2022 Q11) -> (the SVG's head, its outlines, [(a glyph's origin, its use)],
+    [the middle of each character the page keeps: a ligature's two characters are one glyph])"""
+    from converter.furniture import furniture
+    marked = furniture(src)[page]["glyphs"]
+    doc, _ = _glyphs_only(src, page, [g["bb"] for g in pages(src)[page]["glyphs"] if marked.get(g["n"]) == "drawn text"])
+    s = doc[0].get_svg_image(text_as_path=True)
+    uses = [(tuple(float(v) for v in m.group(2).split(",")[4:6]), m.group(0)) for m in _GLYPH_USE.finditer(s)
+            if m.group(1).strip()]
+    kept = [(pymupdf.Rect(ch["bbox"]).tl + pymupdf.Rect(ch["bbox"]).br) / 2
+            for blk in doc[0].get_text("rawdict", flags=pymupdf.TEXTFLAGS_RAWDICT)["blocks"] if blk.get("type") == 0
+            for ln in blk["lines"] for sp in ln["spans"] for ch in sp["chars"] if ch["c"].strip()]
+    return s[:s.index(">", s.index("<svg")) + 1], "".join(_GLYPH_DEF.findall(s)), uses, kept
+
+
+def _draw_glyphs(pg, src, page, glyphs):
+    """the glyphs (their boxes) drawn over the page, as outlines from the paper's own -> how many of their characters
+    were kept to be drawn"""
+    if not glyphs:
+        return 0
+    head, defs, uses, kept = _page_glyphs(src, page)
+    near = lambda x, y, g: any(b[0] - g <= x <= b[2] + g and b[1] - g <= y <= b[3] + g for b in glyphs)
+    mine = [u for (x, y), u in uses if near(x, y, 1.0)]
+    svg_doc = pymupdf.open("svg", (head + "<defs>" + defs + "</defs>" + "".join(mine) + "</svg>").encode())
+    pg.show_pdf_page(pg.mediabox, pymupdf.open("pdf", svg_doc.convert_to_pdf()), 0)
+    return sum(1 for c in kept if near(c.x, c.y, HELD))
+
+
+def png(src, page, box, others=(), own=(), glyphs=()):
+    """the figure as a picture: the text-free page rendered within the box (nothing outside it can show), the drawn
+    text over it"""
     rects, pdf = _page(src, page)
     pg = pymupdf.open("pdf", pdf)[0]
     b = (pymupdf.Rect(box) + (-PAD, -PAD, PAD, PAD)) & pg.rect
@@ -174,8 +243,10 @@ def png(src, page, box, others=(), own=()):
     n = len(kept)
     left = sum(len(sp["chars"]) for blk in pg.get_text("rawdict", flags=pymupdf.TEXTFLAGS_RAWDICT, clip=b)["blocks"]
                if blk.get("type") == 0 for ln in blk["lines"] for sp in ln["spans"])
+    drawn = _draw_glyphs(pg, src, page, glyphs)
     pix = pg.get_pixmap(matrix=pymupdf.Matrix(RASTER, RASTER), clip=b, alpha=False)
-    return pix.tobytes("png"), {"ok": left == 0 and not faults, "drawings": [n, n], "text": left, "raster": True, **faults}
+    return pix.tobytes("png"), {"ok": left == 0 and not faults and drawn == len(glyphs), "drawings": [n, n], "text": left,
+                                "raster": True, **({"glyphs": [len(glyphs), drawn]} if glyphs else {}), **faults}
 
 
 _PATH = re.compile(r'<path ((?:[^>]*?\s)?)d="([^"]*)"([^>]*?)/>')
@@ -299,7 +370,7 @@ def _unpaint(text, origin, others, own):
     return text, {k: v for k, v in (("lost", lost), ("kept", kept)) if v}
 
 
-def svg(src, page, box, others=(), own=()):
+def svg(src, page, box, others=(), own=(), glyphs=()):
     rects, pdf = _page(src, page)
     out = pymupdf.open("pdf", pdf)
     pg = out[0]
@@ -331,10 +402,12 @@ def svg(src, page, box, others=(), own=()):
     same = len(before) == len(after) and len(_distinct(before + after)) == len(before)
     left = sum(len(sp["chars"]) for blk in pg.get_text("rawdict", flags=pymupdf.TEXTFLAGS_RAWDICT)["blocks"]
                if blk.get("type") == 0 for ln in blk["lines"] for sp in ln["spans"])
+    drawn = _draw_glyphs(pg, src, page, glyphs)          # (its drawn text, as outlines: no font in the file)
     crop = b & pg.mediabox
     pg.set_cropbox(crop)
     text, faults = _unpaint(pg.get_svg_image(text_as_path=False), (crop.x0, crop.y0),
                             [o for o in others if _inside(o, bt)], [r for r in own if _inside(r, bt)])
-    check = {"ok": same and kept == shown and left == 0 and not faults, "drawings": [len(before), len(after)],
-             "pictures": [shown, kept], "text": left, **faults}
+    check = {"ok": same and kept == shown and left == 0 and not faults and drawn == len(glyphs),
+             "drawings": [len(before), len(after)], "pictures": [shown, kept], "text": left,
+             **({"glyphs": [len(glyphs), drawn]} if glyphs else {}), **faults}
     return text, check
