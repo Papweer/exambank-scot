@@ -6,6 +6,7 @@
  "family": "computing",
  "code_faces": ["times"],
  "formulas": false,
+ "answer_space": "ruled",
  "series": [
   {"id": "current", "folder": "modern", "from": 2022, "layout": "current", "parts": 1, "mcq": 0, "label": "AH {year} Q{q}",
    "name": "AH (2022 on)", "short": "AH 2022–", "sections": ["core", "database", "web"]},
@@ -13,6 +14,7 @@
    "name": "AH CfE (2016–19)", "short": "CfE AH 2016–19", "tag": "CfE"}
  ],
  "share_codes": ["modern"],
+ "unit_names": {"SDD": "Software D&D", "DDD": "Database D&D", "WDD": "Web D&D"},
  "options": "ABCD",
  "exam": {"core": {"name": "Software design and development", "short": "Software design", "marks": 35, "minutes": 76},
           "database": {"name": "Database design and development", "short": "Database", "marks": 20, "minutes": 44,

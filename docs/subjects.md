@@ -248,8 +248,8 @@ subject" name the needs by their words in italics.
   Physics' MathType (`tools/fit_mathjax.py`).
 - **Computing Science**: code in Courier New with "Line n" labels and tab indents; SQL, HTML, CSS, JavaScript, PHP
   (AH); SQA's reference language. Done (2026-10-21): text printed in Courier New or Consolas is code, a run `{"font":
-  "code"}` drawn, measured and edited in `sqa-code` (Liberation Mono, cut and renamed by `tools/sqa_font.py`: Courier
-  New's widths, sqa-font's baselines); a listing's tab after "Line n" cuts its line, its indents kept by place; the
+  "code"}` drawn, measured and edited in `sqa-code` (Courier New, the papers' own code face, cut and renamed by
+  `tools/sqa_font.py`, on sqa-font's baselines; Liberation Mono before, its widths but not its look); a listing's tab after "Line n" cuts its line, its indents kept by place; the
   2014-2017 papers' code, set in Times, is code on the lines that read as code (`docs/converter.md`, "Code"); the
   editor's Code button sets a selection as code. No formulas are read in the course (its stacked boxes are diagrams').
 - **Accounting**: multi-column £ statements with staggered subtotals and double rules. Tables have no cell alignment,

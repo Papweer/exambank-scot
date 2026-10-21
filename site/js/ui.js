@@ -134,7 +134,7 @@ const printedOf = new WeakMap();
 function printed(q) {
   if (!q || q.origin === "local") return q;
   if (!printedOf.has(q)) {
-    const frame = f => f?.orig ? { ...f, h: f.orig.h, x0: f.orig.x0 || 0, objects: f.orig.objects, orig: undefined } : f;
+    const frame = f => f?.orig ? { ...f, h: f.orig.h, x0: f.orig.x0 || 0, objects: f.orig.objects, orig: undefined, spaces: undefined } : f;
     const each = fs => fs && Object.fromEntries(Object.entries(fs).map(([k, f]) => [k, frame(f)]));
     const has = [...Object.values(q.pieces || {}), ...Object.values(q.ms || {}), q.ms_head].some(f => f?.orig);
     printedOf.set(q, has ? { ...q, pieces: each(q.pieces), ms: each(q.ms), ms_head: frame(q.ms_head) } : q);

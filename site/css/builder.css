@@ -90,6 +90,8 @@ body.bd-dragging, body.bd-dragging * { cursor: grabbing !important; }
 .bd-space.bd-zero { z-index: 1; outline-offset: 0; }                                 /* (a space at nothing: a line to point at; not .empty, the site's empty state) */
 .bd-space.bd-zero::before { content: ""; position: absolute; left: 0; right: 0; top: -5px; height: 10px; }
 .bd-space.on { outline: 1.5px solid rgba(47, 111, 237, .75); }                       /* (the space pointed at: its tools over it) */
+.bd-arule { position: absolute; height: 0; border-top: .5px solid #000; }             /* (a ruled space's lines, as the paper's) */
+.bd-abox { position: absolute; border: .5px solid #000; box-sizing: border-box; }       /* (a boxed space's box) */
 .bd-given { position: absolute; left: 30px; top: 0; font: 11px/13.2px "sqa-font", sans-serif; color: #000; }   /* (a stated result: its width set with BD_GIVEN_W) */
 .bd-given sup { font-size: 70%; line-height: 0; }
 .bd-probe { left: -9999px; visibility: hidden; }

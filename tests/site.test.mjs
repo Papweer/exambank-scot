@@ -315,6 +315,14 @@ if (await page.evaluate(() => SITE.courses.some(c => c.id === "n5-computing-scie
   check(await page.$$eval(".bd-book", els => els.length === 1) && /Attempt EITHER Section 2 OR Section 3/.test(cover)
         && /SECTION 3 — Web design and development/.test(cover),
         "one question and answer booklet, its cover giving the choice of Section 2 or 3");
+  // ruled answer space: the paper's lines, a line more or less at its pitch
+  await page.evaluate(() => { state.basket = ["modern_2024_p1_q7"]; BD.space.clear(); go("build"); });
+  await until(() => document.querySelectorAll(".bd-arule").length > 0);
+  const ruled = () => page.$$eval('.bd-space[data-part="b"] .bd-arule', els => els.length);
+  const before = await ruled();
+  await page.evaluate(() => { const key = "modern_2024_p1_q7|b"; bdSetSpace(key, bdSpaceOf("modern_2024_p1_q7", "b") + bdUnit(key)); });
+  await until(b => document.querySelectorAll('.bd-space[data-part="b"] .bd-arule').length !== b, before);
+  check(before === 2 && await ruled() === 3, "a part's ruled answer space: the paper's two lines, a line more is three", `${before} -> ${await ruled()}`);
 }
 
 // ---------- the theme menu: a scheme chosen is kept ----------

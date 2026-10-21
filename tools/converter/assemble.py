@@ -26,7 +26,7 @@ from converter.slots import slots
 from converter.profile import profile
 from converter.textprofile import text_profile
 from converter.sections import sections, style_of, fit, piece_items
-from converter import tables, options, figures, drawings, reset, scheme, spacing, mathjax
+from converter import tables, options, figures, drawings, reset, scheme, spacing, mathjax, answers
 from converter import runs as runs_mod
 from converter.spec import spec as make_spec
 from converter.geometry import centre_in, lines_of
@@ -530,8 +530,9 @@ def _piece(side, src, piece, items, secs, sls, style, numbering, qnum=None, mcq=
     for sl in sls:
         by_region.setdefault(sl["region"], []).append(_slot_object(sl, src, style))
     source, objects, w, bottom = [], [], None, 0.0
-    drawn, space = [], 0.0
-    for rno, region in enumerate(piece["regions"]):
+    drawn, space, spaces, ruled_space = [], 0.0, [], None
+    texts_after = [any(not g["c"].isspace() for g in it[2]) for it in items]   # (which regions print text: a space
+    for rno, region in enumerate(piece["regions"]):                              #  with more after it is in the piece)
         objs = by_region.get(rno, [])
         objs += _tables(side, src, piece, rno, items[rno], raw.get(rno, []), objs, style, qnum)
         if side == "ms" and not any(o["t"] == "table" for o in objs):
@@ -540,6 +541,9 @@ def _piece(side, src, piece, items, secs, sls, style, numbering, qnum=None, mcq=
             _margin_marks(src, region, objs, piece["key"], style)
         page, rect, gs, ds = items[rno]
         claimed, formula_d, texts, ruled = _claims(side, src, page, rect, gs, ds, objs, raw.get(rno, []))
+        printed = answers.runs(src, page, rect, gs, ds, claimed) if side == "paper" else []   # (ruled answer space:
+        answer_d = {i for r in printed for i in r["d"]}                                       #  no figure's)
+        claimed = claimed | answer_d
         if side == "ms":                                  # the scheme's rules its tables do not draw, where printed
             tables_now = [o for o in objs if o["t"] == "table"]
             objs += _rule_shapes(ds, {i for i in (ruled | {j for t in tables_now for j in t.get("_draw", [])}) - _junctions(ds)
@@ -559,8 +563,8 @@ def _piece(side, src, piece, items, secs, sls, style, numbering, qnum=None, mcq=
         objs, figs = figures.figures(objs, ds, pics, claimed, start=numbering.n, keep=keep)
         tables_d = {i for o in objs if o["t"] == "table" for i in o.get("_draw", [])}
         figure_d = [i for f in figs for i in f["_draw"]]
-        drawn.append(_drawn_record(page, ds, [tables_d | ruled, formula_d, texts - tables_d - formula_d, set(figure_d)],
-                                   figure_d))
+        drawn.append(_drawn_record(page, ds, [tables_d | ruled | answer_d, formula_d, texts - tables_d - formula_d,
+                                              set(figure_d)], figure_d))
         _figure_files(figs, ds, tables_d | ruled, src, page, numbering)
         objs = _nest(objs)
         for o, _, _ in walk(objs):
@@ -570,9 +574,21 @@ def _piece(side, src, piece, items, secs, sls, style, numbering, qnum=None, mcq=
         for o in objs:                                 # what reaches past the region: its crop cuts it (the structure
             if _outside(o, rect) and not (side == "ms" and o["t"] in ("table", "shape")):   # check reports it; a scheme's
                 o["_out"] = True                                                            # grid and lines are its own
-        space += max(0.0, rect[3] - max((o["y"] + o["_h"] for o in objs), default=rect[1]))   # (the blank under it)
+        lowest = max((o["y"] + o["_h"] for o in objs), default=rect[1])
+        found = _answer_spaces(objs, printed, rect, any(texts_after[rno + 1:])) if side == "paper" else []
+        end_mid = next((f for f in found if f["at_end"]), None)
+        ruled = next((f for f in found if f["trailing"]), None)
+        if not end_mid and not (ruled_space and not objs):  # (the blank under it: the part's answer space; ruled,
+            space += max(0.0, (ruled["end"] if ruled else rect[3]) - lowest)   #  to its last line, the page's blank
+                                                            #  under that no answer space, nor a next page's sliver)
         fx, fy, fw = _frame(side, src, region, objs)
         dy = 0.0 if rno == 0 else R(bottom + style["ps"] + style["lf"] * style["size"] - style["size"])
+        for f in found:                                     # (in the frame: a space inside the piece, or how the
+            if f["trailing"]:                               #  part's own answer space is ruled)
+                ruled_space = ruled_space or answers.style(f["run"], lowest, f["end"] - lowest, fx)
+            else:
+                spaces.append({"y": R(f["y"] - fy + dy), "h": R(f["h"]),
+                               **(answers.style(f["run"], f["y"], f["h"], fx) if f["run"] else {"k": "blank"})})
         w = fw if w is None else w
         source.append({"doc": src, "page": region["page"], "rect": [R(v) for v in region["rect"]], "dy": dy,
                        "at": [R(fx), R(fy)]})
@@ -583,7 +599,41 @@ def _piece(side, src, piece, items, secs, sls, style, numbering, qnum=None, mcq=
                 o["w"] = R(o["w"])
             bottom = max(bottom, o["y"] + o["_h"] + o.get("_reach", (0.0, 0.0))[1])
             objects.append(o)
-    return {"w": R(w or 0.0), "h": R(bottom), "source": source, "objects": objects, "_drawn": drawn, "_space": R(space)}
+        if end_mid:                                         # (the next region's text below the space)
+            bottom = max(bottom, end_mid["y"] - fy + dy + end_mid["h"])
+    return {"w": R(w or 0.0), "h": R(bottom), "source": source, "objects": objects, "_drawn": drawn, "_space": R(space),
+            **({"_space_style": ruled_space} if ruled_space else {}), **({"spaces": spaces} if spaces else {})}
+
+
+def _answer_spaces(objs, printed, rect, more):
+    """a region's answer spaces (page coordinates): each run of answer lines or empty box (answers.runs) and the blank
+    under a "Space for working" note, with what is above and below it: the part's own space when nothing follows it
+    in the piece (`trailing`: the blank under the content, how it is ruled), else a space inside the piece, from the
+    content above to the content below (`at_end`: to the region's foot, text following in the next region); a ruled or
+    boxed space ends answers.TAIL under its last line or its box (the page's blank under that is no answer space) ->
+    [{"run" (None: blank working space), "y", "h", "end", "trailing", "at_end"}]"""
+    ends = lambda o: o["y"] + o["_h"]
+    marks = [dict(r) for r in printed]
+    for o in objs:
+        if o["t"] == "text" and answers.WORKING.search(" ".join("".join(r.get("s", "") for r in p["runs"]) for p in o["paras"])):
+            marks.append({"k": "blank", "top": ends(o), "bottom": ends(o)})
+    out = []
+    for r in sorted(marks, key=lambda r: r["top"]):
+        above = max((ends(o) for o in objs if ends(o) <= r["top"] + 1), default=rect[1])
+        below = min((o["y"] for o in objs if o["y"] >= r["bottom"] - 1), default=None)
+        run = r if r["k"] != "blank" else None
+        end = r["bottom"] + min(max(0.0, rect[3] - r["bottom"]), answers.TAIL) if run else rect[3]
+        if below is None and not more:
+            if run:
+                out.append({"run": run, "end": end, "trailing": True, "at_end": False})
+        elif below is None:
+            out.append({"run": run, "y": above, "h": end - above, "trailing": False, "at_end": True})
+        elif run or below - above >= WORKING_MIN:
+            out.append({"run": run, "y": above, "h": below - above, "trailing": False, "at_end": False})
+    return out
+
+
+WORKING_MIN = 20.0   # pt: a "Space for working" note leaves this much blank at least for it to be a space
 
 
 HEAD_GAP = 3.0       # pt: a scheme's header row ends this close above its first row's region, or anywhere above it

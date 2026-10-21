@@ -180,13 +180,18 @@ def question(e, dev):
     for p in q.get("parts", []):
         m = marked.get(p["label"], {})
         space = booklet_space(e, p["label"], m.get("marks")) if ANSWER_SPACE else dev["pieces"].get(p["label"], {}).get("_space")
+        ruled = None if ANSWER_SPACE else dev["pieces"].get(p["label"], {}).get("_space_style")
         parts.append({**p, "marks": m.get("marks"), **({"space": space} if space is not None else {}),
+                      **({"space_style": ruled} if ruled else {}),
                       "meta": {"topic": m.get("topic"), "skills": m.get("skills", []), "kind": m.get("kind"),
                                "formulas": m.get("relationships", []), "routine": m.get("routine"),
                                "challenging": m.get("challenging"), "commands": asked(p["label"]) if m.get("marks") else []},
                       **({"depends_on": m["depends_on"]} if m.get("depends_on") else {}),
                       **({"given": given_runs(m["given"])} if m.get("given") else {})})
     q["parts"] = parts
+    if not parts and q["type"] == "written" and not ANSWER_SPACE:     # (a question that is one part: its stem's space)
+        stem = dev["pieces"].get("stem", {})
+        q.update({"space": stem.get("_space", 0.0), **({"space_style": stem["_space_style"]} if stem.get("_space_style") else {})})
     asks = {c for p in parts for c in p["meta"]["commands"]} if parts else set(asked("stem"))
     q["meta"] = {**{k: e.get(k) for k in ("unit", "topics", "kind")},
                  **{k: e[k] for k in ("routine", "challenging") if k in e},    # (a question that is one part: its part's)
@@ -299,7 +304,9 @@ def main():
         search[e["id"]] = plain(q)
     save_json(os.path.join(OUT, "index.json"), index, indent=None)
     save_json(os.path.join(OUT, "search.json"), search, indent=None)
-    save_json(os.path.join(OUT, "taxonomy.json"), {**taxonomy.load(), "relationships": relationships(taxonomy.formula_codes())})
+    tax = taxonomy.load()                                 # (the site's names for the units where the course has its own:
+    save_json(os.path.join(OUT, "taxonomy.json"), {**tax, "units": {**tax["units"], **CONFIG.get("unit_names", {})},   # course.json
+                                                   "relationships": relationships(taxonomy.formula_codes())})               # "unit_names")
     res = resources()
     save_json(os.path.join(OUT, "profile.json"), profile(res))
     courses = [c for c in load_json(os.path.join(SITE_DIR, "data", "courses.json"), []) if c["id"] != COURSE]

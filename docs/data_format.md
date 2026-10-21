@@ -83,8 +83,12 @@ These were decided with the user and every part of the project keeps them.
   `on_course`, `course_note` and `relationships`.
 - `parts`: labels as paths (`a`, `a.i`, `b.ii.A`) in printed order; `marks` null on a part that only groups others;
   `space` the answer space the part had on its paper (pt; a course answered in a separate answer booklet, AH
-  Mathematics: the part's space in that booklet, the SQA's where published, else from its marks); `depends_on` the earlier parts it uses and `given` what a
-  paper prints for them when they are left out (runs, so powers and maths show as printed).
+  Mathematics: the part's space in that booklet, the SQA's where published, else from its marks), and `space_style`
+  how the paper rules it, where it does (Computing Science): `{"k": "lines", "first", "pitch", "x0", "x1"}`, lines
+  from `first` under its top every `pitch` while the space holds them, from `x0` to `x1` in the piece's frame, or
+  `{"k": "box", "top", "pad", "x0", "x1"}`, a box from `top` to `pad` above its foot; `depends_on` the earlier parts
+  it uses and `given` what a paper prints for them when they are left out (runs, so powers and maths show as
+  printed). A written question that is one part has its `space` and `space_style` on the question.
 - `style`: the measured typography of the question's document (body size, leading `lf`: a line's pitch is `lf` × the
   largest size on it; paragraph spacing `ps`; scripts' size and offset); `ms_style` its scheme's (with `label: {"b":
   1, "bare": 1}` where its part labels print bold, as the old physics schemes', or without brackets, as the revised
@@ -125,7 +129,11 @@ These were decided with the user and every part of the project keeps them.
   that is lower).
 - `source`: the page regions the piece came from (`rect`) and where its frame's origin sits on the page (`at`); a
   piece split by a page break has two, `dy` being where the second starts in the piece. Content printed inside the answer area (a grid to draw on, a table to complete) is part of
-  the piece; the blank answer space is not.
+  the piece; the blank answer space is not, nor the lines or the empty box a paper rules it with.
+- `spaces`: answer space inside the piece, with more of it after (a "Space for working" before an answer's template,
+  the lines under "Reason 1" before "Reason 2", lines before the next part's lead-in): `[{"y", "h", "k"}]`, `k`
+  `blank`, `lines` or `box` with the fields `space_style` has; the pages draw it ruled, the builder sizes it as a
+  part's own (`a@1`: the first in part a's piece).
 - `orig` (a course shown as printed; on a marking row and the header row too): the frame as printed, `{"h", "x0"?,
   "objects"}`, drawn in place of the frame's own `h`, `x0` and `objects`.
 

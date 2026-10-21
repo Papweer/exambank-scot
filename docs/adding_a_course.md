@@ -211,7 +211,9 @@ Pitfalls:
   rest). The site then names the sections, offers a full exam with either choice, and builds one question and answer
   booklet with "Attempt EITHER Section 2 OR Section 3" on its cover (the family's profile).
 - A course whose papers set no formulas (Computing Science: text over a rule over text is a UML class's, an entity's
-  or a structure diagram's box): `"formulas": false`. The faces its older papers print code in, where not Courier
+  or a structure diagram's box): `"formulas": false`. A course whose papers rule their answer space (lines to write
+  on, empty boxes): `"answer_space": "ruled"`, so they become each part's space, resizable in the builder, rather than
+  figures. Shorter unit names on the site than the taxonomy's: `"unit_names"` (Computing Science's "Software D&D"). The faces its older papers print code in, where not Courier
   (Computing Science 2014-2017's Times): `"code_faces"` (`docs/converter.md`, "Code").
 - `reports_by_part` lists only the reports that comment part by part (2019, 2022-2025). The earlier ones' lists read
   wrongly by machine ("A small number of candidates confused …" is not "a few managed"): they are read by hand

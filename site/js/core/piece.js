@@ -3,7 +3,8 @@
 // container by a transform to zoom (never CSS zoom: WebKit holds zoomed text at its minimum size, 9 px).
 //   renderPiece(piece, style, opts) -> HTMLElement   (opts.fill: draw slots with their `_fill` text, as printed)
 //   frameHeight(frame, style)        how tall a piece (or a marking row's body) is drawn: its h, or its lowest object
-// Draws text, formulas (from the maths cache, maths.js), tables, groups (figures, options), drawings and slots.
+// Draws text, formulas (from the maths cache, maths.js), tables, groups (figures, options), drawings and slots, and
+// the ruled or boxed answer space inside a piece.
 import { getMetrics, face, family } from "./fontmetrics.js";
 import { place, size, first, scriptShift, lineSize } from "./layout.js";
 import { mathsBox } from "./maths.js";
@@ -227,6 +228,23 @@ export function frameHeight(frame, style) {
   return Math.max(frame.h || 0, reach(frame.objects || [], 0));
 }
 
+// The answer space inside a piece, ruled or boxed as the paper prints it (docs/data_format.md: a piece's `spaces`; the
+// builder draws its own, in slices)
+function renderSpace(s) {
+  const el = document.createElement("div");
+  el.className = "aspace";
+  Object.assign(el.style, { position: "absolute", left: "0", top: `${s.y}px`, width: "0", height: `${s.h}px` });
+  const mark = (top, height) => {
+    const m = document.createElement("div");
+    Object.assign(m.style, { position: "absolute", left: `${s.x0}px`, width: `${s.x1 - s.x0}px`, top: `${top}px`, boxSizing: "border-box",
+                             ...(height == null ? { borderTop: "0.5px solid currentColor" } : { height: `${height}px`, border: "0.5px solid currentColor" }) });
+    el.appendChild(m);
+  };
+  if (s.k === "box" && s.h - s.top - s.pad > 4) mark(s.top, s.h - s.top - s.pad);
+  if (s.k === "lines") for (let y = s.first; y <= s.h - 1; y += s.pitch) mark(y);
+  return el;
+}
+
 // el.frameHeight: how tall it is drawn (frameHeight)
 export function renderPiece(piece, style, opts = {}) {
   const el = document.createElement("div");
@@ -241,6 +259,7 @@ export function renderPiece(piece, style, opts = {}) {
     el.appendChild(el.frame);
   }
   for (const obj of piece.objects) el.frame.appendChild(renderObject(obj, style, opts));
+  for (const s of piece.spaces || []) if (s.k === "lines" || s.k === "box") el.frame.appendChild(renderSpace(s));
   // drawings under everything else (the papers print text over a figure's white shapes): text, slots and rules a layer
   // up; groups, tables and cells get no z-index, so they make no layer of their own and their contents share this one
   for (const child of el.querySelectorAll(".text, .slot, .rules")) child.style.zIndex = "1";

@@ -6,6 +6,7 @@
  "family": "computing",
  "code_faces": ["times"],
  "formulas": false,
+ "answer_space": "ruled",
  "series": [
   {"id": "current", "folder": "modern", "from": 2021, "layout": "current", "parts": 1, "mcq": 0, "label": "Higher {year} Q{q}",
    "name": "Higher (2021 on)", "short": "H 2021–", "sections": ["core", "database", "web"]},
@@ -15,6 +16,7 @@
    "name": "Higher CfE (2015–18)", "short": "CfE H 2015–18", "tag": "CfE"}
  ],
  "share_codes": ["modern"],
+ "unit_names": {"SDD": "Software D&D", "CS": "Computer systems", "DDD": "Database D&D", "WDD": "Web D&D"},
  "options": "ABCD",
  "exam": {"core": {"name": "Software design and development, and Computer systems", "short": "Software and systems", "marks": 55, "minutes": 83},
           "database": {"name": "Database design and development", "short": "Database", "marks": 25, "minutes": 37,

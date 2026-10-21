@@ -28,7 +28,7 @@ tables placed where the paper prints them, checked against the original. `tools/
   continuation regions are blank strips.
 - The classification (`classification/<paper>.json`, through `tools/catalogue.py`), for each question's marks and
   parts.
-- `sqa-font`, `sqa-code` (the code family: Liberation Mono cut and renamed, Courier New's widths, sqa-font's
+- `sqa-font`, `sqa-code` (the code family: Courier New, the papers' code face, cut and renamed, on sqa-font's
   baselines) and their metrics (`site/fonts/metrics.json`), written by `tools/sqa_font.py`.
 - The MathJax tuning (`shared/mathjax/`: `style.json` from `tools/fit_mathjax.py`, `glyphs.json` from
   `tools/mathjax_glyphs.py`).
@@ -64,6 +64,7 @@ tools/converter/
   spacing.py     a formula's own spacing: the space about its relations and binary operators fitted to the print
   runs.py        chunks -> runs (style, scripts, sizes, colour, symbols, decimal points, ligatures)
   tables.py      ruled grids -> table objects (the schemes' included)
+  answers.py     ruled answer space (answer lines, empty boxes) and working space -> a part's space and its style
   options.py     multiple-choice options -> option groups; "which row" tables
   figures.py     drawings and pictures -> figure groups with their labels
   sections.py    lines -> text sections, paragraphs, soft and hard breaks, alignment
@@ -222,6 +223,16 @@ its own (Symbol has none: "ê" is the bracket piece ⎢, revised AH 2014's schem
   the short rules from one to another that box its marks.
 - **`space`**: each part's blank answer space (pt); about 0 where the paper had none (the old papers were answered in
   a separate booklet).
+- **Ruled answer space** (`answers.py`, course.json `"answer_space": "ruled"`: Computing Science; the sciences leave
+  theirs blank and their diagrams have long black lines): blank black rules reaching the writing area's right edge
+  (three quarters of the page and more), one under another, none written on, labelled ("Mantissa ____") or framed (a
+  mock web page's rules are grey and inside its frame), and empty boxes as wide (a stroked rectangle, or four rules
+  joined at their ends; one holding anything, a CSS rule to complete, is a template) are answer space, never a
+  figure: the part's own where nothing of its piece follows (its `space` ends 24.85 pt under its last line or its
+  box, and a next page's sliver adds nothing; `space_style` says how it is ruled), else a space inside the piece
+  (`spaces`: from the content above to the content below). So is the blank under a "Space for working" note, its
+  text's last line (Higher's floating-point questions, the answer's template under it). A "[BLANK PAGE]" between two
+  questions is neither's (`questions.py`).
 - **Slots**: the question number (`num`), each printed part label (`label`), each part mark in the marks column
   (`marks`), the option letters (`key`); in a scheme the number and labels where printed (their cells) and a `marks`
   slot fed by the Max mark column (modern) or the inner margin (old and revised). A multiple-choice question prints no marks,

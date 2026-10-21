@@ -352,6 +352,9 @@ def segments_for(paper, pages, a, nxt, default_top):
             break
         if (nxt is None or nxt["part"] != a["part"]) and ends_paper(pages, p):
             break
+        while p < len(pages) - 1 and "BLANK PAGE" in page_text(pages[p]) and not (nxt and nxt["page"] == p):
+            p += 1                                         # (a blank page between two questions is neither's: N5
+                                                           #  Computing Science 2026's page 14, in Q11 (g) before)
         y0 = header_y(pages[p], default_top)
         if nxt and nxt["page"] == p and nxt["y"] - y0 < 20 and (not nxt["two"] or nxt["col"] == 0):
             break

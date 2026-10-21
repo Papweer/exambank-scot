@@ -18,7 +18,7 @@ DEV_DIR = os.path.join(COURSE_DIR, "review", "site")
 # them), put back by hand: {question id: [{piece ("stem", "a.i", or "ms.<key>" for a marking row), after (the words a
 # run ends with, once in the piece), runs (text runs and line breaks put in after it), why}]}
 TEXT_OVERRIDES = load_json(os.path.join(COURSE_DIR, "text_overrides.json"), {})
-READ = {"_fill", "_ph", "_src", "_at", "_check", "_far", "_long", "_reset", "_space"}   # the private keys something reads from an exported question (the
+READ = {"_fill", "_ph", "_src", "_at", "_check", "_far", "_long", "_reset", "_space", "_space_style"}   # the private keys something reads from an exported question (the
                                                       # pages: a slot's printed text, a formula's printed box; the
                                                       # comparison: where a formula and an object were printed; the
                                                       # review tools: figure checks, the re-setting report; the

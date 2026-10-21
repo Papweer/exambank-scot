@@ -37,7 +37,42 @@ const bdNumbering = () => bdFormat().numbering || BD.L.numbering;    // (a cours
 const bdSecName = (g, two = bdTwo()) => calcCourse() && two ? `Paper ${courseSections().findIndex(([k]) => k === g.k) + 1}` : `Section ${g.n}`;
 const bdSecOf = id => paperItems().groups.find(g => g.ids.includes(id));
 const bdPart = (id, label) => (C.q[id]?.parts || []).find(p => p.label === label);
-const bdSpaceOf = (id, label) => BD.space.get(`${id}|${label}`) ?? bdPart(id, label)?.space ?? 0;
+// A space's exam size and how it is ruled (lines, a box; none: blank): a part's ("a.i"), a question's that is one part
+// ("q"), or one inside a part's piece, the working space or the lines before more of it ("a@1": its first, top down)
+function bdExamSpace(id, label) {
+  const q = C.q[id];
+  if (label === "q") return { h: q?.space ?? 0, style: q?.space_style || null };
+  const [key, n] = label.split("@");
+  if (n) { const s = bdInner(q?.pieces?.[key])[n - 1]; return { h: s?.h ?? 0, style: s || null }; }
+  const p = bdPart(id, label);
+  return { h: p?.space ?? 0, style: p?.space_style || null };
+}
+const bdInner = piece => (piece?.spaces || []).slice().sort((a, b) => a.y - b.y);
+const bdSpaceOf = (id, label) => BD.space.get(`${id}|${label}`) ?? bdExamSpace(id, label).h;
+// how a space changes: a ruled one by its lines (the paper's pitch), any other by BD_LINE
+const bdUnit = key => { const [id, label] = key.split("|"), s = bdExamSpace(id, label).style; return s?.k === "lines" ? s.pitch : BD_LINE; };
+// a piece cut at the spaces inside it: [{piece, space}] top down, each slice but the last followed by its space
+function bdSlices(piece) {
+  const inner = bdInner(piece);
+  if (!inner.length) return [{ piece, space: null }];
+  const cut = (a, b) => ({ ...piece, spaces: undefined, h: b === Infinity ? Math.max(0, (piece.h || 0) - a) : b - Math.max(a, 0),
+    objects: piece.objects.filter(o => (o.y || 0) >= a - 0.5 && (o.y || 0) < b).map(o => ({ ...o, y: (o.y || 0) - Math.max(a, 0) })) });
+  const out = [];
+  let at = -Infinity;
+  inner.forEach(s => { out.push({ piece: cut(at, s.y), space: s }); at = s.y + s.h; });
+  out.push({ piece: cut(at, Infinity), space: null });
+  return out;
+}
+// a space's ink as the paper prints it, h tall: its lines every pitch from the first, or its box (dx: the frame's
+// x origin in the block)
+function bdSpaceInk(style, h, dx = 0) {
+  if (!style || style.k === "blank" || !h) return "";
+  const at = `left:${style.x0 + dx}px;width:${style.x1 - style.x0}px`;
+  if (style.k === "box") return h - style.top - style.pad > 4 ? `<i class="bd-abox" style="${at};top:${style.top}px;height:${h - style.top - style.pad}px"></i>` : "";
+  let out = "";
+  for (let y = style.first; y <= h - 1; y += style.pitch) out += `<i class="bd-arule" style="${at};top:${y}px"></i>`;
+  return out;
+}
 const bdLeaves = id => leafParts(C.byId[id]);
 const bdKeeps = (id, label) => { const k = BD.keep.get(id); return !k || k.some(l => l === label || l.startsWith(`${label}.`)); };   // (a parent: any part under it)
 const bdMarks = id => { const k = BD.keep.get(id); return k ? bdLeaves(id).filter(p => k.includes(p.label)).reduce((s, p) => s + p.marks, 0) : C.byId[id].marks; };
@@ -123,14 +158,22 @@ function bdBooklets(answers = BD.answers && bdAnswerBooks()) {
         g.innerHTML = bdGivenHtml(id, meta);
         cur.push({ el: g, h: bdGivenHeight(g.innerHTML), item: id, part: key, given: true });
       }
-      const el = renderPiece(fillSlots(q, piece, nums[id], { labels }), q.style, { fill: true });
-      const x0 = Math.min(0, piece.x0 || 0);
-      Object.assign(el.style, { width: `${Math.ceil(piece.w - x0)}px`, height: `${Math.ceil(el.frameHeight)}px`, marginLeft: `${x0 - left}px` });
-      if (k === 0 && L.source) el.dataset.src = shortLabel(C.byId[id]);
-      cur.push({ el, h: Math.ceil(el.frameHeight) + 8, item: id, first: k === 0, part: key });
-      if (meta?.marks == null) return;
-      if (isWritten && L.space && book.def.answers) cur.push({ el: null, h: Math.min(bdSpaceOf(id, key), bdMaxSpace()), item: id, part: key });
-      units.push({ blocks: cur, brk: BD.pbreaks.has(`${id}|${key}`) });
+      const x0 = Math.min(0, piece.x0 || 0), spaced = isWritten && L.space && book.def.answers;
+      const slices = bdSlices(fillSlots(q, piece, nums[id], { labels }));
+      slices.forEach(({ piece: part, space }, j) => {        // (a piece with spaces inside it: drawn in slices, each
+        const el = renderPiece(part, q.style, { fill: true });  //  space between them a space of its own)
+        Object.assign(el.style, { width: `${Math.ceil(piece.w - x0)}px`, height: `${Math.ceil(el.frameHeight)}px`, marginLeft: `${x0 - left}px` });
+        if (k === 0 && j === 0 && L.source) el.dataset.src = shortLabel(C.byId[id]);
+        const last = j === slices.length - 1;
+        cur.push({ el, h: Math.ceil(el.frameHeight) + (last ? 8 : 0), item: id, first: k === 0 && j === 0, part: key });
+        if (!last) cur.push({ el: null, h: spaced ? Math.min(bdSpaceOf(id, `${key}@${j + 1}`), bdMaxSpace()) : 0, item: id,
+                              part: `${key}@${j + 1}`, style: space, dx: -left });
+      });
+      const whole = key === "stem" && !(C.byId[id].parts || []).length && C.byId[id].type === "written";   // (one part: the question's own)
+      if (meta?.marks == null && !whole) return;
+      const label = whole ? "q" : key;
+      if (spaced) cur.push({ el: null, h: Math.min(bdSpaceOf(id, label), bdMaxSpace()), item: id, part: label, style: bdExamSpace(id, label).style, dx: -left });
+      units.push({ blocks: cur, brk: BD.pbreaks.has(`${id}|${label}`) });
       cur = [];
     });
     if (cur.length) { if (units.length) units[units.length - 1].blocks.push(...cur); else units.push({ blocks: cur, brk: false }); }
@@ -289,6 +332,8 @@ function bdPage(pg, k, last, book) {
       Object.assign(wrap.style, pg.spaces ? { left: `${BD_AB.x0}px`, top: `${b.y}px`, width: `${BD_AB.x1 - BD_AB.x0}px`, height: `${b.h}px` }
         : { left: `${wide ? 0 : g.x}px`, top: `${b.y}px`, width: `${wide ? PAGE.w : (answers ? 532 : 540) - g.x}px`, height: `${b.h}px` });
       if (b.el) wrap.appendChild(b.el);
+      else if (b.style && !pg.spaces) wrap.insertAdjacentHTML("beforeend", bdSpaceInk(b.style, b.h, b.dx));   // (ruled, boxed)
+      if (b.style) wrap.dataset.dx = b.dx || 0;
       if (pg.spaces) wrap.insertAdjacentHTML("beforeend", `<b class="bd-abnum" style="top:${Math.max(6, BD_AB.head - b.y)}px">${esc(b.num)}</b>`);
       a4.appendChild(wrap);
     }
