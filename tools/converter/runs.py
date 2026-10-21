@@ -261,7 +261,7 @@ def runs(chunk, ctx):
 def _tracking(run):
     """how much further apart (em, negative: closer) than sqa-font sets them a run's letters were printed (InDesign's
     tracking: a line condensed to fit its column), where the papers' own font set them (Trebuchet 2010, sqa-font's
-    glyphs) -> its letter spacing, or None"""
+    widths) -> its letter spacing, or None"""
     m = layout.metrics()[layout.face(run)]
     gs, gaps = run["_g"], []
     for a, b in zip(gs, gs[1:]):

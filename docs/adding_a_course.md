@@ -8,7 +8,8 @@ COURSE=higher-chemistry .venv/bin/python tools/words.py
 ```
 
 What serves every course lives in `shared/` (the classification's fields and the families' kinds, the MathJax tuning,
-sqa-font's extra sources, the 2025 National 5 booklets the generated papers copy, the glyph names).
+the traced fonts and more papers for sqa-font's widths, the 2025 National 5 booklets the generated papers copy, the
+glyph names).
 
 Only questions that can be practised one at a time come in: listening papers, questions answered from a passage,
 essays, whole-passage translations and papers done on a computer stay out, and so does a course left with a third of
@@ -54,7 +55,7 @@ a cycle of looking, changing and checking; the runs themselves 1.6 hours. The ti
 Where Higher Chemistry's day went (2026-10-20, 24 papers, 1,055 questions): about an hour on the indexes (the old
 papers' two-column bands, landscape and turned schemes, labels to a fourth level), two on the converter's rules and
 checking them on the other four courses (three sweeps, one full run of every course, a cold-versus-cached difference
-traced in a clean worktree), half an hour on sqa-font's ⇌, and the waits on the batches. The first full run of a new
+traced in a clean worktree), and the waits on the batches. The first full run of a new
 course takes a few minutes cold; the sweep and every course's full run about fifteen.
 
 N5 and AH Chemistry together (2026-10-20, 34 papers, 1,315 questions) took about two hours of work beside the
