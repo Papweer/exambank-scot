@@ -22,11 +22,12 @@ These were decided with the user and every part of the project keeps them.
   run, for a display equation), typeset in a Times-style font tuned to look like MathType. Text the papers set as
   text stays text, symbols included ("8.5500 × 10⁻¹³ J"). Variables are maths everywhere (in the old papers' Imprint
   too). Formulas are never drawn from the printed glyphs.
-- **One font, `sqa-font`.** All text in every question and marking scheme is the SQA's current text font (the
-  Trebuchet 2010 of the papers since 2016), merged from the papers' subsets by `tools/sqa_font.py`, with the
-  papers' Symbol glyphs, Chemistry's equilibrium arrow ⇌ from the font its papers print it in, the circled numbers
-  ① to ⑳ drawn from its own digits (a step's number), and the kerning they print with. Papers in other fonts are
-  re-set in it (`docs/converter.md`, "Re-setting").
+- **One font, `sqa-font`.** All text in every question and marking scheme is Trebuchet MS's design traced
+  (`tools/trace_font.py`) on the widths and kerning of the papers' Trebuchet 2010 (the papers since 2016), built by
+  `tools/sqa_font.py`, with the papers' Symbol glyphs and what they print in Wingdings and MathType's MT Extra,
+  traced too, the circled numbers ① to ⑳ drawn from its own digits (a step's number) and Chemistry's equilibrium
+  arrow ⇌ drawn at the size its papers print it. Papers in other fonts are re-set in it (`docs/converter.md`,
+  "Re-setting").
 - **Marking schemes are drawn as printed.** A marking piece is a frame like a question's: everything its part's
   region prints, the label columns included, at its printed place (the scheme's tables with their rules, the rules
   no table draws, texts, figures), its labels and max mark as slots; the header printed over the question's first

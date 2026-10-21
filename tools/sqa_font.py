@@ -1,29 +1,40 @@
-"""Build sqa-font, the one text font of the converted questions: SQA's current text font (the Trebuchet 2010 of the
-question papers from 2016 on), merged from the subsets embedded in the papers, one file per style; and sqa-code, its
-code family (a program's listing, for Computing Science), cut from the installed Courier New, the papers' own code
-face (build_code).
+"""Build sqa-font, the one text font of the converted questions, and sqa-code, its code family (a program's listing,
+for Computing Science), from the traced fonts (tools/trace_font.py: shared/fonts/traced/), one file per style. No
+font program of anyone else's goes into them: their outlines are traced from images of the designs, their widths and
+kerning measured from the papers.
 
-Where each character comes from (its source, kept per style in shared/fonts/sqa-font-sources.json):
-- "2010": the glyph most of the Trebuchet 2010 subsets give it (only glyphs the papers' text trace vouches for);
-- "ms": the older Trebuchet MS, with its own widths, for characters no 2010 subset has: the installed Trebuchet MS
-  when there is one (the same version the marking schemes and the 2015 paper use), else its subsets in the papers;
-- "symbol": the installed Symbol (the papers' SymbolMT: the same outlines, and its advances are the printed widths)
-  for the symbols the papers take from it in text (×, −, ±, Ω, Greek letters, arrows, ⋅, ∝…), unless the 2010 papers
-  print that character in Trebuchet 2010 more often than in Symbol (°, ·, quotes); construct pieces (bracket and
-  integral parts) stay out: they belong to maths;
-- "paper": the glyph a paper prints a character in that no Trebuchet and no Symbol has (PAPER_CHARS: Higher
-  Chemistry's equilibrium arrow ⇌, the Royal Society of Chemistry's font), scaled to sqa-font's em;
+sqa-font is Trebuchet MS's design (the papers print Trebuchet 2010, its redrawing of 2010, still protected in the UK)
+set on Trebuchet 2010's widths and kerning, so a line takes the room it takes in the papers. Where each character comes
+from (its source, kept per style in shared/fonts/sqa-font-sources.json):
+- "2010": printed in the 2016+ papers in Trebuchet 2010: Trebuchet MS's traced glyph on Trebuchet 2010's advance, as
+  the papers' letter positions give it (the most common), the width it gains or loses shared between its two side
+  bearings in their proportion (half each where one is negative);
+- "ms": Trebuchet MS's traced glyph on its own advance, for the characters the 2010 papers never print;
+- "symbol": Symbol's (the papers' SymbolMT) for the symbols the papers take from it in text (×, −, ±, Greek letters,
+  arrows, ⋅, ∝…), unless the 2010 papers print that character in Trebuchet 2010 more often than in Symbol (°, ·,
+  quotes); construct pieces (bracket and integral parts) stay out: they belong to maths;
+- "mtextra", "wingdings", "arial": what neither has, from the font the papers print it in (ℝ, ℤ, ⋯, ∓; ticks,
+  crosses and boxes; ►);
 - "derived": a character drawn as another (DERIVED: a no-break space as a space, a non-breaking hyphen as a hyphen),
   or an empty glyph of InDesign's width (FIXED_SPACES: en, em, third, quarter, sixth, thin and hair spaces; the papers
   set "m s⁻¹" with a sixth space);
-- "made": drawn here from the style's own glyphs (CIRCLED: ① to ⑳, a circle round the digits as the papers draw it
-  round a step's number: AH Chemistry's "bring about step ③").
+- "made": drawn here from the style's own glyphs: ① to ⑳ (CIRCLED: a circle round the digits as the papers draw it
+  round a step's number: AH Chemistry's "bring about step ③"); the superscript and subscript digits (the digits at
+  the scale of the 1998 font's ¹, raised as it is or on the baseline as Trebuchet MS's subscripts are); the vulgar
+  fractions (FRACTIONS: laid out as its ½); ﬀ, ﬃ and ﬄ (its letters side by side); ‟ (” mirrored); the equilibrium
+  arrows ⇌ and ⇋ (two harpoons, Symbol's → with a barb taken off and the other lowered, at the size and place Higher
+  Chemistry prints ⇌: EQUILIBRIUM), ⇆ (MT Extra's ⇄ mirrored), ↿ and ⇂ (a harpoon turned upright); the lines ─, │ and ‖.
 Every style has the same characters (a character only some styles' sources have is derived or made in the others,
-or the build stops naming it). Kerning is measured from the letter positions in the 2010 papers: the gap between a
-letter's advance and the next letter's origin, kept for pairs whose occurrences agree (InDesign applies the font's own
-pair values exactly). Every name says sqa-font (the files, the family inside them, four styles of one family, and the
-PostScript names); vertical metrics are consistent across platforms (typo = hhea = win), so a baseline sits at the
-same place in every browser; the embedding flags are Trebuchet MS's own in every style.
+or the build stops naming it). The made glyphs' widths are Trebuchet 2010's where the papers print the character in
+it, else the installed Trebuchet MS's (5.15, a measured width) where it has the character. Kerning is measured from
+the letter positions in the 2010 papers: the gap between a letter's advance and the next letter's origin, kept for
+pairs whose occurrences agree (InDesign applies the font's own pair values exactly). Every name says sqa-font (the
+files, the family inside them, four styles of one family, and the PostScript names); vertical metrics are the
+layout's (ASCENT, DESCENT) and consistent across platforms (typo = hhea = win), so a baseline sits at the same place
+in every browser; embedding is unrestricted.
+
+sqa-code is Courier New's design (the papers' code face), traced, cut to the characters sqa-font has, on sqa-font's
+vertical metrics, so that a line of code sits on the same baselines as text.
 
   .venv/bin/python tools/sqa_font.py          -> site/fonts/sqa-font-{Regular,Bold,Italic,BoldItalic}.ttf and
                                                  sqa-code-*.ttf (and .woff2, for the site), site/fonts/metrics.json
@@ -37,33 +48,35 @@ face (Regular, Bold, Italic, BoldItalic: sqa-font's; CodeRegular … CodeBoldIta
 ascent and descent, every character's advance and the kerning pairs, in font units.
 
 Sources: every course's papers and schemes set in Trebuchet, and shared/font_sources/ (other subjects' question papers
-in the same font, used only for their characters and kerning). Each PDF is read once (harvest: its subsets, letter
-gaps, spaces and what it prints in Symbol), the result kept in cache/fonts/ by the PDF's size and time, so a rebuild
-after a new course reads only that course's papers. Same sources, same bytes: a rebuild writes identical files.
+in the same font, used only for their characters' widths and kerning). Each PDF is read once (harvest: its letters'
+widths and gaps, spaces and what it prints in Symbol), the result kept in cache/fonts/ by the PDF's size and time, so
+a rebuild after a new course reads only that course's papers. Same sources, same bytes: a rebuild writes identical
+files.
 """
-import argparse, copy, glob, hashlib, json, logging, math, os, pickle, shutil, statistics, sys, tempfile
+import argparse, glob, hashlib, json, logging, math, os, pickle, shutil, statistics, sys, tempfile
 from collections import Counter, defaultdict
 from io import BytesIO
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import freetype
+import numpy as np
 import pymupdf
 from fontTools import subset
 from fontTools.ttLib import TTFont
-from fontTools.ttLib.tables._c_m_a_p import CmapSubtable
-from fontTools.ttLib.tables._g_l_y_f import Glyph
 from fontTools.feaLib.builder import addOpenTypeFeaturesFromString
 from fontTools.fontBuilder import FontBuilder
 from fontTools.pens.ttGlyphPen import TTGlyphPen
 from fontTools.pens.transformPen import TransformPen
-from fontTools.pens.recordingPen import DecomposingRecordingPen
+from fontTools.pens.recordingPen import DecomposingRecordingPen, RecordingPen
+from fontTools.pens.reverseContourPen import ReverseContourPen
 from fontTools.pens.boundsPen import BoundsPen
+from fontTools.pens.cu2quPen import Cu2QuPen
 import fonts
+import trace_font
 from common import ROOT, SHARED_DIR, SITE_DIR
-from converter.symbols import symbol_char, is_unnamed, font_char
+from converter.symbols import symbol_char, is_unnamed
 
 FAMILY = "sqa-font"
 CODE_FAMILY = "sqa-code"
-CODE_FILES = {"Regular": "cour.ttf", "Bold": "courbd.ttf", "Italic": "couri.ttf", "BoldItalic": "courbi.ttf"}
-CODE_KEEP_NAMES = (0, 7)        # its copyright and trademark (Courier New, Monotype's)
 METRICS_FILE = "metrics.json"
 STYLES = {"Regular": (400, False, False), "Bold": (700, True, False), "Italic": (400, False, True), "BoldItalic": (700, True, True)}
 SUBFAMILY = {"Regular": "Regular", "Bold": "Bold", "Italic": "Italic", "BoldItalic": "Bold Italic"}
@@ -71,18 +84,27 @@ SOURCE_GLOBS = [os.path.join(ROOT, "courses", "*", "papers", "**", "*.pdf"), os.
 OUT_DIR = os.path.join(SITE_DIR, "fonts")
 SOURCES_FILE = os.path.join(SHARED_DIR, "fonts", "sqa-font-sources.json")
 CACHE = os.path.join(ROOT, "cache", "fonts")
-HARVEST_VERSION = 2     # (a harvest kept on disk is read again when this changes; 2: Symbol glyphs named by outline)
+HARVEST_VERSION = 3     # (a harvest kept on disk is read again when this changes; 3: the letters' widths, no fonts)
 SYMBOL_FILE = "symbol.ttf"
-SYSTEM_FILES = {"Regular": "trebuc.ttf", "Bold": "trebucbd.ttf", "Italic": "trebucit.ttf", "BoldItalic": "trebucbi.ttf"}
+UPEM = trace_font.UPEM
+ASCENT, DESCENT = 1923, -455   # (the layout's, as the papers' Trebuchet sets them)
+EXTRAS = ("mtextra", "wingdings", "arial")   # (traced families, in order, for what Trebuchet MS and Symbol lack)
+MAX_ERR = 0.25          # font units: a quadratic curve's furthest from a made glyph's cubic one
 FIXED_SPACES = {0x2002: 1 / 2, 0x2003: 1.0, 0x2004: 1 / 3, 0x2005: 1 / 4, 0x2006: 1 / 6, 0x2009: 1 / 8, 0x200A: 1 / 24}
 DERIVED = {0x00A0: 0x0020, 0x2011: 0x2010, 0x202F: 0x2009}   # no-break space, non-breaking hyphen (as "‐", else
                                                               # "-"), narrow no-break space (a thin space's width)
 PIECES = set(range(0x2320, 0x2322)) | set(range(0x239B, 0x23B0))     # bracket, brace and integral pieces, arrow extender
-PAPER_CHARS = "⇌"       # taken from the papers' own fonts
 CIRCLED = {0x2460 + n - 1: str(n) for n in range(1, 21)}   # ① … ⑳
 CIRCLE = {"diameter": 1.12, "stroke": 0.06, "bold_stroke": 0.085, "centre": 0.35, "side": 0.06, "two_digits": 0.7}
 # (em: the house-font papers' circles round a step's number, 1.08-1.15 em across with a 0.06 em stroke, their centre
 # 0.35 em over the baseline, round a digit at the text's size; two digits set at 0.7 to clear the circle)
+SUPERSCRIPTS, SUBSCRIPTS = "⁰¹²³⁴⁵⁶⁷⁸⁹", "₀₁₂₃₄₅₆₇₈₉"
+FRACTIONS = {"⅓": "13", "⅔": "23", "⅕": "15", "⅖": "25", "⅗": "35", "⅘": "45", "⅙": "16", "⅚": "56", "⅐": "17",
+             "⅑": "19"}
+LIGATURES = {"ﬀ": "ff", "ﬃ": "ffi", "ﬄ": "ffl"}
+EQUILIBRIUM = {"adv": 1874, "top": 1401, "shafts": (1057.5, 591.5)}   # font units: ⇌ as Higher Chemistry prints it
+                                                                      # (the Royal Society of Chemistry's font): its
+                                                                      # width, its ink's top, its shafts' centres
 KERN_MIN = 5            # thousandths of an em: smaller offsets are rounding, not kerning
 KERN_AGREE = 0.8        # share of a pair's occurrences within KERN_MIN of its median
 KERN_SEEN = 2           # occurrences needed before a pair's value is trusted
@@ -104,12 +126,12 @@ def trebuchet(name):
 
 
 def harvest(pdf):
-    """what one PDF gives the font, kept in CACHE by the PDF's size and time: {"subsets": [(version, style, glyph
-    records)] (its Trebuchet subsets), "gaps": {style: {(code, code): [thousandths of an em]}} (between consecutive
-    letters of its 2010 text), "spaces": {style: [em]} (its 2010 spaces' widths), "printed": {"2010" | "symbol":
-    Counter} (how often each character is printed in Trebuchet 2010 and in Symbol; "symbol_keys": Symbol's glyphs
-    the text trace cannot name, by glyph key: the papers' SymbolMT subsets have no cmap, build() names them by the
-    installed Symbol's outlines), "paper": {code point: glyph record} (its glyphs of PAPER_CHARS)}"""
+    """what one PDF gives the font, kept in CACHE by the PDF's size and time: {"widths": {style: {code: Counter of
+    advances}} (its 2010 letters' advances in font units, as their boxes on the page give them), "gaps": {style:
+    {(code, code): [thousandths of an em]}} (between consecutive letters of its 2010 text), "spaces": {style: [em]} (its
+    2010 spaces' widths), "printed": {"2010" | "symbol": Counter} (how often each character is printed in Trebuchet
+    2010 and in Symbol; "symbol_keys": Symbol's glyphs the text trace cannot name, by glyph key: the papers' SymbolMT
+    subsets have no cmap, build() names them by the installed Symbol's outlines)}"""
     st = os.stat(pdf)
     key = hashlib.sha1(f"{HARVEST_VERSION}:{os.path.abspath(pdf)}:{st.st_size}:{int(st.st_mtime)}".encode()).hexdigest()
     path = os.path.join(CACHE, key + ".pickle")
@@ -126,15 +148,10 @@ def harvest(pdf):
 
 def _harvest(pdf):
     doc = pymupdf.open(pdf)
-    out = {"subsets": [], "gaps": {}, "spaces": {}, "printed": {}, "paper": _paper_glyphs(doc)}
+    out = {"widths": {}, "gaps": {}, "spaces": {}, "printed": {}}
     if not any(trebuchet(f[3]) for page in doc for f in page.get_fonts()):
         return out
-    with tempfile.TemporaryDirectory() as tmp:
-        for name, (path, codes) in fonts.subsets(pdf, tmp).items():
-            vs = trebuchet(name)
-            if vs:
-                out["subsets"].append((*vs, fonts.extract_tt(TTFont(BytesIO(open(path, "rb").read())), set(codes))))
-    gaps, spaces, printed = defaultdict(lambda: defaultdict(list)), defaultdict(list), defaultdict(Counter)
+    widths, gaps, spaces, printed = defaultdict(lambda: defaultdict(Counter)), defaultdict(lambda: defaultdict(list)), defaultdict(list), defaultdict(Counter)
     keyed = {}                                               # (xref: {glyph id: glyph key})
     for page in doc:
         faces = None
@@ -156,9 +173,11 @@ def _harvest(pdf):
             vs = trebuchet(sp["font"])
             if not vs or vs[0] != "2010" or sp.get("type") == 3 or sp.get("opacity", 1) == 0:
                 continue
-            size = sp["size"]
-            for u, *_ in sp["chars"]:
+            size, level = sp["size"], abs(sp["dir"][1]) < 1e-3 and sp["dir"][0] > 0
+            for u, _, _, b in sp["chars"]:
                 printed["2010"][u] += 1
+                if level:                                    # (a turned line's boxes are not its widths)
+                    widths[vs[1]][u][round((b[2] - b[0]) / size * UPEM)] += 1
             spaces[vs[1]].extend((b[2] - b[0]) / size for u, _, _, b in sp["chars"] if u == 32)
             for (u1, _, o1, b1), (u2, _, o2, _) in zip(sp["chars"], sp["chars"][1:]):
                 if u1 <= 32 or u2 <= 32 or chr(u1).isspace() or chr(u2).isspace() or abs(o1[1] - o2[1]) > 0.01:
@@ -170,12 +189,14 @@ def _harvest(pdf):
     if not printed["2010"]:
         printed.pop("symbol", None)                         # only the 2010 papers decide between the two
         printed.pop("symbol_keys", None)
-    out.update(gaps={k: dict(v) for k, v in gaps.items()}, spaces=dict(spaces), printed={k: Counter(v) for k, v in printed.items()})
+    out.update(widths={k: {u: Counter(c) for u, c in v.items()} for k, v in widths.items()}, gaps={k: dict(v) for k, v in gaps.items()},
+               spaces=dict(spaces), printed={k: Counter(v) for k, v in printed.items()})
     return out
 
 
 def _gid_keys(doc, xref):
-    """an embedded TrueType subset's glyphs by glyph id -> {glyph id: glyph key} (empty when it is no TrueType)"""
+    """an embedded TrueType subset's glyphs by glyph id -> {glyph id: glyph key} (empty when it is no TrueType): which
+    of Symbol's characters a subset without a cmap prints, read by shape, never written anywhere"""
     _, ext, _, buf = doc.extract_font(xref)
     if ext != "ttf" or not buf:
         return {}
@@ -192,48 +213,20 @@ def _gid_keys(doc, xref):
         return {}
 
 
-def _paper_glyphs(doc):
-    """{code point: glyph record (font units of its own font, with its upem)} for the PAPER_CHARS a PDF prints: its
-    embedded font's glyph by the id its text trace gives, the character read through symbols.font_char"""
-    out = {}
-    for page in doc:
-        for sp in page.get_texttrace():
-            for u, gid, *_ in sp["chars"]:
-                c = font_char(chr(u), sp["font"])
-                if not c or c not in PAPER_CHARS or ord(c) in out:
-                    continue
-                xref = next((f[0] for f in page.get_fonts() if f[3].split("+")[-1].startswith(sp["font"])), None)
-                if xref is None:
-                    continue
-                try:
-                    font = TTFont(BytesIO(doc.extract_font(xref)[3]))
-                    name = font.getGlyphOrder()[gid]
-                except Exception:                            # (not a TrueType font, or an id it does not have)
-                    continue
-                pen = DecomposingRecordingPen(font.getGlyphSet())
-                font.getGlyphSet()[name].draw(pen)
-                if not any(op == "closePath" for op, _ in pen.value):   # (an id its embedded font maps elsewhere:
-                    continue                                            # the data booklet's; the next occurrence)
-                adv, lsb = font["hmtx"][name]
-                out[ord(c)] = {"adv": adv, "lsb": lsb, "outline": pen.value, "upem": font["head"].unitsPerEm}
-        if len(out) == len(PAPER_CHARS):
-            break
-    return out
-
-
 def sources():
     """the PDFs read, in a fixed order"""
     return sorted({p for g in SOURCE_GLOBS for p in glob.glob(g, recursive=True)})
 
 
 def gather(pdfs):
-    """every PDF's harvest together: ({(version, style): [subset]}, {style: {pair: [gap]}}, {style: [space]},
-    {"2010" | "symbol": Counter}, {code point: glyph record})"""
-    subs, gaps, spaces, printed, paper = defaultdict(list), defaultdict(lambda: defaultdict(list)), defaultdict(list), defaultdict(Counter), {}
+    """every PDF's harvest together: ({style: {code: Counter of advances}}, {style: {pair: [gap]}}, {style:
+    [space]}, {"2010" | "symbol" | "symbol_keys": Counter})"""
+    widths, gaps, spaces, printed = defaultdict(lambda: defaultdict(Counter)), defaultdict(lambda: defaultdict(list)), defaultdict(list), defaultdict(Counter)
     for n, pdf in enumerate(pdfs, 1):
         h = harvest(pdf)
-        for version, style, sub in h["subsets"]:
-            subs[(version, style)].append(sub)
+        for style, chars in h["widths"].items():
+            for u, c in chars.items():
+                widths[style][u].update(c)
         for style, pairs in h["gaps"].items():
             for p, v in pairs.items():
                 gaps[style][p].extend(v)
@@ -241,146 +234,283 @@ def gather(pdfs):
             spaces[style].extend(v)
         for k, c in h["printed"].items():
             printed[k].update(c)
-        for u, rec in h["paper"].items():
-            paper.setdefault(u, rec)
         if n % 100 == 0:
             print(f"  {n}/{len(pdfs)} PDFs read", file=sys.stderr)
-    return subs, gaps, spaces, printed, paper
+    return widths, gaps, spaces, printed
 
 
-# ---- the installed fonts --------------------------------------------------------------------------------------------
-
-def installed_trebuchet(style):
-    """the installed Trebuchet MS of a style as glyph records, or None"""
-    path = fonts.installed(SYSTEM_FILES[style])
-    return fonts.extract_tt(TTFont(path), None) if path else None
-
-
-def installed_symbol():
-    """the installed Symbol as glyph records keyed by Unicode (its own cmap is a symbol-encoded (3,0) table), or None"""
+def symbol_keys():
+    """{glyph key: code point} of the installed Symbol's characters: the papers' Symbol glyphs the text trace cannot
+    name, named by their shapes (a count of what is printed: no outline is taken from it)"""
     path = fonts.installed(SYMBOL_FILE)
     if path is None:
-        return None
+        return {}
     font = TTFont(path)
-    uni = {}
+    gs, hm, out = font.getGlyphSet(), font["hmtx"], {}
     for t in font["cmap"].tables:
-        if (t.platformID, t.platEncID) != (3, 0):
-            continue
-        for code, g in sorted(t.cmap.items()):
-            c = symbol_char(chr(0xF000 | (code & 0xFF)), True)
-            if c and not is_unnamed(c) and ord(c) > 0x7F and ord(c) not in PIECES:
-                uni.setdefault(ord(c), g)
-    sub = CmapSubtable.newSubtable(4)
-    sub.platformID, sub.platEncID, sub.language, sub.cmap = 3, 1, 0, uni
-    font["cmap"].tables = [sub]
-    return fonts.extract_tt(font, None)
+        if (t.platformID, t.platEncID) == (3, 0):
+            for code, g in sorted(t.cmap.items()):
+                c = symbol_char(chr(0xF000 | (code & 0xFF)), True)
+                if c and not is_unnamed(c) and ord(c) > 0x7F and ord(c) not in PIECES:
+                    pen = DecomposingRecordingPen(gs)
+                    gs[g].draw(pen)
+                    out.setdefault(fonts.glyph_key(pen.value, *hm[g]), ord(c))
+    return out
 
 
-# ---- choosing each character's glyph --------------------------------------------------------------------------------
+# ---- the traced glyphs ----------------------------------------------------------------------------------------------
 
-def vote(subsets):
-    """({code point: glyph key} by majority over the subsets whose trace vouches for it, {key: glyph record})"""
-    votes, recs = defaultdict(Counter), {}
-    for sub in subsets:
-        for u, k in sub["auth"].items():
-            if u >= 32:
-                votes[u][k] += 1
-        for k, rec in sub["recs"].items():
-            recs.setdefault(k, rec)
-    return {u: c.most_common(1)[0][0] for u, c in votes.items()}, recs
-
-
-def choose(subs10, subs_ms, symbol, printed, paper, upem):
-    """one style's characters: ({code point: glyph key}, {key: glyph record}, {code point: source})"""
-    cmap, recs = vote(subs10)
-    source = {u: "2010" for u in cmap}
-    cmap_ms, recs_ms = vote(subs_ms)
-    for u, k in cmap_ms.items():
-        if u not in cmap:
-            cmap[u], source[u] = k, "ms"
-    for k, rec in recs_ms.items():
-        recs.setdefault(k, rec)
-    if symbol is not None and symbol["upem"] == upem:
-        for u, k in symbol["auth"].items():
-            if printed["symbol"][u] > printed["2010"][u] or source.get(u) != "2010":
-                cmap[u], source[u] = k, "symbol"
-        recs.update(symbol["recs"])
-    for u, rec in paper.items():                    # (in every style: the papers print them in one weight)
-        if u not in cmap:
-            k = f"paper{u:04X}"
-            cmap[u], source[u], recs[k] = k, "paper", _scaled(rec, upem / rec["upem"])
-    return cmap, recs, source
+def traced(family, style):
+    """{character: record} of a traced family's style (one traced in a single style: its Regular); a record is
+    {"ops": a RecordingPen's value, in font units, "adv": advance}"""
+    path = trace_font.traced_file(family, style)
+    if not os.path.exists(path):
+        path = trace_font.traced_file(family, "Regular")
+    font = TTFont(path)
+    gs, hm, out = font.getGlyphSet(), font["hmtx"], {}
+    for u, n in font.getBestCmap().items():
+        rec = RecordingPen()
+        gs[n].draw(rec)
+        out[chr(u)] = {"ops": rec.value, "adv": hm[n][0]}
+    return out
 
 
-def _scaled(rec, k):
-    """a paper's glyph (its recorded outline) as a glyph record k times its size"""
-    pen = TTGlyphPen(None)
-    _replay(rec["outline"], TransformPen(pen, (k, 0, 0, k, 0, 0)))
-    return {"adv": round(rec["adv"] * k), "lsb": round(rec["lsb"] * k), "glyph": pen.glyph(), "comps": []}
-
-
-def _replay(outline, pen):
-    for op, args in outline:
+def _replay(ops, pen):
+    for op, args in ops:
         getattr(pen, op)(*args)
 
 
-def derive(cmap, recs, source, spaces, upem):
-    """the spaces a style's sources lack (the word space, if no trace named it), InDesign's fixed spaces and the
-    DERIVED characters, added to cmap"""
-    if 0x20 not in cmap and spaces:                 # a space the trace never named: an empty glyph of the measured width
-        cmap[0x20], source[0x20] = "space", "derived"
-        recs["space"] = {"adv": round(statistics.median(spaces) * upem), "lsb": 0, "glyph": Glyph(), "comps": []}
+def moved(ops, m):
+    """an outline through the affine m (a, b, c, d, dx, dy); a mirror's contours reversed, so outer ones stay clockwise"""
+    rec = RecordingPen()
+    pen = TransformPen(rec, m)
+    _replay(ops, ReverseContourPen(pen) if m[0] * m[3] - m[1] * m[2] < 0 else pen)
+    return rec.value
+
+
+def bounds(ops):
+    bp = BoundsPen(None)
+    _replay(ops, bp)
+    return bp.bounds
+
+
+def refit(rec, adv):
+    """a record on another advance, the width it gains or loses shared between its side bearings in their proportion
+    (half each where one of them is negative)"""
+    box, delta = bounds(rec["ops"]), adv - rec["adv"]
+    if box is None or not delta:
+        return {"ops": rec["ops"], "adv": adv}
+    lsb, rsb = box[0], rec["adv"] - box[2]
+    dx = delta * lsb / (lsb + rsb) if lsb > 0 and rsb > 0 else delta / 2
+    return {"ops": moved(rec["ops"], (1, 0, 0, 1, round(dx), 0)), "adv": adv}
+
+
+def contours(ops):
+    """an outline's contours, each its own list of ops"""
+    out, cur = [], []
+    for op in ops:
+        cur.append(op)
+        if op[0] in ("closePath", "endPath"):
+            out.append(cur)
+            cur = []
+    return out + ([cur] if cur else [])
+
+
+def fitted(src, target):
+    """the scale and move (an affine) that takes outline src's box to the box of target (by height; its bottom left
+    corner on target's)"""
+    (x0, y0, _, y1), (tx0, ty0, _, ty1) = bounds(src), bounds(target)
+    s = (ty1 - ty0) / (y1 - y0)
+    return (s, 0, 0, s, tx0 - s * x0, ty0 - s * y0)
+
+
+def rect(x0, y0, x1, y1, clockwise=True):
+    """a rectangle's contour, clockwise (an outer contour) or not (a hole)"""
+    pts = [(x0, y0), (x0, y1), (x1, y1), (x1, y0)] if clockwise else [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
+    return [("moveTo", (pts[0],)), *(("lineTo", (p,)) for p in pts[1:]), ("closePath", ())]
+
+
+def harpoon():
+    """a harpoon, barb up, pointing right: the traced Symbol's → with its lower barb taken off (its image cut under
+    the shaft and traced again) -> (its outline, its shaft's centre and thickness)"""
+    face = freetype.Face(trace_font.traced_file("symbol", "Regular"))
+    face.set_pixel_sizes(UPEM * trace_font.PX_PER_UNIT, UPEM * trace_font.PX_PER_UNIT)
+    face.load_char("→", freetype.FT_LOAD_RENDER | freetype.FT_LOAD_NO_HINTING)
+    g = face.glyph
+    a = trace_font.ink(g).copy()
+    shaft = np.nonzero(a.sum(1) > a.shape[1] / 2)[0]          # (rows the shaft spans: inked across most of the width)
+    a[shaft.max() + 1:] = False
+    k = 1 / trace_font.PX_PER_UNIT
+    return (trace_font.outline(a, g.bitmap_left, g.bitmap_top).value, (g.bitmap_top - (shaft.min() + shaft.max() + 1) / 2) * k,
+            (shaft.max() + 1 - shaft.min()) * k)
+
+
+def made(recs, want10, ms_adv, arrow):
+    """the characters drawn here from a style's own glyphs (made glyphs' widths: Trebuchet 2010's where the papers
+    print the character, else the installed Trebuchet MS's, else what the construction gives) -> {character: record}"""
+    out = {}
+    width = lambda c, default: want10.get(c) or ms_adv.get(c) or default
+    have = lambda c: c in recs or c in out
+    # the superscript and subscript digits: the digits at the scale of the font's own ¹, raised as it is or on the
+    # baseline (as Trebuchet MS's subscripts are), each centred on its advance
+    sup = fitted(recs["1"]["ops"], recs["¹"]["ops"])
+    for d, (p, q) in enumerate(zip(SUPERSCRIPTS, SUBSCRIPTS)):
+        digit = recs[str(d)]
+        for c, dy in ((p, sup[5]), (q, 0)):
+            if not have(c):
+                w = width(c, recs["¹"]["adv"])
+                out[c] = {"ops": moved(digit["ops"], (sup[0], 0, 0, sup[0], (w - sup[0] * digit["adv"]) / 2, dy)), "adv": w}
+    # the vulgar fractions: laid out as the font's ½ (its numerator, slash and denominator by where they lie)
+    half = recs["½"]
+    hx0, hy0, hx1, hy1 = bounds(half["ops"])
+    cx, cy, parts = (hx0 + hx1) / 2, (hy0 + hy1) / 2, {"num": [], "den": [], "slash": []}
+    for con in contours(half["ops"]):
+        x0, y0, x1, y1 = bounds(con)
+        mx, my = (x0 + x1) / 2, (y0 + y1) / 2
+        parts["num" if mx < cx and my > cy and x1 < cx + (hx1 - hx0) / 6 else "den" if mx > cx and my < cy and x0 > cx - (hx1 - hx0) / 6 else "slash"].extend(con)
+    num, den = fitted(recs["1"]["ops"], parts["num"]), fitted(recs["2"]["ops"], parts["den"])
+    for c, (n, d) in FRACTIONS.items():
+        if not have(c):
+            out[c] = {"ops": moved(recs[n]["ops"], num) + parts["slash"] + moved(recs[d]["ops"], den), "adv": width(c, half["adv"])}
+    # ligatures: their letters side by side
+    for c, letters in LIGATURES.items():
+        if not have(c):
+            ops, x = [], 0
+            for ch in letters:
+                ops += moved(recs[ch]["ops"], (1, 0, 0, 1, x, 0))
+                x += recs[ch]["adv"]
+            out[c] = refit({"ops": ops, "adv": x}, width(c, x))
+    if not have("‟"):                                       # (” mirrored)
+        out["‟"] = {"ops": moved(recs["”"]["ops"], (-1, 0, 0, 1, recs["”"]["adv"], 0)), "adv": recs["”"]["adv"]}
+    # the equilibrium arrows: a harpoon over another turned half round, as Higher Chemistry prints ⇌ (Symbol's barb
+    # lowered to its height above the shaft, the shaft kept)
+    arrow, centre, thick = arrow
+    hi, lo = EQUILIBRIUM["shafts"]
+    edge = centre + thick / 2
+    k = (EQUILIBRIUM["top"] - hi - thick / 2) / (bounds(arrow)[3] - edge)
+    arrow = [(op, tuple((x, y if y <= edge else edge + (y - edge) * k) for x, y in args)) for op, args in arrow]
+    x0 = bounds(arrow)[0]
+    top = moved(arrow, (1, 0, 0, 1, -x0, hi - centre))
+    bx0, _, bx1, _ = bounds(top)
+    eq = top + moved(top, (-1, 0, 0, -1, bx0 + bx1, hi + lo))
+    adv = EQUILIBRIUM["adv"]
+    for c, ops in (("⇌", eq), ("⇋", moved(eq, (-1, 0, 0, 1, adv, 0)))):
+        if not have(c):
+            out[c] = {"ops": ops, "adv": adv}
+    if not have("⇆") and "⇄" in recs:
+        out["⇆"] = {"ops": moved(recs["⇄"]["ops"], (-1, 0, 0, 1, recs["⇄"]["adv"], 0)), "adv": recs["⇄"]["adv"]}
+    # the lines and the upright harpoons: on the hyphen's thickness and height (the maths axis)
+    _, hy0, _, hy1 = bounds(recs["-"]["ops"])
+    t, axis, side = hy1 - hy0, (hy0 + hy1) / 2, round(0.08 * UPEM)
+    for c, m in (("↿", (0, 1, -1, 0, 0, 0)), ("⇂", (0, -1, 1, 0, 0, 0))):   # (turned a quarter: left, right)
+        if not have(c):
+            ops = moved(arrow, m)
+            x0, y0, x1, y1 = bounds(ops)
+            out[c] = {"ops": moved(ops, (1, 0, 0, 1, side - x0, axis - (y0 + y1) / 2)), "adv": round(x1 - x0 + 2 * side)}
+    w = {"─": UPEM, "│": round(0.6 * UPEM), "‖": round(0.5 * UPEM)}
+    lines = {"─": rect(0, axis - t / 2, w["─"], axis + t / 2), "│": rect(w["│"] / 2 - t / 2, DESCENT, w["│"] / 2 + t / 2, ASCENT),
+             "‖": rect(w["‖"] / 2 - 0.06 * UPEM - t / 2, DESCENT, w["‖"] / 2 - 0.06 * UPEM + t / 2, ASCENT)
+             + rect(w["‖"] / 2 + 0.06 * UPEM - t / 2, DESCENT, w["‖"] / 2 + 0.06 * UPEM + t / 2, ASCENT)}
+    for c, ops in lines.items():
+        if not have(c):
+            out[c] = {"ops": ops, "adv": width(c, w[c])}
+    return out
+
+
+def installed_advances(style):
+    """{character: advance} of the installed Trebuchet MS (5.15): the widths a made glyph keeps where it has the
+    character (a measured width; no outline is read), or {}"""
+    path = fonts.installed(trace_font.FAMILIES["trebuchet"][0][style])
+    if path is None:
+        return {}
+    font = TTFont(path)
+    return {chr(u): font["hmtx"][n][0] for u, n in font.getBestCmap().items()}
+
+
+def choose(style, widths, printed, sym, extras):
+    """one style's characters: ({character: record}, {character: source}, {character: Trebuchet 2010's advance} for
+    those printed in it that are drawn later (made or derived))"""
+    recs, source, want10 = {}, {}, {}
+    for c, rec in traced("trebuchet", style).items():
+        recs[c], source[c] = rec, "ms"
+    for u, advs in widths.get(style, {}).items():
+        c, w = chr(u), advs.most_common(1)[0][0]
+        if c in recs:
+            recs[c], source[c] = refit(recs[c], w), "2010"
+        else:
+            want10[c] = w
+    for c, rec in sym.items():
+        if ord(c) > 0x7F and ord(c) not in PIECES and not c.isspace():
+            if printed["symbol"][ord(c)] > printed["2010"][ord(c)] or source.get(c) != "2010":
+                recs[c], source[c] = rec, "symbol"
+    for family, glyphs in extras.items():
+        for c, rec in glyphs.items():
+            if c not in recs and not c.isspace():
+                recs[c], source[c] = rec, family
+    return recs, source, want10
+
+
+def derive(recs, source, spaces, want10):
+    """the spaces a style's sources lack (the word space, if none was traced), InDesign's fixed spaces and the DERIVED
+    characters, added to recs"""
+    if " " not in recs and spaces:                  # a space never traced: an empty glyph of the measured width
+        recs[" "], source[" "] = {"ops": [], "adv": round(statistics.median(spaces) * UPEM)}, "derived"
     for u, share in FIXED_SPACES.items():           # (Trebuchet MS draws them as word spaces: their own widths here)
-        k = f"fixed{u:04X}"
-        cmap[u], source[u] = k, "derived"
-        recs[k] = {"adv": round(share * upem), "lsb": 0, "glyph": Glyph(), "comps": []}
+        recs[chr(u)], source[chr(u)] = {"ops": [], "adv": round(share * UPEM)}, "derived"
     for u, like in DERIVED.items():
-        if source.get(u) in (None, "derived"):
-            base = like if like in cmap else 0x2D if like == 0x2010 else None
-            if base is not None and base in cmap:
-                cmap[u], source[u] = cmap[base], "derived"
+        c = chr(u)
+        if source.get(c) in (None, "derived"):
+            base = chr(like) if chr(like) in recs else "-" if like == 0x2010 else None
+            if base is not None and base in recs:
+                recs[c], source[c] = refit(recs[base], want10[c]) if c in want10 else recs[base], "derived"
 
 
-def write(style, cmap, recs, meta, upem, notdef, path):
-    """a TrueType font of the chosen glyph records (glyph names uniXXXX by the first character drawn with each, gNNN
-    for components), sqa-font's names and vertical metrics, the source's other font-wide values"""
-    keys, todo = set(), list(cmap.values())         # (the glyphs, with every component they are built from)
-    while todo:
-        k = todo.pop()
-        if k not in keys:
-            keys.add(k); todo.extend(recs[k]["comps"])
-    keys = sorted(keys)                             # (the same glyph order on every run)
-    names = {}
-    for u, k in sorted(cmap.items()):
-        names.setdefault(k, f"uni{u:04X}" if u <= 0xFFFF else f"u{u:X}")
-    for i, k in enumerate(keys):
-        names.setdefault(k, f"g{i}")
-    glyphs = {".notdef": notdef, **{names[k]: copy.deepcopy(recs[k]) for k in keys}}
-    for n, rec in glyphs.items():
-        if n != ".notdef":
-            fonts.strip_instructions(rec["glyph"])  # (glyphs from different subsets: no hinting)
-        if rec["glyph"].isComposite():
-            for comp, k in zip(rec["glyph"].components, rec["comps"]):
-                comp.glyphName = names[k]
-    fb = FontBuilder(upem, isTTF=True)
+def slant(rec):
+    """an upright stroke's slant (an italic 'l'), in degrees, negative leaning right: its left edge's lowest and
+    highest points"""
+    pts = [p for _, args in rec["ops"] for p in args]
+    low = [p for p in pts if p[1] < 0.15 * ASCENT]
+    high = [p for p in pts if p[1] > 0.6 * ASCENT]
+    if not low or not high:
+        return 0.0
+    (xl, yl), (xh, yh) = min(low), min(high)
+    return round(-math.degrees(math.atan2(xh - xl, yh - yl)), 1)
+
+
+def write(style, recs, path):
+    """a TrueType font of the records, sqa-font's names and vertical metrics: characters drawn alike share a glyph (Latin
+    O and Greek Ο; a derived character and its model: a pair kerned is kerned for each), named uniXXXX by the first"""
+    names, by_shape = {}, {}
+    for c in sorted(recs):
+        key = (repr(recs[c]["ops"]), recs[c]["adv"])
+        names[c] = by_shape.setdefault(key, f"uni{ord(c):04X}" if ord(c) <= 0xFFFF else f"u{ord(c):X}")
+    glyphs, hmtx = {}, {}
+    notdef = TTGlyphPen(None)                         # (an empty box: a missing character)
+    _replay(rect(100, 0, 900, 1400) + rect(180, 80, 820, 1320, clockwise=False), notdef)
+    glyphs[".notdef"], hmtx[".notdef"] = notdef.glyph(), (1000, 100)
+    for c, n in names.items():
+        if n not in glyphs:
+            pen = TTGlyphPen(None)
+            _replay(recs[c]["ops"], Cu2QuPen(pen, MAX_ERR, reverse_direction=False))
+            glyphs[n], hmtx[n] = pen.glyph(), (recs[c]["adv"], 0)
+    fb = FontBuilder(UPEM, isTTF=True)
     fb.setupGlyphOrder(list(glyphs))
-    fb.setupCharacterMap({u: names[k] for u, k in cmap.items()})
-    fb.setupGlyf({n: rec["glyph"] for n, rec in glyphs.items()})
-    fb.setupHorizontalMetrics({n: (rec["adv"], rec["lsb"]) for n, rec in glyphs.items()})
-    ascent, descent, gap = meta["hhea"]
-    fb.setupHorizontalHeader(ascent=ascent, descent=descent, lineGap=gap)
-    head = fb.font["head"]
-    for k, v in meta["head"].items():
-        setattr(head, k, v)
+    fb.setupCharacterMap({ord(c): n for c, n in names.items()})
+    fb.setupGlyf(glyphs)
+    glyf = fb.font["glyf"]
+    for n in glyphs:                                  # (left side bearings from the outlines' own boxes)
+        glyf[n].recalcBounds(glyf)
+        hmtx[n] = (hmtx[n][0], glyf[n].xMin if glyf[n].numberOfContours else 0)
+    fb.setupHorizontalMetrics(hmtx)
+    fb.setupHorizontalHeader(ascent=ASCENT, descent=DESCENT, lineGap=0)
     fb.setupNameTable({"familyName": FAMILY, "styleName": "Regular"})
-    values = dict(meta["os2"])
-    if values.get("version", 4) < 4:
-        values["fsSelection"] = values.get("fsSelection", 0) & 0x7F     # bits 7-9 only exist from version 4
-    fb.setupOS2(**values)
+    xh, cap = bounds(recs["x"]["ops"])[3], bounds(recs["H"]["ops"])[3]
+    fb.setupOS2(version=4, sxHeight=round(xh), sCapHeight=round(cap), fsType=0, achVendID="NONE")
     fb.setupPost()
+    fb.font["OS/2"].recalcUnicodeRanges(fb.font)
     fb.save(path)
     font = TTFont(path)
-    _name(font, style, meta)
+    _name(font, style, {"italic_angle": slant(recs["l"]) if STYLES[style][2] else 0.0})
     font.save(path)
 
 
@@ -397,6 +527,7 @@ def _name(font, style, meta, family=FAMILY, keep=()):
     os2, hhea, head = font["OS/2"], font["hhea"], font["head"]
     os2.version = max(os2.version, 4)
     os2.usWeightClass = weight
+    os2.fsType = 0
     os2.fsSelection = (os2.fsSelection & ~0b1100001) | (0b1 if italic else 0) | (0b100000 if bold else 0) \
         | (0b1000000 if not (bold or italic) else 0) | 0b10000000           # USE_TYPO_METRICS
     os2.sTypoAscender, os2.sTypoDescender, os2.sTypoLineGap = hhea.ascent, hhea.descent, hhea.lineGap
@@ -430,11 +561,11 @@ def add_circled(font, style):
             rec = DecomposingRecordingPen(gs)
             gs[cmap[ord(c)]].draw(rec)
             digits.append((rec.value, gs[cmap[ord(c)]].width))
-        bounds, x = BoundsPen(None), 0
+        box, x = BoundsPen(None), 0
         for outline, width in digits:                               # (the number's own box, set at k)
-            _replay(outline, TransformPen(bounds, (k, 0, 0, k, x, 0)))
+            _replay(outline, TransformPen(box, (k, 0, 0, k, x, 0)))
             x += width * k
-        x0, y0, x1, y1 = bounds.bounds
+        x0, y0, x1, y1 = box.bounds
         dx, dy, x = em(cx) - (x0 + x1) / 2, em(cy) - (y0 + y1) / 2, 0
         for outline, width in digits:
             _replay(outline, TransformPen(pen, (k, 0, 0, k, dx + x, dy)))
@@ -494,8 +625,8 @@ def add_kerning(font, pairs):
 
 
 def metrics(font, pairs):
-    """the layout model's measures; a kerned glyph pair is kerned for every character drawn with those glyphs (Latin O
-    and Greek Ο share one), as a browser kerns it"""
+    """the layout model's measures; a kerned glyph pair is kerned for every character drawn with those glyphs, as a
+    browser kerns it"""
     hm, hhea, cmap = font["hmtx"], font["hhea"], sorted(font.getBestCmap().items())
     chars = defaultdict(list)
     for u, g in cmap:
@@ -509,57 +640,46 @@ def metrics(font, pairs):
 
 def build(out_dir, pdfs=None):
     """the four styles, their metrics and their sources' record written into out_dir -> {style: stats}"""
-    subs, gaps, spaces, printed, paper = gather(sources() if pdfs is None else pdfs)
-    symbol = installed_symbol()
-    if symbol is None:
-        print(f"warning: no {SYMBOL_FILE} installed; the Symbol characters come from Trebuchet MS where it has them")
-    else:                                                     # (the Symbol glyphs printed without a name: by outline)
-        by_key = {k: u for u, k in symbol["auth"].items()}
-        for k, n in printed.pop("symbol_keys", Counter()).items():
-            if k in by_key:
-                printed["symbol"][by_key[k]] += n
-    upem = max((s for v in subs.values() for s in v), key=lambda s: len(s["auth"]))["upem"]   # (the fonts' em: Trebuchet's)
+    widths, gaps, spaces, printed = gather(sources() if pdfs is None else pdfs)
+    by_key = symbol_keys()                                    # (the Symbol glyphs printed without a name: by shape)
+    for k, n in printed.pop("symbol_keys", Counter()).items():
+        if k in by_key:
+            printed["symbol"][by_key[k]] += n
+    sym, extras, arrow = traced("symbol", "Regular"), {f: traced(f, "Regular") for f in EXTRAS}, harpoon()
     chosen = {}
     for style in STYLES:
-        installed = installed_trebuchet(style)
-        subs10 = [s for s in subs[("2010", style)] if s["upem"] == upem]
-        subs_ms = [installed] if installed is not None else [s for s in subs[("MS", style)] if s["upem"] == upem]
-        if not subs10 and not subs_ms:
-            continue
-        base = max(subs10 or subs_ms, key=lambda s: len(s["auth"]))   # (the richest subset lends the font-wide values)
-        cmap, recs, source = choose(subs10, subs_ms, symbol, printed, paper, upem)
-        derive(cmap, recs, source, spaces[style] or spaces["Regular"], upem)
-        meta = copy.deepcopy(base["meta"])
-        if installed is not None:                   # (the embedding flags: Trebuchet MS's own, in every style)
-            meta["os2"]["fsType"] = installed["meta"]["os2"].get("fsType", meta["os2"].get("fsType", 0))
-        chosen[style] = (cmap, recs, source, meta, base["notdef"])
-    everywhere = set.intersection(*(set(c[0]) for c in chosen.values()))
-    for style, (cmap, *_rest) in chosen.items():
-        if set(cmap) - everywhere:
+        recs, source, want10 = choose(style, widths, printed, sym, extras)
+        derive(recs, source, spaces[style] or spaces["Regular"], want10)
+        for c, rec in made(recs, want10, installed_advances(style), arrow).items():
+            recs[c], source[c] = rec, "made"
+        chosen[style] = (recs, source)
+    everywhere = set.intersection(*(set(recs) for recs, _ in chosen.values()))
+    for style, (recs, _) in chosen.items():
+        if set(recs) - everywhere:
             raise SystemExit(f"{style} has characters other styles lack: "
-                             + " ".join(f"U+{u:04X}" for u in sorted(set(cmap) - everywhere))
+                             + " ".join(f"U+{ord(c):04X}" for c in sorted(set(recs) - everywhere))
                              + " (give them a DERIVED entry, or a source in every style)")
     os.makedirs(out_dir, exist_ok=True)
     out, all_metrics, record = {}, {}, {}
-    for style, (cmap, recs, source, meta, notdef) in chosen.items():
+    for style, (recs, source) in chosen.items():
         path = os.path.join(out_dir, f"{FAMILY}-{style}.ttf")
-        write(style, cmap, recs, meta, upem, notdef, path)
+        write(style, recs, path)
         font = TTFont(path)
         for u in add_circled(font, style):
-            source[u] = "made"
-        from10 = {u for u, s in source.items() if s == "2010"}
-        pairs = add_kerning(font, {p: v for p, v in kerning(gaps[style], upem).items() if p[0] in from10 and p[1] in from10})
+            source[chr(u)] = "made"
+        from10 = {ord(c) for c, s in source.items() if s == "2010"}
+        pairs = add_kerning(font, {p: v for p, v in kerning(gaps[style], UPEM).items() if p[0] in from10 and p[1] in from10})
         font["head"].created = font["head"].modified = STAMP
         font.recalcTimestamp = False
         font.save(path)
         _woff2(path)
         all_metrics[style] = metrics(TTFont(path), pairs)
-        record[style] = {chr(u): source[u] for u in sorted(source)}
+        record[style] = {c: source[c] for c in sorted(source)}
         counts = Counter(source.values())
-        out[style] = {"chars": len(source), **{s: counts.get(s, 0) for s in ("2010", "ms", "symbol", "paper", "derived", "made")},
-                      "kern_pairs": len(pairs), "subsets_2010": len(subs[("2010", style)])}
+        out[style] = {"chars": len(source), **{s: counts.get(s, 0) for s in ("2010", "ms", "symbol", *EXTRAS, "derived", "made")},
+                      "kern_pairs": len(pairs)}
     regular = TTFont(os.path.join(out_dir, f"{FAMILY}-Regular.ttf"))
-    for style, (font, n) in build_code(out_dir, everywhere - set(CIRCLED), regular).items():
+    for style, (font, n) in build_code(out_dir, {ord(c) for c in everywhere} - set(CIRCLED), regular).items():
         all_metrics["Code" + style] = metrics(font, {})
         out["Code" + style] = {"chars": n}
     with open(os.path.join(out_dir, METRICS_FILE), "w") as fh:
@@ -572,28 +692,25 @@ def build(out_dir, pdfs=None):
 
 
 def build_code(out_dir, chars, text):
-    """sqa-code, the code family (a program's listing): the installed Courier New, the face the papers print code in
-    (every character 0.6 em; its copyright and trademark kept), cut to the characters sqa-font has, with sqa-font's
-    vertical metrics (text: its Regular), so that a line of code sits on the same baselines as text -> {style: (font,
-    characters)}. (Liberation Mono, used before, has its widths but not its look: the maintainer, 2026-10-21, "the font
-    used should be the same as the original".)"""
+    """sqa-code, the code family (a program's listing): the traced Courier New, the face the papers print code in
+    (every character 0.6 em), cut to the characters sqa-font has, with sqa-font's vertical metrics (text: its
+    Regular), so that a line of code sits on the same baselines as text -> {style: (font, characters)}"""
     out = {}
     for style in STYLES:
-        path = fonts.installed(CODE_FILES[style])
-        if path is None:
-            raise SystemExit(f"{CODE_FILES[style]} (Courier New) is not installed: sqa-code is made from it")
-        font = TTFont(path)
+        font = TTFont(trace_font.traced_file("courier", style))
+        italic = slant(traced("courier", style)["l"]) if STYLES[style][2] else 0.0
         opts = subset.Options()
-        opts.layout_features, opts.hinting, opts.name_IDs, opts.notdef_outline = [], False, list(CODE_KEEP_NAMES), True
-        opts.drop_tables += ["DSIG"]
+        opts.layout_features, opts.hinting, opts.name_IDs, opts.notdef_outline = [], False, [], True
         cut = subset.Subsetter(opts)
         cut.populate(unicodes=sorted(chars & set(font.getBestCmap())))
         cut.subset(font)
-        hhea, upem = font["hhea"], font["head"].unitsPerEm
-        k = upem / text["head"].unitsPerEm
+        for t in font["cmap"].tables:                # (a no-break space: its space; the trace leaves spaces out)
+            if t.isUnicode() and 0x20 in t.cmap and 0xA0 in chars:
+                t.cmap.setdefault(0xA0, t.cmap[0x20])
+        hhea, k = font["hhea"], font["head"].unitsPerEm / text["head"].unitsPerEm
         hhea.ascent, hhea.descent, hhea.lineGap = (round(v * k) for v in (text["hhea"].ascent, text["hhea"].descent,
                                                                            text["hhea"].lineGap))
-        _name(font, style, {"italic_angle": font["post"].italicAngle}, CODE_FAMILY, CODE_KEEP_NAMES)
+        _name(font, style, {"italic_angle": italic}, CODE_FAMILY)
         font["head"].created = font["head"].modified = STAMP
         font.recalcTimestamp = False
         dest = os.path.join(out_dir, f"{CODE_FAMILY}-{style}.ttf")
@@ -667,11 +784,11 @@ def main():
         stats = build(tmp)
         for style, st in stats.items():
             if style.startswith("Code"):
-                print(f"{CODE_FAMILY}-{style[4:]}: {st['chars']} characters (Courier New)")
+                print(f"{CODE_FAMILY}-{style[4:]}: {st['chars']} characters (Courier New, traced)")
                 continue
-            print(f"{FAMILY}-{style}: {st['chars']} characters ({st['2010']} from Trebuchet 2010, {st['ms']} from "
-                  f"Trebuchet MS, {st['symbol']} from Symbol, {st['paper']} from a paper's font, {st['derived']} derived, "
-                  f"{st['made']} made), {st['kern_pairs']} kerned pairs")
+            print(f"{FAMILY}-{style}: {st['chars']} characters ({st['2010']} on Trebuchet 2010's widths, {st['ms']} on "
+                  f"Trebuchet MS's, {st['symbol']} from Symbol, " + ", ".join(f"{st[f]} from {f}" for f in EXTRAS)
+                  + f", {st['derived']} derived, {st['made']} made), {st['kern_pairs']} kerned pairs")
         for line in changes(OUT_DIR, tmp):
             print("  " + line)
         if args.check:

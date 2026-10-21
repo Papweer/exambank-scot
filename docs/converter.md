@@ -28,8 +28,10 @@ tables placed where the paper prints them, checked against the original. `tools/
   continuation regions are blank strips.
 - The classification (`classification/<paper>.json`, through `tools/catalogue.py`), for each question's marks and
   parts.
-- `sqa-font`, `sqa-code` (the code family: Courier New, the papers' code face, cut and renamed, on sqa-font's
-  baselines) and their metrics (`site/fonts/metrics.json`), written by `tools/sqa_font.py`.
+- `sqa-font`, `sqa-code` (the code family: Courier New's design, the papers' code face, on sqa-font's baselines) and
+  their metrics (`site/fonts/metrics.json`), written by `tools/sqa_font.py` from the traced fonts
+  (`shared/fonts/traced/`, `tools/trace_font.py`; checked against their sources by `tools/glyph_compare.py`, the
+  review page's Glyphs tab).
 - The MathJax tuning (`shared/mathjax/`: `style.json` from `tools/fit_mathjax.py`, `glyphs.json` from
   `tools/mathjax_glyphs.py`).
 
@@ -734,7 +736,7 @@ numbers in Trebuchet MS and = + − × ⋅ ± ( ) [ ] in Symbol, with scripts at
 relations and operators and no null delimiter space beside a fraction. So:
 
 - `tools/mathjax_glyphs.py` writes `shared/mathjax/glyphs.json`: the digits and the circled numbers ① to ⑳ (Termes has
-  none) from `sqa-font`, the operators, brackets and arrows from the installed Symbol (its arrow 0.99 em, as printed;
+  none) from `sqa-font`, the operators, brackets and arrows from Symbol, traced (its arrow 0.99 em, as printed;
   Termes's is 0.85), in MathJax's font format; tall brackets are built from Symbol's pieces, long arrows
   (`\longrightarrow`) are Symbol's lengthened to TeX's 1.6 em. The arrows replace the plain glyphs alone: a labelled
   arrow (`\xrightarrow`) is stretched from Termes's own pieces (Symbol's whole arrows as pieces drew a head at its

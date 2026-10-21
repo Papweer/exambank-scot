@@ -163,10 +163,15 @@ What is left to do by hand, in order. Nothing is deployed until step 2; nothing 
    year; the form names the editor's modified copies, marked as modified wherever they are shown, and the builder's
    rearranged papers). The site already carries the wording ("This content is an original creation of Qualifications
    Scotland…") at the foot of every page, on the printed papers' covers and last pages and on the marking
-   instructions; a question or a picture comes off it as below ("Taking something down"). The fonts too: sqa-font
-   is made from Trebuchet MS and the papers' Trebuchet 2010, sqa-code from Courier New (both Microsoft's core fonts,
-   Monotype's designs, `tools/sqa_font.py`), which a public site needs a web licence for, or other fonts of the same
-   widths (Liberation Mono, sqa-code's first source, is Courier New's under the SIL Open Font License).
+   instructions; a question or a picture comes off it as below ("Taking something down"). The fonts need no
+   licence: sqa-font and sqa-code are traced from images of Trebuchet MS, Courier New and Symbol and of what the
+   papers print in Wingdings, MT Extra and Arial (`tools/trace_font.py`), so they carry those designs but none of
+   their font programs (the US protects a font's program, not its design; the UK protects a design for 25 years
+   after it is first sold, CDPA s.55, and every source dates from before 2001: Trebuchet MS and Courier New are the
+   Core fonts for the Web's of 1998); sqa-font's widths and kerning are Trebuchet 2010's, measured from the papers.
+   Trebuchet 2010's own shapes (a redrawing first sold in 2010) are protected in the UK until 2036, and nothing is
+   traced from them. Re-tracing needs the Core fonts' files in `cache/font_sources/corefonts/` (trebuc32.exe and
+   courie32.exe from Microsoft's Core fonts for the Web, unpacked with cabextract).
 8. **Publishing again.** `.venv/bin/python site/publish.py` after any change; `npx wrangler deployments list -c
    site/wrangler.jsonc` lists the versions, `npx wrangler rollback -c site/wrangler.jsonc` goes back one.
 

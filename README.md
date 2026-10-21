@@ -36,7 +36,8 @@ courses/<course>/     everything one course owns (the tools take COURSE from the
   *_overrides.json, maths_*.json, testset.json     fixes by hand, formulas by hand and by the model, the test set
   cache/, review/       made again by the tools (words, the converter's caches, reports, development export)
 shared/               what serves every course: classification/ (the fields, the families' kinds of task), mathjax/
-                      (MathJax tuned to MathType), font_sources/ (sqa-font's extra sources), booklet_reference/ (the
+                      (MathJax tuned to MathType), fonts/traced/ (the traced fonts sqa-font is built from),
+                      font_sources/ (more papers for sqa-font's widths and kerning), booklet_reference/ (the
                       2025 National 5 papers the generated papers copy), glyph_names.json (glyphs named by hand)
 tools/                the pipeline (Python, with the venv) and its development pages (devsite/: the review page)
 site/                 the website: js/ (the app; core/ the rendering core), css/, page.html, data/ (the dataset),
@@ -63,6 +64,8 @@ COURSE=<course> before each (default higher-physics):
 .venv/bin/python tools/export_site.py                     # 6 again, with the labels: the course joins the site
 .venv/bin/python tools/serve.py                           # the review page: http://127.0.0.1:8770/tools/devsite/review.html
 .venv/bin/python tools/sqa_font.py                        # sqa-font and its metrics, what changed (new papers: kerning)
+.venv/bin/python tools/trace_font.py                      # the traced fonts (rarely: docs/site.md, "Going live")
+.venv/bin/python tools/glyph_compare.py                   # traces against their sources (the review page's Glyphs tab)
 ```
 
 Steps 1-4 are needed only when papers are added. The converter's options (`--sample`, `--testset`, `--failed`, ids,

@@ -1,7 +1,7 @@
 """sqa-font and sqa-code as written into site/fonts/ (tools/sqa_font.py): the metrics the layout model measures with
 are the fonts' own, each family's four styles and their WOFF2 copies hold the same characters, the made circled
-numbers enclose their digits, and sqa-code is a fixed-width face on sqa-font's baselines (Courier New's, the papers'
-code face, renamed)."""
+numbers enclose their digits, sqa-code is a fixed-width face on sqa-font's baselines (Courier New's design, traced),
+and no name in them is another's (the fonts are traced: tools/trace_font.py), their embedding unrestricted."""
 import json, os
 import pytest
 from fontTools.ttLib import TTFont
@@ -48,16 +48,22 @@ def test_every_style_and_its_woff2_hold_the_same_characters(family):
     assert len({frozenset(c) for c in chars.values()}) == 1
 
 
-def test_sqa_code_is_courier_new_fixed_width_on_sqa_fonts_baselines_and_renamed():
+def test_sqa_code_is_fixed_width_on_sqa_fonts_baselines():
     text, chars = METRICS["Regular"], set(_font("Regular").getBestCmap())
     for style in STYLES:
         m, font = METRICS["Code" + style], _font(style, family="sqa-code")
         assert set(m["adv"].values()) == {round(0.6 * m["upem"])}            # (Courier New's widths)
         assert (m["ascent"], m["descent"], m["upem"]) == (text["ascent"], text["descent"], text["upem"])
         assert set(font.getBestCmap()) <= chars and {ord(c) for c in "{}[]<>;=+-*/_#\\"} <= set(font.getBestCmap())
-        names = {n.nameID: n.toUnicode() for n in font["name"].names}
-        assert names[1] == names[16] == "sqa-code" and "Monotype" in names[0]       # (Courier New's copyright kept)
-        assert not any("Courier" in names[k] for k in (1, 3, 4, 6, 16))
+
+
+@pytest.mark.parametrize("family, style, key", FACES)
+def test_no_name_is_anothers_and_embedding_is_unrestricted(family, style, key):
+    font = _font(style, family=family)
+    names = {n.nameID: n.toUnicode() for n in font["name"].names}
+    assert names[1] == names[16] == family
+    assert not any(w in v for v in names.values() for w in ("Microsoft", "Monotype", "Trebuchet", "Courier", "Symbol"))
+    assert font["OS/2"].fsType == 0
 
 
 @pytest.mark.parametrize("style", STYLES)

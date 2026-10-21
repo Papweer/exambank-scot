@@ -421,7 +421,7 @@ Pitfalls:
   check passed. `names.py` now never names a glyph with ink by a code that prints nothing, so such a glyph is listed
   unresolved; name it in `shared/glyph_names.json` (by place when its outline cannot be read). Search a new course's
   export for U+200B and the like.
-- New papers bring new kerning pairs, and their votes can change a glyph: rebuild sqa-font (`tools/sqa_font.py`; it
+- New papers bring new kerning pairs, and can change a character's measured width: rebuild sqa-font (`tools/sqa_font.py`; it
   reads only the new PDFs, the others' harvests are cached, and lists what changed: look at every changed width
   before keeping it), then `tools/mathjax_glyphs.py` (MathJax's digits and circled numbers come from sqa-font), the
   layout fixtures (`tools/tests/make_layout_fixtures.py`) and `npm run test:layout`, or the layout tests fail on a

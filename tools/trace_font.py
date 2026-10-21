@@ -56,9 +56,13 @@ POTRACE = ["potrace", "-b", "svg", "--flat", "-u", "100", "-a", "1.0", "-O", "0.
 KEEP = [(0x20, 0x7E), (0xA0, 0x2FF), (0x370, 0x3FF), (0x1E00, 0x1EFF), (0x2000, 0x2BFF), (0xFB00, 0xFB06)]
 
 
-def _symbol(low):
+def symbol_code(low):
+    """the character Symbol draws at a code (its low byte), or None"""
     c = symbol_char(chr(0xF000 | low), True)
     return c if c and not is_unnamed(c) else None
+
+
+MTEXTRA_MORE = {0x80: "⇄"}     # MT Extra's beyond what the converter reads it for: its pair of arrows ("arrowpairrightleft")
 
 
 # family: ({style: file}, the Core fonts' folder or None (the installed copy), a symbol-encoded font's {low code:
@@ -68,9 +72,9 @@ FAMILIES = {
                   "trebuc", None, None),
     "courier": ({"Regular": "cour.ttf", "Bold": "courbd.ttf", "Italic": "couri.ttf", "BoldItalic": "courbi.ttf"},
                 "courie", None, None),
-    "symbol": ({"Regular": "symbol.ttf"}, None, _symbol, None),
+    "symbol": ({"Regular": "symbol.ttf"}, None, symbol_code, None),
     "wingdings": ({"Regular": "wingding.ttf"}, None, _WINGDINGS.get, None),
-    "mtextra": ({"Regular": "mtextra.ttf"}, None, lambda low: _MTEXTRA.get(low, (None, None))[1], None),
+    "mtextra": ({"Regular": "mtextra.ttf"}, None, lambda low: MTEXTRA_MORE.get(low) or _MTEXTRA.get(low, (None, None))[1], None),
     "arial": ({"Regular": "arial.ttf"}, None, None, "►"),
 }
 PILOT = {"Regular": "aegsR&@0123456789Qfj%", "Bold": "agR", "Italic": "afg", "BoldItalic": "ag"}
@@ -152,17 +156,20 @@ def trace(face, gid):
         face.set_pixel_sizes(UPEM * PX_PER_UNIT, UPEM * PX_PER_UNIT)
         print(f"  glyph {gid}: traced at {ppu} px a unit")
     g = face.glyph
-    adv = round(g.advance.x / 64 / ppu)
     a = ink(g)
-    if not a.any():
-        return None, adv
+    return outline(a, g.bitmap_left, g.bitmap_top, ppu) if a.any() else None, round(g.advance.x / 64 / ppu)
+
+
+def outline(a, left, top, ppu=PX_PER_UNIT):
+    """an image's ink traced: a RecordingPen in font units (cubic), the image's top-left corner `left` pixels right of
+    the origin and `top` above it, ppu pixels a unit"""
     svg = subprocess.run(POTRACE, input=pbm(a), capture_output=True, check=True).stdout.decode()
     tx, ty, sx, sy = map(float, re.search(r'translate\(([-\d.]+),([-\d.]+)\) scale\(([-\d.]+),([-\d.]+)\)', svg).groups())
-    k = 1 / ppu                                  # (image px -> font units; the image's top-left at (left, top))
+    k = 1 / ppu
     rec = RecordingPen()
     for d in re.findall(r'<path d="([^"]+)"', svg):
-        parse_path(d, TransformPen(rec, (k * sx, 0, 0, -k * sy, k * (g.bitmap_left + tx), k * (g.bitmap_top - ty))))
-    return rec, adv
+        parse_path(d, TransformPen(rec, (k * sx, 0, 0, -k * sy, k * (left + tx), k * (top - ty))))
+    return rec
 
 
 def glyph(rec):
