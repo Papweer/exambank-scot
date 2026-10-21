@@ -5,8 +5,7 @@ origin and measured, the characters drawn far apart flagged.
   .venv/bin/python tools/glyph_compare.py traced-trebuchet  those named
 
 A comparison (comparisons()) has a reference and a candidate font per style: each traced family (trace_font.py)
-against its source, and the Core fonts' Trebuchet MS and Courier New (1998, the tracing's sources) against the
-installed ones. Each character is rendered from both by FreeType (unhinted, `px` pixels per em, at one origin) and
+against its source. Each character is rendered from both by FreeType (unhinted, `px` pixels per em, at one origin) and
 measured:
 - "dist": how far the outlines get from each other: the most pixels either drawing's edge has to grow (each step its
   8 neighbours) to cover the other's, in em;
@@ -29,7 +28,6 @@ from fontTools.ttLib import TTFont
 from fontTools.pens.recordingPen import DecomposingRecordingPen
 from fontTools.pens.svgPathPen import SVGPathPen
 from fontTools.pens.transformPen import TransformPen
-import fonts
 import trace_font
 from common import ROOT, SITE_DIR
 
@@ -41,17 +39,12 @@ TRACED = {"px": 2048, "dist": 0.0015, "ink": 0.01}           # (a trace: within 
 
 def comparisons():
     """{name: {title, ref, cand, files: style -> (reference, candidate, the reference's code reader), chars: style ->
-    the characters compared (None: all the reference has), used, px, dist, ink}}"""
+    the characters compared, used, px, dist, ink}}"""
     out = {}
     for family, (_, _, codes, _) in trace_font.FAMILIES.items():
         out[f"traced-{family}"] = {"title": f"Traced {family} against its source", "ref": "source", "cand": "traced",
                                    "files": lambda s, f=family, c=codes: (trace_font.source(f, s), trace_font.traced_file(f, s), c),
                                    "chars": lambda s, f=family: set(trace_font.chars(f, s)), "used": "code" if family == "courier" else "text", **TRACED}
-    for family in ("trebuchet", "courier"):
-        files = trace_font.FAMILIES[family][0]
-        out[f"{family}-1998"] = {"title": f"{family}: the Core fonts' (1998) against the installed", "ref": "installed",
-                                 "cand": "1998", "files": lambda s, f=family, fs=files: (fonts.installed(fs[s]), trace_font.source(f, s), None),
-                                 "chars": None, "used": "code" if family == "courier" else "text", "px": 400, "dist": 0.004, "ink": 0.02}
     return out
 
 
@@ -161,8 +154,8 @@ def compare(name, spec, used):
               "limits": {"dist": spec["dist"], "ink": spec["ink"], "adv": ADV_TOL}, "styles": {}}
     for style, (ref_path, cand_path, codes) in files.items():
         ref, cand = Drawn(ref_path, spec["px"], codes), Drawn(cand_path, spec["px"])
-        only = spec["chars"](style) if spec["chars"] else None
-        chars = sorted(c for c in ref.ids if not c.isspace() and c.isprintable() and (only is None or c in only))
+        only = spec["chars"](style)
+        chars = sorted(c for c in ref.ids if not c.isspace() and c.isprintable() and c in only)
         rows, missing, counts = [], [], used[spec["used"]][style]
         for c in chars:
             if c not in cand.ids:

@@ -26,7 +26,7 @@ from (its source, kept per style in shared/fonts/sqa-font-sources.json):
   Chemistry prints ⇌: EQUILIBRIUM), ⇆ (MT Extra's ⇄ mirrored), ↿ and ⇂ (a harpoon turned upright); the lines ─, │ and ‖.
 Every style has the same characters (a character only some styles' sources have is derived or made in the others,
 or the build stops naming it). The made glyphs' widths are Trebuchet 2010's where the papers print the character in
-it, else the installed Trebuchet MS's (5.15, a measured width) where it has the character. Kerning is measured from
+it, else what their construction gives (a superscript or subscript digit the 1998 font's ¹'s). Kerning is measured from
 the letter positions in the 2010 papers: the gap between a letter's advance and the next letter's origin, kept for
 pairs whose occurrences agree (InDesign applies the font's own pair values exactly). Every name says sqa-font (the
 files, the family inside them, four styles of one family, and the PostScript names); vertical metrics are the
@@ -345,11 +345,11 @@ def harpoon():
             (shaft.max() + 1 - shaft.min()) * k)
 
 
-def made(recs, want10, ms_adv, arrow):
+def made(recs, want10, arrow):
     """the characters drawn here from a style's own glyphs (made glyphs' widths: Trebuchet 2010's where the papers
-    print the character, else the installed Trebuchet MS's, else what the construction gives) -> {character: record}"""
+    print the character, else what the construction gives) -> {character: record}"""
     out = {}
-    width = lambda c, default: want10.get(c) or ms_adv.get(c) or default
+    width = lambda c, default: want10.get(c) or default
     have = lambda c: c in recs or c in out
     # the superscript and subscript digits: the digits at the scale of the font's own ¹, raised as it is or on the
     # baseline (as Trebuchet MS's subscripts are), each centred on its advance
@@ -415,16 +415,6 @@ def made(recs, want10, ms_adv, arrow):
         if not have(c):
             out[c] = {"ops": ops, "adv": width(c, w[c])}
     return out
-
-
-def installed_advances(style):
-    """{character: advance} of the installed Trebuchet MS (5.15): the widths a made glyph keeps where it has the
-    character (a measured width; no outline is read), or {}"""
-    path = fonts.installed(trace_font.FAMILIES["trebuchet"][0][style])
-    if path is None:
-        return {}
-    font = TTFont(path)
-    return {chr(u): font["hmtx"][n][0] for u, n in font.getBestCmap().items()}
 
 
 def choose(style, widths, printed, sym, extras):
@@ -650,7 +640,7 @@ def build(out_dir, pdfs=None):
     for style in STYLES:
         recs, source, want10 = choose(style, widths, printed, sym, extras)
         derive(recs, source, spaces[style] or spaces["Regular"], want10)
-        for c, rec in made(recs, want10, installed_advances(style), arrow).items():
+        for c, rec in made(recs, want10, arrow).items():
             recs[c], source[c] = rec, "made"
         chosen[style] = (recs, source)
     everywhere = set.intersection(*(set(recs) for recs, _ in chosen.values()))
