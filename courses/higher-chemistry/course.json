@@ -12,13 +12,13 @@
   {"id": "revised", "folder": "revised_higher", "layout": "old", "parts": 2, "mcq": 30, "label": "Revised Higher {year} Section {part} Q{q}",
    "name": "Revised Higher (2012–15)", "short": "Revised H", "tag": "Revised", "long": "Revised Higher"},
   {"id": "old", "folder": "old_higher", "layout": "old", "parts": 2, "mcq": 40, "label": "Higher (old) {year} Section {part} Q{q}",
-   "name": "Old Higher (2007–15)", "short": "Old H", "tag": "Old", "long": "Old Higher"}
+   "name": "Old Higher (2007–15)", "short": "Old H", "tag": "Old", "long": "Old Higher", "halves": true}
  ],
  "share_codes": ["modern", "old_higher", "revised_higher"],
  "options": "ABCD",
  "sheets": [
   {"id": "databooklet", "title": "Data booklet", "file": "data_booklet.pdf", "edition": "June 2021",
-   "older": {"to": 2020, "note": "Papers up to 2020 were sat with an earlier edition of the data booklet. Some of its values have changed since."}}
+   "older": {"to": 2020}}
  ],
  "exam": {"mcq": {"marks": 20, "minutes": 32}, "written": {"marks": 80, "minutes": 118}},
  "sample": {"q": "To show that the ink in a ball-pen consists of a mixture of dyes, the method of separation would be",

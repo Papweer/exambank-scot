@@ -99,6 +99,7 @@
 .pr-num:hover { position: relative; z-index: 1; border-color: var(--overlay1); }
 .pr-num[data-fill="true"] { position: relative; z-index: 1; background: var(--mark-c); border-color: var(--mark-c); color: var(--mark-on); }
 .pr-num[data-fill="true"] + .pr-num[data-fill="true"] { box-shadow: inset 1.5px 0 0 color-mix(in srgb, var(--base) 80%, transparent); }   /* (a light line between the marks) */
+.pr-nums.halves .pr-num { min-width: 20px; padding: 0 3px; }   /* (half marks: twice as many numbers) */
 .pr-mark-label { font-weight: 600; }
 .pr-pmarks { align-self: stretch; display: flex; flex-direction: column; gap: 6px; }
 .pr-pmark { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding-top: 6px; border-top: 1px solid var(--surface1); }
@@ -192,7 +193,9 @@
 .pr-sheets { display: flex; flex-direction: column; height: 100%; overflow: hidden; border: 1px solid var(--surface1); border-radius: var(--r-panel); background: var(--base); box-shadow: var(--shadow-pop); }
 .pr-sheets-head { display: flex; align-items: center; gap: 8px; padding: 10px 10px 10px 12px; border-bottom: 1px solid var(--surface1); }
 .pr-sheets-head .iconbtn { margin-left: auto; }
-.pr-sheets-note { margin: 0; padding: 8px 12px; border-bottom: 1px solid var(--surface1); font-size: 0.875rem; color: var(--subtext0); }
+.pr-sheets-note { display: flex; align-items: flex-start; gap: 8px; margin: 10px 10px 0; padding: 8px 12px; border-radius: var(--r-input);   /* (a note on the */
+                  background: color-mix(in srgb, var(--warn) 14%, var(--base)); font-size: 0.875rem; }                                          /*  question, not the sheet's text) */
+.pr-sheets-note .icon { flex: none; margin-top: 1px; color: var(--warn); }
 .pr-sheets-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior-y: none; display: flex; flex-direction: column; gap: 10px; padding: 10px 10px 0; border-bottom: 10px solid transparent; background: var(--mantle); }
 .pr-sheetpage { position: relative; flex: none; overflow: hidden; border-radius: var(--r-sheet); background: #fff; filter: var(--paper-filter); }
 .pr-sheetpage img { position: absolute; display: block; max-width: none; height: auto; }

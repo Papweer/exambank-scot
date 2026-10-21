@@ -10,9 +10,9 @@
   {"id": "cfe", "folder": "modern", "to": 2019, "layout": "current", "parts": 1, "mcq": 0, "label": "AH (CfE) {year} Q{q}",
    "name": "AH CfE (2016–19)", "short": "CfE AH 2016–19", "tag": "CfE"},
   {"id": "revised", "folder": "revised_ah", "layout": "old", "parts": 1, "mcq": 0, "label": "Revised AH {year} Q{q}",
-   "name": "Revised AH (2013–15)", "short": "Revised AH", "tag": "Revised", "long": "Revised AH"},
+   "name": "Revised AH (2013–15)", "short": "Revised AH", "tag": "Revised", "long": "Revised AH", "halves": true},
   {"id": "old", "folder": "old_ah", "layout": "old", "parts": 1, "mcq": 0, "label": "AH (old) {year} Q{q}",
-   "name": "Old AH (2007–15)", "short": "Old AH", "tag": "Old", "long": "Old AH"}
+   "name": "Old AH (2007–15)", "short": "Old AH", "tag": "Old", "long": "Old AH", "halves": true}
  ],
  "share_codes": ["modern", "old_ah", "revised_ah"],
  "options": "ABCDE",

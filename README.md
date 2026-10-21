@@ -13,7 +13,7 @@ SQA subject needs of the site, and the order of work: `docs/subjects.md`).
 
 ```
 python -m venv .venv && .venv/bin/pip install pymupdf fonttools brotli numpy pytest   # the pipeline (pyflakes, vulture: lint)
-npm install && npx playwright install firefox chromium   # MathJax, MathLive, Wrangler and the browsers (pinned)
+npm install && npx playwright install firefox chromium   # MathJax, MathLive, the QR code maker, Wrangler, browsers (pinned)
 
 .venv/bin/python site/build.py      # the website, into site/build/ (about a minute)
 python3 site/serve.py               # http://localhost:8100 (a tablet on the same network: this computer's address)

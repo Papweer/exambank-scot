@@ -490,11 +490,15 @@ function partsShown(e, match, onCourse = false) {
   return leaves.every(p => keep.has(p.label)) ? null : [...keep];
 }
 const keptMarks = (e, keep) => keep ? e.parts.filter(p => p.marks != null && keep.includes(p.label)).reduce((s, p) => s + p.marks, 0) : e.marks;
-// what a cut line says: the parts left out, and why (off the course, or the filters)
+// what a cut line says: the parts left out, and why (off the course, or the filters); a part whose marked parts are all
+// left out is named by itself ("Part (a)", not "Parts (a)(i) to (a)(iii)")
 function partsCut(e) {
   const byLabel = Object.fromEntries((e.parts || []).map(p => [p.label, p]));
+  const leavesOf = l => (e.parts || []).filter(p => p.marks != null && p.label.startsWith(`${l}.`)).map(p => p.label);
   return labels => {
-    const ls = labels.filter(l => byLabel[l]?.marks != null), names = (ls.length ? ls : labels).map(label);
+    const ls = labels.filter(l => byLabel[l]?.marks != null), cut = new Set(ls);
+    const whole = l => { let top = l; for (let up = byLabel[l]?.parent; up; up = byLabel[up]?.parent) if (leavesOf(up).every(x => cut.has(x))) top = up; return top; };
+    const names = [...new Set((ls.length ? ls.map(whole) : labels))].map(label);
     const why = ls.length && ls.every(l => offPart(byLabel[l])) ? "not on the current course" : "hidden by your filters";
     return `${names.length > 1 ? `Parts ${names[0]} to ${names.at(-1)}` : `Part ${names[0]}`} ${why}`;
   };

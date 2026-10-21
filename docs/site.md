@@ -51,10 +51,11 @@ change of address with `onRoute(fn)` (their windows close when left).
 - `build.py` writes `build/index.html` (a small page), `build/_headers` (how long browsers keep the files: a year for
   those fetched with `?v=`, the rest checked again on every visit; Cloudflare Workers reads it), `build/app.js` (the
   list of courses with the fonts' metrics and the MathJax tuning's data as `SITE`, the rendering core as `CORE`, the scripts),
-  `build/app.css` and `build/fonts/` (sqa-font), each course's data (`build/data/<course>/`) and MathJax and MathLive
-  (for the editor, loaded the first time a formula is changed). Every file the page fetches carries a hash of its
-  contents (`?v=`), so a browser never mixes files from two builds (MathJax's and MathLive's own loads do not, and are
-  checked again).
+  `build/app.css` and `build/fonts/` (sqa-font), each course's data (`build/data/<course>/`), MathJax and MathLive
+  (for the editor, loaded the first time a formula is changed) and the QR code maker (qrcode-generator, loaded the
+  first time a share window shows a code; the site fetches nothing from elsewhere but Google Fonts). Every file the
+  page fetches carries a hash of its contents (`?v=`), so a browser never mixes files from two builds (MathJax's,
+  MathLive's and the QR code maker's own loads do not, and are checked again).
 - A course's data is fetched when it is chosen (`data/<course>/course.json`: its profile, index, search text,
   taxonomy, typeset relationships, sheets and papers' versions) and its questions a paper at a time
   (`data/<course>/papers/<paper>.json`, with their drawings), as the pages need them. A course shown as printed

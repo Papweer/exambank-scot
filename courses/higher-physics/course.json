@@ -10,9 +10,9 @@
   {"id": "cfe", "folder": "modern", "to": 2018, "layout": "current", "parts": 2, "mcq": 20, "label": "Higher (CfE) {year} Section {part} Q{q}",
    "name": "Higher CfE (2015–18)", "short": "CfE H 2015–18", "tag": "CfE", "part_name": "Section"},
   {"id": "revised", "folder": "revised_higher", "layout": "old", "parts": 1, "mcq": 20, "label": "Revised Higher {year} Q{q}",
-   "name": "Revised Higher (2012–15)", "short": "Revised H", "tag": "Revised", "long": "Revised Higher"},
+   "name": "Revised Higher (2012–15)", "short": "Revised H", "tag": "Revised", "long": "Revised Higher", "halves": true},
   {"id": "old", "folder": "old_higher", "layout": "old", "parts": 1, "mcq": 20, "label": "Higher (old) {year} Q{q}",
-   "name": "Old Higher (2007–15)", "short": "Old H", "tag": "Old", "long": "Old Higher"}
+   "name": "Old Higher (2007–15)", "short": "Old H", "tag": "Old", "long": "Old Higher", "halves": true}
  ],
  "share_codes": ["modern", "old_higher", "revised_higher"],
  "options": "ABCDE",

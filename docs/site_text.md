@@ -141,13 +141,14 @@ Found a mistake, or own something on this site and want it taken down? Write to 
 - _A multiple-choice answer picked_: Correct: 1 mark. The answer is {B}. / Not quite: 0 marks. The answer is {B}.
 - _The marks panel's title_: Your marks (optional)
 - _A mark button pressed, on hover_: Press again to clear
+- _The marking scheme's Hide, on hover_: Hide the marking scheme (your marks are kept)
 - _The total under the parts_: Total {5} / {7} · {1 part} not marked
 - _The steps along the top, on hover_: Question {3}: this one / full marks / some marks / no marks / skipped: no mark /
   not done yet / not marked{, some parts not marked}
 - _Next, on hover_: Next question (→)
-- _The sheets panel, over a sheet whose question (as a paper: any question) was sat with an older edition of it (the
-  course's own words, course.json `older`)_: Papers up to 2020 were sat with an earlier edition of the data booklet.
-  Some of its values have changed since. [Higher Chemistry]
+- _The sheets panel, over a sheet whose question (as a paper: any question) was sat with an older edition of it
+  (course.json `older`)_: {This question / These questions / Some of these questions} originally used an older version
+  of the {data booklet}. Some values may have changed.
 
 **As a paper**
 - _Title and line under it_: Practice paper — As a paper · {12 questions} · {60 marks} · {1 h 10 min}

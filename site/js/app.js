@@ -62,6 +62,8 @@ async function readCourse(meta) {
 }
 const year = e => +e.source.paper.match(/\d{4}/)[0];
 const seriesOf = e => C.series.find(s => e.source.paper.startsWith(`${s.folder}_`) && year(e) >= (s.from ?? 0) && year(e) <= (s.to ?? 9999)) || C.series[0];
+const halves = e => !!seriesOf(e).halves;                 // its scheme gives half marks (the old schemes' "(½)": course.json)
+const markStr = n => n % 1 ? `${Math.floor(n) || ""}½` : String(n);   // a mark as the schemes print it: 1½, ½
 function partOf(e, long) {                                 // " P1", " Paper 1" (" S2", " Section 2": as the series names its parts; one part: "")
   const s = seriesOf(e), n = (e.source.section || "").replace(/^p/, ""), name = s.part_name || "Paper";
   return n && s.parts === 2 ? ` ${long ? `${name} ` : name[0]}${n}` : "";
@@ -128,7 +130,7 @@ function noteTry(id, got, of) {                            // got: the mark ente
   store.set("record", record);
 }
 const recState = id => { const r = recOf(id); return !r ? "new" : r.got == null ? "unmarked" : r.got >= r.of ? "full" : "lost"; };
-const recTag = id => { const r = recOf(id); return r ? `<span class="rec" data-r="${recState(id)}" title="Your last try">${r.got == null ? "Tried" : `${r.got}/${r.of}`}</span>` : ""; };
+const recTag = id => { const r = recOf(id); return r ? `<span class="rec" data-r="${recState(id)}" title="Your last try">${r.got == null ? "Tried" : `${markStr(r.got)}/${r.of}`}</span>` : ""; };
 
 // ---------- loading: a paper's file holds its questions in full and their drawings ----------
 // (a course shown as printed: its questions' originals, `orig`, and in a file of its own what only the editor
@@ -253,11 +255,12 @@ function unitTree({ chosen, open, count, unitCount, acts }) {   // (a unit's box
 }
 
 // ---------- QR codes ----------
-// A QR code of a link, in a box (the maker loaded the first time one is needed)
+// A QR code of a link, in a box (the maker, qrcode-generator, served with the site: build.py; loaded the first time one
+// is needed)
 let qrLib = null;
 const loadQr = () => qrLib ||= new Promise((ok, fail) => {
   const s = document.createElement("script");
-  s.src = "https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js";
+  s.src = "qrcode/qrcode.js";
   s.onload = () => ok(window.qrcode);
   s.onerror = () => { qrLib = null; fail(); };
   document.head.appendChild(s);

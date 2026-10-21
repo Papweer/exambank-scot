@@ -127,8 +127,9 @@ did (the course reports' results are not shown).
 - **One at a time**: each question with only its parts that match the filters and a narrow answer column beside it
   (multiple choice as a column of letters, marked on the click, and the answer then boxed in green on the question;
   boxed on the questions shown when a paper is marked too) that widens when the scheme shows; the scheme once the
-  whole question is done, in its own panel scrolling on its own with the marks in a panel under it; on wider sites the
-  page fits the screen and never scrolls: the question in a panel of its own (its source and marks in its head),
+  whole question is done, in its own panel scrolling on its own with the marks in a panel under it (Hide on its head
+  puts both away again, the column narrow again and the marks kept, 2026-10-21); on wider sites the page fits the
+  screen and never scrolls: the question in a panel of its own (its source and marks in its head),
   scrolling inside it as the scheme does, its top and foot in line with the answer column's (2026-10-17),
   Qualifications Scotland's words at the foot of its scroll in place of the page's foot (2026-10-19); Previous and
   Next at the top in a bar that stays in view with the progress bar (a step per question, skipped ones striped, dashed
@@ -140,10 +141,14 @@ did (the course reports' results are not shown).
   being marked, the count of parts left and See the results in a bar that stays in view; multiple choice answered on
   screen or ticked when marking.
 - **Marks** are optional, entered part by part in both modes as one joined bar of numbers (solid, a light line between
-  the marks) filled from the left up to the mark (Full marks in one go), coloured by the mark. With marks, the results
+  the marks) filled from the left up to the mark (Full marks in one go), coloured by the mark; in halves (0, ½, 1,
+  1½…) for a question whose scheme gives half marks (the old and Revised schemes: course.json `halves`, 2026-10-21).
+  With marks, the results
   start with where marks were lost and offer similar questions; the results list each question's unit.
 - The course's sheets open in a side panel the page moves over for, each page with most of its margin cut away (to what
-  is printed, a sheet's pages at one size; `build.py` finds it, 2026-10-17). A set is shared as a link (three characters
+  is printed, a sheet's pages at one size; `build.py` finds it, 2026-10-17); over a sheet the question was sat with an
+  older edition of, a tinted note with an info icon says so (the user's pick, 2026-10-21, over a line with the
+  question or a mark on the sheet's button). A set is shared as a link (three characters
   a question) with a QR code, the link in a box with a copy button beside it, and the device's own share sheet where it
   has one (2026-10-19). The practice record (each question's last try) is kept in the browser, each course its own.
 

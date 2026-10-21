@@ -18,8 +18,11 @@ site/publish.py):
     build/data/<course>/res/<sheet>-<n>.png    the pages of its data and relationships sheets
     build/mathjax/, build/mathlive/        MathJax 4 (TeX in, SVG out, the Termes font) and MathLive, from node_modules:
                                            loaded by the question editor the first time a formula is changed
+    build/qrcode/                          the QR code maker (qrcode-generator), from node_modules: loaded the first
+                                           time a share window shows a QR code
 Every file the page fetches carries a hash of its contents (?v=), so a browser never mixes a new build with files it
-kept from an old one; MathJax and MathLive (loaded by MathJax's loader and the editor) do not, and are checked again.
+kept from an old one; MathJax, MathLive and the QR code maker (loaded by MathJax's loader, the editor and the share
+windows) do not, and are checked again.
 Addresses resolve against the page's <base href>, the site's root.
     .venv/bin/python site/build.py
     python3 site/serve.py                  then open http://localhost:8100 (a tablet: this computer's address)
@@ -59,6 +62,7 @@ MATHJAX = [("mathjax/startup.js", "startup.js"), ("mathjax/core.js", "core.js"),
            ("mathjax/input/tex/extensions", "input/tex/extensions"), ("mathjax/output/svg.js", "output/svg.js"),        #  TeX in, SVG
            ("@mathjax/mathjax-termes-font/svg.js", "termes/svg.js"), ("@mathjax/mathjax-termes-font/svg", "termes/svg")]  #  out: no menu or speech)
 MATHLIVE = [("mathlive/mathlive.min.mjs", "mathlive.min.mjs"), ("mathlive/fonts", "fonts")]
+QRCODE = [("qrcode-generator/qrcode.js", "qrcode.js")]
 HASHED = ["app.js", "app.css", "fonts/*", "data/*"]               # what the page fetches with ?v=: kept a year (_headers)
 HEAVY = 150_000
 INDEX_KEYS = ["id", "v", "source", "type", "section", "marks", "unit", "topics", "kind", "routine", "challenging", "in_spec", "formulas",
@@ -263,9 +267,9 @@ def build_course(course, out):
 
 
 def copy_scripts(out):
-    """MathJax's TeX-to-SVG components with the Termes font's SVG data, and MathLive with its fonts, as the packages lay
-    them out (npm install puts them in node_modules)."""
-    for folder, files in [("mathjax", MATHJAX), ("mathlive", MATHLIVE)]:
+    """MathJax's TeX-to-SVG components with the Termes font's SVG data, MathLive with its fonts and the QR code maker,
+    as the packages lay them out (npm install puts them in node_modules)."""
+    for folder, files in [("mathjax", MATHJAX), ("mathlive", MATHLIVE), ("qrcode", QRCODE)]:
         for src, dst in files:
             a, b = ROOT / "node_modules" / src, out / folder / dst
             if not a.exists():

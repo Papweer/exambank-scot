@@ -201,8 +201,10 @@ Pitfalls:
 
 - An old series whose Section B numbers its questions from 1 again (old and Revised Higher Chemistry: Section A 1-40
   or 1-30, Section B 1-18) is `"parts": 2` as the current papers are, its label naming the section.
-- A sheet sat in editions (Chemistry's data booklet): `"edition"`, and `"older": {"to": year, "note": …}` for the papers
-  sat with an earlier one, which Practice's sheets panel then notes beside them (a built paper prints the current one).
+- A sheet sat in editions (Chemistry's data booklet): `"edition"`, and `"older": {"to": year}` for the papers sat with
+  an earlier one, which Practice's sheets panel then notes over it (a built paper prints the current one).
+- A series whose schemes give half marks (the old and Revised schemes' "(½)" by a line of working: old and Revised
+  Higher and AH Physics, old Higher Chemistry): `"halves": true`, so Practice takes its questions' marks in halves.
 - Sections the candidate chooses between (Computing Science from 2021: Section 1, then EITHER Section 2, Database
   design and development, OR Section 3, Web design and development), its questions numbered on through them: `"parts":
   1`, `"mcq": 0`, the series' `"sections": ["core", "database", "web"]` (what each printed "SECTION n" heading is, by
