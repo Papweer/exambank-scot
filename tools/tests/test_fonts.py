@@ -1,7 +1,7 @@
 """sqa-font and sqa-code as written into site/fonts/ (tools/sqa_font.py): the metrics the layout model measures with
 are the fonts' own, each family's four styles and their WOFF2 copies hold the same characters, the made circled
-numbers enclose their digits, and sqa-code is a fixed-width face on sqa-font's baselines, renamed as its licence
-asks."""
+numbers enclose their digits, and sqa-code is a fixed-width face on sqa-font's baselines (Courier New's, the papers'
+code face, renamed)."""
 import json, os
 import pytest
 from fontTools.ttLib import TTFont
@@ -48,7 +48,7 @@ def test_every_style_and_its_woff2_hold_the_same_characters(family):
     assert len({frozenset(c) for c in chars.values()}) == 1
 
 
-def test_sqa_code_is_fixed_width_on_sqa_fonts_baselines_and_renamed():
+def test_sqa_code_is_courier_new_fixed_width_on_sqa_fonts_baselines_and_renamed():
     text, chars = METRICS["Regular"], set(_font("Regular").getBestCmap())
     for style in STYLES:
         m, font = METRICS["Code" + style], _font(style, family="sqa-code")
@@ -56,9 +56,8 @@ def test_sqa_code_is_fixed_width_on_sqa_fonts_baselines_and_renamed():
         assert (m["ascent"], m["descent"], m["upem"]) == (text["ascent"], text["descent"], text["upem"])
         assert set(font.getBestCmap()) <= chars and {ord(c) for c in "{}[]<>;=+-*/_#\\"} <= set(font.getBestCmap())
         names = {n.nameID: n.toUnicode() for n in font["name"].names}
-        assert names[1] == names[16] == "sqa-code" and "Open Font License" in names[13]
-        assert not any(r in names[k] for k in (1, 3, 4, 6, 16) for r in ("Liberation", "Arimo", "Tinos", "Cousine"))
-    assert os.path.exists(os.path.join(FONTS, "sqa-code-LICENSE.txt"))
+        assert names[1] == names[16] == "sqa-code" and "Monotype" in names[0]       # (Courier New's copyright kept)
+        assert not any("Courier" in names[k] for k in (1, 3, 4, 6, 16))
 
 
 @pytest.mark.parametrize("style", STYLES)

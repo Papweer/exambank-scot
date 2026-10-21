@@ -293,8 +293,7 @@ def write_app(courses, out):
         (out / "fonts" / f"{family}-{face}.woff2").write_bytes(font)
         faces.append(f'@font-face {{ font-family: "{family}"; src: url("fonts/{family}-{face}.woff2?v={version(font)}") format("woff2"); '
                      f"font-weight: {weight}; font-style: {style}; }}")
-    (out / "fonts" / "sqa-code-LICENSE.txt").write_bytes((SITE / "fonts" / "sqa-code-LICENSE.txt").read_bytes())   # (the
-    css = "\n".join([*faces, *((SITE / "css" / f).read_text() for f in STYLES)]).encode()       # OFL goes with its font)
+    css = "\n".join([*faces, *((SITE / "css" / f).read_text() for f in STYLES)]).encode()
     (out / "app.js").write_bytes(js)
     (out / "app.css").write_bytes(css)
     return version(js), version(css)

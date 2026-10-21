@@ -101,6 +101,10 @@ then Database or Web, two the candidate chooses between naming each other with `
 then its question type, named shortly on cards and in filters; Practice offers a full exam with either choice
 (`examSections(pick)`), the builder one question and answer booklet numbered throughout (the family's `single` and
 `numbering`), its cover giving the choice and counting one of the two in its total and its time.
+Answer space in the builder: each part's (a question that is one part: the question's, `q`), and each space inside a
+piece (`a@1`: the piece drawn in slices with the space between them, `bdSlices`), sized as set or as the exam's; a
+ruled one draws its lines, a boxed one its box (`bdSpaceInk`), and changes by its lines (the paper's pitch), any
+other by 21 pt; the question pages draw a piece's inner spaces ruled as printed (`piece.js`).
 Adding a course: `docs/adding_a_course.md`.
 
 ## What the browser keeps
@@ -159,7 +163,10 @@ What is left to do by hand, in order. Nothing is deployed until step 2; nothing 
    year; the form names the editor's modified copies, marked as modified wherever they are shown, and the builder's
    rearranged papers). The site already carries the wording ("This content is an original creation of Qualifications
    Scotland…") at the foot of every page, on the printed papers' covers and last pages and on the marking
-   instructions; a question or a picture comes off it as below ("Taking something down").
+   instructions; a question or a picture comes off it as below ("Taking something down"). The fonts too: sqa-font
+   is made from Trebuchet MS and the papers' Trebuchet 2010, sqa-code from Courier New (both Microsoft's core fonts,
+   Monotype's designs, `tools/sqa_font.py`), which a public site needs a web licence for, or other fonts of the same
+   widths (Liberation Mono, sqa-code's first source, is Courier New's under the SIL Open Font License).
 8. **Publishing again.** `.venv/bin/python site/publish.py` after any change; `npx wrangler deployments list -c
    site/wrangler.jsonc` lists the versions, `npx wrangler rollback -c site/wrangler.jsonc` goes back one.
 

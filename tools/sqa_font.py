@@ -1,6 +1,7 @@
 """Build sqa-font, the one text font of the converted questions: SQA's current text font (the Trebuchet 2010 of the
 question papers from 2016 on), merged from the subsets embedded in the papers, one file per style; and sqa-code, its
-code family (a program's listing, for Computing Science), cut from the installed Liberation Mono (build_code).
+code family (a program's listing, for Computing Science), cut from the installed Courier New, the papers' own code
+face (build_code).
 
 Where each character comes from (its source, kept per style in shared/fonts/sqa-font-sources.json):
 - "2010": the glyph most of the Trebuchet 2010 subsets give it (only glyphs the papers' text trace vouches for);
@@ -61,9 +62,8 @@ from converter.symbols import symbol_char, is_unnamed, font_char
 
 FAMILY = "sqa-font"
 CODE_FAMILY = "sqa-code"
-CODE_FILES = {"Regular": "LiberationMono-Regular.ttf", "Bold": "LiberationMono-Bold.ttf",
-              "Italic": "LiberationMono-Italic.ttf", "BoldItalic": "LiberationMono-BoldItalic.ttf"}
-CODE_KEEP_NAMES = (0, 13, 14)   # its copyright, licence and licence URL (the SIL Open Font License asks for them)
+CODE_FILES = {"Regular": "cour.ttf", "Bold": "courbd.ttf", "Italic": "couri.ttf", "BoldItalic": "courbi.ttf"}
+CODE_KEEP_NAMES = (0, 7)        # its copyright and trademark (Courier New, Monotype's)
 METRICS_FILE = "metrics.json"
 STYLES = {"Regular": (400, False, False), "Bold": (700, True, False), "Italic": (400, False, True), "BoldItalic": (700, True, True)}
 SUBFAMILY = {"Regular": "Regular", "Bold": "Bold", "Italic": "Italic", "BoldItalic": "Bold Italic"}
@@ -572,15 +572,16 @@ def build(out_dir, pdfs=None):
 
 
 def build_code(out_dir, chars, text):
-    """sqa-code, the code family (a program's listing): the installed Liberation Mono (Courier New's widths, every
-    character 0.6 em; SIL Open Font License: renamed, as the licence asks of a changed font, its copyright and licence
-    kept) cut to the characters sqa-font has, with sqa-font's vertical metrics (text: its Regular), so that a line of
-    code sits on the same baselines as text -> {style: (font, characters)}"""
+    """sqa-code, the code family (a program's listing): the installed Courier New, the face the papers print code in
+    (every character 0.6 em; its copyright and trademark kept), cut to the characters sqa-font has, with sqa-font's
+    vertical metrics (text: its Regular), so that a line of code sits on the same baselines as text -> {style: (font,
+    characters)}. (Liberation Mono, used before, has its widths but not its look: the maintainer, 2026-10-21, "the font
+    used should be the same as the original".)"""
     out = {}
     for style in STYLES:
         path = fonts.installed(CODE_FILES[style])
         if path is None:
-            raise SystemExit(f"{CODE_FILES[style]} (Liberation Mono) is not installed: sqa-code is made from it")
+            raise SystemExit(f"{CODE_FILES[style]} (Courier New) is not installed: sqa-code is made from it")
         font = TTFont(path)
         opts = subset.Options()
         opts.layout_features, opts.hinting, opts.name_IDs, opts.notdef_outline = [], False, list(CODE_KEEP_NAMES), True
@@ -666,7 +667,7 @@ def main():
         stats = build(tmp)
         for style, st in stats.items():
             if style.startswith("Code"):
-                print(f"{CODE_FAMILY}-{style[4:]}: {st['chars']} characters (Liberation Mono)")
+                print(f"{CODE_FAMILY}-{style[4:]}: {st['chars']} characters (Courier New)")
                 continue
             print(f"{FAMILY}-{style}: {st['chars']} characters ({st['2010']} from Trebuchet 2010, {st['ms']} from "
                   f"Trebuchet MS, {st['symbol']} from Symbol, {st['paper']} from a paper's font, {st['derived']} derived, "
