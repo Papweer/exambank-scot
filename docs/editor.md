@@ -184,10 +184,12 @@ Undo takes it back, Save keeps it).
    relabelled row says for a moment what it was; a row's tools add a part after it (+) or a sub-part under it (↳); This
    question takes the page's whole width, its table's columns sharing it.  Picked: **level colours** (each level's labels in a
    chip of its colour, the lines tinted to match). Turned down: ink, unit colours, cards, contrast, marks bars.
-   **Round 7e, open**: the toolbar's Part says where the new part goes (the user's ask), two ways: click a place (every
-   place a part can go shown in the sidebar between its rows and on the page between the parts, each at its level and
-   named by the label it will have, "(a)(v) after (a)(iv)", "(a) before (a): it becomes (b)", "(a)(ii)(B) under (a)(ii):
-   it becomes (a)(ii)(A)"; Esc lets go) or a list of the same places from the button.
+   **Round 7e**: the toolbar's Part says where the new part goes (the user's ask): picked **click a place** (every
+   place a part can go, each at its level and named by the label it will have, "(a)(v) after (a)(iv)", "(a) before (a):
+   it becomes (b)", "(a)(ii)(B) under (a)(ii): it becomes (a)(ii)(A)"; Esc lets go); turned down: a list of the places.
+   **Round 7f, open**: in the sidebar each gap is a dashed line opening to its places on hover (a tap on a touch
+   screen); on the page the places show between the parts and the part in view stays where it is on the screen as
+   they come and go.
    The prototype: the website with a bar on top (`design/editor/build.py --serve`, port 8101; "Current
    editor" there shows the site's).
 

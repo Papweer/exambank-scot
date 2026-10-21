@@ -1,22 +1,19 @@
 // The editor's design prototype, round 7 (not part of the site: design/editor/build.py). Picked (2026-10-21): the parts in
 // an outline at the left, compact, each row's tools on hover (on the picked row with a finger); the bars as two rows
 // with named groups; the question's details over the question, folded to a line that opens into them with every
-// part's in a table; the sidebar's tree lines in level colours. Now, in the prototype's bar: how the toolbar's Part
-// says where the new part goes (a click on a place, or a list of the places).
+// part's in a table; the sidebar's tree lines in level colours; the toolbar's Part shows where a part can go, a click
+// on a place putting it there (in the sidebar each gap opening on hover; on the page the part in view kept still).
 // Everything else is the editor as it is on the site; "Current editor" in the bar shows it as it is.
 
 // ---------- the prototype's bar ----------
 ICONS.subadd = '<path d="M6 4v7a3 3 0 0 0 3 3h10"/><path d="m15.5 10.5 3.5 3.5-3.5 3.5"/>';   // (a sub-part: in under it)
-const P7_ABOUT = `<p>Picked so far: the parts in an <b>outline</b> at the left, compact, with tree lines in <b>level colours</b>, a row's tools on hover; the bars as <b>two rows</b>; the question's details at the <b>top of the page, folded</b>, with every part's.</p>
-<p>Now: where a part added from the toolbar's <b>Part</b> goes (the bar above). Either way, each place names the label the new part will have; parts after it are lettered on.</p>
-<ul><li><b>Click a place</b>: Part shows every place a part can go, in the sidebar between its rows and on the page between the parts, each at its level: a click puts it there. Esc (or Cancel, or Part again) lets go.</li>
-<li><b>From a list</b>: Part opens a list of every place, in the parts' order.</li></ul>
-<p>A row's tools still add a part right after it (+) or under it (↳), and Add a part at the sidebar's foot adds one at the end.</p>`;
-const P7 = Object.assign({ on: true, adding: "click", show: true, sideOpen: true }, store.get("ed-proto7e", {}),
+const P7_ABOUT = `<p>Picked so far: the parts in an <b>outline</b> at the left, compact, with tree lines in <b>level colours</b>, a row's tools on hover; the bars as <b>two rows</b>; the question's details at the <b>top of the page, folded</b>, with every part's; the toolbar's <b>Part</b> showing where a part can go, a click on a place putting it there.</p>
+<p>Now: in the sidebar, each gap between two rows is a thin line until you point at it (a finger: a tap), when it opens to show the parts it can add there, each at its level and named by the label it will have. On the page the places show between the parts, and the part you are looking at stays where it is on the screen as they appear and go. Esc (or Cancel, or Part again) lets go.</p>`;
+const P7 = Object.assign({ on: true, show: true, sideOpen: true }, store.get("ed-proto7f", {}),
   { part: null, drag: null, topOpen: false, folded: new Set(), inview: null, rowOpen: null, placing: false });
 const P7_QS = [["higher-physics", "modern_2026_p2_q1", "2026 P2 Q1", "three levels of parts"], ["higher-physics", "modern_2026_p2_q6", "2026 P2 Q6", "parts, figures, a table"],
                ["higher-physics", "old_higher_2009_p1_q22", "Old 2009 Q22", "an old paper and scheme"], ["higher-physics", "modern_2026_p1_q1", "2026 P1 Q1", "multiple choice"]];
-const P7_SAVE = () => store.set("ed-proto7e", { on: P7.on, adding: P7.adding, show: P7.show, sideOpen: P7.sideOpen });
+const P7_SAVE = () => store.set("ed-proto7f", { on: P7.on, show: P7.show, sideOpen: P7.sideOpen });
 function p7Bar() {
   let bar = $("#proto");
   if (!bar) { bar = document.createElement("header"); bar.id = "proto"; document.body.prepend(bar); }
@@ -24,8 +21,7 @@ function p7Bar() {
   if (!P7.show) { bar.className = "proto hidden"; bar.innerHTML = `<button class="proto-show" data-proto="show" title="Show the prototype's bar">${icon("down")}Prototype</button>`; return; }
   bar.className = "proto";
   const seg = (key, items) => `<span class="proto-seg">${items.map(([v, l]) => `<button data-proto="${key}" data-v="${v}" aria-pressed="${P7.on && P7[key] === v}" ${P7.on ? "" : "disabled"}>${l}</button>`).join("")}</span>`;
-  bar.innerHTML = `<span class="proto-title">Editor · round 7e</span>
-    <span class="proto-lbl">Add part</span>${seg("adding", [["click", "Click a place"], ["list", "From a list"]])}
+  bar.innerHTML = `<span class="proto-title">Editor · round 7f</span>
     <span class="proto-lbl">Open</span><span class="proto-seg">${P7_QS.map(([c, id, l, t]) => `<button data-proto="open" data-c="${c}" data-v="${id}" title="${esc(`${l}: ${t}`)}">${esc(l)}</button>`).join("")}</span>
     <span class="proto-gap"></span><button data-proto="on" aria-pressed="${!P7.on}" title="The editor as it is on the site, to compare">Current editor</button>
     <button data-proto="about" title="What this round shows">${icon("help")}About</button><button data-proto="show" title="Hide this bar">${icon("up")}</button>`;
@@ -35,10 +31,9 @@ document.addEventListener("click", ev => {
   if (!t) return;
   ev.preventDefault();
   const d = t.dataset;
-  if (d.proto === "adding") { P7.adding = d.v; P7.placing = false; }
-  else if (d.proto === "on") P7.on = !P7.on;
+  if (d.proto === "on") P7.on = !P7.on;
   else if (d.proto === "show") { P7.show = !P7.show; P7_SAVE(); return p7Bar(); }
-  else if (d.proto === "about") return dialog("The editor · round 7e", P7_ABOUT);
+  else if (d.proto === "about") return dialog("The editor · round 7f", P7_ABOUT);
   else if (d.proto === "open") {
     if (d.c !== C.id) { location.href = addressOf("edit", d.v, d.c); return; }
     P7.part = null;
@@ -376,7 +371,7 @@ function p7PartOfFk(fk) { const [kind, key] = edSplit(fk || ""); return key === 
 const p7Cur = () => P7.part || (ED.sels[0] ? p7PartOfFk(ED.sels[0].fk) : null);
 const p7Btn = (ic, l, attrs, cls = "ghost") => `<button class="btn ${cls}" ${attrs} title="${esc(l)}">${ic ? icon(ic) : ""}<span class="lbl">${esc(l)}</span></button>`;
 const p7Adds = () => `${P7_ADDS.map(([k, l]) => `<button class="btn ghost" data-ed="add" data-v="${k}" aria-pressed="false" aria-label="Add a ${l.toLowerCase()}" title="Add a ${l.toLowerCase()}, then click where it goes"><span class="ed-addico">${icon(k)}${icon("plus", "ed-addplus")}</span><span class="lbl">${l}</span></button>`).join("")}
-  <button class="btn ghost" data-p7="addpart" aria-pressed="${P7.placing}" ${p7Mcq() ? "disabled" : ""} title="${p7Mcq() ? "A multiple-choice question has no parts" : P7.adding === "list" ? "Add a part: choose where it goes" : "Add a part, then click where it goes"}" ${P7.adding === "list" ? 'aria-haspopup="true"' : ""}><span class="ed-addico">${icon("list")}${icon("plus", "ed-addplus")}</span><span class="lbl">Part</span></button>`;
+  <button class="btn ghost" data-p7="addpart" aria-pressed="${P7.placing}" ${p7Mcq() ? "disabled" : ""} title="${p7Mcq() ? "A multiple-choice question has no parts" : "Add a part, then click where it goes"}"><span class="ed-addico">${icon("list")}${icon("plus", "ed-addplus")}</span><span class="lbl">Part</span></button>`;
 const p7Zoom = () => `<span class="ed-zoom">${iconbtn("zoomout", "Smaller", 'data-ed="zoom" data-d="-1"')}<button class="zoomval" data-ed="zoom" data-d="0" title="Fit to the space" data-ed-zoom></button>${iconbtn("zoomin", "Larger", 'data-ed="zoom" data-d="1"')}</span>`;
 function p7BarHtml() {                                       // the two rows: the question's, then the tools in named groups
   const orig = ED.isNew ? "" : `<button class="btn ed-origbtn" data-ed="orig" aria-pressed="false" title="Show the question as ${ED.printed ? "the paper prints it" : "the bank has it"}">${icon("eye")}<span class="lbl">Show original</span></button>`;
@@ -397,7 +392,7 @@ function p7PageHtml() {
     <div class="ea-body">
       <aside class="p7-leftp panel" data-ed-panel="p7side"></aside>
       <div class="ea-desk"><div class="ed-armstrip" hidden>${icon("plus")}<span data-ed-armtext></span>${btn("Cancel", "", { sm: true, attrs: 'data-ed="disarm"' })}</div>
-        <div class="ed-armstrip p7-placestrip" ${P7.placing ? "" : "hidden"}>${icon("plus")}<span>Click where the part goes: in the list of parts, or between the parts on the page · Esc to cancel</span>${btn("Cancel", "", { sm: true, attrs: 'data-p7="unplace"' })}</div>
+        <div class="ed-armstrip p7-placestrip" ${P7.placing ? "" : "hidden"}>${icon("plus")}<span>Click where the part goes: between the parts on the page, or point at a gap in the list of parts · Esc to cancel</span>${btn("Cancel", "", { sm: true, attrs: 'data-p7="unplace"' })}</div>
         <div class="ed-pickstrip" hidden>${icon("select")}<span>Tap or click things to add them or take them away · <b data-ed-count></b></span>${btn("Done", "check", { sm: true, kind: "primary", attrs: 'data-ed="mod" data-v="add"' })}</div>
         <div class="desk ed-desk">${top ? `<div class="p7-top" data-ed-panel="p7top"></div>` : ""}<div id="ed-canvas" class="ed-canvas"></div></div></div>
       <aside class="ea-side panel"><div data-ed-panel="item"></div></aside></div></div>`;
@@ -548,8 +543,8 @@ function p7SideHtml() {
   const lastOf = k => { const sib = kids.get(p7Up(k)) || []; return sib.at(-1) === k; };
   let rows = "";
   const shown = parts.filter(p => !hidden(p.label));
-  shown.forEach((p, i) => { if (P7.placing) rows += p7SlotsHtml(shown[i - 1]?.label || null, p.label); rows += p7RowHtml(p, cur, lastOf, total); });
-  if (P7.placing) rows += p7SlotsHtml(shown.at(-1)?.label || null, null);
+  shown.forEach((p, i) => { if (P7.placing) rows += p7GapHtml(shown[i - 1]?.label || null, p.label); rows += p7RowHtml(p, cur, lastOf, total); });
+  if (P7.placing) rows += p7GapHtml(shown.at(-1)?.label || null, null);
   return `${head}<div class="p7-orows" role="tree">${qrow}${rows}</div>
     <button class="p7-oaddrow" data-p7="op" data-op="end" title="A new part at the end">${icon("plus")}<span>Add a part at the end</span></button>`;
 }
@@ -606,22 +601,23 @@ function p7PlacesAt(after, before) {
   if (!after && !before) add(null, "end", "", 0, () => "the first part");
   return out;
 }
+const p7GapHtml = (after, before) => {                      // (the sidebar's: a line, opening on hover or a tap)
+  const h = p7SlotsHtml(after, before);
+  return h ? `<div class="p7-gapz" title="Parts it can add here">${h}</div>` : "";
+};
 const p7SlotsHtml = (after, before, cls = "") => {
   const ps = p7PlacesAt(after, before);
   return ps.length ? `<div class="p7-slots ${cls}">${ps.map(x => `<button class="p7-slot" data-p7="place" data-op="${x.d}" data-k="${x.k}" data-lv="${Math.min(x.depth, 2)}" style="--d: ${x.depth}" title="A new part ${esc(label(x.label))} here">${icon("plus")}<b>${esc(label(x.label))}</b><span>${esc(x.why)}</span></button>`).join("")}</div>` : "";
 };
-function p7PlaceList(t) {                                    // From a list: every place, in the parts' order
-  const order = p7Parts(), groups = [];
-  for (let i = 0; i <= order.length; i++) {
-    const ps = p7PlacesAt(order[i - 1] || null, order[i] || null);
-    if (ps.length) groups.push(ps.map(x => bdItem(`data-p7="place" data-op="${x.d}" data-k="${x.k}"`, `${label(x.label)}  ·  ${x.why}`, x.d === "sub" ? "subadd" : "plus")).join(""));
-  }
-  edPop(t, `<div class="pop-list p7-placelist"><b class="ed-poph">Add a part: where it goes</b>${groups.map((g, i) => i ? `<div class="pop-sep">${g}</div>` : g).join("")}</div>`, "dt-popw");
-}
-function p7Placing(on) {
+function p7Placing(on) {                                     // (the part in view kept where it is on the screen as the places come and go)
+  const line = ($(".ea-bar")?.getBoundingClientRect().bottom || 0) + 4;
+  const anchor = $$(".ed-block[data-key], .ed-block[data-ms]").find(b => b.getBoundingClientRect().bottom > line);
+  const key = anchor && (anchor.dataset.key ? `[data-key="${anchor.dataset.key}"]` : `[data-ms="${anchor.dataset.ms}"]`), top = anchor?.getBoundingClientRect().top;
   P7.placing = on;
   if (on) { P7.folded.clear(); if (ET) txEnd({ quiet: true }); }
   render();
+  const now = key && $(`.ed-block${key}`);
+  if (now) window.scrollBy(0, now.getBoundingClientRect().top - top);
 }
 
 // ---------- the panels: the sidebar, the card over the question, the right panel (what is picked) ----------
@@ -679,7 +675,11 @@ document.addEventListener("click", ev => {
   if (!P7.on || state.page !== "edit") return;
   if (P7.justDragged) { P7.justDragged = false; if (ev.target.closest(".p7-orow")) { ev.preventDefault(); ev.stopPropagation(); return; } }
   const t = ev.target.closest("[data-p7]");
-  if (!t) { const row = ev.target.closest(".p7-orow"); if (row && !ev.target.closest("button")) { ev.preventDefault(); p7Pick(row.dataset.k || "q"); } return; }   // (anywhere on a row picks it)
+  if (!t) {
+    const gz = ev.target.closest(".p7-gapz");                // (a gap tapped: open, the others shut)
+    if (gz) { for (const g of $$(".p7-gapz.open")) if (g !== gz) g.classList.remove("open"); gz.classList.toggle("open"); return; }
+    const row = ev.target.closest(".p7-orow"); if (row && !ev.target.closest("button")) { ev.preventDefault(); p7Pick(row.dataset.k || "q"); } return;   // (anywhere on a row picks it)
+  }
   if (t.disabled) return;
   ev.preventDefault();
   const d = t.dataset;
@@ -687,7 +687,7 @@ document.addEventListener("click", ev => {
   switch (d.p7) {
     case "pick": return p7Pick(d.k);
     case "op": return p7Do(d.op, d.k || null);
-    case "addpart": return P7.adding === "list" ? p7PlaceList(t) : p7Placing(!P7.placing);
+    case "addpart": return p7Placing(!P7.placing);
     case "unplace": return p7Placing(false);
     case "place": { P7.placing = false; return p7Do(d.op, d.k || null); }
     case "rowmenu": return edPop(t, p7RowMenu(d.k), "dt-popw");

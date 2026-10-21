@@ -194,5 +194,11 @@ body.p7-dragmode, body.p7-dragmode * { cursor: grabbing !important; user-select:
 .p7-pslots { width: min(100%, 560px); padding: 2px 0; }
 .p7-pslots .p7-slot { margin-left: calc(var(--d, 0) * 28px); min-height: 32px; font-size: .92em; }
 .p7[data-placing="true"] .p7-oaddrow { display: none; }
-.p7-placelist { max-height: min(70vh, 520px); overflow-y: auto; }
-.p7-placelist .pop-item { white-space: pre; }
+.p7-gapz { position: relative; max-height: 10px; margin: -1px 0; overflow: hidden; border-radius: 6px; cursor: pointer; transition: max-height .16s ease .06s, background-color .12s; }
+.p7-gapz::before { content: ""; position: absolute; left: 22px; right: 8px; top: 4px; border-top: 2px dashed color-mix(in srgb, var(--accent) 45%, transparent); transition: opacity .12s; }
+.p7-gapz > .p7-slots { opacity: 0; transition: opacity .12s; padding: 4px 0; }
+.p7-gapz:hover, .p7-gapz.open { max-height: 140px; background: color-mix(in srgb, var(--accent) 5%, transparent); }
+.p7-gapz:hover::before, .p7-gapz.open::before { opacity: 0; }
+.p7-gapz:hover > .p7-slots, .p7-gapz.open > .p7-slots { opacity: 1; }
+@media (hover: none) { .p7-gapz { max-height: 16px; } .p7-gapz::before { top: 7px; } }
+@media (prefers-reduced-motion: reduce) { .p7-gapz { transition: none; } }
