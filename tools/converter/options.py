@@ -12,7 +12,8 @@
 The letters (KEYS: the course's, course.json "options"; A-E in Higher Physics) are the text objects that are a single
 one of them, one of each, set in one column or two (a letter elsewhere is a diagram's); an object belongs to the
 option whose letter is above it and to its left, the nearest such (options set in a list, in a row, or in a grid of
-graphs).
+graphs), by its middle; one set on a row of letters' line (covering most of a letter's height) and on no other goes
+with that row (a structural formula reaching up beside the option before).
 """
 from common import CONFIG
 
@@ -32,6 +33,16 @@ def _height(o):
     if o["t"] == "table":
         return sum(o["rows"])
     return o.get("_h", o.get("h", 12.0))
+
+
+def _reaches(o, l):
+    """o's box covers most of letter l's height: it is set on l's line (a structural formula's "C" on option B's
+    line, its "O" over the "=" up beside option A: old Higher Chemistry 2009 Q22, whose centre is A's)"""
+    top, bottom = l["y"], l["y"] + _height(l)
+    return o["y"] <= top + REACH * (bottom - top) and min(bottom, o["y"] + _height(o)) - max(top, o["y"]) >= REACH * (bottom - top)
+
+
+REACH = 0.6        # of a letter's height
 
 
 def _rowkeys(table, letters):
@@ -162,7 +173,10 @@ def options(objects):
         if o in letters.values():
             continue
         cy = o["y"] + _height(o) / 2
-        owners = [(k, l) for k, l in letters.items() if l["y"] - TOL <= cy and l["x"] - TOL <= o["x"]]
+        onto = [l["y"] for l in letters.values() if _reaches(o, l)]   # (set on one row of letters' line: that
+        one = bool(onto) and max(onto) - min(onto) <= ROW               #  row's; on more, a figure the options
+        owners = [(k, l) for k, l in letters.items() if l["x"] - TOL <= o["x"] and   #  share: by its middle)
+                  (abs(l["y"] - max(onto)) <= ROW if one else l["y"] - TOL <= cy)]
         if not owners:
             rest.append(o)
             continue

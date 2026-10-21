@@ -2,8 +2,8 @@
 
 What the furniture, the slots and the frames need: the body face and size, the question-number edge and the marks
 and totals columns (per page parity: left and right pages can sit 28 pt apart), and the faces it prints code in
-(Courier New; else a course's older code face, Times in Computing Science 2014-2017). The text's own spacing is measured
-in textprofile.py.
+(Courier New; and a course's older code face where it prints the most code, at the size it prints it: Times in Computing
+Science 2014-2017, `code_size`). The text's own spacing is measured in textprofile.py.
 """
 import re, statistics
 from collections import Counter, defaultdict
@@ -39,6 +39,10 @@ def _clusters(xs, tol=2.0):
 
 
 MS_NUMBER = re.compile(r"^\(?\d{1,2}\)?\s*[•●+]?$")   # a scheme's margin number: "2", "(6)", "2•", "3+"
+OLD_CODE_MIN = 200    # letters: a course's older code face (course.json "code_faces": Times) prints a document's code
+                      # where it prints this many at one size, more than in Courier (Higher 2017's listings in Times,
+                      # a few names in Courier); only at that size (AH 2017's mock web form in Times 15 pt is no code,
+                      # nor N5 2017-19's mock pages in Times 9-12 pt beside their Courier listings)
 
 
 @kept("profile")
@@ -84,8 +88,17 @@ def profile(src):
                 if len(cols) > 1:
                     totals[p] = [cols[-1][0]] * 2
     printed = {family(f) for f, _ in faces}
-    code = sorted(printed & CODE) or sorted(printed & OLD_CODE)   # (Times where a paper prints no Courier: AH
-    out = {"body": {"font": font, "size": size}, "number_x": number_x, "code": code,   # Computing Science 2016-17)
+    code, code_size = sorted(printed & CODE), {}
+    old = Counter()                                             # a course's older code face (Times) at each size
+    for (f, sz), n in faces.items():
+        if family(f) in OLD_CODE:
+            old[(family(f), round(sz, 1))] += n
+    if old:
+        (fam, sz), n = old.most_common(1)[0]
+        if n >= OLD_CODE_MIN and n > sum(n for (f, _), n in faces.items() if family(f) in CODE):
+            code.append(fam)
+            code_size[fam] = sz
+    out = {"body": {"font": font, "size": size}, "number_x": number_x, "code": code, "code_size": code_size,
            "marks": {p: _cluster_edge(v) for p, v in marks.items() if len(v) >= 3},
            "totals": {p: _cluster_edge(v) for p, v in totals.items() if len(v) >= 2}}
     return out

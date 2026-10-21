@@ -119,13 +119,21 @@ def clusters(items):
         groups = merged
 
 
+def _inked(d):
+    """a drawing's box with its stroke, where half of it reaches past the drawing file's margin (PAD): a figure's edge
+    cuts no line in two (AH Computing Science 2018 Q1's maze, its 8 pt outer walls)"""
+    g = max(0.0, (d.get("w") or 0.0) / 2 - PAD) if d.get("stroke") else 0.0
+    r = d["r"]
+    return [r[0] - g, r[1] - g, r[2] + g, r[3] + g] if g else r
+
+
 def figures(objs, drawings, pictures, claimed, start=0, keep=()):
     """objs: a region's objects (page coordinates, `_lines` and `_wide` on sections); drawings [(index, drawing)];
     pictures [(index, picture)]; claimed: drawing indices tables, formulas, underlines and furniture took"""
     items, refs = [], []
     for i, d in drawings:
         if i not in claimed:
-            items.append(d["r"]); refs.append(("d", i))
+            items.append(_inked(d)); refs.append(("d", i))
     for i, p in pictures:
         items.append(p["r"]); refs.append(("p", i))
     if not items:

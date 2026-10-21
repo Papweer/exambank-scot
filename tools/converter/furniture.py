@@ -5,8 +5,8 @@
 
 Furniture: barcodes, the footer (page numbers, "[Turn over", paper codes), header words in header places (a question
 paper's "MARKS", "DO NOT WRITE IN THIS MARGIN", a marking table's column titles with their second lines, "Max" over
-"mark", and the shading and rules of their header), fixed phrases ("Space for working and answer",
-"(continued)" with its repeated number, "[BLANK PAGE]", "[END OF …]", a section's heading with the bold instructions
+"mark", and the shading and rules of their header), the sciences' "Space for working and answer" (reason "working
+note": answers.notes), fixed phrases ("(continued)" with its repeated number, "[BLANK PAGE]", "[END OF …]", a section's heading with the bold instructions
 set under it), a question paper's rule between its two columns, text and drawings repeated at the same place on
 three or more pages, white text on white paper and text an opaque picture is painted over (hidden text left in the
 file), and the totals.
@@ -22,9 +22,11 @@ from converter.geometry import centre_in
 
 BARCODE = re.compile(r"barcode|bc39|3of9", re.I)
 # fixed phrases, matched against a row's text without spaces (some PDFs set "[Turn over" without a space glyph)
-FIXED = [re.compile(p) for p in (r"^spaceforworkingandanswer", r"\(continued\)", r"^\[blankpage\]", r"^\[endof",
+WORKING_NOTE = re.compile(r"^spaceforworkingandanswer")   # (the sciences' note over a part's answer space: furniture
+                                                          #  read again by answers.notes, where more of the part follows)
+FIXED = [re.compile(p) for p in (r"\(continued\)", r"^\[blankpage\]", r"^\[endof",
                                  r"^endof(solutions|markinginstructions|questionpaper)$",
-                                 r"^\[turnover", r"^totalmarks?[—–-]", r"^attemptallquestions", r"^section\d+[—–-]",
+                                 r"^\[turnover", r"^turnover(fornextquestion)?$", r"^totalmarks?[—–-]", r"^attemptallquestions", r"^section\d+[—–-]",
                                  r"^section\d+$", r"^section[a-z]$", r"^answerquestions\d+[–-]\d+",
                                  r"^donotwriteonthispage", r"^\(anadditional", r"^additionalspaceforanswers",
                                  r"^\[additional", r"^totalmarks\d+$", r"^answerallthequestions",
@@ -163,6 +165,8 @@ def furniture(src):
                 reason = "barcode"
             elif b[1] >= fy and FOOTER_RE.match(t):
                 reason = "footer"
+            elif WORKING_NOTE.search(c):
+                reason = "working note"
             elif any(p.search(c) for p in FIXED):
                 reason = "fixed phrase"
                 runs_on = b[3] if RUNS_ON.search(c) and not t.endswith(".") else None

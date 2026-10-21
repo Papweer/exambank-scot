@@ -9,12 +9,14 @@ ruled) rather than its content; and the blank working space under a "Space for w
       "lines", "first", "pitch", "x0", "x1"} or {"k": "box", "top", "pad", "x0", "x1"}
   WORKING: a note the working space under it is answer space ("Space for working": Higher Computing Science's
       floating-point questions, the answer's template under it)
+  notes(src, page, rect) -> [{"top", "bottom"}]: the sciences' "Space for working and answer" notes in the region
+      (page furniture, furniture.WORKING_NOTE), top down: the blank under one is answer space
 
 Computing Science's papers rule their answer space (lines 27.35 pt apart, a box for a design or code: course.json
 "answer_space": "ruled"), where the sciences leave it blank; whatever a paper writes on a line ("Mantissa ____",
 "Change 1 ____") or puts in a box (a CSS rule to complete) is its content.
 """
-import re
+import functools, re
 from common import CONFIG
 
 LINE_W = 1.0       # pt: an answer line is a rule no thicker
@@ -131,3 +133,22 @@ def style(run, top, h, fx):
     ys = run["ys"]
     pitch = (ys[-1] - ys[0]) / (len(ys) - 1) if len(ys) > 1 else PITCH
     return {"k": "lines", "first": round(ys[0] - top, 2), "pitch": round(pitch, 2), **x}
+
+
+def notes(src, page, rect):
+    """the region's "Space for working and answer" notes, each a row's box, top down (module docstring)"""
+    return [n for n in _page_notes(src, page) if rect[0] - 1 <= (n["x0"] + n["x1"]) / 2 <= rect[2] + 1
+            and rect[1] - 1 <= (n["top"] + n["bottom"]) / 2 <= rect[3] + 1]
+
+
+@functools.lru_cache(maxsize=64)
+def _page_notes(src, page):
+    """a page's working notes, once (a region's are among them)"""
+    from converter.furniture import furniture
+    from converter.page import pages
+    from converter import lines
+    marked = furniture(src)[page]["glyphs"]
+    gs = [g for g in pages(src)[page]["glyphs"] if marked.get(g["n"]) == "working note" and not g["c"].isspace()]
+    return sorted(({"top": min(g["bb"][1] for g in row), "bottom": max(g["bb"][3] for g in row),
+                    "x0": min(g["bb"][0] for g in row), "x1": max(g["bb"][2] for g in row)} for row in lines.rows(gs)),
+                  key=lambda n: n["top"])

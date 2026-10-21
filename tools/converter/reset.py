@@ -8,7 +8,8 @@ papers and schemes in Trebuchet MS or Times) moved onto the modern look, determi
        Imprint papers take the modern papers' spacing (lf, ps, scripts), the others keep theirs (ps scaled);
     2. each paragraph keeps its printed breaks; a line that no longer fits its width (the widest of its printed width
        and the room to its right) is re-broken from there until the breaks meet the printed ones again; justified
-       paragraphs become ragged right;
+       paragraphs become ragged right; code (a text printing only code) keeps its lines, a side's code all at one
+       size, the largest at which each fits its room (sqa-code is wider than the Times it replaces);
     3. figure labels keep their printed width (set smaller if they no longer fit it), anchored at the side they line
        up with (a column of tick numbers on their right, left, or centre);
     4. compaction: each object keeps its printed gap to the nearest object above it that overlaps it horizontally,
@@ -17,9 +18,10 @@ papers and schemes in Trebuchet MS or Times) moved onto the modern look, determi
     5. the Imprint papers onto the modern grid: each level's text column (after the number, a part label, a sub-part
        label…) at the modern papers' place (GRID), labels with their level, other objects with the column they start in.
   The report: {"rebroken": [paragraph ids], "shrunk": [label ids], "fitted": [ids of texts set a little smaller to
-  keep their breaks], "overlaps": [{"piece", "ids": [id, id], "what": [name, name], "at": [box]}], "grid": {level:
-  shift}} -- `overlaps` lists the pairs of objects that overlap after re-setting and did not before (the invariant
-  checks.reset holds), each named as a reviewer would (a word, a figure…) and where they meet in its piece's frame.
+  keep their breaks], "code": the share of its printed size the side's code is set at (where less than 1),
+  "overlaps": [{"piece", "ids": [id, id], "what": [name, name], "at": [box]}], "grid": {level: shift}} -- `overlaps`
+  lists the pairs of objects that overlap after re-setting and did not before (the invariant checks.reset holds), each
+  named as a reviewer would (a word, a figure…) and where they meet in its piece's frame.
   What each text printed is measured once, before it is re-set, into the side's Setting.
 """
 import json, re
@@ -190,11 +192,69 @@ def _ragged(o):
     o["paras"] = [{k: v for k, v in p.items() if not (k == "align" and v in ("j", "ja"))} for p in o["paras"]]
 
 
+def _code(o):
+    """a text that prints only code (a listing's lines, its "Line n" labels): set at one size, its lines as printed"""
+    runs = [r for p in o.get("paras", []) for r in p["runs"] if r.get("s", "").strip() or "tex" in r]
+    return bool(runs) and all(r.get("font") == "code" for r in runs)
+
+
+CODE_MIN = 0.7       # a question's code is set no smaller than this share of its printed size (Times to sqa-code: its
+                     # lines 1.2-1.5 times as wide; one that still does not fit runs on past its room)
+
+
+def _code_scale(pieces, st):
+    """the size a side's code is set at, as a share of its printed size: the largest at which every text printing
+    only code (_code) fits its room (_room's, or its printed width) on its printed lines, all the question's code alike
+    (a listing in one size, as printed), from CODE_MIN to 1; a figure's code labels to its strokes or the labels
+    beside them (_label_room)"""
+    import copy
+    f = 1.0
+    for piece in pieces.values():
+        obstacles, at = _obstacles(piece)
+        rules = _rules(piece)
+        def measure(o, right, rules=()):
+            nonlocal f
+            st.note(o)                                    # (what it printed: its room runs from there)
+            c = copy.deepcopy(o)
+            _scale_runs(c, st.scale)
+            _ragged(c)
+            widest = max((p["x"] + p["width"] for p in layout.place_runs(c, st.new)), default=0.0)
+            room = max(_room(o, st, obstacles, at, right, rules)[0] if right is not None else
+                       _label_room(o, group, labels, printed), st.reach.get(id(o)) or 0.0)
+            if widest > room > 0:
+                f = min(f, room / widest)
+        def visit(objs, right, rules=()):
+            nonlocal group, labels, printed
+            for o in objs:
+                if o["t"] == "text" and _code(o):
+                    measure(o, right, rules)
+                elif o["t"] == "table":
+                    for cell in o["cells"]:
+                        visit(cell["children"], sum(o["cols"][cell["c"]:cell["c"] + cell.get("cs", 1)]))
+                elif o["t"] == "group" and o.get("role") == "figure":
+                    group, labels = o, [c for c in o["children"] if c["t"] == "text"]
+                    printed = _printed_labels(labels, st)
+                    visit(labels, None)
+                elif o["t"] == "group":
+                    visit(o["children"], piece["w"], rules)
+        group, labels, printed = None, [], {}
+        visit(piece["objects"], piece["w"], rules)
+    return max(CODE_MIN, f)
+
+
 def _set_text(o, st, room, report=None, rooms=(), beside=False):
     """a text object re-set in place -> rebroken (rooms: each printed line's own, when something stands beside it;
     beside: an object beside it ends its room; report: where shrunk and fitted texts are noted)"""
     style = st.new
     _scale_runs(o, st.scale)
+    if _code(o):                                          # code: its printed lines kept, never re-broken, at the
+        _ragged(o)                                        # question's code size
+        if st.code < 1.0:
+            _shrink(o, st, st.code, 1.0)
+        widths = [p["x"] + p["width"] for p in layout.place_runs(o, style)]
+        if widths and max(widths) > o.get("w", 0.0):
+            o["w"] = round(max(widths), 2)
+        return False
     if _short(o):
         _ragged(o)
         w1 = max((p["x"] + p["width"] for p in layout.place_runs(o, style)), default=0.0)
@@ -376,21 +436,49 @@ def _line_rooms(o, st, obstacles, at):
     return out
 
 
+def _printed_labels(texts, st):
+    """each of a figure's labels' printed width (not its box, which may run on past its text)"""
+    return {id(c): min(c.get("w", 0.0), _extent(c, st.old)) for c in texts}
+
+
+def _label_room(c, group, texts, printed):
+    """how far a figure's code label may reach from its left edge, in its figure: to the nearest of the figure's
+    strokes or other labels right of what it printed, on its lines (a listing's box, the code beside its "Line n"),
+    else to the figure's edge, as far in from it as its leftmost label is from the other"""
+    top, end = c["y"], c["x"] + printed[id(c)]
+    bottom = top + max(c.get("h", 0.0), 1.0)
+    segs = group.get("_segs") or []
+    starts = [_left_in([min(a, e), min(b, d), max(a, e), max(b, d)], (a, b, e, d), top, bottom) for a, b, e, d in segs]
+    starts += [_left_in(r, None, top, bottom) for r in ([] if segs else group.get("_ink") or [])]
+    starts += [d["x"] for d in texts if d is not c and d["y"] < bottom - 1.0 and top < d["y"] + max(d.get("h", 0.0), 1.0) - 1.0]
+    stops = [x for x in starts if x is not None and x >= end - STOP_TOL and x > c["x"] + 1.0]
+    right = min(stops) - CLEAR if stops else group.get("w", 0.0) - max(0.0, min(d["x"] for d in texts))
+    return right - c["x"]
+
+
 def _labels(group, st):
     """a figure's labels: at the scaled size, set smaller when wider than printed; anchored to their column's side
-    (widths are what each label printed, not its box, which may run on past its text)"""
+    (widths are what each label printed, not its box, which may run on past its text). Code keeps its place and the
+    question's code size, set smaller alone only where it would reach past its room (_label_room)"""
     texts = [c for c in group["children"] if c["t"] == "text"]
-    printed = {id(c): min(c.get("w", 0.0), _extent(c, st.old)) for c in texts}
+    printed = _printed_labels(texts, st)
     st.pitch.update({id(c): _step(c, st.old) for c in texts})
+    rooms = {id(c): _label_room(c, group, texts, printed) for c in texts if _code(c)}
     for c in texts:
         _scale_runs(c, st.scale)
+        code = _code(c)
+        if code and st.code < 1.0:
+            _shrink(c, st, st.code, 1.0)
         _ragged(c)
-        w0 = printed[id(c)]
+        w0 = max(printed[id(c)], rooms[id(c)]) if code else printed[id(c)]
         w1 = max((p["x"] + p["width"] for p in layout.place_runs(c, st.new)), default=0.0)
         if w1 > w0 + 0.25 and w1 > 0:                     # the printed width kept: every run a little smaller
             _shrink(c, st, w0, w1)
             st.report["shrunk"].append(c.get("id"))
             w1 = max((p["x"] + p["width"] for p in layout.place_runs(c, st.new)), default=0.0)
+        if code:
+            c["w"] = round(w1, 2)
+            continue
         right = [d for d in texts if d is not c and abs((d["x"] + printed[id(d)]) - (c["x"] + w0)) <= ALIGN_TOL]
         left = [d for d in texts if d is not c and abs(d["x"] - c["x"]) <= ALIGN_TOL]
         if right and not left:
@@ -521,6 +609,7 @@ class Setting:
         self.old, self.new, self.scale, self.report = old, new, scale, report
         self.tops, self.reach, self.pitch, self.ends = {}, {}, {}, {}
         self.piece, self.hits = None, {}                  # (the piece being re-set; the overlaps found, by pair)
+        self.code = 1.0                                   # (the side's code size: _code_scale)
 
     def note(self, o):
         """a text's printed lines, before it changes"""
@@ -832,6 +921,9 @@ def reset(q, side):
     new, scale = target(src, old)
     st = Setting(old, new, scale, report)
     _typeset(q[key])
+    st.code = round(_code_scale(q[key], st), 3)
+    if st.code < 1.0:
+        report["code"] = st.code
     if side == "paper" and _imprint(src):
         report["grid"] = _grid(q, key)                    # (before re-setting: the room to the right is measured after)
     for st.piece, piece in q[key].items():

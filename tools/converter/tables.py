@@ -4,7 +4,7 @@
       [{"r", "c", "rs", "cs"}], "rules": {"h": [[edge, c0, c1]], "v": [[edge, r0, r1]]}, "stroke", "drawings"}
 
 Horizontal and vertical rules that meet or continue each other form a grid; a grid with two column rules or more is a
-table. A dashed line is no rule (the dashed boxes of a circuit's cells). Its column edges are where its vertical rules stand, its row edges where its horizontal rules lie, and the top
+table. A dashed line is no rule (the dashed boxes of a circuit's cells), nor a white one. Its column edges are where its vertical rules stand, its row edges where its horizontal rules lie, and the top
 and bottom of its vertical rules where a marking row's borders fall outside the region (rows share them). Where an
 inner rule is missing between two cells they are one cell (a span). `rules` lists exactly the segments drawn. Rules
 that belong to a formula (a fraction bar touches no column rule) are left out, and so is a grid of many lines with
@@ -25,6 +25,7 @@ CELL = 6.0            # pt: the grid rules are bucketed in to find the ones that
 STUB = 0.25          # a vertical rule shorter than this share of its grid's longest is a neighbouring row's stub
 EDGE = 0.05          # share of an inner edge that must be drawn for it to be an edge of the grid at all
 DIVIDES = 0.5        # share of a cell's side that must be drawn for it to divide the cell from the next one
+WHITE = 0xF0          # a channel this light or lighter: white
 BORDER = 0.9         # share of a marking table's width its borders cover (a table or a graph inside a cell: far less)
 
 
@@ -38,11 +39,19 @@ def _cluster(values, tol=1.0):
     return [statistics.median(c) for c in out]
 
 
+def _white(d):
+    """stroked in white (or near it): a rule the site would draw black"""
+    c = d.get("stroke")
+    return isinstance(c, str) and len(c) == 7 and all(int(c[k:k + 2], 16) >= WHITE for k in (1, 3, 5))
+
+
 def _rules(drawings, exclude):
     hs, vs = [], []
     for i, d in drawings:
-        if i in exclude or d["k"] not in ("h", "v") or d.get("dash"):
-            continue                                      # (a dashed line is a diagram's: a table's rules are solid)
+        if i in exclude or d["k"] not in ("h", "v") or d.get("dash") or _white(d):
+            continue                                      # (a dashed line is a diagram's: a table's rules are solid;
+                                                          #  a white one prints nothing: AH Computing Science 2016
+                                                          #  Q2's queue, dotted rules over white ones)
         r = d["r"]
         if max(r[2] - r[0], r[3] - r[1]) < MIN_RULE:
             continue                                      # a dot, not a rule (2023 P2 Q9 piles 69,000 of them)

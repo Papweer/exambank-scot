@@ -522,7 +522,7 @@ def _piece(side, src, piece, items, secs, sls, style, numbering, qnum=None, mcq=
     found, every object placed in the piece's frame (regions stacked) -> {"w", "h", "source", "objects", "_drawn",
     "_space": the blank its regions leave under what they print (pt: the answer space the paper gave a part)}"""
     by_region, raw = {}, {}
-    for s in secs:
+    for s in (_working_apart(secs, style) if side == "paper" else secs):
         o = _section_object(s, style, src)
         o["_sec"] = s
         by_region.setdefault(s["region"], []).append(o)
@@ -575,7 +575,8 @@ def _piece(side, src, piece, items, secs, sls, style, numbering, qnum=None, mcq=
             if _outside(o, rect) and not (side == "ms" and o["t"] in ("table", "shape")):   # check reports it; a scheme's
                 o["_out"] = True                                                            # grid and lines are its own
         lowest = max((o["y"] + o["_h"] for o in objs), default=rect[1])
-        found = _answer_spaces(objs, printed, rect, any(texts_after[rno + 1:])) if side == "paper" else []
+        found = _answer_spaces(objs, printed, answers.notes(src, page, rect), rect, any(texts_after[rno + 1:]),
+                               style["size"]) if side == "paper" else []
         end_mid = next((f for f in found if f["at_end"]), None)
         ruled = next((f for f in found if f["trailing"]), None)
         if not end_mid and not (ruled_space and not objs):  # (the blank under it: the part's answer space; ruled,
@@ -588,6 +589,7 @@ def _piece(side, src, piece, items, secs, sls, style, numbering, qnum=None, mcq=
                 ruled_space = ruled_space or answers.style(f["run"], lowest, f["end"] - lowest, fx)
             else:
                 spaces.append({"y": R(f["y"] - fy + dy), "h": R(f["h"]),
+                               **({"note": R(f["note"] - fy + dy)} if f.get("note") is not None else {}),
                                **(answers.style(f["run"], f["y"], f["h"], fx) if f["run"] else {"k": "blank"})})
         w = fw if w is None else w
         source.append({"doc": src, "page": region["page"], "rect": [R(v) for v in region["rect"]], "dy": dy,
@@ -605,18 +607,23 @@ def _piece(side, src, piece, items, secs, sls, style, numbering, qnum=None, mcq=
             **({"_space_style": ruled_space} if ruled_space else {}), **({"spaces": spaces} if spaces else {})}
 
 
-def _answer_spaces(objs, printed, rect, more):
+def _answer_spaces(objs, printed, notes, rect, more, gap):
     """a region's answer spaces (page coordinates): each run of answer lines or empty box (answers.runs) and the blank
-    under a "Space for working" note, with what is above and below it: the part's own space when nothing follows it
-    in the piece (`trailing`: the blank under the content, how it is ruled), else a space inside the piece, from the
-    content above to the content below (`at_end`: to the region's foot, text following in the next region); a ruled or
-    boxed space ends answers.TAIL under its last line or its box (the page's blank under that is no answer space) ->
-    [{"run" (None: blank working space), "y", "h", "end", "trailing", "at_end"}]"""
+    under a working note ("Space for working", a text; the sciences' "Space for working and answer", furniture:
+    answers.notes), with what is above and below it: the part's own space when nothing follows it in the piece
+    (`trailing`: the blank under the content, how it is ruled), else a space inside the piece, from `gap` under the
+    content above (or from its note, `note`: the note's top, drawn with the space) to the content below (`at_end`: to
+    the region's foot, text following in the next region), where nothing stands beside it; a ruled or boxed space ends
+    answers.TAIL under its last line or its box (the page's blank under that is no answer space)
+    -> [{"run" (None: blank working space), "y", "h", "note"?, "end", "trailing", "at_end"}]"""
     ends = lambda o: o["y"] + o["_h"]
+    text = lambda o: " ".join("".join(r.get("s", "") for r in p["runs"]) for p in o["paras"])
     marks = [dict(r) for r in printed]
     for o in objs:
-        if o["t"] == "text" and answers.WORKING.search(" ".join("".join(r.get("s", "") for r in p["runs"]) for p in o["paras"])):
-            marks.append({"k": "blank", "top": ends(o), "bottom": ends(o)})
+        if o["t"] == "text" and answers.WORKING.search(text(o)):
+            alone = answers.WORKING.match(text(o).strip()) is not None   # (the note a text of its own: _working_apart)
+            marks.append({"k": "blank", "top": ends(o), "bottom": ends(o), "note": o["y"] if alone else None})
+    marks += [{"k": "blank", "top": n["bottom"], "bottom": n["bottom"]} for n in notes]
     out = []
     for r in sorted(marks, key=lambda r: r["top"]):
         above = max((ends(o) for o in objs if ends(o) <= r["top"] + 1), default=rect[1])
@@ -626,14 +633,38 @@ def _answer_spaces(objs, printed, rect, more):
         if below is None and not more:
             if run:
                 out.append({"run": run, "end": end, "trailing": True, "at_end": False})
-        elif below is None:
-            out.append({"run": run, "y": above, "h": end - above, "trailing": False, "at_end": True})
-        elif run or below - above >= WORKING_MIN:
-            out.append({"run": run, "y": above, "h": below - above, "trailing": False, "at_end": False})
+            continue
+        foot = end if below is None else below
+        if not run and foot - above < WORKING_MIN or \
+                any(o["y"] < foot - 1 and ends(o) > above + 1 for o in objs):
+            continue                                      # (too little blank, or something beside it: no space)
+        lead = 0.0 if r.get("note") is not None else min(gap, (foot - above) / 2)   # (a gap kept over it, as between
+        out.append({"run": run, "y": above + lead, "h": foot - above - lead,     #  paragraphs, where it is closed)
+                    "note": r.get("note"), "trailing": False, "at_end": below is None})
     return out
 
 
-WORKING_MIN = 20.0   # pt: a "Space for working" note leaves this much blank at least for it to be a space
+def _working_apart(secs, style):
+    """a "Space for working" note printed as its text's last paragraph (Higher Computing Science 2019 Q4, 2022 Q2:
+    "… 8 bits for the exponent." / "Space for working") set apart as a text of its own, to go with the space under it
+    (_answer_spaces)"""
+    out = []
+    for s in secs:
+        paras = s.get("paras") or []
+        last = "".join(r.get("s", "") for r in paras[-1]["runs"]).strip() if paras else ""
+        n = 1 + sum(1 for r in paras[-1]["runs"] if r.get("lb") or r.get("br")) if paras else 0
+        if len(paras) < 2 or "rot" in s or not answers.WORKING.match(last) or n >= len(s.get("_lines", [])):
+            out.append(s)
+            continue
+        lines, first = s["_lines"], s["_lines"][-n]
+        out.append({**s, "paras": paras[:-1], "_lines": lines[:-n]})
+        out.append({**s, "paras": paras[-1:], "_lines": lines[-n:], "_x": first["x0"], "_model": first["base"],
+                    "x": round(first["x0"], 2), "y": round(first["base"] - layout.first(first["runs"], style), 2),
+                    "w": round(max(ln["x1"] for ln in lines[-n:]) - first["x0"], 2)})
+    return out
+
+
+WORKING_MIN = 20.0   # pt: a working note leaves this much blank at least for it to be a space
 
 
 HEAD_GAP = 3.0       # pt: a scheme's header row ends this close above its first row's region, or anywhere above it

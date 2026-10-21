@@ -56,6 +56,16 @@ def _latin_word(chunk, k):
                                                                       for c in word)
 
 
+def is_code(g, ctx):
+    """a glyph printed in one of the document's code faces (ctx "code"), at its code size where one is set (ctx
+    "code_size": a course's older code face, Times, prints prose at other sizes)"""
+    fam = family(g["f"])
+    return fam in ctx.get("code", CODE) and (fam not in ctx.get("code_size", {}) or abs(g["sz"] - ctx["code_size"][fam]) <= CODE_SIZE_TOL)
+
+
+CODE_SIZE_TOL = 0.6   # pt
+
+
 def _attrs(g, ctx):
     a = {}
     if g["c"] == PLACEHOLDER and "maths" in g:          # (a formula's place; never a printed U+FFFC)
@@ -64,7 +74,7 @@ def _attrs(g, ctx):
         a["b"] = 1
     if g["i"]:
         a["i"] = 1
-    if family(g["f"]) in ctx.get("code", CODE):
+    if is_code(g, ctx):
         a["font"] = "code"
     if g["lv"] > 0:
         a["sup"] = 1
@@ -83,8 +93,8 @@ def _attrs(g, ctx):
 def _space_char(chunk, k, ctx):
     """the space a lone space glyph stands for, from the gap it leaves: InDesign's sixth space (1/6 em, "m s⁻¹"), an
     em space…, or a word space (also when the line is justified: its spaces are all stretched alike)"""
-    if not ctx.get("spaces") or family(chunk[k]["f"]) in ctx.get("code", CODE):   # (a code face's space is one:
-        return " "                                                                # sqa-code's, 0.6 em, Courier's)
+    if not ctx.get("spaces") or is_code(chunk[k], ctx):   # (a code face's space is one: sqa-code's, 0.6 em,
+        return " "                                         #  Courier's)
     before = next((g for g in reversed(chunk[:k]) if not g["c"].isspace()), None)
     after = next((g for g in chunk[k + 1:] if not g["c"].isspace()), None)
     if before is None or after is None or chunk[k - 1]["c"].isspace() or chunk[k + 1]["c"].isspace():
@@ -212,7 +222,7 @@ def runs(chunk, ctx):
                 a["sup" if g["lv"] > 0 else "sub"] = 1
             if underlined({**g, "c": "x"}, ctx["rules"]):
                 a["u"] = 1
-            if family(g["f"]) in ctx.get("code", CODE):   # (a space in its own face: a word space after a name set
+            if is_code(g, ctx):                           # (a space in its own face: a word space after a name set
                 a["font"] = "code"                        #  in code is the text's, AH Computing Science 2025 Q3's
             else:                                         #  "the Order class", never 0.6 em wide)
                 a.pop("font", None)

@@ -130,9 +130,12 @@ These were decided with the user and every part of the project keeps them.
   piece split by a page break has two, `dy` being where the second starts in the piece. Content printed inside the answer area (a grid to draw on, a table to complete) is part of
   the piece; the blank answer space is not, nor the lines or the empty box a paper rules it with.
 - `spaces`: answer space inside the piece, with more of it after (a "Space for working" before an answer's template,
-  the lines under "Reason 1" before "Reason 2", lines before the next part's lead-in): `[{"y", "h", "k"}]`, `k`
-  `blank`, `lines` or `box` with the fields `space_style` has; the pages draw it ruled, the builder sizes it as a
-  part's own (`a@1`: the first in part a's piece).
+  the sciences' "Space for working and answer" with more of the part under it, the lines under "Reason 1" before
+  "Reason 2", lines before the next part's lead-in): `[{"y", "h", "k", "note"?}]`, `k` `blank`, `lines` or `box` with
+  the fields `space_style` has; `note`, where a note heads it ("Space for working", a text of its own), the note's
+  top: from there to `y` the note, drawn only with the space. Every page but the builder closes it up (`closeSpaces`:
+  what is under it moves up to its `note` or `y`), as a part's own space is left out; the builder sizes it as a
+  part's own (`a@1`: the first in part a's piece), its note going when it is closed; the editor shows it as printed.
 - `orig` (a course shown as printed; on a marking row and the header row too): the frame as printed, `{"h", "x0"?,
   "objects"}`, drawn in place of the frame's own `h`, `x0` and `objects`.
 

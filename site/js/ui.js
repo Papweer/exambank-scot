@@ -5,7 +5,7 @@
 "use strict";
 const { setMetrics } = CORE.fontmetrics;
 const { addMaths } = CORE.maths;
-const { renderPiece } = CORE.piece;
+const { renderPiece, closeSpaces } = CORE.piece;
 const { renderScheme } = CORE.scheme;
 
 const PRINT = 4 / 3;                                       // CSS px per pt: a question at its printed size
@@ -265,8 +265,9 @@ function drawQuestion(q, { num = q.source?.q ?? 1, gap = 9, marks = true, answer
       el.appendChild(g);
       h += Math.ceil(g.frameHeight) + gap;
     }
-    const p = renderPiece(fillSlots(q, piece, num, { marks }), q.style, { fill: true });
-    if (answer) for (const [x, y, bw, bh] of answerBoxes(piece.objects, answer)) {
+    const closed = closeSpaces(piece);                     // (the answer space inside it closed, as its own is)
+    const p = renderPiece(fillSlots(q, closed, num, { marks }), q.style, { fill: true });
+    if (answer) for (const [x, y, bw, bh] of answerBoxes(closed.objects, answer)) {
       const box = document.createElement("div");
       box.className = "answer-box";
       Object.assign(box.style, { left: `${x - 4}px`, top: `${y - 2.5}px`, width: `${bw + 8}px`, height: `${bh + 5}px` });

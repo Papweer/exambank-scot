@@ -27,8 +27,7 @@ from converter.furniture import furniture
 from converter.slots import slots
 from converter.profile import profile
 from converter.textprofile import text_profile
-from converter.faces import family, CODE, HOUSE
-from vocabulary import code_line
+from converter.faces import family, HOUSE
 from converter.maths import formulas, on_diagonal
 from converter.runs import runs as make_runs, underline_rules
 from converter.options import KEYS
@@ -140,7 +139,7 @@ def _line_records(src, page, rect, gs, ds, options=False):
            "rules": hrules, "has_char": layout.has_char, "spaces": {c: m["adv"][c] / m["upem"] for c, nominal in SPECIAL_SPACES.items()
                                        if c in m["adv"] and abs(m["adv"][c] / m["upem"] - nominal) < 0.01},
            "house": body == family(HOUSE),               # (printed in the house font, not re-set)
-           "code": set(prof["code"]),                    # (the faces it prints code in)
+           "code": set(prof["code"]), "code_size": prof.get("code_size", {}),   # (the faces it prints code in)
            "wide": {c: m["adv"][c] / m["upem"] for c, nominal in WIDE_SPACES.items()
                     if c in m["adv"] and abs(m["adv"][c] / m["upem"] - nominal) < 0.01}}
     recs, lns = [], lines.lines(glyphs)
@@ -152,12 +151,9 @@ def _line_records(src, page, rect, gs, ds, options=False):
             continue
         cs = lines.chunks(ln, tp["widest"], vrules, tp["space"], starts, strokes)
         base = lines.line_baseline(ln)
-        own = ctx                                         # (a face that printed prose as well as code, Times in
-        if ctx["code"] - CODE and not code_line(lines.text(ln)):   # Computing Science's 2014-2017 papers: code only
-            own = {**ctx, "code": ctx["code"] & CODE}              # on a line that reads as code)
         for c in cs:
             printed = [g for g in c if not g["c"].isspace()]
-            rs = make_runs(c, own)
+            rs = make_runs(c, ctx)
             if not rs:
                 continue
             x1 = max(lines.along(g)[1] for g in printed)

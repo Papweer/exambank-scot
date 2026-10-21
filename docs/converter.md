@@ -160,10 +160,11 @@ tools/tests/               pytest units and the layout fixtures shared with Node
 - **Code**: text in a monospaced face (Courier New, Consolas: `faces.CODE`) is code, a run `{"font": "code"}` the
   site sets in `sqa-code` (Computing Science's programs, SQL, HTML and CSS, its "Line n" listings, names in a
   sentence). A course's older papers may print code in another face (course.json `code_faces`: Computing Science
-  2014-2017's Times): in a document printing no Courier, a line in that face that reads as code (a "Line n", an HTML
-  tag, a CSS rule, two keywords of the reference language or SQL: `vocabulary.code_line`) is code, its other lines
-  text (a quicksort's steps in words, a form drawn as a browser shows it: AH 2017 Q2); such a face is never maths, and
-  a document printing code in it is re-set (`reset.needed`), its code lines changing width.
+  2014-2017's Times): where a document prints at least `profile.OLD_CODE_MIN` letters of it at one size, more than it
+  prints in Courier, that face at that size is code (`profile`'s `code_size`: its listings, their "Line n", names in a
+  sentence, a quicksort's steps), at other sizes text (a form drawn as a browser shows it: AH 2017 Q2's, N5 2017-19's
+  mock pages beside their Courier listings). Every page sets code in sqa-code, whatever face printed it. Such a face is
+  never maths, and a document printing code in it is re-set (`reset.needed`): see "Re-setting" for its code's size.
 - **Hidden content**: glyphs the text layer drops (clipped away), drawings their clips hide and white text on white
   paper are not content.
 - **Object**: the format's objects in the piece's frame, each with `from`, its box before re-setting. Coordinates are
@@ -208,7 +209,9 @@ its own (Symbol has none: "ê" is the bracket piece ⎢, revised AH 2014's schem
 ### Furniture and slots (`furniture.py`, `slots.py`)
 
 - **Removed**: text repeated at the same place on many pages (headers, page numbers, "[Turn over", barcodes, "DO NOT
-  WRITE IN THIS MARGIN", "MARKS"), fixed phrases ("Space for working and answer", "(continued)", "[BLANK PAGE]",
+  WRITE IN THIS MARGIN", "MARKS"), the sciences' "Space for working and answer" (reason "working note", read again
+  for the answer space), fixed phrases ("Turn over" alone, unbracketed: Higher Chemistry 2026 P2 Q7, "(continued)",
+  "[BLANK PAGE]",
   "[END OF …]", "(An additional diagram, if required, can be found on page 38.)", a section's heading and the bold
   instructions under it, the heading's second line "— 55 marks" too (Computing Science's long section names), never a
   marking table's column titles), the blank answer space and question totals (the old
@@ -230,9 +233,13 @@ its own (Symbol has none: "ê" is the bracket piece ⎢, revised AH 2014's schem
   joined at their ends; one holding anything, a CSS rule to complete, is a template) are answer space, never a
   figure: the part's own where nothing of its piece follows (its `space` ends 24.85 pt under its last line or its
   box, and a next page's sliver adds nothing; `space_style` says how it is ruled), else a space inside the piece
-  (`spaces`: from the content above to the content below). So is the blank under a "Space for working" note, its
-  text's last line (Higher's floating-point questions, the answer's template under it). A "[BLANK PAGE]" between two
-  questions is neither's (`questions.py`).
+  (`spaces`: from a line's gap, the text's size, under the content above to the content below). So is the blank
+  under a working note where more of the part follows: Computing Science's "Space for working" (Higher's
+  floating-point questions, the answer's template under it), set apart as a text of its own where it is its text's
+  last paragraph (2019 Q4, 2022 Q2) and going with its space (`note`: where it starts), and the sciences' "Space for
+  working and answer" (furniture: the space from a line's gap under the content above). A space inside a piece is
+  only made where nothing stands beside its blank (a figure beside it would be cut in two). A "[BLANK PAGE]" between
+  two questions is neither's (`questions.py`).
 - **Slots**: the question number (`num`), each printed part label (`label`), each part mark in the marks column
   (`marks`), the option letters (`key`); in a scheme the number and labels where printed (their cells) and a `marks`
   slot fed by the Max mark column (modern) or the inner margin (old and revised). A multiple-choice question prints no marks,
@@ -425,7 +432,8 @@ modulus's bar (2016 AH scheme Q13's "ln|x + 4|"; MathType draws them), seeding a
 
 Long horizontal and vertical rules forming a grid become a `table` when text sits in its cells, or when it is an
 answer table to complete (text in its header row or first column, other cells empty). A grid under a curve, or with
-text only outside it, is a graph's and stays in its figure; a dashed line is no table rule. Rules that meet or
+text only outside it, is a graph's and stays in its figure; a dashed line is no table rule, nor a white one (it
+prints nothing; the site would draw it black: AH Computing Science 2016 Q2's queue, dotted rules over white). Rules that meet or
 continue each other form a grid; a grid needs two filled cells and rules that end at its frame. `cols` and `rows`
 come from the rule positions, cells span where an inner rule is missing, `rules` lists exactly the segments drawn.
 A vertical rule under a quarter of its grid's longest piece is a neighbouring row's stub; pieces end to end at one
@@ -447,7 +455,9 @@ on to a column rule (N5 2015 Q3(b)) is a figure. Groups without such columns sta
 In a multiple-choice piece the option letters (the course's: A-E in Higher Physics) split the options area: each
 option becomes a `group` (`role: option`, its `key`, a `key` slot where the letter was, its content); a "which row"
 table gets `rowkeys`. The letters are single capitals set in one column or two (an ammeter's A is not one); an object
-belongs to the nearest row of letters above it, then the nearest letter to its left.
+belongs to the nearest row of letters above its middle, then the nearest letter to its left; one set on a row's line
+(covering most of a letter's height) and on no other to that row (a structural formula's "C" on option B's line, its
+"O" over the "=" reaching up beside A: old Higher Chemistry 2009 Q22, 2011 Q24).
 
 ### Figures (`figures.py`)
 
@@ -457,8 +467,9 @@ excluding what tables, formulas, outline characters, underlines and circled numb
 runs up and down to the nearest body text, and all text in the band that is not body text is the figure's: labels,
 values, tick numbers, rotated axis titles, legends, "not to scale", white labels on pictures. A text that reads as a
 sentence is body text.
-The figure becomes a `group` (`role: figure`) of an `img` (its drawing file's box) and its text objects. A label far
-from its drawings (beyond 40 pt) is flagged for review.
+The figure becomes a `group` (`role: figure`) of an `img` (its drawing file's box: its drawings' with a 1 pt margin,
+and with half a stroke where that is wider, so no line on its edge is cut in two: AH Computing Science 2018 Q1's
+maze) and its text objects. A label far from its drawings (beyond 40 pt) is flagged for review.
 
 ### Text sections (`sections.py`)
 
@@ -503,6 +514,11 @@ first under their own profile, then re-set deterministically:
    room rather than wrapped; a multiple-choice option's texts have the room their option has in the piece (to what
    stands beside it, not only their printed width), and one re-broken all the same is reported and pushes what is
    under it in the option, and the options under it, down (old AH Chemistry 2007 Q23's option B ran into option C);
+   code (a text printing only code: a listing's lines, its "Line n") is never re-broken nor set smaller alone: all
+   of a side's code takes one size, the largest at which each code text fits its room on its printed lines (a code
+   label in a figure: to the figure's strokes or the label beside it, a listing's box), no smaller than `CODE_MIN`
+   (0.7) of its printed size (sqa-code is 1.2-1.5 times as wide as the Times it replaces; AH 2016-17 and Higher 2015-17
+   come out at 0.7-0.9, the report's `code`); a name in code within a sentence keeps its size;
 3. the Imprint papers take the modern spacing (`lf`, `ps`, scripts) from the newest paper in the house font;
 4. compaction: each object keeps its printed gap to the nearest object above it that overlaps it horizontally, so
    everything below shortened text moves up and nothing moves into a figure beside it; slots move with their line,

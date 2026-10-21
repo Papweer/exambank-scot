@@ -51,16 +51,22 @@ const bdInner = piece => (piece?.spaces || []).slice().sort((a, b) => a.y - b.y)
 const bdSpaceOf = (id, label) => BD.space.get(`${id}|${label}`) ?? bdExamSpace(id, label).h;
 // how a space changes: a ruled one by its lines (the paper's pitch), any other by BD_LINE
 const bdUnit = key => { const [id, label] = key.split("|"), s = bdExamSpace(id, label).style; return s?.k === "lines" ? s.pitch : BD_LINE; };
-// a piece cut at the spaces inside it: [{piece, space}] top down, each slice but the last followed by its space
-function bdSlices(piece) {
+// a piece cut at the spaces inside it: [{piece, space, note}] top down, each slice but the last followed by its space,
+// and by the space's note ("Space for working") over it where the space is drawn (shown(j): the j-th has height; one
+// closed takes its note with it, as closeSpaces does)
+function bdSlices(piece, shown = () => true) {
   const inner = bdInner(piece);
-  if (!inner.length) return [{ piece, space: null }];
+  if (!inner.length) return [{ piece, space: null, note: null }];
   const cut = (a, b) => ({ ...piece, spaces: undefined, h: b === Infinity ? Math.max(0, (piece.h || 0) - a) : b - Math.max(a, 0),
     objects: piece.objects.filter(o => (o.y || 0) >= a - 0.5 && (o.y || 0) < b).map(o => ({ ...o, y: (o.y || 0) - Math.max(a, 0) })) });
   const out = [];
   let at = -Infinity;
-  inner.forEach(s => { out.push({ piece: cut(at, s.y), space: s }); at = s.y + s.h; });
-  out.push({ piece: cut(at, Infinity), space: null });
+  inner.forEach((s, j) => {
+    const note = s.note != null && shown(j);
+    out.push({ piece: cut(at, s.note ?? s.y), space: s, note: note ? cut(s.note, s.y) : null });
+    at = s.y + s.h;
+  });
+  out.push({ piece: cut(at, Infinity), space: null, note: null });
   return out;
 }
 // a space's ink as the paper prints it, h tall: its lines every pitch from the first, or its box (dx: the frame's
@@ -159,15 +165,19 @@ function bdBooklets(answers = BD.answers && bdAnswerBooks()) {
         cur.push({ el: g, h: bdGivenHeight(g.innerHTML), item: id, part: key, given: true });
       }
       const x0 = Math.min(0, piece.x0 || 0), spaced = isWritten && L.space && book.def.answers;
-      const slices = bdSlices(fillSlots(q, piece, nums[id], { labels }));
-      slices.forEach(({ piece: part, space }, j) => {        // (a piece with spaces inside it: drawn in slices, each
-        const el = renderPiece(part, q.style, { fill: true });  //  space between them a space of its own)
+      const inner = j => spaced ? Math.min(bdSpaceOf(id, `${key}@${j + 1}`), bdMaxSpace()) : 0;
+      const slices = bdSlices(fillSlots(q, piece, nums[id], { labels }), j => inner(j) > 0);
+      const draw = (part, j) => {
+        const el = renderPiece(part, q.style, { fill: true });
         Object.assign(el.style, { width: `${Math.ceil(piece.w - x0)}px`, height: `${Math.ceil(el.frameHeight)}px`, marginLeft: `${x0 - left}px` });
         if (k === 0 && j === 0 && L.source) el.dataset.src = shortLabel(C.byId[id]);
-        const last = j === slices.length - 1;
+        return el;
+      };
+      slices.forEach(({ piece: part, space, note }, j) => {  // (a piece with spaces inside it: drawn in slices, each
+        const el = draw(part, j), last = j === slices.length - 1;   //  space between them a space of its own)
         cur.push({ el, h: Math.ceil(el.frameHeight) + (last ? 8 : 0), item: id, first: k === 0 && j === 0, part: key });
-        if (!last) cur.push({ el: null, h: spaced ? Math.min(bdSpaceOf(id, `${key}@${j + 1}`), bdMaxSpace()) : 0, item: id,
-                              part: `${key}@${j + 1}`, style: space, dx: -left });
+        if (note) { const n = draw(note, -1); cur.push({ el: n, h: Math.ceil(n.frameHeight), item: id, part: key }); }
+        if (!last) cur.push({ el: null, h: inner(j), item: id, part: `${key}@${j + 1}`, style: space, dx: -left });
       });
       const whole = key === "stem" && !(C.byId[id].parts || []).length && C.byId[id].type === "written";   // (one part: the question's own)
       if (meta?.marks == null && !whole) return;

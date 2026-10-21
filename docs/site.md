@@ -105,7 +105,9 @@ then its question type, named shortly on cards and in filters; Practice offers a
 Answer space in the builder: each part's (a question that is one part: the question's, `q`), and each space inside a
 piece (`a@1`: the piece drawn in slices with the space between them, `bdSlices`), sized as set or as the exam's; a
 ruled one draws its lines, a boxed one its box (`bdSpaceInk`), and changes by its lines (the paper's pitch), any
-other by 21 pt; the question pages draw a piece's inner spaces ruled as printed (`piece.js`).
+other by 21 pt; a space's note ("Space for working") is drawn over it only while it has height. Every other page
+closes a piece's inner spaces up, as it leaves out a part's own (`closeSpaces`, `piece.js`); the editor shows them as
+printed.
 Adding a course: `docs/adding_a_course.md`.
 
 ## What the browser keeps

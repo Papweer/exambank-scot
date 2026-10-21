@@ -325,6 +325,23 @@ if (await page.evaluate(() => SITE.courses.some(c => c.id === "n5-computing-scie
   check(before === 2 && await ruled() === 3, "a part's ruled answer space: the paper's two lines, a line more is three", `${before} -> ${await ruled()}`);
 }
 
+// ---------- a working space inside a part (Higher Computing Science 2026 Q2(a): "Space for working" over a blank, the
+// answer's template under it): the question page closes it with its note; the builder draws it under its note, and
+// closed, takes the note with it ----------
+if (await page.evaluate(() => SITE.courses.some(c => c.id === "higher-computing-science"))) {
+  const id = "modern_2026_p1_q2", note = sel => page.$$eval(sel, els => els.some(e => /Space for working/.test(e.textContent)));
+  await page.evaluate(async id => { await loadCourse("higher-computing-science"); go("question", id); }, id);
+  await until(() => document.querySelector(".piece"));
+  check(await page.evaluate(id => C.q[id].pieces.a.spaces?.[0]?.note != null, id) && !await note(".piece"),
+        "the question page closes a working space inside a part, its note too");
+  await page.evaluate(id => { state.basket = [id]; BD.space.clear(); go("build"); }, id);
+  await until(() => document.querySelector('.bd-space[data-part="a@1"]'));
+  const shown = await note(".bd-book .bd-block");
+  await page.evaluate(id => bdSetSpace(`${id}|a@1`, 0), id);
+  await until(() => !document.querySelector('.bd-space[data-part="a@1"]') || document.querySelector('.bd-space[data-part="a@1"]').offsetHeight < 1);
+  check(shown && !await note(".bd-book .bd-block"), "the builder draws a working space under its note; closed, the note goes with it");
+}
+
 // ---------- the theme menu: a scheme chosen is kept ----------
 await page.click('[data-act="theme-menu"]');
 await page.click('.th-mitem[data-v="nord"]');

@@ -3,6 +3,7 @@
 // container by a transform to zoom (never CSS zoom: WebKit holds zoomed text at its minimum size, 9 px).
 //   renderPiece(piece, style, opts) -> HTMLElement   (opts.fill: draw slots with their `_fill` text, as printed)
 //   frameHeight(frame, style)        how tall a piece (or a marking row's body) is drawn: its h, or its lowest object
+//   closeSpaces(piece)               the piece with the answer spaces inside it closed up (every page but the builder)
 // Draws text, formulas (from the maths cache, maths.js), tables, groups (figures, options), drawings and slots, and
 // the ruled or boxed answer space inside a piece.
 import { getMetrics, face, family } from "./fontmetrics.js";
@@ -226,6 +227,22 @@ export function frameHeight(frame, style) {
     return Math.max(y, top + (o.h || 0));
   }, 0);
   return Math.max(frame.h || 0, reach(frame.objects || [], 0));
+}
+
+// A piece with the answer spaces inside it closed up, as every page but the paper builder leaves a part's own answer
+// space out (docs/data_format.md: a piece's `spaces`): what is under a space moves up to where it starts, its note
+// ("Space for working") going with it. The objects in it are those the builder's slices leave out (booklet.js)
+export function closeSpaces(piece) {
+  const inner = (piece?.spaces || []).slice().sort((a, b) => b.y - a.y);   // (bottom up: each moves what is under it)
+  if (!inner.length) return piece;
+  let objects = piece.objects, h = piece.h || 0;
+  for (const s of inner) {
+    const top = s.note ?? s.y, end = s.y + s.h, d = end - top;
+    objects = objects.filter(o => (o.y || 0) < top - 0.5 || (o.y || 0) >= end - 0.5)
+                     .map(o => (o.y || 0) >= end - 0.5 ? { ...o, y: (o.y || 0) - d } : o);
+    h = Math.max(0, h - d);
+  }
+  return { ...piece, h, objects, spaces: undefined };
 }
 
 // The answer space inside a piece, ruled or boxed as the paper prints it (docs/data_format.md: a piece's `spaces`; the

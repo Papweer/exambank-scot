@@ -608,7 +608,7 @@ def texts(q):
 def reset(spec, before, q):
     """the re-setting's invariants (docs/converter.md, "Re-setting"): every object keeps its characters, no objects
     overlap that did not -> {"ok", "bad": [{"side", "why", "piece"?, "ids"?, "at"?: [where they overlap]}], "rebroken",
-    "shrunk", "fitted"}. before: the question's texts before re-setting (texts()); q: the re-set question"""
+    "shrunk", "fitted", "code"? (the smaller side's code size, a share of its printed size, where less than 1)}. before: the question's texts before re-setting (texts()); q: the re-set question"""
     after = texts(q)
     bad = []
     for (key, name), objs in before.items():
@@ -624,5 +624,7 @@ def reset(spec, before, q):
         for o in r["overlaps"]:
             bad.append({"side": side, "piece": o["piece"], "ids": o["ids"], "at": o["at"],
                         "why": f"{side} {o['piece']}: {o['what'][0]} and {o['what'][1]} overlap after re-setting"})
+    code = min((r.get("code", 1.0) for r in rep.values()), default=1.0)
     return {"ok": not bad, "bad": bad, "rebroken": sum(len(r["rebroken"]) for r in rep.values()),
-            "shrunk": sum(len(r["shrunk"]) for r in rep.values()), "fitted": sum(len(r.get("fitted", ())) for r in rep.values())}
+            "shrunk": sum(len(r["shrunk"]) for r in rep.values()), "fitted": sum(len(r.get("fitted", ())) for r in rep.values()),
+            **({"code": code} if code < 1.0 else {})}
