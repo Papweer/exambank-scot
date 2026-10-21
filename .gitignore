@@ -23,3 +23,6 @@ tests/out/
 # the built website (site/build.py) and Wrangler's local state (npx wrangler dev)
 site/build/
 site/.wrangler/
+
+# the editor design prototype (design/editor/build.py)
+design/editor/build/

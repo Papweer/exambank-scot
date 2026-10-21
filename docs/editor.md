@@ -164,6 +164,21 @@ Undo takes it back, Save keeps it).
 7. **Later, asked directly**: plus strips to add a column or row; columns and rows moved by their bars, the "which
    row" letters staying put ("Don't move the row letters").
 
+8. **Round 7, open (2026-10-21)**: the user found adding and rearranging parts "a complete mess", the panel's two
+   tabs unwanted (it should hold only what is picked, the question's details going elsewhere) and the bars hard to
+   follow. Three choices of three, any with any, on the real editor: the prototype is the website with a bar on top
+   (`design/editor/build.py --serve`, port 8101; "Current editor" there shows the site's). **Parts**: an outline at
+   the left (rows dragged, the sideways offset deciding the level; a row's menu; Alt+↑ ↓, Tab and Shift+Tab), on the
+   page (a part's name picks it, a bar beside it moving it up, down, in or out a level; + between parts naming the
+   label it adds), or a Parts view of cards. **Details**: as what is picked (a part's name: its details in the panel;
+   the question's name in the bar: the question's), a Details view (every part's in one table), or a panel at the
+   left following the part worked on. **Bar**: one bar (adding in its middle, the text's tools taking their place
+   while typing), two rows with named groups (Add, Edit, Arrange, View), or a slim bar with the tools floating at the
+   foot. All share new rules for the parts: labels lettered from the tree, a part moved to another level taking that
+   level's indent, its labels placed again in the pieces and in the marking rows' cells (a label printed as before
+   keeps its place), a part's first sub-part splitting it (its text, marks and marking becoming the (i)), drags at
+   most one level deeper than the part above.
+
 Open: tapping a table's lines directly on a real tablet (12 px targets in short rows; undo puts a line back) is to be
 tried on one.
 
