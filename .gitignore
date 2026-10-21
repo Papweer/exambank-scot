@@ -8,6 +8,8 @@ __pycache__/
 courses/*/cache/
 /cache/
 courses/*/review/
+# the glyph comparisons (tools/glyph_compare.py) the review page's Glyphs tab draws
+tools/devsite/glyphs/
 
 # test output
 tests/out/

@@ -21,7 +21,10 @@
      label is fixed in the paper's classification file (the field listed in its "fixed", so a rerun keeps it).
      Verdicts go to courses/<course>/review.json ("question": "<id>:paper|ms|labels"). Under a filter by side (a
      verdict, a check failing, the labels' doubts) the list has a side per entry, and an entry given a verdict stays
-     in it until you move on. Keys (shown on the page, ? hides them). -->
+     in it until you move on. Keys (shown on the page, ? hides them).
+     Glyphs (the tab, or g): the glyph comparisons of tools/glyph_compare.py (tools/devsite/glyphs.js): a candidate
+     font's characters over the reference's, the ones drawn far apart flagged (the code font against Courier New, the
+     traced Trebuchet MS against its source). -->
 <style>
   @font-face { font-family: "sqa-font"; src: url("/site/fonts/sqa-font-Regular.ttf"); font-weight: normal; font-style: normal; }
   @font-face { font-family: "sqa-font"; src: url("/site/fonts/sqa-font-Bold.ttf"); font-weight: bold; font-style: normal; }
@@ -95,9 +98,15 @@
   .labels .unsure { color: var(--bad); font-size: 12px; font-weight: 600; }
   .labels .rel { display: inline-flex; align-items: center; padding: 0 6px; margin: 0 4px 2px 0; border: 1px solid var(--line); border-radius: 5px; }
   .labels .rel svg { height: 1.25em; }
+  .tabs { display: flex; gap: 4px; }
+  .tabs button { font: inherit; padding: 3px 10px; border-radius: 6px; border: 1px solid var(--line); background: #fff; cursor: pointer; }
+  .tabs button[aria-pressed=true] { background: var(--ink); color: #fff; border-color: var(--ink); }
+  body.glyphs header > label, body.glyphs #find, body.glyphs #counts, body.glyphs #keys, body.glyphs .layout { display: none; }
+  body:not(.glyphs) #glyphs { display: none; }
 </style>
 <header>
   <h1>Review</h1>
+  <nav class="tabs"><button data-tab="questions">Questions</button><button data-tab="glyphs">Glyphs</button></nav>
   <label>Course <select id="course"></select></label>
   <label>Series <select id="series"><option value="">all</option></select></label>
   <label>Re-set <select id="reset"><option value="">all</option><option value="yes">changed by re-setting</option></select></label>
@@ -113,6 +122,7 @@
     <span><kbd>p</kbd> paper</span>
     <span><kbd>s</kbd> scheme</span>
     <span><kbd>l</kbd> labels</span>
+    <span><kbd>g</kbd> glyphs / questions</span>
     <span><kbd>o</kbd> OK, next</span>
     <span><kbd>w</kbd> wrong, then note + <kbd>Enter</kbd></span>
     <span><kbd>Esc</kbd> leave the note</span>
@@ -129,11 +139,13 @@
   <aside id="list"></aside>
   <main id="main"><p class="note">Loading…</p></main>
 </div>
+<div id="glyphs"></div>
 <script type="module">
 import { loadMetrics } from "/site/js/core/fontmetrics.js";
 import { renderPiece } from "/site/js/core/piece.js";
 import { renderScheme } from "/site/js/core/scheme.js";
 import { addMaths } from "/site/js/core/maths.js";
+import { showGlyphs } from "/tools/devsite/glyphs.js";
 const stored = (() => { try { return localStorage.getItem("review-course"); } catch { return null; } })();   // (the last one chosen)
 const course = new URLSearchParams(location.search).get("course") || stored || "higher-physics";
 try { localStorage.setItem("review-course", course); } catch {}
@@ -445,6 +457,8 @@ document.addEventListener("keydown", e => {
   if (e.key === "Escape" && (e.target.tagName === "INPUT" || e.target.tagName === "SELECT")) { e.target.blur(); return; }
   if (e.target.tagName === "INPUT" && e.target.type !== "checkbox" || e.target.tagName === "SELECT" || e.ctrlKey || e.metaKey
       || e.altKey) return;                                 // (typing in a field; the Marks box keeps the keys working)
+  if (e.key === "g") { toTab(document.body.classList.contains("glyphs") ? "questions" : "glyphs"); return; }
+  if (document.body.classList.contains("glyphs")) return;   // (the Glyphs tab's keys: glyphs.js)
   if (e.key === "j" || e.key === "ArrowDown") { move(1); e.preventDefault(); }
   else if (e.key === "k" || e.key === "ArrowUp") { move(-1); e.preventDefault(); }
   else if (e.key === "p") toSide("paper");
@@ -463,6 +477,15 @@ document.addEventListener("keydown", e => {
 });
 for (const id of ["series", "reset", "state", "checks", "doubt"]) $(id).onchange = () => { filter(shown[cur]?.it.id); show(); };
 $("zoom").onchange = scale;
+// the tabs: the questions, or the glyph comparisons (drawn the first time they are shown); remembered
+function toTab(t) {
+  document.body.classList.toggle("glyphs", t === "glyphs");
+  for (const b of document.querySelectorAll("[data-tab]")) b.setAttribute("aria-pressed", b.dataset.tab === t);
+  try { localStorage.setItem("review-tab", t); } catch {}
+  if (t === "glyphs") showGlyphs($("glyphs"));
+}
+for (const b of document.querySelectorAll("[data-tab]")) b.onclick = () => toTab(b.dataset.tab);
+toTab((() => { try { return localStorage.getItem("review-tab"); } catch { return null; } })() || "questions");
 // the red marks over the converted side, shown or hidden (they can cover the text they point at); remembered
 function showMarks() {
   document.body.classList.toggle("no-marks", !$("marks").checked);
