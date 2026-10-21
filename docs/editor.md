@@ -178,14 +178,16 @@ Undo takes it back, Save keeps it).
    row), dragged anywhere on the row. Turned down: the card always open, the details in the sidebar's top; rows with
    first words or pictures; a handle and a menu on each row, a toolbar, + between rows. **Round 7c**: picked **tree lines**; the user asked for a clearer sign of where a moved part goes ("you can't
    tell if something has swapped"), both "add a part after" and "add a sub-part" on a row, colour and style choices,
-   and no horizontal scroll in This question. **Round 7d, open**: while a part is dragged the rows open a gap where it
+   and no horizontal scroll in This question. **Round 7d**: while a part is dragged the rows open a gap where it
    will go, showing the label it will have, and the other rows show the labels they will have (those that change
    marked); after any move the rows slide to their places, the moved part flashes (its sheet on the page too) and each
    relabelled row says for a moment what it was; a row's tools add a part after it (+) or a sub-part under it (↳); This
-   question takes the page's whole width, its table's columns sharing it. Six styles to choose from: ink (neutral,
-   levels by weight, the picked row filled), level colours (each level's labels in a chip of its colour), unit colours
-   (each part marked with its unit's colour), cards (each part a small card, the lines joining them), contrast (the
-   sidebar dark on a light page) and marks bars (behind each part a bar as long as its share of the marks).
+   question takes the page's whole width, its table's columns sharing it.  Picked: **level colours** (each level's labels in a
+   chip of its colour, the lines tinted to match). Turned down: ink, unit colours, cards, contrast, marks bars.
+   **Round 7e, open**: the toolbar's Part says where the new part goes (the user's ask), two ways: click a place (every
+   place a part can go shown in the sidebar between its rows and on the page between the parts, each at its level and
+   named by the label it will have, "(a)(v) after (a)(iv)", "(a) before (a): it becomes (b)", "(a)(ii)(B) under (a)(ii):
+   it becomes (a)(ii)(A)"; Esc lets go) or a list of the same places from the button.
    The prototype: the website with a bar on top (`design/editor/build.py --serve`, port 8101; "Current
    editor" there shows the site's).
 
