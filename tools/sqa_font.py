@@ -14,7 +14,7 @@ from (its source, kept per style in shared/fonts/sqa-font-sources.json):
   arrows, ⋅, ∝…), unless the 2010 papers print that character in Trebuchet 2010 more often than in Symbol (°, ·,
   quotes); construct pieces (bracket and integral parts) stay out: they belong to maths;
 - "mtextra", "wingdings", "arial": what neither has, from the font the papers print it in (ℝ, ℤ, ⋯, ∓; ticks,
-  crosses and boxes; ►);
+  crosses and boxes; ►), construct pieces left out as Symbol's are;
 - "derived": a character drawn as another (DERIVED: a no-break space as a space, a non-breaking hyphen as a hyphen),
   or an empty glyph of InDesign's width (FIXED_SPACES: en, em, third, quarter, sixth, thin and hair spaces; the papers
   set "m s⁻¹" with a sixth space);
@@ -435,8 +435,8 @@ def choose(style, widths, printed, sym, extras):
                 recs[c], source[c] = rec, "symbol"
     for family, glyphs in extras.items():
         for c, rec in glyphs.items():
-            if c not in recs and not c.isspace():
-                recs[c], source[c] = rec, family
+            if c not in recs and not c.isspace() and ord(c) not in PIECES:   # (MT Extra's arrow extender too: a
+                recs[c], source[c] = rec, family                              #  piece the converter reads as maths)
     return recs, source, want10
 
 

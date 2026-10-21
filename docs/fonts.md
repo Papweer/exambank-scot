@@ -61,8 +61,9 @@ Each character of sqa-font has a source (recorded per style in `shared/fonts/sqa
   their proportion;
 - `ms`: Trebuchet MS's trace on its own advance, for what the 2010 papers never print;
 - `symbol`: Symbol's, for the symbols the papers take from it in text, unless the 2010 papers print the character in
-  Trebuchet 2010 more often; its construct pieces stay out (they belong to maths);
-- `mtextra`, `wingdings`, `arial`: what neither has;
+  Trebuchet 2010 more often; its construct pieces stay out (they belong to maths: the converter reads a printed
+  character sqa-font lacks as a formula's);
+- `mtextra`, `wingdings`, `arial`: what neither has (no construct pieces either);
 - `derived`: drawn as another (a no-break space, a non-breaking hyphen) or an empty fixed space of InDesign's width;
 - `made`: drawn from the style's own glyphs: ① to ⑳, the superscript and subscript digits (the 1998 font's ¹ scale),
   the vulgar fractions (laid out as its ½), ﬀ ﬃ ﬄ, ‟, the lines ─ │ ‖, the equilibrium arrows ⇌ ⇋ (Symbol's
