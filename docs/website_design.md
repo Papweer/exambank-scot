@@ -96,7 +96,8 @@ question), each card with the whole question as its picture (the marks and a sta
 question anywhere on the site) and its units and topics a line each, as many as fit and +N for the rest (2026-10-19; a
 question's every topic, its parts' too, but those off the course); a question opening over the results (Edit a copy at
 its top right, Open in new page at its foot's left, Add to paper at its right, 2026-10-18; a multiple-choice question's
-Answer: the question with its answer boxed in green where it is printed, 2026-10-18); Add on each result only while
+Answer: the question with its answer boxed in green where it is printed, 2026-10-18; its letter alone where its
+option's bounds run into another option's, 2026-10-21); Add on each result only while
 adding to a paper (the builder's Add questions, its bar back to the paper; 2026-10-18: a student browsing to practise is
 not pointed at the builder), else only in the question opened; a Select (a click anywhere on a question picks it,
 shift-click a run, a drag across the results a run, mouse or touch, as in Photos; Ctrl+A every result; the selection's

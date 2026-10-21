@@ -196,20 +196,26 @@ function orderedPieces(q) {
   return Object.entries(q.pieces || {}).sort((a, b) => rank(a[0]) - rank(b[0]));
 }
 // Where a multiple-choice question prints its answer: the option of that letter (a group), or its row of a table of
-// options, as boxes [x, y, w, h] in a piece's frame
-function answerBoxes(objects, key, ox = 0, oy = 0, out = []) {
+// options, as boxes [x, y, w, h] in a piece's frame. An option whose box runs into another option's (its bounds not
+// told apart: structural formulas set higher and lower than their letters) boxes its letter alone
+const overlaps = (a, b, by = 2) => Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x) > by && Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y) > by;
+function answerBoxes(objects, key, style, ox = 0, oy = 0, out = []) {
   for (const o of objects) {
     const x = ox + (o.x || 0), y = oy + (o.y || 0);
     if (o.t === "group") {
-      if (o.role === "option" && o.key === key) out.push([x, y, o.w, o.h]);
-      else answerBoxes(o.children || [], key, x, y, out);
+      if (o.role === "option" && o.key === key) {
+        const slot = objects.some(b => b !== o && b.role === "option" && overlaps(o, b)) && o.children?.find(c => c.t === "slot" && c.k === "key");
+        if (slot) out.push([x + slot.x, y + slot.y, CORE.layout.width([{ s: key }], style), (style?.size || 11) * (style?.lf || 1.2)]);
+        else out.push([x, y, o.w, o.h]);
+      }
+      else answerBoxes(o.children || [], key, style, x, y, out);
     } else if (o.t === "table") {
       const cx = [0], cy = [0];
       for (const w of o.cols) cx.push(cx.at(-1) + w);
       for (const h of o.rows) cy.push(cy.at(-1) + h);
       const r = o.rows.findIndex((_, k) => o.rowkeys?.[k] === key);
       if (r >= 0) out.push([x, y + cy[r], cx.at(-1), o.rows[r]]);
-      else for (const c of o.cells) answerBoxes(c.children || [], key, x + cx[c.c], y + cy[c.r], out);
+      else for (const c of o.cells) answerBoxes(c.children || [], key, style, x + cx[c.c], y + cy[c.r], out);
     }
   }
   return out;
@@ -267,7 +273,7 @@ function drawQuestion(q, { num = q.source?.q ?? 1, gap = 9, marks = true, answer
     }
     const closed = closeSpaces(piece);                     // (the answer space inside it closed, as its own is)
     const p = renderPiece(fillSlots(q, closed, num, { marks }), q.style, { fill: true });
-    if (answer) for (const [x, y, bw, bh] of answerBoxes(closed.objects, answer)) {
+    if (answer) for (const [x, y, bw, bh] of answerBoxes(closed.objects, answer, q.style)) {
       const box = document.createElement("div");
       box.className = "answer-box";
       Object.assign(box.style, { left: `${x - 4}px`, top: `${y - 2.5}px`, width: `${bw + 8}px`, height: `${bh + 5}px` });
