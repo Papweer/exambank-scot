@@ -12,7 +12,6 @@
 
 import crypto from "node:crypto";
 import * as mupdf from "mupdf";
-import { NO_CLIP, intersect, transformRect, type Box, type Matrix } from "../core/geom.ts";
 import { Colours } from "./colour.ts";
 import { glyphKinds } from "./glyphkeys.ts";
 import { MUPDF_VERSION, forget, release, takeWarnings } from "./mupdf.ts";
@@ -99,6 +98,19 @@ export interface RawPictures {
 // (PyMuPDF's get_text("rawdict") flags: TEXTFLAGS_RAWDICT | TEXT_PRESERVE_WHITESPACE; "clip", on by default, drops
 // characters outside the page and the clip path: 73 on revised Higher Physics 2014 P page 12, kept by "clip=no")
 const STEXT = "preserve-ligatures,preserve-whitespace,clip,use-cid-for-unknown-unicode";
+
+// (the trace's own box geometry, not core/geom.ts's: the trace's code is the raw cache's key, and geometry the
+// readings grow should not trace every PDF again)
+type Box = readonly [number, number, number, number];
+type Matrix = readonly [number, number, number, number, number, number];
+const NO_CLIP: Box = [-Infinity, -Infinity, Infinity, Infinity];
+const intersect = (a: Box, b: Box): Box => [Math.max(a[0], b[0]), Math.max(a[1], b[1]), Math.min(a[2], b[2]), Math.min(a[3], b[3])];
+function transformRect(r: Box, m: Matrix): Box {
+  const [x0, y0, x1, y1] = r, [a, b, c, d, e, f] = m;
+  const ax0 = x0 * a, ax1 = x1 * a, cy0 = y0 * c, cy1 = y1 * c, bx0 = x0 * b, bx1 = x1 * b, dy0 = y0 * d, dy1 = y1 * d;
+  return [Math.min(ax0, ax1) + Math.min(cy0, cy1) + e, Math.min(bx0, bx1) + Math.min(dy0, dy1) + f,
+    Math.max(ax0, ax1) + Math.max(cy0, cy1) + e, Math.max(bx0, bx1) + Math.max(dy0, dy1) + f];
+}
 const UNIT: Box = [0, 0, 1, 1];
 
 type Typed = Uint8Array | Int32Array | Float32Array | Float64Array;

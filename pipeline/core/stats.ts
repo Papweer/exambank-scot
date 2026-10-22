@@ -1,0 +1,27 @@
+// Statistics with Python's rules, shared by every measure (stage1-text 5.10).
+//   median(xs): statistics.median, the mean of the middle two of an even count
+//   quantile(xs, q): numpy.quantile's default, linear interpolation between the closest ranks
+//   mode(xs, step): textprofile._mode, the most common bin of round(x / step) (ties: the smaller), as bin × step
+//     rounded to 4 places
+
+import { pyMedian, pyRound } from "./py.ts";
+
+export const median = pyMedian;
+
+export function quantile(xs: readonly number[], q: number): number {
+  if (!xs.length) throw new Error("quantile of no values");
+  const s = [...xs].sort((a, b) => a - b), at = q * (s.length - 1), lo = Math.floor(at), hi = Math.min(lo + 1, s.length - 1);
+  const a = s[lo]!, b = s[hi]!, t = at - lo, d = b - a;
+  return t >= 0.5 ? b - d * (1 - t) : a + d * t;    // (numpy's _lerp, the far end's form from a half on)
+}
+
+export function mode(xs: readonly number[], step: number): number | null {
+  const counts = new Map<number, number>();
+  for (const x of xs) {
+    const bin = pyRound(x / step);
+    counts.set(bin, (counts.get(bin) ?? 0) + 1);
+  }
+  let best: number | null = null, most = 0;
+  for (const [bin, n] of counts) if (n > most || (n === most && bin < best!)) { best = bin; most = n; }
+  return best === null ? null : pyRound(best * step, 4);
+}

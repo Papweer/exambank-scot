@@ -581,7 +581,7 @@ equal.
 
 | # | Task | Files | Depends | Check |
 |---|---|---|---|---|
-| 2.1 | Geometry, statistics, spatial index | `core/geom.ts`, `core/stats.ts`, `core/spatial.ts` | — | `spatial.test.ts`; stats match Python's median, quantile and mode on 1,000 random lists. |
+| 2.1 | Geometry, statistics, spatial index | `core/geom.ts`, `core/stats.ts`, `core/spatial.ts` | — | `spatial.test.ts`; stats match Python's median, quantile and mode on 1,000 random lists. Done: 5,000 values, no difference (numpy's interpolation from a half on included). The trace keeps its own three box helpers, so geometry the readings grow never retraces. |
 | 2.2 | The vocabulary file and loader | `core/vocabulary.ts`, `shared/vocabulary.json` (all sections but `faces` and character tables) | — | `vocabulary.test.ts`; every Python pattern of `furniture.FIXED` matched by its phrase on the rows that matched it (from 2.6's diff). |
 | 2.3 | Rows and words | `text/rows.ts` | 1.7, 2.1 | `rows.test.ts`; rows of the 40 pages equal Python's. |
 | 2.4 | Segments, scripts, lines, normalisations | `text/rows.ts` | 2.3 | `lines.test.ts`; lines and levels of the 40 pages equal Python's. |
