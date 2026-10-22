@@ -1,0 +1,198 @@
+// A course as the pipeline sees it: course.json typed, its series, its documents and question ids, and where its
+// files live. A value, not a global: one process can hold several courses (run --all-courses).
+//   loadCourse(id), allCourses()
+// Naming is the project's (common.py): sources "<folder>_<year>_<paper|ms|supp>", papers "<folder>_<year>",
+// questions "<folder>_<year>_p<part>_q<n>".
+
+import fs from "node:fs";
+import path from "node:path";
+import { PipelineError, Code } from "./errors.ts";
+import { readJson, readJsonOr } from "./json.ts";
+import { ROOT } from "./root.ts";
+
+export type SourceName = string;
+export type PaperKey = string;
+export type QuestionId = string;
+export type Side = "paper" | "ms";
+export type SourceKind = "paper" | "ms" | "supp";
+
+export interface Series {
+  id: string; folder: string; from?: number; to?: number;
+  layout: "current" | "old"; parts: number; mcq: number;
+  label: string; name: string; short: string;
+  tag?: string; long?: string; part_name?: string; halves?: boolean;
+  calculator?: boolean | boolean[];
+  [key: string]: unknown;
+}
+
+export interface CourseConfig {
+  id: string; name: string; level: string; subject: string; family: string;
+  series: Series[];
+  options?: string;                       // the multiple-choice letters, "ABCD" or "ABCDE"
+  formulas?: boolean;                     // false: the papers set no formulas
+  unknown_faces?: string;                 // "drawn": text in an unknown face is its figure's
+  code_faces?: string[];                  // the families an older series prints code in
+  answer_space?: string;                  // "ruled": the papers rule their answer space
+  originals?: boolean;                    // shown as printed (AH Mathematics)
+  [key: string]: unknown;
+}
+
+export interface CoursePaths {
+  dir: string; papers: string; index: string; classification: string;
+  pipeline: string; cache: string; export: string; reports: string; snapshots: string;
+}
+
+export interface ParsedSource { folder: string; year: number; kind: SourceKind }
+
+const SOURCE = /^(.+)_(\d{4})_(paper|ms|supp)$/;
+const PDF = /^(\d{4})_(paper|ms|supp)\.pdf$/;
+
+export class Course {
+  readonly id: string;
+  readonly dir: string;
+  readonly config: CourseConfig;
+  readonly path: CoursePaths;
+  private sourceList?: SourceName[];
+  private idList?: QuestionId[];
+  private merges?: Map<QuestionId, QuestionId>;
+
+  constructor(id: string) {
+    this.id = id;
+    this.dir = path.join(ROOT, "courses", id);
+    const file = path.join(this.dir, "course.json");
+    if (!fs.existsSync(file)) throw new PipelineError(Code.BAD_INPUT, `no course ${id} (${file})`);
+    this.config = readJson<CourseConfig>(file);
+    const pipeline = path.join(this.dir, "pipeline");
+    this.path = {
+      dir: this.dir, papers: path.join(this.dir, "papers"), index: path.join(this.dir, "index"),
+      classification: path.join(this.dir, "classification"), pipeline,
+      cache: path.join(pipeline, "cache"), export: path.join(pipeline, "export"),
+      reports: path.join(pipeline, "reports.sqlite"), snapshots: path.join(pipeline, "snapshots"),
+    };
+  }
+
+  parse(source: SourceName): ParsedSource {
+    const m = SOURCE.exec(source);
+    if (!m) throw new PipelineError(Code.BAD_INPUT, `not a source name: ${source}`);
+    return { folder: m[1]!, year: Number(m[2]), kind: m[3] as SourceKind };
+  }
+
+  /** a source's or a paper's series: course.json's entry for its folder and year */
+  series(name: SourceName | PaperKey): Series {
+    const m = /^(.+)_(\d{4})(?:_(?:paper|ms|supp))?$/.exec(name);
+    if (!m) throw new PipelineError(Code.BAD_INPUT, `not a source or paper: ${name}`);
+    const folder = m[1]!, year = Number(m[2]);
+    const s = this.config.series.find((e) => e.folder === folder && (e.from ?? 0) <= year && year <= (e.to ?? 9999));
+    if (!s) throw new PipelineError(Code.BAD_INPUT, `${name}: no series in ${this.id}'s course.json`);
+    return s;
+  }
+
+  /** every paper, scheme and supplementary sheet of the course, sorted */
+  sources(): SourceName[] {
+    if (!this.sourceList) {
+      const out: SourceName[] = [];
+      for (const folder of fs.readdirSync(this.path.papers, { withFileTypes: true })) {
+        if (!folder.isDirectory()) continue;
+        for (const f of fs.readdirSync(path.join(this.path.papers, folder.name))) {
+          const m = PDF.exec(f);
+          if (m) out.push(`${folder.name}_${m[1]}_${m[2]}`);
+        }
+      }
+      this.sourceList = out.sort();
+    }
+    return this.sourceList;
+  }
+
+  pdf(source: SourceName): string {
+    const { folder, year, kind } = this.parse(source);
+    return path.join(this.path.papers, folder, `${year}_${kind}.pdf`);
+  }
+
+  /** "<folder>_<year>" for every year with both a question paper and its scheme, sorted */
+  papers(): PaperKey[] {
+    const have = new Set(this.sources());
+    return [...have].filter((s) => s.endsWith("_paper") && have.has(s.slice(0, -"paper".length) + "ms"))
+      .map((s) => s.slice(0, -"_paper".length)).sort();
+  }
+
+  sourceOf(paper: PaperKey, kind: SourceKind): SourceName {
+    return `${paper}_${kind}`;
+  }
+
+  paperOf(id: QuestionId): PaperKey {
+    const m = /^(.+_\d{4})_p\d+_q\d+$/.exec(id);
+    if (!m) throw new PipelineError(Code.BAD_INPUT, `not a question id: ${id}`);
+    return m[1]!;
+  }
+
+  questionId(paper: PaperKey, part: number, q: number): QuestionId {
+    return `${paper}_p${part}_q${q}`;
+  }
+
+  isMcq(paper: PaperKey, part: number, q: number): boolean {
+    const s = this.series(paper);
+    return s.parts === 2 ? part === 1 && s.mcq > 0 : q <= s.mcq;   // (two written papers: none)
+  }
+
+  sourceLabel(paper: PaperKey, part: number, q: number): string {
+    const year = /_(\d{4})$/.exec(paper)?.[1] ?? "";
+    return this.series(paper).label.replaceAll("{year}", year).replaceAll("{part}", String(part)).replaceAll("{q}", String(q));
+  }
+
+  /** identical questions merged: dropped id -> the id kept (classification/identical.json, stage 0's data) */
+  merged(): Map<QuestionId, QuestionId> {
+    if (!this.merges) {
+      const data = readJsonOr<{ merged?: Record<string, string> }>(path.join(this.path.classification, "identical.json"), {});
+      this.merges = new Map(Object.entries(data.merged ?? {}));
+    }
+    return this.merges;
+  }
+
+  kept(id: QuestionId): QuestionId {
+    return this.merged().get(id) ?? id;
+  }
+
+  /** every question the index lists, merged ones left out, sorted */
+  ids(): QuestionId[] {
+    if (!this.idList) {
+      const out: QuestionId[] = [];
+      for (const paper of this.papers()) {
+        for (const { part, q } of this.indexQuestions(paper)) {
+          const id = this.questionId(paper, part, q);
+          if (!this.merged().has(id)) out.push(id);
+        }
+      }
+      this.idList = out.sort();
+    }
+    return this.idList;
+  }
+
+  /** a paper's questions, from its index file: the new one per paper, else the old question index */
+  indexQuestions(paper: PaperKey): { part: number; q: number }[] {
+    const neu = path.join(this.path.index, `${paper}.json`);
+    if (fs.existsSync(neu)) return readJson<{ questions: { part: number; q: number }[] }>(neu).questions;
+    const old = path.join(this.path.index, `${paper}_paper.json`);
+    return fs.existsSync(old) ? readJson<{ part: number; q: number }[]>(old) : [];
+  }
+
+  testset(): QuestionId[] {
+    const data = readJsonOr<{ questions?: { id: string }[] }>(path.join(this.dir, "testset.json"), {});
+    return (data.questions ?? []).map((e) => e.id);
+  }
+}
+
+const courses = new Map<string, Course>();
+
+export function loadCourse(id: string): Course {
+  let c = courses.get(id);
+  if (!c) {
+    c = new Course(id);
+    courses.set(id, c);
+  }
+  return c;
+}
+
+export function allCourses(): string[] {
+  const dir = path.join(ROOT, "courses");
+  return fs.readdirSync(dir).filter((d) => fs.existsSync(path.join(dir, d, "course.json"))).sort();
+}

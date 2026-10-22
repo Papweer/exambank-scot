@@ -8,6 +8,8 @@ __pycache__/
 courses/*/cache/
 /cache/
 courses/*/review/
+# the TypeScript pipeline's caches, development export, reports and snapshots (pipeline/; docs/rewrite/design)
+courses/*/pipeline/
 # the glyph comparisons (tools/glyph_compare.py) the review page's Glyphs tab draws
 tools/devsite/glyphs/
 

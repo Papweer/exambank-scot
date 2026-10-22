@@ -1,0 +1,33 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { allCourses, loadCourse } from "../../core/course.ts";
+
+test("a course's sources, papers and series", () => {
+  const c = loadCourse("n5-physics");
+  assert.ok(c.sources().includes("modern_2023_paper"));
+  assert.ok(c.papers().includes("modern_2023"));
+  assert.equal(c.series("modern_2023_paper").id, "current");
+  assert.equal(c.series("modern_2016").id, "first");
+  assert.equal(c.pdf("modern_2023_ms").endsWith("courses/n5-physics/papers/modern/2023_ms.pdf"), true);
+  assert.equal(c.isMcq("modern_2023", 1, 5), true);
+  assert.equal(c.isMcq("modern_2023", 2, 5), false);
+  assert.equal(c.sourceLabel("modern_2023", 2, 4), "N5 2023 Section 2 Q4");
+  assert.equal(c.paperOf("modern_2023_p2_q4"), "modern_2023");
+});
+
+test("question ids come from the index, merged questions left out", () => {
+  const c = loadCourse("higher-chemistry");
+  const ids = c.ids();
+  assert.ok(ids.length > 100);
+  for (const [dropped, kept] of c.merged()) {
+    assert.ok(!ids.includes(dropped));
+    assert.equal(c.kept(dropped), kept);
+  }
+  assert.deepEqual([...ids].sort(), ids);
+});
+
+test("every course loads", () => {
+  const ids = allCourses();
+  assert.equal(ids.length >= 16, true);
+  for (const id of ids) assert.ok(loadCourse(id).papers().length > 0, id);
+});
