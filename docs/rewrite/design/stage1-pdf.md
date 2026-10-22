@@ -689,7 +689,8 @@ For each fill or stroke path op (a merged fill+stroke is one), from its raw comm
      test and orientation). Otherwise a closing `l(last, first)` if `last ≠ first`. Then `havemove = 0`.
 
    A path with no items (moves only) is no drawing, and `get_drawings` gave it no paint number: `pagediff` maps
-   drawing numbers by those before them.
+   drawing numbers by those before them. A rectangle is handed on normalised (x0 ≤ x1, y0 ≤ y1), as `get_drawings`'
+   `Rect(...).normalize()` did; page.py's kinds were judged on it.
    **The "fs" merge** (moved here from the trace in task 1.3): a stroke whose items equal those of the drawing
    `get_drawings` appended just before it, a fill, joins that fill, which gains the stroke's colour and width
    (`jm_append_merge`: "just before" is the last entry appended, a drawing, clip or group in extended mode; text
@@ -705,25 +706,37 @@ For each fill or stroke path op (a merged fill+stroke is one), from its raw comm
 3. **Shown:** `_shown(box, items, window)` (5.3). The kept box is `box ∩ window` when they meet.
 4. **Paint-outs:** a fill of exactly white without a stroke goes to `paintOuts`.
 5. **Kind.** `H` or `V` when every item is a line straight within `STRAIGHT` (0.6 pt) or a box thinner than `RULE`
-   (2.5 pt), by the box's longer side; otherwise `SHAPE`.
-6. **Colour:**
+   (2.5 pt), by the box's longer side; otherwise `SHAPE`. The items are judged rounded to 0.01 pt, as page.py did.
+6. **Masks and tiles.** A path op inside a soft mask's definition or a tile's cell is never a drawing; it still counts
+   as the "drawing before" for the merge, as in `get_drawings`.
+7. **Colour:**
    - `fill` and `stroke` are 0xRRGGBB, with near-black as 0 (Python's "#000000"), or −1 for none;
    - `width` is the stroke width, 0 for fills;
    - `dash` is 1 when the dash array is non-empty.
-7. **Sequence and replay:** `seq` is the op's paint number (the fill's for a merged op); `op`, `sub0` and `sub1` say
-   which subpaths of which op to replay.
+8. **Sequence and replay:** `seq` is the op's paint number (the fill's for a merged op); `op` (and `op2`, a merged
+   stroke's) and each item's `cmd`, the raw command that completed it, say what to replay: a part's subpaths need not
+   be adjacent in the path, so a range would not do.
 
-Item coordinates are kept as doubles in `PathItems` (CSR: `start[n+1]`, `kind[]`, `xy[]`).
+Items are kept in `PathItems` (CSR: `start[n+1]`, `kind[]`, `cmd[]`, `xy[]`: 8 coordinates an item, as Float32Array,
+which holds PyMuPDF's C floats exactly).
+
+**Checked** (task 1.6) against Python's page caches, matched by paint number and box: N5 Physics' 137,003 drawings
+and N5 GC's 57,181, every one the same in kind, box, colours, width, dashes and items. Higher Physics 2023 P page 38
+(171,705 ops, 25,000 drawings) builds in 0.35-0.45 s; an ordinary page in a few milliseconds.
 
 ### 5.8 Pictures
 
 One row per image, image mask, shading or tile that prints:
-- `box` is `full ∩ window`, and `full` is the whole box;
+- `box` is `full ∩ window`, and `full` is the whole box (a shading that extends without end: `box`);
 - `px` is the pixel size;
 - `mask` is 1 for a soft-masked image;
 - `kind` is IMAGE, IMAGE_MASK or SHADE.
 
-Python had no shading or tile rows; they are new claimable items (an accepted difference).
+Python's `get_image_info` listed shadings as images with whole-point boxes; their boxes are now exact. Tiles are new
+claimable items (an accepted difference). Task 1.6 paired pictures with Python's by overlap: N5 Physics 988 images the
+same, 677 shadings whole-point, 258 within 0.5 pt, 459 cut otherwise, 24 new, 27 Python's alone; N5 GC 306, 81, 0, 10,
+18 and 14. The cuts are 5.3's case: Python's guesses against the exact clip (its scheme covers' logo was cut to 28 pt by
+the next text's clip; it is 103 pt), judged on contact sheets in task 1.9.
 
 ### 5.9 Faces by look (`faces.ts`)
 
@@ -884,7 +897,8 @@ that find them again.
 1. **Boxes from ink:** about 300 glyphs placed by ink outside today's two cases (5.5), and the 10 flipped glyphs within
    0.05 pt of today's 8 px/pt renders.
 2. **Mask definitions** no longer drawn (Python listed them: 6 PDFs).
-3. **Shadings and tiles** as new pictures (88 and 28 PDFs); pattern cells no longer drawings.
+3. **Shadings and tiles:** shadings with exact boxes where Python had whole points; tiles as new pictures (28 PDFs);
+   pattern cells no longer drawings.
 4. **Picture boxes** cut exactly by their clip (where `SHOWN`/`OWN` guessed differently), reviewed one by one.
 5. **Drawing windows** from exact clip bounds: a drawing kept or cut differently where a clip path had several
    subpaths.
@@ -906,7 +920,7 @@ Each is one commit and is done when its tests pass and its check holds.
 | 1.3 | The trace device and `traceDoc` | `pdf/trace.ts` | 1.2 | `trace.test.ts`; the census numbers of 2.1 reproduced for 10 PDFs; Higher Physics 2023 P traced in under 5 s. Done: 4 of 10 the same, the rest only gaining ops a display list culls; 2.1 s; every course's 476 PDFs in 110 s on one core, none failing. |
 | 1.4 | Raw encoding and the cache | `pdf/raw.ts` | 1.3 | `raw.test.ts`; every PDF of N5 Physics traced and cached; sizes recorded. Done: 12.0 MB for 24 PDFs, read back in 0.2 s. |
 | 1.5 | Faces, symbols, names; the face table; re-keying | `pdf/faces.ts`, `symbols.ts`, `names.ts`, `shared/vocabulary.json` (`faces`), `tools/rekey.ts`, `shared/glyph_keys.json` | 1.4 | tests; the 125 hand-named keys found again (via `cache/oracle/glyph_keys.json`); frozen names written; unresolved count per course ≤ Python's. Done (5.6's figures); faces by look (5.9) come with `loadDoc` in 1.7. |
-| 1.6 | Paths, drawings, pictures, paint-outs | `pdf/paths.ts` | 1.4 | `paths.test.ts`; drawings of N5 Physics and N5 GC match Python's (classes 2-5 only). |
+| 1.6 | Paths, drawings, pictures, paint-outs | `pdf/paths.ts` | 1.4 | `paths.test.ts`; drawings of N5 Physics and N5 GC match Python's (classes 2-5 only). Done: all 194,184 the same in every field; pictures in classes 3-4 (5.8). |
 | 1.7 | Characters and the readings; `DocModel`, `PageModel`, `loadDoc` | `pdf/read.ts`, `page.ts` | 1.5, 1.6 | `readings.test.ts`; `pagediff` clean (accepted classes) on N5 Physics, N5 Chemistry, AH Chemistry. |
 | 1.8 | `pagediff` over every course | `tools/pagediff.ts`, `tools/pages_json.py` | 1.7 | every course compared; classes recorded in `accepted.json`. |
 | 1.9 | Picture clips checked on the three cases of 5.3 | — | 1.8 | contact sheets of AH 2023 P1 Q2, Higher GC 2024 Q2 and AH Mathematics 2019 MS pictures, judged by eye. |

@@ -241,14 +241,16 @@ export interface Drawings {       // one row per drawing (a path's subpaths more
   fill: Int32Array; stroke: Int32Array;      // 0xRRGGBB, -1 none
   width: Float32Array;            // stroke width, pt
   dash: Uint8Array;
-  seq: Int32Array; op: Int32Array; sub0: Int32Array; sub1: Int32Array;   // paint order; raw op and subpath range (replay)
-  items: PathItems;               // CSR: per drawing its items (l, re, c, qu) as PyMuPDF lists them
+  seq: Int32Array;                // paint order (the fill's for a merged fill and stroke)
+  op: Int32Array; op2: Int32Array;           // the raw op; a merged stroke's op, -1 (replay)
+  items: PathItems;               // CSR: per drawing its items (l, re, c, qu) as PyMuPDF lists them, each with the raw
+                                  // command that completed it (replay rebuilds any part from them)
 }
 export interface Pictures {       // images, image masks, shadings and tiling patterns that print
   n: number;
-  kind: Uint8Array;               // IMAGE, IMAGE_MASK, SHADE
+  kind: Uint8Array;               // IMAGE, IMAGE_MASK, SHADE, TILE
   box: Float64Array;              // 4n, what its clip shows
-  full: Float64Array;             // 4n, the whole image
+  full: Float64Array;             // 4n, the whole image (a shading without bounds: what shows)
   seq: Int32Array; op: Int32Array; mask: Uint8Array; px: Int32Array;      // px: 2n, pixel size
 }
 

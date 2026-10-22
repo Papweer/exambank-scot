@@ -5,6 +5,7 @@
 // matrix (PDF points, y down), and nothing a reading derives, so readings change without a retrace.
 //   traceDoc(bytes, {pages?}) -> RawDoc
 //   glyphOrigin(page, g) -> [x, y]: a glyph's origin as PyMuPDF computed it (fz_transform_point in C floats)
+//   transformPoint(x, y, ctms, m): the same for any point and the ctm at ctms[m..m+5]
 //   Op, Within, Picture, Cmd, GlyphFlag, FontFlag: the codes the raw arrays hold
 // Every device callback is an op, in order: replay counts callbacks the same way. Paint ops also get PyMuPDF's paint
 // number (get_texttrace's: every fill, stroke and paint call; get_drawings' skips paths with no lines or curves).
@@ -435,8 +436,8 @@ function stext(page: mupdf.PDFPage | mupdf.Page, doc: DocTables): { seen: Set<nu
   return { seen, tabs };
 }
 
-/** the pen position (x, y) through a ctm, as fz_transform_point does it in C floats */
-function transformPoint(x: number, y: number, ctm: Float32Array, m: number): [number, number] {
+/** a point (x, y) through the ctm at ctm[m..m+5], as fz_transform_point does it in C floats */
+export function transformPoint(x: number, y: number, ctm: Float32Array, m: number): [number, number] {
   const f = Math.fround;
   return [f(f(f(x * ctm[m]!) + f(y * ctm[m + 2]!)) + ctm[m + 4]!), f(f(f(x * ctm[m + 1]!) + f(y * ctm[m + 3]!)) + ctm[m + 5]!)];
 }

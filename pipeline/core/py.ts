@@ -9,6 +9,9 @@
 // (0.125, not 2.675, which is 2.67499…): 20 more places show any digit a coordinate's double carries there.
 export function pyRound(x: number, n = 0): number {
   if (!Number.isFinite(x)) return x;
+  // (away from a tie, the nearest integer to x·10ⁿ is the decimal Python rounds to, and k / 10ⁿ the double nearest it)
+  const scale = 10 ** n, y = x * scale, f = y - Math.floor(y);
+  if (Math.abs(f - 0.5) > 1e-6 && n <= 15) return Math.round(y) / scale;
   const exact = Math.abs(x).toFixed(n + 20);
   const point = exact.indexOf(".");
   const whole = exact.slice(0, point), decimals = exact.slice(point + 1);
