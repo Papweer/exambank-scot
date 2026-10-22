@@ -316,6 +316,15 @@ Pitfalls:
 - A question or part starts above its first line where a formula rises over it (a fraction's numerator, an
   integral's limit), but never into the page's MARKS header: a first index change made Higher's and AH Physics'
   page-top questions take in the header, caught in their `git diff`.
+- Neither does a scheme question start above its own row: a boundary moved up to a table rule above the later
+  question's index start must leave the earlier one text above it. Higher Computing Science 2023's Q2 index began 4 pt
+  over its row's rule, the rule found above was Q1's own, and Q2 showed both rows while Q1's scheme was empty; the
+  coverage check now fails a scheme that shows no text.
+- A symbol a scheme prints from Wingdings 1, 2 or 3 reads only through `symbols.py`'s tables: a code they lack is
+  unnamed, and coverage fails it until the table has it (render the code from the installed font to see what it is;
+  the papers' Wingdings may draw another glyph at a code, AH Computing Science 2022's ➢ at a clock's 0xBE, named by
+  hand in `shared/glyph_names.json`). A character sqa-font lacks needs its family traced again and the fonts built
+  (docs/fonts.md: ★ ⧫ ⬟ ⌀ added so).
 - A scheme's "label" naming a part the paper does not have, under a part that has its row already, is no label: a
   variable starting a line (old AH 2008 Q10 (b)'s "i_pviolet") or a graph's axis "(A)" (old AH 2013 Q10). Its row
   was sorted after the others, so the review showed (b), (c), (b)(i); the review's crop of the original follows the
@@ -351,6 +360,22 @@ Pitfalls:
 - "For questions 1 and 2 …" over the first question's number (Higher Graphic Communication 2025-2026) is the first
   question's (`questions.ahead`); a scheme's number under its page's "Question" header in another weight still opens
   its table (Higher Graphic Communication 2016 Q4).
+- In a course whose papers rule their answer space, what follows a part's answer lines or box before the next label
+  is the next part's (`parts.after_spaces`: a picture set up before its label, Higher GC 2017 Q1 (d)'s handlebars
+  under (c)'s sketch box, N5 GC 2024 Q2 (d)'s "STAGE 2" over (ii)); a drawing's long centre line is no answer line,
+  nor one beside a picture ("Constraint used ____" beside each stage, N5 GC 2017 Q2 (g)).
+- A scheme question's rows start under its row's top rule, never a sliver of the row above (`marking.row_rule`:
+  Higher GC 2015 Q3), and end above a "Total marks 24" row, which on a page of its own is no part of it (N5 D&M
+  2014's: its text furniture, its cells had made an empty row). A scheme page's top line is its repeated header only
+  when every word on it is a column title ("An answer which falls into these categories …", AH D&M's band tables,
+  holds "answer"): a course's column titles must all be in `vocabulary.HEADER_WORDS`, or its repeated header stays
+  in the rows it heads (old AH Chemistry's "Acceptable Answer", "Unacceptable answer": 30 rows). A header set at
+  another height on each page is no repeated drawing: its shading and rules are furniture by its titles
+  (`furniture._header_bands`, grown over the empty shaded cell under them and to the table rules over and under
+  them, never over a rule drawn as a filled box or a fraction's bar, and only to the top edge of the rule under them,
+  which is its first row's border too), and a band at a page's top loses that header (`spec._past_header`: kept
+  below it only if something is drawn there, a row's empty foot; a "(continued)" line's band stays its row's): else
+  it showed as an empty grey row.
 
 ## 4. The classification files' facts
 
@@ -517,6 +542,13 @@ Pitfalls:
   furniture, not the last question's; so are headings with a horizontal bar, U+2015 ("SECTION 1 ― 60 marks").
 - Graphic Communication's and Design and Manufacture's papers print their mock pages, logos and adverts in many faces
   (`"unknown_faces": "drawn"`): their text is drawn into the figure; check a sample of the figures look as printed.
+- A sentence printed at the top of several pages and lower down too is content, not a running header (AH D&M's
+  band tables' grey caption, `furniture.SENTENCE`); a bold "OR" between two questions a candidate chooses between is
+  furniture (`choice`: AH D&M 2022-2023 Section 1).
+- A scheme row run on over a page break joins its next page's part without a gap, one rule between; a picture in a
+  cell merged across two rows is cut at the rows' border, each row drawing its part (Higher GC 2016 Q1 (f)); a
+  scheme's tables and rules a few points out (Word's indents, a page's table narrower than the last's) are set on
+  one left and one right edge (`assemble._edges_aligned`).
 
 ## 6. The classification
 

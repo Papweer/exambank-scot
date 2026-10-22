@@ -25,7 +25,8 @@ fonts is another's (no Microsoft, Monotype, Trebuchet, Courier or Times), their 
 | `courier`   | Courier New 2.82, the Core fonts for the Web (1998)            | sqa-code                                           |
 | `times`     | Times New Roman 2.82, the Core fonts for the Web (1998; 1932) | sqa-serif                                          |
 | `symbol`    | Symbol (Monotype, 1989)                                        | ×, −, ±, Greek, arrows in text; MathJax's operators |
-| `wingdings` | Wingdings (1990)                                               | ticks, crosses, boxes, bullets                     |
+| `wingdings` | Wingdings (1990)                                               | ticks, crosses, boxes, bullets, ★ ⧫                |
+| `wingdings2`| Wingdings 2                                                    | ⬟, ⌀                                               |
 | `mtextra`   | MathType's MT Extra                                            | ℝ ℤ ℚ ℕ ℂ, ⋯ ⋮, ∓, ∘, ≪ ≫, ⇄ …                     |
 | `arial`     | Arial                                                          | ►                                                  |
 
@@ -66,7 +67,7 @@ Each character of sqa-font has a source (recorded per style in `shared/fonts/sqa
 - `symbol`: Symbol's, for the symbols the papers take from it in text, unless the 2010 papers print the character in
   Trebuchet 2010 more often; its construct pieces stay out (they belong to maths: the converter reads a printed
   character sqa-font lacks as a formula's);
-- `mtextra`, `wingdings`, `arial`: what neither has (no construct pieces either);
+- `mtextra`, `wingdings`, `wingdings2`, `arial`: what neither has (no construct pieces either);
 - `derived`: drawn as another (a no-break space, a non-breaking hyphen) or an empty fixed space of InDesign's width;
 - `made`: drawn from the style's own glyphs: ① to ⑳, the superscript and subscript digits (the 1998 font's ¹ scale),
   the vulgar fractions (laid out as its ½), ﬀ ﬃ ﬄ, ‟, the lines ─ │ ‖, the equilibrium arrows ⇌ ⇋ (Symbol's

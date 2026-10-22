@@ -13,6 +13,18 @@ Problems found and left for later, so they are not forgotten. Remove an entry wh
 
 ## Converter
 
+- **A rule drawn between two parts the scheme prints in one cell.** Stacked parts are drawn with a rule between them
+  where the printed table has none: N5 Computing Science 2015 Q16 (c)(ii) and (iii), Higher Graphic Communication
+  2025 Q5 (c)(ii) and (d) (found 2026-10-22, the parts' boundary in the original's cell).
+- **The next question's table header at a scheme's foot.** A question ending above the next one's header on its page
+  shows that header's titles other than header words: old Higher Chemistry's "Worth ½ | Worth 0" under 2007 Q13 and
+  revised 2012 Q2 ("Mark Scheme" is furniture; "worth" is no header word, and adding it needs a look at what else
+  it would take).
+- **Text the scheme draws twice read twice (revised AH Chemistry 2013 Q5):** its equation "Ni²⁺ + 2C₄H₈O₂N₂ → …" and
+  "Relative formula mass = 288·7" come out as "NNi2i+2 + + + 2 2CC →", "RReellaattiivvee …": each glyph printed
+  twice, a little apart (found 2026-10-22; the layout check flags them).
+- **Revised Higher Chemistry 2012 Q2's scheme:** row (a) is drawn without its left border (no table found for it) and
+  (b)'s mark "2" is not shown (found 2026-10-22).
 - **A fraction whose denominator is a drawn root is read in pieces (1 formula).** The bar's denominator is looked for
   within 1.5 em under it; a tall root drawn as line art starts lower, so "t′ = t/√(1 − (v/c)²)" is read as "t′ =",
   "t" and the root, with the bar drawn as a figure of its own (2019 scheme Q7 (c)(ii)). It looks as printed. A fix:
@@ -169,7 +181,7 @@ Problems found and left for later, so they are not forgotten. Remove an entry wh
 
 ## National 5 Chemistry (courses/n5-chemistry/, 2026-10-20)
 
-Checks (full run): layout 397/438, maths 423/438, coverage 438/438, re-setting 438/438, structure 431/438.
+Checks (full run): layout 398/438, maths 423/438, coverage 438/438, re-setting 438/438, structure 431/438.
 
 - **Lines a few points narrower than printed (44 questions, 98 lines):** options set in tab columns two ems apart
   (2016 Q1's "NaCl(s) + H₂O(ℓ)", 13 pt short, its letters not found as options either; 2019 Q16), a structural formula's
@@ -186,7 +198,7 @@ Checks (full run): layout 397/438, maths 423/438, coverage 438/438, re-setting 4
 
 ## Advanced Higher Chemistry (courses/ah-chemistry/, 2026-10-20)
 
-Checks (full run): layout 823/877, maths 843/877, coverage 877/877, re-setting 866/877, structure 869/877.
+Checks (full run): layout 827/877, maths 846/877, coverage 877/877, re-setting 870/877, structure 872/877.
 
 - **Lines a few points narrower than printed (59 questions, 101 lines):** as in N5 Chemistry, most 2-14 pt.
 - **Multiple choice whose options are drawn structures in a grid** (2017 Q28, 2019 Q29, 2024 Q25, old 2010 Q22 and
@@ -199,8 +211,8 @@ Checks (full run): layout 823/877, maths 843/877, coverage 877/877, re-setting 8
 
 ## Computing Science (courses/{n5,higher,ah}-computing-science/, 2026-10-21)
 
-Checks (full run): National 5 layout 209/247, maths 247/247, coverage 247/247, re-setting 247/247, structure 240/247;
-Higher 168/187, 187/187, 187/187, 187/187, 184/187; Advanced Higher 50/65, 65/65, 65/65, 63/65, 63/65. No formulas
+Checks (full run): National 5 layout 218/247, maths 247/247, coverage 247/247, re-setting 247/247, structure 242/247;
+Higher 168/187, 187/187, 187/187, 187/187, 185/187; Advanced Higher 50/65, 65/65, 65/65, 63/65, 63/65. No formulas
 are read (course.json `"formulas": false`).
 
 - **Text a picture prints in its own face, drawn in sqa-font** (mock web pages, apps, forms and flowcharts in Comic Sans,
@@ -223,9 +235,9 @@ are read (course.json `"formulas": false`).
 ## Graphic Communication and Design and Manufacture (courses/{n5,higher,ah}-{graphic-communication,design-and-manufacture}/, 2026-10-22)
 
 Checks (full run): N5 Graphic Communication layout 49/64, maths 64/64, coverage 64/64, re-setting 64/64, structure
-64/64; Higher 37/56, 56/56, 56/56, 56/56, 54/56; AH 44/50, 50/50, 50/50, 50/50, 49/50. N5 Design and Manufacture
+64/64; Higher 37/56, 56/56, 56/56, 56/56, 55/56; AH 44/50, 50/50, 50/50, 50/50, 49/50. N5 Design and Manufacture
 99/102, 102/102, 102/102, 102/102, 102/102; Higher 69/76, 76/76, 76/76, 75/76, 73/76; AH 32/32, 32/32, 32/32, 32/32,
-31/32. No formulas are read (course.json `"formulas": false`).
+32/32. No formulas are read (course.json `"formulas": false`).
 
 - **Drawings' dimensions and labels set turned** ("R15", "Ø20", "30", "700", a word set letter by letter up a side):
   the layout check measures a turned label beside others on one row as one line (about 11 pt or 16 pt too narrow):
@@ -236,9 +248,9 @@ Checks (full run): N5 Graphic Communication layout 49/64, maths 64/64, coverage 
 - **Two lines of lettering read as one** (AH GC 2018 Q2 (d): "CENTRE OF THE CHEMICAL ENGINEERING REVOLUTION" and
   the line under it, set letter by letter, interleaved; N5 GC 2026 Q2 (b): "Front of studio" on a plan read without
   its spaces): re-set in sqa-font, they need a look.
-- **Crops cutting a page-sized picture** (Higher GC 2016 Q1's scheme, Q2; AH GC 2016 Q1; Higher D&M 2022 Q1,
-  2024 Q7's scheme, 2026 Q1; AH D&M 2025 Q3's scheme): a flyer, a poster or a photograph printed past its part's
-  region (to the page's edge), so the structure check flags it.
+- **Crops cutting a page-sized picture** (Higher GC 2016 Q2; AH GC 2016 Q1; Higher D&M 2022 Q1, 2024 Q7's scheme,
+  2026 Q1): a flyer, a poster or a photograph printed past its part's region (to the page's edge), so the structure
+  check flags it.
 - **A drawing split between two parts** (Higher GC 2026 Q5: the flyer its (a)(i)-(v) label) and **a figure and a dash
   overlapping after re-setting** (Higher D&M 2015 Q1's stem).
 - **Ticked drawn options** ("Identify the correct sectional plan by ticking (✓) a box"): converted as printed, their

@@ -122,7 +122,10 @@ tools/tests/               pytest units and the layout fixtures shared with Node
   `shared/glyph_names.json` (every course's: an outline key is a font's glyph wherever it is used), named by hand by
   outline key. A glyph whose outline is one of MT Extra's (the installed copy, by its glyph names) is that character
   whatever its code says: MathType's anonymous subsets ("CIDFont+F2") code MT Extra's glyphs as Symbol's, so AH
-  Mathematics 2024 P2 Q14's vector arrow over "AB", MT Extra's extender and head, read "υυρ", and its ℝ "ϒ". A glyph
+  Mathematics 2024 P2 Q14's vector arrow over "AB", MT Extra's extender and head, read "υυρ", and its ℝ "ϒ". A
+  Wingdings code (1, 2 or 3) its table in `symbols.py` lacks is unnamed, never read as Symbol's (Higher Graphic
+  Communication 2025's ★ had read "↔", Symbol's 0xAB, its ⬟ "À"), and an installed Wingdings names only the outlines
+  its table knows. A document's pages are read again when those tables change (`page._stamp`). A glyph
   still unnamed fails coverage. A glyph with ink that the PDF codes as what prints nothing (a
   space, a format or other default-ignorable code: the 2018 and 2020 AH papers' decimal points coded U+200B, a
   zero-width space, so "1·31" showed as "131") is unnamed too, and nothing is named so: a font program's glyph name
@@ -234,7 +237,9 @@ its own (Symbol has none: "ê" is the bracket piece ⎢, revised AH 2014's schem
   | Expected Answer(s) | Max Mark | Additional Guidance", Computing Science 2016-2017) are its header: their words are
   `vocabulary.HEADER_WORDS`. A paper's acknowledgements, from "Acknowledgement(s) (of copyright)" on its last page to
   the footer, are furniture (`acknowledgements`); headings and totals set with a horizontal bar (U+2015: "SECTION 1 ―
-  60 marks", Design and Manufacture) are read as with a dash.
+  60 marks", Design and Manufacture) are read as with a dash. A sentence (six words or more) printed lower on a page too
+  is never repeated furniture though it heads several pages (AH D&M's "An answer which falls into these categories …"
+  over its band tables); a bold "OR" just over a question's number is a choice between questions (`choice`).
 - **`space`**: each part's blank answer space (pt); about 0 where the paper had none (the old papers were answered in
   a separate booklet).
 - **Ruled answer space** (`answers.py`, course.json `"answer_space": "ruled"`: Computing Science; the sciences leave
@@ -657,7 +662,9 @@ Each stage writes its report per question (`courses/<course>/review/<id>.<stage>
 - **Coverage**: every glyph, drawing item and picture of the question's regions is accounted for exactly once (an
   object, a slot, or removed furniture); anything missing, doubled or unnamed is listed. The question totals printed
   in an old paper's margin must equal its marks (a total inside another question's region is that one's: the question
-  before's, printed just over this one's top).
+  before's, printed just over this one's top). A written question's scheme must show some text (one showing none had
+  its row taken by the question beside it; a scheme labelling none of the paper's parts is one piece, the question's:
+  old AH Mathematics 2009 Q13's had shown nothing).
 - **Layout** (before re-setting, under the document's own profile): the layout model's line starts, baselines and
   widths against the original glyphs; beyond 0.5 pt flagged. Documents in the house font are measured with
   `sqa-font`; the others word by word with their own advances. A line holding a circled number keeps its start and

@@ -84,6 +84,11 @@ The design above, in the converter (docs/converter.md, "Marking schemes") and th
   cell's child. The renderer stacks the header and the pieces, draws them as pieces are drawn and fills the slots:
   the question number in the first number slot only, labels from the parts (relabelled in a built paper), a lone max
   mark from `marks`. Nothing about columns or titles is in the renderer.
+- **Across pages and rows**: a row run on over a page break is one row, its next region joined at the last one's
+  rule; a picture in a cell merged across rows is cut at their border, each row drawing its part (one within a row's
+  height is the row's by its centre, however small: old AH Chemistry 2010 Q8's ⇌ drawn in strips 0.3 pt tall);
+  tables and rules within 10 pt of the first row table's edges are set on them (Word's indents, odd and even pages'
+  tables), a table moving whole and growing, never narrowing (the user's review, 2026-10-22).
 - **Rules**: every rule a region prints is drawn, by its table (exact segments) or as a line; a rule on the line
   between two parts' regions is the upper part's bottom border and, stacked, the lower part's top; a column rule
   running on from one part's region into the next is drawn by each for its own length. Column rules drawn line by
