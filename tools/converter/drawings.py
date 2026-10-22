@@ -206,31 +206,32 @@ def _page_glyphs(src, page):
     """a page's drawn text (furniture's "drawn text") as outlines, once for its figures: the page holding only it
     (_glyphs_only) written as SVG with its text as paths, of which only the glyphs' outlines and places are kept (the
     page keeps what a redaction cannot take, a masked picture's soft mask: drawn over the figure, a tablet's glare
-    came out twice, AH Computing Science 2022 Q11) -> (the SVG's head, its outlines, [(a glyph's origin, its use)],
-    [the middle of each character the page keeps: a ligature's two characters are one glyph])"""
+    came out twice, AH Computing Science 2022 Q11) -> (the SVG's head, its outlines, [(a glyph's origin, its use)])"""
     from converter.furniture import furniture
     marked = furniture(src)[page]["glyphs"]
     doc, _ = _glyphs_only(src, page, [g["bb"] for g in pages(src)[page]["glyphs"] if marked.get(g["n"]) == "drawn text"])
     s = doc[0].get_svg_image(text_as_path=True)
     uses = [(tuple(float(v) for v in m.group(2).split(",")[4:6]), m.group(0)) for m in _GLYPH_USE.finditer(s)
             if m.group(1).strip()]
-    kept = [(pymupdf.Rect(ch["bbox"]).tl + pymupdf.Rect(ch["bbox"]).br) / 2
-            for blk in doc[0].get_text("rawdict", flags=pymupdf.TEXTFLAGS_RAWDICT)["blocks"] if blk.get("type") == 0
-            for ln in blk["lines"] for sp in ln["spans"] for ch in sp["chars"] if ch["c"].strip()]
-    return s[:s.index(">", s.index("<svg")) + 1], "".join(_GLYPH_DEF.findall(s)), uses, kept
+    return s[:s.index(">", s.index("<svg")) + 1], "".join(_GLYPH_DEF.findall(s)), uses
 
 
 def _draw_glyphs(pg, src, page, glyphs):
-    """the glyphs (their boxes) drawn over the page, as outlines from the paper's own -> how many of their characters
-    were kept to be drawn"""
+    """the glyphs (their boxes) drawn over the page, as outlines from the paper's own -> how many of them have an outline
+    drawn"""
     if not glyphs:
         return 0
-    head, defs, uses, kept = _page_glyphs(src, page)
+    head, defs, uses = _page_glyphs(src, page)
     near = lambda x, y, g: any(b[0] - g <= x <= b[2] + g and b[1] - g <= y <= b[3] + g for b in glyphs)
     mine = [u for (x, y), u in uses if near(x, y, 1.0)]
     svg_doc = pymupdf.open("svg", (head + "<defs>" + defs + "</defs>" + "".join(mine) + "</svg>").encode())
     pg.show_pdf_page(pg.mediabox, pymupdf.open("pdf", svg_doc.convert_to_pdf()), 0)
-    return sum(1 for c in kept if near(c.x, c.y, HELD))
+    origins = [o for o, _ in uses]                        # (each glyph asked for with an outline drawn from its own
+    unnamed = {tuple(g["bb"]) for g in pages(src)[page]["glyphs"] if g["c"] == "\ufffd"}   # box: an icon font's
+    return sum(1 for b in glyphs if tuple(b) in unnamed or any(b[0] - HELD <= x <= b[2] + HELD and b[1] - HELD <= y <= b[3] + HELD
+                                                               for x, y in origins))
+    # (an icon font's glyphs the text layer leaves out, N5 Graphic Communication 2023 Q1's compass, count by their
+    #  outlines; a glyph the PDF cannot name may print nothing, a mock page's line ends in its face, 2023 Q2)
 
 
 def png(src, page, box, others=(), own=(), glyphs=()):
@@ -370,10 +371,32 @@ def _unpaint(text, origin, others, own):
     return text, {k: v for k, v in (("lost", lost), ("kept", kept)) if v}
 
 
+JPEG_QUALITY = 90
+
+
+def _rgb_pictures(doc, pg):
+    """the page's CMYK pictures made RGB JPEGs, as the PDF draws them: an SVG carries a JPEG as it is, and a browser
+    decodes an Adobe CMYK JPEG (Photoshop's, inverted, with its APP14 marker) as the negative of what a PDF reader
+    draws (Graphic Communication's renders: N5 2024 Q1's packaging, black); the picture's soft mask kept"""
+    for xref in sorted({im[0] for im in pg.get_images(full=True)}):
+        try:
+            pix = pymupdf.Pixmap(doc, xref)
+        except (RuntimeError, ValueError):
+            continue
+        if not pix.colorspace or pix.colorspace.n != 4:
+            continue
+        rgb = pymupdf.Pixmap(pymupdf.csRGB, pymupdf.Pixmap(pix, 0) if pix.alpha else pix)
+        doc.update_stream(xref, rgb.tobytes("jpeg", jpg_quality=JPEG_QUALITY), compress=False)
+        for key, value in (("Filter", "/DCTDecode"), ("ColorSpace", "/DeviceRGB"), ("BitsPerComponent", "8"),
+                           ("Decode", "null"), ("DecodeParms", "null")):
+            doc.xref_set_key(xref, key, value)
+
+
 def svg(src, page, box, others=(), own=(), glyphs=()):
     rects, pdf = _page(src, page)
     out = pymupdf.open("pdf", pdf)
     pg = out[0]
+    _rgb_pictures(out, pg)
     b = pymupdf.Rect(box) + (-PAD, -PAD, PAD, PAD)
     bt = tuple(b)
     before = _distinct([r for r in rects if _inside(r, bt)])
@@ -407,7 +430,30 @@ def svg(src, page, box, others=(), own=(), glyphs=()):
     pg.set_cropbox(crop)
     text, faults = _unpaint(pg.get_svg_image(text_as_path=False), (crop.x0, crop.y0),
                             [o for o in others if _inside(o, bt)], [r for r in own if _inside(r, bt)])
-    check = {"ok": same and kept == shown and left == 0 and not faults and drawn == len(glyphs),
+    cmyk = _cmyk_jpegs(text)
+    check = {"ok": same and kept == shown and left == 0 and not faults and drawn == len(glyphs) and not cmyk,
              "drawings": [len(before), len(after)], "pictures": [shown, kept], "text": left,
-             **({"glyphs": [len(glyphs), drawn]} if glyphs else {}), **faults}
+             **({"glyphs": [len(glyphs), drawn]} if glyphs else {}), **({"cmyk": cmyk} if cmyk else {}), **faults}
     return text, check
+
+
+_JPEG = re.compile(r'data:image/jpeg;base64,([A-Za-z0-9+/=\s]+)')
+
+
+def _cmyk_jpegs(text):
+    """how many of the file's pictures are CMYK JPEGs (a browser draws an Adobe one as its negative: _rgb_pictures
+    makes them RGB, and none should be left)"""
+    import base64
+    n = 0
+    for m in _JPEG.finditer(text):
+        head = base64.b64decode(re.sub(r"\s", "", m.group(1)[:8000]) + "===")[:6000]
+        i = 2
+        while i + 9 < len(head):                          # (the frame header's component count)
+            if head[i] != 0xFF:
+                i += 1
+                continue
+            if head[i + 1] in (0xC0, 0xC1, 0xC2):
+                n += head[i + 9] == 4
+                break
+            i += 2 + (head[i + 2] << 8 | head[i + 3])
+    return n

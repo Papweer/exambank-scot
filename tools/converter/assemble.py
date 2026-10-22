@@ -174,9 +174,11 @@ OUT = 3.0            # pt: an object reaching further than this past its region'
 
 
 def _outside(o, rect):
-    """an object (page coordinates) reaching past its region"""
+    """an object (page coordinates) reaching past its region (a figure by its ink: its box has the drawing file's
+    margin, drawings.PAD, round it)"""
     x1 = o.get("_x1", o["x"] + o.get("w", 0.0))
-    return o["y"] < rect[1] - OUT or o["y"] + o["_h"] > rect[3] + OUT or o["x"] < rect[0] - OUT or x1 > rect[2] + OUT
+    out = OUT + (drawings.PAD if o["t"] == "group" and o.get("role") == "figure" else 0.0)
+    return o["y"] < rect[1] - out or o["y"] + o["_h"] > rect[3] + out or o["x"] < rect[0] - out or x1 > rect[2] + out
 
 
 MARKS_COL = 50.0        # pt: a table column no wider than this, holding only whole numbers, is the marks column

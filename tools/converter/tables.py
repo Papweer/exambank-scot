@@ -4,7 +4,7 @@
       [{"r", "c", "rs", "cs"}], "rules": {"h": [[edge, c0, c1]], "v": [[edge, r0, r1]]}, "stroke", "drawings"}
 
 Horizontal and vertical rules that meet or continue each other form a grid; a grid with two column rules or more is a
-table. A dashed line is no rule (the dashed boxes of a circuit's cells), nor a white one. Its column edges are where its vertical rules stand, its row edges where its horizontal rules lie, and the top
+table. A dashed line is no rule (the dashed boxes of a circuit's cells), nor a white or light grey one. Its column edges are where its vertical rules stand, its row edges where its horizontal rules lie, and the top
 and bottom of its vertical rules where a marking row's borders fall outside the region (rows share them). Where an
 inner rule is missing between two cells they are one cell (a span). `rules` lists exactly the segments drawn. Rules
 that belong to a formula (a fraction bar touches no column rule) are left out, and so is a grid of many lines with
@@ -25,7 +25,8 @@ CELL = 6.0            # pt: the grid rules are bucketed in to find the ones that
 STUB = 0.25          # a vertical rule shorter than this share of its grid's longest is a neighbouring row's stub
 EDGE = 0.05          # share of an inner edge that must be drawn for it to be an edge of the grid at all
 DIVIDES = 0.5        # share of a cell's side that must be drawn for it to divide the cell from the next one
-WHITE = 0xF0          # a channel this light or lighter: white
+LIGHT = 0xA0          # a channel this light or lighter in each: white, or a light grey
+HUE = 0x50            # channels this far apart: a colour, no table's rule (they print black or grey)
 BORDER = 0.9         # share of a marking table's width its borders cover (a table or a graph inside a cell: far less)
 
 
@@ -40,9 +41,15 @@ def _cluster(values, tol=1.0):
 
 
 def _white(d):
-    """stroked in white (or near it): a rule the site would draw black"""
+    """stroked in white (or near it): a rule the site would draw black; or in a light grey, a drawing's construction
+    lines (an orthographic drawing's projection lines meeting round its views: N5 Graphic Communication 2023 Q1), or
+    in a colour: never a table's (its rules print black or grey)"""
     c = d.get("stroke")
-    return isinstance(c, str) and len(c) == 7 and all(int(c[k:k + 2], 16) >= WHITE for k in (1, 3, 5))
+    if not (isinstance(c, str) and len(c) == 7):
+        return False
+    rgb = [int(c[k:k + 2], 16) for k in (1, 3, 5)]
+    return min(rgb) >= LIGHT or max(rgb) - min(rgb) > HUE      # (or in a colour: a technical drawing's red dimension
+                                                               #  lines and blue centre lines, N5 2026 Q6)
 
 
 def _rules(drawings, exclude):
@@ -125,7 +132,13 @@ def grids(drawings, exclude=(), words=(), scheme=False):
     2015 Q3(b); only where its own rules make a table by themselves)"""
     hs, vs = _rules(drawings, set(exclude))
     comps = _components(hs, vs)
-    if scheme:
+    heads = [(d["r"], [(it[1], it[2]) for it in d["items"]] + [(it[3], it[4]) for it in d["items"]])
+             for _, d in drawings if _head(d)]
+    if heads:                                             # (a rule ending in arrowheads is a dimension's line, its
+        comps = [c for c in comps if not any(_arrowed(item, heads) for item in c)
+                 and not _extensions(c, [b for b, _ in heads])]
+    if scheme:                                            # extension lines round it no table's: N5 Graphic
+                                                          # Communication 2022 Q2's "50 | 50")
         frame = _frame(hs, vs)
         cols = [v[3] for v in vs if v[0] in frame]
         inner = {v[0] for v in vs if v[0] not in frame and all(abs(v[3] - x) > TOUCH for x in cols)}   # (columns
@@ -141,6 +154,52 @@ def grids(drawings, exclude=(), words=(), scheme=False):
             out.append(c)
         comps = out
     return [g for g in (_grid(c, words) for c in comps) if g is not None]
+
+
+HEAD = 8.0            # pt: a filled shape smaller than this each way is an arrowhead
+AT_HEAD = 1.5         # pt: a rule's end this near an arrowhead ends in it
+
+
+def _head(d):
+    """an arrowhead: a small triangle filled with ink (a dimension line's, black, grey or red), never a white one (a UML
+    class diagram's inheritance arrow, AH Computing Science) nor a piece of a drawn picture (curves, or many sides)"""
+    r = d["r"]
+    return d["k"] == "shape" and d.get("fill") not in (None, "#ffffff") and r[2] - r[0] < HEAD and r[3] - r[1] < HEAD \
+        and 2 <= len(d["items"]) <= 3 and all(it[0] == "l" for it in d["items"])
+
+
+def _arrowed(item, heads):
+    """a rule of a component (k, id, start, end, place, width) ending at both ends in an arrowhead (its box, its
+    corners) that points away from it, its tip beyond the rule's end: a dimension line, stopping at its arrowheads'
+    bases. A line with one (an arrow), or an arrowhead pointing at the rule's end from outside (another line's arrow
+    meeting it), is a diagram's: a UML class diagram's inheritance arrows between its boxes and at a box's row rule (AH
+    Computing Science 2023 Q4), whose grid is a table"""
+    k, _, s0, s1, p, _ = item
+    along = 0 if k == "h" else 1
+
+    def tip(corners):                                     # (the corner alone along the rule, its base's two at one
+        at = {}                                           #  place: a whole triangle's or a half's, N5 2014 Q7's
+        for c in {(round(c[0], 1), round(c[1], 1)) for c in corners}:     # heads drawn in two halves), or None
+            key = next((v for v in at if abs(v - c[along]) <= 0.5), c[along])
+            at[key] = at.get(key, 0) + 1
+        alone = [v for v, n in at.items() if n == 1]
+        return alone[0] if len(at) == 2 and len(alone) == 1 else None
+
+    def away(end, out):
+        x, y = (end, p) if k == "h" else (p, end)
+        return any(b[0] - AT_HEAD <= x <= b[2] + AT_HEAD and b[1] - AT_HEAD <= y <= b[3] + AT_HEAD
+                   and (t := tip(corners)) is not None and (t - end) * out > AT_HEAD for b, corners in heads)
+    return away(s0, -1) and away(s1, 1)
+
+
+def _extensions(comp, heads):
+    """upright rules alone, nothing across them, with arrowheads between them: a dimension's extension lines (its
+    dimension line, ending short of them in its arrowheads, apart)"""
+    if any(item[0] == "h" for item in comp):
+        return False
+    x0, x1 = min(item[4] for item in comp), max(item[4] for item in comp)
+    y0, y1 = min(item[2] for item in comp), max(item[3] for item in comp)
+    return any(x0 - AT_HEAD <= b[0] and b[2] <= x1 + AT_HEAD and y0 <= (b[1] + b[3]) / 2 <= y1 for b in heads)
 
 
 def _frame(hs, vs):

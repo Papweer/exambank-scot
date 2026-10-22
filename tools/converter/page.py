@@ -30,14 +30,17 @@ from common import COURSE_DIR, SITE_DIR, pdf_path
 from converter import names
 from converter.symbols import font_char, is_unnamed, blank_code
 
-VERSION = 31         # (22: superior signs named by hand as scripts; 26: ligatures, an enlarged dash, a lone extender;
-                     #  27: a long ⇌ in pieces; 28: circled numbers; 29: ligatures named by hand; 30: tabs; 31: halos)
+VERSION = 33         # (22: superior signs named by hand as scripts; 26: ligatures, an enlarged dash, a lone extender;
+                     #  27: a long ⇌ in pieces; 28: circled numbers; 29: ligatures named by hand; 30: tabs; 31: halos;
+                     #  32: a picture's own clip window, glyphs printed twice at two sizes; 33: a window
+                     #  another picture's frame)
 CACHE_DIR = os.path.join(COURSE_DIR, "cache", "convert", "pages")
 RULE = 2.5        # a box thinner than this is a rule
 STRAIGHT = 0.6    # a line whose ends differ by less than this in x (or y) is vertical (or horizontal)
 FLAG_ITALIC, FLAG_BOLD = 2, 16
 NEAR_BLACK = 0x40  # InDesign's rich black (#231f20) is black
 DOUBLE = 0.6       # pt: a second copy of a glyph closer than this is a fake bold
+OVERPRINT = 0.15   # of its size: a copy at a size this near on the glyph's origin is the glyph printed twice
 SPLIT = 10.0       # pt: a path's subpaths this far apart are separate drawings
 SPLIT_MAX = 400    # subpaths: a path of more (hatching, a grid) stays one drawing
 
@@ -411,17 +414,20 @@ def _halos(glyphs):
 
 
 def _undouble(glyphs):
-    """a glyph printed twice a hair apart (a fake bold) is one bold glyph"""
+    """a glyph printed twice a hair apart (a fake bold) is one bold glyph; one printed again on its origin at another
+    size, one glyph"""
     seen, out = {}, []
     for g in glyphs:
         if g["c"].isspace():
             out.append(g); continue
-        key = (g["c"], g["sz"], round(g["y"] / DOUBLE), round(g["x"] / DOUBLE))
-        twin = next((seen[k] for k in [key] + [(key[0], key[1], key[2] + dy, key[3] + dx) for dy in (-1, 0, 1) for dx in (-1, 0, 1)]
-                     if k in seen and abs(seen[k]["x"] - g["x"]) < DOUBLE and abs(seen[k]["y"] - g["y"]) < DOUBLE), None)
+        key = (g["c"], round(g["y"] / DOUBLE), round(g["x"] / DOUBLE))
+        twin = next((seen[k] for k in [key] + [(key[0], key[1] + dy, key[2] + dx) for dy in (-1, 0, 1) for dx in (-1, 0, 1)]
+                     if k in seen and abs(seen[k]["x"] - g["x"]) < DOUBLE and abs(seen[k]["y"] - g["y"]) < DOUBLE
+                     and abs(seen[k]["sz"] - g["sz"]) <= OVERPRINT * g["sz"]), None)
         if twin is not None:
-            twin["b"] = True
-            continue
+            if abs(twin["sz"] - g["sz"]) < 0.01:          # (a fake bold: the same glyph a hair over; one printed
+                twin["b"] = True                          #  again at another size on its origin is a copy, no bold:
+            continue                                      #  Higher Graphic Communication 2024 Q2's ⑥ read "66")
         seen[key] = g
         out.append(g)
     return out
@@ -628,21 +634,64 @@ def _clip_states(ext):
 
 SHOWN = 0.25     # of a picture's box: a clip window set round it shows at least this much of it (a photograph placed
                  # whole and clipped to a band of it: AH 2023 P1 Q2's microwave, its box starting above the page)
+OWN = 0.9        # of a clip window: its share lying on another picture, for the window to be that one's frame and not
+                 # this picture's (Higher Graphic Communication 2024 Q2's tonearm, painted over the record's photograph
+                 # and cut to its frame); a window lying mostly on nothing else is this one's, however far it reaches
+                 # (a formula's line clipping MathType's masked bracket images: AH Mathematics 2019's schemes)
 
 
-def _clipped(b, sq, states, seqs):
+def _clipped(b, sq, states, seqs, holders=lambda w: (), own=None):
     """a picture's box as its clip shows it: the tightest window in force between the drawings painted before and after
-    it that shows SHOWN of it, or its box (seqs: the states' sequence numbers and places, sorted)"""
+    it that shows SHOWN of it and is no other picture's frame (holders(w): the pictures holding OWN of a window, as
+    (index, area); own: this one's index), or its box (seqs: the states' sequence numbers and places, sorted)"""
     if sq is None:
         return b
     i = bisect.bisect_left(seqs, (sq, -1))
     lo = seqs[i - 1][1] if i > 0 else 0                   # (the last drawing painted before it)
     j = bisect.bisect_right(seqs, (sq, len(states)))
     hi = seqs[j][1] if j < len(seqs) else len(states)     # (the first painted after)
-    area = (b[2] - b[0]) * (b[3] - b[1])
-    wins = [w for _, w in states[lo:hi] if w is not None and not _empty(_meet(w, b))
-            and (lambda m: (m[2] - m[0]) * (m[3] - m[1]))(_meet(w, b)) >= SHOWN * area]
+    area, size = (b[2] - b[0]) * (b[3] - b[1]), lambda m: (m[2] - m[0]) * (m[3] - m[1])
+    def framed(w):                                        # (the window another picture's: lying on it, more than on b)
+        on = size(_meet(w, b))
+        return any(a > on for n, a in holders(w) if n != own)
+    wins = dict.fromkeys(w for _, w in states[lo:hi] if w is not None and not _empty(_meet(w, b))
+                         and size(_meet(w, b)) >= SHOWN * area)
+    wins = [w for w in wins if not framed(w)]
     return _meet(b, min(wins, key=lambda w: (w[2] - w[0]) * (w[3] - w[1]))) if wins else b
+
+
+class _Grid:
+    """a page's picture boxes, for the pictures a window lies on: holders(w) -> the indices of those holding OWN of it,
+    each window looked up once (a page can hold 20,972 pictures, each clipped: Higher 2023 P2's dots), through a
+    GRID-pt grid for a small window and the boxes by size for a large one (only a picture that large can hold it)"""
+    GRID = 64.0
+    CELLS = 16       # a window over more grid cells than this: looked up by size
+
+    def __init__(self, boxes):
+        self.boxes, self.cells, self.found = boxes, {}, {}
+        size = lambda r: (r[2] - r[0]) * (r[3] - r[1])
+        self.by_size = sorted(range(len(boxes)), key=lambda n: -size(boxes[n]))
+        self.sizes = [-size(boxes[n]) for n in self.by_size]
+        for n, b in enumerate(boxes):
+            for cell in self._cells(b):
+                self.cells.setdefault(cell, []).append(n)
+
+    def _cells(self, r):
+        g = self.GRID
+        return ((i, j) for i in range(int(r[0] // g), int(r[2] // g) + 1) for j in range(int(r[1] // g), int(r[3] // g) + 1))
+
+    def holders(self, w):
+        if w not in self.found:
+            area = (w[2] - w[0]) * (w[3] - w[1])
+            g = self.GRID
+            if (int(w[2] // g) - int(w[0] // g) + 1) * (int(w[3] // g) - int(w[1] // g) + 1) <= self.CELLS:
+                near = {n for cell in self._cells(w) for n in self.cells.get(cell, ())}
+            else:                                         # (the boxes at least OWN of the window's size)
+                near = self.by_size[:bisect.bisect_right(self.sizes, -OWN * area)]
+            meets = ((n, _meet(w, self.boxes[n])) for n in near)
+            self.found[w] = sorted((n, (m[2] - m[0]) * (m[3] - m[1])) for n, m in meets
+                                   if not _empty(m) and (m[2] - m[0]) * (m[3] - m[1]) >= OWN * area)
+        return self.found[w]
 
 
 def _pictures(page, ext):
@@ -653,8 +702,9 @@ def _pictures(page, ext):
     for k, (kind, r) in enumerate(page.get_bboxlog()):
         if kind == "fill-image":
             painted.setdefault(tuple(round(v) for v in r), []).append(k)
-    out, states = [], None
-    for im in infos:
+    out, states, boxes = [], None, [im["bbox"] for im in infos]
+    grid = _Grid(boxes)                                   # (a page can hold 20,972 pictures: Higher 2023 P2's dots)
+    for k, im in enumerate(infos):
         b = im["bbox"]
         dg = im.get("digest")
         seen = painted.get(tuple(round(v) for v in b))
@@ -662,7 +712,7 @@ def _pictures(page, ext):
         if states is None:
             states = _clip_states(ext)
             seqs = sorted((q, k) for k, (q, _) in enumerate(states) if q is not None)
-        b = _clipped(b, sq, states, seqs)
+        b = _clipped(b, sq, states, seqs, grid.holders, k)
         out.append({"r": [r2(v) for v in b], "xref": im.get("xref", 0),
                     "digest": dg.hex() if isinstance(dg, (bytes, bytearray)) else (dg or ""),
                     "px": [im.get("width", 0), im.get("height", 0)],

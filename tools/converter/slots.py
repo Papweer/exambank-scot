@@ -136,6 +136,14 @@ def _slots_of(spec):
             if below and min(below)[1] not in own:
                 s["part"] = min(below)[1]
                 own.add(s["part"])
+        first = {}                                          # a mark printed on a parent's line is its first sub-part's,
+        for p in spec["parts"]:                             # when that prints none (Higher Graphic Communication 2026
+            if p["parent"]:                                 # Q1 (h): "State the name of the crop …  2" over "(i) Image
+                first.setdefault(p["parent"], p["label"])   # 1 / Image 2", then "(ii) Describe … 2"; facts.py's rule)
+        for s in out:
+            if s["kind"] == "marks" and s["part"] in first and first[s["part"]] not in own:
+                s["part"] = first[s["part"]]
+                own.add(s["part"])
     marked = Counter(s["part"] for s in out if s["kind"] == "marks")   # a mark printed by steps ("2,2"), or one of a
     for s in out:                                           # part's (a question's without parts) marking its paragraphs
         if s["kind"] == "marks" and ("," in s["text"] or marked[s["part"]] > 1):   # (old AH Mathematics 2007 Q6's

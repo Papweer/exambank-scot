@@ -205,7 +205,12 @@ space; script size and offset; the symbol-to-body size ratio (Symbol × at 12 pt
 column's text edges, its right edge, the marks column and the totals beside it; the decimal point it prints; whether
 its text is justified. A picture's box is what its clip shows (the tightest clip window in force between the drawings
 painted before and after it, when it shows a quarter of it or more: AH 2023 P1 Q2's photograph is placed whole and
-clipped to a band, its box starting above the page). A Symbol font's characters read as accented Latin letters are
+clipped to a band, its box starting above the page); a window is the picture's own when it is no other picture's
+frame: a window lying mostly (`OWN`) on another picture, more than on this one, is that
+one's (Higher Graphic Communication 2024 Q2's tonearm, painted over a record's photograph, was cut to its frame); a
+window reaching past the picture onto nothing else is still its own (a formula's line clipping MathType's masked
+bracket images, AH Mathematics 2019's schemes). A glyph printed twice at one origin at sizes within 15% (`OVERPRINT`: a "66" in
+a drawn circle, bold made by overprinting) is one glyph. A Symbol font's characters read as accented Latin letters are
 its own (Symbol has none: "ê" is the bracket piece ⎢, revised AH 2014's scheme).
 
 ### Furniture and slots (`furniture.py`, `slots.py`)
@@ -227,7 +232,9 @@ its own (Symbol has none: "ê" is the bracket piece ⎢, revised AH 2014's schem
   one place across the page on three pages or more, however far each runs: old Higher Chemistry's marks column) with
   the short rules from one to another that box its marks. A scheme's column titles repeated at a page's top ("Question
   | Expected Answer(s) | Max Mark | Additional Guidance", Computing Science 2016-2017) are its header: their words are
-  `vocabulary.HEADER_WORDS`.
+  `vocabulary.HEADER_WORDS`. A paper's acknowledgements, from "Acknowledgement(s) (of copyright)" on its last page to
+  the footer, are furniture (`acknowledgements`); headings and totals set with a horizontal bar (U+2015: "SECTION 1 ―
+  60 marks", Design and Manufacture) are read as with a dash.
 - **`space`**: each part's blank answer space (pt); about 0 where the paper had none (the old papers were answered in
   a separate booklet).
 - **Ruled answer space** (`answers.py`, course.json `"answer_space": "ruled"`: Computing Science; the sciences leave
@@ -258,7 +265,9 @@ its own (Symbol has none: "ê" is the bracket piece ⎢, revised AH 2014's schem
   A question with parts prints no mark for its stem: a mark at the stem's last line is the part's starting just below
   it, when that part prints none (old AH 2013 Q7's "1" set a line above "(a)"). A part mark may print its steps'
   marks ("2,2": old AH Mathematics 2008 Q15 (a)), summed for the part; the site shows them as printed while they add
-  up to the part's marks.
+  up to the part's marks. A mark printed on a parent's line is its first sub-part's when that prints none (Higher
+  Graphic Communication 2026 Q1 (h): "State the name of the crop … 2" over "(i) Image 1 / Image 2", then "(ii) Describe
+  … 2"), as the facts read it.
 
 ### Lines, runs and maths (`lines.py`, `runs.py`, `maths.py`, `tex.py`)
 
@@ -446,7 +455,13 @@ come from the rule positions, cells span where an inner rule is missing, `rules`
 A vertical rule under a quarter of its grid's longest piece is a neighbouring row's stub; pieces end to end at one
 place are one rule, measured together (a column rule drawn line by line in 12.7 pt pieces: revised 2012 scheme Q22
 (c)(ii); a heading's rule ending against one: revised AH 2014 Q15's table), unless a row rule passes through where
-they meet or they meet on the grid's top or bottom border. A table printed inside another's cell is that cell's child (AH 2025 scheme Q5 (c)'s
+they meet or they meet on the grid's top or bottom border. A technical drawing is no table: rules lighter than
+`LIGHT` (grey projection lines) or coloured beyond `HUE` (red dimension lines) make no grid, nor a rule ending at
+both ends in an arrowhead pointing away from it (a small filled triangle, `HEAD`, whole or in halves: a dimension
+line) or the extension lines its arrowheads stand between (Graphic Communication's orthographic views). An arrow
+with one head, or a head pointing at a rule from outside, is a diagram's (a UML class diagram's inheritance, AH
+Computing Science 2023 Q4: still a table).
+A table printed inside another's cell is that cell's child (AH 2025 scheme Q5 (c)'s
 results table): the cell holds it, and its row grows with it when re-set.
 A table's rules are claimed before formulas are looked for, so a ruled grid of values never becomes a fraction. The
 rule finder buckets rules on a 6 pt grid and ignores rules under 2 pt, so heavy pages stay near linear. In a marking
@@ -609,7 +624,9 @@ drawings and pictures inside the box are the same before and after the cropping,
 another object's lines ("lost"), none of the others is left in it ("kept"), no text remains. A file and its check
 are kept on disk by everything they are made from, and so is the text-free page (`drawings.layer`: MuPDF's
 whole-page redaction, 40 s on 2023 P2 Q9's page, made once; the comparison and `faces.py` take its text-only twin
-from there too).
+from there too). A picture in a CMYK JPEG (Adobe's inverted CMYK: Design and Manufacture's photographs, some of the
+sciences') is re-encoded as an RGB JPEG as MuPDF draws it before the SVG is written (`_rgb_pictures`): browsers draw
+the CMYK stream inverted or black; the check fails a file still holding one (`cmyk`).
 
 ### Originals (`originals.py`)
 

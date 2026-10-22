@@ -29,7 +29,7 @@ WORKING_NOTE = re.compile(r"^spaceforworkingandanswer")   # (the sciences' note 
                                                           #  read again by answers.notes, where more of the part follows)
 FIXED = [re.compile(p) for p in (r"\(continued\)", r"^\[blankpage\]", r"^\[endof",
                                  r"^endof(solutions|markinginstructions|questionpaper)$",
-                                 r"^\[turnover", r"^turnover(fornextquestion)?$", r"^totalmarks?[—–-]", r"^attemptallquestions", r"^section\d+[—–-]",
+                                 r"^\[turnover", r"^turnover(fornextquestion)?$", r"^totalmarks?[—–―-]", r"^attemptallquestions", r"^section\d+[—–―-]",
                                  r"^section\d+$", r"^section[a-z]$", r"^answerquestions\d+[–-]\d+",
                                  r"^donotwriteonthispage", r"^\(anadditional", r"^additionalspaceforanswers",
                                  r"^\[additional", r"^totalmarks\d+$", r"^answerallthequestions",
@@ -44,8 +44,12 @@ FIXED = [re.compile(p) for p in (r"\(continued\)", r"^\[blankpage\]", r"^\[endof
 # 31 in the answer book." closing the multiple choice under its last question, no heading over it)
 # (a heading set apart from "— 25 marks": "SECTION 1"; a question's total under its last part: N5 2014's "Total marks 8")
 RUNS_ON = re.compile(r"^candidatesareremindedthattheanswer|^writeyouranswerstoquestions")   # running on to its stop
+# (the dashes as the papers set them: "SECTION 1 ― 25 marks" with a horizontal bar, Higher Design and Manufacture 2025)
+ACKNOWLEDGED = re.compile(r"^acknowledge?ments?(ofcopyright)?:?$")   # a page's acknowledgements, to its foot (a paper
+                                                                      # printing them under its last question: Higher
+                                                                      # Design and Manufacture 2022's page 8)
 SECTION = re.compile(r"^section(\d+|[a-z])")         # a section's heading: the bold lines set under it are its instructions
-HEADING_END = re.compile(r"^[—–-]\d+marks$")         # (its second line, "— 55 marks" alone: Computing Science's long
+HEADING_END = re.compile(r"^[—–―-]\d+marks$")         # (its second line, "— 55 marks" alone: Computing Science's long
                                                      #  section names, the page's margin words set between the two)
 # (marking tables' column titles, vocabulary.HEADER_WORDS: "for" counts only after "awarded", Mathematics' "Marks
 # awarded for", never N5 2022 scheme Q9's "Mark for p/T"; the margin words, MARGIN_WORDS, upper case only)
@@ -160,10 +164,15 @@ def furniture(src):
             if g["c"] == "\ufffc":                        # box in Higher Chemistry 2024's scheme, Q2(d))
                 mark[g["n"]] = "object mark"
         fy = footer_y(words_cache[pno] if pno < len(words_cache) else {"h": pg["h"], "words": []})
-        header_rows, later, prev, runs_on = [], [], None, None
+        header_rows, later, prev, runs_on, acknowledged = [], [], None, None, False
         for row, titles, beside in page_segs[pno]:
             t, b = lines.text(row).strip(), lines.box(row)
             c, ws = _compact(t), lines.words(row)
+            if is_paper and (acknowledged or ACKNOWLEDGED.match(c)) and b[1] < fy:
+                acknowledged = True
+                for g in row:
+                    mark[g["n"]] = "acknowledgements"
+                continue
             lone = titles and not beside and b[1] >= BANDS[0] * pg["h"] and c not in known and not (
                 prev is not None and prev[0] in ("header", "repeated") and b[1] - prev[2] < 2 * row[0]["sz"])
             reason = None
