@@ -1,0 +1,412 @@
+[
+ {
+  "part": 1,
+  "q": 1,
+  "type": "written",
+  "marks": 21,
+  "parts": [
+   {
+    "label": "a.i",
+    "marks": 2,
+    "topic": "BUILD.users",
+    "skills": [],
+    "kind": "analysis",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "a.ii",
+    "marks": 2,
+    "topic": "BUILD.users",
+    "skills": [],
+    "kind": "analysis",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "b",
+    "marks": 2,
+    "topic": "SOC.society",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "c",
+    "marks": 2,
+    "topic": "BUILD.surveys",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "d.i",
+    "marks": 2,
+    "topic": "BUILD.users",
+    "skills": [],
+    "kind": "analysis",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "d.ii",
+    "marks": 2,
+    "topic": "BUILD.users",
+    "skills": [],
+    "kind": "analysis",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "e",
+    "marks": 2,
+    "topic": "SOC.society",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "f",
+    "marks": 2,
+    "topic": "ANIM.techniques",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "g",
+    "marks": 1,
+    "topic": "ILL.lighting",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "h.i",
+    "marks": 2,
+    "topic": "ILL.techniques",
+    "skills": [],
+    "kind": "reading",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "h.ii",
+    "marks": 2,
+    "topic": "ILL.techniques",
+    "skills": [],
+    "kind": "reading",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   }
+  ],
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "part": 1,
+  "q": 2,
+  "type": "written",
+  "marks": 18,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 3,
+    "topic": "ENG.cadcam",
+    "skills": [],
+    "kind": "procedure",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "b.i",
+    "marks": 2,
+    "topic": "ENG.cadcam",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "b.ii",
+    "marks": 2,
+    "topic": "ENG.cadcam",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "c",
+    "marks": 2,
+    "topic": "ENG.simulation",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "d",
+    "marks": 2,
+    "topic": "ENG.simulation",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "e",
+    "marks": 4,
+    "topic": "ILL.techniques",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "f",
+    "marks": 2,
+    "topic": "ENG.file_types",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "g",
+    "marks": 1,
+    "topic": "ENG.file_types",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   }
+  ],
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "part": 1,
+  "q": 3,
+  "type": "written",
+  "marks": 11,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 3,
+    "topic": "DTP.file_types",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "b",
+    "marks": 2,
+    "topic": "PRINT.prepress",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "c",
+    "marks": 2,
+    "topic": "PRINT.terms",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "d",
+    "marks": 4,
+    "topic": "PRINT.methods",
+    "skills": [],
+    "kind": "procedure",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
+   }
+  ],
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "part": 1,
+  "q": 4,
+  "type": "written",
+  "marks": 11,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 2,
+    "topic": "DTP.branding",
+    "skills": [],
+    "kind": "analysis",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "b",
+    "marks": 3,
+    "topic": "OWN.rights",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "c",
+    "marks": 6,
+    "topic": "DTP.design",
+    "skills": [],
+    "kind": "analysis",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   }
+  ],
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "part": 1,
+  "q": 5,
+  "type": "written",
+  "marks": 19,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 7,
+    "topic": "CAD.modelling",
+    "skills": [],
+    "kind": "procedure",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": false,
+    "challenging": true
+   },
+   {
+    "label": "b",
+    "marks": 3,
+    "topic": "CAD.modelling",
+    "skills": [],
+    "kind": "procedure",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "c",
+    "marks": 7,
+    "topic": "CAD.modelling",
+    "skills": [],
+    "kind": "procedure",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": false,
+    "challenging": true
+   },
+   {
+    "label": "d",
+    "marks": 2,
+    "topic": "CAD.assembly",
+    "skills": [],
+    "kind": "procedure",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   }
+  ],
+  "on_course": "yes",
+  "course_note": ""
+ }
+]

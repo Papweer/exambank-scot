@@ -1,0 +1,312 @@
+[
+ {
+  "part": 1,
+  "q": 1,
+  "type": "written",
+  "marks": 15,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 6,
+    "topic": "COM.processes",
+    "skills": [],
+    "kind": "analysis",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
+   },
+   {
+    "label": "b",
+    "marks": 5,
+    "topic": "DES.research",
+    "skills": [],
+    "kind": "analysis",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
+   },
+   {
+    "label": "c",
+    "marks": 4,
+    "topic": "DES.performance",
+    "skills": [],
+    "kind": "analysis",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   }
+  ],
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "part": 1,
+  "q": 2,
+  "type": "written",
+  "marks": 15,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 6,
+    "topic": "EVO.changes",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
+   },
+   {
+    "label": "b",
+    "marks": 6,
+    "topic": "EVO.changes",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
+   },
+   {
+    "label": "c",
+    "marks": 3,
+    "topic": "EVO.future",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
+   }
+  ],
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "part": 1,
+  "q": 3,
+  "type": "written",
+  "marks": 16,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 4,
+    "topic": "COM.materials",
+    "skills": [],
+    "kind": "analysis",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "b",
+    "marks": 4,
+    "topic": "COM.processes",
+    "skills": [],
+    "kind": "analysis",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "c",
+    "marks": 2,
+    "topic": "COM.materials",
+    "skills": [],
+    "kind": "analysis",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "d",
+    "marks": 6,
+    "topic": "DES.modelling",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": false,
+    "challenging": true
+   }
+  ],
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "part": 1,
+  "q": 4,
+  "type": "written",
+  "marks": 8,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 4,
+    "topic": "DES.ipr",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "b",
+    "marks": 4,
+    "topic": "COM.features",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
+   }
+  ],
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "part": 1,
+  "q": 5,
+  "type": "written",
+  "marks": 8,
+  "parts": [
+   {
+    "label": "a.i",
+    "marks": 2,
+    "topic": "DES.conflict",
+    "skills": [],
+    "kind": "analysis",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": false,
+    "challenging": true
+   },
+   {
+    "label": "a.ii",
+    "marks": 2,
+    "topic": "DES.conflict",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "b",
+    "marks": 4,
+    "topic": "DES.ergonomics",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   }
+  ],
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "part": 1,
+  "q": 6,
+  "type": "written",
+  "marks": 8,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 4,
+    "topic": "DES.ergonomics",
+    "skills": [],
+    "kind": "analysis",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": false,
+    "challenging": true
+   },
+   {
+    "label": "b",
+    "marks": 4,
+    "topic": "DES.research",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   }
+  ],
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "part": 1,
+  "q": 7,
+  "type": "written",
+  "marks": 10,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 4,
+    "topic": "DES.opportunities",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "b",
+    "marks": 3,
+    "topic": "DES.success",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "c",
+    "marks": 3,
+    "topic": "DES.success",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   }
+  ],
+  "on_course": "yes",
+  "course_note": ""
+ }
+]

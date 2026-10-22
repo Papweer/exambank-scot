@@ -1,0 +1,630 @@
+[
+ {
+  "part": 1,
+  "q": 1,
+  "type": "written",
+  "marks": 14,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 2,
+    "topic": "CAD.uses",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "b",
+    "marks": 1,
+    "topic": "DRAW.dimensioning",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "c",
+    "marks": 3,
+    "topic": "VIEWS.developments",
+    "skills": [],
+    "kind": "reading",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "d",
+    "marks": 1,
+    "topic": "VIEWS.orthographic",
+    "skills": [],
+    "kind": "reading",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "e",
+    "marks": 1,
+    "topic": "VIEWS.true_shapes",
+    "skills": [],
+    "kind": "reading",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "f",
+    "marks": 1,
+    "topic": "VIEWS.true_shapes",
+    "skills": [],
+    "kind": "reading",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "g.i",
+    "marks": 1,
+    "topic": "VIEWS.developments",
+    "skills": [],
+    "kind": "reading",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "g.ii",
+    "marks": 1,
+    "topic": "VIEWS.developments",
+    "skills": [],
+    "kind": "reading",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "h",
+    "marks": 1,
+    "topic": "SOC.environment",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "i.i",
+    "marks": 1,
+    "topic": "VIEWS.sections",
+    "skills": [],
+    "kind": "reading",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "i.ii",
+    "marks": 1,
+    "topic": "VIEWS.sections",
+    "skills": [],
+    "kind": "reading",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   }
+  ],
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "part": 1,
+  "q": 2,
+  "type": "written",
+  "marks": 11,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 3,
+    "topic": "TYPES.informational",
+    "skills": [],
+    "kind": "analysis",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "b",
+    "marks": 2,
+    "topic": "SOC.environment",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "c",
+    "marks": 1,
+    "topic": "TYPES.informational",
+    "skills": [],
+    "kind": "reading",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "d",
+    "marks": 1,
+    "topic": "TYPES.informational",
+    "skills": [],
+    "kind": "analysis",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "e.i",
+    "marks": 1,
+    "topic": "TYPES.informational",
+    "skills": [],
+    "kind": "analysis",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "e.ii",
+    "marks": 1,
+    "topic": "TYPES.informational",
+    "skills": [],
+    "kind": "analysis",
+    "relationships": [],
+    "depends_on": [
+     "e.i"
+    ],
+    "given": "The most suitable type of informational graphic to present the data in Statistics A is a table.",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "f.i",
+    "marks": 1,
+    "topic": "TYPES.informational",
+    "skills": [],
+    "kind": "analysis",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "f.ii",
+    "marks": 1,
+    "topic": "TYPES.informational",
+    "skills": [],
+    "kind": "analysis",
+    "relationships": [],
+    "depends_on": [
+     "f.i"
+    ],
+    "given": "The most suitable type of informational graphic to present the data in Statistics B is a pie chart.",
+    "routine": true,
+    "challenging": false
+   }
+  ],
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "part": 1,
+  "q": 3,
+  "type": "written",
+  "marks": 21,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 6,
+    "topic": "CAD.modelling",
+    "skills": [],
+    "kind": "procedure",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": false,
+    "challenging": true
+   },
+   {
+    "label": "b",
+    "marks": 2,
+    "topic": "VIEWS.assembly",
+    "skills": [],
+    "kind": "reading",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "c",
+    "marks": 1,
+    "topic": "CAD.uses",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "d",
+    "marks": 2,
+    "topic": "CAD.uses",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "e",
+    "marks": 6,
+    "topic": "CAD.tools",
+    "skills": [],
+    "kind": "reading",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "f.i",
+    "marks": 1,
+    "topic": "DRAW.lines",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "f.ii",
+    "marks": 1,
+    "topic": "DRAW.lines",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "f.iii",
+    "marks": 1,
+    "topic": "DRAW.lines",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "g",
+    "marks": 1,
+    "topic": "VIEWS.sizes",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   }
+  ],
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "part": 1,
+  "q": 4,
+  "type": "written",
+  "marks": 15,
+  "parts": [
+   {
+    "label": "a",
+    "marks": 1,
+    "topic": "VIEWS.pictorial",
+    "skills": [],
+    "kind": "reading",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "b",
+    "marks": 5,
+    "topic": "DRAW.checking",
+    "skills": [],
+    "kind": "reading",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "c",
+    "marks": 3,
+    "topic": "CAD.modelling",
+    "skills": [],
+    "kind": "procedure",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
+   },
+   {
+    "label": "d",
+    "marks": 2,
+    "topic": "SOC.digital",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "e",
+    "marks": 2,
+    "topic": "DRAW.checking",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "f.i",
+    "marks": 1,
+    "topic": "VIEWS.sections",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "f.ii",
+    "marks": 1,
+    "topic": "VIEWS.assembly",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   }
+  ],
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "part": 1,
+  "q": 5,
+  "type": "written",
+  "marks": 10,
+  "parts": [
+   {
+    "label": "a.i",
+    "marks": 2,
+    "topic": "DTP.design",
+    "skills": [],
+    "kind": "analysis",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "a.ii",
+    "marks": 2,
+    "topic": "DTP.design",
+    "skills": [],
+    "kind": "analysis",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "a.iii",
+    "marks": 2,
+    "topic": "DTP.colour",
+    "skills": [],
+    "kind": "analysis",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "a.iv",
+    "marks": 2,
+    "topic": "DTP.design",
+    "skills": [],
+    "kind": "analysis",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "b",
+    "marks": 2,
+    "topic": "TECH.methods",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   }
+  ],
+  "on_course": "yes",
+  "course_note": ""
+ },
+ {
+  "part": 1,
+  "q": 6,
+  "type": "written",
+  "marks": 9,
+  "parts": [
+   {
+    "label": "a.i",
+    "marks": 1,
+    "topic": "DTP.techniques",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "a.ii",
+    "marks": 1,
+    "topic": "DTP.techniques",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "a.iii",
+    "marks": 1,
+    "topic": "DTP.techniques",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "a.iv",
+    "marks": 1,
+    "topic": "DTP.techniques",
+    "skills": [],
+    "kind": "recall",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "b",
+    "marks": 2,
+    "topic": "DTP.typography",
+    "skills": [],
+    "kind": "analysis",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "c",
+    "marks": 1,
+    "topic": "DTP.techniques",
+    "skills": [],
+    "kind": "procedure",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "d",
+    "marks": 2,
+    "topic": "DTP.techniques",
+    "skills": [],
+    "kind": "explanation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": true
+   }
+  ],
+  "on_course": "yes",
+  "course_note": ""
+ }
+]

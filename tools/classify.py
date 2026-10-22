@@ -264,11 +264,34 @@ def units(e):
                                                                   # with no marks of their own: old AH Mathematics 2009 Q13)
 
 
+SUPP_TEXT = 1500     # characters of a supplementary sheet's words given with a question
+
+
+def supp_text(e):
+    """the words of the supplementary sheets a question uses (Graphic Communication's, printed apart from the paper:
+    tools/supplements.py), each under its heading, cut at SUPP_TEXT characters: what its layouts and drawings say"""
+    import pymupdf
+    paper = e["source"]["paper"]
+    key = paper[:-len("_paper")]
+    sheets = load_json(os.path.join(COURSE_DIR, "index", f"{key}_supp.json"), [])
+    folder, year = key.rsplit("_", 1)
+    doc = pymupdf.open(os.path.join(COURSE_DIR, "papers", folder, f"{year}_supp.pdf"))
+    out = []
+    for sh in sheets:
+        if sh["n"] in e.get("supp", []):
+            words = " ".join(re.sub(r"\s+", " ", doc[p["page"]].get_text()) for p in sh["pages"])
+            words = re.sub(r"Looking for more resources\?.*?(Archive|$)", "", words).strip()
+            out.append(f"[{sh['title']}: {words[:SUPP_TEXT]}{'…' if len(words) > SUPP_TEXT else ''}]")
+    return out
+
+
 def question_text(e, q):
     version = series(e["source"]["paper"])["name"]
     marked = dict(units(e))
     out = [f"{q['source']['label']} ({version}):{'multiple choice' if e['type'] == 'mcq' else 'written'}, "
            f"{e['marks']} mark{'s' if e['marks'] != 1 else ''}", "", "QUESTION"]
+    if e.get("supp"):                                     # (its supplementary sheets: what it refers to)
+        out += ["SUPPLEMENTARY SHEETS (printed apart from the question, as drawings and layouts)"] + supp_text(e) + [""]
     out += lines(q["pieces"].get("stem", {}).get("objects", []))
     for p in q.get("parts", []):
         head = printed(p["label"]) + (f" [{p['marks']} mark{'s' if p['marks'] != 1 else ''}]" if p.get("marks") else "")

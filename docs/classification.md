@@ -295,3 +295,34 @@ print no statistics. AH Chemistry's run took them from the start (78 parts set, 
 - Open: reports before 2022 for Higher and AH (the Wayback Machine was offline), N5's 2016-2019 prose reports not read
   into `reports/prose.json`, no 2026 reports yet; whether the non-routine share should follow the SQA's A-type marks
   (the reports' higher-tariff parts) instead, which would be a relabelling by hand, not a run.
+
+## Graphic Communication and Design and Manufacture: where they stand
+
+- Classified 2026-10-22, the technologies family (`shared/classification/kinds/technologies.md`: drawing, reading,
+  procedure, calculation, analysis, explanation, recall; a part fitting two takes the kind most of its marks are for).
+  No relationships and no skills topics. Graphic Communication N5 64 questions (465 parts), Higher 56 (404), AH 50
+  (269); Design and Manufacture N5 102 (403), Higher 76 (223), AH 34 (107; two of them identical copies, labelled
+  once). Supplementary sheets go to the model as their words (`classify.supp_text`), the questions as text.
+- Tests on 2024 and an older paper of each (N5 GC and Higher GC 2016, AH GC 2018, N5 D&M 2015, Higher D&M 2016, AH D&M
+  2023: 70 questions, $4.72, most of it cache writes of six batches side by side), then the rest (240 questions,
+  $4.60: every request read the cache the tests had warmed): about $9.3 with the warm-ups. Merged;
+  `tools/check.py`: 0 problems in each.
+- One routine principle per subject, the same in its three taxonomies: a drawing standard, view, CAD or DTP technique,
+  design element, material, process or learnt account applied to the question's product or layout is routine however
+  many marks it carries; the higher-tariff 3D CAD modelling description and the ergonomics or evaluation parts that
+  need a link the product does not show are non-routine. Non-routine marks run low, as in Computing Science: N5 GC
+  0-20% a paper, Higher GC 0-19%, AH GC 0-20%, N5 D&M 0-17% (mostly 5-6%), Higher D&M 10-19%, AH D&M 0-15%.
+- Challenging: no item statistics after these schemes; the reports read part by part (2022-2026, `tools/reports.py`,
+  whose reading these reports changed: see `docs/adding_a_course.md`, step 6) and by hand (Higher GC 2023-2026, whose
+  reports name parts inside sentences, and Higher D&M 2016 and 2018: `reports/prose.json`). The run agreed with them on
+  N5 GC 95% (178 of 187), Higher GC 11 of 14 and 46 of 46 by hand, AH GC 78% (89 of 114), N5 D&M 98%, Higher D&M 96%
+  and 36 of 37 by hand, AH D&M 93%. Each disagreement was decided from its comment: N5 GC 2 set and 7 kept, Higher GC 1
+  and 2, AH GC 3 and 22 (most of its disagreements the reader's: "Many candidates pointed out errors that were not
+  related to British Standards", "Most candidates gave the same response for mpeg and 3gp", read as most managing),
+  N5 D&M 0 and 2, Higher D&M 3 and 1, AH D&M 0 and 3; all now agree. Shares: N5 GC 6-35% of parts, Higher GC 12-41%,
+  AH GC 9-64%, N5 D&M 3-35%, Higher D&M 25-50%, AH D&M 13-95% (2023, whose report found nearly every part demanding).
+- Off the course in part: N5 GC 1 question, AH GC 4, N5 D&M 4, Higher D&M 3.
+- AH D&M Section 1 asks about the candidate's own product research and is marked in bands: kept, each part labelled
+  as the others from its scheme's bands and what they ask for.
+- Open: the reports before 2022 (none found for Graphic Communication; Higher D&M's 2016 and 2018 read), no N5 or AH
+  prose reports; whether the non-routine share should follow the SQA's A-type marks.
