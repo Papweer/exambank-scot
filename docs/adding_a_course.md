@@ -262,6 +262,7 @@ COURSE=<course> .venv/bin/python tools/questions.py  # each question's regions (
 COURSE=<course> .venv/bin/python tools/marking.py    # each scheme's answers and rows
 COURSE=<course> .venv/bin/python tools/parts.py      # each written question's parts and marking rows
 COURSE=<course> .venv/bin/python tools/supplements.py   # supplementary sheets, where a paper has them
+COURSE=<course> .venv/bin/python tools/credits.py --print   # the acknowledgements, carried to their questions
 ```
 
 Each prints a line per paper: check the question numbers run without gaps and the parts have marking rows. Where a
@@ -344,6 +345,14 @@ Pitfalls:
   pages (a picture or drawing crossing the fold, or ink up to it), and the questions that name a sheet in their text.
   Check its line per paper: every sheet with the questions it is for, covers and blank pages ("DO NOT WRITE ON THIS
   PAGE", acknowledgements) left out.
+- Credits: `credits.py` reads each paper's "Acknowledgement of copyright" page (its supplementary sheets' too) into
+  `index/<folder>_<year>_credits.json`, by question and part; the export gives each question its own and the site
+  shows them (`docs/site.md`, "Credits"). Read every line of `--print`: each credit whole (a wrapped line run on, the
+  photographs listed one a line each its own), none of the setter's "every effort to trace" note left in. A CHECK line
+  is a credit naming parts its question lacks, or a picture's where its question prints none: look at the paper, and
+  where it numbers the credit wrongly (N5 Computing Science 2021: Q14 (a) for Q13's photograph), move it in
+  `credit_overrides.json` (`{paper: {"Q14 (a)": "Q13"}}`). A picture drawn as paths (a stock icon) counts where it is
+  in colour or curved enough; a plain one is flagged, and a credit for it is right as printed.
 - A question can run over ten pages (N5 Design and Manufacture's Q1, the workshop question): the index tools' limit
   is `common.MAX_PAGES` (16).
 - Graphic Communication and Design and Manufacture set most parts up before their label ("The company uses a cloud

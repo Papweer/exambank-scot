@@ -13,7 +13,8 @@ and writes
   site/data/<course>/taxonomy.json       the course's vocabulary for the filters, with its relationships typeset as
                                          the relationships sheet prints them (the course's relationships.json)
   site/data/<course>/profile.json        the course's series, exam, sample question… (profile(): what the site shows)
-  site/data/<course>/q/<id>.json         the full question (format 1), its formulas typeset (`maths`)
+  site/data/<course>/q/<id>.json         the full question (format 1), its formulas typeset (`maths`), its credits
+                                         (`credits`: its paper's acknowledgements, tools/credits.py)
   site/data/<course>/q/<id>/             its drawing files
   site/data/<course>/res/<id>.json       the course's sheets (data sheet, relationships sheet) as pages of images
   site/data/<course>/res/<id>/           their page images
@@ -24,7 +25,7 @@ and writes
 Questions are the converter's as extracted, with the words a printed paper lost put back from the course's
 text_overrides.json (converter/export.py). The fonts (site/fonts/sqa-font-*, its metrics) are tools/sqa_font.py's.
 """
-import os, re, shutil, sys
+import glob, os, re, shutil, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import pymupdf
 from common import COURSE, CONFIG, COURSE_DIR, SITE_DIR, PAPERS_DIR, source_label, calculator, newest_paper, load_pdf, load_json, save_json, \
@@ -314,7 +315,6 @@ def supplements(keep):
     pages of each sheet as images (res/<paper>-supp/<sheet>-<k>.png|jpg), with its heading, the questions it serves,
     each page's turn and whether its pages make one picture across the fold -> {paper: [sheet numbers by question]}
     for the index (keep: the questions exported, their papers' sheets the only ones written)"""
-    import glob
     out = {}
     for path in sorted(glob.glob(os.path.join(COURSE_DIR, "index", "*_supp.json"))):
         key = os.path.basename(path)[:-len("_supp.json")]
@@ -341,6 +341,18 @@ def supplements(keep):
     return out
 
 
+def credits(merged_into):
+    """each question's credits (tools/credits.py: index/<folder>_<year>_credits.json), an identical copy's with them
+    once: {question id: [credit]}"""
+    found, out = {}, {}
+    for path in glob.glob(os.path.join(COURSE_DIR, "index", "*_credits.json")):
+        found.update(load_json(path))
+    for qid, cs in sorted(found.items(), key=lambda x: x[0] in merged_into):   # (each kept question's own first)
+        own = out.setdefault(merged_into.get(qid, qid), [])
+        own += [c for c in cs if c not in own]
+    return out
+
+
 def profile(sheets):
     """what the site needs of the course beyond its questions (site/js/profiles.js puts it over its family's defaults):
     its subject family, its series, the share codes' order, the multiple-choice letters, its units' short names, the exam's sections
@@ -358,10 +370,12 @@ def main():
         sys.exit(f"{len(missing)} questions have no converter export (run tools/convert.py --all --stage all): {missing[:5]}")
     shutil.rmtree(OUT, ignore_errors=True)
     os.makedirs(os.path.join(OUT, "q"))
-    index, search, figures = [], {}, 0
+    index, search, figures, credited = [], {}, 0, credits(merged_into)
     for e in kept:
         dev = load_json(os.path.join(DEV_DIR, "q", f"{e['id']}.json"))
         q = question(e, dev)
+        if credited.get(e["id"]):
+            q["credits"] = credited[e["id"]]
         save_json(os.path.join(OUT, "q", f"{e['id']}.json"), q, indent=None)
         files = os.path.join(DEV_DIR, "q", e["id"])
         if os.path.isdir(files):

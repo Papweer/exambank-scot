@@ -2,9 +2,9 @@
 //   npm test                          (Firefox; BROWSER=chromium npm test for Chromium)
 // Serves the build on a free local port (site/serve.py: the page at every address, as a host serves it), walks every
 // page (Browse, a question's page by its address, Back and Forward, Practice in both modes and a shared set, the paper
-// builder with its covers, marking instructions, export and a share link, the editor briefly (a copy saved), My
-// library, the theme menu) and fails on any failed check, page error, console error, failed request or data file
-// fetched without its version.
+// builder with its covers, marking instructions, export and a share link, a question's credits on its page and on a built
+// paper's last page, the editor briefly (a copy saved), My library, the theme menu) and fails on any failed check, page
+// error, console error, failed request or data file fetched without its version.
 import { chromium, firefox } from "playwright";
 import path from "node:path";
 import { serveBuild } from "./serve.mjs";
@@ -340,6 +340,26 @@ if (await page.evaluate(() => SITE.courses.some(c => c.id === "higher-computing-
   await page.evaluate(id => bdSetSpace(`${id}|a@1`, 0), id);
   await until(() => !document.querySelector('.bd-space[data-part="a@1"]') || document.querySelector('.bd-space[data-part="a@1"]').offsetHeight < 1);
   check(shown && !await note(".bd-book .bd-block"), "the builder draws a working space under its note; closed, the note goes with it");
+}
+
+// ---------- credits (N5 Computing Science 2019 Q15(b)(ii)'s picture): under the question on its page, a part's with its
+// label; a built paper's last page lists them, as the papers do, only while the part is kept ----------
+if (await page.evaluate(() => SITE.courses.some(c => c.id === "n5-computing-science"))) {
+  const id = "modern_2019_p1_q15";
+  await page.evaluate(async id => { await loadCourse("n5-computing-science"); go("question", id); }, id);
+  await until(() => document.querySelector(".piece"));
+  check(await page.$eval(".q-credits", el => /^Acknowledgement of copyright\(b\)\(ii\) – Image is taken from /.test(el.textContent)).catch(() => false),
+        "a question's page shows its credits under it, a part's with its label");
+  const last = () => page.$$eval(".bd-book .bd-page", els => [els.at(-1).dataset.kind, els.at(-1).textContent]);
+  await page.evaluate(id => { state.basket = [id]; BD.keep.clear(); go("build"); }, id);
+  await until(() => document.querySelector(".bd-book .bd-page[data-kind='credits']"));
+  const [kind, text] = await last();
+  check(kind === "credits" && /Acknowledgement of copyright\s*Question 1 \(b\)\(ii\)\s*Image is taken from/.test(text),
+        "a built paper's last page lists its questions' credits by their numbers in it", `${kind}: ${text.slice(0, 120)}`);
+  await page.evaluate(id => { BD.keep.set(id, ["a"]); go("build"); }, id);
+  await until(() => document.querySelector(".bd-book .bd-page") && !document.querySelector(".bd-page[data-kind='credits']"));
+  check((await last())[0] === "blank", "a credit for a part left out is not listed");
+  await page.evaluate(id => BD.keep.delete(id), id);
 }
 
 // ---------- the theme menu: a scheme chosen is kept ----------
