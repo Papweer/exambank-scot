@@ -1,0 +1,29 @@
+// Synthetic page glyphs for the text tests: as the page model would hold them (a0, a1, across as read.ts sets them).
+import type { Glyphs, PageModel } from "../../pdf/page.ts";
+
+export interface Spec { c: string; x: number; y: number; sz?: number; w?: number; dir?: number }
+
+export function page(specs: Spec[]): PageModel {
+  const n = specs.length;
+  const g: Glyphs = {
+    n, c: specs.map((s) => s.c), font: new Uint16Array(n), size: Float64Array.from(specs, (s) => s.sz ?? 10), sy: new Float32Array(n).fill(1),
+    bold: new Uint8Array(n), italic: new Uint8Array(n), color: new Uint32Array(n), dir: Uint8Array.from(specs, (s) => s.dir ?? 0),
+    x: Float64Array.from(specs, (s) => s.x), y: Float64Array.from(specs, (s) => s.y), box: new Float64Array(4 * n), ink: new Float64Array(4 * n),
+    a0: new Float64Array(n), a1: new Float64Array(n), across: new Float64Array(n), seq: new Int32Array(n), raw: Int32Array.from(specs, (_, i) => i),
+    op: new Int32Array(n), ring: new Int32Array(n).fill(-1), outline: new Int32Array(n).fill(-1), px: new Float64Array(n).fill(NaN),
+    py: new Float64Array(n).fill(NaN), cls: new Uint32Array(n),
+  };
+  specs.forEach((s, k) => {
+    const sz = s.sz ?? 10, w = s.w ?? 0.5 * sz;
+    if ((s.dir ?? 0) === 0) {
+      g.box.set([s.x, s.y - 0.8 * sz, s.x + w, s.y + 0.2 * sz], 4 * k);
+      g.a0[k] = s.x; g.a1[k] = s.x + w; g.across[k] = s.y;
+    } else {                                     // (turned a quarter: up the page, dir (0, -1))
+      g.box.set([s.x - 0.8 * sz, s.y - w, s.x + 0.2 * sz, s.y], 4 * k);
+      g.a0[k] = -s.y; g.a1[k] = -s.y + w; g.across[k] = s.x;
+    }
+  });
+  const empty = { n: 0 } as never;
+  const pg = { doc: "test", index: 0, w: 600, h: 800, glyphs: g, drawings: empty, pictures: empty, paintOuts: empty } as unknown as PageModel;
+  return pg;
+}

@@ -11,6 +11,7 @@ import { FAMILIES, baseName, familyOf, type Family, type Role } from "./faces.ts
 import type { NameTable } from "./names.ts";
 import { pageDrawings, pagePictures, type Drawings, type PaintOuts, type Pictures } from "./paths.ts";
 import { rawDoc } from "./raw.ts";
+import { buildRows, type Rows } from "../text/rows.ts";
 import { readGlyphs } from "./read.ts";
 import type { Encoding } from "./symbols.ts";
 import { FontFlag, type RawDoc } from "./trace.ts";
@@ -47,6 +48,7 @@ export interface Glyphs {           // one row per glyph as read (after the read
 export interface PageModel {
   doc: SourceName; index: number; w: number; h: number;
   glyphs: Glyphs; drawings: Drawings; pictures: Pictures; paintOuts: PaintOuts;
+  rows(): Rows;                     // text/rows.ts, built once, on first use
 }
 
 export interface DocModel {
@@ -82,8 +84,10 @@ export function loadDoc(course: Course, source: SourceName, names: NameTable): D
       if (!pg) {
         const box = raw.pages[i]!.box;
         const { drawings, paintOuts } = pageDrawings(raw, i);
-        pg = { doc: source, index: i, w: round2(box[2]! - box[0]!), h: round2(box[3]! - box[1]!), drawings, paintOuts,
-          pictures: pagePictures(raw, i), glyphs: readGlyphs(doc, i, names, drawings) };
+        let rows: Rows | undefined;
+        const made: PageModel = { doc: source, index: i, w: round2(box[2]! - box[0]!), h: round2(box[3]! - box[1]!), drawings, paintOuts,
+          pictures: pagePictures(raw, i), glyphs: readGlyphs(doc, i, names, drawings), rows: () => (rows ??= buildRows(made)) };
+        pg = made;
         pages.set(i, pg);
       }
       return pg;
