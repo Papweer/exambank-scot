@@ -350,7 +350,8 @@ export function loadDoc(course: Course, source: SourceName, names: NameTable): D
 **Fields added to `PageModel` by this part** (`architecture.md`'s list stays authoritative):
 - `glyphs.outline: Int32Array`: the drawing a glyph was read from (outline characters), −1;
 - `glyphs.op: Int32Array`: the raw op, for replay;
-- `paintOuts`: opaque white fills, kept apart from the drawings (`{n, box, seq, op}`);
+- `paintOuts`: white fills without a stroke, kept apart from the drawings (`{n, box, seq, op, cover}`; `cover`: an
+  opaque rectangle, whose box is what it hides);
 - `pictures.kind`: IMAGE, IMAGE_MASK or SHADE.
 
 `seq` is Python's `sq` exactly (PyMuPDF's paint numbering), so the oracle compares it directly.
@@ -613,7 +614,7 @@ page.py's test by box shape (a zero-width "f", "i" or "l" at the start of an "f"
 | **Case** | A name of two letters drawn alike ("Il") takes the small one beside a small letter (same baseline within 0.5 pt, within 0.5 em), else the capital. | `_settle_case` |
 | **Placed by ink** | (a) A flipped glyph (5.4) is placed upright where its ink prints: `y = ink.top + ink.bottom − oy`, box `[x0, y − (y1 − oy), x1, y + (oy − y0)]`. (b) A glyph whose ink is at least 4/3 of its box's height (and not a barcode) takes its box's height from its ink: `box.y0 = ink.y0`, `box.y1 = ink.y1`. Both use the ink box from the kind (4.4), so no page render and no redaction. | `_unflip`, `_inked` (`INK_FONTS` gone) |
 | **Shafts** | A "¾" against an arrow (→←↔⟶⟵) or a "⎯" of the same font on its baseline (0.5 pt), within 0.3 em, becomes "⎯", repeated to a fixed point. | `_shafts` |
-| **Twins** | The same character printed again within `DOUBLE` (0.6 pt) of its origin, at a size within `OVERPRINT` (0.15) of its own, is one glyph. At the same size (within 0.01 pt) the first becomes bold. Spaces are never twins. | `_undouble` |
+| **Twins** | The same character printed again within `DOUBLE` (0.6 pt) of its origin, at a size within `OVERPRINT` (0.15) of its own, is one glyph. At the same size (within 0.01 pt) the first becomes bold. Spaces are never twins. The kept glyph's `last` is the last copy's paint number (what is painted over it is judged against the copy that shows). | `_undouble` |
 | **Halos** | A white glyph (exactly 0xFFFFFF) within `HALO` (0.5 em in x, 0.3 em in y) of the same letter (case-blind) at the same size (0.5 pt) in another colour is dropped. | `_halos` |
 | **Drawn circled numbers** | One or two digits (upright, black) centred in a ring drawing are one ① to ⑳, placed as sqa-font's. The ring is a closed shape 0.75-1.34 times as wide as tall, `CIRCLED_SIZE` 0.9-1.75 em of the digits; `_ring`'s test is 4+ curves, stroked with no fill or a white fill, or filled with 8+ curves. Nothing else may print inside it. `ring` = the drawing. | `_circled` (needs the drawings: runs after 5.7) |
 
@@ -714,7 +715,8 @@ For each fill or stroke path op (a merged fill+stroke is one), from its raw comm
    A part's box is the box of all its points, curve control points and `re`/`qu` corners included. This reproduces
    page.py's `(rect ∩ ctrl) ∪ ends`; the proof is in the comments of `_parts`.
 3. **Shown:** `_shown(box, items, window)` (5.3). The kept box is `box ∩ window` when they meet.
-4. **Paint-outs:** a fill of exactly white without a stroke goes to `paintOuts`.
+4. **Paint-outs:** a fill of exactly white without a stroke goes to `paintOuts`; it is a `cover` when it is a
+   rectangle (`re` items) painted at full alpha in groups at full alpha.
 5. **Kind.** `H` or `V` when every item is a line straight within `STRAIGHT` (0.6 pt) or a box thinner than `RULE`
    (2.5 pt), by the box's longer side; otherwise `SHAPE`. The items are judged rounded to 0.01 pt, as page.py did.
 6. **Masks and tiles.** A path op inside a soft mask's definition or a tile's cell is never a drawing; it still counts

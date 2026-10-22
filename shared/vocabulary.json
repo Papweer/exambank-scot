@@ -1,5 +1,5 @@
 {
- "about": "The pipeline's words and names as data (docs/rewrite/design): what the papers print that the pipeline reads as structure, not content. faces: the papers' font names by family, first match wins, on the name without its subset tag, case-insensitive; a name matching none is family \"other\" (roles, encodings and formula faces are behaviour, in pipeline/pdf/faces.ts). labels: pattern fragments of part labels. titles: the column titles of answer booklets and marking tables, as phrases. margin: the margin note. fixed: furniture phrases, matched on a row's compact text (spaces dropped, lower case): # a number, @ a letter, a dash any dash; where start, whole or anywhere; until: the terminator a phrase runs on to. acknowledgements, footer, sectionHeading and headingEnd: regular expressions on compact text (Python's). A course adds to these in its course.json \"vocabulary\" (lists appended).",
+ "about": "The pipeline's words and names as data (docs/rewrite/design): what the papers print that the pipeline reads as structure, not content. faces: the papers' font names by family, first match wins, on the name without its subset tag, case-insensitive; a name matching none is family \"other\" (roles, encodings and formula faces are behaviour, in pipeline/pdf/faces.ts). labels: pattern fragments of part labels. titles: the column titles of answer booklets and marking tables, as phrases. margin: the margin note. fixed: furniture phrases, matched on a row's compact text (spaces dropped, lower case): # a number, @ a letter, a dash any dash; where start, whole or anywhere; until: the terminator a phrase runs on to. acknowledgements, footer, sectionHeading, headingEnd and workingNote: regular expressions (Python's: \\d any digit), footer's on a word's text, the others' on compact text. A course adds to these in its course.json \"vocabulary\" (lists appended).",
  "faces": [
   {
    "match": "trebuchet ?2010",
@@ -285,5 +285,6 @@
  "continued": "continued",
  "footer": "^(page|Page|\\[Turn|\\[X\\d|\\[END|\\[BLANK|\\*X\\d)",
  "sectionHeading": "^section(\\d+|[a-z])",
- "headingEnd": "^[—–―-]\\d+marks$"
+ "headingEnd": "^[—–―-]\\d+marks$",
+ "workingNote": "^spaceforworkingandanswer"
 }

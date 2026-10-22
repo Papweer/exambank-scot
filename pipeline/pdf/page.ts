@@ -38,6 +38,7 @@ export interface Glyphs {           // one row per glyph as read (after the read
   ink: Float64Array;                // 4n: the ink box (the box for a glyph without ink)
   a0: Float64Array; a1: Float64Array; across: Float64Array;   // start and end along its direction, its baseline across
   seq: Int32Array;                  // paint order (PyMuPDF's numbering), shared with drawings and pictures
+  last: Int32Array;                 // the paint number of its last copy (a glyph printed twice, undouble's): what covers it
   raw: Int32Array;                  // the RawDoc glyph row it came from (−1: made by a reading)
   op: Int32Array;                   // the raw op it was painted by (replay)
   ring: Int32Array;                 // a circled number's ring drawing, −1

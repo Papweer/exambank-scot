@@ -79,7 +79,11 @@ pipeline/measures/textprofile.ts space, widest, lf, ps, scripts, right edge, ker
 pipeline/measures/furniture.ts furniture reasons per page, header bands, totals, footer line                  ~330
 pipeline/measures/document.ts  DocMeasures: the one-pass builder, its cache record                             ~90
 pipeline/tools/measuresdiff.ts measures and furniture against Python's caches (until stage 5)               ~150
-tools/rows_json.py             Python's rows, lines and chunks for chosen pages, as JSON (deleted at stage 5)  ~40
+pipeline/tools/match.ts        Python's glyphs and drawings paired with the page model's (pagediff's, shared)  ~70
+pipeline/tools/accepted.ts     accepted classes by stage: counting, reporting, recording (shared)             ~60
+pipeline/tools/rowsdiff.ts     rows, words, lines, chunks and row rules of sampled pages against Python's      ~110
+tools/rows_json.py             Python's rows, lines, chunks and row rules for chosen pages, as JSON            ~60
+tools/pages_json.py --measures Python's kept measures and footer lines before each source's pages              +30
 ```
 
 `page.ts`'s `rows()`, `space()` and `rules()` call into these lazily (`stage1-pdf.md` 4.2).
@@ -456,10 +460,9 @@ is computed from rows (5.9). Per document:
    - `seenDraw`: drawing boxes rounded;
    - `seenMargin` and `seenColumn`: margin and column rule keys, papers only.
 
-   Rounding uses `Math.round` on keys. Python's half-to-even only matters for exact .5 coordinates, and keys are
-   compared, not output; the diff shows any difference.
-2. **Titles.** A segment is a title run when its words split wholly into the vocabulary's titles. The phrase matcher
-   tries longest titles first; a title's second line under it counts ("mark" under "Max").
+   Keys round with `pyRound`, as Python's `round` (half to even): exact .5 coordinates are common on a 0.01 grid.
+2. **Titles.** A segment is a title run when its words split wholly into the vocabulary's titles (`matchTitles`: a
+   title whole, or its first or last words, so a title's second line under it counts: "mark" under "Max").
    - This replaces `HEADER_WORDS`, `CONNECTIVES`, the "awarded for" exception and the capital test.
    - It is checked against Python's header reasons on every scheme. A difference is a candidate for the titles list,
      not for code.
@@ -470,10 +473,8 @@ is computed from rows (5.9). Per document:
    4. **Footer:** at or below the footer line, matching the vocabulary's `footer`.
    5. **Working note.**
    6. **Fixed phrase.** A vocabulary `fixed` entry matches. With `until`, the phrase runs on over following rows (each
-      within 2 em below the last) until a row ending in the terminator. A phrase opening "(" or "[" runs on to the row
-      closing it.
-
-      This one mechanism replaces `RUNS_ON` and the bracketed-second-line rule.
+      within 2 em below the last) until a row ending in the terminator (`RUNS_ON`, as data). A fixed phrase or footer
+      opening "(" or "[" without closing it takes the next row within 2 em that closes it (Python's rule, kept).
    7. **Section heading's end** (papers), and the bold rows under a section heading.
    8. **Repeated:** a row seen on `REPEATS` (3) or more pages at its place, in a band, unless a sentence the body also
       prints. Also a running heading in the top band seen 3+ times (6+ characters).
@@ -491,9 +492,9 @@ is computed from rows (5.9). Per document:
      changes.
 6. **Drawn text:** on papers of courses whose `unknown_faces` is `"drawn"`, a glyph in family `other`.
 7. **Header bands** (`_header_bands`): bands of header rows within `join` (20 pt), grown to their shading, empty
-   shading and the rules framing them. Rules come from the rule-line levels spanning half the titles' width.
-   `stage2-structure.md` redefines the scheme header band as "the table row whose text is all titles"; until then this
-   port is exact.
+   shading and the rules framing them (drawings at most 1.5 pt tall and 20 pt long, at one height spanning half the
+   titles' width), ported exactly. `stage2-structure.md` redefines the scheme header band as "the table row whose
+   text is all titles".
 8. **Drawings:**
    - in a band → header;
    - repeated (3+ pages, in bands) → repeated;
@@ -501,14 +502,18 @@ is computed from rows (5.9). Per document:
    - column rules: an upright in the middle third, half the page tall, or seen 3+ times, with no level rule crossing
      it, plus the rule across the page its band ends on;
    - margin boxes.
-9. **Rule pieces:** `_rule_pieces` becomes "a repeated piece whose chain (rule lines) runs on past repeated pieces is
-   the chain's". The chain is the unit: its pieces are furniture together or not at all.
+9. **Rule pieces** (`_rule_pieces`), ported exactly: a repeated piece with an unmarked piece on its line (to a point)
+   within `JOIN` (2 pt) of either end is the rule's, repeated until nothing changes.
 
-Totals are read from the "total" glyphs' words as Python reads them.
+Totals are the words marked "total" whose glyphs are still totals after the later passes.
+
+**Built:** `measures/profile.ts`, `measures/furniture.ts` (with `footerLine`), the vocabulary's regular expressions
+compiled once (`v.re`, Python's `\d` as any digit) and its `workingNote`. Barcodes are the barcode family's glyphs;
+drawn text is the family `other`.
 
 ### 5.9 The footer line
 
-`footer(page)` is `common.footer_y` over the page's words instead of MuPDF's words:
+`footerLine(page)` is `common.footer_y` over the page's words instead of MuPDF's words:
 - words below 88% of the height whose text matches `footer`, unless a word on their line ends within 12 pt before
   them (a sentence running into "Page thirty-five");
 - the top of those, else 97% of the height;
@@ -578,7 +583,12 @@ relationships sheet with turned text.
 2. **Hidden under paint-outs** (5.8 step 5): glyphs Python kept that a white box covers.
 3. **Header by phrases** (5.8 step 2): any difference is reviewed; titles are added to the vocabulary rather than
    code.
-4. **Footer from the page's words** (5.9): footer lines within a fraction of a point of Python's.
+4. **Footer from the page's words** (5.9): the words' boxes are one em tall where MuPDF's reach the font's ascender,
+   so the line is lower: 1.4 pt in Trebuchet at 11 pt, 8.9 pt under a barcode font. A row between the two lines
+   changes its reason to or from footer (a "[Turn over" Python called a fixed phrase). Measured:
+   `footer-from-words`.
+5. **Hidden by picture boxes:** a glyph under an opaque picture whose box or number differs from Python's (the page
+   diff's picture clips).
 
 **Exit:** every document's measures equal Python's or in an accepted class; the 40 pages' rows, lines and chunks
 equal.
@@ -593,7 +603,7 @@ equal.
 | 2.4 | Segments, scripts, lines, normalisations | `text/rows.ts` | 2.3 | `lines.test.ts`; lines and levels of the 40 pages equal Python's. Done: 2,022 of 2,024 lines the same, levels and snapped baselines included; the other is the page model's kept "⇒" (and one page's order, from brackets as tall as their ink). Candidates come from a sorted index of baselines and are taken in segment order, so Python's ties fall as they fell. |
 | 2.5 | Chunks | `text/chunks.ts` | 2.4 | `chunks.test.ts`; chunks of the 40 pages equal Python's (with Python's measures as input). Done: every line both have cut twice (plain, and with the page's line starts as a multiple-choice piece), with Python's text profile, the page's vertical rules and its small shapes as strokes: 4,042 of 4,044 the same; the other is the page model's "0" for a space (old AH Mathematics 2013 MS, names improved), cut both ways. |
 | 2.6 | Rule lines | `structure/rulelines.ts` | 1.7, 2.1 | `rulelines.test.ts`; `rowRules` equals spec's `_row_rules` on every page of three old schemes; Higher 2023 P2 Q9's page chained in under 50 ms. Done: row rules the same on all 62 pages of old Higher Physics 2009, old Higher Chemistry 2010 and old AH Physics 2010's schemes (their rows, lines and chunks too) and on the 40 sample pages; Q9's page in 22-31 ms once warm (115 ms the first call in a fresh process). |
-| 2.7 | Profile, footer, furniture, totals | `measures/profile.ts`, `furniture.ts` | 2.2-2.6 | `furniture.test.ts`; `measuresdiff` on N5 Physics and Higher Chemistry (old and revised), classes only. |
+| 2.7 | Profile, footer, furniture, totals | `measures/profile.ts`, `furniture.ts` | 2.2-2.6 | `furniture.test.ts`; `measuresdiff` on N5 Physics and Higher Chemistry (old and revised), classes only. Done (`pipeline/tools/measuresdiff.ts`, glyphs and drawings paired as the page diff pairs them, `tools/match.ts`; classes in `accepted.json`, stage "measures"): profiles, totals and every glyph's and drawing's reason the same on all 72 documents (2,343 pages) but for three classes: `footer-from-words` (the line on every page, and 47 "[Turn over" glyphs footer for fixed phrase), `hidden-under-paint-outs` (8 glyphs under opaque white rectangles, checked on renders: revised 2015 P Q17's "+ 1/2" under the "+ ½" set over it, an ammeter's first "A", a bond's hidden "H") and `hidden-by-picture-boxes` (1 space). The fixed phrases (2.2) agree everywhere. |
 | 2.8 | Text profile, the document record and its cache | `measures/textprofile.ts`, `document.ts` | 2.7 | `measuresdiff` on every course, classes recorded; a document's measures under 50 ms. |
 
 ## 10. Risks

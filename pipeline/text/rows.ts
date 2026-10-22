@@ -5,6 +5,8 @@
 // along), cut where the baseline moves BASELINE from the row's first glyph, each sorted along; a space lying on its
 // row's letters is dropped; a row of primes alone a little above another row joins it; rows are ordered by (top, left).
 // Words split a row at spaces and at gaps wider than WORD_GAP em.
+//   wordsOf(page, ids), textOf(page, ids), boxOf(page, ids): lines.py's words, text and box over any of a page's glyphs
+//   in order (a row, or a segment of its words without their spaces)
 
 import { isAlnum, isDigit, isSpace, split as pySplit } from "../core/chars.ts";
 import { pyRound } from "../core/py.ts";
@@ -107,6 +109,37 @@ export function buildRows(pg: PageModel): Rows {
   out.start[keyed.length] = at;
   out.wordStart = Int32Array.from(wordStarts);
   return out;
+}
+
+export function wordsOf(pg: PageModel, ids: ArrayLike<number>): number[][] {
+  const g = pg.glyphs, out: number[][] = [];
+  let cur: number[] = [], prev = -1;
+  for (let i = 0; i < ids.length; i++) {
+    const k = ids[i]!;
+    if (isSpace(g.c[k]!)) { if (cur.length) { out.push(cur); cur = []; } prev = k; continue; }
+    if (cur.length && prev >= 0 && !isSpace(g.c[prev]!) && g.a0[k]! - (g.a0[prev]! + (g.box[4 * prev + 2]! - g.box[4 * prev]!)) > WORD_GAP * g.size[k]!) {
+      out.push(cur); cur = [];
+    }
+    cur.push(k); prev = k;
+  }
+  if (cur.length) out.push(cur);
+  return out;
+}
+
+export function textOf(pg: PageModel, ids: ArrayLike<number>): string {
+  let t = "";
+  for (let i = 0; i < ids.length; i++) t += pg.glyphs.c[ids[i]!]!;
+  return t;
+}
+
+export function boxOf(pg: PageModel, ids: ArrayLike<number>): [number, number, number, number] {
+  const b = pg.glyphs.box;
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for (let i = 0; i < ids.length; i++) {
+    const k = 4 * ids[i]!;
+    x0 = Math.min(x0, b[k]!); y0 = Math.min(y0, b[k + 1]!); x1 = Math.max(x1, b[k + 2]!); y1 = Math.max(y1, b[k + 3]!);
+  }
+  return [x0, y0, x1, y1];
 }
 
 /** lines.py's _on_letters: a space whose centre lies ON_LETTER inside a run of the row's letters (touching within 0.3) */

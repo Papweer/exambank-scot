@@ -41,7 +41,10 @@ export interface Drawings {
   op: Int32Array; op2: Int32Array;           // the raw op; a merged stroke's op, −1
   items: PathItems;
 }
-export interface PaintOuts { n: number; box: Float64Array; seq: Int32Array; op: Int32Array }
+export interface PaintOuts {
+  n: number; box: Float64Array; seq: Int32Array; op: Int32Array;
+  cover: Uint8Array;              // a rectangle painted opaque: its box is what it hides
+}
 export interface Pictures {
   n: number;
   kind: Uint8Array;               // Picture: IMAGE, IMAGE_MASK, SHADE, TILE
@@ -308,7 +311,7 @@ export function pageDrawings(raw: RawDoc, p: number): { drawings: Drawings; pain
   const d = { kind: [] as number[], box: [] as number[], fill: [] as number[], stroke: [] as number[], width: [] as number[],
     dash: [] as number[], seq: [] as number[], op: [] as number[], op2: [] as number[], start: [0], ikind: [] as number[],
     xy: [] as number[], cmd: [] as number[] };
-  const po = { box: [] as number[], seq: [] as number[], op: [] as number[] };
+  const po = { box: [] as number[], seq: [] as number[], op: [] as number[], cover: [] as number[] };
   for (const path of paths) {
     if (ops.within[path.op]) continue;            // (a soft mask's definition or a tile's cell: never printed)
     normalise(path.items);
@@ -319,6 +322,7 @@ export function pageDrawings(raw: RawDoc, p: number): { drawings: Drawings; pain
       const cut = meet(box0, window), box = empty(cut) ? box0 : cut;
       if (fill === WHITE && path.stroke === -1) {
         po.box.push(...box.map(r2)); po.seq.push(ops.seq[path.op]!); po.op.push(path.op);
+        po.cover.push(ops.alpha[path.op] === 1 && ops.galpha[path.op] === 1 && idx.every((i) => path.items.kind[i] === Item.RE) ? 1 : 0);
         continue;
       }
       d.kind.push(drawKind(box, path.items, idx));
@@ -341,7 +345,7 @@ export function pageDrawings(raw: RawDoc, p: number): { drawings: Drawings; pain
       stroke: Int32Array.from(d.stroke), width: Float32Array.from(d.width), dash: Uint8Array.from(d.dash), seq: Int32Array.from(d.seq),
       op: Int32Array.from(d.op), op2: Int32Array.from(d.op2),
       items: { start: Int32Array.from(d.start), kind: Uint8Array.from(d.ikind), xy: Float64Array.from(d.xy), cmd: Int32Array.from(d.cmd) } },
-    paintOuts: { n: po.seq.length, box: Float64Array.from(po.box), seq: Int32Array.from(po.seq), op: Int32Array.from(po.op) },
+    paintOuts: { n: po.seq.length, box: Float64Array.from(po.box), seq: Int32Array.from(po.seq), op: Int32Array.from(po.op), cover: Uint8Array.from(po.cover) },
   };
 }
 

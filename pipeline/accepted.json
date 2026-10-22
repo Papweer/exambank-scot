@@ -126,5 +126,33 @@
    "n5-graphic-communication": 34,
    "n5-physics": 811
   }
+ },
+ {
+  "id": "footer-from-words",
+  "stage": "measures",
+  "reason": "The footer line from the page model's word boxes (one em tall, stage1-text 5.9), where Python took MuPDF's word boxes (to the font's ascender): 1.4 pt lower in Trebuchet at 11 pt, 8.9 pt under a barcode font's tall ascender; a row between the two lines changes its reason to or from footer (a \"[Turn over\" a fixed phrase in Python's)",
+  "accepted": "2026-10-22",
+  "counts": {
+   "n5-physics": 822,
+   "higher-chemistry": 1310
+  }
+ },
+ {
+  "id": "hidden-under-paint-outs",
+  "stage": "measures",
+  "reason": "Glyphs a later white paint-out covers are hidden (stage1-text 5.8, step 5), where Python kept them",
+  "accepted": "2026-10-22",
+  "counts": {
+   "higher-chemistry": 8
+  }
+ },
+ {
+  "id": "hidden-by-picture-boxes",
+  "stage": "measures",
+  "reason": "Glyphs hidden, or not, under an opaque picture whose box or paint number differs from Python's (the page diff's picture-clips: pictures cut exactly by their clips)",
+  "accepted": "2026-10-22",
+  "counts": {
+   "n5-physics": 1
+  }
  }
 ]

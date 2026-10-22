@@ -18,9 +18,9 @@ import { ROOT } from "../core/root.ts";
 import { buildNames } from "../pdf/names.ts";
 import { loadDoc, type DocModel, type PageModel } from "../pdf/page.ts";
 import { Item } from "../pdf/paths.ts";
-import { Cmd, Op } from "../pdf/trace.ts";
+import { Differences, type Example, type Rule } from "./accepted.ts";
+import { Found, TOL, matchDrawings, matchGlyphs, pythonNumbers } from "./match.ts";
 
-const TOL = 0.02;
 const { values, positionals } = parseArgs({ allowPositionals: true, options: { examples: { type: "string" }, json: { type: "string" }, record: { type: "boolean" } } });
 const [course, ...sources] = positionals;
 if (!course) throw new Error("usage: pagediff COURSE [SOURCE...] [--examples N] [--json FILE]");
@@ -32,11 +32,11 @@ interface PyDrawing { k: string; r: number[]; fill: string | null; stroke: strin
 interface PyPicture { r: number[]; px?: number[]; mask?: number }
 interface PyPage { source: string; page: number; w: number; h: number; glyphs: PyGlyph[]; drawings: PyDrawing[]; pictures: PyPicture[] }
 
-// The accepted classes: what each explains is code, its reason and recorded counts data (pipeline/accepted.json).
-type Ex = Record<string, unknown> & { python?: unknown; ours?: unknown };
+// The accepted classes (accepted.ts, stage "page")
+type Ex = Example;
 const sameX = (e: Ex) => { const a = e.python as number[], b = e.ours as number[]; return Math.abs(a[0]! - b[0]!) <= 0.03 && Math.abs(a[2]! - b[2]!) <= 0.03; };
 const NAMES_IMPROVED = new Set([" →ﬁ", " →0", "d→ ", "�→ "]);
-const CLASSES: { id: string; explains: (kind: string, e: Ex) => boolean }[] = [
+const CLASSES: Rule[] = [
   { id: "ink-boxes", explains: (k, e) => k === "glyph bb" && sameX(e) },
   { id: "flipped-by-ink", explains: (k) => k === "glyph y" },
   { id: "names-improved", explains: (k, e) => k === "glyph c" && NAMES_IMPROVED.has(`${e.python}→${e.ours}`) },
@@ -47,18 +47,7 @@ const CLASSES: { id: string; explains: (kind: string, e: Ex) => boolean }[] = [
   { id: "tiles", explains: (k) => k.endsWith("(tile)") },
   { id: "picture-clips", explains: (k) => k.startsWith("picture") },
 ];
-const ACCEPTED = path.join(ROOT, "pipeline", "accepted.json");
-interface Accepted { id: string; stage: string; reason: string; accepted: string; counts: Record<string, number> }
-
-const counts = new Map<string, number>(), examples = new Map<string, unknown[]>(), byClass = new Map<string, number>();
-function note(kind: string, example: Ex): void {
-  const cls = CLASSES.find((c) => c.explains(kind, example));
-  if (cls) { byClass.set(cls.id, (byClass.get(cls.id) ?? 0) + 1); kind = `${cls.id}: ${kind}`; }
-  counts.set(kind, (counts.get(kind) ?? 0) + 1);
-  const list = examples.get(kind) ?? [];
-  if (list.length < EXAMPLES) list.push(example);
-  examples.set(kind, list);
-}
+const diffs = new Differences("page", CLASSES, EXAMPLES), note = (kind: string, e: Ex) => diffs.note(kind, e);
 const near = (a: number, b: number) => Math.abs(a - b) <= TOL;
 const nearAll = (a: readonly number[], b: readonly number[]) => a.length === b.length && a.every((v, i) => near(v, b[i]!));
 const hex = (v: number) => (v === 0 ? null : `#${v.toString(16).padStart(6, "0")}`);
@@ -74,32 +63,15 @@ function ours(doc: DocModel, pg: PageModel, k: number): PyGlyph {
 
 function glyphs(doc: DocModel, pg: PageModel, py: PyGlyph[], where: string): void {
   const mine = Array.from({ length: pg.glyphs.n }, (_, k) => ours(doc, pg, k)), used = new Uint8Array(mine.length);
-  const cells = new Map<string, number[]>(), cell = (x: number, y: number) => `${Math.round(x * 20)},${Math.round(y * 20)}`;
-  mine.forEach((g, k) => { const c = cell(g.x, g.y); (cells.get(c) ?? cells.set(c, []).get(c)!).push(k); });
-  const candidates = (g: PyGlyph) => {
-    const out: number[] = [], cx = Math.round(g.x * 20), cy = Math.round(g.y * 20);
-    for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) out.push(...(cells.get(`${cx + i},${cy + j}`) ?? []));
-    return out.sort((a, b) => a - b).filter((k) => !used[k] && near(mine[k]!.x, g.x) && near(mine[k]!.y, g.y));
-  };
-  const pairs: [PyGlyph, PyGlyph][] = [], left: PyGlyph[] = [];
-  for (const g of py) {
-    const k = candidates(g).find((k) => mine[k]!.c === g.c);
-    if (k === undefined) { left.push(g); continue; }
-    used[k] = 1; pairs.push([g, mine[k]!]);
-  }
-  const byInk = (g: PyGlyph) => mine.findIndex((o, k) => !used[k] && o.c === g.c && near(o.x, g.x) && Math.abs(o.y - g.y) <= 0.5);
-  for (const g of left) {
-    const k = candidates(g)[0];
-    if (k === undefined) {
-      const m = byInk(g);
-      if (m >= 0) { used[m] = 1; note("glyph y", { where, c: g.c, f: g.f, x: g.x, python: g.y, ours: mine[m]!.y }); continue; }
-      note("glyph: Python's alone", { where, c: g.c, f: g.f, x: g.x, y: g.y, sq: g.sq });
-      continue;
-    }
-    used[k] = 1;
-    note("glyph c", { where, python: g.c, ours: mine[k]!.c, f: g.f, x: g.x, y: g.y });
-    pairs.push([g, mine[k]!]);
-  }
+  const { ours: pair, how } = matchGlyphs(pg, py), pairs: [PyGlyph, PyGlyph][] = [];
+  py.forEach((g, j) => {
+    const k = pair[j]!;
+    if (k >= 0) used[k] = 1;
+    if (how[j] === Found.SAME) pairs.push([g, mine[k]!]);
+    else if (how[j] === Found.CHAR) { note("glyph c", { where, python: g.c, ours: mine[k]!.c, f: g.f, x: g.x, y: g.y }); pairs.push([g, mine[k]!]); }
+    else if (how[j] === Found.Y) note("glyph y", { where, c: g.c, f: g.f, x: g.x, python: g.y, ours: mine[k]!.y });
+    else note("glyph: Python's alone", { where, c: g.c, f: g.f, x: g.x, y: g.y, sq: g.sq });
+  });
   mine.forEach((g, k) => {
     if (!used[k]) note("glyph: ours alone", { where, c: g.c, f: g.f, x: g.x, y: g.y, sq: g.sq,
       rawdictDrops: rawdictDrops(doc, pg.index).some(([x, y]) => Math.abs(x - g.x) <= 0.1 && Math.abs(y - g.y) <= TOL) });
@@ -149,21 +121,8 @@ function rawdictDrops(doc: DocModel, p: number): [number, number][] {   //  befo
 
 const ITEM = ["l", "c", "re", "qu"];
 
-/** our drawings with Python's drawing numbers: paint numbers less the paths with no lines or curves before them */
 function drawings(doc: DocModel, pg: PageModel, py: PyDrawing[], where: string): void {
-  const raw = doc.raw.pages[pg.index]!, ops = raw.ops, dseq = new Int32Array(ops.n).fill(-1), opOf = new Map<number, number>();
-  for (let op = 0, n = 0; op < ops.n; op++) {
-    if (ops.seq[op]! < 0) continue;
-    const k = ops.kind[op]!;
-    if (k === Op.FILL_PATH || k === Op.STROKE_PATH) {
-      let drawn = false;
-      for (let c = ops.first[op]!, end = c + ops.count[op]!; c < end && !drawn; c++) drawn = raw.paths.cmd[c] === Cmd.LINE || raw.paths.cmd[c] === Cmd.CURVE;
-      if (!drawn) continue;
-    }
-    opOf.set(n, op);
-    dseq[op] = n++;
-  }
-  const d = pg.drawings, used = new Uint8Array(d.n);
+  const ops = doc.raw.pages[pg.index]!.ops, { number, opOf } = pythonNumbers(doc, pg), d = pg.drawings, used = new Uint8Array(d.n);
   const box = (i: number) => [...d.box.subarray(4 * i, 4 * i + 4)];
   const items = (i: number) => {
     const out: (string | number)[][] = [];
@@ -173,20 +132,15 @@ function drawings(doc: DocModel, pg: PageModel, py: PyDrawing[], where: string):
     }
     return out;
   };
-  const bySeq = new Map<number, number[]>();
-  for (let i = 0; i < d.n; i++) { const s = dseq[d.op[i]!]!; (bySeq.get(s) ?? bySeq.set(s, []).get(s)!).push(i); }
-  for (const p of py) {
-    const list = (bySeq.get(p.sq) ?? []).filter((i) => !used[i]);
-    let i = list.find((i) => nearAll(box(i), p.r));
-    if (i === undefined) {
-      i = list[0];
-      if (i === undefined) {
-        const op = opOf.get(p.sq);
-        note("drawing: Python's alone", { where, sq: p.sq, k: p.k, r: p.r, mask: op === undefined ? -1 : ops.within[op]! & 1 });
-        continue;
-      }
-      note("drawing r", { where, sq: p.sq, python: p.r, ours: box(i) });
+  const { ours: pair, exact } = matchDrawings(doc, pg, py);
+  py.forEach((p, j) => {
+    const i = pair[j]!;
+    if (i < 0) {
+      const op = opOf.get(p.sq);
+      note("drawing: Python's alone", { where, sq: p.sq, k: p.k, r: p.r, mask: op === undefined ? -1 : ops.within[op]! & 1 });
+      return;
     }
+    if (!exact[j]) note("drawing r", { where, sq: p.sq, python: p.r, ours: box(i) });
     used[i] = 1;
     const ex = (field: string, a: unknown, b: unknown) => note(`drawing ${field}`, { where, sq: p.sq, r: p.r, python: a, ours: b });
     const k = ["h", "v", "shape"][d.kind[i]!];
@@ -199,8 +153,8 @@ function drawings(doc: DocModel, pg: PageModel, py: PyDrawing[], where: string):
     if (mine.length !== p.items.length || mine.some((it, j) => it[0] !== p.items[j]![0] || !nearAll(it.slice(1) as number[], p.items[j]!.slice(1) as number[]))) {
       ex("items", p.items.slice(0, 3), mine.slice(0, 3));
     }
-  }
-  for (let i = 0; i < d.n; i++) if (!used[i]) note("drawing: ours alone", { where, sq: dseq[d.op[i]!], r: box(i) });
+  });
+  for (let i = 0; i < d.n; i++) if (!used[i]) note("drawing: ours alone", { where, sq: number[d.op[i]!], r: box(i) });
 }
 
 function pictures(pg: PageModel, py: PyPicture[], where: string): void {
@@ -256,24 +210,6 @@ for await (const line of readline.createInterface({ input: python.stdout })) {
   drawings(doc, pg, py.drawings, where);
   pictures(pg, py.pictures, where);
 }
-const report = { course, pages: pagesSeen, classes: Object.fromEntries([...byClass].sort()), counts: Object.fromEntries([...counts].sort()),
-  examples: Object.fromEntries(examples) };
-if (values.json) fs.writeFileSync(values.json, JSON.stringify(report, null, 1));
-const accepted = JSON.parse(fs.readFileSync(ACCEPTED, "utf8")) as Accepted[];
-let bad = 0;
+if (values.json) fs.writeFileSync(values.json, diffs.json({ course, pages: pagesSeen }));
 console.log(`${course}: ${pagesSeen} pages`);
-for (const a of accepted) {
-  const n = byClass.get(a.id) ?? 0, was = a.counts[course] ?? 0;
-  if (values.record) { if (n) a.counts[course] = n; else delete a.counts[course]; }
-  const grown = !values.record && n > was * 1.1 && n > was;
-  if (grown) bad++;
-  if (n || was) console.log(`  ${a.id}: ${n}${grown ? ` (recorded ${was}: grown)` : ""}`);
-}
-for (const [k, n] of [...counts].sort()) {
-  if (CLASSES.some((c) => k.startsWith(`${c.id}: `))) continue;
-  bad++;
-  console.log(`  NOT ACCEPTED ${k}: ${n}`);
-  for (const e of examples.get(k) ?? []) console.log(`    ${JSON.stringify(e)}`);
-}
-if (values.record) fs.writeFileSync(ACCEPTED, JSON.stringify(accepted, null, 1) + "\n");
-process.exitCode = bad ? 1 : 0;
+process.exitCode = diffs.report(course, values.record === true) ? 1 : 0;

@@ -148,7 +148,7 @@ pipeline/
     cli.ts, pool.ts, worker.ts, scheduler.ts, watchdog.ts, context.ts, reports.ts, progress.ts
   tools/       regress.ts, explain.ts (stage 1); serve.ts, fit-area.ts (stage 2); fit-mathjax.ts (stage 3);
                export-site.ts, glyphsheet.ts, fontcheck.ts (stage 4); rekey.ts, pagediff.ts, measuresdiff.ts,
-               indexdiff.ts (stage 1 oracle tools, deleted at stage 5)
+               rowsdiff.ts, indexdiff.ts, with match.ts and accepted.ts (stage 1 oracle tools, deleted at stage 5)
   test/        node:test units, one folder per area; fixtures/ (synthetic, or small extracts of page models)
   accepted.json  reviewed classes of difference
 site/js/core/  shared with the site and editor (plain JavaScript with .d.ts beside each module):
@@ -207,7 +207,8 @@ export interface Course {
 export interface PageModel {
   doc: SourceName; index: number; w: number; h: number;
   glyphs: Glyphs; drawings: Drawings; pictures: Pictures;
-  paintOuts: { n: number; box: Float64Array; seq: Int32Array; op: Int32Array };   // opaque white fills
+  paintOuts: { n: number; box: Float64Array; seq: Int32Array; op: Int32Array;     // white fills without a stroke
+               cover: Uint8Array };   // an opaque rectangle: its box is what it hides (furniture's hidden text)
   rows(): Rows;                   // text/rows.ts, built once, lazily
   lines(): Lines;                 // text/rows.ts: segments with scripts attached, once, lazily
   space(): PageIndex;             // core/spatial.ts over glyphs, drawings and pictures, built once, lazily
@@ -227,6 +228,7 @@ export interface Glyphs {         // one row per glyph as read (after the readin
   ink: Float64Array;              // 4n: the ink box
   a0: Float64Array; a1: Float64Array; across: Float64Array;   // extents and baseline in the glyph's own direction
   seq: Int32Array;                // paint order (PyMuPDF's numbering), shared with drawings and pictures
+  last: Int32Array;               // the paint number of its last copy (a glyph printed twice, merged): what covers it
   raw: Int32Array;                // the RawDoc glyph row it came from (-1: made by a reading)
   op: Int32Array;                 // the raw op it was painted by (replay)
   ring: Int32Array;               // a circled number's ring drawing, -1

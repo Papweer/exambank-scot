@@ -34,7 +34,7 @@ type M6 = [number, number, number, number, number, number];
 /** a glyph while the readings work on it: page.py's dict, with what the model adds */
 export interface G {
   c: string; font: number; fname: string; sz: number; b: boolean; i: boolean; col: number; dir: [number, number];
-  x: number; y: number; bb: Rect; sq: number; px?: number; py?: number; ring?: number;
+  x: number; y: number; bb: Rect; sq: number; last?: number; px?: number; py?: number; ring?: number;
   raw: number; op: number; sy: number; ink: Rect | null; barcode: boolean;
 }
 
@@ -268,22 +268,27 @@ function shafts(glyphs: G[]): G[] {
   return glyphs;
 }
 
+const NEIGHBOURS = [[0, 0], [-1, -1], [-1, 0], [-1, 1], [0, -1], [0, 0], [0, 1], [1, -1], [1, 0], [1, 1]] as const;
+const cellOf = (ky: number, kx: number) => (ky + 1e6) * 4e6 + (kx + 1e6);
+
 /** a glyph printed twice a hair apart is one bold glyph; printed again on its origin at another size, one glyph */
 function undouble(glyphs: G[]): G[] {
-  const seen = new Map<string, G>(), out: G[] = [];
+  const seen = new Map<string, Map<number, G>>(), out: G[] = [];   // (by character, then by cell)
   for (const g of glyphs) {
     if (isSpace(g.c)) { out.push(g); continue; }
     const ky = pyRound(g.y / DOUBLE), kx = pyRound(g.x / DOUBLE);
-    let twin: G | undefined;
-    for (const [dy, dx] of [[0, 0], [-1, -1], [-1, 0], [-1, 1], [0, -1], [0, 0], [0, 1], [1, -1], [1, 0], [1, 1]] as const) {
-      const t = seen.get(`${g.c}\u0000${ky + dy}\u0000${kx + dx}`);
+    let cells = seen.get(g.c), twin: G | undefined;
+    if (!cells) seen.set(g.c, cells = new Map());
+    for (const [dy, dx] of NEIGHBOURS) {
+      const t = cells.get(cellOf(ky + dy, kx + dx));
       if (t && Math.abs(t.x - g.x) < DOUBLE && Math.abs(t.y - g.y) < DOUBLE && Math.abs(t.sz - g.sz) <= OVERPRINT * g.sz) { twin = t; break; }
     }
     if (twin) {
       if (Math.abs(twin.sz - g.sz) < 0.01) twin.b = true;
+      twin.last = Math.max(twin.last ?? twin.sq, g.sq);   // (the copy printed last shows: what is painted over it)
       continue;
     }
-    seen.set(`${g.c}\u0000${ky}\u0000${kx}`, g);
+    cells.set(cellOf(ky, kx), g);
     out.push(g);
   }
   return out;
@@ -379,7 +384,7 @@ export function readGlyphs(doc: DocModel, p: number, names: NameTable, drawings:
     n, c: gs.map((g) => g.c), font: new Uint16Array(n), size: new Float64Array(n), sy: new Float32Array(n), bold: new Uint8Array(n),
     italic: new Uint8Array(n), color: new Uint32Array(n), dir: new Uint8Array(n), x: new Float64Array(n), y: new Float64Array(n),
     box: new Float64Array(4 * n), ink: new Float64Array(4 * n), a0: new Float64Array(n), a1: new Float64Array(n), across: new Float64Array(n),
-    seq: new Int32Array(n), raw: new Int32Array(n), op: new Int32Array(n), ring: new Int32Array(n).fill(-1), outline: new Int32Array(n).fill(-1),
+    seq: new Int32Array(n), last: new Int32Array(n), raw: new Int32Array(n), op: new Int32Array(n), ring: new Int32Array(n).fill(-1), outline: new Int32Array(n).fill(-1),
     px: new Float64Array(n).fill(NaN), py: new Float64Array(n).fill(NaN), cls: new Uint32Array(n),
   };
   gs.forEach((g, k) => {
@@ -390,7 +395,7 @@ export function readGlyphs(doc: DocModel, p: number, names: NameTable, drawings:
     out.font[k] = g.font; out.size[k] = g.sz; out.sy[k] = g.sy; out.bold[k] = g.b ? 1 : 0; out.italic[k] = g.i ? 1 : 0;
     out.color[k] = g.col; out.dir[k] = d; out.x[k] = g.x; out.y[k] = g.y; out.box.set(g.bb, 4 * k);
     out.ink.set(g.ink ? g.ink.map(r2) : g.bb, 4 * k);
-    out.a0[k] = a0; out.a1[k] = a1; out.across[k] = across; out.seq[k] = g.sq; out.raw[k] = g.raw; out.op[k] = g.op;
+    out.a0[k] = a0; out.a1[k] = a1; out.across[k] = across; out.seq[k] = g.sq; out.last[k] = g.last ?? g.sq; out.raw[k] = g.raw; out.op[k] = g.op;
     if (g.ring !== undefined) out.ring[k] = g.ring;
     if (g.px !== undefined) out.px[k] = g.px;
     if (g.py !== undefined) out.py[k] = g.py;

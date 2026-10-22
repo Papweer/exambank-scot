@@ -24,7 +24,7 @@ export function page(specs: Spec[]): PageModel {
     n, c: specs.map((s) => s.c), font: Uint16Array.from(specs, (s) => s.font ?? 0), size: Float64Array.from(specs, (s) => s.sz ?? 10), sy: new Float32Array(n).fill(1),
     bold: new Uint8Array(n), italic: new Uint8Array(n), color: new Uint32Array(n), dir: Uint8Array.from(specs, (s) => s.dir ?? 0),
     x: Float64Array.from(specs, (s) => s.x), y: Float64Array.from(specs, (s) => s.y), box: new Float64Array(4 * n), ink: new Float64Array(4 * n),
-    a0: new Float64Array(n), a1: new Float64Array(n), across: new Float64Array(n), seq: new Int32Array(n), raw: Int32Array.from(specs, (_, i) => i),
+    a0: new Float64Array(n), a1: new Float64Array(n), across: new Float64Array(n), seq: new Int32Array(n), last: new Int32Array(n), raw: Int32Array.from(specs, (_, i) => i),
     op: new Int32Array(n), ring: new Int32Array(n).fill(-1), outline: new Int32Array(n).fill(-1), px: new Float64Array(n).fill(NaN),
     py: new Float64Array(n).fill(NaN), cls: new Uint32Array(n),
   };

@@ -6,6 +6,7 @@
 //   parseLabel(v, text) -> {kind, level, value}: "3." a number, "(b)" a letter, "(iv)" a roman, "(B)" a capital,
 //     "(II)" a sub-roman, at levels 0-4; null for none
 //   matchTitles(v, words) -> the words split wholly into titles, a title's first or last words counting as its line
+//   v.re: the file's regular expressions compiled (Python's: \d any digit)
 
 import path from "node:path";
 import { isSpace } from "./chars.ts";
@@ -21,11 +22,16 @@ export interface VocabularyFile {
   margin: string[];
   fixed: Fixed[];
   acknowledgements: string; choice: string; continued: string; footer: string; sectionHeading: string; headingEnd: string;
+  workingNote: string;
 }
+type Patterns = "acknowledgements" | "footer" | "sectionHeading" | "headingEnd" | "workingNote";
 export interface Vocabulary extends VocabularyFile {
   fixedPatterns: { entry: Fixed; re: RegExp }[];
+  anyFixed: RegExp;                               // any of them (most rows match none)
   label: RegExp;                                  // a whole label, its kinds in groups
   titleWords: string[][];                         // titles, lower case
+  titleSet: Set<string>;                          // every title's words, lower case (most rows have one in none)
+  re: Record<Patterns, RegExp>;
 }
 
 const FILE = path.join(ROOT, "shared", "vocabulary.json");
@@ -44,6 +50,9 @@ function phrase(entry: Fixed): RegExp {
     : c.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&")).join("");
   return new RegExp(entry.where === "start" ? `^${body}` : entry.where === "whole" ? `^${body}$` : body);
 }
+
+/** a Python pattern in JavaScript's: \d is any decimal digit there */
+const pyPattern = (src: string) => new RegExp(src.replace(/\\d/g, "\\p{Nd}"), "u");
 
 function merge<T>(base: T, add: unknown): T {
   if (Array.isArray(base) && Array.isArray(add)) return [...base, ...add] as T;
@@ -65,8 +74,12 @@ export function vocabulary(course?: Course): Vocabulary {
   v = {
     ...file,
     fixedPatterns: file.fixed.map((entry) => ({ entry, re: phrase(entry) })),
+    anyFixed: new RegExp(file.fixed.map((entry) => `(?:${phrase(entry).source})`).join("|")),
     label: new RegExp(`^(?:(\\d{1,2})\\.?|\\((${letter})\\)|\\((${roman})\\)|\\((${capital})\\)|\\((${subroman})\\))$`),
     titleWords: file.titles.map((t) => t.map((w) => w.toLowerCase())),
+    titleSet: new Set(file.titles.flat().map((w) => w.toLowerCase())),
+    re: Object.fromEntries((["acknowledgements", "footer", "sectionHeading", "headingEnd", "workingNote"] as const)
+      .map((k) => [k, pyPattern(file[k])])) as Record<Patterns, RegExp>,
   };
   built.set(key, v);
   return v;
@@ -87,7 +100,7 @@ export function parseLabel(v: Vocabulary, text: string): { kind: (typeof KINDS)[
 
 export function matchTitles(v: Vocabulary, words: readonly string[]): boolean {
   const low = words.map((w) => w.toLowerCase());
-  if (!low.length) return false;
+  if (!low.length || !low.every((w) => v.titleSet.has(w))) return false;
   const can = new Uint8Array(low.length + 1);           // can[i]: the first i words split into titles
   can[0] = 1;
   for (let i = 0; i < low.length; i++) {
