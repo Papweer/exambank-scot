@@ -1,0 +1,128 @@
+// Each paper's classification facts (stage1-index 5.8, from facts.py): every question's type and marks, and its
+// marked parts with their marks, read twice (the paper's marks column, the scheme's "Max mark" column) and checked by
+// one condition; the old layout's totals under each question and the paper's printed totals checked too.
+//   readFacts(paper, ms, questions, schemes, parts, fixes) -> { facts, problems }
+
+import type { IxDoc } from "./doc.ts";
+import { marksColumn, paperNumbers, schemeNumbers } from "./marks.ts";
+import type { QuestionParts } from "./parts.ts";
+import type { Question, Region } from "./questions.ts";
+import type { SchemeQuestion } from "./scheme.ts";
+
+export interface PartFacts { label: string; marks: number | null }
+export interface QuestionFacts { part: number; q: number; type: "mcq" | "written"; marks: number; parts: PartFacts[] }
+export type Fixes = Record<string, Record<string, Record<string, number | null>>>;
+
+/** the marks a cover's total leaves out because the candidate answers one of two (facts.py's either) */
+function either(text: string): number {
+  let own = 0;
+  const seen = new Map<string, number>();
+  for (const m of text.matchAll(/SECTION (\d)\s*[—–-]\s*(\d+)\s*marks\s*(?:Candidates should )?attempt EITHER/gi)) seen.set(m[1]!, Number(m[2]));
+  for (const n of seen.values()) own += n;
+  const marks = new Map<string, number>();
+  for (const m of text.matchAll(/SECTION (\d)\s*[—–-]\s*(?:[^—–]{1,80}?[—–-]\s*)?(\d+)\s*marks/g)) marks.set(m[1]!, Number(m[2]));
+  const pairs = new Set<string>();
+  for (const m of text.matchAll(/Attempt EITHER Section (\d) OR Section (\d)/gi)) pairs.add(`${m[1]}|${m[2]}`);
+  return own + [...pairs].reduce((s, p) => s + (marks.get(p.split("|")[1]!) ?? 0), 0);
+}
+
+/** the marks the paper prints for each part: its covers in order, else its sections' headings, else the series' own */
+function printedTotals(ix: IxDoc, parts: number[]): Map<number, number> {
+  const pages = Array.from({ length: ix.pages }, (_, p) => ix.text(p)), covers: [number, number][] = [];
+  pages.forEach((text, pi) => {
+    for (const m of text.matchAll(/Total marks\s*[—–-]\s*(\d+)/g)) if (!covers.length || covers[covers.length - 1]![1] !== Number(m[1])) covers.push([pi, Number(m[1])]);
+  });
+  const out = new Map<number, number>();
+  if (covers.length === parts.length) {
+    const ends = [...covers.slice(1).map(([pi]) => pi), pages.length];
+    parts.forEach((part, i) => out.set(part, covers[i]![1] + either(pages.slice(covers[i]![0], ends[i]).join(" "))));
+    return out;
+  }
+  for (const m of pages.join(" ").matchAll(/SECTION (\d)\s*[—–-]\s*(\d+)\s*marks/g)) out.set(Number(m[1]), Number(m[2]));
+  if (out.size) return out;
+  const marks = ix.series.marks;
+  if (typeof marks === "number" && parts.length === 1) out.set(parts[0]!, marks);
+  return out;
+}
+
+/** an old AH Mathematics scheme's question total under its number, "(7)", or by part, "(3,4)" */
+function schemeTotals(ms: IxDoc, regions: Region[]): number[] {
+  const r = regions[0];
+  if (!r) return [];
+  const page = ms.page(r.page), [, y0, , y1] = r.rect, mid = (b: readonly number[]) => (b[1]! + b[3]!) / 2;
+  const num = [...page.words].sort((a, b) => a.box[1] - b.box[1]).find((w) => y0 <= mid(w.box) && mid(w.box) <= y1 && /^\p{Nd}{1,2}\.$/u.test(w.text) && w.box[0] < page.w * 0.2);
+  if (!num) return [];
+  const under = [...page.words].sort((a, b) => Math.round(a.box[1]) - Math.round(b.box[1]) || a.box[0] - b.box[0])
+    .filter((w) => Math.abs(w.box[0] - num.box[0]) < 8 && num.box[3] - 2 < w.box[1] && w.box[1] < num.box[3] + 40).map((w) => w.text).join(" ");
+  const m = /^\((\p{Nd}{1,2}(?:\s*,\s*\p{Nd}{1,2})*)\)/u.exec(under);
+  return m ? m[1]!.split(/\s*,\s*/).map(Number) : [];
+}
+
+export function readFacts(ix: IxDoc, ms: IxDoc | null, questions: Question[], schemes: SchemeQuestion[], parts: Map<string, QuestionParts>, fixes: Fixes):
+  { facts: QuestionFacts[]; problems: string[] } {
+  const paper = ix.doc.source, modern = ix.series.layout === "current", column = marksColumn(ix), problems: string[] = [];
+  const scheme = (q: Question) => schemes.find((s) => s.part === q.part && s.q === q.q)?.regions ?? [];
+  const sum = (xs: number[]) => xs.reduce((s, n) => s + n, 0);
+  const printsTotals = modern || questions.some((q) => paperNumbers(ix, q.regions, column, true).length > 0);
+  const out: QuestionFacts[] = [];
+  for (const e of questions) {
+    if (ix.course.isMcq(paper.replace(/_paper$/, ""), e.part, e.q)) { out.push({ part: e.part, q: e.q, type: "mcq", marks: 1, parts: [{ label: "q", marks: 1 }] }); continue; }
+    const key = `${e.part}_${e.q}`, entry = parts.get(key), indexed = entry?.parts ?? [], labels = indexed.map((p) => p.label);
+    const rows = new Map<string, Region[]>();
+    for (const [l, rs] of entry?.ms ?? []) {         // (a scheme row the paper prints no label for: its nearest printed ancestor's)
+      let label = l;
+      while (label && !labels.includes(label)) label = label.includes(".") ? label.slice(0, label.lastIndexOf(".")) : "";
+      if (label && rs.length) rows.set(label, [...(rows.get(label) ?? []), ...rs]);
+    }
+    const regions = new Map(indexed.map((p) => [p.label, p.regions]));
+    // the old layout's scheme row over parts the paper marks one by one, (A) 1 and (B) 2, none with a row of its own:
+    // the parts marked (old Higher 2015 Q26 (b)(ii); the current layout's scheme decides, AH GC 2025 Q3 (a) one row)
+    let marked = labels.filter((l) => rows.has(l)).flatMap((l) => {
+      const kids = indexed.filter((p) => p.parent === l);
+      const byPart = !modern && kids.length > 1 && !kids.some((k) => rows.has(k.label)) && !paperNumbers(ix, regions.get(l) ?? [], column).length
+        && kids.every((k) => paperNumbers(ix, k.regions, column).length === 1);
+      return byPart ? kids.map((k) => k.label) : [l];
+    });
+    if (!marked.length) marked = ["q"];
+    const stemMarks = indexed.length ? paperNumbers(ix, entry?.stem ?? [], column) : [];
+    if (indexed.length && !fixes[paper]?.[key] && stemMarks.length) marked = ["q"];   // (a stem with marks of its own: whole)
+    const first = indexed[0]?.label;               // (a stem printing one mark before parts starting past (a) or (i):
+    if (stemMarks.length === 1 && first && first !== "a" && first !== "i") problems.push(`${paper} ${key}: a missed label? The stem prints a mark and the first part found is (${first})`);   // AH Chemistry 2014 Q8)
+    const own = (label: string): Region[] => {
+      if (label === "q") return e.regions;
+      const kin = labels.filter((p) => p === label || (p.startsWith(label + ".") && !marked.some((m) => m !== label && m.startsWith(label + ".") && (p === m || p.startsWith(m + ".")))));
+      return kin.flatMap((k) => regions.get(k) ?? []);
+    };
+    let totals: number[] | null = modern ? [] : paperNumbers(ix, e.regions, column, true);
+    if (!modern && !printsTotals && ms) { const byPart = schemeTotals(ms, scheme(e)); totals = byPart.length ? [sum(byPart)] : null; }
+    const fixing = fixes[paper]?.[key] ?? {};
+    marked = [...marked.filter((m) => fixing[m] !== null), ...Object.keys(fixing).filter((m) => !marked.includes(m) && fixing[m] !== null)];
+    marked.sort((a, b) => (labels.includes(a) ? labels.indexOf(a) : -1) - (labels.includes(b) ? labels.indexOf(b) : -1));
+    const parentOf = new Map(indexed.map((p) => [p.label, p.parent]));
+    const result: PartFacts[] = [];
+    for (const label of marked) {
+      const fixed = Object.hasOwn(fixing, label) ? fixing[label]! : undefined;
+      let onPaper = paperNumbers(ix, own(label), column);
+      const up = parentOf.get(label);
+      if (!onPaper.length && up && !marked.includes(up) && indexed.find((p) => p.parent === up)?.label === label) onPaper = paperNumbers(ix, regions.get(up) ?? [], column);
+      const inScheme = ms ? schemeNumbers(ms, label === "q" ? scheme(e) : rows.get(label) ?? []) : [];
+      if (label === "q" && !onPaper.length && totals) onPaper = totals;
+      if (fixed === undefined && !onPaper.length && !inScheme.length) continue;   // (marked with another)
+      let marks: number | null;
+      if (fixed !== undefined) marks = fixed;
+      else if (onPaper.length === 1 && ((inScheme.length && (onPaper[0] === inScheme[0] || onPaper[0] === sum(inScheme))) || (!inScheme.length && !modern))) marks = onPaper[0]!;
+      else if (onPaper.length > 1 && !modern && (!inScheme.length || sum(onPaper) === sum(inScheme) || sum(onPaper) === inScheme[0])) marks = sum(onPaper);
+      else if (onPaper.length > 1 && inScheme.length && sum(onPaper) === sum(inScheme)) marks = sum(onPaper);
+      else { problems.push(`${paper} ${key} ${label}: paper [${onPaper.join(", ")}], scheme [${inScheme.join(", ")}]`); marks = null; }
+      result.push({ label, marks });
+    }
+    const f: QuestionFacts = { part: e.part, q: e.q, type: "written", marks: sum(result.map((p) => p.marks ?? 0)), parts: result };
+    out.push(f);
+    if (!modern && totals !== null && (totals.length || marked.join() !== "q") && totals.join() !== String(f.marks)) problems.push(`${paper} ${key}: ${f.marks} marks read, the paper prints [${totals.join(", ")}]`);
+  }
+  for (const [part, total] of printedTotals(ix, [...new Set(questions.map((q) => q.part))].sort((a, b) => a - b))) {
+    const got = sum(out.filter((f) => f.part === part).map((f) => f.marks));
+    if (got !== total) problems.push(`${paper} part ${part}: ${got} marks read, the paper prints ${total}`);
+  }
+  return { facts: out, problems };
+}

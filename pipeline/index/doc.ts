@@ -3,7 +3,8 @@
 // line ink tops (G12). Built once per document, pages on first use.
 //   ixDoc(doc, measures) -> IxDoc; ix.page(p) -> IxPage
 //   inkTop(ix, page, top, x0, x1): the top of the ink a line reaches up to, from its own top (G12)
-//   rowRuleAbove(page, y, reach): the lowest row rule within reach above y (and 1 pt below), its bottom edge
+//   rowRuleAbove(page, y, reach, x?): the lowest row rule within reach above y (and 1 pt below), crossing x if given,
+//     its bottom edge
 
 import { isSpace, strip } from "../core/chars.ts";
 import type { Box } from "../core/geom.ts";
@@ -15,7 +16,7 @@ import { Furn } from "../measures/furniture.ts";
 import type { Family } from "../pdf/faces.ts";
 import type { DocModel, PageModel } from "../pdf/page.ts";
 import { Item } from "../pdf/paths.ts";
-import { boxOf, textOf } from "../text/rows.ts";
+import { boxOf, WORD_GAP } from "../text/rows.ts";
 
 export const TALL = 20;             // pt: a drawing no larger than this either way rises with its line's ink (G12)
 export const REACH = 30;            // pt: how far above a line its ink may rise
@@ -26,13 +27,13 @@ export interface IxWord {
   text: string; box: Box; ids: Int32Array;   // glyph ids, in order
   family: Family; bold: boolean; size: number;
   furn: number;                     // its first glyph's furniture reason (Furn), NONE for content
-  row: number;                      // its page row
+  row: number;                      // its page line
   level: boolean;                   // set left to right
 }
 export interface RowRule { y0: number; y1: number; x0: number; x1: number }
 export interface IxPage {
   index: number; w: number; h: number; model: PageModel;
-  words: IxWord[];                  // in row order, each row's along
+  words: IxWord[];                  // in line order (top, then left), each line's along
   top: number; bottom: number;      // the content area: under the page's furniture, above its footer (G10)
   rules: RowRule[];                 // row rules, top down (G5)
   marksHeader: IxWord | null;       // a paper's "MARKS" over its margin column
@@ -45,7 +46,7 @@ export interface IxDoc {
                                     // read as "[EnD oF QUESTion PAPER]" match as printed)
   marksEdges(): Partial<Record<0 | 1, number>>;    // the current layout's marks column's right edge, per parity (G9)
   marksCentres(): Map<number, number>;             // the old layout's, per page
-  maxColumns(): ([number, number] | null)[];       // a scheme's "Max mark" column per page
+  maxColumns(): ([number, number] | null)[];       // a scheme's "Max mark" (or "Inner Margin") column per page
 }
 
 const docs = new WeakMap<DocModel, IxDoc>();
@@ -89,25 +90,31 @@ export function ixDoc(doc: DocModel, measures: DocMeasures): IxDoc {
 
 const pageWords = new WeakMap<PageModel, IxWord[]>();
 
-/** a page's words (the page rows' words), each with its style and furniture reason */
+/** a page's words: its lines' glyphs (a raised decimal point on its digits' baseline, scripts with their base) split
+ *  at spaces, at gaps over WORD_GAP em and at a glyph stacked on the one before, as their lines read them; each with
+ *  its style and furniture reason */
 function wordsOf(ix: IxDoc, p: number): IxWord[] {
   const pg = ix.doc.page(p), have = pageWords.get(pg);
   if (have) return have;
-  const g = pg.glyphs, rows = pg.rows(), furn = ix.measures.furniture[p]!.glyph, out: IxWord[] = [];
-  for (let r = 0; r < rows.n; r++) {
-    let cur: number[] = [], word = -1;
+  const g = pg.glyphs, lines = pg.lines(), furn = ix.measures.furniture[p]!.glyph, out: IxWord[] = [];
+  const ch = (k: number) => lines.c.get(k) ?? g.c[k]!;
+  for (let l = 0; l < lines.n; l++) {
+    let cur: number[] = [], prev = -1;
     const flush = () => {
       if (!cur.length) return;
-      const ids = Int32Array.from(cur), printed = cur.filter((k) => !isSpace(g.c[k]!)), first = printed[0] ?? cur[0]!;
-      out.push({ text: textOf(pg, ids), box: boxOf(pg, ids), ids, family: ix.doc.fonts[g.font[first]!]!.family, bold: printed.every((k) => g.bold[k] === 1),
-        size: g.size[first]!, furn: furn[first]!, row: r, level: g.dir[first] === 0 });
+      const ids = Int32Array.from(cur), first = cur[0]!;
+      let text = "";
+      for (const k of cur) text += ch(k);
+      out.push({ text, box: boxOf(pg, ids), ids, family: ix.doc.fonts[g.font[first]!]!.family, bold: cur.every((k) => g.bold[k] === 1),
+        size: g.size[first]!, furn: furn[first]!, row: l, level: g.dir[first] === 0 });
       cur = [];
     };
-    for (let i = rows.start[r]!; i < rows.start[r + 1]!; i++) {
-      const k = rows.order[i]!, w = rows.word[k]!;
-      if (w < 0) { flush(); word = -1; continue; }
-      if (w !== word) { flush(); word = w; }
-      cur.push(k);
+    for (let i = lines.start[l]!; i < lines.start[l + 1]!; i++) {
+      const k = lines.order[i]!;
+      if (isSpace(ch(k))) { flush(); prev = -1; continue; }
+      const wide = prev >= 0 ? g.box[4 * prev + 2]! - g.box[4 * prev]! : 0, gap = prev >= 0 ? g.a0[k]! - (g.a0[prev]! + wide) : 0;
+      if (cur.length && prev >= 0 && (gap > WORD_GAP * g.size[k]! || (g.a0[k]! < g.a0[prev]! + wide / 2 && Math.abs(g.y[k]! - g.y[prev]!) > 0.5 * g.size[k]!))) flush();   // (or stacked: a fraction's 8 over 3)
+      cur.push(k); prev = k;
     }
     flush();
   }
@@ -147,9 +154,13 @@ function buildPage(ix: IxDoc, p: number, usual: number | null): IxPage {
   return { index: p, w: pg.w, h: pg.h, model: pg, words, top, bottom: ix.measures.footer[p]!, rules: out.sort((a, b) => a.y1 - b.y1), marksHeader: head };
 }
 
-export function rowRuleAbove(page: IxPage, y: number, reach = 16): number | null {
+/** (x: the rule must cross it, a label's column: an answer column's inner rule is no row's border) */
+export function rowRuleAbove(page: IxPage, y: number, reach = 16, x?: number): number | null {
   let best: number | null = null;
-  for (const r of page.rules) if (y - reach <= r.y1 && r.y1 <= y + 1 && (best === null || r.y1 > best)) best = r.y1;
+  for (const r of page.rules) {
+    if (x !== undefined && !(r.x0 - 2 <= x && x <= r.x1 + 2)) continue;
+    if (y - reach <= r.y1 && r.y1 <= y + 1 && (best === null || r.y1 > best)) best = r.y1;
+  }
   return best;
 }
 
@@ -237,9 +248,12 @@ function measureMaxColumns(ix: IxDoc): ([number, number] | null)[] {
   let last: [number, number] | null = null;
   for (let p = 0; p < ix.pages; p++) {
     const ws = wordsOf(ix, p);
-    for (const w of ws) {                         // ("Max" over "mark", or "Max Mark" on one line)
-      if (w.text !== "Max") continue;
-      const mark = ws.find((o) => o.text.toLowerCase() === "mark" && ((0 < o.box[1] - w.box[1] && o.box[1] - w.box[1] < 20
+    // "Max" over "mark", or "Max Mark" on one line; old Higher Physics' "Inner Margin" (its marks by part, "Outer
+    // Margin" the question's total)
+    for (const w of ws) {
+      const under = w.text === "Max" ? "mark" : w.text === "Inner" ? "margin" : "";
+      if (!under) continue;
+      const mark = ws.find((o) => o.text.toLowerCase() === under && ((0 < o.box[1] - w.box[1] && o.box[1] - w.box[1] < 20
         && Math.abs(o.box[0] + o.box[2] - w.box[0] - w.box[2]) < 30) || (Math.abs(o.box[1] - w.box[1]) < 3 && 0 < o.box[0] - w.box[2] && o.box[0] - w.box[2] < 12)));
       if (mark) { last = [Math.min(w.box[0], mark.box[0]) - 6, Math.max(w.box[2], mark.box[2]) + 6]; break; }
     }

@@ -7,13 +7,26 @@
 
 import { strip } from "../core/chars.ts";
 import type { Box } from "../core/geom.ts";
-import type { IxDoc } from "./doc.ts";
+import type { IxDoc, IxWord } from "./doc.ts";
 import type { Region } from "./questions.ts";
 
 export type MarksColumn = { kind: "edges"; edges: Partial<Record<0 | 1, number>> } | { kind: "centres"; centres: Map<number, number> };
 
 const MARKS = /^\p{Nd}{1,2}(?:,\p{Nd}{1,2})*$/u, TOTAL = /^\((\p{Nd}{1,2})\)$/u, DIGITS = /^\p{Nd}{1,2}$/u;
 const mid = (b: Box) => (b[1] + b[3]) / 2;
+
+/** a number set against another group of digits on its line (a thousands group "11 600", a quarter em apart): part of
+ *  a larger number, never a mark (MuPDF read such a number as one word where its space is a no-break one) */
+function grouped(words: readonly IxWord[], w: IxWord): boolean {
+  const gap = 0.3 * (w.box[3] - w.box[1]);
+  return words.some((o) => o !== w && Math.abs(mid(o.box) - mid(w.box)) < 2 && /\p{Nd}/u.test(o.text)
+    && ((0 <= o.box[0] - w.box[2] && o.box[0] - w.box[2] <= gap && /^\p{Nd}/u.test(o.text)) || (0 <= w.box[0] - o.box[2] && w.box[0] - o.box[2] <= gap && /\p{Nd}$/u.test(o.text))));
+}
+
+/** a number stacked over or under another word of its line: a fraction's numerator or denominator ("−8/3" set in
+ *  the notes running across a scheme's "Max mark" column) */
+const stacked = (words: readonly IxWord[], w: IxWord) => words.some((o) => o !== w && o.row === w.row
+  && Math.min(o.box[2], w.box[2]) - Math.max(o.box[0], w.box[0]) > 0.5 * Math.min(o.box[2] - o.box[0], w.box[2] - w.box[0]) && (o.box[3] <= mid(w.box) || o.box[1] >= mid(w.box)));
 
 export function marksColumn(ix: IxDoc): MarksColumn {
   return ix.series.layout === "current" ? { kind: "edges", edges: ix.marksEdges() } : { kind: "centres", centres: ix.marksCentres() };
@@ -40,7 +53,7 @@ export function paperNumbers(ix: IxDoc, regions: readonly Region[], column: Mark
     }
     for (const w of ws) {
       const t = strip(w.text), m = (total ? TOTAL : MARKS).exec(t);
-      if (!m || !inColumn(w.box) || ws.some((o) => o.text === "Total" && Math.abs(mid(o.box) - mid(w.box)) < 4)) continue;   // (not "Total marks 7")
+      if (!m || !inColumn(w.box) || ws.some((o) => o.text === "Total" && Math.abs(mid(o.box) - mid(w.box)) < 4) || grouped(page.words, w)) continue;   // (not "Total marks 7")
       out.push(total ? Number(m[1]) : t.split(",").reduce((s, n) => s + Number(n), 0));
     }
   }
@@ -54,7 +67,8 @@ export function schemeNumbers(ms: IxDoc, regions: readonly Region[]): number[] {
     if (!col) continue;
     for (const w of ms.page(r.page).words) {
       const t = strip(w.text), cx = (w.box[0] + w.box[2]) / 2;
-      if (DIGITS.test(t) && col[0] <= cx && cx <= col[1] && y0 <= mid(w.box) && mid(w.box) <= y1) out.push(Number(t));
+      if (DIGITS.test(t) && col[0] <= cx && cx <= col[1] && y0 <= mid(w.box) && mid(w.box) <= y1 && !grouped(ms.page(r.page).words, w)
+        && !stacked(ms.page(r.page).words, w)) out.push(Number(t));
     }
   }
   return out;

@@ -287,5 +287,24 @@
   "counts": {
    "higher-physics": 3
   }
+ },
+ {
+  "id": "facts-of-merged-questions",
+  "stage": "index",
+  "reason": "A question merged into an identical copy (classification/identical.json) keeps the facts its file was first written with, never read again: ours follow the paper's marks, the total the same (old and revised Higher Physics 2015 Q21 (a)(ii): (A) 2 and (B) 2, the file's (A) 4)",
+  "accepted": "2026-10-23",
+  "counts": {
+   "higher-physics": 2
+  }
+ },
+ {
+  "id": "missed-labels",
+  "stage": "index",
+  "reason": "A stem printing one mark before parts starting past (a) or (i) is reported as a possible missed label, a report Python never made: AH Chemistry 2014 Q8 and revised Q9 (an unlabelled (a)) and AH Graphic Communication 2019 Q1 (\"a)\" printed without its bracket), labelled by hand in 3.9",
+  "accepted": "2026-10-23",
+  "counts": {
+   "ah-chemistry": 2,
+   "ah-graphic-communication": 1
+  }
  }
 ]

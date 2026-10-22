@@ -585,7 +585,7 @@ The index of every course runs in seconds, given the page models.
 | 3.3 | The scheme: key, rows, boundaries | `index/scheme.ts` | 3.2 | Keys identical; scheme areas within 1 pt of Python's converted ones or classed. Done: keys identical on every course; scheme questions and pages the same, or in `empty-regions`, `scheme-ink-tops` (no rule: the line's ink, not 9 pt above), `scheme-boundaries`. Areas against Python's converted regions come with 3.8. |
 | 3.4 | Labels and the sequence parser | `index/labels.ts` | 3.1 | `labels.test.ts`; label tokens found for every committed part label on N5 Physics (including the 10 garbled ones without overrides). Done: the labels port parts.py's rules onto the page model's words (`labels.ts`); `labels.test.ts`. The garbled-label check (without overrides) is 3.9's. |
 | 3.5 | Parts, regions, boundary pass, scheme alignment | `index/parts.ts`, `structure/answers.ts` (runs) | 3.3, 3.4 | Part trees identical on every course (the accepted fixes aside). Done: part trees identical on all 16 courses, 2,743 of 2,743, and the scheme rows' labels too. |
-| 3.6 | Marks and facts | `index/marks.ts`, `facts.ts` | 3.5 | `marks.test.ts`; facts identical to every classification file, AH Chemistry 2014 Q8/Q9 reported. |
+| 3.6 | Marks and facts | `index/marks.ts`, `facts.ts` | 3.5 | `marks.test.ts`; facts identical to every classification file, AH Chemistry 2014 Q8/Q9 reported. Done: facts identical on all 16 courses, 5,273 questions, but two merged copies (`facts-of-merged-questions`: old and revised Higher 2015 Q21, whose file Python never re-read); missed labels reported for AH Chemistry 2014 Q8/Q9 and AH Graphic Communication 2019 Q1 (`missed-labels`, labelled in 3.9). Python's own reading differed from the files on 7 questions of old Higher 2015. |
 | 3.7 | Supplementary sheets and credits | `index/supplements.ts`, `credits.ts` | 3.2 | Identical to the committed files of every course with sheets or credits. |
 | 3.8 | Writing, the command, the spec reader | `index/write.ts`, `run.ts`, `spec.ts`, `tools/indexdiff.ts` | 3.6, 3.7 | `write.test.ts`; `indexdiff` over every course, classes recorded; `--check` clean after writing. |
 | 3.9 | Overrides migrated; old index files deleted | `index_overrides.json` per course | 3.8 | Each surviving entry has a `why`; the old files and overrides removed in the same commit as the new ones; the Python tools that read them are noted for stage 4 (`common.py`). |
@@ -607,6 +607,19 @@ The index of every course runs in seconds, given the page models.
 - **End phrases** match the page's furniture words case-blind: small capitals read "[EnD oF QUESTion PAPER]".
 - **Vocabulary.** The index's phrases are `vocabulary.json`'s `index`; titles gain "Sample answer(s) and mark
   allocation".
+- **Words (G9).** The index's words come from the page's lines, not its rows: a raised decimal point joins its digits
+  ("0·60" is no stray "0" mark), scripts stay with their base, and a glyph stacked on the one before starts a word (a
+  fraction's 8 over 3 is no "83").
+- **Marks (G9).**
+  - A number set against another digit group within 0.3 of its height ("11 600") or stacked in a fraction is no mark.
+  - Old Higher Physics schemes print their marks by part under "Inner Margin" (the question's total under "Outer
+    Margin"): it is the marks column, so old Higher 2015's Section B no longer inherits Section A's "Max mark".
+  - An old-layout scheme row over parts the paper marks one by one, none with a row of its own, marks the parts (old
+    Higher 2015 Q26 (b)(ii): (A) 1 and (B) 2, as the classification has them).
+- **Scheme row cuts.** A sub-row's cut takes a row rule within 18 pt above its label that crosses the label's column
+  (AH Physics 2019 Q10: an answer column's inner rule is no row border).
+- **Missed labels.** A stem printing one mark before parts starting past (a) or (i) is reported: AH Chemistry 2014
+  Q8/Q9 and AH Graphic Communication 2019 Q1 (its "a)" printed without the bracket).
 
 ## 10. Risks
 

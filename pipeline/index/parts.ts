@@ -25,6 +25,8 @@ export interface QuestionParts {
 type Inject = [number, number, number, string | null, string | null];   // page, y, x, letter, roman
 export interface OldOverrides { [paper: string]: { [q: string]: { inject?: Inject[]; ms_inject?: Inject[] } } }
 
+export const SNAP = 18;             // pt: a scheme label's row starts at a rule this far above its top, its column's
+                                    // (parts.py's 16 from MuPDF's word tops, which stand a little higher)
 export const LEAD_WORDS = 4;        // words a line of a part's lead-in has at least (a sentence, never a label)
 export const PARA_LINES = 4;        // lines of a lead-in's paragraph its first sentence ends within
 type PartR = TreePart & { regions: Region[] };
@@ -206,10 +208,10 @@ function subRowCuts(ms: IxDoc, regions: Region[], letters: string[]): Region[][]
   if (!found.length) return null;
   const left = Math.min(...found.map((f) => f.x)), marks = found.filter((f) => f.x - left <= 10).sort((a, b) => a.ri - b.ri || a.y - b.y);
   if (marks.map((f) => f.t).join("|") !== letters.join("|")) return null;
-  const cut = (ri: number, y: number) => { const r = rowRuleAbove(ms.page(regions[ri]!.page), y - 3, 16); return r !== null ? r + 0.5 : y - 3; };
+  const cut = (ri: number, y: number, x: number) => { const r = rowRuleAbove(ms.page(regions[ri]!.page), y - 3, SNAP, x); return r !== null ? r + 0.5 : y - 3; };
   return marks.map((m, k) => {
-    const start: [number, number] = [m.ri, k === 0 ? regions[m.ri]!.rect[1] : cut(m.ri, m.y)];
-    const end: [number, number] | null = k + 1 < marks.length ? [marks[k + 1]!.ri, cut(marks[k + 1]!.ri, marks[k + 1]!.y)] : null;
+    const start: [number, number] = [m.ri, k === 0 ? regions[m.ri]!.rect[1] : cut(m.ri, m.y, m.x)];
+    const end: [number, number] | null = k + 1 < marks.length ? [marks[k + 1]!.ri, cut(marks[k + 1]!.ri, marks[k + 1]!.y, marks[k + 1]!.x)] : null;
     return between(regions, start, end);
   });
 }
@@ -239,7 +241,7 @@ export function readParts(ix: IxDoc, ms: IxDoc | null, q: Question, scheme: Sche
     let msFound: Found[] = [];
     msSegs.forEach((s, si) => {
       for (const l of readingOrder(injected(ms, labelsIn(ms.page(s.page), s.rect, true), s.page, fix.ms_inject ?? []))) {
-        const r = rowRuleAbove(ms.page(s.page), l.y - 3, 16);
+        const r = rowRuleAbove(ms.page(s.page), l.y - 3, SNAP, l.x);
         msFound.push({ ...l, seg: si, y: r !== null ? r + 0.5 : l.y - 3 });
       }
     });

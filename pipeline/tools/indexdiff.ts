@@ -10,13 +10,14 @@ import fs from "node:fs";
 import path from "node:path";
 import { parseArgs } from "node:util";
 import { loadCourse } from "../core/course.ts";
-import { readJson } from "../core/json.ts";
+import { readJson, readJsonOr } from "../core/json.ts";
 import { median } from "../core/stats.ts";
 import { pyRound } from "../core/py.ts";
 import { ixDoc, type IxDoc } from "../index/doc.ts";
 import { empty, findQuestions } from "../index/questions.ts";
 import { readScheme } from "../index/scheme.ts";
-import { readOverrides, readParts } from "../index/parts.ts";
+import { readOverrides, readParts, type QuestionParts } from "../index/parts.ts";
+import { readFacts, type Fixes } from "../index/facts.ts";
 import { docMeasures } from "../measures/document.ts";
 import { buildNames } from "../pdf/names.ts";
 import { loadDoc } from "../pdf/page.ts";
@@ -31,7 +32,10 @@ const c = loadCourse(course), names = buildNames(c), diffs = new Differences("in
   { id: "scheme-ink-tops", explains: (k) => k === "scheme top: ink" },
   { id: "scheme-boundaries", explains: (k) => k === "scheme regions: pages by the boundary" },
   { id: "scheme-rules-from-levels", explains: (k, e) => k === "scheme top under a row rule" && (e.committed as number) < (e.ours as number) },
+  { id: "facts-of-merged-questions", explains: (k, e) => k === "facts" && e.merged === true && String(e.classification).split(" ")[1] === String(e.ours).split(" ")[1] },
+  { id: "missed-labels", explains: (k, e) => k === "facts: problem" && String(e.problem).includes(": a missed label?") },
 ], Number(values.examples ?? 8));
+const merged = readJsonOr<{ merged?: Record<string, string> }>(path.join(c.path.classification, "identical.json"), {}).merged ?? {};
 
 /** a region of Python's holding nothing outside furniture under the page's content top but its header bands' ink and,
  *  in a scheme, table rules (G4, rule A: a repeated table header and its rules are no region; its row is the next
@@ -59,7 +63,8 @@ function inkAbove(ix: IxDoc, s: { page: number; rect: number[] }, y: number): bo
 
 interface OldQuestion { part: number; q: number; page: number; box: number[]; segments: { page: number; rect: number[] }[]; text: string }
 
-let papers = 0, same = 0, total = 0, twoPages = 0, schemes = 0, schemeSame = 0, trees = 0, treeSame = 0;
+let papers = 0, same = 0, total = 0, twoPages = 0, schemes = 0, schemeSame = 0, trees = 0, treeSame = 0, factsTotal = 0, factsSame = 0;
+const partsOf = new Map<string, QuestionParts>();
 for (const paper of c.papers()) {
   if (only.length && !only.includes(paper)) continue;
   const file = path.join(c.path.index, `${paper}_paper.json`);
@@ -124,18 +129,36 @@ for (const paper of c.papers()) {
     // part trees (labels and parents, in order) and the scheme rows' labels against parts_<paper>.json: the gate
     const partsFile = path.join(c.path.index, `parts_${paper}.json`);
     if (fs.existsSync(partsFile)) {
+      partsOf.clear();
       const oldParts = readJson<Record<string, { parts: { label: string; parent: string | null }[]; ms: Record<string, unknown[]> }>>(partsFile), overrides = readOverrides(ix);
       for (const q of questions) {
         const k = `${q.part}_${q.q}`, was = oldParts[k];
         if (!was) continue;
         trees++;
         const mine = readParts(ix, msIx, q, sOurs.get(key(q)) ?? null, overrides);
+        partsOf.set(k, mine);
         const t1 = was.parts.map((p) => `${p.label}<${p.parent ?? ""}`).join(" "), t2 = mine.parts.map((p) => `${p.label}<${p.parent ?? ""}`).join(" ");
         if (t1 !== t2) { diffs.note("part tree", { paper, q: k, committed: t1, ours: t2 }); continue; }
         treeSame++;
         const r1 = Object.entries(was.ms).filter(([, rs]) => rs.length).map(([l]) => l).sort().join(" "), r2 = [...mine.ms].filter(([, rs]) => rs.length).map(([l]) => l).sort().join(" ");
         if (r1 !== r2) diffs.note("scheme rows", { paper, q: k, committed: r1, ours: r2 });
       }
+    }
+    // facts against the classification file: type, marks and each marked part's marks, question by question
+    const classFile = path.join(c.path.classification, `${paper}_paper.json`);
+    if (fs.existsSync(classFile)) {
+      const fixes = readJsonOr<Fixes>(path.join(c.dir, "facts_overrides.json"), {}), { facts, problems } = readFacts(ix, msIx, questions, scheme.written, partsOf, fixes);
+      const have = readJson<{ part: number; q: number; type: string; marks: number; parts: { label: string; marks: number }[] }[]>(classFile);
+      const shape = (f: { type: string; marks: number; parts: { label: string; marks: number | null }[] }) => `${f.type} ${f.marks} ${f.parts.map((p) => `${p.label}:${p.marks}`).join(" ")}`;
+      have.forEach((b, i) => {
+        const a = facts.find((f) => f.part === b.part && f.q === b.q);
+        factsTotal++;
+        if (!a) diffs.note("facts: question missing", { paper, q: `${b.part}_${b.q}` });
+        else if (shape(a) !== shape(b)) diffs.note("facts", { paper, q: `${b.part}_${b.q}`, classification: shape(b), ours: shape(a), merged: `${paper}_p${b.part}_q${b.q}` in merged });
+        else factsSame++;
+        void i;
+      });
+      for (const p of problems) diffs.note("facts: problem", { problem: p });
     }
   }
   const xs: [number[], number[]] = [[], []];
@@ -146,5 +169,5 @@ for (const paper of c.papers()) {
   }
 }
 if (values.json) fs.writeFileSync(values.json, diffs.json({ course, papers }));
-console.log(`${course}: ${papers} papers, ${same} of ${total} questions the same; ${twoPages} two-column pages; ${schemeSame} of ${schemes} scheme tops the same; ${treeSame} of ${trees} part trees the same`);
+console.log(`${course}: ${papers} papers, ${same} of ${total} questions the same; ${twoPages} two-column pages; ${schemeSame} of ${schemes} scheme tops the same; ${treeSame} of ${trees} part trees the same; facts of ${factsSame} of ${factsTotal} questions the same`);
 process.exitCode = diffs.report(course, values.record === true) ? 1 : 0;

@@ -1,0 +1,51 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { loadCourse } from "../../core/course.ts";
+import { ixDoc } from "../../index/doc.ts";
+import { readFacts } from "../../index/facts.ts";
+import { schemeNumbers } from "../../index/marks.ts";
+import { readOverrides, readParts, type QuestionParts } from "../../index/parts.ts";
+import { findQuestions } from "../../index/questions.ts";
+import { readScheme } from "../../index/scheme.ts";
+import { docMeasures } from "../../measures/document.ts";
+import { buildNames } from "../../pdf/names.ts";
+import { loadDoc } from "../../pdf/page.ts";
+
+function open(course: string, paper: string) {
+  const c = loadCourse(course), names = buildNames(c), at = (src: string) => { const d = loadDoc(c, src, names); return ixDoc(d, docMeasures(d, names)); };
+  return { ix: at(`${paper}_paper`), ms: at(`${paper}_ms`) };
+}
+
+/** the paper's facts as "label:marks …" by question number, and its problems */
+function factsOf(course: string, paper: string) {
+  const { ix, ms } = open(course, paper), { questions } = findQuestions(ix), scheme = readScheme(ms, questions), overrides = readOverrides(ix);
+  const parts = new Map<string, QuestionParts>();
+  for (const q of questions) parts.set(`${q.part}_${q.q}`, readParts(ix, ms, q, scheme.written.find((w) => w.part === q.part && w.q === q.q) ?? null, overrides));
+  const { facts, problems } = readFacts(ix, ms, questions, scheme.written, parts, {});
+  return { of: (part: number, q: number) => facts.find((f) => f.part === part && f.q === q)!.parts.map((p) => `${p.label}:${p.marks}`).join(" "), problems, ms };
+}
+
+test("old AH Mathematics 2013 scheme: a fraction's 8 over 3 in the notes across the Max mark column is no mark", () => {
+  const { ms } = open("ah-mathematics", "old_ah_2013");
+  assert.ok(ms.page(3).words.some((w) => w.text === "8") && ms.page(3).words.some((w) => w.text === "3"));   // (two words, stacked)
+  assert.deepEqual(schemeNumbers(ms, [{ page: 3, rect: [0, 463.8, 595.3, 786.1] }]), []);
+});
+
+test("old Higher Physics 2015: the scheme's Inner Margin marks by part, Q26 (b)(ii) marked (A) and (B) as the paper prints", () => {
+  const { of, ms } = factsOf("higher-physics", "old_higher_2015"), cols = ms.maxColumns();
+  assert.ok(cols[4] && cols[10] && cols[10][0] > 450, "Section B's Inner Margin, not Section A's Max mark");
+  assert.equal(of(1, 26), "a.i:2 a.ii:2 b.i:1 b.ii.A:1 b.ii.B:2 b.iii:1");
+  assert.equal(of(1, 28), "a.i:1 a.ii:1 b.i:1 b.ii:2 b.iii:1");
+});
+
+test("a stem printing marks of its own makes the question whole: old AH Mathematics 2010 Q16", () => {
+  assert.equal(factsOf("ah-mathematics", "old_ah_2010").of(1, 16), "q:10");
+});
+
+test("a mark printed on a parent's line goes to its first sub-part: Higher Graphic Communication 2026 Q1 (h)(i)", () => {
+  assert.equal(factsOf("higher-graphic-communication", "modern_2026").of(1, 1), "a:2 b:2 c:2 d:2 e:2 f:1 g.i:2 g.ii:2 h.i:2 h.ii:2 i:1");
+});
+
+test("a stem printing one mark before parts from (b) is reported as a missed label: AH Chemistry 2014 Q8", () => {
+  assert.ok(factsOf("ah-chemistry", "old_ah_2014").problems.some((p) => p.startsWith("old_ah_2014_paper 2_8: a missed label?")));
+});
