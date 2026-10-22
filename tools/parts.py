@@ -16,7 +16,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import vocabulary as V
 from facts import marks_edges, paper_numbers
 from questions import face_at
-from common import (INDEX_DIR, COURSE_DIR, list_papers, load_words, load_index, load_ms_index, ms_segments, line_top, is_modern,
+from common import (INDEX_DIR, COURSE_DIR, CONFIG, list_papers, load_words, load_index, load_ms_index, ms_segments, line_top, is_modern,
                     is_mcq, ms_of, paper_key, words_in, load_json, save_json, load_pdf)
 
 LETTER = re.compile(rf"^\(({V.LETTER})\)$")                  # (the labels' ranges: vocabulary.py)
@@ -244,7 +244,7 @@ def snap_to_rule(src, page_no, y):
     return max(above) + 0.5 if above else y
 
 
-def regions_between(segs, pages, start, end):
+def regions_between(segs, pages, start, end, in_ms=False):
     """regions from (seg, y) start to (seg, y) end (end=None: to the end of the last segment), skipping the page
     furniture at the top of continuation pages"""
     out = []
@@ -256,13 +256,23 @@ def regions_between(segs, pages, start, end):
         top = y0 if si == s0 else sy0
         if si != s0:
             pg = pages[seg["page"]]
-            furniture = [w[3] for w in pg["words"] if sy0 - 2 <= w[1] <= sy0 + 45 and ("continued" in w[4] or w[4].strip().lower() in V.HEADER_WORDS | V.MARGIN_WORDS | {"marks."})]
+            heads = V.HEADER_WORDS | V.MARGIN_WORDS | {"marks."}
+            top_words = [w for w in pg["words"] if sy0 - 2 <= w[1] <= sy0 + 45]
+            if not in_ms:                                 # (a question paper's page: its margin's words)
+                furniture = [w[3] for w in top_words if "continued" in w[4] or w[4].strip().lower() in heads]
+            else:                                         # (a scheme's: a line of column titles, or "continued" on
+                rows = {}                                 #  it; never a sentence with "answer" in it, AH Design and
+                for w in top_words:                       #  Manufacture's "An answer which falls into these
+                    rows.setdefault(round((w[1] + w[3]) / 2), []).append(w)   # categories …")
+                furniture = [w[3] for ws in rows.values()
+                             if any("continued" in w[4] for w in ws) or all(w[4].strip().lower() in heads for w in ws)
+                             for w in ws]
             if furniture:
                 top = max(top, max(furniture) + 2)
                 cut = [w[1] for w in pg["words"] if x0 <= w[0] and w[2] <= x1 and w[1] < top < w[3]
                        and not ("continued" in w[4] or w[4].strip().lower() in V.HEADER_WORDS | V.MARGIN_WORDS)] \
-                    if any(w[4] == "MARKS" for w in pg["words"]) else []   # (a question paper's page, never a
-                                                                            #  scheme's repeated header)
+                    if not in_ms else []                  # (a question paper's page, with its MARKS header or its
+                                                          #  margin's note alone; never a scheme's repeated header)
                 if cut:                                   # (never through a line of content: the margin's note reaches
                     top = min(cut) - 1                    #  past a page's first line at 73 pt, Higher Graphic
                                                           #  Communication 2024 Q2's (d))
@@ -283,7 +293,7 @@ def joined(regions):
     return out
 
 
-def split(segs, pages, found):
+def split(segs, pages, found, in_ms=False):
     """found labels -> (parts tree with regions, starts); None if no labels"""
     tree = build_tree(found)
     if not tree:
@@ -293,7 +303,7 @@ def split(segs, pages, found):
         if p.get("intro_only"):
             p["regions"] = []
         else:
-            p["regions"] = regions_between(segs, pages, starts[i], starts[i + 1] if i + 1 < len(tree) else None)
+            p["regions"] = regions_between(segs, pages, starts[i], starts[i + 1] if i + 1 < len(tree) else None, in_ms)
     return tree, starts
 
 
@@ -509,6 +519,67 @@ def headed(tree, segs, pages, paper, column):
     return tree
 
 
+def _clear(run, ds, pics=(), near=4.0):
+    """an answer space with nothing drawn across or beside its lines, across the page (a drawing's long centre line
+    through its outlines is no answer line: N5 Design and Manufacture 2019 Q1's sticky label pegs; a line beside a
+    picture answers about it, the two one item: N5 Graphic Communication 2017 Q2 (g)'s "Constraint used ____")"""
+    if run["k"] != "lines":
+        return True
+    return not any(i not in run["d"] and d["r"][1] < y + near and d["r"][3] > y - near for i, d in ds for y in run["ys"]) \
+        and not any(p["r"][1] < y + near and p["r"][3] > y - near for p in pics for y in run["ys"])
+
+
+def after_spaces(tree, segs, pages, paper, column):
+    """what a paper prints after a part's ruled or boxed answer space and before the next part's label is the next
+    part's (its picture, set up before its label: Higher Graphic Communication 2017 Q1 (d)'s handlebars, under (c)'s
+    sketch box): a part's own answer space ends it. Not where more answer space or a mark follows (a part answered in
+    two places), nor into a part's own sub-part (a course whose papers rule their answer space only)"""
+    from converter import answers
+    from converter.furniture import furniture
+    from converter.page import pages as page_data
+    for k, p in enumerate(tree[:-1]):
+        nxt = next((t for t in tree[k + 1:] if not t.get("intro_only")), None)
+        if nxt is None or nxt["label"].startswith(p["label"] + ".") or not p["regions"]:
+            continue
+        last = None                                       # (its last answer space: region, foot)
+        for ri, r in enumerate(p["regions"]):
+            pg = page_data(paper)[r["page"]]
+            x0, y0, x1, y1 = r["rect"]
+            gs = [g for g in pg["glyphs"] if y0 <= (g["bb"][1] + g["bb"][3]) / 2 <= y1]
+            ds = [(i, d) for i, d in enumerate(pg["drawings"]) if y0 - 1 <= d["r"][1] and d["r"][3] <= y1 + 1]
+            fu = furniture(paper)[r["page"]]               # (the margin's rules cross every line: furniture)
+            found = [f for f in answers.runs(paper, r["page"], r["rect"], gs, ds, set())
+                     if _clear(f, [(i, d) for i, d in ds if i not in fu["drawings"]], pg["pictures"])]
+            if found:
+                last = (ri, max(f["bottom"] for f in found))
+        if last is None:
+            continue
+        ri, foot = last
+        r = p["regions"][ri]
+        rest = ([{**r, "rect": r["rect"][:1] + [foot + 1] + r["rect"][2:]}] if r["rect"][3] - foot > 3 else []) \
+            + p["regions"][ri + 1:]
+        if not rest or paper_numbers(paper, rest, (column, None)):
+            continue
+        inked, more = [], False                           # (what is printed after the space but the page's
+        for q in rest:                                    #  furniture: glyphs, drawings, pictures; more answer space)
+            pg, (x0, y0, x1, y1) = page_data(paper)[q["page"]], q["rect"]
+            fu = furniture(paper)[q["page"]]
+            within = lambda b: y0 <= (b[1] + b[3]) / 2 <= y1
+            if any(within(g["bb"]) for g in pg["glyphs"] if not g["c"].isspace() and g["n"] not in fu["glyphs"]) \
+                    or any(within(d["r"]) for i, d in enumerate(pg["drawings"]) if i not in fu["drawings"]) \
+                    or any(within(pc["r"]) for pc in pg["pictures"]):
+                inked.append(q)
+            gs = [g for g in pg["glyphs"] if within(g["bb"])]
+            ds = [(i, d) for i, d in enumerate(pg["drawings"]) if y0 <= d["r"][1] and d["r"][3] <= y1 + 1]
+            more = more or any(_clear(f, [(i, d) for i, d in ds if i not in fu["drawings"]], pg["pictures"])
+                               for f in answers.runs(paper, q["page"], q["rect"], gs, ds, set()))
+        if not inked or more:
+            continue
+        p["regions"] = p["regions"][:ri] + [{**r, "rect": r["rect"][:3] + [foot + 1]}]
+        nxt["regions"] = joined(inked + nxt["regions"])   # (a blank page foot neither's)
+    return tree
+
+
 def ranged(found, words_of):
     """a scheme's row labelled for several parts at once, "(i)" over "to" over "(iv)" in its label cell (Higher Graphic
     Communication 2017 Q4 (a)): one label, the range's parent's (the row marks them together), its two ends dropped"""
@@ -555,6 +626,8 @@ def detect(paper):
         tree, starts = result
         if column is not None:                           # (the current layout: its labels in their columns)
             tree = headed(lead_ins(tree, segs, pages, paper, column), segs, pages, paper, column)
+            if CONFIG.get("answer_space") == "ruled":    # (a ruled answer space ends its part)
+                tree = after_spaces(tree, segs, pages, paper, column)
         stem = regions_between(segs, pages, (0, segs[0]["rect"][1]), starts[0])
         # marking rows
         ms_segs = ms_segments(ms_index, e["part"], e["q"])
@@ -570,7 +643,7 @@ def detect(paper):
         ms_found = [f if not f[3] or f[3] in letters else f[:3] + (None,) + f[4:]   # (a state symbol or a unit
                     for f in ms_found if not f[3] or f[3] in letters or f[4]]       # starting a line: "(g)",
         ms_found = stacked(drop_stray_romans(ms_found))                            # Higher Chemistry 2024 Q1(d))
-        ms_result = split(ms_segs, ms_pages, ms_found)
+        ms_result = split(ms_segs, ms_pages, ms_found, in_ms=True)
         ms_rows = {p["label"]: slivers_dropped(p["regions"], ms_pages) for p in ms_result[0] if not p.get("intro_only")} \
             if ms_result else {}
         ms_lab = {p["label"]: {"page": ms_segs[p["seg"]]["page"], "rect": p["box"][:4], "text": p["box"][4]}

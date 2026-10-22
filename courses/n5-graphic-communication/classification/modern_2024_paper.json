@@ -486,18 +486,6 @@
     "challenging": true
    },
    {
-    "label": "c",
-    "marks": 2,
-    "topic": "DTP.design",
-    "skills": [],
-    "kind": "analysis",
-    "relationships": [],
-    "depends_on": [],
-    "given": "",
-    "routine": true,
-    "challenging": false
-   },
-   {
     "label": "c.i",
     "marks": 2,
     "topic": "DTP.design",
@@ -534,11 +522,11 @@
     "challenging": true
    },
    {
-    "label": "d",
-    "marks": 1,
-    "topic": "VIEWS.sizes",
+    "label": "c.iv",
+    "marks": 2,
+    "topic": "DTP.design",
     "skills": [],
-    "kind": "calculation",
+    "kind": "analysis",
     "relationships": [],
     "depends_on": [],
     "given": "",
@@ -571,6 +559,18 @@
    },
    {
     "label": "d.iii",
+    "marks": 1,
+    "topic": "VIEWS.sizes",
+    "skills": [],
+    "kind": "calculation",
+    "relationships": [],
+    "depends_on": [],
+    "given": "",
+    "routine": true,
+    "challenging": false
+   },
+   {
+    "label": "d.iv",
     "marks": 1,
     "topic": "VIEWS.sizes",
     "skills": [],

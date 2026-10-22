@@ -67,6 +67,19 @@ def bold(name, page, box):
     return next((b for (x0, y0, x1, y1), b in _spans[name, page] if x0 <= cx <= x1 and y0 <= cy <= y1), None)
 
 
+_RULES = {}
+
+
+def row_rule(name, page, y):
+    """the table rule a scheme's row starts under: the lowest horizontal rule 100 pt wide or more within 16 pt above
+    its number (a row's border drawn in pieces, each long enough), or None"""
+    if (name, page) not in _RULES:
+        _RULES[(name, page)] = [d["rect"].y1 for d in load_pdf(name)[page].get_drawings()
+                                if d["rect"].width >= 100 and d["rect"].height <= 2]
+    above = [r for r in _RULES[(name, page)] if y - 16 <= r <= y + 1]
+    return max(above) if above else None
+
+
 def written_rows(pages, first_q, last_q, start_page, part, name):
     """[{part, q, segments}] for Q first_q..last_q: each runs from its number to the next question's number. Every
     question number of a scheme is set alike, bold or not, as its first is: a number set otherwise is a note's
@@ -106,7 +119,8 @@ def written_rows(pages, first_q, last_q, start_page, part, name):
     out = []
     for i, a in enumerate(anchors):
         nxt = anchors[i + 1] if i + 1 < len(anchors) else None
-        segs, p, y0 = [], a["page"], a["y"] - 9
+        rule = row_rule(name, a["page"], a["y"])          # (from under its row's top rule: never a sliver of the row
+        segs, p, y0 = [], a["page"], rule + 0.1 if rule is not None else a["y"] - 9   # above, Higher GC 2015 Q3)
         while p < len(pages) and len(segs) < MAX_PAGES:
             pg = pages[p]
             if nxt and nxt["page"] == p:
@@ -127,6 +141,17 @@ def written_rows(pages, first_q, last_q, start_page, part, name):
                 if nxt is None and ("[END" in prev or "END OF" in prev or len(pages[p]["words"]) < 10 or ("Paper 2" in this and "Marking" in this)):
                     break
                 y0 = content_top(pages[p])
+        if segs:                                          # (a "Total marks 24" row closing the question's table ends
+            last = segs[-1]                               #  its rows above it: its text is furniture, its cells would
+            x0, y0, x1, y1 = last["rect"]                 #  be an empty row, N5 Design and Manufacture 2014's)
+            ws = pages[last["page"]]["words"]
+            tot = [w for w in ws if w[4] == "Total" and y0 < w[1] < y1 and any(
+                v[4].lower() == "marks" and abs(v[1] - w[1]) < 2 and 0 < v[0] - w[2] < 8 for v in ws)]
+            rule = row_rule(name, last["page"], tot[-1][1]) if tot else None
+            if rule is not None and rule - y0 > 15:
+                last["rect"] = [x0, y0, x1, rule + 0.1]
+            elif rule is not None and len(segs) > 1:      # (the row alone on a page of its own)
+                segs.pop()
         out.append({"part": part, "q": a["q"], "segments": segs})
     return out
 
