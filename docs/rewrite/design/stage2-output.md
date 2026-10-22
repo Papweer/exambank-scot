@@ -1,0 +1,388 @@
+# Stage 2 design: writers, checks and the comparison
+
+Part of the rewrite's detailed design (`README.md` in this folder). It builds on `architecture.md`,
+`stage1-pdf.md` (replay), `stage2-structure.md` (claims), `stage2-assembly.md` (frames, the export) and
+`run-and-tools.md` (the pool, reports). The analysis behind it is in appendices [f](../f-output-and-checks.md) and
+[g](../g-comparison.md).
+
+## 1. Scope
+
+**Covers** what turns frames into files and verdicts:
+- **writers by replay:** figure files, originals (AH Mathematics; built here, used from stage 3), and the comparison's
+  printed planes;
+- **CMYK pictures,** converted once per document;
+- **the per-question checks:** coverage, layout, structure, reset. The maths check is stage 3's;
+- **ink primitives** (`look/ink.ts`);
+- **the comparison:** the browser pool, one capture per question, colour planes, the area rule, and reports with
+  failures only.
+
+**Replaces:**
+
+| Python | Lines |
+|---|---|
+| `drawings.py` | 459 |
+| `originals.py` | 574 |
+| `checks.py` (but the maths check) | about 480 |
+| `export.py`'s file writers | about 90 |
+| `compare.py` | 592 |
+| `look.py`'s ink helpers and pictures, collisions, slots | about 230 |
+| `shoot.mjs` | 55 |
+| `pieces.html` (rewritten) | 103 |
+
+**Estimate:** about 1,700 lines of TypeScript, plus about 120 of `pieces.html`. The formula look (`look/formula.ts`) is
+stage 3's.
+
+## 2. What the spikes and the reports showed
+
+- **Figure files by replay** (spike, 160 real figures from N5 GC, Higher GC, AH GC and N5 D&M):
+  - 151 rasterise identically to today's files at 2 px/pt; the other 9 are explained (drawn-text glyphs, two
+    soft-masked CMYK pictures, a resampling phase);
+  - line-art figures replay in a median 0.1-0.4 ms, where today's MuPDF calls alone take 120-280 ms;
+  - picture figures take a median 130-190 ms, almost all encoding pictures;
+  - the heavy page's vending machine (124,405 ops) replays in 1.1 s to a 31 MB SVG, so it stays PNG.
+- **Originals by replay:** 38 of 40 AH Mathematics frames are pixel-identical, at about 10 ms a frame. After a number
+  rounding pass, brotli size reaches 116 KB against 114 KB today.
+- **The page content needs MuPDF's writer.** The papers hold shadings (AH Physics 1,027 objects), tiling patterns,
+  soft masks, five blend modes and 923 CMYK JPEGs. There are no Type 3 fonts, and no annotations (stage 1's census).
+- **The comparison today** (4,904 reports):
+  - **Words:** 1,877 of 360,388 fail (0.5%), 45% of them 1-2 characters long.
+  - **Formulas:** 1,071 browser formula flags, of which 555 pass the maths check's look (mostly the crop taking in
+    neighbours' ink).
+  - **Figures:** 289 figure-branch failures, of which 93 pass `look.pictures` on the same image.
+  - **Reviewed sides:** of 576 sides the user marked OK, 126 are still flagged.
+- **Capture cost:** about 20-33 ms fixed per Chromium capture, plus 40-50 ms per Mpx. Three captures per frame against
+  one with the layers as colour channels: 7.0-7.3 s against 3.0-3.1 s for six questions (47 frames). The graphics plane
+  is identical to today's graphics shot.
+- **Bugs to fix:**
+  - the comparison's stamp misses `look.py`, `scheme.js`, the fonts, the page code and the mupdf version;
+  - `pieces.html` is ready before images and the code fonts load;
+  - `.aspace` is in neither layer;
+  - `_match` wraps ink round crop edges;
+  - the digest is computed six times per question.
+
+## 3. Files
+
+```
+pipeline/render/
+  svg.ts          figure files: replay a figure's selection into MuPDF's SVG writer; rounding; PNG by payload    ~150
+  cmyk.ts         a document's CMYK pictures as RGB, once, in the worker's open copy                               ~70
+  originals.ts    a frame's original: its ink by replay per region, its slots, its option boxes                     ~160
+  layers.ts       a frame's printed planes (text, lines, formulas) at SCALE px/pt by replay                          ~110
+pipeline/checks/
+  coverage.ts     from the ledger: lost, doubled, unnamed, outside, totals, empty scheme                            ~120
+  layout.ts       each line's printed end against the model's, in the printed face, per row direction            ~120
+  structure.ts    conflicts, slots and marks per part on both sides, figure labels far or long                      ~100
+  reset.ts        the re-set report's verdicts                                                                       ~50
+pipeline/look/
+  ink.ts          Plane, Mask, crop, dilate, placement search, unexplained ink, blobs (union-find)                 ~190
+pipeline/compare/
+  browser.ts      Playwright Chromium, a pool of pages on pieces.html; draw(q) -> PNG bytes + frame meta          ~130
+  planes.ts       PNG (Chromium's) -> three Uint8Array planes, one pass                                             ~80
+  original.ts     the frame's printed planes for the comparison (layers.ts), lazily, by need                      ~70
+  frame.ts        per frame: words (area rule), pictures, collisions, slots, overrun lines, formulas-as-typeset   ~220
+  report.ts       the report (failures only, counts), the stamp, the review list's marks                           ~100
+tools/devsite/pieces.html   window.draw(q): frames packed on whole pixels, planes by colour, ready only when drawn  ~120
+```
+
+## 4. Data
+
+### 4.1 Selections (what a writer replays)
+
+```ts
+export interface Selection {                    // stage1-pdf.md 5.10's, built from claims
+  page: number;
+  ops: Uint8Array;                              // per op: 0, 1 whole, 2 partial
+  glyphs: Uint8Array;                           // per raw glyph row, for partial text ops
+  subpaths: Map<number, Uint8Array>;            // per partial path op
+}
+export function selectionOf(claims: Claims, page: PageModel, owner: number | ((id: number) => boolean), kinds?: ItemKind[]): Selection;
+```
+
+**Building one from claims:**
+- Every item owned by the object maps to its op: a glyph to its raw row and op, a drawing to its op and subpaths, a
+  picture to its op.
+- An op is whole when all of its items are selected.
+- Merged twins (fake bold, overprints) are aliases in the page model, so a figure that owns a glyph draws both its
+  printed copies.
+
+### 4.2 Figure files
+
+`export/q/<id>/<figure key>.svg` (or `.png`):
+- **The file** is the figure's selection replayed into `DocumentWriter(buf, "svg", "text=path")`, with the run matrix
+  `translate(−x0, −y0)` and the page `[0, 0, w, h]` of the figure's box plus `PAD`.
+- **Size.** A number rounding pass (coordinates to 2 decimals, matrices to 4) is written over the SVG text: about 15
+  lines of regex on `d="…"`, `transform="…"`, `x/y/width/height`.
+- **PNG fallback:** when the SVG exceeds `SVG_MAX` (2 MB), the same selection is rasterised at 4 px/pt to PNG through
+  a draw device. The decision is made once, by payload (section 15's default). Today's 5,000-drawing rule and
+  `site/build.py`'s re-raster of SVGs over 150 KB go.
+- **The figure store** (`cache/figures.sqlite`) keeps only figures holding pictures (where encoding dominates). The
+  key is (PDF sha256, page, selection digest, writer stamp). Line-art figures are made each run: under a millisecond.
+
+### 4.3 Originals (`render/originals.ts`)
+
+A frame's `orig` (`docs/data_format.md`, "Originals"): `{h, x0?, objects}`:
+- **an `img` per region,** `q/<id>/orig-<side>-<frame>-<region>.svg`. It is the frame's claimed items (furniture and
+  slot glyphs left out) replayed into the SVG writer in the frame's coordinates (the region's `at` and `dy`), rounded
+  as 4.2;
+- **then each slot,** a copy of the converted slot at its printed place: its printed glyphs are left out of the ink;
+- **then options** as empty `option` groups at their printed boxes.
+
+The selection is exactly what the frame was converted from, so originals.py's matching back (origins within 0.05 pt,
+boxes within 0.3 pt, `_Page`'s whole-page SVG) goes.
+
+### 4.4 Printed planes (`render/layers.ts`)
+
+```ts
+export interface Plane { w: number; h: number; data: Uint8Array }          // grey, 255 white
+export function framePlanes(doc: OpenDoc, frame: FrameIR, claims: Claims, want: { text?: boolean; lines?: boolean; formulas?: boolean },
+                            scale = SCALE): { text?: Plane; lines?: Plane; formulas?: Plane };
+```
+
+- `SCALE` is 3 px/pt, the comparison's.
+- **Each region** of the frame is replayed into a draw device on a grey pixmap at its place in the frame:
+  - **text:** the frame's text glyphs (owners of kind TEXT, CELL, OPTION, DRAWN_TEXT, plus slots' glyphs), forwarded
+    with black colour;
+  - **lines:** its paths, pictures and shadings;
+  - **formulas:** formula items (stage 3).
+- Furniture and other questions' items are never forwarded: content under a furniture box is no longer painted white.
+
+## 5. Algorithms
+
+### 5.1 Figure files (`render/svg.ts`)
+
+```ts
+export function figureFile(doc: OpenDoc, sel: Selection, box: Box): { kind: "svg" | "png"; bytes: Uint8Array };
+export function figureFiles(doc: OpenDoc, page: number, figs: { sel: Selection; box: Box }[]): { kind; bytes }[];   // one pass, many targets
+```
+
+1. **One pass, many targets.** `figureFiles` replays a page once with one filter device dispatching each op to every
+   target whose selection holds it. A page with several figures costs one pass, not one per figure.
+2. **Structure.** Clips, groups, masks and tiles are forwarded to a target only when something inside them is drawn
+   for that target: they are opened lazily and closed on their pop. So a file holds no empty clip groups (spike: 145
+   `clipPath`s fell to 1).
+3. **Drawn text** (fonts in family `other` on courses with drawn faces) is forwarded as glyphs. The writer draws them
+   as paths (`text=path`).
+4. **CMYK pictures** (`render/cmyk.ts`): when a worker opens a document for replay, each image XObject in DeviceCMYK
+   (or ICC CMYK) is decoded once. It is converted to RGB (`Pixmap.convertToColorSpace`) and re-encoded as JPEG q90
+   (`asJPEG(90)`) into the open copy's object, keeping its `/SMask`. The SVG writer then embeds RGB.
+   - Python re-encoded every CMYK picture of a page once per figure: 2.7-8.4 s per 40 figures.
+
+### 5.2 Coverage (`checks/coverage.ts`)
+
+A scan of the ledger over the question's regions:
+- **lost:** items in a region owned by nobody and not furniture. Now object-level: an item is covered only when an
+  exported object holds it.
+- **doubled:** the ledger's conflicts. By construction these are bugs, so each is a failure with code `doubled`.
+- **unnamed:** glyphs claimed as text whose character is U+FFFD.
+- **outside:** a glyph or drawing of another question printed inside this question's regions (`_outside`, once per
+  page).
+- **totals** (paper): the question's printed totals within 20 pt of its regions, not inside another question's
+  (`checks.py:165-170`).
+- **empty scheme:** a scheme side showing no text (Higher CS 2023 Q1).
+
+Coverage's `missing_marks` goes: it duplicates the structure check's marks.
+
+### 5.3 The other checks
+
+- **Layout** (`checks/layout.ts`). For each text line, the printed end against the model's end in the printed face,
+  within `LINE_TOL` (0.5 pt):
+  - **the measure:** `layout.place(section, style, measure)` with the document's own advances and kerning (glyph
+    advances from the page model, kerning from the text profile);
+  - **per row direction,** so a turned dimension label is measured as its own line;
+  - **circled numbers** are not width-checked;
+  - **where it counts:** only where the comparison did not compare words (house-font paper sides are judged by words;
+    `review.todo` already arbitrates).
+- **Structure** (`checks/structure.ts`):
+  - **slots and marks** per part on both sides against the classification. Parts marked with another print no mark;
+    no Max mark column means no per-part marks (old AH Mathematics);
+  - **figures** with labels far (`far`) or long (`long`);
+  - **conflicts** (if any survived as bugs).
+
+  The figure-file check and the originals check go: a writer draws exactly what it is given.
+- **Reset** (`checks/reset.ts`), from the re-set report (`stage2-assembly.md` 5.6):
+  - fails on `overflow` or `overlaps`;
+  - lists `rebroken`, `scaled` and `ls` for the review list (counts, not failures).
+
+### 5.4 Ink primitives (`look/ink.ts`)
+
+```ts
+export function crop(p: Plane, box: Box, pad: number): Plane;                     // zero padding outside; never wraps
+export function mask(p: Plane, ink: number): Mask;                                // bit-packed rows (Uint32Array)
+export function dilate(m: Mask, rx: number, ry: number): Mask;                     // separable, by bit shifts
+export function place(a: Mask, b: Mask, search: { dx: number; dy: number; tol: number }): { dx: number; dy: number; unexplained: Mask };
+export function blobs(m: Mask, minArea: number): { area: number; box: Box }[];    // two-pass union-find
+```
+
+- **`place`** searches offsets nearest first, within ±`dx`, ±`dy` px. The cost of an offset is a's ink not within
+  `tol` of b's dilated ink, plus the reverse. It stops at the first offset that explains everything (99.5% of words),
+  else keeps the best.
+- **Thresholds:** `INK` 140 for text and dark lines, 220 for light drawings. These two replace seven named thresholds
+  and literals.
+- **Sizes:** masks are bit-packed. A dense word of 1,400 ink pixels places in under 1 ms (spike: 0.6-0.9 ms unpacked).
+
+### 5.5 The comparison process
+
+**Where it runs.** `cli compare` (or `convert --stages …,compare`) runs it in the run's pool:
+1. **The browser.** The main thread launches one Chromium (Playwright) with `--disable-gpu-vsync
+   --disable-frame-rate-limit` and keeps `PAGES` pages (default 6) open on `pieces.html`, served from memory with
+   `page.route`: no HTTP server.
+2. **Drawing.** For each question whose export digest or checker stamp changed (stale), the main thread draws it on a
+   free page:
+   - `await page.evaluate(q => draw(q), question)` resolves when every font face is loaded, every image decoded and the
+     layout settled;
+   - then one `screenshot({clip, scale: "device"})` of the packed frames.
+3. **Comparing.** The PNG bytes and the frame meta go to a worker as a `compare` task (bytes transferred). The worker:
+   - decodes the planes (5.6);
+   - renders the needed printed planes (4.4), lazily;
+   - runs the frame checks (5.7);
+   - returns the report.
+4. **Overlap.** Drawing and comparing overlap: the main thread keeps every page busy while workers compare. The
+   watchdog limits compare tasks to 60 s.
+
+**Staleness** is the digest (`stage2-assembly.md` 4.2) with the checker stamp: `compare/`, `look/`, `pieces.html`,
+`site/js/core/*`, the font files, the mupdf version and Chromium's version.
+
+### 5.6 `pieces.html` and the planes
+
+**`window.draw(q)`:**
+- **Packing.** Paper pieces, then scheme frames, then the header, each frame placed at whole CSS pixels, one under
+  another with an 8 px gap. Scheme frames are placed with `filled()` and `renderScheme`, so none sits at a fractional
+  y.
+- **Meta.** It returns each frame's meta: clip, origin, object boxes, formula boxes, slot texts.
+- **Planes as colour channels**, with `mix-blend-mode: multiply`:
+  - **graphics:** `.img`, `.rules`, `div.shape`, `.aspace` and underlines, via `filter: url(#lumR)`: red = luminance,
+    green = blue = 255;
+  - **text:** runs and slots via `#lumG`, black text kept black for exact anti-aliasing;
+  - **formulas:** `.maths` via `#lumB`.
+- **Fixes:**
+  - white, light and coloured text become plain ink in their plane (`LIGHT` goes);
+  - underlines go to graphics, as the original prints them;
+  - `.aspace` goes to graphics, which fixes the false collisions.
+- **Readiness.** All 12 faces are preloaded (sqa-font, sqa-code, sqa-serif × 4); `draw` awaits `document.fonts.ready`
+  and every `<img>`'s `decode()`.
+
+**Decoding** (`compare/planes.ts`). Chromium writes RGB PNGs with the Up filter at zlib level 1:
+1. `zlib.inflateSync`;
+2. one pass unfilters the rows (all five filters supported; Up done four bytes at a time) and splits R, G and B into
+   three planes.
+
+About 30-40 ms per 2.76 Mpx.
+
+### 5.7 Frame checks (`compare/frame.ts`)
+
+**Words: the area rule** (plan 4.10, agreed). It runs on frames whose printed face is the face the site draws (the
+house sans papers; sqa-code's and sqa-serif's faces where printed in theirs):
+1. **Words** come from `layout.wordsOf` (the model's word boxes, with their source glyph ranges from the work file).
+2. **Ink.** Each word's printed ink is the text plane (4.4) in its printed box; its drawn ink is the green plane in its
+   drawn box.
+3. **Placement.** The offset is the two boxes' difference, refined by `place` within ±2 pt across and ±0.67 pt down
+   (±0.25 em down too for another face), with `TOL` 0.67 pt.
+4. **Verdict.** A text object fails where its words' unexplained ink, gathered, holds a blob of at least `AREA` em².
+   - **Same face:** `AREA` is fitted (5.8), expected near 0.004 em², a fraction of a full stop.
+   - **Another face:** the formula look's `FAR` (0.15 em) and `BLOB` (0.025 em²).
+5. **One rule.** This replaces `CLEAR`, `TINY`, `CLEAR_TINY`, `SYMBOL_DRIFT`, `SYMBOL_CLEAR`, `LINE_PAD`, `MATHS_PAD`,
+   `MATHS_OVERHANG`, `SHIFT_X` and the formula marks count. Formulas are in their own plane on both sides.
+
+**The other frame checks:**
+- **Pictures** (`look.pictures`): every picture and figure drawn (something inked in its box) and its shape matching
+  (`place` on the lines plane against the red plane, `CLEAR` 0.93 of ink explained).
+- **Collisions:** text ink against dilated line ink as drawn, compared with the same as printed. A new contact of at
+  least `CROSS` em² fails (one AND of planes per frame, box sums).
+- **Slots:** `filled()` from `scheme.js` under Node, against the printed slot texts. No pixels, and no capture needed
+  for it.
+- **Lines pushed past their box** (agreed: only where the overrun meets something):
+  - from the layout model alone: a line whose drawn end passes its section's `w` by more than `DRIFT` (2.25 pt);
+  - it fails only if the overrun's box meets another object's box or printed ink (the lines plane).
+- **Formulas as typeset** (stage 3): the blue plane in each formula's box against the formula look's raster of the
+  same SVG at the drawn size (`look/formula.ts`), with the strict tolerance. This checks the browser, not the reading.
+
+**Reports keep failures only:**
+
+```json
+{"digest": "…", "checker": "…", "frames": {"paper/a": {"words": {"n": 212, "bad": [{"id": "o4", "text": "4−", "box": [], "area": 0.011}]},
+  "pictures": {"n": 2, "bad": []}, "collisions": {"n": 40, "bad": []}, "slots": {"n": 3, "bad": []}, "overrun": {"n": 18, "bad": []}}},
+ "objects": {"n": 31, "cleared": 31}}
+```
+
+The review list turns `bad` items into `todo` marks directly (box in the frame). `markMisses`' fetch of whole reports
+and the `.uncleared` styling go from `review.html`.
+
+### 5.8 Fitting the area rule on the review verdicts
+
+`pipeline/tools/fit-area.ts` (stage 2, task 7.9):
+1. **The ground truth:**
+   - the sides the user marked OK in every `courses/*/review.json` (about 450 paper sides with comparisons);
+   - and the known real differences: the battery signs 0.4-0.6 em off (Higher 2023 P2 Q14, 2024 P1 Q22), the sides
+     marked wrong with a comparison cause.
+2. **The sweep.** Run the word check with `AREA` from 0.001 to 0.02 em² on those sides, from cached planes. The cost
+   is milliseconds per side.
+3. **The pick:** the largest `AREA` that still flags every known real difference. Then report how many OK sides it
+   flags (target: none, or each explained).
+4. **Recorded** in `compare/frame.ts` as a constant, with the fit's date and counts in its comment.
+
+## 6. Interfaces
+
+- **Reads:**
+  - claims and frames (`stage2-structure.md`, `stage2-assembly.md`);
+  - open documents and replay (`stage1-pdf.md`);
+  - `layout.js`, `scheme.js`'s `filled()`;
+  - the review verdicts (fit only).
+- **Provides:**
+  - figure files and originals to the export;
+  - the checks' reports and the compare report to the reports database;
+  - `look/ink.ts` to stage 3's formula look.
+
+## 7. Tests
+
+| Test | What it asserts |
+|---|---|
+| `test/render/svg.test.ts` | A synthetic selection of two paths from N5 GC 2024 P (a repository PDF) gives an SVG with exactly those paths; empty clips left out; the PNG fallback above the limit; one pass for two figures equals two passes. |
+| `test/render/originals.test.ts` | An original's ink excludes its slot glyphs; its slots sit at their printed places. |
+| `test/look/ink.test.ts` | Placement finds a known 2 px shift; no wrap at crop edges; blobs by union-find against a flood fill on random masks; dilation by bits against a naive one. |
+| `test/compare/planes.test.ts` | A PNG with each of the five filters decodes to the right planes. |
+| `test/compare/frame.test.ts` | The area rule: a missing full stop fails, a one-pixel anti-aliasing difference passes; a collision; slots by `filled()`. |
+| `test/checks/coverage.test.ts` | Lost and doubled from a synthetic ledger. |
+
+## 8. Validation
+
+- **Figure files:** each new file is rasterised and compared with Python's (py-final figure digests and files) by
+  visual digest. The expected classes:
+  - other objects' lines no longer in a figure;
+  - formula strokes drawn once;
+  - figures holding exactly their claims.
+
+  Contact sheets of every class.
+- **Checks:** the counts per check over the nine courses against Python's (`regress diff py-final`). Each difference
+  class is read.
+- **The comparison:**
+  - verdicts against Python's per side;
+  - flags on sides marked OK against today's 126;
+  - every failure Python had on a side marked wrong found again, or explained;
+  - timings: about 0.4-0.6 s CPU a question.
+
+## 9. Tasks
+
+| # | Task | Files | Depends | Check |
+|---|---|---|---|---|
+| 7.1 | Selections from claims; figure files; CMYK | `render/svg.ts`, `cmyk.ts` | 1.10, 5.6 | `svg.test.ts`; N5 D&M's and Higher GC's figures against Python's by visual digest, classes recorded. |
+| 7.2 | Originals | `render/originals.ts` | 7.1 | `originals.test.ts`; AH Mathematics 2024 P1's originals against Python's (38/40 identical expected), size after rounding. |
+| 7.3 | Planes by replay | `render/layers.ts` | 1.10 | Text plane of an N5 D&M frame against Python's text-only crop: equal ink within anti-aliasing. |
+| 7.4 | Coverage, layout, structure, reset checks | `checks/*.ts` | 6.7, 5.6 | `coverage.test.ts`; counts against Python's on N5 D&M. |
+| 7.5 | Ink primitives | `look/ink.ts` | — | `ink.test.ts`. |
+| 7.6 | `pieces.html` with planes and packing | `tools/devsite/pieces.html` | 6.9 | The graphics plane of 6 questions equals today's graphics shots; readiness waits for code fonts. |
+| 7.7 | Browser pool, decoding, the compare task in the pool | `compare/browser.ts`, `planes.ts`, `original.ts` | 7.6, 4.7 | N5 D&M compared end to end; timings recorded. |
+| 7.8 | Frame checks and reports | `compare/frame.ts`, `report.ts` | 7.5, 7.7 | `frame.test.ts`; reports for the nine courses; the review list's marks. |
+| 7.9 | The area fit | `tools/fit-area.ts` | 7.8 | The fit's counts recorded; flags on OK sides reported. |
+
+## 10. Risks
+
+- **Anti-aliasing.** mupdf.js against native MuPDF, and Chromium against both. The rule's tolerance is fitted on the
+  new renders, never carried over from Python.
+- **`AREA` may not separate** every real difference from noise. Then the same-face rule keeps a second, share-based
+  test for tiny words, decided by the fit's data, not by guessing.
+- **Chromium in the pool.** One browser for the run; a crash restarts it, and the pages' questions are redrawn.
+
+## 11. Changes to the architecture
+
+`compare/original.ts` uses `render/layers.ts`, and `render/` loses `ops.ts` (the raw trace is the op table). The
+comparison's settings (`PAGES`, `SCALE`, `AREA`) live in `compare/frame.ts` and `compare/browser.ts`.

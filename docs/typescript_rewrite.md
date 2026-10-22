@@ -5,13 +5,18 @@ The conversion and comparison system moves from Python to TypeScript, run by Nod
 today and where it wastes time, and rules fitted to particular questions are replaced by general ones where a general
 rule can be stated. Output may change wherever each change is an improvement.
 
-Status: **settled; stage 0 done** (2026-10-22). Written 2026-10-22 and revised four times the same day with the
-user's answers:
+Status: **settled; stage 0 done; detailed design written** (2026-10-22). Written 2026-10-22 and revised four times
+the same day with the user's answers:
 - the rewrite comes before any new subject;
 - the whole conversion is finished before the site goes public;
 - no working conversion has to be kept along the way.
 
 Every question is answered (section 15); section 14 explains the ones that needed measuring.
+
+**The detailed design** for implementation is in [`docs/rewrite/design/`](rewrite/design/README.md): the contract
+(`architecture.md`), one file per area with files, types, algorithms, constants, real-paper measurements, tests and
+tasks, and one ordered task list across the stages. Where a detail there differs from this plan, the design is the
+later word. One such difference: the reports database lives in `courses/<course>/pipeline/`, not `review/`.
 
 It rests on:
 - a profile of the converter and the comparison (section 2);

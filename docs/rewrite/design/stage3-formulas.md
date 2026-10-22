@@ -1,0 +1,585 @@
+# Stage 3 design: formulas
+
+Part of the rewrite's detailed design (`README.md` in this folder). It builds on every stage 1 and 2 design. The
+analysis behind it is in appendices [b](../b-rows-and-formulas.md) (part B, and C1's eight ideas) and
+[c](../c-latex-and-mathjax.md). The plan's 4.5 and 14.2 hold the agreed decisions.
+
+## 1. Scope
+
+**Covers** formulas from the page model to the export, for the seven formula courses: N5, Higher and AH Physics; N5,
+Higher and AH Chemistry; AH Mathematics. In order:
+- **reading:** rule classification, drawn characters, the formula extent, the tree (constructs bottom-up);
+- **printing:** LaTeX with each glyph's expected place;
+- **settings:** measured, `sy` from the text matrix, `ss2`, the per-document vertical style and equation styles;
+- **drawing:** the width fix at the root, in-process MathJax, the formula look;
+- **checking:** the maths check, hand and model answers;
+- **AH Mathematics:** originals by replay (built in stage 2).
+
+**Replaces:**
+
+| Python | Lines |
+|---|---|
+| `maths.py` | 1,724 |
+| `tex.py` | 1,095 |
+| `mathjax.py` | 136 |
+| `spacing.py` | 70 |
+| `repair.py` | 33 |
+| `maths_model.py` | 330 |
+| `look.py`'s formula part | about 180 |
+| the maths check of `checks.py` | about 150 |
+| `mathcheck.mjs` | 135 |
+| `fit_mathjax.py` | 138 |
+
+About 4,000 lines. The estimate is about 2,700 lines of TypeScript, plus `mjtune.js`'s growth.
+
+**The claim order is unchanged.** Formulas are step 5 of `stage2-structure.md` 5.2: after tables, before decorations
+and text.
+
+## 2. What the code and the papers showed
+
+- **Every formula is read twice.** `maths.py` finds constructs only to choose glyphs; `tex.py` re-derives the
+  structure from the unsnapped page glyphs with a second rule set. About 15 rules exist twice with different
+  constants:
+  - the integral gap: −0.6 to 0.5 em against under 0.5 em;
+  - the tall-bracket threshold: 1.3 against 1.6 em;
+  - arrow runs: four builders;
+  - narrowest bar first against widest first.
+
+  `tex.latex` runs three times per formula; `formula_run` and `spacing.fit` twice.
+- **About 460 float literals** sit in `lines.py`, `maths.py` and `tex.py`. About 50 question-citing rules come down to
+  eight ideas (appendix b C1).
+- **`sy`.** The text matrix gives each glyph's vertical scale exactly (`hypot(c, d) / hypot(a, b)`; stage 1 stores it
+  per glyph).
+  - Of 245 live `sy` values, 179 sit on formulas whose matrix is unscaled. The look-driven retry was hiding TeX's
+    taller fraction stacking and deeper script drops.
+  - Meanwhile 1,708 formulas printed scaled by 5% or more carry none: clusters near 0.9 (930), 1.1 (546), 1.2 (108),
+    1.3 (42).
+  - Stage 1's census found 93,822 glyphs in vertically scaled matrices, most in the AH and Higher Physics schemes.
+- **Programs.** 200 of 256 question papers were made in InDesign with MathType; 200 of 226 schemes in Word. 28
+  schemes hold formulas in Word's equation font, 21 of them beside MathType's or the older Equation Editor's in the
+  same document.
+- **Settings are partly real, partly patch.**
+  - **Script shares** take a few values (0.58, 0.63, 0.69-0.73): the editors' presets. The global 0.66 falls between
+    them, so nearly every formula overrides it.
+  - **`num` 1** is Word's.
+  - **`rel` and `bin`** spread continuously: the fit soaks up other differences.
+- **Widths** (plan 14.2):
+  - 24% of formulas are drawn more than 5% wider than printed, 12% more than 10%, and 9% more than 5% narrower;
+  - a lone italic letter matches except where TeX adds italic correction (f 0.15 em, V and T 0.08, I 0.05);
+  - longer formulas are a median 0.03 em wider.
+- **The serif-digit bug.** `mjtune.js` scales every digit by `num / number`, but only the house face's digits are
+  pre-scaled. 2,478 formula jobs draw serif digits 9% too large (AH Mathematics 1,677).
+- **MathJax in-process:** about 2.6-2.8 ms a formula (sync `tex2svg` 2.55 ms), start-up 0.2-0.7 s, about 230 MB an
+  instance. The corpus is about 13.4k distinct typesets, about 55 CPU-s cold.
+- **Outline characters:** 34 "outline character" failures in Python's last run (stage 1's trial, `stage1-pdf.md`
+  5.11).
+- **Look and comparison** (Python): 1,071 browser formula flags, of which 555 pass the maths check's look. The maths
+  check fails 533 formulas on the look, 48 sized differently, 34 outlines, 20 lines unread, 4 that differ, 4 that don't
+  compile and 1 placed differently.
+
+## 3. Files
+
+```
+pipeline/maths/
+  tree.ts        MathNode, Atom, FormulaIR types; tree walkers                                              ~80
+  rules.ts       rule classification: each horizontal rule's features once; the decision list               ~220
+  drawn.ts       drawn characters: brackets, moduli, slashes, cancels, radical signs (the table + one isolation test) ~300
+  axis.ts        each row's maths axis; homes of axis-centred items                                           ~90
+  constructs.ts  bottom-up: fences and matrices, radicals, fractions, overlines, big operators, arrows, vectors, accents ~560
+  formulas.ts    the extent automaton (seeds, kinds, span, back to the opening bracket); FormulaIR per formula ~300
+  latex.ts       print(tree) -> {tex, expect}; the role table; symbols, functions, bold forms; prescripts from atoms ~380
+  settings.ts    measure (size, sy, ss, ss2, num, arrow, digits, letters); fitSpacing (rel, bin); formulaRun() ~220
+  styles.ts      per document: the vertical style and the equation styles; a formula's style; residual numbers ~200
+  mathjax.ts     MathJax in the worker: install once, typeset, the glyph-place walk, memo + store, sized()     ~200
+  answers.ts     hand and model answers: load once, match one-to-one, verify                               ~110
+pipeline/look/formula.ts   the formula look: MathJax's paths filled by mupdf; register; DTW; unexplained ink ~220
+pipeline/checks/maths.ts   the maths check: reads the formula runs' verdicts                                        ~100
+pipeline/tools/fit-mathjax.ts   the style and advance fit, in-process                                             ~150
+site/js/core/mjtune.js     install(MathJax, glyphs) -> {setStyle, settings, typesetOne}; no italic correction;
+                           advances; both digit faces alike; ss2; eq styles                                   ~200 (from 133)
+site/js/core/maths.js      mathsKey with eq and ss2                                                             ~40 (from 26)
+```
+
+## 4. Data
+
+### 4.1 The tree (`maths/tree.ts`)
+
+```ts
+export type GlyphRef = number;                       // a page glyph id (synthetic drawn characters included)
+export type MathNode =
+  | { k: "row"; items: Atom[] }
+  | { k: "glyph"; g: GlyphRef }
+  | { k: "frac"; bar: number /*drawing*/; num: MathNode; den: MathNode; small?: boolean }           // small: \tfrac
+  | { k: "case"; num: MathNode; den: MathNode; slash: GlyphRef | number }                             // ½ set with a slash
+  | { k: "sqrt"; sign: number[]; bar?: number; body: MathNode; index?: MathNode }
+  | { k: "over"; bar: number; body: MathNode }                                                        // overline
+  | { k: "fence"; open: Delim | null; close: Delim | null; body: MathNode; rows?: MathNode[] }        // rows: a pile of working
+  | { k: "matrix"; open: Delim | null; close: Delim | null; cells: MathNode[][]; seps: number[] }     // seps: column rules
+  | { k: "bigop"; op: GlyphRef; lower?: MathNode; upper?: MathNode; size: number }
+  | { k: "arrow"; head: GlyphRef; shaft: (GlyphRef | number)[]; over?: MathNode; under?: MathNode; length: number }
+  | { k: "accent" | "vec" | "cancel"; mark: (GlyphRef | number)[]; body: MathNode }
+  | { k: "text"; glyphs: GlyphRef[] };                                                                // a word set as text
+export interface Atom { base: MathNode | null; sup?: MathNode; sub?: MathNode; presup?: MathNode; presub?: MathNode }
+export interface Delim { glyphs: GlyphRef[] | null; drawings: number[]; height: number; char: string }
+export interface FormulaIR {
+  id: number; side: "paper" | "ms"; page: number; doc: SourceName;
+  glyphs: Int32Array; drawings: Int32Array; box: Box; baseline: number; size: number;
+  tree: MathNode; tex: string; expect: Expect[];
+  how: "rules" | "hand" | "model";
+  own: FormulaSettings; style: number | null;        // the document's equation style it takes (5.8)
+  verdict?: { ok: boolean; why?: string };
+}
+export interface Expect { c: string; place: string; glyph: GlyphRef; x: number; dy: number; share: number }
+```
+
+- A drawn character (a bracket drawn as a path, a slash in strokes) is a synthetic glyph appended to the page's glyph
+  table with `raw = −1`. Claiming it claims its drawing (`stage2-structure.md` 4.1).
+- **Places** use today's vocabulary:
+  - `""`, `sup`, `sub`, `num`, `den`, `rad`, `idx`, `under`, `over`;
+  - `row<i>/col<j>` for matrices;
+  - joined by `/`.
+
+  One role table (`latex.ts`) serves both the printer and the MathJax walk (`mathjax.ts`).
+
+### 4.2 Settings (`FormulaSettings`)
+
+```ts
+export interface FormulaSettings {
+  size: number;                 // pt: the formula's full size
+  sy?: number;                  // vertical scale from the matrix, kept when |sy − 1| ≥ 0.05
+  ss?: number; ss2?: number;    // first- and second-level script shares, where they differ from the style's
+  num?: number;                 // numbers' share of the size (1: Word's)
+  arrow?: number;               // em: printed arrow length
+  rel?: number; bin?: number;   // em: spaces round relations and binary operators (fitted)
+  digits?: "serif"; letters?: "sans";
+}
+```
+
+**In the export**, a formula run is `{tex, size?, eq?, ss?, ss2?, sy?, num?, arrow?, rel?, bin?, digits?, letters?}`:
+- `eq` is the index of the document's equation style the formula takes (`style.eq` on the question side, `ms_style.eq`
+  on the scheme side);
+- every other setting appears only where it still differs from that style beyond its tolerance (5.9).
+
+`maths.js`'s `mathsKey` gains `e<eq>` and `s<ss2>` parts.
+
+### 4.3 Styles (in `style` and `ms_style`)
+
+```json
+"style": {"size": 11, "lf": 1.2, "ps": 5.65, "sup": {…}, "sub": {…},
+  "maths": {"num1": 0.676, "denom1": 0.686, "sup1": 0.363, "sub1": 0.15, "surd_gap": 0.11, "rule": 0.04},
+  "eq": [{"name": "MathType", "ss": 0.63, "ss2": 0.5, "num": 0.917, "rel": 0.23, "bin": 0.15, "digits": null, "letters": null},
+         {"name": "Word", "ss": 0.73, "ss2": 0.6, "num": 1, "rel": 0.28, "bin": 0.22, "digits": "serif", "letters": null}]}
+```
+
+- **`maths`** is the document's vertical style (plan 14.2, agreed): fraction shifts, script drops, the radical's gap
+  and rule thickness, in em. These are MathJax's font parameters for that document's formulas.
+- **`eq`** is the document's equation styles: one per editor found in the document, at most `EQ_MAX` (3). A formula
+  typed in the editor in that document takes its first style (the editor shows them as a choice; stage 4).
+- **Names** are role names ("MathType", "Word", "Equation Editor"): the editors' names are programs, not fonts, so
+  they may appear.
+
+### 4.4 The MathJax result (`maths/mathjax.ts`)
+
+```ts
+export interface Typeset {      // size-free (em), memoised per (tex, settings, style) and stored by content
+  ok: boolean; error?: string; w: number; h: number; d: number;
+  glyphs: { c: string[]; x: Float32Array; y: Float32Array; s: Float32Array; place: string[] };
+  rules: { x: Float32Array; y: Float32Array; w: Float32Array; h: Float32Array; place: string[] };
+  svg: string;                  // at size 1; the site's maths entries scale it
+  tree: unknown;                // the LiteDOM node, kept in memory only (for the formula look's paths)
+}
+export function sized(t: Typeset, size: number, sy = 1): SizedTypeset;   // the one place sy and size apply
+```
+
+**The store** is `cache/mathjax.sqlite`:
+- **key:** sha256 of (the MathJax stamp, tex, canonical settings, style);
+- **value:** canonical JSON of the size-free result without `tree`;
+- **the stamp:** `mjtune.js`, `shared/mathjax/*.json`, the MathJax version and `maths/mathjax.ts`.
+
+## 5. Algorithms
+
+The eight ideas of appendix b C1 are the structure of this section. The constants keep their Python values unless
+stated.
+
+### 5.1 Rows, scripts and size levels (ideas 1, 2, 8)
+
+- **Rows once (idea 1)** is `stage1-text.md` 5.1. Every `round(y, 1)` row key and `abs(Δy) < 0.5` test of maths.py and
+  tex.py becomes a row id comparison.
+- **One script relation (idea 2)** is `stage1-text.md` 5.2's `home`/`lv`, extended here:
+  - **Level scripts.** Small letters on a letter's own baseline at most `LEVEL_SUB` (0.75) of its size are its
+    subscript (`level_subscripts`: "T_kelvin", "R(LDR)").
+  - **Constructs count as bases.** A finished construct (a fraction, a bracketed group, a root) is an atom that takes
+    scripts. So "(2x + 7)^{1/2}" binds its exponent fraction to the bracket.
+  - **Script runs split where a candidate base stands between** (`_between_bases`).
+  - It replaces `_raised`, `with_scripts`, `_on_bars`' `scripts`, `_labelled_arrows.scripted`, tex's `_levels`, `_main`
+    and `_atoms`, and `_joined.scripts`.
+- **Size levels (idea 8).** In a formula, sizes group into full, script and scriptscript by the document's measured
+  script share `s` (its text profile's `sup.size`, or the formula style's `ss`):
+  - **Full** is nearer, in log ratio, to the largest size than to that size × `s`.
+  - Big operators and brackets are left out unless nothing else is there.
+  - It replaces `SCRIPT_SIZE` 0.88 (where judging levels), `FULL` 0.85 (both modules), `MAIN` 0.9, `_merge`'s 0.7,
+    `FULL_LABEL`, about ten bare 0.8s, and the `sized`/`scaled` exceptions.
+
+### 5.2 Rule classification (idea 5, `maths/rules.ts`)
+
+For each horizontal rule chain the region has not claimed (tables took theirs at step 4), compute once:
+
+| Feature | How |
+|---|---|
+| `solid` | not dashed (M5) |
+| `chain` | from rule lines: stepped (STEP 1.5 pt, RISE 0.3 pt, two levels: M6), pieced (pieces whose gaps the text above bridges, up to 1 em: M24), runs on into another rule (`runs_on` 0.5 pt / 1 pt: M14) |
+| `head` | an arrowhead at an end: a small filled shape at least twice the rule's thickness tall, within `AT_HEAD` (1.5 pt). Shared with `tables.ts`' `HEAD` (M19) |
+| `on` | text sitting on it: glyphs whose baseline lies `UNDER` (0.3 pt to 0.35 em) above it, over its extent (shared with decorations) |
+| `above`, `below` | rows over and under it within reach: `NUM`/`DEN` from ink, not font boxes (M13), the nearest above within 1.5 em, below within 1.5 em |
+| `sign` | a radical sign's stroke meeting its left end (drawn radicals, 5.3) |
+| `length` | in em of the size beside it; `BAR_LENGTH` limits as today |
+
+**The decision list,** first match:
+1. **head** at one end → an arrow shaft;
+2. **sign** at the left end → a vinculum;
+3. rows above and below, a bar no longer than its parts plus `OVERHANG` (0.25 em) each side and the M20 slack, each
+   part holding a letter or digit (M18) → a **fraction bar**;
+4. a row directly under it within 0.35-0.5 em, with nothing on it → an **overline** (M14's `over_it`);
+5. text **on** it, solid → an **underline** (left to step 6's decorations);
+6. otherwise a **figure line** (left to figures).
+
+A table of values ruled under its heading is a table, not a fraction: tables claimed it at step 4, by its columns
+(revised Higher 2013 Q30).
+
+This replaces `_bars`, `segments`, `stepped`, `_pieced`, `runs_on`, `over_it`, the circled-number exclusion (an
+arrowhead now), `runs.underline_rules`' second definition, `checks._unread`'s underline test and `sections._strokes`'
+root test.
+
+### 5.3 Drawn characters (idea 6, `maths/drawn.ts`)
+
+**One table** of classes, each with a size and aspect window relative to the median size `m` of the glyphs beside it,
+and one isolation test through the page index (nothing printed within its box but itself):
+
+| Class | Window (Python's constants) | Becomes |
+|---|---|---|
+| bracket ( ) | width ≤ 0.45 m, height ≥ 0.8 m, height ≥ 2 × width, paired (M26) | a glyph "(" or ")" with its ink height |
+| modulus \| | a vertical stroke 0.8-3 m tall, paired, isolated, not touching a fraction bar | "\|" |
+| slash / | 0.5-2 m tall, up to 1.3 m wide, leaning; within 0.4 m of glyphs; ends 15% inside a glyph's box; bonds over 1.5 m excluded (M28) | "/" (a case fraction when it stands between two digits stacked: 5.4) |
+| cancel | a stroke through one glyph's middle, at most `CANCEL_LONG` (2 em), within `CANCEL_OFF` (0.2 em) of its centre (M31) | a `cancel` mark on that glyph |
+| radical sign | up to 4 strokes chained within 0.8 pt, ending in a vinculum at least 3 pt long, at most `SURD_WIDE` (1 em) wide (M2, M29) | a √ glyph (the vinculum is the rule's) |
+| outline glyph | stage 1's outline characters (`glyphs.outline ≥ 0`) | already glyphs: nothing to do here |
+
+Each synthetic glyph claims its drawings together. Python's `drawn` copies, `_drawn_n` numbering and `segs`
+bookkeeping go (appendix b B4).
+
+### 5.4 The maths axis (idea 3, `maths/axis.ts`)
+
+- **Each row's axis** is `axis = baseline − AXIS × size`. `AXIS` is measured per document: the median height of
+  fraction bars above the baseline of the text beside them, in em (Python's own measurements: 0.22-0.31 em). The
+  default is 0.25.
+- **Homes.** An axis-centred item (fraction bar, bracket, big operator, tall delimiter, matrix) belongs to the row
+  whose axis is nearest its own centre, within `AXIS_TOL` (0.3 em of the row's size, scaled by the item's size for a
+  big one).
+- **One rule** covers a 1.2× bracket and a 1.5 em ∫. It replaces `_construct_glyphs`' window (−0.1/+0.7, nearest to
+  0.3 em), `OWN_ROW`, `_loose_brackets`' `BRACKET_DRIFT`, `_loose_operators`' `DROP`, and tex's "baseline 0.3 em under
+  the bar" and `RAISED`/`LOWERED`.
+- **The two line normalisations** of `stage1-text.md` 5.3 (loose brackets, loose operators) are switched off for
+  formula courses once this lands: one change, one diff.
+
+### 5.5 Constructs, bottom-up (ideas 4, 7; `maths/constructs.ts`)
+
+**One pass per region,** narrowest first. Each finished construct becomes an atom (a pseudo-glyph with a box, a
+baseline and an axis) for the levels above it:
+1. **Tall delimiters:**
+   - stacks of bracket pieces (⎛⎜⎝, ⌠⎮⌡: one piece table, `stacks` and `_tall_integrals` merged: gap −0.6 to 0.5 em);
+   - scaled bracket glyphs (`sy` ≥ 1.3, or ink 1.3 em or more: stage 1's ink boxes);
+   - drawn brackets (5.3).
+
+   Each is one delimiter with its height.
+2. **Fences and matrices.** A pair of delimiters within 0.3 em of the same rows becomes:
+   - a **matrix** when the inside holds two or more rows (by baseline) with columns by gaps (`MATRIX_ROW` 0.5,
+     `COLUMN_GAP` 0.45), sized by its letters, column rules at least half its height as separators;
+   - else a **fence**. A fence of several rows is a pile of working (`rows`): MathType's piles, 5 AH Physics formulas
+     by hand today.
+
+   A bar between rows that no item holds means no matrix (an invariant).
+3. **Radicals:** a √ (printed, or drawn: 5.3) with its vinculum. The body is what lies under the vinculum; an index is
+   a script-size glyph at the sign's upper left.
+4. **Fractions and overlines,** from 5.2's bars:
+   - **parts:** the numerator is the rows above whose ink ends above the bar; the denominator the rows below whose ink
+     starts below it (M13, ink boxes);
+   - **reach:** a part's further rows join while they are scripts of joined glyphs, or a bar lies between them and the
+     own row (M21: `LINKED`'s distance clause goes);
+   - **marks:** "(½)" in brackets is never a part (M22: one mark-token recogniser, `index/marks.ts`);
+   - a root under a bar is the denominator; same-width bars stacked are one decision with limits (M30);
+   - **small:** a fraction whose parts are at script level is `small` (`\tfrac`). `TFRAC` is derived: (script +
+     script²)/2 of the style's script share.
+5. **Big operators.** ∫∑∏∮ at least `BIG` (1.2) × the row size, with limits:
+   - over and under within `LIMIT_REACH` (0.3 em), centred within 0.1 em (M9);
+   - limits standing apart, after a closing bracket, are that bracket's scripts (an evaluation's limits).
+6. **Arrows** (one arrow-run builder, idea 7). A head (→←↔⇌…) with its shaft extenders (⎯, the shaft rules of 5.2) is
+   one arrow with its length; labels over and under are the nearest rows within `ARROW_LABEL` (1.5 em), never another
+   formula's scripts (M7, M8). `ARROW_KEEP` (0.05 em): an arrow printed this much longer or shorter keeps its length.
+7. **Vectors and accents.** An arrow over two or three italic maths-face letters within 1.2 em is a vector (M10).
+   MathType's accents fold into their base (`accents`).
+
+**Anchors by cost (idea 4).** Where a satellite (a row, a script run, a limit run, a label, an accent) could attach to
+several anchors (base atoms, bars, big operators, arrows, tall-bracket pairs):
+- each anchor kind defines its admissible regions in em of its size (above, below, after, before, inside);
+- the satellite takes the admissible anchor with the smallest normalised distance, ties broken by `TIE` (0.1 em);
+- this replaces `LINKED`, `_first_line`, `hangs`, `TEXT_APART`, `scripted` and `stacked`.
+
+**Grow (idea 7).** `core/spatial.ts`'s `grow` and `UnionFind` replace the ten hand-written loops.
+
+### 5.6 The extent (`maths/formulas.ts`)
+
+The automaton of `maths._kinds` and `_span` (seeds, maths, between, none) is kept, with character-class bits:
+- **Seeds:** maths-only faces, operators between letters, constructs, scripts, italic single letters in a maths face.
+- **The span** grows over maths and between kinds and stops at text. Words of three or more letters in the text face
+  end it (`maths.FORMULA`, with `\p{L}` for Python's `\w`).
+- **New:** the extent reaches back to the bracket a span closes ("(2x + 7)^{1/2}" is one formula: AH Mathematics 2022
+  Q4), and gives back a bracket opened before the seed that it does not close (M33).
+- **Not maths:**
+  - quotation marks (M4);
+  - bold digits and brackets (M27);
+  - courses' text-set chemistry equations, which stay text runs (the user: "chemistry equations as text"). That is the
+    chemistry courses' `course.json` flag, as today.
+
+Each formula becomes a `FormulaIR` with its glyphs, drawings, box, baseline and size (the full size of 5.1). Hand
+answers that say "not a formula" (`answers.ts`) are consulted here, as `maths_model.not_formula` is today.
+
+### 5.7 LaTeX (`maths/latex.ts`)
+
+`print(tree, page): {tex, expect}` is a pure walk:
+- **Glyphs:**
+  - characters map through `SYMBOL_TEX`;
+  - function names run together ("lnsin", one table with maths' `FUNCTIONS`);
+  - bold → `\mathbf`/`\boldsymbol`, with bold forms by code-point arithmetic;
+  - `"` → `\text{"}`;
+  - harpoons.
+- **Spaces:** a typed space wider than `SPACE` (0.22 em; one constant, where Python used 0.22 and 0.25) becomes `\ `.
+  A leading sign keeps its printed gap (`\,`).
+- **Nodes:**
+  - `frac` → `\dfrac` or `\tfrac`;
+  - `case` → `{}^{1}/_{2}` as written. No `\prescript` rewrite: the 11 rewritten case fractions are fixed;
+  - `sqrt` → `\sqrt[idx]{…}`;
+  - `over` → `\overline`;
+  - `fence` → `\left( … \right)` or a sized pair, from the measured height against the derived `DRAWN` heights (read
+    from the tuned MathJax at start-up, not hard-coded);
+  - a pile → `\begin{gathered}` rows inside the fence;
+  - `matrix` → `\begin{pmatrix}`… with `|` separators;
+  - `bigop` → `\int_{…}^{…}` with `\displaystyle` sizes from the measured size against `LARGE_OP`, which is derived
+    from glyphs.json's ∫ (1.526);
+  - `arrow` → `\xrightarrow[under]{over}` or a lengthened arrow;
+  - `vec`, `accent`, `cancel` → `\vec`, `\hat`…, `\cancel`;
+  - atoms with prescripts → `\prescript{sup}{sub}{base}`, from the atom (nuclides).
+- **Expect.** Every glyph emitted adds `{c, place, glyph, x, dy, share}`, its place being the node path through the
+  role table, so the check pairs by place without parsing the LaTeX.
+- **One run.** `print` runs once per formula, memoised in the question context; the maths check and the export share
+  it.
+
+### 5.8 Styles per document (`maths/styles.ts`)
+
+Computed once per document from its pages, in the document's measures record (`stage1-text.md` 4.4, its `maths`
+field). It needs no question: it reads page-level structure only (lines with their scripts, rule chains with the rows
+above and below them, faces), so no claim order runs first and nothing is circular.
+
+1. **The editor of each formula-like line** (a line with a glyph in a maths face), by its faces:
+   - Word's equation font → Word;
+   - the maths-extra face or MathType's anonymous fonts present, or a MathType font run → MathType;
+   - serif with the symbol face and none of those → Equation Editor.
+
+   A formula's faces come from its glyphs' font families (stage 1).
+2. **Measured per line:** script shares (scripts' size over their base's, by `lv`), the number share, digit and
+   letter faces. Fractions are measured where 5.2's features find a bar with rows above and below on the page.
+3. **Clustering.** Per document and editor, the measured `ss` values cluster at the presets (0.58, 0.63, 0.69-0.73,
+   within 0.02).
+   - Each editor's style takes its cluster medians for `ss`, `ss2` and `num`, its faces, and its `rel`/`bin` medians
+     (fitted on its formulas).
+   - At most `EQ_MAX` (3) styles a document; a cluster of under 3 formulas joins the nearest.
+4. **The vertical style** (`maths`), per document, from formulas with fractions and scripts:
+   - numerator and denominator shifts: printed baselines of parts against the bar, in em;
+   - script drops: script baselines against their bases;
+   - the radical's gap over its radicand's ink;
+   - the rule thickness.
+
+   These are medians over the document, used only where at least 5 measurements exist; otherwise `style.json`'s
+   values. They settle the Word-equation schemes' stacking and the old AH Mathematics schemes' tight radicals.
+5. **A formula's style** is the style of its editor in its document, decided when the formula is read (5.9) from its
+   own glyphs' faces.
+
+### 5.9 Settings (`maths/settings.ts`): one function, memoised
+
+`formulaRun(f: FormulaIR, ctx): FormulaRun`, once per formula per question:
+1. **Choose the LaTeX:** a hand answer (exact key, else one-to-one IoU of at least 0.5 on the same document and page),
+   else a passed model answer, else the rules' reading (5.7). The trailing stop or comma of a model answer is stripped.
+2. **Measure:**
+   - `size`: the formula's full size;
+   - `sy`: the median of the formula's glyphs' `sy` (stage 1), kept when |sy − 1| ≥ 0.05;
+   - `ss`, `ss2`: first- and second-level script shares, from glyphs by their tree places;
+   - `num`: numbers' size share, measured for **both** digit faces, the bug fixed with 5.11;
+   - `arrow`: printed length in em;
+   - `digits` and `letters`: from `faces.formulaFace` (stage 1; no page render).
+3. **Typeset at the style** (`mathjax.typeset`) with the measured settings, `rel` and `bin` at the style's.
+4. **Fit `rel` and `bin`** by ridge least squares on the printed against typeset x drift of glyphs after each
+   relation or binary operator on the baseline (`spacing.fit`: `KEEP` 0.03, `MOST` 0.6, `RIDGE` 1.0), paired by place.
+5. **Residuals.** Keep a setting on the formula only where it differs from its style's by more than its tolerance:
+   - `ss`: 0.02;
+   - `num`: 0.03;
+   - `rel` and `bin`: `KEEP` (0.03);
+   - `arrow`: `ARROW_KEEP`;
+   - faces: any difference;
+   - `sy`: always (it is the print's own).
+
+   The plan expects a few percent of formulas to carry numbers.
+6. **The final typeset** with the residual settings and the style, cached. The run is
+   `{tex, expect, own, style, typeset, sized}`.
+
+`repair.py`, its store, the look-driven `sy` retry and the "maths stage before export" dependency go.
+
+### 5.10 MathJax in the worker (`maths/mathjax.ts`, `site/js/core/mjtune.js`)
+
+- **`install(MathJax, glyphs)`** runs once per worker and returns `{setStyle, settings, typesetOne}`. Hooks read the
+  current style at call time, so a style can be set without reinstalling. This makes in-process fitting possible.
+- **Start-up:** MathJax 4.1.3 with the Termes font, `mathtools` and `cancel`, via `mathjax/node-main.mjs` and the
+  LiteDOM adaptor. The Termes font's dynamic ranges are preloaded, so the synchronous `tex2svg` never needs a load.
+- **`typesetOne(tex, own)`:**
+  - `settings(own)`, then `tex2svg`;
+  - error detection (`data-mjx-error`, `merror`);
+  - w, h and d from the viewBox;
+  - `sy` with `preserveAspectRatio="none"`;
+  - `strokedRules`.
+
+  It replaces `mathcheck.mjs:105-127` and `edmaths.js:31-46`, which differ today.
+- **The walk** (glyph places), converter-only, runs on the LiteDOM tree right after typesetting, with no serialisation:
+  `ROLE` as today, `msqrt` → `rad`, `msubsup` by height, `mtable`/`mtr` → `row`/`col`, `mmultiscripts` → sup/sub.
+- **Memo:** in memory per worker by (tex, settings, style), then the SQLite store (4.4).
+
+**The width fix at the root** (plan 14.2, agreed), in `mjtune.js`:
+- **No italic correction** where MathType adds none. The tuned italic letters' `ic` is set to 0, so f, V, T and I
+  stop gaining 0.15, 0.08 and 0.05 em.
+- **Advances corrected from the print.** `tools/fit-mathjax.ts` pairs every printed glyph with MathJax's (by place,
+  over every formula of the seven courses) and measures each character's printed advance against MathJax's: the next
+  glyph's x minus this one's, adjacent at one level, in em.
+  - Per (character, face), the median difference with at least 20 pairs, beyond 0.01 em, goes into
+    `shared/mathjax/glyphs.json`'s `advances` (em).
+  - `install` applies it to the variants' widths.
+  - The target is 90% of formulas within 5% of their printed width.
+- **Both digit faces** are scaled alike (`num / number` applied only to pre-scaled faces, or every face pre-scaled).
+  `mathjax_glyphs.py` stays Python (fontTools) and writes both. This is the serif-digit bug fix.
+- **`ss2`:** the second-level script multiplier (MathJax's `scriptscriptminsize` and `scriptsizemultiplier` at level 2)
+  is set from `own.ss2`.
+- **Equation styles:** `setStyle(style.maths)` sets the vertical font parameters (`num1`, `denom1`, `sup1`, `sub1`,
+  `surd_gap`) before typesetting that document's formulas.
+
+### 5.11 The formula look (`look/formula.ts`)
+
+`look(f: FormulaRun, planes): {ok, why?, measured}`:
+1. **The printed ink:** the formula plane (`stage2-output.md` 4.4), replayed from the formula's own glyphs and
+   drawings only, so neighbours' ink is never in the crop.
+2. **The drawn ink.** MathJax's LiteDOM tree is walked and each `path` (with its transforms) is filled into a mupdf
+   `Path` drawn by a draw device onto a grey pixmap at `SCALE`, `sy` included. That puts both sides on one rasteriser.
+   mupdf.js has no SVG input; this replaces `look.svg_ink`'s regex flattening.
+3. **Register** both on common baseline rows (`_register`).
+4. **DTW** over bit-packed columns: popcount costs, `Float32Array` D, ties in numpy's argmin order (diagonal, up,
+   left). About 0.3 ms a formula.
+5. **Unexplained ink** near (`TOL_Y` × `TOL_X`, `TOL_X` 0.03 em, scale-free) and far (`FAR` 0.15 em) of matched
+   columns.
+6. **Judge:** blobs of `BLOB` (0.025 em²) or more fail; a height ratio beyond `SIZE` fails ("sized differently").
+
+This is the one formula look (agreed). The comparison's browser check only confirms the browser drew this same SVG
+(`stage2-output.md` 5.7).
+
+### 5.12 The maths check (`checks/maths.ts`)
+
+It reads each formula run; it never typesets or looks itself, and writes nothing back. A formula fails when:
+- it does not compile;
+- its printed glyphs are left out of the LaTeX (`expect` against the page glyphs);
+- a rule inside its box was left unclaimed (`_unread`, now a claims lookup);
+- its places differ (`by_place` with `PLACE_TOL` 0.5 em, re-measured against `close_sup`), or its sizes (`SIZE_TOL`
+  1.3, `SIZED_APART`, `SCRIPT_SIGNS`);
+- the look fails;
+- maths was left as text (a reason lookup).
+
+**Failing formulas** are also written to `pipeline/maths_failing.json` (key, doc, page, box, tex, why, characters,
+size, own) for any later asker. No paid run is made (the user's rule).
+
+### 5.13 Hand and model answers (`maths/answers.ts`)
+
+- `courses/<c>/maths_hand.json` and `maths_model.json` are read once per course and indexed by (doc, page). Neither
+  file is rewritten.
+- **Matching:** exact key (`<doc>:<page>:<x0>,<y0>,<x1>,<y1>`, today's rounding), else greedy one-to-one by IoU of at
+  least `MATCH` (0.5) per page. Today two overlapping formulas can both take one answer.
+- **`verify`:** an answer is used only when it compiles, its characters match the printed ones as a multiset
+  (containment for outline formulas) and the look passes with its settings.
+
+## 6. Interfaces
+
+- **Reads:**
+  - the page model (`sy`, ink boxes, faces, outline glyphs);
+  - rows and scripts (`stage1-text.md`), claims and rule chains (stage 2);
+  - the document measures, adding `maths` styles;
+  - `shared/mathjax/*.json`, the answers files.
+- **Provides:**
+  - formula claims (step 5 of the claim order), formula runs (`ph`) in sections;
+  - the export's `maths` entries (svg, w, h, d per key) and `style.eq`/`style.maths`;
+  - the maths check's report;
+  - the formula look for the comparison.
+
+## 7. Tests (`pipeline/test/maths/`)
+
+| Test | What it asserts |
+|---|---|
+| `rules.test.ts` | The decision list on synthetic rules: a shaft with a head; a vinculum; a fraction bar; an overline; a stepped underline (left to decorations). |
+| `drawn.test.ts` | Each drawn class on a synthetic drawing; isolation. |
+| `constructs.test.ts` | Python's synthetic LaTeX cases (`test_text.py`), ported: fractions (a root as denominator), limits standing apart after a bracket, a matrix with a separator, a pile in one bracket, an exponent fraction after a bracketed group, a case fraction, nuclide prescripts. |
+| `latex.test.ts` | Printing each node; `expect` places by role; `\prescript` only from atoms. |
+| `settings.test.ts` | `sy` kept from 5%; residuals against a style; the spacing fit on a synthetic drift. |
+| `mathjax.test.ts` | Install once, `setStyle` twice, typeset identical to a fresh install; italic correction zero for f; both digit faces equal for `num` 1; `ss2` changes level-2 scripts only. |
+| `look.test.ts` | DTW against a reference implementation on random bit columns; a missing glyph fails; a 1 px shift passes. |
+
+## 8. Validation
+
+- **Formula by formula** against Python's (py-final work keys `_ph` and `_src`: doc, page, box, tex), matched by IoU
+  ≥ 0.5 on (doc, page):
+  - same LaTeX up to canonical form;
+  - changed LaTeX, listed by class: tree construct, extent, case fraction, prescript, sized bracket;
+  - new and lost formulas.
+- **The maths check's counts** against `formula-quality-status` (memory) and Python's last run: failures by reason.
+- **Widths:** each formula's typeset width against its printed width; the share within 5% (target 90%), before and
+  after the advance fit.
+- **Settings:** the share of formulas carrying per-formula numbers (expected: a few percent); `sy` on the 1,708 scaled
+  formulas.
+- **Contact sheets** of every changed formula: printed over drawn.
+- **The rule census** over the seven courses: rules firing for three formulas or fewer listed.
+- **Then** `regress diff py-final` and the comparison for each course.
+
+## 9. Tasks
+
+The order follows the plan: N5 Physics first, then Higher and AH Physics, the Chemistry courses, AH Mathematics.
+
+| # | Task | Files | Depends | Check |
+|---|---|---|---|---|
+| 8.1 | `mjtune.js` install split, `typesetOne`, both digit faces, no italic correction, `ss2`; the editor uses it | `site/js/core/mjtune.js`, `maths.js`, `edmaths.js` | — | `mathjax.test.ts`; `npm run test:editor`. |
+| 8.2 | MathJax in the worker, the walk, memo and store | `maths/mathjax.ts` | 8.1, 4.3 | 2,000 corpus formulas typeset with the same w, h, d as `mathcheck.mjs` (bugs aside); time per formula recorded. |
+| 8.3 | The tree types, rule classification, drawn characters | `maths/tree.ts`, `rules.ts`, `drawn.ts` | 5.6 | tests; on N5 Physics, bars, vincula, shafts and underlines against Python's classification. |
+| 8.4 | Axis, constructs | `maths/axis.ts`, `constructs.ts` | 8.3 | `constructs.test.ts`. |
+| 8.5 | Extent and formula records; claims at step 5 | `maths/formulas.ts`, `structure/region.ts` | 8.4 | N5 Physics: formulas matched to Python's by IoU, new and lost listed. |
+| 8.6 | LaTeX | `maths/latex.ts` | 8.5 | `latex.test.ts`; N5 Physics LaTeX diffs by class. |
+| 8.7 | Settings, the formula run, answers | `maths/settings.ts`, `answers.ts` | 8.2, 8.6 | `settings.test.ts`; hand and model answers matched one-to-one on AH Physics. |
+| 8.8 | The formula look and the maths check | `look/formula.ts`, `checks/maths.ts` | 8.7, 7.3, 7.5 | `look.test.ts`; maths check counts on N5 Physics against Python's. |
+| 8.9 | Styles per document | `maths/styles.ts` | 8.7 | Each document's styles printed; residual share measured. |
+| 8.10 | The advance fit and the width target | `tools/fit-mathjax.ts`, `shared/mathjax/glyphs.json` | 8.8 | The width share within 5% before and after; the look's counts not worse. |
+| 8.11 | Physics courses end to end | — | 8.10 | `regress diff` classes accepted; the comparison run. |
+| 8.12 | Chemistry courses (text-set equations stay text) | — | 8.11 | As 8.11. |
+| 8.13 | AH Mathematics: formulas, originals, outline characters | — | 8.12, 7.2, 1.11 | As 8.11; originals by replay for every frame. |
+
+## 10. Risks
+
+- **The largest change in the rewrite.** Readings change wherever Python's two rule sets disagreed. The maths check,
+  the look, the census and contact sheets read every change by class. Hand and model answers stay matched by IoU.
+- **The advance fit** could worsen some formulas while improving most. The fit's acceptance is the share within 5% and
+  the look's counts, both measured before committing the table.
+- **Equation styles** need enough formulas per document. Small documents fall back to the course's styles for the
+  same editor, then to `style.json`.
+- **Memory:** MathJax adds about 230 MB a worker. The pool's size was measured with MathJax loaded (task 4.3).
+
+## 11. Changes to the architecture
+
+`maths/` gains `axis.ts` and `styles.ts`, and `FormulaIR` gains `doc`, `side` and `how`. The export's formula runs
+gain `eq` and `ss2`; `style` gains `maths` and `eq`.

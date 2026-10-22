@@ -1,0 +1,810 @@
+# Stage 1 design: reading a PDF
+
+Part of the rewrite's detailed design (`README.md` in this folder lists the parts and the order). It builds on
+`architecture.md`; the analysis behind it is appendix [a](../a-pdf-reading.md). Everything measured below was measured
+on 2026-10-22 on the course PDFs with mupdf.js 1.28.1 and the Python page caches. The probes live in the session
+scratchpad, not the repository.
+
+## 1. Scope
+
+**This part covers** everything from a PDF's bytes to the page model every later stage reads:
+- the raw trace and its cache;
+- colour conversion;
+- glyph keys and ink;
+- faces, encodings and glyph names;
+- the five readings, and the page model;
+- replay (the filter device; stage 2 uses it for figure files, originals and layers);
+- the outline-character trial.
+
+**It replaces:**
+
+| Python | Lines |
+|---|---|
+| `converter/page.py` | 863 |
+| `converter/names.py` | 544 |
+| `tools/fonts.py` | 110 |
+| `converter/symbols.py` | 161 |
+| `converter/faces.py` | 171 |
+| `converter/store.py`'s stamps (the store itself: `run-and-tools.md`) | about 40 |
+
+That is about 1,890 lines. The TypeScript estimate is about 1,700 lines, plus about 300 for the two one-off tools
+(`rekey.ts`, `pagediff.ts`).
+
+**Hands to:**
+- `stage1-text.md`: rows, chunks, rule lines, the page index and document measures, all read from `PageModel`;
+- `stage1-index.md`;
+- every later stage.
+
+**Not here:** rows and words (`stage1-text.md`), and the uses of replay (`stage2-output.md`).
+
+## 2. What the papers showed
+
+### 2.1 The census
+
+Every course PDF was put through one mupdf.js device pass and one structured-text pass: 488 files, 11,650 pages.
+
+**Totals:**
+- 8.84 million glyphs;
+- 854,275 fill-text calls;
+- 847,857 fill-path and 623,703 stroke-path calls;
+- 396,148 clip paths;
+- 31,970 images, 23,690 of them with a soft mask (MuPDF draws these as a clip-image-mask, the image, a pop);
+- 4,877 groups, 4,285 shadings, 392 stroke-text calls (AH Mathematics' schemes, mostly);
+- 68 tiles in 28 PDFs, 67 luminosity masks in 6 PDFs;
+- 19 stencil image masks, 4 clip-stroke paths, 3 clip-text calls;
+- no ignore-text calls and no annotations; one scheme (AH GC 2024 MS) carries empty text form fields on 15 pages, which print nothing.
+
+**Speed.** The whole census (display lists, device pass without walking paths, structured text) took 72 s on one
+core.
+- The slowest PDF is Higher Physics 2023 P at 1.1 s; its heaviest page took 0.93 s.
+- Walking paths adds about 1.4 million callbacks on that page. The earlier spike measured a full pass of it at 2.0 s.
+- So a full trace of every PDF is about 3 CPU-minutes.
+
+| Glyph matrices | Glyphs | Where |
+|---|---|---|
+| upright | 8,701,526 | everywhere |
+| upright, vertical scale 5% or more off the horizontal | 93,822 | AH and Higher Physics schemes (MathType's scaled formulas), barcodes |
+| turned 90° | 8,988 | the relationships sheets (2,856 each) |
+| turned 270° | 12,304 | Graphic Communication supplements |
+| other rotations | 16,423 | AH Mathematics 2022, 2025, 2026 schemes (about 4,000 each) |
+| skewed | 3,967 | Graphic Communication papers |
+| mirrored left-right | 316 | AH GC 2025 supplement (280) |
+| turned 180° | 65 | GC supplements |
+| upside down (flipped vertically) | 10 | Higher Physics 2023, 2024, old and revised 2015 (the battery signs) |
+
+**Colour spaces:**
+- paths: DeviceCMYK 718k, DeviceGray 567k, Separation (Black) 111k, ICC Gray 45k, ICC RGB 25k, DeviceRGB 6k, and a
+  handful of other separations and DeviceN;
+- text: DeviceGray 504k, DeviceCMYK 311k, ICC Gray and RGB 38k, DeviceRGB 1k;
+- images: mostly Separation (Black) (26,412: the 20,952 dots of Higher 2023 P are among them), DeviceCMYK 1,901,
+  DeviceRGB 1,044, ICC RGB 667, many Indexed.
+
+**Other things that occur:**
+- **Groups:** blend modes Normal 4,405, SoftLight 206, Multiply 172, Screen 80, ColorDodge 13, Lighten 1. 3,355 are
+  isolated, 28 knockout, and 1,088 have an alpha under 1.
+- **Alpha under 1:** 30 text calls and 334 path calls.
+- **Depth:** the deepest clip nesting is 21.
+- **Structured text:** 36,088 tabs (ActualText).
+- **Glyphs the text layer can't name:** 143 ligature followers (glyph id −1), 8,184 coded U+FFFD or 0, and 37,778 in
+  the private-use area (the symbol face's encoding, mostly).
+
+### 2.2 Fonts
+
+195 distinct font names (subset tags stripped) occur. Grouped by the role the converter gives them:
+
+| Role | Documents | Glyphs | Names |
+|---|---|---|---|
+| house sans (the papers since 2016) | 195 | 2,569,637 | 8 |
+| other sans faces (2015 papers, Word schemes, figures) | 483 | 4,126,241 | 53 |
+| the old papers' serif (and their headings' serif) | 65 | 1,015,126 | 7 |
+| serif (old schemes' body; MathType's letters; Computing Science 2014-17 code) | 249 | 871,393 | 22 |
+| monospaced code | 54 | 92,370 | 7 |
+| the symbol face (its own encoding) | 365 | 76,637 | 2 |
+| barcodes | 257 | 55,227 | 4 |
+| others (display faces in figures, two old AH Mathematics maths fonts, unnamed TrueType) | 78 | 23,360 | 73 |
+| MathType's anonymous fonts (`CIDFont+F1`…) | 22 | 3,841 | 5 |
+| Word's equation font | 41 | 2,140 | 2 |
+| the chemistry society's arrow font | 34 | 730 | 1 |
+| dingbats | 83 | 399 | 7 |
+| MathType's extra symbols | 44 | 289 | 3 |
+| a Greek font | 9 | 31 | 1 |
+
+**Facts the design relies on:**
+- **Subset tags.** Names keep their subset tag (six capitals and "+"). Some newer Computing Science papers use other
+  random prefixes; some old fonts have none.
+- **Font flags.** MuPDF's serif flag is unreliable (true for sans faces). Bold, italic and monospaced flags are
+  usable but incomplete, so name words still count (as today: "bold", "black"; "italic", "oblique").
+- **Font objects.** One name has many objects (AH Mathematics 2017 P: 246 objects under 39 names). The device gives
+  each glyph its object, so subset attribution is exact.
+
+### 2.3 Measurements that settle the method
+
+**Ascender share.** PyMuPDF's 1-em box needs the font's ascender share asc/(asc − dsc); mupdf.js has no ascender call.
+The share taken from structured-text character quads, `(origin.y − quad.ul.y) / (quad.ll.y − quad.ul.y)`, was checked
+against Python's boxes:
+- **agreed for all 692 (document, font) pairs** in 78 sampled documents (two years of every course, and the old
+  series);
+- one font had no characters in structured text.
+
+**Colours.** Converting each colour by drawing a 1×1 rectangle with a draw device differs from Python by one in a
+channel for 0.4-1.5% of items (`#cccdcf` against `#cbcdcf`), because the draw device truncates. Converting through
+MuPDF's **SVG writer** (one rectangle; it rounds `255v + 0.5`) gave **13,314 of 13,314 identical** on N5 Physics 2023 P,
+Higher Physics 2024 MS and N5 GC 2024 P. Python's run had ICC colour management on (PyMuPDF never turns it off), as
+mupdf.js does by default.
+
+**Ink.** mupdf.js's text bounds are the font's box, not the glyph's ink: every space came out "taller than its box".
+Ink boxes therefore come from rendering each distinct glyph once:
+- at 64 px an em, on a 5 × 6 em canvas, 2 em left of the origin and 3 em above the baseline: 0.154 ms each;
+- 27,884 renders for 1.12 million glyphs in 64 PDFs, none touching the canvas edge.
+
+The same render gives the drawn key (section 4.4).
+
+**Placed by ink, generalised.** On those 64 PDFs (old AH Mathematics, AH Mathematics 2017-2024, Higher Physics 2023-24
+and old and revised 2015, AH Physics 2024-25 schemes, old and revised AH Chemistry, Higher Chemistry 2015, N5 Physics
+2023), ink at least 4/3 of the 1-em box occurs:
+
+| Case | Glyphs | What |
+|---|---|---|
+| unscaled matrix | 32 | Word's equation font's tall "(" and ")" (size variants under the plain codes) |
+| vertically stretched matrix | 3,392 | barcodes (2,600; furniture); MathType's stretched brackets in the symbol face, in the old AH Mathematics maths font (210: today's `INK_FONTS` case), in the old papers' serif and the house sans (about 70) |
+| flipped | 10 | the Higher Physics battery signs: "–", "+" and one glyph of the symbol face |
+
+So "placed by ink for any font" changes about 300 non-barcode glyphs outside today's two special cases. Stage 3
+judges the effect on formulas (they become as tall as printed).
+
+**mupdf.js pitfalls found by the probes:**
+- **Display-list paths die with the list.** A callback's `Path` wrapper whose finaliser runs after the list is
+  destroyed frees freed memory ("memory access out of bounds" in `fz_drop_path`). Every wrapper a callback receives is
+  destroyed inside the callback.
+- **Shadings.** `fill_shade` wraps the shading without taking a reference, so its finaliser drops one it never held.
+  The trace unregisters that wrapper instead of destroying it.
+- **Stroke text** callbacks carry `(text, stroke, ctm, colorspace, color, alpha)`, not fill-text's arguments.
+
+## 3. Files
+
+```
+pipeline/pdf/
+  mupdf.ts      the binding loaded once; release(), forget(); the mupdf version          ~40
+  trace.ts      traceDoc(bytes) -> RawDoc: the device pass, structured text, glyph kinds  ~330
+  raw.ts        RawDoc <-> bytes (zstd); the cache (one file per PDF hash)               ~140
+  colour.ts     colour conversion through the SVG writer, once per distinct colour        ~50
+  glyphkeys.ts  ink box and drawn key of each distinct (font, gid), by one render         ~70
+  faces.ts      the face table: family and role of a font name; a font object's face by look   ~120
+  symbols.ts    encodings (the symbol face, the maths-extra face, the dingbat faces, the chemistry font), blank and unnamed codes, canon   ~150
+  names.ts      the names table: votes per course, glyph keys named by hand, by place     ~170
+  paths.ts      PyMuPDF's path conventions, parts, kinds, visibility of drawings          ~230
+  read.ts       RawDoc + names -> DocModel and PageModel: the five readings                ~420
+  page.ts       PageModel, DocModel and their builders; loadDoc()                          ~120
+  replay.ts     the filter device: replay chosen ops (and glyphs, subpaths) to any device  ~120
+  outlines.ts   outline characters matched to glyphs (the trial)                           ~200
+pipeline/core/chars.ts          character classes from a frozen table                      ~60
+shared/chars.json               the table, generated once from Python's Unicode predicates
+tools/gen_chars.py              its one-off generator (deleted at stage 5)                 ~40
+pipeline/tools/rekey.ts         one-off: shared/glyph_names.json -> shared/glyph_keys.json  ~160
+pipeline/tools/pagediff.ts      the page model against Python's page caches (until stage 5) ~220
+```
+
+**Imports, in layers (no cycles):**
+1. `core/*`;
+2. `mupdf.ts`, `colour.ts`, `glyphkeys.ts`;
+3. `trace.ts`, `raw.ts`;
+4. `faces.ts`, `symbols.ts`, `names.ts`;
+5. `paths.ts`, `read.ts`, `outlines.ts`;
+6. `page.ts`;
+7. `replay.ts` (needs only `mupdf.ts` and the raw op table).
+
+## 4. Data
+
+### 4.1 The raw trace (cached)
+
+The trace keeps what the PDF says, in device space for an identity page matrix (PDF points, y down), and nothing
+derived that a code change could invalidate. Every array is a typed array; one `RawDoc` per PDF.
+
+```ts
+// pdf/trace.ts
+export const TRACE_VERSION = 1;          // bumped only when the raw format or the trace's own logic changes
+
+export interface RawDoc {
+  version: number; mupdf: string; hash: string;      // the PDF's sha256 (hex)
+  fonts: RawFonts; kinds: RawKinds; pages: RawPage[];
+}
+export interface RawFonts {               // one row per font object met
+  n: number;
+  name: string[];                         // as the PDF names it, subset tag and all
+  flags: Uint8Array;                      // 1 bold, 2 italic, 4 monospaced (MuPDF's flags)
+  asc: Float32Array;                      // ascender share asc/(asc−dsc) from structured text; 0.8 when it has none
+}
+export interface RawKinds {               // one row per distinct (font object, glyph id)
+  n: number;
+  font: Uint16Array; gid: Uint32Array;
+  adv: Float32Array;                      // advance, em
+  ink: Float32Array;                      // 4n: ink box in em, y up (x0, y0, x1, y1); NaN×4 for no ink
+  bound: Float32Array;                    // 4n: MuPDF's bound of the glyph (Text.getBounds at the unit matrix), em, y up
+  key: BigUint64Array;                    // the drawn key (4.4)
+}
+export interface RawPage {
+  box: [number, number, number, number];  // page.getBounds()
+  ops: RawOps; glyphs: RawGlyphs; paths: RawPaths; images: RawImages;
+  windows: Float64Array;                  // 4 per clip window (device space); window 0 is "no clip"
+  colours: Float32Array; colourCs: string[];   // (per page) distinct colours: components padded to 4, with cs names
+}
+export interface RawOps {                 // one row per device callback, in order (the replay's numbering)
+  n: number;
+  kind: Uint8Array;                       // Op.FILL_PATH … Op.END_TILE
+  seq: Int32Array;                        // PyMuPDF's paint number for paint ops (fill/stroke path, fill/stroke/ignore
+                                          // text, shade, image, image mask), −1 for others
+  window: Int32Array;                     // the clip window in force (index into windows)
+  alpha: Float32Array;                    // the call's alpha × every enclosing group's alpha
+  mask: Uint8Array;                       // 1 inside a soft mask's definition (begin_mask … end_mask)
+  colour: Int32Array; colour2: Int32Array;   // fill (or text) colour index; stroke colour for a merged fill+stroke
+  ctm: Float32Array;                      // 6n
+  first: Int32Array; count: Int32Array;   // its glyphs, subpath commands or image row
+  extra: Float32Array;                    // 4n: stroke width·√|det ctm|, dash flag, even-odd, blend/group flags
+}
+export interface RawGlyphs {               // one row per showGlyph, in walk order
+  n: number;
+  op: Int32Array; kind: Int32Array;       // kind: RawKinds row (−1 for a ligature follower, glyph id −1)
+  ucs: Int32Array;
+  trm: Float32Array;                      // 6n: the glyph's text matrix exactly as MuPDF gives it (floats); its device
+                                          // matrix m = trm × its op's ctm is computed by the reading, in doubles
+  flags: Uint8Array;                      // 1 visible to structured text (origin found), 2 a tab there (ActualText)
+}
+export interface RawPaths {               // the path ops' commands as mupdf walks them, in the path's own space
+  cmd: Uint8Array;                        // 0 move, 1 line, 2 curve, 3 close
+  pts: Float32Array;                      // coordinates: move/line 2, curve 6, close 0 (transform by the op's ctm)
+  start: Int32Array;                      // per path op: its first cmd (ops.first indexes this)
+}
+export interface RawImages {
+  n: number;
+  op: Int32Array; kind: Uint8Array;       // IMAGE, IMAGE_MASK (stencil), SHADE
+  box: Float64Array;                      // 4n: the unit square × ctm (images), the shading's bound (shades)
+  px: Int32Array;                         // 2n: pixel size (0 for shades)
+  masked: Uint8Array;                     // the image has a soft mask (getMask())
+}
+```
+
+- **Glyph matrices are kept whole and exact.** Each glyph's text matrix and its op's ctm are stored as the floats
+  MuPDF holds, and the reading derives size, direction, sy, flip and the box from their product.
+  - The product is computed in doubles. It differs from PyMuPDF's C float arithmetic by about 1e-5 pt, inside the
+    diff's 0.01 pt.
+  - If the page diff shows values flipping at a rounding boundary, the reading can repeat C's float steps with
+    `Math.fround` instead; the raw data allows it.
+- **Colour indexes are per page.** A colour is converted once per (colour space, components) in a document, in the
+  reading, through `colour.ts`, with a per-document memo. Conversion is not done at trace time: it needs nothing but
+  the colour space name and components, so it can change without a retrace.
+
+**Encoding** (`raw.ts`):
+- a small JSON header (versions, hash, font names, colour space names, and each array's dtype, length and offset);
+- then the arrays' bytes, aligned to 8, compressed with zstd level 3 (`node:zlib`).
+
+**Cache file:** `courses/<course>/pipeline/cache/raw/<sha256>.bin`, the key being sha256 of the PDF, the mupdf version,
+`TRACE_VERSION` and the stamp of `trace.ts` and `glyphkeys.ts`.
+- **Size estimate:** 8.84 M glyphs × 37 bytes ≈ 330 MB raw for every course, about 120 MB after zstd, plus paths
+  (about 60 MB). Python's page caches and name traces take 393 MB.
+- **Loading** a document is one read and one decompression (a few milliseconds), with arrays viewed in place.
+
+### 4.2 The document and page model (built on load, never cached)
+
+`architecture.md` section 4 gives `PageModel`'s fields. This part adds the document level:
+
+```ts
+// pdf/page.ts
+export interface FontInfo {
+  name: string;                           // subset tag stripped
+  family: Family; role: Role; encoding: Encoding;     // from the face table (faces.ts)
+  bold: boolean; italic: boolean; mono: boolean;
+  face: "serif" | "sans" | null;          // how its letters and digits look (faces.ts), for formulas
+  asc: number;
+}
+export interface DocModel {
+  course: Course; source: SourceName; hash: string; pages: number;
+  fonts: FontInfo[]; dirs: Float64Array;  // 2 per distinct direction (unit vectors rounded to 1e-4)
+  page(i: number): PageModel;             // read on first use, kept while the document is
+  raw: RawDoc;                            // for replay and explain
+}
+export function loadDoc(course: Course, source: SourceName, names: NameTable): DocModel;
+```
+
+**Fields added to `PageModel` by this part** (`architecture.md`'s list stays authoritative):
+- `glyphs.outline: Int32Array`: the drawing a glyph was read from (outline characters), −1;
+- `glyphs.op: Int32Array`: the raw op, for replay;
+- `paintOuts`: opaque white fills, kept apart from the drawings (`{n, box, seq, op}`);
+- `pictures.kind`: IMAGE, IMAGE_MASK or SHADE.
+
+`seq` is Python's `sq` exactly (PyMuPDF's paint numbering), so the oracle compares it directly.
+
+### 4.3 Data files
+
+**The face table** (`shared/vocabulary.json`, `faces`) is the one place that names the papers' fonts:
+
+```json
+"faces": [
+  {"match": "<regular expression on the name without its subset tag, case-insensitive>", "family": "house"},
+  ...
+]
+```
+
+- **First match wins**; a name matching none is family `other`.
+- **The rows are written in task 1.6** from section 2.2's census, in the order of today's `faces.FAMILIES`, the house
+  face before the other sans faces.
+- **Family properties live in code** (`faces.ts`), because they are behaviour, not vocabulary:
+
+| Family | Role | Encoding | Formula face | Meaning |
+|---|---|---|---|---|
+| `house` | text | — | sans | the house sans: documents in it are compared with the original, never re-set |
+| `sans` | text | — | sans | other sans faces, re-set in sqa-font |
+| `text-serif` | text | — | serif | the old papers' serif and their headings' face, re-set in sqa-font at the printed size |
+| `serif` | maths (text where it is the document's body or a course's code face) | — | serif | old schemes' body (re-set in sqa-serif); MathType's letters elsewhere |
+| `word-maths` | maths only | — | serif | Word's equation font: its Latin letters are mathematical italic |
+| `mathtype` | maths only | — | by look | MathType's anonymous fonts |
+| `maths-extra` | maths only | maths-extra | none | MathType's extra symbols |
+| `greek` | maths only | — | none | a Greek font |
+| `symbol` | symbol | symbol | none | the symbol face's encoding |
+| `code` | text | — | none | monospaced: code, set in sqa-code |
+| `dingbats-a`, `dingbats-b`, `dingbats-c`, `dingbats-d` | dingbat | each its own | none | the four dingbat faces the papers use |
+| `chem` | text | chem | none | the chemistry society's arrows |
+| `barcode` | furniture | — | none | never content |
+| `other` | text | — | by look | display faces, unnamed TrueType, the old AH Mathematics maths fonts |
+
+`course.json`'s `code_faces` (Computing Science; today a font family's name) becomes `["serif"]`, a family id.
+
+**Hand-named glyphs** (`shared/glyph_keys.json`, made by `rekey.ts`; replaces `shared/glyph_names.json` at stage 5):
+
+```json
+{"about": "...",
+ "keys": {"<16 hex digits: drawn key>": {"c": "→", "note": "N5 Chemistry 2020 MS p12: the arrow of 4Al³⁺ + 6O²⁻ → 4Al + 3O₂, coded 0xB4 in a dingbat face; its text layer gives U+FFFD"}},
+ "positions": {"<course>/<source>:<page>:<x>:<y>": {"c": " ", "note": "..."}}}
+```
+
+- Notes name faces by role.
+- Keys whose name Python found through an installed copy of an original font (reference keys, reference shapes, the
+  glyph-name list, the maths-extra face's reference keys) are frozen here too, as data. So the run never needs an
+  installed original font (section 5.6).
+
+**Character classes** (`shared/chars.json`) are ranges of code points per predicate, generated once by
+`tools/gen_chars.py` from CPython 3.14's `unicodedata` and `str` predicates. The ranges cover `isalpha`, `isdigit`
+(true for "²" and "①"), `isdecimal`, `isnumeric`, `isspace`, `isupper`, `islower`, the general category's first
+letter, Cf, and Default_Ignorable_Code_Point.
+- `core/chars.ts` loads it into a `Uint32Array` of bits for the BMP plus a sorted range list above it.
+- It exports `cls(cp)`, `isAlpha(ch)`, `isDigit(ch)`… with Python's meaning, and `CLS` bit names.
+
+### 4.4 The drawn key and the ink box
+
+For each distinct (font object, gid) of a document:
+1. Draw the glyph alone at 64 px an em, with the matrix `[64, 0, 0, −64, 128, 192]`, into a 320 × 384 grey pixmap
+   cleared white.
+2. The ink box is the box of pixels under 128, in em, y up. It is `null` (stored as NaN) when there are none.
+3. The key is the first 8 bytes of sha1 over:
+   - the pixels;
+   - the ink box quantised to 1/64 em;
+   - `round(advance × 1000)`.
+
+Two subsets of one font give one key, since MuPDF draws the same outline the same way. A font file of another version
+usually does not.
+
+The bound (for clip tests, section 5.3) is `Text.getBounds` of the glyph shown at the unit matrix: the font's box,
+which is what MuPDF's own clip tests use.
+
+## 5. Algorithms
+
+### 5.1 `traceDoc(bytes)`
+
+```
+doc = Document.openDocument(bytes, "application/pdf")
+for each page p:
+  page = doc.loadPage(p); list = page.toDisplayList(true)        // (annotations included, as PyMuPDF's run does)
+  run list through the trace device (5.2)
+  st = list.toStructuredText("preserve-ligatures,preserve-whitespace,clip,use-cid-for-unknown-unicode")
+      // (the option names as MuPDF 1.28's fz_parse_stext_options spells them; checked in task 1.3: "clip" drops
+      //  characters outside the clip and the page, as PyMuPDF's flag 64 did)
+  walk st: for each char, record its origin on a 0.1 pt grid in `seen`; a "\t" also in `tabs`; for each font
+    object not yet measured, its ascender share from the first upright char with a quad of positive height
+  mark glyphs: flags |= 1 if an origin within one grid step either way is in seen (3 × 3 cells, as page.py does);
+    flags |= 2 likewise against tabs
+  destroy st, list, page (in that order, after every callback wrapper is gone)
+for each distinct (font, gid): ink box, bound and key (4.4)
+destroy doc
+```
+
+- **Structured text** runs from the same display list, so its font pointers are the device's (35 of 35 checked).
+- **Fonts** are identified by `font.pointer` while the document is open. The trace keeps one `Font` wrapper per pointer
+  (so the pointer can't be reused) until the glyph kinds are done, then destroys them.
+
+### 5.2 The trace device
+
+One `mupdf.Device` with every callback. In each:
+1. Take the next op number, and `seq` if it is a paint op.
+2. Record the op row.
+3. Read what it needs from the arguments.
+4. Destroy every argument wrapper (`release(path, stroke, colorspace, text, image)`). A shading is `forget()`-ed:
+   unregistered from its finaliser and its pointer zeroed.
+
+**The state the device keeps:**
+- **The clip stack.** Each entry is a window index. `clipPath` and `clipStrokePath` push the window
+  `current ∩ path.getBounds(stroke, ctm)`; `clipText` and `clipStrokeText` push `current ∩ text.getBounds(stroke,
+  ctm)`; `clipImageMask` pushes `current ∩ (unit square × ctm)`. `beginGroup` and `beginMask` push the current window
+  again, and `popClip`, `endGroup` and `endMask` pop.
+- **The alpha stack:** `beginGroup` pushes `current × alpha`.
+- **The mask depth:** `beginMask` increments it and `endMask` decrements it. An op inside a mask's definition gets
+  `mask = 1`.
+- **Tiles.** `beginTile` returns 0 (MuPDF then runs the cell's content once, in pattern space). The device records the
+  tile op with the area it fills as one image row of kind SHADE (a pattern fill), and marks every op until `endTile`
+  with `mask = 1`. So pattern cells are never items, and the patterned area is one picture-like item. Replay forwards the
+  whole `beginTile` … `endTile` run.
+  - Whether `area` arrives in device space or needs the tile's ctm is checked in task 1.3 on N5 GC 2014 P (8 tiles):
+    the row's box must cover the hatching as rendered.
+
+**Per callback:**
+- **`fillText`, `strokeText`, `ignoreText`, `clipText`:** `text.walk({showGlyph(font, trm, gid, ucs)})`.
+  - Each call appends a glyph row: the font row (by pointer, added on first sight with name, flags and a kept wrapper),
+    the kind row (by (font row, gid); none for gid −1), `ucs`, and `trm` (the op row holds the ctm).
+  - `ignoreText` and `clipText` glyphs are recorded with their op kind, so readings can ignore them.
+  - Text colour: the colour index of (colorspace name, color).
+- **`fillPath`, `strokePath`:** `path.walk` appends commands and points to `RawPaths`, in the path's own space.
+  - Stroke ops record `width = stroke.getLineWidth() × √|det ctm|` and a dash flag (`getDashes()` non-empty).
+  - A `strokePath` immediately after a `fillPath` whose commands and points are identical becomes a merged op: the
+    fill's row gains `colour2`, and the stroke row is kept with `kind = MERGED_STROKE`, so the op numbering stays the
+    callback numbering.
+  - This is PyMuPDF's "fs" merge (`jm_append_merge`: a stroke right after a fill with the same items).
+- **`fillImage`, `fillImageMask`:** an image row with `box = Rect.transform([0, 0, 1, 1], ctm)`, the pixel size and
+  `masked`.
+- **`fillShade`:** an image row of kind SHADE, box `shade.getBounds(ctm)`.
+- **`beginLayer`, `endLayer`:** ignored.
+
+### 5.3 Visibility
+
+Python's rules, made exact by the paint state:
+
+- **Glyphs.** Printed when all of these hold:
+  - it is not ignore-text or clip-text;
+  - alpha > 0, and not inside a mask's definition;
+  - either it is a space (`ucs` 32) not renamed by the names table, or structured text reported a character at its
+    origin. This is Python's `_visible`, and structured text applies the clip path and the page box.
+- **Drawings.** As `page._shown`, against the op's window, with the 0.5 pt slack and the "a window of no width shows
+  a stroke lying along it" rule (AH 2013 P1 Q13's grid lines). Windows come from exact path bounds, where PyMuPDF used
+  a box that misses later subpaths' starts.
+- **Pictures** (images, image masks, shadings, tiles): printed when the window meets the box. The box kept is
+  `box ∩ window`, and the whole box is kept as `full`.
+  - This replaces `SHOWN`, `OWN`, `_Grid`, `_clip_states` and `_clipped`: the window in force at the paint call is
+    known, so nothing is guessed.
+  - The three cases those rules were tuned on are checked in task 1.9: AH 2023 P1 Q2's microwave, Higher GC 2024 Q2's
+    tonearm, and AH Mathematics 2019's schemes.
+- **Mask definitions** never print (Python reported them as drawings: an accepted difference).
+- **White fills.** An opaque white fill without a stroke (exactly 0xFFFFFF: colours match Python's exactly, 2.3) goes
+  to `paintOuts`, not the drawings (as page.py drops it), so furniture can see what it paints over.
+
+### 5.4 Characters (reading A)
+
+For each glyph that prints, in walk order:
+1. `font = fonts[row]`; `ch = ucs` as a string (`String.fromCodePoint`).
+2. **Blank codes.** If the code is blank (`symbols.blankCode`: 32, Cf, Default_Ignorable) and the kind has ink, it is
+   unnamed: the names table decides. A blank code without ink keeps its code: a space stays a space, and a zero-width
+   space stays one (as page.py keeps it).
+3. **Encodings.** `c = symbols.fontChar(ch, font.encoding)`: the symbol face's private-use, ASCII and Latin-1 readings, the
+   maths-extra table, the dingbat tables (an unknown code is unnamed), the chemistry font's three arrows.
+4. **Named by hand.** If the kind has ink and its key is named by hand (`names.byHand(key)`), `c` = that name, whatever
+   the text layer said (`names.build`'s `by_hand`: MathType codes its extra symbols as the symbol face's, so the text layer
+   calls ℝ "ϒ").
+5. **Unnamed.** Otherwise, if `c` is null or unnamed (`symbols.isUnnamed`), `c = names.lookup(key, place) ??
+   "�"` (5.6's order: by place, by hand, by vote). `named` records that the name came from the table, for step 8.
+6. **Tabs.** `flags & 2` (or ucs 9) makes `c = "\t"`, whatever was named.
+7. **Word's equation font.** In `word-maths`, a single ASCII letter becomes mathematical italic (`ℎ` for h).
+8. **Superior signs.** A superior sign named by the table, not the text layer ("⁻", "⁺"), becomes the sign as a script:
+   - size × 0.67, baseline raised 0.4 × size;
+   - box `[x0, y − 0.75·sz, x0 + w·0.67, y + 0.2·sz]`;
+   - `py` = where it printed.
+9. **Ligatures named as Adobe names them.** A name of several letters joined by "_" ("t_i") is split into letters
+   sharing the box in proportion to sqa-font's advances (`site/fonts/metrics.json` Regular `adv`, 500 units when
+   missing). `metrics.json` is read once per process and stamped.
+10. **Weight and slant.** Bold is flag 1 or the name has "bold" or "black"; italic is flag 2 or the name has "italic"
+    or "oblique".
+11. **Colour:** `0xRRGGBB` from `colour.ts`, 0 when every channel is ≤ 0x40 (`NEAR_BLACK`).
+
+**The geometry**, exactly as PyMuPDF's `jm_trace_text_span`:
+- `size = |m·(1, 0)| = hypot(m[0], m[1])`, and `dir = (m[0], m[1]) / size`.
+- `asc`, `dsc` come from the font's share `s` (`asc = s`, `dsc = s − 1`; a share under 0.001 gives 0.9 and −0.1).
+  Then `ascsize = asc·size` and `dscsize = dsc·size`, since asc − dsc = 1.
+- The origin is `(m[4], m[5])`, and `adv = kind.adv × size` (0 for a follower).
+- `x0 = ox`, `x1 = ox + adv`.
+- **Flipped** when `(m[3] > 0 and |dir.x| = 1)` or `(m[1] ≠ 0 and m[1] = −m[2])`. Then `y0 = oy + dscsize`,
+  `y1 = oy + ascsize`; otherwise `y0 = oy − ascsize`, `y1 = oy − dscsize`.
+- `box = transformRect([x0, y0, x1, y1], rotateAbout(origin, [dir.x, dir.y, −dir.y, dir.x]))`, with `rot.d = 1` when
+  `dir.x = −1`.
+- `sy = hypot(m[2], m[3]) / size`.
+- `ink = transformRect(kind.ink (em, y up), m)`, or the box when the kind has no ink.
+- `a0`, `a1` and `across` are the box's start and end along `dir` and the baseline across it:
+  `along(p) = p·dir` and `across(p) = −p.x·dir.y + p.y·dir.x`, taken at the origin and at the end.
+
+Rounding to 0.01 happens only where values are written. The model keeps doubles.
+
+### 5.5 The readings B-E
+
+Each runs over the page's glyphs once, using a uniform grid (`core/spatial.ts`, cells of 4 pt) for neighbours. The
+order is page.py's, so diffs stay small:
+
+`printed circled → ligature followers → lone extenders → minus → harpoons → case → placed by ink → shafts → twins →
+halos → drawn circled`
+
+Each is a function `(glyphs: GlyphRows, ctx) => void` that edits rows in place, drops rows by a `drop` mask (compacted
+once at the end), or appends rows (`raw = −1`).
+
+| Reading | Rule (constants as page.py's) | Python |
+|---|---|---|
+| **Printed circled numbers** | A glyph ① to ⑳ printed as a character is set as sqa-font's. Beside text (on its baseline within 0.3 em, gap −0.1 to 0.5 em) it takes that text's size and baseline and keeps its printed box across. Alone, its size is `width / CIRCLED_ADVANCE` (1.24), centred where its circle printed (`CIRCLED_CENTRE` 0.35). `px`/`py` keep where it printed. | `_printed_circled` |
+| **Ligature followers** | A glyph with gid −1 (a ligature's later letter, zero width at the ligature's start) moves to the ligature's end: `x = box.x0 = box.x1` = the first glyph's `box.x1`; `px` = its printed x. Same op and baseline required. | `_ligatures`, by gid instead of by box shape |
+| **Lone extenders** | A "⏐" with no other vertical piece (⏐↑↓⇑⇓) within 1.5 pt across and 1.2 em along becomes "\|". If text at ≥ 0.8 of its size lies on its baseline (0.3 em) within 0.5 em beside it, it moves onto that baseline (`py` = printed). | `_lone_extenders` |
+| **Minus** | An en dash in a horizontal row, between two glyphs on its baseline of one size, at least 1.3 times their size, becomes "−" at their size (an en dash at their size between digits), its box their height. | `_minus` |
+| **Harpoons** | "⇀" over "↽" (0 < Δy < 0.6 em, overlapping along) with the "⎯" pieces on their rows is one "⇌" across them. It takes the nearest text's font, size and baseline on its line (within 0.5 em); `px`/`py` keep the upper harpoon. | `_harpoons` |
+| **Case** | A name of two letters drawn alike ("Il") takes the small one beside a small letter (same baseline within 0.5 pt, within 0.5 em), else the capital. | `_settle_case` |
+| **Placed by ink** | (a) A flipped glyph (5.4) is placed upright where its ink prints: `y = ink.top + ink.bottom − oy`, box `[x0, y − (y1 − oy), x1, y + (oy − y0)]`. (b) A glyph whose ink is at least 4/3 of its box's height (and not a barcode) takes its box's height from its ink: `box.y0 = ink.y0`, `box.y1 = ink.y1`. Both use the ink box from the kind (4.4), so no page render and no redaction. | `_unflip`, `_inked` (`INK_FONTS` gone) |
+| **Shafts** | A "¾" against an arrow (→←↔⟶⟵) or a "⎯" of the same font on its baseline (0.5 pt), within 0.3 em, becomes "⎯", repeated to a fixed point. | `_shafts` |
+| **Twins** | The same character printed again within `DOUBLE` (0.6 pt) of its origin, at a size within `OVERPRINT` (0.15) of its own, is one glyph. At the same size (within 0.01 pt) the first becomes bold. Spaces are never twins. | `_undouble` |
+| **Halos** | A white glyph (exactly 0xFFFFFF) within `HALO` (0.5 em in x, 0.3 em in y) of the same letter (case-blind) at the same size (0.5 pt) in another colour is dropped. | `_halos` |
+| **Drawn circled numbers** | One or two digits (upright, black) centred in a ring drawing are one ① to ⑳, placed as sqa-font's. The ring is a closed shape 0.75-1.34 times as wide as tall, `CIRCLED_SIZE` 0.9-1.75 em of the digits; `_ring`'s test is 4+ curves, stroked with no fill or a white fill, or filled with 8+ curves. Nothing else may print inside it. `ring` = the drawing. | `_circled` (needs the drawings: runs after 5.7) |
+
+### 5.6 Glyph names (`names.ts`)
+
+```ts
+export interface NameTable {
+  byHand(key: bigint): string | null;                  // glyph_keys.json "keys" (step 4 of 5.4)
+  lookup(key: bigint, place: PlaceKey): string | null; // an unnamed glyph: by place, by hand, by vote (5.4 step 5)
+  stats: { votes: number; keys: number; unresolved: Unresolved[] };
+}
+export function buildNames(course: Course, summaries: VoteSummary[]): NameTable;
+export function voteSummary(raw: RawDoc, fonts: FontInfo[]): VoteSummary;   // memoised per raw hash + code stamp
+```
+
+**The vote key** is the drawn key with the advance (the drawn key already includes it, so they are one).
+
+**A document's summary** counts, for every glyph the PDF names (5.4 steps 1-3 give a real name, and the kind has ink),
+votes `{key: {char: n}}`, and lists the unnamed keys. The course's table merges:
+- every source's summary;
+- `shared/font_sources/*.pdf`'s summaries (voters only).
+
+**Lookup order:**
+1. **By place:** `glyph_keys.json` `positions`, keyed `<course>/<source>:<page>:<x 2dp>:<y 2dp>`. Kept for any glyph
+   whose key cannot carry its name; most of today's 21 go (they existed for mis-attributed subsets).
+2. **By hand:** `glyph_keys.json` `keys`, including the frozen names of section 4.3.
+3. **By vote:** the key's top character, if it has at least `AGREE` (0.8) of the key's votes.
+4. Otherwise `null`: unresolved, listed in the table's stats (source, page, x, y, font family, key) for `explain` and
+   for naming by hand.
+
+**Gone:**
+- the glyph-name list (mupdf.js exposes no glyph names);
+- installed copies of the original fonts (reference keys and reference shapes);
+- the SVG subset attribution;
+- `names.json`.
+
+The re-keying (task 1.5) freezes every name those mechanisms gave today, so nothing is lost. A new course's glyph that
+needs a reference font is named by hand once.
+
+**Costs:** a summary is a pass over a document's glyph rows (milliseconds). The table is built once per run per course
+before the first question. With `--all-courses` there is one table per course.
+
+### 5.7 Drawings (`paths.ts`)
+
+For each fill or stroke path op (a merged fill+stroke is one), from its raw commands:
+
+1. **PyMuPDF's items.** Walk the commands with the op's ctm, as `jm_lineart_path` and its `Walker` do (PyMuPDF 1.28.2,
+   `__init__.py` 23300-23420; read it when implementing):
+   - **move:** `last = first = p`; `havemove`; `linecount = 0`;
+   - **line:** item `l(last, p)`; `linecount++`. At `linecount == 4` on a stroke, if the 4 lines close on their start,
+     they become one `qu` (`jm_checkquad`; corners ul, ur, ll, lr as it orders them);
+   - **curve:** item `c(last, p1, p2, p3)`; `linecount = 0`;
+   - **close:** if `linecount == 3`, the 3 lines plus the closing one become `re` when axis-aligned (`jm_checkrect`'s
+     test and orientation). Otherwise a closing `l(last, first)` if `last ≠ first`. Then `havemove = 0`.
+2. **Parts** (`page._parts`):
+   - subpaths start where an item does not begin within 0.01 pt of the last end, and at every `re` or `qu`;
+   - subpaths whose boxes come within `SPLIT` (10 pt) are grouped by union-find over a uniform grid of 10 pt cells
+     (neighbours only, not all pairs);
+   - a path of more than `SPLIT_MAX` (400) subpaths stays one part.
+
+   A part's box is the box of all its points, curve control points and `re`/`qu` corners included. This reproduces
+   page.py's `(rect ∩ ctrl) ∪ ends`; the proof is in the comments of `_parts`.
+3. **Shown:** `_shown(box, items, window)` (5.3). The kept box is `box ∩ window` when they meet.
+4. **Paint-outs:** a fill of exactly white without a stroke goes to `paintOuts`.
+5. **Kind.** `H` or `V` when every item is a line straight within `STRAIGHT` (0.6 pt) or a box thinner than `RULE`
+   (2.5 pt), by the box's longer side; otherwise `SHAPE`.
+6. **Colour:**
+   - `fill` and `stroke` are 0xRRGGBB, with near-black as 0 (Python's "#000000"), or −1 for none;
+   - `width` is the stroke width, 0 for fills;
+   - `dash` is 1 when the dash array is non-empty.
+7. **Sequence and replay:** `seq` is the op's paint number (the fill's for a merged op); `op`, `sub0` and `sub1` say
+   which subpaths of which op to replay.
+
+Item coordinates are kept as doubles in `PathItems` (CSR: `start[n+1]`, `kind[]`, `xy[]`).
+
+### 5.8 Pictures
+
+One row per image, image mask, shading or tile that prints:
+- `box` is `full ∩ window`, and `full` is the whole box;
+- `px` is the pixel size;
+- `mask` is 1 for a soft-masked image;
+- `kind` is IMAGE, IMAGE_MASK or SHADE.
+
+Python had no shading or tile rows; they are new claimable items (an accepted difference).
+
+### 5.9 Faces by look (`faces.ts`)
+
+- **Which fonts.** For each font object of family `mathtype` or `other` that prints at least one letter or digit, its
+  face is decided once per document.
+- **References.** The reference characters are drawn from sqa-font (sans) and sqa-serif (serif), the site's own fonts
+  in `site/fonts/*.ttf`, each regular and italic. No original font is used.
+- **Comparison.** For each of up to 12 distinct letters and digits the font prints (by name), its kind's 64 px/em
+  render is compared with each reference's render of the same character:
+  - each is cropped to its ink;
+  - they are centred on each other at the same em size;
+  - the score is shared ink over all ink (`faces._overlap`), the better of upright and italic.
+- **Decision.** The face is the higher mean if the two means are `CLEAR` (0.04) apart, else `null`.
+- **The formula face** (`formulaFace(glyphIds)`, used by stage 3) is the majority over its glyphs:
+  - known families vote by their table face;
+  - `mathtype` and `other` vote by their measured face;
+  - families with no letters don't vote;
+  - a strict majority wins, else `null`.
+
+  This is today's `formula_face`, but with no page render and no per-formula look: about 50 ms a formula today
+  against nothing per formula now.
+
+### 5.10 Replay (`replay.ts`)
+
+```ts
+export interface Selection {
+  ops: Uint8Array;                         // per op: 0 skip, 1 whole, 2 partial
+  glyphs?: Uint8Array;                     // per raw glyph row (for partial text ops)
+  subpaths?: Map<number, Uint8Array>;      // per partial path op: which subpaths
+}
+export function replay(doc: OpenDoc, page: number, sel: Selection, target: mupdf.Device, ctm?: Matrix): void;
+```
+
+- **The filter device.** It counts callbacks exactly as the trace device did. For each op:
+  - **clips, groups, masks and tiles** are always forwarded, so the target's state stays balanced (the spike showed
+    MuPDF's SVG writer opens a clip or group only around content drawn inside it);
+  - **paint ops** are forwarded when `ops[i] = 1`;
+  - **a partial text op** is rebuilt as a new `Text` with only the chosen glyphs (`showGlyph(font, trm, gid, ucs)` in
+    walk order) and forwarded with the op's colour and alpha;
+  - **a partial path op** is rebuilt as a new `Path` with only the chosen subpaths' commands.
+- **The guard.** Before forwarding, the op's kind is checked against the raw op table. A mismatch throws
+  `PipelineError("REPLAY_DRIFT")`, which means the raw trace is stale.
+- **Open documents.** `OpenDoc` is a document and its display lists, opened lazily by the worker and kept in its LRU
+  with the `DocModel`.
+
+### 5.11 Outline characters (the trial, `outlines.ts`)
+
+Agreed in section 14.3 of the plan; judged on the 34 "outline character" formulas of Python's last run:
+
+| Course | Formulas | Where |
+|---|---|---|
+| AH Mathematics | 21 | 2019 P1: Q1, Q2, Q8, Q9, Q10, Q11, Q13, Q17 |
+| AH Chemistry | 6 | 2016 P2 Q7, 2019 P2 Q1, revised 2014 P2 Q3 and Q11 |
+| N5 Chemistry | 4 | 2019 P1 Q10 |
+| AH Physics | 1 | old 2009 Q1 (scheme) |
+| Higher Physics | 1 | revised 2013 P1 Q24 (scheme) |
+| N5 Physics | 1 | 2023 P2 Q6 (scheme) |
+
+AH Mathematics 2018-2019's display formulas, today pictures, are judged too.
+
+1. **Candidates.** Shapes that could be characters (`maths.glyphlike`: a filled shape, no stroke, at most 1.4 em
+   either way, at least 3 items, not all `re`), clustered as `maths._outlined` does: within 0.5 em of each other, beside
+   a word of text within 1.5 em on its line, of one colour, with at least 10 items a shape on average and a curve among
+   them.
+2. **The em.** The line's text size. With no text beside it, the size that makes the cluster's tallest shape a
+   cap-height of 0.7 em.
+3. **Shapes.** Each candidate is split into connected subpaths (a shape holding two characters splits). Each
+   character-sized group is drawn at 64 px an em through a draw device (`replay` with that one path), cropped to its
+   ink and reduced to a 24 × 24 bitmap with its aspect ratio (`names._shape`).
+4. **References,** in order:
+   - the same document's printed glyphs (their kinds' renders, with their names);
+   - then the project's own fonts, sqa-serif, sqa-font and sqa-code, regular and italic (they carry the papers'
+     symbols);
+   - then MathJax's free Termes font, for maths italics.
+
+   No original font and no font named after one is loaded.
+
+   Each reference is drawn the same way.
+5. **Match.**
+   - the best overlap must be at least `SHAPE_MIN` (0.85) and lead the next character by `SHAPE_LEAD` (0.05);
+   - aspect ratios must be within 1.25 of each other;
+   - bottom and height must be within `PLACE` (0.08 em) of the reference's, once the baseline is known;
+   - lookalikes (l, I, 1; O, 0, o; x, ×) are settled by size, baseline and neighbours (digits beside digits).
+6. **Output.** A match becomes a glyph row: the character, a family from its reference (serif, sans or symbol), size
+   the em, baseline the line's, `outline` the drawing. The drawing gets `outlineOf[]` so claims take both together.
+   Shapes left unmatched stay drawings.
+
+**Exit of the trial:** a contact sheet of every matched character, drawn over the printed one, and the count of the 34
+formulas whose characters all match. The trial is kept if it reads them without a wrong character on the sheet;
+otherwise it is dropped and the 34 stay as they are, reported. Nothing of a font's outline is stored: only the
+characters found.
+
+## 6. Interfaces
+
+- **Reads:**
+  - `Course` (paths, `code_faces`);
+  - `shared/vocabulary.json` (`faces`);
+  - `shared/glyph_keys.json`, `shared/chars.json`, `site/fonts/metrics.json`;
+  - sqa-font and sqa-serif (faces by look, outlines).
+- **Provides:**
+  - `loadDoc` and `DocModel`;
+  - `PageModel` (glyphs, drawings, pictures, paint-outs), whose `rows()`, `space()` and `rules()` come from
+    `stage1-text.md`;
+  - `replay` and `formulaFace`;
+  - `NameTable` stats for `explain glyphs`.
+- **The worker LRU** (`run-and-tools.md`) holds `DocModel`s and `OpenDoc`s, about 30 documents a worker.
+
+## 7. Tests (`pipeline/test/pdf/`, seconds, no Python caches)
+
+| Test | What it asserts |
+|---|---|
+| `trace.test.ts` | On N5 Physics 2023 P page 3: glyph and op counts are stable; seq numbers rise and skip only on clips; every wrapper is released (a run under `--expose-gc` with a forced GC after the document is destroyed does not crash). |
+| `raw.test.ts` | Encode, decode and re-encode give identical bytes; a decoded document equals the original field by field. |
+| `colour.test.ts` | DeviceGray 0.5 is #808080; CMYK (0, 0, 0, 1) is near-black (0); a Separation Black tint matches its grey; the memo converts each colour once. |
+| `glyphkeys.test.ts` | Two subsets of the house sans in one document give the same key for "a"; a space has no ink; the ink box of a tall bracket is taller than its box. |
+| `geometry.test.ts` | PyMuPDF's box for an upright, a turned (90°), a mirrored and a flipped glyph, against values captured from PyMuPDF 1.28.2 by hand. |
+| `paths.test.ts` | Synthetic command lists: a closed axis-aligned 4-line path is one `re`, a stroked closed quadrilateral one `qu`, a fill then stroke one merged drawing, two subpaths 12 pt apart two parts, 401 subpaths one part; `_shown`'s along-a-line case. |
+| `readings.test.ts` | Synthetic glyph rows for each reading of 5.5, one case each, including the battery sign (flipped) and the twins at two sizes (Higher GC 2024 Q2's ⑥ read "66"). |
+| `symbols.test.ts` | The symbol face's private-use and Latin readings ("q" → θ; "ê" → ⎢), the maths-extra table, an unknown dingbat code unnamed, blank codes. |
+| `names.test.ts` | Lookup order: place over hand over vote; the 0.8 agreement; a hand-named key overriding a text-layer name only with ink. |
+| `chars.test.ts` | Python's answers for "²", "①", U+FEFF, U+001C, "ﬁ", "𝑚" against the table. |
+| `replay.test.ts` | Replaying every op of a page into a raster equals the page's own raster; replaying no op gives a blank page; a partial text op draws only its chosen glyphs. |
+
+## 8. Validation against Python's last run
+
+`pipeline/tools/pagediff.ts <course> [sources…]` compares every page of every source with
+`courses/<course>/cache/convert/pages/<source>/<page>.pkl.gz`. Those are plain pickles; a 30-line Python helper,
+`tools/pages_json.py` (deleted at stage 5), streams them as JSON lines, so the TypeScript never parses pickles.
+
+**Matching:**
+- **Glyphs:** by (character, x, y) within 0.02 pt; leftovers by (x, y) alone.
+- **Drawings:** by (seq, box) within 0.02 pt.
+- **Pictures:** by box.
+
+**Reported per field:**
+- glyphs: `c`, `f` (by family), `sz`, `b`, `i`, `col`, `dir`, `bb`, `sq`, `px`/`py`, `ring`;
+- drawings: `k`, `r`, `fill`, `stroke`, `w`, `items` (point by point), `dash`;
+- pictures: `r`, `mask`;
+- the page's `w` and `h`.
+
+**Expected classes, accepted when they appear** (each with its count, recorded in `pipeline/accepted.json`):
+1. **Boxes from ink:** about 300 glyphs placed by ink outside today's two cases (5.5), and the 10 flipped glyphs within
+   0.05 pt of today's 8 px/pt renders.
+2. **Mask definitions** no longer drawn (Python listed them: 6 PDFs).
+3. **Shadings and tiles** as new pictures (88 and 28 PDFs); pattern cells no longer drawings.
+4. **Picture boxes** cut exactly by their clip (where `SHOWN`/`OWN` guessed differently), reviewed one by one.
+5. **Drawing windows** from exact clip bounds: a drawing kept or cut differently where a clip path had several
+   subpaths.
+6. **Names:** none expected once the frozen names are in; any difference is a re-keying bug.
+
+**Exit:** every PDF compared. Every difference is in an accepted class or fixed. Glyph characters agree for all glyphs
+but the accepted ones.
+
+## 9. Tasks
+
+Each is one commit and is done when its tests pass and its check holds.
+
+| # | Task | Files | Depends | Check |
+|---|---|---|---|---|
+| 1.1 | Character classes: generator, table, module | `tools/gen_chars.py`, `shared/chars.json`, `core/chars.ts` | — | `chars.test.ts`; every code point of the papers' text classifies as Python does (a script over the census's characters). |
+| 1.2 | mupdf helpers, colour conversion, glyph keys | `pdf/mupdf.ts`, `colour.ts`, `glyphkeys.ts` | 1.1 | tests; colours identical to Python on the three documents of 2.3. |
+| 1.3 | The trace device and `traceDoc` | `pdf/trace.ts` | 1.2 | `trace.test.ts`; the census numbers of 2.1 reproduced for 10 PDFs; Higher Physics 2023 P traced in under 5 s. |
+| 1.4 | Raw encoding and the cache | `pdf/raw.ts` | 1.3 | `raw.test.ts`; every PDF of N5 Physics traced and cached; sizes recorded. |
+| 1.5 | Faces, symbols, names; the face table; re-keying | `pdf/faces.ts`, `symbols.ts`, `names.ts`, `shared/vocabulary.json` (`faces`), `tools/rekey.ts`, `shared/glyph_keys.json` | 1.4 | tests; the 125 hand-named keys found again (via `cache/oracle/glyph_keys.json`); frozen names written; unresolved count per course ≤ Python's. |
+| 1.6 | Paths, drawings, pictures, paint-outs | `pdf/paths.ts` | 1.4 | `paths.test.ts`; drawings of N5 Physics and N5 GC match Python's (classes 2-5 only). |
+| 1.7 | Characters and the readings; `DocModel`, `PageModel`, `loadDoc` | `pdf/read.ts`, `page.ts` | 1.5, 1.6 | `readings.test.ts`; `pagediff` clean (accepted classes) on N5 Physics, N5 Chemistry, AH Chemistry. |
+| 1.8 | `pagediff` over every course | `tools/pagediff.ts`, `tools/pages_json.py` | 1.7 | every course compared; classes recorded in `accepted.json`. |
+| 1.9 | Picture clips checked on the three cases of 5.3 | — | 1.8 | contact sheets of AH 2023 P1 Q2, Higher GC 2024 Q2 and AH Mathematics 2019 MS pictures, judged by eye. |
+| 1.10 | Replay | `pdf/replay.ts` | 1.4 | `replay.test.ts`; Higher 2023 P2 Q9's page replayed whole equals its raster. |
+| 1.11 | The outline trial | `pdf/outlines.ts` | 1.7, 1.10 | the contact sheet and count of 5.11; keep or drop, recorded. |
+
+## 10. Risks
+
+- **Op numbering drift.** If mupdf's display list ever ran differently from the trace (another version), replay would
+  draw the wrong ops. The raw key includes the mupdf version, and replay checks op kinds (5.10).
+- **Structured-text origins.** Visibility and tabs depend on structured text reporting the same origins as the
+  device. Both come from one display list; the 0.1 pt grid with one cell of slack is Python's own.
+- **Votes per course.** A glyph named by votes in one course is not named in another. The frozen names and the shared
+  voters cover today's cases.
+- **Memory.** A worker holding Higher Physics 2023 P's display lists: measured in task 1.3, reported to
+  `run-and-tools.md`'s pool sizing.
+
+## 11. Changes to the architecture
+
+The fields of section 4.2 (`outline`, `op`, `paintOuts`, `pictures.kind`), now in `architecture.md`'s `PageModel`.

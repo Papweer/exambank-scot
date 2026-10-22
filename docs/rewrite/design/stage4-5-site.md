@@ -1,0 +1,232 @@
+# Stages 4 and 5 design: the site, the renaming and the cut-over
+
+Part of the rewrite's detailed design (`README.md` in this folder). It builds on every earlier design. The analysis
+behind it is in appendices [h1](../h1-pipeline.md) (`export_site.py`, `site/build.py`, the tests) and
+[c](../c-latex-and-mathjax.md) §2-3 (the glyph sheet, the editor's settings). The plan's sections 9 (stages 4-5), 11
+and 14.5 hold the agreed decisions.
+
+## 1. Scope
+
+**Stage 4** brings the site and the Python that stays onto the new pipeline:
+- `export-site.ts`, which replaces `export_site.py`;
+- classification reading the development export;
+- the site and editor following the format: no `from`, merged frames, equation styles, the formula settings editable;
+- the shared glyph sheet for formula SVGs;
+- the ⇌/→ palette, and supplementary sheets searchable;
+- everything renamed by role, with a published-files check;
+- `npm test` and `npm run test:editor` on the new format;
+- every course exported again.
+
+**Stage 5** is the cut-over: deletions, the docs rewritten, one full run, the user's review of what stays flagged.
+
+**Replaces:** `tools/export_site.py` (397 lines) with about 300 lines of TypeScript, plus site and editor changes of
+about 400 lines.
+
+## 2. What exists today
+
+- **`export_site.py`:**
+  - it reads the catalogue (with merges) and the development export;
+  - it builds the site question: it drops private keys, adds the source label, lifts each part's `_space` and
+    `_space_style`, adds command words (`FAMILY_COMMANDS`), `depends_on` and givens as runs, and credits;
+  - it writes `site/data/<course>/{index.json, search.json, taxonomy.json, profile.json, q/<id>.json, q/<id>/,
+    res/…}` and `site/data/courses.json`;
+  - taxonomy relationships are typeset through `converter.mathjax`;
+  - sheets are written as PNGs at 130 dpi, and supplementary sheets as PNG or JPEG at 150 dpi;
+  - it runs twice, before and after classification, because `classify.py` reads `site/data/<course>/q/`.
+- **`site/build.py`** re-rasterises every SVG over 150 KB (`HEAVY`) to JPEG on every build: 751 files, 288 MB.
+- **Formula SVGs** are 79.5 MB of `site/data`. 57.4 MB of that is glyph path data repeated for about 452 distinct
+  glyph shapes.
+- **Font names in tracked files** (2026-10-22): 173 files under `site/data` (figure SVGs with live text, and question
+  content), 14 converter modules, 13 traced font files, and the docs. In the site's CSS:
+  - "Segoe UI" and Consolas in `structure.css`;
+  - "Times New Roman" and Georgia on two editor buttons;
+  - Arial and Helvetica on the booklet cover's number.
+- **The editor** edits `rel`, `bin`, `arrow` and `num` (`edtext.js:847-871`). It carries `ss`, `digits`, `letters` and
+  `sy` untouched as "the converter's".
+
+## 3. Files
+
+```
+pipeline/tools/export-site.ts   the site's dataset from the development export, the index and the classification      ~300
+pipeline/tools/glyphsheet.ts    a course's shared formula glyph sheet; formula SVGs rewritten to <use>                ~90
+pipeline/tools/fontcheck.ts     published files searched for the papers' font names (the face table's patterns)      ~60
+site/js/core/maths.js           + the glyph sheet loaded once per course; eq in mathsKey                               +20
+site/js/editor parts            the formula popover: ss, ss2, sy, digits, letters, the equation style; the ⇌/→ palette ~120
+site/js/browse.js, practice.js, builder.js   merged frames (through scheme.js), search over sheets                    ~40
+tools/classify.py, check.py, common.py, answer_space.py   read the development export and the new index files       ~60 changed
+site/build.py                   HEAVY re-raster removed; comment-free bundle                                        −30
+```
+
+## 4. The site export (`export-site.ts`)
+
+`node pipeline/run/cli.ts export-site --course C | --all-courses` writes, per course, from:
+- `courses/<c>/pipeline/export/q/*` (the development export);
+- `courses/<c>/index/*.json`;
+- `classification/*.json` and `identical.json`;
+- `course.json`.
+
+**The outputs:**
+
+| File | What changes from today |
+|---|---|
+| `q/<id>.json` | The export file as is, plus `meta` (the classification: unit, topics, kind, in_spec, spec_notes, formulas, commands), each part's `meta` and `depends_on`/`given`, `credits`. `parts[].space` and `space_style` are already the converter's (no lifting). No private keys exist to drop (the work file is separate). |
+| `q/<id>/` | Figure files and originals copied by hash (`writeIfChanged`): unchanged files keep their mtime. |
+| `index.json`, `search.json` | As today. **`search.json` gains each question's supplementary sheets' words** (the index's `supplements[].text`), so a word printed on a sheet finds the questions using it (agreed). |
+| `taxonomy.json` | Relationships typeset in-process (`maths/mathjax.ts`). |
+| `profile.json`, `courses.json` | As today. |
+| `res/<id>.json`, `res/<paper>-supp.json` | Sheet and supplementary-sheet page images rendered by mupdf.js (`toPixmap`: PNG for line art, JPEG for photographs, the footer cut), written only when the PDF's hash changes. |
+| `glyphs.svg` | The course's formula glyph sheet (section 6). |
+
+- **Commands:** command words per family move to data (`shared/vocabulary.json` `commands`, with the old Higher
+  Physics and AH Physics exclusions).
+- **Ordering:** questions and keys are written in canonical order (`core/json.ts`). The first export changes every
+  file's bytes once: accepted, since there is no compatibility before launch.
+- **One run.** Classification reads the development export, so `export-site` runs once, after classification.
+
+## 5. Python that stays
+
+- **`classify.py`** reads questions from `courses/<c>/pipeline/export/q/` instead of `site/data/<c>/q/`. Its texts,
+  parts, marks, source labels and supplementary-sheet lists are all in the development export and the index.
+- **`check.py` and `common.py`'s loaders** read the new index file (`stage1-index.md` task 3.9 already changed them).
+  `common.py` keeps only what classification uses: the course, series, naming and loaders. Its index-tool geometry
+  goes.
+- **`answer_space.py`** reads another course's development export, not `site/data`.
+- **`site/build.py`:**
+  - `HEAVY` and its re-raster go (the converter decides PNG by payload);
+  - the regex bundler strips comments from `app.js`, so no core module's comment is published;
+  - the glyph sheet is copied with the course.
+- **The font pipeline** (`sqa_font.py`, `trace_font.py`, `glyph_compare.py`, `mathjax_glyphs.py`, `fonts.py`) is
+  renamed by role (section 8). `mathjax_glyphs.py` writes both digit faces scaled alike and the `advances` table's base
+  (`stage3-formulas.md` 5.10).
+
+## 6. The glyph sheet
+
+**MathJax's global cache.**
+- **Typesetting:** the converter typesets with MathJax's `fontCache: "global"`. Each formula SVG then refers to its
+  glyphs by `<use href="#MJX-…">`, and the glyph paths gather in MathJax's global cache, keyed by font variant and code
+  point. The ids are deterministic for a given tuning.
+- **The sheet:** `export-site.ts` collects, per course, every id its formulas use, with its path, into
+  `site/data/<course>/glyphs.svg`: one hidden `<svg><defs>…</defs></svg>`.
+- **The site:** `maths.js` loads the course's sheet once into the page, before drawing a formula. The pages draw
+  cached SVGs as today.
+- **The editor** typesets in the browser with its own global cache. Its new formulas also refer to ids, which the same
+  tuning makes identical. A question of your own, saved with its formulas, keeps their paths inline
+  (`fontCache: "local"` on save), so it stays whole outside the course.
+
+**Expected:** about 57 of 79.5 MB of formula SVG saved (appendix c §9).
+
+**Check:** every formula draws identically with the sheet (`npm test` takes a screenshot sample before and after).
+
+## 7. The site and editor following the format
+
+- **`from`:** nothing reads it; nothing to change but the tests' fixtures.
+- **Merged frames:**
+  - `scheme.js` draws a frame named by `same` wherever any of its parts is shown (`stage2-assembly.md` 5.9);
+  - Browse, Practice and the builder go through `renderScheme`, so they need no change beyond `partsShown`, which
+    keeps a merged frame's parts together;
+  - the editor edits the merged frame under its first part.
+- **The document's maths style and equation styles:**
+  - the pages draw cached SVGs, so nothing changes there;
+  - the editor typesets a new formula with its document's `style.maths` and first `eq` style (`setStyle` then
+    `settings`).
+- **The formula popover:**
+  - an **equation style** choice (the document's `eq` names);
+  - steppers for `ss`, `ss2` and `sy`, and switches for `digits` (serif) and `letters` (sans), beside `rel`, `bin`,
+    `arrow` and `num` (about 20 lines on the existing controls);
+  - a setting equal to the style's is not stored.
+- **The ⇌/→ palette:** a row of characters in the text toolbar (⇌ → ← ↔ ⟶ and the circled numbers ① to ⑳), inserted
+  as text. Chemistry's equations are text runs (the user).
+- **Supplementary sheets searchable:** Browse's search finds a word on a sheet through `search.json` (section 4). The
+  result shows the question; the sheet opens from it as today.
+
+## 8. Renaming by role (plan 14.5)
+
+| What | From | To |
+|---|---|---|
+| traced font files (`shared/fonts/traced/`) | named after the originals | `traced-sans-{Regular,Bold,Italic,BoldItalic}`, `traced-serif-*`, `traced-mono-*`, `traced-symbols`, `traced-maths-extra`, `traced-dingbats`, `traced-dingbats-2` |
+| their family names (name table) | "traced-<original>" | "traced-sans", "traced-serif", … |
+| the font tools' references | file and family names | the role names |
+| `course.json` `code_faces` | a family's name | `["serif"]` (stage 1 did it) |
+| `shared/glyph_names.json` | keys with "font" fields | deleted (stage 1's `glyph_keys.json`: keys, characters and notes by role) |
+| comments in `site/js/core/*` | name the originals | name roles; the bundle strips comments anyway |
+| CSS families | "Segoe UI", Consolas, "Times New Roman", Georgia, Arial, Helvetica | generic families (`system-ui`, `ui-monospace`, `serif`, `sans-serif`) after the site's own faces |
+| figure files with live text | the subset's name | none: replay writes text as paths |
+| the docs | name the originals | stage 5 rewrites them by role |
+
+**`fontcheck.ts`** searches `site/build/` and `site/data/` for the face table's patterns:
+- **Allowed:** question content (text runs and figure labels of questions about fonts, CSS questions).
+- **Everything else** is an error.
+
+`npm test` runs it.
+
+## 9. Stage 5: the cut-over
+
+**Delete:**
+- `tools/converter/` (all);
+- the index tools and the run: `tools/{questions,marking,parts,facts,supplements,credits,words,catalogue,convert,
+  regress,explain,serve,export_site,oracle,fit_mathjax}.py`, `tools/mathcheck.mjs`, `tools/shoot.mjs`;
+- the converter's Python tests in `tools/tests/` (those of the classification stay);
+- the layout twin and its fixtures: `make_layout_fixtures.py`, `layout_fixtures.json`, `tests/layout.test.mjs` (its
+  531 cases kept as the core's golden file in `tests/core.test.mjs`);
+- `tools/gen_chars.py`, `tools/pages_json.py`, `tools/rows_json.py`, and the oracle tools of stage 1
+  (`pagediff.ts`, `measuresdiff.ts`, `indexdiff.ts`);
+- **Python's caches and outputs:**
+  - `courses/*/cache/` (page caches, words caches, stores, the oracle snapshots);
+  - `courses/*/review/` (reports, development export, renders);
+  - `cache/oracle/`.
+
+  These are deleted after the last diff is accepted. The tag `python-final` keeps the code.
+- the `.gitignore` lines for those folders.
+
+**Keep:**
+- **Python:** classification (`classify`, `batches`, `reports`, `itemstats`, `check`, `taxonomy`); the font pipeline;
+  `site/build.py`, `hide.py`, `publish.py`; `derotate.py`, `to_a4.py`, `answer_space.py`.
+- **`courses/*/review.json`,** the user's verdicts: never touched.
+
+**Rewrite the docs**, by role (plan 14.5):
+
+| Doc | What it becomes |
+|---|---|
+| `docs/converter.md` | the pipeline as built: reading, the index, claims, structure, formulas, assembly, re-setting, writers, checks, comparison, the run, the tools; each with its general rules and parameters |
+| `docs/adding_a_course.md` | the course guide on the new commands (`trace`, `index`, `convert`, `compare`, `explain`, `export-site`), its checks and pitfalls kept current (memory: a guide, not a script) |
+| `README.md` | the pipeline section and the tools list |
+| `docs/data_format.md` | format 1 as exported: no `from`, `same`, `eq`, `ss2`, `style.maths`, the work file, the glyph sheet |
+| `docs/schemes.md` | the scheme grid, frames, merged parts |
+| `docs/fonts.md` | the traced sources by role |
+| `docs/known_issues.md` | what remains after the rewrite |
+| `docs/typescript_rewrite.md` and `docs/rewrite/` | marked done, kept as the record |
+
+**Finish:**
+1. One full run of every course (`--all-courses`, convert and compare), in the background with its timeout.
+2. The user reviews what stays flagged on the review page.
+3. The site is ready for its other launch steps (`docs/site.md`).
+
+## 10. Tests
+
+| Test | What it asserts |
+|---|---|
+| `npm test` (`tests/site.test.mjs`) | The site walks every course on the new data in about 20 s (memory: quick tests); merged frames drawn whole; the glyph sheet loaded; `fontcheck.ts` clean. |
+| `npm run test:editor` | Editing on the new format: the popover's new settings round-trip; a merged frame edits under its first part; the palette inserts ⇌. |
+| `tests/core.test.mjs` | The core's golden layout cases; `rebreak.js`; `compact.js`. |
+| `pipeline/test/tools/export-site.test.ts` | One course's export: files byte-stable across two runs; search includes sheet words; the glyph sheet holds every id its formulas use. |
+
+## 11. Tasks
+
+| # | Task | Depends | Check |
+|---|---|---|---|
+| 9.1 | `export-site.ts` (without the glyph sheet); `classify.py`, `check.py`, `answer_space.py` on the development export | stage 3 | A course exported; classification runs on it unchanged in output; `npm test`. |
+| 9.2 | The glyph sheet: global cache, sheet per course, `maths.js` loads it | 9.1 | Screenshot sample identical; `site/data` size before and after. |
+| 9.3 | The site and editor for merged frames, the popover's settings, equation styles, the palette | 9.1 | `npm run test:editor`; the five merged cases drawn whole. |
+| 9.4 | Search over supplementary sheets | 9.1 | A sheet's word finds its question. |
+| 9.5 | Renaming by role; `fontcheck.ts`; CSS families; `site/build.py` (HEAVY, comments) | — | `fontcheck.ts` clean on the build; the font pipeline rebuilds identical fonts under the new names (glyph comparison unchanged). |
+| 9.6 | Every course exported; `npm test` | 9.1-9.5 | All courses on the site from the new pipeline. |
+| 10.1 | Deletions and `.gitignore` | 9.6, every diff accepted | The repository has no reference to the deleted files (`git grep`); classification and the site still run. |
+| 10.2 | The docs rewritten | 10.1 | Each doc reviewed against the code; font names only in the face table (`fontcheck.ts` over `docs/` too). |
+| 10.3 | The final full run and the review | 10.2 | The user's review of what stays flagged. |
+
+## 12. Risks
+
+- **The glyph sheet's ids** must not change between the converter's MathJax and the editor's. Both use the same
+  tuning module; a mismatch shows as a missing glyph in `npm test`'s screenshots.
+- **Deleting the oracle** ends the ability to diff against Python. It is deleted only after every course's differences
+  are accepted; the tag keeps the code, and the caches could be rebuilt from it.

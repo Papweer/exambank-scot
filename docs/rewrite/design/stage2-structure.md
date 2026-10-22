@@ -1,0 +1,474 @@
+# Stage 2 design: claims and structure
+
+Part of the rewrite's detailed design (`README.md` in this folder). It builds on `architecture.md`, the stage 1
+designs and `run-and-tools.md`. The analysis behind it is appendix [d](../d-structure.md) (all of it), with
+[b](../b-rows-and-formulas.md) part A for chunks and [e](../e-assembly-and-resetting.md) for what assembly expects.
+
+## 1. Scope
+
+**Covers** a question's regions, from page items to structure objects with their printed boxes:
+- the claims ledger;
+- region membership;
+- slots;
+- tables;
+- decorations (underlines, rings);
+- answer space and working notes;
+- text sections and runs;
+- options;
+- figures;
+- parts merged where printed content crosses their border (plan 4.7);
+- the claim order, in one function.
+
+It ends where assembly begins (`stage2-assembly.md`): assembly places these objects in frames and writes them.
+
+**Replaces:**
+
+| Python | Lines |
+|---|---|
+| `slots.py` | 151 |
+| `runs.py` | 319 |
+| `tables.py` | 342 |
+| `answers.py` | 154 |
+| `options.py` | 244 |
+| `figures.py` | 194 |
+| `sections.py` | 418 |
+| `assemble.py`'s claims and table, answer-space and figure passes | about 450 |
+| coverage's own region logic in `checks.py` | about 85 |
+
+About 2,350 lines. The estimate is about 2,100 lines of TypeScript.
+
+**Formulas.** Text can only be claimed after formulas. Stage 2 runs the nine courses whose `course.json` says
+`"formulas": false` (Computing Science, Graphic Communication, Design and Manufacture), where the formula step claims
+nothing. Stage 3 fills that step in (`stage3-formulas.md`) without changing the order.
+
+## 2. What the papers and today's code showed
+
+- **The claim order is real but implicit.**
+  - Python finds table grids twice per region with different inputs (`sections.py:129-130` without the scheme flag,
+    `assemble.py:196` with it) and a third time for the scheme header.
+  - It finds underlines twice per region and once per page.
+  - It patches overlaps afterwards (`texts - tables_d - formula_d`, `assemble.py:570`).
+  - Furniture reasons are read back as strings in three modules (appendix d §1.1-1.2 gives the full order).
+- **Shared content** (measured from the page caches of all 16 courses; plan 4.7). Content crosses a part border in
+  five places:
+  - **two scheme drawings:** Higher GC 2016 Q1 (f)(i)-(ii)'s knob, and old AH Physics 2007 Q3 (b)(i)-(ii);
+  - **one paper drawing:** Higher GC 2026 Q5's flyer;
+  - **two scheme cells printing two parts:** N5 Computing Science 2015 Q16 (c)(ii)-(iii), and Higher GC 2025 Q5
+    (c)(ii)-(d). Both are drawn today with a rule between the parts that the paper does not print.
+- **Figures in table cells.** 55 of 169 scheme figures in Higher Physics have their labels as cell texts, because cells
+  take text before figures form (plan section 12, bug 6).
+- **Options drawn as structures in a grid** (AH Chemistry's multiple choice) and letters labelling a graph's curves
+  (revised Higher Chemistry 2014) are the known issues that options by cells fix.
+- **Heavy regions.** Higher 2023 P2 Q9's region holds about 10⁵ drawings, and `sections._between` scanned them all for
+  each join. Graph paper is 34,451 rule pieces (rule lines chain them, `stage1-text.md` 5.4).
+- **Sizes:** a median page holds about 700 glyphs and 50 drawings. Algorithmic choices matter on a few heavy pages; on
+  the rest, the cost was Python's.
+
+## 3. Files
+
+```
+pipeline/structure/
+  claims.ts       the ledger: owner and reason per item; conflicts; also-drawn list; coverage queries       ~150
+  regions.ts      region membership for a question's pieces: one winner per item                             ~110
+  shared.ts       parts merged where printed content crosses their border                                    ~120
+  slots.ts        number, labels, marks (index/marks.ts and index/labels.ts underneath)                    ~120
+  tables.ts       grids from rule chains; the scheme frame's rules; cells; dimension and extension lines   ~330
+  decorations.ts  underlines among unclaimed rules; rings                                                    ~90
+  answers.ts      ruled answer space (lines, boxes), working notes, the space style                         ~200
+  sections.ts     line records -> text sections with each line's right edge known                           ~320
+  runs.ts         chunk -> runs with packed attributes; spaces, tracking, code                               ~260
+  options.ts      option cells, groups, row keys                                                             ~180
+  figures.ts      clusters, labels, figures in cells                                                         ~180
+  region.ts       claimRegion(): the claim order for one region; claimQuestion(): pieces, merges, objects  ~200
+```
+
+## 4. Data
+
+### 4.1 The ledger (`structure/claims.ts`)
+
+```ts
+export const ItemKind = { GLYPH: 0, DRAWING: 1, PICTURE: 2 } as const;
+export const Why = {
+  FURNITURE: 1, SLOT: 2, OUTSIDE: 3,            // OUTSIDE: belongs to another piece's region
+  TABLE: 4, FRAME: 5, FORMULA: 6, UNDERLINE: 7, RING: 8, ANSWER: 9, NOTE: 10,
+  TEXT: 11, FIGURE: 12, DRAWN_TEXT: 13, SHAPE: 14, IMAGE: 15, CELL: 16, OPTION: 17,
+} as const;
+export interface PageClaims {
+  page: number;
+  glyph: Int32Array; glyphWhy: Uint8Array;      // owner: object id (−1 none); sized to the page's glyphs
+  drawing: Int32Array; drawingWhy: Uint8Array;
+  picture: Int32Array; pictureWhy: Uint8Array;
+}
+export class Claims {
+  constructor(pages: PageModel[], furniture: FurniturePage[]);   // the furniture layer is copied in first, read-only
+  claim(kind: ItemKind, page: number, id: number, owner: number, why: Why): boolean;   // false + a conflict if owned
+  owner(kind: ItemKind, page: number, id: number): number;
+  why(kind: ItemKind, page: number, id: number): Why | 0;
+  alsoDrawn: { kind: ItemKind; page: number; id: number; by: number }[];   // shared draws, not claims
+  conflicts: { kind: ItemKind; page: number; id: number; owner: number; refused: number; why: Why }[];
+  unclaimed(kind: ItemKind, page: number, mask: Uint8Array): Int32Array;   // ids in the mask nobody owns
+}
+```
+
+- **Linked items.** Claiming a glyph claims its `ring` drawing, and a glyph read from an outline (`outline`, stage 1)
+  claims its drawing. Each is claimed with the same owner.
+- **Sizing.** Arrays are allocated per question per page and reused across questions in the worker: 100k drawings is
+  500 KB.
+- **Object ids** are dense integers per question, the same ids the export's objects get (`o<k>`).
+
+### 4.2 Structure objects (`structure/region.ts` output)
+
+Objects carry page coordinates and their claimed items. Assembly turns them into frame coordinates
+(`stage2-assembly.md`).
+
+```ts
+export interface Obj { id: number; kind: ObjKind; page: number; box: Box; items: ItemRef[] }   // box: printed, page coordinates
+export type ItemRef = { kind: ItemKind; id: number };
+export interface TextObj extends Obj { kind: "text"; section: Section }                        // sections.ts
+export interface SlotObj extends Obj { kind: "slot"; slot: "num" | "label" | "marks"; part?: string; text: string; steps?: number[] }
+export interface TableObj extends Obj { kind: "table"; xs: number[]; ys: number[]; cells: Cell[]; rules: RuleRef[]; frame: boolean }
+export interface Cell { r: number; c: number; rs: number; cs: number; children: number[] }      // object ids, after figures
+export interface FigureObj extends Obj { kind: "figure"; labels: number[]; far: boolean; long: boolean; pictures: number[]; drawings: number[]; glyphs: number[] }
+export interface OptionGroup extends Obj { kind: "options"; keys: string[]; cells: { key: string; box: Box; children: number[] }[]; rowkeys?: string[] }
+export interface SpaceObj extends Obj { kind: "space"; style: SpaceStyle; lines: number[]; box2?: Box }
+export interface ShapeObj extends Obj { kind: "shape"; shape: "rule" | "rect"; fill?: number; stroke?: number; width: number }
+export interface ImgObj extends Obj { kind: "img"; picture: number }                            // a picture standing alone
+```
+
+## 5. Algorithms
+
+### 5.1 Region membership (`structure/regions.ts`)
+
+For one side of a question: its pieces (`QuestionSpec.pieces` or `msPieces`, after merges, 5.11), each with regions
+(page, rect).
+- **Glyphs** by their box centre; **drawings and pictures** by their box (cut to the page).
+- An item whose centre lies in exactly one piece's region belongs to that piece.
+- **Edge items.** An item whose centre lies within `EDGE` (1.5 pt) outside regions goes to the nearest region by
+  distance. Ties go to the earlier piece in the question's order: one winner, never two. That fixes appendix d's
+  finding 6(d).
+- **Large items.** A drawing or picture larger than its region (graph paper into the margin, a page-sized picture)
+  belongs to the region holding its centre. The index's rule B already widened that region (`stage1-index.md` 5.4).
+- **Other questions' items** on the page are `OUTSIDE` for this question: claimed so, never content, and not lost.
+
+### 5.2 The claim order (`structure/region.ts`)
+
+```ts
+export function claimQuestion(ctx: QuestionContext, side: "paper" | "ms"): SideObjects;   // pieces, merged parts
+export function claimRegion(r: RegionCtx): Obj[];                                         // one piece's region
+```
+
+**Per question side:**
+1. **Furniture:** the document's furniture layer is copied into `Claims` (read-only reasons).
+2. **Slots:** number, labels, marks (5.3), claimed as `SLOT` with their slot object.
+3. **Membership:** each item's piece (5.1). Items of other pieces are left to those pieces.
+
+**Per piece region, in this order:**
+
+| # | Step | Claims | Python today |
+|---|---|---|---|
+| 4 | **Tables**: one pass, with the scheme flag on the scheme side | the grid rules (`TABLE`), the scheme frame's rules and junctions (`FRAME`) | tables pass 1 + pass 2, `_head`'s pass, `_table_rules`, `_junctions` |
+| 5 | **Formulas** (stage 3; none in stage 2's courses) | formula glyphs and drawings (`FORMULA`) | `maths.formulas` on `ds - taken` |
+| 6 | **Decorations**: underlines among *unclaimed* horizontal rules; rings | `UNDERLINE`, `RING` | `underline_rules` ×3, `_claims` |
+| 7 | **Answer space** (ruled courses): lines and boxes; working notes | `ANSWER`, `NOTE` | `answers.runs`, `_working_apart`, `_answer_spaces` |
+| 8 | **Text**: line records from *unclaimed* glyphs → sections, with tables' cells known (each line's right edge) | `TEXT` | `sections._line_records`, `_build`, `fit` |
+| 9 | **Figures**: unclaimed drawings, pictures, drawn-text glyphs, clustered; labels | `FIGURE`, `IMAGE`, `DRAWN_TEXT` | `figures.figures` |
+| 10 | **Objects**: cells take the objects inside them (after figures), then option letters, figure labels, option groups | `CELL`, `OPTION` at object level | `assemble._tables`, `options.options` |
+| 11 | **Rule shapes**: unclaimed scheme rules and shading become rect and rule shapes (the header's already are) | `SHAPE` | `assemble` 549-556 |
+
+**Afterwards:**
+- **Leftovers.** Items left unclaimed in the region are recorded for coverage (`checks.coverage`): lost.
+- **Conflicts** (a step trying to claim an owned item) are recorded for the structure check. By construction each is
+  a bug to fix, not a reported question.
+
+Each step reads every item of its region as context, but claims only unclaimed ones. Python's `exclude`, `claimed`,
+`taken` and `keep` parameters go.
+
+### 5.3 Slots (`structure/slots.ts`)
+
+```ts
+export function slots(spec: QuestionSpec, docs: Docs, marks: MarksReader): SlotObj[];
+```
+
+- **The number:** the glyphs printed in the index's number box (padded 0.5 pt), in page order.
+- **Labels:**
+  - each part's index `lab` box. The index takes boxes from glyphs, so `slots._label_glyphs`' "a glyph off" fallback
+    goes;
+  - a label printed for two rows ("(b)(i)" over row b.i) splits into its parts' labels, each on its own glyphs
+    (`_label_parts`, `parseLabel` from `index/labels.ts`).
+- **Marks:** `index/marks.ts`'s reader and attribution (`stage1-index.md` 5.7). The same rule decides the index's
+  facts and the converter's slots, so:
+  - `slots.py:128-146` and its `CLOSE` override list go;
+  - a digit under `SCRIPT_MAX` (0.8) of the body size is a script, never a mark.
+- **Scheme slots:**
+  - the number from the scheme row's number;
+  - marks from the "Max mark" column's numbers in the row (the scheme grid, `stage2-assembly.md` 5.2, reads the column
+    once per page).
+
+### 5.4 Tables (`structure/tables.ts`)
+
+```ts
+export function grids(r: RegionCtx, opts: { scheme: boolean }): TableObj[];
+```
+
+From the region's rule chains (`stage1-text.md` 5.4), not pieces.
+
+1. **Candidates.** The region's horizontal and vertical chains, solid, with rules that are:
+   - no thicker than `THIN` (2.5 pt) and at least `MIN_RULE` (2 pt) long;
+   - not white, light (each channel ≥ `LIGHT` 0xA0) or coloured (channels `HUE` 0x50 apart). A thin filled box's fill
+     counts too (as `answers._black` tests it).
+2. **Not tables.** Dimension lines (`_arrowed`) and extension lines (`_extensions`) drop out first. Arrowheads are
+   filled shapes under `HEAD` (8 pt) each way, black, grey or red, with rule ends within `AT_HEAD` (1.5 pt). AH CS 2023
+   Q4's UML is still a table: its heads are white.
+3. **Components.** Chains that meet (an H and a V crossing or touching within `TOUCH` 1.6 pt, or collinear
+   continuations) are found by a sweep over x with an interval index of horizontal chains, not 6 pt buckets.
+4. **Vertical chains end to end** at one x are one rule, unless a row rule passes through where they meet, or they meet
+   on the grid's top or bottom border (`tables._runs`, now a filter over chains).
+5. **Equal-height uprights** (a scheme row whose borders lie outside the region) join only on the scheme side. On the
+   paper side they can join a diagram's parallel plates (appendix d's finding 6(b)).
+   - Instead of joining at any distance, the region's top and bottom count as virtual borders for rules running past
+     them.
+6. **A grid** (`_grid`):
+   - **Edges.** Column edges are x clusters (1 pt) of the uprights; row edges are y clusters of the horizontals.
+   - **Real edges.** An inner edge counts only if at least `EDGE` (5%) of it is drawn.
+   - **Division.** A cell side divides only if `DIVIDES` (50%) of it is drawn, so spanning cells (rs, cs) come from
+     undrawn sides.
+   - **Graphs.** More than `GRAPH` (14) column or row edges with few words make a graph's grid, not a table. Rule
+     chains make this test cheap: graph paper is a few hundred chains.
+   - **Stubs.** An upright shorter than `STUB` (25%) of the grid's longest is a neighbouring row's stub.
+   - **Too small.** One column narrower than `NARROW` (20 pt), and rules no taller than `ONE_LINE` (20 pt) with none
+     across them, hold no table. These are general, and stay.
+7. **The scheme frame** (`opts.scheme`): the table's own borders (horizontal rules across all but a tenth of its width,
+   `BORDER` 0.9) are split from inner grids.
+   - It is one definition, shared with the scheme grid of `stage2-assembly.md` 5.2, which takes the frame's rules from
+     here.
+   - `assemble._table_rules`' second definition (0.6 of the page, three uprights over 40%) goes.
+8. **Cells.** Cell objects are created now; their `children` are filled at step 10 (5.10), after figures. Cell lookup
+   is a binary search on `xs`/`ys`.
+
+### 5.5 Decorations (`structure/decorations.ts`)
+
+- **Underlines:** horizontal rule chains not yet claimed, solid (not dashed), lying `UNDER` (0.3 pt to 0.35 em) under
+  the baseline of glyphs above them. They must be at least `UNDER_MIN` (2 pt) long and run no further than what stands
+  over them.
+  - A stepped chain (an underline stepping under a subscript) is one underline, so `runs._joined`'s stepping case goes.
+  - The underlined glyphs get the `u` attribute in their runs. The rule is claimed `UNDERLINE` with the text's object.
+- **Rings:** a glyph's `ring` drawing is claimed with the glyph (4.1).
+
+### 5.6 Answer space (`structure/answers.ts`; ruled courses)
+
+As `answers.py`, on unclaimed drawings:
+- **Lines:**
+  - black rules no thicker than `LINE_W` (1 pt) and at least `MIN_LINE` (100 pt) long;
+  - each reaches the writing area's right edge, now measured: within one em of the column edge (the text profile's
+    `right`, or the marks column's left). That replaces `EDGE` (0.75 × the page width, about 446 pt);
+  - one run's lines are no more than `STEP` (40 pt) apart.
+- **Templates:** a glyph's foot within `ON` (9 pt) above a line is written on it; a label on the baseline to the left,
+  within `LABEL` (150 pt), labels it ("Mantissa ____": a template, not space).
+- **Boxes:**
+  - empty boxes at least `MIN_BOX` (150 × 20 pt): a stroked rectangle, or four rules;
+  - nothing inside but their own rules;
+  - not framed by another drawing or a picture (a mock web page's frame is a figure).
+- **The space style:**
+  - `PITCH` (27.35 pt) and `TAIL` (24.85 pt) stay as the papers' measures;
+  - a course may give its own in `course.json` (`answer_space`);
+  - the style is measured from the run's top and its frame's x origin (`answers.style`).
+- **Working notes.** "Space for working and answer" (the vocabulary's `workingNotes`) is claimed `NOTE` by the answer
+  space step: one owner. It is no longer a furniture reason read back.
+- **Use in the index.** The index's boundary pass uses `runs` (`stage1-index.md` 5.6), on the page model with no
+  claims.
+
+### 5.7 Text sections (`structure/sections.ts`)
+
+```ts
+export function lineRecords(r: RegionCtx, glyphs: Int32Array /*unclaimed*/, cells: CellIndex): LineRec[];
+export function buildSections(recs: LineRec[], r: RegionCtx): TextObj[];
+```
+
+1. **Line records.** The region's lines (page lines through the glyph mask, `stage1-text.md` 5.5), each cut into
+   chunks (`chunks(line, ctx)`). Each chunk becomes runs (5.8) and one record:
+   - `{glyphs, runs, base, line, alone, x0, x1, dir, page, top, bottom}`;
+   - `alone` is true when the line has one chunk, or its later chunks are marks beside it (`_marks_beside`: "1", "½",
+     "(2)", `MARKLIKE`) or stand in other cells.
+2. **Hanging labels.** A line of two chunks, a label and its text ("•", "I", "1.", then a tab), is one record with a
+   hanging indent (`_hanging`).
+3. **The right edge of each line is known before building.**
+   - A record inside a table cell (by its box, through the cell index) takes the cell's inner edge.
+   - Others take the region's column edge: the text profile's `right`, or on a scheme the inner margin's left (the
+     profile's marks column). Python left scheme text with no edge.
+   - So `sections.fit` and assembly's second `_section_object` call go, and scheme prose gets soft breaks where it
+     wrapped.
+4. **Building** (`_build`, `_step`, `_add`, `_soft`, `_finish`, unchanged in rule):
+   - **Order.** Records go by (baseline, x0). A record continues the latest section whose model carries on to it.
+   - **Steps.** A "line" step is within `STEP_TOL` (0.4 pt) of the predicted step (`layout.step(runs, style)` from
+     `site/js/core/layout.js`). A "para" step is the predicted step plus the section's paragraph step.
+   - **Start.** It starts at the section's left, or after a hanging label for a paragraph's next line, within
+     `STEP_TOL`.
+   - **Nothing between.** Nothing may be printed between the two lines over the earlier one's extent (`_between`,
+     through the page index, not a scan).
+   - **Multiple choice.** A lone option letter joins no text, and no other letter either. That is stronger than today,
+     and `options.split_letters` goes.
+   - **Breaks.** A break is soft (`lb`) when the next word would not have fitted before the right edge (`EDGE_TOL`
+     0.6 pt, `NEAR_EDGE` 4 em), else hard (`br`).
+   - **Justified paragraphs:** every line but the last at the edge within `EDGE_TOL`, with spaces stretched or
+     squeezed (`_spacing`: the median gap 0.008 em off the space) → `j`. A last line fitted too → `ja`. A lone
+     stretched line → `ja`.
+   - **Turned sections** (rows not horizontal) get `rot`, about their box's top-left.
+5. **Section shape** (to assembly): `{t: "text", x, y, w, paras: [{runs, hang?, align?}], page, region, ps?, rot?}`,
+   with `lines` (its records) kept in a side table for checks.
+
+### 5.8 Runs (`structure/runs.ts`)
+
+`runs(chunk, ctx)` as `runs.py`. A run's attributes pack into one integer (bold, italic, underline, sup, sub, code,
+face) plus size, colour and letter spacing. Runs merge when the packed value, size and colour are equal (not a dict
+compare).
+
+**Kept, with Python's constants:**
+- **Spaces:**
+  - `MISSING_SPACE` (0.5 of a word space): a wider gap without a space glyph is a space;
+  - special spaces by width (`SPACE_KIND` 0.02 em: sixth, eighth, thin; en and em only beside an equation's sign,
+    `WIDE_AFTER` "→⇌+", `WIDE_GAP` 0.45 em, the fewest spaces up to five);
+  - MathType's padding beside formulas (`PADDING` 0.08-0.6 em);
+  - no space round a decimal point between digits (`POINTS`);
+  - an operator's two gaps judged together (`TOGETHER` 0.3).
+- **Tracking:** letters printed `TRACK_MIN` (0.004 em) closer or further apart over `TRACK_PAIRS` (3) pairs give
+  letter spacing (2019 P2 Q4).
+- **Code:** a glyph in one of the document's code faces, at its code size (`CODE_SIZE_TOL` 0.6 pt); a word space after
+  code is the text's (AH CS 2025 Q3).
+- **Scripts:** a space after a script takes its base's size (2017 P2 Q13).
+- **Twins and lookalikes** (a Greek capital in a Latin word; Ʌ→Λ, Ʃ→Σ, ➔→→ where sqa-font lacks them): from the
+  vocabulary's `characters` tables.
+
+**Efficiency:** the previous and next printed glyph of each position is precomputed per chunk, so `_space_char`'s copy
+per space goes.
+
+### 5.9 Options (`structure/options.ts`): by cells
+
+On the assembled objects of a multiple-choice piece:
+1. **Letters.** The option letters are the objects that are one letter of `course.options` alone (a text, or a
+   letter-only line).
+2. **Choosing.** One letter of each key, set in line: all in one column (a list), else in two columns (a grid), else
+   three (`_choose`, its cap of 8 candidates).
+3. **Rows** are clustered by gaps (letters whose baselines are within 5 pt are one row). This replaces
+   `round(y / ROW)` bins, which split a row at a bin edge (appendix d's finding 6(e)).
+4. **Cells.** Each letter's cell runs:
+   - from its top-left to the next letter on its row (or the piece's right edge);
+   - down to the next row of letters' top (or the piece's bottom).
+5. **Membership.** Each object goes to the option cell it overlaps most. Drawings touching within `JOIN` (4 pt), whose
+   union lies 90% or more in one cell, go there together (a structural formula drawn in pieces). This replaces
+   `REACH`, `JOIN` and `_cluster_rows` with its exception (plan 4.4), and covers AH Chemistry's structures in a grid.
+6. **Row keys.** A table whose first column, or the letters beside its rows, holds A-D one per row gives `rowkeys`
+   ("which row is correct?").
+7. **Key slots.** An option's printed letter is its key slot (`_key_slot`).
+8. **Labels.** Letters that label a graph's curves (revised Higher Chemistry 2014) are no options: they lie inside a
+   figure's cluster box, and options never take letters a figure holds. `letter_ids` protects option letters from
+   figures by the same test, reversed.
+
+### 5.10 Figures (`structure/figures.ts`)
+
+1. **Members:** unclaimed drawings, all unclaimed pictures, and drawn-text glyphs (fonts in family `other` on courses
+   with `unknown_faces: "drawn"`).
+2. **Clusters.**
+   - Boxes within `GAP` (8 pt) are joined by union-find over the page grid. A drawing's box includes half its stroke
+     where it reaches past the file's margin (`_inked`).
+   - Group boxes are then merged until stable. They are few, so a plain loop does.
+3. **Labels.** A text object is a figure's label when it lies in the figure's band (vertically within it, horizontally
+   within `LABEL_FAR × 3` (120 pt, named `LABEL_REACH`) of its drawings) and either:
+   - touches the figure's box;
+   - or is linked to it through other labels (each within `GAP` of the last).
+
+   **Never** a sentence (`_prose`: 4+ words ending as a sentence, or 6+ starting with a capital), body text (`_body`),
+   or an option's value. This settles the known issue "texts far from a figure taken as its labels".
+4. **Reports:** `far` for a label beyond `LABEL_FAR` (40 pt) from the figure's drawings, `long` for a label of
+   `LONG_LABEL` (5) words or more. Both go to the review list.
+5. **Cut by a stroke.** A line's chunk is cut where a drawn stroke as tall as the line crosses it between two glyphs
+   (known issue: a word overlapping a brace). `chunks`' `strokes` takes the figure's tall strokes in the line's band.
+6. **Figures in cells.** A figure whose box lies in a table cell becomes the cell's child, with its labels (step 10
+   runs after figures). This fixes bug 6 of the plan: 55 of 169 Higher Physics scheme figures.
+
+### 5.11 Merged parts (`structure/shared.ts`)
+
+```ts
+export function sharedGroups(spec: QuestionSpec, docs: Docs, side: "paper" | "ms"): string[][];   // groups of part keys
+```
+
+Run before claiming (step 3), per side, over consecutive pieces whose regions meet on a page:
+1. **A drawing or picture across the border.** Neither furniture nor another question's, its ink reaches at least
+   `SHARE` (6 pt) into both pieces' regions.
+   - Ink is the drawing's box, or the picture's box cut by its clip.
+   - Rule lines that are table rules don't count: a column rule running through both rows is a shared draw, not
+     content.
+2. **A table cell across the border.** In a table spanning both regions (from rule chains), the border's y lies inside
+   a cell: no horizontal rule level at that y covers the cell's x-span.
+3. **Grouping.** Pieces linked by either test are one group (transitively). A group becomes one piece:
+   - its regions are the union, with the printed order kept;
+   - its labels are all the pieces' labels;
+   - its key is the first piece's.
+
+   The others record `same: <first key>` for the export.
+
+The rule fires on the five cases of section 2 and on any like them in a new course. Nothing else merges: a diagram in
+one part's row used by the next, with nothing across the border, is reviewed like any issue (plan, section 15).
+
+## 6. Interfaces
+
+- **Reads:**
+  - `QuestionSpec` (`index/spec.ts`), `PageModel`s, `DocMeasures` (furniture, text profile, profile);
+  - rule lines, rows and lines, chunks;
+  - `index/marks.ts`, `index/labels.ts`;
+  - `site/js/core/layout.js` (`step`, `first`, text widths), the course and the vocabulary.
+- **Provides:** `SideObjects` per side, `{pieces: {key, objects, regions, labels, same?}[], claims, leftovers,
+  conflicts}`, to assembly (`stage2-assembly.md`) and to the checks (`stage2-output.md`).
+
+## 7. Tests (`pipeline/test/structure/`)
+
+| Test | What it asserts |
+|---|---|
+| `claims.test.ts` | Claim refuses a second owner and records the conflict; a glyph's ring claimed with it; `unclaimed` by mask. |
+| `regions.test.ts` | An edge item to the nearest region, one winner; a page-sized picture to the region of its centre. |
+| `tables.test.ts` | Synthetic grids: spanning cells from undrawn sides; graph paper rejected; a dimension line not a table; equal-height uprights joined in a scheme only; the frame's rules split. Python's `test_text` grid cases ported. |
+| `sections.test.ts` | Line and paragraph steps; a hanging label; a justified paragraph (`j`, `ja`); soft breaks at a known cell edge; an option letter joining nothing. |
+| `runs.test.ts` | Packed attributes; special spaces by width; the decimal point rule; tracking over three pairs; code spaces. |
+| `options.test.ts` | Options by cells on a synthetic 2 × 2 grid with drawings in pieces; letters inside a figure left alone. |
+| `figures.test.ts` | Clustering at 8 pt; a sentence never a label; a figure in a cell becomes the cell's child. |
+| `shared.test.ts` | A drawing 6 pt into both regions merges them; one 4 pt into the lower does not; a cell with no rule at the border merges; a column rule through both does not. |
+
+## 8. Validation
+
+- **Objects against Python's.** On every question of the nine courses, the exported objects' printed boxes (`_at` in
+  the work file) are matched with Python's (`_at` in `py-final`), by kind and box within 1 pt. The match is reported by
+  class:
+  - figure labels moved to or from cells;
+  - options by cells;
+  - sections joined or split differently (cell edges known);
+  - figures' labels (sentences no longer taken);
+  - one-winner edge items;
+  - merged parts (the five cases).
+- **Coverage** (`checks.coverage` on the ledger): no lost item where Python had none. Lost items in Python's run are
+  listed against the new run's.
+- **The five shared cases** are merged, and no other question merges (a list printed by the run).
+- **Contact sheets** of every changed class, from the comparison's renders (`stage2-output.md`).
+
+## 9. Tasks
+
+| # | Task | Files | Depends | Check |
+|---|---|---|---|---|
+| 5.1 | The ledger and membership | `structure/claims.ts`, `regions.ts` | 3.8, 4.7 | tests; N5 D&M: every item of every question claimed by membership or furniture. |
+| 5.2 | Slots | `structure/slots.ts` | 5.1, 3.6 | Slots equal Python's (number, labels, marks) on N5 D&M and Higher GC. |
+| 5.3 | Tables and the scheme frame | `structure/tables.ts` | 5.1 | `tables.test.ts`; tables equal Python's (cells, spans) on N5 D&M and Higher GC schemes, classes only. |
+| 5.4 | Decorations, answer space, working notes | `structure/decorations.ts`, `answers.ts` | 5.3 | Answer spaces equal Python's (`_space`, `_space_style`) on N5 D&M. |
+| 5.5 | Runs and sections | `structure/runs.ts`, `sections.ts` | 5.3, 6.1 (layout.js hooks) | Section text equal to Python's on N5 D&M, paragraph by paragraph (accepted: scheme soft breaks). |
+| 5.6 | Figures, options, objects step | `structure/figures.ts`, `options.ts`, `region.ts` | 5.5 | Objects against Python's on N5 D&M by class; option groups equal. |
+| 5.7 | Merged parts | `structure/shared.ts` | 5.6 | The five cases merged, no others, over the nine courses. |
+| 5.8 | The other eight courses | — | 5.7, stage 2's assembly and checks | Objects and coverage by class over all nine courses. |
+
+## 10. Risks
+
+- **Known edges change breaks.** Sections built with known right edges give scheme prose soft breaks. That changes the
+  site's text (for the better: an edit re-flows). Accepted as one class after a sample review.
+- **Options by cells** may reassign objects in grids Python got right. The comparison of option groups by class shows
+  each case.
+- **Merged parts** are rare by design; the run prints every merge, so a false one is seen at once.
+
+## 11. Changes to the architecture
+
+`structure/decorations.ts` is added. `structure/region.ts` holds `claimQuestion` as well as `claimRegion`.
