@@ -311,15 +311,19 @@ export interface RawPictures {
   reading.
 
 **Encoding** (`raw.ts`):
-- a small JSON header (versions, hash, font names, and each array's dtype, length and offset);
-- then the arrays' bytes, aligned to 8, compressed with zstd level 3 (`node:zlib`).
+- a JSON header: the RawDoc with its strings and numbers (font names, outlines, notes), each typed array replaced by
+  its dtype, length and offset from the data's start;
+- then the arrays' bytes, aligned to 8, all compressed with zstd level 3 (`node:zlib`).
 
-**Cache file:** `courses/<course>/pipeline/cache/raw/<sha256>.bin`, the key being sha256 of the PDF, the mupdf version,
-`TRACE_VERSION` and the stamp of `trace.ts` and its imports (`colour.ts`, `glyphkeys.ts`). PDFs outside a course
-(`shared/font_sources/`, the voters of 5.6) are cached in `cache/pipeline/raw/` at the repository root (ignored by git).
-- **Size estimate:** 8.84 M glyphs × 37 bytes ≈ 330 MB raw for every course, about 120 MB after zstd, plus paths
-  (about 60 MB). Python's page caches and name traces take 393 MB.
-- **Loading** a document is one read and one decompression (a few milliseconds), with arrays viewed in place.
+**Cache file:** `courses/<course>/pipeline/cache/raw/<source>-<key>.bin`, the key 16 hex digits of a stamp of the PDF's
+bytes, the mupdf version, `TRACE_VERSION` and `trace.ts` with its imports (`colour.ts`, `glyphkeys.ts`, `mupdf.ts`,
+`core/geom.ts`). Writing a new key deletes the source's other files, so the cache holds one trace a PDF; an unreadable
+file is traced again, with a warning. PDFs outside a course (`shared/font_sources/`, the voters of 5.6) are cached in
+`cache/pipeline/raw/` at the repository root (ignored by git).
+- **Size** (task 1.4): N5 Physics' 24 PDFs (30.9 MB) give 64.0 MB of arrays and a 12.0 MB cache. Every course has
+  768 MB of arrays (task 1.3's sweep), so about 145 MB of cache; Python's page caches and name traces take 393 MB.
+- **Loading** a document is one read and one decompression, with arrays viewed in place: N5 Physics' 24 in 0.2 s, about
+  8 ms each, against 9.9 s to trace them.
 
 ### 4.2 The document and page model (built on load, never cached)
 
@@ -875,7 +879,7 @@ Each is one commit and is done when its tests pass and its check holds.
 | 1.1 | Character classes: generator, table, module | `tools/gen_chars.py`, `shared/chars.json`, `core/chars.ts` | — | `chars.test.ts`; every code point of the papers' text classifies as Python does (a script over the census's characters). |
 | 1.2 | mupdf helpers, colour conversion, outline keys and ink boxes | `pdf/mupdf.ts`, `colour.ts`, `glyphkeys.ts` | 1.1 | tests; colours identical to Python on the three documents of 2.3; AH Mathematics 2017 P's 860 glyphs outlined in under 0.5 s. Done: 91,450 of 91,450 colours; 208 ms. |
 | 1.3 | The trace device and `traceDoc` | `pdf/trace.ts` | 1.2 | `trace.test.ts`; the census numbers of 2.1 reproduced for 10 PDFs; Higher Physics 2023 P traced in under 5 s. Done: 4 of 10 the same, the rest only gaining ops a display list culls; 2.1 s; every course's 476 PDFs in 110 s on one core, none failing. |
-| 1.4 | Raw encoding and the cache | `pdf/raw.ts` | 1.3 | `raw.test.ts`; every PDF of N5 Physics traced and cached; sizes recorded. |
+| 1.4 | Raw encoding and the cache | `pdf/raw.ts` | 1.3 | `raw.test.ts`; every PDF of N5 Physics traced and cached; sizes recorded. Done: 12.0 MB for 24 PDFs, read back in 0.2 s. |
 | 1.5 | Faces, symbols, names; the face table; re-keying | `pdf/faces.ts`, `symbols.ts`, `names.ts`, `shared/vocabulary.json` (`faces`), `tools/rekey.ts`, `shared/glyph_keys.json` | 1.4 | tests; the 125 hand-named keys found again (via `cache/oracle/glyph_keys.json`); frozen names written; unresolved count per course ≤ Python's. |
 | 1.6 | Paths, drawings, pictures, paint-outs | `pdf/paths.ts` | 1.4 | `paths.test.ts`; drawings of N5 Physics and N5 GC match Python's (classes 2-5 only). |
 | 1.7 | Characters and the readings; `DocModel`, `PageModel`, `loadDoc` | `pdf/read.ts`, `page.ts` | 1.5, 1.6 | `readings.test.ts`; `pagediff` clean (accepted classes) on N5 Physics, N5 Chemistry, AH Chemistry. |

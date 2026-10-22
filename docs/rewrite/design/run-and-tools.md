@@ -114,7 +114,7 @@ export function allCourses(): string[];                       // courses/*/cours
 ### 4.2 The pipeline's own folders (`courses/<course>/pipeline/`, ignored by git)
 
 ```
-cache/raw/<sha256>.bin        raw traces (stage1-pdf.md)
+cache/raw/<source>-<key>.bin  raw traces, one a PDF (stage1-pdf.md 4.1)
 cache/measures.sqlite         document measures, vote summaries
 cache/mathjax.sqlite          typeset formulas (stage 3)
 cache/figures.sqlite          figures holding pictures (stage 2)
@@ -159,7 +159,8 @@ export function stamp(...parts: (string | number)[]): string; // sha256 of the j
 - **`moduleStamp`** follows `import … from "<relative>.ts|.js"` and `export … from` by regex (no TypeScript parser);
   each module is read once per process.
 - **Which stamp keys what:**
-  - the raw trace: `trace.ts` and `glyphkeys.ts`;
+  - the raw trace: `trace.ts` and its imports (`colour.ts`, `glyphkeys.ts`, `mupdf.ts`), with the PDF's bytes, the
+    mupdf version and `TRACE_VERSION`;
   - the measures: `text/`, `measures/` and their imports;
   - MathJax results: `mjtune.js`, `shared/mathjax/*.json` and the MathJax version;
   - figures: `render/` and its imports.

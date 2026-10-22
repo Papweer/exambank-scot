@@ -3,6 +3,7 @@
 //   canonical(value, {indent, order}): keys sorted by code point unless `order` gives a path's key order (the index
 //     files' readable order); numbers as JavaScript prints them, -0 as 0; undefined members left out
 //   writeIfChanged(path, text): written whole (a temporary file renamed) and only when different; true when written
+//   writeAtomic(path, data): written whole, always (a reader never sees half a file)
 
 import fs from "node:fs";
 import path from "node:path";
@@ -82,11 +83,15 @@ export function writeIfChanged(file: string, text: string): boolean {
   } catch {
     // (no file yet)
   }
+  writeAtomic(file, text);
+  return true;
+}
+
+export function writeAtomic(file: string, data: string | Uint8Array): void {
   fs.mkdirSync(path.dirname(file), { recursive: true });
   const tmp = `${file}.${process.pid}.tmp`;
-  fs.writeFileSync(tmp, text);
+  fs.writeFileSync(tmp, data);
   fs.renameSync(tmp, file);
-  return true;
 }
 
 export function readJson<T = unknown>(file: string): T {
