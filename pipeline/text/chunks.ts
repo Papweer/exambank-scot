@@ -16,6 +16,7 @@ import { median } from "../core/stats.ts";
 import type { Family } from "../pdf/faces.ts";
 import type { PageModel } from "../pdf/page.ts";
 import { BINARY } from "../pdf/symbols.ts";
+import { TRACING, glyphSubject, trace } from "../core/trace.ts";
 
 export const UNIFORM = 0.06;        // em: word spaces this close to each other are one stretched (justified) space
 export const MISSING = 0.2;         // em: a justified line's gap with no space glyph in it may be this much wider than
@@ -142,25 +143,33 @@ export function chunks(pg: PageModel, ids: ArrayLike<number>, ctx: ChunkCtx): nu
     if (sp[i]) { if (cur.length) cur.push(i); continue; }
     const k = ids[i]!, a = g.a0[k]!, e = g.a1[k]!, sz = g.size[k]!, jump = a - end;
     if (cur.length) {
-      let cut = jump > widest * sz || tabbed();
+      let cut = jump > widest * sz, why = "chunks.gap";
+      if (!cut && tabbed()) { cut = true; why = "chunks.tab"; }
       if (cut && jump <= 1.0 * sz) {             // (an operator binds what follows it: "… + energy")
         let last = cur.length - 1;
         while (sp[cur[last]!]) last--;
-        if (BINARY.has(ch(ids[cur[last]!]!))) cut = false;
+        if (BINARY.has(ch(ids[cur[last]!]!))) {
+          cut = false;
+          if (TRACING) trace("chunks.operator", [glyphSubject(pg, k)], { jump: jump / sz });
+        }
       }
       if (!cut && space !== null && (space + TAB[0]) * sz < jump && jump <= (space + TAB[1]) * sz) {
         let t = "";
         for (const j of cur) if (!sp[j]) t += ch(ids[j]!);
-        if (LABEL.test(t) || (option(t) && jump / sz > (med ?? space) + OPTION_JUMP)) cut = true;
+        if (LABEL.test(t)) { cut = true; why = "chunks.label"; }
+        else if (option(t) && jump / sz > (med ?? space) + OPTION_JUMP) { cut = true; why = "chunks.option"; }
         else if (ctx.starts && option(t) && ((!sp[cur[cur.length - 1]!] && spaces >= 2)
-            || (cur.length <= 2 && ctx.starts.some((s) => Math.abs(a - s) <= 0.3)))) cut = true;
+            || (cur.length <= 2 && ctx.starts.some((s) => Math.abs(a - s) <= 0.3)))) { cut = true; why = "chunks.option-start"; }
           // (a jump with no space glyph where the line's words have theirs is a tab, however far a justified line's
           // spaces stretch: old Higher Chemistry 2010 Q4's "D the minimum …"; or one landing where the option's next
           // line starts: old 2012 Q24's "D Benzene undergoes …")
       }
-      if (!cut && vrules && g.dir[k] === 0) cut = vrules.between(end, a, ln.y[k]!, sz);
-      if (!cut && strokes && g.dir[k] === 0 && jump >= 0.33 * sz) cut = strokes.between(end, a, ln.y[k]!, sz);
-      if (cut) close();
+      if (!cut && vrules && g.dir[k] === 0 && vrules.between(end, a, ln.y[k]!, sz)) { cut = true; why = "chunks.rule"; }
+      if (!cut && strokes && g.dir[k] === 0 && jump >= 0.33 * sz && strokes.between(end, a, ln.y[k]!, sz)) { cut = true; why = "chunks.stroke"; }
+      if (cut) {
+        if (TRACING) trace(why, [glyphSubject(pg, k)], { jump: jump / sz, widest });
+        close();
+      }
     }
     cur.push(i);
     end = cur.length === 1 ? e : Math.max(end, e);

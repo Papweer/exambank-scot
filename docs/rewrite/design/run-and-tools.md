@@ -440,13 +440,18 @@ export function trace(rule: string, subjects: readonly (string | number)[], meas
 export function tracing<T>(fn: () => T, opts: { census?: boolean; select?: (s: string) => boolean }): { value: T; events: Event[] };
 ```
 
-- **Off by default.** `trace` is a single boolean test and returns.
+- **Off by default.** `TRACING` is a live binding; call sites read `if (TRACING) trace(…)`, so nothing is built while
+  it is off (`trace` tests it too). `tracing(fn)` turns it on for `fn` and restores it, nested runs included.
+- **Subjects** are strings a selection can test: a glyph is `glyphSubject(page, k)`, `"<source>/<page>/g<k>"`.
 - **`explain why`** turns it on for one question and keeps the events touching the selection.
 - **The census** (`cli census`) runs the selection with counting on. Each rule counts the questions and subjects it
   changed. It writes `pipeline/census.json`, and lists rules firing for three questions or fewer: candidates for a
   general mechanism or a hand fix (plan, section 4.12).
 - **Naming.** Every rule that decides something calls `trace` with a stable id (`"rows.primes"`, `"tables.narrow"`):
-  part of each stage's implementation checklist.
+  part of each stage's implementation checklist. Stage 1 names `rows.on-letters`, `rows.primes`, `lines.script`,
+  `lines.between-bases`, `lines.raised-point`, `lines.loose-bracket`, `lines.loose-operator`, and the chunk cuts
+  `chunks.gap`, `chunks.tab`, `chunks.label`, `chunks.option`, `chunks.option-start`, `chunks.rule`, `chunks.stroke`
+  (and `chunks.operator`, an operator binding a gap).
 
 ### 6.4 The development server (`tools/serve.ts`, stage 2)
 
@@ -506,7 +511,7 @@ filters and verdicts.
 | 4.1 | Course, JSON, errors, stamps | `core/course.ts`, `json.ts`, `errors.ts`, `stamp.ts` | 1 | — | tests. |
 | 4.2 | The store | `core/store.ts` | 1 | 4.1 | test. |
 | 4.3 | Pool, worker, scheduler, watchdog; the CLI with `trace` (`index` comes with task 3.8) | `run/pool.ts`, `worker.ts`, `scheduler.ts`, `watchdog.ts`, `cli.ts`, `progress.ts` (its line and summary; the rest in 4.7) | 1 | 1.4, 4.2 | `pool.test.ts`; every course traced with `--all-courses`; `perWorkerMB` measured and set. Done: 476 PDFs in 25 s, 2.4 GB peak. |
-| 4.4 | Trace hooks | `core/trace.ts` | 1 | — | A rule traced in a test; off-cost under 1% on the rows test. |
+| 4.4 | Trace hooks | `core/trace.ts` | 1 | — | A rule traced in a test; off-cost under 1% on the rows test. Done (`trace.test.ts`: a prime joining its row, a label's cut, selection, census): rows, lines and chunks of the sampled pages with the calls in, off, against the same code without them: +0.65% and −3.8% in two runs, the noise. |
 | 4.5 | regress import and diff (page, measures and index snapshots too) | `tools/regress.ts` | 1 | 4.2 | Python's snapshot imports for every course; a self-diff is empty. |
 | 4.6 | explain skeleton: glyphs, rows, page `--svg`, index | `tools/explain.ts` | 1 | 2.5, 3.8 | Prints for a question of each course. |
 | 4.7 | Question context, reports database, progress | `run/context.ts`, `reports.ts`, `progress.ts` | 2 | 4.3 | `reports.test.ts`; N5 D&M converted end to end with reports written. |

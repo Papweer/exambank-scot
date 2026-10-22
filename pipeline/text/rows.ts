@@ -12,6 +12,7 @@
 import { isAlnum, isDigit, isSpace, split as pySplit } from "../core/chars.ts";
 import { pyRound } from "../core/py.ts";
 import { SortedIndex } from "../core/spatial.ts";
+import { TRACING, glyphSubject, trace } from "../core/trace.ts";
 import { median } from "../core/stats.ts";
 import type { PageModel } from "../pdf/page.ts";
 
@@ -61,6 +62,7 @@ export function buildRows(pg: PageModel): Rows {
   for (const r of rows) {
     r.glyphs = r.glyphs.map((k, i) => ({ k, i })).sort((a, b) => g.a0[a.k]! - g.a0[b.k]! || a.i - b.i).map((e) => e.k);
     onLetters(r.glyphs, g.a0, g.a1, space, dropped);
+    if (TRACING) for (const k of r.glyphs) if (dropped[k]) trace("rows.on-letters", [glyphSubject(pg, k)]);
     r.glyphs = r.glyphs.filter((k) => !dropped[k]);
   }
   // (3) lone primes join the row a little below them
@@ -76,6 +78,7 @@ export function buildRows(pg: PageModel): Rows {
           && box(p, 0) < Math.max(...t.glyphs.map((k) => box(k, 2))) + 1.0;
       });
       if (!home) { out.push(r); continue; }
+      if (TRACING) trace("rows.primes", r.glyphs.map((k) => glyphSubject(pg, k)), { rise: g.y[home.glyphs[0]!]! - g.y[p]! });
       home.glyphs = [...home.glyphs, ...r.glyphs].map((k, i) => ({ k, i })).sort((a, b) => box(a.k, 0) - box(b.k, 0) || a.i - b.i).map((e) => e.k);
     }
     rows = out;
@@ -266,7 +269,10 @@ export function buildLines(pg: PageModel): Lines {
       const tie = best ? Math.abs(Math.abs(up) - Math.abs(best[2])) <= TIE * t.sz : false;
       if (!best || (Math.abs(up) < Math.abs(best[2]) && !tie) || (tie && near < best[3])) best = [j, l, up, near];
     }
-    if (best) home.set(i, [best[0], s.worded ? 0 : best[1], best[2]]);
+    if (best) {
+      home.set(i, [best[0], s.worded ? 0 : best[1], best[2]]);
+      if (TRACING) trace("lines.script", [glyphSubject(pg, segs[i]![0]!), glyphSubject(pg, segs[best[0]]![0]!)], { up: best[2], level: s.worded ? 0 : best[1] });
+    }
   });
   // (3) chains: each segment's root is its line; levels summed along the chain
   const root = (i: number) => { const seen = new Set<number>(); while (home.has(i) && !seen.has(i)) { seen.add(i); i = home.get(i)![0]; } return i; };
@@ -315,7 +321,11 @@ export function buildLines(pg: PageModel): Lines {
         const from = lower(e1 - 0.5), to = lower(b0);
         for (let q = from; q < to; q++) {
           const h = big[q]!;
-          if (SCRIPT_SIZE * g.size[h]! > sz && dirOf(h) === d && a1(h) <= b0 + 0.5 && scripted(h)) { cut.push(k); break; }
+          if (SCRIPT_SIZE * g.size[h]! > sz && dirOf(h) === d && a1(h) <= b0 + 0.5 && scripted(h)) {
+            cut.push(k);
+            if (TRACING) trace("lines.between-bases", [glyphSubject(pg, sg[k]!), glyphSubject(pg, h)]);
+            break;
+          }
         }
       }
       cut.forEach((a, q) => result.push(sg.slice(a, cut[q + 1] ?? sg.length)));
@@ -337,6 +347,7 @@ export function buildLines(pg: PageModel): Lines {
           const left = other.some((q) => isDigit(ch(q)) && Math.abs(a1(q) - e0) <= 0.2 * g.size[d]!);
           const right = other.some((q) => isDigit(ch(q)) && Math.abs(a0(q) - e1) <= 0.2 * g.size[d]!);
           if (left && right) {
+            if (TRACING) trace("lines.raised-point", [glyphSubject(pg, d)], { up });
             c.set(d, "·");
             if (levelDir(d)) y[d] = pyRound(base(other), 2);
             other.push(d);
@@ -361,6 +372,7 @@ export function buildLines(pg: PageModel): Lines {
         const other = list[j]!;
         if (j === k || moved.has(j) || !other.length || dirOf(other[0]!) !== dirOf(sg[0]!) || other.length < 2 || !sg.every((b) => against(b, other))) continue;
         // (each bracket's y from the baseline with the ones before it in: Python extends from a generator)
+        if (TRACING) trace("lines.loose-bracket", sg.map((b) => glyphSubject(pg, b)));
         for (const b of sg) { if (levelDir(b)) y[b] = pyRound(base(other), 2); other.push(b); }
         sortAlong(other);
         moved.add(k);
@@ -385,6 +397,7 @@ export function buildLines(pg: PageModel): Lines {
         if (!homes.length) continue;
         let other = homes[0]!;
         for (const h of homes) if (Math.abs(across(op) - base(h)) < Math.abs(across(op) - base(other))) other = h;
+        if (TRACING) trace("lines.loose-operator", [glyphSubject(pg, op)]);
         if (levelDir(op)) y[op] = pyRound(base(other), 2);
         other.push(op);
         sortAlong(other);
