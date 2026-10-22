@@ -141,7 +141,6 @@ class DocTables {
   wrappers: mupdf.Font[] = [];                       // (kept, so a pointer can't be reused while the document is open)
   kindRow = new Map<number, number>();               // font row × 2^32 + gid -> row
   kindFont: number[] = []; kindGid: number[] = [];
-  ascByName = new Map<string, number>();             // shares measured on fonts structured text alone met
   strangers = 0;                                     // structured-text characters in a font the device never gave
 
   font(f: mupdf.Font): number {
@@ -417,15 +416,9 @@ function stext(page: mupdf.PDFPage | mupdf.Page, doc: DocTables): { seen: Set<nu
         seen.add(key);
         if (c === "\t") tabs.add(key);
         const row = doc.fontRow.get(font.pointer);
-        const h = quad[5] - quad[1];
-        if (row === undefined) {
-          doc.strangers++;
-          if (size > 0 && h > 0 && Math.abs(quad[3] - quad[1]) < 1e-3) {
-            const name = font.getName();
-            if (!doc.ascByName.has(name)) doc.ascByName.set(name, (origin[1] - quad[1]) / h);
-          }
-        } else if (Number.isNaN(doc.asc[row]!) && size > 0 && h > 0 && Math.abs(quad[3] - quad[1]) < 1e-3) {
-          doc.asc[row] = (origin[1] - quad[1]) / h;    // (upright, with a quad of positive height)
+        if (row === undefined) doc.strangers++;
+        else if (Number.isNaN(doc.asc[row]!) && size > 0) {
+          doc.asc[row] = ascShare(origin, quad) ?? NaN;
         }
         release(font);
       },
@@ -445,6 +438,37 @@ export function transformPoint(x: number, y: number, ctm: Float32Array, m: numbe
 export function glyphOrigin(page: RawPage, g: number): [number, number] {
   const trm = page.glyphs.trm;
   return transformPoint(trm[6 * g + 4]!, trm[6 * g + 5]!, page.ops.ctm, 6 * page.glyphs.op[g]!);
+}
+
+/** a character's ascender share from its quad: upright, (origin − top) / height; turned, the origin's place along the
+ *  quad's upward side (a font printing only turned text has no upright character: N5 Physics 2017 P page 29) */
+function ascShare(origin: readonly number[], quad: readonly number[]): number | null {
+  const h = quad[5]! - quad[1]!;
+  if (Math.abs(quad[3]! - quad[1]!) < 1e-3) return h > 0 ? (origin[1]! - quad[1]!) / h : null;
+  const vx = quad[0]! - quad[4]!, vy = quad[1]! - quad[5]!, vv = vx * vx + vy * vy;   // (ul − ll: up the glyph)
+  if (!(vv > 0)) return null;
+  return 1 - ((origin[0]! - quad[4]!) * vx + (origin[1]! - quad[5]!) * vy) / vv;
+}
+
+/** a font object's ascender share from structured text of one of its glyphs set alone (a font printing only spaces, or
+ *  only text a clip hides, shows nothing on its pages: N5 Physics 2019 MS's Calibri-Bold) */
+function measuredShare(font: mupdf.Font, gid: number): number {
+  const list = new mupdf.DisplayList([0, 0, 100, 100]), dev = new mupdf.DisplayListDevice(list), text = new mupdf.Text();
+  let share = NaN;
+  try {
+    text.showGlyph(font, [10, 0, 0, -10, 20, 50], gid, 0x41);    // (coded "A": structured text keeps it)
+    dev.fillText(text, mupdf.Matrix.identity, mupdf.ColorSpace.DeviceGray, [0], 1);
+    dev.close();
+    const st = list.toStructuredText(STEXT);
+    try {
+      st.walk({ onChar(c, origin, f, size, quad) { if (Number.isNaN(share) && size > 0) share = ascShare(origin, quad) ?? NaN; release(f); } });
+    } finally {
+      release(st);
+    }
+  } finally {
+    release(dev, text, list);
+  }
+  return share;
 }
 
 /** each glyph's flags: structured text kept a character at its origin (3 × 3 cells), a tab there (its own cell) */
@@ -484,8 +508,8 @@ export function traceDoc(bytes: Uint8Array, opts: { pages?: readonly number[] } 
         release(page);
       }
     }
-    for (let row = 0; row < tables.name.length; row++) {
-      if (Number.isNaN(tables.asc[row]!)) tables.asc[row] = tables.ascByName.get(tables.name[row]!) ?? NaN;
+    for (let row = 0; row < tables.name.length; row++) {      // (a font object structured text never showed)
+      if (Number.isNaN(tables.asc[row]!)) tables.asc[row] = measuredShare(tables.wrappers[row]!, tables.kindGid[tables.kindFont.indexOf(row)] ?? 0);
     }
     const kinds = glyphKinds(tables.kindFont.map((f, k) => ({ font: tables.wrappers[f]!, gid: tables.kindGid[k]! })));
     const notes = takeWarnings();

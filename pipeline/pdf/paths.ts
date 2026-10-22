@@ -3,6 +3,7 @@
 // rectangle, four lines of a stroke closed on their start a quad; a stroke whose items equal those of the drawing just
 // before it, a fill, joins it ("fs"). A path's subpaths more than SPLIT apart are drawings of their own; a drawing prints
 // where some of it lies in its clip window; an opaque white fill without a stroke is a paint-out, not a drawing.
+// Boxes and items are handed on rounded to 0.01 pt, as page.py's cache held them (page.ts).
 //   pathItems(page, op) -> { items, rect }: PyMuPDF's items for a path op
 //   pageDrawings(raw, p) -> { drawings, paintOuts }
 //   pagePictures(raw, p) -> Pictures
@@ -10,6 +11,8 @@
 import { settleBlack, WHITE } from "./colour.ts";
 import { Cmd, Op, Picture, Within, transformPoint, type RawDoc, type RawPage } from "./trace.ts";
 import { pyRound } from "../core/py.ts";
+
+const r2 = (v: number) => pyRound(v, 2);
 
 export const SPLIT = 10;          // pt: a path's subpaths this far apart are separate drawings
 export const SPLIT_MAX = 400;     // subpaths: a path of more (hatching, a grid) stays one drawing
@@ -25,7 +28,7 @@ export const DrawKind = { H: 0, V: 1, SHAPE: 2 } as const;
 interface ItemList { kind: number[]; xy: number[]; cmd: number[]; orient: number[] }
 
 export interface PathItems {      // CSR: drawing d's items are start[d] .. start[d + 1]
-  start: Int32Array; kind: Uint8Array; xy: Float32Array; cmd: Int32Array;
+  start: Int32Array; kind: Uint8Array; xy: Float64Array; cmd: Int32Array;
 }
 export interface Drawings {
   n: number;
@@ -304,11 +307,11 @@ export function pageDrawings(raw: RawDoc, p: number): { drawings: Drawings; pain
       if (!shown(box0, path.items, idx, window)) continue;
       const cut = meet(box0, window), box = empty(cut) ? box0 : cut;
       if (fill === WHITE && path.stroke === -1) {
-        po.box.push(...box); po.seq.push(ops.seq[path.op]!); po.op.push(path.op);
+        po.box.push(...box.map(r2)); po.seq.push(ops.seq[path.op]!); po.op.push(path.op);
         continue;
       }
       d.kind.push(drawKind(box, path.items, idx));
-      d.box.push(...box);
+      d.box.push(...box.map(r2));
       d.fill.push(fill === -1 ? -1 : settleBlack(fill));
       d.stroke.push(path.stroke === -1 ? -1 : settleBlack(path.stroke));
       d.width.push(path.width);
@@ -317,7 +320,7 @@ export function pageDrawings(raw: RawDoc, p: number): { drawings: Drawings; pain
       d.op.push(path.op); d.op2.push(path.op2);
       for (const i of idx) {
         d.ikind.push(path.items.kind[i]!); d.cmd.push(path.items.cmd[i]!);
-        for (let j = 0; j < 8; j++) d.xy.push(path.items.xy[8 * i + j]!);
+        for (let j = 0; j < 8; j++) d.xy.push(r2(path.items.xy[8 * i + j]!));
       }
       d.start.push(d.ikind.length);
     }
@@ -326,7 +329,7 @@ export function pageDrawings(raw: RawDoc, p: number): { drawings: Drawings; pain
     drawings: { n: d.kind.length, kind: Uint8Array.from(d.kind), box: Float64Array.from(d.box), fill: Int32Array.from(d.fill),
       stroke: Int32Array.from(d.stroke), width: Float32Array.from(d.width), dash: Uint8Array.from(d.dash), seq: Int32Array.from(d.seq),
       op: Int32Array.from(d.op), op2: Int32Array.from(d.op2),
-      items: { start: Int32Array.from(d.start), kind: Uint8Array.from(d.ikind), xy: Float32Array.from(d.xy), cmd: Int32Array.from(d.cmd) } },
+      items: { start: Int32Array.from(d.start), kind: Uint8Array.from(d.ikind), xy: Float64Array.from(d.xy), cmd: Int32Array.from(d.cmd) } },
     paintOuts: { n: po.seq.length, box: Float64Array.from(po.box), seq: Int32Array.from(po.seq), op: Int32Array.from(po.op) },
   };
 }
@@ -342,7 +345,7 @@ export function pagePictures(raw: RawDoc, p: number): Pictures {
     const box = meet(full, windowOf(page, op));
     if (empty(box)) continue;
     if (full.some((v) => Math.abs(v) > UNBOUNDED)) full = box;   // (a shading that extends without end: what shows)
-    out.kind.push(pics.kind[i]!); out.box.push(...box); out.full.push(...full); out.seq.push(ops.seq[op]!); out.op.push(op);
+    out.kind.push(pics.kind[i]!); out.box.push(...box.map(r2)); out.full.push(...full.map(r2)); out.seq.push(ops.seq[op]!); out.op.push(op);
     out.mask.push(pics.kind[i] === Picture.IMAGE ? pics.masked[i]! : 0); out.px.push(pics.px[2 * i]!, pics.px[2 * i + 1]!);
   }
   return { n: out.kind.length, kind: Uint8Array.from(out.kind), box: Float64Array.from(out.box), full: Float64Array.from(out.full),

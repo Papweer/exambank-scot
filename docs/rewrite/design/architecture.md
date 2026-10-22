@@ -213,7 +213,7 @@ export interface PageModel {
   space(): PageIndex;             // core/spatial.ts over glyphs, drawings and pictures, built once, lazily
   rules(): RuleLines;             // structure/rulelines.ts, built once, lazily
 }
-export interface Glyphs {         // one row per glyph as read (after the readings)
+export interface Glyphs {         // one row per glyph as read (after the readings); coordinates rounded to 0.01 pt
   n: number;
   c: string[];                    // the character(s): encodings mapped, named, normalised; "\t" a tab
   font: Uint16Array;              // DocModel.fonts index

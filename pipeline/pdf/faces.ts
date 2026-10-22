@@ -44,8 +44,10 @@ const TABLE: { match: RegExp; family: Family }[] = readJson<{ faces: { match: st
   return { match: new RegExp(r.match, "i"), family: r.family };
 });
 
+/** the name without its subset tag: six characters and "+" (PyMuPDF's JM_font_name, which every name in Python's
+ *  glyphs went through) */
 export function baseName(name: string): string {
-  return name.replace(/^[A-Z]{6}\+/, "");
+  return name.indexOf("+") === 6 ? name.slice(7) : name;
 }
 
 const families = new Map<string, Family>();

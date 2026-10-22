@@ -336,12 +336,11 @@ export interface FontInfo {
   name: string;                           // subset tag stripped
   family: Family; role: Role; encoding: Encoding;     // from the face table (faces.ts)
   bold: boolean; italic: boolean; mono: boolean;
-  face: "serif" | "sans" | null;          // how its letters and digits look (faces.ts), for formulas
-  asc: number;
-}
+  asc: number;                            // 0.8 when structured text measured none; under 0.001: 0.9 (PyMuPDF's)
+}                                         // (faces by look, 5.9, come with their first user: stage 3's task 8.7)
 export interface DocModel {
   course: Course; source: SourceName; hash: string; pages: number;
-  fonts: FontInfo[]; dirs: Float64Array;  // 2 per distinct direction (unit vectors rounded to 1e-4)
+  fonts: FontInfo[]; dirs: number[];      // 2 per distinct direction, rounded to 0.01 as page.py's dir; 0 is (1, 0)
   page(i: number): PageModel;             // read on first use, kept while the document is
   raw: RawDoc;                            // for replay and explain
 }
@@ -577,21 +576,32 @@ For each glyph that prints, in walk order:
   `dir.x = −1`.
 - `sy = hypot(m[2], m[3]) / size`.
 - `ink = transformRect(kind.ink (em, y up), m)`, or the box when the kind has no ink.
-- `a0`, `a1` and `across` are the box's start and end along `dir` and the baseline across it:
-  `along(p) = p·dir` and `across(p) = −p.x·dir.y + p.y·dir.x`, taken at the origin and at the end.
+- `a0`, `a1` and `across` are lines.py's `along` and `axes` on the final values: `a0 = c·x + s·y` (`c, s` the
+  rounded `dir`), `a1 = a0 +` the advance from the box (for a level glyph `x + box width`; turned, lines.py's
+  `advance`), `across = −s·x + c·y`.
+- **In C floats** (task 1.7), as `jm_trace_text_span` computes: the matrix product (`fz_concat`), the direction
+  (`fz_normalize_vector`, `sqrtf`), the rotation about the origin, the box made of floats (`fz_make_rect`) and turned
+  by `fz_transform_rect`'s algorithm. With that, N5 Chemistry's 705 pages give Python's glyphs exactly.
+- **The ascender share** comes from structured text's quads: upright, `(origin.y − top) / height`; turned, the
+  origin's place along the quad's upward side (a font printing only turned text has no upright character). A font
+  object structured text never shows (one printing only spaces) has one of its glyphs set alone on a scratch display
+  list, and its quad read the same way.
 
-Rounding to 0.01 happens only where values are written. The model keeps doubles.
+**Coordinates are rounded to 0.01 pt in the model** (task 1.7: a change from "the model keeps doubles"), as page.py's
+cache held them: origins, boxes, sizes, directions, drawing boxes and items. page.py's readings, and every stage ported
+from it, compare positions so (a shared baseline is an equal y), so the model holds the same values and the validation
+stays exact; 0.01 pt is far below what any rule measures.
 
 ### 5.5 The readings B-E
 
-Each runs over the page's glyphs once, using a uniform grid (`core/spatial.ts`, cells of 4 pt) for neighbours. The
-order is page.py's, so diffs stay small:
+The order is page.py's exactly (task 1.7), each a port of its function on glyph records as page.py held them, then
+written to the page's `Glyphs`:
 
-`printed circled → ligature followers → lone extenders → minus → harpoons → case → placed by ink → shafts → twins →
-halos → drawn circled`
+`printed circled → ligature followers → lone extenders → minus → harpoons → case → placed by ink (a, flipped) →
+shafts → twins → halos → placed by ink (b, tall) → drawn circled`
 
-Each is a function `(glyphs: GlyphRows, ctx) => void` that edits rows in place, drops rows by a `drop` mask (compacted
-once at the end), or appends rows (`raw = −1`).
+A reading edits records, drops them, or appends one (`raw = −1`: the harpoons' ⇌). The ligature followers keep
+page.py's test by box shape (a zero-width "f", "i" or "l" at the start of an "f" of one op and baseline).
 
 | Reading | Rule (constants as page.py's) | Python |
 |---|---|---|
@@ -919,10 +929,10 @@ Each is one commit and is done when its tests pass and its check holds.
 | 1.2 | mupdf helpers, colour conversion, outline keys and ink boxes | `pdf/mupdf.ts`, `colour.ts`, `glyphkeys.ts` | 1.1 | tests; colours identical to Python on the three documents of 2.3; AH Mathematics 2017 P's 860 glyphs outlined in under 0.5 s. Done: 91,450 of 91,450 colours; 208 ms. |
 | 1.3 | The trace device and `traceDoc` | `pdf/trace.ts` | 1.2 | `trace.test.ts`; the census numbers of 2.1 reproduced for 10 PDFs; Higher Physics 2023 P traced in under 5 s. Done: 4 of 10 the same, the rest only gaining ops a display list culls; 2.1 s; every course's 476 PDFs in 110 s on one core, none failing. |
 | 1.4 | Raw encoding and the cache | `pdf/raw.ts` | 1.3 | `raw.test.ts`; every PDF of N5 Physics traced and cached; sizes recorded. Done: 12.0 MB for 24 PDFs, read back in 0.2 s. |
-| 1.5 | Faces, symbols, names; the face table; re-keying | `pdf/faces.ts`, `symbols.ts`, `names.ts`, `shared/vocabulary.json` (`faces`), `tools/rekey.ts`, `shared/glyph_keys.json` | 1.4 | tests; the 125 hand-named keys found again (via `cache/oracle/glyph_keys.json`); frozen names written; unresolved count per course ≤ Python's. Done (5.6's figures); faces by look (5.9) come with `loadDoc` in 1.7. |
+| 1.5 | Faces, symbols, names; the face table; re-keying | `pdf/faces.ts`, `symbols.ts`, `names.ts`, `shared/vocabulary.json` (`faces`), `tools/rekey.ts`, `shared/glyph_keys.json` | 1.4 | tests; the 125 hand-named keys found again (via `cache/oracle/glyph_keys.json`); frozen names written; unresolved count per course ≤ Python's. Done (5.6's figures); faces by look (5.9) come with their first user, stage 3's task 8.7. |
 | 1.6 | Paths, drawings, pictures, paint-outs | `pdf/paths.ts` | 1.4 | `paths.test.ts`; drawings of N5 Physics and N5 GC match Python's (classes 2-5 only). Done: all 194,184 the same in every field; pictures in classes 3-4 (5.8). |
-| 1.7 | Characters and the readings; `DocModel`, `PageModel`, `loadDoc` | `pdf/read.ts`, `page.ts` | 1.5, 1.6 | `readings.test.ts`; `pagediff` clean (accepted classes) on N5 Physics, N5 Chemistry, AH Chemistry. |
-| 1.8 | `pagediff` over every course | `tools/pagediff.ts`, `tools/pages_json.py` | 1.7 | every course compared; classes recorded in `accepted.json`. |
+| 1.7 | Characters and the readings; `DocModel`, `PageModel`, `loadDoc` | `pdf/read.ts`, `page.ts` | 1.5, 1.6 | `readings.test.ts`; `pagediff` clean (accepted classes) on N5 Physics, N5 Chemistry, AH Chemistry. Done (with 1.8's tools): N5 Physics' 846 pages differ in 36 glyph boxes, AH Chemistry's 1,094 in 24, all tall brackets (class 1); N5 Chemistry's 705 in none; drawings in none; pictures in classes 3-4. |
+| 1.8 | `pagediff` over every course | `tools/pagediff.ts`, `tools/pages_json.py` (written in 1.7) | 1.7 | every course compared; classes recorded in `accepted.json`. |
 | 1.9 | Picture clips checked on the three cases of 5.3 | — | 1.8 | contact sheets of AH 2023 P1 Q2, Higher GC 2024 Q2 and AH Mathematics 2019 MS pictures, judged by eye. |
 | 1.10 | Replay | `pdf/replay.ts` | 1.4 | `replay.test.ts`; Higher 2023 P2 Q9's page replayed whole equals its raster. |
 | 1.11 | The outline trial | `pdf/outlines.ts` | 1.7, 1.10 | the contact sheet and count of 5.11; keep or drop, recorded. |
