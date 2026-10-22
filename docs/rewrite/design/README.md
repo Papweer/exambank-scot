@@ -17,7 +17,7 @@ files task by task.
 | [stage2-assembly.md](stage2-assembly.md) | Frames, the scheme grid, spaces, the export and work files, re-setting by the agreed policy, the shared site core | 2 |
 | [stage2-output.md](stage2-output.md) | Figure files, originals and planes by replay, the checks, the one-capture comparison and the area rule | 2 |
 | [stage3-formulas.md](stage3-formulas.md) | One formula tree, LaTeX with expected places, settings, styles per document, the width fix, in-process MathJax, the formula look | 3 |
-| [stage4-5-site.md](stage4-5-site.md) | The site export, classification on the development export, the glyph sheet, the editor, renaming by role, the cut-over | 4-5 |
+| [stage4-5-site.md](stage4-5-site.md) | The site export, classification on the development export, the glyph sheet, the editor, the site clean of the original fonts, the cut-over | 4-5 |
 
 **Read in this order:**
 1. `architecture.md`;
@@ -37,8 +37,8 @@ No code is ever written for one question.
   - glyph boxes from structured text's ascender share: 692 of 692 fonts agree;
   - colours through MuPDF's SVG writer: 13,314 of 13,314 identical.
 - **Three pitfalls found and designed round:**
-  - mupdf.js's text bounds are the font's box, not ink, so ink comes from one 64 px/em render per distinct glyph
-    (0.154 ms);
+  - mupdf.js's text bounds are the font's box, not ink, so ink and keys come from each glyph's outline, written by
+    MuPDF's SVG writer (860 glyphs in 140 ms);
   - callback wrappers must be destroyed inside callbacks, or a display list's paths are freed twice;
   - `fill_shade` wraps without a reference.
 - **The general "placed by ink" rule** touches about 300 glyphs beyond today's two special cases (mostly MathType's
@@ -66,7 +66,7 @@ only once the pool's memory has been measured (task 4.3).
 | 6 | 4.4, 4.5 | Trace hooks; `regress import` and `diff` |
 | 7 | 3.1-3.9 | The index: document view, questions, scheme, labels, parts, marks and facts, supplementary sheets and credits, writing, overrides migrated, the old files deleted |
 | 8 | 4.6 | The `explain` skeleton (glyphs, rows, pages, the index) |
-| 9 | 1.11 | The outline-character trial: kept or dropped on its contact sheet |
+| 9 | 1.11, 1.12 | The outline-character trial, kept or dropped on its contact sheet; the naming tool |
 
 **Exit:**
 - every page diff and measures diff in accepted classes;
@@ -115,7 +115,7 @@ at least as good as Python's.
 ### Stage 4: the site (about 1,000 lines, plus site and editor changes)
 
 `stage4-5-site.md`, tasks 9.1-9.6: the site export, classification on the development export, the glyph sheet,
-merged frames and the popover's settings in the site and editor, search over supplementary sheets, renaming by role
+merged frames and the popover's settings in the site and editor, search over supplementary sheets, the site clean of the original fonts
 with `fontcheck.ts`, every course exported.
 
 ### Stage 5: the cut-over
@@ -123,9 +123,86 @@ with `fontcheck.ts`, every course exported.
 `stage4-5-site.md`, tasks 10.1-10.3: deletions, the docs rewritten by role, one full run, the user's review of what
 stays flagged.
 
+## Effort
+
+Most tasks are ports with an oracle to diff against, and suit a lower effort. A few need judgement the diffs cannot
+supply, and go better at a higher one:
+- the index's label parser and scheme alignment (3.4, 3.5), where a wrong rule moves paid part trees;
+- the formula reading (8.3-8.6), the largest rewrite of rules;
+- re-setting's fit (6.7) and the area fit (7.9), where the result is judged by eye;
+- accepting difference classes at each stage's end (`architecture.md` section 7).
+
 ## Decisions that still go to the user
 
 None are open. During implementation, three things come back to the user by design:
 - **any change to a part tree** (the index refuses to write it without `--accept-parts`);
 - **findings that contradict a design** (each file's "Found while building");
-- **what stays flagged** on the review page at the end of each stage.
+- **what stays flagged** on the review page at the end of each stage, sides whose content changed since a verdict
+  first.
+
+## The review (2026-10-22)
+
+A full review of the plan and these designs, after the user's two corrections. Each finding was fixed in the files
+named.
+
+**The user's corrections:**
+1. **Original fonts.** The site holds nothing of them; the repository refers to them minimally, with no renaming work;
+   installed copies may be used by tools. The plan's 14.5, `architecture.md` section 1, `stage4-5-site.md` section 8.
+   - A naming tool (task 1.12) uses installed copies to propose names for a new course's glyphs, written as data.
+   - The run itself never opens an installed font, so its output does not depend on the machine.
+2. **Neutral dingbat ids** (`dingbats-a` to `-d`) were a needless translation layer: the families are `wingdings`,
+   `wingdings2`, `wingdings3`, `zapf-dingbats` (`stage1-pdf.md` 4.3, `stage1-text.md` 4.5).
+
+**Checked on the papers during the review:**
+3. **Glyph keys from outlines.** MuPDF's SVG writer gives every glyph's outline: 860 glyphs of AH Mathematics 2017 P
+   in 140 ms, merging into 249 outlines as Python's keys did. The outline is the key, and gives exact ink boxes,
+   replacing 64 px/em renders tied to the rasteriser (`stage1-pdf.md` 4.4).
+4. **Structured text's clip option** is spelled `mediabox-clip` in MuPDF 1.28 and is on by default. It follows clip
+   paths: revised Higher 2014 P page 11 drops 73 characters. The design had a bare `clip`, which MuPDF ignores silently
+   (`stage1-pdf.md` 5.1).
+5. **Replay through tiling patterns** must pass tile id 0 and return 0, or a cached tile would skip ops and shift the
+   numbering. Checked: rasters identical on three pages with tiles (`stage1-pdf.md` 5.10).
+6. **CMYK pictures** are converted as replay forwards them (472 in 216 ms on AH Physics 2019 P, embedded as JPEG),
+   with no PDF object editing (`stage2-output.md` 5.1).
+7. **No annotations** in any paper; one scheme (AH GC 2024 MS) has empty form fields that print nothing.
+
+**Conflicts and gaps between the designs:**
+8. **Rule B against merged parts.** The index's "never cut an item" would have moved every boundary that shared
+   content crosses, so the five merged cases of plan 4.7 could never be found. Rule B now leaves crossings of 6 pt or
+   more into both parts of one question, and printed row rules, for the converter to merge (`stage1-index.md` 5.4,
+   `stage2-structure.md` 5.11).
+9. **Originals depended on formula claims,** yet were due in stage 2. They now come from region membership: the ink
+   as printed (`stage2-output.md` 4.3).
+10. **Rule chains** were joined at 2.0 pt, where tables join at 1.6. Chains keep their gaps, and tables split at their
+    own tolerance (`stage1-text.md` 5.4, `stage2-structure.md` 5.4).
+11. **Equation styles** were to be measured from formulas, which need a question's claims: circular. They are measured
+    from page-level lines and rules (`stage3-formulas.md` 5.8).
+12. **Task order:** `explain`'s skeleton needs the index, and the checks need re-setting's report. Both are moved
+    (this file).
+13. **The fill-and-stroke merge** also needs the same ctm (`stage1-pdf.md` 5.2). Voters' PDFs get a cache outside the
+    courses (4.1).
+
+**Problems the plan would have met:**
+14. **Stale verdicts.** Verdicts record nothing of what they judged, and the rewrite changes most sides a little. So
+    an old "ok" would have cleared a changed side. Each side now has a digest of its visible content. A verdict holds
+    only while its side's digest is unchanged (Python's are computed from its last export); a changed side comes back
+    first (`run-and-tools.md` 4.7, 6.4). The area rule is fitted only on verdicts that still hold
+    (`stage2-output.md` 5.8).
+15. **Chromium's capture limit** (16,384 px): a tall question packed in one column would have failed. Frames pack into
+    columns, slicing what is taller (`stage2-output.md` 5.6).
+16. **Worker memory:** a document cache counted in documents could hold several heavy papers at once. It is bounded by
+    bytes (`run-and-tools.md` 5.2).
+17. **Text set too small:** re-setting's last resort could still reach 0.6 of the printed size, the look the user
+    rejected. It stops at 0.85 and flags beyond (`stage2-assembly.md` 5.6).
+18. **The glyph sheet** relied on MathJax's internal ids matching between the converter and the editor. It is built
+    from the formulas' own path data, by content hash (`stage4-5-site.md` 6).
+19. **Number style from a cover's list:** the first "1." on an instructions page could set the paper's question
+    number style. A run of three numbers now sets it (`stage1-index.md` 5.1).
+20. **Accepting classes** needed evidence and a limit: a sample sheet per class, regressions never accepted, visible
+    classes over 20 questions listed for the user (`architecture.md` section 7).
+21. **Scheme text** had no right edge for its soft breaks. The text profile's right edge is measured on schemes too;
+    without one, breaks stay hard as today (`stage1-text.md` 5.10, `stage2-structure.md` 5.7).
+22. **mupdf upgrades** would move outline keys and colours. mupdf stays pinned, and an upgrade is a task with a
+    re-keying by place (`stage1-pdf.md` section 10).
+23. **The advance table** was to live in `glyphs.json`, which `mathjax_glyphs.py` regenerates and would wipe. It has a
+    file of its own (`stage3-formulas.md` 5.10).

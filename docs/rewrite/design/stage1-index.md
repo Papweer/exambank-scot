@@ -211,7 +211,9 @@ No geometry is computed here: it is a format conversion. Identical-question merg
   (one drawing of 100 pt), `parts.rule_ys` and spec's `_row_rules` (40% of the page) become one definition. The
   scheme's frame (`stage2-structure.md`) uses the same levels with its own thresholds.
 - **Number style and column (G2).**
-  - The first accepted "1." of the document sets the style (family, bold) and the x per page parity.
+  - The style (family, bold) and the x per page parity are set by the document's first run of three consecutive
+    numbers ("1.", "2.", "3.") in one style and one column, after the covers. So a cover's or an instructions page's
+    numbered list ("1. Check that the answer sheet …") never sets them.
   - Later numbers must match the style and stand within `COLUMN_DRIFT` (7 pt) of their parity's x, unless the
     exception clause holds.
   - The column per parity is the median x of accepted numbers (written to the index as `numbers.x`, which replaces
@@ -252,7 +254,8 @@ No geometry is computed here: it is a format conversion. Identical-question merg
    - This replaces `NUM`, `JOINED` ("31.The") and the stop set apart ("17 .").
 2. **Overrides** of kind `question` are added at their places.
 3. **Style and column (G2).**
-   - The first "1." sets them; a candidate in another style is accepted only if it is the expected next number and
+   - The first run of three numbers in one style and column sets them (5.1); a candidate in another style is accepted
+     only if it is the expected next number and
      either a part label follows on its line or it is the first row under a page's header (schemes only).
    - A candidate more than 12 pt right of its column is an indented step, never a question.
    - These replace the face check, the weight check, the 15 pt drift and the indentation rule.
@@ -333,6 +336,12 @@ and the header-word cut.
    - **Items:** glyphs, drawings and pictures outside furniture.
    - **Exempt** are page-sized drawings and pictures (taller than half the page), which stay with the region holding
      their centre.
+   - **Content shared by two parts stays across.** Between two parts of one question, an item whose ink reaches
+     `SHARE` (6 pt) or more into both regions is not moved round. The boundary stays, and the converter merges the two
+     parts (`stage2-structure.md` 5.11: plan 4.7's rule). Smaller crossings move the boundary as above.
+   - **Printed row rules are fixed.** A boundary on a printed row rule (step 1) never moves; an item crossing it is
+     shared content by the same test.
+   - **Questions.** Between two questions the boundary always moves: content is never shared across questions.
 4. **Reach.** A drawing or picture whose centre is in a region but which is printed past its side or bottom (graph
    paper into the marks column, a page-sized picture, a mock web page wider than its region) widens the region's rect
    to its box.

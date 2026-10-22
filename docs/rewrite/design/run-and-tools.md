@@ -212,6 +212,20 @@ CREATE INDEX report_failed ON report(ok, stage);
 - **The review list** (`todo`) is computed per question in the worker, from that question's reports, in the shape
   `review.html` reads today (section 2). It is written with them. `/api/questions/<course>` serves the rows, so there
   is no `questions.json` and no serial tail.
+- **Verdicts and what they judged.** Today a verdict (`review.json`: `{status, note, when}` per `<id>:<side>`, 622 of
+  them) does not record what it judged. The rewrite changes most sides a little, so an "ok" given to Python's output
+  would silently stand for a side that has since changed. So each side gets a **side digest**:
+  - **What it covers:** sha256 of the side's visible content, frame by frame: each object's kind, its text (run
+    strings and LaTeX), its box rounded to 1 pt, its figure file's digest and its slot kind. Sub-point noise does not
+    change it; a moved line, a changed word, a re-set size or a new figure file does.
+  - **New verdicts** are stored with the digest of the side they judged (`{status, note, when, digest}`).
+  - **Old verdicts** have no digest. `regress import py-final` computes each side's digest from Python's export with
+    the same function and keeps it in the snapshot.
+  - **The review list** compares a verdict's digest (its own, or Python's for an old one) with the side's current
+    digest. Equal: the verdict holds. Different: the side shows "changed since your verdict" and sorts first, with the
+    verdict kept for reference.
+
+  So the user re-checks only sides whose visible content changed, and none is cleared by an outdated "ok".
 
 ### 4.8 Accepted differences (`pipeline/accepted.json`)
 
@@ -266,7 +280,8 @@ export class Pool {
   - `--workers` overrides it;
   - the main thread prints the size and the reason ("12 workers: 14 cores, 7.1 GB free").
 - **Workers are persistent.** Each loads mupdf at start and MathJax on its first formula (stage 3). Each keeps:
-  - an LRU of 24 documents: raw traces, `DocModel`s and open mupdf documents;
+  - an LRU of documents (raw traces, `DocModel`s and open mupdf documents) bounded by bytes, default 400 MB a
+    worker: a count would be wrong, since Higher 2023 P alone outweighs twenty ordinary papers;
   - the course data of every course it has seen.
 - **Replacement.** WebAssembly memory never shrinks, so a worker is replaced after 200 tasks (`--recycle N`). The old
   worker finishes its task first.
@@ -399,6 +414,8 @@ explain index PAPER                           a paper's index: questions, parts,
 
 - **Built on the run's own context.** `explain` builds a `QuestionContext` in-process, with no pool and the same
   caches, so it never disagrees with a run.
+- **Course data on demand.** In-process, `explain` needs the course's names table: it builds any document's missing
+  vote summary from its raw trace once (about 0.1 s a document), and the store keeps it for the next call.
 - **From a REPL:** `const q = await inspect("ah-mathematics", "modern_2024_p2_q14")` gives the context with helpers:
   - `q.formulas()`;
   - `q.page(3).glyphs.in(box)`;
@@ -444,12 +461,14 @@ export function tracing<T>(fn: () => T, opts: { census?: boolean; select?: (s: s
 - `POST /api/review/<course>` writes verdicts to `courses/<course>/review.json`:
   - under a lock;
   - only with a JSON content type;
+  - with the side's current digest added to the verdict (4.7);
   - written whole (temp file and rename).
 
   `review.json` is live: the server is its only writer (memory: never stash or reset it).
 
-**`review.html`'s changes** (task 5.9): the question list from `/api/questions`, compare reports from `/api/report`,
-and nothing else (the page keeps its marks, filters and verdicts).
+**`review.html`'s changes** (task 4.9): the question list from `/api/questions`, compare reports from `/api/report`,
+and the "changed since your verdict" state (a reason like the others, sorted first). The page keeps its marks,
+filters and verdicts.
 
 ## 7. Tests (`pipeline/test/run/`, `pipeline/test/core/`)
 
@@ -486,8 +505,8 @@ and nothing else (the page keeps its marks, filters and verdicts).
 | 4.5 | regress import and diff (page, measures and index snapshots too) | `tools/regress.ts` | 1 | 4.2 | Python's snapshot imports for every course; a self-diff is empty. |
 | 4.6 | explain skeleton: glyphs, rows, page `--svg`, index | `tools/explain.ts` | 1 | 2.5, 3.8 | Prints for a question of each course. |
 | 4.7 | Question context, reports database, progress | `run/context.ts`, `reports.ts`, `progress.ts` | 2 | 4.3 | `reports.test.ts`; N5 D&M converted end to end with reports written. |
-| 4.8 | The review list in workers | `run/reports.ts` (`todo`) | 2 | 4.7, the checks | Shapes equal to Python's `questions.json` entries on N5 D&M (reasons may differ by design). |
-| 4.9 | The development server and the review page's two paths | `tools/serve.ts`, `tools/devsite/review.html` | 2 | 4.8 | The review page shows N5 D&M, opens originals, records a verdict. |
+| 4.8 | The review list in workers; side digests | `run/reports.ts` (`todo`), `tools/regress.ts` (Python's side digests) | 2 | 4.7, the checks | Shapes equal to Python's `questions.json` entries on N5 D&M (reasons may differ by design); every old verdict found "holds" or "changed", with the counts per course. |
+| 4.9 | The development server and the review page's paths | `tools/serve.ts`, `tools/devsite/review.html` | 2 | 4.8 | The review page shows N5 D&M, opens originals, records a verdict with its digest, shows changed sides first. |
 | 4.10 | explain full, census, determinism test | `tools/explain.ts`, `core/trace.ts`, `test/run/determinism.test.ts` | 2 | 4.7 | `explain why` on a traced rule; census over N5 D&M; determinism passes. |
 
 ## 10. Risks

@@ -65,7 +65,7 @@ stage 3's.
 ```
 pipeline/render/
   svg.ts          figure files: replay a figure's selection into MuPDF's SVG writer; rounding; PNG by payload    ~150
-  cmyk.ts         a document's CMYK pictures as RGB, once, in the worker's open copy                               ~70
+  cmyk.ts         the replay hook turning a CMYK picture into an RGB JPEG, once per document image                ~50
   originals.ts    a frame's original: its ink by replay per region, its slots, its option boxes                     ~160
   layers.ts       a frame's printed planes (text, lines, formulas) at SCALE px/pt by replay                          ~110
 pipeline/checks/
@@ -121,9 +121,11 @@ export function selectionOf(claims: Claims, page: PageModel, owner: number | ((i
 ### 4.3 Originals (`render/originals.ts`)
 
 A frame's `orig` (`docs/data_format.md`, "Originals"): `{h, x0?, objects}`:
-- **an `img` per region,** `q/<id>/orig-<side>-<frame>-<region>.svg`. It is the frame's claimed items (furniture and
-  slot glyphs left out) replayed into the SVG writer in the frame's coordinates (the region's `at` and `dy`), rounded
-  as 4.2;
+- **an `img` per region,** `q/<id>/orig-<side>-<frame>-<region>.svg`. It is the frame's items by region membership
+  (`stage2-structure.md` 5.1), with furniture and the slots' glyphs left out, replayed into the SVG writer in the
+  frame's coordinates (the region's `at` and `dy`), rounded as 4.2.
+  - Membership, not claims, decides: an original is the ink as printed, whatever reading it got, so originals can be
+    built in stage 2 before formulas are read;
 - **then each slot,** a copy of the converted slot at its printed place: its printed glyphs are left out of the ink;
 - **then options** as empty `option` groups at their printed boxes.
 
@@ -162,10 +164,14 @@ export function figureFiles(doc: OpenDoc, page: number, figs: { sel: Selection; 
    `clipPath`s fell to 1).
 3. **Drawn text** (fonts in family `other` on courses with drawn faces) is forwarded as glyphs. The writer draws them
    as paths (`text=path`).
-4. **CMYK pictures** (`render/cmyk.ts`): when a worker opens a document for replay, each image XObject in DeviceCMYK
-   (or ICC CMYK) is decoded once. It is converted to RGB (`Pixmap.convertToColorSpace`) and re-encoded as JPEG q90
-   (`asJPEG(90)`) into the open copy's object, keeping its `/SMask`. The SVG writer then embeds RGB.
-   - Python re-encoded every CMYK picture of a page once per figure: 2.7-8.4 s per 40 figures.
+4. **CMYK pictures** (`render/cmyk.ts`), through replay's image hook (`stage1-pdf.md` 5.10):
+   - an image whose colour space is CMYK is converted once per document: `toPixmap()`, `convertToColorSpace(RGB)`, then
+     `new Image(Buffer(asJPEG(90)), its mask)`;
+   - the hook forwards the RGB image in its place, and the SVG writer embeds it as JPEG;
+   - the memo holds the original `Image` with its replacement, so no pointer is reused while the document is open.
+
+   No PDF object is edited. Checked on AH Physics 2019 P: 472 distinct CMYK pictures in 216 ms, all embedded as JPEG.
+   Python re-encoded every CMYK picture of a page once per figure: 2.7-8.4 s per 40 figures.
 
 ### 5.2 Coverage (`checks/coverage.ts`)
 
@@ -245,9 +251,12 @@ export function blobs(m: Mask, minArea: number): { area: number; box: Box }[];  
 ### 5.6 `pieces.html` and the planes
 
 **`window.draw(q)`:**
-- **Packing.** Paper pieces, then scheme frames, then the header, each frame placed at whole CSS pixels, one under
-  another with an 8 px gap. Scheme frames are placed with `filled()` and `renderScheme`, so none sits at a fractional
-  y.
+- **Packing.** Paper pieces, then scheme frames, then the header, each frame placed at whole CSS pixels, with an 8 px
+  gap. Scheme frames are placed with `filled()` and `renderScheme`, so none sits at a fractional y.
+  - Frames fill columns down to `MAX_PX` (16,000 device pixels, under Chromium's 16,384 capture limit), then start the
+    next column.
+  - A question wider than the limit too (several columns of tall pieces) takes more than one capture. A frame taller
+    than the limit (a piece over many pages) is captured in slices.
 - **Meta.** It returns each frame's meta: clip, origin, object boxes, formula boxes, slot texts.
 - **Planes as colour channels**, with `mix-blend-mode: multiply`:
   - **graphics:** `.img`, `.rules`, `div.shape`, `.aspace` and underlines, via `filter: url(#lumR)`: red = luminance,
@@ -311,7 +320,9 @@ and the `.uncleared` styling go from `review.html`.
 
 `pipeline/tools/fit-area.ts` (stage 2, task 7.9):
 1. **The ground truth:**
-   - the sides the user marked OK in every `courses/*/review.json` (about 450 paper sides with comparisons);
+   - the sides the user marked OK in every `courses/*/review.json` (about 450 paper sides with comparisons), counted
+     only where the verdict still holds: the side digest of the new output equals Python's (`run-and-tools.md` 4.7).
+     A changed side's old "ok" says nothing about the new one;
    - and the known real differences: the battery signs 0.4-0.6 em off (Higher 2023 P2 Q14, 2024 P1 Q22), the sides
      marked wrong with a comparison cause.
 2. **The sweep.** Run the word check with `AREA` from 0.001 to 0.02 em² on those sides, from cached planes. The cost
@@ -345,8 +356,9 @@ and the `.uncleared` styling go from `review.html`.
 
 ## 8. Validation
 
-- **Figure files:** each new file is rasterised and compared with Python's (py-final figure digests and files) by
-  visual digest. The expected classes:
+- **Figure files:** each new file is rasterised and compared with Python's by visual digest. Python's files are still
+  on disk, in `courses/<course>/review/site/q/<id>/` (its last export; nothing writes there until stage 5), and their
+  digests are in `py-final`. The expected classes:
   - other objects' lines no longer in a figure;
   - formula strokes drawn once;
   - figures holding exactly their claims.
@@ -365,7 +377,7 @@ and the `.uncleared` styling go from `review.html`.
 | # | Task | Files | Depends | Check |
 |---|---|---|---|---|
 | 7.1 | Selections from claims; figure files; CMYK | `render/svg.ts`, `cmyk.ts` | 1.10, 5.6 | `svg.test.ts`; N5 D&M's and Higher GC's figures against Python's by visual digest, classes recorded. |
-| 7.2 | Originals | `render/originals.ts` | 7.1 | `originals.test.ts`; AH Mathematics 2024 P1's originals against Python's (38/40 identical expected), size after rounding. |
+| 7.2 | Originals | `render/originals.ts` | 7.1, 5.1 | `originals.test.ts`; AH Mathematics 2024 P1's originals against Python's (38/40 identical expected), size after rounding. |
 | 7.3 | Planes by replay | `render/layers.ts` | 1.10 | Text plane of an N5 D&M frame against Python's text-only crop: equal ink within anti-aliasing. |
 | 7.4 | Coverage, layout, structure, reset checks | `checks/*.ts` | 6.7, 5.6 | `coverage.test.ts`; counts against Python's on N5 D&M. |
 | 7.5 | Ink primitives | `look/ink.ts` | — | `ink.test.ts`. |

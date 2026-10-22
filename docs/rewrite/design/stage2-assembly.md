@@ -309,13 +309,15 @@ export function schemeGrid(doc: DocModel, page: number): SchemeGrid;   // memois
       - a scheme cell's text may widen its column into a neighbouring column's spare width (the narrowest gap its
         texts leave), moving the column rule (the table's `cols` change; the rule stays drawn where the cells meet).
    4. **One size for the whole figure or table.** Its texts that still overflow give one common scale,
-      `min(room / width)` over them, at least `SHRINK_MIN` (0.6). It is applied to all its texts, so sizes never mix
-      inside a figure or table.
+      `min(room / width)` over them, applied to all its texts, so sizes never mix inside a figure or table.
+      - The scale stops at `GROUP_MIN` (0.85). Text set smaller than that looks wrong (the user, plan 14.1: today's
+        0.6-0.8 cases), so a figure or table that would need less keeps 0.85 and its overflowing texts are flagged
+        (7).
    5. **Body paragraphs.** A paragraph outside figures and tables with soft breaks is re-broken at its width by
       `rebreak.js`. Words never move across a forced break, and forced breaks stay forced (the editor's rule, section
       11). It is listed for review ("re-broken"). The lone "or"/"and" rule (R1) goes.
-   6. **Short labels** outside figures and tables (three words or fewer): set to their room, at least `SHRINK_MIN`.
-      Shrunk text keeps its printed pitch (R6).
+   6. **Short labels** outside figures and tables (three words or fewer): set to their room, at least `GROUP_MIN`
+      (0.85), else flagged. Shrunk text keeps its printed pitch (R6). Python's `SHRINK_MIN` (0.6) goes.
    7. **Anything still over** is listed as `overflow` for review.
 5. **Old schemes' "(1)"** goes by where its line ended (R10).
 6. **Report:** `{rebroken, ls, scaled, shrunk, overflow, overlaps}` per side, in the work file. The reset check reads

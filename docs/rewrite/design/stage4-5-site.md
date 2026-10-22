@@ -1,4 +1,4 @@
-# Stages 4 and 5 design: the site, the renaming and the cut-over
+# Stages 4 and 5 design: the site and the cut-over
 
 Part of the rewrite's detailed design (`README.md` in this folder). It builds on every earlier design. The analysis
 behind it is in appendices [h1](../h1-pipeline.md) (`export_site.py`, `site/build.py`, the tests) and
@@ -13,7 +13,7 @@ and 14.5 hold the agreed decisions.
 - the site and editor following the format: no `from`, merged frames, equation styles, the formula settings editable;
 - the shared glyph sheet for formula SVGs;
 - the ⇌/→ palette, and supplementary sheets searchable;
-- everything renamed by role, with a published-files check;
+- the site clean of the original fonts, with a published-files check;
 - `npm test` and `npm run test:editor` on the new format;
 - every course exported again.
 
@@ -95,23 +95,26 @@ site/build.py                   HEAVY re-raster removed; comment-free bundle    
   - `HEAVY` and its re-raster go (the converter decides PNG by payload);
   - the regex bundler strips comments from `app.js`, so no core module's comment is published;
   - the glyph sheet is copied with the course.
-- **The font pipeline** (`sqa_font.py`, `trace_font.py`, `glyph_compare.py`, `mathjax_glyphs.py`, `fonts.py`) is
-  renamed by role (section 8). `mathjax_glyphs.py` writes both digit faces scaled alike and the `advances` table's base
-  (`stage3-formulas.md` 5.10).
+- **The font pipeline** (`sqa_font.py`, `trace_font.py`, `glyph_compare.py`, `mathjax_glyphs.py`, `fonts.py`) stays
+  as it is (section 8). `mathjax_glyphs.py` writes both digit faces scaled alike (`stage3-formulas.md` 5.10); the
+  advance corrections live apart, in `shared/mathjax/advances.json`.
 
 ## 6. The glyph sheet
 
-**MathJax's global cache.**
-- **Typesetting:** the converter typesets with MathJax's `fontCache: "global"`. Each formula SVG then refers to its
-  glyphs by `<use href="#MJX-…">`, and the glyph paths gather in MathJax's global cache, keyed by font variant and code
-  point. The ids are deterministic for a given tuning.
-- **The sheet:** `export-site.ts` collects, per course, every id its formulas use, with its path, into
-  `site/data/<course>/glyphs.svg`: one hidden `<svg><defs>…</defs></svg>`.
-- **The site:** `maths.js` loads the course's sheet once into the page, before drawing a formula. The pages draw
+**A sheet built from the formulas' own paths, by content.**
+- **Typesetting** is unchanged: MathJax writes each formula's glyph paths inside its SVG (`fontCache: "local"`), as
+  today. The converter's formula look reads them there.
+- **The sheet.** `export-site.ts` (`tools/glyphsheet.ts`) reads every formula SVG of a course:
+  - each distinct glyph path (`<path d="…">` inside a formula's `<defs>`) is keyed by the sha1 of its path data;
+  - every key goes once into `site/data/<course>/glyphs.svg`, a hidden `<svg><defs>…</defs></svg>`, as
+    `<path id="g<12 hex>">`;
+  - each formula's own `<defs>` paths are replaced by the sheet's ids, and its `<use>`s point at them.
+- **Ids are content.** They depend on no MathJax id scheme and no tuning version: equal paths share an id across
+  formulas, papers and runs.
+- **The site.** `maths.js` loads the course's sheet once into the page, before drawing a formula. The pages draw the
   cached SVGs as today.
-- **The editor** typesets in the browser with its own global cache. Its new formulas also refer to ids, which the same
-  tuning makes identical. A question of your own, saved with its formulas, keeps their paths inline
-  (`fontCache: "local"` on save), so it stays whole outside the course.
+- **The editor** typesets in the browser with paths inline, as today. Its own formulas need no sheet, so a question of
+  your own stays whole outside the course.
 
 **Expected:** about 57 of 79.5 MB of formula SVG saved (appendix c §9).
 
@@ -139,19 +142,24 @@ site/build.py                   HEAVY re-raster removed; comment-free bundle    
 - **Supplementary sheets searchable:** Browse's search finds a word on a sheet through `search.json` (section 4). The
   result shows the question; the sheet opens from it as today.
 
-## 8. Renaming by role (plan 14.5)
+## 8. The original fonts: the site clean, the repository minimal (plan 14.5)
 
-| What | From | To |
+**The rule (the user, 2026-10-22):**
+- **The site** must hold nothing of the original fonts: no font file, no outline, and no name except in question
+  content.
+- **The repository** may refer to them, but minimally. The face table and the naming tool's file list in
+  `shared/vocabulary.json`, and the font pipeline (`tools/sqa_font.py` and its tools, which build the site's fonts from
+  the designs the papers print), are where they appear.
+- **No renaming work.** The traced sources and the font tools keep their names. New code names faces by role only
+  where that is clearer, never as a translation layer.
+
+**What changes for the site:**
+
+| What | Today | After |
 |---|---|---|
-| traced font files (`shared/fonts/traced/`) | named after the originals | `traced-sans-{Regular,Bold,Italic,BoldItalic}`, `traced-serif-*`, `traced-mono-*`, `traced-symbols`, `traced-maths-extra`, `traced-dingbats`, `traced-dingbats-2` |
-| their family names (name table) | "traced-<original>" | "traced-sans", "traced-serif", … |
-| the font tools' references | file and family names | the role names |
-| `course.json` `code_faces` | a family's name | `["serif"]` (stage 1 did it) |
-| `shared/glyph_names.json` | keys with "font" fields | deleted (stage 1's `glyph_keys.json`: keys, characters and notes by role) |
-| comments in `site/js/core/*` | name the originals | name roles; the bundle strips comments anyway |
 | CSS families | "Segoe UI", Consolas, "Times New Roman", Georgia, Arial, Helvetica | generic families (`system-ui`, `ui-monospace`, `serif`, `sans-serif`) after the site's own faces |
-| figure files with live text | the subset's name | none: replay writes text as paths |
-| the docs | name the originals | stage 5 rewrites them by role |
+| `app.js` | carries core modules' comments, two of which name originals | the bundler strips comments |
+| figure files with live text | the subset's name (`font-family="AAAAAC+…"`: N5 Chemistry 2016 P2 Q3, one in N5 GC) | none: replay writes text as paths (checked: no `font-family` in a `text=path` SVG) |
 
 **`fontcheck.ts`** searches `site/build/` and `site/data/` for the face table's patterns:
 - **Allowed:** question content (text runs and figure labels of questions about fonts, CSS questions).
@@ -183,7 +191,7 @@ site/build.py                   HEAVY re-raster removed; comment-free bundle    
   `site/build.py`, `hide.py`, `publish.py`; `derotate.py`, `to_a4.py`, `answer_space.py`.
 - **`courses/*/review.json`,** the user's verdicts: never touched.
 
-**Rewrite the docs**, by role (plan 14.5):
+**Rewrite the docs** (fonts named only where a doc needs to, plan 14.5):
 
 | Doc | What it becomes |
 |---|---|
@@ -192,7 +200,7 @@ site/build.py                   HEAVY re-raster removed; comment-free bundle    
 | `README.md` | the pipeline section and the tools list |
 | `docs/data_format.md` | format 1 as exported: no `from`, `same`, `eq`, `ss2`, `style.maths`, the work file, the glyph sheet |
 | `docs/schemes.md` | the scheme grid, frames, merged parts |
-| `docs/fonts.md` | the traced sources by role |
+| `docs/fonts.md` | as today, its pipeline unchanged |
 | `docs/known_issues.md` | what remains after the rewrite |
 | `docs/typescript_rewrite.md` and `docs/rewrite/` | marked done, kept as the record |
 
@@ -218,7 +226,7 @@ site/build.py                   HEAVY re-raster removed; comment-free bundle    
 | 9.2 | The glyph sheet: global cache, sheet per course, `maths.js` loads it | 9.1 | Screenshot sample identical; `site/data` size before and after. |
 | 9.3 | The site and editor for merged frames, the popover's settings, equation styles, the palette | 9.1 | `npm run test:editor`; the five merged cases drawn whole. |
 | 9.4 | Search over supplementary sheets | 9.1 | A sheet's word finds its question. |
-| 9.5 | Renaming by role; `fontcheck.ts`; CSS families; `site/build.py` (HEAVY, comments) | — | `fontcheck.ts` clean on the build; the font pipeline rebuilds identical fonts under the new names (glyph comparison unchanged). |
+| 9.5 | `fontcheck.ts`; CSS families; `site/build.py` (HEAVY, comments) | — | `fontcheck.ts` clean on the build. |
 | 9.6 | Every course exported; `npm test` | 9.1-9.5 | All courses on the site from the new pipeline. |
 | 10.1 | Deletions and `.gitignore` | 9.6, every diff accepted | The repository has no reference to the deleted files (`git grep`); classification and the site still run. |
 | 10.2 | The docs rewritten | 10.1 | Each doc reviewed against the code; font names only in the face table (`fontcheck.ts` over `docs/` too). |
@@ -226,7 +234,7 @@ site/build.py                   HEAVY re-raster removed; comment-free bundle    
 
 ## 12. Risks
 
-- **The glyph sheet's ids** must not change between the converter's MathJax and the editor's. Both use the same
-  tuning module; a mismatch shows as a missing glyph in `npm test`'s screenshots.
+- **The glyph sheet** rewrites every formula SVG of the site. `npm test`'s screenshot sample before and after
+  catches a glyph drawn wrongly.
 - **Deleting the oracle** ends the ability to diff against Python. It is deleted only after every course's differences
   are accepted; the tag keeps the code, and the caches could be rebuilt from it.

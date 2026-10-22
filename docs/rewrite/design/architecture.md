@@ -84,13 +84,18 @@ Names: files lowercase (`rulelines.ts`), types PascalCase, functions camelCase, 
 - A question's error becomes that question's failure; the run carries on and exits 1.
 - A watchdog stops a question that overruns its limit (`QUESTION_LIMIT_MS`, 60 000).
 
-**Fonts** (`docs/typescript_rewrite.md` section 14.5).
-- Faces are named by role: the family ids of `stage1-pdf.md` 4.3 (`house`, `sans`, `text-serif`, `serif`,
-  `word-maths`, `mathtype`, `maths-extra`, `greek`, `symbol`, `code`, `dingbats-a` to `dingbats-d`, `chem`,
-  `barcode`, `other`).
-- The papers' font names appear only in the face table of `shared/vocabulary.json` (`faces`), which maps a PDF font
-  name to a role. No other file, comment, test or doc names a trade font.
-- No outline or bitmap of any font is stored. Glyph keys are hashes.
+**Fonts** (`docs/typescript_rewrite.md` section 14.5, revised by the user 2026-10-22).
+- **The site holds nothing of the original fonts:** no file, no outline, no name outside question content.
+  `tools/fontcheck.ts` checks every published file.
+- **The repository refers to them minimally:**
+  - the face table (`shared/vocabulary.json` `faces`), mapping a PDF font name to a family;
+  - the naming tool's list of reference files (`references`);
+  - the font pipeline.
+- **Families** are the ids of `stage1-pdf.md` 4.3: role names for text faces (`house`, `sans`, `text-serif`,
+  `serif`, `code`…), each encoding font's own short name (`symbol`, `wingdings`, `wingdings2`, `wingdings3`,
+  `zapf-dingbats`).
+- **Installed copies** of the originals may be used by tools (the naming tool, the font pipeline), within copyright.
+  The run never opens one: its output must not depend on what a machine has installed.
 
 ## 2. The code
 
@@ -150,7 +155,7 @@ site/js/core/  shared with the site and editor (plain JavaScript with .d.ts besi
                layout.js, maths.js, mjtune.js, rebreak.js, compact.js, frame.js, piece.js, scheme.js
 shared/vocabulary.json   faces, labels, titles, margin words, fixed phrases, working notes, footers, stamps,
                          commands, character tables (stage1-text 4.5)
-shared/glyph_keys.json   glyphs named by hand, by drawn key (stage1-pdf 4.3)
+shared/glyph_keys.json   glyphs named by hand or by the naming tool, by outline key (stage1-pdf 4.3)
 shared/chars.json        character classes (stage1-pdf 4.3)
 ```
 
@@ -306,7 +311,7 @@ export interface Report { stage: string; ok: boolean; failures: Failure[]; count
 | The index (one per paper) | `courses/<c>/index/<paper>.json` | git |
 | Identical merges | `courses/<c>/classification/identical.json` | git (stage 0) |
 | Vocabulary, faces | `shared/vocabulary.json` | git |
-| Glyph names by hand | `shared/glyph_keys.json` (drawn keys; replaces `glyph_names.json` at stage 5) | git |
+| Glyph names by hand | `shared/glyph_keys.json` (outline keys; replaces `glyph_names.json` at stage 5) | git |
 | Raw traces | `courses/<c>/pipeline/cache/raw/<hash>.bin` | no |
 | Document measures | `courses/<c>/pipeline/cache/measures.sqlite` | no |
 | MathJax results, picture figures | `courses/<c>/pipeline/cache/{mathjax,figures}.sqlite` | no |
@@ -332,7 +337,7 @@ Section 5 of `docs/typescript_rewrite.md` gives the reasons. The shape:
   - progress (a line, and `courses/<c>/pipeline/progress.txt`);
   - the Chromium page pool (comparison).
 - **Workers** (`worker_threads`) each load mupdf once, and MathJax on their first formula.
-  - They keep an LRU of 24 documents (raw traces, page models and open mupdf documents).
+  - They keep an LRU of documents (raw traces, page models and open mupdf documents), bounded by bytes.
   - They run `QuestionContext` nodes, and return results by message, transferring buffers rather than copying them.
   - There are min(cores − 2, free memory / the measured need of a worker) of them, or `--workers N`. A worker is
     replaced after 200 tasks.
@@ -347,6 +352,14 @@ Section 5 of `docs/typescript_rewrite.md` gives the reasons. The shape:
 - **Accepted differences.** `pipeline/accepted.json` lists each reviewed class of difference: `{id, stage, match:
   {path, pattern}, reason, accepted: date}`. A diff shows only what no class covers.
 - **Part trees** must not change without the user's yes (they key the paid classification).
+- **Accepting a class of difference** takes evidence, recorded in `accepted.json` with the class:
+  - its count;
+  - a contact sheet of 10 random cases, or all of them if fewer, printed against the new output;
+  - the verdict (improvement, neutral or regression) and its reason.
+
+  A regression is fixed, never accepted. A class that changes what the site shows (text, layout, sizes, formulas) in
+  more than 20 questions is listed in the stage's summary for the user, with its sheet. Verdicts on single cases are
+  the review page's job, not a class's.
 - **Units** live in `pipeline/test/<area>/*.test.ts`. They run in seconds (`npm run test:pipeline`), on synthetic
   input or on a real PDF in the repository. They never read Python's caches, so they keep working after stage 5.
 - **Oracle checks** live in `regress` and the stage acceptance scripts, never in units.

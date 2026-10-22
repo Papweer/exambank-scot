@@ -228,6 +228,7 @@ owner design; the full schema lives here.
 {
   "about": "What the papers print that the pipeline reads as structure, not content (docs/rewrite/design).",
   "faces": [ {"match": "…", "family": "house"} ],
+  "references": {"serif": ["times.ttf", "timesbd.ttf", "timesi.ttf", "timesbi.ttf"], "symbol": ["symbol.ttf"]},
   "labels": {
     "letter": "[a-h]", "roman": "(?:viii|vii|vi|iv|v|i{1,3})", "capital": "[A-F]", "subroman": "(?:IV|I{1,3})",
     "bullets": "[•–\\-*·▪]"
@@ -256,7 +257,7 @@ owner design; the full schema lives here.
   "characters": {
     "twins": {"Η": "H", "Ο": "O", "Μ": "M"},
     "lookalikes": {"Ʌ": "Λ", "Ʃ": "Σ", "➔": "→"},
-    "symbol": {}, "dingbats-a": {}, "dingbats-b": {}, "dingbats-c": {}, "dingbats-d": {}, "maths-extra": {}, "chem": {}
+    "symbol": {}, "wingdings": {}, "wingdings2": {}, "wingdings3": {}, "zapf-dingbats": {}, "maths-extra": {}, "chem": {}
   }
 }
 ```
@@ -355,8 +356,10 @@ Snapped `y` values are rounded to 0.01 (`r2`) as Python rounds them.
    - Pieces are sorted by `(axis, round(at / AT_TOL), from)`.
    - A piece joins the open chain on its axis whose last piece is within `AT_TOL` (1.0 pt) across and whose end it
      starts within `JOIN` (2.0 pt) of, or overlaps; otherwise it starts a chain.
-   - This is furniture's `JOIN` and tables' `TOUCH`-ish end rule. Tables keep their own "parted by a row rule" test as
-     a filter over chains (`stage2-structure.md`).
+   - **Each chain keeps its gaps** (`gap[k]` between piece k and k+1). A consumer with a stricter end rule splits a
+     chain where a gap exceeds its own tolerance: tables at `TOUCH` (1.6 pt), as Python's tables join; furniture and the
+     scheme grid at 2.0 pt. Tables also keep their own "parted by a row rule" test as a filter over chains
+     (`stage2-structure.md`).
 3. **Stepped chains.**
    - Horizontal pieces end to end within 0.5 pt, at heights within `STEP` (1.5 pt), whose heights form exactly two
      levels at least `RISE` (0.3 pt) apart, are also one chain, flagged `stepped`. This needs one piece at least as
@@ -518,8 +521,9 @@ As `textprofile.py`, over each page's lines minus furniture glyphs (horizontal l
   at one x (rounded); 1.2 if none;
 - **ps:** the mode (bin 0.05) of paragraph extra steps over 1.0 pt; 0 if none;
 - **sup, sub:** the medians of script share and offset on body-size lines (within 25%), shares 0.45-0.85;
-- **right** (papers): per parity, the 98th percentile of body lines' ends clear of the marks column by two body sizes,
-  with 10 or more lines;
+- **right:** per parity, the 98th percentile of body lines' ends clear of the marks column by two body sizes, with 10
+  or more lines. Python measured it on papers only. It is measured on schemes too, where text outside tables then gets
+  a known right edge for its soft breaks (`stage2-structure.md` 5.7); a scheme with fewer than 10 such lines has none;
 - **kern:** per font, letter pairs inside a word (gap −0.2 to 0.06 em, same font, size and baseline) whose median is
   at least `KERN_MIN` (0.005 em) and with which 80% agree.
 

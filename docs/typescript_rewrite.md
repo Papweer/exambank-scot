@@ -58,7 +58,8 @@ The appendices describe the Python as it stood on 2026-10-22; their line numbers
     by the rule census of section 4.12).
 - **Output.** Non-identical output is accepted where each difference is an improvement or neutral, judged by cause
   (section 10). The format changes of section 11 are agreed.
-- **Fonts.** Everything is renamed: no file, name, comment or document points at the original fonts (section 14.5).
+- **Fonts.** The site holds nothing of the original fonts; the repository refers to them minimally (section 14.5,
+  revised by the user).
 - **The project's rules still hold:**
   - general rules only, never code for one question;
   - deterministic output;
@@ -128,12 +129,16 @@ generation as PyMuPDF 1.28.2), MathJax 4.1.3 and Playwright's Chromium, on the p
 
 | Gap | Answer |
 |---|---|
-| No glyph outline or glyph-name access | Glyphs are keyed by drawing them alone and hashing the pixels with their ink box. The AGL glyph-name fallback is lost; the migration diff shows whether any name depends on it. |
+| No glyph outline or glyph-name access | MuPDF's SVG writer gives the outlines: every distinct glyph of a document shown once and written with `text=path` (860 glyphs in 140 ms). The outline is hashed with the advance for the key, and gives the exact ink box. The AGL glyph-name fallback is lost; the names it gave are frozen as data. |
+| Text bounds are the font's box, not ink | Ink boxes come from the outlines (above). |
 | No font ascender | Taken from structured-text character quads. |
 | Device callbacks see no ActualText, where the papers' tabs live | Tabs come from a structured-text pass over the same display list; font pointers match (35 of 35). |
 | No SVG input | MathJax's glyph paths are filled through a `DrawDevice` while walking its in-memory tree, which also puts both sides of the formula look on one rasteriser. |
 | Every callback allocates wrapper objects | 1.4 million callbacks are most of the heavy page's 2-3.5 s. Acceptable, given the raw trace is cached. |
-| A crash dropping a display list at exit | Objects are destroyed explicitly. |
+| A crash dropping a display list at exit | Every wrapper a device callback receives is destroyed inside the callback; a list's paths die with it. |
+| `fill_shade` wraps without a reference | The trace unregisters the wrapper instead of destroying it. |
+| Structured text clips by default | MuPDF 1.28's `mediabox-clip` is PyMuPDF's `TEXT_CLIP` (64), on by default, and follows clip paths: kept, as Python's visibility relies on it. |
+| Tiles in a replay | A filter device passes tile id 0 and returns 0, so the cell's content always runs and the op numbering stays the trace's (rasters identical on three pages with tiles). |
 
 ## 4. The design
 
@@ -164,12 +169,12 @@ generation as PyMuPDF 1.28.2), MathJax 4.1.3 and Playwright's Chromium, on the p
   duplicate-glyph passes (`_undouble`, `OVERPRINT`, `_halos`), the picture clip heuristics (`SHOWN`, `OWN`, `_Grid`,
   `_clip_states`) and rawdict visibility ([a §4](rewrite/a-pdf-reading.md)).
 - **Glyph names.**
-  - The key is (font object, gid) drawn at a fixed matrix, hashed with its ink box; the vote key adds the advance.
+  - The key is the hash of the glyph's outline (from MuPDF's SVG writer) with its advance; it is also the vote key.
   - The names table is merged from the PDFs' summaries at run start; there is no `names.json`.
   - Subset attribution is exact, so the SVG position matching in `names.py`/`fonts.py` and its VERSION 13-14 logic
     go, and most of the 21 hand-named "positions" should too.
   - `shared/glyph_names.json` is re-keyed once: a small Python dump of the current traces gives (page, x, y, old key)
-    per glyph, which the new trace matches by position. The new file keeps keys and characters only (section 14.5).
+    per glyph, which the new trace matches by position. The new file keeps keys, characters and notes.
 - **Outline characters**, drawn as filled shapes instead of text, are tried as glyphs (section 14.3, agreed).
 - **Faces** (serif or sans digits and letters, MathType's anonymous fonts) are decided once per font object at trace
   time, not per formula at 50 ms each.
@@ -810,14 +815,15 @@ everything but formula reading can be finished and judged on them first.
     formula popover;
   - the shared glyph sheet (agreed).
 - The site-side known issues agreed: the ⇌/→ palette in the editor, supplementary sheets' text in search.
-- Everything renamed by role, and the published files searched for font names (section 14.5).
+- The site clean of the original fonts: generic CSS families, comment-free bundle, figure text as paths, and the
+  published files searched for font names (section 14.5).
 - `npm test` and `npm run test:editor` brought up to the new format; every course exported again.
 
 **Stage 5: cut-over.**
 - **Delete** the Python converter, the index tools, their tests, the layout twin and its fixtures.
 - **Rewrite the docs:** `docs/converter.md` (the pipeline as built), `docs/adding_a_course.md`, the README,
-  `docs/data_format.md`, `docs/schemes.md`, `docs/fonts.md` and `docs/known_issues.md` (what remains), naming fonts by
-  role (section 14.5).
+  `docs/data_format.md`, `docs/schemes.md`, `docs/fonts.md` and `docs/known_issues.md` (what remains), naming fonts
+  only where needed (section 14.5).
 - **Finish:** one full run of every course; the user's review of what stays flagged on the review page; then the site
   is ready for its other launch steps (`docs/site.md`).
 
@@ -944,7 +950,8 @@ rewrite is done.
   - no glyph-name fallback (the oracle diff shows any name lost).
 - **Classification keys.** Part labels must not change silently (section 10).
 - **Merges on knife edges.** Persisted as data before the port (stage 0).
-- **Fonts.** A careless comment, file name or stored outline could point bots at the originals (section 14.5).
+- **Fonts.** Something of an original font reaching the site (a name in a figure file, a CSS family, a comment in the
+  bundle). `fontcheck.ts` searches every published file (section 14.5).
 
 ## 14. The questions in detail
 
@@ -1095,8 +1102,9 @@ Per-formula settings then become few and meaningful, and a formula typed in the 
   result.
 - **MT Extra's pieces** have no free lookalike, so they are matched against the document's own glyphs only.
 
-**Fonts:** nothing is stored but the character found. No outline or bitmap of any original font is kept, and
-installed copies of the originals are not used.
+**Fonts:** nothing is stored but the character found, with the key that finds it again. Installed copies of the
+originals may be tried by the naming tool, which writes what it finds as data; the run itself never opens one (the
+user's revision, 14.5).
 
 **Effort:** about 200 lines and a day's trial in stage 1, judged on the 34 known failures and AH Mathematics
 2018-2019. **Agreed:** try it (the user, 2026-10-22).
@@ -1131,11 +1139,12 @@ number.
 **Agreed:** leave them as printed, in sqa-font (the user, 2026-10-22). If it is ever wanted for search or the
 editor, they could be marked as code without changing their face.
 
-### 14.5 Fonts: neutral names everywhere
+### 14.5 Fonts: the site clean, the repository minimal
 
-**Decided (the user, 2026-10-22):** everything is renamed, since the repository may be published on GitHub one day.
-The reason is caution, not law: the traced fonts are clean, but some font companies run automated searches for
-their names and their files.
+**Revised (the user, 2026-10-22, after the detailed design):** "The important rule is that the website does not have
+anything of the original fonts. The repo can have references to them, but keep it minimal. The site's fonts are
+generated from the originals anyway, so you can use them as long as you stay within copyright." This replaces the
+earlier decision to rename everything.
 
 **Where the original fonts are named or held today:**
 - **The published site** (`site/build`):
@@ -1144,39 +1153,34 @@ their names and their files.
   - two comment fragments in `app.js` name originals, from `mjtune.js`'s comment;
   - the CSS's system-font fallbacks name system fonts: "Segoe UI" in the interface, "Times New Roman" on two editor
     buttons, "Arial, Helvetica" on the booklet cover's number;
-  - three figure files keep live text under the paper's subset font name (`font-family="AAAAAC+TrebuchetMS"`: N5
-    Chemistry 2016 P2 Q3, and one in N5 Graphic Communication);
+  - three figure files keep live text under the paper's subset font name (N5 Chemistry 2016 P2 Q3, and one in N5
+    Graphic Communication);
   - font names inside questions' own content (CSS questions naming fonts) are the papers' and stay.
-- **The repository:**
-  - the traced fonts are files named after the originals (`times-*`, `trebuchet-*`, `arial`, `courier`, `symbol`,
-    `mtextra`, `wingdings`, `wingdings2`), their family names "traced-times" and so on;
-  - `glyph_names.json`'s "font" fields name the originals;
-  - 94 tracked text files name them: code that recognises the papers' fonts, and the docs.
-- **Git history** holds font files once extracted from the papers (`site/fonts/f_Arial…`, `f_Calibri…`, `f_Aptos…`,
-  deleted since).
-- **The papers' PDFs** (604 tracked) are the SQA's, published under their licence, and embed subsets of their
-  fonts. They stay in the repository. Nothing extracts their fonts; tracing reads the shapes as printed.
-- sqa-font keeps the papers' advance widths, so that lines match the print. That is metric compatibility, as
-  Liberation and Arimo have with Arial, not a copy of outlines.
+- **The repository** names them in the font pipeline, the converter's face recognition, `glyph_names.json` and the
+  docs.
+- **Git history** holds font files once extracted from the papers (deleted since).
+- **The papers' PDFs** are the SQA's, published under their licence. They stay in the repository. Nothing extracts
+  their fonts; tracing reads the shapes as printed.
 
 **Rules for the rewrite:**
-1. **Faces are named by role.** Our fonts and their sources take role names, in files and in the fonts' own name
-   tables: sqa-font, sqa-serif and sqa-code as now; the traced sources become traced-sans, traced-serif,
-   traced-mono, traced-symbols, traced-maths-extra, traced-dingbats and traced-dingbats-2.
-2. **One place names the papers' fonts** (agreed). The face table the reader uses to recognise them, in
-   `shared/vocabulary.json`, identifies the input; it makes no claim about our fonts. Everything else (code,
-   comments, data fields, `glyph_names.json`, the docs) names faces by role: the house sans, the serif the old schemes
-   print, the code face, the symbol face.
-3. **No outline or bitmap of an original font is stored anywhere.** Glyph keys are hashes; outline matching uses the
-   documents' own glyphs and free fonts.
-4. **Nothing published names a font**, except the papers' own content. The shipped bundle has no comments, the CSS
-   uses generic families, and figure files draw text as paths.
-5. **The docs** are rewritten in stage 5 under the same rule: `docs/fonts.md` describes the traced sources by role.
+1. **The site holds nothing of the original fonts:** no file, no outline, no name except in question content. The
+   shipped bundle has no comments, the CSS uses generic families, and figure files draw text as paths.
+   `fontcheck.ts` searches every published file.
+2. **The repository refers to them minimally:**
+   - the face table that recognises the papers' fonts (`shared/vocabulary.json` `faces`);
+   - the naming tool's list of reference files (`references`);
+   - the font pipeline.
+
+   No renaming work: the traced sources and the font tools keep their names. Encoding families take the font's own
+   short name (`wingdings`, `symbol`).
+3. **Installed copies of the originals** may be used by tools, within copyright: the naming tool (glyphs a new course's
+   text layer cannot name) and the font pipeline. The run itself never opens one, so its output does not depend on
+   what a machine has installed. What a tool finds is stored as data (characters by key), never as outlines or
+   bitmaps.
 
 **Before publishing the repository on GitHub** (the user's step, when it comes):
 - **A fresh history.** Old commits carry the extracted font files.
 - **The papers stay.** The SQA's PDFs are fine to publish with the code (the user); no file extracted from them may.
-- **A last search** finds font names only in the face table and in question content.
 
 ## 15. Decisions
 
@@ -1202,8 +1206,9 @@ their names and their files.
   - lines pushed past their box flagged only where the overrun meets something;
   - overlaps checked at every level, cells and groups included.
 - **Code in the 2014-2017 Computing Science schemes** stays as printed (14.4).
-- **Fonts:** everything renamed by role; the papers' font names kept to one face table; the papers' PDFs stay in the
-  repository, and nothing extracts their fonts (14.5).
+- **Fonts (revised by the user after the detailed design):** the site holds nothing of the original fonts; the
+  repository refers to them minimally, with no renaming work; installed copies may be used by tools within copyright,
+  never by the run; the papers' PDFs stay in the repository, and nothing extracts their fonts (14.5).
 - **Re-setting (14.1):** each document at its printed size, never above 11 pt (AH Chemistry's old and Revised papers
   at 10 pt, never scaled up); the old Times schemes in sqa-serif; letter spacing up to 5%; then room, one size per
   figure or table, or a flag.
@@ -1228,7 +1233,7 @@ None.
 - `text_overrides.json` (one entry) carried over as it is.
 - The Python converter deleted at the end (stage 5), kept until then as a reference.
 - Code in `pipeline/`, run by Node's type stripping; the site's core stays JavaScript with `.d.ts` files.
-- Glyph names re-keyed to drawn keys, with votes per course.
+- Glyph names re-keyed to outline keys (from MuPDF's SVG writer), with votes per course.
 - Complete standard Wingdings tables, checked against sqa-font's coverage.
 - The index an explicit command writing committed files.
 - Vocabulary in one JSON file, with course additions in `course.json`.

@@ -210,7 +210,8 @@ export function slots(spec: QuestionSpec, docs: Docs, marks: MarksReader): SlotO
 export function grids(r: RegionCtx, opts: { scheme: boolean }): TableObj[];
 ```
 
-From the region's rule chains (`stage1-text.md` 5.4), not pieces.
+From the region's rule chains (`stage1-text.md` 5.4), not pieces, each split where a gap exceeds `TOUCH` (1.6 pt),
+the end rule Python's tables used.
 
 1. **Candidates.** The region's horizontal and vertical chains, solid, with rules that are:
    - no thicker than `THIN` (2.5 pt) and at least `MIN_RULE` (2 pt) long;
@@ -293,8 +294,8 @@ export function buildSections(recs: LineRec[], r: RegionCtx): TextObj[];
    hanging indent (`_hanging`).
 3. **The right edge of each line is known before building.**
    - A record inside a table cell (by its box, through the cell index) takes the cell's inner edge.
-   - Others take the region's column edge: the text profile's `right`, or on a scheme the inner margin's left (the
-     profile's marks column). Python left scheme text with no edge.
+   - Others take the region's column edge: the text profile's `right` (measured on schemes too: `stage1-text.md`
+     5.10). A scheme without a measured edge keeps every break hard, as Python left all scheme text outside cells.
    - So `sections.fit` and assembly's second `_section_object` call go, and scheme prose gets soft breaks where it
      wrapped.
 4. **Building** (`_build`, `_step`, `_add`, `_soft`, `_finish`, unchanged in rule):
@@ -391,7 +392,9 @@ On the assembled objects of a multiple-choice piece:
 export function sharedGroups(spec: QuestionSpec, docs: Docs, side: "paper" | "ms"): string[][];   // groups of part keys
 ```
 
-Run before claiming (step 3), per side, over consecutive pieces whose regions meet on a page:
+Run before claiming (step 3), per side, over consecutive pieces whose regions meet on a page. The index left these
+crossings in place on purpose: its rule B moves a boundary off an item only when the item reaches less than `SHARE`
+into one side, or when the boundary is between questions (`stage1-index.md` 5.4).
 1. **A drawing or picture across the border.** Neither furniture nor another question's, its ink reaches at least
    `SHARE` (6 pt) into both pieces' regions.
    - Ink is the drawing's box, or the picture's box cut by its clip.
