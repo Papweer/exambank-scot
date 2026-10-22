@@ -31,11 +31,15 @@ _PUA_PIECES.update({0xF8F5: "⎮", 0xF8E7: "⎯", 0xF8E6: "⏐"})   # Adobe's pr
                                                               # extensions (old AH Mathematics 2015 P1 Q16, 2012's scheme)
 
 
-# Wingdings (private-use F0xx codes): the bullets, ticks, crosses and boxes the schemes use
-_WINGDINGS = {0x6C: "●", 0x6D: "❍", 0x6E: "■", 0x6F: "□", 0x70: "◻", 0x71: "❑", 0x72: "❒", 0x75: "◆", 0x76: "❖",
-              0x9E: "·", 0x9F: "•", 0xA0: "▪", 0xA1: "○", 0xA7: "▪", 0xA8: "◻", 0xD8: "➢", 0xE0: "➔", 0xE8: "➔",
-              0xFB: "✗", 0xFC: "✓", 0xFD: "☒", 0xFE: "☑"}
-_WINGDINGS2 = {0x4F: "✗", 0x50: "✓", 0x51: "☒", 0x52: "☑", 0x95: "·", 0x96: "•", 0x97: "•", 0x98: "•"}
+# Wingdings (private-use F0xx codes): the bullets, ticks, crosses and boxes the schemes use; a code missing here is
+# unnamed (font_char), never Symbol's (Higher Graphic Communication 2025's ★ had read as ↔, its ⬟ as À)
+_WINGDINGS = {0x6C: "●", 0x6D: "❍", 0x6E: "■", 0x6F: "□", 0x70: "◻", 0x71: "❑", 0x72: "❒", 0x74: "⧫", 0x75: "◆",
+              0x76: "❖", 0x9E: "·", 0x9F: "•", 0xA0: "▪", 0xA1: "○", 0xA7: "▪", 0xA8: "◻", 0xAB: "★", 0xD8: "➢",
+              0xDF: "←", 0xE0: "➔", 0xE8: "➔", 0xFB: "✗", 0xFC: "✓", 0xFD: "☒", 0xFE: "☑"}
+_WINGDINGS2 = {0x4F: "✗", 0x50: "✓", 0x51: "☒", 0x52: "☑", 0x57: "⌀", 0x95: "·", 0x96: "•", 0x97: "•", 0x98: "•",
+               0xC0: "⬟", 0xCA: "+"}                    # (0x57, a circle struck through: N5 Graphic Communication
+                                                        #  2016's diameters; 0xCA a heavy plus, a carbocation's charge)
+_WINGDINGS3 = {0x22: "→", 0xB4: "→"}                    # (arrows, as the schemes use them: in equations)
 # MathType's MT Extra (private-use F0xx codes or the low code): its glyph names, descriptive and mostly outside the Adobe
 # Glyph List, and what they show; a code not here is no Symbol character either (0x26 is the dot accent, 0x6F the ring
 # old 2007's degree sign is set with)
@@ -74,13 +78,19 @@ def font_char(ch, font):
         return hit[1] if hit else None
     if "royalsocietyofchemistry" in re.sub(r"[^a-z]", "", font.lower()):
         return _RSC.get(ch, ch)
-    return dingbat_char(ch, font) or symbol_char(ch, is_symbol_font(font))
+    hit = dingbat_char(ch, font)
+    if hit is None and "wingding" in font.lower() and (0xF021 <= o <= 0xF0FF or 0x21 <= o <= 0xFF) and o != 0xA0:
+        return None              # (a Wingdings code no table knows: unnamed, for names.py to name by its outline or the
+                                 # coverage check to report, never read as Symbol's: Higher Graphic Communication 2025's
+                                 # ★ read "↔", Symbol's 0xAB)
+    return hit or symbol_char(ch, is_symbol_font(font))
 
 
 def dingbat_char(ch, font):
     """a Wingdings character (private-use F0xx or its low code) -> what it shows, or None"""
     low = font.lower().replace(" ", "")
-    table = _WINGDINGS2 if "wingdings2" in low else _WINGDINGS if "wingdings" in low else None
+    table = _WINGDINGS2 if "wingdings2" in low else _WINGDINGS3 if "wingdings3" in low else \
+        _WINGDINGS if "wingdings" in low else None
     if table is None:
         return None
     o = ord(ch)

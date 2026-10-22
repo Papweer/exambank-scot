@@ -15,8 +15,9 @@ Families (FAMILIES), what sqa_font.py builds the site's fonts from:
 - "times": Times New Roman (sqa-serif: the code Computing Science's 2014-2017 papers print in Times), the Core fonts'
   (1998: the design of 1932);
 - "symbol": Symbol (Monotype, 1989): the papers' ×, −, ±, Greek and arrows, MathJax's operators and brackets;
-- "wingdings" (1990), "mtextra" (MathType's MT Extra), "arial" (Arial's ►): what the papers print in them that the
-  others lack (ticks, crosses and boxes; ℝ, ℤ, ⋯, ∓…), each from the font the papers print it in.
+- "wingdings" (1990), "wingdings2" (Wingdings 2, of the 1990s too), "mtextra" (MathType's MT Extra), "arial" (Arial's
+  ►): what the papers print in them that the others lack (ticks, crosses and boxes, ★ ⬟ ⌀; ℝ, ℤ, ⋯, ∓…), each from the
+  font the papers print it in.
 The Core fonts' files go in CORE (cache/font_sources/corefonts/<trebuc|courie|times>/, unpacked from trebuc32.exe,
 courie32.exe and times32.exe with cabextract); the others are the installed copies. A family's characters: everything its source has
 in KEEP's blocks (no Cyrillic, Armenian, Hebrew or Arabic), a symbol-encoded font's through its code table.
@@ -45,7 +46,7 @@ from fontTools.svgLib.path import parse_path
 from fontTools.ttLib.tables._g_l_y_f import Glyph
 import fonts
 from common import ROOT, SHARED_DIR
-from converter.symbols import symbol_char, is_unnamed, _WINGDINGS, _MTEXTRA
+from converter.symbols import symbol_char, is_unnamed, _WINGDINGS, _WINGDINGS2, _MTEXTRA
 
 STYLES = ("Regular", "Bold", "Italic", "BoldItalic")
 CORE = os.path.join(ROOT, "cache", "font_sources", "corefonts")
@@ -78,6 +79,7 @@ FAMILIES = {
               "times", None, None),
     "symbol": ({"Regular": "symbol.ttf"}, None, symbol_code, None),
     "wingdings": ({"Regular": "wingding.ttf"}, None, _WINGDINGS.get, None),
+    "wingdings2": ({"Regular": "wingdng2.ttf"}, None, _WINGDINGS2.get, None),
     "mtextra": ({"Regular": "mtextra.ttf"}, None, lambda low: MTEXTRA_MORE.get(low) or _MTEXTRA.get(low, (None, None))[1], None),
     "arial": ({"Regular": "arial.ttf"}, None, None, "►"),
 }

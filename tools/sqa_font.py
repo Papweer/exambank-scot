@@ -13,8 +13,8 @@ from (its source, kept per style in shared/fonts/sqa-font-sources.json):
 - "symbol": Symbol's (the papers' SymbolMT) for the symbols the papers take from it in text (×, −, ±, Greek letters,
   arrows, ⋅, ∝…), unless the 2010 papers print that character in Trebuchet 2010 more often than in Symbol (°, ·,
   quotes); construct pieces (bracket and integral parts) stay out: they belong to maths;
-- "mtextra", "wingdings", "arial": what neither has, from the font the papers print it in (ℝ, ℤ, ⋯, ∓; ticks,
-  crosses and boxes; ►), construct pieces left out as Symbol's are;
+- "mtextra", "wingdings", "wingdings2", "arial": what neither has, from the font the papers print it in (ℝ, ℤ, ⋯, ∓;
+  ticks, crosses and boxes, ★ ⧫; ⬟ ⌀; ►), construct pieces left out as Symbol's are;
 - "derived": a character drawn as another (DERIVED: a no-break space as a space, a non-breaking hyphen as a hyphen),
   or an empty glyph of InDesign's width (FIXED_SPACES: en, em, third, quarter, sixth, thin and hair spaces; the papers
   set "m s⁻¹" with a sixth space);
@@ -94,7 +94,7 @@ HARVEST_VERSION = 3     # (a harvest kept on disk is read again when this change
 SYMBOL_FILE = "symbol.ttf"
 UPEM = trace_font.UPEM
 ASCENT, DESCENT = 1923, -455   # (the layout's, as the papers' Trebuchet sets them)
-EXTRAS = ("mtextra", "wingdings", "arial")   # (traced families, in order, for what Trebuchet MS and Symbol lack)
+EXTRAS = ("mtextra", "wingdings", "wingdings2", "arial")   # (traced families, in order, for what Trebuchet MS and Symbol lack)
 MAX_ERR = 0.25          # font units: a quadratic curve's furthest from a made glyph's cubic one
 FIXED_SPACES = {0x2002: 1 / 2, 0x2003: 1.0, 0x2004: 1 / 3, 0x2005: 1 / 4, 0x2006: 1 / 6, 0x2009: 1 / 8, 0x200A: 1 / 24}
 DERIVED = {0x00A0: 0x0020, 0x2011: 0x2010, 0x202F: 0x2009}   # no-break space, non-breaking hyphen (as "‐", else

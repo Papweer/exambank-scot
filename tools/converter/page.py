@@ -724,11 +724,15 @@ _stamps = {}
 
 
 def _stamp(src):
-    """what a document's pages are made from: the PDF (size and time), this module's VERSION and the names table's
-    names for this document's glyphs (a name added for another document leaves its pages alone)"""
+    """what a document's pages are made from: the PDF (size and time), this module's VERSION, the code tables its
+    characters are read through (symbols.py: a Wingdings code added) and the names table's names for this document's
+    glyphs (a name added for another document leaves its pages alone)"""
     if src not in _stamps:
+        from converter import symbols
+        from converter.store import module_stamp
         path = pdf_path(src)
-        h = hashlib.sha1(f"{VERSION}:{os.path.getsize(path)}:{int(os.path.getmtime(path))}".encode())
+        h = hashlib.sha1(f"{VERSION}:{module_stamp(symbols.__file__)}:{os.path.getsize(path)}:"
+                         f"{int(os.path.getmtime(path))}".encode())
         h.update(json.dumps(sorted((list(k), c) for k, c in names.names(src).items()), ensure_ascii=False).encode())
         _stamps[src] = h.hexdigest()
     return _stamps[src]

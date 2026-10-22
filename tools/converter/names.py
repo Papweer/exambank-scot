@@ -33,11 +33,11 @@ import fonts
 from common import COURSE, COURSE_DIR, PAPERS_DIR, SHARED_DIR
 from converter.symbols import symbol_char, dingbat_char, font_char, is_unnamed, blank_code, MTEXTRA
 
-VERSION = 15           # (10: glyphs coded as zero-width or format characters with ink are unnamed; 11: a
+VERSION = 16           # (10: glyphs coded as zero-width or format characters with ink are unnamed; 11: a
                        # name given by hand, by place or outline, over any vote; 12: and over the text layer's; 13: a
                        # space in a font whose name subsets share unnamed only with ink on the page; 14: a named
                        # glyph traced in the subset whose glyph is named for it; 15: MT Extra's outlines named as
-                       # MT Extra's, whatever the text layer says)
+                       # MT Extra's, whatever the text layer says; 16: Wingdings 3's outlines by its own table)
 CACHE = os.path.join(COURSE_DIR, "cache", "convert", "names.json")
 BY_HAND = os.path.join(SHARED_DIR, "glyph_names.json")   # (every course's: an outline key is a font's glyph)
 AGREE = 0.8          # share of a key's votes its winner needs
@@ -182,16 +182,23 @@ def _family_files(font):
     """the reference files a PDF font's glyphs are compared with (by family and style)"""
     low = font.lower()
     bold, italic = "bold" in low, "italic" in low or "oblique" in low
-    for key, stem in (("mtextra", "mtextra"), ("mt extra", "mtextra"), ("symbol", "symbol"), ("wingdings2", "wingdng2"), ("wingdings 2", "wingdng2"), ("wingding", "wingding"),
+    for key, stem in (("mtextra", "mtextra"), ("mt extra", "mtextra"), ("symbol", "symbol"), ("wingdings2", "wingdng2"),
+                      ("wingdings 2", "wingdng2"), ("wingdings3", "wingdng3"), ("wingdings 3", "wingdng3"), ("wingding", "wingding"),
                       ("arial", "arial"), ("helvetica", "arial"), ("times", "times"), ("trebuchet", "trebuc"),
                       ("calibri", "calibri"), ("cambria", "cambria")):
         if key in low:
-            if stem in ("symbol", "wingding", "wingdng2", "mtextra"):
+            if stem in ("symbol", "wingding", "wingdng2", "wingdng3", "mtextra"):
                 return [stem + ".ttf"]
             suffix = {"arial": ("", "bd", "i", "bi"), "times": ("", "bd", "i", "bi"), "trebuc": ("", "bd", "it", "bi"),
                       "calibri": ("", "b", "i", "z"), "cambria": ("i", "b", "i", "z")}[stem][(2 if italic else 0) + (1 if bold else 0)]
             return [stem + suffix + ".ttf"]
     return []
+
+
+def _dingbats(file_name):
+    """the Wingdings family an installed font file is ("wingdng2.ttf": "wingdings2"), or "" for none"""
+    return "wingdings2" if "wingdng2" in file_name else "wingdings3" if "wingdng3" in file_name else \
+        "wingdings" if "wingd" in file_name else ""
 
 
 _ref_shapes = {}
@@ -208,8 +215,7 @@ def _reference_shapes(fn, path):
         for u, gname in sorted(cmap.items()):
             ch = chr(u)
             c = MTEXTRA.get(gname) if fn.startswith("mtextra") else \
-                dingbat_char(ch, "wingdings2" if "wingdng2" in fn else "wingdings" if "wingd" in fn else "") \
-                or symbol_char(ch, fn.startswith("symbol"))
+                (dingbat_char(ch, _dingbats(fn)) if _dingbats(fn) else symbol_char(ch, fn.startswith("symbol")))
             if c is None or is_unnamed(c) or c.isspace() or blank_code(ord(c[0])) or not _candidate(c):
                 continue
             try:
@@ -268,8 +274,7 @@ def reference_keys(only=None):
         for u, gname in cmap.items():
             ch = chr(u)
             c = MTEXTRA.get(gname) if "mtextra" in family else \
-                dingbat_char(ch, "wingdings2" if "wingdng2" in family else "wingdings" if "wingd" in family else "") \
-                or symbol_char(ch, "symbol" in family)
+                (dingbat_char(ch, _dingbats(family)) if _dingbats(family) else symbol_char(ch, "symbol" in family))
             if c is None or is_unnamed(c) or c.isspace() or blank_code(ord(c[0])):   # (a font mapping U+200B to its
                 continue                                                               # middle dot's outline)
             try:
