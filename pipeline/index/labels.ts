@@ -1,0 +1,186 @@
+// Part labels (stage1-index 5.5, from parts.py's label rules): tokens in a region that start a line in the label
+// column, the rules that drop a figure's letters, callouts and stray romans, the ninth letter, a scheme's reprinted,
+// ranged and stacked labels, and the tree they make.
+//   classifyLabel(text, x, W, scheme, column) -> [letter, roman] | null ("(a)", "(ii)", "(a)(ii)", "(A)", "(I)"; a
+//     scheme's bare "a" and "ii" in its label columns); a capital comes back as [null, "A"]
+//   labelsIn(page, rect, scheme) -> Label[]; readingOrder; buildTree(found) -> TreePart[]
+
+import { isLower, isUpper, strip } from "../core/chars.ts";
+import type { Box } from "../core/geom.ts";
+import { vocabulary } from "../core/vocabulary.ts";
+import type { IxPage, IxWord } from "./doc.ts";
+import type { Region } from "./questions.ts";
+
+export interface Label { y: number; x: number; letter: string | null; roman: string | null; box: Box | null; text: string | null }
+export interface Found extends Label { seg: number }
+export interface TreePart { label: string; parent: string | null; seg: number; y: number; box: Box | null; text: string | null; introOnly?: boolean }
+
+const v = vocabulary().labels;
+const LETTER = new RegExp(`^\\((${v.letter})\\)$`), CAP = new RegExp(`^\\((${v.capital})\\)$`), SUBCAP = new RegExp(`^\\((${v.subroman})\\)$`);
+const ROMAN = new RegExp(`^\\((${v.roman})\\)$`), BOTH = new RegExp(`^\\((${v.letter})\\)\\((${v.roman})\\)$`);
+const BARE_LETTER = new RegExp(`^${v.letter}$`), BARE_ROMAN = new RegExp(`^(${v.roman})$`);
+export const ROMANS = ["i", "ii", "iii", "iv", "v", "vi", "vii", "viii"];
+const STRAY = new Set(["`", "'", "‘", "’", "´"]);   // stray marks a scheme's question column can hold
+const TOTALS = /^\(?\p{Nd}{1,2}(?:,\s*\p{Nd}{1,2})*,?\)?$/u;     // a question's marks as an old scheme prints them
+export const LETTER_X = 4.0;        // pt: a label within this of the letters' column stands as a letter does
+const noSpace = (t: string) => t.replace(/\s+/g, "");
+const midY = (b: Box) => (b[1] + b[3]) / 2;
+
+export function classifyLabel(token: string, x: number, W: number, scheme: boolean, column: [number, number] | null = null): [string | null, string | null] | null {
+  let t = noSpace(token).replaceAll("\u000b", "(").replaceAll("\u000c", ")");   // (control codes for the brackets)
+  if (scheme && /^I(i{1,2}|v)$/.test(t)) t = t.toLowerCase();                       // ("Ii" for ii: old AH 2010's)
+  let m = BOTH.exec(t);
+  if (m) return [m[1]!, m[2]!];
+  if ((m = LETTER.exec(t))) return [m[1]!, null];
+  if ((m = ROMAN.exec(t))) return [null, m[1]!];
+  if ((m = CAP.exec(t) ?? SUBCAP.exec(t))) return [null, m[1]!];
+  const under = column !== null && column[0] - 6 <= x && x <= column[1] + 2;
+  if (scheme && (x < W * 0.13 || under) && BARE_LETTER.test(t)) return [t, null];
+  if (scheme && (x < W * 0.17 || under) && BARE_ROMAN.test(t)) return [null, t];
+  return null;
+}
+
+/** the x span of a scheme page's "Question" column header (its first row), or null */
+export function questionColumn(page: IxPage): [number, number] | null {
+  const h = page.words.find((w) => w.text === "Question" && w.box[1] < page.h * 0.2 && w.box[0] < page.w * 0.3);
+  return h ? [h.box[0], h.box[2]] : null;
+}
+
+/** words whose box lies inside rect, 2 pt either way (common.words_in), furniture included as Python read it */
+export function wordsInRect(page: IxPage, rect: Box, pad = 2): IxWord[] {
+  return page.words.filter((w) => rect[0] - pad <= w.box[0] && w.box[2] <= rect[2] + pad && rect[1] - pad <= w.box[1] && w.box[3] <= rect[3] + pad);
+}
+
+export function labelsIn(page: IxPage, rect: Box, scheme = false): Label[] {
+  const W = page.w, words = wordsInRect(page, rect), column = scheme ? questionColumn(page) : null;
+  const numbers = scheme ? page.words.filter((w) => /^\p{Nd}{1,2}\.$/u.test(w.text) && w.box[0] < W * 0.16).map((w) => w.box[0]) : [];
+  const out: Label[] = [];
+  for (const w of words) {
+    const lab = classifyLabel(w.text, w.box[0], W, scheme, column);
+    if (lab && numbers.length && !w.text.startsWith("(") && Math.abs(w.box[0] - Math.min(...numbers)) < 5) continue;   // (where the numbers stand)
+    if (!lab || (w.box[0] > W * (scheme ? 0.23 : 0.24) && !(lab[1] && isUpper(lab[1]) && w.box[0] < W * 0.3))) continue;
+    if (/^[a-hj-uwyz]$/.test(strip(w.text)) && words.some((o) => 0 <= o.box[0] - w.box[2] && o.box[0] - w.box[2] < 4 && Math.abs(midY(o.box) - midY(w.box)) < 6
+      && classifyLabel(o.text, o.box[0], W, scheme, column) === null)) continue;   // (a bare letter set close to what follows: a formula's)
+    const cy = midY(w.box), line = words.filter((o) => o.box[1] - 2 < cy && cy < o.box[3] + 2);
+    if (line.some((o) => o.box[2] <= w.box[0] + 1 && strip(o.text) && classifyLabel(o.text, o.box[0], W, scheme, column) === null
+      && !/^\p{Nd}{1,2}\.?$/u.test(strip(o.text)) && !STRAY.has(strip(o.text)) && !(scheme && TOTALS.test(strip(o.text))))) continue;   // (other text to its left)
+    if (line.some((o) => o.text.includes("continued"))) continue;
+    out.push({ y: w.box[1], x: w.box[0], letter: lab[0], roman: lab[1], box: w.box, text: noSpace(w.text) });
+  }
+  return out;
+}
+
+/** top to bottom, left to right on a line: labels whose tops differ by under 4 pt share a line (the first's) */
+export function readingOrder<T extends { y: number; x: number }>(labels: T[]): T[] {
+  let line: number | null = null;
+  const keyed = [...labels].sort((a, b) => a.y - b.y || a.x - b.x).map((l) => { if (line === null || l.y - line >= 4) line = l.y; return { l, line }; });
+  return keyed.sort((a, b) => a.line - b.line || a.l.x - b.l.x).map((e) => e.l);
+}
+
+/** a bare "v" or later in a scheme's label column is usually velocity: it counts only after its predecessor */
+export function dropStrayRomans(found: Found[]): Found[] {
+  const out: Found[] = [];
+  let last: string | null = null, cur: string | null = null;
+  for (const f of found) {
+    if (f.roman && !f.letter && ROMANS.slice(4).includes(f.roman) && f.text && !f.text.startsWith("(") && last !== ROMANS[ROMANS.indexOf(f.roman) - 1]) continue;
+    if (f.letter) { if (f.letter !== cur || f.roman) last = f.roman; cur = f.letter; }
+    else if (f.roman && isLower(f.roman)) last = f.roman;
+    out.push(f);
+  }
+  return out;
+}
+
+/** a scheme reprinting the question before its answers: the bracketed labels before the first bare one, each with a
+ *  bare twin after it, are the question's (old AH Mathematics 2013) */
+export function reprinted(found: Found[]): Found[] {
+  const bare = found.flatMap((f, k) => (f.text && !f.text.startsWith("(") ? [k] : []));
+  if (!bare.length) return found;
+  const early = found.slice(0, bare[0]).filter((f) => f.text && f.text.startsWith("("));
+  const twins = new Set(found.slice(bare[0]).filter((f) => f.text && !f.text.startsWith("(")).map((f) => `${f.letter}|${f.roman}`));
+  return early.length && early.length === bare[0] && early.every((f) => twins.has(`${f.letter}|${f.roman}`)) ? found.slice(bare[0]) : found;
+}
+
+/** a scheme's sub-item label on the line under its part's, in one cell: its row starts where that label's does */
+export function stacked(found: Found[]): Found[] {
+  const out = [...found];
+  for (let k = 1; k < out.length; k++) {
+    const f = out[k]!, p = out[k - 1]!;
+    const under = p.roman && (isLower(p.roman) || (CAP.test(`(${p.roman})`) && f.roman !== null && SUBCAP.test(`(${f.roman})`)));
+    if (f.roman && isUpper(f.roman) && !f.letter && p.seg === f.seg && under && f.box && p.box && Math.abs(f.box[0] - p.box[0]) < 12
+      && -2 < f.box[1] - p.box[3] && f.box[1] - p.box[3] < 4) out[k] = { ...f, y: p.y };
+  }
+  return out;
+}
+
+/** a scheme row labelled for several parts, "(i)" over "to" over "(iv)": one label, the range's parent's */
+export function ranged(found: Found[], wordsOf: (seg: number) => IxWord[]): Found[] {
+  const out: Found[] = [], skip = new Set<number>();
+  found.forEach((f, k) => {
+    if (skip.has(k)) return;
+    const nxt = found[k + 1];
+    if (nxt && f.roman && nxt.roman && !nxt.letter && f.box && nxt.box && f.seg === nxt.seg
+      && wordsOf(f.seg).some((w) => w.text === "to" && Math.abs(w.box[0] - f.box![0]) < 12 && f.box![3] - 2 < w.box[1] && w.box[1] < nxt.box![1])) {
+      if (f.letter) out.push({ ...f, roman: null });
+      skip.add(k + 1);
+      return;
+    }
+    out.push(f);
+  });
+  return out;
+}
+
+/** the ninth part "(i)" after "(h)": a roman "(i)" where the letters stand (or followed by "(i)") is the letter i */
+export function ninthLetter(found: Found[]): Found[] {
+  const xs = found.filter((f) => f.letter && !f.roman).map((f) => f.x);
+  if (!xs.length) return found;
+  const column = Math.min(...xs), out: Found[] = [];
+  let last: string | null = null;
+  found.forEach((f, k) => {
+    const nxt = found[k + 1];
+    if (f.letter) last = f.letter;
+    else if (f.roman === "i" && last === "h" && (Math.abs(f.x - column) <= LETTER_X || (nxt && nxt.roman === "i" && !nxt.letter))) { f = { ...f, letter: "i", roman: null }; last = "i"; }
+    out.push(f);
+  });
+  return out;
+}
+
+/** a letter more than 12 pt right of the question's leftmost letter on its page labels a figure */
+export function figureLettersDropped(found: Found[], segs: Region[]): Found[] {
+  const left = new Map<number, number>();
+  for (const f of found) if (f.letter && !f.roman) { const p = segs[f.seg]!.page; left.set(p, Math.min(left.get(p) ?? f.x, f.x)); }
+  return found.filter((f) => !(f.letter && !f.roman && f.x - left.get(segs[f.seg]!.page)! > 12));
+}
+
+/** romans before the first letter, where letters follow, are a figure's callouts */
+export function calloutsDropped(found: Found[]): Found[] {
+  const first = found.findIndex((f) => f.letter);
+  return first <= 0 ? found : found.filter((f, k) => k >= first || f.letter || !f.roman);
+}
+
+export function buildTree(found: Found[]): TreePart[] {
+  const parts: TreePart[] = [];
+  let current: string | null = null, leaf: string | null = null, item: string | null = null;
+  for (const f of found) {
+    const at = { seg: f.seg, y: f.y, box: f.box, text: f.text };
+    if (f.roman && isUpper(f.roman)) {
+      const sub = SUBCAP.test(`(${f.roman})`), parent = sub ? item : leaf;
+      if (parent === null) continue;
+      parts.push({ label: `${parent}.${f.roman}`, parent, ...at });
+      if (!sub) item = `${leaf}.${f.roman}`;
+      continue;
+    }
+    item = null;
+    if (f.letter && f.roman) {
+      parts.push({ label: f.letter, parent: null, ...at, introOnly: true }, { label: `${f.letter}.${f.roman}`, parent: f.letter, ...at });
+      current = f.letter; leaf = `${f.letter}.${f.roman}`;
+    } else if (f.letter) {
+      parts.push({ label: f.letter, parent: null, ...at });
+      current = f.letter; leaf = f.letter;
+    } else {
+      leaf = current ? `${current}.${f.roman}` : f.roman;
+      parts.push({ label: leaf!, parent: current, ...at });
+    }
+  }
+  const seen = new Set<string>();                  // (a label repeated on a continuation page keeps its first)
+  return parts.filter((p) => !seen.has(p.label) && (seen.add(p.label), true));
+}

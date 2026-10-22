@@ -1,0 +1,147 @@
+// A marking scheme's multiple-choice key and each written question's scheme area (stage1-index 5.3, from marking.py).
+//   readScheme(ms, paperQuestions) -> { key: [n, letter][], written: SchemeQuestion[] }
+// The key: a page's "N." followed on its line by a lone option letter; the page holding most of it, and the pages
+// after it while they hold five or more. Written rows begin at the page heading the vocabulary names ("Marking
+// Instructions for each Question"), or after the general principles; each question's area runs from its number in the
+// scheme's number column (its first number's face and weight) to the next question's: from the row rule within 16 pt
+// above its number (G5), else its line's ink top, to the next one's top; a header row of titles just above the next
+// number is the next question's head. It stops at the END phrases, a near-empty page, or the Paper 2 cover; a
+// closing "Total marks" row ends it above.
+
+import { strip } from "../core/chars.ts";
+import type { Box } from "../core/geom.ts";
+import { Furn } from "../measures/furniture.ts";
+import { inkTop, rowRuleAbove, type IxDoc, type IxPage } from "./doc.ts";
+import { empty, type Region } from "./questions.ts";
+
+export interface SchemeQuestion {
+  part: number; q: number; page: number; y: number; regions: Region[]; head: Region | null;
+  ruled: boolean;                   // its top is the row rule over its number (G5), not its line's ink top
+}
+
+const NUM = /^(\p{Nd}{1,2})[.,]?(?=\(|$)/u;
+const EACH = /Instructions for each question|Sample answer and mark allocation/i, PRINCIPLES = /General Marking Principles/;
+const TABLE_HEADER = new Set(["Question", "Sample", "Answers", "Answer"]);
+const sameLine = (a: Box, b: Box) => Math.abs((a[1] + a[3]) / 2 - (b[1] + b[3]) / 2) < 5;
+const textWords = (pg: IxPage) => pg.words.filter((w) => strip(w.text));
+
+/** the key on a page: "N." followed on its line by a lone option letter */
+function pageKey(pg: IxPage, n: number, options: string): Map<number, string> {
+  const key = new Map<number, string>(), ws = textWords(pg);
+  for (const w of ws) {
+    const m = NUM.exec(strip(w.text));
+    if (!m) continue;
+    const q = Number(m[1]);
+    if (q < 1 || q > n || key.has(q)) continue;
+    const right = ws.filter((v) => sameLine(v.box, w.box) && 0 < v.box[0] - w.box[2] && v.box[0] - w.box[2] < 160).sort((a, b) => a.box[0] - b.box[0]);
+    const t = right.length ? strip(right[0]!.text) : "";
+    if (t.length === 1 && options.includes(t)) key.set(q, t);
+  }
+  return key;
+}
+
+function mcqKey(ix: IxDoc, n: number): { key: Map<number, string>; on: number[] } {
+  const options = ix.course.config.options ?? "ABCDE", keys = Array.from({ length: ix.pages }, (_, p) => pageKey(ix.page(p), n, options));
+  if (!keys.length) return { key: new Map(), on: [] };
+  let best = 0;
+  keys.forEach((k, i) => { if (k.size > keys[best]!.size) best = i; });
+  const key = new Map(keys[best]!), on = [best];
+  for (let i = best + 1; i < keys.length; i++) {
+    if (key.size >= n || keys[i]!.size < 5) break;
+    for (const [q, letter] of keys[i]!) if (!key.has(q)) key.set(q, letter);
+    on.push(i);
+  }
+  return { key, on };
+}
+
+/** the first fifteen words of a page, in reading order */
+const opening = (pg: IxPage) => textWords(pg).sort((a, b) => Math.round(a.box[1] / 4) - Math.round(b.box[1] / 4) || a.box[0] - b.box[0]).slice(0, 15).map((w) => w.text).join(" ");
+
+function writtenRows(ix: IxDoc, firstQ: number, lastQ: number, startPage: number, part: number): SchemeQuestion[] {
+  const ends = /\[END|END OF/, wide = (pg: IxPage) => Math.max(ix.page(0).w, pg.w);
+  const anchors: { q: number; page: number; y: number; box: Box }[] = [];
+  let expected = firstQ, column: number | null = null, weight: boolean | null = null;
+  for (let p = startPage; p < ix.pages; p++) {
+    const pg = ix.page(p), ws = textWords(pg), W = wide(pg);
+    const head = ws.filter((w) => w.text === "Question" && w.box[0] < W * 0.16);
+    const under = (x: number) => head.some((h) => h.box[0] - 2 <= x && x <= h.box[2]);
+    const found: { y: number; n: number; x: number; box: Box; parted: boolean; bold: boolean }[] = [];
+    for (const w of ws) {
+      const m = NUM.exec(strip(w.text));
+      if (!m || w.box[0] > W * 0.16) continue;
+      if (ws.some((o) => o !== w && sameLine(o.box, w.box) && o.box[2] <= w.box[0])) continue;
+      const parted = ws.some((o) => sameLine(o.box, w.box) && 0 <= o.box[0] - w.box[2] && o.box[0] - w.box[2] < 30 && o.text.startsWith("(a)"));
+      found.push({ y: w.box[1], n: Number(m[1]), x: w.box[0], box: w.box, parted, bold: w.bold });
+    }
+    found.sort((a, b) => a.y - b.y || a.n - b.n || a.x - b.x);
+    for (const f of found) {
+      if (column !== null && f.x - column > 15 && !under(f.x)) continue;   // (never right of the first one's column)
+      if (!(expected <= f.n && f.n <= Math.min(expected + 2, lastQ))) continue;
+      const firstRow = head.some((h) => 0 < f.y - h.box[3] && f.y - h.box[3] < 40) && !head.some((h) => ws.some((o) => h.box[3] < o.box[1] && o.box[1] < f.y - 1 && o.box[0] < W * 0.16));
+      if (weight !== null && f.bold !== weight && !((f.parted || firstRow) && f.n === expected)) continue;
+      anchors.push({ q: f.n, page: p, y: f.y, box: f.box });
+      expected = f.n + 1;
+      column ??= f.x;
+      weight ??= f.bold;
+    }
+  }
+  const out: SchemeQuestion[] = [], heads = new Map<number, Region>();   // (a question's header row, above its number)
+  anchors.forEach((a, i) => {
+    const nxt = anchors[i + 1] ?? null, segs: Region[] = [];
+    const top = (pg: IxPage, y: number, box: Box) => { const r = rowRuleAbove(pg, y); return r !== null ? r + 0.1 : inkTop(ix, pg, box[1], 0, wide(pg)); };
+    let p = a.page, y0 = top(ix.page(p), a.y, a.box);
+    const ruled = rowRuleAbove(ix.page(p), a.y) !== null;
+    while (p < ix.pages) {
+      const pg = ix.page(p), W = wide(pg);
+      if (nxt && nxt.page === p) {
+        let end = top(pg, nxt.y, nxt.box);
+        const header = textWords(pg).filter((w) => (TABLE_HEADER.has(w.text) || w.furn === Furn.HEADER) && Math.max(nxt.y - 50, a.page === p ? a.y : 0) < w.box[1] && w.box[1] < nxt.y - 2 && w.box[0] < W * 0.5);
+        if (header.length) {                       // (a header row just above the next question is the next one's)
+          const hy = Math.min(...header.map((w) => w.box[1])) - 4;
+          if (hy < end) { heads.set(i + 1, { page: p, rect: [0, hy, W, end] }); end = hy; }
+        }
+        if (end > y0 + 0.5 && !(segs.length && empty(ix, p, [0, y0, W, end], false))) segs.push({ page: p, rect: [0, y0, W, end] });   // (G4: a
+                                                    // continuation holding something is kept however short)
+        break;
+      }
+      if (!(segs.length && empty(ix, p, [0, y0, W, pg.bottom], false))) segs.push({ page: p, rect: [0, y0, W, pg.bottom] });
+      p++;
+      if (p >= ix.pages) break;
+      if (!nxt && (ends.test(ix.furnitureText(p - 1)) || ends.test(ix.text(p - 1)) || textWords(ix.page(p)).length < 10 || (ix.text(p).includes("Paper 2") && ix.text(p).includes("Marking")))) break;
+      y0 = ix.page(p).top;
+    }
+    if (segs.length) {                             // (a "Total marks" row closing the question's table ends it above)
+      const last = segs[segs.length - 1]!, pg = ix.page(last.page), [x0, sy0, x1, sy1] = last.rect;
+      const tot = textWords(pg).filter((w) => w.text === "Total" && sy0 < w.box[1] && w.box[1] < sy1 && textWords(pg).some((o) => o.text.toLowerCase() === "marks" && Math.abs(o.box[1] - w.box[1]) < 2 && 0 < o.box[0] - w.box[2] && o.box[0] - w.box[2] < 8));
+      const rule = tot.length ? rowRuleAbove(pg, tot[tot.length - 1]!.box[1]) : null;
+      if (rule !== null && rule - sy0 > 15) last.rect = [x0, sy0, x1, rule + 0.1];
+      else if (rule !== null && segs.length > 1) segs.pop();
+    }
+    out.push({ part, q: a.q, page: a.page, y: a.y, regions: segs, head: heads.get(i) ?? null, ruled });
+  });
+  return out;
+}
+
+export function readScheme(ms: IxDoc, questions: { part: number; q: number }[]): { key: [number, string][]; written: SchemeQuestion[] } {
+  const n = ms.series.mcq, two = ms.series.parts === 2, last = new Map<number, number>();
+  for (const q of questions) last.set(q.part, Math.max(last.get(q.part) ?? 0, q.q));
+  const { key, on } = n ? mcqKey(ms, n) : { key: new Map<number, string>(), on: [] };
+  let written: SchemeQuestion[];
+  if (n) {
+    const start = two ? on[on.length - 1]! + 1 : on[0]!;
+    written = writtenRows(ms, two ? 1 : n + 1, last.get(two ? 2 : 1) ?? 0, start, two ? 2 : 1);
+  } else {
+    const begins: number[] = [], principles: number[] = [];
+    for (let p = 0; p < ms.pages; p++) { const t = opening(ms.page(p)); if (EACH.test(t)) begins.push(p); if (PRINCIPLES.test(t)) principles.push(p); }
+    const start = begins.length ? begins[0]! : principles.length ? principles[principles.length - 1]! + 1 : 0;
+    written = writtenRows(ms, 1, last.get(1) ?? 0, start, 1);
+    if (two) {
+      let cover = -1;
+      for (let p = start + 1; p < ms.pages && cover < 0; p++) if (ms.text(p).includes("Paper 2") && ms.text(p).includes("Marking")) cover = p;
+      const begin = begins.find((p) => p > cover);
+      if (cover >= 0 && begin !== undefined) written = written.concat(writtenRows(ms, 1, last.get(2) ?? 0, begin, 2));
+    }
+  }
+  return { key: [...key].sort((a, b) => a[0] - b[0]), written };
+}
+

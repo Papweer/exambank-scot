@@ -580,15 +580,33 @@ The index of every course runs in seconds, given the page models.
 
 | # | Task | Files | Depends | Check |
 |---|---|---|---|---|
-| 3.1 | The document view: words, content area, row rules, columns | `index/doc.ts` | 2.8 | Number columns per parity equal `profile.number_x` for every paper of three courses; row rules equal `marking.row_rule`'s on their schemes. |
-| 3.2 | Questions and segments, rules A and B | `index/questions.ts`, `doc.ts` (`regionsBetween`, `boundary`) | 3.1 | `questions.test.ts`, `regions.test.ts`; questions identical to the committed lists on every course (numbers, pages); the vector divider found on every two-column page (raster kept only if a page needs it). |
-| 3.3 | The scheme: key, rows, boundaries | `index/scheme.ts` | 3.2 | Keys identical; scheme areas within 1 pt of Python's converted ones or classed. |
-| 3.4 | Labels and the sequence parser | `index/labels.ts` | 3.1 | `labels.test.ts`; label tokens found for every committed part label on N5 Physics (including the 10 garbled ones without overrides). |
-| 3.5 | Parts, regions, boundary pass, scheme alignment | `index/parts.ts`, `structure/answers.ts` (runs) | 3.3, 3.4 | Part trees identical on every course (the accepted fixes aside). |
+| 3.1 | The document view: words, content area, row rules, columns | `index/doc.ts` | 2.8 | Number columns per parity equal `profile.number_x` for every paper of three courses; row rules equal `marking.row_rule`'s on their schemes. Done (with 3.2, `tools/indexdiff.ts`): number columns per parity equal `profile.number_x` on every paper of all 16 courses; scheme tops under a row rule equal `marking.row_rule`'s, but where the rule levels find the row's own border lower (class `scheme-rules-from-levels`, 11). |
+| 3.2 | Questions and segments, rules A and B | `index/questions.ts`, `doc.ts` (`regionsBetween`, `boundary`) | 3.1 | `questions.test.ts`, `regions.test.ts`; questions identical to the committed lists on every course (numbers, pages); the vector divider found on every two-column page (raster kept only if a page needs it). Done: every course's questions identical (5,273: numbers, pages, boxes); every one of the 160 two-column pages has a vector divider, so the raster divider goes; regions' pages the same but G4's empty slivers (`empty-regions`). |
+| 3.3 | The scheme: key, rows, boundaries | `index/scheme.ts` | 3.2 | Keys identical; scheme areas within 1 pt of Python's converted ones or classed. Done: keys identical on every course; scheme questions and pages the same, or in `empty-regions`, `scheme-ink-tops` (no rule: the line's ink, not 9 pt above), `scheme-boundaries`. Areas against Python's converted regions come with 3.8. |
+| 3.4 | Labels and the sequence parser | `index/labels.ts` | 3.1 | `labels.test.ts`; label tokens found for every committed part label on N5 Physics (including the 10 garbled ones without overrides). Done: the labels port parts.py's rules onto the page model's words (`labels.ts`); `labels.test.ts`. The garbled-label check (without overrides) is 3.9's. |
+| 3.5 | Parts, regions, boundary pass, scheme alignment | `index/parts.ts`, `structure/answers.ts` (runs) | 3.3, 3.4 | Part trees identical on every course (the accepted fixes aside). Done: part trees identical on all 16 courses, 2,743 of 2,743, and the scheme rows' labels too. |
 | 3.6 | Marks and facts | `index/marks.ts`, `facts.ts` | 3.5 | `marks.test.ts`; facts identical to every classification file, AH Chemistry 2014 Q8/Q9 reported. |
 | 3.7 | Supplementary sheets and credits | `index/supplements.ts`, `credits.ts` | 3.2 | Identical to the committed files of every course with sheets or credits. |
 | 3.8 | Writing, the command, the spec reader | `index/write.ts`, `run.ts`, `spec.ts`, `tools/indexdiff.ts` | 3.6, 3.7 | `write.test.ts`; `indexdiff` over every course, classes recorded; `--check` clean after writing. |
 | 3.9 | Overrides migrated; old index files deleted | `index_overrides.json` per course | 3.8 | Each surviving entry has a `why`; the old files and overrides removed in the same commit as the new ones; the Python tools that read them are noted for stage 4 (`common.py`). |
+
+## Found while building (stage 1)
+
+- **G1.** The right column's zone counts only on a two-column page (a table's "4." at 0.55 W elsewhere); a stop set
+  apart must share the number's row (a raised decimal point is no stop: old AH Chemistry 2007's "3·2").
+- **G2.** A paper's style is its numbers' face, not their weight (N5 Physics 2014 prints "2." regular, the rest
+  bold); schemes keep the weight check. With no three consecutive numbers in one face early, the first number's face
+  holds (AH Computing Science 2017's boxed steps).
+- **G4.** A scheme region holding only a table's rules is empty; a region with anything else is kept however short
+  (no 15 pt minimum).
+- **G10.** The content top counts furniture only in the page's top 30% and above its first content (a word, drawing or
+  picture): an answer page's ruled lines under "5. (a) (continued)" stay its content.
+- **G12.** The ink a line rises into leaves furniture out (a header row's titles).
+- **Labels (G7).** The sequence parser is not built: the port of parts.py's rules on the page model's words gives
+  every committed tree (2,743 of 2,743), and part trees are the paid classification's keys.
+- **End phrases** match the page's furniture words case-blind: small capitals read "[EnD oF QUESTion PAPER]".
+- **Vocabulary.** The index's phrases are `vocabulary.json`'s `index`; titles gain "Sample answer(s) and mark
+  allocation".
 
 ## 10. Risks
 

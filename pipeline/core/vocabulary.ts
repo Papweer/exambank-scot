@@ -23,6 +23,10 @@ export interface VocabularyFile {
   fixed: Fixed[];
   acknowledgements: string; choice: string; continued: string; footer: string; sectionHeading: string; headingEnd: string;
   workingNote: string;
+  index: {                                        // the index's phrases (stage1-index 5.2): regular expressions on a
+    cover: string; paperTwo: string; paperTwoWith: string; blank: string;   // page's or a line's words
+    ends: string; pageEnds: string; section: string; setupHead: string; setupVerbs: string[]; ahead: string;
+  };
 }
 type Patterns = "acknowledgements" | "footer" | "sectionHeading" | "headingEnd" | "workingNote";
 export interface Vocabulary extends VocabularyFile {

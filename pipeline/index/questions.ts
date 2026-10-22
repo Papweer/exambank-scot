@@ -1,0 +1,348 @@
+// A paper's questions and the page regions each occupies (stage1-index 5.2, from questions.py with rules G1-G4, G8,
+// G10-G12): numbers found on the page model's words, in one style; regions from each number to the next.
+//   findQuestions(ix) -> { questions, numbers }
+// A number (G1) starts its line in the number zone (left of 0.16 W, or 0.45-0.58 W in a two-column page's right
+// column): one or two digits, "." or "," within 3 pt ("17 ."), or glued to the question's first word ("31.The"); a
+// word follows within 45 pt, or nothing within 100 pt, or the number is bold. Numbers run expected .. expected + 3,
+// set in the style (face and weight) the paper's first three consecutive numbers share (G2); a number 12 pt right of
+// the last is an indented step. Paper 2 starts at its cover or a restart at 1 (G3). A region runs from its number's
+// ink top (G12) to the next question's, or page by page to the content area's foot, from each continuation page's
+// content top (G10); a continuation region with nothing printed but furniture is no region (G4); an item the boundary
+// would cut goes to the region holding its centre. Lines setting up several questions go to the first (G8).
+
+import { isSpace, strip } from "../core/chars.ts";
+import type { Box } from "../core/geom.ts";
+import { median } from "../core/stats.ts";
+import { pyRound } from "../core/py.ts";
+import { readJsonOr } from "../core/json.ts";
+import { vocabulary } from "../core/vocabulary.ts";
+import type { Family } from "../pdf/faces.ts";
+import { boxOf } from "../text/rows.ts";
+import { DrawKind } from "../pdf/paths.ts";
+import { divider, inkTop, type IxDoc, type IxPage, type IxWord } from "./doc.ts";
+import path from "node:path";
+
+export interface Region { page: number; rect: [number, number, number, number] }
+export interface Question {
+  part: number; q: number; page: number; box: Box; regions: Region[]; text: string; section: number | null;
+}
+interface Candidate { q: number; x: number; y: number; box: Box; face: string; bold: boolean; label: boolean }
+interface Anchor extends Candidate { page: number; part: number; col: 0 | 1; two: boolean; zone: number; wide: boolean }
+
+const NUM = /^(\p{Nd}{1,2})[.,]$/u, JOINED = /^(\p{Nd}{1,2})\.(?=\p{Lu}\p{Ll})/u, DIGITS = /^\p{Nd}{1,2}$/u;
+const LABEL_START = /^\((?:[a-z]|i{1,3}|iv|v|vi{0,3})\)/;
+export const INDENT = 12;           // pt: a number this far right of the last is a numbered step inside a question
+const midY = (b: Box) => (b[1] + b[3]) / 2;
+/** a family as a face: the house face and Trebuchet's other cuts are one ("trebuchet" to questions.py) */
+const faceOf = (f: Family) => (f === "house" || f === "sans" ? "sans" : f === "text-serif" || f === "serif" || f === "word-maths" ? "serif" : f);
+
+function candidates(page: IxPage): Candidate[] {
+  const W = page.w, ws = page.words.filter((w) => strip(w.text)), out: Candidate[] = [];
+  for (const w of ws) {
+    const cy = midY(w.box);
+    let line = ws.filter((v) => v !== w && v.box[1] - 2 < cy && cy < v.box[3] + 2), text = strip(w.text), box: Box = w.box;
+    if (DIGITS.test(text)) {                       // (its stop set apart: "17 .", revised Higher Chemistry 2012)
+      const stop = line.find((v) => v.text === "." && v.row === w.row && 0 <= v.box[0] - w.box[2] && v.box[0] - w.box[2] < 3);   // (on its
+                                                    // baseline: a raised decimal point is no stop, "3·2", old AH Chemistry 2007)
+      if (stop) { line = line.filter((v) => v !== stop); box = [w.box[0], Math.min(w.box[1], stop.box[1]), stop.box[2], Math.max(w.box[3], stop.box[3])]; text += "."; }
+    }
+    let m = NUM.exec(text), joined = false;
+    if (!m) { m = JOINED.exec(text); joined = m !== null; }
+    if (!m) continue;
+    const x = box[0];
+    if (!(x < W * 0.16 || (W * 0.45 < x && x < W * 0.58))) continue;
+    if (joined) box = numberBox(page, w, m[0].length);
+    const right = x > W * 0.45, strong = w.bold;
+    const lefts = line.filter((v) => v.box[2] <= x + 1 && (!right || x - v.box[2] < (strong ? 5 : 20)));
+    const rights = joined ? [w] : line.filter((v) => 0 <= v.box[0] - box[2] && v.box[0] - box[2] < 45);
+    const alone = line.every((v) => v.box[0] - box[2] > 100);
+    if (lefts.length || !(rights.length || (alone && !right) || strong)) continue;
+    const next = line.filter((v) => v.box[0] >= box[2] - 0.5).sort((a, b) => a.box[0] - b.box[0])[0];
+    out.push({ q: Number(m[1]), x, y: box[1], box, face: faceOf(w.family), bold: w.bold, label: !!next && LABEL_START.test(strip(next.text)) });
+  }
+  return out;
+}
+
+/** a number glued to its first word: the box of its digits and stop only */
+function numberBox(page: IxPage, w: IxWord, chars: number): Box {
+  const ids: number[] = [];
+  let n = 0;
+  for (const k of w.ids) { if (n >= chars) break; ids.push(k); n += page.model.glyphs.c[k]!.length; }
+  return boxOf(page.model, ids);
+}
+
+/** a page of an older paper set in two columns: a right-column number of a multiple-choice question and none past
+ *  them (old Higher Physics' Section B numbering runs on; a paper without multiple choice never) */
+function twoColumn(ix: IxDoc, page: IxPage, cands: Candidate[]): boolean {
+  const n = ix.series.mcq;
+  if (ix.series.layout === "current" || !n) return false;
+  return cands.some((c) => c.x > page.w * 0.42 && c.q <= n) && !cands.some((c) => c.q > n);
+}
+
+interface OldOverrides { [paper: string]: [number, number, number, number][] }
+
+export function findQuestions(ix: IxDoc): { questions: Question[]; numbers: { face: string; bold: boolean; x: Partial<Record<0 | 1, number>> } | null; twoColumn: number[]; gutters: number[] } {
+  const v = vocabulary(ix.course).index, cover = new RegExp(v.cover), ends = new RegExp(v.ends, "i"), pageEnds = new RegExp(v.pageEnds, "i");
+  const overrides = (readJsonOr<OldOverrides>(path.join(ix.course.dir, "question_overrides.json"), {})[ix.doc.source] ?? []);
+  const restarts = ix.series.parts === 2, mcq = ix.series.mcq;
+  const coverAfter = mcq ? mcq : 1, restartAfter = mcq ? mcq / 2 : 1;   // (G3: Paper 2 once Paper 1's questions are seen)
+  const pageCands: { cands: Candidate[]; two: boolean; spans: [number, number][] | null }[] = [];
+  for (let p = 0; p < ix.pages; p++) {
+    const page = ix.page(p), cands = candidates(page);
+    for (const [q, op, x, y] of overrides) {
+      if (op !== p) continue;
+      for (let i = cands.length - 1; i >= 0; i--) if (cands[i]!.q === q) cands.splice(i, 1);
+      cands.push({ q, x, y, box: [x - 2, y - 2, x + (q > 9 ? 16 : 11), y + 11], face: "", bold: false, label: false });
+    }
+    const two = twoColumn(ix, page, cands);        // (the right column's zone only on a two-column page: a table's
+    pageCands.push({ cands: two ? cands : cands.filter((c) => c.x < page.w * 0.16), two, spans: two ? divider(page).spans : null });   // "4." elsewhere)
+  }
+  const anchorsWith = (style: { face: string; bold: boolean } | null): Anchor[] => {
+    const anchors: Anchor[] = [];
+    let expected = 1, part = 1;
+    for (let p = 0; p < ix.pages; p++) {
+      const txt = ix.text(p), page = ix.page(p), { cands, two, spans } = pageCands[p]!;
+      if (restarts && txt.includes(v.paperTwo) && p > 3 && expected > coverAfter && part === 1 && txt.includes(v.paperTwoWith)) { part = 2; expected = 1; }
+      if (!anchors.length && cover.test(txt)) continue;   // (an old cover numbers its instructions too)
+      const placed = cands.map((c) => {
+        const col: 0 | 1 = two && c.x > page.w * 0.42 ? 1 : 0;
+        let isTwo = two, zone = 0, wide = false;
+        if (spans) {
+          const inside = spans.find(([t, b]) => t - 10 < c.y && c.y < b);
+          if (inside) zone = inside[0];
+          else if (col === 1) zone = Math.max(0, ...spans.filter(([t]) => t <= c.y).map(([t]) => t));
+          else { isTwo = false; wide = true; zone = c.y; }
+        }
+        return { ...c, page: p, part, col, two: isTwo, zone, wide };
+      }).sort((a, b) => a.zone - b.zone || a.col - b.col || a.y - b.y);
+      for (const c of placed) {
+        if (restarts && c.q === 1 && expected > restartAfter && part === 1 && anchors.length && p > anchors[anchors.length - 1]!.page) { part = 2; expected = 1; }
+        const last = anchors[anchors.length - 1];
+        if (last && last.part === part && !(c.col || c.two || last.col || last.two) && c.x - last.x > INDENT) continue;
+        if (style && c.face && c.face !== style.face && !(c.q === expected && c.label)) continue;   // (the face: a paper's
+                                                    // weight varies, N5 Physics 2014's "2." printed regular)
+        if (expected <= c.q && c.q <= expected + 3) { anchors.push({ ...c, part }); expected = c.q + 1; }
+      }
+    }
+    return anchors;
+  };
+  // (G2: the style the paper's first three consecutive numbers share, then every number in it)
+  const loose = anchorsWith(null);
+  let style: { face: string; bold: boolean } | null = null;
+  for (let i = 0; i + 2 < loose.length && !style; i++) {
+    const [a, b, c] = [loose[i]!, loose[i + 1]!, loose[i + 2]!];
+    if (b.q === a.q + 1 && c.q === b.q + 1 && b.part === a.part && c.part === a.part && a.face && a.face === b.face && b.face === c.face) style = { face: a.face, bold: a.bold };
+  }
+  if (!style && loose[0]?.face) style = { face: loose[0].face, bold: loose[0].bold };   // (else the first number's: AH
+  const anchors = style ? anchorsWith(style) : loose;                                 // Computing Science 2017's boxed steps)
+  // regions
+  const zones = new Map<number, Set<number>>();
+  for (const a of anchors) (zones.get(a.page) ?? zones.set(a.page, new Set()).get(a.page)!).add(a.zone);
+  const starts = sections(ix);
+  const questions: Question[] = anchors.map((a, i) => {
+    const nxt = anchors[i + 1] ?? null;
+    return { part: a.part, q: a.q, page: a.page, box: a.box, regions: regionsFor(ix, pageCands, zones, a, nxt, ends, pageEnds),
+      text: "", section: starts.length ? Math.max(1, ...starts.filter((s) => s.page < a.page || (s.page === a.page && s.y <= a.y)).map((s) => s.n)) : null };
+  });
+  setUp(ix, questions, anchors);
+  for (const q of questions) q.regions = widened(ix, q.regions);
+  for (const q of questions) q.text = q.regions.map((r) => wordsIn(ix.page(r.page), r.rect).map((w) => w.text).join(" ")).join(" | ");
+  const xs: [number[], number[]] = [[], []];
+  for (const a of anchors) xs[(a.page % 2) as 0 | 1].push(a.box[0]);
+  const x: Partial<Record<0 | 1, number>> = {};
+  for (const p of [0, 1] as const) if (xs[p].length) x[p] = pyRound(median(xs[p]), 2);
+  const twoPages = pageCands.flatMap((c, p) => (c.two ? [p] : [])), gutters = twoPages.filter((p) => !pageCands[p]!.spans);
+  return { questions, numbers: style ? { ...style, x } : anchors.length ? { face: anchors[0]!.face, bold: anchors[0]!.bold, x } : null, twoColumn: twoPages, gutters };
+}
+
+/** words inside a rect (2 pt either way), furniture left out, in row order */
+export function wordsIn(page: IxPage, rect: Box, pad = 2): IxWord[] {
+  return page.words.filter((w) => !w.furn && strip(w.text) && rect[0] - pad <= w.box[0] && w.box[2] <= rect[2] + pad && rect[1] - pad <= w.box[1] && w.box[3] <= rect[3] + pad);
+}
+
+/** (x0, x1) of a question's region on a page */
+function columnRange(ix: IxDoc, p: number, col: 0 | 1, two: boolean, mcq: boolean): [number, number] {
+  const page = ix.page(p), W = page.w;
+  if (two) { const d = divider(page).x; return col === 0 ? [W * 0.04, d - 3] : [d + 3, W * 0.97]; }
+  if (ix.series.layout !== "current") return [0, W];
+  const header = (pg: IxPage) => pg.words.filter((w) => w.text.toUpperCase() === "MARKS" && w.box[0] > W * 0.7 && w.box[1] < pg.h * 0.1).map((w) => w.box[2]);
+  let marks = header(page);                        // (a booklet stops at its MARKS column, never clipping body text)
+  if (!marks.length && mcq) return [24, W - 24];
+  if (!marks.length) { const every = Array.from({ length: ix.pages }, (_, q) => header(ix.page(q))).flat().sort((a, b) => a - b); marks = every.length ? [every[every.length >> 1]!] : []; }
+  if (!marks.length) return [0, W];
+  const margin = new Set(["MARKS", "DO", "NOT", "WRITE", "IN", "THIS", "MARGIN"]);
+  const body = page.words.filter((w) => strip(w.text) && !margin.has(w.text.toUpperCase()) && w.box[0] < W * 0.92 && page.h * 0.06 < w.box[1] && w.box[1] < page.h * 0.92).map((w) => w.box[2]);
+  return [24, Math.max(Math.max(...marks) + 1, ...body.map((x) => x + 2))];
+}
+
+/** a question's top: the ink top of its number's line (G12) */
+function startY(ix: IxDoc, page: IxPage, a: Candidate, x0: number, x1: number): number {
+  let top = a.box[1];
+  for (const w of page.words) if (w.box[1] < a.box[3] && w.box[3] > a.box[1] && w.box[0] >= x0 && w.box[0] <= x1 && strip(w.text) && !w.furn) top = Math.min(top, w.box[1]);
+  return inkTop(ix, page, top, x0, x1);
+}
+
+/** G4: a region holding nothing printed outside furniture (glyph, drawing or picture); rules: whether a rule alone is
+ *  content (a paper's ruled answer space is; a scheme table's borders are not) */
+export function empty(ix: IxDoc, p: number, r: Box, rules = true): boolean {
+  const pg = ix.doc.page(p), fu = ix.measures.furniture[p]!, g = pg.glyphs;
+  const inside = (b: ArrayLike<number>, i: number) => { const cx = (b[4 * i]! + b[4 * i + 2]!) / 2, cy = (b[4 * i + 1]! + b[4 * i + 3]!) / 2; return r[0] <= cx && cx <= r[2] && r[1] <= cy && cy <= r[3]; };
+  for (let k = 0; k < g.n; k++) if (!fu.glyph[k] && !isSpace(g.c[k]!) && inside(g.box, k)) return false;
+  for (let d = 0; d < pg.drawings.n; d++) if (!fu.drawing[d] && (rules || pg.drawings.kind[d] === DrawKind.SHAPE) && inside(pg.drawings.box, d)) return false;
+  for (let i = 0; i < pg.pictures.n; i++) if (inside(pg.pictures.box, i)) return false;
+  return true;
+}
+
+/** a region ends above a "[Turn over" or "[END OF …" printed inside it (part way down a page: the last question on it) */
+function cutTurn(page: IxPage, x0: number, x1: number, y0: number, y1: number): number {
+  let y = y1;
+  for (const w of page.words) if ((w.text.startsWith("[Turn") || w.text.startsWith("[END")) && x0 - 5 <= w.box[0] && w.box[0] <= x1 && y0 < w.box[1] && w.box[1] < y1) y = Math.min(y, w.box[1] - 3);
+  return y;
+}
+
+/** rule B between two questions: a boundary never cuts an item (a glyph, drawing or picture outside furniture, short
+ *  of half the page): it moves to the item's top when its centre is below, else to its bottom, until clear */
+function clear(ix: IxDoc, p: number, x0: number, x1: number, y: number): number {
+  const pg = ix.doc.page(p), fu = ix.measures.furniture[p]!, g = pg.glyphs, items: [number, number][] = [];
+  const add = (b: ArrayLike<number>, i: number) => { if (b[4 * i + 2]! > x0 && b[4 * i]! < x1 && b[4 * i + 3]! - b[4 * i + 1]! < pg.h / 2) items.push([b[4 * i + 1]!, b[4 * i + 3]!]); };
+  for (let k = 0; k < g.n; k++) if (!fu.glyph[k] && !isSpace(g.c[k]!)) add(g.box, k);
+  for (let d = 0; d < pg.drawings.n; d++) if (!fu.drawing[d]) add(pg.drawings.box, d);
+  for (let i = 0; i < pg.pictures.n; i++) add(pg.pictures.box, i);
+  for (let round = 0; round < 50; round++) {
+    const cut = items.find(([a, b]) => a + 0.5 < y && y < b - 0.5);
+    if (!cut) return y;
+    y = (cut[0] + cut[1]) / 2 > y ? cut[0] - 0.5 : cut[1] + 0.5;
+  }
+  return y;
+}
+
+function regionsFor(ix: IxDoc, pageCands: { cands: Candidate[]; two: boolean; spans: [number, number][] | null }[], zones: Map<number, Set<number>>,
+  a: Anchor, nxt: Anchor | null, ends: RegExp, pageEnds: RegExp): Region[] {
+  const v = vocabulary(ix.course).index, mcq = ix.course.isMcq(ix.doc.source.replace(/_paper$/, ""), a.part, a.q);
+  const segs: Region[] = [];
+  let p = a.page, col: 0 | 1 = a.col, y0: number | null = null, zone = a.zone;
+  const bandAt = (q: number, y: number) => (pageCands[q]!.spans ?? []).find(([t, b]) => t - 10 < y && y < b) ?? null;
+  for (;;) {
+    const page = ix.page(p);
+    const two = p === a.page ? a.two : pageCands[p]!.two || (!!nxt && nxt.page === p && nxt.two);
+    const [x0, x1] = columnRange(ix, p, col, two, mcq);
+    if (y0 === null) y0 = startY(ix, page, a, x0, x1);
+    const later = two && !!nxt && nxt.page === p && nxt.zone > zone;   // (the next starts lower down, in columns or across)
+    if (nxt && nxt.page === p && (!two || nxt.col === col) && !later) {
+      const y1 = clear(ix, p, x0, x1, startY(ix, page, nxt, x0, x1));
+      const r: Region = { page: p, rect: [x0, y0, x1, cutTurn(page, x0, x1, y0, Math.min(y1, page.bottom))] };
+      const continuation = !(p === a.page && col === a.col);
+      if (r.rect[3] > r.rect[1] && !(continuation && empty(ix, p, r.rect))) segs.push(r);
+      break;
+    }
+    let bottom = page.bottom;
+    const here = two ? bandAt(p, y0) : null;
+    if (here && [...(zones.get(p) ?? [])].some((z) => z > here[0])) bottom = Math.min(bottom, here[1]);   // (a column ends with its band's rule)
+    if (later) bottom = Math.min(bottom, nxt.wide ? startY(ix, page, nxt, x0, x1) : nxt.zone - 2);
+    const r: Region = { page: p, rect: [x0, y0, x1, cutTurn(page, x0, x1, y0, bottom)] };
+    const continuation = !(p === a.page && col === a.col);
+    if (r.rect[3] > r.rect[1] && !(continuation && empty(ix, p, r.rect))) segs.push(r);
+    if (two && col === 0) { col = 1; y0 = Math.max(page.top, here ? here[0] : 0); continue; }
+    if (later) break;
+    p++; col = 0; zone = 0;
+    if (p >= ix.pages) break;
+    if ((!nxt || nxt.part !== a.part) && endsPaper(ix, p, ends, pageEnds)) break;
+    while (p < ix.pages - 1 && ix.furnitureText(p).includes(v.blank.toUpperCase()) && !(nxt && nxt.page === p)) p++;   // (a blank page is neither's)
+    y0 = ix.page(p).top;
+  }
+  if (segs.length > 16) process.emitWarning(`${ix.doc.source} Q${a.q}: ${segs.length} regions`);
+  return segs;
+}
+
+/** the paper ends before page p: an end phrase on the page before, a page ending it ("[BLANK PAGE]", "ADDITIONAL
+ *  SPACE FOR ANSWERS", acknowledgements, a cover's "Total marks —"), its furniture's words matched; or a near-empty page */
+function endsPaper(ix: IxDoc, p: number, ends: RegExp, pageEnds: RegExp): boolean {
+  return ends.test(ix.furnitureText(p - 1)) || pageEnds.test(ix.furnitureText(p)) || ix.page(p).words.filter((w) => strip(w.text)).length < 8;
+}
+
+/** where the paper's sections start: each "SECTION n" heading after the cover, n in order */
+function sections(ix: IxDoc): { page: number; y: number; n: number }[] {
+  if (!ix.series.sections) return [];
+  const re = new RegExp(vocabulary(ix.course).index.section), out: { page: number; y: number; n: number }[] = [];
+  for (let p = 1; p < ix.pages; p++) {
+    for (const line of linesOf(ix.page(p))) {
+      const m = re.exec(line.text);
+      if (m && (!out.length || Number(m[1]) === out[out.length - 1]!.n + 1)) out.push({ page: p, y: line.y, n: Number(m[1]) });
+    }
+  }
+  return out;
+}
+
+/** a page's lines of words, top to bottom (rounded to the point, as questions.py's lines_of) */
+function linesOf(page: IxPage): { y: number; text: string; words: IxWord[] }[] {
+  const rows = new Map<number, IxWord[]>();
+  for (const w of [...page.words].filter((w) => strip(w.text)).sort((a, b) => pyRound(a.box[1]) - pyRound(b.box[1]) || a.box[0] - b.box[0])) {
+    const y = pyRound(w.box[1]);
+    (rows.get(y) ?? rows.set(y, []).get(y)!).push(w);
+  }
+  return [...rows].sort((a, b) => a[0] - b[0]).map(([y, ws]) => ({ y, text: ws.map((w) => w.text).join(" "), words: ws }));
+}
+
+/** G8: lines setting up several questions ("Questions 24 and 25 refer to …") go with the first named, whose region
+ *  starts at them; the others take them as their first region; the question before ends above them. And the lines
+ *  above a part's first question naming it ("For questions 1 (a) to (f), refer to …") start its region. */
+function setUp(ix: IxDoc, questions: Question[], anchors: Anchor[]): void {
+  const v = vocabulary(ix.course).index, verbs = new Set(v.setupVerbs);
+  const partOf = (p: number, y: number) => (anchors.find((a) => a.page > p || (a.page === p && a.y >= y)) ?? anchors[anchors.length - 1])?.part ?? 1;
+  for (let p = 0; p < ix.pages; p++) {
+    const ws = [...ix.page(p).words].filter((w) => strip(w.text) && !w.furn).sort((a, b) => pyRound(a.box[1] / 4) - pyRound(b.box[1] / 4) || a.box[0] - b.box[0]);
+    for (let k = 0; k < ws.length; k++) {
+      const w = ws[k]!;
+      if (w.text !== v.setupHead) continue;
+      const nums: number[] = [];
+      let range = false, j = k + 1;
+      while (j < ws.length && Math.abs(ws[j]!.box[1] - w.box[1]) < 3 && /^(?:and|to|,|\p{Nd}{1,2},?)$/u.test(ws[j]!.text)) {
+        const t = ws[j]!.text.replace(/,$/, "");
+        if (t === "to") range = true;
+        else if (/^\p{Nd}+$/u.test(t)) { const n = Number(t); if (range && nums.length) for (let q = nums[nums.length - 1]! + 1; q <= n; q++) nums.push(q); else nums.push(n); range = false; }
+        j++;
+      }
+      if (nums.length < 2 || j >= ws.length || !verbs.has(ws[j]!.text)) continue;
+      const x = w.box[0], y = w.box[1], part = partOf(p, y);
+      const qs = new Map(questions.filter((q) => q.part === part && nums.includes(q.q)).map((q) => [q.q, q]));
+      const first = qs.get(nums[0]!);
+      if (!first || first.regions[0]!.page !== p || first.regions[0]!.rect[1] < y) continue;
+      const [x0, top, x1] = first.regions[0]!.rect;
+      if (!(x0 - 2 <= x && x <= x1)) continue;
+      for (const q of questions) {                 // (the question before ends above them)
+        q.regions = q.regions.map((s): Region => (s.page === p && s.rect[0] - 2 <= x && x <= s.rect[2] && s.rect[1] < y && y < s.rect[3] ? { page: s.page, rect: [s.rect[0], s.rect[1], s.rect[2], y - 4] } : s))
+          .filter((s) => s.rect[3] - s.rect[1] > 6);
+      }
+      first.regions[0]!.rect[1] = y - 4;
+      for (const n of nums.slice(1)) { const q = qs.get(n); if (q) q.regions = [{ page: p, rect: [x0, y - 4, x1, top] }, ...q.regions]; }
+    }
+  }
+  const ahead = new RegExp(v.ahead);
+  for (const q of questions) {
+    if (q.q !== 1 || !q.regions.length) continue;
+    const s = q.regions[0]!, [x0, y0, x1] = s.rect;
+    for (const line of linesOf(ix.page(s.page))) {
+      const ws = line.words.filter((w) => x0 - 40 <= w.box[0] && w.box[0] < x1 && w.box[3] <= y0);
+      if (ws.length && ahead.test(ws.map((w) => w.text).join(" "))) { s.rect = [Math.min(x0, Math.min(...ws.map((w) => w.box[0])) - 2), line.y - 3, x1, s.rect[3]]; break; }
+    }
+  }
+}
+
+/** a two-column page's regions reaching out to what prints past their outer edge within their height (a diagram's
+ *  labels in the margin) */
+function widened(ix: IxDoc, regions: Region[]): Region[] {
+  for (const s of regions) {
+    const page = ix.page(s.page), W = page.w, [x0, y0, x1, y1] = s.rect, g = page.model.glyphs;
+    const left = Math.abs(x0 - W * 0.04) < 0.5, right = Math.abs(x1 - W * 0.97) < 0.5;
+    if (!left && !right) continue;
+    for (let k = 0; k < g.n; k++) {
+      if (isSpace(g.c[k]!)) continue;
+      const b = g.box.subarray(4 * k, 4 * k + 4), cy = (b[1]! + b[3]!) / 2;
+      if (cy < y0 || cy > y1) continue;
+      if (left && b[0]! < x0 && b[2]! > x0 - 30) s.rect[0] = Math.min(s.rect[0], b[0]! - 1);
+      if (right && b[2]! > x1 && b[0]! < x1 + 30) s.rect[2] = Math.max(s.rect[2], b[2]! + 1);
+    }
+  }
+  return regions;
+}
+

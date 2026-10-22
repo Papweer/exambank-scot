@@ -1,0 +1,84 @@
+// Printed answer space (from answers.py; stage1-index 6: needed by the index's boundary pass, extended in stage 2):
+// ruled lines to write on and empty boxes among a region's drawings, in a course whose papers rule it (course.json
+// "answer_space": "ruled").
+//   runs(page, ruled, rect, glyphs, drawings, taken) -> AnswerRun[] in reading order: a run of answer lines (blank
+//     rules reaching the writing area's right edge, one under another), or an empty box as wide
+//   clearRun(page, run, drawings, near): nothing drawn across or beside its lines (a drawing's long centre line through
+//     its outlines is no answer line), no picture beside them
+
+import type { PageModel } from "../pdf/page.ts";
+import { DrawKind, Item } from "../pdf/paths.ts";
+import { isSpace } from "../core/chars.ts";
+
+export const LINE_W = 1.0;          // pt: an answer line is a rule no thicker
+export const EDGE = 0.75;           // of the page's width: an answer line or box reaches this far right
+export const MIN_LINE = 100.0;      // pt long at least
+export const STEP = 40.0;           // pt: one run's lines are no further apart
+export const ON = 9.0;              // pt: a glyph's foot this close above a line is written on it; one on a line's
+export const LABEL = 150.0;         // baseline left of it, this far, labels it ("Mantissa ____": a template)
+export const MIN_BOX: [number, number] = [150.0, 20.0];   // pt: an answer box is at least this wide and tall
+
+export interface AnswerRun { k: "lines" | "box"; d: Set<number>; top: number; bottom: number; x0: number; x1: number; ys: number[] }
+
+const near = (a: number, b: number, tol = 2.0) => Math.abs(a - b) <= tol;
+type R = [number, number, number, number];
+
+export function runs(pg: PageModel, ruled: boolean, rect: R, glyphs: readonly number[], drawings: readonly number[], taken: Set<number>): AnswerRun[] {
+  if (!ruled) return [];
+  const ds = pg.drawings, g = pg.glyphs, pics = pg.pictures, W = pg.w;
+  const r = (d: number): R => [ds.box[4 * d]!, ds.box[4 * d + 1]!, ds.box[4 * d + 2]!, ds.box[4 * d + 3]!];
+  const black = (d: number) => { const c = ds.stroke[d] !== -1 ? ds.stroke[d]! : ds.fill[d] !== -1 ? ds.fill[d]! : 0; return (c >> 16 & 255) <= 0x40 && (c >> 8 & 255) <= 0x40 && (c & 255) <= 0x40; };
+  const inside = (b: R) => rect[1] - 1 <= (b[1] + b[3]) / 2 && (b[1] + b[3]) / 2 <= rect[3] + 1;
+  const thin = (d: number) => ds.width[d]! <= LINE_W;
+  const hs = drawings.filter((d) => !taken.has(d) && ds.kind[d] === DrawKind.H && thin(d) && black(d) && Math.abs(r(d)[3] - r(d)[1]) < 0.6 && inside(r(d))).sort((a, b) => r(a)[1] - r(b)[1]);
+  const vs = drawings.filter((d) => !taken.has(d) && ds.kind[d] === DrawKind.V && thin(d) && inside(r(d)));
+  const onlyRe = (d: number) => ds.items.start[d + 1]! - ds.items.start[d]! === 1 && ds.items.kind[ds.items.start[d]!] === Item.RE;
+  const shapes = drawings.filter((d) => !taken.has(d) && ds.kind[d] === DrawKind.SHAPE && ds.stroke[d] !== -1 && ds.fill[d] === -1 && onlyRe(d) && thin(d) && black(d) && inside(r(d)));
+  const printed = glyphs.filter((k) => !isSpace(g.c[k]!)), gb = (k: number): R => [g.box[4 * k]!, g.box[4 * k + 1]!, g.box[4 * k + 2]!, g.box[4 * k + 3]!];
+  const framed = (b: R, own: Set<number>) => drawings.some((k) => !own.has(k) && ds.kind[k] === DrawKind.SHAPE && r(k)[0] <= b[0] + 1 && r(k)[2] >= b[2] - 1 && r(k)[1] < b[1] - 1 && r(k)[3] > b[3] + 1)
+    || Array.from({ length: pics.n }, (_, i) => i).some((i) => pics.box[4 * i]! <= b[0] + 1 && pics.box[4 * i + 2]! >= b[2] - 1 && pics.box[4 * i + 1]! < b[1] && pics.box[4 * i + 3]! > b[3]);
+  const empty = (x0: number, y0: number, x1: number, y1: number, own: Set<number>) => {
+    const within = (b: R) => x0 + 1 < (b[0] + b[2]) / 2 && (b[0] + b[2]) / 2 < x1 - 1 && y0 + 1 < (b[1] + b[3]) / 2 && (b[1] + b[3]) / 2 < y1 - 1;
+    return !printed.some((k) => within(gb(k))) && !drawings.some((k) => !own.has(k) && within(r(k)));
+  };
+  // boxes: a stroked rectangle, or four rules, two of the lines as wide one over the other, joined at both ends
+  const boxes: AnswerRun[] = [];
+  for (const d of shapes) {
+    const [x0, y0, x1, y1] = r(d);
+    if (x1 - x0 >= MIN_BOX[0] && y1 - y0 >= MIN_BOX[1] && x1 >= EDGE * W && empty(x0, y0, x1, y1, new Set([d]))) boxes.push({ k: "box", d: new Set([d]), top: y0, bottom: y1, x0, x1, ys: [] });
+  }
+  hs.forEach((t, i) => {
+    for (const b of hs.slice(i + 1)) {
+      const x0 = r(t)[0], y0 = r(t)[1], x1 = r(t)[2], y1 = r(b)[1];
+      if (!(near(r(b)[0], x0) && near(r(b)[2], x1)) || y1 - y0 < MIN_BOX[1] || x1 - x0 < MIN_BOX[0] || x1 < EDGE * W) continue;
+      const side = (x: number) => vs.find((v) => near(r(v)[0], x, 2.5) && r(v)[1] <= y0 + 2.5 && r(v)[3] >= y1 - 2.5);
+      const left = side(x0), right = side(x1);
+      if (left === undefined || right === undefined || !empty(x0, y0, x1, y1, new Set([t, b, left, right]))) continue;
+      boxes.push({ k: "box", d: new Set([t, b, left, right]), top: y0, bottom: y1, x0, x1, ys: [] });
+      break;
+    }
+  });
+  const kept = boxes.filter((b) => !framed([b.x0, b.top, b.x1, b.bottom], b.d)), inBox = new Set(kept.flatMap((b) => [...b.d]));
+  const lines = hs.filter((d) => {
+    const [x0, y, x1] = r(d);
+    if (inBox.has(d) || x1 < EDGE * W || x1 - x0 < MIN_LINE || framed(r(d), new Set([d]))) return false;
+    if (printed.some((k) => { const b = gb(k); return x0 - 1 <= (b[0] + b[2]) / 2 && (b[0] + b[2]) / 2 <= x1 + 1 && y - ON <= b[3] && b[3] <= y + 2; })) return false;   // (written on)
+    if (printed.some((k) => { const b = gb(k); return Math.abs(b[3] - y) <= ON && x0 - LABEL <= b[2] && b[2] <= x0 + 2; })) return false;   // (labelled)
+    if (vs.some((v) => (near(r(v)[0], x0, 2.5) || near(r(v)[0], x1, 2.5)) && r(v)[1] - 2.5 <= y && y <= r(v)[3] + 2.5)) return false;   // (a table's rule)
+    return true;
+  });
+  const out: AnswerRun[] = [];
+  for (const d of lines) {
+    const last = out[out.length - 1], [x0, y, x1] = r(d);
+    if (last && last.k === "lines" && near(last.x0, x0, 3) && near(last.x1, x1, 3) && y - last.ys[last.ys.length - 1]! <= STEP) { last.d.add(d); last.ys.push(y); last.bottom = y; }
+    else out.push({ k: "lines", d: new Set([d]), top: y, bottom: y, x0, x1, ys: [y] });
+  }
+  return [...out, ...kept].sort((a, b) => a.top - b.top);
+}
+
+export function clearRun(pg: PageModel, run: AnswerRun, drawings: readonly number[], nearBy = 4.0): boolean {
+  if (run.k !== "lines") return true;
+  const ds = pg.drawings, pics = pg.pictures;
+  return !drawings.some((i) => !run.d.has(i) && run.ys.some((y) => ds.box[4 * i + 1]! < y + nearBy && ds.box[4 * i + 3]! > y - nearBy))
+    && !Array.from({ length: pics.n }, (_, i) => i).some((i) => run.ys.some((y) => pics.box[4 * i + 1]! < y + nearBy && pics.box[4 * i + 3]! > y - nearBy));
+}

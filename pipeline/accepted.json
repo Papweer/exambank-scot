@@ -229,5 +229,63 @@
   "counts": {
    "higher-design-and-manufacture": 1
   }
+ },
+ {
+  "id": "empty-regions",
+  "stage": "index",
+  "reason": "A question's or scheme row's continuation region holding nothing outside furniture is no region (G4), where Python kept slivers: the 21 pt above the next question's number on a page it starts on, an answer page holding only its \"(continued)\"",
+  "accepted": "2026-10-23",
+  "counts": {
+   "ah-chemistry": 187,
+   "ah-computing-science": 28,
+   "ah-design-and-manufacture": 10,
+   "ah-graphic-communication": 32,
+   "ah-mathematics": 35,
+   "ah-physics": 140,
+   "higher-chemistry": 297,
+   "higher-computing-science": 131,
+   "higher-design-and-manufacture": 20,
+   "higher-graphic-communication": 35,
+   "higher-physics": 217,
+   "n5-chemistry": 108,
+   "n5-computing-science": 137,
+   "n5-design-and-manufacture": 82,
+   "n5-graphic-communication": 38,
+   "n5-physics": 123
+  }
+ },
+ {
+  "id": "scheme-ink-tops",
+  "stage": "index",
+  "reason": "A scheme question with no row rule within 16 pt above its number starts at its line's ink (G12), where Python started 9 pt above the number: revised AH Chemistry 2015's rows start at the header's rule",
+  "accepted": "2026-10-23",
+  "counts": {
+   "ah-chemistry": 13,
+   "ah-mathematics": 56,
+   "ah-physics": 11,
+   "higher-chemistry": 1,
+   "higher-physics": 10
+  }
+ },
+ {
+  "id": "scheme-rules-from-levels",
+  "stage": "index",
+  "reason": "A scheme question starts at the row rule over its number found among the rule levels (G5: a row's top border drawn a cell at a time, joined; a rule the glyph box now reaches), lower than Python's top (a header's rule, or 9 pt above): AH Mathematics old 2010's rows start under \"Marks awarded for\"",
+  "accepted": "2026-10-23",
+  "counts": {
+   "ah-mathematics": 3,
+   "higher-computing-science": 6,
+   "higher-physics": 1,
+   "n5-graphic-communication": 1
+  }
+ },
+ {
+  "id": "scheme-boundaries",
+  "stage": "index",
+  "reason": "A scheme question's pages differ where its boundary with the next moved: Python's region on a page held only the next question's first ink (old Higher Physics 2012 Q27 cut through Q28's θ fraction at 5 pt above its number), or ours holds ink no region of Python's covered (a \"(½)\" printed at a page's top edge, old Higher Physics 2007 Q30)",
+  "accepted": "2026-10-23",
+  "counts": {
+   "higher-physics": 3
+  }
  }
 ]

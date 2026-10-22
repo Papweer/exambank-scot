@@ -300,5 +300,17 @@
  "footer": "^(page|Page|\\[Turn|\\[X\\d|\\[END|\\[BLANK|\\*X\\d)",
  "sectionHeading": "^section(\\d+|[a-z])",
  "headingEnd": "^[—–―-]\\d+marks$",
- "workingNote": "^spaceforworkingandanswer"
+ "workingNote": "^spaceforworkingandanswer",
+ "index": {
+  "cover": "Read [Cc]arefully",
+  "paperTwo": "Paper 2",
+  "paperTwoWith": "Total marks",
+  "blank": "BLANK PAGE",
+  "ends": "\\[END|END OF",
+  "pageEnds": "Total marks\\s*[—–-]|BLANK PAGE|ADDITIONAL SPACE|Additional space|Acknowledgement",
+  "section": "^SECTION (\\d)\\b",
+  "setupHead": "Questions",
+  "setupVerbs": ["refer", "relate"],
+  "ahead": "^(?:For\\s+questions?\\s+1\\b|Refer\\s+to\\s+(?:the\\s+)?supplementary\\s+sheets?\\b.*\\bquestions?\\s+1\\b)"
+ }
 }
