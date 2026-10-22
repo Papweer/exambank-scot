@@ -132,7 +132,9 @@ generation as PyMuPDF 1.28.2), MathJax 4.1.3 and Playwright's Chromium, on the p
 | No glyph outline or glyph-name access | MuPDF's SVG writer gives the outlines: every distinct glyph of a document shown once and written with `text=path` (860 glyphs in 140 ms). The outline is hashed with the advance for the key, and gives the exact ink box. The AGL glyph-name fallback is lost; the names it gave are frozen as data. |
 | Text bounds are the font's box, not ink | Ink boxes come from the outlines (above). |
 | No font ascender | Taken from structured-text character quads. |
-| Device callbacks see no ActualText, where the papers' tabs live | Tabs come from a structured-text pass over the same display list; font pointers match (35 of 35). |
+| Device callbacks see no ActualText, where the papers' tabs live | Tabs come from a structured-text pass over the same page; the trace keeps its fonts loaded, so font pointers match. |
+| A display list drops ops with empty bounds (Word's zero-width spaces, and their clips) | Pages are run directly, as PyMuPDF did: the trace, structured text and replay (task 1.2 found Python's paint numbers that way). |
+| No colour conversion call | A 1×1 rectangle through the SVG writer, in the trace, where the live colour space is (91,450 of 91,450 colours as Python's). |
 | No SVG input | MathJax's glyph paths are filled through a `DrawDevice` while walking its in-memory tree, which also puts both sides of the formula look on one rasteriser. |
 | Every callback allocates wrapper objects | 1.4 million callbacks are most of the heavy page's 2-3.5 s. Acceptable, given the raw trace is cached. |
 | A crash dropping a display list at exit | Every wrapper a device callback receives is destroyed inside the callback; a list's paths die with it. |
@@ -144,7 +146,7 @@ generation as PyMuPDF 1.28.2), MathJax 4.1.3 and Playwright's Chromium, on the p
 
 ### 4.1 One record of each page
 
-- **`traceDoc(pdf)`.** It builds a display list per page and runs one device pass over it, recording:
+- **`traceDoc(pdf)`.** It runs one device pass over each page, recording:
   - the **op table**: struct-of-arrays of kind, box, enclosing clip/group/mask and matching pop, plus the native
     objects, kept for replay;
   - the **items** each op yields:
@@ -153,7 +155,7 @@ generation as PyMuPDF 1.28.2), MathJax 4.1.3 and Playwright's Chromium, on the p
     - path parts as (op, subpath range), with PyMuPDF's re/qu/fill-and-stroke conventions rebuilt (about 40 lines);
     - pictures, image masks, shadings, and white boxes, which are now kept as claimable items.
 
-  A structured-text pass over the same list gives tabs, ascender shares and words.
+  A structured-text pass over the same page gives tabs, ascender shares and words.
 - **The cache.** The raw trace is cached per PDF as binary typed arrays, keyed by the PDF's content hash, the mupdf
   version and the trace code. It replaces `pages/*.pkl.gz` (260 MB) and the names traces (133 MB), and there is no
   hand-bumped `VERSION`.

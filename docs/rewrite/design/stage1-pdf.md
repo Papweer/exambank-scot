@@ -55,7 +55,7 @@ Every course PDF was put through one mupdf.js device pass and one structured-tex
 - no ignore-text calls and no annotations; one scheme (AH GC 2024 MS) carries empty text form fields on 15 pages, which print nothing.
 
 **Speed.** The whole census (display lists, device pass without walking paths, structured text) took 72 s on one
-core.
+core. (The trace runs pages directly instead, 2.3; task 1.3 measures it.)
 - The slowest PDF is Higher Physics 2023 P at 1.1 s; its heaviest page took 0.93 s.
 - Walking paths adds about 1.4 million callbacks on that page. The earlier spike measured a full pass of it at 2.0 s.
 - So a full trace of every PDF is about 3 CPU-minutes.
@@ -131,6 +131,9 @@ channel for 0.4-1.5% of items (`#cccdcf` against `#cbcdcf`), because the draw de
 MuPDF's **SVG writer** (one rectangle; it rounds `255v + 0.5`) gave **13,314 of 13,314 identical** on N5 Physics 2023 P,
 Higher Physics 2024 MS and N5 GC 2024 P. Python's run had ICC colour management on (PyMuPDF never turns it off), as
 mupdf.js does by default.
+- Conversion needs the live colour space (a separation's tint transform, an ICC profile), so it happens in the trace.
+- Task 1.2 checked `colour.ts` on the same three documents, every glyph and drawing of Python's page caches by paint
+  number: **91,450 of 91,450 identical** (direct page runs). Grey goes through ICC profiles too: 0.5 is #7f807f.
 
 **Ink.** mupdf.js's text bounds are the font's box, not the glyph's ink: every space came out "taller than its box".
 Two ways to get a glyph's real shape were measured:
@@ -166,8 +169,19 @@ judges the effect on formulas (they become as tall as printed).
 - **Structured text clips by default.** MuPDF 1.28 spells PyMuPDF's flag 64 (`TEXT_CLIP`) `mediabox-clip`, and it
   is on unless `mediabox-clip=no`. It drops characters outside the clip path as well as the page: revised Higher 2014
   P page 11 loses 73 characters to it, N5 Physics 2020 P one to three a page. A bare `clip` is silently ignored.
+- **Display lists drop ops.** Running a page's display list skips ops whose bounds are empty, and clips left with
+  nothing inside: Word's zero-width spaces and the clips around them, 21 of 106 ops on Higher Physics 2024 MS page 1.
+  PyMuPDF ran pages directly (`fz_run_page`), so Python kept those spaces and counted them. The trace, structured text
+  and replay all run the page directly (`page.run`, `page.toStructuredText`); task 1.2's colour check found Python's
+  numbering exactly that way, and not from the list.
+- **Two numberings in Python.** Glyph `sq` comes from `get_texttrace`, which counts every paint call. Drawing `sq`
+  comes from `get_drawings`, which returns before counting a path with no lines or curves. The model keeps the first,
+  one numbering for glyphs, drawings and pictures, and `pagediff` maps drawing numbers by the empty paths before them.
+  The converter compared the two for paint order; where they disagreed, the rewrite's order is the right one.
+- **The text walk's font.** `Text.walk` hands every `showGlyph` one cached `Font` wrapper: it is never destroyed, and
+  the trace keeps its own (`new Font(font.pointer)`).
 - **Replay through tiles.** A filter device must pass a tile id of 0 to the device it feeds and return 0 itself, so
-  the list always sends the cell's content and the op numbering stays the trace's. Checked: every op of N5 GC 2014 P
+  the cell's content is always sent and the op numbering stays the trace's. Checked: every op of N5 GC 2014 P
   page 8 (8 tiles) and AH CS 2026 P pages 9 and 11, replayed into a draw device, gives the page's raster exactly
   (0 differing values in 6 million).
 
@@ -175,7 +189,7 @@ judges the effect on formulas (they become as tall as printed).
 
 ```
 pipeline/pdf/
-  mupdf.ts      the binding loaded once; release(), forget(); the mupdf version          ~40
+  mupdf.ts      release(), forget(), MuPDF's warnings kept from the console; the version  ~40
   trace.ts      traceDoc(bytes) -> RawDoc: the device pass, structured text, glyph kinds  ~330
   raw.ts        RawDoc <-> bytes (zstd); the cache (one file per PDF hash)               ~140
   colour.ts     colour conversion through the SVG writer, once per distinct colour        ~50
@@ -232,7 +246,6 @@ export interface RawKinds {               // one row per distinct (font object, 
   font: Uint16Array; gid: Uint32Array;
   adv: Float32Array;                      // advance, em
   ink: Float32Array;                      // 4n: ink box in em, y up (x0, y0, x1, y1), from the outline; NaN×4: no ink
-  bound: Float32Array;                    // 4n: MuPDF's bound of the glyph (Text.getBounds at the unit matrix), em, y up
   key: BigUint64Array;                    // the outline key (4.4)
   outline: string[];                      // the outline's path data (em, y up), kept for shape matching and replay checks
 }
@@ -240,7 +253,6 @@ export interface RawPage {
   box: [number, number, number, number];  // page.getBounds()
   ops: RawOps; glyphs: RawGlyphs; paths: RawPaths; images: RawImages;
   windows: Float64Array;                  // 4 per clip window (device space); window 0 is "no clip"
-  colours: Float32Array; colourCs: string[];   // (per page) distinct colours: components padded to 4, with cs names
 }
 export interface RawOps {                 // one row per device callback, in order (the replay's numbering)
   n: number;
@@ -250,7 +262,7 @@ export interface RawOps {                 // one row per device callback, in ord
   window: Int32Array;                     // the clip window in force (index into windows)
   alpha: Float32Array;                    // the call's alpha × every enclosing group's alpha
   mask: Uint8Array;                       // 1 inside a soft mask's definition (begin_mask … end_mask)
-  colour: Int32Array; colour2: Int32Array;   // fill (or text) colour index; stroke colour for a merged fill+stroke
+  colour: Int32Array; colour2: Int32Array;   // fill (or text) colour 0xRRGGBB, −1 none; colour2: a merged op's stroke
   ctm: Float32Array;                      // 6n
   first: Int32Array; count: Int32Array;   // its glyphs, subpath commands or image row
   extra: Float32Array;                    // 4n: stroke width·√|det ctm|, dash flag, even-odd, blend/group flags
@@ -283,16 +295,17 @@ export interface RawImages {
     diff's 0.01 pt.
   - If the page diff shows values flipping at a rounding boundary, the reading can repeat C's float steps with
     `Math.fround` instead; the raw data allows it.
-- **Colour indexes are per page.** A colour is converted once per (colour space, components) in a document, in the
-  reading, through `colour.ts`, with a per-document memo. Conversion is not done at trace time: it needs nothing but
-  the colour space name and components, so it can change without a retrace.
+- **Colours are converted in the trace**, once per distinct (colour space, components) in a document (`colour.ts`).
+  Conversion needs the live colour space (a separation's tint transform, an ICC profile), gone once the document
+  closes; `colour.ts` is part of the raw cache's stamp through `trace.ts`'s imports. Near-black settles to 0 in the
+  reading.
 
 **Encoding** (`raw.ts`):
-- a small JSON header (versions, hash, font names, colour space names, and each array's dtype, length and offset);
+- a small JSON header (versions, hash, font names, and each array's dtype, length and offset);
 - then the arrays' bytes, aligned to 8, compressed with zstd level 3 (`node:zlib`).
 
 **Cache file:** `courses/<course>/pipeline/cache/raw/<sha256>.bin`, the key being sha256 of the PDF, the mupdf version,
-`TRACE_VERSION` and the stamp of `trace.ts` and `glyphkeys.ts`. PDFs outside a course (`shared/font_sources/`, the
+`TRACE_VERSION` and the stamp of `trace.ts` and its imports (`colour.ts`, `glyphkeys.ts`). PDFs outside a course (`shared/font_sources/`, the
 voters of 5.6) are cached in `cache/pipeline/raw/` at the repository root (ignored by git).
 - **Size estimate:** 8.84 M glyphs × 37 bytes ≈ 330 MB raw for every course, about 120 MB after zstd, plus paths
   (about 60 MB). Python's page caches and name traces take 393 MB.
@@ -407,8 +420,8 @@ not. Keys depend on MuPDF's outline export, not its rasteriser. mupdf stays pinn
 
 A bitmap of a glyph, for shape matching (5.9, 5.11, the naming tool), is drawn from its outline on demand.
 
-The bound (for clip tests, section 5.3) is `Text.getBounds` of the glyph shown at the unit matrix: the font's box,
-which is what MuPDF's own clip tests use.
+Task 1.2 ran this over every course PDF: 222,945 distinct glyphs in 476 documents, every use aligned with its glyph,
+only the path commands M, L, H, V, C and Z, and at most 160 ms a document (AH Mathematics 2021 P, 2,017 glyphs).
 
 ## 5. Algorithms
 
@@ -417,21 +430,23 @@ which is what MuPDF's own clip tests use.
 ```
 doc = Document.openDocument(bytes, "application/pdf")
 for each page p:
-  page = doc.loadPage(p); list = page.toDisplayList(true)        // (annotations included, as PyMuPDF's run does)
-  run list through the trace device (5.2)
-  st = list.toStructuredText("preserve-ligatures,preserve-whitespace,mediabox-clip,use-cid-for-unknown-unicode")
+  page = doc.loadPage(p)
+  page.run(the trace device (5.2), identity)     // (directly, annotations included, as PyMuPDF's fz_run_page: a
+                                                 //  display list would drop ops with empty bounds, 2.3)
+  st = page.toStructuredText("preserve-ligatures,preserve-whitespace,mediabox-clip,use-cid-for-unknown-unicode")
       // (mediabox-clip is MuPDF 1.28's name for PyMuPDF's TEXT_CLIP, 64, on by default: it drops characters outside
       //  the clip path and the page; a bare "clip" would be silently ignored)
   walk st: for each char, record its origin on a 0.1 pt grid in `seen`; a "\t" also in `tabs`; for each font
     object not yet measured, its ascender share from the first upright char with a quad of positive height
   mark glyphs: flags |= 1 if an origin within one grid step either way is in seen (3 × 3 cells, as page.py does);
     flags |= 2 likewise against tabs
-  destroy st, list, page (in that order, after every callback wrapper is gone)
-for the document's distinct (font, gid): outline, ink box and key (4.4, one SVG writer pass); bound (Text.getBounds)
+  destroy st, page (after every callback wrapper is gone)
+for the document's distinct (font, gid): outline, ink box and key (4.4, one SVG writer pass)
 destroy doc
 ```
 
-- **Structured text** runs from the same display list, so its font pointers are the device's (35 of 35 checked).
+- **Structured text** runs the page again. Its fonts are the trace's objects: the trace holds a wrapper on each, so
+  the document keeps them loaded. A font pointer the trace did not see is matched by name (checked in task 1.3).
 - **Fonts** are identified by `font.pointer` while the document is open. The trace keeps one `Font` wrapper per pointer
   (so the pointer can't be reused) until the glyph kinds are done, then destroys them.
 
@@ -702,8 +717,8 @@ export function replayMany(doc: OpenDoc, page: number, jobs: { sel: Selection; t
 - **The filter device.** It counts callbacks exactly as the trace device did. For each op:
   - **clips, groups, masks and tiles** are always forwarded, so the target's state stays balanced (the spike showed
     MuPDF's SVG writer opens a clip or group only around content drawn inside it);
-  - **tiles** go to the target with a tile id of 0, and the filter returns 0 itself, so the list always sends the cell's
-    content and the numbering stays the trace's (checked on three pages with tiles: rasters identical);
+  - **tiles** go to the target with a tile id of 0, and the filter returns 0 itself, so the cell's content is always
+    sent and the numbering stays the trace's (checked on three pages with tiles: rasters identical);
   - **paint ops** are forwarded when `ops[i] = 1`;
   - **a partial text op** is rebuilt as a new `Text` with only the chosen glyphs (`showGlyph(font, trm, gid, ucs)` in
     walk order) and forwarded with the op's colour and alpha;
@@ -716,8 +731,10 @@ export function replayMany(doc: OpenDoc, page: number, jobs: { sel: Selection; t
   whose selection holds it. A page with five figures is run once.
 - **The guard.** Before forwarding, the op's kind is checked against the raw op table. A mismatch throws
   `PipelineError("REPLAY_DRIFT")`, which means the raw trace is stale.
-- **Open documents.** `OpenDoc` is a document and its display lists, opened lazily by the worker and kept in its LRU
-  with the `DocModel`.
+- **Open documents.** `OpenDoc` is an open document and its loaded pages, opened lazily by the worker and kept in its
+  LRU with the `DocModel`. Replay runs a page directly (`page.run`), so its numbering is the trace's by construction.
+  If replay's speed matters (measured in task 1.10), a page's display list can be cached instead, with an op map from
+  aligning its run against the raw ops (a list drops only ops with empty bounds and the clips left empty by them).
 
 ### 5.11 Outline characters (the trial, `outlines.ts`)
 
@@ -789,8 +806,8 @@ that find them again.
 |---|---|
 | `trace.test.ts` | On N5 Physics 2023 P page 3: glyph and op counts are stable; seq numbers rise and skip only on clips; every wrapper is released (a run under `--expose-gc` with a forced GC after the document is destroyed does not crash). |
 | `raw.test.ts` | Encode, decode and re-encode give identical bytes; a decoded document equals the original field by field. |
-| `colour.test.ts` | DeviceGray 0.5 is #808080; CMYK (0, 0, 0, 1) is near-black (0); a Separation Black tint matches its grey; the memo converts each colour once. |
-| `glyphkeys.test.ts` | Two subsets of the house sans in one document give the same outline key for "a"; a space has an empty outline (no ink); a tall bracket's ink box from its outline is taller than its 1-em box; the tight box of a curve is inside its control points' box. |
+| `colour.test.ts` | DeviceRGB passes through; DeviceGray 0.5 is #7f807f and CMYK (0, 0, 0, 1) #231f20, as PyMuPDF's conversion gives; near-black settles to 0; the memo converts each colour once. |
+| `glyphkeys.test.ts` | Subsets of the house sans in one document give one outline key for "a"; a space has no ink; "g"'s ink reaches below the baseline; the tight box of a curve is its extremes, not its control points. |
 | `geometry.test.ts` | PyMuPDF's box for an upright, a turned (90°), a mirrored and a flipped glyph, against values captured from PyMuPDF 1.28.2 by hand. |
 | `paths.test.ts` | Synthetic command lists: a closed axis-aligned 4-line path is one `re`, a stroked closed quadrilateral one `qu`, a fill then stroke one merged drawing, two subpaths 12 pt apart two parts, 401 subpaths one part; `_shown`'s along-a-line case. |
 | `readings.test.ts` | Synthetic glyph rows for each reading of 5.5, one case each, including the battery sign (flipped) and the twins at two sizes (Higher GC 2024 Q2's ⑥ read "66"). |
@@ -836,7 +853,7 @@ Each is one commit and is done when its tests pass and its check holds.
 | # | Task | Files | Depends | Check |
 |---|---|---|---|---|
 | 1.1 | Character classes: generator, table, module | `tools/gen_chars.py`, `shared/chars.json`, `core/chars.ts` | — | `chars.test.ts`; every code point of the papers' text classifies as Python does (a script over the census's characters). |
-| 1.2 | mupdf helpers, colour conversion, outline keys and ink boxes | `pdf/mupdf.ts`, `colour.ts`, `glyphkeys.ts` | 1.1 | tests; colours identical to Python on the three documents of 2.3; AH Mathematics 2017 P's 860 glyphs outlined in under 0.5 s. |
+| 1.2 | mupdf helpers, colour conversion, outline keys and ink boxes | `pdf/mupdf.ts`, `colour.ts`, `glyphkeys.ts` | 1.1 | tests; colours identical to Python on the three documents of 2.3; AH Mathematics 2017 P's 860 glyphs outlined in under 0.5 s. Done: 91,450 of 91,450 colours; 208 ms. |
 | 1.3 | The trace device and `traceDoc` | `pdf/trace.ts` | 1.2 | `trace.test.ts`; the census numbers of 2.1 reproduced for 10 PDFs; Higher Physics 2023 P traced in under 5 s. |
 | 1.4 | Raw encoding and the cache | `pdf/raw.ts` | 1.3 | `raw.test.ts`; every PDF of N5 Physics traced and cached; sizes recorded. |
 | 1.5 | Faces, symbols, names; the face table; re-keying | `pdf/faces.ts`, `symbols.ts`, `names.ts`, `shared/vocabulary.json` (`faces`), `tools/rekey.ts`, `shared/glyph_keys.json` | 1.4 | tests; the 125 hand-named keys found again (via `cache/oracle/glyph_keys.json`); frozen names written; unresolved count per course ≤ Python's. |
@@ -850,16 +867,16 @@ Each is one commit and is done when its tests pass and its check holds.
 
 ## 10. Risks
 
-- **Op numbering drift.** If mupdf's display list ever ran differently from the trace (another version), replay would
-  draw the wrong ops. The raw key includes the mupdf version, and replay checks op kinds (5.10).
+- **Op numbering drift.** If mupdf ever ran a page differently from the trace (another version), replay would draw
+  the wrong ops. The raw key includes the mupdf version, and replay checks op kinds (5.10).
 - **A mupdf upgrade** can change outline keys (MuPDF's outline export) and colours. mupdf stays pinned. An upgrade is a
   task of its own: `rekey --from <version>` maps keys by the glyphs' places, and the page diff is run against the
   previous version's page models.
 - **Structured-text origins.** Visibility and tabs depend on structured text reporting the same origins as the
-  device. Both come from one display list; the 0.1 pt grid with one cell of slack is Python's own.
+  device. Both are direct runs of the same page; the 0.1 pt grid with one cell of slack is Python's own.
 - **Votes per course.** A glyph named by votes in one course is not named in another. The frozen names and the shared
   voters cover today's cases.
-- **Memory.** A worker holding Higher Physics 2023 P's display lists: measured in task 1.3, reported to
+- **Memory.** A worker holding Higher Physics 2023 P open: measured in task 1.3, reported to
   `run-and-tools.md`'s pool sizing.
 
 ## 11. Changes to the architecture
