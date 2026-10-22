@@ -6,7 +6,10 @@
 // row's letters is dropped; a row of primes alone a little above another row joins it; rows are ordered by (top, left).
 // Words split a row at spaces and at gaps wider than WORD_GAP em.
 
-import { isSpace } from "../core/chars.ts";
+import { isAlnum, isDigit, isSpace, split as pySplit } from "../core/chars.ts";
+import { pyRound } from "../core/py.ts";
+import { SortedIndex } from "../core/spatial.ts";
+import { median } from "../core/stats.ts";
 import type { PageModel } from "../pdf/page.ts";
 
 export const BASELINE = 0.5;        // pt: glyphs whose baselines differ by less than this share a row
@@ -123,5 +126,219 @@ function onLetters(row: number[], a0: Float64Array, a1: Float64Array, space: boo
     while (lo < hi) { const mid = (lo + hi) >> 1; if (runs[mid]![0] < at) lo = mid + 1; else hi = mid; }
     const run = runs[lo - 1];
     if (run && run[0] + ON_LETTER < c && c < run[1] - ON_LETTER) dropped[k] = 1;
+  }
+}
+
+// ── Lines (stage1-text 5.2-5.3, from lines.py's lines): rows split into segments, line normalisations, scripts
+// attached to their bases; built once per page.
+
+export const SCRIPT_SIZE = 0.88;    // a script is set smaller than this share of its base's size
+export const SUP: [number, number] = [0.12, 0.8];   // a superscript's baseline this far above its base's, in base sizes
+export const SUB: [number, number] = [0.04, 0.55];  // a subscript's this far below
+export const NEAR = 0.6;            // em: a script starts (or, before its base, ends) within this of a base glyph
+export const TIE = 0.1;             // em: two bases a script stands this alike from are as near
+export const APART = 3.0;           // em: a row splits into segments at gaps wider than this
+export const WORDS = 3;             // words: a segment of this many is text, never a script
+export const RAISED: [number, number] = [0.15, 0.4];   // em: a decimal point printed as a raised full stop
+export const BRACKET_DRIFT = 0.25;  // em: a bracket MathType sets larger sits this far off its row's baseline
+export const BIG_OPS = "∫∑∏∮";
+export const BIG = 1.2;             // a big operator is set this much larger than its row or more
+export const DROP: [number, number] = [-0.1, 0.45];   // em of the operator: how far under its row's baseline it sits
+
+export interface Lines {
+  n: number;
+  order: Int32Array; start: Int32Array;    // glyph ids per line, sorted along
+  line: Int32Array;                 // per glyph: its line (−1 for a glyph no row holds)
+  lv: Int8Array;                    // per glyph: script level (0 base, +1 superscript, −1 subscript, summed along chains)
+  y: Float64Array;                  // per glyph: its y as the line reads it (a normalisation snaps some to a baseline)
+  c: Map<number, string>;           // per glyph: a character a normalisation changed ("." → "·")
+  baseline: Float64Array;           // per line: the median across of its level-0 glyphs (all, if none)
+}
+
+
+export function buildLines(pg: PageModel): Lines {
+  const g = pg.glyphs, rows = pg.rows(), n = g.n;
+  const y = Float64Array.from(g.y), c = new Map<number, string>(), lv = new Int8Array(n);
+  const space = (k: number) => isSpace(c.get(k) ?? g.c[k]!);
+  const ch = (k: number) => c.get(k) ?? g.c[k]!;
+  const dirOf = (k: number) => g.dir[k]!;
+  const dx = (k: number) => pg.glyphs.dir[k] === 0 ? 1 : 0;   // (only a level glyph's y ever changes: see across)
+  // across as lines.axes computes it, from the glyph's y as the line reads it
+  const across = (k: number) => (g.dir[k] === 0 ? y[k]! : g.across[k]! + (y[k]! - g.y[k]!) * dx(k));
+  const a0 = (k: number) => g.a0[k]!, a1 = (k: number) => g.a1[k]!;
+  const base = (sg: number[]) => median(sg.map(across));
+  const size = (sg: number[]) => { const s = sg.filter((k) => !space(k)); return s.length ? median(s.map((k) => g.size[k]!)) : g.size[sg[0]!]!; };
+  const levelDir = (k: number) => g.dir[k] === 0;
+  // (1) segments: rows split APART em, then where a base stands between script glyphs
+  let segs: number[][] = [];
+  for (let r = 0; r < rows.n; r++) {
+    let cur: number[] = [], end = 0;
+    for (const k of rows.order.subarray(rows.start[r]!, rows.start[r + 1]!)) {
+      if (cur.length && a0(k) - end > APART * g.size[k]!) { segs.push(cur); cur = []; }
+      cur.push(k);
+      end = cur.length === 1 ? a1(k) : Math.max(end, a1(k));
+    }
+    if (cur.length) segs.push(cur);
+  }
+  segs = betweenBases(segs);
+  segs = raisedPoints(segs);
+  segs = looseBrackets(segs);
+  segs = looseOperators(segs);
+  // (2) the script relation: candidates by baseline, in segment order as Python's loop took them
+  const info = segs.map((sg) => ({ b: base(sg), sz: size(sg), a0: a0(sg[0]!), a1: Math.max(...sg.map(a1)), d: dirOf(sg[0]!),
+    ok: sg.some((k) => isAlnum(ch(k))), worded: pySplit(sg.map(ch).join("")).length >= WORDS }));
+  const maxSize = Math.max(0, ...info.map((s) => s.sz)) / SCRIPT_SIZE, reach = Math.max(SUP[1], SUB[1]) * maxSize;
+  const byBase = new SortedIndex(Float64Array.from(info, (s) => s.b));
+  const home = new Map<number, [number, number, number]>();
+  info.forEach((s, i) => {
+    let best: [number, number, number, number] | null = null;
+    for (const j of [...byBase.range(s.b - reach, s.b + reach)].sort((p, q) => p - q)) {
+      const t = info[j]!;
+      if (j === i || t.d !== s.d || !t.ok || s.sz > SCRIPT_SIZE * t.sz) continue;
+      const up = t.b - s.b;
+      const l = SUP[0] * t.sz <= up && up <= SUP[1] * t.sz ? 1 : SUB[0] * t.sz <= -up && -up <= SUB[1] * t.sz ? -1 : 0;
+      if (!l || s.a0 > t.a1 + NEAR * t.sz || s.a1 < t.a0 - NEAR * t.sz) continue;
+      const touching = segs[j]!.filter((h) => !space(h) && (Math.abs(s.a0 - a1(h)) <= NEAR * t.sz || Math.abs(s.a1 - a0(h)) <= NEAR * t.sz
+        || (s.a0 < a1(h) && s.a1 > a0(h))));
+      if (!touching.length) continue;
+      const gap = (h: number) => Math.max(0, s.a0 - a1(h), a0(h) - s.a1);
+      let nearest = touching[0]!;
+      for (const h of touching) if (gap(h) < gap(nearest)) nearest = h;
+      if (s.sz > SCRIPT_SIZE * g.size[nearest]!) continue;
+      const near = Math.min(...touching.map(gap));
+      const tie = best ? Math.abs(Math.abs(up) - Math.abs(best[2])) <= TIE * t.sz : false;
+      if (!best || (Math.abs(up) < Math.abs(best[2]) && !tie) || (tie && near < best[3])) best = [j, l, up, near];
+    }
+    if (best) home.set(i, [best[0], s.worded ? 0 : best[1], best[2]]);
+  });
+  // (3) chains: each segment's root is its line; levels summed along the chain
+  const root = (i: number) => { const seen = new Set<number>(); while (home.has(i) && !seen.has(i)) { seen.add(i); i = home.get(i)![0]; } return i; };
+  const lines = new Map<number, number[]>();
+  segs.forEach((sg, i) => {
+    const r = root(i);
+    if (r !== i) {
+      let l = 0;
+      for (let k = i; k !== r; k = home.get(k)![0]) l += home.get(k)![1];
+      for (const k of sg) lv[k] = l;
+    }
+    const list = lines.get(r);
+    if (list) list.push(...sg); else lines.set(r, [...sg]);
+  });
+  const along = (k: number) => (levelDir(k) ? g.x[k]! : g.a0[k]!);
+  const keyed = [...lines.values()].map((ids, i) => {
+    const sorted = ids.map((k, p) => ({ k, p })).sort((a, b) => along(a.k) - along(b.k) || a.p - b.p).map((e) => e.k);
+    const zero = sorted.filter((k) => lv[k] === 0);
+    return { ids: sorted, i, top: Math.min(...(zero.length ? zero : sorted).map((k) => g.box[4 * k + 1]!)), left: Math.min(...sorted.map((k) => g.box[4 * k]!)) };
+  }).sort((a, b) => a.top - b.top || a.left - b.left || a.i - b.i);
+  const out: Lines = { n: keyed.length, order: new Int32Array(keyed.reduce((s, l) => s + l.ids.length, 0)), start: new Int32Array(keyed.length + 1),
+    line: new Int32Array(n).fill(-1), lv, y, c, baseline: new Float64Array(keyed.length) };
+  let at = 0;
+  keyed.forEach((l, li) => {
+    out.start[li] = at;
+    for (const k of l.ids) { out.order[at++] = k; out.line[k] = li; }
+    const zero = l.ids.filter((k) => lv[k] === 0);
+    out.baseline[li] = base(zero.length ? zero : l.ids);
+  });
+  out.start[keyed.length] = at;
+  return out;
+
+  /** lines.py's _between_bases: a segment of scripts split where a larger letter or digit stands between two of them */
+  function betweenBases(list: number[][]): number[][] {
+    const big = list.flat().filter((k) => isAlnum(ch(k))).map((k, p) => ({ k, p })).sort((a, b) => a0(a.k) - a0(b.k) || a.p - b.p).map((e) => e.k);
+    const starts = big.map(a0);
+    const lower = (v: number) => { let lo = 0, hi = starts.length; while (lo < hi) { const m = (lo + hi) >> 1; if (starts[m]! < v) lo = m + 1; else hi = m; } return lo; };
+    const result: number[][] = [];
+    for (const sg of list) {
+      const sz = Math.max(...sg.map((k) => g.size[k]!)), cut = [0], yb = base(sg), d = dirOf(sg[0]!);
+      const scripted = (h: number) => (SUP[0] * g.size[h]! <= across(h) - yb && across(h) - yb <= SUP[1] * g.size[h]!)
+        || (SUB[0] * g.size[h]! <= yb - across(h) && yb - across(h) <= SUB[1] * g.size[h]!);
+      for (let k = 1; k < sg.length; k++) {
+        const e1 = a1(sg[k - 1]!), b0 = a0(sg[k]!);
+        if (b0 - e1 < 0.3 * sz) continue;
+        const from = lower(e1 - 0.5), to = lower(b0);
+        for (let q = from; q < to; q++) {
+          const h = big[q]!;
+          if (SCRIPT_SIZE * g.size[h]! > sz && dirOf(h) === d && a1(h) <= b0 + 0.5 && scripted(h)) { cut.push(k); break; }
+        }
+      }
+      cut.forEach((a, q) => result.push(sg.slice(a, cut[q + 1] ?? sg.length)));
+    }
+    return result;
+  }
+
+  /** a full stop on a raised baseline between two digits of another segment is its decimal point "·", on its baseline */
+  function raisedPoints(list: number[][]): number[][] {
+    list.forEach((sg, k) => {
+      if (!sg.length || sg.some((q) => ch(q) !== ".")) return;
+      for (const d of [...sg]) {
+        const e0 = a0(d), e1 = a1(d);
+        for (let j = 0; j < list.length; j++) {
+          const other = list[j]!;
+          if (j === k || other.length < 2 || dirOf(other[0]!) !== dirOf(d) || other.every((q) => ch(q) === ".")) continue;
+          const up = base(other) - across(d);
+          if (!(RAISED[0] * g.size[d]! <= up && up <= RAISED[1] * g.size[d]!)) continue;
+          const left = other.some((q) => isDigit(ch(q)) && Math.abs(a1(q) - e0) <= 0.2 * g.size[d]!);
+          const right = other.some((q) => isDigit(ch(q)) && Math.abs(a0(q) - e1) <= 0.2 * g.size[d]!);
+          if (left && right) {
+            c.set(d, "·");
+            if (levelDir(d)) y[d] = pyRound(base(other), 2);
+            other.push(d);
+            sortAlong(other);
+            sg.splice(sg.indexOf(d), 1);
+            break;
+          }
+        }
+      }
+    });
+    return list.filter((sg) => sg.length);
+  }
+
+  /** brackets alone on a baseline of their own belong to the segment they stand against, on its baseline */
+  function looseBrackets(list: number[][]): number[][] {
+    const moved = new Set<number>();
+    list.forEach((sg, k) => {
+      if (!sg.length || sg.some((q) => !"()[]{}".includes(ch(q)))) return;
+      const against = (b: number, other: number[]) => Math.abs(base(other) - across(b)) <= BRACKET_DRIFT * g.size[b]!
+        && other.some((q) => Math.abs(a0(q) - a1(b)) <= 0.6 * g.size[b]! || Math.abs(a1(q) - a0(b)) <= 0.6 * g.size[b]!);
+      for (let j = 0; j < list.length; j++) {
+        const other = list[j]!;
+        if (j === k || moved.has(j) || !other.length || dirOf(other[0]!) !== dirOf(sg[0]!) || other.length < 2 || !sg.every((b) => against(b, other))) continue;
+        // (each bracket's y from the baseline with the ones before it in: Python extends from a generator)
+        for (const b of sg) { if (levelDir(b)) y[b] = pyRound(base(other), 2); other.push(b); }
+        sortAlong(other);
+        moved.add(k);
+        break;
+      }
+    });
+    return list.filter((sg, k) => !moved.has(k));
+  }
+
+  /** a big operator on a baseline of its own, larger and lower than a segment beside it, belongs to that segment */
+  function looseOperators(list: number[][]): number[][] {
+    const beside = (op: number, q: number) => Math.abs(a0(q) - a1(op)) <= NEAR * g.size[op]! || Math.abs(a1(q) - a0(op)) <= NEAR * g.size[op]!;
+    const against = (op: number, other: number[]) => {
+      const drop = across(op) - base(other);
+      return g.size[op]! >= BIG * size(other) && DROP[0] * g.size[op]! <= drop && drop <= DROP[1] * g.size[op]!
+        && other.some((q) => !space(q) && beside(op, q));
+    };
+    list.forEach((sg, k) => {
+      for (const op of sg.filter((q) => BIG_OPS.includes(ch(q)))) {
+        if (sg.some((q) => !BIG_OPS.includes(ch(q)) && !space(q) && beside(op, q))) continue;
+        const homes = list.filter((other, j) => j !== k && other.length && dirOf(other[0]!) === dirOf(op) && other.some((q) => isAlnum(ch(q))) && against(op, other));
+        if (!homes.length) continue;
+        let other = homes[0]!;
+        for (const h of homes) if (Math.abs(across(op) - base(h)) < Math.abs(across(op) - base(other))) other = h;
+        if (levelDir(op)) y[op] = pyRound(base(other), 2);
+        other.push(op);
+        sortAlong(other);
+        sg.splice(sg.indexOf(op), 1);
+      }
+    });
+    return list.filter((sg) => sg.length);
+  }
+
+  function sortAlong(list: number[]): void {
+    const sorted = list.map((k, p) => ({ k, p })).sort((a, b) => (levelDir(a.k) ? g.x[a.k]! : g.a0[a.k]!) - (levelDir(b.k) ? g.x[b.k]! : g.a0[b.k]!) || a.p - b.p);
+    sorted.forEach((e, i) => { list[i] = e.k; });
   }
 }

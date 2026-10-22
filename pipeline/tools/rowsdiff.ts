@@ -10,7 +10,7 @@ import { allCourses, loadCourse } from "../core/course.ts";
 import { ROOT } from "../core/root.ts";
 import { buildNames } from "../pdf/names.ts";
 import { loadDoc, type PageModel } from "../pdf/page.ts";
-import { buildRows } from "../text/rows.ts";
+import { buildLines, buildRows } from "../text/rows.ts";
 
 /** two pages a course (its latest paper's 4th page, its scheme's 4th), and the pages the design names */
 function sample(): string[] {
@@ -29,13 +29,13 @@ const specs = process.argv.slice(2).length ? process.argv.slice(2) : sample();
 const byCourse = new Map<string, string[]>();
 for (const s of specs) { const [c, rest] = s.split("/") as [string, string]; (byCourse.get(c) ?? byCourse.set(c, []).get(c)!).push(rest); }
 
-let pages = 0, rowsSame = 0, rowsDiff = 0, wordsSame = 0, wordsDiff = 0, ordered = 0;
+let pages = 0, rowsSame = 0, rowsDiff = 0, wordsSame = 0, wordsDiff = 0, ordered = 0, linesSame = 0, linesDiff = 0, linesOrdered = 0;
 for (const [c, list] of byCourse) {
   const course = loadCourse(c), names = buildNames(course);
   const lines = execFileSync(path.join(ROOT, ".venv", "bin", "python"), [path.join(ROOT, "tools", "rows_json.py"), c, ...list],
     { env: { ...process.env, COURSE: c }, maxBuffer: 1 << 28 }).toString().trim().split("\n");
   for (const line of lines) {
-    const py = JSON.parse(line) as { source: string; page: number; rows: G[][]; words: G[][][] };
+    const py = JSON.parse(line) as { source: string; page: number; rows: G[][]; words: G[][][]; lines: [string, number, number, number][][] };
     const pg: PageModel = loadDoc(course, py.source, names).page(py.page), g = pg.glyphs, rows = buildRows(pg);
     const ident = (k: number): G => ["", g.x[k]!, g.y[k]!];
     const ours: G[][] = [], words: G[][][] = [];
@@ -59,8 +59,17 @@ for (const [c, list] of byCourse) {
     pyRows.forEach((r) => { if (!oursHas.has(r)) { rowsDiff++; if (shown.length < 3) shown.push(`Python's alone: ${r.slice(0, 200)}`); } });
     const common = mine.filter((r) => pyHas.has(r)), pyCommon = pyRows.filter((r) => oursHas.has(r));
     if (key(common) !== key(pyCommon)) { ordered++; shown.push("the same rows in another order"); }
+    // lines: glyphs by origin as the line reads it, with their levels
+    const ln = buildLines(pg), lineKey = (l: [number, number, number][]) => key(l);
+    const oursLines = Array.from({ length: ln.n }, (_, i) => lineKey([...ln.order.subarray(ln.start[i]!, ln.start[i + 1]!)].map((k) => [g.x[k]!, ln.y[k]!, ln.lv[k]!])));
+    const pyLines = py.lines.map((l) => lineKey(l.map((e) => [e[1], e[2], e[3]])));
+    const pyL = new Set(pyLines), ourL = new Set(oursLines);
+    for (const l of oursLines) { if (pyL.has(l)) linesSame++; else { linesDiff++; if (shown.length < 6) shown.push(`line, ours alone: ${l.slice(0, 220)}`); } }
+    for (const l of pyLines) if (!ourL.has(l)) { linesDiff++; if (shown.length < 6) shown.push(`line, Python's alone: ${l.slice(0, 220)}`); }
+    if (key(oursLines.filter((l) => pyL.has(l))) !== key(pyLines.filter((l) => ourL.has(l)))) { linesOrdered++; shown.push("the same lines in another order"); }
     if (shown.length) console.log(`${c}/${py.source} p${py.page + 1}: ${ours.length} rows against ${py.rows.length}\n  ${shown.join("\n  ")}`);
   }
 }
 console.log(`${pages} pages: rows ${rowsSame} the same, ${rowsDiff} not; words of ${wordsSame} rows the same, ${wordsDiff} not; ${ordered} pages ordered otherwise`);
-process.exitCode = rowsDiff || wordsDiff ? 1 : 0;
+console.log(`lines ${linesSame} the same, ${linesDiff} not; ${linesOrdered} pages ordered otherwise`);
+process.exitCode = rowsDiff || wordsDiff || linesDiff ? 1 : 0;

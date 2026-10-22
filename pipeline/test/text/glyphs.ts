@@ -1,5 +1,20 @@
-// Synthetic page glyphs for the text tests: as the page model would hold them (a0, a1, across as read.ts sets them).
+// Synthetic page glyphs for the text tests: as the page model would hold them (a0, a1, across as read.ts sets them),
+// boxes as Python's tests made them (0.75 em over the baseline, 0.25 under), widths from sqa-font's when not given.
+import fs from "node:fs";
+import path from "node:path";
+import { ROOT } from "../../core/root.ts";
 import type { Glyphs, PageModel } from "../../pdf/page.ts";
+import { buildRows } from "../../text/rows.ts";
+
+const metrics = JSON.parse(fs.readFileSync(path.join(ROOT, "site", "fonts", "metrics.json"), "utf8")).Regular as { adv: Record<string, number>; upem: number };
+export const width = (c: string, sz: number) => ((metrics.adv[c] ?? 500) / metrics.upem) * sz;
+
+/** Python's word(): glyphs set one after another from x */
+export function word(text: string, x: number, o: Partial<Spec> = {}): Spec[] {
+  const out: Spec[] = [];
+  for (const c of text) { const w = width(c, o.sz ?? 11); out.push({ ...o, c, x, y: o.y ?? 100, w }); x += w; }
+  return out;
+}
 
 export interface Spec { c: string; x: number; y: number; sz?: number; w?: number; dir?: number }
 
@@ -16,7 +31,7 @@ export function page(specs: Spec[]): PageModel {
   specs.forEach((s, k) => {
     const sz = s.sz ?? 10, w = s.w ?? 0.5 * sz;
     if ((s.dir ?? 0) === 0) {
-      g.box.set([s.x, s.y - 0.8 * sz, s.x + w, s.y + 0.2 * sz], 4 * k);
+      g.box.set([s.x, s.y - 0.75 * sz, s.x + w, s.y + 0.25 * sz], 4 * k);
       g.a0[k] = s.x; g.a1[k] = s.x + w; g.across[k] = s.y;
     } else {                                     // (turned a quarter: up the page, dir (0, -1))
       g.box.set([s.x - 0.8 * sz, s.y - w, s.x + 0.2 * sz, s.y], 4 * k);
@@ -24,6 +39,8 @@ export function page(specs: Spec[]): PageModel {
     }
   });
   const empty = { n: 0 } as never;
-  const pg = { doc: "test", index: 0, w: 600, h: 800, glyphs: g, drawings: empty, pictures: empty, paintOuts: empty } as unknown as PageModel;
+  let rows: ReturnType<typeof buildRows> | undefined;
+  const pg = { doc: "test", index: 0, w: 600, h: 800, glyphs: g, drawings: empty, pictures: empty, paintOuts: empty,
+    rows: () => (rows ??= buildRows(pg)) } as unknown as PageModel;
   return pg;
 }

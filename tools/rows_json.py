@@ -20,7 +20,8 @@ def main():
             pg = pickle.load(fh)
         rows = lines.rows(pg["glyphs"])
         out = {"source": source, "page": int(page), "rows": [[ident(g) for g in r] for r in rows],
-               "words": [[[ident(g) for g in w] for w in lines.words(r)] for r in rows]}
+               "words": [[[ident(g) for g in w] for w in lines.words(r)] for r in rows],
+               "lines": [[[g["c"], g["x"], g["y"], g["lv"]] for g in ln] for ln in lines.lines(pg["glyphs"])]}
         sys.stdout.write(json.dumps(out, ensure_ascii=False) + "\n")
 
 
