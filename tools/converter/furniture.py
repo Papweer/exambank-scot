@@ -58,6 +58,7 @@ CONNECTIVES = {"and"}                 # header words that make no header alone
 LABELISH = re.compile(rf"^(\d{{1,2}}\.?|\((?:{LETTER}|{ROMAN}|{CAPITAL}|{SUBROMAN})\)|{LETTER}|{ROMAN})$")
 TOTAL = re.compile(r"^\((\d{1,2})\)$")
 REPEATS = 3
+RULE_EDGE = 0.25     # pt: half a rule's thickness (a header's column rules end on the rule under it)
 SENTENCE = 6         # words: a row this long printed in a page's body is content, though repeated at pages' tops
 DRAWN = CONFIG.get("unknown_faces") == "drawn"   # course.json: text a paper prints in a face none of faces.FAMILIES is
                                                  # drawn, not text (Computing Science's mock pages and logos; a science's
@@ -273,7 +274,11 @@ def furniture(src):
             for g in pg["glyphs"]:                        # a mock page's Myriad): drawn as its figure's (figures.py)
                 if g["n"] not in mark and not g["c"].isspace() and family(g["f"]) not in KNOWN:
                     mark[g["n"]] = "drawn text"
-        bands = _header_bands(header_rows, [d["r"] for d in pg["drawings"] if d["fill"] and d["fill"] != "#ffffff"])
+        heads = {id(r) for r in header_rows}
+        bands = _header_bands(header_rows, [d["r"] for d in pg["drawings"] if d["fill"] and d["fill"] != "#ffffff"],
+                              [lines.box(r) for r in page_rows[pno] if id(r) not in heads],
+                              [d["r"] for d in pg["drawings"]
+                               if d["r"][3] - d["r"][1] <= 1.5 and d["r"][2] - d["r"][0] >= 20])
         for row in later:
             b = lines.box(row)
             if any(y0 <= b[1] and b[3] <= y1 for y0, y1 in bands):
@@ -339,10 +344,14 @@ def _rule_pieces(pg, marks):
         todo = kept
 
 
-def _header_bands(rows, shades=(), join=20.0, below=8.0, above=4.0, frame=1.0):
+def _header_bands(rows, shades=(), texts=(), rules=(), join=20.0, below=8.0, above=4.0, frame=1.0):
     """the vertical bands of the page's header rows, clustered (rows within `join` pt are one header), each grown to
-    the shading its titles are set on (a marking table's grey cells, ending within `join` of them) and the rules
-    framing it"""
+    the shading its titles are set on (a marking table's grey cells, ending within `join` of them), then to empty
+    shading adjoining it and ending within `join` of it (no text of `texts` on it: the cell under old AH Chemistry's
+    titles, shaded apart; N5 Graphic Communication 2018's header cells round two lines of titles), and to the
+    horizontal rules just over and under it (`rules` at one height spanning half its titles' width or more, within
+    `join`: old AH Chemistry 2012's header cells and old AH Physics', unshaded, twice the titles' height), so that the
+    rules framing it lie within it"""
     bands = []
     for b in sorted((lines.box(r) for r in rows), key=lambda b: b[1]):     # (top down)
         if bands and b[1] - bands[-1][1] <= join:
@@ -356,6 +365,22 @@ def _header_bands(rows, shades=(), join=20.0, below=8.0, above=4.0, frame=1.0):
         for s in shades:
             if s[1] >= y0 - join and s[3] <= y1 + join and any(centre_in(b, s) for b in boxes):
                 lo, hi = min(lo, s[1] - frame), max(hi, s[3] + frame)
+        left, right = min(b[0] for b in boxes), max(b[2] for b in boxes)
+        span = right - left
+        across = lambda y: sum(r[2] - r[0] for r in rules if abs(r[1] - y) < 0.5) >= span / 2   # (the table's rule,
+        top = max((r[1] for r in rules if y0 - join <= r[3] <= y0 and across(r[1])), default=None)   # never a
+        under = min((r for r in rules if y1 <= r[1] <= y1 + join and across(r[1])),     # fraction's bar; the nearest
+                    key=lambda r: r[1], default=None)                                    # to the titles: its own)
+        if top is not None:
+            lo = min(lo, top - frame)
+        if under is not None:                         # (to its top edge: the rule under a header is its first
+            hi = max(hi, under[1] + RULE_EDGE)        #  row's top border too, revised Higher Chemistry 2012's)
+        reach = hi + join
+        for s in sorted(shades, key=lambda s: s[1]):
+            if lo - join <= s[1] <= hi < s[3] <= reach and min(s[2] - s[0], s[3] - s[1]) > 2 * frame \
+                    and s[0] < right and s[2] > left and not any(centre_in(t, s) for t in texts):
+                                                  # (a cell's shading under the titles, not a rule drawn filled)
+                lo, hi = min(lo, s[1] - frame), s[3] + frame
         out.append((lo, hi))
     return out
 

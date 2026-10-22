@@ -59,6 +59,10 @@ def test_a_marking_tables_header_takes_its_shading_and_frame():
     assert _header_bands([titles]) == [(74.0, 95.0)]
     assert _header_bands([titles], [[-4.0, 68.6, 40.0, 102.7]]) == [(67.6, 103.7)]
     assert _header_bands([titles], [[60.0, 68.6, 90.0, 102.7]]) == [(74.0, 95.0)]       # (shading beside it)
+    assert _header_bands([titles], [[-4.0, 68.6, 40.0, 87.5], [-4.0, 87.5, 40.0, 100.0]]) == [(67.6, 101.0)]
+                                                       # (an empty shaded cell under the titles' own)
+    assert _header_bands([titles], (), (), [[-10.0, 66.0, 40.0, 66.5], [-10.0, 99.0, 40.0, 99.5], [0.0, 104.0, 8.0, 104.5]]) \
+        == [(65.0, 99.25)]                             # (to the rules over and under, but not a short bar's)
 
 
 def test_dashed_lines_make_no_table():

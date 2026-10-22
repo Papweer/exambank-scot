@@ -665,12 +665,15 @@ def _row_pictures(pictures, rect):
     for i, p in enumerate(pictures):
         x0, y0, x1, y1 = p["r"]
         top, foot = max(y0, rect[1]), min(y1, rect[3])
-        if x1 > rect[0] and x0 < rect[2] and foot - top > ROW_PICTURE:
-            out.append((i, p if (top, foot) == (y0, y1) else {**p, "r": [x0, top, x1, foot]}))
+        if (top, foot) == (y0, y1):                     # (within the region's height: by its centre, as on the
+            if centre_in(p["r"], rect, 1):              #  paper; however small, old AH Chemistry 2010 Q8's ⇌ drawn
+                out.append((i, p))                      #  in strips 0.3 pt tall)
+        elif x1 > rect[0] and x0 < rect[2] and foot - top > ROW_PICTURE:
+            out.append((i, {**p, "r": [x0, top, x1, foot]}))
     return out
 
 
-ROW_PICTURE = 3.0    # pt: a picture reaching less far than this into a scheme region is the next row's
+ROW_PICTURE = 3.0    # pt: a picture across a scheme region's edge reaching less far than this into it is the next row's
 
 
 def _drawn_text(src, page, rect):

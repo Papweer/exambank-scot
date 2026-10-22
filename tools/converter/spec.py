@@ -113,11 +113,33 @@ def _fill_gaps(pieces, segments, lead_key=None, src=None):
                                                             # the band its region's (Higher Graphic Communication 2017
                                                             # Q1 (d)'s handlebars at a page's top)
             r["rect"] = [r["rect"][0], top, r["rect"][2], r["rect"][3]]
-        else:
-            before[-1][1]["regions"].append(band)
+        elif (band := _past_header(src, band) if lead_key and src else band) is not None:
+            before[-1][1]["regions"].append(band)           # (never a scheme page's repeated header: its words
+                                                            # furniture, its shading and rules would show as an empty
+                                                            # row, old AH Chemistry's set lower on each page)
     for p in pieces:
         p["regions"].sort(key=lambda r: (r["page"], r["rect"][1]))
     return pieces
+
+
+def _past_header(src, band):
+    """a scheme page's band less the repeated header it prints at its top: the band as it is unless all its text is
+    that header's (a "(continued)" line is its row's) and it has no picture; else what lies under the header if
+    anything is drawn there (the empty foot of a row run on: revised Higher 2012 Q22's cells), or None"""
+    from converter.furniture import furniture
+    from converter.page import pages
+    pg, fu = pages(src)[band["page"]], furniture(src)[band["page"]]
+    x0, y0, x1, y1 = band["rect"]
+    within = lambda b, top=y0: x0 <= (b[0] + b[2]) / 2 <= x1 and top <= (b[1] + b[3]) / 2 <= y1
+    text = [g for g in pg["glyphs"] if not g["c"].isspace() and within(g["bb"])]
+    if not text or any(fu["glyphs"].get(g["n"]) not in ("header", "repeated") for g in text) \
+            or any(within(p["r"]) for p in pg["pictures"]):
+        return band
+    foot = max([g["bb"][3] for g in text] + [d["r"][3] for i, d in enumerate(pg["drawings"])
+                                             if within(d["r"]) and fu["drawings"].get(i) in ("header", "repeated")])
+    if any(within(d["r"], foot) for i, d in enumerate(pg["drawings"]) if i not in fu["drawings"]):
+        return {**band, "rect": [x0, foot, x1, y1]}
+    return None
 
 
 def spec(qid):
@@ -150,6 +172,9 @@ def spec(qid):
              if sg["rect"][3] < was["rect"][3]}
     ms_pieces = [{"key": label, "regions": _within(regions, moved), "labels": []}
                  for label, regions in pidx["ms"].items() if regions]
+    if not ms_pieces and out["ms_segments"]:            # (a scheme labelling none of the paper's parts marks the
+        ms_pieces = [{"key": "q", "regions": out["ms_segments"], "labels": []}]   # question whole: old AH
+                                                        # Mathematics 2009 Q13's (i) and (ii), its scheme shown empty)
     _attach(ms_pieces, [{"part": label, "page": lab["page"], "box": lab["rect"], "text": lab["text"]}
                         for label, lab in (pidx.get("ms_lab") or {}).items() if lab])
     out["ms_pieces"] = _snap_rows(_fill_gaps(ms_pieces, out["ms_segments"], lead_key="q", src=out["ms"]), out["ms"])
