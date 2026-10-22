@@ -5,8 +5,8 @@
 // TRACE_VERSION and the trace's code (trace.ts and its imports). Writing a new key deletes the name's other files, so
 // the cache never holds more than one trace a PDF.
 //   encodeRaw(raw) -> bytes; decodeRaw(bytes) -> RawDoc
-//   rawDoc(course, source): from the cache, else traced and cached
-//   rawOf(pdf, dir, name): the same for any PDF (shared/font_sources' voters are cached outside a course)
+//   rawDoc(course, source, {force}): from the cache, else (or with force) traced and cached
+//   rawOf(pdf, dir, name, {force}): the same for any PDF (shared/font_sources' voters are cached outside a course)
 //   rawKey(pdf): the key its trace is cached under
 
 import fs from "node:fs";
@@ -72,12 +72,14 @@ export function rawKey(pdf: string): string {
   return stamp(fileStamp(pdf), MUPDF_VERSION, TRACE_VERSION, moduleStamp(TRACE_CODE)).slice(0, 16);
 }
 
-export function rawOf(pdf: string, dir: string, name: string): RawDoc {
+export function rawOf(pdf: string, dir: string, name: string, opts: { force?: boolean } = {}): RawDoc {
   const key = rawKey(pdf), file = path.join(dir, `${name}-${key}.bin`);
-  try {
-    return decodeRaw(fs.readFileSync(file));
-  } catch (e) {
-    if ((e as NodeJS.ErrnoException).code !== "ENOENT") process.emitWarning(`raw: ${file} unreadable, traced again: ${e}`);
+  if (!opts.force) {
+    try {
+      return decodeRaw(fs.readFileSync(file));
+    } catch (e) {
+      if ((e as NodeJS.ErrnoException).code !== "ENOENT") process.emitWarning(`raw: ${file} unreadable, traced again: ${e}`);
+    }
   }
   const raw = traceDoc(fs.readFileSync(pdf));
   writeAtomic(file, encodeRaw(raw));
@@ -86,6 +88,6 @@ export function rawOf(pdf: string, dir: string, name: string): RawDoc {
   return raw;
 }
 
-export function rawDoc(course: Course, source: SourceName): RawDoc {
-  return rawOf(course.pdf(source), path.join(course.path.cache, "raw"), source);
+export function rawDoc(course: Course, source: SourceName, opts: { force?: boolean } = {}): RawDoc {
+  return rawOf(course.pdf(source), path.join(course.path.cache, "raw"), source, opts);
 }

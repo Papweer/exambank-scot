@@ -1,0 +1,75 @@
+// A pool worker (run-and-tools 5.2): takes one task at a time from the pool, runs its kind's handler, and posts the
+// result back, with where it stands while it runs (so a timeout names the node) and its memory after.
+//   serveTasks(handlers): the message loop (the pipeline's worker below; test workers bring their own handlers)
+//   Task, Result, Failure, Handler: the protocol
+// MuPDF's WebAssembly memory is read through the module object mupdf.js takes from globalThis.$libmupdf_wasm_Module,
+// set here before anything imports mupdf: handlers import their modules lazily.
+
+import v8 from "node:v8";
+import { isMainThread, parentPort, workerData } from "node:worker_threads";
+import { Code, PipelineError } from "../core/errors.ts";
+
+const wasmModule: { HEAPU8?: Uint8Array } = ((globalThis as Record<string, unknown>).$libmupdf_wasm_Module ??= {}) as never;
+
+export interface Task {
+  kind: string;                       // "trace", "index", "question", "compare" (and a test's own)
+  course: string;
+  key: string;                        // a source, paper or question id
+  docs: string[];                     // the sources it reads (the scheduler's affinity)
+  cost: number;                       // expected ms
+  force?: boolean;                    // trace: again, even when cached
+  stages?: string[];
+}
+export interface Failure { code: string; message: string; at?: string }
+export interface Result {
+  key: string; kind: string; course: string;
+  ok: boolean;
+  ms: number;
+  error?: Failure;
+  detail?: unknown;                   // what the handler returned
+  memory?: { heapMB: number; wasmMB: number };
+}
+export type Handler = (task: Task, at: (node: string) => void) => unknown;
+export type Message = { progress: { key: string; node: string } } | { result: Result };
+
+export function memory(): { heapMB: number; wasmMB: number } {
+  return { heapMB: v8.getHeapStatistics().used_heap_size / 1e6, wasmMB: (wasmModule.HEAPU8?.length ?? 0) / 1e6 };
+}
+
+export function serveTasks(handlers: Readonly<Record<string, Handler>>): void {
+  const port = parentPort;
+  if (!port) throw new Error("serveTasks: not in a worker");
+  port.on("message", async (task: Task) => {
+    const t0 = performance.now();
+    let node = task.kind;
+    const at = (n: string) => {
+      node = n;
+      port.postMessage({ progress: { key: task.key, node: n } } satisfies Message);
+    };
+    const base = { key: task.key, kind: task.kind, course: task.course };
+    let result: Result;
+    try {
+      const handler = handlers[task.kind];
+      if (!handler) throw new PipelineError(Code.BAD_INPUT, `no handler for a ${task.kind} task`);
+      const detail = await handler(task, at);
+      result = { ...base, ok: true, ms: performance.now() - t0, detail };
+    } catch (e) {
+      const code = e instanceof PipelineError ? e.code : Code.THROWN;
+      result = { ...base, ok: false, ms: performance.now() - t0, error: { code, message: e instanceof Error ? e.message : String(e), at: node } };
+    }
+    result.memory = memory();
+    port.postMessage({ result } satisfies Message);
+  });
+}
+
+const HANDLERS: Readonly<Record<string, Handler>> = {
+  async trace(task, at) {
+    const { loadCourse } = await import("../core/course.ts");
+    const { rawDoc } = await import("../pdf/raw.ts");
+    at("trace");
+    const raw = rawDoc(loadCourse(task.course), task.key, { force: task.force });
+    return { pages: raw.pages.length, notes: raw.notes };
+  },
+};
+
+if (!isMainThread && (workerData as { pipeline?: boolean } | null)?.pipeline) serveTasks(HANDLERS);

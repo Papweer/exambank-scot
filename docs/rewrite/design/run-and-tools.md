@@ -277,7 +277,10 @@ export class Pool {
 ```
 
 - **Size.** The default is `min(availableParallelism() − 2, floor(freemem() / perWorkerMB))`, at least 1.
-  - `perWorkerMB` is measured in task 4.3 (planned: 500 MB, of which MathJax is about 230 MB);
+  - `perWorkerMB` is 500 MB. Task 4.3 measured tracing every course with `--all-courses`: 476 PDFs in 25 s with 13
+    workers, the most a worker held 157 MB (V8 heap and MuPDF's memory), the process's peak 2.4 GB (about 185 MB a
+    worker). The rest is for a worker's documents (the LRU below) and MathJax (about 230 MB): measured again in task
+    4.7, when workers hold both;
   - `--workers` overrides it;
   - the main thread prints the size and the reason ("12 workers: 14 cores, 7.1 GB free").
 - **Workers are persistent.** Each loads mupdf at start and MathJax on its first formula (stage 3). Each keeps:
@@ -286,11 +289,12 @@ export class Pool {
   - the course data of every course it has seen.
 - **Replacement.** WebAssembly memory never shrinks, so a worker is replaced after 200 tasks (`--recycle N`). The old
   worker finishes its task first.
-  - Task 4.3 checks whether mupdf's WebAssembly memory can be read from inside a worker. Emscripten's module object may
-    be reachable through `globalThis.$libmupdf_wasm_Module` set before the import.
-  - If it can, a worker is also replaced when its V8 heap plus that memory pass 1.5 × `perWorkerMB`.
-  - If not, the process's RSS, sampled by the main thread, caps the pool instead: no new task starts while RSS is
-    over 80% of the memory that was free at start.
+  - MuPDF's WebAssembly memory can be read from inside a worker (task 4.3): `worker.ts` sets
+    `globalThis.$libmupdf_wasm_Module` before anything imports mupdf, and mupdf.js puts `HEAPU8` on it. Each result
+    carries the worker's V8 heap and that memory, and a worker is replaced after its task when they pass
+    1.5 × `perWorkerMB`.
+  - Handlers import their modules lazily, so the module object is set first; tests bring their own worker with
+    `serveTasks(handlers)`.
 - **Results** come back by `postMessage` with the files' `ArrayBuffer`s in the transfer list, so they are not copied.
   The main thread writes files (`export/q/…`) and the database.
 - **One course or all.** A task names its course. With `--all-courses` the tasks of every course share one pool, and
@@ -501,7 +505,7 @@ filters and verdicts.
 |---|---|---|---|---|---|
 | 4.1 | Course, JSON, errors, stamps | `core/course.ts`, `json.ts`, `errors.ts`, `stamp.ts` | 1 | — | tests. |
 | 4.2 | The store | `core/store.ts` | 1 | 4.1 | test. |
-| 4.3 | Pool, worker, scheduler, watchdog; the CLI with `trace` and `index` | `run/pool.ts`, `worker.ts`, `scheduler.ts`, `watchdog.ts`, `cli.ts` | 1 | 1.4, 4.2 | `pool.test.ts`; every course traced with `--all-courses`; `perWorkerMB` measured and set. |
+| 4.3 | Pool, worker, scheduler, watchdog; the CLI with `trace` (`index` comes with task 3.8) | `run/pool.ts`, `worker.ts`, `scheduler.ts`, `watchdog.ts`, `cli.ts`, `progress.ts` (its line and summary; the rest in 4.7) | 1 | 1.4, 4.2 | `pool.test.ts`; every course traced with `--all-courses`; `perWorkerMB` measured and set. Done: 476 PDFs in 25 s, 2.4 GB peak. |
 | 4.4 | Trace hooks | `core/trace.ts` | 1 | — | A rule traced in a test; off-cost under 1% on the rows test. |
 | 4.5 | regress import and diff (page, measures and index snapshots too) | `tools/regress.ts` | 1 | 4.2 | Python's snapshot imports for every course; a self-diff is empty. |
 | 4.6 | explain skeleton: glyphs, rows, page `--svg`, index | `tools/explain.ts` | 1 | 2.5, 3.8 | Prints for a question of each course. |
