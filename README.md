@@ -97,6 +97,8 @@ npm run test:editor                         # the whole question editor, a few m
 - `docs/subjects.md`: every SQA subject's exams, what the site must handle for them and what to build.
 - `docs/fonts.md`: sqa-font and sqa-code: traced from the designs the papers print, built, checked.
 - `docs/known_issues.md`: what is wrong and left for later.
+- `docs/typescript_rewrite.md`: the plan to move the conversion and comparison to TypeScript (simpler and faster),
+  with the module-by-module analysis it rests on in `docs/rewrite/`.
 
 ## Working on it
 
