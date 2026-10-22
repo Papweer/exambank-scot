@@ -5,13 +5,13 @@ The conversion and comparison system moves from Python to TypeScript, run by Nod
 today and where it wastes time, and rules fitted to particular questions are replaced by general ones where a general
 rule can be stated. Output may change wherever each change is an improvement.
 
-Status: **a plan, nothing built yet.** Written 2026-10-22 and revised three times the same day with the user's
+Status: **settled, nothing built yet.** Written 2026-10-22 and revised four times the same day with the user's
 answers:
 - the rewrite comes before any new subject;
 - the whole conversion is finished before the site goes public;
 - no working conversion has to be kept along the way.
 
-The one question still open, re-setting (section 14.1), is explained in section 14 with the answered ones.
+Every question is answered (section 15); section 14 explains the ones that needed measuring.
 
 It rests on:
 - a profile of the converter and the comparison (section 2);
@@ -338,7 +338,7 @@ different constants, and the integral gap, the tall-bracket threshold and the ar
 - **Re-setting:**
   - one room computation, from the strokes of what stands beside a text, not their boxes;
   - each document at its printed size, never above the house size, and the old Times schemes in sqa-serif; then
-    letter spacing, room, and one size per figure or table for what still overflows (section 14.1, proposed);
+    letter spacing, room, and one size per figure or table for what still overflows (section 14.1, agreed);
   - the Imprint papers' grid measured from the newest paper, not 25/50/79/101 pt;
   - the code-size pre-pass dropped (only two sides scale, by 0.2-0.4%);
   - overlaps checked at every level, cells and groups included (agreed).
@@ -854,8 +854,12 @@ All agreed (the user, 2026-10-22):
    sizes, number size, spacing, faces, vertical metrics). Each formula names the one it takes (`eq`), with numbers of
    its own only where it still differs. The editor shows the style as a choice.
 
-Section 14.1 may add: the old papers' printed size kept up to 11 pt, sqa-serif for the old Times schemes, and letter
-spacing in re-set text.
+10. **Re-set text** (section 14.1):
+    - each document at its printed size, never above 11 pt, so AH Chemistry's old and Revised papers stay at 10 pt
+      and are never scaled up;
+    - the old Times schemes in sqa-serif, which gains the symbols they print;
+    - letter spacing (`ls`) for overflows up to 5%;
+    - one size per figure or table for what remains.
 
 ## 12. Bugs found in the current system
 
@@ -980,7 +984,7 @@ The counts are an approximation (rooms are the texts' own widths, formulas keep 
 are the font's). The same method gives about 6,100 too-wide texts for today, against the 6,522 the re-setting
 actually treats.
 
-**Proposal:**
+**Agreed (the user, 2026-10-22):**
 1. **Each re-set document at its printed size, never above the house size.** AH Chemistry's old and Revised papers
    stay at 10 pt; the 12 pt papers come down to 11 pt as now; Higher Chemistry's stay at 11 pt.
 2. **The old Times schemes in sqa-serif** at their printed size, sqa-serif gaining the symbols it lacks.
@@ -995,7 +999,7 @@ about 180.
 
 **What changes on the site:**
 - AH Chemistry's old and Revised questions are drawn at their printed 10 pt, a tenth smaller than modern questions
-  beside them in a built paper. The builder could scale such a question up whole, figures included.
+  beside them in a built paper. They keep that size and are not scaled up (the user).
 - The old Times schemes look serif, as printed, unlike the modern schemes.
 
 ### 14.2 Formula settings and widths
@@ -1128,7 +1132,8 @@ their names and their files.
   - 94 tracked text files name them: code that recognises the papers' fonts, and the docs.
 - **Git history** holds font files once extracted from the papers (`site/fonts/f_Arial…`, `f_Calibri…`, `f_Aptos…`,
   deleted since).
-- **The papers' PDFs** (604 tracked) are the SQA's, and embed subsets of their fonts.
+- **The papers' PDFs** (604 tracked) are the SQA's, published under their licence, and embed subsets of their
+  fonts. They stay in the repository. Nothing extracts their fonts; tracing reads the shapes as printed.
 - sqa-font keeps the papers' advance widths, so that lines match the print. That is metric compatibility, as
   Liberation and Arimo have with Arial, not a copy of outlines.
 
@@ -1136,7 +1141,7 @@ their names and their files.
 1. **Faces are named by role.** Our fonts and their sources take role names, in files and in the fonts' own name
    tables: sqa-font, sqa-serif and sqa-code as now; the traced sources become traced-sans, traced-serif,
    traced-mono, traced-symbols, traced-maths-extra, traced-dingbats and traced-dingbats-2.
-2. **One place names the papers' fonts.** The face table the reader uses to recognise them, in
+2. **One place names the papers' fonts** (agreed). The face table the reader uses to recognise them, in
    `shared/vocabulary.json`, identifies the input; it makes no claim about our fonts. Everything else (code,
    comments, data fields, `glyph_names.json`, the docs) names faces by role: the house sans, the serif the old schemes
    print, the code face, the symbol face.
@@ -1148,8 +1153,7 @@ their names and their files.
 
 **Before publishing the repository on GitHub** (the user's step, when it comes):
 - **A fresh history.** Old commits carry the extracted font files.
-- **No papers.** The SQA's PDFs, which embed their fonts, are kept out of a public repository. A script fetches them
-  from their sources (`docs/adding_a_course.md` lists where each comes from).
+- **The papers stay.** The SQA's PDFs are fine to publish with the code (the user); no file extracted from them may.
 - **A last search** finds font names only in the face table and in question content.
 
 ## 15. Decisions
@@ -1176,7 +1180,11 @@ their names and their files.
   - lines pushed past their box flagged only where the overrun meets something;
   - overlaps checked at every level, cells and groups included.
 - **Code in the 2014-2017 Computing Science schemes** stays as printed (14.4).
-- **Fonts:** everything renamed by role; the papers' font names kept to one face table (14.5).
+- **Fonts:** everything renamed by role; the papers' font names kept to one face table; the papers' PDFs stay in the
+  repository, and nothing extracts their fonts (14.5).
+- **Re-setting (14.1):** each document at its printed size, never above 11 pt (AH Chemistry's old and Revised papers
+  at 10 pt, never scaled up); the old Times schemes in sqa-serif; letter spacing up to 5%; then room, one size per
+  figure or table, or a flag.
 - **Site work:**
   - the site-only items of `bugs-and-issues.md` stay out of the rewrite;
   - an ⇌/→ palette in the editor, and supplementary sheets searchable;
@@ -1185,14 +1193,7 @@ their names and their files.
 
 ### Open: for the user
 
-1. **Re-setting (14.1):**
-   - each document at its printed size, never above 11 pt (AH Chemistry's old papers stay at 10 pt);
-   - the old Times schemes in sqa-serif;
-   - letter spacing for up to 5%;
-   - then room, one size per figure or table, or a flag for the rest (about 580 texts).
-2. **Fonts (14.5):**
-   - is the face table the only place the papers' font names may appear?
-   - should a public repository leave the papers' PDFs out, fetched by a script?
+None.
 
 ### Defaults (technical; the user may overrule any)
 
