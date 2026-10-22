@@ -16,7 +16,8 @@ const PAGE = { w: 595.28, h: 841.89 };                     // A4, pt
 const LEVELS = [["n5", "National 5", "N5"], ["higher", "Higher", "H"], ["ah", "Advanced Higher", "AH"]];   // (the short forms wherever space is short)
 // The course shown: {id, name, level, subject, levelId, letter, profile, entries (the index, yours among them),
 // byId, q (questions in full, as their papers load), loads (each paper's fetch), mine (your questions: bank.js), tax
-// (the taxonomy), search, rels, sheets, papers (each one's version), units, unit, series, years, marks}
+// (the taxonomy), search, rels, sheets, supps (each paper's supplementary sheets), papers (each one's version), units,
+// unit, series, years, marks}
 let C = null;
 const courseHooks = [];
 const onCourse = fn => courseHooks.push(fn);             // (a page's own course-derived data, made again for a new course)
@@ -47,7 +48,7 @@ async function readCourse(meta) {
   const profile = profileOf(data.profile), level = LEVELS.find(l => l[1] === meta.level) || [meta.level.toLowerCase(), meta.level, meta.level];
   const entries = data.index, years = entries.map(year);
   const course = { ...meta, levelId: level[0], letter: level[2], profile, entries, byId: Object.fromEntries(entries.map(e => [e.id, e])), q: {}, loads: new Map(),
-                   tax: data.taxonomy, search: data.search, rels: data.relationships || {}, sheets: data.sheets || [], papers: data.papers,
+                   tax: data.taxonomy, search: data.search, rels: data.relationships || {}, sheets: data.sheets || [], supps: data.supps || {}, papers: data.papers,
                    edits: data.edits || {}, editLoads: new Map(),
                    years: [Math.min(...years), Math.max(...years)], marks: [Math.min(...entries.map(e => e.marks)), Math.max(...entries.map(e => e.marks))] };
   // the units in the taxonomy's order, a colour each (one with no question on the course a grey)
@@ -167,6 +168,33 @@ function loadEdit(paper) {                                  // (a paper with no 
   return course.editLoads.get(paper);
 }
 const need = ids => Promise.all([...new Set(ids.filter(id => C.byId[id] && !C.q[id]).map(id => C.byId[id].source.paper))].map(loadPaper));
+
+// A question's supplementary sheets (Graphic Communication prints its layouts, renders and larger drawings apart from
+// the question paper, "for use with question 2 (a)"): those of its paper it uses, [{n, title, for, spread, pages}], each
+// with its id ("supp:<paper>:<n>")
+const suppsOf = id => {
+  const e = C.byId[id], all = e?.supp && C.supps[e.source?.paper];
+  return all ? all.filter(s => e.supp.includes(s.n)).map(s => ({ ...s, id: `supp:${e.source.paper}:${s.n}`, paper: e.source.paper })) : [];
+};
+const suppById = sid => { const [, paper, n] = sid.split(":"), s = (C.supps[paper] || []).find(x => x.n === n); return s && { ...s, id: sid, paper }; };
+// a sheet's name where space is short: "Sheet 1" (its paper's year where sheets of several papers are listed)
+const suppShort = (s, years = false) => `${years ? `${s.paper.match(/\d{4}/)?.[0]} · ` : ""}Sheet${s.n ? ` ${s.n}` : ""}`;
+
+// A sheet's pages as images (Practice's panel, a question's page): each page with most of its margin cut away (its crop,
+// from build.py), the image moved and scaled inside a box of the crop's shape.
+// A page printed turned (a landscape drawing on a portrait page: its turn, the degrees clockwise to read it) is shown
+// upright, its box the crop's shape turned; a supplementary sheet's pages open full size in a new tab (dimensions read)
+const sheetImg = (s, { src, crop: [x0, y0, x1, y1] }, k) => `<img src="${src}" alt="${esc(s.title)}, page ${k + 1}" loading="lazy" style="width: ${100 / (x1 - x0)}%; left: ${-100 * x0 / (x1 - x0)}%; top: ${-100 * y0 / (y1 - y0)}%">`;
+const sheetPage = s => (pg, k) => {
+  const { aspect, turn } = pg, img = sheetImg(s, pg, k);
+  const inner = turn ? `<div class="sp-turned" style="width: ${100 * aspect}%; aspect-ratio: ${aspect}; transform: translate(-50%, -50%) rotate(${turn}deg)">${img}</div>` : img;
+  // (a spread's pages one height, their widths by aspect: on the link round a page where there is one)
+  const link = s.id?.startsWith("supp:"), flex = s.spread && !turn ? `flex: ${aspect} 1 0` : "";
+  const box = `<div class="sp-page" style="aspect-ratio: ${turn ? 1 / aspect : aspect}${flex && !link ? `; ${flex}` : ""}">${inner}</div>`;
+  return link ? `<a class="sp-link" href="${pg.src}" target="_blank" rel="noopener" title="Open this page full size"${flex ? ` style="${flex}"` : ""}>${box}</a>` : box;
+};
+// a sheet's pages: one after another; a spread's side by side (unturned: its picture runs across the fold), as printed
+const sheetPages = s => s.spread && !s.pages.some(p => p.turn) ? `<div class="sp-spread">${s.pages.map(sheetPage(s)).join("")}</div>` : s.pages.map(sheetPage(s)).join("");
 
 // ---------- questions on the pages: the answer key, sheets at the zoom chosen, thumbnails ----------
 const answerKey = e => html(`<div class="answer-key"><span>Answer</span><b>${esc(e.answer)}</b></div>`);

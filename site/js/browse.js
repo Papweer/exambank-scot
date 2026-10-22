@@ -426,11 +426,12 @@ function editBtns(e, { kind = "", sm = false } = {}) {
     : btn("Edit a copy", "edit", { kind, sm, attrs: `data-act="edit" data-id="${e.id}"` });
 }
 
-// ---------- a question's own page: the question or its scheme at a zoom, its details, parts and relationships ----------
+// ---------- a question's own page: the question or its scheme at a zoom (or its supplementary sheets), its details, parts
+// and relationships ----------
 function renderQuestion(main, id) {
   const e = C.byId[id], q = C.q[id];
   if (!e) return go("browse");
-  const parts = leafParts(q), tab = state.tab;
+  const parts = leafParts(q), supps = suppsOf(id), tab = state.tab === "supp" && !supps.length ? "question" : state.tab;
   const actions = `${editBtns(e)}${addBtn(id, { kind: "primary" })}`;
   const details = `<dl class="details">
       <div><dt>Unit</dt><dd>${unitTag(e.unit, true)}</dd></div>
@@ -446,7 +447,8 @@ function renderQuestion(main, id) {
   main.innerHTML = `${pagehead(longLabel(e), [C.unit[e.unit]?.name, topicName(e.topics[0])].filter(Boolean).map(esc).join(" · "), actions, { crumb: state.back ? [null, state.back, 'data-act="back"'] : ["browse", "Browse"] })}
     <div class="layout side-right">
       <section class="qmain">
-        <div class="qbar">${tabs([["question", "Question"], ["scheme", q.type === "mcq" ? "Answer" : "Marking scheme"]], tab, "tab")}</div>
+        <div class="qbar">${tabs([["question", "Question"], ["scheme", q.type === "mcq" ? "Answer" : "Marking scheme"],
+                                 ...(supps.length ? [["supp", supps.length > 1 ? "Supplementary sheets" : "Supplementary sheet"]] : [])], tab, "tab")}</div>
         <div class="desk" id="desk"></div>
       </section>
       <aside class="side">
@@ -456,7 +458,8 @@ function renderQuestion(main, id) {
       </aside>
     </div>`;
   const desk = $("#desk", main), base = partsShown(e, null, filterOnCourse()), keep = withRevealed(id, base);   // (its parts off the current course cut)
-  if (tab === "question") desk.appendChild(sheet(drawQuestion(q, { keep, cut: partsCut(e), shown: shownAnyway(id, base) })));
+  if (tab === "supp") desk.innerHTML = supps.map(s => `<figure class="b-supp"><figcaption>${esc(s.title)}</figcaption>${sheetPages(s)}</figure>`).join("");   // (its sheets as printed: a page opens full size)
+  else if (tab === "question") desk.appendChild(sheet(drawQuestion(q, { keep, cut: partsCut(e), shown: shownAnyway(id, base) })));
   else if (q.type === "mcq") answeredInto(desk, q, e.answer);
   else { const s = drawScheme(q, keep); if (s) desk.appendChild(sheet(s, { pad: 14, cls: "scheme-sheet" })); }
 }

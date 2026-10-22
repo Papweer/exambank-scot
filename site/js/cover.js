@@ -78,7 +78,8 @@ function cvFacts() {                                      // (what a cover's wor
   const L = BD.L, { groups, mcq, written } = paperItems(), where = bdWhere(BD.pagesNow || []), sheets = C.sheets.filter(s => sheetOn(s.id));
   return { mcq: mcq.length, written: bdMarksOf(written), two: bdTwo(), space: L.space, extra: L.extra, grid: L.space && mcq.length ? where.grid : "", how: where.how,
            marks: Object.fromEntries(groups.map(g => [g.k, g.k === "mcq" ? g.ids.length : bdMarksOf(g.ids)])),   // (each section's)
-           sheets: of => sheets.length ? `Reference may be made to ${sheets.map(s => `the ${s.title.toLowerCase()} on ${where.sheets[s.id]}`).join(" and to ")}${of ? ` ${of}` : ""}.` : "" };
+           sheets: of => sheets.length ? `Reference may be made to ${sheets.map(s => `the ${s.title.toLowerCase()} on ${where.sheets[s.id]}`).join(" and to ")}${of ? ` ${of}` : ""}.` : "",
+           supps: bdSupps().map((x, k) => k ? x.label[0].toLowerCase() + x.label.slice(1) : x.label).join(", ") };   // (the supplementary sheets: what each is for)
 }
 const cvMade = (book, part, c = cvFacts()) => bdFormat().cover[book].find(p => p[0] === part)?.[2]?.(c) || "";    // (a paragraph's words as the format makes them)
 const cvWords = (book, part, c) => CV.edits[`${book}|${part}`] ?? cvMade(book, part, c);                          // (as printed: changed, or as made)

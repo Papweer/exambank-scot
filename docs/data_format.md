@@ -200,7 +200,8 @@ the site draws what it predicted.
 ```
 site/data/courses.json               [{id, name, level, subject}]: every course exported
 site/data/<course>/index.json        one entry per question: what Browse, Practice and the builder filter by (its
-                                     section of the exam, `section`: mcq or written; noncalc or calc in Mathematics)
+                                     section of the exam, `section`: mcq or written; noncalc or calc in Mathematics;
+                                     `supp`: the numbers of its paper's supplementary sheets it uses)
 site/data/<course>/search.json       {id: its words} for free-text search
 site/data/<course>/taxonomy.json     units, topics, kinds, relationships (each typeset as its sheet prints it)
 site/data/<course>/profile.json      the course's facts the site shows (from course.json: docs/adding_a_course.md;
@@ -208,10 +209,15 @@ site/data/<course>/profile.json      the course's facts the site shows (from cou
 site/data/<course>/q/<id>.json       the full question
 site/data/<course>/q/<id>/           its drawing files (and its originals' SVGs, a course shown as printed)
 site/data/<course>/res/<id>.json     its sheets (data sheet, relationships sheet), a page image each
+site/data/<course>/res/<paper>-supp.json   a paper's supplementary sheets (tools/supplements.py's index):
+                                     [{n, title, for: [{q, parts}], spread, pages: [{src, turn, head}]}], each page an
+                                     image beside it (JPEG for photographs, PNG for line art, 150 dpi, the footer cut;
+                                     `turn` 90 or 270 for a page printed turned, `head` the heading's box)
 ```
 
 `site/build.py` turns each course's into what the site fetches (`docs/site.md`): `data/<course>/course.json` (the
-profile, index, search text, taxonomy, typeset relationships, sheets and every paper's version), one file per paper
+profile, index, search text, taxonomy, typeset relationships, sheets, supplementary sheets (`supps`: by paper, each
+sheet's pages with their crops, aspect, turn and heading as fractions of the page) and every paper's version), one file per paper
 with its questions in full and their drawings (`data/<course>/papers/<paper>.json`), and the sheets' pages. A course
 shown as printed puts what only the editor needs, its questions' formulas (`maths`) and the converted frames'
 drawings, in a file of its own (`papers/<paper>.edit.json`, `{maths: {id: …}, figs}`; course.json's `edits` its

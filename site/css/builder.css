@@ -103,6 +103,11 @@ body.bd-dragging, body.bd-dragging * { cursor: grabbing !important; }
 .bd-brkmark { position: absolute; left: 30px; right: 30px; height: 0; border-top: 1px dashed #2f6fed; pointer-events: none; }
 .bd-brkmark span { position: absolute; left: 50%; top: -6px; transform: translateX(-50%); padding: 0 6px; background: #fff; color: #2f6fed; font: 500 8px/12px var(--font); }
 .bd-sheetimg { display: block; width: 100%; height: 100%; object-fit: contain; }
+.bd-supp { position: absolute; left: 0; top: 0; width: 100%; }               /* (a supplementary sheet's page as printed) */
+.bd-supp .bd-sheetimg { height: auto; }
+.bd-supphead { position: absolute; padding: 1px 2px; background: #fff; color: #000; font: 700 11px/1.2 "sqa-font"; white-space: nowrap; }
+.bd-supphead.bd-turn90 { writing-mode: vertical-rl; transform: rotate(180deg); }   /* (on a turned page: up its side) */
+.bd-supphead.bd-turn270 { writing-mode: vertical-rl; }
 /* a cover: it opens the cover editor, so on hover (or focus) the page lights up with a pencil in its centre; on touch
    screens the pencil is always there */
 .bd-page[data-kind="cover"] { cursor: pointer; isolation: isolate; }   /* (its highlight stays under the floating tools) */

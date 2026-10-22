@@ -289,3 +289,13 @@ body.sheet-open { overflow: hidden; }
 .rec[data-r="full"] { background: var(--ok-soft); color: var(--ok); }
 .rec[data-r="lost"] { background: var(--bad-soft); color: var(--bad); }
 .rec[data-r="unmarked"] { background: var(--surface0); color: var(--subtext0); }
+
+/* a sheet's page as an image (app.js sheetPages: Practice's sheets panel, a question's supplementary sheets) */
+.sp-page { position: relative; flex: none; overflow: hidden; border-radius: var(--r-sheet); background: #fff; filter: var(--paper-filter); }
+.sp-page img { position: absolute; display: block; max-width: none; height: auto; }
+.sp-turned { position: absolute; left: 50%; top: 50%; overflow: hidden; }   /* (a page printed turned: upright) */
+.sp-spread { display: flex; flex: none; }                                    /* (a sheet's two pages as one picture) */
+.sp-spread .sp-link, .sp-spread > .sp-page { flex: 1 1 0; min-width: 0; }
+.sp-spread .sp-page { border-radius: 0; }
+.sp-link { display: block; flex: none; color: inherit; }
+.sp-link:hover .sp-page { outline: 2px solid var(--accent); }

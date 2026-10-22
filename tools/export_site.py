@@ -17,6 +17,9 @@ and writes
   site/data/<course>/q/<id>/             its drawing files
   site/data/<course>/res/<id>.json       the course's sheets (data sheet, relationships sheet) as pages of images
   site/data/<course>/res/<id>/           their page images
+  site/data/<course>/res/<folder>_<year>-supp.json   a paper's supplementary sheets (Graphic Communication's), each
+                                         sheet's pages as images (in res/<folder>_<year>-supp/), the questions it serves;
+                                         an index entry's `supp`, the sheets of its paper it uses
 
 Questions are the converter's as extracted, with the words a printed paper lost put back from the course's
 text_overrides.json (converter/export.py). The fonts (site/fonts/sqa-font-*, its metrics) are tools/sqa_font.py's.
@@ -117,6 +120,17 @@ FAMILY_COMMANDS = {
         ("describe", r"describe"),
         ("explain", r"explain|justify|give (?:a |an |one |two )?(?:reasons?|explanations?)"),
         ("compare", r"compare")],
+    "technologies": [                                    # (Graphic Communication, Design and Manufacture)
+        ("state", r"state|name|identify|select|list|give(?! (?:a |an |one |two |three )?(?:reasons?|explanations?)\b)"),
+        ("outline", r"outline"),
+        ("describe", r"describe"),
+        ("explain", r"explain|justify|give (?:a |an |one |two |three )?(?:reasons?|explanations?)"),
+        ("discuss", r"discuss|evaluate"),
+        ("compare", r"compare"),
+        ("calculate", r"calculate|determine|work out"),
+        ("draw", r"sketch|draw|annotate|apply (?:\w+ ){0,2}(?:hatching|conventions?)|add (?:\w+ ){0,3}(?:hatching|dimensions|"
+                 r"symbols?|conventions?)|complete (?:the |a )?(?:\w+ ){0,3}(?:view|drawing|section|sketch|development|elevation|plan)|"
+                 r"circle|label")],
 }
 COMMANDS = FAMILY_COMMANDS[CONFIG.get("family", "sciences")]
 _VERB = "|".join(f"(?P<{c}>{w})" for c, w in COMMANDS)
@@ -274,6 +288,59 @@ def resources():
     return done
 
 
+SUPP_DPI = 150      # a supplementary sheet's page as an image: dimensions and small labels read at this
+PHOTO = 0.08        # share of a page its pictures cover from which it is a JPEG (a render, a photograph), else a PNG
+
+
+def supp_image(page, path):
+    """a supplementary sheet's page as an image, in colour, without the paper's footer (its "page NN", the copy's
+    stamp: scotpapers.com's in its bottom margin) -> (the file's name, w, h pt)"""
+    foot = [w[1] for w in page.get_text("words") if w[1] > page.rect.height * 0.9 and (w[4] == "page" or "scotpapers" in w[4]
+                                                                                       or w[4].startswith("Looking"))]
+    clip = pymupdf.Rect(0, 0, page.rect.width, (min(foot) - 6) if foot else page.rect.height)
+    area = sum(pymupdf.Rect(i["bbox"]).intersect(clip).get_area() for i in page.get_image_info())
+    pix = page.get_pixmap(dpi=SUPP_DPI, clip=clip, alpha=False)
+    if area > PHOTO * clip.get_area():
+        path += ".jpg"
+        pix.save(path, jpg_quality=85)
+    else:
+        path += ".png"
+        pix.save(path)
+    return os.path.basename(path), round(clip.width, 2), round(clip.height, 2)
+
+
+def supplements(keep):
+    """each paper's supplementary sheets (index/<folder>_<year>_supp.json: tools/supplements.py) as resources: the
+    pages of each sheet as images (res/<paper>-supp/<sheet>-<k>.png|jpg), with its heading, the questions it serves,
+    each page's turn and whether its pages make one picture across the fold -> {paper: [sheet numbers by question]}
+    for the index (keep: the questions exported, their papers' sheets the only ones written)"""
+    import glob
+    out = {}
+    for path in sorted(glob.glob(os.path.join(COURSE_DIR, "index", "*_supp.json"))):
+        key = os.path.basename(path)[:-len("_supp.json")]
+        paper = f"{key}_paper"
+        if paper not in keep:
+            continue
+        doc = pymupdf.open(os.path.join(PAPERS_DIR, key.rsplit("_", 1)[0], f"{key.rsplit('_', 1)[1]}_supp.pdf"))
+        folder = os.path.join(OUT, "res", f"{key}-supp")
+        os.makedirs(folder, exist_ok=True)
+        sheets = []
+        for s in load_json(path):
+            pages = []
+            for k, pg in enumerate(s["pages"], 1):
+                name, w, h = supp_image(doc[pg["page"]], os.path.join(folder, f"{s['n']}-{k}"))
+                pages.append({"src": f"res/{key}-supp/{name}", "w": w, "h": h, "turn": pg["turn"],
+                              **({"head": pg["head"]} if pg.get("head") else {})})
+            sheets.append({"n": s["n"], "title": s["title"], "for": s["for"], "spread": s["spread"], "pages": pages})
+        save_json(os.path.join(OUT, "res", f"{key}-supp.json"),
+                  {"format": 1, "course": COURSE, "paper": paper, "title": "Supplementary sheets", "sheets": sheets})
+        out[paper] = {}
+        for s in sheets:
+            for f in s["for"]:
+                out[paper].setdefault(f["q"], []).append(s["n"])
+    return out
+
+
 def profile(sheets):
     """what the site needs of the course beyond its questions (site/js/profiles.js puts it over its family's defaults):
     its subject family, its series, the share codes' order, the multiple-choice letters, its units' short names, the exam's sections
@@ -302,6 +369,10 @@ def main():
             figures += len(os.listdir(files))
         index.append(index_entry(e, q))
         search[e["id"]] = plain(q)
+    supp = supplements({e["paper"] for e in kept})       # (each question's supplementary sheets: its paper's that name it)
+    for x, e in zip(index, kept):
+        if supp.get(e["paper"], {}).get(e["q"]):
+            x["supp"] = supp[e["paper"]][e["q"]]
     save_json(os.path.join(OUT, "index.json"), index, indent=None)
     save_json(os.path.join(OUT, "search.json"), search, indent=None)
     tax = taxonomy.load()                                 # (the site's names for the units where the course has its own:

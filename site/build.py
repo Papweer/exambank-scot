@@ -15,7 +15,8 @@ site/publish.py):
     build/data/<course>/papers/<paper>.edit.json   a course shown as printed (course.json "originals"): what only the
                                            question editor needs, its questions' formulas and drawings, its pages
                                            drawing each frame's original (docs/data_format.md, "Originals")
-    build/data/<course>/res/<sheet>-<n>.png    the pages of its data and relationships sheets
+    build/data/<course>/res/<sheet>-<n>.png    the pages of its data and relationships sheets, and of its papers'
+                                           supplementary sheets (<paper>-supp-<sheet>-<n>.png|jpg)
     build/mathjax/, build/mathlive/        MathJax 4 (TeX in, SVG out, the Termes font) and MathLive, from node_modules:
                                            loaded by the question editor the first time a formula is changed
     build/qrcode/                          the QR code maker (qrcode-generator), from node_modules: loaded the first
@@ -66,7 +67,7 @@ QRCODE = [("qrcode-generator/qrcode.js", "qrcode.js")]
 HASHED = ["app.js", "app.css", "fonts/*", "data/*"]               # what the page fetches with ?v=: kept a year (_headers)
 HEAVY = 150_000
 INDEX_KEYS = ["id", "v", "source", "type", "section", "marks", "unit", "topics", "kind", "routine", "challenging", "in_spec", "formulas",
-              "commands", "answer", "parts"]
+              "commands", "answer", "parts", "supp"]
 
 
 def bundle_core():
@@ -231,6 +232,42 @@ def write_sheets(course, data, order, out):
     return sheets
 
 
+def write_supps(course, data, out):
+    """Each paper's supplementary sheets (res/<paper>-supp.json, tools/export_site.py), their pages copied beside the
+    course's sheets: {paper: [{n, title, for, spread, pages: [{src: url?v=, crop, aspect, turn, head}]}]}. A page's crop
+    is what is printed with a little margin round it, as fractions of the page (a page of a spread keeps its edge at the
+    fold, so its picture meets the other page's); head, where its printed heading is (fractions of the page: the
+    builder prints its own over it, the paper's numbers being its own)."""
+    out.mkdir(parents=True, exist_ok=True)
+    found = {}
+    for path in sorted((data / "res").glob("*-supp.json")):
+        m = json.loads(path.read_text())
+        sheets = []
+        for s in m["sheets"]:
+            pages, crops = [], []
+            for k, pg in enumerate(s["pages"]):
+                name = f"{path.stem}-{Path(pg['src']).name}"
+                shutil.copyfile(data / pg["src"], out / name)
+                (x0, y0, x1, y1), (w, h) = ink_box(out / name)
+                pad = round(w * 0.025)
+                box = [max(0, x0 - pad), max(0, y0 - pad), min(w, x1 + pad), min(h, y1 + pad)]
+                if s["spread"]:                           # (the fold's edge kept: the picture runs across it)
+                    box[2 if k == 0 else 0] = w if k == 0 else 0
+                crops.append(([box[0] / w, box[1] / h, box[2] / w, box[3] / h], w, h, name))
+            if s["spread"]:                               # (a spread's pages one height, from the top of either's ink
+                top, foot = min(c[0][1] for c in crops), max(c[0][3] for c in crops)    # to the foot: they meet)
+                crops = [([c[0][0], top, c[0][2], foot], *c[1:]) for c in crops]
+            for pg, (crop, w, h, name) in zip(s["pages"], crops):
+                pages.append({"src": f"data/{course}/res/{name}?v={version((out / name).read_bytes())}",
+                              "crop": [round(v, 4) for v in crop],
+                              "aspect": round((crop[2] - crop[0]) * w / ((crop[3] - crop[1]) * h), 4), "turn": pg["turn"],
+                              **({"head": [round(pg["head"][0] / pg["w"], 4), round(pg["head"][1] / pg["h"], 4),
+                                           round(pg["head"][2] / pg["w"], 4), round(pg["head"][3] / pg["h"], 4)]} if pg.get("head") else {})})
+            sheets.append({**{k: s[k] for k in ("n", "title", "for", "spread")}, "pages": pages})
+        found[m["paper"]] = sheets
+    return found
+
+
 def build_course(course, out):
     """A course's data folder (in out/data/); returns what the page lists of it."""
     cid, data = course["id"], SITE / "data" / course["id"]
@@ -252,6 +289,7 @@ def build_course(course, out):
         "taxonomy": {k: taxonomy[k] for k in ("units", "topics", "kinds", "formulas") if k in taxonomy},
         "relationships": taxonomy.get("relationships", {}),
         "sheets": write_sheets(cid, data, profile.get("sheets", []), out / "res"),
+        "supps": write_supps(cid, data, out / "res"),
         "papers": {paper: v for paper, (_, v, _) in sorted(papers.items())},
         **({"edits": {paper: e[1] for paper, (_, _, e) in sorted(papers.items()) if e}}
            if any(e for _, _, e in papers.values()) else {}),

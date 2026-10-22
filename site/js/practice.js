@@ -24,7 +24,15 @@ const PR_TIMERS = [["off", "No timer"], ["reduced", "Less time (−20%)"], ["exa
 const PR_FACTOR = { off: 0, exam: 1, extra: 1.25, reduced: 0.8 };
 const pace = section => { const x = C.profile.exam?.[section]; return x ? x.minutes * 60 / x.marks : 0; };   // s a mark, as in the course's exam (none: no such section)
 const bySection = list => courseSections().flatMap(([k]) => list.filter(e => sectionOf(e) === k));   // (Section 1, then 2; Paper 1, then 2)
-const sheetOf = id => C.sheets.find(s => s.id === id);
+const sheetOf = id => id?.startsWith("supp:") ? suppById(id) : C.sheets.find(s => s.id === id);
+// the supplementary sheets of the questions on the screen: the one shown (one at a time), or the set's (as a paper)
+function ctxSupps() {
+  const R = PR.run;
+  if (!R || state.arg !== "do") return [];
+  const ids = R.mode === "one" ? [R.items[R.i]?.id] : R.items.map(it => it.id);
+  const seen = new Set();
+  return ids.filter(Boolean).flatMap(suppsOf).filter(s => !seen.has(s.id) && seen.add(s.id));
+}
 
 const prShuffled = (list, seed) => [...list].sort((a, b) => hashOf(`${seed}|${a.id}`) - hashOf(`${seed}|${b.id}`));
 const byPaper = (a, b) => year(b) - year(a) || a.source.paper.localeCompare(b.source.paper) || (a.source.section || "").localeCompare(b.source.section || "") || a.source.q - b.source.q;
@@ -192,9 +200,20 @@ function renderPractice(main) {
   else if (state.arg === "mark" && R?.mode === "paper") renderMarking(main);
   else if (state.arg === "results" && R) renderResults(main);
   else renderSetup(main);
+  suppFollow();
   renderSheets();
 }
-const sheetBtns = () => C.sheets.map(s => btn(s.title, "book", { kind: "ghost", attrs: `data-act="pr-sheet" data-v="${s.id}" aria-pressed="${PR.sheet === s.id}"` })).join("");
+const sheetBtns = () => C.sheets.map(s => btn(s.title, "book", { kind: "ghost", attrs: `data-act="pr-sheet" data-v="${s.id}" aria-pressed="${PR.sheet === s.id}"` })).join("")
+  + (ctxSupps().length ? btn(ctxSupps().length > 1 ? "Supplementary sheets" : "Supplementary sheet", "book",   // (a question's own)
+      { kind: "ghost", attrs: `data-act="pr-sheet" data-v="${ctxSupps()[0].id}" data-supp="" aria-pressed="${!!PR.sheet?.startsWith("supp:")}"` }) : "");
+// One at a time, a question's supplementary sheet opens with it (the panel closed by hand stays closed for the set), and
+// one of the question before closes
+function suppFollow() {
+  const R = PR.run, mine = ctxSupps();
+  if (!R || R.mode !== "one" || state.arg !== "do") return;
+  if (PR.sheet?.startsWith("supp:") && !mine.some(s => s.id === PR.sheet)) PR.sheet = null;
+  if (mine.length && !PR.sheet && !R.suppClosed) PR.sheet = mine[0].id;
+}
 
 // ---------- the setup ----------
 function renderSetup(main) {
@@ -508,18 +527,16 @@ function similarTo(topics) {                               // questions on these
 }
 
 // ---------- the sheets beside the questions ----------
-// a page with most of its margin cut away (its crop, from build.py): the image moved and scaled inside a box of the crop's shape
-const sheetPage = s => ({ src, crop: [x0, y0, x1, y1], aspect }, k) => `<div class="pr-sheetpage" style="aspect-ratio: ${aspect}">
-  <img src="${src}" alt="${esc(s.title)}, page ${k + 1}" loading="lazy" style="width: ${100 / (x1 - x0)}%; left: ${-100 * x0 / (x1 - x0)}%; top: ${-100 * y0 / (y1 - y0)}%"></div>`;
 function renderSheets() {
   let box = $("#pr-sheets");
   const s = PR.sheet && state.page === "practice" ? sheetOf(PR.sheet) : null;
   if (!s) { box?.remove(); document.body.classList.remove("pr-sheets-open"); return; }
   if (!box) { box = document.createElement("div"); box.id = "pr-sheets"; box.className = "pr-sheets-side"; $("#app").appendChild(box); }
   document.body.classList.add("pr-sheets-open");             // (the page moves over for it, where there is room)
+  const supps = ctxSupps(), years = new Set(supps.map(x => x.paper)).size > 1;
   box.innerHTML = `<div class="pr-sheets" role="complementary" aria-label="${esc(s.title)}">
-      <div class="pr-sheets-head">${tabs(C.sheets.map(x => [x.id, esc(x.title)]), PR.sheet, "pr-sheet-tab")}${iconbtn("x", "Close", 'data-act="pr-sheet-close"')}</div>
-      ${sheetNote(s)}<div class="pr-sheets-body">${s.pages.map(sheetPage(s)).join("")}</div></div>`;
+      <div class="pr-sheets-head">${tabs([...C.sheets.map(x => [x.id, esc(x.title)]), ...supps.map(x => [x.id, esc(suppShort(x, years))])], PR.sheet, "pr-sheet-tab")}${iconbtn("x", "Close", 'data-act="pr-sheet-close"')}</div>
+      ${sheetNote(s)}${s.id?.startsWith("supp:") ? `<div class="pr-supptitle">${esc(s.title)}</div>` : ""}<div class="pr-sheets-body">${sheetPages(s)}</div></div>`;
 }
 // a note over a sheet where the question shown (a whole paper: any of its questions) was sat with an older edition of
 // it than the one shown (Chemistry's data booklet: course.json "older", the last year sat with one)
@@ -535,7 +552,7 @@ function sheetNote(s) {
 function setSheet(id) {
   PR.sheet = id;
   renderSheets();
-  for (const b of $$("[data-act=pr-sheet]")) b.setAttribute("aria-pressed", String(PR.sheet === b.dataset.v));
+  for (const b of $$("[data-act=pr-sheet]")) b.setAttribute("aria-pressed", String(b.dataset.supp != null ? !!PR.sheet?.startsWith("supp:") : PR.sheet === b.dataset.v));
 }
 
 // ---------- sharing: the questions as share codes (app.js), what the parts match as a character per topic, kind,
@@ -654,9 +671,11 @@ document.addEventListener("click", ev => {
       if (!ids.length) return toast("No similar questions left to practise");
       return practiseFrom({ from: "similar", ids, name: `Similar questions: ${topics.map(shortTopic).join(", ")}`, match: { topics } });
     }
-    case "pr-sheet": return setSheet(PR.sheet === d.v ? null : d.v);
+    case "pr-sheet":
+      if (d.supp != null && PR.sheet?.startsWith("supp:")) { if (PR.run) PR.run.suppClosed = true; return setSheet(null); }   // (the questions' sheets: shut, or the first)
+      return setSheet(PR.sheet === d.v ? null : d.v);
     case "pr-sheet-tab": return setSheet(d.v);
-    case "pr-sheet-close": return setSheet(null);
+    case "pr-sheet-close": if (PR.sheet?.startsWith("supp:") && PR.run) PR.run.suppClosed = true; return setSheet(null);
   }
 });
 document.addEventListener("change", ev => {

@@ -1,7 +1,8 @@
 // What the app knows of a course beyond its questions: its profile, the course's own facts (its data's profile.json,
 // from courses/<course>/course.json: its series, the share codes' order, its multiple-choice letters, its units' short
 // names, the exam's sections, Section 1's sample question, its sheets, where answers are written) over its subject
-// family's (FAMILIES: Mathematics) over BASE, what every course of the SQA sciences shares: the command words, the
+// family's (FAMILIES: the technologies, computing, Mathematics; a family answered in the paper by some courses and in
+// an answer booklet by others has the second's booklets as bookletAnswers) over BASE, what every course of the SQA sciences shares: the command words, the
 // kinds' names and how the booklets print. BASE's booklets follow the SQA's 2025 National 5 booklets (the 2027 single
 // sitting: a question paper, and a question and answer booklet holding the answer grid and Section 2), measured from
 // shared/booklet_reference/ (pt, on A4).
@@ -149,7 +150,89 @@ const csSections = c => {                                  // (each section's li
   return ks.map((k, i) => alt(k) && ks.includes(alt(k)) ? (ks.indexOf(alt(k)) > i ? `<b>Attempt EITHER Section ${i + 1} OR Section ${ks.indexOf(alt(k)) + 1}</b><br>${line(k, i)}` : line(k, i))
     : `${line(k, i)}<br>Attempt ALL questions.`).join("<br>");
 };
+// The technologies (Graphic Communication and Design and Manufacture, their papers from 2014): one question and answer
+// booklet, its questions numbered on through its sections (Design and Manufacture's Section 1 and Section 2, their
+// headings without names, as printed), Graphic Communication's cover saying what its drawings use; a course answered
+// in a separate answer booklet (Higher and Advanced Higher Design and Manufacture: course.json "answers") a question
+// paper and an answer booklet, as Mathematics'; a paper whose questions use supplementary sheets (Graphic
+// Communication's layouts and drawings) has them as a booklet of their own, each sheet under the paper's heading
+const techGC = () => C.subject === "Graphic Communication";
+const TECH_GC = [                                          // (what Graphic Communication's covers say of its drawings)
+  ["calculator", "Calculator", () => techGC() ? "You may use a calculator." : ""],
+  ["dimensions", "Dimensions", () => techGC() ? "All dimensions are in mm." : ""],
+  ["projection", "Projection", () => techGC() ? "All technical sketches and drawings use third angle projection." : ""],
+  ["measuring", "Measuring", () => techGC() ? "You may use rulers, compasses or trammels for measuring." : ""],
+  ["sketches", "Sketches", () => techGC() ? "In all questions you may use sketches and annotations to support your answer if you wish." : ""],
+];
+const techSections = c => sectioned() ? Object.keys(c.marks).map((k, i) => `<b>SECTION ${i + 1} — ${c.marks[k]} marks</b><br>Attempt ALL questions.`).join("<br>")
+                                      : "Attempt ALL questions.";
+const TECH_SUPPS = { key: "supps", only: "supps", name: "Supplementary sheets", answers: false, tab: "Supplementary sheets",
+                     title: "The supplementary sheets' cover", pages: ["cover", "supps", "pad"] };
+const TECH_INK = ["ink", "Blue or black ink", () => "Use <b>blue</b> or <b>black</b> ink."];
 const FAMILIES = {
+  technologies: {
+    commands: [["state", "State, name or identify"], ["outline", "Outline"], ["describe", "Describe"], ["explain", "Explain or justify"],
+               ["discuss", "Discuss or evaluate"], ["compare", "Compare"], ["calculate", "Calculate"], ["draw", "Sketch, draw or annotate"]],
+    kinds: { drawing: "Drawing", reading: "Read a drawing", procedure: "Procedure", calculation: "Calculation", analysis: "Analysis",
+             explanation: "Explanation", recall: "Recall" },
+    booklet: {
+      single: true, numbering: "throughout", sectionNames: false,
+      two: [{ key: "answers", name: "Question and answer booklet", answers: true, tab: "Cover", title: "On the cover",
+              pages: ["cover", "sections", "end:answers", "extra", "pad"] }, TECH_SUPPS],
+      one: [{ key: "answers", name: "Question and answer booklet", answers: true, tab: "Cover", title: "On the cover",
+              pages: ["cover", "sections", "end:answers", "extra", "pad"] }, TECH_SUPPS],
+      end: { answers: "[END OF QUESTION PAPER]" },
+      extra: "ADDITIONAL SPACE FOR ANSWERS",
+      cover: {
+        answers: [
+          ["fields", "The boxes to fill in", () => `<b>Fill in these boxes and read what is printed below.</b>`],
+          ["total", "Total marks", c => `<b>Total marks — ${csTotal(c)}</b>`],
+          ["sections", "The sections", techSections],
+          ...TECH_GC,
+          ["write", "Where to write", c => c.space ? `Write your answers clearly in the spaces provided in this booklet.${c.extra ? " Additional space for answers is provided at the end of this booklet. If you use this space you must clearly identify the question number you are attempting." : ""}` : "Write your answers clearly on separate paper, giving the question and part number beside each answer."],
+          TECH_INK,
+          ["leave", "Handing in", () => "Before leaving the examination room you must give this booklet to the Invigilator; if you do not, you may lose all the marks for this paper."],
+        ],
+        supps: [["for", "The sheets", c => c.supps ? `${c.supps}.` : ""]],
+      },
+    },
+    bookletAnswers: {                                    // (Higher and AH Design and Manufacture: as Mathematics')
+      single: true, numbering: "throughout", sectionNames: false,
+      two: [{ key: "paper", name: "Question paper", answers: false, tab: "Question paper", title: "The question paper's cover",
+              pages: ["cover", "sections", "end:paper", "pad"] }],
+      one: [{ key: "paper", name: "Question paper", answers: false, tab: "Question paper", title: "The question paper's cover",
+              pages: ["cover", "sections", "end:paper", "pad"] }],
+      answerBooks: {
+        two: [{ key: "answers", name: "Answer booklet", answers: true, tab: "Answer booklet", title: "The answer booklet's cover",
+                pages: ["cover", "spaces", "extra", "marker", "pad"] }],
+        one: [{ key: "answers", name: "Answer booklet", answers: true, tab: "Answer booklet", title: "The answer booklet's cover",
+                pages: ["cover", "spaces", "extra", "marker", "pad"] }],
+      },
+      end: { paper: "[END OF QUESTION PAPER]" },
+      extra: "ADDITIONAL SPACE FOR ANSWERS",
+      page: {
+        questions: { x: 67, top: 54, bottom: 778, right: 538 },
+        answers: { x: 60, top: 48.2, bottom: 759.7, right: 536 },
+      },
+      cover: {
+        paper: [
+          ["total", "Total marks", c => `<b>Total marks — ${csTotal(c)}</b>`],
+          ["sections", "The sections", techSections],
+          ["write", "Where to write", c => c.space ? "Write your answers clearly in the answer booklet provided. In the answer booklet you must clearly identify the question number you are attempting."
+                                                   : "Write your answers clearly on separate paper, giving the question and part number beside each answer."],
+          TECH_INK,
+          ["leave", "Handing in", c => `Before leaving the examination room you must give your ${c.space ? "answer booklet" : "answers"} to the Invigilator; if you do not, you may lose all the marks for this paper.`],
+        ],
+        answers: [
+          ["fields", "The boxes to fill in", () => `<b>Fill in these boxes and read what is printed below.</b>`],
+          ["write", "Where to write", () => "Write your answers clearly in this answer booklet. You must clearly identify the question number you are attempting."],
+          ["extra", "Additional space", c => c.extra ? "Additional space for answers is provided at the end of this booklet." : ""],
+          TECH_INK,
+          ["leave", "Handing in", () => "Before leaving the examination room you must give this booklet to the Invigilator; if you do not, you may lose all the marks for this paper."],
+        ],
+      },
+    },
+  },
   computing: {
     commands: [["write", "Write or correct code"], ["design", "Design or refine"], ["complete", "Complete"],
                ["calculate", "Calculate or convert"], ["state", "State, name or identify"], ["describe", "Describe"],
@@ -226,7 +309,8 @@ const FAMILIES = {
 // level down
 const profileOf = (own = {}) => {
   const fam = FAMILIES[own.family] || {};
-  return { ...BASE, ...fam, ...own, booklet: { ...BASE.booklet, ...fam.booklet, ...own.booklet } };
+  const book = own.answers === "booklet" && fam.bookletAnswers ? fam.bookletAnswers : fam.booklet;   // (a family answered
+  return { ...BASE, ...fam, ...own, booklet: { ...BASE.booklet, ...book, ...own.booklet } };          //  both ways)
 };
 // A multiple-choice question's letters, as the course's papers print them: ["A", "B", "C", "D", "E"]
 const optionKeys = () => [...C.profile.options];

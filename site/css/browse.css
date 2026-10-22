@@ -195,3 +195,7 @@ body.b-painting, body.b-painting * { cursor: grabbing !important; }
   .b-table { min-width: 0; }
   .b-mw-cols { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* a question's supplementary sheets on its page: each under its heading, its pages one under another */
+.b-supp { display: flex; flex-direction: column; gap: 10px; width: 100%; max-width: 900px; margin: 0 auto 24px; }
+.b-supp figcaption { font-weight: 600; color: var(--subtext); }

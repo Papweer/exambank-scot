@@ -108,6 +108,16 @@ ruled one draws its lines, a boxed one its box (`bdSpaceInk`), and changes by it
 other by 21 pt; a space's note ("Space for working") is drawn over it only while it has height. Every other page
 closes a piece's inner spaces up, as it leaves out a part's own (`closeSpaces`, `piece.js`); the editor shows them as
 printed.
+Supplementary sheets (Graphic Communication's colour layouts and renders: course.json's `supps`, by paper) are shown
+as printed, page images: `app.js`'s `suppsOf(id)` gives a question's, `sheetPages` draws a sheet (a page printed
+turned set upright, a two-page sheet side by side, each page a link to its full-size image). Practice's sheets panel
+has a tab for each sheet of the question in hand and opens the first by itself, one at a time (closed, it stays
+closed for the set: `suppFollow`); the question page has a "Supplementary sheet(s)" tab; a built paper puts the
+sheets its questions use after the question paper, with a cover of their own, each sheet's heading re-set with the
+built paper's numbers in a white box over the printed one (`booklet.js`'s `bdSupps`, the recipe's `supps` step).
+The technologies family (`FAMILIES.technologies`) numbers a booklet throughout and prints sections by number only
+(`sectionNames: false`); a course answered in an answer booklet (`answers: "booklet"`) takes its `bookletAnswers`
+recipes: the question paper and an answer booklet whose parts take `answer_space.json`'s space.
 Adding a course: `docs/adding_a_course.md`.
 
 ## What the browser keeps
