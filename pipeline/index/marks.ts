@@ -1,6 +1,7 @@
 // The one marks reader (stage1-index 5.7, G9; from facts.py's paper_numbers and scheme_numbers), for the index's parts,
 // the facts and the converter's slots.
 //   marksColumn(ix): the current layout's marks edge per page parity, or the old layout's centre per page
+//   inMarksColumn(ix, page, box, column): a word in it
 //   paperNumbers(ix, regions, column, total?) -> the marks (or, total, the old layout's question totals "(9)") in
 //     the regions' marks column; a region repeating an earlier one word for word counted once
 //   schemeNumbers(ms, regions) -> the "Max mark" column's numbers in a scheme's regions
@@ -32,6 +33,13 @@ export function marksColumn(ix: IxDoc): MarksColumn {
   return ix.series.layout === "current" ? { kind: "edges", edges: ix.marksEdges() } : { kind: "centres", centres: ix.marksCentres() };
 }
 
+/** a word's box on page p lies in the paper's marks column (a mark there, never the question's words) */
+export function inMarksColumn(ix: IxDoc, p: number, b: Box, column: MarksColumn): boolean {
+  if (column.kind === "edges") { const edge = column.edges[(p % 2) as 0 | 1]; return edge !== undefined && Math.abs(b[2] - edge) <= 2.5; }
+  const centre = column.centres.get(p);
+  return centre !== undefined && Math.abs((b[0] + b[2]) / 2 - centre) <= 4.5;
+}
+
 export function paperNumbers(ix: IxDoc, regions: readonly Region[], column: MarksColumn, total = false): number[] {
   const out: number[] = [], seen = new Set<string>();
   for (const r of regions) {
@@ -44,13 +52,7 @@ export function paperNumbers(ix: IxDoc, regions: readonly Region[], column: Mark
     if (total) {
       const centre = column.kind === "centres" ? column.centres.get(r.page) : undefined;
       inColumn = (b) => b[0] > page.w * 0.85 || (centre !== undefined && Math.abs((b[0] + b[2]) / 2 - centre) <= 4.5);
-    } else if (column.kind === "edges") {
-      const edge = column.edges[(r.page % 2) as 0 | 1];
-      inColumn = (b) => edge !== undefined && Math.abs(b[2] - edge) <= 2.5;
-    } else {
-      const centre = column.centres.get(r.page);
-      inColumn = (b) => centre !== undefined && Math.abs((b[0] + b[2]) / 2 - centre) <= 4.5;
-    }
+    } else inColumn = (b) => inMarksColumn(ix, r.page, b, column);
     for (const w of ws) {
       const t = strip(w.text), m = (total ? TOTAL : MARKS).exec(t);
       if (!m || !inColumn(w.box) || ws.some((o) => o.text === "Total" && Math.abs(mid(o.box) - mid(w.box)) < 4) || grouped(page.words, w)) continue;   // (not "Total marks 7")

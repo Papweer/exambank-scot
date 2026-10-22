@@ -40,6 +40,8 @@ const CLASSES: Rule[] = [
   { id: "ink-boxes", explains: (k, e) => k === "glyph bb" && sameX(e) },
   { id: "flipped-by-ink", explains: (k) => k === "glyph y" },
   { id: "names-improved", explains: (k, e) => k === "glyph c" && NAMES_IMPROVED.has(`${e.python}→${e.ours}`) },
+  { id: "case-by-outline", explains: (k, e) => k === "glyph c" && typeof e.python === "string" && typeof e.ours === "string" && e.python !== e.ours
+    && e.python.toLowerCase() === e.ours.toLowerCase() },
   { id: "text-layer-drops", explains: (k, e) => k === "glyph: ours alone" && e.rawdictDrops === true },
   { id: "mask-definitions", explains: (k, e) => k === "drawing: Python's alone" && e.mask === 1 },
   { id: "drawing-windows", explains: (k) => k === "drawing r" },

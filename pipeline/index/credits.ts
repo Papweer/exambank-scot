@@ -1,0 +1,208 @@
+// A paper's acknowledgements (stage1-index 5.10, from credits.py): its "Acknowledgement of copyright" page, on the
+// question paper and on the supplementary sheets (the photographs, logos and designs of others it prints), carried to
+// the questions they name.
+//   readCredits(paper, supp, questions, parts, overrides) -> { credits: {question id: Credit[]}, problems }
+// A credit's lines are one where a line wrapped (the next line's first word would not have fitted on it, or it ends
+// in a word broken at its hyphen); any other line ends its credit, so the photographs listed one a line under
+// "Question 17" are a credit each. The setter's note ("SQA has made every effort to trace the owners … Please contact
+// …") is left out, to the end of its address. credit_overrides.json moves a credit the paper numbers wrongly to its
+// question: {paper: {"Q14 (a)": "Q13"}}.
+
+import { isSpace } from "../core/chars.ts";
+import type { Box } from "../core/geom.ts";
+import type { DocModel, PageModel } from "../pdf/page.ts";
+import { Item } from "../pdf/paths.ts";
+import { Picture } from "../pdf/trace.ts";
+import type { QuestionParts } from "./parts.ts";
+import type { Question } from "./questions.ts";
+import { paintText, refs, SPACES } from "./supplements.ts";
+
+export interface Credit { text: string; parts?: string[]; what?: string }
+export type CreditOverrides = Record<string, Record<string, string>>;
+
+const ACK = /acknowledge?ment/i;
+const HEADING = /^acknowledge?ments?(ofcopyright)?:?$/i;      // (matched without spaces)
+const REF = /^(?:(supplementary\s+sheets?)\s+(?:\d+[a-z]?\s+)?for\s+use\s+with\s+)?(?:(?:section|paper)\s+(\d)\s+)?(?:questions?\s*|q\s*)(\d{1,2})(?![\d.,])[ ]*(.*)$/i;
+const LEAD = /^((?:\s*(?:\([a-z]{1,4}\)|and\b|to\b|,))*)\s*(.*)$/;   // the parts a reference names, then the rest
+const SEP = /^(.*?)\s*(?:\t|(?:^|\s)[–—-]\s|[–—]\s?|:\s|\s-$)\s*(.*)$/;   // between a reference and its credit
+const FURNITURE = /^(\*X\d+\*|\[?BLANK PAGE\]?|DO NOT WRITE ON THIS PAGE|Looking for more resources\?.*|page\s+\S+|\[[A-Z]\d+\/\d+\/\d+\]|\[(Turn over|END OF .*)\]?)$/i;
+const EFFORT = /^(SQA|Qualifications Scotland) has made every effort/i;   // the setter's note, to its address
+const ADDRESS = /(\.uk|\.scot)\.?$/;
+const URL = /^(?:https?:\/\/|www\.)/;
+const STOCK = /\/\s*(shutterstock|pexels|pixabay)(\.com)?$/i;      // (a stock picture's credit ends there)
+const SECTION = /^(?:section|paper)\s+(\d)$/i;
+const CONTROL = /[\x00-\x08\x0b-\x1f]/g;                           // (a stray \x07 before a line: AH GC 2022)
+const HYPHENS = /[\u2010\u2011]/g;                                // (an address's hyphens set unbreakable: H GC 2023)
+const PICTURE = /shutterstock|image|photo|picture|logo|pexels|pixabay/i;   // (a credit for a picture)
+export const GAP = 20;              // pt: text further right than this on a line is another column (the credit beside its reference)
+const SAME_LINE = 3;                // pt: pieces whose middles lie this close are one line
+
+type Piece = [string, number, number];   // text, x0, x1
+
+/** the page's text lines, top to bottom, each as its pieces: a piece set apart from the next by more than GAP (another
+ *  column); within one, a space where glyphs stand apart without one (as MuPDF's text) */
+function rows(pg: PageModel): Piece[][] {
+  const g = pg.glyphs, rs = pg.rows();
+  type Run = { mid: number; x0: number; ids: number[] };
+  const runs: Run[] = [];
+  for (let r = 0; r < rs.n; r++) {
+    const ids: number[] = [];
+    for (let i = rs.start[r]!; i < rs.start[r + 1]!; i++) ids.push(rs.order[i]!);
+    const ink = ids.filter((k) => !isSpace(g.c[k]!) && g.c[k] !== "\t");
+    if (!ink.length || g.dir[ids[0]!] !== 0) continue;
+    const y0 = Math.min(...ink.map((k) => g.box[4 * k + 1]!)), y1 = Math.max(...ink.map((k) => g.box[4 * k + 3]!));
+    runs.push({ mid: (y0 + y1) / 2, x0: g.box[4 * ink[0]!]!, ids });
+  }
+  runs.sort((a, b) => a.mid - b.mid || a.x0 - b.x0);
+  const lines: number[][] = [];
+  let last = -Infinity;
+  for (const r of runs) {                           // (rows whose middles lie together: one line)
+    if (lines.length && Math.abs(r.mid - last) <= SAME_LINE) lines[lines.length - 1]!.push(...r.ids);
+    else lines.push([...r.ids]);
+    last = r.mid;
+  }
+  return lines.map((ids) => {
+    ids.sort((a, b) => g.box[4 * a]! - g.box[4 * b]! || a - b);
+    const out: Piece[] = [];
+    let text = "", x0 = 0, x1 = -Infinity, end = -Infinity, spaced = false, size = 0;
+    for (const k of ids) {
+      const c = g.c[k]!.replace(SPACES, " ").replace(CONTROL, "").replace(HYPHENS, "-");
+      if (!c) continue;
+      if (isSpace(c) && c !== "\t") { if (text) { text += " "; spaced = true; } continue; }
+      const b0 = g.box[4 * k]!, gap = b0 - end;
+      if (text && gap > GAP) { out.push([text, x0, x1]); text = ""; }
+      if (!text) { x0 = b0; spaced = false; }
+      else if (!spaced && c !== "\t" && gap > Math.max(1, 0.2 * size)) text += " ";
+      text += c; spaced = c === "\t"; size = g.size[k]!;
+      end = Math.max(end, g.box[4 * k + 2]!); x1 = end;
+    }
+    if (text) out.push([text, x0, x1]);
+    return out.map(([t, a, b]) => [t.replace(/(^|\s)`+(?=\s|$)/g, "$1").replace(/ +/g, " ").replace(/^ +| +$/g, ""), a, b] as Piece).filter(([t]) => t.trim());   // (a
+                                                  // stray backtick standing alone, N5 D&M 2018: no mark of anything)
+  }).filter((l) => l.length);
+}
+
+interface Entry { q: number; section: number | null; sheet: boolean; ref: string; lines: Piece[] }
+
+/** the page's acknowledgements, in printed order */
+function entries(pg: PageModel): Entry[] {
+  const rs = rows(pg), W = pg.w;
+  const start = rs.findIndex((r) => HEADING.test(r.map(([t]) => t).join(" ").replace(/\s/g, "")));
+  if (start < 0) return [];
+  const out: Entry[] = [];
+  let skip = false, under: number | null = null;
+  for (const all of rs.slice(start + 1)) {
+    const pieces = all.filter((p) => !FURNITURE.test(p[0].trim()) && p[1] < W * 0.85);   // (not the margin's)
+    if (!pieces.length) continue;
+    const text = pieces.map(([t]) => t).join("\t"), x0 = pieces[0]![1], x1 = pieces[pieces.length - 1]![2];
+    const flat = text.replace(/\s+/g, " ").trim();
+    if (EFFORT.test(flat)) skip = true;
+    if (skip) { skip = !ADDRESS.test(flat); continue; }   // (the note to the end of its address)
+    const sec = SECTION.exec(flat);
+    if (sec) { under = Number(sec[1]); continue; }    // (a heading over the section's credits: H D&M 2019)
+    const m = x0 < W * 0.2 ? REF.exec(text) : null;
+    if (m) {
+      const [, sheet, section, q, rest] = m;
+      const sep = SEP.exec(rest!);
+      let ref = sep ? sep[1]! : rest!, credit = sep ? sep[2]! : "";
+      if (!sep && LEAD.exec(rest!)![2]!.length > 30) { ref = ""; credit = rest!; }   // (no reference words: the credit, on its line)
+      out.push({ q: Number(q), section: section ? Number(section) : under, sheet: !!sheet, ref: ref.trim(), lines: [] });
+      if (credit.trim()) out[out.length - 1]!.lines.push([credit.replace(/\t/g, " ").trim(), x1 - credit.length * (x1 - x0) / text.length, x1]);
+    } else if (out.length) out[out.length - 1]!.lines.push([flat, x0, x1]);
+  }
+  return out;
+}
+
+/** a reference's lines as its credits: a line runs on into the next where the next one's first word would not have
+ *  fitted on it (the line wrapped), or where it ends in a word broken at its hyphen, a comma or a dash; else it ends
+ *  its credit (an address under an address, H GC 2022; a line after one ending at a stock library's name) */
+function joined(lines: Piece[], right: number): string[] {
+  const out: string[] = [];
+  let prev: number | null = null;
+  for (const [text, x0, x1] of lines) {
+    const first = text.split(/\s+/).filter(Boolean)[0]!.length * (x1 - x0) / Math.max(1, text.length);   // (its first word's width, about)
+    const last = out.length ? out[out.length - 1]! : "";
+    const url = /(https?:\/\/|www\.|\.com|\/)\S*$/.test(last), runs = /([A-Za-z]-|[,:;–—])$/.test(last);
+    if (prev !== null && (runs || (prev + first + 3 > right && !(url && URL.test(text)) && !STOCK.test(last)))) {
+      const tight = (url && !runs && !(last.endsWith(".") && /^\p{Lu}/u.test(text))) || last.endsWith("-");   // (an address broken: no space; nor a word's)
+      out[out.length - 1] = last + (tight ? "" : " ") + text;
+    } else out.push(text);
+    prev = x1;
+  }
+  return out.map((t) => t.replace(/\s+/g, " ").trim().replace(/^`+/, "").trim());   // (a stray ` before one: N5 D&M 2018)
+}
+
+/** the question a number names in a paper numbering its sections apart, the section not said (old Higher Chemistry's
+ *  "Question 8"): the one whose words the credit shares most, else the last */
+function namedBy(hits: Question[], lines: Piece[], paper: string, problems: string[]): Question {
+  const skip = new Set(["image", "images", "taken", "reproduced", "permission", "shutterstock"]);
+  const words = (t: string) => new Set([...t.toLowerCase().matchAll(/[a-z]{5,}/g)].map((m) => m[0]).filter((w) => !skip.has(w)));
+  const said = words(lines.map(([t]) => t).join(" "));
+  const score = hits.map((e) => [...words(e.text)].filter((w) => said.has(w)).length), best = Math.max(...score);
+  if (score.filter((s) => s === best).length > 1) {
+    problems.push(`${paper}: Q${hits[0]!.q} could be any of parts [${hits.map((e) => e.part).join(", ")}]: the last taken`);
+    return hits[hits.length - 1]!;
+  }
+  return hits[score.indexOf(best)]!;
+}
+
+/** the question prints a picture on its regions: an image (a photograph, a scan), or vector art (a coloured fill, or a
+ *  path of many curves: a stock icon), never plain lines and grey */
+function pictured(doc: DocModel, e: Question): boolean {
+  const meets = (r: Box, b: ArrayLike<number>, i: number) => Math.min(r[2], b[4 * i + 2]!) > Math.max(r[0], b[4 * i]!) && Math.min(r[3], b[4 * i + 3]!) > Math.max(r[1], b[4 * i + 1]!);
+  for (const s of e.regions) {
+    const pg = doc.page(s.page), pics = pg.pictures, ds = pg.drawings;
+    for (let i = 0; i < pics.n; i++) if (pics.kind[i]! <= Picture.IMAGE_MASK && pics.full[4 * i + 2]! - pics.full[4 * i]! > 20 && meets(s.rect, pics.full, i)) return true;
+    for (let d = 0; d < ds.n; d++) {
+      if (!meets(s.rect, ds.box, d)) continue;
+      const f = ds.fill[d]!, ch = [f >> 16 & 255, f >> 8 & 255, f & 255];
+      let curves = 0;
+      for (let k = ds.items.start[d]!; k < ds.items.start[d + 1]!; k++) if (ds.items.kind[k] === Item.C) curves++;
+      if ((f !== -1 && Math.max(...ch) - Math.min(...ch) > 0.2 * 255) || curves >= 12) return true;
+    }
+  }
+  return false;
+}
+
+export function readCredits(paper: DocModel, supp: DocModel | null, questions: readonly Question[], parts: ReadonlyMap<string, QuestionParts>,
+  overrides: CreditOverrides): { credits: Record<string, Credit[]>; problems: string[] } {
+  const name = paper.source, key = name.replace(/_paper$/, ""), docs = supp ? [paper, supp] : [paper];
+  const out: Record<string, Credit[]> = {}, problems: string[] = [], fixes = overrides[name] ?? {};
+  const sections = new Set(questions.map((x) => x.part)).size;
+  for (const doc of docs) {
+    for (let p = 0; p < doc.pages; p++) {
+      const pg = doc.page(p);
+      if (!ACK.test(paintText(pg))) continue;        // (most pages: their plain text is enough to pass over)
+      const found = entries(pg);
+      if (!found.length) continue;
+      const right = Math.max(pg.w * 0.9, ...found.flatMap((f) => f.lines.map((l) => l[2])));   // (the column's edge)
+      for (const f of found) {
+        let { q, ref } = f;
+        const said = `Q${q} ${ref}`.trim();           // (as credit_overrides.json names it)
+        if (said in fixes) { const m = /^Q(\d+)\s*(.*)$/s.exec(fixes[said]!)!; q = Number(m[1]); ref = m[2]!; }
+        const hits = questions.filter((e) => e.q === q && (f.section === null || sections === 1 || e.part === f.section));
+        if (!hits.length) { problems.push(`${name}: no question ${q} (section ${f.section})`); continue; }
+        const e = hits.length === 1 ? hits[0]! : namedBy(hits, f.lines, name, problems);
+        const [, lead, rest] = LEAD.exec(ref)!;
+        const onSheet = f.sheet || doc !== paper;     // (the sheets' own page: their pictures')
+        const what = [onSheet ? "Supplementary sheet" : "", rest!.replace(/^[ –—\-:]+|[ –—\-:]+$/g, "")].filter(Boolean).join(" ");
+        const named = lead!.trim() ? refs(`for use with question ${q} ${lead}`) : [];
+        let ps = named.length ? named[0]![1] : [];
+        const known = new Set((parts.get(`${e.part}_${q}`)?.parts ?? []).map((x) => x.label));
+        if (ps.some((x) => !known.has(x))) {
+          problems.push(`${name}: '${said}' names parts [${ps.join(", ")}], the question has [${[...known].sort().join(", ")}]`);
+          ps = ps.filter((x) => known.has(x));
+        }
+        const texts = joined(f.lines, right);
+        if (doc === paper && !what.toLowerCase().includes("supplementary") && texts.some((t) => PICTURE.test(t)) && !pictured(doc, e)) problems.push(`${name}: '${said}' '${texts[0]!.slice(0, 40)}': the question prints no picture`);
+        const id = `${key}_p${e.part}_q${q}`;
+        for (const text of texts) {
+          const credit: Credit = { text, ...(ps.length ? { parts: ps } : {}), ...(what ? { what } : {}) }, list = (out[id] ??= []);
+          const same = (c: Credit) => c.text === text && (c.parts ?? []).join() === (credit.parts ?? []).join();
+          if (!list.some((c) => same(c) && c.what === credit.what) && !(doc !== paper && list.some(same))) list.push(credit);   // (one printed twice, on the paper and its sheets: the paper's)
+        }
+      }
+    }
+  }
+  return { credits: out, problems };
+}

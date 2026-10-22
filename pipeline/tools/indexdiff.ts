@@ -4,7 +4,9 @@
 // middles within 2 pt (word quads reach the font's ascender, glyph boxes are one em), the pages of their regions (a
 // region Python kept holding nothing outside furniture is none now: G4); the number columns per parity against
 // profile.number_x (the median of the committed boxes). Schemes: the key, the written questions and their pages, and
-// each question's top: under a row rule equal to Python's (G5), else its line's ink (class).
+// each question's top: under a row rule equal to Python's (G5), else its line's ink (class). Part trees and scheme
+// rows' labels against parts_<paper>.json; facts against the classification files; supplementary sheets and credits
+// against <paper>_supp.json and <paper>_credits.json.
 
 import fs from "node:fs";
 import path from "node:path";
@@ -18,6 +20,8 @@ import { empty, findQuestions } from "../index/questions.ts";
 import { readScheme } from "../index/scheme.ts";
 import { readOverrides, readParts, type QuestionParts } from "../index/parts.ts";
 import { readFacts, type Fixes } from "../index/facts.ts";
+import { readSupplements, type Sheet } from "../index/supplements.ts";
+import { readCredits, type Credit, type CreditOverrides } from "../index/credits.ts";
 import { docMeasures } from "../measures/document.ts";
 import { buildNames } from "../pdf/names.ts";
 import { loadDoc } from "../pdf/page.ts";
@@ -34,7 +38,11 @@ const c = loadCourse(course), names = buildNames(c), diffs = new Differences("in
   { id: "scheme-rules-from-levels", explains: (k, e) => k === "scheme top under a row rule" && (e.committed as number) < (e.ours as number) },
   { id: "facts-of-merged-questions", explains: (k, e) => k === "facts" && e.merged === true && String(e.classification).split(" ")[1] === String(e.ours).split(" ")[1] },
   { id: "missed-labels", explains: (k, e) => k === "facts: problem" && String(e.problem).includes(": a missed label?") },
+  { id: "supp-heads-from-glyphs", explains: (k) => k === "supplementary sheet heading box: the em box" },
+  { id: "spreads-across-the-fold", explains: (k, e) => k === "supplementary sheet: spread" && e.spread === true },
+  { id: "sheets-sharing-a-page", explains: (k, e) => k === "supplementary sheet: ours alone" && e.shared === true },
 ], Number(values.examples ?? 8));
+const creditFixes = readJsonOr<CreditOverrides>(path.join(c.dir, "credit_overrides.json"), {});
 const merged = readJsonOr<{ merged?: Record<string, string> }>(path.join(c.path.classification, "identical.json"), {}).merged ?? {};
 
 /** a region of Python's holding nothing outside furniture under the page's content top but its header bands' ink and,
@@ -70,6 +78,7 @@ for (const paper of c.papers()) {
   const file = path.join(c.path.index, `${paper}_paper.json`);
   if (!fs.existsSync(file)) continue;
   papers++;
+  partsOf.clear();
   const old = readJson<OldQuestion[]>(file), src = `${paper}_paper`, doc = loadDoc(c, src, names), ix = ixDoc(doc, docMeasures(doc, names));
   const { questions, numbers, twoColumn, gutters } = findQuestions(ix), key = (q: { part: number; q: number }) => `${q.part}:${q.q}`;
   twoPages += twoColumn.length;
@@ -129,7 +138,6 @@ for (const paper of c.papers()) {
     // part trees (labels and parents, in order) and the scheme rows' labels against parts_<paper>.json: the gate
     const partsFile = path.join(c.path.index, `parts_${paper}.json`);
     if (fs.existsSync(partsFile)) {
-      partsOf.clear();
       const oldParts = readJson<Record<string, { parts: { label: string; parent: string | null }[]; ms: Record<string, unknown[]> }>>(partsFile), overrides = readOverrides(ix);
       for (const q of questions) {
         const k = `${q.part}_${q.q}`, was = oldParts[k];
@@ -160,6 +168,39 @@ for (const paper of c.papers()) {
       });
       for (const p of problems) diffs.note("facts: problem", { problem: p });
     }
+  }
+  // supplementary sheets against <paper>_supp.json: numbers, titles, pages and turns, what each serves, spreads; the
+  // heading boxes within a point (line boxes from glyphs)
+  const suppFile = path.join(c.path.index, `${paper}_supp.json`);
+  if (c.sources().includes(`${paper}_supp`)) {
+    const sheets = readSupplements(loadDoc(c, `${paper}_supp`, names), ix, questions), was = readJsonOr<Omit<Sheet, "text">[]>(suppFile, []);
+    const brief = (s: Omit<Sheet, "text">) => `${s.n} "${s.title}" p${s.pages.map((x) => `${x.page}${x.turn ? `↻${x.turn}` : ""}${x.head ? "h" : ""}`).join("+")}${s.spread ? " spread" : ""} for ${s.for.map((f) => `Q${f.q}${f.parts.length ? `(${f.parts.join(",")})` : ""}`).join(" ")}`;
+    for (const b of was) if (!sheets.some((a) => a.n === b.n)) diffs.note("supplementary sheet: committed alone", { paper, committed: brief(b) });
+    for (const a of sheets) {
+      const b = was.find((x) => x.n === a.n);
+      if (!b) { diffs.note("supplementary sheet: ours alone", { paper, ours: brief(a), shared: a.pages.every((x) => sheets.some((o) => o !== a && o.pages.some((y) => y.page === x.page))) }); continue; }
+      if (brief(a) !== brief(b)) {
+        diffs.note(brief({ ...a, spread: b.spread }) === brief(b) ? "supplementary sheet: spread" : "supplementary sheet", { paper, committed: brief(b), ours: brief(a), spread: a.spread });
+        continue;
+      }
+      a.pages.forEach((x, j) => {                    // (MuPDF's line box: from the font's ascender, about 2 pt over the
+        const h = b.pages[j]!.head;                  //  em box, to its descender, about 0.5 pt under it, across the text)
+        if (!x.head || !h) return;
+        const d = x.head.map((v, k) => v - h[k]!), inside = (lo: number, hi: number) => 0.3 <= lo && lo <= 2.5 && 0.3 <= hi && hi <= 2.5 && Math.abs(lo - hi) > 1;
+        const em = (Math.abs(d[0]!) < 0.05 && Math.abs(d[2]!) < 0.05 && inside(d[1]!, -d[3]!)) || (Math.abs(d[1]!) < 0.05 && Math.abs(d[3]!) < 0.05 && inside(d[0]!, -d[2]!));
+        if (d.some((v) => Math.abs(v) > 0.05)) diffs.note(em ? "supplementary sheet heading box: the em box" : "supplementary sheet heading box", { paper, sheet: a.n, page: x.page, committed: h, ours: x.head });
+      });
+    }
+  }
+  // credits against <paper>_credits.json: each question's, in order
+  {
+    const supp = c.sources().includes(`${paper}_supp`) ? loadDoc(c, `${paper}_supp`, names) : null;
+    const { credits, problems } = readCredits(doc, supp, questions, partsOf, creditFixes), was = readJsonOr<Record<string, Credit[]>>(path.join(c.path.index, `${paper}_credits.json`), {});
+    for (const id of new Set([...Object.keys(was), ...Object.keys(credits)])) {
+      const a = JSON.stringify(credits[id] ?? []), b = JSON.stringify(was[id] ?? []);
+      if (a !== b) diffs.note("credits", { paper, q: id, committed: was[id], ours: credits[id] });
+    }
+    for (const p of problems) diffs.note("credits: problem", { problem: p });
   }
   const xs: [number[], number[]] = [[], []];
   for (const q of old) xs[(q.page % 2) as 0 | 1].push(q.box[0]!);

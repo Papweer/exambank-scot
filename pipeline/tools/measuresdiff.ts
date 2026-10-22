@@ -54,6 +54,8 @@ const CLASSES: Rule[] = [
     || (k.startsWith("glyph: hidden → ") && e.cover === false && e.pyCover === true) },
   { id: "barcode-by-family", explains: (k, e) => k.startsWith("glyph: ") && k.endsWith(" → barcode") && e.family === "barcode" },
   { id: "renamed-glyphs", explains: (k, e) => k.startsWith("glyph: ") && e.named !== undefined && e.named !== e.c },
+  { id: "kern-pairs-renamed", explains: (k) => k === "text kern: a renamed pair" },
+  { id: "recased-headers", explains: (k, e) => (k === "glyph: header → repeated" || k === "glyph: repeated → header") && e.recased === true },
 ];
 const diffs = new Differences("measures", CLASSES, EXAMPLES), note = (kind: string, e: Example) => diffs.note(kind, e);
 let contentDiffers = false;                      // (the document's: a glyph content in one model, furniture in the other)
@@ -75,7 +77,7 @@ function compareProfile(where: string, py: PyMeasures["profile"], ours: Profile)
 }
 
 /** (follows: the document's content glyphs differ from Python's, in accepted classes, so its text measures may) */
-function compareText(where: string, paper: boolean, py: NonNullable<PyMeasures["text"]>, ours: TextProfile, follows: boolean): void {
+function compareText(where: string, paper: boolean, py: NonNullable<PyMeasures["text"]>, ours: TextProfile, follows: boolean, renamed: Set<string>): void {
   const note = (kind: string, e: Example) => diffs.note(kind, { ...e, follows });
   for (const k of ["space", "widest", "lf", "ps"] as const) if (!near(py[k], ours[k])) note(`text ${k}`, { where, python: py[k], ours: ours[k] });
   for (const [k, f] of [["sup", "size"], ["sup", "up"], ["sub", "size"], ["sub", "down"]] as const) {
@@ -89,10 +91,12 @@ function compareText(where: string, paper: boolean, py: NonNullable<PyMeasures["
   }
   const fonts = new Set([...Object.keys(py.kern), ...Object.keys(ours.kern)]);
   for (const f of fonts) {
-    const a = py.kern[f] ?? {}, b = ours.kern[f] ?? {};
+    const a = py.kern[f] ?? {}, b = ours.kern[f] ?? {}, fold = (k: string) => k.normalize("NFC").toLowerCase();
+    const twin = (pair: string, other: Record<string, number>) => Object.keys(other).some((o) => o !== pair && fold(o) === fold(pair));   // (its kerns
+                                                  // counted apart from the pair it was, or with it: either value)
     for (const pair of new Set([...Object.keys(a), ...Object.keys(b)])) {
-      if (a[pair] === undefined) note("text kern: ours alone", { where, font: f, pair, ours: b[pair] });
-      else if (b[pair] === undefined) note("text kern: Python's alone", { where, font: f, pair, python: a[pair] });
+      if (a[pair] === undefined) note(twin(pair, a) || [...pair].some((ch) => renamed.has(ch)) ? "text kern: a renamed pair" : "text kern: ours alone", { where, font: f, pair, ours: b[pair] });
+      else if (b[pair] === undefined) { if (!twin(pair, b)) note("text kern: Python's alone", { where, font: f, pair, python: a[pair] }); }
       else if (!near(a[pair], b[pair], 0.001)) note("text kern", { where, font: f, pair, python: a[pair], ours: b[pair] });
     }
   }
@@ -103,6 +107,30 @@ function rowText(pg: PageModel, k: number): string {
   const rows = pg.rows(), r = rows.row[k]!;
   return r < 0 ? "" : textOf(pg, rows.order.subarray(rows.start[r]!, rows.start[r + 1]!)).slice(0, 80);
 }
+
+/** the texts (upper case) of a document's rows holding a letter the page model recased (names.ts recased), and those
+ *  letters: a row of the same text elsewhere may repeat it now, or no longer; a kern pair of one is new */
+const recasedMemo = new WeakMap<DocModel, { rows: Set<string>; chars: Set<string> }>();
+function recased(doc: DocModel): { rows: Set<string>; chars: Set<string> } {
+  let out = recasedMemo.get(doc);
+  if (out) return out;
+  out = { rows: new Set(), chars: new Set() };
+  for (let p = 0; p < doc.pages; p++) {
+    const pg = doc.page(p), g = pg.glyphs, rows = pg.rows(), rp = doc.raw.pages[p]!;
+    for (let r = 0; r < rows.n; r++) {
+      const ids = rows.order.subarray(rows.start[r]!, rows.start[r + 1]!);
+      let any = false;
+      for (const j of ids) {
+        const raw = g.raw[j]!, was = raw >= 0 ? String.fromCodePoint(rp.glyphs.ucs[raw]!) : g.c[j]!;
+        if (was !== g.c[j] && was.toLowerCase() === g.c[j]!.toLowerCase()) { any = true; out.chars.add(g.c[j]!); }
+      }
+      if (any) out.rows.add(textOf(pg, ids).toUpperCase());
+    }
+  }
+  recasedMemo.set(doc, out);
+  return out;
+}
+const recasedRows = (doc: DocModel) => recased(doc).rows;
 
 function comparePage(doc: DocModel, py: PyPage, m: PyMeasures, fu: FurniturePage, line: number, where: string): void {
   const pg = doc.page(py.page), g = pg.glyphs, pf = m.furniture[String(py.page)] ?? { glyphs: {}, drawings: {} };
@@ -122,8 +150,9 @@ function comparePage(doc: DocModel, py: PyPage, m: PyMeasures, fu: FurniturePage
     }
     const pcx = (p.bb[0]! + p.bb[2]!) / 2, pcy = (p.bb[1]! + p.bb[3]!) / 2;
     const pyCover = py.pictures.some((q) => q.sq !== undefined && !q.mask && q.sq > p.sq && inside(q.r, pcx, pcy));
+    const r = rows.row[k]!, recased = r >= 0 && recasedRows(doc).has(textOf(pg, rows.order.subarray(rows.start[r]!, rows.start[r + 1]!)).toUpperCase());
     return { between: Math.min(line, pyLine) <= top && top <= Math.max(line, pyLine), paintOut, cover, pyCover,
-      family: doc.fonts[g.font[k]!]!.family, named: g.c[k] };
+      family: doc.fonts[g.font[k]!]!.family, named: g.c[k], recased };
   };
   const { ours: pair } = matchGlyphs(pg, py.glyphs), seen = new Uint8Array(g.n);
   py.glyphs.forEach((p, j) => {
@@ -162,7 +191,7 @@ function compareTotals(where: string, py: Record<string, [number, number[]][]>, 
 const c = loadCourse(course), names = buildNames(c);
 const python = spawn(path.join(ROOT, ".venv", "bin", "python"), [path.join(ROOT, "tools", "pages_json.py"), course, ...sources, "--measures"], { stdio: ["ignore", "pipe", "inherit"] });
 let doc: DocModel | null = null, measures: PyMeasures | null = null, ours: DocMeasures | null = null, docs = 0, pages = 0;
-const textOfDoc = () => { if (doc && ours && measures?.text) compareText(doc.source, ours.paper, measures.text, ours.text, contentDiffers); };
+const textOfDoc = () => { if (doc && ours && measures?.text) compareText(doc.source, ours.paper, measures.text, ours.text, contentDiffers, recased(doc).chars); };
 for await (const line of readline.createInterface({ input: python.stdout })) {
   const rec = JSON.parse(line) as PyPage & { measures?: PyMeasures };
   if (!c.sources().includes(rec.source)) continue;

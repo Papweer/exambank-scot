@@ -586,7 +586,7 @@ The index of every course runs in seconds, given the page models.
 | 3.4 | Labels and the sequence parser | `index/labels.ts` | 3.1 | `labels.test.ts`; label tokens found for every committed part label on N5 Physics (including the 10 garbled ones without overrides). Done: the labels port parts.py's rules onto the page model's words (`labels.ts`); `labels.test.ts`. The garbled-label check (without overrides) is 3.9's. |
 | 3.5 | Parts, regions, boundary pass, scheme alignment | `index/parts.ts`, `structure/answers.ts` (runs) | 3.3, 3.4 | Part trees identical on every course (the accepted fixes aside). Done: part trees identical on all 16 courses, 2,743 of 2,743, and the scheme rows' labels too. |
 | 3.6 | Marks and facts | `index/marks.ts`, `facts.ts` | 3.5 | `marks.test.ts`; facts identical to every classification file, AH Chemistry 2014 Q8/Q9 reported. Done: facts identical on all 16 courses, 5,273 questions, but two merged copies (`facts-of-merged-questions`: old and revised Higher 2015 Q21, whose file Python never re-read); missed labels reported for AH Chemistry 2014 Q8/Q9 and AH Graphic Communication 2019 Q1 (`missed-labels`, labelled in 3.9). Python's own reading differed from the files on 7 questions of old Higher 2015. |
-| 3.7 | Supplementary sheets and credits | `index/supplements.ts`, `credits.ts` | 3.2 | Identical to the committed files of every course with sheets or credits. |
+| 3.7 | Supplementary sheets and credits | `index/supplements.ts`, `credits.ts` | 3.2 | Identical to the committed files of every course with sheets or credits. Done: sheets identical on the three Graphic Communication courses but heading boxes (`supp-heads-from-glyphs`), three spreads Python missed (`spreads-across-the-fold`) and AH 2024's sheet 4 (`sheets-sharing-a-page`); credits identical on all 11 courses that print any. |
 | 3.8 | Writing, the command, the spec reader | `index/write.ts`, `run.ts`, `spec.ts`, `tools/indexdiff.ts` | 3.6, 3.7 | `write.test.ts`; `indexdiff` over every course, classes recorded; `--check` clean after writing. |
 | 3.9 | Overrides migrated; old index files deleted | `index_overrides.json` per course | 3.8 | Each surviving entry has a `why`; the old files and overrides removed in the same commit as the new ones; the Python tools that read them are noted for stage 4 (`common.py`). |
 
@@ -620,6 +620,19 @@ The index of every course runs in seconds, given the page models.
   (AH Physics 2019 Q10: an answer column's inner rule is no row border).
 - **Missed labels.** A stem printing one mark before parts starting past (a) or (i) is reported: AH Chemistry 2014
   Q8/Q9 and AH Graphic Communication 2019 Q1 (its "a)" printed without the bracket).
+- **Supplementary sheets.**
+  - A page's kind (cover, blank, acknowledgements) reads its text in paint order, as MuPDF's plain text: a cover's
+    "N5" and paper code share a baseline, and a row interleaves them.
+  - A page printing two headings is two sheets sharing the page (AH 2024's sheets 3 and 4; Python lost sheet 4).
+  - Spreads need no raster: drawings across the fold by their paths' own boxes (a page's clip cuts the drawn box at
+    its edge), else ink in the 1.5% strips from the page model. It finds three spreads Python missed (Higher 2019
+    sheet 3, AH 2026 sheets 2 and 3), checked by eye.
+  - A question's words naming sheets leave the marks column out (AH 2026 Q2's "sheet 1," with its mark 3 beside it).
+- **Credits.** Rows of the page model's glyph rows, pieces split at 20 pt; a lone backtick is no mark of anything,
+  and unbreakable hyphens are hyphens (an address's, Higher GC 2023).
+- **Names.** A letter the file codes in the other case takes the case its outline's votes agree on (`names.ts`
+  recased): Trebuchet capitals coded as small letters ("MArKS", H D&M 2016's "oleksii"); 260 glyphs over 14 courses,
+  the page diff's `case-by-outline`. A course's merged votes are cached (`pipeline/cache/votes.bin`), 14 s to 0.1 s.
 
 ## 10. Risks
 

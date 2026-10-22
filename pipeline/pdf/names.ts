@@ -9,16 +9,19 @@
 //     the text layer's: 5.4 step 4); lookup(key, place) for one it does not (by place; without ink a space; then by
 //     hand, by vote, frozen: step 5, names.py's order)
 //   placeKey(course, source, page, x, y): a glyph's place, as names.py and glyph_keys.json "positions" spell it
+//   courseVotes(course): the merged votes, cached by the voters' trace keys and this code
+// A glyph the PDF names in the wrong case takes its outline's agreed case (recased: Trebuchet capitals coded small).
 
 import fs from "node:fs";
 import path from "node:path";
 import type { Course, SourceName } from "../core/course.ts";
 import { pyRound } from "../core/py.ts";
-import { readJsonOr } from "../core/json.ts";
+import { readJsonOr, writeAtomic } from "../core/json.ts";
+import { pack, unpack } from "../core/packed.ts";
 import { ROOT } from "../core/root.ts";
-import { sha256 } from "../core/stamp.ts";
+import { moduleStamp, sha256, stamp } from "../core/stamp.ts";
 import { FAMILIES, familyOf } from "./faces.ts";
-import { rawDoc, rawOf } from "./raw.ts";
+import { rawDoc, rawKey, rawOf } from "./raw.ts";
 import { blankCode, fontChar, isUnnamed } from "./symbols.ts";
 import { Op, glyphOrigin, type RawDoc, type RawPage } from "./trace.ts";
 
@@ -98,15 +101,34 @@ export function readGlyphKeys(file = GLYPH_KEYS): GlyphKeys {
 
 /** the sources whose glyphs vote: the course's papers and schemes (as names.py: no supplementary sheet), and the
  *  shared voters */
-export function voterRaws(course: Course): { name: string; raw: () => RawDoc }[] {
-  const out = course.sources().filter((s) => !s.endsWith("_supp")).map((s) => ({ name: s, raw: () => rawDoc(course, s) }));
+export function voterRaws(course: Course): { name: string; pdf: string; raw: () => RawDoc }[] {
+  const out = course.sources().filter((s) => !s.endsWith("_supp")).map((s) => ({ name: s, pdf: course.pdf(s), raw: () => rawDoc(course, s) }));
   if (fs.existsSync(VOTERS)) {
     for (const f of fs.readdirSync(VOTERS).filter((f) => f.endsWith(".pdf")).sort()) {
-      const name = `shared_${f.slice(0, -4)}`;
-      out.push({ name, raw: () => rawOf(path.join(VOTERS, f), VOTER_CACHE, name) });
+      const name = `shared_${f.slice(0, -4)}`, pdf = path.join(VOTERS, f);
+      out.push({ name, pdf, raw: () => rawOf(pdf, VOTER_CACHE, name) });
     }
   }
   return out;
+}
+
+const VOTES = 0x31544f56;                         // "VOT1": a course's merged votes, cached
+const NAMES_CODE = new URL("./names.ts", import.meta.url).href;
+
+/** the course's merged votes, from its cache (pipeline/cache/votes.bin) when the voters' traces and this code are
+ *  what it was counted from: counting reads every trace, 14 s a course */
+export function courseVotes(course: Course): Map<bigint, Map<string, number>> {
+  const voters = voterRaws(course), file = path.join(course.path.cache, "votes.bin");
+  const key = stamp(moduleStamp(NAMES_CODE), ...voters.map((v) => `${v.name}:${rawKey(v.pdf)}`));
+  try {
+    const got = unpack<{ key: string; votes: [string, [string, number][]][] }>(fs.readFileSync(file), VOTES);
+    if (got.key === key) return new Map(got.votes.map(([k, cs]) => [BigInt(`0x${k}`), new Map(cs)]));
+  } catch {
+    // (none yet, or unreadable: counted again)
+  }
+  const votes = mergeVotes(voters.map((v) => voteSummary(v.raw())));
+  writeAtomic(file, pack({ key, votes: [...votes].map(([k, cs]) => [hex(k), [...cs]]) }, VOTES));
+  return votes;
 }
 
 export function mergeVotes(summaries: Iterable<VoteSummary>): Map<bigint, Map<string, number>> {
@@ -119,6 +141,14 @@ export function mergeVotes(summaries: Iterable<VoteSummary>): Map<bigint, Map<st
     }
   }
   return votes;
+}
+
+/** a letter the file names in the wrong case: its outline's votes agree on the other case (H D&M 2016's "Oleksii",
+ *  its capital O's outline voted O 468 times and o twice) */
+function recased(votes: Map<bigint, Map<string, number>>, key: bigint, text: string): string | null {
+  if ([...text].length !== 1 || text.toLowerCase() === text.toUpperCase()) return null;
+  const top = voted(votes, key);
+  return top !== null && top !== text && [...top].length === 1 && top.toLowerCase() === text.toLowerCase() ? top : null;
 }
 
 /** the key's top character, if it has at least AGREE of the key's votes (ties: the first counted) */
@@ -138,7 +168,7 @@ export function namesFrom(votes: Map<bigint, Map<string, number>>, keys: GlyphKe
   return {
     votes,
     digest: sha256(JSON.stringify([tally, keys])),
-    rename: (key, place, text) => keys.positions[place]?.c ?? (key === null ? null : keys.keys[hex(key)]?.c) ?? text,
+    rename: (key, place, text) => keys.positions[place]?.c ?? (key === null ? null : keys.keys[hex(key)]?.c ?? recased(votes, key, text)) ?? text,
     // (a glyph that prints nothing is a space: names.py named every unnamed glyph of the empty outline so, by hand)
     lookup: (key, place) => keys.positions[place]?.c
       ?? (key === null ? " " : keys.keys[hex(key)]?.c ?? voted(votes, key) ?? keys.frozen[hex(key)]?.c ?? null),
@@ -146,5 +176,5 @@ export function namesFrom(votes: Map<bigint, Map<string, number>>, keys: GlyphKe
 }
 
 export function buildNames(course: Course, keys: GlyphKeys = readGlyphKeys()): NameTable {
-  return namesFrom(mergeVotes(voterRaws(course).map((v) => voteSummary(v.raw()))), keys);
+  return namesFrom(courseVotes(course), keys);
 }

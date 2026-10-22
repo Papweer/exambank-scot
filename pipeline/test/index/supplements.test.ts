@@ -1,0 +1,29 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { loadCourse } from "../../core/course.ts";
+import { ixDoc } from "../../index/doc.ts";
+import { findQuestions } from "../../index/questions.ts";
+import { readSupplements, refs } from "../../index/supplements.ts";
+import { docMeasures } from "../../measures/document.ts";
+import { buildNames } from "../../pdf/names.ts";
+import { loadDoc } from "../../pdf/page.ts";
+
+test("refs: the questions and parts a sheet's heading names", () => {
+  const r = (t: string) => refs(t).map(([q, ps]) => `${q}:${ps.join(",")}`).join(" ");
+  assert.equal(r("Supplementary sheet 1 for use with question 1 (a) (i), (ii) and (iv)"), "1:a.i,a.ii,a.iv");
+  assert.equal(r("Supplementary sheet for use with questions 3 (b) and 3 (d)"), "3:b,d");
+  assert.equal(r("Supplementary sheet for use with question 1 (a) to 1 (d)"), "1:a,b,c,d");
+  assert.equal(r("Supplementary sheet for use with question 6 (f)–(h)"), "6:f,g,h");
+  assert.equal(r("Supplementary sheet 3 for use with question 3 (f) (i) to (v)"), "3:f.i,f.ii,f.iii,f.iv,f.v");
+  assert.equal(r("Supplementary sheet for use with question 2"), "2:");
+  assert.equal(r("Supplementary sheet for use with question 2 (a) and (a) (ii)"), "2:a.ii");   // (a part named with its sub-parts: those)
+  assert.equal(r("Supplementary sheet 2"), "");
+});
+
+test("AH Graphic Communication 2024: two sheets printed on one turned page, each under its heading; sheets for the questions naming them", () => {
+  const c = loadCourse("ah-graphic-communication"), names = buildNames(c), paper = loadDoc(c, "modern_2024_paper", names);
+  const ix = ixDoc(paper, docMeasures(paper, names)), sheets = readSupplements(loadDoc(c, "modern_2024_supp", names), ix, findQuestions(ix).questions);
+  assert.deepEqual(sheets.map((s) => `${s.n} p${s.pages.map((p) => p.page).join("+")}↻${s.pages[0]!.turn} for ${s.for.map((f) => `Q${f.q}(${f.parts.join(",")})`).join(" ")}`),
+    ["1 p1↻90 for Q2(d)", "2 p2↻90 for Q4(a)", "3 p3↻90 for Q4(b)", "4 p3↻90 for Q4(c)", "4a p4↻90 for Q5(a)", "4b p5↻90 for Q5(a)"]);
+  assert.ok(sheets.every((s) => s.text.length > 20 && !s.spread));
+});
