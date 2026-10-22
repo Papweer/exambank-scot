@@ -16,6 +16,7 @@ import type { Course, SourceName } from "../core/course.ts";
 import { pyRound } from "../core/py.ts";
 import { readJsonOr } from "../core/json.ts";
 import { ROOT } from "../core/root.ts";
+import { sha256 } from "../core/stamp.ts";
 import { FAMILIES, familyOf } from "./faces.ts";
 import { rawDoc, rawOf } from "./raw.ts";
 import { blankCode, fontChar, isUnnamed } from "./symbols.ts";
@@ -43,6 +44,7 @@ export interface NameTable {
   rename(key: bigint | null, place: string, text: string): string;
   lookup(key: bigint | null, place: string): string | null;
   votes: Map<bigint, Map<string, number>>;
+  digest: string;                 // of the votes and the hand keys: what every name came from (a cache's stamp)
 }
 
 const hex = (key: bigint) => key.toString(16).padStart(16, "0");
@@ -132,8 +134,10 @@ export function voted(votes: Map<bigint, Map<string, number>>, key: bigint): str
 }
 
 export function namesFrom(votes: Map<bigint, Map<string, number>>, keys: GlyphKeys): NameTable {
+  const tally = [...votes].map(([k, m]) => [hex(k), [...m].sort()] as const).sort((a, b) => (a[0] < b[0] ? -1 : 1));
   return {
     votes,
+    digest: sha256(JSON.stringify([tally, keys])),
     rename: (key, place, text) => keys.positions[place]?.c ?? (key === null ? null : keys.keys[hex(key)]?.c) ?? text,
     // (a glyph that prints nothing is a space: names.py named every unnamed glyph of the empty outline so, by hand)
     lookup: (key, place) => keys.positions[place]?.c

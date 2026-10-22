@@ -71,7 +71,8 @@ loader included.
 pipeline/core/geom.ts          Box, r2, union, intersect, contains, centreIn, overlapShare, transformRect     ~80
 pipeline/core/spatial.ts       Grid (uniform cells, big items apart), SortedIndex, UnionFind, grow()         ~170
 pipeline/core/vocabulary.ts    shared/vocabulary.json typed, loaded once; label and phrase matchers          ~140
-pipeline/text/rows.ts          Rows, Words, Segments, Lines (scripts), line normalisations                  ~380
+pipeline/core/packed.ts        objects with typed arrays as bytes (the raw trace's cache, the measures')       ~55
+pipeline/text/rows.ts          Rows, Words, Segments, Lines (scripts), line normalisations; regionText       ~420
 pipeline/text/chunks.ts        chunks(page, ids, ctx), spaceGaps, isProse, Rules                              ~150
 pipeline/structure/rulelines.ts RuleLines: pieces, chains, levels, stepped chains; queries                     ~200
 pipeline/measures/profile.ts   body face and size, marks and totals columns, code faces                       ~90
@@ -214,14 +215,16 @@ export const Furn = { NONE: 0, BARCODE: 1, FOOTER: 2, WORKING_NOTE: 3, FIXED: 4,
 
 - **`number_x`** (Python's profile, from the index) moves to the index itself (`stage1-index.md`: the number column
   is measured there).
-- **The cache** is one record per document in `courses/<course>/pipeline/cache/measures.sqlite`. Its key holds:
+- **The cache** is one record per document in `courses/<course>/pipeline/cache/measures.sqlite` (`docMeasures(doc,
+  names)`; `measureDoc(doc)` measures without it). Its stamp holds:
   - the raw trace's key;
-  - the names digest of this document's glyphs;
-  - the stamp of `text/`, `measures/`, `structure/rulelines.ts` and `core/vocabulary.ts` with their imports;
+  - the names' digest (`NameTable.digest`: the course's votes and the hand keys, what every name came from);
+  - the stamp of `measures/document.ts` with its imports (the measures, rows, the vocabulary, the page model);
   - the vocabulary file's hash;
   - the course's `course.json` hash.
 
-  Python kept four pickles per document. Furniture is serialised as its typed arrays.
+  Python kept four pickles per document. The record is packed (`core/packed.ts`, shared with the raw trace): a JSON
+  header and the typed arrays' bytes, zstd.
 
 ### 4.5 The vocabulary file (`shared/vocabulary.json`)
 
@@ -388,6 +391,9 @@ export interface RegionText {
   lines(): Int32Array[];        // the page lines' glyphs in the region, in line order
 }
 ```
+
+`regionText(page, mask)` (`text/rows.ts`) is built lazily; the text profile reads the page's lines less their
+furniture through it, where Python cut lines from the glyphs left.
 
 - A line whose glyphs straddle two regions appears in both, each with its own glyphs.
 - Where a region drops a line's base but keeps its scripts, the scripts' `lv` stays as the page decided. This matches
@@ -580,15 +586,21 @@ relationships sheet with turned text.
 **Expected classes:**
 1. **Rows once per page** (5.1, 5.5): rows cut differently where a region dropped a row's first glyph. Expected rare;
    each is reviewed.
-2. **Hidden under paint-outs** (5.8 step 5): glyphs Python kept that a white box covers.
+2. **Hidden under paint-outs** (5.8 step 5): glyphs Python kept that an opaque white rectangle covers, painted after
+   them and shown by its clip (`hidden-under-paint-outs`). Checked on renders: a stacked copy under the one that shows
+   (AH Physics 2020 MS's "(1)"), a relationships sheet's title painted out, a cover's "Page 01".
 3. **Header by phrases** (5.8 step 2): any difference is reviewed; titles are added to the vocabulary rather than
-   code.
+   code. Added: "Sample answer(s) and mark allocation" (old and revised Higher and AH Physics schemes).
 4. **Footer from the page's words** (5.9): the words' boxes are one em tall where MuPDF's reach the font's ascender,
    so the line is lower: 1.4 pt in Trebuchet at 11 pt, 8.9 pt under a barcode font. A row between the two lines
    changes its reason to or from footer (a "[Turn over" Python called a fixed phrase). Measured:
    `footer-from-words`.
 5. **Hidden by picture boxes:** a glyph under an opaque picture whose box or number differs from Python's (the page
-   diff's picture clips).
+   diff's picture clips), either way (`hidden-by-picture-boxes`).
+6. **Right edges on schemes** (5.10): new (`right-on-schemes`).
+7. **Barcodes by family:** a glyph in the barcode family is barcode, where furniture.py matched only some names
+   (`barcode-by-family`: old Higher Physics' covers' "TTF30O00").
+8. **Renamed glyphs:** a glyph the page model names otherwise takes another reason (`renamed-glyphs`).
 
 **Exit:** every document's measures equal Python's or in an accepted class; the 40 pages' rows, lines and chunks
 equal.
@@ -604,7 +616,7 @@ equal.
 | 2.5 | Chunks | `text/chunks.ts` | 2.4 | `chunks.test.ts`; chunks of the 40 pages equal Python's (with Python's measures as input). Done: every line both have cut twice (plain, and with the page's line starts as a multiple-choice piece), with Python's text profile, the page's vertical rules and its small shapes as strokes: 4,042 of 4,044 the same; the other is the page model's "0" for a space (old AH Mathematics 2013 MS, names improved), cut both ways. |
 | 2.6 | Rule lines | `structure/rulelines.ts` | 1.7, 2.1 | `rulelines.test.ts`; `rowRules` equals spec's `_row_rules` on every page of three old schemes; Higher 2023 P2 Q9's page chained in under 50 ms. Done: row rules the same on all 62 pages of old Higher Physics 2009, old Higher Chemistry 2010 and old AH Physics 2010's schemes (their rows, lines and chunks too) and on the 40 sample pages; Q9's page in 22-31 ms once warm (115 ms the first call in a fresh process). |
 | 2.7 | Profile, footer, furniture, totals | `measures/profile.ts`, `furniture.ts` | 2.2-2.6 | `furniture.test.ts`; `measuresdiff` on N5 Physics and Higher Chemistry (old and revised), classes only. Done (`pipeline/tools/measuresdiff.ts`, glyphs and drawings paired as the page diff pairs them, `tools/match.ts`; classes in `accepted.json`, stage "measures"): profiles, totals and every glyph's and drawing's reason the same on all 72 documents (2,343 pages) but for three classes: `footer-from-words` (the line on every page, and 47 "[Turn over" glyphs footer for fixed phrase), `hidden-under-paint-outs` (8 glyphs under opaque white rectangles, checked on renders: revised 2015 P Q17's "+ 1/2" under the "+ ½" set over it, an ammeter's first "A", a bond's hidden "H") and `hidden-by-picture-boxes` (1 space). The fixed phrases (2.2) agree everywhere. |
-| 2.8 | Text profile, the document record and its cache | `measures/textprofile.ts`, `document.ts` | 2.7 | `measuresdiff` on every course, classes recorded; a document's measures under 50 ms. |
+| 2.8 | Text profile, the document record and its cache | `measures/textprofile.ts`, `document.ts` | 2.7 | `measuresdiff` on every course, classes recorded; a document's measures under 50 ms. Done: all 16 courses (452 documents, 11,181 pages) agree with Python's caches but for seven classes, recorded: `footer-from-words` (the line on every page), `hidden-under-paint-outs` (343 glyphs), `hidden-by-picture-boxes` (170, nearly all Higher D&M 2026 P's text Python hid under whole picture boxes), `right-on-schemes` (450), `barcode-by-family` (10), `renamed-glyphs` (1), `text-follows-furniture` (1). The text profile's space, widest, steps, scripts and kerning agree everywhere once the titles gained "Sample answer(s) and mark allocation". Covers were checked on renders; two rules came of it (a cover must be an opaque rectangle its clip shows; the band pre-count keeps every box within a point of a band). A document's measures take 35-70 ms warm (median about 50; 120-150 ms cold), with its pages loaded. |
 
 ## 10. Risks
 

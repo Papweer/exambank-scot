@@ -43,7 +43,7 @@ export interface Drawings {
 }
 export interface PaintOuts {
   n: number; box: Float64Array; seq: Int32Array; op: Int32Array;
-  cover: Uint8Array;              // a rectangle painted opaque: its box is what it hides
+  cover: Uint8Array;              // a rectangle painted opaque, some of it in its clip: its box is what it hides
 }
 export interface Pictures {
   n: number;
@@ -322,7 +322,8 @@ export function pageDrawings(raw: RawDoc, p: number): { drawings: Drawings; pain
       const cut = meet(box0, window), box = empty(cut) ? box0 : cut;
       if (fill === WHITE && path.stroke === -1) {
         po.box.push(...box.map(r2)); po.seq.push(ops.seq[path.op]!); po.op.push(path.op);
-        po.cover.push(ops.alpha[path.op] === 1 && ops.galpha[path.op] === 1 && idx.every((i) => path.items.kind[i] === Item.RE) ? 1 : 0);
+        po.cover.push(!empty(cut) && ops.alpha[path.op] === 1 && ops.galpha[path.op] === 1 && idx.every((i) => path.items.kind[i] === Item.RE) ? 1 : 0);
+        // (a cover's box is what prints: a rectangle its clip shows nothing of covers nothing, AH Chemistry 2018 P's)
         continue;
       }
       d.kind.push(drawKind(box, path.items, idx));

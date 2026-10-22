@@ -7,6 +7,7 @@
 // Words split a row at spaces and at gaps wider than WORD_GAP em.
 //   wordsOf(page, ids), textOf(page, ids), boxOf(page, ids): lines.py's words, text and box over any of a page's glyphs
 //   in order (a row, or a segment of its words without their spaces)
+//   regionText(page, mask): the page's rows and lines through a glyph mask (stage1-text 5.5), each in its order
 
 import { isAlnum, isDigit, isSpace, split as pySplit } from "../core/chars.ts";
 import { pyRound } from "../core/py.ts";
@@ -109,6 +110,29 @@ export function buildRows(pg: PageModel): Rows {
   out.start[keyed.length] = at;
   out.wordStart = Int32Array.from(wordStarts);
   return out;
+}
+
+export interface RegionText {
+  glyphs: Uint8Array;               // mask over the page's glyphs
+  rows(): Int32Array[];             // the page rows' glyphs in the region, in row order, empty rows dropped
+  lines(): Int32Array[];            // the page lines' glyphs in the region, in line order, empty lines dropped
+}
+
+export function regionText(pg: PageModel, mask: Uint8Array): RegionText {
+  const through = (order: Int32Array, start: Int32Array, n: number) => {
+    const out: Int32Array[] = [];
+    for (let i = 0; i < n; i++) {
+      const part = order.subarray(start[i]!, start[i + 1]!).filter((k) => mask[k] === 1);
+      if (part.length) out.push(part);
+    }
+    return out;
+  };
+  let rows: Int32Array[] | undefined, lines: Int32Array[] | undefined;
+  return {
+    glyphs: mask,
+    rows: () => (rows ??= through(pg.rows().order, pg.rows().start, pg.rows().n)),
+    lines: () => (lines ??= through(pg.lines().order, pg.lines().start, pg.lines().n)),
+  };
 }
 
 export function wordsOf(pg: PageModel, ids: ArrayLike<number>): number[][] {

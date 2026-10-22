@@ -52,14 +52,17 @@ function clusters(xs: readonly number[], tol = 2.0): [number, number][] {
 
 export function profile(doc: DocModel): Profile {
   const paper = doc.course.parse(doc.source).kind === "paper";
-  const faces = new Map<string, { font: string; size: number; n: number }>();
+  const names = [...new Set(doc.fonts.map((f) => f.name))], nameOf = Int32Array.from(doc.fonts, (f) => names.indexOf(f.name));
+  const faces: { font: string; size: number; n: number }[] = [];   // (in the order first seen, as Python's Counter)
+  const bySize = names.map(() => new Map<number, { font: string; size: number; n: number }>());
   const marks: [number[], number[]] = [[], []], totals: [number[], number[]] = [[], []], edges: [number[], number[]] = [[], []];
   for (let p = 0; p < doc.pages; p++) {
     const pg = doc.page(p), g = pg.glyphs, parity = p % 2 as Parity;
     for (let k = 0; k < g.n; k++) {
       if (!isAlpha(g.c[k]!)) continue;
-      const font = doc.fonts[g.font[k]!]!.name, key = `${font}\u0000${g.size[k]}`, f = faces.get(key);
-      if (f) f.n++; else faces.set(key, { font, size: g.size[k]!, n: 1 });
+      const at = bySize[nameOf[g.font[k]!]!]!, f = at.get(g.size[k]!);
+      if (f) f.n++;
+      else { const e = { font: doc.fonts[g.font[k]!]!.name, size: g.size[k]!, n: 1 }; at.set(g.size[k]!, e); faces.push(e); }
     }
     const rows = pg.rows();
     for (let r = 0; r < rows.n; r++) {
@@ -74,7 +77,7 @@ export function profile(doc: DocModel): Profile {
     }
   }
   let body: { font: string; size: number; n: number } | null = null;   // (the first seen of the most common)
-  for (const f of faces.values()) if (!body || f.n > body.n) body = f;
+  for (const f of faces) if (!body || f.n > body.n) body = f;
   if (!paper) {                                  // schemes set out without rules (old, revised): the inner margin's
     for (const p of [0, 1] as const) {           // marks, the outer margin's totals
       const cols = clusters(edges[p]).filter((c) => c[1] >= 5);
@@ -84,13 +87,13 @@ export function profile(doc: DocModel): Profile {
     }
   }
   const families = new Map<string, Family>();
-  for (const f of faces.values()) families.set(f.font, familyOf(f.font));
+  for (const f of faces) families.set(f.font, familyOf(f.font));
   const code: Family[] = [...new Set(families.values())].filter((f) => f === "code"), codeSize: Partial<Record<Family, number>> = {};
   const older = new Set((doc.course.config.code_faces ?? []).map(familyOf));   // (course.json names a face: "times")
   if (older.size) {
     const old = new Map<string, { family: Family; size: number; n: number }>();
     let inCode = 0;
-    for (const f of faces.values()) {
+    for (const f of faces) {
       const fam = families.get(f.font)!;
       if (fam === "code") inCode += f.n;
       if (!older.has(fam)) continue;

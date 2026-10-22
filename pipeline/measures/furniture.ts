@@ -114,12 +114,13 @@ export function furniture(doc: DocModel, prof: Profile): { pages: FurniturePage[
   const seenRows = new Map<string, number>(), seenDraw = new Map<string, number>(), seenTop = new Map<string, number>();
   const seenMargin = new Map<string, number>(), seenColumn = new Map<number, number>(), seenBody = new Map<string, number>();
   const info: PageInfo[] = [], known = new Set<string>();
-  let minW = Infinity, maxW = 0, minH = Infinity, maxH = 0;   // (a drawing outside every page size's bands is never
-  for (let p = 0; p < doc.pages; p++) {                       // repeated furniture: its key is never asked for)
-    const pg = doc.page(p);
+  let minW = Infinity, maxW = 0, minH = Infinity, maxH = 0;   // (a drawing's key is asked for only in the bands; a box
+  for (let p = 0; p < doc.pages; p++) {                       // with the same key lies within a point of it, so only
+    const pg = doc.page(p);                                   // drawings within a point of any page size's bands count)
     minW = Math.min(minW, pg.w); maxW = Math.max(maxW, pg.w); minH = Math.min(minH, pg.h); maxH = Math.max(maxH, pg.h);
   }
-  const anyBands = (b: ArrayLike<number>) => b[3]! < maxH * BANDS[0] || b[1]! > minH * BANDS[1] || b[2]! < maxW * BANDS[2] || b[0]! > minW * BANDS[3];
+  const anyBands = (b: ArrayLike<number>) => b[3]! < maxH * BANDS[0] + 1 || b[1]! > minH * BANDS[1] - 1 || b[2]! < maxW * BANDS[2] + 1
+    || b[0]! > minW * BANDS[3] - 1;
   for (let p = 0; p < doc.pages; p++) {
     const pg = doc.page(p), rows = pg.rows(), rs: Row[] = [], segs: Seg[] = [];
     const rowKeys = new Set<string>(), tops = new Set<string>(), body = new Set<string>();

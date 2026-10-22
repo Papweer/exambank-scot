@@ -1,5 +1,5 @@
-// A document's measures against Python's kept caches (stage1-text 8; until stage 5): the profile, the footer line,
-// the furniture of every glyph and drawing, and the totals. Python's come from tools/pages_json.py --measures.
+// A document's measures against Python's kept caches (stage1-text 8; until stage 5): the profile, the text profile,
+// the footer line, the furniture of every glyph and drawing, and the totals. Python's come from tools/pages_json.py --measures.
 //   node pipeline/tools/measuresdiff.ts COURSE [SOURCE...] [--examples N] [--json FILE] [--record]
 // Glyphs and drawings are paired as pagediff pairs them (match.ts). A difference is counted by kind ("glyph: header →
 // content" is a glyph Python called header and the page model calls content), with examples and their rows' text, and
@@ -12,10 +12,11 @@ import path from "node:path";
 import readline from "node:readline";
 import { parseArgs } from "node:util";
 import { loadCourse } from "../core/course.ts";
-import { vocabulary } from "../core/vocabulary.ts";
 import { ROOT } from "../core/root.ts";
-import { furniture, footerLine, type FurniturePage, type Total } from "../measures/furniture.ts";
-import { profile, type Profile } from "../measures/profile.ts";
+import { measureDoc, type DocMeasures } from "../measures/document.ts";
+import type { FurniturePage, Total } from "../measures/furniture.ts";
+import type { Profile } from "../measures/profile.ts";
+import type { TextProfile } from "../measures/textprofile.ts";
 import { buildNames } from "../pdf/names.ts";
 import { loadDoc, type DocModel, type PageModel } from "../pdf/page.ts";
 import { Picture } from "../pdf/trace.ts";
@@ -37,6 +38,8 @@ interface PyMeasures {
     marks: Record<string, number>; totals: Record<string, number> };
   furniture: Record<string, { glyphs: Record<string, string>; drawings: Record<string, string> }>;
   totals?: Record<string, [number, number[]][]>;
+  text?: { space: number; widest: number; lf: number; ps: number; kern: Record<string, Record<string, number>>;
+    sup: { size: number | null; up: number | null }; sub: { size: number | null; down: number | null }; right: Record<string, number> };
   footer?: number[];
 }
 interface PyPage { source: string; page: number; glyphs: { c: string; x: number; y: number; n: number; sq: number; bb: number[] }[];
@@ -44,11 +47,16 @@ interface PyPage { source: string; page: number; glyphs: { c: string; x: number;
 
 const CLASSES: Rule[] = [
   { id: "footer-from-words", explains: (k, e) => k.startsWith("footer line") || ((k.endsWith("→ footer") || k.startsWith("glyph: footer →")) && e.between === true) },
-  { id: "hidden-under-paint-outs", explains: (k, e) => k === "glyph: content → hidden" && e.paintOut === true },
-  { id: "hidden-by-picture-boxes", explains: (k, e) => (k === "glyph: content → hidden" && e.cover === true && e.pyCover === false)
-    || (k === "glyph: hidden → content" && e.cover === false && e.pyCover === true) },
+  { id: "hidden-under-paint-outs", explains: (k, e) => k.startsWith("glyph: ") && k.endsWith(" → hidden") && e.paintOut === true },
+  { id: "right-on-schemes", explains: (k) => k === "text right: a scheme's, new" },
+  { id: "text-follows-furniture", explains: (k, e) => k.startsWith("text ") && !k.startsWith("text kern") && e.follows === true },
+  { id: "hidden-by-picture-boxes", explains: (k, e) => (k.startsWith("glyph: ") && k.endsWith(" → hidden") && e.cover === true && e.pyCover === false)
+    || (k.startsWith("glyph: hidden → ") && e.cover === false && e.pyCover === true) },
+  { id: "barcode-by-family", explains: (k, e) => k.startsWith("glyph: ") && k.endsWith(" → barcode") && e.family === "barcode" },
+  { id: "renamed-glyphs", explains: (k, e) => k.startsWith("glyph: ") && e.named !== undefined && e.named !== e.c },
 ];
 const diffs = new Differences("measures", CLASSES, EXAMPLES), note = (kind: string, e: Example) => diffs.note(kind, e);
+let contentDiffers = false;                      // (the document's: a glyph content in one model, furniture in the other)
 const near = (a: number | null | undefined, b: number | null | undefined, tol = 0.01) => (a ?? NaN) === (b ?? NaN) || Math.abs((a ?? NaN) - (b ?? NaN)) <= tol
   || (a == null && b == null);
 
@@ -66,15 +74,39 @@ function compareProfile(where: string, py: PyMeasures["profile"], ours: Profile)
   if (JSON.stringify(pySize) !== JSON.stringify(ours.codeSize)) note("profile code size", { where, python: py.code_size, ours: ours.codeSize });
 }
 
+/** (follows: the document's content glyphs differ from Python's, in accepted classes, so its text measures may) */
+function compareText(where: string, paper: boolean, py: NonNullable<PyMeasures["text"]>, ours: TextProfile, follows: boolean): void {
+  const note = (kind: string, e: Example) => diffs.note(kind, { ...e, follows });
+  for (const k of ["space", "widest", "lf", "ps"] as const) if (!near(py[k], ours[k])) note(`text ${k}`, { where, python: py[k], ours: ours[k] });
+  for (const [k, f] of [["sup", "size"], ["sup", "up"], ["sub", "size"], ["sub", "down"]] as const) {
+    const a = (py[k] as Record<string, number | null>)[f], b = (ours[k] as Record<string, number | null>)[f];
+    if (!near(a, b)) note(`text ${k} ${f}`, { where, python: a, ours: b });
+  }
+  for (const p of [0, 1] as const) {
+    const a = py.right[String(p)], b = ours.right[p];
+    if (!paper && a === undefined && b !== undefined) note("text right: a scheme's, new", { where, parity: p, ours: b });
+    else if (!near(a, b)) note("text right", { where, parity: p, python: a, ours: b });
+  }
+  const fonts = new Set([...Object.keys(py.kern), ...Object.keys(ours.kern)]);
+  for (const f of fonts) {
+    const a = py.kern[f] ?? {}, b = ours.kern[f] ?? {};
+    for (const pair of new Set([...Object.keys(a), ...Object.keys(b)])) {
+      if (a[pair] === undefined) note("text kern: ours alone", { where, font: f, pair, ours: b[pair] });
+      else if (b[pair] === undefined) note("text kern: Python's alone", { where, font: f, pair, python: a[pair] });
+      else if (!near(a[pair], b[pair], 0.001)) note("text kern", { where, font: f, pair, python: a[pair], ours: b[pair] });
+    }
+  }
+}
+
 /** the text of the row a glyph is in (an example's context) */
 function rowText(pg: PageModel, k: number): string {
   const rows = pg.rows(), r = rows.row[k]!;
   return r < 0 ? "" : textOf(pg, rows.order.subarray(rows.start[r]!, rows.start[r + 1]!)).slice(0, 80);
 }
 
-function comparePage(doc: DocModel, py: PyPage, m: PyMeasures, fu: FurniturePage, where: string): void {
+function comparePage(doc: DocModel, py: PyPage, m: PyMeasures, fu: FurniturePage, line: number, where: string): void {
   const pg = doc.page(py.page), g = pg.glyphs, pf = m.furniture[String(py.page)] ?? { glyphs: {}, drawings: {} };
-  const line = footerLine(pg, vocabulary(doc.course)), pyLine = m.footer?.[py.page] ?? line;
+  const pyLine = m.footer?.[py.page] ?? line;
   if (Math.abs(line - pyLine) > 0.01) note(`footer line ${Math.abs(line - pyLine) <= 1 ? "within 1 pt" : "further"}`, { where, python: pyLine, ours: line });
   const rows = pg.rows(), rowTop = (k: number) => { const r = rows.row[k]!; return r < 0 ? NaN : boxOf(pg, rows.order.subarray(rows.start[r]!, rows.start[r + 1]!))[1]; };
   const inside = (b: ArrayLike<number>, x: number, y: number) => b[0]! <= x && x <= b[2]! && b[1]! <= y && y <= b[3]!;
@@ -90,7 +122,8 @@ function comparePage(doc: DocModel, py: PyPage, m: PyMeasures, fu: FurniturePage
     }
     const pcx = (p.bb[0]! + p.bb[2]!) / 2, pcy = (p.bb[1]! + p.bb[3]!) / 2;
     const pyCover = py.pictures.some((q) => q.sq !== undefined && !q.mask && q.sq > p.sq && inside(q.r, pcx, pcy));
-    return { between: Math.min(line, pyLine) <= top && top <= Math.max(line, pyLine), paintOut, cover, pyCover };
+    return { between: Math.min(line, pyLine) <= top && top <= Math.max(line, pyLine), paintOut, cover, pyCover,
+      family: doc.fonts[g.font[k]!]!.family, named: g.c[k] };
   };
   const { ours: pair } = matchGlyphs(pg, py.glyphs), seen = new Uint8Array(g.n);
   py.glyphs.forEach((p, j) => {
@@ -99,6 +132,7 @@ function comparePage(doc: DocModel, py: PyPage, m: PyMeasures, fu: FurniturePage
     seen[k] = 1;
     const have = REASONS[fu.glyph[k]!]!;
     if (want !== have) note(`glyph: ${want || "content"} → ${have || "content"}`, { where, c: p.c, x: p.x, y: p.y, row: rowText(pg, k), ...why(k, p) });
+    if (want !== have && (!want || !have)) contentDiffers = true;
   });
   for (let k = 0; k < g.n; k++) if (!seen[k] && fu.glyph[k]) note(`glyph: ours alone (${REASONS[fu.glyph[k]!]})`, { where, c: g.c[k], x: g.x[k], y: g.y[k] });
   const { ours: dpair } = matchDrawings(doc, pg, py.drawings), dseen = new Uint8Array(pg.drawings.n);
@@ -127,22 +161,24 @@ function compareTotals(where: string, py: Record<string, [number, number[]][]>, 
 
 const c = loadCourse(course), names = buildNames(c);
 const python = spawn(path.join(ROOT, ".venv", "bin", "python"), [path.join(ROOT, "tools", "pages_json.py"), course, ...sources, "--measures"], { stdio: ["ignore", "pipe", "inherit"] });
-let doc: DocModel | null = null, measures: PyMeasures | null = null, ours: ReturnType<typeof furniture> | null = null, docs = 0, pages = 0;
+let doc: DocModel | null = null, measures: PyMeasures | null = null, ours: DocMeasures | null = null, docs = 0, pages = 0;
+const textOfDoc = () => { if (doc && ours && measures?.text) compareText(doc.source, ours.paper, measures.text, ours.text, contentDiffers); };
 for await (const line of readline.createInterface({ input: python.stdout })) {
   const rec = JSON.parse(line) as PyPage & { measures?: PyMeasures };
   if (!c.sources().includes(rec.source)) continue;
   if (rec.measures) {
-    doc = loadDoc(c, rec.source, names); measures = rec.measures; docs++;
-    const prof = profile(doc);
-    ours = furniture(doc, prof);
-    if (measures.profile) compareProfile(rec.source, measures.profile, prof);
+    textOfDoc();                                 // (the document before, its pages compared)
+    doc = loadDoc(c, rec.source, names); measures = rec.measures; docs++; contentDiffers = false;
+    ours = measureDoc(doc);
+    if (measures.profile) compareProfile(rec.source, measures.profile, ours.profile);
     if (measures.totals) compareTotals(rec.source, measures.totals, ours.totals);
     continue;
   }
   if (!doc || !measures?.furniture || !ours || rec.page >= doc.pages) continue;
   pages++;
-  comparePage(doc, rec, measures, ours.pages[rec.page]!, `${rec.source} p${rec.page}`);
+  comparePage(doc, rec, measures, ours.furniture[rec.page]!, ours.footer[rec.page]!, `${rec.source} p${rec.page}`);
 }
+textOfDoc();
 if (values.json) fs.writeFileSync(values.json, diffs.json({ course, docs, pages }));
 console.log(`${course}: ${docs} documents, ${pages} pages`);
 process.exitCode = diffs.report(course, values.record === true) ? 1 : 0;

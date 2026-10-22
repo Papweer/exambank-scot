@@ -134,7 +134,21 @@
   "accepted": "2026-10-22",
   "counts": {
    "n5-physics": 822,
-   "higher-chemistry": 1310
+   "higher-chemistry": 1310,
+   "ah-chemistry": 947,
+   "ah-computing-science": 300,
+   "ah-design-and-manufacture": 143,
+   "ah-graphic-communication": 405,
+   "ah-mathematics": 528,
+   "ah-physics": 1103,
+   "higher-computing-science": 539,
+   "higher-design-and-manufacture": 355,
+   "higher-graphic-communication": 450,
+   "higher-physics": 1247,
+   "n5-chemistry": 676,
+   "n5-computing-science": 594,
+   "n5-design-and-manufacture": 525,
+   "n5-graphic-communication": 482
   }
  },
  {
@@ -143,16 +157,77 @@
   "reason": "Glyphs a later white paint-out covers are hidden (stage1-text 5.8, step 5), where Python kept them",
   "accepted": "2026-10-22",
   "counts": {
-   "higher-chemistry": 8
+   "higher-chemistry": 8,
+   "ah-chemistry": 119,
+   "ah-computing-science": 19,
+   "ah-graphic-communication": 8,
+   "ah-physics": 169,
+   "higher-computing-science": 1,
+   "higher-physics": 8,
+   "n5-chemistry": 5,
+   "n5-computing-science": 6
   }
  },
  {
   "id": "hidden-by-picture-boxes",
   "stage": "measures",
-  "reason": "Glyphs hidden, or not, under an opaque picture whose box or paint number differs from Python's (the page diff's picture-clips: pictures cut exactly by their clips)",
+  "reason": "Glyphs hidden, or not, under an opaque picture whose box or paint number differs from Python's (the page diff's picture-clips: pictures cut exactly by their clips); Higher Design and Manufacture 2026 P's \"SECTION 1 ― 25 marks\" Python hid under a picture",
   "accepted": "2026-10-22",
   "counts": {
-   "n5-physics": 1
+   "n5-physics": 1,
+   "higher-design-and-manufacture": 167,
+   "n5-computing-science": 2
+  }
+ },
+ {
+  "id": "right-on-schemes",
+  "stage": "measures",
+  "reason": "The text column's right edge measured on schemes too (stage1-text 5.10: a scheme's text outside its tables gets a known right edge for its soft breaks); Python measured papers only",
+  "accepted": "2026-10-22",
+  "counts": {
+   "ah-chemistry": 44,
+   "ah-computing-science": 18,
+   "ah-design-and-manufacture": 10,
+   "ah-graphic-communication": 18,
+   "ah-mathematics": 36,
+   "ah-physics": 44,
+   "higher-chemistry": 48,
+   "higher-computing-science": 22,
+   "higher-design-and-manufacture": 22,
+   "higher-graphic-communication": 22,
+   "higher-physics": 48,
+   "n5-chemistry": 24,
+   "n5-computing-science": 24,
+   "n5-design-and-manufacture": 22,
+   "n5-graphic-communication": 24,
+   "n5-physics": 24
+  }
+ },
+ {
+  "id": "barcode-by-family",
+  "stage": "measures",
+  "reason": "Glyphs in the barcode family (shared/vocabulary.json faces: \"TTF30O00\", old Higher Physics' covers) are barcode, where Python's furniture matched only barcode|bc39|3of9 in the font's name and called them footer",
+  "accepted": "2026-10-22",
+  "counts": {
+   "higher-physics": 10
+  }
+ },
+ {
+  "id": "renamed-glyphs",
+  "stage": "measures",
+  "reason": "A glyph the page model names otherwise (the page diff's names-improved: an unnamed glyph now a space) takes another reason (N5 Graphic Communication 2023 P's \"�\" drawn text, now a space)",
+  "accepted": "2026-10-22",
+  "counts": {
+   "n5-graphic-communication": 1
+  }
+ },
+ {
+  "id": "text-follows-furniture",
+  "stage": "measures",
+  "reason": "A text profile's measure differs in a document whose content glyphs differ from Python's in the accepted furniture classes (Higher Design and Manufacture 2026 P's right edge: the text Python hid under its whole picture boxes, kept)",
+  "accepted": "2026-10-22",
+  "counts": {
+   "higher-design-and-manufacture": 1
   }
  }
 ]
