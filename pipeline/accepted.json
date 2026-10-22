@@ -1,0 +1,130 @@
+[
+ {
+  "id": "ink-boxes",
+  "stage": "page",
+  "reason": "Glyphs placed by their ink (stage1-pdf 5.5): a glyph whose ink is a third or more taller than its one-em box takes the ink's height (MathType's stretched brackets, Word's tall brackets, the old maths fonts), where Python did so for one font from 4 px/pt renders",
+  "accepted": "2026-10-22",
+  "counts": {
+   "ah-chemistry": 24,
+   "ah-mathematics": 1078,
+   "ah-physics": 432,
+   "higher-computing-science": 10,
+   "higher-physics": 236,
+   "n5-physics": 36
+  }
+ },
+ {
+  "id": "flipped-by-ink",
+  "stage": "page",
+  "reason": "Glyphs printed upside down set upright from their exact ink, where Python used 8 px/pt renders (within 0.5 pt; the battery signs)",
+  "accepted": "2026-10-22",
+  "counts": {
+   "higher-physics": 10
+  }
+ },
+ {
+  "id": "names-improved",
+  "stage": "page",
+  "reason": "Glyphs named better (stage1-pdf 5.6): the covers' fi ligature Python printed as a space, old AH Mathematics 2013's scheme digits coded as spaces, two spaces of old 2012 P Python named d, a glyph without ink now a space",
+  "accepted": "2026-10-22",
+  "counts": {
+   "ah-computing-science": 4,
+   "ah-design-and-manufacture": 2,
+   "ah-graphic-communication": 7,
+   "ah-mathematics": 14,
+   "higher-computing-science": 8,
+   "higher-design-and-manufacture": 8,
+   "higher-graphic-communication": 8,
+   "n5-computing-science": 9,
+   "n5-design-and-manufacture": 9,
+   "n5-graphic-communication": 7
+  }
+ },
+ {
+  "id": "text-layer-drops",
+  "stage": "page",
+  "reason": "A zero-width glyph ending its structured-text line, which PyMuPDF's rawdict drops as an empty span, kept (AH Physics old 2011 MS's arrow)",
+  "accepted": "2026-10-22",
+  "counts": {
+   "ah-physics": 1
+  }
+ },
+ {
+  "id": "mask-definitions",
+  "stage": "page",
+  "reason": "Drawings inside a soft mask's definition are not printed; Python listed them (stage1-pdf 5.3)",
+  "accepted": "2026-10-22",
+  "counts": {
+   "higher-graphic-communication": 3,
+   "higher-physics": 2568
+  }
+ },
+ {
+  "id": "drawing-windows",
+  "stage": "page",
+  "reason": "Drawing boxes cut by clip windows from exact path bounds, where PyMuPDF's scissor missed later subpaths or took control points",
+  "accepted": "2026-10-22",
+  "counts": {
+   "ah-computing-science": 2
+  }
+ },
+ {
+  "id": "shading-boxes",
+  "stage": "page",
+  "reason": "Shadings with their exact boxes, where Python's get_image_info had whole points",
+  "accepted": "2026-10-22",
+  "counts": {
+   "ah-chemistry": 223,
+   "ah-computing-science": 36,
+   "ah-graphic-communication": 214,
+   "ah-physics": 1306,
+   "higher-chemistry": 79,
+   "higher-computing-science": 47,
+   "higher-graphic-communication": 12,
+   "higher-physics": 447,
+   "n5-chemistry": 37,
+   "n5-computing-science": 316,
+   "n5-design-and-manufacture": 51,
+   "n5-graphic-communication": 81,
+   "n5-physics": 677
+  }
+ },
+ {
+  "id": "tiles",
+  "stage": "page",
+  "reason": "Tiling patterns as pictures, new (stage1-pdf 5.8)",
+  "accepted": "2026-10-22",
+  "counts": {
+   "ah-chemistry": 7,
+   "ah-computing-science": 8,
+   "ah-physics": 8,
+   "higher-chemistry": 10,
+   "higher-physics": 18,
+   "n5-graphic-communication": 8,
+   "n5-physics": 9
+  }
+ },
+ {
+  "id": "picture-clips",
+  "stage": "page",
+  "reason": "Pictures cut exactly by the clip in force, where Python guessed (SHOWN, OWN); off-page and empty ones left out; judged on contact sheets in task 1.9",
+  "accepted": "2026-10-22",
+  "counts": {
+   "ah-chemistry": 137,
+   "ah-computing-science": 838,
+   "ah-graphic-communication": 118,
+   "ah-mathematics": 49,
+   "ah-physics": 980,
+   "higher-chemistry": 64,
+   "higher-computing-science": 3,
+   "higher-design-and-manufacture": 2,
+   "higher-graphic-communication": 25,
+   "higher-physics": 1185,
+   "n5-chemistry": 22,
+   "n5-computing-science": 227,
+   "n5-design-and-manufacture": 42,
+   "n5-graphic-communication": 34,
+   "n5-physics": 811
+  }
+ }
+]

@@ -904,18 +904,27 @@ that find them again.
 - pictures: `r`, `mask`;
 - the page's `w` and `h`.
 
-**Expected classes, accepted when they appear** (each with its count, recorded in `pipeline/accepted.json`):
-1. **Boxes from ink:** about 300 glyphs placed by ink outside today's two cases (5.5), and the 10 flipped glyphs within
-   0.05 pt of today's 8 px/pt renders.
-2. **Mask definitions** no longer drawn (Python listed them: 6 PDFs).
-3. **Shadings and tiles:** shadings with exact boxes where Python had whole points; tiles as new pictures (28 PDFs);
-   pattern cells no longer drawings.
-4. **Picture boxes** cut exactly by their clip (where `SHOWN`/`OWN` guessed differently), reviewed one by one.
-5. **Drawing windows** from exact clip bounds: a drawing kept or cut differently where a clip path had several
-   subpaths.
-6. **Names:** none expected once the frozen names are in, but the 75 improvements of 5.6 (the covers' "ﬁ", old AH
-   Mathematics 2013's scheme digits, two spaces of old 2012 P) and the one glyph named that Python left unresolved;
-   any other difference is a re-keying bug.
+**The classes found** (task 1.8, every course; each class's counts per course in `pipeline/accepted.json`, where
+`pagediff` checks them: a difference no class explains, or a class grown by 10%, fails):
+1. **Boxes from ink** (`ink-boxes`, 1,816; `flipped-by-ink`, 10): glyphs whose ink runs a third past their one-em box
+   take the ink's height, mostly MathType's vertically stretched brackets in the Symbol face (AH Mathematics 1,078,
+   AH Physics 432, Higher Physics 236). The design's estimate of 300 counted unstretched matrices only. The battery
+   signs, set upright from exact ink, lie within 0.5 pt of Python's 8 px/pt renders.
+2. **Mask definitions** (`mask-definitions`, 2,571): drawings inside a soft mask's definition, which Python listed
+   (Higher Physics 2023 P page 39, Higher GC 2024 P).
+3. **Shadings and tiles** (`shading-boxes`, 3,526; `tiles`, 68): shadings with exact boxes where Python's
+   `get_image_info` had whole points; tiles as new pictures; pattern cells no longer drawings.
+4. **Picture boxes** (`picture-clips`, 4,537) cut exactly by the clip in force, where `SHOWN`/`OWN` guessed; off-page
+   and empty pictures left out. Judged on the three cases of 5.3 in task 1.9.
+5. **Drawing windows** (`drawing-windows`, 2): boxes cut by windows from exact clip bounds.
+6. **Names** (`names-improved`, 76): the covers' "ﬁ", old AH Mathematics 2013's scheme digits, two spaces of old 2012
+   P, one glyph without ink now a space.
+7. **Text-layer drops** (`text-layer-drops`, 1): a zero-width glyph ending its structured-text line, which PyMuPDF's
+   `rawdict` drops as an empty last span (so page.py never saw it printed), kept: AH Physics old 2011 MS's "⇒" in
+   "±1 digit ⇒ ± 0·0001N".
+
+Fixed on the way (task 1.8): the fill-and-stroke merge compares rectangles as PyMuPDF's C layer makes them, before
+`normalize()` (a stroke drawn from the other corner does not merge: AH Physics old 2011 P page 11).
 
 **Exit:** every PDF compared. Every difference is in an accepted class or fixed. Glyph characters agree for all glyphs
 but the accepted ones.
@@ -933,8 +942,8 @@ Each is one commit and is done when its tests pass and its check holds.
 | 1.5 | Faces, symbols, names; the face table; re-keying | `pdf/faces.ts`, `symbols.ts`, `names.ts`, `shared/vocabulary.json` (`faces`), `tools/rekey.ts`, `shared/glyph_keys.json` | 1.4 | tests; the 125 hand-named keys found again (via `cache/oracle/glyph_keys.json`); frozen names written; unresolved count per course ≤ Python's. Done (5.6's figures); faces by look (5.9) come with their first user, stage 3's task 8.7. |
 | 1.6 | Paths, drawings, pictures, paint-outs | `pdf/paths.ts` | 1.4 | `paths.test.ts`; drawings of N5 Physics and N5 GC match Python's (classes 2-5 only). Done: all 194,184 the same in every field; pictures in classes 3-4 (5.8). |
 | 1.7 | Characters and the readings; `DocModel`, `PageModel`, `loadDoc` | `pdf/read.ts`, `page.ts` | 1.5, 1.6 | `readings.test.ts`; `pagediff` clean (accepted classes) on N5 Physics, N5 Chemistry, AH Chemistry. Done (with 1.8's tools): N5 Physics' 846 pages differ in 36 glyph boxes, AH Chemistry's 1,094 in 24, all tall brackets (class 1); N5 Chemistry's 705 in none; drawings in none; pictures in classes 3-4. |
-| 1.8 | `pagediff` over every course | `tools/pagediff.ts`, `tools/pages_json.py` (written in 1.7) | 1.7 | every course compared; classes recorded in `accepted.json`. |
-| 1.9 | Picture clips checked on the three cases of 5.3 | — | 1.8 | contact sheets of AH 2023 P1 Q2, Higher GC 2024 Q2 and AH Mathematics 2019 MS pictures, judged by eye. |
+| 1.8 | `pagediff` over every course | `tools/pagediff.ts`, `tools/pages_json.py` (written in 1.7) | 1.7 | every course compared; classes recorded in `accepted.json`. Done: 11,365 pages, every difference in one of 8 classes (section 8). |
+| 1.9 | Picture clips checked on the three cases of 5.3 | — | 1.8 | contact sheets of AH 2023 P1 Q2, Higher GC 2024 Q2 and AH Mathematics 2019 MS pictures, judged by eye. Done: the microwave and the tonearm's photographs cut as Python cut them; AH Mathematics 2019 MS's blackboard-bold letters (MathType's masked images) cut to the letter, where Python's boxes ran on over the following words. |
 | 1.10 | Replay | `pdf/replay.ts` | 1.4 | `replay.test.ts`; Higher 2023 P2 Q9's page replayed whole equals its raster. Done: every page of Higher Physics 2023 P, the tiled pages and AH GC 2025's mirrored supplement replay to MuPDF's own raster exactly; the heaviest page in 1.7 s, ordinary ones in 15-40 ms. |
 | 1.11 | The outline trial | `pdf/outlines.ts` | 1.7, 1.10 | the contact sheet and count of 5.11; keep or drop, recorded. |
 | 1.12 | The naming tool | `tools/names.ts`, `shared/vocabulary.json` (`references`) | 1.5 | Run on a course with its frozen names removed: it proposes the same characters for at least 95% of them; every proposal on a contact sheet. |

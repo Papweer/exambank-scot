@@ -90,9 +90,9 @@ export function pathItems(page: RawPage, op: number): { items: ItemList; rect: R
     const urx = at(i + 2, 0), ury = at(i + 2, 1), ulx = at(i + 2, 2), uly = at(i + 2, 3);
     if (lly !== lry || llx !== ulx || ury !== uly || urx !== lrx) return false;
     drop(i);
-    const [x0, y0, x1, y1] = uly < lry ? [ulx, uly, lrx, lry] : [llx, lly, urx, ury];
-    // (PyMuPDF's get_drawings hands it on normalised: Rect(...).normalize())
-    push(Item.RE, [Math.min(x0, x1), Math.min(y0, y1), Math.max(x0, x1), Math.max(y0, y1)], c, uly < lry ? 1 : -1);
+    // (as PyMuPDF's C layer makes it, unnormalised: the fill-and-stroke merge compares these; normalise() comes after)
+    if (uly < lry) push(Item.RE, [ulx, uly, lrx, lry], c, 1);
+    else push(Item.RE, [llx, lly, urx, ury], c, -1);
     return true;
   };
   for (let c = page.ops.first[op]!, end = c + page.ops.count[op]!; c < end; c++) {
@@ -146,6 +146,16 @@ function add(b: Rect, x: number, y: number): void {
   if (x > b[2]) b[2] = x;
   if (y < b[1]) b[1] = y;
   if (y > b[3]) b[3] = y;
+}
+
+/** get_drawings' Rect(...).normalize() of each rectangle, after the merge has compared them as made */
+function normalise(items: ItemList): void {
+  const xy = items.xy;
+  for (let i = 0; i < items.kind.length; i++) {
+    if (items.kind[i] !== Item.RE) continue;
+    const b = 8 * i, x0 = xy[b]!, y0 = xy[b + 1]!, x1 = xy[b + 2]!, y1 = xy[b + 3]!;
+    xy[b] = Math.min(x0, x1); xy[b + 1] = Math.min(y0, y1); xy[b + 2] = Math.max(x0, x1); xy[b + 3] = Math.max(y0, y1);
+  }
 }
 
 /** grow b by the points an item passes through (a curve's ends; its control points only bound it) */
@@ -301,6 +311,7 @@ export function pageDrawings(raw: RawDoc, p: number): { drawings: Drawings; pain
   const po = { box: [] as number[], seq: [] as number[], op: [] as number[] };
   for (const path of paths) {
     if (ops.within[path.op]) continue;            // (a soft mask's definition or a tile's cell: never printed)
+    normalise(path.items);
     const window = windowOf(page, path.op);
     const fill = ops.kind[path.op] === Op.FILL_PATH ? ops.colour[path.op]! : -1;
     for (const [idx, box0] of parts(path.items, path.rect)) {
