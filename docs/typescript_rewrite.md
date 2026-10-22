@@ -108,7 +108,7 @@ generation as PyMuPDF 1.28.2), MathJax 4.1.3 and Playwright's Chromium, on the p
 | No font ascender | Taken from structured-text character quads. |
 | Device callbacks see no ActualText, where the papers' tabs live | Tabs come from a structured-text pass over the same display list; font pointers match (35 of 35). |
 | No SVG input | MathJax's glyph paths are filled through a `DrawDevice` while walking its in-memory tree, which also puts both sides of the formula look on one rasteriser. |
-| Every callback allocates wrapper objects | 1.4 million callbacks are most of the heavy page's 2-3 s. Acceptable, given the raw trace is cached. |
+| Every callback allocates wrapper objects | 1.4 million callbacks are most of the heavy page's 2-3.5 s. Acceptable, given the raw trace is cached. |
 | A crash dropping a display list at exit | Objects are destroyed explicitly. |
 
 ## 4. The design
@@ -137,13 +137,14 @@ generation as PyMuPDF 1.28.2), MathJax 4.1.3 and Playwright's Chromium, on the p
   - **visibility** from the paint state: alpha, ignored text, soft-mask contents, the clip in force.
 
   These five mechanisms replace `_inked` with its font list and 4 px/pt render, `_unflip` with its redaction, the
-  three duplicate passes, the picture clip heuristics (`SHOWN`, `OWN`, `_Grid`, `_clip_states`) and rawdict
-  visibility ([a §4](rewrite/a-pdf-reading.md)).
+  duplicate-glyph passes (`_undouble`, `OVERPRINT`, `_halos`), the picture clip heuristics (`SHOWN`, `OWN`, `_Grid`,
+  `_clip_states`) and rawdict visibility ([a §4](rewrite/a-pdf-reading.md)).
 - **Glyph names.**
   - The key is (font object, gid) drawn at a fixed matrix, hashed with its ink box; the vote key adds the advance.
   - The names table is merged from the PDFs' summaries at run start; there is no `names.json`.
-  - Subset attribution is exact, so the SVG position matching in `names.py`/`fonts.py`, its VERSION 13-14 logic
-    and most of the 21 hand-named "positions" go. This fixes the known issue "glyphs attributed to the wrong subset".
+  - Subset attribution is exact, so the SVG position matching in `names.py`/`fonts.py` and its VERSION 13-14 logic
+    go, and most of the 21 hand-named "positions" should too. This should fix the known issue "glyphs attributed to
+    the wrong subset".
   - `shared/glyph_names.json` is re-keyed once: a small Python dump of the current traces gives (page, x, y, old
     key) per glyph, which the new trace matches by position. The new table goes in a new file until Python is
     retired.
@@ -160,9 +161,9 @@ generation as PyMuPDF 1.28.2), MathJax 4.1.3 and Playwright's Chromium, on the p
 
 ### 4.2 Claims: every item owned once
 
-Today the order in which items are claimed is real but implicit: it is spread over about a dozen modules, recomputed in places
-and patched after the fact (`texts - tables_d - formula_d`). Furniture reasons are read back as strings by four
-modules. ([d §1](rewrite/d-structure.md) has the full order.)
+Today the order in which items are claimed is real but implicit: it is spread over about a dozen modules,
+recomputed in places and patched after the fact (`texts - tables_d - formula_d`). Furniture reasons are read back as
+strings in three modules. ([d §1](rewrite/d-structure.md) has the full order.)
 
 - **The ledger.** Per page there is an owner (`Int32Array`) and a reason (`Uint8Array`) for each glyph, path part
   and picture. `claim()` refuses an item already owned and records the conflict. Claiming a glyph also claims its
@@ -186,7 +187,7 @@ modules. ([d §1](rewrite/d-structure.md) has the full order.)
 
 ### 4.3 The index as the first stage
 
-Today the index tools read the PDFs through MuPDF's word list and four more passes per page, separately from the
+Today the index tools read the PDFs through MuPDF's word list and up to four more passes per page, separately from the
 converter, and `spec.py` then repairs their boundaries (about 230 lines). So the index reviewed in `git diff` is not
 the set of regions that gets converted. Of the 28 `parts_overrides.json` entries, 18 exist because the word list
 garbles labels that the converter's named glyphs read correctly ([h2](rewrite/h2-index-tools.md)).
@@ -207,7 +208,7 @@ garbles labels that the converter's named glyphs read correctly ([h2](rewrite/h2
   - one marks reader shared with the converter's slots and with facts;
   - furniture defines the content area.
 
-  Overrides fall from 30 entries to about 7 (genuine misprints), each with a required `why`.
+  Overrides fall from 30 entries to about 7 (mostly genuine misprints), each with a required `why`.
 - **The same document pass** also runs facts, supplementary sheets and credits.
 
 ### 4.4 Structure
@@ -256,12 +257,12 @@ different constants, and the integral gap, the tall-bracket threshold and the ar
   - fitted by least squares: only `rel` and `bin`.
 
   `repair.py`, its store and the look-driven retry go. Of 245 live `sy` values, 179 are on formulas the PDF does not
-  scale (the retry squashed glyphs to hide TeX's taller fraction stacking), while 1,708 formulas that are printed
-  scaled carry none ([c §4](rewrite/c-latex-and-mathjax.md); decision 3 below).
+  scale (the retry squashed glyphs to hide TeX's taller fraction stacking and deeper script drops), while 1,708
+  formulas that are printed scaled carry none ([c §4](rewrite/c-latex-and-mathjax.md); decision 3 below).
 - **MathJax in-process, one instance per worker.** `mjtune.js` becomes `install(MathJax, glyphs)`, returning
-  `{setStyle, settings, typesetOne}`, shared by the converter, the editor and the site. With style settable in
-  process, `fit_mathjax` no longer spawns a process per evaluation. The calls are synchronous `tex2svg` after the
-  Termes ranges are preloaded, memoised in memory, with a small content-addressed SQLite store.
+  `{setStyle, settings, typesetOne}`, shared by the converter and the editor (the site's pages draw the cached SVGs).
+  With style settable in process, `fit_mathjax` no longer spawns a process per evaluation. The calls are synchronous
+  `tex2svg` after the Termes ranges are preloaded, memoised in memory, with a small content-addressed SQLite store.
 - **The formula look** fills MathJax's paths through MuPDF (section 3) and aligns columns with a typed-array DTW over
   bit-packed columns: about 0.3 ms a formula for the alignment, against about 20 ms today.
 - **Hand and model answers** (`maths_hand.json`, `maths_model.json`, kept as they are) are matched by exact key, else
@@ -298,7 +299,8 @@ different constants, and the integral gap, the tall-bracket threshold and the ar
 - **A figure file** is the figure's claimed ops replayed into MuPDF's own SVG writer. Clips, groups and masks open
   only around drawn content, and text is drawn as paths. There is no redaction, no copying pages into scratch
   documents, and no parsing MuPDF's SVG back to subtract other objects' lines. MuPDF still does the interpreting,
-  image encoding, shadings, masks, patterns and blend modes, all present in the papers ([f §1](rewrite/f-output-and-checks.md)).
+  image encoding, shadings, masks, patterns and blend modes, all present in the papers
+  ([f §1](rewrite/f-output-and-checks.md)).
 - **What this fixes:** the known issues "a formula's stroke drawn twice inside a figure" and "figure files keeping
   other objects' lines", because a figure draws only what it owns.
 - **The PNG fallback** is decided by payload (an SVG over about 2 MB) rather than by 5,000 drawings. CMYK pictures are
@@ -312,11 +314,12 @@ different constants, and the integral gap, the tall-bracket threshold and the ar
 ### 4.8 Checks
 
 - **Coverage** reads the claims ledger (section 4.2).
-- **Writer checks go** by construction: the figure-file check, the originals check, `_unread` and "maths left as
-  text".
+- **Writer checks go** by construction: the figure-file check and the originals check. `_unread` and "maths left as
+  text" become lookups in the ledger.
 - **The maths check** reads the formula run's verdicts and writes nothing back.
 - **The layout check** uses the core's `place()` with the printed-font measure.
-- **Dead code goes:** `_overlap`, coverage's `slots`, and its marks check, which duplicates the structure check's.
+- **Dead code goes** (`_overlap`, coverage's unread `slots`), and so does coverage's marks check, which duplicates the
+  structure check's.
 
 ### 4.9 The comparison
 
@@ -342,8 +345,8 @@ The largest single cost today, and the first to move (phase 3, below). The detai
 - **One formula look**, the converter's. The browser check becomes "the browser drew the SVG as typeset". Of today's
   1,071 comparison formula flags, 555 pass the maths check's look; most are crop artefacts from the browser crop
   taking in neighbours' ink.
-- **Slots** are checked without pixels, by `scheme.js`'s `filled()` under Node. The figure branch goes: the file
-  check and `look.pictures` already cover it.
+- **Slots** are checked without pixels, by `scheme.js`'s `filled()` under Node. The figure branch goes:
+  `look.pictures` and the far-label flag already cover it.
 - **Reports keep failures only**, and the review list turns them into marks directly.
 
 ### 4.10 Run model, reports, caches
@@ -371,9 +374,10 @@ The largest single cost today, and the first to move (phase 3, below). The detai
   - Document loading is timed apart from questions, so the heaviest questions are real ones. Today 130 of 160
     "heavy" entries are a paper's first question.
 - **Caches.**
-  - **Kept:** the raw trace, MathJax results and figures with pictures, all keyed by content.
-  - **Dropped:** document measures (fast enough to recompute), the distinct-ids store (merges become data), the
-    repair store, the layer stores and the originals store.
+  - **Kept:** the raw trace, one small record of measures per document (it spares a single question's run a pass
+    over its whole documents), MathJax results and figures with pictures, all keyed by content.
+  - **Dropped:** the distinct-ids store (merges become data), the repair store, the layer stores and the originals
+    store.
   - **Stamps per record.** A record is never wiped by a whole-table stamp change, so two sessions with different code
     no longer empty each other's caches.
   - **Separate locations.** The new code keeps its caches apart from Python's.
@@ -416,8 +420,8 @@ Course additions go in `course.json`. A new subject then adds data, not code.
 
 - **Classification:** classify, batches, reports, itemstats, check, taxonomy.
 - **The font pipeline:** sqa_font, trace_font, glyph_compare, mathjax_glyphs, fonts (fontTools).
-- **Tools independent of the converter:** `site/build.py`, hide, publish; derotate and to_a4 (one-off PDF fixes);
-  answer_space.
+- **Tools independent of the converter:** `site/build.py`, `site/hide.py`, `site/publish.py` (the deploy); derotate
+  and to_a4 (one-off PDF fixes); answer_space.
 
 **The JSON files both sides read stay stable while both run:**
 - `course.json`, the index files, the classification files, every `*_overrides.json`;
@@ -471,7 +475,7 @@ pipeline/
   look/       formula.ts, ink.ts
   compare/    run.ts, browser.ts, planes.ts, original.ts, frame.ts, report.ts
   run/        cli.ts, pool.ts, worker.ts, context.ts, reports.ts, progress.ts
-  tools/      explain.ts, regress.ts, serve.ts, publish.ts, fit-mathjax.ts
+  tools/      explain.ts, regress.ts, serve.ts, export-site.ts, fit-mathjax.ts
   test/
 site/js/core/ layout.js (+ measure hook, wordsOf, textBox), maths.js, mjtune.js (install / typesetOne), rebreak.js,
               compact.js, frame.js, piece.js, scheme.js
@@ -487,7 +491,7 @@ shared/vocabulary.json
 | Assembly, schemes, re-setting, the layout twin | about 2,330 | about 1,400, plus about 350 moved into the site's core |
 | Figure files, originals, checks, export, review | about 2,200 | about 1,350 |
 | Comparison | about 1,450 | about 1,350 |
-| Run, regress, explain, publish, server, catalogue, facts, supplements, credits | about 3,000 | about 2,800 (adds the watchdog, database and traces) |
+| Run, regress, explain, the site export, server, catalogue, facts, supplements, credits | about 3,000 | about 2,800 (adds the watchdog, database and traces) |
 
 The areas overlap a little (`common.py`, `spec.py`). In all, about 20,000 lines become about 16,000.
 
@@ -526,18 +530,25 @@ caches: Python's stores empty themselves when their stamp differs, and would be 
   Chemistry 2014 labels should appear. Measures and furniture are checked against Python's.
 
 **Phase 3: the comparison (about 1,400). The first payoff.**
-- **Build:** `compare/`, `look/`, `pieces.html` reworked, running on Python's development export. It replaces
-  `convert.py --stage compare` as soon as it agrees.
+- **Build:** `compare/`, `look/`, `pieces.html` reworked, running on Python's development export (its regions,
+  printed formula boxes and slots). It replaces `convert.py --stage compare` as soon as it agrees.
+- **Before the claims exist** (phase 4), the original side is the text-only or text-free layer from the filter
+  device, cut to the export's regions with phase 2's furniture painted out, as today but with no redaction; it moves
+  to each frame's claimed items in phase 6. The formula look against the print stays in Python's maths check until
+  phase 5; here the comparison checks that the browser drew each formula as typeset (decision 6).
 - **Validate:**
   - against Python's comparison reports and the review verdicts, on which the area threshold is fitted (sides marked
     OK must not be flagged; known real differences must be);
   - time per question against the target.
 
 **Phase 4: structure (about 2,500).** Claims, regions, slots, tables, answer space, sections, runs, options and figure
-grouping. Validated by the phase-0 dumps for the test sets, then by object-level diffs over every question.
+grouping. Text cannot be claimed before formulas, so the nine courses that read none (Computing Science, Graphic
+Communication, Design and Manufacture: `"formulas": false`) are validated first, complete: by the phase-0 dumps for
+their test sets, then by object-level diffs over every question. The seven formula courses follow in phase 5.
 
 **Phase 5: formulas (about 3,000).** Drawn characters, rule classification, the tree, extent, LaTeX, settings,
-in-process MathJax, answers and the formula look. Validated:
+in-process MathJax, answers and the formula look, and with them the structure of the seven formula courses.
+Validated:
 - formula by formula against Python (matched by page and box);
 - against the maths check's counts (`formula-quality-status`);
 - with contact sheets of every changed formula;
@@ -549,13 +560,13 @@ in-process MathJax, answers and the formula look. Validated:
 - **Exit:** every class accepted, and every check's counts at least as good as Python's.
 
 **Phase 7: cut-over (about 800, plus deletions).**
-- `publish.ts` replaces `export_site.py`, and classification reads the development export.
+- `export-site.ts` replaces `export_site.py`, and classification reads the development export.
 - The development server moves to Node, and the review page reads reports from the database.
 - Then delete the Python converter, the index tools, their tests, the layout twin and its fixtures.
 - Rewrite `docs/converter.md`, `docs/adding_a_course.md`, the README and `docs/data_format.md` for the changes made.
 
 **Effort.** Very roughly two to three weeks of sessions, most of it in validation (reading diff classes) rather than
-writing code. Phases 1-3 are about a third of the work and already deliver the comparison's speed-up.
+writing code. Phases 1-3 are about two fifths of the code and already deliver the comparison's speed-up.
 
 ## 8. Validation
 
