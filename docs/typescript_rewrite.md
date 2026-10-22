@@ -5,12 +5,13 @@ The conversion and comparison system moves from Python to TypeScript, run by Nod
 today and where it wastes time, and rules fitted to particular questions are replaced by general ones where a general
 rule can be stated. Output may change wherever each change is an improvement.
 
-Status: **a plan, nothing built yet.** Written 2026-10-22 and revised twice the same day with the user's answers:
+Status: **a plan, nothing built yet.** Written 2026-10-22 and revised three times the same day with the user's
+answers:
 - the rewrite comes before any new subject;
 - the whole conversion is finished before the site goes public;
 - no working conversion has to be kept along the way.
 
-The questions still open are explained in section 14 and listed in section 15.
+The one question still open, re-setting (section 14.1), is explained in section 14 with the answered ones.
 
 It rests on:
 - a profile of the converter and the comparison (section 2);
@@ -52,7 +53,7 @@ The appendices describe the Python as it stood on 2026-10-22; their line numbers
     by the rule census of section 4.12).
 - **Output.** Non-identical output is accepted where each difference is an improvement or neutral, judged by cause
   (section 10). The format changes of section 11 are agreed.
-- **Fonts.** Nothing published points at the original fonts (section 14.5).
+- **Fonts.** Everything is renamed: no file, name, comment or document points at the original fonts (section 14.5).
 - **The project's rules still hold:**
   - general rules only, never code for one question;
   - deterministic output;
@@ -164,7 +165,7 @@ generation as PyMuPDF 1.28.2), MathJax 4.1.3 and Playwright's Chromium, on the p
     go, and most of the 21 hand-named "positions" should too.
   - `shared/glyph_names.json` is re-keyed once: a small Python dump of the current traces gives (page, x, y, old key)
     per glyph, which the new trace matches by position. The new file keeps keys and characters only (section 14.5).
-- **Outline characters**, drawn as filled shapes instead of text, may be read as glyphs (section 14.3).
+- **Outline characters**, drawn as filled shapes instead of text, are tried as glyphs (section 14.3, agreed).
 - **Faces** (serif or sans digits and letters, MathType's anonymous fonts) are decided once per font object at trace
   time, not per formula at 50 ms each.
 - **The page model** is struct-of-arrays with each glyph's along and across extents precomputed. It has:
@@ -256,8 +257,8 @@ garbles labels that the converter's named glyphs read correctly ([h2](rewrite/h2
 - **Scheme headers by phrases.** A scheme header is recognised by title *phrases*, not words. This drops
   `CONNECTIVES`, the "awarded for" exception and the capital test. The header band is the table row whose text is
   all titles, plus its shading. The next question's header at a scheme's foot is then left out.
-- **Code** is found by its face, as now; the 2014-2017 Computing Science schemes are the open question of section
-  14.4.
+- **Code** is found by its face, as now. The 2014-2017 Computing Science schemes' code, printed in the text's own
+  face, stays as printed (section 14.4, agreed).
 
 ### 4.5 Formulas: one tree, one printer, one settings function
 
@@ -295,10 +296,10 @@ different constants, and the integral gap, the tall-bracket threshold and the ar
     tight radicals. The editor applies the style to new formulas in the same document;
   - `ss2`, a second-level script share (agreed);
   - every setting editable in the formula popover (agreed);
-  - **the rest is the open question of section 14.2**: today's per-formula settings are partly the papers' real
-    equation styles and partly patches for MathJax drawing formulas wider than MathType. The proposal is to fix the
-    width at the root and to give each document its equation styles, keeping per-formula numbers for the few that
-    still differ.
+  - **the rest, agreed (section 14.2):** the drawing is fixed at the root (no italic correction where MathType adds
+    none; each letter's advance corrected from the printed positions); each document gets its equation styles (one
+    per editor: script sizes, number size, spacing, faces); each formula takes the style that fits it; per-formula
+    numbers stay only for the few that still differ.
 
   `repair.py`, its store and the look-driven retry go. Of 245 live `sy` values, 179 are on formulas the PDF does not
   scale (the retry squashed glyphs to hide TeX's taller fraction stacking and deeper script drops), while 1,708
@@ -336,8 +337,8 @@ different constants, and the integral gap, the tall-bracket threshold and the ar
   (agreed).
 - **Re-setting:**
   - one room computation, from the strokes of what stands beside a text, not their boxes;
-  - one decision for a text that no longer fits: **the open question of section 14.1** (today: set smaller, which
-    looks wrong);
+  - each document at its printed size, never above the house size, and the old Times schemes in sqa-serif; then
+    letter spacing, room, and one size per figure or table for what still overflows (section 14.1, proposed);
   - the Imprint papers' grid measured from the newest paper, not 25/50/79/101 pt;
   - the code-size pre-pass dropped (only two sides scale, by 0.2-0.4%);
   - overlaps checked at every level, cells and groups included (agreed).
@@ -651,7 +652,7 @@ question text does.
 - **Ticked drawn options** are answered on paper (agreed: no on-screen ticking).
 - **Formula masses under an equation's species** stay a figure (Higher Chemistry 2024 Q9 (a)).
 - **A fraction's second term at its subscript's size** (revised Higher 2014 Q25) stays fixed by hand.
-- **The 2014-2017 Computing Science schemes' code** (section 14.4).
+- **The 2014-2017 Computing Science schemes' code** stays as printed, in the face it was printed in (agreed).
 - **Data booklet editions, missing course reports and missing papers** are sources, not conversion.
 
 ## 8. The new code
@@ -668,7 +669,7 @@ pipeline/
   core/       course.ts (a Course object, no COURSE global), store.ts (stamped records), spatial.ts, geom.ts,
               json.ts (canonical writer), py.ts (Python-compatible round/median, for validation), vocabulary.ts
   pdf/        trace.ts, raw.ts, read.ts (the five reading mechanisms), names.ts, symbols.ts, faces.ts, replay.ts,
-              outlines.ts (section 14.3, if agreed)
+              outlines.ts (section 14.3)
   text/       rows.ts, chunks.ts
   measures/   document.ts (profile, text profile, furniture, totals, maths and equation styles)
   index/      questions.ts, scheme.ts, labels.ts, parts.ts, facts.ts, supplements.ts, credits.ts, write.ts
@@ -732,7 +733,7 @@ the Python that stays (classification, fonts) gets small changes for the new ind
   - `regress` able to import the oracle and diff by value;
   - an `explain` skeleton;
   - the worker pool and the scheduler (used by tracing and the index), with each worker's memory measured;
-  - the outline-character trial (section 14.3), if agreed.
+  - the outline-character trial (section 14.3).
 - **Validate:**
   - the page model against Python's page caches for every PDF (characters, positions to 0.01 pt, boxes, sizes,
     fonts and flags, drawings and pictures);
@@ -783,16 +784,18 @@ everything but formula reading can be finished and judged on them first.
   - no `from`;
   - merged frames;
   - the document's maths style;
-  - `ss`, `sy`, `digits`, `letters` and `ss2` editable, and whatever section 14.2 settles;
+  - `ss`, `sy`, `digits`, `letters` and `ss2` editable, and each document's equation styles as a choice in the
+    formula popover;
   - the shared glyph sheet (agreed).
 - The site-side known issues agreed: the ⇌/→ palette in the editor, supplementary sheets' text in search.
-- The published files cleaned of font names (section 14.5).
+- Everything renamed by role, and the published files searched for font names (section 14.5).
 - `npm test` and `npm run test:editor` brought up to the new format; every course exported again.
 
 **Stage 5: cut-over.**
 - **Delete** the Python converter, the index tools, their tests, the layout twin and its fixtures.
 - **Rewrite the docs:** `docs/converter.md` (the pipeline as built), `docs/adding_a_course.md`, the README,
-  `docs/data_format.md`, `docs/schemes.md` and `docs/known_issues.md` (what remains).
+  `docs/data_format.md`, `docs/schemes.md`, `docs/fonts.md` and `docs/known_issues.md` (what remains), naming fonts by
+  role (section 14.5).
 - **Finish:** one full run of every course; the user's review of what stays flagged on the review page; then the site
   is ready for its other launch steps (`docs/site.md`).
 
@@ -847,7 +850,12 @@ All agreed (the user, 2026-10-22):
    with `{"same": …}` for the others; slots carry their part; no highlight.
 8. **A shared glyph sheet for formula SVGs** (`<use>`), saving about 57 of the 79.5 MB of formula SVG in `site/data`.
 
-Section 14 may add: equation styles per document (14.2), letter spacing or one size per figure in re-set text (14.1).
+9. **Equation styles.** Each document's equation styles are stored with its style (`style.eq`, `ms_style.eq`: script
+   sizes, number size, spacing, faces, vertical metrics). Each formula names the one it takes (`eq`), with numbers of
+   its own only where it still differs. The editor shows the style as a choice.
+
+Section 14.1 may add: the old papers' printed size kept up to 11 pt, sqa-serif for the old Times schemes, and letter
+spacing in re-set text.
 
 ## 12. Bugs found in the current system
 
@@ -912,19 +920,20 @@ rewrite is done.
 - **Merges on knife edges.** Persisted as data before the port (stage 0).
 - **Fonts.** A careless comment, file name or stored outline could point bots at the originals (section 14.5).
 
-## 14. The open questions in detail
+## 14. The questions in detail
 
 ### 14.1 Re-setting: the problem and the options
 
 **What re-setting is.** Every text the site draws is in sqa-font at the house size, 11 pt. Documents printed in
 another face are set again; modern papers, printed in Trebuchet 2010, never are. The re-set documents are:
-- the old and Revised papers, printed in Imprint at 10 pt: their text grows by a tenth, to 11 pt;
+- the old and Revised papers, printed in Imprint: at 10 pt (AH Chemistry), 11 pt (Higher Chemistry) or 12 pt (AH
+  Physics, AH Mathematics, Higher Physics). Today all are set at 11 pt;
 - the 2015 papers, printed in Trebuchet MS;
 - the Word schemes, printed in Times New Roman, Trebuchet MS or Arial at about 11-12 pt. sqa-font's letters are
-  wider than Times's, so their lines grow too.
+  wider than Times's, so their lines grow.
 
 **Why texts stop fitting.** Each text keeps its printed place, and must still end before whatever stands beside it:
-a figure's drawing, a brace, a cell's rule, the column's edge. Where the grown text no longer fits that room,
+a figure's drawing, a brace, a cell's rule, the column's edge. Where the re-set text no longer fits that room,
 today's rules (`reset.py`) are:
 - a paragraph up to 10% too wide (20% where something stands beside it) is set smaller and keeps its line breaks
   ("fitted");
@@ -932,11 +941,12 @@ today's rules (`reset.py`) are:
 - a label (a text of three words or fewer, and every figure label) is set to its room, as small as 0.6 of its size
   ("shrunk").
 
-**Measured over all 16 courses** (6,522 texts, against each one's printed size and its document's re-set scale):
+**What it does today** (6,522 texts set smaller, each measured against its printed size):
 
-| Texts | How many | Set smaller than the rest of the re-set page |
+| Texts | How many | Set smaller |
 |---|---|---|
-| Figure labels, old and Revised papers | 3,462 | median 9%: they stay at about their printed size while the text round them grows 10%. One in ten is at least 16% under its printed size. |
+| Figure labels, old and Revised AH Chemistry papers | 2,769 | They keep their printed size while the text round them grows from 10 to 11 pt, so they look a median 9% small; one in ten is squeezed at least 15% under its printed size. |
+| Figure labels, old Higher Chemistry papers | 648 | median 4% under their printed size |
 | Scheme table cells, old schemes (Times) | 914 | median 5% |
 | Scheme table cells, other schemes | 718 | median 3-5% |
 | Scheme figure labels, old schemes | 457 | median 11% under their printed size |
@@ -948,29 +958,45 @@ and a few texts much smaller. Examples to look at on the review page:
 - old Higher Chemistry 2010 P2 Q16's scheme (b)(i) cell, at 0.62;
 - old AH Chemistry 2012 P1 Q20's stem line "For any liquid, ΔSvapourisation", at 0.77.
 
-**Options** (they combine):
-- **A. More room first.**
-  - Rooms come from what is actually drawn beside a text (its strokes, not its box).
-  - A label may run on away from its anchor into space where nothing is drawn.
-  - A scheme column may widen into a neighbour's spare width, its rule moved a little.
+**Re-setting less in the first place (the user's question).** Every text of the re-set documents was measured line by
+line: its width in the new face against its printed width and its room (the text's own width).
+- **sqa-font at a paper's printed size takes almost the same width as its Imprint text.** The median line comes to
+  0.975 of its printed width for AH Chemistry's papers, 1.005 for AH Physics' and 1.006 for Higher Physics'. So it
+  is enlarging AH Chemistry's 10 pt papers to 11 pt that makes their text overflow, while the 12 pt papers fit better
+  at 11 pt than at their own size.
+- **sqa-serif keeps the old Times schemes at their printed widths** (median 1.000). It covers 99.85% of the text they
+  print; it lacks about a dozen symbols (⇒, printed 162 times, ∴, ∘, harpoons), a small addition.
 
-  The size stays; positions move by a point or two.
-- **B. Tighter letter spacing instead of a smaller size.** Letter spacing (`ls`) is already in the format, the
-  layout model, the renderer and the editor (115 data files use it for lines printed condensed). Up to about 5% of a
-  line's width it is invisible, and the size stays.
-- **C. One size per figure and per table.** When something must be set smaller, everything in that figure or table
-  takes the same size, with a floor (say 0.85). Nothing is mixed, and it looks intended.
-- **D. Old papers at their printed size.** The old and Revised papers keep their 10 pt instead of the house 11 pt.
-  Body and labels then match and figures need no squeezing, but those questions are a tenth smaller than modern ones
-  when both appear in one built paper. The builder could scale such a question up whole, its figures with it.
-- **E. Old Times schemes in the serif face.** sqa-serif (Times's design, traced) keeps their printed widths, so about
-  1,100 texts need nothing. But those schemes then look unlike the modern ones, against "one font", and sqa-serif
-  needs its symbols completed first.
-- **F. Re-break more.** Labels may take two lines and paragraphs re-break earlier. This changes the printed line
-  breaks, and labels can collide.
+| Documents | Texts | Today (all at 11 pt): too wide, over 5%, over 10% | sqa-font at the printed size | Old Times schemes in sqa-serif |
+|---|---|---|---|---|
+| AH Chemistry's old and Revised papers (10 pt) | 6,559 | 1,595, 1,144, 305 | **319, 67, 16** | |
+| Higher Chemistry's old and Revised papers (11 pt) | 9,993 | 851, 139, 27 | the same | |
+| AH Physics', AH Mathematics' and Higher Physics' (12 pt) | 9,110 | 113, 29, 19 | 3,756, 910, 80 (worse) | |
+| Old schemes in Times | 21,068 | 2,330, 982, 203 | | **178, 49, 32** |
+| Trebuchet MS papers and schemes (2015, Word) | 84,100 | 882, 286, 82 | the same | |
+| Arial schemes | 2,925 | 310, 12, 0 | the same | |
 
-**Recommendation:** A, then B, then C, with anything still too wide flagged for review. D and E are look choices for
-the user.
+The counts are an approximation (rooms are the texts' own widths, formulas keep their printed widths, word spaces
+are the font's). The same method gives about 6,100 too-wide texts for today, against the 6,522 the re-setting
+actually treats.
+
+**Proposal:**
+1. **Each re-set document at its printed size, never above the house size.** AH Chemistry's old and Revised papers
+   stay at 10 pt; the 12 pt papers come down to 11 pt as now; Higher Chemistry's stay at 11 pt.
+2. **The old Times schemes in sqa-serif** at their printed size, sqa-serif gaining the symbols it lacks.
+3. **Tighter letter spacing** for what still overflows by up to 5%. Letter spacing (`ls`) is already in the format,
+   the layout model, the renderer and the editor, and is invisible at that amount.
+4. **The rest**, about 580 texts over all courses (about 180 by more than 10%): more room first (rooms from what is
+   actually drawn beside a text, a label running on into empty space, a scheme column widening into a neighbour's
+   spare width), else one size for the whole figure or table, else flagged for review.
+
+Against today, texts needing more than 5% fall from about 2,590 to 580, and those needing more than 10% from 636 to
+about 180.
+
+**What changes on the site:**
+- AH Chemistry's old and Revised questions are drawn at their printed 10 pt, a tenth smaller than modern questions
+  beside them in a built paper. The builder could scale such a question up whole, figures included.
+- The old Times schemes look serif, as printed, unlike the modern schemes.
 
 ### 14.2 Formula settings and widths
 
@@ -1000,7 +1026,7 @@ and `num` on 30% against 7%.
   too wide, V and T 0.08, I 0.05.
 - Longer formulas are a median 0.03 em wider, and a quarter are more than 0.11 em wider.
 
-**Proposal:**
+**Agreed (the user, 2026-10-22):**
 1. **Fix the drawing at the root.** No italic correction where MathType adds none. Correct each letter's advance from
    the printed glyph positions, which the maths check already pairs with MathJax's. The target is 90% of formulas
    within 5% of their printed width. Fewer lines are then pushed past their box.
@@ -1047,7 +1073,7 @@ Per-formula settings then become few and meaningful, and a formula typed in the 
 installed copies of the originals are not used.
 
 **Effort:** about 200 lines and a day's trial in stage 1, judged on the 34 known failures and AH Mathematics
-2018-2019.
+2018-2019. **Agreed:** try it (the user, 2026-10-22).
 
 ### 14.4 Code in the 2014-2017 Computing Science schemes
 
@@ -1076,40 +1102,55 @@ number.
 - **Drawing them in sqa-code** (monospaced, about 20-30% wider) would make many lines too wide for their cells. That
   is section 14.1's problem, for code that already looks right as printed.
 
-**Recommendation:** leave them as printed, in sqa-font. The alternative, if it is ever wanted for search or the
-editor, is to mark them as code without changing their face.
+**Agreed:** leave them as printed, in sqa-font (the user, 2026-10-22). If it is ever wanted for search or the
+editor, they could be marked as code without changing their face.
 
-### 14.5 Fonts: nothing that points at the originals
+### 14.5 Fonts: neutral names everywhere
 
-**The published site** (`site/build`, the only thing that leaves this machine; the repository has no remote):
-- **The fonts are clean.** sqa-font, sqa-code and sqa-serif name themselves only so, with no vendor, designer or
-  copyright strings and neutral glyph names (`uni0041`, `space`); `metrics.json` names no font.
-- **Left over:**
-  - two comment fragments in `app.js`, from `mjtune.js` ("Termes's, Times's clone", "Trebuchet");
-  - system-font fallbacks in the CSS: "Segoe UI" in the interface's stack, "Times New Roman" on two editor buttons,
-    "Arial, Helvetica" on the booklet cover's number;
-  - font names inside the papers' own content (CSS questions naming fonts), which are content and stay.
-- **sqa-font keeps the papers' advance widths**, so that lines match the print. This is metric compatibility, as
+**Decided (the user, 2026-10-22):** everything is renamed, since the repository may be published on GitHub one day.
+The reason is caution, not law: the traced fonts are clean, but some font companies run automated searches for
+their names and their files.
+
+**Where the original fonts are named or held today:**
+- **The published site** (`site/build`):
+  - the fonts are clean: sqa-font, sqa-code and sqa-serif name themselves only so, with no vendor, designer or
+    copyright strings and neutral glyph names (`uni0041`, `space`); `metrics.json` names no font;
+  - two comment fragments in `app.js` name originals, from `mjtune.js`'s comment;
+  - the CSS's system-font fallbacks name system fonts: "Segoe UI" in the interface, "Times New Roman" on two editor
+    buttons, "Arial, Helvetica" on the booklet cover's number;
+  - three figure files keep live text under the paper's subset font name (`font-family="AAAAAC+TrebuchetMS"`: N5
+    Chemistry 2016 P2 Q3, and one in N5 Graphic Communication);
+  - font names inside questions' own content (CSS questions naming fonts) are the papers' and stay.
+- **The repository:**
+  - the traced fonts are files named after the originals (`times-*`, `trebuchet-*`, `arial`, `courier`, `symbol`,
+    `mtextra`, `wingdings`, `wingdings2`), their family names "traced-times" and so on;
+  - `glyph_names.json`'s "font" fields name the originals;
+  - 94 tracked text files name them: code that recognises the papers' fonts, and the docs.
+- **Git history** holds font files once extracted from the papers (`site/fonts/f_Arial…`, `f_Calibri…`, `f_Aptos…`,
+  deleted since).
+- **The papers' PDFs** (604 tracked) are the SQA's, and embed subsets of their fonts.
+- sqa-font keeps the papers' advance widths, so that lines match the print. That is metric compatibility, as
   Liberation and Arimo have with Arial, not a copy of outlines.
 
-**The repository only:**
-- the traced fonts are files named `times-*`, `trebuchet-*`, `arial`, `courier`, `symbol`, `mtextra`, `wingdings`
-  and `wingdings2`, their family names "traced-times" and so on;
-- `glyph_names.json`'s "font" fields name the originals;
-- docs and code name them, since the converter must recognise the papers' font names to read them.
-
 **Rules for the rewrite:**
-1. Nothing published names an original font, except the papers' own content.
-2. The shipped bundle carries no comments: the build strips them.
-3. No outline or bitmap of an original font is stored anywhere: glyph keys are hashes, and matching references are
-   free lookalikes or the documents' own glyphs.
-4. New font-related files take neutral names.
+1. **Faces are named by role.** Our fonts and their sources take role names, in files and in the fonts' own name
+   tables: sqa-font, sqa-serif and sqa-code as now; the traced sources become traced-sans, traced-serif,
+   traced-mono, traced-symbols, traced-maths-extra, traced-dingbats and traced-dingbats-2.
+2. **One place names the papers' fonts.** The face table the reader uses to recognise them, in
+   `shared/vocabulary.json`, identifies the input; it makes no claim about our fonts. Everything else (code,
+   comments, data fields, `glyph_names.json`, the docs) names faces by role: the house sans, the serif the old schemes
+   print, the code face, the symbol face.
+3. **No outline or bitmap of an original font is stored anywhere.** Glyph keys are hashes; outline matching uses the
+   documents' own glyphs and free fonts.
+4. **Nothing published names a font**, except the papers' own content. The shipped bundle has no comments, the CSS
+   uses generic families, and figure files draw text as paths.
+5. **The docs** are rewritten in stage 5 under the same rule: `docs/fonts.md` describes the traced sources by role.
 
-**Optional:**
-- rename the traced files and their family names neutrally (traced-sans, traced-serif, traced-mono, traced-symbols,
-  traced-dingbats);
-- drop `glyph_names.json`'s "font" fields;
-- replace the CSS fallbacks with generic families (`sans-serif`, `serif`).
+**Before publishing the repository on GitHub** (the user's step, when it comes):
+- **A fresh history.** Old commits carry the extracted font files.
+- **No papers.** The SQA's PDFs, which embed their fonts, are kept out of a public repository. A script fetches them
+  from their sources (`docs/adding_a_course.md` lists where each comes from).
+- **A last search** finds font names only in the face table and in question content.
 
 ## 15. Decisions
 
@@ -1117,22 +1158,25 @@ editor, is to mark them as code without changing their face.
 
 - **Priority and the way there.** The rewrite comes first: no new subject until it is done, and the site goes public
   only after the whole conversion is finished. No working conversion is kept along the way.
-- **Formula settings agreed:**
-  - formula sizes: `sy` from the text matrix (kept from 5%), and a per-document vertical style for the Word-equation
-    schemes;
+- **Formulas:**
+  - `sy` from the text matrix (kept from 5%), and a per-document vertical style for the Word-equation schemes;
+  - widths fixed at the root, equation styles per document, per-formula numbers only for the few that still differ
+    (14.2);
   - `ss`, `sy`, `digits` and `letters` editable, and `ss2` added;
+  - outline characters tried as glyphs, in stage 1 (14.3);
   - the shared glyph sheet for formula SVGs;
   - the serif-digit bug fixed in the rewrite, not in Python first.
-- **Output changes:** the format changes of section 11.
+- **Output changes:** the format changes of section 11, items 1-9.
 - **Shared content:**
   - merged only when printed content crosses a part border or one cell holds two parts;
   - drawn combined, with no highlight;
   - other cases reviewed like any issue.
 - **AH Chemistry 2014 Q8/Q9's new part (a)** is labelled by hand.
 - **Checks and comparison:**
-  - lines pushed past their box flagged only where the overrun meets something, and formulas made narrower at the
-    root;
+  - lines pushed past their box flagged only where the overrun meets something;
   - overlaps checked at every level, cells and groups included.
+- **Code in the 2014-2017 Computing Science schemes** stays as printed (14.4).
+- **Fonts:** everything renamed by role; the papers' font names kept to one face table (14.5).
 - **Site work:**
   - the site-only items of `bugs-and-issues.md` stay out of the rewrite;
   - an ⇌/→ palette in the editor, and supplementary sheets searchable;
@@ -1141,18 +1185,14 @@ editor, is to mark them as code without changing their face.
 
 ### Open: for the user
 
-1. **Re-setting (14.1):** room first, then tighter letter spacing, then one size per figure or table (floor 0.85),
-   with anything still too wide flagged? And should option D (old papers at their printed 10 pt) or E (old Times
-   schemes in the serif face) be used?
-2. **Formula settings (14.2):** fix widths at the root (no italic correction, per-letter metrics), and give each
-   document its equation styles with per-formula numbers only for the few that still differ? In the editor, the
-   style would be a choice, with the numbers under it.
-3. **Outline characters (14.3):** try matching in stage 1, against the documents' own glyphs and free lookalikes
-   only?
-4. **Code in the 2014-2017 Computing Science schemes (14.4):** leave as printed (recommended), mark as code in the
-   same face, or draw in sqa-code?
-5. **Fonts (14.5):** apply rules 1-4? Which of the optional renames? Will the repository ever be published (on
-   GitHub, say)? If so, everything should be renamed; if never, the published site is what matters.
+1. **Re-setting (14.1):**
+   - each document at its printed size, never above 11 pt (AH Chemistry's old papers stay at 10 pt);
+   - the old Times schemes in sqa-serif;
+   - letter spacing for up to 5%;
+   - then room, one size per figure or table, or a flag for the rest (about 580 texts).
+2. **Fonts (14.5):**
+   - is the face table the only place the papers' font names may appear?
+   - should a public repository leave the papers' PDFs out, fetched by a script?
 
 ### Defaults (technical; the user may overrule any)
 
