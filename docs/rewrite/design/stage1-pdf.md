@@ -776,9 +776,9 @@ the next text's clip; it is 103 pt), judged on contact sheets in task 1.9.
 ```ts
 export interface Selection {
   ops: Uint8Array;                         // per op: 0 skip, 1 whole, 2 partial
-  glyphs?: Uint8Array;                     // per raw glyph row (for partial text ops)
-  subpaths?: Map<number, Uint8Array>;      // per partial path op: which subpaths
-}
+  glyphs?: Uint8Array;                     // per raw glyph row of the page (a partial text op's)
+  cmds?: Uint8Array;                       // per raw path command of the page (a partial path op's: a drawing's items
+}                                          // name the commands that made them)
 export interface ReplayHooks { image?: (img: mupdf.Image) => mupdf.Image; textColour?: [mupdf.ColorSpace, number[]] }
 export function replay(doc: OpenDoc, page: number, sel: Selection, target: mupdf.Device, ctm?: Matrix, hooks?: ReplayHooks): void;
 export function replayMany(doc: OpenDoc, page: number, jobs: { sel: Selection; target: mupdf.Device; ctm?: Matrix; hooks?: ReplayHooks }[]): void;
@@ -792,7 +792,8 @@ export function replayMany(doc: OpenDoc, page: number, jobs: { sel: Selection; t
   - **paint ops** are forwarded when `ops[i] = 1`;
   - **a partial text op** is rebuilt as a new `Text` with only the chosen glyphs (`showGlyph(font, trm, gid, ucs)` in
     walk order) and forwarded with the op's colour and alpha;
-  - **a partial path op** is rebuilt as a new `Path` with only the chosen subpaths' commands.
+  - **a partial path op** is rebuilt as a new `Path` with only the chosen commands; a chosen command after one left
+    out starts with a move to where that one ended.
 - **Hooks.** `replay` takes optional hooks, so a writer can change what it forwards without a second device:
   - `image(img) => img2` replaces an image as it is forwarded. Figure files use it to turn CMYK pictures into RGB JPEGs,
     once per document image (`stage2-output.md` 5.1);
@@ -934,7 +935,7 @@ Each is one commit and is done when its tests pass and its check holds.
 | 1.7 | Characters and the readings; `DocModel`, `PageModel`, `loadDoc` | `pdf/read.ts`, `page.ts` | 1.5, 1.6 | `readings.test.ts`; `pagediff` clean (accepted classes) on N5 Physics, N5 Chemistry, AH Chemistry. Done (with 1.8's tools): N5 Physics' 846 pages differ in 36 glyph boxes, AH Chemistry's 1,094 in 24, all tall brackets (class 1); N5 Chemistry's 705 in none; drawings in none; pictures in classes 3-4. |
 | 1.8 | `pagediff` over every course | `tools/pagediff.ts`, `tools/pages_json.py` (written in 1.7) | 1.7 | every course compared; classes recorded in `accepted.json`. |
 | 1.9 | Picture clips checked on the three cases of 5.3 | — | 1.8 | contact sheets of AH 2023 P1 Q2, Higher GC 2024 Q2 and AH Mathematics 2019 MS pictures, judged by eye. |
-| 1.10 | Replay | `pdf/replay.ts` | 1.4 | `replay.test.ts`; Higher 2023 P2 Q9's page replayed whole equals its raster. |
+| 1.10 | Replay | `pdf/replay.ts` | 1.4 | `replay.test.ts`; Higher 2023 P2 Q9's page replayed whole equals its raster. Done: every page of Higher Physics 2023 P, the tiled pages and AH GC 2025's mirrored supplement replay to MuPDF's own raster exactly; the heaviest page in 1.7 s, ordinary ones in 15-40 ms. |
 | 1.11 | The outline trial | `pdf/outlines.ts` | 1.7, 1.10 | the contact sheet and count of 5.11; keep or drop, recorded. |
 | 1.12 | The naming tool | `tools/names.ts`, `shared/vocabulary.json` (`references`) | 1.5 | Run on a course with its frozen names removed: it proposes the same characters for at least 95% of them; every proposal on a contact sheet. |
 

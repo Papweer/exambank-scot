@@ -1,0 +1,160 @@
+// Replay (stage1-pdf 5.10): a page run again directly, its ops filtered by a selection and sent on to other devices
+// (figure files, originals, the comparison's planes). The filter device numbers callbacks as the trace device did,
+// and checks each against the raw op table: a page that runs differently means a stale trace (REPLAY_DRIFT).
+//   openDoc(pdf, raw) -> OpenDoc
+//   replay(doc, page, sel, target, ctm?, hooks?); replayMany(doc, page, jobs)
+//   Selection: per op 0 skip, 1 whole, 2 partial; a partial text op's glyph rows, a partial path op's commands
+// Clips, groups, masks, tiles and layers always go on, so every target's state stays balanced (MuPDF's SVG writer
+// opens a clip or group only around what is drawn in it). A tile goes on with id 0, so its cell is always sent.
+
+import fs from "node:fs";
+import * as mupdf from "mupdf";
+import { Code, PipelineError } from "../core/errors.ts";
+import { forget, release } from "./mupdf.ts";
+import { Cmd, Op, type RawDoc, type RawPage } from "./trace.ts";
+
+export interface Selection {
+  ops: Uint8Array;                        // per op: 0 skip, 1 whole, 2 partial
+  glyphs?: Uint8Array;                    // per raw glyph row of the page (a partial text op's)
+  cmds?: Uint8Array;                      // per raw path command of the page (a partial path op's)
+}
+export interface ReplayHooks {
+  image?: (img: mupdf.Image) => mupdf.Image | null;   // a replacement sent on instead (null: the image itself)
+  textColour?: [mupdf.ColorSpace, number[]];          // text sent on in this colour
+}
+export interface Job { sel: Selection; target: mupdf.Device; hooks?: ReplayHooks }
+
+export interface OpenDoc {
+  raw: RawDoc;
+  page(i: number): mupdf.Page;
+  close(): void;
+}
+
+export function openDoc(pdf: string, raw: RawDoc): OpenDoc {
+  const doc = mupdf.Document.openDocument(fs.readFileSync(pdf), "application/pdf"), pages = new Map<number, mupdf.Page>();
+  return {
+    raw,
+    page(i) {
+      let p = pages.get(i);
+      if (!p) pages.set(i, (p = doc.loadPage(i)));
+      return p;
+    },
+    close() {
+      for (const p of pages.values()) release(p);
+      pages.clear();
+      release(doc);
+    },
+  };
+}
+
+export const ALL = (page: RawPage): Selection => ({ ops: new Uint8Array(page.ops.n).fill(1) });
+
+export function replay(doc: OpenDoc, p: number, sel: Selection, target: mupdf.Device, ctm: mupdf.Matrix = mupdf.Matrix.identity, hooks?: ReplayHooks): void {
+  replayMany(doc, p, [{ sel, target, hooks }], ctm);
+}
+
+/** a path op with only the chosen commands; a chosen command after one left out starts from where that one ended */
+function partialPath(page: RawPage, op: number, keep: Uint8Array): mupdf.Path {
+  const out = new mupdf.Path(), cmds = page.paths.cmd, pts = page.paths.pts;
+  let k = page.ops.pt[op]!, cx = 0, cy = 0, open = false;
+  for (let c = page.ops.first[op]!, end = c + page.ops.count[op]!; c < end; c++) {
+    const kind = cmds[c]!, n = kind === Cmd.CURVE ? 6 : kind === Cmd.CLOSE ? 0 : 2, at = k;
+    k += n;
+    if (keep[c]) {
+      if (kind !== Cmd.MOVE && !open) out.moveTo(cx, cy);
+      if (kind === Cmd.MOVE) out.moveTo(pts[at]!, pts[at + 1]!);
+      else if (kind === Cmd.LINE) out.lineTo(pts[at]!, pts[at + 1]!);
+      else if (kind === Cmd.CURVE) out.curveTo(pts[at]!, pts[at + 1]!, pts[at + 2]!, pts[at + 3]!, pts[at + 4]!, pts[at + 5]!);
+      else out.closePath();
+      open = kind !== Cmd.CLOSE;
+    } else open = false;
+    if (n) { cx = pts[at + n - 2]!; cy = pts[at + n - 1]!; }
+  }
+  return out;
+}
+
+export function replayMany(doc: OpenDoc, p: number, jobs: Job[], ctm: mupdf.Matrix = mupdf.Matrix.identity): void {
+  const page = doc.raw.pages[p]!, ops = page.ops;
+  let i = 0, drift: string | null = null;
+  const all = (f: (d: mupdf.Device) => void) => { for (const j of jobs) f(j.target); };
+  /** the next op: it must be what the trace saw there */
+  const next = (kind: number): number => {
+    const op = i++;
+    if (drift === null && ops.kind[op] !== kind) drift = `op ${op} is ${kind}, the trace has ${ops.kind[op]}`;
+    return op;
+  };
+  const chosen = (op: number) => jobs.filter((j) => j.sel.ops[op]);
+  const guard = <A extends unknown[], R>(fn: (...a: A) => R, fallback: R) => (...a: A): R => {
+    try { return fn(...a); } catch (e) { drift ??= String(e); return fallback; }
+  };
+  const text = (op: number, t: mupdf.Text, send: (j: Job, t: mupdf.Text) => void) => {
+    for (const j of chosen(op)) {
+      if (j.sel.ops[op] === 1) { send(j, t); continue; }
+      const part = new mupdf.Text();
+      let g = page.ops.first[op]!;
+      t.walk({ showGlyph: (font, trm, gid, ucs) => { if (j.sel.glyphs?.[g++]) part.showGlyph(font, trm, gid, ucs); } });
+      send(j, part);
+      release(part);
+    }
+  };
+  const path = (op: number, pa: mupdf.Path, send: (j: Job, pa: mupdf.Path) => void) => {
+    for (const j of chosen(op)) {
+      if (j.sel.ops[op] === 1) { send(j, pa); continue; }
+      const part = partialPath(page, op, j.sel.cmds ?? new Uint8Array(0));
+      send(j, part);
+      release(part);
+    }
+  };
+  const colour = (j: Job, cs: mupdf.ColorSpace, c: number[]): [mupdf.ColorSpace, mupdf.Color] =>
+    (j.hooks?.textColour ?? [cs, c]) as [mupdf.ColorSpace, mupdf.Color];
+  const dev = new mupdf.Device({
+    fillPath: guard((pa, eo, m, cs, c, a) => {
+      try { path(next(Op.FILL_PATH), pa, (j, x) => j.target.fillPath(x, eo, m, cs, c as mupdf.Color, a)); } finally { release(pa, cs); }
+    }, undefined),
+    strokePath: guard((pa, st, m, cs, c, a) => {
+      try { path(next(Op.STROKE_PATH), pa, (j, x) => j.target.strokePath(x, st, m, cs, c as mupdf.Color, a)); } finally { release(pa, st, cs); }
+    }, undefined),
+    clipPath: guard((pa, eo, m) => { try { next(Op.CLIP_PATH); all((t) => t.clipPath(pa, eo, m)); } finally { release(pa); } }, undefined),
+    clipStrokePath: guard((pa, st, m) => { try { next(Op.CLIP_STROKE_PATH); all((t) => t.clipStrokePath(pa, st, m)); } finally { release(pa, st); } }, undefined),
+    fillText: guard((t, m, cs, c, a) => {
+      try { text(next(Op.FILL_TEXT), t, (j, x) => { const [s, k] = colour(j, cs, c); j.target.fillText(x, m, s, k, a); }); } finally { release(t, cs); }
+    }, undefined),
+    strokeText: guard((t, st, m, cs, c, a) => {
+      try { text(next(Op.STROKE_TEXT), t, (j, x) => { const [s, k] = colour(j, cs, c); j.target.strokeText(x, st, m, s, k, a); }); } finally { release(t, st, cs); }
+    }, undefined),
+    clipText: guard((t, m) => { try { next(Op.CLIP_TEXT); all((d) => d.clipText(t, m)); } finally { release(t); } }, undefined),
+    clipStrokeText: guard((t, st, m) => { try { next(Op.CLIP_STROKE_TEXT); all((d) => d.clipStrokeText(t, st, m)); } finally { release(t, st); } }, undefined),
+    ignoreText: guard((t, m) => { try { const op = next(Op.IGNORE_TEXT); for (const j of chosen(op)) j.target.ignoreText(t, m); } finally { release(t); } }, undefined),
+    fillShade: guard((sh, m, a) => { try { const op = next(Op.FILL_SHADE); for (const j of chosen(op)) j.target.fillShade(sh, m, a); } finally { forget(sh); } }, undefined),
+    fillImage: guard((img, m, a) => {
+      try {
+        const op = next(Op.FILL_IMAGE);
+        for (const j of chosen(op)) {
+          const other = j.hooks?.image?.(img) ?? null;
+          j.target.fillImage(other ?? img, m, a);
+        }
+      } finally { release(img); }
+    }, undefined),
+    fillImageMask: guard((img, m, cs, c, a) => {
+      try { const op = next(Op.FILL_IMAGE_MASK); for (const j of chosen(op)) j.target.fillImageMask(img, m, cs, c as mupdf.Color, a); } finally { release(img, cs); }
+    }, undefined),
+    clipImageMask: guard((img, m) => { try { next(Op.CLIP_IMAGE_MASK); all((t) => t.clipImageMask(img, m)); } finally { release(img); } }, undefined),
+    popClip: guard(() => { next(Op.POP_CLIP); all((t) => t.popClip()); }, undefined),
+    beginMask: guard((area, lum, cs, c) => { try { next(Op.BEGIN_MASK); all((t) => t.beginMask(area, lum, cs, c as mupdf.Color)); } finally { release(cs); } }, undefined),
+    endMask: guard(() => { next(Op.END_MASK); all((t) => t.endMask()); }, undefined),
+    beginGroup: guard((area, cs, iso, ko, bm, a) => { try { next(Op.BEGIN_GROUP); all((t) => t.beginGroup(area, cs, iso, ko, bm, a)); } finally { release(cs); } }, undefined),
+    endGroup: guard(() => { next(Op.END_GROUP); all((t) => t.endGroup()); }, undefined),
+    beginTile: guard((area, view, xs, ys, m) => { next(Op.BEGIN_TILE); all((t) => t.beginTile(area, view, xs, ys, m, 0, 0)); return 0; }, 0),
+    endTile: guard(() => { next(Op.END_TILE); all((t) => t.endTile()); }, undefined),
+    beginLayer: guard((name) => { next(Op.BEGIN_LAYER); all((t) => t.beginLayer(name)); }, undefined),
+    endLayer: guard(() => { next(Op.END_LAYER); all((t) => t.endLayer()); }, undefined),
+  });
+  try {
+    doc.page(p).run(dev, ctm);
+    dev.close();
+  } finally {
+    release(dev);
+  }
+  if (drift === null && i !== ops.n) drift = `${i} ops run, the trace has ${ops.n}`;
+  if (drift !== null) throw new PipelineError(Code.REPLAY_DRIFT, `page ${p}: ${drift}`);
+}
