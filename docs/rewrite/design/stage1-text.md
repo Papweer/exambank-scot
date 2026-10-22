@@ -146,35 +146,35 @@ export interface Lines {        // rows split into segments, scripts attached (P
 ### 4.3 Rule lines (`structure/rulelines.ts`)
 
 ```ts
-export interface RulePieces {   // every straight piece of every H or V drawing (and of thin re items)
-  n: number;
-  axis: Uint8Array;             // 0 horizontal, 1 vertical
-  at: Float64Array;             // centre across (y for horizontal)
-  from: Float64Array; to: Float64Array;      // along (x for horizontal)
-  width: Float32Array;          // thickness: stroke width, or the thin box's short side
-  drawing: Int32Array;          // its drawing
-  colour: Int32Array; dashed: Uint8Array;
+export interface RulePieces {   // what Python's stages read as rules: each H or V drawing's box (an H drawing split
+  n: number;                    // into segments where its level strokes leave a gap)
+  axis: Uint8Array;             // 0 horizontal (an H drawing's), 1 vertical
+  at: Float64Array;             // its box's centre across (y for horizontal)
+  from: Float64Array; to: Float64Array;      // its box along (x for horizontal)
+  box: Float64Array;            // 4n
+  drawing: Int32Array;          // its drawing: stroke, width and dash are read there
 }
-export interface RuleChains {   // collinear pieces end to end: one drawn line
+export interface RuleChains {   // a line's pieces end to end: one drawn line
   n: number; axis: Uint8Array; at: Float64Array; from: Float64Array; to: Float64Array;
-  drawn: Float64Array;          // length actually drawn (sum of the union of its pieces)
-  pieces: Int32Array; pstart: Int32Array;    // CSR
-  stepped: Uint8Array;          // its pieces stand at exactly two heights RISE apart or more (a rule drawn in steps)
+  drawn: Float64Array;          // length actually drawn (the union of its pieces)
+  pieces: Int32Array; start: Int32Array;     // CSR, along
+  gap: Float64Array;            // per entry of pieces: its start past the chain's end before it
 }
-export interface RuleLevels {   // collinear pieces at one height, any gaps: what a row rule is made of
-  n: number; axis: Uint8Array; at: Float64Array; from: Float64Array; to: Float64Array; drawn: Float64Array;
-  chains: Int32Array; cstart: Int32Array;
+export interface RuleLevels {   // H drawings at one height, any gaps: what a row rule is made of
+  n: number; at: Float64Array; from: Float64Array; to: Float64Array; drawn: Float64Array;
+  drawings: Int32Array; start: Int32Array;   // CSR, along
 }
 export interface RuleLines {
   pieces: RulePieces; chains: RuleChains; levels: RuleLevels;
-  pieceOf: Int32Array;          // per drawing: its first piece (−1 for a drawing with none); pieces are contiguous
+  first: Int32Array;            // per drawing + 1: drawing d's pieces are first[d] .. first[d + 1]
+  chainOf: Int32Array;          // per piece
   near(axis: 0 | 1, at: number, tol: number): Int32Array;      // chain ids within tol across, by `at`
   rowRules(minSpan: number, minDrawn: number): Int32Array;     // levels spanning minSpan (pt) with minDrawn share
+  stepped(ids: ArrayLike<number>, barMin: number): number[][]; // maths' rules drawn in steps, over a consumer's pieces
 }
 ```
 
-The constants are in 5.4. Consumers apply their own thresholds to these three views. None of them chains pieces
-itself.
+The constants are in 5.4. Consumers apply their own thresholds to these views. None of them chains pieces itself.
 
 ### 4.4 Document measures (`measures/document.ts`)
 
@@ -346,31 +346,34 @@ Snapped `y` values are rounded to 0.01 (`r2`) as Python rounds them.
 
 ### 5.4 Rule lines (once per page)
 
-1. **Pieces.**
-   - For each drawing of kind H or V: each `l` item straight within `STRAIGHT` (0.6 pt), and each `re` thinner than
-     `RULE` (2.5 pt), is a piece.
-   - An H drawing's pieces touching end to end within 0.5 pt are merged into one (maths' `segments`: Word draws two
-     fraction bars side by side as one path, and they stay two).
-   - `at` is the piece's centre across, `width` its stroke width or short side, and `dashed` the drawing's flag.
+1. **Pieces.** Every Python stage reads an H or V drawing's box as the rule (tables, furniture, the scheme's frame,
+   row rules, underlines), so a piece is that box. An H drawing whose level strokes (`LEVEL` 0.6 pt) fall into two or
+   more runs touching within `TOUCHING` (0.5 pt) is one piece per run, its box the run along and the drawing across
+   (maths' `segments`: Word draws two fraction bars side by side as one path, and they stay two). `at` is the box's
+   centre across.
 2. **Chains.**
-   - Pieces are sorted by `(axis, round(at / AT_TOL), from)`.
-   - A piece joins the open chain on its axis whose last piece is within `AT_TOL` (1.0 pt) across and whose end it
-     starts within `JOIN` (2.0 pt) of, or overlaps; otherwise it starts a chain.
-   - **Each chain keeps its gaps** (`gap[k]` between piece k and k+1). A consumer with a stricter end rule splits a
-     chain where a gap exceeds its own tolerance: tables at `TOUCH` (1.6 pt), as Python's tables join; furniture and the
-     scheme grid at 2.0 pt. Tables also keep their own "parted by a row rule" test as a filter over chains
-     (`stage2-structure.md`).
-3. **Stepped chains.**
-   - Horizontal pieces end to end within 0.5 pt, at heights within `STEP` (1.5 pt), whose heights form exactly two
-     levels at least `RISE` (0.3 pt) apart, are also one chain, flagged `stepped`. This needs one piece at least as
-     long as a bar's minimum (`BAR_MIN` 3 pt).
-   - Pieces at one height are a plain chain. Pieces climbing through many heights are a curve, and stay pieces.
-4. **Levels.** Chains at one height within 1.0 pt (any gap) are a level, with its span and its drawn length (the union
-   of its chains). `rowRules(0.4 × page width, 0.8)` reproduces spec's `_row_rules` exactly.
-5. **Lookups:** `near()` by binary search on `at`; a piece's chain through `chainOf: Int32Array`.
+   - A line is the pieces on one axis within `AT_TOL` (1.0 pt) across of the first, in order of `at`. Its pieces are
+     taken along (ties by id), and a piece starting within `JOIN` (2.0 pt) of the chain's end so far (or overlapping
+     it) joins the chain.
+   - **Each chain keeps its gaps** (`gap`, the start of each piece past the end before it). A consumer with a stricter
+     end rule splits a chain where a gap exceeds its own tolerance: tables at `TOUCH` (1.6 pt), as Python's tables
+     join; furniture and the scheme grid at 2.0 pt. Tables also keep their own "parted by a row rule" test as a filter
+     over chains (`stage2-structure.md`).
+3. **Stepped rules** are a query, `stepped(ids, barMin)`: maths' `stepped` over the H pieces a consumer passes (its
+   filter decides which pieces chain, as Python's did). Pieces end to end within 0.5 pt at heights within `STEP`
+   (1.5 pt), the first chain begun winning, whose heights stand at exactly two levels at least `RISE` (0.3 pt) apart
+   and with one piece `barMin` long or more, are one rule. Pieces at one height, and a curve's short strokes climbing
+   through many heights, stay alone.
+4. **Levels.** spec's `_row_rules`, exactly: H drawings by the sum of their box's edges, a level each run within
+   `LEVEL_TOL` (1.0 pt) of its first's centre, with its span and its drawn length (the union of the drawings' spans).
+   `rowRules(0.4 × page width, 0.8)` reproduces spec's `_row_rules`.
+5. **Lookups:** `near()` by binary search on `at`; a piece's chain through `chainOf`.
+6. **Sorting.** The page's coordinates are on 0.01 pt, so the sorts are `orderBy` (`core/spatial.ts`): a counting
+   sort on the key's step, each bucket holding keys a rounding apart sorted by the exact key. It orders exactly as a
+   comparator sort does, ties by place, in O(n + range).
 
-Graph paper on Higher 2023 P2 Q9 comes down from 34,451 pieces to a few hundred chains, so the tables' graph test
-runs on lines, not squares.
+Graph paper on Higher 2023 P2 Q9 (103,851 drawings, 72,829 pieces) comes down to 824 chains, so the tables' graph
+test runs on lines, not squares.
 
 ### 5.5 Region views
 
@@ -589,7 +592,7 @@ equal.
 | 2.3 | Rows and words | `text/rows.ts` | 1.7, 2.1 | `rows.test.ts`; rows of the 40 pages equal Python's. Done (`pipeline/tools/rowsdiff.ts`, glyphs by origin): 1,782 of 1,784 rows and their words the same; the others are the page model's accepted classes (AH Physics old 2011 MS's kept "⇒", old AH Mathematics 2013 MS's "0" for a space), and one page's rows ordered otherwise by brackets now as tall as their ink. |
 | 2.4 | Segments, scripts, lines, normalisations | `text/rows.ts` | 2.3 | `lines.test.ts`; lines and levels of the 40 pages equal Python's. Done: 2,022 of 2,024 lines the same, levels and snapped baselines included; the other is the page model's kept "⇒" (and one page's order, from brackets as tall as their ink). Candidates come from a sorted index of baselines and are taken in segment order, so Python's ties fall as they fell. |
 | 2.5 | Chunks | `text/chunks.ts` | 2.4 | `chunks.test.ts`; chunks of the 40 pages equal Python's (with Python's measures as input). Done: every line both have cut twice (plain, and with the page's line starts as a multiple-choice piece), with Python's text profile, the page's vertical rules and its small shapes as strokes: 4,042 of 4,044 the same; the other is the page model's "0" for a space (old AH Mathematics 2013 MS, names improved), cut both ways. |
-| 2.6 | Rule lines | `structure/rulelines.ts` | 1.7, 2.1 | `rulelines.test.ts`; `rowRules` equals spec's `_row_rules` on every page of three old schemes; Higher 2023 P2 Q9's page chained in under 50 ms. |
+| 2.6 | Rule lines | `structure/rulelines.ts` | 1.7, 2.1 | `rulelines.test.ts`; `rowRules` equals spec's `_row_rules` on every page of three old schemes; Higher 2023 P2 Q9's page chained in under 50 ms. Done: row rules the same on all 62 pages of old Higher Physics 2009, old Higher Chemistry 2010 and old AH Physics 2010's schemes (their rows, lines and chunks too) and on the 40 sample pages; Q9's page in 22-31 ms once warm (115 ms the first call in a fresh process). |
 | 2.7 | Profile, footer, furniture, totals | `measures/profile.ts`, `furniture.ts` | 2.2-2.6 | `furniture.test.ts`; `measuresdiff` on N5 Physics and Higher Chemistry (old and revised), classes only. |
 | 2.8 | Text profile, the document record and its cache | `measures/textprofile.ts`, `document.ts` | 2.7 | `measuresdiff` on every course, classes recorded; a document's measures under 50 ms. |
 

@@ -251,7 +251,8 @@ the end rule Python's tables used.
 - **Underlines:** horizontal rule chains not yet claimed, solid (not dashed), lying `UNDER` (0.3 pt to 0.35 em) under
   the baseline of glyphs above them. They must be at least `UNDER_MIN` (2 pt) long and run no further than what stands
   over them.
-  - A stepped chain (an underline stepping under a subscript) is one underline, so `runs._joined`'s stepping case goes.
+  - A stepped rule (`rules().stepped`: an underline stepping under a subscript) is one underline, so `runs._joined`'s
+    stepping case goes.
   - The underlined glyphs get the `u` attribute in their runs. The rule is claimed `UNDERLINE` with the text's object.
 - **Rings:** a glyph's `ring` drawing is claimed with the glyph (4.1).
 

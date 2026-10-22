@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { Grid, SortedIndex, UnionFind, grow } from "../../core/spatial.ts";
+import { Grid, SortedIndex, UnionFind, grow, orderBy } from "../../core/spatial.ts";
 import { mode, quantile, median } from "../../core/stats.ts";
 
 /** a fixed pseudo-random sequence (tests repeat) */
@@ -35,6 +35,18 @@ test("a sorted index gives ranges by key then id; union-find groups; grow reache
   assert.deepEqual(uf.groups().map((g) => [...g]), [[0, 3, 4], [1], [2]]);
   const next: Record<number, number[]> = { 0: [1], 1: [2], 2: [], 5: [6] };
   assert.deepEqual([...grow([0], (i, add) => (next[i] ?? []).forEach(add))], [0, 1, 2]);
+});
+
+test("orderBy orders as a comparator sort: ties in place, keys a rounding apart exactly, sparse keys too", () => {
+  const r = random(11), n = 2000, key = new Float64Array(n);
+  for (let i = 0; i < n; i++) { const v = Math.round(r() * 100 * 100) / 100; key[i] = r() < 0.2 ? v * (1 + Number.EPSILON) : v; }   // (an ulp off; 10,000 steps: counted)
+  assert.ok(key.some((k, i) => key.some((q, j) => j > i && k !== q && Math.round(k * 100) === Math.round(q * 100))));
+  const ids = Array.from({ length: n }, (_, i) => (i * 7919) % n);
+  const want = ids.map((id, p) => ({ id, p })).sort((a, b) => key[a.id]! - key[b.id]! || a.p - b.p).map((e) => e.id);
+  assert.deepEqual([...orderBy(ids, key, 0.01)], want);
+  const sparse = Float64Array.from([5e6, -3, 7, 7, 0.5]);
+  assert.deepEqual([...orderBy([0, 1, 2, 3, 4], sparse, 0.01)], [1, 4, 2, 3, 0]);
+  assert.deepEqual([...orderBy([], sparse, 0.01)], []);
 });
 
 test("statistics as Python's: median, numpy's quantile, the binned mode", () => {

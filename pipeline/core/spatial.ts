@@ -5,6 +5,7 @@
 //   new SortedIndex(keys): range(lo, hi) -> ids with lo ≤ key ≤ hi, by key then id
 //   new UnionFind(n): find, union, groups() (by first member)
 //   grow(seeds, neighbours) -> every id reachable from the seeds, ascending
+//   orderBy(ids, key, step) -> ids by key, ties in place: a counting sort for keys on a grid
 // Boxes are 4n numbers [x0, y0, x1, y1]; boxes meet when they overlap or touch.
 
 import type { Box } from "./geom.ts";
@@ -122,6 +123,34 @@ export class UnionFind {
     }
     return [...by.values()].map((g) => Int32Array.from(g));
   }
+}
+
+/** ids ordered by key[id], ties by their place in ids: exactly a comparator sort's order, in O(n + range) for keys on a
+ *  grid of `step` (a page's coordinates are on 0.01 pt): a counting sort on round(key / step), each bucket holding
+ *  more than one key sorted by the exact key. Keys spread over more than 8n steps take the comparator sort. */
+export function orderBy(ids: ArrayLike<number>, key: Float64Array, step: number): Int32Array {
+  const n = ids.length, bucket = new Float64Array(n);
+  let lo = Infinity, hi = -Infinity;
+  for (let i = 0; i < n; i++) { const b = Math.round(key[ids[i]!]! / step); bucket[i] = b; if (b < lo) lo = b; if (b > hi) hi = b; }
+  const out = new Int32Array(n);
+  if (!n) return out;
+  if (!(hi - lo < 8 * n + 1024)) {
+    const pos = Array.from({ length: n }, (_, i) => i).sort((a, b) => key[ids[a]!]! - key[ids[b]!]! || a - b);
+    for (let i = 0; i < n; i++) out[i] = ids[pos[i]!]!;
+    return out;
+  }
+  const count = new Int32Array(hi - lo + 2), placed = new Float64Array(n);
+  for (let i = 0; i < n; i++) count[bucket[i]! - lo + 1]!++;
+  for (let b = 1; b < count.length; b++) count[b]! += count[b - 1]!;
+  for (let i = 0; i < n; i++) { const at = count[bucket[i]! - lo]!++; out[at] = ids[i]!; placed[at] = bucket[i]!; }
+  for (let i = 0; i < n;) {                      // (keys a rounding apart share a bucket: in exact order, stably)
+    let j = i + 1, same = true;
+    const k = key[out[i]!]!;
+    while (j < n && placed[j] === placed[i]) { if (key[out[j]!] !== k) same = false; j++; }
+    if (!same) out.set(Array.from(out.subarray(i, j)).map((id, p) => ({ id, p })).sort((a, b) => key[a.id]! - key[b.id]! || a.p - b.p).map((e) => e.id), i);
+    i = j;
+  }
+  return out;
 }
 
 export function grow(seeds: Iterable<number>, neighbours: (i: number, add: (j: number) => void) => void): Int32Array {
