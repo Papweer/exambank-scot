@@ -280,6 +280,7 @@ export interface RawOps {                            // one row per device callb
 export interface RawGlyphs {                         // one row per showGlyph, in walk order
   n: number;
   op: Int32Array; kind: Int32Array;                  // kind: RawKinds row, −1 for glyph id −1 (a ligature's follower)
+  font: Int32Array;                                  // RawFonts row (a follower has no kind, but has a font)
   ucs: Int32Array;
   trm: Float32Array;                                 // 6n: the text matrix as MuPDF gives it (e, f: the pen position);
                                                      // the device matrix trm × ctm is the reading's
@@ -367,8 +368,9 @@ export function loadDoc(course: Course, source: SourceName, names: NameTable): D
 ```
 
 - **First match wins**; a name matching none is family `other`.
-- **The rows are written in task 1.6** from section 2.2's census, in the order of today's `faces.FAMILIES`, the house
-  face before the other sans faces.
+- **The rows** (task 1.5) follow today's `faces.FAMILIES` in order, the house face before the other sans faces. Two
+  differ on purpose: "symbol" anywhere in a name is the symbol family (names.py's encoding test; "Gen_Symbol", 6
+  glyphs, now has the symbol role too), and "MT Extra" with a space is the maths-extra face (likewise).
 - **Family properties live in code** (`faces.ts`), because they are behaviour, not vocabulary:
 
 | Family | Role | Encoding | Formula face | Meaning |
@@ -395,13 +397,19 @@ export function loadDoc(course: Course, source: SourceName, names: NameTable): D
 ```json
 {"about": "...",
  "keys": {"<16 hex digits: outline key>": {"c": "→", "note": "N5 Chemistry 2020 MS p12: the arrow of 4Al³⁺ + 6O²⁻ → 4Al + 3O₂, coded 0xB4 in a dingbat face; its text layer gives U+FFFD"}},
+ "frozen": {"<16 hex digits>": {"c": "6", "note": "names.py's name (a glyph name, an installed font or its old keys' votes): <place> and 5 more"}},
  "positions": {"<course>/<source>:<page>:<x>:<y>": {"c": " ", "note": "..."}}}
 ```
 
 - Notes say where the glyph prints and why it needs a hand name, as `glyph_names.json`'s `seen` does today.
-- **Frozen names.** Keys whose name Python found through an installed copy of an original font (reference keys,
-  reference shapes, the glyph-name list, the maths-extra face's reference keys) are frozen here too, as data, by the
-  re-keying.
+- **`keys`** are named by hand and win over the text layer too (5.4 step 4), as names.py's `by_hand` did. This holds
+  the 123 re-keyed hand names, and 4 of MathType's maths-extra outlines that its anonymous fonts code as Symbol's
+  (ℝ read "ϒ", → read "ρ"), frozen from Python's installed-font reference keys.
+- **`frozen`**: names Python found through what the run no longer reads (glyph names, installed fonts, shapes, votes of
+  its mis-attributed subsets), for glyphs the text layer cannot name. They come after the votes, as those mechanisms
+  did in names.py (152 keys).
+- **`positions`**: the 21 hand-named places, and 23 more where one key needs two names or a key's votes name a glyph
+  otherwise than Python did.
 - **Proposals.** For a new course's unresolved glyphs, the naming tool (`tools/names.ts`, 5.6) matches them against
   installed copies of the papers' fonts and writes proposals here, reviewed in git like any data.
 - **The run reads only this file.** It never opens an installed font, so its output never depends on what a machine
@@ -614,17 +622,32 @@ export function voteSummary(raw: RawDoc, fonts: FontInfo[]): VoteSummary;   // m
 **The vote key** is the outline key, which already includes the advance.
 
 **A document's summary** counts, for every glyph the PDF names (5.4 steps 1-3 give a real name, and the kind has ink),
-votes `{key: {char: n}}`, and lists the unnamed keys. The course's table merges:
-- every source's summary;
+votes `{key: {char: n}}`, and lists the unnamed glyphs. Ignore and clip text, a call alpha of 0 and a space of glyph id
+0 take no part, as in names.py. The course's table merges:
+- its papers' and schemes' summaries (no supplementary sheet, as names.py);
 - `shared/font_sources/*.pdf`'s summaries (voters only).
 
-**Lookup order:**
-1. **By place:** `glyph_keys.json` `positions`, keyed `<course>/<source>:<page>:<x 2dp>:<y 2dp>`. Kept for any glyph
-   whose key cannot carry its name; most of today's 21 go (they existed for mis-attributed subsets).
-2. **By hand:** `glyph_keys.json` `keys`, including the frozen names of section 4.3.
-3. **By vote:** the key's top character, if it has at least `AGREE` (0.8) of the key's votes.
-4. Otherwise `null`: unresolved, listed in the table's stats (source, page, x, y, font family, key) for `explain` and
-   for naming by hand.
+**A glyph the PDF names** (`rename`): by place, else by hand when it has ink, else the text layer's name.
+
+**Lookup order** for one it does not name (`lookup`):
+1. **By place:** `glyph_keys.json` `positions`, keyed `<course>/<source>:<page>:<x 2dp>:<y 2dp>` (origins as
+   PyMuPDF's float arithmetic gives them, rounded as Python rounds).
+2. **No ink: a space.** A glyph that prints nothing is a space. names.py did this through a hand-named key, the key of
+   the empty outline, which every glyph whose outline it could not read shared.
+3. **By hand:** `glyph_keys.json` `keys`.
+4. **By vote:** the key's top character, if it has at least `AGREE` (0.8) of the key's votes.
+5. **Frozen:** `glyph_keys.json` `frozen`.
+6. Otherwise `null`: unresolved, listed for `explain` and for naming by hand.
+
+**The re-keying** (task 1.5) compared this with every name Python gave (`cache/convert/names.json`) over all 16
+courses, 7.3 million glyphs:
+- all 125 hand-named keys found again where they print (two named a space: the no-ink rule now);
+- of Python's 9,894 named glyphs, 9,833 named the same, 61 better (the covers' "ﬁ" of "Qualifications", which Python
+  could not read and printed as a space), none otherwise;
+- Python's 385 unresolved glyphs: 384 still unresolved (AH Physics 297, N5 GC 86, N5 Physics 1), 1 named;
+- 14 glyphs Python left as their text layer read them differ, all better: 12 Cambria Math digits of old AH Mathematics
+  2013's scheme coded as spaces (Python saw no ink), and 2 spaces of old AH Mathematics 2012 P that Python named "d"
+  from the ink of the fraction drawn over them.
 
 **Out of the run:**
 - **the glyph-name list:** mupdf.js exposes no glyph names;
@@ -865,7 +888,9 @@ that find them again.
 4. **Picture boxes** cut exactly by their clip (where `SHOWN`/`OWN` guessed differently), reviewed one by one.
 5. **Drawing windows** from exact clip bounds: a drawing kept or cut differently where a clip path had several
    subpaths.
-6. **Names:** none expected once the frozen names are in; any difference is a re-keying bug.
+6. **Names:** none expected once the frozen names are in, but the 75 improvements of 5.6 (the covers' "ﬁ", old AH
+   Mathematics 2013's scheme digits, two spaces of old 2012 P) and the one glyph named that Python left unresolved;
+   any other difference is a re-keying bug.
 
 **Exit:** every PDF compared. Every difference is in an accepted class or fixed. Glyph characters agree for all glyphs
 but the accepted ones.
@@ -880,7 +905,7 @@ Each is one commit and is done when its tests pass and its check holds.
 | 1.2 | mupdf helpers, colour conversion, outline keys and ink boxes | `pdf/mupdf.ts`, `colour.ts`, `glyphkeys.ts` | 1.1 | tests; colours identical to Python on the three documents of 2.3; AH Mathematics 2017 P's 860 glyphs outlined in under 0.5 s. Done: 91,450 of 91,450 colours; 208 ms. |
 | 1.3 | The trace device and `traceDoc` | `pdf/trace.ts` | 1.2 | `trace.test.ts`; the census numbers of 2.1 reproduced for 10 PDFs; Higher Physics 2023 P traced in under 5 s. Done: 4 of 10 the same, the rest only gaining ops a display list culls; 2.1 s; every course's 476 PDFs in 110 s on one core, none failing. |
 | 1.4 | Raw encoding and the cache | `pdf/raw.ts` | 1.3 | `raw.test.ts`; every PDF of N5 Physics traced and cached; sizes recorded. Done: 12.0 MB for 24 PDFs, read back in 0.2 s. |
-| 1.5 | Faces, symbols, names; the face table; re-keying | `pdf/faces.ts`, `symbols.ts`, `names.ts`, `shared/vocabulary.json` (`faces`), `tools/rekey.ts`, `shared/glyph_keys.json` | 1.4 | tests; the 125 hand-named keys found again (via `cache/oracle/glyph_keys.json`); frozen names written; unresolved count per course ≤ Python's. |
+| 1.5 | Faces, symbols, names; the face table; re-keying | `pdf/faces.ts`, `symbols.ts`, `names.ts`, `shared/vocabulary.json` (`faces`), `tools/rekey.ts`, `shared/glyph_keys.json` | 1.4 | tests; the 125 hand-named keys found again (via `cache/oracle/glyph_keys.json`); frozen names written; unresolved count per course ≤ Python's. Done (5.6's figures); faces by look (5.9) come with `loadDoc` in 1.7. |
 | 1.6 | Paths, drawings, pictures, paint-outs | `pdf/paths.ts` | 1.4 | `paths.test.ts`; drawings of N5 Physics and N5 GC match Python's (classes 2-5 only). |
 | 1.7 | Characters and the readings; `DocModel`, `PageModel`, `loadDoc` | `pdf/read.ts`, `page.ts` | 1.5, 1.6 | `readings.test.ts`; `pagediff` clean (accepted classes) on N5 Physics, N5 Chemistry, AH Chemistry. |
 | 1.8 | `pagediff` over every course | `tools/pagediff.ts`, `tools/pages_json.py` | 1.7 | every course compared; classes recorded in `accepted.json`. |

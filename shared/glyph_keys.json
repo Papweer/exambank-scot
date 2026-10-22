@@ -1,0 +1,1301 @@
+{
+ "about": "Glyphs named as data, for every course (stage1-pdf 4.3; made from shared/glyph_names.json by pipeline/tools/rekey.ts). keys: an outline key (16 hex digits, glyphkeys.ts) named by hand, over the text layer too. frozen: names Python's names.py found through what the run no longer reads (glyph names, installed fonts), for glyphs the text layer cannot name. positions: \"<course>/<source>:<page>:<x>:<y>\", a glyph whose key cannot carry its name. A note says where it prints and why.",
+ "keys": {
+  "002335785c84a8d9": {
+   "c": "S",
+   "note": "ah-chemistry old_ah_2010_paper p7: drawn alone, read by eye"
+  },
+  "08c902cf05c97083": {
+   "c": "⁻",
+   "note": "higher-chemistry modern_2016_paper p15: the charge of \"F⁻\", \"Cl⁻\" in a table of ions, a superior minus drawn raised on the baseline (page.SUPERIOR)"
+  },
+  "0b2de6a670261f8c": {
+   "c": "u",
+   "note": "ah-chemistry old_ah_2010_paper p7: drawn alone, read by eye"
+  },
+  "0bb77e1fb8f95e21": {
+   "c": "t_t",
+   "note": "higher-computing-science modern_2023_paper p26: \"bottom 5px\" in the same notes, Calibri's tt ligature"
+  },
+  "0d7b7723606705f3": {
+   "c": "↽",
+   "note": "ah-chemistry old_ah_2009_paper p5: the lower head of the same arrow"
+  },
+  "0e114785a54ebbc5": {
+   "c": "𝑙",
+   "note": "old_ah_2011_ms p19, \"total\" (a subscript)"
+  },
+  "0f53e10df7cae545": {
+   "c": ")",
+   "note": "ah-chemistry old_ah_2010_paper p10: drawn alone, read by eye"
+  },
+  "1125ea8577d919fb": {
+   "c": "3",
+   "note": "old_higher_2014_ms p16, Q31 (c) \"6·63\""
+  },
+  "1425a6dcc989d9af": {
+   "c": "𝑡",
+   "note": "old_ah_2011_ms p16, \"at\""
+  },
+  "152782d084b03639": {
+   "c": "t_i",
+   "note": "higher-computing-science modern_2023_paper p26: \"sub-section\" in a wireframe's notes, Calibri's ti ligature, named as Adobe names a ligature (its letters joined by _: page.py sets them apart)"
+  },
+  "19355866df085fcd": {
+   "c": "𝑞",
+   "note": "old_ah_2011_ms p19, \"Bqr\" (also old_ah_2014_ms)"
+  },
+  "1aadde4848f41d29": {
+   "c": "✓",
+   "note": "n5-chemistry modern_2014_paper p19: drawn alone, read by eye"
+  },
+  "1b31018cefab4a20": {
+   "c": "①",
+   "note": "ah-chemistry old_ah_2013_paper p10: drawn alone, read by eye"
+  },
+  "1b48cfd33b4ac34b": {
+   "c": "4",
+   "note": "old_higher_2014_ms p16, Q31 (c) \"10⁻³⁴\" (script)"
+  },
+  "1ee309e1bc31826a": {
+   "c": "𝑚",
+   "note": "old_ah_2011_ms p19, \"mv²\", \"mg\""
+  },
+  "1f98b81193d1614f": {
+   "c": "3",
+   "note": "old_higher_2014_ms p16, Q31 (c) \"10⁻³⁴\" (script)"
+  },
+  "2202cb5044fb3f4c": {
+   "c": "①",
+   "note": "ah-chemistry old_ah_2011_paper p18: drawn alone, read by eye"
+  },
+  "2816f44c291de9b9": {
+   "c": "①",
+   "note": "ah-chemistry modern_2016_paper p24: drawn alone, read by eye"
+  },
+  "28903b49511fce6c": {
+   "c": ")",
+   "note": "old_ah_2011_ms p18, \"(ΔF/F)\" (a tall bracket)"
+  },
+  "29809c19a81d5619": {
+   "c": "→",
+   "note": "n5-chemistry modern_2020_ms p12: the arrow of \"4Al³⁺ + 6O²⁻ → 4Al + 3O₂\", coded 0xB4, which the installed Wingdings 3 draws as a pointer; its text layer gives U+FFFD"
+  },
+  "29e99a0a2213a1ef": {
+   "c": "②",
+   "note": "ah-chemistry old_ah_2011_ms p18: drawn alone, read by eye"
+  },
+  "2bf6079f7740e47b": {
+   "c": "→",
+   "note": "frozen from names.py, over the text layer's \"ρ\" as its by_hand (MT Extra's outlines): ah-mathematics/modern_2024_paper:8:198.91:669.63 and 1 more"
+  },
+  "2ca7b63ca682dd7b": {
+   "c": "𝑎",
+   "note": "old_ah_2011_ms p16, \"at\""
+  },
+  "2e036e79438519a2": {
+   "c": "8",
+   "note": "old_ah_2011_ms p17, \"10⁻⁸\""
+  },
+  "2fc1212b318f031e": {
+   "c": "⑤",
+   "note": "ah-chemistry modern_2016_paper p25: drawn alone, read by eye"
+  },
+  "314b0eee1edfc138": {
+   "c": "R",
+   "note": "ah-chemistry old_ah_2010_paper p7: drawn alone, read by eye"
+  },
+  "32b6459bae561798": {
+   "c": "𝑏",
+   "note": "revised_higher_2014_ms p10, \"λ_observed\" (script)"
+  },
+  "34169537fed02063": {
+   "c": "𝑣",
+   "note": "revised_higher_2014_ms p10, \"λ_observed\" (script)"
+  },
+  "3b606b3736e709a3": {
+   "c": "q",
+   "note": "ah-chemistry old_ah_2010_paper p10: drawn alone, read by eye"
+  },
+  "3d91f0eed23a28c2": {
+   "c": "𝜆",
+   "note": "revised_higher_2014_ms p10, \"λ_rest\""
+  },
+  "3eef985eb6cdd8ab": {
+   "c": "n",
+   "note": "ah-chemistry old_ah_2010_paper p10: drawn alone, read by eye"
+  },
+  "40a0613af2c7da24": {
+   "c": "C",
+   "note": "higher-chemistry old_higher_2008_paper p13: a structural formula's C"
+  },
+  "41534d3591d6dd3f": {
+   "c": "′",
+   "note": "old_ah_2013_ms p22, \"f′(x)\""
+  },
+  "44c445acd38fb856": {
+   "c": "𝑦",
+   "note": "old_ah_2013_ms p12, \"dy/dx\""
+  },
+  "463ebc73fdac0ae9": {
+   "c": "+",
+   "note": "old_ah_2013_ms p6, \"1 + u\""
+  },
+  "48580d5dadc5f18d": {
+   "c": "+",
+   "note": "ah-chemistry old_ah_2008_paper p5: drawn alone, read by eye"
+  },
+  "494f09b027cdfb9a": {
+   "c": "0",
+   "note": "old_higher_2007_paper p10, sloped label 50m"
+  },
+  "4a2152ca1fe23bb7": {
+   "c": "c",
+   "note": "ah-chemistry old_ah_2010_paper p7: drawn alone, read by eye"
+  },
+  "4a68887590dd42ec": {
+   "c": "𝑛",
+   "note": "old_ah_2011_ms p16, \"and\", \"sin θ\""
+  },
+  "4b5110fdd989f751": {
+   "c": "⇒",
+   "note": "old_ah_2011_ms p17, \"digit ⇒ ±\""
+  },
+  "4b5ed086bfab523c": {
+   "c": "𝑣",
+   "note": "old_ah_2011_ms p19, \"mv²\""
+  },
+  "4c3a8a70c86f71c3": {
+   "c": "N",
+   "note": "ah-chemistry old_ah_2007_paper p11: drawn alone, read by eye"
+  },
+  "50cbe1a4d4ba208a": {
+   "c": "2",
+   "note": "ah-chemistry old_ah_2008_paper p8: drawn alone, read by eye"
+  },
+  "54be5d0bd7c69b1a": {
+   "c": "𝑟",
+   "note": "revised_higher_2014_ms p8, \"G = Fr²\""
+  },
+  "5607f9ed974c23b3": {
+   "c": "7",
+   "note": "old_ah_2011_ms p20, \"10⁻⁷\" (also old_ah_2013_ms)"
+  },
+  "59ff469ecdb66a0d": {
+   "c": "⑥",
+   "note": "ah-chemistry old_ah_2013_paper p10: drawn alone, read by eye"
+  },
+  "5b1b961eba30e1bb": {
+   "c": "9",
+   "note": "old_ah_2011_ms p19, \"10⁻¹⁹\" (also old_ah_2012_ms)"
+  },
+  "5b27ef08fd6118f0": {
+   "c": "1",
+   "note": "old_higher_2014_ms p16, Q31 (c) \"10⁻¹⁸\" (script)"
+  },
+  "5fe82a4fd7e41cb4": {
+   "c": "③",
+   "note": "ah-chemistry old_ah_2011_paper p18: drawn alone, read by eye"
+  },
+  "63bf068bdd6f7eb8": {
+   "c": "r",
+   "note": "ah-chemistry old_ah_2008_paper p5: drawn alone, read by eye"
+  },
+  "661abe4059276903": {
+   "c": "ﬁ",
+   "note": "modern_2015_paper p1 cover, \"Qualifications\" (a ligature the PDF calls a space)"
+  },
+  "66cf8ce6e808bd73": {
+   "c": "③",
+   "note": "ah-chemistry modern_2016_paper p25: drawn alone, read by eye"
+  },
+  "6770cb0e70cf5143": {
+   "c": "e",
+   "note": "ah-chemistry old_ah_2010_paper p10: drawn alone, read by eye"
+  },
+  "6a65dec89069a9e3": {
+   "c": "I",
+   "note": "ah-chemistry old_ah_2009_paper p2: drawn alone, read by eye"
+  },
+  "6c7a424331eac21a": {
+   "c": "𝑑",
+   "note": "old_ah_2013_ms p6, \"⅓ du\""
+  },
+  "6ca792129a4236c1": {
+   "c": "③",
+   "note": "ah-chemistry old_ah_2013_paper p10: drawn alone, read by eye"
+  },
+  "6fd03df4cffbf9d6": {
+   "c": "ℕ",
+   "note": "frozen from names.py, over the text layer's \"∞\" as its by_hand (MT Extra's outlines): ah-mathematics/modern_2022_paper:6:366.50:640.31 and 1 more"
+  },
+  "73b22a7b62a06c31": {
+   "c": "↿",
+   "note": "ah-chemistry old_ah_2015_paper p10: one electron (an upward harpoon) in an orbital box diagram, beside ⥮ for a pair"
+  },
+  "7517a9d8353d0cd6": {
+   "c": "𝑎",
+   "note": "old_ah_2011_ms p19, \"total\" (a subscript)"
+  },
+  "7678449843ce7ac6": {
+   "c": "a",
+   "note": "ah-chemistry old_ah_2010_paper p10: drawn alone, read by eye"
+  },
+  "78fbc57021fd829d": {
+   "c": "𝑢",
+   "note": "old_ah_2013_ms p6, \"⅓ du\""
+  },
+  "79928ef6f45bba51": {
+   "c": "B",
+   "note": "ah-chemistry old_ah_2008_paper p5: drawn alone, read by eye"
+  },
+  "85dce8808cd37314": {
+   "c": "⁻",
+   "note": "higher-chemistry modern_2016_paper p15: the bold superior minus of the same table's heading row"
+  },
+  "87b746d7b1624905": {
+   "c": "=",
+   "note": "old_ah_2011_ms p10, Q1 \"E_k = ½Iω²\""
+  },
+  "893dceb3f64533ad": {
+   "c": "𝑙",
+   "note": "old_ah_2011_ms p18, \"Δl\", \"BIl\""
+  },
+  "89e645246c77719c": {
+   "c": "②",
+   "note": "ah-chemistry old_ah_2011_paper p18: drawn alone, read by eye"
+  },
+  "8abccd715813b8ec": {
+   "c": "⇌",
+   "note": "ah-chemistry old_ah_2009_paper p3: drawn alone, read by eye"
+  },
+  "8b709f3c48110345": {
+   "c": "+",
+   "note": "old_ah_2011_ms p16, \"v = u + at\""
+  },
+  "8b928de2610f4b16": {
+   "c": "𝑚",
+   "note": "old_ah_2011_ms p19, \"mv²\" (also old_ah_2014_ms)"
+  },
+  "8e0e105c8d8803dc": {
+   "c": ")",
+   "note": "old_ah_2011_ms p18, a tall closing bracket"
+  },
+  "915ef3a60bcece90": {
+   "c": "𝑥",
+   "note": "old_ah_2013_ms p2, \"−2/x²\""
+  },
+  "93be6794dc28c6cc": {
+   "c": "M",
+   "note": "ah-chemistry old_ah_2010_paper p10: drawn alone, read by eye"
+  },
+  "95913b43245be72c": {
+   "c": "o",
+   "note": "ah-chemistry old_ah_2010_paper p7: drawn alone, read by eye"
+  },
+  "9b547cae2c77e2d9": {
+   "c": "(",
+   "note": "ah-chemistry old_ah_2010_paper p10: drawn alone, read by eye"
+  },
+  "9b9d6c059926e93d": {
+   "c": "m",
+   "note": "old_higher_2007_paper p10, sloped label 50m"
+  },
+  "9d4d75999a995b34": {
+   "c": "’",
+   "note": "ah-chemistry old_ah_2010_paper p7: drawn alone, read by eye"
+  },
+  "a0ae72c110a1f26e": {
+   "c": "2",
+   "note": "revised_higher_2014_ms p8, \"G = Fr²\" (script)"
+  },
+  "a3279b1cd5ec7cee": {
+   "c": "×",
+   "note": "old_ah_2011_ms p17, \"6·0 × 10⁻³\""
+  },
+  "a3d981973855520a": {
+   "c": "F",
+   "note": "ah-chemistry old_ah_2010_paper p2: drawn alone, read by eye"
+  },
+  "a5a1ca27972d497e": {
+   "c": "𝑖",
+   "note": "old_ah_2011_ms p19, \"sin θ\""
+  },
+  "a5caa77e8977d608": {
+   "c": "t",
+   "note": "ah-chemistry old_ah_2008_paper p10: drawn alone, read by eye"
+  },
+  "a67a644cd165093b": {
+   "c": "④",
+   "note": "ah-chemistry modern_2016_paper p25: drawn alone, read by eye"
+  },
+  "a7208b543de6fa64": {
+   "c": "±",
+   "note": "old_ah_2011_ms p18, \"(0·056) ± 0·001\""
+  },
+  "ab900017307cc78b": {
+   "c": "6",
+   "note": "old_higher_2014_ms p16, Q31 (c) \"λ = 6·63\""
+  },
+  "ac185b6c12eac448": {
+   "c": "X",
+   "note": "ah-chemistry old_ah_2010_paper p7: drawn alone, read by eye"
+  },
+  "b0adb39fb622d67f": {
+   "c": "⎯",
+   "note": "frozen from names.py, over the text layer's \"υ\" as its by_hand (MT Extra's outlines): ah-mathematics/modern_2024_paper:8:191.52:669.63 and 3 more"
+  },
+  "b6288f8644a360f9": {
+   "c": "𝑣",
+   "note": "old_ah_2011_ms p16, \"v = u + at\""
+  },
+  "b70b87508c332608": {
+   "c": "w",
+   "note": "ah-chemistry old_ah_2010_paper p10: drawn alone, read by eye"
+  },
+  "b77ff059b22a56fa": {
+   "c": "K",
+   "note": "ah-chemistry old_ah_2010_paper p10: drawn alone, read by eye"
+  },
+  "bb385ddedf7f84fd": {
+   "c": "5",
+   "note": "old_ah_2013_ms p22, \"x⁵\" (script)"
+  },
+  "bb80065b1812f2b9": {
+   "c": "8",
+   "note": "old_higher_2014_ms p16, Q31 (c) \"3×10⁸\" (script)"
+  },
+  "bba8bb97865ed8a8": {
+   "c": "𝑑",
+   "note": "revised_higher_2014_ms p10, \"λ_observed\" (script)"
+  },
+  "c14fe3a912539325": {
+   "c": "𝑟",
+   "note": "old_ah_2011_ms p19, \"m(v sin θ)²/r\""
+  },
+  "c15f7b458aad27aa": {
+   "c": "ℝ",
+   "note": "frozen from names.py, over the text layer's \"ϒ\" as its by_hand (MT Extra's outlines): ah-mathematics/modern_2022_paper:6:360.72:508.61 and 7 more"
+  },
+  "c1b5a80b1258bde9": {
+   "c": "O",
+   "note": "ah-chemistry old_ah_2007_paper p11: drawn alone, read by eye"
+  },
+  "c2f28247e572471d": {
+   "c": "∴",
+   "note": "old_ah_2011_ms p18, \"∴ B =\""
+  },
+  "c4a6c27a3fbb0a54": {
+   "c": "5",
+   "note": "old_ah_2012_ms p14, \"10⁵\""
+  },
+  "c4ab0fa7bdc7f55b": {
+   "c": "𝑘",
+   "note": "old_ah_2013_ms p9, \"C₁ᵏ\" (script)"
+  },
+  "c6aa8351d2b01777": {
+   "c": "P",
+   "note": "ah-chemistry old_ah_2008_paper p10: drawn alone, read by eye"
+  },
+  "c6c86c542cb7603f": {
+   "c": "√",
+   "note": "old_ah_2011_ms p17, \"ΔF = √(SRU² + …)\""
+  },
+  "c929fbfef2fdf358": {
+   "c": "2",
+   "note": "old_ah_2011_ms p10, \"½Iω²\" (also old_ah_2012_ms)"
+  },
+  "caae293626c92b3b": {
+   "c": "A",
+   "note": "old_higher_2008_paper p5, ammeter symbol"
+  },
+  "cfc65500de535b3b": {
+   "c": "𝑓",
+   "note": "old_ah_2011_ms p21, \"f = (1/2l)√(T/μ)\""
+  },
+  "cfda276a7fa5840b": {
+   "c": "0",
+   "note": "old_higher_2014_ms p16, Q31 (c) \"×10⁻³⁴\""
+  },
+  "d1392f24308a8a93": {
+   "c": "4",
+   "note": "old_higher_2014_ms p16, Q31 (c) \"1·94\""
+  },
+  "d6665a973f2592e7": {
+   "c": "➢",
+   "note": "ah-computing-science modern_2022_paper p18: a mock app's list bullets, coded 0xBE (Wingdings' eight o'clock face, read \"¾\") but drawn as its arrowhead ➢ (0xD8)"
+  },
+  "d81fe5bb25129b3d": {
+   "c": "5",
+   "note": "old_higher_2007_paper p10, sloped label 50m"
+  },
+  "d986d7068c4f10a1": {
+   "c": "s",
+   "note": "ah-chemistry old_ah_2010_paper p10: drawn alone, read by eye"
+  },
+  "dbdcb5d9e3d4b2ab": {
+   "c": "𝑉",
+   "note": "old_higher_2014_ms p10, \"I = V/R\""
+  },
+  "dcb595f5fd2d7408": {
+   "c": "𝑢",
+   "note": "old_ah_2011_ms p16, \"v = u + at\""
+  },
+  "dcfae68ff4492852": {
+   "c": "𝑟",
+   "note": "revised_higher_2014_ms p10, \"λ_observed\" (script)"
+  },
+  "e4e51c7dfda95d5e": {
+   "c": "H",
+   "note": "higher-chemistry old_higher_2008_paper p13: a structural formula's H"
+  },
+  "e7141097e6d460fc": {
+   "c": "𝜆",
+   "note": "revised_higher_2014_ms p10, \"Z = λ_observed\""
+  },
+  "e7679f78338b80c7": {
+   "c": "(",
+   "note": "old_ah_2011_ms p18, \"√((1·…)\" (a tall bracket)"
+  },
+  "eaf7af049b5d52d7": {
+   "c": "1",
+   "note": "old_higher_2014_ms p16, Q31 (c) \"6·63 ×10⁻³⁴\""
+  },
+  "eb42b568a3f6b9fd": {
+   "c": "√",
+   "note": "old_ah_2011_ms p18, \"ΔB/B = √(…)\" (a tall radical)"
+  },
+  "eb8bbd6b149c5582": {
+   "c": "k",
+   "note": "old_ah_2011_ms p10, \"E_k\" (upright)"
+  },
+  "ece90fddf87e04a3": {
+   "c": "⑤",
+   "note": "ah-chemistry old_ah_2013_paper p10: drawn alone, read by eye"
+  },
+  "f1b3b9c5af38be39": {
+   "c": "(",
+   "note": "old_ah_2011_ms p18, \"√((ΔF/F)² + …)\" (a tall bracket)"
+  },
+  "f598216a7d1d40ca": {
+   "c": "(",
+   "note": "old_ah_2011_ms p18, \"∴ B = (0·056) ± 0·001\""
+  },
+  "f6b8def4a6c5182d": {
+   "c": "④",
+   "note": "ah-chemistry old_ah_2013_paper p10: drawn alone, read by eye"
+  },
+  "f841dcf8ac112ec6": {
+   "c": "𝑥",
+   "note": "old_ah_2011_ms p20, \"dΔx\""
+  },
+  "f8b7dda86bf6503a": {
+   "c": "d",
+   "note": "ah-chemistry old_ah_2010_paper p7: drawn alone, read by eye"
+  },
+  "f998294facadf9dd": {
+   "c": "p",
+   "note": "ah-chemistry old_ah_2010_paper p10: drawn alone, read by eye"
+  },
+  "fb51aca3ea0d0b68": {
+   "c": ")",
+   "note": "old_ah_2011_ms p18, \"(0·056)\""
+  },
+  "fdfd12ed1aa0d759": {
+   "c": "3",
+   "note": "ah-chemistry old_ah_2008_paper p8: drawn alone, read by eye"
+  },
+  "ffcefa6379281ca1": {
+   "c": "⇀",
+   "note": "ah-chemistry old_ah_2009_paper p5: the upper head of a long equilibrium arrow drawn in two rows of pieces (⎯⎯⇀ over ↽⎯⎯)"
+  }
+ },
+ "frozen": {
+  "024467e60eb312fe": {
+   "c": "6",
+   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): ah-mathematics/old_ah_2013_ms:20:301.49:625.06 and 5 more"
+  },
+  "027e11d5b7a72e17": {
+   "c": "s",
+   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): ah-physics/old_ah_2008_paper:9:275.64:197.68 and 1 more"
+  },
+  "0412449deb651080": {
+   "c": "m",
+   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): ah-mathematics/old_ah_2013_ms:6:449.47:252.62 and 0 more"
+  },
+  "054dcbf3006147f2": {
+   "c": "s",
+   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): ah-physics/old_ah_2011_ms:16:492.01:141.72 and 6 more"
+  },
+  "06a597591734aebd": {
+   "c": "e",
+   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): higher-physics/revised_higher_2014_ms:9:143.78:171.62 and 3 more"
+  },
+  "08545a8ae9f08872": {
+   "c": "3",
+   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): ah-mathematics/old_ah_2013_ms:2:198.26:442.37 and 28 more"
+  },
+  "088bcf7ae96c02cc": {
+   "c": "P",
+   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): higher-physics/old_higher_2009_paper:11:326.40:191.68 and 1 more"
+  },
+  "094bcda414ae67b7": {
+   "c": "e",
+   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): higher-physics/old_higher_2009_paper:11:333.55:191.68 and 2 more"
+  },
+  "0b94864bda8b171c": {
+   "c": "/",
+   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): ah-chemistry/old_ah_2010_paper:7:164.47:446.56 and 0 more"
+  },
+  "0bcf6b8f3f24ac78": {
+   "c": "𝑦",
+   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): ah-mathematics/old_ah_2013_ms:10:94.58:554.83 and 38 more"
+  },
+  "0bf7bf45d25ab4cf": {
+   "c": "Il",
+   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): higher-physics/old_higher_2009_paper:11:336.38:200.83 and 0 more"
+  },
+  "0cbf5822b65bce86": {
+   "c": "𝐝",
+   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): ah-mathematics/old_ah_2013_ms:12:238.46:126.14 and 0 more"
+  },
+  "100f99bbdcbfbb29": {
+   "c": "γ",
+   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): n5-physics/modern_2014_paper:6:348.32:613.38 and 1 more"
+  },
+  "1082c9073a03ed51": {
+   "c": "1",
+   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): higher-physics/old_higher_2009_paper:11:374.14:191.58 and 8 more"
+  },
+  "13b2517c93caeaad": {
+   "c": "α",
+   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): n5-physics/modern_2014_paper:6:223.64:613.38 and 1 more"
+  },
+  "14905351a61ef89e": {
+   "c": "𝐺",
+   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): ah-physics/old_ah_2012_ms:12:443.83:219.02 and 1 more"
+  },
+  "156f998f7b454899": {
+   "c": "!",
+   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): ah-mathematics/old_ah_2013_ms:22:234.17:317.33 and 1 more"
+  },
+  "177e3d25f54ff1a0": {
+   "c": "β",
+   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): n5-physics/modern_2014_paper:6:270.94:613.38 and 1 more"
+  },
+  "1bfbd52eb87ef760": {
+   "c": "𝟐",
+   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): ah-mathematics/old_ah_2013_ms:11:233.81:260.54 and 5 more"
+  },
+  "227bf06b4c2eef34": {
+   "c": "t",
+   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): higher-physics/revised_higher_2014_ms:9:193.60:173.66 and 1 more"
+  },
+  "230ed9867ce4bed0": {
+   "c": " ",
+   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): higher-physics/old_higher_2014_paper:11:223.42:398.88 and 3 more"
+  },
+  "25c17bc7ef646691": {
+   "c": "π",
+   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): ah-mathematics/old_ah_2013_ms:7:401.59:501.67 and 3 more"
+  },
+  "265322054c45f9e7": {
+   "c": "𝜔",
+   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): ah-physics/old_ah_2012_ms:16:438.19:490.03 and 1 more"
+  },
+  "272d770ac7326e2e": {
+   "c": "𝑁",
+   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): n5-chemistry/modern_2014_ms:4:142.34:631.66 and 3 more"
+  },
+  "2836c8f727faca84": {
+   "c": "𝟎",
+   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): ah-mathematics/old_ah_2013_ms:12:293.69:97.70 and 0 more"
+  },
+  "289e35cf8daa4724": {
+   "c": "δ",
+   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): higher-physics/modern_2026_paper:25:213.79:333.29 and 0 more"
+  },
+  "2a2bf822d68c1b86": {
+   "c": "𝟏",
+   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): ah-mathematics/old_ah_2013_ms:6:116.30:466.51 and 3 more"
+  },
+  "2d1d252d5d1d8e64": {
+   "c": "0",
+   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): higher-physics/old_higher_2009_paper:11:377.90:191.58 and 6 more"
+  },
+  "2e2400b8777bb686": {
+   "c": "𝑀",
+   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): ah-physics/old_ah_2012_ms:12:450.79:219.02 and 0 more"
+  },
+  "2fd6f60f55457ce3": {
+   "c": "Ʌ",
+   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): higher-physics/modern_2019_paper:32:155.98:115.08 and 7 more"
+  },
+  "30b01a8b7a63b831": {
+   "c": "o",
+   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): higher-physics/old_higher_2009_paper:11:332.24:200.83 and 0 more"
+  },
+  "340f1f48bcfc02c0": {
+   "c": "∙",
+   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): ah-physics/old_ah_2011_ms:17:121.34:420.96 and 6 more"
+  },
+  "34b77304383856cb": {
+   "c": "𝐶",
+   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): ah-mathematics/old_ah_2013_ms:16:162.26:212.78 and 3 more"
+  },
+  "35753f7cabff8e66": {
+   "c": "4",
+   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): ah-mathematics/old_ah_2013_ms:9:385.75:677.14 and 16 more"
+  },
+  "3997effa22eba1b3": {
+   "c": "F",
+   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): ah-physics/old_ah_2011_ms:17:119.70:646.32 and 8 more"
+  },
+  "3bd77e4ff3a3ce05": {
+   "c": "e",
+   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): ah-physics/old_ah_2008_paper:17:163.94:263.07 and 0 more"
+  },
+  "3c875b68ea6b86e6": {
+   "c": "M",
+   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): ah-mathematics/old_ah_2013_ms:6:65.76:666.82 and 0 more"
+  },
+  "3ca027876c505dba": {
+   "c": "8",
+   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): higher-physics/old_higher_2009_paper:11:416.28:200.72 and 0 more"
+  },
+  "3d0bd1b79ea97a16": {
+   "c": "−",
+   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): ah-chemistry/old_ah_2008_paper:5:294.87:88.86 and 0 more"
+  },
+  "3e7c4592becba19f": {
+   "c": "I",
+   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): ah-physics/old_ah_2011_ms:10:444.12:626.46 and 4 more"
+  },
+  "3f4d43b00e1ce7cf": {
+   "c": "ﬁ",
+   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): higher-physics/modern_2015_paper:11:358.05:650.87 and 4 more"
+  },
+  "40f01d44b2a86f5b": {
+   "c": ".",
+   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): ah-mathematics/old_ah_2013_ms:8:367.75:330.77 and 22 more"
+  },
+  "42394079973b3a09": {
+   "c": " ",
+   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): n5-graphic-communication/modern_2023_paper:8:167.16:161.84 and 0 more"
+  },
+  "428bdee403abf237": {
+   "c": "r",
+   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): ah-physics/old_ah_2008_paper:17:170.05:261.30 and 0 more"
+  },
+  "42cdea84ad91aadb": {
+   "c": "a",
+   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): higher-physics/old_higher_2009_paper:11:365.53:191.68 and 0 more"
+  },
+  "460f280a42ab4fa7": {
+   "c": "o",
+   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): ah-physics/old_ah_2011_ms:19:144.54:529.62 and 0 more"
+  },
+  "4629550ca07b1e71": {
+   "c": "μ",
+   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): higher-physics/modern_2018_paper:40:451.81:499.33 and 1 more"
+  },
+  "478127161d603825": {
+   "c": "÷",
+   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): higher-chemistry/modern_2023_paper:30:423.87:428.35 and 0 more"
+  },
+  "483dcbcc1b4aad94": {
+   "c": "+",
+   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): ah-physics/old_ah_2009_paper:9:173.64:227.70 and 20 more"
+  },
+  "4cd9702d7e181cfb": {
+   "c": "³",
+   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): higher-physics/old_higher_2009_paper:11:363.83:200.83 and 0 more"
+  },
+  "4dbcf16e9ff691f4": {
+   "c": "α",
+   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): higher-physics/modern_2016_paper:6:341.77:352.04 and 1 more"
+  },
+  "4df5ce5f0d2d85fc": {
+   "c": "i",
+   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): ah-mathematics/old_ah_2013_ms:8:383.10:330.77 and 1 more"
+  },
+  "5206b3b787cdd3a1": {
+   "c": "𝟓",
+   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): ah-mathematics/old_ah_2013_ms:11:285.05:264.62 and 0 more"
+  },
+  "52e043302bd36411": {
+   "c": "−",
+   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): ah-mathematics/old_ah_2013_ms:2:212.93:442.37 and 35 more"
+  },
+  "55def38b13d47b56": {
+   "c": "–",
+   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): ah-chemistry/old_ah_2010_paper:10:402.09:111.38 and 0 more"
+  },
+  "56e8bae7d1b1bf79": {
+   "c": "𝒖",
+   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): ah-mathematics/old_ah_2013_ms:6:127.46:472.39 and 1 more"
+  },
+  "60f8e0ad6ce970ce": {
+   "c": "𝟒",
+   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): ah-mathematics/old_ah_2013_ms:12:208.73:97.70 and 2 more"
+  },
+  "615d45db8e05b8b4": {
+   "c": "𝟑",
+   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): ah-mathematics/old_ah_2013_ms:6:116.30:477.43 and 4 more"
+  },
+  "652a7b82b1c57c76": {
+   "c": "f",
+   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): ah-mathematics/old_ah_2013_ms:12:451.14:284.45 and 0 more"
+  },
+  "670168c773f2df18": {
+   "c": "R",
+   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): higher-physics/old_higher_2014_ms:9:370.03:602.26 and 0 more"
+  },
+  "696db3f709181101": {
+   "c": "µ",
+   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): ah-physics/old_ah_2011_ms:21:152.70:215.58 and 0 more"
+  },
+  "6a258611d04aa9a2": {
+   "c": "7",
+   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): ah-mathematics/old_ah_2013_ms:22:146.54:274.49 and 3 more"
+  },
+  "6fa7b6987626f654": {
+   "c": "–",
+   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): higher-physics/old_higher_2009_paper:6:429.21:132.19 and 0 more"
+  },
+  "738e3736109fadca": {
+   "c": "β",
+   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): higher-physics/modern_2026_paper:25:286.07:316.01 and 0 more"
+  },
+  "73d9c4a8cab3165d": {
+   "c": "t",
+   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): ah-physics/old_ah_2011_ms:19:141.24:529.62 and 1 more"
+  },
+  "73ef994c654fee1c": {
+   "c": "b",
+   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): ah-physics/old_ah_2011_ms:19:114.06:116.10 and 0 more"
+  },
+  "75571da1de943de4": {
+   "c": "5",
+   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): ah-mathematics/old_ah_2013_ms:11:187.82:632.26 and 3 more"
+  },
+  "755cad5cd2111702": {
+   "c": "⋯",
+   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): ah-mathematics/old_ah_2013_ms:6:269.33:482.83 and 5 more"
+  },
+  "76c16a4cd6fa7bbf": {
+   "c": "9",
+   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): ah-mathematics/old_ah_2013_ms:13:134.42:490.27 and 1 more"
+  },
+  "7d1782be209ecba0": {
+   "c": "θ",
+   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): ah-physics/modern_2025_paper:29:357.03:286.48 and 0 more"
+  },
+  "7e5689a8ce84179e": {
+   "c": "o",
+   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): higher-physics/revised_higher_2014_ms:9:129.62:171.62 and 0 more"
+  },
+  "80c6a969e7997c07": {
+   "c": "s",
+   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): higher-physics/revised_higher_2014_ms:9:139.83:171.62 and 2 more"
+  },
+  "837043ba85e1ed14": {
+   "c": "Ʃ",
+   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): higher-physics/modern_2017_paper:23:220.31:330.41 and 7 more"
+  },
+  "842bf2dce10bfc20": {
+   "c": "g",
+   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): ah-physics/old_ah_2011_ms:21:142.55:171.42 and 1 more"
+  },
+  "847bffdefc3676d9": {
+   "c": "c",
+   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): higher-physics/old_higher_2009_paper:11:354.05:200.83 and 0 more"
+  },
+  "87473c487ae8b901": {
+   "c": "+",
+   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): ah-chemistry/old_ah_2009_paper:5:425.37:303.80 and 3 more"
+  },
+  "880c2d0dfa8020da": {
+   "c": "𝛥",
+   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): ah-mathematics/old_ah_2013_ms:12:284.21:195.86 and 0 more"
+  },
+  "881722e238fb20c2": {
+   "c": "𝜆",
+   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): ah-mathematics/old_ah_2013_ms:17:198.02:403.73 and 1 more"
+  },
+  "888059d3592b9514": {
+   "c": "g",
+   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): ah-mathematics/old_ah_2013_ms:12:506.50:284.45 and 1 more"
+  },
+  "89a68994ef073ad6": {
+   "c": "𝐾",
+   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): ah-mathematics/old_ah_2013_ms:20:194.78:220.70 and 1 more"
+  },
+  "8bdefb33f3c8b75a": {
+   "c": "0",
+   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): ah-mathematics/old_ah_2013_ms:12:301.13:231.26 and 19 more"
+  },
+  "8dfc67a3489e1bbb": {
+   "c": "𝑉",
+   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): ah-physics/old_ah_2012_ms:12:412.27:227.42 and 1 more"
+  },
+  "8efb0ee7c12c69f0": {
+   "c": "D",
+   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): ah-physics/old_ah_2011_ms:20:154.86:256.56 and 0 more"
+  },
+  "8f8e95f85dec37af": {
+   "c": "⎞",
+   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): higher-chemistry/modern_2023_paper:30:423.87:420.80 and 0 more"
+  },
+  "903af04b9755b15c": {
+   "c": "𝑐",
+   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): ah-mathematics/old_ah_2013_ms:20:302.81:216.62 and 1 more"
+  },
+  "90693af171e205bf": {
+   "c": "_",
+   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): ah-chemistry/modern_2025_paper:15:306.29:152.44 and 5 more"
+  },
+  "91af72f17057f7f7": {
+   "c": "r",
+   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): ah-mathematics/old_ah_2013_ms:12:463.60:284.45 and 5 more"
+  },
+  "925f7dad1d4baa60": {
+   "c": "𝐴",
+   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): ah-mathematics/old_ah_2013_ms:16:162.26:253.94 and 1 more"
+  },
+  "92b83bacf8458d4d": {
+   "c": "8",
+   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): ah-mathematics/old_ah_2013_ms:12:190.58:420.41 and 4 more"
+  },
+  "9388a3b6656e4780": {
+   "c": "⎜",
+   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): higher-chemistry/modern_2023_paper:30:290.43:428.35 and 0 more"
+  },
+  "93e8db55d1ab1e30": {
+   "c": "7",
+   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): higher-physics/old_higher_2009_paper:11:436.35:200.72 and 0 more"
+  },
+  "94715250f4afce34": {
+   "c": "⎛",
+   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): higher-chemistry/modern_2023_paper:30:290.43:420.80 and 0 more"
+  },
+  "991880642c6b5775": {
+   "c": "𝒊",
+   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): ah-mathematics/old_ah_2013_ms:11:219.65:264.62 and 1 more"
+  },
+  "9d891f9705a3fed7": {
+   "c": "q",
+   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): ah-physics/old_ah_2011_ms:19:152.22:108.30 and 5 more"
+  },
+  "9f367504c4cdd4b8": {
+   "c": "k",
+   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): higher-physics/old_higher_2009_paper:11:357.25:191.68 and 0 more"
+  },
+  "9f9b0fcc3c6cd29b": {
+   "c": "⎠",
+   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): higher-chemistry/modern_2023_paper:30:423.87:435.85 and 0 more"
+  },
+  "a06f25fa11c58c31": {
+   "c": "…",
+   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): ah-mathematics/old_ah_2013_ms:12:193.70:162.14 and 3 more"
+  },
+  "a1361ec6047bd5b5": {
+   "c": "2",
+   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): higher-physics/old_higher_2009_paper:11:374.27:200.72 and 1 more"
+  },
+  "a491ac7607d7cc1d": {
+   "c": "u",
+   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): higher-physics/old_higher_2009_paper:11:344.84:191.68 and 1 more"
+  },
+  "aacbf11f11df2390": {
+   "c": "▪",
+   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): ah-physics/old_ah_2008_ms:2:161.99:488.82 and 1 more"
+  },
+  "ab3790e49b93f191": {
+   "c": "I",
+   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): ah-mathematics/old_ah_2013_ms:22:111.86:247.34 and 1 more"
+  },
+  "ad08fa29480b39c9": {
+   "c": "𝐧",
+   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): ah-mathematics/old_ah_2013_ms:12:231.64:126.14 and 0 more"
+  },
+  "ae2a51b897175789": {
+   "c": "𝒅",
+   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): ah-mathematics/old_ah_2013_ms:6:121.10:472.39 and 4 more"
+  },
+  "af2ff6b4a3768c8c": {
+   "c": "Δ",
+   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): ah-chemistry/modern_2016_paper:12:226.57:227.28 and 3 more"
+  },
+  "af8bea9224f69289": {
+   "c": "–",
+   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): higher-physics/old_higher_2014_ms:15:161.78:383.33 and 2 more"
+  },
+  "b32879748991f9d4": {
+   "c": "𝒙",
+   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): ah-mathematics/old_ah_2013_ms:11:175.94:264.62 and 5 more"
+  },
+  "b40150657174f2d6": {
+   "c": "E",
+   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): ah-physics/old_ah_2011_ms:10:413.82:626.46 and 0 more"
+  },
+  "b4fbe4f89fb3f16c": {
+   "c": "B",
+   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): ah-physics/old_ah_2011_ms:19:141.66:331.32 and 1 more"
+  },
+  "b5eb85645d7eadd2": {
+   "c": "𝑑",
+   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): ah-mathematics/old_ah_2013_ms:12:221.45:188.18 and 43 more"
+  },
+  "b65caab31bdb21e3": {
+   "c": "⎯",
+   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): ah-chemistry/old_ah_2009_paper:4:143.38:440.36 and 3 more"
+  },
+  "ba9d10d85b278cb3": {
+   "c": "9",
+   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): higher-physics/old_higher_2009_paper:11:397.02:200.72 and 0 more"
+  },
+  "bc6ef179ab491014": {
+   "c": "c",
+   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): ah-mathematics/old_ah_2013_ms:8:291.41:330.77 and 0 more"
+  },
+  "bec5a47be7f282df": {
+   "c": "𝒚",
+   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): ah-mathematics/old_ah_2013_ms:11:223.73:264.62 and 5 more"
+  },
+  "befd93edf0f48192": {
+   "c": "μ",
+   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): higher-physics/modern_2024_paper:39:380.92:206.72 and 3 more"
+  },
+  "c2423e1d76d03356": {
+   "c": "†",
+   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): ah-mathematics/old_ah_2013_ms:12:287.33:271.37 and 1 more"
+  },
+  "c54f83e753bc2d47": {
+   "c": "𝜋",
+   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): ah-mathematics/old_ah_2013_ms:7:114.62:523.03 and 4 more"
+  },
+  "c676b45254245cf3": {
+   "c": "𝛼",
+   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): n5-chemistry/modern_2014_ms:4:179.69:398.11 and 0 more"
+  },
+  "cce72984e51aaf6b": {
+   "c": "δ",
+   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): ah-chemistry/old_ah_2008_paper:5:260.58:88.86 and 1 more"
+  },
+  "cde320feb12f2d91": {
+   "c": ".",
+   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): higher-physics/old_higher_2009_paper:11:381.80:200.72 and 3 more"
+  },
+  "ce4eb34f647d6ef9": {
+   "c": "4",
+   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): higher-physics/old_higher_2009_paper:11:441.99:200.72 and 0 more"
+  },
+  "ce88d91529bba7b5": {
+   "c": "·",
+   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): n5-physics/modern_2018_paper:22:242.71:125.81 and 0 more"
+  },
+  "d09f11562d4041e4": {
+   "c": "Il",
+   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): ah-physics/old_ah_2008_paper:17:149.88:267.15 and 0 more"
+  },
+  "d2c1d29b0a725db2": {
+   "c": "x",
+   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): ah-mathematics/old_ah_2013_ms:8:357.07:330.77 and 2 more"
+  },
+  "d4e1249078da00d6": {
+   "c": "V",
+   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): higher-physics/old_higher_2009_paper:11:328.18:200.83 and 0 more"
+  },
+  "d589046121ab954c": {
+   "c": "𝐚",
+   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): ah-mathematics/old_ah_2013_ms:12:225.53:126.14 and 0 more"
+  },
+  "d6499071c1119f91": {
+   "c": "–",
+   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): ah-mathematics/old_ah_2013_ms:2:465.43:205.10 and 42 more"
+  },
+  "d7aae625ac51a999": {
+   "c": "𝑋",
+   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): n5-chemistry/modern_2014_ms:4:378.43:642.82 and 0 more"
+  },
+  "dc96780d245c46fd": {
+   "c": "/",
+   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): higher-physics/old_higher_2009_paper:11:355.37:191.68 and 1 more"
+  },
+  "dd08742e36519ab9": {
+   "c": "θ",
+   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): ah-physics/old_ah_2011_ms:19:472.68:356.88 and 7 more"
+  },
+  "dd5a45bc85c0ce8f": {
+   "c": "5",
+   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): higher-physics/old_higher_2009_paper:11:401.78:191.58 and 1 more"
+  },
+  "e011c4709dffd5f5": {
+   "c": "d",
+   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): ah-mathematics/old_ah_2013_ms:6:464.56:252.62 and 2 more"
+  },
+  "e11e7c075e8dc3d7": {
+   "c": "r",
+   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): higher-physics/old_higher_2009_paper:11:330.92:191.68 and 1 more"
+  },
+  "e1ab1c7af3712f57": {
+   "c": "μ",
+   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): higher-chemistry/modern_2015_paper:34:332.13:176.85 and 0 more"
+  },
+  "e2e715e14bd6372e": {
+   "c": "𝑧",
+   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): ah-mathematics/old_ah_2013_ms:7:483.58:277.37 and 6 more"
+  },
+  "e532258caed483af": {
+   "c": "T",
+   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): ah-physics/old_ah_2011_ms:21:114.06:171.42 and 1 more"
+  },
+  "e78be6eea55070a7": {
+   "c": "⎝",
+   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): higher-chemistry/modern_2023_paper:30:290.43:435.85 and 0 more"
+  },
+  "e9996da004884090": {
+   "c": "∅",
+   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): ah-physics/old_ah_2012_ms:20:189.74:273.65 and 1 more"
+  },
+  "ea6550f8d25a50c5": {
+   "c": "4",
+   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): ah-chemistry/old_ah_2010_paper:7:200.09:449.39 and 2 more"
+  },
+  "eb6840a19f102d1d": {
+   "c": "m",
+   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): higher-physics/old_higher_2009_paper:11:342.39:200.83 and 1 more"
+  },
+  "ec0ddda257b57741": {
+   "c": "s",
+   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): higher-physics/old_higher_2009_paper:11:337.31:191.68 and 1 more"
+  },
+  "edf42b5c9fbc110d": {
+   "c": "p",
+   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): higher-physics/modern_2018_ms:22:391.50:310.02 and 0 more"
+  },
+  "eefb8b75494a2429": {
+   "c": "_",
+   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): ah-chemistry/old_ah_2008_paper:5:461.17:90.79 and 3 more"
+  },
+  "f2fa59ae765a246c": {
+   "c": "➔",
+   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): ah-physics/old_ah_2009_ms:22:385.98:411.96 and 0 more"
+  },
+  "f3a86dac64855ee7": {
+   "c": "𝑒",
+   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): ah-mathematics/old_ah_2013_ms:16:175.10:212.78 and 12 more"
+  },
+  "f75df3e1d632dcf2": {
+   "c": "F",
+   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): higher-physics/revised_higher_2014_ms:7:207.53:227.90 and 0 more"
+  },
+  "f78d24410f33a8e4": {
+   "c": "B",
+   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): ah-physics/old_ah_2011_ms:17:173.88:420.96 and 15 more"
+  },
+  "f7db9abc19d69134": {
+   "c": "∙",
+   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): n5-physics/modern_2014_ms:16:460.15:145.10 and 0 more"
+  },
+  "f8348ad6f191ae56": {
+   "c": "∘",
+   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): higher-physics/modern_2018_ms:13:165.48:309.78 and 2 more"
+  },
+  "f86d258de6b3e7a3": {
+   "c": "a",
+   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): ah-physics/old_ah_2008_paper:17:152.32:266.44 and 0 more"
+  },
+  "fb04d96cc61ed571": {
+   "c": "n",
+   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): ah-mathematics/old_ah_2013_ms:6:146.78:684.46 and 8 more"
+  },
+  "fb987bfa8130126a": {
+   "c": "γ",
+   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): ah-physics/modern_2018_paper:16:341.20:303.04 and 2 more"
+  },
+  "fdb02888e15f4c10": {
+   "c": "-",
+   "note": "names.py's name (a glyph name, an installed font or its old keys' votes): ah-chemistry/old_ah_2009_paper:5:430.04:425.81 and 1 more"
+  }
+ },
+ "positions": {
+  "ah-mathematics/modern_2016_paper:3:369.96:709.11": {
+   "c": "ℕ",
+   "note": "frozen from names.py (its key's votes name it otherwise)"
+  },
+  "ah-mathematics/modern_2016_paper:4:243.20:368.21": {
+   "c": "ℝ",
+   "note": "frozen from names.py (its key's votes name it otherwise)"
+  },
+  "ah-mathematics/modern_2017_paper:4:367.29:248.77": {
+   "c": "ℝ",
+   "note": "frozen from names.py (its key's votes name it otherwise)"
+  },
+  "ah-mathematics/modern_2017_paper:4:473.84:102.50": {
+   "c": "ℝ",
+   "note": "frozen from names.py (its key's votes name it otherwise)"
+  },
+  "ah-mathematics/modern_2018_paper:0:235.55:127.43": {
+   "c": "ﬁ",
+   "note": "the cover's \"National Qualifications\""
+  },
+  "ah-mathematics/modern_2018_paper:3:285.90:532.33": {
+   "c": "ℝ",
+   "note": "frozen from names.py (its key's votes name it otherwise)"
+  },
+  "ah-mathematics/modern_2018_paper:4:384.21:244.40": {
+   "c": "ℝ",
+   "note": "frozen from names.py (its key's votes name it otherwise)"
+  },
+  "ah-mathematics/modern_2018_paper:8:136.36:183.49": {
+   "c": "ℝ",
+   "note": "frozen from names.py (its key's votes name it otherwise)"
+  },
+  "ah-mathematics/modern_2021_paper:0:235.55:127.43": {
+   "c": "ﬁ",
+   "note": "the cover's \"National Qualifications\""
+  },
+  "ah-mathematics/modern_2021_paper:5:235.55:127.43": {
+   "c": "ﬁ",
+   "note": "the cover's \"National Qualifications\""
+  },
+  "ah-mathematics/modern_2022_paper:5:235.55:127.43": {
+   "c": "ﬁ",
+   "note": "the cover's \"National Qualifications\""
+  },
+  "ah-mathematics/modern_2025_paper:0:235.55:127.43": {
+   "c": "ﬁ",
+   "note": "the cover's \"National Qualifications\""
+  },
+  "ah-mathematics/modern_2025_paper:5:235.55:127.43": {
+   "c": "ﬁ",
+   "note": "the cover's \"National Qualifications\""
+  },
+  "ah-mathematics/modern_2026_paper:0:235.55:127.43": {
+   "c": "ﬁ",
+   "note": "the cover's \"National Qualifications\""
+  },
+  "ah-mathematics/modern_2026_paper:5:235.55:127.43": {
+   "c": "ﬁ",
+   "note": "the cover's \"National Qualifications\""
+  },
+  "ah-mathematics/old_ah_2013_ms:16:200.57:253.94": {
+   "c": "𝐵",
+   "note": "frozen from names.py"
+  },
+  "ah-mathematics/old_ah_2013_ms:16:200.57:267.77": {
+   "c": "𝐵",
+   "note": "frozen from names.py"
+  },
+  "ah-mathematics/old_ah_2013_ms:17:234.17:403.73": {
+   "c": "𝜇",
+   "note": "frozen from names.py"
+  },
+  "ah-mathematics/old_ah_2013_ms:20:295.85:625.06": {
+   "c": "·",
+   "note": "frozen from names.py"
+  },
+  "ah-mathematics/old_ah_2014_ms:16:194.42:508.75": {
+   "c": "·",
+   "note": "frozen from names.py"
+  },
+  "ah-physics/modern_2018_paper:17:229.49:166.61": {
+   "c": "·",
+   "note": "\"p = 1·6726 × 10⁻²⁷\""
+  },
+  "ah-physics/modern_2018_paper:19:253.65:479.52": {
+   "c": "·",
+   "note": "\"x = −0·2 cos(3·8t)\""
+  },
+  "ah-physics/modern_2018_paper:22:259.56:419.47": {
+   "c": "·",
+   "note": "\"1·31 × 10¹⁴\""
+  },
+  "ah-physics/modern_2018_paper:22:320.94:428.83": {
+   "c": "·",
+   "note": "\"1·55 × 10⁻⁶\""
+  },
+  "ah-physics/modern_2018_paper:31:248.96:120.18": {
+   "c": "·",
+   "note": "\"B = 4·20 × 10⁻³\""
+  },
+  "ah-physics/modern_2020_paper:28:199.58:294.15": {
+   "c": "·",
+   "note": "\"y = 1·60 × 10³\""
+  },
+  "ah-physics/modern_2020_paper:28:283.57:294.15": {
+   "c": "·",
+   "note": "\"4·55 × 10¹⁴\""
+  },
+  "ah-physics/modern_2020_paper:28:350.23:303.51": {
+   "c": "·",
+   "note": "\"4·37 × 10⁻⁷\""
+  },
+  "ah-physics/old_ah_2011_ms:10:448.32:626.46": {
+   "c": "ω",
+   "note": "frozen from names.py"
+  },
+  "ah-physics/old_ah_2011_ms:16:483.42:141.72": {
+   "c": "d",
+   "note": "frozen from names.py"
+  },
+  "ah-physics/old_ah_2011_ms:20:114.06:340.08": {
+   "c": "d",
+   "note": "frozen from names.py"
+  },
+  "ah-physics/old_ah_2011_ms:20:149.46:241.80": {
+   "c": "d",
+   "note": "frozen from names.py"
+  },
+  "ah-physics/old_ah_2011_ms:20:185.94:281.70": {
+   "c": "d",
+   "note": "frozen from names.py"
+  },
+  "ah-physics/old_ah_2012_ms:12:412.27:637.30": {
+   "c": "𝐸",
+   "note": "frozen from names.py"
+  },
+  "ah-physics/old_ah_2012_ms:16:451.87:490.03": {
+   "c": "𝜃",
+   "note": "frozen from names.py"
+  },
+  "ah-physics/old_ah_2012_ms:21:412.27:141.62": {
+   "c": "𝑠",
+   "note": "frozen from names.py"
+  },
+  "ah-physics/old_ah_2012_ms:21:432.91:76.80": {
+   "c": "𝑠",
+   "note": "frozen from names.py"
+  },
+  "higher-chemistry/modern_2016_paper:26:352.68:212.57": {
+   "c": "Δ",
+   "note": "frozen from names.py (its key's votes name it otherwise)"
+  },
+  "higher-chemistry/modern_2017_paper:26:298.08:619.13": {
+   "c": " ",
+   "note": "glyph 3 of the Royal Society of Chemistry font after its arrow: a space's width, no ink, its outline unreadable"
+  },
+  "higher-chemistry/modern_2017_paper:27:298.08:528.75": {
+   "c": " ",
+   "note": "glyph 3 of the Royal Society of Chemistry font after its arrow: a space's width, no ink, its outline unreadable"
+  },
+  "higher-chemistry/modern_2020_paper:28:305.57:328.48": {
+   "c": " ",
+   "note": "glyph 3 of the Royal Society of Chemistry font after its arrow: a space's width, no ink, its outline unreadable"
+  },
+  "higher-physics/modern_2018_paper:5:111.40:549.87": {
+   "c": "7",
+   "note": "the mass number of option C, ⁹⁷₄₀Zr"
+  },
+  "n5-chemistry/modern_2019_paper:16:296.58:110.38": {
+   "c": "⇌",
+   "note": "n5-chemistry modern_2019_paper p16: drawn alone, read by eye (its outline unreadable)"
+  },
+  "n5-physics/modern_2023_ms:4:429.96:157.20": {
+   "c": "𝑡",
+   "note": "frozen from names.py (no ink to key it by)"
+  }
+ }
+}

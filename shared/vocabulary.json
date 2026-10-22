@@ -1,0 +1,25 @@
+{
+ "about": "The pipeline's words and names as data (docs/rewrite/design). faces: the papers' font names by family, first match wins, on the name without its subset tag, case-insensitive; a name matching none is family \"other\". The families' roles, encodings and formula faces are behaviour, in pipeline/pdf/faces.ts.",
+ "faces": [
+  {"match": "trebuchet ?2010", "family": "house"},
+  {"match": "trebuchet", "family": "sans"},
+  {"match": "imprint", "family": "text-serif"},
+  {"match": "times", "family": "serif"},
+  {"match": "helvetica|arial|calibri|aptos", "family": "sans"},
+  {"match": "goudy", "family": "text-serif"},
+  {"match": "rotis", "family": "sans"},
+  {"match": "courier|consolas", "family": "code"},
+  {"match": "malgun", "family": "sans"},
+  {"match": "cambria ?math", "family": "word-maths"},
+  {"match": "mt[- ]?extra", "family": "maths-extra"},
+  {"match": "symbol", "family": "symbol"},
+  {"match": "porsongreek", "family": "greek"},
+  {"match": "wingdings ?2", "family": "wingdings2"},
+  {"match": "wingdings ?3", "family": "wingdings3"},
+  {"match": "wingdings", "family": "wingdings"},
+  {"match": "zapf ?dingbats", "family": "zapf-dingbats"},
+  {"match": "royal ?society ?of ?chemistry", "family": "chem"},
+  {"match": "bc39|3of9 ?barcode|^ttf", "family": "barcode"},
+  {"match": "^(cidfont\\+)?f\\d+$", "family": "mathtype"}
+ ]
+}

@@ -4,6 +4,7 @@
 // the document's distinct glyphs (glyphkeys.ts). It keeps what the PDF says, in device space for an identity page
 // matrix (PDF points, y down), and nothing a reading derives, so readings change without a retrace.
 //   traceDoc(bytes, {pages?}) -> RawDoc
+//   glyphOrigin(page, g) -> [x, y]: a glyph's origin as PyMuPDF computed it (fz_transform_point in C floats)
 //   Op, Within, Picture, Cmd, GlyphFlag, FontFlag: the codes the raw arrays hold
 // Every device callback is an op, in order: replay counts callbacks the same way. Paint ops also get PyMuPDF's paint
 // number (get_texttrace's: every fill, stroke and paint call; get_drawings' skips paths with no lines or curves).
@@ -15,7 +16,7 @@ import { Colours } from "./colour.ts";
 import { glyphKinds } from "./glyphkeys.ts";
 import { MUPDF_VERSION, forget, release, takeWarnings } from "./mupdf.ts";
 
-export const TRACE_VERSION = 1;
+export const TRACE_VERSION = 2;               // (2: each glyph row's font)
 
 export const Op = {
   FILL_PATH: 0, STROKE_PATH: 1, CLIP_PATH: 2, CLIP_STROKE_PATH: 3,
@@ -76,6 +77,7 @@ export interface RawOps {                            // one row per device callb
 export interface RawGlyphs {                         // one row per showGlyph, in walk order
   n: number;
   op: Int32Array; kind: Int32Array;                  // kind: RawKinds row, −1 for glyph id −1 (a ligature's follower)
+  font: Int32Array;                                  // RawFonts row (a follower has no kind, but has a font)
   ucs: Int32Array;
   trm: Float32Array;                                 // 6n: the text matrix as MuPDF gives it (e, f: the pen position)
   flags: Uint8Array;                                 // GlyphFlag
@@ -172,7 +174,7 @@ class DocTables {
 class PageTables {
   kind = u8(); seq = i32(); window = i32(); alpha = f32(); galpha = f32(); within = u8(); colour = i32(); ctm = f32();
   first = i32(); count = i32(); pt = i32(); extra = f32();
-  gOp = i32(); gKind = i32(); gUcs = i32(); gTrm = f32(); gFlags = u8();
+  gOp = i32(); gKind = i32(); gFont = i32(); gUcs = i32(); gTrm = f32(); gFlags = u8();
   cmd = u8(); pts = f32();
   pOp = i32(); pKind = u8(); pBox = f64(); pPx = i32(); pMasked = u8();
   windows = f64();
@@ -183,7 +185,7 @@ class PageTables {
       ops: { n: this.kind.n, kind: this.kind.done(), seq: this.seq.done(), window: this.window.done(),
         alpha: this.alpha.done(), galpha: this.galpha.done(), within: this.within.done(), colour: this.colour.done(),
         ctm: this.ctm.done(), first: this.first.done(), count: this.count.done(), pt: this.pt.done(), extra: this.extra.done() },
-      glyphs: { n: this.gOp.n, op: this.gOp.done(), kind: this.gKind.done(), ucs: this.gUcs.done(), trm: this.gTrm.done(),
+      glyphs: { n: this.gOp.n, op: this.gOp.done(), kind: this.gKind.done(), font: this.gFont.done(), ucs: this.gUcs.done(), trm: this.gTrm.done(),
         flags: this.gFlags.done() },
       paths: { cmd: this.cmd.done(), pts: this.pts.done() },
       pictures: { n: this.pOp.n, op: this.pOp.done(), kind: this.pKind.done(), box: this.pBox.done(), px: this.pPx.done(),
@@ -262,6 +264,7 @@ class PageTrace {
         const f = this.doc.font(font);
         t.gOp.push(op);
         t.gKind.push(gid < 0 ? -1 : this.doc.kind(f, gid));
+        t.gFont.push(f);
         t.gUcs.push(ucs);
         t.gTrm.pushAll(trm);
         t.gFlags.push(0);
@@ -432,14 +435,22 @@ function stext(page: mupdf.PDFPage | mupdf.Page, doc: DocTables): { seen: Set<nu
   return { seen, tabs };
 }
 
+/** the pen position (x, y) through a ctm, as fz_transform_point does it in C floats */
+function transformPoint(x: number, y: number, ctm: Float32Array, m: number): [number, number] {
+  const f = Math.fround;
+  return [f(f(f(x * ctm[m]!) + f(y * ctm[m + 2]!)) + ctm[m + 4]!), f(f(f(x * ctm[m + 1]!) + f(y * ctm[m + 3]!)) + ctm[m + 5]!)];
+}
+
+export function glyphOrigin(page: RawPage, g: number): [number, number] {
+  const trm = page.glyphs.trm;
+  return transformPoint(trm[6 * g + 4]!, trm[6 * g + 5]!, page.ops.ctm, 6 * page.glyphs.op[g]!);
+}
+
 /** each glyph's flags: structured text kept a character at its origin (3 × 3 cells), a tab there (its own cell) */
 function markGlyphs(t: PageTables, seen: Set<number>, tabs: Set<number>): void {
-  const f = Math.fround, trm = t.gTrm.a, ctm = t.ctm.a, op = t.gOp.a, flags = t.gFlags.a;
+  const trm = t.gTrm.a, ctm = t.ctm.a, op = t.gOp.a, flags = t.gFlags.a;
   for (let g = 0; g < t.gOp.n; g++) {
-    const x = trm[6 * g + 4]!, y = trm[6 * g + 5]!, m = 6 * op[g]!;
-    // (PyMuPDF's origin: fz_transform_point in C floats)
-    const ox = f(f(f(x * ctm[m]!) + f(y * ctm[m + 2]!)) + ctm[m + 4]!);
-    const oy = f(f(f(x * ctm[m + 1]!) + f(y * ctm[m + 3]!)) + ctm[m + 5]!);
+    const [ox, oy] = transformPoint(trm[6 * g + 4]!, trm[6 * g + 5]!, ctm, 6 * op[g]!);
     const cx = roundEven(ox * 10), cy = roundEven(oy * 10);
     let v = 0;
     for (let i = -1; i <= 1 && !v; i++) for (let j = -1; j <= 1; j++) if (seen.has(cell(cx + i, cy + j))) { v = GlyphFlag.VISIBLE; break; }
