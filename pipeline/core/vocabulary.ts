@@ -1,0 +1,104 @@
+// The vocabulary (stage1-text 4.5): shared/vocabulary.json typed and read once, with a course's additions (its
+// course.json "vocabulary": lists appended, maps merged), and the matchers the stages share.
+//   vocabulary(course?) -> Vocabulary
+//   compact(text): spaces dropped, lower case (furniture.py's _compact)
+//   matchFixed(v, text) -> the fixed phrase a row's compact text matches, or null
+//   parseLabel(v, text) -> {kind, level, value}: "3." a number, "(b)" a letter, "(iv)" a roman, "(B)" a capital,
+//     "(II)" a sub-roman, at levels 0-4; null for none
+//   matchTitles(v, words) -> the words split wholly into titles, a title's first or last words counting as its line
+
+import path from "node:path";
+import { isSpace } from "./chars.ts";
+import type { Course } from "./course.ts";
+import { readJson } from "./json.ts";
+import { ROOT } from "./root.ts";
+
+export interface Fixed { text: string; where: "start" | "whole" | "anywhere"; until?: string }
+export interface VocabularyFile {
+  faces: { match: string; family: string }[];
+  labels: { letter: string; roman: string; capital: string; subroman: string };
+  titles: string[][];
+  margin: string[];
+  fixed: Fixed[];
+  acknowledgements: string; choice: string; continued: string; footer: string; sectionHeading: string; headingEnd: string;
+}
+export interface Vocabulary extends VocabularyFile {
+  fixedPatterns: { entry: Fixed; re: RegExp }[];
+  label: RegExp;                                  // a whole label, its kinds in groups
+  titleWords: string[][];                         // titles, lower case
+}
+
+const FILE = path.join(ROOT, "shared", "vocabulary.json");
+let shared: VocabularyFile | null = null;
+const built = new Map<string, Vocabulary>();
+
+export function compact(text: string): string {
+  let out = "";
+  for (const c of text) if (!isSpace(c)) out += c;
+  return out.toLowerCase();
+}
+
+/** a phrase's compact text as a pattern: # a number, @ a letter, a dash any dash */
+function phrase(entry: Fixed): RegExp {
+  const body = [...compact(entry.text)].map((c) => c === "#" ? "\\d+" : c === "@" ? "[a-z]" : "—–―-".includes(c) ? "[—–―-]"
+    : c.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&")).join("");
+  return new RegExp(entry.where === "start" ? `^${body}` : entry.where === "whole" ? `^${body}$` : body);
+}
+
+function merge<T>(base: T, add: unknown): T {
+  if (Array.isArray(base) && Array.isArray(add)) return [...base, ...add] as T;
+  if (base && typeof base === "object" && add && typeof add === "object") {
+    const out: Record<string, unknown> = { ...(base as Record<string, unknown>) };
+    for (const [k, v] of Object.entries(add)) out[k] = k in out ? merge(out[k], v) : v;
+    return out as T;
+  }
+  return (add ?? base) as T;
+}
+
+export function vocabulary(course?: Course): Vocabulary {
+  const key = course?.id ?? "";
+  let v = built.get(key);
+  if (v) return v;
+  shared ??= readJson<VocabularyFile>(FILE);
+  const file = merge(shared, course?.config.vocabulary);
+  const { letter, roman, capital, subroman } = file.labels;
+  v = {
+    ...file,
+    fixedPatterns: file.fixed.map((entry) => ({ entry, re: phrase(entry) })),
+    label: new RegExp(`^(?:(\\d{1,2})\\.?|\\((${letter})\\)|\\((${roman})\\)|\\((${capital})\\)|\\((${subroman})\\))$`),
+    titleWords: file.titles.map((t) => t.map((w) => w.toLowerCase())),
+  };
+  built.set(key, v);
+  return v;
+}
+
+export function matchFixed(v: Vocabulary, text: string): Fixed | null {
+  const c = compact(text);
+  return v.fixedPatterns.find((p) => p.re.test(c))?.entry ?? null;
+}
+
+const KINDS = ["number", "letter", "roman", "capital", "subroman"] as const;
+export function parseLabel(v: Vocabulary, text: string): { kind: (typeof KINDS)[number]; level: number; value: string } | null {
+  const m = v.label.exec(text);
+  if (!m) return null;
+  const k = m.slice(1).findIndex((g) => g !== undefined);
+  return { kind: KINDS[k]!, level: k, value: m[k + 1]! };
+}
+
+export function matchTitles(v: Vocabulary, words: readonly string[]): boolean {
+  const low = words.map((w) => w.toLowerCase());
+  if (!low.length) return false;
+  const can = new Uint8Array(low.length + 1);           // can[i]: the first i words split into titles
+  can[0] = 1;
+  for (let i = 0; i < low.length; i++) {
+    if (!can[i]) continue;
+    for (const t of v.titleWords) {
+      for (let a = 0; a < t.length; a++) for (let b = a + 1; b <= t.length; b++) {
+        if (a > 0 && b < t.length) continue;            // (a title whole, its first words, or its last words)
+        const n = b - a;
+        if (i + n <= low.length && t.slice(a, b).every((w, k) => w === low[i + k])) can[i + n] = 1;
+      }
+    }
+  }
+  return can[low.length] === 1;
+}

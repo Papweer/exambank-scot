@@ -1,25 +1,289 @@
 {
- "about": "The pipeline's words and names as data (docs/rewrite/design). faces: the papers' font names by family, first match wins, on the name without its subset tag, case-insensitive; a name matching none is family \"other\". The families' roles, encodings and formula faces are behaviour, in pipeline/pdf/faces.ts.",
+ "about": "The pipeline's words and names as data (docs/rewrite/design): what the papers print that the pipeline reads as structure, not content. faces: the papers' font names by family, first match wins, on the name without its subset tag, case-insensitive; a name matching none is family \"other\" (roles, encodings and formula faces are behaviour, in pipeline/pdf/faces.ts). labels: pattern fragments of part labels. titles: the column titles of answer booklets and marking tables, as phrases. margin: the margin note. fixed: furniture phrases, matched on a row's compact text (spaces dropped, lower case): # a number, @ a letter, a dash any dash; where start, whole or anywhere; until: the terminator a phrase runs on to. acknowledgements, footer, sectionHeading and headingEnd: regular expressions on compact text (Python's). A course adds to these in its course.json \"vocabulary\" (lists appended).",
  "faces": [
-  {"match": "trebuchet ?2010", "family": "house"},
-  {"match": "trebuchet", "family": "sans"},
-  {"match": "imprint", "family": "text-serif"},
-  {"match": "times", "family": "serif"},
-  {"match": "helvetica|arial|calibri|aptos", "family": "sans"},
-  {"match": "goudy", "family": "text-serif"},
-  {"match": "rotis", "family": "sans"},
-  {"match": "courier|consolas", "family": "code"},
-  {"match": "malgun", "family": "sans"},
-  {"match": "cambria ?math", "family": "word-maths"},
-  {"match": "mt[- ]?extra", "family": "maths-extra"},
-  {"match": "symbol", "family": "symbol"},
-  {"match": "porsongreek", "family": "greek"},
-  {"match": "wingdings ?2", "family": "wingdings2"},
-  {"match": "wingdings ?3", "family": "wingdings3"},
-  {"match": "wingdings", "family": "wingdings"},
-  {"match": "zapf ?dingbats", "family": "zapf-dingbats"},
-  {"match": "royal ?society ?of ?chemistry", "family": "chem"},
-  {"match": "bc39|3of9 ?barcode|^ttf", "family": "barcode"},
-  {"match": "^(cidfont\\+)?f\\d+$", "family": "mathtype"}
- ]
+  {
+   "match": "trebuchet ?2010",
+   "family": "house"
+  },
+  {
+   "match": "trebuchet",
+   "family": "sans"
+  },
+  {
+   "match": "imprint",
+   "family": "text-serif"
+  },
+  {
+   "match": "times",
+   "family": "serif"
+  },
+  {
+   "match": "helvetica|arial|calibri|aptos",
+   "family": "sans"
+  },
+  {
+   "match": "goudy",
+   "family": "text-serif"
+  },
+  {
+   "match": "rotis",
+   "family": "sans"
+  },
+  {
+   "match": "courier|consolas",
+   "family": "code"
+  },
+  {
+   "match": "malgun",
+   "family": "sans"
+  },
+  {
+   "match": "cambria ?math",
+   "family": "word-maths"
+  },
+  {
+   "match": "mt[- ]?extra",
+   "family": "maths-extra"
+  },
+  {
+   "match": "symbol",
+   "family": "symbol"
+  },
+  {
+   "match": "porsongreek",
+   "family": "greek"
+  },
+  {
+   "match": "wingdings ?2",
+   "family": "wingdings2"
+  },
+  {
+   "match": "wingdings ?3",
+   "family": "wingdings3"
+  },
+  {
+   "match": "wingdings",
+   "family": "wingdings"
+  },
+  {
+   "match": "zapf ?dingbats",
+   "family": "zapf-dingbats"
+  },
+  {
+   "match": "royal ?society ?of ?chemistry",
+   "family": "chem"
+  },
+  {
+   "match": "bc39|3of9 ?barcode|^ttf",
+   "family": "barcode"
+  },
+  {
+   "match": "^(cidfont\\+)?f\\d+$",
+   "family": "mathtype"
+  }
+ ],
+ "labels": {
+  "letter": "[a-h]",
+  "roman": "(?:viii|vii|vi|iv|v|i{1,3})",
+  "capital": "[A-F]",
+  "subroman": "(?:IV|I{1,3})"
+ },
+ "titles": [
+  [
+   "Question"
+  ],
+  [
+   "Expected",
+   "response"
+  ],
+  [
+   "Max",
+   "mark"
+  ],
+  [
+   "Additional",
+   "guidance"
+  ],
+  [
+   "Notes"
+  ],
+  [
+   "Generic",
+   "scheme"
+  ],
+  [
+   "Illustrative",
+   "scheme"
+  ],
+  [
+   "Marks",
+   "awarded",
+   "for"
+  ],
+  [
+   "Acceptable",
+   "answer"
+  ],
+  [
+   "Unacceptable",
+   "answer"
+  ],
+  [
+   "Answer"
+  ],
+  [
+   "Answers"
+  ],
+  [
+   "Inner",
+   "margin"
+  ],
+  [
+   "Outer",
+   "margin"
+  ],
+  [
+   "Commentary"
+  ],
+  [
+   "Sample",
+   "answer"
+  ],
+  [
+   "Allocation"
+  ],
+  [
+   "Mark"
+  ],
+  [
+   "Marks"
+  ],
+  [
+   "Answer/s"
+  ],
+  [
+   "Answer(s)"
+  ]
+ ],
+ "margin": [
+  "DO NOT WRITE IN THIS MARGIN"
+ ],
+ "fixed": [
+  {
+   "text": "(continued)",
+   "where": "anywhere"
+  },
+  {
+   "text": "[BLANK PAGE]",
+   "where": "start"
+  },
+  {
+   "text": "[END OF",
+   "where": "start"
+  },
+  {
+   "text": "END OF SOLUTIONS",
+   "where": "whole"
+  },
+  {
+   "text": "END OF MARKING INSTRUCTIONS",
+   "where": "whole"
+  },
+  {
+   "text": "END OF QUESTION PAPER",
+   "where": "whole"
+  },
+  {
+   "text": "[Turn over",
+   "where": "start"
+  },
+  {
+   "text": "Turn over",
+   "where": "whole"
+  },
+  {
+   "text": "Turn over for next question",
+   "where": "whole"
+  },
+  {
+   "text": "Total mark —",
+   "where": "start"
+  },
+  {
+   "text": "Total marks —",
+   "where": "start"
+  },
+  {
+   "text": "Attempt ALL questions",
+   "where": "start"
+  },
+  {
+   "text": "SECTION # —",
+   "where": "start"
+  },
+  {
+   "text": "SECTION #",
+   "where": "whole"
+  },
+  {
+   "text": "SECTION @",
+   "where": "whole"
+  },
+  {
+   "text": "Answer questions #–#",
+   "where": "start"
+  },
+  {
+   "text": "DO NOT WRITE ON THIS PAGE",
+   "where": "start"
+  },
+  {
+   "text": "(An additional",
+   "where": "start"
+  },
+  {
+   "text": "ADDITIONAL SPACE FOR ANSWERS",
+   "where": "start"
+  },
+  {
+   "text": "[Additional",
+   "where": "start"
+  },
+  {
+   "text": "Total marks #",
+   "where": "whole"
+  },
+  {
+   "text": "Answer all the questions",
+   "where": "start"
+  },
+  {
+   "text": "Looking for more resources? Visit scotpapers",
+   "where": "anywhere"
+  },
+  {
+   "text": "Candidates are reminded that the answer",
+   "where": "start",
+   "until": "."
+  },
+  {
+   "text": "# marks are available in this section",
+   "where": "start"
+  },
+  {
+   "text": "All answers must be written clearly and legibly",
+   "where": "start"
+  },
+  {
+   "text": "Write your answers to questions # to #",
+   "where": "start",
+   "until": "."
+  }
+ ],
+ "acknowledgements": "^acknowledge?ments?(ofcopyright)?:?$",
+ "choice": "OR",
+ "continued": "continued",
+ "footer": "^(page|Page|\\[Turn|\\[X\\d|\\[END|\\[BLANK|\\*X\\d)",
+ "sectionHeading": "^section(\\d+|[a-z])",
+ "headingEnd": "^[—–―-]\\d+marks$"
 }
