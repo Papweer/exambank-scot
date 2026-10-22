@@ -8,7 +8,8 @@ label their parts or head their tables otherwise changes it here (docs/adding_a_
   SUBROMAN                 a sub-item's own items, capital roman numerals (I-IV: Higher Chemistry 2022 Q8(d)(i)(B)'s
                            "(I)", "(II)", "(III)", each with its mark)
   HEADER_WORDS             the words of answer booklets' and marking tables' column titles, lower case (a row of them
-                           alone is a table's header: "Expected response", "Max mark", "Generic scheme")
+                           alone is a table's header: "Expected response", "Max mark", "Generic scheme"; old AH
+                           Chemistry's "Acceptable Answer" and "Unacceptable answer")
   MARGIN_WORDS             a question paper's margin note, "DO NOT WRITE IN THIS MARGIN", lower case (set in capitals)
 """
 
@@ -19,5 +20,5 @@ SUBROMAN = r"(?:IV|I{1,3})"
 
 HEADER_WORDS = {"question", "expected", "response", "max", "mark", "marks", "additional", "guidance", "sample",
                 "answer", "answers", "answer/s", "answer(s)", "and", "allocation", "notes", "inner", "outer", "margin",
-                "commentary", "generic", "illustrative", "scheme", "awarded"}
+                "commentary", "generic", "illustrative", "scheme", "awarded", "acceptable", "unacceptable"}
 MARGIN_WORDS = {"do", "not", "write", "in", "this", "margin"}
