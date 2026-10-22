@@ -5,13 +5,14 @@ The conversion and comparison system moves from Python to TypeScript, run by Nod
 today and where it wastes time, and rules fitted to particular questions are replaced by general ones where a general
 rule can be stated. Output may change wherever each change is an improvement.
 
-Status: **a plan, nothing built yet.** Written 2026-10-22, and revised the same day with the user's answers:
+Status: **a plan, nothing built yet.** Written 2026-10-22 and revised twice the same day with the user's answers:
 - the rewrite comes before any new subject;
 - the whole conversion is finished before the site goes public;
 - no working conversion has to be kept along the way.
 
-It rests on:
+The questions still open are explained in section 14 and listed in section 15.
 
+It rests on:
 - a profile of the converter and the comparison (section 2);
 - spikes with MuPDF's JavaScript binding, MathJax and Chromium on the papers themselves (section 3);
 - a line-by-line read of every module, in nine parts, kept as appendices in `docs/rewrite/` with file and line
@@ -50,7 +51,8 @@ The appendices describe the Python as it stood on 2026-10-22; their line numbers
     today, which the general rules of section 6 should bring to 60-80 named parameters (an estimate, to be confirmed
     by the rule census of section 4.12).
 - **Output.** Non-identical output is accepted where each difference is an improvement or neutral, judged by cause
-  (section 10). The format changes of section 11 are agreed (items 1-6) or proposed (items 7-9).
+  (section 10). The format changes of section 11 are agreed.
+- **Fonts.** Nothing published points at the original fonts (section 14.5).
 - **The project's rules still hold:**
   - general rules only, never code for one question;
   - deterministic output;
@@ -161,12 +163,8 @@ generation as PyMuPDF 1.28.2), MathJax 4.1.3 and Playwright's Chromium, on the p
   - Subset attribution is exact, so the SVG position matching in `names.py`/`fonts.py` and its VERSION 13-14 logic
     go, and most of the 21 hand-named "positions" should too.
   - `shared/glyph_names.json` is re-keyed once: a small Python dump of the current traces gives (page, x, y, old key)
-    per glyph, which the new trace matches by position.
-- **Outline characters (a spike, decision 10).** Characters MathType draws as filled outlines instead of text match
-  the fonts' drawn keys in principle: the same outline, rasterised at the same scale. Examples are the physics
-  papers' ρ, AH Mathematics 2018-2019's formulas drawn wholly as paths, and N5 Chemistry's bracket outlines. If the
-  spike holds, these become glyphs and are read as text, which retires the outline-formula finder and its paid
-  fallback.
+    per glyph, which the new trace matches by position. The new file keeps keys and characters only (section 14.5).
+- **Outline characters**, drawn as filled shapes instead of text, may be read as glyphs (section 14.3).
 - **Faces** (serif or sans digits and letters, MathType's anonymous fonts) are decided once per font object at trace
   time, not per formula at 50 ms each.
 - **The page model** is struct-of-arrays with each glyph's along and across extents precomputed. It has:
@@ -176,8 +174,8 @@ generation as PyMuPDF 1.28.2), MathJax 4.1.3 and Playwright's Chromium, on the p
   - **one spatial index** (`PageIndex`), replacing nine ad-hoc ones;
   - **one rule-line index**: collinear pieces chained, stepped bars, pieces end to end, replacing about seven
     definitions ([d §3](rewrite/d-structure.md)).
-- **Document measures** (profile, text profile, furniture, totals, and the vertical maths style, as decided) come
-  from one pass over the page rows, kept as one small stamped record per document.
+- **Document measures** (profile, text profile, furniture, totals, the vertical maths style and the equation styles
+  of section 14.2) come from one pass over the page rows, kept as one small stamped record per document.
 
 ### 4.2 Claims: every item owned once
 
@@ -214,7 +212,7 @@ garbles labels that the converter's named glyphs read correctly ([h2](rewrite/h2
 
 - **One model.** The index is the first stage on the same page model. It stays an explicit command writing committed
   files, because the paid classification is keyed on part labels and the diff is the human checkpoint.
-  - One index file per paper replaces three (decided).
+  - One index file per paper replaces three (agreed).
   - Files are rewritten only when their content changes, and stamped by content.
   - Any change to a part tree is shown as breaking and needs the user's yes.
 - **Repairs folded in.** `spec.py`'s repairs become the index's own rules:
@@ -232,10 +230,12 @@ garbles labels that the converter's named glyphs read correctly ([h2](rewrite/h2
   - furniture defines the content area.
 
   Overrides fall from 30 entries to about 7 (mostly genuine misprints), each with a required `why`.
-- **The same document pass** also runs facts, supplementary sheets (their words kept for search, decision 13) and
+- **The same document pass** also runs facts, supplementary sheets (their words kept for search, agreed) and
   credits.
 - **Printed marks checked.** The marks reader checks the printed marks of every part, on the paper and in the scheme,
   against the classification's. This settles the known issue of the 43 split sub-parts whose marks were never checked.
+- **AH Chemistry 2014 Q8/Q9.** These two questions gain their missed part (a). The labels of the new parts are written
+  by hand (agreed).
 
 ### 4.4 Structure
 
@@ -256,9 +256,8 @@ garbles labels that the converter's named glyphs read correctly ([h2](rewrite/h2
 - **Scheme headers by phrases.** A scheme header is recognised by title *phrases*, not words. This drops
   `CONNECTIVES`, the "awarded for" exception and the capital test. The header band is the table row whose text is
   all titles, plus its shading. The next question's header at a scheme's foot is then left out.
-- **Code by its language (decision 14).** Code printed in the text's own face (the Computing Science 2014-2017
-  schemes, in Trebuchet MS) is found by a reference-language rule: keywords in `course.json`, indentation, line
-  numbers.
+- **Code** is found by its face, as now; the 2014-2017 Computing Science schemes are the open question of section
+  14.4.
 
 ### 4.5 Formulas: one tree, one printer, one settings function
 
@@ -268,11 +267,12 @@ different constants, and the integral gap, the tall-bracket threshold and the ar
 ([b C2](rewrite/b-rows-and-formulas.md), [c §1](rewrite/c-latex-and-mathjax.md)).
 
 - **One tree.** The reader builds a typed tree: row, fraction, root, overline, fence (with rows: MathType's piles of
-  working), matrix, big operator with limits, arrow with labels, vector, accent, cancel, case fraction. Constructs are
-  built bottom-up, and each finished one is an atom for the levels above: a root under a bar is the denominator, a
-  bracket set against a part is the part's, and limits standing apart are a closing bracket's scripts.
-  `latex(tree)` prints `{tex, expect}`, with each glyph's expected place in MathJax's structure taken from its tree
-  path through one role table, shared with the walk of MathJax's output.
+  working), matrix, big operator with limits, arrow with labels, vector, accent, cancel, case fraction.
+  - Constructs are built bottom-up, and each finished one is an atom for the levels above: a root under a bar is the
+    denominator, a bracket set against a part is the part's, and limits standing apart are a closing bracket's
+    scripts.
+  - `latex(tree)` prints `{tex, expect}`, with each glyph's expected place in MathJax's structure taken from its tree
+    path through one role table, shared with the walk of MathJax's output.
 - **Eight general ideas.** About 50 question-citing rules come down to these, which replace about 25 special cases
   and 15 duplicate implementations ([b C1](rewrite/b-rows-and-formulas.md)):
 
@@ -288,13 +288,17 @@ different constants, and the integral gap, the tall-bracket threshold and the ar
   | size levels from the measured script share | `FULL`, `MAIN` and about ten bare `0.8`s |
 
 - **Extent.** A formula's extent reaches back to the bracket it closes: "(2x + 7)^{1/2}" is one formula.
-- **Settings measured, not searched.** `formulaRun(formula)` is memoised and shared by the maths check and the export:
-  - measured from the PDF: size, `ss`, `num`, `arrow`, `digits`, `letters`, **`sy` from the text matrix itself**
-    (kept from 5%, decided), and `ss2`, a second-level script share (decision 9);
-  - fitted by least squares: only `rel` and `bin`;
-  - each document's **vertical style** (decided): numerator and denominator shifts, script drops and the radical's
+- **Settings.** `formulaRun(formula)` is memoised and shared by the maths check and the export:
+  - `sy` comes from the text matrix itself (kept from 5%, agreed);
+  - each document's **vertical style** (agreed): numerator and denominator shifts, script drops and the radical's
     gap, measured per document. These settle the Word-equation schemes' stacking and the old AH Mathematics schemes'
-    tight radicals. The editor applies the style to new formulas in the same document.
+    tight radicals. The editor applies the style to new formulas in the same document;
+  - `ss2`, a second-level script share (agreed);
+  - every setting editable in the formula popover (agreed);
+  - **the rest is the open question of section 14.2**: today's per-formula settings are partly the papers' real
+    equation styles and partly patches for MathJax drawing formulas wider than MathType. The proposal is to fix the
+    width at the root and to give each document its equation styles, keeping per-formula numbers for the few that
+    still differ.
 
   `repair.py`, its store and the look-driven retry go. Of 245 live `sy` values, 179 are on formulas the PDF does not
   scale (the retry squashed glyphs to hide TeX's taller fraction stacking and deeper script drops), while 1,708
@@ -316,27 +320,27 @@ different constants, and the integral gap, the tall-bracket threshold and the ar
   unit-size formula entries.
 - **Shared with the editor:**
   - `rebreak.js` (moved from `edtext.js`): re-set paragraphs follow the editor's rule and never move words across a
-    forced break (decided). Today the 126 re-broken paragraphs lose any they had.
+    forced break (agreed). Today the 126 re-broken paragraphs lose any they had.
   - `compact.js`: one recursive push-down for frames, cells, option groups and tables. It replaces five copies,
-    including `export._grow` and the editor's, and lets a scheme row grow in the editor as question text does (the
-    user's site list).
+    including `export._grow` and the editor's.
   - `frame.js`.
 - **An intermediate representation with immutable printed boxes.**
-  - `from` leaves the output (decided).
+  - `from` leaves the output (agreed).
   - Cell membership is decided once, *after* figures are formed, so a figure in a table cell becomes the cell's child
-    with its own labels (decided). Today, 55 of 169 scheme figures in Higher Physics have their labels as cell texts.
+    with its own labels (agreed). Today, 55 of 169 scheme figures in Higher Physics have their labels as cell texts.
   - Formulas are resolved once per question.
 - **One scheme grid per scheme page.** It gives the frame origin, the table's own rules, crossing rules, the rules
   inside a row (a row's Notes and its Commonly Observed Responses), edge snapping, the outer margin and the header's
   left rule. It replaces two `MARKS_COL` values (50 and 80), two "own rules" rules (0.6 of the page against 0.9 of the
   table) and two rule-joining tolerances. Shading in pieces becomes rect shapes, as the header's already are
-  (decided).
+  (agreed).
 - **Re-setting:**
   - one room computation, from the strokes of what stands beside a text, not their boxes;
-  - one fit decision instead of four modes (decision 6);
+  - one decision for a text that no longer fits: **the open question of section 14.1** (today: set smaller, which
+    looks wrong);
   - the Imprint papers' grid measured from the newest paper, not 25/50/79/101 pt;
   - the code-size pre-pass dropped (only two sides scale, by 0.2-0.4%);
-  - overlaps checked at every level, cells and groups included (decision 7).
+  - overlaps checked at every level, cells and groups included (agreed).
 
 ### 4.7 Content shared between parts
 
@@ -352,20 +356,20 @@ parents whenever the part is shown (`partsShown`, `bdKeeps`).
 - two scheme cells print two parts, but the parts are drawn with a rule between them (a known issue: N5 Computing
   Science 2015 Q16 (c)(ii)-(iii), Higher GC 2025 Q5 (c)(ii)-(d)).
 
-The rest the user knows of are diagrams printed in one part's row and used by the next, with nothing across the
-border. A text search ("diagram", "see above") found 62 candidates, nearly all false: "a recognisable diagram" is the
-candidate's answer. So no text rule.
+**The rule (agreed): only where needed.**
+- **When.** Parts are merged only when printed content needs it:
+  - a drawing or picture whose ink reaches well into both parts' regions (6 pt or more into each);
+  - or one printed table cell running across the border, with no row rule on it.
 
-**The rule.**
-- **Merging.** Printed content (a picture, a drawing, a table cell) spanning the border between two parts' regions
-  joins those parts into one frame: the rows, or the question pieces, as printed, with each part's label and marks
-  slots in it. It is stored under the first part; the others point to it (`{"same": "f.i"}`). No picture is cut, and
-  no rule is drawn where the paper prints none.
-- **Drawing.** Whenever any of its parts is shown, the whole frame is drawn, and the labels of the parts shown are
-  highlighted (decisions 1-2).
-- **By hand.** Cases the converter cannot see are marked by hand (decision 3): a "draw with the row above" control on
-  the review page, saved in the course's data (`together.json`), and the same toggle in the editor, as the rule on
-  editable adjustments requires.
+  Nothing else merges, so the rule fires on those five cases and on any like them in new courses.
+- **How.** The merged parts become one frame: the rows, or the question pieces, as printed, with each part's label
+  and marks slots in it. It is stored under the first part, and the others point to it (`{"same": "f.i"}`). No
+  picture is cut, and no rule is drawn where the paper prints none.
+- **Drawing.** Whenever any of its parts is shown, the whole frame is drawn as it is, with no highlight. The user may
+  later edit those few questions to remove the other part's marking.
+- **Other cases** (a diagram printed in one part's row and used by the next, with nothing across the border) are
+  reviewed like any other issue: marked wrong on the review page. A text search ("diagram", "see above") found 62
+  candidates, nearly all false ("a recognisable diagram" is the candidate's answer), so there is no text rule.
 
 ### 4.8 Writers by replay: figure files, originals, layers
 
@@ -414,17 +418,18 @@ The largest single cost today. The detail is in [g](rewrite/g-comparison.md).
   - DTW over bit-packed columns;
   - union-find labelling;
   - collisions as one AND of planes.
-- **One ink-difference primitive** (decided). A word fails where its unexplained ink holds a mark of a given area.
+- **One ink-difference primitive** (agreed). A word fails where its unexplained ink holds a mark of a given area.
   The tolerance is face-aware: strict where the paper printed the face the site draws, loose for another face, fitted
   on the review verdicts. This one rule replaces `CLEAR`, `TINY`, `SYMBOL_DRIFT` and `SYMBOL_CLEAR`, `LINE_PAD`,
   `MATHS_PAD`, `MATHS_OVERHANG` and the formula marks count.
-- **One formula look**, the converter's (decided). The browser check becomes "the browser drew the SVG as typeset".
+- **One formula look**, the converter's (agreed). The browser check becomes "the browser drew the SVG as typeset".
   Of today's 1,071 comparison formula flags, 555 pass the maths check's look; most are crop artefacts from the browser
   crop taking in neighbours' ink.
-- **Lines pushed past their box** by a wider formula are flagged only where the overrun meets something (decision 5).
+- **Lines pushed past their box** by a wider formula are flagged only where the overrun meets something (agreed).
+  Formulas are also drawn narrower at the root (section 14.2), so fewer lines are pushed at all.
 - **Slots** are checked without pixels, by `scheme.js`'s `filled()` under Node. The figure branch goes:
   `look.pictures` and the far-label flag already cover it.
-- **Reports keep failures only** (decided), and the review list turns them into marks directly.
+- **Reports keep failures only** (agreed), and the review list turns them into marks directly.
 
 ### 4.11 Reports and caches
 
@@ -533,8 +538,8 @@ Course additions go in `course.json`. A new subject then adds data, not code.
   (WebAssembly) and MathJax, loaded once per run, not once per paper.
 - **Sized by memory.** Each worker needs about 0.5 GB: MathJax about 230 MB, mupdf's heap, its documents. The
   default is the number of cores less two, capped by free memory divided by the per-worker need, which comes to about
-  8-12 here; it is measured in stage 1. WebAssembly memory does not shrink, so workers are replaced after a number of
-  tasks.
+  8-12 here; it is measured in stage 1, and `--workers` overrides it. WebAssembly memory does not shrink, so workers
+  are replaced after a number of tasks.
 - **Fine tasks, scheduled dynamically.** A task is one question, and tasks are handed out longest first by the last
   run's times.
   - A question goes preferably to a worker that already holds its documents (affinity). A paper's questions then
@@ -542,9 +547,9 @@ Course additions go in `course.json`. A new subject then adds data, not code.
   - Loading a document from the raw trace costs milliseconds, so a few duplicate loads are cheaper than idle cores.
   - Sharing page data between workers through `SharedArrayBuffer` is possible, since the page model is typed arrays,
     but it is only worth its complexity if measurements show duplicate loading matters.
-- **One run across courses (decision 15).** The course is a value, not a global, so one pool takes every course's
-  questions at once. Memory is bounded by the pool, not by the number of courses, so "one course at a time" is no
-  longer needed.
+- **One course or all courses (agreed).** The course is a value, not a global. A run takes one course
+  (`--course`) or every course (`--all-courses`) in the same pool; memory is bounded by the pool, not by the number of
+  courses.
 - **One writer.** Workers return results, with buffers transferred rather than copied. The main thread writes export
   files and the reports database in batches: no lock waits, no partial files.
 - **The comparison pipelined.** A small pool of Chromium pages draws the next questions while workers compare the
@@ -570,7 +575,7 @@ The appendices list every question-tuned rule with its commit and a verdict: KEE
 | Index [h2 §5](rewrite/h2-index-tools.md) | G1-G12: number runs ("31.The", "17 ."), one number style per document, Paper 2 from the series' `mcq`, empty regions dropped, one row-rule model, measured label columns, labels by sequence and schemes aligned to the paper (the `[A-E]` key letters and the `[A-D]` sub-items from data), set-up lines naming later questions, one marks reader, furniture as the content area, vector column dividers, a line's ink. Overrides 30 → about 7. |
 | Structure [d](rewrite/d-structure.md) | Claims; rule lines; header phrases; one run-on mechanism for fixed phrases; option cells; sections with known edges; a marks attribution shared with facts; the answer-space edge measured; equal-height uprights joined only in schemes. |
 | Formulas [b C1](rewrite/b-rows-and-formulas.md), [c §7](rewrite/c-latex-and-mathjax.md) | The eight ideas of 4.5; numerator and denominator by ink, not three font-box allowances; the arrowhead test for the circled-number case; tex's duplicate finders dropped; `sy` from the matrix; `LARGE_OP`, `TFRAC` and the sized-bracket heights derived at start-up from the tuned MathJax; `\prescript` emitted from the tree. |
-| Assembly and re-setting [e](rewrite/e-assembly-and-resetting.md) | A frame clips everything to its region; the scheme grid per page; junctions marked at page reading; containment after figures; forced breaks kept (the lone "or"/"and" rule goes); one fit decision (`FIT_BESIDE`); the Imprint grid measured; marks columns measured; content crossing a part border merges the parts (4.7). |
+| Assembly and re-setting [e](rewrite/e-assembly-and-resetting.md) | A frame clips everything to its region; the scheme grid per page; junctions marked at page reading; containment after figures; forced breaks kept (the lone "or"/"and" rule goes); one fit decision; the Imprint grid measured; marks columns measured; content crossing a part border merges the parts (4.7). |
 | Writers [f](rewrite/f-output-and-checks.md) | Replay replaces every box-matching constant: `OTHER_PAD`, `SAME_BOX`, `HELD`, `SAME`, the picture-reach exceptions, originals' `NEAR`/`BOLD`/`SLOT_PAD`. The PNG fallback by payload. |
 | Comparison [g §3](rewrite/g-comparison.md) | One ink-difference primitive with face-aware tolerance; one formula look; `SHIFT_X` folded into one placement search stated in pt. |
 | Pipeline [h1 §2.7](rewrite/h1-pipeline.md) | Facts' three mark branches as one condition (checked identical on all 16 courses); the stem-mark rule made general (it fixes AH Chemistry 2014 Q8/Q9, section 12); `MAX_PAGES` a warning, not a silent cap; one heavy-figure decision. |
@@ -579,7 +584,7 @@ Each generalisation lands as its own change, with its census and its diff read c
 
 ## 7. Known issues and the site list
 
-Every entry of `docs/known_issues.md` and of the user's `docs/bugs-and-issues.md`, and how the rewrite meets it.
+Every entry of `docs/known_issues.md`, and how the rewrite meets it.
 
 **Fixed by the design:**
 - **Subsets.** Glyphs attributed to the wrong subset (9 glyphs): the device gives each glyph its font.
@@ -605,9 +610,10 @@ Every entry of `docs/known_issues.md` and of the user's `docs/bugs-and-issues.md
 - **Formulas.** A fraction whose denominator is a drawn root; a denominator's brackets left out; an evaluation's
   limits standing apart; the old AH Mathematics schemes' stacked working (19 formulas); rows of working inside one
   tall bracket (5, now by hand). All come from the formula tree (section 4.5).
-- **Sizes.** Formulas printed at sizes MathJax does not set (89): `ss2` (decision 9).
+- **Sizes.** Formulas printed at sizes MathJax does not set (89): `ss2` (agreed).
 - **Word-equation schemes:** fractions drawing a mark the print lacks, the old AH Mathematics schemes' tight radicals,
-  and bold italic c and a drawn 0.7 times as tall. Settled by the per-document vertical style and measured settings.
+  and bold italic c and a drawn 0.7 times as tall. Settled by the per-document vertical style and the equation styles
+  (section 14.2).
 - **Extent.** An exponent fraction after a bracketed group (AH Mathematics 2022 Q4): extent back to the opening
   bracket.
 - **Tables read as fractions.** Revised Higher 2013 Q30's table of values: rule classification by columns.
@@ -621,33 +627,31 @@ Every entry of `docs/known_issues.md` and of the user's `docs/bugs-and-issues.md
 - **Lettering.** Two lines of lettering read as one (AH GC 2018 Q2 (d)), and small text read with a gap: rows
   clustered once per page by baseline, word spaces measured by size.
 - **Outlines.** "Circle the correct word" brackets drawn as outlines (N5 Chemistry), and outline characters generally:
-  matched to the fonts (decision 10).
+  section 14.3.
 - **Options.** Multiple choice whose options are drawn structures in a grid (AH Chemistry), and letters labelling a
   graph's curves (revised Higher Chemistry 2014): option cells.
 - **Overlaps.** Overlaps after re-setting (AH Chemistry 11, Computing Science 2, D&M 1): rooms from strokes, and
   overlaps checked at every level.
 - **Narrow lines.** Lines a few points narrower than printed (N5 and AH Chemistry's tab columns): measured tabs and
   option cells. Partly fixed; the rest are reported.
-- **Code.** The 2014-2017 Computing Science schemes' code: the reference-language rule (decision 14).
-- **The editor and site (decision 13):** typing ⇌ and → in the editor, through a character palette; supplementary
-  sheets' text searchable, from the page model.
+- **The editor and site (agreed):** typing ⇌ and → in the editor, through a character palette; supplementary sheets'
+  text searchable, from the page model.
 
-**The user's site list** (stage 4, decision 12):
-- A long given runs off the page: givens are wrapped to the piece's width by the layout core.
-- New lines typed in a scheme in the editor run past the page: `compact.js` grows the row and pushes what is under
-  it, as question text does.
-- The LaTeX editor updates only on Done: it typesets live with the shared `typesetOne` and saves as you type.
-- "Open in new page" opens a new tab, and the stars left from testing are removed: small site fixes.
+**The user's site list** (`docs/bugs-and-issues.md`) stays out of the rewrite, being website work (agreed). One item
+may be fixed as a side effect: the editor's push-down becomes the shared `compact.js`, which grows a scheme row as
+question text does.
 
 **Remaining:**
 - **Symbol-font labels drawn in Trebuchet.** A question for sqa-font (a stylistic set), not the converter. The
   comparison's face-aware tolerance stops false flags.
 - **An exponent after a closing bracket sits lower than printed.** This is MathJax's rule; `close_sup` is tuned.
-- **AH Mathematics lines a point or two off their printed width** (formula widths). They look as printed.
+- **AH Mathematics lines a point or two off their printed width** (formula widths). They look as printed, and section
+  14.2 narrows the gap.
 - **Text a picture prints in its own face**, drawn in sqa-font a few points off (Computing Science): by design.
-- **Ticked drawn options** are answered on paper.
+- **Ticked drawn options** are answered on paper (agreed: no on-screen ticking).
 - **Formula masses under an equation's species** stay a figure (Higher Chemistry 2024 Q9 (a)).
 - **A fraction's second term at its subscript's size** (revised Higher 2014 Q25) stays fixed by hand.
+- **The 2014-2017 Computing Science schemes' code** (section 14.4).
 - **Data booklet editions, missing course reports and missing papers** are sources, not conversion.
 
 ## 8. The new code
@@ -663,15 +667,16 @@ The new code lives in `pipeline/` at the repository root: TypeScript that Node r
 pipeline/
   core/       course.ts (a Course object, no COURSE global), store.ts (stamped records), spatial.ts, geom.ts,
               json.ts (canonical writer), py.ts (Python-compatible round/median, for validation), vocabulary.ts
-  pdf/        trace.ts, raw.ts, read.ts (the five reading mechanisms), names.ts, symbols.ts, faces.ts, replay.ts
+  pdf/        trace.ts, raw.ts, read.ts (the five reading mechanisms), names.ts, symbols.ts, faces.ts, replay.ts,
+              outlines.ts (section 14.3, if agreed)
   text/       rows.ts, chunks.ts
-  measures/   document.ts (profile, text profile, furniture, totals, maths style)
+  measures/   document.ts (profile, text profile, furniture, totals, maths and equation styles)
   index/      questions.ts, scheme.ts, labels.ts, parts.ts, facts.ts, supplements.ts, credits.ts, write.ts
   structure/  rulelines.ts, claims.ts, regions.ts, slots.ts, tables.ts, answers.ts, sections.ts, runs.ts,
               options.ts, figures.ts, shared.ts (parts merged), region.ts (the claim order)
   maths/      rules.ts, drawn.ts, constructs.ts, formulas.ts, tree.ts, latex.ts, settings.ts, mathjax.ts, answers.ts
   assemble/   ir.ts, frame.ts, schemegrid.ts, scheme.ts, spaces.ts, question.ts
-  reset/      reset.ts, rooms.ts, overlaps.ts
+  reset/      reset.ts, rooms.ts, fit.ts (section 14.1), overlaps.ts
   render/     ops.ts, svg.ts (figure files), originals.ts, layers.ts, cmyk.ts
   checks/     coverage.ts, layout.ts, maths.ts, structure.ts, reset.ts
   look/       formula.ts, ink.ts
@@ -680,7 +685,7 @@ pipeline/
   tools/      explain.ts, regress.ts, serve.ts, export-site.ts, fit-mathjax.ts
   test/
 site/js/core/ layout.js (+ measure hook, wordsOf, textBox), maths.js, mjtune.js (install / typesetOne), rebreak.js,
-              compact.js, frame.js, piece.js, scheme.js (merged frames, highlighted labels)
+              compact.js, frame.js, piece.js, scheme.js (merged frames)
 shared/vocabulary.json
 ```
 
@@ -726,13 +731,13 @@ the Python that stays (classification, fonts) gets small changes for the new ind
   - the vocabulary file;
   - `regress` able to import the oracle and diff by value;
   - an `explain` skeleton;
-  - the worker pool and the scheduler (used by tracing and the index);
-  - the outline-character spike (decision 10).
+  - the worker pool and the scheduler (used by tracing and the index), with each worker's memory measured;
+  - the outline-character trial (section 14.3), if agreed.
 - **Validate:**
   - the page model against Python's page caches for every PDF (characters, positions to 0.01 pt, boxes, sizes,
     fonts and flags, drawings and pictures);
   - the new index files against the committed ones. Part trees must stay identical except accepted fixes: AH
-    Chemistry 2014 Q8/Q9 gain part (a) (decision 4), and the garbled-label overrides should become unnecessary;
+    Chemistry 2014 Q8/Q9 gain part (a), and the garbled-label overrides should become unnecessary;
   - measures and furniture against Python's;
   - printed marks against the classification's.
 - **Exit:** every difference classified, and the new index files committed (one per paper).
@@ -743,7 +748,7 @@ everything but formula reading can be finished and judged on them first.
 - **Build:**
   - claims and structure, with shared parts (4.7);
   - assembly, the scheme grid, and re-setting on the site's core (`layout.js` hooks, `rebreak.js`, `compact.js`,
-    `frame.js`);
+    `frame.js`), with the fit chosen in section 14.1;
   - figure files by replay, the new export format, the checks;
   - the comparison; the run model with the reports database;
   - the review page and the development server on the new reports.
@@ -758,14 +763,16 @@ everything but formula reading can be finished and judged on them first.
 
 **Stage 3: formulas and the seven formula courses (about 2,600).**
 - **Build:**
-  - drawn characters, rule classification, the tree, extent, LaTeX, settings (`sy` from the matrix, the document's
-    vertical style, `ss2`);
+  - drawn characters, rule classification, the tree, extent, LaTeX;
+  - settings: `sy` from the matrix, the document's vertical style, `ss2`, and the width and equation-style work of
+    section 14.2;
   - in-process MathJax, the formula look, hand and model answers;
   - originals by replay (AH Mathematics).
 - **Order.** N5 Physics first, then Higher and AH Physics, the three Chemistry courses, and AH Mathematics.
 - **Validate:**
   - formula by formula against the oracle (matched by page and box);
   - against the maths check's counts (`formula-quality-status`);
+  - formula widths against their printed widths (section 14.2's target);
   - with contact sheets of every changed formula;
   - with the rule census;
   - then `regress diff` and the comparison for each course.
@@ -774,11 +781,12 @@ everything but formula reading can be finished and judged on them first.
 - `export-site.ts` replaces `export_site.py`, and classification reads the development export.
 - **The site and editor follow the format:**
   - no `from`;
-  - merged frames with highlighted labels;
+  - merged frames;
   - the document's maths style;
-  - `ss`, `sy`, `digits`, `letters` and `ss2` editable (decision 8);
-  - the shared glyph sheet, if chosen (decision 11).
-- The user's site list (decision 12) and the site-side known issues (decision 13).
+  - `ss`, `sy`, `digits`, `letters` and `ss2` editable, and whatever section 14.2 settles;
+  - the shared glyph sheet (agreed).
+- The site-side known issues agreed: the ⇌/→ palette in the editor, supplementary sheets' text in search.
+- The published files cleaned of font names (section 14.5).
 - `npm test` and `npm run test:editor` brought up to the new format; every course exported again.
 
 **Stage 5: cut-over.**
@@ -818,7 +826,7 @@ on one simple course keeps that first loop short.
 
 ## 11. Output and format changes
 
-**Agreed (the user, 2026-10-22):**
+All agreed (the user, 2026-10-22):
 1. **`from` leaves every object.** Nothing in the site or the review page reads it; it is about 11% of the question
    JSON.
 2. **The development export's working keys** move to a sidecar `q/<id>.work.json`, so the public file is the
@@ -826,6 +834,7 @@ on one simple course keeps that first loop short.
 3. **Formulas:**
    - `sy` measured from the text matrix (kept where 5% or more);
    - a per-document vertical style for the Word-equation schemes, which the editor applies to new formulas there;
+   - `ss`, `sy`, `digits` and `letters` editable in the formula popover, and `ss2` new;
    - serif digits drawn at their printed size (the bug of section 12);
    - case fractions emitted as written, not rewritten into `\prescript`.
 4. **Re-setting:** re-set paragraphs keep forced breaks; a figure in a table cell becomes the cell's child; shading
@@ -834,15 +843,11 @@ on one simple course keeps that first loop short.
    page's flags then mean something narrower and should be far fewer on sides already marked OK.
 6. **Index files.** One index file per paper (questions, key, scheme rows and parts) rounded to 0.01 pt, instead of
    three with float noise.
-
-**Proposed** (section 14):
-
 7. **Merged frames.** Parts whose printed content crosses their border become one frame, stored under the first part
-   with `{"same": …}` for the others; slots carry their part (decisions 1-3).
-8. **More editable settings.** `ss`, `sy`, `digits` and `letters` become editable in the formula popover, with `ss2`
-   new (decisions 8-9).
-9. **A shared glyph sheet for formula SVGs** (`<use>`), saving about 57 of the 79.5 MB of formula SVG in `site/data`
-   (decision 11).
+   with `{"same": …}` for the others; slots carry their part; no highlight.
+8. **A shared glyph sheet for formula SVGs** (`<use>`), saving about 57 of the 79.5 MB of formula SVG in `site/data`.
+
+Section 14 may add: equation styles per document (14.2), letter spacing or one size per figure in re-set text (14.1).
 
 ## 12. Bugs found in the current system
 
@@ -905,51 +910,249 @@ rewrite is done.
   - no glyph-name fallback (the oracle diff shows any name lost).
 - **Classification keys.** Part labels must not change silently (section 10).
 - **Merges on knife edges.** Persisted as data before the port (stage 0).
+- **Fonts.** A careless comment, file name or stored outline could point bots at the originals (section 14.5).
 
-## 14. Decisions
+## 14. The open questions in detail
 
-### Settled by the user's answers (2026-10-22)
+### 14.1 Re-setting: the problem and the options
 
-- The rewrite comes first: no new subject until it is done, and the site goes public only after the whole conversion
-  is finished.
-- No working conversion is kept along the way.
-- Formula sizes: `sy` from the text matrix (kept from 5%), and a per-document vertical style for the Word-equation
-  schemes.
-- The output changes of section 11, items 1-6.
-- The serif-digit bug is fixed in the rewrite, not in Python first.
+**What re-setting is.** Every text the site draws is in sqa-font at the house size, 11 pt. Documents printed in
+another face are set again; modern papers, printed in Trebuchet 2010, never are. The re-set documents are:
+- the old and Revised papers, printed in Imprint at 10 pt: their text grows by a tenth, to 11 pt;
+- the 2015 papers, printed in Trebuchet MS;
+- the Word schemes, printed in Times New Roman, Trebuchet MS or Arial at about 11-12 pt. sqa-font's letters are
+  wider than Times's, so their lines grow too.
 
-### For the user
+**Why texts stop fitting.** Each text keeps its printed place, and must still end before whatever stands beside it:
+a figure's drawing, a brace, a cell's rule, the column's edge. Where the grown text no longer fits that room,
+today's rules (`reset.py`) are:
+- a paragraph up to 10% too wide (20% where something stands beside it) is set smaller and keeps its line breaks
+  ("fitted");
+- a paragraph wider than that is re-broken (126 paragraphs);
+- a label (a text of three words or fewer, and every figure label) is set to its room, as small as 0.6 of its size
+  ("shrunk").
 
-Recommendations in **bold**.
+**Measured over all 16 courses** (6,522 texts, against each one's printed size and its document's re-set scale):
 
-1. **Shared content** (4.7): parts whose printed content crosses their border are merged into one frame, drawn
-   whenever any of them is shown, the shown parts' labels highlighted, on both the scheme and the paper side.
-   **Yes.**
-2. **The highlight:** **the label in the theme's accent colour on a light tint of it**, the other labels as printed.
-3. **Shared content the converter cannot see** (a diagram in one row used by the next): marked by hand from the review
-   page and in the editor. **Yes.** A list of the questions the user knows of gives the test cases.
-4. **AH Chemistry 2014 Q8/Q9's new part (a)** needs its labels: **by hand, following `docs/classification.md`**
-   (free), or a paid batch of two questions (it would repeat paid questions).
-5. **Lines pushed past their box** by a wider formula: flag **only where the overrun meets something**, or every one
-   (29 such flags on sides marked OK today).
-6. **Re-setting beside something:** text with something beside its lines **keeps its breaks and is set smaller to
-   fit**, down to 0.6 of its size (the floor labels already have), instead of re-breaking once it is 20% too wide
-   (10% for other text, unchanged). A look decision.
-7. **Overlaps inside table cells and groups** checked too: **yes**. More scheme flags, but real ones.
-8. **`ss`, `sy`, `digits` and `letters` editable** in the formula popover: **yes** (the editable-adjustments rule).
-9. **A second-level script size per formula** (`ss2`, editable) for the 89 formulas printed at sizes MathJax does not
-   set: **yes**.
-10. **Outline characters matched to the fonts** (a spike in stage 1). If it works, formulas drawn as outlines become
-    text: **yes**.
-11. **The shared glyph sheet** for formula SVGs (−57 MB) in this rewrite: **yes**, while the format is changing anyway.
-12. **The user's site list** (`docs/bugs-and-issues.md`) in stage 4: **yes**. Two of its five items come out of the
-    shared core.
-13. **Site-side known issues:** a ⇌/→ palette in the editor, and supplementary sheets' text searchable: **yes**.
-    Ticking drawn options on screen: **no**.
-14. **The Computing Science 2014-2017 schemes' code** found by a reference-language rule: **try it** (medium
-    confidence).
-15. **One run across all courses**, its pool sized by memory, replacing "one course at a time": **yes**, once stage 1
-    has measured the memory.
+| Texts | How many | Set smaller than the rest of the re-set page |
+|---|---|---|
+| Figure labels, old and Revised papers | 3,462 | median 9%: they stay at about their printed size while the text round them grows 10%. One in ten is at least 16% under its printed size. |
+| Scheme table cells, old schemes (Times) | 914 | median 5% |
+| Scheme table cells, other schemes | 718 | median 3-5% |
+| Scheme figure labels, old schemes | 457 | median 11% under their printed size |
+| Other paragraphs | about 500 | median 4%; a few at 0.6-0.8 |
+
+**What looks wrong:** sizes mixed inside one table or one figure; labels visibly smaller than the text round them;
+and a few texts much smaller. Examples to look at on the review page:
+- revised Higher Chemistry 2014 P1 Q17's figure labels, at 0.6;
+- old Higher Chemistry 2010 P2 Q16's scheme (b)(i) cell, at 0.62;
+- old AH Chemistry 2012 P1 Q20's stem line "For any liquid, ΔSvapourisation", at 0.77.
+
+**Options** (they combine):
+- **A. More room first.**
+  - Rooms come from what is actually drawn beside a text (its strokes, not its box).
+  - A label may run on away from its anchor into space where nothing is drawn.
+  - A scheme column may widen into a neighbour's spare width, its rule moved a little.
+
+  The size stays; positions move by a point or two.
+- **B. Tighter letter spacing instead of a smaller size.** Letter spacing (`ls`) is already in the format, the
+  layout model, the renderer and the editor (115 data files use it for lines printed condensed). Up to about 5% of a
+  line's width it is invisible, and the size stays.
+- **C. One size per figure and per table.** When something must be set smaller, everything in that figure or table
+  takes the same size, with a floor (say 0.85). Nothing is mixed, and it looks intended.
+- **D. Old papers at their printed size.** The old and Revised papers keep their 10 pt instead of the house 11 pt.
+  Body and labels then match and figures need no squeezing, but those questions are a tenth smaller than modern ones
+  when both appear in one built paper. The builder could scale such a question up whole, its figures with it.
+- **E. Old Times schemes in the serif face.** sqa-serif (Times's design, traced) keeps their printed widths, so about
+  1,100 texts need nothing. But those schemes then look unlike the modern ones, against "one font", and sqa-serif
+  needs its symbols completed first.
+- **F. Re-break more.** Labels may take two lines and paragraphs re-break earlier. This changes the printed line
+  breaks, and labels can collide.
+
+**Recommendation:** A, then B, then C, with anything still too wide flagged for review. D and E are look choices for
+the user.
+
+### 14.2 Formula settings and widths
+
+**What the per-formula settings are.** Of 18,977 formulas, about a quarter carry each of `ss` (script share), `rel`
+(space round relations), `num` (numbers' size) and `digits` (serif digits); `bin` 16%, `sy` 1.3%, `letters` 1.8%,
+`arrow` 0.2%. Schemes carry far more than papers: `rel` is on 31% of scheme formulas against 10% of paper formulas,
+and `num` on 30% against 7%.
+
+**Different programs.**
+- 200 of the 256 question papers were made in InDesign, with MathType equations.
+- 200 of the 226 schemes were made in Word.
+- 28 schemes contain formulas in Cambria Math, the font of Word's own equation editor. In 21 of them those sit beside
+  formulas in Symbol and Times (MathType or the older Equation Editor), so one scheme often mixes two or three
+  equation editors.
+
+**Real or patch?** Both.
+- **Real.** The script share takes a few distinct values (0.58, 0.63, 0.69-0.73), which are the editors' presets.
+  Numbers as big as letters (`num` 1) are Word's equations. Typed spaces round "=" are real too: the old AH
+  Mathematics schemes put about 0.5 em there. The global script share fitted earlier, 0.66, falls between the
+  presets, so nearly every formula has to override it.
+- **Patch.** `rel` and `bin` spread continuously (0.03, 0.07, 0.09, 0.11…): the fit takes up other differences
+  between MathJax's drawing and the print. 179 of the 245 `sy` values are on formulas the PDF does not scale.
+
+**Widths: MathJax draws formulas wider.**
+- 24% of formulas are more than 5% wider than printed, 12% more than 10% wider, and 9% are more than 5% narrower.
+- A lone italic letter matches, except where TeX adds its italic correction, which MathType does not: f is 0.15 em
+  too wide, V and T 0.08, I 0.05.
+- Longer formulas are a median 0.03 em wider, and a quarter are more than 0.11 em wider.
+
+**Proposal:**
+1. **Fix the drawing at the root.** No italic correction where MathType adds none. Correct each letter's advance from
+   the printed glyph positions, which the maths check already pairs with MathJax's. The target is 90% of formulas
+   within 5% of their printed width. Fewer lines are then pushed past their box.
+2. **Equation styles per document.** Each document's editors are measured as a few styles: script sizes, number size,
+   spacing, faces and the vertical metrics already agreed. Each formula takes the style that fits it: one setting,
+   shown as a choice in the editor.
+3. **Per-formula numbers** only where a formula still differs from its style beyond tolerance, expected to be a few
+   percent.
+
+Per-formula settings then become few and meaningful, and a formula typed in the editor takes its document's style.
+
+### 14.3 Outline characters
+
+**What they are.** Some PDFs draw a character as a filled shape instead of text, as MathType's exports sometimes do:
+- the physics papers' ρ in L = ½ρv²AC_L;
+- AH Mathematics 2018-2019's formulas, drawn wholly as paths;
+- N5 Chemistry's brackets round "circle the correct word" choices.
+
+**Today:**
+- 34 formulas in 21 questions fail the maths check as "outline character".
+- AH Mathematics 2018-2019's outlined formulas went to the paid model (inline ones) or stay pictures (display ones, a
+  known issue).
+
+**How matching would work:**
+1. Find filled shapes of a character's size beside text, as today's finder does.
+2. Draw each at a fixed size (64 px an em), set on its line's baseline.
+3. Compare it with reference glyphs drawn the same way:
+   - first the same document's own fonts (the same character printed as text elsewhere);
+   - then free lookalike fonts: TeX Gyre Termes for Times, URW's Standard Symbols for Symbol.
+
+   The comparison is tolerant, as `names.py`'s shape match is: an overlap of 0.85 or more, with a clear margin over
+   the second best.
+4. A match becomes a glyph (character, face, size, baseline), claimed as text. The formula is then read and checked as
+   any other.
+
+**Risks:**
+- **Lookalike characters** (l, I and 1; O, 0 and o; x and ×) are settled by size, baseline and context.
+- **A shape holding two characters** is split by its subpaths.
+- **A diagram's shape taken for a character:** only shapes beside text are tried, and the maths check judges the
+  result.
+- **MT Extra's pieces** have no free lookalike, so they are matched against the document's own glyphs only.
+
+**Fonts:** nothing is stored but the character found. No outline or bitmap of any original font is kept, and
+installed copies of the originals are not used.
+
+**Effort:** about 200 lines and a day's trial in stage 1, judged on the 34 known failures and AH Mathematics
+2018-2019.
+
+### 14.4 Code in the 2014-2017 Computing Science schemes
+
+**How code is found today: by its face alone.**
+- Text in a monospaced face (Courier, Consolas: `faces.CODE`) is code, drawn in sqa-code.
+- The 2014-2017 papers print their code in Times (`course.json` `code_faces`): Times at the size most of a document's
+  Times is printed (at least 200 letters, `profile.OLD_CODE_MIN`) is code, drawn in sqa-serif.
+- The 2014-2017 schemes, made in Word, print text and code alike in Trebuchet MS. So their code is read as text and
+  drawn in sqa-font, which is the face it was printed in.
+
+**What there is.** 121 lines in those schemes contain such keywords, prose among them. The code ones look like:
+- "SET lower TO 0";
+- "•FOR counter FROM 0 TO 3 DO";
+- "2.DECLARE details AS ARRAY OF pupil * 10 INITIALLY [ ]".
+
+**A rule could take:** upper-case reference-language keywords (SET, TO, DECLARE, FOR, FROM, DO, IF, THEN, END IF,
+WHILE, REPEAT, UNTIL, RETURN, SEND), SQL's (SELECT, FROM, WHERE), and HTML and CSS shapes, after a bullet or a line
+number.
+
+**Issues:**
+- **Prose shares the words:** "If candidate makes only 1 error…", or "For counter…" in a sentence. Keywords would
+  have to be upper case and the line mostly code.
+- **Names in a sentence** can't be told from words.
+- **Other languages** candidates may answer in (Python; Visual Basic's "For counter = 1 To 4", "Dim", "Next") need
+  lists of their own.
+- **Drawing them in sqa-code** (monospaced, about 20-30% wider) would make many lines too wide for their cells. That
+  is section 14.1's problem, for code that already looks right as printed.
+
+**Recommendation:** leave them as printed, in sqa-font. The alternative, if it is ever wanted for search or the
+editor, is to mark them as code without changing their face.
+
+### 14.5 Fonts: nothing that points at the originals
+
+**The published site** (`site/build`, the only thing that leaves this machine; the repository has no remote):
+- **The fonts are clean.** sqa-font, sqa-code and sqa-serif name themselves only so, with no vendor, designer or
+  copyright strings and neutral glyph names (`uni0041`, `space`); `metrics.json` names no font.
+- **Left over:**
+  - two comment fragments in `app.js`, from `mjtune.js` ("Termes's, Times's clone", "Trebuchet");
+  - system-font fallbacks in the CSS: "Segoe UI" in the interface's stack, "Times New Roman" on two editor buttons,
+    "Arial, Helvetica" on the booklet cover's number;
+  - font names inside the papers' own content (CSS questions naming fonts), which are content and stay.
+- **sqa-font keeps the papers' advance widths**, so that lines match the print. This is metric compatibility, as
+  Liberation and Arimo have with Arial, not a copy of outlines.
+
+**The repository only:**
+- the traced fonts are files named `times-*`, `trebuchet-*`, `arial`, `courier`, `symbol`, `mtextra`, `wingdings`
+  and `wingdings2`, their family names "traced-times" and so on;
+- `glyph_names.json`'s "font" fields name the originals;
+- docs and code name them, since the converter must recognise the papers' font names to read them.
+
+**Rules for the rewrite:**
+1. Nothing published names an original font, except the papers' own content.
+2. The shipped bundle carries no comments: the build strips them.
+3. No outline or bitmap of an original font is stored anywhere: glyph keys are hashes, and matching references are
+   free lookalikes or the documents' own glyphs.
+4. New font-related files take neutral names.
+
+**Optional:**
+- rename the traced files and their family names neutrally (traced-sans, traced-serif, traced-mono, traced-symbols,
+  traced-dingbats);
+- drop `glyph_names.json`'s "font" fields;
+- replace the CSS fallbacks with generic families (`sans-serif`, `serif`).
+
+## 15. Decisions
+
+### Settled by the user (2026-10-22)
+
+- **Priority and the way there.** The rewrite comes first: no new subject until it is done, and the site goes public
+  only after the whole conversion is finished. No working conversion is kept along the way.
+- **Formula settings agreed:**
+  - formula sizes: `sy` from the text matrix (kept from 5%), and a per-document vertical style for the Word-equation
+    schemes;
+  - `ss`, `sy`, `digits` and `letters` editable, and `ss2` added;
+  - the shared glyph sheet for formula SVGs;
+  - the serif-digit bug fixed in the rewrite, not in Python first.
+- **Output changes:** the format changes of section 11.
+- **Shared content:**
+  - merged only when printed content crosses a part border or one cell holds two parts;
+  - drawn combined, with no highlight;
+  - other cases reviewed like any issue.
+- **AH Chemistry 2014 Q8/Q9's new part (a)** is labelled by hand.
+- **Checks and comparison:**
+  - lines pushed past their box flagged only where the overrun meets something, and formulas made narrower at the
+    root;
+  - overlaps checked at every level, cells and groups included.
+- **Site work:**
+  - the site-only items of `bugs-and-issues.md` stay out of the rewrite;
+  - an ⇌/→ palette in the editor, and supplementary sheets searchable;
+  - no on-screen ticking.
+- **Runs:** one course or every course, both as options, the pool sized by memory.
+
+### Open: for the user
+
+1. **Re-setting (14.1):** room first, then tighter letter spacing, then one size per figure or table (floor 0.85),
+   with anything still too wide flagged? And should option D (old papers at their printed 10 pt) or E (old Times
+   schemes in the serif face) be used?
+2. **Formula settings (14.2):** fix widths at the root (no italic correction, per-letter metrics), and give each
+   document its equation styles with per-formula numbers only for the few that still differ? In the editor, the
+   style would be a choice, with the numbers under it.
+3. **Outline characters (14.3):** try matching in stage 1, against the documents' own glyphs and free lookalikes
+   only?
+4. **Code in the 2014-2017 Computing Science schemes (14.4):** leave as printed (recommended), mark as code in the
+   same face, or draw in sqa-code?
+5. **Fonts (14.5):** apply rules 1-4? Which of the optional renames? Will the repository ever be published (on
+   GitHub, say)? If so, everything should be renamed; if never, the published site is what matters.
 
 ### Defaults (technical; the user may overrule any)
 
