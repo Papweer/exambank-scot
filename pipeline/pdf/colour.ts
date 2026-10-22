@@ -18,7 +18,7 @@ const FILL = /fill="#([0-9a-f]{6})"/;   // (black is the SVG default: no fill at
 export class Colours {
   private memo = new Map<string, number>();
 
-  rgb(cs: mupdf.ColorSpace, color: mupdf.Color): number {
+  rgb(cs: mupdf.ColorSpace, color: readonly number[]): number {
     if (!cs.pointer) return 0;                 // (no colour space: black, as PyMuPDF reports it)
     const key = `${cs.getName()}|${color.join(",")}`;
     let v = this.memo.get(key);
@@ -34,10 +34,10 @@ export class Colours {
   }
 }
 
-function convert(cs: mupdf.ColorSpace, color: mupdf.Color): number {
+function convert(cs: mupdf.ColorSpace, color: readonly number[]): number {
   const buf = new mupdf.Buffer(), writer = new mupdf.DocumentWriter(buf, "svg", ""), dev = writer.beginPage([0, 0, 1, 1]);
   try {
-    dev.fillPath(UNIT, false, mupdf.Matrix.identity, cs, color, 1);
+    dev.fillPath(UNIT, false, mupdf.Matrix.identity, cs, color as mupdf.Color, 1);
     writer.endPage();
     writer.close();
     const m = FILL.exec(buf.asString());

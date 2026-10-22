@@ -5,7 +5,9 @@
 //     fz_drop_path)
 //   forget(x): let go of a wrapper that holds no reference of its own (fill_shade's Shade): unregistered, zeroed
 //   takeWarnings(): MuPDF's warnings and errors since the last call (kept from the console, for the run's reports)
-// The text walk hands every showGlyph one cached Font wrapper: it is never released; keep a new Font(f.pointer).
+// Text.walk hands showGlyph a cached Font wrapper, a new one each time the font changes, kept until its finaliser runs
+// (only when the event loop turns): a walker releases each when it is done with it (the walk makes a new one for a
+// pointer whose wrapper was released), and keeps a new Font(f.pointer) of its own to hold a font.
 
 import path from "node:path";
 import * as mupdf from "mupdf";

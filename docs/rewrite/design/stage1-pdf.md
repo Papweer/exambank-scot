@@ -166,9 +166,10 @@ judges the effect on formulas (they become as tall as printed).
 - **Shadings.** `fill_shade` wraps the shading without taking a reference, so its finaliser drops one it never held.
   The trace unregisters that wrapper instead of destroying it.
 - **Stroke text** callbacks carry `(text, stroke, ctm, colorspace, color, alpha)`, not fill-text's arguments.
-- **Structured text clips by default.** MuPDF 1.28 spells PyMuPDF's flag 64 (`TEXT_CLIP`) `mediabox-clip`, and it
-  is on unless `mediabox-clip=no`. It drops characters outside the clip path as well as the page: revised Higher 2014
-  P page 11 loses 73 characters to it, N5 Physics 2020 P one to three a page. A bare `clip` is silently ignored.
+- **Structured text clips by default.** MuPDF 1.28's `clip` option (PyMuPDF's flag 64, `TEXT_CLIP`; `mediabox-clip`
+  is its deprecated name, and draws a warning) is on unless `clip=no`. It drops characters outside the clip path as
+  well as the page: revised Higher 2014 P page 12 (index 11) loses 73 characters to it, N5 Physics 2020 P one to three
+  a page.
 - **Display lists drop ops.** Running a page's display list skips ops whose bounds are empty, and clips left with
   nothing inside: Word's zero-width spaces and the clips around them, 21 of 106 ops on Higher Physics 2024 MS page 1.
   PyMuPDF ran pages directly (`fz_run_page`), so Python kept those spaces and counted them. The trace, structured text
@@ -178,8 +179,13 @@ judges the effect on formulas (they become as tall as printed).
   comes from `get_drawings`, which returns before counting a path with no lines or curves. The model keeps the first,
   one numbering for glyphs, drawings and pictures, and `pagediff` maps drawing numbers by the empty paths before them.
   The converter compared the two for paint order; where they disagreed, the rewrite's order is the right one.
-- **The text walk's font.** `Text.walk` hands every `showGlyph` one cached `Font` wrapper: it is never destroyed, and
-  the trace keeps its own (`new Font(font.pointer)`).
+- **The text walk's font.** `Text.walk` hands `showGlyph` a cached, kept `Font` wrapper, a new one each time the font
+  changes, and leaves the old one to its finaliser. Finalisers run only when the event loop turns, so a synchronous
+  run kept every font of every document: 5 MB a document, 1.2 GB over the courses (task 1.3). The trace releases each
+  wrapper when the font changes and after the walk (the walk makes a new one for a pointer whose wrapper was released),
+  and keeps its own (`new Font(font.pointer)`) to hold a font. With that, 20 traces end with a 28 MB WASM heap.
+- **Display lists also drop mirrored text.** A mirrored matrix gives text an inverted, empty bound: the census's lists
+  lost 729 printed glyphs of AH GC 2025's supplement that a direct run keeps.
 - **Replay through tiles.** A filter device must pass a tile id of 0 to the device it feeds and return 0 itself, so
   the cell's content is always sent and the op numbering stays the trace's. Checked: every op of N5 GC 2014 P
   page 8 (8 tiles) and AH CS 2026 P pages 9 and 11, replayed into a draw device, gives the page's raster exactly
@@ -228,64 +234,68 @@ The trace keeps what the PDF says, in device space for an identity page matrix (
 derived that a code change could invalidate. Every array is a typed array; one `RawDoc` per PDF.
 
 ```ts
-// pdf/trace.ts
+// pdf/trace.ts (as built in task 1.3)
 export const TRACE_VERSION = 1;          // bumped only when the raw format or the trace's own logic changes
 
 export interface RawDoc {
-  version: number; mupdf: string; hash: string;      // the PDF's sha256 (hex)
+  version: number; mupdf: string; hash: string;      // hash: the PDF's sha256 (hex)
   fonts: RawFonts; kinds: RawKinds; pages: RawPage[];
+  notes: string[];                                   // MuPDF's warnings, and the trace's own
 }
-export interface RawFonts {               // one row per font object met
+export interface RawFonts {                          // one row per font object met
   n: number;
-  name: string[];                         // as the PDF names it, subset tag and all
-  flags: Uint8Array;                      // 1 bold, 2 italic, 4 monospaced (MuPDF's flags)
-  asc: Float32Array;                      // ascender share asc/(asc−dsc) from structured text; 0.8 when it has none
+  name: string[];                                    // as the PDF names it, subset tag and all
+  flags: Uint8Array;                                 // FontFlag: 1 bold, 2 italic, 4 monospaced (MuPDF's flags)
+  asc: Float32Array;                                 // ascender share asc/(asc−dsc) from structured text; NaN: none seen
 }
-export interface RawKinds {               // one row per distinct (font object, glyph id)
+export interface RawKinds {                          // one row per distinct (font object, glyph id)
   n: number;
-  font: Uint16Array; gid: Uint32Array;
-  adv: Float32Array;                      // advance, em
-  ink: Float32Array;                      // 4n: ink box in em, y up (x0, y0, x1, y1), from the outline; NaN×4: no ink
-  key: BigUint64Array;                    // the outline key (4.4)
-  outline: string[];                      // the outline's path data (em, y up), kept for shape matching and replay checks
+  font: Int32Array; gid: Int32Array;
+  adv: Float32Array;                                 // advance, em
+  ink: Float32Array;                                 // 4n: ink box, em, y up, from the outline; NaN×4: no ink
+  key: BigUint64Array;                               // the outline key (4.4)
+  outline: string[];                                 // the outline's path data, em, y up
 }
 export interface RawPage {
-  box: [number, number, number, number];  // page.getBounds()
-  ops: RawOps; glyphs: RawGlyphs; paths: RawPaths; images: RawImages;
-  windows: Float64Array;                  // 4 per clip window (device space); window 0 is "no clip"
+  box: Float64Array;                                 // page.getBounds()
+  ops: RawOps; glyphs: RawGlyphs; paths: RawPaths; pictures: RawPictures;
+  windows: Float64Array;                             // 4 per clip window, device space; window 0 is NO_CLIP
 }
-export interface RawOps {                 // one row per device callback, in order (the replay's numbering)
+export interface RawOps {                            // one row per device callback, in order (the replay's numbering)
   n: number;
-  kind: Uint8Array;                       // Op.FILL_PATH … Op.END_TILE
-  seq: Int32Array;                        // PyMuPDF's paint number for paint ops (fill/stroke path, fill/stroke/ignore
-                                          // text, shade, image, image mask), −1 for others
-  window: Int32Array;                     // the clip window in force (index into windows)
-  alpha: Float32Array;                    // the call's alpha × every enclosing group's alpha
-  mask: Uint8Array;                       // 1 inside a soft mask's definition (begin_mask … end_mask)
-  colour: Int32Array; colour2: Int32Array;   // fill (or text) colour 0xRRGGBB, −1 none; colour2: a merged op's stroke
-  ctm: Float32Array;                      // 6n
-  first: Int32Array; count: Int32Array;   // its glyphs, subpath commands or image row
-  extra: Float32Array;                    // 4n: stroke width·√|det ctm|, dash flag, even-odd, blend/group flags
+  kind: Uint8Array;                                  // Op: every callback, layers included
+  seq: Int32Array;                                   // the paint number of a paint op (fill/stroke path, fill/stroke/
+                                                     // ignore text, shade, image, image mask), −1 for others
+  window: Int32Array;                                // the clip window in force; for a clip, the one it pushes
+  alpha: Float32Array;                               // the call's alpha (what page.py tested)
+  galpha: Float32Array;                              // the product of every enclosing group's alpha
+  within: Uint8Array;                                // Within bits: 1 in a soft mask's definition, 2 in a tile's cell
+  colour: Int32Array;                                // fill, stroke or text colour 0xRRGGBB (colour.ts), −1 none
+  ctm: Float32Array;                                 // 6n
+  first: Int32Array; count: Int32Array;              // its glyph rows, path commands or picture row
+  pt: Int32Array;                                    // a path op's first coordinate in paths.pts, −1
+  extra: Float32Array;                               // 4n: paths [line width, dashed, even-odd, 0]; groups [isolated,
+                                                     // knockout, blend mode, alpha]; masks [luminosity]; tiles [xstep, ystep]
 }
-export interface RawGlyphs {               // one row per showGlyph, in walk order
+export interface RawGlyphs {                         // one row per showGlyph, in walk order
   n: number;
-  op: Int32Array; kind: Int32Array;       // kind: RawKinds row (−1 for a ligature follower, glyph id −1)
+  op: Int32Array; kind: Int32Array;                  // kind: RawKinds row, −1 for glyph id −1 (a ligature's follower)
   ucs: Int32Array;
-  trm: Float32Array;                      // 6n: the glyph's text matrix exactly as MuPDF gives it (floats); its device
-                                          // matrix m = trm × its op's ctm is computed by the reading, in doubles
-  flags: Uint8Array;                      // 1 visible to structured text (origin found), 2 a tab there (ActualText)
+  trm: Float32Array;                                 // 6n: the text matrix as MuPDF gives it (e, f: the pen position);
+                                                     // the device matrix trm × ctm is the reading's
+  flags: Uint8Array;                                 // GlyphFlag: 1 visible to structured text, 2 a tab there
 }
-export interface RawPaths {               // the path ops' commands as mupdf walks them, in the path's own space
-  cmd: Uint8Array;                        // 0 move, 1 line, 2 curve, 3 close
-  pts: Float32Array;                      // coordinates: move/line 2, curve 6, close 0 (transform by the op's ctm)
-  start: Int32Array;                      // per path op: its first cmd (ops.first indexes this)
+export interface RawPaths {                          // path ops' commands as MuPDF walks them, in the path's own space
+  cmd: Uint8Array;                                   // Cmd: 0 move, 1 line, 2 curve, 3 close (points: 2, 2, 6, 0)
+  pts: Float32Array;                                 // (transform by the op's ctm)
 }
-export interface RawImages {
+export interface RawPictures {
   n: number;
-  op: Int32Array; kind: Uint8Array;       // IMAGE, IMAGE_MASK (stencil), SHADE
-  box: Float64Array;                      // 4n: the unit square × ctm (images), the shading's bound (shades)
-  px: Int32Array;                         // 2n: pixel size (0 for shades)
-  masked: Uint8Array;                     // the image has a soft mask (getMask())
+  op: Int32Array; kind: Uint8Array;                  // Picture: IMAGE, IMAGE_MASK (stencil), SHADE, TILE
+  box: Float64Array;                                 // 4n: the unit square × ctm (images), the bound × ctm (shadings),
+                                                     // the area × ctm (tiles: the area is in pattern space)
+  px: Int32Array;                                    // 2n: pixel size (0 for shadings and tiles)
+  masked: Uint8Array;                                // an image with a soft mask
 }
 ```
 
@@ -305,8 +315,8 @@ export interface RawImages {
 - then the arrays' bytes, aligned to 8, compressed with zstd level 3 (`node:zlib`).
 
 **Cache file:** `courses/<course>/pipeline/cache/raw/<sha256>.bin`, the key being sha256 of the PDF, the mupdf version,
-`TRACE_VERSION` and the stamp of `trace.ts` and its imports (`colour.ts`, `glyphkeys.ts`). PDFs outside a course (`shared/font_sources/`, the
-voters of 5.6) are cached in `cache/pipeline/raw/` at the repository root (ignored by git).
+`TRACE_VERSION` and the stamp of `trace.ts` and its imports (`colour.ts`, `glyphkeys.ts`). PDFs outside a course
+(`shared/font_sources/`, the voters of 5.6) are cached in `cache/pipeline/raw/` at the repository root (ignored by git).
 - **Size estimate:** 8.84 M glyphs × 37 bytes ≈ 330 MB raw for every course, about 120 MB after zstd, plus paths
   (about 60 MB). Python's page caches and name traces take 393 MB.
 - **Loading** a document is one read and one decompression (a few milliseconds), with arrays viewed in place.
@@ -433,13 +443,13 @@ for each page p:
   page = doc.loadPage(p)
   page.run(the trace device (5.2), identity)     // (directly, annotations included, as PyMuPDF's fz_run_page: a
                                                  //  display list would drop ops with empty bounds, 2.3)
-  st = page.toStructuredText("preserve-ligatures,preserve-whitespace,mediabox-clip,use-cid-for-unknown-unicode")
-      // (mediabox-clip is MuPDF 1.28's name for PyMuPDF's TEXT_CLIP, 64, on by default: it drops characters outside
-      //  the clip path and the page; a bare "clip" would be silently ignored)
+  st = page.toStructuredText("preserve-ligatures,preserve-whitespace,clip,use-cid-for-unknown-unicode")
+      // (clip is PyMuPDF's TEXT_CLIP, 64, on by default: it drops characters outside the clip path and the page)
   walk st: for each char, record its origin on a 0.1 pt grid in `seen`; a "\t" also in `tabs`; for each font
     object not yet measured, its ascender share from the first upright char with a quad of positive height
   mark glyphs: flags |= 1 if an origin within one grid step either way is in seen (3 × 3 cells, as page.py does);
-    flags |= 2 likewise against tabs
+    flags |= 2 if its own cell is in tabs (no slack, as page.py); origins as PyMuPDF's fz_transform_point in C floats,
+    cells by Python's round (ties to even)
   destroy st, page (after every callback wrapper is gone)
 for the document's distinct (font, gid): outline, ink box and key (4.4, one SVG writer pass)
 destroy doc
@@ -462,34 +472,37 @@ One `mupdf.Device` with every callback. In each:
 **The state the device keeps:**
 - **The clip stack.** Each entry is a window index. `clipPath` and `clipStrokePath` push the window
   `current ∩ path.getBounds(stroke, ctm)`; `clipText` and `clipStrokeText` push `current ∩ text.getBounds(stroke,
-  ctm)`; `clipImageMask` pushes `current ∩ (unit square × ctm)`. `beginGroup` and `beginMask` push the current window
-  again, and `popClip`, `endGroup` and `endMask` pop.
-- **The alpha stack:** `beginGroup` pushes `current × alpha`.
+  ctm)`; `clipImageMask` pushes `current ∩ (unit square × ctm)`. `beginMask` pushes the current window again: a soft
+  mask is a clip, defined between `beginMask` and `endMask` and ended by the `popClip` after its content. `popClip`
+  pops. Groups are not clips.
+- **The alpha stack:** `beginGroup` pushes `current × alpha`, `endGroup` pops.
 - **The mask depth:** `beginMask` increments it and `endMask` decrements it. An op inside a mask's definition gets
-  `mask = 1`.
+  `within |= MASK`.
 - **Tiles.** `beginTile` returns 0 (MuPDF then runs the cell's content once, in pattern space). The device records the
-  tile op with the area it fills as one image row of kind SHADE (a pattern fill), and marks every op until `endTile`
-  with `mask = 1`. So pattern cells are never items, and the patterned area is one picture-like item. Replay forwards the
-  whole `beginTile` … `endTile` run.
-  - Whether `area` arrives in device space or needs the tile's ctm is checked in task 1.3 on N5 GC 2014 P (8 tiles):
-    the row's box must cover the hatching as rendered.
+  tile op with the area it fills as one picture row of kind TILE, and marks every op until `endTile` with
+  `within |= TILE`. So pattern cells are never items, and the patterned area is one picture-like item. Replay forwards
+  the whole `beginTile` … `endTile` run.
+  - `area` is in pattern space: `area × ctm` covers the hatching as rendered (task 1.3, N5 GC 2014 P page 9: its 8
+    tiles are the axle circles, each window the circle's clip inside `area × ctm`).
+- **Errors.** A callback must not throw into MuPDF (a JS exception unwinding through its C frames skips its cleanup),
+  so each callback catches, keeps the first error and the trace throws it after the page's run.
 
 **Per callback:**
-- **`fillText`, `strokeText`, `ignoreText`, `clipText`:** `text.walk({showGlyph(font, trm, gid, ucs)})`.
+- **`fillText`, `strokeText`, `ignoreText`, `clipText`, `clipStrokeText`:** `text.walk({showGlyph(font, trm, gid,
+  ucs)})`.
   - Each call appends a glyph row: the font row (by pointer, added on first sight with name, flags and a kept wrapper),
     the kind row (by (font row, gid); none for gid −1), `ucs`, and `trm` (the op row holds the ctm).
-  - `ignoreText` and `clipText` glyphs are recorded with their op kind, so readings can ignore them.
-  - Text colour: the colour index of (colorspace name, color).
-- **`fillPath`, `strokePath`:** `path.walk` appends commands and points to `RawPaths`, in the path's own space.
-  - Stroke ops record `width = stroke.getLineWidth() × √|det ctm|` and a dash flag (`getDashes()` non-empty).
-  - A `strokePath` immediately after a `fillPath` whose commands, points and ctm are identical becomes a merged op: the
-    fill's row gains `colour2`, and the stroke row is kept with `kind = MERGED_STROKE`, so the op numbering stays the
-    callback numbering.
-  - This is PyMuPDF's "fs" merge (`jm_append_merge`: a stroke right after a fill with the same items).
-- **`fillImage`, `fillImageMask`:** an image row with `box = Rect.transform([0, 0, 1, 1], ctm)`, the pixel size and
-  `masked`.
-- **`fillShade`:** an image row of kind SHADE, box `shade.getBounds(ctm)`.
-- **`beginLayer`, `endLayer`:** ignored.
+  - `ignoreText` and clip-text glyphs are recorded with their op kind, so readings can ignore them.
+  - Text colour: `colour.ts`'s 0xRRGGBB.
+- **`fillPath`, `strokePath`, `clipPath`, `clipStrokePath`:** `path.walk` appends commands and points to `RawPaths`,
+  in the path's own space.
+  - Stroke ops record the stroke state's line width (the reading scales it by √|det ctm|, as PyMuPDF did) and a dash
+    flag (`getDashes()` non-empty).
+  - PyMuPDF's "fs" merge (a stroke whose items equal the drawing before it, a fill) is a reading, in `paths.ts` (5.7),
+    not the trace: it is PyMuPDF's rule, not what the PDF says.
+- **`fillImage`, `fillImageMask`:** a picture row with box `[0, 0, 1, 1] × ctm`, the pixel size and `masked`.
+- **`fillShade`:** a picture row of kind SHADE, box `shade.getBounds() × ctm`.
+- **`beginLayer`, `endLayer`:** ops with nothing else.
 
 ### 5.3 Visibility
 
@@ -647,6 +660,13 @@ For each fill or stroke path op (a merged fill+stroke is one), from its raw comm
    - **curve:** item `c(last, p1, p2, p3)`; `linecount = 0`;
    - **close:** if `linecount == 3`, the 3 lines plus the closing one become `re` when axis-aligned (`jm_checkrect`'s
      test and orientation). Otherwise a closing `l(last, first)` if `last ≠ first`. Then `havemove = 0`.
+
+   A path with no items (moves only) is no drawing, and `get_drawings` gave it no paint number: `pagediff` maps
+   drawing numbers by those before them.
+   **The "fs" merge** (moved here from the trace in task 1.3): a stroke whose items equal those of the drawing
+   `get_drawings` appended just before it, a fill, joins that fill, which gains the stroke's colour and width
+   (`jm_append_merge`: "just before" is the last entry appended, a drawing, clip or group in extended mode; text
+   appends nothing, so text between them does not break a merge).
 2. **Parts** (`page._parts`):
    - subpaths start where an item does not begin within 0.01 pt of the last end, and at every `re` or `qu`;
    - subpaths whose boxes come within `SPLIT` (10 pt) are grouped by union-find over a uniform grid of 10 pt cells
@@ -854,7 +874,7 @@ Each is one commit and is done when its tests pass and its check holds.
 |---|---|---|---|---|
 | 1.1 | Character classes: generator, table, module | `tools/gen_chars.py`, `shared/chars.json`, `core/chars.ts` | — | `chars.test.ts`; every code point of the papers' text classifies as Python does (a script over the census's characters). |
 | 1.2 | mupdf helpers, colour conversion, outline keys and ink boxes | `pdf/mupdf.ts`, `colour.ts`, `glyphkeys.ts` | 1.1 | tests; colours identical to Python on the three documents of 2.3; AH Mathematics 2017 P's 860 glyphs outlined in under 0.5 s. Done: 91,450 of 91,450 colours; 208 ms. |
-| 1.3 | The trace device and `traceDoc` | `pdf/trace.ts` | 1.2 | `trace.test.ts`; the census numbers of 2.1 reproduced for 10 PDFs; Higher Physics 2023 P traced in under 5 s. |
+| 1.3 | The trace device and `traceDoc` | `pdf/trace.ts` | 1.2 | `trace.test.ts`; the census numbers of 2.1 reproduced for 10 PDFs; Higher Physics 2023 P traced in under 5 s. Done: 4 of 10 the same, the rest only gaining ops a display list culls; 2.1 s; every course's 476 PDFs in 110 s on one core, none failing. |
 | 1.4 | Raw encoding and the cache | `pdf/raw.ts` | 1.3 | `raw.test.ts`; every PDF of N5 Physics traced and cached; sizes recorded. |
 | 1.5 | Faces, symbols, names; the face table; re-keying | `pdf/faces.ts`, `symbols.ts`, `names.ts`, `shared/vocabulary.json` (`faces`), `tools/rekey.ts`, `shared/glyph_keys.json` | 1.4 | tests; the 125 hand-named keys found again (via `cache/oracle/glyph_keys.json`); frozen names written; unresolved count per course ≤ Python's. |
 | 1.6 | Paths, drawings, pictures, paint-outs | `pdf/paths.ts` | 1.4 | `paths.test.ts`; drawings of N5 Physics and N5 GC match Python's (classes 2-5 only). |
@@ -876,8 +896,9 @@ Each is one commit and is done when its tests pass and its check holds.
   device. Both are direct runs of the same page; the 0.1 pt grid with one cell of slack is Python's own.
 - **Votes per course.** A glyph named by votes in one course is not named in another. The frozen names and the shared
   voters cover today's cases.
-- **Memory.** A worker holding Higher Physics 2023 P open: measured in task 1.3, reported to
-  `run-and-tools.md`'s pool sizing.
+- **Memory.** Tracing Higher Physics 2023 P peaks at about 230 MB resident (task 1.3); its trace's arrays are 21 MB
+  before compression, the largest of any PDF (the next is 6 MB). A worker's documents are measured with the pool
+  (task 4.3).
 
 ## 11. Changes to the architecture
 

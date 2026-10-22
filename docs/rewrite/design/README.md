@@ -157,9 +157,9 @@ named.
 3. **Glyph keys from outlines.** MuPDF's SVG writer gives every glyph's outline: 860 glyphs of AH Mathematics 2017 P
    in 140 ms, merging into 249 outlines as Python's keys did. The outline is the key, and gives exact ink boxes,
    replacing 64 px/em renders tied to the rasteriser (`stage1-pdf.md` 4.4).
-4. **Structured text's clip option** is spelled `mediabox-clip` in MuPDF 1.28 and is on by default. It follows clip
-   paths: revised Higher 2014 P page 11 drops 73 characters. The design had a bare `clip`, which MuPDF ignores silently
-   (`stage1-pdf.md` 5.1).
+4. **Structured text's clip option** is on by default in MuPDF 1.28 and follows clip paths: revised Higher 2014 P page
+   12 drops 73 characters (`clip=no` keeps them). Task 1.3 found `clip` is its current name and `mediabox-clip` the
+   deprecated one, not the other way round (`stage1-pdf.md` 5.1).
 5. **Replay through tiling patterns** must pass tile id 0 and return 0, or a cached tile would skip ops and shift the
    numbering. Checked: rasters identical on three pages with tiles (`stage1-pdf.md` 5.10).
 6. **CMYK pictures** are converted as replay forwards them (472 in 216 ms on AH Physics 2019 P, embedded as JPEG),

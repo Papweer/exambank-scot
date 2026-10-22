@@ -139,7 +139,7 @@ generation as PyMuPDF 1.28.2), MathJax 4.1.3 and Playwright's Chromium, on the p
 | Every callback allocates wrapper objects | 1.4 million callbacks are most of the heavy page's 2-3.5 s. Acceptable, given the raw trace is cached. |
 | A crash dropping a display list at exit | Every wrapper a device callback receives is destroyed inside the callback; a list's paths die with it. |
 | `fill_shade` wraps without a reference | The trace unregisters the wrapper instead of destroying it. |
-| Structured text clips by default | MuPDF 1.28's `mediabox-clip` is PyMuPDF's `TEXT_CLIP` (64), on by default, and follows clip paths: kept, as Python's visibility relies on it. |
+| Structured text clips by default | MuPDF 1.28's `clip` is PyMuPDF's `TEXT_CLIP` (64), on by default, and follows clip paths: kept, as Python's visibility relies on it. |
 | Tiles in a replay | A filter device passes tile id 0 and returns 0, so the cell's content always runs and the op numbering stays the trace's (rasters identical on three pages with tiles). |
 
 ## 4. The design
