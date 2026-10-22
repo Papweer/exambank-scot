@@ -462,9 +462,9 @@ either.
 
 | Course | Exam | Needs | Notes |
 |---|---|---|---|
-| Design and Manufacture | N5: 80 marks, 1 h 45. Higher: 80, 2 h 15. AH: 80, 2 h 15 | *colour*, *writing*, *answers*, *criteria* | Colour photographs and drawings of products. N5 answers in the paper (sketch boxes); Higher and AH in an answer booklet that is not published. AH Section 1 on the learner's own research, marked by bands |
+| Design and Manufacture | N5: 80 marks, 1 h 45. Higher: 80, 2 h 15. AH: 80, 2 h 15 | *colour*, *writing*, *answers*, *criteria* | Colour photographs and drawings of products. N5 answers in the paper (sketch boxes); Higher and AH in an answer booklet that is not published (the builder's booklet gives each part N5's space a mark). AH Section 1 on the learner's own research, marked by bands: kept, each part answered on its own. On the site (2026-10-22): N5 2014-2026 but 2016 (its paper not found), Higher 2015-2026, AH 2022-2026 (2016-2019's papers not found, only their schemes) |
 | Engineering Science | N5: 110 marks, 1 h 50. Higher: 110, 2 h 30. AH: 75, 2 h 30 | *sheets*, *notation*, *answers* | Data booklets (N4/N5 7 pages, Higher 11, AH 21). Circuit, logic and pneumatic diagrams and flowcharts to complete; code in PBASIC beside Arduino C, faults in bold. AH's answer booklet has worksheets |
-| Graphic Communication | N5: 80 marks, 2 h. Higher: 90, 2 h 30. AH: 90, 2 h 30 | *colour*, *material*, *answers* | Colour supplementary sheets (layouts, renders; Higher and AH every year). Orthographic, sectional, isometric and exploded drawings; drawn options to tick; colour carries meaning |
+| Graphic Communication | N5: 80 marks, 2 h. Higher: 90, 2 h 30. AH: 90, 2 h 30 | *colour*, *material*, *answers* | Colour supplementary sheets (layouts, renders; Higher and AH every year): shown as printed, page images beside the questions that use them (Practice's panel, the question page's tab, a built paper's insert), turned pages upright, spreads side by side. Orthographic, sectional, isometric and exploded drawings, drawn as printed; drawn options to tick, ticked on paper; colour carries meaning. On the site (2026-10-22): N5 2014-2026, Higher 2015-2026, AH 2016-2026 but 2017 (its paper not found) |
 | Electronics | N5 only: 60 marks, 1 h (Practical Electronics until 2025–26) | *sheets*, *notation* | A 4-page data sheet; circuit calculations. No paper in 2022 and 2023 |
 | Fashion and Textile Technology | N5: 30 marks, 1 h. Higher: 45, 1 h 30 | *colour*, *writing* | Pictures of garments in the paper |
 | Health and Food Technology | N5: 60 marks, 1 h 50. Higher: 60, 2 h. AH: 50, 2 h 30 | *writing* | Dietary tables in the questions; answers follow current dietary advice and date |
@@ -529,7 +529,9 @@ Judged by what each step opens up (a recommendation; the next subject is the mai
 3. **The social subjects and business**: sources beside their questions, the learner's options, answer booklets,
    marking principles; History and Geography have the most candidates.
 4. **Pictures and drawings**: Geography's maps, Art and Design, Photography, Graphic Communication, Design and
-   Manufacture (colour, resolution, permission); Computing Science's code and Accounting's statements.
+   Manufacture (colour, resolution, permission); Computing Science's code and Accounting's statements. Done: Computing
+   Science (2026-10-21); Graphic Communication and Design and Manufacture (2026-10-22: supplementary sheets as page
+   images, CMYK photographs, turned and two-page sheets; `docs/adding_a_course.md`'s pitfalls).
 
 Each new page or panel (sources beside a question, choosing one's options) goes through a round of concepts first
 (`docs/website_design.md`).

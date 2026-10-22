@@ -148,6 +148,13 @@ Pitfalls:
 - A paper kept only as its A3 enlargement (scotpapers' AH Computing Science 2018: 841.89 x 1190.55 pt pages, its 11 pt
   text at 15.6) is scaled back to A4 by `tools/to_a4.py` before anything reads it: every tool's sizes and places are
   in points tuned on A4.
+- A paper's supplementary sheets (Graphic Communication's colour layouts, renders and drawings, "shown opposite") go
+  in `<year>_supp.pdf`, its pages as printed. The SQA publishes them as a file of their own from about 2018; before,
+  they are bound into the question paper's back (N5 2015-2017, Higher 2015 and 2017): split them off, the paper keeping
+  only its own pages (the index tools number its pages). `tools/supplements.py` indexes them (step 3).
+- A course whose old papers are nowhere (AH Design and Manufacture 2016-2019: only their schemes; AH Graphic
+  Communication 2017; N5 Design and Manufacture 2016, its Wayback captures cut short) starts where they start: note
+  the gap in `docs/subjects.md`.
 
 ## 2. `course.json`
 
@@ -237,6 +244,15 @@ Pitfalls:
   as printed and only the editor uses the conversion, warning that it may have mistakes (`docs/data_format.md`,
   "Originals"). The structure check then also checks each frame's original ("original of …": none should fail). The
   conversion is still made and checked as for any course: it is what the editor and search use.
+- A course answered in an answer booklet the SQA does not publish (Higher and AH Design and Manufacture): `"answers":
+  "booklet"` and `"answer_space_like"`, a course answered in its papers whose median space a mark the booklet's parts
+  take (`tools/answer_space.py`; N5 Design and Manufacture's, 65.9 pt).
+- Sections the papers number but do not name (Design and Manufacture's "SECTION 1 — 60 marks"): the series'
+  `sections` and `exam` names are the site's own (its filters, a full exam's parts); the family's booklet prints the
+  sections numbered only, as the papers do (`sectionNames: false` in `site/js/profiles.js`).
+- A new subject family (Graphic Communication and Design and Manufacture: `technologies`) needs its kinds
+  (`shared/classification/kinds/<family>.md`), its command words (`tools/export_site.py`'s `FAMILY_COMMANDS`) and its
+  profile (`site/js/profiles.js`: names, cover lines, booklets) before the export.
 
 ## 3. The indexes
 
@@ -245,6 +261,7 @@ COURSE=<course> .venv/bin/python tools/words.py      # word boxes per page (cach
 COURSE=<course> .venv/bin/python tools/questions.py  # each question's regions (index/<paper>.json)
 COURSE=<course> .venv/bin/python tools/marking.py    # each scheme's answers and rows
 COURSE=<course> .venv/bin/python tools/parts.py      # each written question's parts and marking rows
+COURSE=<course> .venv/bin/python tools/supplements.py   # supplementary sheets, where a paper has them
 ```
 
 Each prints a line per paper: check the question numbers run without gaps and the parts have marking rows. Where a
@@ -285,7 +302,8 @@ Pitfalls:
 - Shifted fonts (a line's codes 29 off: "(D)" for "(a)", ")RU WKH" for "For the": AH Chemistry 2016-2019, N5 2020):
   the converter reads them through the glyphs' names, but the index tools read the text layer, so their labels are
   injected (`parts_overrides.json`). Search the word cache for "WKH" and labels like "(D)", "(E)", "(LL)".
-- A ninth part, letter (i) after (h) (AH Chemistry 2020 Q12): the labels' vocabulary stops at (h), so it is injected.
+- A ninth part, letter (i) after (h) (AH Chemistry 2020 Q12): the labels' vocabulary stops at (h), so it was
+  injected; `parts.ninth_letter` now reads it (below).
 - A question's own "Total marks 14" is not a booklet cover's "Total marks —" (N5 2014 lost a question's last page).
 - A scheme's question column can move from page to page (Revised AH 2013): a column rule that only looks right of
   the first number found keeps the rest.
@@ -312,6 +330,27 @@ Pitfalls:
 - A stray mark in a scheme's question column ("`" before Higher Computing Science 2021 Q17's "(c)") is no text before
   the label; items printed "A" and "B" without brackets (N5 2016 Q19(b)(iii)) are injected, in the paper and in the
   scheme (`ms_inject`).
+- Supplementary sheets: `supplements.py` reads each sheet's heading ("SUPPLEMENTARY SHEET 2 for use with question 1
+  (a) (i), (ii) and (iv)"), a page turned (its text running up or down: shown upright on the site), a sheet across two
+  pages (a picture or drawing crossing the fold, or ink up to it), and the questions that name a sheet in their text.
+  Check its line per paper: every sheet with the questions it is for, covers and blank pages ("DO NOT WRITE ON THIS
+  PAGE", acknowledgements) left out.
+- A question can run over ten pages (N5 Design and Manufacture's Q1, the workshop question): the index tools' limit
+  is `common.MAX_PAGES` (16).
+- Graphic Communication and Design and Manufacture set most parts up before their label ("The company uses a cloud
+  storage service." over its drawing, then "(b) Describe …"): that lead-in, starting at the label column of the part
+  before or further left, under that part's own lines, is the next part's (`parts.lead_ins`; about 110 parts of the other
+  courses moved with it, all corrections; its first sentence may run over its paragraph's first lines). A sub-part's
+  heading with its mark over its label ("Figure 1  1" over "(i) ____") is the sub-part's (`parts.headed`); roman
+  labels before a question's first letter are a figure's callouts ("(iii)" beside a flyer's paragraph, Higher Graphic
+  Communication 2026 Q5: `parts.callouts_dropped`).
+- A part printing its mark over sub-labels that print none ("(c) Identify … 4" over "(i) Text wrap", "(ii) Reverse")
+  has items, not parts (`parts.items_dropped`); a scheme row labelled "(i)" over "to" over "(iv)" is its parent's
+  (`parts.ranged`); a ninth letter (i) after (h), at the letters' column or followed by another "(i)", is a letter
+  (`parts.ninth_letter`).
+- "For questions 1 and 2 …" over the first question's number (Higher Graphic Communication 2025-2026) is the first
+  question's (`questions.ahead`); a scheme's number under its page's "Question" header in another weight still opens
+  its table (Higher Graphic Communication 2016 Q4).
 
 ## 4. The classification files' facts
 
@@ -360,6 +399,13 @@ Pitfalls:
   fourth level of parts, `d.i.B.I`.
 - A cover's total counts one of two sections the candidate chooses between ("Total marks — 80", "Attempt EITHER
   Section 2 OR Section 3", each 25): the questions add up to 105, which `facts.either` reads from the cover.
+- Graphic Communication prints a mark a line without labels ("State the name of the line types shown" over three
+  lines, "1" by each): their sum is the part's when the scheme's add up to it. A part's mark printed on its parent's
+  line is its first sub-part's when that prints none (Higher Graphic Communication 2026 Q1 (h)); the converter's
+  slots take it so too. A section's own choice ("Candidates should attempt EITHER question 1 OR question 2": AH Design
+  and Manufacture 2022-2023) counts once in the cover's total.
+- `facts_overrides.json` can mark a label the scheme gives no row of its own (a mark for each of (A) and (B) under a
+  row for the part) and unmark one with `null`.
 
 ## 5. Conversion
 
@@ -431,7 +477,10 @@ Pitfalls:
   reads only the new PDFs, the others' harvests are cached, and lists what changed: look at every changed width
   before keeping it), then `tools/mathjax_glyphs.py` (MathJax's digits and circled numbers come from sqa-font), the
   layout fixtures (`tools/tests/make_layout_fixtures.py`) and `npm run test:layout`, or the layout tests fail on a
-  few hundredths of a point. `--check` shows the changes without writing.
+  few hundredths of a point. `--check` shows the changes without writing; compare the kerning pairs with the last
+  build's too (`site/fonts/metrics.json` in git): a pair lost is a pair whose occurrences stopped agreeing (Graphic
+  Communication's supplementary sheets, now left out of the sources, lost "AV" and "AW", and AH Physics 2023 Q4 its
+  layout check). The new papers' widths changed Ø (1345 to 1405), ® (Trebuchet 2010's 924) and the italic space.
 - A word list that grows for one course can swallow another's content: adding "for" to the scheme header words
   (AH Mathematics' "Marks awarded for") made N5 2022 Q9's "Mark for p/T = constant" a header row, its fraction bars
   furniture. Words that only make a header together go in as a pair.
@@ -449,6 +498,25 @@ Pitfalls:
   paper. When a rule comes to read what was given by hand (struck-through working, `\cancel`, after the AH review),
   remove the hand entry: a stored answer goes with a formula overlapping its box by half, and a line the rules now read
   as two formulas can take the old whole-line answer twice.
+- Photographs in CMYK JPEGs (Adobe's inverted CMYK: Design and Manufacture's product photographs, and 128 of AH
+  Physics', 36 of Higher Physics', 16 of N5 Computing Science's, 3 of N5 Physics') draw inverted or black in browsers,
+  though MuPDF draws them right: the figure files carry them re-encoded as RGB JPEGs as MuPDF draws them
+  (`drawings._rgb_pictures`), and the structure check fails a figure file still holding one (`cmyk`).
+- A technical drawing is no table: its light grey projection lines, coloured (red) dimension lines and black ones
+  with an arrowhead at each end, with their extension lines, made grids of Graphic Communication's orthographic views
+  until `tables.py` left out rules lighter than `LIGHT` or coloured beyond `HUE` and components holding a dimension
+  line. The first version (any rule ending at any small filled shape) turned AH Computing Science's UML class diagram
+  into a figure (its inheritance arrows' heads), and the first clip-window rule for photographs (`page.OWN`) left AH
+  Mathematics' masked bracket images unclipped: both caught by the sweep. Read every course's sweep after a rule for
+  a new subject's drawings.
+- A picture can sit under another's clip window (a page of photographs side by side): a window is the picture's own
+  only when most of it lies on the picture (`page.OWN`), or a tonearm's photograph was cut to its neighbour's. A glyph
+  printed twice at the same place at sizes within 15% (a "66" in a drawn circle, overprinted bold) is one glyph
+  (`page.OVERPRINT`).
+- An acknowledgements page closing a paper ("Acknowledgement of copyright", the sources of its photographs) is
+  furniture, not the last question's; so are headings with a horizontal bar, U+2015 ("SECTION 1 ― 60 marks").
+- Graphic Communication's and Design and Manufacture's papers print their mock pages, logos and adverts in many faces
+  (`"unknown_faces": "drawn"`): their text is drawn into the figure; check a sample of the figures look as printed.
 
 ## 6. The classification
 
@@ -531,6 +599,17 @@ Pitfalls:
   candidates were able …" or describe a common error ("Many described the code to change instead of …"). Read each
   listed comment and decide it with `--set` and `--keep` rather than `--apply` all.
 - Cost so far besides: Computing Science (N5, Higher, AH together) $7.6.
+- Graphic Communication and Design and Manufacture (the `technologies` family, kinds drawing, reading, procedure,
+  calculation, analysis, explanation and recall) have no item statistics after their schemes: their challenging
+  labels are checked against the reports alone.
+- Their reports come in more shapes: 2026's headings "1(a)(i)" on a line of their own, without "Question"; the
+  coursework's comments ("Assignment", "Project": tasks numbered "1(b)", "Question 1(a)" for a task in Higher
+  Computing Science 2025) between a paper's lists, which the reader now stops at (Higher Computing Science 2025's had
+  been read as the paper's Q1-Q3); "1(c)(i)(ii)" for two parts; "1(a) …" under "Question 1"; "This question was not
+  answered well". Reports that name parts inside sentences ("Most candidates answered question 2(a) well": Higher
+  Graphic Communication 2023-2026) are prose, read by hand into `reports/prose.json`, and left out of
+  `reports_by_part`. After a change to the reader, run it on every course and compare `course_reports.json`: each
+  change must be a correction, and `classify.py challenging` on those courses still agree.
 
 ## 7. Review, export and the site
 
@@ -569,6 +648,12 @@ Pitfalls:
 - New command words (Chemistry's "write", "balance the", "circle") change the other courses' labels too: list the
   sentences they match on every course before exporting (old Higher Physics' "Write your answers to questions 21 to
   32 in the answer book" and an AH Physics label "balance" did).
+- A course with supplementary sheets: the export writes each paper's sheets (`res/<paper>-supp.json` and page images,
+  JPEG for photographs, PNG for line art, the footer cut), the index entry's `supp` names a question's sheets, and
+  the build puts them in `course.json` (`supps`). Check a question using one in Practice (the sheets panel opens it
+  with the question, one at a time), its question page (the "Supplementary sheet" tab), a turned sheet upright, a
+  two-page sheet side by side, and a built paper's insert (its own cover, each sheet's heading with the built paper's
+  question numbers).
 
 ## Finishing
 
