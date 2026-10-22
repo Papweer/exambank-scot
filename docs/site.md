@@ -189,7 +189,8 @@ The papers credit others' photographs, logos, designs and extracts on a last pag
 by question and part. `tools/credits.py` carries each credit to its question (the question's `credits`:
 `docs/data_format.md`), leaving out the setter's "SQA has made every effort to trace the owners…" note (its address
 theirs). Wherever a question is drawn in full (Practice, Browse's previews and a question's page), its credits are
-under it in its sheet, those of the parts drawn (`ui.js`'s `creditsOf`, `sheet`); thumbnails leave them out. A built
+under its sheet, off the paper, those of the parts drawn (`ui.js`'s `creditsOf`, `sheetInto`); thumbnails leave them
+out. A built
 paper prints them on each booklet's last page, as the papers do (`booklet.js`'s `bdCreditPages`, in the recipes'
 `pad` step): the booklet's questions by their numbers in the paper, the parts kept as relabelled, low on a blank page
 when short, from the top over as many pages as it takes when long.

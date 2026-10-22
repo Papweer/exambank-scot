@@ -413,7 +413,8 @@ function fillDesks(root) {                                 // question and schem
       const q = C.q[id];
       const e = C.byId[id], base = browseKeep(e), keep = withRevealed(id, base);
       if (scheme && q.type === "mcq") answeredInto(desk, q, e.answer, { pad: 20 });   // (the question, its answer boxed)
-      else { const d = scheme ? drawScheme(q, keep) : drawQuestion(q, { keep, cut: partsCut(e), shown: shownAnyway(id, base) }); if (d) desk.appendChild(sheet(d, { pad: scheme ? 14 : 20 })); }
+      else if (scheme) { const d = drawScheme(q, keep); if (d) desk.appendChild(sheet(d, { pad: 14 })); }
+      else sheetInto(desk, drawQuestion(q, { keep, cut: partsCut(e), shown: shownAnyway(id, base) }), { pad: 20 });
       fit(desk.parentElement);
     }, () => { desk.innerHTML = `<p class="hint">Could not load this question.</p>`; });
   }
@@ -459,7 +460,7 @@ function renderQuestion(main, id) {
     </div>`;
   const desk = $("#desk", main), base = partsShown(e, null, filterOnCourse()), keep = withRevealed(id, base);   // (its parts off the current course cut)
   if (tab === "supp") desk.innerHTML = supps.map(s => `<figure class="b-supp"><figcaption>${esc(s.title)}</figcaption>${sheetPages(s)}</figure>`).join("");   // (its sheets as printed: a page opens full size)
-  else if (tab === "question") desk.appendChild(sheet(drawQuestion(q, { keep, cut: partsCut(e), shown: shownAnyway(id, base) })));
+  else if (tab === "question") sheetInto(desk, drawQuestion(q, { keep, cut: partsCut(e), shown: shownAnyway(id, base) }));
   else if (q.type === "mcq") answeredInto(desk, q, e.answer);
   else { const s = drawScheme(q, keep); if (s) desk.appendChild(sheet(s, { pad: 14, cls: "scheme-sheet" })); }
 }

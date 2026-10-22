@@ -228,7 +228,7 @@ const thumbObserver = new IntersectionObserver(entries => {
       let s = thumbs.get(key);
       if (!s || s.isConnected) {
         const d = drawQuestion(C.q[id], { marks: false, keep });
-        s = sheet(d, { pad: 16, pref: 99, cls: "thumb-sheet", credits: false });
+        s = sheet(d, { pad: 16, pref: 99, cls: "thumb-sheet" });
         thumbs.set(key, s);
       }
       box.appendChild(s);

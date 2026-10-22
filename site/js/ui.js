@@ -21,7 +21,8 @@ const ADAPTED = { q: "Modified from an original question © Qualifications Scotl
 const NOTE_ROOM = 20;                                      // pt: the sheet's margin under a question with the line in it
 // The acknowledgements a question's paper printed for others' material in it (photographs, logos, extracts:
 // tools/credits.py), those of the parts drawn (drawn: the keys of the pieces drawn; a credit naming no part is the
-// whole question's): under the question in its sheet (sheet), on a built paper's last page (booklet.js)
+// whole question's): under the question's sheet, off the paper, in Browse and Practice (sheetInto), on a built paper's
+// last page (booklet.js)
 const CREDITS_HEAD = "Acknowledgement of copyright";
 const creditsOf = (q, drawn = null) => (q?.credits || []).filter(c => !c.parts?.length || !drawn || c.parts.some(p => drawn.some(k => k === p || k.startsWith(`${p}.`))));
 const creditRef = (c, labelOf = label) => [(c.parts || []).map(labelOf).join(" and "), c.what].filter(Boolean).join(" ");   // "(b) Fig 4A"
@@ -313,11 +314,16 @@ document.addEventListener("click", ev => {
   revealed.set(t.dataset.id, set);
   render();
 });
+// a question drawn (drawQuestion's) on its sheet into a desk, its credits under the sheet
+function sheetInto(desk, d, opts) {
+  desk.appendChild(sheet(d, opts));
+  if (d.credits?.length) desk.insertAdjacentHTML("beforeend", creditsHtml(d.credits));
+}
 // a multiple-choice question with its answer boxed in green, into a desk (where its options are not marked out in the
 // data, its letter under it)
 function answeredInto(desk, q, answer, opts = {}) {
   const d = drawQuestion(q, { answer });
-  desk.appendChild(sheet(d, opts));
+  sheetInto(desk, d, opts);
   if (!d.answered) desk.appendChild(answerKey({ answer }));
 }
 function drawScheme(q, keep = null) {                       // (keep: the parts whose rows are drawn, as drawQuestion's)
@@ -334,9 +340,8 @@ function scaleBox(el, z, w = el.offsetWidth, h = el.offsetHeight) {
   el._z = z;
 }
 // a white sheet holding drawn content at a scale: `pref` px per pt, fitted down to its container's width (app.js's fit);
-// note: a modified question's line (ADAPTED's kind), in the sheet's lower corner, the margin under the content enough
-// for it; credits: the question's acknowledgements, under it (none where credits is false: a thumbnail)
-function sheet({ el, w, h = null, note = null, credits: cs = null }, { pad = 22, pref = null, cls = "", credits = true } = {}) {
+// note: a modified question's line (ADAPTED's kind), in the sheet's lower corner, the margin under the content enough for it
+function sheet({ el, w, h = null, note = null }, { pad = 22, pref = null, cls = "" } = {}) {
   const outer = document.createElement("div");
   outer.className = `sheet ${cls}`;
   const inner = document.createElement("div");
@@ -344,11 +349,9 @@ function sheet({ el, w, h = null, note = null, credits: cs = null }, { pad = 22,
   const under = note ? Math.max(pad, NOTE_ROOM) : pad;
   Object.assign(inner.style, { padding: `${pad}px ${pad}px ${under}px`, width: `${w + 2 * pad}px` });
   inner.appendChild(el);
-  const credited = credits && cs?.length;
-  if (credited) inner.insertAdjacentHTML("beforeend", creditsHtml(cs));
   if (note) inner.insertAdjacentHTML("beforeend", `<div class="q-adapted">${esc(ADAPTED[note])}</div>`);
   outer.appendChild(inner);
-  outer._fit = { w: w + 2 * pad, h: h == null || credited ? null : h + pad + under, pref };   // (h: measured when first fitted if not known)
+  outer._fit = { w: w + 2 * pad, h: h == null ? null : h + pad + under, pref };   // (h: measured when first fitted if not known)
   return outer;
 }
 
