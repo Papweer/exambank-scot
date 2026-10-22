@@ -1,15 +1,20 @@
-// Rows, words (and, with tasks 2.4-2.5, lines and chunks) of sampled pages against Python's (tools/rows_json.py;
-// stage1-text 8; until stage 5).
+// Rows, words, lines and chunks of sampled pages against Python's (tools/rows_json.py; stage1-text 8; until stage 5).
 //   node pipeline/tools/rowsdiff.ts [COURSE/SOURCE:PAGE...]      the 40 pages of SAMPLE when none is named
 // A glyph is its origin (x, y): characters the page model names otherwise (accepted, pagediff) don't count. Rows are
-// compared as a set, then in order: boxes from ink (accepted) can move a row in the order, whose key is its top.
+// compared as a set, then in order: boxes from ink (accepted) can move a row in the order, whose key is its top. Chunks
+// are compared on the lines both have, cut with Python's text profile and the inputs rows_json.py names.
 
 import { execFileSync } from "node:child_process";
 import path from "node:path";
 import { allCourses, loadCourse } from "../core/course.ts";
 import { ROOT } from "../core/root.ts";
 import { buildNames } from "../pdf/names.ts";
+import { isSpace } from "../core/chars.ts";
+import type { Box } from "../core/geom.ts";
+import { pyRound } from "../core/py.ts";
 import { loadDoc, type PageModel } from "../pdf/page.ts";
+import { DrawKind } from "../pdf/paths.ts";
+import { chunks } from "../text/chunks.ts";
 import { buildLines, buildRows } from "../text/rows.ts";
 
 /** two pages a course (its latest paper's 4th page, its scheme's 4th), and the pages the design names */
@@ -30,13 +35,15 @@ const byCourse = new Map<string, string[]>();
 for (const s of specs) { const [c, rest] = s.split("/") as [string, string]; (byCourse.get(c) ?? byCourse.set(c, []).get(c)!).push(rest); }
 
 let pages = 0, rowsSame = 0, rowsDiff = 0, wordsSame = 0, wordsDiff = 0, ordered = 0, linesSame = 0, linesDiff = 0, linesOrdered = 0;
+let chunksSame = 0, chunksDiff = 0;
 for (const [c, list] of byCourse) {
-  const course = loadCourse(c), names = buildNames(course);
+  const course = loadCourse(c), names = buildNames(course), options = course.config.options ?? "ABCDE";
   const lines = execFileSync(path.join(ROOT, ".venv", "bin", "python"), [path.join(ROOT, "tools", "rows_json.py"), c, ...list],
     { env: { ...process.env, COURSE: c }, maxBuffer: 1 << 28 }).toString().trim().split("\n");
   for (const line of lines) {
-    const py = JSON.parse(line) as { source: string; page: number; rows: G[][]; words: G[][][]; lines: [string, number, number, number][][] };
-    const pg: PageModel = loadDoc(course, py.source, names).page(py.page), g = pg.glyphs, rows = buildRows(pg);
+    const py = JSON.parse(line) as { source: string; page: number; rows: G[][]; words: G[][][]; lines: [string, number, number, number][][];
+      tp: { widest: number; space: number | null }; chunks: [number, number][][][]; chunks_mcq: [number, number][][][] };
+    const doc = loadDoc(course, py.source, names), pg: PageModel = doc.page(py.page), g = pg.glyphs, rows = buildRows(pg);
     const ident = (k: number): G => ["", g.x[k]!, g.y[k]!];
     const ours: G[][] = [], words: G[][][] = [];
     for (let r = 0; r < rows.n; r++) {
@@ -67,9 +74,31 @@ for (const [c, list] of byCourse) {
     for (const l of oursLines) { if (pyL.has(l)) linesSame++; else { linesDiff++; if (shown.length < 6) shown.push(`line, ours alone: ${l.slice(0, 220)}`); } }
     for (const l of pyLines) if (!ourL.has(l)) { linesDiff++; if (shown.length < 6) shown.push(`line, Python's alone: ${l.slice(0, 220)}`); }
     if (key(oursLines.filter((l) => pyL.has(l))) !== key(pyLines.filter((l) => ourL.has(l)))) { linesOrdered++; shown.push("the same lines in another order"); }
+    // chunks of the lines both have, plain and in a multiple-choice piece (the page's line starts)
+    const ds = pg.drawings, boxOf = (i: number): Box => [ds.box[4 * i]!, ds.box[4 * i + 1]!, ds.box[4 * i + 2]!, ds.box[4 * i + 3]!];
+    const vrules: Box[] = [], strokes: Box[] = [];
+    for (let i = 0; i < ds.n; i++) {
+      const b = boxOf(i);
+      if (ds.kind[i] === DrawKind.V) vrules.push(b);
+      else if (ds.kind[i] === DrawKind.SHAPE && b[2] - b[0] < 40 && b[3] - b[1] < 40) strokes.push(b);
+    }
+    const lineIds = (i: number) => ln.order.subarray(ln.start[i]!, ln.start[i + 1]!);
+    const starts = [...new Set(Array.from({ length: ln.n }, (_, i) => [...lineIds(i)].find((k) => !isSpace(ln.c.get(k) ?? g.c[k]!)))
+      .filter((k) => k !== undefined).map((k) => pyRound(g.a0[k]!, 1)))];
+    const ctx = { widest: py.tp.widest, space: py.tp.space, vrules, strokes, starts: null, options, fonts: doc.fonts };
+    for (const [mcq, pyChunks] of [[false, py.chunks], [true, py.chunks_mcq]] as const) {
+      const pyBy = new Map(pyLines.map((l, i) => [l, key(pyChunks[i])]));
+      oursLines.forEach((l, i) => {
+        if (!pyBy.has(l)) return;
+        const mine = key(chunks(pg, lineIds(i), { ...ctx, starts: mcq ? starts : null }).map((ch) => ch.map((k) => [g.x[k]!, ln.y[k]!])));
+        if (mine === pyBy.get(l)) chunksSame++;
+        else { chunksDiff++; if (shown.length < 9) shown.push(`chunks${mcq ? " (mcq)" : ""}: ours ${mine.slice(0, 200)} | Python's ${pyBy.get(l)!.slice(0, 200)}`); }
+      });
+    }
     if (shown.length) console.log(`${c}/${py.source} p${py.page + 1}: ${ours.length} rows against ${py.rows.length}\n  ${shown.join("\n  ")}`);
   }
 }
 console.log(`${pages} pages: rows ${rowsSame} the same, ${rowsDiff} not; words of ${wordsSame} rows the same, ${wordsDiff} not; ${ordered} pages ordered otherwise`);
 console.log(`lines ${linesSame} the same, ${linesDiff} not; ${linesOrdered} pages ordered otherwise`);
-process.exitCode = rowsDiff || wordsDiff || linesDiff ? 1 : 0;
+console.log(`chunks of ${chunksSame} lines the same, ${chunksDiff} not (each line twice: plain and multiple-choice)`);
+process.exitCode = rowsDiff || wordsDiff || linesDiff || chunksDiff ? 1 : 0;

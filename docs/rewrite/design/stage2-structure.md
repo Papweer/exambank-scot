@@ -286,7 +286,7 @@ export function buildSections(recs: LineRec[], r: RegionCtx): TextObj[];
 ```
 
 1. **Line records.** The region's lines (page lines through the glyph mask, `stage1-text.md` 5.5), each cut into
-   chunks (`chunks(line, ctx)`). Each chunk becomes runs (5.8) and one record:
+   chunks (`chunks(page, ids, ctx)`). Each chunk becomes runs (5.8) and one record:
    - `{glyphs, runs, base, line, alone, x0, x1, dir, page, top, bottom}`;
    - `alone` is true when the line has one chunk, or its later chunks are marks beside it (`_marks_beside`: "1", "½",
      "(2)", `MARKLIKE`) or stand in other cells.

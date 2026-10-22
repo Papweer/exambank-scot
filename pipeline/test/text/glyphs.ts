@@ -4,7 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { ROOT } from "../../core/root.ts";
 import type { Glyphs, PageModel } from "../../pdf/page.ts";
-import { buildRows } from "../../text/rows.ts";
+import { buildLines, buildRows } from "../../text/rows.ts";
 
 const metrics = JSON.parse(fs.readFileSync(path.join(ROOT, "site", "fonts", "metrics.json"), "utf8")).Regular as { adv: Record<string, number>; upem: number };
 export const width = (c: string, sz: number) => ((metrics.adv[c] ?? 500) / metrics.upem) * sz;
@@ -12,16 +12,16 @@ export const width = (c: string, sz: number) => ((metrics.adv[c] ?? 500) / metri
 /** Python's word(): glyphs set one after another from x */
 export function word(text: string, x: number, o: Partial<Spec> = {}): Spec[] {
   const out: Spec[] = [];
-  for (const c of text) { const w = width(c, o.sz ?? 11); out.push({ ...o, c, x, y: o.y ?? 100, w }); x += w; }
+  for (const c of text) { const w = width(c, o.sz ?? 11); out.push({ ...o, c, x, y: o.y ?? 100, sz: o.sz ?? 11, w }); x += w; }
   return out;
 }
 
-export interface Spec { c: string; x: number; y: number; sz?: number; w?: number; dir?: number }
+export interface Spec { c: string; x: number; y: number; sz?: number; w?: number; dir?: number; font?: number }
 
 export function page(specs: Spec[]): PageModel {
   const n = specs.length;
   const g: Glyphs = {
-    n, c: specs.map((s) => s.c), font: new Uint16Array(n), size: Float64Array.from(specs, (s) => s.sz ?? 10), sy: new Float32Array(n).fill(1),
+    n, c: specs.map((s) => s.c), font: Uint16Array.from(specs, (s) => s.font ?? 0), size: Float64Array.from(specs, (s) => s.sz ?? 10), sy: new Float32Array(n).fill(1),
     bold: new Uint8Array(n), italic: new Uint8Array(n), color: new Uint32Array(n), dir: Uint8Array.from(specs, (s) => s.dir ?? 0),
     x: Float64Array.from(specs, (s) => s.x), y: Float64Array.from(specs, (s) => s.y), box: new Float64Array(4 * n), ink: new Float64Array(4 * n),
     a0: new Float64Array(n), a1: new Float64Array(n), across: new Float64Array(n), seq: new Int32Array(n), raw: Int32Array.from(specs, (_, i) => i),
@@ -39,8 +39,8 @@ export function page(specs: Spec[]): PageModel {
     }
   });
   const empty = { n: 0 } as never;
-  let rows: ReturnType<typeof buildRows> | undefined;
+  let rows: ReturnType<typeof buildRows> | undefined, lines: ReturnType<typeof buildLines> | undefined;
   const pg = { doc: "test", index: 0, w: 600, h: 800, glyphs: g, drawings: empty, pictures: empty, paintOuts: empty,
-    rows: () => (rows ??= buildRows(pg)) } as unknown as PageModel;
+    rows: () => (rows ??= buildRows(pg)), lines: () => (lines ??= buildLines(pg)) } as unknown as PageModel;
   return pg;
 }

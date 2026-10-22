@@ -72,7 +72,7 @@ pipeline/core/geom.ts          Box, r2, union, intersect, contains, centreIn, ov
 pipeline/core/spatial.ts       Grid (uniform cells, big items apart), SortedIndex, UnionFind, grow()         ~170
 pipeline/core/vocabulary.ts    shared/vocabulary.json typed, loaded once; label and phrase matchers          ~140
 pipeline/text/rows.ts          Rows, Words, Segments, Lines (scripts), line normalisations                  ~380
-pipeline/text/chunks.ts        chunks(line, ctx), spaceGaps, ruleBetween                                       ~150
+pipeline/text/chunks.ts        chunks(page, ids, ctx), spaceGaps, isProse, Rules                              ~150
 pipeline/structure/rulelines.ts RuleLines: pieces, chains, levels, stepped chains; queries                     ~200
 pipeline/measures/profile.ts   body face and size, marks and totals columns, code faces                       ~90
 pipeline/measures/textprofile.ts space, widest, lf, ps, scripts, right edge, kerning                           ~120
@@ -388,7 +388,8 @@ export interface RegionText {
 
 ### 5.6 Chunks (`text/chunks.ts`)
 
-`chunks(line, ctx)` ports `lines.chunks`. Its parameters become one `ChunkCtx`:
+`chunks(page, ids, ctx)` ports `lines.chunks` (ids: one line's glyphs in its order). Its parameters become one
+`ChunkCtx`:
 
 ```ts
 export interface ChunkCtx {
@@ -397,7 +398,8 @@ export interface ChunkCtx {
   vrules: Box[];                // vertical rules crossing the region (from RuleLines chains)
   strokes: Box[];               // slanted strokes (structural formulas' bonds)
   starts: number[] | null;      // where an MCQ piece's lines start
-  options: RegExp;              // the course's option letters
+  options: string;              // the course's option letters ("ABCD"; lines.py's OPTION, one of them)
+  fonts: { family: Family }[];  // DocModel.fonts: a code face's space is no word space
 }
 ```
 
@@ -418,9 +420,10 @@ export interface ChunkCtx {
 **Efficiency:**
 - the median of gaps is computed once per line;
 - vertical rules and strokes come from the region's rule lines, pre-filtered by the line's band;
-- `ruleBetween` is a binary search over rules sorted by x.
+- `Rules.between` is a binary search over rules sorted by their middles.
 
-The prose test ("12 glyphs, 60% letters") is shared with the text profile as one function, `isProse(glyphs)`.
+The prose test ("12 printed glyphs, 60% letters") is `isProse`. The text profile's is another (three spaces, letters
+60% of the line's base glyphs) and stays its own.
 
 ### 5.7 Profile (`measures/profile.ts`)
 
@@ -536,7 +539,7 @@ As `textprofile.py`, over each page's lines minus furniture glyphs (horizontal l
 - **Provides:**
   - `page.rows()`, `page.lines()` (both lazy, once per page);
   - `page.space()` (`PageIndex`) and `page.rules()` (`RuleLines`);
-  - `regionText(page, mask)`, `chunks(line, ctx)`;
+  - `regionText(page, mask)`, `chunks(page, ids, ctx)`;
   - `doc.measures()` (cached);
   - `vocabulary()`, `parseLabel()`, `matchTitles()` and `matchFixed()`, used by the index and the structure.
 
@@ -585,7 +588,7 @@ equal.
 | 2.2 | The vocabulary file and loader | `core/vocabulary.ts`, `shared/vocabulary.json` (all sections but `faces` and character tables) | — | `vocabulary.test.ts`; every Python pattern of `furniture.FIXED` matched by its phrase on the rows that matched it (from 2.6's diff). |
 | 2.3 | Rows and words | `text/rows.ts` | 1.7, 2.1 | `rows.test.ts`; rows of the 40 pages equal Python's. Done (`pipeline/tools/rowsdiff.ts`, glyphs by origin): 1,782 of 1,784 rows and their words the same; the others are the page model's accepted classes (AH Physics old 2011 MS's kept "⇒", old AH Mathematics 2013 MS's "0" for a space), and one page's rows ordered otherwise by brackets now as tall as their ink. |
 | 2.4 | Segments, scripts, lines, normalisations | `text/rows.ts` | 2.3 | `lines.test.ts`; lines and levels of the 40 pages equal Python's. Done: 2,022 of 2,024 lines the same, levels and snapped baselines included; the other is the page model's kept "⇒" (and one page's order, from brackets as tall as their ink). Candidates come from a sorted index of baselines and are taken in segment order, so Python's ties fall as they fell. |
-| 2.5 | Chunks | `text/chunks.ts` | 2.4 | `chunks.test.ts`; chunks of the 40 pages equal Python's (with Python's measures as input). |
+| 2.5 | Chunks | `text/chunks.ts` | 2.4 | `chunks.test.ts`; chunks of the 40 pages equal Python's (with Python's measures as input). Done: every line both have cut twice (plain, and with the page's line starts as a multiple-choice piece), with Python's text profile, the page's vertical rules and its small shapes as strokes: 4,042 of 4,044 the same; the other is the page model's "0" for a space (old AH Mathematics 2013 MS, names improved), cut both ways. |
 | 2.6 | Rule lines | `structure/rulelines.ts` | 1.7, 2.1 | `rulelines.test.ts`; `rowRules` equals spec's `_row_rules` on every page of three old schemes; Higher 2023 P2 Q9's page chained in under 50 ms. |
 | 2.7 | Profile, footer, furniture, totals | `measures/profile.ts`, `furniture.ts` | 2.2-2.6 | `furniture.test.ts`; `measuresdiff` on N5 Physics and Higher Chemistry (old and revised), classes only. |
 | 2.8 | Text profile, the document record and its cache | `measures/textprofile.ts`, `document.ts` | 2.7 | `measuresdiff` on every course, classes recorded; a document's measures under 50 ms. |

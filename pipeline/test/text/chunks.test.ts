@@ -1,0 +1,102 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import type { Box } from "../../core/geom.ts";
+import { chunks, spaceGaps, type ChunkCtx } from "../../text/chunks.ts";
+import { page, width, word, type Spec } from "./glyphs.ts";
+
+const SZ = 11;
+const ctx = (o: Partial<ChunkCtx> = {}): ChunkCtx =>
+  ({ widest: 0.4, space: null, vrules: [], strokes: [], starts: null, options: "ABCD", fonts: [{ family: "house" }, { family: "code" }], ...o });
+const end = (ws: Spec[]) => ws.at(-1)!.x + ws.at(-1)!.w!;
+const sp = (x: number, o: Partial<Spec> = {}): Spec => ({ c: " ", x, y: 100, sz: SZ, w: width(" ", SZ), ...o });
+
+/** the one line's chunks, as their text */
+function cut(specs: Spec[], o: Partial<ChunkCtx> = {}): string[] {
+  const pg = page(specs), ln = pg.lines();
+  assert.equal(ln.n, 1);
+  return chunks(pg, ln.order.subarray(0, ln.start[1]), ctx(o)).map((c) => c.map((k) => pg.glyphs.c[k]).join(""));
+}
+
+/** words with a space glyph after each and the next starting `gap` em past the last letter */
+function spaced(words: string[], gap: number | number[], x = 100): Spec[] {
+  const out: Spec[] = [];
+  words.forEach((w, i) => {
+    const ws = word(w, x);
+    out.push(...ws);
+    if (i < words.length - 1) { out.push(sp(end(ws))); x = end(ws) + (Array.isArray(gap) ? gap[i]! : gap) * SZ; }
+  });
+  return out;
+}
+
+// (Python's cases, tools/tests/test_text.py)
+test("a wide gap cuts, a justified line stretched alike does not", () => {
+  const value = word("value", 100);                  // (Python's 100 pt apart would be two lines: 2 em)
+  assert.deepEqual(cut([...value, ...word("(1)", end(value) + 2 * SZ)]), ["value", "(1)"]);
+  assert.deepEqual(cut(spaced(["one", "two", "three", "four"], 0.6)), ["one two three four"]);
+});
+
+test("a label and a tab cut a chunk", () => {
+  const bullet: Spec = { c: "•", x: 100, y: 100, sz: SZ, w: width("•", SZ) };
+  assert.deepEqual(cut([bullet, ...word("text", 100 + bullet.w! + SZ)], { widest: 1.2, space: 0.28 }), ["•", "text"]);
+  assert.deepEqual(cut([bullet, ...word("text", 100 + bullet.w! + SZ)], { widest: 1.2 }), ["•text"]);   // (no body space known)
+});
+
+test("a printed tab cuts however short its jump (N5 Computing Science 2025 Q12)", () => {
+  const label = word("Line 24", 100), stmt = word("SET", end(label) + 0.36 * SZ);
+  const tab: Spec = { c: "\t", x: end(label), y: 100, sz: SZ, w: 0.36 * SZ };
+  assert.deepEqual(cut([...label, tab, ...stmt], { widest: 0.6 }), ["Line 24", "SET"]);
+  assert.deepEqual(cut([...label, sp(end(label)), ...stmt], { widest: 0.6 }), ["Line 24 SET"]);
+});
+
+test("an operator binds a gap up to an em after it", () => {
+  const plus = word("E +", 100);
+  assert.deepEqual(cut([...plus, ...word("energy", end(plus) + 0.8 * SZ)]), ["E +energy"]);
+  assert.deepEqual(cut([...plus, ...word("energy", end(plus) + 1.2 * SZ)]), ["E +", "energy"]);
+});
+
+test("a vertical rule between two glyphs cuts; one off the line or through a glyph's edge does not", () => {
+  const a = word("12", 100), b = word("34", end(a) + 0.3 * SZ), mid = (end(a) + b[0]!.x) / 2;
+  const rule = (x: number, y0: number, y1: number): Box => [x - 0.25, y0, x + 0.25, y1];
+  assert.deepEqual(cut([...a, ...b], { vrules: [rule(mid, 80, 120)] }), ["12", "34"]);
+  assert.deepEqual(cut([...a, ...b], { vrules: [rule(mid, 40, 80)] }), ["1234"]);
+  assert.deepEqual(cut([...a, ...b], { vrules: [rule(end(a) - 0.5, 80, 120)] }), ["1234"]);
+});
+
+test("a slanted stroke cuts only a gap of a third of an em or more (Higher Chemistry 2016 Q6)", () => {
+  const ch2 = word("CH", 100), wide = word("CH", end(ch2) + 0.35 * SZ), tight = word("CH", end(ch2) + 0.2 * SZ);
+  const bond = (x0: number, x1: number): Box => [x0, 90, x1, 102];
+  assert.deepEqual(cut([...ch2, ...wide], { strokes: [bond(end(ch2), wide[0]!.x)] }), ["CH", "CH"]);
+  assert.deepEqual(cut([...ch2, ...tight], { strokes: [bond(end(ch2), tight[0]!.x)] }), ["CHCH"]);
+});
+
+test("an option's letter jumping past the line's spaces is its own chunk; an article spaced as its words is not", () => {
+  const letter = word("A", 100);
+  const option = [...letter, sp(end(letter)), ...spaced(["the", "cat", "sat"], 0.3, end(letter) + 0.8 * SZ)];
+  assert.deepEqual(cut(option, { widest: 1.0, space: 0.28 }), ["A", "the cat sat"]);
+  const article = [...letter, sp(end(letter)), ...spaced(["cat", "sat", "on"], 0.45, end(letter) + 0.45 * SZ)];
+  assert.deepEqual(cut(article, { widest: 1.0, space: 0.28 }), ["A cat sat on"]);
+});
+
+test("in a multiple-choice piece, a jump with no space glyph or one landing on a line's start cuts (old Higher Chemistry)", () => {
+  const letter = word("D", 100), text = spaced(["the", "minimum", "energy"], 0.45, end(letter) + 0.5 * SZ);
+  assert.deepEqual(cut([...letter, ...text], { widest: 1.0, space: 0.28 }), ["Dthe minimum energy"]);
+  assert.deepEqual(cut([...letter, ...text], { widest: 1.0, space: 0.28, starts: [] }), ["D", "the minimum energy"]);
+  const landing = [...letter, sp(end(letter)), ...word("Benzene", end(letter) + 0.5 * SZ)];
+  assert.deepEqual(cut(landing, { widest: 1.0, space: 0.28, starts: [] }), ["D Benzene"]);
+  assert.deepEqual(cut(landing, { widest: 1.0, space: 0.28, starts: [landing[2]!.x] }), ["D", "Benzene"]);
+});
+
+test("a prose line keeps its spaces mostly alike, a sentence end a little wider; a row of numbers does not", () => {
+  const prose = spaced(["Light", "travels", "fast.", "Sound", "does", "not"], [0.5, 0.5, 0.9, 0.5, 0.5]);
+  assert.deepEqual(cut(prose), ["Light travels fast. Sound does not"]);
+  const numbers = spaced(["10", "20", "30", "40", "50", "60"], [0.5, 0.5, 0.9, 0.5, 0.5]);
+  assert.equal(cut(numbers).length, 6);
+});
+
+test("a code face's space is no word space", () => {
+  const ws = word("a", 100), b = word("b", end(ws) + 0.6 * SZ);
+  for (const [font, gaps] of [[0, 1], [1, 0]] as const) {
+    const pg = page([...ws, sp(end(ws), { font }), ...b]), ln = pg.lines();
+    assert.equal(spaceGaps(pg, ln.order.subarray(0, ln.start[1]), ctx().fonts).length, gaps);
+  }
+});
