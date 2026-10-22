@@ -6,7 +6,7 @@ or both papers' Q1..N when both are written (Mathematics); one: from the last mu
 or Q1..N in a paper without multiple choice)."""
 import os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from common import (INDEX_DIR, list_papers, load_pdf, load_words, load_index, two_parts, mcq_count, ms_of, footer_y, page_text,
+from common import (INDEX_DIR, MAX_PAGES, list_papers, load_pdf, load_words, load_index, two_parts, mcq_count, ms_of, footer_y, page_text,
                     reading_order, save_json)
 
 NUM = re.compile(r"^(\d{1,2})[.,]?(?=\(|$)")
@@ -71,7 +71,8 @@ def written_rows(pages, first_q, last_q, start_page, part, name):
     """[{part, q, segments}] for Q first_q..last_q: each runs from its number to the next question's number. Every
     question number of a scheme is set alike, bold or not, as its first is: a number set otherwise is a note's
     (Mathematics numbers the notes under a row "1.", "2." in the question column, on through the question), unless
-    it is the next question's and a part "(a)" follows it on its line (AH Chemistry 2016's Q9, set regular)"""
+    it is the next question's and a part "(a)" follows it on its line (AH Chemistry 2016's Q9, set regular), or it
+    opens the table under a page's header (Higher Graphic Communication 2016's Q4, a question without parts)"""
     wide = lambda pg: max(pages[0]["w"], pg["w"])          # (a page wider than the cover: old Higher Chemistry's
     anchors, expected, column, weight = [], first_q, None, None          # landscape tables)
     for pi in range(start_page, len(pages)):
@@ -95,7 +96,9 @@ def written_rows(pages, first_q, last_q, start_page, part, name):
                                                                 # 2013's last pages set it further left)
             if expected <= n <= min(expected + 2, last_q):
                 b = bold(name, pi, box)
-                if weight is not None and b is not None and b != weight and not (parted and n == expected):
+                first_row = any(0 < y - h[3] < 40 for h in head) and not any(
+                    h[3] < v[1] < y - 1 and v[0] < wide(pg) * 0.16 for h in head for v in pg["words"])
+                if weight is not None and b is not None and b != weight and not ((parted or first_row) and n == expected):
                     continue
                 anchors.append({"q": n, "page": pi, "y": y})
                 expected, column = n + 1, x if column is None else column
@@ -104,7 +107,7 @@ def written_rows(pages, first_q, last_q, start_page, part, name):
     for i, a in enumerate(anchors):
         nxt = anchors[i + 1] if i + 1 < len(anchors) else None
         segs, p, y0 = [], a["page"], a["y"] - 9
-        while p < len(pages) and len(segs) < 8:
+        while p < len(pages) and len(segs) < MAX_PAGES:
             pg = pages[p]
             if nxt and nxt["page"] == p:
                 end = nxt["y"] - 5

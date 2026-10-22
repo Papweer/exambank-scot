@@ -12,7 +12,7 @@ where the number is unreadable go in the course's question_overrides.json: {pape
 import os, re, sys
 from functools import lru_cache
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from common import (INDEX_DIR, COURSE_DIR, list_papers, load_pdf, load_words, is_modern, is_mcq, two_parts, mcq_count, series,
+from common import (INDEX_DIR, COURSE_DIR, MAX_PAGES, list_papers, load_pdf, load_words, is_modern, is_mcq, two_parts, mcq_count, series,
                     footer_y, line_top,
                     page_text, words_in, reading_order, load_json, save_json)
 from converter.faces import family
@@ -348,7 +348,7 @@ def segments_for(paper, pages, a, nxt, default_top):
             break
         p += 1
         col, zone = 0, 0
-        if p >= len(pages) or len(segs) > 8:
+        if p >= len(pages) or len(segs) > MAX_PAGES:
             break
         if (nxt is None or nxt["part"] != a["part"]) and ends_paper(pages, p):
             break
@@ -461,6 +461,28 @@ def lines_of(pg):
     return [(y, " ".join(ws)) for y, ws in sorted(rows.items())]
 
 
+AHEAD = re.compile(r"^(?:For\s+questions?\s+1\b|Refer\s+to\s+(?:the\s+)?supplementary\s+sheets?\b.*\bquestions?\s+1\b)")
+                     # (never an instruction: "Answer questions 1–20 on the answer sheet"; "Refer to supplementary sheet
+                     #  1 for use with question 1.", AH Graphic Communication 2025)
+
+
+def ahead(q, pages):
+    """the lines a page prints above its first question's number to set it up, from one naming it ("For questions
+    1 (a) to (f), refer to the information provided on supplementary sheets 1 and 2.", then the leaflet the question is
+    on: Higher Graphic Communication 2025 and 2026, question 1's number half way down its page; "Refer to supplementary
+    sheet 1 for use with question 1.", AH 2025): its first region starts there"""
+    s = q["segments"][0]
+    x0, y0, x1, _ = s["rect"]
+    rows = {}
+    for w in pages[s["page"]]["words"]:
+        if x0 - 40 <= w[0] < x1 and w[3] <= y0:
+            rows.setdefault(round(w[1]), []).append(w)
+    for y in sorted(rows):
+        if AHEAD.search(" ".join(w[4] for w in sorted(rows[y], key=lambda w: w[0]))):
+            s["rect"] = [min(x0, min(w[0] for w in rows[y]) - 2), y - 3, x1, s["rect"][3]]
+            return
+
+
 def build(paper):
     pages = load_words(paper)
     default_top = marks_header_top(pages) if is_modern(paper) else None
@@ -477,6 +499,9 @@ def build(paper):
         later = [a for a in anchors if (a["page"], a["y"]) >= (pi, y)]
         return later[0]["part"] if later else anchors[-1]["part"]
     shared(out, pages, part_of)
+    for q in out:                                        # (what is printed above a part's first question to set it up)
+        if q["q"] == 1:
+            ahead(q, pages)
     for q in out:
         q["segments"] = widened(paper, pages, q["segments"])     # (a preamble's diagram too)
         q["text"] = " | ".join(" ".join(w[4] for w in reading_order(words_in(pages[s["page"]]["words"], s["rect"])))

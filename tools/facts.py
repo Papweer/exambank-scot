@@ -8,7 +8,9 @@ classification files start from a tool (the converter takes its marks from them;
 A part's marks are read twice: in the question paper, the numbers in its MARKS column within the part's regions (and
 those of its parts the scheme marks with it); in the marking instructions, the numbers under the "Max mark" heading
 within the part's rows. Where the two disagree, or either is missing, the part is listed and its paper not written
-until its marks are set by hand in facts_overrides.json ({"<paper>": {"<part>_<q>": {"<label>": marks}}}). A
+until its marks are set by hand in facts_overrides.json ({"<paper>": {"<part>_<q>": {"<label>": marks}}}: a label
+the scheme gives no row is marked so too, null leaves one unmarked: Higher Graphic Communication 2017 Q4 (a), its
+leaves' marks the paper's and one row for them all). A
 multiple-choice question is one part, "q", of one mark. A written question's marked parts are those with a row of
 their own in the scheme (the parts index), in the paper's order, less those for which neither prints a number (marked
 with another: the paper's totals check them); one with none is one part, "q".
@@ -170,10 +172,19 @@ def facts(paper, fixes, problems):
         if not modern and not prints_totals:              # (old AH Mathematics: the scheme's "(7)", "(3,4)", or
             by_part = scheme_totals(ms, ms_segments(msi, part, q))     # none: its parts checked by its Max Mark
             totals = [sum(by_part)] if by_part else None               # column or not at all, the paper by its total)
+        fixing = fixes.get(paper, {}).get(key, {})
+        marked = [m for m in marked if fixing.get(m, 0) is not None] + [m for m in fixing if m not in marked and fixing[m] is not None]
+        marked.sort(key=lambda m: labels.index(m) if m in labels else -1)  # (set by hand: a part marked or not)
+        parent_of = {p["label"]: p["parent"] for p in indexed}
         parts = []
         for label in marked:
-            fixed = fixes.get(paper, {}).get(key, {}).get(label)
+            fixed = fixing.get(label)
             on_paper = paper_numbers(paper, own(label), column)
+            up = parent_of.get(label)
+            if not on_paper and up and up not in marked and next(p["label"] for p in indexed if p["parent"] == up) == label:
+                on_paper = paper_numbers(paper, regions.get(up, []), column)    # (a part's mark printed on its
+                                                          # parent's line, for its first sub-part, which prints none:
+                                                          # Higher Graphic Communication 2026 Q1 (h)(i))
             in_scheme = scheme_numbers(ms, ms_segments(msi, part, q) if label == "q" else rows[label], cols)
             if label == "q" and not on_paper:                # (the old layout prints a question without parts its
                 on_paper = totals                             # total alone, "(3)")
@@ -189,6 +200,10 @@ def facts(paper, fixes, problems):
             elif len(on_paper) > 1 and not modern and (not in_scheme or sum(on_paper) in (sum(in_scheme), in_scheme[0])):
                 marks = sum(on_paper)                     # (an old AH Mathematics part's steps, "Hence …", each its
                                                           # own mark: checked by the question's total)
+            elif len(on_paper) > 1 and in_scheme and sum(on_paper) == sum(in_scheme):
+                marks = sum(on_paper)                     # (a mark a line the paper prints no label for, the scheme
+                                                          # a row each or the part's total: Graphic Communication's
+                                                          # "State the name of the line types shown" over three lines)
             else:
                 problems.append(f"{paper} {key} {label}: paper {on_paper}, scheme {in_scheme}")
                 marks = None
@@ -208,10 +223,13 @@ def facts(paper, fixes, problems):
 
 def either(text):
     """the marks a cover's total leaves out because the candidate answers one of two: a section's own choice ("SECTION 2
-    — 15 marks Attempt EITHER Part A OR Part B": each section counted once), or a choice of sections ("Attempt EITHER
-    Section 2 OR Section 3", each "SECTION 2 — Database design and development — 25 marks": the other one's marks,
-    Computing Science from 2021)"""
-    own = sum(int(n) for n in dict(re.findall(r"SECTION (\d)\s*[—–-]\s*(\d+)\s*marks\s*Attempt EITHER", text)).values())
+    — 15 marks Attempt EITHER Part A OR Part B", "… EITHER question 1 OR question 2": each section counted once), or a
+    choice of sections ("Attempt EITHER Section 2 OR Section 3", each "SECTION 2 — Database design and development — 25
+    marks": the other one's marks, Computing Science from 2021)"""
+    own = sum(int(n) for n in dict(re.findall(r"SECTION (\d)\s*[—–-]\s*(\d+)\s*marks\s*(?:Candidates should )?attempt EITHER",
+                                              text, re.I)).values())      # (AH Design and Manufacture 2022-23's
+                                                                          # "Candidates should attempt EITHER question 1
+                                                                          # OR question 2")
     marks = dict(re.findall(r"SECTION (\d)\s*[—–-]\s*(?:[^—–]{1,80}?[—–-]\s*)?(\d+)\s*marks", text))
     pairs = set(re.findall(r"Attempt EITHER Section (\d) OR Section (\d)", text, re.I))
     return own + sum(int(marks.get(b, 0)) for a, b in pairs)

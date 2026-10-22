@@ -1,0 +1,73 @@
+{
+ "id": "higher-design-and-manufacture",
+ "name": "Higher Design and Manufacture",
+ "level": "Higher",
+ "subject": "Design and Manufacture",
+ "family": "technologies",
+ "formulas": false,
+ "unknown_faces": "drawn",
+ "share_codes": [
+  "modern"
+ ],
+ "options": "ABCD",
+ "answers": "booklet",
+ "answer_space_like": "n5-design-and-manufacture",
+ "series": [
+  {
+   "id": "current",
+   "folder": "modern",
+   "from": 2019,
+   "layout": "current",
+   "parts": 1,
+   "mcq": 0,
+   "label": "Higher {year} Q{q}",
+   "name": "Higher (2019 on)",
+   "short": "H 2019–",
+   "sections": [
+    "products",
+    "commercial"
+   ]
+  },
+  {
+   "id": "cfe",
+   "folder": "modern",
+   "to": 2018,
+   "layout": "current",
+   "parts": 1,
+   "mcq": 0,
+   "label": "Higher (CfE) {year} Q{q}",
+   "name": "Higher CfE (2015–18)",
+   "short": "CfE H 2015–18",
+   "tag": "CfE",
+   "sections": [
+    "products",
+    "commercial"
+   ]
+  }
+ ],
+ "exam": {
+  "products": {
+   "name": "Two similar products",
+   "short": "Two products",
+   "marks": 25,
+   "minutes": 42
+  },
+  "commercial": {
+   "name": "Commercial products and their impact",
+   "short": "Commercial products",
+   "marks": 55,
+   "minutes": 93
+  }
+ },
+ "reports_by_part": [
+  "modern_2022",
+  "modern_2023",
+  "modern_2024",
+  "modern_2025",
+  "modern_2026"
+ ],
+ "unit_names": {
+  "COM": "Manufacture",
+  "IMP": "Impact"
+ }
+}

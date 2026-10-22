@@ -14,7 +14,9 @@ when some are left out of a paper; "ms_lab" holds the same for the marking rows.
 import os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import vocabulary as V
-from common import (INDEX_DIR, COURSE_DIR, list_papers, load_words, load_index, load_ms_index, ms_segments, line_top,
+from facts import marks_edges, paper_numbers
+from questions import face_at
+from common import (INDEX_DIR, COURSE_DIR, list_papers, load_words, load_index, load_ms_index, ms_segments, line_top, is_modern,
                     is_mcq, ms_of, paper_key, words_in, load_json, save_json, load_pdf)
 
 LETTER = re.compile(rf"^\(({V.LETTER})\)$")                  # (the labels' ranges: vocabulary.py)
@@ -257,6 +259,13 @@ def regions_between(segs, pages, start, end):
             furniture = [w[3] for w in pg["words"] if sy0 - 2 <= w[1] <= sy0 + 45 and ("continued" in w[4] or w[4].strip().lower() in V.HEADER_WORDS | V.MARGIN_WORDS | {"marks."})]
             if furniture:
                 top = max(top, max(furniture) + 2)
+                cut = [w[1] for w in pg["words"] if x0 <= w[0] and w[2] <= x1 and w[1] < top < w[3]
+                       and not ("continued" in w[4] or w[4].strip().lower() in V.HEADER_WORDS | V.MARGIN_WORDS)] \
+                    if any(w[4] == "MARKS" for w in pg["words"]) else []   # (a question paper's page, never a
+                                                                            #  scheme's repeated header)
+                if cut:                                   # (never through a line of content: the margin's note reaches
+                    top = min(cut) - 1                    #  past a page's first line at 73 pt, Higher Graphic
+                                                          #  Communication 2024 Q2's (d))
         bottom = y1 if (si == s1 and y1 is not None) else sy1
         if bottom - top > 3:
             out.append({"page": seg["page"], "rect": [x0, top, x1, bottom]})
@@ -345,10 +354,183 @@ def figure_letters_dropped(found, segs):
     return [f for f in found if not (f[3] and not f[4] and f[2] - left[segs[f[0]]["page"]] > 12)]
 
 
+def callouts_dropped(found):
+    """a question paper's roman labels before its first letter, where letters follow, are a figure's callouts, no
+    parts: "(iii)" beside a flyer's paragraph, its "(i)", "(ii)", "(iv)" and "(v)" elsewhere round it, then "(a)
+    Identify the features labelled (i) to (v)" (Higher Graphic Communication 2026 Q5); a question's parts start at (a)"""
+    first = next((k for k, f in enumerate(found) if f[3]), None)
+    return found if not first else [f for k, f in enumerate(found) if k >= first or f[3] or not f[4]]
+
+
+def items_dropped(found, segs, pages, paper, column):
+    """a part's sub-labels that are no parts but items of its answer: the part prints its mark and none of them prints
+    one (Graphic Communication's "(c) Identify … where the following techniques have been used. 4" over "(i) Text
+    wrap", "(ii) Reverse"…; "(f) State … how you would assemble … 3" over "(i) Constraint used (ii) Constraint used
+    (iii) …" side by side): the labels left out, the scheme's rows for them then the part's (the current layout only:
+    its marks stand in one column)"""
+    if column is None:
+        return found
+    tree = split(segs, pages, found)
+    if tree is None:
+        return found
+    tree = tree[0]
+    marks = {p["label"]: paper_numbers(paper, p["regions"], (column, None)) for p in tree}
+    kids = {}
+    for p in tree:
+        if p["parent"]:
+            kids.setdefault(p["parent"], []).append(p)
+    below = lambda p: marks[p["label"]] or any(below(k) for k in kids.get(p["label"], []))   # (its items' marks too)
+    drop = {id(k) for parent, ks in kids.items() if marks.get(parent) and not any(below(k) for k in ks) for k in ks}
+    if not drop:
+        return found
+    boxes = {tuple(p["box"][:4]) for p in tree if id(p) in drop and p["box"]}
+    return [f for f in found if not (f[5] and tuple(f[5][:4]) in boxes)]
+
+
+def ninth_letter(found):
+    """the ninth part "(i)" after "(h)", read as a sub-part: a roman "(i)" standing where the question's letters stand
+    (within LETTER_X of its letters' column) when the letter before it is (h) is the letter i (Higher Graphic
+    Communication 2024 Q2, its (i) with sub-parts (i) to (iii); AH Chemistry 2020 Q12's, injected before)"""
+    xs = [f[2] for f in found if f[3] and not f[4]]
+    if not xs:
+        return found
+    column, last, out = min(xs), None, []
+    for k, f in enumerate(found):
+        nxt = found[k + 1] if k + 1 < len(found) else None
+        if f[3]:
+            last = f[3]
+        elif f[4] == "i" and last == "h" and (abs(f[2] - column) <= LETTER_X or nxt and nxt[4] == "i" and not nxt[3]):
+            f = f[:3] + ("i", None) + f[5:]               # (or followed by "(i)": a scheme setting a page's columns
+            last = "i"                                    #  9 pt further right, N5 Graphic Communication 2014 Q6)
+        out.append(f)
+    return out
+
+
+LETTER_X = 4.0       # pt: a label within this of the letters' column stands as a letter does
+LEAD_WORDS = 4       # words a line of a part's lead-in has at least (a sentence, never a drawing's label)
+PARA_LINES = 4       # lines of a lead-in's paragraph its first sentence ends within
+
+
+def lead_ins(tree, segs, pages, paper, column):
+    """a part's lead-in moved to it from the part before: the text a paper prints before a part's label to set it up
+    ("The company uses a cloud storage service." then "(b) Describe two advantages …", its drawing between: Graphic
+    Communication and Design and Manufacture introduce most parts so) starts at the label column of the part before
+    it or further left, where that part's own lines never stand (they follow its label), under its first line: from
+    there to the next label is the next part's (its first part, for a label printed with its sub-part's: "(a)(i)")"""
+    for k, p in enumerate(tree[:-1]):
+        if not p["regions"] or not p.get("box"):
+            continue
+        nxt = next((t for t in tree[k + 1:] if not t.get("intro_only")), None)
+        if nxt is None or nxt["label"].startswith(p["label"] + "."):
+            continue                                      # (a parent's text before its first sub-part is its own
+                                                          #  introduction, every sub-part's)
+        label_face = face_at(paper, segs[p["seg"]]["page"], p["box"][:4])
+        cut, own = None, False                            # (own: past its label's line; a lead-in moved to it
+        for ri, r in enumerate(p["regions"]):             #  stands above it)
+            rows = []                                     # (its lines: words whose middles are within 3 pt, bold or not)
+            for w in sorted(words_in(pages[r["page"]]["words"], r["rect"]), key=lambda w: (w[1] + w[3]) / 2):
+                if rows and abs((w[1] + w[3]) / 2 - rows[-1][0]) < 3:
+                    rows[-1][1].append(w)
+                else:
+                    rows.append(((w[1] + w[3]) / 2, [w]))
+            for li, (_, ws) in enumerate(rows):
+                ws.sort(key=lambda w: w[0])
+                y = min(w[1] for w in ws)
+                if not own:                                   # (its own first line, and what stands above it)
+                    own = r["page"] == segs[p["seg"]]["page"] and y >= p["box"][3] - 1
+                    if not own:
+                        continue
+                para = [ws]                                   # (its paragraph: the lines under it at its left edge)
+                for _, nxt_ws in rows[li + 1:li + PARA_LINES]:
+                    if not nxt_ws or abs(min(v[0] for v in nxt_ws) - ws[0][0]) >= 1:
+                        break
+                    para.append(sorted(nxt_ws, key=lambda w: w[0]))
+                if ws[0][0] <= p["box"][0] + LETTER_X and len(ws) >= LEAD_WORDS and ws[0][4][:1].isupper() \
+                        and any(line[-1][4][-1:] in ".:" for line in para) \
+                        and not classify_label(ws[0][4], ws[0][0], pages[r["page"]]["w"], False) \
+                        and "continued" not in ws[0][4] and face_at(paper, r["page"], ws[0][:4]) == label_face:
+                                                      # (a sentence, ending within its paragraph's first lines, in the
+                                                      #  paper's own face: never a mock web page's Times, N5 Computing
+                                                      #  2018 Q18; "Ali wants to display …" over three lines, AH
+                                                      #  Computing Science 2017 Q4)
+                    cut = (ri, y - 2)
+                    break
+            if cut:
+                break
+        if not cut:
+            continue
+        ri, y = cut
+        r = p["regions"][ri]
+        if column is not None:                            # (never above the part's own mark, printed at its space's
+            kept = p["regions"][:ri] + [{**r, "rect": r["rect"][:3] + [y]}]    #  foot: Higher Chemistry 2015 Q6 (b)(i))
+            if not paper_numbers(paper, kept, (column, None)) and paper_numbers(paper, p["regions"], (column, None)):
+                continue
+        moved = ([{**r, "rect": [r["rect"][0], y, r["rect"][2], r["rect"][3]]}] if r["rect"][3] - y > 3 else []) + p["regions"][ri + 1:]
+        p["regions"] = p["regions"][:ri] + ([{**r, "rect": r["rect"][:3] + [y]}] if y - r["rect"][1] > 3 else [])
+        nxt["regions"] = joined(moved + nxt["regions"])
+    return tree
+
+
+def headed(tree, segs, pages, paper, column):
+    """a sub-part's heading printed over its label with the sub-part's mark on it, moved to it from the part before:
+    "Figure 1  1" over "(i) ____", "Figure 2  1" over "(ii) ____" (Higher Graphic Communication 2021 Q4 (a)). The
+    heading is the last line above the label, at the label's column or right of it (a sub-part's: right of its parent's
+    label, its romans set right-aligned further in), a few words without a full stop,
+    the label's part printing no mark of its own and no parent. From the last part up: a part that gave its heading
+    may take its own from the part before"""
+    parents = {p["parent"] for p in tree if p["parent"]}
+    for k in range(len(tree) - 1, 0, -1):
+        nxt, p = tree[k], tree[k - 1]
+        if not nxt.get("box") or nxt["label"] in parents or not p["regions"] or \
+                paper_numbers(paper, nxt["regions"], (column, None)):
+            continue
+        page, (lx, ly) = segs[nxt["seg"]]["page"], nxt["box"][:2]
+        r = p["regions"][-1]
+        if r["page"] != page:
+            continue
+        ws = [w for w in words_in(pages[page]["words"], r["rect"]) if w[3] <= ly + 1]
+        if not ws:
+            continue
+        mid = max((w[1] + w[3]) / 2 for w in ws)
+        row = sorted((w for w in ws if abs((w[1] + w[3]) / 2 - mid) < 3), key=lambda w: w[0])
+        y = min(w[1] for w in row) - 2
+        mark = paper_numbers(paper, [{"page": page, "rect": [r["rect"][0], y, r["rect"][2], ly]}], (column, None))
+        words = [w for w in row if not re.fullmatch(r"\d{1,2}", w[4])]
+        up = next((t for t in tree if t["label"] == nxt["parent"] and t.get("box")), None)
+        lo = up["box"][2] if up else lx - LETTER_X
+        if len(mark) != 1 or not words or words[0][0] < lo or not words[0][4][:1].isupper() or \
+                len(words) >= LEAD_WORDS or words[-1][4][-1:] in ".?:" or \
+                (p.get("box") and segs[p["seg"]]["page"] == page and y < p["box"][3]) or y - r["rect"][1] <= 3:
+            continue                                      # (never the part's own label line, nor all its region)
+        p["regions"] = p["regions"][:-1] + [{**r, "rect": r["rect"][:3] + [y]}]
+        nxt["regions"] = joined([{**r, "rect": [r["rect"][0], y, r["rect"][2], r["rect"][3]]}] + nxt["regions"])
+    return tree
+
+
+def ranged(found, words_of):
+    """a scheme's row labelled for several parts at once, "(i)" over "to" over "(iv)" in its label cell (Higher Graphic
+    Communication 2017 Q4 (a)): one label, the range's parent's (the row marks them together), its two ends dropped"""
+    out, skip = [], set()
+    for k, f in enumerate(found):
+        if k in skip:
+            continue
+        nxt = found[k + 1] if k + 1 < len(found) else None
+        if nxt and f[4] and nxt[4] and not nxt[3] and f[5] and nxt[5] and f[0] == nxt[0]:
+            between = [w for w in words_of(f[0]) if w[4] == "to" and abs(w[0] - f[5][0]) < 12 and f[5][3] - 2 < w[1] < nxt[5][1]]
+            if between:                                   # (the row is (a)'s: "(a)(i)" set as one token keeps
+                if f[3]:                                  #  its letter)
+                    out.append(f[:4] + (None,) + f[5:])
+                skip.add(k + 1)
+                continue
+        out.append(f)
+    return out
+
+
 def detect(paper):
     pages, ms_pages = load_words(paper), load_words(ms_of(paper))
     ms_index = load_ms_index(paper)
     key = paper_key(paper)
+    column = marks_edges(paper) if is_modern(paper) else None
     out = {}
     for e in load_index(paper):
         if is_mcq(paper, e["part"], e["q"]):
@@ -363,11 +545,14 @@ def detect(paper):
                 ink = pages[s["page"]]["words"] + outlines(paper, s["page"])   # higher: AH Mathematics 2019 Q16(a)'s
                 top = line_top(ink, s["rect"][0], s["rect"][2], y) - 2       # ∫ limit, and Q1's drawn as outlines)
                 found.append((si, min(y - 3, top), x, letter, roman, box))
-        result = split(segs, pages, figure_letters_dropped(found, segs))
+        result = split(segs, pages, items_dropped(ninth_letter(callouts_dropped(figure_letters_dropped(found, segs))), segs,
+                                                  pages, paper, column))
         if result is None:
             out[qkey] = {"stem": segs, "parts": [], "ms": {}}
             continue
         tree, starts = result
+        if column is not None:                           # (the current layout: its labels in their columns)
+            tree = headed(lead_ins(tree, segs, pages, paper, column), segs, pages, paper, column)
         stem = regions_between(segs, pages, (0, segs[0]["rect"][1]), starts[0])
         # marking rows
         ms_segs = ms_segments(ms_index, e["part"], e["q"])
@@ -378,7 +563,7 @@ def detect(paper):
                             OVERRIDES.get(key, {}).get(qkey, {}).get("ms_inject", []))
             for y, x, letter, roman, box in reading_order(labs):
                 ms_found.append((si, snap_to_rule(msrc, s["page"], y - 3), x, letter, roman, box))
-        ms_found = reprinted(ms_found)
+        ms_found = ninth_letter(ranged(reprinted(ms_found), lambda si: words_in(ms_pages[ms_segs[si]["page"]]["words"], ms_segs[si]["rect"])))
         letters = {p["label"].split(".")[0] for p in tree}   # a letter naming no part of the question is no label
         ms_found = [f if not f[3] or f[3] in letters else f[:3] + (None,) + f[4:]   # (a state symbol or a unit
                     for f in ms_found if not f[3] or f[3] in letters or f[4]]       # starting a line: "(g)",

@@ -1,0 +1,72 @@
+{
+ "id": "n5-design-and-manufacture",
+ "name": "National 5 Design and Manufacture",
+ "level": "National 5",
+ "subject": "Design and Manufacture",
+ "family": "technologies",
+ "formulas": false,
+ "unknown_faces": "drawn",
+ "share_codes": [
+  "modern"
+ ],
+ "options": "ABCD",
+ "answer_space": "ruled",
+ "series": [
+  {
+   "id": "current",
+   "folder": "modern",
+   "from": 2018,
+   "layout": "current",
+   "parts": 1,
+   "mcq": 0,
+   "label": "N5 {year} Q{q}",
+   "name": "N5 (2018 on)",
+   "short": "N5 2018–",
+   "sections": [
+    "design",
+    "commercial"
+   ]
+  },
+  {
+   "id": "first",
+   "folder": "modern",
+   "to": 2017,
+   "layout": "current",
+   "parts": 1,
+   "mcq": 0,
+   "label": "N5 {year} Q{q}",
+   "name": "N5 (2014–17)",
+   "short": "N5 2014–17"
+  }
+ ],
+ "exam": {
+  "design": {
+   "name": "Design and workshop-based manufacture",
+   "short": "Design and workshop",
+   "marks": 60,
+   "minutes": 79
+  },
+  "commercial": {
+   "name": "Commercial manufacture",
+   "short": "Commercial",
+   "marks": 20,
+   "minutes": 26,
+   "units": [
+    "COM",
+    "IMP"
+   ]
+  }
+ },
+ "reports_by_part": [
+  "modern_2022",
+  "modern_2023",
+  "modern_2024",
+  "modern_2025",
+  "modern_2026"
+ ],
+ "unit_names": {
+  "WSM": "Workshop",
+  "COM": "Commercial",
+  "IMP": "Impact"
+ }
+}

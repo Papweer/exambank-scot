@@ -1,0 +1,57 @@
+{
+ "id": "ah-design-and-manufacture",
+ "name": "Advanced Higher Design and Manufacture",
+ "level": "Advanced Higher",
+ "subject": "Design and Manufacture",
+ "family": "technologies",
+ "formulas": false,
+ "unknown_faces": "drawn",
+ "share_codes": [
+  "modern"
+ ],
+ "options": "ABCD",
+ "answers": "booklet",
+ "answer_space_like": "n5-design-and-manufacture",
+ "series": [
+  {
+   "id": "current",
+   "folder": "modern",
+   "from": 2022,
+   "layout": "current",
+   "parts": 1,
+   "mcq": 0,
+   "label": "AH {year} Q{q}",
+   "name": "AH (2022 on)",
+   "short": "AH 2022–",
+   "sections": [
+    "research",
+    "commercial"
+   ]
+  }
+ ],
+ "exam": {
+  "research": {
+   "name": "Your product analysis and product evolution",
+   "short": "Your research",
+   "marks": 30,
+   "minutes": 51
+  },
+  "commercial": {
+   "name": "Commercial products and their impact",
+   "short": "Commercial products",
+   "marks": 50,
+   "minutes": 84
+  }
+ },
+ "reports_by_part": [
+  "modern_2023",
+  "modern_2024",
+  "modern_2025",
+  "modern_2026"
+ ],
+ "unit_names": {
+  "COM": "Manufacture",
+  "IMP": "Impact",
+  "EVO": "Evolution"
+ }
+}

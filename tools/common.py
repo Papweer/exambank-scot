@@ -33,6 +33,8 @@ MATHJAX_GLYPHS = os.path.join(SHARED_DIR, "mathjax", "glyphs.json")   # the pape
 with open(os.path.join(COURSE_DIR, "course.json")) as _fh:
     CONFIG = json.load(_fh)
 SERIES = CONFIG["series"]
+MAX_PAGES = 16           # the index tools: a question, or its marking, runs over at most this many regions (N5 Design
+                         # and Manufacture's Question 1: ten pages, its scheme eight)
 SOURCE_RE = re.compile(r"^(" + "|".join(sorted({s["folder"] for s in SERIES})) + r")_(\d{4})_(paper|ms)$")
 
 

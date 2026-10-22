@@ -1,0 +1,61 @@
+{
+ "id": "ah-graphic-communication",
+ "name": "Advanced Higher Graphic Communication",
+ "level": "Advanced Higher",
+ "subject": "Graphic Communication",
+ "family": "technologies",
+ "formulas": false,
+ "unknown_faces": "drawn",
+ "share_codes": [
+  "modern"
+ ],
+ "options": "ABCD",
+ "answer_space": "ruled",
+ "series": [
+  {
+   "id": "current",
+   "folder": "modern",
+   "from": 2021,
+   "layout": "current",
+   "parts": 1,
+   "mcq": 0,
+   "label": "AH {year} Q{q}",
+   "name": "AH (2021 on)",
+   "short": "AH 2021–"
+  },
+  {
+   "id": "cfe",
+   "folder": "modern",
+   "to": 2019,
+   "layout": "current",
+   "parts": 1,
+   "mcq": 0,
+   "label": "AH (CfE) {year} Q{q}",
+   "name": "AH CfE (2016–19)",
+   "short": "CfE AH 2016–19",
+   "tag": "CfE"
+  }
+ ],
+ "exam": {
+  "written": {
+   "marks": 90,
+   "minutes": 150
+  }
+ },
+ "reports_by_part": [
+  "modern_2022",
+  "modern_2023",
+  "modern_2024",
+  "modern_2025",
+  "modern_2026"
+ ],
+ "unit_names": {
+  "OWN": "Ownership",
+  "ILL": "Illustration",
+  "DRAW": "Standards",
+  "ENG": "Engineering",
+  "DTP": "Design and DTP",
+  "PRINT": "Print",
+  "SOC": "Society"
+ }
+}

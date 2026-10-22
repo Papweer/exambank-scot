@@ -1,0 +1,58 @@
+{
+ "id": "n5-graphic-communication",
+ "name": "National 5 Graphic Communication",
+ "level": "National 5",
+ "subject": "Graphic Communication",
+ "family": "technologies",
+ "formulas": false,
+ "unknown_faces": "drawn",
+ "share_codes": [
+  "modern"
+ ],
+ "options": "ABCD",
+ "answer_space": "ruled",
+ "series": [
+  {
+   "id": "current",
+   "folder": "modern",
+   "from": 2018,
+   "layout": "current",
+   "parts": 1,
+   "mcq": 0,
+   "label": "N5 {year} Q{q}",
+   "name": "N5 (2018 on)",
+   "short": "N5 2018–"
+  },
+  {
+   "id": "first",
+   "folder": "modern",
+   "to": 2017,
+   "layout": "current",
+   "parts": 1,
+   "mcq": 0,
+   "label": "N5 {year} Q{q}",
+   "name": "N5 (2014–17)",
+   "short": "N5 2014–17"
+  }
+ ],
+ "exam": {
+  "written": {
+   "marks": 80,
+   "minutes": 120
+  }
+ },
+ "reports_by_part": [
+  "modern_2022",
+  "modern_2023",
+  "modern_2024",
+  "modern_2025",
+  "modern_2026"
+ ],
+ "unit_names": {
+  "VIEWS": "Views",
+  "DRAW": "Standards",
+  "DTP": "Layout and DTP",
+  "TECH": "Methods",
+  "SOC": "Society"
+ }
+}
