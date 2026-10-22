@@ -453,8 +453,10 @@ def lead_ins(tree, segs, pages, paper, column):
                                                       #  paper's own face: never a mock web page's Times, N5 Computing
                                                       #  2018 Q18; "Ali wants to display …" over three lines, AH
                                                       #  Computing Science 2017 Q4)
-                    cut = (ri, y - 2)
-                    break
+                    ink = pages[r["page"]]["words"] + outlines(paper, r["page"])   # (from above its line's formula
+                    top = line_top(ink, r["rect"][0], r["rect"][2], y) - 2         #  where that rises over it, AH
+                    cut = (ri, max(r["rect"][1], top))                             #  Mathematics 2026 Q5's matrix,
+                    break                                                          #  never above its region)
             if cut:
                 break
         if not cut:
