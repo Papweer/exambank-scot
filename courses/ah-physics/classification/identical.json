@@ -1,0 +1,22 @@
+{
+ "about": "Identical questions merged, each dropped question's id with the id of the copy kept (tools/catalogue.py merge_identical, 2026-10-22): reviewed data from here on.",
+ "merged": {
+  "old_ah_2013_p1_q1": "revised_ah_2013_p1_q1",
+  "old_ah_2013_p1_q10": "revised_ah_2013_p1_q14",
+  "old_ah_2013_p1_q11": "revised_ah_2013_p1_q8",
+  "old_ah_2013_p1_q12": "revised_ah_2013_p1_q9",
+  "old_ah_2013_p1_q2": "revised_ah_2013_p1_q2",
+  "old_ah_2013_p1_q4": "revised_ah_2013_p1_q7",
+  "old_ah_2014_p1_q11": "revised_ah_2014_p1_q10",
+  "old_ah_2014_p1_q13": "revised_ah_2014_p1_q11",
+  "old_ah_2014_p1_q2": "revised_ah_2014_p1_q2",
+  "old_ah_2014_p1_q3": "revised_ah_2014_p1_q3",
+  "old_ah_2014_p1_q4": "revised_ah_2014_p1_q8",
+  "old_ah_2014_p1_q5": "revised_ah_2014_p1_q6",
+  "old_ah_2015_p1_q11": "revised_ah_2015_p1_q8",
+  "old_ah_2015_p1_q2": "revised_ah_2015_p1_q1",
+  "old_ah_2015_p1_q4": "revised_ah_2015_p1_q6",
+  "old_ah_2015_p1_q6": "revised_ah_2015_p1_q10",
+  "old_ah_2015_p1_q7": "revised_ah_2015_p1_q9"
+ }
+}

@@ -1,0 +1,6 @@
+{
+ "about": "Identical questions merged, each dropped question's id with the id of the copy kept (tools/catalogue.py merge_identical, 2026-10-22): reviewed data from here on.",
+ "merged": {
+  "modern_2025_p1_q8": "modern_2025_p1_q5"
+ }
+}

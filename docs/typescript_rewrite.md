@@ -5,8 +5,8 @@ The conversion and comparison system moves from Python to TypeScript, run by Nod
 today and where it wastes time, and rules fitted to particular questions are replaced by general ones where a general
 rule can be stated. Output may change wherever each change is an improvement.
 
-Status: **settled, nothing built yet.** Written 2026-10-22 and revised four times the same day with the user's
-answers:
+Status: **settled; stage 0 done** (2026-10-22). Written 2026-10-22 and revised four times the same day with the
+user's answers:
 - the rewrite comes before any new subject;
 - the whole conversion is finished before the site goes public;
 - no working conversion has to be kept along the way.
@@ -723,6 +723,23 @@ the Python that stays (classification, fonts) gets small changes for the new ind
   of 371 merges are decided by a `difflib` ratio, and many sit within a few hundredths of a threshold; a port that
   differed slightly would shift question ids, which are public in share links.
 - **Set-up:** `pipeline/`, `tsconfig.json`, the pinned packages, and `npm run check`.
+
+**Done 2026-10-22.** The oracle and where it lives:
+- **Python's last run:** every course converted and compared from warm caches in 8 minutes, `HEAD` tagged
+  `python-final`.
+- **The snapshot** `py-final`: 4,902 questions in `courses/<course>/cache/regress/py-final/` (stage reports, the
+  exported question with its working keys, figure digests, times), and the 4,904 comparison reports beside it in
+  `py-final-compare/`.
+- **No separate dump of intermediate states.** The exported question already keeps what the stages are checked
+  against: each object's printed box (`_at`, `from`), each formula's LaTeX with its printed glyphs and box (`_src`,
+  `_ph`), the re-setting's report (`_reset`), the slots' printed fill.
+- **Python's page caches and document measures** stay in `courses/<course>/cache/convert/` until stage 5. They are
+  the oracle for the page model, and nothing of the new code writes there.
+- **The glyph-name re-keying:** `courses/<course>/cache/oracle/glyph_keys.json` lists where each of the 125 glyphs
+  named by hand is printed (`tools/oracle.py glyphs`); all 125 are found.
+- **The merges:** `classification/identical.json` in each course, 371 merges (`tools/oracle.py identical`).
+- **The set-up:** `mupdf` 1.28.1, `typescript` 7.0.2 and `@types/node` 26.6.5 pinned. `npm run check` type-checks
+  `pipeline/`, and `npm run test:pipeline` runs its tests (the first module, `core/py.ts`, Python's rounding).
 
 **Stage 1: foundations for every course (about 4,500 lines).**
 - **Build:**

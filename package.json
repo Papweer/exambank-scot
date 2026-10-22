@@ -5,14 +5,19 @@
   "scripts": {
     "test": "node tests/site.test.mjs",
     "test:layout": "node tests/layout.test.mjs",
-    "test:editor": "node tests/editor.test.mjs"
+    "test:editor": "node tests/editor.test.mjs",
+    "check": "tsc -p tsconfig.json",
+    "test:pipeline": "node --test \"pipeline/test/**/*.test.ts\""
   },
   "devDependencies": {
     "@mathjax/mathjax-termes-font": "4.1.3",
+    "@types/node": "26.6.5",
     "mathjax": "4.1.3",
     "mathlive": "0.110.0",
+    "mupdf": "1.28.1",
     "playwright": "1.64.0",
     "qrcode-generator": "1.4.4",
+    "typescript": "7.0.2",
     "wrangler": "4.151.1"
   }
 }
