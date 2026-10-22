@@ -384,8 +384,17 @@ regress list
   `convert.cause()`'s rules, ported once; the question; the figure digests;
 - `py-final-compare/<id>.json` to the compare row.
 
-Python's export has working keys inline. The import splits them into the work file as the new export does (`_at`,
-`from`, `_src`, `_ph`, `_reset`, `_space`, `_space_style`), so files compare like for like.
+Python's export has working keys inline. The import splits them into the work file, so files compare like for like:
+every key starting `_` (`_at`, `_src`, `_ph`, `_reset`, `_space`, `_space_style`, `_fill`, `_check`, `_far`, …) and
+`from`, under the object's id, or its path where the question repeats the id (AH Mathematics' originals) or the object
+has none (runs, parts). Stage 2's work file settles the final addressing; the import follows it then.
+
+**As built in stage 1** (`tools/regress.ts`): `import [py-final]`, `save NAME --pages --measures [--sources …]` (a
+page's glyphs, drawings and pictures a row each; a document's measures), `diff NAME [OTHER]` (OTHER omitted: the
+current results of what NAME holds, pages and measures until stage 2), `list`; `--course C` or `--all-courses`. Items
+are canonical JSON, zstd, by kind and key. Failures keep their text and gain `code` (`cause()`, which gives Python's
+output on all 526 distinct reasons of its runs). Paragraph diffs, figure digests and the review list come with stage
+2's reports.
 
 **Diff:**
 - **Numbers** are equal within `--tol` (0.01 by default), integers and floats alike. Text, LaTeX and check verdicts
@@ -512,7 +521,7 @@ filters and verdicts.
 | 4.2 | The store | `core/store.ts` | 1 | 4.1 | test. |
 | 4.3 | Pool, worker, scheduler, watchdog; the CLI with `trace` (`index` comes with task 3.8) | `run/pool.ts`, `worker.ts`, `scheduler.ts`, `watchdog.ts`, `cli.ts`, `progress.ts` (its line and summary; the rest in 4.7) | 1 | 1.4, 4.2 | `pool.test.ts`; every course traced with `--all-courses`; `perWorkerMB` measured and set. Done: 476 PDFs in 25 s, 2.4 GB peak. |
 | 4.4 | Trace hooks | `core/trace.ts` | 1 | — | A rule traced in a test; off-cost under 1% on the rows test. Done (`trace.test.ts`: a prime joining its row, a label's cut, selection, census): rows, lines and chunks of the sampled pages with the calls in, off, against the same code without them: +0.65% and −3.8% in two runs, the noise. |
-| 4.5 | regress import and diff (page, measures and index snapshots too) | `tools/regress.ts` | 1 | 4.2 | Python's snapshot imports for every course; a self-diff is empty. |
+| 4.5 | regress import and diff (page, measures and index snapshots too) | `tools/regress.ts` | 1 | 4.2 | Python's snapshot imports for every course; a self-diff is empty. Done (`regress.test.ts`): all 16 courses' py-final import (4,902 questions, about 3 s a course), each self-diff is empty, and every question put back together from its question and work file is Python's file, canonically. A page and measures snapshot diffs empty against the current results. Index snapshots join with task 3.8. |
 | 4.6 | explain skeleton: glyphs, rows, page `--svg`, index | `tools/explain.ts` | 1 | 2.5, 3.8 | Prints for a question of each course. |
 | 4.7 | Question context, reports database, progress | `run/context.ts`, `reports.ts`, `progress.ts` | 2 | 4.3 | `reports.test.ts`; N5 D&M converted end to end with reports written. |
 | 4.8 | The review list in workers; side digests | `run/reports.ts` (`todo`), `tools/regress.ts` (Python's side digests) | 2 | 4.7, the checks | Shapes equal to Python's `questions.json` entries on N5 D&M (reasons may differ by design); every old verdict found "holds" or "changed", with the counts per course. |
