@@ -220,8 +220,10 @@ def _gid_keys(doc, xref):
 
 
 def sources():
-    """the PDFs read, in a fixed order"""
-    return sorted({p for g in SOURCE_GLOBS for p in glob.glob(g, recursive=True)})
+    """the PDFs read, in a fixed order: not a paper's supplementary sheets (`<year>_supp.pdf`), shown as printed and
+    never re-set, whose drawings' title blocks set their capitals glyph by glyph (Graphic Communication's "DRAWING
+    NUMBER": its letter gaps made the papers' "AV" and "AW" look unsure)"""
+    return sorted({p for g in SOURCE_GLOBS for p in glob.glob(g, recursive=True) if not p.endswith("_supp.pdf")})
 
 
 def gather(pdfs):

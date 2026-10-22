@@ -79,7 +79,9 @@ layout's (`ASCENT`, `DESCENT`), the same for typo, hhea and win. sqa-code is the
 characters, on sqa-font's vertical metrics, so code sits on text's baselines; sqa-serif is the traced Times New Roman
 made alike (`CUTS`), on Times New Roman's widths, which the papers' Times prints at.
 
-The papers are read once each for their letters' widths and gaps, their spaces and what they print in Symbol (kept in
+The papers are read once each (not their supplementary sheets, `<year>_supp.pdf`: shown as printed, their drawings'
+title blocks set capitals letter by letter, which made the papers' "AV" and "AW" kerning look unsure) for their
+letters' widths and gaps, their spaces and what they print in Symbol (kept in
 `cache/fonts/` by the PDF's size and time; a Symbol glyph the text trace cannot name is recognised by its shape against
 the installed Symbol, only to count it). `--check` shows what would change: characters added and dropped, widths,
 outlines and kerning. After a rebuild: `tools/mathjax_glyphs.py`, the layout fixtures
