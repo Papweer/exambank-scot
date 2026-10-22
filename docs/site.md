@@ -176,14 +176,23 @@ What is left to do by hand, in order. Nothing is deployed until step 2; nothing 
    year; the form names the editor's modified copies, marked as modified wherever they are shown, and the builder's
    rearranged papers). The site already carries the wording ("This content is an original creation of Qualifications
    Scotland…") at the foot of every page, on the printed papers' covers and last pages and on the marking
-   instructions; a question or a picture comes off it as below ("Taking something down"). Not built yet: the
-   third parties' credits (photographs and the like). The form promises them, so they must be on the site before
-   it goes public. The papers print them on a last page headed "Acknowledgement of copyright", by question number.
-   `tools/questions.py` drops that page, so the credits need carrying to their questions and showing with them,
-   and on the printed papers that hold those questions. The fonts need no licence: they are traced from designs
-   first sold before 2001, with no font program of anyone else's in them (`docs/fonts.md`).
+   instructions; a question or a picture comes off it as below ("Taking something down"). The third parties'
+   credits (photographs and the like), which the form promises, go with their questions (below, "Credits"). The
+   fonts need no licence: they are traced from designs first sold before 2001, with no font program of anyone
+   else's in them (`docs/fonts.md`).
 8. **Publishing again.** `.venv/bin/python site/publish.py` after any change; `npx wrangler deployments list -c
    site/wrangler.jsonc` lists the versions, `npx wrangler rollback -c site/wrangler.jsonc` goes back one.
+
+## Credits
+
+The papers credit others' photographs, logos, designs and extracts on a last page, "Acknowledgement of copyright",
+by question and part. `tools/credits.py` carries each credit to its question (the question's `credits`:
+`docs/data_format.md`), leaving out the setter's "SQA has made every effort to trace the owners…" note (its address
+theirs). Wherever a question is drawn in full (Practice, Browse's previews and a question's page), its credits are
+under it in its sheet, those of the parts drawn (`ui.js`'s `creditsOf`, `sheet`); thumbnails leave them out. A built
+paper prints them on each booklet's last page, as the papers do (`booklet.js`'s `bdCreditPages`, in the recipes'
+`pad` step): the booklet's questions by their numbers in the paper, the parts kept as relabelled, low on a blank page
+when short, from the top over as many pages as it takes when long.
 
 ## Taking something down
 

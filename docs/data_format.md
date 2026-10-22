@@ -104,6 +104,11 @@ These were decided with the user and every part of the project keeps them.
   its own between: `/<script share>`, `r<rel>`, `b<bin>`, `n<num>`, `a<arrow>`, each to two places, then `t` for
   serif digits, `l` for sans upright letters and `y<sy>` for its vertical scale: `12.04/0.61r0.09|…`), so the site
   draws them without MathJax.
+- `credits` (where its paper printed any): the acknowledgements of others' material in it, as the paper's
+  "Acknowledgement of copyright" page prints them (`tools/credits.py`): `[{"text", "parts"?, "what"?}]`, `text` the
+  credit ("Rob Byron/shutterstock.com"), `parts` the parts it names (none: the whole question), `what` the rest of
+  its reference ("Fig 4A", "Supplementary sheet"). The site shows a part's only where the part is drawn; a copy keeps
+  them.
 - Your own questions add `"origin": "local"`, `created`, `modified` and, when copied, `"derived_from": {"id", "hash"}`
   (the bank question and its version when copied, so the site can say when the bank's has changed).
 

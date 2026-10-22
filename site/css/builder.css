@@ -314,4 +314,10 @@ body.bd-resizing :is(.bd-hov, .bd-pick, .bd-qtools) { visibility: hidden; }     
 .bd-grow span { width: 35.4px; padding-right: 12px; box-sizing: border-box; text-align: right; }
 .bd-grow .bd-o { margin: 0 13.875px; }
 .bd-blank { position: absolute; top: 400px; left: 0; right: 0; display: flex; flex-direction: column; align-items: center; gap: 17px; font-size: 11px; line-height: 13px; }
+.bd-cblank { top: 244px; }                                 /* (the acknowledgements' page, short: blank above them, as the papers set it) */
+.bd-credits { position: absolute; top: 74px; left: 57px; width: 481px; font-size: 11px; line-height: 13px; }   /* (booklet.js's bdCreditPages) */
+.bd-credits.low { top: 482px; }
+.bd-credits table { margin-top: 5px; border-collapse: collapse; }
+.bd-credits td { padding: 0 0 5px; vertical-align: top; overflow-wrap: anywhere; }
+.bd-credits td:first-child { width: 100px; padding-right: 8px; overflow-wrap: normal; }
 .bd-extra { position: absolute; top: 76px; left: 60px; width: 439px; text-align: center; font-size: 11px; font-weight: bold; }

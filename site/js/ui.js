@@ -19,6 +19,13 @@ const isAdapted = q => !!(q?.derived_from || C.byId[q?.id]?.from);
 const ADAPTED = { q: "Modified from an original question © Qualifications Scotland. This version is not the original.",
                   ms: "Modified from original marking instructions © Qualifications Scotland. This version is not the original." };
 const NOTE_ROOM = 20;                                      // pt: the sheet's margin under a question with the line in it
+// The acknowledgements a question's paper printed for others' material in it (photographs, logos, extracts:
+// tools/credits.py), those of the parts drawn (drawn: the keys of the pieces drawn; a credit naming no part is the
+// whole question's): under the question in its sheet (sheet), on a built paper's last page (booklet.js)
+const CREDITS_HEAD = "Acknowledgement of copyright";
+const creditsOf = (q, drawn = null) => (q?.credits || []).filter(c => !c.parts?.length || !drawn || c.parts.some(p => drawn.some(k => k === p || k.startsWith(`${p}.`))));
+const creditRef = (c, labelOf = label) => [(c.parts || []).map(labelOf).join(" and "), c.what].filter(Boolean).join(" ");   // "(b) Fig 4A"
+const creditsHtml = cs => `<div class="q-credits"><b>${CREDITS_HEAD}</b>${cs.map(c => `<p>${esc([creditRef(c), c.text].filter(Boolean).join(" – "))}</p>`).join("")}</div>`;
 const store = {                                            // the browser's storage (quiet where there is none)
   get(key, fallback = null) { try { const v = localStorage.getItem(`qb-${key}`); return v == null ? fallback : JSON.parse(v); } catch { return fallback; } },
   set(key, value) { try { localStorage.setItem(`qb-${key}`, JSON.stringify(value)); } catch {} },
@@ -235,7 +242,7 @@ function drawQuestion(q, { num = q.source?.q ?? 1, gap = 9, marks = true, answer
   const left = Math.min(0, ...pieces.map(([, p]) => p.x0 || 0)), colW = Math.max(...pieces.map(([, p]) => p.w));
   const el = document.createElement("div");
   el.className = "qdraw";
-  let w = 0, h = 0, answered = 0, out = [], back = null;
+  let w = 0, h = 0, answered = 0, out = [], back = null, drawn = [];
   const line = (labels, words, act, word) => {
     const c = document.createElement("div");
     c.className = `q-cut${act === "q-hide" ? " q-shown" : ""}`;
@@ -272,6 +279,7 @@ function drawQuestion(q, { num = q.source?.q ?? 1, gap = 9, marks = true, answer
       el.appendChild(g);
       h += Math.ceil(g.frameHeight) + gap;
     }
+    drawn.push(key);
     const closed = closeSpaces(piece);                     // (the answer space inside it closed, as its own is)
     const p = renderPiece(fillSlots(q, closed, num, { marks }), q.style, { fill: true });
     if (answer) for (const [x, y, bw, bh] of answerBoxes(closed.objects, answer, q.style)) {
@@ -290,7 +298,7 @@ function drawQuestion(q, { num = q.source?.q ?? 1, gap = 9, marks = true, answer
   });
   cutLine();
   el.style.width = `${w}px`;
-  return { el, w, h, answered, note: isAdapted(q) ? "q" : null };
+  return { el, w, h, answered, note: isAdapted(q) ? "q" : null, credits: creditsOf(q, drawn) };
 }
 // parts shown anyway (a cut's Show, until its Hide), over what the filters keep: question id -> their labels, for this
 // visit; shownAnyway, those of them the filters would leave out (drawQuestion's shown)
@@ -326,8 +334,9 @@ function scaleBox(el, z, w = el.offsetWidth, h = el.offsetHeight) {
   el._z = z;
 }
 // a white sheet holding drawn content at a scale: `pref` px per pt, fitted down to its container's width (app.js's fit);
-// note: a modified question's line (ADAPTED's kind), in the sheet's lower corner, the margin under the content enough for it
-function sheet({ el, w, h = null, note = null }, { pad = 22, pref = null, cls = "" } = {}) {
+// note: a modified question's line (ADAPTED's kind), in the sheet's lower corner, the margin under the content enough
+// for it; credits: the question's acknowledgements, under it (none where credits is false: a thumbnail)
+function sheet({ el, w, h = null, note = null, credits: cs = null }, { pad = 22, pref = null, cls = "", credits = true } = {}) {
   const outer = document.createElement("div");
   outer.className = `sheet ${cls}`;
   const inner = document.createElement("div");
@@ -335,9 +344,11 @@ function sheet({ el, w, h = null, note = null }, { pad = 22, pref = null, cls = 
   const under = note ? Math.max(pad, NOTE_ROOM) : pad;
   Object.assign(inner.style, { padding: `${pad}px ${pad}px ${under}px`, width: `${w + 2 * pad}px` });
   inner.appendChild(el);
+  const credited = credits && cs?.length;
+  if (credited) inner.insertAdjacentHTML("beforeend", creditsHtml(cs));
   if (note) inner.insertAdjacentHTML("beforeend", `<div class="q-adapted">${esc(ADAPTED[note])}</div>`);
   outer.appendChild(inner);
-  outer._fit = { w: w + 2 * pad, h: h == null ? null : h + pad + under, pref };   // (h: measured when first fitted if not known)
+  outer._fit = { w: w + 2 * pad, h: h == null || credited ? null : h + pad + under, pref };   // (h: measured when first fitted if not known)
   return outer;
 }
 

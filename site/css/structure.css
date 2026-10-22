@@ -208,6 +208,10 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
 .q-adapted { position: absolute; left: 9px; bottom: 8px; color: #9ca3af; font: 6.5px/1 var(--font); white-space: nowrap; }   /* (a question of yours copied from
    the bank's, in its sheet's lower corner: ui.js's sheet; its baseline as far from the foot as its start from the side) */
 .q-given::before { content: ""; position: absolute; left: 22px; top: 1px; bottom: 1px; width: 2px; border-radius: 1px; background: #d1d5db; }
+.q-credits { padding-top: 6px; border-top: 1px solid #e5e7eb; color: #6b7280; font: 7.5px/1.4 var(--font); overflow-wrap: anywhere; }   /* (a question's
+   acknowledgements, under it in its sheet: ui.js's sheet; on the paper, so one grey in every scheme) */
+.q-credits b { display: block; font-weight: 600; color: #4b5563; }
+.q-credits p { margin: 0; }
 
 /* ---------- page header: a title ---------- */
 .main { width: 100%; min-width: 0; padding: var(--gap-lg) var(--gutter); }

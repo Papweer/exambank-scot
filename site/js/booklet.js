@@ -154,7 +154,7 @@ function bdBooklets(answers = BD.answers && bdAnswerBooks()) {
   const { groups, mcq, written } = paperItems(), L = BD.L, F = bdFormat();
   const books = [], nums = bdNumbers(), groupOf = k => groups.find(g => g.k === k);
   let book = null, page = null, y = 0, G = null;
-  const newBook = (def, n) => { G = F.page[def.answers ? "answers" : "questions"]; book = { n, def, pages: [] }; books.push(book); page = null; };
+  const newBook = (def, n) => { G = F.page[def.answers ? "answers" : "questions"]; book = { n, def, pages: [], ids: [] }; books.push(book); page = null; };
   const own = (kind, o = {}) => { book.pages.push({ kind, g: G, ...o }); page = null; };
   const newPage = (isWritten, o = {}) => { page = { kind: "questions", g: G, blocks: [], written: isWritten, ...o }; book.pages.push(page); y = G.top; };
   const breakPage = isWritten => { page.brk = y; newPage(isWritten); };
@@ -169,6 +169,7 @@ function bdBooklets(answers = BD.answers && bdAnswerBooks()) {
   // left out are not drawn. A question paper whose answers go in an answer booklet has no space.
   const place = (id, isWritten) => {
     const q = printed(C.q[id]), labels = bdLabels(id);
+    book.ids.push(id);
     addMaths(q.maths);
     const pieces = orderedPieces(q).filter(([key]) => key === "stem" || bdKeeps(id, key));
     const left = Math.min(0, ...pieces.map(([, p]) => p.x0 || 0));
@@ -259,7 +260,11 @@ function bdBooklets(answers = BD.answers && bdAnswerBooks()) {
     startEven: () => { if (book.pages.length && (book.pages.length + 1) % 2) own("turnfor", { next: sectioned() ? `SECTION ${mcq.length ? 2 : 1}` : "QUESTION 1" }); },   // (a section starts on a left-hand page)
     extra: () => { for (let k = 0; k < L.extra; k++) own("extra"); },
     marker: () => own("marker"),
-    pad: () => { if (L.pad) while (book.pages.length % 4) own("blank"); },
+    pad: () => {                                           // (its questions' acknowledgements of copyright on the last pages)
+      const credits = bdCreditPages(book.ids);
+      if (L.pad) while ((book.pages.length + credits.length) % 4) own("blank");
+      for (const c of credits) own("credits", c);
+    },
   };
   const end = key => { if (page) put(html(`<div class="bd-endmark">${F.end[key]}</div>`).firstChild, 64, page.written, "end"); };
   bdRecipes(answers).forEach((def, i) => {
@@ -315,6 +320,38 @@ function bdSuppPage({ pg, label, alt }) {
   const head = pg.head ? `<div class="bd-supphead${turned ? ` bd-turn${pg.turn}` : ""}" style="left:${x0 * 100}%;top:${y0 * 100}%;${turned ? `height:${(y1 - y0) * 100}%` : `width:${(1 - x0) * 100 - 4}%`}"><b>${esc(label)}</b></div>` : "";
   return `<div class="bd-supp"><img class="bd-sheetimg" src="${pg.src}" alt="${esc(alt)}" loading="lazy">${head}</div>`;
 }
+// The acknowledgements of copyright of a booklet's questions, as the papers print them on their last page: a row for
+// each question and what of it a credit names, "Question 3 (b)" (the parts as the paper labels them; "Section 2
+// Question 3" where each section counts from 1), its credits beside it, one a line; only the parts kept's (ui.js's
+// creditsOf). Pages of them: a short list low on a blank page, as the papers set it; a long one from the top, over as
+// many pages as it takes (each row's height from its length)
+const BD_CREDITS = { top: 74, low: 482, bottom: 740, chars: 60, line: 13, gap: 5 };   // pt; a line's characters, about
+function bdCreditRows(ids) {
+  const nums = bdNumbers(), rows = [];
+  for (const id of ids) {
+    const by = new Map(), sec = bdNumbering() === "sections" && sectioned() ? `${bdSecName(bdSecOf(id))} ` : "";
+    for (const c of creditsOf(C.q[id])) {
+      const parts = (c.parts || []).filter(p => bdKeeps(id, p));
+      if (c.parts?.length && !parts.length) continue;
+      const ref = creditRef({ ...c, parts }, l => bdShown(id, l));
+      by.set(ref, [...(by.get(ref) || []), c.text]);
+    }
+    for (const [ref, texts] of by) rows.push({ ref: `${sec}Question ${nums[id]}${ref ? ` ${ref}` : ""}`, texts });
+  }
+  return rows;
+}
+function bdCreditPages(ids) {
+  const B = BD_CREDITS, pages = [];
+  let page = null, y = 0;
+  for (const r of bdCreditRows(ids)) {
+    const h = r.texts.reduce((s, t) => s + Math.ceil(t.length / B.chars) * B.line, 0) + B.gap;
+    if (!page || y + h > B.bottom) { page = { rows: [] }; pages.push(page); y = B.top + B.line + B.gap; }
+    page.rows.push(r);
+    y += h;
+  }
+  if (pages.length === 1 && y - B.top <= B.bottom - B.low) pages[0].low = true;
+  return pages;
+}
 const BD_MARKER_ROWS = 20;                                 // (the marker's grid's empty rows, as the SQA's answer booklets)
 function bdOwnPage(pg) {
   const nums = bdNumbers(), { mcq } = paperItems();
@@ -326,6 +363,8 @@ function bdOwnPage(pg) {
     case "grid": return `<div class="bd-grid"><h3>SECTION 1 — Answer grid</h3><div class="bd-gridh">${optionKeys().map(l => `<b>${l}</b>`).join("")}</div>
       <div class="bd-grows">${pg.ids.map((id, i) => `<div class="bd-grow${i % 2 ? "" : " alt"}"><span>${nums[id]}</span>${optionKeys().map(() => `<i class="bd-o"></i>`).join("")}</div>`).join("")}</div></div>`;
     case "blank": return `<div class="bd-blank"><b>[BLANK PAGE]</b><b>DO NOT WRITE ON THIS PAGE</b></div>`;
+    case "credits": return `${pg.low ? `<div class="bd-blank bd-cblank"><b>[BLANK PAGE]</b><b>DO NOT WRITE ON THIS PAGE</b></div>` : ""}<div class="bd-credits${pg.low ? " low" : ""}">
+      <b>${CREDITS_HEAD}</b><table>${pg.rows.map(r => `<tr><td>${esc(r.ref)}</td><td>${r.texts.map(esc).join("<br>")}</td></tr>`).join("")}</table></div>`;
     case "turnfor": return `<div class="bd-blank"><b>[Turn over for ${pg.next}</b><b>DO NOT WRITE ON THIS PAGE</b></div>`;
     case "extra": return `<div class="bd-extra${bdFormat().answerBooks ? " bd-abextra" : ""}">${bdFormat().extra}</div>`;
     case "marker": return `<table class="bd-marker"><tr><th colspan="2">For marker’s use</th></tr><tr><th>Question</th><th>Marks</th></tr>${"<tr><td></td><td></td></tr>".repeat(BD_MARKER_ROWS)}</table>`;

@@ -52,7 +52,8 @@ const BASE = {
     // instructions), grid, gridBack (the grid's blank back), startEven (a "turn over" page so the next section starts on
     // a left-hand page), section:<a section of the exam> (its questions: mcq, written), spaces:<section> (an answer
     // booklet's: each part's space under its number), end:<marker>, extra (additional space), marker (the marker's
-    // grid), pad (blank pages to a whole number of folded sheets); tab and title, what the cover editor calls it
+    // grid), pad (blank pages to a whole number of folded sheets, the booklet's questions' acknowledgements of copyright
+    // on the last); tab and title, what the cover editor calls it
     two: [
       { key: "questions", name: "Section 1 — Questions", answers: false, tab: "Question paper", title: "The question paper's cover",
         pages: ["cover", "sheets", "section:mcq", "end:questions", "pad"] },
