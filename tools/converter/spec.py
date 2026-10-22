@@ -68,6 +68,16 @@ def _inked(src, band):
     return any(w[3] > y0 + 0.5 and w[1] < y1 - 0.5 and w[2] > x0 and w[0] < x1 for w in load_words(src)[band["page"]]["words"])
 
 
+def _crossed(src, page, y):
+    """a picture or a drawing of the page crossing the line at y (by more than CUT both ways), not the page's furniture
+    (the margin's rules cross every line)"""
+    from converter.furniture import furniture
+    from converter.page import pages
+    pg, fu = pages(src)[page], furniture(src)[page]["drawings"]
+    return any(b[1] < y - CUT and b[3] > y + CUT
+               for b in [p["r"] for p in pg["pictures"]] + [d["r"] for i, d in enumerate(pg["drawings"]) if i not in fu])
+
+
 def _fill_gaps(pieces, segments, lead_key=None, src=None):
     """give each band of the question's segments that no region covers (a row running on to the next page, above the
     index's first region there) to the piece running at the end of the page before; with lead_key, a band above the
@@ -94,10 +104,14 @@ def _fill_gaps(pieces, segments, lead_key=None, src=None):
                 r["rect"] = [r["rect"][0], top, r["rect"][2], r["rect"][3]]   # (a paper's: what its index region
                                                             # starts above the first part's line for, the first part's:
                                                             # old AH Mathematics 2011 Q4's matrix row over "4. (a)")
-        elif not lead_key and on_page and on_page[0][1] is before[-1][1]:   # the same piece's region under it, on
-            r = next(r for r in on_page[0][1]["regions"]    # the paper: one region (a figure beside a "(continued)"
-                     if r["page"] == pno and r["rect"][1] == first_top)   # heading reaches into the band: AH 2020
-                                                            # Q16's graph; a scheme's band holds its table's header)
+        elif not lead_key and on_page and (on_page[0][1] is before[-1][1] or (src and _crossed(src, pno, first_top))):
+                                                            # the same piece's region under it, on the paper: one
+            r = next(r for r in on_page[0][1]["regions"]    # region (a figure beside a "(continued)" heading reaches
+                     if r["page"] == pno and r["rect"][1] == first_top)   # into the band: AH 2020 Q16's graph; a
+                                                            # scheme's band holds its table's header); or a picture or
+                                                            # drawing of the region under it reaching up into the band:
+                                                            # the band its region's (Higher Graphic Communication 2017
+                                                            # Q1 (d)'s handlebars at a page's top)
             r["rect"] = [r["rect"][0], top, r["rect"][2], r["rect"][3]]
         else:
             before[-1][1]["regions"].append(band)
@@ -156,7 +170,9 @@ _bounds = {}
 def _ms_bounds(paper):
     """each written question's marking segments (the scheme index's), the boundary between two questions on one page
     moved up to the table's rule above the later one when text starts between them (its first line set higher than
-    the line its number is on: a fraction's numerator) -> {q: [segment]} (copies: the index's are shared)"""
+    the line its number is on: a fraction's numerator), never above the earlier one's text (that rule its own row's:
+    the later one would take it, Higher Computing Science 2023 Q1 into Q2's) -> {q: [segment]} (copies: the index's
+    are shared)"""
     if paper not in _bounds:
         segs = {(x["part"], x["q"]): [{**sg, "rect": list(sg["rect"])} for sg in x["segments"]]
                 for x in load_ms_index(paper)["written"]}
@@ -168,7 +184,10 @@ def _ms_bounds(paper):
                 continue
             pg, y_b = pages(ms)[pb], b["rect"][1]
             y = max((y for y in _row_rules(pg) if max(y_b - SNAP, a["rect"][1] + 2.0) < y < y_b), default=None)
-            if y is not None and any(y < g["bb"][1] < y_b for g in pg["glyphs"] if not g["c"].isspace()):
+            if y is None:
+                continue
+            inked = [g["bb"] for g in pg["glyphs"] if not g["c"].isspace()]
+            if any(y < bb[1] < y_b for bb in inked) and any(a["rect"][1] < bb[1] and bb[3] < y for bb in inked):
                 a["rect"][3] = b["rect"][1] = round(y - 2.0, 2)
         _bounds[paper] = segs
     return {q: [{**sg, "rect": list(sg["rect"])} for sg in ss] for q, ss in _bounds[paper].items()}

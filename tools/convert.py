@@ -219,7 +219,8 @@ class Coverage(Stage):
         n = self._counts(r)
         problems = [f"{k} {v}" for k, v in n.items() if v] \
             + ([] if r["totals"]["ok"] else [f"totals {r['totals']['printed']} vs {r['totals']['marks']}"]) \
-            + ([f"no marks for {', '.join(r['missing_marks'])}"] if r["missing_marks"] else [])
+            + ([f"no marks for {', '.join(r['missing_marks'])}"] if r["missing_marks"] else []) \
+            + (["the scheme shows nothing"] if r.get("ms_empty") else [])
         return [f"{'ok ' if r['ok'] else 'BAD'} {qid:28} " + "; ".join(problems) +
                 (f"   (split drawings: {n['split']})" if r["ok"] and n["split"] else "")]
 

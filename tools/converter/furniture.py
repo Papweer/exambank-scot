@@ -24,6 +24,7 @@ from converter.geometry import centre_in
 from converter.faces import family, KNOWN
 
 BARCODE = re.compile(r"barcode|bc39|3of9", re.I)
+QUESTION_START = re.compile(r"^\d{1,2}\.\s")              # a question's first line, its number first
 # fixed phrases, matched against a row's text without spaces (some PDFs set "[Turn over" without a space glyph)
 WORKING_NOTE = re.compile(r"^spaceforworkingandanswer")   # (the sciences' note over a part's answer space: furniture
                                                           #  read again by answers.notes, where more of the part follows)
@@ -57,6 +58,7 @@ CONNECTIVES = {"and"}                 # header words that make no header alone
 LABELISH = re.compile(rf"^(\d{{1,2}}\.?|\((?:{LETTER}|{ROMAN}|{CAPITAL}|{SUBROMAN})\)|{LETTER}|{ROMAN})$")
 TOTAL = re.compile(r"^\((\d{1,2})\)$")
 REPEATS = 3
+SENTENCE = 6         # words: a row this long printed in a page's body is content, though repeated at pages' tops
 DRAWN = CONFIG.get("unknown_faces") == "drawn"   # course.json: text a paper prints in a face none of faces.FAMILIES is
                                                  # drawn, not text (Computing Science's mock pages and logos; a science's
                                                  # unknown faces are maths and symbol fonts)
@@ -136,6 +138,7 @@ def furniture(src):
     words_cache = load_words(src)
     out = {p: {"glyphs": {}, "drawings": {}} for p in range(len(pgs))}
     seen_rows, seen_draw, seen_top, seen_margin, seen_column = Counter(), Counter(), Counter(), Counter(), Counter()
+    seen_body = Counter()                                 # (sentences printed in a page's body: content wherever set)
     page_rows, page_segs, known = [], [], set()
     for pno, pg in enumerate(pgs):
         rs = [r for r in lines.rows(pg["glyphs"]) if lines.text(r).strip()]
@@ -152,6 +155,9 @@ def furniture(src):
                                                           # on many pages and is content)
         for t in {_compact(lines.text(r)) for r in rs if lines.box(r)[1] < BANDS[0] * pg["h"]}:
             seen_top[t] += 1                              # a running heading may sit a line higher or lower
+        for t in {_compact(lines.text(r)) for r in rs if not _in_bands(lines.box(r), pg)
+                  and len(lines.words(r)) >= SENTENCE}:
+            seen_body[t] += 1
         for k in {(round(d["r"][0]), round(d["r"][1]), round(d["r"][2]), round(d["r"][3])) for d in pg["drawings"]}:
             seen_draw[k] += 1
         for k in {_margin_key(d, pg) for d in pg["drawings"] if is_paper} - {None}:
@@ -178,6 +184,12 @@ def furniture(src):
             reason = None
             if all(BARCODE.search(g["f"]) for g in row if not g["c"].isspace()):
                 reason = "barcode"
+            elif is_paper and c == "or" and all(g["b"] for g in row if not g["c"].isspace()) and any(
+                    0 < lines.box(r)[1] - b[3] < 4 * row[0]["sz"] and QUESTION_START.match(lines.text(r).strip())
+                    for r in page_rows[pno]):
+                reason = "choice"                         # a bold "OR" between two questions a candidate chooses
+                                                          # between (AH Design and Manufacture 2022-2023's Section 1:
+                                                          # "attempt EITHER question 1 OR question 2")
             elif b[1] >= fy and FOOTER_RE.match(t):
                 reason = "footer"
             elif WORKING_NOTE.search(c):
@@ -201,9 +213,13 @@ def furniture(src):
                     and b[1] - prev[2] < 2 * row[0]["sz"]:
                 reason = "fixed phrase"                   # the second line of a bracketed phrase ("… Page 36)."), its
                                                           # first one the footer's when low on the page ("[END OF …")
-            elif seen_rows[_row_key(row)] >= REPEATS and _in_bands(b, pg):
-                reason = "repeated"
-            elif b[1] < BANDS[0] * pg["h"] and seen_top[_compact(lines.text(row))] >= REPEATS and len(c) >= 6:
+            elif seen_rows[_row_key(row)] >= REPEATS and _in_bands(b, pg) and not (len(ws) >= SENTENCE and seen_body[c]):
+                reason = "repeated"                       # (never a sentence the document prints lower on a page too: AH
+                                                          #  Design and Manufacture's "An answer which falls into these
+                                                          #  categories …" heading each band table, a page's first
+                                                          #  line on three pages)
+            elif b[1] < BANDS[0] * pg["h"] and seen_top[_compact(lines.text(row))] >= REPEATS and len(c) >= 6 \
+                    and not (len(ws) >= SENTENCE and seen_body[c]):
                 reason = "repeated"                       # a running heading ("2008 Physics − Higher")
             elif titles and not lone and t[:1].isupper():
                 reason = "header"                         # a marking table's column titles, repeated per table (a lone

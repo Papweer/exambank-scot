@@ -531,7 +531,7 @@ def _piece(side, src, piece, items, secs, sls, style, numbering, qnum=None, mcq=
         raw.setdefault(s["region"], []).append(s)
     for sl in sls:
         by_region.setdefault(sl["region"], []).append(_slot_object(sl, src, style))
-    source, objects, w, bottom = [], [], None, 0.0
+    source, objects, w, bottom, ruled_foot = [], [], None, 0.0, -1.0   # (ruled_foot: its tables' and lines' foot)
     drawn, space, spaces, ruled_space = [], 0.0, [], None
     texts_after = [any(not g["c"].isspace() for g in it[2]) for it in items]   # (which regions print text: a space
     for rno, region in enumerate(piece["regions"]):                              #  with more after it is in the piece)
@@ -557,7 +557,8 @@ def _piece(side, src, piece, items, secs, sls, style, numbering, qnum=None, mcq=
             # (column rules starting under all the region prints, or in a region printing nothing else: the next
             # question's, under its header, or a page's repeated header over nothing of the part: old AH 2008 scheme
             # Q7 (c))
-        pics = [(i, p) for i, p in enumerate(pages(src)[page]["pictures"]) if centre_in(p["r"], rect, 1)]
+        pics = [(i, p) for i, p in enumerate(pages(src)[page]["pictures"]) if centre_in(p["r"], rect, 1)] \
+            if side == "paper" else _row_pictures(pages(src)[page]["pictures"], rect)
         keep = set()
         if mcq and side == "paper":                      # a multiple-choice question's option letters are no labels
             objs = options.split_letters(objs, style)
@@ -589,6 +590,11 @@ def _piece(side, src, piece, items, secs, sls, style, numbering, qnum=None, mcq=
                                                             #  under that no answer space, nor a next page's sliver)
         fx, fy, fw = _frame(side, src, region, objs)
         dy = 0.0 if rno == 0 else R(bottom + style["ps"] + style["lf"] * style["size"] - style["size"])
+        if rno and side == "ms" and abs(ruled_foot - bottom) < 1 and any(
+                o["t"] in ("table", "shape") and abs(o["y"] - fy) < 1 for o in objs):
+            dy = R(bottom)                                  # (a scheme's row run on over a page: its table's rule
+                                                            #  there one with the last page's, no gap between, Higher
+                                                            #  Graphic Communication 2017 Q4 (a))
         for f in found:                                     # (in the frame: a space inside the piece, or how the
             if f["trailing"]:                               #  part's own answer space is ruled)
                 ruled_space = ruled_space or answers.style(f["run"], lowest, f["end"] - lowest, fx)
@@ -605,6 +611,8 @@ def _piece(side, src, piece, items, secs, sls, style, numbering, qnum=None, mcq=
             if o["t"] == "text":
                 o["w"] = R(o["w"])
             bottom = max(bottom, o["y"] + o["_h"] + o.get("_reach", (0.0, 0.0))[1])
+            if o["t"] in ("table", "shape"):
+                ruled_foot = max(ruled_foot, o["y"] + o["_h"])
             objects.append(o)
         if end_mid:                                         # (the next region's text below the space)
             bottom = max(bottom, end_mid["y"] - fy + dy + end_mid["h"])
@@ -647,6 +655,22 @@ def _answer_spaces(objs, printed, notes, rect, more, gap):
         out.append({"run": run, "y": above + lead, "h": foot - above - lead,     #  paragraphs, where it is closed)
                     "note": r.get("note"), "trailing": False, "at_end": below is None})
     return out
+
+
+def _row_pictures(pictures, rect):
+    """a scheme region's pictures, each cut to the region: a picture printed in a cell merged across two rows (Higher
+    Graphic Communication 2016 Q1 (f)(i) and (ii)'s knob, drawn over both) is each row's part of it, so the rows,
+    stacked, show it whole as printed"""
+    out = []
+    for i, p in enumerate(pictures):
+        x0, y0, x1, y1 = p["r"]
+        top, foot = max(y0, rect[1]), min(y1, rect[3])
+        if x1 > rect[0] and x0 < rect[2] and foot - top > ROW_PICTURE:
+            out.append((i, p if (top, foot) == (y0, y1) else {**p, "r": [x0, top, x1, foot]}))
+    return out
+
+
+ROW_PICTURE = 3.0    # pt: a picture reaching less far than this into a scheme region is the next row's
 
 
 def _drawn_text(src, page, rect):
@@ -816,6 +840,7 @@ def question(qid, resetting=True, sp=None, secs=None):
             o["from"] = [R(o["from"][0] + dx), o["from"][1], R(o["from"][2] + dx), o["from"][3]]
         head["source"][0]["at"][0] = first["source"][0]["at"][0]
         head["w"] = R(head["w"] + dx)
+    _edges_aligned([*out["ms"].values(), *([head] if head is not None else [])])
     for frame in [*out["pieces"].values(), *out["ms"].values(), *([head] if head is not None else [])]:
         for o, ox, oy in walk(frame["objects"]):           # each object's printed box in its frame, while each has its
             f = o.get("from") or [o["x"], o["y"], o["x"] + o.get("w", 0.0), o["y"] + o.get("_h", o.get("h", 0.0))]
@@ -837,6 +862,55 @@ def question(qid, resetting=True, sp=None, secs=None):
         number(head["objects"])
     scheme.schemes(out, head, {p["label"]: p["marks"] for p in entry.get("parts", []) if p.get("marks")})
     return re_set(out) if resetting else out
+
+
+def _edges_aligned(frames):
+    """a scheme's tables, and its header's and loose rules, set on one left edge, its first row table's, and one right
+    edge, the widest of those near the first's, where within EDGE_SNAP of them: Word indents a scheme's tables a point
+    or two apart (AH Design and Manufacture's band tables under their rows, 1.3 pt in and 2 pt short; a page's table
+    narrower than the last's), which on screen reads as a step in the rule. A table moves whole and its last column
+    takes up the right edge; a rule moves to the edge, a rule along it keeps its other end"""
+    tables = [o for f in frames for o in f["objects"] if o["t"] == "table"]
+    if not tables:
+        return
+    near = lambda a, b: a != b and abs(a - b) <= EDGE_SNAP
+    left = tables[0]["x"]                                 # (the right edge the widest near the first's: a table only
+    right = R(tables[0]["x"] + sum(tables[0]["cols"]))    #  grows to it, its text never crowded)
+    right = max([right] + [R(t["x"] + sum(t["cols"])) for t in tables if abs(t["x"] + sum(t["cols"]) - right) <= EDGE_SNAP])
+    for f in frames:
+        for o in f["objects"]:
+            if o["t"] == "table":
+                if near(o["x"], left):
+                    dx = left - o["x"]
+                    o["x"] = left
+                    if o.get("from"):
+                        o["from"] = [R(o["from"][0] + dx), o["from"][1], R(o["from"][2] + dx), o["from"][3]]
+                end = o["x"] + sum(o["cols"])
+                if near(R(end), right):
+                    o["cols"][-1] = R(o["cols"][-1] + right - end)
+                    if o.get("from"):
+                        o["from"][2] = R(o["from"][0] + sum(o["cols"]))
+            elif o["t"] == "shape" and o.get("k") in ("line", "rect"):
+                w = o.get("w", 0.0)
+                if w <= RULE_W:                            # (an upright rule, drawn as a line or a thin box)
+                    for edge in (left, right):
+                        if near(o["x"], edge) or near(R(o["x"] + w), edge):
+                            o["x"] = R(edge - (w if near(R(o["x"] + w), edge) and not near(o["x"], edge) else 0.0))
+                            break
+                else:                                       # (a rule or a shading along the edge: its ends on them)
+                    x1 = R(o["x"] + w)
+                    if near(o["x"], left):
+                        o["x"], o["w"] = left, R(x1 - left)
+                    if near(R(o["x"] + o["w"]), right):
+                        o["w"] = R(right - o["x"])
+                if o.get("from"):
+                    o["from"] = [o["x"], o["from"][1], R(o["x"] + o.get("w", 0.0)), o["from"][3]]
+
+
+RULE_W = 1.5         # pt: a box no wider than this is an upright rule
+EDGE_SNAP = 10.0     # pt: a scheme's table or rule edge this near its first row table's is set on it (a page's table
+                     # 4.2 pt narrower than the last's, its band table 3.3 pt more: AH Design and Manufacture 2022
+                     # Q1 (c), 8.7 pt in all)
 
 
 def re_set(q):

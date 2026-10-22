@@ -3,8 +3,8 @@
   coverage(spec) -> report: every glyph, drawing and picture inside the question's area (its segments on the question
   paper, its marking rows' segments in the scheme) is accounted for exactly once: furniture, a slot, or content in
   exactly one piece. Reported: lost (in the question's area but in no piece), doubled (in two pieces), split (a
-  drawing spread over two pieces), unnamed glyphs, totals that differ from the question's marks, and content on the
-  question's pages that lies in no question at all (an index error).
+  drawing spread over two pieces), unnamed glyphs, totals that differ from the question's marks, a scheme showing no
+  text, and content on the question's pages that lies in no question at all (an index error).
   layout(spec) -> every text line placed by the layout model where the original printed it
   maths(spec, secs) -> every formula's LaTeX compiles and MathJax sets the original's characters in the same places
   reset(spec, before, q) -> the re-setting's invariants: characters kept, no new overlaps
@@ -176,8 +176,12 @@ def coverage(spec):
     units = marked_parts(spec["id"])                     # (a part marked with another prints no mark)
     report["missing_marks"] = sorted(l for l in leaves - with_marks if units is None or l in units) \
         if spec["type"] == "written" else []
+    if spec["ms_segments"]:                              # (a scheme showing nothing: its row taken by the question
+        report["ms_empty"] = not report.get("ms", {}).get("counted", {}).get("glyph")   # beside it, Higher Computing
+                                                         # Science 2023 Q1's by Q2's)
     report["ok"] = not (report["paper"]["lost"] or report["paper"]["doubled"] or report["paper"]["unnamed"]
                         or (report.get("ms") and (report["ms"]["lost"] or report["ms"]["doubled"] or report["ms"]["unnamed"]))
+                        or report.get("ms_empty")
                         or report["outside"] or not report["totals"]["ok"] or report["missing_marks"])
     return report
 
