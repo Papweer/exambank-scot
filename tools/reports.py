@@ -7,13 +7,17 @@ the classification's "challenging" label is checked against (courses/<course>/ta
 
 Read: the reports that name parts one by one under "Question paper 1 / 2" (2019, 2022-2025; N5's "Section 1/2: …"; AH's
 one "Question paper" or "Component 1"), each comment under a heading naming one part or several ("Question 2(a)(i)",
-"Q5(b)", "Questions 3(a), (b)(ii)", "Q10(c)(i), (ii)", "Question 1(a) and (b)", "Questions 10(a)(i)A, B": `heading`).
+"Q5(b)", "Questions 3(a), (b)(ii)", "Q10(c)(i), (ii)", "Question 1(a) and (b)", "Questions 10(a)(i)A, B", "Questions
+1(c)(i)(ii), 4(f), and 4(h)"; 2026's "1(a)(i)" on a line of its own: `heading`), up to the coursework's comments
+("Assignment", "Project": none on the papers' parts).
 From 2022 they define their words: "most" over 70% (2025: 70% or more), "many" 50-69%, "some" 25-49%, "a few" under 25%;
 2019 uses the same words undefined. An entry's band is the first such word in its comment's first sentence, turned round
 when that clause says candidates could not ("Many candidates could not …": some), lowered by a smaller one later in the
 sentence or in a "However, …" after it, for what the part asks in full ("Many could sketch the graph, although only some
-correctly": some); a comment with no such word but "did well" is "most", one saying candidates "had difficulty" is "a
-few"; anything else stays unread (band null). A reference to a part with parts of its own ("Question 1(a)") covers its
+correctly": some); in the list of parts found demanding, "Many candidates referred to …" (what they did instead of the
+task) turned round too, and in the list of parts done well, the task's own words ("described … poor practice") never
+turn it; a comment with no such word but "did well" is "most", one saying candidates "had difficulty" or that it "was
+not answered well" is "a few"; anything else stays unread (band null). A reference to a part with parts of its own ("Question 1(a)") covers its
 marked parts, except those the same report comments on by themselves. Kept: the facts only ({"<id>:<label>": [{year,
 band, list, broad}]}, `list` the report's "performed well" or "found demanding", `broad` when the comment's heading
 named more than the part), never the reports' words. The prose reports (2015-2018, 2007; their lists of questions done
@@ -39,7 +43,7 @@ DID = (r"(?:(?:correctly|successfully|then|also|fully)\s+)?"
        r"(?:were\s+able|could\b(?!\s*not)|able\b|managed|went on to|justified|explained|showed|gave|stated|identified|"
        r"described|completed|calculated|determined|derived|drew|sketched|suggested|took account|made it clear|"
        r"included|obtained|gained|processed|equated|factorised|differentiated|integrated|simplified|solved|"
-       r"expressed|evaluated|interpreted|proved|communicated|reached|arrived)"
+       r"expressed|evaluated|interpreted|proved|communicated|reached|arrived|selected|knew|understood|recognised|answered)"
        r"(?![^.,;]*?\b(?:incorrect(?! statement)|incorrectly|wrong|wrongly)\b)")   # (doing the task, not "stated
                                             # incorrectly"; "could choose an incorrect statement" is the task, the
                                             # multiple choice asking for it: AH Chemistry 2022 Q4)
@@ -48,28 +52,35 @@ LATER = (r"(?:,|\b(?:but|although|however|and|while|with)\b)[^.;]*?\b(?:only\s+)
                                             # a lower band later in the sentence, for what the part asks in full
 COULD_NOT = re.compile(r"did not|could not|couldn.t|cannot|were unable|unable to|not able|gave answers indicating|"
                        r"failed to|struggled|found it difficult|(?:were|seemed|appeared) not\b|were careless|incorrect(?! statement)|"
-                       r"\bpoor|(?:were|appeared to be|seemed) unfamiliar|unaware|imprecise|made (?:an? |basic |\w+ )?errors?\b|"
+                       r"\bpoor|(?:were|appeared to be|seemed)(?: \w+ly)? unfamiliar|unaware|"
+                       r"(?<!at least a )\blimited (?:knowledge|understanding)|\bone or no\b|\b0 or 1 marks?\b|"
+                       r"imprecise|made (?:an? |basic |\w+ )?errors?\b|"
                        r"\berred\b|\bomitted\b|lost (?:the |a )?marks?|\bas if\b|\brather than\b|\bretained\b|"
-                       r"\bin the wrong\b|found [^.,;]{0,40}?\bdifficult\b", re.I)
+                       r"\bin the wrong\b|found [^.,;]{0,40}?\b(?:difficult|demanding|challenging)\b", re.I)
                                             # ("Many candidates were not aware of …", "… seemed not to realise …",
                                             # "Most candidates gave surplus incorrect information", "… offered poor …";
                                             # AH Mathematics' slips: "… a geometric sequence as if it were arithmetic",
                                             # "… the general term rather than the expansion", "… retained the limits",
-                                            # "Many candidates found proof by induction difficult")
-WELL = re.compile(r"did (particularly |very )?well|performed well|coped well|answered well|done well|were successful|"
-                  r"responded well", re.I)
-HARD = re.compile(r"had difficulty|found [^.,;]{0,40}?\b(difficult|challenging|demanding)|struggled|poorly", re.I)
+                                            # "Many candidates found proof by induction difficult"; Design and
+                                            # Manufacture's "were clearly unfamiliar", "demonstrated a limited
+                                            # knowledge", "made one or no valid points", "achieving 0 or 1 mark")
+WELL = re.compile(r"(?<!not )(?:did (particularly |very )?well|performed well|coped well|answered well|done well|"
+                  r"were successful|responded well)", re.I)          # (not "This question was not answered well")
+HARD = re.compile(r"had difficulty|found [^.,;]{0,40}?\b(difficult|challenging|demanding)|struggled|poorly|"
+                  r"not (?:answered|done|performed) well", re.I)
 
 
-def read_band(comment):
-    """(band or None, how): how = "word", "turned", "later", "well", "hard" or None"""
+def read_band(comment, listed=None):
+    """(band or None, how): how = "word", "turned", "later", "well", "hard" or None (listed: the report's list the
+    comment stands in, "well" or "demanding")"""
     said = re.split(r"(?<=\.)\s", comment)
-    i = 1 if re.match(r"This question (required|asked)", said[0]) and len(said) > 1 else 0
-    first = said[i]                                    # (N5 2025: what the question asked, then how candidates did)
+    i = 1 if re.match(r"This question (required|asked)|Candidates were asked", said[0]) and len(said) > 1 else 0
+    first = said[i]                                    # (N5 2025: what the question asked, then how candidates did;
+                                                       #  N5 Design and Manufacture 2022's "Candidates were asked …")
     then = said[i + 1] if len(said) > i + 1 and re.match(r"However,|Only (?:some|a few)\b", said[i + 1]) else ""
     main = first.split(",", 1)[1] if re.match(r"(although|while|despite)\b", first, re.I) and "," in first else first
     for text in dict.fromkeys([main, first]):          # ("Although most could …, many did not …": the main clause
-        band, how = _band(text, then)                  # says it; the whole sentence when the main clause names no
+        band, how = _band(text, then, listed)          # says it; the whole sentence when the main clause names no
         if band:                                       # band: "Although many …, when …, only some …")
             after = _however(then)
             if after and ORDER.index(after) > ORDER.index(band):    # ("Many could identify it. However, many could
@@ -91,7 +102,7 @@ def _however(text):
     return TURNED[band] if COULD_NOT.search(clause) else None
 
 
-def _band(text, then):
+def _band(text, then, listed=None):
     if re.match(r"\s*candidates\b", text, re.I):          # ("Candidates had difficulty …, despite many …")
         if HARD.search(text[:45]):
             return "a few", "hard"
@@ -109,8 +120,16 @@ def _band(text, then):
         clause = re.split(r"\b(?:why|whether|how|which|what|when|that)\b", clause, maxsplit=1)[0]
                                                    # (not "… a reason why the reading did not reach zero")
         before = text[max(0, m.start() - 40):m.start()]       # ("… were answered incorrectly by over half of …")
-        if COULD_NOT.search(clause) or COULD_NOT.search(before):
-            return TURNED[band], "turned"
+        if (COULD_NOT.search(clause) or COULD_NOT.search(before)) and not (
+                listed == "well" and re.match(r"(?:\s+(?:of (?:the )?)?candidates)?\s+" + DID, text[m.end():], re.I)):
+            return TURNED[band], "turned"             # (in the list of parts done well, candidates doing the task:
+                                                      #  its words, "Most candidates described two examples of poor
+                                                      #  practice", "… publishing online rather than printing")
+        if listed == "demanding" and band in ("most", "many") and m.group(0).lower().endswith("candidates") and \
+                not re.match(r"\s+(?:only\s+)?(?:were\s+)?" + DID, text[m.end():], re.I):
+            return TURNED[band], "turned"             # (in the list of parts found demanding, what they did instead:
+                                                      #  "Many candidates referred to 'callipers' …", "Many candidates
+                                                      #  only outlined one reason", N5 Design and Manufacture)
         rest = text[m.end():] + ", " + then            # ("Many could sketch it, although only some correctly", "…
         lower = [b for b, rx in BANDS[ORDER.index(band) + 1:] if re.search(LATER.format(rx), rest, re.I)]
         return (lower[-1], "later") if lower else (band, "word")         # but of these, only some could …")
@@ -152,6 +171,13 @@ def _listed_well(chunk):
 
 
 LEVEL = {"letter": 0, "roman": 1, "item": 2}
+BARE = re.compile(r"[ \t]*\d{1,2}\s?\([a-z]+\)(?:\s?\([a-zA-Z]+\)|[ \t]*,[ \t]*|[ \t]+and[ \t]+|[ \t])*\n")
+                     # a heading of its own line without "Question": Qualifications Scotland's 2026 reports' "1(a)(i)",
+                     # "2(d) and (e)", "3(b) (i), (ii) and (iii)" (Graphic Communication)
+COMPONENT = re.compile(r"(?:Assignment|Project|Portfolio)(?:[ \t]*[—–-][ \t]*\w+)?[ \t]*\n")
+                     # the coursework's heading, a line of its own between a paper's comments and the next list's
+                     # (Graphic Communication's "Assignment", AH's "Project", Design and Manufacture's "Assignment —
+                     # design"): its "Task 1", "2(c)" no parts of the paper
 
 
 def heading(text):
@@ -159,7 +185,7 @@ def heading(text):
     "Question 2(a)(i)", "Q5(b)", "Questions 3(a), (b)(ii)" (a reference without its number continues the one before
     from its first label's level: 3(b)(ii)), "Q10(c)(i), (ii)", "Question 1(a) and (b)", "Questions 10(a)(i)A, B"
     (AH's sub-items, unbracketed), "Questions\n6(b)(i), (ii)" (a heading broken over two lines)"""
-    m = re.match(r"\s*(?:Questions?\b|Q(?=\d))\s*", text)
+    m = re.match(r"\s*(?:Questions?\b|Q(?=\d))\s*", text) or (re.match(r"\s*", text) if BARE.match(text) else None)
     if not m:
         return [], 0
     k, out = m.end(), []
@@ -171,7 +197,7 @@ def heading(text):
             q, levels = out[-1][0], list(out[-1][1])
         else:
             break
-        got, first = False, True
+        got, first, last = False, True, None
         while True:
             lm = re.match(r"\s?\(([a-z]+|[A-D])\)", text[k:]) or (re.match(r"([A-D])(?![A-Za-z])", text[k:])
                                                                    if got or (not n and levels[2]) else None)
@@ -188,13 +214,15 @@ def heading(text):
             lv = LEVEL[kind]
             if first and not n:                                 # (a continuation: the levels below its first go)
                 levels[lv:] = [None] * (3 - lv)
-            levels[lv] = label
+            if last == lv and kind != "letter":                 # (one level twice: a list, "1(c)(i)(ii)" for (c)(i)
+                out.append((q, [l for l in levels if l]))       #  and (c)(ii), Higher Graphic Communication 2022)
+            levels[lv], last = label, lv
             got, first, k = True, False, k + lm.end()
         if not (n or got):
             break
         out.append((q, [l for l in levels if l]))
-        sep = re.match(r"\s*(?:,|and\b)\s*", text[k:])
-        nxt = re.match(r"\s*(?:,|and\b)\s*(?:\d|\(|[A-D](?![A-Za-z]))", text[k:])
+        sep = re.match(r"\s*(?:,\s*and\b|,|and\b)\s*", text[k:])     # (", and 4(h)")
+        nxt = re.match(r"\s*(?:,\s*and\b|,|and\b)\s*(?:\d|\(|[A-D](?![A-Za-z]))", text[k:])
         if not (sep and nxt):
             break
         k += sep.end()
@@ -217,8 +245,15 @@ def entries(paper, index, kept):
         or re.search(r"Section 3", text)
     text = text[:end.start()] if end else text           # (not at an assignment's "Section 3(b)" inside it: N5's)
     out, which, listed = [], None, None                 # (a report without the two lists: AH Mathematics 2022-2025)
+    chunks = []
     for chunk in re.split(r"\n\s*(?=Question paper|Questions?\s*\d|Questions\s*\n|Q\d|Component\s*1|"
-                          r"Section\s*[12]\s*(?::\s*(?:objective|restricted)|\((?:multiple|extended|restricted))|Paper\s*[12]\s*\()", text):
+                          r"Section\s*[12]\s*(?::\s*(?:objective|restricted)|\((?:multiple|extended|restricted))|Paper\s*[12]\s*\(|"
+                          + BARE.pattern + "|" + COMPONENT.pattern + ")", text):
+        if chunks and re.match(r"\d{1,2}\s?\(", chunk) and re.search(r"(?:\bQuestions?|\band|,)\s*$", chunks[-1]):
+            chunks[-1] += "\n" + chunk                   # (a heading broken over lines: "Questions 1 and" over
+        else:                                             #  "9(a)(i)", Higher Physics 2019)
+            chunks.append(chunk)
+    for chunk in chunks:
         nxt = "demanding" if "found demanding" in chunk or "did not perform well" in chunk else \
             "well" if "performed well" in chunk else None
         m = re.match(r"Question paper\s*([12])?|Component\s*([12])|"
@@ -234,18 +269,22 @@ def entries(paper, index, kept):
                 for l in marked(index, qid, "") or [None]:
                     out.append((qid, l, f"{year} P{which} Q{q}", "most", "list", listed, "answered particularly well",
                                 False))
+        if COMPONENT.match(chunk):                        # (the coursework's comments: none on the papers' parts)
+            which = None
         refs, k = heading(chunk)
         if refs and which:
             rest = chunk[k:]
             if len(refs) == 1:                            # ("In part (a), … In part (b), …": AH Mathematics 2024)
                 rest = re.sub(r"(?:(?<=\.)|^)\s*In parts? ((?:\([a-z]+\))+)[,:]?\s*", r"\n\1 ", rest)
-            subs = re.split(r"\n\s*(?=(?:\([a-z]+\))+(?:\([ivxA-D]+\))*\s)", "\n" + rest) if len(refs) == 1 else [rest]
+            own = f"(?:{refs[0][0]})?" if len(refs) == 1 else ""   # (its number before them: "1(a) Some …", AH
+            subs = re.split(rf"\n\s*(?={own}(?:\([a-z]+\))+(?:\([ivxA-D]+\))*\s)", "\n" + rest) if len(refs) == 1 \
+                else [rest]                               #  Design and Manufacture 2023)
             for sub in subs:                              # ("(a)(i) …" within one question's comment)
-                sm = re.match(r"((?:\([a-zA-Z]+\))+)\s*(.*)", sub.strip(), re.S) if len(refs) == 1 else None
+                sm = re.match(rf"{own}((?:\([a-zA-Z]+\))+)\s*(.*)", sub.strip(), re.S) if len(refs) == 1 else None
                 comment = re.sub(r"\s+", " ", sm.group(2) if sm else sub).strip()
                 if not comment:
                     continue
-                band, how = read_band(comment)
+                band, how = read_band(comment, listed)
                 for q, labels in refs:
                     label = ".".join(labels + (re.findall(r"\(([a-zA-Z]+)\)", sm.group(1)) if sm else []))
                     qid = question_id(paper + "_paper", int(which), q)
