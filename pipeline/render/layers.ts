@@ -17,9 +17,9 @@ import { selectionOf } from "./svg.ts";
 
 export const SCALE = 3;
 
-/** what a frame owns on a page: its text's and slots' glyphs, its other items; underlines go with the text (the
- *  site draws them with it), a figure's drawn glyphs with the lines (its file draws them) */
-export interface Owned { glyphs: number[]; drawings: number[]; pictures: number[]; underlines?: number[]; drawnGlyphs?: number[] }
+/** what a frame owns on a page: its text's and slots' glyphs, its other items; a figure's drawn glyphs go with the
+ *  lines (its file draws them) */
+export interface Owned { glyphs: number[]; drawings: number[]; pictures: number[]; drawnGlyphs?: number[] }
 
 export function framePlanes(doc: OpenDoc, pages: (p: number) => { raw: RawPage; pg: PageModel }, frame: FrameIR, owned: (region: number) => Owned,
   want: { text?: boolean; lines?: boolean }, scale = SCALE): { text?: Plane; lines?: Plane } {
@@ -34,7 +34,7 @@ export function framePlanes(doc: OpenDoc, pages: (p: number) => { raw: RawPage; 
     for (const kind of ["text", "lines"] as const) {
       const plane = out[kind];
       if (!plane) continue;
-      const sel = selectionOf(raw, pg, kind === "text" ? { drawings: own.underlines ?? [], pictures: [], glyphs: own.glyphs } : { drawings: own.drawings, pictures: own.pictures, glyphs: own.drawnGlyphs ?? [] });
+      const sel = selectionOf(raw, pg, kind === "text" ? { drawings: [], pictures: [], glyphs: own.glyphs } : { drawings: own.drawings, pictures: own.pictures, glyphs: own.drawnGlyphs ?? [] });
       if (!sel.ops.some((v) => v)) continue;
       const pix = new mupdf.Pixmap(mupdf.ColorSpace.DeviceGray, [0, 0, W, bh], false);
       pix.clear(255);

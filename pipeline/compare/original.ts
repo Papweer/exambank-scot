@@ -2,7 +2,7 @@
 // by replay (render/layers.ts), from the side's ledger.
 //   printedPlanes(ctx, side, key, frame, want) -> { text?, lines? }   (frame: the export's, with its `source`)
 // A region's items are those of the frame's piece (membership) with their centre in the region: the text plane its
-// text and slots (and underlines, which the page draws with their text), the lines plane its drawings and pictures.
+// text and slots, the lines plane its drawings (underlines among them, as the page draws them) and pictures.
 // Furniture, working notes and what lies outside the question are left out, but in the scheme's header band, whose
 // titles are what it shows.
 
@@ -19,12 +19,12 @@ const TEXT: ReadonlySet<number> = new Set([Why.TEXT, Why.SLOT, Why.CELL, Why.OPT
 const NOT: ReadonlySet<number> = new Set([Why.FURNITURE, Why.OUTSIDE, Why.NOTE]);
 const PAD = 1.5;                    // pt: an item this far outside its region is still the region's (EDGE)
 
-/** a frame's items per region: its text's glyphs and underlines (the text plane), its drawings, pictures and a
- *  figure's drawn glyphs (the lines plane) */
+/** a frame's items per region: its text's glyphs (the text plane), its drawings (underlines with them), pictures and
+ *  a figure's drawn glyphs (the lines plane) */
 function owned(ctx: QuestionContext, s: Side, piece: number, head: boolean, regions: readonly RegionIR[]): (r: number) => Owned {
   return (r) => {
     const reg = regions[r]!, pg = ctx.page(s.doc, reg.page), m = s.members.get(reg.page), c = s.claims, rect: Box = reg.rect;
-    const out = { glyphs: [] as number[], drawings: [] as number[], pictures: [] as number[], underlines: [] as number[], drawnGlyphs: [] as number[] };
+    const out = { glyphs: [] as number[], drawings: [] as number[], pictures: [] as number[], drawnGlyphs: [] as number[] };
     if (!m) return out;
     const inside = (b: ArrayLike<number>, i: number) => { const cx = (b[4 * i]! + b[4 * i + 2]!) / 2, cy = (b[4 * i + 1]! + b[4 * i + 3]!) / 2; return rect[0] - PAD <= cx && cx <= rect[2] + PAD && rect[1] - PAD <= cy && cy <= rect[3] + PAD; };
     for (let k = 0; k < pg.glyphs.n; k++) {
@@ -36,8 +36,7 @@ function owned(ctx: QuestionContext, s: Side, piece: number, head: boolean, regi
     for (let d = 0; d < pg.drawings.n; d++) {
       if (m.drawing[d] !== piece || !inside(pg.drawings.box, d)) continue;
       const why = c.why(ItemKind.DRAWING, reg.page, d);
-      if (why === Why.UNDERLINE) out.underlines.push(d);
-      else if (head || !NOT.has(why)) out.drawings.push(d);
+      if (head || !NOT.has(why)) out.drawings.push(d);   // (underlines too: the page draws them as graphics)
     }
     for (let p = 0; p < pg.pictures.n; p++) if (m.picture[p] === piece && inside(pg.pictures.box, p) && (head || !NOT.has(c.why(ItemKind.PICTURE, reg.page, p)))) out.pictures.push(p);
     return out;

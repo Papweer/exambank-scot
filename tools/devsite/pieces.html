@@ -10,15 +10,16 @@
      Packing: the paper's pieces, then the scheme's frames, then its header row; each frame at whole CSS pixels (1 px
      = 1 pt), GAP apart, down a column until the next would pass opts.maxPx device pixels, then the next column.
      Planes, multiplied onto white: graphics (pictures, rules, shapes, answer lines) through #lumR, their luminance in
-     red with green and blue white; text (runs and slots, underlines with them) drawn magenta, so green alone carries
-     its ink, anti-aliased as drawn; formulas (stage 3) through #lumB, in blue.
+     red with green and blue white, and underlines drawn cyan, so they are graphics too, as the papers print them;
+     text (runs and slots) drawn magenta, so green alone carries its ink, anti-aliased as drawn; formulas (stage 3)
+     through #lumB, in blue.
      meta: {columns: [[x, y, w, h]] (CSS px: each a capture), frames: [{key ("paper/<piece>", "ms/<frame>",
      "ms/head"), column, clip: [x, y, w, h] (whole CSS px, in its column), origin: [x, y] (its frame's x = 0, y = 0,
      in its column), objects: {id: box} (drawn, in its frame), slots: {id: text shown}}]} -->
 <style>
   body { margin: 0; background: #fff; }
   .frame { position: absolute; background: #fff; overflow: visible; }
-  .run, .slot span { color: #f0f !important; -webkit-text-fill-color: #f0f !important; text-decoration-color: #f0f !important; mix-blend-mode: multiply; }
+  .run, .slot span { color: #f0f !important; -webkit-text-fill-color: #f0f !important; text-decoration-color: #0ff !important; mix-blend-mode: multiply; }
   .img, .rules, .shape, .aspace { filter: url(#lumR); mix-blend-mode: multiply; }
   .maths { filter: url(#lumB); mix-blend-mode: multiply; }
 </style>

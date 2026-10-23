@@ -384,7 +384,7 @@ and the `.uncleared` styling go from `review.html`.
 | 7.6 | `pieces.html` with planes and packing | `tools/devsite/pieces.html` | 6.9 | The graphics plane of 6 questions equals today's graphics shots; readiness waits for code fonts. Done (`tools/devsite/pieces.html`): `window.draw(q)` packs the paper's pieces, the scheme's frames (slots by `filled()`) and its header at whole CSS pixels in columns under 16,000 device pixels, resolves once every face is loaded and every picture decoded, and returns each frame's clip, origin, object boxes and slot texts; graphics in red through `#lumR`, text drawn magenta (its ink in green, anti-aliased as drawn, whatever its colour), formulas in blue through `#lumB`. Python's comparison page is replaced (Python's comparison is not run again). Underlines are CSS, so they go with the text: the printed text plane takes them too. |
 | 7.7 | Browser pool, decoding, the compare task in the pool | `compare/browser.ts`, `planes.ts`, `original.ts` | 7.6, 4.7 | N5 D&M compared end to end; timings recorded. Done (`compare/browser.ts`, `planes.ts`, `original.ts`, the `compare` task and `cli compare`, `planes.test.ts`): N5 D&M's 102 questions drawn in 57 s on 6 pages and compared in 89 s; Higher GC's 56 in 47 s and 77 s. Two phases, not overlapped: the pool takes its tasks up front, so the questions are drawn first (captures in the course's cache), then compared. Compare workers take 1,200 MB each in the pool's sizing (13 at the default 500 swapped the machine to a stall). Decoding is about 125 ms per 4.7 Mpx, twice the design's rate, the Paeth rows most of it. |
 | 7.8 | Frame checks and reports | `compare/frame.ts`, `report.ts` | 7.5, 7.7 | `frame.test.ts`; reports for the nine courses; the review list's marks. Done (`compare/frame.ts`, `report.ts`, `frame.test.ts`, `tools/comparesheet.ts`; the review list reads the reports): N5 D&M 877 of 879 texts cleared (Python 1,299 of 1,302 objects, figures with them), its only failures 2026 Q1's "20" and "10", where Python's was; Higher GC 1,374 of 1,411 texts cleared (Python 1,871 of 1,913), the small-caps dimension labels of 2016 Q1 found by both, 2 pictures and 2 collisions (one an emoji drawn for a black circle sqa-font lacks). The nine courses' reports come with 5.8. |
-| 7.9 | The area fit | `tools/fit-area.ts` | 7.8 | The fit's counts recorded; flags on OK sides reported. |
+| 7.9 | The area fit | `tools/fit-area.ts` | 7.8 | The fit's counts recorded; flags on OK sides reported. Done (`tools/fit-area.ts`): over N5 D&M and Higher GC, 140 house paper sides compared (their largest blob: median 0, 90% 0.0055, 99% 0.051 em²); 10 judged paper sides whose verdict still holds, 9 OK and 1 wrong for a cause words cannot show (answer space), so nothing to fit the lower bound on: `AREA` stays 0.004. At it 2 OK sides are flagged, both "A–A" (sqa-font's en dash shorter than Trebuchet's, 0.0055 em²); at 0.006 none. The fit is run again when 5.8 and stage 3 bring the courses with most verdicts (about 450 OK paper sides). |
 
 ## 10. Risks
 
@@ -431,4 +431,12 @@ comparison's settings (`PAGES`, `SCALE`, `AREA`) live in `compare/frame.ts` and 
     mark their sum, and the scheme showed it in the first line's slot where the print says "1". Every marks slot
     showing something other than what it printed is now its printed text (`mark` in the work file, so the structure
     check counts the frame as marked), and `filled()` shows a part's own marks in a frame with none of its own.
+- **7.9, the area fit.**
+  - **Underlines are graphics on both sides,** as 5.6 says (my 7.6 had put them with the text): the page draws text
+    decorations cyan, so they land in the red plane, and the printed underlines go to the lines plane. A CSS
+    underline sits about a point off the printed one, which had failed N5 D&M 2026 Q1's underlined "20" and "10"
+    (Python's comparison failed the "20" for the same reason) and Higher GC 2018 Q1's "10". N5 D&M now clears all
+    879 texts, Higher GC 1,379 of 1,411.
+  - **Wrong verdicts for another cause** (a note about answer space, labels, marks, regions) are not counted as
+    differences the words should show.
 

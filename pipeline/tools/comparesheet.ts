@@ -1,7 +1,8 @@
-// The comparison's words on a sheet (7.8, 7.9): each word the area rule failed (or every word, --all) from a course's
+// The comparison's words on a sheet (7.8, 7.9): each word the area rule failed (or every word, --all; or a word's
+// every place, --word) from a course's
 // last captures, three panels a row: its printed ink, its drawn ink placed where it fitted, and both (printed red,
 // drawn green, what neither explains blue). The rows are listed on stdout in order.
-//   node pipeline/tools/comparesheet.ts --course C [ids…] [--all] [--most 80] --out sheet.png
+//   node pipeline/tools/comparesheet.ts --course C [ids…] [--all | --word W] [--most 80] --out sheet.png
 
 import fs from "node:fs";
 import path from "node:path";
@@ -13,7 +14,7 @@ import { compareQuestion } from "../compare/report.ts";
 import { QuestionContext, workerEnv } from "../run/context.ts";
 import type { DrawMeta } from "../compare/browser.ts";
 
-const { values, positionals } = parseArgs({ allowPositionals: true, options: { course: { type: "string" }, all: { type: "boolean" }, most: { type: "string" }, out: { type: "string" } } });
+const { values, positionals } = parseArgs({ allowPositionals: true, options: { course: { type: "string" }, all: { type: "boolean" }, word: { type: "string" }, most: { type: "string" }, out: { type: "string" } } });
 if (!values.course || !values.out) { process.stderr.write("usage: comparesheet.ts --course C [ids…] [--all] [--most 80] --out sheet.png\n"); process.exit(2); }
 const course = loadCourse(values.course), dir = path.join(course.path.cache, "captures"), most = Number(values.most ?? 80), env = workerEnv();
 const ids = positionals.length ? positionals : fs.readdirSync(dir).filter((f) => f.endsWith(".json")).map((f) => f.slice(0, -5)).sort();
@@ -22,7 +23,7 @@ for (const id of ids) {
   if (rows.length >= most) break;
   const meta = JSON.parse(fs.readFileSync(path.join(dir, `${id}.json`), "utf8")) as DrawMeta, pngs = meta.columns.map((_, k) => new Uint8Array(fs.readFileSync(path.join(dir, `${id}-${k}.png`))));
   compareQuestion(new QuestionContext(course, id as never, env), meta, pngs, { digest: null, checker: "" }, (w) => {
-    if ((values.all || w.failed) && rows.length < most) rows.push({ label: `${id} ${w.id} "${w.text}" ${w.area.toFixed(4)} em²`, p: w.printed, d: w.drawn, u: w.unexplained });
+    if ((values.all || w.failed || w.text === values.word) && (!values.word || w.text === values.word) && rows.length < most) rows.push({ label: `${id} ${w.id} "${w.text}" ${w.area.toFixed(4)} em²`, p: w.printed, d: w.drawn, u: w.unexplained });
   });
 }
 if (!rows.length) { console.log("no words"); process.exit(0); }
