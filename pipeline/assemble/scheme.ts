@@ -2,8 +2,9 @@
 //   schemeFrames(ctx, ms, style) -> { frames, head }
 // A frame's `marks`: its max mark (the first marks slot in the page's Max mark column, else its first), else the
 // classification's marks for its part, else the paper's (its marks slots summed); a question marked whole falls back
-// on its total. Marks in the column by line adding up to the part's marks (the classification's) make its max mark. A frame printing more than one mark (a scheme marking each line of working) shows the others as their
-// printed text, its max mark the slot. The header band is the index's head region as one more frame: its shading as
+// on its total. Marks in the column by line adding up to the part's marks (the classification's) make its max mark. The
+// scheme shows a frame's mark in its max mark slot (scheme.js's filled()), so every marks slot printing something else
+// (a line's mark in a scheme marking each line, the max mark of marks by line) is its printed text. The header band is the index's head region as one more frame: its shading as
 // rect shapes, its rules as lines, its titles as texts, from its leftmost rule.
 
 import type { Box } from "../core/geom.ts";
@@ -115,20 +116,29 @@ export function schemeFrames(ctx: QuestionContext, s: Side, style: Style): { fra
     const column = marksColumn(f.regions[0]?.page);
     const fx = f.regions[0]?.at[0] ?? 0, inColumn = (abs: number) => !!column && column.x0 - 1 <= abs + fx && abs + fx <= column.x1 + 1;
     const max = slots.find((x) => inColumn(x.abs)) ?? slots[0];
-    if (slots.length > 1) for (const x of slots) {   // (a scheme marking its lines: each other mark as printed)
-      if (x === max) continue;
+    const asText = (x: (typeof slots)[number]) => {   // (a mark the frame does not show in its slot: as printed)
       const run = { ...x.slot.fill, s: x.slot.fill.s ?? "" }, w = r2(layout.textWidth(run.s, run.b ? "Bold" : "Regular", (run.size as number | undefined) ?? style.size) + 1);
-      const b = x.slot.printed.box, text: TextIR = { t: "text", id: x.slot.id, printed: x.slot.printed, x: x.slot.x, y: x.slot.y, w, h: x.slot.h, paras: [{ runs: [run] }],
+      const b = x.slot.printed.box, text: TextIR = { t: "text", id: x.slot.id, printed: x.slot.printed, x: x.slot.x, y: x.slot.y, w, h: x.slot.h, paras: [{ runs: [run] }], mark: true,
         src: { x: b[0], y: b[1], lines: [{ x0: b[0], x1: b[2], top: b[1], bottom: b[3], base: b[3], right: null }] } };
       x.list[x.list.indexOf(x.slot)] = text;
-    }
+    };
     const part = spec.parts.find((q) => q.label === p.key), given = part?.marks != null ? String(part.marks) : (p.key === "q" && spec.marks ? String(spec.marks) : null);
     const inCol = slots.filter((x) => inColumn(x.abs)), sum = printed(inCol.map((x) => x.slot));
     const own = inCol.length > 1 && sum === given ? sum                     // (marks by line adding up to the part's)
       : !given && slots.length > 1 ? null                                    // (a part marked by its parts, one by one)
       : max ? markText(max.slot.fill.s ?? "") || null : null;
     const fromPaper = printed(paperMarks.get(p.key) ?? []), total = p.key === "q" && spec.marks ? String(spec.marks) : null;
-    frames.push({ ...f, marks: own ?? given ?? (slots.length > 1 ? total ?? fromPaper : fromPaper ?? total) ?? null });
+    const marks = own ?? given ?? (slots.length > 1 ? total ?? fromPaper : fromPaper ?? total) ?? null;
+    if (marks === null) {                             // (marked by its parts one by one: its marks, in order, its leaf
+      const leaves = spec.parts.filter((q) => q.label.startsWith(`${p.key}.`) && !spec.parts.some((r) => r.parent === q.label));   //  parts' marks:
+      if (slots.length === leaves.length && slots.every((x, i) => markText(x.slot.fill.s ?? "") === String(leaves[i]!.marks)))   //  each its leaf's)
+        slots.forEach((x, i) => { x.slot.part = leaves[i]!.label; });
+    }
+    for (const x of slots) {                          // (what the scheme shows in a marks slot, filled(): the frame's
+      const shown = marks ?? (x.slot.part ? spec.parts.find((q) => q.label === x.slot.part)?.marks : null);   //  mark, else its part's
+      if ((marks !== null && x !== max) || markText(x.slot.fill.s ?? "") !== (shown != null ? String(shown) : "")) asText(x);   // a slot printing
+    }                                                 //  something else, a line's mark, stays text)
+    frames.push({ ...f, marks });
   });
   return { frames, head: headFrame(ctx, s, style) };
 }

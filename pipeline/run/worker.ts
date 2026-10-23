@@ -19,6 +19,9 @@ export interface Task {
   cost: number;                       // expected ms
   force?: boolean;                    // trace: again, even when cached
   stages?: string[];
+  capture?: string;                   // compare: its capture's files (<capture>.json, <capture>-<column>.png)
+  digest?: string | null;             // compare: the export's digest it compares
+  checker?: string;                   // compare: the comparison's stamp
 }
 export interface Failure { code: string; message: string; at?: string }
 export interface Result {
@@ -88,6 +91,21 @@ const HANDLERS: Readonly<Record<string, Handler>> = {
     const reports = runStages(ctx, task.stages ?? STAGE_ORDER);
     at("review");
     return { reports, times: [...ctx.times], docTimes: [...ctx.docTimes], files: ctx.files, digest: ctx.digest, todo: reviewOf(ctx, reports) };
+  },
+  async compare(task, at) {
+    const fs = await import("node:fs");
+    const { loadCourse } = await import("../core/course.ts");
+    const { QuestionContext, workerEnv } = await import("./context.ts");
+    const { compareQuestion } = await import("../compare/report.ts");
+    const { reviewOf } = await import("./reviewrun.ts");
+    env ??= workerEnv();
+    const ctx = new QuestionContext(loadCourse(task.course), task.key, env, at);
+    const meta = JSON.parse(fs.readFileSync(`${task.capture}.json`, "utf8")) as import("../compare/browser.ts").DrawMeta;
+    const pngs = meta.columns.map((_, k) => new Uint8Array(fs.readFileSync(`${task.capture}-${k}.png`)));
+    at("compare");
+    const report = compareQuestion(ctx, meta, pngs, { digest: task.digest ?? null, checker: task.checker ?? "" });
+    at("review");
+    return { report, todo: reviewOf(ctx, [], report) };
   },
   async trace(task, at) {
     const { loadCourse } = await import("../core/course.ts");

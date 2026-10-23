@@ -1,0 +1,55 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { checkFrame, type FrameInput } from "../../compare/frame.ts";
+import { layout, metrics } from "../../core/site.ts";
+import type { Plane } from "../../look/ink.ts";
+
+const S = 3, style = { size: 11, lf: 1.2, ps: 5.65, sup: { size: 0.67, up: 0.4 }, sub: { size: 0.67, down: 0.25 } };
+const reg = metrics("Regular"), A = reg.ascent / reg.upem, D = -reg.descent / reg.upem;
+const text = { id: "o1", t: "text", x: 10, y: 5, w: 80, paras: [{ runs: [{ s: "ab." }] }] };
+const chars = layout.wordsOf({ ...text, x: 0, y: 0 } as never, style as never)[0]![0]!;
+const white = (): Plane => ({ w: 100 * S, h: 30 * S, data: new Uint8Array(100 * S * 30 * S).fill(255) });
+/** each letter as a block of ink (a full stop a small square on the baseline), dx px across */
+function letters(p: Plane, dx = 0, skip = ""): Plane {
+  for (const c of chars.chars) {
+    if (skip.includes(c.c)) continue;
+    const x0 = (10 + c.x0) * S + 2 + dx, x1 = (10 + c.x1) * S - 2 + dx, base = (5 + chars.baseline) * S, top = c.c === "." ? base - 4 : base - 18;
+    for (let y = Math.round(top); y < Math.round(base); y++) for (let x = Math.round(x0); x < Math.round(x1); x++) p.data[y * p.w + x] = 0;
+  }
+  return p;
+}
+function input(drawn: { text: Plane; graphics?: Plane }, more: Partial<FrameInput> = {}): FrameInput {
+  return {
+    key: "paper/a", frame: { w: 100, h: 30, source: [{ doc: "x_2020_paper", page: 0, rect: [0, 0, 100, 30], at: [0, 0], dy: 0 }], objects: [text] } as never,
+    style, sameFace: true, scale: 1, drawn: { text: drawn.text, graphics: drawn.graphics ?? white() }, printed: () => ({ text: letters(white()), lines: white() }),
+    objects: { o1: [10, 5, 90, 20] }, work: { o1: { region: 0, page: 0, box: [10, 5, 90, 20], letters: [0, 1, 2] } },
+    glyph: (_p, k) => { const c = chars.chars[k]!; return { box: [10 + c.x0, 5 + chars.baseline - A * 11, 10 + c.x1, 5 + chars.baseline + D * 11], size: 11 }; },
+    ...more,
+  };
+}
+
+test("frame: the area rule passes a word drawn a pixel off and fails one missing its full stop", () => {
+  assert.deepEqual(checkFrame(input({ text: letters(white()) })).words.bad, []);
+  assert.deepEqual(checkFrame(input({ text: letters(white(), 1) })).words.bad, []);
+  const r = checkFrame(input({ text: letters(white(), 0, ".") }));
+  assert.equal(r.words.bad.length, 1);
+  assert.equal(r.words.bad[0]!.text, "ab.");
+  assert.deepEqual(r.objects, { n: 1, cleared: 0 });
+});
+
+test("frame: a text drawn over a line it did not print over collides", () => {
+  const g = white();
+  for (let x = 0; x < g.w; x++) for (let y = 13 * S; y < 13 * S + 2; y++) g.data[y * g.w + x] = 0;   // (a rule through the word)
+  assert.equal(checkFrame(input({ text: letters(white()) })).collisions.bad.length, 0);
+  assert.equal(checkFrame(input({ text: letters(white()), graphics: g })).collisions.bad.length, 1);
+});
+
+test("frame: a scheme's slot shows what it printed, brackets and stops aside", () => {
+  const slot = { id: "o2", t: "slot", k: "marks", part: "a", x: 92, y: 5 };
+  const run = (shown: string, printedText: string) => checkFrame(input({ text: letters(white()) }, {
+    key: "ms/a", frame: { w: 100, h: 30, source: [{ doc: "x_2020_ms", page: 0, rect: [0, 0, 100, 30], at: [0, 0], dy: 0 }], objects: [text, slot] } as never,
+    work: { o1: { region: 0, page: 0, box: [10, 5, 90, 20], letters: [0, 1, 2] }, o2: { region: 0, page: 0, box: [92, 5, 98, 18], fill: { s: printedText } } }, slotFill: new Map([["o2", shown]]),
+  })).slots.bad.length;
+  assert.equal(run("2", "(2)"), 0);
+  assert.equal(run("3", "1"), 1);
+});

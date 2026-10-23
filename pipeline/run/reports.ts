@@ -3,7 +3,8 @@
 // measured; a question's own time per node and each document's loading time feed the scheduler's costs and the slow
 // lists; the review list's entry per question (run/review.ts). The comparison's reports come with 7.x.
 //   new Reports(file); begin(args, total) -> run; write(run, qid, reports, times, digest); todo(run, qid, entry); docs(run, docTimes);
-//   end(run, code, done); todos() -> each question's entry
+//   compare(run, qid, report, digest, checker); end(run, code, done); todos() -> each question's entry; digests() -> the
+//   exports' digests and the comparisons'
 //   failed(stage?) -> ids with a failing report (of that stage); ran() -> ids with any report; costs() -> own ms per id
 //   reportsOf(qid) -> its reports; close()
 
@@ -24,7 +25,7 @@ CREATE INDEX IF NOT EXISTS report_failed ON report(ok, stage);`;
 
 export class Reports {
   private readonly db: DatabaseSync;
-  private readonly put: { report: StatementSync; time: StatementSync; clear: StatementSync; doc: StatementSync; todo: StatementSync };
+  private readonly put: { report: StatementSync; time: StatementSync; clear: StatementSync; doc: StatementSync; todo: StatementSync; compare: StatementSync };
 
   constructor(file: string) {
     fs.mkdirSync(path.dirname(file), { recursive: true });
@@ -34,6 +35,7 @@ export class Reports {
       report: this.db.prepare("INSERT OR REPLACE INTO report (qid, stage, ok, failures, counts, digest, run) VALUES (?, ?, ?, ?, ?, ?, ?)"),
       clear: this.db.prepare("DELETE FROM time WHERE qid = ?"),
       todo: this.db.prepare("INSERT OR REPLACE INTO todo (qid, body, run) VALUES (?, ?, ?)"),
+      compare: this.db.prepare("INSERT OR REPLACE INTO compare (qid, body, digest, checker, run) VALUES (?, ?, ?, ?, ?)"),
       time: this.db.prepare("INSERT OR REPLACE INTO time (qid, node, ms, run) VALUES (?, ?, ?, ?)"),
       doc: this.db.prepare(`INSERT INTO doc_time (source, node, ms, run) VALUES (?, ?, ?, ?) ON CONFLICT(source, node) DO UPDATE SET
                             ms = CASE WHEN run = excluded.run THEN max(ms, excluded.ms) ELSE excluded.ms END, run = excluded.run`),   // (its slowest load this run)
@@ -64,6 +66,19 @@ export class Reports {
   /** a question's review list entry (run/review.ts), written with its reports */
   todo(run: number, qid: string, body: unknown): void {
     this.put.todo.run(qid, JSON.stringify(body), run);
+  }
+
+  /** a question's comparison report, with the export digest and the checker it was made with */
+  compare(run: number, qid: string, body: unknown, digest: string | null, checker: string): void {
+    this.put.compare.run(qid, JSON.stringify(body), digest, checker, run);
+  }
+
+  /** each question's export digest (its export stage's) and its comparison's digest and checker */
+  digests(): { export: Map<string, string | null>; compared: Map<string, { digest: string | null; checker: string }> } {
+    return {
+      export: new Map(this.db.prepare("SELECT qid, digest FROM report WHERE stage = 'export'").all().map((r) => [String(r.qid), (r.digest as string | null) ?? null])),
+      compared: new Map(this.db.prepare("SELECT qid, digest, checker FROM compare").all().map((r) => [String(r.qid), { digest: (r.digest as string | null) ?? null, checker: String(r.checker) }])),
+    };
   }
 
   /** every question's review list entry */

@@ -10,6 +10,10 @@
 //     the per-question stages (run/stages.ts), their reports into each course's pipeline/reports.sqlite; --failed: the
 //     questions with a failing report (of that stage) and those never run; --sample: every tenth question and the
 //     costliest tenth by the last run's times
+//   node pipeline/run/cli.ts compare [--course C]… | --all-courses [ids…] [--force] [--workers N]
+//     the comparison (stage2-output 5.5): each exported question whose export or the comparison's code changed since
+//     it was compared (--force: all) drawn by the site's core in Chromium (its captures in the course's cache), then
+//     compared with its print in the workers; reports and review list entries into the reports database
 //   node pipeline/run/cli.ts serve [--port 8770]
 //     the development server (tools/serve.ts): the review page and what it reads, verdicts into review.json
 // Exit 0 when every task succeeded, 1 when any failed, 2 for a usage error.
@@ -25,6 +29,7 @@ import type { Task } from "./worker.ts";
 const USAGE = `usage: node pipeline/run/cli.ts trace [--course C]… | --all-courses [sources…] [--workers N] [--force] [--verbose]
        node pipeline/run/cli.ts index [--course C]… | --all-courses [papers…] [--check] [--accept-parts] [--workers N] [--verbose]
        node pipeline/run/cli.ts convert [--course C]… | --all-courses [ids…] [--sample | --testset | --failed [stage]] [--stages a,b] [--limit S] [--workers N] [--verbose]
+       node pipeline/run/cli.ts compare [--course C]… | --all-courses [ids…] [--force] [--workers N]
        node pipeline/run/cli.ts serve [--port 8770]`;
 
 const OPTIONS = {
@@ -211,12 +216,85 @@ async function convert(values: Values, names: string[]): Promise<number> {
   return code;
 }
 
+/** a question of the export as the comparison's page draws it: its slots with their printed text (the work file's) */
+function forDrawing(dir: string, id: string): unknown {
+  const q = JSON.parse(fs.readFileSync(path.join(dir, `${id}.json`), "utf8")), work = JSON.parse(fs.readFileSync(path.join(dir, `${id}.work.json`), "utf8")) as { objects: Record<string, { fill?: unknown }> };
+  const walk = (v: unknown): void => {
+    if (Array.isArray(v)) { v.forEach(walk); return; }
+    if (!v || typeof v !== "object") return;
+    const o = v as Record<string, unknown>;
+    if (o.t === "slot" && typeof o.id === "string" && work.objects[o.id]?.fill) o._fill = work.objects[o.id]!.fill;
+    Object.values(o).forEach(walk);
+  };
+  walk(q);
+  return q;
+}
+
+const COMPARE_MB = 1200;            // a compare worker's memory while it works (a capture's planes and the printed ones): 13
+                                    // workers at the pool's 500 swapped the machine to a stall
+async function compare(values: Values, names: string[]): Promise<number> {
+  const { Reports } = await import("./reports.ts");
+  const { Pieces, PAGES } = await import("../compare/browser.ts");
+  const { checker } = await import("../compare/report.ts");
+  const pieces = await Pieces.open(PAGES), stampNow = checker(pieces.version()), tasks: Task[] = [], dbs = new Map<string, InstanceType<typeof Reports>>();
+  const t0 = performance.now();
+  let drawn = 0;
+  try {
+    for (const c of courses(values)) {
+      const course = loadCourse(c), db = new Reports(course.path.reports), dir = path.join(course.path.export, "q"), { export: digests, compared } = db.digests();
+      const exported = fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => f.endsWith(".json") && !f.endsWith(".work.json")).map((f) => f.slice(0, -5)).sort() : [];
+      const ids = (names.length ? exported.filter((id) => names.includes(id)) : exported)
+        .filter((id) => values.force || compared.get(id)?.digest !== digests.get(id) || compared.get(id)?.checker !== stampNow);   // (stale ones only)
+      if (!ids.length) { db.close(); continue; }
+      dbs.set(c, db);
+      const captures = path.join(course.path.cache, "captures");
+      fs.mkdirSync(captures, { recursive: true });
+      const queue = [...ids];
+      await Promise.all(Array.from({ length: PAGES }, async () => {   // (every page drawing while there is a question)
+        for (let id = queue.shift(); id; id = queue.shift()) {
+          const { meta, pngs } = await pieces.draw(c, forDrawing(dir, id)), at = path.join(captures, id);
+          fs.writeFileSync(`${at}.json`, JSON.stringify(meta));
+          pngs.forEach((b, k) => fs.writeFileSync(`${at}-${k}.png`, b));
+          const paper = course.paperOf(id);
+          tasks.push({ kind: "compare", course: c, key: id, docs: [`${c}/${course.sourceOf(paper, "paper")}`, `${c}/${course.sourceOf(paper, "ms")}`], cost: 1000,
+            capture: at, digest: digests.get(id) ?? null, checker: stampNow });
+          drawn++;
+        }
+      }));
+    }
+  } finally {
+    await pieces.close();
+  }
+  if (pieces.errors.length) process.stderr.write(`compare: page errors: ${pieces.errors.slice(0, 5).join("; ")}\n`);
+  if (!tasks.length) { process.stderr.write("compare: nothing stale\n"); for (const db of dbs.values()) db.close(); return 0; }
+  process.stdout.write(`compare: ${drawn} questions drawn in ${((performance.now() - t0) / 1000).toFixed(0)} s\n`);
+  const pool = new Pool({ workers: workers(values), perWorkerMB: COMPARE_MB }), runs = new Map<string, number>(), failed: string[] = [], bad = new Map<string, number>();
+  for (const [c, db] of dbs) runs.set(c, db.begin(process.argv.slice(2).join(" "), tasks.filter((t) => t.course === c).length));
+  try {
+    await pool.run(tasks, (r) => {
+      const db = dbs.get(r.course)!, task = tasks.find((t) => t.course === r.course && t.key === r.key)!;
+      if (values.verbose) process.stdout.write(`  ${r.course}/${r.key} ${r.ok ? "ok" : "failed"} ${(r.ms / 1000).toFixed(1)} s\n`);
+      if (!r.ok) { failed.push(`${r.course}/${r.key}: ${r.error?.message}`); return; }
+      const d = r.detail as { report: { frames: Record<string, Record<string, { bad: unknown[] }>> }; todo: unknown };
+      db.compare(runs.get(r.course)!, r.key, d.report, task.digest ?? null, stampNow);
+      if (d.todo) db.todo(runs.get(r.course)!, r.key, d.todo);
+      for (const checks of Object.values(d.report.frames)) for (const [k, v] of Object.entries(checks)) if (v.bad.length) bad.set(k, (bad.get(k) ?? 0) + v.bad.length);
+    });
+  } finally {
+    await pool.close();
+    for (const [c, db] of dbs) { db.end(runs.get(c)!, failed.length ? 1 : 0, tasks.filter((t) => t.course === c).length); db.close(); }
+  }
+  process.stdout.write(`compare: ${tasks.length - failed.length} of ${tasks.length} compared in ${((performance.now() - t0) / 1000).toFixed(0)} s (peak worker ${Math.round(pool.peakWorkerMB)} MB); failures: ${[...bad].map(([k, n]) => `${k} ${n}`).join(", ") || "none"}\n`);
+  for (const f of failed.slice(0, 20)) process.stdout.write(`FAILED ${f}\n`);
+  return failed.length ? 1 : 0;
+}
+
 async function serve(values: Values): Promise<number> {
   await (await import("../tools/serve.ts")).serve(Number(values.port ?? 8770));
   return 0;
 }
 
-const COMMANDS: Record<string, (values: Values, names: string[]) => Promise<number>> = { trace, index, convert, serve };
+const COMMANDS: Record<string, (values: Values, names: string[]) => Promise<number>> = { trace, index, convert, compare, serve };
 
 async function main(argv: string[]): Promise<number> {
   try {

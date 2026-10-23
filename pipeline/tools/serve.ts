@@ -22,9 +22,9 @@
 import fs from "node:fs";
 import http from "node:http";
 import path from "node:path";
-import zlib from "node:zlib";
 import { DatabaseSync } from "node:sqlite";
 import * as mupdf from "mupdf";
+import { encodePng } from "../core/png.ts";
 import { ROOT } from "../core/root.ts";
 import { release } from "../pdf/mupdf.ts";
 import { sideDigest } from "../run/review.ts";
@@ -101,19 +101,6 @@ export function questionList(c: string): Entry[] | null {
   return items;
 }
 
-/** an RGB image as PNG (filter 0 rows, deflated) */
-function png(w: number, h: number, rgb: Uint8Array): Buffer {
-  const raw = Buffer.alloc((3 * w + 1) * h);
-  for (let y = 0; y < h; y++) raw.set(rgb.subarray(3 * w * y, 3 * w * (y + 1)), (3 * w + 1) * y + 1);
-  const chunk = (type: string, data: Buffer) => {
-    const head = Buffer.alloc(8); head.writeUInt32BE(data.length, 0); head.write(type, 4, "ascii");
-    const crc = Buffer.alloc(4); crc.writeUInt32BE(zlib.crc32(Buffer.concat([head.subarray(4), data])) >>> 0, 0);
-    return Buffer.concat([head, data, crc]);
-  };
-  const ihdr = Buffer.alloc(13); ihdr.writeUInt32BE(w, 0); ihdr.writeUInt32BE(h, 4); ihdr.set([8, 2, 0, 0, 0], 8);
-  return Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), chunk("IHDR", ihdr), chunk("IDAT", zlib.deflateSync(raw, { level: 6 })), chunk("IEND", Buffer.alloc(0))]);
-}
-
 type Frame = { w: number; h: number; x0?: number; source: { doc: string; page: number; at: [number, number]; dy: number }[] };
 
 /** the original of a question's side, framed and stacked as the converted one is -> PNG and the mark's top, or null */
@@ -164,7 +151,7 @@ export function originalPng(c: string, id: string, side: "paper" | "ms", mark: {
     const i = 3 * ((b.y + r) * W + b.x + x) + ch;
     out[i] = Math.min(out[i]!, b.rgb[3 * (r * b.w + x) + ch]!);
   }
-  return { png: png(W, H, out), markY };
+  return { png: encodePng(W, H, out), markY };
 }
 
 /** a JSON value with its keys sorted, written as Python's json.dump(indent=1, sort_keys=True) writes it */

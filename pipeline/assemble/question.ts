@@ -22,7 +22,7 @@ import type { FigureObj } from "../structure/region.ts";
 import { segments } from "../structure/decorations.ts";
 import { needed, resetFrames, target, type ResetReport } from "../reset/reset.ts";
 import { objectsOf, type Ink } from "../reset/rooms.ts";
-import type { GlyphAt } from "../reset/overlaps.ts";
+import { printedLetters, type GlyphAt } from "../reset/overlaps.ts";
 
 type Json = Record<string, unknown>;
 const r2 = (v: number) => Math.round(v * 100) / 100;
@@ -31,7 +31,7 @@ const publicStyle = (st: Style) => ({ size: st.size, lf: st.lf, ps: st.ps, sup: 
 type Named<T> = { [K in keyof T]: T[K] extends ObjIR[] ? string[] : T[K] extends { group: ObjIR; scale: number }[] ? { group: string; scale: number }[]
   : { piece: string; ids: string[]; what: string[]; at: number[] }[] };
 export interface Work {
-  objects: Record<string, { at: number[]; region: number; page: number; box: number[]; origin?: number[]; fill?: unknown; far?: true; long?: true }>;   // (page, box,
+  objects: Record<string, { at: number[]; region: number; page: number; box: number[]; origin?: number[]; letters?: number[]; fill?: unknown; mark?: true; far?: true; long?: true }>;   // (page, box,
   claims: Record<string, { lost: number; conflicts: number }>;                                                                     //  origin: as printed)
   reset?: Partial<Record<"paper" | "ms", Named<ResetReport>>>;
 }
@@ -56,6 +56,11 @@ export function assembleQuestion(ctx: QuestionContext): { question: Json; work: 
     const pg = ctx.page(s.doc, page), g = pg.glyphs, sz = g.size[k]!;
     return { c: pg.lines().c.get(k) ?? g.c[k]!, box: [g.a0[k]!, g.y[k]! - 0.7 * sz, g.a1[k]!, g.y[k]! + 0.2 * sz] };
   };
+  const letters = new Map<ObjIR, number[] | null>();  // (each text's letters' glyphs as printed: the comparison pairs words by them)
+  for (const [frames, s] of [[pieces, paper], [[...scheme.frames, ...(scheme.head ? [scheme.head] : [])], ms]] as const) if (s) {
+    const g = glyphOf(s);
+    for (const f of frames) for (const [o] of objectsOf(f.objects)) if (o.t === "text") letters.set(o, printedLetters(o, g));
+  }
   const resets: Partial<Record<"paper" | "ms", ResetReport>> = {};
   let pOut = pstyle, mOut = mstyle;
   if (needed(ctx.measures(paper.doc))) { const t = target(ctx, paper.doc, pstyle); resets.paper = resetFrames(pieces, pstyle, t.style, t.scale, inkOf(paper), glyphOf(paper)); pOut = t.style; }
@@ -83,8 +88,8 @@ export function assembleQuestion(ctx: QuestionContext): { question: Json; work: 
     const id = `o${next++}`, base: Json = { id, t: o.t, x: r2(o.x), y: r2(o.y) };
     ids.set(o, id);
     work.objects[id] = { at: atOf.get(o) ?? [r2(o.x), r2(o.y), r2(o.x + o.w), r2(o.y + o.h)], region, page: o.printed.page, box: o.printed.box.map(r2),
-      ...(o.t === "text" && o.src ? { origin: [r2(o.src.x), r2(o.src.y)] } : {}), ...(o.t === "slot" ? { fill: o.fill } : {}),
-      ...(o.t === "group" && o.far ? { far: true as const } : {}), ...(o.t === "group" && o.long ? { long: true as const } : {}) };   // (a figure's labels far off, long: for review)
+      ...(o.t === "text" && o.src ? { origin: [r2(o.src.x), r2(o.src.y)] } : {}), ...(o.t === "text" && letters.get(o) ? { letters: letters.get(o)! } : {}), ...(o.t === "slot" ? { fill: o.fill } : {}),
+      ...(o.t === "text" && o.mark ? { mark: true as const } : {}), ...(o.t === "group" && o.far ? { far: true as const } : {}), ...(o.t === "group" && o.long ? { long: true as const } : {}) };   // (a figure's labels far off, long: for review)
     const kids = (xs: ObjIR[]) => [...xs].sort((a, b) => a.y - b.y || a.x - b.x).map((c) => out(c, region));
     switch (o.t) {
       case "text": return { ...base, w: r2(o.w), paras: o.paras.map((p) => ({ runs: p.runs.map(({ _g, ...r }) => r), ...(p.hang ? { hang: p.hang } : {}), ...(p.align ? { align: p.align } : {}) })),

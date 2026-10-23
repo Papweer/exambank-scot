@@ -10,7 +10,9 @@
 //     {why, by, marks?, digest}}}
 // The reasons, as review.py's: a check not run; coverage's items and the paper's totals, marks or neighbours; the
 // layout check's lines where nothing compares them; the structure's and the re-setting's failures; paragraphs re-set
-// and re-broken; not compared (the comparison comes with 7.6-7.8); figures with labels far off or long. A reason
+// and re-broken; the comparison's failures (a house paper's words that fail leave its objects not cleared; elsewhere
+// words, pictures, collisions, slots and overruns are what the eye should check), or not compared; figures with
+// labels far off or long. A reason
 // with a place is marked there: a line found by its text, an object by its id, a box in its frame.
 
 import crypto from "node:crypto";
@@ -25,6 +27,8 @@ type Frame = { objects?: Obj[]; spaces?: { y: number; h: number; k: string }[]; 
 type Question = { id: string; type?: string; marks?: number; source: { paper: string; ms?: string }; pieces?: Record<string, Frame>; ms?: Record<string, Frame>; ms_head?: Frame;
   style?: Record<string, unknown>; ms_style?: Record<string, unknown> };
 export interface Mark { piece: string; box: number[]; title: string }
+type Check = { bad: { id: string; why: string; box: number[] }[] };
+type Compared = { frames: Record<string, { words?: Check; pictures?: Check; collisions?: Check; slots?: Check; overrun?: Check }> };
 export interface SideTodo { why: string[]; by: "comparison" | "checks"; marks?: Mark[]; digest: string }
 export interface ReviewEntry { id: string; type?: string; marks?: number; paper: string; ms?: string; reset: Record<string, boolean>; todo: Record<string, SideTodo> }
 
@@ -156,6 +160,20 @@ export function reviewEntry(q: Question, work: { objects?: Record<string, { far?
       }
     }
     if (!compared) why.push("not compared");
+    else {                                            // (the comparison: its failures, each marked where it found it)
+      const frames = Object.entries((compared as Compared).frames).filter(([k]) => k.startsWith(`${side}/`)).map(([k, c]) => [k.slice(side.length + 1), c] as const);
+      const items = (kind: keyof Compared["frames"][string]) => frames.flatMap(([piece, c]) => (c[kind]?.bad ?? []).map((b) => [piece, b] as const));
+      const words = items("words");
+      if (side === "paper" && !isReset) { const ids = new Set(words.map(([, b]) => b.id)); if (ids.size) why.push(`comparison: ${plural(ids.size, "object")} not cleared`); }
+      else if (words.length) why.push(`look: ${plural(words.length, "word")} drawn unlike the print`);
+      for (const [piece, b] of words) marks.push(...at.box(piece, b.box, `comparison: ${b.why}`));
+      for (const [kind, what] of [["pictures", "picture"], ["collisions", "text"], ["slots", "label"], ["overrun", "line"]] as const) {
+        const bad = items(kind);
+        if (!bad.length) continue;
+        why.push(`look: ${plural(bad.length, what)} ${{ pictures: "not drawn as printed", collisions: "running into a line", slots: "not as printed", overrun: "running past their text" }[kind]}`);
+        for (const [piece, b] of bad) marks.push(...at.box(piece, b.box, `look: ${b.why}`));
+      }
+    }
     const figures = (pred: (o: Obj) => boolean) => Object.entries(frames).flatMap(([name, f]) => {
       const out: [string, string][] = [], walk = (os: readonly Obj[]) => { for (const o of os) { if (o.t === "group" && o.role === "figure" && pred(o) && o.id) out.push([name, o.id]); for (const c of o.cells ?? []) walk(c.children); if (o.children) walk(o.children); } };
       walk(f.objects ?? []);

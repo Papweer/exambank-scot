@@ -1,7 +1,8 @@
 // The structure check (stage2-output 5.3; checks.py's structure), on the assembled question: each table cell's
 // content inside its cell; a question number on the paper; marks for every leaf part on the paper and in the scheme
 // (a part marked with another prints none, so the classification's parts without marks need none; a scheme with no
-// Max mark column prints no part's marks: old AH Mathematics); a marking row for every leaf part or one above it.
+// Max mark column prints no part's marks: old AH Mathematics; a scheme frame whose marks print as text, by line or by
+// alternative, marks its own part); a marking row for every leaf part or one above it.
 // Counted for review, not failures: figures whose labels lie far from them or run long (far, long).
 //   structureCheck(ctx) -> { failures, counts }
 // Options (multiple choice) come with stage 3: no stage 2 course prints them.
@@ -25,7 +26,7 @@ function* all(objs: readonly Obj[]): Generator<Obj> {
 }
 
 export function structureCheck(ctx: QuestionContext): { failures: StageFailure[]; counts: Record<string, number> } {
-  const spec = ctx.spec(), { question: q } = ctx.node("question", () => assembleQuestion(ctx)), failures: StageFailure[] = [];
+  const spec = ctx.spec(), { question: q, work } = ctx.node("question", () => assembleQuestion(ctx)), failures: StageFailure[] = [];
   const sides = { paper: q.pieces as Record<string, Frame>, ms: q.ms as Record<string, Frame> };
   const marksOf: Record<"paper" | "ms", Set<string>> = { paper: new Set(), ms: new Set() };
   let num = false, column = false, far = 0, long = 0;
@@ -34,6 +35,7 @@ export function structureCheck(ctx: QuestionContext): { failures: StageFailure[]
     for (const o of all(f.objects)) {
       if (o.t === "slot" && o.k === "num") num = true;
       if (o.t === "slot" && o.k === "marks") { marksOf[side].add(o.part ?? name); if (side === "ms") column = true; }
+      if (side === "ms" && o.t === "text" && work.objects[o.id]?.mark) { marksOf.ms.add(name); column = true; }   // (its marks printed as text)
       if (o.t === "group" && o.role === "figure") { if (o.far) far++; if (o.long) long++; }
       if (o.t === "table") {
         const xs = [0];

@@ -5,8 +5,8 @@
 //   shift(mask, dx, dy), count(mask), or(a, b), and(a, b), andNot(a, b), at(mask, x, y)
 //   place(a, b, { dx, dy, tol }) -> the offset of b (within ±dx, ±dy, nearest first) leaving the least ink unexplained:
 //     a's ink not within tol of b's, and b's (moved) not within tol of a's. It stops at the first offset that explains
-//     everything, else keeps the best (the earliest of equals). unexplained is both sides' in a's pixels; ink, their
-//     ink together, for shares.
+//     everything, else keeps the best (the earliest of equals). unexplained is both sides' in a's pixels (onlyA, onlyB
+//     each's); ink, their ink together, for shares.
 //   blobs(mask, minArea) -> its 8-connected pieces of ink of minArea pixels or more, by area and box (two-pass
 //     union-find), in reading order
 // Thresholds: INK (140) for text and dark lines, LIGHT_INK (220) for light drawings.
@@ -104,7 +104,7 @@ export const or = (a: Mask, b: Mask) => combine(a, b, (x, y) => x | y);
 export const and = (a: Mask, b: Mask) => combine(a, b, (x, y) => x & y);
 export const andNot = (a: Mask, b: Mask) => combine(a, b, (x, y) => x & ~y);
 
-export interface Placed { dx: number; dy: number; cost: number; ink: number; unexplained: Mask }
+export interface Placed { dx: number; dy: number; cost: number; ink: number; unexplained: Mask; onlyA: Mask; onlyB: Mask }   // (onlyB: b's, moved)
 
 export function place(a: Mask, b: Mask, search: { dx: number; dy: number; tol: number }): Placed {
   const da = dilate(a, search.tol), db = dilate(b, search.tol), ink = count(a) + count(b), offsets: [number, number][] = [];
@@ -113,7 +113,7 @@ export function place(a: Mask, b: Mask, search: { dx: number; dy: number; tol: n
   let best: Placed | null = null;
   for (const [dx, dy] of offsets) {
     const ua = andNot(a, shift(db, dx, dy)), ub = andNot(shift(b, dx, dy), da), cost = count(ua) + count(ub);
-    if (!best || cost < best.cost) best = { dx, dy, cost, ink, unexplained: or(ua, ub) };
+    if (!best || cost < best.cost) best = { dx, dy, cost, ink, unexplained: or(ua, ub), onlyA: ua, onlyB: ub };
     if (!cost) break;
   }
   return best!;

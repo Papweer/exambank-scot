@@ -5,6 +5,8 @@
 // data. Slots are filled as drawn: the question number in the first piece's number slot only (a scheme repeats it
 // on a continuation page), part labels from their parts (or relabelled: a built paper's), a lone max mark from the
 // piece's `marks`.
+//   filled(frame, marks, labels, state, style, parts) -> the frame with its slots' `_fill` as the scheme shows them (the
+//     comparison's page and its slots check use it too)
 //   renderScheme(q, opts) -> HTMLElement | null   (q: a question file; opts as renderPiece's, and for a built paper:
 //     num, the number shown (default the paper's own, "3."; "" for none); keep(key), the pieces drawn (default all);
 //     labels, part label -> the label shown (parts relabelled); header, the header row (default true))
@@ -20,8 +22,9 @@ export function schemeRows(q, keep = null) {
 
 // a frame with its slots filled for drawing (state.num: the number still to show, taken by the first number slot;
 // labels bold, or bare ("ii"), the number regular or without its stop, where the scheme prints them so: style.label,
-// style.num)
-function filled(frame, marks, labels, state, style) {
+// style.num); a marks slot shows the frame's mark, or where the frame has none (a part marked by its parts one by
+// one) its own part's (parts: label -> marks)
+export function filled(frame, marks, labels, state, style, parts = null) {
   const walk = objs => objs.map(o => {
     if (o.t === "slot") {
       let run = null;
@@ -30,7 +33,10 @@ function filled(frame, marks, labels, state, style) {
         const l = String(labels?.[o.part] ?? o.part).split(".").pop();
         run = { s: style?.label?.bare ? l : `(${l})`, ...(style?.label?.b ? { b: 1 } : {}) };
       }
-      else if (o.k === "marks" && marks != null && marks !== "") run = { s: String(marks), b: 1 };
+      else if (o.k === "marks") {
+        const m = marks != null && marks !== "" ? marks : o.part ? parts?.[o.part] : null;
+        if (m != null && m !== "") run = { s: String(m), b: 1 };
+      }
       return run ? { ...o, _fill: run } : { ...o, _fill: null };
     }
     const out = { ...o };
@@ -48,12 +54,12 @@ export function renderScheme(q, opts = {}) {
   const style = q.ms_style;
   const el = document.createElement("div");
   el.className = "scheme";
-  const state = { num };
+  const state = { num }, parts = Object.fromEntries((q.parts || []).map(p => [p.label, p.marks]));
   const frames = [...(header && q.ms_head ? [["head", q.ms_head, null]] : []), ...keys.map(k => [k, q.ms[k], q.ms[k].marks])];
   const left = Math.min(0, ...frames.map(([, f]) => f.x0 || 0));   // (the frames' origins in line: a frame printing
   let y = 0, width = 0;                                             // left of its rule reaches further left)
   for (const [key, frame, marks] of frames) {
-    const p = renderPiece(filled(frame, marks, labels, state, style), style, { ...pieceOpts, fill: true });
+    const p = renderPiece(filled(frame, marks, labels, state, style, parts), style, { ...pieceOpts, fill: true });
     Object.assign(p.style, { position: "absolute", left: `${Math.min(0, frame.x0 || 0) - left}px`, top: `${y}px`, background: "transparent" });
     p.dataset.piece = key;                                  // (what the review page marks in)
     el.appendChild(p);
