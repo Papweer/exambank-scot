@@ -7,9 +7,19 @@
 // giving each formula's SVG and its width, height above the baseline and depth below it in pt. The layout model measures formulas from it; piece.js draws them. (tools/converter/layout.py's
 // maths_key builds the same key.)
 const cache = new Map();
+let miss = null;                                        // (the converter's: a formula typeset when first measured)
 
 export function addMaths(entries) {
   for (const [key, v] of Object.entries(entries || {})) cache.set(key, v);
+}
+
+export function clearMaths() {
+  cache.clear();
+}
+
+/** where no entry holds a formula, fn(run, sz) gives one (or null): the converter typesets as the layout measures */
+export function onMathsMiss(fn) {
+  miss = fn;
 }
 
 export function mathsOwn(own = {}) {                    // own: a formula's run (or {eq, ss, ss2, rel, bin, num, arrow, digits, letters, sy})
@@ -23,5 +33,8 @@ export function mathsKey(tex, sz, own) {
 }
 
 export function mathsBox(run, sz) {
-  return cache.get(mathsKey(run.tex, sz, run)) || null;
+  const key = mathsKey(run.tex, sz, run);
+  let m = cache.get(key);
+  if (!m && miss) { m = miss(run, sz); if (m) cache.set(key, m); }
+  return m || null;
 }

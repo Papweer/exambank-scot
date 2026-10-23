@@ -1,0 +1,78 @@
+// Glyph by glyph, a formula's reading against MathJax's drawing of it (stage3-formulas 5.12; checks.py's by_place). The
+// printer says where each printed glyph goes in the structure (expect: its place, its printed x, its height over the
+// baseline and its share of the formula's size); MathJax's walk says where it put each glyph (maths/mathjax.ts).
+// Paired by place and order:
+//   byPlace(items, size) -> each place's glyphs in order along
+//   places(expect, t, size, num) -> Places: the characters each place holds on both sides (a reading MathJax sets
+//     otherwise: a script on the wrong base, a part in the wrong place, a glyph missing or extra), and for the pairs,
+//     how far each stands from where printed: across (its x from the formula's first glyph, against the printed),
+//     up (its height within its place, after the place's own shift: MathType stacks a fraction taller than TeX), and
+//     its size (its share of the formula's size, printed over drawn; a drawn digit's within the numbers' share)
+// Pieces of a tall bracket count as one bracket, a prime and a degree sign on the baseline wherever set (MathJax
+// raises them), a bold letter as the letter.
+
+import { median } from "../core/stats.ts";
+import { canon } from "./latex.ts";
+import type { Typeset } from "./mathjax.ts";
+import type { Expect } from "./tree.ts";
+
+const PIECE: Readonly<Record<string, string>> = { "⎛": "(", "⎜": "(", "⎝": "(", "⎞": ")", "⎟": ")", "⎠": ")", "⎡": "[", "⎢": "[", "⎣": "[",
+  "⎤": "]", "⎥": "]", "⎦": "]", "⎧": "{", "⎨": "{", "⎩": "{", "⎫": "}", "⎬": "}", "⎭": "}", "⎪": "{", "∘": "°", "⎷": "√", "⌠": "∫", "⎮": "",
+  "⌡": "", "⃗": "→", "⎯": "", "¯": "", "‾": "", "ˉ": "", "⁡": "", "⁢": "" };
+const TALL = "()[]{}√|";
+
+export interface G { c: string; x: number; y: number | null; s: number | null }   // x, y in pt (y down from the baseline), s share
+export interface Pair { c: string; place: string; dx: number; dy: number | null; size: number | null }   // pt; printed over drawn
+export interface Places { same: boolean; differs: { place: string; printed: string; drawn: string }[]; pairs: Pair[]; width: [number, number] }
+
+/** glyphs by place, in order along: tall brackets drawn in pieces as one, primes and degree signs on the baseline */
+export function byPlace(items: readonly (G & { place: string })[], size: number): Map<string, G[]> {
+  const near = Math.max(2, 0.15 * size), norm: (G & { place: string })[] = [];
+  for (const it of items) {
+    let c = PIECE[it.c] ?? it.c;
+    c = c ? canon(c) : c;                             // (bold as plain: MathJax names \boldsymbol's glyphs by the plain
+                                                      //  letter; the weight is the look's to see)
+    if (!c || !c.trim()) continue;
+    if (c === "°" || [...c].every((ch) => "'′".includes(ch))) {
+      for (let k = 0; k < [...c].length; k++) norm.push({ c: c === "°" ? "°" : "'", place: "", x: it.x + k * 0.01, y: null, s: null });
+      continue;
+    }
+    norm.push({ ...it, c });
+  }
+  const out = new Map<string, G[]>();
+  for (const it of norm.sort((a, b) => (a.place < b.place ? -1 : a.place > b.place ? 1 : a.x - b.x))) {
+    const seq = out.get(it.place) ?? out.set(it.place, []).get(it.place)!, last = seq[seq.length - 1];
+    if (last && TALL.includes(it.c) && (last.c === it.c || ["{}", "}{"].includes(it.c + last.c)) && Math.abs(last.x - it.x) < near) continue;
+    seq.push({ c: it.c, x: it.x, y: it.y, s: TALL.includes(it.c) ? null : it.s });
+  }
+  for (const [p, seq] of out) {                       // (an arrow longer than MathJax's drawn from its two ends)
+    if (p.split("/").pop() === "over" && seq.map((g) => g.c).sort().join("") === "←→") out.set(p, [seq.reduce((a, b) => (b.x > a.x ? b : a))]);
+    else out.set(p, seq.filter((g, k) => !(g.c === "←" && seq[k + 1]?.c === "→")));
+  }
+  return out;
+}
+
+export function places(expect: readonly Expect[], t: Typeset, size: number, num: number): Places {
+  const want = byPlace(expect.map((e) => ({ c: e.c, place: e.place, x: e.x, y: e.dy, s: e.share })), size);
+  const got = byPlace(t.glyphs.map((g) => ({ c: g.c, place: g.place, x: g.x * size, y: g.y * size, s: /\d/.test(g.c) ? g.s * num : g.s })), size);   // (digits drawn
+                                                      //  at the numbers' share within their scale)
+  const text = (m: Map<string, G[]>, p: string) => (m.get(p) ?? []).map((g) => g.c).join("");
+  const differs = [...new Set([...want.keys(), ...got.keys()])].sort().filter((p) => text(want, p) !== text(got, p))
+    .map((p) => ({ place: p, printed: text(want, p), drawn: text(got, p) }));
+  const pairs: Pair[] = [];
+  const all = (m: Map<string, G[]>) => [...m.values()].flat();
+  const x0w = Math.min(...all(want).map((g) => g.x)), x0g = Math.min(...all(got).map((g) => g.x));
+  for (const [p, ws] of want) {
+    const gs = got.get(p);
+    if (!gs || text(want, p) !== text(got, p)) continue;
+    const ys = ws.map((w, k) => (w.y !== null && gs[k]!.y !== null ? w.y - gs[k]!.y! : null)).filter((v): v is number => v !== null);
+    const shift = ys.length ? median(ys) : 0;          // (the place's own shift: MathType's parts stand apart from TeX's)
+    ws.forEach((w, k) => {
+      const g = gs[k]!;
+      pairs.push({ c: w.c, place: p, dx: (w.x - x0w) - (g.x - x0g), dy: w.y !== null && g.y !== null ? w.y - g.y - shift : null,
+        size: w.s && g.s ? w.s / g.s : null });
+    });
+  }
+  const span = (m: Map<string, G[]>) => { const xs = all(m).map((g) => g.x); return xs.length ? Math.max(...xs) - Math.min(...xs) : 0; };
+  return { same: !differs.length, differs, pairs, width: [span(want), span(got)] };
+}

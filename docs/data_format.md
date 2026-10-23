@@ -180,7 +180,7 @@ Every object has `id`, `t`, `x`, `y` (top-left) and optionally `rot` (degrees cl
   own glyph (docs/fonts.md). Special spaces (sixth, eighth, hair, en, em, and runs of them where a gap was printed
   wider or narrower than a word space) are characters too. `{"tex"}` with optional `size` and its own
   settings where they differ from the papers' on the whole (`shared/mathjax/style.json`), as printed: `ss` (its
-  scripts' share of its size), `rel` and `bin` (the space either side of its relations, = ≈ < →, and of its binary
+  scripts' share of its size; `ss2`, its second-level scripts' share where it differs from `ss`²), `rel` and `bin` (the space either side of its relations, = ≈ < →, and of its binary
   operators, + − × ±: em, 0 to 1), `num` (its numbers' share of its size: 1 where they are as big as its letters, else
   MathType's 11 pt in 12 pt), `arrow` (its arrows' length, em: each drawn that long, its head as it is, a labelled
   one stretched to it at least; else Symbol's arrow, 0.99 em, a long one 1.6), `digits` ("serif": its digits in

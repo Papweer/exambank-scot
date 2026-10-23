@@ -89,6 +89,12 @@ const HANDLERS: Readonly<Record<string, Handler>> = {
     env ??= workerEnv();
     const { reviewOf } = await import("./reviewrun.ts");
     const course = loadCourse(task.course), ctx = new QuestionContext(course, task.key, env, at);
+    if (course.config.formulas !== false) {           // (MathJax once a worker, before a formula course's first question;
+      at("mathjax");                                  //  the site's maths cache asks it for what it has not met, emptied
+      await (await import("../maths/mathjax.ts")).startMathJax();   //  a question)
+      (await import("../maths/run.ts")).mathsMisses();
+      (await import("../../site/js/core/maths.js")).clearMaths();
+    }
     const { tracing } = await import("../core/trace.ts");
     const traced = task.census ? tracing(() => runStages(ctx, task.stages ?? STAGE_ORDER), { census: true }) : null;
     const reports = traced ? traced.value : runStages(ctx, task.stages ?? STAGE_ORDER);

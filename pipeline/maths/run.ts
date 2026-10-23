@@ -1,0 +1,68 @@
+// A formula's run made ready to draw (stage3-formulas 5.9): its own settings measured (maths/settings.ts), its spacing
+// fitted, and the run in its text given them (the format's formula run), where it is read (structure/region.ts), so
+// every copy of the run carries them. The site's maths cache asks the converter for a formula it has not met (its
+// miss handler), so the layout measures each formula as MathJax draws it, at whatever size the text is set.
+//   settle(f, pg, style): f's run given its own settings (MathJax started; else left as read)
+//   ownOf(run) -> Own: a run's own settings as MathJax takes them
+//   entryOf(run, size) -> {w, h, d, svg} | null: the formula drawn at a size (null: it does not compile)
+//   mathsMisses(): the site's maths cache asks entryOf (once a worker, after MathJax starts)
+//   formulaRuns(ctx, side) -> FormulaRun[]: the side's formulas typeset with their runs' settings (once a side)
+//   mathsOf(runs, size) -> {key: entry}: the export's maths entries for formula runs in text of that size (none
+//     without MathJax: a tool's export, its formulas drawn as their printed boxes)
+
+import { mathsKey, onMathsMiss, type MathsBox } from "../../site/js/core/maths.js";
+import type { PageModel } from "../pdf/page.ts";
+import type { QuestionContext } from "../run/context.ts";
+import type { Run } from "../structure/runs.ts";
+import type { Side, SideFormula } from "../structure/region.ts";
+import { mathJaxReady, sized, STYLE, typeset, type Own, type Style, type Typeset } from "./mathjax.ts";
+import { settingsOf, spacingFit } from "./settings.ts";
+
+export interface FormulaRun { f: SideFormula; own: Own; sy: number; typeset: Typeset }
+export type MathsEntry = MathsBox & { svg: string };
+
+const OWN = ["ss", "ss2", "rel", "bin", "num", "arrow", "digits", "letters"] as const;
+const r3 = (v: number) => Math.round(v * 1000) / 1000;
+
+export function settle(f: { tex: string; size: number; glyphs: SideFormula["glyphs"]; expect: SideFormula["expect"]; run: Run }, pg: PageModel, style: Style = STYLE): void {
+  if (!mathJaxReady()) return;
+  const set = settingsOf(f, f.expect, pg, style), first = typeset(f.tex, set.own);
+  Object.assign(f.run, set.own, first.ok ? spacingFit(f.expect, first, f.size, style) : {}, set.sy !== 1 ? { sy: set.sy } : {});
+}
+
+export function ownOf(run: Run): Own {
+  const out: Record<string, unknown> = {};
+  for (const k of OWN) if (run[k] !== undefined) out[k] = run[k];
+  return out as Own;
+}
+
+export function entryOf(run: Run, size: number): MathsEntry | null {
+  const t = typeset(run.tex!, ownOf(run));
+  if (!t.ok) return null;
+  const d = sized(t, size, run.sy ?? 1);
+  return { w: r3(d.w), h: r3(d.h), d: r3(d.d), svg: d.svg };
+}
+
+let installed = false;
+export function mathsMisses(): void {
+  if (installed) return;
+  installed = true;
+  onMathsMiss((run, sz) => entryOf(run as Run, sz));
+}
+
+export function formulaRuns(ctx: QuestionContext, s: Side): FormulaRun[] {
+  return ctx.node(`maths:${s.side}`, () => s.formulas.map((f) => ({ f, own: ownOf(f.run), sy: f.run.sy ?? 1, typeset: typeset(f.tex, ownOf(f.run)) })));
+}
+
+/** the export's entries: each formula run of a text set at `size` (its own size where it has one) */
+export function mathsOf(runs: readonly Run[], size: number, out: Record<string, MathsEntry> = {}): Record<string, MathsEntry> {
+  if (!mathJaxReady()) return out;                    // (a tool's export without MathJax: its formulas drawn as placeholders)
+  for (const run of runs) {
+    if (run.tex === undefined) continue;
+    const sz = run.size ?? size, key = mathsKey(run.tex, sz, run as unknown as Record<string, unknown>);
+    if (out[key]) continue;
+    const e = entryOf(run, sz);
+    if (e) out[key] = e;
+  }
+  return out;
+}

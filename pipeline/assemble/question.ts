@@ -26,6 +26,7 @@ import type { Ink } from "../reset/rooms.ts";
 import type { QuestionContext } from "../run/context.ts";
 import { segments } from "../structure/decorations.ts";
 import { claimSide, styleOf, type FigureObj, type Side } from "../structure/region.ts";
+import { mathsOf, type MathsEntry } from "../maths/run.ts";
 import type { Run } from "../structure/runs.ts";
 import type { Style } from "../structure/sections.ts";
 import { buildFrame } from "./frame.ts";
@@ -57,7 +58,7 @@ function paraTrack(runs: readonly Run[], kern?: 0): { track?: number; kern?: 0; 
   const by = new Map<number, number>(), text = runs.filter((r) => r.s !== undefined), own = text.some((r) => !r.font) ? text.filter((r) => !r.font) : text;
   for (const r of own) by.set(r.track ?? 0, (by.get(r.track ?? 0) ?? 0) + [...r.s!].length);
   const t = [...by].sort((a, b) => b[1] - a[1] || Math.abs(a[0]) - Math.abs(b[0]))[0]?.[0] ?? 0;
-  const out = runs.map(({ _g, _t, _ts, _tk, _ms, track, ...r }) => (r.s === undefined || (track ?? 0) === t ? r : { ...r, track: track ?? 0 }));
+  const out = runs.map(({ _g, _t, _ts, _tk, _ms, _f, track, ...r }) => (r.s === undefined || (track ?? 0) === t ? r : { ...r, track: track ?? 0 }));
   return { ...(t ? { track: t } : {}), ...(kern === 0 ? { kern } : {}), runs: out };
 }
 /** a printed letter's face for the comparison (lh): "1" the house face, "b" its Black, "m" Trebuchet MS (sqa-font's
@@ -170,14 +171,17 @@ export function assembleQuestion(ctx: QuestionContext): { question: Json; work: 
   if (stale.length) work.corrections = { stale: stale.map((c) => ({ side: c.doc === paper.doc ? "paper" : "ms", what: `${c.doc} p${c.page} "${c.text}"` })) };
   const resets: Partial<Record<"paper" | "ms", ResetReport>> = {};
   let pOut = pstyle, mOut = mstyle;
-  if (needed(ctx.measures(paper.doc))) { const t = target(ctx, paper.doc, pstyle); resets.paper = resetFrames(pieces, pstyle, t.style, t.scale, inkOf(paper), glyphOf(paper)); pOut = t.style; }
+  if (needed(ctx.measures(paper.doc))) {
+    const t = target(ctx, paper.doc, pstyle);
+    resets.paper = resetFrames(pieces, pstyle, t.style, t.scale, inkOf(paper), glyphOf(paper)); pOut = t.style;
+  }
   if (ms && mstyle && needed(ctx.measures(ms.doc))) {
     const t = target(ctx, ms.doc, mstyle);
     resets.ms = resetFrames(msFrames, mstyle, t.style, t.scale, inkOf(ms), glyphOf(ms));
     mOut = t.style;
   }
-  const ids = new Map<ObjIR, string>();
-  let next = 1, figs = 0;
+  const ids = new Map<ObjIR, string>(), maths: Record<string, MathsEntry> = {};
+  let next = 1, figs = 0, textSize = pOut.size;     // (the text size of the frame being written: its formulas' entries')
   const hooks = cmykHook();
   const figureSrc = (fig: number): string => {          // (its file made by replay, named in the order written)
     const { s, f } = figureOf.get(fig)!, pg = ctx.page(s.doc, f.page), paints = paintsIn(pg, f.cluster);   // (the white painted inside its box: drawn by it)
@@ -195,7 +199,8 @@ export function assembleQuestion(ctx: QuestionContext): { question: Json; work: 
       ...(o.t === "text" && o.mark ? { mark: true as const } : {}), ...(o.t === "group" && o.far ? { far: true as const } : {}), ...(o.t === "group" && o.long ? { long: true as const } : {}) };   // (a figure's labels far off, long: for review)
     const kids = (xs: ObjIR[]) => [...xs].sort((a, b) => a.y - b.y || a.x - b.x).map((c) => out(c, region));
     switch (o.t) {
-      case "text": return { ...base, w: r2(o.w), paras: o.paras.map((p) => ({ ...paraTrack(p.runs, p.kern), ...(p.hang ? { hang: p.hang } : {}), ...(p.align ? { align: p.align } : {}) })),
+      case "text": for (const p of o.paras) mathsOf(p.runs, o.size ?? textSize, maths);   // (its formulas as the site draws them)
+        return { ...base, w: r2(o.w), paras: o.paras.map((p) => ({ ...paraTrack(p.runs, p.kern), ...(p.hang ? { hang: p.hang } : {}), ...(p.align ? { align: p.align } : {}) })),
         ...(o.rot !== undefined ? { rot: o.rot } : {}), ...(o.size !== undefined ? { size: o.size } : {}), ...(o.lf !== undefined ? { lf: o.lf } : {}), ...(o.ps !== undefined ? { ps: o.ps } : {}) };
       case "slot": return { ...base, k: o.k, ...(o.k !== "num" ? { part: o.part ?? null } : {}), ...(o.steps ? { steps: o.steps } : {}) };
       case "table": return { ...base, cols: o.cols, rows: o.rows, cells: o.cells.map((c) => ({ r: c.r, c: c.c, ...(c.rs ? { rs: c.rs } : {}), ...(c.cs ? { cs: c.cs } : {}), children: kids(c.children) })),
@@ -229,6 +234,7 @@ export function assembleQuestion(ctx: QuestionContext): { question: Json; work: 
     return { h: printedH.get(f) ?? f.h, ...(x0 < -0.1 ? { x0: r2(x0) } : {}), objects };
   };
   const frame = (f: FrameIR, extra: Json = {}, s: Side | null = null): Json => {
+    textSize = (f.side === "paper" ? pOut : mOut ?? pOut).size;
     if (s) work.planes[f.side === "paper" ? `paper/${f.key}` : f.side === "head" ? "ms/head" : `ms/${f.key}`] = frameSelections(ctx, s, f.key, f.regions,
       f.objects.filter((o) => o.t === "shape").map((o) => o.printed));   // (its shapes: answer rules drawn as printed among them)
     const objs = f.objects.map((o, k) => [o, k] as const).sort(([a], [b]) => a.y - b.y || a.x - b.x);
@@ -260,7 +266,8 @@ export function assembleQuestion(ctx: QuestionContext): { question: Json; work: 
     ...(!spec.parts.length && stem?.space ? { space: stem.space, ...(stem.spaceStyle ? { space_style: stem.spaceStyle } : {}) } : {}),
     ...(credits?.length ? { credits } : {}),
     style: publicStyle(pOut), ...(mOut ? { ms_style: publicStyle(mOut) } : {}),
-    pieces: piecesOut, ms: msOut, ...(head ? { ms_head: head } : {}), maths: {},
+    pieces: piecesOut, ms: msOut, ...(head ? { ms_head: head } : {}),
+    maths,
   };
   return { question, work };
 }

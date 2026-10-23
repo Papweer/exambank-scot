@@ -666,3 +666,30 @@ Every difference listed was read; what is left is better than Python's, an accep
 - **Left:** fractions drawn as outlines (N5 Chemistry 2019 Q10, 8.13); a formula whose first letter MathType set 0.28 em
   above the rest (old AH 2011 scheme Q6's "f_obs = f_s(…)"); a tall brace alone (`\Biggr\}` is far shorter than the
   printed 75 pt pile: the look, 8.8); a rotated diagram label.
+
+**8.7-8.8, settings, the look and the maths check** (2026-10-24):
+- **Settings where the formula is read.** `maths/settings.ts` measures a formula's own settings from its glyphs by
+  their places (expect): its numbers' share, its scripts' shares, its digits' and letters' faces, its vertical scale;
+  then its spacing is fitted (spacing.py's ridge fit) on MathJax's first typeset. `structure/region.ts` settles them
+  on the run as it is made (`maths/run.ts` `settle`), so every copy of the run carries them; without MathJax (a tool)
+  the run stays as read.
+- **The layout measures formulas as MathJax draws them.** The site's maths cache (`site/js/core/maths.js`) takes a miss
+  handler; the converter's typesets a formula the first time the layout asks, at whatever size the text is set (a
+  re-set document's too), and the cache is emptied each question. The export's `maths` is built from the final runs,
+  each at its text's size: every formula run has its entry (checked over N5 Physics: 0 of 61 missing in the questions
+  tried, where entries made ahead at the style's sizes had missed 59). `_ph` stays in the export: the site's
+  placeholder for a formula that does not compile.
+- **The maths check** (`checks/maths.ts`, the `maths` stage) names, per formula: `maths-compile`; `maths-structure`
+  (`maths/places.ts`: a place's characters differ); `maths-place` (drawn over 5% wider or narrower, a glyph over
+  0.25 em along or 0.1 em up or down from where printed, or 15% larger or smaller); `maths-look` (`look/formula.ts`:
+  ink of one side the other cannot explain within 0.15 em, 0.025 em² in one place; within the tight tolerance, 0.02
+  em²; drawn 1.3 times taller or shorter). The look draws MathJax's own paths (with the nested viewports of stretched
+  brackets, clipped) through mupdf, and the printed formula by replay of its own glyphs and drawings. The column
+  alignment lets a glyph's neighbours explain it from afar ("a + c" for "a + b + c" left only the b's ascender), so a
+  missing glyph is the places' to name; the look judges shape, place and size.
+- **What the check finds first** (neo, the whole courses): N5 Physics 45 questions of 429 failing (81 formulas by
+  place, 7 by look), Higher Physics 180 of 724 (356 by place, 44 by look, 1 by structure). Most are spacing and the
+  vertical metrics: MathType's numbers set 0.45 em apart where Trebuchet's advance is 0.52 (N5 2020 scheme Q7),
+  denominators set lower and subscripts dropped further than the style's (N5 2024 Q10's p₁/T₁ = p₂/T₂), the choice
+  piles' rows set apart twice as far as `gathered`'s, prescripts stacked further apart. The styles per document
+  (8.9) and the advance fit (8.10) are for these.

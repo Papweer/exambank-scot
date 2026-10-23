@@ -110,8 +110,8 @@ const drawnGlyph = (c: string, n: number, d: number, sz: number, box: Box, y: nu
   kind: "g", k: -1 - n, c, size: sz, x: box[0], y, a0: box[0], a1: box[2], box, ink: box, b: false, it: false, family: "other", role: "text", font: -1, dir: 0, lv: 0, line: -1, drawn: [d],
 });
 
-const ON_GLYPH = [0.8, 0.5];        // of a shape's width and height lying on a glyph's box: that glyph's own (a slash
-                                    // across a narrow "1" lies half on it: 2019 Higher scheme Q7's ⅓)
+const ON_GLYPH = [0.8, 0.5] as const;   // of a shape's width and height lying on a glyph's box: that glyph's own (a
+                                        // slash across a narrow "1" lies half on it: 2019 Higher scheme Q7's ⅓)
 /** brackets MathType drew as shapes (narrow, tall, beside a line's text, in facing pairs: "(" or ")" by the way the
  *  curve bows), a modulus's bars drawn as upright strokes a character tall, in pairs (2016 AH scheme Q13's
  *  "ln|x + 4|"), and slanted strokes drawn as slashes (Word's "½", "V²/R = 2·7²/3·6"); n: the first drawn glyph's

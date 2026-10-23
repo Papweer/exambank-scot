@@ -5,6 +5,7 @@
 //   await startMathJax(): MathJax started and tuned (a worker awaits it before a formula course's question)
 //   typeset(tex, own, style) -> Typeset;  sized(t, size, sy) -> Sized (pt, y down from the baseline)
 //   forgetTypesets(): the memo emptied (tests)
+//   fills(t) -> every path and rule it draws with its matrix and clips, and its viewBox (the formula look draws them)
 //   STYLE: shared/mathjax/style.json, the tuning's style; ROLE: a MathML node's children's places
 // Places: "" on the baseline; "sup", "sub", "num", "den", "rad", "idx", "over", "under" joined by "/"; a prescript's
 // "sup" or "sub"; a matrix cell's "row0/col1".
@@ -104,6 +105,36 @@ function walk(node: unknown, m: M, place: string[], out: Typeset): void {
   kids.forEach((k) => into(k, roles && a.getAttribute(k, "data-mml-node") ? roles[elems.indexOf(k)] ?? null : null));
 }
 
+/** a path MathJax fills: its SVG data (MathJax units, absolute commands) under a matrix to the root's units (y down),
+ *  cut to the clips of the viewports it is nested in (a stretched bracket's extender), each a rectangle under its matrix */
+export interface Fill { d: string; m: M; clips: { x: number; y: number; w: number; h: number; m: M }[] }
+export type { M as Matrix };
+
+/** every path and rule MathJax draws for a typeset, in the root's units (y down from the viewBox's origin) */
+export function fills(t: Typeset): { fills: Fill[]; viewBox: [number, number, number, number] } {
+  const a = A!, out: Fill[] = [];
+  const vb = (a.getAttribute(t.node, "viewBox") ?? "0 0 0 0").split(/[ ,]+/).map(Number) as [number, number, number, number];
+  const visit = (node: unknown, m: M, clips: Fill["clips"]): void => {
+    if (a.kind(node) === "#text") return;
+    const tag = a.kind(node), n = (k: string) => Number(a.getAttribute(node, k)) || 0;
+    if (tag === "svg" && node !== t.node) {           // (a nested viewport: placed at x, y, its viewBox fitted to its size)
+      const [vx, vy, vw, vh] = (a.getAttribute(node, "viewBox") ?? `0 0 ${n("width")} ${n("height")}`).split(/[ ,]+/).map(Number) as [number, number, number, number];
+      const box = { x: n("x"), y: n("y"), w: n("width"), h: n("height"), m };
+      const sx = vw ? box.w / vw : 1, sy = vh ? box.h / vh : 1;
+      m = mul(m, [sx, 0, 0, sy, box.x - vx * sx, box.y - vy * sy]);
+      clips = [...clips, box];
+    } else m = mul(m, transform(a.getAttribute(node, "transform")));
+    if (tag === "path") { const d = a.getAttribute(node, "d"); if (d) out.push({ d, m, clips }); }
+    else if (tag === "rect") {
+      const x = n("x"), y = n("y"), w = n("width"), h = n("height");
+      out.push({ d: `M${x} ${y}H${x + w}V${y + h}H${x}Z`, m, clips });
+    }
+    for (const k of a.childNodes(node)) visit(k, m, clips);
+  };
+  visit(t.node, [1, 0, 0, 1, 0, 0], []);
+  return { fills: out, viewBox: vb };
+}
+
 const memo = new Map<string, Typeset>();
 const styleKeys = new WeakMap<Style, string>();
 let current: Style | null = null;
@@ -123,6 +154,9 @@ export function typeset(tex: string, own: Own = {}, style: Style = STYLE): Types
   if (memo.size > MEMO) memo.delete(memo.keys().next().value!);
   return out;
 }
+
+/** MathJax started (a worker's formula course): a formula's settings can be fitted where it is read */
+export const mathJaxReady = (): boolean => tuned !== null;
 
 export function forgetTypesets(): void {
   memo.clear();

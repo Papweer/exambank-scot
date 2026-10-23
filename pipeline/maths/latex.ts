@@ -371,7 +371,8 @@ class Printer {
     let inner: string;
     if (rows && rows.length) {                        // (a pile: lines of working left-aligned, as MathType sets them; a
       const pile = [body, ...rows], align = alignOf(pile);   //  choice of words centred, "(hydrogen / hydroxide)": as printed)
-      const lines = pile.map((r, i) => this.line(r, join(at, `row${i}/col1`)));
+      const col = align === "left" ? 1 : 0;            // (aligned's second column, after its "&"; gathered's only one)
+      const lines = pile.map((r, i) => this.line(r, join(at, `row${i}/col${col}`)));
       inner = align === "centre" ? `\\begin{gathered}${lines.join("\\\\")}\\end{gathered}`
         : `\\begin{aligned}${lines.map((l) => (align === "left" ? "&" + l : l)).join("\\\\")}\\end{aligned}`;
     } else inner = this.line(body, at);

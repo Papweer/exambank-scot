@@ -4,3 +4,5 @@ export function addMaths(entries: Record<string, MathsBox> | undefined): void;
 export function mathsOwn(own?: Record<string, unknown>): string;
 export function mathsKey(tex: string, sz: number, own?: Record<string, unknown>): string;
 export function mathsBox(run: { tex: string; [k: string]: unknown }, sz: number): MathsBox | null;
+export function clearMaths(): void;
+export function onMathsMiss(fn: ((run: { tex: string; [k: string]: unknown }, sz: number) => MathsBox | null) | null): void;

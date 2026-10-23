@@ -34,6 +34,7 @@ import { mergePieces, sharedGroups } from "./shared.ts";
 import { slots, type Slot } from "./slots.ts";
 import { grids, type Grid } from "./tables.ts";
 import { readFormulas, type FormulaRead, type ReadInput } from "../maths/formulas.ts";
+import { settle } from "../maths/run.ts";
 import type { Family } from "../pdf/faces.ts";
 import { NUMBER, print } from "../maths/latex.ts";
 import type { Expect } from "../maths/tree.ts";
@@ -127,6 +128,7 @@ function claimRegion(s: Side, pg: PageModel, piece: number, rno: number, r: Spec
       const id = s.formulas.length, { tex, expect } = print(f.tree, f.baseline, { size: f.size });
       const run: Run = { tex, _f: id, _ph: { w: r2(f.a1 - f.a0), h: r2(f.baseline - f.box[1]), d: r2(f.box[3] - f.baseline) },
         ...(Math.abs(f.size - text.style.size) > SIZE_TOL ? { size: r2(f.size) } : {}) };
+      settle({ tex, size: f.size, glyphs: f.glyphs, expect, run }, pg);   // (its own settings, while MathJax runs)
       s.formulas.push({ ...f, id, piece, region: rno, page: r.page, tex, expect, run });
       c.claimAll(ItemKind.GLYPH, r.page, f.glyphs.filter((h) => h.k >= 0).map((h) => h.k), PENDING, Why.FORMULA);
       c.claimAll(ItemKind.DRAWING, r.page, f.drawings, PENDING, Why.FORMULA);
