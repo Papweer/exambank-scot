@@ -9,6 +9,8 @@ setMetrics(JSON.parse(fs.readFileSync(new URL("../site/fonts/metrics.json", impo
 const fixtures = JSON.parse(fs.readFileSync(new URL("../tools/tests/layout_fixtures.json", import.meta.url)));
 addMaths(fixtures.maths);
 const cases = fixtures.cases;
+for (const c of cases) for (const p of c.section.paras) for (const r of p.runs)   // (Python's format: its letter spacing, em, is the
+  if (typeof r.ls === "number") { r.track = Math.round(r.ls * 1000); delete r.ls; } //  site's tracking, thousandths of an em)
 const close = (a, b) => Math.abs(a - b) < 1e-3;
 let bad = 0;
 for (const c of cases) {

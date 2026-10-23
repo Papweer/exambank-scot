@@ -1,15 +1,17 @@
 // Types for layout.js (the TypeScript pipeline's converter and checks place text with the site's own model)
-export interface Run { s?: string; tex?: string; b?: unknown; i?: unknown; sup?: unknown; sub?: unknown; size?: number; ls?: number; font?: string; sy?: number; kern?: number; tab?: unknown; lb?: unknown; br?: unknown; [k: string]: unknown }
-export interface Para { runs: Run[]; hang?: number; align?: string }
+export interface Run { s?: string; tex?: string; b?: unknown; i?: unknown; sup?: unknown; sub?: unknown; size?: number; track?: number; font?: string; sx?: number; sy?: number; tab?: unknown; lb?: unknown; br?: unknown; [k: string]: unknown }
+export interface Para { runs: Run[]; hang?: number; align?: string; track?: number }
 export interface Section { w: number; paras: Para[]; size?: number; lf?: number; ps?: number }
 export interface Style { size: number; lf: number; ps: number; sup: { size: number; up: number }; sub: { size: number; down: number }; [k: string]: unknown }
 export type Measure = (run: Run, style: Style) => number;
 export interface PlacedRun { run: Run; x: number; width: number; spacing: number }
-export interface Line { x: number; baseline: number; width: number; runs: PlacedRun[] }
-export interface Word { text: string; x0: number; x1: number; baseline: number; size: number; chars: { c: string; x0: number; x1: number; f: string; size: number; baseline: number; sy: number }[]; formula?: boolean }
+export interface Line { x: number; baseline: number; width: number; runs: PlacedRun[]; track?: number }
+export interface Word { text: string; x0: number; x1: number; baseline: number; size: number; chars: { c: string; x0: number; x1: number; f: string; size: number; baseline: number; sx: number; sy: number }[]; formula?: boolean }
 export function size(run: Run, style: Style): number;
 export function scriptShift(run: Run, style: Style): number;
-export function textWidth(s: string, faceName: string, sz: number, kerned?: boolean): number;
+export function tracking(run: Run, style: Style): number;
+export function units(s: string): string[];
+export function textWidth(s: string, faceName: string, sz: number): number;
 export function runWidth(run: Run, style: Style): number;
 export function width(runs: Run[], style: Style, measure?: Measure): number;
 export function lineSize(runs: Run[], style: Style): number;

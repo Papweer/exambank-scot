@@ -10,7 +10,7 @@
 // the site draws it in (Trebuchet MS in sqa-font, Times in sqa-serif, Courier in sqa-code: traced from them) at
 // AREA_LETTER, one in another (a face the site has not, Trebuchet's Black) at the formula look's FAR and AREA_OTHER,
 // by its place. Positions are checked where the frame is printed in the site's face (nothing is re-set there), a
-// letter printed in Trebuchet MS along its line at POS_MS (drawn on Trebuchet 2010's widths, fitted line by line).
+// letter printed in Trebuchet MS along its line at POS_MS (drawn on Trebuchet 2010's widths, its paragraph's tracking).
 // Each side's ink leaves out its own line art and, once placed, the other's (a digit's printed ring, a bullet at an
 // arrow's end, a label on a bar), and counts only in its own box and where both crops look (a descender at a crop's
 // foot). Circled numbers are not checked: sqa-font's rings are another size by design.
@@ -30,7 +30,7 @@ export const SHIFT = [2, 0.67] as const, TOL = 0.67;   // pt: a word's placement
 export const LETTER_SHIFT = 0.15;   // em: a letter's placement, either way
 export const POS = 0.75;            // pt: a word (a letter) drawn this far from its print fails
 export const POS_MS = 2;            // pt along its line: a letter printed in Trebuchet MS, drawn on Trebuchet 2010's widths (up to
-                                    // 0.1 em a letter apart) and fitted line by line, mid-line (N5 CS 2016's, 1.0-1.7 pt off)
+                                    // 0.1 em a letter apart) on its paragraph's tracking, mid-line (N5 CS 2016's, 1.0-1.7 pt off)
 export const WEIGHT = 1.3;          // a word drawn this many times heavier or lighter than printed fails
 export const MIN_EM = 9;            // pt: the smallest em the areas are measured in (small print's pixels are coarse)
 const WEIGH_MIN = 0.02;             // em²: a word with less ink is not weighed
@@ -96,7 +96,8 @@ const OF_FACE: Record<string, readonly string[]> = { "1": ["2010", "ms", "made",
   d: ["dingbats", "wingdings", "wingdings2", "mtextra", "arial"] };
 const drawnDesign = (f: string) => (f.startsWith("Code") ? "code" : f.startsWith("Serif") ? "serif" : "font");
 /** a letter printed in the face lh codes drawn in its design: Times in sqa-serif, Courier in sqa-code, the house face,
- *  Trebuchet MS, Symbol and the dingbats in sqa-font where its glyph is traced from that face */
+ *  Trebuchet MS, Symbol and the dingbats in sqa-font where its glyph is traced from that face (a sign's variant, "×" and
+ *  its selector, by its own source) */
 export function sameDesign(code: string, c: string, f: string): boolean {
   const d = drawnDesign(f);
   if (code === "t") return d === "serif";
@@ -108,7 +109,6 @@ export interface TextInput {
   id: string; words: Word[][];      // (the model's words, in the text's own coordinates)
   lb: readonly number[]; lh: string; // each printed letter's box (pt) and face code
   raised?: readonly number[];        // the letters drawn as another (a raised full stop as a middle dot): judged by their place
-  accept?: readonly number[];        // the letters a correction fits at their printed width: judged letter by letter, not by place
   sides: InkSides; scale: number;    // px/pt
   printedPx: (b: readonly number[]) => Box;   // a printed letter's box (lb's) in the planes' px
   drawnPx: (b: readonly number[]) => Box;     // a box in the text's coordinates in the planes' px
@@ -139,8 +139,7 @@ export function checkText(t: TextInput): { n: number; bad: WordBad[] } {
     const tall = word.size * Math.max(...word.chars.map((c) => c.sy ?? 1));   // (stretched or squashed letters: their height as drawn)
     const em = Math.max(MIN_EM, ...letters.map((l) => sizeOf(l.k))) * S, box = t.drawnBox([word.x0, word.baseline - t.A * tall, word.x1, word.baseline + t.D * tall]);
     const fail = (why: string, area?: number) => out.push({ id: t.id, text: word.text, box: box.map(r2), ...(area !== undefined ? { area: r2(area * 1000) / 1000 } : {}), why });
-    const kerned = letters.some((l) => t.accept?.includes(l.k));   // (hand kerned in print: its letters' places as drawn are not its print's)
-    const house = t.sameFace && !kerned && letters.every((l) => t.lh[l.k] === "1" && sameDesign("1", l.ch.c, l.ch.f) && !t.raised?.includes(l.k));
+    const house = t.sameFace && letters.every((l) => t.lh[l.k] === "1" && sameDesign("1", l.ch.c, l.ch.f) && !t.raised?.includes(l.k));
     if (house) {
       const pb = letters.map((l) => t.printedPx(t.lb.slice(4 * l.k, 4 * l.k + 4)));
       const a: Box = [Math.min(...pb.map((b) => b[0])), Math.min(...pb.map((b) => b[1])), Math.max(...pb.map((b) => b[2])), Math.max(...pb.map((b) => b[3]))];
@@ -155,7 +154,8 @@ export function checkText(t: TextInput): { n: number; bad: WordBad[] } {
     let worst = 0, worstWhy = "", inkP = 0, inkD = 0, off: [number, number] | null = null;
     const pBox = (k: number) => t.printedPx(t.lb.slice(4 * k, 4 * k + 4));
     const dBox = (ch: (typeof letters)[number]["ch"]) => {   // (its glyph's own advance from where it is drawn: the model gives a pair's
-      const x0 = Math.min(ch.x0, ch.x1 - textWidth(ch.c, ch.f, ch.size)), h = ch.size * (ch.sy ?? 1);   //  kerning to the second letter's advance)
+      const x0 = Math.min(ch.x0, ch.x1 - textWidth(ch.c, ch.f, ch.size) * (ch.sx ?? 1)), h = ch.size * (ch.sy ?? 1);   //  kerning to the second
+                                                      //  letter's advance; its scales, as printed)
       return t.drawnPx([x0, ch.baseline - t.A * h, ch.x1, ch.baseline + t.D * h]);
     };
     for (const [i, { k, ch }] of letters.entries()) { // (letter by letter, each at its printed size)
@@ -169,7 +169,7 @@ export function checkText(t: TextInput): { n: number; bad: WordBad[] } {
       t.onWord?.({ id: t.id, text: ch.c, printed: ink.printed, drawn: ink.drawn, unexplained: ink.unexplained, area, failed: area >= limit });
       if (area >= limit && area / limit > worst) { worst = area / limit; worstWhy = `"${word.text}" drawn unlike its print at "${ch.c}" (${ink.most} px unexplained${same ? "" : ", another face"})`; }
       const along = t.lh[k] === "m" ? POS_MS : POS;
-      if (same) { inkP += ink.inkP; inkD += ink.inkD; if (t.sameFace && !kerned && (Math.abs(ink.off[0]) >= along * S || Math.abs(ink.off[1]) >= POS * S) && !off) off = ink.off; }
+      if (same) { inkP += ink.inkP; inkD += ink.inkD; if (t.sameFace && (Math.abs(ink.off[0]) >= along * S || Math.abs(ink.off[1]) >= POS * S) && !off) off = ink.off; }
     }
     if (worst) fail(worstWhy, worst * AREA_LETTER);
     else if (off) fail(`"${word.text}" drawn ${where(off, S)}`);

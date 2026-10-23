@@ -243,6 +243,31 @@ edit already (`FX_SETTINGS` in edtext.js), only without a control:
 letter's `\mathbf`, a label's `\textstyle`, an augmented matrix's `array{ccc|c}`, are changed with the formula's
 LaTeX and need nothing more. A labelled arrow's length is `arrow`, which the editor already changes.)
 
+
+**Text: decided 2026-10-23, still to build** (the user's decisions; the converter and the page's drawing already
+follow them: docs/data_format.md). The converter's fine-tuning is hidden data, and the editor's controls follow
+InDesign's, minimally: no tracking, kerning or word-spacing control.
+
+- **Tracking** (`track`, the paragraph's and a run's where it differs) is kept through edits, as InDesign keeps it
+  (`rebreak.js` carries it with each character's style). Typed text takes the tracking at the caret; pasted text the
+  paragraph's (a pasted run loses its own). Done: the editing view sets it as letter spacing and puts the caret by it.
+- **Scale** (`sx`, `sy`, InDesign's horizontal and vertical scale): one control, applied to the selection, or to the
+  whole box when nothing is selected. The editing view still draws a scaled run unscaled: each of its lines is its own
+  element at the model's place, so a run never wraps inside a line, and it can be an inline-block as wide as the run
+  scaled holding its text scaled by a transform; a prototype must check the caret's movement and the selection across
+  such a block's edges in Chromium. Done: the caret's place takes `sx`, and edits keep both scales.
+- **A sign's variant** (the character and U+FE00: "×︀" Trebuchet 2010's ×, "·︀" a raised full stop): copying strips
+  the selector, typing always gives the plain character, and deleting a variant is permanent but for undo. The caret
+  should step over a sign and its selector as one character; the editor still counts the selector as a character of
+  its own (a Backspace after "×︀" takes the selector first, leaving the plain ×).
+- **Special spaces** (sixth, eighth, hair, and the runs of them a wide or narrow printed gap is set as) stay
+  characters, with no control.
+- **The controls:** a character's size, bold, italic, underline, superscript, subscript, colour and scale; a
+  paragraph's alignment, first-line indent, leading and paragraph spacing.
+- **No copyfit and no overflow warning:** an edited text only wraps within its box. The outline and name a text gets
+  where it now runs into something it did not as printed (above, Text and formulas) go.
+- `kern: 0` is gone from the data: the page kerns every text (InDesign's unkerned labels a negligible difference).
+
 ## Tests
 
 `npm test` walks the editor briefly (a copy edited and saved); `npm run test:editor` walks the whole of it (134

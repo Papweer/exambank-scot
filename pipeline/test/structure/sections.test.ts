@@ -23,10 +23,10 @@ test("sections: a justified paragraph (j), its width its lines' edge", () => {
   assert.ok(plain(o).includes("⏎") && !plain(o).includes("↵"));
 });
 
-test("sections: a paragraph whose last line was fitted too (ja); one printed condensed has its letter spacing", () => {
+test("sections: a paragraph whose last line was fitted too (ja); one printed condensed has its tracking", () => {
   assert.equal(find(texts("modern_2018_p1_q2", "paper", 9), "The information gathered from questionnaires").section.paras[0]!.align, "ja");
   const runs = find(texts("modern_2017_p1_q1", "paper", 1), "The pegs and inserts used are").section.paras[0]!.runs;
-  assert.equal(runs[0]!.ls, -0.012);
+  assert.equal(runs[0]!.track, -12);
 });
 
 test("sections: list items a line apart are paragraphs with no paragraph step (ps 0); an underline marks its words", () => {

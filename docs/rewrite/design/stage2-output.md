@@ -221,16 +221,20 @@ Coverage's `missing_marks` goes: it duplicates the structure check's marks.
 - **The layout check's measure** (2026-10-23): a space at the run's size, as the site draws it (a space glyph's
   own size is no measure of it); on a document to be re-set, a word whose letters (three pairs or more) are
   `CONDENSED` (0.007 em) tighter than its line's is set aside as condensed (Word's character spacing: Higher GC
-  2023's scheme words squeezed into their cells by 0.1-0.25 pt a letter); a word a correction fits at its printed
-  width.
+  2023's scheme words squeezed into their cells by 0.1-0.25 pt a letter); a run's tracking (`track`, a track
+  correction's on the glyphs it pins) and horizontal scale (`sx`); a sign's variant measured with its selector; a
+  line's end at its last letter, without the tracking the model counts after it (CSS sets it, nothing is drawn with
+  it). Since 2026-10-23 a label InDesign set unkerned is measured kerned, as the site sets it, and a Trebuchet MS
+  line by its paragraph's tracking: those that differ by their letters' widths are flagged here.
 - **Spacing** (`checks/spacing.ts`, added 2026-10-23). Each pair of house-face letters of a run drawn in sqa-font,
-  level or turned (along its line), printed `PAIR_TOL` (0.03 em) or more off the gap sqa-font's advance, its kerning
-  (none where the run is printed unkerned, `kern: 0`) and the run's letter spacing give it, or `PAIR_PT` (0.3 pt) at
+  level or turned (along its line), printed `PAIR_TOL` (0.03 em) or more off the gap sqa-font's advance, its kerning,
+  the run's tracking and its horizontal scale give it, or `PAIR_PT` (0.3 pt) at
   a large size (Higher GC 2024 Q3's 11 pt labels' "TO", 0.025 em tight, left their lines half a point short). It is a
   flag, and the site sets the pair as sqa-font does (the user, 2026-10-23: spacing the site does not follow that runs
   into nothing is left, and flagged here and by the comparison). Where it is a pattern the converter missed, the
   converter is fixed (the 27 pairs of its first run: the font's own pairs printed once, which sqa-font now has; a
-  label printed unkerned; a halo read as a fake bold). What it leaves: a figure's labels set by a program on
+  halo read as a fake bold). What it leaves: a label printed unkerned (InDesign's "0", kerned on the site: a
+  negligible difference, the user 2026-10-23), a figure's labels set by a program on
   Trebuchet MS's kerning table (Higher GC 2024 Q3: "TO" −0.055 em, "WA" −0.088), one drawing's figures (N5 GC 2016
   Q4: every "1" 0.1 em and "2" 0.05 em narrower, the only such in 19,000 printed "1"s), a few single pairs ("1-D",
   "e<", "5°"). Its failure carries the entry a correction would take.
@@ -238,9 +242,9 @@ Coverage's `missing_marks` goes: it duplicates the structure check's marks.
   corrects, written by hand after a check found it, pinned to its glyphs (question, document, page, printed text, the
   first glyph's origin within `PIN` 1 pt) so it reaches nothing else; one that matches nothing fails its question's
   export (stale). Only a one-off with no good general handling: a misprint (`show`: N5 GC 2024 Q4's scheme labels
-  (c)(iv) "(vi)") or spacing that, set the site's way, runs into something (`fit`: N5 GC 2016 Q4's "122" into its
-  dimension line, the word set at its printed width by its own letter spacing, its letters then judged by shape,
-  not by place).
+  (c)(iv) "(vi)") or spacing that, set the site's way, runs into something (`track`: N5 GC 2016 Q4's "122" into
+  its dimension line, the word given a tracking of its own, −75, its pairs' mean; `fit`, the word set at its printed
+  width with its letters then judged by shape, went 2026-10-23).
 - **Structure** (`checks/structure.ts`):
   - **slots and marks** per part on both sides against the classification. Parts marked with another print no mark;
     no Max mark column means no per-part marks (old AH Mathematics);
@@ -250,7 +254,7 @@ Coverage's `missing_marks` goes: it duplicates the structure check's marks.
   The figure-file check and the originals check go: a writer draws exactly what it is given.
 - **Reset** (`checks/reset.ts`), from the re-set report (`stage2-assembly.md` 5.6):
   - fails on `overflow` or `overlaps`;
-  - lists `rebroken`, `scaled` and `ls` for the review list (counts, not failures).
+  - lists `rebroken`, `scaled` and `track` for the review list (counts, not failures).
 
 ### 5.4 Ink primitives (`look/ink.ts`)
 
@@ -363,8 +367,8 @@ baseline and its face, `lh`: the house face, its Black, Trebuchet MS, Times, Cou
    - **in its own design** (`sameDesign`: Trebuchet 2010 or MS drawn from Trebuchet MS's traced glyph, Symbol's from
      Symbol's, Times in sqa-serif, Courier in sqa-code; `sqa-font-sources.json` says which glyph is whose): `AREA_LETTER`
      (0.006 em²), its place (on a frame printed in the house face: nothing is re-set there; a Trebuchet MS letter
-     along its line within `POS_MS`, 2 pt: drawn on Trebuchet 2010's widths, up to 0.1 em a letter apart, its line
-     fitted end to end, a word mid-line sits 1.0-1.7 pt off in N5 CS 2016) and its weight;
+     along its line within `POS_MS`, 2 pt: drawn on Trebuchet 2010's widths, up to 0.1 em a letter apart, on its
+     paragraph's tracking, a word mid-line sits 1.0-1.7 pt off in N5 CS 2016) and its weight;
    - **in another design** (Trebuchet's Black, a face the site has not, a raised full stop drawn as a middle dot: the
      work file's `raised`): by its place, at the formula look's `FAR` (0.15 em) and `AREA_OTHER` (0.025 em²).
 3. **A turned text** is compared in its own frame: both sides' planes sampled along its line from its corner (the

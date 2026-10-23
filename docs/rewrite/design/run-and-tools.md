@@ -557,7 +557,7 @@ filters and verdicts.
 - **4.8, the review list.**
   - **A side's digest** takes a figure by its box, not its file's bytes: the two writers' files differ for the same
     drawing, and how a figure looks is the comparison's. A text's width counts only where a paragraph is justified
-    (else it shows nothing), and each paragraph's alignment does; letter spacing does not (invisible by design).
+    (else it shows nothing), and each paragraph's alignment does; tracking does not (invisible by design).
   - **Whether a verdict holds** is worked out when asked (`tools/verdicts.ts`, the server's question list), not kept
     in the review list: `review.json` changes while the user reviews.
   - **A figure's far or long labels** go in the work file (the export leaves them out); the review list reads them

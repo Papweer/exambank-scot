@@ -1,18 +1,22 @@
 // The layout model: where a text section's lines and runs go. The Python twin is tools/converter/layout.py; the
 // fixtures in tools/tests/layout_fixtures.json run against both (tests/layout.test.mjs, pytest), so they cannot drift.
 //   size(run, style)            a run's size: its own, a script's share of the body size, or the body size
-//   textWidth(s, face, size, kerned?)   advances plus sqa-font's kerning pairs (within one run: the browser shapes each
-//                               span; a run printed unkerned, kern 0, none)
+//   tracking(run, style)        its tracking, em: the run's own `track` or its paragraph's (thousandths of an em, as
+//                               InDesign's), set after every character as CSS's letter spacing
+//   units(s)                    its characters, a variation selector with the one before it (a sign's printed variant)
+//   textWidth(s, face, size)    advances plus sqa-font's kerning pairs (within one run: the browser shapes each span); a
+//                               variant ("×" + U+FE00) its own advance, kerned with nothing
+//   runWidth(run, style)        its text's width and tracking, times its horizontal scale `sx`
 //   lineSize(runs, style)       the size a line is led by (a script at its size before scaling)
 //   step / first                lf x that size; a section's top to its first baseline (half-leading + ascent)
 //   place(section, style, measure?)   [{x, baseline, width, runs: [{run, x, width, spacing}]}] for each line; measure(run,
 //                               style) a run's width in place of the house fonts' (the converter's layout check passes the
 //                               printed fonts')
-//   wordsOf(section, style, measure?)  each line's words: [{text, x0, x1, baseline, size, chars: [{c, x0, x1, f, size, baseline, sy}]}]
-//                               (size: its largest letter's; a letter's face, size, baseline and vertical scale), a word a run's
+//   wordsOf(section, style, measure?)  each line's words: [{text, x0, x1, baseline, size, chars: [{c, x0, x1, f, size, baseline, sx, sy}]}]
+//                               (size: its largest letter's; a letter's face, size, baseline and scales), a word a run's
 //                               characters between spaces (overlaps and the comparison pair them with printed words)
 //   textBox(section, style)     the section's height, from its top to its last line's text or formula depth
-import { getMetrics, faceTables, face } from "./fontmetrics.js";
+import { getMetrics, faceTables, face, isSelector } from "./fontmetrics.js";
 import { mathsBox } from "./maths.js";
 
 export function size(run, style) {
@@ -30,13 +34,24 @@ export function scriptShift(run, style) {
   return 0;
 }
 
-export function textWidth(s, faceName, sz, kerned = true) {
-  const t = faceTables(faceName);
+export const tracking = (run, style) => (run.track ?? style.track ?? 0) / 1000;
+
+export function units(s) {
+  const out = [];
+  for (const c of s) { if (out.length && isSelector(c.codePointAt(0))) out[out.length - 1] += c; else out.push(c); }
+  return out;
+}
+
+export function textWidth(s, faceName, sz) {
+  const t = faceTables(faceName), cps = Array.from(s, (c) => c.codePointAt(0));
   let w = 0, prev = -1;
-  for (const c of s) {
-    const cp = c.codePointAt(0);
+  for (let i = 0; i < cps.length; i++) {
+    const cp = cps[i], sel = cps[i + 1];
+    if (isSelector(cp)) continue;                       // (a selector no variant takes: nothing)
+    const v = sel !== undefined && isSelector(sel) ? t.variant.get(cp * 0x10000 + sel - 0xfe00) : undefined;
+    if (v !== undefined) { w += v; prev = -1; i++; continue; }   // (a variant: its own glyph, no pair kerns it)
     w += t.adv.get(cp) ?? t.missing;
-    if (prev >= 0 && kerned) w += t.kern.get(prev * 0x110000 + cp) ?? 0;
+    if (prev >= 0) w += t.kern.get(prev * 0x110000 + cp) ?? 0;
     prev = cp;
   }
   return w * sz / t.upem;
@@ -47,8 +62,8 @@ export function runWidth(run, style) {
     const m = mathsBox(run, size(run, style));
     return m ? m.w : run._ph.w;
   }
-  const sz = size(run, style);                            // (letter spacing: after every character, as CSS sets it; kern 0:
-  return textWidth(run.s, face(run), sz, run.kern !== 0) + (run.ls || 0) * sz * [...run.s].length;   //  printed unkerned)
+  const sz = size(run, style);                            // (tracking: after every character, as CSS sets it; a horizontal
+  return (textWidth(run.s, face(run), sz) + tracking(run, style) * sz * units(run.s).length) * (run.sx ?? 1);   //  scale: all of it)
 }
 
 export function width(runs, style, measure = runWidth) {
@@ -100,8 +115,9 @@ export function place(section, style, measure = runWidth) {
   const out = [];
   let y = null;
   for (const para of section.paras) {
-    const hang = para.hang || 0;
+    const hang = para.hang || 0, base = style;
     const lns = linesOf(para);
+    style = para.track !== undefined ? { ...base, track: para.track } : base;   // (its runs' tracking where they have none)
     lns.forEach((ln, n) => {
       y = y === null ? first(ln, style) : y + step(ln, style) + (n === 0 ? style.ps : 0);
       let w = lineWidth(ln, hang, style, measure);
@@ -127,8 +143,9 @@ export function place(section, style, measure = runWidth) {
         runs.push({ run: r, x: cx, width: rw, spacing });
         cx += rw;
       }
-      out.push({ x, baseline: y, width: w, runs });
+      out.push({ x, baseline: y, width: w, runs, track: para.track });
     });
+    style = base;
   }
   return out;
 }
@@ -138,7 +155,7 @@ export function wordsOf(section, style, measure = runWidth) {
   const st = { ...style };
   for (const k of ["size", "lf", "ps"]) if (k in section) st[k] = section[k];
   return place(section, style, measure).map((line) => {
-    const words = [];
+    const words = [], lst = line.track !== undefined ? { ...st, track: line.track } : st;
     let cur = null;
     const end = () => { if (cur) { words.push(cur); cur = null; } };
     for (const { run, x, width: rw, spacing } of line.runs) {
@@ -147,14 +164,14 @@ export function wordsOf(section, style, measure = runWidth) {
         if ("tex" in run) words.push({ text: run.tex, x0: x, x1: x + rw, baseline: line.baseline, size: size(run, st), chars: [], formula: true });
         continue;
       }
-      const sz = size(run, st), f = face(run), chars = Array.from(run.s), scale = measure(run, st) / Math.max(1e-9, runWidth(run, st));   // (the house
-                                                      // fonts' advances fitted to the measured width)
+      const sz = size(run, lst), f = face(run), chars = units(run.s), sx = run.sx ?? 1, scale = measure(run, lst) / Math.max(1e-9, runWidth(run, lst));   // (the
+                                                      // house fonts' advances fitted to the measured width)
       let cx = x, prev = null;
       for (const c of chars) {
-        const kerned = run.kern !== 0, adv = (textWidth(prev === null ? c : prev + c, f, sz, kerned) - (prev === null ? 0 : textWidth(prev, f, sz, kerned)) + (run.ls || 0) * sz) * scale;
+        const adv = (textWidth(prev === null ? c : prev + c, f, sz) - (prev === null ? 0 : textWidth(prev, f, sz)) + tracking(run, lst) * sz) * sx * scale;
         if (c === " ") { end(); cx += adv + spacing; prev = c; continue; }
-        if (!cur) cur = { text: "", x0: cx, x1: cx, baseline: line.baseline + scriptShift(run, st), size: sz, chars: [] };
-        cur.text += c; cur.chars.push({ c, x0: cx, x1: cx + adv, f, size: sz, baseline: line.baseline + scriptShift(run, st), sy: run.sy || 1 }); cur.x1 = cx + adv; cur.size = Math.max(cur.size, sz);
+        if (!cur) cur = { text: "", x0: cx, x1: cx, baseline: line.baseline + scriptShift(run, lst), size: sz, chars: [] };
+        cur.text += c; cur.chars.push({ c, x0: cx, x1: cx + adv, f, size: sz, baseline: line.baseline + scriptShift(run, lst), sx, sy: run.sy ?? 1 }); cur.x1 = cx + adv; cur.size = Math.max(cur.size, sz);
         cx += adv; prev = c;
       }
     }

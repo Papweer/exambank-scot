@@ -321,7 +321,7 @@ export function buildSections(recs: LineRec[], r: RegionCtx): TextObj[];
 ### 5.8 Runs (`structure/runs.ts`)
 
 `runs(chunk, ctx)` as `runs.py`. A run's attributes pack into one integer (bold, italic, underline, sup, sub, code,
-face) plus size, colour and letter spacing. Runs merge when the packed value, size and colour are equal (not a dict
+face) plus size, colour, tracking and scale. Runs merge when the packed value, size and colour are equal (not a dict
 compare).
 
 **Kept, with Python's constants:**
@@ -332,8 +332,8 @@ compare).
   - MathType's padding beside formulas (`PADDING` 0.08-0.6 em);
   - no space round a decimal point between digits (`POINTS`);
   - an operator's two gaps judged together (`TOGETHER` 0.3).
-- **Tracking:** letters printed `TRACK_MIN` (0.004 em) closer or further apart over `TRACK_PAIRS` (3) pairs give
-  letter spacing (2019 P2 Q4).
+- **Tracking:** letters printed `TRACK_MIN` (0.002 em) closer or further apart over `TRACK_PAIRS` (3) pairs give
+  tracking (2019 P2 Q4; `track` since 2026-10-23).
 - **Code:** a glyph in one of the document's code faces, at its code size (`CODE_SIZE_TOL` 0.6 pt); a word space after
   code is the text's (AH CS 2025 Q3).
 - **Scripts:** a space after a script takes its base's size (2017 P2 Q13).
@@ -516,8 +516,9 @@ one part's row used by the next, with nothing across the border, is reviewed lik
     columns spanning them).
   - **A scheme's number may sit lower than its row's first line:** words within half the body size of it are on it
     (N5 CS 2017's bold "1." 3.0 pt under its row's first line).
-  - **Stretched glyphs** (`sy` 0.67: N5 CS 2014 Q11's 16.5 pt hyphens, 11 pt tall) keep their size as Python's did: six
-    such runs over the nine courses.
+  - **Stretched glyphs** (N5 CS 2014 Q11's 16.5 pt hyphens, 11 pt tall): six such runs over the nine courses. Since
+    2026-10-23 a run's size is the text's around it and its other axis its scale, InDesign's (`sx` 1.5 there; `sy`
+    where the width is the text's): Python kept the width's size and `sy`.
   - **Times on a house paper is set in sqa-serif** (`font: "serif"`, code or not: N5 CS 2018's flowcharts and mock
     web pages, which Python set in the house face, 4-9 pt wider than printed and running into their boxes).
   - **Text in a face the site has nothing like is drawn into its figure** (the user's rule): besides the display
@@ -525,7 +526,7 @@ one part's row used by the next, with nothing across the border, is reviewed lik
     Science's mock pages in Calibri and Arial, AH GC 2018's logo in Arial Black, N5 GC 2017's poster in Helvetica Neue.
     Calibri (2007) cannot be traced (protected in the UK until 2032). Fitting such text instead (tried first) left 21
     texts that no letter spacing or room fits.
-  - **Code and Times runs carry their printed tracking** (`ls`) as house runs do: sqa-code and sqa-serif draw on
+  - **Code and Times runs carry their printed tracking** (`track`, `ls` until 2026-10-23) as house runs do: sqa-code and sqa-serif draw on
     their faces' own widths (Higher CS 2021's code was set 0.036 em tight and ran 12.8 pt past its box). The layout
     check measures code by sqa-code's widths with that tracking (monospaced: its spacing is the tracking), Times by
     sqa-serif's widths and kerning (the kerning InDesign gives the papers' Times; Word's old schemes set it unkerned,
@@ -543,13 +544,19 @@ one part's row used by the next, with nothing across the border, is reviewed lik
   the spacing check, 5.3, added for what remained):
   - **Tracking is a paragraph's** (InDesign sets it per paragraph, by hand, to keep a paragraph's breaks: mostly the
     2017-19 papers): the median of its pairs, a line of `LINE_PAIRS` keeping its own where it differs; a justified
-    paragraph's spaces are its lines' own; Trebuchet MS runs by the mean (their widths all differ: fitted end to
-    end). Measured along a turned line too (Higher GC 2024 Q3's labels at 36° had none).
-  - **Kerning off** (`kern: 0`, InDesign's "0": drawings' titles and labels): every pair sqa-font kerns printed at
-    the advances, `UNKERNED` (0.06 em) of kerning together (N5 GC 2016 Q4's "Woodland Drive", "Wo" and "ve": two
-    pairs had to be 0.03 em each before), along turned lines too.
+    paragraph's spaces are its lines' own, but its last line's. Measured along a turned line too (Higher GC 2024 Q3's
+    labels at 36° had none). Since 2026-10-23 it is `track`, InDesign's thousandths of an em, the paragraph's in the
+    export and a run's only where it differs (the user's decision: one hidden value, kept through edits).
+  - **Trebuchet MS** (drawn on Trebuchet 2010's widths): its paragraph's tracking by the mean of its pairs, spaces
+    too, measured as the characters its runs hold (a printed space read as a sixth space counted once: "Ø 7.5"). A
+    line is never its own: its lines differ by their letters' widths, not their tracking, so the layout check flags
+    those it leaves a point long or short (Higher GC 2026 Q3's "REMOVED FROM", its narrow MS "M"). (Fitting each
+    line end to end, built and dropped 2026-10-23, made a hidden value of every line.)
+  - **Kerning off** (InDesign's "0": drawings' titles and labels, N5 GC 2016 Q4's "Woodland Drive", Higher GC 2022
+    Q3's "ELEVATION") is not kept: the site kerns every text, the difference negligible (the user, 2026-10-23); the
+    spacing check flags their pairs. (`kern: 0`, read from the pairs sqa-font kerns printed at their advances, went.)
   - **Small caps** (InDesign's, 0.65-0.92 of the size: "Ø30" in N5 D&M 2019 Q1) are set at their share of the size;
-    a glyph's vertical scale is `sy` (both ways: N5 CS's SecureBell box squashed when clamped at 1).
+    a glyph's scale is read both ways (N5 CS's SecureBell box squashed when clamped at 1).
   - **A halo is read before a fake bold:** a white copy a hair off its black letter is its halo (AH CS 2023 Q4's
     "Size": the "ize" was read as a white bold, drawn on sqa-font Bold's widths).
   - **Spaces as printed.** A space's gap is measured in the em it is drawn at, not its glyph's (N5 GC 2021 Q1's
@@ -560,16 +567,13 @@ one part's row used by the next, with nothing across the border, is reviewed lik
     `WIDER` (0.06 em) off a word space, beyond its tracking, is (`asPrinted`: N5 CS 2023-2025's breadcrumbs, their
     ">" 0.21-0.64 em apart). A stray space narrower than any ("d ays", "A  4") is dropped; an underline runs on over
     a space put back between underlined letters.
-  - **A sign drawn in another design keeps its printed advance** (`SIGN_TOL`, 0.015 em: a run of its own whose letter
-    spacing gives the difference, `_adv`), so what follows it is where it printed: the papers' × and − in Trebuchet
-    2010 (303 and 164 of them, each 0.025 em narrower than sqa-font's, which are Symbol's), a raised full stop drawn
-    as the middle dot it stands for (0.065 em wider in Regular: "2·5"), Wingdings' □ (0.29 em wider), Zapf's ➔, the
-    prime, δ, ≥ and ≤. Not the house face's letters and digits, spaces, or circled numbers (sqa-font's rings are wider
-    by design: a narrower advance would run them into what follows).
-  - **Trebuchet MS is fitted line by line, end to end:** each line its own mean, its last letter's width in it (CSS
-    spaces after every letter: Higher GC 2026 Q3's "REMOVED FROM" a point long by its narrow MS "M"), its spaces
-    measured as the characters the run holds (a printed space read as a sixth space counted once: "Ø 7.5"), and a
-    justified paragraph's last line, unstretched, with its spaces.
+  - **Signs printed at two widths are two characters** (the user, 2026-10-23): × and − in Trebuchet 2010 (305 and
+    171 of them, 0.025 em narrower than Symbol's, sqa-font's plain ones), and a raised full stop (the middle dot it
+    stands for, on a full stop's advance: "2·5" 0.7 pt long before), are the character and `VARIANT` (U+FE00), which
+    sqa-font draws from a glyph of its own (docs/fonts.md). (A rule keeping any sign's printed advance by a letter
+    spacing of its own, `_adv`, built and dropped the same day, made hidden values of the papers' design differences.)
+    Other signs drawn in another design (Wingdings' □, Zapf's ➔, ≥ ≤ and the prime in Trebuchet 2010) keep sqa-font's
+    advance, and the layout check flags their lines.
   - **A line is cut** where a drawn line crosses it between two letters (`Crossings`: from `CROSS_TOP`, 0.65 em up,
     to the baseline, with `CROSS_GAP` 0.1 em of room: a box's side, not a glyph's edge), and at a glyph `RAISED` 0.3
     em off the last one's baseline (N5 CS 2014 Q17's reset).
@@ -584,7 +588,7 @@ one part's row used by the next, with nothing across the border, is reviewed lik
   - **Black and clipped text is drawn into its figure** (`DRAWN_TEXT`): Trebuchet's Black is a weight sqa-font has
     not; a text a clip cuts by `CUT` (half) or more is part of its picture.
   - **Corrections** (`core/corrections.ts`, stage2-output 5.3) for one-offs only: N5 GC 2024 Q4's misprinted "(vi)" and
-    2016 Q4's "122", whose printed spacing, set as sqa-font sets it, runs into its dimension line. The spacing
-    check's first run found 27 pairs printed apart unlike sqa-font: none needed a correction but "122"
-    (the font's own pairs printed once, a label unkerned, a halo, a figure's labels on another kerning table).
+    2016 Q4's "122", whose printed spacing, set as sqa-font sets it, runs into its dimension line (its own tracking,
+    −75). The spacing check's first run found 27 pairs printed apart unlike sqa-font: none needed a correction but
+    "122" (the font's own pairs printed once, a label unkerned, a halo, a figure's labels on another kerning table).
 

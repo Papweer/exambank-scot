@@ -6,6 +6,7 @@
 //     predicates on a whole string (false for "")
 //   category(cp): the general category's first letter
 //   strip(s), split(s): Python's strip() and split() with no arguments
+//   isSelector(c): a variation selector (U+FE00-FE0F), part of the character before it: a sign's printed variant
 
 import path from "node:path";
 import { readJson } from "./json.ts";
@@ -84,6 +85,7 @@ export const isDecimal = (s: string): boolean => every(s, CLS.DECIMAL);
 export const isNumeric = (s: string): boolean => every(s, CLS.NUMERIC);
 export const isAlnum = (s: string): boolean => every(s, CLS.ALPHA | CLS.NUMERIC);   // (decimal ⊂ digit ⊂ numeric)
 export const isSpace = (s: string): boolean => every(s, CLS.SPACE);
+export const isSelector = (c: string): boolean => c.length === 1 && c >= "\ufe00" && c <= "\ufe0f";
 
 /** Python's isupper and islower: no character of the other case or titlecase, and at least one of this case */
 function cased(s: string, want: number, against: number): boolean {

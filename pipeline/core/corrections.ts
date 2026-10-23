@@ -6,14 +6,13 @@
 // follow that runs into nothing is left as the site sets it, and flagged by the spacing check and the comparison).
 //   ofQuestion(course, id) -> the question's corrections
 //   pinned(pg, c) -> the glyphs a correction names (its text along one line from its first glyph's origin), or null
-//   fitGlyphs(course, id, doc, page, pg) -> the glyphs of a page the question's fit corrections set at their printed width
+//   trackedGlyphs(course, id, doc, page, pg) -> the glyphs of a page the question's track corrections set, with their tracking
 // An entry names its question, document, page, printed text and the first glyph's origin (within PIN pt): it matches
 // those glyphs and nothing else, so it cannot reach another paper or course; one that matches nothing is a failure
 // of its question's export (stale: the paper or the reading changed). What it does:
 //   show: the text to read in place of the printed one (a misprint: N5 GC 2024 Q4's scheme labels (c)(iv) "(vi)");
-//   fit: a word printed closer than sqa-font sets it, which set so runs into a line or a drawing (N5 GC 2016 Q4's
-//     "122", its dimension line), set at its printed width by letter spacing of its own (what follows it where it
-//     printed; sqa-font's kerning within it, so its letters are checked by shape, not by place).
+//   track: a word printed closer than sqa-font sets it, which set so runs into a line or a drawing (N5 GC 2016 Q4's
+//     "122", its dimension line), given that tracking (thousandths of an em, a run of its own).
 
 import fs from "node:fs";
 import path from "node:path";
@@ -24,7 +23,7 @@ import type { PageModel } from "../pdf/page.ts";
 
 export interface Correction {
   q: string; doc: string; page: number; text: string; at: [number, number];
-  show?: string; fit?: true;
+  show?: string; track?: number;
   why: string;
 }
 export const PIN = 1.0;             // pt: the first glyph's origin within this of the entry's
@@ -58,8 +57,8 @@ export function pinned(pg: PageModel, c: Correction): number[] | null {
   return null;
 }
 
-export function fitGlyphs(course: Course, id: string, doc: string, page: number, pg: PageModel): Set<number> {
-  const out = new Set<number>();
-  for (const c of ofQuestion(course, id)) if (c.fit && c.doc === doc && c.page === page) for (const k of pinned(pg, c) ?? []) out.add(k);
+export function trackedGlyphs(course: Course, id: string, doc: string, page: number, pg: PageModel): Map<number, number> {
+  const out = new Map<number, number>();
+  for (const c of ofQuestion(course, id)) if (c.track !== undefined && c.doc === doc && c.page === page) for (const k of pinned(pg, c) ?? []) out.set(k, c.track);
   return out;
 }

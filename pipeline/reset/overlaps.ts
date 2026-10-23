@@ -11,6 +11,7 @@
 // finding per pair of objects, its place the union of where they meet. Two rigid things (strokes, rules) never meet
 // anew without a text moving, and are not paired.
 
+import { isSelector } from "../core/chars.ts";
 import type { Box } from "../core/geom.ts";
 import { layout } from "../core/site.ts";
 import type { FrameIR, ObjIR, TextIR } from "../assemble/ir.ts";
@@ -35,7 +36,7 @@ export function printedLetters(t: TextIR, glyph: GlyphAt): number[] | null {
     let i = 0;
     for (const k of gs) {
       const c = k < 0 ? " " : glyph(t.printed.page, k).c, n = Math.max(1, [...c].length);
-      for (let j = 0; j < n; j++, i++) if (chars[i] !== undefined && chars[i]!.trim()) out.push(k);
+      for (let j = 0; j < n; j++, i++) if (chars[i] !== undefined && chars[i]!.trim() && !isSelector(chars[i]!)) out.push(k);   // (a selector: its sign's)
     }
     if (i !== chars.length) return null;
   }

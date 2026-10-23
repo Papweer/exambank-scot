@@ -1,12 +1,15 @@
 // Runs (stage2-structure 5.8; runs.py): a chunk's glyphs as styled runs of text (docs/data_format.md, "Objects").
-//   runs(pg, lines, chunk, ctx) -> Run[]: {s} with b, i, u, sup, sub, size, color, ls, font where they apply; each
-//   run keeps its glyphs (_g: ids, −1 for a space put back) for the checks and the layout's own-font widths
+//   runs(pg, lines, chunk, ctx) -> Run[]: {s} with b, i, u, sup, sub, size, color, track, font, sx, sy where they apply;
+//   each run keeps its glyphs (_g: ids, −1 for a space put back or a variation selector) for the checks and the
+//   layout's own-font widths
 // Style from the font's flags; scripts from the line model; size where it differs from what the style gives (the
-// body's, or a script's share of it); colour where not black; a vertical scale where printed stretched or squashed
-// (sy: the size is the glyphs' width's, InDesign's horizontal scale a smaller size, stretched); underlined from the
-// region's underline rules; letter
-// spacing where a line or a paragraph was printed tighter or looser than the face the site draws it in (tracking:
-// track(), each line's and then its paragraph's). A word space the PDF left out
+// body's, or a script's share of it); colour where not black; a scale where printed scaled (InDesign's horizontal and
+// vertical scale, sx and sy: the size is the text's around it, the other axis the scale); underlined from the
+// region's underline rules; tracking (track, thousandths of an em, InDesign's) where a line or a paragraph was
+// printed tighter or looser than the face the site draws it in (track(): a paragraph's, a line's own where it differs;
+// the export keeps it on the paragraph and on a run only where the run's differs). A sign the papers print at two
+// widths is the character with VARIANT after it where printed at its other one (× and − in Trebuchet 2010, sqa-font's
+// plain ones Symbol's; a raised full stop, the middle dot it stands for on a full stop's advance). A word space the PDF left out
 // (words placed apart, no space glyph) is put back; a space glyph stands for the special space its gap matches (a
 // sixth space, an em beside an equation's sign). Characters stay as printed but Greek capitals typed for Latin ones in
 // a Latin word, and Latin letters typed for Greek ones sqa-font lacks.
@@ -20,11 +23,8 @@ import { BINARY } from "../pdf/symbols.ts";
 import type { Lines } from "../text/rows.ts";
 
 export const MISSING_SPACE = 0.5, TRACK_MIN = 0.002, TRACK_PAIRS = 3, TOGETHER = 0.3, SPACE_KIND = 0.02, NARROW = 0.75;
-export const SIGN_TOL = 0.015;      // em: a sign printed this much wider or narrower than sqa-font draws it keeps its advance (the
-                                    // papers' × and − in Trebuchet 2010, 0.025 em narrower than sqa-font's, Symbol's; a raised full
-                                    // stop drawn as a middle dot, 0.065 wider; Wingdings' □, 0.29 wider)
-const OWN = /[\p{Script=Latin}\p{Nd}\s\u2460-\u2473]/u;   // (the house face's own letters and digits; spaces; circled numbers,
-                                    // sqa-font's rings wider by design: a narrower advance would run them into what follows)
+export const VARIANT = "\ufe00";    // a sign's other width (docs/fonts.md): Trebuchet 2010's × and −, a raised full stop
+const TWO_WIDTHS = "×−";            // (Symbol prints them 1,457 and 3,631 times, Trebuchet 2010 305 and 171: Symbol's the plain)
 export const WIDER = 0.06, NO_ROOM = 0.03, SY_TOL = 0.02, STRAY = 0.5;   // (STRAY: a space set at less than this share of its
                                                                           //  letters' size is none)   // em: a space this much wider than a word space is set as printed; one with
                                               // less room than this between its letters is none
@@ -41,16 +41,13 @@ const LOOKALIKES: Record<string, string> = { "Ʌ": "Λ", "Ʃ": "Σ", "➔": "→
                                                                                                  //  Higher GC 2026 Q3's key, an emoji else)
 
 export interface Run {
-  s?: string; b?: 1; i?: 1; u?: 1; sup?: 1; sub?: 1; size?: number; color?: string; ls?: number; font?: string; sy?: number; kern?: 0;
+  s?: string; b?: 1; i?: 1; u?: 1; sup?: 1; sub?: 1; size?: number; color?: string; track?: number; font?: string; sx?: number; sy?: number;
   tab?: 1; lb?: 1; br?: 1;
   _g?: number[];
   _t?: number[];                    // its letter pairs' printed spacing beyond the site face's, em (tracking: a paragraph's)
-  _ms?: 1;                          // printed in Trebuchet MS, drawn on sqa-font's widths (Trebuchet 2010's): fitted, spaces too
-  _ts?: number[];                   // (such a run's pairs at its spaces, apart: a justified line's are stretched)
-  _adv?: number;                    // a sign drawn in another design than printed (sqa-font's × and − are Symbol's, its □ its own):
-                                    // what its printed advance differs by, em (its letter spacing beyond its line's tracking, so
-                                    // what follows it is where it printed)
-}
+  _ms?: 1;                          // printed in Trebuchet MS, drawn on sqa-font's widths (Trebuchet 2010's): its paragraph's
+  _ts?: number[];                   // tracking by the mean, spaces too (such a run's pairs at its spaces, apart: a justified
+}                                   // line's are stretched)
 export interface RunCtx {
   size: number;                     // the body's size
   space: number;                    // its word space, em
@@ -65,8 +62,8 @@ export interface RunCtx {
 }
 
 type Attrs = Omit<Run, "s" | "tab" | "lb" | "br" | "_g" | "_t" | "_ts">;
-const KEYS = ["b", "i", "u", "sup", "sub", "size", "color", "ls", "font", "sy", "kern", "_ms", "_adv"] as const;   // (_ms: a run apart
-                                    // where its letters were printed in Trebuchet MS, fitted on their own; _adv: a sign's)
+const KEYS = ["b", "i", "u", "sup", "sub", "size", "color", "track", "font", "sx", "sy", "_ms"] as const;   // (_ms: a run apart where
+                                    // its letters were printed in Trebuchet MS, its tracking their own)
 const keyOf = (a: Attrs) => KEYS.map((k) => a[k] ?? "").join("|");
 
 /** the site's font for code a face prints: sqa-serif for code in a serif face (2014-2017's Times), sqa-code else */
@@ -106,6 +103,8 @@ export function runs(pg: PageModel, ln: Lines, chunk: readonly number[], ctx: Ru
     return ctx.rules.some((r) => r[0] - 0.5 <= cx && cx <= r[2] + 0.5 && y + UNDER[0] <= (r[1] + r[3]) / 2 && (r[1] + r[3]) / 2 <= y + UNDER[1] * g.size[k]!);
   };
   const small = smallCaps(pg, chunk, ctx);            // (small caps: capitals printed at that share of the size)
+  const plain = chunk.filter((k) => !sp(k) && lv(k) === 0 && Math.abs(g.sy[k]! - 1) <= SY_TOL).map((k) => g.size[k]!);
+  const around = plain.length ? median(plain) : ctx.size;   // (the size of the text a scaled run sits in)
   const attrs = (k: number): Attrs => {
     const a: Attrs = {};
     if (g.bold[k]) a.b = 1;
@@ -113,10 +112,17 @@ export function runs(pg: PageModel, ln: Lines, chunk: readonly number[], ctx: Ru
     const f = fontOf(k);
     if (f) a.font = f;
     if (lv(k) > 0) a.sup = 1; else if (lv(k) < 0) a.sub = 1;
-    const want = lv(k) ? ctx.size * (lv(k) > 0 ? ctx.sup : ctx.sub) : ctx.size, sz = g.size[k]! * (small.has(k) ? small.get(k)! : 1);
+    const want = lv(k) ? ctx.size * (lv(k) > 0 ? ctx.sup : ctx.sub) : ctx.size;
+    let sz = g.size[k]!;                              // (its horizontal size; its height that times sy)
+    if (Math.abs(g.sy[k]! - 1) > SY_TOL) {            // (printed scaled: its size the text's around it, the other axis its scale)
+      const h = sz * g.sy[k]!;
+      if (Math.abs(h - around) <= Math.abs(sz - around)) { a.sx = Math.round((sz / h) * 1000) / 1000; sz = h; }   // (N5 CS 2014 Q11's wide
+      else a.sy = Math.round(g.sy[k]! * 1000) / 1000;                                                           //  hyphens; to 0.1%, as a
+                                                                                                                //  whole line's width hangs on it)
+    }
+    sz *= small.get(k) ?? 1;
     if (Math.abs(sz - want) > (lv(k) ? 0.3 : 0.05)) a.size = Math.round(sz * 100) / 100;
     if (g.color[k]) a.color = `#${g.color[k]!.toString(16).padStart(6, "0")}`;
-    if (Math.abs(g.sy[k]! - 1) > SY_TOL) a.sy = Math.round(g.sy[k]! * 100) / 100;   // (stretched or squashed as printed: its size is its width's)
     if (!f && ctx.house && MS.test(ctx.fonts[g.font[k]!]!.name)) a._ms = 1;   // (on a house paper: a re-set one is fitted as a whole)
     if (underlined(k)) a.u = 1;
     return a;
@@ -221,18 +227,13 @@ export function runs(pg: PageModel, ln: Lines, chunk: readonly number[], ctx: Ru
     let c = ch(k);
     if (c in LOOKALIKES && !ctx.hasChar(c)) c = LOOKALIKES[c]!;
     if (c in TWINS && latinWord(i)) c = TWINS[c]!;
-    if (ctx.house && !a.font && !MS.test(ctx.fonts[g.font[k]!]!.name) && [...c].length === 1 && !OWN.test(c)) {   // (a sign in another
-                                    // design on a house paper: its printed advance kept; a re-set paper's are re-set)
-      const m = metrics(face(a as Run)), printed = (g.a1[k]! - g.a0[k]!) / g.size[k]!, d = printed - (m.adv[c] ?? NaN) / m.upem;
-      if (printed > 0 && Math.abs(d) >= SIGN_TOL) a._adv = Math.round(d * 1000) / 1000;
-    }
     add(c, a, k);
+    if (!a.font && ((TWO_WIDTHS.includes(c) && ctx.fonts[g.font[k]!]!.name.startsWith(HOUSE)) || (c === "·" && g.c[k] === "."))) add(VARIANT, a, -1);
     prev = [k, a]; spaced = false;
     if (lv(k) === 0) base = prev;
   });
   while (out.length && out[out.length - 1]!.s !== undefined && !out[out.length - 1]!.s!.trim()) out.pop();
   for (const r of out) if (r.s !== undefined) {
-    if (!r.font && !r._ms && unkerned(pg, r)) r.kern = 0;
     const t = pairGaps(pg, r, ctx, small);
     if (t.letters.length) r._t = t.letters;
     if (t.spaces.length) r._ts = t.spaces;
@@ -262,32 +263,13 @@ function smallCaps(pg: PageModel, chunk: readonly number[], ctx: RunCtx): Map<nu
 }
 const SMALL_CAPS = [0.65, 0.92] as const;
 
-/** a house-face run printed with kerning off (InDesign's "0": a drawing's titles, Higher GC 2022 Q3's "ELEVATION", N5 GC
- *  2016 Q4's "Woodland Drive"): every pair sqa-font kerns printed at the letters' advances, and their kerning UNKERNED em
- *  together (a pair kerned under twice KERN_TOL is at both: it tells nothing) */
-function unkerned(pg: PageModel, run: Run): boolean {
-  const m = metrics(face(run)), g = pg.glyphs, gs = run._g!;
-  let off = 0;
-  for (let j = 1; j < gs.length; j++) {
-    const a = gs[j - 1]!, b = gs[j]!;
-    if (a < 0 || b < 0 || isSpace(g.c[a]!) || isSpace(g.c[b]!) || g.dir[a] !== g.dir[b] || Math.abs(g.size[a]! - g.size[b]!) > 0.01) continue;
-    const kern = (m.kern[g.c[a]! + g.c[b]!] ?? 0) / m.upem;
-    if (!kern) continue;
-    const gap = (g.a0[b]! - g.a0[a]!) / g.size[a]! - m.adv[g.c[a]!]! / m.upem;   // (its letters apart along the line, beyond the first's advance)
-    if (Math.abs(gap) > KERN_TOL) return false;     // (kerned as sqa-font kerns it, or other: not off)
-    if (Math.abs(gap - kern) > KERN_TOL) off += Math.abs(kern);
-  }
-  return off >= UNKERNED - 1e-9;
-}
-const UNKERNED = 0.06, KERN_TOL = 0.01;
-
 const mean = (a: readonly number[]) => a.reduce((x, y) => x + y, 0) / a.length;
 const median = (a: readonly number[]) => { const s = [...a].sort((x, y) => x - y), m = s.length >> 1; return s.length % 2 ? s[m]! : (s[m - 1]! + s[m]!) / 2; };
 
 /** a line's single spaces set as printed where they are WIDER than a word space or as much narrower, beyond what its
  *  tracking gives them, in a paragraph that is not justified (they cannot be its justification's: N5 CS 2023 Q19's
- *  breadcrumbs, their ">" set 0.4-0.6 em apart, 2025 Q20's 0.21 em after); not in code or Trebuchet MS (fitted end to
- *  end, its spaces too). After track(): a space's run's letter spacing is its line's. */
+ *  breadcrumbs, their ">" set 0.4-0.6 em apart, 2025 Q20's 0.21 em after); not in code or Trebuchet MS (its spaces
+ *  in its tracking). After track(): a space's run's tracking is its line's. */
 export function asPrinted(pg: PageModel, line: readonly Run[], ctx: RunCtx): void {
   if (!ctx.spaces) return;
   const g = pg.glyphs, seq: { r: Run; i: number; k: number; c: string }[] = [];
@@ -296,7 +278,7 @@ export function asPrinted(pg: PageModel, line: readonly Run[], ctx: RunCtx): voi
     const a = seq[j - 1]!, sp = seq[j]!, b = seq[j + 1]!;
     if (sp.c !== " " || a.k < 0 || b.k < 0 || isSpace(a.c) || isSpace(b.c) || g.dir[a.k] !== g.dir[b.k]) continue;
     const em = Math.max(g.size[a.k]!, g.size[b.k]!);   // (the text's, not a script's: "31st May")
-    const ls = sp.r.ls ?? 0, gap = (g.a0[b.k]! - g.a1[a.k]!) / em - 2 * ls;   // (CSS spaces after the letter and the space)
+    const tr = (sp.r.track ?? 0) / 1000, gap = (g.a0[b.k]! - g.a1[a.k]!) / em - 2 * tr;   // (CSS spaces after the letter and the space)
     if (Math.abs(gap - ctx.space) <= WIDER) continue;
     const put = spacesFor(gap, { " ": SITE_SPACE, ...ctx.spaces });
     if (!put || put === " ") continue;
@@ -307,10 +289,12 @@ export function asPrinted(pg: PageModel, line: readonly Run[], ctx: RunCtx): voi
   }
 }
 
-/** the letter spacing of lines of runs set together (a line, a paragraph's lines): per face drawn (sqa-font, sqa-code,
- *  sqa-serif), the median of their pairs' spacing over TRACK_PAIRS pairs at least, TRACK_MIN em or more (half that
- *  over TRACK_MANY pairs), on every run of that face; a line of LINE_PAIRS pairs whose own median differs by more than
- *  LINE_OWN keeps its own */
+/** the tracking of lines of runs set together (a line, a paragraph's lines), each run's `track` (thousandths of an em):
+ *  per face drawn (sqa-font, sqa-code, sqa-serif), the median of their pairs' spacing over TRACK_PAIRS pairs at least,
+ *  TRACK_MIN em or more (half that over TRACK_MANY pairs), on every run of that face; a line of LINE_PAIRS pairs whose
+ *  own median differs by more than LINE_OWN keeps its own. Trebuchet MS by the mean of the paragraph's pairs, spaces
+ *  too, a line never its own: its lines differ by their letters' widths (up to a point; the layout check flags them),
+ *  not their tracking */
 export function track(lines: readonly (readonly Run[])[], align?: "j" | "ja"): void {
   const faceOf = (r: Run) => (r.font ?? "") + (r._ms ? "/ms" : "");
   const faces = new Set(lines.flat().filter((r) => r.s !== undefined).map(faceOf));
@@ -318,15 +302,14 @@ export function track(lines: readonly (readonly Run[])[], align?: "j" | "ja"): v
   const pairs = (ln: readonly Run[]) => (r: Run) => [...(r._t ?? []), ...(stretched(ln) ? [] : r._ts ?? [])];   //  line's spaces are its own)
   for (const f of faces) {
     const of = (ln: readonly Run[]) => ln.filter((r) => r.s !== undefined && faceOf(r) === f), all = lines.flatMap((ln) => of(ln).flatMap(pairs(ln)));
-    const mid = f.endsWith("/ms") ? mean : median;    // (Trebuchet MS: its widths all differ, spaces too: fitted end to end)
+    const ms = f.endsWith("/ms"), mid = ms ? mean : median;
     const whole = all.length >= TRACK_PAIRS ? mid(all) : 0;
     for (const ln of lines) {
-      const own = of(ln).flatMap(pairs(ln)), fitted = mid === mean && own.length >= TRACK_PAIRS;   // (Trebuchet MS: each line fitted end
-      const mine = fitted || (own.length >= LINE_PAIRS && Math.abs(mid(own) - whole) > LINE_OWN) ? mid(own) : whole;   //  to end, its widths its own:
-      const seen = (fitted || own.length >= LINE_PAIRS) && mine !== whole ? own.length : all.length;   //  Higher GC 2026 Q3's "REMOVED FROM")
-      const ls = Math.abs(mine) >= (seen >= TRACK_MANY ? TRACK_MIN / 2 : TRACK_MIN) ? Math.round(mine * 1000) / 1000 : 0;   // (a paragraph's
-                                    // many pairs measure InDesign's −1 and −2: N5 GC 2018 Q3's lines a point long without)
-      for (const r of of(ln)) { const v = Math.round((ls + (r._adv ?? 0)) * 1000) / 1000; if (v) r.ls = v; else delete r.ls; }
+      const own = of(ln).flatMap(pairs(ln)), alone = !ms && own.length >= LINE_PAIRS && Math.abs(mid(own) - whole) > LINE_OWN;
+      const mine = alone ? mid(own) : whole, seen = alone ? own.length : all.length;
+      const t = Math.abs(mine) >= (seen >= TRACK_MANY ? TRACK_MIN / 2 : TRACK_MIN) ? Math.round(mine * 1000) : 0;   // (a paragraph's many
+                                    // pairs measure InDesign's −1 and −2: N5 GC 2018 Q3's lines a point long without)
+      for (const r of of(ln)) { if (t) r.track = t; else delete r.track; }
     }
   }
 }
@@ -335,7 +318,7 @@ const LINE_PAIRS = 12, LINE_OWN = 0.003, TRACK_MANY = 40;
 /** how much further apart (em) than its site face sets them each pair of a run's letters was printed in the face that
  *  face draws (the house font, InDesign's tracking: a paragraph's, set by hand to keep its lines' breaks; Courier New
  *  or Times, which sqa-code and sqa-serif draw on their own widths: Higher CS 2021's code set 0.036 em tight); a run in
- *  Trebuchet MS, which sqa-font draws on Trebuchet 2010's widths, its spaces' pairs too (fitted end to end) */
+ *  Trebuchet MS, which sqa-font draws on Trebuchet 2010's widths, its spaces' pairs too (its paragraph's mean) */
 function pairGaps(pg: PageModel, run: Run, ctx: RunCtx, small: ReadonlyMap<number, number>): { letters: number[]; spaces: number[] } {
   const m = metrics(face(run)), g = pg.glyphs, gs = run._g!, cs = [...run.s!], gaps: number[] = [], spaces: number[] = [];
   const drawn = (f: FontInfo) => (run.font === "code" ? f.family === "code" : run.font === "serif" ? SERIF.includes(f.family) : run._ms ? MS.test(f.name) : f.name.startsWith(HOUSE));
@@ -344,11 +327,8 @@ function pairGaps(pg: PageModel, run: Run, ctx: RunCtx, small: ReadonlyMap<numbe
     if (a < 0 || b < 0 || (!run._ms && (isSpace(ca) || isSpace(cb))) || (isSpace(ca) && isSpace(cb)) || g.dir[a] !== g.dir[b]) continue;
     const fa = ctx.fonts[g.font[a]!]!, fb = ctx.fonts[g.font[b]!]!;
     if (!drawn(fa) || fb.name !== fa.name || Math.abs(g.size[a]! - g.size[b]!) > 0.01 || !(ca in m.adv)) continue;
-    const sz = g.size[a]! * (small.get(a) ?? 1), setAt = ((m.adv[ca]! + (run.kern === 0 ? 0 : m.kern[ca + cb] ?? 0)) * sz) / m.upem;   // (a small cap at its share)
+    const sz = g.size[a]! * (small.get(a) ?? 1), setAt = ((m.adv[ca]! + (m.kern[ca + cb] ?? 0)) * sz) / m.upem;   // (a small cap at its share)
     (isSpace(ca) || isSpace(cb) ? spaces : gaps).push((g.a0[b]! - g.a0[a]! - setAt) / g.size[a]!);   // (along its line, turned too)
   }
-  const z = gs[gs.length - 1]!, cz = cs[cs.length - 1]!;   // (Trebuchet MS, fitted end to end: its last letter's own width too, as
-  if (run._ms && z >= 0 && !isSpace(cz) && cz in m.adv && drawn(ctx.fonts[g.font[z]!]!))   //  CSS spaces after every letter:
-    gaps.push((g.a1[z]! - g.a0[z]! - (m.adv[cz]! * g.size[z]!) / m.upem) / g.size[z]!);  //  Higher GC 2026 Q3's "REMOVED FROM", its M)
   return { letters: gaps, spaces };
 }

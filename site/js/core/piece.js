@@ -5,7 +5,7 @@
 // Draws text, formulas (from the maths cache, maths.js), tables, groups (figures, options), drawings and slots, and
 // the ruled or boxed answer space inside a piece.
 import { getMetrics, face, family } from "./fontmetrics.js";
-import { place, size, first, scriptShift } from "./layout.js";
+import { place, size, first, scriptShift, tracking } from "./layout.js";
 import { mathsBox } from "./maths.js";
 import { frameHeight } from "./frame.js";
 
@@ -51,20 +51,21 @@ function runSpan(run, x, baseline, sz, style, spacing) {
   const base = baselineOffset(run, sz, a + d);
   st.left = `${x}px`;
   st.top = `${baseline + shift - base}px`;
-  if (run.sy) Object.assign(st, { transform: `scaleY(${run.sy})`, transformOrigin: `0 ${base}px` });   // (printed stretched or squashed:
-                                                                                                      //  about its baseline)
+  const sx = run.sx ?? 1, sy = run.sy ?? 1;              // (printed scaled, as InDesign's horizontal and vertical scale: about
+  if (sx !== 1 || sy !== 1) Object.assign(st, { transform: `scale(${sx},${sy})`, transformOrigin: `0 ${base}px` });   //  its baseline)
   st.fontSize = `${sz}px`;
   st.lineHeight = String(a + d);
   setFace(st, run);
   st.whiteSpace = "pre";
-  st.fontKerning = run.kern === 0 ? "none" : "normal";   // (kern 0: printed unkerned, a drawing's titles)
+  st.fontKerning = "normal";
   st.fontVariantLigatures = "none";
   st.textRendering = "geometricPrecision";               // (the font's own advances: Chromium on Linux otherwise rounds
                                                          // each to whole pixels, a line 4.5% wider than layout.js sets it)
   if (run.u) st.textDecoration = "underline";
   if (run.color) st.color = run.color;
-  if (spacing) st.wordSpacing = `${spacing}px`;
-  if (run.ls) st.letterSpacing = `${run.ls}em`;          // (a line printed condensed: its tracking)
+  if (spacing) st.wordSpacing = `${spacing / sx}px`;     // (a justified line's spacing, as the model sets it: unscaled)
+  const tr = tracking(run, style);
+  if (tr) st.letterSpacing = `${tr}em`;                  // (its tracking, its own or its paragraph's)
   return el;
 }
 
@@ -97,9 +98,10 @@ export function renderText(obj, style) {
   if (obj.rot) Object.assign(box.style, { transform: `rotate(${obj.rot}deg)`, transformOrigin: "0 0" });
   const st = { ...style, ...(obj.size ? { size: obj.size } : {}) };
   for (const line of place(obj, style)) {
+    const lst = line.track !== undefined ? { ...st, track: line.track } : st;   // (its paragraph's tracking)
     for (const p of line.runs) {
       if ("tex" in p.run) box.appendChild(formula(p.run, p.x, line.baseline, size(p.run, st)));
-      else box.appendChild(runSpan(p.run, p.x, line.baseline, size(p.run, st), st, p.spacing));
+      else box.appendChild(runSpan(p.run, p.x, line.baseline, size(p.run, st), lst, p.spacing));
     }
   }
   return box;

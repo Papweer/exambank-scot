@@ -9,7 +9,7 @@
 // rooms (rooms.ts); each text fitted in the agreed order (fit.ts), a figure's or table's texts still over then given
 // one size; what lies under a text that grew moves down (compact.js), slots and marks riding the line they printed
 // level with; and last, what now runs into something it stood apart from in print (overlaps.ts).
-// The report: { rebroken, ls, scaled: [{ group, scale }], shrunk, overflow, overlaps: [{ a, b, what, at }] } (objects;
+// The report: { rebroken, track, scaled: [{ group, scale }], shrunk, overflow, overlaps: [{ a, b, what, at }] } (objects;
 // the writer names them by their ids).
 // Not yet: an old scheme's Times body in sqa-serif and the old papers' grid move (R9): no stage 2 course prints either
 // (stage 3, with the courses that do); a scheme column widening into its neighbour's spare width (no stage 2 text
@@ -34,7 +34,7 @@ export const HOUSE_SIZE = 11;
 export const LEVEL = 2.0;           // pt: a thing whose top is this close to a line's top of a text on its left rides that line
 const r2 = (v: number) => Math.round(v * 100) / 100;
 
-export interface ResetReport { rebroken: ObjIR[]; ls: ObjIR[]; scaled: { group: ObjIR; scale: number }[]; shrunk: ObjIR[]; overflow: ObjIR[]; overlaps: Finding[] }
+export interface ResetReport { rebroken: ObjIR[]; track: ObjIR[]; scaled: { group: ObjIR; scale: number }[]; shrunk: ObjIR[]; overflow: ObjIR[]; overlaps: Finding[] }
 
 export const needed = (m: DocMeasures): boolean => m.profile.body.family !== "house";
 
@@ -104,7 +104,7 @@ function anchorsOf(list: readonly ObjIR[], tops: Map<TextIR, number[]>, out: Map
 }
 
 export function resetFrames(frames: readonly FrameIR[], printed: Style, style: Style, scale: number, ink: Ink, glyph: GlyphAt): ResetReport {
-  const report: ResetReport = { rebroken: [], ls: [], scaled: [], shrunk: [], overflow: [], overlaps: [] };
+  const report: ResetReport = { rebroken: [], track: [], scaled: [], shrunk: [], overflow: [], overlaps: [] };
   for (const frame of frames) {
     const texts: [TextIR, ObjIR | null][] = [], tops = new Map<TextIR, number[]>(), was = new Map<ObjIR, [number, number]>();
     const before = new Map<ObjIR, { x: number; y: number; rows?: number[] }>(), letters = new Map<TextIR, number[] | null>();
@@ -134,7 +134,7 @@ export function resetFrames(frames: readonly FrameIR[], printed: Style, style: S
       const before = TRACING ? over(t, style, limits) : 0, step = fitText(f, style);   // (how far over its room it was)
       if (TRACING && step !== "fits") trace(`reset.${step}`, subjectOf(frame, t), { over: Math.round(before * 100) / 100 });
       if (step === "group") (pending.get(holder!) ?? pending.set(holder!, []).get(holder!)!).push(f);
-      else if (step !== "fits") report[step === "ls" ? "ls" : step].push(t);
+      else if (step !== "fits") report[step].push(t);
     }
     for (const [holder, waiting] of pending) {
       const { scale: s, over: still } = fitGroup(groups.get(holder)!, waiting, style);

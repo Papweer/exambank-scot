@@ -4,7 +4,8 @@
 // again, never across a forced break (docs/data_format.md, "Lines are data"). Moved from edtext.js unchanged in rule.
 import { width } from "./layout.js";
 
-export const TX_STYLE = ["b", "i", "u", "sup", "sub", "size", "color", "ls", "font"];
+export const TX_STYLE = ["b", "i", "u", "sup", "sub", "size", "color", "track", "font", "sx", "sy"];   // (a run's own tracking and scales: hidden
+                                                                       //  data, kept through edits as InDesign keeps it)
 
 // ---------- a paragraph as atoms ----------
 // A printed line that wrapped without a space before the break (the data often has none: the break is the space) gets
@@ -55,6 +56,7 @@ export function txRuns(atoms, soft, bare = false) {
 }
 export const txIsSpace = a => a && a.c === " ";
 export function txStyleOf(o, base) { return { ...base, ...(o.size != null ? { size: o.size } : {}), ...(o.lf != null ? { lf: o.lf } : {}), ...(o.ps != null ? { ps: o.ps } : {}) }; }
+export const txParaStyle = (para, st) => (para.track !== undefined ? { ...st, track: para.track } : st);   // (its runs measured with its tracking)
 export function txMeasure(atoms, st) {                      // a line's width without its trailing spaces
   let e = atoms.length;
   while (e > 0 && txIsSpace(atoms[e - 1])) e--;
@@ -123,7 +125,7 @@ export function txReflow(o, base) {
     const { atoms } = txAtoms(para), soft = new Set(), hang = para.hang || 0;
     for (let pos = 0, n = 0; pos < atoms.length; pos++, n++) {   // (each stretch to a forced break, or the end)
       const limit = txBrAfter(atoms, pos);
-      for (let best; (best = txFurthest(atoms, pos, limit, W - (n > 0 ? hang : 0), st)) !== null && best < limit; pos = best, n++) soft.add(best);
+      for (let best; (best = txFurthest(atoms, pos, limit, W - (n > 0 ? hang : 0), txParaStyle(para, st))) !== null && best < limit; pos = best, n++) soft.add(best);
       pos = limit;
     }
     para.runs = txRuns(atoms, soft, bare);

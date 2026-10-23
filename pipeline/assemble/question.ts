@@ -27,29 +27,38 @@ import { objectsOf, type Ink } from "../reset/rooms.ts";
 import { placed, printedLetters, type GlyphAt } from "../reset/overlaps.ts";
 import { frameSelections } from "../compare/original.ts";
 import type { RegionPlanes } from "../render/layers.ts";
-import { face, layout, metrics } from "../core/site.ts";
+import { metrics } from "../core/site.ts";
 import type { Run } from "../structure/runs.ts";
-import type { PageModel } from "../pdf/page.ts";
 import type { FontInfo } from "../pdf/page.ts";
 import { ofQuestion, PIN, pinned, type Correction } from "../core/corrections.ts";
+import { isSelector } from "../core/chars.ts";
 
 type Json = Record<string, unknown>;
-/** a word a correction fits set at its printed width: its letters a run of their own (split from the run they are in)
- *  with the letter spacing that makes its letters span what they span in print (corrections.ts's fit) -> done? */
-function fitWord(o: { paras: { runs: Run[] }[] }, pins: readonly number[], pg: PageModel): boolean {
+/** a word a correction tracks given that tracking: its letters a run of their own, split from the run they are in
+ *  (corrections.ts's track) -> done? */
+function trackWord(o: { paras: { runs: Run[] }[] }, pins: readonly number[], track: number): boolean {
   for (const p of o.paras) for (let i = 0; i < p.runs.length; i++) {
     const r = p.runs[i]!, gs = r._g;
     if (r.s === undefined || !gs) continue;
-    const from = gs.indexOf(pins[0]!), to = gs.indexOf(pins[pins.length - 1]!);
+    const from = gs.indexOf(pins[0]!);
+    let to = gs.indexOf(pins[pins.length - 1]!);
     if (from < 0 || to < from) continue;
-    const chars = [...r.s], word = chars.slice(from, to + 1).join(""), size = pg.glyphs.size[pins[0]!]!;
-    const printed = pg.glyphs.a1[pins[pins.length - 1]!]! - pg.glyphs.a0[pins[0]!]!, model = layout.textWidth(word, face(r as never), size);
-    const ls = Math.round(((printed - model) / (size * [...word].length)) * 1000) / 1000;   // (after each letter, as the site sets it: what follows where it printed)
+    const chars = [...r.s];
+    while (to + 1 < chars.length && isSelector(chars[to + 1]!)) to++;   // (a last sign's variant with it)
     const part = (a: number, b: number, extra: Partial<Run> = {}): Run[] => (a < b ? [{ ...r, s: chars.slice(a, b).join(""), _g: gs.slice(a, b), ...extra }] : []);
-    p.runs.splice(i, 1, ...part(0, from), ...part(from, to + 1, { ls }), ...part(to + 1, chars.length));
+    p.runs.splice(i, 1, ...part(0, from), ...part(from, to + 1, { track }), ...part(to + 1, chars.length));
     return true;
   }
   return false;
+}
+/** a paragraph's runs as the format writes them: its tracking the paragraph's (its most letters' in the text face, else
+ *  its runs'), a run's only where it differs (code in prose: Higher CS 2021's −36); private fields gone */
+function paraTrack(runs: readonly Run[]): { track?: number; runs: Json[] } {
+  const by = new Map<number, number>(), text = runs.filter((r) => r.s !== undefined), own = text.some((r) => !r.font) ? text.filter((r) => !r.font) : text;
+  for (const r of own) by.set(r.track ?? 0, (by.get(r.track ?? 0) ?? 0) + [...r.s!].length);
+  const t = [...by].sort((a, b) => b[1] - a[1] || Math.abs(a[0]) - Math.abs(b[0]))[0]?.[0] ?? 0;
+  const out = runs.map(({ _g, _t, _ts, _ms, track, ...r }) => (r.s === undefined || (track ?? 0) === t ? r : { ...r, track: track ?? 0 }));
+  return { ...(t ? { track: t } : {}), runs: out };
 }
 /** a printed letter's face for the comparison (lh): "1" the house face, "b" its Black, "m" Trebuchet MS (sqa-font's
  *  design), "t" Times New Roman (sqa-serif's), "c" Courier New (sqa-code's; the base-14 Times and Courier, which a viewer
@@ -68,11 +77,11 @@ const publicStyle = (st: Style) => ({ size: st.size, lf: st.lf, ps: st.ps, sup: 
 type Named<T> = { [K in keyof T]: T[K] extends ObjIR[] ? string[] : T[K] extends { group: ObjIR; scale: number }[] ? { group: string; scale: number }[]
   : { piece: string; ids: string[]; what: string[]; at: number[] }[] };
 export interface Work {
-  objects: Record<string, { at: number[]; region: number; page: number; box: number[]; origin?: number[]; letters?: number[]; lb?: number[]; lh?: string;   // (page, box,
-    fill?: unknown; mark?: true; far?: true; long?: true; raised?: number[]; raster?: true; accept?: number[] }>;   // (accept: the letters a
-                                    // correction fits at their printed width, the course's corrections.json)   // origin: as printed; lb, lh: each letter's box about its baseline (a turned text's about
-                                    // its printed corner, origin, along its line) and its face, faceCode's; raised: the letters printed as a raised full stop and
-                                    // drawn as the middle dot they stand for (a decimal point: the papers' slip, flagged for review)
+  objects: Record<string, { at: number[]; region: number; page: number; box: number[]; origin?: number[]; letters?: number[]; lb?: number[]; lh?: string;
+    fill?: unknown; mark?: true; far?: true; long?: true; raised?: number[]; raster?: true }>;   // (page, box, origin: as printed; lb, lh:
+                                    // each letter's box about its baseline (a turned text's about its printed corner, origin, along its
+                                    // line) and its face, faceCode's; raised: the letters printed as a raised full stop and drawn as the
+                                    // middle dot they stand for (a decimal point: the papers' slip, flagged for review))
   claims: Record<string, { lost: number; conflicts: number }>;
   reset?: Partial<Record<"paper" | "ms", Named<ResetReport>>>;
   planes: Record<string, RegionPlanes[]>;            // (the comparison's printed planes: what each region replays, by frame key)
@@ -129,7 +138,7 @@ export function assembleQuestion(ctx: QuestionContext): { question: Json; work: 
   }
   // the course's corrections of this question (core/corrections.ts): each pinned to its glyphs, applied to the text or
   // slot holding them; one matching nothing is stale
-  const fixed = new Map<ObjIR, { accept?: number[]; fill?: string }>(), stale: Correction[] = [];
+  const fixed = new Map<ObjIR, { fill?: string }>(), stale: Correction[] = [];
   for (const c of ofQuestion(course, spec.id)) {
     const s = [paper, ms].find((x) => x?.doc === c.doc), pins = s ? pinned(ctx.page(s.doc, c.page), c) : null;
     const frames = s === paper ? pieces : [...scheme.frames, ...(scheme.head ? [scheme.head] : [])];
@@ -141,12 +150,12 @@ export function assembleQuestion(ctx: QuestionContext): { question: Json; work: 
         if (!ks || !pins.every((k) => ks.includes(k))) continue;
         hit = true;
         const at = pins.map((k) => ks.indexOf(k)), mine = fixed.get(o) ?? {};
-        if (c.fit) { if (!fitWord(o, pins, ctx.page(s.doc, c.page))) { hit = false; continue; } mine.accept = [...(mine.accept ?? []), ...at]; }
+        if (c.track !== undefined && !trackWord(o, pins, c.track)) { hit = false; continue; }
         if (c.show !== undefined) {                     // (letter for letter: the text's letters in its runs' characters)
           const want = [...c.show].filter((x) => x.trim());
           if (want.length !== at.length) { hit = false; continue; }
           let j = 0;
-          for (const p of o.paras) for (const r of p.runs) if (r.s !== undefined) r.s = [...r.s].map((ch) => (!ch.trim() ? ch : at.includes(j) ? want[at.indexOf(j++)]! : (j++, ch))).join("");
+          for (const p of o.paras) for (const r of p.runs) if (r.s !== undefined) r.s = [...r.s].map((ch) => (!ch.trim() || isSelector(ch) ? ch : at.includes(j) ? want[at.indexOf(j++)]! : (j++, ch))).join("");
         }
         fixed.set(o, mine);
       } else if (o.t === "slot") {
@@ -183,11 +192,11 @@ export function assembleQuestion(ctx: QuestionContext): { question: Json; work: 
     ids.set(o, id);
     work.objects[id] = { at: atOf.get(o) ?? [r2(o.x), r2(o.y), r2(o.x + o.w), r2(o.y + o.h)], region, page: o.printed.page, box: o.printed.box.map(r2),
       ...(o.t === "text" && o.src ? { origin: [r2(o.src.x), r2(o.src.y)] } : {}), ...(o.t === "text" && letters.get(o) ? { letters: letters.get(o)!, ...boxes.get(o) } : {}), ...(o.t === "slot" ? { fill: o.fill } : {}),
-      ...(o.t === "text" && fixed.get(o)?.accept ? { accept: fixed.get(o)!.accept } : {}), ...(o.t === "slot" && fixed.get(o)?.fill !== undefined ? { fill: { ...o.fill, s: fixed.get(o)!.fill } } : {}),
+      ...(o.t === "slot" && fixed.get(o)?.fill !== undefined ? { fill: { ...o.fill, s: fixed.get(o)!.fill } } : {}),
       ...(o.t === "text" && o.mark ? { mark: true as const } : {}), ...(o.t === "group" && o.far ? { far: true as const } : {}), ...(o.t === "group" && o.long ? { long: true as const } : {}) };   // (a figure's labels far off, long: for review)
     const kids = (xs: ObjIR[]) => [...xs].sort((a, b) => a.y - b.y || a.x - b.x).map((c) => out(c, region));
     switch (o.t) {
-      case "text": return { ...base, w: r2(o.w), paras: o.paras.map((p) => ({ runs: p.runs.map(({ _g, _t, _ts, _ms, _adv, ...r }) => r), ...(p.hang ? { hang: p.hang } : {}), ...(p.align ? { align: p.align } : {}) })),
+      case "text": return { ...base, w: r2(o.w), paras: o.paras.map((p) => ({ ...paraTrack(p.runs), ...(p.hang ? { hang: p.hang } : {}), ...(p.align ? { align: p.align } : {}) })),
         ...(o.rot !== undefined ? { rot: o.rot } : {}), ...(o.size !== undefined ? { size: o.size } : {}), ...(o.lf !== undefined ? { lf: o.lf } : {}), ...(o.ps !== undefined ? { ps: o.ps } : {}) };
       case "slot": return { ...base, k: o.k, ...(o.k !== "num" ? { part: o.part ?? null } : {}), ...(o.steps ? { steps: o.steps } : {}) };
       case "table": return { ...base, cols: o.cols, rows: o.rows, cells: o.cells.map((c) => ({ r: c.r, c: c.c, ...(c.rs ? { rs: c.rs } : {}), ...(c.cs ? { cs: c.cs } : {}), children: kids(c.children) })),
@@ -243,7 +252,7 @@ export function assembleQuestion(ctx: QuestionContext): { question: Json; work: 
   for (const s of [paper, ms]) if (s) work.claims[s.side] = { lost: 0, conflicts: s.claims.conflicts.length };
   for (const [side, r] of Object.entries(resets) as ["paper" | "ms", ResetReport][]) {
     const name = (os: ObjIR[]) => os.map((o) => ids.get(o) ?? "?");
-    (work.reset ??= {})[side] = { rebroken: name(r.rebroken), ls: name(r.ls), scaled: r.scaled.map((x) => ({ group: ids.get(x.group) ?? "?", scale: x.scale })),
+    (work.reset ??= {})[side] = { rebroken: name(r.rebroken), track: name(r.track), scaled: r.scaled.map((x) => ({ group: ids.get(x.group) ?? "?", scale: x.scale })),
       shrunk: name(r.shrunk), overflow: name(r.overflow), overlaps: r.overlaps.map((f) => ({ piece: f.piece, ids: [ids.get(f.a) ?? "?", ids.get(f.b) ?? "?"], what: f.what, at: f.at.map(r2) })) };
   }
   const question: Json = {

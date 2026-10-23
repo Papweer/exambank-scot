@@ -6,7 +6,7 @@
 //   node pipeline/tools/explain.ts --course C SOURCE page N [--svg out.svg]   a page's items, coloured by kind and furniture
 //   node pipeline/tools/explain.ts --course C index PAPER            a paper's index: questions, parts, marks, rows, problems
 //   node pipeline/tools/explain.ts --course C ID claims [--piece K]   every item of the regions by owner and reason, unclaimed ones
-//   node pipeline/tools/explain.ts --course C ID reset              each re-set text's decision (letter spacing, scaled, re-broken…)
+//   node pipeline/tools/explain.ts --course C ID reset              each re-set text's decision (tracking, scaled, re-broken…)
 //   node pipeline/tools/explain.ts --course C ID why SELECTOR       the rule decisions that touched the selection, with their
 //                                                                  measurements (g:<page>:<id> a glyph, d:<page>:<id> a drawing,
 //                                                                  p<page>:x0,y0,x1,y1 an area)

@@ -1,8 +1,8 @@
 // The fit (stage2-assembly 5.6, step 4): a re-set text against its rooms, in the agreed order.
-//   lines(t, style) -> each model line's start, natural width and letters (their sizes summed, for letter spacing)
+//   lines(t, style) -> each model line's start, natural width and letters (their sizes summed, for tracking)
 //   over(t, style, limits) -> how far its furthest line runs past its limit (pt)
-//   fitText(f, style) -> the step that fitted it: "fits"; "ls" (over by at most LS_MAX: one negative letter spacing
-//     for the whole text, the least that fits every line; code goes no further); "group" (in a figure or table: its
+//   fitText(f, style) -> the step that fitted it: "fits"; "track" (over by at most TRACK_MAX: one negative tracking for
+//     the whole text, the least that fits every line; code goes no further); "group" (in a figure or table: its
 //     group decides, fitGroup); "rebroken" (a paragraph with soft breaks re-broken at its room, forced breaks kept,
 //     rebreak.js's rule); "shrunk" (a label of LABEL_WORDS words or fewer set to its room, no smaller than GROUP_MIN);
 //     "overflow" (still over: listed for review)
@@ -14,16 +14,16 @@
 // afterwards holds its lines and never crosses its narrowest room (it is where the editor re-wraps it).
 
 import { layout } from "../core/site.ts";
-import { txAtoms, txBareBreaks, txLineRanges, txRebreak, txRuns } from "../../site/js/core/rebreak.js";
+import { txAtoms, txBareBreaks, txLineRanges, txParaStyle, txRebreak, txRuns } from "../../site/js/core/rebreak.js";
 import type { TextIR } from "../assemble/ir.ts";
 import type { Run } from "../structure/runs.ts";
 import type { Style } from "../structure/sections.ts";
 
-export const LS_MAX = 0.05, GROUP_MIN = 0.85, LABEL_WORDS = 3;
+export const TRACK_MAX = 0.05, GROUP_MIN = 0.85, LABEL_WORDS = 3;
 export const TOL = 0.25;            // pt a line may run past its limit (rounding, the widths' last digit)
 const r2 = (v: number) => Math.round(v * 100) / 100, r4 = (v: number) => Math.round(v * 1e4) / 1e4;
 
-export type Step = "fits" | "ls" | "group" | "rebroken" | "shrunk" | "overflow";
+export type Step = "fits" | "track" | "group" | "rebroken" | "shrunk" | "overflow";
 export interface Fitting { t: TextIR; limits: number[]; code: boolean; inGroup: boolean }
 
 /** the style a text is set in: the document's with its own size, leading and paragraph step */
@@ -53,12 +53,12 @@ export function over(t: TextIR, style: Style, limits: readonly number[]): number
 
 const fits = (t: TextIR, style: Style, limits: readonly number[]) => over(t, style, limits) <= TOL;
 
-/** every letter v em closer (v < 0: further apart, undoing it) */
+/** every letter v em closer (v < 0: further apart, undoing it), as tracking (thousandths of an em, InDesign's) */
 function letterSpace(t: TextIR, v: number): void {
   for (const p of t.paras) p.runs = p.runs.map((r) => {
     if (!isText(r) || !text(r).length) return r;
-    const { ls, ...rest } = r, now = Math.round(((ls ?? 0) - v) * 1000) / 1000;
-    return now ? { ...rest, ls: now } : rest;
+    const { track, ...rest } = r, now = Math.round((track ?? 0) - v * 1000);
+    return now ? { ...rest, track: now } : rest;
   });
 }
 
@@ -69,13 +69,13 @@ export function scaleText(t: TextIR, style: Style, f: number): void {
   for (const p of t.paras) p.runs = p.runs.map((r) => (r.size !== undefined ? { ...r, size: r2(r.size * f) } : r));
 }
 
-/** the least letter spacing (em) that fits every line, when none is over by more than LS_MAX of its width */
+/** the least tracking (em) that fits every line, when none is over by more than TRACK_MAX of its width */
 function spacingFor(t: TextIR, style: Style, limits: readonly number[]): number | null {
   let v = 0;
   for (const [k, l] of lines(t, style).entries()) {
     const d = l.x + l.w - (limits[k] ?? Infinity);
     if (d <= TOL) continue;
-    if (d > LS_MAX * l.w || !l.chars) return null;
+    if (d > TRACK_MAX * l.w || !l.chars) return null;
     v = Math.max(v, d / l.chars);
   }
   return Math.ceil(v * 1000) / 1000;
@@ -91,7 +91,7 @@ function rebreak(t: TextIR, style: Style, W: number): boolean {
     const ranges = txLineRanges(atoms, soft), widths = layout.linesOf(p as never).map((ln, n) => (n > 0 ? hang : 0) + layout.lineWidth(ln, hang, st as never));
     const first = widths.findIndex((w) => w > W + TOL);
     if (first < 0 || !ranges[first]) continue;
-    const next = txRebreak(atoms, soft, ranges[first]!.s, W - 1, hang, st as never);   // (rebreak.js lets a line run 1 pt on)
+    const next = txRebreak(atoms, soft, ranges[first]!.s, W - 1, hang, txParaStyle(p as never, st as never));   // (rebreak.js lets a line run 1 pt on)
     p.runs = txRuns(atoms, next, bare) as Run[];
     changed = true;
   }
@@ -121,7 +121,7 @@ export function fitText(f: Fitting, style: Style): Step {
   if (!fits(t, style, limits)) {
     const v = spacingFor(t, style, limits);
     if (v !== null) letterSpace(t, v);
-    if (v !== null && fits(t, style, limits)) step = "ls";
+    if (v !== null && fits(t, style, limits)) step = "track";
     else {
       if (v !== null) letterSpace(t, -v);
       if (f.code) step = "overflow";
@@ -143,7 +143,7 @@ export function fitText(f: Fitting, style: Style): Step {
 }
 
 /** a figure's or table's one size: texts still over decide it (the least that fits them, those GROUP_MIN can fit),
- *  every text of it takes it; a text that fitted with letter spacing drops it where the size alone fits it -> the scale
+ *  every text of it takes it; a text that fitted with tracking drops it where the size alone fits it -> the scale
  *  and the texts still over */
 export function fitGroup(texts: readonly Fitting[], pending: readonly Fitting[], style: Style): { scale: number; over: Fitting[] } {
   const fitting = pending.filter((f) => fitScale(f.t, style, f.limits) >= GROUP_MIN);   // (one no scale fits does not size the rest)
@@ -153,10 +153,10 @@ export function fitGroup(texts: readonly Fitting[], pending: readonly Fitting[],
   for (const f of texts) {
     if (f.code) continue;
     scaleText(f.t, style, scale);
-    const ls = f.t.paras.flatMap((p) => p.runs).find((r) => r.ls)?.ls;
-    if (ls !== undefined && ls < 0) {
-      letterSpace(f.t, ls);
-      if (!fits(f.t, style, f.limits)) letterSpace(f.t, -ls);
+    const track = f.t.paras.flatMap((p) => p.runs).find((r) => r.track)?.track;
+    if (track !== undefined && track < 0) {
+      letterSpace(f.t, track / 1000);
+      if (!fits(f.t, style, f.limits)) letterSpace(f.t, -track / 1000);
     }
   }
   const out = pending.filter((f) => !fits(f.t, style, f.limits));

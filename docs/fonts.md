@@ -102,9 +102,19 @@ are not read for it.
 
 Some figures' labels print on other spacing, which sqa-font does not follow: a program that set them on the font's
 older kerning table, Trebuchet MS's (Higher GC 2024 Q3's cooker hood: "TO" −0.055 em, "WA" −0.088, an L before a space
-−0.037, and none for OT, CA or AC), or kerning turned off (InDesign's "0", which the converter reads: `kern: 0`). The
-converter's spacing check flags each such pair; the site sets it as sqa-font does unless that makes the label run into
-its drawing (`courses/<course>/corrections.json`).
+−0.037, and none for OT, CA or AC), or kerning turned off (InDesign's "0": drawings' titles, the site kerns them, a
+negligible difference). The converter's spacing check flags each such pair; the site sets it as sqa-font does unless
+that makes the label run into its drawing (`courses/<course>/corrections.json`, a tracking of its own).
+
+**Signs printed at two widths** are two characters: the plain one, and the character with U+FE00, a variation
+selector, for its other print (`VARIANT`, `TWO_WIDTHS`). The papers print × and − in Symbol (1,457 and 3,631 times)
+and in Trebuchet 2010 (305 and 171), 0.025 em narrower: sqa-font's plain × and − are Symbol's design, and "×︀" and
+"−︀" Trebuchet's on Trebuchet 2010's widths (in each style that prints them so). A raised full stop, which the papers
+print for a decimal point now and then, is "·︀": the middle dot it stands for, on a full stop's advance (0.302 em in
+Regular, the typed middle dot 0.367). Each variant is a glyph of its own (`uniXXXX.v`), reached through the cmap's
+format 14 subtable (a variation sequence); the metrics give it under the two characters, kerned with nothing. Chromium
+draws the sequence from the font (both widths measured as the metrics give them), and a selector no variant takes
+draws nothing. The editor's copy strips the selector and typing gives the plain character (docs/editor.md).
 
 The papers are read once each (not their supplementary sheets, `<year>_supp.pdf`: shown as printed, their drawings'
 title blocks set capitals letter by letter, which made the papers' "AV" and "AW" kerning look unsure) for their

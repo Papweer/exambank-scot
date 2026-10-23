@@ -116,9 +116,10 @@ function pyFigures(q: Record<string, unknown>, side: "pieces" | "ms"): PyFig[] {
   return out;
 }
 type PyRun = Record<string, unknown> & { s?: string };
-const STYLE = ["b", "i", "u", "sup", "sub", "size", "color", "ls", "font"];
+const STYLE = ["b", "i", "u", "sup", "sub", "size", "color", "track", "font", "sx", "sy"];
+const pyStyle = (r: PyRun, k: string) => (k === "track" && typeof r.ls === "number" ? Math.round(r.ls * 1000) : r[k]);   // (Python's ls, em, is track)
 const paraText = (runs: PyRun[]) => runs.map((r) => (r.lb ? "⏎" : r.br ? "↵" : r.tab ? "⇥" : r.s ?? (r.tex !== undefined ? "⟨f⟩" : ""))).join("");
-const paraStyle = (runs: PyRun[]) => runs.filter((r) => r.s !== undefined).map((r) => `${STYLE.filter((k) => r[k] !== undefined).map((k) => `${k}=${r[k]}`).join(",")}:${r.s}`).join("|");
+const paraStyle = (runs: PyRun[]) => runs.filter((r) => r.s !== undefined).map((r) => `${STYLE.filter((k) => pyStyle(r, k) !== undefined).map((k) => `${k}=${pyStyle(r, k)}`).join(",")}:${r.s}`).join("|");
 interface PyText { page: number; x: number; y: number; paras: PyRun[][]; piece: string }
 function pyTexts(q: Record<string, unknown>, side: "pieces" | "ms"): PyText[] {
   const out: PyText[] = [];

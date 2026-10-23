@@ -45,7 +45,7 @@ type Obj = { id?: string; t: string; x?: number; y?: number; w?: number; h?: num
 export interface Bad { id: string; why: string; box: number[]; text?: string; area?: number }
 export interface Check { n: number; bad: Bad[] }
 export interface FrameReport { words: Check; pictures: Check; collisions: Check; slots: Check; overrun: Check; lines: Check; objects: { n: number; cleared: number } }
-export interface WorkObject { region: number; page: number; box: number[]; origin?: number[]; letters?: number[]; lb?: number[]; lh?: string; raised?: number[]; accept?: number[]; raster?: true; fill?: { s?: string } }   // (lb, lh:
+export interface WorkObject { region: number; page: number; box: number[]; origin?: number[]; letters?: number[]; lb?: number[]; lh?: string; raised?: number[]; raster?: true; fill?: { s?: string } }   // (lb, lh:
                                     // each letter's box about its baseline, page coordinates or a turned text's own from its origin, and its face)
 
 export interface FrameInput {
@@ -140,7 +140,7 @@ export function checkFrame(f: FrameInput): FrameReport {
     const words = layout.wordsOf({ ...o, x: 0, y: 0 } as never, f.style as never);
     let t: TextInput;
     if (o.rot === undefined) {
-      t = { id: o.id, words, lb: w.lb, lh: w.lh, raised: w.raised, accept: w.accept, sides: sides(), scale: S, sameFace: f.sameFace, A, D, onWord: f.onWord,
+      t = { id: o.id, words, lb: w.lb, lh: w.lh, raised: w.raised, sides: sides(), scale: S, sameFace: f.sameFace, A, D, onWord: f.onWord,
         printedPx: (b) => px(toFrame(w, b)), drawnPx: (b) => px([ox + b[0]!, oy + b[1]!, ox + b[2]!, oy + b[3]!]), drawnBox: (b) => [ox + b[0]!, oy + b[1]!, ox + b[2]!, oy + b[3]!] };
     } else {
       if (!w.origin) continue;
@@ -150,7 +150,7 @@ export function checkFrame(f: FrameInput): FrameReport {
       const at0 = px(toFrame(w, [w.origin[0]!, w.origin[1]!, w.origin[0]!, w.origin[1]!])), d0 = px([ox, oy, ox, oy]);
       const turned = (p: Plane, c: Box) => sample(p, c[0] - m * S * (u[0] + v[0]), c[1] - m * S * (u[1] + v[1]), u, v, W, H);   // (its own frame, m pt round)
       const local = (b: readonly number[]): Box => [(b[0]! + m) * S, (b[1]! + m) * S, (b[2]! + m) * S, (b[3]! + m) * S];
-      t = { id: o.id, words, lb: w.lb, lh: w.lh, raised: w.raised, accept: w.accept, scale: S, sameFace: f.sameFace, A, D, onWord: f.onWord, printedPx: local, drawnPx: local, drawnBox: () => f.objects[o.id!] ?? [ox, oy, ox, oy],
+      t = { id: o.id, words, lb: w.lb, lh: w.lh, raised: w.raised, scale: S, sameFace: f.sameFace, A, D, onWord: f.onWord, printedPx: local, drawnPx: local, drawnBox: () => f.objects[o.id!] ?? [ox, oy, ox, oy],
         sides: { printedText: turned(P().text, at0), printedLines: turned(P().lines, at0), drawnText: turned(f.drawn.text, d0), drawnGraphics: turned(f.drawn.graphics, d0) } };
     }
     const r = checkText(t);

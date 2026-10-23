@@ -31,16 +31,17 @@ const apart = (words: string[], gaps: number[], x = 100, o: Partial<Spec> = {}):
   words.flatMap((w, i) => { const out = set(w, x, kern, 0, o); x = out[out.length - 1]!.x + width(w[w.length - 1]!, 11) + (gaps[i] ?? 0) * 11; return out; });
 const text = (rs: ReturnType<typeof runs>) => rs.map((r) => r.s ?? "").join("");
 
-test("runs: a run printed with kerning off is kern 0 when its pairs' kerning comes to 0.06 em (Wo and ve)", () => {
-  assert.ok(kern("Wo") <= -0.035 && kern("ve") <= -0.015, `${kern("Wo")} ${kern("ve")}`);
-  assert.equal(runsOf(set("Wove", 100, () => 0))[0]!.kern, 0);
-  assert.equal(runsOf(set("Wove", 100, kern))[0]!.kern, undefined);       // (kerned as sqa-font kerns it)
-  assert.equal(runsOf(set("Wo", 100, () => 0))[0]!.kern, undefined);      // (one pair of 0.04 em: too little to tell)
+test("runs: a glyph printed scaled takes the size of the text around it, its other axis its scale (InDesign's)", () => {
+  const specs = set("a-b", 100, kern);                // (a hyphen 16.5 pt wide and 11 tall, in 11 pt text: sx 1.5)
+  specs[1] = { ...specs[1]!, sz: 16.5, sy: 11 / 16.5, w: width("-", 16.5) };
+  specs[2]!.x = specs[1]!.x + width("-", 16.5);
+  const out = runsOf(specs), hy = out.find((r) => r.s === "-");
+  assert.deepEqual([hy?.size, hy?.sx, hy?.sy], [undefined, 1.5, undefined]);
 });
 
 test("runs: a turned line's tracking is measured along it", () => {
   const up = set("PICTORIAL", 100, kern, -0.01).map((s) => ({ ...s, dir: 1, x: 300, y: 400 - (s.x - 100) }));
-  assert.equal(runsOf(up)[0]!.ls, -0.01);
+  assert.equal(runsOf(up)[0]!.track, -10);
 });
 
 test("runs: a line's spaces as wide as a breadcrumb's, all of them wide, are set as printed where the paragraph is not justified", () => {
@@ -60,10 +61,9 @@ test("runs: a space beside a sign at another size is the text's (AH CS 2026 Q1's
 });
 
 
-test("runs: a sign printed narrower than sqa-font draws it keeps its advance (the papers' × in Trebuchet 2010, Symbol's in sqa-font)", () => {
+test("runs: × printed in Trebuchet 2010 is its variant, the character and U+FE00 (Symbol's × is the plain one)", () => {
   const specs = set("2×3", 100, kern), narrow = 0.025 * 11;
   specs[1]!.w = width("×", 11) - narrow; specs[2]!.x -= narrow;
   const out = runsOf(specs);
-  assert.deepEqual(out.map((r) => [r.s, r.ls]), [["2", undefined], ["×", -0.025], ["3", undefined]]);
-  assert.equal(out.some((r) => "_adv" in r && r.s !== "×"), false);
+  assert.deepEqual(out.map((r) => [r.s, r.track, r._g?.length]), [["2×\ufe003", undefined, 4]]);
 });

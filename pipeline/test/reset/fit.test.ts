@@ -18,14 +18,14 @@ test("fit: a text that fits keeps everything; its width holds its lines", () => 
   assert.equal(t.w, Math.round(e * 100) / 100);
 });
 
-test("fit: 3% over takes one negative letter spacing, the least that fits every line", () => {
+test("fit: 3% over takes one negative tracking, the least that fits every line (thousandths of an em)", () => {
   const t = text([[{ s: "1 mark for each correct response" }, { lb: 1 }, { s: "up to 3 marks" }]]), [a, b] = ends(t) as [number, number];
   const f = fitting(t, [a / 1.03, b + 20]), least = (a - a / 1.03) / lines(t, style)[0]!.chars;
-  assert.equal(fitText(f, style), "ls");
-  const ls = t.paras[0]!.runs.filter((r) => r.s).map((r) => r.ls);
-  assert.ok(ls.every((v) => v !== undefined && v < 0 && v === ls[0]), JSON.stringify(ls));
+  assert.equal(fitText(f, style), "track");
+  const tr = t.paras[0]!.runs.filter((r) => r.s).map((r) => r.track);
+  assert.ok(tr.every((v) => v !== undefined && v < 0 && Number.isInteger(v) && v === tr[0]), JSON.stringify(tr));
   assert.ok(over(t, style, f.limits) <= TOL);
-  assert.ok(-ls[0]! >= least && -ls[0]! <= least + 0.001, `${ls[0]} em against ${least}`);
+  assert.ok(-tr[0]! / 1000 >= least && -tr[0]! / 1000 <= least + 0.001, `${tr[0]} against ${least * 1000}`);
 });
 
 test("fit: 8% over in a figure gives all its labels one size; code is never re-broken or set smaller", () => {

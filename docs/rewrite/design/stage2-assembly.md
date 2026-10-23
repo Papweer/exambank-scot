@@ -15,7 +15,7 @@ implements.
 - merged frames (plan 4.7);
 - re-setting: the agreed policy of 14.1, compaction and overlaps at every level;
 - the export, format 1 with section 11's changes: no `from`, the work sidecar, `same`, figures in cells, shading as
-  rects, `ls`;
+  rects, `ls` (since 2026-10-23 `track`, in thousandths of an em: docs/data_format.md);
 - the site core's shared modules (`layout.js` hooks, `rebreak.js`, `compact.js`, `frame.js`, `scheme.js`'s merged
   frames).
 
@@ -73,7 +73,7 @@ pipeline/assemble/
 pipeline/reset/
   reset.ts       which documents, the target face and size, the fit pass, the report                        ~220
   rooms.ts       one obstacle index per frame; room(line band, printed end)                                ~90
-  fit.ts         the agreed order: letter spacing, room, one size per figure or table, re-break, flag         ~130
+  fit.ts         the agreed order: tracking, room, one size per figure or table, re-break, flag              ~130
   overlaps.ts    ink overlaps at every level (words, slots, strokes, boxes), by sweep                       ~120
 site/js/core/
   layout.js      + place(section, style, measure?), wordsOf(section, style), textBox(section, style)        +60
@@ -125,7 +125,8 @@ export interface FrameIR {
 - **`same`** on a merged part's frame: `"ms": {"f.ii": {"same": "f.i"}}`; the frame holds both parts' slots;
 - **shading** in scheme pieces as `rect` shapes, as the header's already are;
 - **figures in cells:** a figure in a table cell is the cell's child group, with its labels;
-- **letter spacing:** text runs may carry `ls` (letter spacing in em, negative to tighten; re-setting's first resort);
+- **tracking:** text runs may carry `track` (thousandths of an em, negative to tighten; re-setting's first resort;
+  `ls` in em until 2026-10-23);
 - **forced breaks:** re-set paragraphs keep their `br` breaks;
 - **sizes:** `size` on a re-set document's text when it differs from `style.size`. The document's own style is its
   printed size up to 11 pt (5.6);
@@ -137,7 +138,7 @@ export interface FrameIR {
 ```json
 {"objects": {"o14": {"at": [3, 120.5, 310.2, 402.0, 322.1], "region": 0}},
  "formulas": {"o20.3": {"src": "rules", "ph": {"…": "the printed formula: glyph ids, box, size"}}},
- "reset": {"paper": {"rebroken": ["o14"], "shrunk": [], "ls": ["o9"], "scaled": [{"group": "o30", "scale": 0.94}], "overflow": [], "overlaps": []}},
+ "reset": {"paper": {"rebroken": ["o14"], "shrunk": [], "track": ["o9"], "scaled": [{"group": "o30", "scale": 0.94}], "overflow": [], "overlaps": []}},
  "spaces": {"a": {"space": 180.0, "style": {"k": "lines", "first": 27.35, "pitch": 27.35, "x0": 0, "x1": 482}}},
  "claims": {"lost": [], "conflicts": []}}
 ```
@@ -303,7 +304,7 @@ export function schemeGrid(doc: DocModel, page: number): SchemeGrid;   // memois
      effect on `w` (R4) becomes an assembly rule: a section's `w` never crosses a vertical rule or object beside it.
 4. **Fit** (`fit.ts`), in the agreed order, per text (or, for 4.4, per figure or table):
    1. **Fits:** nothing to do.
-   2. **Letter spacing.** Over by at most `LS_MAX` (5%): one negative `ls` for the whole text, the least that fits
+   2. **Tracking.** Over by at most `TRACK_MAX` (5%): one negative `track` for the whole text, the least that fits
       every line. A code text uses only this and room, never a size change or re-breaking.
    3. **More room:**
       - a label or line running on into empty space takes the room up to its next obstacle, past its printed box;
@@ -325,7 +326,7 @@ export function schemeGrid(doc: DocModel, page: number): SchemeGrid;   // memois
    it (`stage2-output.md` 5.3).
 
 **Expected**, from plan 14.1's measurement:
-- about 2,000 texts need letter spacing (invisible at 5%);
+- about 2,000 texts need tracking (invisible at 5%);
 - about 580 need more (180 by more than 10%), most taking room or a figure's or table's one size;
 - the rest are flagged.
 
@@ -397,7 +398,7 @@ Cells and groups are included (the user's decision), so tables' 74-90% of scheme
 |---|---|
 | `test/assemble/frame.test.ts` | Containment: a figure in a cell becomes its child with its labels; a text 2.5 pt outside a cell stays in the frame. Clipping of a table running past its region. Ids in reading order inside cells. |
 | `test/assemble/schemegrid.test.ts` | On an old scheme page drawn in 12.7 pt pieces: columns and borders; the outer margin found; junctions part of rules. |
-| `test/reset/fit.test.ts` | Each step of 5.6's order on synthetic frames: 3% over → `ls`; 8% over in a figure → one scale for all its labels; a paragraph re-broken keeping its `br`; code never re-broken. |
+| `test/reset/fit.test.ts` | Each step of 5.6's order on synthetic frames: 3% over → `track`; 8% over in a figure → one scale for all its labels; a paragraph re-broken keeping its `br`; code never re-broken. |
 | `test/reset/overlaps.test.ts` | An overlap inside a cell found; words paired by glyph ranges. |
 | `tests/core.test.mjs` | `rebreak.js` and `compact.js` (core, run by `npm test`): the editor's cases moved from `editor.test.mjs`; layout fixtures (the 531 cases of `layout_fixtures.json` kept as a golden file). |
 
@@ -406,7 +407,7 @@ Cells and groups are included (the user's decision), so tables' 74-90% of scheme
 - **Objects** against Python's export by class (`stage2-structure.md` section 8); here, frames' `w`, `h`, origins and
   regions within 0.5 pt.
 - **Re-setting** on the nine stage 2 courses:
-  - the counts of each decision (`ls`, room, one size, re-broken, shrunk, overflow) against plan 14.1's expectations;
+  - the counts of each decision (`track`, room, one size, re-broken, shrunk, overflow) against plan 14.1's expectations;
   - a contact sheet of every text whose size changed, or which re-broke or overflowed, drawn over the printed text;
   - the user reviews what stays flagged on the review page.
 - **Format:** the site draws every exported question (`npm test` on a sample), and the editor opens them
@@ -467,7 +468,7 @@ and `.d.ts` files.
     and a justified text keeps its `w`.
   - **A text's `w`** afterwards holds its lines and does not cross its narrowest room (R4), on re-set texts only: the
     modern papers keep Python's widths for the comparison.
-  - **Code keeps its printed size** while the body scales (sqa-code as printed), and only takes letter spacing.
+  - **Code keeps its printed size** while the body scales (sqa-code as printed), and only takes tracking.
 - **6.8, overlaps.** One sweep per frame in frame coordinates covers its cells and figures too (and what lies across
   their edges). A text whose runs do not pair with its glyphs takes its printed words where they are drawn less its own
   move, so only a move can make it overlap (Python fell back to boxes, which hold every line's reach). Two rigid things

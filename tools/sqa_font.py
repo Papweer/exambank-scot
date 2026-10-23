@@ -27,6 +27,9 @@ from (its source, kept per style in shared/fonts/sqa-font-sources.json):
   the upright styles' dashes – — ― (BARS: bars where Trebuchet 2010 prints its own, which run to its advance's ends;
   the papers print no italic dash, so the italics keep Trebuchet MS's); ® (REGISTERED: Trebuchet MS's at the small raised size and place Trebuchet 2010 prints it, MS's full-size
   one squeezed onto 2010's narrow advance ran into its neighbours).
+A sign printed at two widths has a variant (TWO_WIDTHS, the character and VARIANT, a variation sequence in the cmap's
+format 14: its own glyph, uniXXXX.v, kerned with nothing): × and − Trebuchet 2010's record where Symbol's design is the
+plain one, the middle dot on a full stop's advance (a raised full stop); its source "2010".
 Every style has the same characters (a character only some styles' sources have is derived or made in the others,
 or the build stops naming it). The made glyphs' widths are Trebuchet 2010's where the papers print the character in
 it, else what their construction gives (a superscript or subscript digit the 1998 font's ¹'s). Kerning is measured from
@@ -128,6 +131,9 @@ BARS = {"Regular": {"x": {"–": (0.0, 0.5), "—": (0.0, 1.0), "―": (0.0, 1.0
 REGISTERED = {"left": 0.018, "bottom": 0.320, "top": 0.736, "adv": 0.451}
                                                                       # (the Royal Society of Chemistry's font): its
                                                                       # width, its ink's top, its shafts' centres
+VARIANT = "\ufe00"       # a sign printed at two widths: its other one, the character and this selector (docs/fonts.md)
+TWO_WIDTHS = "×−"       # (printed in Symbol 1,457 and 3,631 times, in Trebuchet 2010 305 and 171: Symbol's the plain ones,
+                        #  2010's the variants; a raised full stop is the middle dot's, on a full stop's advance)
 KERN_MIN = 5            # thousandths of an em: smaller offsets are rounding, not kerning
 KERN_AGREE = 0.75       # share of a pair's occurrences within KERN_MIN of its median (A’: 6 of 8 at −0.09 em, 2 at −0.08)
 KERN_ONE = 10           # thousandths of an em: a pair printed once is the font's kerning when kerned this much (the
@@ -515,8 +521,9 @@ def registered(rec):
 
 def choose(style, widths, printed, sym, extras):
     """one style's characters: ({character: record}, {character: source}, {character: Trebuchet 2010's advance} for
-    those printed in it that are drawn later (made or derived))"""
-    recs, source, want10 = {}, {}, {}
+    those printed in it that are drawn later (made or derived), {character: record} the variants of TWO_WIDTHS: the
+    2010 record of a sign Symbol's design takes)"""
+    recs, source, want10, variants = {}, {}, {}, {}
     for c, rec in traced("trebuchet", style).items():
         recs[c], source[c] = rec, "ms"
     for u, advs in widths.get(style, {}).items():
@@ -528,12 +535,14 @@ def choose(style, widths, printed, sym, extras):
     for c, rec in sym.items():
         if ord(c) > 0x7F and ord(c) not in PIECES and not c.isspace():
             if printed["symbol"][ord(c)] > printed["2010"][ord(c)] or source.get(c) != "2010":
+                if c in TWO_WIDTHS and source.get(c) == "2010":
+                    variants[c] = recs[c]
                 recs[c], source[c] = rec, "symbol"
     for family, glyphs in extras.items():
         for c, rec in glyphs.items():
             if c not in recs and not c.isspace() and ord(c) not in PIECES:   # (MT Extra's arrow extender too: a
                 recs[c], source[c] = rec, family                              #  piece the converter reads as maths)
-    return recs, source, want10
+    return recs, source, want10, variants
 
 
 def derive(recs, source, spaces, want10):
@@ -563,9 +572,11 @@ def slant(rec):
     return round(-math.degrees(math.atan2(xh - xl, yh - yl)), 1)
 
 
-def write(style, recs, path):
+def write(style, recs, path, variants=None):
     """a TrueType font of the records, sqa-font's names and vertical metrics: characters drawn alike share a glyph (Latin
-    O and Greek Ο; a derived character and its model: a pair kerned is kerned for each), named uniXXXX by the first"""
+    O and Greek Ο; a derived character and its model: a pair kerned is kerned for each), named uniXXXX by the first; a
+    variant (variants: {character: record}) a glyph of its own, uniXXXX.v, reached by the character and VARIANT (a
+    variation sequence, the cmap's format 14)"""
     names, by_shape = {}, {}
     for c in sorted(recs):
         key = (repr(recs[c]["ops"]), recs[c]["adv"])
@@ -574,14 +585,16 @@ def write(style, recs, path):
     notdef = TTGlyphPen(None)                         # (an empty box: a missing character)
     _replay(rect(100, 0, 900, 1400) + rect(180, 80, 820, 1320, clockwise=False), notdef)
     glyphs[".notdef"], hmtx[".notdef"] = notdef.glyph(), (1000, 100)
-    for c, n in names.items():
+    vnames = {c: f"{names[c]}.v" for c in variants or {} if c in names}
+    for c, n in [*names.items(), *vnames.items()]:
         if n not in glyphs:
+            rec = variants[c] if n.endswith(".v") else recs[c]
             pen = TTGlyphPen(None)
-            _replay(recs[c]["ops"], Cu2QuPen(pen, MAX_ERR, reverse_direction=False))
-            glyphs[n], hmtx[n] = pen.glyph(), (recs[c]["adv"], 0)
+            _replay(rec["ops"], Cu2QuPen(pen, MAX_ERR, reverse_direction=False))
+            glyphs[n], hmtx[n] = pen.glyph(), (rec["adv"], 0)
     fb = FontBuilder(UPEM, isTTF=True)
     fb.setupGlyphOrder(list(glyphs))
-    fb.setupCharacterMap({ord(c): n for c, n in names.items()})
+    fb.setupCharacterMap({ord(c): n for c, n in names.items()}, uvs=[(ord(c), ord(VARIANT), n) for c, n in sorted(vnames.items())] or None)
     fb.setupGlyf(glyphs)
     glyf = fb.font["glyf"]
     for n in glyphs:                                  # (left side bearings from the outlines' own boxes)
@@ -746,7 +759,7 @@ def build(out_dir, pdfs=None):
     sym, extras, arrow = traced("symbol", "Regular"), {f: traced(f, "Regular") for f in EXTRAS}, harpoon()
     chosen = {}
     for style in STYLES:
-        recs, source, want10 = choose(style, widths, printed, sym, extras)
+        recs, source, want10, variants = choose(style, widths, printed, sym, extras)
         derive(recs, source, spaces[style] or spaces["Regular"], want10)
         for c, rec in made(recs, want10, arrow).items():
             recs[c], source[c] = rec, "made"
@@ -754,18 +767,22 @@ def build(out_dir, pdfs=None):
         for c, rec in bars(style, recs).items():
             recs[c], source[c] = rec, "made"
         recs["®"], source["®"] = registered(recs["®"]), "made"
-        chosen[style] = (recs, source, kerned)
-    everywhere = set.intersection(*(set(recs) for recs, _, _ in chosen.values()))
-    for style, (recs, _, _) in chosen.items():
+        if "·" in recs and "." in recs:               # (a raised full stop: the middle dot it stands for, on its advance)
+            variants["·"] = refit(recs["·"], recs["."]["adv"])
+        for c in variants:
+            source[c + VARIANT] = "2010"
+        chosen[style] = (recs, source, kerned, variants)
+    everywhere = set.intersection(*(set(recs) for recs, _, _, _ in chosen.values()))
+    for style, (recs, _, _, _) in chosen.items():
         if set(recs) - everywhere:
             raise SystemExit(f"{style} has characters other styles lack: "
                              + " ".join(f"U+{ord(c):04X}" for c in sorted(set(recs) - everywhere))
                              + " (give them a DERIVED entry, or a source in every style)")
     os.makedirs(out_dir, exist_ok=True)
     out, all_metrics, record = {}, {}, {}
-    for style, (recs, source, from10) in chosen.items():
+    for style, (recs, source, from10, variants) in chosen.items():
         path = os.path.join(out_dir, f"{FAMILY}-{style}.ttf")
-        write(style, recs, path)
+        write(style, recs, path, variants)
         font = TTFont(path)
         for u in add_circled(font, style):
             source[chr(u)] = "made"
@@ -775,10 +792,11 @@ def build(out_dir, pdfs=None):
         font.save(path)
         _woff2(path)
         all_metrics[style] = metrics(TTFont(path), pairs)
+        all_metrics[style]["adv"].update({c + VARIANT: rec["adv"] for c, rec in variants.items()})
         record[style] = {c: source[c] for c in sorted(source)}
         counts = Counter(source.values())
         out[style] = {"chars": len(source), **{s: counts.get(s, 0) for s in ("2010", "ms", "symbol", *EXTRAS, "derived", "made")},
-                      "kern_pairs": len(pairs)}
+                      "kern_pairs": len(pairs), "variants": len(variants)}
     regular = TTFont(os.path.join(out_dir, f"{FAMILY}-Regular.ttf"))
     for prefix, family, traced_family in CUTS:
         for style, (font, n, pairs) in build_cut(out_dir, {ord(c) for c in everywhere} - set(CIRCLED), regular, traced_family,

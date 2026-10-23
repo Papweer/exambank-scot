@@ -32,7 +32,7 @@ type Compared = { frames: Record<string, { words?: Check; pictures?: Check; coll
 export interface SideTodo { why: string[]; by: "comparison" | "checks"; marks?: Mark[]; digest: string }
 export interface ReviewEntry { id: string; type?: string; marks?: number; paper: string; ms?: string; reset: Record<string, boolean>; todo: Record<string, SideTodo> }
 
-const VISIBLE = ["b", "i", "u", "sup", "sub", "size", "color", "font", "sy", "kern"] as const;   // (letter spacing is invisible by design)
+const VISIBLE = ["b", "i", "u", "sup", "sub", "size", "color", "font", "sx", "sy"] as const;   // (tracking is invisible by design)
 
 /** the frames a side shows, by key: the paper's pieces; the scheme's frames and its header */
 export const framesOf = (q: Question, side: "paper" | "ms"): Record<string, Frame> =>

@@ -16,14 +16,14 @@ const { face: txFace, getMetrics } = CORE.fontmetrics;
 let ET = null;                                              // the text being typed in: {ref, a, f (anchor, focus: {p, i}), style, comp, …}
 
 // (a paragraph as atoms and its re-breaking: core/rebreak.js)
-const { TX_STYLE, txAtoms, txKey, txBareBreaks, txRuns, txIsSpace, txStyleOf, txMeasure, txLineRanges, TX_OVER, txFurthest, txBrAfter, txRebreak, txReflow } = CORE.rebreak;
+const { TX_STYLE, txParaStyle, txAtoms, txKey, txBareBreaks, txRuns, txIsSpace, txStyleOf, txMeasure, txLineRanges, TX_OVER, txFurthest, txBrAfter, txRebreak, txReflow } = CORE.rebreak;
 const txShift = (soft, at, n) => new Set([...soft].filter(i => n >= 0 || i <= at || i > at - n).map(i => i > at ? i + n : i));
 // A paragraph's content (its characters with their styles, a formula, a break by force): typed back to what it was
 // when the typing began, it takes back its lines as they were.
 const txContent = atoms => atoms.map(a => a.c === " " ? " " : a.c != null ? `${a.c}\u0001${txKey(a.st)}` : JSON.stringify(a)).join("\u0002");   // (a space's style is not seen)
 function txWrite(o, p, atoms, soft, from, st) {             // a paragraph's atoms back into its runs, re-broken
   const para = o.paras[p], bare = txBareBreaks(o), was = ET?.startParas?.get(txContent(atoms));
-  para.runs = was ? JSON.parse(was) : txRuns(atoms, txRebreak(atoms, soft, from, o.w, para.hang || 0, st), bare);
+  para.runs = was ? JSON.parse(was) : txRuns(atoms, txRebreak(atoms, soft, from, o.w, para.hang || 0, txParaStyle(para, st)), bare);
   return para;
 }
 
@@ -218,7 +218,7 @@ function txX(L, i, st) {
     if (i < s0 || i > s0 + len) continue;
     if (!("s" in r)) return i === s0 ? pr.x : pr.x + pr.width;
     const pre = Array.from(r.s).slice(0, i - s0).join(""), sz = txSize(r, st);
-    return pr.x + textWidth(pre, txFace(r), sz, r.kern !== 0) + (pr.spacing || 0) * (pre.match(/ /g) || []).length + (r.ls || 0) * sz * (i - s0);
+    return pr.x + (textWidth(pre, txFace(r), sz) + ((r.track ?? L.track ?? 0) / 1000) * sz * (i - s0)) * (r.sx ?? 1) + (pr.spacing || 0) * (pre.match(/ /g) || []).length;
   }
   return i <= L.s ? L.x : L.x + L.width;
 }
@@ -401,7 +401,7 @@ function txCeRender() {                                     // the lines as the 
       if ("tex" in r) { const mb = mathsBox(r, sz); return `<span class="ed-cem" contenteditable="false" data-a="${s0}" style="width:${pr.width}px;height:${mb ? mb.h + mb.d : sz}px;vertical-align:${-(mb?.d || 0)}px">${mb?.svg || ""}</span>`; }
       if (!("s" in r)) return "";
       const shift = CORE.layout.scriptShift(r, st);
-      return `<span data-a="${s0}" style="font-size:${sz}px;line-height:${a + d};${r.font ? `font-family:${CORE.fontmetrics.family(r)};` : ""}${r.b ? "font-weight:bold;" : ""}${r.i ? "font-style:italic;" : ""}${r.u ? "text-decoration:underline;" : ""}${shift ? `position:relative;top:${shift}px;` : ""}${pr.spacing ? `word-spacing:${pr.spacing}px;` : ""}${r.ls ? `letter-spacing:${r.ls}em;` : ""}${r.kern === 0 ? "font-kerning:none;" : ""}">${esc(r.s)}</span>`;
+      return `<span data-a="${s0}" style="font-size:${sz}px;line-height:${a + d};${r.font ? `font-family:${CORE.fontmetrics.family(r)};` : ""}${r.b ? "font-weight:bold;" : ""}${r.i ? "font-style:italic;" : ""}${r.u ? "text-decoration:underline;" : ""}${shift ? `position:relative;top:${shift}px;` : ""}${pr.spacing ? `word-spacing:${pr.spacing}px;` : ""}${(r.track ?? L.track) ? `letter-spacing:${(r.track ?? L.track) / 1000}em;` : ""}">${esc(r.s)}</span>`;
     }).join("");
     const top = L.baseline - txBaselineIn({}, st.size);
     return `<div class="ed-cel" data-p="${L.p}" data-s="${L.s}" data-e="${L.e}" style="left:${L.x}px;top:${top}px;font-size:${st.size}px;line-height:${a + d}">${spans || "<br>"}</div>`;
