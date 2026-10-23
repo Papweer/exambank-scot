@@ -456,7 +456,7 @@ one part's row used by the next, with nothing across the border, is reviewed lik
 
 | # | Task | Files | Depends | Check |
 |---|---|---|---|---|
-| 5.1 | The ledger and membership | `structure/claims.ts`, `regions.ts` | 3.8, 4.7 | tests; N5 D&M: every item of every question claimed by membership or furniture. |
+| 5.1 | The ledger and membership | `structure/claims.ts`, `regions.ts` | 3.8, 4.7 | tests; N5 D&M: every item of every question claimed by membership or furniture. Done: the ledger (`claims.ts`), membership (`regions.ts`), `claimSide` (`region.ts`: furniture in, members, the rest `OUTSIDE`; a scheme's head region a piece of its own, last) and the `claims` stage. N5 D&M, 102 questions: every item in a question's regions one piece's; 127 items in two questions' regions, all thin rules (row borders two scheme rows share, each row's frame drawing them); 788 in no question, none content (the schemes' opening heading, repeated column headers and "Total marks" rows, a version note, two margin bars). Page reading and document measures are charged to the document (`ctx.page`, `ctx.measures`). |
 | 5.2 | Slots | `structure/slots.ts` | 5.1, 3.6 | Slots equal Python's (number, labels, marks) on N5 D&M and Higher GC. |
 | 5.3 | Tables and the scheme frame | `structure/tables.ts` | 5.1 | `tables.test.ts`; tables equal Python's (cells, spans) on N5 D&M and Higher GC schemes, classes only. |
 | 5.4 | Decorations, answer space, working notes | `structure/decorations.ts`, `answers.ts` | 5.3 | Answer spaces equal Python's (`_space`, `_space_style`) on N5 D&M. |

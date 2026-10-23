@@ -2,10 +2,15 @@
 // list picks what runs and the context makes what they need once. A stage's error becomes its failure, naming the
 // node it came from; the others still run.
 //   STAGES: name -> stage; STAGE_ORDER: the order they run in; runStages(ctx, names) -> Report[]
-// The stages so far: "spec" (the question's index entry read and every region on a page of its document). The
-// structure, assembly and checks add theirs (stage2-structure.md, stage2-assembly.md, stage2-output.md).
+// The stages so far: "spec" (the question's index entry read and every region on a page of its document); "claims"
+// (each side's ledger: furniture, membership, OUTSIDE; counts of each, an item of a piece left unclaimed a failure
+// once the structure steps exist). The structure, assembly and checks add theirs (stage2-structure.md,
+// stage2-assembly.md, stage2-output.md).
 
 import { Code, PipelineError } from "../core/errors.ts";
+import { isSpace } from "../core/chars.ts";
+import { ItemKind, Why } from "../structure/claims.ts";
+import { claimSide } from "../structure/region.ts";
 import type { QuestionContext } from "./context.ts";
 import type { Failure } from "./worker.ts";
 
@@ -26,8 +31,30 @@ export const STAGES: Readonly<Record<string, Stage>> = {
     }
     return { failures, counts: { pieces: spec.pieces.length, msPieces: spec.msPieces.length, regions } };
   },
+  claims(ctx) {
+    const counts: Record<string, number> = {};
+    for (const side of ["paper", "ms"] as const) {
+      if (side === "ms" && !ctx.spec().msPieces.length && !ctx.spec().head) continue;
+      const s = ctx.node(`side:${side}`, () => claimSide(ctx, side)), d = ctx.doc(s.doc);
+      let members = 0, furniture = 0, outside = 0;
+      for (const [page, m] of s.members) {
+        const g = d.page(page).glyphs;
+        for (const [kind, of] of [[ItemKind.GLYPH, m.glyph], [ItemKind.DRAWING, m.drawing], [ItemKind.PICTURE, m.picture]] as const) {
+          for (let i = 0; i < of.length; i++) {
+            if (kind === ItemKind.GLYPH && isSpace(g.c[i]!)) continue;
+            const why = s.claims.why(kind, page, i);
+            if (why === Why.FURNITURE) furniture++;
+            else if (why === Why.OUTSIDE) outside++;
+            else if (of[i]! >= 0) members++;
+          }
+        }
+      }
+      Object.assign(counts, { [`${side}.members`]: members, [`${side}.furniture`]: furniture, [`${side}.outside`]: outside });
+    }
+    return { failures: [], counts };
+  },
 };
-export const STAGE_ORDER: readonly string[] = ["spec"];
+export const STAGE_ORDER: readonly string[] = ["spec", "claims"];
 
 export function runStages(ctx: QuestionContext, names: readonly string[]): Report[] {
   return names.map((stage) => {

@@ -3,7 +3,8 @@
 // many stages ask; each node's own time is kept (its children's and its documents' loading taken out), and a
 // document's loading is charged to the document, so the slow lists show questions, not whichever came first.
 //   new QuestionContext(course, id, env, at?): at(node) is told each node as it starts (the watchdog's "where")
-//   ctx.node(name, make) -> make()'s value, once; ctx.doc(source); ctx.names(); ctx.spec()
+//   ctx.node(name, make) -> make()'s value, once; ctx.doc(source); ctx.page(source, i); ctx.measures(source);
+//   ctx.names(); ctx.spec()
 //   ctx.times: own ms per node; ctx.docTimes: ms per document loaded; ctx.failedAt: the node an error came from
 //   workerEnv(bytes): a worker's documents (least recently used out past `bytes`) and name tables, shared by its tasks
 // PIPELINE_FREEZE=1 deep-freezes each node's value, to catch a stage changing another's (documents are not frozen:
@@ -11,8 +12,9 @@
 
 import type { Course, QuestionId, SourceName } from "../core/course.ts";
 import { questionSpec, type QuestionSpec } from "../index/spec.ts";
+import { docMeasures, type DocMeasures } from "../measures/document.ts";
 import { buildNames, type NameTable } from "../pdf/names.ts";
-import { loadDoc, type DocModel } from "../pdf/page.ts";
+import { loadDoc, type DocModel, type PageModel } from "../pdf/page.ts";
 
 export const DOC_BYTES = 400e6;      // a worker's documents, at most (about: 3 × their raw traces' arrays)
 const FREEZE = process.env.PIPELINE_FREEZE === "1";
@@ -20,6 +22,7 @@ const FREEZE = process.env.PIPELINE_FREEZE === "1";
 export interface WorkerEnv {
   names(course: Course): NameTable;
   doc(course: Course, source: SourceName): { doc: DocModel; ms: number };   // ms: its loading, 0 when held
+  measures(course: Course, source: SourceName): { measures: DocMeasures; ms: number };   // (kept with its document)
 }
 
 /** the bytes of a value's typed arrays */
@@ -33,7 +36,7 @@ function arrayBytes(v: unknown, seen = new Set<unknown>()): number {
 }
 
 export function workerEnv(limit = DOC_BYTES): WorkerEnv {
-  const names = new Map<string, NameTable>(), docs = new Map<string, { doc: DocModel; bytes: number }>();   // (in use order)
+  const names = new Map<string, NameTable>(), docs = new Map<string, { doc: DocModel; bytes: number; measures?: DocMeasures }>();   // (in use order)
   let held = 0;
   const env: WorkerEnv = {
     names(course) {
@@ -53,6 +56,13 @@ export function workerEnv(limit = DOC_BYTES): WorkerEnv {
         held -= v.bytes;
       }
       return { doc, ms: performance.now() - t0 };
+    },
+    measures(course, source) {
+      const { doc, ms } = env.doc(course, source), held = docs.get(`${course.id}/${source}`)!;
+      if (held.measures) return { measures: held.measures, ms };
+      const t0 = performance.now();
+      held.measures = docMeasures(doc, env.names(course));
+      return { measures: held.measures, ms: ms + performance.now() - t0 };
     },
   };
   return env;
@@ -113,6 +123,28 @@ export class QuestionContext {
     if (this.open.length) this.open[this.open.length - 1]! += performance.now() - t0;   // (not the asking node's own time)
     this.memo.set(key, doc);
     return doc;
+  }
+
+  /** a page of a document, read on first use: its reading charged to the document */
+  page(source: SourceName, i: number): PageModel {
+    const doc = this.doc(source), t0 = performance.now(), pg = doc.page(i), ms = performance.now() - t0;
+    if (ms > 0.05) {
+      this.docTimes.set(source, (this.docTimes.get(source) ?? 0) + ms);
+      if (this.open.length) this.open[this.open.length - 1]! += ms;
+    }
+    return pg;
+  }
+
+  /** the document's measures (furniture, profiles), charged to the document as its loading is */
+  measures(source: SourceName): DocMeasures {
+    const key = `measures:${source}`;
+    if (this.memo.has(key)) return this.memo.get(key) as DocMeasures;
+    this.at?.(key);
+    const t0 = performance.now(), { measures, ms } = this.env.measures(this.course, source);
+    if (ms) this.docTimes.set(source, (this.docTimes.get(source) ?? 0) + ms);
+    if (this.open.length) this.open[this.open.length - 1]! += performance.now() - t0;
+    this.memo.set(key, measures);
+    return measures;
   }
 
   names(): NameTable {

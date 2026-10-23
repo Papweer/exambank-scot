@@ -8,6 +8,7 @@ const spin = (ms: number) => { const t = performance.now(); while (performance.n
 const fakeEnv = (loadMs: number): WorkerEnv => ({
   names: () => { throw new Error("not used"); },
   doc: () => { spin(loadMs); return { doc: { pages: 1 } as never, ms: loadMs }; },
+  measures: () => { throw new Error("not used"); },
 });
 
 test("context: nodes made once, own time without children or document loading, the failing node named", () => {
@@ -26,7 +27,7 @@ test("context: nodes made once, own time without children or document loading, t
 
 test("stages: the spec stage on a real question; an unknown node's error becomes the stage's failure", () => {
   const course = loadCourse("n5-design-and-manufacture"), id = course.ids()[0]!;
-  const env: WorkerEnv = { names: () => { throw new Error("not used"); }, doc: () => ({ doc: { pages: 99 } as never, ms: 0 }) };
+  const env: WorkerEnv = { names: () => { throw new Error("not used"); }, doc: () => ({ doc: { pages: 99 } as never, ms: 0 }), measures: () => { throw new Error("not used"); } };
   const [spec] = runStages(new QuestionContext(course, id, env), ["spec"]);
   assert.equal(spec!.ok, true);
   assert.ok(spec!.counts.regions! > 0);

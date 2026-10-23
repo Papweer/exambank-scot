@@ -33,7 +33,8 @@ export class Reports {
       report: this.db.prepare("INSERT OR REPLACE INTO report (qid, stage, ok, failures, counts, digest, run) VALUES (?, ?, ?, ?, ?, ?, ?)"),
       clear: this.db.prepare("DELETE FROM time WHERE qid = ?"),
       time: this.db.prepare("INSERT OR REPLACE INTO time (qid, node, ms, run) VALUES (?, ?, ?, ?)"),
-      doc: this.db.prepare("INSERT OR REPLACE INTO doc_time (source, node, ms, run) VALUES (?, ?, ?, ?)"),
+      doc: this.db.prepare(`INSERT INTO doc_time (source, node, ms, run) VALUES (?, ?, ?, ?) ON CONFLICT(source, node) DO UPDATE SET
+                            ms = CASE WHEN run = excluded.run THEN max(ms, excluded.ms) ELSE excluded.ms END, run = excluded.run`),   // (its slowest load this run)
     };
   }
 
