@@ -78,7 +78,8 @@ type Named<T> = { [K in keyof T]: T[K] extends ObjIR[] ? string[] : T[K] extends
   : { piece: string; ids: string[]; what: string[]; at: number[] }[] };
 export interface Work {
   objects: Record<string, { at: number[]; region: number; page: number; box: number[]; origin?: number[]; letters?: number[]; lb?: number[]; lh?: string;
-    fill?: unknown; mark?: true; far?: true; long?: true; raised?: number[]; raster?: true }>;   // (page, box, origin: as printed; lb, lh:
+    fill?: unknown; mark?: true; far?: true; long?: true; raised?: number[]; raster?: true;
+    formulas?: { page: number; box: number[]; base: number; size: number; glyphs: number[]; drawings: number[] }[] }>;   // (page, box, origin: as printed; lb, lh:
                                     // each letter's box about its baseline (a turned text's about its printed corner, origin, along its
                                     // line) and its face, faceCode's; raised: the letters printed as a raised full stop and drawn as the
                                     // middle dot they stand for (a decimal point: the papers' slip, flagged for review))
@@ -181,7 +182,8 @@ export function assembleQuestion(ctx: QuestionContext): { question: Json; work: 
     mOut = t.style;
   }
   const ids = new Map<ObjIR, string>(), maths: Record<string, MathsEntry> = {};
-  let next = 1, figs = 0, textSize = pOut.size;     // (the text size of the frame being written: its formulas' entries')
+  let next = 1, figs = 0, textSize = pOut.size, textSide: Side | null = null;   // (the frame being written's text size and side:
+                                                                                 //  its formulas' entries and print)
   const hooks = cmykHook();
   const figureSrc = (fig: number): string => {          // (its file made by replay, named in the order written)
     const { s, f } = figureOf.get(fig)!, pg = ctx.page(s.doc, f.page), paints = paintsIn(pg, f.cluster);   // (the white painted inside its box: drawn by it)
@@ -199,7 +201,12 @@ export function assembleQuestion(ctx: QuestionContext): { question: Json; work: 
       ...(o.t === "text" && o.mark ? { mark: true as const } : {}), ...(o.t === "group" && o.far ? { far: true as const } : {}), ...(o.t === "group" && o.long ? { long: true as const } : {}) };   // (a figure's labels far off, long: for review)
     const kids = (xs: ObjIR[]) => [...xs].sort((a, b) => a.y - b.y || a.x - b.x).map((c) => out(c, region));
     switch (o.t) {
-      case "text": for (const p of o.paras) mathsOf(p.runs, o.size ?? textSize, maths);   // (its formulas as the site draws them)
+      case "text": for (const p of o.paras) mathsOf(p.runs, o.size ?? textSize, maths);   // (its formulas as the site draws them,
+        if (textSide) {                                //  and as printed, for the comparison: in the order drawn)
+          const fs = o.paras.flatMap((p) => p.runs).filter((r) => r._f !== undefined).map((r) => textSide!.formulas[r._f!]!);
+          if (fs.length) work.objects[id]!.formulas = fs.map((f) => ({ page: f.page, box: f.box.map(r2), base: r2(f.baseline), size: r2(f.size),
+            glyphs: f.glyphs.filter((g) => g.k >= 0).map((g) => g.k), drawings: f.drawings }));
+        }
         return { ...base, w: r2(o.w), paras: o.paras.map((p) => ({ ...paraTrack(p.runs, p.kern), ...(p.hang ? { hang: p.hang } : {}), ...(p.align ? { align: p.align } : {}) })),
         ...(o.rot !== undefined ? { rot: o.rot } : {}), ...(o.size !== undefined ? { size: o.size } : {}), ...(o.lf !== undefined ? { lf: o.lf } : {}), ...(o.ps !== undefined ? { ps: o.ps } : {}) };
       case "slot": return { ...base, k: o.k, ...(o.k !== "num" ? { part: o.part ?? null } : {}), ...(o.steps ? { steps: o.steps } : {}) };
@@ -234,7 +241,7 @@ export function assembleQuestion(ctx: QuestionContext): { question: Json; work: 
     return { h: printedH.get(f) ?? f.h, ...(x0 < -0.1 ? { x0: r2(x0) } : {}), objects };
   };
   const frame = (f: FrameIR, extra: Json = {}, s: Side | null = null): Json => {
-    textSize = (f.side === "paper" ? pOut : mOut ?? pOut).size;
+    textSize = (f.side === "paper" ? pOut : mOut ?? pOut).size; textSide = s;
     if (s) work.planes[f.side === "paper" ? `paper/${f.key}` : f.side === "head" ? "ms/head" : `ms/${f.key}`] = frameSelections(ctx, s, f.key, f.regions,
       f.objects.filter((o) => o.t === "shape").map((o) => o.printed));   // (its shapes: answer rules drawn as printed among them)
     const objs = f.objects.map((o, k) => [o, k] as const).sort(([a], [b]) => a.y - b.y || a.x - b.x);

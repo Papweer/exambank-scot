@@ -18,6 +18,9 @@
 //   circled number is not checked (its ring is drawing in print, text here, as in the words).
 // - slots: what a scheme's frame shows in each slot (scheme.js's filled()) against what it printed.
 // - overrun: a line drawn past its text's width by DRIFT that meets another object or printed ink.
+// - formulas: each formula as the page drew it (the blue plane) against its printed ink by the formula look (its
+//   drawing in the browser and its look against the print), and in a frame not re-set its place: its start and
+//   baseline FORMULA_POS pt from where printed at most.
 // Text drawn over text is not a check of its own: in place (a house frame) a word off its print fails, and re-set
 // text's overlaps are the re-set check's (reset/overlaps.ts).
 
@@ -26,6 +29,7 @@ import { walk } from "../../site/js/core/frame.js";
 import { filled } from "../../site/js/core/scheme.js";
 import { and, andNot, at, blobs, count, crop, dilate, erode, labels, LIGHT_INK, mask, or, place, rectMask, sample, shift as shiftMask, unset, type Mask, type Plane } from "../look/ink.ts";
 import { checkText, TOL, type TextInput } from "./words.ts";
+import { lookAt, type Ink } from "../look/formula.ts";
 import { SCALE } from "../render/layers.ts";
 import type { ExportFrame } from "./original.ts";
 import { r2 } from "../core/geom.ts";
@@ -41,14 +45,19 @@ const MIN_INK = 20;                 // px: a picture printing less is not compar
 const TURN_MARGIN = 1;              // em round a turned text's own frame
 const LINES_INK = 180;              // a rule or shape this dark is a line (a light fill is not)
 const TONE = 40;                    // grey levels: a raster picture's pixel this near the drawn one's is explained
+const FORMULA_PAD = 0.3;            // em round a drawn formula's box (its glyphs reach past MathJax's box)
+const FORMULA_INK = 170;            // the formula look's ink (look/formula.ts)
+const FORMULA_POS = 1.0;            // pt: a formula drawn this far from where printed is off its place
 
 type Box = [number, number, number, number];
 type Obj = { id?: string; t: string; x?: number; y?: number; w?: number; h?: number; k?: string; part?: string | null; rot?: number; paras?: { runs: { s?: string }[]; align?: string }[];
   cols?: number[]; rows?: number[]; cells?: { r: number; c: number; children: Obj[] }[]; children?: Obj[]; size?: number; _fill?: { s?: string } | null; [k: string]: unknown };
 export interface Bad { id: string; why: string; box: number[]; text?: string; area?: number }
 export interface Check { n: number; bad: Bad[] }
-export interface FrameReport { words: Check; pictures: Check; collisions: Check; slots: Check; overrun: Check; lines: Check; objects: { n: number; cleared: number } }
-export interface WorkObject { region: number; page: number; box: number[]; origin?: number[]; letters?: number[]; lb?: number[]; lh?: string; raised?: number[]; raster?: true; fill?: { s?: string } }   // (lb, lh:
+export interface FrameReport { words: Check; pictures: Check; collisions: Check; slots: Check; overrun: Check; lines: Check; formulas: Check; objects: { n: number; cleared: number } }
+export interface WorkFormula { page: number; box: number[]; base: number; size: number; glyphs: number[]; drawings: number[] }
+export interface WorkObject { region: number; page: number; box: number[]; origin?: number[]; letters?: number[]; lb?: number[]; lh?: string; raised?: number[]; raster?: true; fill?: { s?: string };
+  formulas?: WorkFormula[] }   // (lb, lh:
                                     // each letter's box about its baseline, page coordinates or a turned text's own from its origin, and its face)
 
 export interface FrameInput {
@@ -57,8 +66,10 @@ export interface FrameInput {
   style: Record<string, unknown> & { size: number };
   sameFace: boolean;                // printed in the face the site draws
   scale: number;                    // the site's size over the printed (a re-set document's)
-  drawn: { graphics: Plane; text: Plane };
+  drawn: { graphics: Plane; text: Plane; formulas?: Plane };
   printed: () => { text: Plane; lines: Plane };
+  formulaInk?: (pf: WorkFormula) => Ink;   // a formula's printed ink (look/formula.ts, by replay)
+  maths?: Record<string, number[][]>;      // where the page drew each text's formulas (the capture's meta)
   objects: Record<string, Box>;     // where the page drew each object (the frame's coordinates)
   work: Record<string, WorkObject>;
   slotFill?: Map<string, string>;   // a scheme frame: what each slot shows (filled())
@@ -112,7 +123,7 @@ export function checkFrame(f: FrameInput): FrameReport {
   };
   let printed: { text: Plane; lines: Plane } | null = null;
   const P = () => (printed ??= f.printed());
-  const rep: FrameReport = { words: { n: 0, bad: [] }, pictures: { n: 0, bad: [] }, collisions: { n: 0, bad: [] }, slots: { n: 0, bad: [] }, overrun: { n: 0, bad: [] }, lines: { n: 0, bad: [] }, objects: { n: 0, cleared: 0 } };
+  const rep: FrameReport = { words: { n: 0, bad: [] }, pictures: { n: 0, bad: [] }, collisions: { n: 0, bad: [] }, slots: { n: 0, bad: [] }, overrun: { n: 0, bad: [] }, lines: { n: 0, bad: [] }, formulas: { n: 0, bad: [] }, objects: { n: 0, cleared: 0 } };
   const all = placed(f.frame.objects);
   // words: every text's, a turned one's in its own frame (its planes sampled along its line)
   const sides = () => ({ printedText: P().text, printedLines: P().lines, drawnText: f.drawn.text, drawnGraphics: f.drawn.graphics });
@@ -139,6 +150,30 @@ export function checkFrame(f: FrameInput): FrameReport {
     const r = checkText(t);
     rep.words.n += r.n; rep.words.bad.push(...r.bad);
     if (r.n) { rep.objects.n++; if (!r.bad.length) rep.objects.cleared++; }
+  }
+  // formulas: each as the page drew it (the blue plane) against its print, aligned by the formula look, and in place
+  // its place in its text
+  if (f.drawn.formulas && f.formulaInk) for (const [o] of all) {
+    const fw = o.id ? f.work[o.id]?.formulas : undefined, drawnBoxes = o.id ? f.maths?.[o.id] : undefined, w = o.id ? f.work[o.id] : undefined;
+    if (!fw || !drawnBoxes || !w || o.rot !== undefined) continue;
+    fw.forEach((pf, i) => {
+      const b = drawnBoxes[i];
+      rep.formulas.n++;
+      if (!b) { rep.formulas.bad.push({ id: o.id!, why: "formula not drawn", box: box2(toFrame(w, pf.box)) }); return; }
+      const size = pf.size * f.scale, pad = FORMULA_PAD * size, base = b[1]! + b[4]!;
+      const c = crop(f.drawn.formulas!, px([b[0]! - pad, b[1]! - pad, b[2]! + pad, b[3]! + pad]));
+      let ink: Ink = { w: c.w, h: c.h, data: Uint8Array.from(c.data, (v) => (v < FORMULA_INK ? 1 : 0)), base: (base - (b[1]! - pad)) * S };
+      if (Math.abs(f.scale - 1) > 0.005) {            // (a re-set frame's: sampled at its printed size)
+        const k = 1 / f.scale, W = Math.max(1, Math.round(c.w * k)), H = Math.max(1, Math.round(c.h * k)), sm = sample(c, 0, 0, [1 / k, 0], [0, 1 / k], W, H);
+        ink = { w: W, h: H, data: Uint8Array.from(sm.data, (v) => (v < FORMULA_INK ? 1 : 0)), base: ink.base * k };
+      }
+      const look = lookAt(f.formulaInk!(pf), ink, pf.size, S);
+      if (!look.ok) rep.formulas.bad.push({ id: o.id!, why: `formula drawn unlike its print: ${look.why}`, box: box2(b.slice(0, 4)) });
+      if (Math.abs(f.scale - 1) <= 0.005) {            // (in place: where drawn in the frame, against where printed)
+        const at = toFrame(w, [pf.box[0]!, pf.base, pf.box[0]!, pf.base]), dx = b[0]! - at[0], dy = base - at[1];
+        if (Math.hypot(dx, dy) > FORMULA_POS) rep.formulas.bad.push({ id: o.id!, why: `formula drawn ${r2(dx)} pt along and ${r2(dy)} pt down from its printed place`, box: box2(b.slice(0, 4)) });
+      }
+    });
   }
   // pictures
   for (const [o, ox, oy] of all) {

@@ -73,6 +73,7 @@ function formula(run, x, baseline, sz) {
   const m = mathsBox(run, sz);
   const el = document.createElement("span");
   el.className = "maths";
+  el.dataset.h = String(m && m.svg ? m.h : run._ph.h);  // (its height over its baseline: the comparison's)
   if (!m || !m.svg) {                                    // not typeset: its printed box, marked
     Object.assign(el.style, { position: "absolute", left: `${x}px`, top: `${baseline - run._ph.h}px`,
                               width: `${run._ph.w}px`, height: `${run._ph.h + run._ph.d}px` });

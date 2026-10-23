@@ -11,7 +11,7 @@
 // The reasons, as review.py's: a check not run; coverage's items and the paper's totals, marks or neighbours; the
 // layout check's lines where nothing compares them; the structure's and the re-setting's failures; paragraphs re-set
 // and re-broken; the comparison's failures (a house paper's words that fail leave its objects not cleared; elsewhere
-// words, pictures, collisions, slots, overruns and rules are what the eye should check), or not compared; figures with
+// words, pictures, collisions, slots, overruns, rules and formulas are what the eye should check), or not compared; figures with
 // labels far off or long; texts whose raised full stop (a decimal point) is drawn as a middle dot. A reason with a
 // place is marked there: a line found by its text, an object by its id, a box in its frame.
 
@@ -30,7 +30,7 @@ type Question = { id: string; type?: string; marks?: number; source: { paper: st
   style?: Record<string, unknown>; ms_style?: Record<string, unknown> };
 export interface Mark { piece: string; box: number[]; title: string }
 type Check = { bad: { id: string; why: string; box: number[] }[] };
-type Compared = { frames: Record<string, { words?: Check; pictures?: Check; collisions?: Check; slots?: Check; overrun?: Check; lines?: Check }> };
+type Compared = { frames: Record<string, { words?: Check; pictures?: Check; collisions?: Check; slots?: Check; overrun?: Check; lines?: Check; formulas?: Check }> };
 export interface SideTodo { why: string[]; by: "comparison" | "checks"; marks?: Mark[]; digest: string }
 export interface ReviewEntry { id: string; type?: string; marks?: number; paper: string; ms?: string; reset: Record<string, boolean>; todo: Record<string, SideTodo> }
 
@@ -140,6 +140,11 @@ export function reviewEntry(q: Question, work: { objects?: Record<string, { far?
         for (const l of lines) marks.push(...at.line(l.piece, String((l as { text?: string }).text ?? ""), `layout check: ${l.message}`));
       }
       for (const l of mine(reports.get("spacing"))) { why.push(l.message); marks.push(...at.line(l.piece, String((l as { text?: string }).text ?? ""), `spacing: ${l.message}`)); }
+      const maths = mine(reports.get("maths"));        // (the maths check's formulas, by their worst reason)
+      for (const [code, what] of [["maths-compile", "not compiling"], ["maths-structure", "set otherwise than read"], ["maths-place", "set off their print"], ["maths-look", "drawn unlike their print"]] as const) {
+        const n = maths.filter((f) => f.code === code).length;
+        if (n) why.push(`maths: ${plural(n, "formula")} ${what}`);
+      }
       for (const f of [...mine(reports.get("export")), ...mine(reports.get("structure")), ...mine(reports.get("reset"))]) {
         why.push(f.message);
         const box = (f as { box?: number[] }).box;
@@ -161,10 +166,10 @@ export function reviewEntry(q: Question, work: { objects?: Record<string, { far?
       if (side === "paper" && !isReset) { const ids = new Set(words.map(([, b]) => b.id)); if (ids.size) why.push(`comparison: ${plural(ids.size, "object")} not cleared`); }
       else if (words.length) why.push(`look: ${plural(words.length, "word")} drawn unlike the print`);
       for (const [piece, b] of words) marks.push(...at.box(piece, b.box, `comparison: ${b.why}`));
-      for (const [kind, what] of [["pictures", "picture"], ["collisions", "text"], ["slots", "label"], ["overrun", "line"], ["lines", "rule"]] as const) {
+      for (const [kind, what] of [["pictures", "picture"], ["collisions", "text"], ["slots", "label"], ["overrun", "line"], ["lines", "rule"], ["formulas", "formula"]] as const) {
         const bad = items(kind);
         if (!bad.length) continue;
-        why.push(`look: ${plural(bad.length, what)} ${{ pictures: "not drawn as printed", collisions: "running into a line", slots: "not as printed", overrun: "running past their text", lines: "drawn or left out unlike the print" }[kind]}`);
+        why.push(`look: ${plural(bad.length, what)} ${{ pictures: "not drawn as printed", collisions: "running into a line", slots: "not as printed", overrun: "running past their text", lines: "drawn or left out unlike the print", formulas: "drawn unlike or away from the print" }[kind]}`);
         for (const [piece, b] of bad) marks.push(...at.box(piece, b.box, `look: ${b.why}`));
       }
     }

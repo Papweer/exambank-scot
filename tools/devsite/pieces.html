@@ -120,13 +120,15 @@ window.show = async (k) => {
     const col = columns[column], at = (el.frame || el).getBoundingClientRect(), ox = at.left + scrollX - col[0], oy = at.top + scrollY;
     const box = e => { const b = e.getBoundingClientRect(); return [b.left + scrollX - col[0] - ox, b.top + scrollY - oy, b.right + scrollX - col[0] - ox, b.bottom + scrollY - oy]; };
     const union = bs => bs.length ? [Math.min(...bs.map(b => b[0])), Math.min(...bs.map(b => b[1])), Math.max(...bs.map(b => b[2])), Math.max(...bs.map(b => b[3]))] : null;
-    const objects = {}, slots = {};
+    const objects = {}, slots = {}, maths = {};
     for (const o of el.querySelectorAll("[data-id]")) {         // (a text's box is its runs', a slot's its run's: theirs have no height)
       const kids = o.classList.contains("text") || o.classList.contains("slot") ? [...o.children].map(box) : [];
       objects[o.dataset.id] = union(kids) || box(o);
       if (o.classList.contains("slot")) slots[o.dataset.id] = o.textContent;
+      const fs = o.classList.contains("text") ? [...o.querySelectorAll(":scope > .maths")] : [];   // (its formulas in order: each
+      if (fs.length) maths[o.dataset.id] = fs.map(e => [...box(e), +e.dataset.h]);               //  box and its height over its baseline)
     }
-    return { key, column, clip: [clip[0] - col[0], clip[1], clip[2], clip[3]], origin: [ox, oy], objects, slots };
+    return { key, column, clip: [clip[0] - col[0], clip[1], clip[2], clip[3]], origin: [ox, oy], objects, slots, maths };
   }) };
 };
 </script>

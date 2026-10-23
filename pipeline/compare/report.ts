@@ -22,6 +22,7 @@ import { printedPlanes, type ExportFrame } from "./original.ts";
 import type { RegionPlanes } from "../render/layers.ts";
 import type { SourceName } from "../core/course.ts";
 import { planes } from "./planes.ts";
+import { printedInk } from "../look/formula.ts";
 import { SOURCES_FILE } from "./words.ts";
 
 export interface CompareReport { digest: string | null; checker: string; frames: Record<string, Omit<FrameReport, "objects">>; objects: { n: number; cleared: number } }
@@ -46,12 +47,13 @@ export function compareQuestion(ctx: QuestionContext, meta: DrawMeta, pngs: Uint
     if (!frame || !col || !face || !doc) continue;
     const style = (side === "paper" ? q.style : q.ms_style)!;
     const clip = fm.clip.map((v) => v * SCALE) as [number, number, number, number], at: [number, number, number, number] = [clip[0], clip[1], clip[0] + clip[2], clip[1] + clip[3] + FOOT * SCALE];   // (as the print: FOOT past its foot)
-    const drawn: { graphics: Plane; text: Plane } = { graphics: crop(col.graphics, at), text: crop(col.text, at) };
+    const drawn = { graphics: crop(col.graphics, at), text: crop(col.text, at), formulas: crop(col.formulas, at) };
     if (side === "ms") fills ??= schemeFills(q as never);
     const rep = checkFrame({
       key: fm.key, frame: frame as never, style: style as never, sameFace: face.house, scale: style.size / face.size,
       drawn, printed: () => printedPlanes(ctx, doc, frame, work.planes[fm.key] ?? [], { text: true, lines: true }) as { text: Plane; lines: Plane },
-      objects: fm.objects as never, work: work.objects,
+      objects: fm.objects as never, work: work.objects, ...(fm.maths ? { maths: fm.maths } : {}),
+      formulaInk: (pf) => printedInk(ctx, doc, pf.page, pf.glyphs, pf.drawings, pf.box as never, pf.base, pf.size),
       ...(side === "ms" && fills ? { slotFill: fills } : {}), ...hooks,
     });
     const { objects, ...checks } = rep;
