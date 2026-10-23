@@ -4,7 +4,8 @@
 // The measure: a glyph as the site draws it (drawnAs: sqa-font's, sqa-code's or sqa-serif's advances and kerning, a
 // code face's printed spacing its run's tracking), any other by its printed advance and the document's own kerning;
 // a space put back by the document's word space; a run's tracking and horizontal scale (a word a track correction
-// pins, core/corrections.ts, at its tracking). On a house document a line is measured whole (a Trebuchet MS line
+// pins, core/corrections.ts, at its tracking); a paragraph printed unkerned (kern 0) without sqa-font's pairs. On a
+// house document a line is measured whole (a Trebuchet MS line
 // fits only as its paragraph's tracking fits it: the others are flagged); on a document to be re-set, word by word with the line's tracking, as
 // its spacing varies (old justification, Word's equation spacing), a word set at another program's widths (its
 // letters overlapping) or condensed (its letters CONDENSED tighter than its line's) aside as condensed. A turned line is measured as its own line; circled numbers are not width-checked (sqa-font's are wider
@@ -45,14 +46,15 @@ const drawnAs = (d: Doc, k: number, run: Run) => {
 };
 
 /** a run's width in the printed face: its characters with their glyphs (the run's own: a narrow word space is
- *  sqa-font's sixth or eighth space, as the site sets it), its tracking (a track correction's on the glyphs it pins),
- *  its horizontal scale on what the site draws (a sign's variant measured with its selector) */
-export function printedWidth(d: Doc, run: Run, size: number): number {
+ *  sqa-font's sixth or eighth space, as the site sets it), kerned unless its paragraph was printed unkerned, its
+ *  tracking (a track correction's on the glyphs it pins), its horizontal scale on what the site draws (a sign's
+ *  variant measured with its selector) */
+export function printedWidth(d: Doc, run: Run, size: number, kerned = true): number {
   const chars = run.s === undefined ? [] : [...run.s], gs = run._g;
   if (!gs || gs.length !== chars.length) return layout.runWidth(run as never, { size } as never);   // (a ligature: as the model sets it)
   const g = d.pg.glyphs, f = face(run as never), sx = run.sx ?? 1;
   let w = 0, seg = "", segSize = 0, prev = -1, tracked = 0;
-  const flush = () => { if (seg) w += layout.textWidth(seg, f, segSize) * (segSize === size ? sx : 1); seg = ""; };
+  const flush = () => { if (seg) w += layout.textWidth(seg, f, segSize, kerned) * (segSize === size ? sx : 1); seg = ""; };
   chars.forEach((c, i) => {
     const k = gs[i]!;
     if (isSelector(c)) { if (seg) seg += c; return; }   // (a sign's variant: measured with it)
@@ -131,7 +133,8 @@ export function layoutCheck(ctx: QuestionContext): { failures: StageFailure[]; c
       ...(side === "ms" ? headSections(ctx, s, style).map((sec) => ({ sec, piece: "head" })) : [])];   // (the header's titles)
     for (const { sec, piece } of texts) {
       const pg = ctx.page(s.doc, sec.page), d: Doc = { pg, names, kern: m.text.kern, space: m.text.space, tracked: trackedGlyphs(ctx.course, ctx.id, s.doc, sec.page, pg) };
-      const measure = (run: Run, st: unknown) => (run.s !== undefined && run._g ? printedWidth(d, run, layout.size(run as never, st as never)) : layout.runWidth(run as never, st as never));
+      const measure = (run: Run, st: { kern?: number }) => (run.s !== undefined && run._g ? printedWidth(d, run, layout.size(run as never, st as never), st.kern !== 0) : layout.runWidth(run as never, st as never));   // (its
+                                    // paragraph's kerning: kern 0, printed unkerned)
       const placed = layout.place(sec as never, style as never, measure as never);
       placed.forEach((p, i) => {
         const rec = sec.lines[i];

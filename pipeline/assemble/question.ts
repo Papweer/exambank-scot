@@ -52,13 +52,14 @@ function trackWord(o: { paras: { runs: Run[] }[] }, pins: readonly number[], tra
   return false;
 }
 /** a paragraph's runs as the format writes them: its tracking the paragraph's (its most letters' in the text face, else
- *  its runs'), a run's only where it differs (code in prose: Higher CS 2021's −36); private fields gone */
-function paraTrack(runs: readonly Run[]): { track?: number; runs: Json[] } {
+ *  its runs'), a run's only where it differs (code in prose: Higher CS 2021's −36); its kern 0, printed unkerned;
+ *  private fields gone */
+function paraTrack(runs: readonly Run[], kern?: 0): { track?: number; kern?: 0; runs: Json[] } {
   const by = new Map<number, number>(), text = runs.filter((r) => r.s !== undefined), own = text.some((r) => !r.font) ? text.filter((r) => !r.font) : text;
   for (const r of own) by.set(r.track ?? 0, (by.get(r.track ?? 0) ?? 0) + [...r.s!].length);
   const t = [...by].sort((a, b) => b[1] - a[1] || Math.abs(a[0]) - Math.abs(b[0]))[0]?.[0] ?? 0;
-  const out = runs.map(({ _g, _t, _ts, _ms, track, ...r }) => (r.s === undefined || (track ?? 0) === t ? r : { ...r, track: track ?? 0 }));
-  return { ...(t ? { track: t } : {}), runs: out };
+  const out = runs.map(({ _g, _t, _ts, _tk, _ms, track, ...r }) => (r.s === undefined || (track ?? 0) === t ? r : { ...r, track: track ?? 0 }));
+  return { ...(t ? { track: t } : {}), ...(kern === 0 ? { kern } : {}), runs: out };
 }
 /** a printed letter's face for the comparison (lh): "1" the house face, "b" its Black, "m" Trebuchet MS (sqa-font's
  *  design), "t" Times New Roman (sqa-serif's), "c" Courier New (sqa-code's; the base-14 Times and Courier, which a viewer
@@ -196,7 +197,7 @@ export function assembleQuestion(ctx: QuestionContext): { question: Json; work: 
       ...(o.t === "text" && o.mark ? { mark: true as const } : {}), ...(o.t === "group" && o.far ? { far: true as const } : {}), ...(o.t === "group" && o.long ? { long: true as const } : {}) };   // (a figure's labels far off, long: for review)
     const kids = (xs: ObjIR[]) => [...xs].sort((a, b) => a.y - b.y || a.x - b.x).map((c) => out(c, region));
     switch (o.t) {
-      case "text": return { ...base, w: r2(o.w), paras: o.paras.map((p) => ({ ...paraTrack(p.runs), ...(p.hang ? { hang: p.hang } : {}), ...(p.align ? { align: p.align } : {}) })),
+      case "text": return { ...base, w: r2(o.w), paras: o.paras.map((p) => ({ ...paraTrack(p.runs, p.kern), ...(p.hang ? { hang: p.hang } : {}), ...(p.align ? { align: p.align } : {}) })),
         ...(o.rot !== undefined ? { rot: o.rot } : {}), ...(o.size !== undefined ? { size: o.size } : {}), ...(o.lf !== undefined ? { lf: o.lf } : {}), ...(o.ps !== undefined ? { ps: o.ps } : {}) };
       case "slot": return { ...base, k: o.k, ...(o.k !== "num" ? { part: o.part ?? null } : {}), ...(o.steps ? { steps: o.steps } : {}) };
       case "table": return { ...base, cols: o.cols, rows: o.rows, cells: o.cells.map((c) => ({ r: c.r, c: c.c, ...(c.rs ? { rs: c.rs } : {}), ...(c.cs ? { cs: c.cs } : {}), children: kids(c.children) })),

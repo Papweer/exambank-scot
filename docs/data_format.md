@@ -164,15 +164,17 @@ Every object has `id`, `t`, `x`, `y` (top-left) and optionally `rot` (degrees cl
 
 - **`text`**: a section in `sqa-font`: `w` (wrap width), `paras`, optional `size`, `lf`, `ps` (defaults from
   `style`). A paragraph: `runs`, optional `align` (`l`, `c`, `r`, `j`; `ja`: every line justified, the last too),
-  `hang` (a hanging first line: a `tab` run jumps to the others' edge) and `track` (its tracking, InDesign's:
-  thousandths of an em added after every character, negative to tighten). A run: `{"s"}` with optional `b`, `i`,
+  `hang` (a hanging first line: a `tab` run jumps to the others' edge), `track` (its tracking, InDesign's:
+  thousandths of an em added after every character, negative to tighten) and `kern` (`0`: printed unkerned, set
+  without sqa-font's kerning pairs: InDesign's kerning "0", drawings' titles and labels; every paragraph of a Word
+  document, which sets Trebuchet MS unkerned). A run: `{"s"}` with optional `b`, `i`,
   `u`, `sup`, `sub`, `size`, `color`, `track` (its own tracking, only where it differs from its paragraph's: code in
   prose, Higher CS 2021's −36; 0 where the paragraph's is not), `sx` and `sy` (InDesign's horizontal and vertical
   scale, where printed scaled: the run's size is the text's around it, its width drawn `sx` times that, its height
   `sy` times), `font` (`"code"`: set in `sqa-code`, the code
   family, a program's listing; `"serif"`: in `sqa-serif`, what a paper in the house font prints in Times: Computing
-  Science's 2014-2017 code, flowcharts, mock web pages). Tracking and scale are hidden data, kept through edits as
-  InDesign keeps them. A sign the papers print at two widths is the character and U+FE00 (a variation selector) where
+  Science's 2014-2017 code, flowcharts, mock web pages). Tracking, kerning and scale are hidden data, kept through
+  edits as InDesign keeps them. A sign the papers print at two widths is the character and U+FE00 (a variation selector) where
   printed at its other one: "×" and "−" in Trebuchet 2010 (the plain ones Symbol's, sqa-font's design for them), "·"
   for a raised full stop (the middle dot it stands for on a full stop's advance); sqa-font draws each variant from its
   own glyph (docs/fonts.md). Special spaces (sixth, eighth, hair, en, em, and runs of them where a gap was printed
@@ -207,7 +209,7 @@ Every object has `id`, `t`, `x`, `y` (top-left) and optionally `rot` (degrees cl
 The site's rendering core (`site/js/core/`) and the converter's layout model (`tools/converter/layout.py`, its
 Python twin, sharing fixtures) place every line the same way: a section's first baseline at its `y` + half-leading +
 ascent; a line's pitch `lf` × the largest size on it, more where a formula is taller; a line's width the sum of its
-advances plus `sqa-font`'s kerning pairs within a run; a justified line's word spacing fitted to `w` (a paragraph's
+advances plus `sqa-font`'s kerning pairs within a run (none in a paragraph of `kern` 0); a justified line's word spacing fitted to `w` (a paragraph's
 last line only when it would run over). So the converter can predict every line's position and width exactly, and
 the site draws what it predicted.
 

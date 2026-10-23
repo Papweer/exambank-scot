@@ -30,7 +30,7 @@ import { Crossings } from "../text/chunks.ts";
 import { Furn } from "../measures/furniture.ts";
 import { buildSections, lineRecords, workingApart, type Section, type Style, type TextCtx } from "./sections.ts";
 import { figures, PAD, type FigItem, type FigText } from "./figures.ts";
-import type { RunCtx } from "./runs.ts";
+import { docKern, type RunCtx } from "./runs.ts";
 import { DrawKind, Item, lineCap } from "../pdf/paths.ts";
 import { hasChar, metrics } from "../core/site.ts";
 import { drawingSubject, glyphSubject, pictureSubject, trace, TRACING } from "../core/trace.ts";
@@ -307,6 +307,7 @@ function textContext(m: DocMeasures, fonts: TextCtx["fonts"], dirs: readonly num
   const have = (want: Record<string, number>) => { const out: Record<string, number> = {}; for (const [c, nominal] of Object.entries(want)) if (c in reg.adv && Math.abs(reg.adv[c]! / reg.upem - nominal) < 0.01) out[c] = reg.adv[c]! / reg.upem; return Object.keys(out).length ? out : null; };
   const style = styleOf(m);
   return { run: { size, space: tp.space, sup: style.sup.size, sub: style.sub.size, spaces: have(SPECIAL), wide: have(WIDE), house: m.profile.body.family === "house",
+    docKern: m.profile.body.family === "house" ? null : docKern(tp.kerning),
     code: m.profile.code, codeSize: m.profile.codeSize, fonts, hasChar }, widest: tp.widest, space: tp.space, vrules: [], strokes: [], options, mcq, fonts, style, dirs };
 }
 

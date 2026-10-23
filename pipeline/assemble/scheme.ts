@@ -13,6 +13,7 @@ import { DrawKind, lineCap } from "../pdf/paths.ts";
 import type { QuestionContext } from "../run/context.ts";
 import { claimSide, type Side } from "../structure/region.ts";
 import { buildSections, lineRecords, type Section, type Style } from "../structure/sections.ts";
+import { docKern } from "../structure/runs.ts";
 import { buildFrame, printedLines } from "./frame.ts";
 import type { FrameIR, ObjIR, SlotIR, TextIR } from "./ir.ts";
 import { schemeGrid } from "./schemegrid.ts";
@@ -69,7 +70,7 @@ export function headSections(ctx: QuestionContext, s: Side, style: Style): Secti
     const mask = new Uint8Array(g.n);
     for (let k = 0; k < g.n; k++) { const cx = (g.box[4 * k]! + g.box[4 * k + 2]!) / 2, cy = (g.box[4 * k + 1]! + g.box[4 * k + 3]!) / 2; if (rect[0] <= cx && cx <= rect[2] && rect[1] <= cy && cy <= rect[3] && g.c[k]!.trim()) mask[k] = 1; }
     const m = ctx.measures(s.doc), dm = ctx.doc(s.doc);
-    const tctx = { run: { size: style.size, space: m.text.space, sup: style.sup.size, sub: style.sub.size, rules: [], spaces: null, wide: null, house: m.profile.body.family === "house", code: m.profile.code, codeSize: m.profile.codeSize, fonts: dm.fonts, hasChar: () => true },
+    const tctx = { run: { size: style.size, space: m.text.space, sup: style.sup.size, sub: style.sub.size, rules: [], spaces: null, wide: null, house: m.profile.body.family === "house", docKern: m.profile.body.family === "house" ? null : docKern(m.text.kerning), code: m.profile.code, codeSize: m.profile.codeSize, fonts: dm.fonts, hasChar: () => true },
       widest: m.text.widest, space: m.text.space, vrules, strokes: [], options: "", mcq: false, fonts: dm.fonts, style, cells: [], right: null, drawings: drawn, dirs: dm.dirs };   // (its rules part its titles)
     return buildSections(pg, lineRecords(pg, mask, tctx), tctx);
   });

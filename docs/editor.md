@@ -266,7 +266,12 @@ InDesign's, minimally: no tracking, kerning or word-spacing control.
   paragraph's alignment, first-line indent, leading and paragraph spacing.
 - **No copyfit and no overflow warning:** an edited text only wraps within its box. The outline and name a text gets
   where it now runs into something it did not as printed (above, Text and formulas) go.
-- `kern: 0` is gone from the data: the page kerns every text (InDesign's unkerned labels a negligible difference).
+- **Kerning** (`kern: 0`, a paragraph printed unkerned) has no control. It is the paragraph's, so it is kept
+  through edits as it is: typed text takes the setting of the caret's paragraph, pasted text the setting of the
+  paragraph it lands in, a paragraph split keeps it in both halves and two joined keep the first's; `rebreak.js`
+  measures the paragraph with it (`txParaStyle`). Still to build: the editing view (`.ed-ce`, `font-kerning: normal`
+  in `editor.css`) sets `font-kerning: none` on such a paragraph; it now draws it kerned, its lines a hair wider than
+  the page's.
 
 ## Tests
 

@@ -224,17 +224,17 @@ Coverage's `missing_marks` goes: it duplicates the structure check's marks.
   2023's scheme words squeezed into their cells by 0.1-0.25 pt a letter); a run's tracking (`track`, a track
   correction's on the glyphs it pins) and horizontal scale (`sx`); a sign's variant measured with its selector; a
   line's end at its last letter, without the tracking the model counts after it (CSS sets it, nothing is drawn with
-  it). Since 2026-10-23 a label InDesign set unkerned is measured kerned, as the site sets it, and a Trebuchet MS
-  line by its paragraph's tracking: those that differ by their letters' widths are flagged here.
+  it); a paragraph of `kern` 0 measured unkerned, as the site sets it. Since 2026-10-23 a Trebuchet MS line is
+  measured by its paragraph's tracking: those that differ by their letters' widths are flagged here.
 - **Spacing** (`checks/spacing.ts`, added 2026-10-23). Each pair of house-face letters of a run drawn in sqa-font,
-  level or turned (along its line), printed `PAIR_TOL` (0.03 em) or more off the gap sqa-font's advance, its kerning,
-  the run's tracking and its horizontal scale give it, or `PAIR_PT` (0.3 pt) at
+  level or turned (along its line), printed `PAIR_TOL` (0.03 em) or more off the gap sqa-font's advance, its kerning
+  (none in a paragraph of `kern` 0), the run's tracking and its horizontal scale give it, or `PAIR_PT` (0.3 pt) at
   a large size (Higher GC 2024 Q3's 11 pt labels' "TO", 0.025 em tight, left their lines half a point short). It is a
   flag, and the site sets the pair as sqa-font does (the user, 2026-10-23: spacing the site does not follow that runs
   into nothing is left, and flagged here and by the comparison). Where it is a pattern the converter missed, the
   converter is fixed (the 27 pairs of its first run: the font's own pairs printed once, which sqa-font now has; a
-  halo read as a fake bold). What it leaves: a label printed unkerned (InDesign's "0", kerned on the site: a
-  negligible difference, the user 2026-10-23), a figure's labels set by a program on
+  halo read as a fake bold). It flags too (`kerning`) a paragraph printed partly kerned and partly not, and a re-set
+  document so (`runs.ts` `paraKern`, `docKern`: kept kerned). What it leaves: a figure's labels set by a program on
   Trebuchet MS's kerning table (Higher GC 2024 Q3: "TO" −0.055 em, "WA" −0.088), one drawing's figures (N5 GC 2016
   Q4: every "1" 0.1 em and "2" 0.05 em narrower, the only such in 19,000 printed "1"s), a few single pairs ("1-D",
   "e<", "5°"). Its failure carries the entry a correction would take.

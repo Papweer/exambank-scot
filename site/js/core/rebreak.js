@@ -56,7 +56,8 @@ export function txRuns(atoms, soft, bare = false) {
 }
 export const txIsSpace = a => a && a.c === " ";
 export function txStyleOf(o, base) { return { ...base, ...(o.size != null ? { size: o.size } : {}), ...(o.lf != null ? { lf: o.lf } : {}), ...(o.ps != null ? { ps: o.ps } : {}) }; }
-export const txParaStyle = (para, st) => (para.track !== undefined ? { ...st, track: para.track } : st);   // (its runs measured with its tracking)
+export const txParaStyle = (para, st) => (para.track !== undefined || para.kern === 0 ? { ...st, track: para.track, kern: para.kern } : st);   // (its runs
+                                                            // measured with its tracking and kerning)
 export function txMeasure(atoms, st) {                      // a line's width without its trailing spaces
   let e = atoms.length;
   while (e > 0 && txIsSpace(atoms[e - 1])) e--;

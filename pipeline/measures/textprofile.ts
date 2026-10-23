@@ -10,8 +10,13 @@
 //            gets a known right edge for its soft breaks; Python measured papers only)
 //   kern     the document's own kerning, {font: {pair: em}} (pairs whose gaps agree), for the layout check of text not
 //            set in sqa-font
+//   kerning  how its Trebuchet text prints the pairs sqa-font kerns by STRONG or more: {plain, kerned}, the
+//            count at their letters' advances and the count kerned the way sqa-font kerns them, beyond KERN_TOL; a
+//            re-set document's kerning is decided from them once (structure/runs.ts docKern: Word sets Trebuchet MS
+//            unkerned unless told to)
 
 import { isAlpha, isSpace } from "../core/chars.ts";
+import { metrics } from "../core/site.ts";
 import { pyRound } from "../core/py.ts";
 import { median, mode, quantile } from "../core/stats.ts";
 import type { DocModel } from "../pdf/page.ts";
@@ -22,12 +27,17 @@ import type { Parity, Profile } from "./profile.ts";
 export const WIDEST_MAX = 1.0;      // em: no word space is wider
 export const KERN_MIN = 0.005;      // em: a document's own kerning pair is at least this
 export const KERN_AGREE = 0.8;      // the share of a pair's occurrences that agree with its median
+export const KERN_TOL = 0.01;       // em: a pair this near its letters' advances is printed unkerned (structure/runs.ts's)
+export const STRONG = 0.03;         // em: a pair sqa-font (Trebuchet 2010) kerns this much Trebuchet MS kerns too (TO, Te, Wo,
+                                    // LT); MS's table lacks many of 2010's lighter pairs ("ve" 0.02: N5 D&M 2014's InDesign
+                                    // paper, kerned, prints 300 such plain)
 
 export interface TextProfile {
   space: number; widest: number; lf: number; ps: number;
   sup: { size: number | null; up: number | null }; sub: { size: number | null; down: number | null };
   right: Partial<Record<Parity, number>>;
   kern: Record<string, Record<string, number>>;   // font name -> pair -> em
+  kerning: { plain: number; kerned: number };
 }
 
 export function textProfile(doc: DocModel, prof: Profile, furniture: readonly FurniturePage[]): TextProfile {
@@ -36,6 +46,8 @@ export function textProfile(doc: DocModel, prof: Profile, furniture: readonly Fu
   const sup: [number, number][] = [], sub: [number, number][] = [], ends: [number[], number[]] = [[], []];
   const names = [...new Set(doc.fonts.map((f) => f.name))], nameOf = Int32Array.from(doc.fonts, (f) => names.indexOf(f.name));
   const pairGaps = names.map(() => new Map<string, number[]>());   // per font name: pair -> gaps (em)
+  const kerning = { plain: 0, kerned: 0 }, styleOf = (f: DocModel["fonts"][number]) => (f.bold ? (f.italic ? "BoldItalic" : "Bold") : f.italic ? "Italic" : "Regular");
+  const faces = doc.fonts.map((f) => (/trebuchet/i.test(f.name) ? metrics(styleOf(f)) : null));   // (sqa-font's, for Trebuchet text)
   for (let p = 0; p < doc.pages; p++) {
     const pg = doc.page(p), g = pg.glyphs, ln = pg.lines(), name = (k: number) => nameOf[g.font[k]!]!;
     const ch = (k: number) => ln.c.get(k) ?? g.c[k]!;
@@ -47,6 +59,8 @@ export function textProfile(doc: DocModel, prof: Profile, furniture: readonly Fu
       if (-0.2 < gap && gap < 0.06) {
         const pairs = pairGaps[name(a)]!, pair = g.c[a]! + g.c[b]!, e = pairs.get(pair);
         if (e) e.push(gap); else pairs.set(pair, [gap]);
+        const m = faces[g.font[a]!], k = m ? (m.kern[pair] ?? 0) / m.upem : 0;
+        if (Math.abs(k) >= STRONG) { if (Math.abs(gap) <= KERN_TOL) kerning.plain++; else if (gap * k > 0) kerning.kerned++; }
       }
     }
     const why = furniture[p]!.glyph, mask = new Uint8Array(g.n);
@@ -105,5 +119,5 @@ export function textProfile(doc: DocModel, prof: Profile, furniture: readonly Fu
       if (Math.abs(m) >= KERN_MIN && gaps.filter((x) => Math.abs(x - m) <= KERN_MIN).length >= KERN_AGREE * gaps.length) (kern[names[i]!] ??= {})[pair] = pyRound(m, 4);
     }
   });
-  return { space, widest, lf, ps, sup: { size: med(sup, 0), up: med(sup, 1) }, sub: { size: med(sub, 0), down: med(sub, 1) }, right, kern };
+  return { space, widest, lf, ps, sup: { size: med(sup, 0), up: med(sup, 1) }, sub: { size: med(sub, 0), down: med(sub, 1) }, right, kern, kerning };
 }

@@ -4,9 +4,11 @@
 //   tracking(run, style)        its tracking, em: the run's own `track` or its paragraph's (thousandths of an em, as
 //                               InDesign's), set after every character as CSS's letter spacing
 //   units(s)                    its characters, a variation selector with the one before it (a sign's printed variant)
-//   textWidth(s, face, size)    advances plus sqa-font's kerning pairs (within one run: the browser shapes each span); a
-//                               variant ("×" + U+FE00) its own advance, kerned with nothing
-//   runWidth(run, style)        its text's width and tracking, times its horizontal scale `sx`
+//   textWidth(s, face, size, kerned?)   advances plus sqa-font's kerning pairs (within one run: the browser shapes each
+//                               span), none where not kerned (a paragraph's kern 0, printed unkerned); a variant ("×" +
+//                               U+FE00) its own advance, kerned with nothing
+//   runWidth(run, style)        its text's width (kerned unless its paragraph's kern is 0) and tracking, times its
+//                               horizontal scale `sx`
 //   lineSize(runs, style)       the size a line is led by (a script at its size before scaling)
 //   step / first                lf x that size; a section's top to its first baseline (half-leading + ascent)
 //   place(section, style, measure?)   [{x, baseline, width, runs: [{run, x, width, spacing}]}] for each line; measure(run,
@@ -42,7 +44,7 @@ export function units(s) {
   return out;
 }
 
-export function textWidth(s, faceName, sz) {
+export function textWidth(s, faceName, sz, kerned = true) {
   const t = faceTables(faceName), cps = Array.from(s, (c) => c.codePointAt(0));
   let w = 0, prev = -1;
   for (let i = 0; i < cps.length; i++) {
@@ -51,7 +53,7 @@ export function textWidth(s, faceName, sz) {
     const v = sel !== undefined && isSelector(sel) ? t.variant.get(cp * 0x10000 + sel - 0xfe00) : undefined;
     if (v !== undefined) { w += v; prev = -1; i++; continue; }   // (a variant: its own glyph, no pair kerns it)
     w += t.adv.get(cp) ?? t.missing;
-    if (prev >= 0) w += t.kern.get(prev * 0x110000 + cp) ?? 0;
+    if (prev >= 0 && kerned) w += t.kern.get(prev * 0x110000 + cp) ?? 0;
     prev = cp;
   }
   return w * sz / t.upem;
@@ -63,7 +65,7 @@ export function runWidth(run, style) {
     return m ? m.w : run._ph.w;
   }
   const sz = size(run, style);                            // (tracking: after every character, as CSS sets it; a horizontal
-  return (textWidth(run.s, face(run), sz) + tracking(run, style) * sz * units(run.s).length) * (run.sx ?? 1);   //  scale: all of it)
+  return (textWidth(run.s, face(run), sz, style.kern !== 0) + tracking(run, style) * sz * units(run.s).length) * (run.sx ?? 1);   //  scale: all of it)
 }
 
 export function width(runs, style, measure = runWidth) {
@@ -117,7 +119,8 @@ export function place(section, style, measure = runWidth) {
   for (const para of section.paras) {
     const hang = para.hang || 0, base = style;
     const lns = linesOf(para);
-    style = para.track !== undefined ? { ...base, track: para.track } : base;   // (its runs' tracking where they have none)
+    style = para.track !== undefined || para.kern === 0 ? { ...base, track: para.track, kern: para.kern } : base;   // (its runs'
+                                                      // tracking where they have none; its kerning)
     lns.forEach((ln, n) => {
       y = y === null ? first(ln, style) : y + step(ln, style) + (n === 0 ? style.ps : 0);
       let w = lineWidth(ln, hang, style, measure);
@@ -143,7 +146,7 @@ export function place(section, style, measure = runWidth) {
         runs.push({ run: r, x: cx, width: rw, spacing });
         cx += rw;
       }
-      out.push({ x, baseline: y, width: w, runs, track: para.track });
+      out.push({ x, baseline: y, width: w, runs, track: para.track, kern: para.kern });
     });
     style = base;
   }
@@ -155,7 +158,7 @@ export function wordsOf(section, style, measure = runWidth) {
   const st = { ...style };
   for (const k of ["size", "lf", "ps"]) if (k in section) st[k] = section[k];
   return place(section, style, measure).map((line) => {
-    const words = [], lst = line.track !== undefined ? { ...st, track: line.track } : st;
+    const words = [], lst = line.track !== undefined || line.kern === 0 ? { ...st, track: line.track, kern: line.kern } : st;
     let cur = null;
     const end = () => { if (cur) { words.push(cur); cur = null; } };
     for (const { run, x, width: rw, spacing } of line.runs) {
@@ -168,7 +171,7 @@ export function wordsOf(section, style, measure = runWidth) {
                                                       // house fonts' advances fitted to the measured width)
       let cx = x, prev = null;
       for (const c of chars) {
-        const adv = (textWidth(prev === null ? c : prev + c, f, sz) - (prev === null ? 0 : textWidth(prev, f, sz)) + tracking(run, lst) * sz) * sx * scale;
+        const kerned = lst.kern !== 0, adv = (textWidth(prev === null ? c : prev + c, f, sz, kerned) - (prev === null ? 0 : textWidth(prev, f, sz, kerned)) + tracking(run, lst) * sz) * sx * scale;
         if (c === " ") { end(); cx += adv + spacing; prev = c; continue; }
         if (!cur) cur = { text: "", x0: cx, x1: cx, baseline: line.baseline + scriptShift(run, lst), size: sz, chars: [] };
         cur.text += c; cur.chars.push({ c, x0: cx, x1: cx + adv, f, size: sz, baseline: line.baseline + scriptShift(run, lst), sx, sy: run.sy ?? 1 }); cur.x1 = cx + adv; cur.size = Math.max(cur.size, sz);

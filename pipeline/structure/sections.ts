@@ -22,7 +22,7 @@ import type { FontInfo, PageModel } from "../pdf/page.ts";
 import { chunks, LABEL, Rules, spaceGaps, TAB, type Crossings } from "../text/chunks.ts";
 import { regionText } from "../text/rows.ts";
 import { glyphSubject, trace, TRACING } from "../core/trace.ts";
-import { asPrinted, runs, track, type Run, type RunCtx } from "./runs.ts";
+import { asPrinted, kerning, paraKern, runs, track, type Kerning, type Run, type RunCtx } from "./runs.ts";
 
 export const STEP_TOL = 0.4, EDGE_TOL = 0.6, NEAR_EDGE = 4.0;
 export const MARKLIKE = /^\(?[0-9½¼¾]{1,3}\)?[•●+]?$/;
@@ -34,7 +34,9 @@ export interface Rec {
   hang?: number;
   right: number | null;             // the edge its line could have run to: its cell's inner edge, or the column's
 }
-export interface Para { runs: Run[]; hang?: number; align?: "j" | "ja" }
+export interface Para { runs: Run[]; hang?: number; align?: "j" | "ja"; kern?: 0; _mixed?: Kerning }   // (kern 0: printed
+                                    // unkerned; _mixed: an InDesign paragraph printed partly kerned, kept kerned, the spacing
+                                    // check's flag)
 const r2 = (v: number) => Math.round(v * 100) / 100;
 export const WORKING = /(?:^|\.\s+)space for working\.?\s*$/i;  // a note the space under it is answer space
 export const WORKING_ALONE = /^\s*space for working\.?\s*$/i;     // (that note a text of its own)
@@ -220,7 +222,11 @@ export function buildSections(pg: PageModel, recs: Rec[], ctx: TextCtx): Section
     }
     for (const p of out.paras) {
       const lines = layout.linesOf(p as never) as Run[][];
-      track(lines, p.align);                          // (a paragraph's tracking: set for it, by hand)
+      track(lines, p.align);                          // (a paragraph's tracking: set for it, by hand; first without the
+      const own = ctx.run.docKern === null ? kerning(pg, lines, ctx.run.fonts) : null, verdict = ctx.run.docKern ?? paraKern(own!);
+      if (verdict === "unkerned") p.kern = 0;         //  pairs its kerning tells: InDesign's per paragraph, Word's per
+      else if (verdict === "mixed" && own) p._mixed = own;   //  document, then with them as kerned or not)
+      track(lines, p.align, p.kern === 0 ? "plain" : "kerned");
       if (!p.align) for (const ln of lines) asPrinted(pg, ln, ctx.run);   // (its spaces as printed: it is not justified)
     }
     return out;

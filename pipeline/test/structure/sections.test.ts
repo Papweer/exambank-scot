@@ -55,3 +55,10 @@ test("sections: a turned line's width runs along it, from its start (N5 CS 2022 
   assert.ok(o && Math.abs(o.section.w - 88.65) < 0.5, `w ${o?.section.w}`);
   assert.ok(os.every((x) => x.section.w > 0));
 });
+
+test("sections: a Word scheme's paragraphs are all kern 0, decided once for its document; an InDesign paper's are kerned", () => {
+  const ms = texts("modern_2014_p1_q1", "ms", 2), paper = texts("modern_2014_p1_q1", "paper", 1);
+  assert.ok(ms.length && ms.every((o) => o.section.paras.every((p) => p.kern === 0)));
+  assert.ok(paper.length && paper.every((o) => o.section.paras.every((p) => p.kern === undefined)));
+});
+

@@ -552,9 +552,22 @@ one part's row used by the next, with nothing across the border, is reviewed lik
     line is never its own: its lines differ by their letters' widths, not their tracking, so the layout check flags
     those it leaves a point long or short (Higher GC 2026 Q3's "REMOVED FROM", its narrow MS "M"). (Fitting each
     line end to end, built and dropped 2026-10-23, made a hidden value of every line.)
-  - **Kerning off** (InDesign's "0": drawings' titles and labels, N5 GC 2016 Q4's "Woodland Drive", Higher GC 2022
-    Q3's "ELEVATION") is not kept: the site kerns every text, the difference negligible (the user, 2026-10-23); the
-    spacing check flags their pairs. (`kern: 0`, read from the pairs sqa-font kerns printed at their advances, went.)
+  - **Kerning off** is a paragraph's `kern: 0` (the user, 2026-10-23: hidden data, as tracking). In an InDesign house
+    paper (InDesign's "0": drawings' titles and labels, N5 GC 2016 Q4's "Woodland Drive", Higher GC 2022 Q3's
+    "ELEVATION") it is read from the whole paragraph (`runs.ts` `kerning`, `paraKern`): unkerned where its pairs
+    sqa-font kerns by twice `KERN_TOL` (0.01 em) or more, printed within `KERN_TOL` of their advances beyond the
+    tracking, come to `UNKERNED` (0.06 em: the old run rule's two of 0.03 or one of 0.06) and none was printed at its
+    kerning; a paragraph with both is mixed, kept kerned and flagged by the spacing check; one with less printed plain
+    stays kerned (a pair or two tells nothing). Its tracking is measured twice: first without those pairs (for the
+    kerning to be read beyond it), then with them as kerned or not (`_tk`: all its pairs, as before, so a paragraph near
+    `TRACK_MANY` keeps its tracking: Higher CS 2019 Q16's −2 on 45 pairs, lost on 39). A re-set document (Trebuchet MS:
+    Word's schemes, InDesign's 2014-15 papers) is decided once (`docKern`, from `measures/textprofile.ts`'s counts of
+    the pairs sqa-font kerns by `STRONG`, 0.03 em, or more, those Trebuchet MS kerns too): fewer than `DOC_PAIRS` (10)
+    is Word's (91 of the 100 re-set documents are Word's, and every InDesign one prints 44 or more: the short GC schemes
+    print 4 to 8); kerned `DOC_PLAIN` (30%) of the time or less is unkerned (Word's, 22% at most: AH CS 2024's scheme,
+    its full stops after w and y set tight), `DOC_KERNED` (60%) or more kerned (InDesign's, 67% at least), between mixed
+    (kept kerned, flagged); every paragraph of an unkerned document is `kern` 0, and its Trebuchet MS tracking is
+    measured unkerned.
   - **Small caps** (InDesign's, 0.65-0.92 of the size: "Ø30" in N5 D&M 2019 Q1) are set at their share of the size;
     a glyph's scale is read both ways (N5 CS's SecureBell box squashed when clamped at 1).
   - **A halo is read before a fake bold:** a white copy a hair off its black letter is its halo (AH CS 2023 Q4's

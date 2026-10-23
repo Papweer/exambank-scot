@@ -102,9 +102,11 @@ are not read for it.
 
 Some figures' labels print on other spacing, which sqa-font does not follow: a program that set them on the font's
 older kerning table, Trebuchet MS's (Higher GC 2024 Q3's cooker hood: "TO" −0.055 em, "WA" −0.088, an L before a space
-−0.037, and none for OT, CA or AC), or kerning turned off (InDesign's "0": drawings' titles, the site kerns them, a
-negligible difference). The converter's spacing check flags each such pair; the site sets it as sqa-font does unless
-that makes the label run into its drawing (`courses/<course>/corrections.json`, a tracking of its own).
+−0.037, and none for OT, CA or AC). The converter's spacing check flags each such pair; the site sets it as
+sqa-font does unless that makes the label run into its drawing (`courses/<course>/corrections.json`, a tracking of
+its own). Text printed with kerning turned off is set so: InDesign's "0" (drawings' titles and labels) per paragraph,
+from its pairs sqa-font kerns printed at their advances, and Word's (which sets Trebuchet MS unkerned unless told to)
+per document; the paragraph's `kern` is 0 and the site leaves sqa-font's pairs out (docs/data_format.md).
 
 **Signs printed at two widths** are two characters: the plain one, and the character with U+FE00, a variation
 selector, for its other print (`VARIANT`, `TWO_WIDTHS`). The papers print × and − in Symbol (1,457 and 3,631 times)

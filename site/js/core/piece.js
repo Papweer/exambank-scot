@@ -57,7 +57,7 @@ function runSpan(run, x, baseline, sz, style, spacing) {
   st.lineHeight = String(a + d);
   setFace(st, run);
   st.whiteSpace = "pre";
-  st.fontKerning = "normal";
+  st.fontKerning = style.kern === 0 ? "none" : "normal";   // (its paragraph printed unkerned: kern 0)
   st.fontVariantLigatures = "none";
   st.textRendering = "geometricPrecision";               // (the font's own advances: Chromium on Linux otherwise rounds
                                                          // each to whole pixels, a line 4.5% wider than layout.js sets it)
@@ -98,7 +98,8 @@ export function renderText(obj, style) {
   if (obj.rot) Object.assign(box.style, { transform: `rotate(${obj.rot}deg)`, transformOrigin: "0 0" });
   const st = { ...style, ...(obj.size ? { size: obj.size } : {}) };
   for (const line of place(obj, style)) {
-    const lst = line.track !== undefined ? { ...st, track: line.track } : st;   // (its paragraph's tracking)
+    const lst = line.track !== undefined || line.kern === 0 ? { ...st, track: line.track, kern: line.kern } : st;   // (its paragraph's
+                                                                                                          //  tracking and kerning)
     for (const p of line.runs) {
       if ("tex" in p.run) box.appendChild(formula(p.run, p.x, line.baseline, size(p.run, st)));
       else box.appendChild(runSpan(p.run, p.x, line.baseline, size(p.run, st), lst, p.spacing));

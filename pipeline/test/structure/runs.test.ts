@@ -2,12 +2,12 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { metrics } from "../../core/site.ts";
 import type { FontInfo } from "../../pdf/page.ts";
-import { asPrinted, runs, type RunCtx } from "../../structure/runs.ts";
+import { asPrinted, docKern, kerning, paraKern, runs, track, type RunCtx } from "../../structure/runs.ts";
 import { page, width, type Spec } from "../text/glyphs.ts";
 
 const font: FontInfo = { name: "Trebuchet2010", family: "house", role: "text", encoding: null, bold: false, italic: false, mono: false, asc: 0.8 };
 const times: FontInfo = { ...font, name: "TimesNewRomanPSMT", family: "serif" };
-const ctx: RunCtx = { size: 11, space: 0.28, sup: 0.67, sub: 0.67, rules: [], spaces: { "\u2006": 1 / 6, "\u2009": 1 / 8, "\u200a": 1 / 24 }, wide: null, house: true,
+const ctx: RunCtx = { size: 11, space: 0.28, sup: 0.67, sub: 0.67, rules: [], spaces: { "\u2006": 1 / 6, "\u2009": 1 / 8, "\u200a": 1 / 24 }, wide: null, house: true, docKern: null,
   code: [], codeSize: {}, fonts: [font, times], hasChar: () => true };
 const m = metrics("Regular"), kern = (p: string) => (m.kern[p] ?? 0) / m.upem;
 
@@ -67,3 +67,24 @@ test("runs: × printed in Trebuchet 2010 is its variant, the character and U+FE0
   const out = runsOf(specs);
   assert.deepEqual(out.map((r) => [r.s, r.track, r._g?.length]), [["2×\ufe003", undefined, 4]]);
 });
+
+test("kerning: a paragraph printed unkerned is kern 0; one kerned is not; one mixed is flagged (kept kerned)", () => {
+  const para = (specs: Spec[]) => { let k; runsOf(specs, (pg, rs) => { track([rs]); k = kerning(pg, [rs], ctx.fonts); }); return k!; };   // (as
+                                                      // sections.ts: its tracking first without the pairs it reads)
+  assert.ok(kern("Wo") <= -0.035 && kern("ve") <= -0.015 && kern("To") <= -0.025, `${kern("Wo")} ${kern("ve")} ${kern("To")}`);
+  const plain = para(set("Wove To", 100, () => 0)), kerned = para(set("Wove To", 100, kern));
+  assert.deepEqual([paraKern(plain), plain.nKerned], ["unkerned", 0]);
+  assert.deepEqual([paraKern(kerned), kerned.nPlain], ["kerned", 0]);
+  const mixed = para(set("Wove To", 100, (p) => (p === "To" ? kern(p) : 0)));   // (Wo and ve plain, To kerned)
+  assert.equal(paraKern(mixed), "mixed");
+  assert.equal(paraKern(para(set("Wo", 100, () => 0))), "kerned");   // (one pair of 0.04 em printed plain: too little to tell)
+});
+
+test("kerning: a re-set document is decided once, by the share of its strong pairs printed kerned", () => {
+  assert.equal(docKern({ plain: 72, kerned: 1 }), "unkerned");    // (Word: Higher CS 2015's scheme)
+  assert.equal(docKern({ plain: 36, kerned: 10 }), "unkerned");   // (Word: AH CS 2024's, the least clear)
+  assert.equal(docKern({ plain: 22, kerned: 68 }), "kerned");     // (InDesign in Trebuchet MS: N5 GC 2014's paper)
+  assert.equal(docKern({ plain: 10, kerned: 10 }), "mixed");
+  assert.equal(docKern({ plain: 2, kerned: 2 }), "unkerned");     // (too few to tell: Word's, N5 GC 2026's short scheme)
+});
+
