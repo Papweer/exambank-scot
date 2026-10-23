@@ -7,7 +7,7 @@
 // max marks and the header band. Ids follow reading order: frames in order, each container's children by (y, x).
 // Each figure's file is made by replay as it is written (render/svg.ts), into ctx.files. A side printed in another
 // face is re-set (reset/reset.ts): its style is the re-set one, the work file holds its report; each object's `at` in
-// the work file is where it printed, before re-setting moved it. Overlaps come with 6.8.
+// the work file is where it printed, before re-setting moved it.
 
 import type { QuestionContext } from "../run/context.ts";
 import { readIndex } from "../index/write.ts";
@@ -22,12 +22,14 @@ import type { FigureObj } from "../structure/region.ts";
 import { segments } from "../structure/decorations.ts";
 import { needed, resetFrames, target, type ResetReport } from "../reset/reset.ts";
 import { objectsOf, type Ink } from "../reset/rooms.ts";
+import type { GlyphAt } from "../reset/overlaps.ts";
 
 type Json = Record<string, unknown>;
 const r2 = (v: number) => Math.round(v * 100) / 100;
 const publicStyle = (st: Style) => ({ size: st.size, lf: st.lf, ps: st.ps, sup: st.sup, sub: st.sub });
 
-type Named<T> = { [K in keyof T]: T[K] extends ObjIR[] ? string[] : T[K] extends { group: ObjIR; scale: number }[] ? { group: string; scale: number }[] : T[K] };
+type Named<T> = { [K in keyof T]: T[K] extends ObjIR[] ? string[] : T[K] extends { group: ObjIR; scale: number }[] ? { group: string; scale: number }[]
+  : { ids: string[]; what: string[]; at: number[] }[] };
 export interface Work {
   objects: Record<string, { at: number[]; region: number; page: number; box: number[]; origin?: number[]; fill?: unknown }>;   // (page, box,
   claims: Record<string, { lost: number; conflicts: number }>;                                                                     //  origin: as printed)
@@ -50,12 +52,16 @@ export function assembleQuestion(ctx: QuestionContext): { question: Json; work: 
     const pg = ctx.page(s.doc, f.page), pb = pg.pictures.box;
     return { segs: f.drawings.flatMap((d) => segments(pg, d)), boxes: f.pictures.map((i) => [pb[4 * i]!, pb[4 * i + 1]!, pb[4 * i + 2]!, pb[4 * i + 3]!] as const) };
   };
+  const glyphOf = (s: Side): GlyphAt => (page, k) => {        // (a glyph's character(s) and its box about its baseline)
+    const pg = ctx.page(s.doc, page), g = pg.glyphs, sz = g.size[k]!;
+    return { c: pg.lines().c.get(k) ?? g.c[k]!, box: [g.a0[k]!, g.y[k]! - 0.7 * sz, g.a1[k]!, g.y[k]! + 0.2 * sz] };
+  };
   const resets: Partial<Record<"paper" | "ms", ResetReport>> = {};
   let pOut = pstyle, mOut = mstyle;
-  if (needed(ctx.measures(paper.doc))) { const t = target(ctx, paper.doc, pstyle); resets.paper = resetFrames(pieces, pstyle, t.style, t.scale, inkOf(paper)); pOut = t.style; }
+  if (needed(ctx.measures(paper.doc))) { const t = target(ctx, paper.doc, pstyle); resets.paper = resetFrames(pieces, pstyle, t.style, t.scale, inkOf(paper), glyphOf(paper)); pOut = t.style; }
   if (ms && mstyle && needed(ctx.measures(ms.doc))) {
     const t = target(ctx, ms.doc, mstyle);
-    resets.ms = resetFrames([...scheme.frames, ...(scheme.head ? [scheme.head] : [])], mstyle, t.style, t.scale, inkOf(ms));
+    resets.ms = resetFrames([...scheme.frames, ...(scheme.head ? [scheme.head] : [])], mstyle, t.style, t.scale, inkOf(ms), glyphOf(ms));
     mOut = t.style;
   }
   const ids = new Map<ObjIR, string>();
@@ -109,7 +115,7 @@ export function assembleQuestion(ctx: QuestionContext): { question: Json; work: 
   for (const [side, r] of Object.entries(resets) as ["paper" | "ms", ResetReport][]) {
     const name = (os: ObjIR[]) => os.map((o) => ids.get(o) ?? "?");
     (work.reset ??= {})[side] = { rebroken: name(r.rebroken), ls: name(r.ls), scaled: r.scaled.map((x) => ({ group: ids.get(x.group) ?? "?", scale: x.scale })),
-      shrunk: name(r.shrunk), overflow: name(r.overflow), overlaps: [] };
+      shrunk: name(r.shrunk), overflow: name(r.overflow), overlaps: r.overlaps.map((f) => ({ ids: [ids.get(f.a) ?? "?", ids.get(f.b) ?? "?"], what: f.what, at: f.at.map(r2) })) };
   }
   const question: Json = {
     format: 1, course: course.id, id: spec.id, origin: "official",

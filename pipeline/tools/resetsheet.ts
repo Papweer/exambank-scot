@@ -1,6 +1,7 @@
 // A contact sheet of re-setting (stage2-assembly 6.7's check): every text the fit changed (letter spacing, one size
-// for its figure or table, re-broken, shrunk, still over), drawn by the site's core in red over its printed crop.
-//   node pipeline/tools/resetsheet.ts --course C [ids…] [--kinds ls,scaled,rebroken,shrunk,overflow] --out sheet.png
+// for its figure or table, re-broken, shrunk, still over) or that overlaps something it did not in print (6.8), drawn
+// by the site's core in red over its printed crop (an overlap's place outlined in blue).
+//   node pipeline/tools/resetsheet.ts --course C [ids…] [--kinds ls,scaled,rebroken,shrunk,overflow,overlaps] --out sheet.png
 // From the course's export (pipeline/export/q/): each text's printed page box and model origin in the work file. The
 // crop is rendered by MuPDF at SCALE px/pt; the drawn text is placed at the origin it printed from, as if nothing had
 // moved (compaction's moves are not shown), so its ink and the print's should coincide.
@@ -14,7 +15,7 @@ import { release } from "../pdf/mupdf.ts";
 import { corePage } from "./corepage.ts";
 
 export const SCALE = 3, PAD = 6;
-const KINDS = ["ls", "scaled", "rebroken", "shrunk", "overflow"] as const;
+const KINDS = ["ls", "scaled", "rebroken", "shrunk", "overflow", "overlaps"] as const;
 
 const { values, positionals } = parseArgs({ allowPositionals: true, options: { course: { type: "string" }, kinds: { type: "string" }, out: { type: "string" } } });
 if (!values.course || !values.out) { process.stderr.write("usage: resetsheet.ts --course C [ids…] [--kinds ls,scaled,…] --out sheet.png\n"); process.exit(2); }
@@ -23,12 +24,21 @@ const ids = positionals.length ? positionals : fs.readdirSync(dir).filter((f) =>
 
 type Obj = Record<string, unknown> & { id: string; t: string; children?: Obj[]; cells?: { children?: Obj[] }[] };
 interface WorkObj { page: number; box: number[]; origin?: number[] }
-interface Item { label: string; obj: Obj; style: unknown; crop: string; w: number; h: number; dx: number; dy: number }
+interface Item { label: string; obj: Obj; style: unknown; crop: string; w: number; h: number; dx: number; dy: number; mark?: number[] }
 
-const find = (objs: Obj[] | undefined, id: string): Obj | null => {
+/** an object by id with its place in its frame: [object, x, y] */
+const find = (objs: Obj[] | undefined, id: string, ox = 0, oy = 0): [Obj, number, number] | null => {
   for (const o of objs ?? []) {
-    if (o.id === id) return o;
-    const hit = find(o.children, id) ?? (o.cells ?? []).map((c) => find(c.children, id)).find(Boolean);
+    const x = ox + Number(o.x ?? 0), y = oy + Number(o.y ?? 0);
+    if (o.id === id) return [o, x, y];
+    let hit = find(o.children, id, x, y);
+    if (!hit && o.t === "table") {
+      const cols = o.cols as number[], rows = o.rows as number[];
+      for (const c of (o.cells ?? []) as { r: number; c: number; children?: Obj[] }[]) {
+        hit = find(c.children, id, x + cols.slice(0, c.c).reduce((a, v) => a + v, 0), y + rows.slice(0, c.r).reduce((a, v) => a + v, 0));
+        if (hit) break;
+      }
+    }
     if (hit) return hit;
   }
   return null;
@@ -50,7 +60,8 @@ function crop(source: string, page: number, box: number[]): string {
 
 const items: Item[] = [];
 for (const id of ids) {
-  const work = JSON.parse(fs.readFileSync(path.join(dir, `${id}.work.json`), "utf8")) as { objects: Record<string, WorkObj>; reset?: Record<string, Record<string, (string | { group: string; scale: number })[]>> };
+  type Entry = string | { group: string; scale: number } | { ids: string[]; what: string[]; at: number[] };
+  const work = JSON.parse(fs.readFileSync(path.join(dir, `${id}.work.json`), "utf8")) as { objects: Record<string, WorkObj>; reset?: Record<string, Record<string, Entry[]>> };
   if (!work.reset) continue;
   const q = JSON.parse(fs.readFileSync(path.join(dir, `${id}.json`), "utf8")) as Record<string, unknown> & { source: { paper: string; ms?: string } };
   for (const [side, report] of Object.entries(work.reset)) {
@@ -59,14 +70,21 @@ for (const id of ids) {
     for (const kind of KINDS) {
       if (!kinds.has(kind)) continue;
       for (const entry of report[kind] ?? []) {
-        const oid = typeof entry === "string" ? entry : entry.group, top = frames.map((f) => find(f.objects, oid)).find(Boolean);
-        if (!top) continue;
-        for (const t of typeof entry === "string" ? [top] : texts(top)) {
-          const wo = work.objects[t.id];
-          if (!wo?.origin) continue;
-          items.push({ label: `${id} ${side} ${t.id} ${kind}${typeof entry === "string" ? "" : ` ×${entry.scale}`}: ${words(t)}`, obj: t, style, crop: crop(source, wo.page, wo.box),
-            w: Math.ceil((wo.box[2]! - wo.box[0]! + 2 * PAD) * SCALE), h: Math.ceil((wo.box[3]! - wo.box[1]! + 2 * PAD) * SCALE),
-            dx: (wo.origin[0]! - wo.box[0]! + PAD) * SCALE, dy: (wo.origin[1]! - wo.box[1]! + PAD) * SCALE });
+        const oids = typeof entry === "string" ? [entry] : "group" in entry ? [entry.group] : entry.ids;
+        const note = typeof entry === "string" ? "" : "group" in entry ? ` ×${entry.scale}` : ` ${entry.what.join(" × ")}`;
+        for (const oid of oids) {
+          const top = frames.map((f) => find(f.objects, oid)).find(Boolean);
+          if (!top) continue;
+          const whole = typeof entry !== "string" && "group" in entry;
+          for (const t of whole ? texts(top[0]) : top[0].t === "text" ? [top[0]] : []) {
+            const wo = work.objects[t.id], placed = whole ? frames.map((f) => find(f.objects, t.id)).find(Boolean)! : top;
+            if (!wo?.origin) continue;
+            const ox = (wo.origin[0]! - wo.box[0]! + PAD) * SCALE, oy = (wo.origin[1]! - wo.box[1]! + PAD) * SCALE;
+            const at = typeof entry !== "string" && "at" in entry ? entry.at : null;   // (the overlap's place, from the text's place now)
+            items.push({ label: `${id} ${side} ${t.id} ${kind}${note}: ${words(t)}`, obj: t, style, crop: crop(source, wo.page, wo.box),
+              w: Math.ceil((wo.box[2]! - wo.box[0]! + 2 * PAD) * SCALE), h: Math.ceil((wo.box[3]! - wo.box[1]! + 2 * PAD) * SCALE), dx: ox, dy: oy,
+              ...(at ? { mark: [ox + (at[0]! - placed[1]) * SCALE, oy + (at[1]! - placed[2]) * SCALE, ox + (at[2]! - placed[1]) * SCALE, oy + (at[3]! - placed[2]) * SCALE] } : {}) });
+          }
         }
       }
     }
@@ -88,7 +106,10 @@ window.sheet = (items, scale) => {
     Object.assign(drawn.style, { position: "absolute", left: it.dx + "px", top: it.dy + "px", transform: "scale(" + scale + ")", transformOrigin: "0 0" });
     drawn.className = "drawn";
     drawn.appendChild(renderPiece({ w: it.obj.w + 2, h: 0, objects: [{ ...it.obj, x: 0, y: 0 }] }, it.style));
-    box.appendChild(drawn); fig.appendChild(cap); fig.appendChild(box); document.body.appendChild(fig);
+    box.appendChild(drawn);
+    if (it.mark) { const m = document.createElement("div"); Object.assign(m.style, { position: "absolute", left: it.mark[0] + "px", top: it.mark[1] + "px",
+      width: (it.mark[2] - it.mark[0]) + "px", height: (it.mark[3] - it.mark[1]) + "px", outline: "2px solid rgba(0,90,255,.8)" }); box.appendChild(m); }
+    fig.appendChild(cap); fig.appendChild(box); document.body.appendChild(fig);
   }
   return document.body.scrollHeight;
 };`;

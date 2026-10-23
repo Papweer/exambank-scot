@@ -3,13 +3,14 @@
 //   needed(measures) -> the document's body is not the house sans (modern papers are compared, never re-set)
 //   target(ctx, doc, style) -> { style, scale }: its sizes times min(1, HOUSE_SIZE / body); the old papers (their
 //     serif body) take the newest paper's leading, paragraph step and scripts
-//   resetFrames(frames, printed, target, scale, ink) -> the report: a side's frames re-set in place
-// Per frame: each text's printed measures noted (its model's line tops and height in the printed style); every size
-// scaled (code keeps its printed size: sqa-code is set as printed); each line's limit from its rooms (rooms.ts); each
-// text fitted in the agreed order (fit.ts), a figure's or table's texts still over then given one size; and what lies
-// under a text that grew moves down (compact.js), slots and marks riding the line they printed level with.
-// The report: { rebroken, ls, scaled: [{ group, scale }], shrunk, overflow, overlaps } (objects; the writer names
-// them by their ids).
+//   resetFrames(frames, printed, target, scale, ink, glyph) -> the report: a side's frames re-set in place
+// Per frame: each text's printed measures noted (its model's line tops and height in the printed style, its letters'
+// glyphs); every size scaled (code keeps its printed size: sqa-code is set as printed); each line's limit from its
+// rooms (rooms.ts); each text fitted in the agreed order (fit.ts), a figure's or table's texts still over then given
+// one size; what lies under a text that grew moves down (compact.js), slots and marks riding the line they printed
+// level with; and last, what now runs into something it stood apart from in print (overlaps.ts).
+// The report: { rebroken, ls, scaled: [{ group, scale }], shrunk, overflow, overlaps: [{ a, b, what, at }] } (objects;
+// the writer names them by their ids).
 // Not yet: an old scheme's Times body in sqa-serif and the old papers' grid move (R9): no stage 2 course prints either
 // (stage 3, with the courses that do); a scheme column widening into its neighbour's spare width (no stage 2 text
 // needs it, 6.7's counts).
@@ -26,12 +27,13 @@ import type { FrameIR, ObjIR, TextIR } from "../assemble/ir.ts";
 import { textHeight } from "../assemble/frame.ts";
 import { fitGroup, fitText, ownStyle, type Fitting } from "./fit.ts";
 import { limit, objectsOf, regionObstacles, type Ink, type Obstacle } from "./rooms.ts";
+import { overlaps, placed, printedLetters, type Finding, type GlyphAt } from "./overlaps.ts";
 
 export const HOUSE_SIZE = 11;
 export const LEVEL = 2.0;           // pt: a thing whose top is this close to a line's top of a text on its left rides that line
 const r2 = (v: number) => Math.round(v * 100) / 100;
 
-export interface ResetReport { rebroken: ObjIR[]; ls: ObjIR[]; scaled: { group: ObjIR; scale: number }[]; shrunk: ObjIR[]; overflow: ObjIR[]; overlaps: never[] }
+export interface ResetReport { rebroken: ObjIR[]; ls: ObjIR[]; scaled: { group: ObjIR; scale: number }[]; shrunk: ObjIR[]; overflow: ObjIR[]; overlaps: Finding[] }
 
 export const needed = (m: DocMeasures): boolean => m.profile.body.family !== "house";
 
@@ -94,10 +96,15 @@ function anchorsOf(list: readonly ObjIR[], tops: Map<TextIR, number[]>, out: Map
   }
 }
 
-export function resetFrames(frames: readonly FrameIR[], printed: Style, style: Style, scale: number, ink: Ink): ResetReport {
+export function resetFrames(frames: readonly FrameIR[], printed: Style, style: Style, scale: number, ink: Ink, glyph: GlyphAt): ResetReport {
   const report: ResetReport = { rebroken: [], ls: [], scaled: [], shrunk: [], overflow: [], overlaps: [] };
   for (const frame of frames) {
     const texts: [TextIR, ObjIR | null][] = [], tops = new Map<TextIR, number[]>(), was = new Map<ObjIR, [number, number]>();
+    const before = new Map<ObjIR, { x: number; y: number; rows?: number[] }>(), letters = new Map<TextIR, number[] | null>();
+    for (const [o, x, y] of placed(frame.objects)) {
+      before.set(o, { x, y, ...(o.t === "table" ? { rows: [...o.rows] } : {}) });
+      if (o.t === "text") letters.set(o, printedLetters(o, glyph));
+    }
     for (const [o, holder] of objectsOf(frame.objects)) {
       if (o.t === "slot" && scale !== 1 && o.fill.size !== undefined) o.fill = { ...o.fill, size: r2(o.fill.size * scale) };
       if (o.t !== "text") continue;
@@ -137,6 +144,7 @@ export function resetFrames(frames: readonly FrameIR[], printed: Style, style: S
       lineTop: (t, n) => { const ts = lineTops(t as never, style); return ts[n < 0 ? ts.length - 1 : Math.min(n, ts.length - 1)] ?? 0; },
     });
     for (const [t] of texts) t.h = r2(height.get(t)!);
+    report.overlaps.push(...overlaps(frame, before, letters, glyph, ink, style));
   }
   return report;
 }

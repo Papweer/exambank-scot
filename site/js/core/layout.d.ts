@@ -6,7 +6,7 @@ export interface Style { size: number; lf: number; ps: number; sup: { size: numb
 export type Measure = (run: Run, style: Style) => number;
 export interface PlacedRun { run: Run; x: number; width: number; spacing: number }
 export interface Line { x: number; baseline: number; width: number; runs: PlacedRun[] }
-export interface Word { text: string; x0: number; x1: number; baseline: number; chars: { c: string; x0: number; x1: number }[]; formula?: boolean }
+export interface Word { text: string; x0: number; x1: number; baseline: number; size: number; chars: { c: string; x0: number; x1: number }[]; formula?: boolean }
 export function size(run: Run, style: Style): number;
 export function scriptShift(run: Run, style: Style): number;
 export function textWidth(s: string, faceName: string, sz: number): number;
