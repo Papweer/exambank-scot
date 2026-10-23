@@ -191,7 +191,7 @@ function afterSpaces(ix: IxDoc, tree: PartR[], column: MarksColumn): PartR[] {
   return tree;
 }
 
-/** the face of the word at a box (its family as questions.ts groups them) */
+/** the face of the word at a box: its family, the house face and Trebuchet's other cuts one ("sans") */
 function faceAt(ix: IxDoc, page: number, box: Box): string | null {
   const cx = (box[0] + box[2]) / 2, cy = (box[1] + box[3]) / 2;
   const w = ix.page(page).words.find((w) => w.box[0] <= cx && cx <= w.box[2] && w.box[1] <= cy && cy <= w.box[3]);

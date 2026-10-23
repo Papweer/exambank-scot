@@ -15,14 +15,14 @@
 // pass's reason replaces an earlier one, as Python's dict did.
 
 import { isSpace, isUpper, strip } from "../core/chars.ts";
-import type { Box } from "../core/geom.ts";
+import { boxOf, centreIn, type Box } from "../core/geom.ts";
 import { pyRound } from "../core/py.ts";
 import { Grid } from "../core/spatial.ts";
 import { compact, matchTitles, vocabulary, type Fixed, type Vocabulary } from "../core/vocabulary.ts";
 import type { DocModel, PageModel } from "../pdf/page.ts";
 import { DrawKind } from "../pdf/paths.ts";
 import { Picture } from "../pdf/trace.ts";
-import { boxOf, textOf, wordsOf } from "../text/rows.ts";
+import { textOf, wordsOf } from "../text/rows.ts";
 import type { Profile } from "./profile.ts";
 
 export const Furn = { NONE: 0, BARCODE: 1, FOOTER: 2, WORKING_NOTE: 3, FIXED: 4, REPEATED: 5, HEADER: 6, CONTINUED: 7,
@@ -48,7 +48,7 @@ const QUESTION_START = /^\p{Nd}{1,2}\.\s/u, TOTAL = /^\((\p{Nd}{1,2})\)$/u;
 
 export function footerLine(pg: PageModel, v: Vocabulary, turn = true): number {
   const rows = pg.rows(), ws: { box: Box; text: string }[] = [];
-  for (let r = 0; r < rows.n; r++) for (const w of wordsOf(pg, rows.order.subarray(rows.start[r]!, rows.start[r + 1]!))) ws.push({ box: boxOf(pg, w), text: textOf(pg, w) });
+  for (let r = 0; r < rows.n; r++) for (const w of wordsOf(pg, rows.order.subarray(rows.start[r]!, rows.start[r + 1]!))) ws.push({ box: boxOf(pg.glyphs.box, w), text: textOf(pg, w) });
   const found = ws.filter((w) => w.box[1] > pg.h * 0.88 && v.re.footer.test(w.text)   // (a word a sentence runs into is the
     && !ws.some((o) => o !== w && Math.abs(o.box[1] - w.box[1]) < 3 && 0 <= w.box[0] - o.box[2] && w.box[0] - o.box[2] < 12));   // sentence's)
   const top = Math.min(...found.map((w) => w.box[1]), pg.h * 0.97);
@@ -66,7 +66,7 @@ function segments(pg: PageModel, row: ArrayLike<number>): number[][] {
   const out: number[][] = [];
   let cur: number[] = [], prev: number | null = null;
   for (const w of wordsOf(pg, row)) {
-    const b = boxOf(pg, w);
+    const b = boxOf(pg.glyphs.box, w);
     if (cur.length && prev !== null && b[0] - prev > SEGMENT_GAP * pg.glyphs.size[w[0]!]!) { out.push(cur); cur = []; }
     cur.push(...w); prev = b[2];
   }
@@ -134,13 +134,13 @@ export function furniture(doc: DocModel, prof: Profile): { pages: FurniturePage[
     for (let r = 0; r < rows.n; r++) {
       const ids = [...rows.order.subarray(rows.start[r]!, rows.start[r + 1]!)], text = textOf(pg, ids);
       if (!strip(text)) continue;
-      const box = boxOf(pg, ids);
+      const box = boxOf(pg.glyphs.box, ids);
       rs.push({ ids, box });
       rowKeys.add(`${strip(text)}\u0000${pyRound(box[0])}\u0000${pyRound(box[1])}`);   // (whole rows: a segment is repeated
       if (box[1] < BANDS[0] * pg.h) tops.add(compact(text));                           // furniture only when it is all of
       if (!inBands(box, pg) && wordsOf(pg, ids).length >= SENTENCE) body.add(compact(text));   // its row)
       const ss = segments(pg, ids).map((sids) => {   // (each row's segments, whether a run of column titles, and whether
-        const t = strip(textOf(pg, sids)), sbox = boxOf(pg, sids), words = wordsOf(pg, sids);   // others stand beside it)
+        const t = strip(textOf(pg, sids)), sbox = boxOf(pg.glyphs.box, sids), words = wordsOf(pg, sids);   // others stand beside it)
         return { ids: sids, t, c: compact(t), box: sbox, words, key: `${t}\u0000${pyRound(sbox[0])}\u0000${pyRound(sbox[1])}`,
           titles: titled(pg, words, paper, v), beside: false };
       });
@@ -216,7 +216,7 @@ export function furniture(doc: DocModel, prof: Profile): { pages: FurniturePage[
       if (titles) later.push(row);               // a title's second line ("mark" under "Max"), if in a header
       const sideways = g.dir[row[0]!] !== 0;
       for (const w of ws) {                      // header and margin words, word by word
-        const wt = textOf(pg, w), wb = boxOf(pg, w), low = stripDots(wt.toLowerCase(), ".");
+        const wt = textOf(pg, w), wb = boxOf(pg.glyphs.box, w), low = stripDots(wt.toLowerCase(), ".");
         if ((paper && low === "marks" && (wb[3] < pg.h * HEADER_TOP || wb[0] > pg.w * BANDS[3]))
           || (isUpper(wt) && margin.has(low) && (wb[0] > pg.w * BANDS[3] || sideways))) set(w, Furn.HEADER);
       }
@@ -233,7 +233,7 @@ export function furniture(doc: DocModel, prof: Profile): { pages: FurniturePage[
       if (paper && edge !== undefined) {
         for (const w of ws) {                    // totals: "(9)" at the totals column
           const m = TOTAL.exec(textOf(pg, w));
-          if (m && Math.abs(boxOf(pg, w)[2] - edge) <= g.size[w[0]!]!) { set(w, Furn.TOTAL); found.push({ page: p, ids: w, value: Number(m[1]) }); }
+          if (m && Math.abs(boxOf(pg.glyphs.box, w)[2] - edge) <= g.size[w[0]!]!) { set(w, Furn.TOTAL); found.push({ page: p, ids: w, value: Number(m[1]) }); }
         }
       }
     }
@@ -250,16 +250,16 @@ export function furniture(doc: DocModel, prof: Profile): { pages: FurniturePage[
       if (ds.fill[d] !== -1 && ds.fill[d] !== 0xFFFFFF) shades.push(r);
       if (r[3] - r[1] <= 1.5 && r[2] - r[0] >= 20) rules.push(r);
     }
-    const bands = headerBands(headerRows.map((r) => boxOf(pg, r)), shades, page.rows.map((r) => r.box), rules);
+    const bands = headerBands(headerRows.map((r) => boxOf(pg.glyphs.box, r)), shades, page.rows.map((r) => r.box), rules);
     for (const row of later) {
-      const b = boxOf(pg, row);
+      const b = boxOf(pg.glyphs.box, row);
       if (bands.some(([y0, y1]) => y0 <= b[1] && b[3] <= y1)) set(row, Furn.HEADER);
     }
     drawingsOf(pg, dmark, bands, paper, page, seenDraw, seenMargin, seenColumn);
     pages.push({ glyph: mark, drawing: dmark, bands: Float64Array.from(bands.flat()) });
   }
   const totals = found.filter((f) => f.ids.every((k) => pages[f.page]!.glyph[k] === Furn.TOTAL))   // (still totals)
-    .map((f) => ({ page: f.page, value: f.value, box: boxOf(doc.page(f.page), f.ids) }));
+    .map((f) => ({ page: f.page, value: f.value, box: boxOf(doc.page(f.page).glyphs.box, f.ids) }));
   return { pages, totals };
 }
 
@@ -316,7 +316,6 @@ function headerBands(rows: Box[], shades: Box[], texts: Box[], rules: Box[], joi
     if (last && b[1] - last.y1 <= join) { last.y1 = Math.max(last.y1, b[3]); last.boxes.push(b); }
     else bands.push({ y0: b[1], y1: b[3], boxes: [b] });
   }
-  const centreIn = (b: Box, s: Box) => { const cx = (b[0] + b[2]) / 2, cy = (b[1] + b[3]) / 2; return s[0] <= cx && cx <= s[2] && s[1] <= cy && cy <= s[3]; };
   const byTop = shades.map((s, i) => ({ s, i })).sort((p, q) => p.s[1] - q.s[1] || p.i - q.i).map((e) => e.s);
   return bands.map(({ y0, y1, boxes }) => {
     let lo = y0 - above, hi = y1 + below;

@@ -7,7 +7,7 @@
 //     its bottom edge
 
 import { isSpace, strip } from "../core/chars.ts";
-import type { Box } from "../core/geom.ts";
+import { boxOf, midY as mid, type Box } from "../core/geom.ts";
 import type { Course, Series, SourceKind } from "../core/course.ts";
 import { pyRound } from "../core/py.ts";
 import { Grid } from "../core/spatial.ts";
@@ -17,7 +17,7 @@ import { vocabulary } from "../core/vocabulary.ts";
 import type { Family } from "../pdf/faces.ts";
 import type { DocModel, PageModel } from "../pdf/page.ts";
 import { DrawKind, Item } from "../pdf/paths.ts";
-import { boxOf, WORD_GAP } from "../text/rows.ts";
+import { WORD_GAP } from "../text/rows.ts";
 
 export const TALL = 20;             // pt: a drawing no larger than this either way rises with its line's ink (G12)
 export const REACH = 30;            // pt: how far above a line its ink may rise
@@ -108,7 +108,7 @@ function wordsOf(ix: IxDoc, p: number): IxWord[] {
       const ids = Int32Array.from(cur), first = cur[0]!;
       let text = "";
       for (const k of cur) text += ch(k);
-      out.push({ text, box: boxOf(pg, ids), ids, family: ix.doc.fonts[g.font[first]!]!.family, bold: cur.every((k) => g.bold[k] === 1),
+      out.push({ text, box: boxOf(g.box, ids), ids, family: ix.doc.fonts[g.font[first]!]!.family, bold: cur.every((k) => g.bold[k] === 1),
         size: g.size[first]!, furn: furn[first]!, row: l, level: g.dir[first] === 0 });
       cur = [];
     };
@@ -187,7 +187,7 @@ function inkOf(ix: IxDoc, page: IxPage): { grid: Grid; boxes: Float64Array; loos
   const pg = page.model, g = pg.glyphs, ds = pg.drawings, boxes: number[] = [], loose: number[] = [], fu = ix.measures.furniture[page.index]!;
   // (a glyph by its em box and its ink, a tall bracket's reaching past the em; loose: what may touch the line it stands
   // on without overlapping it, a script alone on its line, a stacked exponent's numerator, a drawn arrowhead)
-  const ls = pg.lines(), sizes = Array.from({ length: g.n }, (_, k) => g.size[k]!).filter((v, k) => !isSpace(g.c[k]!)).sort((a, b) => a - b);
+  const ls = pg.lines(), sizes = Array.from({ length: g.n }, (_, k) => g.size[k]!).filter((_, k) => !isSpace(g.c[k]!)).sort((a, b) => a - b);
   const body = sizes.length ? sizes[sizes.length >> 1]! : 0, small = (k: number) => g.size[k]! < SCRIPT * body;
   const lineSmall = new Map<number, boolean>();
   for (let k = 0; k < g.n; k++) if (!isSpace(g.c[k]!)) { const l = ls.line[k]!; lineSmall.set(l, (lineSmall.get(l) ?? true) && small(k)); }
@@ -226,7 +226,6 @@ export function inkTop(ix: IxDoc, page: IxPage, top: number, x0: number, x1: num
 // ── marks columns (G9, from facts.py's measures)
 
 const DIGITS = /^\p{Nd}{1,2}$/u;
-const mid = (b: Box) => (b[1] + b[3]) / 2;
 
 /** a number standing apart on its row: no word ends within one and a half of its heights before it */
 export function alone(w: IxWord, words: readonly IxWord[]): boolean {

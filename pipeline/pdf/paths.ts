@@ -4,16 +4,15 @@
 // before it, a fill, joins it ("fs"). A path's subpaths more than SPLIT apart are drawings of their own; a drawing prints
 // where some of it lies in its clip window; an opaque white fill without a stroke is a paint-out, not a drawing.
 // Boxes and items are handed on rounded to 0.01 pt, as page.py's cache held them (page.ts).
-//   pathItems(page, op) -> { items, rect }: PyMuPDF's items for a path op
-//   pageDrawings(raw, p) -> { drawings, paintOuts }
+//   pageDrawings(raw, p) -> { drawings, paintOuts } (pathItems: PyMuPDF's items for a path op)
 //   pagePictures(raw, p) -> Pictures
 //   lineCap(ds, d, width), asLine(ds, d): a rule drawn as a line shape (its width, colour, dash and ends)
 
+import { intersect as meet, isEmpty as empty, union as join, type Box } from "../core/geom.ts";
+import { pyRound, pyR2 as r2 } from "../core/py.ts";
+import { UnionFind } from "../core/spatial.ts";
 import { settleBlack, WHITE } from "./colour.ts";
 import { Cmd, Op, Picture, Within, transformPoint, type RawDoc, type RawPage } from "./trace.ts";
-import { pyRound } from "../core/py.ts";
-
-const r2 = (v: number) => pyRound(v, 2);
 
 export const SPLIT = 10;          // pt: a path's subpaths this far apart are separate drawings
 export const SPLIT_MAX = 400;     // subpaths: a path of more (hatching, a grid) stays one drawing
@@ -79,7 +78,7 @@ type Rect = [number, number, number, number];
 const PATH_OPS = new Set<number>([Op.FILL_PATH, Op.STROKE_PATH, Op.CLIP_PATH, Op.CLIP_STROKE_PATH]);
 
 /** PyMuPDF's jm_lineart_path and its Walker over a path op's raw commands (empty: no lines or curves) */
-export function pathItems(page: RawPage, op: number): { items: ItemList; rect: Rect | null } {
+function pathItems(page: RawPage, op: number): { items: ItemList; rect: Rect | null } {
   const out: ItemList = { kind: [], xy: [], cmd: [], orient: [] };
   const fill = page.ops.kind[op] === Op.FILL_PATH, ctm = page.ops.ctm, m = 6 * op;
   const cmds = page.paths.cmd, pts = page.paths.pts;
@@ -205,12 +204,9 @@ function endsBox(items: ItemList, idx: readonly number[]): Rect {
   return b;
 }
 
-const meet = (a: Rect, b: Rect): Rect => [Math.max(a[0], b[0]), Math.max(a[1], b[1]), Math.min(a[2], b[2]), Math.min(a[3], b[3])];
-const join = (a: Rect, b: Rect): Rect => [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[2], b[2]), Math.max(a[3], b[3])];
-const empty = (r: Rect) => r[0] >= r[2] || r[1] >= r[3];
 
 /** page.py's _parts: subpaths grouped where they come within SPLIT -> [item indexes, box] */
-function parts(items: ItemList, rect: Rect): [number[], Rect][] {
+function parts(items: ItemList, rect: Rect): [number[], Box][] {
   const n = items.kind.length, xy = items.xy;
   if (n === 1) return [[[0], join(rect, endsBox(items, [0]))]];
   const subs: number[][] = [];
@@ -227,25 +223,15 @@ function parts(items: ItemList, rect: Rect): [number[], Rect][] {
     const all = Array.from({ length: n }, (_, i) => i);
     return [[all, join(rect, endsBox(items, all))]];
   }
-  const boxes = subs.map((sp) => endsBox(items, sp)), group = subs.map((_, i) => i);
-  const find = (i: number): number => {
-    while (group[i] !== i) { group[i] = group[group[i]!]!; i = group[i]!; }
-    return i;
-  };
+  const boxes = subs.map((sp) => endsBox(items, sp)), group = new UnionFind(subs.length);
   for (let i = 0; i < subs.length; i++) {
     const a = boxes[i]!;
     for (let j = i + 1; j < subs.length; j++) {
       const b = boxes[j]!;
-      if (find(i) !== find(j) && a[0] - SPLIT <= b[2] && b[0] <= a[2] + SPLIT && a[1] - SPLIT <= b[3] && b[1] <= a[3] + SPLIT) group[find(i)] = find(j);
+      if (group.find(i) !== group.find(j) && a[0] - SPLIT <= b[2] && b[0] <= a[2] + SPLIT && a[1] - SPLIT <= b[3] && b[1] <= a[3] + SPLIT) group.union(i, j);
     }
   }
-  const byRoot = new Map<number, number[]>();
-  subs.forEach((sp, i) => {
-    const r = find(i);
-    if (!byRoot.has(r)) byRoot.set(r, []);
-    byRoot.get(r)!.push(...sp);
-  });
-  return [...byRoot.values()].map((idx) => {
+  return group.groups().map((g) => Array.from(g).flatMap((i) => subs[i]!)).map((idx) => {
     const e = endsBox(items, idx);
     if (!idx.some((i) => items.kind[i] === Item.C)) return [idx, join(meet(rect, e), e)];
     const ctrl = NONE();
@@ -255,14 +241,14 @@ function parts(items: ItemList, rect: Rect): [number[], Rect][] {
 }
 
 /** page.py's _shown: some of a drawing lies inside its window (a window of no width shows a stroke lying along it) */
-function shown(box: Rect, items: ItemList, idx: number[], window: Rect): boolean {
+function shown(box: Box, items: ItemList, idx: number[], window: Rect): boolean {
   if (window[0] === -Infinity && window[2] === Infinity && window[1] === -Infinity && window[3] === Infinity) return true;
   const r = meet([box[0] - 0.5, box[1] - 0.5, box[2] + 0.5, box[3] + 0.5], window);
   const along = (window[0] >= window[2] && window[0] - 0.5 <= box[0] && box[2] <= window[2] + 0.5)
     || (window[1] >= window[3] && window[1] - 0.5 <= box[1] && box[3] <= window[3] + 0.5);
   if (empty(r) && !(along && r[0] <= r[2] && r[1] <= r[3])) return false;
   if (!idx.length || (r[0] <= box[0] && r[1] <= box[1] && box[2] <= r[2] && box[3] <= r[3])) return true;
-  const g: Rect = [r[0] - 0.5, r[1] - 0.5, r[2] + 0.5, r[3] + 0.5];
+  const g: Box = [r[0] - 0.5, r[1] - 0.5, r[2] + 0.5, r[3] + 0.5];
   const inside = (x: number, y: number) => g[0] <= x && x <= g[2] && g[1] <= y && y <= g[3];
   for (const i of idx) {
     const o = 8 * i, kind = items.kind[i], xy = items.xy;
@@ -279,7 +265,7 @@ function shown(box: Rect, items: ItemList, idx: number[], window: Rect): boolean
 }
 
 /** page.py's _kind, on its items rounded as it rounded them */
-function drawKind(box: Rect, items: ItemList, idx: number[]): number {
+function drawKind(box: Box, items: ItemList, idx: number[]): number {
   for (const i of idx) {
     const b = 8 * i, v = (j: number) => pyRound(items.xy[b + j]!, 2);
     if (items.kind[i] === Item.L) {
@@ -380,7 +366,7 @@ export function pagePictures(raw: RawDoc, p: number): Pictures {
   for (let i = 0; i < pics.n; i++) {
     const op = pics.op[i]!;
     if (ops.within[op]! & (Within.MASK | Within.TILE)) continue;
-    let full: Rect = [pics.box[4 * i]!, pics.box[4 * i + 1]!, pics.box[4 * i + 2]!, pics.box[4 * i + 3]!];
+    let full: Box = [pics.box[4 * i]!, pics.box[4 * i + 1]!, pics.box[4 * i + 2]!, pics.box[4 * i + 3]!];
     const box = meet(full, windowOf(page, op));
     if (empty(box)) continue;
     if (full.some((v) => Math.abs(v) > UNBOUNDED)) full = box;   // (a shading that extends without end: what shows)

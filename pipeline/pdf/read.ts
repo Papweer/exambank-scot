@@ -8,7 +8,7 @@ import path from "node:path";
 import { cls, isAlpha, isDigit, isLower, isSpace } from "../core/chars.ts";
 import { transformRect } from "../core/geom.ts";
 import { readJson } from "../core/json.ts";
-import { pyRound } from "../core/py.ts";
+import { pyRound, pyR2 as r2 } from "../core/py.ts";
 import { ROOT } from "../core/root.ts";
 import { WHITE, settleBlack } from "./colour.ts";
 import { inkedKey, placeKey, textName, type NameTable } from "./names.ts";
@@ -39,7 +39,6 @@ export interface G {
   adv?: number;                     // its advance along its direction (a turned glyph's box cannot give it near 45°)
 }
 
-const r2 = (v: number) => pyRound(v, 2);
 const f = Math.fround;
 
 /** fz_concat in C floats */
@@ -272,7 +271,8 @@ function shafts(glyphs: G[]): G[] {
 const NEIGHBOURS = [[0, 0], [-1, -1], [-1, 0], [-1, 1], [0, -1], [0, 0], [0, 1], [1, -1], [1, 0], [1, 1]] as const;
 const cellOf = (ky: number, kx: number) => (ky + 1e6) * 4e6 + (kx + 1e6);
 
-/** a glyph printed twice a hair apart is one bold glyph (its halos gone: halos); printed again on its origin at another size, one glyph */
+/** a glyph printed twice a hair apart is one bold glyph (its halos read first: halos); printed again on its origin at
+ *  another size, one glyph */
 function undouble(glyphs: G[]): G[] {
   const seen = new Map<string, Map<number, G>>(), out: G[] = [];   // (by character, then by cell)
   for (const g of glyphs) {

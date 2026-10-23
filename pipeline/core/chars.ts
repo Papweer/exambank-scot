@@ -2,9 +2,8 @@
 // CPython's str predicates): JavaScript's \p{…} and \s differ ("²" and "①" are digits to Python; U+001C-U+001F and U+0085
 // are spaces to Python, U+FEFF is not).
 //   cls(cp): a code point's class bits, CLS names them
-//   isAlpha(s), isDigit(s), isDecimal(s), isNumeric(s), isAlnum(s), isSpace(s), isUpper(s), isLower(s): Python's str
-//     predicates on a whole string (false for "")
-//   category(cp): the general category's first letter
+//   isAlpha(s), isDigit(s), isAlnum(s), isSpace(s), isUpper(s), isLower(s): Python's str predicates on a whole string
+//     (false for "")
 //   strip(s), split(s): Python's strip() and split() with no arguments
 //   isSelector(c): a variation selector (U+FE00-FE0F), part of the character before it: a sign's printed variant
 
@@ -24,7 +23,6 @@ const NAMES: Record<string, number> = {
   lower: CLS.LOWER, title: CLS.TITLE, cf: CLS.CF, ignorable: CLS.IGNORABLE,
   cat_L: CLS.L, cat_M: CLS.M, cat_N: CLS.N, cat_P: CLS.P, cat_S: CLS.S, cat_Z: CLS.Z, cat_C: CLS.C,
 };
-const CATEGORIES = ["L", "M", "N", "P", "S", "Z", "C"] as const;
 
 const bmp = new Uint32Array(0x10000);
 const astralStart: number[] = [], astralBits: number[] = [];   // segments above the BMP: start code point, bits
@@ -62,12 +60,6 @@ export function cls(cp: number): number {
   return astralBits[lo]!;
 }
 
-export function category(cp: number): (typeof CATEGORIES)[number] {
-  const bits = cls(cp);
-  for (const c of CATEGORIES) if (bits & CLS[c]) return c;
-  return "C";
-}
-
 /** every code point of a non-empty string has one of the bits */
 function every(s: string, bits: number): boolean {
   if (s.length === 0) return false;
@@ -81,8 +73,6 @@ function every(s: string, bits: number): boolean {
 
 export const isAlpha = (s: string): boolean => every(s, CLS.ALPHA);
 export const isDigit = (s: string): boolean => every(s, CLS.DIGIT);
-export const isDecimal = (s: string): boolean => every(s, CLS.DECIMAL);
-export const isNumeric = (s: string): boolean => every(s, CLS.NUMERIC);
 export const isAlnum = (s: string): boolean => every(s, CLS.ALPHA | CLS.NUMERIC);   // (decimal ⊂ digit ⊂ numeric)
 export const isSpace = (s: string): boolean => every(s, CLS.SPACE);
 export const isSelector = (c: string): boolean => c.length === 1 && c >= "\ufe00" && c <= "\ufe0f";

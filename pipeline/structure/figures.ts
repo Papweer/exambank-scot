@@ -12,6 +12,7 @@
 // LONG_LABEL words or more (long).
 
 import { meets as near, union, type Box } from "../core/geom.ts";
+import { UnionFind } from "../core/spatial.ts";
 
 export const GAP = 8.0, LABEL_FAR = 40.0, LABEL_REACH = 3 * LABEL_FAR, LONG_LABEL = 5, PAD = 1.0, WIDE = 120.0;
 export const TOUCH = LABEL_FAR;     // pt: a label this near its figure's box, or near a label that is, chained
@@ -30,26 +31,22 @@ const dist = (a: Box, b: Box) => Math.hypot(Math.max(0, b[0] - a[2], a[0] - b[2]
 
 /** boxes within GAP of each other, connected: [[index]] each in index order, by their first */
 function components(boxes: readonly Box[]): number[][] {
-  const parent = Int32Array.from({ length: boxes.length }, (_, i) => i);
-  const find = (i: number): number => { while (parent[i] !== i) { parent[i] = parent[parent[i]!]!; i = parent[i]!; } return i; };
-  const cells = new Map<string, number[]>();
+  const sets = new UnionFind(boxes.length), cells = new Map<string, number[]>();
   boxes.forEach((b, k) => {
     for (let cx = Math.floor(b[0] / GAP); cx <= Math.floor(b[2] / GAP); cx++) for (let cy = Math.floor(b[1] / GAP); cy <= Math.floor(b[3] / GAP); cy++) {
       const key = `${cx},${cy}`;
       (cells.get(key) ?? cells.set(key, []).get(key)!).push(k);
     }
   });
-  for (const ks of cells.values()) { const r = find(ks[0]!); for (const k of ks.slice(1)) { const q = find(k); if (q !== r) parent[q] = r; } }
+  for (const ks of cells.values()) for (const k of ks.slice(1)) sets.union(k, ks[0]!);
   for (const [key, ks] of cells) {
     const [cx, cy] = key.split(",").map(Number) as [number, number];
     for (const [dx, dy] of [[1, 0], [0, 1], [1, 1], [1, -1]] as const) {
       const other = cells.get(`${cx + dx},${cy + dy}`);
-      if (other && find(ks[0]!) !== find(other[0]!) && ks.some((a) => other.some((b) => near(boxes[a]!, boxes[b]!, GAP)))) parent[find(other[0]!)] = find(ks[0]!);
+      if (other && sets.find(ks[0]!) !== sets.find(other[0]!) && ks.some((a) => other.some((b) => near(boxes[a]!, boxes[b]!, GAP)))) sets.union(other[0]!, ks[0]!);
     }
   }
-  const groups = new Map<number, number[]>();
-  for (let k = 0; k < boxes.length; k++) { const r = find(k); (groups.get(r) ?? groups.set(r, []).get(r)!).push(k); }
-  return [...groups.values()].sort((a, b) => a[0]! - b[0]!);
+  return sets.groups().map((g) => Array.from(g));   // (by their first member)
 }
 
 /** the items' clusters, merged until stable: [box, member indices] in the order of their first items */

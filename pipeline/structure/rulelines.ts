@@ -7,12 +7,11 @@
 // line's pieces end to end: pieces within AT_TOL of a line's first across, along it within JOIN of each other; each
 // keeps the gap before each piece, for a consumer with a stricter end rule. Levels are the H drawings at one height
 // (within LEVEL_TOL of the first), with their span and the length they draw: spec.py's _row_rules, exactly.
-//   near(axis, at, tol): chains within tol across; rowRules(minSpan, minDrawn): levels spanning minSpan pt, minDrawn
-//   of it drawn; stepped(ids, barMin): maths.py's stepped over the given H pieces
+//   rowRules(minSpan, minDrawn): levels spanning minSpan pt, minDrawn of it drawn; stepped(ids, barMin): maths.py's
+//   stepped over the given H pieces (formulas' bars, stage 3)
 
 import { orderBy } from "../core/spatial.ts";
-import type { Drawings } from "../pdf/paths.ts";
-import { DrawKind, Item } from "../pdf/paths.ts";
+import { DrawKind, Item, type Drawings } from "../pdf/paths.ts";
 import type { PageModel } from "../pdf/page.ts";
 
 export const LEVEL = 0.6;           // pt: a stroke whose ends differ this little in height is level (maths.py)
@@ -50,7 +49,6 @@ export interface RuleLines {
   pieces: RulePieces; chains: RuleChains; levels: RuleLevels;
   first: Int32Array;                // per drawing + 1: drawing d's pieces are first[d] .. first[d + 1]
   chainOf: Int32Array;              // per piece
-  near(axis: 0 | 1, at: number, tol: number): Int32Array;
   rowRules(minSpan: number, minDrawn: number): Int32Array;
   stepped(ids: ArrayLike<number>, barMin: number): number[][];
 }
@@ -59,20 +57,8 @@ export function buildRules(pg: PageModel): RuleLines {
   const ds = pg.drawings, pieces = buildPieces(ds), chains = buildChains(pieces), levels = buildLevels(ds);
   const chainOf = new Int32Array(pieces.n);
   for (let c = 0; c < chains.n; c++) for (let j = chains.start[c]!; j < chains.start[c + 1]!; j++) chainOf[chains.pieces[j]!] = c;
-  const byAt = [0, 1].map((axis) => {
-    const ids = Int32Array.from({ length: chains.n }, (_, i) => i).filter((i) => chains.axis[i] === axis).sort((a, b) => chains.at[a]! - chains.at[b]! || a - b);
-    return { ids, at: Float64Array.from(ids, (i) => chains.at[i]!) };
-  });
   return {
     pieces, chains, levels, first: pieces.first, chainOf,
-    near(axis, at, tol) {
-      const s = byAt[axis]!;
-      let lo = 0, hi = s.at.length;
-      while (lo < hi) { const m = (lo + hi) >> 1; if (s.at[m]! < at - tol) lo = m + 1; else hi = m; }
-      let end = lo;
-      while (end < s.at.length && s.at[end]! <= at + tol) end++;
-      return s.ids.slice(lo, end);
-    },
     rowRules(minSpan, minDrawn) {
       const out: number[] = [];
       for (let i = 0; i < levels.n; i++) {

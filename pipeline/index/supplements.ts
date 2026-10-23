@@ -166,7 +166,7 @@ function spread(pa: PageModel, pb: PageModel): boolean {
 function mentioned(ix: IxDoc, questions: readonly Question[]): Map<number, (string | null)[]> {
   const out = new Map<number, (string | null)[]>(), column = marksColumn(ix);
   for (const e of questions) {
-    const text = e.regions.flatMap((r) => wordsIn(ix.page(r.page), r.rect).filter((w) => !(/^\p{Nd}/u.test(w.text) && inMarksColumn(ix, r.page, w.box, column))))
+    const text = e.regions.flatMap((r) => wordsIn(ix.page(r.page), r.rect).filter((w) => !(/^\p{Nd}/u.test(w.text) && inMarksColumn(r.page, w.box, column))))
       .map((w) => w.text).join(" ").replace(SPACES, " ");
     for (const m of text.matchAll(/supplementary\s+sheets?((?:\s*(?:\d+[a-z]?|,|and|to))*)/gi)) {
       const nums = [...m[1]!.matchAll(/\d+[a-z]?|to/g)].map((x) => x[0]), found: string[] = [];

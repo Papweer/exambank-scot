@@ -3,6 +3,7 @@
 //   quantile(xs, q): numpy.quantile's default, linear interpolation between the closest ranks
 //   mode(xs, step): textprofile._mode, the most common bin of round(x / step) (ties: the smaller), as bin × step
 //     rounded to 4 places
+//   clusters(xs, tol): the values in order, grouped where each lies within tol of the one before
 
 import { pyMedian, pyRound } from "./py.ts";
 
@@ -13,6 +14,15 @@ export function quantile(xs: readonly number[], q: number): number {
   const s = [...xs].sort((a, b) => a - b), at = q * (s.length - 1), lo = Math.floor(at), hi = Math.min(lo + 1, s.length - 1);
   const a = s[lo]!, b = s[hi]!, t = at - lo, d = b - a;
   return t >= 0.5 ? b - d * (1 - t) : a + d * t;    // (numpy's _lerp, the far end's form from a half on)
+}
+
+export function clusters(xs: readonly number[], tol: number): number[][] {
+  const out: number[][] = [];
+  for (const x of [...xs].sort((a, b) => a - b)) {
+    const last = out[out.length - 1];
+    if (last && x - last[last.length - 1]! <= tol) last.push(x); else out.push([x]);
+  }
+  return out;
 }
 
 export function mode(xs: readonly number[], step: number): number | null {

@@ -6,7 +6,7 @@
 //   labelsIn(page, rect, scheme) -> Label[]; readingOrder; buildTree(found) -> TreePart[]
 
 import { isLower, isUpper, strip } from "../core/chars.ts";
-import type { Box } from "../core/geom.ts";
+import { midY, type Box } from "../core/geom.ts";
 import { vocabulary } from "../core/vocabulary.ts";
 import type { IxPage, IxWord } from "./doc.ts";
 import type { Region } from "./questions.ts";
@@ -24,7 +24,6 @@ const STRAY = new Set(["`", "'", "‘", "’", "´"]);   // stray marks a scheme
 const TOTALS = /^\(?\p{Nd}{1,2}(?:,\s*\p{Nd}{1,2})*,?\)?$/u;     // a question's marks as an old scheme prints them
 export const LETTER_X = 4.0;        // pt: a label within this of the letters' column stands as a letter does
 const noSpace = (t: string) => t.replace(/\s+/g, "");
-const midY = (b: Box) => (b[1] + b[3]) / 2;
 
 export function classifyLabel(token: string, x: number, W: number, scheme: boolean, column: [number, number] | null = null): [string | null, string | null] | null {
   let t = noSpace(token).replaceAll("\u000b", "(").replaceAll("\u000c", ")");   // (control codes for the brackets)

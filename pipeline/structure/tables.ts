@@ -18,7 +18,8 @@
 // uprights reaching two) is split from what is drawn inside its cells.
 
 import { r2, type Box } from "../core/geom.ts";
-import { median } from "../core/stats.ts";
+import { UnionFind } from "../core/spatial.ts";
+import { clusters, median } from "../core/stats.ts";
 import { DrawKind, Item } from "../pdf/paths.ts";
 import type { PageModel } from "../pdf/page.ts";
 
@@ -43,14 +44,7 @@ interface Rule { axis: 0 | 1; at: number; from: number; to: number; pieces: numb
 interface Seg { at: number; from: number; to: number; piece: number }
 
 /** values clustered (each within tol of the last), each cluster's median */
-function cluster(values: readonly number[], tol = 1.0): number[] {
-  const out: number[][] = [];
-  for (const v of [...values].sort((a, b) => a - b)) {
-    const last = out[out.length - 1];
-    if (last && v - last[last.length - 1]! <= tol) last.push(v); else out.push([v]);
-  }
-  return out.map(median);
-}
+const cluster = (values: readonly number[], tol = 1.0): number[] => clusters(values, tol).map(median);
 
 /** the share of [lo, hi] the segments at `at` cover */
 function covered(segs: readonly Seg[], at: number, lo: number, hi: number): number {
@@ -65,16 +59,9 @@ const pale = (rgb: number) => {
   return Math.min(r, g, b) >= LIGHT || Math.max(r, g, b) - Math.min(r, g, b) > HUE;
 };
 
-class Sets {
-  private p: Int32Array;
-  constructor(n: number) { this.p = Int32Array.from({ length: n }, (_, i) => i); }
-  find(a: number): number { while (this.p[a] !== a) { this.p[a] = this.p[this.p[a]!]!; a = this.p[a]!; } return a; }
-  join(a: number, b: number): void { this.p[this.find(a)] = this.find(b); }
-}
-
 /** groups of rules that meet: an H and a V crossing or touching, or two rules at one place continuing each other */
 function components(rules: readonly Rule[], ids: readonly number[]): number[][] {
-  const sets = new Sets(rules.length);
+  const sets = new UnionFind(rules.length);
   const hs = ids.filter((i) => rules[i]!.axis === 0).sort((a, b) => rules[a]!.at - rules[b]!.at);
   const hAt = Float64Array.from(hs, (i) => rules[i]!.at);
   for (const v of ids) {
@@ -84,7 +71,7 @@ function components(rules: readonly Rule[], ids: readonly number[]): number[][] 
     while (lo < hi) { const m = (lo + hi) >> 1; if (hAt[m]! < V.from - TOUCH) lo = m + 1; else hi = m; }
     for (let k = lo; k < hs.length && hAt[k]! <= V.to + TOUCH; k++) {
       const H = rules[hs[k]!]!;
-      if (H.from - TOUCH <= V.at && V.at <= H.to + TOUCH) sets.join(v, hs[k]!);
+      if (H.from - TOUCH <= V.at && V.at <= H.to + TOUCH) sets.union(v, hs[k]!);
     }
   }
   for (const axis of [0, 1]) {
@@ -93,12 +80,12 @@ function components(rules: readonly Rule[], ids: readonly number[]): number[][] 
       const A = rules[same[a]!]!;
       for (let b = a + 1; b < same.length && rules[same[b]!]!.at - A.at <= TOUCH; b++) {
         const B = rules[same[b]!]!;
-        if (A.from <= B.to + TOUCH && B.from <= A.to + TOUCH) sets.join(same[a]!, same[b]!);
+        if (A.from <= B.to + TOUCH && B.from <= A.to + TOUCH) sets.union(same[a]!, same[b]!);
       }
     }
   }
   const inIds = new Set(ids);
-  for (const i of ids) for (const j of rules[i]!.joins ?? []) if (inIds.has(j)) sets.join(i, j);
+  for (const i of ids) for (const j of rules[i]!.joins ?? []) if (inIds.has(j)) sets.union(i, j);
   const groups = new Map<number, number[]>();
   for (const i of ids) { const r = sets.find(i); (groups.get(r) ?? groups.set(r, []).get(r)!).push(i); }
   return [...groups.values()];

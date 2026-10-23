@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { familyOf } from "../../pdf/faces.ts";
-import { blankCode, canon, fontChar, isUnnamed } from "../../pdf/symbols.ts";
+import { blankCode, fontChar, isUnnamed } from "../../pdf/symbols.ts";
 
 test("codes read as their fonts encode them", () => {
   assert.equal(fontChar("q", "symbol"), "θ");                       // (a Symbol font read as ASCII)
@@ -17,12 +17,11 @@ test("codes read as their fonts encode them", () => {
   assert.equal(fontChar("Ý", "chem"), "⇌");
 });
 
-test("blank and unnamed codes, canonical forms", () => {
+test("blank and unnamed codes", () => {
   assert.ok(blankCode(32) && blankCode(0x200B) && blankCode(0xFEFF) && blankCode(0xE0001));
   assert.ok(!blankCode(0xA0) && !blankCode(0x41));
   assert.ok(isUnnamed("�") && isUnnamed("\u0007") && isUnnamed(""));
   assert.ok(!isUnnamed("") && !isUnnamed("t_i") && !isUnnamed("a"));
-  assert.equal(canon("2⋅1 ﬁ \u{1D45A}–"), "2·1 fi m−");
 });
 
 test("fonts by family", () => {

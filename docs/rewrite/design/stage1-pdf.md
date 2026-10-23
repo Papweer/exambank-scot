@@ -201,7 +201,7 @@ pipeline/pdf/
   colour.ts     colour conversion through the SVG writer, once per distinct colour        ~50
   glyphkeys.ts  outline, ink box and outline key of each distinct (font, gid): one SVG writer pass a document ~90
   faces.ts      the face table: family and role of a font name; a font object's face by look   ~120
-  symbols.ts    encodings (the symbol face, the maths-extra face, the dingbat faces, the chemistry font), blank and unnamed codes, canon   ~150
+  symbols.ts    encodings (the symbol face, the maths-extra face, the dingbat faces, the chemistry font), blank and unnamed codes          ~150
   names.ts      the names table: votes per course, glyph keys named by hand, by place     ~170
   paths.ts      PyMuPDF's path conventions, parts, kinds, visibility of drawings          ~230
   read.ts       RawDoc + names -> DocModel and PageModel: the five readings                ~420

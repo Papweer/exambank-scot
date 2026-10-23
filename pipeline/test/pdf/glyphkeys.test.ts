@@ -19,17 +19,17 @@ test("glyphs of N5 Physics 2023 P: one key across subsets, no ink for a space, i
   for (const p of [0, 17]) {                                        // (the cover and the back page: other subsets)
     const page = doc.loadPage(p);
     const dev = new mupdf.Device({
-      fillText(t, m, cs) {
-        t.walk({ showGlyph(font, trm, gid, ucs) {
+      fillText(t, _m, cs) {
+        t.walk({ showGlyph(font, _trm, gid, ucs) {
           let f = fonts.get(font.pointer);
           if (!f) fonts.set(font.pointer, f = new mupdf.Font(font.pointer));
           if (gid >= 0 && !seen.has(`${font.pointer}:${gid}`)) { seen.add(`${font.pointer}:${gid}`); glyphs.push({ font: f, gid, ucs }); }
         } });
         release(t, cs);
       },
-      fillPath(pa, eo, m, cs) { release(pa, cs); }, strokePath(pa, st, m, cs) { release(pa, st, cs); },
+      fillPath(pa, _eo, _m, cs) { release(pa, cs); }, strokePath(pa, st, _m, cs) { release(pa, st, cs); },
       clipPath(pa) { release(pa); }, fillImage(i) { release(i); }, clipImageMask(i) { release(i); },
-      fillShade(s) { forget(s); }, beginGroup(r, cs) { release(cs); },
+      fillShade(s) { forget(s); }, beginGroup(_r, cs) { release(cs); },
     });
     page.run(dev, mupdf.Matrix.identity);
     dev.close();

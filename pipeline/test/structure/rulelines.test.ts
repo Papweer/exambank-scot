@@ -35,8 +35,6 @@ test("pieces end to end are one chain; a gap wider than JOIN parts them; a chain
   const gaps = [...r.chains.gap.subarray(r.chains.start[0], r.chains.start[1])].map((g) => Math.round(g * 100) / 100);
   assert.deepEqual(gaps, [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1.5]);
   assert.deepEqual([...r.chainOf.subarray(0, 11)], Array(11).fill(0));
-  assert.deepEqual([...r.near(0, 101, 1)], [1, 0]);                  // (by at: 100, then 100.2)
-  assert.deepEqual([...r.near(1, 101, 1)], []);
 });
 
 test("an H drawing's strokes apart are pieces of their own (two fraction bars in one path); touching, one", () => {

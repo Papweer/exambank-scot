@@ -6,7 +6,7 @@
 //       whose letter and roman are both given ("b.i") is two labels at one place; as: "letter" for a ninth part's "i"
 //     {kind: "marks", part: "a" | "q", marks: number | null, why}: a part's marks, or null for a part marked with another
 //     {kind: "question", page, at: [y, x], why}: a question's number at a place
-//   indexOverrides(course) -> IndexOverrides (a missing why is an error); useOverrides(course, ov): replaced, a trial's
+//   indexOverrides(course) -> IndexOverrides (a missing why is an error)
 //   labelsAt(ov, paper, key, side) -> the label injections for readParts; marksFixes(ov) -> the facts' fixes;
 //   questionsAt(ov, paper) -> the question numbers placed by hand
 
@@ -40,11 +40,6 @@ export function indexOverrides(course: Course): IndexOverrides {
   }
   memo.set(course.id, ov);
   return ov;
-}
-
-/** the course's overrides replaced, for this process (the migration's trial without an entry) */
-export function useOverrides(course: Course, ov: IndexOverrides): void {
-  memo.set(course.id, ov);
 }
 
 /** a label's letter and roman: "a" -> [a, null], "ii" -> [null, ii], "a.ii" -> [a, ii], "A" (an item) -> [null, A] */

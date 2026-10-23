@@ -1,7 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { CLS, category, cls, isAlnum, isAlpha, isDecimal, isDigit, isLower, isNumeric, isSpace, isUpper, split, strip }
-  from "../../core/chars.ts";
+import { CLS, cls, isAlnum, isAlpha, isDigit, isLower, isSpace, isUpper, split, strip } from "../../core/chars.ts";
+
+const has = (bit: number) => (ch: string) => (cls(ch.codePointAt(0)!) & bit) !== 0;   // (a class the table holds, read alone)
+const category = (cp: number) => (["L", "M", "N", "P", "S", "Z", "C"] as const).find((c) => cls(cp) & CLS[c]) ?? "C";
 
 test("characters classify as Python's str predicates do", () => {
   // (Python 3.14's answers: alpha digit decimal numeric space upper lower, category)
@@ -13,7 +15,7 @@ test("characters classify as Python's str predicates do", () => {
     ["\u{10FFFF}", "-------", "C"], ["A", "a----u-", "L"],
   ];
   for (const [ch, flags, cat] of python) {
-    const got = [isAlpha, isDigit, isDecimal, isNumeric, isSpace, isUpper, isLower]
+    const got = [isAlpha, isDigit, has(CLS.DECIMAL), has(CLS.NUMERIC), isSpace, isUpper, isLower]
       .map((f, i) => (f(ch) ? "addnsul"[i] : "-")).join("");
     assert.equal(got, flags, `U+${ch.codePointAt(0)!.toString(16)}`);
     assert.equal(category(ch.codePointAt(0)!), cat, `U+${ch.codePointAt(0)!.toString(16)}`);

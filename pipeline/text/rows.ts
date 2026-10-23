@@ -5,8 +5,8 @@
 // along), cut where the baseline moves BASELINE from the row's first glyph, each sorted along; a space lying on its
 // row's letters is dropped; a row of primes alone a little above another row joins it; rows are ordered by (top, left).
 // Words split a row at spaces and at gaps wider than WORD_GAP em.
-//   wordsOf(page, ids), textOf(page, ids), boxOf(page, ids): lines.py's words, text and box over any of a page's glyphs
-//   in order (a row, or a segment of its words without their spaces)
+//   wordsOf(page, ids), textOf(page, ids): lines.py's words and text over any of a page's glyphs in order (a row, or a
+//   segment of its words without their spaces; their box: core/geom.ts boxOf over the glyph boxes)
 //   regionText(page, mask): the page's rows and lines through a glyph mask (stage1-text 5.5), each in its order
 
 import { isAlnum, isDigit, isSpace, split as pySplit } from "../core/chars.ts";
@@ -159,16 +159,6 @@ export function textOf(pg: PageModel, ids: ArrayLike<number>): string {
   return t;
 }
 
-export function boxOf(pg: PageModel, ids: ArrayLike<number>): [number, number, number, number] {
-  const b = pg.glyphs.box;
-  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
-  for (let i = 0; i < ids.length; i++) {
-    const k = 4 * ids[i]!;
-    x0 = Math.min(x0, b[k]!); y0 = Math.min(y0, b[k + 1]!); x1 = Math.max(x1, b[k + 2]!); y1 = Math.max(y1, b[k + 3]!);
-  }
-  return [x0, y0, x1, y1];
-}
-
 /** lines.py's _on_letters: a space whose centre lies ON_LETTER inside a run of the row's letters (touching within 0.3) */
 function onLetters(row: number[], a0: Float64Array, a1: Float64Array, space: boolean[], dropped: Uint8Array): void {
   if (!row.some((k) => space[k])) return;
@@ -215,16 +205,14 @@ export interface Lines {
   baseline: Float64Array;           // per line: the median across of its level-0 glyphs (all, if none)
 }
 
-
 export function buildLines(pg: PageModel): Lines {
   const g = pg.glyphs, rows = pg.rows(), n = g.n;
   const y = Float64Array.from(g.y), c = new Map<number, string>(), lv = new Int8Array(n);
   const space = (k: number) => isSpace(c.get(k) ?? g.c[k]!);
   const ch = (k: number) => c.get(k) ?? g.c[k]!;
   const dirOf = (k: number) => g.dir[k]!;
-  const dx = (k: number) => pg.glyphs.dir[k] === 0 ? 1 : 0;   // (only a level glyph's y ever changes: see across)
-  // across as lines.axes computes it, from the glyph's y as the line reads it
-  const across = (k: number) => (g.dir[k] === 0 ? y[k]! : g.across[k]! + (y[k]! - g.y[k]!) * dx(k));
+  // across as lines.axes computes it, from the glyph's y as the line reads it (only a level glyph's y ever changes)
+  const across = (k: number) => (g.dir[k] === 0 ? y[k]! : g.across[k]!);
   const a0 = (k: number) => g.a0[k]!, a1 = (k: number) => g.a1[k]!;
   const base = (sg: number[]) => median(sg.map(across));
   const size = (sg: number[]) => { const s = sg.filter((k) => !space(k)); return s.length ? median(s.map((k) => g.size[k]!)) : g.size[sg[0]!]!; };
@@ -379,7 +367,7 @@ export function buildLines(pg: PageModel): Lines {
         break;
       }
     });
-    return list.filter((sg, k) => !moved.has(k));
+    return list.filter((_, k) => !moved.has(k));
   }
 
   /** a big operator on a baseline of its own, larger and lower than a segment beside it, belongs to that segment */

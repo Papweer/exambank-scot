@@ -169,7 +169,6 @@ export interface RuleLines {
   pieces: RulePieces; chains: RuleChains; levels: RuleLevels;
   first: Int32Array;            // per drawing + 1: drawing d's pieces are first[d] .. first[d + 1]
   chainOf: Int32Array;          // per piece
-  near(axis: 0 | 1, at: number, tol: number): Int32Array;      // chain ids within tol across, by `at`
   rowRules(minSpan: number, minDrawn: number): Int32Array;     // levels spanning minSpan (pt) with minDrawn share
   stepped(ids: ArrayLike<number>, barMin: number): number[][]; // maths' rules drawn in steps, over a consumer's pieces
 }

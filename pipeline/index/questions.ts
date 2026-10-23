@@ -11,12 +11,11 @@
 // would cut goes to the region holding its centre. Lines setting up several questions go to the first (G8).
 
 import { isSpace, strip } from "../core/chars.ts";
-import type { Box } from "../core/geom.ts";
+import { boxOf, midY, type Box } from "../core/geom.ts";
 import { median } from "../core/stats.ts";
 import { pyRound } from "../core/py.ts";
 import { vocabulary } from "../core/vocabulary.ts";
 import type { Family } from "../pdf/faces.ts";
-import { boxOf } from "../text/rows.ts";
 import { DrawKind } from "../pdf/paths.ts";
 import { divider, inkTop, type IxDoc, type IxPage, type IxWord } from "./doc.ts";
 import { indexOverrides, questionsAt } from "./overrides.ts";
@@ -32,7 +31,6 @@ interface Anchor extends Candidate { page: number; part: number; col: 0 | 1; two
 const NUM = /^(\p{Nd}{1,2})[.,]$/u, JOINED = /^(\p{Nd}{1,2})\.(?=\p{Lu}\p{Ll})/u, DIGITS = /^\p{Nd}{1,2}$/u;
 const LABEL_START = /^\((?:[a-z]|i{1,3}|iv|v|vi{0,3})\)/;
 export const INDENT = 12;           // pt: a number this far right of the last is a numbered step inside a question
-const midY = (b: Box) => (b[1] + b[3]) / 2;
 /** a family as a face: the house face and Trebuchet's other cuts are one ("trebuchet" to questions.py) */
 const faceOf = (f: Family) => (f === "house" || f === "sans" ? "sans" : f === "text-serif" || f === "serif" || f === "word-maths" ? "serif" : f);
 
@@ -68,7 +66,7 @@ function numberBox(page: IxPage, w: IxWord, chars: number): Box {
   const ids: number[] = [];
   let n = 0;
   for (const k of w.ids) { if (n >= chars) break; ids.push(k); n += page.model.glyphs.c[k]!.length; }
-  return boxOf(page.model, ids);
+  return boxOf(page.model.glyphs.box, ids);
 }
 
 /** a page of an older paper set in two columns: a right-column number of a multiple-choice question and none past
@@ -78,7 +76,6 @@ function twoColumn(ix: IxDoc, page: IxPage, cands: Candidate[]): boolean {
   if (ix.series.layout === "current" || !n) return false;
   return cands.some((c) => c.x > page.w * 0.42 && c.q <= n) && !cands.some((c) => c.q > n);
 }
-
 
 export function findQuestions(ix: IxDoc): { questions: Question[]; numbers: { face: string; bold: boolean; x: Partial<Record<0 | 1, number>> } | null; twoColumn: number[]; gutters: number[] } {
   const v = vocabulary(ix.course).index, cover = new RegExp(v.cover), ends = new RegExp(v.ends, "i"), pageEnds = new RegExp(v.pageEnds, "i");
@@ -159,15 +156,21 @@ export function wordsIn(page: IxPage, rect: Box, pad = 2): IxWord[] {
   return page.words.filter((w) => !w.furn && strip(w.text) && rect[0] - pad <= w.box[0] && w.box[2] <= rect[2] + pad && rect[1] - pad <= w.box[1] && w.box[3] <= rect[3] + pad);
 }
 
+const marksHeaders = new WeakMap<IxDoc, [number, number][][]>();   // (per page: its MARKS headers' left and right edges)
 /** (x0, x1) of a question's region on a page */
 function columnRange(ix: IxDoc, p: number, col: 0 | 1, two: boolean, mcq: boolean): [number, number] {
   const page = ix.page(p), W = page.w;
   if (two) { const d = divider(page).x; return col === 0 ? [W * 0.04, d - 3] : [d + 3, W * 0.97]; }
   if (ix.series.layout !== "current") return [0, W];
-  const header = (pg: IxPage) => pg.words.filter((w) => w.text.toUpperCase() === "MARKS" && w.box[0] > W * 0.7 && w.box[1] < pg.h * 0.1).map((w) => w.box[2]);
-  let marks = header(page);                        // (a booklet stops at its MARKS column, never clipping body text)
+  let headers = marksHeaders.get(ix);
+  if (!headers) marksHeaders.set(ix, (headers = Array.from({ length: ix.pages }, (_, q) => {
+    const pg = ix.page(q);
+    return pg.words.filter((w) => w.text.toUpperCase() === "MARKS" && w.box[1] < pg.h * 0.1).map((w) => [w.box[0], w.box[2]] as [number, number]);
+  })));
+  const right = (hs: [number, number][]) => hs.filter(([x]) => x > W * 0.7).map(([, x]) => x);   // (in this page's right margin)
+  let marks = right(headers[p]!);                  // (a booklet stops at its MARKS column, never clipping body text)
   if (!marks.length && mcq) return [24, W - 24];
-  if (!marks.length) { const every = Array.from({ length: ix.pages }, (_, q) => header(ix.page(q))).flat().sort((a, b) => a - b); marks = every.length ? [every[every.length >> 1]!] : []; }
+  if (!marks.length) { const every = headers.flatMap(right).sort((a, b) => a - b); marks = every.length ? [every[every.length >> 1]!] : []; }
   if (!marks.length) return [0, W];
   const margin = new Set(["MARKS", "DO", "NOT", "WRITE", "IN", "THIS", "MARGIN"]);
   const body = page.words.filter((w) => strip(w.text) && !margin.has(w.text.toUpperCase()) && w.box[0] < W * 0.92 && page.h * 0.06 < w.box[1] && w.box[1] < page.h * 0.92).map((w) => w.box[2]);
@@ -220,6 +223,10 @@ function regionsFor(ix: IxDoc, pageCands: { cands: Candidate[]; two: boolean; sp
   const v = vocabulary(ix.course).index, mcq = ix.course.isMcq(ix.doc.source.replace(/_paper$/, ""), a.part, a.q);
   const segs: Region[] = [];
   let p = a.page, col: 0 | 1 = a.col, y0: number | null = null, zone = a.zone;
+  const add = (r: Region) => {                     // (G4: a continuation holding only furniture is no region)
+    const continuation = !(r.page === a.page && col === a.col);
+    if (r.rect[3] > r.rect[1] && !(continuation && empty(ix, r.page, r.rect))) segs.push(r);
+  };
   const bandAt = (q: number, y: number) => (pageCands[q]!.spans ?? []).find(([t, b]) => t - 10 < y && y < b) ?? null;
   for (;;) {
     const page = ix.page(p);
@@ -229,9 +236,7 @@ function regionsFor(ix: IxDoc, pageCands: { cands: Candidate[]; two: boolean; sp
     const later = two && !!nxt && nxt.page === p && nxt.zone > zone;   // (the next starts lower down, in columns or across)
     if (nxt && nxt.page === p && (!two || nxt.col === col) && !later) {
       const y1 = clear(ix, p, x0, x1, startY(ix, page, nxt, x0, x1));
-      const r: Region = { page: p, rect: [x0, y0, x1, cutTurn(page, x0, x1, y0, Math.min(y1, page.bottom))] };
-      const continuation = !(p === a.page && col === a.col);
-      if (r.rect[3] > r.rect[1] && !(continuation && empty(ix, p, r.rect))) segs.push(r);
+      add({ page: p, rect: [x0, y0, x1, cutTurn(page, x0, x1, y0, Math.min(y1, page.bottom))] });
       break;
     }
     let bottom = page.bottom;
@@ -239,9 +244,7 @@ function regionsFor(ix: IxDoc, pageCands: { cands: Candidate[]; two: boolean; sp
     if (here && [...(zones.get(p) ?? [])].some((z) => z > here[0])) bottom = Math.min(bottom, here[1]);   // (a column ends with its band's rule)
     if (later) bottom = Math.min(bottom, nxt.wide || nxt.col === col ? clear(ix, p, x0, x1, startY(ix, page, nxt, x0, x1)) : nxt.zone - 2);   // (in
                                                     // its column: at its ink top, a fraction's numerator over its number, old AH Chemistry 2012 Q20)
-    const r: Region = { page: p, rect: [x0, y0, x1, cutTurn(page, x0, x1, y0, bottom)] };
-    const continuation = !(p === a.page && col === a.col);
-    if (r.rect[3] > r.rect[1] && !(continuation && empty(ix, p, r.rect))) segs.push(r);
+    add({ page: p, rect: [x0, y0, x1, cutTurn(page, x0, x1, y0, bottom)] });
     if (two && col === 0) { col = 1; y0 = Math.max(page.top, here ? here[0] : 0); continue; }
     if (later) break;
     p++; col = 0; zone = 0;

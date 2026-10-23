@@ -1,7 +1,7 @@
 // Python's number semantics where the rewrite must reproduce Python's output exactly while it is validated against
 // Python's last run (docs/typescript_rewrite.md, section 10). Once a stage is accepted, its output follows JavaScript
 // and these go unused there.
-//   pyRound(x, n): round() as Python does it: the double's exact value to n decimals, ties to even
+//   pyRound(x, n): round() as Python does it: the double's exact value to n decimals, ties to even; pyR2(x): to 0.01
 //   pyMedian(xs): statistics.median: the middle value, or the mean of the middle two
 
 // Number.prototype.toFixed works on the double's exact value but sends ties away from zero; Python sends them to the
@@ -22,6 +22,8 @@ export function pyRound(x: number, n = 0): number {
   const down = Number(n ? `${whole}.${decimals.slice(0, n)}` : whole);  // (even: the tie's lower neighbour)
   return x < 0 ? -down : down;
 }
+
+export const pyR2 = (x: number): number => pyRound(x, 2);
 
 export function pyMedian(xs: readonly number[]): number {
   if (!xs.length) throw new Error("median of no values");

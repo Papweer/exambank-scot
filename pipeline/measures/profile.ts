@@ -6,10 +6,11 @@
 
 import { isAlpha } from "../core/chars.ts";
 import { pyRound } from "../core/py.ts";
-import { median } from "../core/stats.ts";
+import { clusters as grouped, median } from "../core/stats.ts";
 import { familyOf, type Family } from "../pdf/faces.ts";
 import type { DocModel } from "../pdf/page.ts";
-import { boxOf, textOf, wordsOf } from "../text/rows.ts";
+import { boxOf } from "../core/geom.ts";
+import { textOf, wordsOf } from "../text/rows.ts";
 
 export const ALONE = 1.5;           // em: a mark stands at least this far from the text before it on its row
 export const OLD_CODE_MIN = 200;    // letters: a course's older code face prints a document's code where it prints this
@@ -42,12 +43,7 @@ export function clusterEdge(xs: readonly number[]): number | null {
 
 /** [median, count] of the 2 pt clusters of right edges, left to right */
 function clusters(xs: readonly number[], tol = 2.0): [number, number][] {
-  const out: number[][] = [];
-  for (const x of [...xs].sort((a, b) => a - b)) {
-    const last = out[out.length - 1];
-    if (last && x - last[last.length - 1]! <= tol) last.push(x); else out.push([x]);
-  }
-  return out.map((c) => [pyRound(median(c), 2), c.length]);
+  return grouped(xs, tol).map((c) => [pyRound(median(c), 2), c.length]);
 }
 
 export function profile(doc: DocModel): Profile {
@@ -68,9 +64,9 @@ export function profile(doc: DocModel): Profile {
     for (let r = 0; r < rows.n; r++) {
       const ws = wordsOf(pg, rows.order.subarray(rows.start[r]!, rows.start[r + 1]!));
       if (!ws.length) continue;
-      const last = ws[ws.length - 1]!, t = textOf(pg, last), b = boxOf(pg, last);
+      const last = ws[ws.length - 1]!, t = textOf(pg, last), b = boxOf(g.box, last);
       if (b[0] < pg.w * 0.75) continue;
-      if (ws.length > 1 && b[0] - boxOf(pg, ws[ws.length - 2]!)[2] < ALONE * g.size[last[0]!]!) continue;
+      if (ws.length > 1 && b[0] - boxOf(g.box, ws[ws.length - 2]!)[2] < ALONE * g.size[last[0]!]!) continue;
       if (!paper) { if (MS_NUMBER.test(t)) edges[parity].push(b[2]); }   // (a scheme's margin columns: marks, totals)
       else if (DIGITS.test(t)) marks[parity].push(b[2]);
       else if (TOTAL.test(t)) totals[parity].push(b[2]);

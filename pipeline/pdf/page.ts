@@ -6,7 +6,7 @@
 //   FontInfo, Glyphs, PageModel, DocModel
 
 import type { Course, SourceName } from "../core/course.ts";
-import { pyRound } from "../core/py.ts";
+import { pyR2 } from "../core/py.ts";
 import { FAMILIES, baseName, familyOf, type Family, type Role } from "./faces.ts";
 import type { NameTable } from "./names.ts";
 import { pageDrawings, pagePictures, type Drawings, type PaintOuts, type Pictures } from "./paths.ts";
@@ -89,7 +89,7 @@ export function loadDoc(course: Course, source: SourceName, names: NameTable): D
         const box = raw.pages[i]!.box;
         const { drawings, paintOuts } = pageDrawings(raw, i);
         let rows: Rows | undefined, lines: Lines | undefined, rules: RuleLines | undefined;
-        const made: PageModel = { doc: source, index: i, w: round2(box[2]! - box[0]!), h: round2(box[3]! - box[1]!), drawings, paintOuts,
+        const made: PageModel = { doc: source, index: i, w: pyR2(box[2]! - box[0]!), h: pyR2(box[3]! - box[1]!), drawings, paintOuts,
           pictures: pagePictures(raw, i), glyphs: readGlyphs(doc, i, names, drawings), rows: () => (rows ??= buildRows(made)),
           lines: () => (lines ??= buildLines(made)), rules: () => (rules ??= buildRules(made)) };
         pg = made;
@@ -100,5 +100,3 @@ export function loadDoc(course: Course, source: SourceName, names: NameTable): D
   };
   return doc;
 }
-
-const round2 = (v: number) => pyRound(v, 2);

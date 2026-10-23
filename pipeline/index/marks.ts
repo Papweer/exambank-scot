@@ -1,7 +1,7 @@
 // The one marks reader (stage1-index 5.7, G9; from facts.py's paper_numbers and scheme_numbers), for the index's parts,
 // the facts and the converter's slots.
 //   marksColumn(ix): the current layout's marks edge per page parity, or the old layout's centre per page
-//   inMarksColumn(ix, page, box, column): a word in it
+//   inMarksColumn(page, box, column): a word in it
 //   paperMarks(ix, regions, column, total?) -> the marks (or, total, the old layout's question totals "(9)") in the
 //     regions' marks column, each its word and value; a region repeating an earlier one word for word counted once
 //   paperNumbers(...) -> their values
@@ -9,14 +9,13 @@
 //     their values
 
 import { strip } from "../core/chars.ts";
-import type { Box } from "../core/geom.ts";
+import { midY as mid, type Box } from "../core/geom.ts";
 import type { IxDoc, IxWord } from "./doc.ts";
 import type { Region } from "./questions.ts";
 
 export type MarksColumn = { kind: "edges"; edges: Partial<Record<0 | 1, number>> } | { kind: "centres"; centres: Map<number, number> };
 
 const MARKS = /^\p{Nd}{1,2}(?:,\p{Nd}{1,2})*$/u, TOTAL = /^\((\p{Nd}{1,2})\)$/u, DIGITS = /^\p{Nd}{1,2}$/u;
-const mid = (b: Box) => (b[1] + b[3]) / 2;
 
 /** a number set against another group of digits on its line (a thousands group "11 600", a quarter em apart): part of
  *  a larger number, never a mark (MuPDF read such a number as one word where its space is a no-break one) */
@@ -36,7 +35,7 @@ export function marksColumn(ix: IxDoc): MarksColumn {
 }
 
 /** a word's box on page p lies in the paper's marks column (a mark there, never the question's words) */
-export function inMarksColumn(ix: IxDoc, p: number, b: Box, column: MarksColumn): boolean {
+export function inMarksColumn(p: number, b: Box, column: MarksColumn): boolean {
   if (column.kind === "edges") { const edge = column.edges[(p % 2) as 0 | 1]; return edge !== undefined && Math.abs(b[2] - edge) <= 2.5; }
   const centre = column.centres.get(p);
   return centre !== undefined && Math.abs((b[0] + b[2]) / 2 - centre) <= 4.5;
@@ -60,7 +59,7 @@ export function paperMarks(ix: IxDoc, regions: readonly Region[], column: MarksC
     if (total) {
       const centre = column.kind === "centres" ? column.centres.get(r.page) : undefined;
       inColumn = (b) => b[0] > page.w * 0.85 || (centre !== undefined && Math.abs((b[0] + b[2]) / 2 - centre) <= 4.5);
-    } else inColumn = (b) => inMarksColumn(ix, r.page, b, column);
+    } else inColumn = (b) => inMarksColumn(r.page, b, column);
     for (const w of ws) {
       const t = strip(w.text), m = (total ? TOTAL : MARKS).exec(t);
       if (!m || !inColumn(w.box) || ws.some((o) => o.text === "Total" && Math.abs(mid(o.box) - mid(w.box)) < 4) || grouped(page.words, w)) continue;   // (not "Total marks 7")

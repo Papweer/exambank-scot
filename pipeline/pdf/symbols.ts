@@ -1,10 +1,9 @@
 // Characters as the papers encode them (stage1-pdf 5.4, from symbols.py): the Adobe Symbol encoding (Symbol fonts read
 // as ASCII or Latin-1, and private-use codes F020-F0FF in any font), MathType's maths-extra face and the dingbat faces
-// in theirs, the chemistry society's arrows, the pieces of tall brackets; codes that print nothing or name nothing; and
-// the canonical forms the checks compare.
+// in theirs, the chemistry society's arrows, the pieces of tall brackets; codes that print nothing or name nothing.
 //   fontChar(ch, encoding) -> the character it stands for, null when unknown
 //   symbolChar(ch, inSymbolFont), dingbatChar(ch, encoding)
-//   blankCode(cp), isUnnamed(ch), canon(text); BINARY, RELATIONS, PIECES
+//   blankCode(cp), isUnnamed(ch); BINARY, RELATIONS, PIECES
 
 import { CLS, cls } from "../core/chars.ts";
 
@@ -107,25 +106,5 @@ export function isUnnamed(ch: string): boolean {
   return ch === "�" || o < 32 || (o >= 0x7F && o < 0xA0) || (o >= 0xE000 && o <= 0xF8FF && !PUA_PIECES.has(o));
 }
 
-// characters the papers use interchangeably (for comparisons only: the content keeps what was printed)
-const CANON = new Map<string, string>([
-  ["∙", "·"], ["⋅", "·"], ["•", "·"], ["·", "·"],
-  ["−", "−"], ["–", "−"], ["", "−"],
-  [" ", " "], [" ", " "], [" ", " "], [" ", " "], [" ", " "], [" ", " "], [" ", " "],
-  ["‘", "'"], ["’", "'"], ["“", '"'], ["”", '"'], ["ﬁ", "fi"], ["ﬂ", "fl"],
-  ["∣", "|"], ["×", "×"], ["⨯", "×"], ["∆", "Δ"], ["µ", "μ"],
-]);
-
 export const BINARY = new Set("=+−-×÷±∓≈→←≤≥∝⇒≠≡<>∼⟶⟹");   // MathJax spaces them; no scripts; never a line's last
 export const RELATIONS = new Set("=≈≠<>≤≥→←↔⇒⇐⇔∝≡∼");
-
-/** characters the papers use interchangeably made one; control characters U+FFFD; mathematical alphanumerics plain */
-export function canon(text: string): string {
-  let out = "";
-  for (const c of text.normalize("NFC")) {
-    const o = c.codePointAt(0)!;
-    const t = CANON.get(c) ?? c;
-    out += o >= 0x1D400 && o <= 0x1D7FF ? t.normalize("NFKC") : t;
-  }
-  return out.replace(/[\x00-\x08\x0B-\x1F\x7F]/g, "�");
-}

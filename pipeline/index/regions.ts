@@ -15,8 +15,8 @@
 // own line); a page's repeated table header is no part of a row run on.
 
 import { isSpace } from "../core/chars.ts";
-import type { Box } from "../core/geom.ts";
-import { pyRound } from "../core/py.ts";
+import { centreIn, type Box } from "../core/geom.ts";
+import { pyR2 as r2 } from "../core/py.ts";
 import { DrawKind } from "../pdf/paths.ts";
 import type { PageModel } from "../pdf/page.ts";
 import { Furn } from "../measures/furniture.ts";
@@ -42,13 +42,8 @@ interface Lab { page: number; box: Box }
 interface Piece { key: string; regions: Region[]; labels: Lab[] }
 type R = [number, number, number, number];
 
-const r2 = (v: number) => pyRound(v, 2);
 const copy = (rs: readonly Region[]): Region[] => rs.map((r) => ({ page: r.page, rect: [...r.rect] as R }));
-const centreIn = (b: ArrayLike<number>, r: ArrayLike<number>, pad = 0) => {
-  const cx = (b[0]! + b[2]!) / 2, cy = (b[1]! + b[3]!) / 2;
-  return r[0]! - pad <= cx && cx <= r[2]! + pad && r[1]! - pad <= cy && cy <= r[3]! + pad;
-};
-const boxOf = (b: ArrayLike<number>, i: number): R => [b[4 * i]!, b[4 * i + 1]!, b[4 * i + 2]!, b[4 * i + 3]!];
+const boxAt = (b: ArrayLike<number>, i: number): R => [b[4 * i]!, b[4 * i + 1]!, b[4 * i + 2]!, b[4 * i + 3]!];   // (item i's of 4n)
 
 /** the heights of a page's row rules: level rules spanning ROW_RULE of the page, JOINTS of it drawn */
 export function rowRuleYs(pg: PageModel): number[] {
@@ -78,12 +73,12 @@ function pastHeader(ms: IxDoc, band: Region): Region | null {
   const pg = ms.doc.page(band.page), fu = ms.measures.furniture[band.page]!, g = pg.glyphs, ds = pg.drawings, [x0, y0, x1, y1] = band.rect;
   const within = (b: ArrayLike<number>, top = y0) => { const cx = (b[0]! + b[2]!) / 2, cy = (b[1]! + b[3]!) / 2; return x0 <= cx && cx <= x1 && top <= cy && cy <= y1; };
   const text: number[] = [];
-  for (let k = 0; k < g.n; k++) if (!isSpace(g.c[k]!) && within(boxOf(g.box, k))) text.push(k);
+  for (let k = 0; k < g.n; k++) if (!isSpace(g.c[k]!) && within(boxAt(g.box, k))) text.push(k);
   if (!text.length || text.some((k) => !headerish(fu.glyph[k]!))) return band;
-  for (let i = 0; i < pg.pictures.n; i++) if (within(boxOf(pg.pictures.box, i))) return band;
+  for (let i = 0; i < pg.pictures.n; i++) if (within(boxAt(pg.pictures.box, i))) return band;
   let foot = Math.max(...text.map((k) => g.box[4 * k + 3]!));
-  for (let d = 0; d < ds.n; d++) if (within(boxOf(ds.box, d)) && headerish(fu.drawing[d]!)) foot = Math.max(foot, ds.box[4 * d + 3]!);
-  for (let d = 0; d < ds.n; d++) if (!fu.drawing[d] && within(boxOf(ds.box, d), foot)) return { page: band.page, rect: [x0, foot, x1, y1] };
+  for (let d = 0; d < ds.n; d++) if (within(boxAt(ds.box, d)) && headerish(fu.drawing[d]!)) foot = Math.max(foot, ds.box[4 * d + 3]!);
+  for (let d = 0; d < ds.n; d++) if (!fu.drawing[d] && within(boxAt(ds.box, d), foot)) return { page: band.page, rect: [x0, foot, x1, y1] };
   return null;
 }
 
@@ -121,14 +116,21 @@ function fillGaps(ix: IxDoc, pieces: Piece[], area: readonly Region[], lead: str
 /** a boundary between two parts on a page moved up above what the part below prints over it: an item just above,
  *  alone on its line in the part above and touching the part below's ink */
 function snapParts(ix: IxDoc, pieces: Piece[]): void {
-  const regions = pieces.flatMap((p) => p.regions.map((r) => ({ p, r })));
+  const regions = pieces.flatMap((p) => p.regions.map((r) => ({ p, r }))), byPage = new Map<number, R[]>();
+  const itemsOf = (page: number): R[] => {         // (a page's glyphs and shapes outside furniture, read once)
+    let items = byPage.get(page);
+    if (items) return items;
+    const pg = ix.doc.page(page), fu = ix.measures.furniture[page]!, g = pg.glyphs, ds = pg.drawings;
+    items = [];
+    for (let k = 0; k < g.n; k++) if (!isSpace(g.c[k]!) && !fu.glyph[k]) items.push(boxAt(g.box, k));
+    for (let d = 0; d < ds.n; d++) if (ds.kind[d] === DrawKind.SHAPE && !fu.drawing[d]) items.push(boxAt(ds.box, d));
+    byPage.set(page, items);
+    return items;
+  };
   for (const a of regions) {
     for (const b of regions) {
       if (a.p === b.p || a.r.page !== b.r.page || Math.abs(a.r.rect[3] - b.r.rect[1]) > 0.5) continue;
-      const pg = ix.doc.page(a.r.page), fu = ix.measures.furniture[a.r.page]!, g = pg.glyphs, ds = pg.drawings, yB = b.r.rect[1];
-      const items: R[] = [];
-      for (let k = 0; k < g.n; k++) if (!isSpace(g.c[k]!) && !fu.glyph[k]) items.push(boxOf(g.box, k));
-      for (let d = 0; d < ds.n; d++) if (ds.kind[d] === DrawKind.SHAPE && !fu.drawing[d]) items.push(boxOf(ds.box, d));
+      const items = itemsOf(a.r.page), yB = b.r.rect[1];
       const upper = items.filter((x) => centreIn(x, a.r.rect)), lower = items.filter((x) => centreIn(x, b.r.rect));
       const lone = upper.filter((x) => yB - LONE <= (x[1] + x[3]) / 2 && x[3] - x[1] <= TALL
         && !upper.some((o) => o !== x && Math.min(o[3], x[3]) - Math.max(o[1], x[1]) > 0.3 * (x[3] - x[1]))
@@ -162,16 +164,16 @@ function snapRows(ms: IxDoc, pieces: Piece[]): void {
       let at: number | null = null;
       const tops: number[] = [];
       for (let k = 0; k < g.n; k++) if (!isSpace(g.c[k]!)) tops.push(k);
+      const cutting = (yc: number) => tops.filter((k) => g.box[4 * k + 1]! < yc - CUT && g.box[4 * k + 3]! > yc + CUT   // (the tops of the
+        && b.r.rect[0] <= (g.box[4 * k]! + g.box[4 * k + 2]!) / 2 && (g.box[4 * k]! + g.box[4 * k + 2]!) / 2 <= b.r.rect[2]).map((k) => g.box[4 * k + 1]!);   //  glyphs it cuts)
       if (y !== null && tops.some((k) => y < g.box[4 * k + 1]! && g.box[4 * k + 1]! < yB)) at = Math.max(r2(y - 2), a.r.rect[1]);
       else if (y === null) {
-        const cut = tops.filter((k) => g.box[4 * k + 1]! < yB - CUT && g.box[4 * k + 3]! > yB + CUT && b.r.rect[0] <= (g.box[4 * k]! + g.box[4 * k + 2]!) / 2
-          && (g.box[4 * k]! + g.box[4 * k + 2]!) / 2 <= b.r.rect[2]).map((k) => g.box[4 * k + 1]!);
+        const cut = cutting(yB);
         if (cut.length && Math.min(...cut) - 1 > a.r.rect[1] + 2) at = r2(Math.min(...cut) - 1);
       }
       if (at !== null) { a.r.rect = [a.r.rect[0], a.r.rect[1], a.r.rect[2], at]; b.r.rect = [b.r.rect[0], at, b.r.rect[2], b.r.rect[3]]; }
       // (never across a line: a mark set a little above its row's label, old Higher Physics 2012 Q27 (b)(iii)(A)'s "2●")
-      const yb = b.r.rect[1], across = tops.filter((k) => g.box[4 * k + 1]! < yb - CUT && g.box[4 * k + 3]! > yb + CUT && b.r.rect[0] <= (g.box[4 * k]! + g.box[4 * k + 2]!) / 2
-        && (g.box[4 * k]! + g.box[4 * k + 2]!) / 2 <= b.r.rect[2]).map((k) => g.box[4 * k + 1]!);
+      const across = cutting(b.r.rect[1]);
       if (across.length && Math.min(...across) - 1 > a.r.rect[1] + 2) { const up = r2(Math.min(...across) - 1); a.r.rect = [a.r.rect[0], a.r.rect[1], a.r.rect[2], up]; b.r.rect = [b.r.rect[0], up, b.r.rect[2], b.r.rect[3]]; }
     }
   }
@@ -191,7 +193,7 @@ function attach(pieces: Piece[], labels: (Lab & { part: string })[]): void {
 export function reach(ix: IxDoc, r: Region, foot = false): void {
   const pg = ix.doc.page(r.page), fu = ix.measures.furniture[r.page]!.drawing, ds = pg.drawings, pics = pg.pictures;
   const grow = (b: ArrayLike<number>, i: number) => {
-    if (!centreIn(boxOf(b, i), r.rect)) return;
+    if (!centreIn(boxAt(b, i), r.rect)) return;
     r.rect = [Math.min(r.rect[0], r2(b[4 * i]!)), r.rect[1], Math.max(r.rect[2], r2(b[4 * i + 2]!)), foot ? Math.max(r.rect[3], r2(b[4 * i + 3]!)) : r.rect[3]];
   };
   for (let d = 0; d < ds.n; d++) if (!fu[d]) grow(ds.box, d);
@@ -274,7 +276,7 @@ export function settleHead(ms: IxDoc, first: Region | undefined): Region | null 
   if (!first) return null;
   const pg = ms.doc.page(first.page), fu = ms.measures.furniture[first.page]!.drawing, ds = pg.drawings, top = first.rect[1];
   const marked = Array.from({ length: ds.n }, (_, d) => d).filter((d) => fu[d] === Furn.HEADER && ds.box[4 * d + 1]! < top + HEAD_GAP)
-    .map((d) => boxOf(ds.box, d)).sort((a, b) => a[1] - b[1]);
+    .map((d) => boxAt(ds.box, d)).sort((a, b) => a[1] - b[1]);
   if (!marked.length) return null;
   const bands: R[] = [];
   for (const r of marked) {
@@ -287,7 +289,7 @@ export function settleHead(ms: IxDoc, first: Region | undefined): Region | null 
   for (let grown = true; grown;) {
     grown = false;
     for (let d = 0; d < ds.n; d++) {
-      const r = boxOf(ds.box, d);
+      const r = boxAt(ds.box, d);
       if (ruled(d) && r[0] >= band[0] - 1 && r[2] <= band[2] + 1 && r[1] < band[3] - 0.5 && r[3] > band[1] + 0.5 && r[3] <= top + HEAD_GAP && (r[1] < band[1] || r[3] > band[3])) {
         band = [band[0], Math.min(band[1], r[1]), band[2], Math.max(band[3], r[3])];
         grown = true;
