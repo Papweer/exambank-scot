@@ -4,13 +4,16 @@
 //   STAGES: name -> stage; STAGE_ORDER: the order they run in; runStages(ctx, names) -> Report[]
 // The stages so far: "spec" (the question's index entry read and every region on a page of its document); "claims"
 // (each side's structure: counts of its members, furniture, what lies outside, slots, conflicts and items of a piece
-// no step claimed, lost: the coverage check's, stage2-output.md). The structure, assembly and checks add theirs (stage2-structure.md,
+// no step claimed, lost: the coverage check's, stage2-output.md); "export" (the question and its work file,
+// assemble/question.ts, written under the course's pipeline/export/). The structure, assembly and checks add theirs (stage2-structure.md,
 // stage2-assembly.md, stage2-output.md).
 
 import { Code, PipelineError } from "../core/errors.ts";
 import { isSpace } from "../core/chars.ts";
 import { ItemKind, Why } from "../structure/claims.ts";
 import { claimSide } from "../structure/region.ts";
+import { assembleQuestion } from "../assemble/question.ts";
+import { canonical } from "../core/json.ts";
 import type { QuestionContext } from "./context.ts";
 import type { Failure } from "./worker.ts";
 
@@ -54,8 +57,15 @@ export const STAGES: Readonly<Record<string, Stage>> = {
     }
     return { failures: [], counts };
   },
+  export(ctx) {
+    const { question, work } = ctx.node("question", () => assembleQuestion(ctx));
+    const text = canonical(question) + "\n";
+    ctx.files.push({ path: `q/${ctx.id}.json`, text }, { path: `q/${ctx.id}.work.json`, text: canonical(work, { indent: 1 }) + "\n" });
+    const count = (f: Record<string, { objects?: unknown[] }>) => Object.values(f).reduce((n, x) => n + (x.objects?.length ?? 0), 0);
+    return { failures: [], counts: { bytes: text.length, pieces: Object.keys(question.pieces as object).length, objects: count(question.pieces as never) + count(question.ms as never) } };
+  },
 };
-export const STAGE_ORDER: readonly string[] = ["spec", "claims"];
+export const STAGE_ORDER: readonly string[] = ["spec", "claims", "export"];
 
 export function runStages(ctx: QuestionContext, names: readonly string[]): Report[] {
   return names.map((stage) => {

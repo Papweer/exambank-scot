@@ -85,7 +85,7 @@ const HANDLERS: Readonly<Record<string, Handler>> = {
     env ??= workerEnv();
     const ctx = new QuestionContext(loadCourse(task.course), task.key, env, at);
     const reports = runStages(ctx, task.stages ?? STAGE_ORDER);
-    return { reports, times: [...ctx.times], docTimes: [...ctx.docTimes] };
+    return { reports, times: [...ctx.times], docTimes: [...ctx.docTimes], files: ctx.files };
   },
   async trace(task, at) {
     const { loadCourse } = await import("../core/course.ts");

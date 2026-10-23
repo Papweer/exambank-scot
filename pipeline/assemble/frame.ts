@@ -15,9 +15,12 @@ import type { QuestionContext } from "../run/context.ts";
 import type { Obj, Side, SlotObj, TextObj } from "../structure/region.ts";
 import type { Run } from "../structure/runs.ts";
 import type { Style } from "../structure/sections.ts";
-import type { CellIR, FrameIR, ObjIR, RegionIR } from "./ir.ts";
+import type { CellIR, FrameIR, ObjIR, RegionIR, SpaceIR, SpaceStyle } from "./ir.ts";
+import type { AnswerRun } from "../structure/answers.ts";
 
 export const SIZE_TOL = 0.05, X0_MIN = 0.1;
+export const PITCH = 27.35, TAIL = 24.85, WORKING_MIN = 20.0;   // (answers.py's and assemble.py's: the papers' measures)
+export const WORKING = /(?:^|\.\s+)space for working\.?\s*$/i;  // a note the space under it is answer space
 const r2 = (v: number) => Math.round(v * 100) / 100;
 
 /** the paper's question-number edge per page parity: the median left of its questions' numbers */
@@ -87,13 +90,42 @@ function place(ctx: QuestionContext, s: Side, o: Placeable, style: Style, byId: 
   }
 }
 
+/** how a run of answer lines or a box is drawn, from its space's top and height and its frame's x origin */
+export function spaceStyle(run: AnswerRun, top: number, h: number, fx: number): SpaceStyle {
+  const x0 = r2(run.x0 - fx), x1 = r2(run.x1 - fx);
+  if (run.k === "box") return { k: "box", top: r2(run.top - top), pad: r2(Math.max(0, top + h - run.bottom)), x0, x1 };
+  const ys = run.ys, pitch = ys.length > 1 ? (ys[ys.length - 1]! - ys[0]!) / (ys.length - 1) : PITCH;
+  return { k: "lines", first: r2(ys[0]! - top), pitch: r2(pitch), x0, x1 };
+}
+
+interface Found { run: AnswerRun | null; y: number; h: number; note: number | null; end: number; trailing: boolean; atEnd: boolean }
+
+/** a region's answer spaces (assemble.py's _answer_spaces): each run of lines or box, and the blank under a working
+ *  note, with what lies above and below it: the part's own space when nothing follows in the piece (trailing), else a
+ *  space inside the piece from a gap under the content above (or its note) to the content below, nothing beside it */
+function answerSpaces(placed: readonly { y: number; h: number }[], marks: { run: AnswerRun | null; top: number; bottom: number; note: number | null }[], rect: Box, more: boolean, gap: number): Found[] {
+  const out: Found[] = [], ends = (o: { y: number; h: number }) => o.y + o.h;
+  for (const r of [...marks].sort((a, b) => a.top - b.top)) {
+    const above = Math.max(rect[1], ...placed.filter((o) => ends(o) <= r.top + 1).map(ends));
+    const belows = placed.filter((o) => o.y >= r.bottom - 1).map((o) => o.y), below = belows.length ? Math.min(...belows) : null;
+    const end = r.run ? r.bottom + Math.min(Math.max(0, rect[3] - r.bottom), TAIL) : rect[3];
+    if (below === null && !more) { if (r.run) out.push({ run: r.run, y: 0, h: 0, note: null, end, trailing: true, atEnd: false }); continue; }
+    const foot = below ?? end;
+    if ((!r.run && foot - above < WORKING_MIN) || placed.some((o) => o.y < foot - 1 && ends(o) > above + 1)) continue;
+    const lead = r.note !== null ? 0 : Math.min(gap, (foot - above) / 2);
+    out.push({ run: r.run, y: above + lead, h: foot - above - lead, note: r.note, end, trailing: false, atEnd: below === null });
+  }
+  return out;
+}
+
 export function buildFrame(ctx: QuestionContext, s: Side, piece: number, style: Style): FrameIR {
   const slots: SlotAt[] = s.slots.map((sl) => ({ ...sl, kind: "slot", slot: sl.kind }));
   const p = s.pieces[piece]!, byId = new Map<number, Placeable>([...s.objects.map((o) => [o.id, o] as const), ...slots.map((sl) => [sl.id, sl] as const)]);
   const inside = new Set(s.objects.flatMap((o) => (o.kind === "table" ? o.children.flat() : o.kind === "figure" ? o.labels : [])));
   const numbers = s.side === "paper" ? numberX(ctx) : {};
-  const regions: RegionIR[] = [], objects: ObjIR[] = [];
-  let w: number | null = null, bottom = 0, ruledFoot = -1;
+  const regions: RegionIR[] = [], objects: ObjIR[] = [], spaces: SpaceIR[] = [];
+  let w: number | null = null, bottom = 0, ruledFoot = -1, space = 0, ruled: SpaceStyle | null = null;
+  const texty = p.regions.map((_, rno) => s.objects.some((o) => o.piece === piece && s.regionOf.get(o.id) === rno && o.kind === "text"));
   p.regions.forEach((r, rno) => {
     const pg = ctx.page(s.doc, r.page), ds = pg.drawings, rect = r.rect;
     const mine: Placeable[] = s.objects.filter((o) => o.piece === piece && s.regionOf.get(o.id) === rno && !inside.has(o.id));
@@ -122,6 +154,23 @@ export function buildFrame(ctx: QuestionContext, s: Side, piece: number, style: 
     let dy = rno === 0 ? 0 : r2(bottom + style.ps + style.lf * style.size - style.size);
     if (rno && s.side === "ms" && Math.abs(ruledFoot - bottom) < 1 && placed.some((q) => (q.ir.t === "table" || q.ir.t === "shape") && Math.abs(q.y - fy) < 1)) dy = r2(bottom);
     regions.push({ doc: s.doc, page: r.page, rect: [r2(rect[0]), r2(rect[1]), r2(rect[2]), r2(rect[3])], dy, at: [r2(fx), r2(fy)] });
+    if (s.side === "paper") {                         // (the answer space it leaves, and its spaces inside the piece)
+      const lowest = placed.length ? Math.max(...placed.map((q) => q.y + q.h)) : rect[1], text = (o: TextObj) => o.section.paras.map((pp) => pp.runs.map((x) => x.s ?? "").join("")).join(" ").trim();
+      const marks: { run: AnswerRun | null; top: number; bottom: number; note: number | null }[] = [];
+      for (const o of s.objects) if (o.piece === piece && s.regionOf.get(o.id) === rno) {
+        if (o.kind === "space") marks.push({ run: o.run, top: o.run.top, bottom: o.run.bottom, note: null });
+        if (o.kind === "note") marks.push({ run: null, top: o.box[3], bottom: o.box[3], note: null });
+      }
+      for (const q of placed) if (q.o.kind === "text" && WORKING.test(text(q.o))) marks.push({ run: null, top: q.y + q.h, bottom: q.y + q.h, note: /^\s*space for working\.?\s*$/i.test(text(q.o)) ? q.y : null });
+      const found = answerSpaces(placed, marks, rect, texty.slice(rno + 1).some(Boolean), style.size);
+      const endMid = found.find((f) => f.atEnd), trail = found.find((f) => f.trailing);
+      if (!endMid && !(ruled && !placed.length)) space += Math.max(0, (trail ? trail.end : rect[3]) - lowest);
+      for (const f of found) {
+        if (f.trailing) { ruled ??= spaceStyle(f.run!, lowest, f.end - lowest, fx); continue; }
+        spaces.push({ y: r2(f.y - fy + dy), h: r2(f.h), ...(f.note !== null ? { note: r2(f.note - fy + dy) } : {}), ...(f.run ? spaceStyle(f.run, f.y, f.h, fx) : { k: "blank" as const }) });
+      }
+      if (endMid) bottom = Math.max(bottom, endMid.y - fy + dy + endMid.h);
+    }
     for (const q of [...placed].sort((a, b) => a.y - b.y || a.x - b.x)) {
       const ir = { ...q.ir, x: r2(q.x - fx), y: r2(q.y - fy + dy) } as ObjIR;
       bottom = Math.max(bottom, ir.y + q.h);
@@ -130,6 +179,7 @@ export function buildFrame(ctx: QuestionContext, s: Side, piece: number, style: 
     }
   });
   const left = Math.min(0, ...objects.map((o) => o.x));
-  return { side: s.side, key: p.key, regions, w: r2(w ?? 0), h: r2(bottom), ...(left < -X0_MIN ? { x0: r2(left) } : {}), objects };
+  return { side: s.side, key: p.key, regions, w: r2(w ?? 0), h: r2(bottom), ...(left < -X0_MIN ? { x0: r2(left) } : {}), objects,
+    ...(s.side === "paper" ? { space: r2(space) } : {}), ...(ruled ? { spaceStyle: ruled } : {}), ...(spaces.length ? { spaces } : {}) };
 }
 

@@ -146,7 +146,8 @@ async function convert(values: Values, names: string[]): Promise<number> {
   const { Reports } = await import("./reports.ts");
   const { STAGES, STAGE_ORDER } = await import("./stages.ts");
   const { questionSpec } = await import("../index/spec.ts");
-  type Done = { reports: import("./stages.ts").Report[]; times: [string, number][]; docTimes: [string, number][] };
+  type Done = { reports: import("./stages.ts").Report[]; times: [string, number][]; docTimes: [string, number][]; files: { path: string; text: string }[] };
+  const { writeIfChanged } = await import("../core/json.ts");
   const failedStage = values.failed && names[0] && names[0] in STAGES ? names.shift() : undefined;
   const stages = values.stages ? values.stages.split(",") : [...STAGE_ORDER];
   for (const s of stages) if (!(s in STAGES)) throw new UsageError(`no stage ${s} (the stages: ${Object.keys(STAGES).join(", ")})`);
@@ -189,6 +190,7 @@ async function convert(values: Values, names: string[]): Promise<number> {
         return;
       }
       const d = r.detail as Done;
+      for (const f of d.files) writeIfChanged(path.join(loadCourse(r.course).path.export, f.path), f.text);
       db.write(at.run, r.key, d.reports, d.times);
       db.docs(at.run, d.docTimes);
       progress.reports(r, d.reports);

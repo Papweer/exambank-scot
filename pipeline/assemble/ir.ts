@@ -18,9 +18,14 @@ export interface ImgIR extends Base { t: "img"; src: string }
 export interface ShapeIR extends Base { t: "shape"; k: "line" | "rect"; stroke?: number; color?: string; fill?: string; dash?: 1 }
 export type ObjIR = TextIR | SlotIR | TableIR | GroupIR | ImgIR | ShapeIR;
 export interface RegionIR { doc: SourceName; page: number; rect: Box; at: [number, number]; dy: number }
+export type SpaceStyle = { k: "lines"; first: number; pitch: number; x0: number; x1: number } | { k: "box"; top: number; pad: number; x0: number; x1: number };
+export type SpaceIR = { y: number; h: number; note?: number } & (SpaceStyle | { k: "blank" });
 export interface FrameIR {
   side: "paper" | "ms" | "head"; key: string;
   regions: RegionIR[];
   w: number; h: number; x0?: number;
   objects: ObjIR[];
+  space?: number;                   // the blank (ruled or boxed) its regions leave under what they print: its part's answer space
+  spaceStyle?: SpaceStyle;          // how the paper rules it
+  spaces?: SpaceIR[];               // answer space inside it, with more of it after
 }

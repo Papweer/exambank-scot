@@ -95,7 +95,7 @@ function compareTables(id: string, side: string, mine: { page: number; box: read
   mine.forEach((m, i) => { if (!used.has(i)) note("tables: new only", `${id} ${side} p${m.page} at (${m.box[0]!.toFixed(1)}, ${m.box[1]!.toFixed(1)}) ${m.grid.xs.length - 1}×${m.grid.ys.length - 1}`); });
 }
 const note = (cls: string, line: string) => { const l = classes.get(cls) ?? classes.set(cls, []).get(cls)!; l.push(line); };
-let frMatched = 0, frTotal = 0, mkMatched = 0, mkTotal = 0, hdMatched = 0, hdTotal = 0;
+let spMatched = 0, spTotal = 0, frMatched = 0, frTotal = 0, mkMatched = 0, mkTotal = 0, hdMatched = 0, hdTotal = 0;
 let matched = 0, total = 0, tMatched = 0, tTotal = 0, sMatched = 0, sTotal = 0, xMatched = 0, xTotal = 0, fMatched = 0, fTotal = 0;
 interface PyFig { page: number; box: number[]; labels: string[] }
 function pyFigures(q: Record<string, unknown>, side: "pieces" | "ms"): PyFig[] {
@@ -237,6 +237,16 @@ for (const id of ids) {
         else if (Math.abs(f.w - py.w) > 1) note(`frames: w (${side})`, `${where} python ${py.w} now ${f.w}`);
         else if (Math.abs(f.h - py.h) > 1.5) note(`frames: h (${side})`, `${where} python ${py.h} now ${f.h}`);
         else frMatched++;
+        if (side === "paper") {
+          const pp = py as unknown as { _space?: number; _space_style?: Record<string, unknown>; spaces?: Record<string, unknown>[] };
+          spTotal++;
+          const st = (x: Record<string, unknown> | undefined) => (x ? Object.keys(x).sort().map((k2) => `${k2}=${typeof x[k2] === "number" ? Math.round(Number(x[k2])) : x[k2]}`).join(",") : "");
+          const kinds = (xs: Record<string, unknown>[] | undefined) => (xs ?? []).map((x) => `${x.k}${x.note !== undefined ? "+note" : ""}`).join(" ");
+          if (Math.abs((f.space ?? 0) - (pp._space ?? 0)) > 1) note(rectsDiffer || emptyExtra ? "spaces: space from regions the index set apart" : "spaces: space", `${where} python ${pp._space ?? 0} now ${f.space ?? 0}`);
+          else if (st(pp._space_style) !== st(f.spaceStyle as never)) note("spaces: style", `${where} python ${st(pp._space_style)} now ${st(f.spaceStyle as never)}`);
+          else if (kinds(pp.spaces) !== kinds(f.spaces as never)) note("spaces: inside", `${where} python ${kinds(pp.spaces)} now ${kinds(f.spaces as never)}`);
+          else spMatched++;
+        }
       }
     }
     if (kinds.has("figures")) {
@@ -285,7 +295,7 @@ if (kinds.has("tables")) console.log(`${course.id}: ${tMatched} of ${tTotal} of 
 if (kinds.has("spaces")) console.log(`${course.id}: ${sMatched} of ${sTotal} of Python's ruled answer spaces the same`);
 if (kinds.has("texts")) console.log(`${course.id}: ${xMatched} of ${xTotal} of Python's texts the same`);
 if (kinds.has("figures")) console.log(`${course.id}: ${fMatched} of ${fTotal} of Python's figures the same`);
-if (kinds.has("frames")) console.log(`${course.id}: ${frMatched} of ${frTotal} of Python's frames the same (origins, regions, w, h)`);
+if (kinds.has("frames")) console.log(`${course.id}: ${frMatched} of ${frTotal} of Python's frames the same (origins, regions, w, h); ${spMatched} of ${spTotal} paper pieces' answer spaces`);
 if (kinds.has("schemes")) console.log(`${course.id}: ${mkMatched} of ${mkTotal} of Python's scheme frames' marks the same; ${hdMatched} of ${hdTotal} headers`);
 for (const [cls, lines] of [...classes].sort()) {
   console.log(`${cls}: ${lines.length}`);

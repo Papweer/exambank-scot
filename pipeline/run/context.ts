@@ -82,6 +82,7 @@ export class QuestionContext {
   readonly id: QuestionId;
   readonly times = new Map<string, number>();
   readonly docTimes = new Map<string, number>();
+  readonly files: { path: string; text: string }[] = [];   // what its stages write (under the course's export folder)
   failedAt: string | null = null;
   private readonly env: WorkerEnv;
   private readonly at?: (node: string) => void;
