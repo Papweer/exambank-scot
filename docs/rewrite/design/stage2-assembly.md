@@ -421,7 +421,7 @@ Cells and groups are included (the user's decision), so tables' 74-90% of scheme
 | 6.4 | The IR and frames | `assemble/ir.ts`, `frame.ts` | 5.6 | `frame.test.ts`; N5 D&M frames' origins, regions and `w` equal Python's. Done (`assemble/ir.ts`, `frame.ts`; `objectsdiff --kinds frames`): N5 D&M 704 of 965 of Python's frames the same (each region's origin and `dy`, `w`, `h`), Higher GC 686 of 910; every other one differs because its regions do: Python's empty continuation regions on the next page, which the index drops (202 and 180 paper frames, 10 and 9 scheme), and scheme rows the index starts at their own rule where Python's began 3 pt higher with the rule stubs above (46 and 10; 2 and 25 paper). Frames whose regions agree agree in origin, `w` and `h`. The origin is Python's (the first object's top), not the region's top the design named: equal to Python's is the check, and assembly's y = 0 is where the content starts. |
 | 6.5 | The scheme grid and scheme frames | `assemble/schemegrid.ts`, `scheme.ts` | 6.4 | `schemegrid.test.ts`; N5 D&M and Higher GC scheme frames and headers against Python's, by class. Done (`assemble/schemegrid.ts`, `scheme.ts`; `objectsdiff --kinds schemes`): frames' `marks` N5 D&M 403 of 403 the same, Higher GC 396 of 398 (the two: marks by line adding up to the classification's 3 and 6, where Python took the row's first, 1 and 3); headers 102 of 102 and 56 of 56 (origin, size, titles, shading and rules). The Max mark column is the page's "Max mark" title's (on one line or "Max" over "Mark"), else the header page's; a part marked by its parts one by one has no frame mark (Python's none). The header band is the index's head region, its titles parted by its rules. Edge snapping is left for the export (6.6), where its effect on the drawn scheme can be judged. |
 | 6.6 | Spaces and the question writer | `assemble/spaces.ts`, `question.ts` | 6.5 | N5 D&M exported; every question drawn by the site; `parts[].space` equal to Python's `_space`. Done (`assemble/question.ts`, spaces in `frame.ts`, the `export` stage, `tools/drawcheck.ts`): N5 D&M's 102 questions exported to `pipeline/export/q/` and all 102 drawn by the site's core in Chromium (`renderPiece`, `renderScheme`) without an error; answer space: 214 of 561 paper pieces' `space`, `space_style` and `spaces` equal to Python's, the other 347 from regions the index set apart (319 within 5 pt; 28 more, where the index puts a boundary at the next part's ink), no other difference. Python's `_marks_up` (marks at the foot, the old sciences) and `_working_apart` (Higher CS's "Space for working" as a text's last paragraph) are not ported yet: they come with the courses that print them (5.8, stage 3). |
-| 6.7 | Re-setting: target, rooms, fit, report | `reset/reset.ts`, `rooms.ts`, `fit.ts` | 6.6, 6.3 | `fit.test.ts`; the decision counts on the nine courses; contact sheets. |
+| 6.7 | Re-setting: target, rooms, fit, report | `reset/reset.ts`, `rooms.ts`, `fit.ts` | 6.6, 6.3 | `fit.test.ts`; the decision counts on the nine courses; contact sheets. Done (`reset/`, the question writer, `tools/resetsheet.ts`, `fit.test.ts`): in N5 D&M 1 of 5,406 re-set texts takes letter spacing and nothing else changes; in Higher GC 8 of 2,634 (Python shrank 10 labels and fitted 1 text, and shrank 17); no text needs room past its rooms, one size, re-breaking or shrinking. The contact sheets (each changed text drawn by the site over its print) show the spacing invisible. The other seven courses' counts come with their exports (5.8). The work file holds each side's report, and each object's printed page, box and (a text) model origin; its `at` is where it printed, before re-setting moved it. |
 | 6.8 | Overlaps at every level | `reset/overlaps.ts` | 6.7 | `overlaps.test.ts`; findings listed per course. |
 | 6.9 | Merged frames in the core and the export | `assemble/scheme.ts`, `site/js/core/scheme.js` | 5.7, 6.6 | The five cases drawn whole on the site; their other parts point to them. |
 
@@ -452,4 +452,19 @@ and `.d.ts` files.
   - what is pushed is what lies under a thing across from it, through what is under that (Python's `_compact`); the
     editor moved every row after the place, its marks slots at the piece's edge included, so those now ride their
     text as anchors.
+- **6.7, re-setting.**
+  - **Only sans bodies in stage 2.** Every stage 2 document re-set is in Trebuchet MS (the Word schemes, the
+    2014-2015 papers, at 11 or 11.04 pt): no Imprint or Times body. The old schemes' Times body in sqa-serif and the old
+    papers' grid move (R9) are left for stage 3, with the courses that print them; the target already takes the newest
+    paper's spacing for an Imprint body. A scheme column widening into its neighbour's spare width is not built: no
+    stage 2 text needs room past its own.
+  - **Other texts are obstacles,** by their printed lines (5.6 listed non-text objects only): a line must not run into
+    the text beside it, and by lines a long paragraph's short last line leaves room beside it.
+  - **A section's lines share its first's edge.** A record's own `right` takes its line's start as its inset, so a
+    hanging line's edge came in by the hang; with it, 5 of N5 D&M's 6 letter-spaced texts had room after all.
+  - **Justified paragraphs stay justified** (Python made them ragged): their lines are measured at their natural width,
+    and a justified text keeps its `w`.
+  - **A text's `w`** afterwards holds its lines and does not cross its narrowest room (R4), on re-set texts only: the
+    modern papers keep Python's widths for the comparison.
+  - **Code keeps its printed size** while the body scales (sqa-code as printed), and only takes letter spacing.
 

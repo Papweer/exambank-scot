@@ -1,0 +1,142 @@
+// Re-setting (stage2-assembly 5.6, plan 14.1): a document printed in another face than the house sans, set in the
+// site's faces at its printed size (never above HOUSE_SIZE), each text fitted to the room it printed in.
+//   needed(measures) -> the document's body is not the house sans (modern papers are compared, never re-set)
+//   target(ctx, doc, style) -> { style, scale }: its sizes times min(1, HOUSE_SIZE / body); the old papers (their
+//     serif body) take the newest paper's leading, paragraph step and scripts
+//   resetFrames(frames, printed, target, scale, ink) -> the report: a side's frames re-set in place
+// Per frame: each text's printed measures noted (its model's line tops and height in the printed style); every size
+// scaled (code keeps its printed size: sqa-code is set as printed); each line's limit from its rooms (rooms.ts); each
+// text fitted in the agreed order (fit.ts), a figure's or table's texts still over then given one size; and what lies
+// under a text that grew moves down (compact.js), slots and marks riding the line they printed level with.
+// The report: { rebroken, ls, scaled: [{ group, scale }], shrunk, overflow, overlaps } (objects; the writer names
+// them by their ids).
+// Not yet: an old scheme's Times body in sqa-serif and the old papers' grid move (R9): no stage 2 course prints either
+// (stage 3, with the courses that do); a scheme column widening into its neighbour's spare width (no stage 2 text
+// needs it, 6.7's counts).
+
+import { compact } from "../../site/js/core/compact.js";
+import { layout } from "../core/site.ts";
+import type { SourceName } from "../core/course.ts";
+import type { DocMeasures } from "../measures/document.ts";
+import type { QuestionContext } from "../run/context.ts";
+import { styleOf } from "../structure/region.ts";
+import type { Run } from "../structure/runs.ts";
+import type { Style } from "../structure/sections.ts";
+import type { FrameIR, ObjIR, TextIR } from "../assemble/ir.ts";
+import { textHeight } from "../assemble/frame.ts";
+import { fitGroup, fitText, ownStyle, type Fitting } from "./fit.ts";
+import { limit, objectsOf, regionObstacles, type Ink, type Obstacle } from "./rooms.ts";
+
+export const HOUSE_SIZE = 11;
+export const LEVEL = 2.0;           // pt: a thing whose top is this close to a line's top of a text on its left rides that line
+const r2 = (v: number) => Math.round(v * 100) / 100;
+
+export interface ResetReport { rebroken: ObjIR[]; ls: ObjIR[]; scaled: { group: ObjIR; scale: number }[]; shrunk: ObjIR[]; overflow: ObjIR[]; overlaps: never[] }
+
+export const needed = (m: DocMeasures): boolean => m.profile.body.family !== "house";
+
+export function target(ctx: QuestionContext, doc: SourceName, style: Style): { style: Style; scale: number } {
+  const scale = Math.min(1, HOUSE_SIZE / style.size);
+  let out: Style = { ...style, size: r2(style.size * scale), ps: r2(style.ps * scale) };
+  if (ctx.measures(doc).profile.body.family === "text-serif") {        // (the modern papers' spacing: the newest paper's)
+    const newest = ctx.course.papers().at(-1);
+    if (newest) { const m = styleOf(ctx.measures(ctx.course.sourceOf(newest, "paper"))); out = { ...out, lf: m.lf, ps: m.ps, sup: m.sup, sub: m.sub }; }
+  }
+  return { style: out, scale };
+}
+
+const isCode = (t: TextIR) => {                       // (a text printing only code: a listing's lines)
+  const rs = t.paras.flatMap((p) => p.runs).filter((r) => (r.s ?? "").trim());
+  return rs.length > 0 && rs.every((r) => r.font === "code" || r.font === "serif");
+};
+
+/** a text's sizes times scale; code keeps its printed size */
+function scaleRuns(t: TextIR, printed: Style, scale: number): void {
+  if (scale === 1) return;
+  for (const p of t.paras) p.runs = p.runs.map((r): Run => {
+    if (r.font === "code" || r.font === "serif") return r.size !== undefined || r.s === undefined ? r : { ...r, size: r2(layout.size(r as never, printed as never)) };
+    return r.size !== undefined ? { ...r, size: r2(r.size * scale) } : r;
+  });
+  if (t.ps !== undefined) t.ps = r2(t.ps * scale);
+}
+
+/** each line's top in a text, from its top, as the layout sets it */
+function lineTops(t: TextIR, style: Style): number[] {
+  const st = ownStyle(t, style);
+  return layout.place(t as never, style as never).map((p) => p.baseline - layout.first(p.runs.map((q) => q.run), st as never));
+}
+
+/** what rides a line of a text beside it, in one list of objects: each slot (its text: the nearest whose lines hold its
+ *  middle, starting at or above it), and each text level with a printed line of a text on its left that ended before
+ *  it (a marks column, an old scheme's "(1)") -> thing -> { to, line (-1: the last, which stays the last), dy } */
+function anchorsOf(list: readonly ObjIR[], tops: Map<TextIR, number[]>, out: Map<ObjIR, { to: ObjIR; line: number; dy: number }>): void {
+  const texts = list.filter((o): o is TextIR => o.t === "text" && o.rot === undefined);
+  for (const s of list) {
+    if (s.t !== "slot" && s.t !== "text") continue;
+    let to: TextIR | undefined;
+    if (s.t === "slot") {
+      const cy = s.y + s.h / 2, holds = texts.filter((t) => t.y - 1 <= cy && cy <= t.y + t.h + 1 && t.y <= s.y + LEVEL);
+      to = holds.sort((a, b) => Math.min(Math.abs(a.x - s.x), Math.abs(a.x + a.w - s.x)) - Math.min(Math.abs(b.x - s.x), Math.abs(b.x + b.w - s.x)))[0];
+    } else {
+      let best = -Infinity;
+      for (const t of texts) {
+        if (t === s || t.x >= s.x || !t.src) continue;
+        const k = (tops.get(t) ?? []).findIndex((top) => Math.abs(t.y + top - s.y) <= LEVEL), line = t.src.lines[k];
+        const end = line ? t.x + line.x1 - t.src.x : null;
+        if (end !== null && end <= s.x + 1 && end > best) { best = end; to = t; }
+      }
+    }
+    if (!to) continue;
+    const ts = tops.get(to) ?? [0], rel = s.y - to.y;
+    let line = 0;
+    ts.forEach((top, n) => { if (top <= rel + 2) line = n; });
+    out.set(s, { to, line: line === ts.length - 1 && ts.length > 1 ? -1 : line, dy: rel - ts[line]! });
+  }
+}
+
+export function resetFrames(frames: readonly FrameIR[], printed: Style, style: Style, scale: number, ink: Ink): ResetReport {
+  const report: ResetReport = { rebroken: [], ls: [], scaled: [], shrunk: [], overflow: [], overlaps: [] };
+  for (const frame of frames) {
+    const texts: [TextIR, ObjIR | null][] = [], tops = new Map<TextIR, number[]>(), was = new Map<ObjIR, [number, number]>();
+    for (const [o, holder] of objectsOf(frame.objects)) {
+      if (o.t === "slot" && scale !== 1 && o.fill.size !== undefined) o.fill = { ...o.fill, size: r2(o.fill.size * scale) };
+      if (o.t !== "text") continue;
+      texts.push([o, holder]);
+      tops.set(o, lineTops(o, printed));
+      was.set(o, [o.y, o.y + textHeight(o, printed)]);
+    }
+    const obstacles = new Map<number, Obstacle[]>(), fitting = new Map<TextIR, Fitting>(), groups = new Map<ObjIR, Fitting[]>(), pending = new Map<ObjIR, Fitting[]>();
+    for (const [t, holder] of texts) {
+      scaleRuns(t, printed, scale);
+      if (t.rot !== undefined || !t.src) continue;
+      const r = t.printed.region, at = frame.regions[r]!, edge = at.at[0] + frame.w;
+      const obs = obstacles.get(r) ?? obstacles.set(r, regionObstacles(frame, r, ink)).get(r)!;
+      const right = t.src.lines[0]!.right ?? edge;    // (a section's lines share its first's edge: a hang is no inset)
+      const limits = t.src.lines.map((l) => limit(obs, l, t, right) - t.src!.x);
+      const f: Fitting = { t, limits, code: isCode(t), inGroup: !!holder && holder.t !== "text" };
+      fitting.set(t, f);
+      if (holder) (groups.get(holder) ?? groups.set(holder, []).get(holder)!).push(f);
+      const step = fitText(f, style);
+      if (step === "group") (pending.get(holder!) ?? pending.set(holder!, []).get(holder!)!).push(f);
+      else if (step !== "fits") report[step === "ls" ? "ls" : step].push(t);
+    }
+    for (const [holder, waiting] of pending) {
+      const { scale: s, over } = fitGroup(groups.get(holder)!, waiting, style);
+      report.scaled.push({ group: holder, scale: s });
+      report.overflow.push(...over.map((f) => f.t));
+    }
+    const anchors = new Map<ObjIR, { to: ObjIR; line: number; dy: number }>();
+    const lists = (objs: readonly ObjIR[]): void => {
+      anchorsOf(objs, tops, anchors);
+      for (const o of objs) { if (o.t === "table") for (const c of o.cells) lists(c.children); if (o.t === "group" && o.role !== "figure") lists(o.children); }
+    };
+    lists(frame.objects);
+    const height = new Map<ObjIR, number>(texts.map(([t]) => [t, textHeight(t, style)]));
+    compact(frame as never, {
+      height: (o) => height.get(o as never), was: (o) => was.get(o as never), anchors: anchors as never,
+      lineTop: (t, n) => { const ts = lineTops(t as never, style); return ts[n < 0 ? ts.length - 1 : Math.min(n, ts.length - 1)] ?? 0; },
+    });
+    for (const [t] of texts) t.h = r2(height.get(t)!);
+  }
+  return report;
+}

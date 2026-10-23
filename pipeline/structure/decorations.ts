@@ -17,7 +17,7 @@ export const UNDER_MIN = 2.0;       // pt long at least (a dot is no underline)
 export const JOIN = 0.75;           // pt: a line ending this close to another drawing's line joins it
 
 /** a drawing's path as straight segments; a curve by its control polygon */
-function segments(pg: PageModel, d: number): number[][] {
+export function segments(pg: PageModel, d: number): number[][] {
   const it = pg.drawings.items, out: number[][] = [];
   for (let j = it.start[d]!; j < it.start[d + 1]!; j++) {
     const p = it.xy.subarray(8 * j, 8 * j + 8), k = it.kind[j];

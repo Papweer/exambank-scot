@@ -9,7 +9,13 @@ import type { Para } from "../structure/sections.ts";
 
 export interface Printed { region: number; page: number; box: Box }
 interface Base { id: number; printed: Printed; x: number; y: number; w: number; h: number }
-export interface TextIR extends Base { t: "text"; paras: Para[]; rot?: number; ps?: number }
+/** a text's printed line, page coordinates: its ink's extent, band and baseline, the edge it could have run to (its
+ *  cell's inner edge, the column's; null where unmeasured) */
+export interface PrintedLine { x0: number; x1: number; top: number; bottom: number; base: number; right: number | null }
+export interface TextIR extends Base {
+  t: "text"; paras: Para[]; rot?: number; size?: number; lf?: number; ps?: number;
+  src?: { x: number; y: number; lines: PrintedLine[] };   // where it printed: its model origin and lines (not exported)
+}
 export interface SlotIR extends Base { t: "slot"; k: "num" | "label" | "marks"; part?: string | null; steps?: number[]; fill: Run }
 export interface CellIR { r: number; c: number; rs?: number; cs?: number; children: ObjIR[] }
 export interface TableIR extends Base { t: "table"; cols: number[]; rows: number[]; cells: CellIR[]; rules: { h: number[][]; v: number[][] }; stroke: number }

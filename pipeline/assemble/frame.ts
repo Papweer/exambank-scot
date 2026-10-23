@@ -14,8 +14,8 @@ import { DrawKind } from "../pdf/paths.ts";
 import type { QuestionContext } from "../run/context.ts";
 import type { Obj, Side, SlotObj, TextObj } from "../structure/region.ts";
 import type { Run } from "../structure/runs.ts";
-import type { Style } from "../structure/sections.ts";
-import type { CellIR, FrameIR, ObjIR, RegionIR, SpaceIR, SpaceStyle } from "./ir.ts";
+import type { Section, Style } from "../structure/sections.ts";
+import type { CellIR, FrameIR, ObjIR, RegionIR, SpaceIR, SpaceStyle, TextIR } from "./ir.ts";
 import type { AnswerRun } from "../structure/answers.ts";
 
 export const SIZE_TOL = 0.05, X0_MIN = 0.1;
@@ -39,10 +39,15 @@ type SlotAt = Omit<SlotObj, "kind"> & { kind: "slot"; slot: SlotObj["kind"] };  
 type Placeable = Obj | SlotAt;
 interface Placed { o: Placeable; x: number; y: number; w: number; h: number; ir: ObjIR }
 
-/** a text's height as the layout sets it: its last line's baseline and the face's descent */
-function textHeight(t: TextObj, style: Style): number {
-  const places = layout.place(t.section as never, style as never), m = metrics("Regular");
-  return (places.length ? places[places.length - 1]!.baseline : 0) + (-m.descent / m.upem) * style.size;
+/** a text's height as the layout sets it: its last line's baseline and the face's descent at its size */
+export function textHeight(t: Pick<TextIR, "paras" | "w" | "size" | "lf" | "ps">, style: Style): number {
+  const places = layout.place(t as never, style as never), m = metrics("Regular");
+  return (places.length ? places[places.length - 1]!.baseline : 0) + (-m.descent / m.upem) * (t.size ?? style.size);
+}
+
+/** a section's printed lines, as the IR keeps them */
+export function printedLines(sec: Section): NonNullable<TextIR["src"]> {
+  return { x: sec.x, y: sec.y, lines: sec.lines.map((l) => ({ x0: l.x0, x1: l.x1, top: l.top, bottom: l.bottom, base: l.base, right: l.right })) };
 }
 
 function slotRun(ctx: QuestionContext, s: Side, sl: SlotAt, style: Style): { run: Run; base: number; size: number } {
@@ -57,9 +62,9 @@ function place(ctx: QuestionContext, s: Side, o: Placeable, style: Style, byId: 
   const printed = { region, page: o.page, box: o.box };
   switch (o.kind) {
     case "text": {
-      const h = textHeight(o, style);
+      const h = textHeight(o.section, style);
       return { o, x: o.section.x, y: o.section.y, w: o.section.w, h, ir: { t: "text", id: o.id, printed, x: o.section.x, y: o.section.y, w: o.section.w, h,
-        paras: o.section.paras, ...(o.section.rot !== undefined ? { rot: o.section.rot } : {}), ...(o.section.ps !== undefined ? { ps: o.section.ps } : {}) } };
+        paras: o.section.paras, ...(o.section.rot !== undefined ? { rot: o.section.rot } : {}), ...(o.section.ps !== undefined ? { ps: o.section.ps } : {}), src: printedLines(o.section) } };
     }
     case "slot": {
       const { run, base, size } = slotRun(ctx, s, o, style), y = base - layout.first([run] as never, style as never), h = base - y + 0.25 * size;

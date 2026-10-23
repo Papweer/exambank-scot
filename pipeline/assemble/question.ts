@@ -5,8 +5,9 @@
 // paper's and the scheme's styles as measured, the paper's pieces (the stem, then each part printing text) with each
 // part's answer space on the part (a question without parts has its own on itself), the scheme's frames with their
 // max marks and the header band. Ids follow reading order: frames in order, each container's children by (y, x).
-// Each figure's file is made by replay as it is written (render/svg.ts), into ctx.files. Re-setting, compaction and
-// overlaps come with 6.7-6.8.
+// Each figure's file is made by replay as it is written (render/svg.ts), into ctx.files. A side printed in another
+// face is re-set (reset/reset.ts): its style is the re-set one, the work file holds its report; each object's `at` in
+// the work file is where it printed, before re-setting moved it. Overlaps come with 6.8.
 
 import type { QuestionContext } from "../run/context.ts";
 import { readIndex } from "../index/write.ts";
@@ -18,12 +19,20 @@ import { schemeFrames, type SchemeFrame } from "./scheme.ts";
 import { figureFile, selectionOf } from "../render/svg.ts";
 import { cmykHook } from "../render/cmyk.ts";
 import type { FigureObj } from "../structure/region.ts";
+import { segments } from "../structure/decorations.ts";
+import { needed, resetFrames, target, type ResetReport } from "../reset/reset.ts";
+import { objectsOf, type Ink } from "../reset/rooms.ts";
 
 type Json = Record<string, unknown>;
 const r2 = (v: number) => Math.round(v * 100) / 100;
 const publicStyle = (st: Style) => ({ size: st.size, lf: st.lf, ps: st.ps, sup: st.sup, sub: st.sub });
 
-export interface Work { objects: Record<string, { at: number[]; region: number; fill?: unknown }>; claims: Record<string, { lost: number; conflicts: number }> }
+type Named<T> = { [K in keyof T]: T[K] extends ObjIR[] ? string[] : T[K] extends { group: ObjIR; scale: number }[] ? { group: string; scale: number }[] : T[K] };
+export interface Work {
+  objects: Record<string, { at: number[]; region: number; page: number; box: number[]; origin?: number[]; fill?: unknown }>;   // (page, box,
+  claims: Record<string, { lost: number; conflicts: number }>;                                                                     //  origin: as printed)
+  reset?: Partial<Record<"paper" | "ms", Named<ResetReport>>>;
+}
 
 export function assembleQuestion(ctx: QuestionContext): { question: Json; work: Work } {
   const spec = ctx.spec(), course = ctx.course, m = /_p(\d+)_q(\d+)$/.exec(spec.id)!, part = Number(m[1]), q = Number(m[2]);
@@ -33,6 +42,23 @@ export function assembleQuestion(ctx: QuestionContext): { question: Json; work: 
   const pieces: FrameIR[] = paper.pieces.map((_, k) => buildFrame(ctx, paper, k, pstyle));
   const scheme = ms && mstyle ? schemeFrames(ctx, ms, mstyle) : { frames: [] as SchemeFrame[], head: null };
   const work: Work = { objects: {}, claims: {} };
+  const atOf = new Map<ObjIR, number[]>();          // (where each object printed in its frame: before re-setting)
+  for (const f of [...pieces, ...scheme.frames, ...(scheme.head ? [scheme.head] : [])]) for (const [o] of objectsOf(f.objects)) atOf.set(o, [r2(o.x), r2(o.y), r2(o.x + o.w), r2(o.y + o.h)]);
+  const inkOf = (s: Side): Ink => (fig) => {
+    const f = s.objects.find((o): o is FigureObj => o.id === fig && o.kind === "figure");
+    if (!f) return { segs: [], boxes: [] };
+    const pg = ctx.page(s.doc, f.page), pb = pg.pictures.box;
+    return { segs: f.drawings.flatMap((d) => segments(pg, d)), boxes: f.pictures.map((i) => [pb[4 * i]!, pb[4 * i + 1]!, pb[4 * i + 2]!, pb[4 * i + 3]!] as const) };
+  };
+  const resets: Partial<Record<"paper" | "ms", ResetReport>> = {};
+  let pOut = pstyle, mOut = mstyle;
+  if (needed(ctx.measures(paper.doc))) { const t = target(ctx, paper.doc, pstyle); resets.paper = resetFrames(pieces, pstyle, t.style, t.scale, inkOf(paper)); pOut = t.style; }
+  if (ms && mstyle && needed(ctx.measures(ms.doc))) {
+    const t = target(ctx, ms.doc, mstyle);
+    resets.ms = resetFrames([...scheme.frames, ...(scheme.head ? [scheme.head] : [])], mstyle, t.style, t.scale, inkOf(ms));
+    mOut = t.style;
+  }
+  const ids = new Map<ObjIR, string>();
   let next = 1, figs = 0;
   const hooks = cmykHook(), sides = [paper, ...(ms ? [ms] : [])];
   const figureSrc = (fig: number): string => {          // (its file made by replay, named in the order written)
@@ -49,15 +75,17 @@ export function assembleQuestion(ctx: QuestionContext): { question: Json; work: 
   };
   const out = (o: ObjIR, region: number): Json => {     // (an object as the format writes it, its id in reading order)
     const id = `o${next++}`, base: Json = { id, t: o.t, x: r2(o.x), y: r2(o.y) };
-    work.objects[id] = { at: [r2(o.x), r2(o.y), r2(o.x + o.w), r2(o.y + o.h)], region, ...(o.t === "slot" ? { fill: o.fill } : {}) };
+    ids.set(o, id);
+    work.objects[id] = { at: atOf.get(o) ?? [r2(o.x), r2(o.y), r2(o.x + o.w), r2(o.y + o.h)], region, page: o.printed.page, box: o.printed.box.map(r2),
+      ...(o.t === "text" && o.src ? { origin: [r2(o.src.x), r2(o.src.y)] } : {}), ...(o.t === "slot" ? { fill: o.fill } : {}) };
     const kids = (xs: ObjIR[]) => [...xs].sort((a, b) => a.y - b.y || a.x - b.x).map((c) => out(c, region));
     switch (o.t) {
       case "text": return { ...base, w: r2(o.w), paras: o.paras.map((p) => ({ runs: p.runs.map(({ _g, ...r }) => r), ...(p.hang ? { hang: p.hang } : {}), ...(p.align ? { align: p.align } : {}) })),
-        ...(o.rot !== undefined ? { rot: o.rot } : {}), ...(o.ps !== undefined ? { ps: o.ps } : {}) };
+        ...(o.rot !== undefined ? { rot: o.rot } : {}), ...(o.size !== undefined ? { size: o.size } : {}), ...(o.lf !== undefined ? { lf: o.lf } : {}), ...(o.ps !== undefined ? { ps: o.ps } : {}) };
       case "slot": return { ...base, k: o.k, ...(o.k !== "num" ? { part: o.part ?? null } : {}), ...(o.steps ? { steps: o.steps } : {}) };
       case "table": return { ...base, cols: o.cols, rows: o.rows, cells: o.cells.map((c) => ({ r: c.r, c: c.c, ...(c.rs ? { rs: c.rs } : {}), ...(c.cs ? { cs: c.cs } : {}), children: kids(c.children) })),
         rules: o.rules, stroke: o.stroke };
-      case "group": return { ...base, role: o.role, w: r2(o.w), h: r2(o.h), children: o.children.map((c) => (c.t === "img" ? out({ ...c, src: figureSrc(o.figure) }, region) : out(c, region))) };
+      case "group": return { ...base, role: o.role, w: r2(o.w), h: r2(o.h), children: o.children.map((c) => { if (c.t !== "img") return out(c, region); const img = { ...c, src: figureSrc(o.figure) }; atOf.set(img, atOf.get(c)!); return out(img, region); }) };
       case "img": return { ...base, src: o.src, w: r2(o.w), h: r2(o.h) };
       case "shape": return { ...base, k: o.k, w: r2(o.w), h: r2(o.h), ...(o.stroke !== undefined && o.k === "line" ? { stroke: o.stroke } : {}), ...(o.color ? { color: o.color } : {}), ...(o.fill ? { fill: o.fill } : {}), ...(o.dash ? { dash: 1 } : {}) };
     }
@@ -78,13 +106,18 @@ export function assembleQuestion(ctx: QuestionContext): { question: Json; work: 
   });
   const stem = space.get("stem"), credits = readIndex(course, spec.paper)?.credits[spec.id];
   for (const s of [paper, ms]) if (s) work.claims[s.side] = { lost: 0, conflicts: s.claims.conflicts.length };
+  for (const [side, r] of Object.entries(resets) as ["paper" | "ms", ResetReport][]) {
+    const name = (os: ObjIR[]) => os.map((o) => ids.get(o) ?? "?");
+    (work.reset ??= {})[side] = { rebroken: name(r.rebroken), ls: name(r.ls), scaled: r.scaled.map((x) => ({ group: ids.get(x.group) ?? "?", scale: x.scale })),
+      shrunk: name(r.shrunk), overflow: name(r.overflow), overlaps: [] };
+  }
   const question: Json = {
     format: 1, course: course.id, id: spec.id, origin: "official",
     source: { paper: `${spec.paper}_paper`, ...(hasMs ? { ms: ms!.doc } : {}), section: `p${part}`, q, label: course.sourceLabel(spec.paper, part, q) },
     type: spec.type, ...(spec.answer ? { answer: spec.answer } : {}), marks: spec.marks, parts,
     ...(!spec.parts.length && stem?.space ? { space: stem.space, ...(stem.spaceStyle ? { space_style: stem.spaceStyle } : {}) } : {}),
     ...(credits?.length ? { credits } : {}),
-    style: publicStyle(pstyle), ...(mstyle ? { ms_style: publicStyle(mstyle) } : {}),
+    style: publicStyle(pOut), ...(mOut ? { ms_style: publicStyle(mOut) } : {}),
     pieces: piecesOut, ms: msOut, ...(head ? { ms_head: head } : {}), maths: {},
   };
   return { question, work };

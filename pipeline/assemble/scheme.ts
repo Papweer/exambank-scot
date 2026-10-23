@@ -12,7 +12,7 @@ import { DrawKind } from "../pdf/paths.ts";
 import type { QuestionContext } from "../run/context.ts";
 import { claimSide, type Side } from "../structure/region.ts";
 import { buildSections, lineRecords, type Style } from "../structure/sections.ts";
-import { buildFrame } from "./frame.ts";
+import { buildFrame, printedLines } from "./frame.ts";
 import type { FrameIR, ObjIR, SlotIR, TextIR } from "./ir.ts";
 import { schemeGrid } from "./schemegrid.ts";
 
@@ -74,7 +74,7 @@ function headFrame(ctx: QuestionContext, s: Side, style: Style): FrameIR | null 
     widest: m.text.widest, space: m.text.space, vrules, strokes: [], options: "", mcq: false, fonts: dm.fonts, style, cells: [], right: null, drawings: drawn, dirs: dm.dirs };   // (its rules part its titles)
   for (const sec of buildSections(pg, lineRecords(pg, mask, tctx), tctx)) {
     const places = layout.place(sec as never, style as never), last = places.length ? places[places.length - 1]!.baseline : 0;
-    objs.push({ t: "text", id: -1, printed: { ...printedAt, box: [sec.x, sec.y, sec.x + sec.w, sec.y + last] }, x: sec.x, y: sec.y, w: sec.w, h: last, paras: sec.paras });
+    objs.push({ t: "text", id: -1, printed: { ...printedAt, box: [sec.x, sec.y, sec.x + sec.w, sec.y + last] }, x: sec.x, y: sec.y, w: sec.w, h: last, paras: sec.paras, src: printedLines(sec) });
   }
   const fx = vx.length ? Math.min(...vx) : rect[0], fy = rect[1];
   for (const o of objs) { o.x = r2(o.x - fx); o.y = r2(o.y - fy); }
@@ -103,7 +103,8 @@ export function schemeFrames(ctx: QuestionContext, s: Side, style: Style): { fra
     if (slots.length > 1) for (const x of slots) {   // (a scheme marking its lines: each other mark as printed)
       if (x === max) continue;
       const run = { ...x.slot.fill, s: x.slot.fill.s ?? "" }, w = r2(layout.textWidth(run.s, run.b ? "Bold" : "Regular", (run.size as number | undefined) ?? style.size) + 1);
-      const text: TextIR = { t: "text", id: x.slot.id, printed: x.slot.printed, x: x.slot.x, y: x.slot.y, w, h: x.slot.h, paras: [{ runs: [run] }] };
+      const b = x.slot.printed.box, text: TextIR = { t: "text", id: x.slot.id, printed: x.slot.printed, x: x.slot.x, y: x.slot.y, w, h: x.slot.h, paras: [{ runs: [run] }],
+        src: { x: b[0], y: b[1], lines: [{ x0: b[0], x1: b[2], top: b[1], bottom: b[3], base: b[3], right: null }] } };
       x.list[x.list.indexOf(x.slot)] = text;
     }
     const part = spec.parts.find((q) => q.label === p.key), given = part?.marks != null ? String(part.marks) : (p.key === "q" && spec.marks ? String(spec.marks) : null);

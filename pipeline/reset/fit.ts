@@ -1,0 +1,163 @@
+// The fit (stage2-assembly 5.6, step 4): a re-set text against its rooms, in the agreed order.
+//   lines(t, style) -> each model line's start, natural width and letters (their sizes summed, for letter spacing)
+//   over(t, style, limits) -> how far its furthest line runs past its limit (pt)
+//   fitText(f, style) -> the step that fitted it: "fits"; "ls" (over by at most LS_MAX: one negative letter spacing
+//     for the whole text, the least that fits every line; code goes no further); "group" (in a figure or table: its
+//     group decides, fitGroup); "rebroken" (a paragraph with soft breaks re-broken at its room, forced breaks kept,
+//     rebreak.js's rule); "shrunk" (a label of LABEL_WORDS words or fewer set to its room, no smaller than GROUP_MIN);
+//     "overflow" (still over: listed for review)
+//   fitGroup(texts, style) -> the one scale a figure's or table's texts take: the least that fits those still over,
+//     no less than GROUP_MIN, given to all of them (sizes never mix in a figure or table)
+//   scaleText(t, style, f): its sizes times f, its line pitch kept (it stays on its printed lines)
+// A line's limit is its room's right end in the text's frame (rooms.ts); lines may run TOL past it. A text's width
+// afterwards holds its lines and never crosses its narrowest room (it is where the editor re-wraps it).
+
+import { layout } from "../core/site.ts";
+import { txAtoms, txBareBreaks, txLineRanges, txRebreak, txRuns } from "../../site/js/core/rebreak.js";
+import type { TextIR } from "../assemble/ir.ts";
+import type { Run } from "../structure/runs.ts";
+import type { Style } from "../structure/sections.ts";
+
+export const LS_MAX = 0.05, GROUP_MIN = 0.85, LABEL_WORDS = 3;
+export const TOL = 0.25;            // pt a line may run past its limit (rounding, the widths' last digit)
+const r2 = (v: number) => Math.round(v * 100) / 100, r4 = (v: number) => Math.round(v * 1e4) / 1e4;
+
+export type Step = "fits" | "ls" | "group" | "rebroken" | "shrunk" | "overflow";
+export interface Fitting { t: TextIR; limits: number[]; code: boolean; inGroup: boolean }
+
+/** the style a text is set in: the document's with its own size, leading and paragraph step */
+export const ownStyle = (t: Pick<TextIR, "size" | "lf" | "ps">, style: Style): Style =>
+  ({ ...style, ...(t.size !== undefined ? { size: t.size } : {}), ...(t.lf !== undefined ? { lf: t.lf } : {}), ...(t.ps !== undefined ? { ps: t.ps } : {}) });
+
+const text = (r: Run) => r.s ?? "";
+const isText = (r: Run) => r.s !== undefined;
+
+export function lines(t: TextIR, style: Style): { x: number; w: number; chars: number }[] {
+  const st = ownStyle(t, style), out: { x: number; w: number; chars: number }[] = [];
+  for (const p of t.paras) {
+    const hang = p.hang ?? 0;
+    layout.linesOf(p as never).forEach((ln, n) => {
+      const chars = ln.reduce((a, r) => a + (isText(r as Run) ? layout.size(r, st as never) * [...text(r as Run)].length : 0), 0);
+      out.push({ x: n > 0 ? hang : 0, w: layout.lineWidth(ln, hang, st as never), chars });
+    });
+  }
+  return out;
+}
+
+export function over(t: TextIR, style: Style, limits: readonly number[]): number {
+  let worst = -Infinity;
+  lines(t, style).forEach((l, k) => { worst = Math.max(worst, l.x + l.w - (limits[k] ?? limits[limits.length - 1] ?? Infinity)); });
+  return worst;
+}
+
+const fits = (t: TextIR, style: Style, limits: readonly number[]) => over(t, style, limits) <= TOL;
+
+/** every letter v em closer (v < 0: further apart, undoing it) */
+function letterSpace(t: TextIR, v: number): void {
+  for (const p of t.paras) p.runs = p.runs.map((r) => {
+    if (!isText(r) || !text(r).length) return r;
+    const { ls, ...rest } = r, now = Math.round(((ls ?? 0) - v) * 1000) / 1000;
+    return now ? { ...rest, ls: now } : rest;
+  });
+}
+
+export function scaleText(t: TextIR, style: Style, f: number): void {
+  const st = ownStyle(t, style);
+  t.size = r2(st.size * f);
+  t.lf = r4(st.lf / f);
+  for (const p of t.paras) p.runs = p.runs.map((r) => (r.size !== undefined ? { ...r, size: r2(r.size * f) } : r));
+}
+
+/** the least letter spacing (em) that fits every line, when none is over by more than LS_MAX of its width */
+function spacingFor(t: TextIR, style: Style, limits: readonly number[]): number | null {
+  let v = 0;
+  for (const [k, l] of lines(t, style).entries()) {
+    const d = l.x + l.w - (limits[k] ?? Infinity);
+    if (d <= TOL) continue;
+    if (d > LS_MAX * l.w || !l.chars) return null;
+    v = Math.max(v, d / l.chars);
+  }
+  return Math.ceil(v * 1000) / 1000;
+}
+
+/** the paragraphs re-broken at width W from their first line over it -> whether any was */
+function rebreak(t: TextIR, style: Style, W: number): boolean {
+  const st = ownStyle(t, style), bare = txBareBreaks(t as never);
+  let changed = false;
+  for (const p of t.paras) {
+    if (!p.runs.some((r) => r.lb)) continue;
+    const { atoms, soft } = txAtoms(p as never), hang = p.hang ?? 0;
+    const ranges = txLineRanges(atoms, soft), widths = layout.linesOf(p as never).map((ln, n) => (n > 0 ? hang : 0) + layout.lineWidth(ln, hang, st as never));
+    const first = widths.findIndex((w) => w > W + TOL);
+    if (first < 0 || !ranges[first]) continue;
+    const next = txRebreak(atoms, soft, ranges[first]!.s, W - 1, hang, st as never);   // (rebreak.js lets a line run 1 pt on)
+    p.runs = txRuns(atoms, next, bare) as Run[];
+    changed = true;
+  }
+  return changed;
+}
+
+const words = (t: TextIR) => t.paras.map((p) => p.runs.map((r) => r.s ?? "x").join("")).join(" ").split(/\s+/).filter(Boolean).length;
+const oneLine = (t: TextIR) => t.paras.length === 1 && !t.paras[0]!.runs.some((r) => r.lb || r.br);
+
+/** the scale at which a text's lines fit their limits */
+export function fitScale(t: TextIR, style: Style, limits: readonly number[]): number {
+  let f = 1;
+  lines(t, style).forEach((l, k) => { if (l.w > 0) f = Math.min(f, ((limits[k] ?? Infinity) - l.x) / l.w); });
+  return Math.max(0, f);
+}
+
+/** a text's width once fitted: its lines held, its narrowest room not crossed (a justified one keeps its width) */
+function settleWidth(t: TextIR, style: Style, limits: readonly number[]): void {
+  if (t.paras.some((p) => p.align)) return;
+  const ends = lines(t, style).map((l) => l.x + l.w);
+  t.w = r2(Math.max(Math.max(0, ...ends), Math.min(t.w, ...limits)));
+}
+
+export function fitText(f: Fitting, style: Style): Step {
+  const { t, limits } = f;
+  let step: Step = "fits";
+  if (!fits(t, style, limits)) {
+    const v = spacingFor(t, style, limits);
+    if (v !== null) letterSpace(t, v);
+    if (v !== null && fits(t, style, limits)) step = "ls";
+    else {
+      if (v !== null) letterSpace(t, -v);
+      if (f.code) step = "overflow";
+      else if (f.inGroup) return "group";
+      else if (rebreak(t, style, Math.min(...limits))) {
+        const W = Math.min(...limits);
+        step = fits(t, style, lines(t, style).map(() => W)) ? "rebroken" : "overflow";
+        t.w = r2(W);
+        return step;
+      } else if (oneLine(t) && words(t) <= LABEL_WORDS) {
+        const s = fitScale(t, style, limits);
+        scaleText(t, style, Math.max(GROUP_MIN, Math.floor(s * 1000) / 1000));
+        step = s >= GROUP_MIN ? "shrunk" : "overflow";
+      } else step = "overflow";
+    }
+  }
+  settleWidth(t, style, limits);
+  return step;
+}
+
+/** a figure's or table's one size: texts still over decide it (the least that fits them, no less than GROUP_MIN),
+ *  every text of it takes it; a text that fitted with letter spacing drops it where the size alone fits it -> the scale
+ *  and the texts still over */
+export function fitGroup(texts: readonly Fitting[], pending: readonly Fitting[], style: Style): { scale: number; over: Fitting[] } {
+  if (!pending.length) return { scale: 1, over: [] };
+  const want = Math.min(...pending.map((f) => fitScale(f.t, style, f.limits)));
+  const scale = Math.max(GROUP_MIN, Math.floor(want * 1000) / 1000);
+  for (const f of texts) {
+    if (f.code) continue;
+    scaleText(f.t, style, scale);
+    const ls = f.t.paras.flatMap((p) => p.runs).find((r) => r.ls)?.ls;
+    if (ls !== undefined && ls < 0) {
+      letterSpace(f.t, ls);
+      if (!fits(f.t, style, f.limits)) letterSpace(f.t, -ls);
+    }
+  }
+  const out = pending.filter((f) => !fits(f.t, style, f.limits));
+  for (const f of texts) settleWidth(f.t, style, f.limits);
+  return { scale, over: out };
+}
