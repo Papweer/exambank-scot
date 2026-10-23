@@ -1,20 +1,34 @@
 // Figure files (stage2-output 4.2, 5.1): a figure's own items replayed into MuPDF's SVG writer, its glyphs as paths,
-// in the figure's box (its members' box and PAD round it), numbers rounded; a file over SVG_MAX is a PNG at RASTER
-// px/pt instead, decided by its payload.
+// in the figure's box (its members' box and PAD round it), numbers rounded; a file over SVG_MAX, or one using blend
+// modes (which a browser does not draw as MuPDF writes them), is a PNG at RASTER px/pt instead.
 //   selectionOf(raw, pg, items) -> Selection: the ops (whole, or partial: a text op's glyph rows, a path op's
 //   commands) that draw the items, and the paint-outs over them (white fills the page model keeps apart from drawings)
 //   paintsIn(pg, box) -> the paint-outs whose middle is inside a box (the white a figure paints over its ink, drawn by it)
 //   figureFile(doc, page, sel, box, hooks?) -> { kind, bytes }
+//   prune(svg) -> the SVG without empty groups and unused clip paths
 
 import * as mupdf from "mupdf";
 import type { Box } from "../core/geom.ts";
 import type { PageModel } from "../pdf/page.ts";
 import { replay, type OpenDoc, type ReplayHooks, type Selection } from "../pdf/replay.ts";
-import { Cmd, type RawPage } from "../pdf/trace.ts";
+import { Cmd, Op, type RawPage } from "../pdf/trace.ts";
 import { Item } from "../pdf/paths.ts";
 import { release } from "../pdf/mupdf.ts";
 
 export const PAD = 1.0, SVG_MAX = 2e6, RASTER = 4;
+
+/** whether something the selection paints lies in a group with a blend mode (not merely its groups replayed round it) */
+function blended(raw: RawPage, sel: Selection): boolean {
+  const ops = raw.ops, open: number[] = [];
+  for (let op = 0; op < ops.n; op++) {
+    const k = ops.kind[op]!;
+    if (k === Op.BEGIN_GROUP) open.push(ops.extra[4 * op + 2]!);
+    else if (k === Op.END_GROUP) open.pop();
+    else if (sel.ops[op] && PAINTS.has(k) && open.some((bm) => bm !== 0)) return true;
+  }
+  return false;
+}
+const PAINTS: ReadonlySet<number> = new Set([Op.FILL_PATH, Op.STROKE_PATH, Op.FILL_TEXT, Op.STROKE_TEXT, Op.FILL_SHADE, Op.FILL_IMAGE, Op.FILL_IMAGE_MASK]);
 
 export function selectionOf(raw: RawPage, pg: PageModel, items: { drawings: readonly number[]; pictures: readonly number[]; glyphs: readonly number[]; paints?: readonly number[] }): Selection {
   const ops = new Uint8Array(raw.ops.n), cmds = new Uint8Array(raw.paths.cmd.length), glyphs = new Uint8Array(raw.glyphs.n), ds = pg.drawings;
@@ -80,21 +94,33 @@ export function round(svg: string): string {
     .replace(/(\s(?:x|y|width|height)=")(-?\d*\.\d+)"/g, (_, a: string, v: string) => `${a}${fmt(Number(v), 2)}"`);
 }
 
+/** an SVG without the groups that hold nothing and the clip paths nothing uses (a figure's selection replays the
+ *  groups round what it paints: N5 D&M 2022 Q9's answer lines carried the parasol's, 73 KB a line) */
+export function prune(svg: string): string {
+  for (let was = ""; was !== svg;) { was = svg; svg = svg.replace(/<g\b[^>]*>\s*<\/g>\s*/g, ""); }
+  const used = new Set([...svg.matchAll(/url\(#([^)]+)\)/g)].map((m) => m[1]!));
+  return svg.replace(/<clipPath id="([^"]+)">[\s\S]*?<\/clipPath>\s*/g, (all, id: string) => (used.has(id) ? all : "")).replace(/<defs>\s*<\/defs>\s*/g, "");
+}
+
 export function figureFile(doc: OpenDoc, page: number, sel: Selection, box: Box, hooks?: ReplayHooks & { jpeg?(svg: string): string }): { kind: "svg" | "png"; bytes: Uint8Array } {
   const b = [box[0] - PAD, box[1] - PAD, box[2] + PAD, box[3] + PAD], w = b[2]! - b[0]!, h = b[3]! - b[1]!;
   const ctm = mupdf.Matrix.translate(-b[0]!, -b[1]!), buf = new mupdf.Buffer(), writer = new mupdf.DocumentWriter(buf, "svg", "text=path");
+  let blends = false;
   try {
     const dev = writer.beginPage([0, 0, w, h]);
     replay(doc, page, sel, dev, ctm, hooks);
     writer.endPage();
     writer.close();
-    const svg = round(hooks?.jpeg ? hooks.jpeg(buf.asString()) : buf.asString());
-    if (svg.length <= SVG_MAX) return { kind: "svg", bytes: new TextEncoder().encode(svg) };
+    const svg = prune(round(hooks?.jpeg ? hooks.jpeg(buf.asString()) : buf.asString()));
+    blends = blended(doc.raw.pages[page]!, sel);     // (blend modes: a PNG, drawn on white, as printed on the page; a browser
+                                                      //  isolates each clipped group of MuPDF's SVG, so a screen inside one
+                                                      //  blended with nothing: N5 D&M 2022 Q9's parasol came out dark)
+    if (!blends && svg.length <= SVG_MAX) return { kind: "svg", bytes: new TextEncoder().encode(svg) };
   } finally {
     release(writer); release(buf);
   }
   const pix = new mupdf.Pixmap(mupdf.ColorSpace.DeviceRGB, [0, 0, Math.ceil(w * RASTER), Math.ceil(h * RASTER)], true);
-  pix.clear();
+  if (blends) pix.clear(255); else pix.clear();
   const dev = new mupdf.DrawDevice(mupdf.Matrix.identity, pix);
   try {
     replay(doc, page, sel, dev, mupdf.Matrix.concat(ctm, mupdf.Matrix.scale(RASTER, RASTER)), hooks);

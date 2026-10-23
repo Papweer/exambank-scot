@@ -175,10 +175,16 @@ export function figureFiles(doc: OpenDoc, page: number, figs: { sel: Selection; 
    target whose selection holds it. A page with several figures costs one pass, not one per figure.
 2. **Structure.** Clips, groups, masks and tiles are forwarded to a target only when something inside them is drawn
    for that target: they are opened lazily and closed on their pop. So a file holds no empty clip groups (spike: 145
-   `clipPath`s fell to 1).
-3. **Drawn text** (fonts in family `other` on courses with drawn faces) is forwarded as glyphs. The writer draws them
+   `clipPath`s fell to 1). Groups are forwarded as they open, so the SVG is pruned (`prune`, 2026-10-23) of groups
+   holding nothing and clip paths nothing uses: N5 D&M 2022 Q9's answer lines carried its parasol's blend groups,
+   73 KB a line, now 0.4 KB; all the nine courses' files 7% smaller.
+3. **Blend modes** (a group's multiply, screen, soft-light round something the figure paints): the file is a PNG
+   drawn on white, as printed on the page. MuPDF's SVG writes each blend group inside a clipped group, which a browser
+   isolates, so a screen there blended with nothing (N5 D&M 2022 Q9's parasol, light grey in print, came out dark).
+   28 files of the nine courses.
+4. **Drawn text** (fonts in family `other` on courses with drawn faces) is forwarded as glyphs. The writer draws them
    as paths (`text=path`).
-4. **CMYK pictures** (`render/cmyk.ts`), through replay's image hook (`stage1-pdf.md` 5.10):
+5. **CMYK pictures** (`render/cmyk.ts`), through replay's image hook (`stage1-pdf.md` 5.10):
    - an image whose colour space is CMYK is converted once per document: `toPixmap()`, `convertToColorSpace(RGB)`, then
      `new Image(Buffer(asJPEG(90)), its mask)`;
    - the hook forwards the RGB image in its place, and the SVG writer embeds it as JPEG;
@@ -356,7 +362,9 @@ baseline and its face, `lh`: the house face, its Black, Trebuchet MS, Times, Cou
    size where the frame is re-set (`r`: the drawn letter sampled at the printed scale):
    - **in its own design** (`sameDesign`: Trebuchet 2010 or MS drawn from Trebuchet MS's traced glyph, Symbol's from
      Symbol's, Times in sqa-serif, Courier in sqa-code; `sqa-font-sources.json` says which glyph is whose): `AREA_LETTER`
-     (0.006 em²), its place (on a frame printed in the house face: nothing is re-set there) and its weight;
+     (0.006 em²), its place (on a frame printed in the house face: nothing is re-set there; a Trebuchet MS letter
+     along its line within `POS_MS`, 2 pt: drawn on Trebuchet 2010's widths, up to 0.1 em a letter apart, its line
+     fitted end to end, a word mid-line sits 1.0-1.7 pt off in N5 CS 2016) and its weight;
    - **in another design** (Trebuchet's Black, a face the site has not, a raised full stop drawn as a middle dot: the
      work file's `raised`): by its place, at the formula look's `FAR` (0.15 em) and `AREA_OTHER` (0.025 em²).
 3. **A turned text** is compared in its own frame: both sides' planes sampled along its line from its corner (the
@@ -370,7 +378,9 @@ baseline and its face, `lh`: the house face, its Black, Trebuchet MS, Times, Cou
   lines plane against the red plane): `SHAPE` 0.8 of its ink explained, and no piece of `PIECE` (2 pt²) unexplained
   (an arrowhead, a leader: a share alone let a fifth of a figure go). In a figure holding a picture, the pieces are
   judged after a pixel's erosion of both sides, at half `PIECE`: a resampled picture's soft edges cross the threshold
-  a pixel or two apart.
+  a pixel or two apart; and a pixel counts only where its print and the drawn pixel nearest in tone within one of it
+  differ by more than `TONE` (40 grey levels): a re-encoded photo's mid-tones cross the threshold apart (N5 D&M 2018
+  Q11's yellow spinner).
 - **Lines:** the frame's rules, shapes and underlines (the red plane, `LINES_INK` 180: a light fill is none) against
   the print's lines, outside pictures (their own check), answer space (the site rules it its own way) and, on a
   re-set frame, its texts' boxes (their underlines go where they are re-set): a line

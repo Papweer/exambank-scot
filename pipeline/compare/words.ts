@@ -9,7 +9,8 @@
 // letter, each at its printed size (a re-set text's, a scaled group's), within LETTER_SHIFT: a letter in the design
 // the site draws it in (Trebuchet MS in sqa-font, Times in sqa-serif, Courier in sqa-code: traced from them) at
 // AREA_LETTER, one in another (a face the site has not, Trebuchet's Black) at the formula look's FAR and AREA_OTHER,
-// by its place. Positions are checked where the frame is printed in the site's face (nothing is re-set there).
+// by its place. Positions are checked where the frame is printed in the site's face (nothing is re-set there), a
+// letter printed in Trebuchet MS along its line at POS_MS (drawn on Trebuchet 2010's widths, fitted line by line).
 // Each side's ink leaves out its own line art and, once placed, the other's (a digit's printed ring, a bullet at an
 // arrow's end, a label on a bar), and counts only in its own box and where both crops look (a descender at a crop's
 // foot). Circled numbers are not checked: sqa-font's rings are another size by design.
@@ -28,6 +29,8 @@ export const AREA_OTHER = 0.025, FAR = 0.15;   // em², em: a letter drawn in an
 export const SHIFT = [2, 0.67] as const, TOL = 0.67;   // pt: a word's placement across and down; ink this close explains ink
 export const LETTER_SHIFT = 0.15;   // em: a letter's placement, either way
 export const POS = 0.75;            // pt: a word (a letter) drawn this far from its print fails
+export const POS_MS = 2;            // pt along its line: a letter printed in Trebuchet MS, drawn on Trebuchet 2010's widths (up to
+                                    // 0.1 em a letter apart) and fitted line by line, mid-line (N5 CS 2016's, 1.0-1.7 pt off)
 export const WEIGHT = 1.3;          // a word drawn this many times heavier or lighter than printed fails
 export const MIN_EM = 9;            // pt: the smallest em the areas are measured in (small print's pixels are coarse)
 const WEIGH_MIN = 0.02;             // em²: a word with less ink is not weighed
@@ -165,7 +168,8 @@ export function checkText(t: TextInput): { n: number; bad: WordBad[] } {
       const area = ink.most / (lem * lem), limit = same ? AREA_LETTER : AREA_OTHER;
       t.onWord?.({ id: t.id, text: ch.c, printed: ink.printed, drawn: ink.drawn, unexplained: ink.unexplained, area, failed: area >= limit });
       if (area >= limit && area / limit > worst) { worst = area / limit; worstWhy = `"${word.text}" drawn unlike its print at "${ch.c}" (${ink.most} px unexplained${same ? "" : ", another face"})`; }
-      if (same) { inkP += ink.inkP; inkD += ink.inkD; if (t.sameFace && !kerned && (Math.abs(ink.off[0]) >= POS * S || Math.abs(ink.off[1]) >= POS * S) && !off) off = ink.off; }
+      const along = t.lh[k] === "m" ? POS_MS : POS;
+      if (same) { inkP += ink.inkP; inkD += ink.inkD; if (t.sameFace && !kerned && (Math.abs(ink.off[0]) >= along * S || Math.abs(ink.off[1]) >= POS * S) && !off) off = ink.off; }
     }
     if (worst) fail(worstWhy, worst * AREA_LETTER);
     else if (off) fail(`"${word.text}" drawn ${where(off, S)}`);

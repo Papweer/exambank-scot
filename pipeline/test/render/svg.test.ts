@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { loadCourse } from "../../core/course.ts";
 import { QuestionContext, workerEnv } from "../../run/context.ts";
 import { claimSide, type FigureObj } from "../../structure/region.ts";
-import { figureFile, round, roundPath, selectionOf } from "../../render/svg.ts";
+import { figureFile, prune, round, roundPath, selectionOf } from "../../render/svg.ts";
 
 test("svg: path numbers rounded keep their separators (a point or a sign parted them: rounded, a space must)", () => {
   assert.equal(roundPath("M12.004-0.004L3.001.5C1.23456 2.34567 .1 .2 3 4", 2), "M12 0L3 0.5C1.23 2.35 0.1 0.2 3 4");
@@ -22,4 +22,10 @@ test("svg: a figure's file by replay holds its own drawings and drawn text, its 
   assert.ok(Math.abs(w! - (f.cluster[2] - f.cluster[0] + 2)) < 0.5 && Math.abs(h! - (f.cluster[3] - f.cluster[1] + 2)) < 0.5, `${w}×${h}`);
   const paths = [...svg.matchAll(/\sd="([^"]*)"/g)].map((m) => m[1]).join(" ");
   assert.ok(paths.length > 0 && !/\.\d{3,}/.test(paths), "path numbers to 2 places");
+});
+
+test("prune: groups holding nothing and clip paths nothing uses go; what paints stays", () => {
+  const svg = `<svg><defs><clipPath id="a"><path d="M0 0H1"/></clipPath><clipPath id="b"><path d="M0 0H2"/></clipPath></defs>`
+    + `<g clip-path="url(#a)"><g style="mix-blend-mode:screen"></g></g><g clip-path="url(#b)"><path d="M1 1H5"/></g></svg>`;
+  assert.equal(prune(svg), `<svg><defs><clipPath id="b"><path d="M0 0H2"/></clipPath></defs><g clip-path="url(#b)"><path d="M1 1H5"/></g></svg>`);
 });

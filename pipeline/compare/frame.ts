@@ -89,6 +89,24 @@ function within(m: Mask, x: number, y: number, w: number, h: number): Mask {
 }
 
 /** a W × H crop from a whole-pixel corner (two crops of one size, wherever their boxes fall) */
+/** of a picture's unexplained pixels, those whose print and drawing differ by more than TONE grey levels (the drawn
+ *  pixel nearest in tone within one of it, drawn placed by dx, dy): a resampled, re-encoded picture's mid-tones cross
+ *  the ink threshold apart (N5 D&M 2018 Q11's yellow spinner) */
+function toneApart(un: Mask, printed: Plane, drawn: Plane, dx: number, dy: number): Mask {
+  const out = and(un, un), W = printed.w, H = printed.h;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    if (!at(out, x, y)) continue;
+    const p = printed.data[y * W + x]!;
+    let near = 255;
+    for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) {
+      const u = x - dx + i, v = y - dy + j;
+      if (u >= 0 && v >= 0 && u < drawn.w && v < drawn.h) near = Math.min(near, Math.abs(p - drawn.data[v * drawn.w + u]!));
+    }
+    if (near <= TONE) out.bits[y * out.stride + (x >>> 5)]! &= ~(1 << (x & 31));
+  }
+  return out;
+}
+const TONE = 40;
 const cut = (p: Plane, x: number, y: number, W: number, H: number): Plane => { const x0 = Math.floor(x), y0 = Math.floor(y); return crop(p, [x0, y0, x0 + W, y0 + H]); };
 const meets = (a: readonly number[], b: readonly number[]) => a[0]! < b[2]! && b[0]! < a[2]! && a[1]! < b[3]! && b[1]! < a[3]!;
 
@@ -149,9 +167,10 @@ export function checkFrame(f: FrameInput): FrameReport {
     if (na < MIN_INK) continue;
     rep.pictures.n++;
     if (nb < PICTURE * na) { rep.pictures.bad.push({ id: o.id, box: at, why: `picture drawn empty or faint (${nb} px of ink, ${na} printed)` }); continue; }
-    const fit = place(ma, mb, { dx: 3, dy: 3, tol: 2 }), share = 1 - fit.cost / Math.max(1, fit.ink);
-    const piece = blobs(f.work[o.id]!.raster ? erode(fit.unexplained, 1) : fit.unexplained, Math.ceil(PIECE * S * S * (f.work[o.id]!.raster ? 0.5 : 1)))[0];   // (a picture's
-                                    // soft edges cross the threshold apart where resampled: its pieces by what a pixel's erosion leaves)
+    const fit = place(ma, mb, { dx: 3, dy: 3, tol: 2 }), share = 1 - fit.cost / Math.max(1, fit.ink), raster = !!f.work[o.id]!.raster;
+    const apart = raster ? toneApart(fit.unexplained, cut(P().lines, pb[0], pb[1], W, H), cut(f.drawn.graphics, db[0], db[1], W, H), fit.dx, fit.dy) : fit.unexplained;
+    const piece = blobs(raster ? erode(apart, 1) : apart, Math.ceil(PIECE * S * S * (raster ? 0.5 : 1)))[0];   // (a picture's soft edges
+                                    // cross the threshold apart where resampled: its pieces by what a pixel's erosion leaves)
     f.onPicture?.({ id: o.id, printed: ma, drawn: shiftMask(mb, fit.dx, fit.dy), unexplained: fit.unexplained, failed: share < SHAPE || !!piece });
     if (share < SHAPE) rep.pictures.bad.push({ id: o.id, box: at, why: `picture drawn unlike its print (${Math.round(share * 100)}% of its ink explained)` });
     else if (piece) rep.pictures.bad.push({ id: o.id, box: box2([(Math.floor(pb[0]) + piece.box[0]) / S + x0, (Math.floor(pb[1]) + piece.box[1]) / S, (Math.floor(pb[0]) + piece.box[2]) / S + x0, (Math.floor(pb[1]) + piece.box[3]) / S]),

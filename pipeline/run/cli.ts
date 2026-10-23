@@ -60,6 +60,13 @@ type Values = ReturnType<typeof parseArgs<{ options: typeof OPTIONS; allowPositi
 
 class UsageError extends Error {}
 
+/** a question's figure files no longer written (a figure gone, or now a PNG) removed from its folder */
+function pruneFigures(exp: string, id: string, files: readonly { path: string }[]): void {
+  const dir = path.join(exp, "q", id), keep = new Set(files.map((f) => path.join(exp, f.path)));
+  if (!fs.existsSync(dir)) return;
+  for (const name of fs.readdirSync(dir)) if (!keep.has(path.join(dir, name))) fs.rmSync(path.join(dir, name));
+}
+
 function courses(values: Values): string[] {
   if (values["all-courses"]) return allCourses();
   if (!values.course?.length) throw new UsageError("name a course (--course C) or --all-courses");
@@ -209,7 +216,9 @@ async function convert(values: Values, names: string[]): Promise<number> {
         return;
       }
       const d = r.detail as Done;
-      for (const f of d.files) writeIfChanged(path.join(loadCourse(r.course).path.export, f.path), f.text ?? f.bytes!);
+      const exp = loadCourse(r.course).path.export;
+      for (const f of d.files) writeIfChanged(path.join(exp, f.path), f.text ?? f.bytes!);
+      pruneFigures(exp, r.key, d.files);
       db.write(at.run, r.key, d.reports, d.times, d.digest);
       if (d.census) {                                 // (each rule: the questions it decided something in, its events, subjects)
         const m = census.get(r.course) ?? census.set(r.course, new Map()).get(r.course)!;
