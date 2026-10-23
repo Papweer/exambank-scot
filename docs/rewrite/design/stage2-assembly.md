@@ -415,8 +415,8 @@ Cells and groups are included (the user's decision), so tables' 74-90% of scheme
 
 | # | Task | Files | Depends | Check |
 |---|---|---|---|---|
-| 6.1 | Core hooks: `place(…, measure)`, `wordsOf`, `textBox`, compiled metrics; `setMetrics` in Node | `site/js/core/layout.js` (+`.d.ts`) | — | Layout fixtures unchanged (`tests/layout.test.mjs` until stage 5); `npm test`. |
-| 6.2 | `rebreak.js` and `frame.js` moved; the editor imports them | `site/js/core/rebreak.js`, `frame.js`, `site/js/edtext.js`, `piece.js` | 6.1 | `npm test`, `npm run test:editor` unchanged. |
+| 6.1 | Core hooks: `place(…, measure)`, `wordsOf`, `textBox`, compiled metrics; `setMetrics` in Node | `site/js/core/layout.js` (+`.d.ts`) | — | Layout fixtures unchanged (`tests/layout.test.mjs` until stage 5); `npm test`. Done: `place`, `width`, `lineWidth` and `wordsOf` take a `measure` (default `runWidth`); `setMetrics` compiles each face's advances and kerning into maps (`faceTables`); `.d.ts` files for `fontmetrics.js`, `layout.js`, `maths.js`; 531/531 fixtures, `npm test` passes. |
+| 6.2 | `rebreak.js` and `frame.js` moved; the editor imports them | `site/js/core/rebreak.js`, `frame.js`, `site/js/edtext.js`, `piece.js` | 6.1 | `npm test`, `npm run test:editor` unchanged. Done: `edtext.js`'s paragraph atoms and re-breaking moved unchanged to `core/rebreak.js` (the editor reads them from `CORE.rebreak`); `frameHeight` and `closeSpaces` moved to `core/frame.js` with `walk` and `objectBox` (not in `piece.js`: ported from Python's `assemble.walk` and `geometry.object_box`, without `from`); the bundler reads generator exports; both suites pass. |
 | 6.3 | `compact.js` | `site/js/core/compact.js` | 6.2 | `tests/core.test.mjs`; the editor's push-down uses it, editor tests pass. |
 | 6.4 | The IR and frames | `assemble/ir.ts`, `frame.ts` | 5.6 | `frame.test.ts`; N5 D&M frames' origins, regions and `w` equal Python's. |
 | 6.5 | The scheme grid and scheme frames | `assemble/schemegrid.ts`, `scheme.ts` | 6.4 | `schemegrid.test.ts`; N5 D&M and Higher GC scheme frames and headers against Python's, by class. |

@@ -5,7 +5,8 @@
 "use strict";
 const { setMetrics } = CORE.fontmetrics;
 const { addMaths } = CORE.maths;
-const { renderPiece, closeSpaces } = CORE.piece;
+const { renderPiece } = CORE.piece;
+const { closeSpaces } = CORE.frame;
 const { renderScheme } = CORE.scheme;
 
 const PRINT = 4 / 3;                                       // CSS px per pt: a question at its printed size
