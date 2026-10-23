@@ -5,7 +5,9 @@
 // brought back to the page by its piece's sources (each region's frame origin `at` on the page and its `dy` down the
 // frame). Slots match by kind, part, text and place (x within X_TOL of the glyphs' left, y within Y_TOL of their top:
 // Python's y is the layout model's line top, not the glyphs' box). Tables match by page and place (the most overlap),
-// then compare their edges (within EDGE_TOL), cells (r, c, rs, cs) and drawn rules.
+// then compare their edges (within EDGE_TOL), cells (r, c, rs, cs) and drawn rules. Answer spaces (spaces) match per
+// piece by kind and x (within X_TOL), lines by their pitch too: Python's trailing space's style and those inside a
+// piece against the structure's runs.
 
 import { parseArgs } from "node:util";
 import { loadCourse } from "../core/course.ts";
@@ -20,7 +22,7 @@ if (!values.course) { process.stderr.write("usage: objectsdiff.ts --course C [id
 const course = loadCourse(values.course), env = workerEnv(), shown = Number(values.shown ?? 12);
 const snap = new Snapshot(`${course.path.snapshots}/py-final.sqlite`);
 const ids = positionals.length ? positionals : course.ids();
-const kinds = new Set((values.kinds ?? "slots,tables").split(","));
+const kinds = new Set((values.kinds ?? "slots,tables,spaces").split(","));
 
 interface Source { at: [number, number]; dy: number; page: number; doc: string }
 interface PySlot { kind: string; part: string | null; text: string; page: number; x: number; y: number }
@@ -89,7 +91,18 @@ function compareTables(id: string, side: string, mine: { page: number; box: read
   mine.forEach((m, i) => { if (!used.has(i)) note("tables: new only", `${id} ${side} p${m.page} at (${m.box[0]!.toFixed(1)}, ${m.box[1]!.toFixed(1)}) ${m.grid.xs.length - 1}×${m.grid.ys.length - 1}`); });
 }
 const note = (cls: string, line: string) => { const l = classes.get(cls) ?? classes.set(cls, []).get(cls)!; l.push(line); };
-let matched = 0, total = 0, tMatched = 0, tTotal = 0;
+let matched = 0, total = 0, tMatched = 0, tTotal = 0, sMatched = 0, sTotal = 0;
+interface PySpace { piece: string; k: string; x0: number; x1: number; pitch?: number; shifts: number[] }
+function pySpaces(q: Record<string, unknown>): PySpace[] {
+  const out: PySpace[] = [];
+  for (const [key, piece] of Object.entries((q.pieces ?? {}) as Record<string, { source: Source[]; _space_style?: Record<string, number | string>; spaces?: Record<string, number | string>[] }>)) {
+    const shifts = [...new Set(piece.source.map((r) => r.at[0]))];   // (a style's x is from its region's frame origin)
+    const add = (st: Record<string, number | string>) => out.push({ piece: key, k: String(st.k), x0: Number(st.x0), x1: Number(st.x1), ...(st.k === "lines" ? { pitch: Number(st.pitch) } : {}), shifts });
+    if (piece._space_style) add(piece._space_style);
+    for (const sp of piece.spaces ?? []) if (sp.k !== "blank") add(sp);
+  }
+  return out;
+}
 for (const id of ids) {
   const work = snap.get("work", id), base = snap.get("q", id);
   if (!base) { note("not in py-final", id); continue; }
@@ -97,7 +110,20 @@ for (const id of ids) {
   for (const [side, key] of [["paper", "pieces"], ["ms", "ms"]] as const) {
     if (side === "ms" && !ctx.spec().msPieces.length) continue;
     const made = claimSide(ctx, side);
-    if (kinds.has("tables")) compareTables(id, side, made.objects.filter((o) => o.kind === "table"), pyTables(q, key));
+    if (kinds.has("tables")) compareTables(id, side, made.objects.filter((o) => o.kind === "table") as never, pyTables(q, key));
+    if (kinds.has("spaces") && side === "paper") {
+      const theirs = pySpaces(q), mine = made.objects.filter((o) => o.kind === "space") as { piece: number; run: { k: string; x0: number; x1: number; ys: number[] } }[], used = new Set<number>();
+      sTotal += theirs.length;
+      for (const t of theirs) {
+        const k = mine.findIndex((m, i) => !used.has(i) && made.pieces[m.piece]!.key === t.piece && m.run.k === t.k && t.shifts.some((ax) => Math.abs(m.run.x0 - t.x0 - ax) <= X_TOL && Math.abs(m.run.x1 - t.x1 - ax) <= X_TOL));
+        if (k < 0) { note("spaces: python's only", `${id} ${t.piece} ${t.k} x ${t.x0.toFixed(1)}-${t.x1.toFixed(1)} (+${t.shifts.join("/")})${t.pitch ? ` pitch ${t.pitch}` : ""}`); continue; }
+        used.add(k);
+        const ys = mine[k]!.run.ys, pitch = ys.length > 1 ? (ys[ys.length - 1]! - ys[0]!) / (ys.length - 1) : 27.35;
+        if (t.pitch !== undefined && Math.abs(pitch - t.pitch) > 0.5) note("spaces: pitch", `${id} ${t.piece} python ${t.pitch} now ${pitch.toFixed(2)}`);
+        else sMatched++;
+      }
+      mine.forEach((m, i) => { if (!used.has(i)) note("spaces: new only", `${id} ${made.pieces[m.piece]!.key} ${m.run.k} x ${m.run.x0.toFixed(1)}-${m.run.x1.toFixed(1)} y ${m.run.ys[0]?.toFixed(1) ?? ""}`); });
+    }
     if (!kinds.has("slots")) continue;
     const mine = made.slots, theirs = pySlots(q, key), used = new Set<number>();
     total += theirs.length;
@@ -120,6 +146,7 @@ for (const id of ids) {
 }
 if (kinds.has("slots")) console.log(`${course.id}: ${matched} of ${total} of Python's slots the same`);
 if (kinds.has("tables")) console.log(`${course.id}: ${tMatched} of ${tTotal} of Python's tables the same`);
+if (kinds.has("spaces")) console.log(`${course.id}: ${sMatched} of ${sTotal} of Python's ruled answer spaces the same`);
 for (const [cls, lines] of [...classes].sort()) {
   console.log(`${cls}: ${lines.length}`);
   for (const l of lines.slice(0, shown)) console.log(`  ${l}`);

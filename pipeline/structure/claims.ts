@@ -4,10 +4,11 @@
 //   new Claims(pages, furniture); claim(kind, page, id, owner, why) -> claimed?; owner(); why(); unclaimed(kind, page, mask)
 //   claimAll(kind, page, ids, owner, why): each of ids not yet owned
 // Owners are the question's object ids (dense, the export's o<k>), or PAGE for furniture and what lies outside the
-// question's pieces. A glyph claimed claims its ring drawing and the drawing it was read from (an outline character)
+// question's pieces. A working note ("Space for working and answer") is left to the answer space step (NOTE), not
+// copied in as furniture. A glyph claimed claims its ring drawing and the drawing it was read from (an outline character)
 // with it. Items drawn by two objects (a column rule through two rows) are recorded in alsoDrawn, not claimed twice.
 
-import type { FurniturePage } from "../measures/furniture.ts";
+import { Furn, type FurniturePage } from "../measures/furniture.ts";
 import type { PageModel } from "../pdf/page.ts";
 
 export const ItemKind = { GLYPH: 0, DRAWING: 1, PICTURE: 2 } as const;
@@ -18,7 +19,7 @@ export const Why = {
   TEXT: 11, FIGURE: 12, DRAWN_TEXT: 13, SHAPE: 14, IMAGE: 15, CELL: 16, OPTION: 17,
 } as const;
 export type Why = (typeof Why)[keyof typeof Why];
-export const NOBODY = -1, PAGE = -2;
+export const NOBODY = -1, PAGE = -2, PENDING = -3;   // PENDING: claimed for an object a later step makes
 
 export interface PageClaims {
   page: number;
@@ -41,7 +42,7 @@ export class Claims {
         why: sizes.map((n) => new Uint8Array(n)) as PageClaims["why"] };
       const fu = furniture[pg.index];
       if (fu) {
-        for (let k = 0; k < sizes[0]; k++) if (fu.glyph[k]) { pc.owner[0][k] = PAGE; pc.why[0][k] = Why.FURNITURE; }
+        for (let k = 0; k < sizes[0]; k++) if (fu.glyph[k] && fu.glyph[k] !== Furn.WORKING_NOTE) { pc.owner[0][k] = PAGE; pc.why[0][k] = Why.FURNITURE; }
         for (let d = 0; d < sizes[1]; d++) if (fu.drawing[d]) { pc.owner[1][d] = PAGE; pc.why[1][d] = Why.FURNITURE; }
       }
       this.pages.set(pg.index, pc);
@@ -74,6 +75,12 @@ export class Claims {
     let n = 0;
     for (let i = 0; i < ids.length; i++) if (this.claim(kind, page, ids[i]!, owner, why)) n++;
     return n;
+  }
+
+  /** an item claimed for an object to come (an underline before its text) given to it */
+  give(kind: ItemKind, page: number, id: number, from: number, to: number): void {
+    const own = this.at(page).owner[kind];
+    if (own[id] === from) own[id] = to;
   }
 
   owner(kind: ItemKind, page: number, id: number): number {
