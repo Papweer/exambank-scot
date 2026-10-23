@@ -1,0 +1,117 @@
+// The site core's shared modules, in Node: compaction (compact.js) and re-breaking (rebreak.js), on small made-up
+// frames and texts.   node tests/core.test.mjs   (run first by npm test; well under a second)
+import fs from "node:fs";
+import { setMetrics } from "../site/js/core/fontmetrics.js";
+import { place } from "../site/js/core/layout.js";
+import { compact } from "../site/js/core/compact.js";
+import { txAtoms, txRuns, txReflow, TX_OVER } from "../site/js/core/rebreak.js";
+
+setMetrics(JSON.parse(fs.readFileSync(new URL("../site/fonts/metrics.json", import.meta.url))));
+const STYLE = { lf: 1.2, ps: 5.65, size: 11, sub: { down: 0.2727, size: 0.6661 }, sup: { size: 0.6664, up: 0.4 } };
+let bad = 0, n = 0;
+const check = (ok, what, detail = "") => { n++; if (!ok) { bad++; console.log(`FAIL ${what}${detail ? `: ${detail}` : ""}`); } };
+const near = (a, b) => Math.abs(a - b) < 0.01;
+const text = (id, x, y, w, h) => ({ id, t: "text", x, y, w, h, paras: [{ runs: [{ s: id }] }] });
+// heights now: a map by id (what grew), the rest their h
+const grown = (by) => ({ height: (o) => (o.id in by ? by[o.id] : undefined) });
+
+// a text grown by 10 pushes what is under it (across from it) down by 10, its gap kept, and what is under that; a thing
+// beside it stays; the frame keeps the space under its lowest content
+{
+  const f = { h: 120, objects: [text("a", 0, 0, 200, 20), text("b", 0, 30, 200, 20), text("c", 0, 60, 100, 20), text("side", 300, 30, 50, 20)] };
+  const h = compact(f, grown({ a: 30 }));
+  check(near(f.objects[1].y, 40) && near(f.objects[2].y, 70) && near(f.objects[3].y, 30) && near(h, 130), "compact: what is under a grown text moves down by its growth, what is beside it stays", JSON.stringify(f));
+}
+// nothing grew: nothing moves, nothing is written
+{
+  const f = { h: 100, objects: [text("a", 0, 0.123, 200, 20), text("b", 0, 30.456, 200, 20)] };
+  compact(f, {});
+  check(f.objects[0].y === 0.123 && f.objects[1].y === 30.456 && f.h === 100, "compact: nothing grown, nothing changed");
+}
+// a text shorter now: what is under it moves up, the frame with it (as Python's re-setting compacts)
+{
+  const f = { h: 100, objects: [text("a", 0, 0, 200, 40), text("b", 0, 50, 200, 20)] };
+  compact(f, grown({ a: 30 }));
+  check(near(f.objects[1].y, 40) && near(f.h, 90), "compact: a text grown shorter pulls up what is under it", JSON.stringify(f));
+}
+// things side by side are not over each other (lines printed a little into each other still are)
+{
+  const f = { h: 100, objects: [text("a", 0, 0, 200, 21.5), text("b", 0, 20, 200, 20)] };
+  compact(f, grown({ a: 31.5 }));
+  check(near(f.objects[1].y, 30), "compact: a box printed up to 2 pt into the next is still over it", JSON.stringify(f.objects[1]));
+}
+// a slot riding a text's line goes with that line (its own place under the line kept), though nothing across from it moved
+{
+  const t = text("t", 0, 50, 300, 40), s = { id: "s", t: "slot", k: "marks", x: 400, y: 80, h: 10 };
+  const f = { h: 100, objects: [text("a", 0, 0, 300, 20), t, s] };
+  compact(f, { ...grown({ a: 25 }), anchors: new Map([[s, { to: t, line: 1, dy: 2 }]]), lineTop: (x, line) => (line === 1 ? 28 : 0) });
+  check(near(t.y, 55) && near(s.y, 55 + 28 + 2), "compact: a slot rides its text's line", JSON.stringify([t.y, s.y]));
+}
+// a thing added, [f, f]: what comes after it keeps the gap it had to f
+{
+  const added = text("new", 0, 28, 200, 13);
+  const f = { h: 100, objects: [text("a", 0, 0, 200, 20), added, text("b", 0, 30, 200, 20), { id: "lab", t: "slot", k: "label", x: -30, y: 30, w: 20, h: 10 }] };
+  compact(f, { was: (o) => (o === added ? [20, 20] : undefined) });
+  check(near(added.y, 28) && near(f.objects[2].y, 28 + 13 + 10) && near(f.objects[3].y, 30) && near(f.h, 121),
+        "compact: a thing added: what comes after keeps its gap to the place, what is not under it stays", JSON.stringify(f));
+}
+// a table: a cell's text grown past its row grows the row (by what it needs, the row's own space under its cells kept);
+// one grown inside the room it had does not; what is under the table moves down with it
+{
+  const tall = text("tall", 2, 2, 90, 30), short = text("short", 2, 2, 90, 10);
+  const tb = { id: "tb", t: "table", x: 0, y: 0, cols: [100, 100], rows: [36, 20],
+               cells: [{ r: 0, c: 0, children: [tall] }, { r: 0, c: 1, children: [short] }, { r: 1, c: 0, children: [] }] };
+  const f = { h: 80, objects: [tb, text("under", 0, 60, 200, 10)] };
+  compact(f, grown({ short: 25 }));
+  check(near(tb.rows[0], 36) && near(f.objects[1].y, 60), "compact: a cell grown within its row's room: the row stays", JSON.stringify(tb.rows));
+  compact(f, grown({ tall: 40, short: 10 }));
+  check(near(tb.rows[0], 46) && near(f.objects[1].y, 70) && near(f.h, 90), "compact: a cell grown past its row: the row grows, what is under the table moves", JSON.stringify([tb.rows, f.objects[1].y, f.h]));
+}
+// a spanning cell's growth goes to its last row
+{
+  const tb = { t: "table", x: 0, y: 0, cols: [100], rows: [20, 20], cells: [{ r: 0, c: 0, rs: 2, children: [text("span", 2, 2, 90, 36)] }] };
+  compact({ h: 40, objects: [tb] }, grown({ span: 46 }));
+  check(near(tb.rows[0], 20) && near(tb.rows[1], 30), "compact: a spanning cell grows its last row", JSON.stringify(tb.rows));
+}
+// an option group grows with its texts; a figure is rigid (its labels are not compacted)
+{
+  const opt = { t: "group", role: "option", x: 0, y: 0, w: 200, h: 30, children: [text("o1", 10, 0, 180, 12), text("o2", 10, 14, 180, 12)] };
+  const fig = { t: "group", role: "figure", x: 0, y: 40, w: 200, h: 50, children: [text("lab", 10, 10, 30, 10)] };
+  const f = { h: 100, objects: [opt, fig] };
+  compact(f, grown({ o1: 24, lab: 30 }));
+  check(near(opt.children[1].y, 26) && near(opt.h, 42) && near(fig.y, 52) && near(fig.children[0].y, 10), "compact: an option group grows with its text, a figure is rigid", JSON.stringify([opt.h, fig.y]));
+}
+// a drawn table (rules as shapes): a column's rule runs on to the foot rule as the rows under a grown text move down
+{
+  const rule = { t: "shape", x: 100, y: 0, w: 0, h: 60 }, foot = { t: "shape", x: 0, y: 60, w: 200, h: 0 };
+  const f = { h: 70, objects: [rule, text("a", 2, 2, 90, 20), { t: "shape", x: 0, y: 30, w: 200, h: 0 }, text("b", 2, 32, 90, 20), foot, text("after", 0, 65, 200, 5)] };
+  compact(f, grown({ a: 30 }));
+  check(near(foot.y, 70) && near(rule.h, 70) && near(f.objects[5].y, 75), "compact: a column's rule runs on to the moved foot", JSON.stringify([rule, foot.y, f.objects[5].y]));
+}
+// an answer space goes with what is above it, its note too
+{
+  const f = { h: 120, objects: [text("a", 0, 0, 200, 20), text("note", 0, 30, 100, 10)], spaces: [{ y: 30, h: 80, note: 30 }] };
+  compact(f, grown({ a: 30 }));
+  check(near(f.spaces[0].y, 40) && near(f.spaces[0].note, 40) && near(f.objects[1].y, 40) && near(f.h, 130), "compact: an answer space and its note move down", JSON.stringify(f.spaces));
+}
+
+// rebreak.js: a paragraph as atoms and back, as it was
+{
+  const para = { runs: [{ s: "metal " }, { lb: 1 }, { s: "plates", b: 1 }, { s: " are " }, { lb: 1 }, { s: "charged" }] };
+  const { atoms, soft } = txAtoms(para), back = txRuns(atoms, soft);
+  check(JSON.stringify(back) === JSON.stringify(para.runs), "rebreak: atoms and back, as stored", JSON.stringify(back));
+}
+// re-broken at a width: every line fits (but a word too long for one), a forced break stays
+{
+  const o = { t: "text", w: 120, paras: [{ runs: [{ s: "The particle is accelerated between the plates by the electric field" }, { br: 1 }, { s: "Next" }] }] };
+  txReflow(o, STYLE);
+  const lines = place(o, STYLE), runs = o.paras[0].runs;
+  check(lines.length >= 4 && lines.every((l) => l.width <= o.w + TX_OVER + 0.01) && runs.some((r) => r.br) && runs.at(-1).s === "Next",
+        "rebreak: re-broken at its width, every line fits, the forced break kept", JSON.stringify(lines.map((l) => l.width)));
+  o.w = 1000;
+  txReflow(o, STYLE);
+  check(place(o, STYLE).length === 2, "rebreak: made wide, one line to the forced break", JSON.stringify(o.paras[0].runs));
+}
+
+console.log(bad ? `${bad} of ${n} failed` : `core: all ${n} passed`);
+process.exit(bad ? 1 : 0);

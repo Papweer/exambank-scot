@@ -9,6 +9,9 @@
 // Drawing: each sheet holds its content at 1 px per pt (padded by ED_PAD), scaled (a CSS transform) to the zoom; what
 // the editor draws over it (outlines, handles, guides) is in screen px, so it stays one size whatever the zoom.
 
+const { compact } = CORE.compact;
+const { textBox } = CORE.layout;
+
 const ED_ZOOMS = [0.5, 0.625, 0.75, 0.875, 1, 1.25, 1.5, 2, 2.5, 3];   // of the printed size
 const ED_PAD = 16;                                          // pt of paper round a piece
 const ED_SLOP = { mouse: 3, pen: 4, touch: 10 };            // px a click may miss by
@@ -1023,9 +1026,8 @@ function edAddAt(sf, cx, cy) {
   const x = edTextEdge(fk, undefined, kind === "ms" ? col : null) ?? (kind === "ms" ? col[0] + 3 : 24.8);
   const y = prev ? prev.bottom + Math.min(ED_GAP, between ?? ED_GAP) : next ? next.top : ED_GAP;
   const line = prev && next ? (prev.bottom + next.vtop) / 2 : next ? next.vtop - 3 : prev ? prev.bottom + 4 : y;
-  const pinned = o => o.t === "slot" && (o.k === "num" || o.k === "label");   // (a question's number and a part's label stay at its start)
   return { fk, x, y: Math.round(y * 10) / 10, room: Math.max(30, col[1] - x - 4), line,
-           move: rows.slice(k).flatMap(r => r.items).filter(i => !pinned(i.o)).map(i => i.id), below: between ?? ED_GAP, next: next?.top ?? 0,
+           move: rows.slice(k).flatMap(r => r.items).filter(i => !edPinned(i.o)).map(i => i.id), below: between ?? ED_GAP, next: next?.top ?? 0,
            last: rows.length ? rows[rows.length - 1].bottom : 0, bottom: all.length ? Math.max(...all.map(r => r.bottom)) : 0 };
 }
 // Where a press in a marking table's cell (box: its frame pt) puts a new thing: as edAddAt's, in the frame's pt, with
@@ -1062,30 +1064,39 @@ function edPictureData(img, type, data) {                   // a photograph over
   c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
   return c.toDataURL("image/jpeg", 0.85);
 }
+const edPinned = o => o.t === "slot" && (o.k === "num" || o.k === "label");   // (a question's number and a part's label stay at its start)
+// What rides a text beside it as things move down (compact.js's anchors): each slot but a number or a label, with the
+// text whose box holds its middle (the nearest across), at its place from the text's top
+function edAnchors(holder, style) {
+  const out = new Map(), lists = [holder.objects || []];
+  for (const list of lists) {
+    const texts = list.filter(t => t.t === "text").map(t => ({ t, y1: t.y + textBox(t, style) }));
+    for (const s of list) {
+      if (s.children) lists.push(s.children);
+      for (const c of s.cells || []) if (c.children) lists.push(c.children);
+      if (s.t !== "slot" || edPinned(s)) continue;
+      const mid = s.y + (s.h || 0) / 2, gap = ({ t }) => Math.min(Math.abs(t.x - (s.x + (s.w || 0))), Math.abs(t.x + (t.w || 0) - s.x));
+      const own = texts.filter(({ t, y1 }) => t.y - 1 <= mid && mid <= y1 + 1).sort((a, b) => gap(a) - gap(b))[0];
+      if (own) out.set(s, { to: own.t, line: 0, dy: s.y - own.t.y });
+    }
+  }
+  return out;
+}
 function edPlace(obj, h, at, type = false) {                 // a new object where edAddAt says, what comes after it moved down
-  const { fk } = at, [kind, key] = edSplit(fk), id = `o${edMaxId() + 1}`;   //  (type: a new text, typed in at once, its words picked)
-  const o = { id, ...obj, x: at.x, y: at.y };
-  const shift = at.move.length ? Math.max(0, Math.round((at.y + h + at.below - at.next) * 10) / 10) : 0;
-  if (at.cell) edChange(q => {                              // (in a marking table's cell: its row grows to hold it, what
-    const { id: tid, r, c, box } = at.cell;                 // is under the table moving down with it)
-    const t = edFind(edObjects(fk, q), tid), cc = t.cells.find(x => x.r === r && x.c === c);
-    const list = cc.children ||= [], first = list.findIndex(m => at.move.includes(m.id));
-    if (shift) for (const m of list) if (at.move.includes(m.id)) m.y = Math.round((m.y + shift) * 100) / 100;
-    list.splice(first < 0 ? list.length : first, 0, { ...o, x: Math.round((at.x - box[0]) * 100) / 100, y: Math.round((at.y - box[1]) * 100) / 100 });
-    const grow = Math.max(0, Math.round((Math.max(at.last + shift, at.y + h) + 4 - box[3]) * 100) / 100);
-    if (!grow) return;
-    const bottom = t.y + t.rows.reduce((a, b) => a + b, 0);
-    t.rows[r + (cc.rs || 1) - 1] += grow;
-    for (const m of edObjects(fk, q)) if (m !== t && m.y >= bottom - 0.5) m.y = Math.round((m.y + grow) * 100) / 100;
-    q.ms[key].h = Math.round((q.ms[key].h + grow) * 100) / 100;
-  });
-  else edChange(q => {
-    const list = edObjects(fk, q), first = list.findIndex(m => at.move.includes(m.id));
-    if (shift) for (const m of list) if (at.move.includes(m.id)) m.y = Math.round((m.y + shift) * 100) / 100;
+  const { fk } = at, id = `o${edMaxId() + 1}`;              //  (type: a new text, typed in at once, its words picked)
+  const from = at.move.length ? at.next - at.below : at.last || at.y;   // (the foot of the place it goes in: what is
+  edChange(q => {                                           //  under it keeps the gap it had to that, compact.js)
+    const holder = edHolder(fk, q), style = edStyle(fk, q), [ox, oy] = at.cell ? at.cell.box : [0, 0];
+    let list = holder.objects;
+    if (at.cell) {                                          // (in a marking table's cell: its row grows to hold it, what
+      const t = edFind(list, at.cell.id);                   //  is under the table moving down with it)
+      list = t.cells.find(x => x.r === at.cell.r && x.c === at.cell.c).children ||= [];
+    }
+    const o = { id, ...obj, x: Math.round((at.x - ox) * 100) / 100, y: Math.round((at.y - oy) * 100) / 100 }, first = list.findIndex(m => at.move.includes(m.id));
     list.splice(first < 0 ? list.length : first, 0, o);     // (in the order read: before what comes after it)
-    const holder = edHolder(fk, q);
-    holder.h = Math.max(holder.h + Math.max(0, at.last + shift - at.bottom), o.y + h + 4);
-    if (kind === "ms") q.ms[key].h = Math.max(q.ms[key].h || 0, holder.h);
+    const f = from - oy;
+    compact(holder, { height: m => m === o ? h : m.t === "text" ? textBox(m, style) : undefined, was: m => m === o ? [f, f] : undefined,
+                      anchors: edAnchors(holder, style), lineTop: () => 0 });
   });
   ED.inside = null;
   ED.lastFk = fk;

@@ -417,7 +417,7 @@ Cells and groups are included (the user's decision), so tables' 74-90% of scheme
 |---|---|---|---|---|
 | 6.1 | Core hooks: `place(…, measure)`, `wordsOf`, `textBox`, compiled metrics; `setMetrics` in Node | `site/js/core/layout.js` (+`.d.ts`) | — | Layout fixtures unchanged (`tests/layout.test.mjs` until stage 5); `npm test`. Done: `place`, `width`, `lineWidth` and `wordsOf` take a `measure` (default `runWidth`); `setMetrics` compiles each face's advances and kerning into maps (`faceTables`); `.d.ts` files for `fontmetrics.js`, `layout.js`, `maths.js`; 531/531 fixtures, `npm test` passes. |
 | 6.2 | `rebreak.js` and `frame.js` moved; the editor imports them | `site/js/core/rebreak.js`, `frame.js`, `site/js/edtext.js`, `piece.js` | 6.1 | `npm test`, `npm run test:editor` unchanged. Done: `edtext.js`'s paragraph atoms and re-breaking moved unchanged to `core/rebreak.js` (the editor reads them from `CORE.rebreak`); `frameHeight` and `closeSpaces` moved to `core/frame.js` with `walk` and `objectBox` (not in `piece.js`: ported from Python's `assemble.walk` and `geometry.object_box`, without `from`); the bundler reads generator exports; both suites pass. |
-| 6.3 | `compact.js` | `site/js/core/compact.js` | 6.2 | `tests/core.test.mjs`; the editor's push-down uses it, editor tests pass. |
+| 6.3 | `compact.js` | `site/js/core/compact.js` | 6.2 | `tests/core.test.mjs`; the editor's push-down uses it, editor tests pass. Done: `compact(container, measure)` (heights now, boxes before, anchors with `lineTop`); the editor's `edPlace` adds through it, a thing added given its place's foot as its box before, slots but numbers and labels riding their text (`edAnchors`); `tests/core.test.mjs` (compaction and re-breaking, 15 cases) runs first in `npm test`; both suites pass. The editor's typing cases stay in `editor.test.mjs` (they drive the page). |
 | 6.4 | The IR and frames | `assemble/ir.ts`, `frame.ts` | 5.6 | `frame.test.ts`; N5 D&M frames' origins, regions and `w` equal Python's. |
 | 6.5 | The scheme grid and scheme frames | `assemble/schemegrid.ts`, `scheme.ts` | 6.4 | `schemegrid.test.ts`; N5 D&M and Higher GC scheme frames and headers against Python's, by class. |
 | 6.6 | Spaces and the question writer | `assemble/spaces.ts`, `question.ts` | 6.5 | N5 D&M exported; every question drawn by the site; `parts[].space` equal to Python's `_space`. |
@@ -437,3 +437,19 @@ Cells and groups are included (the user's decision), so tables' 74-90% of scheme
 
 `reset/` gains `fit.ts` (already listed) and `rooms.ts`. `site/js/core` gains `rebreak.js`, `compact.js`, `frame.js`
 and `.d.ts` files.
+
+## Found while building
+
+- **6.3, compaction.** Python's three push-downs differed, and `compact.js` takes one rule each:
+  - a table's row grows to what its cells need, keeping the row's own space under them (the least of its cells'),
+    not by the largest growth: a cell grown inside the room a taller cell left grows nothing (Python grew it);
+  - a frame or an option group keeps the space under its lowest content, growing or shrinking with it (Python's
+    piece `h`); a thing the editor adds at a piece's foot now grows the piece by itself and its gap (it filled the
+    room under the content before);
+  - a drawn shape keeps what lies inside it inside: a column's rule runs on to its moved foot rule (`export._grow`'s
+    rule across the growth, generalised), and an answer space moves with what is above it, its note too (neither
+    Python's re-setting nor the editor moved them);
+  - what is pushed is what lies under a thing across from it, through what is under that (Python's `_compact`); the
+    editor moved every row after the place, its marks slots at the piece's edge included, so those now ride their
+    text as anchors.
+
