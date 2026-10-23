@@ -10,6 +10,8 @@
 //     the per-question stages (run/stages.ts), their reports into each course's pipeline/reports.sqlite; --failed: the
 //     questions with a failing report (of that stage) and those never run; --sample: every tenth question and the
 //     costliest tenth by the last run's times
+//   node pipeline/run/cli.ts serve [--port 8770]
+//     the development server (tools/serve.ts): the review page and what it reads, verdicts into review.json
 // Exit 0 when every task succeeded, 1 when any failed, 2 for a usage error.
 
 import fs from "node:fs";
@@ -22,7 +24,8 @@ import type { Task } from "./worker.ts";
 
 const USAGE = `usage: node pipeline/run/cli.ts trace [--course C]… | --all-courses [sources…] [--workers N] [--force] [--verbose]
        node pipeline/run/cli.ts index [--course C]… | --all-courses [papers…] [--check] [--accept-parts] [--workers N] [--verbose]
-       node pipeline/run/cli.ts convert [--course C]… | --all-courses [ids…] [--sample | --testset | --failed [stage]] [--stages a,b] [--limit S] [--workers N] [--verbose]`;
+       node pipeline/run/cli.ts convert [--course C]… | --all-courses [ids…] [--sample | --testset | --failed [stage]] [--stages a,b] [--limit S] [--workers N] [--verbose]
+       node pipeline/run/cli.ts serve [--port 8770]`;
 
 const OPTIONS = {
   course: { type: "string", multiple: true },
@@ -37,6 +40,7 @@ const OPTIONS = {
   failed: { type: "boolean" },
   stages: { type: "string" },
   limit: { type: "string" },
+  port: { type: "string" },
 } as const;
 
 type Values = ReturnType<typeof parseArgs<{ options: typeof OPTIONS; allowPositionals: true }>>["values"];
@@ -207,7 +211,12 @@ async function convert(values: Values, names: string[]): Promise<number> {
   return code;
 }
 
-const COMMANDS: Record<string, (values: Values, names: string[]) => Promise<number>> = { trace, index, convert };
+async function serve(values: Values): Promise<number> {
+  await (await import("../tools/serve.ts")).serve(Number(values.port ?? 8770));
+  return 0;
+}
+
+const COMMANDS: Record<string, (values: Values, names: string[]) => Promise<number>> = { trace, index, convert, serve };
 
 async function main(argv: string[]): Promise<number> {
   try {

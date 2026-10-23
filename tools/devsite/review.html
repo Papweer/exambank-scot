@@ -3,9 +3,14 @@
 <title>Review</title>
 <!-- The review page (docs/converter.md, "Review"): each question as converted beside its original, side by side, to
      check by eye before a course goes on the site: its paper side, its marking scheme and its labels.
-     Build the list:  .venv/bin/python tools/convert.py --all --stage questions     (or --testset, or ids)
-     Serve:           .venv/bin/python tools/serve.py      then open /tools/devsite/review.html (the Course menu, or
-                      ?course=<course>, chooses the course: every course with a review list)
+     Build the list:  node pipeline/run/cli.ts convert --course <course>   (the review list is written with the reports;
+                      a course the new pipeline has not converted keeps Python's: .venv/bin/python tools/convert.py
+                      --all --stage questions)
+     Serve:           node pipeline/run/cli.ts serve      then open /tools/devsite/review.html (the Course menu, or
+                      ?course=<course>, chooses the course: every course with a review list). Under Python's
+                      tools/serve.py the page reads Python's files.
+     A side whose content changed since its verdict (the verdict's digest is not the side's now) is to look at again:
+     its dot a ring in amber, its reasons led by "changed since your verdict", its question listed first.
      Paper and Scheme: the original is the server's render of the question's regions (/api/original); the converted
      question is drawn by the site's rendering core (site/js/core/), every piece stacked in order. Every reason the
      checks left is marked where it is drawn (hover for what was found): what the comparison did not clear (each word
@@ -63,6 +68,7 @@
   aside button .st.ok { background: var(--ok); border-color: var(--ok); }
   aside button .st.wrong { background: var(--bad); border-color: var(--bad); }
   aside button .st.auto { border: 2px solid var(--ok); }
+  aside button .st.changed { background: #fff; border: 2px solid var(--non); }
   main { padding: 16px; display: grid; gap: 12px; align-content: start; }
   .bar { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
   .bar .q { font-weight: 600; font-size: 15px; }
@@ -166,11 +172,13 @@ async function load() {
   await loadMetrics("/site/fonts/metrics.json");
   for (const face of ["normal", "bold"]) for (const style of ["normal", "italic"]) await document.fonts.load(`${style} ${face} 11px "sqa-font"`);
   let profile, entries, runs;
-  [items, profile, entries, tax, runs, reports, verdicts] = await Promise.all([json(base + "questions.json", []),
+  [items, profile, entries, tax, runs, reports, verdicts] = await Promise.all([   // (the list: the server's, else Python's file under tools/serve.py)
+    json(`/api/questions/${course}`, null).then(l => l ?? json(base + "questions.json", [])),
     json(`/site/data/${course}/profile.json`), json(`/site/data/${course}/index.json`, []), json(`/site/data/${course}/taxonomy.json`),
     json(`/courses/${course}/classification/runs.json`), json(`/courses/${course}/course_reports.json`),
     json(`/courses/${course}/review.json`).then(r => r.question || {})]);
-  items.sort((a, b) => natural(a.id) < natural(b.id) ? -1 : 1);
+  const first = it => Object.keys(it.todo || {}).some(s => changed(it, s)) ? 0 : 1;   // (sides changed since their verdict first)
+  items.sort((a, b) => first(a) - first(b) || (natural(a.id) < natural(b.id) ? -1 : 1));
   series = profile.series || [];
   index = Object.fromEntries(entries.map(e => [e.id, e]));
   answers = runs.parts || {};
@@ -188,7 +196,8 @@ const year = it => +it.paper.match(/_(\d{4})_/)[1];
 const seriesOf = it => series.find(s => it.paper.startsWith(`${s.folder}_`) && year(it) >= (s.from ?? 0) && year(it) <= (s.to ?? 9999));
 const sides = it => [...(it.todo ? Object.keys(it.todo) : ["paper", "ms"]), ...(index[it.id] ? ["labels"] : [])];   // (multiple choice: no scheme)
 const cleared = (it, s) => it.todo?.[s]?.by === "comparison" && it.todo[s].why.length === 0;   // (matched the original)
-const look = (it, s) => sides(it).includes(s) && !verdicts[key(it, s)] && !cleared(it, s);
+const changed = (it, s) => it.todo?.[s]?.verdict === "changed";   // (its verdict judged what it showed before)
+const look = (it, s) => sides(it).includes(s) && (!verdicts[key(it, s)] || changed(it, s)) && !cleared(it, s);
 const fails = (it, s) => it.todo?.[s]?.why.length > 0;   // (a reason the checks left: review.todo)
 
 // the labels: each marked part with its labels (a multiple-choice question, or a written one not split, is one part "q")
@@ -235,7 +244,7 @@ function list() {
   el.innerHTML = "";
   shown.forEach(({ it, s: one }, k) => {
     const b = document.createElement("button");
-    const st = s => verdicts[key(it, s)]?.status || (cleared(it, s) ? "auto" : "");
+    const st = s => changed(it, s) ? "changed" : verdicts[key(it, s)]?.status || (cleared(it, s) ? "auto" : "");
     const dot = s => sides(it).includes(s) && (!one || one === s) ? `<span class="st ${st(s)}" title="${SIDES[s]}"></span>` : "";
     b.innerHTML = `<span>${it.id.replace(/_/g, " ")}</span><span style="display:flex;gap:3px;min-width:36px">${one ? `<span class="side">${SIDES[one]}</span>` : ""}${dot("paper")}${dot("ms")}${dot("labels")}</span>`;
     if (k === cur) b.className = "sel";
@@ -249,27 +258,33 @@ function list() {
   $("counts").innerHTML = `<b>${shown.length}</b> shown · ${done}/${all} sides checked · ${auto} cleared by the comparison · <b>${left}</b> to look at · ${failing} failing a check · <b>${wrong}</b> wrong`;
 }
 
+// the bar's line about the side on show: the question, and why the side is still to look at (or why not)
+function metaHtml(it) {
+  const t = it.todo?.[side];
+  const checksNote = side === "labels" ? "" : !t ? "" : t.why.length ? ` · to look at: ${escape(t.why.join("; "))}`
+    : t.by === "comparison" ? " · cleared: matches the original" : " · re-set (not comparable): the checks pass";
+  return `${it.id} · ${it.type === "mcq" ? "multiple choice" : "written"}${it.marks ? ` · ${it.marks} marks` : ""}${it.reset?.[side] ? " · changed by re-setting" : ""}${checksNote}`;
+}
+
 async function show() {
   const it = shown[cur]?.it;
   const main = $("main");
   for (const k of Object.keys(view)) delete view[k];
   if (!it) { main.innerHTML = `<p class="note">No questions match.</p>`; return; }
   if (!sides(it).includes(side)) side = "paper";            // (a multiple-choice question has no scheme side)
-  const t = it.todo?.[side];
-  const checksNote = side === "labels" ? "" : !t ? "" : t.why.length ? ` · to look at: ${escape(t.why.join("; "))}`
-    : t.by === "comparison" ? " · cleared: matches the original" : " · re-set (not comparable): the checks pass";
   history.replaceState(null, "", "#" + key(it, side));
   const v = verdicts[key(it, side)], e = index[it.id];
   main.innerHTML = `<div class="bar"><span class="q">${escape(e?.source?.label || it.id)}</span>
-      <span class="meta">${it.id} · ${it.type === "mcq" ? "multiple choice" : "written"}${it.marks ? ` · ${it.marks} marks` : ""}${it.reset?.[side] ? " · changed by re-setting" : ""}${checksNote}</span>
+      <span class="meta">${metaHtml(it)}</span>
       ${Object.entries(SIDES).map(([s, name]) => `<button data-side="${s}" aria-pressed="${side === s}"${sides(it).includes(s) ? "" : " disabled"}>${name[0].toUpperCase() + name.slice(1)}</button>`).join("")}
       <button class="okb" aria-pressed="${v?.status === "ok"}">OK</button><button class="badb" aria-pressed="${v?.status === "wrong"}">Wrong</button>
       <input id="note" placeholder="note (what is wrong)" value="${escape(v?.note || "")}"><span class="saved" id="saved"></span></div>
     <div class="pair"><div class="pane orig"><span>original</span><div id="o"><p class="note">loading…</p></div></div>
       <div class="pane conv"><span>${side === "labels" ? "labels" : "converted"}</span><div id="c"><p class="note">loading…</p></div></div></div>`;
   for (const b of main.querySelectorAll("[data-side]")) b.onclick = () => toSide(b.dataset.side);
-  main.querySelector(".okb").onclick = () => verdict(v?.status === "ok" ? "" : "ok");
-  main.querySelector(".badb").onclick = () => verdict(v?.status === "wrong" ? "" : "wrong");
+  const now = () => verdicts[key(it, side)]?.status;      // (as it stands: a verdict given since toggles from there)
+  main.querySelector(".okb").onclick = () => verdict(now() === "ok" ? "" : "ok");
+  main.querySelector(".badb").onclick = () => verdict(now() === "wrong" ? "" : "wrong");
   const note = $("note");
   note.onkeydown = ev => {
     if (ev.key === "Enter") { verdict("wrong").then(() => move(1)); note.blur(); }
@@ -393,7 +408,8 @@ function markTodo(it, els) {
 // (or sits further from its printed place than a formula's width explains), each formula whose marks differ, and
 // each figure (its element has a size; a text object's has none, so its words are marked one by one)
 async function markMisses(it, els) {
-  const res = await fetch(`/courses/${course}/review/${it.id}.compare.json`);
+  let res = await fetch(`/api/report/${course}/${it.id}`);
+  if (!res.ok) res = await fetch(`/courses/${course}/review/${it.id}.compare.json`);   // (under tools/serve.py)
   if (!res.ok) return;
   const rep = await res.json();
   for (const [key, objs] of Object.entries(rep.pieces || {})) {
@@ -435,8 +451,12 @@ async function verdict(status) {
   const note = $("note")?.value || "";
   const res = await fetch(`/api/review/${course}`, { method: "POST", headers: { "content-type": "application/json" },
     body: JSON.stringify({ key: k, status, note }) });
-  if (!res.ok) { $("saved").textContent = "not saved: is tools/serve.py running?"; return; }
+  if (!res.ok) { $("saved").textContent = "not saved: is the server running (node pipeline/run/cli.ts serve)?"; return; }
   if (status) verdicts[k] = { status, note }; else delete verdicts[k];
+  const t = it.todo?.[side];
+  if (t?.verdict === "changed") { t.verdict = "holds"; t.why = t.why.filter(w => w !== "changed since your verdict"); }   // (it judges what shows now)
+  const meta = document.querySelector(".meta");
+  if (meta) meta.innerHTML = metaHtml(it);
   filter(it.id, true);
   const v = verdicts[k];
   document.querySelector(".okb")?.setAttribute("aria-pressed", v?.status === "ok");

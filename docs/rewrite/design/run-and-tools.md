@@ -525,7 +525,7 @@ filters and verdicts.
 | 4.6 | explain skeleton: glyphs, rows, page `--svg`, index | `tools/explain.ts` | 1 | 2.5, 3.8 | Prints for a question of each course. Done: `explain --course C ID [glyphs\|rows]`, `SOURCE page N [--svg]`, `index PAPER`, on a written question of every course; the question from its spec (the committed index), its pieces' lines with script levels, chunks per line. |
 | 4.7 | Question context, reports database, progress | `run/context.ts`, `reports.ts`, `progress.ts` | 2 | 4.3 | `reports.test.ts`; N5 D&M converted end to end with reports written. Done: `QuestionContext` (memoised nodes, own times, documents charged to `doc_time`, the failing node named; a worker's documents in a 400 MB LRU), `run/stages.ts` (the stage registry; `spec` the only stage so far, the structure's and assembly's add theirs), `reports.sqlite` with the whole schema, `convert` with `--sample`, `--testset`, `--failed [stage]`, `--stages`, `--limit`; progress with stage failures as they arrive, own-time and load-time slow lists, `progress.txt`. N5 D&M: 102 questions through `spec` in 1 s, reports and times written. |
 | 4.8 | The review list in workers; side digests | `run/reports.ts` (`todo`), `tools/regress.ts` (Python's side digests) | 2 | 4.7, the checks | Shapes equal to Python's `questions.json` entries on N5 D&M (reasons may differ by design); every old verdict found "holds" or "changed", with the counts per course. Done (`run/review.ts`, `reviewrun.ts`, the `todo` table, Python's side digests in each py-final snapshot, `tools/verdicts.ts`): N5 D&M's 102 entries have Python's shape and its reasons on 201 of 204 sides (the other 3: the layout lines Python's comparison cleared; there is no comparison yet). Verdicts: N5 D&M 24, of which 2 hold and 22 changed; Higher GC 36, 8 hold and 28 changed; the other courses' are not converted yet. The changes are the structure's known classes (scheme line shapes, tables, texts split or joined, justified paragraphs kept justified where Python's re-setting made them ragged). The export's digest is written with its reports. |
-| 4.9 | The development server and the review page's paths | `tools/serve.ts`, `tools/devsite/review.html` | 2 | 4.8 | The review page shows N5 D&M, opens originals, records a verdict with its digest, shows changed sides first. |
+| 4.9 | The development server and the review page's paths | `tools/serve.ts`, `tools/devsite/review.html` | 2 | 4.8 | The review page shows N5 D&M, opens originals, records a verdict with its digest, shows changed sides first. Done (`tools/serve.ts`, `node pipeline/run/cli.ts serve`, `serve.test.ts`; `review.html`): the page shows N5 D&M from the new export, opens its originals (each frame's regions rendered by MuPDF and stacked as Python's were), records a verdict with the side's digest, and lists questions with a side changed since its verdict first (an amber ring; "changed since your verdict" leads its reasons). For a course the new pipeline has not converted the server serves Python's files, and under `tools/serve.py` the page reads them as before. |
 | 4.10 | explain full, census, determinism test | `tools/explain.ts`, `core/trace.ts`, `test/run/determinism.test.ts` | 2 | 4.7 | `explain why` on a traced rule; census over N5 D&M; determinism passes. |
 
 ## 10. Risks
@@ -553,4 +553,12 @@ filters and verdicts.
     in the review list: `review.json` changes while the user reviews.
   - **A figure's far or long labels** go in the work file (the export leaves them out); the review list reads them
     there.
+- **4.9, the server and the page.**
+  - **Both pipelines' files.** The server serves a course's new export where it has one and Python's files
+    otherwise (its question list, questions, compare reports), and the page falls back to Python's paths, so it
+    works under either server until the cut-over.
+  - **Slots drawn as printed:** the page draws a slot with its printed text (`_fill`), which the new export keeps in
+    its work file; the server joins it in when it serves a question to the page.
+  - **A page bug fixed:** OK and Wrong toggled against the verdict the side had when drawn, so a second press after a
+    verdict sent the first's opposite; they read the verdict as it stands.
 
